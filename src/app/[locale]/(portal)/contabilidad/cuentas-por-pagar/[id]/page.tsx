@@ -14,7 +14,7 @@ import { requerirPermiso } from "@/lib/auth";
 import { INSIGNIA_SEMAFORO } from "@/lib/paleta";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { asientoDePagoCxp } from "@/server/contabilidad/cxp/acciones";
-import { cxpPorId, hoyEnLaBase, pagosDeCxp } from "@/server/contabilidad/cxp/consultas";
+import { cajasActivasParaPago, cxpPorId, hoyEnLaBase, pagosDeCxp } from "@/server/contabilidad/cxp/consultas";
 import { opcionesRecibo } from "@/server/contabilidad/recibos/consultas";
 
 export async function generateMetadata({
@@ -37,12 +37,13 @@ export default async function PaginaDetalleCxp({
   const { locale, id } = await params;
   const usuario = await requerirPermiso("contabilidad.leer");
 
-  const [t, tc, cxp, pagos, opciones, hoy] = await Promise.all([
+  const [t, tc, cxp, pagos, opciones, cajasActivas, hoy] = await Promise.all([
     getTranslations({ locale, namespace: "contab.cxp" }),
     getTranslations({ locale, namespace: "contab" }),
     cxpPorId(id),
     pagosDeCxp(id),
     opcionesRecibo(),
+    cajasActivasParaPago(),
     hoyEnLaBase(),
   ]);
 
@@ -218,6 +219,7 @@ export default async function PaginaDetalleCxp({
       <AccionesCxp
         cxp={cxp}
         cuentasBancarias={opciones.cuentas}
+        cajasActivas={cajasActivas}
         categorias={opciones.categorias}
         fondos={opciones.fondos}
         proyectos={opciones.proyectos}

@@ -1,6 +1,7 @@
 import { consultar, consultarUna } from "@/lib/db";
 import { DIAS_POR_VENCER } from "@/lib/contabilidad/cxp";
 import { esUuid, type Moneda } from "@/lib/contabilidad/formato";
+import type { DesgloseDenominacion } from "@/server/contabilidad/cajas/consultas";
 
 /**
  * Cuentas por pagar (§4.5): lista, antigüedad de saldos y Gantt.
@@ -166,15 +167,67 @@ export type PagoDeCxp = {
 export async function pagosDeCxp(id: string): Promise<PagoDeCxp[]> {
   return consultar<PagoDeCxp>(
     `SELECT p.id, p.numero::text AS numero, p.fecha::text AS fecha, p.monto::text AS monto,
-            cb.nombre AS cuenta, p.recibo_id, r.numero::text AS recibo_numero, u.nombre AS creado_por
+            coalesce(cb.nombre, cj.nombre, '—') AS cuenta, p.recibo_id, r.numero::text AS recibo_numero, u.nombre AS creado_por
        FROM contabilidad.pago p
-       JOIN contabilidad.cuenta_bancaria cb ON cb.id = p.cuenta_bancaria_id
+       LEFT JOIN contabilidad.cuenta_bancaria cb ON cb.id = p.cuenta_bancaria_id
+       LEFT JOIN contabilidad.caja cj ON cj.id = p.caja_id
        JOIN contabilidad.recibo r ON r.id = p.recibo_id
        JOIN usuario u ON u.id = p.creado_por
       WHERE p.cuenta_por_pagar_id = $1
       ORDER BY p.fecha, p.numero`,
     [id],
   );
+}
+
+export type OpcionCajaPago = {
+  id: string;
+  codigo: string;
+  nombre: string;
+  moneda: Moneda;
+  saldoActual: string;
+  desglose: DesgloseDenominacion[];
+};
+
+/**
+ * Cajas Generales activas y abiertas disponibles para pago de facturas en efectivo.
+ * Excluye estrictamente Cajas Chicas (`tipo = 'caja_chica'`), cajas cerradas o eliminadas.
+ */
+export async function cajasActivasParaPago(): Promise<OpcionCajaPago[]> {
+  const filas = await consultar<{
+    id: string;
+    codigo: string;
+    nombre: string;
+    moneda: Moneda;
+    saldo_actual: string;
+    desglose: DesgloseDenominacion[] | null;
+  }>(
+    `SELECT c.id, c.codigo, c.nombre, c.moneda, c.saldo_actual::text AS saldo_actual,
+            COALESCE((
+              SELECT json_agg(
+                       json_build_object(
+                         'denominacion', d.denominacion::float8,
+                         'tipo', d.tipo,
+                         'cantidad', d.cantidad::int
+                       ) ORDER BY d.denominacion DESC
+                     )
+                FROM contabilidad.caja_desglose d
+               WHERE d.caja_id = c.id
+            ), '[]'::json) AS desglose
+       FROM contabilidad.caja c
+      WHERE c.eliminada_en IS NULL
+        AND c.estado = 'activa'
+        AND c.tipo = 'caja'
+        AND COALESCE(c.abierta, true) = true
+      ORDER BY c.nombre ASC`,
+  );
+  return filas.map((f) => ({
+    id: f.id,
+    codigo: f.codigo,
+    nombre: f.nombre,
+    moneda: f.moneda,
+    saldoActual: f.saldo_actual,
+    desglose: Array.isArray(f.desglose) ? f.desglose : [],
+  }));
 }
 
 export const TRAMOS_ANTIGUEDAD = ["por_vencer", "d0_30", "d31_60", "d61_90", "d90"] as const;

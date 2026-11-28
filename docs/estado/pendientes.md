@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Pago de Factura con Efectivo Integrado a Caja y Desglose de Salida — Etapa #2 (28 nov 2026)
+
+- [x] Migración `0149_pago_cxp_efectivo_caja.sql` aplicada en Supabase: `contabilidad.pago` soporta salida por caja (`caja_id`, `caja_movimiento_id`, constraint `pago_origen_fondos`), y `lineas_recibo`, `contabilizar_recibo` y `lineas_pago_cxp` soportan egresos en efectivo desde Caja General sin generar movimientos bancarios.
+- [x] Modal / formulario de pago en `/contabilidad/cuentas-por-pagar/[id]` (`AccionesCxp`): al elegir `Efectivo` oculta `Cuenta de salida` (banco) y `Referencia`, muestra selector `Caja` con únicamente cajas activas abiertas (excluyendo Cajas Chicas), valida saldo disponible y al presionar «Pagar» abre `ModalDesgloseEfectivo` (`modo="egreso"`) con stock físico en vivo por denominación.
+- [x] Al confirmar el desglose (`pagarCxpEfectivoAction`): descuenta denominaciones y saldo de la caja, contabiliza asiento `Cuentas por Pagar (Débito) vs. Caja seleccionada (Crédito)` vía recibo de egreso, registra automáticamente el egreso en la tabla `Egresos` de la caja seleccionada (`Fecha`, `Concepto`, `Monto`) y sincroniza la solicitud vinculada a `Pagada` en «Mis Solicitudes».
+
 ## Actualización del Catálogo Contable (28 nov 2026)
 
 - [x] Migración `0148_catalogo_contable_actualizado.sql` aplicada en Supabase: sincronizadas las 113 cuentas oficiales de `Catalogo Contable.xlsx`, reorganizando `1.1.1 Cajas y Bancos` en `1.1.1.1 Cajas` (`1.1.1.1.1 Caja General`, `1.1.1.1.2 Caja Chica`) y `1.1.1.2 Bancos` (`1.1.1.2.1 Banco Santa Cruz DOP`, `1.1.1.2.2 Banco Santa Cruz USD`), remapeando de forma atómica bancos, cajas, códigos de transacción y asientos vigentes, retirando las cuentas heredadas fuera de catálogo y actualizando los códigos por defecto en `FormularioCaja`.

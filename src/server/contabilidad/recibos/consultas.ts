@@ -101,7 +101,8 @@ const CONDICION = `($1::date IS NULL OR r.fecha >= $1)
   AND ($15::text IS NULL OR r.concepto ILIKE '%' || $15 || '%' OR r.referencia ILIKE '%' || $15 || '%')`;
 
 const DESDE = `FROM contabilidad.recibo r
-  JOIN contabilidad.cuenta_bancaria cb ON cb.id = r.cuenta_bancaria_id
+  LEFT JOIN contabilidad.cuenta_bancaria cb ON cb.id = r.cuenta_bancaria_id
+  LEFT JOIN contabilidad.caja cj ON cj.id = r.caja_id
   LEFT JOIN contabilidad.categoria ca ON ca.id = r.categoria_id
   JOIN contabilidad.fondo f ON f.id = r.fondo_id
   JOIN usuario uc ON uc.id = r.creado_por
@@ -138,7 +139,7 @@ export type FilaRecibo = {
 };
 
 const COLUMNAS = `r.id, r.tipo, r.numero::text AS numero, r.fecha::text AS fecha,
-  cb.nombre AS cuenta, r.moneda, r.monto::text AS monto, r.monto_dop::text AS monto_dop,
+  coalesce(cb.nombre, cj.nombre, '—') AS cuenta, r.moneda, r.monto::text AS monto, r.monto_dop::text AS monto_dop,
   r.concepto, coalesce(ca.nombre, '—') AS categoria, f.nombre AS fondo, pr.nombre AS proyecto,
   coalesce(pa.nombre, r.beneficiario) AS tercero, r.forma_pago, r.referencia, r.estado,
   uc.nombre AS creado_por, ua.nombre AS aprobado_por`;
@@ -238,7 +239,7 @@ export async function reciboPorId(id: string): Promise<DetalleRecibo | null> {
   return consultarUna<DetalleRecibo>(
     `SELECT ${COLUMNAS},
             CASE r.tipo WHEN 'ingreso' THEN 'RI' ELSE 'CE' END AS serie,
-            r.cuenta_bancaria_id AS cuenta_id, r.categoria_id, r.fondo_id, r.proyecto_id,
+            coalesce(r.cuenta_bancaria_id, r.caja_id) AS cuenta_id, r.categoria_id, r.fondo_id, r.proyecto_id,
             r.patrocinador_id, r.beneficiario, r.tasa::text AS tasa, r.notas,
             r.creado_por AS creado_por_id, to_char(r.creado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS creado_en,
             to_char(r.contabilizado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS contabilizado_en,
