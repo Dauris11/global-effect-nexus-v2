@@ -5,6 +5,10 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Actualización del Catálogo Contable (28 nov 2026)
+
+- [x] Migración `0148_catalogo_contable_actualizado.sql` aplicada en Supabase: sincronizadas las 113 cuentas oficiales de `Catalogo Contable.xlsx`, reorganizando `1.1.1 Cajas y Bancos` en `1.1.1.1 Cajas` (`1.1.1.1.1 Caja General`, `1.1.1.1.2 Caja Chica`) y `1.1.1.2 Bancos` (`1.1.1.2.1 Banco Santa Cruz DOP`, `1.1.1.2.2 Banco Santa Cruz USD`), remapeando de forma atómica bancos, cajas, códigos de transacción y asientos vigentes, retirando las cuentas heredadas fuera de catálogo y actualizando los códigos por defecto en `FormularioCaja`.
+
 ## Módulo de Caja (Caja General) — Etapa #1 (28 nov 2026)
 
 - [x] Migración `0147_caja_general_etapa1.sql` aplicada en Supabase: banderas `agregar_a_caja_ingreso` y `agregar_a_caja_egreso` en `contabilidad.cuenta_contable`, estado `abierta` + baja lógica controlada (`eliminada_en`/`eliminada_por`) + `fondo_fijo >= 0` en `contabilidad.caja`, y tipos `ingreso`/`egreso` + `cuenta_contrapartida_id` en `contabilidad.caja_movimiento`.

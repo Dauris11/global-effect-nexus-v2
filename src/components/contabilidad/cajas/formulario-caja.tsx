@@ -57,7 +57,7 @@ export function FormularioCaja({
   const [error, setError] = useState<string | null>(null);
 
   const cuentaPorDefecto = (tipoCaja: "caja_chica" | "caja") => {
-    const cod = tipoCaja === "caja_chica" ? "1.1.1.2" : "1.1.1.1";
+    const cod = tipoCaja === "caja_chica" ? "1.1.1.1.2" : "1.1.1.1.1";
     return cuentasContables.find((c) => c.codigo === cod)?.id ?? cuentasContables[0]?.id ?? "";
   };
 
