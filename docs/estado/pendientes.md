@@ -5,6 +5,20 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## PROMPT M1 · Bugs y deuda detectados (28 nov 2026), COMPLETADO
+- [x] **Expediente → Costos (i18n):** añadida la namespace `"costs"` a `mensajesCliente` en `src/app/[locale]/(portal)/expedientes/[id]/page.tsx` para evitar que el `NextIntlClientProvider` anidado sobreescriba las traducciones de `costs.register.*`. Creado el guardián e2e `e2e/i18n-keys-guard.spec.ts` que valida que no aparezcan claves sin traducir en el DOM.
+- [x] **Universidad, carrera y recinto (fuente de verdad):** migración `0151_unificar_universidad_estudiante.sql` aplicada con trigger automático `trg_sincronizar_universidad_estudiante`. En `tab-academica.tsx`, `donde_estudia` muestra prioritariamente el nombre del catálogo. Se reporta exactamente 1 estudiante con la inconsistencia (Ashley Cabrera: UCATECI vs UASD).
+- [x] **Agente IA (etiquetas de roles):** `widget-flotante-ia.tsx` utiliza `ROLE_LABEL` mediante `tRoles(usuario.rol)`, eliminando el texto obsoleto «Super Admin» y usando «Propietario», «Desarrollador», etc.
+- [x] **Agente IA (medidor de tokens):** corregido fallo de deducción de tipos en PostgreSQL `42P08` (`numeric versus integer`) en la consulta de inserción de `ai_uso` en `agente.ts` y `clasificador.ts` con casteo explícito (`$6::integer, $7::integer, $8::integer, $9::integer`, `$6::numeric...`). Sincronizado registro de uso en respuestas offline/fallback en `asistente-global.ts`.
+- [x] **Agente IA (Markdown):** instalado e integrado `react-markdown` y `remark-gfm` con estilos del sistema en `mensaje-ia.tsx` para listas, negritas, código y saltos de línea sin HTML crudo.
+- [x] **Inicio de Habitudes (plurales):** corregida la frase «Tienes ninguna visita esta semana» implementando claves simétricas en `messages/es.json` y `messages/en.json` (`summaryBoth`, `summaryOnlyVisits`, `summaryOnlyEvidences`, `summaryClear`) y renderizado condicional en `inicio-roles.tsx`.
+- [x] **Cartas a patrocinadores:** confirmado que el estado «No envió» generalizado viene de **DATOS** (la tabla `correo_patrocinador` contiene 0 filas en la base de datos ya que ningún correo entrante de estudiantes ha sido procesado aún).
+- [x] **Expediente (acción Editar y botones):** eliminada la pestaña duplicada `edit` de `PESTANAS` en `page.tsx` para mantener solo las pestañas de contenido. `AccionesRapidasExpediente` consolidado a una acción primaria destacada y un menú desplegable `⋯` para las acciones secundarias.
+- [x] **Término «Subir el gradua o el récord»:** corregido a «Subir reporte de grado (GraduaWeb) o récord de notas» en `messages/es.json` y `messages/en.json`.
+- [x] **Inventario (Sentence case):** convertidos todos los encabezados y etiquetas de Title Case a sentence case en `messages/es.json` y `messages/en.json` («Ubicación física», «Custodio asignado», «Nuevo activo», etc.).
+- [x] **Datos `[PRUEBA]` y `[DEMO]`:** exportadas las 27 filas identificadas a `supabase/seed.dev.sql`. Lista detallada presentada al usuario a la espera de confirmación para aplicar la eliminación en producción.
+- [x] **«Ver como usuario» (Owner y Developer):** habilitada la suplantación de personas en `auth.ts`, `buscar-personas.ts`, `acciones.ts` y `ver-como.tsx` tanto para `developer` como para `owner`, con barra visible, auditoría y bloqueo de escritura por defecto.
+
 ## Pago de Factura con Efectivo Integrado a Caja y Desglose de Salida — Etapa #2 (28 nov 2026)
 
 - [x] Migración `0149_pago_cxp_efectivo_caja.sql` aplicada en Supabase: `contabilidad.pago` soporta salida por caja (`caja_id`, `caja_movimiento_id`, constraint `pago_origen_fondos`), y `lineas_recibo`, `contabilizar_recibo` y `lineas_pago_cxp` soportan egresos en efectivo desde Caja General sin generar movimientos bancarios.

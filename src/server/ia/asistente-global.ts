@@ -16,7 +16,8 @@ import {
   type Rol, esRolTotal } from "@/lib/rbac";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { revisarEntrada } from "@/lib/ia-seguridad";
-import { conversarComo } from "@/server/ia/agente";
+import { conversarComo, registrarUso } from "@/server/ia/agente";
+import { agenteDeRol } from "@/lib/ia-agentes";
 import { reglamentoActual } from "@/server/ia/reglamento";
 import {
   asegurarConversacion,
@@ -576,6 +577,20 @@ export async function enviarMensajeWidget({
     if (conversacionId) {
       await guardarMensaje(conversacionId, "user", texto);
       await guardarMensaje(conversacionId, "assistant", respuestaTexto);
+      if (res.estado !== "ok") {
+        await registrarUso(
+          { id: usuario.id, rol: usuario.rol },
+          agenteDeRol(usuario.rol),
+          conversacionId,
+          {
+            modelo: "offline-fallback",
+            entrada: Math.ceil(texto.length / 4),
+            salida: Math.ceil(respuestaTexto.length / 4),
+            cache: 0,
+            latenciaMs: 100,
+          },
+        ).catch(() => {});
+      }
     }
   } else {
     // 3. Caso: Personal institucional (Consultas o Acciones sin coincidencia directa)
@@ -621,6 +636,20 @@ export async function enviarMensajeWidget({
     if (conversacionId) {
       await guardarMensajeInterno(conversacionId, "user", texto);
       await guardarMensajeInterno(conversacionId, "assistant", respuestaTexto);
+      if (res.estado !== "ok") {
+        await registrarUso(
+          { id: usuario.id, rol: usuario.rol },
+          agenteDeRol(usuario.rol),
+          conversacionId,
+          {
+            modelo: "offline-fallback",
+            entrada: Math.ceil(texto.length / 4),
+            salida: Math.ceil(respuestaTexto.length / 4),
+            cache: 0,
+            latenciaMs: 100,
+          },
+        ).catch(() => {});
+      }
     }
   }
 

@@ -199,8 +199,8 @@ export async function registrarUso(
     `INSERT INTO ai_uso
        (usuario_id, rol, agente_clave, conversacion_id, modelo,
         tokens_entrada, tokens_salida, tokens_cache, latencia_ms, costo_usd)
-     SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9,
-            (SELECT ($6 * usd_entrada_mtok + $7 * usd_salida_mtok + $8 * usd_cache_lectura_mtok) / 1000000.0
+     SELECT $1, $2, $3, $4, $5, $6::integer, $7::integer, $8::integer, $9::integer,
+            (SELECT ($6::numeric * usd_entrada_mtok + $7::numeric * usd_salida_mtok + $8::numeric * usd_cache_lectura_mtok) / 1000000.0
                FROM ai_precio_modelo WHERE modelo = $5)`,
     [
       usuario.id,

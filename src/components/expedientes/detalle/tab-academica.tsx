@@ -63,7 +63,7 @@ export async function TabUniversidad({
             { etiqueta: tc("link.career"), valor: catalogo.carrera?.nombre },
             { etiqueta: tc("link.pensum"), valor: catalogo.pensum ? tc("pensum.versionLabel", { version: catalogo.pensum.version }) : null },
             { etiqueta: tc("link.matricula"), valor: catalogo.matricula },
-            { etiqueta: t("field.whereStudies"), valor: e.donde_estudia },
+            { etiqueta: t("field.whereStudies"), valor: catalogo.universidad ? catalogo.universidad.nombre : e.donde_estudia },
           ]}
         />
         {/* Texto antiguo sin catálogo: se enseña como inconsistencia a resolver. */}

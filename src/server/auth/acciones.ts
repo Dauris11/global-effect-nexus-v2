@@ -227,12 +227,14 @@ export async function verComoUsuario(objetivoId: string) {
   const locale = await getLocale();
   const usuario = await obtenerUsuarioActual();
 
-  if (!usuario || usuario.rolReal !== "developer") redirigir("/login", locale);
+  if (!usuario || (usuario.rolReal !== "developer" && usuario.rolReal !== "owner")) redirigir("/login", locale);
 
+  const esOwner = usuario.rolReal === "owner";
   const objetivo = await consultarUna<{ id: string; nombre: string; rol: string }>(
     `SELECT u.id, u.nombre, r.nombre AS rol
        FROM usuario u JOIN rol r ON r.id = u.rol_id
-      WHERE u.id = $1 AND u.activo AND r.nombre <> 'developer'`,
+      WHERE u.id = $1 AND u.activo
+        AND (${esOwner ? "r.nombre NOT IN ('developer', 'owner')" : "r.nombre <> 'developer'"})`,
     [objetivoId],
   ).catch(() => null);
 
@@ -265,7 +267,7 @@ export async function salirVerComoUsuario() {
   const locale = await getLocale();
   const usuario = await obtenerUsuarioActual();
 
-  if (!usuario || usuario.rolReal !== "developer") redirigir("/login", locale);
+  if (!usuario || (usuario.rolReal !== "developer" && usuario.rolReal !== "owner")) redirigir("/login", locale);
 
   const almacen = await cookies();
 

@@ -60,7 +60,7 @@ export function VerComo({
 
   if (roles.length === 0) return null;
 
-  const puedeUsuario = rolReal === "developer";
+  const puedeUsuario = rolReal === "developer" || rolReal === "owner";
   const viendoOtro = suplantando || rol !== rolReal;
   const cambiar = (destino: Rol) => iniciar(() => verComoRol(destino));
 

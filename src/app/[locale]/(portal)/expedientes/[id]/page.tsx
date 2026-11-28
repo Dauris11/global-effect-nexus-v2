@@ -36,7 +36,7 @@ import { costoDeEstudiante, datosRegistroCostos, gastosDeEstudiante, periodosPar
 import { cuentaVinculada, cuentasEstudianteSinVincular, obtenerExpediente } from "@/server/expedientes/consultas";
 import { cambiosDePlanDelEstudiante, seguimientoDelEstudiante } from "@/server/expedientes/seguimiento";
 
-const PESTANAS = ["info", "family", "academic", "followUp", "costs", "edit"] as const;
+const PESTANAS = ["info", "family", "academic", "followUp", "costs"] as const;
 
 /** Enlaces viejos (`?seccion=record`…) siguen llegando a su sitio: cada pestaña antigua cae en la que la absorbió. */
 const PESTANA_ANTIGUA: Record<string, (typeof PESTANAS)[number]> = {
@@ -142,7 +142,7 @@ export default async function PaginaExpediente({
 
   // Todo se pide UNA vez: las pestañas son del cliente y no recargan la ficha.
   // Son las filas de UNA persona (unas decenas), no un agregado sobre la tabla.
-  const mensajes = await mensajesCliente(["records", "catalog", "recordLiceo"]);
+  const mensajes = await mensajesCliente(["records", "catalog", "recordLiceo", "costs"]);
   const [notas, historial360, inscripciones, asignaciones, cuenta, cuentasLibres, seguimiento, catalogo, arbol, archivos, record, indice, umbrales, cambios] = await Promise.all([
     notasDelEstudiante(expediente.id),
     historial360DelEstudiante(expediente.id),
@@ -179,9 +179,9 @@ export default async function PaginaExpediente({
   const tiempo = textoAntiguedad(expediente.fecha_ingreso, (k, v) => t(k as never, v as never), idioma);
   const foto = urlDeAvatar(expediente.foto_url);
 
-  const visibles = PESTANAS.filter((p) => (p !== "edit" || puedeEditar) && (p !== "costs" || (puedeVerCostos && costo)));
-  // `?editar=1` lo usan la lista y la vista rápida: abre directo la pestaña de edición.
-  const pedida = PESTANA_ANTIGUA[seccion ?? ""] ?? seccion ?? (editar === "1" ? "edit" : "info");
+  const visibles = PESTANAS.filter((p) => p !== "costs" || (puedeVerCostos && costo));
+  const esEdicion = puedeEditar && (editar === "1" || seccion === "edit");
+  const pedida = PESTANA_ANTIGUA[seccion ?? ""] ?? seccion ?? "info";
   const inicial = (visibles as readonly string[]).includes(pedida) ? pedida : "info";
 
   return (
@@ -256,51 +256,60 @@ export default async function PaginaExpediente({
         puedeVerPlanilla={usuarioTienePermiso(usuario, "operaciones.leer")}
       />
 
-      <PestanasDetalle
-        key={inicial}
-        inicial={inicial}
-        pestanas={visibles.map((clave) => ({ clave, etiqueta: t(`v2.tabs.${clave}`) }))}
-        contenido={{
-          info: (
-            <>
-              <FichaInformacion e={expediente} tiempo={tiempo} />
-              <FichaPerfil e={expediente} />
-            </>
-          ),
-          family: (
-            <>
-              <FichaFamilia e={expediente} />
-              <FichaSalud e={expediente} />
-            </>
-          ),
-          academic: (
-            <>
-              <TabUniversidad e={expediente} inscripciones={inscripciones} asignaciones={asignaciones} catalogo={catalogo} puedeEditar={puedeEditar} puedeAdministrar={usuarioTienePermiso(usuario, "catalogo.leer")} cambios={cambios} />
-              <TabRecord notas={notas} record={record} indice={indice} umbral={umbrales.acumulado} puedeEditar={puedeEditar} />
-              <SeccionRecordLiceo estudianteId={expediente.id} puedeEditar={puedeEditar} />
-              <TabPensum e={expediente} inscripciones={inscripciones} seg={seguimiento} tiempo={tiempo} catalogo={catalogo} archivos={archivos} puedeEditar={puedeEditar} />
-              <Tab360 datos={historial360} />
-            </>
-          ),
-          followUp: (
-            <>
-              <TabSeguimiento e={expediente} seg={seguimiento} />
-              <TabPatrocinio seg={seguimiento} />
-            </>
-          ),
-          costs: costo ? <TabCostos resumen={costo} gastos={gastos} periodos={periodosCosto} registro={registroCostos} /> : null,
-          edit: (
-            <FormularioEdicionExpediente
-              expediente={expediente}
-              fotoActual={foto}
-              puedeEditar={puedeEditar}
-              editarInicial={puedeEditar}
-              textos={textosEdicion(t)}
-              catalogo={arbol ? { arbol, textos: textosCatalogo((k, v) => tc(k as never, v as never)) } : undefined}
-            />
-          ),
-        }}
-      />
+      {esEdicion ? (
+        <div className="space-y-4">
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/expedientes/${expediente.id}`}>
+              <ChevronLeft className="size-4" />
+              {t("backToRecord")}
+            </Link>
+          </Button>
+          <FormularioEdicionExpediente
+            expediente={expediente}
+            fotoActual={foto}
+            puedeEditar={puedeEditar}
+            editarInicial={true}
+            textos={textosEdicion(t)}
+            catalogo={arbol ? { arbol, textos: textosCatalogo((k, v) => tc(k as never, v as never)) } : undefined}
+          />
+        </div>
+      ) : (
+        <PestanasDetalle
+          key={inicial}
+          inicial={inicial}
+          pestanas={visibles.map((clave) => ({ clave, etiqueta: t(`v2.tabs.${clave}`) }))}
+          contenido={{
+            info: (
+              <>
+                <FichaInformacion e={expediente} tiempo={tiempo} />
+                <FichaPerfil e={expediente} />
+              </>
+            ),
+            family: (
+              <>
+                <FichaFamilia e={expediente} />
+                <FichaSalud e={expediente} />
+              </>
+            ),
+            academic: (
+              <>
+                <TabUniversidad e={expediente} inscripciones={inscripciones} asignaciones={asignaciones} catalogo={catalogo} puedeEditar={puedeEditar} puedeAdministrar={usuarioTienePermiso(usuario, "catalogo.leer")} cambios={cambios} />
+                <TabRecord notas={notas} record={record} indice={indice} umbral={umbrales.acumulado} puedeEditar={puedeEditar} />
+                <SeccionRecordLiceo estudianteId={expediente.id} puedeEditar={puedeEditar} />
+                <TabPensum e={expediente} inscripciones={inscripciones} seg={seguimiento} tiempo={tiempo} catalogo={catalogo} archivos={archivos} puedeEditar={puedeEditar} />
+                <Tab360 datos={historial360} />
+              </>
+            ),
+            followUp: (
+              <>
+                <TabSeguimiento e={expediente} seg={seguimiento} />
+                <TabPatrocinio seg={seguimiento} />
+              </>
+            ),
+            costs: costo ? <TabCostos resumen={costo} gastos={gastos} periodos={periodosCosto} registro={registroCostos} /> : null,
+          }}
+        />
+      )}
     </div>
     </NextIntlClientProvider>
   );

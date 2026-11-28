@@ -2034,7 +2034,8 @@
     "quick": {
       "label": "Quick actions for this record",
       "edit": "Edit record",
-      "uploadGradua": "Upload graduation check or record",
+      "uploadGradua": "Upload graduation check (GraduaWeb) or transcript",
+      "moreActions": "More actions",
       "careerCurriculum": "View the program curriculum",
       "sponsor": "Sponsor: {name}",
       "letters": "Sponsor letters",
@@ -9705,7 +9706,10 @@
       "noClasses": "No classes yet. Choose your subjects in pre-enrollment."
     },
     "habitudes": {
-      "summary": "You have {v, plural, =0 {no visits} one {1 visit} other {# visits}} this week and {e, plural, =0 {no evidence} one {1 piece of evidence} other {# pieces of evidence}} to upload.",
+      "summary": "{v, plural, =0 {You have no visits this week} one {You have 1 visit this week} other {You have # visits this week}}{e, plural, =0 {} one { and 1 piece of evidence to upload} other { and # pieces of evidence to upload}}.",
+      "summaryBoth": "You have {v, plural, one {1 visit} other {# visits}} this week and {e, plural, one {1 piece of evidence} other {# pieces of evidence}} to upload.",
+      "summaryOnlyEvidences": "You have no visits this week and {e, plural, one {1 piece of evidence} other {# pieces of evidence}} to upload.",
+      "summaryOnlyVisits": "You have {v, plural, one {1 visit} other {# visits}} this week.",
       "summaryClear": "You're all caught up on visits and evidence.",
       "impact": "{n} students in {l} schools this year",
       "todo": "Visits and evidence"

@@ -22,18 +22,22 @@ export async function buscarPersonasVerComo(texto: string): Promise<PersonaVerCo
 
   if (!usuario) return [];
 
-  const autorizado = usuario.suplantando
-    ? usuario.rolReal === "developer"
-    : usuarioTienePermiso(usuario, "tecnico.dev_panel");
+  const autorizado =
+    usuario.rolReal === "developer" ||
+    usuario.rolReal === "owner" ||
+    usuarioTienePermiso(usuario, "tecnico.dev_panel");
 
   if (!autorizado) return [];
 
   const q = texto.trim().slice(0, 80);
+  const esOwner = usuario.rolReal === "owner";
 
   return consultar<PersonaVerComo>(
     `SELECT u.id, u.nombre, u.email::text AS email, r.nombre AS rol
        FROM usuario u JOIN rol r ON r.id = u.rol_id
-      WHERE u.activo AND r.nombre <> 'developer' AND u.id <> $1
+      WHERE u.activo
+        AND (${esOwner ? "r.nombre NOT IN ('developer', 'owner')" : "r.nombre <> 'developer'"})
+        AND u.id <> $1
         AND ($2 = '' OR u.nombre ILIKE '%' || $2 || '%' OR u.email::text ILIKE '%' || $2 || '%')
       ORDER BY u.nombre
       LIMIT 20`,

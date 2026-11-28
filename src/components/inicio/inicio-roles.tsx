@@ -225,12 +225,20 @@ export async function InicioHabitudes({ usuario, lista, locale, mensajes, saludo
   const visitas = items.filter((i) => i.tipo === "visita_hoy" || i.tipo === "visita_semana").length;
   const evidencias = items.filter((i) => i.tipo === "evidencia_faltante").length;
   const acceso = ACCESOS_RAPIDOS[usuario.rol === "dir_habitudes" ? "dir_habitudes" : "habitudes"];
+  const subtituloHabitudes =
+    visitas === 0 && evidencias === 0
+      ? t("habitudes.summaryClear")
+      : visitas === 0 && evidencias > 0
+        ? t("habitudes.summaryOnlyEvidences", { e: evidencias })
+        : visitas > 0 && evidencias === 0
+          ? t("habitudes.summaryOnlyVisits", { v: visitas })
+          : t("habitudes.summaryBoth", { v: visitas, e: evidencias });
 
   return (
     <PageContainer className="max-w-[1100px] space-y-6">
       <PageHeader
         title={saludo}
-        subtitle={visitas + evidencias > 0 ? t("habitudes.summary", { v: visitas, e: evidencias }) : t("habitudes.summaryClear")}
+        subtitle={subtituloHabitudes}
         secondaryActions={atras}
       />
       <p className="text-meta">{t("habitudes.impact", { n: impacto.estudiantes.toLocaleString(locale === "en" ? "en-US" : "es-DO"), l: impacto.liceos })}</p>

@@ -70,6 +70,7 @@ export function WidgetFlotanteIA({
   };
 }) {
   const t = useTranslations("widgetIA");
+  const tRoles = useTranslations("roles");
   const router = useRouter();
   const reducido = useReducedMotion() ?? false;
 
@@ -392,17 +393,7 @@ export function WidgetFlotanteIA({
 
   const sugerencias = obtenerSugerencias();
 
-  const etiquetaRol = {
-    estudiante: t("rolEstudiante"),
-    contabilidad: t("rolContabilidad"),
-    docente: t("rolDocente"),
-    admin: t("rolAdmin"),
-    owner: t("rolSuperAdmin"),
-    developer: t("rolDeveloper"),
-    habitudes: t("rolHabitudes"),
-    dir_habitudes: t("rolDirHabitudes"),
-    chofer: t("rolChofer"),
-  }[usuario.rol];
+  const etiquetaRol = tRoles(usuario.rol);
 
   // Un solo estado para el orbe: lo que el agente hace AHORA. Es lo que ve
   // quien espera, y lo que anuncia el lector de pantalla (aria-live).

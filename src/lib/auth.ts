@@ -160,9 +160,9 @@ async function obtenerUsuarioSinCache(): Promise<UsuarioSesion | null> {
   let excepciones = fila.excepciones;
   let permisosRol = fila.permisos_rol;
 
-  // «Ver como usuario…»: solo un developer REAL, con la cookie firmada para ESTA cuenta y a una persona activa
+  // «Ver como usuario…»: developer u owner REAL, con la cookie firmada para ESTA cuenta y a una persona activa
   // que no sea otro developer. Gana sobre «Ver como rol»: la sesión es la de la persona, con su rol y permisos.
-  if (rolReal === "developer") {
+  if (rolReal === "developer" || rolReal === "owner") {
     const suplantada = await sesionSuplantada(fila.id);
 
     if (suplantada) {

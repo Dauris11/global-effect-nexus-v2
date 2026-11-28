@@ -4,20 +4,24 @@ import {
   FileUp,
   HandCoins,
   Mail,
+  MoreHorizontal,
   Pencil,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Link } from "@/i18n/navigation";
 
 /**
- * Atajos a lo que está correlacionado con este expediente: editar, subir el
- * «gradua», ver el pénsum de su carrera, la ficha de su patrocinador, las cartas
- * y la planilla del mes. Cada botón aparece solo si hay a dónde llevar y la
- * persona puede entrar allí; el permiso real lo vuelve a exigir cada pantalla.
- * Las pestañas se abren con `?seccion=`: la página rehace las pestañas cuando
- * cambia ese parámetro.
+ * Atajos contextuales del expediente: una sola acción primaria y menú ⋯
+ * para las acciones secundarias correlacionadas (subir reporte de grado, pénsum,
+ * patrocinador, cartas o planilla mensual).
  */
 export async function AccionesRapidasExpediente({
   id,
@@ -64,16 +68,37 @@ export async function AccionesRapidasExpediente({
 
   if (acciones.length === 0) return null;
 
+  const primaria = acciones[0];
+  const secundarias = acciones.slice(1);
+
   return (
-    <nav aria-label={t("label")} className="flex flex-wrap gap-2">
-      {acciones.map((a) => (
-        <Button key={a.href} asChild variant="outline" size="sm">
-          <Link href={a.href}>
-            <a.icono className="size-4" />
-            {a.texto}
-          </Link>
-        </Button>
-      ))}
+    <nav aria-label={t("label")} className="flex items-center gap-2">
+      <Button asChild size="sm" className="gap-1.5">
+        <Link href={primaria.href}>
+          <primaria.icono className="size-4" />
+          {primaria.texto}
+        </Link>
+      </Button>
+
+      {secundarias.length > 0 && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" aria-label={t("moreActions")}>
+              <MoreHorizontal className="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64">
+            {secundarias.map((s) => (
+              <DropdownMenuItem key={s.href} asChild>
+                <Link href={s.href} className="flex items-center gap-2">
+                  <s.icono className="size-4 text-tinta-3" />
+                  <span>{s.texto}</span>
+                </Link>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </nav>
   );
 }

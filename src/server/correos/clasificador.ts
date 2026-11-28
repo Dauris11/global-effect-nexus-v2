@@ -81,8 +81,8 @@ export async function clasificarCarta(
       `INSERT INTO ai_uso
          (usuario_id, rol, agente_clave, modelo, tokens_entrada, tokens_salida, tokens_cache,
           latencia_ms, costo_usd)
-       SELECT NULL, 'sistema', 'agente_correos', $1, $2, $3, $4, $5,
-              (SELECT ($2 * usd_entrada_mtok + $3 * usd_salida_mtok + $4 * usd_cache_lectura_mtok) / 1000000.0
+       SELECT NULL, 'sistema', 'agente_correos', $1, $2::integer, $3::integer, $4::integer, $5::integer,
+              (SELECT ($2::numeric * usd_entrada_mtok + $3::numeric * usd_salida_mtok + $4::numeric * usd_cache_lectura_mtok) / 1000000.0
                  FROM ai_precio_modelo WHERE modelo = $1)`,
       [
         respuesta.modelo ?? modelo,
