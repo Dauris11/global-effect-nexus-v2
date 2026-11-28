@@ -16,7 +16,7 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link, redirigir } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { esUuid } from "@/lib/contabilidad/formato";
-import { claveDia } from "@/lib/fechas";
+import { claveDia, fechaDdMmYyyy } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { cuentasConSaldo } from "@/server/contabilidad/bancos/consultas";
 import {
@@ -31,6 +31,7 @@ import {
   obtenerCaja,
   proximoComprobanteCaja,
 } from "@/server/contabilidad/cajas/consultas";
+import { listarSolicitudesFondoPendientes } from "@/server/contabilidad/pasaje/consultas";
 import { listarUsuariosSolicitantes } from "@/server/contabilidad/proveedores/consultas";
 
 export async function generateMetadata({
@@ -70,12 +71,13 @@ export default async function PaginaDetalleCaja({
       redirigir("/contabilidad/cajas", locale);
     }
 
-    const [movsGeneral, histGeneral, cuentasIngreso, cuentasEgreso, personas, mensajes] =
+    const [movsGeneral, histGeneral, cuentasIngreso, cuentasEgreso, solicitudesFondo, personas, mensajes] =
       await Promise.all([
         listarMovimientosCajaGeneral(id),
         listarHistorialCajaGeneral(id),
         cuentasTipoIngresoCaja(),
         cuentasTipoEgresoCaja(),
+        listarSolicitudesFondoPendientes(id),
         listarUsuariosSolicitantes(),
         mensajesCliente(["contab", "common"]),
       ]);
@@ -91,6 +93,7 @@ export default async function PaginaDetalleCaja({
           cierres={histGeneral.cierres}
           cuentasIngreso={cuentasIngreso}
           cuentasEgreso={cuentasEgreso}
+          solicitudesFondo={solicitudesFondo}
           personas={personas}
           hoy={hoy}
           puedeRegistrar={puedeRegistrar}
@@ -189,7 +192,7 @@ export default async function PaginaDetalleCaja({
         />
         <p className="texto-meta pt-0.5">
           {t("responsableDe", { nombre: caja.responsableNombre, departamento: caja.departamento })} · {t("ultimoArqueo")}:{" "}
-          {caja.ultimoArqueo ?? t("nunca")}
+          {caja.ultimoArqueo ? fechaDdMmYyyy(caja.ultimoArqueo) : t("nunca")}
           {caja.cuentaContableCodigo && ` · ${t("cuentaContable")}: ${caja.cuentaContableCodigo}`}
         </p>
       </div>

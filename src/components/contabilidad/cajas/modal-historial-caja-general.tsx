@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { redondear } from "@/lib/contabilidad/cajas";
 import { formatearMonto } from "@/lib/contabilidad/formato";
+import { fechaDdMmYyyy } from "@/lib/fechas";
 import { cn } from "@/lib/utils";
 import type {
   CierreCajaGeneral,
@@ -195,7 +196,7 @@ export function ModalHistorialCajaGeneral({
                 <option value="">{tg("todosCierres")}</option>
                 {cierres.map((c) => (
                   <option key={c.id} value={c.id}>
-                    #{c.numero} · {c.fecha}
+                    #{c.numero} · {fechaDdMmYyyy(c.fecha)}
                   </option>
                 ))}
               </select>
@@ -229,7 +230,7 @@ export function ModalHistorialCajaGeneral({
                       ingresosFiltrados.map((m) => (
                         <tr key={m.id} className="hover:bg-muted/30">
                           <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-tinta-2">
-                            {m.fecha}
+                            {fechaDdMmYyyy(m.fecha)}
                           </td>
                           <td className="px-4 py-2.5 text-tinta">
                             <span className="block font-medium">{m.concepto}</span>
@@ -285,7 +286,7 @@ export function ModalHistorialCajaGeneral({
                       egresosFiltrados.map((m) => (
                         <tr key={m.id} className="hover:bg-muted/30">
                           <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-tinta-2">
-                            {m.fecha}
+                            {fechaDdMmYyyy(m.fecha)}
                           </td>
                           <td className="px-4 py-2.5 text-tinta">
                             <span className="block font-medium">{m.concepto}</span>

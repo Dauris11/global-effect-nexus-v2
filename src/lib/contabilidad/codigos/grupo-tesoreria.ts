@@ -85,4 +85,27 @@ export const CODIGOS_TESORERIA: readonly DefinicionCodigo[] = [
     },
     naturaleza: "credito",
   },
+  // ── Fondos de pasaje ──
+  {
+    codigo: "PAS_FONDO_ANTICIPO",
+    modulo: "cajas",
+    proceso: "pasaje_fondo_anticipo",
+    nombre: { es: "Fondo a rendir para pasajes (CxC empleados)", en: "Transit fund advance (employee receivable)" },
+    ayuda: {
+      es: "Cuenta de anticipo/fondo a rendir (1.1.2.1) que se debita al aprobar un fondo de pasaje y se acredita al cerrarlo.",
+      en: "Advance/imprest account (1.1.2.1) debited when approving a transit fund and credited upon closing it.",
+    },
+    naturaleza: "debito",
+  },
+  {
+    codigo: "PAS_GASTO_TRANSPORTE",
+    modulo: "cajas",
+    proceso: "pasaje_gasto_transporte",
+    nombre: { es: "Gasto de transporte de estudiantes (cierre de pasaje)", en: "Student transport expense (transit closing)" },
+    ayuda: {
+      es: "Cuenta de gasto (5.2.3.2.4) que se debita por el monto utilizado en pasajes al cerrar el fondo.",
+      en: "Expense account (5.2.3.2.4) debited for the amount spent on transit when closing the fund.",
+    },
+    naturaleza: "debito",
+  },
 ];

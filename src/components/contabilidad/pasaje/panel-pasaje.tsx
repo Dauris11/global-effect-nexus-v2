@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import {
   AlertCircle,
   Bus,
@@ -9,12 +9,17 @@ import {
   History,
   Loader2,
   Printer,
+  Wallet,
+  XCircle,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";
+import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { useToast } from "@/components/app/toaster";
+import { ModalDesgloseEfectivo } from "@/components/contabilidad/cajas/modal-desglose-efectivo";
+import { ControlesFondosPasaje } from "@/components/contabilidad/pasaje/controles-fondos-pasaje";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,41 +33,75 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
+import { redondear, type ConteoDenominacion } from "@/lib/contabilidad/cajas";
 import { formatearMonto } from "@/lib/contabilidad/formato";
-import { fechaCorta } from "@/lib/fechas";
-import { entregarPasajeAction } from "@/server/contabilidad/pasaje/acciones";
-import type { FilaSolicitudPasaje } from "@/server/contabilidad/pasaje/consultas";
+import { fechaDdMmYyyy } from "@/lib/fechas";
+import {
+  entregarPasajeAction,
+  rechazarPasajeAction,
+} from "@/server/contabilidad/pasaje/acciones";
+import type {
+  FilaSolicitudPasaje,
+  FondoPasajeResumen,
+  OpcionBancoFondo,
+  OpcionCajaFondo,
+} from "@/server/contabilidad/pasaje/consultas";
 
 /**
- * Panel del módulo «Contabilidad > Pasaje» (Etapa 3) con dos pestañas:
- *   1. Solicitudes
- *   2. Historial
+ * Panel del módulo «Contabilidad > Pasaje» (Etapa #3):
+ *   · Encabezado con 3 botones superiores: Solicitar fondo, Ver fondos y Cierre de fondo (rojo).
+ *   · Pestañas Solicitudes e Historial.
+ *   · Ventana de entrega con botón «Rechazar» y apertura de Desglose de Efectivo al pulsar «Entregar».
  */
 export function PanelPasaje({
   solicitudes,
   historial,
+  fondos,
+  cajasDisponibles,
+  bancosDisponibles,
   puedeRegistrar,
   tabInicial = "solicitudes",
 }: {
   solicitudes: readonly FilaSolicitudPasaje[];
   historial: readonly FilaSolicitudPasaje[];
+  fondos: readonly FondoPasajeResumen[];
+  cajasDisponibles: readonly OpcionCajaFondo[];
+  bancosDisponibles: readonly OpcionBancoFondo[];
   puedeRegistrar: boolean;
   tabInicial?: "solicitudes" | "historial";
 }) {
   const t = useTranslations("contab.pasaje");
   const td = useTranslations("requests.dinamica");
-  const locale = useLocale() as Locale;
   const router = useRouter();
   const avisar = useToast();
 
   const [seleccionadaId, setSeleccionadaId] = useState<string | null>(null);
   const [montoEntregado, setMontoEntregado] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [abiertoDesgloseEntrega, setAbiertoDesgloseEntrega] = useState(false);
+  const [cantidadesEntrega, setCantidadesEntrega] = useState<Record<number, number>>({});
+  const [errorDesgloseEntrega, setErrorDesgloseEntrega] = useState<string | null>(null);
   const [guardando, iniciar] = useTransition();
 
+  const fondoActivo = useMemo(
+    () => fondos.find((f) => f.estado === "en_fondo") ?? null,
+    [fondos],
+  );
+  const pendientesCount = useMemo(
+    () => solicitudes.filter((s) => s.estado_pasaje === "pendiente").length,
+    [solicitudes],
+  );
+
+  const disponibleFondoActivo = fondoActivo
+    ? redondear(Math.max(0, (Number(fondoActivo.monto) || 0) - (Number(fondoActivo.utilizado) || 0)))
+    : 0;
+  const fondoControlaStock = useMemo(() => {
+    if (!fondoActivo) return false;
+    return fondoActivo.desglose.some((d) => d.cantidad > 0);
+  }, [fondoActivo]);
+
   const seleccionada = solicitudes.find((f) => f.id === seleccionadaId) ?? null;
-  const montoEntregadoNum = Number(montoEntregado);
+  const montoEntregadoNum = redondear(Number(montoEntregado) || 0);
   const montoValido =
     montoEntregado.trim() !== "" &&
     Number.isFinite(montoEntregadoNum) &&
@@ -70,36 +109,80 @@ export function PanelPasaje({
 
   function abrirModalEntrega(fila: FilaSolicitudPasaje) {
     setSeleccionadaId(fila.id);
-    setMontoEntregado("");
+    setMontoEntregado(fila.monto_a_entregar > 0 ? fila.monto_a_entregar.toFixed(2) : "");
     setError(null);
+    setAbiertoDesgloseEntrega(false);
+    setCantidadesEntrega({});
+    setErrorDesgloseEntrega(null);
   }
 
   function imprimirComprobante(id: string) {
     window.open(`/api/contabilidad/pasaje/${id}/pdf`, "_blank", "noopener,noreferrer");
   }
 
-  function confirmarEntrega(e: React.FormEvent) {
+  function continuarADesgloseEntrega(e: React.FormEvent) {
     e.preventDefault();
     if (!seleccionada || !montoValido) return;
     setError(null);
+
+    if (!fondoActivo) {
+      setError(t("errores.sin_fondo_activo"));
+      return;
+    }
+    if (montoEntregadoNum > disponibleFondoActivo + 0.005) {
+      setError(t("errores.fondo_insuficiente"));
+      return;
+    }
+
+    setCantidadesEntrega({});
+    setErrorDesgloseEntrega(null);
+    setAbiertoDesgloseEntrega(true);
+  }
+
+  function confirmarEntregaConDesglose(conteos: ConteoDenominacion[]) {
+    if (!seleccionada || !montoValido) return;
+    setErrorDesgloseEntrega(null);
 
     iniciar(async () => {
       const res = await entregarPasajeAction({
         id: seleccionada.id,
         montoEntregado: montoEntregadoNum,
+        desglose: conteos.map((c) => ({
+          denominacion: c.denominacion,
+          cantidad: c.cantidad,
+        })),
       });
 
       if (!res.ok) {
-        setError(t(`errores.${res.error}` as never));
+        setErrorDesgloseEntrega(t(`errores.${res.error}` as never));
         return;
       }
 
       const idEntregado = seleccionada.id;
+      setAbiertoDesgloseEntrega(false);
       setSeleccionadaId(null);
       setMontoEntregado("");
+      setCantidadesEntrega({});
       avisar({ titulo: t("entregadoOk") });
       router.refresh();
       imprimirComprobante(idEntregado);
+    });
+  }
+
+  function manejarRechazarPasaje() {
+    if (!seleccionada) return;
+    setError(null);
+
+    iniciar(async () => {
+      const res = await rechazarPasajeAction(seleccionada.id);
+      if (!res.ok) {
+        setError(t(`errores.${res.error}` as never));
+        return;
+      }
+      setSeleccionadaId(null);
+      setMontoEntregado("");
+      avisar({ titulo: t("pasajeRechazadoOk") });
+      router.refresh();
     });
   }
 
@@ -218,6 +301,59 @@ export function PanelPasaje({
 
   return (
     <>
+      <PageHeader
+        title={t("titulo")}
+        secondaryActions={
+          <ControlesFondosPasaje
+            fondos={fondos}
+            fondoActivo={fondoActivo}
+            cajasDisponibles={cajasDisponibles}
+            bancosDisponibles={bancosDisponibles}
+            pendientesCount={pendientesCount}
+            puedeRegistrar={puedeRegistrar}
+          />
+        }
+      />
+
+      {/* Resumen compacto del fondo activo de pasaje */}
+      {fondoActivo && (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-linea bg-card px-4 py-3 text-sm shadow-card">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Wallet className="size-4 text-marca-600" />
+            <span className="font-semibold text-tinta">
+              {t("fondoActivoResumen", { numero: String(fondoActivo.numero) })}
+            </span>
+            <StatusBadge status={fondoActivo.estado} />
+            <span className="text-xs text-tinta-2">
+              {fondoActivo.origen === "caja"
+                ? (fondoActivo.cajaNombre ?? t("origenCaja"))
+                : (fondoActivo.bancoNombre ?? t("origenBanco"))}{" "}
+              · {fechaDdMmYyyy(fondoActivo.fecha)}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-5 font-mono text-xs tabular-nums">
+            <div>
+              <span className="text-tinta-3">{t("colMonto")}: </span>
+              <span className="font-semibold text-tinta">
+                {formatearMonto(Number(fondoActivo.monto).toFixed(2), fondoActivo.moneda)}
+              </span>
+            </div>
+            <div>
+              <span className="text-tinta-3">{t("colUtilizado")}: </span>
+              <span className="font-semibold text-marca-700">
+                {formatearMonto(Number(fondoActivo.utilizado).toFixed(2), fondoActivo.moneda)}
+              </span>
+            </div>
+            <div>
+              <span className="text-tinta-3">{t("disponibleFondo")}: </span>
+              <span className="font-semibold text-status-success-fg">
+                {formatearMonto(disponibleFondoActivo.toFixed(2), fondoActivo.moneda)}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Tabs defaultValue={tabInicial} className="space-y-5">
         <TabsList className="h-auto flex-wrap gap-1 p-1">
           <TabsTrigger value="solicitudes" className="gap-2">
@@ -239,9 +375,9 @@ export function PanelPasaje({
         </TabsContent>
       </Tabs>
 
-      {/* Modal de detalles y confirmación de entrega de pasaje */}
+      {/* Modal de detalles, rechazo y paso a desglose de entrega de pasaje */}
       <Dialog
-        open={seleccionada !== null}
+        open={seleccionada !== null && !abiertoDesgloseEntrega}
         onOpenChange={(open) => {
           if (!open && !guardando) {
             setSeleccionadaId(null);
@@ -263,7 +399,7 @@ export function PanelPasaje({
                 </DialogDescription>
               </DialogHeader>
 
-              <form onSubmit={confirmarEntrega} className="space-y-5 pt-1 text-sm">
+              <form onSubmit={continuarADesgloseEntrega} className="space-y-5 pt-1 text-sm">
                 {/* Detalles completos de la solicitud */}
                 <dl className="grid grid-cols-1 gap-x-5 gap-y-3 rounded-control border border-linea bg-muted/25 p-4 sm:grid-cols-2">
                   <div>
@@ -274,8 +410,8 @@ export function PanelPasaje({
                   </div>
                   <div>
                     <dt className="text-xs text-tinta-3">{t("fechaSolicitud")}</dt>
-                    <dd className="font-medium text-tinta">
-                      {fechaCorta(seleccionada.creada.slice(0, 10), locale)}
+                    <dd className="font-mono text-xs font-medium text-tinta">
+                      {fechaDdMmYyyy(seleccionada.creada)}
                     </dd>
                   </div>
                   <div>
@@ -351,10 +487,18 @@ export function PanelPasaje({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="pasaje-entregado" className="text-xs font-medium text-tinta-2">
-                      {t("campoEntregado")}
-                      <span aria-hidden className="ml-0.5 text-status-danger-fg">*</span>
-                    </Label>
+                    <div className="flex items-center justify-between gap-2">
+                      <Label htmlFor="pasaje-entregado" className="text-xs font-medium text-tinta-2">
+                        {t("campoEntregado")}
+                        <span aria-hidden className="ml-0.5 text-status-danger-fg">*</span>
+                      </Label>
+                      {fondoActivo && (
+                        <span className="font-mono text-xs text-tinta-3 tabular-nums">
+                          {t("disponibleFondo")}:{" "}
+                          {formatearMonto(disponibleFondoActivo.toFixed(2), fondoActivo.moneda)}
+                        </span>
+                      )}
+                    </div>
                     <Input
                       id="pasaje-entregado"
                       type="number"
@@ -383,33 +527,73 @@ export function PanelPasaje({
                   </p>
                 )}
 
-                <DialogFooter className="gap-2 border-t border-linea pt-4">
+                <DialogFooter className="flex-wrap justify-between gap-2 border-t border-linea pt-4 sm:justify-between">
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="danger"
                     disabled={guardando}
-                    onClick={() => setSeleccionadaId(null)}
+                    onClick={manejarRechazarPasaje}
                   >
-                    {t("cancelar")}
+                    <XCircle className="size-4" />
+                    {t("rechazar")}
                   </Button>
-                  <Button
-                    type="submit"
-                    disabled={!montoValido || guardando}
-                    cargando={guardando}
-                  >
-                    {guardando ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="size-4" />
-                    )}
-                    {t("entregar")}
-                  </Button>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={guardando}
+                      onClick={() => setSeleccionadaId(null)}
+                    >
+                      {t("cancelar")}
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={!montoValido || guardando}
+                      cargando={guardando}
+                    >
+                      {guardando ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="size-4" />
+                      )}
+                      {t("entregar")}
+                    </Button>
+                  </div>
                 </DialogFooter>
               </form>
             </>
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Modal de Desglose de Efectivo al presionar «Entregar» en una solicitud de pasaje */}
+      {seleccionada && fondoActivo && (
+        <ModalDesgloseEfectivo
+          abierto={abiertoDesgloseEntrega}
+          onOpenChange={(open) => {
+            if (!guardando) {
+              setAbiertoDesgloseEntrega(open);
+              if (!open) setErrorDesgloseEntrega(null);
+            }
+          }}
+          titulo={t("desgloseEntregaTitulo", { folio: String(seleccionada.folio) })}
+          etiquetaObjetivo={t("campoEntregado")}
+          etiquetaConfirmar={t("confirmarEntregaEfectivo")}
+          moneda={fondoActivo.moneda}
+          montoObjetivo={montoEntregadoNum}
+          modo={fondoControlaStock ? "egreso" : "ingreso"}
+          desgloseDisponible={fondoControlaStock ? fondoActivo.desglose : undefined}
+          cantidades={cantidadesEntrega}
+          onCambiarCantidad={(denom, cant) => {
+            setCantidadesEntrega((prev) => ({ ...prev, [denom]: cant }));
+            setErrorDesgloseEntrega(null);
+          }}
+          guardando={guardando}
+          errorExterno={errorDesgloseEntrega}
+          onConfirmar={confirmarEntregaConDesglose}
+        />
+      )}
     </>
   );
 }

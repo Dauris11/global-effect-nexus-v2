@@ -134,7 +134,7 @@ export function TablaArqueos({
             <div className="min-w-0 flex-1 space-y-1">
               <p className="flex flex-wrap items-center gap-2 font-medium text-tinta">
                 <span className="font-mono text-xs text-tinta-2">AR-{a.numero}</span>
-                {a.fecha}
+                {formatearFechaDdMmYyyy(a.fecha)}
                 {dif === 0 ? (
                   <Badge className="border border-status-success-border bg-status-success-bg text-status-success-fg">
                     <CheckCircle2 className="size-3.5" />

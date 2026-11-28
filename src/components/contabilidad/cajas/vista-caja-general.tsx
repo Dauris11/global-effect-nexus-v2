@@ -15,6 +15,7 @@ import { DialogoConfigurarCaja } from "@/components/contabilidad/cajas/dialogo-c
 import { ModalCuadreCierre } from "@/components/contabilidad/cajas/modal-cuadre-cierre";
 import { ModalDesgloseEfectivo } from "@/components/contabilidad/cajas/modal-desglose-efectivo";
 import { ModalHistorialCajaGeneral } from "@/components/contabilidad/cajas/modal-historial-caja-general";
+import { ModalSolicitudesCaja } from "@/components/contabilidad/cajas/modal-solicitudes-caja";
 import { AvisoError, SELECT } from "@/components/contabilidad/comun";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +30,7 @@ import { Label } from "@/components/ui/label";
 import { Link, useRouter } from "@/i18n/navigation";
 import { redondear, type ConteoDenominacion } from "@/lib/contabilidad/cajas";
 import { formatearMonto } from "@/lib/contabilidad/formato";
+import { fechaDdMmYyyy } from "@/lib/fechas";
 import { cn } from "@/lib/utils";
 import {
   registrarEgresoCajaGeneralAction,
@@ -40,6 +42,7 @@ import type {
   CierreCajaGeneral,
   MovimientoCajaGeneral,
 } from "@/server/contabilidad/cajas/consultas";
+import type { FondoPasajeResumen } from "@/server/contabilidad/pasaje/consultas";
 import type { UsuarioSolicitante } from "@/server/contabilidad/proveedores/consultas";
 
 /**
@@ -58,6 +61,7 @@ export function VistaCajaGeneral({
   cierres,
   cuentasIngreso,
   cuentasEgreso,
+  solicitudesFondo = [],
   personas,
   hoy,
   puedeRegistrar,
@@ -72,6 +76,7 @@ export function VistaCajaGeneral({
   cierres: readonly CierreCajaGeneral[];
   cuentasIngreso: readonly CategoriaGastoCaja[];
   cuentasEgreso: readonly CategoriaGastoCaja[];
+  solicitudesFondo?: readonly FondoPasajeResumen[];
   personas: UsuarioSolicitante[];
   hoy: string;
   puedeRegistrar: boolean;
@@ -276,6 +281,11 @@ export function VistaCajaGeneral({
                 </>
               )}
 
+              <ModalSolicitudesCaja
+                solicitudes={solicitudesFondo}
+                puedeGestionar={puedeRegistrar}
+              />
+
               {esSupervisor && (
                 <ModalCuadreCierre
                   caja={caja}
@@ -420,7 +430,7 @@ export function VistaCajaGeneral({
                   ingresosVisibles.map((m) => (
                     <tr key={m.id} className="transition-colors hover:bg-muted/30">
                       <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-tinta-2">
-                        {m.fecha}
+                        {fechaDdMmYyyy(m.fecha)}
                       </td>
                       <td className="px-4 py-2.5 font-medium text-tinta">{m.concepto}</td>
                       <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono font-medium tabular-nums text-status-success-fg">
@@ -475,7 +485,7 @@ export function VistaCajaGeneral({
                   egresosVisibles.map((m) => (
                     <tr key={m.id} className="transition-colors hover:bg-muted/30">
                       <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-tinta-2">
-                        {m.fecha}
+                        {fechaDdMmYyyy(m.fecha)}
                       </td>
                       <td className="px-4 py-2.5 font-medium text-tinta">{m.concepto}</td>
                       <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono font-medium tabular-nums text-status-danger-fg">

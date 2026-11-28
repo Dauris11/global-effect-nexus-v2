@@ -5,6 +5,13 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Ajustes de Caja, Desglose al Entregar Pasaje y Fondos de Pasaje — Etapa #3 (28 nov 2026)
+
+- [x] Migración `0152_fondos_pasaje_etapa3.sql` aplicada en Supabase: tablas `contabilidad.fondo_pasaje` (con índice único parcial `uq_fondo_pasaje_uno_activo` para impedir más de un fondo activo simultáneo) y `contabilidad.fondo_pasaje_desglose`, vínculo de entrega en `public.solicitud`, y códigos de transacción `PAS_FONDO_ANTICIPO` (`1.1.2.1`) y `PAS_GASTO_TRANSPORTE` (`5.2.3.2.4`).
+- [x] Formato de fecha `DD/MM/YYYY` aplicado en todo el módulo de Caja (`VistaCajaGeneral`, `ModalHistorialCajaGeneral`, `TablaArqueos`, detalle de caja y `ModalSolicitudesCaja`) y en `Ver fondos` / entrega de Pasaje.
+- [x] Botón `Solicitudes` en Caja (`/contabilidad/cajas` y `VistaCajaGeneral`) con tabla `Tipo`, `Solicitado por` y acciones `Aprobar` / `Rechazar`: `Rechazar` pasa a `Rechazado`; `Aprobar` abre desglose de salida (cuando origen es Caja), pasa a `En fondo` y contabiliza `1.1.2.1 (Débito)` vs. Caja o Banco `(Crédito)`.
+- [x] Tres botones superiores en Pasaje (`Solicitar fondo`, `Ver fondos`, y botón rojo `Cierre de fondo`): entrega de pasaje abre desglose de efectivo + actualiza `Utilizado` sin generar asiento + incluye botón `Rechazar` en la ventana de entrega; `Cierre de fondo` bloquea si hay pasajes pendientes, pide confirmación (`Sí`/`No`), abre desglose de reintegro hacia Caja, genera el asiento `5.2.3.2.4 + Caja (Débito)` vs. `1.1.2.1 (Crédito)`, cierra el fondo y mueve las entregas al Historial.
+
 ## PROMPT M1 · Bugs y deuda detectados (28 nov 2026), COMPLETADO
 - [x] **Expediente → Costos (i18n):** añadida la namespace `"costs"` a `mensajesCliente` en `src/app/[locale]/(portal)/expedientes/[id]/page.tsx` para evitar que el `NextIntlClientProvider` anidado sobreescriba las traducciones de `costs.register.*`. Creado el guardián e2e `e2e/i18n-keys-guard.spec.ts` que valida que no aparezcan claves sin traducir en el DOM.
 - [x] **Universidad, carrera y recinto (fuente de verdad):** migración `0151_unificar_universidad_estudiante.sql` aplicada con trigger automático `trg_sincronizar_universidad_estudiante`. En `tab-academica.tsx`, `donde_estudia` muestra prioritariamente el nombre del catálogo. Se reporta exactamente 1 estudiante con la inconsistencia (Ashley Cabrera: UCATECI vs UASD).

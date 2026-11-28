@@ -61,6 +61,7 @@ export const MAPA_ESTADOS = {
   retirada: "neutral",
   standby_tecnico: "neutral",
   solicitado: "info",
+  en_fondo: "progress",
   enviada: "info",
   en_revision: "warning",
   pendiente_direccion: "warning",

@@ -45,6 +45,20 @@ export function fechaCorta(
   return format(fecha, "dd MMM yyyy", { locale: LOCALES[idioma] });
 }
 
+/** "28/11/2026" — formato numérico DD/MM/YYYY usado en Caja y Fondos de Pasaje. */
+export function fechaDdMmYyyy(valor: string | Date | null | undefined): string {
+  if (!valor) return "—";
+  if (typeof valor === "string") {
+    const soloFecha = valor.trim().slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(soloFecha)) {
+      const [yyyy, mm, dd] = soloFecha.split("-");
+      return `${dd}/${mm}/${yyyy}`;
+    }
+  }
+  const fecha = aFecha(valor);
+  return fecha ? format(fecha, "dd/MM/yyyy") : "—";
+}
+
 /** "09 ago · 14:30" — citas con administración y eventos del calendario. */
 export function fechaConHora(
   valor: string | Date | null | undefined,
