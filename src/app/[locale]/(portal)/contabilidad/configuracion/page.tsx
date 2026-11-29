@@ -67,7 +67,12 @@ export default async function PaginaConfiguracionContable({
     <div className="space-y-6 animate-entrada">
       <EncabezadoPagina titulo={t("titulo")} />
       <PestanasConfig activa={pestana} />
-      <Seccion pestana={pestana} locale={locale} puedeConfigurar={puedeConfigurar} />
+      <Seccion
+        pestana={pestana}
+        locale={locale}
+        puedeConfigurar={puedeConfigurar}
+        categoriaPresupuesto={categoria === "ingreso" ? "ingreso" : "gasto"}
+      />
     </div>
   );
 }
@@ -77,10 +82,12 @@ async function Seccion({
   pestana,
   locale,
   puedeConfigurar,
+  categoriaPresupuesto,
 }: {
   pestana: PestanaConfig;
   locale: string;
   puedeConfigurar: boolean;
+  categoriaPresupuesto: "gasto" | "ingreso";
 }) {
   switch (pestana) {
     case "parametros": {
@@ -127,7 +134,7 @@ async function Seccion({
           tipos={tiposPresupuesto}
           cuentas={cuentasPresupuesto}
           puedeEditar={puedeConfigurar}
-          categoriaInicial={categoria === "ingreso" ? "ingreso" : "gasto"}
+          categoriaInicial={categoriaPresupuesto}
         />
       );
     }
