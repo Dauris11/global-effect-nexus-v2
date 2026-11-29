@@ -1,4 +1,4 @@
-import { BookOpen, Building2, Landmark, ListChecks, ReceiptText, Scale } from "lucide-react";
+import { BookOpen, Building2, Landmark, ListChecks, PieChart, ReceiptText, Scale } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
@@ -12,6 +12,7 @@ const ICONOS = {
   catalogo: BookOpen,
   codigos: ListChecks,
   "formatos-banco": Landmark,
+  presupuesto: PieChart,
 } as const;
 
 /**

@@ -9,11 +9,16 @@ import { SeccionComprobantes } from "@/components/contabilidad/configuracion/sec
 import { SeccionEntidad } from "@/components/contabilidad/configuracion/seccion-entidad";
 import { SeccionFormatosBanco } from "@/components/contabilidad/configuracion/seccion-formatos-banco";
 import { SeccionParametros } from "@/components/contabilidad/configuracion/seccion-parametros";
+import { SeccionPresupuestoConfig } from "@/components/contabilidad/configuracion/seccion-presupuesto";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { listarCodigos } from "@/server/contabilidad/codigos-transaccion/consultas";
+import {
+  cuentasParaPresupuesto,
+  listarTiposPresupuestoConfig,
+} from "@/server/contabilidad/presupuesto/consultas";
 import {
   catalogo,
   comprobantesSecuencias,
@@ -112,6 +117,19 @@ async function Seccion({
       return <SeccionCodigos codigos={await listarCodigos(locale)} puedeEditar={puedeConfigurar} />;
     case "formatos-banco":
       return <SeccionFormatosBanco formatos={await formatosEstadoBanco()} puedeEditar={puedeConfigurar} />;
+    case "presupuesto": {
+      const [tiposPresupuesto, cuentasPresupuesto] = await Promise.all([
+        listarTiposPresupuestoConfig(),
+        cuentasParaPresupuesto(),
+      ]);
+      return (
+        <SeccionPresupuestoConfig
+          tipos={tiposPresupuesto}
+          cuentas={cuentasPresupuesto}
+          puedeEditar={puedeConfigurar}
+        />
+      );
+    }
     default: {
       const datos = await entidad();
       if (!datos) {

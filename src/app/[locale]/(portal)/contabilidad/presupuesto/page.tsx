@@ -1,44 +1,44 @@
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
-import { DialogoPresupuesto } from "@/components/contabilidad/presupuesto/dialogo-presupuesto";
-import { VistaPresupuesto } from "@/components/contabilidad/presupuesto/vista-presupuesto";
+import { PageContainer } from "@/components/app/page-container";
+import { VistaPresupuestosGenerales } from "@/components/contabilidad/presupuesto/vista-presupuestos-generales";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
+import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import {
-  calcularEjecucionPresupuestaria,
-  listarPresupuestos,
-} from "@/server/contabilidad/presupuesto/consultas";
+import { listarPresupuestosGenerales } from "@/server/contabilidad/presupuesto/consultas";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("contab.presupuesto");
-  return { title: `${t("titulo")} | Portal GlobalEffect` };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "contab.presupuesto" });
+  return { title: t("titulo") };
 }
 
 export default async function PaginaPresupuesto() {
   const usuario = await requerirPermiso("contabilidad.leer");
-  const t = await getTranslations("contab.presupuesto");
+  const puedeRegistrar = usuarioTienePermiso(usuario, "contabilidad.registrar");
+  const anioActual = Number(claveDia().slice(0, 4)) || 2026;
 
-  const presupuestos = await listarPresupuestos();
-  const primerId = presupuestos[0]?.id;
-  const ejecucion = primerId ? await calcularEjecucionPresupuestaria(primerId) : [];
-  const puedeAprobar = usuarioTienePermiso(usuario, "contabilidad.aprobar");
+  const [generales, mensajes] = await Promise.all([
+    listarPresupuestosGenerales(),
+    mensajesCliente(["contab", "estados", "common"]),
+  ]);
 
   return (
-    <div className="space-y-6 animate-entrada">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <EncabezadoPagina
-          titulo={t("titulo")}
+    <PageContainer className="animate-entrada">
+      <NextIntlClientProvider messages={mensajes}>
+        <VistaPresupuestosGenerales
+          generales={generales}
+          anioActual={anioActual}
+          puedeRegistrar={puedeRegistrar}
         />
-        <DialogoPresupuesto />
-      </div>
-
-      <VistaPresupuesto
-        presupuestos={presupuestos}
-        ejecucionInicial={ejecucion}
-        puedeAprobar={puedeAprobar}
-      />
-    </div>
+      </NextIntlClientProvider>
+    </PageContainer>
   );
 }

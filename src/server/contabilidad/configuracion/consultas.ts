@@ -19,6 +19,7 @@ export const PESTANAS_CONFIG = [
   "catalogo",
   "codigos",
   "formatos-banco",
+  "presupuesto",
 ] as const;
 export type PestanaConfig = (typeof PESTANAS_CONFIG)[number];
 

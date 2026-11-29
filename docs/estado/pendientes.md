@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Módulo de Presupuesto (Etapa #1, desde cero) (28 nov 2026)
+
+- [x] Limpieza previa total y migración `0153_presupuesto_etapa1.sql` aplicada en Supabase: eliminadas las tablas heredadas (`presupuesto_linea`, `presupuesto`) y componentes obsoletos (`dialogo-presupuesto.tsx`, `vista-presupuesto.tsx`), creadas las 6 nuevas tablas (`presupuesto_tipo`, `presupuesto_tipo_cuenta`, `presupuesto_general`, `presupuesto`, `presupuesto_area_estado`, `presupuesto_mensual`) con restricciones duras de unicidad (máximo 1 Gasto y 1 Ingreso por Presupuesto General) y triggers de inmutabilidad (prohibido eliminar presupuestos y prohibido editar `Presupuestado` tras el primer guardado).
+- [x] Pestaña **Presupuesto** en `Configuración > Contabilidad` (`SeccionPresupuestoConfig`): selector entre `Presupuesto de gasto` y `Presupuesto de ingreso`, creación/edición de tipos/áreas y asignación de una o varias cuentas contables auxiliares cuyo saldo alimenta el ejecutado.
+- [x] Nuevo módulo `/contabilidad/presupuesto` con 4 niveles: Presupuestos Generales (`Título` + `Año`, sin opción de eliminar) → Presupuesto General (máximo 1 `Gasto` y 1 `Ingreso`, inmutables) → Vista general de `Presupuesto de gasto` (4 columnas exactas: `Área`, `Total presupuestado`, `Total ejecutado`, `Barra de porciento` segura ante división por cero) → Vista detallada mensual de 12 meses (`Enero` a `Diciembre`, columnas `Mes`, `Presupuestado`, `Ejecutado` dinámico por mes/año desde asientos vigentes, `Resultado = Presupuestado - Ejecutado`, fila de totales anuales y bloqueo permanente de `Presupuestado` tras el primer guardado).
+
 ## Ajustes de Caja, Desglose al Entregar Pasaje y Fondos de Pasaje — Etapa #3 (28 nov 2026)
 
 - [x] Migración `0152_fondos_pasaje_etapa3.sql` aplicada en Supabase: tablas `contabilidad.fondo_pasaje` (con índice único parcial `uq_fondo_pasaje_uno_activo` para impedir más de un fondo activo simultáneo) y `contabilidad.fondo_pasaje_desglose`, vínculo de entrega en `public.solicitud`, y códigos de transacción `PAS_FONDO_ANTICIPO` (`1.1.2.1`) y `PAS_GASTO_TRANSPORTE` (`5.2.3.2.4`).
