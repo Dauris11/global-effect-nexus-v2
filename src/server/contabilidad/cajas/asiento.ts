@@ -38,15 +38,27 @@ export function lineasDeGastoCaja<G extends string | null, C extends string | nu
   ];
 }
 
+/** Pares de códigos de diferencia: caja chica usa los del arqueo, Caja General los suyos. */
+export const CODIGOS_DIFERENCIA_ARQUEO = {
+  faltante: "CAJ_ARQUEO_FALTANTE",
+  sobrante: "CAJ_ARQUEO_SOBRANTE",
+} as const;
+export const CODIGOS_DIFERENCIA_CAJA_GENERAL = {
+  faltante: "CAJ_GENERAL_FALTANTE",
+  sobrante: "CAJ_GENERAL_SOBRANTE",
+} as const;
+
 /**
- * Diferencia de un arqueo. Faltante (< 0): gasto a débito y caja a crédito.
- * Sobrante (> 0): caja a débito y la cuenta del sobrante a crédito. El lado
- * del código lo decide la configuración; la línea de la caja es la elegida.
- * Devuelve `null` si no hay diferencia: no hay asiento que armar.
+ * Diferencia de un arqueo. Faltante (< 0): cuenta del faltante a débito y caja
+ * a crédito. Sobrante (> 0): caja a débito y la cuenta del sobrante a crédito.
+ * El lado del código lo decide la configuración; la línea de la caja es la
+ * elegida. Devuelve `null` si no hay diferencia: no hay asiento que armar.
  */
 export function partidasDeArqueo<C extends string | null>(
   diferencia: number,
   cuentaCaja: C,
+  codigos: { faltante: string; sobrante: string } = CODIGOS_DIFERENCIA_ARQUEO,
+  descripcion = "",
 ): { partidas: Partida[]; lineasExtra: LineaCaja<C>[] } | null {
   if (diferencia === 0) return null;
   const monto = Math.abs(diferencia);
@@ -54,9 +66,9 @@ export function partidasDeArqueo<C extends string | null>(
   return {
     partidas: [
       {
-        codigo: faltante ? "CAJ_ARQUEO_FALTANTE" : "CAJ_ARQUEO_SOBRANTE",
+        codigo: faltante ? codigos.faltante : codigos.sobrante,
         monto,
-        descripcion: "",
+        descripcion,
       },
     ],
     lineasExtra: [
@@ -64,7 +76,7 @@ export function partidasDeArqueo<C extends string | null>(
         cuenta_id: cuentaCaja,
         debe: faltante ? 0 : monto,
         haber: faltante ? monto : 0,
-        descripcion: "",
+        descripcion,
       },
     ],
   };

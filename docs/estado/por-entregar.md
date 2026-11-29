@@ -28,7 +28,8 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 ## Decisiones que faltan
 
-- [ ] **Cuenta «Otros Gastos» (5.2.3.10):** el Excel nuevo del catálogo ya no la trae, pero los asientos automáticos de gasto de factura (`CALC_FACTURA_GASTO`) y de faltante de arqueo (`CAJ_ARQUEO_FALTANTE`) caen ahí. ¿A qué cuenta del catálogo nuevo se mueven (o se agrega una «Otros Gastos» con movimiento bajo `5.3`)? Mientras tanto la cuenta sigue activa.
+- [ ] **Nombre del banco 1.1.1.2.1:** el Excel dice «Banco Santa Cruz DOP (11332000011197)» y en Configuración se cambió a «(1133211197)» el 29 nov. ¿Cuál es el número correcto? Se corrige el que esté mal (Excel o catálogo).
+- [ ] **Sobrante de arqueo de caja chica:** `CAJ_ARQUEO_SOBRANTE` sigue sin cuenta; el catálogo ya trae 4.3.3 «Sobrantes de Caja Chica». Confirmar para asignarla.
 
 - [ ] **Filtros por los que pasa un postulado** antes de la Academia de Liderazgo, y qué se exige al terminar la academia para pasar a activo (para dejarlos como pasos en el sistema).
 - [ ] **Promedio de secundaria — truncar o redondear:** el sistema redondea (mitad hacia arriba, 2 decimales), así que el récord de ejemplo da 89,29 general y 88,93 por año. El lápiz del papel trunca (85,666 → 85.66) y por año daría 88,92. Confirmar cuál pide la fundación o la universidad destino; es un cambio de una constante en `src/lib/record-liceo.ts`.

@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Diferencias del cuadre de Caja General (29 nov 2026)
+
+- [x] Migración `0155_diferencias_caja_general.sql` aplicada: catálogo al día con el Excel (137 cuentas: 1.1.2.2 «Faltantes de Caja», 4.3.4 «Sobrantes de Caja», 5.3.3 «Otros Gastos») y códigos `CAJ_GENERAL_FALTANTE` (→ 1.1.2.2, débito) y `CAJ_GENERAL_SOBRANTE` (→ 4.3.4, crédito).
+- [x] `cuadreYCierreCajaGeneralAction` genera el asiento de la diferencia con esos códigos (regla 18) contra la cuenta de la caja: faltante 1.1.2.2 a débito y caja a crédito; sobrante caja a débito y 4.3.4 a crédito. Usa la fecha del arqueo, la referencia `AR-n` y la justificación; una caja en USD se asienta en pesos a la tasa del día; con 0.00 no hay asiento. El saldo de la caja queda en lo contado. Solo Caja General: el arqueo de caja chica sigue con `CAJ_ARQUEO_*`.
+- [ ] El nombre del banco 1.1.1.2.1 difiere del Excel (editado a mano en Configuración): ver `por-entregar.md`.
+
 ## Módulo de Presupuesto (Etapa #2) y catálogo contable v3 (28 nov 2026)
 
 - [x] **Contabilidad de prueba reiniciada** con `scripts/reiniciar-contabilidad.mjs --confirmar --borrar-bitacora-asientos` (ampliado: respaldo JSON completo en `.respaldos/`, fuera de git; incluye fondos de pasaje; desliga toda FK externa, como `solicitud.fondo_pasaje_id`; cajas cerradas con saldo y denominaciones en 0). Se borraron 13 asientos (30 líneas) y los documentos que los generaban (9 facturas, 8 CxP, 3 pagos, 5 recibos, 11 movimientos de caja, 3 bancarios, 4 arqueos, 2 fondos de pasaje), además de 6 órdenes de compra, 2 activos fijos, 3 donaciones con 12 cuotas, 5 comprobantes recibidos, 4 declaraciones y 4 alertas. De la bitácora salieron las 617 filas de `asiento`/`asiento_linea`; la cadena se renumeró y se recalculó (`verificar_bitacora()` = 0 fallas), así que un sello exportado antes ya no coincide. `secuencia` se conserva: el próximo asiento y la próxima factura siguen la numeración que traían.
@@ -14,7 +20,7 @@ módulo) — esto es solo la cola de pendientes concretos.
 - [x] **Desglose por cuenta en cada mes:** cada fila del detalle de 12 meses se despliega (botón con `aria-expanded`) y muestra solo el nombre de las cuentas con saldo ≠ 0 en ese mes y su monto; el ejecutado del mes se arma sumando esas filas, así siempre cuadra. Si ninguna cuenta tuvo saldo, lo dice en una línea.
 - [x] **Sin banners en Presupuesto ni en su configuración:** las reglas (máximo dos presupuestos, no se eliminan, bloqueo de Presupuestado y quién y cuándo lo bloqueó, cómo se calcula el ejecutado) pasan a `TooltipAyuda` junto al título o encabezado.
 - [x] **Catálogo contable v3** (`0154_catalogo_contable_excel_v3.sql`, aplicada): 134 cuentas del Excel. Renumera sobre la misma fila (mismo id) Becas y Alojamiento a `5.2.4.x`, Comisiones bancarias a `5.2.3.2`, Eventos…Reunión mensual a `5.2.3.3`–`5.2.3.7` y Cambio de divisas a `5.3.1`; agrega `5.2.1.7`, `5.2.4` (Juan Bosch, Habitudes, Misiones, 360) y `5.3.2` (proyectos temporales). Asientos, códigos de transacción y áreas de presupuesto siguen a su cuenta. Respaldo de pasaje actualizado a `5.2.4.2.4`.
-- [ ] **`5.2.3.10 Otros Gastos`** no está en el Excel, pero `CALC_FACTURA_GASTO` y `CAJ_ARQUEO_FALTANTE` la usan: sigue activa hasta que contabilidad diga a qué cuenta pasan (ver `por-entregar.md`).
+- [x] **`5.2.3.10 Otros Gastos`** resuelta por el Excel (que trae 5.3.3 «Otros Gastos»): la `0155` pasó `CALC_FACTURA_GASTO` y `CAJ_ARQUEO_FALTANTE` a 5.3.3 y desactivó la vieja.
 - [ ] `scripts/seed-contabilidad.mjs` todavía siembra el catálogo viejo (`5.3.1` = «Alquiler»): no correrlo sobre la base compartida hasta alinearlo con la `0154`.
 
 ## Módulo de Presupuesto (Etapa #1, desde cero) (28 nov 2026)

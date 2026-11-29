@@ -23,7 +23,13 @@ import { claveDia } from "@/lib/fechas";
 import { subirContable } from "@/lib/supabase/almacen";
 import { construirLineasPorCodigo, ErrorCodigosTransaccion } from "@/server/contabilidad/codigos-transaccion/asiento";
 import { fijarAccion } from "../bitacora";
-import { aJsonDeAsiento, cuentaDeCajaPorDefecto, lineasDeGastoCaja, partidasDeArqueo } from "./asiento";
+import {
+  aJsonDeAsiento,
+  CODIGOS_DIFERENCIA_CAJA_GENERAL,
+  cuentaDeCajaPorDefecto,
+  lineasDeGastoCaja,
+  partidasDeArqueo,
+} from "./asiento";
 import { contextoDe, otrosConPermiso } from "../sesion";
 
 /**
@@ -1829,6 +1835,43 @@ export async function cuadreYCierreCajaGeneralAction(datos: {
           usuario.id,
         ],
       );
+
+      // Diferencia de efectivo, asiento contra la cuenta de la caja (solo Caja General):
+      //   · Faltante → CAJ_GENERAL_FALTANTE (1.1.2.2) a débito, caja a crédito.
+      //   · Sobrante → caja a débito, CAJ_GENERAL_SOBRANTE (4.3.4) a crédito.
+      // El saldo de la caja queda en lo contado (UPDATE de abajo), que es justo
+      // saldo_sistema + diferencia: libro y caja cuadran. Con 0.00 no hay asiento.
+      if (Math.abs(diferencia) > 0.005) {
+        // El asiento va en pesos: una caja en USD se convierte a la tasa del día.
+        let factor = 1;
+        if (caja.moneda === "USD") {
+          const { rows: [tasaRow] } = await cliente.query<{ tasa: string | null }>(
+            `SELECT contabilidad.tasa_referencia($1::date)::text AS tasa`,
+            [datos.fecha],
+          );
+          if (!tasaRow?.tasa) throw new Rechazo("datos_invalidos");
+          factor = Number(tasaRow.tasa);
+        }
+        const montoDop = redondear(Math.abs(diferencia) * factor);
+        const etiqueta = diferencia < 0 ? "Faltante" : "Sobrante";
+        const descripcion = `${etiqueta} AR-${arq.numero}: ${justificacion ?? ""}`.slice(0, 200);
+        const armado = partidasDeArqueo(
+          diferencia < 0 ? -montoDop : montoDop,
+          caja.cuenta_id,
+          CODIGOS_DIFERENCIA_CAJA_GENERAL,
+          descripcion,
+        )!;
+        const lineas = await construirLineasPorCodigo(cliente, armado.partidas, armado.lineasExtra);
+        await cliente.query(
+          `SELECT contabilidad.crear_asiento($1::date, $2, 'ajuste', 'arqueo', $3::uuid, $4::jsonb)`,
+          [
+            datos.fecha,
+            `AR-${arq.numero} ${etiqueta} de caja · ${caja.nombre}`.slice(0, 200),
+            arq.id,
+            aJsonDeAsiento(lineas),
+          ],
+        );
+      }
 
       for (const d of permitidas) {
         const clave = claveDenominacion(d.valor);

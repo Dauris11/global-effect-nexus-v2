@@ -85,6 +85,28 @@ export const CODIGOS_TESORERIA: readonly DefinicionCodigo[] = [
     },
     naturaleza: "credito",
   },
+  {
+    codigo: "CAJ_GENERAL_FALTANTE",
+    modulo: "cajas",
+    proceso: "caja_general_faltante",
+    nombre: { es: "Faltante en el cuadre de Caja General", en: "General cash shortage at closing" },
+    ayuda: {
+      es: "Al cerrar Caja General con menos efectivo del que dice el sistema, la diferencia se debita a esta cuenta (1.1.2.2 Faltantes de Caja) y se acredita la cuenta de la caja.",
+      en: "When the general cash box closes with less cash than the system shows, the difference is debited to this account (1.1.2.2 Cash shortages) and the cash box account is credited.",
+    },
+    naturaleza: "debito",
+  },
+  {
+    codigo: "CAJ_GENERAL_SOBRANTE",
+    modulo: "cajas",
+    proceso: "caja_general_sobrante",
+    nombre: { es: "Sobrante en el cuadre de Caja General", en: "General cash overage at closing" },
+    ayuda: {
+      es: "Al cerrar Caja General con más efectivo del que dice el sistema, la diferencia se acredita a esta cuenta (4.3.4 Sobrantes de Caja) y se debita la cuenta de la caja.",
+      en: "When the general cash box closes with more cash than the system shows, the difference is credited to this account (4.3.4 Cash overages) and the cash box account is debited.",
+    },
+    naturaleza: "credito",
+  },
   // ── Fondos de pasaje ──
   {
     codigo: "PAS_FONDO_ANTICIPO",

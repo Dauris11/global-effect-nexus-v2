@@ -115,7 +115,7 @@ Todos los procesos que generan asientos usan códigos y tienen la opción «Asie
 | Grupo | Códigos | Sembrados a cuenta | Sin cuenta (hay que asignarla) |
 |---|---|---|---|
 | Nómina | `NOM_*` (15) | sueldos 5.3.3.x, aportes 5.3.4.x, por pagar 2.3.1 | `NOM_ISR_X_PAGAR` |
-| Tesorería (`grupo-tesoreria.ts`) | `BAN_TRANSFER_GANANCIA_CAMBIARIA`, `BAN_TRANSFER_PERDIDA_CAMBIARIA`, `CAJ_CAJA_CHICA`, `CAJ_ARQUEO_FALTANTE`, `CAJ_ARQUEO_SOBRANTE` | 4.3.2, 5.4.4, 1.1.1, 5.4.12 | `CAJ_ARQUEO_SOBRANTE` |
+| Tesorería (`grupo-tesoreria.ts`) | `BAN_TRANSFER_GANANCIA_CAMBIARIA`, `BAN_TRANSFER_PERDIDA_CAMBIARIA`, `CAJ_CAJA_CHICA`, `CAJ_ARQUEO_FALTANTE`, `CAJ_ARQUEO_SOBRANTE`, `CAJ_GENERAL_FALTANTE`, `CAJ_GENERAL_SOBRANTE` | 4.3.2, 5.4.4, 1.1.1, 5.3.3 (`CAJ_ARQUEO_FALTANTE`), 1.1.2.2 (`CAJ_GENERAL_FALTANTE`, débito), 4.3.4 (`CAJ_GENERAL_SOBRANTE`, crédito) | `CAJ_ARQUEO_SOBRANTE` (caja chica; el catálogo trae 4.3.3 «Sobrantes de Caja Chica») |
 | Proveedores (`grupo-proveedores.ts`) | `PROV_CXP_FACTURA`, `PROV_PAGO_CXP`, `PROV_ISR_RETENIDO_X_PAGAR`, `PROV_ITBIS_RETENIDO_X_PAGAR` | ninguno | los cuatro |
 | Patrimonio (`grupo-patrimonio.ts`) | `DON_NACIONAL_BANCO`, `DON_INTERNACIONAL_BANCO`, `DON_ESPECIE_*`, `FON_LIBERACION_*`, `CIE_RESULTADOS_ACUMULADOS_*` | 4.1.1, 4.1.3, 3.1.1, 3.1.2 | `DON_ESPECIE_INGRESO`, `DON_ESPECIE_BIEN_RECIBIDO` |
 | Operaciones (`grupo-operaciones.ts`) | `INV_*` (6), `AF_*` (2), `CALC_FACTURA_*` (5) | `CALC_FACTURA_GASTO` → 5.4.12 | el resto |
