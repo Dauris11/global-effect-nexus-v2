@@ -5,6 +5,15 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Módulo de Presupuesto (Etapa #2) y catálogo contable v3 (28 nov 2026)
+
+- [x] **Presupuesto de ingreso igual al de gasto:** rutas `/contabilidad/presupuesto/[generalId]/[categoria]` y `/[categoria]/[tipoId]` (`gasto` | `ingreso`, se valida con `esCategoriaPresupuesto` de `src/lib/contabilidad/presupuesto.ts`). `obtenerResumenPresupuesto(generalId, categoria)` reemplaza a `obtenerResumenPresupuestoGasto`; el ejecutado de ingreso se mide como `haber − debe` (naturaleza acreedora). En ingreso, pasar del 100 % no se pinta como peligro y un Resultado negativo (se cobró de más) sale como favorable.
+- [x] **Desglose por cuenta en cada mes:** cada fila del detalle de 12 meses se despliega (botón con `aria-expanded`) y muestra solo el nombre de las cuentas con saldo ≠ 0 en ese mes y su monto; el ejecutado del mes se arma sumando esas filas, así siempre cuadra. Si ninguna cuenta tuvo saldo, lo dice en una línea.
+- [x] **Sin banners en Presupuesto ni en su configuración:** las reglas (máximo dos presupuestos, no se eliminan, bloqueo de Presupuestado y quién y cuándo lo bloqueó, cómo se calcula el ejecutado) pasan a `TooltipAyuda` junto al título o encabezado.
+- [x] **Catálogo contable v3** (`0154_catalogo_contable_excel_v3.sql`, aplicada): 134 cuentas del Excel. Renumera sobre la misma fila (mismo id) Becas y Alojamiento a `5.2.4.x`, Comisiones bancarias a `5.2.3.2`, Eventos…Reunión mensual a `5.2.3.3`–`5.2.3.7` y Cambio de divisas a `5.3.1`; agrega `5.2.1.7`, `5.2.4` (Juan Bosch, Habitudes, Misiones, 360) y `5.3.2` (proyectos temporales). Asientos, códigos de transacción y áreas de presupuesto siguen a su cuenta. Respaldo de pasaje actualizado a `5.2.4.2.4`.
+- [ ] **`5.2.3.10 Otros Gastos`** no está en el Excel, pero `CALC_FACTURA_GASTO` y `CAJ_ARQUEO_FALTANTE` la usan: sigue activa hasta que contabilidad diga a qué cuenta pasan (ver `por-entregar.md`).
+- [ ] `scripts/seed-contabilidad.mjs` todavía siembra el catálogo viejo (`5.3.1` = «Alquiler»): no correrlo sobre la base compartida hasta alinearlo con la `0154`.
+
 ## Módulo de Presupuesto (Etapa #1, desde cero) (28 nov 2026)
 
 - [x] Limpieza previa total y migración `0153_presupuesto_etapa1.sql` aplicada en Supabase: eliminadas las tablas heredadas (`presupuesto_linea`, `presupuesto`) y componentes obsoletos (`dialogo-presupuesto.tsx`, `vista-presupuesto.tsx`), creadas las 6 nuevas tablas (`presupuesto_tipo`, `presupuesto_tipo_cuenta`, `presupuesto_general`, `presupuesto`, `presupuesto_area_estado`, `presupuesto_mensual`) con restricciones duras de unicidad (máximo 1 Gasto y 1 Ingreso por Presupuesto General) y triggers de inmutabilidad (prohibido eliminar presupuestos y prohibido editar `Presupuestado` tras el primer guardado).

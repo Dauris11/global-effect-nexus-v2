@@ -94,7 +94,7 @@ function parsearDecimalPositivo(crudo: string): number | null {
  *     recibir (USD). Debajo aparece el campo de Tarifa / Diferencia de cambio
  *     junto al check «Tarifa» (marcado por defecto):
  *       - Marcado: muestra la tarifa configurada del banco USD (cargada a
- *         5.2.3.4.2) y Monto a transferir = Monto a recibir × tasa compra banco.
+ *         5.2.3.2.2) y Monto a transferir = Monto a recibir × tasa compra banco.
  *       - Desmarcado: muestra Diferencia de cambio =
  *         (Monto a recibir × tasa venta banco) − (Monto a recibir × compra BCRD)
  *         y Monto a transferir = Monto a recibir × tasa compra BCRD.

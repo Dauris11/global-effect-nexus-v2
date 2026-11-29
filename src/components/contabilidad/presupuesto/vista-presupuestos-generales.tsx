@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Calendar, ChevronRight, FolderKanban, Loader2, Lock, Plus, Save } from "lucide-react";
+import { Calendar, ChevronRight, FolderKanban, Loader2, Plus, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { TooltipAyuda } from "@/components/ui/tooltip-ayuda";
 import { Link, useRouter } from "@/i18n/navigation";
 import { fechaDdMmYyyy } from "@/lib/fechas";
 import { crearPresupuestoGeneralAction } from "@/server/contabilidad/presupuesto/acciones";
@@ -88,7 +89,12 @@ export function VistaPresupuestosGenerales({
   return (
     <div className="space-y-6">
       <PageHeader
-        title={t("titulo")}
+        title={
+          <span className="inline-flex items-center gap-1.5">
+            {t("titulo")}
+            <TooltipAyuda texto={t("avisoInmutable")} etiqueta={t("masInformacion")} />
+          </span>
+        }
         subtitle={t("subtitulo")}
         primaryAction={
           puedeRegistrar ? (
@@ -152,16 +158,11 @@ export function VistaPresupuestosGenerales({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-linea pt-3 text-xs text-tinta-3">
-                  <span>
-                    {t("creadoPorFecha", {
-                      nombre: g.creadoPor,
-                      fecha: fechaDdMmYyyy(g.creadoEn),
-                    })}
-                  </span>
-                  <span className="inline-flex items-center gap-1" title={t("avisoInmutable")}>
-                    <Lock className="size-3" />
-                  </span>
+                <div className="border-t border-linea pt-3 text-xs text-tinta-3">
+                  {t("creadoPorFecha", {
+                    nombre: g.creadoPor,
+                    fecha: fechaDdMmYyyy(g.creadoEn),
+                  })}
                 </div>
               </Link>
             );
@@ -178,8 +179,15 @@ export function VistaPresupuestosGenerales({
       >
         <DialogContent className="md:max-w-md">
           <DialogHeader>
-            <DialogTitle>{t("modalCrearGeneralTitulo")}</DialogTitle>
-            <DialogDescription>{t("modalCrearGeneralDesc")}</DialogDescription>
+            <DialogTitle className="flex items-center gap-1.5">
+              {t("modalCrearGeneralTitulo")}
+              <TooltipAyuda
+                texto={[t("modalCrearGeneralDesc"), t("avisoInmutable")]}
+                etiqueta={t("masInformacion")}
+              />
+            </DialogTitle>
+            {/* Radix exige una descripción; la explicación visible está en el tooltip. */}
+            <DialogDescription className="sr-only">{t("modalCrearGeneralDesc")}</DialogDescription>
           </DialogHeader>
 
           <form onSubmit={manejarCrear} className="space-y-4 pt-1 text-sm">
@@ -223,11 +231,6 @@ export function VistaPresupuestosGenerales({
                 className="h-9 font-mono tabular-nums"
               />
             </div>
-
-            <p className="flex items-start gap-2 rounded-control border border-linea bg-muted/30 px-3 py-2 text-xs text-tinta-2">
-              <Lock className="mt-0.5 size-3.5 shrink-0 text-tinta-3" />
-              <span>{t("avisoInmutable")}</span>
-            </p>
 
             {error && <AvisoError>{error}</AvisoError>}
 

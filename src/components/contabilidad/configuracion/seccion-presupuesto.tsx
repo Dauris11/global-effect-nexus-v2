@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { TooltipAyuda } from "@/components/ui/tooltip-ayuda";
 import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import {
@@ -180,7 +181,7 @@ export function SeccionPresupuestoConfig({
     <div className="space-y-5">
       {/* Selector superior para alternar entre Presupuesto de gasto y Presupuesto de ingreso */}
       <div className="flex flex-col gap-3 rounded-card border border-linea bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
+        <div className="flex items-center gap-2">
           <div
             role="tablist"
             aria-label={t("selectorAria")}
@@ -215,7 +216,7 @@ export function SeccionPresupuestoConfig({
               {t("presupuestoIngreso")}
             </button>
           </div>
-          <p className="texto-meta">{t("reglaCalculo")}</p>
+          <TooltipAyuda texto={t("reglaCalculo")} etiqueta={t("masInformacion")} />
         </div>
 
         {puedeEditar && (
@@ -342,7 +343,8 @@ export function SeccionPresupuestoConfig({
                   ? t("modalCrearGastoTitulo")
                   : t("modalCrearIngresoTitulo")}
             </DialogTitle>
-            <DialogDescription>{t("modalDescripcion")}</DialogDescription>
+            {/* Radix exige una descripción; la explicación visible está junto a «Cuentas asignadas». */}
+            <DialogDescription className="sr-only">{t("modalDescripcion")}</DialogDescription>
           </DialogHeader>
 
           <form
@@ -371,10 +373,13 @@ export function SeccionPresupuestoConfig({
 
             <div className="flex min-h-0 flex-1 flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="pt-buscar-cta" className="text-xs font-medium text-tinta-2">
-                  {t("cuentasAsignadas")}
-                  <span aria-hidden className="ml-0.5 text-status-danger-fg">*</span>
-                </Label>
+                <span className="inline-flex items-center gap-1">
+                  <Label htmlFor="pt-buscar-cta" className="text-xs font-medium text-tinta-2">
+                    {t("cuentasAsignadas")}
+                    <span aria-hidden className="ml-0.5 text-status-danger-fg">*</span>
+                  </Label>
+                  <TooltipAyuda texto={t("modalDescripcion")} etiqueta={t("masInformacion")} />
+                </span>
                 <span className="font-mono text-xs text-marca-700 tabular-nums">
                   {t("cuentasSeleccionadasCount", {
                     n: String(seleccionadas.length),

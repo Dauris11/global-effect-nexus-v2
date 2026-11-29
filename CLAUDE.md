@@ -77,9 +77,11 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     en UTC. «Hoy» sale de `claveDia()` / `diaEnRD()` (`src/lib/fechas.ts`) y, en
     SQL, de `(now() AT TIME ZONE 'America/Santo_Domingo')::date`. Nunca
     `CURRENT_DATE` ni `new Date().toISOString().slice(0, 10)`.
-13. **Contabilidad:** el catálogo es el de 103 cuentas del Excel (migración
-    `0121`; reemplazó el de 88 de la `0107`); no reintroduzcas los códigos
-    viejos (`1.1.01.xx`…). En contabilidad nada se borra: se anula con motivo.
+13. **Contabilidad:** el catálogo es el de `Catalogo Contable.xlsx` (134 cuentas, migración
+    `0154`; antes `0148` y `0121`). La `0154` renumeró cuentas 5.x conservando su id (p. ej. Becas
+    5.2.3.2 → 5.2.4.2): no reintroduzcas los códigos viejos (`1.1.01.xx`, `5.2.3.2.4`…). `5.2.3.10
+    Otros Gastos` queda activa fuera del Excel hasta decidir a dónde van sus códigos de transacción.
+    En contabilidad nada se borra: se anula con motivo.
     El costo por estudiante (`/expedientes` pestaña «Costos» y su reporte)
     nunca lo ven estudiante, docente, chofer ni Habitudes.
 14. **Gráficos, calendarios y Gantt:** solo a través de `ui/grafico/`,

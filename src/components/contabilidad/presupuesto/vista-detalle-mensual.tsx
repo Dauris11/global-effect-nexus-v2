@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ChevronLeft, Info, Loader2, Lock, Save } from "lucide-react";
+import { Fragment, useMemo, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, Loader2, Lock, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { TooltipAyuda } from "@/components/ui/tooltip-ayuda";
 import { Link, useRouter } from "@/i18n/navigation";
 import { redondear } from "@/lib/contabilidad/cajas";
 import { formatearMonto } from "@/lib/contabilidad/formato";
@@ -27,15 +28,19 @@ import { guardarPresupuestoMensualAction } from "@/server/contabilidad/presupues
 import type { DetalleMensualArea } from "@/server/contabilidad/presupuesto/consultas";
 
 /**
- * Nivel 4 del módulo de Presupuesto: Vista detallada mensual (12 meses: Enero a Diciembre).
- *
- * Columnas exactas:
- *   1. Mes (Enero a Diciembre)
- *   2. Presupuestado (captura inicial; bloqueado de forma permanente tras el primer guardado)
- *   3. Ejecutado (calculado dinámicamente desde las cuentas contables asignadas al área por mes/año)
- *   4. Resultado (Presupuestado - Ejecutado)
- *
- * Incluye fila de totales anuales al pie de la tabla.
+ * Color del resultado (presupuestado − ejecutado) según la categoría: en gasto
+ * un negativo es haber gastado de más; en ingreso, haber cobrado de más.
+ */
+function claseResultado(resultado: number, esGasto: boolean, neutro: string): string {
+  if (Math.abs(resultado) <= 0.005) return neutro;
+  const favorable = esGasto ? resultado > 0 : resultado < 0;
+  return favorable ? "text-status-success-fg" : "text-status-danger-fg";
+}
+
+/**
+ * Nivel 4 del módulo de Presupuesto: detalle de 12 meses de un área (gasto o
+ * ingreso). Presupuestado se captura una vez y queda bloqueado; Ejecutado sale de
+ * los asientos y cada mes se despliega para ver qué cuentas lo originaron.
  */
 export function VistaDetalleMensual({
   detalle,
@@ -48,7 +53,8 @@ export function VistaDetalleMensual({
   const router = useRouter();
   const avisar = useToast();
 
-  const { general, presupuestoId, tipo, bloqueado, guardadoEn, guardadoPor } = detalle;
+  const { general, presupuestoId, categoria, tipo, bloqueado, guardadoEn, guardadoPor } = detalle;
+  const esGasto = categoria === "gasto";
   const editable = !bloqueado && puedeRegistrar;
 
   const [valores, setValores] = useState<Record<number, string>>(() => {
@@ -58,37 +64,41 @@ export function VistaDetalleMensual({
     }
     return mapa;
   });
+  const [abiertos, setAbiertos] = useState<ReadonlySet<number>>(() => new Set());
 
   const [confirmarAbierto, setConfirmarAbierto] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const filasCalculadas = useMemo(() => {
-    return detalle.meses.map((m) => {
-      const pres = editable
-        ? Math.max(0, redondear(Number(valores[m.mes]) || 0))
-        : m.presupuestado;
-      const ejec = m.ejecutado;
-      const resultado = redondear(pres - ejec);
-      return {
-        mes: m.mes,
-        presupuestado: pres,
-        ejecutado: ejec,
-        resultado,
-      };
-    });
-  }, [detalle.meses, editable, valores]);
+  const filasCalculadas = useMemo(
+    () =>
+      detalle.meses.map((m) => {
+        const presupuestado = editable
+          ? Math.max(0, redondear(Number(valores[m.mes]) || 0))
+          : m.presupuestado;
+        return {
+          ...m,
+          presupuestado,
+          resultado: redondear(presupuestado - m.ejecutado),
+        };
+      }),
+    [detalle.meses, editable, valores],
+  );
 
   const totales = useMemo(() => {
-    const totalPres = redondear(
-      filasCalculadas.reduce((acc, f) => acc + f.presupuestado, 0),
-    );
-    const totalEjec = redondear(
-      filasCalculadas.reduce((acc, f) => acc + f.ejecutado, 0),
-    );
-    const totalRes = redondear(totalPres - totalEjec);
-    return { totalPres, totalEjec, totalRes };
+    const totalPres = redondear(filasCalculadas.reduce((acc, f) => acc + f.presupuestado, 0));
+    const totalEjec = redondear(filasCalculadas.reduce((acc, f) => acc + f.ejecutado, 0));
+    return { totalPres, totalEjec, totalRes: redondear(totalPres - totalEjec) };
   }, [filasCalculadas]);
+
+  function alternarMes(mes: number) {
+    setAbiertos((prev) => {
+      const siguiente = new Set(prev);
+      if (siguiente.has(mes)) siguiente.delete(mes);
+      else siguiente.add(mes);
+      return siguiente;
+    });
+  }
 
   async function confirmarGuardadoMensual() {
     setError(null);
@@ -97,10 +107,7 @@ export function VistaDetalleMensual({
       const res = await guardarPresupuestoMensualAction({
         presupuestoId,
         tipoId: tipo.id,
-        meses: filasCalculadas.map((f) => ({
-          mes: f.mes,
-          presupuestado: f.presupuestado,
-        })),
+        meses: filasCalculadas.map((f) => ({ mes: f.mes, presupuestado: f.presupuestado })),
       });
       if (!res.ok) {
         setError(t(`errores.${res.error}` as never));
@@ -115,13 +122,23 @@ export function VistaDetalleMensual({
     }
   }
 
+  const ayudaPresupuestado = bloqueado
+    ? guardadoPor && guardadoEn
+      ? t("avisoBloqueadoConFecha", { usuario: guardadoPor, fecha: guardadoEn })
+      : t("avisoBloqueado")
+    : t("columnaPresupuestadoAbierta");
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
         <Button asChild variant="ghost" size="sm" className="-ml-3 text-tinta-2">
-          <Link href={`/contabilidad/presupuesto/${general.id}/gasto`}>
+          <Link href={`/contabilidad/presupuesto/${general.id}/${categoria}`}>
             <ChevronLeft className="size-4" />
-            {t("volverGasto", { titulo: general.titulo, anio: String(general.anio) })}
+            {t("volverArea", {
+              categoria: esGasto ? t("presupuestoGasto") : t("presupuestoIngreso"),
+              titulo: general.titulo,
+              anio: String(general.anio),
+            })}
           </Link>
         </Button>
 
@@ -132,11 +149,14 @@ export function VistaDetalleMensual({
             anio: String(general.anio),
           })}
           secondaryActions={
-            bloqueado ? (
-              <StatusBadge status="cerrado" label={t("bloqueadoEtiqueta")} />
-            ) : (
-              <StatusBadge status="pendiente" label={t("capturaAbierta")} />
-            )
+            <span className="inline-flex items-center gap-1">
+              {bloqueado ? (
+                <StatusBadge status="cerrado" label={t("bloqueadoEtiqueta")} />
+              ) : (
+                <StatusBadge status="pendiente" label={t("capturaAbierta")} />
+              )}
+              <TooltipAyuda texto={ayudaPresupuestado} etiqueta={t("masInformacion")} />
+            </span>
           }
           primaryAction={
             editable ? (
@@ -158,8 +178,7 @@ export function VistaDetalleMensual({
         />
       </div>
 
-      {/* Cuentas contables vinculadas al área */}
-      <div className="rounded-card border border-linea bg-card p-4 shadow-card space-y-2.5">
+      <div className="space-y-2.5 rounded-card border border-linea bg-card p-4 shadow-card">
         <p className="text-xs font-medium uppercase tracking-wider text-tinta-2">
           {t("cuentasQueAlimentan")}
         </p>
@@ -173,90 +192,122 @@ export function VistaDetalleMensual({
         </div>
       </div>
 
-      {/* Aviso de bloqueo */}
-      {bloqueado ? (
-        <div className="flex items-start gap-2.5 rounded-control border border-linea bg-muted/30 px-4 py-3 text-xs text-tinta-2">
-          <Lock className="mt-0.5 size-4 shrink-0 text-tinta-3" />
-          <span>
-            {guardadoPor && guardadoEn
-              ? t("avisoBloqueadoConFecha", { usuario: guardadoPor, fecha: guardadoEn })
-              : t("avisoBloqueado")}
-          </span>
-        </div>
-      ) : (
-        <div className="flex items-start gap-2.5 rounded-control border border-marca-200 bg-marca-50/60 px-4 py-3 text-xs text-marca-900">
-          <Info className="mt-0.5 size-4 shrink-0 text-marca-700" />
-          <span>{t("avisoPrimerGuardado")}</span>
-        </div>
-      )}
-
       {error && <AvisoError>{error}</AvisoError>}
 
-      {/* Tabla mensual de 12 meses (Enero a Diciembre) */}
       <div className="overflow-x-auto rounded-card border border-linea bg-card shadow-card">
         <table className="w-full min-w-[680px] text-left text-sm">
           <thead className="border-b border-linea bg-muted/30 text-xs uppercase tracking-wider text-tinta-2">
             <tr>
-              <th className="w-44 px-4 py-3 font-medium">{t("colMes")}</th>
+              <th className="w-48 px-4 py-3 font-medium">{t("colMes")}</th>
               <th className="w-52 px-4 py-3 text-right font-medium">
-                {t("colPresupuestado")}
+                <span className="inline-flex items-center justify-end gap-1">
+                  {bloqueado && <Lock className="size-3 text-tinta-3" aria-hidden />}
+                  {t("colPresupuestado")}
+                  <TooltipAyuda texto={ayudaPresupuestado} etiqueta={t("masInformacion")} />
+                </span>
               </th>
               <th className="w-48 px-4 py-3 text-right font-medium">
-                {t("colEjecutado")}
+                <span className="inline-flex items-center justify-end gap-1">
+                  {t("colEjecutado")}
+                  <TooltipAyuda texto={t("ejecutadoAyuda")} etiqueta={t("masInformacion")} />
+                </span>
               </th>
               <th className="w-48 px-4 py-3 text-right font-medium">
-                {t("colResultado")}
+                <span className="inline-flex items-center justify-end gap-1">
+                  {t("colResultado")}
+                  <TooltipAyuda
+                    texto={esGasto ? t("resultadoAyudaGasto") : t("resultadoAyudaIngreso")}
+                    etiqueta={t("masInformacion")}
+                  />
+                </span>
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
             {filasCalculadas.map((fila) => {
-              const negativo = fila.resultado < -0.005;
-              const positivo = fila.resultado > 0.005;
+              const nombreMes = t(`meses.${fila.mes}` as never);
+              const abierto = abiertos.has(fila.mes);
               return (
-                <tr key={fila.mes} className="transition-colors hover:bg-muted/30">
-                  <td className="px-4 py-2.5 font-medium text-tinta">
-                    {t(`meses.${fila.mes}` as never)}
-                  </td>
-                  <td className="px-4 py-2 text-right">
-                    {editable ? (
-                      <Input
-                        type="number"
-                        inputMode="decimal"
-                        step="0.01"
-                        min="0"
-                        placeholder="0.00"
-                        aria-label={`${t("colPresupuestado")} · ${t(`meses.${fila.mes}` as never)}`}
-                        value={valores[fila.mes] ?? ""}
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          setValores((prev) => ({ ...prev, [fila.mes]: v }));
-                          setError(null);
-                        }}
-                        className="ml-auto h-8 max-w-[180px] text-right font-mono text-xs tabular-nums"
-                      />
+                <Fragment key={fila.mes}>
+                  <tr className={cn("transition-colors hover:bg-muted/30", abierto && "bg-muted/20")}>
+                    <td className="px-2 py-1.5 font-medium text-tinta">
+                      {/* Botón propio y no clic en la fila: en captura la fila lleva un input. */}
+                      <button
+                        type="button"
+                        aria-expanded={abierto}
+                        aria-label={
+                          abierto
+                            ? t("ocultarCuentasMes", { mes: nombreMes })
+                            : t("verCuentasMes", { mes: nombreMes })
+                        }
+                        onClick={() => alternarMes(fila.mes)}
+                        className="flex min-h-9 w-full items-center gap-1.5 rounded-control px-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-500/30"
+                      >
+                        {abierto ? (
+                          <ChevronDown className="size-4 shrink-0 text-tinta-2" aria-hidden />
+                        ) : (
+                          <ChevronRight className="size-4 shrink-0 text-tinta-3" aria-hidden />
+                        )}
+                        <span>{nombreMes}</span>
+                      </button>
+                    </td>
+                    <td className="px-4 py-2 text-right">
+                      {editable ? (
+                        <Input
+                          type="number"
+                          inputMode="decimal"
+                          step="0.01"
+                          min="0"
+                          placeholder="0.00"
+                          aria-label={`${t("colPresupuestado")} · ${nombreMes}`}
+                          value={valores[fila.mes] ?? ""}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            setValores((prev) => ({ ...prev, [fila.mes]: v }));
+                            setError(null);
+                          }}
+                          className="ml-auto h-8 max-w-[180px] text-right font-mono text-xs tabular-nums"
+                        />
+                      ) : (
+                        <span className="font-mono font-medium tabular-nums text-tinta">
+                          {formatearMonto(fila.presupuestado.toFixed(2), "DOP")}
+                        </span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums text-tinta-2">
+                      {formatearMonto(fila.ejecutado.toFixed(2), "DOP")}
+                    </td>
+                    <td
+                      className={cn(
+                        "whitespace-nowrap px-4 py-2.5 text-right font-mono font-semibold tabular-nums",
+                        claseResultado(fila.resultado, esGasto, "text-tinta-2"),
+                      )}
+                    >
+                      {formatearMonto(fila.resultado.toFixed(2), "DOP")}
+                    </td>
+                  </tr>
+                  {abierto &&
+                    (fila.cuentas.length === 0 ? (
+                      <tr className="border-t-0 bg-muted/20">
+                        <td colSpan={4} className="py-2 pr-4 pl-12 text-xs text-tinta-3">
+                          {t("sinCuentasMes")}
+                        </td>
+                      </tr>
                     ) : (
-                      <span className="font-mono font-medium tabular-nums text-tinta">
-                        {formatearMonto(fila.presupuestado.toFixed(2), "DOP")}
-                      </span>
-                    )}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums text-tinta-2">
-                    {formatearMonto(fila.ejecutado.toFixed(2), "DOP")}
-                  </td>
-                  <td
-                    className={cn(
-                      "whitespace-nowrap px-4 py-2.5 text-right font-mono font-semibold tabular-nums",
-                      negativo
-                        ? "text-status-danger-fg"
-                        : positivo
-                          ? "text-status-success-fg"
-                          : "text-tinta-2",
-                    )}
-                  >
-                    {formatearMonto(fila.resultado.toFixed(2), "DOP")}
-                  </td>
-                </tr>
+                      // Filas de la misma tabla para que cada monto caiga bajo «Ejecutado».
+                      fila.cuentas.map((c) => (
+                        <tr key={c.cuentaId} className="bg-muted/20 text-xs">
+                          <td colSpan={2} className="py-1.5 pr-4 pl-12 text-tinta">
+                            {c.nombre}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-1.5 text-right font-mono tabular-nums text-tinta-2">
+                            {formatearMonto(c.monto.toFixed(2), "DOP")}
+                          </td>
+                          <td />
+                        </tr>
+                      ))
+                    ))}
+                </Fragment>
               );
             })}
           </tbody>
@@ -274,11 +325,7 @@ export function VistaDetalleMensual({
               <td
                 className={cn(
                   "whitespace-nowrap px-4 py-3.5 text-right font-mono text-sm font-semibold tabular-nums",
-                  totales.totalRes < -0.005
-                    ? "text-status-danger-fg"
-                    : totales.totalRes > 0.005
-                      ? "text-status-success-fg"
-                      : "text-tinta",
+                  claseResultado(totales.totalRes, esGasto, "text-tinta"),
                 )}
               >
                 {formatearMonto(totales.totalRes.toFixed(2), "DOP")}
@@ -288,7 +335,7 @@ export function VistaDetalleMensual({
         </table>
       </div>
 
-      {/* Modal de confirmación antes de guardar y bloquear Presupuestado permanentemente */}
+      {/* Confirmación antes de guardar: Presupuestado queda bloqueado para siempre */}
       <Dialog
         open={confirmarAbierto}
         onOpenChange={(open) => {
@@ -325,11 +372,7 @@ export function VistaDetalleMensual({
               cargando={guardando}
               onClick={confirmarGuardadoMensual}
             >
-              {guardando ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Save className="size-4" />
-              )}
+              {guardando ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
               {t("confirmarYBloquear")}
             </Button>
           </DialogFooter>

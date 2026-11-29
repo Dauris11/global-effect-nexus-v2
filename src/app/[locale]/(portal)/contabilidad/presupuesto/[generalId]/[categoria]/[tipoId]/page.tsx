@@ -8,39 +8,44 @@ import { VistaDetalleMensual } from "@/components/contabilidad/presupuesto/vista
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { esUuid } from "@/lib/contabilidad/formato";
+import { esCategoriaPresupuesto } from "@/lib/contabilidad/presupuesto";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { obtenerDetalleMensualArea } from "@/server/contabilidad/presupuesto/consultas";
+
+type Parametros = { locale: string; generalId: string; categoria: string; tipoId: string };
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ locale: string; generalId: string; tipoId: string }>;
+  params: Promise<Parametros>;
 }): Promise<Metadata> {
-  const { locale, generalId, tipoId } = await params;
-  const [t, detalle] = await Promise.all([
-    getTranslations({ locale, namespace: "contab.presupuesto" }),
+  const { locale, generalId, categoria, tipoId } = await params;
+  const t = await getTranslations({ locale, namespace: "contab.presupuesto" });
+  if (!esCategoriaPresupuesto(categoria)) return { title: t("titulo") };
+  const detalle =
     esUuid(generalId) && esUuid(tipoId)
-      ? obtenerDetalleMensualArea(generalId, tipoId, "gasto")
-      : Promise.resolve(null),
-  ]);
+      ? await obtenerDetalleMensualArea(generalId, tipoId, categoria)
+      : null;
   return {
     title: detalle
       ? `${detalle.tipo.nombre} · ${detalle.general.anio}`
-      : t("presupuestoGasto"),
+      : categoria === "gasto"
+        ? t("presupuestoGasto")
+        : t("presupuestoIngreso"),
   };
 }
 
-export default async function PaginaDetalleMensualGasto({
+export default async function PaginaDetalleMensual({
   params,
 }: {
-  params: Promise<{ locale: string; generalId: string; tipoId: string }>;
+  params: Promise<Parametros>;
 }) {
-  const { generalId, tipoId } = await params;
+  const { generalId, categoria, tipoId } = await params;
   const usuario = await requerirPermiso("contabilidad.leer");
-  if (!esUuid(generalId) || !esUuid(tipoId)) notFound();
+  if (!esUuid(generalId) || !esUuid(tipoId) || !esCategoriaPresupuesto(categoria)) notFound();
 
   const [detalle, mensajes] = await Promise.all([
-    obtenerDetalleMensualArea(generalId, tipoId, "gasto"),
+    obtenerDetalleMensualArea(generalId, tipoId, categoria),
     mensajesCliente(["contab", "estados", "common"]),
   ]);
   if (!detalle) notFound();

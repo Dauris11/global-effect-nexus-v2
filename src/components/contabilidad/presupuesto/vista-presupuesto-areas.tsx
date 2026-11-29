@@ -6,22 +6,27 @@ import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
+import { TooltipAyuda } from "@/components/ui/tooltip-ayuda";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatearMonto } from "@/lib/contabilidad/formato";
+import type { CategoriaPresupuesto } from "@/lib/contabilidad/presupuesto";
 import { cn } from "@/lib/utils";
-import type { ResumenPresupuestoGasto } from "@/server/contabilidad/presupuesto/consultas";
+import type { ResumenPresupuesto } from "@/server/contabilidad/presupuesto/consultas";
 
 /**
- * Barra visual de progreso + porcentaje ejecutado, manejando división por cero
- * de forma segura y respetando tokens de marca y estados.
+ * Barra de porcentaje ejecutado. Pasar del 100 % es una alerta en gasto (se gastó
+ * de más) pero no en ingreso (se cobró de más), así que solo el gasto se pinta
+ * como peligro al excederse.
  */
 function BarraPorciento({
   porcentaje,
   ejecutado,
+  categoria,
   sinPresupuestoTexto,
 }: {
   porcentaje: number | null;
   ejecutado: number;
+  categoria: CategoriaPresupuesto;
   sinPresupuestoTexto: string;
 }) {
   const tieneEjecucionSinPresupuesto = porcentaje === null && ejecutado > 0;
@@ -31,9 +36,14 @@ function BarraPorciento({
       ? 0
       : Math.max(0, Math.min(100, porcentaje));
 
-  const colorBarra = tieneEjecucionSinPresupuesto || (porcentaje !== null && porcentaje > 100)
+  const excedido =
+    tieneEjecucionSinPresupuesto || (porcentaje !== null && porcentaje > 100);
+  const alerta = categoria === "gasto" && excedido;
+  const cerca = categoria === "gasto" && porcentaje !== null && porcentaje >= 85;
+
+  const colorBarra = alerta
     ? "bg-status-danger"
-    : porcentaje !== null && porcentaje >= 85
+    : cerca
       ? "bg-status-warning"
       : "bg-marca-500";
 
@@ -54,9 +64,7 @@ function BarraPorciento({
       <span
         className={cn(
           "w-16 text-right font-mono text-xs font-semibold tabular-nums",
-          tieneEjecucionSinPresupuesto || (porcentaje !== null && porcentaje > 100)
-            ? "text-status-danger-fg"
-            : "text-tinta",
+          alerta ? "text-status-danger-fg" : "text-tinta",
         )}
       >
         {etiqueta}
@@ -66,20 +74,16 @@ function BarraPorciento({
 }
 
 /**
- * Nivel 3 del módulo de Presupuesto: Vista general del Presupuesto de Gasto.
- *
- * Carga automáticamente todos los tipos/áreas configurados en Configuración Contable
- * y muestra exactamente 4 columnas: Área, Total presupuestado, Total ejecutado y
- * Barra de porciento. Al hacer clic en un área abre su vista mensual de 12 meses.
+ * Nivel 3 del módulo de Presupuesto: vista por áreas de un presupuesto de gasto o
+ * de ingreso. Carga todos los tipos configurados para la categoría; al hacer clic
+ * en un área se abre su detalle de 12 meses.
  */
-export function VistaPresupuestoGasto({
-  resumen,
-}: {
-  resumen: ResumenPresupuestoGasto;
-}) {
+export function VistaPresupuestoAreas({ resumen }: { resumen: ResumenPresupuesto }) {
   const t = useTranslations("contab.presupuesto");
   const router = useRouter();
-  const { general, areas, totalPresupuestado, totalEjecutado, porcentajeTotal } = resumen;
+  const { general, categoria, areas, totalPresupuestado, totalEjecutado, porcentajeTotal } =
+    resumen;
+  const esGasto = categoria === "gasto";
 
   return (
     <div className="space-y-6">
@@ -92,8 +96,16 @@ export function VistaPresupuestoGasto({
         </Button>
 
         <PageHeader
-          title={t("presupuestoGasto")}
-          subtitle={t("gastoSubtitulo", {
+          title={
+            <span className="inline-flex items-center gap-1.5">
+              {esGasto ? t("presupuestoGasto") : t("presupuestoIngreso")}
+              <TooltipAyuda
+                texto={esGasto ? t("areasAyuda") : t("areasAyudaIngreso")}
+                etiqueta={t("masInformacion")}
+              />
+            </span>
+          }
+          subtitle={t("areasSubtitulo", {
             titulo: general.titulo,
             anio: String(general.anio),
           })}
@@ -111,7 +123,7 @@ export function VistaPresupuestoGasto({
       {areas.length === 0 ? (
         <EmptyState
           icon={PieChart}
-          title={t("sinAreasGastoTitulo")}
+          title={esGasto ? t("sinAreasGastoTitulo") : t("sinAreasIngresoTitulo")}
           description={t("sinAreasGastoDesc")}
           action={
             <Button asChild variant="primary" size="md">
@@ -141,7 +153,7 @@ export function VistaPresupuestoGasto({
             </thead>
             <tbody className="divide-y divide-linea">
               {areas.map((fila) => {
-                const href = `/contabilidad/presupuesto/${general.id}/gasto/${fila.tipoId}`;
+                const href = `/contabilidad/presupuesto/${general.id}/${categoria}/${fila.tipoId}`;
                 return (
                   <tr
                     key={fila.tipoId}
@@ -183,6 +195,7 @@ export function VistaPresupuestoGasto({
                       <BarraPorciento
                         porcentaje={fila.porcentaje}
                         ejecutado={fila.totalEjecutado}
+                        categoria={categoria}
                         sinPresupuestoTexto={t("sinPresupuestoCorto")}
                       />
                     </td>
@@ -205,6 +218,7 @@ export function VistaPresupuestoGasto({
                   <BarraPorciento
                     porcentaje={porcentajeTotal}
                     ejecutado={totalEjecutado}
+                    categoria={categoria}
                     sinPresupuestoTexto={t("sinPresupuestoCorto")}
                   />
                 </td>

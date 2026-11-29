@@ -103,8 +103,8 @@ export const CODIGOS_TESORERIA: readonly DefinicionCodigo[] = [
     proceso: "pasaje_gasto_transporte",
     nombre: { es: "Gasto de transporte de estudiantes (cierre de pasaje)", en: "Student transport expense (transit closing)" },
     ayuda: {
-      es: "Cuenta de gasto (5.2.3.2.4) que se debita por el monto utilizado en pasajes al cerrar el fondo.",
-      en: "Expense account (5.2.3.2.4) debited for the amount spent on transit when closing the fund.",
+      es: "Cuenta de gasto (5.2.4.2.4) que se debita por el monto utilizado en pasajes al cerrar el fondo.",
+      en: "Expense account (5.2.4.2.4) debited for the amount spent on transit when closing the fund.",
     },
     naturaleza: "debito",
   },

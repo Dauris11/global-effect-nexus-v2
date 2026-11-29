@@ -78,7 +78,7 @@ function normalizarDesglose(
 async function resolverCuentaPasaje(
   cliente: PoolClient,
   codigoTransaccion: "PAS_FONDO_ANTICIPO" | "PAS_GASTO_TRANSPORTE",
-  codigoRespaldo: "1.1.2.1" | "5.2.3.2.4",
+  codigoRespaldo: "1.1.2.1" | "5.2.4.2.4",
 ): Promise<string> {
   const { rows: [cod] } = await cliente.query<{ cuenta_id: string | null }>(
     `SELECT ct.cuenta_id
@@ -861,7 +861,7 @@ export async function cerrarFondoPasajeAction(datos: {
       const cuentaGastoId = await resolverCuentaPasaje(
         cliente,
         "PAS_GASTO_TRANSPORTE",
-        "5.2.3.2.4",
+        "5.2.4.2.4",
       );
 
       const factor = await factorADop(cliente, fondo.moneda, hoy);

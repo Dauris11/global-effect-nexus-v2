@@ -1,9 +1,10 @@
 import { requerirPermiso } from "@/lib/auth";
 import { redondear } from "@/lib/contabilidad/cajas";
 import { esUuid } from "@/lib/contabilidad/formato";
+import { type CategoriaPresupuesto, esCategoriaPresupuesto } from "@/lib/contabilidad/presupuesto";
 import { consultar, consultarUna } from "@/lib/db";
 
-export type CategoriaPresupuesto = "gasto" | "ingreso";
+export type { CategoriaPresupuesto };
 
 export type CuentaAsignablePresupuesto = {
   id: string;
@@ -49,13 +50,21 @@ export type FilaAreaPresupuesto = {
   porcentaje: number | null;
 };
 
-export type ResumenPresupuestoGasto = {
+export type ResumenPresupuesto = {
   general: PresupuestoGeneralResumen;
   presupuestoId: string;
+  categoria: CategoriaPresupuesto;
   areas: FilaAreaPresupuesto[];
   totalPresupuestado: number;
   totalEjecutado: number;
   porcentajeTotal: number | null;
+};
+
+/** Una cuenta que originó parte del ejecutado de un mes (solo las de saldo distinto de cero). */
+export type CuentaEjecutadaMes = {
+  cuentaId: string;
+  nombre: string;
+  monto: number;
 };
 
 export type FilaMesPresupuesto = {
@@ -63,6 +72,7 @@ export type FilaMesPresupuesto = {
   presupuestado: number;
   ejecutado: number;
   resultado: number;
+  cuentas: CuentaEjecutadaMes[];
 };
 
 export type DetalleMensualArea = {
@@ -78,6 +88,15 @@ export type DetalleMensualArea = {
   totalEjecutado: number;
   totalResultado: number;
 };
+
+/**
+ * Lo ejecutado se mide en la naturaleza de la cuenta: un gasto (deudora) crece por
+ * el debe y un ingreso (acreedora) por el haber. Con el mismo signo para ambos, el
+ * ingreso cobrado saldría negativo.
+ */
+function sqlEjecutado(categoria: CategoriaPresupuesto): string {
+  return categoria === "ingreso" ? "(al.haber - al.debe)" : "(al.debe - al.haber)";
+}
 
 /**
  * Cuentas auxiliares activas de gasto e ingreso disponibles para asignar
@@ -200,20 +219,22 @@ export async function obtenerPresupuestoGeneral(
 }
 
 /**
- * Vista general del Presupuesto de Gasto:
- * Carga automáticamente todos los tipos de presupuesto de gasto configurados
- * en contabilidad, suma el presupuesto mensual guardado y calcula dinámicamente
- * el total ejecutado desde los asientos vigentes del año correspondiente.
+ * Vista por áreas de un presupuesto de gasto o de ingreso: carga los tipos
+ * configurados para esa categoría, suma lo presupuestado y calcula el ejecutado
+ * desde los asientos vigentes del año del Presupuesto General.
  */
-export async function obtenerResumenPresupuestoGasto(
+export async function obtenerResumenPresupuesto(
   generalId: string,
-): Promise<ResumenPresupuestoGasto | null> {
+  categoria: CategoriaPresupuesto,
+): Promise<ResumenPresupuesto | null> {
   await requerirPermiso("contabilidad.leer");
-  if (!esUuid(generalId)) return null;
+  if (!esUuid(generalId) || !esCategoriaPresupuesto(categoria)) return null;
 
   const general = await obtenerPresupuestoGeneral(generalId);
-  if (!general || !general.presupuestoGastoId) return null;
-  const presupuestoId = general.presupuestoGastoId;
+  if (!general) return null;
+  const presupuestoId =
+    categoria === "gasto" ? general.presupuestoGastoId : general.presupuestoIngresoId;
+  if (!presupuestoId) return null;
 
   const [tipos, totalesPres, totalesEjec] = await Promise.all([
     consultar<{
@@ -240,7 +261,7 @@ export async function obtenerResumenPresupuestoGasto(
          FROM contabilidad.presupuesto_tipo t
          LEFT JOIN contabilidad.presupuesto_area_estado ae
                 ON ae.presupuesto_id = $1 AND ae.tipo_id = t.id
-        WHERE t.categoria = 'gasto'
+        WHERE t.categoria = $2
           AND (
             t.activo = true
             OR EXISTS (
@@ -249,7 +270,7 @@ export async function obtenerResumenPresupuestoGasto(
             )
           )
         ORDER BY t.orden ASC, lower(t.nombre) ASC`,
-      [presupuestoId],
+      [presupuestoId, categoria],
     ),
     consultar<{ tipo_id: string; total: number }>(
       `SELECT tipo_id, COALESCE(SUM(presupuestado), 0)::float8 AS total
@@ -258,18 +279,17 @@ export async function obtenerResumenPresupuestoGasto(
         GROUP BY tipo_id`,
       [presupuestoId],
     ),
-    // Ejecutado real de las cuentas de gasto vinculadas a cada tipo en el año del presupuesto general
     consultar<{ tipo_id: string; total: number }>(
       `SELECT ptc.tipo_id,
-              COALESCE(SUM(al.debe - al.haber), 0)::float8 AS total
+              COALESCE(SUM(${sqlEjecutado(categoria)}), 0)::float8 AS total
          FROM contabilidad.presupuesto_tipo_cuenta ptc
-         JOIN contabilidad.presupuesto_tipo pt ON pt.id = ptc.tipo_id AND pt.categoria = 'gasto'
+         JOIN contabilidad.presupuesto_tipo pt ON pt.id = ptc.tipo_id AND pt.categoria = $2
          JOIN contabilidad.asiento_linea al ON al.cuenta_id = ptc.cuenta_id
          JOIN contabilidad.asiento a ON a.id = al.asiento_id
         WHERE a.anulado = false
           AND EXTRACT(YEAR FROM a.fecha)::int = $1
         GROUP BY ptc.tipo_id`,
-      [general.anio],
+      [general.anio, categoria],
     ),
   ]);
 
@@ -302,6 +322,7 @@ export async function obtenerResumenPresupuestoGasto(
   return {
     general,
     presupuestoId,
+    categoria,
     areas,
     totalPresupuestado,
     totalEjecutado,
@@ -323,7 +344,7 @@ export async function obtenerDetalleMensualArea(
   categoria: CategoriaPresupuesto = "gasto",
 ): Promise<DetalleMensualArea | null> {
   await requerirPermiso("contabilidad.leer");
-  if (!esUuid(generalId) || !esUuid(tipoId)) return null;
+  if (!esUuid(generalId) || !esUuid(tipoId) || !esCategoriaPresupuesto(categoria)) return null;
 
   const general = await obtenerPresupuestoGeneral(generalId);
   if (!general) return null;
@@ -382,33 +403,47 @@ export async function obtenerDetalleMensualArea(
         ORDER BY mes ASC`,
       [presupuestoId, tipoId],
     ),
-    consultar<{ mes: number; ejecutado: number }>(
+    // Por cuenta y mes: el total del mes se arma sumando estas filas, así el
+    // desglose que se despliega siempre cuadra con el ejecutado de la fila.
+    // `<> 0` y no `> 0`: una reversión neta también explica el ejecutado.
+    consultar<{ mes: number; cuenta_id: string; nombre: string; ejecutado: number }>(
       `SELECT EXTRACT(MONTH FROM a.fecha)::int AS mes,
-              COALESCE(SUM(
-                CASE WHEN $3 = 'gasto' THEN (al.debe - al.haber) ELSE (al.haber - al.debe) END
-              ), 0)::float8 AS ejecutado
+              cc.id AS cuenta_id,
+              cc.nombre,
+              SUM(${sqlEjecutado(categoria)})::float8 AS ejecutado
          FROM contabilidad.asiento a
          JOIN contabilidad.asiento_linea al ON al.asiento_id = a.id
          JOIN contabilidad.presupuesto_tipo_cuenta ptc ON ptc.cuenta_id = al.cuenta_id
+         JOIN contabilidad.cuenta_contable cc ON cc.id = al.cuenta_id
         WHERE ptc.tipo_id = $1
           AND a.anulado = false
           AND EXTRACT(YEAR FROM a.fecha)::int = $2
-        GROUP BY EXTRACT(MONTH FROM a.fecha)::int`,
-      [tipoId, general.anio, categoria],
+        GROUP BY EXTRACT(MONTH FROM a.fecha)::int, cc.id, cc.nombre
+       HAVING SUM(${sqlEjecutado(categoria)}) <> 0
+        ORDER BY mes ASC, lower(cc.nombre) ASC`,
+      [tipoId, general.anio],
     ),
   ]);
 
   if (!tipoFila) return null;
 
   const presPorMes = new Map(mensualesPres.map((r) => [r.mes, redondear(Number(r.presupuestado) || 0)]));
-  const ejecPorMes = new Map(mensualesEjec.map((r) => [r.mes, redondear(Number(r.ejecutado) || 0)]));
+  const cuentasPorMes = new Map<number, CuentaEjecutadaMes[]>();
+  for (const r of mensualesEjec) {
+    const monto = redondear(Number(r.ejecutado) || 0);
+    if (monto === 0) continue;
+    const lista = cuentasPorMes.get(r.mes) ?? [];
+    lista.push({ cuentaId: r.cuenta_id, nombre: r.nombre, monto });
+    cuentasPorMes.set(r.mes, lista);
+  }
 
   const meses: FilaMesPresupuesto[] = Array.from({ length: 12 }, (_, idx) => {
     const mes = idx + 1;
     const presupuestado = presPorMes.get(mes) ?? 0;
-    const ejecutado = ejecPorMes.get(mes) ?? 0;
+    const cuentas = cuentasPorMes.get(mes) ?? [];
+    const ejecutado = redondear(cuentas.reduce((acc, c) => acc + c.monto, 0));
     const resultado = redondear(presupuestado - ejecutado);
-    return { mes, presupuestado, ejecutado, resultado };
+    return { mes, presupuestado, ejecutado, resultado, cuentas };
   });
 
   const totalPresupuestado = redondear(meses.reduce((acc, m) => acc + m.presupuestado, 0));
