@@ -53,17 +53,19 @@ export function SeccionPresupuestoConfig({
   tipos,
   cuentas,
   puedeEditar,
+  categoriaInicial = "gasto",
 }: {
   tipos: readonly TipoPresupuestoConfig[];
   cuentas: readonly CuentaAsignablePresupuesto[];
   puedeEditar: boolean;
+  categoriaInicial?: CategoriaPresupuesto;
 }) {
   const t = useTranslations("contab.config.presupuesto");
   const tp = useTranslations("contab.presupuesto");
   const router = useRouter();
   const avisar = useToast();
 
-  const [categoria, setCategoria] = useState<CategoriaPresupuesto>("gasto");
+  const [categoria, setCategoria] = useState<CategoriaPresupuesto>(categoriaInicial);
   const [abiertoModal, setAbiertoModal] = useState(false);
   const [editando, setEditando] = useState<TipoPresupuestoConfig | null>(null);
   const [nombre, setNombre] = useState("");

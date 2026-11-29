@@ -4486,7 +4486,7 @@
         "diferenciaCambio": "Exchange difference",
         "diferenciaCambioAyuda": "Calculated as (Amount to receive × Bank sell rate) − (Amount to receive × BCRD buy rate) and recorded as foreign exchange expense.",
         "tarifa": "Fee",
-        "tarifaAyuda": "Applies the fixed fee configured on the USD bank account (posted to 5.2.3.4.2 Service Commissions) and calculates Amount to transfer as Amount to receive × Bank buy rate.",
+        "tarifaAyuda": "Applies the fixed fee configured on the USD bank account (posted to 5.2.3.2.2 Service Commissions) and calculates Amount to transfer as Amount to receive × Bank buy rate.",
         "faltaTasaCompraBanco": "Configure the Buy Rate first in the USD bank account settings.",
         "faltaTarifaBanco": "Configure the Fee first in the USD bank account settings.",
         "faltaTasaBcrd": "Configure the BCRD buy rate first using the gear icon next to Banks.",
@@ -7120,7 +7120,7 @@
         "saldo_caja_insuficiente": "The selected cash box does not have enough available cash.",
         "desglose_no_coincide": "The cash breakdown total must match the amount exactly.",
         "denominacion_insuficiente": "The breakdown exceeds the available bills or coins.",
-        "cuenta_contable_faltante": "A required ledger account (1.1.2.1, 5.2.3.2.4, or cash box account) is missing.",
+        "cuenta_contable_faltante": "A required ledger account (1.1.2.1, 5.2.4.2.4, or cash box account) is missing.",
         "periodo_cerrado": "The accounting period is closed.",
         "error": "Could not complete the operation. Please try again."
       }

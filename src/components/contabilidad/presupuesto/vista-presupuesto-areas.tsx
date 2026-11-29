@@ -111,7 +111,7 @@ export function VistaPresupuestoAreas({ resumen }: { resumen: ResumenPresupuesto
           })}
           secondaryActions={
             <Button asChild variant="outline" size="md">
-              <Link href="/contabilidad/configuracion?tab=presupuesto">
+              <Link href={`/contabilidad/configuracion?tab=presupuesto&categoria=${categoria}`}>
                 <Settings className="size-4" />
                 {t("configurarTipos")}
               </Link>
@@ -127,7 +127,7 @@ export function VistaPresupuestoAreas({ resumen }: { resumen: ResumenPresupuesto
           description={t("sinAreasGastoDesc")}
           action={
             <Button asChild variant="primary" size="md">
-              <Link href="/contabilidad/configuracion?tab=presupuesto">
+              <Link href={`/contabilidad/configuracion?tab=presupuesto&categoria=${categoria}`}>
                 <Settings className="size-4" />
                 {t("irAConfiguracion")}
               </Link>

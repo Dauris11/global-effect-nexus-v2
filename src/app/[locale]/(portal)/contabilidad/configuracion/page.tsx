@@ -52,10 +52,10 @@ export default async function PaginaConfiguracionContable({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; categoria?: string }>;
 }) {
   const { locale } = await params;
-  const { tab } = await searchParams;
+  const { tab, categoria } = await searchParams;
   const usuario = await requerirPermiso("contabilidad.leer");
   const tabNormalizado = tab === "periodos" ? "comprobantes" : tab;
   const pestana: PestanaConfig = esPestanaConfig(tabNormalizado) ? tabNormalizado : "entidad";
@@ -127,6 +127,7 @@ async function Seccion({
           tipos={tiposPresupuesto}
           cuentas={cuentasPresupuesto}
           puedeEditar={puedeConfigurar}
+          categoriaInicial={categoria === "ingreso" ? "ingreso" : "gasto"}
         />
       );
     }

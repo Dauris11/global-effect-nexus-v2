@@ -28,13 +28,15 @@ import { guardarPresupuestoMensualAction } from "@/server/contabilidad/presupues
 import type { DetalleMensualArea } from "@/server/contabilidad/presupuesto/consultas";
 
 /**
- * Color del resultado (presupuestado − ejecutado) según la categoría: en gasto
- * un negativo es haber gastado de más; en ingreso, haber cobrado de más.
+ * Color del resultado (presupuestado − ejecutado). En gasto, negativo es haber
+ * gastado de más. En ingreso, negativo es haber cobrado de más (favorable) y lo
+ * positivo queda neutro: lo aún no cobrado no es una alerta, o lo serían casi
+ * todos los meses del año.
  */
 function claseResultado(resultado: number, esGasto: boolean, neutro: string): string {
   if (Math.abs(resultado) <= 0.005) return neutro;
-  const favorable = esGasto ? resultado > 0 : resultado < 0;
-  return favorable ? "text-status-success-fg" : "text-status-danger-fg";
+  if (esGasto) return resultado > 0 ? "text-status-success-fg" : "text-status-danger-fg";
+  return resultado < 0 ? "text-status-success-fg" : neutro;
 }
 
 /**

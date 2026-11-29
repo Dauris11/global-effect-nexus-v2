@@ -4486,7 +4486,7 @@
         "diferenciaCambio": "Diferencia de cambio",
         "diferenciaCambioAyuda": "Se calcula como (Monto a recibir × Tasa de venta del banco) − (Monto a recibir × Tasa de compra del BCRD) y se contabiliza como gasto por cambio de divisas.",
         "tarifa": "Tarifa",
-        "tarifaAyuda": "Aplica la tarifa fija configurada en el banco en USD (cargada a la cuenta 5.2.3.4.2 Comisiones por Servicios) y calcula el monto a transferir como Monto a recibir × Tasa de compra del banco.",
+        "tarifaAyuda": "Aplica la tarifa fija configurada en el banco en USD (cargada a la cuenta 5.2.3.2.2 Comisiones por Servicios) y calcula el monto a transferir como Monto a recibir × Tasa de compra del banco.",
         "faltaTasaCompraBanco": "Configura primero la Tasa de Compra en la configuración de la cuenta bancaria en USD.",
         "faltaTarifaBanco": "Configura primero la Tarifa en la configuración de la cuenta bancaria en USD.",
         "faltaTasaBcrd": "Configura primero la tasa de compra del BCRD en la tuerca junto al título Bancos.",
@@ -7120,7 +7120,7 @@
         "saldo_caja_insuficiente": "La caja seleccionada no tiene suficiente saldo disponible.",
         "desglose_no_coincide": "El total del desglose de efectivo debe coincidir exactamente con el monto.",
         "denominacion_insuficiente": "El desglose excede las cantidades físicas disponibles de billetes o monedas.",
-        "cuenta_contable_faltante": "Falta configurar la cuenta contable requerida (1.1.2.1, 5.2.3.2.4 o cuenta de caja).",
+        "cuenta_contable_faltante": "Falta configurar la cuenta contable requerida (1.1.2.1, 5.2.4.2.4 o cuenta de caja).",
         "periodo_cerrado": "El período contable está cerrado.",
         "error": "No se pudo completar la operación. Inténtalo de nuevo."
       }

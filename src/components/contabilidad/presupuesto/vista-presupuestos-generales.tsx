@@ -89,13 +89,15 @@ export function VistaPresupuestosGenerales({
   return (
     <div className="space-y-6">
       <PageHeader
-        title={
-          <span className="inline-flex items-center gap-1.5">
-            {t("titulo")}
+        title={t("titulo")}
+        subtitle={
+          // En la raíz del módulo TituloPagina cambia el título por el nombre del
+          // módulo, así que la ayuda va junto al subtítulo y no se pierde.
+          <span className="inline-flex items-center gap-1">
+            {t("subtitulo")}
             <TooltipAyuda texto={t("avisoInmutable")} etiqueta={t("masInformacion")} />
           </span>
         }
-        subtitle={t("subtitulo")}
         primaryAction={
           puedeRegistrar ? (
             <Button type="button" variant="primary" size="md" onClick={abrirModal}>
@@ -198,6 +200,8 @@ export function VistaPresupuestosGenerales({
               </Label>
               <Input
                 id="pg-titulo"
+                // Sin esto Radix enfoca el primer botón (el de ayuda) y el globo se abre solo.
+                autoFocus
                 required
                 minLength={2}
                 maxLength={160}
