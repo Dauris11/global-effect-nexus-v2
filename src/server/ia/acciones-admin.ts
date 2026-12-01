@@ -297,7 +297,7 @@ export async function guardarPrecio(
   _previo: EstadoIAAdmin,
   datos: FormData,
 ): Promise<EstadoIAAdmin> {
-  const admin = await requerirPermiso("tecnico.ia");
+  const admin = await requerirGestorCuotasIA();
 
   const modelo = String(datos.get("modelo") ?? "").trim().slice(0, 80);
   const entrada = numero(datos.get("entrada"));
@@ -322,7 +322,7 @@ export async function guardarPrecio(
     );
 
     await registrar({
-      usuarioId: admin.id,
+      usuarioId: admin.realId,
       accion: "ia.precio_guardado",
       entidad: "ai_precio_modelo",
       datos: { modelo, entrada, salida, cache },
@@ -333,7 +333,7 @@ export async function guardarPrecio(
     return { estado: "error" };
   }
 
-  revalidatePath(REFRESCAR, "page");
+  REFRESCAR_CUOTAS();
 
   return { estado: "ok" };
 }
@@ -343,7 +343,7 @@ export async function guardarAgente(
   _previo: EstadoIAAdmin,
   datos: FormData,
 ): Promise<EstadoIAAdmin> {
-  const admin = await requerirPermiso("tecnico.ia");
+  const admin = await requerirGestorCuotasIA();
 
   const clave = String(datos.get("clave") ?? "");
   const instrucciones = String(datos.get("instrucciones") ?? "").trim().slice(0, 4000);
@@ -392,7 +392,7 @@ export async function guardarAgente(
     if (!fila) return { estado: "no_encontrado" };
 
     await registrar({
-      usuarioId: admin.id,
+      usuarioId: admin.realId,
       accion: "ia.agente_editado",
       entidad: "ai_agente",
       datos: { clave, modelo: modelo || null, limite, activo, permiteAcciones, maxPasos, estilo },
@@ -403,7 +403,8 @@ export async function guardarAgente(
     return { estado: "error" };
   }
 
-  revalidatePath(REFRESCAR, "page");
+  revalidatePath("/", "layout");
+  REFRESCAR_CUOTAS();
 
   return { estado: "ok" };
 }

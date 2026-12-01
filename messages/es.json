@@ -205,6 +205,7 @@
     "timeline": "Línea de tiempo",
     "chatIa": "Chat IA",
     "chatIaAdmin": "Chat IA Admin",
+    "ia": "IA",
     "reports": "Reportes",
     "settings": "Configuración",
     "appearance": "Apariencia y tema",
@@ -3893,7 +3894,8 @@
     "tab": {
       "operaciones": "Operaciones",
       "academico": "Académico",
-      "finanzas": "Finanzas"
+      "finanzas": "Finanzas",
+      "ia": "Consumo de IA"
     },
     "empty": "Todavía no hay datos que enseñar",
     "forbidden": "No tienes acceso a los reportes",
@@ -7254,6 +7256,17 @@
     "eyebrow": "Elly AI",
     "title": "Uso y configuración de Elly AI",
     "subtitle": "Cuánto se usa el asistente, quién lo usa y qué hizo. Solo metadatos: las conversaciones no se muestran.",
+    "hub": {
+      "title": "IA",
+      "subtitle": "Parámetros por rol, base de conocimiento y consumo de tokens de Elly AI.",
+      "tabsLabel": "Secciones de Elly AI",
+      "agentsHint": "Activa o ajusta instrucciones, modo Acciones, pasos máximos, estilo de respuesta y límites por hora.",
+      "tab": {
+        "parametros": "Parámetros y agentes",
+        "conocimiento": "Conocimiento",
+        "consumo": "Consumo y precios"
+      }
+    },
     "stats": {
       "tokens": "Tokens este mes",
       "calls": "Llamadas al modelo",
@@ -9452,6 +9465,31 @@
         "agent": "Agente",
         "byModel": "Consumo por modelo",
         "empty": "Sin consumo registrado todavía"
+      },
+      "breakdownUsage": {
+        "title": "¿En qué se consume la IA?",
+        "subtitle": "Distribución entre consultas directas y operaciones con herramientas, por módulo del sistema y por chat.",
+        "byType": "Consultas directas vs con herramientas",
+        "conversational": "Consultas directas (texto y guía)",
+        "withTools": "Operaciones con herramientas y acciones",
+        "byModule": "Operaciones por módulo del portal",
+        "moduleAxis": "Módulo",
+        "operations": "Operaciones",
+        "topTools": "Herramientas más utilizadas este mes",
+        "topChats": "Chats con mayor consumo este mes",
+        "usesCount": "{n} usos",
+        "executedCount": "{n} ejecutadas",
+        "messagesCount": "{n} mensajes",
+        "modules": {
+          "contabilidad": "Contabilidad y finanzas",
+          "academico": "Académico y calificaciones",
+          "expedientes": "Expedientes y patrocinadores",
+          "operaciones": "Operaciones, tareas e inventario",
+          "calendario": "Calendario y reuniones",
+          "conocimiento": "Base de conocimiento",
+          "documentos": "Lectura de documentos",
+          "otros": "Otras operaciones"
+        }
       },
       "roleQuotas": {
         "title": "Límite mensual base por rol",

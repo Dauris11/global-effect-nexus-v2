@@ -32,6 +32,7 @@ import {
   consumoPorRol,
   consumoYLimitesPorUsuario,
   cuotas,
+  desgloseConsumoIA,
   resumenDelMesDetalle,
 } from "@/server/ia/consultas-admin";
 
@@ -59,7 +60,7 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
   await requerirRol(["owner"]);
 
   const t = await getTranslations({ locale, namespace: "executive" });
-  const [d, resumenIA, diaIA, rolIA, agenteIA, modeloIA, usuariosIA, cuotasIA, mensajes] =
+  const [d, resumenIA, diaIA, rolIA, agenteIA, modeloIA, usuariosIA, cuotasIA, desgloseIA, mensajes] =
     await Promise.all([
       cargarTableroEjecutivo(t("charts.others")),
       resumenDelMesDetalle(),
@@ -69,6 +70,7 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
       consumoPorModelo(),
       consumoYLimitesPorUsuario(),
       cuotas(),
+      desgloseConsumoIA(),
       mensajesCliente(["executive", "roles", "iaAdmin"]),
     ]);
   const sinDato = (nombre: string) => (nombre === "" ? t("charts.unassigned") : nombre);
@@ -195,6 +197,7 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
           porModelo={modeloIA}
           usuarios={usuariosIA}
           cuotasRol={cuotasIA}
+          desglose={desgloseIA}
         />
       </NextIntlClientProvider>
     </div>

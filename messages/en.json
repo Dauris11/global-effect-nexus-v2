@@ -205,6 +205,7 @@
     "timeline": "Timeline",
     "chatIa": "AI Chat",
     "chatIaAdmin": "AI Chat Admin",
+    "ia": "AI",
     "reports": "Reports",
     "settings": "Settings",
     "appearance": "Appearance & theme",
@@ -3893,7 +3894,8 @@
     "tab": {
       "operaciones": "Operations",
       "academico": "Academic",
-      "finanzas": "Finances"
+      "finanzas": "Finances",
+      "ia": "AI Usage"
     },
     "empty": "No data to show yet",
     "forbidden": "You do not have access to reports",
@@ -7254,6 +7256,17 @@
     "eyebrow": "Elly AI",
     "title": "Elly AI usage and settings",
     "subtitle": "How much the assistant is used, by whom, and what it did. Metadata only: conversations are not shown.",
+    "hub": {
+      "title": "AI",
+      "subtitle": "Role parameters, knowledge base and Elly AI token consumption.",
+      "tabsLabel": "Elly AI sections",
+      "agentsHint": "Enable or tune instructions, Actions mode, max steps, response style and hourly limits.",
+      "tab": {
+        "parametros": "Parameters & agents",
+        "conocimiento": "Knowledge",
+        "consumo": "Consumption & pricing"
+      }
+    },
     "stats": {
       "tokens": "Tokens this month",
       "calls": "Model calls",
@@ -9452,6 +9465,31 @@
         "agent": "Agent",
         "byModel": "Consumption by model",
         "empty": "No usage recorded yet"
+      },
+      "breakdownUsage": {
+        "title": "What is AI consumed on?",
+        "subtitle": "Split between direct Q&A and tool/action workflows, by portal module and top chats.",
+        "byType": "Direct Q&A vs tool workflows",
+        "conversational": "Direct Q&A (chat & guidance)",
+        "withTools": "Tool lookups & actions",
+        "byModule": "Operations by portal module",
+        "moduleAxis": "Module",
+        "operations": "Operations",
+        "topTools": "Most used tools this month",
+        "topChats": "Highest-consumption chats this month",
+        "usesCount": "{n} uses",
+        "executedCount": "{n} executed",
+        "messagesCount": "{n} messages",
+        "modules": {
+          "contabilidad": "Accounting & finance",
+          "academico": "Academic & grades",
+          "expedientes": "Records & sponsors",
+          "operaciones": "Operations, tasks & inventory",
+          "calendario": "Calendar & meetings",
+          "conocimiento": "Knowledge base",
+          "documentos": "Document reading",
+          "otros": "Other operations"
+        }
       },
       "roleQuotas": {
         "title": "Default monthly limit per role",

@@ -295,10 +295,10 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     puede: conPermiso("operaciones.leer"),
   },
   {
-    identificadores: ["base de conocimiento", "conocimiento", "documentos del asistente", "entrenar al asistente"],
-    etiqueta: "Base de conocimiento del asistente",
-    descripcion: "Documentos que usa Elly AI para responder; se cargan, editan y verifican por agente.",
-    ruta: "/configuracion/conocimiento",
+    identificadores: ["base de conocimiento", "conocimiento", "documentos del asistente", "entrenar al asistente", "configuracion ia", "parametros ia"],
+    etiqueta: "Configuración de Elly AI",
+    descripcion: "Parámetros, agentes, límites y base de conocimiento que usa Elly AI.",
+    ruta: "/configuracion/ia?tab=conocimiento",
     puede: conPermiso("ia.conocimiento"),
   },
   {

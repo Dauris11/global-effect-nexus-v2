@@ -38,6 +38,7 @@ import {
 } from "@/server/ia/acciones-admin";
 import type {
   CuotaFila,
+  DesgloseConsumoIA,
   FilaConsumo,
   LimiteConsumoUsuario,
   ResumenMesDetalle,
@@ -51,6 +52,7 @@ export function PanelIATokens({
   porModelo,
   usuarios: usuariosIniciales,
   cuotasRol: cuotasRolIniciales,
+  desglose,
 }: {
   resumen: ResumenMesDetalle;
   porDia: { dia: string; tokens: number }[];
@@ -59,6 +61,7 @@ export function PanelIATokens({
   porModelo: FilaConsumo[];
   usuarios: LimiteConsumoUsuario[];
   cuotasRol: CuotaFila[];
+  desglose?: DesgloseConsumoIA;
 }) {
   const t = useTranslations("executive.ai");
   const tRoles = useTranslations("roles");
@@ -111,6 +114,27 @@ export function PanelIATokens({
     nombre: nombreAgente(a.clave),
     tokens: a.tokens,
   }));
+
+  const datosTipoUso = desglose
+    ? [
+        {
+          nombre: t("breakdownUsage.conversational"),
+          valor: desglose.porTipoUso.conversacional.tokens,
+        },
+        {
+          nombre: t("breakdownUsage.withTools"),
+          valor: desglose.porTipoUso.conHerramientas.tokens,
+        },
+      ].filter((item) => item.valor > 0)
+    : [];
+
+  const datosModulo = desglose
+    ? desglose.porModulo.map((m) => ({
+        nombre: t(`breakdownUsage.modules.${m.modulo}`),
+        usos: m.usos,
+        ejecutadas: m.ejecutadas,
+      }))
+    : [];
 
   const guardarLimitePersona = (u: LimiteConsumoUsuario) => {
     const tokensMes = Math.trunc(Number(limitesEditados[u.usuarioId] ?? ""));
@@ -358,6 +382,146 @@ export function PanelIATokens({
           </CardContent>
         </Card>
       </div>
+
+      {desglose && (
+        <div className="space-y-4">
+          <div>
+            <h3 className="texto-titulo-tarjeta">{t("breakdownUsage.title")}</h3>
+            <p className="texto-meta">{t("breakdownUsage.subtitle")}</p>
+          </div>
+
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle>{t("breakdownUsage.byType")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <GraficoAnillo
+                  datos={datosTipoUso}
+                  etiqueta={t("breakdownUsage.byType")}
+                  vacio={t("charts.empty")}
+                  centro={{ valor: numero.format(resumen.tokens), etiqueta: t("kpi.tokensShort") }}
+                />
+                <div className="mt-3 space-y-1.5 text-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-tinta-2">{t("breakdownUsage.conversational")}</span>
+                    <span className="font-mono tabular-nums">
+                      {numero.format(desglose.porTipoUso.conversacional.tokens)} ·{" "}
+                      <span className="texto-meta">
+                        {t("modelCalls", { n: desglose.porTipoUso.conversacional.llamadas })}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-tinta-2">{t("breakdownUsage.withTools")}</span>
+                    <span className="font-mono tabular-nums">
+                      {numero.format(desglose.porTipoUso.conHerramientas.tokens)} ·{" "}
+                      <span className="texto-meta">
+                        {t("modelCalls", { n: desglose.porTipoUso.conHerramientas.llamadas })}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle>{t("breakdownUsage.byModule")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <GraficoBarras
+                  datos={datosModulo}
+                  claveX="nombre"
+                  nombreEjeX={t("breakdownUsage.moduleAxis")}
+                  series={[{ clave: "usos", nombre: t("breakdownUsage.operations") }]}
+                  etiqueta={t("breakdownUsage.byModule")}
+                  vacio={t("charts.empty")}
+                  orientacion="filas"
+                  radioEje={130}
+                />
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle>{t("breakdownUsage.topTools")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {desglose.herramientasTop.length === 0 ? (
+                  <p className="texto-meta py-6 text-center">{t("charts.empty")}</p>
+                ) : (
+                  <ul className="divide-linea divide-y">
+                    {desglose.herramientasTop.map((h) => (
+                      <li
+                        key={h.herramienta}
+                        className="flex items-center justify-between gap-3 py-2 text-sm"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-mono text-xs font-semibold text-tinta">
+                            {h.herramienta}
+                          </p>
+                          <p className="texto-meta">
+                            {t(`breakdownUsage.modules.${h.modulo}`)}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right font-mono text-xs tabular-nums">
+                          <span className="block font-semibold text-tinta">
+                            {t("breakdownUsage.usesCount", { n: h.usos })}
+                          </span>
+                          <span className="texto-meta block">
+                            {t("breakdownUsage.executedCount", { n: h.ejecutadas })}
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle>{t("breakdownUsage.topChats")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {desglose.topConversaciones.length === 0 ? (
+                  <p className="texto-meta py-6 text-center">{t("charts.empty")}</p>
+                ) : (
+                  <ul className="divide-linea divide-y">
+                    {desglose.topConversaciones.map((c) => (
+                      <li
+                        key={c.id}
+                        className="flex items-center justify-between gap-3 py-2 text-sm"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-tinta">{c.titulo}</p>
+                          <p className="texto-meta truncate">
+                            {c.usuarioNombre}
+                            {(ROLES as readonly string[]).includes(c.rol)
+                              ? ` · ${tRoles(c.rol as Rol)}`
+                              : ""}
+                            {" · "}
+                            {t("breakdownUsage.messagesCount", { n: c.mensajes })}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right font-mono text-xs tabular-nums">
+                          <span className="block font-semibold text-tinta">
+                            {numero.format(c.tokens)}
+                          </span>
+                          <span className="texto-meta block">{dinero(c.costo)}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
 
       <Card>
         <CardHeader className="pb-2">

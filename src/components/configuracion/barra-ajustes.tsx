@@ -2,7 +2,6 @@
 
 import {
   Activity,
-  BookOpen,
   Cpu,
   KeyRound,
   LayoutGrid,
@@ -26,7 +25,6 @@ const ICONO: Record<ClaveAjuste, LucideIcon> = {
   parameters: SlidersHorizontal,
   landing: Megaphone,
   ia: Cpu,
-  knowledge: BookOpen,
   activity: Activity,
   audit: ScrollText,
   dev: Wrench,

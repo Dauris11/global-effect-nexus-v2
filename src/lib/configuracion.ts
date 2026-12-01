@@ -21,8 +21,13 @@ export const AJUSTES = [
   { clave: "permissions", href: "/configuracion/permisos", permiso: "usuarios.administrar", soloMaestro: true },
   { clave: "parameters", href: "/configuracion/parametros", permiso: "usuarios.administrar", roles: ["admin", "owner", "developer"] },
   { clave: "landing", href: "/configuracion/landing", permiso: "landing.administrar" },
-  { clave: "ia", href: "/configuracion/ia", permiso: "tecnico.ia" },
-  { clave: "knowledge", href: "/configuracion/conocimiento", permiso: "ia.conocimiento" },
+  {
+    clave: "ia",
+    href: "/configuracion/ia",
+    permiso: "tecnico.ia",
+    algunPermiso: ["ia.conocimiento", "contabilidad.configurar", "tecnico.conocimiento"],
+    roles: ["owner", "developer"],
+  },
   { clave: "activity", href: "/configuracion/actividad", permiso: "tecnico.actividad" },
   { clave: "audit", href: "/configuracion/auditoria", permiso: "tecnico.auditoria" },
   { clave: "dev", href: "/dev", permiso: "tecnico.dev_panel" },
@@ -31,6 +36,7 @@ export const AJUSTES = [
   clave: string;
   href: string;
   permiso: Permiso;
+  algunPermiso?: readonly Permiso[];
   soloMaestro?: boolean;
   /** Lo ven estos roles aunque no tengan el permiso. */
   roles?: readonly Rol[];
@@ -43,8 +49,13 @@ export function ajustesDeUsuario(usuario: UsuarioConPermisos) {
   return AJUSTES.filter((ajuste) => {
     const roles: readonly Rol[] | undefined = "roles" in ajuste ? ajuste.roles : undefined;
     const maestro = "soloMaestro" in ajuste && ajuste.soloMaestro;
+    const extras: readonly Permiso[] | undefined = "algunPermiso" in ajuste ? ajuste.algunPermiso : undefined;
 
     if (maestro && !esRolTotal(rol)) return false;
-    return roles?.includes(rol) || usuarioTienePermiso(usuario, ajuste.permiso);
+    return (
+      roles?.includes(rol) ||
+      usuarioTienePermiso(usuario, ajuste.permiso) ||
+      Boolean(extras?.some((p) => usuarioTienePermiso(usuario, p)))
+    );
   });
 }

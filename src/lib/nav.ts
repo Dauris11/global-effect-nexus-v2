@@ -494,6 +494,12 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             icono: Megaphone,
             permiso: "landing.administrar",
           },
+          {
+            etiqueta: "ia",
+            href: "/configuracion/ia",
+            icono: Bot,
+            algunPermiso: ["ia.conocimiento", "tecnico.ia", "contabilidad.configurar"],
+          },
           // Herramientas del equipo de desarrollo. No suma un módulo al sidebar: vive como pestaña dentro de
           // Configuración (que ya va en el pie) y solo la ve quien tenga el permiso, igual que la pantalla.
           {

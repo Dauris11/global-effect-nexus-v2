@@ -42,8 +42,8 @@ export default async function PaginaEditarDocumento({
   const { locale, id } = await params;
   const usuario = await requerirUsuario();
 
-  // A la lista, no al inicio: quien llega aquí ya tiene acceso a la base.
-  const volver = () => redirect({ href: "/configuracion/conocimiento", locale });
+  // A la lista dentro de IA, no al inicio: quien llega aquí ya tiene acceso a la base.
+  const volver = () => redirect({ href: "/configuracion/ia?tab=conocimiento", locale });
 
   if (!UUID.test(id)) return volver();
 

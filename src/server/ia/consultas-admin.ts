@@ -525,3 +525,223 @@ export async function documentoParaEditar(
     texto: filas.map((f) => f.contenido).join("\n\n"),
   };
 }
+
+export type ModuloUsoIA =
+  | "contabilidad"
+  | "academico"
+  | "expedientes"
+  | "operaciones"
+  | "calendario"
+  | "conocimiento"
+  | "documentos"
+  | "otros";
+
+const MODULO_DE_HERRAMIENTA: Record<string, ModuloUsoIA> = {
+  comprobantes_pendientes: "contabilidad",
+  senales_contables: "contabilidad",
+  resumen_gasto: "contabilidad",
+  catalogos_contables: "contabilidad",
+  consultar_cxp: "contabilidad",
+  resumen_financiero_contable: "contabilidad",
+  registrar_recibo: "contabilidad",
+  contabilizar_recibo: "contabilidad",
+  anular_recibo: "contabilidad",
+  programar_pago_cxp: "contabilidad",
+  registrar_pago_cxp: "contabilidad",
+  registrar_proveedor: "contabilidad",
+  preparar_carga_calificaciones: "academico",
+  confirmar_carga_calificaciones: "academico",
+  materias_pendientes_estudiante: "academico",
+  registrar_calificaciones_estudiante: "academico",
+  estudiantes_en_riesgo: "academico",
+  buscar_estudiantes: "expedientes",
+  consultar_patrocinadores: "expedientes",
+  asignar_beca_patrocinador: "expedientes",
+  actualizar_situacion_expediente: "expedientes",
+  mis_tareas: "operaciones",
+  crear_tarea: "operaciones",
+  crear_proyecto: "operaciones",
+  reprogramar_tarea: "operaciones",
+  completar_tarea: "operaciones",
+  consultar_inventario: "operaciones",
+  listar_solicitudes: "operaciones",
+  gestionar_solicitud: "operaciones",
+  consultar_calendario: "calendario",
+  crear_evento: "calendario",
+  cancelar_evento: "calendario",
+  agendar_reunion: "calendario",
+  buscar_conocimiento: "conocimiento",
+  leer_documento_adjunto: "documentos",
+};
+
+export type ConsumoTipoUso = {
+  conversacional: { llamadas: number; tokens: number; costo: number | null };
+  conHerramientas: { llamadas: number; tokens: number; costo: number | null };
+};
+
+export type ConsumoPorModuloIA = {
+  modulo: ModuloUsoIA;
+  usos: number;
+  ejecutadas: number;
+  propuestas: number;
+  rechazadas: number;
+};
+
+export type HerramientaUsoIA = {
+  herramienta: string;
+  modulo: ModuloUsoIA;
+  usos: number;
+  ejecutadas: number;
+  propuestas: number;
+  rechazadas: number;
+  fallidas: number;
+};
+
+export type TopConversacionIA = {
+  id: string;
+  titulo: string;
+  ambito: string;
+  usuarioNombre: string;
+  rol: string;
+  mensajes: number;
+  tokens: number;
+  costo: number | null;
+};
+
+export type DesgloseConsumoIA = {
+  porTipoUso: ConsumoTipoUso;
+  porModulo: ConsumoPorModuloIA[];
+  herramientasTop: HerramientaUsoIA[];
+  topConversaciones: TopConversacionIA[];
+};
+
+/**
+ * Responde «en qué se consume la IA» durante el mes en curso (RD):
+ *   · Consultas directas (sin herramientas) vs flujos que usaron herramientas/acciones
+ *   · Áreas/módulos del sistema donde Elly intervino
+ *   · Ranking de herramientas ejecutadas/propuestas
+ *   · Conversaciones / temas con mayor consumo de tokens
+ */
+export async function desgloseConsumoIA(): Promise<DesgloseConsumoIA> {
+  const [tipos, herramientas, conversaciones] = await Promise.all([
+    consultar<{
+      con_herramientas: boolean;
+      llamadas: string;
+      tokens: string;
+      costo: string | null;
+    }>(
+      `SELECT (u.conversacion_id IS NOT NULL AND EXISTS (
+                SELECT 1 FROM ai_accion a
+                 WHERE a.conversacion_id = u.conversacion_id
+                   AND a.created_at >= ${INICIO_MES_RD}
+              )) AS con_herramientas,
+              count(*) AS llamadas,
+              COALESCE(SUM(u.tokens_entrada + u.tokens_salida), 0) AS tokens,
+              SUM(u.costo_usd) AS costo
+         FROM ai_uso u
+        WHERE u.created_at >= ${INICIO_MES_RD}
+        GROUP BY 1`,
+    ),
+    consultar<{
+      herramienta: string;
+      usos: string;
+      ejecutadas: string;
+      propuestas: string;
+      rechazadas: string;
+      fallidas: string;
+    }>(
+      `SELECT herramienta,
+              count(*) AS usos,
+              count(*) FILTER (WHERE estado = 'ejecutada' AND deshecha_el IS NULL) AS ejecutadas,
+              count(*) FILTER (WHERE estado = 'propuesta') AS propuestas,
+              count(*) FILTER (WHERE estado = 'rechazada') AS rechazadas,
+              count(*) FILTER (WHERE estado = 'fallida') AS fallidas
+         FROM ai_accion
+        WHERE created_at >= ${INICIO_MES_RD}
+        GROUP BY herramienta
+        ORDER BY usos DESC
+        LIMIT 25`,
+    ),
+    consultar<{
+      id: string;
+      titulo: string | null;
+      ambito: string;
+      usuario_nombre: string | null;
+      rol: string | null;
+      mensajes: string;
+      tokens: string;
+      costo: string | null;
+    }>(
+      `SELECT c.id,
+              c.titulo,
+              c.ambito,
+              us.nombre AS usuario_nombre,
+              r.nombre AS rol,
+              (SELECT count(*) FROM mensaje_ia m WHERE m.conversacion_id = c.id AND m.rol <> 'system') AS mensajes,
+              COALESCE(SUM(u.tokens_entrada + u.tokens_salida), 0) AS tokens,
+              SUM(u.costo_usd) AS costo
+         FROM ai_uso u
+         JOIN conversacion_ia c ON c.id = u.conversacion_id
+         LEFT JOIN usuario us ON us.id = u.usuario_id
+         LEFT JOIN rol r ON r.id = us.rol_id
+        WHERE u.created_at >= ${INICIO_MES_RD}
+        GROUP BY c.id, c.titulo, c.ambito, us.nombre, r.nombre
+        ORDER BY tokens DESC
+        LIMIT 10`,
+    ),
+  ]);
+
+  const filaTipo = (con: boolean) => {
+    const f = tipos.find((t) => t.con_herramientas === con);
+    return {
+      llamadas: Number(f?.llamadas ?? 0),
+      tokens: Number(f?.tokens ?? 0),
+      costo: f?.costo === null || f?.costo === undefined ? null : Number(f.costo),
+    };
+  };
+
+  const herramientasTop: HerramientaUsoIA[] = herramientas.map((h) => ({
+    herramienta: h.herramienta,
+    modulo: MODULO_DE_HERRAMIENTA[h.herramienta] ?? "otros",
+    usos: Number(h.usos),
+    ejecutadas: Number(h.ejecutadas),
+    propuestas: Number(h.propuestas),
+    rechazadas: Number(h.rechazadas),
+    fallidas: Number(h.fallidas),
+  }));
+
+  const mapaModulo = new Map<ModuloUsoIA, ConsumoPorModuloIA>();
+  for (const h of herramientasTop) {
+    const actual = mapaModulo.get(h.modulo) ?? {
+      modulo: h.modulo,
+      usos: 0,
+      ejecutadas: 0,
+      propuestas: 0,
+      rechazadas: 0,
+    };
+    actual.usos += h.usos;
+    actual.ejecutadas += h.ejecutadas;
+    actual.propuestas += h.propuestas;
+    actual.rechazadas += h.rechazadas;
+    mapaModulo.set(h.modulo, actual);
+  }
+
+  return {
+    porTipoUso: {
+      conversacional: filaTipo(false),
+      conHerramientas: filaTipo(true),
+    },
+    porModulo: [...mapaModulo.values()].sort((a, b) => b.usos - a.usos),
+    herramientasTop,
+    topConversaciones: conversaciones.map((c) => ({
+      id: c.id,
+      titulo: c.titulo?.trim() || "—",
+      ambito: c.ambito,
+      usuarioNombre: c.usuario_nombre ?? "—",
+      rol: c.rol ?? "—",
+      mensajes: Number(c.mensajes),
+      tokens: Number(c.tokens),
+      costo: c.costo === null ? null : Number(c.costo),
+    })),
+  };
+}

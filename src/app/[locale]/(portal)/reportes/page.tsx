@@ -13,6 +13,7 @@ import {
   Star,
   Users,
 } from "lucide-react";
+import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { CifraAcademica } from "@/components/academico/cifra";
@@ -21,9 +22,11 @@ import {
   GraficaBarras,
   GraficaFlujo,
 } from "@/components/dashboard/graficas";
+import { PanelIATokens } from "@/components/ejecutivo/panel-ia-tokens";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { Card, CardContent } from "@/components/ui/card";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
 import { montoUsd } from "@/lib/finanzas";
@@ -48,6 +51,16 @@ import {
   repartoPorCategoria,
   resumenFinanciero,
 } from "@/server/finanzas/consultas";
+import {
+  consumoPorAgente,
+  consumoPorDia,
+  consumoPorModelo,
+  consumoPorRol,
+  consumoYLimitesPorUsuario,
+  cuotas,
+  desgloseConsumoIA,
+  resumenDelMesDetalle,
+} from "@/server/ia/consultas-admin";
 import {
   cifrasAcademicas,
   cifrasDeOperaciones,
@@ -78,7 +91,7 @@ const VISTAS = [
   { clave: "finanzas", permiso: "finanzas.leer" },
 ] as const satisfies readonly { clave: string; permiso: Permiso }[];
 
-type Vista = (typeof VISTAS)[number]["clave"];
+type Vista = (typeof VISTAS)[number]["clave"] | "ia";
 
 /** Color de cada banda de nota: el mismo peso que ya usa su letra. */
 const COLOR_BANDA = {
@@ -138,13 +151,18 @@ export default async function PaginaReportes({
 
   const t = await getTranslations({ locale, namespace: "reports" });
 
-  const permitidas = VISTAS.filter((opcion) =>
-    usuarioTienePermiso(usuario, opcion.permiso),
-  );
+  const puedeVerIA = esRolTotal(usuario.rol);
+  const permitidas: Vista[] = [
+    ...VISTAS.filter((opcion) => usuarioTienePermiso(usuario, opcion.permiso)).map(
+      (opcion) => opcion.clave,
+    ),
+    ...(puedeVerIA ? (["ia"] as const) : []),
+  ];
 
   // Ni una de las tres: se dice y se acaba. Es el caso de `habitudes`, que no
   // tiene ninguno de los tres permisos y tampoco esta entrada en su menú.
   if (
+    !puedeVerIA &&
     !usuarioTieneAlgunPermiso(usuario,
       VISTAS.map((opcion) => opcion.permiso),
     )
@@ -168,8 +186,8 @@ export default async function PaginaReportes({
   // La vista pedida, si existe y si el rol la tiene. Si no, la primera que
   // pueda ver: entrar por una URL ajena no debe dar una pantalla vacía.
   const activa: Vista =
-    permitidas.find((opcion) => opcion.clave === vista)?.clave ??
-    permitidas[0].clave;
+    permitidas.find((opcion) => opcion === vista) ??
+    permitidas[0];
 
   return (
     <div className="animate-entrada space-y-6">
@@ -193,6 +211,11 @@ export default async function PaginaReportes({
             {t(`moduleReport.${m}`)}
           </Link>
         ))}
+        {puedeVerIA && (
+          <Link href="/reportes?vista=ia" className="text-label text-marca-700 hover:underline">
+            {t("tab.ia")}
+          </Link>
+        )}
       </nav>
 
       {/* Las pestañas, como enlaces. Solo se dibujan las que el rol puede ver:
@@ -202,17 +225,17 @@ export default async function PaginaReportes({
         <nav className="flex flex-wrap gap-2" aria-label={t("tabsLabel")}>
           {permitidas.map((opcion) => (
             <Link
-              key={opcion.clave}
-              href={`/reportes?vista=${opcion.clave}`}
-              aria-current={opcion.clave === activa ? "page" : undefined}
+              key={opcion}
+              href={`/reportes?vista=${opcion}`}
+              aria-current={opcion === activa ? "page" : undefined}
               className={cn(
                 PILDORA_FILTRO.base,
-                opcion.clave === activa
+                opcion === activa
                   ? PILDORA_FILTRO.activa
                   : PILDORA_FILTRO.inactiva,
               )}
             >
-              {t(`tab.${opcion.clave}`)}
+              {t(`tab.${opcion}`)}
             </Link>
           ))}
         </nav>
@@ -226,6 +249,7 @@ export default async function PaginaReportes({
         />
       )}
       {activa === "finanzas" && <Finanzas locale={locale} />}
+      {activa === "ia" && puedeVerIA && <ConsumoIA />}
     </div>
   );
 }
@@ -555,5 +579,37 @@ function Panel({
         {children}
       </CardContent>
     </Card>
+  );
+}
+
+/* ──────────────────────────── CONSUMO DE IA ────────────────────────── */
+
+async function ConsumoIA() {
+  const [resumen, porDia, porRol, porAgente, porModelo, usuarios, listaCuotas, desglose, mensajes] =
+    await Promise.all([
+      resumenDelMesDetalle(),
+      consumoPorDia(30),
+      consumoPorRol(),
+      consumoPorAgente(),
+      consumoPorModelo(),
+      consumoYLimitesPorUsuario(),
+      cuotas(),
+      desgloseConsumoIA(),
+      mensajesCliente(["executive", "roles", "iaAdmin"]),
+    ]);
+
+  return (
+    <NextIntlClientProvider messages={mensajes}>
+      <PanelIATokens
+        resumen={resumen}
+        porDia={porDia}
+        porRol={porRol}
+        porAgente={porAgente}
+        porModelo={porModelo}
+        usuarios={usuarios}
+        cuotasRol={listaCuotas}
+        desglose={desglose}
+      />
+    </NextIntlClientProvider>
   );
 }

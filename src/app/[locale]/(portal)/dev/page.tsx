@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Activity, BookOpen, Bot, ScrollText, SlidersHorizontal } from "lucide-react";
+import { Activity, Bot, ScrollText, SlidersHorizontal } from "lucide-react";
 import { forbidden } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -30,7 +30,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 const ICONO_ACCESO = {
   ia: Bot,
-  knowledge: BookOpen,
   activity: Activity,
   audit: ScrollText,
   parameters: SlidersHorizontal,

@@ -42,7 +42,10 @@ export type EstadoConocimiento = {
 const MAXIMO_TEXTO = 80_000;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const REFRESCAR = "/[locale]/configuracion/conocimiento";
+const REFRESCAR_CONOCIMIENTO = () => {
+  revalidatePath("/[locale]/configuracion/conocimiento", "page");
+  revalidatePath("/[locale]/configuracion/ia", "page");
+};
 
 async function puedeGestionar(agentes: readonly string[]) {
   const usuario = await requerirUsuario();
@@ -197,7 +200,7 @@ export async function ingerirDocumento(
     return { estado: "error" };
   }
 
-  revalidatePath(REFRESCAR, "page");
+  REFRESCAR_CONOCIMIENTO();
 
   return { estado: "ok" };
 }
@@ -271,7 +274,7 @@ export async function editarDocumento(
     return { estado: "error" };
   }
 
-  revalidatePath(REFRESCAR, "page");
+  REFRESCAR_CONOCIMIENTO();
 
   return { estado: "ok" };
 }
@@ -315,7 +318,7 @@ async function sobreDocumento(
     entidadId: documentoId,
   });
 
-  revalidatePath(REFRESCAR, "page");
+  REFRESCAR_CONOCIMIENTO();
 }
 
 /** «Revisé la norma hoy»: reinicia el aviso de «sin verificar». */
@@ -323,7 +326,7 @@ export async function marcarVerificado(datos: FormData): Promise<void> {
   await sobreDocumento(
     datos,
     "ia.documento_verificado",
-    "UPDATE fragmento_conocimiento SET verificado_el = current_date WHERE fuente_id = $1 RETURNING id",
+    "UPDATE fragmento_conocimiento SET verificado_el = (now() AT TIME ZONE 'America/Santo_Domingo')::date WHERE fuente_id = $1 RETURNING id",
   );
 }
 
