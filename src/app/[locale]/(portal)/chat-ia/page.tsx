@@ -3,20 +3,25 @@ import { ShieldAlert } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { ChatIA } from "@/components/ia/chat";
+import { MedidorConsumo } from "@/components/ia/medidor-consumo";
 import { Card, CardContent } from "@/components/ui/card";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requerirUsuario } from "@/lib/auth";
 import { fechaConHora } from "@/lib/fechas";
 import { MAXIMO_CARACTERES_PREGUNTA } from "@/lib/ia";
+import { PILDORA_FILTRO } from "@/lib/paleta";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { cn } from "@/lib/utils";
+import { miConsumo } from "@/server/ia/agente";
 import { preguntarAlAsistenteInterno } from "@/server/ia/acciones-interno";
 import {
-  conversacionInterna,
-  mensajesInternos,
-} from "@/server/ia/interno";
+  listarConversacionesUsuario,
+  mensajesDeConversacionUsuario,
+} from "@/server/ia/conversaciones";
 
 export async function generateMetadata({
   params,
@@ -50,15 +55,21 @@ export async function generateMetadata({
  */
 export default async function PaginaChatIA({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ chat?: string; nuevo?: string }>;
 }) {
   const { locale } = await params;
+  const { chat: chatPedido, nuevo } = await searchParams;
   const idioma: Locale = locale === "en" ? "en" : "es";
 
   const usuario = await requerirUsuario();
-  const t = await getTranslations({ locale, namespace: "aiChat" });
-  const tv = await getTranslations({ locale, namespace: "voice" });
+  const [t, tw, tv] = await Promise.all([
+    getTranslations({ locale, namespace: "aiChat" }),
+    getTranslations({ locale, namespace: "widgetIA" }),
+    getTranslations({ locale, namespace: "voice" }),
+  ]);
 
   if (!usuarioTienePermiso(usuario, "ia.usar")) {
     return (
@@ -77,19 +88,53 @@ export default async function PaginaChatIA({
     );
   }
 
-  const conversacion = await conversacionInterna(usuario.id);
+  const esNuevo = nuevo === "1";
+  const [conversaciones, consumo] = await Promise.all([
+    listarConversacionesUsuario(usuario.id, "interno", 20),
+    miConsumo({ id: usuario.id, rol: usuario.rol }),
+  ]);
+  const conversacion = esNuevo
+    ? null
+    : (conversaciones.find((c) => c.id === chatPedido)?.id ?? conversaciones[0]?.id ?? null);
   const mensajes = conversacion
-    ? await mensajesInternos(conversacion, 30)
+    ? await mensajesDeConversacionUsuario(usuario.id, "interno", conversacion, 30)
     : [];
 
   return (
     <div className="animate-entrada space-y-6">
       <EncabezadoPagina titulo={t("title")} />
 
+      <div className="flex flex-wrap items-center gap-2">
+        <Link
+          href="/chat-ia?nuevo=1"
+          aria-current={esNuevo ? "page" : undefined}
+          className={cn(PILDORA_FILTRO.base, esNuevo ? PILDORA_FILTRO.activa : PILDORA_FILTRO.inactiva)}
+        >
+          + {tw("nuevoChat")}
+        </Link>
+        {conversaciones.map((c) => (
+          <Link
+            key={c.id}
+            href={`/chat-ia?chat=${c.id}`}
+            aria-current={!esNuevo && c.id === conversacion ? "page" : undefined}
+            className={cn(
+              PILDORA_FILTRO.base,
+              "max-w-56 truncate",
+              !esNuevo && c.id === conversacion ? PILDORA_FILTRO.activa : PILDORA_FILTRO.inactiva,
+            )}
+          >
+            {c.titulo}
+          </Link>
+        ))}
+      </div>
+
       <Card>
+        <MedidorConsumo consumo={consumo} />
         <CardContent className="pt-5">
           <ChatIA
             idioma={idioma}
+            conversacionId={conversacion}
+            nuevaConversacion={esNuevo}
             voz={{
               iniciar: tv("start"),
               detener: tv("stop"),

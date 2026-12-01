@@ -197,8 +197,8 @@ const rota = await verificarCadena();
 prueba("editar una fila rompe la cadena y se detecta", !rota.ok && rota.rotoEn === extra);
 
 // ── 5. Cuotas ─────────────────────────────────────────────────────────────────
-const sinTope = await miConsumo({ id: usuario.id, rol: "admin" });
-prueba("sin cuota no hay tope", sinTope.tope === null && !sinTope.agotada);
+const conCuotaRol = await miConsumo({ id: usuario.id, rol: "admin" });
+prueba("el rol admin trae cuota por defecto", conCuotaRol.tope !== null && conCuotaRol.origenTope === "rol");
 
 await consultar(`INSERT INTO ai_cuota (usuario_id, tokens_mes) VALUES ($1, 1000)`, [usuario.id]);
 const uso = await consultarUna<{ id: string }>(
@@ -207,13 +207,13 @@ const uso = await consultarUna<{ id: string }>(
   [usuario.id],
 );
 const alAviso = await miConsumo({ id: usuario.id, rol: "admin" });
-prueba("al 90 % hay aviso pero no bloqueo", alAviso.aviso && !alAviso.agotada, `${alAviso.porcentaje} %`);
+prueba("al 90 % hay aviso pero no bloqueo", alAviso.aviso && !alAviso.agotada && alAviso.origenTope === "usuario", `${alAviso.porcentaje} %`);
 await consultar(`UPDATE ai_uso SET tokens_salida = 200 WHERE id = $1`, [uso!.id]);
 const alTope = await miConsumo({ id: usuario.id, rol: "admin" });
 prueba("al 100 % se bloquea", alTope.agotada);
 await consultar(`UPDATE ai_cuota SET anulada_hasta = now() + interval '1 day' WHERE usuario_id = $1`, [usuario.id]);
 const anulada = await miConsumo({ id: usuario.id, rol: "admin" });
-prueba("el administrador puede anular la cuota", anulada.tope === null && !anulada.agotada);
+prueba("el administrador puede anular la cuota", anulada.tope === null && !anulada.agotada && anulada.origenTope === "anulada");
 await consultar(`DELETE FROM ai_cuota WHERE usuario_id = $1`, [usuario.id]);
 await consultar(`DELETE FROM ai_uso WHERE id = $1`, [uso!.id]);
 

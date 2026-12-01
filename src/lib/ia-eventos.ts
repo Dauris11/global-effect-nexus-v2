@@ -14,7 +14,14 @@ export type EventoTurno =
       resumen: string;
     }
   | { t: "aprobacion"; accionId: string; herramienta: string; resumen: string }
-  | { t: "fin"; texto: string; entrada: number; salida: number }
+  | {
+      t: "fin";
+      texto: string;
+      entrada: number;
+      salida: number;
+      conversacionId?: string | null;
+      titulo?: string | null;
+    }
   | { t: "error"; codigo: "sin_clave" | "rechazada" | "limite" | "fallo" };
 
 export type EventoConsumo = {
@@ -22,6 +29,8 @@ export type EventoConsumo = {
   usados: number;
   tope: number | null;
   aviso: boolean;
+  porcentaje?: number | null;
+  origenTope?: "usuario" | "rol" | "anulada" | "sin_tope";
 };
 
 export type EventoFlujo = EventoTurno | EventoConsumo;

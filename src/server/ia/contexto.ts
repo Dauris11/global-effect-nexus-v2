@@ -2,19 +2,19 @@ import type { UsuarioSesion } from "@/lib/auth";
 import type { TurnoIA } from "@/lib/ia";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import {
-  asegurarConversacion,
-  conversacionDelEstudiante,
-  guardarMensaje,
+  asegurarConversacionUsuario,
+  guardarMensajeEnConversacion,
+  mensajesDeConversacionUsuario,
+  obtenerConversacionUsuario,
+  tituloDePregunta,
+  ultimaConversacionUsuario,
+} from "@/server/ia/conversaciones";
+import {
   instruccionesPara,
-  mensajesDeConversacion,
   turnosDe,
 } from "@/server/ia/estudiante";
 import {
-  asegurarConversacionInterna,
-  conversacionInterna,
-  guardarMensajeInterno,
   instruccionesInternas,
-  mensajesInternos,
   turnosInternos,
 } from "@/server/ia/interno";
 import { reglamentoActual } from "@/server/ia/reglamento";
@@ -31,8 +31,8 @@ export type TurnoPreparado = {
   sistema: string;
   turnos: TurnoIA[];
   conversacionId: string | null;
-  /** Guarda pregunta y respuesta; devuelve el id de la conversación. */
-  guardar: (respuesta: string, tokens: number) => Promise<string | null>;
+  /** Guarda pregunta y respuesta; devuelve id y título de la conversación. */
+  guardar: (respuesta: string, tokens: number) => Promise<{ id: string; titulo: string } | null>;
 };
 
 const REGLAS_AGENTE = `
@@ -60,13 +60,31 @@ Nunca pongas una nota que la persona no haya dicho. Habla con palabras sencillas
 export async function prepararTurno(
   usuario: UsuarioSesion,
   texto: string,
+  opciones?: { conversacionId?: string | null; nuevaConversacion?: boolean },
 ): Promise<TurnoPreparado | { error: "sin_expediente" }> {
   const reglas = await reglamentoActual();
+  const ambito = usuario.rol === "estudiante" ? "estudiantil" : "interno";
+
+  let previa: string | null = null;
+  if (!opciones?.nuevaConversacion) {
+    if (opciones?.conversacionId) {
+      const propia = await obtenerConversacionUsuario(
+        usuario.id,
+        ambito,
+        opciones.conversacionId,
+      );
+      previa = propia?.id ?? null;
+    } else if (opciones?.conversacionId === undefined) {
+      previa = await ultimaConversacionUsuario(usuario.id, ambito);
+    }
+  }
+
+  const historial = previa
+    ? await mensajesDeConversacionUsuario(usuario.id, ambito, previa, 15)
+    : [];
 
   if (usuario.rol === "estudiante") {
     const estudiante = await estudianteDeUsuario(usuario.id);
-    const previa = await conversacionDelEstudiante(usuario.id);
-    const historial = previa ? await mensajesDeConversacion(previa, 15) : [];
     const base = await instruccionesPara(estudiante, usuario.idioma);
 
     return {
@@ -74,20 +92,23 @@ export async function prepararTurno(
       turnos: [...turnosDe(historial), { rol: "user", contenido: texto }],
       conversacionId: previa,
       async guardar(respuesta, tokens) {
-        const id = previa ?? (await asegurarConversacion(usuario.id, texto.slice(0, 50)));
+        const res = await asegurarConversacionUsuario(
+          usuario.id,
+          ambito,
+          previa,
+          tituloDePregunta(texto),
+        );
 
-        if (id) {
-          await guardarMensaje(id, "user", texto);
-          await guardarMensaje(id, "assistant", respuesta, tokens);
+        if (res) {
+          await guardarMensajeEnConversacion(res.id, "user", texto);
+          await guardarMensajeEnConversacion(res.id, "assistant", respuesta, tokens);
         }
 
-        return id;
+        return res;
       },
     };
   }
 
-  const previa = await conversacionInterna(usuario.id);
-  const historial = previa ? await mensajesInternos(previa, 15) : [];
   const base = await instruccionesInternas(usuario, usuario.idioma);
 
   return {
@@ -95,14 +116,19 @@ export async function prepararTurno(
     turnos: [...turnosInternos(historial), { rol: "user", contenido: texto }],
     conversacionId: previa,
     async guardar(respuesta, tokens) {
-      const id = previa ?? (await asegurarConversacionInterna(usuario.id, texto.slice(0, 50)));
+      const res = await asegurarConversacionUsuario(
+        usuario.id,
+        ambito,
+        previa,
+        tituloDePregunta(texto),
+      );
 
-      if (id) {
-        await guardarMensajeInterno(id, "user", texto);
-        await guardarMensajeInterno(id, "assistant", respuesta, tokens);
+      if (res) {
+        await guardarMensajeEnConversacion(res.id, "user", texto);
+        await guardarMensajeEnConversacion(res.id, "assistant", respuesta, tokens);
       }
 
-      return id;
+      return res;
     },
   };
 }

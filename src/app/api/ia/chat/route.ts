@@ -65,6 +65,8 @@ export async function POST(peticion: NextRequest) {
   let archivo: File | null = null;
   let ruta = "";
   let modoPedido: "consultas" | "acciones" = "consultas";
+  let conversacionIdPedida: string | null = null;
+  let nuevaConversacion = false;
 
   if ((peticion.headers.get("content-type") ?? "").includes("multipart/form-data")) {
     const datos = await peticion.formData().catch(() => null);
@@ -73,16 +75,26 @@ export async function POST(peticion: NextRequest) {
     crudo = String(datos?.get("contenido") ?? "").trim();
     ruta = String(datos?.get("ruta") ?? "");
     modoPedido = String(datos?.get("modo") ?? "") === "acciones" ? "acciones" : "consultas";
+    const convCruda = String(datos?.get("conversacionId") ?? "").trim();
+    conversacionIdPedida = convCruda || null;
+    nuevaConversacion = String(datos?.get("nuevaConversacion") ?? "") === "true";
     archivo = adjunto instanceof File && adjunto.size > 0 ? adjunto : null;
   } else {
     const cuerpo = (await peticion.json().catch(() => null)) as {
       contenido?: unknown;
       ruta?: unknown;
       modo?: unknown;
+      conversacionId?: unknown;
+      nuevaConversacion?: unknown;
     } | null;
 
     ruta = typeof cuerpo?.ruta === "string" ? cuerpo.ruta : "";
     modoPedido = cuerpo?.modo === "acciones" ? "acciones" : "consultas";
+    conversacionIdPedida =
+      typeof cuerpo?.conversacionId === "string" && cuerpo.conversacionId.trim()
+        ? cuerpo.conversacionId.trim()
+        : null;
+    nuevaConversacion = cuerpo?.nuevaConversacion === true;
     crudo = typeof cuerpo?.contenido === "string" ? cuerpo.contenido.trim() : "";
   }
 
@@ -140,7 +152,10 @@ export async function POST(peticion: NextRequest) {
     contenido += `\n\n[Adjunto: «${guardado.adjunto.nombre}» · id ${guardado.adjunto.id} · ${guardado.adjunto.mime}]`;
   }
 
-  const turno = await prepararTurno(usuario, contenido);
+  const turno = await prepararTurno(usuario, contenido, {
+    conversacionId: conversacionIdPedida,
+    nuevaConversacion,
+  });
 
   if ("error" in turno) return NextResponse.json({ error: turno.error }, { status: 409 });
 
@@ -180,10 +195,11 @@ export async function POST(peticion: NextRequest) {
         if ("error" in resultado) {
           emitir({ t: "error", codigo: resultado.error });
         } else {
-          const conversacionId = await turno.guardar(
+          const guardada = await turno.guardar(
             resultado.texto || "—",
             resultado.uso.salida,
           );
+          const conversacionId = guardada?.id ?? null;
 
           await registrarUso(usuario, config.clave, conversacionId, resultado.uso).catch((e) =>
             console.error("[ia] no se pudo registrar el uso", e),
@@ -196,8 +212,17 @@ export async function POST(peticion: NextRequest) {
             texto: resultado.texto,
             entrada: resultado.uso.entrada,
             salida: resultado.uso.salida,
+            conversacionId,
+            titulo: guardada?.titulo ?? null,
           });
-          emitir({ t: "consumo", usados: consumo.usados, tope: consumo.tope, aviso: consumo.aviso });
+          emitir({
+            t: "consumo",
+            usados: consumo.usados,
+            tope: consumo.tope,
+            aviso: consumo.aviso,
+            porcentaje: consumo.porcentaje,
+            origenTope: consumo.origenTope,
+          });
         }
       } catch (error) {
         console.error("[ia] fallo en el turno", error);

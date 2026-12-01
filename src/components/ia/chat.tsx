@@ -44,6 +44,8 @@ export function ChatIA({
   mensajes,
   maximo,
   accion,
+  conversacionId = null,
+  nuevaConversacion = false,
   sugerencias = [],
   textos,
   idioma = "es",
@@ -52,14 +54,9 @@ export function ChatIA({
   mensajes: readonly MensajeVisible[];
   /** Tope de caracteres, calculado en el servidor. */
   maximo: number;
-  /**
-   * La Server Action que hace la pregunta.
-   *
-   * Llega como prop desde el servidor y no se importa aquí: es lo que permite
-   * que el chat del estudiante y el del equipo compartan pantalla sin que este
-   * archivo sepa de ninguno de los dos.
-   */
   accion: (previo: EstadoChat, datos: FormData) => Promise<EstadoChat>;
+  conversacionId?: string | null;
+  nuevaConversacion?: boolean;
   /**
    * Preguntas de ejemplo. Rellenan el campo, no envían.
    *
@@ -287,6 +284,8 @@ export function ChatIA({
       )}
 
       <form ref={formulario} action={enviar} className="space-y-2">
+        <input type="hidden" name="conversacion_id" value={conversacionId ?? ""} />
+        <input type="hidden" name="nueva_conversacion" value={nuevaConversacion ? "1" : "0"} />
         {sugerencias.length > 0 && mensajes.length === 0 && (
           <div className="flex flex-wrap gap-2">
             {sugerencias.map((sugerencia) => (

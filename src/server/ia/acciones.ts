@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { requerirRol } from "@/lib/auth";
 import {
@@ -11,10 +12,13 @@ import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
 import { conversarComo } from "@/server/ia/agente";
+import {
+  obtenerConversacionUsuario,
+  ultimaConversacionUsuario,
+} from "@/server/ia/conversaciones";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import {
   asegurarConversacion,
-  conversacionDelEstudiante,
   guardarMensaje,
   instruccionesPara,
   mensajesDeConversacion,
@@ -68,16 +72,24 @@ export async function preguntarAlAsistente(
   // El historial se lee antes de llamar al modelo y la pregunta nueva se añade
   // al final en memoria: es lo que el modelo necesita ver, sin haber escrito
   // todavía nada en la base.
-  const conversacionPrevia = await conversacionDelEstudiante(usuario.id);
+  const nueva = String(datos.get("nueva_conversacion") ?? "") === "1";
+  const pedida = String(datos.get("conversacion_id") ?? "").trim() || null;
+  const conversacionPrevia = nueva
+    ? null
+    : pedida
+      ? (await obtenerConversacionUsuario(usuario.id, "estudiantil", pedida))?.id ?? null
+      : await ultimaConversacionUsuario(usuario.id, "estudiantil");
   const historial = conversacionPrevia
-    ? await mensajesDeConversacion(conversacionPrevia, 20)
+    ? await mensajesDeConversacion(conversacionPrevia, 20, usuario.id)
     : [];
 
   const instrucciones = await instruccionesPara(estudiante, usuario.idioma);
-  const respuesta = await conversarComo(usuario, instrucciones, [
-    ...turnosDe(historial),
-    { rol: "user", contenido: pregunta },
-  ]);
+  const respuesta = await conversarComo(
+    usuario,
+    instrucciones,
+    [...turnosDe(historial), { rol: "user", contenido: pregunta }],
+    conversacionPrevia,
+  );
 
   if (respuesta.estado === "cuota" || respuesta.estado === "limite") {
     return { estado: "limite" };
@@ -89,7 +101,7 @@ export async function preguntarAlAsistente(
 
   const conversacionId =
     conversacionPrevia ??
-    (await asegurarConversacion(usuario.id, tituloDe(pregunta)));
+    (await asegurarConversacion(usuario.id, tituloDe(pregunta), null, true));
 
   if (!conversacionId) return { estado: "error" };
 
@@ -101,7 +113,10 @@ export async function preguntarAlAsistente(
     respuesta.tokens,
   );
 
-  revalidatePath("/portal/estudiante/chat");
+  revalidatePath("/[locale]/portal/estudiante/chat", "page");
+  if (!conversacionPrevia) {
+    redirect(`/${usuario.idioma}/portal/estudiante/chat?chat=${conversacionId}`);
+  }
 
   return { estado: "ok" };
 }

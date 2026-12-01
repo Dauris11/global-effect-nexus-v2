@@ -7794,6 +7794,13 @@
     "minimizar": "Minimize",
     "limpiar": "Reset conversation",
     "confirmarLimpiar": "Do you want to clear the conversation history?",
+    "nuevoChat": "New chat",
+    "historial": "Chat history",
+    "historialTitulo": "Conversations ({n})",
+    "sinHistorial": "You have no saved conversations yet.",
+    "historialDetalle": "{mensajes} messages · {tokens} tokens",
+    "eliminarChat": "Delete conversation",
+    "confirmarEliminarChat": "Do you want to delete this conversation from your history?",
     "modo": "Operating mode",
     "modoConsultas": "Q&A",
     "modoAcciones": "Actions",
@@ -7841,8 +7848,10 @@
     "consumo": {
       "titulo": "Usage this month",
       "conTope": "{usados} of {tope} tokens",
-      "sinTope": "{usados} tokens",
-      "aviso": "You are close to this month's usage limit."
+      "conTopePorcentaje": "{usados} / {tope} ({pct}%)",
+      "sinTope": "{usados} tokens · No active limit",
+      "aviso": "You are close to this month's usage limit.",
+      "agotada": "You have reached your monthly token limit."
     },
     "sugerencias": {
       "estudianteReglas": "What are the scholarship rules?",
@@ -8887,6 +8896,14 @@
     "errorSaving": "Could not save",
     "selectPerson": "Pick a person",
     "exceptionsCount": "{count, plural, =1 {1 personal change} other {# personal changes}}",
+    "tokenLimit": {
+      "title": "Monthly token limit (Elly AI)",
+      "saved": "Saved",
+      "usage": "{usados} / {tope} tokens ({pct}%)",
+      "unlimited": "{usados} tokens · No active cap",
+      "save": "Save limit",
+      "reset": "Use role limit"
+    },
     "module": {
       "academic": "Academic",
       "accounting": "Accounting",
@@ -9404,6 +9421,50 @@
       "overdue": "Overdue installments",
       "emptyTitle": "No pledges recorded",
       "view": "View donations"
+    },
+    "ai": {
+      "title": "Elly AI · Token consumption and limits",
+      "subtitle": "Current month metrics (DR time) and configurable monthly token limit per user and role.",
+      "breakdown": "Input {entrada} · Output {salida} · Cache {cache}",
+      "saved": "Saved",
+      "save": "Save",
+      "modelCalls": "{n} requests",
+      "kpi": {
+        "tokens": "Tokens this month",
+        "tokensShort": "Tokens",
+        "calls": "Requests ({chats} chats)",
+        "users": "Active users ({acciones} actions)",
+        "cost": "Estimated cost (US$)",
+        "costUnknown": "Cost (no rate set)"
+      },
+      "charts": {
+        "daily": "Daily token consumption (last 30 days)",
+        "byRole": "Tokens by role",
+        "byAgent": "Tokens by agent",
+        "agent": "Agent",
+        "byModel": "Consumption by model",
+        "empty": "No usage recorded yet"
+      },
+      "roleQuotas": {
+        "title": "Default monthly limit per role",
+        "hint": "Applies to every user with that role who does not have a personal override."
+      },
+      "userLimits": {
+        "title": "Per-user usage and configurable limit",
+        "hint": "Set a specific monthly token limit for any person or reset them back to their role limit.",
+        "search": "Search by name, email or role",
+        "allRoles": "All roles",
+        "empty": "No users match that filter.",
+        "customBadge": "Personal limit",
+        "waivedBadge": "Temporarily waived",
+        "activity": "{llamadas} requests · {chats} chats · {costo}",
+        "unlimitedUsage": "{tokens} tokens · No active cap",
+        "inputLabel": "Monthly token limit for {nombre}",
+        "resetToRole": "Reset to role limit",
+        "resetShort": "Role limit",
+        "waive7d": "Lift limit for 7 days",
+        "waiveShort": "Waive 7d"
+      }
     }
   },
   "costs": {

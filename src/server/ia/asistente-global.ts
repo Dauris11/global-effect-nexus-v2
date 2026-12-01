@@ -16,7 +16,20 @@ import {
   type Rol, esRolTotal } from "@/lib/rbac";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { revisarEntrada } from "@/lib/ia-seguridad";
-import { configDelAgente, conversarComo, registrarUso } from "@/server/ia/agente";
+import {
+  asegurarConversacionUsuario,
+  eliminarConversacionUsuario,
+  guardarMensajeEnConversacion,
+  listarConversacionesUsuario,
+  mensajesDeConversacionUsuario,
+  obtenerConversacionUsuario,
+  renombrarConversacionUsuario,
+  tituloDePregunta,
+  ultimaConversacionUsuario,
+  type AmbitoIA,
+  type ResumenConversacion,
+} from "@/server/ia/conversaciones";
+import { configDelAgente, conversarComo, miConsumo, registrarUso, type Consumo } from "@/server/ia/agente";
 import { agenteDeRol } from "@/lib/ia-agentes";
 import { reglamentoActual } from "@/server/ia/reglamento";
 import {
@@ -33,6 +46,8 @@ import {
   instruccionesInternas,
   mensajesInternos,
 } from "@/server/ia/interno";
+
+export type { ResumenConversacion } from "@/server/ia/conversaciones";
 
 export type ModoAgente = "consultas" | "acciones";
 
@@ -56,6 +71,8 @@ export type RespuestaEnvioWidget = {
   error?: string;
   mensaje?: MensajeWidget;
   accion?: AccionSugerida | null;
+  conversacionId?: string | null;
+  consumo?: Consumo;
 };
 
 /**
@@ -437,29 +454,25 @@ function interpretarAccion(
   return null;
 }
 
+function ambitoDe(rol: Rol): AmbitoIA {
+  return rol === "estudiante" ? "estudiantil" : "interno";
+}
+
 /**
  * Obtiene el historial de mensajes para el widget flotante de la cuenta en sesión.
  */
-export async function obtenerHistorialWidget(): Promise<MensajeWidget[]> {
+export async function obtenerHistorialWidget(
+  conversacionIdPedida?: string | null,
+): Promise<MensajeWidget[]> {
   const usuario = await requerirUsuario();
+  const ambito = ambitoDe(usuario.rol);
+  const conversacionId = conversacionIdPedida
+    ? (await obtenerConversacionUsuario(usuario.id, ambito, conversacionIdPedida))?.id ?? null
+    : await ultimaConversacionUsuario(usuario.id, ambito);
 
-  if (usuario.rol === "estudiante") {
-    const conversacionId = await conversacionDelEstudiante(usuario.id);
-    if (!conversacionId) return [];
-
-    const filas = await mensajesDeConversacion(conversacionId, 25);
-    return filas.map((m) => ({
-      id: m.id,
-      rol: m.rol === "assistant" ? "assistant" : "user",
-      contenido: m.contenido,
-      hora: fechaConHora(m.created_at, null, usuario.idioma),
-    }));
-  }
-
-  const conversacionId = await conversacionInterna(usuario.id);
   if (!conversacionId) return [];
 
-  const filas = await mensajesInternos(conversacionId, 25);
+  const filas = await mensajesDeConversacionUsuario(usuario.id, ambito, conversacionId, 35);
   return filas.map((m) => ({
     id: m.id,
     rol: m.rol === "assistant" ? "assistant" : "user",
@@ -468,16 +481,84 @@ export async function obtenerHistorialWidget(): Promise<MensajeWidget[]> {
   }));
 }
 
+/** Carga lista de chats + mensajes del chat activo (o el más reciente). */
+export async function cargarConversacionWidget(
+  conversacionIdPedida?: string | null,
+): Promise<{
+  conversacionId: string | null;
+  mensajes: MensajeWidget[];
+  conversaciones: ResumenConversacion[];
+}> {
+  const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "ia.usar")) {
+    return { conversacionId: null, mensajes: [], conversaciones: [] };
+  }
+
+  const ambito = ambitoDe(usuario.rol);
+  const conversaciones = await listarConversacionesUsuario(usuario.id, ambito, 35);
+
+  const objetivo = conversacionIdPedida
+    ? conversaciones.find((c) => c.id === conversacionIdPedida)?.id ?? null
+    : conversaciones[0]?.id ?? null;
+
+  if (!objetivo) {
+    return { conversacionId: null, mensajes: [], conversaciones };
+  }
+
+  const filas = await mensajesDeConversacionUsuario(usuario.id, ambito, objetivo, 40);
+  return {
+    conversacionId: objetivo,
+    conversaciones,
+    mensajes: filas.map((m) => ({
+      id: m.id,
+      rol: m.rol === "assistant" ? "assistant" : "user",
+      contenido: m.contenido,
+      hora: fechaConHora(m.created_at, null, usuario.idioma),
+    })),
+  };
+}
+
+export async function listarConversacionesWidget(): Promise<ResumenConversacion[]> {
+  const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "ia.usar")) return [];
+
+  return listarConversacionesUsuario(usuario.id, ambitoDe(usuario.rol), 35);
+}
+
+export async function eliminarConversacionWidget(
+  conversacionId: string,
+): Promise<{ ok: boolean; conversaciones: ResumenConversacion[] }> {
+  const usuario = await requerirUsuario();
+  const ambito = ambitoDe(usuario.rol);
+  const ok = await eliminarConversacionUsuario(usuario.id, ambito, conversacionId);
+  const conversaciones = await listarConversacionesUsuario(usuario.id, ambito, 35);
+
+  return { ok, conversaciones };
+}
+
+export async function renombrarConversacionWidget(
+  conversacionId: string,
+  titulo: string,
+): Promise<{ ok: boolean }> {
+  const usuario = await requerirUsuario();
+  const ok = await renombrarConversacionUsuario(usuario.id, ambitoDe(usuario.rol), conversacionId, titulo);
+  return { ok };
+}
+
 /**
  * Procesa y responde un mensaje enviado desde el widget flotante (por texto o voz).
  */
 export async function enviarMensajeWidget({
   contenido,
   modo,
+  conversacionId: conversacionPedida = null,
+  nuevaConversacion = false,
 }: {
   contenido: string;
   modo: ModoAgente;
   rutaActual?: string;
+  conversacionId?: string | null;
+  nuevaConversacion?: boolean;
 }): Promise<RespuestaEnvioWidget> {
   const usuario = await requerirUsuario();
   if (!usuarioTienePermiso(usuario, "ia.usar")) {
@@ -527,6 +608,11 @@ export async function enviarMensajeWidget({
   }
 
   let respuestaTexto = "";
+  const ambito = ambitoDe(usuario.rol);
+  const previaObjetivo = nuevaConversacion
+    ? null
+    : (await obtenerConversacionUsuario(usuario.id, ambito, conversacionPedida))?.id ?? null;
+  let conversacionFinalId: string | null = previaObjetivo;
 
   // 1. Caso: Modo Acción con acción detectada
   if (modoEfectivo === "acciones" && accionDetectada) {
@@ -534,12 +620,23 @@ export async function enviarMensajeWidget({
       usuario.idioma === "en"
         ? `Identified action: **${accionDetectada.etiqueta}**.\n\n${accionDetectada.descripcion}\n\nClick the button below to navigate to this screen.`
         : `Acción identificada: **${accionDetectada.etiqueta}**.\n\n${accionDetectada.descripcion}\n\nPuedes pulsar el botón de abajo para ir directamente a este módulo.`;
+
+    const guardada = await asegurarConversacionUsuario(
+      usuario.id,
+      ambito,
+      previaObjetivo,
+      tituloDePregunta(texto),
+    );
+    if (guardada) {
+      conversacionFinalId = guardada.id;
+      await guardarMensajeEnConversacion(guardada.id, "user", texto);
+      await guardarMensajeEnConversacion(guardada.id, "assistant", respuestaTexto);
+    }
   } else if (usuario.rol === "estudiante") {
     // 2. Caso: Estudiante (Consultas con base de conocimiento)
     const estudiante = await estudianteDeUsuario(usuario.id);
-    const conversacionPrevia = await conversacionDelEstudiante(usuario.id);
-    const historial = conversacionPrevia
-      ? await mensajesDeConversacion(conversacionPrevia, 15)
+    const historial = previaObjetivo
+      ? await mensajesDeConversacionUsuario(usuario.id, "estudiantil", previaObjetivo, 15)
       : [];
 
     const instruccionesBase = await instruccionesPara(
@@ -556,7 +653,7 @@ export async function enviarMensajeWidget({
       { rol: "user", contenido: texto },
     ];
 
-    const res = await conversarComo(usuario, instruccionesCompletas, turnos);
+    const res = await conversarComo(usuario, instruccionesCompletas, turnos, previaObjetivo);
 
     if (res.estado === "cuota") return { ok: false, error: "cuota" };
     if (res.estado === "limite") return { ok: false, error: "limite" };
@@ -573,18 +670,22 @@ export async function enviarMensajeWidget({
       );
     }
 
-    const conversacionId =
-      conversacionPrevia ??
-      (await asegurarConversacion(usuario.id, texto.slice(0, 50)));
+    const guardada = await asegurarConversacionUsuario(
+      usuario.id,
+      "estudiantil",
+      previaObjetivo,
+      tituloDePregunta(texto),
+    );
 
-    if (conversacionId) {
-      await guardarMensaje(conversacionId, "user", texto);
-      await guardarMensaje(conversacionId, "assistant", respuestaTexto);
+    if (guardada) {
+      conversacionFinalId = guardada.id;
+      await guardarMensajeEnConversacion(guardada.id, "user", texto);
+      await guardarMensajeEnConversacion(guardada.id, "assistant", respuestaTexto);
       if (res.estado !== "ok") {
         await registrarUso(
           { id: usuario.id, rol: usuario.rol },
           agenteDeRol(usuario.rol),
-          conversacionId,
+          guardada.id,
           {
             modelo: "offline-fallback",
             entrada: Math.ceil(texto.length / 4),
@@ -597,8 +698,9 @@ export async function enviarMensajeWidget({
     }
   } else {
     // 3. Caso: Personal institucional (Consultas o Acciones sin coincidencia directa)
-    const previa = await conversacionInterna(usuario.id);
-    const historial = previa ? await mensajesInternos(previa, 15) : [];
+    const historial = previaObjetivo
+      ? await mensajesDeConversacionUsuario(usuario.id, "interno", previaObjetivo, 15)
+      : [];
 
     const instruccionesBase = await instruccionesInternas(
       usuario,
@@ -614,7 +716,7 @@ export async function enviarMensajeWidget({
       { rol: "user", contenido: texto },
     ];
 
-    const res = await conversarComo(usuario, instruccionesCompletas, turnos);
+    const res = await conversarComo(usuario, instruccionesCompletas, turnos, previaObjetivo);
 
     if (res.estado === "cuota") return { ok: false, error: "cuota" };
     if (res.estado === "limite") return { ok: false, error: "limite" };
@@ -633,17 +735,22 @@ export async function enviarMensajeWidget({
       );
     }
 
-    const conversacionId =
-      previa ?? (await asegurarConversacionInterna(usuario.id, texto.slice(0, 50)));
+    const guardada = await asegurarConversacionUsuario(
+      usuario.id,
+      "interno",
+      previaObjetivo,
+      tituloDePregunta(texto),
+    );
 
-    if (conversacionId) {
-      await guardarMensajeInterno(conversacionId, "user", texto);
-      await guardarMensajeInterno(conversacionId, "assistant", respuestaTexto);
+    if (guardada) {
+      conversacionFinalId = guardada.id;
+      await guardarMensajeEnConversacion(guardada.id, "user", texto);
+      await guardarMensajeEnConversacion(guardada.id, "assistant", respuestaTexto);
       if (res.estado !== "ok") {
         await registrarUso(
           { id: usuario.id, rol: usuario.rol },
           agenteDeRol(usuario.rol),
-          conversacionId,
+          guardada.id,
           {
             modelo: "offline-fallback",
             entrada: Math.ceil(texto.length / 4),
@@ -656,12 +763,16 @@ export async function enviarMensajeWidget({
     }
   }
 
+  const consumoActual = await miConsumo({ id: usuario.id, rol: usuario.rol }).catch(() => undefined);
+
   // Notificar actualización de vistas de chat
   revalidatePath("/chat-ia");
   revalidatePath("/portal/estudiante/chat");
 
   return {
     ok: true,
+    conversacionId: conversacionFinalId,
+    consumo: consumoActual,
     mensaje: {
       id: crypto.randomUUID(),
       rol: "assistant",
@@ -690,25 +801,19 @@ export async function sugerirNavegacion(
 }
 
 /**
- * Limpia el historial de chat para reiniciar la conversación del widget.
+ * Limpia los mensajes de la conversación indicada (o la más reciente si no se indica).
  */
-export async function limpiarHistorialWidget(): Promise<{ ok: boolean }> {
+export async function limpiarHistorialWidget(
+  conversacionId?: string | null,
+): Promise<{ ok: boolean }> {
   const usuario = await requerirUsuario();
+  const ambito = ambitoDe(usuario.rol);
+  const objetivo = conversacionId
+    ? (await obtenerConversacionUsuario(usuario.id, ambito, conversacionId))?.id ?? null
+    : await ultimaConversacionUsuario(usuario.id, ambito);
 
-  if (usuario.rol === "estudiante") {
-    const conversacionId = await conversacionDelEstudiante(usuario.id);
-    if (conversacionId) {
-      await consultar("DELETE FROM mensaje_ia WHERE conversacion_id = $1", [
-        conversacionId,
-      ]);
-    }
-  } else {
-    const conversacionId = await conversacionInterna(usuario.id);
-    if (conversacionId) {
-      await consultar("DELETE FROM mensaje_ia WHERE conversacion_id = $1", [
-        conversacionId,
-      ]);
-    }
+  if (objetivo) {
+    await consultar("DELETE FROM mensaje_ia WHERE conversacion_id = $1", [objetivo]);
   }
 
   return { ok: true };

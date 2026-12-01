@@ -153,25 +153,35 @@ export async function conversarComo(
 export type Consumo = {
   /** Tokens (entrada + salida) gastados este mes. */
   usados: number;
-  /** Tope mensual vigente, o `null` si no hay cuota definida. */
+  /** Tope mensual vigente, o `null` si no hay cuota definida o está anulada. */
   tope: number | null;
   /** Porcentaje del tope, o `null` sin tope. */
   porcentaje: number | null;
+  /** Porcentaje de umbral configurado para mostrar aviso. */
+  avisoPct?: number | null;
+  /** Origen efectivo de la cuota. */
+  origenTope?: "usuario" | "rol" | "anulada" | "sin_tope";
   /** Pasó el umbral de aviso (80 % por defecto). */
   aviso: boolean;
   agotada: boolean;
 };
 
 /**
- * Consumo del mes y su tope. La cuota del usuario manda sobre la de su rol. Sin
- * ninguna cuota definida no hay tope: no se inventa un número.
+ * Consumo del mes y su tope. La cuota del usuario manda sobre la de su rol.
+ * Si la cuota prioritaria está anulada temporalmente, levanta el tope sin caer
+ * en un límite inferior del rol.
  */
 export async function miConsumo(usuario: UsuarioIA): Promise<Consumo> {
   const [cuota, gastado] = await Promise.all([
-    consultarUna<{ tokens_mes: string; aviso_pct: number }>(
-      `SELECT tokens_mes, aviso_pct FROM ai_cuota
+    consultarUna<{
+      tokens_mes: string;
+      aviso_pct: number;
+      anulada_hasta: string | null;
+      es_usuario: boolean;
+    }>(
+      `SELECT tokens_mes, aviso_pct, anulada_hasta::text, (usuario_id IS NOT NULL) AS es_usuario
+         FROM ai_cuota
         WHERE (usuario_id = $1 OR rol = $2)
-          AND (anulada_hasta IS NULL OR anulada_hasta < now())
         ORDER BY (usuario_id IS NOT NULL) DESC
         LIMIT 1`,
       [usuario.id, usuario.rol],
@@ -179,7 +189,8 @@ export async function miConsumo(usuario: UsuarioIA): Promise<Consumo> {
     consultarUna<{ total: string }>(
       `SELECT COALESCE(SUM(tokens_entrada + tokens_salida), 0) AS total
          FROM ai_uso
-        WHERE usuario_id = $1 AND created_at >= date_trunc('month', now())`,
+        WHERE usuario_id = $1
+          AND created_at >= (date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')`,
       [usuario.id],
     ).catch(() => null),
   ]);
@@ -187,16 +198,38 @@ export async function miConsumo(usuario: UsuarioIA): Promise<Consumo> {
   const usados = Number(gastado?.total ?? 0);
 
   if (!cuota) {
-    return { usados, tope: null, porcentaje: null, aviso: false, agotada: false };
+    return {
+      usados,
+      tope: null,
+      porcentaje: null,
+      avisoPct: null,
+      origenTope: "sin_tope",
+      aviso: false,
+      agotada: false,
+    };
+  }
+
+  if (cuota.anulada_hasta && new Date(cuota.anulada_hasta) > new Date()) {
+    return {
+      usados,
+      tope: null,
+      porcentaje: null,
+      avisoPct: cuota.aviso_pct,
+      origenTope: "anulada",
+      aviso: false,
+      agotada: false,
+    };
   }
 
   const tope = Number(cuota.tokens_mes);
-  const porcentaje = Math.round((usados / tope) * 100);
+  const porcentaje = tope > 0 ? Math.round((usados / tope) * 100) : 0;
 
   return {
     usados,
     tope,
     porcentaje,
+    avisoPct: cuota.aviso_pct,
+    origenTope: cuota.es_usuario ? "usuario" : "rol",
     aviso: porcentaje >= cuota.aviso_pct,
     agotada: usados >= tope,
   };

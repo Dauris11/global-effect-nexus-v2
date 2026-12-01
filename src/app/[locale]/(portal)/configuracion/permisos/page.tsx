@@ -12,6 +12,7 @@ import {
   listarPermisosPorRol,
   listarPersonasConPermisos,
 } from "@/server/configuracion/consultas-permisos";
+import { consumoYLimitesPorUsuario } from "@/server/ia/consultas-admin";
 
 export async function generateMetadata({
   params,
@@ -36,10 +37,11 @@ export default async function PaginaPermisos({
   const { locale } = await params;
   await requerirRol(["owner"]);
 
-  const [t, roles, personas, mensajes] = await Promise.all([
+  const [t, roles, personas, limitesIA, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "permisosAdmin" }),
     listarPermisosPorRol(),
     listarPersonasConPermisos(),
+    consumoYLimitesPorUsuario(),
     // Los componentes de abajo son cliente: sin su espacio no tendrían textos.
     mensajesCliente(["permisosAdmin"]),
   ]);
@@ -59,7 +61,7 @@ export default async function PaginaPermisos({
             <PermisosPorRol roles={roles} />
           </TabsContent>
           <TabsContent value="persona">
-            <PermisosPorPersona personas={personas} roles={roles} />
+            <PermisosPorPersona personas={personas} roles={roles} limitesIA={limitesIA} />
           </TabsContent>
         </NextIntlClientProvider>
       </Tabs>

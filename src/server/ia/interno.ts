@@ -1,5 +1,11 @@
 import { consultar, consultarUna } from "@/lib/db";
 import type { TurnoIA } from "@/lib/ia";
+import {
+  asegurarConversacionUsuario,
+  guardarMensajeEnConversacion,
+  mensajesDeConversacionUsuario,
+  ultimaConversacionUsuario,
+} from "@/server/ia/conversaciones";
 import { envolverDatos } from "@/lib/ia-seguridad";
 import { UMBRAL_BANDA } from "@/lib/notas";
 import { usuarioTienePermiso, type UsuarioConPermisos } from "@/lib/rbac";
@@ -42,39 +48,25 @@ export type MensajeChat = {
   created_at: Date;
 };
 
-/** Conversación interna de la cuenta, si ya la abrió alguna vez. */
+/** Conversación interna más reciente de la cuenta, si ya abrió alguna. */
 export async function conversacionInterna(
   usuarioId: string,
 ): Promise<string | null> {
-  const fila = await consultarUna<{ id: string }>(
-    `SELECT id
-       FROM conversacion_ia
-      WHERE usuario_id = $1
-        AND ambito = 'interno'
-      ORDER BY created_at
-      LIMIT 1`,
-    [usuarioId],
-  );
-
-  return fila?.id ?? null;
+  return ultimaConversacionUsuario(usuarioId, "interno");
 }
 
-/** Igual que la anterior, creándola si no existe. */
+/** Igual que la anterior, creándola si no existe o si se pide hilo concreto. */
 export async function asegurarConversacionInterna(
   usuarioId: string,
   titulo: string,
+  conversacionId?: string | null,
+  forzarNueva = false,
 ): Promise<string | null> {
-  const existente = await conversacionInterna(usuarioId);
-  if (existente) return existente;
-
-  const creada = await consultarUna<{ id: string }>(
-    `INSERT INTO conversacion_ia (usuario_id, ambito, titulo)
-     VALUES ($1, 'interno', $2)
-     RETURNING id`,
-    [usuarioId, titulo],
-  );
-
-  return creada?.id ?? null;
+  const objetivo = forzarNueva
+    ? null
+    : (conversacionId ?? (await ultimaConversacionUsuario(usuarioId, "interno")));
+  const res = await asegurarConversacionUsuario(usuarioId, "interno", objetivo, titulo);
+  return res?.id ?? null;
 }
 
 /**
@@ -87,7 +79,12 @@ export async function asegurarConversacionInterna(
 export async function mensajesInternos(
   conversacionId: string,
   limite = 30,
+  usuarioId?: string,
 ): Promise<MensajeChat[]> {
+  if (usuarioId) {
+    return mensajesDeConversacionUsuario(usuarioId, "interno", conversacionId, limite);
+  }
+
   const filas = await consultar<MensajeChat>(
     `SELECT id, rol, contenido, created_at
        FROM mensaje_ia
@@ -130,12 +127,7 @@ export async function guardarMensajeInterno(
   contenido: string,
   tokens: number | null = null,
 ): Promise<void> {
-  await consultarUna<{ id: string }>(
-    `INSERT INTO mensaje_ia (conversacion_id, rol, contenido, tokens)
-     VALUES ($1, $2, $3, $4)
-     RETURNING id`,
-    [conversacionId, rol, contenido, tokens],
-  );
+  await guardarMensajeEnConversacion(conversacionId, rol, contenido, tokens);
 }
 
 /**

@@ -2,18 +2,22 @@
 
 import { RolBadge } from "@/components/app/rol-badge";
 import { useState, useTransition } from "react";
-import { AlertCircle, RotateCcw, Search, UserRound } from "lucide-react";
+import { AlertCircle, CheckCircle2, Cpu, RotateCcw, Save, Search, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { ListaPermisos } from "@/components/permisos/lista-permisos";
 import { VistaModulos } from "@/components/permisos/vista-modulos";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 import { modulosQueHabilita } from "@/lib/nav";
 import { PERMISOS, type Permiso } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 import { guardarExcepcionPermiso } from "@/server/configuracion/acciones-permisos";
+import { guardarCuotaUsuario, restablecerCuotaUsuario } from "@/server/ia/acciones-admin";
+import type { LimiteConsumoUsuario } from "@/server/ia/consultas-admin";
 import type {
   PermisosDeRol,
   PersonaConPermisos,
@@ -27,14 +31,23 @@ import type {
 export function PermisosPorPersona({
   personas: inicial,
   roles,
+  limitesIA: limitesIniciales = [],
 }: {
   personas: PersonaConPermisos[];
   roles: PermisosDeRol[];
+  limitesIA?: LimiteConsumoUsuario[];
 }) {
   const t = useTranslations("permisosAdmin");
   const tRoles = useTranslations("roles");
 
   const [personas, setPersonas] = useState(inicial);
+  const [limitesIA, setLimitesIA] = useState(limitesIniciales);
+  const [limitesInput, setLimitesInput] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      limitesIniciales.map((l) => [l.usuarioId, String(l.topeUsuario ?? l.topeRol ?? 250000)]),
+    ),
+  );
+  const [cuotaGuardadaId, setCuotaGuardadaId] = useState<string | null>(null);
   const [busqueda, setBusqueda] = useState("");
   const [seleccionadaId, setSeleccionadaId] = useState(inicial[0]?.id ?? "");
   const [motivo, setMotivo] = useState("");
@@ -42,6 +55,7 @@ export function PermisosPorPersona({
   const [pendiente, iniciar] = useTransition();
 
   const persona = personas.find((p) => p.id === seleccionadaId);
+  const limitePersona = limitesIA.find((l) => l.usuarioId === seleccionadaId);
   const delRol = new Set<Permiso>(
     roles.find((r) => r.rol === persona?.rol)?.permisos ?? [],
   );
@@ -197,6 +211,128 @@ export function PermisosPorPersona({
             )}
 
             <VistaModulos rol={persona.rol} permisos={efectivos} compacto />
+
+            {limitePersona && (
+              <Card>
+                <CardContent className="space-y-3 pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Cpu className="text-marca-600 size-4" />
+                      <span className="text-sm font-semibold text-tinta">
+                        {t("tokenLimit.title")}
+                      </span>
+                      {cuotaGuardadaId === persona.id && (
+                        <span className="text-marca-700 inline-flex items-center gap-1 text-xs font-medium">
+                          <CheckCircle2 className="size-3.5" />
+                          {t("tokenLimit.saved")}
+                        </span>
+                      )}
+                    </div>
+                    <span className="texto-meta font-mono tabular-nums">
+                      {limitePersona.topeEfectivo
+                        ? t("tokenLimit.usage", {
+                            usados: new Intl.NumberFormat().format(limitePersona.tokensMes),
+                            tope: new Intl.NumberFormat().format(limitePersona.topeEfectivo),
+                            pct: Math.round((limitePersona.tokensMes / limitePersona.topeEfectivo) * 100),
+                          })
+                        : t("tokenLimit.unlimited", {
+                            usados: new Intl.NumberFormat().format(limitePersona.tokensMes),
+                          })}
+                    </span>
+                  </div>
+
+                  <Progress
+                    value={
+                      limitePersona.topeEfectivo
+                        ? Math.min(100, Math.round((limitePersona.tokensMes / limitePersona.topeEfectivo) * 100))
+                        : 0
+                    }
+                    tono={
+                      limitePersona.topeEfectivo &&
+                      Math.round((limitePersona.tokensMes / limitePersona.topeEfectivo) * 100) >=
+                        limitePersona.avisoPct
+                        ? "tinta"
+                        : "acento"
+                    }
+                    className={cn("h-1.5", !limitePersona.topeEfectivo && "opacity-60")}
+                  />
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Input
+                      type="number"
+                      min={1000}
+                      step={5000}
+                      value={limitesInput[persona.id] ?? ""}
+                      onChange={(e) =>
+                        setLimitesInput((prev) => ({ ...prev, [persona.id]: e.target.value }))
+                      }
+                      aria-label={t("tokenLimit.title")}
+                      className="h-9 w-36 font-mono text-sm tabular-nums"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={pendiente}
+                      onClick={() => {
+                        const tokensMes = Math.trunc(Number(limitesInput[persona.id] ?? ""));
+                        if (!(tokensMes > 0)) return;
+                        iniciar(async () => {
+                          const res = await guardarCuotaUsuario({
+                            usuarioId: persona.id,
+                            tokensMes,
+                            avisoPct: limitePersona.avisoPct,
+                          });
+                          if (res.ok) {
+                            setLimitesIA((prev) =>
+                              prev.map((l) =>
+                                l.usuarioId === persona.id
+                                  ? { ...l, topeUsuario: tokensMes, topeEfectivo: tokensMes, anuladaHasta: null }
+                                  : l,
+                              ),
+                            );
+                            setCuotaGuardadaId(persona.id);
+                          }
+                        });
+                      }}
+                    >
+                      <Save className="size-3.5" />
+                      {t("tokenLimit.save")}
+                    </Button>
+                    {limitePersona.topeUsuario !== null && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={pendiente}
+                        onClick={() => {
+                          iniciar(async () => {
+                            const res = await restablecerCuotaUsuario(persona.id);
+                            if (res.ok) {
+                              setLimitesIA((prev) =>
+                                prev.map((l) =>
+                                  l.usuarioId === persona.id
+                                    ? { ...l, topeUsuario: null, topeEfectivo: l.topeRol, anuladaHasta: null }
+                                    : l,
+                                ),
+                              );
+                              setLimitesInput((prev) => ({
+                                ...prev,
+                                [persona.id]: String(limitePersona.topeRol ?? 250000),
+                              }));
+                              setCuotaGuardadaId(persona.id);
+                            }
+                          });
+                        }}
+                      >
+                        <RotateCcw className="size-3.5" />
+                        {t("tokenLimit.reset")}
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
             <ListaPermisos
               key={persona.id}

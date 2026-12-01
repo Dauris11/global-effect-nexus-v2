@@ -4,19 +4,24 @@ import { getTranslations } from "next-intl/server";
 
 import { Cabecera } from "@/components/estudiante/cabecera";
 import { ChatIA } from "@/components/ia/chat";
+import { MedidorConsumo } from "@/components/ia/medidor-consumo";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requerirRol } from "@/lib/auth";
 import { fechaConHora } from "@/lib/fechas";
 import { MAXIMO_CARACTERES_PREGUNTA } from "@/lib/ia";
+import { PILDORA_FILTRO } from "@/lib/paleta";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { cn } from "@/lib/utils";
+import { miConsumo } from "@/server/ia/agente";
 import { preguntarAlAsistente } from "@/server/ia/acciones";
 import {
-  conversacionDelEstudiante,
-  mensajesDeConversacion,
-} from "@/server/ia/estudiante";
+  listarConversacionesUsuario,
+  mensajesDeConversacionUsuario,
+} from "@/server/ia/conversaciones";
 
 export async function generateMetadata({
   params,
@@ -44,15 +49,21 @@ export async function generateMetadata({
  */
 export default async function PaginaChatEstudiante({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ chat?: string; nuevo?: string }>;
 }) {
   const { locale } = await params;
+  const { chat: chatPedido, nuevo } = await searchParams;
   const idioma: Locale = locale === "en" ? "en" : "es";
 
   const usuario = await requerirRol(["estudiante"]);
-  const t = await getTranslations({ locale, namespace: "studentPortal" });
-  const tv = await getTranslations({ locale, namespace: "voice" });
+  const [t, tw, tv] = await Promise.all([
+    getTranslations({ locale, namespace: "studentPortal" }),
+    getTranslations({ locale, namespace: "widgetIA" }),
+    getTranslations({ locale, namespace: "voice" }),
+  ]);
 
   if (!usuarioTienePermiso(usuario, "ia.usar")) {
     return (
@@ -64,9 +75,16 @@ export default async function PaginaChatEstudiante({
     );
   }
 
-  const conversacion = await conversacionDelEstudiante(usuario.id);
+  const esNuevo = nuevo === "1";
+  const [conversaciones, consumo] = await Promise.all([
+    listarConversacionesUsuario(usuario.id, "estudiantil", 20),
+    miConsumo({ id: usuario.id, rol: usuario.rol }),
+  ]);
+  const conversacion = esNuevo
+    ? null
+    : (conversaciones.find((c) => c.id === chatPedido)?.id ?? conversaciones[0]?.id ?? null);
   const mensajes = conversacion
-    ? await mensajesDeConversacion(conversacion, 30)
+    ? await mensajesDeConversacionUsuario(usuario.id, "estudiantil", conversacion, 30)
     : [];
 
   return (
@@ -75,8 +93,36 @@ export default async function PaginaChatEstudiante({
         titulo={t("chat.title")}
       />
 
+      <div className="flex flex-wrap items-center gap-2">
+        <Link
+          href="/portal/estudiante/chat?nuevo=1"
+          aria-current={esNuevo ? "page" : undefined}
+          className={cn(PILDORA_FILTRO.base, esNuevo ? PILDORA_FILTRO.activa : PILDORA_FILTRO.inactiva)}
+        >
+          + {tw("nuevoChat")}
+        </Link>
+        {conversaciones.map((c) => (
+          <Link
+            key={c.id}
+            href={`/portal/estudiante/chat?chat=${c.id}`}
+            aria-current={!esNuevo && c.id === conversacion ? "page" : undefined}
+            className={cn(
+              PILDORA_FILTRO.base,
+              "max-w-56 truncate",
+              !esNuevo && c.id === conversacion ? PILDORA_FILTRO.activa : PILDORA_FILTRO.inactiva,
+            )}
+          >
+            {c.titulo}
+          </Link>
+        ))}
+      </div>
+
+      <MedidorConsumo consumo={consumo} className="rounded-card border" />
+
       <ChatIA
         idioma={idioma}
+        conversacionId={conversacion}
+        nuevaConversacion={esNuevo}
         voz={{
           iniciar: tv("start"),
           detener: tv("stop"),

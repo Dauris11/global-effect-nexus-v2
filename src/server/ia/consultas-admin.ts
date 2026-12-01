@@ -1,4 +1,5 @@
 import { consultar, consultarUna } from "@/lib/db";
+import { esRol, type Rol } from "@/lib/rbac";
 import { parametros } from "@/server/parametros/consultas";
 
 /**
@@ -7,11 +8,24 @@ import { parametros } from "@/server/parametros/consultas";
  * usa, no qué le preguntó cada persona al asistente.
  */
 
+const INICIO_MES_RD =
+  "(date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')";
+const HOY_RD = "(now() AT TIME ZONE 'America/Santo_Domingo')::date";
+
 export type ResumenMes = {
   llamadas: number;
   tokens: number;
   costo: number | null;
   personas: number;
+};
+
+export type ResumenMesDetalle = ResumenMes & {
+  tokensEntrada: number;
+  tokensSalida: number;
+  tokensCache: number;
+  conversaciones: number;
+  accionesPropuestas: number;
+  accionesEjecutadas: number;
 };
 
 export async function resumenDelMes(): Promise<ResumenMes> {
@@ -25,7 +39,7 @@ export async function resumenDelMes(): Promise<ResumenMes> {
             COALESCE(SUM(tokens_entrada + tokens_salida), 0) AS tokens,
             SUM(costo_usd) AS costo,
             count(DISTINCT usuario_id) AS personas
-       FROM ai_uso WHERE created_at >= date_trunc('month', now())`,
+       FROM ai_uso WHERE created_at >= ${INICIO_MES_RD}`,
   );
 
   return {
@@ -36,6 +50,53 @@ export async function resumenDelMes(): Promise<ResumenMes> {
   };
 }
 
+export async function resumenDelMesDetalle(): Promise<ResumenMesDetalle> {
+  const [uso, convs, acciones] = await Promise.all([
+    consultarUna<{
+      llamadas: string;
+      tokens: string;
+      entrada: string;
+      salida: string;
+      cache: string;
+      costo: string | null;
+      personas: string;
+    }>(
+      `SELECT count(*) AS llamadas,
+              COALESCE(SUM(tokens_entrada + tokens_salida), 0) AS tokens,
+              COALESCE(SUM(tokens_entrada), 0) AS entrada,
+              COALESCE(SUM(tokens_salida), 0) AS salida,
+              COALESCE(SUM(tokens_cache), 0) AS cache,
+              SUM(costo_usd) AS costo,
+              count(DISTINCT usuario_id) AS personas
+         FROM ai_uso WHERE created_at >= ${INICIO_MES_RD}`,
+    ),
+    consultarUna<{ n: string }>(
+      `SELECT count(*) AS n
+         FROM conversacion_ia
+        WHERE updated_at >= ${INICIO_MES_RD}`,
+    ),
+    consultarUna<{ propuestas: string; ejecutadas: string }>(
+      `SELECT count(*) AS propuestas,
+              count(*) FILTER (WHERE estado = 'ejecutada' AND deshecha_el IS NULL) AS ejecutadas
+         FROM ai_accion
+        WHERE created_at >= ${INICIO_MES_RD}`,
+    ),
+  ]);
+
+  return {
+    llamadas: Number(uso?.llamadas ?? 0),
+    tokens: Number(uso?.tokens ?? 0),
+    tokensEntrada: Number(uso?.entrada ?? 0),
+    tokensSalida: Number(uso?.salida ?? 0),
+    tokensCache: Number(uso?.cache ?? 0),
+    costo: uso?.costo === null || uso?.costo === undefined ? null : Number(uso.costo),
+    personas: Number(uso?.personas ?? 0),
+    conversaciones: Number(convs?.n ?? 0),
+    accionesPropuestas: Number(acciones?.propuestas ?? 0),
+    accionesEjecutadas: Number(acciones?.ejecutadas ?? 0),
+  };
+}
+
 export type FilaConsumo = { clave: string; llamadas: number; tokens: number; costo: number | null };
 
 async function agrupado(columna: "agente_clave" | "modelo" | "rol"): Promise<FilaConsumo[]> {
@@ -43,7 +104,7 @@ async function agrupado(columna: "agente_clave" | "modelo" | "rol"): Promise<Fil
   const filas = await consultar<{ clave: string; llamadas: string; tokens: string; costo: string | null }>(
     `SELECT COALESCE(${columna}, '—') AS clave, count(*) AS llamadas,
             SUM(tokens_entrada + tokens_salida) AS tokens, SUM(costo_usd) AS costo
-       FROM ai_uso WHERE created_at >= date_trunc('month', now())
+       FROM ai_uso WHERE created_at >= ${INICIO_MES_RD}
       GROUP BY 1 ORDER BY tokens DESC`,
   );
 
@@ -63,8 +124,8 @@ export async function consumoPorDia(dias = 14) {
   const filas = await consultar<{ dia: string; tokens: string }>(
     `SELECT d::date::text AS dia,
             COALESCE(SUM(u.tokens_entrada + u.tokens_salida), 0) AS tokens
-       FROM generate_series(current_date - ($1::int - 1), current_date, '1 day') d
-       LEFT JOIN ai_uso u ON u.created_at::date = d::date
+       FROM generate_series(${HOY_RD} - ($1::int - 1), ${HOY_RD}, '1 day') d
+       LEFT JOIN ai_uso u ON (u.created_at AT TIME ZONE 'America/Santo_Domingo')::date = d::date
       GROUP BY 1 ORDER BY 1`,
     [dias],
   );
@@ -77,7 +138,7 @@ export async function mayoresConsumidores(limite = 8) {
     `SELECT COALESCE(us.nombre, '—') AS nombre, u.rol,
             SUM(u.tokens_entrada + u.tokens_salida) AS tokens, SUM(u.costo_usd) AS costo
        FROM ai_uso u LEFT JOIN usuario us ON us.id = u.usuario_id
-      WHERE u.created_at >= date_trunc('month', now())
+      WHERE u.created_at >= ${INICIO_MES_RD}
       GROUP BY us.nombre, u.rol ORDER BY tokens DESC LIMIT $1`,
     [limite],
   );
@@ -88,6 +149,120 @@ export async function mayoresConsumidores(limite = 8) {
     tokens: Number(f.tokens),
     costo: f.costo === null ? null : Number(f.costo),
   }));
+}
+
+export type LimiteConsumoUsuario = {
+  usuarioId: string;
+  nombre: string;
+  email: string;
+  rol: Rol;
+  llamadas: number;
+  conversaciones: number;
+  tokensEntrada: number;
+  tokensSalida: number;
+  tokensMes: number;
+  costo: number | null;
+  topeUsuario: number | null;
+  topeRol: number | null;
+  topeEfectivo: number | null;
+  avisoPct: number;
+  anuladaHasta: string | null;
+};
+
+/**
+ * Todos los usuarios activos con su consumo del mes en RD, número de chats y
+ * límite vigente (cuota individual o cuota de su rol). Sirve para el reporte del
+ * propietario y para configurar límites por persona.
+ */
+export async function consumoYLimitesPorUsuario(): Promise<LimiteConsumoUsuario[]> {
+  const filas = await consultar<{
+    usuario_id: string;
+    nombre: string;
+    email: string;
+    rol: string;
+    llamadas: string;
+    conversaciones: string;
+    tokens_entrada: string;
+    tokens_salida: string;
+    tokens_mes: string;
+    costo: string | null;
+    tope_usuario: string | null;
+    tope_rol: string | null;
+    aviso_usuario: number | null;
+    aviso_rol: number | null;
+    anulada_usuario: string | null;
+    anulada_rol: string | null;
+  }>(
+    `SELECT u.id AS usuario_id,
+            u.nombre,
+            u.email::text AS email,
+            r.nombre AS rol,
+            COALESCE(uso.llamadas, 0) AS llamadas,
+            COALESCE(conv.total, 0) AS conversaciones,
+            COALESCE(uso.entrada, 0) AS tokens_entrada,
+            COALESCE(uso.salida, 0) AS tokens_salida,
+            COALESCE(uso.tokens, 0) AS tokens_mes,
+            uso.costo,
+            cu.tokens_mes::text AS tope_usuario,
+            cr.tokens_mes::text AS tope_rol,
+            cu.aviso_pct AS aviso_usuario,
+            cr.aviso_pct AS aviso_rol,
+            cu.anulada_hasta::text AS anulada_usuario,
+            cr.anulada_hasta::text AS anulada_rol
+       FROM usuario u
+       JOIN rol r ON r.id = u.rol_id
+       LEFT JOIN LATERAL (
+         SELECT count(*) AS llamadas,
+                SUM(tokens_entrada) AS entrada,
+                SUM(tokens_salida) AS salida,
+                SUM(tokens_entrada + tokens_salida) AS tokens,
+                SUM(costo_usd) AS costo
+           FROM ai_uso a
+          WHERE a.usuario_id = u.id
+            AND a.created_at >= ${INICIO_MES_RD}
+       ) uso ON true
+       LEFT JOIN LATERAL (
+         SELECT count(*) AS total
+           FROM conversacion_ia c
+          WHERE c.usuario_id = u.id
+       ) conv ON true
+       LEFT JOIN ai_cuota cu ON cu.usuario_id = u.id
+       LEFT JOIN ai_cuota cr ON cr.rol = r.nombre
+      WHERE u.activo = true
+      ORDER BY COALESCE(uso.tokens, 0) DESC, u.nombre ASC`,
+  );
+
+  const ahora = Date.now();
+
+  return filas.flatMap((f) => {
+    if (!esRol(f.rol)) return [];
+
+    const tieneUsuario = f.tope_usuario !== null;
+    const topeUsuario = f.tope_usuario !== null ? Number(f.tope_usuario) : null;
+    const topeRol = f.tope_rol !== null ? Number(f.tope_rol) : null;
+    const anuladaRaw = tieneUsuario ? f.anulada_usuario : f.anulada_rol;
+    const anuladaActiva = Boolean(anuladaRaw && new Date(anuladaRaw).getTime() > ahora);
+
+    return [
+      {
+        usuarioId: f.usuario_id,
+        nombre: f.nombre,
+        email: f.email,
+        rol: f.rol,
+        llamadas: Number(f.llamadas),
+        conversaciones: Number(f.conversaciones),
+        tokensEntrada: Number(f.tokens_entrada),
+        tokensSalida: Number(f.tokens_salida),
+        tokensMes: Number(f.tokens_mes),
+        costo: f.costo === null ? null : Number(f.costo),
+        topeUsuario,
+        topeRol,
+        topeEfectivo: anuladaActiva ? null : (topeUsuario ?? topeRol),
+        avisoPct: (tieneUsuario ? f.aviso_usuario : f.aviso_rol) ?? 80,
+        anuladaHasta: anuladaActiva ? anuladaRaw : null,
+      },
+    ];
+  });
 }
 
 export type CuotaFila = {

@@ -1,8 +1,21 @@
 "use client";
 
 import { esRolTotal } from "@/lib/rbac";
-import { useEffect, useRef, useState } from "react";
-import { AlertCircle, HelpCircle, Lock, Paperclip, RotateCcw, Send, Sparkles, X, Zap } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AlertCircle,
+  HelpCircle,
+  History,
+  Lock,
+  MessageSquare,
+  MessageSquarePlus,
+  Paperclip,
+  Send,
+  Sparkles,
+  Trash2,
+  X,
+  Zap,
+} from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 
@@ -23,13 +36,15 @@ import { leerFlujo } from "@/lib/ia-eventos";
 import type { Permiso, Rol } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 import {
+  cargarConversacionWidget,
+  eliminarConversacionWidget,
   enviarMensajeWidget,
-  limpiarHistorialWidget,
-  obtenerHistorialWidget,
+  listarConversacionesWidget,
   sugerirNavegacion,
   type AccionSugerida,
   type MensajeWidget,
   type ModoAgente,
+  type ResumenConversacion,
 } from "@/server/ia/asistente-global";
 import { miConsumoIA } from "@/server/ia/aprobaciones";
 import { Button } from "@/components/ui/button";
@@ -82,6 +97,9 @@ export function WidgetFlotanteIA({
 
   const [abierto, setAbierto] = useState(false);
   const [modo, setModo] = useState<ModoAgente>("consultas");
+  const [conversacionId, setConversacionId] = useState<string | null>(null);
+  const [conversaciones, setConversaciones] = useState<ResumenConversacion[]>([]);
+  const [vistaHistorial, setVistaHistorial] = useState(false);
   const [mensajes, setMensajes] = useState<MensajeLocal[]>([]);
   const [enVivo, setEnVivo] = useState<MensajeLocal | null>(null);
   const [consumo, setConsumo] = useState<ConsumoVisible | null>(null);
@@ -129,52 +147,46 @@ export function WidgetFlotanteIA({
   const finalMensajesRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  const cargarInicial = useCallback(() => {
+    void miConsumoIA().then(setConsumo).catch(() => {});
+    if (historialCargadoRef.current) return;
+
+    historialCargadoRef.current = true;
+    setCargandoHistorial(true);
+    cargarConversacionWidget()
+      .then((datos) => {
+        setConversacionId(datos.conversacionId);
+        setConversaciones(datos.conversaciones);
+        setMensajes(datos.mensajes);
+      })
+      .catch(() => {})
+      .finally(() => {
+        setCargandoHistorial(false);
+      });
+  }, []);
+
   const toggleAbierto = () => {
     const nuevo = !abierto;
     setAbierto(nuevo);
-
-    if (nuevo) {
-      void miConsumoIA().then(setConsumo).catch(() => {});
-    }
-
-    if (nuevo && !historialCargadoRef.current) {
-      historialCargadoRef.current = true;
-      setCargandoHistorial(true);
-      obtenerHistorialWidget()
-        .then((datos) => {
-          setMensajes(datos);
-        })
-        .catch(() => {})
-        .finally(() => {
-          setCargandoHistorial(false);
-        });
-    }
+    if (nuevo) cargarInicial();
   };
 
   // Desplazar al último mensaje automáticamente incluso durante pasos en vivo
   useEffect(() => {
-    if (abierto) {
+    if (abierto && !vistaHistorial) {
       finalMensajesRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [mensajes.length, enVivo?.contenido, enVivo?.pasos?.length, enVivo?.tarjetas?.length, enviando, abierto]);
+  }, [mensajes.length, enVivo?.contenido, enVivo?.pasos?.length, enVivo?.tarjetas?.length, enviando, abierto, vistaHistorial]);
 
   // Listener para invocar el widget desde acciones rápidas o atajos
   useEffect(() => {
     const handleAbrir = () => {
       setAbierto(true);
-      void miConsumoIA().then(setConsumo).catch(() => {});
-      if (!historialCargadoRef.current) {
-        historialCargadoRef.current = true;
-        setCargandoHistorial(true);
-        obtenerHistorialWidget()
-          .then((datos) => setMensajes(datos))
-          .catch(() => {})
-          .finally(() => setCargandoHistorial(false));
-      }
+      cargarInicial();
     };
     window.addEventListener("abrir-widget-ia", handleAbrir);
     return () => window.removeEventListener("abrir-widget-ia", handleAbrir);
-  }, []);
+  }, [cargarInicial]);
 
   const toggleGrabacionVoz = () => {
     if (!dictado.soporta) {
@@ -220,17 +232,33 @@ export function WidgetFlotanteIA({
       }),
     };
 
+    setVistaHistorial(false);
     setMensajes((prev) => [...prev, mensajeOptimista]);
     setEnviando(true);
+
+    const conversacionActiva = conversacionId;
+    const esNueva = conversacionActiva === null;
 
     try {
       const modoEnvio: ModoAgente = puedeAccionar ? modo : "consultas";
 
       // Una orden de navegación se resuelve al instante, sin modelo.
       if (!archivoAEnviar && modoEnvio === "acciones" && (await sugerirNavegacion(contenidoAEnviar))) {
-        const res = await enviarMensajeWidget({ contenido: contenidoAEnviar, modo: modoEnvio });
+        const res = await enviarMensajeWidget({
+          contenido: contenidoAEnviar,
+          modo: modoEnvio,
+          conversacionId: conversacionActiva,
+          nuevaConversacion: esNueva,
+        });
 
-        if (res.ok && res.mensaje) setMensajes((prev) => [...prev, res.mensaje!]);
+        if (res.ok && res.mensaje) {
+          setMensajes((prev) => [...prev, res.mensaje!]);
+          if (res.conversacionId) {
+            setConversacionId(res.conversacionId);
+            void listarConversacionesWidget().then(setConversaciones).catch(() => {});
+          }
+          if (res.consumo) setConsumo(res.consumo);
+        }
 
         return;
       }
@@ -243,6 +271,8 @@ export function WidgetFlotanteIA({
         cuerpo.set("adjunto", archivoAEnviar);
         cuerpo.set("ruta", window.location.pathname);
         cuerpo.set("modo", modoEnvio);
+        if (conversacionActiva) cuerpo.set("conversacionId", conversacionActiva);
+        if (esNueva) cuerpo.set("nuevaConversacion", "true");
       }
 
       const respuesta = await fetch("/api/ia/chat", {
@@ -255,6 +285,8 @@ export function WidgetFlotanteIA({
                 contenido: contenidoAEnviar,
                 ruta: window.location.pathname,
                 modo: modoEnvio,
+                conversacionId: conversacionActiva,
+                nuevaConversacion: esNueva,
               }),
             }),
       });
@@ -266,10 +298,23 @@ export function WidgetFlotanteIA({
 
         // Sin clave de IA (desarrollo local) se usan las respuestas de respaldo.
         if (error === "sin_clave") {
-          const res = await enviarMensajeWidget({ contenido: contenidoAEnviar, modo });
+          const res = await enviarMensajeWidget({
+            contenido: contenidoAEnviar,
+            modo,
+            conversacionId: conversacionActiva,
+            nuevaConversacion: esNueva,
+          });
 
-          if (res.ok && res.mensaje) setMensajes((prev) => [...prev, res.mensaje!]);
-          else setErrorAlerta(t("errorGenerico"));
+          if (res.ok && res.mensaje) {
+            setMensajes((prev) => [...prev, res.mensaje!]);
+            if (res.conversacionId) {
+              setConversacionId(res.conversacionId);
+              void listarConversacionesWidget().then(setConversaciones).catch(() => {});
+            }
+            if (res.consumo) setConsumo(res.consumo);
+          } else {
+            setErrorAlerta(t("errorGenerico"));
+          }
 
           return;
         }
@@ -281,6 +326,7 @@ export function WidgetFlotanteIA({
 
       let texto = "";
       let faseActual: MensajeLocal["fase"] = "pensando";
+      let conversacionRespuestaId: string | null = conversacionActiva;
       const pasos: PasoVisible[] = [];
       const tarjetas: TarjetaAccion[] = [];
       const pintar = () =>
@@ -309,8 +355,16 @@ export function WidgetFlotanteIA({
           else pasos.push(paso);
         } else if (evento.t === "aprobacion") {
           tarjetas.push({ accionId: evento.accionId, resumen: evento.resumen });
+        } else if (evento.t === "fin") {
+          if (evento.conversacionId) conversacionRespuestaId = evento.conversacionId;
         } else if (evento.t === "consumo") {
-          setConsumo({ usados: evento.usados, tope: evento.tope, aviso: evento.aviso });
+          setConsumo({
+            usados: evento.usados,
+            tope: evento.tope,
+            aviso: evento.aviso,
+            porcentaje: evento.porcentaje,
+            origenTope: evento.origenTope,
+          });
         } else if (evento.t === "error") {
           // El 429 de la capa gratuita se explica: reintentar en un minuto sí sirve.
           setErrorAlerta(t(evento.codigo === "limite" ? "errorLimite" : "errorGenerico"));
@@ -318,6 +372,11 @@ export function WidgetFlotanteIA({
 
         pintar();
       });
+
+      if (conversacionRespuestaId) {
+        setConversacionId(conversacionRespuestaId);
+        void listarConversacionesWidget().then(setConversaciones).catch(() => {});
+      }
 
       // Conversación por voz: la respuesta se lee al terminar de llegar.
       if (modoVozRef.current && texto.trim()) habla.hablar(texto);
@@ -348,10 +407,60 @@ export function WidgetFlotanteIA({
     enviarRef.current = (texto) => void handleEnviar(undefined, texto);
   });
 
-  const handleLimpiar = async () => {
-    if (!window.confirm(t("confirmarLimpiar"))) return;
+  const handleNuevoChat = () => {
+    if (enviando) return;
+    habla.parar();
+    setErrorAlerta(null);
+    setConversacionId(null);
     setMensajes([]);
-    await limpiarHistorialWidget();
+    setVistaHistorial(false);
+    textareaRef.current?.focus();
+  };
+
+  const handleAbrirHistorial = () => {
+    const proximo = !vistaHistorial;
+    setVistaHistorial(proximo);
+    if (proximo) {
+      void listarConversacionesWidget().then(setConversaciones).catch(() => {});
+    }
+  };
+
+  const handleSeleccionarChat = async (id: string) => {
+    if (enviando) return;
+    setVistaHistorial(false);
+    setCargandoHistorial(true);
+    setErrorAlerta(null);
+    try {
+      const datos = await cargarConversacionWidget(id);
+      setConversacionId(datos.conversacionId);
+      setConversaciones(datos.conversaciones);
+      setMensajes(datos.mensajes);
+    } catch {
+      setErrorAlerta(t("errorGenerico"));
+    } finally {
+      setCargandoHistorial(false);
+    }
+  };
+
+  const handleEliminarChat = async (id: string) => {
+    if (!window.confirm(t("confirmarEliminarChat"))) return;
+    try {
+      const res = await eliminarConversacionWidget(id);
+      setConversaciones(res.conversaciones);
+      if (conversacionId === id) {
+        const siguiente = res.conversaciones[0]?.id ?? null;
+        if (siguiente) {
+          const datos = await cargarConversacionWidget(siguiente);
+          setConversacionId(datos.conversacionId);
+          setMensajes(datos.mensajes);
+        } else {
+          setConversacionId(null);
+          setMensajes([]);
+        }
+      }
+    } catch {
+      setErrorAlerta(t("errorGenerico"));
+    }
   };
 
   const ejecutarNavegacion = (accion: AccionSugerida) => {
@@ -533,15 +642,31 @@ export function WidgetFlotanteIA({
                   {textoCabecera}
                 </p>
               </div>
-              <Button variant="ghost" size="icon-lg"
+              <Button
+                variant="ghost"
+                size="icon-lg"
                 type="button"
-                onClick={handleLimpiar}
-                aria-label={t("limpiar")}
-                title={t("limpiar")}
+                disabled={enviando}
+                onClick={handleNuevoChat}
+                aria-label={t("nuevoChat")}
+                title={t("nuevoChat")}
               >
-                <RotateCcw className="size-4" />
+                <MessageSquarePlus className="size-4" />
               </Button>
-              <Button variant="ghost" size="icon-lg"
+              <Button
+                variant={vistaHistorial ? "secondary" : "ghost"}
+                size="icon-lg"
+                type="button"
+                onClick={handleAbrirHistorial}
+                aria-label={t("historial")}
+                aria-pressed={vistaHistorial}
+                title={t("historial")}
+              >
+                <History className="size-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-lg"
                 type="button"
                 onClick={() => setAbierto(false)}
                 aria-label={t("cerrar")}
@@ -596,7 +721,66 @@ export function WidgetFlotanteIA({
             </div>
 
             <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
-              {cargandoHistorial ? (
+              {vistaHistorial ? (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-tinta text-sm font-semibold">
+                      {t("historialTitulo", { n: conversaciones.length })}
+                    </p>
+                    <Button type="button" variant="outline" size="sm" onClick={handleNuevoChat}>
+                      <MessageSquarePlus className="size-3.5" />
+                      {t("nuevoChat")}
+                    </Button>
+                  </div>
+
+                  {conversaciones.length === 0 ? (
+                    <div className="py-10 text-center">
+                      <MessageSquare className="text-tinta-3 mx-auto size-8" />
+                      <p className="texto-meta mt-2">{t("sinHistorial")}</p>
+                    </div>
+                  ) : (
+                    <ul className="space-y-1.5">
+                      {conversaciones.map((c) => {
+                        const activa = c.id === conversacionId;
+                        return (
+                          <li
+                            key={c.id}
+                            className={cn(
+                              "border-linea flex items-center gap-2 rounded-control border p-2 transition-colors",
+                              activa ? "border-marca-500/40 bg-marca-50/70" : "hover:bg-muted/60",
+                            )}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => void handleSeleccionarChat(c.id)}
+                              aria-current={activa ? "true" : undefined}
+                              className="min-w-0 flex-1 text-left outline-none"
+                            >
+                              <p className="text-tinta truncate text-sm font-medium">{c.titulo}</p>
+                              <p className="texto-meta truncate text-[11px]">
+                                {t("historialDetalle", {
+                                  mensajes: c.totalMensajes,
+                                  tokens: new Intl.NumberFormat().format(c.tokensUsados),
+                                })}
+                              </p>
+                            </button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              onClick={() => void handleEliminarChat(c.id)}
+                              aria-label={t("eliminarChat")}
+                              title={t("eliminarChat")}
+                            >
+                              <Trash2 className="text-tinta-3 size-3.5" />
+                            </Button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              ) : cargandoHistorial ? (
                 <div className="flex h-full flex-col items-center justify-center gap-3">
                   {enModoAccion ? (
                     <AiOrb estado="thinking" tamano="lg" continuo />

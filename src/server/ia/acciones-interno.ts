@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { requerirUsuario } from "@/lib/auth";
 import {
@@ -12,8 +13,11 @@ import {
 } from "@/lib/rbac";
 import { conversarComo } from "@/server/ia/agente";
 import {
+  obtenerConversacionUsuario,
+  ultimaConversacionUsuario,
+} from "@/server/ia/conversaciones";
+import {
   asegurarConversacionInterna,
-  conversacionInterna,
   guardarMensajeInterno,
   instruccionesInternas,
   mensajesInternos,
@@ -62,17 +66,25 @@ export async function preguntarAlAsistenteInterno(
   // El historial se lee antes de llamar al modelo y la pregunta nueva se añade
   // al final en memoria: es lo que el modelo necesita ver, sin haber escrito
   // todavía nada en la base.
-  const previa = await conversacionInterna(usuario.id);
-  const historial = previa ? await mensajesInternos(previa, 20) : [];
+  const nueva = String(datos.get("nueva_conversacion") ?? "") === "1";
+  const pedida = String(datos.get("conversacion_id") ?? "").trim() || null;
+  const previa = nueva
+    ? null
+    : pedida
+      ? (await obtenerConversacionUsuario(usuario.id, "interno", pedida))?.id ?? null
+      : await ultimaConversacionUsuario(usuario.id, "interno");
+  const historial = previa ? await mensajesInternos(previa, 20, usuario.id) : [];
 
   // El contexto se arma con los permisos de ESTA cuenta: ver la cabecera de
   // `@/server/ia/interno`, regla 1.
   const instrucciones = await instruccionesInternas(usuario, usuario.idioma);
 
-  const respuesta = await conversarComo(usuario, instrucciones, [
-    ...turnosInternos(historial),
-    { rol: "user", contenido: pregunta },
-  ]);
+  const respuesta = await conversarComo(
+    usuario,
+    instrucciones,
+    [...turnosInternos(historial), { rol: "user", contenido: pregunta }],
+    previa,
+  );
 
   if (respuesta.estado === "cuota" || respuesta.estado === "limite") {
     return { estado: "limite" };
@@ -83,7 +95,7 @@ export async function preguntarAlAsistenteInterno(
   if (respuesta.estado === "fallo") return { estado: "error" };
 
   const conversacionId =
-    previa ?? (await asegurarConversacionInterna(usuario.id, tituloDe(pregunta)));
+    previa ?? (await asegurarConversacionInterna(usuario.id, tituloDe(pregunta), null, true));
 
   if (!conversacionId) return { estado: "error" };
 
@@ -96,6 +108,9 @@ export async function preguntarAlAsistenteInterno(
   );
 
   revalidatePath("/[locale]/chat-ia", "page");
+  if (!previa) {
+    redirect(`/${usuario.idioma}/chat-ia?chat=${conversacionId}`);
+  }
 
   return { estado: "ok" };
 }

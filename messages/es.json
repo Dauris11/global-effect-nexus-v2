@@ -7794,6 +7794,13 @@
     "minimizar": "Minimizar",
     "limpiar": "Reiniciar conversación",
     "confirmarLimpiar": "¿Deseas borrar el historial de esta conversación?",
+    "nuevoChat": "Nuevo chat",
+    "historial": "Historial de chats",
+    "historialTitulo": "Conversaciones ({n})",
+    "sinHistorial": "Aún no tienes conversaciones guardadas.",
+    "historialDetalle": "{mensajes} mensajes · {tokens} tokens",
+    "eliminarChat": "Eliminar conversación",
+    "confirmarEliminarChat": "¿Deseas eliminar esta conversación de tu historial?",
     "modo": "Modo de operación",
     "modoConsultas": "Consultas",
     "modoAcciones": "Acciones",
@@ -7841,8 +7848,10 @@
     "consumo": {
       "titulo": "Uso del mes",
       "conTope": "{usados} de {tope} tokens",
-      "sinTope": "{usados} tokens",
-      "aviso": "Estás cerca del tope mensual de uso."
+      "conTopePorcentaje": "{usados} / {tope} ({pct} %)",
+      "sinTope": "{usados} tokens · Sin límite activo",
+      "aviso": "Estás cerca del tope mensual de uso.",
+      "agotada": "Alcanzaste el límite mensual de tokens."
     },
     "sugerencias": {
       "estudianteReglas": "¿Cuáles son las reglas de la beca?",
@@ -8887,6 +8896,14 @@
     "errorSaving": "No se pudo guardar",
     "selectPerson": "Elige una persona",
     "exceptionsCount": "{count, plural, =1 {1 cambio personal} other {# cambios personales}}",
+    "tokenLimit": {
+      "title": "Límite mensual de tokens (Elly AI)",
+      "saved": "Guardado",
+      "usage": "{usados} / {tope} tokens ({pct} %)",
+      "unlimited": "{usados} tokens · Sin tope activo",
+      "save": "Guardar límite",
+      "reset": "Usar el del rol"
+    },
     "module": {
       "academic": "Académico",
       "accounting": "Contabilidad",
@@ -9404,6 +9421,50 @@
       "overdue": "Cuotas vencidas",
       "emptyTitle": "Sin compromisos registrados",
       "view": "Ver donaciones"
+    },
+    "ai": {
+      "title": "Elly AI · Consumo de tokens y límites",
+      "subtitle": "Métricas del mes en curso (hora de RD) y límite mensual configurable por persona y rol.",
+      "breakdown": "Entrada {entrada} · Salida {salida} · Caché {cache}",
+      "saved": "Guardado",
+      "save": "Guardar",
+      "modelCalls": "{n} consultas",
+      "kpi": {
+        "tokens": "Tokens del mes",
+        "tokensShort": "Tokens",
+        "calls": "Consultas ({chats} chats)",
+        "users": "Usuarios activos ({acciones} acciones)",
+        "cost": "Costo estimado (US$)",
+        "costUnknown": "Costo (sin tarifa)"
+      },
+      "charts": {
+        "daily": "Consumo diario de tokens (últimos 30 días)",
+        "byRole": "Tokens por rol",
+        "byAgent": "Tokens por agente",
+        "agent": "Agente",
+        "byModel": "Consumo por modelo",
+        "empty": "Sin consumo registrado todavía"
+      },
+      "roleQuotas": {
+        "title": "Límite mensual base por rol",
+        "hint": "Aplica a toda persona de ese rol que no tenga un límite individual asignado."
+      },
+      "userLimits": {
+        "title": "Consumo y límite configurable por usuario",
+        "hint": "Configura un tope mensual específico para cualquier persona o restablécelo al límite de su rol.",
+        "search": "Buscar por nombre, correo o rol",
+        "allRoles": "Todos los roles",
+        "empty": "Ningún usuario coincide con ese filtro.",
+        "customBadge": "Límite personal",
+        "waivedBadge": "Sin tope temporal",
+        "activity": "{llamadas} consultas · {chats} chats · {costo}",
+        "unlimitedUsage": "{tokens} tokens · Sin límite activo",
+        "inputLabel": "Límite mensual de tokens para {nombre}",
+        "resetToRole": "Volver al límite del rol",
+        "resetShort": "Por rol",
+        "waive7d": "Levantar tope por 7 días",
+        "waiveShort": "Anular 7d"
+      }
     }
   },
   "costs": {

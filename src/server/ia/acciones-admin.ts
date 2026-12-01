@@ -3,14 +3,26 @@
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
-import { ROLES } from "@/lib/rbac";
+import { esRolTotal, ROLES, usuarioTienePermiso } from "@/lib/rbac";
 
 /**
  * Escrituras del tablero de Elly AI: cuotas, precios y configuración de agentes.
- * Solo `tecnico.ia` (developer), y todo queda en `audit_log`.
+ * Precios y agentes siguen siendo exclusivos de `tecnico.ia` (developer); las
+ * cuotas por rol o por usuario también las gestiona el `owner` desde el
+ * reporte ejecutivo y permisos. Todo queda en `audit_log`.
  */
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function requerirGestorCuotasIA() {
+  const usuario = await requerirUsuario();
+  if (!esRolTotal(usuario.rol) && !usuarioTienePermiso(usuario, "tecnico.ia")) {
+    return requerirPermiso("tecnico.ia");
+  }
+  return usuario;
+}
 
 export type EstadoIAAdmin = {
   estado: "inicial" | "ok" | "invalido" | "no_encontrado" | "error";
@@ -24,12 +36,18 @@ const numero = (valor: FormDataEntryValue | null) => {
   return Number.isFinite(n) ? n : NaN;
 };
 
+const REFRESCAR_CUOTAS = () => {
+  revalidatePath("/[locale]/configuracion/ia", "page");
+  revalidatePath("/[locale]/configuracion/permisos", "page");
+  revalidatePath("/[locale]/reportes/resumen", "page");
+};
+
 /** Crea o actualiza una cuota mensual de tokens, por rol o por correo. */
 export async function guardarCuota(
   _previo: EstadoIAAdmin,
   datos: FormData,
 ): Promise<EstadoIAAdmin> {
-  const admin = await requerirPermiso("tecnico.ia");
+  const admin = await requerirGestorCuotasIA();
 
   const alcance = String(datos.get("alcance") ?? "");
   const quien = String(datos.get("quien") ?? "").trim().toLowerCase();
@@ -45,7 +63,7 @@ export async function guardarCuota(
       await consultarUna(
         `INSERT INTO ai_cuota (rol, tokens_mes, aviso_pct) VALUES ($1, $2, $3)
          ON CONFLICT (rol) WHERE rol IS NOT NULL
-         DO UPDATE SET tokens_mes = EXCLUDED.tokens_mes, aviso_pct = EXCLUDED.aviso_pct
+         DO UPDATE SET tokens_mes = EXCLUDED.tokens_mes, aviso_pct = EXCLUDED.aviso_pct, anulada_hasta = NULL
          RETURNING id`,
         [quien, tokens, aviso],
       );
@@ -60,7 +78,7 @@ export async function guardarCuota(
       await consultarUna(
         `INSERT INTO ai_cuota (usuario_id, tokens_mes, aviso_pct) VALUES ($1, $2, $3)
          ON CONFLICT (usuario_id) WHERE usuario_id IS NOT NULL
-         DO UPDATE SET tokens_mes = EXCLUDED.tokens_mes, aviso_pct = EXCLUDED.aviso_pct
+         DO UPDATE SET tokens_mes = EXCLUDED.tokens_mes, aviso_pct = EXCLUDED.aviso_pct, anulada_hasta = NULL
          RETURNING id`,
         [persona.id, tokens, aviso],
       );
@@ -69,7 +87,7 @@ export async function guardarCuota(
     }
 
     await registrar({
-      usuarioId: admin.id,
+      usuarioId: admin.realId,
       accion: "ia.cuota_guardada",
       entidad: "ai_cuota",
       datos: { alcance, quien, tokens, aviso },
@@ -80,26 +98,169 @@ export async function guardarCuota(
     return { estado: "error" };
   }
 
-  revalidatePath(REFRESCAR, "page");
+  REFRESCAR_CUOTAS();
 
   return { estado: "ok" };
 }
 
+/** Configura o actualiza el límite mensual de tokens para un usuario concreto por su id. */
+export async function guardarCuotaUsuario(datos: {
+  usuarioId: string;
+  tokensMes: number;
+  avisoPct?: number;
+}): Promise<{ ok: boolean; error?: "invalido" | "no_encontrado" | "error" }> {
+  const admin = await requerirGestorCuotasIA();
+
+  const tokens = Math.trunc(Number(datos.tokensMes));
+  const aviso = Math.trunc(Number(datos.avisoPct ?? 80));
+
+  if (!UUID.test(datos.usuarioId) || !(tokens > 0) || tokens > 100_000_000 || aviso < 1 || aviso > 100) {
+    return { ok: false, error: "invalido" };
+  }
+
+  const persona = await consultarUna<{ id: string }>(
+    `SELECT id FROM usuario WHERE id = $1`,
+    [datos.usuarioId],
+  );
+  if (!persona) return { ok: false, error: "no_encontrado" };
+
+  try {
+    await consultarUna(
+      `INSERT INTO ai_cuota (usuario_id, tokens_mes, aviso_pct)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (usuario_id) WHERE usuario_id IS NOT NULL
+       DO UPDATE SET tokens_mes = EXCLUDED.tokens_mes,
+                     aviso_pct = EXCLUDED.aviso_pct,
+                     anulada_hasta = NULL
+       RETURNING id`,
+      [datos.usuarioId, tokens, aviso],
+    );
+
+    await registrar({
+      usuarioId: admin.realId,
+      accion: "ia.cuota_usuario_guardada",
+      entidad: "ai_cuota",
+      entidadId: datos.usuarioId,
+      datos: { tokens, aviso },
+    });
+  } catch (error) {
+    console.error("[ia] error al guardar cuota por usuario", error);
+    return { ok: false, error: "error" };
+  }
+
+  REFRESCAR_CUOTAS();
+  return { ok: true };
+}
+
+/** Elimina la excepción personal para que el usuario vuelva a heredar la cuota de su rol. */
+export async function restablecerCuotaUsuario(usuarioId: string): Promise<{ ok: boolean }> {
+  const admin = await requerirGestorCuotasIA();
+  if (!UUID.test(usuarioId)) return { ok: false };
+
+  const borrada = await consultarUna<{ id: string }>(
+    `DELETE FROM ai_cuota WHERE usuario_id = $1 RETURNING id`,
+    [usuarioId],
+  ).catch(() => null);
+
+  if (borrada) {
+    await registrar({
+      usuarioId: admin.realId,
+      accion: "ia.cuota_usuario_restablecida",
+      entidad: "ai_cuota",
+      entidadId: usuarioId,
+    });
+  }
+
+  REFRESCAR_CUOTAS();
+  return { ok: true };
+}
+
+/** Levanta el límite de un usuario durante N días desde el tablero del propietario. */
+export async function anularCuotaUsuario(datos: {
+  usuarioId: string;
+  dias?: number;
+}): Promise<{ ok: boolean; hasta?: string }> {
+  const admin = await requerirGestorCuotasIA();
+  if (!UUID.test(datos.usuarioId)) return { ok: false };
+
+  const dias = Math.min(Math.max(Math.trunc(Number(datos.dias ?? 7) || 7), 1), 90);
+  const fila = await consultarUna<{ id: string; hasta: string }>(
+    `INSERT INTO ai_cuota (usuario_id, tokens_mes, aviso_pct, anulada_hasta, anulada_por)
+     SELECT u.id, COALESCE(cr.tokens_mes, 500000), COALESCE(cr.aviso_pct, 80),
+            now() + make_interval(days => $2), $3
+       FROM usuario u
+       JOIN rol r ON r.id = u.rol_id
+       LEFT JOIN ai_cuota cr ON cr.rol = r.nombre
+      WHERE u.id = $1
+     ON CONFLICT (usuario_id) WHERE usuario_id IS NOT NULL
+     DO UPDATE SET anulada_hasta = EXCLUDED.anulada_hasta, anulada_por = EXCLUDED.anulada_por
+     RETURNING id, anulada_hasta::text AS hasta`,
+    [datos.usuarioId, dias, admin.realId],
+  ).catch(() => null);
+
+  if (!fila) return { ok: false };
+
+  await registrar({
+    usuarioId: admin.realId,
+    accion: "ia.cuota_anulada",
+    entidad: "ai_cuota",
+    entidadId: datos.usuarioId,
+    datos: { dias },
+  });
+
+  REFRESCAR_CUOTAS();
+  return { ok: true, hasta: fila.hasta };
+}
+
+/** Actualiza el límite mensual por defecto de todo un rol. */
+export async function guardarCuotaRol(datos: {
+  rol: string;
+  tokensMes: number;
+  avisoPct?: number;
+}): Promise<{ ok: boolean }> {
+  const admin = await requerirGestorCuotasIA();
+  const tokens = Math.trunc(Number(datos.tokensMes));
+  const aviso = Math.trunc(Number(datos.avisoPct ?? 80));
+
+  if (!(ROLES as readonly string[]).includes(datos.rol) || !(tokens > 0) || aviso < 1 || aviso > 100) {
+    return { ok: false };
+  }
+
+  await consultarUna(
+    `INSERT INTO ai_cuota (rol, tokens_mes, aviso_pct)
+     VALUES ($1, $2, $3)
+     ON CONFLICT (rol) WHERE rol IS NOT NULL
+     DO UPDATE SET tokens_mes = EXCLUDED.tokens_mes, aviso_pct = EXCLUDED.aviso_pct, anulada_hasta = NULL
+     RETURNING id`,
+    [datos.rol, tokens, aviso],
+  );
+
+  await registrar({
+    usuarioId: admin.realId,
+    accion: "ia.cuota_rol_guardada",
+    entidad: "ai_cuota",
+    datos: { rol: datos.rol, tokens, aviso },
+  });
+
+  REFRESCAR_CUOTAS();
+  return { ok: true };
+}
+
 /** Levanta el tope de una cuota durante N días (la anulación del administrador). */
 export async function anularCuota(datos: FormData): Promise<void> {
-  const admin = await requerirPermiso("tecnico.ia");
+  const admin = await requerirGestorCuotasIA();
   const id = String(datos.get("id") ?? "");
   const dias = Math.min(Math.max(Math.trunc(numero(datos.get("dias")) || 7), 1), 90);
 
   const fila = await consultarUna<{ id: string }>(
     `UPDATE ai_cuota SET anulada_hasta = now() + make_interval(days => $2), anulada_por = $3
       WHERE id = $1 RETURNING id`,
-    [id, dias, admin.id],
+    [id, dias, admin.realId],
   ).catch(() => null);
 
   if (fila) {
     await registrar({
-      usuarioId: admin.id,
+      usuarioId: admin.realId,
       accion: "ia.cuota_anulada",
       entidad: "ai_cuota",
       entidadId: fila.id,
@@ -107,11 +268,11 @@ export async function anularCuota(datos: FormData): Promise<void> {
     });
   }
 
-  revalidatePath(REFRESCAR, "page");
+  REFRESCAR_CUOTAS();
 }
 
 export async function eliminarCuota(datos: FormData): Promise<void> {
-  const admin = await requerirPermiso("tecnico.ia");
+  const admin = await requerirGestorCuotasIA();
   const id = String(datos.get("id") ?? "");
 
   const fila = await consultarUna<{ id: string }>(
@@ -121,14 +282,14 @@ export async function eliminarCuota(datos: FormData): Promise<void> {
 
   if (fila) {
     await registrar({
-      usuarioId: admin.id,
+      usuarioId: admin.realId,
       accion: "ia.cuota_eliminada",
       entidad: "ai_cuota",
       entidadId: fila.id,
     });
   }
 
-  revalidatePath(REFRESCAR, "page");
+  REFRESCAR_CUOTAS();
 }
 
 /** Precio por millón de tokens de un modelo. Con él se calcula el costo estimado. */
