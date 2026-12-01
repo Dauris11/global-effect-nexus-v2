@@ -1107,7 +1107,8 @@
       "role": "Role",
       "load": "Open tasks",
       "lastAccess": "Last access",
-      "status": "Status"
+      "status": "Status",
+      "actions": "Actions"
     },
     "overdue": "{count} overdue",
     "never": "Never",
@@ -1136,6 +1137,11 @@
     "deactivate": "Deactivate",
     "activate": "Activate",
     "resetAccess": "Reset access",
+    "sendRecovery": "Send recovery email",
+    "recoverySent": "Recovery email sent to {email}",
+    "recoveryErrNoAccess": "This account is inactive or has no sign-in linked.",
+    "fieldEmailPlaceholder": "first.last@globaleffect.org",
+    "fieldEmailHint": "Enter the full email address; the welcome link will also be sent here.",
     "cannotSelf": "You cannot change your own account.",
     "errDeveloperOnly": "Only a developer can assign, remove or change the developer role.",
     "errOwnerOnly": "Only an owner or a developer can assign the owner role.",
@@ -3950,6 +3956,20 @@
       "title": "Institution details",
       "name": "Name",
       "fiscalYear": "Fiscal year"
+    },
+    "recovery": {
+      "title": "Password recovery",
+      "hint": "Send a secure one-time link by email so any active user can set a new password.",
+      "searchPlaceholder": "Filter users by name or email...",
+      "userLabel": "User",
+      "chooseUser": "Select a user...",
+      "empty": "No users match your search.",
+      "send": "Send recovery email",
+      "sending": "Sending...",
+      "sent": "Recovery email sent to {email}.",
+      "errNoAccess": "That account is inactive or has no sign-in linked.",
+      "errDeveloper": "Only a developer can send recovery to another developer.",
+      "errGeneric": "Could not send the recovery email. Please try again."
     },
     "eyebrow": "Settings",
     "title": "Settings",

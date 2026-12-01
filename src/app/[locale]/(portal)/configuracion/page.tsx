@@ -3,6 +3,7 @@ import Image from "next/image";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { RecuperacionUsuarios } from "@/components/configuracion/recuperacion-usuarios";
 import {
   FormularioParametros,
   type CampoParametro,
@@ -13,7 +14,9 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirRol } from "@/lib/auth";
 import { fechaConHora, diaEnRD } from "@/lib/fechas";
 import { TARJETA } from "@/lib/paleta";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { parametrosParaEditar } from "@/server/parametros/consultas";
+import { usuariosParaRecuperacion } from "@/server/personal/consultas";
 
 export async function generateMetadata({
   params,
@@ -45,12 +48,15 @@ export default async function PaginaConfiguracion({
   const { locale } = await params;
   const usuario = await requerirRol(["admin", "owner"]);
 
-  const [t, tParametros, tComun, filas, mensajes] = await Promise.all([
+  const puedeRecuperar = usuarioTienePermiso(usuario, "usuarios.administrar");
+
+  const [t, tParametros, tComun, filas, usuariosRecuperacion, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "settings" }),
     getTranslations({ locale, namespace: "parametros" }),
     getTranslations({ locale, namespace: "common" }),
     parametrosParaEditar(),
-    mensajesCliente(["parametros"]),
+    puedeRecuperar ? usuariosParaRecuperacion(usuario.rolReal === "developer") : Promise.resolve([]),
+    mensajesCliente(["parametros", "settings", "roles"]),
   ]);
 
   const campos = filas
@@ -100,6 +106,7 @@ export default async function PaginaConfiguracion({
 
       <NextIntlClientProvider messages={mensajes}>
         <FormularioParametros grupos={[{ clave: "contacto", campos }]} />
+        {puedeRecuperar && <RecuperacionUsuarios usuarios={usuariosRecuperacion} />}
       </NextIntlClientProvider>
     </div>
   );

@@ -120,3 +120,29 @@ export async function repartoPorRol(
     [opciones.incluirDesarrolladores === true],
   );
 }
+
+export type UsuarioRecuperacion = {
+  id: string;
+  nombre: string;
+  email: string;
+  rol: string;
+};
+
+/**
+ * Cuentas activas con identidad de acceso (personal y estudiantes), usadas en
+ * Configuración para enviar enlaces de recuperación de contraseña.
+ */
+export async function usuariosParaRecuperacion(
+  incluirDesarrolladores = false,
+): Promise<UsuarioRecuperacion[]> {
+  return consultar<UsuarioRecuperacion>(
+    `SELECT u.id, u.nombre, u.email::text AS email, r.nombre AS rol
+       FROM public.usuario u
+       JOIN public.rol r ON r.id = u.rol_id
+      WHERE u.activo
+        AND u.auth_user_id IS NOT NULL
+        AND ($1::boolean OR r.nombre <> 'developer')
+      ORDER BY u.nombre ASC`,
+    [incluirDesarrolladores],
+  );
+}

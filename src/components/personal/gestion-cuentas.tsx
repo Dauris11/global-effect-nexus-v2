@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Check, Copy, KeyRound, Loader2, Plus, Search, UserMinus, UserPlus, X } from "lucide-react";
+import { Check, Copy, KeyRound, Loader2, Mail, Plus, Search, UserMinus, UserPlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { RolBadge } from "@/components/app/rol-badge";
+import { useToast } from "@/components/app/toaster";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,8 +20,10 @@ import {
   alternarCuenta,
   cambiarRol,
   crearCuenta,
+  enviarCorreoRecuperacion,
   reiniciarAcceso,
   type EstadoCuenta,
+  type EstadoRecuperacion,
 } from "@/server/personal/acciones";
 import type { PersonaDelEquipo } from "@/server/personal/consultas";
 
@@ -262,14 +265,17 @@ export function FilaCuenta({
             />
 
             {persona.puede_entrar && (
-              <BotonCuenta
-                accion={reiniciarAcceso}
-                campos={{ id: persona.id }}
-                etiqueta={t("resetAccess")}
-                icono={KeyRound}
-                muestraContrasena
-                alResultado={setEstadoBoton}
-              />
+              <>
+                <BotonEnviarRecuperacion id={persona.id} soloIcono />
+                <BotonCuenta
+                  accion={reiniciarAcceso}
+                  campos={{ id: persona.id }}
+                  etiqueta={t("resetAccess")}
+                  icono={KeyRound}
+                  muestraContrasena
+                  alResultado={setEstadoBoton}
+                />
+              </>
             )}
           </>
         )}
@@ -305,17 +311,23 @@ export function FormularioAlta({
 
   return (
     <form action={enviar} className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="cuenta-email">{t("fieldEmail")}</Label>
           <Input
             id="cuenta-email"
             name="email"
             type="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
             required
             autoComplete="off"
+            placeholder={t("fieldEmailPlaceholder")}
+            className="h-10 w-full"
             aria-invalid={estado.estado === "correo_invalido" || undefined}
           />
+          <p className="text-meta">{t("fieldEmailHint")}</p>
         </div>
 
         <div className="space-y-1.5">
@@ -325,6 +337,7 @@ export function FormularioAlta({
             name="nombre"
             required
             maxLength={120}
+            className="h-10 w-full"
             aria-invalid={estado.estado === "nombre_vacio" || undefined}
           />
         </div>
@@ -335,7 +348,7 @@ export function FormularioAlta({
             id="cuenta-rol"
             name="rol"
             required
-            className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border bg-card px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+            className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
           >
             {roles.map((rol) => (
               <option key={rol} value={rol}>
@@ -469,6 +482,58 @@ function BotonCuenta({
           {estado.contrasena}
         </code>
       )}
+    </form>
+  );
+}
+
+/**
+ * Envía el enlace de recuperación de contraseña por correo sin modificar la
+ * clave actual hasta que el usuario confirme el cambio.
+ */
+export function BotonEnviarRecuperacion({
+  id,
+  soloIcono = false,
+}: {
+  id: string;
+  soloIcono?: boolean;
+}) {
+  const t = useTranslations("staff");
+  const avisar = useToast();
+  const [estado, enviar, enviando] = useActionState<EstadoRecuperacion, FormData>(
+    enviarCorreoRecuperacion,
+    { estado: "inicial" },
+  );
+
+  useEffect(() => {
+    if (estado.estado === "ok" && estado.correo) {
+      avisar({ titulo: t("recoverySent", { email: estado.correo }) });
+    } else if (estado.estado === "sin_acceso") {
+      avisar({ titulo: t("recoveryErrNoAccess") });
+    } else if (estado.estado === "solo_developer") {
+      avisar({ titulo: t("errDeveloperOnly") });
+    } else if (estado.estado !== "inicial" && estado.estado !== "ok") {
+      avisar({ titulo: t("errGeneric") });
+    }
+  }, [estado, avisar, t]);
+
+  return (
+    <form action={enviar} className="inline-flex">
+      <input type="hidden" name="id" value={id} />
+      <Button
+        type="submit"
+        variant={soloIcono ? "ghost" : "outline"}
+        size={soloIcono ? "icon" : "sm"}
+        cargando={enviando}
+        title={t("sendRecovery")}
+        aria-label={t("sendRecovery")}
+      >
+        {enviando ? (
+          <Loader2 className="size-3.5 animate-spin" />
+        ) : (
+          <Mail className="size-3.5" aria-hidden />
+        )}
+        {!soloIcono && t("sendRecovery")}
+      </Button>
     </form>
   );
 }

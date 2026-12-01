@@ -9,6 +9,7 @@ import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { RolBadge } from "@/components/app/rol-badge";
 import { StatusBadge } from "@/components/app/status-badge";
+import { BotonEnviarRecuperacion } from "@/components/personal/gestion-cuentas";
 import { InvitarPersona } from "@/components/personal/invitar-persona";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
@@ -108,43 +109,50 @@ export default async function PaginaPersonal({
       {visibles.length === 0 ? (
         <EmptyState icon={Users} title={t("empty")} description={t("inviteHint")} readOnly />
       ) : (
-        <div className="overflow-x-auto rounded-card border border-linea bg-card">
-          <table className="w-full text-sm">
-            <thead className="text-meta border-b border-linea text-left">
-              <tr>
-                <th className="px-4 py-3 font-medium">{t("column.person")}</th>
-                <th className="px-4 py-3 font-medium">{t("column.role")}</th>
-                <th className="px-4 py-3 font-medium">{t("column.status")}</th>
-                <th className="px-4 py-3 font-medium">{t("column.lastAccess")}</th>
-                <th className="px-4 py-3 text-right font-medium">{t("col.priorities")}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-linea">
-              {visibles.map((p) => {
-                const e = etiquetaEstado[estadoDe(p)];
+        <NextIntlClientProvider messages={mensajes}>
+          <div className="overflow-x-auto rounded-card border border-linea bg-card">
+            <table className="w-full text-sm">
+              <thead className="text-meta border-b border-linea text-left">
+                <tr>
+                  <th className="px-4 py-3 font-medium">{t("column.person")}</th>
+                  <th className="px-4 py-3 font-medium">{t("column.role")}</th>
+                  <th className="px-4 py-3 font-medium">{t("column.status")}</th>
+                  <th className="px-4 py-3 font-medium">{t("column.lastAccess")}</th>
+                  <th className="px-4 py-3 text-right font-medium">{t("col.priorities")}</th>
+                  <th className="px-4 py-3 text-right font-medium">{t("column.actions")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-linea">
+                {visibles.map((p) => {
+                  const e = etiquetaEstado[estadoDe(p)];
+                  const puedeRecuperar = p.activo && p.puede_entrar && (p.rol !== "developer" || yo.rolReal === "developer");
 
-                return (
-                  <tr key={p.id} className="hover:bg-muted/40">
-                    <td className="px-4 py-2.5">
-                      <Link href={`/administrativo/personal/${p.id}`} className="block font-semibold hover:underline">
-                        {p.nombre}
-                      </Link>
-                      <span className="text-meta block">{p.email}</span>
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <RolBadge rol={p.rol} />
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <StatusBadge status={e.status} label={e.label} />
-                    </td>
-                    <td className="text-meta px-4 py-2.5">{p.ultimo_acceso ? fechaConHora(p.ultimo_acceso, null, locale === "en" ? "en" : "es") : t("never")}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{p.prioridades_abiertas}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                  return (
+                    <tr key={p.id} className="hover:bg-muted/40">
+                      <td className="px-4 py-2.5">
+                        <Link href={`/administrativo/personal/${p.id}`} className="block font-semibold hover:underline">
+                          {p.nombre}
+                        </Link>
+                        <span className="text-meta block">{p.email}</span>
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <RolBadge rol={p.rol} />
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <StatusBadge status={e.status} label={e.label} />
+                      </td>
+                      <td className="text-meta px-4 py-2.5">{p.ultimo_acceso ? fechaConHora(p.ultimo_acceso, null, locale === "en" ? "en" : "es") : t("never")}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums">{p.prioridades_abiertas}</td>
+                      <td className="px-4 py-2.5 text-right">
+                        {puedeRecuperar && <BotonEnviarRecuperacion id={p.id} soloIcono />}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </NextIntlClientProvider>
       )}
     </PageContainer>
   );

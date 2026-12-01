@@ -9,6 +9,7 @@ import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
 import {
   armarCorreoBienvenida,
+  armarCorreoRecuperacion,
   armarCorreoReinicioAcceso,
   origenDelSitio,
   urlConIdioma,
@@ -409,6 +410,92 @@ export async function reiniciarAcceso(
   refrescar();
 
   return { estado: "ok", contrasena };
+}
+
+export type EstadoRecuperacion = {
+  estado:
+    | "inicial"
+    | "ok"
+    | "no_encontrada"
+    | "sin_acceso"
+    | "solo_developer"
+    | "error";
+  correo?: string;
+};
+
+/**
+ * Envía un correo de recuperación de contraseña a una cuenta activa existente
+ * sin modificar su contraseña actual hasta que el usuario abra el enlace.
+ */
+export async function enviarCorreoRecuperacion(
+  _previo: EstadoRecuperacion,
+  datos: FormData,
+): Promise<EstadoRecuperacion> {
+  const admin = await requerirPermiso("usuarios.administrar");
+
+  const id = String(datos.get("id") ?? "").trim();
+
+  if (!esUuid(id)) return { estado: "no_encontrada" };
+
+  const regla = await reglaDeAsignacion(admin.rolReal, id, { tipo: "reiniciar_acceso" });
+
+  if (regla.error === "solo_developer") return { estado: "solo_developer" };
+
+  const cuenta = await consultarUna<{
+    id: string;
+    nombre: string;
+    email: string;
+    idioma: string;
+    activo: boolean;
+    auth_user_id: string | null;
+  }>(
+    `SELECT id, nombre, email::text AS email, idioma, activo, auth_user_id
+       FROM public.usuario
+      WHERE id = $1`,
+    [id],
+  );
+
+  if (!cuenta) return { estado: "no_encontrada" };
+  if (!cuenta.activo || !cuenta.auth_user_id) return { estado: "sin_acceso" };
+
+  try {
+    const cabeceras = await headers();
+    const origen = origenDelSitio(cabeceras);
+    const idioma = cuenta.idioma === "en" ? "en" : "es";
+    const enlace = await enlaceParaEstablecerClave(
+      cuenta.email,
+      urlConIdioma("/recuperar/nueva", idioma, origen),
+    );
+
+    if (!enlace) return { estado: "error" };
+
+    const correo = armarCorreoRecuperacion({
+      nombre: cuenta.nombre,
+      enlace,
+      idioma,
+    });
+
+    await encolarCorreo({
+      destinatario: cuenta.email,
+      asunto: correo.asunto,
+      cuerpoHtml: correo.html,
+      cuerpoTexto: correo.texto,
+      tipo: "recuperacion",
+    });
+
+    await registrar({
+      usuarioId: admin.id,
+      accion: "cuenta.recuperacion_enviada",
+      entidad: "usuario",
+      entidadId: id,
+      datos: { email: cuenta.email },
+    });
+
+    return { estado: "ok", correo: cuenta.email };
+  } catch (error) {
+    console.error("[personal] no se pudo enviar correo de recuperación", error);
+    return { estado: "error" };
+  }
 }
 
 function refrescar() {

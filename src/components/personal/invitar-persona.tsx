@@ -21,7 +21,7 @@ export function InvitarPersona({ roles }: { roles: readonly Rol[] }) {
         {t("invite")}
       </Button>
       <Sheet open={abierto} onOpenChange={setAbierto}>
-        <SheetContent>
+        <SheetContent className="sm:w-[580px] sm:max-w-[620px]">
           <div className="space-y-1 border-b border-linea px-6 pt-6 pb-4 pr-16">
             <SheetTitle className="text-section">{t("invite")}</SheetTitle>
             <SheetDescription className="text-meta">{t("newAccountHint")}</SheetDescription>

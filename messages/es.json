@@ -1107,7 +1107,8 @@
       "role": "Rol",
       "load": "Tareas abiertas",
       "lastAccess": "Último acceso",
-      "status": "Estado"
+      "status": "Estado",
+      "actions": "Acciones"
     },
     "overdue": "{count, plural, =1 {# vencida} other {# vencidas}}",
     "never": "Nunca",
@@ -1136,6 +1137,11 @@
     "deactivate": "Desactivar",
     "activate": "Activar",
     "resetAccess": "Reiniciar acceso",
+    "sendRecovery": "Enviar correo de recuperación",
+    "recoverySent": "Correo de recuperación enviado a {email}",
+    "recoveryErrNoAccess": "La cuenta está desactivada o no tiene acceso configurado.",
+    "fieldEmailPlaceholder": "nombre.apellido@globaleffect.org",
+    "fieldEmailHint": "Se muestra el correo completo; también se enviará la bienvenida a esta dirección.",
     "cannotSelf": "No puedes cambiar tu propia cuenta.",
     "errDeveloperOnly": "Solo un desarrollador puede asignar, quitar o modificar el rol de desarrollador.",
     "errOwnerOnly": "Solo un propietario o un desarrollador puede asignar el rol de propietario.",
@@ -3950,6 +3956,20 @@
       "title": "Datos de la institución",
       "name": "Nombre",
       "fiscalYear": "Año fiscal"
+    },
+    "recovery": {
+      "title": "Recuperación de contraseñas",
+      "hint": "Envía un enlace seguro de un solo uso por correo para que cualquier usuario activo elija una contraseña nueva.",
+      "searchPlaceholder": "Buscar usuario por nombre o correo...",
+      "userLabel": "Usuario",
+      "chooseUser": "Selecciona un usuario...",
+      "empty": "No hay usuarios que coincidan con la búsqueda.",
+      "send": "Enviar correo de recuperación",
+      "sending": "Enviando...",
+      "sent": "Correo de recuperación enviado a {email}.",
+      "errNoAccess": "Esa cuenta está desactivada o no tiene acceso habilitado.",
+      "errDeveloper": "Solo un desarrollador puede enviar recuperación a otro desarrollador.",
+      "errGeneric": "No se pudo enviar el correo de recuperación. Inténtalo de nuevo."
     },
     "eyebrow": "Configuración",
     "title": "Configuración",
