@@ -25,7 +25,7 @@ const escaparHtml = (texto: string): string =>
 export function origenDelSitio(
   cabeceras?: { get(nombre: string): string | null } | null,
 ): string {
-  const explicita = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
+  const explicita = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/^["']+|["']+$/g, "").replace(/\/+$/, "");
   if (explicita) return explicita;
 
   const prodVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();

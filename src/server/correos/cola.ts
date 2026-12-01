@@ -18,9 +18,12 @@ const REMITENTE_RESPALDO = "Portal GlobalEffect <onboarding@resend.dev>";
 
 export type ResultadoCola = { enviados: number; fallidos: number; sinClave: boolean };
 
+const limpiarEnv = (valor: string | undefined): string =>
+  (valor ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
+
 export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
-  const clave = process.env.RESEND_API_KEY?.trim();
-  const desde = process.env.RESEND_FROM?.trim() || REMITENTE_RESPALDO;
+  const clave = limpiarEnv(process.env.RESEND_API_KEY);
+  const desde = limpiarEnv(process.env.RESEND_FROM) || REMITENTE_RESPALDO;
 
   if (!clave || clave.includes("[")) {
     return { enviados: 0, fallidos: 0, sinClave: true };
@@ -63,7 +66,7 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
         headers: {
           Authorization: `Bearer ${clave}`,
           "Content-Type": "application/json",
-          "Idempotency-Key": fila.id,
+          "Idempotency-Key": `${fila.id}:${fila.intentos}`,
         },
         body: JSON.stringify({
           from: desde,
