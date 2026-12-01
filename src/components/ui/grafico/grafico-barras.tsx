@@ -1,16 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { Bar, BarChart, Cell, LabelList, Tooltip, XAxis, YAxis } from "recharts";
+import { useCallback } from "react";
 
 import { ContenedorGrafico } from "./contenedor-grafico";
+import { LienzoEcharts, type OpcionEcharts } from "./lienzo-echarts";
 import {
   DURACION_ENTRADA,
-  EJE,
-  GLOBO,
-  LINEA_EJE,
-  REJILLA,
+  acortar,
+  colorConOpacidad,
+  colorParaCanvas,
+  escaparHtmlTooltip,
+  estiloTooltipBase,
+  formatoCompactoEje,
   resolverColor,
+  type TemaEcharts,
 } from "./tema";
 import { useMovimientoReducido } from "./use-movimiento-reducido";
 
@@ -23,11 +26,8 @@ export type SerieBarras = {
 };
 
 /**
- * Barras en columnas (`columnas`) o en filas (`filas`).
- *
- * Filas cuando los nombres son largos: bajo una columna se girarían y girados no
- * se leen. Con una sola serie no hay leyenda; con varias sí. `colorFila` pinta
- * cada barra de un tono distinto (una serie, varias categorías).
+ * Barras limpias en columnas (`columnas`) o en filas horizontales (`filas`)
+ * con remates redondeados, eje discreto y globo flotante.
  */
 export function GraficoBarras({
   datos,
@@ -42,7 +42,7 @@ export function GraficoBarras({
   formato = (n) => String(n),
   formatoX,
   colorFila,
-  radioEje = 120,
+  radioEje = 136,
 }: {
   datos: readonly Record<string, string | number>[];
   /** Campo de cada fila que trae la categoría (eje de nombres). */
@@ -62,11 +62,130 @@ export function GraficoBarras({
   radioEje?: number;
 }) {
   const reducido = useMovimientoReducido();
-  // Al pasar sobre una barra, las demás bajan de tono: la mirada se queda en la que se lee.
-  const [activa, setActiva] = useState<number | null>(null);
   const enFilas = orientacion === "filas";
-  const alto = altura ?? (enFilas ? Math.max(120, datos.length * 40 + 16) : 220);
+  const alto = altura ?? (enFilas ? Math.max(150, datos.length * 42 + 28) : 230);
   const hayDatos = datos.some((fila) => series.some((s) => Number(fila[s.clave]) > 0));
+
+  const construirOpcion = useCallback(
+    (tema: TemaEcharts): OpcionEcharts => {
+      const categoriasOriginales = datos.map((d) => String(d[claveX] ?? ""));
+      // En filas invertimos para que el valor más alto quede arriba en el canvas.
+      const filasOrden = enFilas ? [...datos].reverse() : [...datos];
+      const categorias = filasOrden.map((d) => {
+        const crudo = String(d[claveX] ?? "");
+        return formatoX ? formatoX(crudo) : crudo;
+      });
+
+      const ejeCategoria = {
+        type: "category" as const,
+        data: categorias,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: {
+          color: tema.tinta2,
+          fontFamily: tema.fuente,
+          fontSize: 11.5,
+          margin: 10,
+          ...(enFilas
+            ? {
+                width: radioEje - 10,
+                overflow: "truncate" as const,
+              }
+            : {
+                formatter: (v: string) => (v.length > 16 ? acortar(v, 15) : v),
+              }),
+        },
+      };
+
+      const ejeValor = {
+        type: "value" as const,
+        min: dominio ? dominio[0] : 0,
+        max: dominio ? dominio[1] : undefined,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: {
+          show: true,
+          lineStyle: {
+            color: colorConOpacidad(tema.linea, 0.75),
+            type: "dashed" as const,
+          },
+        },
+        axisLabel: {
+          color: tema.tinta3,
+          fontFamily: tema.fuente,
+          fontSize: 11,
+          formatter: (v: number) => (dominio ? formato(v) : formatoCompactoEje(v)),
+        },
+      };
+
+      return {
+        animation: !reducido,
+        animationDuration: DURACION_ENTRADA,
+        animationEasing: "cubicOut",
+        grid: enFilas
+          ? { top: 8, right: 18, left: 8, bottom: 6, containLabel: true }
+          : { top: 16, right: 12, left: 8, bottom: 6, containLabel: true },
+        tooltip: {
+          trigger: "axis",
+          ...estiloTooltipBase(tema),
+          axisPointer: {
+            type: "shadow",
+            shadowStyle: { color: colorConOpacidad(tema.linea, 0.35) },
+          },
+          formatter: (params: unknown) => {
+            const lista = Array.isArray(params) ? params : [params];
+            const primero = lista[0] as { dataIndex?: number; axisValueLabel?: string } | undefined;
+            const filaOrigen =
+              typeof primero?.dataIndex === "number" ? filasOrden[primero.dataIndex] : undefined;
+            const tituloCrudo = filaOrigen
+              ? String(filaOrigen[claveX] ?? "")
+              : String(primero?.axisValueLabel ?? "");
+            const filas = lista
+              .map((item) => {
+                const p = item as { seriesName?: string; value?: unknown; color?: string };
+                const val = typeof p.value === "number" ? formato(p.value) : "—";
+                const col =
+                  typeof p.color === "string" ? p.color : colorParaCanvas("var(--color-marca-500)");
+                return `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+                  <span style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${col};flex-shrink:0;"></span>
+                  <span style="color:${tema.tinta2};">${escaparHtmlTooltip(String(p.seriesName ?? ""))}:</span>
+                  <strong style="color:${tema.tinta};font-variant-numeric:tabular-nums;">${escaparHtmlTooltip(val)}</strong>
+                </div>`;
+              })
+              .join("");
+            return `<div style="font-weight:600;margin-bottom:2px;">${escaparHtmlTooltip(tituloCrudo)}</div>${filas}`;
+          },
+        },
+        xAxis: enFilas ? ejeValor : ejeCategoria,
+        yAxis: enFilas ? ejeCategoria : ejeValor,
+        series: series.map((serie, idxSerie) => ({
+          name: serie.nombre,
+          type: "bar",
+          barMaxWidth: enFilas ? 14 : series.length > 1 ? 16 : 26,
+          barGap: "26%",
+          itemStyle: {
+            color: colorParaCanvas(resolverColor(serie.color, idxSerie)),
+            borderRadius: enFilas ? [0, 7, 7, 0] : [7, 7, 0, 0],
+          },
+          emphasis: {
+            focus: "series",
+          },
+          data: filasOrden.map((fila, indiceOrdenado) => {
+            const valor = Number(fila[serie.clave] ?? 0);
+            const indiceReal = enFilas ? filasOrden.length - 1 - indiceOrdenado : indiceOrdenado;
+            const colorPersonalizado = colorFila
+              ? colorParaCanvas(resolverColor(colorFila(fila, indiceReal), idxSerie))
+              : undefined;
+            return colorPersonalizado
+              ? { value: valor, itemStyle: { color: colorPersonalizado } }
+              : valor;
+          }),
+        })),
+        aria: { label: categoriasOriginales.join(", ") },
+      };
+    },
+    [datos, claveX, series, enFilas, dominio, formato, formatoX, colorFila, radioEje, reducido],
+  );
 
   return (
     <ContenedorGrafico
@@ -74,88 +193,20 @@ export function GraficoBarras({
       vacio={vacio}
       hayDatos={hayDatos}
       altura={alto}
-      leyenda={series.length > 1 ? series.map((s, i) => ({ nombre: s.nombre, color: resolverColor(s.color, i) })) : undefined}
+      leyenda={
+        series.length > 1
+          ? series.map((s, i) => ({ nombre: s.nombre, color: resolverColor(s.color, i) }))
+          : undefined
+      }
       tabla={{
         columnas: [nombreEjeX ?? etiqueta, ...series.map((s) => s.nombre)],
-        filas: datos.map((fila) => [String(fila[claveX]), ...series.map((s) => formato(Number(fila[s.clave])))]),
+        filas: datos.map((fila) => [
+          String(fila[claveX]),
+          ...series.map((s) => formato(Number(fila[s.clave]))),
+        ]),
       }}
     >
-      <BarChart
-        data={[...datos]}
-        layout={enFilas ? "vertical" : "horizontal"}
-        barGap={4}
-        margin={enFilas ? { left: 4, right: 36 } : { top: 22, right: 8, left: 8, bottom: 0 }}
-        onMouseLeave={() => setActiva(null)}
-      >
-        {/* Sin rejilla ni eje de valores: cada barra trae su cifra escrita y una pista suave detrás. */}
-        {enFilas ? (
-          <>
-            <XAxis type="number" hide domain={dominio ? [...dominio] : undefined} />
-            <YAxis
-              type="category"
-              dataKey={claveX}
-              tick={{ ...EJE, fontSize: 12, fill: "var(--tinta-2)" }}
-              axisLine={false}
-              tickLine={false}
-              width={radioEje}
-              tickFormatter={formatoX}
-            />
-          </>
-        ) : (
-          <>
-            <XAxis
-              dataKey={claveX}
-              tick={{ ...EJE, fontSize: 12, fill: "var(--tinta-2)" }}
-              axisLine={false}
-              tickLine={false}
-              tickMargin={10}
-              tickFormatter={formatoX}
-            />
-            <YAxis hide allowDecimals={false} domain={dominio ? [...dominio] : [0, "auto"]} />
-          </>
-        )}
-        <Tooltip
-          {...GLOBO}
-          cursor={false}
-          formatter={(valor, nombre) => [
-            typeof valor === "number" ? formato(valor) : "—",
-            String(nombre ?? ""),
-          ]}
-        />
-        {series.map((serie, i) => (
-          <Bar
-            key={serie.clave}
-            dataKey={serie.clave}
-            name={serie.nombre}
-            fill={resolverColor(serie.color, i)}
-            // Píldora completa y una pista detrás: el aspecto de una app, no de una hoja de cálculo.
-            radius={enFilas ? 999 : [10, 10, 10, 10]}
-            barSize={enFilas ? 14 : series.length > 1 ? 14 : 26}
-            background={{ fill: "var(--linea)", fillOpacity: 0.45, radius: enFilas ? 999 : 10 }}
-            isAnimationActive={!reducido}
-            animationDuration={DURACION_ENTRADA}
-            animationEasing="ease-out"
-            onMouseEnter={(_, indice) => setActiva(indice)}
-          >
-            {datos.map((fila, indice) => (
-              <Cell
-                key={indice}
-                fill={resolverColor(colorFila ? colorFila(fila, indice) : serie.color, i)}
-                fillOpacity={activa !== null && activa !== indice ? 0.35 : 1}
-              />
-            ))}
-            {series.length === 1 && (
-              <LabelList
-                dataKey={serie.clave}
-                position={enFilas ? "right" : "top"}
-                offset={8}
-                formatter={(v: unknown) => (typeof v === "number" ? formato(v) : "")}
-                style={{ fontSize: 12, fontWeight: 600, fill: "var(--tinta)" }}
-              />
-            )}
-          </Bar>
-        ))}
-      </BarChart>
+      <LienzoEcharts construirOpcion={construirOpcion} />
     </ContenedorGrafico>
   );
 }

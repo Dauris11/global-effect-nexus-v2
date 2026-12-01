@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import { PanelGraficosContabilidad } from "@/components/contabilidad/reportes/panel-graficos-contabilidad";
 import type {
   BalanceGeneral,
   EstadoActividades,
@@ -25,6 +26,7 @@ import type {
   EstadoCambiosPatrimonio,
   CuentaMayorAnalitico,
   FlujoCajaProyectado,
+  PanelGraficoContable,
   SnapshotFinanciero,
 } from "@/server/contabilidad/reportes/consultas";
 import { guardarSnapshotFinanciero } from "@/server/contabilidad/reportes/acciones";
@@ -37,9 +39,10 @@ interface Props {
   mayorInicial: CuentaMayorAnalitico[];
   proyeccionInicial: FlujoCajaProyectado;
   snapshotsInicial: SnapshotFinanciero[];
+  panelGraficos: PanelGraficoContable;
 }
 
-type TabActivo = "balance" | "actividades" | "flujo" | "patrimonio" | "mayor" | "proyeccion" | "snapshots";
+type TabActivo = "graficos" | "balance" | "actividades" | "flujo" | "patrimonio" | "mayor" | "proyeccion" | "snapshots";
 
 export function VistaReportes({
   balanceInicial,
@@ -49,6 +52,7 @@ export function VistaReportes({
   mayorInicial,
   proyeccionInicial,
   snapshotsInicial,
+  panelGraficos,
 }: Props) {
   const t = useTranslations("contab.reportesFinancieros");
   const [tab, setTab] = useState<TabActivo>("balance");
@@ -132,6 +136,14 @@ export function VistaReportes({
       {/* Selector de pestañas */}
       <div className="flex flex-wrap gap-2 border-b border-linea pb-2">
         <Button
+          variant={tab === "graficos" ? "default" : "ghost"}
+          size="sm"
+          onClick={() => setTab("graficos")}
+          className={tab === "graficos" ? "bg-marca-500 hover:bg-marca-600 text-white" : ""}
+        >
+          {t("tabs.graficos")}
+        </Button>
+        <Button
           variant={tab === "balance" ? "default" : "ghost"}
           size="sm"
           onClick={() => setTab("balance")}
@@ -188,6 +200,9 @@ export function VistaReportes({
           {t("tabs.snapshots")}
         </Button>
       </div>
+
+      {/* 0. RESUMEN GRÁFICO */}
+      {tab === "graficos" && <PanelGraficosContabilidad datos={panelGraficos} />}
 
       {/* 1. BALANCE GENERAL */}
       {tab === "balance" && (

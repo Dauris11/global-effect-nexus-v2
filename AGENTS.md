@@ -85,7 +85,7 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     El costo por estudiante (`/expedientes` pestaña «Costos» y su reporte)
     nunca lo ven estudiante, docente, chofer ni Habitudes.
 14. **Gráficos, calendarios y Gantt:** solo a través de `ui/grafico/`,
-    `ui/calendario-base.tsx` y `ui/gantt-base.tsx`. No importes `recharts`,
+    `ui/calendario-base.tsx` y `ui/gantt-base.tsx`. No importes `echarts`,
     `@fullcalendar/*` ni `@svar-ui/*` en otro sitio.
 15. **Inicio único:** `/inicio` es la entrada de todos los roles (lista de lo que a cada persona le
     toca, del motor `src/server/prioridades`). `/ejecutivo`, `/bandeja`, `/administrativo`,

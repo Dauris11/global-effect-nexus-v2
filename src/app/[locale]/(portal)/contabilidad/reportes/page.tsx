@@ -6,6 +6,7 @@ import {
   obtenerEstadoCambiosPatrimonio,
   obtenerMayorAnalitico,
   obtenerFlujoCajaProyectado,
+  obtenerPanelGraficoContable,
   listarSnapshotsFinancieros,
 } from "@/server/contabilidad/reportes/consultas";
 import { VistaReportes } from "@/components/contabilidad/reportes/vista-reportes";
@@ -25,6 +26,7 @@ export default async function PaginaReportesContables() {
     mayorInicial,
     proyeccionInicial,
     snapshotsInicial,
+    panelGraficos,
   ] = await Promise.all([
     obtenerBalanceGeneral(),
     obtenerEstadoActividades(),
@@ -33,6 +35,7 @@ export default async function PaginaReportesContables() {
     obtenerMayorAnalitico({}),
     obtenerFlujoCajaProyectado({ mesesProyeccion: 6 }),
     listarSnapshotsFinancieros(),
+    obtenerPanelGraficoContable(),
   ]);
 
   return (
@@ -45,6 +48,7 @@ export default async function PaginaReportesContables() {
         mayorInicial={mayorInicial}
         proyeccionInicial={proyeccionInicial}
         snapshotsInicial={snapshotsInicial}
+        panelGraficos={panelGraficos}
       />
     </div>
   );

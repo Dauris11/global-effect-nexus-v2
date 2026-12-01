@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
-import { GraficoBarras } from "@/components/ui/grafico";
+import { GraficoLinea } from "@/components/ui/grafico";
 import { StatCard } from "@/components/ui/stat-card";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
@@ -93,13 +93,15 @@ export default async function PaginaIA({
       <Card className={TARJETA.contenido}>
         <CardContent className="space-y-3 pt-5">
           <p className="texto-titulo-tarjeta">{t("byDay")}</p>
-          <GraficoBarras
+          <GraficoLinea
             datos={porDia.map((d) => ({ dia: d.dia.slice(5), tokens: d.tokens }))}
             claveX="dia"
-            series={[{ clave: "tokens", nombre: t("byDay") }]}
+            claveY="tokens"
+            nombreSerie={t("byDay")}
             etiqueta={t("byDay")}
             vacio={t("byDay")}
-            altura={140}
+            area
+            altura={180}
             formato={(n) => numero.format(n)}
           />
           <div className="texto-meta flex justify-between">

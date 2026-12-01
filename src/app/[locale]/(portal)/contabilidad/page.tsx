@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
+import { PanelGraficosContabilidad } from "@/components/contabilidad/reportes/panel-graficos-contabilidad";
 import { ListaDePrioridades } from "@/components/prioridades/lista-prioridades";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
@@ -14,6 +15,7 @@ import { requerirPermiso } from "@/lib/auth";
 import { formatearMonto } from "@/lib/contabilidad/formato";
 import type { ListaPrioridades } from "@/lib/prioridades/types";
 import { cn } from "@/lib/utils";
+import { obtenerPanelGraficoContable } from "@/server/contabilidad/reportes/consultas";
 import { cifrasContables } from "@/server/prioridades/inicio";
 import { prioridadesDe } from "@/server/prioridades/motor";
 import { proveedorContabilidad } from "@/server/prioridades/providers/contabilidad";
@@ -35,12 +37,13 @@ export default async function PaginaContabilidad({ params }: { params: Promise<{
   const { locale } = await params;
   const usuario = await requerirPermiso("contabilidad.leer");
 
-  const [t, tn, completa, cifras, mensajes] = await Promise.all([
+  const [t, tn, completa, cifras, panelGraficos, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "priorities" }),
     getTranslations({ locale, namespace: "nav" }),
     prioridadesDe(usuario),
     cifrasContables(),
-    mensajesCliente(["priorities", "estados"]),
+    obtenerPanelGraficoContable(),
+    mensajesCliente(["priorities", "estados", "contab"]),
   ]);
 
   const tipos = new Set<string>(proveedorContabilidad.tipos);
@@ -58,10 +61,10 @@ export default async function PaginaContabilidad({ params }: { params: Promise<{
   lista.total = Object.values(lista.grupos).reduce((n, g) => n + g.length, 0);
 
   return (
-    <PageContainer className="max-w-[1100px] space-y-6">
+    <PageContainer className="max-w-7xl space-y-8">
       <PageHeader title={tn("m.accounting")} />
 
-      <dl className="grid grid-cols-3 gap-4 border-y border-linea py-3">
+      <dl className="grid grid-cols-1 gap-4 border-y border-linea py-3 sm:grid-cols-3">
         {[
           [t("figures.bank"), cifras.saldoBancos],
           [t("figures.payable"), cifras.porPagar7],
@@ -75,6 +78,8 @@ export default async function PaginaContabilidad({ params }: { params: Promise<{
       </dl>
 
       <NextIntlClientProvider messages={mensajes}>
+        <PanelGraficosContabilidad datos={panelGraficos} />
+
         {lista.total === 0 ? (
           <EmptyState
             icon={CheckCircle2}

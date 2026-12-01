@@ -1,7 +1,6 @@
 "use client";
 
 import { BarChart3 } from "lucide-react";
-import { ResponsiveContainer } from "recharts";
 
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { cn } from "@/lib/utils";
@@ -16,11 +15,7 @@ export type TablaAlternativa = {
 
 /**
  * Envoltorio común de todos los gráficos: altura, estado vacío, nombre
- * accesible y alternativa en tabla.
- *
- * El SVG de Recharts no dice nada a un lector de pantalla, así que el dibujo va
- * como `role="img"` con su `aria-label` y, al lado, una tabla `sr-only` con las
- * mismas cifras. Recibe los textos ya traducidos: no lee mensajes.
+ * accesible, leyenda y alternativa en tabla `sr-only`.
  */
 export function ContenedorGrafico({
   etiqueta,
@@ -56,13 +51,11 @@ export function ContenedorGrafico({
 
   return (
     <div className={className}>
-      <div role="img" aria-label={etiqueta} style={{ height: altura }} className="w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          {children}
-        </ResponsiveContainer>
+      <div role="img" aria-label={etiqueta} style={{ height: altura }} className="w-full min-w-0">
+        {children}
       </div>
 
-      {leyenda && leyenda.length > 0 && <LeyendaGrafico items={leyenda} className="mt-2" />}
+      {leyenda && leyenda.length > 0 && <LeyendaGrafico items={leyenda} className="mt-3" />}
 
       {tabla && (
         <table className="sr-only">
