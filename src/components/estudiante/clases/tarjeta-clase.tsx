@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Link } from "@/i18n/navigation";
 import { claveDeClase, estadoDeUrgencia, type TareaVista } from "@/lib/clases";
+import { cn } from "@/lib/utils";
 import type { ClaseDelEstudiante } from "@/server/estudiantes/clases";
 
 /**
@@ -33,12 +34,35 @@ export async function TarjetaClase({
     .sort((a, b) => Number(b.vencida) - Number(a.vencida) || (a.vence ?? "9999").localeCompare(b.vence ?? "9999"))[0];
 
   return (
-    <Card className="transition-shadow hover:shadow-elevada hover:border-linea-fuerte">
+    <Card className="overflow-hidden transition-shadow hover:shadow-elevada hover:border-linea-fuerte">
       <Link
         href={`/portal/estudiante/clases/${claveDeClase(clase.origen, clase.id)}`}
-        className="flex h-full flex-col gap-4 rounded-card p-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="flex h-full flex-col rounded-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        <div className="flex items-start justify-between gap-3">
+        <div
+          className={cn(
+            "relative flex h-24 items-end overflow-hidden p-3 text-white",
+            !clase.portada_url &&
+              (clase.origen === "g360" ? "bg-marca-500" : "bg-tinta"),
+          )}
+        >
+          {clase.portada_url && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={clase.portada_url}
+              alt={clase.nombre}
+              className="absolute inset-0 size-full object-cover"
+            />
+          )}
+          {clase.codigo && (
+            <span className="relative z-10 rounded-md bg-tinta/75 px-2 py-0.5 text-[11px] font-semibold text-white">
+              {clase.codigo}
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-1 flex-col gap-4 p-5">
+          <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-section line-clamp-2">{clase.nombre}</p>
             {clase.docente && (
@@ -77,6 +101,7 @@ export async function TarjetaClase({
             <StatusBadge status="entregado" label={t("classes.allDelivered")} />
           </div>
         ) : null}
+        </div>
       </Link>
     </Card>
   );

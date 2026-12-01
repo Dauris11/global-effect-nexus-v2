@@ -8,6 +8,7 @@ import { consultar, consultarUna } from "@/lib/db";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { subirAvatar } from "@/lib/supabase/almacen";
 import { propuestaDeInscripcion } from "@/server/profesor/consultas";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 
@@ -41,6 +42,79 @@ export type EstadoAcademico = {
     | "invalido"
     | "error";
 };
+
+const TIPOS_PORTADA = ["image/jpeg", "image/png", "image/webp"];
+const MAXIMO_PORTADA = 2 * 1024 * 1024;
+
+/** Sube y guarda la imagen de portada de una clase (Global Effect 360 o materia). */
+export async function guardarPortadaClase(
+  datos: FormData,
+): Promise<EstadoAcademico> {
+  const usuario = await requerirUsuario();
+  const origen = String(datos.get("origen") ?? "").trim();
+  const claseId = String(datos.get("clase_id") ?? "").trim();
+  const archivo = datos.get("portada");
+
+  if (
+    (origen !== "g360" && origen !== "universidad") ||
+    !claseId ||
+    !(archivo instanceof File) ||
+    archivo.size === 0
+  ) {
+    return { estado: "invalido" };
+  }
+  if (!TIPOS_PORTADA.includes(archivo.type) || archivo.size > MAXIMO_PORTADA) {
+    return { estado: "invalido" };
+  }
+
+  const esAdminAcademico = usuarioTienePermiso(usuario, "academico.escribir");
+  const puedeDocente =
+    usuario.rol === "docente" ||
+    usuarioTienePermiso(usuario, "docencia.impartir");
+  if (!esAdminAcademico && !puedeDocente) {
+    return { estado: "no_permitido" };
+  }
+
+  const tabla = origen === "g360" ? "materia_360" : "materia";
+  const campoDocente = origen === "g360" ? "docente_id" : "profesor_usuario_id";
+
+  const clase = await consultarUna<{ id: string }>(
+    `SELECT id
+       FROM ${tabla}
+      WHERE id = $1
+        AND ($2::boolean OR ${campoDocente} = $3)`,
+    [claseId, esAdminAcademico, usuario.id],
+  );
+  if (!clase) return { estado: "no_encontrado" };
+
+  const extension =
+    archivo.type === "image/png"
+      ? "png"
+      : archivo.type === "image/webp"
+        ? "webp"
+        : "jpg";
+  const subida = await subirAvatar(`clases/${origen}-${clase.id}.${extension}`, archivo);
+  if (!subida.ok) return { estado: "error" };
+
+  const ruta = `${subida.ruta}?v=${Date.now()}`;
+  await consultarUna(
+    `UPDATE ${tabla}
+        SET portada_url = $2
+      WHERE id = $1
+    RETURNING id`,
+    [clase.id, ruta],
+  );
+
+  await registrar({
+    usuarioId: usuario.id,
+    accion: `${tabla}.portada_actualizada`,
+    entidad: tabla,
+    entidadId: clase.id,
+  });
+
+  revalidatePath("/[locale]", "layout");
+  return { estado: "ok" };
+}
 
 /** Publica una tarea o un examen en una clase de 360. */
 export async function publicarTarea(

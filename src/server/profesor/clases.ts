@@ -1,6 +1,7 @@
 import { consultar } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import type { OrigenClase } from "@/lib/clases";
+import { urlDeAvatar } from "@/lib/supabase/almacen";
 
 /**
  * Las clases del docente en una sola lista: las de Global Effect 360 y las
@@ -22,6 +23,7 @@ export type ClaseDelDocente = {
   periodo_id: string | null;
   horario: string | null;
   aula: string | null;
+  portada_url: string | null;
   estudiantes: number;
   /** Entregas en estado entregado/tarde: lo que espera nota. */
   sin_calificar: number;
@@ -30,10 +32,11 @@ export type ClaseDelDocente = {
 };
 
 export async function clasesDelDocente(docenteId: string | null): Promise<ClaseDelDocente[]> {
-  return consultar<ClaseDelDocente>(
+  const filas = await consultar<ClaseDelDocente>(
     `SELECT * FROM (
        SELECT 'g360' AS origen, m.id, m.nombre, m.codigo,
               pv.nombre AS periodo, pv.id AS periodo_id, m.horario, m.aula,
+              m.portada_url,
               (SELECT count(*)::int FROM inscripcion_360 i
                 WHERE i.materia_id = m.id AND i.estado IN ('prematriculada', 'cursando')) AS estudiantes,
               (SELECT count(*)::int FROM entrega_estudiante d
@@ -52,6 +55,7 @@ export async function clasesDelDocente(docenteId: string | null): Promise<ClaseD
        UNION ALL
        SELECT 'universidad', m.id, m.nombre, m.codigo,
               p.nombre, p.id, m.horario, m.aula,
+              m.portada_url,
               (SELECT count(*)::int FROM inscripcion i
                 WHERE i.materia_id = m.id AND i.estado <> 'retirada'),
               (SELECT count(*)::int FROM entrega_estudiante d
@@ -67,6 +71,10 @@ export async function clasesDelDocente(docenteId: string | null): Promise<ClaseD
      ORDER BY vigente DESC, sin_calificar DESC, orden, nombre`,
     [docenteId],
   );
+  return filas.map((fila) => ({
+    ...fila,
+    portada_url: urlDeAvatar(fila.portada_url),
+  }));
 }
 
 /** Una clase concreta, o `null` si no es de este docente (o no existe). */

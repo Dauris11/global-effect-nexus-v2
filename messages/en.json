@@ -2619,6 +2619,15 @@
       "eyebrow": "My performance",
       "title": "Grades",
       "description": "Your grades by term, with the letter breakdown. The average above is cumulative: it covers your whole record.",
+      "progressTab": "Grade progress",
+      "finalTab": "Final grades",
+      "progressTitle": "Grade progress by module",
+      "progressHint": "Breakdown of evaluations, practical work, midterms, and exams graded per course.",
+      "progressEmpty": "No evaluations recorded in your active modules yet.",
+      "accumulatedAvg": "Partial average",
+      "gradedItemsCount": "{graded} of {total} graded",
+      "pendingGrade": "Pending",
+      "finalTitle": "Published final grades",
       "stats": {
         "evaluations": "Evaluations"
       },
@@ -9647,7 +9656,10 @@
       "nextSession": "Next session: {fecha}",
       "noSession": "No session scheduled",
       "toGrade": "{n} to grade",
-      "upToDate": "Up to date"
+      "upToDate": "Up to date",
+      "changeCover": "Change cover",
+      "uploadingCover": "Uploading…",
+      "coverError": "Use a PNG, JPG or WebP image up to 2 MB."
     },
     "tabs": {
       "students": "Students",

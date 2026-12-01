@@ -1,5 +1,6 @@
 import { consultar } from "@/lib/db";
 import type { OrigenClase } from "@/lib/clases";
+import { urlDeAvatar } from "@/lib/supabase/almacen";
 
 /**
  * Las clases del estudiante, sacadas de sus MATRÍCULAS y no de sus tareas: una
@@ -21,21 +22,22 @@ export type ClaseDelEstudiante = {
   periodo_id: string | null;
   horario: string | null;
   aula: string | null;
+  portada_url: string | null;
 };
 
-const COLUMNAS_CLASE = `nombre, codigo, docente, periodo, periodo_id, horario, aula`;
+const COLUMNAS_CLASE = `nombre, codigo, docente, periodo, periodo_id, horario, aula, portada_url`;
 
 export async function clasesDelEstudiante(
   estudianteId: string | null,
 ): Promise<ClaseDelEstudiante[]> {
   if (!estudianteId) return [];
 
-  return consultar<ClaseDelEstudiante>(
+  const filas = await consultar<ClaseDelEstudiante>(
     `SELECT origen, id, ${COLUMNAS_CLASE}
        FROM (
          SELECT 'universidad' AS origen, m.id, m.nombre, m.codigo,
                 m.profesor_nombre AS docente, p.nombre AS periodo,
-                p.id AS periodo_id, m.horario, m.aula,
+                p.id AS periodo_id, m.horario, m.aula, m.portada_url,
                 p.fecha_inicio
            FROM inscripcion i
            JOIN materia m ON m.id = i.materia_id
@@ -43,7 +45,7 @@ export async function clasesDelEstudiante(
           WHERE i.estudiante_id = $1 AND i.estado = 'activa'
          UNION ALL
          SELECT 'g360', m.id, m.nombre, m.codigo,
-                d.nombre, p.nombre, p.id, NULL, NULL, p.fecha_inicio
+                d.nombre, p.nombre, p.id, NULL, NULL, m.portada_url, p.fecha_inicio
            FROM inscripcion_360 i
            JOIN materia_360 m ON m.id = i.materia_id
            JOIN periodo p ON p.id = i.periodo_id
@@ -53,6 +55,10 @@ export async function clasesDelEstudiante(
       ORDER BY (origen = 'g360') DESC, fecha_inicio DESC NULLS LAST, nombre`,
     [estudianteId],
   );
+  return filas.map((fila) => ({
+    ...fila,
+    portada_url: urlDeAvatar(fila.portada_url),
+  }));
 }
 
 /**

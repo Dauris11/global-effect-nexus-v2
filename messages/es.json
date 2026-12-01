@@ -2619,6 +2619,15 @@
       "eyebrow": "Mi rendimiento",
       "title": "Calificaciones",
       "description": "Tus notas por período, con la distribución por letra. El índice de arriba es acumulado: cuenta todo tu historial.",
+      "progressTab": "Progreso de la calificación",
+      "finalTab": "Calificación final",
+      "progressTitle": "Progreso de calificaciones por módulo",
+      "progressHint": "Desglose de evaluaciones, trabajos prácticos, parciales y exámenes calificados en cada materia.",
+      "progressEmpty": "Aún no hay evaluaciones registradas en tus módulos activos.",
+      "accumulatedAvg": "Promedio parcial",
+      "gradedItemsCount": "{graded} de {total} calificadas",
+      "pendingGrade": "Pendiente",
+      "finalTitle": "Calificación final publicada",
       "stats": {
         "evaluations": "Evaluaciones"
       },
@@ -9647,7 +9656,10 @@
       "nextSession": "Próxima sesión: {fecha}",
       "noSession": "Sin sesión programada",
       "toGrade": "{n} por calificar",
-      "upToDate": "Al día"
+      "upToDate": "Al día",
+      "changeCover": "Cambiar portada",
+      "uploadingCover": "Subiendo…",
+      "coverError": "Usa una imagen PNG, JPG o WebP de hasta 2 MB."
     },
     "tabs": {
       "students": "Estudiantes",
