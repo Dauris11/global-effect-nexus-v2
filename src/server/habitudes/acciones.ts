@@ -11,6 +11,7 @@ import {
 } from "@/lib/rbac";
 import { MAXIMO_MATERIAL, subirMaterial } from "@/lib/supabase/almacen";
 import { vistaPreviaDeArchivo } from "@/server/habitudes/vista-previa";
+import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { fechaHoyRD } from "@/lib/transporte";
 
 export type AccionHabitudesResultado = {
@@ -258,6 +259,16 @@ export async function auditarVisitaHabitudesAction(
     );
 
     if (!fila) return { ok: false, mensaje: "La visita ya estaba auditada o no existe." };
+
+    if (fila.facilitador_id !== usuario.id) {
+      await notificarUsuario({
+        usuarioId: fila.facilitador_id,
+        titulo: "Visita de Habitudes auditada",
+        mensaje: "La dirección revisó y auditó tu evidencia de visita al liceo.",
+        tipo: "aviso",
+        enlace: "/habitudes/evidencias",
+      }).catch(() => {});
+    }
 
     await registrar({
       usuarioId: usuario.id,

@@ -6,6 +6,7 @@ import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import { consultar, consultarUna } from "@/lib/db";
 import { esRol, usuarioTienePermiso } from "@/lib/rbac";
+import { despacharColaCorreo } from "@/server/compartidos/notificaciones";
 
 /**
  * Marcar avisos como leídos.
@@ -107,6 +108,7 @@ export async function enviarAviso(
   const titulo = String(datos.get("titulo") ?? "").trim().slice(0, 120);
   const mensaje = String(datos.get("mensaje") ?? "").trim().slice(0, 500);
   const audiencia = String(datos.get("audiencia") ?? "personal");
+  const enviarCorreo = datos.get("enviarCorreo") === "1";
 
   if (!titulo || !mensaje) return { estado: "vacio" };
 
@@ -117,25 +119,30 @@ export async function enviarAviso(
   if (audiencia !== "personal" && !(rol && esRol(rol))) return { estado: "vacio" };
 
   try {
+    const tipo = enviarCorreo ? "aviso" : "info";
     const filas = await consultar<{ id: string }>(
       `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo)
-       SELECT u.id, $1, $2, 'info'
+       SELECT u.id, $1, $2, $5
          FROM usuario u
          JOIN rol r ON r.id = u.rol_id
         WHERE u.activo
           AND u.id <> $3
           AND (($4::text IS NULL AND r.nombre NOT IN ('estudiante', 'developer')) OR r.nombre = $4)
        RETURNING id`,
-      [titulo, mensaje, usuario.id, rol],
+      [titulo, mensaje, usuario.id, rol, tipo],
     );
 
     if (filas.length === 0) return { estado: "sin_destinatarios" };
+
+    if (enviarCorreo) {
+      await despacharColaCorreo(Math.max(25, filas.length + 5));
+    }
 
     await registrar({
       usuarioId: usuario.id,
       accion: "aviso.enviado",
       entidad: "notificacion",
-      datos: { audiencia, destinatarios: filas.length, titulo },
+      datos: { audiencia, destinatarios: filas.length, titulo, enviarCorreo },
     });
 
     revalidatePath("/[locale]", "layout");

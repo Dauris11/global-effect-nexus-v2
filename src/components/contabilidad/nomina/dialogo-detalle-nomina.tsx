@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { FileText, Download, CheckCircle2, DollarSign, Loader2, X } from "lucide-react";
+import { FileText, Download, CheckCircle2, DollarSign, Loader2, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,6 +20,7 @@ import {
   pagarNomina,
   obtenerDetalleNominaAccion,
   generarTxtTssAccion,
+  reenviarVolantesNominaAccion,
 } from "@/server/contabilidad/nomina/acciones";
 
 export function DialogoDetalleNomina({
@@ -40,6 +41,7 @@ export function DialogoDetalleNomina({
     cuentasBanco[0]?.id || "",
   );
   const [error, setError] = useState<string | null>(null);
+  const [avisoVolantes, setAvisoVolantes] = useState<string | null>(null);
 
   const cargarDetalle = async () => {
     setCargando(true);
@@ -88,11 +90,26 @@ export function DialogoDetalleNomina({
     if (!cuentaBancoSeleccionada) return;
     setProcesandoAccion(true);
     setError(null);
+    setAvisoVolantes(null);
     try {
       await pagarNomina(nominaId, cuentaBancoSeleccionada);
       await cargarDetalle();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error al pagar nómina");
+    } finally {
+      setProcesandoAccion(false);
+    }
+  };
+
+  const handleEnviarVolantes = async () => {
+    setProcesandoAccion(true);
+    setError(null);
+    setAvisoVolantes(null);
+    try {
+      const res = await reenviarVolantesNominaAccion(nominaId);
+      setAvisoVolantes(t("volantesEnviados", { enviados: res.enviados }));
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Error al enviar volantes");
     } finally {
       setProcesandoAccion(false);
     }
@@ -137,6 +154,12 @@ export function DialogoDetalleNomina({
         {error && (
           <div className="rounded-md bg-destructive/10 p-3 text-xs text-destructive dark:bg-destructive/20">
             {error}
+          </div>
+        )}
+
+        {avisoVolantes && (
+          <div className="rounded-md border border-linea bg-muted p-3 text-xs font-medium text-tinta">
+            {avisoVolantes}
           </div>
         )}
 
@@ -289,7 +312,23 @@ export function DialogoDetalleNomina({
             {t("descargarTss")}
           </Button>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {nomina?.estado === "pagada" && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleEnviarVolantes}
+                disabled={procesandoAccion}
+                size="sm"
+              >
+                {procesandoAccion ? (
+                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Mail className="mr-1.5 h-3.5 w-3.5" />
+                )}
+                {t("enviarVolantes")}
+              </Button>
+            )}
             {nomina?.estado === "borrador" && (
               <Button
                 type="button"

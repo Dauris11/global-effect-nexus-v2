@@ -113,6 +113,17 @@ function FormularioAviso({ alTerminar }: { alTerminar: () => void }) {
         <Textarea id="aviso-mensaje" name="mensaje" maxLength={500} rows={4} required />
       </div>
 
+      <label className="flex cursor-pointer items-center gap-2 text-sm text-tinta-2">
+        <input
+          type="checkbox"
+          name="enviarCorreo"
+          value="1"
+          defaultChecked
+          className="border-linea-fuerte accent-marca-600 size-4 rounded"
+        />
+        <span>{t("sendEmail")}</span>
+      </label>
+
       {estado.estado !== "inicial" && (
         <p role="alert" className="flex items-center gap-1.5 text-sm font-medium text-status-danger-fg">
           <AlertCircle className="size-4" aria-hidden />

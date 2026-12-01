@@ -25,23 +25,37 @@ export function EstablecerClave() {
   const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
-    const parametros = new URLSearchParams(window.location.hash.slice(1));
-    const acceso = parametros.get("access_token");
-    const refresco = parametros.get("refresh_token");
+    let vivo = true;
 
-    if (!acceso || !refresco) {
-      void Promise.resolve().then(() => setListo("no"));
+    async function activar() {
+      const supabase = crearClienteNavegador();
+      const query = new URLSearchParams(window.location.search);
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      const codigo = query.get("code");
+      const acceso = hash.get("access_token");
+      const refresco = hash.get("refresh_token");
 
-      return;
-    }
+      if (codigo) {
+        await supabase.auth.exchangeCodeForSession(codigo).catch(() => null);
+      } else if (acceso && refresco) {
+        await supabase.auth.setSession({ access_token: acceso, refresh_token: refresco }).catch(() => null);
+      }
 
-    void crearClienteNavegador()
-      .auth.setSession({ access_token: acceso, refresh_token: refresco })
-      .then(({ error: e }) => {
+      if (codigo || acceso) {
         // Se borra la dirección: la sesión no debe quedar a la vista ni en el historial.
         window.history.replaceState(null, "", window.location.pathname);
-        setListo(e ? "no" : "si");
-      });
+      }
+
+      const { data } = await supabase.auth.getSession();
+
+      if (vivo) setListo(data.session ? "si" : "no");
+    }
+
+    void activar();
+
+    return () => {
+      vivo = false;
+    };
   }, []);
 
   const guardar = async (e: React.FormEvent) => {

@@ -19,6 +19,7 @@ import {
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { armarCorreoBienvenida, origenDelSitio, urlConIdioma } from "@/lib/correos-plantillas";
 import { crearIdentidad, enlaceParaEstablecerClave } from "@/lib/supabase/admin";
 import { borrarDocumento, subirAvatar } from "@/lib/supabase/almacen";
 import { encolarCorreo, notificarUsuario } from "@/server/compartidos/notificaciones";
@@ -1176,7 +1177,7 @@ export async function crearCuentaEInvitar(_previo: EstadoInvitacion, datos: Form
 
   const correo = e.email.trim().toLowerCase();
   const cabeceras = await headers();
-  const origen = process.env.NEXT_PUBLIC_SITE_URL ?? `${cabeceras.get("x-forwarded-proto") ?? "https"}://${cabeceras.get("host")}`;
+  const origen = origenDelSitio(cabeceras);
 
   try {
     const creado = await consultarUna<{ id: string }>(
@@ -1199,15 +1200,25 @@ export async function crearCuentaEInvitar(_previo: EstadoInvitacion, datos: Form
     await consultarUna(`UPDATE usuario SET auth_user_id = $2 WHERE id = $1 RETURNING id`, [creado.id, identidad.id]);
     await consultarUna(`UPDATE estudiante SET usuario_id = $2 WHERE id = $1 RETURNING id`, [id, creado.id]);
 
-    const enlace = await enlaceParaEstablecerClave(correo, `${origen}/establecer-clave`);
+    const enlace = await enlaceParaEstablecerClave(correo, urlConIdioma("/establecer-clave", "es", origen));
 
     if (!enlace) return { estado: "error" };
 
+    const plantilla = armarCorreoBienvenida({
+      nombre: e.nombre,
+      correo,
+      enlaceAcceso: urlConIdioma("/login", "es", origen),
+      enlaceClave: enlace,
+      esEstudiante: true,
+      idioma: "es",
+    });
+
     await encolarCorreo({
       destinatario: correo,
-      asunto: "Te damos la bienvenida al Portal GlobalEffect",
-      cuerpoHtml: `<p>Hola ${e.nombre.replace(/[<>&]/g, "")},</p><p>La Fundación Global Effect creó tu acceso al portal del estudiante. Para entrar, elige tu contraseña con este botón:</p><p><a href="${enlace}" style="background:#2096BA;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;display:inline-block">Elegir mi contraseña</a></p><p>Si el botón no funciona, copia este enlace en tu navegador:<br>${enlace}</p><p>Si no esperabas este correo, puedes ignorarlo.</p>`,
-      cuerpoTexto: `Hola ${e.nombre}, la Fundación Global Effect creó tu acceso al portal del estudiante. Elige tu contraseña aquí: ${enlace}`,
+      asunto: plantilla.asunto,
+      cuerpoHtml: plantilla.html,
+      cuerpoTexto: plantilla.texto,
+      tipo: "bienvenida",
     });
 
     await registrar({ usuarioId: usuario.id, accion: "cuenta.invitada", entidad: "estudiante", entidadId: id, datos: { correo } });

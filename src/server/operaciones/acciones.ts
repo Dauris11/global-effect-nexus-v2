@@ -8,6 +8,7 @@ import { consultarUna, enTransaccion } from "@/lib/db";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 
 /**
  * Operaciones: crear tareas, moverlas por el tablero y gestionar proyectos.
@@ -550,6 +551,7 @@ export async function moverActividad(
  * refrescan, el usuario la crea y no la ve donde la va a buscar.
  */
 function refrescar() {
+  programarDespachoCorreo();
   revalidatePath("/[locale]/bandeja", "page");
   revalidatePath("/[locale]/administrativo/proyectos", "page");
   revalidatePath("/[locale]/administrativo/proyectos/[id]", "page");

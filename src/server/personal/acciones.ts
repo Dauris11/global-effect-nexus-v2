@@ -2,13 +2,22 @@
 
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
+import {
+  armarCorreoBienvenida,
+  armarCorreoReinicioAcceso,
+  origenDelSitio,
+  urlConIdioma,
+} from "@/lib/correos-plantillas";
 import { consultarUna } from "@/lib/db";
 import { esRol, ROLES_ASIGNABLES } from "@/lib/rbac";
 import { rolesAsignablesPor, validarCambioDeCuenta, type CambioDeCuenta, type ErrorAsignacionRol } from "@/lib/roles";
-import { crearIdentidad, reiniciarContrasena } from "@/lib/supabase/admin";
+import { crearIdentidad, enlaceParaEstablecerClave, reiniciarContrasena } from "@/lib/supabase/admin";
+import { encolarCorreo } from "@/server/compartidos/notificaciones";
 
 /**
  * Gestión de cuentas del equipo. Solo `usuarios.administrar`, que en la base lo
@@ -175,6 +184,34 @@ export async function crearCuenta(
       // la credencial, no.
       datos: { email, rol },
     });
+
+    // Envío de bienvenida en segundo plano (un fallo de correo nunca revierte la cuenta).
+    try {
+      const cabeceras = await headers();
+      const origen = origenDelSitio(cabeceras);
+      const tRoles = await getTranslations({ locale: "es", namespace: "roles" });
+      const enlaceClave = await enlaceParaEstablecerClave(
+        email,
+        urlConIdioma("/establecer-clave", "es", origen),
+      ).catch(() => null);
+      const correo = armarCorreoBienvenida({
+        nombre,
+        correo: email,
+        rolEtiqueta: tRoles(rol),
+        enlaceAcceso: urlConIdioma("/login", "es", origen),
+        enlaceClave,
+        idioma: "es",
+      });
+      await encolarCorreo({
+        destinatario: email,
+        asunto: correo.asunto,
+        cuerpoHtml: correo.html,
+        cuerpoTexto: correo.texto,
+        tipo: "bienvenida",
+      });
+    } catch (errCorreo) {
+      console.error("[personal] no se pudo encolar bienvenida", errCorreo);
+    }
   } catch (error) {
     console.error("[personal] no se pudo crear la cuenta", error);
     return { estado: "error" };
@@ -298,10 +335,8 @@ export async function alternarCuenta(
 }
 
 /**
- * Genera una contraseña temporal nueva para una cuenta que ya existe.
- *
- * Es la salida cuando alguien pierde su acceso y el correo de recuperación no
- * funciona —hoy no funciona: el proyecto no tiene proveedor de correo válido—.
+ * Genera una contraseña temporal nueva para una cuenta que ya existe y envía
+ * además un enlace de un solo uso por correo para que el usuario elija la suya.
  */
 export async function reiniciarAcceso(
   _previo: EstadoCuenta,
@@ -318,8 +353,13 @@ export async function reiniciarAcceso(
 
   if (regla.error) return { estado: regla.error };
 
-  const cuenta = await consultarUna<{ auth_user_id: string | null; email: string }>(
-    `SELECT auth_user_id, email::text AS email FROM usuario WHERE id = $1`,
+  const cuenta = await consultarUna<{
+    auth_user_id: string | null;
+    email: string;
+    nombre: string;
+    idioma: string;
+  }>(
+    `SELECT auth_user_id, email::text AS email, nombre, idioma FROM usuario WHERE id = $1`,
     [id],
   );
 
@@ -329,6 +369,33 @@ export async function reiniciarAcceso(
 
   if (!(await reiniciarContrasena(cuenta.auth_user_id, contrasena))) {
     return { estado: "error" };
+  }
+
+  try {
+    const cabeceras = await headers();
+    const origen = origenDelSitio(cabeceras);
+    const idioma = cuenta.idioma === "en" ? "en" : "es";
+    const enlace = await enlaceParaEstablecerClave(
+      cuenta.email,
+      urlConIdioma("/recuperar/nueva", idioma, origen),
+    ).catch(() => null);
+
+    if (enlace) {
+      const correo = armarCorreoReinicioAcceso({
+        nombre: cuenta.nombre,
+        enlace,
+        idioma,
+      });
+      await encolarCorreo({
+        destinatario: cuenta.email,
+        asunto: correo.asunto,
+        cuerpoHtml: correo.html,
+        cuerpoTexto: correo.texto,
+        tipo: "reinicio_acceso",
+      });
+    }
+  } catch (errCorreo) {
+    console.error("[personal] no se pudo encolar reinicio de acceso", errCorreo);
   }
 
   await registrar({

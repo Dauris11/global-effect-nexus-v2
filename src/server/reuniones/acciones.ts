@@ -14,6 +14,7 @@ import type {
   TipoReunion,
 } from "@/lib/reuniones";
 import { generarEnlaceSalaVirtual } from "@/lib/reuniones-sala";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 
 export type CodigoErrorReunion =
   | "no_permitido"
@@ -207,6 +208,7 @@ export async function agendarReunionAction(
     revalidatePath("/[locale]/(portal)/reuniones", "page");
     revalidatePath("/[locale]/(portal)/calendario", "page");
     revalidatePath("/[locale]/(portal)/portal/estudiante/calendario", "page");
+    programarDespachoCorreo();
 
     return {
       exito: true,
@@ -296,6 +298,7 @@ export async function guardarMinutaReunionAction(
 
     revalidatePath("/[locale]/(portal)/reuniones", "page");
     revalidatePath("/[locale]/(portal)/calendario", "page");
+    programarDespachoCorreo();
 
     return {
       exito: true,
@@ -364,6 +367,7 @@ export async function actualizarReunionAction(
 
     revalidatePath("/[locale]/(portal)/reuniones", "page");
     revalidatePath("/[locale]/(portal)/calendario", "page");
+    programarDespachoCorreo();
 
     return {
       exito: true,
@@ -449,6 +453,7 @@ export async function cancelarReunionAction(
 
     revalidatePath("/[locale]/(portal)/reuniones", "page");
     revalidatePath("/[locale]/(portal)/calendario", "page");
+    programarDespachoCorreo();
 
     return {
       exito: true,
@@ -530,6 +535,7 @@ export async function cambiarEstadoLlamadaAction(
     revalidatePath("/[locale]/reuniones", "page");
     revalidatePath("/[locale]/portal/estudiante", "page");
     revalidatePath("/[locale]/portal/profesor", "page");
+    programarDespachoCorreo();
 
     return { exito: true, reunionId };
   } catch (error) {

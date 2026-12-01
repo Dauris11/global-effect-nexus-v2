@@ -1,10 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { enTransaccion, enTransaccionComo, consultarUna, consultar } from "@/lib/db";
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
+import {
+  armarCorreoVolanteNomina,
+  origenDelSitio,
+  urlConIdioma,
+  type IdiomaCorreo,
+} from "@/lib/correos-plantillas";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import { contextoDe } from "@/server/contabilidad/sesion";
+import { despacharColaCorreo, encolarCorreo } from "@/server/compartidos/notificaciones";
 import {
   construirLineasPorCodigo,
   ErrorCodigosTransaccion,
@@ -493,11 +501,32 @@ export async function aprobarNomina(nominaId: string): Promise<{ asientoId: null
       [nominaId, usuario.id],
     );
 
-    return { asientoId: null };
+    return { asientoId: null as null, codigo: nom.codigo };
   });
 
+  // Avisa al equipo contable y dirección para proceder con el desembolso.
+  try {
+    await consultar(
+      `INSERT INTO public.notificacion (usuario_id, titulo, mensaje, tipo, enlace)
+       SELECT u.id, $2, $3, 'nomina', '/contabilidad/nomina'
+         FROM public.usuario u
+         JOIN public.permiso p ON p.codigo = 'contabilidad.aprobar'
+        WHERE u.activo
+          AND u.id <> $1
+          AND coalesce(
+                (SELECT up.concedido FROM public.usuario_permiso up
+                  WHERE up.usuario_id = u.id AND up.permiso_id = p.id),
+                EXISTS (SELECT 1 FROM public.rol_permiso rp
+                         WHERE rp.rol_id = u.rol_id AND rp.permiso_id = p.id))`,
+      [usuario.id, `Nómina aprobada · ${res.codigo}`, `La corrida ${res.codigo} fue aprobada y está lista para pago.`],
+    );
+    await despacharColaCorreo();
+  } catch (errAviso) {
+    console.error("[nomina] no se pudo notificar aprobación", errAviso);
+  }
+
   revalidatePath("/contabilidad/nomina");
-  return res;
+  return { asientoId: res.asientoId };
 }
 
 /**
@@ -562,6 +591,13 @@ export async function pagarNomina(
 
     return { asientoPagoId };
   });
+
+  // Envío de volantes de pago por correo tras confirmar el pago contable.
+  try {
+    await enviarVolantesNomina(nominaId);
+  } catch (errCorreo) {
+    console.error("[nomina] no se pudieron encolar volantes de pago", errCorreo);
+  }
 
   revalidatePath("/contabilidad/nomina");
   return res;
@@ -629,4 +665,184 @@ export async function previsualizarAsientoNominaAccion(nominaId: string, cuentaB
       lineasExtra: [{ cuenta_id: cuentaBancoId, debe: 0, haber: neto, descripcion: descripcionDesembolso(nom.codigo) }],
     });
   });
+}
+
+function etiquetaPeriodoNomina(
+  periodoTipo: string,
+  mes: number,
+  anio: number,
+  idioma: IdiomaCorreo,
+): string {
+  const mapaEs: Record<string, string> = {
+    mensual: "Mensual",
+    primera_quincena: "Primera quincena",
+    segunda_quincena: "Segunda quincena",
+    regalia_pascual: "Regalía pascual",
+    liquidacion: "Liquidación",
+  };
+  const mapaEn: Record<string, string> = {
+    mensual: "Monthly",
+    primera_quincena: "First fortnight",
+    segunda_quincena: "Second fortnight",
+    regalia_pascual: "Christmas bonus",
+    liquidacion: "Severance",
+  };
+  const etiqueta = (idioma === "en" ? mapaEn : mapaEs)[periodoTipo] ?? periodoTipo;
+  return `${etiqueta} · ${String(mes).padStart(2, "0")}/${anio}`;
+}
+
+/**
+ * Envía los volantes de pago por correo (y aviso interno en el portal) a cada
+ * colaborador de una corrida de nómina pagada.
+ */
+async function enviarVolantesNomina(
+  nominaId: string,
+): Promise<{ enviados: number; sinCorreo: number }> {
+  const filas = await consultar<{
+    codigo: string;
+    anio: number;
+    mes: number;
+    periodo_tipo: string;
+    fecha_corte: string;
+    fecha_pago: string;
+    empleado_nombre: string;
+    codigo_empleado: string;
+    cargo: string;
+    departamento: string;
+    banco_nombre: string | null;
+    banco_cuenta: string | null;
+    usuario_id: string | null;
+    usuario_idioma: string | null;
+    correo_destino: string | null;
+    salario_base: string;
+    total_devengado: string;
+    deduccion_afp: string;
+    deduccion_sfs: string;
+    deduccion_isr: string;
+    otras_deducciones: string;
+    total_deducciones: string;
+    neto_a_pagar: string;
+  }>(
+    `SELECT n.codigo,
+            n.anio,
+            n.mes,
+            n.periodo_tipo,
+            to_char(n.fecha_corte, 'DD/MM/YYYY') AS fecha_corte,
+            to_char(n.fecha_pago, 'DD/MM/YYYY') AS fecha_pago,
+            t.nombre_razon_social AS empleado_nombre,
+            e.codigo_empleado,
+            e.cargo,
+            e.departamento,
+            e.banco_nombre,
+            e.banco_cuenta,
+            e.usuario_id,
+            u.idioma AS usuario_idioma,
+            coalesce(nullif(trim(u.email::text), ''), nullif(trim(t.email::text), '')) AS correo_destino,
+            l.salario_base::text AS salario_base,
+            l.total_devengado::text AS total_devengado,
+            l.deduccion_afp::text AS deduccion_afp,
+            l.deduccion_sfs::text AS deduccion_sfs,
+            l.deduccion_isr::text AS deduccion_isr,
+            l.otras_deducciones::text AS otras_deducciones,
+            l.total_deducciones::text AS total_deducciones,
+            l.neto_a_pagar::text AS neto_a_pagar
+       FROM contabilidad.nomina n
+       JOIN contabilidad.nomina_linea l ON l.nomina_id = n.id
+       JOIN contabilidad.empleado e ON e.id = l.empleado_id
+       JOIN contabilidad.tercero t ON t.id = e.tercero_id
+  LEFT JOIN public.usuario u ON u.id = e.usuario_id AND u.activo
+      WHERE n.id = $1`,
+    [nominaId],
+  );
+
+  if (filas.length === 0) return { enviados: 0, sinCorreo: 0 };
+
+  const cabeceras = await headers().catch(() => null);
+  const origen = origenDelSitio(cabeceras);
+  let enviados = 0;
+  let sinCorreo = 0;
+
+  for (const f of filas) {
+    const idioma: IdiomaCorreo = f.usuario_idioma === "en" ? "en" : "es";
+
+    if (f.usuario_id) {
+      // Aviso interno 'info' (no dispara segundo correo genérico: abajo va el volante detallado).
+      await consultarUna(
+        `INSERT INTO public.notificacion (usuario_id, titulo, mensaje, tipo, enlace)
+         VALUES ($1, $2, $3, 'info', '/inicio')
+         RETURNING id`,
+        [
+          f.usuario_id,
+          `Volante disponible · ${f.codigo}`,
+          `Pago acreditado el ${f.fecha_pago}: RD$ ${Number(f.neto_a_pagar).toLocaleString("es-DO", { minimumFractionDigits: 2 })}`,
+        ],
+      ).catch(() => null);
+    }
+
+    if (!f.correo_destino || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.correo_destino)) {
+      sinCorreo++;
+      continue;
+    }
+
+    const ultimos = f.banco_cuenta && f.banco_cuenta.trim().length >= 4
+      ? f.banco_cuenta.trim().slice(-4)
+      : null;
+
+    const correo = armarCorreoVolanteNomina({
+      empleadoNombre: f.empleado_nombre,
+      codigoEmpleado: f.codigo_empleado,
+      cargo: f.cargo,
+      departamento: f.departamento,
+      nominaCodigo: f.codigo,
+      periodoLabel: etiquetaPeriodoNomina(f.periodo_tipo, f.mes, f.anio, idioma),
+      fechaCorte: f.fecha_corte,
+      fechaPago: f.fecha_pago,
+      salarioBase: Number(f.salario_base),
+      totalDevengado: Number(f.total_devengado),
+      afp: Number(f.deduccion_afp),
+      sfs: Number(f.deduccion_sfs),
+      isr: Number(f.deduccion_isr),
+      otrasDeducciones: Number(f.otras_deducciones),
+      totalDeducciones: Number(f.total_deducciones),
+      netoPagar: Number(f.neto_a_pagar),
+      bancoNombre: f.banco_nombre,
+      ultimosDigitosCuenta: ultimos,
+      enlacePortal: urlConIdioma("/inicio", idioma, origen),
+      idioma,
+    });
+
+    await encolarCorreo({
+      destinatario: f.correo_destino,
+      asunto: correo.asunto,
+      cuerpoHtml: correo.html,
+      cuerpoTexto: correo.texto,
+      tipo: "nomina",
+      inmediato: false,
+    });
+    enviados++;
+  }
+
+  if (enviados > 0) {
+    await despacharColaCorreo(Math.max(25, enviados + 5));
+  }
+
+  return { enviados, sinCorreo };
+}
+
+/** Reenvía manualmente los volantes de pago de una corrida ya pagada. */
+export async function reenviarVolantesNominaAccion(
+  nominaId: string,
+): Promise<{ enviados: number; sinCorreo: number }> {
+  await requerirPermiso("contabilidad.nomina");
+
+  const nom = await consultarUna<{ estado: string }>(
+    `SELECT estado FROM contabilidad.nomina WHERE id = $1`,
+    [nominaId],
+  );
+  if (!nom) throw new Error("Nómina no encontrada.");
+  if (nom.estado !== "pagada") {
+    throw new Error("Solo se pueden enviar volantes de nóminas pagadas.");
+  }
+
+  return enviarVolantesNomina(nominaId);
 }

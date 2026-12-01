@@ -6,6 +6,7 @@ import { registrar } from "@/lib/auditoria";
 import { requerirUsuario, type UsuarioSesion } from "@/lib/auth";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import {
   ESTADOS_TAREA_COLABORADOR,
   PRIORIDADES_TAREA,
@@ -345,6 +346,7 @@ export async function guardarEquipoProyecto(datos: FormData): Promise<ResultadoT
 }
 
 function refrescar() {
+  programarDespachoCorreo();
   revalidatePath("/[locale]/bandeja", "page");
   revalidatePath("/[locale]/administrativo/proyectos", "page");
   revalidatePath("/[locale]/calendario", "page");

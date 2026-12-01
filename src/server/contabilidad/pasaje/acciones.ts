@@ -10,6 +10,7 @@ import { esUuid, type Moneda } from "@/lib/contabilidad/formato";
 import { enTransaccion, enTransaccionComo } from "@/lib/db";
 import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import type { DesgloseDenominacion } from "@/server/contabilidad/cajas/consultas";
 import { contextoDe } from "@/server/contabilidad/sesion";
 
@@ -41,6 +42,7 @@ class ErrorOperacionPasaje extends Error {
 }
 
 function refrescarRutas(): void {
+  programarDespachoCorreo();
   revalidatePath("/[locale]/contabilidad/pasaje", "page");
   revalidatePath("/[locale]/contabilidad/cajas", "layout");
   revalidatePath("/[locale]/contabilidad/bancos", "layout");

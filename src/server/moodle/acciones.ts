@@ -7,6 +7,7 @@ import { requerirRol, requerirUsuario } from "@/lib/auth";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_ENTREGA, subirEntrega } from "@/lib/supabase/almacen";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 
 export type ResultadoMoodle = {
@@ -232,6 +233,8 @@ export async function entregarTareaMoodleAction(
       datos: { titulo: asignacion.titulo, conArchivo: hayArchivo, conTexto: Boolean(texto), estado: estadoFinal },
     });
 
+    programarDespachoCorreo();
+
     // Con el segmento `[locale]`: "/portal/..." a secas no coincide con
     // ninguna ruta y no refrescaba nada. La bandeja del docente es clases-360.
     revalidatePath("/[locale]/portal/estudiante/tareas", "page");
@@ -376,6 +379,8 @@ export async function calificarEntregaMoodleAction(
       entidadId: entregaId,
       datos: { calificacion, tieneFeedback: !!comentarioProfesor },
     });
+
+    programarDespachoCorreo();
 
     revalidatePath("/[locale]/portal/profesor", "page");
     revalidatePath("/[locale]/portal/profesor/materias", "page");

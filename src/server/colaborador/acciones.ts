@@ -16,6 +16,7 @@ import {
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import {
   ESTADOS_RENDICION,
   ESTADOS_TAREA_COLABORADOR,
@@ -486,7 +487,7 @@ export async function revisarRendicionGastoAction(
       if (fila.empleado_id !== usuario.id) {
         await cliente.query(
           `INSERT INTO public.notificacion (usuario_id, titulo, mensaje, tipo, enlace)
-           SELECT u.id, $2, $3, 'info', '/administrativo/rendiciones'
+           SELECT u.id, $2, $3, 'rendicion', '/administrativo/rendiciones'
              FROM public.usuario u
             WHERE u.id = $1 AND u.activo`,
           [
@@ -532,7 +533,7 @@ async function avisarRevisoresRendicion(
 ) {
   await cliente.query(
     `INSERT INTO public.notificacion (usuario_id, titulo, mensaje, tipo, enlace)
-     SELECT u.id, $1, 'enviada', 'info', '/administrativo/rendiciones'
+     SELECT u.id, $1, 'enviada', 'rendicion', '/administrativo/rendiciones'
        FROM public.usuario u
        JOIN public.permiso p ON p.codigo = 'rendicion.revisar'
       WHERE u.activo
@@ -547,6 +548,7 @@ async function avisarRevisoresRendicion(
 }
 
 function refrescarRendiciones() {
+  programarDespachoCorreo();
   revalidatePath("/[locale]/administrativo/rendiciones", "page");
   revalidatePath("/[locale]/portal/contabilidad", "page");
   // La campana vive en el armazón.

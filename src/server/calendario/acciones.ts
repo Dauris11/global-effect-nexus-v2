@@ -8,6 +8,7 @@ import { consultarUna, enTransaccion } from "@/lib/db";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 
 /**
  * Escrituras del calendario.
@@ -377,6 +378,7 @@ function anotar(
 }
 
 function refrescar() {
+  programarDespachoCorreo();
   revalidatePath("/[locale]/calendario", "page");
   // El próximo evento sale también en el panel y en la portada pública.
   revalidatePath("/[locale]/bandeja", "page");

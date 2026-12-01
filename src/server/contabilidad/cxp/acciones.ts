@@ -8,6 +8,7 @@ import { claveDenominacion, denominacionesDe, redondear, totalContado } from "@/
 import { consultar, consultarUna, enTransaccionComo } from "@/lib/db";
 import { esFechaIso, esFormaPago, esUuid, montoValido, tasaValida, type Moneda } from "@/lib/contabilidad/formato";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import type { VistaAsiento } from "@/lib/contabilidad/vista-asiento";
 import { vistaDeAsientoContabilizado } from "@/server/contabilidad/asientos/vista";
 import type { DesgloseDenominacion } from "@/server/contabilidad/cajas/consultas";
@@ -63,6 +64,7 @@ function texto(datos: FormData, campo: string, maximo = 200): string {
 }
 
 function refrescar(): void {
+  programarDespachoCorreo();
   revalidatePath("/[locale]/contabilidad", "layout");
   revalidatePath("/[locale]/portal/contabilidad", "page");
   revalidatePath("/[locale]/contabilidad/cajas", "layout");

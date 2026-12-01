@@ -2,14 +2,14 @@
 
 import { useRef, useState } from "react";
 import { Mail } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
-import { crearClienteNavegador } from "@/lib/supabase/client";
+import { solicitarRecuperacionContrasena } from "@/server/auth/acciones";
 
 /**
  * Pide el enlace para crear una contraseña nueva.
@@ -24,6 +24,7 @@ import { crearClienteNavegador } from "@/lib/supabase/client";
  */
 export function RecuperarForm() {
   const t = useTranslations("auth");
+  const locale = useLocale();
   const [correo, setCorreo] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
@@ -50,9 +51,7 @@ export function RecuperarForm() {
     setEnviando(true);
 
     try {
-      await crearClienteNavegador().auth.resetPasswordForEmail(correo.trim(), {
-        redirectTo: `${window.location.origin}/recuperar/nueva`,
-      });
+      await solicitarRecuperacionContrasena(correo.trim(), locale);
     } catch {
       // Se ignora a propósito: ver el comentario del componente.
     }

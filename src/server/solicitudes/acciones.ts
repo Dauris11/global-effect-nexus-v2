@@ -8,6 +8,7 @@ import { requerirUsuario } from "@/lib/auth";
 import { enTransaccion, fijarContexto } from "@/lib/db";
 import { contextoDe } from "@/server/contabilidad/sesion";
 import { usuarioTienePermiso, type Permiso } from "@/lib/rbac";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { borrarDocumento, subirMaterial } from "@/lib/supabase/almacen";
 import {
   accionesPermitidas,
@@ -1041,6 +1042,7 @@ async function enlaceDelSolicitante(cliente: PoolClient, usuarioId: string) {
 class FechaPasada extends Error {}
 
 function refrescar() {
+  programarDespachoCorreo();
   revalidatePath("/[locale]/portal/estudiante/solicitudes", "page");
   revalidatePath("/[locale]/administrativo/solicitudes", "page");
   revalidatePath("/[locale]/contabilidad/cuentas-por-pagar/solicitudes", "page");

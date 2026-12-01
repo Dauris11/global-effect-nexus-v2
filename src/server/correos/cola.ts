@@ -1,31 +1,33 @@
+import { origenDelSitio } from "@/lib/correos-plantillas";
 import { consultar, consultarUna } from "@/lib/db";
 import { parametros } from "@/server/parametros/consultas";
 
 /**
- * Envío de lo que hay en `correo_cola`.
+ * Envío de lo que hay en `correo_cola` usando la API de Resend por `fetch`.
  *
- * Hasta ahora la cola solo se llenaba y nada la vaciaba. Esto la vacía con la
- * API de Resend por `fetch` (sin paquete nuevo). Sin `RESEND_API_KEY` no hace
- * nada y deja los correos pendientes: encolar nunca falla por falta de clave.
+ * Sin `RESEND_API_KEY` deja los correos pendientes en cola sin fallar, para
+ * no bloquear acciones del negocio en entornos locales sin clave.
  *
  * Cada fila se reclama con `FOR UPDATE SKIP LOCKED` y se envía con
- * `Idempotency-Key = id`: si dos procesos coinciden, o uno muere a mitad, Resend
- * no entrega dos veces el mismo correo.
+ * `Idempotency-Key = id`: si dos procesos coinciden, Resend no entrega dos
+ * veces el mismo correo.
  */
 
 const MAXIMO_INTENTOS = 5;
+const REMITENTE_RESPALDO = "Portal GlobalEffect <onboarding@resend.dev>";
 
 export type ResultadoCola = { enviados: number; fallidos: number; sinClave: boolean };
 
 export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
-  const clave = process.env.RESEND_API_KEY;
-  const desde = process.env.RESEND_FROM;
+  const clave = process.env.RESEND_API_KEY?.trim();
+  const desde = process.env.RESEND_FROM?.trim() || REMITENTE_RESPALDO;
 
-  if (!clave || clave.includes("[") || !desde) {
+  if (!clave || clave.includes("[")) {
     return { enviados: 0, fallidos: 0, sinClave: true };
   }
 
   const responder = (await parametros())["contacto.correo"];
+  const baseUrl = origenDelSitio();
 
   const filas = await consultar<{
     id: string;
@@ -33,6 +35,7 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
     asunto: string;
     cuerpo_html: string;
     cuerpo_texto: string | null;
+    adjuntos: unknown;
     intentos: number;
   }>(
     `UPDATE correo_cola
@@ -42,7 +45,7 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
                     ORDER BY created_at
                     LIMIT $2
                       FOR UPDATE SKIP LOCKED)
-      RETURNING id, destinatario, asunto, cuerpo_html, cuerpo_texto, intentos`,
+      RETURNING id, destinatario, asunto, cuerpo_html, cuerpo_texto, adjuntos, intentos`,
     [MAXIMO_INTENTOS, limite],
   );
 
@@ -50,6 +53,10 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
   let fallidos = 0;
 
   for (const fila of filas) {
+    const html = fila.cuerpo_html.replaceAll("__APP_URL__", baseUrl);
+    const texto = fila.cuerpo_texto ? fila.cuerpo_texto.replaceAll("__APP_URL__", baseUrl) : null;
+    const adjuntos = Array.isArray(fila.adjuntos) && fila.adjuntos.length > 0 ? fila.adjuntos : null;
+
     try {
       const respuesta = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -63,8 +70,9 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
           to: [fila.destinatario],
           reply_to: responder,
           subject: fila.asunto,
-          html: fila.cuerpo_html,
-          ...(fila.cuerpo_texto ? { text: fila.cuerpo_texto } : {}),
+          html,
+          ...(texto ? { text: texto } : {}),
+          ...(adjuntos ? { attachments: adjuntos } : {}),
         }),
         signal: AbortSignal.timeout(15_000),
       });

@@ -9,6 +9,7 @@ import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
 import { propuestaDeInscripcion } from "@/server/profesor/consultas";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 
 /**
  * Gestión de las clases de Global Effect 360: tareas, revisión de entregas y
@@ -378,7 +379,7 @@ export async function calificarInscripcion360(
     ) {
       await consultar(
         `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo, enlace)
-         SELECT u.id, $2, $3, 'info', '/portal/estudiante/calificaciones'
+         SELECT u.id, $2, $3, 'calificacion', '/portal/estudiante/calificaciones'
            FROM usuario u
           WHERE u.id = $1 AND u.activo`,
         [
@@ -469,6 +470,7 @@ export async function borrarAsignacion360(
 
 
 function refrescar() {
+  programarDespachoCorreo();
   revalidatePath("/[locale]/academico/clases-360", "page");
   revalidatePath("/[locale]/portal/profesor", "page");
   revalidatePath("/[locale]/portal/profesor/materias", "page");

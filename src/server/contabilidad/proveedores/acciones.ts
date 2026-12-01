@@ -5,6 +5,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { consultarUna, enTransaccionComo } from "@/lib/db";
 import {
   esFechaIso,
@@ -93,6 +94,7 @@ function idOpcional(datos: FormData, campo: string): string | null {
 }
 
 function refrescar(): void {
+  programarDespachoCorreo();
   revalidatePath("/[locale]/contabilidad", "layout");
   revalidatePath("/[locale]/portal/contabilidad", "page");
   revalidatePath("/[locale]/contabilidad/cuentas-por-pagar/solicitudes", "page");

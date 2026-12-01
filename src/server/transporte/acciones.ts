@@ -15,6 +15,7 @@ import {
   type ViaInscripcion,
 } from "@/lib/transporte";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { avisarArranque, avisarProgreso } from "./avisos";
 import { obtenerPasajerosHorario } from "./consultas";
 
@@ -592,6 +593,7 @@ export async function reportarIncidencia(datos: {
       datos: { viajeId: datos.viajeId, tipo: datos.tipo },
     });
 
+    programarDespachoCorreo();
     refrescarTransporte();
     return { ok: true };
   } catch (error) {

@@ -5,6 +5,14 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Sistema integral de correos transaccionales con Resend (30 nov 2026), COMPLETADO
+- [x] **Plantillas de marca y paleta (`src/lib/correos-plantillas.ts`, `src/lib/paleta.ts` → `CORREO`):** diseño institucional bilingüe (`es`/`en`) con CSS en línea para bienvenida, recuperación de contraseña, reinicio de acceso, volante de pago de nómina y notificaciones por departamento.
+- [x] **Despacho inmediato (`src/server/correos/cola.ts` y `src/server/compartidos/notificaciones.ts`):** `encolarCorreo`, `notificarUsuario` y `programarDespachoCorreo` ejecutan `vaciarColaCorreo` inmediatamente vía `after()` de Next.js manteniendo `correo_cola` + `Idempotency-Key` + cron diario (`/api/cron/correos`) como respaldo ante reintentos.
+- [x] **Bienvenida y recuperación:** `crearCuenta` y `reiniciarAcceso` (`personal/acciones.ts`), `crearCuentaEInvitar` (`expedientes/acciones.ts`) y `solicitarRecuperacionContrasena` (`auth/acciones.ts` + `recuperar-form.tsx`) envían enlaces de un solo uso con plantilla de marca; `EstablecerClave` acepta tanto `#access_token` como `?code=`.
+- [x] **Nómina (`contabilidad/nomina/acciones.ts` y `dialogo-detalle-nomina.tsx`):** `aprobarNomina` avisa a aprobadores y `pagarNomina` envía el volante detallado de pago en DOP por correo a cada colaborador (con botón manual «Enviar volantes por correo» en corridas pagadas).
+- [x] **Avisos en todos los departamentos (`0156_correos_notificaciones.sql`):** trigger `trg_encolar_correo_notificacion` convierte nuevas notificaciones de tipo `solicitud`, `alerta`, `tarea`, `calificacion`, `reunion`, `proyecto`, `aviso`, `nomina` y `rendicion` en correos en `correo_cola`, dejando fuera pings GPS `info` de transporte. `DialogoEnviarAviso` permite marcar envío por correo, `habitudes` notifica auditorías de visitas, y todas las acciones departamentales despachan la cola al instante.
+- [ ] **Pendiente operativo del usuario (Supabase / Resend):** verificar dominio `globaleffect.org` en Resend (o usar `RESEND_FROM="Portal GlobalEffect <onboarding@resend.dev>"` temporalmente hacia `daurissantana1@gmail.com`) y configurar Custom SMTP + Redirect URLs en Supabase Auth.
+
 ## Diferencias del cuadre de Caja General (29 nov 2026)
 
 - [x] Migración `0155_diferencias_caja_general.sql` aplicada: catálogo al día con el Excel (137 cuentas: 1.1.2.2 «Faltantes de Caja», 4.3.4 «Sobrantes de Caja», 5.3.3 «Otros Gastos») y códigos `CAJ_GENERAL_FALTANTE` (→ 1.1.2.2, débito) y `CAJ_GENERAL_SOBRANTE` (→ 4.3.4, crédito).

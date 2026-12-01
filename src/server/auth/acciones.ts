@@ -8,6 +8,11 @@ import { redirigir } from "@/i18n/navigation";
 import { registrar } from "@/lib/auditoria";
 import { COOKIE_VER_COMO, obtenerUsuarioActual } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
+import {
+  armarCorreoRecuperacion,
+  origenDelSitio,
+  urlConIdioma,
+} from "@/lib/correos-plantillas";
 import { destinoSeguro } from "@/lib/destino-seguro";
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
 import { esRol, esRolTotal, PORTAL_POR_ROL } from "@/lib/rbac";
@@ -19,8 +24,10 @@ import {
   firmarSuplantacion,
   secretoSuplantacion,
 } from "@/lib/suplantacion";
+import { enlaceParaEstablecerClave } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { motivoSinAcceso } from "@/server/auth/sin-acceso";
+import { encolarCorreo } from "@/server/compartidos/notificaciones";
 import { impersonationWriteActivo } from "@/server/parametros/tecnicos";
 
 /** Claves de `messages.auth` que puede devolver el login. */
@@ -306,6 +313,76 @@ export async function confirmarEscrituraSuplantada(): Promise<{ ok: boolean }> {
     entidadId: usuario.id,
     datos: { objetivo: usuario.id, nombre: usuario.nombre },
   });
+
+  return { ok: true };
+}
+
+/**
+ * Envía el enlace de recuperación de contraseña usando nuestra plantilla y
+ * Resend (vía `correo_cola` + envío inmediato). Nunca revela si el correo
+ * existe o está inactivo, ni cuando se supera el límite de tasa.
+ */
+export async function solicitarRecuperacionContrasena(
+  correo: string,
+  localeSolicitado?: string,
+): Promise<{ ok: true }> {
+  const email = correo.trim().toLowerCase();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: true };
+
+  const cabeceras = await headers();
+  const ip = ipDeCabeceras(cabeceras);
+
+  if (!permitirFrecuencia(`recuperar:${ip}:${email}`, INTENTOS_POR_VENTANA, VENTANA_MS)) {
+    return { ok: true };
+  }
+
+  try {
+    const cuenta = await consultarUna<{
+      id: string;
+      nombre: string;
+      idioma: string;
+      activo: boolean;
+      auth_user_id: string | null;
+    }>(
+      `SELECT id, nombre, idioma, activo, auth_user_id
+         FROM public.usuario
+        WHERE email = $1::citext`,
+      [email],
+    );
+
+    if (!cuenta?.activo) return { ok: true };
+
+    const idioma = cuenta.idioma === "en" || localeSolicitado === "en" ? "en" : "es";
+    const origen = origenDelSitio(cabeceras);
+    const destino = urlConIdioma("/recuperar/nueva", idioma, origen);
+    const enlace = await enlaceParaEstablecerClave(email, destino);
+
+    if (!enlace) return { ok: true };
+
+    const plantilla = armarCorreoRecuperacion({
+      nombre: cuenta.nombre,
+      enlace,
+      idioma,
+    });
+
+    await encolarCorreo({
+      destinatario: email,
+      asunto: plantilla.asunto,
+      cuerpoHtml: plantilla.html,
+      cuerpoTexto: plantilla.texto,
+      tipo: "recuperacion",
+    });
+
+    await registrar({
+      usuarioId: cuenta.id,
+      accion: "sesion.recuperacion_solicitada",
+      entidad: "sesion",
+      datos: { canal: "correo" },
+    });
+  } catch (error) {
+    console.error("[auth] no se pudo enviar correo de recuperación", error);
+  }
 
   return { ok: true };
 }

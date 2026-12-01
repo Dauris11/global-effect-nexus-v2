@@ -362,3 +362,14 @@ export const PILDORA_FILTRO = {
   inactiva: "border-linea-fuerte text-tinta-2 hover:border-tinta hover:text-tinta",
 } as const;
 
+
+/**
+ * Correos. Un cliente de correo no lee clases ni variables CSS: todo va en
+ * `style` en línea, así que los grises de la interfaz tienen que existir aquí
+ * como valores. Son los mismos `muted`, `linea` y `tinta-2` de `globals.css`.
+ */
+export const CORREO = {
+  fondo: "#F1F4F7",
+  linea: "#E6EAEE",
+  texto2: "#4B5563",
+} as const;
