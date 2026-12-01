@@ -98,6 +98,8 @@ export default async function PaginaDetalleProyectoGantt({
       editable: puedeEditar,
       progreso: tarea.progreso,
       hito: tarea.es_hito,
+      estado: tarea.estado,
+      prioridad: tarea.prioridad,
       tono: tarea.estado === "completada" ? "apagado" : "marca",
       dependenciasIds: tarea.dependencias_ids,
     });
@@ -124,6 +126,8 @@ export default async function PaginaDetalleProyectoGantt({
       editable: false,
       progreso: a.tareas > 0 ? Math.round((a.hechas / a.tareas) * 100) : 0,
       hito: false,
+      estado: a.estado,
+      prioridad: a.prioridad,
       tono: a.estado === "completado" ? ("apagado" as const) : ("marca" as const),
       dependenciasIds: [],
     }));

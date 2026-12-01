@@ -147,10 +147,12 @@ export default async function PaginaGantt({
       grupo: b.grupo,
       inicio: b.inicio,
       fin: b.fin,
-      detalle: b.detalle,
+      detalle: b.clase === "tarea" ? null : b.detalle,
       editable,
       dependenciasIds: b.dependencias_ids,
       progreso: b.clase === "proyecto" ? parseInt(b.detalle ?? "0", 10) : undefined,
+      estado: familia === "operaciones" ? b.estado : null,
+      prioridad: b.clase === "tarea" ? b.detalle : null,
       tono: CERRADAS.includes(b.estado)
         ? "apagado"
         : b.clase === "periodo"

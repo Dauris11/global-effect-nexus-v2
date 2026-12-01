@@ -16,12 +16,16 @@ Una sola pieza para todo diagrama de barras: `GanttBase`
   `gantt-base-lienzo.tsx` (único archivo que toca SVAR; carga solo en el navegador)
   y `gantt-base.css` (tema).
 - **Tema:** solo variables CSS de tokens (`--wx-*` apuntan a `marca-*`, `tinta`,
-  `linea`, `card`); sigue el acento azul/negro y el modo oscuro. Sin hex ni degradados.
+  `linea`, `card` y `--font-sans` Plus Jakarta Sans); sigue el acento y el modo
+  oscuro. Sin hex ni degradados.
 - **Escalas:** día (hasta 75 días), semana (hasta 220) y mes; cambia con el selector.
   Fechas y nombres de mes con `Intl` según el idioma de `next-intl`.
-- **Barras:** un acento (`marca`), `oscuro`, `tinta` y `apagado`. El estado se dice con
-  icono (aviso, completado), no con color. Línea de hoy como marcador; fines de semana
-  en gris.
+- **Barras:** cuando la barra trae `estado` (`est-*`) y `prioridad` (`pri-*`), usa
+  los tokens estándar de `src/lib/estados-trabajo.ts` con relleno suave, borde de
+  estado, borde izquierdo de prioridad e iconos (aviso, estado, prioridad, `%`); las
+  demás heredan `tono` (`marca`, `oscuro`, `tinta`, `apagado`). Línea de hoy como
+  marcador; fines de semana en gris. Debajo se muestra leyenda automática de estados
+  y prioridades presentes.
 - **Móvil (< md):** lista por fechas más ficha de detalle; el diagrama no se monta.
 - **Filtros:** `FiltrosLineaTiempo` usa `FilaChips`/`ChipFiltro` y vive en la URL.
 - **No hay** edición de progreso, creación/borrado de tareas, enlaces manuales ni

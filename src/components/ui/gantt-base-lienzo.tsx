@@ -3,11 +3,18 @@
 import "@svar-ui/react-gantt/all.css";
 import "./gantt-base.css";
 
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, FolderKanban } from "lucide-react";
 import { Gantt, Tooltip, Willow, type IApi, type ITask } from "@svar-ui/react-gantt";
 import { useCallback, useMemo, type FC } from "react";
 
+import {
+  esPrioridadValida,
+  tokenTrabajoDe,
+  visualEstado,
+  visualPrioridad,
+} from "@/lib/estados-trabajo";
 import { aDia, aMs, diasEntre } from "@/lib/linea-tiempo";
+import { cn } from "@/lib/utils";
 
 export type EscalaGantt = "dia" | "semana" | "mes";
 
@@ -20,6 +27,8 @@ export type EscalaGantt = "dia" | "semana" | "mes";
 export type TareaGantt = ITask & {
   clave?: string;
   tono?: string;
+  estado?: string | null;
+  prioridad?: string | null;
   aviso?: boolean;
   editable?: boolean;
   seccion?: boolean;
@@ -54,7 +63,14 @@ type Props = {
   idioma: "es" | "en";
   /** Sin esto no hay arrastre: es la vista de solo lectura. */
   editable: boolean;
-  etiquetas: { tarea: string; hoy: string; programada: string; atencion: string };
+  etiquetas: {
+    tarea: string;
+    hoy: string;
+    programada: string;
+    atencion: string;
+    estadoTexto: (estado: string) => string;
+    prioridadTexto: (prioridad: string) => string;
+  };
   alCambiarFechas: (id: string, inicio: string, fin: string) => void;
   alSeleccionar: (id: string | null) => void;
   apiRef: (api: IApi) => void;
@@ -89,7 +105,7 @@ export function GanttLienzo({
           { unit: "month", step: 1, format: mesAnio },
           { unit: "day", step: 1, format: (f: Date) => String(f.getDate()) },
         ],
-        cellWidth: 40,
+        cellWidth: 44,
       };
     }
     if (escala === "semana") {
@@ -105,7 +121,7 @@ export function GanttLienzo({
             },
           },
         ],
-        cellWidth: 84,
+        cellWidth: 88,
       };
     }
     return {
@@ -113,7 +129,7 @@ export function GanttLienzo({
         { unit: "year", step: 1, format: (f: Date) => String(f.getFullYear()) },
         { unit: "month", step: 1, format: (f: Date) => fmt({ month: "short" }, f) },
       ],
-      cellWidth: 72,
+      cellWidth: 76,
     };
   }, [escala, fmt]);
 
@@ -123,7 +139,7 @@ export function GanttLienzo({
         id: "text",
         header: etiquetas.tarea,
         flexgrow: 1,
-        width: 260,
+        width: 320,
         treetoggle: true,
         cell: celdaNombre(etiquetas.atencion) as never,
       },
@@ -140,13 +156,37 @@ export function GanttLienzo({
     () =>
       function PlantillaBarra({ data }) {
         const t = data as TareaGantt;
-        const apagada = t.tono === "apagado";
+        const tokenEstado = !t.seccion ? tokenTrabajoDe(t.estado) : null;
+        const tienePri = !t.seccion && esPrioridadValida(t.prioridad);
+        const visEstado = tokenEstado && t.estado ? visualEstado(t.estado) : null;
+        const IconoEstado = visEstado?.icono;
+        const visPri = tienePri && t.prioridad ? visualPrioridad(t.prioridad) : null;
+        const IconoPri = visPri?.icono;
+        const apagada = t.tono === "apagado" && !tokenEstado;
         const total = t.end && t.start ? diasEntre(aDiaLocal(t.start), aDiaLocal(t.end)) : 0;
+        const progreso = typeof t.progress === "number" && t.progress > 0 ? Math.round(t.progress) : null;
+
         return (
-          <div className={`gb-contenido gb-tono-${t.tono ?? "marca"}`}>
+          <div
+            className={cn(
+              "gb-contenido",
+              t.seccion ? "gb-contenido-seccion" : `gb-tono-${t.tono ?? "marca"}`,
+              tokenEstado && `gb-est-${tokenEstado}`,
+              tienePri && t.prioridad && `gb-pri gb-pri-${t.prioridad}`,
+            )}
+          >
             {t.aviso && <AlertCircle className="size-3.5 shrink-0" aria-label={etiquetas.atencion} />}
+            {IconoEstado && visEstado && (
+              <IconoEstado className={cn("size-3.5 shrink-0", visEstado.texto)} aria-hidden />
+            )}
+            {IconoPri && visPri && (
+              <IconoPri className={cn("size-3.5 shrink-0", visPri.texto)} aria-hidden />
+            )}
             {apagada && <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />}
             <span className="gb-contenido-texto">{t.text}</span>
+            {!t.seccion && progreso !== null && (
+              <span className="gb-avance-pill">{progreso}%</span>
+            )}
             {t.marcas?.map((m) => {
               const pos = total > 0 && t.start ? diasEntre(aDiaLocal(t.start), m.fecha) / total : -1;
               if (pos < 0 || pos > 1) return null;
@@ -173,18 +213,29 @@ export function GanttLienzo({
         const finIncl = t.end ? aDia(aMs(aDiaLocal(t.end)) - 86_400_000) : aDiaLocal(t.start);
         const f = (d: Date | string) =>
           fmt({ day: "numeric", month: "short", year: "numeric" }, typeof d === "string" ? aFechaLocal(d) : d);
+        const estadoTexto = t.estado ? etiquetas.estadoTexto(t.estado) : null;
+        const priTexto =
+          t.prioridad && esPrioridadValida(t.prioridad) ? etiquetas.prioridadTexto(t.prioridad) : null;
+        const metaTrabajo = [estadoTexto, priTexto].filter(Boolean).join(" · ");
+
         return (
           <div className="gb-tooltip">
             <strong>{t.text}</strong>
-            {t.claseEtiqueta && !t.seccion && <span>{[t.claseEtiqueta, t.grupo].filter(Boolean).join(" · ")}</span>}
+            {t.claseEtiqueta && !t.seccion && (
+              <span>{[t.claseEtiqueta, t.grupo].filter(Boolean).join(" · ")}</span>
+            )}
             <span>
               {f(t.start)} → {f(finIncl)}
             </span>
+            {metaTrabajo && <span>{metaTrabajo}</span>}
+            {typeof t.progress === "number" && t.progress > 0 && !t.seccion && (
+              <span>{Math.round(t.progress)}%</span>
+            )}
             {t.detalle && <span>{t.detalle}</span>}
           </div>
         );
       },
-    [fmt],
+    [fmt, etiquetas],
   );
 
   const iniciar = useCallback(
@@ -236,12 +287,12 @@ export function GanttLienzo({
             links={enlaces}
             scales={scales}
             cellWidth={cellWidth}
-            cellHeight={44}
-            scaleHeight={36}
+            cellHeight={46}
+            scaleHeight={38}
             start={aFechaLocal(inicio)}
             end={new Date(aFechaLocal(fin).getTime() + 86_400_000)}
             columns={columnas}
-            gridWidth={280}
+            gridWidth={320}
             markers={marcadores}
             readonly={!editable}
             taskTemplate={plantilla}
@@ -256,20 +307,29 @@ export function GanttLienzo({
   );
 }
 
-/** Celda del árbol: las secciones van en versalitas con su conteo. */
+/** Celda del árbol izquierdo: icono de fase o estado + título + conteo. */
 const celdaNombre = (atencion: string) =>
   function CeldaNombre({ row }: { row: TareaGantt }) {
     if (row.seccion) {
       return (
         <span className="gb-celda gb-celda-seccion">
+          <FolderKanban className="size-4 shrink-0 text-marca-600" aria-hidden />
           <span className="gb-contenido-texto">{row.text}</span>
           <span className="gb-celda-conteo">{row.total}</span>
         </span>
       );
     }
+
+    const tokenEstado = tokenTrabajoDe(row.estado);
+    const visEstado = tokenEstado && row.estado ? visualEstado(row.estado) : null;
+    const IconoEstado = visEstado?.icono;
+
     return (
       <span className="gb-celda">
-        {row.aviso && <AlertCircle className="size-3.5 shrink-0" aria-label={atencion} />}
+        {row.aviso && <AlertCircle className="size-3.5 shrink-0 text-pri-urgente" aria-label={atencion} />}
+        {IconoEstado && visEstado && (
+          <IconoEstado className={cn("size-3.5 shrink-0", visEstado.texto)} aria-hidden />
+        )}
         <span className="gb-contenido-texto">{row.text}</span>
       </span>
     );

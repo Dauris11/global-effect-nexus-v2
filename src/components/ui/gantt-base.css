@@ -1,26 +1,24 @@
 /*
  * Tema de SVAR Gantt con los tokens del sistema (docs/09-sistema-visual.md).
  *
- * Solo variables: nada de hex. Tinta, línea y superficie se invierten en modo
- * oscuro por sí solas, y `marca-*` sigue el acento (azul o negro) de cada
- * persona, así que la barra, la selección y el foco lo heredan sin código.
- * Se escribe sobre `.wx-willow-theme` con un selector más específico para ganar
- * a las variables que trae la librería, sin tocar su CSS.
+ * Solo variables: nada de hex ni degradados. Usa Plus Jakarta Sans (`--font-sans`),
+ * los neutros adaptativos de light/dark y los tokens estándar `est-*` / `pri-*`
+ * definidos en `globals.css`.
  */
 .gb-gantt .wx-willow-theme {
-  --wx-font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --wx-font-size: 14px;
+  --wx-font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --wx-font-size: 13px;
   --wx-font-size-sm: 12px;
   --wx-color-primary: var(--color-marca-500);
-  --wx-color-primary-selected: color-mix(in srgb, var(--color-marca-500) 14%, transparent);
+  --wx-color-primary-selected: color-mix(in srgb, var(--color-marca-500) 12%, transparent);
   --wx-color-primary-font: var(--primary-foreground);
-  --wx-color-danger: var(--tinta);
+  --wx-color-danger: var(--color-pri-urgente);
   --wx-color-font: var(--tinta);
-  --wx-color-font-alt: var(--tinta-3);
+  --wx-color-font-alt: var(--tinta-2);
   --wx-color-font-disabled: var(--tinta-3);
   --wx-background: var(--card);
   --wx-background-alt: var(--muted);
-  --wx-background-hover: var(--accent);
+  --wx-background-hover: color-mix(in srgb, var(--color-marca-500) 6%, var(--card));
   --wx-icon-color: var(--tinta-3);
   --wx-border-color: var(--linea);
   --wx-border-radius: 12px;
@@ -30,35 +28,35 @@
   --wx-tooltip-background: var(--tinta);
   --wx-tooltip-font-color: var(--background);
 
-  --wx-table-select-background: color-mix(in srgb, var(--color-marca-500) 10%, transparent);
+  --wx-table-select-background: color-mix(in srgb, var(--color-marca-500) 8%, transparent);
   --wx-table-border: 1px solid var(--linea);
-  --wx-table-header-background: var(--card);
+  --wx-table-header-background: var(--muted);
   --wx-table-fixed-column-border: 1px solid var(--linea);
 
   --wx-gantt-border-color: var(--linea);
   --wx-gantt-border: 1px solid var(--linea);
   --wx-gantt-icon-color: var(--tinta-3);
-  --wx-gantt-bar-border-radius: 999px;
-  --wx-gantt-milestone-border-radius: 3px;
-  --wx-gantt-task-color: var(--color-marca-500);
-  --wx-gantt-task-font-color: var(--primary-foreground);
-  --wx-gantt-task-fill-color: color-mix(in srgb, var(--tinta) 22%, transparent);
-  --wx-gantt-task-border-color: transparent;
-  --wx-gantt-summary-color: var(--linea-fuerte);
+  --wx-gantt-bar-border-radius: 8px;
+  --wx-gantt-milestone-border-radius: 4px;
+  --wx-gantt-task-color: color-mix(in srgb, var(--color-marca-500) 16%, var(--card));
+  --wx-gantt-task-font-color: var(--tinta);
+  --wx-gantt-task-fill-color: color-mix(in srgb, var(--color-marca-500) 24%, transparent);
+  --wx-gantt-task-border-color: var(--color-marca-500);
+  --wx-gantt-summary-color: color-mix(in srgb, var(--tinta) 6%, var(--muted));
   --wx-gantt-summary-font-color: var(--tinta);
-  --wx-gantt-summary-fill-color: color-mix(in srgb, var(--tinta) 18%, transparent);
-  --wx-gantt-summary-border-color: transparent;
-  --wx-gantt-milestone-color: var(--tinta);
-  --wx-gantt-select-color: color-mix(in srgb, var(--color-marca-500) 10%, transparent);
-  --wx-gantt-link-color: var(--color-marca-600);
-  --wx-gantt-link-color-hovered: var(--tinta);
+  --wx-gantt-summary-fill-color: color-mix(in srgb, var(--color-marca-500) 18%, transparent);
+  --wx-gantt-summary-border-color: var(--linea-fuerte);
+  --wx-gantt-milestone-color: var(--color-marca-600);
+  --wx-gantt-select-color: color-mix(in srgb, var(--color-marca-500) 8%, transparent);
+  --wx-gantt-link-color: var(--color-marca-500);
+  --wx-gantt-link-color-hovered: var(--color-marca-700);
   --wx-gantt-link-marker-background: var(--muted);
-  --wx-gantt-link-marker-color: var(--tinta-3);
-  --wx-gantt-bar-shadow: var(--shadow-elevada);
-  --wx-gantt-holiday-background: var(--muted);
+  --wx-gantt-link-marker-color: var(--tinta-2);
+  --wx-gantt-bar-shadow: 0 1px 2px color-mix(in srgb, var(--tinta) 8%, transparent);
+  --wx-gantt-holiday-background: color-mix(in srgb, var(--muted) 70%, transparent);
   --wx-gantt-holiday-color: var(--tinta-3);
-  --wx-gantt-marker-color: var(--tinta);
-  --wx-gantt-marker-font-color: var(--background);
+  --wx-gantt-marker-color: var(--color-marca-600);
+  --wx-gantt-marker-font-color: var(--primary-foreground);
   --wx-grid-header-font-color: var(--tinta-2);
   --wx-grid-header-text-transform: none;
   --wx-timescale-font-color: var(--tinta-2);
@@ -72,47 +70,151 @@
   overflow: hidden;
 }
 
+/* Cabecera de la tabla y escalas con tono limpio y tipografía nítida. */
+.gb-gantt .wx-grid .wx-header,
+.gb-gantt .wx-scale .wx-row {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.gb-gantt .wx-scale .wx-cell {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Solo lectura de avance: el progreso se ve pero no se arrastra. */
 .gb-gantt .wx-progress-marker {
   display: none;
 }
 
-/* Fin de semana: una franja neutra, no un color nuevo. */
+/* Fin de semana: franja neutra suave para leer las semanas de un vistazo. */
 .gb-gantt .gb-fin-semana {
-  background: var(--muted);
+  background: color-mix(in srgb, var(--muted) 65%, transparent);
 }
 
-/* Tonos de barra: el contenido de la plantilla lleva la clase y `:has` la
-   sube a la barra, porque la librería solo expone el tipo como clase. */
-.gb-gantt .wx-bar:has(> .gb-tono-oscuro) {
-  background: var(--color-marca-700);
+.gb-gantt .wx-bar {
+  border-width: 1px;
+  border-style: solid;
+  transition: box-shadow 150ms ease, transform 150ms ease;
 }
-.gb-gantt .wx-bar:has(> .gb-tono-tinta) {
-  background: var(--tinta);
-  color: var(--background);
+
+.gb-gantt .wx-bar:hover {
+  box-shadow: var(--shadow-elevada);
 }
-.gb-gantt .wx-bar:has(> .gb-tono-apagado) {
-  background: var(--linea-fuerte);
-  color: var(--tinta-2);
+
+.gb-gantt .wx-bar.wx-summary {
+  border-radius: 6px;
 }
+
 .gb-gantt .wx-bar.wx-task {
   overflow: visible;
+}
+
+/* ── Estados estándar de trabajo (tokens est-* de globals.css) ─ */
+
+.gb-gantt .wx-bar:has(> .gb-est-pendiente) {
+  background: color-mix(in srgb, var(--color-est-pendiente) 13%, var(--card));
+  border-color: var(--color-est-pendiente);
+  color: var(--tinta);
+}
+
+.gb-gantt .wx-bar:has(> .gb-est-progreso) {
+  background: color-mix(in srgb, var(--color-est-progreso) 15%, var(--card));
+  border-color: var(--color-est-progreso);
+  color: var(--tinta);
+}
+
+.gb-gantt .wx-bar:has(> .gb-est-revision) {
+  background: color-mix(in srgb, var(--color-est-revision) 15%, var(--card));
+  border-color: var(--color-est-revision);
+  color: var(--tinta);
+}
+
+.gb-gantt .wx-bar:has(> .gb-est-pausa) {
+  background: color-mix(in srgb, var(--color-est-pausa) 15%, var(--card));
+  border-color: var(--color-est-pausa);
+  color: var(--tinta);
+}
+
+.gb-gantt .wx-bar:has(> .gb-est-listo) {
+  background: color-mix(in srgb, var(--color-est-listo) 15%, var(--card));
+  border-color: var(--color-est-listo);
+  color: var(--tinta);
+}
+
+/* ── Borde lateral por prioridad (tokens pri-* de globals.css) ─ */
+
+.gb-gantt .wx-bar:has(> .gb-pri) {
+  border-left-width: 4px;
+}
+
+.gb-gantt .wx-bar:has(> .gb-pri-urgente) {
+  border-left-color: var(--color-pri-urgente);
+}
+
+.gb-gantt .wx-bar:has(> .gb-pri-alta) {
+  border-left-color: var(--color-pri-alta);
+}
+
+.gb-gantt .wx-bar:has(> .gb-pri-media) {
+  border-left-color: var(--color-pri-media);
+}
+
+.gb-gantt .wx-bar:has(> .gb-pri-baja) {
+  border-left-color: var(--color-pri-baja);
+}
+
+/* Tonos heredados (Cuentas por pagar / Períodos / Exámenes sin estado propio). */
+.gb-gantt .wx-bar:has(> .gb-tono-oscuro):not(:has(> [class*="gb-est-"])) {
+  background: color-mix(in srgb, var(--color-marca-700) 18%, var(--card));
+  border-color: var(--color-marca-700);
+  color: var(--tinta);
+}
+.gb-gantt .wx-bar:has(> .gb-tono-tinta):not(:has(> [class*="gb-est-"])) {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--background);
+}
+.gb-gantt .wx-bar:has(> .gb-tono-apagado):not(:has(> [class*="gb-est-"])) {
+  background: var(--muted);
+  border-color: var(--linea-fuerte);
+  color: var(--tinta-2);
 }
 
 .gb-gantt .gb-contenido {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
   width: 100%;
+  height: 100%;
+  padding: 0 10px;
   position: relative;
   font-size: 12px;
   font-weight: 500;
 }
+
+.gb-gantt .gb-contenido-seccion {
+  font-weight: 600;
+}
+
 .gb-gantt .gb-contenido-texto {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
+}
+
+.gb-gantt .gb-avance-pill {
+  margin-left: auto;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  border: 1px solid var(--linea);
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta-2);
 }
 
 /* Rombo de una fecha puntual dentro de la barra (p. ej. el pago programado). */
@@ -129,36 +231,56 @@
   z-index: 2;
 }
 
-/* Celda del árbol: título y la clase en una línea de metadatos. */
+/* Celda del árbol izquierdo: icono de sección/estado + título sin corte abrupto. */
 .gb-gantt .gb-celda {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
+  width: 100%;
+  font-size: 13px;
   font-weight: 500;
+  color: var(--tinta);
 }
+
 .gb-gantt .gb-celda-seccion {
-  text-transform: uppercase;
-  font-size: 12px;
-  color: var(--tinta-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--tinta);
 }
+
 .gb-gantt .gb-celda-conteo {
   margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--muted);
+  border: 1px solid var(--linea);
+  font-size: 11px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--tinta-3);
+  color: var(--tinta-2);
+}
+
+.gb-gantt .gb-hoy {
+  font-weight: 600;
+  font-size: 11px;
 }
 
 .gb-tooltip {
   display: grid;
-  gap: 2px;
-  max-width: 260px;
+  gap: 3px;
+  max-width: 280px;
   font-size: 12px;
-}
-.gb-tooltip strong {
-  font-weight: 600;
+  line-height: 1.4;
 }
 
-/* Enlazar tareas arrastrando no se ofrece: las dependencias vienen de la base. */
-.gb-gantt .wx-bar .wx-link {
-  display: none;
+.gb-tooltip strong {
+  font-weight: 600;
 }

@@ -6,8 +6,16 @@ import { AlertCircle, ExternalLink, GitBranch, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/app/status-badge";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
+import {
+  esPrioridadValida,
+  tokenTrabajoDe,
+  visualEstado,
+  visualPrioridad,
+} from "@/lib/estados-trabajo";
 import { fechaCorta } from "@/lib/fechas";
 import {
   diasEntre,
@@ -15,6 +23,7 @@ import {
   type CambioDeFechas,
   type SeccionTiempo,
 } from "@/lib/linea-tiempo";
+import { esEstadoConocido } from "@/lib/status-map";
 import { cn } from "@/lib/utils";
 
 import type { EnlaceGantt, EscalaGantt, TareaGantt } from "./gantt-base-lienzo";
@@ -69,7 +78,17 @@ export function GanttBase({
   alMover?: (cambio: CambioDeFechas) => Promise<{ ok: boolean }>;
 }) {
   const t = useTranslations("lineaTiempo");
+  const tEstados = useTranslations("estados");
   const idioma = useLocale() === "en" ? "en" : "es";
+  const textoEstado = useCallback(
+    (estado: string) => (esEstadoConocido(estado) ? tEstados(estado) : estado.replace(/_/g, " ")),
+    [tEstados],
+  );
+  const textoPrioridad = useCallback(
+    (prioridad: string) =>
+      esPrioridadValida(prioridad) ? t(`priorityLabels.${prioridad}`) : prioridad,
+    [t],
+  );
   const escritorio = useSyncExternalStore(
     suscribir,
     () => window.matchMedia(consulta).matches,
@@ -130,6 +149,8 @@ export function GanttBase({
           end: new Date(dia(hito ? b.inicio : b.fin).getTime() + 86_400_000),
           progress: b.progreso,
           tono: b.tono ?? "marca",
+          estado: b.estado ?? null,
+          prioridad: b.prioridad ?? null,
           aviso: b.aviso,
           editable: b.editable && Boolean(alMover),
           clase: b.clase,
@@ -175,6 +196,20 @@ export function GanttBase({
 
   const fechasDe = (b: BarraTiempo) => cambios[claveDe(b)] ?? { inicio: b.inicio, fin: b.fin };
   const hayHoy = hoy >= inicio && hoy <= fin;
+  const estadosPresentes = useMemo(() => {
+    const vistos = new Set<string>();
+    for (const b of todas) {
+      if (b.estado && tokenTrabajoDe(b.estado)) vistos.add(b.estado);
+    }
+    return Array.from(vistos);
+  }, [todas]);
+  const prioridadesPresentes = useMemo(() => {
+    const vistos = new Set<string>();
+    for (const b of todas) {
+      if (esPrioridadValida(b.prioridad)) vistos.add(b.prioridad);
+    }
+    return Array.from(vistos);
+  }, [todas]);
 
   const irAHoy = () => {
     api.current?.exec("scroll-chart", { date: new Date(dia(hoy).getTime() - 5 * 86_400_000) });
@@ -231,6 +266,8 @@ export function GanttBase({
               hoy: t("today"),
               programada: t("scheduled"),
               atencion: t("attention"),
+              estadoTexto: textoEstado,
+              prioridadTexto: textoPrioridad,
             }}
             alCambiarFechas={guardar}
             alSeleccionar={setSeleccion}
@@ -278,15 +315,80 @@ export function GanttBase({
         </div>
       )}
 
+      {(estadosPresentes.length > 0 || prioridadesPresentes.length > 0) && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-card border border-linea bg-card/60 px-4 py-2.5 text-xs">
+          {estadosPresentes.length > 0 && (
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <li className="font-semibold text-tinta-2">{t("legendStatus")}:</li>
+              {estadosPresentes.map((estado) => {
+                const v = visualEstado(estado);
+                const Icono = v.icono;
+
+                return (
+                  <li key={estado} className={cn("flex items-center gap-1.5 font-medium", v.texto)}>
+                    <span aria-hidden className={cn("size-2 shrink-0 rounded-full", v.solido)} />
+                    <Icono className="size-3.5 shrink-0" aria-hidden />
+                    {textoEstado(estado)}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {prioridadesPresentes.length > 0 && (
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <li className="font-semibold text-tinta-2">{t("legendPriority")}:</li>
+              {prioridadesPresentes.map((prioridad) => {
+                const v = visualPrioridad(prioridad);
+                const Icono = v.icono;
+
+                return (
+                  <li key={prioridad} className={cn("flex items-center gap-1.5 font-medium", v.texto)}>
+                    <Icono className="size-3.5 shrink-0" aria-hidden />
+                    {textoPrioridad(prioridad)}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+
       {elegida && (
         <aside
           aria-live="polite"
           className="animate-escala-entrada rounded-card border border-linea bg-card p-5 shadow-card"
         >
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
+            <div className="min-w-0 space-y-1.5">
               <p className="texto-meta">{[elegida.claseEtiqueta, elegida.grupo].filter(Boolean).join(" · ")}</p>
               <h3 className="texto-titulo-tarjeta">{elegida.titulo}</h3>
+              {(elegida.estado || esPrioridadValida(elegida.prioridad) || typeof elegida.progreso === "number") && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  {elegida.estado && <StatusBadge status={elegida.estado} />}
+                  {esPrioridadValida(elegida.prioridad) && (() => {
+                    const v = visualPrioridad(elegida.prioridad);
+                    const Icono = v.icono;
+                    return (
+                      <span
+                        className={cn(
+                          "inline-flex h-[22px] items-center gap-1 rounded-full px-2.5 text-xs font-semibold",
+                          v.suave,
+                          v.texto,
+                        )}
+                      >
+                        <Icono className="size-3" aria-hidden />
+                        {textoPrioridad(elegida.prioridad)}
+                      </span>
+                    );
+                  })()}
+                  {typeof elegida.progreso === "number" && (
+                    <Badge variant="neutra" className="tabular-nums">
+                      {t("progress")}: {Math.round(elegida.progreso)}%
+                    </Badge>
+                  )}
+                </div>
+              )}
             </div>
             <Button type="button" variant="ghost" size="icon" aria-label={t("close")} onClick={() => setSeleccion(null)}>
               <X className="size-4" />

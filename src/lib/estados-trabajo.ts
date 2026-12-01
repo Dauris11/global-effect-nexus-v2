@@ -96,6 +96,41 @@ const POR_ESTADO: Record<string, VisualTrabajo> = {
   cancelado: CANCELADO,
 };
 
+export type TokenTrabajo = "pendiente" | "progreso" | "revision" | "pausa" | "listo";
+
+const TOKEN_POR_ESTADO: Record<string, TokenTrabajo> = {
+  planificacion: "pendiente",
+  por_hacer: "pendiente",
+  pendiente: "pendiente",
+  cancelada: "pendiente",
+  cancelado: "pendiente",
+  en_curso: "progreso",
+  en_progreso: "progreso",
+  cursando: "progreso",
+  en_revision: "revision",
+  tarde: "revision",
+  pausado: "pausa",
+  completado: "listo",
+  completada: "listo",
+  entregado: "listo",
+  calificado: "listo",
+};
+
+/** Devuelve el token semántico estándar (`pendiente | progreso | revision | pausa | listo`). */
+export function tokenTrabajoDe(estado?: string | null): TokenTrabajo | null {
+  if (!estado) return null;
+
+  return TOKEN_POR_ESTADO[estado] ?? null;
+}
+
+const PRIORIDADES_VALIDAS = new Set(["urgente", "alta", "media", "baja"]);
+
+export function esPrioridadValida(
+  prioridad?: string | null,
+): prioridad is "urgente" | "alta" | "media" | "baja" {
+  return Boolean(prioridad && PRIORIDADES_VALIDAS.has(prioridad));
+}
+
 /** Un estado desconocido cae en gris, que es lo que menos afirma. */
 export function visualEstado(estado: string): VisualTrabajo {
   return POR_ESTADO[estado] ?? PENDIENTE;

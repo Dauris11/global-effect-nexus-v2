@@ -28,6 +28,10 @@ export type BarraTiempo = {
   /** 0–100; se pinta como relleno dentro de la barra. */
   progreso?: number;
   tono?: TonoBarra;
+  /** Estado de trabajo estándar (`por_hacer`, `en_progreso`, `en_revision`, `completada`, etc.). */
+  estado?: string | null;
+  /** Prioridad estándar (`urgente`, `alta`, `media`, `baja`). */
+  prioridad?: string | null;
   /** Un solo día que se dibuja como rombo (un hito). */
   hito?: boolean;
   /** Fechas puntuales dentro de la fila, p. ej. el pago programado. */

@@ -8936,7 +8936,18 @@
     "dependsOn": "Depende de",
     "dayScale": "Día",
     "task": "Elemento",
-    "scheduled": "Pago programado"
+    "scheduled": "Pago programado",
+    "status": "Estado",
+    "priority": "Prioridad",
+    "progress": "Avance",
+    "legendStatus": "Estado",
+    "legendPriority": "Prioridad",
+    "priorityLabels": {
+      "baja": "Baja",
+      "media": "Media",
+      "alta": "Alta",
+      "urgente": "Urgente"
+    }
   },
   "historial360": {
     "title": "Global Effect 360",
