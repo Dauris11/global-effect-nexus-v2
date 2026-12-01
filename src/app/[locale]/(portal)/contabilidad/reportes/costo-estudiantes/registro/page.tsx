@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
+import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PanelRegistroCostos } from "@/components/costos/panel-registro-costos";
 import { SelectorEstudianteCosto } from "@/components/costos/selector-estudiante-costo";
 import { Button } from "@/components/ui/button";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { esUuid } from "@/lib/contabilidad/formato";
 import { Link } from "@/i18n/navigation";
@@ -39,31 +41,34 @@ export default async function PaginaRegistroCostos({
   const usuario = await requerirPermiso("expedientes.costos.leer");
   const puedeRegistrar = usuarioTienePermiso(usuario, "contabilidad.registrar");
 
-  const [t, estudiantes] = await Promise.all([
+  const [t, estudiantes, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "costs.register" }),
     estudiantesParaCosto(),
+    mensajesCliente(["costs"]),
   ]);
 
   const elegido = esUuid(estudiante) && estudiantes.some((e) => e.id === estudiante) ? estudiante : null;
   const datos = elegido ? await datosRegistroCostos(elegido) : null;
 
   return (
-    <div className="animate-entrada space-y-6">
-      <EncabezadoPagina
-        titulo={t("title")}
-        acciones={
-          <Button asChild variant="outline">
-            <Link href="/contabilidad/reportes/costo-estudiantes">
-              <ArrowLeft className="size-4" />
-              {t("back")}
-            </Link>
-          </Button>
-        }
-      />
+    <NextIntlClientProvider messages={mensajes}>
+      <div className="animate-entrada space-y-6">
+        <EncabezadoPagina
+          titulo={t("title")}
+          acciones={
+            <Button asChild variant="outline">
+              <Link href="/contabilidad/reportes/costo-estudiantes">
+                <ArrowLeft className="size-4" />
+                {t("back")}
+              </Link>
+            </Button>
+          }
+        />
 
-      <SelectorEstudianteCosto estudiantes={estudiantes} seleccionado={elegido} />
+        <SelectorEstudianteCosto estudiantes={estudiantes} seleccionado={elegido} />
 
-      {datos && puedeRegistrar && <PanelRegistroCostos datos={datos} />}
-    </div>
+        {datos && puedeRegistrar && <PanelRegistroCostos datos={datos} />}
+      </div>
+    </NextIntlClientProvider>
   );
 }
