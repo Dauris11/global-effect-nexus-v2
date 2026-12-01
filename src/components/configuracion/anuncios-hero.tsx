@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -14,6 +14,8 @@ import {
   X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+
+import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -408,50 +410,76 @@ function BotonAccion({
   confirmacion?: string;
 }) {
   const t = useTranslations("announcements");
+  const formRef = useRef<HTMLFormElement>(null);
+  const confirmandoRef = useRef(false);
+  const [confirmarAbierto, setConfirmarAbierto] = useState(false);
   const [estado, enviar, enviando] = useActionState<EstadoAnuncio, FormData>(
     accion,
     { estado: "inicial" },
   );
 
   return (
-    <form
-      action={enviar}
-      onSubmit={(evento) => {
-        if (confirmacion && !window.confirm(confirmacion)) {
-          evento.preventDefault();
-        }
-      }}
-      className="contents"
-    >
-      {Object.entries(campos).map(([nombre, valor]) => (
-        <input key={nombre} type="hidden" name={nombre} value={valor} />
-      ))}
-
-      <Button
-        type="submit"
-        variant="ghost"
-        size={soloIcono ? "icon" : "sm"}
-        cargando={enviando}
-        aria-label={soloIcono ? etiqueta : undefined}
-        title={soloIcono ? etiqueta : undefined}
-        className={destructivo ? "text-destructive hover:text-destructive" : ""}
+    <>
+      <form
+        ref={formRef}
+        action={enviar}
+        onSubmit={(evento) => {
+          if (confirmacion && !confirmandoRef.current) {
+            evento.preventDefault();
+            setConfirmarAbierto(true);
+            return;
+          }
+          confirmandoRef.current = false;
+        }}
+        className="contents"
       >
-        {enviando ? (
-          <Loader2 className="size-3.5 animate-spin" />
-        ) : (
-          <Icono className="size-3.5" />
-        )}
-        {!soloIcono && etiqueta}
-      </Button>
+        {Object.entries(campos).map(([nombre, valor]) => (
+          <input key={nombre} type="hidden" name={nombre} value={valor} />
+        ))}
 
-      {(estado.estado === "no_encontrado" ||
-        estado.estado === "no_permitido") && (
-        <span role="alert" className="text-destructive text-xs">
-          {estado.estado === "no_encontrado"
-            ? t("errNotFound")
-            : t("errNotAllowed")}
-        </span>
+        <Button
+          type="submit"
+          variant="ghost"
+          size={soloIcono ? "icon" : "sm"}
+          cargando={enviando}
+          aria-label={soloIcono ? etiqueta : undefined}
+          title={soloIcono ? etiqueta : undefined}
+          className={destructivo ? "text-destructive hover:text-destructive" : ""}
+        >
+          {enviando ? (
+            <Loader2 className="size-3.5 animate-spin" />
+          ) : (
+            <Icono className="size-3.5" />
+          )}
+          {!soloIcono && etiqueta}
+        </Button>
+
+        {(estado.estado === "no_encontrado" ||
+          estado.estado === "no_permitido") && (
+          <span role="alert" className="text-destructive text-xs">
+            {estado.estado === "no_encontrado"
+              ? t("errNotFound")
+              : t("errNotAllowed")}
+          </span>
+        )}
+      </form>
+
+      {confirmacion && (
+        <DialogoConfirmacion
+          abierto={confirmarAbierto}
+          alCambiar={setConfirmarAbierto}
+          titulo={etiqueta}
+          mensaje={confirmacion}
+          etiquetaConfirmar={etiqueta}
+          destructivo={destructivo}
+          cargando={enviando}
+          alConfirmar={() => {
+            confirmandoRef.current = true;
+            setConfirmarAbierto(false);
+            formRef.current?.requestSubmit();
+          }}
+        />
       )}
-    </form>
+    </>
   );
 }

@@ -1295,6 +1295,14 @@
       "moreDetails": "More details",
       "close": "Close"
     },
+    "confirm": {
+      "confirm": "Confirm",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "close": "Close",
+      "processing": "Processing…",
+      "reasonRequired": "Please enter a reason before continuing."
+    },
     "menu": {
       "more": "More actions",
       "row": {

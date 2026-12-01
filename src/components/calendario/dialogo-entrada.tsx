@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { AlertCircle, CalendarDays, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,7 @@ export function DialogoEntrada({
 }) {
   const t = useTranslations("calendar");
   const [guardando, transicion] = useTransition();
+  const [confirmarEliminar, setConfirmarEliminar] = useState(false);
 
   if (!entrada) return null;
 
@@ -60,6 +62,7 @@ export function DialogoEntrada({
   const IconoPri = visPri?.icono;
 
   return (
+    <>
     <Dialog open onOpenChange={(abierto) => !abierto && onCerrar()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
@@ -135,17 +138,7 @@ export function DialogoEntrada({
               variant="destructive"
               size="sm"
               cargando={guardando}
-              onClick={() => {
-                if (!window.confirm(t("deleteConfirm"))) return;
-
-                const datos = new FormData();
-                datos.set("id", entrada.id);
-
-                transicion(async () => {
-                  await eliminarEvento({ estado: "inicial" }, datos);
-                  onCerrar();
-                });
-              }}
+              onClick={() => setConfirmarEliminar(true)}
             >
               <Trash2 className="size-3.5" />
               {guardando ? t("deleting") : t("deleteEvent")}
@@ -158,6 +151,27 @@ export function DialogoEntrada({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    <DialogoConfirmacion
+      abierto={confirmarEliminar}
+      alCambiar={setConfirmarEliminar}
+      titulo={t("deleteEvent")}
+      mensaje={t("deleteConfirm")}
+      etiquetaConfirmar={t("deleteEvent")}
+      destructivo
+      cargando={guardando}
+      alConfirmar={() => {
+        const datos = new FormData();
+        datos.set("id", entrada.id);
+
+        transicion(async () => {
+          await eliminarEvento({ estado: "inicial" }, datos);
+          setConfirmarEliminar(false);
+          onCerrar();
+        });
+      }}
+    />
+    </>
   );
 }
 

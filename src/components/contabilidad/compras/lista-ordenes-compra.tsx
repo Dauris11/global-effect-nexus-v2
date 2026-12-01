@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { INSIGNIA_SEMAFORO } from "@/lib/paleta";
@@ -19,6 +20,8 @@ export function ListaOrdenesCompra({
 }) {
   const t = useTranslations("contab.compras");
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
+  const [ordenRechazarId, setOrdenRechazarId] = useState<string | null>(null);
+  const [motivoRechazo, setMotivoRechazo] = useState("");
 
   async function handleAprobar(id: string) {
     setProcesandoId(id);
@@ -26,12 +29,18 @@ export function ListaOrdenesCompra({
     setProcesandoId(null);
   }
 
-  async function handleRechazar(id: string) {
-    const motivo = prompt(t("indicarMotivoRechazo"));
-    if (!motivo) return;
-    setProcesandoId(id);
-    await rechazarOrdenCompra(id, motivo);
+  function handleRechazar(id: string) {
+    setMotivoRechazo("");
+    setOrdenRechazarId(id);
+  }
+
+  async function confirmarRechazar() {
+    if (!ordenRechazarId || !motivoRechazo.trim()) return;
+    setProcesandoId(ordenRechazarId);
+    await rechazarOrdenCompra(ordenRechazarId, motivoRechazo.trim());
     setProcesandoId(null);
+    setOrdenRechazarId(null);
+    setMotivoRechazo("");
   }
 
   if (ordenes.length === 0) {
@@ -43,6 +52,7 @@ export function ListaOrdenesCompra({
   }
 
   return (
+    <>
     <div className="overflow-x-auto rounded-xl border border-linea bg-card shadow-xs dark:border-linea dark:bg-card">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-linea bg-muted text-xs font-medium text-muted-foreground uppercase tracking-wider dark:border-linea dark:bg-surface-2 dark:text-tinta-3">
@@ -134,5 +144,21 @@ export function ListaOrdenesCompra({
         </tbody>
       </table>
     </div>
+
+    <DialogoConfirmacion
+      abierto={ordenRechazarId !== null}
+      alCambiar={(v) => !v && setOrdenRechazarId(null)}
+      titulo={t("rechazar")}
+      etiquetaConfirmar={t("rechazar")}
+      destructivo
+      cargando={Boolean(ordenRechazarId && procesandoId === ordenRechazarId)}
+      conMotivo
+      etiquetaMotivo={t("indicarMotivoRechazo")}
+      placeholderMotivo={t("indicarMotivoRechazo")}
+      valorMotivo={motivoRechazo}
+      alCambiarMotivo={setMotivoRechazo}
+      alConfirmar={confirmarRechazar}
+    />
+    </>
   );
 }

@@ -19,6 +19,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 
+import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 import {
   estadoEnVivo,
   MensajeIA,
@@ -100,6 +101,8 @@ export function WidgetFlotanteIA({
   const [conversacionId, setConversacionId] = useState<string | null>(null);
   const [conversaciones, setConversaciones] = useState<ResumenConversacion[]>([]);
   const [vistaHistorial, setVistaHistorial] = useState(false);
+  const [chatPorEliminar, setChatPorEliminar] = useState<string | null>(null);
+  const [eliminandoChat, setEliminandoChat] = useState(false);
   const [mensajes, setMensajes] = useState<MensajeLocal[]>([]);
   const [enVivo, setEnVivo] = useState<MensajeLocal | null>(null);
   const [consumo, setConsumo] = useState<ConsumoVisible | null>(null);
@@ -443,7 +446,7 @@ export function WidgetFlotanteIA({
   };
 
   const handleEliminarChat = async (id: string) => {
-    if (!window.confirm(t("confirmarEliminarChat"))) return;
+    setEliminandoChat(true);
     try {
       const res = await eliminarConversacionWidget(id);
       setConversaciones(res.conversaciones);
@@ -458,8 +461,11 @@ export function WidgetFlotanteIA({
           setMensajes([]);
         }
       }
+      setChatPorEliminar(null);
     } catch {
       setErrorAlerta(t("errorGenerico"));
+    } finally {
+      setEliminandoChat(false);
     }
   };
 
@@ -768,7 +774,7 @@ export function WidgetFlotanteIA({
                               type="button"
                               variant="ghost"
                               size="icon-sm"
-                              onClick={() => void handleEliminarChat(c.id)}
+                              onClick={() => setChatPorEliminar(c.id)}
                               aria-label={t("eliminarChat")}
                               title={t("eliminarChat")}
                             >
@@ -959,6 +965,18 @@ export function WidgetFlotanteIA({
           </motion.div>
         )}
       </AnimatePresence>
+      <DialogoConfirmacion
+        abierto={chatPorEliminar !== null}
+        alCambiar={(v) => !v && setChatPorEliminar(null)}
+        titulo={t("eliminarChat")}
+        mensaje={t("confirmarEliminarChat")}
+        etiquetaConfirmar={t("eliminarChat")}
+        destructivo
+        cargando={eliminandoChat}
+        alConfirmar={() => {
+          if (chatPorEliminar) return handleEliminarChat(chatPorEliminar);
+        }}
+      />
     </>
   );
 }

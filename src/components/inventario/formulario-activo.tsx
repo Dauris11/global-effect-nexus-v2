@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlertCircle, Loader2, Save, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import {
   AccionesFormulario,
@@ -54,6 +55,7 @@ export function FormularioActivo({
 
   const [guardando, setGuardando] = useState(false);
   const [eliminando, setEliminando] = useState(false);
+  const [confirmarEliminar, setConfirmarEliminar] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -109,10 +111,6 @@ export function FormularioActivo({
 
   const manejarEliminar = async () => {
     if (!activo) return;
-    const confirmado = window.confirm(
-      tInv("confirmarEliminar", { code: activo.codigo, name: activo.nombre })
-    );
-    if (!confirmado) return;
 
     try {
       setError(null);
@@ -122,10 +120,12 @@ export function FormularioActivo({
     } catch (err) {
       setError(err instanceof Error ? err.message : tInv("errorEliminar"));
       setEliminando(false);
+      setConfirmarEliminar(false);
     }
   };
 
   return (
+    <>
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       {error && (
         <div className="flex items-center gap-2 rounded-xl border border-linea-fuerte bg-muted p-3 text-xs font-semibold text-tinta">
@@ -305,7 +305,7 @@ export function FormularioActivo({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => void manejarEliminar()}
+                  onClick={() => setConfirmarEliminar(true)}
                   disabled={guardando || eliminando}
                 >
                   {eliminando ? (
@@ -341,5 +341,19 @@ export function FormularioActivo({
         </AccionesFormulario>
       </FormularioGuiado>
     </form>
+
+    {activo && (
+      <DialogoConfirmacion
+        abierto={confirmarEliminar}
+        alCambiar={setConfirmarEliminar}
+        titulo={t("eliminarActivo")}
+        mensaje={tInv("confirmarEliminar", { code: activo.codigo, name: activo.nombre })}
+        etiquetaConfirmar={t("eliminarActivo")}
+        destructivo
+        cargando={eliminando}
+        alConfirmar={manejarEliminar}
+      />
+    )}
+    </>
   );
 }

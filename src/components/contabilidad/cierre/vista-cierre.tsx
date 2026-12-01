@@ -14,6 +14,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 import { BotonAsiento } from "@/components/contabilidad/asiento/boton-asiento";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -59,6 +60,7 @@ export function VistaCierre({
   const [dialogoCierreAnualAbierto, setDialogoCierreAnualAbierto] = useState(false);
   const [notasCierreAnual, setNotasCierreAnual] = useState("");
   const [errorCierreAnual, setErrorCierreAnual] = useState<string | null>(null);
+  const [errorCerrarMes, setErrorCerrarMes] = useState<string | null>(null);
 
   const nombresMeses = [
     "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -80,7 +82,7 @@ export function VistaCierre({
       try {
         await cerrarPeriodoMensual(periodoId);
       } catch (err: unknown) {
-        alert(err instanceof Error ? err.message : "Error al cerrar el período");
+        setErrorCerrarMes(err instanceof Error ? err.message : t("titulo"));
       }
     });
   };
@@ -522,6 +524,15 @@ export function VistaCierre({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <DialogoConfirmacion
+        abierto={errorCerrarMes !== null}
+        alCambiar={(v) => !v && setErrorCerrarMes(null)}
+        titulo={t("titulo")}
+        mensaje={errorCerrarMes ?? undefined}
+        destructivo
+        soloAviso
+      />
     </div>
   );
 }

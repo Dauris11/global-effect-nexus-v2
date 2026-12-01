@@ -24,6 +24,7 @@ import { useTranslations } from "next-intl";
 
 import { GraficaAnillo, GraficaBarras } from "@/components/dashboard/graficas";
 import { CeldaAcciones } from "@/components/app/celda-acciones";
+import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,6 +64,7 @@ export function TablaActivos({
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string>("todas");
   const [estadoSeleccionado, setEstadoSeleccionado] = useState<string>("todos");
   const [eliminandoId, setEliminandoId] = useState<string | null>(null);
+  const [activoPorEliminar, setActivoPorEliminar] = useState<ActivoInventario | null>(null);
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
 
   const filtrados = useMemo(() => {
@@ -94,19 +96,23 @@ export function TablaActivos({
     }).format(val);
   };
 
-  const manejarEliminar = async (activo: ActivoInventario) => {
-    const confirmado = window.confirm(
-      t("confirmarEliminar", { code: activo.codigo, name: activo.nombre })
-    );
-    if (!confirmado) return;
+  const manejarEliminar = (activo: ActivoInventario) => {
+    setActivoPorEliminar(activo);
+  };
+
+  const confirmarEliminar = async () => {
+    if (!activoPorEliminar) return;
+    const activo = activoPorEliminar;
 
     try {
       setErrorEliminar(null);
       setEliminandoId(activo.id);
       await eliminarActivoAction(activo.id);
+      setActivoPorEliminar(null);
       router.refresh();
     } catch (err) {
       setErrorEliminar(err instanceof Error ? err.message : t("errorEliminar"));
+      setActivoPorEliminar(null);
     } finally {
       setEliminandoId(null);
     }
@@ -503,6 +509,21 @@ export function TablaActivos({
           })
         )}
       </div>
+
+      <DialogoConfirmacion
+        abierto={activoPorEliminar !== null}
+        alCambiar={(v) => !v && setActivoPorEliminar(null)}
+        titulo={t("eliminarTitulo")}
+        mensaje={
+          activoPorEliminar
+            ? t("confirmarEliminar", { code: activoPorEliminar.codigo, name: activoPorEliminar.nombre })
+            : undefined
+        }
+        etiquetaConfirmar={t("eliminarTitulo")}
+        destructivo
+        cargando={Boolean(activoPorEliminar && eliminandoId === activoPorEliminar.id)}
+        alConfirmar={confirmarEliminar}
+      />
     </div>
   );
 }

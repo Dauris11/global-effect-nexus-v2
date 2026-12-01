@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
 import { CeldaAcciones } from "@/components/app/celda-acciones";
+import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -58,6 +59,7 @@ export function ListaActivos({
   const ta = useTranslations("appUi");
   const router = useRouter();
   const [seleccionado, setSeleccionado] = useState<ActivoInventario | null>(null);
+  const [activoPorEliminar, setActivoPorEliminar] = useState<ActivoInventario | null>(null);
   const [eliminando, setEliminando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,17 +70,24 @@ export function ListaActivos({
     setSeleccionado(a);
   };
 
-  const eliminar = async (a: ActivoInventario) => {
-    if (!window.confirm(t("confirmarEliminar", { code: a.codigo, name: a.nombre }))) return;
+  const eliminar = (a: ActivoInventario) => {
+    setActivoPorEliminar(a);
+  };
+
+  const confirmarEliminar = async () => {
+    if (!activoPorEliminar) return;
+    const a = activoPorEliminar;
 
     try {
       setError(null);
       setEliminando(true);
       await eliminarActivoAction(a.id);
+      setActivoPorEliminar(null);
       setSeleccionado(null);
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : t("errorEliminar"));
+      setActivoPorEliminar(null);
     } finally {
       setEliminando(false);
     }
@@ -248,6 +257,21 @@ export function ListaActivos({
           )}
         </SheetContent>
       </Sheet>
+
+      <DialogoConfirmacion
+        abierto={activoPorEliminar !== null}
+        alCambiar={(v) => !v && setActivoPorEliminar(null)}
+        titulo={t("eliminarTitulo")}
+        mensaje={
+          activoPorEliminar
+            ? t("confirmarEliminar", { code: activoPorEliminar.codigo, name: activoPorEliminar.nombre })
+            : undefined
+        }
+        etiquetaConfirmar={t("eliminarTitulo")}
+        destructivo
+        cargando={eliminando}
+        alConfirmar={confirmarEliminar}
+      />
     </>
   );
 }
