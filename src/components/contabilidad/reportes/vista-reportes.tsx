@@ -55,7 +55,7 @@ export function VistaReportes({
   panelGraficos,
 }: Props) {
   const t = useTranslations("contab.reportesFinancieros");
-  const [tab, setTab] = useState<TabActivo>("balance");
+  const [tab, setTab] = useState<TabActivo>("graficos");
   const [dialogoSnapshotAbierto, setDialogoSnapshotAbierto] = useState(false);
   const [tituloSnapshot, setTituloSnapshot] = useState("");
   const [isPending, startTransition] = useTransition();

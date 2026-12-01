@@ -63,7 +63,8 @@ export function GraficoBarras({
 }) {
   const reducido = useMovimientoReducido();
   const enFilas = orientacion === "filas";
-  const alto = altura ?? (enFilas ? Math.max(150, datos.length * 42 + 28) : 230);
+  const alto =
+    altura ?? (enFilas ? Math.max(168, datos.length * (series.length > 1 ? 58 : 42) + 32) : 230);
   const hayDatos = datos.some((fila) => series.some((s) => Number(fila[s.clave]) > 0));
 
   const construirOpcion = useCallback(

@@ -48,7 +48,7 @@ export function LienzoEcharts({
     const observador = new MutationObserver(() => setTickTema((v) => v + 1));
     observador.observe(raiz, {
       attributes: true,
-      attributeFilter: ["class", "style", "data-accent", "data-theme"],
+      attributeFilter: ["class", "style", "data-acento", "data-accent", "data-theme"],
     });
     return () => observador.disconnect();
   }, []);
