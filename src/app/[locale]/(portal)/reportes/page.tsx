@@ -308,9 +308,10 @@ async function Operaciones({ locale }: { locale: string }) {
             nombre: fila.nombre,
             valor: Math.round((fila.hechas / fila.tareas) * 100),
           }))}
+          unidad="porcentaje"
+          dominio={[0, 100]}
           vacio={t("empty")}
         />
-
       </Panel>
     </div>
   );
@@ -509,6 +510,7 @@ async function Finanzas({ locale }: { locale: string }) {
                 valor: Math.round(fila.ingresos),
                 color: AZUL,
               }))}
+            unidad="usd"
             vacio={t("empty")}
           />
         </Panel>
@@ -526,6 +528,7 @@ async function Finanzas({ locale }: { locale: string }) {
                 valor: Math.round(fila.egresos),
                 color: TINTA,
               }))}
+            unidad="usd"
             vacio={t("empty")}
           />
         </Panel>

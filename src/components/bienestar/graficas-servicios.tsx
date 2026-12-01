@@ -67,7 +67,12 @@ export function GraficasServicios({
           <CardTitle className="text-sm font-semibold">{etiquetas.tituloRequisitos}</CardTitle>
         </CardHeader>
         <CardContent>
-          <GraficaBarras datos={serieRequisitos} vacio={etiquetas.vacio} />
+          <GraficaBarras
+            datos={serieRequisitos}
+            unidad="porcentaje"
+            dominio={[0, 100]}
+            vacio={etiquetas.vacio}
+          />
         </CardContent>
       </Card>
     </div>

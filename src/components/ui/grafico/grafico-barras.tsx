@@ -147,9 +147,13 @@ export function GraficoBarras({
                 const val = typeof p.value === "number" ? formato(p.value) : "—";
                 const col =
                   typeof p.color === "string" ? p.color : colorParaCanvas("var(--color-marca-500)");
+                const nombreSerie = String(p.seriesName ?? "").trim();
+                const etiquetaSerie = nombreSerie
+                  ? `<span style="color:${tema.tinta2};">${escaparHtmlTooltip(nombreSerie)}:</span>`
+                  : "";
                 return `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
                   <span style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${col};flex-shrink:0;"></span>
-                  <span style="color:${tema.tinta2};">${escaparHtmlTooltip(String(p.seriesName ?? ""))}:</span>
+                  ${etiquetaSerie}
                   <strong style="color:${tema.tinta};font-variant-numeric:tabular-nums;">${escaparHtmlTooltip(val)}</strong>
                 </div>`;
               })

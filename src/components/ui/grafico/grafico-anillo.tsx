@@ -79,14 +79,14 @@ export function GraficoAnillo({
           type: "pie",
           radius: ["66%", "90%"],
           center: ["50%", "50%"],
-          padAngle: 3,
+          padAngle: porciones.length > 1 ? 3 : 0,
           avoidLabelOverlap: false,
           label: { show: false },
           labelLine: { show: false },
           itemStyle: {
-            borderRadius: 7,
+            borderRadius: porciones.length > 1 ? 7 : 0,
             borderColor: tema.card,
-            borderWidth: 2,
+            borderWidth: porciones.length > 1 ? 2 : 0,
           },
           emphasis: {
             scale: true,
@@ -123,7 +123,13 @@ export function GraficoAnillo({
 
       {hayDatos && centro && (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <span className="text-[28px] leading-none font-semibold tracking-tight text-tinta tabular-nums">
+          <span
+            className={
+              altura <= 170
+                ? "text-xl leading-none font-semibold tracking-tight text-tinta tabular-nums"
+                : "text-[26px] leading-none font-semibold tracking-tight text-tinta tabular-nums"
+            }
+          >
             {centro.valor}
           </span>
           {centro.etiqueta && <span className="texto-meta mt-1.5">{centro.etiqueta}</span>}

@@ -33,8 +33,8 @@ export function GraficaFlujo({
       datos={datos}
       claveX="mes"
       series={[
-        { clave: "ingresos", nombre: etiquetas.ingresos, color: TONO.base },
-        { clave: "egresos", nombre: etiquetas.egresos, color: TONO.tinta },
+        { clave: "ingresos", nombre: etiquetas.ingresos, color: TONO.ingreso },
+        { clave: "egresos", nombre: etiquetas.egresos, color: TONO.gasto },
       ]}
       etiqueta={`${etiquetas.ingresos} / ${etiquetas.egresos}`}
       vacio={etiquetas.vacio}
@@ -72,18 +72,36 @@ export function GraficaAnillo({
 export function GraficaBarras({
   datos,
   vacio,
+  unidad = "numero",
+  dominio,
+  nombreSerie = "",
+  altura,
 }: {
   datos: readonly { nombre: string; valor: number; color?: string }[];
   vacio: string;
+  unidad?: "numero" | "porcentaje" | "usd";
+  dominio?: readonly [number, number];
+  nombreSerie?: string;
+  altura?: number;
 }) {
+  const formato =
+    unidad === "porcentaje"
+      ? (n: number) => `${n}%`
+      : unidad === "usd"
+        ? (n: number) => `$${n.toLocaleString()}`
+        : undefined;
+
   return (
     <GraficoBarras
       datos={datos}
       claveX="nombre"
-      series={[{ clave: "valor", nombre: "" }]}
+      series={[{ clave: "valor", nombre: nombreSerie }]}
       etiqueta={datos.map((d) => d.nombre).join(", ") || vacio}
       vacio={vacio}
       orientacion="filas"
+      dominio={dominio}
+      altura={altura}
+      formato={formato}
       colorFila={(_fila, i) => datos[i]?.color ?? ""}
     />
   );
@@ -112,6 +130,7 @@ export function GraficaTendencia({
       nombreSerie={etiquetas.indice}
       etiqueta={etiquetas.indice}
       vacio={etiquetas.vacio}
+      area
       color={TONO.oscuro}
       dominio={[0, 4]}
       marcas={[0, 1, 2, 3, 4]}

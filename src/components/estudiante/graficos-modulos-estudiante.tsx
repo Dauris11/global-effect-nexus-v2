@@ -54,6 +54,7 @@ export function GraficoEvolucionCalificaciones({
           vacio={t("gradesTrendTitle")}
           area
           dominio={[0, 100]}
+          formato={(n) => n.toFixed(1)}
           altura={208}
         />
       </CardContent>
@@ -189,6 +190,7 @@ export function GraficoProgresoGlobal360({
               etiqueta={t("attendanceBarTitle")}
               vacio={t("attendanceBarTitle")}
               dominio={[0, 100]}
+              formato={(n) => `${n}%`}
               altura={144}
             />
           </CardContent>

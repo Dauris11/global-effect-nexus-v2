@@ -1,4 +1,4 @@
-import { AZUL, AZUL_MEDIO, AZUL_OSCURO, AZUL_SUAVE, NEUTRO, TINTA } from "@/lib/paleta";
+import { AZUL, AZUL_MEDIO, AZUL_OSCURO, AZUL_SUAVE, NEUTRO, PELIGRO, TINTA } from "@/lib/paleta";
 
 /**
  * Tema común de todos los gráficos (Apache ECharts).
@@ -28,6 +28,7 @@ const EQUIVALENTE: Record<string, string> = {
   [AZUL_SUAVE.toLowerCase()]: TONO.suave,
   [TINTA.toLowerCase()]: TONO.tinta,
   [NEUTRO.toLowerCase()]: TONO.neutro,
+  [PELIGRO.toLowerCase()]: TONO.alerta,
 };
 
 export function resolverColor(color: string | undefined, indice: number): string {
@@ -69,12 +70,15 @@ function resolverVariablesCss(valor: string): string {
   const estilos = getComputedStyle(document.documentElement);
   let actual = valor.trim();
   for (let i = 0; i < 4; i++) {
-    const match = /^var\((--[^,)]+)(?:,\s*([^)]+))?\)$/.exec(actual);
-    if (!match) break;
-    const resuelto = estilos.getPropertyValue(match[1]).trim();
-    if (resuelto) actual = resuelto;
-    else if (match[2]) actual = match[2].trim();
-    else break;
+    const siguiente = actual.replace(
+      /var\((--[^,)]+)(?:,\s*([^)]+))?\)/g,
+      (original, nombre: string, respaldo?: string) => {
+        const resuelto = estilos.getPropertyValue(nombre).trim();
+        return resuelto || respaldo?.trim() || original;
+      },
+    );
+    if (siguiente === actual) break;
+    actual = siguiente;
   }
   return actual;
 }

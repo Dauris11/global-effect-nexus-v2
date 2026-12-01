@@ -86,6 +86,7 @@ export function TabCostos({
             vacio={t("chart.empty")}
             centro={{ valor: dop(resumen.costo_total_acumulado), etiqueta: t("chart.center") }}
             altura={220}
+            formato={dop}
           />
           <LeyendaGrafico
             enLista
