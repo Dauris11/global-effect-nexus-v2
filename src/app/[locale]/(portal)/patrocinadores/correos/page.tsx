@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inbox, Mail, Send } from "lucide-react";
+import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { CartasEnviadas } from "@/components/correos/cartas-enviadas";
@@ -8,6 +9,7 @@ import { ListaCartas } from "@/components/correos/lista-cartas";
 import { ResumenPorPatrocinador } from "@/components/correos/resumen-por-patrocinador";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { esRolTotal } from "@/lib/rbac";
 import { ultimosDoceMeses } from "@/server/bienestar/consultas";
@@ -47,8 +49,9 @@ export default async function PaginaCorreos({
   const meses = await ultimosDoceMeses();
   const mes = meses[0] ?? "";
 
-  const [t, ajustes, cartas, enviadas, estudiantes, porPatrocinador] = await Promise.all([
+  const [t, mensajes, ajustes, cartas, enviadas, estudiantes, porPatrocinador] = await Promise.all([
     getTranslations({ locale, namespace: "sponsorMail" }),
+    mensajesCliente(["sponsorMail"]),
     parametros(),
     cartasPorRevisar(),
     cartasEnviadasRecientes(mes),
@@ -63,11 +66,13 @@ export default async function PaginaCorreos({
     <div className="animate-entrada space-y-8 pb-10">
       <EncabezadoPagina titulo={t("title")} />
 
-      <ConfiguracionCorreos
-        esAdmin={esAdmin}
-        buzonRecepcion={buzonConfigurado}
-        reenvioAutomatico={reenvioAutomatico}
-      />
+      <NextIntlClientProvider messages={mensajes}>
+        <ConfiguracionCorreos
+          esAdmin={esAdmin}
+          buzonRecepcion={buzonConfigurado}
+          reenvioAutomatico={reenvioAutomatico}
+        />
+      </NextIntlClientProvider>
 
       <section className="space-y-3">
         <p className="texto-titulo-seccion">{t("pending", { n: cartas.length })}</p>
