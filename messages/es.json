@@ -7303,7 +7303,15 @@
       "model": "Modelo",
       "maxTokens": "Máximo de tokens por respuesta (0 = por defecto)",
       "hourlyLimit": "Consultas por hora y persona",
-      "active": "Agente activo"
+      "maxActionSteps": "Pasos máximos en modo Acción",
+      "responseStyle": "Estilo de respuesta",
+      "styleConcise": "Conciso",
+      "styleNormal": "Normal",
+      "styleDetailed": "Detallado",
+      "active": "Agente activo",
+      "allowActions": "Permitir modo Acciones",
+      "actionsOn": "Acciones activas",
+      "actionsOff": "Solo consultas"
     },
     "actions": {
       "title": "Acciones recientes del agente",
@@ -7789,7 +7797,7 @@
     "modo": "Modo de operación",
     "modoConsultas": "Consultas",
     "modoAcciones": "Acciones",
-    "modoAccionesRestringido": "Solo consultas para estudiantes",
+    "modoAccionesRestringido": "Solo consultas para esta cuenta o rol",
     "rolEstudiante": "Estudiante",
     "rolContabilidad": "Contabilidad",
     "rolDocente": "Docente",
@@ -8915,6 +8923,7 @@
       "habitudes_recursos_leer": "Ver recursos de Habitudes",
       "habitudes_recursos_subir": "Subir recursos de Habitudes",
       "habitudes_supervisar": "Supervisar Habitudes",
+      "ia_acciones": "Ejecutar y proponer acciones con Elly AI",
       "ia_administrar": "Administrar la IA",
       "tecnico_actividad": "Ver la actividad técnica del sistema",
       "tecnico_auditoria": "Ver la auditoría técnica",

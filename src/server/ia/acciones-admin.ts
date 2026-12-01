@@ -189,10 +189,19 @@ export async function guardarAgente(
   const modelo = String(datos.get("modelo") ?? "").trim().slice(0, 80);
   const maximo = Math.trunc(numero(datos.get("max_tokens")));
   const limite = Math.trunc(numero(datos.get("limite_hora")));
+  const maxPasosRaw = datos.get("max_pasos_accion");
+  const maxPasos = maxPasosRaw ? Math.trunc(numero(maxPasosRaw)) : 8;
+  const estiloRaw = String(datos.get("estilo_respuesta") ?? "normal").trim();
+  const estilo =
+    estiloRaw === "conciso" || estiloRaw === "normal" || estiloRaw === "detallado"
+      ? estiloRaw
+      : "normal";
+  const permiteAcciones = datos.get("permite_acciones") === "on";
   const activo = datos.get("activo") === "on";
 
   if (modelo && !/^[a-z0-9][a-z0-9._-]*$/i.test(modelo)) return { estado: "invalido" };
   if (!(limite > 0 && limite <= 1000)) return { estado: "invalido" };
+  if (!(maxPasos >= 1 && maxPasos <= 20)) return { estado: "invalido" };
   if (Number.isFinite(maximo) && maximo !== 0 && (maximo < 256 || maximo > 16000)) {
     return { estado: "invalido" };
   }
@@ -201,9 +210,22 @@ export async function guardarAgente(
     const fila = await consultarUna<{ clave: string }>(
       `UPDATE ai_agente
           SET instrucciones = NULLIF($2, ''), modelo = NULLIF($3, ''),
-              max_tokens = NULLIF($4, 0), limite_hora = $5, activo = $6, updated_by = $7
+              max_tokens = NULLIF($4, 0), limite_hora = $5, activo = $6,
+              permite_acciones = $7, max_pasos_accion = $8, estilo_respuesta = $9,
+              updated_by = $10
         WHERE clave = $1 RETURNING clave`,
-      [clave, instrucciones, modelo, Number.isFinite(maximo) ? maximo : 0, limite, activo, admin.id],
+      [
+        clave,
+        instrucciones,
+        modelo,
+        Number.isFinite(maximo) ? maximo : 0,
+        limite,
+        activo,
+        permiteAcciones,
+        maxPasos,
+        estilo,
+        admin.id,
+      ],
     );
 
     if (!fila) return { estado: "no_encontrado" };
@@ -212,7 +234,7 @@ export async function guardarAgente(
       usuarioId: admin.id,
       accion: "ia.agente_editado",
       entidad: "ai_agente",
-      datos: { clave, modelo: modelo || null, limite, activo },
+      datos: { clave, modelo: modelo || null, limite, activo, permiteAcciones, maxPasos, estilo },
     });
   } catch (error) {
     console.error("[ia] no se pudo guardar el agente", error);

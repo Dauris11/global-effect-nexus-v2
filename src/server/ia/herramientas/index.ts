@@ -1,8 +1,12 @@
 import type { HerramientaModelo } from "@/lib/gemini";
-
-import { usuarioTienePermiso, type UsuarioConPermisos } from "@/lib/rbac";
+import {
+  usuarioTieneAlgunPermiso,
+  usuarioTienePermiso,
+  type UsuarioConPermisos,
+} from "@/lib/rbac";
 
 import { HERRAMIENTAS_ACADEMICAS } from "./academico";
+import { HERRAMIENTAS_ADMINISTRATIVAS } from "./administrativo";
 import { HERRAMIENTAS_CONTABILIDAD } from "./contabilidad";
 import { HERRAMIENTAS_GENERALES } from "./generales";
 import type { Herramienta } from "./tipos";
@@ -10,18 +14,54 @@ import type { Herramienta } from "./tipos";
 /**
  * Catálogo de herramientas y quién las ve.
  *
- * Cada agente recibe SOLO las de su rol, y solo las que su permiso RBAC deja
- * usar. El modelo no conoce las demás: no puede pedir una que no existe en su
- * lista, y si la inventa, el motor la rechaza y lo anota.
+ * El acceso depende de los permisos RBAC reales del usuario (rol + excepciones
+ * personales) y del modo activo (`consultas` vs `acciones`): en `consultas` solo
+ * se exponen lecturas; en `acciones` (con `ia.acciones`) se habilitan todas las
+ * facultades y acciones permitidas para ese usuario.
  */
-export const HERRAMIENTAS: readonly Herramienta[] = [...HERRAMIENTAS_GENERALES, ...HERRAMIENTAS_CONTABILIDAD, ...HERRAMIENTAS_ACADEMICAS];
+export const HERRAMIENTAS: readonly Herramienta[] = [
+  ...HERRAMIENTAS_GENERALES,
+  ...HERRAMIENTAS_CONTABILIDAD,
+  ...HERRAMIENTAS_ACADEMICAS,
+  ...HERRAMIENTAS_ADMINISTRATIVAS,
+];
 
-export function herramientasVisibles(usuario: UsuarioConPermisos): Herramienta[] {
-  return HERRAMIENTAS.filter(
-    (h) =>
-      h.roles.includes(usuario.rol) &&
-      (!h.permiso || usuarioTienePermiso(usuario, h.permiso)),
-  );
+export function puedeUsarHerramienta(
+  usuario: UsuarioConPermisos,
+  herramienta: Herramienta,
+  modo: "consultas" | "acciones" = "acciones",
+): boolean {
+  if (herramienta.soloPersonal && usuario.rol === "estudiante") return false;
+  if (
+    herramienta.roles &&
+    herramienta.roles.length > 0 &&
+    !herramienta.permiso &&
+    !herramienta.algunPermiso &&
+    !herramienta.roles.includes(usuario.rol)
+  ) {
+    return false;
+  }
+  if (herramienta.permiso && !usuarioTienePermiso(usuario, herramienta.permiso)) {
+    return false;
+  }
+  if (
+    herramienta.algunPermiso &&
+    !usuarioTieneAlgunPermiso(usuario, herramienta.algunPermiso)
+  ) {
+    return false;
+  }
+  if (herramienta.nivel === "confirmacion" || herramienta.soloModoAccion) {
+    if (modo !== "acciones") return false;
+    if (!usuarioTienePermiso(usuario, "ia.acciones")) return false;
+  }
+  return true;
+}
+
+export function herramientasVisibles(
+  usuario: UsuarioConPermisos,
+  modo: "consultas" | "acciones" = "acciones",
+): Herramienta[] {
+  return HERRAMIENTAS.filter((h) => puedeUsarHerramienta(usuario, h, modo));
 }
 
 export function buscarHerramienta(nombre: string): Herramienta | undefined {

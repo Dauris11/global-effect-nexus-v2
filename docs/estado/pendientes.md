@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Elly AI: movimiento continuo, estados en vivo en Acciones y parámetros por rol/permiso (1 dic 2026)
+
+- [x] Movimiento continuo del lanzador (`ThinkingOrb` con prop `continuo`) y visibilidad de estados en vivo de `<AiOrb>` + progreso paso a paso (`fase`, `paso`, aprobación) exclusivamente en modo Acciones (`modo === "acciones"`).
+- [x] Migración `0160_elly_acciones_y_config_por_rol.sql`: permiso `ia.acciones` independiente de `ia.usar` (configurable por rol y por usuario) y columnas `permite_acciones`, `max_pasos_accion`, `estilo_respuesta` en `ai_agente` desde `/configuracion/ia`.
+- [x] Herramientas de Elly AI gobernadas por permisos RBAC del usuario (`puedeUsarHerramienta` sin bloqueos duros por rol) y acciones completas para Contable, Administrativo y Owner en `contabilidad.ts`, `administrativo.ts`, `academico.ts` y `generales.ts`.
+
 ## Portadas de módulos y Calificaciones en 2 pestañas (1 dic 2026)
 - [x] **Portada de clases y módulos (`0159_portada_materia.sql`, aplicada en Supabase):** columna `portada_url` en `materia_360` y `materia`; botón `BotonPortadaClase` + acción `guardarPortadaClase` (`src/server/profesor/acciones.ts`, bucket `avatares/clases/`) en `TarjetaClaseDocente` (`/portal/profesor/clases`) y cabecera visual en `TarjetaClase` (`/portal/estudiante/clases`) leyendo desde `clasesDelDocente` y `clasesDelEstudiante`.
 - [x] **Calificaciones divididas en 2 pestañas (`src/app/[locale]/(portal)/portal/estudiante/calificaciones/page.tsx`, `src/components/layout/panel-con-pestanas.tsx`):** pestaña «Progreso de la calificación» (desglose de evaluaciones por módulo activo con promedio parcial) y pestaña «Calificación final» (notas finales publicadas con letra/índice + apartado dedicado de Global Effect 360).

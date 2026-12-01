@@ -213,6 +213,9 @@ export default async function PaginaIA({
               modelo={a.modelo ?? ""}
               maxTokens={a.maxTokens}
               limiteHora={a.limiteHora}
+              permiteAcciones={a.permiteAcciones}
+              maxPasosAccion={a.maxPasosAccion}
+              estiloRespuesta={a.estiloRespuesta}
               activo={a.activo}
             />
           ))}

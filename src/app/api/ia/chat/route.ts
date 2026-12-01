@@ -3,11 +3,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { obtenerUsuarioActual } from "@/lib/auth";
 import { MAXIMO_CARACTERES_PREGUNTA } from "@/lib/ia";
 import { ensamblarSistema, revisarEntrada } from "@/lib/ia-seguridad";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import {
   configDelAgente,
   miConsumo,
   registrarUso,
   verificarAcceso,
+  type EstiloRespuestaAgente,
 } from "@/server/ia/agente";
 import { guardarAdjunto } from "@/server/ia/adjuntos";
 import { prepararTurno } from "@/server/ia/contexto";
@@ -44,15 +46,25 @@ function pantallaActual(ruta: string): string {
   return `\n\nPANTALLA ACTUAL de la persona: ${limpia}.${estudiante ? ` Está viendo el expediente del estudiante con id ${estudiante}: si pide notas o materias «de este estudiante», usa ese id sin preguntárselo.` : ""}`;
 }
 
+const REGLA_ESTILO: Record<EstiloRespuestaAgente, string> = {
+  conciso: "\n\nESTILO DE RESPUESTA: sé muy breve y directo (máximo 2-3 frases salvo enumeraciones necesarias).",
+  normal: "",
+  detallado: "\n\nESTILO DE RESPUESTA: responde de forma completa y clara, detallando cifras, pasos y referencias útiles.",
+};
+
 export async function POST(peticion: NextRequest) {
   const usuario = await obtenerUsuarioActual();
 
   if (!usuario) return new NextResponse("No autorizado", { status: 401 });
+  if (!usuarioTienePermiso(usuario, "ia.usar")) {
+    return NextResponse.json({ error: "sinPermiso" }, { status: 403 });
+  }
 
   // Texto solo (JSON) o texto con un adjunto (multipart: `contenido` + `adjunto`).
   let crudo = "";
   let archivo: File | null = null;
   let ruta = "";
+  let modoPedido: "consultas" | "acciones" = "consultas";
 
   if ((peticion.headers.get("content-type") ?? "").includes("multipart/form-data")) {
     const datos = await peticion.formData().catch(() => null);
@@ -60,12 +72,17 @@ export async function POST(peticion: NextRequest) {
 
     crudo = String(datos?.get("contenido") ?? "").trim();
     ruta = String(datos?.get("ruta") ?? "");
+    modoPedido = String(datos?.get("modo") ?? "") === "acciones" ? "acciones" : "consultas";
     archivo = adjunto instanceof File && adjunto.size > 0 ? adjunto : null;
   } else {
-    const cuerpo = (await peticion.json().catch(() => null)) as { contenido?: unknown; ruta?: unknown } | null;
+    const cuerpo = (await peticion.json().catch(() => null)) as {
+      contenido?: unknown;
+      ruta?: unknown;
+      modo?: unknown;
+    } | null;
 
     ruta = typeof cuerpo?.ruta === "string" ? cuerpo.ruta : "";
-
+    modoPedido = cuerpo?.modo === "acciones" ? "acciones" : "consultas";
     crudo = typeof cuerpo?.contenido === "string" ? cuerpo.contenido.trim() : "";
   }
 
@@ -101,6 +118,11 @@ export async function POST(peticion: NextRequest) {
     return NextResponse.json({ error: codigo }, { status: 429 });
   }
 
+  const puedeAccionar =
+    config.permiteAcciones && usuarioTienePermiso(usuario, "ia.acciones");
+  const modoEfectivo =
+    modoPedido === "acciones" && puedeAccionar ? "acciones" : "consultas";
+
   const proveedor = proveedorModelo();
 
   if (!proveedor) return NextResponse.json({ error: "sin_clave" }, { status: 503 });
@@ -130,18 +152,28 @@ export async function POST(peticion: NextRequest) {
         controlador.enqueue(codificador.encode(`${JSON.stringify(evento)}\n`));
 
       try {
+        const reglaModo =
+          modoEfectivo === "acciones"
+            ? "\n\nMODO ACTIVO: ACCIONES. Puedes ejecutar consultas y proponer todas las acciones habilitadas para los permisos de esta persona."
+            : "\n\nMODO ACTIVO: CONSULTAS. Responde preguntas y usa solo herramientas de lectura; no ejecutes ni propongas escrituras.";
+
         const resultado = await ejecutarTurno({
           proveedor,
           usuario,
           idioma: usuario.idioma,
           agente: config.clave,
           conversacionId: turno.conversacionId,
-          sistema: ensamblarSistema(`${turno.sistema}${pantallaActual(ruta)}`, config.instrucciones),
+          sistema: ensamblarSistema(
+            `${turno.sistema}${pantallaActual(ruta)}${REGLA_ESTILO[config.estiloRespuesta]}${reglaModo}`,
+            config.instrucciones,
+          ),
           turnos: turno.turnos,
           documento,
           // Un modelo guardado de otro proveedor se ignora (ver `modeloIA`).
           modelo: modeloIA(config.modelo),
           maximoTokens: config.maximoTokens ?? MAXIMO_TOKENS,
+          modo: modoEfectivo,
+          maxPasos: config.maxPasosAccion,
           emitir,
         });
 

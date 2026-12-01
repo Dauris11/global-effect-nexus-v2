@@ -7303,7 +7303,15 @@
       "model": "Model",
       "maxTokens": "Max tokens per reply (0 = default)",
       "hourlyLimit": "Requests per hour per person",
-      "active": "Agent active"
+      "maxActionSteps": "Max steps in Action mode",
+      "responseStyle": "Response style",
+      "styleConcise": "Concise",
+      "styleNormal": "Normal",
+      "styleDetailed": "Detailed",
+      "active": "Agent active",
+      "allowActions": "Allow Actions mode",
+      "actionsOn": "Actions enabled",
+      "actionsOff": "Q&A only"
     },
     "actions": {
       "title": "Recent agent actions",
@@ -7789,7 +7797,7 @@
     "modo": "Operating mode",
     "modoConsultas": "Q&A",
     "modoAcciones": "Actions",
-    "modoAccionesRestringido": "Q&A only for students",
+    "modoAccionesRestringido": "Q&A only for this account or role",
     "rolEstudiante": "Student",
     "rolContabilidad": "Accounting",
     "rolDocente": "Teacher",
@@ -8915,6 +8923,7 @@
       "habitudes_recursos_leer": "View Habitudes resources",
       "habitudes_recursos_subir": "Upload Habitudes resources",
       "habitudes_supervisar": "Supervise Habitudes",
+      "ia_acciones": "Run and propose actions with Elly AI",
       "ia_administrar": "Manage the AI",
       "tecnico_actividad": "View the system's technical activity",
       "tecnico_auditoria": "View the technical audit",

@@ -116,6 +116,9 @@ export function EditorAgente({
   modelo,
   maxTokens,
   limiteHora,
+  permiteAcciones,
+  maxPasosAccion,
+  estiloRespuesta,
   activo,
 }: {
   clave: string;
@@ -125,6 +128,9 @@ export function EditorAgente({
   modelo: string;
   maxTokens: number | null;
   limiteHora: number;
+  permiteAcciones: boolean;
+  maxPasosAccion: number;
+  estiloRespuesta: "conciso" | "normal" | "detallado";
   activo: boolean;
 }) {
   const t = useTranslations("iaAdmin");
@@ -137,7 +143,10 @@ export function EditorAgente({
           <span className="block text-[15px] font-semibold">{nombre}</span>
           <span className="texto-meta block truncate">{roles}</span>
         </span>
-        <span className="texto-meta shrink-0">{activo ? t("agents.on") : t("agents.off")}</span>
+        <span className="texto-meta shrink-0">
+          {activo ? t("agents.on") : t("agents.off")} ·{" "}
+          {permiteAcciones ? t("agents.actionsOn") : t("agents.actionsOff")}
+        </span>
       </summary>
 
       <form action={accion} className="border-linea space-y-3 border-t p-4">
@@ -155,7 +164,7 @@ export function EditorAgente({
           />
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <Label htmlFor={`ag-mod-${clave}`}>{t("agents.model")}</Label>
             <Input id={`ag-mod-${clave}`} name="modelo" defaultValue={modelo} />
@@ -168,12 +177,30 @@ export function EditorAgente({
             <Label htmlFor={`ag-lim-${clave}`}>{t("agents.hourlyLimit")}</Label>
             <Input id={`ag-lim-${clave}`} name="limite_hora" type="number" min={1} max={1000} defaultValue={limiteHora} />
           </div>
+          <div>
+            <Label htmlFor={`ag-pasos-${clave}`}>{t("agents.maxActionSteps")}</Label>
+            <Input id={`ag-pasos-${clave}`} name="max_pasos_accion" type="number" min={1} max={20} defaultValue={maxPasosAccion} />
+          </div>
+          <div>
+            <Label htmlFor={`ag-est-${clave}`}>{t("agents.responseStyle")}</Label>
+            <select id={`ag-est-${clave}`} name="estilo_respuesta" defaultValue={estiloRespuesta} className={SELECT}>
+              <option value="conciso">{t("agents.styleConcise")}</option>
+              <option value="normal">{t("agents.styleNormal")}</option>
+              <option value="detallado">{t("agents.styleDetailed")}</option>
+            </select>
+          </div>
         </div>
 
-        <label className="flex min-h-11 items-center gap-2 text-[15px]">
-          <input type="checkbox" name="activo" defaultChecked={activo} className="size-4" />
-          {t("agents.active")}
-        </label>
+        <div className="flex flex-wrap gap-6">
+          <label className="flex min-h-11 items-center gap-2 text-[15px]">
+            <input type="checkbox" name="activo" defaultChecked={activo} className="size-4" />
+            {t("agents.active")}
+          </label>
+          <label className="flex min-h-11 items-center gap-2 text-[15px]">
+            <input type="checkbox" name="permite_acciones" defaultChecked={permiteAcciones} className="size-4" />
+            {t("agents.allowActions")}
+          </label>
+        </div>
 
         <div className="flex items-center gap-3">
           <Button type="submit" cargando={pendiente}>

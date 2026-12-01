@@ -157,6 +157,9 @@ export type AgenteFila = {
   modelo: string | null;
   maxTokens: number | null;
   limiteHora: number;
+  permiteAcciones: boolean;
+  maxPasosAccion: number;
+  estiloRespuesta: "conciso" | "normal" | "detallado";
   activo: boolean;
 };
 
@@ -168,8 +171,12 @@ export async function agentes(): Promise<AgenteFila[]> {
     modelo: string | null;
     max_tokens: number | null;
     limite_hora: number;
+    permite_acciones: boolean | null;
+    max_pasos_accion: number | null;
+    estilo_respuesta: string | null;
     activo: boolean;
-  }>(`SELECT clave, roles, instrucciones, modelo, max_tokens, limite_hora, activo
+  }>(`SELECT clave, roles, instrucciones, modelo, max_tokens, limite_hora,
+             permite_acciones, max_pasos_accion, estilo_respuesta, activo
         FROM ai_agente ORDER BY clave`);
 
   return filas.map((f) => ({
@@ -179,6 +186,12 @@ export async function agentes(): Promise<AgenteFila[]> {
     modelo: f.modelo,
     maxTokens: f.max_tokens,
     limiteHora: f.limite_hora,
+    permiteAcciones: f.permite_acciones ?? f.clave !== "agente_estudiante",
+    maxPasosAccion: f.max_pasos_accion ?? 8,
+    estiloRespuesta:
+      f.estilo_respuesta === "conciso" || f.estilo_respuesta === "detallado"
+        ? f.estilo_respuesta
+        : "normal",
     activo: f.activo,
   }));
 }

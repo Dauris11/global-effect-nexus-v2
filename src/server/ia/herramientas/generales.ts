@@ -1,50 +1,22 @@
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
-import { ROLES } from "@/lib/rbac";
 import { cambiarEstadoEvento, guardarEvento } from "@/server/calendario/acciones";
+import { cambiarEstadoTareaColaboradorAction } from "@/server/colaborador/acciones";
 import { buscarConocimiento } from "@/server/ia/conocimiento";
 import {
   crearTarea,
   guardarProyecto,
   reprogramarTarea,
 } from "@/server/operaciones/acciones";
+import { agendarReunionAction, cancelarReunionAction } from "@/server/reuniones/acciones";
+import { avanzarSolicitud } from "@/server/solicitudes/acciones";
 
 import type { Herramienta } from "./tipos";
+import { FECHA, UUID_RE, ahoraBD, formulario, frase, texto } from "./util";
 
 /**
- * Herramientas de uso general. Las de escritura NO duplican reglas: llaman a las
- * mismas acciones que usan las pantallas (`crearTarea`, `guardarEvento`...), que
- * ya comprueban el permiso de la sesión, validan y dejan rastro en `audit_log`.
- * El agente es un cliente más de esas acciones.
+ * Herramientas de uso general y coordinación. Las de escritura delegan a las
+ * mismas acciones que usan las pantallas y se controlan por permisos RBAC.
  */
-
-const FECHA = { type: "string", description: "Fecha en formato AAAA-MM-DD." } as const;
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const texto = (valor: unknown, maximo = 200) =>
-  typeof valor === "string" ? valor.trim().slice(0, maximo) : "";
-
-function formulario(campos: Record<string, string | string[] | undefined>): FormData {
-  const datos = new FormData();
-
-  for (const [clave, valor] of Object.entries(campos)) {
-    if (valor === undefined) continue;
-    for (const v of Array.isArray(valor) ? valor : [valor]) datos.append(clave, v);
-  }
-
-  return datos;
-}
-
-/** Reloj de la base: el id de lo recién creado se busca por título y hora. */
-async function ahoraBD(): Promise<string> {
-  const fila = await consultarUna<{ t: string }>("SELECT clock_timestamp()::text AS t");
-
-  return fila!.t;
-}
-
-const TODOS = ROLES;
-const CON_OPERACIONES = ROLES.filter((rol) => rol !== "estudiante");
-
-const frase = (es: string, en: string, idioma: "es" | "en") => (idioma === "en" ? en : es);
 
 export const buscarConocimientoHerramienta: Herramienta = {
   nombre: "buscar_conocimiento",
@@ -58,7 +30,6 @@ export const buscarConocimientoHerramienta: Herramienta = {
     required: ["consulta"],
   },
   nivel: "automatica",
-  roles: TODOS,
   resumir: (a, i) => frase(`Buscar: ${texto(a.consulta, 80)}`, `Search: ${texto(a.consulta, 80)}`, i),
   async ejecutar(_usuario, argumentos, { agente }) {
     const fragmentos = await buscarConocimiento(agente, texto(argumentos.consulta, 300), 5);
@@ -94,7 +65,7 @@ const misTareas: Herramienta = {
     },
   },
   nivel: "automatica",
-  roles: CON_OPERACIONES,
+  soloPersonal: true,
   resumir: (_a, i) => frase("Consultar mis tareas", "Check my tasks", i),
   async ejecutar(usuario, argumentos) {
     const estado = texto(argumentos.estado, 20) || null;
@@ -139,7 +110,7 @@ const consultarCalendario: Herramienta = {
     required: ["desde", "hasta"],
   },
   nivel: "automatica",
-  roles: CON_OPERACIONES,
+  soloPersonal: true,
   resumir: (a, i) =>
     frase(
       `Consultar calendario ${texto(a.desde, 10)} a ${texto(a.hasta, 10)}`,
@@ -200,7 +171,6 @@ const crearTareaHerramienta: Herramienta = {
     required: ["titulo"],
   },
   nivel: "confirmacion",
-  roles: CON_OPERACIONES,
   permiso: "operaciones.escribir",
   resumir: (a, i) =>
     frase(
@@ -272,7 +242,6 @@ const crearProyecto: Herramienta = {
     required: ["nombre"],
   },
   nivel: "confirmacion",
-  roles: CON_OPERACIONES,
   permiso: "operaciones.escribir",
   resumir: (a, i) =>
     frase(`Crear el proyecto «${texto(a.nombre, 80)}»`, `Create project "${texto(a.nombre, 80)}"`, i),
@@ -333,7 +302,6 @@ const reprogramar: Herramienta = {
     required: ["tarea_id", "nueva_fecha"],
   },
   nivel: "confirmacion",
-  roles: CON_OPERACIONES,
   permiso: "operaciones.escribir",
   resumir: (a, i) =>
     frase(
@@ -398,7 +366,6 @@ const crearEvento: Herramienta = {
     required: ["titulo", "fecha"],
   },
   nivel: "confirmacion",
-  roles: CON_OPERACIONES,
   permiso: "operaciones.escribir",
   resumir: (a, i) =>
     frase(
@@ -462,7 +429,6 @@ const cancelarEvento: Herramienta = {
     required: ["evento_id"],
   },
   nivel: "confirmacion",
-  roles: CON_OPERACIONES,
   permiso: "operaciones.escribir",
   resumir: (_a, i) => frase("Cancelar el evento", "Cancel the event", i),
   async ejecutar(_usuario, a) {
@@ -491,13 +457,216 @@ const cancelarEvento: Herramienta = {
   },
 };
 
+const completarTarea: Herramienta = {
+  nombre: "completar_tarea",
+  descripcion:
+    "Propone marcar una tarea como completada o cambiar su estado ('en_progreso', 'en_revision', 'completada').",
+  esquema: {
+    type: "object",
+    properties: {
+      tarea_id: { type: "string", description: "UUID de la tarea." },
+      estado: { type: "string", enum: ["en_progreso", "en_revision", "completada"] },
+    },
+    required: ["tarea_id", "estado"],
+  },
+  nivel: "confirmacion",
+  permiso: "operaciones.escribir",
+  resumir: (a, i) =>
+    frase(
+      `Actualizar tarea a «${texto(a.estado, 20)}»`,
+      `Update task to "${texto(a.estado, 20)}"`,
+      i,
+    ),
+  async ejecutar(_usuario, a) {
+    const id = texto(a.tarea_id, 40);
+    const nuevoEstado = texto(a.estado, 20);
+    if (!UUID_RE.test(id)) return { ok: false, texto: "Id de tarea inválido." };
+
+    const previa = await consultarUna<{ estado: string }>(
+      "SELECT estado FROM public.tarea WHERE id = $1",
+      [id],
+    );
+    const res = await cambiarEstadoTareaColaboradorAction(id, nuevoEstado);
+    if (!res.ok) return { ok: false, texto: res.mensaje ?? "No se pudo actualizar la tarea." };
+
+    return {
+      ok: true,
+      texto: `Tarea actualizada a ${nuevoEstado}.`,
+      entidad: { tipo: "tarea", id },
+      deshacer: previa ? { estado_anterior: previa.estado } : undefined,
+    };
+  },
+  async deshacer(_usuario, accion) {
+    const anterior = accion.deshacer?.estado_anterior;
+    if (!accion.entidad_id || typeof anterior !== "string") return false;
+    const res = await cambiarEstadoTareaColaboradorAction(accion.entidad_id, anterior);
+    return res.ok;
+  },
+};
+
+const listarSolicitudes: Herramienta = {
+  nombre: "listar_solicitudes",
+  descripcion:
+    "Lista las solicitudes institucionales abiertas o recientes (hasta 20) con folio, tipo, título, monto y estado.",
+  esquema: {
+    type: "object",
+    properties: {
+      estado: {
+        type: "string",
+        enum: ["pendiente", "en_revision", "esperando_direccion", "aprobada", "rechazada", "completada"],
+      },
+    },
+  },
+  nivel: "automatica",
+  algunPermiso: ["solicitudes.gestionar", "solicitudes.direccion", "contabilidad.leer"],
+  resumir: (_a, i) => frase("Consultar solicitudes", "Check requests", i),
+  async ejecutar(_usuario, a) {
+    const estado = texto(a.estado, 30);
+    const filas = await consultar<{
+      id: string;
+      folio: number;
+      tipo: string;
+      titulo: string;
+      estado: string;
+      monto: string | null;
+      moneda: string | null;
+      requiere_direccion: boolean;
+    }>(
+      `SELECT id, folio, tipo, titulo, estado, monto::text, moneda, requiere_direccion
+         FROM public.solicitud
+        WHERE ($1 = '' OR estado = $1)
+          AND estado NOT IN ('cancelada')
+        ORDER BY updated_at DESC
+        LIMIT 20`,
+      [estado],
+    );
+
+    if (filas.length === 0) return { ok: true, texto: "No hay solicitudes con ese filtro." };
+    return { ok: true, texto: JSON.stringify(filas) };
+  },
+};
+
+const gestionarSolicitud: Herramienta = {
+  nombre: "gestionar_solicitud",
+  descripcion:
+    "Propone avanzar, aprobar, rechazar o completar una solicitud existente usando el id de listar_solicitudes. " +
+    "Exige comentario cuando la acción es 'rechazar'.",
+  esquema: {
+    type: "object",
+    properties: {
+      solicitud_id: { type: "string" },
+      accion: { type: "string", enum: ["tomar", "aprobar", "rechazar", "completar"] },
+      comentario: { type: "string" },
+    },
+    required: ["solicitud_id", "accion"],
+  },
+  nivel: "confirmacion",
+  algunPermiso: ["solicitudes.gestionar", "solicitudes.direccion"],
+  resumir: (a, i) =>
+    frase(
+      `${texto(a.accion, 20)} solicitud ${texto(a.solicitud_id, 8)}…`,
+      `${texto(a.accion, 20)} request ${texto(a.solicitud_id, 8)}…`,
+      i,
+    ),
+  async ejecutar(_usuario, a) {
+    const id = texto(a.solicitud_id, 40);
+    const accion = texto(a.accion, 20);
+    const comentario = texto(a.comentario, 500);
+    if (!UUID_RE.test(id)) return { ok: false, texto: "Id de solicitud inválido." };
+
+    const res = await avanzarSolicitud(
+      { estado: "inicial" },
+      formulario({ id, accion, comentario: comentario || undefined }),
+    );
+    if (res.estado !== "ok") {
+      return { ok: false, texto: `No se pudo ejecutar la acción (${res.estado}).` };
+    }
+    return { ok: true, texto: `Solicitud actualizada (${accion}).`, entidad: { tipo: "solicitud", id } };
+  },
+};
+
+const agendarReunion: Herramienta = {
+  nombre: "agendar_reunion",
+  descripcion: "Propone agendar una reunión en el calendario institucional.",
+  esquema: {
+    type: "object",
+    properties: {
+      titulo: { type: "string" },
+      descripcion: { type: "string" },
+      tipo: {
+        type: "string",
+        enum: ["coordinacion", "tutoria", "academica", "padres", "junta", "otra"],
+      },
+      modalidad: { type: "string", enum: ["presencial", "virtual", "hibrida"] },
+      lugar_o_enlace: { type: "string" },
+      fecha: FECHA,
+      hora_inicio: { type: "string", description: "HH:MM (24h)." },
+      hora_fin: { type: "string", description: "HH:MM (24h)." },
+    },
+    required: ["titulo", "fecha", "hora_inicio", "hora_fin"],
+  },
+  nivel: "confirmacion",
+  permiso: "reuniones.agendar",
+  resumir: (a, i) =>
+    frase(
+      `Agendar reunión «${texto(a.titulo, 60)}» el ${texto(a.fecha, 10)}`,
+      `Schedule meeting "${texto(a.titulo, 60)}" on ${texto(a.fecha, 10)}`,
+      i,
+    ),
+  async ejecutar(_usuario, a) {
+    const titulo = texto(a.titulo, 160);
+    const fecha = texto(a.fecha, 10);
+    const desde = await ahoraBD();
+
+    const res = await agendarReunionAction(
+      {},
+      formulario({
+        titulo,
+        descripcion: texto(a.descripcion, 800),
+        tipo: texto(a.tipo, 30) || "coordinacion",
+        modalidad: texto(a.modalidad, 20) || "presencial",
+        lugar_o_enlace: texto(a.lugar_o_enlace, 200),
+        fecha,
+        hora_inicio: texto(a.hora_inicio, 5),
+        hora_fin: texto(a.hora_fin, 5),
+        participantes: "[]",
+      }),
+    );
+
+    if (res.error) return { ok: false, texto: `No se pudo agendar la reunión (${res.error}).` };
+
+    const creada = await consultarUna<{ id: string }>(
+      `SELECT id FROM public.reunion WHERE titulo = $1 AND created_at >= $2::timestamptz
+        ORDER BY created_at DESC LIMIT 1`,
+      [titulo, desde],
+    );
+    return {
+      ok: true,
+      texto: `Reunión agendada: ${titulo} el ${fecha}.`,
+      entidad: creada ? { tipo: "reunion", id: creada.id } : undefined,
+    };
+  },
+  async deshacer(_usuario, accion) {
+    if (!accion.entidad_id) return false;
+    const res = await cancelarReunionAction(
+      {},
+      formulario({ reunion_id: accion.entidad_id, motivo: "Reversión desde Elly AI" }),
+    );
+    return !res.error;
+  },
+};
+
 export const HERRAMIENTAS_GENERALES: readonly Herramienta[] = [
   buscarConocimientoHerramienta,
   misTareas,
   consultarCalendario,
   crearTareaHerramienta,
+  completarTarea,
   crearProyecto,
   reprogramar,
   crearEvento,
   cancelarEvento,
+  listarSolicitudes,
+  gestionarSolicitud,
+  agendarReunion,
 ];

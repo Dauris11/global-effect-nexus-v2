@@ -16,7 +16,7 @@ import {
   type Rol, esRolTotal } from "@/lib/rbac";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { revisarEntrada } from "@/lib/ia-seguridad";
-import { conversarComo, registrarUso } from "@/server/ia/agente";
+import { configDelAgente, conversarComo, registrarUso } from "@/server/ia/agente";
 import { agenteDeRol } from "@/lib/ia-agentes";
 import { reglamentoActual } from "@/server/ia/reglamento";
 import {
@@ -480,6 +480,9 @@ export async function enviarMensajeWidget({
   rutaActual?: string;
 }): Promise<RespuestaEnvioWidget> {
   const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "ia.usar")) {
+    return { ok: false, error: "inactivo" };
+  }
 
   const crudo = contenido.trim();
   if (!crudo) {
@@ -496,13 +499,13 @@ export async function enviarMensajeWidget({
   if (!revision.ok) return { ok: false, error: "entradaInvalida" };
   const texto = revision.texto;
 
-  // REGLA FUNDAMENTAL: Los estudiantes NO tienen modo de acción activo.
-  // Solo tienen disponible consultas normativas y académicas.
-  const modoEfectivo: ModoAgente =
-    usuario.rol === "estudiante" ? "consultas" : modo;
+  const configAgente = await configDelAgente(usuario.rol);
+  const puedeAccionar =
+    configAgente.permiteAcciones && usuarioTienePermiso(usuario, "ia.acciones");
+  const modoEfectivo: ModoAgente = puedeAccionar ? modo : "consultas";
 
-  // Si el usuario intentó forzar acciones siendo estudiante:
-  if (usuario.rol === "estudiante" && modo === "acciones") {
+  // Si el usuario intentó forzar acciones sin tener permiso `ia.acciones` o en un agente solo lectura:
+  if (!puedeAccionar && modo === "acciones") {
     return {
       ok: true,
       mensaje: {
@@ -510,8 +513,8 @@ export async function enviarMensajeWidget({
         rol: "assistant",
         contenido:
           usuario.idioma === "en"
-            ? "Students have access to Q&A mode only (rules, regulations, grades, and subjects). To submit official petitions or requests, please visit the «My requests» section."
-            : "Como estudiante de la Fundación Global Effect, tu asistente está habilitado en modo de consultas sobre normativas, becas, calificaciones y materias. Si necesitas realizar un trámite o solicitud formal, puedes gestionarlo desde la sección «Mis solicitudes».",
+            ? "Your account or role is configured for Q&A mode only. Action mode requires the AI actions permission in Settings."
+            : "Tu cuenta o rol está configurado solo en modo Consultas. Para ejecutar acciones con Elly AI se requiere el permiso correspondiente en Configuración.",
         hora: fechaConHora(new Date(), null, usuario.idioma),
       },
     };
@@ -679,6 +682,9 @@ export async function sugerirNavegacion(
   comando: string,
 ): Promise<AccionSugerida | null> {
   const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "ia.usar") || !usuarioTienePermiso(usuario, "ia.acciones")) {
+    return null;
+  }
 
   return interpretarAccion(comando.slice(0, MAXIMO_CARACTERES_PREGUNTA), usuario);
 }

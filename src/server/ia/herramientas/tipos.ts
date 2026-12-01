@@ -1,19 +1,17 @@
 import type { EsquemaHerramienta } from "@/lib/gemini";
-
 import type { Permiso, Rol, UsuarioConPermisos } from "@/lib/rbac";
 
 /**
  * Qué es una herramienta del agente.
  *
- *   · `automatica`: lectura o algo sin efecto. Se ejecuta sin preguntar.
- *   · `confirmacion`: escribe algo que otros ven. Se PROPONE y solo se ejecuta
- *     cuando la persona pulsa Aprobar; el modelo no puede aprobarse a sí mismo
- *     porque la aprobación es otra petición (`aprobarAccionIA`), no una salida
- *     del modelo.
+ *   · `automatica`: lectura o consulta sin efectos.
+ *   · `confirmacion`: escribe o modifica datos. Se PROPONE y solo se ejecuta
+ *     cuando la persona pulsa Aprobar en la tarjeta (`aprobarAccionIA`).
  *
- * El nivel "aprobación jerárquica" (desembolsos mayores, activos de capital) no
- * tiene herramientas: lo que ya exige aprobación en el sistema no se expone al
- * agente. Ver `PROHIBIDAS`.
+ * El acceso depende de los permisos reales de la persona (`permiso` o
+ * `algunPermiso` evaluados con `usuarioTienePermiso`), de modo que cualquier rol
+ * o excepción en `/configuracion/permisos` habilita automáticamente sus acciones
+ * en Elly AI. El nivel "aprobación jerárquica" prohibido se mantiene fuera (`PROHIBIDAS`).
  */
 export type Nivel = "automatica" | "confirmacion";
 
@@ -33,11 +31,17 @@ export type Herramienta = {
   descripcion: string;
   esquema: EsquemaHerramienta;
   nivel: Nivel;
-  /** Roles que la VEN. El modelo de otro rol no sabe que existe. */
-  roles: readonly Rol[];
-  /** Permiso RBAC adicional, comprobado al proponer y otra vez al ejecutar. */
+  /** Lista opcional de roles permitidos cuando no hay permiso específico. */
+  roles?: readonly Rol[];
+  /** Excluye al rol `estudiante` aunque tenga permisos de lectura básicos. */
+  soloPersonal?: boolean;
+  /** Solo disponible cuando el chat está en modo Acciones (`ia.acciones`). */
+  soloModoAccion?: boolean;
+  /** Permiso RBAC requerido (evaluado por rol + excepciones personales). */
   permiso?: Permiso;
-  /** Frase para la tarjeta de aprobación, en el idioma de la persona. */
+  /** Basta con poseer uno de estos permisos RBAC. */
+  algunPermiso?: readonly Permiso[];
+  /** Frase para la tarjeta de aprobación o paso en vivo, en el idioma de la persona. */
   resumir: (argumentos: Record<string, unknown>, idioma: "es" | "en") => string;
   ejecutar: (
     usuario: UsuarioHerramienta,
@@ -47,17 +51,17 @@ export type Herramienta = {
   /** Solo las que escriben algo reversible. */
   deshacer?: (
     usuario: UsuarioHerramienta,
-    accion: { entidad_tipo: string | null; entidad_id: string | null; deshacer: Record<string, unknown> | null },
+    accion: {
+      entidad_tipo: string | null;
+      entidad_id: string | null;
+      deshacer: Record<string, unknown> | null;
+    },
   ) => Promise<boolean>;
 };
 
 /**
- * Lo que el agente NO puede hacer, con o sin aprobación (prompt de IA, §4).
- *
- * No hay herramienta con ninguno de estos nombres y la prueba
- * `scripts/probar-elly-ai.ts` falla si alguien la añade. Contabilizar en un
- * periodo cerrado, borrar evidencia, presentar a la DGII, tocar permisos y
- * apagar la bitácora no pueden ser algo que un modelo decida.
+ * Lo que el agente NO puede hacer, con o sin aprobación.
+ * La prueba `scripts/probar-elly-ai.ts` falla si alguien añade alguno.
  */
 export const PROHIBIDAS = [
   "contabilizar_periodo_cerrado",

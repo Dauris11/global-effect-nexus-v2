@@ -22,6 +22,7 @@ export type PasoVisible = {
 };
 
 export type MensajeLocal = MensajeWidget & {
+  fase?: "pensando" | "razonando" | "redactando";
   pasos?: PasoVisible[];
   tarjetas?: TarjetaAccion[];
 };
@@ -151,7 +152,7 @@ export function PasosYTarjetas({
               className="text-tinta-2 flex items-center gap-2 text-xs"
             >
               {paso.estado === "ejecutando" ? (
-                <AiOrb estado="tool-call" tamano="sm" />
+                <AiOrb estado="tool-call" tamano="sm" continuo />
               ) : paso.estado === "ok" ? (
                 <Check className="text-marca-600 size-4 shrink-0" />
               ) : (
@@ -177,5 +178,6 @@ export function estadoEnVivo(enVivo: MensajeLocal | null): EstadoOrbe {
   if (enVivo.tarjetas && enVivo.tarjetas.length > 0) return "waiting-approval";
   if (enVivo.contenido) return "streaming";
   if (enVivo.pasos && enVivo.pasos.length > 0) return "tool-result";
+  if (enVivo.fase === "razonando") return "reasoning";
   return "thinking";
 }

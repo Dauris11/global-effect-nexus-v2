@@ -52,7 +52,7 @@ type Visual = {
   reposa: boolean;
 };
 
-const CALMA = 0.6;
+const CALMA = 0.78;
 
 const VISUALES: Record<EstadoOrbe, Visual> = {
   done: { orbe: "breathing", pausado: false, reposa: true, velocidad: CALMA, tono: "marca" },
@@ -211,6 +211,8 @@ export type AiOrbProps = Omit<
   token?: string;
   /** Cuánto se mueve un estado de reposo antes de quedarse quieto, ms. */
   msReposo?: number;
+  /** Mantiene el movimiento vivo de forma continua (p. ej. el botón de Elly). */
+  continuo?: boolean;
 };
 
 export function AiOrb({
@@ -219,12 +221,13 @@ export function AiOrb({
   etiqueta,
   token,
   msReposo = 5000,
+  continuo = false,
   className,
   ...resto
 }: AiOrbProps) {
   const visual = VISUALES[estado];
   const reducido = useReducedMotion() ?? false;
-  const quieto = useEnReposo(estado, visual.reposa, msReposo);
+  const quieto = useEnReposo(estado, visual.reposa && !continuo, msReposo);
   const anfitrion = useRef<HTMLSpanElement>(null);
   const color = useColorOrbe(anfitrion, visual.tono, token);
   // Canvas solo en el cliente: en el servidor va la caja y tras hidratar, el orbe.

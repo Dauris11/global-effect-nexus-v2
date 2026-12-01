@@ -2,12 +2,9 @@
 
 import { requerirUsuario } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
-import {
-  usuarioTienePermiso,
-} from "@/lib/rbac";
 import { miConsumo, type Consumo } from "@/server/ia/agente";
 import { actualizarAccion } from "@/server/ia/cadena";
-import { buscarHerramienta } from "@/server/ia/herramientas";
+import { buscarHerramienta, puedeUsarHerramienta } from "@/server/ia/herramientas";
 
 /**
  * Lo que la PERSONA hace con lo que el agente propone: aprobar, rechazar,
@@ -57,11 +54,7 @@ export async function aprobarAccionIA(accionId: string): Promise<ResultadoAccion
 
   const herramienta = buscarHerramienta(accion.herramienta);
 
-  if (
-    !herramienta ||
-    !herramienta.roles.includes(usuario.rol) ||
-    (herramienta.permiso && !usuarioTienePermiso(usuario, herramienta.permiso))
-  ) {
+  if (!herramienta || !puedeUsarHerramienta(usuario, herramienta, "acciones")) {
     return { ok: false, error: "permiso" };
   }
 
@@ -129,10 +122,7 @@ export async function deshacerAccionIA(accionId: string): Promise<ResultadoAccio
 
   const herramienta = buscarHerramienta(accion.herramienta);
 
-  if (
-    !herramienta?.deshacer ||
-    (herramienta.permiso && !usuarioTienePermiso(usuario, herramienta.permiso))
-  ) {
+  if (!herramienta?.deshacer || !puedeUsarHerramienta(usuario, herramienta, "acciones")) {
     return { ok: false, error: "permiso" };
   }
 

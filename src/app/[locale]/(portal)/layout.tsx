@@ -14,6 +14,7 @@ import { cerrarSesion } from "@/server/auth/acciones";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { ventanaVigente } from "@/server/global360/consultas";
 import { misNotificaciones } from "@/server/notificaciones/consultas";
+import { configDelAgente } from "@/server/ia/agente";
 import { impersonationWriteActivo } from "@/server/parametros/tecnicos";
 import { prioridadesDe } from "@/server/prioridades/motor";
 import { cuantasPorAtender } from "@/server/solicitudes/consultas";
@@ -51,10 +52,15 @@ export default async function LayoutPortal({
 
   // Distintivos del menú: lo vencido de mi lista (Inicio) y las solicitudes que me tocan. Una falla aquí no
   // debe tumbar la página: sin número, el menú sale igual.
-  const [vencidas, porAtender] = await Promise.all([
+  const [vencidas, porAtender, configAgente] = await Promise.all([
     prioridadesDe(usuario).then((l) => l.grupos.vencido.length).catch(() => 0),
     cuantasPorAtender(usuario).catch(() => 0),
+    asistenteVisible ? configDelAgente(usuario.rol).catch(() => null) : Promise.resolve(null),
   ]);
+  const puedeAccionarIA =
+    asistenteVisible &&
+    usuarioTienePermiso(usuario, "ia.acciones") &&
+    (configAgente?.permiteAcciones ?? usuario.rol !== "estudiante");
 
   // Mostrar aviso de prematrícula a todo rol estudiante (incluido «Ver como»).
   let aviso: { texto: string; href: string } | null = null;
@@ -134,6 +140,8 @@ export default async function LayoutPortal({
               nombre: usuario.nombre,
               rol: usuario.rol,
               idioma: usuario.idioma,
+              puedeAccionar: puedeAccionarIA,
+              permisos: usuario.permisos,
             }}
           />
         )}

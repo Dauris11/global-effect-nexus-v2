@@ -77,7 +77,7 @@ export function TarjetaAccionIA({ accionId, resumen }: TarjetaAccion) {
       className="rounded-card border-linea-fuerte bg-card mt-2 border p-3"
     >
       <p className="text-tinta flex items-center gap-2 text-sm font-semibold">
-        <AiOrb estado={ORBE_DE_FASE[fase]} tamano="sm" />
+        <AiOrb estado={ORBE_DE_FASE[fase]} tamano="sm" continuo />
         {t("tarjeta.titulo")}
       </p>
 

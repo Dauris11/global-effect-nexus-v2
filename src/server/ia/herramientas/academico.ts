@@ -2,7 +2,6 @@ import { filasDeLista, filasDeRespuesta } from "@/lib/carga-calificaciones";
 import { consultar, consultarUna } from "@/lib/db";
 import { leerCalificaciones } from "@/lib/calificaciones";
 import { leerEtiquetaPeriodo } from "@/lib/gradua";
-import { ROLES } from "@/lib/rbac";
 import { estudiantesEnRiesgo } from "@/server/academico/riesgo";
 import { borrarAdjunto, obtenerAdjunto } from "@/server/ia/adjuntos";
 import { leerComprobanteFiscal, leerDocumentoDeIdentidad } from "@/server/ia/ocr";
@@ -11,6 +10,7 @@ import { guardarCalificacionesDe } from "@/server/universidades/calificaciones-n
 import { confirmarCarga, guardarBorrador, leerFilasDeArchivo, universidadDeCarga } from "@/server/universidades/carga-nucleo";
 
 import type { Herramienta } from "./tipos";
+import { UUID_RE, frase, texto } from "./util";
 
 /**
  * Herramientas de Elly para cargar calificaciones (equipo administrativo).
@@ -29,12 +29,6 @@ import type { Herramienta } from "./tipos";
  *    comprobante fiscal), que validan campo por campo; Elly explica qué se identificó y
  *    qué conviene verificar. Solo lee: no guarda nada.
  */
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ADMINISTRATIVOS = ["admin", "owner", "developer"] as const;
-
-const texto = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-const frase = (es: string, en: string, idioma: "es" | "en") => (idioma === "en" ? en : es);
 
 const preparar: Herramienta = {
   nombre: "preparar_carga_calificaciones",
@@ -67,7 +61,8 @@ const preparar: Herramienta = {
     required: ["universidad", "periodo"],
   },
   nivel: "automatica",
-  roles: ADMINISTRATIVOS,
+  soloPersonal: true,
+  soloModoAccion: true,
   permiso: "expedientes.escribir",
   resumir: (a, i) => frase(`Preparar la carga de calificaciones de ${texto(a.universidad, 20)}`, `Prepare the grades upload for ${texto(a.universidad, 20)}`, i),
   async ejecutar(usuario, a) {
@@ -130,7 +125,7 @@ const confirmar: Herramienta = {
     required: ["carga_id"],
   },
   nivel: "confirmacion",
-  roles: ADMINISTRATIVOS,
+  soloPersonal: true,
   permiso: "expedientes.escribir",
   resumir: (a, i) => frase(`Guardar las calificaciones de la carga ${texto(a.carga_id, 8)}…`, `Save the grades of upload ${texto(a.carga_id, 8)}…`, i),
   async ejecutar(usuario, a) {
@@ -168,7 +163,7 @@ const leerAdjunto: Herramienta = {
     required: ["adjunto_id", "tipo"],
   },
   nivel: "automatica",
-  roles: ROLES.filter((r) => r !== "estudiante"),
+  soloPersonal: true,
   resumir: (a, i) => frase(`Leer el documento adjunto (${texto(a.tipo, 20)})`, `Read the attached document (${texto(a.tipo, 20)})`, i),
   async ejecutar(usuario, a) {
     const id = texto(a.adjunto_id, 40);
@@ -205,7 +200,7 @@ const buscarEstudiantes: Herramienta = {
     required: ["texto"],
   },
   nivel: "automatica",
-  roles: ADMINISTRATIVOS,
+  soloPersonal: true,
   permiso: "expedientes.leer",
   resumir: (a, i) => frase(`Buscar estudiantes: ${texto(a.texto, 40)}`, `Search students: ${texto(a.texto, 40)}`, i),
   async ejecutar(_usuario, a) {
@@ -233,7 +228,7 @@ const materiasPendientes: Herramienta = {
     "Lista las materias que le FALTAN por dar a un estudiante (código, nombre, créditos) y las letras que usa su universidad. Úsala antes de registrar notas para usar los códigos correctos del plan de estudios de esa persona.",
   esquema: { type: "object", properties: { estudiante_id: { type: "string", description: "UUID del estudiante." } }, required: ["estudiante_id"] },
   nivel: "automatica",
-  roles: ADMINISTRATIVOS,
+  soloPersonal: true,
   permiso: "expedientes.leer",
   resumir: (_a, i) => frase("Ver las materias que le faltan al estudiante", "See the subjects the student still has to take", i),
   async ejecutar(_usuario, a) {
@@ -269,7 +264,7 @@ const registrarEstudiante: Herramienta = {
     required: ["estudiante_id", "periodo", "calificaciones"],
   },
   nivel: "confirmacion",
-  roles: ADMINISTRATIVOS,
+  soloPersonal: true,
   permiso: "expedientes.escribir",
   resumir: (a, i) => {
     const n = Array.isArray(a.calificaciones) ? a.calificaciones.length : 0;
@@ -311,7 +306,7 @@ const enRiesgo: Herramienta = {
     "Lista los estudiantes ACTIVOS que hoy necesitan atención académica (índice acumulado o del último período bajo el mínimo de su universidad, o materias reprobadas sin volver a cursar), con el motivo y cómo contactarlos. Es la misma lista de la pantalla «Estudiantes en riesgo». Opcionalmente filtra por universidad.",
   esquema: { type: "object", properties: { universidad: { type: "string", description: "Siglas, opcional." } } },
   nivel: "automatica",
-  roles: ADMINISTRATIVOS,
+  soloPersonal: true,
   permiso: "expedientes.leer",
   resumir: (_a, i) => frase("Ver estudiantes en riesgo académico", "See students at academic risk", i),
   async ejecutar(_usuario, a) {

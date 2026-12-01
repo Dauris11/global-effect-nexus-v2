@@ -4,6 +4,7 @@
  * del servidor, para que el componente cliente y el motor compartan el tipo.
  */
 export type EventoTurno =
+  | { t: "fase"; fase: "pensando" | "razonando" | "redactando" }
   | { t: "delta"; texto: string }
   | {
       t: "paso";

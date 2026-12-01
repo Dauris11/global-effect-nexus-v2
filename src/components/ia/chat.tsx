@@ -197,7 +197,7 @@ export function ChatIA({
       <div className="min-h-70 space-y-3">
         {mensajes.length === 0 && !enviando && (
           <div className="flex flex-col items-center justify-center py-10 text-center">
-            <AiOrb estado="idle" tamano="lg" />
+            <AiOrb estado="idle" tamano="lg" continuo />
             <p className="texto-titulo-tarjeta text-tinta mt-4">{textos.vacio}</p>
           </div>
         )}
@@ -253,7 +253,7 @@ export function ChatIA({
               exit={{ opacity: 0 }}
               className="flex items-center gap-3"
             >
-              <AiOrb estado="thinking" tamano="md" />
+              <AiOrb estado="thinking" tamano="md" continuo />
               <p role="status" className="text-tinta-2 text-sm">
                 {textos.pensando}
               </p>

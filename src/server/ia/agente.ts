@@ -24,12 +24,17 @@ export type RespuestaAgente =
   | { estado: "limite" }
   | { estado: "entrada_invalida"; motivo: MotivoRechazo };
 
+export type EstiloRespuestaAgente = "conciso" | "normal" | "detallado";
+
 export type ConfigAgente = {
   clave: ClaveAgente;
   instrucciones: string | null;
   modelo: string | null;
   maximoTokens: number | null;
   limiteHora: number;
+  permiteAcciones: boolean;
+  maxPasosAccion: number;
+  estiloRespuesta: EstiloRespuestaAgente;
   activo: boolean;
 };
 
@@ -48,12 +53,21 @@ export async function configDelAgente(rol: Rol): Promise<ConfigAgente> {
     modelo: string | null;
     max_tokens: number | null;
     limite_hora: number;
+    permite_acciones: boolean | null;
+    max_pasos_accion: number | null;
+    estilo_respuesta: string | null;
     activo: boolean;
   }>(
-    `SELECT instrucciones, modelo, max_tokens, limite_hora, activo
+    `SELECT instrucciones, modelo, max_tokens, limite_hora,
+            permite_acciones, max_pasos_accion, estilo_respuesta, activo
        FROM ai_agente WHERE clave = $1`,
     [clave],
   ).catch(() => null);
+
+  const estilo =
+    fila?.estilo_respuesta === "conciso" || fila?.estilo_respuesta === "detallado"
+      ? fila.estilo_respuesta
+      : "normal";
 
   return {
     clave,
@@ -61,6 +75,9 @@ export async function configDelAgente(rol: Rol): Promise<ConfigAgente> {
     modelo: fila?.modelo ?? null,
     maximoTokens: fila?.max_tokens ?? null,
     limiteHora: fila?.limite_hora ?? 30,
+    permiteAcciones: fila?.permite_acciones ?? rol !== "estudiante",
+    maxPasosAccion: Math.min(Math.max(Number(fila?.max_pasos_accion ?? 8) || 8, 1), 20),
+    estiloRespuesta: estilo,
     activo: fila?.activo ?? true,
   };
 }

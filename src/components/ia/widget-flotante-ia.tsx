@@ -20,7 +20,7 @@ import type { TarjetaAccion } from "@/components/ia/tarjeta-accion";
 import { AiOrb, type EstadoOrbe } from "@/components/ui/ai-orb";
 import { useRouter } from "@/i18n/navigation";
 import { leerFlujo } from "@/lib/ia-eventos";
-import type { Rol } from "@/lib/rbac";
+import type { Permiso, Rol } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 import {
   enviarMensajeWidget,
@@ -53,6 +53,7 @@ const ERRORES: Record<string, string> = {
   cuota: "errorCuota",
   limite: "errorLimite",
   inactivo: "errorInactivo",
+  sinPermiso: "errorInactivo",
   mensajeLargo: "errorLargo",
   entradaInvalida: "errorEntrada",
   adjuntoInvalido: "errorAdjunto",
@@ -67,6 +68,8 @@ export function WidgetFlotanteIA({
     nombre: string;
     rol: Rol;
     idioma: "es" | "en";
+    puedeAccionar?: boolean;
+    permisos?: readonly Permiso[];
   };
 }) {
   const t = useTranslations("widgetIA");
@@ -75,6 +78,7 @@ export function WidgetFlotanteIA({
   const reducido = useReducedMotion() ?? false;
 
   const esEstudiante = usuario.rol === "estudiante";
+  const puedeAccionar = usuario.puedeAccionar ?? !esEstudiante;
 
   const [abierto, setAbierto] = useState(false);
   const [modo, setModo] = useState<ModoAgente>("consultas");
@@ -147,12 +151,12 @@ export function WidgetFlotanteIA({
     }
   };
 
-  // Desplazar al último mensaje automáticamente
+  // Desplazar al último mensaje automáticamente incluso durante pasos en vivo
   useEffect(() => {
     if (abierto) {
       finalMensajesRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [mensajes.length, enviando, abierto]);
+  }, [mensajes.length, enVivo?.contenido, enVivo?.pasos?.length, enVivo?.tarjetas?.length, enviando, abierto]);
 
   // Listener para invocar el widget desde acciones rápidas o atajos
   useEffect(() => {
@@ -220,9 +224,11 @@ export function WidgetFlotanteIA({
     setEnviando(true);
 
     try {
+      const modoEnvio: ModoAgente = puedeAccionar ? modo : "consultas";
+
       // Una orden de navegación se resuelve al instante, sin modelo.
-      if (!archivoAEnviar && modo === "acciones" && (await sugerirNavegacion(contenidoAEnviar))) {
-        const res = await enviarMensajeWidget({ contenido: contenidoAEnviar, modo });
+      if (!archivoAEnviar && modoEnvio === "acciones" && (await sugerirNavegacion(contenidoAEnviar))) {
+        const res = await enviarMensajeWidget({ contenido: contenidoAEnviar, modo: modoEnvio });
 
         if (res.ok && res.mensaje) setMensajes((prev) => [...prev, res.mensaje!]);
 
@@ -236,13 +242,21 @@ export function WidgetFlotanteIA({
         cuerpo.set("contenido", contenidoAEnviar);
         cuerpo.set("adjunto", archivoAEnviar);
         cuerpo.set("ruta", window.location.pathname);
+        cuerpo.set("modo", modoEnvio);
       }
 
       const respuesta = await fetch("/api/ia/chat", {
         method: "POST",
         ...(archivoAEnviar
           ? { body: cuerpo }
-          : { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contenido: contenidoAEnviar, ruta: window.location.pathname }) }),
+          : {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contenido: contenidoAEnviar,
+                ruta: window.location.pathname,
+                modo: modoEnvio,
+              }),
+            }),
       });
 
       if (!respuesta.ok) {
@@ -266,14 +280,26 @@ export function WidgetFlotanteIA({
       }
 
       let texto = "";
+      let faseActual: MensajeLocal["fase"] = "pensando";
       const pasos: PasoVisible[] = [];
       const tarjetas: TarjetaAccion[] = [];
-      const pintar = () => setEnVivo({ id: "vivo", rol: "assistant", contenido: texto, hora: "", pasos: [...pasos], tarjetas: [...tarjetas] });
+      const pintar = () =>
+        setEnVivo({
+          id: "vivo",
+          rol: "assistant",
+          contenido: texto,
+          hora: "",
+          fase: faseActual,
+          pasos: [...pasos],
+          tarjetas: [...tarjetas],
+        });
 
       pintar();
 
       await leerFlujo(respuesta, (evento) => {
-        if (evento.t === "delta") {
+        if (evento.t === "fase") {
+          faseActual = evento.fase;
+        } else if (evento.t === "delta") {
           texto += evento.texto;
         } else if (evento.t === "paso") {
           const i = pasos.findIndex((p) => p.id === evento.id);
@@ -394,9 +420,10 @@ export function WidgetFlotanteIA({
   const sugerencias = obtenerSugerencias();
 
   const etiquetaRol = tRoles(usuario.rol);
+  const enModoAccion = modo === "acciones" && puedeAccionar;
 
-  // Un solo estado para el orbe: lo que el agente hace AHORA. Es lo que ve
-  // quien espera, y lo que anuncia el lector de pantalla (aria-live).
+  // Un solo estado para el orbe: lo que el agente hace AHORA. Se muestra cuando
+  // está en modo Acciones, y anuncia el progreso en vivo (aria-live).
   const estadoOrbe: EstadoOrbe = errorAlerta
     ? "error"
     : dictado.escuchando
@@ -409,6 +436,7 @@ export function WidgetFlotanteIA({
             ? "done"
             : "idle";
   const textoOrbe = t(`orbe.${CLAVE_ORBE[estadoOrbe]}`);
+  const textoCabecera = enModoAccion ? textoOrbe : enviando ? t("pensando") : t("subtitulo");
 
   const transicionPanel = reducido
     ? { duration: 0 }
@@ -424,6 +452,18 @@ export function WidgetFlotanteIA({
         onClick={toggleAbierto}
         aria-label={t("botonFlotante")}
         aria-expanded={abierto}
+        animate={
+          reducido || abierto
+            ? undefined
+            : {
+                y: [0, -2.5, 0],
+              }
+        }
+        transition={
+          reducido || abierto
+            ? undefined
+            : { duration: 3.4, repeat: Infinity, ease: "easeInOut" }
+        }
         whileHover={reducido ? undefined : { scale: 1.06 }}
         whileTap={reducido ? undefined : { scale: 0.94 }}
         className="border-linea bg-card shadow-elevada focus-visible:ring-ring fixed right-4 bottom-20 z-50 flex size-14 items-center justify-center rounded-full border outline-none focus-visible:ring-2 md:right-6 md:bottom-6"
@@ -448,7 +488,11 @@ export function WidgetFlotanteIA({
               transition={{ duration: reducido ? 0 : 0.15 }}
               className="flex"
             >
-              <AiOrb estado={enviando ? estadoOrbe : "idle"} tamano="md" />
+              <AiOrb
+                estado={enviando ? (enModoAccion ? estadoOrbe : "thinking") : "idle"}
+                tamano="md"
+                continuo
+              />
             </motion.span>
           )}
         </AnimatePresence>
@@ -468,7 +512,16 @@ export function WidgetFlotanteIA({
             className="border-linea bg-background shadow-elevada fixed right-4 bottom-36 z-50 flex h-[600px] max-h-[calc(100dvh-10rem)] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-hoja border sm:w-[420px] md:right-6 md:bottom-24 md:max-h-[calc(100dvh-8rem)]"
           >
             <div className="border-linea flex items-center gap-3 border-b px-4 py-3">
-              <AiOrb estado={estadoOrbe} tamano="md" />
+              {enModoAccion ? (
+                <AiOrb estado={estadoOrbe} tamano="md" continuo />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="bg-marca-50 text-marca-600 flex size-8 shrink-0 items-center justify-center rounded-full"
+                >
+                  <Sparkles className="size-4" />
+                </span>
+              )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <h2 className="text-tinta text-sm font-semibold">{t("titulo")}</h2>
@@ -477,7 +530,7 @@ export function WidgetFlotanteIA({
                   </span>
                 </div>
                 <p aria-live="polite" className="texto-meta truncate">
-                  {textoOrbe}
+                  {textoCabecera}
                 </p>
               </div>
               <Button variant="ghost" size="icon-lg"
@@ -503,8 +556,8 @@ export function WidgetFlotanteIA({
             <div className="border-linea border-b px-3 py-2">
               <div role="tablist" aria-label={t("modo")} className="bg-muted grid grid-cols-2 gap-1 rounded-full p-1 text-sm">
                 {(["consultas", "acciones"] as const).map((opcion) => {
-                  const bloqueado = opcion === "acciones" && esEstudiante;
-                  const activo = modo === opcion;
+                  const bloqueado = opcion === "acciones" && !puedeAccionar;
+                  const activo = (enModoAccion ? "acciones" : "consultas") === opcion;
                   const Icono = opcion === "consultas" ? HelpCircle : bloqueado ? Lock : Zap;
 
                   return (
@@ -537,7 +590,7 @@ export function WidgetFlotanteIA({
                 })}
               </div>
 
-              {esEstudiante && (
+              {!puedeAccionar && (
                 <p className="texto-meta mt-1.5 text-center">{t("modoAccionesRestringido")}</p>
               )}
             </div>
@@ -545,11 +598,24 @@ export function WidgetFlotanteIA({
             <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
               {cargandoHistorial ? (
                 <div className="flex h-full flex-col items-center justify-center gap-3">
-                  <AiOrb estado="thinking" tamano="lg" />
+                  {enModoAccion ? (
+                    <AiOrb estado="thinking" tamano="lg" continuo />
+                  ) : (
+                    <p className="texto-meta">{t("pensando")}</p>
+                  )}
                 </div>
               ) : mensajes.length === 0 && !enviando ? (
                 <div className="flex h-full flex-col items-center justify-center px-2 text-center">
-                  <AiOrb estado={estadoOrbe} tamano="lg" etiqueta={textoOrbe} />
+                  {enModoAccion ? (
+                    <AiOrb estado={estadoOrbe} tamano="lg" etiqueta={textoOrbe} continuo />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="bg-marca-50 text-marca-600 flex size-14 items-center justify-center rounded-full"
+                    >
+                      <Sparkles className="size-6" />
+                    </span>
+                  )}
                   <h3 className="texto-titulo-tarjeta text-tinta mt-4">{t("sinMensajes")}</h3>
 
                   <ul className="mt-5 flex w-full flex-col gap-2">
@@ -592,16 +658,32 @@ export function WidgetFlotanteIA({
                     exit={{ opacity: 0 }}
                     className="flex items-start gap-2.5"
                   >
-                    <AiOrb estado={estadoOrbe} tamano="md" className="mt-0.5" />
+                    {enModoAccion && (
+                      <AiOrb estado={estadoOrbe} tamano="md" continuo className="mt-0.5" />
+                    )}
                     <div className="bg-muted text-tinta max-w-[86%] min-w-0 rounded-card px-3.5 py-2.5">
-                      {enVivo?.contenido ? (
+                      {enModoAccion ? (
+                        <>
+                          <div className="mb-1.5 flex items-center gap-2">
+                            <AiOrb estado={estadoOrbe} tamano="sm" continuo />
+                            <span aria-live="polite" className="text-tinta-2 text-xs font-medium">
+                              {textoOrbe}
+                            </span>
+                          </div>
+                          {enVivo?.contenido && (
+                            <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
+                              {enVivo.contenido}
+                            </p>
+                          )}
+                          <PasosYTarjetas pasos={enVivo?.pasos} tarjetas={enVivo?.tarjetas} />
+                        </>
+                      ) : enVivo?.contenido ? (
                         <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
                           {enVivo.contenido}
                         </p>
                       ) : (
-                        <p className="text-tinta-2 text-sm">{textoOrbe}</p>
+                        <p className="text-tinta-2 text-sm">{t("pensando")}</p>
                       )}
-                      <PasosYTarjetas pasos={enVivo?.pasos} tarjetas={enVivo?.tarjetas} />
                     </div>
                   </motion.div>
                 )}

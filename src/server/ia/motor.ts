@@ -17,6 +17,7 @@ import { actualizarAccion, registrarAccion } from "@/server/ia/cadena";
 import {
   definiciones,
   herramientasVisibles,
+  puedeUsarHerramienta,
 } from "@/server/ia/herramientas";
 import type { Herramienta, UsuarioHerramienta } from "@/server/ia/herramientas/tipos";
 
@@ -70,6 +71,8 @@ export async function ejecutarTurno({
   documento,
   modelo,
   maximoTokens,
+  modo = "acciones",
+  maxPasos = MAXIMO_PASOS,
   emitir,
 }: {
   proveedor: ProveedorModelo;
@@ -83,9 +86,11 @@ export async function ejecutarTurno({
   documento?: { mime: string; base64: string } | null;
   modelo: string;
   maximoTokens: number;
+  modo?: "consultas" | "acciones";
+  maxPasos?: number;
   emitir: (evento: EventoTurno) => void;
 }): Promise<ResultadoTurno | { error: "rechazada" | "fallo" | "limite" | "sin_clave" }> {
-  const visibles = herramientasVisibles(usuario);
+  const visibles = herramientasVisibles(usuario, modo);
   const mensajes: MensajeModelo[] = turnos.map((t, i) => ({
     role: t.rol,
     content:
@@ -102,8 +107,11 @@ export async function ejecutarTurno({
   let propuestas = 0;
   // Con respaldo entre proveedores, el que respondió puede no ser el primero.
   let modeloReal = modelo;
+  const topePasos = Math.min(Math.max(maxPasos, 1), 20);
 
-  for (let paso = 0; paso < MAXIMO_PASOS; paso++) {
+  for (let paso = 0; paso < topePasos; paso++) {
+    emitir({ t: "fase", fase: paso === 0 ? "pensando" : "razonando" });
+
     const flujo = proveedor({
       model: modelo,
       max_tokens: maximoTokens,
@@ -153,6 +161,7 @@ export async function ejecutarTurno({
         idioma,
         agente,
         conversacionId,
+        modo,
         emitir,
       });
 
@@ -186,6 +195,7 @@ async function atender({
   idioma,
   agente,
   conversacionId,
+  modo,
   emitir,
 }: {
   bloque: BloqueLlamada;
@@ -194,6 +204,7 @@ async function atender({
   idioma: "es" | "en";
   agente: string;
   conversacionId: string | null;
+  modo: "consultas" | "acciones";
   emitir: (evento: EventoTurno) => void;
 }): Promise<{ texto: string; error: boolean; propuesta: boolean }> {
   const argumentos = (
@@ -202,9 +213,9 @@ async function atender({
 
   const herramienta = visibles.find((h) => h.nombre === bloque.name);
 
-  // Una herramienta que el rol no tiene: se rechaza y se anota. Que un modelo la
+  // Una herramienta que el rol/permiso no tiene: se rechaza y se anota. Que un modelo la
   // pida es una señal (inyección de instrucciones, o un prompt mal armado).
-  if (!herramienta || (herramienta.permiso && !usuarioTienePermiso(usuario, herramienta.permiso))) {
+  if (!herramienta || !puedeUsarHerramienta(usuario, herramienta, modo)) {
     await registrarAccion({
       usuarioId: usuario.id,
       agente,
@@ -214,12 +225,14 @@ async function atender({
       estado: "rechazada",
     }).catch((e) => console.error("[ia] no se pudo anotar el rechazo", e));
 
-    return { texto: "Herramienta no disponible para este rol.", error: true, propuesta: false };
+    return { texto: "Herramienta no disponible para este rol o modo.", error: true, propuesta: false };
   }
 
   const resumen = herramienta.resumir(argumentos, idioma);
 
   if (herramienta.nivel === "confirmacion") {
+    emitir({ t: "paso", id: bloque.id, herramienta: herramienta.nombre, estado: "ok", resumen });
+
     const accionId = await registrarAccion({
       usuarioId: usuario.id,
       agente,
