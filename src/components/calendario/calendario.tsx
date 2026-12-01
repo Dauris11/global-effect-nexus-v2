@@ -15,6 +15,7 @@ import {
   type OrigenCalendario,
   type VistaCalendario,
 } from "@/lib/calendario";
+import { esEstadoConocido } from "@/lib/status-map";
 import { moverEntrada } from "@/server/calendario/acciones";
 
 import { DialogoAlta, DialogoEntrada, TIPOS_EVENTO } from "./dialogo-entrada";
@@ -29,6 +30,8 @@ const ORIGENES: readonly Entrada["origen"][] = [
   "reunion",
   "clase",
 ];
+
+const PRIORIDADES: readonly string[] = ["urgente", "alta", "media", "baja"];
 
 /**
  * Calendario interno (`/calendario`): el calendario base más lo propio de esta
@@ -63,19 +66,33 @@ export function Calendario({
   puedeCrear: boolean;
 }) {
   const t = useTranslations("calendar");
+  const tEstados = useTranslations("estados");
   const router = useRouter();
   const parametros = useSearchParams();
 
   const [busqueda, setBusqueda] = useState("");
   const [tipos, setTipos] = useState<string[]>([]);
   const [origenes, setOrigenes] = useState<string[]>([]);
+  const [estadosFiltro, setEstadosFiltro] = useState<string[]>([]);
+  const [prioridadesFiltro, setPrioridadesFiltro] = useState<string[]>([]);
   const [abierta, setAbierta] = useState<Entrada | null>(null);
   const [creando, setCreando] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
 
-  const hayFiltros = tipos.length > 0 || origenes.length > 0;
+  const hayFiltros =
+    tipos.length > 0 ||
+    origenes.length > 0 ||
+    estadosFiltro.length > 0 ||
+    prioridadesFiltro.length > 0;
   const etiquetaOrigen = (origen: OrigenCalendario) =>
     t(`origin.${ORIGEN_VISUAL[origen].llave}`);
+  const etiquetaEstado = (estado: string) =>
+    esEstadoConocido(estado) ? tEstados(estado) : estado.replace(/_/g, " ");
+
+  const estadosDisponibles = useMemo(
+    () => Array.from(new Set(entradas.map((e) => e.estado).filter(Boolean))),
+    [entradas],
+  );
 
   const visibles = useMemo(() => {
     const texto = busqueda.trim().toLowerCase();
@@ -92,6 +109,13 @@ export function Calendario({
 
       if (origenes.length > 0 && !origenes.includes(entrada.origen)) return false;
 
+      if (estadosFiltro.length > 0 && !estadosFiltro.includes(entrada.estado)) return false;
+
+      if (prioridadesFiltro.length > 0) {
+        if (entrada.origen !== "tarea" && entrada.origen !== "actividad") return false;
+        if (!prioridadesFiltro.includes(entrada.prioridad ?? "media")) return false;
+      }
+
       // El filtro por tipo solo aplica a eventos: una cita o una tarea no
       // tienen tipo de evento, y esconderlas al filtrar sería mentir.
       if (tipos.length > 0) {
@@ -101,7 +125,7 @@ export function Calendario({
 
       return true;
     });
-  }, [entradas, busqueda, tipos, origenes]);
+  }, [entradas, busqueda, tipos, origenes, estadosFiltro, prioridadesFiltro]);
 
   const porClave = useMemo(
     () => new Map(entradas.map((e) => [`${e.origen}:${e.id}`, e])),
@@ -118,6 +142,9 @@ export function Calendario({
         hora: e.hora,
         horaFin: e.horaFin,
         movible: e.editable,
+        estado: e.estado,
+        prioridad: e.prioridad ?? null,
+        etiqueta: e.detalle,
       })),
     [visibles],
   );
@@ -186,6 +213,22 @@ export function Calendario({
             onCambiar={setOrigenes}
           />
 
+          {estadosDisponibles.length > 0 && (
+            <FiltroMenu
+              etiqueta={t("filterByStatus")}
+              opciones={estadosDisponibles.map((est) => [est, etiquetaEstado(est)])}
+              elegidas={estadosFiltro}
+              onCambiar={setEstadosFiltro}
+            />
+          )}
+
+          <FiltroMenu
+            etiqueta={t("filterByPriority")}
+            opciones={PRIORIDADES.map((p) => [p, t(`priority.${p}`)])}
+            elegidas={prioridadesFiltro}
+            onCambiar={setPrioridadesFiltro}
+          />
+
           <FiltroMenu
             etiqueta={t("filterByType")}
             opciones={TIPOS_EVENTO.map((tipo) => [tipo, t(`eventType.${tipo}`)])}
@@ -199,6 +242,8 @@ export function Calendario({
               onClick={() => {
                 setTipos([]);
                 setOrigenes([]);
+                setEstadosFiltro([]);
+                setPrioridadesFiltro([]);
               }}
             >
               <X className="size-4" />
@@ -219,6 +264,22 @@ export function Calendario({
               key={origen}
               nombre={etiquetaOrigen(origen as OrigenCalendario)}
               onQuitar={() => setOrigenes(origenes.filter((v) => v !== origen))}
+            />
+          ))}
+
+          {estadosFiltro.map((est) => (
+            <FiltroPuesto
+              key={est}
+              nombre={etiquetaEstado(est)}
+              onQuitar={() => setEstadosFiltro(estadosFiltro.filter((v) => v !== est))}
+            />
+          ))}
+
+          {prioridadesFiltro.map((pri) => (
+            <FiltroPuesto
+              key={pri}
+              nombre={t(`priority.${pri}`)}
+              onQuitar={() => setPrioridadesFiltro(prioridadesFiltro.filter((v) => v !== pri))}
             />
           ))}
 

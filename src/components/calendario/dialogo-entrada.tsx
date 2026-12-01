@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { AlertCircle, CalendarDays, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { StatusBadge } from "@/components/app/status-badge";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,7 +22,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { Entrada } from "@/lib/calendario";
+import { ORIGEN_VISUAL, type Entrada } from "@/lib/calendario";
+import { visualPrioridad } from "@/lib/estados-trabajo";
+import { cn } from "@/lib/utils";
 import { eliminarEvento, guardarEvento } from "@/server/calendario/acciones";
 
 const TIPOS_EVENTO = [
@@ -48,12 +52,37 @@ export function DialogoEntrada({
   if (!entrada) return null;
 
   const editableComoEvento = entrada.origen === "evento" && puedeCrear;
+  const IconoOrigen = ORIGEN_VISUAL[entrada.origen].icono;
+  const visPri =
+    (entrada.origen === "tarea" || entrada.origen === "actividad") && entrada.prioridad
+      ? visualPrioridad(entrada.prioridad)
+      : null;
+  const IconoPri = visPri?.icono;
 
   return (
     <Dialog open onOpenChange={(abierto) => !abierto && onCerrar()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{entrada.titulo}</DialogTitle>
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            <Badge variant="neutra" className="gap-1">
+              <IconoOrigen className="size-3" aria-hidden />
+              {t(`origin.${ORIGEN_VISUAL[entrada.origen].llave}`)}
+            </Badge>
+            <StatusBadge status={entrada.estado} />
+            {visPri && entrada.prioridad && IconoPri && (
+              <span
+                className={cn(
+                  "inline-flex h-[22px] items-center gap-1 rounded-full px-2.5 text-xs font-semibold",
+                  visPri.suave,
+                  visPri.texto,
+                )}
+              >
+                <IconoPri className="size-3" aria-hidden />
+                {t(`priority.${entrada.prioridad}`)}
+              </span>
+            )}
+          </div>
         </DialogHeader>
 
         <dl className="space-y-2 text-sm">

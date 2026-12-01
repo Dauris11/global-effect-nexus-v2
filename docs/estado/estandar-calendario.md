@@ -4,7 +4,7 @@ Un solo calendario para todo el sistema: FullCalendar v6 envuelto en `src/compon
 
 - **Envoltorio**: `calendario-base.tsx` (carga perezosa, solo cliente) + `calendario-base-interno.tsx` (núcleo) + `calendario-base.css` (tema).
 - **Tema**: solo variables de los tokens (`--color-marca-*`, `--tinta`, `--linea`, `--muted`). Sigue el acento azul/negro y el modo oscuro; cero hex y cero degradados.
-- **Tipos y origen**: `src/lib/calendario.ts` (`OrigenCalendario`, `ORIGEN_VISUAL`, `EventoCalendario`, `Entrada`). El color de cada origen es `.fc-origen-*` en el CSS; el icono (lucide) es lo que lo distingue en grises.
+- **Tipos y origen**: `src/lib/calendario.ts` (`OrigenCalendario`, `ORIGEN_VISUAL`, `EventoCalendario`, `Entrada`, `esTrabajoCalendario`, `claseEstadoCalendario`, `clasesPrioridadCalendario`). El color de cada origen es `.fc-origen-*` en el CSS; las tareas, actividades y asignaciones (`esTrabajoCalendario`) adoptan además el color semántico de su estado (`.fc-est-*` con los tokens `--color-est-*`) y el borde izquierdo de prioridad (`.fc-pri-*` con `--color-pri-*`) vía `src/lib/estados-trabajo.ts`. Cada entrada lleva siempre su icono lucide para distinguirse en escala de grises.
 - **Vistas**: mes, semana, día y lista (`listMonth`). En móvil, sin vista pedida, abre en lista. Locale es/en desde `useLocale()`.
 - **API**: `eventos`, `hoy`, `fechaInicial`, `vistaInicial`, `compacto`, `etiquetaOrigen`, `onAbrir`, `onDiaClick`, `onMover`, `onCambioRango`, `acciones`. Fechas como `YYYY-MM-DD` y `HH:MM`; FullCalendar corre con `timeZone="UTC"` y `now={hoy}` para no cambiar de día según el navegador.
 - **Mover**: solo entradas con `movible`; `onMover` llama a `moverEntrada` (que vuelve a validar permiso en servidor) y, si falla, el arrastre se deshace.

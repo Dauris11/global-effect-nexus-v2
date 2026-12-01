@@ -20,11 +20,16 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
+  claseEstadoCalendario,
+  clasesPrioridadCalendario,
+  esTrabajoCalendario,
   ORIGEN_VISUAL,
   type EventoCalendario,
   type OrigenCalendario,
   type VistaCalendario,
 } from "@/lib/calendario";
+import { visualEstado, visualPrioridad } from "@/lib/estados-trabajo";
+import { esEstadoConocido } from "@/lib/status-map";
 import { cn } from "@/lib/utils";
 
 import type { PropiedadesCalendarioBase } from "./calendario-base";
@@ -73,6 +78,7 @@ export default function CalendarioBaseInterno({
   className,
 }: PropiedadesCalendarioBase) {
   const t = useTranslations("calendar");
+  const tEstados = useTranslations("estados");
   const idioma = useLocale();
   const api = useRef<FullCalendar>(null);
 
@@ -84,6 +90,13 @@ export default function CalendarioBaseInterno({
       eventos.map((evento) => {
         const horaFin = evento.horaFin?.slice(0, 5);
         const hora = evento.hora?.slice(0, 5);
+        const claseEstado = esTrabajoCalendario(evento.origen)
+          ? claseEstadoCalendario(evento.estado)
+          : null;
+        const clasesPrioridad =
+          evento.origen === "tarea" || evento.origen === "actividad"
+            ? clasesPrioridadCalendario(evento.prioridad)
+            : [];
 
         return {
           id: evento.clave,
@@ -93,8 +106,17 @@ export default function CalendarioBaseInterno({
           allDay: !hora,
           startEditable: Boolean(onMover && evento.movible),
           durationEditable: false,
-          classNames: [`fc-origen-${evento.origen}`],
-          extendedProps: { origen: evento.origen },
+          classNames: [
+            `fc-origen-${evento.origen}`,
+            ...(claseEstado ? [claseEstado] : []),
+            ...clasesPrioridad,
+          ],
+          extendedProps: {
+            origen: evento.origen,
+            estado: evento.estado ?? null,
+            prioridad: evento.prioridad ?? null,
+            etiqueta: evento.etiqueta ?? null,
+          },
         };
       }),
     [eventos, onMover],
@@ -104,6 +126,38 @@ export default function CalendarioBaseInterno({
     () => Array.from(new Set(eventos.map((evento) => evento.origen))),
     [eventos],
   );
+
+  const estadosPresentes = useMemo(() => {
+    const vistos = new Set<string>();
+    for (const evento of eventos) {
+      if (esTrabajoCalendario(evento.origen) && evento.estado && claseEstadoCalendario(evento.estado)) {
+        vistos.add(evento.estado);
+      }
+    }
+    return Array.from(vistos);
+  }, [eventos]);
+
+  const prioridadesPresentes = useMemo(() => {
+    const vistos = new Set<string>();
+    for (const evento of eventos) {
+      if (
+        (evento.origen === "tarea" || evento.origen === "actividad") &&
+        evento.prioridad &&
+        clasesPrioridadCalendario(evento.prioridad).length > 0
+      ) {
+        vistos.add(evento.prioridad);
+      }
+    }
+    return Array.from(vistos);
+  }, [eventos]);
+
+  const textoEstado = (estado: string) =>
+    esEstadoConocido(estado) ? tEstados(estado) : estado.replace(/_/g, " ");
+
+  const textoPrioridad = (prioridad: string) =>
+    prioridad === "urgente" || prioridad === "alta" || prioridad === "media" || prioridad === "baja"
+      ? t(`priority.${prioridad}`)
+      : prioridad;
 
   // En móvil la rejilla de mes queda en cuadritos ilegibles: si nadie pidió
   // una vista concreta (por la URL), se empieza en lista.
@@ -261,50 +315,145 @@ export default function CalendarioBaseInterno({
         eventDrop={alSoltar}
         eventDidMount={(info) => {
           const origen = info.event.extendedProps.origen as OrigenCalendario;
-          info.el.title = `${etiquetaOrigen(origen)}: ${info.event.title}`;
+          const estado = info.event.extendedProps.estado as string | null;
+          const prioridad = info.event.extendedProps.prioridad as string | null;
+          const etiqueta = info.event.extendedProps.etiqueta as string | null;
+          const partes = [`${etiquetaOrigen(origen)}: ${info.event.title}`];
+          if (etiqueta) partes.push(etiqueta);
+          if (esTrabajoCalendario(origen) && estado) partes.push(textoEstado(estado));
+          if ((origen === "tarea" || origen === "actividad") && prioridad) {
+            partes.push(`${t("legendPriority")}: ${textoPrioridad(prioridad)}`);
+          }
+          info.el.title = partes.join(" · ");
         }}
         eventContent={(arg) => {
           const origen = arg.event.extendedProps.origen as OrigenCalendario;
+          const estado = arg.event.extendedProps.estado as string | null;
+          const prioridad = arg.event.extendedProps.prioridad as string | null;
+          const etiqueta = arg.event.extendedProps.etiqueta as string | null;
           const Icono = ORIGEN_VISUAL[origen].icono;
           const enLista = arg.view.type.startsWith("list");
           const enHoras = arg.view.type.startsWith("timeGrid");
+          const esTrabajo = esTrabajoCalendario(origen);
+          const visEstado = esTrabajo && estado ? visualEstado(estado) : null;
+          const IconoEstado = visEstado?.icono;
+          const visPri =
+            (origen === "tarea" || origen === "actividad") && prioridad
+              ? visualPrioridad(prioridad)
+              : null;
+          const IconoPri = visPri?.icono;
 
           return (
             <div
               className={cn(
                 "flex min-w-0 gap-1",
-                enHoras ? "flex-col" : "items-center",
+                enHoras ? "flex-col" : enLista ? "flex-wrap items-center gap-x-2 gap-y-1" : "items-center",
               )}
             >
               <span className="flex min-w-0 items-center gap-1">
                 <Icono className="size-3 shrink-0" aria-hidden />
+                {IconoPri && (
+                  <IconoPri className={cn("size-3 shrink-0", visPri.texto)} aria-hidden />
+                )}
                 {!enLista && arg.timeText && (
                   <span className="shrink-0 opacity-80">{arg.timeText}</span>
                 )}
                 {!enHoras && <span className="truncate">{arg.event.title}</span>}
               </span>
               {enHoras && <span className="truncate">{arg.event.title}</span>}
+
+              {(enLista || enHoras) && (etiqueta || visEstado || visPri) && (
+                <span className="flex flex-wrap items-center gap-1 text-[10px] leading-tight">
+                  {etiqueta && (
+                    <span className="rounded bg-background/70 px-1.5 py-0.5 font-medium text-tinta-2">
+                      {etiqueta}
+                    </span>
+                  )}
+                  {visEstado && estado && IconoEstado && (
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-0.5 rounded border px-1.5 py-0.5 font-semibold",
+                        visEstado.suave,
+                        visEstado.borde,
+                        visEstado.texto,
+                      )}
+                    >
+                      <IconoEstado className="size-2.5 shrink-0" aria-hidden />
+                      {textoEstado(estado)}
+                    </span>
+                  )}
+                  {visPri && prioridad && IconoPri && (
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-semibold",
+                        visPri.suave,
+                        visPri.texto,
+                      )}
+                    >
+                      <IconoPri className="size-2.5 shrink-0" aria-hidden />
+                      {textoPrioridad(prioridad)}
+                    </span>
+                  )}
+                </span>
+              )}
             </div>
           );
         }}
       />
 
-      {origenesPresentes.length > 0 && (
-        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-          {origenesPresentes.map((origen) => {
-            const Icono = ORIGEN_VISUAL[origen].icono;
+      {(origenesPresentes.length > 0 || estadosPresentes.length > 0 || prioridadesPresentes.length > 0) && (
+        <div className="space-y-1.5 border-t border-linea/60 pt-2.5">
+          {origenesPresentes.length > 0 && (
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <li className="texto-meta font-semibold text-tinta-2">{t("legendOrigin")}:</li>
+              {origenesPresentes.map((origen) => {
+                const Icono = ORIGEN_VISUAL[origen].icono;
 
-            return (
-              <li
-                key={origen}
-                className="texto-meta flex items-center gap-1.5"
-              >
-                <Icono className="size-3.5" aria-hidden />
-                {etiquetaOrigen(origen)}
-              </li>
-            );
-          })}
-        </ul>
+                return (
+                  <li key={origen} className="texto-meta flex items-center gap-1.5">
+                    <Icono className="size-3.5" aria-hidden />
+                    {etiquetaOrigen(origen)}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {estadosPresentes.length > 0 && (
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <li className="texto-meta font-semibold text-tinta-2">{t("legendStatus")}:</li>
+              {estadosPresentes.map((estado) => {
+                const v = visualEstado(estado);
+                const Icono = v.icono;
+
+                return (
+                  <li key={estado} className={cn("texto-meta flex items-center gap-1.5 font-medium", v.texto)}>
+                    <span aria-hidden className={cn("size-2 shrink-0 rounded-full", v.solido)} />
+                    <Icono className="size-3.5 shrink-0" aria-hidden />
+                    {textoEstado(estado)}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {prioridadesPresentes.length > 0 && (
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <li className="texto-meta font-semibold text-tinta-2">{t("legendPriority")}:</li>
+              {prioridadesPresentes.map((prioridad) => {
+                const v = visualPrioridad(prioridad);
+                const Icono = v.icono;
+
+                return (
+                  <li key={prioridad} className={cn("texto-meta flex items-center gap-1.5 font-medium", v.texto)}>
+                    <Icono className="size-3.5 shrink-0" aria-hidden />
+                    {textoPrioridad(prioridad)}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       )}
     </div>
   );

@@ -195,6 +195,60 @@
   --fc-event-text-color: var(--tinta-2);
 }
 
+/* ── Estados y prioridades de tareas (estándar est-* y pri-*) ─ */
+
+.fc-est-pendiente {
+  --fc-event-bg-color: color-mix(in srgb, var(--color-est-pendiente) 14%, var(--card));
+  --fc-event-border-color: var(--color-est-pendiente);
+  --fc-event-text-color: var(--tinta);
+}
+
+.fc-est-progreso {
+  --fc-event-bg-color: color-mix(in srgb, var(--color-est-progreso) 16%, var(--card));
+  --fc-event-border-color: var(--color-est-progreso);
+  --fc-event-text-color: var(--tinta);
+}
+
+.fc-est-revision {
+  --fc-event-bg-color: color-mix(in srgb, var(--color-est-revision) 16%, var(--card));
+  --fc-event-border-color: var(--color-est-revision);
+  --fc-event-text-color: var(--tinta);
+}
+
+.fc-est-pausa {
+  --fc-event-bg-color: color-mix(in srgb, var(--color-est-pausa) 16%, var(--card));
+  --fc-event-border-color: var(--color-est-pausa);
+  --fc-event-text-color: var(--tinta);
+}
+
+.fc-est-listo {
+  --fc-event-bg-color: color-mix(in srgb, var(--color-est-listo) 16%, var(--card));
+  --fc-event-border-color: var(--color-est-listo);
+  --fc-event-text-color: var(--tinta);
+}
+
+.calendario-base .fc .fc-event.fc-pri {
+  border-left-width: 3.5px;
+  border-left-style: solid;
+  border-left-color: var(--fc-pri-color, var(--fc-event-border-color));
+}
+
+.fc-pri-urgente {
+  --fc-pri-color: var(--color-pri-urgente);
+}
+
+.fc-pri-alta {
+  --fc-pri-color: var(--color-pri-alta);
+}
+
+.fc-pri-media {
+  --fc-pri-color: var(--color-pri-media);
+}
+
+.fc-pri-baja {
+  --fc-pri-color: var(--color-pri-baja);
+}
+
 /* ── Lista ───────────────────────────────────────────────────── */
 
 .calendario-base .fc .fc-list {
@@ -217,6 +271,10 @@
 
 .calendario-base .fc .fc-list-event {
   cursor: pointer;
+}
+
+.calendario-base .fc .fc-list-event-dot {
+  border-color: var(--fc-pri-color, var(--fc-event-border-color));
 }
 
 .calendario-base .fc .fc-list-empty {

@@ -22,6 +22,9 @@ export type EntradaCompacta = {
   dia: string;
   hora: string | null;
   href: string;
+  estado?: string | null;
+  prioridad?: string | null;
+  etiqueta?: string | null;
 };
 
 /**
@@ -56,6 +59,9 @@ export function CalendarioCompacto({
         titulo: e.titulo,
         dia: e.dia,
         hora: e.hora,
+        estado: e.estado ?? null,
+        prioridad: e.prioridad ?? null,
+        etiqueta: e.etiqueta ?? null,
       })),
     [entradas],
   );

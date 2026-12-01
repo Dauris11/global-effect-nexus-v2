@@ -84,6 +84,8 @@ export function CalendarioMensualEstudiante({
                 titulo: e.titulo,
                 dia: e.dia,
                 hora: e.hora,
+                estado: e.estado,
+                etiqueta: e.detalle,
               },
             ]
           : [],
