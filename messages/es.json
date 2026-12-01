@@ -3387,7 +3387,46 @@
     },
     "language": "Idioma de las cartas",
     "languageEs": "Español",
-    "languageEn": "Inglés"
+    "languageEn": "Inglés",
+    "route": {
+      "from": "De quién llegó",
+      "arrivedAt": "A dónde llegó",
+      "goingTo": "A dónde va",
+      "studentCode": "Matrícula",
+      "configuredFallback": "Buzón configurado (cabecera no incluida)",
+      "noSponsorEmail": "Sin correo de patrocinador",
+      "autoBlockedUnidentified": "El envío automático no aplica mientras el remitente esté sin identificar."
+    },
+    "editTranslation": "Traducción (editable antes de aprobar)",
+    "editTranslationHint": "Puedes ajustar el borrador traducido por Elly AI antes de pulsar «Aprobar y enviar».",
+    "delivery": {
+      "sectionTitle": "Cartas enviadas del mes ({n})",
+      "empty": "Todavía no se han enviado cartas en este mes",
+      "enviado": "Enviado por Resend",
+      "entregado": "Recibido por el patrocinador",
+      "rebotado": "Rebotado",
+      "modeAuto": "Automática · Elly AI + Resend",
+      "modeManual": "Aprobada por {nombre}",
+      "modeManualSimple": "Aprobada manualmente"
+    },
+    "config": {
+      "title": "Modo de envío y buzón receptor",
+      "description": "Elly AI revisa y traduce cada carta que entra por Resend. Define el buzón de recepción y si el envío es manual o automático.",
+      "modeLabel": "Modo de envío",
+      "modeManualTitle": "Manual (aprobación humana)",
+      "modeManualDesc": "Cada carta queda retenida hasta que alguien revise y pulse «Aprobar y enviar».",
+      "modeAutoTitle": "Automático (Elly AI + Resend)",
+      "modeAutoDesc": "Envía solo si la IA marca limpio, SPF/DKIM/DMARC es pass, sin adjuntos ni alertas.",
+      "mailboxLabel": "Buzón receptor configurado (Inbound)",
+      "mailboxPlaceholder": "cartas@globaleffect.org",
+      "save": "Guardar configuración",
+      "saving": "Guardando...",
+      "saved": "Configuración actualizada.",
+      "noChanges": "No hubo cambios que guardar.",
+      "invalidMailbox": "Escribe un correo válido para el buzón receptor.",
+      "error": "No se pudo guardar la configuración.",
+      "adminOnlyNote": "Solo roles administradores pueden cambiar el modo automático o el buzón receptor."
+    }
   },
   "monthlyServices": {
     "eyebrow": "Vida estudiantil",
@@ -7652,6 +7691,9 @@
       },
       "correos_reenvio_automatico": {
         "label": "Reenviar las cartas limpias automáticamente"
+      },
+      "correos_buzon_recepcion": {
+        "label": "Buzón receptor de cartas (Inbound)"
       },
       "contacto_correo": {
         "label": "Correo de contacto"

@@ -4,12 +4,17 @@ import type { EstadoCarta } from "@/lib/correos-patrocinador";
 export type CartaPorRevisar = {
   id: string;
   remitente: string;
+  buzon_destino: string | null;
   asunto: string | null;
   estado: "sin_identificar" | "sin_patrocinador" | "retenido";
   mes: string;
   a_tiempo: boolean;
+  recibido_en: string;
   estudiante: string | null;
+  matricula: string | null;
   patrocinador: string | null;
+  patrocinador_correo: string | null;
+  patrocinador_idioma: "es" | "en" | null;
   veredicto: "limpio" | "revisar" | null;
   motivos: string[];
   autenticacion: string;
@@ -21,8 +26,12 @@ export type CartaPorRevisar = {
 /** Cartas que esperan a una persona. Lo de otros estados ya está resuelto. */
 export async function cartasPorRevisar(): Promise<CartaPorRevisar[]> {
   return consultar<CartaPorRevisar>(
-    `SELECT c.id, c.remitente::text AS remitente, c.asunto, c.estado, c.mes, c.a_tiempo,
-            e.nombre AS estudiante, p.nombre AS patrocinador,
+    `SELECT c.id, c.remitente::text AS remitente, c.buzon_destino, c.asunto,
+            c.estado, c.mes, c.a_tiempo, c.recibido_en::text AS recibido_en,
+            e.nombre AS estudiante, e.matricula,
+            p.nombre AS patrocinador,
+            COALESCE(c.patrocinador_correo, p.email::text) AS patrocinador_correo,
+            p.idioma AS patrocinador_idioma,
             c.veredicto, c.motivos, c.autenticacion,
             left(c.traduccion, 2500)     AS traduccion,
             left(c.texto_original, 2500) AS original
@@ -31,6 +40,52 @@ export async function cartasPorRevisar(): Promise<CartaPorRevisar[]> {
        LEFT JOIN patrocinador p ON p.id = c.patrocinador_id
       WHERE c.estado IN ('sin_identificar', 'sin_patrocinador', 'retenido')
       ORDER BY c.recibido_en`,
+  );
+}
+
+export type CartaEnviadaReciente = {
+  id: string;
+  remitente: string;
+  buzon_destino: string | null;
+  asunto: string | null;
+  mes: string;
+  a_tiempo: boolean;
+  recibido_en: string;
+  estudiante: string | null;
+  matricula: string | null;
+  patrocinador: string | null;
+  patrocinador_correo: string | null;
+  patrocinador_idioma: "es" | "en" | null;
+  estado_entrega: "enviado" | "entregado" | "rebotado" | null;
+  entrega_detalle: string | null;
+  entrega_en: string | null;
+  automatica: boolean;
+  revisor: string | null;
+};
+
+/** Últimas cartas reenviadas del mes actual con estado de entrega de Resend. */
+export async function cartasEnviadasRecientes(mes: string): Promise<CartaEnviadaReciente[]> {
+  return consultar<CartaEnviadaReciente>(
+    `SELECT c.id, c.remitente::text AS remitente, c.buzon_destino, c.asunto,
+            c.mes, c.a_tiempo, c.recibido_en::text AS recibido_en,
+            e.nombre AS estudiante, e.matricula,
+            p.nombre AS patrocinador,
+            COALESCE(c.patrocinador_correo, p.email::text) AS patrocinador_correo,
+            p.idioma AS patrocinador_idioma,
+            COALESCE(c.estado_entrega, 'enviado') AS estado_entrega,
+            c.entrega_detalle,
+            c.entrega_en::text AS entrega_en,
+            (c.revisado_por IS NULL) AS automatica,
+            u.nombre AS revisor
+       FROM correo_patrocinador c
+       LEFT JOIN estudiante   e ON e.id = c.estudiante_id
+       LEFT JOIN patrocinador p ON p.id = c.patrocinador_id
+       LEFT JOIN usuario      u ON u.id = c.revisado_por
+      WHERE c.estado = 'reenviado'
+        AND ($1 = '' OR c.mes = $1)
+      ORDER BY COALESCE(c.revisado_en, c.creado_en) DESC
+      LIMIT 25`,
+    [mes],
   );
 }
 

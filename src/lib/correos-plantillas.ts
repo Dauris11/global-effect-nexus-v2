@@ -24,13 +24,20 @@ const escaparHtml = (texto: string): string =>
     .replace(/'/g, "&#39;");
 
 /**
+ * Limpia comillas simples o dobles sobrantes alrededor de variables de entorno
+ * copiadas desde paneles como Vercel o `.env`.
+ */
+export const limpiarEnv = (valor: string | undefined): string =>
+  (valor ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
+
+/**
  * URL pública del portal. Prioriza `NEXT_PUBLIC_SITE_URL`; si falta, usa la URL
  * de producción de Vercel o los encabezados de la petición actual.
  */
 export function origenDelSitio(
   cabeceras?: { get(nombre: string): string | null } | null,
 ): string {
-  const explicita = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/^["']+|["']+$/g, "").replace(/\/+$/, "");
+  const explicita = limpiarEnv(process.env.NEXT_PUBLIC_SITE_URL).replace(/\/+$/, "");
   if (explicita) return explicita;
 
   const prodVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();

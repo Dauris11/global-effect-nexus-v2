@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
-import { requerirPermiso } from "@/lib/auth";
-import { consultar, consultarUna } from "@/lib/db";
+import { requerirPermiso, requerirRol } from "@/lib/auth";
+import { consultar, consultarUna, enTransaccion } from "@/lib/db";
+import { definicionDe, validarParametro } from "@/lib/parametros";
+import { parametros } from "@/server/parametros/consultas";
 
 import { continuarCarta, reenviarCarta } from "./procesar";
 
@@ -31,13 +33,16 @@ export async function aprobarCarta(datos: FormData): Promise<void> {
 
   if (!id) return;
 
-  const hecho = await reenviarCarta(id, usuario.id);
+  const crudo = datos.get("traduccion");
+  const traduccionEditada = typeof crudo === "string" && crudo.trim() ? crudo.trim() : null;
+  const hecho = await reenviarCarta(id, usuario.id, traduccionEditada);
 
   await registrar({
     usuarioId: usuario.id,
     accion: hecho ? "correo.aprobado" : "correo.aprobacion_fallida",
     entidad: "correo_patrocinador",
     entidadId: id,
+    datos: traduccionEditada ? { traduccionEditada: true } : undefined,
   });
 
   revalidatePath(REFRESCAR, "page");
@@ -127,4 +132,83 @@ export async function reprocesarCarta(datos: FormData): Promise<void> {
   });
 
   revalidatePath(REFRESCAR, "page");
+}
+
+export type EstadoConfiguracionCorreos = {
+  estado: "inicial" | "ok" | "sin_cambios" | "invalido" | "error";
+  campo?: "buzonRecepcion" | "reenvioAutomatico";
+};
+
+/**
+ * Cambia el modo de envío (manual o automático con Elly AI) y el buzón receptor
+ * configurado para las cartas de los estudiantes. Solo roles administradores.
+ */
+export async function guardarConfiguracionCorreos(
+  _previo: EstadoConfiguracionCorreos,
+  datos: FormData,
+): Promise<EstadoConfiguracionCorreos> {
+  const usuario = await requerirRol(["admin", "owner"]);
+
+  const defBuzon = definicionDe("correos.buzon_recepcion");
+  const defAuto = definicionDe("correos.reenvio_automatico");
+
+  if (!defBuzon || !defAuto) return { estado: "error" };
+
+  const valBuzon = validarParametro(defBuzon, String(datos.get("buzonRecepcion") ?? ""));
+
+  if (!valBuzon.ok) return { estado: "invalido", campo: "buzonRecepcion" };
+
+  const valAuto = validarParametro(defAuto, String(datos.get("reenvioAutomatico") ?? ""));
+
+  if (!valAuto.ok) return { estado: "invalido", campo: "reenvioAutomatico" };
+
+  const vigentes = await parametros();
+  const actualizaciones = [
+    { def: defBuzon, antes: vigentes["correos.buzon_recepcion"], despues: valBuzon.valor },
+    { def: defAuto, antes: vigentes["correos.reenvio_automatico"], despues: valAuto.valor },
+  ].filter((c) => c.despues !== c.antes);
+
+  if (actualizaciones.length === 0) return { estado: "sin_cambios" };
+
+  try {
+    await enTransaccion(async (cliente) => {
+      for (const { def, despues } of actualizaciones) {
+        if (despues === String(def.defecto)) {
+          await cliente.query("DELETE FROM public.parametro_institucional WHERE clave = $1", [def.clave]);
+        } else {
+          await cliente.query(
+            `INSERT INTO public.parametro_institucional (clave, valor, actualizado_por)
+             VALUES ($1, $2, $3)
+             ON CONFLICT (clave) DO UPDATE
+               SET valor = EXCLUDED.valor, actualizado_por = EXCLUDED.actualizado_por,
+                   actualizado_en = now()`,
+            [def.clave, despues, usuario.id],
+          );
+        }
+      }
+    });
+
+    await registrar({
+      usuarioId: usuario.id,
+      accion: "parametro.editado",
+      entidad: "parametro_institucional",
+      datos: {
+        origen: "patrocinadores.correos",
+        cambios: actualizaciones.map((c) => ({
+          clave: c.def.clave,
+          antes: c.antes,
+          despues: c.despues,
+        })),
+      },
+    });
+  } catch (error) {
+    console.error("[correos] no se pudo guardar la configuración", error);
+
+    return { estado: "error" };
+  }
+
+  revalidatePath(REFRESCAR, "page");
+  revalidatePath("/[locale]/configuracion/parametros", "page");
+
+  return { estado: "ok" };
 }

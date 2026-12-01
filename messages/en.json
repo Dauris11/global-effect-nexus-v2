@@ -3387,7 +3387,46 @@
     },
     "language": "Language of the letters",
     "languageEs": "Spanish",
-    "languageEn": "English"
+    "languageEn": "English",
+    "route": {
+      "from": "Received from",
+      "arrivedAt": "Arrived at mailbox",
+      "goingTo": "Destination sponsor",
+      "studentCode": "Student ID",
+      "configuredFallback": "Configured mailbox (header missing)",
+      "noSponsorEmail": "No sponsor email",
+      "autoBlockedUnidentified": "Automatic sending is disabled while the sender remains unidentified."
+    },
+    "editTranslation": "Translation (editable before approval)",
+    "editTranslationHint": "You can refine the draft translated by Elly AI before clicking «Approve and send».",
+    "delivery": {
+      "sectionTitle": "Sent letters this month ({n})",
+      "empty": "No letters have been sent this month yet",
+      "enviado": "Sent via Resend",
+      "entregado": "Delivered to sponsor",
+      "rebotado": "Bounced",
+      "modeAuto": "Automatic · Elly AI + Resend",
+      "modeManual": "Approved by {nombre}",
+      "modeManualSimple": "Manually approved"
+    },
+    "config": {
+      "title": "Sending mode & receiving mailbox",
+      "description": "Elly AI reviews and translates each incoming letter from Resend. Configure the receiving mailbox and manual or automatic delivery.",
+      "modeLabel": "Processing mode",
+      "modeManualTitle": "Manual (human approval)",
+      "modeManualDesc": "Every letter is held until a reviewer checks it and clicks «Approve and send».",
+      "modeAutoTitle": "Automatic (Elly AI + Resend)",
+      "modeAutoDesc": "Auto-sends only if AI marks clean, SPF/DKIM/DMARC passes, and there are no attachments or alerts.",
+      "mailboxLabel": "Configured receiving mailbox (Inbound)",
+      "mailboxPlaceholder": "cartas@globaleffect.org",
+      "save": "Save settings",
+      "saving": "Saving...",
+      "saved": "Settings updated.",
+      "noChanges": "No changes to save.",
+      "invalidMailbox": "Enter a valid email address for the receiving mailbox.",
+      "error": "Could not save settings.",
+      "adminOnlyNote": "Only administrator roles can modify the automatic mode or receiving mailbox."
+    }
   },
   "monthlyServices": {
     "eyebrow": "Student life",
@@ -7652,6 +7691,9 @@
       },
       "correos_reenvio_automatico": {
         "label": "Forward clean letters automatically"
+      },
+      "correos_buzon_recepcion": {
+        "label": "Letters receiving mailbox (Inbound)"
       },
       "contacto_correo": {
         "label": "Contact email"

@@ -48,6 +48,8 @@ export const DEFINICIONES = [
   { clave: "correos.dia_limite", grupo: "correos", tipo: "numero", defecto: 20, minimo: 1, maximo: 28, decimales: 0 },
   // 1 = las cartas limpias se reenvían solas; 0 = esperan la aprobación de administración.
   { clave: "correos.reenvio_automatico", grupo: "correos", tipo: "numero", defecto: 0, minimo: 0, maximo: 1, decimales: 0 },
+  // Buzón configurado en Resend Inbound al que escriben los estudiantes sus cartas.
+  { clave: "correos.buzon_recepcion", grupo: "correos", tipo: "correo", defecto: "cartas@globaleffect.org" },
   { clave: "contacto.correo", grupo: "contacto", tipo: "correo", defecto: "info@globaleffect.org" },
 ] as const satisfies readonly DefinicionParametro[];
 

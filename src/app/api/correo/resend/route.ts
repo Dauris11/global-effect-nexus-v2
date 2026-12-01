@@ -2,9 +2,11 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { NextResponse } from "next/server";
 
-import { autenticacionDe } from "@/lib/correos-patrocinador";
+import { autenticacionDe, direccionDe } from "@/lib/correos-patrocinador";
+import { limpiarEnv } from "@/lib/correos-plantillas";
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
-import { recibirCorreo } from "@/server/correos/procesar";
+import { recibirCorreo, registrarEstadoEntregaResend } from "@/server/correos/procesar";
+import { parametros } from "@/server/parametros/consultas";
 
 /**
  * Correo entrante de Resend: el estudiante escribe a la dirección de cartas y
@@ -55,11 +57,38 @@ type CorreoRecibido = {
   html?: string | null;
   subject?: string | null;
   from?: string | null;
+  to?: string[] | string | null;
   message_id?: string | null;
   created_at?: string | null;
   headers?: Record<string, unknown> | Array<{ name?: string; value?: string }> | null;
   attachments?: unknown[] | null;
 };
+
+/**
+ * Extrae el buzón receptor (`to`) dando preferencia al configurado en
+ * `correos.buzon_recepcion`; si no coincide ninguno, devuelve el primero.
+ */
+function resolverBuzonDestino(
+  destinos: Array<string[] | string | null | undefined>,
+  buzonConfigurado: string,
+): string | null {
+  const normalizados: string[] = [];
+
+  for (const entrada of destinos) {
+    const lista = Array.isArray(entrada) ? entrada : entrada ? [entrada] : [];
+    for (const crudo of lista) {
+      if (typeof crudo !== "string") continue;
+      const limpio = direccionDe(crudo) ?? crudo.trim().toLowerCase();
+      if (limpio && !normalizados.includes(limpio)) normalizados.push(limpio);
+    }
+  }
+
+  if (normalizados.length === 0) return null;
+
+  const esperado = buzonConfigurado.trim().toLowerCase();
+
+  return normalizados.find((d) => d === esperado) ?? normalizados[0] ?? null;
+}
 
 /** Las cabeceras llegan como objeto o como lista según la versión de la API. */
 function cabecera(headers: CorreoRecibido["headers"], nombre: string): string | null {
@@ -78,8 +107,8 @@ function cabecera(headers: CorreoRecibido["headers"], nombre: string): string | 
 }
 
 export async function POST(peticion: Request) {
-  const secreto = process.env.RESEND_WEBHOOK_SECRET;
-  const clave = process.env.RESEND_API_KEY;
+  const secreto = limpiarEnv(process.env.RESEND_WEBHOOK_SECRET);
+  const clave = limpiarEnv(process.env.RESEND_API_KEY);
 
   if (!secreto || !clave) return NextResponse.json({ error: "no_configurado" }, { status: 503 });
 
@@ -99,7 +128,16 @@ export async function POST(peticion: Request) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
 
-  let evento: { type?: string; data?: { email_id?: string; created_at?: string } };
+  let evento: {
+    type?: string;
+    created_at?: string;
+    data?: {
+      email_id?: string;
+      created_at?: string;
+      to?: string[] | string;
+      bounce?: { message?: string; type?: string; subType?: string };
+    };
+  };
 
   try {
     evento = JSON.parse(crudo);
@@ -107,18 +145,42 @@ export async function POST(peticion: Request) {
     return NextResponse.json({ error: "invalido" }, { status: 400 });
   }
 
-  // Otros eventos del mismo webhook no son cartas: se confirman y se ignoran.
-  if (evento.type !== "email.received") return NextResponse.json({ ok: true, ignorado: true });
-
   const emailId = evento.data?.email_id;
+
+  if (evento.type === "email.delivered" || evento.type === "email.bounced") {
+    if (!emailId) return NextResponse.json({ error: "invalido" }, { status: 400 });
+
+    const fecha = new Date(evento.data?.created_at ?? evento.created_at ?? "");
+    const detalleRebote =
+      evento.type === "email.bounced"
+        ? [evento.data?.bounce?.type, evento.data?.bounce?.subType, evento.data?.bounce?.message]
+            .filter(Boolean)
+            .join(" · ") || "Rebotado"
+        : null;
+
+    await registrarEstadoEntregaResend({
+      resendId: emailId,
+      estado: evento.type === "email.delivered" ? "entregado" : "rebotado",
+      detalle: detalleRebote,
+      fecha: Number.isNaN(fecha.getTime()) ? new Date() : fecha,
+    });
+
+    return NextResponse.json({ ok: true, evento: evento.type });
+  }
+
+  // Otros eventos del mismo webhook no son cartas entrantes: se confirman y se ignoran.
+  if (evento.type !== "email.received") return NextResponse.json({ ok: true, ignorado: true });
 
   if (!emailId) return NextResponse.json({ error: "invalido" }, { status: 400 });
 
   try {
-    const respuesta = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(emailId)}`, {
-      headers: { Authorization: `Bearer ${clave}` },
-      cache: "no-store",
-    });
+    const [respuesta, ajustes] = await Promise.all([
+      fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(emailId)}`, {
+        headers: { Authorization: `Bearer ${clave}` },
+        cache: "no-store",
+      }),
+      parametros(),
+    ]);
 
     if (!respuesta.ok) throw new Error(`Resend ${respuesta.status}`);
 
@@ -129,12 +191,18 @@ export async function POST(peticion: Request) {
 
     const recibido = new Date(correo.created_at ?? evento.data?.created_at ?? "");
     const adjuntos = Array.isArray(correo.attachments) ? correo.attachments.length : 0;
+    const buzonDestino = resolverBuzonDestino(
+      [correo.to, evento.data?.to],
+      ajustes["correos.buzon_recepcion"],
+    );
 
     const estado = await recibirCorreo({
       // El Message-ID del remitente es estable entre reintentos; el id de Resend
-      // es el respaldo si el correo no lo trae.
+      // se guarda aparte y además sirve de respaldo si el correo no trae Message-ID.
       messageId: (correo.message_id ?? cabecera(correo.headers, "message-id") ?? `resend:${emailId}`).slice(0, 300),
+      resendEmailId: emailId,
       remitente: remitente.slice(0, 320),
+      buzonDestino,
       asunto: correo.subject?.slice(0, 300) ?? null,
       texto: correo.text?.slice(0, MAXIMO_BYTES) ?? null,
       html: correo.html?.slice(0, MAXIMO_BYTES) ?? null,

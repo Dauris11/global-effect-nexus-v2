@@ -1,4 +1,4 @@
-import { origenDelSitio, urlLogoCorreo } from "@/lib/correos-plantillas";
+import { limpiarEnv, origenDelSitio, urlLogoCorreo } from "@/lib/correos-plantillas";
 import { consultar, consultarUna } from "@/lib/db";
 import { parametros } from "@/server/parametros/consultas";
 
@@ -17,9 +17,6 @@ const MAXIMO_INTENTOS = 5;
 const REMITENTE_RESPALDO = "Portal GlobalEffect <onboarding@resend.dev>";
 
 export type ResultadoCola = { enviados: number; fallidos: number; sinClave: boolean };
-
-const limpiarEnv = (valor: string | undefined): string =>
-  (valor ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
 
 export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
   const clave = limpiarEnv(process.env.RESEND_API_KEY);
@@ -41,6 +38,7 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
     cuerpo_texto: string | null;
     adjuntos: unknown;
     intentos: number;
+    clave_idempotencia: string | null;
   }>(
     `UPDATE correo_cola
         SET intentos = intentos + 1
@@ -49,7 +47,7 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
                     ORDER BY created_at
                     LIMIT $2
                       FOR UPDATE SKIP LOCKED)
-      RETURNING id, destinatario, asunto, cuerpo_html, cuerpo_texto, adjuntos, intentos`,
+      RETURNING id, destinatario, asunto, cuerpo_html, cuerpo_texto, adjuntos, intentos, clave_idempotencia`,
     [MAXIMO_INTENTOS, limite],
   );
 
@@ -71,7 +69,7 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
         headers: {
           Authorization: `Bearer ${clave}`,
           "Content-Type": "application/json",
-          "Idempotency-Key": `${fila.id}:${fila.intentos}`,
+          "Idempotency-Key": fila.clave_idempotencia || `${fila.id}:${fila.intentos}`,
         },
         body: JSON.stringify({
           from: desde,
@@ -86,10 +84,17 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
       });
 
       if (respuesta.ok) {
+        const datos = (await respuesta.json().catch(() => null)) as { id?: string } | null;
+        const resendId = typeof datos?.id === "string" && datos.id.trim() ? datos.id.trim() : null;
+
         await consultarUna(
-          `UPDATE correo_cola SET estado = 'enviado', enviado_en = now(), ultimo_error = NULL
+          `UPDATE correo_cola
+              SET estado = 'enviado',
+                  enviado_en = now(),
+                  ultimo_error = NULL,
+                  resend_id = COALESCE($2, resend_id)
             WHERE id = $1 RETURNING id`,
-          [fila.id],
+          [fila.id, resendId],
         );
         enviados++;
         continue;

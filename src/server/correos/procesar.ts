@@ -29,6 +29,8 @@ import { vaciarColaCorreo } from "./cola";
 export type MensajeEntrante = {
   messageId: string;
   remitente: string;
+  buzonDestino?: string | null;
+  resendEmailId?: string | null;
   asunto: string | null;
   texto: string | null;
   html: string | null;
@@ -62,15 +64,17 @@ export async function recibirCorreo(mensaje: MensajeEntrante): Promise<EstadoRec
 
   const nueva = await consultarUna<{ id: string }>(
     `INSERT INTO correo_patrocinador
-       (message_id, remitente, asunto, mes, a_tiempo, recibido_en, texto_original,
-        autenticacion, estado, motivos)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'sin_identificar',
-             CASE WHEN $9::int > 0 THEN ARRAY['adjuntos'] ELSE '{}' END)
-     ON CONFLICT (message_id) DO NOTHING
+       (message_id, remitente, buzon_destino, resend_email_id, asunto, mes, a_tiempo,
+        recibido_en, texto_original, autenticacion, estado, motivos)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'sin_identificar',
+             CASE WHEN $11::int > 0 THEN ARRAY['adjuntos'] ELSE '{}' END)
+     ON CONFLICT DO NOTHING
      RETURNING id`,
     [
       mensaje.messageId,
       mensaje.remitente,
+      mensaje.buzonDestino?.slice(0, 320) ?? null,
+      mensaje.resendEmailId?.slice(0, 200) ?? null,
       mensaje.asunto?.slice(0, 300) ?? null,
       mes,
       aTiempo,
@@ -125,8 +129,9 @@ export async function continuarCarta(id: string): Promise<EstadoRecepcion> {
     asignacion_id: string;
     patrocinador_id: string;
     idioma: "es" | "en";
+    email: string;
   }>(
-    `SELECT a.id AS asignacion_id, p.id AS patrocinador_id, p.idioma
+    `SELECT a.id AS asignacion_id, p.id AS patrocinador_id, p.idioma, p.email::text AS email
        FROM asignacion_beca a
        JOIN patrocinador p ON p.id = a.patrocinador_id
       WHERE a.estudiante_id = $1 AND a.estado = 'activo'
@@ -169,13 +174,14 @@ export async function continuarCarta(id: string): Promise<EstadoRecepcion> {
   try {
     await consultar(
       `UPDATE correo_patrocinador
-          SET asignacion_id = $2, patrocinador_id = $3, traduccion = $4,
-              veredicto = $5, motivos = $6, estado = 'retenido'
+          SET asignacion_id = $2, patrocinador_id = $3, patrocinador_correo = $4,
+              traduccion = $5, veredicto = $6, motivos = $7, estado = 'retenido'
         WHERE id = $1`,
       [
         id,
         asignacion.asignacion_id,
         asignacion.patrocinador_id,
+        asignacion.email,
         veredicto?.traduccion ?? null,
         veredicto?.veredicto ?? null,
         [...motivos],
@@ -204,7 +210,11 @@ export async function continuarCarta(id: string): Promise<EstadoRecepcion> {
  * aprueba; `null` es el reenvío automático, que además exige que la traducción
  * pase otra vez las comprobaciones propias.
  */
-export async function reenviarCarta(id: string, revisorId: string | null): Promise<boolean> {
+export async function reenviarCarta(
+  id: string,
+  revisorId: string | null,
+  traduccionEditada?: string | null,
+): Promise<boolean> {
   const hecho = await enTransaccion(async (cliente) => {
     const { rows } = await cliente.query<{
       traduccion: string | null;
@@ -222,33 +232,40 @@ export async function reenviarCarta(id: string, revisorId: string | null): Promi
     );
 
     const carta = rows[0];
+    const editada = revisorId !== null ? traduccionEditada?.trim() : "";
+    const traduccionFinal = editada || carta?.traduccion || "";
 
-    if (!carta?.traduccion || !carta.correo) return false;
-    if (revisorId === null && revisarTraduccion(carta.traduccion).length > 0) return false;
+    if (!carta || !traduccionFinal || !carta.correo) return false;
+    if (revisorId === null && revisarTraduccion(traduccionFinal).length > 0) return false;
 
     const correo = armarCartaParaPatrocinador({
       idioma: carta.idioma,
       estudiante: carta.estudiante,
-      traduccion: carta.traduccion,
+      traduccion: traduccionFinal,
     });
 
     // El correo se encola EN LA MISMA transacción que marca la carta como
     // reenviada: si algo falla a medias no queda un correo en cola de una carta
     // que sigue retenida (y que saldría dos veces).
     const cola = await cliente.query<{ id: string }>(
-      `INSERT INTO correo_cola (destinatario, asunto, cuerpo_html, cuerpo_texto)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO correo_cola (destinatario, asunto, cuerpo_html, cuerpo_texto, tipo, clave_idempotencia)
+       VALUES ($1, $2, $3, $4, 'patrocinador', $5)
        RETURNING id`,
-      [carta.correo, correo.asunto, correo.html, correo.texto],
+      [carta.correo, correo.asunto, correo.html, correo.texto, `carta:${id}`],
     );
     const colaId = cola.rows[0]?.id;
 
     await cliente.query(
       `UPDATE correo_patrocinador
-          SET estado = 'reenviado', correo_cola_id = $2, revisado_por = $3,
+          SET estado = 'reenviado',
+              traduccion = $4,
+              patrocinador_correo = $5,
+              estado_entrega = 'enviado',
+              correo_cola_id = $2,
+              revisado_por = $3,
               revisado_en = CASE WHEN $3::uuid IS NULL THEN NULL ELSE now() END
         WHERE id = $1`,
-      [id, colaId || null, revisorId],
+      [id, colaId || null, revisorId, traduccionFinal, carta.correo],
     );
 
     return true;
@@ -257,4 +274,34 @@ export async function reenviarCarta(id: string, revisorId: string | null): Promi
   if (hecho) await vaciarColaCorreo().catch((e) => console.error("[correos] cola", e));
 
   return hecho;
+}
+
+/**
+ * Actualiza el estado de entrega de una carta reenviada cuando Resend envía
+ * los webhooks `email.delivered` o `email.bounced`.
+ */
+export async function registrarEstadoEntregaResend({
+  resendId,
+  estado,
+  detalle,
+  fecha,
+}: {
+  resendId: string;
+  estado: "entregado" | "rebotado";
+  detalle?: string | null;
+  fecha?: Date;
+}): Promise<boolean> {
+  const fila = await consultarUna<{ id: string }>(
+    `UPDATE public.correo_patrocinador c
+        SET estado_entrega = $2,
+            entrega_detalle = $3,
+            entrega_en = COALESCE($4, now())
+       FROM public.correo_cola q
+      WHERE q.id = c.correo_cola_id
+        AND q.resend_id = $1
+      RETURNING c.id`,
+    [resendId, estado, detalle?.slice(0, 400) ?? null, fecha ?? null],
+  );
+
+  return Boolean(fila);
 }
