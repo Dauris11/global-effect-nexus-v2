@@ -38,7 +38,7 @@ function prepararMapa(svg: string, titulo: string, descripcion: string, nombres:
   return svg
     .replace(/<metadata>[\s\S]*?<\/metadata>/, "")
     .replace(/\s+xmlns:c2pa="[^"]*"/, "")
-    .replace(/(var\(--map-[a-z]+),#[0-9a-fA-F]{3,8}\)/g, "$1)")
+    .replace(/var\((--map-[a-z-]+),#[0-9a-fA-F]{3,8}\)/g, "var($1)")
     .replace('aria-labelledby="t d"', 'aria-labelledby="mapa-t mapa-d" class="h-auto w-full"')
     .replace(/<title id="t">[^<]*<\/title>/, `<title id="mapa-t">${titulo}</title>`)
     .replace(/<desc id="d">[^<]*<\/desc>/, `<desc id="mapa-d">${descripcion}</desc>`)
