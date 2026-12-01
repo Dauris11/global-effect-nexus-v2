@@ -9,6 +9,10 @@ import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
 import { PageHeader } from "@/components/app/page-header";
 import { FormularioProcesar } from "@/components/contabilidad/asientos/acciones";
 import { ListaAsientos } from "@/components/contabilidad/asientos/lista-asientos";
+import {
+  TarjetaGraficoGeneralIngresoGasto,
+  TarjetaGraficoMensualIngresoGasto,
+} from "@/components/contabilidad/reportes/panel-graficos-contabilidad";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
@@ -25,6 +29,7 @@ import {
   periodos,
   TOPE_ASIENTOS,
 } from "@/server/contabilidad/asientos/consultas";
+import { obtenerMensualYGeneralContable } from "@/server/contabilidad/reportes/consultas";
 
 export async function generateMetadata({
   params,
@@ -58,12 +63,13 @@ export default async function PaginaAsientos({
   const filtro = leerFiltroAsientos(await searchParams);
   const hayFiltro = hayFiltroAsientos(filtro);
 
-  const [t, tl, filas, conteos, listaPeriodos] = await Promise.all([
+  const [t, tl, filas, conteos, listaPeriodos, resumenMensual] = await Promise.all([
     getTranslations({ locale, namespace: "contab.asientos" }),
     getTranslations({ locale, namespace: "listas.asientos" }),
     asientos(filtro),
     conteosAsientos(filtro),
     periodos(),
+    obtenerMensualYGeneralContable(),
   ]);
   const escribe = usuarioTienePermiso(usuario, "contabilidad.asiento_manual");
   const puedeProcesar = usuarioTienePermiso(usuario, "contabilidad.aprobar");
@@ -142,6 +148,19 @@ export default async function PaginaAsientos({
           ]}
         />
       </Suspense>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <TarjetaGraficoMensualIngresoGasto
+          porMes={resumenMensual.porMes}
+          className="lg:col-span-8"
+        />
+        <TarjetaGraficoGeneralIngresoGasto
+          totalIngresos={resumenMensual.totalIngresos}
+          totalGastos={resumenMensual.totalGastos}
+          resultadoNeto={resumenMensual.resultadoNeto}
+          className="lg:col-span-4"
+        />
+      </div>
 
       {filas.length === 0 ? (
         hayFiltro ? (

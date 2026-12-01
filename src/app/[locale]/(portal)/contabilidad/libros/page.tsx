@@ -8,6 +8,10 @@ import { consultaLibros } from "@/components/contabilidad/libros/enlaces";
 import { FiltrosLibros } from "@/components/contabilidad/libros/filtros-libros";
 import { LibroDiario } from "@/components/contabilidad/libros/libro-diario";
 import { LibroMayor } from "@/components/contabilidad/libros/libro-mayor";
+import {
+  TarjetaGraficoGeneralIngresoGasto,
+  TarjetaGraficoMensualIngresoGasto,
+} from "@/components/contabilidad/reportes/panel-graficos-contabilidad";
 import { Button } from "@/components/ui/button";
 import { ChipFiltro } from "@/components/ui/chip-filtro";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
@@ -28,6 +32,7 @@ import {
   VISTAS_LIBRO,
   type FiltroLibros,
 } from "@/server/contabilidad/libros/consultas";
+import { obtenerMensualYGeneralContable } from "@/server/contabilidad/reportes/consultas";
 
 export async function generateMetadata({
   params,
@@ -59,9 +64,10 @@ export default async function PaginaLibros({
   await requerirPermiso("contabilidad.leer");
   const filtro = await leerFiltroLibros(await searchParams);
 
-  const [t, mayores] = await Promise.all([
+  const [t, mayores, resumenMensual] = await Promise.all([
     getTranslations({ locale, namespace: "contab.libros" }),
     filtro.vista === "mayor" ? cuentasMayores() : Promise.resolve([]),
+    obtenerMensualYGeneralContable(),
   ]);
 
   const rango = t("rango", { desde: fechaCorta(filtro.desde, idioma), hasta: fechaCorta(filtro.hasta, idioma) });
@@ -96,6 +102,19 @@ export default async function PaginaLibros({
       <FiltrosLibros filtro={filtro} mayores={mayores} />
 
       <p className="texto-meta">{rango}</p>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <TarjetaGraficoMensualIngresoGasto
+          porMes={resumenMensual.porMes}
+          className="lg:col-span-8"
+        />
+        <TarjetaGraficoGeneralIngresoGasto
+          totalIngresos={resumenMensual.totalIngresos}
+          totalGastos={resumenMensual.totalGastos}
+          resultadoNeto={resumenMensual.resultadoNeto}
+          className="lg:col-span-4"
+        />
+      </div>
 
       {filtro.vista === "diario" && <VistaDiario filtro={filtro} idioma={idioma} />}
       {filtro.vista === "mayor" && <VistaMayor filtro={filtro} />}

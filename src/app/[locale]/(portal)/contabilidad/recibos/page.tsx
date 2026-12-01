@@ -9,6 +9,7 @@ import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
 import { PageHeader } from "@/components/app/page-header";
 import { CamposUrl } from "@/components/contabilidad/filtros-url";
 import { ListaRecibos } from "@/components/contabilidad/recibos/lista-recibos";
+import { TarjetaGraficoConcentracionCuenta } from "@/components/contabilidad/reportes/panel-graficos-contabilidad";
 import { Button } from "@/components/ui/button";
 import { getPathname, Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
@@ -22,6 +23,7 @@ import {
   recibos,
   TOPE_RECIBOS,
 } from "@/server/contabilidad/recibos/consultas";
+import { obtenerConcentracionCuentasContable } from "@/server/contabilidad/reportes/consultas";
 
 export async function generateMetadata({
   params,
@@ -56,13 +58,14 @@ export default async function PaginaRecibos({
   const filtro = leerFiltroRecibos(crudo);
   const hayFiltro = hayFiltroRecibos(filtro);
 
-  const [t, tl, tc, filas, conteos, opciones] = await Promise.all([
+  const [t, tl, tc, filas, conteos, opciones, concentracionIngresos] = await Promise.all([
     getTranslations({ locale, namespace: "contab.recibos" }),
     getTranslations({ locale, namespace: "listas.recibos" }),
     getTranslations({ locale, namespace: "contab" }),
     recibos(filtro),
     conteosRecibos(filtro),
     opcionesRecibo(),
+    obtenerConcentracionCuentasContable("ingreso"),
   ]);
   const registra = usuarioTienePermiso(usuario, "contabilidad.registrar");
   const puedeAprobar = usuarioTienePermiso(usuario, "contabilidad.aprobar");
@@ -148,6 +151,11 @@ export default async function PaginaRecibos({
           }
         />
       </Suspense>
+
+      <TarjetaGraficoConcentracionCuenta
+        categoria="ingreso"
+        cuentas={concentracionIngresos.cuentas}
+      />
 
       {filas.length === 0 ? (
         hayFiltro ? (

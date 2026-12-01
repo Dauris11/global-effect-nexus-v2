@@ -3,6 +3,7 @@ import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
 import {
   listarPresupuestosGenerales,
+  obtenerPresupuestoGeneral,
   obtenerResumenPresupuesto,
 } from "@/server/contabilidad/presupuesto/consultas";
 
@@ -1145,54 +1146,36 @@ export interface PanelGraficoContable {
   };
 }
 
-/**
- * Datos consolidados del año contable para los 6 gráficos ejecutivos:
- * presupuesto vs ejecutado (gastos e ingresos), comparativa general ingreso vs gasto,
- * concentración por cuenta contable (solo nombres, sin número/código de cuenta)
- * y serie mensual de ingresos vs gastos.
- */
-export async function obtenerPanelGraficoContable(
-  anioSolicitado?: number,
-): Promise<PanelGraficoContable> {
+const anioContablePorDefecto = (anioSolicitado?: number) =>
+  anioSolicitado ?? (Number(claveDia().slice(0, 4)) || 2026);
+
+const redondear2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+/** Serie mensual ingreso vs gasto y totales acumulados del ejercicio. */
+export async function obtenerMensualYGeneralContable(anioSolicitado?: number): Promise<{
+  anio: number;
+  totalIngresos: number;
+  totalGastos: number;
+  resultadoNeto: number;
+  porMes: SerieMensualContable[];
+}> {
   await requerirPermiso("contabilidad.leer");
 
-  const anio = anioSolicitado ?? (Number(claveDia().slice(0, 4)) || 2026);
-  const redondear2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
-
-  const [filasMes, filasCuentas, generales] = await Promise.all([
-    consultar<{ mes: number; tipo: "ingreso" | "gasto"; monto: number }>(
-      `SELECT EXTRACT(MONTH FROM a.fecha)::int AS mes,
-              c.tipo,
-              COALESCE(SUM(CASE WHEN c.tipo = 'ingreso' THEN al.haber - al.debe ELSE al.debe - al.haber END), 0)::float8 AS monto
-         FROM contabilidad.asiento a
-         JOIN contabilidad.asiento_linea al ON al.asiento_id = a.id
-         JOIN contabilidad.cuenta_contable c ON c.id = al.cuenta_id
-        WHERE a.anulado = false
-          AND EXTRACT(YEAR FROM a.fecha)::int = $1
-          AND c.tipo IN ('ingreso', 'gasto')
-        GROUP BY EXTRACT(MONTH FROM a.fecha)::int, c.tipo
-        ORDER BY mes ASC`,
-      [anio],
-    ),
-    // Solo `c.nombre` (sin `c.codigo`): la concentración muestra únicamente nombres de cuenta.
-    consultar<{ tipo: "ingreso" | "gasto"; nombre: string; monto: number }>(
-      `SELECT c.tipo,
-              c.nombre,
-              COALESCE(SUM(CASE WHEN c.tipo = 'ingreso' THEN al.haber - al.debe ELSE al.debe - al.haber END), 0)::float8 AS monto
-         FROM contabilidad.cuenta_contable c
-         JOIN contabilidad.asiento_linea al ON al.cuenta_id = c.id
-         JOIN contabilidad.asiento a ON a.id = al.asiento_id
-        WHERE a.anulado = false
-          AND EXTRACT(YEAR FROM a.fecha)::int = $1
-          AND c.tipo IN ('ingreso', 'gasto')
-          AND c.admite_movimiento = true
-        GROUP BY c.id, c.tipo, c.nombre
-       HAVING COALESCE(SUM(CASE WHEN c.tipo = 'ingreso' THEN al.haber - al.debe ELSE al.debe - al.haber END), 0) > 0
-        ORDER BY monto DESC`,
-      [anio],
-    ),
-    listarPresupuestosGenerales(),
-  ]);
+  const anio = anioContablePorDefecto(anioSolicitado);
+  const filasMes = await consultar<{ mes: number; tipo: "ingreso" | "gasto"; monto: number }>(
+    `SELECT EXTRACT(MONTH FROM a.fecha)::int AS mes,
+            c.tipo,
+            COALESCE(SUM(CASE WHEN c.tipo = 'ingreso' THEN al.haber - al.debe ELSE al.debe - al.haber END), 0)::float8 AS monto
+       FROM contabilidad.asiento a
+       JOIN contabilidad.asiento_linea al ON al.asiento_id = a.id
+       JOIN contabilidad.cuenta_contable c ON c.id = al.cuenta_id
+      WHERE a.anulado = false
+        AND EXTRACT(YEAR FROM a.fecha)::int = $1
+        AND c.tipo IN ('ingreso', 'gasto')
+      GROUP BY EXTRACT(MONTH FROM a.fecha)::int, c.tipo
+      ORDER BY mes ASC`,
+    [anio],
+  );
 
   const porMesMap = new Map<number, { ingreso: number; gasto: number }>();
   for (let m = 1; m <= 12; m++) porMesMap.set(m, { ingreso: 0, gasto: 0 });
@@ -1213,20 +1196,69 @@ export async function obtenerPanelGraficoContable(
 
   const totalIngresos = redondear2(porMes.reduce((acc, m) => acc + m.ingreso, 0));
   const totalGastos = redondear2(porMes.reduce((acc, m) => acc + m.gasto, 0));
-  const resultadoNeto = redondear2(totalIngresos - totalGastos);
 
-  const concentracionGastos = filasCuentas
-    .filter((c) => c.tipo === "gasto")
-    .slice(0, 10)
-    .map((c) => ({ nombre: c.nombre, monto: redondear2(Number(c.monto) || 0) }));
+  return {
+    anio,
+    totalIngresos,
+    totalGastos,
+    resultadoNeto: redondear2(totalIngresos - totalGastos),
+    porMes,
+  };
+}
 
-  const concentracionIngresos = filasCuentas
-    .filter((c) => c.tipo === "ingreso")
-    .slice(0, 10)
-    .map((c) => ({ nombre: c.nombre, monto: redondear2(Number(c.monto) || 0) }));
+/**
+ * Concentración por cuenta contable (`ingreso` o `gasto`): selecciona únicamente
+ * `c.nombre` sin código/número de cuenta.
+ */
+export async function obtenerConcentracionCuentasContable(
+  tipo: "ingreso" | "gasto",
+  anioSolicitado?: number,
+): Promise<{ anio: number; cuentas: ConcentracionCuentaContable[] }> {
+  await requerirPermiso("contabilidad.leer");
 
-  const generalAnio =
-    generales.find((g) => g.anio === anio) ?? generales[0] ?? null;
+  const anio = anioContablePorDefecto(anioSolicitado);
+  const signo = tipo === "ingreso" ? "al.haber - al.debe" : "al.debe - al.haber";
+  // Solo `c.nombre` (sin `c.codigo`): la concentración muestra únicamente nombres de cuenta.
+  const filas = await consultar<{ nombre: string; monto: number }>(
+    `SELECT c.nombre,
+            COALESCE(SUM(${signo}), 0)::float8 AS monto
+       FROM contabilidad.cuenta_contable c
+       JOIN contabilidad.asiento_linea al ON al.cuenta_id = c.id
+       JOIN contabilidad.asiento a ON a.id = al.asiento_id
+      WHERE a.anulado = false
+        AND EXTRACT(YEAR FROM a.fecha)::int = $1
+        AND c.tipo = $2
+        AND c.admite_movimiento = true
+      GROUP BY c.id, c.nombre
+     HAVING COALESCE(SUM(${signo}), 0) > 0
+      ORDER BY monto DESC
+      LIMIT 10`,
+    [anio, tipo],
+  );
+
+  return {
+    anio,
+    cuentas: filas.map((c) => ({ nombre: c.nombre, monto: redondear2(Number(c.monto) || 0) })),
+  };
+}
+
+/** Comparativa presupuesto vs ejecutado por área para gastos e ingresos. */
+export async function obtenerPresupuestosGraficoContable(
+  anioSolicitado?: number,
+  generalIdSolicitado?: string,
+): Promise<{
+  presupuestoTitulo: string | null;
+  gastosPresupuesto: PanelGraficoContable["gastosPresupuesto"];
+  ingresosPresupuesto: PanelGraficoContable["ingresosPresupuesto"];
+}> {
+  await requerirPermiso("contabilidad.leer");
+
+  const anio = anioContablePorDefecto(anioSolicitado);
+  const generalAnio = generalIdSolicitado
+    ? await obtenerPresupuestoGeneral(generalIdSolicitado)
+    : await listarPresupuestosGenerales().then(
+        (lista) => lista.find((g) => g.anio === anio) ?? lista[0] ?? null,
+      );
 
   const [resumenGasto, resumenIngreso] = generalAnio
     ? await Promise.all([
@@ -1239,32 +1271,55 @@ export async function obtenerPanelGraficoContable(
       ])
     : [null, null];
 
+  const aAreas = (
+    resumen: Awaited<ReturnType<typeof obtenerResumenPresupuesto>>,
+  ): PanelGraficoContable["gastosPresupuesto"] => ({
+    areas: (resumen?.areas ?? []).map((a) => ({
+      area: a.area,
+      presupuestado: a.totalPresupuestado,
+      ejecutado: a.totalEjecutado,
+    })),
+    totalPresupuestado: resumen?.totalPresupuestado ?? 0,
+    totalEjecutado: resumen?.totalEjecutado ?? 0,
+  });
+
+  return {
+    presupuestoTitulo: generalAnio ? `${generalAnio.titulo} (${generalAnio.anio})` : null,
+    gastosPresupuesto: aAreas(resumenGasto),
+    ingresosPresupuesto: aAreas(resumenIngreso),
+  };
+}
+
+/**
+ * Datos consolidados del año contable para los 6 gráficos ejecutivos:
+ * presupuesto vs ejecutado (gastos e ingresos), comparativa general ingreso vs gasto,
+ * concentración por cuenta contable (solo nombres, sin número/código de cuenta)
+ * y serie mensual de ingresos vs gastos.
+ */
+export async function obtenerPanelGraficoContable(
+  anioSolicitado?: number,
+  generalIdSolicitado?: string,
+): Promise<PanelGraficoContable> {
+  await requerirPermiso("contabilidad.leer");
+
+  const anio = anioContablePorDefecto(anioSolicitado);
+  const [mensual, gastos, ingresos, presupuestos] = await Promise.all([
+    obtenerMensualYGeneralContable(anio),
+    obtenerConcentracionCuentasContable("gasto", anio),
+    obtenerConcentracionCuentasContable("ingreso", anio),
+    obtenerPresupuestosGraficoContable(anio, generalIdSolicitado),
+  ]);
+
   return {
     anio,
-    presupuestoTitulo: generalAnio ? `${generalAnio.titulo} (${generalAnio.anio})` : null,
-    totalIngresos,
-    totalGastos,
-    resultadoNeto,
-    porMes,
-    concentracionGastos,
-    concentracionIngresos,
-    gastosPresupuesto: {
-      areas: (resumenGasto?.areas ?? []).map((a) => ({
-        area: a.area,
-        presupuestado: a.totalPresupuestado,
-        ejecutado: a.totalEjecutado,
-      })),
-      totalPresupuestado: resumenGasto?.totalPresupuestado ?? 0,
-      totalEjecutado: resumenGasto?.totalEjecutado ?? 0,
-    },
-    ingresosPresupuesto: {
-      areas: (resumenIngreso?.areas ?? []).map((a) => ({
-        area: a.area,
-        presupuestado: a.totalPresupuestado,
-        ejecutado: a.totalEjecutado,
-      })),
-      totalPresupuestado: resumenIngreso?.totalPresupuestado ?? 0,
-      totalEjecutado: resumenIngreso?.totalEjecutado ?? 0,
-    },
+    presupuestoTitulo: presupuestos.presupuestoTitulo,
+    totalIngresos: mensual.totalIngresos,
+    totalGastos: mensual.totalGastos,
+    resultadoNeto: mensual.resultadoNeto,
+    porMes: mensual.porMes,
+    concentracionGastos: gastos.cuentas,
+    concentracionIngresos: ingresos.cuentas,
+    gastosPresupuesto: presupuestos.gastosPresupuesto,
+    ingresosPresupuesto: presupuestos.ingresosPresupuesto,
   };
 }

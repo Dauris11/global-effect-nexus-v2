@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
+import { TarjetaGraficoPresupuestoVsEjecutado } from "@/components/contabilidad/reportes/panel-graficos-contabilidad";
 import { Button } from "@/components/ui/button";
 import { TooltipAyuda } from "@/components/ui/tooltip-ayuda";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -135,7 +136,20 @@ export function VistaPresupuestoAreas({ resumen }: { resumen: ResumenPresupuesto
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-card border border-linea bg-card shadow-card">
+        <div className="space-y-6">
+          <TarjetaGraficoPresupuestoVsEjecutado
+            categoria={categoria}
+            presupuestoTitulo={`${general.titulo} (${general.anio})`}
+            areas={areas.map((a) => ({
+              area: a.area,
+              presupuestado: a.totalPresupuestado,
+              ejecutado: a.totalEjecutado,
+            }))}
+            totalPresupuestado={totalPresupuestado}
+            totalEjecutado={totalEjecutado}
+          />
+
+          <div className="overflow-x-auto rounded-card border border-linea bg-card shadow-card">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-linea bg-muted/30 text-xs uppercase tracking-wider text-tinta-2">
               <tr>
@@ -225,6 +239,7 @@ export function VistaPresupuestoAreas({ resumen }: { resumen: ResumenPresupuesto
               </tr>
             </tfoot>
           </table>
+          </div>
         </div>
       )}
     </div>
