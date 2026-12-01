@@ -120,6 +120,17 @@
       "expired": "Este enlace ya se usó o venció. Pide que te envíen una invitación nueva.",
       "loading": "Cargando"
     },
+    "verifyCode": {
+      "title": "Verifica tu acceso con el código",
+      "hint": "Escribe el código de verificación que recibiste en tu correo.",
+      "emailLabel": "Correo electrónico",
+      "codeLabel": "Código de verificación",
+      "codePlaceholder": "00000000",
+      "submit": "Verificar código y continuar",
+      "verifying": "Verificando código...",
+      "invalidCode": "El código no es válido o ya venció. Revisa el correo e inténtalo de nuevo.",
+      "missingFields": "Escribe tu correo y el código de verificación."
+    },
     "signInSubtitle": "Usa el correo que registró la fundación.",
     "inactive": "Tu cuenta está desactivada. Contacta a la fundación para reactivarla.",
     "unconfirmed": "Confirma tu correo desde la invitación que te enviamos.",

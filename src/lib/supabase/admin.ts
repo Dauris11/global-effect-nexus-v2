@@ -150,14 +150,32 @@ export async function reiniciarContrasena(
 }
 
 /**
- * Enlace de un solo uso para que una persona elija su contraseña (invitación o recuperación).
- * Lleva la sesión temporal en la dirección; la pantalla `/establecer-clave` la canjea.
+ * Enlace de un solo uso y código OTP (`email_otp`) para que una persona elija
+ * su contraseña (invitación o recuperación).
  */
-export async function enlaceParaEstablecerClave(email: string, destino: string): Promise<string | null> {
-  const res = await admin<{ action_link?: string }>("/generate_link", {
+export async function enlaceYCodigoParaEstablecerClave(
+  email: string,
+  destino: string,
+): Promise<{ enlace: string; codigo: string | null } | null> {
+  const res = await admin<{ action_link?: string; email_otp?: string }>("/generate_link", {
     method: "POST",
     body: JSON.stringify({ type: "recovery", email, redirect_to: destino }),
   });
 
-  return res.ok ? (res.datos.action_link ?? null) : null;
+  if (!res.ok || !res.datos.action_link) return null;
+
+  return {
+    enlace: res.datos.action_link,
+    codigo: res.datos.email_otp ?? null,
+  };
+}
+
+/**
+ * Enlace de un solo uso para que una persona elija su contraseña (invitación o recuperación).
+ * Lleva la sesión temporal en la dirección; la pantalla `/establecer-clave` la canjea.
+ */
+export async function enlaceParaEstablecerClave(email: string, destino: string): Promise<string | null> {
+  const generado = await enlaceYCodigoParaEstablecerClave(email, destino);
+
+  return generado?.enlace ?? null;
 }

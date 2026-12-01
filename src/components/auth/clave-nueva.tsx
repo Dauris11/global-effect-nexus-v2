@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Circle, Eye, EyeOff, Loader2, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { VerificarCodigoCorreo } from "@/components/auth/verificar-codigo-correo";
 import { useToast } from "@/components/app/toaster";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { fortalezaDeClave, LARGO_MINIMO_CLAVE, requisitosDeClave } from "@/lib/fortaleza-clave";
 import { crearClienteNavegador } from "@/lib/supabase/client";
 
-type EstadoEnlace = "comprobando" | "valido" | "invalido";
+type EstadoEnlace = "comprobando" | "valido" | "codigo" | "invalido";
 
 /**
  * Contraseña nueva tras el correo «Reset password».
@@ -31,6 +32,7 @@ export function ClaveNueva() {
   const router = useRouter();
   const avisar = useToast();
   const [enlace, setEnlace] = useState<EstadoEnlace>("comprobando");
+  const [correoCodigo, setCorreoCodigo] = useState("");
   const [clave, setClave] = useState("");
   const [repetida, setRepetida] = useState("");
   const [ver, setVer] = useState(false);
@@ -47,6 +49,8 @@ export function ClaveNueva() {
       const parametros = new URLSearchParams(window.location.search);
       const hash = new URLSearchParams(window.location.hash.slice(1));
       const codigo = parametros.get("code");
+      const modo = parametros.get("modo");
+      const correoUrl = parametros.get("email") ?? "";
       const acceso = hash.get("access_token");
       const refresco = hash.get("refresh_token");
 
@@ -58,7 +62,13 @@ export function ClaveNueva() {
 
       const { data } = await supabase.auth.getSession();
 
-      if (vivo) setEnlace(data.session ? "valido" : "invalido");
+      if (!vivo) return;
+
+      if (correoUrl) setCorreoCodigo(correoUrl);
+
+      if (data.session) setEnlace("valido");
+      else if (modo === "codigo") setEnlace("codigo");
+      else setEnlace("invalido");
     }
 
     void activar();
@@ -115,12 +125,31 @@ export function ClaveNueva() {
     );
   }
 
-  if (enlace === "invalido") {
+  if (enlace === "codigo") {
     return (
       <div className="space-y-4">
+        <VerificarCodigoCorreo
+          correoInicial={correoCodigo}
+          modoDirecto
+          onVerificado={() => setEnlace("valido")}
+        />
+        <Button asChild variant="secondary" className="h-12 w-full">
+          <Link href="/recuperar">{t("requestNew")}</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  if (enlace === "invalido") {
+    return (
+      <div className="space-y-5">
         <Alert variant="danger">
           <p>{t("expired")}</p>
         </Alert>
+        <VerificarCodigoCorreo
+          correoInicial={correoCodigo}
+          onVerificado={() => setEnlace("valido")}
+        />
         <Button asChild variant="secondary" className="h-12 w-full">
           <Link href="/recuperar">{t("requestNew")}</Link>
         </Button>

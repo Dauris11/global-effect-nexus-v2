@@ -178,8 +178,7 @@ export function revisarTraduccion(traduccion: string): MotivoCorreo[] {
   return [...new Set(COMPROBACIONES_SALIDA.filter(([, p]) => p.test(texto)).map(([m]) => m))];
 }
 
-const escaparHtml = (t: string) =>
-  t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+import { envolverPlantillaCorreo } from "@/lib/correos-plantillas";
 
 /**
  * El correo que recibe el patrocinador: solo la traducción, el nombre del
@@ -201,16 +200,16 @@ export function armarCartaParaPatrocinador({
     ? `This letter was reviewed and delivered by Fundación Global Effect on behalf of ${estudiante}. Replies to this address reach the Foundation.`
     : `Esta carta fue revisada y entregada por la Fundación Global Effect en nombre de ${estudiante}. Las respuestas a esta dirección llegan a la Fundación.`;
 
-  return {
-    asunto,
-    texto: `${traduccion}\n\n— ${estudiante}\n\n${pie}`,
-    html:
-      `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.6;color:#171A1D">` +
-      `<p>${escaparHtml(traduccion).replace(/\n/g, "<br>")}</p>` +
-      `<p>— ${escaparHtml(estudiante)}</p>` +
-      `<hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0">` +
-      `<p style="font-size:13px;color:#6b7280">${escaparHtml(pie)}</p></div>`,
-  };
+  const { html, texto } = envolverPlantillaCorreo({
+    idioma,
+    categoria: en ? "Sponsor letter" : "Carta de becado",
+    titulo: asunto,
+    saludo: en ? "Dear sponsor," : "Estimado patrocinador,",
+    parrafos: [...traduccion.split(/\n{2,}/), `— ${estudiante}`],
+    notaPie: pie,
+  });
+
+  return { asunto, html, texto };
 }
 
 /** Estado del mes de un estudiante, derivado de sus cartas (ver `planillaDelMes`). */

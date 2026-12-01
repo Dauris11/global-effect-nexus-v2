@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AlertCircle, Loader2, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { VerificarCodigoCorreo } from "@/components/auth/verificar-codigo-correo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,12 +14,14 @@ import { crearClienteNavegador } from "@/lib/supabase/client";
 
 /**
  * Elegir la contraseña la primera vez. El enlace del correo trae la sesión temporal en
- * la dirección (`#access_token=…`); se activa aquí y la contraseña se guarda con ella.
+ * la dirección (`#access_token=…` o `?code=…`), o bien se verifica con el código OTP
+ * cuando se entra desde `?modo=codigo`.
  */
 export function EstablecerClave() {
   const t = useTranslations("auth.setPassword");
   const router = useRouter();
-  const [listo, setListo] = useState<"cargando" | "si" | "no">("cargando");
+  const [listo, setListo] = useState<"cargando" | "si" | "codigo" | "no">("cargando");
+  const [correoCodigo, setCorreoCodigo] = useState("");
   const [clave, setClave] = useState("");
   const [repetida, setRepetida] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -32,6 +35,8 @@ export function EstablecerClave() {
       const query = new URLSearchParams(window.location.search);
       const hash = new URLSearchParams(window.location.hash.slice(1));
       const codigo = query.get("code");
+      const modo = query.get("modo");
+      const correoUrl = query.get("email") ?? "";
       const acceso = hash.get("access_token");
       const refresco = hash.get("refresh_token");
 
@@ -48,7 +53,13 @@ export function EstablecerClave() {
 
       const { data } = await supabase.auth.getSession();
 
-      if (vivo) setListo(data.session ? "si" : "no");
+      if (!vivo) return;
+
+      if (correoUrl) setCorreoCodigo(correoUrl);
+
+      if (data.session) setListo("si");
+      else if (modo === "codigo") setListo("codigo");
+      else setListo("no");
     }
 
     void activar();
@@ -83,12 +94,28 @@ export function EstablecerClave() {
 
   if (listo === "cargando") return <Loader2 className="size-5 animate-spin" aria-label={t("loading")} />;
 
+  if (listo === "codigo") {
+    return (
+      <VerificarCodigoCorreo
+        correoInicial={correoCodigo}
+        modoDirecto
+        onVerificado={() => setListo("si")}
+      />
+    );
+  }
+
   if (listo === "no") {
     return (
-      <p role="alert" className={ALERTA_RIESGO.contenedor}>
-        <AlertCircle className={ALERTA_RIESGO.icono} />
-        <span className={ALERTA_RIESGO.texto}>{t("expired")}</span>
-      </p>
+      <div className="space-y-5">
+        <p role="alert" className={ALERTA_RIESGO.contenedor}>
+          <AlertCircle className={ALERTA_RIESGO.icono} />
+          <span className={ALERTA_RIESGO.texto}>{t("expired")}</span>
+        </p>
+        <VerificarCodigoCorreo
+          correoInicial={correoCodigo}
+          onVerificado={() => setListo("si")}
+        />
+      </div>
     );
   }
 

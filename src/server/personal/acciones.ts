@@ -13,11 +13,12 @@ import {
   armarCorreoReinicioAcceso,
   origenDelSitio,
   urlConIdioma,
+  urlLogoCorreo,
 } from "@/lib/correos-plantillas";
 import { consultarUna } from "@/lib/db";
 import { esRol, ROLES_ASIGNABLES } from "@/lib/rbac";
 import { rolesAsignablesPor, validarCambioDeCuenta, type CambioDeCuenta, type ErrorAsignacionRol } from "@/lib/roles";
-import { crearIdentidad, enlaceParaEstablecerClave, reiniciarContrasena } from "@/lib/supabase/admin";
+import { crearIdentidad, enlaceYCodigoParaEstablecerClave, reiniciarContrasena } from "@/lib/supabase/admin";
 import { encolarCorreo } from "@/server/compartidos/notificaciones";
 
 /**
@@ -191,16 +192,22 @@ export async function crearCuenta(
       const cabeceras = await headers();
       const origen = origenDelSitio(cabeceras);
       const tRoles = await getTranslations({ locale: "es", namespace: "roles" });
-      const enlaceClave = await enlaceParaEstablecerClave(
+      const generado = await enlaceYCodigoParaEstablecerClave(
         email,
         urlConIdioma("/establecer-clave", "es", origen),
       ).catch(() => null);
+      const enlaceCodigo = generado?.codigo
+        ? `${urlConIdioma("/establecer-clave", "es", origen)}?modo=codigo&email=${encodeURIComponent(email)}`
+        : null;
       const correo = armarCorreoBienvenida({
         nombre,
         correo: email,
         rolEtiqueta: tRoles(rol),
         enlaceAcceso: urlConIdioma("/login", "es", origen),
-        enlaceClave,
+        enlaceClave: generado?.enlace ?? null,
+        codigoOtp: generado?.codigo ?? null,
+        enlaceCodigo,
+        logoUrl: urlLogoCorreo(origen),
         idioma: "es",
       });
       await encolarCorreo({
@@ -376,15 +383,21 @@ export async function reiniciarAcceso(
     const cabeceras = await headers();
     const origen = origenDelSitio(cabeceras);
     const idioma = cuenta.idioma === "en" ? "en" : "es";
-    const enlace = await enlaceParaEstablecerClave(
+    const destino = urlConIdioma("/recuperar/nueva", idioma, origen);
+    const generado = await enlaceYCodigoParaEstablecerClave(
       cuenta.email,
-      urlConIdioma("/recuperar/nueva", idioma, origen),
+      destino,
     ).catch(() => null);
 
-    if (enlace) {
+    if (generado) {
       const correo = armarCorreoReinicioAcceso({
         nombre: cuenta.nombre,
-        enlace,
+        enlace: generado.enlace,
+        codigoOtp: generado.codigo,
+        enlaceCodigo: generado.codigo
+          ? `${destino}?modo=codigo&email=${encodeURIComponent(cuenta.email)}`
+          : null,
+        logoUrl: urlLogoCorreo(origen),
         idioma,
       });
       await encolarCorreo({
@@ -462,16 +475,22 @@ export async function enviarCorreoRecuperacion(
     const cabeceras = await headers();
     const origen = origenDelSitio(cabeceras);
     const idioma = cuenta.idioma === "en" ? "en" : "es";
-    const enlace = await enlaceParaEstablecerClave(
+    const destino = urlConIdioma("/recuperar/nueva", idioma, origen);
+    const generado = await enlaceYCodigoParaEstablecerClave(
       cuenta.email,
-      urlConIdioma("/recuperar/nueva", idioma, origen),
+      destino,
     );
 
-    if (!enlace) return { estado: "error" };
+    if (!generado) return { estado: "error" };
 
     const correo = armarCorreoRecuperacion({
       nombre: cuenta.nombre,
-      enlace,
+      enlace: generado.enlace,
+      codigoOtp: generado.codigo,
+      enlaceCodigo: generado.codigo
+        ? `${destino}?modo=codigo&email=${encodeURIComponent(cuenta.email)}`
+        : null,
+      logoUrl: urlLogoCorreo(origen),
       idioma,
     });
 

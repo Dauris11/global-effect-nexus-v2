@@ -12,6 +12,7 @@ import {
   armarCorreoRecuperacion,
   origenDelSitio,
   urlConIdioma,
+  urlLogoCorreo,
 } from "@/lib/correos-plantillas";
 import { destinoSeguro } from "@/lib/destino-seguro";
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
@@ -24,7 +25,7 @@ import {
   firmarSuplantacion,
   secretoSuplantacion,
 } from "@/lib/suplantacion";
-import { enlaceParaEstablecerClave } from "@/lib/supabase/admin";
+import { enlaceYCodigoParaEstablecerClave } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { motivoSinAcceso } from "@/server/auth/sin-acceso";
 import { encolarCorreo } from "@/server/compartidos/notificaciones";
@@ -356,13 +357,18 @@ export async function solicitarRecuperacionContrasena(
     const idioma = cuenta.idioma === "en" || localeSolicitado === "en" ? "en" : "es";
     const origen = origenDelSitio(cabeceras);
     const destino = urlConIdioma("/recuperar/nueva", idioma, origen);
-    const enlace = await enlaceParaEstablecerClave(email, destino);
+    const generado = await enlaceYCodigoParaEstablecerClave(email, destino);
 
-    if (!enlace) return { ok: true };
+    if (!generado) return { ok: true };
 
     const plantilla = armarCorreoRecuperacion({
       nombre: cuenta.nombre,
-      enlace,
+      enlace: generado.enlace,
+      codigoOtp: generado.codigo,
+      enlaceCodigo: generado.codigo
+        ? `${destino}?modo=codigo&email=${encodeURIComponent(email)}`
+        : null,
+      logoUrl: urlLogoCorreo(origen),
       idioma,
     });
 

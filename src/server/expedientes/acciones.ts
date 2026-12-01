@@ -19,8 +19,8 @@ import {
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
-import { armarCorreoBienvenida, origenDelSitio, urlConIdioma } from "@/lib/correos-plantillas";
-import { crearIdentidad, enlaceParaEstablecerClave } from "@/lib/supabase/admin";
+import { armarCorreoBienvenida, origenDelSitio, urlConIdioma, urlLogoCorreo } from "@/lib/correos-plantillas";
+import { crearIdentidad, enlaceYCodigoParaEstablecerClave } from "@/lib/supabase/admin";
 import { borrarDocumento, subirAvatar } from "@/lib/supabase/almacen";
 import { encolarCorreo, notificarUsuario } from "@/server/compartidos/notificaciones";
 import { estaEnLaVega } from "@/lib/la-vega-geografia";
@@ -1200,15 +1200,21 @@ export async function crearCuentaEInvitar(_previo: EstadoInvitacion, datos: Form
     await consultarUna(`UPDATE usuario SET auth_user_id = $2 WHERE id = $1 RETURNING id`, [creado.id, identidad.id]);
     await consultarUna(`UPDATE estudiante SET usuario_id = $2 WHERE id = $1 RETURNING id`, [id, creado.id]);
 
-    const enlace = await enlaceParaEstablecerClave(correo, urlConIdioma("/establecer-clave", "es", origen));
+    const destino = urlConIdioma("/establecer-clave", "es", origen);
+    const generado = await enlaceYCodigoParaEstablecerClave(correo, destino);
 
-    if (!enlace) return { estado: "error" };
+    if (!generado) return { estado: "error" };
 
     const plantilla = armarCorreoBienvenida({
       nombre: e.nombre,
       correo,
       enlaceAcceso: urlConIdioma("/login", "es", origen),
-      enlaceClave: enlace,
+      enlaceClave: generado.enlace,
+      codigoOtp: generado.codigo,
+      enlaceCodigo: generado.codigo
+        ? `${destino}?modo=codigo&email=${encodeURIComponent(correo)}`
+        : null,
+      logoUrl: urlLogoCorreo(origen),
       esEstudiante: true,
       idioma: "es",
     });

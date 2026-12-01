@@ -120,6 +120,17 @@
       "expired": "This link was already used or has expired. Ask for a new invitation.",
       "loading": "Loading"
     },
+    "verifyCode": {
+      "title": "Verify access with your code",
+      "hint": "Enter the verification code sent to your email.",
+      "emailLabel": "Email address",
+      "codeLabel": "Verification code",
+      "codePlaceholder": "00000000",
+      "submit": "Verify code and continue",
+      "verifying": "Verifying code...",
+      "invalidCode": "The code is invalid or has expired. Check your email and try again.",
+      "missingFields": "Enter both your email and verification code."
+    },
     "signInSubtitle": "Use the email the foundation registered.",
     "inactive": "Your account is deactivated. Contact the foundation to reactivate it.",
     "unconfirmed": "Confirm your email from the invitation we sent you.",

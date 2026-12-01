@@ -1,4 +1,4 @@
-import { origenDelSitio } from "@/lib/correos-plantillas";
+import { origenDelSitio, urlLogoCorreo } from "@/lib/correos-plantillas";
 import { consultar, consultarUna } from "@/lib/db";
 import { parametros } from "@/server/parametros/consultas";
 
@@ -31,6 +31,7 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
 
   const responder = (await parametros())["contacto.correo"];
   const baseUrl = origenDelSitio();
+  const logoUrl = urlLogoCorreo(baseUrl);
 
   const filas = await consultar<{
     id: string;
@@ -56,8 +57,12 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
   let fallidos = 0;
 
   for (const fila of filas) {
-    const html = fila.cuerpo_html.replaceAll("__APP_URL__", baseUrl);
-    const texto = fila.cuerpo_texto ? fila.cuerpo_texto.replaceAll("__APP_URL__", baseUrl) : null;
+    const html = fila.cuerpo_html
+      .replaceAll("__APP_URL__", baseUrl)
+      .replaceAll("__LOGO_URL__", logoUrl);
+    const texto = fila.cuerpo_texto
+      ? fila.cuerpo_texto.replaceAll("__APP_URL__", baseUrl).replaceAll("__LOGO_URL__", logoUrl)
+      : null;
     const adjuntos = Array.isArray(fila.adjuntos) && fila.adjuntos.length > 0 ? fila.adjuntos : null;
 
     try {
