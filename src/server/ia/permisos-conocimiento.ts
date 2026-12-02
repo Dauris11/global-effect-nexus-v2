@@ -13,7 +13,13 @@ import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
  * Contabilidad podría pasar un documento al agente de estudiantes.
  */
 export function agentesGestionables(usuario: UsuarioConPermisos): readonly string[] | null {
-  if (esRolTotal(usuario.rol) || usuarioTienePermiso(usuario, "tecnico.conocimiento")) return null;
+  if (
+    esRolTotal(usuario.rol) ||
+    usuarioTienePermiso(usuario, "tecnico.conocimiento") ||
+    usuarioTienePermiso(usuario, "ia.administrar")
+  ) {
+    return null;
+  }
 
   const agentes: string[] = [];
 

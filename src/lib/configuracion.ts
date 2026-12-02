@@ -25,7 +25,7 @@ export const AJUSTES = [
     clave: "ia",
     href: "/configuracion/ia",
     permiso: "tecnico.ia",
-    algunPermiso: ["ia.conocimiento", "contabilidad.configurar", "tecnico.conocimiento"],
+    algunPermiso: ["ia.administrar", "ia.conocimiento", "contabilidad.configurar", "tecnico.conocimiento"],
     roles: ["owner", "developer"],
   },
   { clave: "activity", href: "/configuracion/actividad", permiso: "tecnico.actividad" },

@@ -18,7 +18,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function requerirGestorCuotasIA() {
   const usuario = await requerirUsuario();
-  if (!esRolTotal(usuario.rol) && !usuarioTienePermiso(usuario, "tecnico.ia")) {
+  if (
+    !esRolTotal(usuario.rol) &&
+    !usuarioTienePermiso(usuario, "tecnico.ia") &&
+    !usuarioTienePermiso(usuario, "ia.administrar")
+  ) {
     return requerirPermiso("tecnico.ia");
   }
   return usuario;

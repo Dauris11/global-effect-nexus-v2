@@ -92,7 +92,9 @@ export default async function PaginaIA({
   const usuario = await requerirUsuario();
 
   const puedeAdministrarIA =
-    esRolTotal(usuario.rol) || usuarioTienePermiso(usuario, "tecnico.ia");
+    esRolTotal(usuario.rol) ||
+    usuarioTienePermiso(usuario, "tecnico.ia") ||
+    usuarioTienePermiso(usuario, "ia.administrar");
   const visiblesConocimiento = agentesGestionables(usuario);
   const puedeVerConocimiento =
     visiblesConocimiento === null || visiblesConocimiento.length > 0;
