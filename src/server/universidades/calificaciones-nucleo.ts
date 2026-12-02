@@ -4,7 +4,7 @@ import { registrar } from "@/lib/auditoria";
 import { claveCodigo } from "@/lib/carga-calificaciones";
 import type { CalificacionLeida } from "@/lib/calificaciones";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
-import { RETIRADA } from "@/lib/indice-academico";
+import { LETRAS_SIN_PUNTUACION, RETIRADA } from "@/lib/indice-academico";
 import { avisarRiesgoDeEstudiantes } from "@/server/academico/avisos";
 import { alertasDeCarga } from "@/server/universidades/carga-nucleo";
 
@@ -52,8 +52,12 @@ export async function guardarCalificacionesDe(args: {
     `SELECT codigo, nombre, creditos FROM pensum_materia WHERE pensum_id = $1`,
     [est.pensum_id],
   );
+  const puntosPorLetra = Object.fromEntries(
+    Object.entries(est.puntos).map(([letra, pts]) => [letra.toUpperCase(), pts]),
+  );
   const delPensum = new Map(materias.map((m) => [claveCodigo(m.codigo), m]));
-  const letrasValidas = new Set([...Object.keys(est.puntos), RETIRADA, "P"]);
+  const sinPuntuacion = new Set<string>([RETIRADA, ...LETRAS_SIN_PUNTUACION]);
+  const letrasValidas = new Set([...Object.keys(puntosPorLetra), ...sinPuntuacion]);
   const desconocidos = items.filter((i) => !delPensum.has(claveCodigo(i.codigo)) || !letrasValidas.has(i.letra)).map((i) => i.codigo);
 
   // Todo o nada: con una sola línea mala no se guarda ninguna.
@@ -63,13 +67,17 @@ export async function guardarCalificacionesDe(args: {
     await enTransaccion(async (c) => {
       for (const i of items) {
         const m = delPensum.get(claveCodigo(i.codigo))!;
+        const notaLimpia = sinPuntuacion.has(i.letra) ? null : i.nota;
+        const valorPunto = puntosPorLetra[i.letra];
+        const ptsCrudos = valorPunto !== undefined ? valorPunto * m.creditos : null;
+        const puntos = ptsCrudos !== null && Number.isInteger(ptsCrudos) ? ptsCrudos : null;
 
         await c.query(
-          `INSERT INTO resultado_materia (estudiante_id, codigo, nombre, creditos, anio, ronda, letra, nota_numerica, fuente)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'calificaciones')
+          `INSERT INTO resultado_materia (estudiante_id, codigo, nombre, creditos, anio, ronda, letra, puntos, nota_numerica, fuente)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'calificaciones')
            ON CONFLICT (estudiante_id, codigo, anio, ronda)
-           DO UPDATE SET letra = EXCLUDED.letra, nota_numerica = EXCLUDED.nota_numerica, fuente = 'calificaciones'`,
-          [estudianteId, m.codigo, m.nombre, m.creditos, periodo.anio, periodo.ronda, i.letra, i.nota],
+           DO UPDATE SET letra = EXCLUDED.letra, puntos = EXCLUDED.puntos, nota_numerica = EXCLUDED.nota_numerica, fuente = 'calificaciones'`,
+          [estudianteId, m.codigo, m.nombre, m.creditos, periodo.anio, periodo.ronda, i.letra, puntos, notaLimpia],
         );
       }
     });

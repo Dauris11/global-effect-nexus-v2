@@ -2060,6 +2060,69 @@
         "ended": "Finalizada",
         "since": "desde {date}",
         "until": "hasta {date}"
+      },
+      "academic": {
+        "toggleShow": "Mostrar sección",
+        "toggleHide": "Contraer sección",
+        "emptyFiltered": "Ninguna materia coincide con los filtros actuales.",
+        "allPeriods": "Todos los períodos",
+        "allStatuses": "Todos los estados",
+        "searchSubject": "Buscar materia o código...",
+        "searchName": "Buscar materia...",
+        "g360": {
+          "title": "1. Global Effect 360",
+          "count": "{count, plural, one {1 materia} other {# materias}}",
+          "quickAdd": "Registrar materia o nota",
+          "quickEdit": "Editar / calificar",
+          "modalTitle": "Registrar o calificar en Global Effect 360",
+          "modalDesc": "Inscribe al estudiante o actualiza la nota y estado de una materia 360.",
+          "period": "Período",
+          "round": "Tanda",
+          "roundOption": "Tanda {n}",
+          "subject": "Materia 360",
+          "status": "Estado",
+          "grade": "Nota (0 a 100, opcional)",
+          "save": "Guardar en 360",
+          "cancel": "Cancelar",
+          "errors": {
+            "no_permitido": "No tienes permiso para registrar en 360.",
+            "no_encontrado": "No se encontró el estudiante, materia o período.",
+            "invalida": "Revisa los campos seleccionados.",
+            "nota_invalida": "La nota debe estar entre 0 y 100.",
+            "ya_tiene_materia_en_tanda": "El estudiante ya tiene otra materia activa en esa misma tanda del período.",
+            "error": "No se pudo guardar en Global Effect 360."
+          }
+        },
+        "liceo": {
+          "title": "2. Información e índice del Liceo",
+          "quickAdd": "Subir foto o editar notas",
+          "quickConfirmDraft": "Revisar borrador pendiente",
+          "noIndex": "Sin índice",
+          "gradeFilter": "Grado",
+          "allGrades": "Todos los grados",
+          "scoreFilter": "Rendimiento",
+          "scoreAll": "Todas las materias",
+          "scoreBelow": "Por debajo de {min}",
+          "scorePassing": "Desde {min}",
+          "openEditorHint": "Usa los controles de abajo para subir fotos del récord o editar las notas por grado."
+        },
+        "university": {
+          "title": "3. Materias de la Universidad",
+          "noUniversity": "Sin universidad asignada",
+          "quickGrades": "Agregar calificaciones",
+          "quickRetake": "Volver a cursar / Calificar",
+          "quickFiles": "Subir Gradua / PDF",
+          "filesTitle": "Documentos académicos (Gradua y récord de notas)",
+          "viewAllPlan": "Avance del pénsum ({count})",
+          "viewByTerm": "Récord por cuatrimestre ({count})",
+          "stateFilterLabel": "Estado",
+          "onlyProblems": "Con problemas (reprobadas, retiradas, límite)",
+          "periodFilterLabel": "Período",
+          "scale4": "Escala {max}",
+          "normalCondition": "Condición normal",
+          "probationCondition": "Prueba académica (< {min})",
+          "retakeCount": "{count} por retomar o pendientes"
+        }
       }
     },
     "sinFoto": "Sin foto",
@@ -9225,7 +9288,8 @@
       "grade": "Nota",
       "atLimit": "En el límite",
       "previousAttempt": "Intento anterior",
-      "remove": "Quitar este resultado"
+      "remove": "Quitar este resultado",
+      "removeError": "No se pudo quitar la calificación. Intenta de nuevo."
     },
     "grades": {
       "title": "Poner las notas de un período",
@@ -9259,7 +9323,25 @@
         "vacio": "Marca al menos una nota.",
         "invalido": "Alguna materia o nota no corresponde a este estudiante y no se guardó nada. Revisa y vuelve a intentarlo.",
         "error": "No se pudo guardar. Inténtalo de nuevo."
-      }
+      },
+      "quickButton": "Agregar calificaciones",
+      "noPensumTitle": "Falta asignar el plan de estudios",
+      "noPensumHint": "Para agregar calificaciones universitarias primero debes vincular la universidad, la carrera y el pénsum del estudiante.",
+      "goToEdit": "Vincular universidad y pénsum",
+      "filterLabel": "Qué mostrar",
+      "filters": {
+        "por_dar": "Por cursar y retomar (pendientes, retiradas y reprobadas)",
+        "retomar": "Solo retiradas y reprobadas (para volver a cursar)",
+        "pendientes": "Solo pendientes y cursando",
+        "todas": "Todas las materias del plan (incluir aprobadas)"
+      },
+      "retakeHint": "Última: {period} · {letter}",
+      "withdrawalsLimit": "{count} retiros previos (límite reglamentario: 2)",
+      "letterFailed": "{letter} ({points} pts · Reprobado)",
+      "letterP": "P · Aprobado (sin crédito)",
+      "letterNP": "NP · Reprobado (sin crédito)",
+      "letterI": "I · Incompleto",
+      "letterIT": "IT · Incompleto transferido"
     },
     "alerts": {
       "title": "Alertas académicas",

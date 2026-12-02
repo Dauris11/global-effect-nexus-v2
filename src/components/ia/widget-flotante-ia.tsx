@@ -134,7 +134,7 @@ export function WidgetFlotanteIA({
   // Las funciones del dictado se crean antes que `handleEnviar`: se llega a ella
   // por una referencia que se actualiza en cada render.
   const modoVozRef = useRef(modoVoz);
-  const enviarRef = useRef<(texto: string) => void>(() => {});
+  const enviarRef = useRef<(texto: string) => void>(() => { });
   const dictado = useDictado({
     idioma: usuario.idioma,
     alParcial: (texto) => setTextoEntrada(texto),
@@ -151,7 +151,7 @@ export function WidgetFlotanteIA({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const cargarInicial = useCallback(() => {
-    void miConsumoIA().then(setConsumo).catch(() => {});
+    void miConsumoIA().then(setConsumo).catch(() => { });
     if (historialCargadoRef.current) return;
 
     historialCargadoRef.current = true;
@@ -162,7 +162,7 @@ export function WidgetFlotanteIA({
         setConversaciones(datos.conversaciones);
         setMensajes(datos.mensajes);
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         setCargandoHistorial(false);
       });
@@ -258,7 +258,7 @@ export function WidgetFlotanteIA({
           setMensajes((prev) => [...prev, res.mensaje!]);
           if (res.conversacionId) {
             setConversacionId(res.conversacionId);
-            void listarConversacionesWidget().then(setConversaciones).catch(() => {});
+            void listarConversacionesWidget().then(setConversaciones).catch(() => { });
           }
           if (res.consumo) setConsumo(res.consumo);
         }
@@ -283,15 +283,15 @@ export function WidgetFlotanteIA({
         ...(archivoAEnviar
           ? { body: cuerpo }
           : {
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contenido: contenidoAEnviar,
-                ruta: window.location.pathname,
-                modo: modoEnvio,
-                conversacionId: conversacionActiva,
-                nuevaConversacion: esNueva,
-              }),
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contenido: contenidoAEnviar,
+              ruta: window.location.pathname,
+              modo: modoEnvio,
+              conversacionId: conversacionActiva,
+              nuevaConversacion: esNueva,
             }),
+          }),
       });
 
       if (!respuesta.ok) {
@@ -312,7 +312,7 @@ export function WidgetFlotanteIA({
             setMensajes((prev) => [...prev, res.mensaje!]);
             if (res.conversacionId) {
               setConversacionId(res.conversacionId);
-              void listarConversacionesWidget().then(setConversaciones).catch(() => {});
+              void listarConversacionesWidget().then(setConversaciones).catch(() => { });
             }
             if (res.consumo) setConsumo(res.consumo);
           } else {
@@ -378,7 +378,7 @@ export function WidgetFlotanteIA({
 
       if (conversacionRespuestaId) {
         setConversacionId(conversacionRespuestaId);
-        void listarConversacionesWidget().then(setConversaciones).catch(() => {});
+        void listarConversacionesWidget().then(setConversaciones).catch(() => { });
       }
 
       // Conversación por voz: la respuesta se lee al terminar de llegar.
@@ -424,7 +424,7 @@ export function WidgetFlotanteIA({
     const proximo = !vistaHistorial;
     setVistaHistorial(proximo);
     if (proximo) {
-      void listarConversacionesWidget().then(setConversaciones).catch(() => {});
+      void listarConversacionesWidget().then(setConversaciones).catch(() => { });
     }
   };
 
@@ -488,16 +488,16 @@ export function WidgetFlotanteIA({
     if (usuario.rol === "contabilidad") {
       return modo === "acciones"
         ? [
-            t("sugerencias.contabilidadMiDia"),
-            t("sugerencias.contabilidadCxp"),
-            t("sugerencias.contabilidadBancos"),
-          ]
+          t("sugerencias.contabilidadMiDia"),
+          t("sugerencias.contabilidadCxp"),
+          t("sugerencias.contabilidadBancos"),
+        ]
         : [
-            t("sugerencias.contabilidadPendientes"),
-            t("sugerencias.contabilidadSenales"),
-            t("sugerencias.contabilidadGasto"),
-            t("sugerencias.contabilidadRetenciones"),
-          ];
+          t("sugerencias.contabilidadPendientes"),
+          t("sugerencias.contabilidadSenales"),
+          t("sugerencias.contabilidadGasto"),
+          t("sugerencias.contabilidadRetenciones"),
+        ];
     }
 
     if (usuario.rol === "chofer") {
@@ -520,16 +520,16 @@ export function WidgetFlotanteIA({
 
     return modo === "acciones"
       ? [
-          t("sugerencias.generalCrearTarea"),
-          t("sugerencias.adminDashboard"),
-          t("sugerencias.adminTareas"),
-          ...(esRolTotal(usuario.rol) ? [t("sugerencias.adminAuditoria")] : []),
-        ]
+        t("sugerencias.generalCrearTarea"),
+        t("sugerencias.adminDashboard"),
+        t("sugerencias.adminTareas"),
+        ...(esRolTotal(usuario.rol) ? [t("sugerencias.adminAuditoria")] : []),
+      ]
       : [
-          t("sugerencias.generalTareas"),
-          t("sugerencias.generalAgenda"),
-          t("sugerencias.adminProyectos"),
-        ];
+        t("sugerencias.generalTareas"),
+        t("sugerencias.generalAgenda"),
+        t("sugerencias.adminProyectos"),
+      ];
   };
 
   const sugerencias = obtenerSugerencias();
@@ -571,8 +571,8 @@ export function WidgetFlotanteIA({
           reducido || abierto
             ? undefined
             : {
-                y: [0, -2.5, 0],
-              }
+              y: [0, -2.5, 0],
+            }
         }
         transition={
           reducido || abierto

@@ -12,8 +12,9 @@ import { PestanasDetalle } from "@/components/expedientes/detalle/pestanas-detal
 import { textoAntiguedad } from "@/components/expedientes/detalle/antiguedad-texto";
 import { alertasAcademicas, indiceDelEstudiante, umbralesDeUniversidad } from "@/server/academico/indice";
 import { archivosAcademicos, arbolCatalogo, catalogoDelEstudiante, recordNativoDelEstudiante } from "@/server/universidades/consultas";
-import { Tab360, TabPensum, TabRecord, TabUniversidad } from "@/components/expedientes/detalle/tab-academica";
-import { SeccionRecordLiceo } from "@/components/expedientes/record-liceo/seccion-record-liceo";
+import { TabAcademica } from "@/components/expedientes/detalle/tab-academica";
+import { periodosGestionados } from "@/server/academico/consultas";
+import { catalogoConSituacion } from "@/server/global360/consultas";
 import { TabCostos } from "@/components/expedientes/detalle/tab-costos";
 import { TabPatrocinio, TabSeguimiento } from "@/components/expedientes/detalle/tab-seguimiento";
 import { EliminarExpediente } from "@/components/expedientes/eliminar-expediente";
@@ -142,8 +143,8 @@ export default async function PaginaExpediente({
 
   // Todo se pide UNA vez: las pestañas son del cliente y no recargan la ficha.
   // Son las filas de UNA persona (unas decenas), no un agregado sobre la tabla.
-  const mensajes = await mensajesCliente(["records", "catalog", "recordLiceo", "costs"]);
-  const [notas, historial360, inscripciones, asignaciones, cuenta, cuentasLibres, seguimiento, catalogo, arbol, archivos, record, indice, umbrales, cambios] = await Promise.all([
+  const mensajes = await mensajesCliente(["records", "catalog", "recordLiceo", "costs", "estados", "historial360"]);
+  const [notas, historial360, inscripciones, asignaciones, cuenta, cuentasLibres, seguimiento, catalogo, arbol, archivos, record, indice, umbrales, cambios, catalogo360] = await Promise.all([
     notasDelEstudiante(expediente.id),
     historial360DelEstudiante(expediente.id),
     inscripcionesDelEstudiante(expediente.id),
@@ -158,6 +159,12 @@ export default async function PaginaExpediente({
     indiceDelEstudiante(expediente.id),
     umbralesDeUniversidad(expediente.id),
     cambiosDePlanDelEstudiante(expediente.id),
+    puedeEditar
+      ? Promise.all([catalogoConSituacion(null), periodosGestionados()]).then(([materias, periodos]) => ({
+          materias: materias.map((m) => ({ id: m.id, nombre: m.nombre, codigo: m.codigo })),
+          periodos: periodos.map((p) => ({ id: p.id, nombre: p.nombre })),
+        }))
+      : Promise.resolve(null),
   ]);
   // Escribir exige además `contabilidad.registrar`; el servidor lo vuelve a comprobar en cada acción.
   const puedeRegistrarCostos = puedeVerCostos && usuarioTienePermiso(usuario, "contabilidad.registrar");
@@ -292,13 +299,25 @@ export default async function PaginaExpediente({
               </>
             ),
             academic: (
-              <>
-                <TabUniversidad e={expediente} inscripciones={inscripciones} asignaciones={asignaciones} catalogo={catalogo} puedeEditar={puedeEditar} puedeAdministrar={usuarioTienePermiso(usuario, "catalogo.leer")} cambios={cambios} />
-                <TabRecord notas={notas} record={record} indice={indice} umbral={umbrales.acumulado} puedeEditar={puedeEditar} />
-                <SeccionRecordLiceo estudianteId={expediente.id} puedeEditar={puedeEditar} />
-                <TabPensum e={expediente} inscripciones={inscripciones} seg={seguimiento} tiempo={tiempo} catalogo={catalogo} archivos={archivos} puedeEditar={puedeEditar} />
-                <Tab360 datos={historial360} />
-              </>
+              <TabAcademica
+                e={expediente}
+                historial360={historial360}
+                catalogo360={catalogo360}
+                asignaciones={asignaciones}
+                inscripciones={inscripciones}
+                notas={notas}
+                record={record}
+                indice={indice}
+                umbral={umbrales.acumulado}
+                indiceMaximo={umbrales.maximo}
+                seg={seguimiento}
+                catalogo={catalogo}
+                archivos={archivos}
+                cambios={cambios}
+                puedeEditar={puedeEditar}
+                puedeAdministrar={usuarioTienePermiso(usuario, "catalogo.leer")}
+                seccionPedida={seccion}
+              />
             ),
             followUp: (
               <>

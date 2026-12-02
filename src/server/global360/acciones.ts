@@ -555,9 +555,91 @@ export async function cerrarVentana(
 
   if (!cerrada) return { estado: "no_encontrada" };
 
-  await anotar(admin.id, "360.ventana_cerrada", cerrada.id);
+    await anotar(admin.id, "360.ventana_cerrada", cerrada.id);
 
   refrescarAdmin();
+
+  return { estado: "ok" };
+}
+
+export type EstadoRegistro360 = {
+  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalida" | "nota_invalida" | "ya_tiene_materia_en_tanda" | "error";
+};
+
+/**
+ * Inscripción o calificación rápida de Global Effect 360 desde el expediente
+ * del estudiante (`expedientes.escribir`), en una sola acción. Si ya existe
+ * inscripción en ese período para esa materia, se actualiza con la nueva nota/estado.
+ */
+export async function registrar360Expediente(
+  _previo: EstadoRegistro360,
+  datos: FormData,
+): Promise<EstadoRegistro360> {
+  const usuario = await requerirPermiso("expedientes.escribir");
+
+  const estudianteId = String(datos.get("estudiante") ?? "");
+  const materiaId = String(datos.get("materia") ?? "");
+  const periodoId = String(datos.get("periodo") ?? "");
+  const ronda = Number(datos.get("ronda") ?? 1);
+  const estado = String(datos.get("estado") ?? "cursando");
+  const notaTxt = String(datos.get("nota") ?? "").trim();
+
+  if (!esUuid(estudianteId) || !esUuid(materiaId) || !esUuid(periodoId)) return { estado: "invalida" };
+  if (ronda !== 1 && ronda !== 2) return { estado: "invalida" };
+  if (!["prematriculada", "cursando", "aprobada", "reprobada", "retirada"].includes(estado)) {
+    return { estado: "invalida" };
+  }
+
+  const notaNum = notaTxt === "" ? null : Number(notaTxt.replace(",", "."));
+  if (notaNum !== null && (!Number.isFinite(notaNum) || notaNum < 0 || notaNum > 100)) {
+    return { estado: "nota_invalida" };
+  }
+
+  const notaFinal = estado === "retirada" ? null : notaNum;
+  const esDecision = estado === "aprobada" || estado === "reprobada" || notaFinal !== null;
+
+  const existen = await consultarUna<{ ok: boolean }>(
+    `SELECT EXISTS (SELECT 1 FROM estudiante WHERE id = $1)
+        AND EXISTS (SELECT 1 FROM materia_360 WHERE id = $2)
+        AND EXISTS (SELECT 1 FROM periodo WHERE id = $3) AS ok`,
+    [estudianteId, materiaId, periodoId],
+  );
+  if (!existen?.ok) return { estado: "no_encontrado" };
+
+  try {
+    const row = await consultarUna<{ id: string }>(
+      `INSERT INTO inscripcion_360 (estudiante_id, materia_id, periodo_id, ronda, estado, nota, decidida_por, decidida_en)
+       VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7::boolean THEN $8::uuid ELSE NULL END, CASE WHEN $7::boolean THEN now() ELSE NULL END)
+       ON CONFLICT (estudiante_id, materia_id, periodo_id)
+       DO UPDATE SET ronda = EXCLUDED.ronda,
+                     estado = EXCLUDED.estado,
+                     nota = EXCLUDED.nota,
+                     decidida_por = CASE WHEN $7::boolean THEN $8::uuid ELSE NULL END,
+                     decidida_en = CASE WHEN $7::boolean THEN now() ELSE NULL END
+       RETURNING id`,
+      [estudianteId, materiaId, periodoId, ronda, estado, notaFinal, esDecision, usuario.id],
+    );
+
+    if (row) {
+      await registrar({
+        usuarioId: usuario.id,
+        accion: "360.expediente_actualizada",
+        entidad: "inscripcion_360",
+        entidadId: row.id,
+        datos: { estudianteId, materiaId, periodoId, ronda, estado, nota: notaFinal },
+      });
+    }
+  } catch (error) {
+    if (esViolacionUnica(error) && error.constraint === INDICE_UNA_POR_TANDA) {
+      return { estado: "ya_tiene_materia_en_tanda" };
+    }
+    console.error("[360] no se pudo registrar la inscripción desde expediente", error);
+    return { estado: "error" };
+  }
+
+  revalidatePath("/[locale]/expedientes/[id]", "page");
+  revalidatePath("/[locale]/academico/prematricula", "page");
+  revalidatePath("/[locale]/academico/clases-360", "page");
 
   return { estado: "ok" };
 }

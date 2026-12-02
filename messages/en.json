@@ -2060,6 +2060,69 @@
         "ended": "Ended",
         "since": "since {date}",
         "until": "until {date}"
+      },
+      "academic": {
+        "toggleShow": "Expand section",
+        "toggleHide": "Collapse section",
+        "emptyFiltered": "No subjects match the current filters.",
+        "allPeriods": "All terms",
+        "allStatuses": "All statuses",
+        "searchSubject": "Search code or subject...",
+        "searchName": "Search subject...",
+        "g360": {
+          "title": "1. Global Effect 360",
+          "count": "{count, plural, one {1 subject} other {# subjects}}",
+          "quickAdd": "Add subject or grade",
+          "quickEdit": "Edit / grade",
+          "modalTitle": "Enroll or grade Global Effect 360",
+          "modalDesc": "Enroll the student or update the grade and status of a 360 subject.",
+          "period": "Term",
+          "round": "Session",
+          "roundOption": "Session {n}",
+          "subject": "360 Subject",
+          "status": "Status",
+          "grade": "Grade (0 to 100, optional)",
+          "save": "Save to 360",
+          "cancel": "Cancel",
+          "errors": {
+            "no_permitido": "You do not have permission to edit 360.",
+            "no_encontrado": "Student, subject, or term was not found.",
+            "invalida": "Check the selected fields.",
+            "nota_invalida": "Grade must be between 0 and 100.",
+            "ya_tiene_materia_en_tanda": "The student already has another active subject in that same session.",
+            "error": "Could not save Global Effect 360 entry."
+          }
+        },
+        "liceo": {
+          "title": "2. High school record & index",
+          "quickAdd": "Upload photo or edit grades",
+          "quickConfirmDraft": "Review pending draft",
+          "noIndex": "No index",
+          "gradeFilter": "Grade year",
+          "allGrades": "All grades",
+          "scoreFilter": "Performance",
+          "scoreAll": "All subjects",
+          "scoreBelow": "Below {min}",
+          "scorePassing": "From {min}",
+          "openEditorHint": "Use the controls below to upload transcript photos or edit grades by year."
+        },
+        "university": {
+          "title": "3. University subjects",
+          "noUniversity": "No university linked",
+          "quickGrades": "Add grades",
+          "quickRetake": "Retake / Grade",
+          "quickFiles": "Upload Gradua / PDF",
+          "filesTitle": "Academic documents (Gradua & transcript)",
+          "viewAllPlan": "Study plan progress ({count})",
+          "viewByTerm": "Record by term ({count})",
+          "stateFilterLabel": "Status",
+          "onlyProblems": "Issues only (failed, withdrawn, borderline)",
+          "periodFilterLabel": "Term",
+          "scale4": "Scale {max}",
+          "normalCondition": "Good standing",
+          "probationCondition": "Academic probation (< {min})",
+          "retakeCount": "{count} pending or to retake"
+        }
       }
     },
     "sinFoto": "No photo",
@@ -9225,7 +9288,8 @@
       "grade": "Grade",
       "atLimit": "Borderline",
       "previousAttempt": "Earlier attempt",
-      "remove": "Remove this result"
+      "remove": "Remove this result",
+      "removeError": "Could not remove this grade. Try again."
     },
     "grades": {
       "title": "Enter the grades for a term",
@@ -9259,7 +9323,25 @@
         "vacio": "Mark at least one grade.",
         "invalido": "A subject or grade does not match this student and nothing was saved. Check and try again.",
         "error": "It could not be saved. Try again."
-      }
+      },
+      "quickButton": "Add grades",
+      "noPensumTitle": "Study plan not linked yet",
+      "noPensumHint": "To enter university grades you must first link the student's university, degree and study plan.",
+      "goToEdit": "Link university & study plan",
+      "filterLabel": "Show",
+      "filters": {
+        "por_dar": "Pending & retakes (pending, withdrawn, failed)",
+        "retomar": "Withdrawn & failed only (to retake)",
+        "pendientes": "Pending & in progress only",
+        "todas": "All plan subjects (including passed)"
+      },
+      "retakeHint": "Latest: {period} · {letter}",
+      "withdrawalsLimit": "{count} prior withdrawals (regulation limit: 2)",
+      "letterFailed": "{letter} ({points} pts · Failed)",
+      "letterP": "P · Passed (no credit)",
+      "letterNP": "NP · Failed (no credit)",
+      "letterI": "I · Incomplete",
+      "letterIT": "IT · Incomplete transferred"
     },
     "alerts": {
       "title": "Academic alerts",

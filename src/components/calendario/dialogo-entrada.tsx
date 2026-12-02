@@ -63,114 +63,114 @@ export function DialogoEntrada({
 
   return (
     <>
-    <Dialog open onOpenChange={(abierto) => !abierto && onCerrar()}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{entrada.titulo}</DialogTitle>
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <Badge variant="neutra" className="gap-1">
-              <IconoOrigen className="size-3" aria-hidden />
-              {t(`origin.${ORIGEN_VISUAL[entrada.origen].llave}`)}
-            </Badge>
-            <StatusBadge status={entrada.estado} />
-            {visPri && entrada.prioridad && IconoPri && (
-              <span
-                className={cn(
-                  "inline-flex h-[22px] items-center gap-1 rounded-full px-2.5 text-xs font-semibold",
-                  visPri.suave,
-                  visPri.texto,
-                )}
-              >
-                <IconoPri className="size-3" aria-hidden />
-                {t(`priority.${entrada.prioridad}`)}
-              </span>
+      <Dialog open onOpenChange={(abierto) => !abierto && onCerrar()}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{entrada.titulo}</DialogTitle>
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <Badge variant="neutra" className="gap-1">
+                <IconoOrigen className="size-3" aria-hidden />
+                {t(`origin.${ORIGEN_VISUAL[entrada.origen].llave}`)}
+              </Badge>
+              <StatusBadge status={entrada.estado} />
+              {visPri && entrada.prioridad && IconoPri && (
+                <span
+                  className={cn(
+                    "inline-flex h-[22px] items-center gap-1 rounded-full px-2.5 text-xs font-semibold",
+                    visPri.suave,
+                    visPri.texto,
+                  )}
+                >
+                  <IconoPri className="size-3" aria-hidden />
+                  {t(`priority.${entrada.prioridad}`)}
+                </span>
+              )}
+            </div>
+          </DialogHeader>
+
+          <dl className="space-y-2 text-sm">
+            <div className="flex gap-2">
+              <dt className="text-tinta-3 w-24 shrink-0">
+                {t("event.date")}
+              </dt>
+              <dd>
+                {entrada.dia}
+                {entrada.hora ? ` · ${entrada.hora.slice(0, 5)}` : ` · ${t("allDay")}`}
+                {entrada.horaFin ? `–${entrada.horaFin.slice(0, 5)}` : ""}
+              </dd>
+            </div>
+
+            {entrada.detalle && (
+              <div className="flex gap-2">
+                <dt className="text-tinta-3 w-24 shrink-0">
+                  {t("event.type")}
+                </dt>
+                <dd>{entrada.detalle}</dd>
+              </div>
             )}
-          </div>
-        </DialogHeader>
 
-        <dl className="space-y-2 text-sm">
-          <div className="flex gap-2">
-            <dt className="text-tinta-3 w-24 shrink-0">
-              {t("event.date")}
-            </dt>
-            <dd>
-              {entrada.dia}
-              {entrada.hora ? ` · ${entrada.hora.slice(0, 5)}` : ` · ${t("allDay")}`}
-              {entrada.horaFin ? `–${entrada.horaFin.slice(0, 5)}` : ""}
-            </dd>
-          </div>
+            {entrada.ubicacion && (
+              <div className="flex gap-2">
+                <dt className="text-tinta-3 w-24 shrink-0">
+                  {t("event.place")}
+                </dt>
+                <dd>{entrada.ubicacion}</dd>
+              </div>
+            )}
 
-          {entrada.detalle && (
-            <div className="flex gap-2">
-              <dt className="text-tinta-3 w-24 shrink-0">
-                {t("event.type")}
-              </dt>
-              <dd>{entrada.detalle}</dd>
-            </div>
-          )}
+            {entrada.descripcion && (
+              <div className="flex gap-2">
+                <dt className="text-tinta-3 w-24 shrink-0">
+                  {t("event.description")}
+                </dt>
+                <dd className="min-w-0">{entrada.descripcion}</dd>
+              </div>
+            )}
+          </dl>
 
-          {entrada.ubicacion && (
-            <div className="flex gap-2">
-              <dt className="text-tinta-3 w-24 shrink-0">
-                {t("event.place")}
-              </dt>
-              <dd>{entrada.ubicacion}</dd>
-            </div>
-          )}
-
-          {entrada.descripcion && (
-            <div className="flex gap-2">
-              <dt className="text-tinta-3 w-24 shrink-0">
-                {t("event.description")}
-              </dt>
-              <dd className="min-w-0">{entrada.descripcion}</dd>
-            </div>
-          )}
-        </dl>
-
-        {editableComoEvento && (
-          <FormularioEvento entrada={entrada} onTerminar={onCerrar} />
-        )}
-
-        <DialogFooter>
           {editableComoEvento && (
-            <Button
-              variant="destructive"
-              size="sm"
-              cargando={guardando}
-              onClick={() => setConfirmarEliminar(true)}
-            >
-              <Trash2 className="size-3.5" />
-              {guardando ? t("deleting") : t("deleteEvent")}
-            </Button>
+            <FormularioEvento entrada={entrada} onTerminar={onCerrar} />
           )}
 
-          <Button variant="outline" size="sm" onClick={onCerrar}>
-            {t("close")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          <DialogFooter>
+            {editableComoEvento && (
+              <Button
+                variant="destructive"
+                size="sm"
+                cargando={guardando}
+                onClick={() => setConfirmarEliminar(true)}
+              >
+                <Trash2 className="size-3.5" />
+                {guardando ? t("deleting") : t("deleteEvent")}
+              </Button>
+            )}
 
-    <DialogoConfirmacion
-      abierto={confirmarEliminar}
-      alCambiar={setConfirmarEliminar}
-      titulo={t("deleteEvent")}
-      mensaje={t("deleteConfirm")}
-      etiquetaConfirmar={t("deleteEvent")}
-      destructivo
-      cargando={guardando}
-      alConfirmar={() => {
-        const datos = new FormData();
-        datos.set("id", entrada.id);
+            <Button variant="outline" size="sm" onClick={onCerrar}>
+              {t("close")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-        transicion(async () => {
-          await eliminarEvento({ estado: "inicial" }, datos);
-          setConfirmarEliminar(false);
-          onCerrar();
-        });
-      }}
-    />
+      <DialogoConfirmacion
+        abierto={confirmarEliminar}
+        alCambiar={setConfirmarEliminar}
+        titulo={t("deleteEvent")}
+        mensaje={t("deleteConfirm")}
+        etiquetaConfirmar={t("deleteEvent")}
+        destructivo
+        cargando={guardando}
+        alConfirmar={() => {
+          const datos = new FormData();
+          datos.set("id", entrada.id);
+
+          transicion(async () => {
+            await eliminarEvento({ estado: "inicial" }, datos);
+            setConfirmarEliminar(false);
+            onCerrar();
+          });
+        }}
+      />
     </>
   );
 }

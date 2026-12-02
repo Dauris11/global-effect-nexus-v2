@@ -5,6 +5,15 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Expediente académico en 3 desplegables y Reglamento UCATECI 2025 (2 dic 2026)
+
+- [x] Migración `0162_ucateci_indice_y_retiradas.sql` aplicada en Supabase: reglas de UCATECI alineadas con el Reglamento Académico de Grado (dic. 2025): `A(4), B(3), C(2), D(1 Reprobado), F(0), FI(0)` (`letra_minima_aprobar = 'C'`), exclusión de calificaciones sin puntuación (`R, P, NP, I, IT`, `retirada_cuenta_en_divisor = false`) y redondeo estándar a 2 decimales (`>= 5` sube centésima, Art. 37.5); función SQL `indice_estudiante()` y `catalogoDelEstudiante()` sustituyen reprobadas al volver a cursar (Art. 37.2–37.3).
+- [x] Corrección en captura y lectura de calificaciones (`calificaciones.ts`, `calificaciones-nucleo.ts`, `consultas.ts`, `registrar-calificaciones.tsx`): soporte para letras de 2 caracteres (`FI`, `NP`, `IT`), exclusión de `R`/`I`/`IT`/`P`/`NP` de notas numéricas, visibilidad inmediata por defecto de materias **retiradas** y **reprobadas** (con contador de retiros Art. 27.1 y botón rápido «Volver a cursar / Calificar» por materia), y aviso claro cuando falta vincular pénsum.
+- [x] Rediseño de la pestaña Académica del expediente (`/expedientes/[id]`, `TabAcademica`) en 3 desplegables ordenados (`SeccionDesplegable`) con filtros en vivo y acciones rápidas:
+  1. `SeccionGlobal360` (filtros período/estado/búsqueda + modal rápido `registrar360Expediente`).
+  2. `SeccionLiceoDesplegable` (promedios general/anual, filtros grado/rendimiento/materia + acceso directo al editor y captura por foto/manual).
+  3. `SeccionUniversidad` (vínculo institucional, filtros período/estado/búsqueda, vistas Pénsum y Récord por cuatrimestre, modal **Agregar calificaciones** y modal **Subir Gradua / PDF**).
+
 ## Elly AI: movimiento continuo, estados en vivo en Acciones y parámetros por rol/permiso (1 dic 2026)
 
 - [x] Movimiento continuo del lanzador (`ThinkingOrb` con prop `continuo`) y visibilidad de estados en vivo de `<AiOrb>` + progreso paso a paso (`fase`, `paso`, aprobación) exclusivamente en modo Acciones (`modo === "acciones"`).

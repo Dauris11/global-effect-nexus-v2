@@ -29,6 +29,9 @@ export type ResultadoIndice = {
 };
 
 export const RETIRADA = "R";
+/** Calificaciones oficiales sin puntuación en el índice (UCATECI Art. 34.2). */
+export const LETRAS_SIN_PUNTUACION = ["I", "IT", "P", "NP"] as const;
+const CONJUNTO_SIN_PUNTUACION = new Set<string>(LETRAS_SIN_PUNTUACION);
 
 export function calcularIndice(cursadas: readonly Cursada[], reglas: ReglasIndice): ResultadoIndice {
   let puntos = 0;
@@ -41,6 +44,10 @@ export function calcularIndice(cursadas: readonly Cursada[], reglas: ReglasIndic
 
     if (letra === RETIRADA) {
       if (reglas.retiradaCuentaEnDivisor) divisor += c.creditos;
+      continue;
+    }
+
+    if (CONJUNTO_SIN_PUNTUACION.has(letra)) {
       continue;
     }
 
@@ -59,9 +66,10 @@ export function calcularIndice(cursadas: readonly Cursada[], reglas: ReglasIndic
   if (divisor === 0) return { puntos, creditosDivisor: 0, creditosCursados: cursados, indice: null, sinRegla: [...sinRegla] };
 
   // Se trabaja en centésimas enteras: 746/209 = 3,5694… y truncar a 2 decimales
-  // con `toFixed` redondearía a 3,57.
+  // con `toFixed` redondearía a 3,57; con `+ 1e-9` también evitamos que x.xx5
+  // caiga hacia abajo por representación binaria al redondear.
   const centesimas = (puntos * 100) / divisor;
-  const redondeado = (reglas.redondeo === "truncar" ? Math.floor(centesimas + 1e-9) : Math.round(centesimas)) / 100;
+  const redondeado = (reglas.redondeo === "truncar" ? Math.floor(centesimas + 1e-9) : Math.round(centesimas + 1e-9)) / 100;
 
   return { puntos, creditosDivisor: divisor, creditosCursados: cursados, indice: redondeado, sinRegla: [...sinRegla] };
 }

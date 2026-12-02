@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { AlertCircle, Camera, CheckCircle2, Loader2, PencilLine, Plus, Save, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -31,6 +32,7 @@ export function EditorRecordLiceo({
   confirmados: GradoLiceo[];
   borrador: GradoLiceo[] | null;
 }) {
+  const router = useRouter();
   const t = useTranslations("recordLiceo");
   const entrada = useRef<HTMLInputElement>(null);
   const [grados, setGrados] = useState<GradoLiceo[] | null>(borrador);
@@ -78,7 +80,10 @@ export function EditorRecordLiceo({
       const r = await confirmarRecordLiceo(INICIAL, datos);
 
       setEstado(r);
-      if (r.estado === "ok") setGrados(null);
+      if (r.estado === "ok") {
+        setGrados(null);
+        router.refresh();
+      }
     });
   }
 
@@ -92,7 +97,10 @@ export function EditorRecordLiceo({
 
       setEstado(r);
       setPidiendoQuitar(false);
-      if (r.estado === "ok") setGrados(null);
+      if (r.estado === "ok") {
+        setGrados(null);
+        router.refresh();
+      }
     });
   }
 
@@ -104,6 +112,7 @@ export function EditorRecordLiceo({
       await descartarBorradorRecordLiceo(INICIAL, datos);
       setGrados(null);
       setEstado(INICIAL);
+      router.refresh();
     });
   }
 

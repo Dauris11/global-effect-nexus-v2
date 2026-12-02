@@ -175,6 +175,8 @@ export type MateriaConAvance = MateriaPensum & {
   detalle: string | null;
   /** De dónde sale el resultado: el gradua oficial o las notas del sistema. */
   fuente: "gradua" | "sistema" | null;
+  /** Cantidad de retiros (R) acumulados en el historial nativo (UCATECI Art. 27.1: máx. 2). */
+  retiros?: number;
 };
 
 /** El catálogo elegido por un estudiante y su avance sobre el pénsum. */
@@ -205,9 +207,11 @@ function estadoDeLetra(letra: string, reglas: ReglasIndice & { letraMinima: stri
 
   if (l === RETIRADA) return "retirada";
   if (l === "P") return "aprobada";
+  if (l === "NP") return "reprobada";
+  if (l === "I" || l === "IT") return "cursando";
 
   const valor = reglas.puntosPorLetra[l];
-  const minimo = reglas.puntosPorLetra[reglas.letraMinima];
+  const minimo = reglas.puntosPorLetra[reglas.letraMinima.toUpperCase()];
 
   if (valor === undefined || minimo === undefined) return "pendiente";
 
@@ -284,14 +288,15 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
 
   if (!base?.pensum_id || !reglas) return resultado;
 
-  const [materias, avance, historial, inscripciones, ultimoGradua] = await Promise.all([
+  const [materias, todosAvances, historial, inscripciones, ultimoGradua] = await Promise.all([
     materiasDePensum(base.pensum_id),
-    // El intento MÁS RECIENTE de cada materia es su estado vigente: una retirada que
-    // se vuelve a cursar deja de figurar como retirada.
+    // Todos los intentos ordenados del más reciente al más antiguo: el primero
+    // da el estado actual y el primero con puntuación válida alimenta el índice
+    // (sustituyendo reprobadas anteriores al volver a cursar, UCATECI Art. 37).
     consultar<{ codigo: string; detalle: string | null; nombre: string; creditos: number; puntos: number | null; anio: number; ronda: number; letra: string; fuente: string }>(
-      `SELECT DISTINCT ON (codigo) codigo, detalle, nombre, creditos, puntos, anio, ronda, letra, fuente
+      `SELECT codigo, detalle, nombre, creditos, puntos, anio, ronda, letra, fuente
          FROM resultado_materia WHERE estudiante_id = $1
-        ORDER BY codigo, anio DESC, ronda DESC`,
+        ORDER BY anio DESC, ronda DESC, updated_at DESC`,
       [estudianteId],
     ),
     consultar<{ materia: string; cuatrimestre: string; nota_letra: string; estado: string }>(
@@ -312,7 +317,24 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
     ),
   ]);
 
-  const avancePorCodigo = new Map(avance.map((a) => [a.codigo.toUpperCase(), a]));
+  type FilaAvance = (typeof todosAvances)[number];
+  const avancePorCodigo = new Map<string, FilaAvance>();
+  const indicePorCodigo = new Map<string, FilaAvance>();
+  const retirosPorCodigo = new Map<string, number>();
+
+  for (const a of todosAvances) {
+    const cod = a.codigo.toUpperCase();
+    const l = a.letra.toUpperCase();
+
+    if (!avancePorCodigo.has(cod)) avancePorCodigo.set(cod, a);
+    if (l === RETIRADA) retirosPorCodigo.set(cod, (retirosPorCodigo.get(cod) ?? 0) + 1);
+
+    const cuentaEnIndice = reglas.puntosPorLetra[l] !== undefined || (reglas.retiradaCuentaEnDivisor && l === RETIRADA);
+
+    if (cuentaEnIndice && !indicePorCodigo.has(cod)) indicePorCodigo.set(cod, a);
+  }
+
+  const avance = [...avancePorCodigo.values()];
   // Si una materia se cursó más de una vez gana el último período (están ordenadas).
   const historialPorNombre = new Map(historial.map((h) => [normalizar(h.materia), h]));
   const inscripcionPorClave = new Map<string, string>();
@@ -336,6 +358,7 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
         puntos: a.puntos ?? (a.letra.toUpperCase() === RETIRADA ? 0 : (reglas.puntosPorLetra[a.letra.toUpperCase()] ?? 0) * a.creditos),
         detalle: a.detalle,
         fuente: a.fuente === "gradua" ? ("gradua" as const) : ("sistema" as const),
+        retiros: retirosPorCodigo.get(m.codigo.toUpperCase()) ?? 0,
       };
     }
 
@@ -365,7 +388,7 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
   // de las materias que el gradua no cubre.
   const codigosDelPensum = new Set(materias.map((m) => m.codigo.toUpperCase()));
   const items = [
-    ...avance.map((a) => ({ creditos: a.creditos, resultado: a.letra })),
+    ...[...indicePorCodigo.values()].map((a) => ({ creditos: a.creditos, resultado: a.letra })),
     // Del historial anterior solo lo que los resultados nativos no cubren.
     ...conAvance.filter((m) => m.fuente === "sistema" && m.letra && !avancePorCodigo.has(m.codigo.toUpperCase())).map((m) => ({ creditos: m.creditos, resultado: m.letra as string })),
   ];
@@ -504,11 +527,15 @@ export async function recordNativoDelEstudiante(estudianteId: string | null): Pr
 
   return {
     total: intentos.length,
-    periodos: [...grupos.entries()].map(([periodo, lista]) => ({
-      periodo,
-      indice: calcularIndice(lista.map((i) => ({ creditos: i.creditos, resultado: i.letra })), reglas).indice,
-      creditos: lista.filter((i) => i.letra.toUpperCase() !== RETIRADA).reduce((n, i) => n + i.creditos, 0),
-      intentos: lista,
-    })),
+    periodos: [...grupos.entries()].map(([periodo, lista]) => {
+      const calc = calcularIndice(lista.map((i) => ({ creditos: i.creditos, resultado: i.letra })), reglas);
+
+      return {
+        periodo,
+        indice: calc.indice,
+        creditos: calc.creditosCursados,
+        intentos: lista,
+      };
+    }),
   };
 }
