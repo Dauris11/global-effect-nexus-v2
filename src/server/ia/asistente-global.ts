@@ -270,7 +270,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     ],
     etiqueta: "Gestión de Personal",
     descripcion: "Administración de cuentas de usuario, roles y permisos del personal.",
-    ruta: "/administrativo/personal",
+    ruta: "/configuracion/personal",
     puede: conPermiso("usuarios.administrar"),
   },
   {

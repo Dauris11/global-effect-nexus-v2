@@ -15,10 +15,16 @@ import {
   urlConIdioma,
   urlLogoCorreo,
 } from "@/lib/correos-plantillas";
-import { consultarUna } from "@/lib/db";
+import { consultarUna, enTransaccion } from "@/lib/db";
 import { esRol, ROLES_ASIGNABLES } from "@/lib/rbac";
 import { rolesAsignablesPor, validarCambioDeCuenta, type CambioDeCuenta, type ErrorAsignacionRol } from "@/lib/roles";
-import { crearIdentidad, enlaceYCodigoParaEstablecerClave, reiniciarContrasena } from "@/lib/supabase/admin";
+import {
+  actualizarIdentidad,
+  crearIdentidad,
+  eliminarIdentidad,
+  enlaceYCodigoParaEstablecerClave,
+  reiniciarContrasena,
+} from "@/lib/supabase/admin";
 import { encolarCorreo } from "@/server/compartidos/notificaciones";
 
 /**
@@ -54,6 +60,7 @@ export type EstadoCuenta = {
     | "solo_developer"
     | "solo_owner"
     | "ultimo_owner"
+    | "tiene_historial"
     | "no_encontrada"
     | "error";
   /**
@@ -131,6 +138,9 @@ export async function crearCuenta(
   const email = String(datos.get("email") ?? "").trim().toLowerCase();
   const nombre = String(datos.get("nombre") ?? "").trim().slice(0, 120);
   const rol = String(datos.get("rol") ?? "");
+  const idioma = String(datos.get("idioma") ?? "es") === "en" ? "en" : "es";
+  const descripcionRaw = String(datos.get("descripcion") ?? "").trim().slice(0, 280);
+  const descripcion = descripcionRaw || null;
 
   if (!CORREO.test(email)) return { estado: "correo_invalido" };
   if (!nombre) return { estado: "nombre_vacio" };
@@ -148,11 +158,11 @@ export async function crearCuenta(
     //    existe se responde "repetido" en lugar de cambiarle el rol a alguien
     //    por error al teclear un correo que ya estaba.
     const creado = await consultarUna<{ id: string }>(
-      `INSERT INTO usuario (email, nombre, idioma, activo, rol_id)
-       VALUES ($1, $2, 'es', TRUE, (SELECT id FROM rol WHERE nombre = $3))
+      `INSERT INTO usuario (email, nombre, idioma, descripcion, activo, rol_id)
+       VALUES ($1, $2, $3, $4, TRUE, (SELECT id FROM rol WHERE nombre = $5))
        ON CONFLICT (email) DO NOTHING
        RETURNING id`,
-      [email, nombre, rol],
+      [email, nombre, idioma, descripcion, rol],
     );
 
     if (!creado) return { estado: "correo_repetido" };
@@ -517,8 +527,219 @@ export async function enviarCorreoRecuperacion(
   }
 }
 
-function refrescar() {
+/** Actualiza datos básicos, idioma, rol y estado de una cuenta existente desde Personal. */
+export async function editarCuenta(
+  _previo: EstadoCuenta,
+  datos: FormData,
+): Promise<EstadoCuenta> {
+  const admin = await requerirPermiso("usuarios.administrar");
+
+  const id = String(datos.get("id") ?? "").trim();
+  const nombre = String(datos.get("nombre") ?? "").trim().slice(0, 120);
+  const email = String(datos.get("email") ?? "").trim().toLowerCase();
+  const idioma = String(datos.get("idioma") ?? "es") === "en" ? "en" : "es";
+  const descripcionRaw = String(datos.get("descripcion") ?? "").trim().slice(0, 280);
+  const descripcion = descripcionRaw || null;
+  const rolSolicitado = datos.has("rol") ? String(datos.get("rol") ?? "") : null;
+  const activoSolicitado = datos.has("activo") ? String(datos.get("activo") ?? "") === "1" : null;
+
+  if (!esUuid(id)) return { estado: "no_encontrada" };
+  if (!nombre) return { estado: "nombre_vacio" };
+  if (!CORREO.test(email)) return { estado: "correo_invalido" };
+
+  const actual = await consultarUna<{
+    id: string;
+    email: string;
+    nombre: string;
+    idioma: string;
+    descripcion: string | null;
+    activo: boolean;
+    auth_user_id: string | null;
+    rol: string;
+  }>(
+    `SELECT u.id,
+            u.email::text AS email,
+            u.nombre,
+            u.idioma,
+            u.descripcion,
+            u.activo,
+            u.auth_user_id,
+            r.nombre AS rol
+       FROM usuario u
+       JOIN rol r ON r.id = u.rol_id
+      WHERE u.id = $1`,
+    [id],
+  );
+
+  if (!actual) return { estado: "no_encontrada" };
+  if (actual.rol === "developer" && admin.rolReal !== "developer") {
+    return { estado: "solo_developer" };
+  }
+
+  const nuevoRol = rolSolicitado ?? actual.rol;
+  const nuevoActivo = activoSolicitado ?? actual.activo;
+
+  if (nuevoRol !== actual.rol) {
+    if (id === admin.id) return { estado: "no_permitido" };
+    if (!esRol(nuevoRol) || !ROLES_ASIGNABLES.includes(nuevoRol)) {
+      return { estado: "rol_invalido" };
+    }
+    const reglaRol = await reglaDeAsignacion(admin.rolReal, id, { tipo: "rol", nuevoRol });
+    if (reglaRol.error) return { estado: reglaRol.error };
+  }
+
+  if (nuevoActivo !== actual.activo) {
+    if (id === admin.id) return { estado: "no_permitido" };
+    const reglaActivo = await reglaDeAsignacion(
+      admin.rolReal,
+      id,
+      nuevoActivo ? { tipo: "activar" } : { tipo: "desactivar" },
+    );
+    if (reglaActivo.error) return { estado: reglaActivo.error };
+  }
+
+  if (email !== actual.email.toLowerCase()) {
+    const repetido = await consultarUna<{ id: string }>(
+      `SELECT id FROM usuario WHERE lower(email::text) = lower($1) AND id <> $2`,
+      [email, id],
+    );
+    if (repetido) return { estado: "correo_repetido" };
+  }
+
+  // Sincronizar Auth antes para no dejar el login con un correo distinto al del perfil.
+  if (actual.auth_user_id && (email !== actual.email.toLowerCase() || nombre !== actual.nombre)) {
+    const sync = await actualizarIdentidad(actual.auth_user_id, {
+      email: email !== actual.email.toLowerCase() ? email : undefined,
+      nombre: nombre !== actual.nombre ? nombre : undefined,
+    });
+    if (!sync.ok) {
+      return { estado: sync.motivo === "existe" ? "correo_repetido" : "error" };
+    }
+  }
+
+  try {
+    await consultarUna(
+      `UPDATE usuario
+          SET nombre = $2,
+              email = $3,
+              idioma = $4,
+              descripcion = $5,
+              rol_id = (SELECT id FROM rol WHERE nombre = $6),
+              activo = $7
+        WHERE id = $1
+      RETURNING id`,
+      [id, nombre, email, idioma, descripcion, nuevoRol, nuevoActivo],
+    );
+
+    await registrar({
+      usuarioId: admin.id,
+      accion: "cuenta.actualizada",
+      entidad: "usuario",
+      entidadId: id,
+      datos: {
+        antes: {
+          nombre: actual.nombre,
+          email: actual.email,
+          rol: actual.rol,
+          idioma: actual.idioma,
+          activo: actual.activo,
+        },
+        despues: {
+          nombre,
+          email,
+          rol: nuevoRol,
+          idioma,
+          activo: nuevoActivo,
+        },
+      },
+    });
+  } catch (error) {
+    if (esUltimoOwner(error)) return { estado: "ultimo_owner" };
+    if (error instanceof Error && error.message.includes("usuario_email_key")) {
+      return { estado: "correo_repetido" };
+    }
+    console.error("[personal] no se pudo editar la cuenta", error);
+    return { estado: "error" };
+  }
+
+  refrescar(id);
+  return { estado: "ok" };
+}
+
+/**
+ * Elimina una cuenta del equipo cuando todavía no tiene historial operativo enlazado.
+ * Si Postgres bloquea el borrado por llave foránea (`23503`), responde `tiene_historial`
+ * para sugerir desactivarla sin perder trazabilidad.
+ */
+export async function eliminarCuenta(
+  _previo: EstadoCuenta,
+  datos: FormData,
+): Promise<EstadoCuenta> {
+  const admin = await requerirPermiso("usuarios.administrar");
+  const id = String(datos.get("id") ?? "").trim();
+
+  if (!esUuid(id)) return { estado: "no_encontrada" };
+  if (id === admin.id) return { estado: "no_permitido" };
+
+  const regla = await reglaDeAsignacion(admin.rolReal, id, { tipo: "borrar" });
+  if (regla.error) return { estado: regla.error };
+
+  try {
+    const eliminada = await enTransaccion(async (cliente) => {
+      const res = await cliente.query<{
+        id: string;
+        auth_user_id: string | null;
+        email: string;
+        nombre: string;
+      }>(
+        `DELETE FROM usuario
+          WHERE id = $1
+      RETURNING id, auth_user_id, email::text AS email, nombre`,
+        [id],
+      );
+
+      const fila = res.rows[0];
+      if (!fila) return null;
+
+      if (fila.auth_user_id) {
+        const authOk = await eliminarIdentidad(fila.auth_user_id);
+        if (!authOk) {
+          throw new Error("auth_delete_failed");
+        }
+      }
+
+      return fila;
+    });
+
+    if (!eliminada) return { estado: "no_encontrada" };
+
+    await registrar({
+      usuarioId: admin.id,
+      accion: "cuenta.eliminada",
+      entidad: "usuario",
+      entidadId: eliminada.id,
+      datos: { email: eliminada.email, nombre: eliminada.nombre },
+    });
+  } catch (error) {
+    const pgCode = typeof error === "object" && error !== null && "code" in error ? String((error as { code: unknown }).code) : "";
+    if (pgCode === "23503") return { estado: "tiene_historial" };
+    if (esUltimoOwner(error)) return { estado: "ultimo_owner" };
+    console.error("[personal] no se pudo eliminar la cuenta", error);
+    return { estado: "error" };
+  }
+
+  refrescar(id);
+  return { estado: "ok" };
+}
+
+function refrescar(personaId?: string) {
+  revalidatePath("/[locale]/configuracion/personal", "page");
   revalidatePath("/[locale]/administrativo/personal", "page");
+  revalidatePath("/[locale]/configuracion", "page");
+  if (personaId) {
+    revalidatePath(`/[locale]/configuracion/personal/${personaId}`, "page");
+    revalidatePath(`/[locale]/administrativo/personal/${personaId}`, "page");
+  }
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

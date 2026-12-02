@@ -176,7 +176,7 @@ export const MODULOS: Record<string, ModuloNav> = {
     pie: true,
     pestanas: [
       p("general", "/configuracion"),
-      p("staff", "/administrativo/personal"),
+      p("staff", "/configuracion/personal"),
       p("permissions", "/configuracion/permisos"),
       p("announcements", "/configuracion/landing"),
       p("ia", "/configuracion/ia"),

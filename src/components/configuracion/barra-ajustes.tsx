@@ -9,6 +9,7 @@ import {
   Palette,
   ScrollText,
   SlidersHorizontal,
+  User,
   UserCog,
   Wrench,
   type LucideIcon,
@@ -28,6 +29,7 @@ const ICONO: Record<ClaveAjuste, LucideIcon> = {
   activity: Activity,
   audit: ScrollText,
   dev: Wrench,
+  profile: User,
   appearance: Palette,
 };
 

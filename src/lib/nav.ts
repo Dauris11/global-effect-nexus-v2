@@ -344,7 +344,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           },
           {
             etiqueta: "staff",
-            href: "/administrativo/personal",
+            href: "/configuracion/personal",
             icono: UserCog,
             permiso: "usuarios.administrar",
           },

@@ -1192,7 +1192,35 @@
       "account": "Cuenta",
       "handles": "Qué atiende"
     },
-    "reportsLink": "Ver reportes del equipo"
+    "reportsLink": "Ver reportes del equipo",
+    "edit": "Editar usuario",
+    "editHint": "Actualiza los datos, idioma, estado o rol de la cuenta.",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "saved": "Cuenta actualizada correctamente.",
+    "fieldLanguage": "Idioma",
+    "langEs": "Español",
+    "langEn": "Inglés",
+    "fieldDescription": "Cargo o presentación",
+    "fieldDescriptionPlaceholder": "Breve descripción del rol o áreas que atiende...",
+    "fieldStatus": "Estado de la cuenta",
+    "selfRoleHint": "Tu propio rol y estado no se cambian desde aquí.",
+    "confirmDeactivateTitle": "Desactivar cuenta",
+    "confirmDeactivateBody": "{name} perderá el acceso al portal hasta que se reactive, conservando todo su historial.",
+    "confirmActivateTitle": "Reactivar cuenta",
+    "confirmActivateBody": "{name} volverá a poder iniciar sesión en el portal.",
+    "deactivated": "Cuenta desactivada.",
+    "activated": "Cuenta activada.",
+    "confirmResetTitle": "Reiniciar contraseña temporal",
+    "confirmResetBody": "Se generará una nueva contraseña temporal para {name} y se enviará un enlace de recuperación a {email}.",
+    "confirmResetBtn": "Generar nueva contraseña",
+    "delete": "Eliminar cuenta",
+    "confirmDeleteTitle": "Eliminar usuario",
+    "confirmDeleteBody": "Se eliminará de forma permanente la cuenta de {name} ({email}). Esta acción no se puede deshacer.",
+    "deleting": "Eliminando…",
+    "deleted": "Cuenta eliminada correctamente.",
+    "deactivateInstead": "Desactivar cuenta en su lugar",
+    "errHasHistory": "Esta cuenta ya tiene registros históricos vinculados y no debe borrarse. Puedes desactivarla para bloquear su acceso conservando la auditoría."
   },
   "recordLiceo": {
     "remove": {
@@ -3968,7 +3996,7 @@
     },
     "settingsDesc": {
       "general": "Resumen de los ajustes del sistema.",
-      "staff": "Alta y gestión del personal.",
+      "staff": "Alta, edición y gestión del personal.",
       "permissions": "Qué puede hacer cada rol y las excepciones por persona. Lo que no puede abrir, no lo ve.",
       "parameters": "Reglas de la beca, horario del comedor, día límite de las cartas…",
       "landing": "Anuncios de la portada pública.",
@@ -3976,11 +4004,13 @@
       "knowledge": "Los documentos que consultan los agentes de Elly AI: se cargan, editan, activan y verifican aquí.",
       "activity": "Actividad reciente: quién hizo qué y cuándo.",
       "audit": "Bitácora de auditoría del sistema.",
-      "appearance": "Color de acento, tema y foto de perfil."
+      "dev": "Herramientas técnicas y diagnóstico del sistema.",
+      "profile": "Tu nombre, fotografía, presentación e idioma.",
+      "appearance": "Color de acento, tema claro u oscuro del portal."
     },
     "settingsKeys": {
       "general": "configuracion inicio",
-      "staff": "personal usuarios empleados invitar",
+      "staff": "personal usuarios empleados invitar editar eliminar",
       "permissions": "permisos roles acceso excepciones visibilidad menus modulos",
       "parameters": "parametros reglas beca comedor cartas limite indice horario",
       "landing": "portada landing hero anuncios",
@@ -3988,7 +4018,9 @@
       "knowledge": "base de conocimiento documentos normas manuales agentes ia elly cargar editar",
       "activity": "actividad registro historial",
       "audit": "auditoria bitacora log seguridad",
-      "appearance": "apariencia perfil tema color acento foto"
+      "dev": "dev herramientas tecnicas diagnostico",
+      "profile": "perfil mi cuenta foto idioma nombre presentacion",
+      "appearance": "apariencia tema color acento"
     },
     "moduleCount": "{count, plural, one {# módulo} other {# módulos}}",
     "public": {
@@ -4233,6 +4265,7 @@
       "knowledge": "Conocimiento",
       "activity": "Actividad",
       "audit": "Auditoría",
+      "profile": "Mi perfil",
       "appearance": "Apariencia"
     }
   },

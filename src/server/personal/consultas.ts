@@ -15,6 +15,8 @@ export type PersonaDelEquipo = {
   email: string;
   nombre: string;
   rol: string;
+  idioma: "es" | "en";
+  descripcion: string | null;
   activo: boolean;
   /** `false` cuando nadie ha enlazado la cuenta con una identidad de acceso. */
   puede_entrar: boolean;
@@ -50,6 +52,8 @@ export async function equipo(opciones: OpcionesEquipo = {}): Promise<PersonaDelE
             u.email::text AS email,
             u.nombre,
             r.nombre AS rol,
+            u.idioma,
+            u.descripcion,
             u.activo,
             (u.auth_user_id IS NOT NULL) AS puede_entrar,
             (SELECT count(*)::int

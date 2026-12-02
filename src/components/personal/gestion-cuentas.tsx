@@ -1,25 +1,47 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { Check, Copy, KeyRound, Loader2, Mail, Plus, Search, UserMinus, UserPlus, X } from "lucide-react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import {
+  Check,
+  Copy,
+  KeyRound,
+  Loader2,
+  Mail,
+  Pencil,
+  Trash2,
+  UserMinus,
+  UserPlus,
+  X,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { RolBadge } from "@/components/app/rol-badge";
+import { StatusBadge } from "@/components/app/status-badge";
 import { useToast } from "@/components/app/toaster";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { Textarea } from "@/components/ui/textarea";
+import { useRouter } from "@/i18n/navigation";
 import type { Rol } from "@/lib/rbac";
 import { ROLE_LABEL } from "@/lib/roles";
 import {
   alternarCuenta,
   cambiarRol,
   crearCuenta,
+  editarCuenta,
+  eliminarCuenta,
   enviarCorreoRecuperacion,
   reiniciarAcceso,
   type EstadoCuenta,
@@ -28,122 +50,8 @@ import {
 import type { PersonaDelEquipo } from "@/server/personal/consultas";
 
 /**
- * Alta y gestión de cuentas del equipo.
- *
- * Los desplegables son `select` nativos y no el de shadcn, como el resto del
- * proyecto: funcionan sin JavaScript, el navegador ya sabe abrirlos con teclado
- * y en móvil salen con la rueda del sistema.
- *
- * La contraseña temporal se muestra una sola vez, al crear, y no vuelve a estar
- * disponible: la tiene Supabase Auth cifrada y aquí no queda copia. Por eso el
- * aviso se queda en pantalla hasta que se cierra a mano en lugar de
- * desvanecerse.
- */
-export function GestionCuentas({
-  equipo,
-  roles,
-  yo,
-}: {
-  equipo: readonly PersonaDelEquipo[];
-  /** Roles asignables, ya filtrados en el servidor. */
-  roles: readonly Rol[];
-  /** Id de quien mira: su propia cuenta no se puede tocar desde aquí. */
-  yo: string;
-}) {
-  const t = useTranslations("staff");
-  const tRoles = useTranslations("roles");
-  const [abierto, setAbierto] = useState(false);
-  const [busqueda, setBusqueda] = useState("");
-  const [rolFiltro, setRolFiltro] = useState<string>("todos");
-
-  const q = busqueda.trim().toLowerCase();
-  const visibles = equipo.filter((p) => {
-    if (rolFiltro !== "todos" && p.rol !== rolFiltro) return false;
-    if (q) {
-      const enNombre = p.nombre.toLowerCase().includes(q);
-      const enEmail = p.email.toLowerCase().includes(q);
-      if (!enNombre && !enEmail) return false;
-    }
-    return true;
-  });
-
-  return (
-    <div className="space-y-4">
-      {abierto ? (
-        <Card>
-          <CardContent className="pt-5">
-            <CardTitle className="mb-4">
-              <UserPlus className="size-4" />
-              {t("newAccount")}
-            </CardTitle>
-
-            <FormularioAlta roles={roles} alCerrar={() => setAbierto(false)} />
-          </CardContent>
-        </Card>
-      ) : (
-        <Button type="button" onClick={() => setAbierto(true)}>
-          <Plus className="size-4" />
-          {t("newAccount")}
-        </Button>
-      )}
-
-      <Card>
-        <CardContent className="pt-5">
-          <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle>{t("people")}</CardTitle>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative min-w-44 flex-1 sm:w-56">
-                <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
-                <Input
-                  type="search"
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder={t("searchPlaceholder")}
-                  className="h-9 pl-8 text-sm"
-                />
-              </div>
-              <select
-                aria-label={t("column.role")}
-                value={rolFiltro}
-                onChange={(e) => setRolFiltro(e.target.value)}
-                className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-md border bg-card px-2.5 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
-              >
-                <option value="todos">{t("allRoles")}</option>
-                {roles.map((r) => (
-                  <option key={r} value={r}>
-                    {tRoles(r)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {visibles.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
-              {t("empty")}
-            </p>
-          ) : (
-            <ul className="divide-y">
-              {visibles.map((persona) => (
-                <FilaCuenta
-                  key={persona.id}
-                  persona={persona}
-                  roles={roles}
-                  esYo={persona.id === yo}
-                />
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
-/**
  * Clave de `staff.*` con el mensaje de un estado de error, o `null` si no hay nada que avisar. Una sola tabla para
- * el alta, el cambio de rol y los botones de cuenta: las reglas de roles (`solo_developer`, `solo_owner`,
- * `ultimo_owner`) tienen que sonar igual en los tres.
+ * el alta, edición, borrado y botones de cuenta: las reglas de roles suenan igual en todos los formularios.
  */
 function claveDeError(estado: EstadoCuenta["estado"]): string | null {
   switch (estado) {
@@ -160,6 +68,8 @@ function claveDeError(estado: EstadoCuenta["estado"]): string | null {
       return "errOwnerOnly";
     case "ultimo_owner":
       return "errLastOwner";
+    case "tiene_historial":
+      return "errHasHistory";
     case "correo_invalido":
       return "errEmail";
     case "correo_repetido":
@@ -173,7 +83,7 @@ function claveDeError(estado: EstadoCuenta["estado"]): string | null {
   }
 }
 
-/** Una persona: su rol en un desplegable y los botones de su estado. */
+/** Tarjeta de cuenta para el detalle de una persona (`/configuracion/personal/[id]`). */
 export function FilaCuenta({
   persona,
   roles,
@@ -185,112 +95,520 @@ export function FilaCuenta({
 }) {
   const t = useTranslations("staff");
   const tRaiz = useTranslations();
+  const router = useRouter();
   const [estadoRol, cambiar, cambiando] = useActionState<EstadoCuenta, FormData>(
     cambiarRol,
     { estado: "inicial" },
   );
-  // Activar, desactivar y reiniciar acceso avisan aquí: el fallo se ve en la fila y no se pierde en un botón de icono.
-  const [estadoBoton, setEstadoBoton] = useState<EstadoCuenta["estado"]>("inicial");
-  const claveError = claveDeError(estadoBoton !== "inicial" && estadoBoton !== "ok" ? estadoBoton : estadoRol.estado);
-  // Un rol que quien mira no puede asignar (el developer, para un owner) no se edita: se muestra y ya.
+  const claveError = claveDeError(estadoRol.estado);
   const rolEditable = (roles as readonly string[]).includes(persona.rol);
 
+  useEffect(() => {
+    if (estadoRol.estado === "ok") {
+      router.refresh();
+    }
+  }, [estadoRol.estado, router]);
+
   return (
-    <li className="flex flex-wrap items-center gap-3 py-3">
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">
-          <Link href={`/administrativo/personal/${persona.id}`} className="hover:underline">
-            {persona.nombre}
-          </Link>
-        </p>
-        <p className="text-muted-foreground truncate text-xs">
-          {persona.email}
-          {persona.tareas_abiertas > 0 && (
-            <> · {t("column.load")}: {persona.tareas_abiertas}</>
-          )}
-        </p>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-2">
-        {!persona.puede_entrar && (
-          <Badge variant="secondary" className="text-[10px]">
-            {t("cannotEnter")}
-          </Badge>
-        )}
-
-        <Badge
-          className={cn(
-            "text-[10px]",
-            persona.activo
-              ? "bg-marca-500/15 text-marca-700"
-              : "bg-muted text-muted-foreground",
-          )}
-        >
-          {persona.activo ? t("status.active") : t("status.inactive")}
-        </Badge>
-
-        {/* El rol se cambia enviando el desplegable: sin botón aparte, que
-            obligaría a dos clics para una sola decisión. */}
-        {esYo || !rolEditable ? (
-          <RolBadge rol={persona.rol} />
-        ) : (
-          <form action={cambiar} className="flex items-center gap-1">
-            <input type="hidden" name="id" value={persona.id} />
-            <select
-              name="rol"
-              defaultValue={persona.rol}
-              onChange={(evento) => evento.currentTarget.form?.requestSubmit()}
-              disabled={cambiando}
-              aria-label={t("changeRole")}
-              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-md border bg-card px-2 text-xs shadow-xs outline-none focus-visible:ring-[3px]"
-            >
-              {roles.map((rol) => (
-                <option key={rol} value={rol}>
-                  {tRaiz(ROLE_LABEL[rol])}
-                </option>
-              ))}
-            </select>
-            {cambiando && <Loader2 className="size-3.5 animate-spin" />}
-          </form>
-        )}
-
-        {!esYo && (
-          <>
-            <BotonCuenta
-              accion={alternarCuenta}
-              campos={{ id: persona.id, activar: persona.activo ? "0" : "1" }}
-              etiqueta={persona.activo ? t("deactivate") : t("activate")}
-              icono={persona.activo ? UserMinus : UserPlus}
-              alResultado={setEstadoBoton}
-            />
-
-            {persona.puede_entrar && (
-              <>
-                <BotonEnviarRecuperacion id={persona.id} soloIcono />
-                <BotonCuenta
-                  accion={reiniciarAcceso}
-                  campos={{ id: persona.id }}
-                  etiqueta={t("resetAccess")}
-                  icono={KeyRound}
-                  muestraContrasena
-                  alResultado={setEstadoBoton}
-                />
-              </>
+    <Card className="border-linea bg-card">
+      <CardContent className="space-y-4 pt-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-base font-semibold text-tinta">{persona.nombre}</p>
+              <StatusBadge
+                status={persona.activo ? "activo" : "inactivo"}
+                label={persona.activo ? t("status.active") : t("status.inactive")}
+              />
+              {!persona.puede_entrar && (
+                <Badge variant="secondary" className="text-[11px]">
+                  {t("cannotEnter")}
+                </Badge>
+              )}
+            </div>
+            <p className="text-meta">{persona.email}</p>
+            <p className="text-meta">
+              {t("fieldLanguage")}: {persona.idioma === "en" ? t("langEn") : t("langEs")}
+              {persona.tareas_abiertas > 0 && ` · ${t("column.load")}: ${persona.tareas_abiertas}`}
+            </p>
+            {persona.descripcion && (
+              <p className="pt-1 text-sm text-tinta-2">{persona.descripcion}</p>
             )}
-          </>
-        )}
-      </div>
+          </div>
 
-      {claveError && (
-        <Alert variant="danger" className="w-full">
-          {t(claveError)}
-        </Alert>
-      )}
-    </li>
+          <div className="flex flex-wrap items-center gap-2">
+            {esYo || !rolEditable ? (
+              <RolBadge rol={persona.rol} />
+            ) : (
+              <form action={cambiar} className="flex items-center gap-1.5">
+                <input type="hidden" name="id" value={persona.id} />
+                <select
+                  name="rol"
+                  defaultValue={persona.rol}
+                  onChange={(evento) => evento.currentTarget.form?.requestSubmit()}
+                  disabled={cambiando}
+                  aria-label={t("changeRole")}
+                  className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-md border bg-card px-2.5 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                >
+                  {roles.map((rol) => (
+                    <option key={rol} value={rol}>
+                      {tRaiz(ROLE_LABEL[rol])}
+                    </option>
+                  ))}
+                </select>
+                {cambiando && <Loader2 className="size-3.5 animate-spin" />}
+              </form>
+            )}
+
+            <AccionesFilaPersonal persona={persona} roles={roles} esYo={esYo} alEliminarRedirigir />
+          </div>
+        </div>
+
+        {claveError && <Alert variant="danger">{t(claveError)}</Alert>}
+      </CardContent>
+    </Card>
   );
 }
 
-/** Alta: correo, nombre y rol. Devuelve la contraseña temporal una sola vez. */
+/**
+ * Acciones CRUD por persona (fila de la tabla o cabecera de detalle):
+ *   - Editar en panel lateral (nombre, correo, rol, idioma, estado, descripción)
+ *   - Activar / desactivar con confirmación en modal
+ *   - Enviar enlace de recuperación por correo
+ *   - Reiniciar contraseña temporal con entrega en modal
+ *   - Eliminar cuenta (o desactivar en su lugar si tiene historial operativo)
+ */
+export function AccionesFilaPersonal({
+  persona,
+  roles,
+  esYo,
+  alEliminarRedirigir = false,
+}: {
+  persona: PersonaDelEquipo;
+  roles: readonly Rol[];
+  esYo: boolean;
+  alEliminarRedirigir?: boolean;
+}) {
+  const t = useTranslations("staff");
+  const router = useRouter();
+  const avisar = useToast();
+  const rolEditable = (roles as readonly string[]).includes(persona.rol);
+
+  const [sheetEditar, setSheetEditar] = useState(false);
+  const [dialogEstado, setDialogEstado] = useState(false);
+  const [dialogReinicio, setDialogReinicio] = useState(false);
+  const [dialogEliminar, setDialogEliminar] = useState(false);
+  const [copiada, setCopiada] = useState(false);
+
+  const [resEstado, enviarEstado, enviandoEstado] = useActionState<EstadoCuenta, FormData>(
+    async (prev, fd) => {
+      const res = await alternarCuenta(prev, fd);
+      if (res.estado === "ok") {
+        setDialogEstado(false);
+        setDialogEliminar(false);
+        avisar({ titulo: persona.activo ? t("deactivated") : t("activated") });
+        router.refresh();
+      }
+      return res;
+    },
+    { estado: "inicial" },
+  );
+  const [resReinicio, enviarReinicio, enviandoReinicio] = useActionState<EstadoCuenta, FormData>(
+    reiniciarAcceso,
+    { estado: "inicial" },
+  );
+  const [resEliminar, enviarEliminar, enviandoEliminar] = useActionState<EstadoCuenta, FormData>(
+    async (prev, fd) => {
+      const res = await eliminarCuenta(prev, fd);
+      if (res.estado === "ok") {
+        setDialogEliminar(false);
+        avisar({ titulo: t("deleted") });
+        if (alEliminarRedirigir) {
+          router.push("/configuracion/personal");
+        } else {
+          router.refresh();
+        }
+      }
+      return res;
+    },
+    { estado: "inicial" },
+  );
+
+  const errorEstado = claveDeError(resEstado.estado);
+  const errorReinicio = claveDeError(resReinicio.estado);
+  const errorEliminar = claveDeError(resEliminar.estado);
+
+  return (
+    <>
+      <div className="inline-flex items-center justify-end gap-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          title={t("edit")}
+          aria-label={t("edit")}
+          onClick={() => setSheetEditar(true)}
+        >
+          <Pencil className="size-3.5" aria-hidden />
+        </Button>
+
+        {!esYo && rolEditable && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            title={persona.activo ? t("deactivate") : t("activate")}
+            aria-label={persona.activo ? t("deactivate") : t("activate")}
+            onClick={() => setDialogEstado(true)}
+          >
+            {persona.activo ? (
+              <UserMinus className="size-3.5" aria-hidden />
+            ) : (
+              <UserPlus className="size-3.5" aria-hidden />
+            )}
+          </Button>
+        )}
+
+        {!esYo && persona.activo && persona.puede_entrar && rolEditable && (
+          <>
+            <BotonEnviarRecuperacion id={persona.id} soloIcono />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              title={t("resetAccess")}
+              aria-label={t("resetAccess")}
+              onClick={() => {
+                setCopiada(false);
+                setDialogReinicio(true);
+              }}
+            >
+              <KeyRound className="size-3.5" aria-hidden />
+            </Button>
+          </>
+        )}
+
+        {!esYo && rolEditable && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            title={t("delete")}
+            aria-label={t("delete")}
+            className="text-tinta-2 hover:text-status-danger-fg"
+            onClick={() => setDialogEliminar(true)}
+          >
+            <Trash2 className="size-3.5" aria-hidden />
+          </Button>
+        )}
+      </div>
+
+      {/* Panel lateral de edición completa */}
+      <Sheet open={sheetEditar} onOpenChange={setSheetEditar}>
+        <SheetContent className="sm:w-[580px] sm:max-w-[620px]">
+          <div className="space-y-1 border-b border-linea px-6 pt-6 pb-4 pr-16">
+            <SheetTitle className="text-section">{t("edit")}</SheetTitle>
+            <SheetDescription className="text-meta">{t("editHint")}</SheetDescription>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+            <FormularioEdicionCuenta
+              persona={persona}
+              roles={roles}
+              esYo={esYo}
+              alCerrar={() => setSheetEditar(false)}
+            />
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Modal confirmar activar/desactivar */}
+      <Dialog open={dialogEstado} onOpenChange={setDialogEstado}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {persona.activo ? t("confirmDeactivateTitle") : t("confirmActivateTitle")}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-tinta-2">
+              {persona.activo
+                ? t("confirmDeactivateBody", { name: persona.nombre })
+                : t("confirmActivateBody", { name: persona.nombre })}
+            </p>
+            {errorEstado && <Alert variant="danger">{t(errorEstado)}</Alert>}
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => setDialogEstado(false)}>
+              {t("cancel")}
+            </Button>
+            <form action={enviarEstado}>
+              <input type="hidden" name="id" value={persona.id} />
+              <input type="hidden" name="activar" value={persona.activo ? "0" : "1"} />
+              <Button type="submit" cargando={enviandoEstado}>
+                {persona.activo ? t("deactivate") : t("activate")}
+              </Button>
+            </form>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal reiniciar contraseña temporal */}
+      <Dialog open={dialogReinicio} onOpenChange={setDialogReinicio}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("confirmResetTitle")}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            {resReinicio.estado === "ok" && resReinicio.contrasena ? (
+              <div className="space-y-3 rounded-xl border border-marca-500/30 bg-marca-500/5 p-4">
+                <p className="text-sm font-semibold text-tinta">{t("passwordTitle")}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <code className="rounded-lg bg-card px-3 py-2 font-mono text-sm font-semibold tracking-wider text-tinta">
+                    {resReinicio.contrasena}
+                  </code>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(resReinicio.contrasena!).then(
+                        () => setCopiada(true),
+                        () => setCopiada(false),
+                      );
+                    }}
+                  >
+                    {copiada ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                    {copiada ? t("copied") : t("copy")}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-tinta-2">
+                {t("confirmResetBody", { name: persona.nombre, email: persona.email })}
+              </p>
+            )}
+            {errorReinicio && <Alert variant="danger">{t(errorReinicio)}</Alert>}
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => setDialogReinicio(false)}>
+              {resReinicio.estado === "ok" ? t("done") : t("cancel")}
+            </Button>
+            {!(resReinicio.estado === "ok" && resReinicio.contrasena) && (
+              <form action={enviarReinicio}>
+                <input type="hidden" name="id" value={persona.id} />
+                <Button type="submit" cargando={enviandoReinicio}>
+                  {t("confirmResetBtn")}
+                </Button>
+              </form>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal confirmar eliminación permanente */}
+      <Dialog open={dialogEliminar} onOpenChange={setDialogEliminar}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("confirmDeleteTitle")}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-tinta-2">
+              {t("confirmDeleteBody", { name: persona.nombre, email: persona.email })}
+            </p>
+            {errorEliminar && <Alert variant="danger">{t(errorEliminar)}</Alert>}
+            {errorEstado && <Alert variant="danger">{t(errorEstado)}</Alert>}
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => setDialogEliminar(false)}>
+              {t("cancel")}
+            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {resEliminar.estado === "tiene_historial" && persona.activo && (
+                <form action={enviarEstado}>
+                  <input type="hidden" name="id" value={persona.id} />
+                  <input type="hidden" name="activar" value="0" />
+                  <Button type="submit" variant="outline" cargando={enviandoEstado}>
+                    {t("deactivateInstead")}
+                  </Button>
+                </form>
+              )}
+              <form action={enviarEliminar}>
+                <input type="hidden" name="id" value={persona.id} />
+                <Button type="submit" variant="destructive" cargando={enviandoEliminar}>
+                  {enviandoEliminar ? t("deleting") : t("delete")}
+                </Button>
+              </form>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/** Formulario completo para editar una cuenta existente (nombre, correo, idioma, rol, estado, descripción). */
+export function FormularioEdicionCuenta({
+  persona,
+  roles,
+  esYo,
+  alCerrar,
+}: {
+  persona: PersonaDelEquipo;
+  roles: readonly Rol[];
+  esYo: boolean;
+  alCerrar: () => void;
+}) {
+  const t = useTranslations("staff");
+  const tRoles = useTranslations("roles");
+  const avisar = useToast();
+  const router = useRouter();
+  const [estado, enviar, enviando] = useActionState<EstadoCuenta, FormData>(
+    editarCuenta,
+    { estado: "inicial" },
+  );
+  const rolEditable = (roles as readonly string[]).includes(persona.rol);
+  const bloqueoIdentidad = !rolEditable;
+  const enviadoRef = useRef(false);
+
+  useEffect(() => {
+    if (estado.estado === "ok" && !enviadoRef.current) {
+      enviadoRef.current = true;
+      avisar({ titulo: t("saved") });
+      router.refresh();
+      alCerrar();
+    } else if (estado.estado !== "ok") {
+      enviadoRef.current = false;
+    }
+  }, [estado.estado, avisar, t, router, alCerrar]);
+
+  return (
+    <form action={enviar} className="space-y-4">
+      <input type="hidden" name="id" value={persona.id} />
+      {(esYo || !rolEditable) && (
+        <>
+          <input type="hidden" name="rol" value={persona.rol} />
+          <input type="hidden" name="activo" value={persona.activo ? "1" : "0"} />
+        </>
+      )}
+
+      <div className="space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor={`edit-nombre-${persona.id}`}>{t("fieldName")}</Label>
+          <Input
+            id={`edit-nombre-${persona.id}`}
+            name="nombre"
+            defaultValue={persona.nombre}
+            required
+            maxLength={120}
+            disabled={bloqueoIdentidad}
+            className="h-10 w-full"
+            aria-invalid={estado.estado === "nombre_vacio" || undefined}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor={`edit-email-${persona.id}`}>{t("fieldEmail")}</Label>
+          <Input
+            id={`edit-email-${persona.id}`}
+            name="email"
+            type="email"
+            defaultValue={persona.email}
+            required
+            autoCapitalize="none"
+            spellCheck={false}
+            disabled={bloqueoIdentidad}
+            className="h-10 w-full"
+            aria-invalid={
+              estado.estado === "correo_invalido" || estado.estado === "correo_repetido" || undefined
+            }
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor={`edit-rol-${persona.id}`}>{t("fieldRole")}</Label>
+            <select
+              id={`edit-rol-${persona.id}`}
+              name={esYo || !rolEditable ? undefined : "rol"}
+              defaultValue={persona.rol}
+              disabled={esYo || !rolEditable}
+              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none disabled:opacity-60 focus-visible:ring-[3px]"
+            >
+              {!(roles as readonly string[]).includes(persona.rol) && (
+                <option value={persona.rol}>{tRoles(persona.rol as Rol)}</option>
+              )}
+              {roles.map((rol) => (
+                <option key={rol} value={rol}>
+                  {tRoles(rol)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor={`edit-idioma-${persona.id}`}>{t("fieldLanguage")}</Label>
+            <select
+              id={`edit-idioma-${persona.id}`}
+              name="idioma"
+              defaultValue={persona.idioma}
+              disabled={bloqueoIdentidad}
+              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none disabled:opacity-60 focus-visible:ring-[3px]"
+            >
+              <option value="es">{t("langEs")}</option>
+              <option value="en">{t("langEn")}</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor={`edit-activo-${persona.id}`}>{t("fieldStatus")}</Label>
+          <select
+            id={`edit-activo-${persona.id}`}
+            name={esYo || !rolEditable ? undefined : "activo"}
+            defaultValue={persona.activo ? "1" : "0"}
+            disabled={esYo || !rolEditable}
+            className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none disabled:opacity-60 focus-visible:ring-[3px]"
+          >
+            <option value="1">{t("status.active")}</option>
+            <option value="0">{t("status.inactive")}</option>
+          </select>
+          {esYo && <p className="text-meta">{t("selfRoleHint")}</p>}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor={`edit-desc-${persona.id}`}>{t("fieldDescription")}</Label>
+          <Textarea
+            id={`edit-desc-${persona.id}`}
+            name="descripcion"
+            defaultValue={persona.descripcion ?? ""}
+            maxLength={280}
+            disabled={bloqueoIdentidad}
+            placeholder={t("fieldDescriptionPlaceholder")}
+            className="min-h-20"
+          />
+        </div>
+      </div>
+
+      {claveDeError(estado.estado) && (
+        <Alert variant="danger">{t(claveDeError(estado.estado)!)}</Alert>
+      )}
+
+      <div className="flex items-center gap-2 pt-1">
+        <Button type="submit" cargando={enviando} disabled={bloqueoIdentidad}>
+          {enviando && <Loader2 className="size-4 animate-spin" />}
+          {enviando ? t("saving") : t("save")}
+        </Button>
+
+        <Button type="button" variant="ghost" onClick={alCerrar}>
+          <X className="size-4" />
+          {t("cancel")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Alta: correo, nombre, rol e idioma. Devuelve la contraseña temporal una sola vez. */
 export function FormularioAlta({
   roles,
   alCerrar,
@@ -300,10 +618,17 @@ export function FormularioAlta({
 }) {
   const t = useTranslations("staff");
   const tRoles = useTranslations("roles");
+  const router = useRouter();
   const [estado, enviar, enviando] = useActionState<EstadoCuenta, FormData>(
     crearCuenta,
     { estado: "inicial" },
   );
+
+  useEffect(() => {
+    if (estado.estado === "ok") {
+      router.refresh();
+    }
+  }, [estado.estado, router]);
 
   if (estado.estado === "ok" && estado.contrasena) {
     return <Contrasena valor={estado.contrasena} alCerrar={alCerrar} />;
@@ -325,7 +650,9 @@ export function FormularioAlta({
             autoComplete="off"
             placeholder={t("fieldEmailPlaceholder")}
             className="h-10 w-full"
-            aria-invalid={estado.estado === "correo_invalido" || undefined}
+            aria-invalid={
+              estado.estado === "correo_invalido" || estado.estado === "correo_repetido" || undefined
+            }
           />
           <p className="text-meta">{t("fieldEmailHint")}</p>
         </div>
@@ -342,20 +669,46 @@ export function FormularioAlta({
           />
         </div>
 
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="cuenta-rol">{t("fieldRole")}</Label>
+            <select
+              id="cuenta-rol"
+              name="rol"
+              required
+              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+            >
+              {roles.map((rol) => (
+                <option key={rol} value={rol}>
+                  {tRoles(rol)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="cuenta-idioma">{t("fieldLanguage")}</Label>
+            <select
+              id="cuenta-idioma"
+              name="idioma"
+              defaultValue="es"
+              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+            >
+              <option value="es">{t("langEs")}</option>
+              <option value="en">{t("langEn")}</option>
+            </select>
+          </div>
+        </div>
+
         <div className="space-y-1.5">
-          <Label htmlFor="cuenta-rol">{t("fieldRole")}</Label>
-          <select
-            id="cuenta-rol"
-            name="rol"
-            required
-            className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
-          >
-            {roles.map((rol) => (
-              <option key={rol} value={rol}>
-                {tRoles(rol)}
-              </option>
-            ))}
-          </select>
+          <Label htmlFor="cuenta-desc">{t("fieldDescription")}</Label>
+          <Textarea
+            id="cuenta-desc"
+            name="descripcion"
+            maxLength={280}
+            placeholder={t("fieldDescriptionPlaceholder")}
+            className="min-h-20"
+          />
         </div>
       </div>
 
@@ -379,9 +732,7 @@ export function FormularioAlta({
 /**
  * La contraseña temporal, una sola vez.
  *
- * En `font-mono` y con los guiones que trae, para poder dictarla sin
- * equivocarse. El botón de copiar usa el portapapeles del navegador y cae en
- * silencio si no hay permiso: el valor está a la vista de todos modos.
+ * En `font-mono` y con los guiones que trae, para poder dictarla sin equivocarse.
  */
 function Contrasena({
   valor,
@@ -422,67 +773,6 @@ function Contrasena({
         {t("done")}
       </Button>
     </div>
-  );
-}
-
-/**
- * Botón de una acción sin campos que rellenar.
- *
- * Cada uno es su propio `form` para que funcione sin JavaScript. Cuando la
- * acción devuelve una contraseña —reiniciar acceso— se muestra debajo.
- */
-function BotonCuenta({
-  accion,
-  campos,
-  etiqueta,
-  icono: Icono,
-  muestraContrasena = false,
-  alResultado,
-}: {
-  accion: (previo: EstadoCuenta, datos: FormData) => Promise<EstadoCuenta>;
-  campos: Record<string, string>;
-  etiqueta: string;
-  icono: React.ComponentType<{ className?: string }>;
-  muestraContrasena?: boolean;
-  /** Avisa a la fila del resultado, para que ella muestre el error traducido. */
-  alResultado?: (estado: EstadoCuenta["estado"]) => void;
-}) {
-  const [estado, enviar, enviando] = useActionState<EstadoCuenta, FormData>(
-    accion,
-    { estado: "inicial" },
-  );
-
-  useEffect(() => {
-    alResultado?.(estado.estado);
-  }, [estado, alResultado]);
-
-  return (
-    <form action={enviar}>
-      {Object.entries(campos).map(([nombre, valor]) => (
-        <input key={nombre} type="hidden" name={nombre} value={valor} />
-      ))}
-
-      <Button
-        type="submit"
-        variant="ghost"
-        size="icon"
-        cargando={enviando}
-        title={etiqueta}
-        aria-label={etiqueta}
-      >
-        {enviando ? (
-          <Loader2 className="size-3.5 animate-spin" />
-        ) : (
-          <Icono className="size-3.5" />
-        )}
-      </Button>
-
-      {muestraContrasena && estado.contrasena && (
-        <code className="mt-1 block rounded bg-card px-2 py-1 font-mono text-[11px] font-semibold">
-          {estado.contrasena}
-        </code>
-      )}
-    </form>
   );
 }
 
@@ -535,5 +825,41 @@ export function BotonEnviarRecuperacion({
         {!soloIcono && t("sendRecovery")}
       </Button>
     </form>
+  );
+}
+
+/** Filtro compacto por rol conectado a la URL (`?rol=`) para la tabla de Personal. */
+export function FiltroRolPersonal({
+  roles,
+  rolActual,
+}: {
+  roles: readonly string[];
+  rolActual: string;
+}) {
+  const t = useTranslations("staff");
+  const tRoles = useTranslations("roles");
+  const router = useRouter();
+
+  return (
+    <select
+      aria-label={t("column.role")}
+      value={rolActual || "todos"}
+      onChange={(e) => {
+        const valor = e.target.value;
+        const params = new URLSearchParams(window.location.search);
+        if (valor === "todos") params.delete("rol");
+        else params.set("rol", valor);
+        const qs = params.toString();
+        router.replace(qs ? `/configuracion/personal?${qs}` : "/configuracion/personal");
+      }}
+      className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-md border bg-card px-2.5 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+    >
+      <option value="todos">{t("allRoles")}</option>
+      {roles.map((rol) => (
+        <option key={rol} value={rol}>
+          {tRoles(rol as Rol)}
+        </option>
+      ))}
+    </select>
   );
 }

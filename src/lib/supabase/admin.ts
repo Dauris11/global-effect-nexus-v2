@@ -149,6 +149,43 @@ export async function reiniciarContrasena(
   return res.ok;
 }
 
+/** Sincroniza correo o nombre en Supabase Auth cuando Administración edita una cuenta. */
+export async function actualizarIdentidad(
+  authUserId: string,
+  datos: { email?: string; nombre?: string },
+): Promise<{ ok: true } | { ok: false; motivo: "existe" | "error" }> {
+  const cuerpo: Record<string, unknown> = {};
+  if (datos.email) {
+    cuerpo.email = datos.email;
+    cuerpo.email_confirm = true;
+  }
+  if (datos.nombre !== undefined) {
+    cuerpo.user_metadata = { nombre: datos.nombre };
+  }
+
+  const res = await admin(`/users/${authUserId}`, {
+    method: "PUT",
+    body: JSON.stringify(cuerpo),
+  });
+
+  if (res.ok) return { ok: true };
+
+  const existe =
+    res.estado === 422 || /already been registered|already exists|duplicate/i.test(res.mensaje);
+  console.error("[auth] no se pudo actualizar la identidad:", res.estado, res.mensaje);
+
+  return { ok: false, motivo: existe ? "existe" : "error" };
+}
+
+/** Elimina la identidad de Supabase Auth cuando se borra una cuenta sin historial operativo. */
+export async function eliminarIdentidad(authUserId: string): Promise<boolean> {
+  const res = await admin(`/users/${authUserId}`, {
+    method: "DELETE",
+  });
+
+  return res.ok || res.estado === 404;
+}
+
 /**
  * Enlace de un solo uso y código OTP (`email_otp`) para que una persona elija
  * su contraseña (invitación o recuperación).

@@ -227,13 +227,13 @@ export function TopBar({
             <DropdownMenuSeparator />
 
             <DropdownMenuItem asChild>
-              <Link href="/perfil">
+              <Link href="/configuracion/perfil">
                 <User />
                 {t("profile")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link href="/perfil">
+              <Link href="/configuracion/apariencia">
                 <Palette />
                 {t("appearance")}
               </Link>

@@ -320,9 +320,9 @@ export function Sidebar({
               usa para ir a cambiarla, así que enseñar ahí la que tiene puesta
               cierra el círculo. */}
           <Enlace
-            item={{ etiqueta: "profile", href: "/perfil", icono: User }}
+            item={{ etiqueta: "profile", href: "/configuracion/perfil", icono: User }}
             texto={t("profile")}
-            activo={esRutaActiva(ruta, "/perfil")}
+            activo={esRutaActiva(ruta, "/configuracion/perfil") || esRutaActiva(ruta, "/perfil")}
             soloIcono={!nombresVisibles}
             foto={foto}
           />

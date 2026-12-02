@@ -1192,7 +1192,35 @@
       "account": "Account",
       "handles": "What they handle"
     },
-    "reportsLink": "See team reports"
+    "reportsLink": "See team reports",
+    "edit": "Edit user",
+    "editHint": "Update account details, language, status, or role.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Account updated successfully.",
+    "fieldLanguage": "Language",
+    "langEs": "Spanish",
+    "langEn": "English",
+    "fieldDescription": "Role note or bio",
+    "fieldDescriptionPlaceholder": "Short summary of responsibilities or areas...",
+    "fieldStatus": "Account status",
+    "selfRoleHint": "Your own role and status cannot be changed here.",
+    "confirmDeactivateTitle": "Deactivate account",
+    "confirmDeactivateBody": "{name} will lose access to the portal until reactivated, while keeping all history.",
+    "confirmActivateTitle": "Reactivate account",
+    "confirmActivateBody": "{name} will regain sign-in access to the portal.",
+    "deactivated": "Account deactivated.",
+    "activated": "Account activated.",
+    "confirmResetTitle": "Reset temporary password",
+    "confirmResetBody": "A new temporary password will be generated for {name} and a recovery link will be sent to {email}.",
+    "confirmResetBtn": "Generate new password",
+    "delete": "Delete account",
+    "confirmDeleteTitle": "Delete user",
+    "confirmDeleteBody": "This will permanently delete {name} ({email}). This action cannot be undone.",
+    "deleting": "Deleting…",
+    "deleted": "Account deleted successfully.",
+    "deactivateInstead": "Deactivate account instead",
+    "errHasHistory": "This account has linked operational history and cannot be deleted. You can deactivate it instead to block access while preserving audit history."
   },
   "recordLiceo": {
     "remove": {
@@ -3968,7 +3996,7 @@
     },
     "settingsDesc": {
       "general": "Summary of the system settings.",
-      "staff": "Adding and managing staff.",
+      "staff": "Creating, editing and managing staff.",
       "permissions": "What each role can do and the per-person exceptions. What they can't open, they don't see.",
       "parameters": "Scholarship rules, canteen hours, letter deadline day…",
       "landing": "Public home page announcements.",
@@ -3976,11 +4004,13 @@
       "knowledge": "The documents Elly AI agents consult: uploaded, edited, enabled and verified here.",
       "activity": "Recent activity: who did what and when.",
       "audit": "The system's audit log.",
-      "appearance": "Accent colour, theme and profile photo."
+      "dev": "Technical tools and system diagnostics.",
+      "profile": "Your name, photo, bio and language.",
+      "appearance": "Accent colour and light or dark theme."
     },
     "settingsKeys": {
       "general": "settings home",
-      "staff": "staff users employees invite",
+      "staff": "staff users employees invite edit delete",
       "permissions": "permissions roles access exceptions visibility menus modules",
       "parameters": "parameters rules scholarship canteen letters deadline index hours",
       "landing": "landing home hero announcements",
@@ -3988,7 +4018,9 @@
       "knowledge": "knowledge base documents rules manuals agents ai elly upload edit",
       "activity": "activity log history",
       "audit": "audit log security",
-      "appearance": "appearance profile theme colour accent photo"
+      "dev": "dev technical tools diagnostics",
+      "profile": "profile my account photo language name bio",
+      "appearance": "appearance theme colour accent"
     },
     "moduleCount": "{count, plural, one {# module} other {# modules}}",
     "public": {
@@ -4233,6 +4265,7 @@
       "knowledge": "Knowledge",
       "activity": "Activity",
       "audit": "Audit",
+      "profile": "My profile",
       "appearance": "Appearance"
     }
   },
