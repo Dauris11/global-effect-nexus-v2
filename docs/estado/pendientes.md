@@ -5,6 +5,11 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Nómina en el menú del rol Contabilidad y limpieza final del catálogo contable (2 dic 2026)
+
+- [x] **Módulo Nómina visible para el rol `contabilidad`:** registrados `/contabilidad/nomina` y `/contabilidad/nomina/configuracion` (con `permiso: "contabilidad.nomina"`) en `src/lib/contabilidad/modulos.ts` y añadido el módulo `nomina` (pestañas `Nómina` y `Configuración`) en `SIDEBAR_POR_ROL.contabilidad` y en `MODULOS.contabilidad` (`src/lib/nav-modulos.ts`). Verificado con `npx tsx scripts/probar-menu-por-permisos.ts`.
+- [x] **Limpieza total de cuentas inactivas y `*.OLD_V3` (`0168_limpiar_cuentas_inactivas_catalogo.sql`, aplicada en Supabase):** reapuntada `contabilidad.activo_categoria` de la retirada `5.2.3.10` hacia `5.3.3` («Otros Gastos») y eliminadas las 12 cuentas inactivas sin movimientos ni referencias (`2.1.2.1..5`, `2.1.3`, `2.3.2.OLD_V3`, `2.3.3.OLD_V3`, `2.3.4.OLD_V3`, `5.1.3.OLD_V3`, `5.1.4`, `5.2.3.10`). Catálogo final: 132 cuentas activas, 0 inactivas, 0 `*.OLD_V3`.
+
 ## Módulo de Nómina — Etapa #3: Generación, Tabla Detallada y Recálculo Dinámico (2 dic 2026)
 
 - [x] **Botón «Generar nómina» y modal de parámetros (`ModalGenerarNomina`):** solicita obligatoriamente Mes (12 meses + Año) y Tipo de nómina (`Normal` o `Pascual` vinculado a `contabilidad.nomina_tipo` de la Etapa #1); persiste la corrida y sus líneas en `contabilidad.nomina` y `contabilidad.nomina_linea` vía `generarNominaAction`.

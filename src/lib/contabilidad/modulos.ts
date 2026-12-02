@@ -226,6 +226,24 @@ export const MODULOS_CONTABLES: readonly ModuloContable[] = [
     permiso: "contabilidad.leer",
     enAdministracion: true,
   },
+  {
+    clave: "nomina",
+    grupo: "gastos",
+    etiqueta: "payroll",
+    href: "/contabilidad/nomina",
+    icono: Users,
+    permiso: "contabilidad.nomina",
+    enAdministracion: true,
+  },
+  {
+    clave: "nomina-configuracion",
+    grupo: "gastos",
+    etiqueta: "payrollSettings",
+    href: "/contabilidad/nomina/configuracion",
+    icono: Settings,
+    permiso: "contabilidad.nomina",
+    enAdministracion: false,
+  },
   // ── Activos y Kardex ────────────────────────────────────────────────
   {
     clave: "inventario",
