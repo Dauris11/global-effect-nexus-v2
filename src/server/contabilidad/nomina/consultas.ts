@@ -71,6 +71,8 @@ export type NominaLineaDetalle = {
   id: string;
   empleado_id: string;
   codigo_empleado: string;
+  nombres: string;
+  apellidos: string;
   empleado_nombre: string;
   empleado_identificacion: string;
   cargo: string;
@@ -92,6 +94,14 @@ export type NominaLineaDetalle = {
   aporte_srl_patronal: number;
   aporte_infotep_patronal: number;
   notas: string | null;
+};
+
+export type TipoNominaDisponible = {
+  codigo: "normal" | "pascual";
+  activo: boolean;
+  frecuencia: "mensual" | "quincenal" | null;
+  mesPago: number | null;
+  diaLimitePago: number | null;
 };
 
 export type NominaDetallada = NominaResumen & {
@@ -406,6 +416,22 @@ export async function listarNominas(filtros?: {
 }
 
 /**
+ * Lista los tipos de nómina configurados en Etapa #1 (`Normal` y `Pascual`).
+ */
+export async function listarTiposNominaDisponibles(): Promise<TipoNominaDisponible[]> {
+  await requerirPermiso("contabilidad.leer");
+  return consultar<TipoNominaDisponible>(
+    `SELECT codigo,
+            activo,
+            frecuencia,
+            mes_pago::int AS "mesPago",
+            dia_limite_pago::int AS "diaLimitePago"
+       FROM contabilidad.nomina_tipo
+      ORDER BY CASE codigo WHEN 'normal' THEN 1 ELSE 2 END`,
+  );
+}
+
+/**
  * Obtiene la corrida de nómina con sus líneas detalladas.
  * Requiere el permiso `contabilidad.nomina` y deja constancia en bitácora.
  */
@@ -466,6 +492,8 @@ export async function obtenerNomina(id: string): Promise<NominaDetallada | null>
     id: string;
     empleado_id: string;
     codigo_empleado: string;
+    nombres: string;
+    apellidos: string;
     empleado_nombre: string;
     empleado_identificacion: string;
     cargo: string;
@@ -491,6 +519,8 @@ export async function obtenerNomina(id: string): Promise<NominaDetallada | null>
     `SELECT nl.id,
             nl.empleado_id,
             e.codigo_empleado,
+            e.nombres,
+            e.apellidos,
             t.nombre_razon_social AS empleado_nombre,
             t.identificacion AS empleado_identificacion,
             e.cargo,

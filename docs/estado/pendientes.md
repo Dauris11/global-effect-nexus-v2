@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Módulo de Nómina — Etapa #3: Generación, Tabla Detallada y Recálculo Dinámico (2 dic 2026)
+
+- [x] **Botón «Generar nómina» y modal de parámetros (`ModalGenerarNomina`):** solicita obligatoriamente Mes (12 meses + Año) y Tipo de nómina (`Normal` o `Pascual` vinculado a `contabilidad.nomina_tipo` de la Etapa #1); persiste la corrida y sus líneas en `contabilidad.nomina` y `contabilidad.nomina_linea` vía `generarNominaAction`.
+- [x] **Tabla detallada de nómina generada (`TablaNominaGenerada`):** muestra las 11 columnas exactas (`ID empleado`, `Nombres`, `Apellidos`, `Salario base`, `SFS (3.04)`, `AFP (2.87)`, `ISR`, `SFS (7.09)`, `AFP (7.10)`, `RL (1)`, `INFOTEP`), con `tabular-nums`, alineación derecha en montos, fila de totales al pie y cálculo según la configuración vigente de la Etapa #1 (escala ISR con `excedente_desde`, tasas TSS/INFOTEP y regla de exención para Regalía Pascual).
+- [x] **Botón «Actualizar» (recálculo dinámico):** `actualizarNominaAction` recalcula y persiste la corrida en estado `borrador` consultando el perfil más reciente de cada empleado activo (salario, estado, nombres/apellidos) y la configuración vigente de deducciones y escalas, mostrando confirmación clara en pantalla.
+
 ## Módulo de Nómina — Etapa #2: Programas, Empleados y Catálogo Contable v4 (2 dic 2026)
 
 - [x] **Re-migración del Catálogo Contable (`0166_catalogo_contable_excel_v4.sql`, aplicada en Supabase):** sincronizadas las 132 cuentas activas desde `Catalogo Contable.xlsx` con 0 diferencias, preservando UUIDs, asientos, códigos de transacción y cuentas de presupuesto en todas las cuentas renumeradas (`1.1.1.1.2 ↔ 1.1.1.1.3`, `1.1.2.2 → 1.1.2.4`, `2.3.5..7 → 2.3.2..4`, `NOM_*_X_PAGAR → 2.3.1`, `5.1.1.7 → 5.2.4.8`, `5.1.3.1..2 / 5.1.4.1 / 5.1.5.1 / 5.2.1.7 → 5.1.1.7..11`, `5.1.5 → 5.1.3`, `5.2.1.4..5 → 5.2.4.3.3..4`, `5.2.1.6 → 5.2.1.4`) y desactivando sin borrar las cuentas retiradas del Excel.

@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import type { PoolClient } from "pg";
 import { enTransaccion, enTransaccionComo, consultarUna, consultar } from "@/lib/db";
+import { obtenerNomina, type NominaDetallada } from "./consultas";
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import {
   armarCorreoVolanteNomina,
@@ -350,29 +352,442 @@ export type CrearNominaInput = {
 
 /**
  * Calcula la retención mensual del ISR para un salario gravable según
- * la escala de la DGII vigente en la fecha indicada.
+ * la escala de la DGII vigente en la fecha indicada (respetando `excedente_desde`).
  */
 function calcularIsrMensual(
   salarioGravableMensual: number,
-  tramos: Array<{ desde: number; hasta: number | null; tasa: number; cuota_fija: number }>,
+  tramos: Array<{
+    desde: number;
+    hasta: number | null;
+    tasa: number;
+    cuota_fija: number;
+    excedente_desde?: number | null;
+  }>,
 ): number {
   const salarioAnual = salarioGravableMensual * 12;
 
   for (const tramo of tramos) {
-    if (tramo.hasta === null) {
-      if (salarioAnual > tramo.desde) {
-        const excedente = salarioAnual - tramo.desde;
-        const impuestoAnual = tramo.cuota_fija + excedente * tramo.tasa;
+    const baseExcedente = Number(tramo.excedente_desde ?? tramo.desde);
+    const cuotaFija = Number(tramo.cuota_fija ?? 0);
+    const tasa = Number(tramo.tasa ?? 0);
+    const desde = Number(tramo.desde ?? 0);
+    const hasta = tramo.hasta === null || tramo.hasta === undefined ? null : Number(tramo.hasta);
+
+    if (hasta === null) {
+      if (salarioAnual > desde) {
+        const excedente = Math.max(0, salarioAnual - baseExcedente);
+        const impuestoAnual = cuotaFija + excedente * tasa;
         return Math.round((impuestoAnual / 12) * 100) / 100;
       }
-    } else if (salarioAnual > tramo.desde && salarioAnual <= tramo.hasta) {
-      const excedente = salarioAnual - tramo.desde;
-      const impuestoAnual = tramo.cuota_fija + excedente * tramo.tasa;
+    } else if (salarioAnual > desde && salarioAnual <= hasta) {
+      const excedente = Math.max(0, salarioAnual - baseExcedente);
+      const impuestoAnual = cuotaFija + excedente * tasa;
       return Math.round((impuestoAnual / 12) * 100) / 100;
     }
   }
 
   return 0;
+}
+
+export type ErrorGenerarNomina =
+  | "no_permitido"
+  | "datos_invalidos"
+  | "tipo_inactivo"
+  | "sin_empleados_activos"
+  | "nomina_duplicada"
+  | "no_encontrada"
+  | "nomina_no_editable"
+  | "error";
+
+export type ResultadoGenerarNomina =
+  | { ok: true; nominaId: string; codigo: string }
+  | { ok: false; error: ErrorGenerarNomina };
+
+export type ResultadoActualizarNomina =
+  | { ok: true; empleadosActualizados: number }
+  | { ok: false; error: ErrorGenerarNomina };
+
+class RechazoNomina extends Error {
+  constructor(readonly clave: ErrorGenerarNomina) {
+    super(clave);
+  }
+}
+
+/**
+ * Recalcula y reemplaza todas las líneas de una corrida de nómina en `borrador`
+ * tomando el estado actual de los empleados activos y la configuración vigente
+ * de tasas (SFS, AFP, RL, INFOTEP) y escala de ISR (Etapa #1).
+ */
+async function recalcularLineasNomina(
+  cliente: PoolClient,
+  nominaId: string,
+  anio: number,
+  periodoTipo: "mensual" | "primera_quincena" | "segunda_quincena" | "regalia_pascual" | "liquidacion",
+  fechaCorte: string,
+): Promise<number> {
+  // Tomar la vigencia más reciente de cada parámetro para la fecha de corte
+  const { rows: rowsParametros } = await cliente.query<{ clave: string; valor: unknown }>(
+    `SELECT DISTINCT ON (clave) clave, valor
+       FROM contabilidad.parametro
+      WHERE vigente_desde <= $1::date
+        AND (vigente_hasta IS NULL OR vigente_hasta > $1::date)
+      ORDER BY clave, vigente_desde DESC`,
+    [fechaCorte],
+  );
+
+  const params: Record<string, unknown> = {};
+  for (const p of rowsParametros) {
+    params[p.clave] = p.valor;
+  }
+
+  const numParam = (clave: string, def: number) => {
+    const v = params[clave];
+    const n = Number(v);
+    return Number.isFinite(n) && v !== null && v !== undefined ? n : def;
+  };
+
+  const tasaAfpEmpleado = numParam("tss.afp.empleado.tasa", TASA_POR_DEFECTO["tss.afp.empleado.tasa"]);
+  const tasaSfsEmpleado = numParam("tss.sfs.empleado.tasa", TASA_POR_DEFECTO["tss.sfs.empleado.tasa"]);
+  const topeAfpMensual = numParam("tss.afp.tope_mensual", 464460.0);
+  const topeSfsMensual = numParam("tss.sfs.tope_mensual", 232230.0);
+  const topeSrlMensual = numParam("tss.srl.tope_mensual", 92892.0);
+
+  const tasaAfpPatronal = numParam("tss.afp.empleador.tasa", TASA_POR_DEFECTO["tss.afp.empleador.tasa"]);
+  const tasaSfsPatronal = numParam("tss.sfs.empleador.tasa", TASA_POR_DEFECTO["tss.sfs.empleador.tasa"]);
+  const tasaSrlPatronal = numParam("tss.srl.empleador.tasa", TASA_POR_DEFECTO["tss.srl.empleador.tasa"]);
+  const tasaInfotepPatronal = numParam(
+    "tss.infotep.empleador.tasa",
+    TASA_POR_DEFECTO["tss.infotep.empleador.tasa"],
+  );
+
+  const escalaRaw = params["isr.escala"] as
+    | {
+        tramos?: Array<{
+          desde: number;
+          hasta: number | null;
+          tasa: number;
+          cuota_fija: number;
+          excedente_desde?: number | null;
+        }>;
+      }
+    | undefined;
+
+  const escalaIsr = escalaRaw?.tramos ?? [
+    { desde: 0, hasta: 416220.01, tasa: 0, cuota_fija: 0, excedente_desde: 0 },
+    { desde: 416220.01, hasta: 624329.01, tasa: 0.15, cuota_fija: 0, excedente_desde: 416220.01 },
+    { desde: 624329.01, hasta: 867123.0, tasa: 0.2, cuota_fija: 31216.0, excedente_desde: 624329.01 },
+    { desde: 867123.01, hasta: null, tasa: 0.25, cuota_fija: 79776.0, excedente_desde: 867123.01 },
+  ];
+
+  // Empleados activos actuales (si un empleado pasó a inactivo, sale de la corrida al actualizar)
+  const { rows: empleados } = await cliente.query<{
+    id: string;
+    salario_base: string;
+    centro_costo_id: string;
+    cotiza_tss: boolean;
+    aplica_isr: boolean;
+    anio_ingreso: number;
+    mes_ingreso: number;
+  }>(
+    `SELECT id,
+            salario_base::text AS salario_base,
+            centro_costo_id,
+            cotiza_tss,
+            aplica_isr,
+            EXTRACT(YEAR FROM fecha_ingreso)::int AS anio_ingreso,
+            EXTRACT(MONTH FROM fecha_ingreso)::int AS mes_ingreso
+       FROM contabilidad.empleado
+      WHERE estado = 'activo'
+      ORDER BY codigo_empleado ASC`,
+  );
+
+  if (empleados.length === 0) {
+    throw new RechazoNomina("sin_empleados_activos");
+  }
+
+  const esPascual = periodoTipo === "regalia_pascual";
+  const esQuincenal = periodoTipo === "primera_quincena" || periodoTipo === "segunda_quincena";
+  const factorPeriodo = esQuincenal ? 0.5 : 1.0;
+  const diasPeriodo = esQuincenal ? 15 : 30;
+
+  // Limpiar líneas anteriores antes de insertar el recálculo fresco
+  await cliente.query(`DELETE FROM contabilidad.nomina_linea WHERE nomina_id = $1::uuid`, [nominaId]);
+
+  let totDevengado = 0;
+  let totAfpEmp = 0;
+  let totSfsEmp = 0;
+  let totIsrEmp = 0;
+  let totNeto = 0;
+  let totAfpPat = 0;
+  let totSfsPat = 0;
+  let totSrlPat = 0;
+  let totInfotepPat = 0;
+
+  for (const emp of empleados) {
+    const salarioBaseMes = Number(emp.salario_base);
+
+    let salarioPeriodo = Math.round(salarioBaseMes * factorPeriodo * 100) / 100;
+    if (esPascual) {
+      // Regalía Pascual (Ley 16-92 Art. 219): duodécima parte proporcional a los meses trabajados en el año
+      const mesesTrabajados =
+        emp.anio_ingreso < anio
+          ? 12
+          : emp.anio_ingreso > anio
+          ? 0
+          : Math.max(1, Math.min(12, 12 - emp.mes_ingreso + 1));
+      salarioPeriodo = Math.round(((salarioBaseMes * mesesTrabajados) / 12) * 100) / 100;
+    }
+
+    let afpEmp = 0;
+    let sfsEmp = 0;
+    let afpPat = 0;
+    let sfsPat = 0;
+    let srlPat = 0;
+    let infotepPat = 0;
+    let isrEmp = 0;
+
+    // La regalía pascual está exenta de retenciones TSS, aportes patronales TSS/INFOTEP e ISR ordinario
+    if (!esPascual && emp.cotiza_tss) {
+      const cotizableAfp = Math.min(salarioPeriodo, topeAfpMensual * factorPeriodo);
+      const cotizableSfs = Math.min(salarioPeriodo, topeSfsMensual * factorPeriodo);
+      const cotizableSrl = Math.min(salarioPeriodo, topeSrlMensual * factorPeriodo);
+
+      afpEmp = Math.round(cotizableAfp * tasaAfpEmpleado * 100) / 100;
+      sfsEmp = Math.round(cotizableSfs * tasaSfsEmpleado * 100) / 100;
+
+      afpPat = Math.round(cotizableAfp * tasaAfpPatronal * 100) / 100;
+      sfsPat = Math.round(cotizableSfs * tasaSfsPatronal * 100) / 100;
+      srlPat = Math.round(cotizableSrl * tasaSrlPatronal * 100) / 100;
+      infotepPat = Math.round(salarioPeriodo * tasaInfotepPatronal * 100) / 100;
+    }
+
+    if (!esPascual && emp.aplica_isr) {
+      const gravableMensual = Math.max(0, salarioBaseMes - afpEmp / factorPeriodo - sfsEmp / factorPeriodo);
+      const isrMensualTotal = calcularIsrMensual(gravableMensual, escalaIsr);
+      isrEmp = Math.round(isrMensualTotal * factorPeriodo * 100) / 100;
+    }
+
+    const totalDeducciones = Math.round((afpEmp + sfsEmp + isrEmp) * 100) / 100;
+    const netoPagar = Math.round((salarioPeriodo - totalDeducciones) * 100) / 100;
+
+    await cliente.query(
+      `INSERT INTO contabilidad.nomina_linea
+         (nomina_id, empleado_id, centro_costo_id, salario_base, dias_trabajados,
+          total_devengado, deduccion_afp, deduccion_sfs, deduccion_isr,
+          total_deducciones, neto_a_pagar, aporte_afp_patronal, aporte_sfs_patronal,
+          aporte_srl_patronal, aporte_infotep_patronal)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+      [
+        nominaId,
+        emp.id,
+        emp.centro_costo_id,
+        esPascual ? salarioPeriodo : salarioBaseMes,
+        diasPeriodo,
+        salarioPeriodo,
+        afpEmp,
+        sfsEmp,
+        isrEmp,
+        totalDeducciones,
+        netoPagar,
+        afpPat,
+        sfsPat,
+        srlPat,
+        infotepPat,
+      ],
+    );
+
+    totDevengado += salarioPeriodo;
+    totAfpEmp += afpEmp;
+    totSfsEmp += sfsEmp;
+    totIsrEmp += isrEmp;
+    totNeto += netoPagar;
+    totAfpPat += afpPat;
+    totSfsPat += sfsPat;
+    totSrlPat += srlPat;
+    totInfotepPat += infotepPat;
+  }
+
+  const totCostoPatronal = Math.round((totAfpPat + totSfsPat + totSrlPat + totInfotepPat) * 100) / 100;
+
+  await cliente.query(
+    `UPDATE contabilidad.nomina
+        SET total_devengado         = $2,
+            total_afp_empleado      = $3,
+            total_sfs_empleado      = $4,
+            total_isr_empleado      = $5,
+            total_otras_deducciones = 0,
+            total_neto              = $6,
+            total_costo_patronal    = $7,
+            actualizado_en          = now()
+      WHERE id = $1::uuid`,
+    [
+      nominaId,
+      Math.round(totDevengado * 100) / 100,
+      Math.round(totAfpEmp * 100) / 100,
+      Math.round(totSfsEmp * 100) / 100,
+      Math.round(totIsrEmp * 100) / 100,
+      Math.round(totNeto * 100) / 100,
+      totCostoPatronal,
+    ],
+  );
+
+  return empleados.length;
+}
+
+/**
+ * Genera una corrida de nómina a partir de Mes, Año y Tipo de nómina (`normal` | `pascual`)
+ * configurado en la Etapa #1, persistiendo cabecera y líneas en base de datos.
+ */
+export async function generarNominaAction(datos: {
+  anio: number;
+  mes: number;
+  tipo: "normal" | "pascual";
+}): Promise<ResultadoGenerarNomina> {
+  const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "contabilidad.nomina")) {
+    return { ok: false, error: "no_permitido" };
+  }
+
+  const anio = Math.trunc(Number(datos?.anio));
+  const mes = Math.trunc(Number(datos?.mes));
+  const tipo = datos?.tipo;
+  if (
+    !Number.isFinite(anio) ||
+    anio < 2020 ||
+    anio > 2100 ||
+    !Number.isFinite(mes) ||
+    mes < 1 ||
+    mes > 12 ||
+    (tipo !== "normal" && tipo !== "pascual")
+  ) {
+    return { ok: false, error: "datos_invalidos" };
+  }
+
+  try {
+    const ctx = await contextoDe(usuario);
+    const resultado = await enTransaccionComo(ctx, async (cliente) => {
+      const { rows: [tipoCfg] } = await cliente.query<{
+        activo: boolean;
+        dia_limite_pago: number | null;
+      }>(
+        `SELECT activo, dia_limite_pago::int AS dia_limite_pago
+           FROM contabilidad.nomina_tipo
+          WHERE codigo = $1`,
+        [tipo],
+      );
+      if (!tipoCfg || !tipoCfg.activo) {
+        throw new RechazoNomina("tipo_inactivo");
+      }
+
+      const periodoTipo = tipo === "pascual" ? "regalia_pascual" : "mensual";
+      const sufijo = tipo === "pascual" ? "REG" : "M";
+      const codigo = `NOM-${anio}-${String(mes).padStart(2, "0")}-${sufijo}`;
+
+      const { rowCount: existe } = await cliente.query(
+        `SELECT 1
+           FROM contabilidad.nomina
+          WHERE codigo = $1
+            AND estado <> 'anulada'
+          LIMIT 1`,
+        [codigo],
+      );
+      if (existe) throw new RechazoNomina("nomina_duplicada");
+
+      // Último día calendario del mes elegido
+      const ultimoDiaMes = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+      const diaCorte =
+        tipo === "pascual" && tipoCfg.dia_limite_pago
+          ? Math.min(ultimoDiaMes, Math.max(1, tipoCfg.dia_limite_pago))
+          : ultimoDiaMes;
+      const fechaCorte = `${anio}-${String(mes).padStart(2, "0")}-${String(diaCorte).padStart(2, "0")}`;
+
+      await fijarAccion(cliente, "crear", `Generar nómina ${codigo} (${tipo})`);
+      const { rows: [nomina] } = await cliente.query<{ id: string }>(
+        `INSERT INTO contabilidad.nomina
+           (codigo, anio, mes, periodo_tipo, fecha_corte, fecha_pago, estado, creado_por)
+         VALUES ($1, $2, $3, $4, $5::date, $5::date, 'borrador', $6::uuid)
+         RETURNING id`,
+        [codigo, anio, mes, periodoTipo, fechaCorte, usuario.id],
+      );
+
+      await recalcularLineasNomina(cliente, nomina.id, anio, periodoTipo, fechaCorte);
+      return { nominaId: nomina.id, codigo };
+    });
+
+    revalidatePath("/[locale]/contabilidad/nomina", "layout");
+    return { ok: true, ...resultado };
+  } catch (err) {
+    if (err instanceof RechazoNomina) {
+      return { ok: false, error: err.clave };
+    }
+    const pgErr = err as { code?: string };
+    if (pgErr?.code === "23505") {
+      return { ok: false, error: "nomina_duplicada" };
+    }
+    console.error("[nomina/generarNominaAction]", err);
+    return { ok: false, error: "error" };
+  }
+}
+
+/**
+ * Recalcula dinámicamente una nómina generada (en borrador) tomando los cambios
+ * más recientes en el perfil de los empleados (salario, estado) y en la
+ * configuración vigente de deducciones/escalas (ISR, SFS, AFP, RL, INFOTEP).
+ */
+export async function actualizarNominaAction(datos: {
+  nominaId: string;
+}): Promise<ResultadoActualizarNomina> {
+  const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "contabilidad.nomina")) {
+    return { ok: false, error: "no_permitido" };
+  }
+
+  const nominaId = String(datos?.nominaId ?? "").trim();
+  if (!nominaId) return { ok: false, error: "datos_invalidos" };
+
+  try {
+    const ctx = await contextoDe(usuario);
+    const empleadosActualizados = await enTransaccionComo(ctx, async (cliente) => {
+      const { rows: [nom] } = await cliente.query<{
+        id: string;
+        codigo: string;
+        anio: number;
+        periodo_tipo: "mensual" | "primera_quincena" | "segunda_quincena" | "regalia_pascual" | "liquidacion";
+        fecha_corte: string;
+        estado: "borrador" | "aprobada" | "pagada" | "anulada";
+      }>(
+        `SELECT id, codigo, anio, periodo_tipo,
+                to_char(fecha_corte, 'YYYY-MM-DD') AS fecha_corte,
+                estado
+           FROM contabilidad.nomina
+          WHERE id = $1::uuid
+          FOR UPDATE`,
+        [nominaId],
+      );
+
+      if (!nom) throw new RechazoNomina("no_encontrada");
+      if (nom.estado !== "borrador") throw new RechazoNomina("nomina_no_editable");
+
+      await fijarAccion(cliente, "editar", `Recalcular nómina ${nom.codigo}`);
+      return recalcularLineasNomina(cliente, nom.id, nom.anio, nom.periodo_tipo, nom.fecha_corte);
+    });
+
+    revalidatePath("/[locale]/contabilidad/nomina", "layout");
+    return { ok: true, empleadosActualizados };
+  } catch (err) {
+    if (err instanceof RechazoNomina) {
+      return { ok: false, error: err.clave };
+    }
+    console.error("[nomina/actualizarNominaAction]", err);
+    return { ok: false, error: "error" };
+  }
+}
+
+/** Carga el detalle actualizado de una nómina para refrescar la tabla en pantalla. */
+export async function obtenerNominaDetalladaAction(
+  nominaId: string,
+): Promise<NominaDetallada | null> {
+  return obtenerNomina(nominaId);
 }
 
 /**

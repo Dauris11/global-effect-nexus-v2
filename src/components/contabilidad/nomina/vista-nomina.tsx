@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   Calculator,
@@ -24,39 +25,63 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  actualizarNominaAction,
+  obtenerNominaDetalladaAction,
+} from "@/server/contabilidad/nomina/acciones";
 import type { ProgramaNomina } from "@/server/contabilidad/nomina/configuracion/consultas";
 import type {
   EmpleadoContable,
+  NominaDetallada,
   NominaResumen,
+  TipoNominaDisponible,
   UsuarioVinculableNomina,
 } from "@/server/contabilidad/nomina/consultas";
 
 import { CalculadoraLaboral } from "./calculadora-laboral";
-import { DialogoDetalleNomina } from "./dialogo-detalle-nomina";
-import { DialogoNuevaNomina } from "./dialogo-nueva-nomina";
+import { ModalGenerarNomina } from "./modal-generar-nomina";
 import { PanelEmpleado } from "./panel-empleado";
+import { TablaNominaGenerada } from "./tabla-nomina-generada";
 
 export function VistaNomina({
   nominas,
+  nominaInicial,
+  tiposNomina,
   empleados,
   programas,
   usuarios,
   cuentasBanco,
   puedeGestionarNomina,
   fechaHoyDdMmYyyy,
+  anioActual,
+  mesActual,
 }: {
   nominas: NominaResumen[];
+  nominaInicial: NominaDetallada | null;
+  tiposNomina: TipoNominaDisponible[];
   empleados: EmpleadoContable[];
   programas: ProgramaNomina[];
   usuarios: UsuarioVinculableNomina[];
   cuentasBanco: Array<{ id: string; codigo: string; nombre: string }>;
   puedeGestionarNomina: boolean;
   fechaHoyDdMmYyyy: string;
+  anioActual: number;
+  mesActual: number;
 }) {
   const t = useTranslations("contab.nomina");
-  const [tabActiva, setTabActiva] = useState("empleados");
+  const router = useRouter();
 
-  // Filtros en vivo de empleados
+  const [tabActiva, setTabActiva] = useState("corridas");
+
+  // Estado de nómina generada (Etapa #3)
+  const [nominaActiva, setNominaActiva] = useState<NominaDetallada | null>(nominaInicial);
+  const [avisoNomina, setAvisoNomina] = useState<{ tipo: "ok" | "error"; texto: string } | null>(
+    null,
+  );
+  const [cargandoDetalle, iniciarCargaDetalle] = useTransition();
+  const [actualizandoNomina, iniciarActualizacion] = useTransition();
+
+  // Filtros en vivo de empleados (Etapa #2)
   const [busqueda, setBusqueda] = useState("");
   const [filtroEstado, setFiltroEstado] = useState<"todos" | "activo" | "inactivo">("todos");
   const [filtroPrograma, setFiltroPrograma] = useState<string>("todos");
@@ -88,6 +113,42 @@ export function VistaNomina({
     });
   }, [empleados, busqueda, filtroEstado, filtroPrograma]);
 
+  const cargarDetalle = (nominaId: string) => {
+    setAvisoNomina(null);
+    iniciarCargaDetalle(async () => {
+      const detalle = await obtenerNominaDetalladaAction(nominaId);
+      setNominaActiva(detalle);
+    });
+  };
+
+  const manejarNominaGenerada = (nominaId: string, codigo: string) => {
+    setTabActiva("corridas");
+    setAvisoNomina({ tipo: "ok", texto: t("generacion.generadaOk", { codigo }) });
+    iniciarCargaDetalle(async () => {
+      const detalle = await obtenerNominaDetalladaAction(nominaId);
+      setNominaActiva(detalle);
+      router.refresh();
+    });
+  };
+
+  const manejarActualizarNomina = (nominaId: string) => {
+    setAvisoNomina(null);
+    iniciarActualizacion(async () => {
+      const res = await actualizarNominaAction({ nominaId });
+      if (!res.ok) {
+        setAvisoNomina({ tipo: "error", texto: t(`generacion.errores.${res.error}`) });
+        return;
+      }
+      const detalle = await obtenerNominaDetalladaAction(nominaId);
+      setNominaActiva(detalle);
+      setAvisoNomina({
+        tipo: "ok",
+        texto: t("generacion.actualizadaOk", { cantidad: res.empleadosActualizados }),
+      });
+      router.refresh();
+    });
+  };
+
   const abrirNuevoEmpleado = () => {
     setAvisoEmpleado(null);
     setEmpleadoEditando(null);
@@ -111,13 +172,13 @@ export function VistaNomina({
       <Tabs value={tabActiva} onValueChange={setTabActiva} className="w-full">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-linea pb-3">
           <TabsList className="bg-muted">
-            <TabsTrigger value="empleados" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              {t("tabs.empleados")}
-            </TabsTrigger>
             <TabsTrigger value="corridas" className="flex items-center gap-2">
               <FileSpreadsheet className="h-4 w-4" />
               {t("tabs.corridas")}
+            </TabsTrigger>
+            <TabsTrigger value="empleados" className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              {t("tabs.empleados")}
             </TabsTrigger>
             <TabsTrigger value="calculadora" className="flex items-center gap-2">
               <Calculator className="h-4 w-4" />
@@ -125,10 +186,17 @@ export function VistaNomina({
             </TabsTrigger>
           </TabsList>
 
-          <div className="flex gap-2">
-            {tabActiva === "corridas" && puedeGestionarNomina && <DialogoNuevaNomina />}
+          <div className="flex flex-wrap gap-2">
+            {puedeGestionarNomina && (
+              <ModalGenerarNomina
+                tiposNomina={tiposNomina}
+                anioActual={anioActual}
+                mesActual={mesActual}
+                onGenerada={manejarNominaGenerada}
+              />
+            )}
             {tabActiva === "empleados" && puedeGestionarNomina && (
-              <Button type="button" onClick={abrirNuevoEmpleado}>
+              <Button type="button" variant="outline" onClick={abrirNuevoEmpleado}>
                 <UserPlus className="size-4" />
                 {t("nuevoEmpleado")}
               </Button>
@@ -136,7 +204,32 @@ export function VistaNomina({
           </div>
         </div>
 
-        {/* 1. Empleados */}
+        {/* 1. Nómina generada y corridas */}
+        <TabsContent value="corridas" className="mt-4 space-y-4">
+          <TablaNominaGenerada
+            nominas={nominas}
+            nominaActiva={nominaActiva}
+            cuentasBanco={cuentasBanco}
+            puedeGestionarNomina={puedeGestionarNomina}
+            cargandoDetalle={cargandoDetalle}
+            actualizando={actualizandoNomina}
+            aviso={avisoNomina}
+            onSeleccionarNomina={cargarDetalle}
+            onActualizarNomina={manejarActualizarNomina}
+            accionVacio={
+              puedeGestionarNomina ? (
+                <ModalGenerarNomina
+                  tiposNomina={tiposNomina}
+                  anioActual={anioActual}
+                  mesActual={mesActual}
+                  onGenerada={manejarNominaGenerada}
+                />
+              ) : undefined
+            }
+          />
+        </TabsContent>
+
+        {/* 2. Empleados */}
         <TabsContent value="empleados" className="mt-4 space-y-4">
           {avisoEmpleado && (
             <div
@@ -160,10 +253,7 @@ export function VistaNomina({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <Select
-                value={filtroPrograma}
-                onValueChange={setFiltroPrograma}
-              >
+              <Select value={filtroPrograma} onValueChange={setFiltroPrograma}>
                 <SelectTrigger className="w-[200px]">
                   <SelectValue placeholder={t("empleadoLista.todosProgramas")} />
                 </SelectTrigger>
@@ -266,7 +356,9 @@ export function VistaNomina({
                             <div className="text-xs text-tinta-3">{e.usuario_email}</div>
                           </div>
                         ) : (
-                          <span className="text-xs text-tinta-3">{t("empleadoForm.sinVincular")}</span>
+                          <span className="text-xs text-tinta-3">
+                            {t("empleadoForm.sinVincular")}
+                          </span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-right font-mono tabular-nums text-tinta">
@@ -301,85 +393,6 @@ export function VistaNomina({
                           </Button>
                         </td>
                       )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </TabsContent>
-
-        {/* 2. Corridas de Nómina */}
-        <TabsContent value="corridas" className="mt-4 space-y-4">
-          {nominas.length === 0 ? (
-            <EmptyState
-              icon={FileSpreadsheet}
-              title={t("sinNominas")}
-              action={puedeGestionarNomina ? <DialogoNuevaNomina /> : undefined}
-            />
-          ) : (
-            <div className="overflow-x-auto rounded-xl border border-linea bg-card shadow-xs">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-linea bg-muted text-xs font-medium text-tinta-2 uppercase tracking-wider">
-                  <tr>
-                    <th className="px-4 py-3">{t("codigo")}</th>
-                    <th className="px-4 py-3">{t("periodo")}</th>
-                    <th className="px-4 py-3">{t("fechaCorte")}</th>
-                    <th className="px-4 py-3 text-right">{t("devengado")}</th>
-                    <th className="px-4 py-3 text-right">{t("tssEmpleado")}</th>
-                    <th className="px-4 py-3 text-right">{t("isr")}</th>
-                    <th className="px-4 py-3 text-right font-bold text-marca-500">{t("neto")}</th>
-                    <th className="px-4 py-3 text-center">{t("estado")}</th>
-                    <th className="px-4 py-3 text-right">{t("acciones")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-linea">
-                  {nominas.map((n) => (
-                    <tr key={n.id} className="hover:bg-surface-2/50">
-                      <td className="px-4 py-3 font-mono font-medium text-tinta">{n.codigo}</td>
-                      <td className="px-4 py-3">
-                        <span className="capitalize">{n.periodo_tipo.replace("_", " ")}</span>
-                        <span className="ml-1 text-xs text-tinta-3">
-                          ({n.mes}/{n.anio})
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-tinta-2">{n.fecha_corte}</td>
-                      <td className="px-4 py-3 text-right tabular-nums">
-                        RD$ {n.total_devengado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-tinta-2">
-                        RD${" "}
-                        {(n.total_afp_empleado + n.total_sfs_empleado).toLocaleString("es-DO", {
-                          minimumFractionDigits: 2,
-                        })}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-tinta-2">
-                        RD$ {n.total_isr_empleado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
-                      </td>
-                      <td className="px-4 py-3 text-right font-bold tabular-nums text-marca-500">
-                        RD$ {n.total_neto.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <StatusBadge
-                          status={
-                            n.estado === "pagada"
-                              ? "pagado"
-                              : n.estado === "aprobada"
-                              ? "aprobado"
-                              : n.estado === "anulada"
-                              ? "anulado"
-                              : "borrador"
-                          }
-                          label={n.estado}
-                        />
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <DialogoDetalleNomina
-                          nominaId={n.id}
-                          codigo={n.codigo}
-                          cuentasBanco={cuentasBanco}
-                        />
-                      </td>
                     </tr>
                   ))}
                 </tbody>
