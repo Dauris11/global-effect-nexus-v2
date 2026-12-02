@@ -2,28 +2,31 @@
 
 import { useState, useTransition } from "react";
 import {
+  AlertCircle,
   BookOpen,
+  Camera,
   Download,
   Eye,
   FileCheck,
-  FileSpreadsheet,
   FileText,
-  Filter,
-  Image,
-  Loader2,
+  Image as ImageIcon,
+  Layers,
+  Library,
   Plus,
   Presentation,
   Search,
-  Sparkles,
   UploadCloud,
+  UserPlus,
+  X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";
-import { tipoDeRecurso, seAbreEnNavegador, VISUAL_TIPO } from "@/lib/recurso-tipo";
-import { CLASES_TOKEN } from "@/lib/status-map";
+import { PageContainer } from "@/components/app/page-container";
+import { PageHeader } from "@/components/app/page-header";
+import { SidePanelForm } from "@/components/app/side-panel-form";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -33,7 +36,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { CategoriaHabitudes, HabitudesRecurso } from "@/lib/habitudes";
+import { Link } from "@/i18n/navigation";
+import type { HabitudesRecurso } from "@/lib/habitudes";
+import { ALERTA_RIESGO, PILDORA_FILTRO } from "@/lib/paleta";
+import { seAbreEnNavegador, tipoDeRecurso, VISUAL_TIPO } from "@/lib/recurso-tipo";
+import { CLASES_TOKEN } from "@/lib/status-map";
 import { cn } from "@/lib/utils";
 import {
   incrementarDescargaRecursoAction,
@@ -43,9 +50,11 @@ import {
 interface HubRecursosProps {
   recursosIniciales: HabitudesRecurso[];
   puedeSubir: boolean;
+  puedeVerAcademias?: boolean;
+  puedeRegistrarVisita?: boolean;
+  puedePostular?: boolean;
 }
 
-/** El tipo del recurso (PPTX, PDF, Guía, Dinámica) con su icono y su color de estado. */
 function TipoBadge({ recurso }: { recurso: HabitudesRecurso }) {
   const t = useTranslations("habitudes");
   const tipo = tipoDeRecurso(recurso);
@@ -54,7 +63,7 @@ function TipoBadge({ recurso }: { recurso: HabitudesRecurso }) {
   return (
     <span
       className={cn(
-        "inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold whitespace-nowrap",
         CLASES_TOKEN[token].pastilla,
       )}
     >
@@ -65,22 +74,24 @@ function TipoBadge({ recurso }: { recurso: HabitudesRecurso }) {
 }
 
 const ICONO_CATEGORIA = {
+  todas: Layers,
   diapositiva: Presentation,
   guia_facilitador: BookOpen,
-  infografia_didactica: Image,
+  infografia_didactica: ImageIcon,
   dinamica_taller: FileText,
   evaluacion: FileCheck,
-};
+} as const;
 
 export function HubRecursos({
   recursosIniciales,
   puedeSubir,
+  puedeVerAcademias = false,
+  puedeRegistrarVisita = false,
+  puedePostular = false,
 }: HubRecursosProps) {
   const t = useTranslations("habitudes");
+  const tNav = useTranslations("nav");
 
-  // La lista sale de las props: al subir, la acción revalida /habitudes y el
-  // recurso llega ya con su enlace firmado. Solo el conteo de descargas se
-  // adelanta en el cliente.
   const [descargasExtra, setDescargasExtra] = useState<Record<string, number>>({});
   const recursos = recursosIniciales.map((r) =>
     descargasExtra[r.id]
@@ -89,37 +100,41 @@ export function HubRecursos({
   );
   const [categoriaFiltro, setCategoriaFiltro] = useState<string>("todas");
   const [busqueda, setBusqueda] = useState<string>("");
-  const [modalSubirAbierto, setModalSubirAbierto] = useState<boolean>(false);
+  const [panelSubirAbierto, setPanelSubirAbierto] = useState<boolean>(false);
   const [vistazoDe, setVistazoDe] = useState<HabitudesRecurso | null>(null);
 
-  // Formulario de subida
   const [archivoSeleccionado, setArchivoSeleccionado] = useState<File | null>(null);
   const [errorValidacion, setErrorValidacion] = useState<string | null>(null);
-  const [mensajeExito, setMensajeExito] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  const hayFiltro = Boolean(busqueda.trim() || categoriaFiltro !== "todas");
 
   const recursosFiltrados = recursos.filter((rec) => {
     const coincideCategoria =
       categoriaFiltro === "todas" || rec.categoria === categoriaFiltro;
+    const texto = busqueda.trim().toLowerCase();
     const coincideTexto =
-      !busqueda ||
-      rec.titulo.toLowerCase().includes(busqueda.toLowerCase()) ||
-      (rec.descripcion &&
-        rec.descripcion.toLowerCase().includes(busqueda.toLowerCase())) ||
-      rec.formato.toLowerCase().includes(busqueda.toLowerCase());
+      !texto ||
+      rec.titulo.toLowerCase().includes(texto) ||
+      (rec.descripcion && rec.descripcion.toLowerCase().includes(texto)) ||
+      rec.formato.toLowerCase().includes(texto);
     return coincideCategoria && coincideTexto;
   });
 
   const manejarDescarga = (recurso: HabitudesRecurso) => {
-    // Actualización optimista de conteo
     setDescargasExtra((prev) => ({ ...prev, [recurso.id]: (prev[recurso.id] ?? 0) + 1 }));
     void incrementarDescargaRecursoAction(recurso.id);
+  };
+
+  const abrirSubida = () => {
+    setErrorValidacion(null);
+    setArchivoSeleccionado(null);
+    setPanelSubirAbierto(true);
   };
 
   const manejarEnvioRecurso = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorValidacion(null);
-    setMensajeExito(null);
 
     if (!archivoSeleccionado) {
       setErrorValidacion(t("errFileRequired"));
@@ -138,12 +153,8 @@ export function HubRecursos({
     startTransition(async () => {
       const res = await subirRecursoHabitudesAction(formData);
       if (res.ok) {
-        setMensajeExito(res.mensaje ?? t("resourceUploadedSuccess"));
-        setTimeout(() => {
-          setModalSubirAbierto(false);
-          setMensajeExito(null);
-          setArchivoSeleccionado(null);
-        }, 1200);
+        setPanelSubirAbierto(false);
+        setArchivoSeleccionado(null);
       } else {
         setErrorValidacion(res.mensaje ?? t("resourceUploadError"));
       }
@@ -177,64 +188,144 @@ export function HubRecursos({
       etiqueta: t("catEvaluations"),
       conteo: recursos.filter((r) => r.categoria === "evaluacion").length,
     },
-  ];
+  ] as const;
 
   return (
-    <div className="space-y-6">
-      {/* Barra unificada de búsqueda, filtros por categoría y publicación */}
-      <Card className="border-linea bg-card p-3.5">
-        <div className="space-y-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1">
-              <Search className="text-tinta-3 pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2" />
-              <Input
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                placeholder={t("searchPlaceholder")}
-                className="h-10 pl-10"
-              />
-            </div>
-
-            {puedeSubir && (
-              <Button onClick={() => setModalSubirAbierto(true)} className="gap-2">
-                <Plus className="size-4" />
-                <span>{t("uploadResourceButton")}</span>
+    <PageContainer className="animate-entrada space-y-6 pb-10">
+      <PageHeader
+        title={t("tabResources")}
+        primaryAction={
+          puedeSubir ? (
+            <Button type="button" onClick={abrirSubida}>
+              <Plus className="size-4" aria-hidden />
+              {t("uploadResourceButton")}
+            </Button>
+          ) : undefined
+        }
+        secondaryActions={
+          <div className="flex flex-wrap items-center gap-2">
+            {puedeVerAcademias && (
+              <>
+                <Button asChild variant="secondary" size="sm">
+                  <Link href="/academias/programas">
+                    <Presentation className="size-4" aria-hidden />
+                    {tNav("tab.programs")}
+                  </Link>
+                </Button>
+                <Button asChild variant="secondary" size="sm">
+                  <Link href="/academias/materiales">
+                    <Library className="size-4" aria-hidden />
+                    {tNav("tab.materials")}
+                  </Link>
+                </Button>
+              </>
+            )}
+            {puedeRegistrarVisita && (
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/habitudes/visitas/nueva">
+                  <Camera className="size-4" aria-hidden />
+                  {t("tabLogVisitShort")}
+                </Link>
+              </Button>
+            )}
+            {puedePostular && (
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/habitudes/reclutamiento?nuevo=1">
+                  <UserPlus className="size-4" aria-hidden />
+                  {t("recruitment.newBtn")}
+                </Link>
               </Button>
             )}
           </div>
+        }
+      />
 
-          <div className="flex flex-wrap gap-1.5 overflow-x-auto pb-0.5">
-            {categorias.map((cat) => {
-              const activa = categoriaFiltro === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setCategoriaFiltro(cat.id)}
-                  className={cn(
-                    "inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                    activa
-                      ? "border-marca-500 bg-marca-50 text-marca-700"
-                      : "border-linea bg-background text-tinta-2 hover:bg-muted hover:text-tinta",
-                  )}
-                >
-                  <span>{cat.etiqueta}</span>
-                  <span className="text-meta tabular-nums">{cat.conteo}</span>
-                </button>
-              );
-            })}
-          </div>
+      {/* Buscador en vivo y chips de categoría */}
+      <div className="space-y-3">
+        <div className="relative">
+          <Search
+            className="text-tinta-3 pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+            aria-hidden
+          />
+          <Input
+            type="search"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchPlaceholder")}
+            className="pl-10"
+          />
         </div>
-      </Card>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {categorias.map((cat) => {
+            const activa = categoriaFiltro === cat.id;
+            const IconoCat =
+              ICONO_CATEGORIA[cat.id as keyof typeof ICONO_CATEGORIA] ?? Layers;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                aria-pressed={activa}
+                onClick={() => setCategoriaFiltro(cat.id)}
+                className={cn(
+                  PILDORA_FILTRO.base,
+                  activa ? PILDORA_FILTRO.activa : PILDORA_FILTRO.inactiva,
+                )}
+              >
+                <IconoCat className="size-3.5" aria-hidden />
+                <span>{cat.etiqueta}</span>
+                <span className="text-[12px] font-semibold opacity-70 tabular-nums">
+                  {cat.conteo}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Rejilla de Recursos Pedagógicos */}
       {recursosFiltrados.length === 0 ? (
-        <EmptyState
-          icon={Presentation}
-          title={t("emptyResourcesTitle")}
-          description={t("emptyResourcesSubtitle")}
-          readOnly
-        />
+        hayFiltro ? (
+          <EmptyState
+            icon={Presentation}
+            title={t("emptyResourcesTitle")}
+            description={t("emptyResourcesSubtitle")}
+            action={
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setBusqueda("");
+                  setCategoriaFiltro("todas");
+                }}
+              >
+                <X className="size-4" aria-hidden />
+                {t("clearFilters")}
+              </Button>
+            }
+          />
+        ) : puedeSubir ? (
+          <EmptyState
+            icon={Presentation}
+            title={t("emptyResourcesTitle")}
+            description={t("emptyResourcesSubtitle")}
+            action={
+              <Button type="button" onClick={abrirSubida}>
+                <Plus className="size-4" aria-hidden />
+                {t("uploadResourceButton")}
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={Presentation}
+            title={t("emptyResourcesTitle")}
+            description={t("emptyResourcesSubtitle")}
+            readOnly
+          />
+        )
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {recursosFiltrados.map((rec) => {
@@ -244,18 +335,21 @@ export function HubRecursos({
             return (
               <Card
                 key={rec.id}
-                className="flex flex-col justify-between overflow-hidden border-linea bg-card p-0 shadow-xs transition-shadow hover:shadow-md"
+                className="flex flex-col justify-between overflow-hidden border-linea bg-card p-0 transition-colors hover:border-marca-500/40"
               >
-                {/* Portada: lo primero que se ve, para reconocer el material sin abrirlo. */}
                 <button
                   type="button"
                   onClick={() => setVistazoDe(rec)}
                   aria-label={t("previewOpen", { title: rec.titulo })}
                   className="group relative block w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <PortadaRecurso rec={rec} Icono={Icono} etiquetaCategoria={t(`cat_${rec.categoria}`)} />
+                  <PortadaRecurso
+                    rec={rec}
+                    Icono={Icono}
+                    etiquetaCategoria={t(`cat_${rec.categoria}`)}
+                  />
                   <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1.5 text-xs font-semibold text-background opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                    <Eye className="size-3.5" />
+                    <Eye className="size-3.5" aria-hidden />
                     {t("previewButton")}
                   </span>
                 </button>
@@ -263,37 +357,43 @@ export function HubRecursos({
                 <div className="p-5 pb-0">
                   <div className="flex items-start justify-between gap-2">
                     <TipoBadge recurso={rec} />
-                    <span className="text-meta font-mono uppercase">
+                    <span className="text-meta font-mono uppercase tabular-nums">
                       .{rec.formato} · {rec.tamano_mb} MB
                     </span>
                   </div>
 
-                  <h3 className="mt-3 font-semibold text-sm leading-snug text-tinta line-clamp-2">
+                  <h3 className="mt-3 line-clamp-2 text-sm leading-snug font-semibold text-tinta">
                     {rec.titulo}
                   </h3>
 
                   {rec.descripcion && (
-                    <p className="mt-1.5 text-xs text-tinta-2 line-clamp-2 leading-relaxed">
+                    <p className="text-meta mt-1.5 line-clamp-2 text-xs leading-relaxed">
                       {rec.descripcion}
                     </p>
                   )}
                 </div>
 
-                <div className="m-5 mt-4 flex items-center justify-between border-t border-linea pt-3 text-xs text-tinta/60">
-                  <span className="truncate">
-                    {rec.subido_por_nombre ?? t("anonymousAuthor")} · {t("downloadsCount", { n: rec.descargas_conteo })}
+                <div className="m-5 mt-4 flex items-center justify-between gap-2 border-t border-linea pt-3 text-xs">
+                  <span className="text-meta truncate">
+                    {rec.subido_por_nombre ?? t("anonymousAuthor")} ·{" "}
+                    {t("downloadsCount", { n: rec.descargas_conteo })}
                   </span>
 
-                  <a
-                    href={rec.archivo_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => manejarDescarga(rec)}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-linea-fuerte bg-background px-4 text-sm font-semibold text-tinta hover:bg-muted active:scale-95"
-                  >
-                    <Download className="size-4" aria-hidden />
-                    <span>{seAbreEnNavegador(rec.formato) ? t("openButton") : t("downloadButton")}</span>
-                  </a>
+                  <Button asChild variant="secondary" size="sm">
+                    <a
+                      href={rec.archivo_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => manejarDescarga(rec)}
+                    >
+                      <Download className="size-3.5" aria-hidden />
+                      <span>
+                        {seAbreEnNavegador(rec.formato)
+                          ? t("openButton")
+                          : t("downloadButton")}
+                      </span>
+                    </a>
+                  </Button>
                 </div>
               </Card>
             );
@@ -301,114 +401,89 @@ export function HubRecursos({
         </div>
       )}
 
-      <VistazoDialogo rec={vistazoDe} onCerrar={() => setVistazoDe(null)} alDescargar={manejarDescarga} />
+      <VistazoDialogo
+        rec={vistazoDe}
+        onCerrar={() => setVistazoDe(null)}
+        alDescargar={manejarDescarga}
+      />
 
-      {/* Modal de Subida de Material al Repositorio */}
-      <Dialog open={modalSubirAbierto} onOpenChange={setModalSubirAbierto}>
-        <DialogContent className="max-w-lg p-6">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-lg">
-              <UploadCloud className="size-5 text-marca-600" />
-              <span>{t("uploadModalTitle")}</span>
-            </DialogTitle>
-          </DialogHeader>
-
-          <form onSubmit={manejarEnvioRecurso} className="space-y-4 pt-2">
+      {puedeSubir && (
+        <SidePanelForm
+          key={panelSubirAbierto ? "abierto" : "cerrado"}
+          open={panelSubirAbierto}
+          onOpenChange={setPanelSubirAbierto}
+          title={t("uploadModalTitle")}
+          onSubmit={manejarEnvioRecurso}
+          pending={isPending}
+          submitIcon={<UploadCloud className="size-4" aria-hidden />}
+          submitLabel={t("publishResourceButton")}
+          moreDetails={
             <div className="space-y-1.5">
-              <Label htmlFor="titulo">{t("resourceTitleLabel")}</Label>
-              <Input
-                id="titulo"
-                name="titulo"
-                required
-                placeholder={t("resourceTitlePlaceholder")}
-                maxLength={160}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="categoria">{t("categoryLabel")}</Label>
-                <select
-                  id="categoria"
-                  name="categoria"
-                  defaultValue="diapositiva"
-                  className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
-                >
-                  <option value="diapositiva">{t("catSlides")}</option>
-                  <option value="guia_facilitador">{t("catGuides")}</option>
-                  <option value="dinamica_taller">{t("catWorkshops")}</option>
-                  <option value="infografia_didactica">{t("catInfographics")}</option>
-                  <option value="evaluacion">{t("catEvaluations")}</option>
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t("fileLabel")}</Label>
-                <label className="flex h-10 cursor-pointer items-center justify-center rounded-md border border-linea-fuerte bg-muted/40 px-3 text-xs font-semibold text-tinta hover:bg-muted truncate">
-                  <input
-                    type="file"
-                    className="sr-only"
-                    accept=".pptx,.pdf,.docx,.png,.jpg,.xlsx"
-                    onChange={(e) => setArchivoSeleccionado(e.target.files?.[0] ?? null)}
-                  />
-                  {archivoSeleccionado
-                    ? archivoSeleccionado.name
-                    : t("selectFileButton")}
-                </label>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="descripcion">{t("descriptionLabel")}</Label>
+              <Label htmlFor="hub-descripcion">{t("descriptionLabel")}</Label>
               <Textarea
-                id="descripcion"
+                id="hub-descripcion"
                 name="descripcion"
-                rows={2}
+                rows={3}
                 maxLength={600}
               />
             </div>
+          }
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="hub-titulo">{t("resourceTitleLabel")}</Label>
+            <Input
+              id="hub-titulo"
+              name="titulo"
+              required
+              placeholder={t("resourceTitlePlaceholder")}
+              maxLength={160}
+            />
+          </div>
 
-            {errorValidacion && (
-              <p className="rounded-lg bg-marca-50 p-2.5 text-xs font-medium text-tinta">
-                {errorValidacion}
-              </p>
-            )}
+          <div className="space-y-1.5">
+            <Label htmlFor="hub-categoria">{t("categoryLabel")}</Label>
+            <select
+              id="hub-categoria"
+              name="categoria"
+              defaultValue="diapositiva"
+              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+            >
+              <option value="diapositiva">{t("catSlides")}</option>
+              <option value="guia_facilitador">{t("catGuides")}</option>
+              <option value="dinamica_taller">{t("catWorkshops")}</option>
+              <option value="infografia_didactica">{t("catInfographics")}</option>
+              <option value="evaluacion">{t("catEvaluations")}</option>
+            </select>
+          </div>
 
-            {mensajeExito && (
-              <p className="rounded-lg bg-marca-50 p-2.5 text-xs font-semibold text-marca-700">
-                {mensajeExito}
-              </p>
-            )}
+          <div className="space-y-1.5">
+            <Label>{t("fileLabel")}</Label>
+            <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-dashed border-linea-fuerte bg-muted/40 px-4 py-3 text-xs font-semibold text-tinta hover:bg-muted">
+              <UploadCloud className="size-4 shrink-0 text-marca-500" aria-hidden />
+              <input
+                type="file"
+                className="sr-only"
+                accept=".pptx,.pdf,.docx,.png,.jpg,.xlsx"
+                onChange={(e) => setArchivoSeleccionado(e.target.files?.[0] ?? null)}
+              />
+              <span className="truncate">
+                {archivoSeleccionado ? archivoSeleccionado.name : t("selectFileButton")}
+              </span>
+            </label>
+          </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setModalSubirAbierto(false)}
-              >
-                {t("cancel")}
-              </Button>
-              <Button size="lg"
-                type="submit"
-                cargando={isPending}
-                className="gap-2 px-5"
-              >
-                {isPending && <Loader2 className="size-4 animate-spin" />}
-                <span>{t("publishResourceButton")}</span>
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
-    </div>
+          {errorValidacion && (
+            <p role="alert" className={ALERTA_RIESGO.contenedor}>
+              <AlertCircle className={ALERTA_RIESGO.icono} />
+              <span className={ALERTA_RIESGO.texto}>{errorValidacion}</span>
+            </p>
+          )}
+        </SidePanelForm>
+      )}
+    </PageContainer>
   );
 }
 
-/**
- * Portada de un material. Con la imagen real del archivo, esa; sin ella (archivo que no
- * se pudo leer o aún sin generar) se dibuja una página con la categoría, el formato y las
- * primeras líneas del contenido o de la descripción, para que cada tarjeta se distinga.
- */
 function PortadaRecurso({
   rec,
   Icono,
@@ -421,29 +496,39 @@ function PortadaRecurso({
   if (rec.portada_url) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- enlace firmado de vida corta: no pasa por el optimizador
-      <img src={rec.portada_url} alt="" className="aspect-[16/10] w-full bg-muted object-cover object-top" loading="lazy" />
+      <img
+        src={rec.portada_url}
+        alt=""
+        className="aspect-[16/10] w-full bg-muted object-cover object-top"
+        loading="lazy"
+      />
     );
   }
 
-  const resumen = rec.vistazo?.puntos?.length ? rec.vistazo.puntos.slice(0, 3).join(" · ") : (rec.vistazo?.texto || rec.descripcion || "");
+  const resumen = rec.vistazo?.puntos?.length
+    ? rec.vistazo.puntos.slice(0, 3).join(" · ")
+    : rec.vistazo?.texto || rec.descripcion || "";
 
   return (
     <div className="flex aspect-[16/10] w-full flex-col justify-between bg-marca-50 p-4">
       <div className="flex items-center justify-between">
         <span className="flex size-9 items-center justify-center rounded-xl bg-background text-marca-700">
-          <Icono className="size-5" />
+          <Icono className="size-5" aria-hidden />
         </span>
-        <span className="rounded-full bg-background px-2.5 py-0.5 font-mono text-[10px] font-semibold text-marca-700 uppercase">.{rec.formato}</span>
+        <span className="rounded-full bg-background px-2.5 py-0.5 font-mono text-[10px] font-semibold text-marca-700 uppercase">
+          .{rec.formato}
+        </span>
       </div>
       <div className="space-y-1">
-        <p className="text-[11px] font-semibold tracking-wide text-marca-700 uppercase">{etiquetaCategoria}</p>
+        <p className="text-[11px] font-semibold tracking-wide text-marca-700 uppercase">
+          {etiquetaCategoria}
+        </p>
         <p className="line-clamp-3 text-xs leading-relaxed text-tinta-2">{resumen}</p>
       </div>
     </div>
   );
 }
 
-/** Vistazo ampliado: portada grande, qué trae el material y sus primeras líneas, con el botón para abrirlo. */
 function VistazoDialogo({
   rec,
   onCerrar,
@@ -454,9 +539,12 @@ function VistazoDialogo({
   alDescargar: (r: HabitudesRecurso) => void;
 }) {
   const t = useTranslations("habitudes");
-  const Icono = rec ? (ICONO_CATEGORIA[rec.categoria as keyof typeof ICONO_CATEGORIA] ?? Presentation) : Presentation;
+  const Icono = rec
+    ? (ICONO_CATEGORIA[rec.categoria as keyof typeof ICONO_CATEGORIA] ?? Presentation)
+    : Presentation;
   const v = rec?.vistazo;
-  const unidad = rec?.formato === "pptx" ? "slides" : rec?.formato === "xlsx" ? "sheets" : "pages";
+  const unidad =
+    rec?.formato === "pptx" ? "slides" : rec?.formato === "xlsx" ? "sheets" : "pages";
 
   return (
     <Dialog open={rec !== null} onOpenChange={(abierto) => !abierto && onCerrar()}>
@@ -464,7 +552,11 @@ function VistazoDialogo({
         {rec && (
           <>
             <div className="overflow-hidden rounded-t-hoja">
-              <PortadaRecurso rec={rec} Icono={Icono} etiquetaCategoria={t(`cat_${rec.categoria}`)} />
+              <PortadaRecurso
+                rec={rec}
+                Icono={Icono}
+                etiquetaCategoria={t(`cat_${rec.categoria}`)}
+              />
             </div>
             <div className="space-y-4 px-6 pb-6">
               <DialogHeader>
@@ -493,7 +585,9 @@ function VistazoDialogo({
               {v?.texto && (
                 <div className="space-y-2">
                   <h4 className="text-sm font-semibold">{t("previewFirstLines")}</h4>
-                  <p className="rounded-control bg-muted p-3 text-sm leading-relaxed text-tinta-2">{v.texto}</p>
+                  <p className="rounded-control bg-muted p-3 text-sm leading-relaxed text-tinta-2">
+                    {v.texto}
+                  </p>
                 </div>
               )}
 
@@ -502,8 +596,13 @@ function VistazoDialogo({
               )}
 
               <Button asChild className="w-full sm:w-auto">
-                <a href={rec.archivo_url} target="_blank" rel="noopener noreferrer" onClick={() => alDescargar(rec)}>
-                  <Download className="size-4" />
+                <a
+                  href={rec.archivo_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => alDescargar(rec)}
+                >
+                  <Download className="size-4" aria-hidden />
                   {t("previewOpenFile")}
                 </a>
               </Button>

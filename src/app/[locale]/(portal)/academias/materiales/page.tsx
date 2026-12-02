@@ -1,32 +1,13 @@
 import type { Metadata } from "next";
-import { FileText, Library, Link2, Presentation, Search, X } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { CifraAcademica } from "@/components/academico/cifra";
 import { GestionMateriales } from "@/components/academias/gestion-materiales";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
-import {
-  esTipoMaterialAcademia,
-  TIPOS_MATERIAL_ACADEMIA,
-} from "@/lib/academias";
+import { esTipoMaterialAcademia, TIPOS_MATERIAL_ACADEMIA } from "@/lib/academias";
 import { requerirPermiso } from "@/lib/auth";
-import {
-  usuarioTienePermiso,
-} from "@/lib/rbac";
-import {
-  academiasParaSelector,
-  materialesDeAcademias,
-  resumenMateriales,
-} from "@/server/academias/consultas";
-
-/** Clase del desplegable nativo, la misma del resto del proyecto. */
-const SELECT =
-  "border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border bg-card px-2 text-base shadow-xs outline-none focus-visible:ring-[3px] sm:text-sm";
+import { usuarioTienePermiso } from "@/lib/rbac";
+import { academiasParaSelector, materialesDeAcademias } from "@/server/academias/consultas";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -44,164 +25,51 @@ export async function generateMetadata({
 /**
  * Materiales de las academias: guías, presentaciones, vídeos y enlaces.
  *
- * `academico.leer` para entrar y `academico.escribir` para subir o borrar. El
- * docente tiene el primero: se descarga el material de la academia que va a
- * dar, y no lo cambia.
- *
- * Los archivos viven en el bucket **privado** (`documentos`), el mismo de las
- * entregas y las fichas escaneadas. Por eso no hay URL que se pueda guardar ni
- * pintar: la descarga es un botón que firma un enlace de diez minutos al
- * pulsarlo, y comprueba el permiso en ese momento. Ver `descargarMaterial`.
- *
- * No hay tope de página como en otras listas: la consulta trae 300 y punto. Un
- * repositorio de materiales se recorre entero por programa, y una paginación
- * sobre un catálogo agrupado escondería medio programa sin decirlo.
+ * `academico.leer` para entrar y `academico.escribir` para subir, editar o eliminar.
+ * Rediseñado bajo `docs/ux-rules.md`: `PageHeader`, `FilterBar` en vivo sin botón
+ * Aplicar, `SidePanelForm` y `EmptyState`.
  */
 export default async function PaginaAcademiasMateriales({
-  params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ q?: string; academia?: string; tipo?: string }>;
 }) {
-  const { locale } = await params;
   const { q, academia, tipo } = await searchParams;
-
   const usuario = await requerirPermiso("academico.leer");
 
   const busqueda = (q ?? "").trim().slice(0, 80);
-  // Un id que no sea un UUID se ignora en vez de llegar al SQL, donde el
-  // `::uuid` daría un error de sintaxis y una página en blanco.
   const academiaOk = academia && UUID.test(academia) ? academia : null;
   const tipoOk = tipo && esTipoMaterialAcademia(tipo) ? tipo : null;
-
   const filtro = { busqueda, academiaId: academiaOk, tipo: tipoOk };
-
-  const [t, materiales, resumen, academias, mensajes] = await Promise.all([
-    getTranslations({ locale, namespace: "academies" }),
-    materialesDeAcademias(filtro),
-    resumenMateriales(filtro),
-    academiasParaSelector(),
-    mensajesCliente(["academies"]),
-  ]);
-
   const hayFiltro = Boolean(busqueda || academiaOk || tipoOk);
 
+  const [materiales, todos, academias, mensajes] = await Promise.all([
+    materialesDeAcademias(filtro),
+    hayFiltro ? materialesDeAcademias({}) : Promise.resolve(null),
+    academiasParaSelector(),
+    mensajesCliente(["academies", "appUi", "estados", "nav"]),
+  ]);
+
+  const baseConteos = todos ?? materiales;
+  const conteosTipo = Object.fromEntries(
+    TIPOS_MATERIAL_ACADEMIA.map((valor) => [
+      valor,
+      baseConteos.filter((m) => m.tipo === valor).length,
+    ]),
+  ) as Record<(typeof TIPOS_MATERIAL_ACADEMIA)[number], number>;
+
   return (
-    <div className="animate-entrada space-y-6">
-      <EncabezadoPagina titulo={t("materials.title")} />
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <CifraAcademica
-          valor={resumen.total}
-          etiqueta={t("materials.stats.total")}
-          icono={Library}
-          acento
-        />
-        <CifraAcademica
-          valor={resumen.archivos}
-          etiqueta={t("materials.stats.files")}
-          icono={FileText}
-        />
-        <CifraAcademica
-          valor={resumen.enlaces}
-          etiqueta={t("materials.stats.links")}
-          icono={Link2}
-        />
-        <CifraAcademica
-          valor={resumen.academias}
-          etiqueta={t("materials.stats.programs")}
-          icono={Presentation}
-        />
-      </div>
-
-      <form method="get" className="flex flex-wrap items-end gap-2">
-        <div className="min-w-48 flex-1 space-y-1.5">
-          <label
-            htmlFor="q"
-            className="text-muted-foreground text-xs font-medium"
-          >
-            {t("search")}
-          </label>
-          <Input
-            id="q"
-            name="q"
-            type="search"
-            defaultValue={busqueda}
-            placeholder={t("materials.searchPlaceholder")}
-            maxLength={80}
-          />
-        </div>
-
-        <div className="min-w-40 space-y-1.5">
-          <label
-            htmlFor="academia"
-            className="text-muted-foreground text-xs font-medium"
-          >
-            {t("field.program")}
-          </label>
-          <select
-            id="academia"
-            name="academia"
-            defaultValue={academiaOk ?? ""}
-            className={SELECT}
-          >
-            <option value="">{t("allPrograms")}</option>
-            {academias.map((fila) => (
-              <option key={fila.id} value={fila.id}>
-                {fila.nombre}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="min-w-36 space-y-1.5">
-          <label
-            htmlFor="tipo"
-            className="text-muted-foreground text-xs font-medium"
-          >
-            {t("field.type")}
-          </label>
-          <select
-            id="tipo"
-            name="tipo"
-            defaultValue={tipoOk ?? ""}
-            className={SELECT}
-          >
-            <option value="">{t("allTypes")}</option>
-            {TIPOS_MATERIAL_ACADEMIA.map((valor) => (
-              <option key={valor} value={valor}>
-                {t(`materialType.${valor}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <Button
-          type="submit"
-        >
-          <Search className="size-4" />
-          {t("apply")}
-        </Button>
-
-        {hayFiltro && (
-          <Button asChild variant="ghost">
-            <Link href="/academias/materiales">
-              <X className="size-4" />
-              {t("clear")}
-            </Link>
-          </Button>
-        )}
-      </form>
-
-      <NextIntlClientProvider messages={mensajes}>
-        <GestionMateriales
-          materiales={materiales}
-          academias={academias}
-          puedeEscribir={usuarioTienePermiso(usuario, "academico.escribir")}
-          hayFiltro={hayFiltro}
-        />
-      </NextIntlClientProvider>
-    </div>
+    <NextIntlClientProvider messages={mensajes}>
+      <GestionMateriales
+        materiales={materiales}
+        academias={academias}
+        conteosTipo={conteosTipo}
+        totalSinFiltro={baseConteos.length}
+        puedeEscribir={usuarioTienePermiso(usuario, "academico.escribir")}
+        puedeVerHub={usuarioTienePermiso(usuario, "habitudes.recursos.leer")}
+        hayFiltro={hayFiltro}
+      />
+    </NextIntlClientProvider>
   );
 }

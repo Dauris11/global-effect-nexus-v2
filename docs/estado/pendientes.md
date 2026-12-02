@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Rediseño de Habitudes: Programas, Materiales y Hub (2 dic 2026)
+
+- [x] **Programas (`/academias/programas`):** migración completa a [`GestionProgramas`](../../src/components/academias/gestion-programas.tsx) y [`programas/page.tsx`](../../src/app/%5Blocale%5D/%28portal%29/academias/programas/page.tsx) con `PageContainer`, `PageHeader` (acción única `Nuevo programa` + enlaces rápidos a Materiales y Hub), `FilterBar` en vivo sin botón Aplicar (chips de estado con conteos y filtro por tipo), tarjetas limpias con `StatusBadge` + `MenuMasAcciones`, `EmptyState` y formulario en `SidePanelForm` (opcionales plegados en *Más detalles*).
+- [x] **Materiales (`/academias/materiales`):** migración completa a [`GestionMateriales`](../../src/components/academias/gestion-materiales.tsx) y [`materiales/page.tsx`](../../src/app/%5Blocale%5D/%28portal%29/academias/materiales/page.tsx) con `PageContainer`, `PageHeader`, `FilterBar` en vivo (chips por tipo con conteos y selector por programa), grupos por programa con `StatusBadge`, descargas/enlaces con `Button`, `MenuMasAcciones`, `EmptyState` y `SidePanelForm`.
+- [x] **Hub de Recursos (`/habitudes/recursos`):** unificado en [`HubRecursos`](../../src/components/habitudes/hub-recursos.tsx) y [`recursos/page.tsx`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/recursos/page.tsx) con `PageHeader` (acción primaria `Compartir recurso` + enlaces a Programas, Materiales, Visita y Reclutamiento), buscador en vivo y chips con icono por categoría (`PILDORA_FILTRO`), `EmptyState` accionable, tarjetas limpias con `TipoBadge` y carga mediante `SidePanelForm` en panel lateral.
+
 ## Registro de actividad general y contable (2 dic 2026)
 
 - [x] **Registro de actividad general (`/administrativo/actividad`) y específico de Contabilidad (`/contabilidad/actividad`):**
