@@ -36,11 +36,45 @@ export type TipoNomina = {
   actualizadoPor: string | null;
 };
 
+export type ProgramaNomina = {
+  id: string;
+  nombre: string;
+  descripcion: string | null;
+  activo: boolean;
+  orden: number;
+  empleadosAsignados: number;
+};
+
 export type ConfiguracionNomina = {
   escalas: EscalaIsr[];
   tasas: TasaNomina[];
   tipos: TipoNomina[];
+  programas: ProgramaNomina[];
 };
+
+/**
+ * Lista los programas configurados en Nómina (para Configuración y para el
+ * selector obligatorio en la ficha de empleados).
+ */
+export async function listarProgramasNomina(opciones?: {
+  soloActivos?: boolean;
+}): Promise<ProgramaNomina[]> {
+  await requerirPermiso("contabilidad.leer");
+  const filtro = opciones?.soloActivos ? "WHERE p.activo = true" : "";
+  return consultar<ProgramaNomina>(
+    `SELECT p.id,
+            p.nombre,
+            p.descripcion,
+            p.activo,
+            p.orden::int AS orden,
+            (SELECT count(*)::int
+               FROM contabilidad.empleado e
+              WHERE e.programa_id = p.id) AS "empleadosAsignados"
+       FROM contabilidad.nomina_programa p
+      ${filtro}
+      ORDER BY p.activo DESC, p.orden ASC, lower(p.nombre) ASC`,
+  );
+}
 
 /**
  * Todo lo que muestra Nómina > Configuración. Las escalas van una por año (cada
@@ -52,7 +86,7 @@ export async function configuracionNomina(): Promise<ConfiguracionNomina> {
 
   const hoy = `(now() AT TIME ZONE 'America/Santo_Domingo')::date`;
 
-  const [escalas, tasas, tipos] = await Promise.all([
+  const [escalas, tasas, tipos, programas] = await Promise.all([
     consultar<EscalaIsr>(
       `SELECT p.id,
               COALESCE((p.valor ->> 'anio')::int, EXTRACT(YEAR FROM p.vigente_desde)::int) AS anio,
@@ -103,6 +137,7 @@ export async function configuracionNomina(): Promise<ConfiguracionNomina> {
          LEFT JOIN public.usuario u ON u.id = t.actualizado_por
         ORDER BY CASE t.codigo WHEN 'normal' THEN 1 ELSE 2 END`,
     ),
+    listarProgramasNomina(),
   ]);
 
   const porClave = new Map(tasas.map((t) => [t.clave, t]));
@@ -114,5 +149,6 @@ export async function configuracionNomina(): Promise<ConfiguracionNomina> {
       vigenteDesde: porClave.get(clave)?.vigenteDesde ?? null,
     })),
     tipos,
+    programas,
   };
 }

@@ -10,6 +10,12 @@ export type EmpleadoContable = {
   tercero_nombre: string;
   tercero_identificacion: string;
   tercero_tipo_id: string;
+  nombres: string;
+  apellidos: string;
+  documento_identidad: string;
+  sexo: "M" | "F";
+  programa_id: string;
+  programa_nombre: string;
   usuario_id: string | null;
   usuario_nombre: string | null;
   usuario_email: string | null;
@@ -20,8 +26,9 @@ export type EmpleadoContable = {
   cargo: string;
   departamento: string;
   fecha_ingreso: string;
+  fecha_ingreso_ddmmyyyy: string;
   fecha_salida: string | null;
-  estado: "activo" | "licencia" | "suspendido" | "desvinculado";
+  estado: "activo" | "inactivo" | "licencia" | "suspendido" | "desvinculado";
   tipo_contrato: "indefinido" | "fijo" | "proyecto" | "pasantia";
   salario_base: number | null; // Nulo si el usuario no tiene permiso contabilidad.nomina
   banco_nombre: string | null;
@@ -30,6 +37,13 @@ export type EmpleadoContable = {
   cotiza_tss: boolean;
   aplica_isr: boolean;
   creado_en: string;
+};
+
+export type UsuarioVinculableNomina = {
+  id: string;
+  nombre: string;
+  email: string;
+  rol: string;
 };
 
 export type NominaResumen = {
@@ -114,6 +128,12 @@ export async function listarEmpleados(filtros?: {
     tercero_nombre: string;
     tercero_identificacion: string;
     tercero_tipo_id: string;
+    nombres: string;
+    apellidos: string;
+    documento_identidad: string;
+    sexo: "M" | "F";
+    programa_id: string;
+    programa_nombre: string;
     usuario_id: string | null;
     usuario_nombre: string | null;
     usuario_email: string | null;
@@ -124,8 +144,9 @@ export async function listarEmpleados(filtros?: {
     cargo: string;
     departamento: string;
     fecha_ingreso: string;
+    fecha_ingreso_ddmmyyyy: string;
     fecha_salida: string | null;
-    estado: "activo" | "licencia" | "suspendido" | "desvinculado";
+    estado: "activo" | "inactivo" | "licencia" | "suspendido" | "desvinculado";
     tipo_contrato: "indefinido" | "fijo" | "proyecto" | "pasantia";
     salario_base: string;
     banco_nombre: string | null;
@@ -140,6 +161,12 @@ export async function listarEmpleados(filtros?: {
             t.nombre_razon_social AS tercero_nombre,
             t.identificacion AS tercero_identificacion,
             t.tipo_id AS tercero_tipo_id,
+            e.nombres,
+            e.apellidos,
+            e.documento_identidad,
+            e.sexo,
+            e.programa_id,
+            np.nombre AS programa_nombre,
             e.usuario_id,
             u.nombre AS usuario_nombre,
             u.email AS usuario_email,
@@ -150,6 +177,7 @@ export async function listarEmpleados(filtros?: {
             e.cargo,
             e.departamento,
             to_char(e.fecha_ingreso, 'YYYY-MM-DD') AS fecha_ingreso,
+            to_char(e.fecha_ingreso, 'DD/MM/YYYY') AS fecha_ingreso_ddmmyyyy,
             to_char(e.fecha_salida, 'YYYY-MM-DD') AS fecha_salida,
             e.estado,
             e.tipo_contrato,
@@ -162,10 +190,11 @@ export async function listarEmpleados(filtros?: {
             e.creado_en::text AS creado_en
        FROM contabilidad.empleado e
        JOIN contabilidad.tercero t ON t.id = e.tercero_id
+       JOIN contabilidad.nomina_programa np ON np.id = e.programa_id
        JOIN contabilidad.centro_costo cc ON cc.id = e.centro_costo_id
   LEFT JOIN public.usuario u ON u.id = e.usuario_id
       ${whereClausula}
-      ORDER BY e.codigo_empleado ASC`,
+      ORDER BY lower(e.apellidos) ASC, lower(e.nombres) ASC, e.codigo_empleado ASC`,
     valores,
   );
 
@@ -195,6 +224,12 @@ export async function obtenerEmpleado(id: string): Promise<EmpleadoContable | nu
     tercero_nombre: string;
     tercero_identificacion: string;
     tercero_tipo_id: string;
+    nombres: string;
+    apellidos: string;
+    documento_identidad: string;
+    sexo: "M" | "F";
+    programa_id: string;
+    programa_nombre: string;
     usuario_id: string | null;
     usuario_nombre: string | null;
     usuario_email: string | null;
@@ -205,8 +240,9 @@ export async function obtenerEmpleado(id: string): Promise<EmpleadoContable | nu
     cargo: string;
     departamento: string;
     fecha_ingreso: string;
+    fecha_ingreso_ddmmyyyy: string;
     fecha_salida: string | null;
-    estado: "activo" | "licencia" | "suspendido" | "desvinculado";
+    estado: "activo" | "inactivo" | "licencia" | "suspendido" | "desvinculado";
     tipo_contrato: "indefinido" | "fijo" | "proyecto" | "pasantia";
     salario_base: string;
     banco_nombre: string | null;
@@ -221,6 +257,12 @@ export async function obtenerEmpleado(id: string): Promise<EmpleadoContable | nu
             t.nombre_razon_social AS tercero_nombre,
             t.identificacion AS tercero_identificacion,
             t.tipo_id AS tercero_tipo_id,
+            e.nombres,
+            e.apellidos,
+            e.documento_identidad,
+            e.sexo,
+            e.programa_id,
+            np.nombre AS programa_nombre,
             e.usuario_id,
             u.nombre AS usuario_nombre,
             u.email AS usuario_email,
@@ -231,6 +273,7 @@ export async function obtenerEmpleado(id: string): Promise<EmpleadoContable | nu
             e.cargo,
             e.departamento,
             to_char(e.fecha_ingreso, 'YYYY-MM-DD') AS fecha_ingreso,
+            to_char(e.fecha_ingreso, 'DD/MM/YYYY') AS fecha_ingreso_ddmmyyyy,
             to_char(e.fecha_salida, 'YYYY-MM-DD') AS fecha_salida,
             e.estado,
             e.tipo_contrato,
@@ -243,6 +286,7 @@ export async function obtenerEmpleado(id: string): Promise<EmpleadoContable | nu
             e.creado_en::text AS creado_en
        FROM contabilidad.empleado e
        JOIN contabilidad.tercero t ON t.id = e.tercero_id
+       JOIN contabilidad.nomina_programa np ON np.id = e.programa_id
        JOIN contabilidad.centro_costo cc ON cc.id = e.centro_costo_id
   LEFT JOIN public.usuario u ON u.id = e.usuario_id
       WHERE e.id = $1`,
@@ -262,6 +306,20 @@ export async function obtenerEmpleado(id: string): Promise<EmpleadoContable | nu
     ...f,
     salario_base: puedeVerNomina ? Number(f.salario_base) : null,
   };
+}
+
+/**
+ * Lista los usuarios del sistema disponibles para vincular opcionalmente a un empleado.
+ */
+export async function listarUsuariosVinculables(): Promise<UsuarioVinculableNomina[]> {
+  await requerirPermiso("contabilidad.leer");
+  return consultar<UsuarioVinculableNomina>(
+    `SELECT id, nombre, email, rol
+       FROM public.usuario
+      WHERE activo = true
+        AND rol <> 'estudiante'
+      ORDER BY lower(nombre) ASC`,
+  );
 }
 
 /**

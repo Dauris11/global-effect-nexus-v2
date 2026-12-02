@@ -29,6 +29,7 @@ export type ErrorConfigNomina =
   | "fecha_invalida"
   | "fecha_en_periodo_cerrado"
   | "periodo_cerrado_en_escala"
+  | "programa_duplicado"
   | "error";
 
 export type ResultadoConfigNomina = { ok: true } | { ok: false; error: ErrorConfigNomina };
@@ -312,5 +313,83 @@ export async function guardarTiposNominaAction(datos: {
         WHERE codigo = 'pascual'`,
       [Boolean(pascual.activo), mes, dia, usuarioId],
     );
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Programas de nómina (asignables a empleados)
+// ---------------------------------------------------------------------------
+
+/** Crea o edita un programa de nómina validando nombre único sin distinguir mayúsculas. */
+export async function guardarProgramaNominaAction(datos: {
+  id?: string;
+  nombre: string;
+  descripcion?: string;
+  activo: boolean;
+}): Promise<ResultadoConfigNomina> {
+  const nombre = String(datos?.nombre ?? "").trim();
+  const descripcion = String(datos?.descripcion ?? "").trim() || null;
+  if (!nombre || nombre.length > 120) {
+    return { ok: false, error: "datos_invalidos" };
+  }
+  const id = datos?.id ? String(datos.id).trim() : null;
+
+  return ejecutar(async (cliente) => {
+    const { rowCount: duplicado } = await cliente.query(
+      `SELECT 1
+         FROM contabilidad.nomina_programa
+        WHERE lower(trim(nombre)) = lower($1)
+          AND ($2::uuid IS NULL OR id <> $2::uuid)
+        LIMIT 1`,
+      [nombre, id],
+    );
+    if (duplicado) throw new Rechazo("programa_duplicado");
+
+    if (id) {
+      await fijarAccion(cliente, "editar", `Programa de nómina: ${nombre}`);
+      const { rowCount } = await cliente.query(
+        `UPDATE contabilidad.nomina_programa
+            SET nombre = $2,
+                descripcion = $3,
+                activo = $4,
+                actualizado_en = now()
+          WHERE id = $1::uuid`,
+        [id, nombre, descripcion, Boolean(datos.activo)],
+      );
+      if (!rowCount) throw new Rechazo("no_encontrado");
+    } else {
+      await fijarAccion(cliente, "crear", `Programa de nómina: ${nombre}`);
+      await cliente.query(
+        `INSERT INTO contabilidad.nomina_programa (nombre, descripcion, activo, orden)
+         VALUES (
+           $1,
+           $2,
+           $3,
+           COALESCE((SELECT max(orden) + 1 FROM contabilidad.nomina_programa), 1)
+         )`,
+        [nombre, descripcion, Boolean(datos.activo)],
+      );
+    }
+  });
+}
+
+/** Activa o desactiva un programa existente sin borrar historial de empleados. */
+export async function cambiarEstadoProgramaNominaAction(datos: {
+  id: string;
+  activo: boolean;
+}): Promise<ResultadoConfigNomina> {
+  const id = String(datos?.id ?? "").trim();
+  if (!id) return { ok: false, error: "datos_invalidos" };
+
+  return ejecutar(async (cliente) => {
+    await fijarAccion(cliente, "editar", datos.activo ? "Activar programa de nómina" : "Desactivar programa de nómina");
+    const { rowCount } = await cliente.query(
+      `UPDATE contabilidad.nomina_programa
+          SET activo = $2,
+              actualizado_en = now()
+        WHERE id = $1::uuid`,
+      [id, Boolean(datos.activo)],
+    );
+    if (!rowCount) throw new Rechazo("no_encontrado");
   });
 }

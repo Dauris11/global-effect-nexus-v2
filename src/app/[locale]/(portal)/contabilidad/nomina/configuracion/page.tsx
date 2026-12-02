@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { EditorEscalaIsr } from "@/components/contabilidad/nomina/configuracion/editor-escala-isr";
 import { FormularioTasasTss } from "@/components/contabilidad/nomina/configuracion/formulario-tasas-tss";
 import { FormularioTiposNomina } from "@/components/contabilidad/nomina/configuracion/formulario-tipos-nomina";
+import { MantenimientoProgramas } from "@/components/contabilidad/nomina/configuracion/mantenimiento-programas";
 import { Button } from "@/components/ui/button";
 import { TooltipAyuda } from "@/components/ui/tooltip-ayuda";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
@@ -85,6 +86,7 @@ export default async function PaginaConfiguracionNomina({
           <EditorEscalaIsr escalas={datos.escalas} puedeEditar={puedeEditar} />
           <FormularioTasasTss tasas={datos.tasas} hoy={hoy} puedeEditar={puedeEditar} />
           <FormularioTiposNomina tipos={datos.tipos} puedeEditar={puedeEditar} />
+          <MantenimientoProgramas programas={datos.programas} puedeEditar={puedeEditar} />
         </div>
       </NextIntlClientProvider>
     </PageContainer>

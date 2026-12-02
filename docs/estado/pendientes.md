@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Módulo de Nómina — Etapa #2: Programas, Empleados y Catálogo Contable v4 (2 dic 2026)
+
+- [x] **Re-migración del Catálogo Contable (`0166_catalogo_contable_excel_v4.sql`, aplicada en Supabase):** sincronizadas las 132 cuentas activas desde `Catalogo Contable.xlsx` con 0 diferencias, preservando UUIDs, asientos, códigos de transacción y cuentas de presupuesto en todas las cuentas renumeradas (`1.1.1.1.2 ↔ 1.1.1.1.3`, `1.1.2.2 → 1.1.2.4`, `2.3.5..7 → 2.3.2..4`, `NOM_*_X_PAGAR → 2.3.1`, `5.1.1.7 → 5.2.4.8`, `5.1.3.1..2 / 5.1.4.1 / 5.1.5.1 / 5.2.1.7 → 5.1.1.7..11`, `5.1.5 → 5.1.3`, `5.2.1.4..5 → 5.2.4.3.3..4`, `5.2.1.6 → 5.2.1.4`) y desactivando sin borrar las cuentas retiradas del Excel.
+- [x] **Mantenimiento de Programas en Configuración de Nómina (`0167_nomina_programas_empleados.sql`, aplicada en Supabase):** creada `contabilidad.nomina_programa` (con bitácora y 7 programas iniciales) y sección `MantenimientoProgramas` en `/contabilidad/nomina/configuracion` para crear, editar, activar/desactivar y listar programas (`guardarProgramaNominaAction`, `cambiarEstadoProgramaNominaAction`).
+- [x] **Gestión y ficha de Empleados en `/contabilidad/nomina`:** extendida `contabilidad.empleado` (`nombres`, `apellidos`, `programa_id`, `sexo` restringido a `M`/`F`, `documento_identidad` único normalizado, `estado` con `activo`/`inactivo`), creada `guardarEmpleadoAction` (con sincronización automática de `contabilidad.tercero`), panel lateral `PanelEmpleado` (`SidePanelForm`) con validación estricta de `DD/MM/YYYY`, salario positivo, programa obligatorio y usuario vinculado opcional, y listado con buscador + filtros en vivo por programa y estado y edición directa en `VistaNomina`.
+
 ## Módulo de Nómina — Etapa #1: Configuración (2 dic 2026)
 
 - [x] Migración `0165_nomina_configuracion.sql` aplicada en Supabase: creada tabla `contabilidad.nomina_tipo` (con bitácora y registros iniciales `normal` y `pascual`) y precargada la escala anual de ISR 2026 en `contabilidad.parametro` (`clave = 'isr.escala'`, `vigente_desde = '2026-01-01'`) con los 4 tramos de referencia (hasta RD$416,220.01 exento; 15% sobre excedente de 416,220.01 hasta 624,329.01; 31,216.00 + 20% sobre excedente de 624,329.01 hasta 867,123.00; 79,776.00 + 25% sobre excedente de 867,123.01), preservando la escala 2027 (Ley 30-26).

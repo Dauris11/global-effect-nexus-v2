@@ -1,17 +1,25 @@
 import type { Metadata } from "next";
 import { Settings } from "lucide-react";
+import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { Button } from "@/components/ui/button";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageContainer } from "@/components/app/page-container";
+import { PageHeader } from "@/components/app/page-header";
 import { VistaNomina } from "@/components/contabilidad/nomina/vista-nomina";
+import { Button } from "@/components/ui/button";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
-import { usuarioTienePermiso } from "@/lib/rbac";
-import { listarNominas, listarEmpleados } from "@/server/contabilidad/nomina/consultas";
-import { listarTerceros } from "@/server/contabilidad/terceros/consultas";
-import { listarCentrosCosto } from "@/server/contabilidad/centros-costo/consultas";
+import { formatearFechaDdMmYyyy } from "@/lib/contabilidad/nomina-empleados";
 import { consultar } from "@/lib/db";
+import { claveDia } from "@/lib/fechas";
+import { usuarioTienePermiso } from "@/lib/rbac";
+import { listarProgramasNomina } from "@/server/contabilidad/nomina/configuracion/consultas";
+import {
+  listarEmpleados,
+  listarNominas,
+  listarUsuariosVinculables,
+} from "@/server/contabilidad/nomina/consultas";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("contab.nomina");
@@ -22,12 +30,13 @@ export default async function PaginaNomina() {
   const usuario = await requerirPermiso("contabilidad.leer");
   const t = await getTranslations("contab.nomina");
   const puedeVerConfig = usuarioTienePermiso(usuario, "contabilidad.nomina");
+  const fechaHoyDdMmYyyy = formatearFechaDdMmYyyy(claveDia());
 
-  const [nominas, empleados, terceros, centrosCosto, cuentasBanco] = await Promise.all([
+  const [nominas, empleados, programas, usuarios, cuentasBanco, mensajes] = await Promise.all([
     listarNominas(),
     listarEmpleados(),
-    listarTerceros({ filtro: "todos" }),
-    listarCentrosCosto(),
+    listarProgramasNomina(),
+    listarUsuariosVinculables(),
     consultar<{ id: string; codigo: string; nombre: string }>(
       `SELECT id, codigo, nombre
          FROM contabilidad.cuenta_contable
@@ -43,25 +52,14 @@ export default async function PaginaNomina() {
           )
         ORDER BY contabilidad.clave_codigo(codigo)`,
     ),
+    mensajesCliente(["contab", "estados", "common", "appUi"]),
   ]);
 
-  const tercerosFormateados = terceros.map((t) => ({
-    id: t.id,
-    nombre: t.nombreRazonSocial,
-    identificacion: t.identificacion,
-  }));
-
-  const centrosFormateados = centrosCosto.map((c) => ({
-    id: c.id,
-    codigo: c.codigo,
-    nombre: c.nombre,
-  }));
-
   return (
-    <div className="space-y-6 animate-entrada">
-      <EncabezadoPagina
-        titulo={t("titulo")}
-        acciones={
+    <PageContainer className="animate-entrada space-y-6">
+      <PageHeader
+        title={t("titulo")}
+        secondaryActions={
           puedeVerConfig ? (
             <Button asChild variant="outline" size="md">
               <Link href="/contabilidad/nomina/configuracion">
@@ -73,13 +71,17 @@ export default async function PaginaNomina() {
         }
       />
 
-      <VistaNomina
-        nominas={nominas}
-        empleados={empleados}
-        terceros={tercerosFormateados}
-        centrosCosto={centrosFormateados}
-        cuentasBanco={cuentasBanco}
-      />
-    </div>
+      <NextIntlClientProvider messages={mensajes}>
+        <VistaNomina
+          nominas={nominas}
+          empleados={empleados}
+          programas={programas}
+          usuarios={usuarios}
+          cuentasBanco={cuentasBanco}
+          puedeGestionarNomina={puedeVerConfig}
+          fechaHoyDdMmYyyy={fechaHoyDdMmYyyy}
+        />
+      </NextIntlClientProvider>
+    </PageContainer>
   );
 }

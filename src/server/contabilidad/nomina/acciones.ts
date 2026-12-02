@@ -11,6 +11,17 @@ import {
   type IdiomaCorreo,
 } from "@/lib/correos-plantillas";
 import { TASA_POR_DEFECTO } from "@/lib/contabilidad/nomina-configuracion";
+import {
+  clasificarDocumentoParaTercero,
+  ESTADOS_EMPLEADO_FORM,
+  normalizarDocumentoIdentidad,
+  parsearFechaDdMmYyyy,
+  parsearSalarioPositivo,
+  SEXOS_EMPLEADO,
+  type EstadoEmpleadoForm,
+  type SexoEmpleado,
+} from "@/lib/contabilidad/nomina-empleados";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import { contextoDe } from "@/server/contabilidad/sesion";
 import { despacharColaCorreo, encolarCorreo } from "@/server/compartidos/notificaciones";
@@ -22,6 +33,294 @@ import {
 import { descripcionDesembolso, partidasDeNomina } from "@/server/contabilidad/nomina/asiento";
 import { vistaDeLineasPorCodigo } from "@/server/contabilidad/asientos/vista";
 import type { VistaAsiento } from "@/lib/contabilidad/vista-asiento";
+
+export type ErrorEmpleadoNomina =
+  | "no_permitido"
+  | "nombres_requeridos"
+  | "apellidos_requeridos"
+  | "salario_invalido"
+  | "programa_requerido"
+  | "programa_inactivo"
+  | "fecha_ingreso_invalida"
+  | "sexo_invalido"
+  | "documento_requerido"
+  | "documento_duplicado"
+  | "estado_invalido"
+  | "usuario_no_encontrado"
+  | "usuario_ya_vinculado"
+  | "no_encontrado"
+  | "error";
+
+export type ResultadoEmpleadoNomina =
+  | { ok: true; id: string }
+  | { ok: false; error: ErrorEmpleadoNomina };
+
+export type GuardarEmpleadoInput = {
+  id?: string;
+  nombres: string;
+  apellidos: string;
+  salario: string | number;
+  programa_id: string;
+  fecha_ingreso: string; // DD/MM/YYYY
+  sexo: SexoEmpleado;
+  documento_identidad: string;
+  estado: EstadoEmpleadoForm;
+  usuario_id?: string | null;
+};
+
+class RechazoEmpleado extends Error {
+  constructor(readonly clave: ErrorEmpleadoNomina) {
+    super(clave);
+  }
+}
+
+/**
+ * Crea o actualiza un empleado (Etapa #2 de Nómina) validando todos los campos
+ * obligatorios, sincronizando el registro de `contabilidad.tercero` y evitando
+ * duplicados de cédula/pasaporte o de usuario vinculado.
+ */
+export async function guardarEmpleadoAction(
+  input: GuardarEmpleadoInput,
+): Promise<ResultadoEmpleadoNomina> {
+  const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "contabilidad.nomina")) {
+    return { ok: false, error: "no_permitido" };
+  }
+
+  const id = input?.id ? String(input.id).trim() : null;
+  const nombres = String(input?.nombres ?? "").trim();
+  const apellidos = String(input?.apellidos ?? "").trim();
+  if (!nombres || nombres.length > 120) return { ok: false, error: "nombres_requeridos" };
+  if (!apellidos || apellidos.length > 120) return { ok: false, error: "apellidos_requeridos" };
+
+  const salario = parsearSalarioPositivo(input?.salario);
+  if (salario === null) return { ok: false, error: "salario_invalido" };
+
+  const programaId = String(input?.programa_id ?? "").trim();
+  if (!programaId) return { ok: false, error: "programa_requerido" };
+
+  const fechaIso = parsearFechaDdMmYyyy(String(input?.fecha_ingreso ?? ""));
+  if (!fechaIso) return { ok: false, error: "fecha_ingreso_invalida" };
+
+  const sexo = String(input?.sexo ?? "").trim().toUpperCase();
+  if (!(SEXOS_EMPLEADO as readonly string[]).includes(sexo)) {
+    return { ok: false, error: "sexo_invalido" };
+  }
+
+  const documentoRaw = String(input?.documento_identidad ?? "").trim();
+  const docTercero = clasificarDocumentoParaTercero(documentoRaw);
+  const docNormalizado = normalizarDocumentoIdentidad(documentoRaw);
+  if (!docTercero || docNormalizado.length < 3 || documentoRaw.length > 40) {
+    return { ok: false, error: "documento_requerido" };
+  }
+
+  const estado = String(input?.estado ?? "").trim().toLowerCase();
+  if (!(ESTADOS_EMPLEADO_FORM as readonly string[]).includes(estado)) {
+    return { ok: false, error: "estado_invalido" };
+  }
+
+  const usuarioId = input?.usuario_id ? String(input.usuario_id).trim() : null;
+  const nombreCompleto = `${nombres} ${apellidos}`.trim();
+
+  try {
+    const ctx = await contextoDe(usuario);
+    const empleadoId = await enTransaccionComo(ctx, async (cliente) => {
+      // 1) Validar programa
+      const { rows: [programa] } = await cliente.query<{
+        id: string;
+        nombre: string;
+        activo: boolean;
+      }>(
+        `SELECT id, nombre, activo FROM contabilidad.nomina_programa WHERE id = $1::uuid`,
+        [programaId],
+      );
+      if (!programa) throw new RechazoEmpleado("programa_requerido");
+
+      // Al crear exigimos programa activo; al editar permitimos conservar el mismo programa si ya estaba asignado
+      let programaActualId: string | null = null;
+      if (id) {
+        const { rows: [empActual] } = await cliente.query<{
+          id: string;
+          programa_id: string;
+          tercero_id: string;
+        }>(
+          `SELECT id, programa_id, tercero_id FROM contabilidad.empleado WHERE id = $1::uuid FOR UPDATE`,
+          [id],
+        );
+        if (!empActual) throw new RechazoEmpleado("no_encontrado");
+        programaActualId = empActual.programa_id;
+      }
+      if (!programa.activo && programa.id !== programaActualId) {
+        throw new RechazoEmpleado("programa_inactivo");
+      }
+
+      // 2) Evitar duplicados de cédula/pasaporte en empleados
+      const { rowCount: dupDoc } = await cliente.query(
+        `SELECT 1
+           FROM contabilidad.empleado
+          WHERE upper(regexp_replace(trim(documento_identidad), '[\\s-]+', '', 'g')) = $1
+            AND ($2::uuid IS NULL OR id <> $2::uuid)
+          LIMIT 1`,
+        [docNormalizado, id],
+      );
+      if (dupDoc) throw new RechazoEmpleado("documento_duplicado");
+
+      // 3) Validar usuario vinculado opcional
+      if (usuarioId) {
+        const { rowCount: existeUser } = await cliente.query(
+          `SELECT 1 FROM public.usuario WHERE id = $1::uuid LIMIT 1`,
+          [usuarioId],
+        );
+        if (!existeUser) throw new RechazoEmpleado("usuario_no_encontrado");
+
+        const { rowCount: dupUser } = await cliente.query(
+          `SELECT 1
+             FROM contabilidad.empleado
+            WHERE usuario_id = $1::uuid
+              AND ($2::uuid IS NULL OR id <> $2::uuid)
+            LIMIT 1`,
+          [usuarioId, id],
+        );
+        if (dupUser) throw new RechazoEmpleado("usuario_ya_vinculado");
+      }
+
+      // 4) Sincronizar / reutilizar tercero contable para compatibilidad con corridas de nómina
+      const { rows: [terceroExistente] } = await cliente.query<{ id: string }>(
+        `SELECT id
+           FROM contabilidad.tercero
+          WHERE tipo_id = $1 AND identificacion = $2
+          LIMIT 1`,
+        [docTercero.tipoId, docTercero.identificacion],
+      );
+
+      let terceroId: string;
+      if (terceroExistente) {
+        terceroId = terceroExistente.id;
+        await fijarAccion(cliente, "editar", `Sincronizar tercero de empleado: ${nombreCompleto}`);
+        await cliente.query(
+          `UPDATE contabilidad.tercero
+              SET nombre_razon_social = $2,
+                  es_empleado = true,
+                  usuario_id = COALESCE($3::uuid, usuario_id),
+                  activo = true,
+                  actualizado_en = now()
+            WHERE id = $1::uuid`,
+          [terceroId, nombreCompleto, usuarioId],
+        );
+      } else {
+        await fijarAccion(cliente, "crear", `Tercero para empleado: ${nombreCompleto}`);
+        const { rows: [nuevoTercero] } = await cliente.query<{ id: string }>(
+          `INSERT INTO contabilidad.tercero
+             (tipo_persona, tipo_id, identificacion, nombre_razon_social, es_empleado, usuario_id, activo, creado_por)
+           VALUES ('fisica', $1, $2, $3, true, $4::uuid, true, $5::uuid)
+           RETURNING id`,
+          [docTercero.tipoId, docTercero.identificacion, nombreCompleto, usuarioId, usuario.id],
+        );
+        terceroId = nuevoTercero.id;
+      }
+
+      // 5) Insertar o actualizar empleado
+      if (id) {
+        await fijarAccion(cliente, "editar", `Actualizar empleado: ${nombreCompleto}`);
+        await cliente.query(
+          `UPDATE contabilidad.empleado
+              SET tercero_id = $2::uuid,
+                  usuario_id = $3::uuid,
+                  programa_id = $4::uuid,
+                  nombres = $5,
+                  apellidos = $6,
+                  documento_identidad = $7,
+                  sexo = $8,
+                  departamento = $9,
+                  fecha_ingreso = $10::date,
+                  salario_base = $11,
+                  estado = $12,
+                  actualizado_en = now()
+            WHERE id = $1::uuid`,
+          [
+            id,
+            terceroId,
+            usuarioId,
+            programa.id,
+            nombres,
+            apellidos,
+            documentoRaw,
+            sexo,
+            programa.nombre,
+            fechaIso,
+            salario,
+            estado,
+          ],
+        );
+        return id;
+      }
+
+      // Centro de costo predeterminado para mantener compatibilidad con corridas de nómina
+      const { rows: [cc] } = await cliente.query<{ id: string }>(
+        `SELECT id
+           FROM contabilidad.centro_costo
+          ORDER BY (codigo = 'CC-ADMIN') DESC, codigo ASC
+          LIMIT 1`,
+      );
+      if (!cc) throw new RechazoEmpleado("error");
+
+      // Código correlativo EMP-001, EMP-002...
+      const { rows: [seq] } = await cliente.query<{ siguiente: number }>(
+        `SELECT COALESCE(
+                  MAX(
+                    CASE WHEN codigo_empleado ~ '^EMP-[0-9]+$'
+                         THEN substring(codigo_empleado FROM 5)::int
+                         ELSE 0 END
+                  ),
+                  0
+                ) + 1 AS siguiente
+           FROM contabilidad.empleado`,
+      );
+      const codigoEmpleado = `EMP-${String(seq.siguiente).padStart(3, "0")}`;
+
+      await fijarAccion(cliente, "crear", `Crear empleado: ${nombreCompleto}`);
+      const { rows: [nuevo] } = await cliente.query<{ id: string }>(
+        `INSERT INTO contabilidad.empleado
+           (tercero_id, usuario_id, centro_costo_id, programa_id, codigo_empleado,
+            nombres, apellidos, documento_identidad, sexo, cargo, departamento,
+            fecha_ingreso, estado, tipo_contrato, salario_base, cotiza_tss, aplica_isr)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5,
+                 $6, $7, $8, $9, 'Colaborador', $10,
+                 $11::date, $12, 'indefinido', $13, true, true)
+         RETURNING id`,
+        [
+          terceroId,
+          usuarioId,
+          cc.id,
+          programa.id,
+          codigoEmpleado,
+          nombres,
+          apellidos,
+          documentoRaw,
+          sexo,
+          programa.nombre,
+          fechaIso,
+          estado,
+          salario,
+        ],
+      );
+      return nuevo.id;
+    });
+
+    revalidatePath("/[locale]/contabilidad/nomina", "layout");
+    return { ok: true, id: empleadoId };
+  } catch (err) {
+    if (err instanceof RechazoEmpleado) {
+      return { ok: false, error: err.clave };
+    }
+    const pgErr = err as { code?: string; constraint?: string };
+    if (pgErr?.code === "23505" && pgErr?.constraint === "uq_empleado_documento_identidad") {
+      return { ok: false, error: "documento_duplicado" };
+    }
+    console.error("[nomina/guardarEmpleadoAction]", err);
+    return { ok: false, error: "error" };
+  }
+}
 
 export type CrearEmpleadoInput = {
   tercero_id: string;
