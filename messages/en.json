@@ -4239,7 +4239,7 @@
     },
     "recovery": {
       "title": "Password recovery",
-      "hint": "Send a secure one-time link by email so any active user can set a new password.",
+      "hint": "Send a one-time reset link to any active user.",
       "searchPlaceholder": "Filter users by name or email...",
       "userLabel": "User",
       "chooseUser": "Select a user...",
@@ -7465,9 +7465,10 @@
     "subtitle": "How much the assistant is used, by whom, and what it did. Metadata only: conversations are not shown.",
     "hub": {
       "title": "AI Consumption & Metrics",
-      "subtitle": "Real-time audit of tokens, monthly budget, rules and Elly AI consumption.",
+      "configTitle": "AI Settings",
+      "subtitle": "Tokens, budget and Elly AI activity.",
       "tabsLabel": "Elly AI sections",
-      "agentsHint": "Enable or tune instructions, Action mode, max steps, response style, hourly limits and user token quotas.",
+      "agentsHint": "Instructions, limits and style per agent.",
       "tab": {
         "consumo": "Consumption & Metrics",
         "parametros": "Parameters & Rules",
@@ -7494,11 +7495,12 @@
       "agente_admin": "Administration",
       "agente_habitudes": "Habitudes",
       "agente_direccion": "Leadership",
-      "agente_colaborador": "Staff"
+      "agente_colaborador": "Transport / Driver",
+      "agente_correos": "Sponsor mail"
     },
     "quotas": {
       "title": "Monthly token quotas",
-      "hint": "Warning at the given percentage and block at 100%. A person's quota overrides their role's. No quota means no cap.",
+      "hint": "Monthly cap by role or user; individual quota overrides role.",
       "scope": "Applies to",
       "scopeRole": "A role",
       "scopeUser": "A person",
@@ -7514,7 +7516,7 @@
     },
     "prices": {
       "title": "Prices per model",
-      "hint": "USD per million tokens. Copy the current price from the model provider's page: none is made up here. On Gemini's free tier there is no cost. Without a price, cost is not calculated.",
+      "hint": "USD rate per million tokens.",
       "model": "Model",
       "input": "Input",
       "output": "Output",
@@ -7523,9 +7525,13 @@
     },
     "agents": {
       "title": "Agents",
-      "hint": "Each role has its own agent. Adjust its instructions, model and limits here.",
+      "hint": "Instructions, model and limits per agent.",
       "on": "Active",
       "off": "Off",
+      "roleAuto": "Automated",
+      "hourlyShort": "{n}/h",
+      "stepsShort": "{n} steps",
+      "modelDefault": "Default model",
       "instructions": "Additional instructions",
       "instructionsHint": "Added to the base prompt. They do not replace the safety rules.",
       "model": "Model",
@@ -7946,14 +7952,14 @@
   },
   "parametros": {
     "technicalTitle": "Technical parameters",
-    "technicalHint": "Only the development team sees and edits these. Every change is logged in the audit trail.",
+    "technicalHint": "Visible to developers only.",
     "impersonationWrite": "Write while «View as user»",
-    "impersonationWriteHint": "Off: while acting as another person, write actions are blocked. On: they are allowed after confirming, under the developer's real name.",
+    "impersonationWriteHint": "Allows write actions after confirmation while impersonating another user.",
     "technicalSaved": "Parameter saved.",
     "technicalFailed": "Could not save the parameter.",
     "eyebrow": "Settings",
     "title": "Institutional parameters",
-    "subtitle": "What used to be written in the code and is now changed here: meal hours, scholarship minimums and the contact email.",
+    "subtitle": "Schedules, scholarship minimums and contact.",
     "back": "Back to settings",
     "tabs": {
       "generales": "General parameters",

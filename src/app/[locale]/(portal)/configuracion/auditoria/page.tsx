@@ -11,11 +11,11 @@ import {
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeader } from "@/components/app/page-header";
 import { CifraAcademica } from "@/components/academico/cifra";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -151,7 +151,7 @@ export default async function PaginaAuditoria({
   return (
     <div className="animate-entrada space-y-6">
 
-      <EncabezadoPagina titulo={t("title")} />
+      <PageHeader title={t("title")} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <CifraAcademica

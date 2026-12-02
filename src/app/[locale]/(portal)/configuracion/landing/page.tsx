@@ -3,9 +3,9 @@ import { ExternalLink } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeader } from "@/components/app/page-header";
 import { AnunciosHero } from "@/components/configuracion/anuncios-hero";
 import { Button } from "@/components/ui/button";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
@@ -55,12 +55,10 @@ export default async function PaginaAnunciosLanding({
 
   return (
     <div className="animate-entrada space-y-6">
-      <EncabezadoPagina
-        titulo={t("title")}
-        acciones={
-          /* Enlace a la portada, que es donde se comprueba el resultado. En
-             pestaña nueva para no perder el panel al ir a mirar. */
-          <Button asChild variant="outline" size="sm">
+      <PageHeader
+        title={t("title")}
+        secondaryActions={
+          <Button asChild variant="secondary" size="sm">
             <Link href="/" target="_blank" rel="noreferrer">
               <ExternalLink className="size-3.5" />
               {t("openHome")}

@@ -94,10 +94,9 @@ export default async function PaginaConfiguracionPersonal({
   const rolesAsignables = rolesAsignablesPor(yo.rolReal);
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer ancho className="space-y-6">
       <PageHeader
         title={t("title")}
-        subtitle={t("description")}
         primaryAction={
           <NextIntlClientProvider messages={mensajes}>
             <InvitarPersona roles={rolesAsignables} />

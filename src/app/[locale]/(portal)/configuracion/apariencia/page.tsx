@@ -3,9 +3,9 @@ import { Palette } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeader } from "@/components/app/page-header";
 import { SelectorApariencia } from "@/components/apariencia/selector-apariencia";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirUsuario } from "@/lib/auth";
 
@@ -38,9 +38,9 @@ export default async function PaginaConfiguracionApariencia({
 
   return (
     <div className="animate-entrada space-y-6 pb-10">
-      <EncabezadoPagina titulo={t("title")} subtitulo={t("description")} />
+      <PageHeader title={t("title")} />
 
-      <Card className="max-w-2xl rounded-card border-linea">
+      <Card className="rounded-card border-linea">
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-base font-semibold text-tinta">
             <Palette className="size-4 text-marca-500" aria-hidden />

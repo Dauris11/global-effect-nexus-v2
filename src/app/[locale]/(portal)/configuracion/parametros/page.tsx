@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeader } from "@/components/app/page-header";
 import { type CampoParametro } from "@/components/parametros/formulario-parametros";
 import { InterruptorTecnico } from "@/components/parametros/interruptor-tecnico";
 import { PanelParametros } from "@/components/parametros/mantenimiento-catalogos";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirRol } from "@/lib/auth";
 import { fechaConHora } from "@/lib/fechas";
@@ -82,7 +82,7 @@ export default async function PaginaParametros({
   return (
     <div className="animate-entrada space-y-8 pb-10">
 
-      <EncabezadoPagina titulo={t("title")} />
+      <PageHeader title={t("title")} />
 
       <NextIntlClientProvider messages={mensajes}>
         <PanelParametros

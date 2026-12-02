@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Alineación de Configuración, ancho completo y rediseño de IA con iconos (2 dic 2026)
+
+- [x] **Submenú lateral de Configuración alineado a la izquierda y ancho completo:** [`AppShell`](../../src/components/layout/app-shell.tsx) retira el centrado `max-w-[1200px]` en rutas `/configuracion/*`, [`LayoutConfiguracion`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/layout.tsx) y [`BarraAjustes`](../../src/components/configuracion/barra-ajustes.tsx) pegan el submenú de ajustes directamente al lateral principal con divisor limpio, y las pantallas (`personal`, `personal/[id]`, `apariencia`, `page`, `ia`, `conocimiento/[id]`) aprovechan todo el ancho disponible.
+- [x] **Rediseño de Configuración > IA con iconos y limpieza de roles retirados:** migración [`0164_ia_agentes_roles_limpios.sql`](../../db/migrations/0164_ia_agentes_roles_limpios.sql) que reemplaza `super_admin` por `owner`/`developer` y `colaborador` por `chofer` en `ai_agente`, mapeo seguro en [`/configuracion/ia`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/ia/page.tsx), iconos en pestañas y secciones (`BarChart3`, `SlidersHorizontal`, `BookOpen`, `Bot`, `Gauge`, `Coins`, `Upload`), y tarjetas [`EditorAgente`](../../src/components/ia-admin/formularios-uso.tsx) con icono por agente, métricas resumidas y `<StatusBadge>`.
+- [x] **Menos texto y encabezados unificados en Configuración:** reemplazo de `EncabezadoPagina` por `PageHeader` sin subtítulos redundantes en `configuracion`, `personal`, `permisos`, `parametros`, `landing`, `perfil`, `apariencia`, `actividad`, `auditoria` y `conocimiento/[id]`, y recorte de descripciones extensas en `messages/{es,en}.json`.
+
 ## Estado de API en Cartas, accesos rápidos entre módulos y ficha ampliada de reclutamiento Habitudes (2 dic 2026)
 
 - [x] **Estado de consulta a la API y registro de fallos en `/patrocinadores/correos`:**

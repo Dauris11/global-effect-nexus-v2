@@ -3,10 +3,10 @@ import { Mail, Palette, ShieldCheck, User } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeader } from "@/components/app/page-header";
 import { FormularioPerfil } from "@/components/perfil/formulario-perfil";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
@@ -52,7 +52,7 @@ export default async function PaginaConfiguracionPerfil({
 
   return (
     <div className="animate-entrada space-y-6 pb-10">
-      <EncabezadoPagina titulo={t("title")} subtitulo={t("description")} />
+      <PageHeader title={t("title")} />
 
       <header className="flex items-center gap-4 rounded-card border border-linea bg-card p-5">
         <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-2 text-2xl font-semibold text-tinta ring-1 ring-linea">
@@ -118,7 +118,6 @@ export default async function PaginaConfiguracionPerfil({
               <div>
                 <p className="texto-meta">{t("roleLabel")}</p>
                 <p className="font-medium text-tinta">{rolTraducido}</p>
-                <p className="texto-meta mt-0.5">{t("roleHint")}</p>
               </div>
             </CardContent>
           </Card>

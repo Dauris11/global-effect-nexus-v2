@@ -1,9 +1,30 @@
 "use client";
 
 import { useActionState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Save } from "lucide-react";
+import {
+  AlertCircle,
+  Bot,
+  Calculator,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  Cpu,
+  Crown,
+  GraduationCap,
+  Loader2,
+  Mail,
+  Save,
+  ShieldCheck,
+  Sparkles,
+  Truck,
+  UserRound,
+  Users,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { StatusBadge } from "@/components/app/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +38,18 @@ import {
 const INICIAL: EstadoIAAdmin = { estado: "inicial" };
 
 const SELECT =
-  "border-linea-fuerte bg-background h-11 w-full rounded-control border px-3 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "border-linea-fuerte bg-background h-9 w-full rounded-control border px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+const ICONO_AGENTE: Record<string, LucideIcon> = {
+  agente_admin: ShieldCheck,
+  agente_colaborador: Truck,
+  agente_contabilidad: Calculator,
+  agente_correos: Mail,
+  agente_direccion: Crown,
+  agente_docente: GraduationCap,
+  agente_estudiante: UserRound,
+  agente_habitudes: Users,
+};
 
 /** Resultado de guardar, con el icono que lo distingue aun sin color. */
 function Resultado({ estado, pendiente }: { estado: EstadoIAAdmin["estado"]; pendiente: boolean }) {
@@ -135,32 +167,73 @@ export function EditorAgente({
 }) {
   const t = useTranslations("iaAdmin");
   const [estado, accion, pendiente] = useActionState(guardarAgente, INICIAL);
+  const Icono = ICONO_AGENTE[clave] ?? Bot;
 
   return (
-    <details className="rounded-card border-linea border">
-      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-2">
-        <span className="min-w-0">
-          <span className="block text-[15px] font-semibold">{nombre}</span>
-          <span className="texto-meta block truncate">{roles}</span>
+    <details className="group rounded-card border border-linea bg-card transition-colors open:border-marca-500/40">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 hover:bg-muted/30 [&::-webkit-details-marker]:hidden">
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-control border border-marca-500/20 bg-marca-50 text-marca-700">
+            <Icono className="size-4" aria-hidden />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold text-tinta">{nombre}</span>
+            <span className="text-meta block truncate">{roles || t("agents.roleAuto")}</span>
+          </span>
         </span>
-        <span className="texto-meta shrink-0">
-          {activo ? t("agents.on") : t("agents.off")} ·{" "}
-          {permiteAcciones ? t("agents.actionsOn") : t("agents.actionsOff")}
+
+        <span className="flex shrink-0 items-center gap-2.5">
+          <span className="text-meta hidden items-center gap-3 text-xs lg:inline-flex">
+            <span className="inline-flex items-center gap-1 font-mono">
+              <Cpu className="size-3.5 text-tinta-3" aria-hidden />
+              {modelo || t("agents.modelDefault")}
+            </span>
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <Clock className="size-3.5 text-tinta-3" aria-hidden />
+              {t("agents.hourlyShort", { n: limiteHora })}
+            </span>
+            {permiteAcciones && (
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Zap className="size-3.5 text-tinta-3" aria-hidden />
+                {t("agents.stepsShort", { n: maxPasosAccion })}
+              </span>
+            )}
+          </span>
+
+          <span className="flex flex-wrap items-center justify-end gap-1.5">
+            <StatusBadge
+              status={activo ? "activo" : "inactivo"}
+              label={activo ? t("agents.on") : t("agents.off")}
+            />
+            <StatusBadge
+              status={permiteAcciones ? "aprobada" : "borrador"}
+              label={permiteAcciones ? t("agents.actionsOn") : t("agents.actionsOff")}
+              className="hidden sm:inline-flex"
+            />
+          </span>
+
+          <ChevronDown
+            className="size-4 shrink-0 text-tinta-3 transition-transform duration-150 group-open:rotate-180"
+            aria-hidden
+          />
         </span>
       </summary>
 
-      <form action={accion} className="border-linea space-y-3 border-t p-4">
+      <form action={accion} className="border-linea space-y-4 border-t p-4">
         <input type="hidden" name="clave" value={clave} />
 
         <div>
-          <Label htmlFor={`ag-ins-${clave}`}>{t("agents.instructions")}</Label>
+          <Label htmlFor={`ag-ins-${clave}`} className="mb-1.5 flex items-center gap-1.5">
+            <Sparkles className="size-3.5 text-marca-500" aria-hidden />
+            {t("agents.instructions")}
+          </Label>
           <textarea
             id={`ag-ins-${clave}`}
             name="instrucciones"
-            rows={4}
+            rows={3}
             maxLength={4000}
             defaultValue={instrucciones}
-            className="border-linea-fuerte bg-background w-full rounded-control border px-3 py-2 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="border-linea-fuerte bg-background w-full rounded-control border px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
 
@@ -191,23 +264,25 @@ export function EditorAgente({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-6">
-          <label className="flex min-h-11 items-center gap-2 text-[15px]">
-            <input type="checkbox" name="activo" defaultChecked={activo} className="size-4" />
-            {t("agents.active")}
-          </label>
-          <label className="flex min-h-11 items-center gap-2 text-[15px]">
-            <input type="checkbox" name="permite_acciones" defaultChecked={permiteAcciones} className="size-4" />
-            {t("agents.allowActions")}
-          </label>
-        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-linea pt-3">
+          <div className="flex flex-wrap gap-5">
+            <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="activo" defaultChecked={activo} className="size-4 accent-marca-500" />
+              {t("agents.active")}
+            </label>
+            <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name="permite_acciones" defaultChecked={permiteAcciones} className="size-4 accent-marca-500" />
+              {t("agents.allowActions")}
+            </label>
+          </div>
 
-        <div className="flex items-center gap-3">
-          <Button type="submit" cargando={pendiente}>
-            <Save className="size-4" />
-            {t("form.save")}
-          </Button>
-          <Resultado estado={estado.estado} pendiente={pendiente} />
+          <div className="flex items-center gap-3">
+            <Resultado estado={estado.estado} pendiente={pendiente} />
+            <Button type="submit" size="sm" cargando={pendiente}>
+              <Save className="size-4" />
+              {t("form.save")}
+            </Button>
+          </div>
         </div>
       </form>
     </details>

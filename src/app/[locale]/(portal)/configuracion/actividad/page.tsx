@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeader } from "@/components/app/page-header";
 import {
   GraficaHorizontal,
   GraficaPorDia,
@@ -23,7 +24,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChipFiltro } from "@/components/ui/chip-filtro";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { FilaChips } from "@/components/ui/fila-chips";
 import { StatCard } from "@/components/ui/stat-card";
@@ -136,10 +136,10 @@ export default async function PaginaActividad({
   return (
     <div className="animate-entrada space-y-8 pb-10">
 
-      <EncabezadoPagina
-        titulo={t("title")}
-        acciones={
-          <Button asChild variant="outline">
+      <PageHeader
+        title={t("title")}
+        secondaryActions={
+          <Button asChild variant="secondary">
             {/* Un enlace normal y no `Link`: es una descarga, no una navegación. */}
             <a href={url({ pagina: null }).replace("/configuracion/actividad", "/api/actividad/exportar")}>
               <Download className="size-4" />

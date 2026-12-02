@@ -51,9 +51,9 @@ export function BarraAjustes({
   const ruta = usePathname();
 
   return (
-    <nav aria-label={titulo} className="-mx-4 md:sticky md:top-24 md:mx-0 md:self-start">
-      <p className="texto-meta mb-2 hidden px-3 font-medium md:block">{titulo}</p>
-      <ul className="flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:flex-col md:overflow-visible md:px-0 md:pb-0">
+    <nav aria-label={titulo} className="md:sticky md:top-20 md:self-start">
+      <p className="texto-meta mb-2 hidden px-2.5 text-xs font-semibold uppercase tracking-wide md:block">{titulo}</p>
+      <ul className="flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-col md:overflow-visible md:pb-0">
         {ajustes.map(({ clave, href, etiqueta }) => {
           const Icono = ICONO[clave];
           const activo =
@@ -65,14 +65,16 @@ export function BarraAjustes({
                 href={href}
                 aria-current={activo ? "page" : undefined}
                 className={cn(
-                  "group flex min-h-11 items-center gap-3 rounded-control px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-150",
+                  "group flex min-h-10 items-center gap-2.5 rounded-control px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-150",
                   "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
-                  activo ? "bg-marca-50 text-marca-700" : "text-tinta-2 hover:bg-muted hover:text-tinta",
+                  activo
+                    ? "bg-marca-50 font-semibold text-marca-700"
+                    : "text-tinta-2 hover:bg-muted hover:text-tinta",
                 )}
               >
                 <Icono
                   className={cn(
-                    "size-5 shrink-0 transition-transform duration-150 group-hover:scale-110 motion-reduce:transform-none",
+                    "size-4 shrink-0 transition-transform duration-150 group-hover:scale-110 motion-reduce:transform-none",
                     activo && "text-marca-500",
                   )}
                   aria-hidden

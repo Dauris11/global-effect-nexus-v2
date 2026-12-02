@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeader } from "@/components/app/page-header";
 import { FormularioDocumento } from "@/components/ia-admin/formulario-documento";
 import { Card, CardContent } from "@/components/ui/card";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { redirect } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
@@ -61,7 +61,13 @@ export default async function PaginaEditarDocumento({
 
   return (
     <div className="animate-entrada space-y-6 pb-10">
-      <EncabezadoPagina titulo={t("knowledge.editTitle")} />
+      <PageHeader
+        title={t("knowledge.editTitle")}
+        breadcrumb={[
+          { etiqueta: t("hub.tab.conocimiento"), href: "/configuracion/ia?tab=conocimiento" },
+          { etiqueta: documento.titulo },
+        ]}
+      />
 
 
       <Card className={TARJETA.contenido}>

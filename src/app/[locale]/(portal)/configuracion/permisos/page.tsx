@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeader } from "@/components/app/page-header";
 import { PermisosPorPersona } from "@/components/permisos/permisos-por-persona";
 import { PermisosPorRol } from "@/components/permisos/permisos-por-rol";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { requerirRol } from "@/lib/auth";
@@ -47,8 +47,8 @@ export default async function PaginaPermisos({
   ]);
 
   return (
-    <div className="animate-entrada space-y-8">
-      <EncabezadoPagina titulo={t("title")} />
+    <div className="animate-entrada space-y-6">
+      <PageHeader title={t("title")} />
 
       <Tabs defaultValue="rol" className="space-y-8">
         <TabsList className="grid w-full grid-cols-2 sm:w-72">

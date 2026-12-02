@@ -69,7 +69,7 @@ export default async function DetallePersonalConfiguracion({
   })).filter((g) => g.tipos.length > 0 && (g.modulo !== "tecnico" || persona.rol === "developer"));
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer ancho className="space-y-6">
       <PageHeader
         title={persona.nombre}
         subtitle={<RolBadge rol={persona.rol} />}

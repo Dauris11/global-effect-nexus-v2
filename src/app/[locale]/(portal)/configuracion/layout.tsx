@@ -21,14 +21,16 @@ export default async function LayoutConfiguracion({
     etiqueta: t(clave),
   }));
 
-  if (ajustes.length <= 1) return children;
+  if (ajustes.length <= 1) {
+    return <div className="w-full px-4 pt-6 md:px-8 md:pt-8">{children}</div>;
+  }
 
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:gap-8">
-      <div className="md:w-52 md:shrink-0">
+    <div className="flex min-h-[calc(100dvh-4rem)] w-full flex-col md:flex-row">
+      <aside className="border-linea border-b px-4 pt-3 pb-2 md:w-52 md:shrink-0 md:border-r md:border-b-0 md:px-3 md:py-6">
         <BarraAjustes titulo={t("label")} ajustes={ajustes} />
-      </div>
-      <div className="min-w-0 flex-1">{children}</div>
+      </aside>
+      <div className="min-w-0 flex-1 px-4 pt-5 md:px-8 md:pt-7 lg:px-10">{children}</div>
     </div>
   );
 }

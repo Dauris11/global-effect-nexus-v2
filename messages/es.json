@@ -4239,7 +4239,7 @@
     },
     "recovery": {
       "title": "Recuperación de contraseñas",
-      "hint": "Envía un enlace seguro de un solo uso por correo para que cualquier usuario activo elija una contraseña nueva.",
+      "hint": "Envía un enlace único de restablecimiento a cualquier usuario activo.",
       "searchPlaceholder": "Buscar usuario por nombre o correo...",
       "userLabel": "Usuario",
       "chooseUser": "Selecciona un usuario...",
@@ -7465,9 +7465,10 @@
     "subtitle": "Cuánto se usa el asistente, quién lo usa y qué hizo. Solo metadatos: las conversaciones no se muestran.",
     "hub": {
       "title": "Consumo y Mediciones de IA",
-      "subtitle": "Auditoría en tiempo real de tokens, presupuesto mensual, parámetros y consumo de Elly AI.",
+      "configTitle": "Configuración de IA",
+      "subtitle": "Tokens, presupuesto y actividad de Elly AI.",
       "tabsLabel": "Secciones de Elly AI",
-      "agentsHint": "Activa o ajusta instrucciones, modo Acciones, pasos máximos, estilo de respuesta, límites por hora y cuotas por usuario.",
+      "agentsHint": "Instrucciones, límites y estilo por agente.",
       "tab": {
         "consumo": "Consumo y Mediciones",
         "parametros": "Parámetros y Reglas",
@@ -7494,11 +7495,12 @@
       "agente_admin": "Administración",
       "agente_habitudes": "Habitudes",
       "agente_direccion": "Dirección",
-      "agente_colaborador": "Colaborador"
+      "agente_colaborador": "Transporte / Chofer",
+      "agente_correos": "Cartas a patrocinadores"
     },
     "quotas": {
       "title": "Cuotas mensuales de tokens",
-      "hint": "Aviso al llegar al porcentaje indicado y bloqueo al 100 %. La cuota de una persona manda sobre la de su rol. Sin cuota no hay tope.",
+      "hint": "Tope mensual por rol o persona; la cuota individual manda sobre el rol.",
       "scope": "Aplica a",
       "scopeRole": "Un rol",
       "scopeUser": "Una persona",
@@ -7514,7 +7516,7 @@
     },
     "prices": {
       "title": "Precios por modelo",
-      "hint": "USD por millón de tokens. Copia el precio vigente de la página del proveedor del modelo: aquí no se inventa ninguno. En la capa gratuita de Gemini no hay costo. Sin precio, el costo no se calcula.",
+      "hint": "Tarifa USD por millón de tokens.",
       "model": "Modelo",
       "input": "Entrada",
       "output": "Salida",
@@ -7523,9 +7525,13 @@
     },
     "agents": {
       "title": "Agentes",
-      "hint": "Cada rol tiene su agente. Aquí se ajustan sus instrucciones, su modelo y sus límites.",
+      "hint": "Instrucciones, modelo y límites por agente.",
       "on": "Activo",
       "off": "Apagado",
+      "roleAuto": "Automático",
+      "hourlyShort": "{n}/h",
+      "stepsShort": "{n} pasos",
+      "modelDefault": "Modelo base",
       "instructions": "Instrucciones adicionales",
       "instructionsHint": "Se añaden al prompt base. No sustituyen las reglas de seguridad.",
       "model": "Modelo",
@@ -7946,14 +7952,14 @@
   },
   "parametros": {
     "technicalTitle": "Parámetros técnicos",
-    "technicalHint": "Solo el equipo de desarrollo los ve y los edita. Cada cambio queda en la auditoría.",
+    "technicalHint": "Visible solo para desarrollo.",
     "impersonationWrite": "Escribir al «Ver como usuario»",
-    "impersonationWriteHint": "Apagado: al actuar como otra persona las acciones que escriben se bloquean. Encendido: se permiten tras confirmarlo, a nombre real del desarrollador.",
+    "impersonationWriteHint": "Permite escrituras con confirmación al actuar como otra persona.",
     "technicalSaved": "Parámetro guardado.",
     "technicalFailed": "No se pudo guardar el parámetro.",
     "eyebrow": "Configuración",
     "title": "Parámetros institucionales",
-    "subtitle": "Lo que antes estaba escrito en el código y ahora se cambia aquí: el horario del comedor, los mínimos de la beca y el correo de contacto.",
+    "subtitle": "Horarios, requisitos de beca y contacto.",
     "back": "Volver a configuración",
     "tabs": {
       "generales": "Parámetros generales",

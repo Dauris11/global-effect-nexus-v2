@@ -3,13 +3,13 @@ import Image from "next/image";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeader } from "@/components/app/page-header";
 import { RecuperacionUsuarios } from "@/components/configuracion/recuperacion-usuarios";
 import {
   FormularioParametros,
   type CampoParametro,
 } from "@/components/parametros/formulario-parametros";
 import { Card, CardContent } from "@/components/ui/card";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirRol } from "@/lib/auth";
 import { fechaConHora, diaEnRD } from "@/lib/fechas";
@@ -82,7 +82,7 @@ export default async function PaginaConfiguracion({
 
   return (
     <div className="animate-entrada space-y-6 pb-10">
-      <EncabezadoPagina titulo={t("institutionPage.title")} />
+      <PageHeader title={t("institutionPage.title")} />
 
       <Card className={TARJETA.contenido}>
         <CardContent className="space-y-5 pt-5">
@@ -105,8 +105,10 @@ export default async function PaginaConfiguracion({
       </Card>
 
       <NextIntlClientProvider messages={mensajes}>
-        <FormularioParametros grupos={[{ clave: "contacto", campos }]} />
-        {puedeRecuperar && <RecuperacionUsuarios usuarios={usuariosRecuperacion} />}
+        <div className={puedeRecuperar ? "grid gap-6 xl:grid-cols-2 xl:items-start" : ""}>
+          <FormularioParametros grupos={[{ clave: "contacto", campos }]} />
+          {puedeRecuperar && <RecuperacionUsuarios usuarios={usuariosRecuperacion} />}
+        </div>
       </NextIntlClientProvider>
     </div>
   );
