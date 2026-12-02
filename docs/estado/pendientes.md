@@ -5,6 +5,13 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Registro de actividad general y contable (2 dic 2026)
+
+- [x] **Registro de actividad general (`/administrativo/actividad`) y específico de Contabilidad (`/contabilidad/actividad`):**
+  - Motor de consulta en [`registro.ts`](../../src/server/actividad/registro.ts) y utilidades compartidas en [`registro-actividad.ts`](../../src/lib/registro-actividad.ts): modo general para `owner`/`developer`/`admin` (unifica `audit_log` ocultando entidades clínicas, `contabilidad.bitacora`, `ai_accion` e `inventario_historial`) y modo contable exclusivo sobre `contabilidad.bitacora` con verificación de cadena SHA-256 (`contabilidad.verificar_bitacora`) para `contabilidad`/`owner`/`developer`.
+  - Visor [`VisorRegistroActividad`](../../src/components/actividad/visor-registro-actividad.tsx) con 6 tarjetas resumen, 3 pestañas (`Acciones del panel`/`Movimientos contables`, `Actividad en portales`/`Lecturas y exportaciones` y `Reportes y gráficos` con ECharts vía `@/components/ui/grafico`), selector de período (`Hoy`, `7 días`, `30 días`, `90 días`, `12 meses`, `Todo`), filtros en vivo, `<StatusBadge>` por acción y paginación.
+  - Exportación real a **Excel (`.xlsx`)**, **CSV** y **PDF** en [`/api/actividad/registro`](../../src/app/api/actividad/registro/route.ts) con validación RBAC y trazabilidad de exportación, además de entradas de menú en [`nav.ts`](../../src/lib/nav.ts) y [`modulos.ts`](../../src/lib/contabilidad/modulos.ts).
+
 ## Alineación de Configuración, ancho completo y rediseño de IA con iconos (2 dic 2026)
 
 - [x] **Submenú lateral de Configuración alineado a la izquierda y ancho completo:** [`AppShell`](../../src/components/layout/app-shell.tsx) retira el centrado `max-w-[1200px]` en rutas `/configuracion/*`, [`LayoutConfiguracion`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/layout.tsx) y [`BarraAjustes`](../../src/components/configuracion/barra-ajustes.tsx) pegan el submenú de ajustes directamente al lateral principal con divisor limpio, y las pantallas (`personal`, `personal/[id]`, `apariencia`, `page`, `ia`, `conocimiento/[id]`) aprovechan todo el ancho disponible.

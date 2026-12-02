@@ -151,6 +151,15 @@ export const MODULOS_CONTABLES: readonly ModuloContable[] = [
     permiso: "contabilidad.cerrar_periodo",
     enAdministracion: true,
   },
+  {
+    clave: "actividad",
+    grupo: "general",
+    etiqueta: "accountingActivity",
+    href: "/contabilidad/actividad",
+    icono: ScrollText,
+    permiso: "contabilidad.leer",
+    enAdministracion: true,
+  },
   // ── Tesorería: dónde está el dinero ─────────────────────────────────
   {
     clave: "bancos",
