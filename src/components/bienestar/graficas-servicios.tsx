@@ -1,9 +1,7 @@
 "use client";
 
-import { GraficaAnillo, GraficaBarras } from "@/components/dashboard/graficas";
-import { LeyendaGrafico } from "@/components/ui/grafico";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AZUL, AZUL_OSCURO, AZUL_SUAVE } from "@/lib/paleta";
+import { GraficoAnillo, GraficoBarras, LeyendaGrafico, TONO } from "@/components/ui/grafico";
 
 export function GraficasServicios({
   alDia,
@@ -33,14 +31,14 @@ export function GraficasServicios({
   if (total === 0) return null;
 
   const serieBalance = [
-    { nombre: etiquetas.alDia, valor: alDia, color: AZUL },
-    { nombre: etiquetas.conPendientes, valor: conPendientes, color: AZUL_OSCURO },
+    { nombre: etiquetas.alDia, valor: alDia, color: TONO.base },
+    { nombre: etiquetas.conPendientes, valor: conPendientes, color: TONO.oscuro },
   ];
 
   const serieRequisitos = [
-    { nombre: etiquetas.servicio, valor: porcentajes.servicio, color: AZUL },
-    { nombre: etiquetas.reunion, valor: porcentajes.reunion, color: AZUL_OSCURO },
-    { nombre: etiquetas.carta, valor: porcentajes.carta, color: AZUL_SUAVE },
+    { nombre: etiquetas.servicio, valor: porcentajes.servicio, color: TONO.base },
+    { nombre: etiquetas.reunion, valor: porcentajes.reunion, color: TONO.oscuro },
+    { nombre: etiquetas.carta, valor: porcentajes.carta, color: TONO.suave },
   ];
 
   return (
@@ -51,11 +49,11 @@ export function GraficasServicios({
         </CardHeader>
         <CardContent>
           <div className="grid items-center gap-3 sm:grid-cols-2">
-            <GraficaAnillo
+            <GraficoAnillo
               datos={serieBalance}
-              total={total}
-              etiquetaTotal=""
+              etiqueta={etiquetas.tituloBalance}
               vacio={etiquetas.vacio}
+              centro={{ valor: total }}
             />
             <LeyendaGrafico enLista items={serieBalance} />
           </div>
@@ -67,11 +65,16 @@ export function GraficasServicios({
           <CardTitle className="text-sm font-semibold">{etiquetas.tituloRequisitos}</CardTitle>
         </CardHeader>
         <CardContent>
-          <GraficaBarras
+          <GraficoBarras
             datos={serieRequisitos}
-            unidad="porcentaje"
-            dominio={[0, 100]}
+            claveX="nombre"
+            series={[{ clave: "valor", nombre: etiquetas.tituloRequisitos }]}
+            etiqueta={etiquetas.tituloRequisitos}
             vacio={etiquetas.vacio}
+            orientacion="filas"
+            dominio={[0, 100]}
+            formato={(n) => `${n}%`}
+            colorFila={(_f, i) => serieRequisitos[i]?.color ?? ""}
           />
         </CardContent>
       </Card>

@@ -25,6 +25,7 @@ import {
   enlaceYCodigoParaEstablecerClave,
   reiniciarContrasena,
 } from "@/lib/supabase/admin";
+import { borrarAvatar } from "@/lib/supabase/almacen";
 import { encolarCorreo } from "@/server/compartidos/notificaciones";
 
 /**
@@ -684,6 +685,24 @@ export async function eliminarCuenta(
   const regla = await reglaDeAsignacion(admin.rolReal, id, { tipo: "borrar" });
   if (regla.error) return { estado: regla.error };
 
+  // Evitar borrado silencioso si el usuario tiene vínculos activos o trazabilidad (`SET NULL` / `CASCADE`).
+  const vinculos = await consultarUna<{ total: number }>(
+    `SELECT (
+       (SELECT count(*)::int FROM estudiante WHERE usuario_id = $1)
+       + (SELECT count(*)::int FROM materia_360 WHERE docente_id = $1)
+       + (SELECT count(*)::int FROM materia WHERE profesor_usuario_id = $1)
+       + (SELECT count(*)::int FROM curso WHERE docente_usuario_id = $1)
+       + (SELECT count(*)::int FROM habitudes_visita_evidencia WHERE facilitador_id = $1)
+       + (SELECT count(*)::int FROM habitudes_liceo_profesor WHERE profesor_id = $1)
+       + (SELECT count(*)::int FROM habitudes_recurso WHERE subido_por_id = $1)
+       + (SELECT count(*)::int FROM tarea_asignado WHERE usuario_id = $1)
+       + (SELECT count(*)::int FROM reunion_participante WHERE usuario_id = $1)
+       + (SELECT count(*)::int FROM audit_log WHERE usuario_id = $1)
+     ) AS total`,
+    [id],
+  );
+  if ((vinculos?.total ?? 0) > 0) return { estado: "tiene_historial" };
+
   try {
     const eliminada = await enTransaccion(async (cliente) => {
       const res = await cliente.query<{
@@ -691,10 +710,11 @@ export async function eliminarCuenta(
         auth_user_id: string | null;
         email: string;
         nombre: string;
+        foto_url: string | null;
       }>(
         `DELETE FROM usuario
           WHERE id = $1
-      RETURNING id, auth_user_id, email::text AS email, nombre`,
+      RETURNING id, auth_user_id, email::text AS email, nombre, foto_url`,
         [id],
       );
 
@@ -712,6 +732,8 @@ export async function eliminarCuenta(
     });
 
     if (!eliminada) return { estado: "no_encontrada" };
+
+    await borrarAvatar(eliminada.foto_url);
 
     await registrar({
       usuarioId: admin.id,

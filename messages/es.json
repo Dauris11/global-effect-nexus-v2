@@ -1936,7 +1936,8 @@
         "enrollments": "Inscripciones",
         "history": "Historial académico",
         "service": "Servicio y reuniones",
-        "requests": "Solicitudes"
+        "requests": "Solicitudes",
+        "costs": "Costos y pagos"
       }
     },
     "followUp": {
@@ -4092,6 +4093,12 @@
       "categoryHint": "Solo las categorías que tienen algo. Azul lo que entra, negro lo que sale."
     },
     "executiveSummary": "Resumen ejecutivo",
+    "viewBars": "Barras",
+    "viewTrend": "Tendencia",
+    "tasksCount": "Tareas",
+    "progressLabel": "Avance",
+    "gradesCount": "Calificaciones",
+    "avgLabel": "Promedio",
     "moduleReports": "Reportes por módulo",
     "moduleReport": {
       "personal": "Equipo",
@@ -8590,6 +8597,9 @@
     },
     "schools": {
       "school": "Liceo",
+      "schoolPlural": "Liceos",
+      "coverageTitle": "Cobertura de visitas por liceo",
+      "coverageHint": "Estado de los liceos asignados según la fecha de la última visita.",
       "lastVisit": "Última visita",
       "status": "Estado",
       "states": {
@@ -8600,6 +8610,10 @@
     },
     "team": {
       "teacher": "Profesor",
+      "teachersTotal": "Profesores",
+      "studentsInSchools": "Estudiantes en liceos",
+      "chartTitle": "Visitas del mes por profesor",
+      "chartHint": "Comparativa de visitas registradas durante el mes en curso y asignaciones activas.",
       "schools": "Liceos",
       "monthVisits": "Visitas del mes",
       "lastVisit": "Última visita",
@@ -8612,6 +8626,10 @@
       "empty": "Aún no hay visitas registradas.",
       "byMonth": "Impacto por mes",
       "bySchool": "Impacto por liceo",
+      "bySchoolHint": "Liceos ordenados por volumen de estudiantes impactados y visitas.",
+      "avgPerVisit": "Promedio est. / visita",
+      "viewBars": "Barras",
+      "viewTrend": "Tendencia",
       "school": "Liceo"
     },
     "type_pptx": "PPTX",

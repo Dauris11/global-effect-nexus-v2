@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { FormularioVisita } from "@/components/habitudes/formulario-visita";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
@@ -35,11 +36,11 @@ export default async function PaginaRegistrarVisita({
   ]);
 
   return (
-    <div className="animate-entrada mx-auto max-w-xl space-y-6">
+    <PageContainer className="max-w-2xl space-y-6">
       <PageHeader title={t("tabLogVisit")} />
       <NextIntlClientProvider messages={mensajes}>
         <FormularioVisita liceos={liceos} hoy={claveDia()} />
       </NextIntlClientProvider>
-    </div>
+    </PageContainer>
   );
 }

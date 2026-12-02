@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
+import { Building2, CalendarCheck, UsersRound } from "lucide-react";
+import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
+import { GraficoVisitasEquipo } from "@/components/habitudes/graficos-director";
 import { ListaEquipo } from "@/components/habitudes/lista-equipo";
 import { PanelDirectorHabitudes } from "@/components/habitudes/panel-director-habitudes";
+import { StatCard } from "@/components/ui/stat-card";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
+import { claveMes } from "@/lib/fechas";
 import {
   listarDocentesYEstudiantesParaAsignacion,
   listarLiceosHabitudes,
@@ -22,7 +29,7 @@ export async function generateMetadata({
   return { title: t("team") };
 }
 
-/** Director: profesores con sus visitas del mes y el centro de asignaciones a liceos. */
+/** Director: profesores con sus visitas del mes, gráfico de actividad y asignaciones a liceos. */
 export default async function PaginaEquipoHabitudes({
   params,
 }: {
@@ -30,24 +37,48 @@ export default async function PaginaEquipoHabitudes({
 }) {
   const { locale } = await params;
   await requerirPermiso("habitudes.supervisar");
-  const [t, profesores, liceos, asignacion] = await Promise.all([
+  const [t, tt, profesores, liceos, asignacion, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "nav" }),
+    getTranslations({ locale, namespace: "habitudes.team" }),
     monitoreoProfesoresHabitudes(),
     listarLiceosHabitudes(),
     listarDocentesYEstudiantesParaAsignacion(),
+    mensajesCliente(["habitudes"]),
   ]);
 
+  const visitasMes = profesores.reduce((s, p) => s + p.visitasMes, 0);
+  const estudiantesAsignados = liceos.reduce((s, l) => s + (l.totalEstudiantes ?? 0), 0);
+
   return (
-    <div className="animate-entrada space-y-8">
-      <PageHeader title={t("team")} />
+    <PageContainer className="space-y-6">
+      <PageHeader title={t("team")} subtitle={tt("chartHint")} />
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <StatCard valor={profesores.length} etiqueta={tt("teachersTotal")} icono={UsersRound} />
+        <StatCard
+          valor={visitasMes}
+          etiqueta={tt("monthVisits", { mes: claveMes() })}
+          icono={CalendarCheck}
+          acento
+        />
+        <StatCard valor={estudiantesAsignados} etiqueta={tt("studentsInSchools")} icono={Building2} />
+      </div>
+
+      <NextIntlClientProvider messages={mensajes}>
+        <GraficoVisitasEquipo profesores={profesores} />
+      </NextIntlClientProvider>
+
       <ListaEquipo profesores={profesores} idioma={locale === "en" ? "en" : "es"} />
-      <PanelDirectorHabitudes
-        liceos={liceos}
-        profesores={profesores}
-        docentesDisponibles={asignacion.docentes}
-        estudiantesDisponibles={asignacion.estudiantes}
-        parte="asignaciones"
-      />
-    </div>
+
+      <NextIntlClientProvider messages={mensajes}>
+        <PanelDirectorHabitudes
+          liceos={liceos}
+          profesores={profesores}
+          docentesDisponibles={asignacion.docentes}
+          estudiantesDisponibles={asignacion.estudiantes}
+          parte="asignaciones"
+        />
+      </NextIntlClientProvider>
+    </PageContainer>
   );
 }

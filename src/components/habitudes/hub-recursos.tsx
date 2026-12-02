@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/app/empty-state";
 import { tipoDeRecurso, seAbreEnNavegador, VISUAL_TIPO } from "@/lib/recurso-tipo";
 import { CLASES_TOKEN } from "@/lib/status-map";
 import { Button } from "@/components/ui/button";
@@ -150,65 +150,91 @@ export function HubRecursos({
     });
   };
 
+  const categorias = [
+    { id: "todas", etiqueta: t("catAll"), conteo: recursos.length },
+    {
+      id: "diapositiva",
+      etiqueta: t("catSlides"),
+      conteo: recursos.filter((r) => r.categoria === "diapositiva").length,
+    },
+    {
+      id: "guia_facilitador",
+      etiqueta: t("catGuides"),
+      conteo: recursos.filter((r) => r.categoria === "guia_facilitador").length,
+    },
+    {
+      id: "dinamica_taller",
+      etiqueta: t("catWorkshops"),
+      conteo: recursos.filter((r) => r.categoria === "dinamica_taller").length,
+    },
+    {
+      id: "infografia_didactica",
+      etiqueta: t("catInfographics"),
+      conteo: recursos.filter((r) => r.categoria === "infografia_didactica").length,
+    },
+    {
+      id: "evaluacion",
+      etiqueta: t("catEvaluations"),
+      conteo: recursos.filter((r) => r.categoria === "evaluacion").length,
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Barra superior de búsqueda, filtros y acción */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-tinta/40" />
-          <Input
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            placeholder={t("searchPlaceholder")}
-            className="pl-10 h-11"
-          />
-        </div>
+      {/* Barra unificada de búsqueda, filtros por categoría y publicación */}
+      <Card className="border-linea bg-card p-3.5">
+        <div className="space-y-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1">
+              <Search className="text-tinta-3 pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2" />
+              <Input
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                placeholder={t("searchPlaceholder")}
+                className="h-10 pl-10"
+              />
+            </div>
 
-        {puedeSubir && (
-          <Button size="lg"
-            onClick={() => setModalSubirAbierto(true)}
-            className="gap-2"
-          >
-            <Plus className="size-4" />
-            <span>{t("uploadResourceButton")}</span>
-          </Button>
-        )}
-      </div>
-
-      {/* Chips de Categorías */}
-      <div className="flex flex-wrap gap-2 overflow-x-auto pb-1">
-        {[
-          { id: "todas", etiqueta: t("catAll") },
-          { id: "diapositiva", etiqueta: t("catSlides") },
-          { id: "guia_facilitador", etiqueta: t("catGuides") },
-          { id: "dinamica_taller", etiqueta: t("catWorkshops") },
-          { id: "infografia_didactica", etiqueta: t("catInfographics") },
-          { id: "evaluacion", etiqueta: t("catEvaluations") },
-        ].map((cat) => (
-          <button
-            key={cat.id}
-            type="button"
-            onClick={() => setCategoriaFiltro(cat.id)}
-            className={cn(
-              "inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-95",
-              categoriaFiltro === cat.id
-                ? "bg-marca-600 text-white shadow-xs"
-                : "border border-linea-fuerte bg-card text-tinta-2 hover:bg-muted/60",
+            {puedeSubir && (
+              <Button onClick={() => setModalSubirAbierto(true)} className="gap-2">
+                <Plus className="size-4" />
+                <span>{t("uploadResourceButton")}</span>
+              </Button>
             )}
-          >
-            {cat.etiqueta}
-          </button>
-        ))}
-      </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 overflow-x-auto pb-0.5">
+            {categorias.map((cat) => {
+              const activa = categoriaFiltro === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setCategoriaFiltro(cat.id)}
+                  className={cn(
+                    "inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    activa
+                      ? "border-marca-500 bg-marca-50 text-marca-700"
+                      : "border-linea bg-background text-tinta-2 hover:bg-muted hover:text-tinta",
+                  )}
+                >
+                  <span>{cat.etiqueta}</span>
+                  <span className="text-meta tabular-nums">{cat.conteo}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </Card>
 
       {/* Rejilla de Recursos Pedagógicos */}
       {recursosFiltrados.length === 0 ? (
-        <Card className="border-dashed border-2 py-12 text-center">
-          <CardContent className="space-y-2">
-            <Presentation className="mx-auto size-8 text-tinta/30" />
-            <p className="font-semibold text-tinta">{t("emptyResourcesTitle")}</p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={Presentation}
+          title={t("emptyResourcesTitle")}
+          description={t("emptyResourcesSubtitle")}
+          readOnly
+        />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {recursosFiltrados.map((rec) => {
@@ -218,7 +244,7 @@ export function HubRecursos({
             return (
               <Card
                 key={rec.id}
-                className="flex flex-col justify-between overflow-hidden border-linea-fuerte bg-card p-0 shadow-xs transition-shadow hover:shadow-md"
+                className="flex flex-col justify-between overflow-hidden border-linea bg-card p-0 shadow-xs transition-shadow hover:shadow-md"
               >
                 {/* Portada: lo primero que se ve, para reconocer el material sin abrirlo. */}
                 <button

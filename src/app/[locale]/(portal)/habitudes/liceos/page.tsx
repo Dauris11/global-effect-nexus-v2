@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import { Building2, CheckCircle2, Clock, Sparkles } from "lucide-react";
+import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
+import { GraficoCoberturaLiceos } from "@/components/habitudes/graficos-director";
 import { ListaLiceos } from "@/components/habitudes/lista-liceos";
 import { PanelDirectorHabitudes } from "@/components/habitudes/panel-director-habitudes";
+import { StatCard } from "@/components/ui/stat-card";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
+import { claveDia } from "@/lib/fechas";
+import { estadoDeLiceo } from "@/lib/habitudes-estado";
 import { listarLiceosHabitudes } from "@/server/habitudes/consultas";
 
 export async function generateMetadata({
@@ -18,7 +26,7 @@ export async function generateMetadata({
   return { title: t("schools") };
 }
 
-/** Director: liceos con su última visita y estado, y el mapa de la red. */
+/** Director: cobertura de visitas, estado de liceos y mapa de la red en La Vega. */
 export default async function PaginaLiceosHabitudes({
   params,
 }: {
@@ -26,13 +34,45 @@ export default async function PaginaLiceosHabitudes({
 }) {
   const { locale } = await params;
   await requerirPermiso("habitudes.supervisar");
-  const [t, liceos] = await Promise.all([getTranslations({ locale, namespace: "nav" }), listarLiceosHabitudes()]);
+  const [t, ts, liceos, mensajes] = await Promise.all([
+    getTranslations({ locale, namespace: "nav" }),
+    getTranslations({ locale, namespace: "habitudes.schools" }),
+    listarLiceosHabitudes(),
+    mensajesCliente(["habitudes"]),
+  ]);
+
+  const hoy = claveDia();
+  const estados = liceos.map((l) => estadoDeLiceo(l.ultimaVisita ?? null, hoy));
+  const alDia = estados.filter((e) => e === "activa").length;
+  const porVencer = estados.filter((e) => e === "por_vencer").length;
+  const pendientes = estados.filter((e) => e === "pendiente").length;
 
   return (
-    <div className="animate-entrada space-y-8">
-      <PageHeader title={t("schools")} />
+    <PageContainer className="space-y-6">
+      <PageHeader title={t("schools")} subtitle={ts("coverageHint")} />
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard valor={liceos.length} etiqueta={ts("schoolPlural")} icono={Building2} />
+        <StatCard valor={alDia} etiqueta={ts("states.activa")} icono={CheckCircle2} acento />
+        <StatCard valor={porVencer} etiqueta={ts("states.por_vencer")} icono={Clock} />
+        <StatCard valor={pendientes} etiqueta={ts("states.pendiente")} icono={Sparkles} />
+      </div>
+
+      <NextIntlClientProvider messages={mensajes}>
+        <GraficoCoberturaLiceos alDia={alDia} porVencer={porVencer} pendientes={pendientes} />
+      </NextIntlClientProvider>
+
       <ListaLiceos liceos={liceos} idioma={locale === "en" ? "en" : "es"} />
-      <PanelDirectorHabitudes liceos={liceos} profesores={[]} docentesDisponibles={[]} estudiantesDisponibles={[]} parte="liceos" />
-    </div>
+
+      <NextIntlClientProvider messages={mensajes}>
+        <PanelDirectorHabitudes
+          liceos={liceos}
+          profesores={[]}
+          docentesDisponibles={[]}
+          estudiantesDisponibles={[]}
+          parte="liceos"
+        />
+      </NextIntlClientProvider>
+    </PageContainer>
   );
 }

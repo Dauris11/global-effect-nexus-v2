@@ -20,8 +20,8 @@ import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
 import { armarCorreoBienvenida, origenDelSitio, urlConIdioma, urlLogoCorreo } from "@/lib/correos-plantillas";
-import { crearIdentidad, enlaceYCodigoParaEstablecerClave } from "@/lib/supabase/admin";
-import { borrarDocumento, subirAvatar } from "@/lib/supabase/almacen";
+import { crearIdentidad, eliminarIdentidad, enlaceYCodigoParaEstablecerClave } from "@/lib/supabase/admin";
+import { borrarAvatar, borrarDocumento, subirAvatar } from "@/lib/supabase/almacen";
 import { encolarCorreo, notificarUsuario } from "@/server/compartidos/notificaciones";
 import { estaEnLaVega } from "@/lib/la-vega-geografia";
 import { claveDia } from "@/lib/fechas";
@@ -687,12 +687,13 @@ export async function crearExpediente(
   redirigir(`/expedientes/${creado.id}`, await getLocale());
 }
 
-/** Las cuatro categorías que se avisan cuando el expediente tiene historial. */
+/** Las cinco categorías que se avisan cuando el expediente tiene historial o costos. */
 const DEP_CLAVES = [
   "enrollments",
   "history",
   "requests",
   "service",
+  "costs",
 ] as const;
 
 export type DepClave = (typeof DEP_CLAVES)[number];
@@ -738,8 +739,8 @@ export async function eliminarExpediente(
   const id = String(datos.get("id") ?? "");
   if (!esUuid(id)) return { estado: "invalido" };
 
-  const fila = await consultarUna<{ nombre: string }>(
-    `SELECT nombre FROM estudiante WHERE id = $1`,
+  const fila = await consultarUna<{ nombre: string; usuario_id: string | null }>(
+    `SELECT nombre, usuario_id FROM estudiante WHERE id = $1`,
     [id],
   );
 
@@ -747,11 +748,23 @@ export async function eliminarExpediente(
 
   const conteo = await consultarUna<Record<DepClave, string>>(
     `SELECT
-       (SELECT count(*) FROM inscripcion WHERE estudiante_id = $1)
-         + (SELECT count(*) FROM inscripcion_360 WHERE estudiante_id = $1) AS enrollments,
-       (SELECT count(*) FROM historial_calificacion WHERE estudiante_id = $1) AS history,
+       ((SELECT count(*) FROM inscripcion WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM inscripcion_360 WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM entrega_estudiante WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM habitudes_liceo_estudiante WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM transporte_inscripcion_recurrente WHERE estudiante_id = $1)) AS enrollments,
+       ((SELECT count(*) FROM historial_calificacion WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM resultado_materia WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM record_liceo WHERE estudiante_id = $1)) AS history,
        (SELECT count(*) FROM solicitud WHERE estudiante_id = $1) AS requests,
-       (SELECT count(*) FROM registro_servicio WHERE estudiante_id = $1) AS service`,
+       ((SELECT count(*) FROM registro_servicio WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM reunion_participante WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM reunion WHERE estudiante_id = $1)) AS service,
+       ((SELECT count(*) FROM estudiante_material_costo WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM estudiante_transporte_costo WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM contabilidad.factura_proveedor WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM contabilidad.orden_compra_linea WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM public.rendicion_gasto WHERE estudiante_id = $1)) AS costs`,
     [id],
   );
 
@@ -765,29 +778,83 @@ export async function eliminarExpediente(
     return { estado: "en_uso", deps };
   }
 
-  let borrado: { id: string } | null;
   // Las filas de `archivo_academico` se van con el expediente (CASCADE), pero los
   // PDF viven en el bucket: se anotan antes para borrarlos después.
   const rutasPdf = (
     await consultar<{ ruta: string }>(`SELECT ruta FROM archivo_academico WHERE estudiante_id = $1`, [id])
   ).map((f) => f.ruta);
 
+  let resultadoBorrado: { borrado: boolean; avatarRuta: string | null };
   try {
-    // El propio expediente sí se lleva sus cinco perfiles y sus familiares
-    // detrás (`ON DELETE CASCADE` en la migración 0005): eso es la ficha
-    // misma, no "otro módulo", así que no entra en la comprobación de arriba.
-    borrado = await consultarUna<{ id: string }>(
-      `DELETE FROM estudiante WHERE id = $1 RETURNING id`,
-      [id],
-    );
+    resultadoBorrado = await enTransaccion(async (cliente) => {
+      // El propio expediente sí se lleva sus cinco perfiles y sus familiares (`ON DELETE CASCADE`).
+      const del = await cliente.query<{ id: string }>(
+        `DELETE FROM estudiante WHERE id = $1 RETURNING id`,
+        [id],
+      );
+      if (!del.rows[0]) return { borrado: false, avatarRuta: null };
+
+      let avatarRuta: string | null = null;
+      // Limpiar cuenta portal vinculada (solo si es rol `estudiante`) para no dejar cuentas activas huérfanas.
+      if (fila.usuario_id) {
+        await cliente.query(`SAVEPOINT sp_usuario_est`);
+        try {
+          const usr = await cliente.query<{
+            id: string;
+            auth_user_id: string | null;
+            foto_url: string | null;
+          }>(
+            `DELETE FROM usuario
+              WHERE id = $1
+                AND rol_id = (SELECT id FROM rol WHERE nombre = 'estudiante')
+          RETURNING id, auth_user_id, foto_url`,
+            [fila.usuario_id],
+          );
+          const u = usr.rows[0];
+          if (u) {
+            avatarRuta = u.foto_url;
+            if (u.auth_user_id) {
+              const authOk = await eliminarIdentidad(u.auth_user_id);
+              if (!authOk) throw new Error("auth_delete_failed");
+            }
+          }
+          await cliente.query(`RELEASE SAVEPOINT sp_usuario_est`);
+        } catch (errUsuario) {
+          const pgCode =
+            typeof errUsuario === "object" && errUsuario !== null && "code" in errUsuario
+              ? String((errUsuario as { code: unknown }).code)
+              : "";
+          await cliente.query(`ROLLBACK TO SAVEPOINT sp_usuario_est`);
+          if (pgCode === "23503") {
+            // Si la cuenta estudiantil dejó historial propio, se bloquea su acceso en vez de dejarla activa huérfana.
+            await cliente.query(
+              `UPDATE usuario
+                  SET activo = FALSE
+                WHERE id = $1
+                  AND rol_id = (SELECT id FROM rol WHERE nombre = 'estudiante')`,
+              [fila.usuario_id],
+            );
+          } else {
+            throw errUsuario;
+          }
+        }
+      }
+
+      return { borrado: true, avatarRuta };
+    });
   } catch (error) {
+    const pgCode = typeof error === "object" && error !== null && "code" in error ? String((error as { code: unknown }).code) : "";
+    if (pgCode === "23503") return { estado: "en_uso", deps };
     console.error("[expedientes] no se pudo eliminar:", error);
     return { estado: "error" };
   }
 
-  if (!borrado) return { estado: "no_encontrado" };
+  if (!resultadoBorrado.borrado) return { estado: "no_encontrado" };
 
-  await Promise.all(rutasPdf.map((ruta) => borrarDocumento(ruta)));
+  await Promise.all([
+    ...rutasPdf.map((ruta) => borrarDocumento(ruta)),
+    borrarAvatar(resultadoBorrado.avatarRuta),
+  ]);
 
   await registrar({
     usuarioId: usuario.id,
@@ -798,6 +865,7 @@ export async function eliminarExpediente(
   });
 
   revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/configuracion/personal", "page");
 
   redirigir("/expedientes", await getLocale());
 }

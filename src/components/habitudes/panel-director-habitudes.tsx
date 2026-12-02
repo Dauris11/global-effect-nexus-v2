@@ -3,28 +3,17 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import {
-  AlertCircle,
   Building2,
-  Calendar,
-  CheckCircle2,
-  GraduationCap,
-  MapPin,
-  Plus,
-  School,
-  ShieldCheck,
-  Sparkles,
-  UserCheck,
   UserPlus,
-  Users,
 } from "lucide-react";
 
 import { UbicarLiceo } from "@/components/habitudes/ubicar-liceo";
 import { MapaLaVega, type LiceoMapaItem } from "@/components/mapa/mapa-la-vega";
-import { Badge } from "@/components/ui/badge";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { HabitudesLiceo, ProfesorMonitoreoItem, TandaLiceo } from "@/lib/habitudes";
-import { buscarMunicipio, MUNICIPIOS_LA_VEGA } from "@/lib/la-vega-geografia";
+import { buscarMunicipio } from "@/lib/la-vega-geografia";
 import {
   asignarEstudianteLiceoAction,
   asignarProfesorLiceoAction,
@@ -165,58 +154,45 @@ export function PanelDirectorHabitudes({
 
       {/* 3. CENTRO DE ASIGNACIONES (PROFESORES Y ESTUDIANTES A LICEOS) */}
       {parte === "asignaciones" && (
-      <div className="bg-card p-6 rounded-card border border-linea shadow-card space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-linea">
-          <div>
-            <h3 className="text-sm font-bold text-tinta flex items-center gap-2">
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <CardTitle className="flex items-center gap-2 text-base">
               <UserPlus className="size-4 text-marca-500" />
               {tDir("asignacionesTitulo")}
-            </h3>
-          </div>
+            </CardTitle>
 
-          <div className="flex rounded-control bg-muted p-1 text-xs">
-            <button
-              type="button"
-              onClick={() => setTabAccion("profesor")}
-              className={`px-3 py-1.5 rounded-control font-medium transition-all cursor-pointer ${
-                tabAccion === "profesor"
-                  ? "bg-card text-marca-700 shadow-card"
-                  : "text-tinta-2"
-              }`}
-            >
-              {tDir("tabProfesor")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setTabAccion("estudiante")}
-              className={`px-3 py-1.5 rounded-control font-medium transition-all cursor-pointer ${
-                tabAccion === "estudiante"
-                  ? "bg-card text-marca-700 shadow-card"
-                  : "text-tinta-2"
-              }`}
-            >
-              {tDir("tabEstudiante")}
-            </button>
+            <div className="inline-flex rounded-full border border-linea bg-muted p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setTabAccion("profesor")}
+                className={`cursor-pointer rounded-full px-3 py-1 font-medium transition-colors ${
+                  tabAccion === "profesor"
+                    ? "bg-card text-tinta shadow-card"
+                    : "text-tinta-2 hover:text-tinta"
+                }`}
+              >
+                {tDir("tabProfesor")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTabAccion("estudiante")}
+                className={`cursor-pointer rounded-full px-3 py-1 font-medium transition-colors ${
+                  tabAccion === "estudiante"
+                    ? "bg-card text-tinta shadow-card"
+                    : "text-tinta-2 hover:text-tinta"
+                }`}
+              >
+                {tDir("tabEstudiante")}
+              </button>
+            </div>
           </div>
-        </div>
-
+        </CardHeader>
+        <CardContent className="space-y-5">
         {mensaje && (
-          <div
-            role="status"
-            // Un aviso no es el estado de una entidad: no lleva semáforo.
-            className={`p-3 rounded-control text-xs flex items-center gap-2 ${
-              mensaje.tipo === "exito"
-                ? "bg-marca-50 text-marca-700"
-                : "bg-tinta text-background"
-            }`}
-          >
-            {mensaje.tipo === "exito" ? (
-              <CheckCircle2 className="size-4 shrink-0" />
-            ) : (
-              <AlertCircle className="size-4 shrink-0" />
-            )}
-            <span>{mensaje.texto}</span>
-          </div>
+          <Alert variant={mensaje.tipo === "exito" ? "info" : "danger"}>
+            {mensaje.texto}
+          </Alert>
         )}
 
         {/* Formulario 1: Asignar Profesor */}
@@ -345,7 +321,8 @@ export function PanelDirectorHabitudes({
             </div>
           </form>
         )}
-      </div>
+        </CardContent>
+      </Card>
       )}
     </div>
   );

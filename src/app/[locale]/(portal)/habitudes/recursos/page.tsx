@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { HubRecursos } from "@/components/habitudes/hub-recursos";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { listarRecursosHabitudes } from "@/server/habitudes/consultas";
@@ -18,7 +21,7 @@ export async function generateMetadata({
   return { title: t("tabResources") };
 }
 
-/** Biblioteca de recursos: buscador, chips por tipo y tarjetas con su miniatura. */
+/** Hub de Recursos de Habitudes: buscador, filtros por categoría y vista previa de materiales. */
 export default async function PaginaRecursosHabitudes({
   params,
 }: {
@@ -26,15 +29,21 @@ export default async function PaginaRecursosHabitudes({
 }) {
   const { locale } = await params;
   const usuario = await requerirPermiso("habitudes.recursos.leer");
-  const [t, recursos] = await Promise.all([
+  const [t, recursos, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes" }),
     listarRecursosHabitudes(),
+    mensajesCliente(["habitudes"]),
   ]);
 
   return (
-    <div className="animate-entrada space-y-6">
-      <PageHeader title={t("tabResources")} />
-      <HubRecursos recursosIniciales={recursos} puedeSubir={usuarioTienePermiso(usuario, "habitudes.recursos.subir")} />
-    </div>
+    <PageContainer className="space-y-6">
+      <PageHeader title={t("tabResources")} subtitle={t("pageSubtitle")} />
+      <NextIntlClientProvider messages={mensajes}>
+        <HubRecursos
+          recursosIniciales={recursos}
+          puedeSubir={usuarioTienePermiso(usuario, "habitudes.recursos.subir")}
+        />
+      </NextIntlClientProvider>
+    </PageContainer>
   );
 }

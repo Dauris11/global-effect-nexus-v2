@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { GaleriaEvidencias } from "@/components/habitudes/galeria-evidencias";
 import { requerirPermiso } from "@/lib/auth";
@@ -33,13 +34,13 @@ export default async function PaginaEvidenciasHabitudes({
   ]);
 
   return (
-    <div className="animate-entrada space-y-6">
+    <PageContainer className="space-y-6">
       <PageHeader title={t("tabEvidences")} />
       <GaleriaEvidencias
         visitasIniciales={visitas}
         liceos={liceos}
         puedeAuditar={usuarioTienePermiso(usuario, "habitudes.evidencias.auditar")}
       />
-    </div>
+    </PageContainer>
   );
 }

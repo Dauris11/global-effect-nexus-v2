@@ -13,10 +13,11 @@ import {
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageContainer } from "@/components/app/page-container";
+import { PageHeader } from "@/components/app/page-header";
 import { PanelDonantes } from "@/components/ejecutivo/panel-donantes";
 import { PanelIATokens } from "@/components/ejecutivo/panel-ia-tokens";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { GraficoAnillo, GraficoBarras, LeyendaGrafico } from "@/components/ui/grafico";
 import { StatCard } from "@/components/ui/stat-card";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
@@ -82,8 +83,8 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
   const nota = d.indicePromedio === null ? "—" : d.indicePromedio.toFixed(2);
 
   return (
-    <div className="animate-entrada space-y-6 md:space-y-8">
-      <EncabezadoPagina titulo={t("title")} />
+    <PageContainer className="space-y-6 md:space-y-8">
+      <PageHeader title={t("title")} />
 
       <section aria-label={t("sections.scholars")} className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
         <Link href="/expedientes" className={ENLACE}>
@@ -200,6 +201,6 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
           desglose={desgloseIA}
         />
       </NextIntlClientProvider>
-    </div>
+    </PageContainer>
   );
 }

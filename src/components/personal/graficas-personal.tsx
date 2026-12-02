@@ -1,9 +1,7 @@
 "use client";
 
-import { GraficaAnillo, GraficaBarras } from "@/components/dashboard/graficas";
-import { LeyendaGrafico } from "@/components/ui/grafico";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AZUL, AZUL_OSCURO, AZUL_SUAVE, NEUTRO } from "@/lib/paleta";
+import { GraficoAnillo, GraficoBarras, LeyendaGrafico, TONO } from "@/components/ui/grafico";
 
 export type SeriePersonalItem = {
   nombre: string;
@@ -32,9 +30,9 @@ export function GraficasPersonal({
   };
 }) {
   const serieCuentas = [
-    { nombre: etiquetas.conAcceso, valor: cuentas.conAcceso, color: AZUL },
-    { nombre: etiquetas.sinAcceso, valor: cuentas.sinAcceso, color: AZUL_SUAVE },
-    { nombre: etiquetas.inactivas, valor: cuentas.inactivas, color: NEUTRO },
+    { nombre: etiquetas.conAcceso, valor: cuentas.conAcceso, color: TONO.base },
+    { nombre: etiquetas.sinAcceso, valor: cuentas.sinAcceso, color: TONO.suave },
+    { nombre: etiquetas.inactivas, valor: cuentas.inactivas, color: TONO.neutro },
   ];
 
   const serieRoles = roles
@@ -43,7 +41,7 @@ export function GraficasPersonal({
     .map((r, idx) => ({
       nombre: r.nombre,
       valor: r.valor,
-      color: idx === 0 ? AZUL_OSCURO : AZUL,
+      color: idx === 0 ? TONO.oscuro : TONO.base,
     }));
 
   return (
@@ -54,11 +52,11 @@ export function GraficasPersonal({
         </CardHeader>
         <CardContent>
           <div className="grid items-center gap-3 sm:grid-cols-2">
-            <GraficaAnillo
+            <GraficoAnillo
               datos={serieCuentas}
-              total={cuentas.total}
-              etiquetaTotal=""
+              etiqueta={etiquetas.tituloCuentas}
               vacio={etiquetas.vacio}
+              centro={{ valor: cuentas.total }}
             />
             <LeyendaGrafico enLista items={serieCuentas} />
           </div>
@@ -70,7 +68,15 @@ export function GraficasPersonal({
           <CardTitle className="text-sm font-semibold">{etiquetas.tituloRoles}</CardTitle>
         </CardHeader>
         <CardContent>
-          <GraficaBarras datos={serieRoles} vacio={etiquetas.vacio} />
+          <GraficoBarras
+            datos={serieRoles}
+            claveX="nombre"
+            series={[{ clave: "valor", nombre: etiquetas.tituloRoles, color: TONO.base }]}
+            etiqueta={etiquetas.tituloRoles}
+            vacio={etiquetas.vacio}
+            orientacion="filas"
+            colorFila={(_f, i) => serieRoles[i]?.color ?? ""}
+          />
         </CardContent>
       </Card>
     </div>

@@ -238,23 +238,35 @@ export async function enlaceDeDocumento(
  * error dejaría al usuario creyendo que el material sigue ahí; se anota en el
  * servidor y se sigue.
  */
-export async function borrarDocumento(ruta: string | null): Promise<void> {
+async function borrarObjeto(bucket: string, ruta: string | null): Promise<void> {
   if (!ruta) return;
 
   try {
     const { url, secreto } = credenciales();
 
-    const res = await fetch(`${url}/storage/v1/object/${DOCUMENTOS}/${ruta}`, {
+    const res = await fetch(`${url}/storage/v1/object/${bucket}/${ruta}`, {
       method: "DELETE",
       headers: { apikey: secreto, Authorization: `Bearer ${secreto}` },
     });
 
     if (!res.ok) {
-      console.error("[almacen] no se pudo borrar el archivo:", res.status);
+      console.error(`[almacen] no se pudo borrar en ${bucket}:`, res.status);
     }
   } catch (error) {
-    console.error("[almacen] no se pudo borrar el archivo", error);
+    console.error(`[almacen] no se pudo borrar en ${bucket}`, error);
   }
+}
+
+export async function borrarDocumento(ruta: string | null): Promise<void> {
+  await borrarObjeto(DOCUMENTOS, ruta);
+}
+
+/** Elimina la foto de perfil del bucket público `avatares` cuando se borra una cuenta sin historial. */
+export async function borrarAvatar(ruta: string | null): Promise<void> {
+  if (!ruta || ruta.startsWith("http://") || ruta.startsWith("https://") || ruta.startsWith("data:")) {
+    return;
+  }
+  await borrarObjeto(AVATARES, ruta);
 }
 
 /**

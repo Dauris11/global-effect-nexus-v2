@@ -1936,7 +1936,8 @@
         "enrollments": "Enrollments",
         "history": "Academic history",
         "service": "Service and meetings",
-        "requests": "Requests"
+        "requests": "Requests",
+        "costs": "Costs and payments"
       }
     },
     "followUp": {
@@ -4092,6 +4093,12 @@
       "categoryHint": "Only categories that have something. Blue is what comes in, black what goes out."
     },
     "executiveSummary": "Executive summary",
+    "viewBars": "Bars",
+    "viewTrend": "Trend",
+    "tasksCount": "Tasks",
+    "progressLabel": "Progress",
+    "gradesCount": "Grades",
+    "avgLabel": "Average",
     "moduleReports": "Reports by module",
     "moduleReport": {
       "personal": "Team",
@@ -8590,6 +8597,9 @@
     },
     "schools": {
       "school": "School",
+      "schoolPlural": "Schools",
+      "coverageTitle": "Visit coverage by school",
+      "coverageHint": "Status of assigned schools based on their last visit date.",
       "lastVisit": "Last visit",
       "status": "Status",
       "states": {
@@ -8600,6 +8610,10 @@
     },
     "team": {
       "teacher": "Teacher",
+      "teachersTotal": "Teachers",
+      "studentsInSchools": "Students in schools",
+      "chartTitle": "Monthly visits per teacher",
+      "chartHint": "Comparison of visits logged this month and active school assignments.",
       "schools": "Schools",
       "monthVisits": "Visits this month",
       "lastVisit": "Last visit",
@@ -8612,6 +8626,10 @@
       "empty": "No visits logged yet.",
       "byMonth": "Impact by month",
       "bySchool": "Impact by school",
+      "bySchoolHint": "Schools ranked by students reached and total visits.",
+      "avgPerVisit": "Avg. students / visit",
+      "viewBars": "Bars",
+      "viewTrend": "Trend",
       "school": "School"
     },
     "type_pptx": "PPTX",
