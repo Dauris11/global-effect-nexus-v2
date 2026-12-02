@@ -365,7 +365,8 @@
       "closing": "Closing",
       "accountingSettings": "Settings",
       "pasaje": "Transport allowance",
-      "recruitment": "Recruitment"
+      "recruitment": "Recruitment",
+      "payroll": "Payroll"
     },
     "tab": {
       "home": "Home",
@@ -426,7 +427,9 @@
       "tripToday": "Today's trip",
       "expenses": "Expenses",
       "pasaje": "Transport allowance",
-      "recruitment": "Candidates"
+      "recruitment": "Candidates",
+      "payroll": "Payroll",
+      "payrollSettings": "Settings"
     },
     "newFileAction": "New student file",
     "newRequestAction": "New request",
@@ -5752,7 +5755,7 @@
       "presupuesto": "Annual budget, execution and overrun alerts",
       "fondos": "Restricted and unrestricted funds with release",
       "rendicion": "Traceability donation → fund → expenses by donor",
-      "nomina": "Staff payroll, social security TSS calculations, and pay slips",
+      "nomina": "Payroll settings: income tax scale, social security rates and payroll types.",
       "pasaje": "Transport allowance requests and delivery history."
     },
     "impuestos": {
@@ -6981,7 +6984,89 @@
         "fechas": "Dates"
       },
       "asientoTitulo": "Entry that will be generated",
-      "asientoBancoPendiente": "Bank (chosen when paying)"
+      "asientoBancoPendiente": "Bank (chosen when paying)",
+      "config": {
+        "titulo": "Payroll settings",
+        "subtitulo": "Income tax scale, social security rates and payroll types.",
+        "ayudaModulo": "What you save here is what the payroll calculation uses. Payroll accounting transaction codes (NOM_*) are set up in Accounting settings.",
+        "masInformacion": "More information",
+        "guardar": "Save",
+        "guardadoOk": "Payroll settings saved",
+        "soloLectura": "Read only",
+        "isr": {
+          "titulo": "Annual income tax (ISR) scale",
+          "ayuda": "Annual individual income tax brackets. Income within a bracket pays the fixed amount plus the rate on whatever exceeds “Excess over”. Each year has its own scale: fixing one year does not change the others.",
+          "selectorAnio": "Scale year",
+          "vigente": "In force",
+          "desdeFecha": "In force from {fecha}",
+          "colTramo": "Bracket",
+          "colDesde": "From (RD$)",
+          "colHasta": "To (RD$)",
+          "colTasa": "Rate (%)",
+          "colCuota": "Fixed amount (RD$)",
+          "colExcedente": "Excess over (RD$)",
+          "enAdelante": "And above",
+          "agregarTramo": "Add bracket",
+          "quitarTramo": "Remove bracket {n}",
+          "guardarEscala": "Save scale",
+          "crearAnio": "Create {anio} scale",
+          "crearAnioAyuda": "Copies the scale in force on January 1 of that year so you can adjust it (for example, for inflation). The previous scale stops applying on December 31.",
+          "escalaCreadaOk": "{anio} scale created",
+          "sinEscalas": "No income tax scales loaded.",
+          "fuente": "Source: {fuente}"
+        },
+        "tss": {
+          "titulo": "Social security (TSS)",
+          "ayuda": "Employee withholding and employer contribution percentages. An empty field uses the calculation's default value, shown in grey.",
+          "colConcepto": "Item",
+          "colEmpleado": "Employee (%)",
+          "colEmpleador": "Employer (%)",
+          "afp": "AFP · Pension fund",
+          "sfs": "SFS · Family health insurance",
+          "riesgo": "Occupational risk",
+          "infotep": "INFOTEP",
+          "noAplica": "Not applicable",
+          "vigenteDesde": "Effective from",
+          "vigenteDesdeAyuda": "Date from which the rates you change apply. If a rate already started that day it is corrected; otherwise the previous one stops applying on that date.",
+          "guardarTasas": "Save rates",
+          "porDefecto": "Calculation default: {valor} %"
+        },
+        "tipos": {
+          "titulo": "Payroll types",
+          "ayuda": "Payroll types supported by the system and their basic settings. Their calculation comes in the next stage.",
+          "actualizado": "Last change: {nombre} · {fecha}",
+          "normal": "Regular",
+          "pascual": "Christmas bonus",
+          "activo": "Active",
+          "activar": "Enable {tipo} payroll",
+          "frecuencia": "Pay frequency",
+          "frecuencias": {
+            "mensual": "Monthly",
+            "quincenal": "Biweekly"
+          },
+          "mesPago": "Payment month",
+          "diaLimite": "Payment deadline day",
+          "diaLimiteAyuda": "The Labor Code (art. 219) requires payment no later than December 20.",
+          "guardarTipos": "Save types"
+        },
+        "errores": {
+          "no_permitido": "You need the payroll and accounting settings permissions to change this.",
+          "datos_invalidos": "Check the data: some fields are empty or invalid.",
+          "no_encontrado": "The scale was not found. Reload the page.",
+          "anio_existente": "A scale for that year already exists.",
+          "sin_escala_base": "There is no earlier scale to copy for that year.",
+          "fecha_invalida": "The effective date is not valid.",
+          "fecha_en_periodo_cerrado": "The date falls in a closed accounting period: choose a later date.",
+          "periodo_cerrado_en_escala": "That scale was already used in a closed accounting period and cannot be corrected. Create next year's scale.",
+          "sin_tramos": "The scale needs at least one bracket.",
+          "cifra_invalida": "All amounts and rates must be positive numbers (no commas).",
+          "tasa_fuera_de_rango": "Rates go from 0 to 100%.",
+          "hasta_menor": "In each bracket, “To” must be greater than “From”.",
+          "tramos_desordenados": "Each bracket must start where the previous one ends.",
+          "ultimo_abierto": "Only the last bracket is left without “To” (and above); the others need it.",
+          "error": "Could not save. Please try again."
+        }
+      }
     },
     "activosFijos": {
       "antetitulo": "Accounting",

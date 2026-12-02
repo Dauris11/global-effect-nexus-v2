@@ -365,7 +365,8 @@
       "closing": "Cierre",
       "accountingSettings": "Configuración",
       "pasaje": "Pasaje",
-      "recruitment": "Reclutamiento"
+      "recruitment": "Reclutamiento",
+      "payroll": "Nómina"
     },
     "tab": {
       "home": "Inicio",
@@ -426,7 +427,9 @@
       "tripToday": "Viaje de hoy",
       "expenses": "Gastos",
       "pasaje": "Pasaje",
-      "recruitment": "Candidatos"
+      "recruitment": "Candidatos",
+      "payroll": "Nómina",
+      "payrollSettings": "Configuración"
     },
     "newFileAction": "Nuevo expediente",
     "newRequestAction": "Nueva solicitud",
@@ -5752,7 +5755,7 @@
       "presupuesto": "Presupuesto anual, ejecución y alertas de sobregiro",
       "fondos": "Fondos restringidos y no restringidos con liberación",
       "rendicion": "Trazabilidad donación → fondo → gastos por donante",
-      "nomina": "Nómina institucional, cálculo TSS y recibos de pago",
+      "nomina": "Configuración de la nómina: escala del ISR, tasas de la TSS y tipos de nómina.",
       "pasaje": "Solicitudes e historial de pasajes de estudiantes y personal."
     },
     "impuestos": {
@@ -6981,7 +6984,89 @@
         "fechas": "Fechas"
       },
       "asientoTitulo": "Asiento que se generará",
-      "asientoBancoPendiente": "Banco (se elige al pagar)"
+      "asientoBancoPendiente": "Banco (se elige al pagar)",
+      "config": {
+        "titulo": "Configuración de nómina",
+        "subtitulo": "Escala del ISR, tasas de la TSS y tipos de nómina.",
+        "ayudaModulo": "Lo que se guarda aquí es lo que usa el cálculo de nómina. Los códigos de transacción contables de la nómina (NOM_*) se configuran en Configuración contable.",
+        "masInformacion": "Más información",
+        "guardar": "Guardar",
+        "guardadoOk": "Configuración de nómina guardada",
+        "soloLectura": "Solo lectura",
+        "isr": {
+          "titulo": "Escala anual de ISR",
+          "ayuda": "Tramos anuales del ISR de personas físicas. Un ingreso dentro de un tramo paga el monto fijo más la tasa sobre lo que exceda «Excedente desde». Cada año tiene su propia escala: corregir un año no cambia los demás.",
+          "selectorAnio": "Año de la escala",
+          "vigente": "Vigente",
+          "desdeFecha": "Rige desde {fecha}",
+          "colTramo": "Tramo",
+          "colDesde": "Desde (RD$)",
+          "colHasta": "Hasta (RD$)",
+          "colTasa": "Tasa (%)",
+          "colCuota": "Monto fijo (RD$)",
+          "colExcedente": "Excedente desde (RD$)",
+          "enAdelante": "En adelante",
+          "agregarTramo": "Agregar tramo",
+          "quitarTramo": "Quitar tramo {n}",
+          "guardarEscala": "Guardar escala",
+          "crearAnio": "Crear escala {anio}",
+          "crearAnioAyuda": "Copia la escala que rige el 1 de enero de ese año para ajustarla (por ejemplo, por inflación). La escala anterior deja de regir el 31 de diciembre.",
+          "escalaCreadaOk": "Escala {anio} creada",
+          "sinEscalas": "No hay escalas de ISR cargadas.",
+          "fuente": "Fuente: {fuente}"
+        },
+        "tss": {
+          "titulo": "Seguridad social (TSS)",
+          "ayuda": "Porcentajes de retención al empleado y de aporte del empleador. Un campo vacío usa el valor por defecto del cálculo, que se ve en gris.",
+          "colConcepto": "Concepto",
+          "colEmpleado": "Empleado (%)",
+          "colEmpleador": "Empleador (%)",
+          "afp": "AFP · Fondo de pensiones",
+          "sfs": "SFS · Seguro familiar de salud",
+          "riesgo": "Riesgo laboral",
+          "infotep": "INFOTEP",
+          "noAplica": "No aplica",
+          "vigenteDesde": "Vigente desde",
+          "vigenteDesdeAyuda": "Fecha desde la que rigen las tasas que cambies. Si ya había una tasa que empezaba ese día, se corrige; si no, la anterior deja de regir en esa fecha.",
+          "guardarTasas": "Guardar tasas",
+          "porDefecto": "Valor por defecto del cálculo: {valor} %"
+        },
+        "tipos": {
+          "titulo": "Tipos de nómina",
+          "ayuda": "Tipos de nómina que admite el sistema y sus parámetros básicos. El cálculo de cada uno llega en la siguiente etapa.",
+          "actualizado": "Última modificación: {nombre} · {fecha}",
+          "normal": "Normal",
+          "pascual": "Pascual (regalía)",
+          "activo": "Activo",
+          "activar": "Activar nómina {tipo}",
+          "frecuencia": "Frecuencia de pago",
+          "frecuencias": {
+            "mensual": "Mensual",
+            "quincenal": "Quincenal"
+          },
+          "mesPago": "Mes de pago",
+          "diaLimite": "Día límite de pago",
+          "diaLimiteAyuda": "El Código de Trabajo (art. 219) fija el pago a más tardar el 20 de diciembre.",
+          "guardarTipos": "Guardar tipos"
+        },
+        "errores": {
+          "no_permitido": "Necesitas los permisos de nómina y de configuración contable para cambiar esto.",
+          "datos_invalidos": "Revisa los datos: hay campos vacíos o con valores no válidos.",
+          "no_encontrado": "No se encontró la escala. Recarga la página.",
+          "anio_existente": "Ya existe una escala para ese año.",
+          "sin_escala_base": "No hay una escala anterior que copiar para ese año.",
+          "fecha_invalida": "La fecha de vigencia no es válida.",
+          "fecha_en_periodo_cerrado": "La fecha cae en un período contable cerrado: elige una fecha posterior.",
+          "periodo_cerrado_en_escala": "Esa escala ya se usó en un período contable cerrado y no se puede corregir. Crea la escala del año siguiente.",
+          "sin_tramos": "La escala necesita al menos un tramo.",
+          "cifra_invalida": "Todos los montos y tasas deben ser números positivos (sin comas).",
+          "tasa_fuera_de_rango": "Las tasas van de 0 a 100 %.",
+          "hasta_menor": "En cada tramo, «Hasta» debe ser mayor que «Desde».",
+          "tramos_desordenados": "Cada tramo debe empezar donde termina el anterior.",
+          "ultimo_abierto": "Solo el último tramo queda sin «Hasta» (en adelante); los demás lo necesitan.",
+          "error": "No se pudo guardar. Inténtalo de nuevo."
+        }
+      }
     },
     "activosFijos": {
       "antetitulo": "Contabilidad",

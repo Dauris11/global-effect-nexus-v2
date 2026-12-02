@@ -10,6 +10,7 @@ import {
   urlConIdioma,
   type IdiomaCorreo,
 } from "@/lib/correos-plantillas";
+import { TASA_POR_DEFECTO } from "@/lib/contabilidad/nomina-configuracion";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import { contextoDe } from "@/server/contabilidad/sesion";
 import { despacharColaCorreo, encolarCorreo } from "@/server/compartidos/notificaciones";
@@ -238,16 +239,16 @@ export async function crearNomina(input: CrearNominaInput): Promise<{ id: string
       params[p.clave] = p.valor;
     }
 
-    const tasaAfpEmpleado = Number(params["tss.afp.empleado.tasa"] ?? 0.0287);
-    const tasaSfsEmpleado = Number(params["tss.sfs.empleado.tasa"] ?? 0.0304);
+    const tasaAfpEmpleado = Number(params["tss.afp.empleado.tasa"] ?? TASA_POR_DEFECTO["tss.afp.empleado.tasa"]);
+    const tasaSfsEmpleado = Number(params["tss.sfs.empleado.tasa"] ?? TASA_POR_DEFECTO["tss.sfs.empleado.tasa"]);
     const topeAfpMensual = Number(params["tss.afp.tope_mensual"] ?? 464460.0);
     const topeSfsMensual = Number(params["tss.sfs.tope_mensual"] ?? 232230.0);
     const topeSrlMensual = Number(params["tss.srl.tope_mensual"] ?? 92892.0);
 
-    const tasaAfpPatronal = Number(params["tss.afp.empleador.tasa"] ?? 0.071);
-    const tasaSfsPatronal = Number(params["tss.sfs.empleador.tasa"] ?? 0.0709);
-    const tasaSrlPatronal = Number(params["tss.srl.empleador.tasa"] ?? 0.011);
-    const tasaInfotepPatronal = Number(params["tss.infotep.empleador.tasa"] ?? 0.01);
+    const tasaAfpPatronal = Number(params["tss.afp.empleador.tasa"] ?? TASA_POR_DEFECTO["tss.afp.empleador.tasa"]);
+    const tasaSfsPatronal = Number(params["tss.sfs.empleador.tasa"] ?? TASA_POR_DEFECTO["tss.sfs.empleador.tasa"]);
+    const tasaSrlPatronal = Number(params["tss.srl.empleador.tasa"] ?? TASA_POR_DEFECTO["tss.srl.empleador.tasa"]);
+    const tasaInfotepPatronal = Number(params["tss.infotep.empleador.tasa"] ?? TASA_POR_DEFECTO["tss.infotep.empleador.tasa"]);
 
     const escalaIsr = params["isr.escala"]?.tramos ?? [
       { desde: 0, hasta: 416220, tasa: 0, cuota_fija: 0 },

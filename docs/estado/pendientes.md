@@ -5,6 +5,15 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Módulo de Nómina — Etapa #1: Configuración (2 dic 2026)
+
+- [x] Migración `0165_nomina_configuracion.sql` aplicada en Supabase: creada tabla `contabilidad.nomina_tipo` (con bitácora y registros iniciales `normal` y `pascual`) y precargada la escala anual de ISR 2026 en `contabilidad.parametro` (`clave = 'isr.escala'`, `vigente_desde = '2026-01-01'`) con los 4 tramos de referencia (hasta RD$416,220.01 exento; 15% sobre excedente de 416,220.01 hasta 624,329.01; 31,216.00 + 20% sobre excedente de 624,329.01 hasta 867,123.00; 79,776.00 + 25% sobre excedente de 867,123.01), preservando la escala 2027 (Ley 30-26).
+- [x] Nueva pantalla `/contabilidad/nomina/configuracion` accesible desde `/contabilidad/nomina` («Configuración de nómina»):
+  - **Escala anual de ISR:** tabla editable por año con alta/baja de tramos y creación de nuevas vigencias anuales (`guardarEscalaIsrAction`, `crearEscalaIsrAction`).
+  - **Seguridad social y aportes patronales:** AFP y SFS (empleado y empleador), Riesgo laboral e INFOTEP editables con decimales, validación de rangos y fecha de vigencia (`guardarTasasNominaAction`), sincronizados con `contabilidad.parametro` (`tss.*`) y los cálculos de nómina.
+  - **Tipos de nómina:** configuración persistente de `Normal` (activo + frecuencia mensual/quincenal) y `Pascual` (activo + mes de pago + día límite de pago) vía `guardarTiposNominaAction`.
+  - Los códigos de transacción contables (`NOM_*`) permanecen en Configuración de contabilidad (no se duplican aquí).
+
 ## Rediseño de Habitudes: Programas, Materiales y Hub (2 dic 2026)
 
 - [x] **Programas (`/academias/programas`):** migración completa a [`GestionProgramas`](../../src/components/academias/gestion-programas.tsx) y [`programas/page.tsx`](../../src/app/%5Blocale%5D/%28portal%29/academias/programas/page.tsx) con `PageContainer`, `PageHeader` (acción única `Nuevo programa` + enlaces rápidos a Materiales y Hub), `FilterBar` en vivo sin botón Aplicar (chips de estado con conteos y filtro por tipo), tarjetas limpias con `StatusBadge` + `MenuMasAcciones`, `EmptyState` y formulario en `SidePanelForm` (opcionales plegados en *Más detalles*).

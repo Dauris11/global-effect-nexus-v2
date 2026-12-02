@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { Settings } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { Button } from "@/components/ui/button";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { VistaNomina } from "@/components/contabilidad/nomina/vista-nomina";
+import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { listarNominas, listarEmpleados } from "@/server/contabilidad/nomina/consultas";
 import { listarTerceros } from "@/server/contabilidad/terceros/consultas";
 import { listarCentrosCosto } from "@/server/contabilidad/centros-costo/consultas";
@@ -15,8 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PaginaNomina() {
-  await requerirPermiso("contabilidad.leer");
+  const usuario = await requerirPermiso("contabilidad.leer");
   const t = await getTranslations("contab.nomina");
+  const puedeVerConfig = usuarioTienePermiso(usuario, "contabilidad.nomina");
 
   const [nominas, empleados, terceros, centrosCosto, cuentasBanco] = await Promise.all([
     listarNominas(),
@@ -56,6 +61,16 @@ export default async function PaginaNomina() {
     <div className="space-y-6 animate-entrada">
       <EncabezadoPagina
         titulo={t("titulo")}
+        acciones={
+          puedeVerConfig ? (
+            <Button asChild variant="outline" size="md">
+              <Link href="/contabilidad/nomina/configuracion">
+                <Settings className="size-4" />
+                {t("config.titulo")}
+              </Link>
+            </Button>
+          ) : undefined
+        }
       />
 
       <VistaNomina
