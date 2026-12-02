@@ -5,6 +5,13 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Flujo completo de reclutamiento Habitudes → Primer filtro → Administración → Academia → Becado (2 dic 2026)
+
+- [x] Migración `0163_flujo_reclutamiento_habitudes.sql` aplicada en Supabase: trazabilidad en `estudiante` (`reclutado_por`, `liceo_id`, `filtro_habitudes_por`, `filtro_habitudes_en`, `validado_admin_por`, `validado_admin_en`, `academia_id`).
+- [x] **Etapa 1 (Profesor de Habitudes — reclutador y docente en el liceo):** nueva ruta [`/habitudes/reclutamiento`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/reclutamiento/page.tsx) (en el menú vía `expedientes.postular` y con acceso directo desde [`/habitudes/visitas/nueva`](../../src/components/habitudes/formulario-visita.tsx)) donde recolecta liceo asignado, grado/sección, datos personales, historia de vida, familia y situación económica/vivienda (`guardarReclutadoHabitudesAction` en `reclutamiento-acciones.ts`, creando en estado `reclutado` y notificando a `dir_habitudes`).
+- [x] **Primer filtro (Director de Habitudes):** en `/habitudes/reclutamiento`, el director (`habitudes.supervisar`) revisa fichas completas de reclutados y decide `reclutado → postulado` (o devolución con motivo vía `filtrarCandidatoHabitudesAction`), notificando a Administración.
+- [x] **Etapas 2 y 3 (Administración → Academia de Liderazgo → Becado activo con universidad y carrera):** [`FlujoPipelineBeca`](../../src/components/expedientes/detalle/flujo-pipeline-beca.tsx) en `/expedientes/[id]` guía la validación administrativa (`validarPostuladoAdminAction`, `postulado → academia_liderazgo`) y la activación tras aprobar la Academia (`activarDesdeAcademiaAction`, `academia_liderazgo → activo`) exigiendo elegir universidad, carrera, pénsum y matrícula; actualizado también el cierre de solicitudes `alta_expediente` para no activar sin carrera asignada.
+
 ## Colores semánticos en chips de estado de FilterBar (2 dic 2026)
 
 - [x] `FilterBar` ([`src/components/app/filter-bar.tsx`](../../src/components/app/filter-bar.tsx)) aplica los tokens semánticos oficiales (`CLASES_TOKEN`, `tokenDeEstado`, `esEstadoConocido` de [`src/lib/status-map.ts`](../../src/lib/status-map.ts)) y punto indicador por estado a todos los chips de filtro con estado conocido (y `status: "prueba_academica"` en [`src/app/[locale]/(portal)/expedientes/page.tsx`](../../src/app/[locale]/(portal)/expedientes/page.tsx)).

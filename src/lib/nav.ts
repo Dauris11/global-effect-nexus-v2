@@ -36,6 +36,7 @@ import {
   Sparkles,
   Star,
   UserCog,
+  UserPlus,
   Wrench,
   FileCheck2,
   Receipt,
@@ -781,6 +782,12 @@ const ENTRADAS_HABITUDES: ItemNav[] = [
     href: "/habitudes/visitas/nueva",
     icono: Camera,
     permiso: "habitudes.evidencias.subir",
+  },
+  {
+    etiqueta: "recruitment",
+    href: "/habitudes/reclutamiento",
+    icono: UserPlus,
+    permiso: "expedientes.postular",
   },
   { etiqueta: "evidences", href: "/habitudes/evidencias", icono: Images, permiso: "habitudes.recursos.leer" },
 ];

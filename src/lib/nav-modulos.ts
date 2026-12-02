@@ -45,6 +45,7 @@ import {
   Timer,
   Truck,
   UserCog,
+  UserPlus,
   UserX,
   Users,
   Utensils,
@@ -234,6 +235,7 @@ export const MODULOS: Record<string, ModuloNav> = {
 
   // ── habitudes ──────────────────────────────────────────────────
   visitas: { id: "visitas", etiqueta: "visits", icono: Camera, pestanas: [p("logVisit", "/habitudes/visitas/nueva")] },
+  reclutamiento: { id: "reclutamiento", etiqueta: "recruitment", icono: UserPlus, pestanas: [p("recruitment", "/habitudes/reclutamiento")] },
   recursos: { id: "recursos", etiqueta: "resources", icono: Library, pestanas: [p("resources", "/habitudes/recursos")] },
   evidencias: { id: "evidencias", etiqueta: "evidences", icono: FileText, pestanas: [p("evidences", "/habitudes/evidencias")] },
   liceos: {
@@ -256,8 +258,8 @@ export const SIDEBAR_POR_ROL: Record<Rol, readonly string[]> = {
   contabilidad: ["inicio", "registrar", "bancosCajas", "porPagar", "pasaje", "presupuesto", "reportesConta", "cierre", "configConta"],
   docente: ["inicio", "misClasesDocente", "porCalificar", "calendarioPrincipal", "solicitudes"],
   estudiante: ["inicio", "misClases", "calificaciones", "miBeca", "solicitudesEst", "calendarioEst"],
-  habitudes: ["inicio", "visitas", "recursos", "evidencias", "solicitudes", "calendarioPrincipal"],
-  dir_habitudes: ["inicio", "visitas", "recursos", "evidencias", "liceos", "solicitudes", "calendarioPrincipal"],
+  habitudes: ["inicio", "visitas", "reclutamiento", "recursos", "evidencias", "solicitudes", "calendarioPrincipal"],
+  dir_habitudes: ["inicio", "visitas", "reclutamiento", "recursos", "evidencias", "liceos", "solicitudes", "calendarioPrincipal"],
   // «Inicio» también para el chofer: `/inicio` es la entrada única de todos los roles.
   chofer: ["inicio", "viajeDeHoy", "gastos", "solicitudes"],
 };

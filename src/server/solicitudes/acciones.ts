@@ -832,16 +832,22 @@ export async function avanzarSolicitud(
         await cliente.query(`SELECT contabilidad.crear_cxp_desde_solicitud($1)`, [id]);
       }
 
-      // Al aprobar un `alta_expediente`, el candidato del embudo pasa a
-      // estudiante `activo` en la misma transacción, sin obligar a abrir su
-      // ficha aparte para cambiarle el estado a mano.
+      // Al aprobar un `alta_expediente`: si ya trae universidad/carrera/pénsum/matrícula
+      // pasa a `activo`; si está en reclutamiento/postulación sin carrera elegida,
+      // entra a `academia_liderazgo` como marca el flujo de ingreso.
       if (nuevo === "aprobada" && solicitud.tipo === "alta_expediente" && solicitud.estudiante_id) {
         await cliente.query(
           `UPDATE estudiante
-              SET estado = 'activo'::estado_estudiante
+              SET estado = CASE
+                    WHEN universidad_id IS NOT NULL AND carrera_id IS NOT NULL AND pensum_id IS NOT NULL AND nullif(matricula, '') IS NOT NULL
+                    THEN 'activo'::estado_estudiante
+                    ELSE 'academia_liderazgo'::estado_estudiante
+                  END,
+                  validado_admin_por = coalesce(validado_admin_por, $2),
+                  validado_admin_en = coalesce(validado_admin_en, now())
             WHERE id = $1
               AND estado IN ('reclutado', 'postulado', 'academia_liderazgo')`,
-          [solicitud.estudiante_id],
+          [solicitud.estudiante_id, usuario.id],
         );
       }
 

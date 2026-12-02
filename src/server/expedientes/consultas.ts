@@ -320,6 +320,14 @@ export type ExpedienteCompleto = {
   amonestaciones: string | null;
   solicitudes_pendientes: string | null;
   notas_adicionales: string | null;
+  liceo_id: string | null;
+  reclutado_por_nombre: string | null;
+  filtro_habitudes_por_nombre: string | null;
+  filtro_habitudes_en: string | null;
+  validado_admin_por_nombre: string | null;
+  validado_admin_en: string | null;
+  academia_id: string | null;
+  academia_nombre: string | null;
   familiares: Partial<Record<(typeof FAMILIA_FIJA)[number], FamiliarFijo>>;
 };
 
@@ -396,11 +404,23 @@ export async function obtenerExpediente(
             e.asistio_reunion_mensual,
             e.amonestaciones,
             e.solicitudes_pendientes,
-            e.notas_adicionales
+            e.notas_adicionales,
+            e.liceo_id::text AS liceo_id,
+            ur.nombre AS reclutado_por_nombre,
+            uf.nombre AS filtro_habitudes_por_nombre,
+            to_char(e.filtro_habitudes_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS filtro_habitudes_en,
+            ua.nombre AS validado_admin_por_nombre,
+            to_char(e.validado_admin_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS validado_admin_en,
+            e.academia_id::text AS academia_id,
+            ac.nombre AS academia_nombre
        FROM estudiante e
-       LEFT JOIN perfil_vivienda      v ON v.estudiante_id = e.id
-       LEFT JOIN perfil_salud         s ON s.estudiante_id = e.id
+       LEFT JOIN perfil_vivienda       v ON v.estudiante_id = e.id
+       LEFT JOIN perfil_salud          s ON s.estudiante_id = e.id
        LEFT JOIN perfil_socioeconomico o ON o.estudiante_id = e.id
+       LEFT JOIN usuario              ur ON ur.id = e.reclutado_por
+       LEFT JOIN usuario              uf ON uf.id = e.filtro_habitudes_por
+       LEFT JOIN usuario              ua ON ua.id = e.validado_admin_por
+       LEFT JOIN academia             ac ON ac.id = e.academia_id
       WHERE e.id = $1`,
     [id],
   );

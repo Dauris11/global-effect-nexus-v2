@@ -13,7 +13,9 @@ import { textoAntiguedad } from "@/components/expedientes/detalle/antiguedad-tex
 import { alertasAcademicas, indiceDelEstudiante, umbralesDeUniversidad } from "@/server/academico/indice";
 import { archivosAcademicos, arbolCatalogo, catalogoDelEstudiante, recordNativoDelEstudiante } from "@/server/universidades/consultas";
 import { TabAcademica } from "@/components/expedientes/detalle/tab-academica";
+import { FlujoPipelineBeca } from "@/components/expedientes/detalle/flujo-pipeline-beca";
 import { periodosGestionados } from "@/server/academico/consultas";
+import { catalogoAcademias } from "@/server/academias/consultas";
 import { catalogoConSituacion } from "@/server/global360/consultas";
 import { TabCostos } from "@/components/expedientes/detalle/tab-costos";
 import { TabPatrocinio, TabSeguimiento } from "@/components/expedientes/detalle/tab-seguimiento";
@@ -27,6 +29,7 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
+import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
@@ -144,7 +147,7 @@ export default async function PaginaExpediente({
   // Todo se pide UNA vez: las pestañas son del cliente y no recargan la ficha.
   // Son las filas de UNA persona (unas decenas), no un agregado sobre la tabla.
   const mensajes = await mensajesCliente(["records", "catalog", "recordLiceo", "costs", "estados", "historial360"]);
-  const [notas, historial360, inscripciones, asignaciones, cuenta, cuentasLibres, seguimiento, catalogo, arbol, archivos, record, indice, umbrales, cambios, catalogo360] = await Promise.all([
+  const [notas, historial360, inscripciones, asignaciones, cuenta, cuentasLibres, seguimiento, catalogo, arbol, archivos, record, indice, umbrales, cambios, catalogo360, academias] = await Promise.all([
     notasDelEstudiante(expediente.id),
     historial360DelEstudiante(expediente.id),
     inscripcionesDelEstudiante(expediente.id),
@@ -165,6 +168,13 @@ export default async function PaginaExpediente({
           periodos: periodos.map((p) => ({ id: p.id, nombre: p.nombre })),
         }))
       : Promise.resolve(null),
+    puedeEditar && ["reclutado", "postulado", "academia_liderazgo"].includes(expediente.estado)
+      ? catalogoAcademias({}).then((lista) =>
+          lista
+            .filter((a) => a.estado === "activa" || a.estado === "planificada")
+            .map((a) => ({ id: a.id, nombre: a.nombre, tipo: a.tipo, estado: a.estado })),
+        )
+      : Promise.resolve([]),
   ]);
   // Escribir exige además `contabilidad.registrar`; el servidor lo vuelve a comprobar en cada acción.
   const puedeRegistrarCostos = puedeVerCostos && usuarioTienePermiso(usuario, "contabilidad.registrar");
@@ -241,6 +251,14 @@ export default async function PaginaExpediente({
         puedeEditar={puedeEditar}
         tiempo={tiempo}
         universidadCatalogo={catalogo.universidad}
+      />
+
+      <FlujoPipelineBeca
+        expediente={expediente}
+        puedeEditar={puedeEditar}
+        arbol={arbol}
+        academias={academias}
+        hoyRD={claveDia()}
       />
 
       <FichaCompleta e={expediente} puedeEditar={puedeEditar} />

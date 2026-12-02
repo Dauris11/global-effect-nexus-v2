@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { AlertCircle, Camera, Check, ImagePlus, LocateFixed, X } from "lucide-react";
+import { AlertCircle, Camera, Check, ImagePlus, LocateFixed, UserPlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { HabitudesLiceo } from "@/lib/habitudes";
 import { distanciaMetros } from "@/lib/la-vega-geografia";
 import { cn } from "@/lib/utils";
@@ -120,8 +120,14 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
       const res = await registrarVisitaLiceoAction(datos);
 
       if (res.ok) {
-        avisar({ titulo: t("saved"), accion: { etiqueta: t("seeEvidences"), href: "/habitudes/evidencias" } });
-        router.push("/habitudes");
+        avisar({
+          titulo: t("saved"),
+          accion: {
+            etiqueta: t("toastRecruit"),
+            href: `/habitudes/reclutamiento?nuevo=1&liceo=${encodeURIComponent(liceoId)}`,
+          },
+        });
+        router.push("/habitudes/reclutamiento");
       } else {
         setError(res.mensaje ?? t("errGeneric"));
       }
@@ -263,6 +269,19 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
           {error}
         </p>
       )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-linea bg-card p-4">
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <p className="text-sm font-semibold">{t("recruitTitle")}</p>
+          <p className="texto-meta">{t("recruitHint")}</p>
+        </div>
+        <Button asChild type="button" variant="outline" size="sm" className="shrink-0 gap-1.5">
+          <Link href={`/habitudes/reclutamiento?nuevo=1&liceo=${encodeURIComponent(liceoId)}`}>
+            <UserPlus className="size-4" aria-hidden />
+            {t("recruitBtn")}
+          </Link>
+        </Button>
+      </div>
 
       {/* En el celular el botón queda fijo sobre la barra de pestañas (h-16). */}
       <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-linea bg-background/95 p-3 backdrop-blur-md md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">

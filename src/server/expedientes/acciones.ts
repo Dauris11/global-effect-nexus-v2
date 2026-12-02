@@ -24,6 +24,7 @@ import { crearIdentidad, enlaceYCodigoParaEstablecerClave } from "@/lib/supabase
 import { borrarDocumento, subirAvatar } from "@/lib/supabase/almacen";
 import { encolarCorreo, notificarUsuario } from "@/server/compartidos/notificaciones";
 import { estaEnLaVega } from "@/lib/la-vega-geografia";
+import { claveDia } from "@/lib/fechas";
 import { leerDocumentoDeIdentidad } from "@/server/ia/ocr";
 import { resolverCatalogo } from "@/server/universidades/catalogo-estudiante";
 
@@ -1139,6 +1140,217 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
   await registrar({ usuarioId: usuario.id, accion: "expediente.situacion_cambiada", entidad: "estudiante", entidadId: id, datos: { nuevo, fecha } });
   revalidatePath("/[locale]/expedientes/[id]", "page");
   revalidatePath("/[locale]/expedientes", "page");
+
+  return { estado: "ok" };
+}
+
+export type EstadoPipelineAdmin = {
+  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "motivo_requerido" | "faltan_datos_universidad" | "error";
+};
+
+/**
+ * Etapa 2 del flujo de ingreso: Administración valida al postulado (y completa su
+ * expediente) para ingresarlo a la Academia de Liderazgo (`postulado` → `academia_liderazgo`).
+ */
+export async function validarPostuladoAdminAction(
+  _prev: EstadoPipelineAdmin,
+  datos: FormData,
+): Promise<EstadoPipelineAdmin> {
+  const usuario = await requerirUsuario();
+
+  if (!usuarioTienePermiso(usuario, "expedientes.escribir")) return { estado: "no_permitido" };
+
+  const id = String(datos.get("estudiante") ?? "").trim();
+  const decision = String(datos.get("decision") ?? "").trim();
+  const academiaRaw = String(datos.get("academia_id") ?? "").trim();
+  const motivo = String(datos.get("motivo") ?? "").trim().slice(0, 500);
+  const fechaTexto = String(datos.get("fecha") ?? "").trim();
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(fechaTexto) ? fechaTexto : claveDia();
+
+  if (!esUuid(id) || (decision !== "validar" && decision !== "rechazar")) return { estado: "invalido" };
+  if (academiaRaw && !esUuid(academiaRaw)) return { estado: "invalido" };
+  if (decision === "rechazar" && !motivo) return { estado: "motivo_requerido" };
+
+  const nuevo = decision === "validar" ? "academia_liderazgo" : "retirado";
+
+  try {
+    const res = await enTransaccion(async (cliente) => {
+      const fila = await cliente.query<{ estado: string; nombre: string; reclutado_por: string | null }>(
+        `SELECT estado::text AS estado, nombre, reclutado_por::text AS reclutado_por
+           FROM estudiante WHERE id = $1 FOR UPDATE`,
+        [id],
+      );
+      const actual = fila.rows[0];
+
+      if (!actual) return "no_encontrado" as const;
+      if (actual.estado !== "postulado" && actual.estado !== "reclutado") return "invalido" as const;
+
+      let academiaId: string | null = null;
+
+      if (decision === "validar" && academiaRaw) {
+        const ac = await cliente.query<{ id: string }>(`SELECT id FROM academia WHERE id = $1`, [academiaRaw]);
+
+        if (!ac.rows[0]) return "invalido" as const;
+        academiaId = ac.rows[0].id;
+      }
+
+      await cliente.query(
+        `UPDATE estudiante
+            SET estado = $2::estado_estudiante,
+                validado_admin_por = $3,
+                validado_admin_en = now(),
+                academia_id = coalesce($4, academia_id)
+          WHERE id = $1`,
+        [id, nuevo, usuario.id, academiaId],
+      );
+
+      await cliente.query(
+        `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
+         VALUES ($1, $2::estado_estudiante, $3::estado_estudiante, $4, $5, $6::date)`,
+        [
+          id,
+          actual.estado,
+          nuevo,
+          usuario.id,
+          motivo || (decision === "validar" ? "Postulado validado por Administración; ingresa a Academia de Liderazgo" : null),
+          fecha,
+        ],
+      );
+
+      return actual;
+    });
+
+    if (res === "no_encontrado" || res === "invalido") return { estado: res };
+
+    if (res.reclutado_por) {
+      await notificarUsuario({
+        usuarioId: res.reclutado_por,
+        titulo:
+          decision === "validar"
+            ? `${res.nombre} pasó a Academia de Liderazgo`
+            : `Postulación rechazada: ${res.nombre}`,
+        mensaje: motivo || `${usuario.nombre} validó el expediente en Administración.`,
+        tipo: decision === "validar" ? "aviso" : "alerta",
+        enlace: "/habitudes/reclutamiento",
+      });
+    }
+
+    await registrar({
+      usuarioId: usuario.id,
+      accion: decision === "validar" ? "expediente.validado_academia" : "expediente.postulacion_rechazada",
+      entidad: "estudiante",
+      entidadId: id,
+      datos: { nombre: res.nombre, fecha },
+    });
+  } catch (error) {
+    console.error("[expedientes] no se pudo validar al postulado:", error);
+    return { estado: "error" };
+  }
+
+  revalidatePath("/[locale]/expedientes/[id]", "page");
+  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/habitudes/reclutamiento", "page");
+
+  return { estado: "ok" };
+}
+
+/**
+ * Etapa 3 del flujo de ingreso: al aprobar la Academia de Liderazgo, Administración
+ * activa al estudiante como becado activo eligiendo obligatoriamente su universidad,
+ * carrera, plan de estudios y matrícula (`academia_liderazgo` → `activo`).
+ */
+export async function activarDesdeAcademiaAction(
+  _prev: EstadoPipelineAdmin,
+  datos: FormData,
+): Promise<EstadoPipelineAdmin> {
+  const usuario = await requerirUsuario();
+
+  if (!usuarioTienePermiso(usuario, "expedientes.escribir")) return { estado: "no_permitido" };
+
+  const id = String(datos.get("estudiante") ?? "").trim();
+  const decision = String(datos.get("decision") ?? "").trim();
+  const motivo = String(datos.get("motivo") ?? "").trim().slice(0, 500);
+  const matricula = String(datos.get("matricula") ?? "").trim().slice(0, 40) || null;
+  const fechaTexto = String(datos.get("fecha_ingreso") ?? "").trim();
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(fechaTexto) ? fechaTexto : claveDia();
+  const grupoRaw = String(datos.get("grupo") ?? "").trim();
+  const grupoNum = grupoRaw ? Number(grupoRaw) : null;
+  const grupo = grupoNum !== null && Number.isInteger(grupoNum) && grupoNum > 0 && grupoNum < 1000 ? grupoNum : null;
+
+  if (!esUuid(id) || (decision !== "aprobar" && decision !== "rechazar")) return { estado: "invalido" };
+  if (decision === "rechazar" && !motivo) return { estado: "motivo_requerido" };
+
+  try {
+    const res = await enTransaccion(async (cliente) => {
+      const fila = await cliente.query<{ estado: string; nombre: string }>(
+        `SELECT estado::text AS estado, nombre FROM estudiante WHERE id = $1 FOR UPDATE`,
+        [id],
+      );
+      const actual = fila.rows[0];
+
+      if (!actual) return "no_encontrado" as const;
+      if (actual.estado !== "academia_liderazgo") return "invalido" as const;
+
+      if (decision === "rechazar") {
+        await cliente.query(`UPDATE estudiante SET estado = 'retirado'::estado_estudiante WHERE id = $1`, [id]);
+        await cliente.query(
+          `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
+           VALUES ($1, 'academia_liderazgo'::estado_estudiante, 'retirado'::estado_estudiante, $2, $3, $4::date)`,
+          [id, usuario.id, motivo, fecha],
+        );
+
+        return actual;
+      }
+
+      const catalogo = await resolverCatalogo(cliente, datos);
+
+      if (!catalogo || !datosDeActivo(catalogo, matricula)) return "faltan_datos_universidad" as const;
+
+      await cliente.query(
+        `UPDATE estudiante
+            SET estado = 'activo'::estado_estudiante,
+                universidad_id = $2::uuid,
+                carrera_id = $3::uuid,
+                pensum_id = $4::uuid,
+                universidad = $5,
+                programa = $6,
+                matricula = $7,
+                fecha_ingreso = coalesce($8::date, fecha_ingreso),
+                grupo = coalesce($9, grupo)
+          WHERE id = $1`,
+        [id, catalogo.universidadId, catalogo.carreraId, catalogo.pensumId, catalogo.siglas, catalogo.carrera, matricula, fecha, grupo],
+      );
+
+      await recuperarCuentaDelEstudiante(cliente, id);
+
+      await cliente.query(
+        `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
+         VALUES ($1, 'academia_liderazgo'::estado_estudiante, 'activo'::estado_estudiante, $2, $3, $4::date)`,
+        [id, usuario.id, motivo || `Aprobó Academia de Liderazgo · ${catalogo.siglas} (${catalogo.carrera})`, fecha],
+      );
+
+      return actual;
+    });
+
+    if (res === "no_encontrado" || res === "invalido" || res === "faltan_datos_universidad") {
+      return { estado: res };
+    }
+
+    await registrar({
+      usuarioId: usuario.id,
+      accion: decision === "aprobar" ? "expediente.activado_desde_academia" : "expediente.reprobado_academia",
+      entidad: "estudiante",
+      entidadId: id,
+      datos: { nombre: res.nombre, fecha },
+    });
+  } catch (error) {
+    console.error("[expedientes] no se pudo activar desde academia:", error);
+    return { estado: "error" };
+  }
+
+  revalidatePath("/[locale]/expedientes/[id]", "page");
+  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/habitudes/reclutamiento", "page");
 
   return { estado: "ok" };
 }
