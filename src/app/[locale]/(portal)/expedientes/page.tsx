@@ -118,7 +118,7 @@ export default async function PaginaExpedientes({
       label: t(`status.${e}`),
       count: conteos[e] ?? 0,
     })),
-    { param: "situacion", value: "en_riesgo", label: t("filters.situations.en_riesgo"), count: enRiesgo },
+    { param: "situacion", value: "en_riesgo", status: "prueba_academica", label: t("filters.situations.en_riesgo"), count: enRiesgo },
   ];
   const totalExpedientes = Object.values(conteos).reduce((n, c) => n + c, 0);
 

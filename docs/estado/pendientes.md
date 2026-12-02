@@ -5,6 +5,10 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Colores semánticos en chips de estado de FilterBar (2 dic 2026)
+
+- [x] `FilterBar` ([`src/components/app/filter-bar.tsx`](../../src/components/app/filter-bar.tsx)) aplica los tokens semánticos oficiales (`CLASES_TOKEN`, `tokenDeEstado`, `esEstadoConocido` de [`src/lib/status-map.ts`](../../src/lib/status-map.ts)) y punto indicador por estado a todos los chips de filtro con estado conocido (y `status: "prueba_academica"` en [`src/app/[locale]/(portal)/expedientes/page.tsx`](../../src/app/[locale]/(portal)/expedientes/page.tsx)).
+
 ## Expediente académico en 3 desplegables y Reglamento UCATECI 2025 (2 dic 2026)
 
 - [x] Migración `0162_ucateci_indice_y_retiradas.sql` aplicada en Supabase: reglas de UCATECI alineadas con el Reglamento Académico de Grado (dic. 2025): `A(4), B(3), C(2), D(1 Reprobado), F(0), FI(0)` (`letra_minima_aprobar = 'C'`), exclusión de calificaciones sin puntuación (`R, P, NP, I, IT`, `retirada_cuenta_en_divisor = false`) y redondeo estándar a 2 decimales (`>= 5` sube centésima, Art. 37.5); función SQL `indice_estudiante()` y `catalogoDelEstudiante()` sustituyen reprobadas al volver a cursar (Art. 37.2–37.3).

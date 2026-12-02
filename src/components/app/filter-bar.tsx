@@ -7,10 +7,11 @@ import { useTranslations } from "next-intl";
 
 import { Input } from "@/components/ui/input";
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { CLASES_TOKEN, esEstadoConocido, tokenDeEstado } from "@/lib/status-map";
 import { cn } from "@/lib/utils";
 
 /** Un chip filtra por UN parámetro de la URL; chips de parámetros distintos se pueden combinar. */
-export type ChipEstado = { value: string; label: string; count?: number; param?: string };
+export type ChipEstado = { value: string; label: string; count?: number; param?: string; status?: string };
 
 /** Un selector de «Más filtros» (universidad, período, orden…). Escribe en la URL al cambiar. */
 export type SelectorFiltro = {
@@ -201,11 +202,14 @@ export function FilterBar({
         <div role="group" // Una sola línea siempre: si no caben, se desplazan y el borde se difumina para
           // avisar de que hay más. Partirlos en dos filas movía toda la lista hacia abajo.
           className="sin-barra -mx-6 flex flex-nowrap gap-2 overflow-x-auto px-6 pr-10 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] md:mx-0 md:px-0 md:pr-10">
-          {[...(porDefecto === undefined ? [{ value: "", label: t("filterBar.all"), count: totalChips, param: undefined as string | undefined }] : []), ...chips].map((c) => {
+          {[...(porDefecto === undefined ? [{ value: "", label: t("filterBar.all"), count: totalChips, param: undefined as string | undefined, status: undefined as string | undefined }] : []), ...chips].map((c) => {
             const esteActivo =
               c.value === ""
                 ? !hayChipActivo
                 : parametros.get(paramDe(c)) === c.value || (c.value === porDefecto && !parametros.get(paramDe(c)));
+            const claveEstado = c.status ?? c.value;
+            const esEstado = claveEstado !== "" && esEstadoConocido(claveEstado);
+            const clasesEstado = esEstado ? CLASES_TOKEN[tokenDeEstado(claveEstado)] : null;
 
             return (
               <button
@@ -217,12 +221,25 @@ export function FilterBar({
                 // «Todos» quita todos los chips; un chip activo vuelve a apagarse al pulsarlo.
                 onClick={() => (c.value === "" ? escribir(paramsChips[0] ?? chipParam, "", paramsChips) : escribir(paramDe(c), esteActivo ? "" : c.value))}
                 className={cn(
-                  "inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                  esteActivo ? "border-tinta bg-tinta text-background" : "border-linea-fuerte bg-background text-tinta-2 hover:border-tinta hover:text-tinta",
+                  "inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  clasesEstado
+                    ? cn(
+                        clasesEstado.pastilla,
+                        esteActivo ? "font-semibold ring-2 ring-current/35 shadow-xs" : "opacity-85 hover:opacity-100",
+                      )
+                    : esteActivo
+                      ? "border-tinta bg-tinta text-background"
+                      : "border-linea-fuerte bg-background text-tinta-2 hover:border-tinta hover:text-tinta",
                 )}
               >
+                {clasesEstado && (
+                  <span
+                    aria-hidden
+                    className={cn(esteActivo ? "size-2" : "size-1.5", "shrink-0 rounded-full bg-current", clasesEstado.icono)}
+                  />
+                )}
                 {c.label}
-                {c.count !== undefined && <span className="text-xs font-semibold tabular-nums opacity-70">{c.count}</span>}
+                {c.count !== undefined && <span className="text-xs font-semibold tabular-nums opacity-75">{c.count}</span>}
               </button>
             );
           })}
