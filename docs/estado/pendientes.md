@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Consola ejecutiva «Consumo y Mediciones de IA» en `/configuracion/ia` (2 dic 2026)
+
+- [x] Nuevo parámetro institucional [`asistente.presupuesto_mensual_usd`](../../src/lib/parametros.ts) (`$15.00 USD` por defecto, configurable de `$1` a `$10,000`) y acción `guardarPresupuestoIA` en [`src/server/ia/acciones-admin.ts`](../../src/server/ia/acciones-admin.ts) (guardada por `requerirGestorCuotasIA()` y auditada con `ia.presupuesto_guardado`).
+- [x] Consulta analítica [`panelMedicionesIA`](../../src/server/ia/consultas-admin.ts) con zonas horarias RD (`America/Santo_Domingo`), comparación porcentual contra el período anterior equivalente, cálculo de costo real/fallback contra `ai_precio_modelo`, serie continua rellena con `generate_series` (`dia` / `semana` / `mes` / `ano`), desglose por operación y bitácora de hasta 200 llamadas reales.
+- [x] Consola [`ConsolaConsumoIA`](../../src/components/ia-admin/consola-consumo-ia.tsx) en [`/configuracion/ia`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/ia/page.tsx) (`tab=consumo` por defecto para admins/dev): cabecera con estado activo y botones `Parámetros y Reglas` + modal `Ajustar Presupuesto` (presupuesto mensual + tarifas por modelo), barra unificada de filtros temporales (`Hoy`, `Ayer`, `Últimos 7 días`, `Últimos 30 días`, `Esta semana`, `Semana pasada`, `Este mes`, `Mes pasado`, `Este año`, `Año pasado`, selector relativo `Últimos N días/semanas/meses` y agrupación `Día | Semana | Mes | Año`), 4 tarjetas KPI, tendencia ECharts (`GraficoLinea` con selector `Costo (USD) | Tokens | Peticiones`), desglose por operación y bitácora de auditoría buscable y filtrable.
+
 ## Flujo completo de reclutamiento Habitudes → Primer filtro → Administración → Academia → Becado (2 dic 2026)
 
 - [x] Migración `0163_flujo_reclutamiento_habitudes.sql` aplicada en Supabase: trazabilidad en `estudiante` (`reclutado_por`, `liceo_id`, `filtro_habitudes_por`, `filtro_habitudes_en`, `validado_admin_por`, `validado_admin_en`, `academia_id`).

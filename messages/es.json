@@ -7375,14 +7375,14 @@
     "title": "Uso y configuración de Elly AI",
     "subtitle": "Cuánto se usa el asistente, quién lo usa y qué hizo. Solo metadatos: las conversaciones no se muestran.",
     "hub": {
-      "title": "IA",
-      "subtitle": "Parámetros por rol, base de conocimiento y consumo de tokens de Elly AI.",
+      "title": "Consumo y Mediciones de IA",
+      "subtitle": "Auditoría en tiempo real de tokens, presupuesto mensual, parámetros y consumo de Elly AI.",
       "tabsLabel": "Secciones de Elly AI",
-      "agentsHint": "Activa o ajusta instrucciones, modo Acciones, pasos máximos, estilo de respuesta y límites por hora.",
+      "agentsHint": "Activa o ajusta instrucciones, modo Acciones, pasos máximos, estilo de respuesta, límites por hora y cuotas por usuario.",
       "tab": {
-        "parametros": "Parámetros y agentes",
-        "conocimiento": "Conocimiento",
-        "consumo": "Consumo y precios"
+        "consumo": "Consumo y Mediciones",
+        "parametros": "Parámetros y Reglas",
+        "conocimiento": "Conocimiento"
       }
     },
     "stats": {
@@ -7523,6 +7523,94 @@
       "documento": "Documento",
       "agentes": "Agentes",
       "contenido": "Contenido"
+    },
+    "console": {
+      "statusActive": "IA Activa",
+      "statusInactive": "Sin clave IA",
+      "btnParameters": "Parámetros y Reglas",
+      "btnBudget": "Ajustar Presupuesto",
+      "groupBy": "Agrupar por:",
+      "groups": {
+        "dia": "Día",
+        "semana": "Semana",
+        "mes": "Mes",
+        "anio": "Año"
+      },
+      "presets": {
+        "hoy": "Hoy",
+        "ayer": "Ayer",
+        "7d": "Últimos 7 días",
+        "30d": "Últimos 30 días",
+        "esta_semana": "Esta semana",
+        "semana_pasada": "Semana pasada",
+        "este_mes": "Este mes",
+        "mes_pasado": "Mes pasado",
+        "este_anio": "Este año",
+        "anio_pasado": "Año pasado"
+      },
+      "lastPrefix": "Últimos...",
+      "units": {
+        "dias": "días",
+        "semanas": "semanas",
+        "meses": "meses"
+      },
+      "apply": "Aplicar",
+      "kpis": {
+        "monthlyBudget": "Presupuesto mensual",
+        "consumedPct": "{pct}% consumido",
+        "remaining": "{amount} libre",
+        "periodRequests": "Peticiones del período",
+        "vsPrev": "{delta} vs. período anterior",
+        "noPrevDelta": "Sin histórico previo",
+        "activeModel": "Modelo:",
+        "periodTokens": "Tokens del período",
+        "inOut": "In: {in} · Out: {out}",
+        "rate": "Tarifa: ${in}/M in · ${out}/M out",
+        "noRate": "Sin tarifa configurada en modelos",
+        "periodCost": "Costo del período",
+        "avgPerRequest": "Promedio: {amount} por petición"
+      },
+      "trendTitle": "Tendencia de consumo · {range}",
+      "pointPer": {
+        "dia": "Un punto por día",
+        "semana": "Un punto por semana",
+        "mes": "Un punto por mes",
+        "anio": "Un punto por año"
+      },
+      "metrics": {
+        "costo": "Costo (USD)",
+        "tokens": "Tokens",
+        "peticiones": "Peticiones"
+      },
+      "emptyTrend": "Sin consumo registrado en el período seleccionado.",
+      "breakdownTitle": "Desglose por Operación",
+      "breakdownSub": "Distribución del consumo en el período",
+      "breakdownEmpty": "Sin operaciones registradas en este período.",
+      "requestsCount": "{count, plural, one {1 petición} other {# peticiones}}",
+      "tokensCount": "{count} tokens",
+      "engineLabel": "Motor activo:",
+      "chainLabel": "Cadena de acciones:",
+      "auditTitle": "Bitácora de Auditoría y Mediciones Reales",
+      "auditSub": "Cada llamada a Elly AI del período, con tokens y costo exacto",
+      "auditSearch": "Buscar por operación, usuario o modelo...",
+      "allOps": "Todas las operaciones",
+      "auditEmpty": "No hay llamadas registradas con los filtros actuales.",
+      "col": {
+        "date": "Fecha y hora (RD)",
+        "operation": "Operación / Agente",
+        "user": "Usuario",
+        "model": "Modelo",
+        "inTokens": "Tokens entrada",
+        "outTokens": "Tokens salida",
+        "totalTokens": "Tokens totales",
+        "costUsd": "Costo real (USD)"
+      },
+      "budgetModalTitle": "Ajustar presupuesto y tarifas de IA",
+      "budgetModalDesc": "Define el presupuesto mensual de consumo en USD y ajusta tarifas por millón de tokens si usas un modelo distinto.",
+      "budgetField": "Presupuesto mensual (USD)",
+      "saveBudget": "Guardar presupuesto",
+      "cancel": "Cancelar",
+      "rateSection": "Tarifa rápida de modelo (opcional)"
     }
   },
   "miDia": {
@@ -7891,6 +7979,9 @@
       },
       "becas_promedio_liceo_minimo": {
         "label": "Promedio mínimo del liceo para candidatos"
+      },
+      "asistente_presupuesto_mensual_usd": {
+        "label": "Presupuesto mensual de IA (USD)"
       }
     },
     "normal": "Normal: {valor}",

@@ -408,3 +408,46 @@ export async function guardarAgente(
 
   return { estado: "ok" };
 }
+
+/** Actualiza el presupuesto mensual de IA en USD (`parametro_institucional`). */
+export async function guardarPresupuestoIA(
+  _previo: EstadoIAAdmin,
+  datos: FormData,
+): Promise<EstadoIAAdmin> {
+  const admin = await requerirGestorCuotasIA();
+  const monto = numero(datos.get("presupuesto_usd"));
+
+  if (!Number.isFinite(monto) || monto < 1 || monto > 10000) {
+    return { estado: "invalido" };
+  }
+
+  const valor = monto.toFixed(2);
+
+  try {
+    await consultarUna(
+      `INSERT INTO public.parametro_institucional (clave, valor, actualizado_por, actualizado_en)
+       VALUES ('asistente.presupuesto_mensual_usd', $1, $2, now())
+       ON CONFLICT (clave) DO UPDATE
+         SET valor = EXCLUDED.valor,
+             actualizado_por = EXCLUDED.actualizado_por,
+             actualizado_en = now()
+       RETURNING clave`,
+      [valor, admin.realId],
+    );
+
+    await registrar({
+      usuarioId: admin.realId,
+      accion: "ia.presupuesto_guardado",
+      entidad: "parametro_institucional",
+      datos: { montoUsd: Number(valor) },
+    });
+  } catch (error) {
+    console.error("[ia] no se pudo guardar el presupuesto mensual", error);
+
+    return { estado: "error" };
+  }
+
+  REFRESCAR_CUOTAS();
+
+  return { estado: "ok" };
+}

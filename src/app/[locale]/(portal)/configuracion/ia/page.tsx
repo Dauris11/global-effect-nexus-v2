@@ -13,6 +13,7 @@ import {
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { ConsolaConsumoIA } from "@/components/ia-admin/consola-consumo-ia";
 import { PanelIATokens } from "@/components/ejecutivo/panel-ia-tokens";
 import { FormularioDocumento } from "@/components/ia-admin/formulario-documento";
 import { EditorAgente, FormularioCuota, FormularioPrecio } from "@/components/ia-admin/formularios-uso";
@@ -47,6 +48,7 @@ import {
   cuotas,
   desgloseConsumoIA,
   documentosDeConocimiento,
+  panelMedicionesIA,
   precios,
   resumenDelMesDetalle,
 } from "@/server/ia/consultas-admin";
@@ -79,10 +81,10 @@ export default async function PaginaIA({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; rango?: string; agrupar?: string; n?: string; unidad?: string }>;
 }) {
   const { locale } = await params;
-  const { tab } = await searchParams;
+  const { tab, rango, agrupar, n, unidad } = await searchParams;
   const usuario = await requerirUsuario();
 
   const puedeAdministrarIA =
@@ -96,9 +98,9 @@ export default async function PaginaIA({
   }
 
   const pestanasDisponibles: PestanaIA[] = [
+    ...(puedeAdministrarIA ? (["consumo"] as const) : []),
     ...(puedeAdministrarIA ? (["parametros"] as const) : []),
     ...(puedeVerConocimiento ? (["conocimiento"] as const) : []),
-    ...(puedeAdministrarIA ? (["consumo"] as const) : []),
   ];
 
   const activa: PestanaIA = pestanasDisponibles.includes(tab as PestanaIA)
@@ -108,7 +110,7 @@ export default async function PaginaIA({
   const [t, tRoles, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "iaAdmin" }),
     getTranslations({ locale, namespace: "roles" }),
-    mensajesCliente(["iaAdmin", "executive", "roles"]),
+    mensajesCliente(["iaAdmin", "executive", "roles", "estados"]),
   ]);
 
   const nombreAgente = (clave: string) =>
@@ -116,53 +118,77 @@ export default async function PaginaIA({
 
   return (
     <div className="animate-entrada space-y-6 pb-10">
-      <EncabezadoPagina titulo={t("hub.title")} subtitulo={t("hub.subtitle")} />
-
-      {pestanasDisponibles.length > 1 && (
-        <nav aria-label={t("hub.tabsLabel")} className="flex flex-wrap gap-2">
-          {pestanasDisponibles.map((p) => (
-            <Link
-              key={p}
-              href={`/configuracion/ia?tab=${p}`}
-              aria-current={activa === p ? "page" : undefined}
-              className={cn(
-                PILDORA_FILTRO.base,
-                activa === p ? PILDORA_FILTRO.activa : PILDORA_FILTRO.inactiva,
-              )}
-            >
-              {t(`hub.tab.${p}`)}
-            </Link>
-          ))}
-        </nav>
+      {activa !== "consumo" && (
+        <EncabezadoPagina titulo={t("hub.title")} subtitulo={t("hub.subtitle")} />
       )}
 
       <NextIntlClientProvider messages={mensajes}>
-        {activa === "parametros" && puedeAdministrarIA && (
-          <SeccionParametros
-            idioma={usuario.idioma}
-            locale={locale}
-            t={t}
-            tRoles={tRoles}
-            nombreAgente={nombreAgente}
-          />
-        )}
+        {activa === "consumo" && puedeAdministrarIA ? (
+          <div className="space-y-5">
+            <SeccionConsumo
+              rango={rango}
+              agrupar={agrupar}
+              n={n ? Number(n) : undefined}
+              unidad={unidad}
+            />
 
-        {activa === "conocimiento" && puedeVerConocimiento && (
-          <SeccionConocimiento
-            usuario={usuario}
-            visibles={visiblesConocimiento}
-            t={t}
-            nombreAgente={nombreAgente}
-          />
-        )}
+            {pestanasDisponibles.length > 1 && (
+              <nav aria-label={t("hub.tabsLabel")} className="flex flex-wrap gap-2 border-t border-linea pt-4">
+                {pestanasDisponibles.map((p) => (
+                  <Link
+                    key={p}
+                    href={`/configuracion/ia?tab=${p}`}
+                    aria-current={activa === p ? "page" : undefined}
+                    className={cn(
+                      PILDORA_FILTRO.base,
+                      activa === p ? PILDORA_FILTRO.activa : PILDORA_FILTRO.inactiva,
+                    )}
+                  >
+                    {t(`hub.tab.${p}`)}
+                  </Link>
+                ))}
+              </nav>
+            )}
+          </div>
+        ) : (
+          <>
+            {pestanasDisponibles.length > 1 && (
+              <nav aria-label={t("hub.tabsLabel")} className="flex flex-wrap gap-2">
+                {pestanasDisponibles.map((p) => (
+                  <Link
+                    key={p}
+                    href={`/configuracion/ia?tab=${p}`}
+                    aria-current={activa === p ? "page" : undefined}
+                    className={cn(
+                      PILDORA_FILTRO.base,
+                      activa === p ? PILDORA_FILTRO.activa : PILDORA_FILTRO.inactiva,
+                    )}
+                  >
+                    {t(`hub.tab.${p}`)}
+                  </Link>
+                ))}
+              </nav>
+            )}
 
-        {activa === "consumo" && puedeAdministrarIA && (
-          <SeccionConsumo
-            idioma={usuario.idioma}
-            locale={locale}
-            t={t}
-            nombreAgente={nombreAgente}
-          />
+            {activa === "parametros" && puedeAdministrarIA && (
+              <SeccionParametros
+                idioma={usuario.idioma}
+                locale={locale}
+                t={t}
+                tRoles={tRoles}
+                nombreAgente={nombreAgente}
+              />
+            )}
+
+            {activa === "conocimiento" && puedeVerConocimiento && (
+              <SeccionConocimiento
+                usuario={usuario}
+                visibles={visiblesConocimiento}
+                t={t}
+                nombreAgente={nombreAgente}
+              />
+            )}
+          </>
         )}
       </NextIntlClientProvider>
     </div>
@@ -182,7 +208,29 @@ async function SeccionParametros({
   tRoles: Awaited<ReturnType<typeof getTranslations>>;
   nombreAgente: (clave: string) => string;
 }) {
-  const [listaAgentes, listaCuotas] = await Promise.all([agentes(), cuotas()]);
+  const [
+    listaAgentes,
+    listaCuotas,
+    resumen,
+    porDia,
+    porRol,
+    porAgente,
+    porModelo,
+    usuarios,
+    desglose,
+    listaPrecios,
+  ] = await Promise.all([
+    agentes(),
+    cuotas(),
+    resumenDelMesDetalle(),
+    consumoPorDia(30),
+    consumoPorRol(),
+    consumoPorAgente(),
+    consumoPorModelo(),
+    consumoYLimitesPorUsuario(),
+    desgloseConsumoIA(),
+    precios(),
+  ]);
   const numero = new Intl.NumberFormat(locale);
 
   return (
@@ -247,6 +295,41 @@ async function SeccionParametros({
           )}
 
           <FormularioCuota />
+        </CardContent>
+      </Card>
+
+      <PanelIATokens
+        resumen={resumen}
+        porDia={porDia}
+        porRol={porRol}
+        porAgente={porAgente}
+        porModelo={porModelo}
+        usuarios={usuarios}
+        cuotasRol={listaCuotas}
+        desglose={desglose}
+      />
+
+      <Card className={TARJETA.contenido}>
+        <CardContent className="space-y-4 pt-5">
+          <div>
+            <p className="texto-titulo-tarjeta">{t("prices.title")}</p>
+            <p className="texto-meta">{t("prices.hint")}</p>
+          </div>
+
+          {listaPrecios.length > 0 && (
+            <ul className="divide-linea divide-y">
+              {listaPrecios.map((p) => (
+                <li key={p.modelo} className="flex flex-wrap justify-between gap-2 py-2 text-[15px]">
+                  <span className="font-medium">{p.modelo}</span>
+                  <span className="texto-meta">
+                    {t("prices.line", { entrada: p.entrada, salida: p.salida, cache: p.cache })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <FormularioPrecio />
         </CardContent>
       </Card>
     </div>
@@ -352,110 +435,23 @@ async function SeccionConocimiento({
 }
 
 async function SeccionConsumo({
-  idioma,
-  t,
-  nombreAgente,
+  rango,
+  agrupar,
+  n,
+  unidad,
 }: {
-  idioma: "es" | "en";
-  locale: string;
-  t: Awaited<ReturnType<typeof getTranslations>>;
-  nombreAgente: (clave: string) => string;
+  rango?: string;
+  agrupar?: string;
+  n?: number;
+  unidad?: string;
 }) {
-  const [
-    resumen,
-    porDia,
-    porRol,
-    porAgente,
-    porModelo,
-    usuarios,
-    listaCuotas,
-    desglose,
-    listaPrecios,
-    acciones,
-    cadena,
-  ] = await Promise.all([
-    resumenDelMesDetalle(),
-    consumoPorDia(30),
-    consumoPorRol(),
-    consumoPorAgente(),
-    consumoPorModelo(),
-    consumoYLimitesPorUsuario(),
-    cuotas(),
-    desgloseConsumoIA(),
+  const [mediciones, listaPrecios, cadena] = await Promise.all([
+    panelMedicionesIA({ rango, agrupar, n, unidad }),
     precios(),
-    accionesRecientes(),
     verificarCadena(),
   ]);
 
-  return (
-    <div className="space-y-8">
-      <PanelIATokens
-        resumen={resumen}
-        porDia={porDia}
-        porRol={porRol}
-        porAgente={porAgente}
-        porModelo={porModelo}
-        usuarios={usuarios}
-        cuotasRol={listaCuotas}
-        desglose={desglose}
-      />
-
-      <Card className={TARJETA.contenido}>
-        <CardContent className="space-y-4 pt-5">
-          <div>
-            <p className="texto-titulo-tarjeta">{t("prices.title")}</p>
-            <p className="texto-meta">{t("prices.hint")}</p>
-          </div>
-
-          {listaPrecios.length > 0 && (
-            <ul className="divide-linea divide-y">
-              {listaPrecios.map((p) => (
-                <li key={p.modelo} className="flex flex-wrap justify-between gap-2 py-2 text-[15px]">
-                  <span className="font-medium">{p.modelo}</span>
-                  <span className="texto-meta">
-                    {t("prices.line", { entrada: p.entrada, salida: p.salida, cache: p.cache })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <FormularioPrecio />
-        </CardContent>
-      </Card>
-
-      <Card className={TARJETA.contenido}>
-        <CardContent className="space-y-3 pt-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="texto-titulo-tarjeta">{t("actions.title")}</p>
-            <p className="flex items-center gap-1.5 text-sm font-medium">
-              {cadena.ok ? <ShieldCheck className="text-marca-600 size-4" /> : <ShieldAlert className="size-4" />}
-              {cadena.ok ? t("actions.chainOk", { n: cadena.filas }) : t("actions.chainBroken")}
-            </p>
-          </div>
-
-          {acciones.length === 0 ? (
-            <p className="texto-meta">{t("actions.empty")}</p>
-          ) : (
-            <ul className="divide-linea divide-y">
-              {acciones.map((a) => (
-                <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-[15px]">
-                  <span className="min-w-0">
-                    <span className="font-medium">{a.herramienta}</span>
-                    <span className="texto-meta"> · {a.persona} · {nombreAgente(a.agente)}</span>
-                  </span>
-                  <span className="flex items-center gap-2">
-                    <span className="texto-meta">{fechaConHora(a.cuando, null, idioma)}</span>
-                    <Badge variant="neutra">{a.deshecha ? t("actions.state.deshecha") : t(`actions.state.${a.estado}`)}</Badge>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
+  return <ConsolaConsumoIA datos={mediciones} precios={listaPrecios} cadena={{ ok: cadena.ok, filas: cadena.filas }} />;
 }
 
 function AccionDocumento({

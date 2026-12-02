@@ -1,4 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
+import { claveDia } from "@/lib/fechas";
+import { hayClaveIA, modeloIA, proveedorActivo } from "@/lib/modelo-ia";
 import { esRol, type Rol } from "@/lib/rbac";
 import { parametros } from "@/server/parametros/consultas";
 
@@ -742,6 +744,449 @@ export async function desgloseConsumoIA(): Promise<DesgloseConsumoIA> {
       mensajes: Number(c.mensajes),
       tokens: Number(c.tokens),
       costo: c.costo === null ? null : Number(c.costo),
+    })),
+  };
+}
+
+export type RangoMedicionesIA =
+  | "hoy"
+  | "ayer"
+  | "7d"
+  | "30d"
+  | "esta_semana"
+  | "semana_pasada"
+  | "este_mes"
+  | "mes_pasado"
+  | "este_anio"
+  | "anio_pasado"
+  | "ultimos_n";
+
+export type AgruparMedicionesIA = "dia" | "semana" | "mes" | "anio";
+export type UnidadRelativaIA = "dias" | "semanas" | "meses";
+
+export type MedicionesIA = {
+  iaActiva: boolean;
+  proveedorActivo: string;
+  modeloActivo: string;
+  rango: RangoMedicionesIA;
+  agrupar: AgruparMedicionesIA;
+  desde: string;
+  hasta: string;
+  n: number;
+  unidad: UnidadRelativaIA;
+  presupuesto: {
+    mensualUsd: number;
+    gastadoMesUsd: number;
+    pctConsumido: number;
+    restanteUsd: number;
+  };
+  kpis: {
+    peticiones: number;
+    peticionesPrev: number;
+    deltaPeticionesPct: number | null;
+    tokensTotal: number;
+    tokensEntrada: number;
+    tokensSalida: number;
+    costoTotalUsd: number;
+    costoPrevUsd: number;
+    deltaCostoPct: number | null;
+    promedioPorPeticionUsd: number;
+    modeloPrincipal: string;
+    tarifaPrincipal: { entrada: number; salida: number } | null;
+  };
+  tendencia: {
+    clave: string;
+    etiqueta: string;
+    costoUsd: number;
+    tokens: number;
+    peticiones: number;
+  }[];
+  desgloseOperaciones: {
+    clave: string;
+    agenteClave: string;
+    herramienta: string | null;
+    peticiones: number;
+    tokens: number;
+    costoUsd: number;
+    porcentaje: number;
+  }[];
+  bitacora: {
+    id: string;
+    fechaHora: string;
+    agenteClave: string;
+    herramientas: string[];
+    usuarioNombre: string;
+    rol: string;
+    modelo: string;
+    tokensEntrada: number;
+    tokensSalida: number;
+    tokensTotal: number;
+    costoUsd: number;
+  }[];
+};
+
+function sumarDias(ymd: string, delta: number): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + delta));
+
+  return dt.toISOString().slice(0, 10);
+}
+
+function resolverVentanaRD(args: {
+  rango?: string;
+  n?: number;
+  unidad?: string;
+}): { rango: RangoMedicionesIA; desde: string; hasta: string; prevDesde: string; prevHasta: string; n: number; unidad: UnidadRelativaIA } {
+  const hoy = claveDia();
+  const [anio, mes, dia] = hoy.split("-").map(Number);
+  const validos: readonly RangoMedicionesIA[] = [
+    "hoy", "ayer", "7d", "30d", "esta_semana", "semana_pasada",
+    "este_mes", "mes_pasado", "este_anio", "anio_pasado", "ultimos_n",
+  ];
+  const rango: RangoMedicionesIA = (validos as readonly string[]).includes(args.rango ?? "")
+    ? (args.rango as RangoMedicionesIA)
+    : "30d";
+  const unidad: UnidadRelativaIA =
+    args.unidad === "dias" || args.unidad === "semanas" || args.unidad === "meses"
+      ? args.unidad
+      : "meses";
+  const n = Math.min(Math.max(Math.trunc(Number(args.n) || 3), 1), 60);
+
+  let desde = sumarDias(hoy, -29);
+  let hasta = hoy;
+
+  if (rango === "hoy") {
+    desde = hoy;
+    hasta = hoy;
+  } else if (rango === "ayer") {
+    desde = sumarDias(hoy, -1);
+    hasta = sumarDias(hoy, -1);
+  } else if (rango === "7d") {
+    desde = sumarDias(hoy, -6);
+    hasta = hoy;
+  } else if (rango === "esta_semana") {
+    const dow = new Date(Date.UTC(anio, mes - 1, dia)).getUTCDay();
+    const diffLunes = dow === 0 ? 6 : dow - 1;
+
+    desde = sumarDias(hoy, -diffLunes);
+    hasta = hoy;
+  } else if (rango === "semana_pasada") {
+    const dow = new Date(Date.UTC(anio, mes - 1, dia)).getUTCDay();
+    const diffLunes = dow === 0 ? 6 : dow - 1;
+    const esteLunes = sumarDias(hoy, -diffLunes);
+
+    desde = sumarDias(esteLunes, -7);
+    hasta = sumarDias(esteLunes, -1);
+  } else if (rango === "este_mes") {
+    desde = `${hoy.slice(0, 8)}01`;
+    hasta = hoy;
+  } else if (rango === "mes_pasado") {
+    const finMesPasado = new Date(Date.UTC(anio, mes - 1, 0)).toISOString().slice(0, 10);
+
+    desde = `${finMesPasado.slice(0, 8)}01`;
+    hasta = finMesPasado;
+  } else if (rango === "este_anio") {
+    desde = `${anio}-01-01`;
+    hasta = hoy;
+  } else if (rango === "anio_pasado") {
+    desde = `${anio - 1}-01-01`;
+    hasta = `${anio - 1}-12-31`;
+  } else if (rango === "ultimos_n") {
+    if (unidad === "dias") {
+      desde = sumarDias(hoy, -(n - 1));
+    } else if (unidad === "semanas") {
+      desde = sumarDias(hoy, -(n * 7 - 1));
+    } else {
+      const inicio = new Date(Date.UTC(anio, mes - 1 - n, dia + 1));
+
+      desde = inicio.toISOString().slice(0, 10);
+    }
+    hasta = hoy;
+  }
+
+  const msDia = 86_400_000;
+  const diasSpan = Math.max(
+    1,
+    Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / msDia) + 1,
+  );
+  const prevHasta = sumarDias(desde, -1);
+  const prevDesde = sumarDias(prevHasta, -(diasSpan - 1));
+
+  return { rango, desde, hasta, prevDesde, prevHasta, n, unidad };
+}
+
+const EXPR_COSTO = `COALESCE(
+  u.costo_usd,
+  ((u.tokens_entrada * pm.usd_entrada_mtok)
+   + (u.tokens_salida * pm.usd_salida_mtok)
+   + (COALESCE(u.tokens_cache, 0) * pm.usd_cache_lectura_mtok)) / 1000000.0,
+  0
+)`;
+
+/**
+ * Datos completos para la consola ejecutiva «Consumo y Mediciones de IA»:
+ * presupuesto mensual USD, KPIs del período con comparación contra período previo,
+ * serie de tendencia agrupada por día/semana/mes/año, desglose por operación y
+ * bitácora detallada de cada llamada.
+ */
+export async function panelMedicionesIA(args: {
+  rango?: string;
+  agrupar?: string;
+  n?: number;
+  unidad?: string;
+} = {}): Promise<MedicionesIA> {
+  const { rango, desde, hasta, prevDesde, prevHasta, n, unidad } = resolverVentanaRD(args);
+  const agrupar: AgruparMedicionesIA =
+    args.agrupar === "semana" || args.agrupar === "mes" || args.agrupar === "anio"
+      ? args.agrupar
+      : "dia";
+  const pasoSql =
+    agrupar === "semana"
+      ? "1 week"
+      : agrupar === "mes"
+        ? "1 month"
+        : agrupar === "anio"
+          ? "1 year"
+          : "1 day";
+  const truncSql =
+    agrupar === "semana"
+      ? "week"
+      : agrupar === "mes"
+        ? "month"
+        : agrupar === "anio"
+          ? "year"
+          : "day";
+
+  const [valsParams, mesActual, resumenPeriodo, resumenPrevio, serieRaw, opsRaw, bitacoraRaw, listaPrecios] =
+    await Promise.all([
+      parametros(),
+      consultarUna<{ costo: string }>(
+        `SELECT COALESCE(SUM(${EXPR_COSTO}), 0) AS costo
+           FROM public.ai_uso u
+           LEFT JOIN public.ai_precio_modelo pm ON pm.modelo = u.modelo
+          WHERE u.created_at >= ${INICIO_MES_RD}`,
+      ),
+      consultarUna<{
+        peticiones: string;
+        entrada: string;
+        salida: string;
+        tokens: string;
+        costo: string;
+      }>(
+        `SELECT count(*) AS peticiones,
+                COALESCE(SUM(u.tokens_entrada), 0) AS entrada,
+                COALESCE(SUM(u.tokens_salida), 0) AS salida,
+                COALESCE(SUM(u.tokens_entrada + u.tokens_salida), 0) AS tokens,
+                COALESCE(SUM(${EXPR_COSTO}), 0) AS costo
+           FROM public.ai_uso u
+           LEFT JOIN public.ai_precio_modelo pm ON pm.modelo = u.modelo
+          WHERE (u.created_at AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN $1::date AND $2::date`,
+        [desde, hasta],
+      ),
+      consultarUna<{ peticiones: string; costo: string }>(
+        `SELECT count(*) AS peticiones,
+                COALESCE(SUM(${EXPR_COSTO}), 0) AS costo
+           FROM public.ai_uso u
+           LEFT JOIN public.ai_precio_modelo pm ON pm.modelo = u.modelo
+          WHERE (u.created_at AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN $1::date AND $2::date`,
+        [prevDesde, prevHasta],
+      ),
+      consultar<{
+        bucket: string;
+        costo: string;
+        tokens: string;
+        peticiones: string;
+      }>(
+        `WITH serie AS (
+           SELECT date_trunc('${truncSql}', gs::date)::date AS b
+             FROM generate_series($1::date, $2::date, '${pasoSql}'::interval) gs
+            GROUP BY 1
+         ), uso AS (
+           SELECT date_trunc('${truncSql}', (u.created_at AT TIME ZONE 'America/Santo_Domingo')::date)::date AS b,
+                  COALESCE(SUM(${EXPR_COSTO}), 0) AS costo,
+                  COALESCE(SUM(u.tokens_entrada + u.tokens_salida), 0) AS tokens,
+                  count(*) AS peticiones
+             FROM public.ai_uso u
+             LEFT JOIN public.ai_precio_modelo pm ON pm.modelo = u.modelo
+            WHERE (u.created_at AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN $1::date AND $2::date
+            GROUP BY 1
+         )
+         SELECT serie.b::text AS bucket,
+                COALESCE(uso.costo, 0) AS costo,
+                COALESCE(uso.tokens, 0) AS tokens,
+                COALESCE(uso.peticiones, 0) AS peticiones
+           FROM serie
+           LEFT JOIN uso ON uso.b = serie.b
+          ORDER BY serie.b`,
+        [desde, hasta],
+      ),
+      consultar<{
+        agente_clave: string;
+        herramienta: string | null;
+        peticiones: string;
+        tokens: string;
+        costo: string;
+      }>(
+        `WITH llamada_op AS (
+           SELECT u.id,
+                  COALESCE(u.agente_clave, 'agente_admin') AS agente_clave,
+                  (SELECT a.herramienta
+                     FROM public.ai_accion a
+                    WHERE a.conversacion_id = u.conversacion_id
+                      AND a.created_at BETWEEN u.created_at - interval '15 seconds' AND u.created_at + interval '15 seconds'
+                    ORDER BY a.created_at DESC
+                    LIMIT 1) AS herramienta,
+                  (u.tokens_entrada + u.tokens_salida) AS tokens,
+                  ${EXPR_COSTO} AS costo
+             FROM public.ai_uso u
+             LEFT JOIN public.ai_precio_modelo pm ON pm.modelo = u.modelo
+            WHERE (u.created_at AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN $1::date AND $2::date
+         )
+         SELECT agente_clave,
+                herramienta,
+                count(*) AS peticiones,
+                COALESCE(SUM(tokens), 0) AS tokens,
+                COALESCE(SUM(costo), 0) AS costo
+           FROM llamada_op
+          GROUP BY agente_clave, herramienta
+          ORDER BY SUM(costo) DESC, SUM(tokens) DESC
+          LIMIT 12`,
+        [desde, hasta],
+      ),
+      consultar<{
+        id: string;
+        fecha_hora: string;
+        agente_clave: string;
+        usuario_nombre: string | null;
+        rol: string;
+        modelo: string;
+        entrada: string;
+        salida: string;
+        total: string;
+        costo: string;
+        herramientas: string[] | null;
+      }>(
+        `SELECT u.id,
+                to_char(u.created_at AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI:SS') AS fecha_hora,
+                COALESCE(u.agente_clave, '—') AS agente_clave,
+                us.nombre AS usuario_nombre,
+                u.rol,
+                u.modelo,
+                u.tokens_entrada AS entrada,
+                u.tokens_salida AS salida,
+                (u.tokens_entrada + u.tokens_salida) AS total,
+                ${EXPR_COSTO} AS costo,
+                ARRAY(
+                  SELECT DISTINCT a.herramienta
+                    FROM public.ai_accion a
+                   WHERE a.conversacion_id = u.conversacion_id
+                     AND a.created_at BETWEEN u.created_at - interval '15 seconds' AND u.created_at + interval '15 seconds'
+                ) AS herramientas
+           FROM public.ai_uso u
+           LEFT JOIN public.usuario us ON us.id = u.usuario_id
+           LEFT JOIN public.ai_precio_modelo pm ON pm.modelo = u.modelo
+          WHERE (u.created_at AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN $1::date AND $2::date
+          ORDER BY u.created_at DESC
+          LIMIT 200`,
+        [desde, hasta],
+      ),
+      precios(),
+    ]);
+
+  const mensualUsd = Number(valsParams["asistente.presupuesto_mensual_usd"]) || 15;
+  const gastadoMesUsd = Number(mesActual?.costo ?? 0);
+  const pctConsumido = mensualUsd > 0 ? Math.min(100, (gastadoMesUsd / mensualUsd) * 100) : 0;
+  const restanteUsd = Math.max(0, mensualUsd - gastadoMesUsd);
+
+  const peticiones = Number(resumenPeriodo?.peticiones ?? 0);
+  const peticionesPrev = Number(resumenPrevio?.peticiones ?? 0);
+  const deltaPeticionesPct =
+    peticionesPrev > 0 ? Math.round(((peticiones - peticionesPrev) / peticionesPrev) * 100) : null;
+
+  const tokensEntrada = Number(resumenPeriodo?.entrada ?? 0);
+  const tokensSalida = Number(resumenPeriodo?.salida ?? 0);
+  const tokensTotal = Number(resumenPeriodo?.tokens ?? 0);
+
+  const costoTotalUsd = Number(resumenPeriodo?.costo ?? 0);
+  const costoPrevUsd = Number(resumenPrevio?.costo ?? 0);
+  const deltaCostoPct =
+    costoPrevUsd > 0 ? Math.round(((costoTotalUsd - costoPrevUsd) / costoPrevUsd) * 100) : null;
+
+  const promedioPorPeticionUsd = peticiones > 0 ? costoTotalUsd / peticiones : 0;
+  const modeloPrincipal = bitacoraRaw[0]?.modelo ?? modeloIA();
+  const precioMatch = listaPrecios.find((p) => p.modelo === modeloPrincipal) ?? listaPrecios[0] ?? null;
+
+  const totalPesoOps =
+    costoTotalUsd > 0
+      ? costoTotalUsd
+      : opsRaw.reduce((acc, o) => acc + Number(o.tokens), 0);
+
+  const desgloseOperaciones = opsRaw.map((o) => {
+    const costo = Number(o.costo);
+    const tokens = Number(o.tokens);
+    const parte = costoTotalUsd > 0 ? costo : tokens;
+
+    return {
+      clave: `${o.agente_clave}:${o.herramienta ?? "consulta"}`,
+      agenteClave: o.agente_clave,
+      herramienta: o.herramienta,
+      peticiones: Number(o.peticiones),
+      tokens,
+      costoUsd: costo,
+      porcentaje: totalPesoOps > 0 ? (parte / totalPesoOps) * 100 : 0,
+    };
+  });
+
+  return {
+    iaActiva: hayClaveIA(),
+    proveedorActivo: proveedorActivo(),
+    modeloActivo: modeloIA(),
+    rango,
+    agrupar,
+    desde,
+    hasta,
+    n,
+    unidad,
+    presupuesto: {
+      mensualUsd,
+      gastadoMesUsd,
+      pctConsumido,
+      restanteUsd,
+    },
+    kpis: {
+      peticiones,
+      peticionesPrev,
+      deltaPeticionesPct,
+      tokensTotal,
+      tokensEntrada,
+      tokensSalida,
+      costoTotalUsd,
+      costoPrevUsd,
+      deltaCostoPct,
+      promedioPorPeticionUsd,
+      modeloPrincipal,
+      tarifaPrincipal: precioMatch ? { entrada: precioMatch.entrada, salida: precioMatch.salida } : null,
+    },
+    tendencia: serieRaw.map((s) => ({
+      clave: s.bucket,
+      etiqueta: s.bucket,
+      costoUsd: Number(s.costo),
+      tokens: Number(s.tokens),
+      peticiones: Number(s.peticiones),
+    })),
+    desgloseOperaciones,
+    bitacora: bitacoraRaw.map((b) => ({
+      id: b.id,
+      fechaHora: b.fecha_hora,
+      agenteClave: b.agente_clave,
+      herramientas: b.herramientas ?? [],
+      usuarioNombre: b.usuario_nombre ?? "—",
+      rol: b.rol,
+      modelo: b.modelo,
+      tokensEntrada: Number(b.entrada),
+      tokensSalida: Number(b.salida),
+      tokensTotal: Number(b.total),
+      costoUsd: Number(b.costo),
     })),
   };
 }
