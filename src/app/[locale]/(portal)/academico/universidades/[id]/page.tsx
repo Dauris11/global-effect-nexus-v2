@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronLeft, ChevronRight, GraduationCap } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, GraduationCap, Users } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -56,6 +56,22 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
                   { tipo: "notas-universidad", etiqueta: te("docs.gradesUniversity"), params: { id: universidad.id } },
                 ]}
               />
+            )}
+            {usuarioTienePermiso(usuario, "academico.leer") && (
+              <Button asChild variant="outline" size="sm">
+                <Link href="/academico/universidades/calificaciones">
+                  <BookOpen className="size-4" />
+                  {t("gradesLink")}
+                </Link>
+              </Button>
+            )}
+            {usuarioTienePermiso(usuario, "expedientes.leer") && (
+              <Button asChild variant="outline" size="sm">
+                <Link href="/expedientes">
+                  <Users className="size-4" />
+                  {t("recordsLink")}
+                </Link>
+              </Button>
             )}
             <Button asChild variant="outline" size="sm">
               <Link href="/academico/universidades">

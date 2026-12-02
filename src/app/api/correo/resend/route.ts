@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { NextResponse } from "next/server";
 
+import { registrar } from "@/lib/auditoria";
 import { autenticacionDe, direccionDe } from "@/lib/correos-patrocinador";
 import { limpiarEnv } from "@/lib/correos-plantillas";
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
@@ -165,6 +166,19 @@ export async function POST(peticion: Request) {
       fecha: Number.isNaN(fecha.getTime()) ? new Date() : fecha,
     });
 
+    if (evento.type === "email.bounced") {
+      await registrar({
+        usuarioId: null,
+        accion: "correo.rebote",
+        entidad: "correo_patrocinador",
+        datos: {
+          resendId: emailId,
+          destinatario: Array.isArray(evento.data?.to) ? evento.data?.to.join(", ") : evento.data?.to ?? null,
+          error: detalleRebote ?? "Rebotado",
+        },
+      });
+    }
+
     return NextResponse.json({ ok: true, evento: evento.type });
   }
 
@@ -182,7 +196,10 @@ export async function POST(peticion: Request) {
       parametros(),
     ]);
 
-    if (!respuesta.ok) throw new Error(`Resend ${respuesta.status}`);
+    if (!respuesta.ok) {
+      const textoErr = (await respuesta.text().catch(() => "")).slice(0, 300);
+      throw new Error(`Resend receiving ${respuesta.status}${textoErr ? `: ${textoErr}` : ""}`);
+    }
 
     const correo = (await respuesta.json()) as CorreoRecibido;
     const remitente = correo.from?.trim();
@@ -216,6 +233,15 @@ export async function POST(peticion: Request) {
     return NextResponse.json({ ok: true, recibido: estado !== "repetido" });
   } catch (error) {
     console.error("[api/correo/resend] Error:", error);
+    await registrar({
+      usuarioId: null,
+      accion: "correo.recepcion_error",
+      entidad: "correo_patrocinador",
+      datos: {
+        resendId: emailId,
+        error: String(error instanceof Error ? error.message : error).slice(0, 400),
+      },
+    });
 
     return NextResponse.json({ error: "error_servidor" }, { status: 500 });
   }

@@ -1,11 +1,15 @@
 import {
   BookOpen,
   CalendarCheck,
+  FilePlus2,
   FileUp,
+  GraduationCap,
   HandCoins,
   Mail,
   MoreHorizontal,
   Pencil,
+  Receipt,
+  Sparkles,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
@@ -33,6 +37,10 @@ export async function AccionesRapidasExpediente({
   puedeVerPatrocinadores,
   puedeEscribirPatrocinadores,
   puedeVerPlanilla,
+  puedeCrearSolicitud = false,
+  puedeRegistrarCostos = false,
+  puedeVerAcademico = false,
+  puedeVerHabitudes = false,
 }: {
   id: string;
   puedeEditar: boolean;
@@ -44,6 +52,10 @@ export async function AccionesRapidasExpediente({
   puedeVerPatrocinadores: boolean;
   puedeEscribirPatrocinadores: boolean;
   puedeVerPlanilla: boolean;
+  puedeCrearSolicitud?: boolean;
+  puedeRegistrarCostos?: boolean;
+  puedeVerAcademico?: boolean;
+  puedeVerHabitudes?: boolean;
 }) {
   const t = await getTranslations("records.quick");
 
@@ -54,16 +66,29 @@ export async function AccionesRapidasExpediente({
           { href: `/expedientes/${id}?seccion=curriculum`, texto: t("uploadGradua"), icono: FileUp },
         ]
       : []),
+    ...(puedeCrearSolicitud
+      ? [{ href: "/administrativo/solicitudes?nuevo=1", texto: t("newRequest"), icono: FilePlus2 }]
+      : []),
     ...(puedeVerCatalogo && carreraId
       ? [{ href: `/academico/universidades/carreras/${carreraId}${pensumId ? `?pensum=${pensumId}` : ""}`, texto: t("careerCurriculum"), icono: BookOpen }]
+      : []),
+    ...(puedeVerAcademico
+      ? [{ href: "/academico/clases-360", texto: t("classes360"), icono: GraduationCap }]
       : []),
     ...(puedeVerPatrocinadores && patrocinador
       ? [{ href: `/patrocinadores/${patrocinador.id}`, texto: t("sponsor", { name: patrocinador.nombre }), icono: HandCoins }]
       : []),
+    ...(puedeEscribirPatrocinadores && !patrocinador
+      ? [{ href: "/patrocinadores/becas", texto: t("assignGrant"), icono: HandCoins }]
+      : []),
     ...(puedeEscribirPatrocinadores && patrocinador
       ? [{ href: "/patrocinadores/correos", texto: t("letters"), icono: Mail }]
       : []),
+    ...(puedeRegistrarCostos
+      ? [{ href: `/expedientes/${id}?seccion=costs`, texto: t("addCost"), icono: Receipt }]
+      : []),
     ...(puedeVerPlanilla ? [{ href: "/servicios-mensuales", texto: t("monthly"), icono: CalendarCheck }] : []),
+    ...(puedeVerHabitudes ? [{ href: "/habitudes/liceos", texto: t("habitudes"), icono: Sparkles }] : []),
   ];
 
   if (acciones.length === 0) return null;

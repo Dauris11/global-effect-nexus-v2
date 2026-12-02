@@ -1193,6 +1193,7 @@
       "handles": "What they handle"
     },
     "reportsLink": "See team reports",
+    "permissionsLink": "Permissions & exceptions",
     "edit": "Edit user",
     "editHint": "Update account details, language, status, or role.",
     "save": "Save changes",
@@ -2165,8 +2166,13 @@
       "moreActions": "More actions",
       "careerCurriculum": "View the program curriculum",
       "sponsor": "Sponsor: {name}",
+      "assignGrant": "Assign sponsor / grant",
       "letters": "Sponsor letters",
-      "monthly": "This month's services"
+      "monthly": "This month's services",
+      "newRequest": "New request",
+      "classes360": "Global Effect 360",
+      "addCost": "Log cost or expense",
+      "habitudes": "Habitudes / Schools"
     },
     "situation": {
       "title": "Cambiar la situación",
@@ -3596,6 +3602,46 @@
       "invalidMailbox": "Enter a valid email address for the receiving mailbox.",
       "error": "Could not save settings.",
       "adminOnlyNote": "Only administrator roles can modify the automatic mode or receiving mailbox."
+    },
+    "links": {
+      "directory": "Sponsors",
+      "grants": "Assign grants"
+    },
+    "apiStatus": {
+      "title": "Mail API health & error monitor (Resend)",
+      "subtitle": "Real-time diagnostics to catch failures when sending or receiving letters and retry failed deliveries.",
+      "stateConnected": "API connected",
+      "stateSendOnly": "API active (send-only key)",
+      "stateNoKey": "Missing API key",
+      "stateError": "API error",
+      "webhookOk": "Inbound webhook configured",
+      "webhookMissing": "Missing webhook secret",
+      "checkNow": "Check API now",
+      "checkedToast": "Mail API status refreshed.",
+      "flushQueue": "Flush queue",
+      "queueProcessedToast": "Mail queue processed.",
+      "retriedToast": "Delivery retry triggered.",
+      "metricPending": "Queued to send",
+      "metricSent": "Letters sent (queue)",
+      "metricSendFailed": "Send failures",
+      "metricBounced": "Bounced",
+      "senderLabel": "Sender",
+      "checkedAt": "Checked",
+      "domainsLabel": "Domains",
+      "apiErrorTitle": "Could not verify Resend API connection",
+      "apiErrorFallback": "Check RESEND_API_KEY or outbound connectivity.",
+      "apiNoKeyDesc": "RESEND_API_KEY is not configured: emails stay pending in the queue without sending.",
+      "noRecentFailures": "No recent failures when sending or receiving emails.",
+      "failedQueueTitle": "Queue items with failures or retries ({n})",
+      "queueFailed": "Failed",
+      "queueRetrying": "Retry #{n}",
+      "retrySend": "Retry send",
+      "eventsTitle": "Recent send, bounce or inbound errors ({n})",
+      "stage": {
+        "envio": "Send error",
+        "recepcion": "Receive error",
+        "rebote": "Bounced"
+      }
     }
   },
   "monthlyServices": {
@@ -3649,6 +3695,9 @@
     "detail": {
       "notFound": "Sponsor not found",
       "back": "Back to sponsors",
+      "assignGrant": "Assign grant",
+      "donations": "Log donation",
+      "records": "Records",
       "letters": "Letters",
       "perMonth": "per month",
       "students": "{count, plural, =0 {Students sponsored} one {# student sponsored} other {# students sponsored}}",
@@ -8671,7 +8720,8 @@
         "studentSchool": "1. Student & high school",
         "lifeStory": "2. Life story & goals",
         "family": "3. Family & household",
-        "economicsHousing": "4. Economic situation & housing"
+        "economicsHousing": "4. Economic situation & housing",
+        "healthEmergency": "5. Health, emergency & notes"
       },
       "fields": {
         "school": "High school",
@@ -8684,6 +8734,13 @@
         "email": "Email (optional)",
         "birthDate": "Birth date",
         "gender": "Gender",
+        "docSex": "Sex on document",
+        "birthPlace": "Place of birth",
+        "nationality": "Nationality",
+        "religion": "Religion (optional)",
+        "programInterest": "Major or area of interest",
+        "programInterestPlaceholder": "E.g. Industrial Engineering, Medicine...",
+        "moreFamily": "Additional family members (stepmother / stepfather)",
         "lifeStory": "Life story collected",
         "habitudesNotes": "Teacher observations at school",
         "scholarshipReason": "Reason for applying",
@@ -8701,7 +8758,15 @@
         "bedSharing": "Who shares beds",
         "address": "Address",
         "municipality": "Municipality",
-        "sector": "Sector / community"
+        "sector": "Sector",
+        "community": "Community / area",
+        "city": "City",
+        "country": "Country",
+        "emergencyContact": "Emergency contact",
+        "emergencyPhone": "Emergency phone",
+        "conditions": "Medical conditions / illnesses",
+        "allergies": "Allergies",
+        "additionalNotes": "Additional recruiter notes"
       },
       "saveBtn": "Save recruitment profile",
       "cancel": "Cancel",
@@ -9392,6 +9457,8 @@
   "catalog": {
     "title": "Universities and curriculum",
     "back": "Back",
+    "gradesLink": "Grades",
+    "recordsLink": "Records",
     "edit": "Edit",
     "save": "Save",
     "cancel": "Cancel",

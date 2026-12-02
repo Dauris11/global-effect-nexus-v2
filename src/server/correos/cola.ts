@@ -1,3 +1,4 @@
+import { registrar } from "@/lib/auditoria";
 import { limpiarEnv, origenDelSitio, urlLogoCorreo } from "@/lib/correos-plantillas";
 import { consultar, consultarUna } from "@/lib/db";
 import { parametros } from "@/server/parametros/consultas";
@@ -34,6 +35,7 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
     id: string;
     destinatario: string;
     asunto: string;
+    tipo: string | null;
     cuerpo_html: string;
     cuerpo_texto: string | null;
     adjuntos: unknown;
@@ -47,7 +49,7 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
                     ORDER BY created_at
                     LIMIT $2
                       FOR UPDATE SKIP LOCKED)
-      RETURNING id, destinatario, asunto, cuerpo_html, cuerpo_texto, adjuntos, intentos, clave_idempotencia`,
+      RETURNING id, destinatario, asunto, tipo, cuerpo_html, cuerpo_texto, adjuntos, intentos, clave_idempotencia`,
     [MAXIMO_INTENTOS, limite],
   );
 
@@ -103,13 +105,26 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
       throw new Error(`Resend ${respuesta.status}: ${(await respuesta.text()).slice(0, 300)}`);
     } catch (error) {
       fallidos++;
+      const msgError = String(error instanceof Error ? error.message : error).slice(0, 500);
       await consultarUna(
         `UPDATE correo_cola
             SET ultimo_error = $2,
                 estado = CASE WHEN intentos >= $3 THEN 'fallido' ELSE estado END
           WHERE id = $1 RETURNING id`,
-        [fila.id, String(error instanceof Error ? error.message : error).slice(0, 500), MAXIMO_INTENTOS],
+        [fila.id, msgError, MAXIMO_INTENTOS],
       ).catch(() => {});
+      await registrar({
+        usuarioId: null,
+        accion: "correo.envio_error",
+        entidad: "correo_cola",
+        entidadId: fila.id,
+        datos: {
+          destinatario: fila.destinatario,
+          tipo: fila.tipo ?? "general",
+          intentos: fila.intentos,
+          error: msgError,
+        },
+      });
     }
   }
 

@@ -83,13 +83,17 @@ export async function guardarReclutadoHabitudesAction(
       if (esNuevo) {
         const ins = await c.query<{ id: string }>(
           `INSERT INTO public.estudiante (
-             nombre, cedula, email, telefono, fecha_nacimiento, genero,
+             nombre, cedula, email, telefono, fecha_nacimiento, lugar_nacimiento,
+             nacionalidad, genero, sexo_documento, religion, programa,
+             donde_estudia, notas_adicionales,
              estado, liceo_id, centro_educativo, director_centro,
              facilitador_habitudes, breve_historia_habitudes, reclutado_por
            ) VALUES (
-             $1, $2, $3, $4, $5::date, $6::genero,
-             'reclutado'::estado_estudiante, $7, $8, $9,
-             $10, $11, $12
+             $1, $2, $3, $4, $5::date, $6,
+             COALESCE($7, 'Dominicana'), $8::genero, $9, $10, $11,
+             $12, $13,
+             'reclutado'::estado_estudiante, $14, $15, $16,
+             $17, $18, $19
            )
            RETURNING id`,
           [
@@ -98,7 +102,14 @@ export async function guardarReclutadoHabitudesAction(
             txt(datos, "email", 160),
             txt(datos, "telefono", 40),
             fechaNac,
+            txt(datos, "lugar_nacimiento", 120),
+            txt(datos, "nacionalidad", 80),
             genero,
+            txt(datos, "sexo_documento", 30),
+            txt(datos, "religion", 80),
+            txt(datos, "programa", 160),
+            liceo.nombre,
+            txt(datos, "notas_adicionales", 2000),
             liceo.id,
             liceo.nombre,
             liceo.director_nombre,
@@ -150,13 +161,20 @@ export async function guardarReclutadoHabitudesAction(
                   email = $4,
                   telefono = $5,
                   fecha_nacimiento = $6::date,
-                  genero = $7::genero,
-                  liceo_id = $8,
-                  centro_educativo = $9,
-                  director_centro = coalesce($10, director_centro),
-                  facilitador_habitudes = coalesce(facilitador_habitudes, $11),
-                  breve_historia_habitudes = coalesce($12, breve_historia_habitudes),
-                  reclutado_por = coalesce(reclutado_por, $13)
+                  lugar_nacimiento = $7,
+                  nacionalidad = COALESCE($8, nacionalidad, 'Dominicana'),
+                  genero = $9::genero,
+                  sexo_documento = $10,
+                  religion = $11,
+                  programa = $12,
+                  donde_estudia = $13,
+                  notas_adicionales = $14,
+                  liceo_id = $15,
+                  centro_educativo = $16,
+                  director_centro = coalesce($17, director_centro),
+                  facilitador_habitudes = coalesce(facilitador_habitudes, $18),
+                  breve_historia_habitudes = coalesce($19, breve_historia_habitudes),
+                  reclutado_por = coalesce(reclutado_por, $20)
             WHERE id = $1`,
           [
             estudianteId,
@@ -165,7 +183,14 @@ export async function guardarReclutadoHabitudesAction(
             txt(datos, "email", 160),
             txt(datos, "telefono", 40),
             fechaNac,
+            txt(datos, "lugar_nacimiento", 120),
+            txt(datos, "nacionalidad", 80),
             genero,
+            txt(datos, "sexo_documento", 30),
+            txt(datos, "religion", 80),
+            txt(datos, "programa", 160),
+            liceo.nombre,
+            txt(datos, "notas_adicionales", 2000),
             liceo.id,
             liceo.nombre,
             liceo.director_nombre,
@@ -199,18 +224,33 @@ export async function guardarReclutadoHabitudesAction(
         );
       }
 
-      // Tres perfiles obligatorios: vivienda, salud (vacío inicial si es nuevo) y socioeconómico.
+      // Tres perfiles del expediente: salud, vivienda y socioeconómico.
       await c.query(
-        `INSERT INTO public.perfil_salud (estudiante_id) VALUES ($1) ON CONFLICT (estudiante_id) DO NOTHING`,
-        [estudianteId],
+        `INSERT INTO public.perfil_salud (
+           estudiante_id, enfermedades, alergias,
+           contacto_emergencia_nombre, contacto_emergencia_telefono
+         ) VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (estudiante_id) DO UPDATE SET
+           enfermedades = EXCLUDED.enfermedades,
+           alergias = EXCLUDED.alergias,
+           contacto_emergencia_nombre = EXCLUDED.contacto_emergencia_nombre,
+           contacto_emergencia_telefono = EXCLUDED.contacto_emergencia_telefono`,
+        [
+          estudianteId,
+          txt(datos, "enfermedades", 1000),
+          txt(datos, "alergias", 1000),
+          txt(datos, "contacto_emergencia_nombre", 160),
+          txt(datos, "contacto_emergencia_telefono", 40),
+        ],
       );
 
       await c.query(
         `INSERT INTO public.perfil_vivienda (
            estudiante_id, con_quien_vive, por_que_vive_con_esa_persona,
            hermanos_cantidad, casa_propia, tipo_casa, bano_dentro,
-           habitaciones, camas, quienes_duermen_cama, direccion, municipio, sector
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+           habitaciones, camas, quienes_duermen_cama, direccion,
+           municipio, sector, comunidad, ciudad_residencia, pais_residencia
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
          ON CONFLICT (estudiante_id) DO UPDATE SET
            con_quien_vive = EXCLUDED.con_quien_vive,
            por_que_vive_con_esa_persona = EXCLUDED.por_que_vive_con_esa_persona,
@@ -223,7 +263,10 @@ export async function guardarReclutadoHabitudesAction(
            quienes_duermen_cama = EXCLUDED.quienes_duermen_cama,
            direccion = EXCLUDED.direccion,
            municipio = coalesce(EXCLUDED.municipio, perfil_vivienda.municipio),
-           sector = coalesce(EXCLUDED.sector, perfil_vivienda.sector)`,
+           sector = coalesce(EXCLUDED.sector, perfil_vivienda.sector),
+           comunidad = EXCLUDED.comunidad,
+           ciudad_residencia = EXCLUDED.ciudad_residencia,
+           pais_residencia = coalesce(EXCLUDED.pais_residencia, perfil_vivienda.pais_residencia)`,
         [
           estudianteId,
           txt(datos, "con_quien_vive", 200),
@@ -238,6 +281,9 @@ export async function guardarReclutadoHabitudesAction(
           txt(datos, "direccion", 300),
           txt(datos, "municipio", 120) ?? liceo.municipio ?? "Concepción de La Vega",
           txt(datos, "sector", 120) ?? liceo.sector,
+          txt(datos, "comunidad", 120),
+          txt(datos, "ciudad_residencia", 120),
+          txt(datos, "pais_residencia", 80) ?? "República Dominicana",
         ],
       );
 

@@ -5,11 +5,15 @@ import { getTranslations } from "next-intl/server";
 
 import { CartasEnviadas } from "@/components/correos/cartas-enviadas";
 import { ConfiguracionCorreos } from "@/components/correos/configuracion-correos";
+import { EstadoApiCorreos } from "@/components/correos/estado-api-correos";
 import { ListaCartas } from "@/components/correos/lista-cartas";
 import { ResumenPorPatrocinador } from "@/components/correos/resumen-por-patrocinador";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { PageContainer } from "@/components/app/page-container";
+import { PageHeader } from "@/components/app/page-header";
+import { EmptyState } from "@/components/app/empty-state";
+import { variantesBoton } from "@/components/ui/button-variantes";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { esRolTotal } from "@/lib/rbac";
 import { ultimosDoceMeses } from "@/server/bienestar/consultas";
@@ -17,6 +21,7 @@ import {
   cartasEnviadasRecientes,
   cartasPorPatrocinador,
   cartasPorRevisar,
+  estadoApiCorreos,
   estudiantesActivosParaVincular,
 } from "@/server/correos/consultas";
 import { parametros } from "@/server/parametros/consultas";
@@ -49,10 +54,11 @@ export default async function PaginaCorreos({
   const meses = await ultimosDoceMeses();
   const mes = meses[0] ?? "";
 
-  const [t, mensajes, ajustes, cartas, enviadas, estudiantes, porPatrocinador] = await Promise.all([
+  const [t, mensajes, ajustes, apiCorreos, cartas, enviadas, estudiantes, porPatrocinador] = await Promise.all([
     getTranslations({ locale, namespace: "sponsorMail" }),
     mensajesCliente(["sponsorMail"]),
     parametros(),
+    estadoApiCorreos(),
     cartasPorRevisar(),
     cartasEnviadasRecientes(mes),
     estudiantesActivosParaVincular(),
@@ -63,8 +69,20 @@ export default async function PaginaCorreos({
   const reenvioAutomatico = ajustes["correos.reenvio_automatico"] === "1";
 
   return (
-    <div className="animate-entrada space-y-8 pb-10">
-      <EncabezadoPagina titulo={t("title")} />
+    <PageContainer className="space-y-8 pb-10">
+      <PageHeader
+        title={t("title")}
+        secondaryActions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/patrocinadores" className={variantesBoton({ variant: "outline", size: "sm" })}>
+              {t("links.directory")}
+            </Link>
+            <Link href="/patrocinadores/becas" className={variantesBoton({ variant: "outline", size: "sm" })}>
+              {t("links.grants")}
+            </Link>
+          </div>
+        }
+      />
 
       <NextIntlClientProvider messages={mensajes}>
         <ConfiguracionCorreos
@@ -72,12 +90,13 @@ export default async function PaginaCorreos({
           buzonRecepcion={buzonConfigurado}
           reenvioAutomatico={reenvioAutomatico}
         />
+        <EstadoApiCorreos datos={apiCorreos} />
       </NextIntlClientProvider>
 
       <section className="space-y-3">
         <p className="texto-titulo-seccion">{t("pending", { n: cartas.length })}</p>
         {cartas.length === 0 ? (
-          <EstadoVacio icono={Inbox} titulo={t("emptyTitle")} />
+          <EmptyState icon={Inbox} title={t("emptyTitle")} readOnly />
         ) : (
           <ListaCartas
             cartas={cartas}
@@ -90,7 +109,7 @@ export default async function PaginaCorreos({
       <section className="space-y-3">
         <p className="texto-titulo-seccion">{t("delivery.sectionTitle", { n: enviadas.length })}</p>
         {enviadas.length === 0 ? (
-          <EstadoVacio icono={Send} titulo={t("delivery.empty")} />
+          <EmptyState icon={Send} title={t("delivery.empty")} readOnly />
         ) : (
           <CartasEnviadas cartas={enviadas} buzonConfigurado={buzonConfigurado} />
         )}
@@ -99,11 +118,11 @@ export default async function PaginaCorreos({
       <section className="space-y-3">
         <p className="texto-titulo-seccion">{t("bySponsor", { mes })}</p>
         {porPatrocinador.length === 0 ? (
-          <EstadoVacio icono={Mail} titulo={t("noSponsors")} />
+          <EmptyState icon={Mail} title={t("noSponsors")} readOnly />
         ) : (
           <ResumenPorPatrocinador filas={porPatrocinador} />
         )}
       </section>
-    </div>
+    </PageContainer>
   );
 }

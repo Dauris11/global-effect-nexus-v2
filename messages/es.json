@@ -1193,6 +1193,7 @@
       "handles": "Qué atiende"
     },
     "reportsLink": "Ver reportes del equipo",
+    "permissionsLink": "Permisos y excepciones",
     "edit": "Editar usuario",
     "editHint": "Actualiza los datos, idioma, estado o rol de la cuenta.",
     "save": "Guardar cambios",
@@ -2165,8 +2166,13 @@
       "moreActions": "Más acciones",
       "careerCurriculum": "Ver el plan de estudios de su carrera",
       "sponsor": "Patrocinador: {name}",
+      "assignGrant": "Asignar patrocinador / beca",
       "letters": "Cartas a patrocinadores",
-      "monthly": "Servicios del mes"
+      "monthly": "Servicios del mes",
+      "newRequest": "Nueva solicitud",
+      "classes360": "Global Effect 360",
+      "addCost": "Registrar gasto o costo",
+      "habitudes": "Habitudes / Liceos"
     },
     "situation": {
       "title": "Cambiar la situación",
@@ -3596,6 +3602,46 @@
       "invalidMailbox": "Escribe un correo válido para el buzón receptor.",
       "error": "No se pudo guardar la configuración.",
       "adminOnlyNote": "Solo roles administradores pueden cambiar el modo automático o el buzón receptor."
+    },
+    "links": {
+      "directory": "Patrocinadores",
+      "grants": "Asignar becas"
+    },
+    "apiStatus": {
+      "title": "Estado de consulta y API de correos (Resend)",
+      "subtitle": "Diagnóstico en tiempo real para detectar fallos al enviar o recibir cartas y reintentar envíos.",
+      "stateConnected": "API conectada",
+      "stateSendOnly": "API activa (solo envío)",
+      "stateNoKey": "Sin clave API",
+      "stateError": "Error de API",
+      "webhookOk": "Webhook receptor configurado",
+      "webhookMissing": "Falta secreto webhook",
+      "checkNow": "Consultar API",
+      "checkedToast": "Consulta a la API actualizada.",
+      "flushQueue": "Procesar cola",
+      "queueProcessedToast": "Cola de correos procesada.",
+      "retriedToast": "Reintento de envío ejecutado.",
+      "metricPending": "En cola por enviar",
+      "metricSent": "Cartas enviadas (cola)",
+      "metricSendFailed": "Fallos al enviar",
+      "metricBounced": "Rebotadas",
+      "senderLabel": "Remitente",
+      "checkedAt": "Consultado",
+      "domainsLabel": "Dominios",
+      "apiErrorTitle": "No se pudo validar la conexión con Resend",
+      "apiErrorFallback": "Revisa RESEND_API_KEY o la conectividad saliente.",
+      "apiNoKeyDesc": "RESEND_API_KEY no está configurada: los correos quedan pendientes en cola sin enviarse.",
+      "noRecentFailures": "Sin fallos recientes al enviar o recibir correos.",
+      "failedQueueTitle": "Cola con fallos o reintentos pendientes ({n})",
+      "queueFailed": "Fallido",
+      "queueRetrying": "Reintento #{n}",
+      "retrySend": "Reintentar envío",
+      "eventsTitle": "Errores recientes de envío, rebote o recepción ({n})",
+      "stage": {
+        "envio": "Error al enviar",
+        "recepcion": "Error al recibir",
+        "rebote": "Rebotado"
+      }
     }
   },
   "monthlyServices": {
@@ -3649,6 +3695,9 @@
     "detail": {
       "notFound": "No se encontró a ese patrocinador",
       "back": "Volver a patrocinadores",
+      "assignGrant": "Asignar beca",
+      "donations": "Registrar donación",
+      "records": "Expedientes",
       "letters": "Cartas",
       "perMonth": "al mes",
       "students": "{count, plural, =0 {Estudiantes que patrocina} one {# estudiante que patrocina} other {# estudiantes que patrocina}}",
@@ -8671,7 +8720,8 @@
         "studentSchool": "1. Estudiante y liceo",
         "lifeStory": "2. Historia de vida y metas",
         "family": "3. Familia y hogar",
-        "economicsHousing": "4. Situación económica y vivienda"
+        "economicsHousing": "4. Situación económica y vivienda",
+        "healthEmergency": "5. Salud, emergencia y notas"
       },
       "fields": {
         "school": "Liceo donde estudia",
@@ -8684,6 +8734,13 @@
         "email": "Correo electrónico (opcional)",
         "birthDate": "Fecha de nacimiento",
         "gender": "Género",
+        "docSex": "Sexo según documento",
+        "birthPlace": "Lugar de nacimiento",
+        "nationality": "Nacionalidad",
+        "religion": "Religión (opcional)",
+        "programInterest": "Carrera o área de interés",
+        "programInterestPlaceholder": "Ej. Ingeniería Industrial, Medicina...",
+        "moreFamily": "Otros familiares (madrastra / padrastro)",
         "lifeStory": "Historia de vida recolectada",
         "habitudesNotes": "Observaciones del profesor en el liceo",
         "scholarshipReason": "Por qué solicita la beca",
@@ -8701,7 +8758,15 @@
         "bedSharing": "Quiénes duermen por cama",
         "address": "Dirección",
         "municipality": "Municipio",
-        "sector": "Sector / comunidad"
+        "sector": "Sector",
+        "community": "Comunidad / paraje",
+        "city": "Ciudad",
+        "country": "País",
+        "emergencyContact": "Contacto de emergencia",
+        "emergencyPhone": "Teléfono de emergencia",
+        "conditions": "Enfermedades o condiciones médicas",
+        "allergies": "Alergias",
+        "additionalNotes": "Notas adicionales del reclutador"
       },
       "saveBtn": "Guardar en reclutamiento",
       "cancel": "Cancelar",
@@ -9392,6 +9457,8 @@
   "catalog": {
     "title": "Universidades y planes de estudios",
     "back": "Volver",
+    "gradesLink": "Calificaciones",
+    "recordsLink": "Expedientes",
     "edit": "Editar",
     "save": "Guardar",
     "cancel": "Cancelar",

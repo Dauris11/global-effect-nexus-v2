@@ -5,6 +5,14 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Estado de API en Cartas, accesos rápidos entre módulos y ficha ampliada de reclutamiento Habitudes (2 dic 2026)
+
+- [x] **Estado de consulta a la API y registro de fallos en `/patrocinadores/correos`:**
+  - Registro en `audit_log` de errores de envío (`correo.envio_error` en [`cola.ts`](../../src/server/correos/cola.ts)) y errores de recepción/rebotes (`correo.recepcion_error` y `correo.rebote` en [`/api/correo/resend`](../../src/app/api/correo/resend/route.ts)).
+  - Consulta en vivo [`estadoApiCorreos`](../../src/server/correos/consultas.ts) (sonda a `api.resend.com/domains` diferenciando clave completa vs solo-envío, estado de webhook inbound, cola de envíos fallidos, rebotes y eventos de error), acciones [`reintentarColaCorreo`](../../src/server/correos/acciones.ts) / [`procesarColaCorreosAhora`](../../src/server/correos/acciones.ts) y panel visible [`EstadoApiCorreos`](../../src/components/correos/estado-api-correos.tsx) dentro de [`/patrocinadores/correos`](../../src/app/%5Blocale%5D/%28portal%29/patrocinadores/correos/page.tsx).
+- [x] **Formulario ampliado de reclutamiento en Habitudes (ficha base del expediente):** [`reclutamiento.ts`](../../src/server/habitudes/reclutamiento.ts), [`reclutamiento-acciones.ts`](../../src/server/habitudes/reclutamiento-acciones.ts) y [`reclutamiento-panel.tsx`](../../src/components/habitudes/reclutamiento-panel.tsx) ahora recolectan y muestran también lugar de nacimiento, nacionalidad, sexo según documento, religión, carrera/programa de interés, comunidad/ciudad/país, salud y alergias (`perfil_salud`), contacto de emergencia, familiares adicionales (`madrastra`/`padrastro`) y notas adicionales del reclutador.
+- [x] **Accesos rápidos entre módulos correlacionados (respetando RBAC):** añadidos atajos directos por permiso en [`AccionesRapidasExpediente`](../../src/components/expedientes/acciones-rapidas-expediente.tsx) (nueva solicitud, clases 360, asignar patrocinador/beca, registrar costo, Habitudes), [`patrocinadores/[id]`](../../src/app/%5Blocale%5D/%28portal%29/patrocinadores/%5Bid%5D/page.tsx) (asignar beca, registrar donación, expedientes), [`universidades/[id]`](../../src/app/%5Blocale%5D/%28portal%29/academico/universidades/%5Bid%5D/page.tsx) (calificaciones y expedientes), [`configuracion/personal`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/personal/page.tsx) (permisos) y las páginas de Habitudes (`liceos`, `equipo`, `recursos`, `evidencias`, `reportes`, `reclutamiento`).
+
 ## Reglas de eliminación sin huérfanos y modernización de Reportes y Habitudes (2 dic 2026)
 
 - [x] **Reglas de eliminación y limpieza de vínculos en Expedientes y Usuarios:**

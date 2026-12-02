@@ -280,6 +280,10 @@ export default async function PaginaExpediente({
         puedeVerPatrocinadores={usuarioTienePermiso(usuario, "patrocinadores.leer")}
         puedeEscribirPatrocinadores={usuarioTienePermiso(usuario, "patrocinadores.escribir")}
         puedeVerPlanilla={usuarioTienePermiso(usuario, "operaciones.leer")}
+        puedeCrearSolicitud={usuario.rol !== "estudiante"}
+        puedeRegistrarCostos={puedeRegistrarCostos}
+        puedeVerAcademico={usuarioTienePermiso(usuario, "academico.leer")}
+        puedeVerHabitudes={usuarioTienePermiso(usuario, "habitudes.supervisar")}
       />
 
       {esEdicion ? (

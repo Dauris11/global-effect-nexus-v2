@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronLeft, FileQuestion, Mail, Phone } from "lucide-react";
+import { ChevronLeft, FileQuestion, HandCoins, Mail, Phone, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { InsigniaCarta } from "@/components/expedientes/detalle/insignia-carta";
@@ -77,20 +77,51 @@ export default async function PaginaPatrocinador({
   const vigentes = becados.filter((b) => b.activa);
   const dinero = new Intl.NumberFormat(idioma === "en" ? "en-US" : "es-DO", { style: "currency", currency: "USD" });
   const puedeCartas = usuarioTienePermiso(usuario, "patrocinadores.escribir");
+  const puedeDonaciones = usuarioTienePermiso(usuario, "contabilidad.leer");
+  const puedeExpedientes = usuarioTienePermiso(usuario, "expedientes.leer");
 
   return (
     <div className="animate-entrada space-y-6 pb-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {volver}
-        {puedeCartas && (
-          <Link
-            href="/patrocinadores/correos"
-            className={variantesBoton({ variant: "outline", size: "sm" })}
-          >
-            <Mail className="size-4" />
-            {t("detail.letters")}
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {puedeCartas && (
+            <>
+              <Link
+                href="/patrocinadores/becas"
+                className={variantesBoton({ variant: "outline", size: "sm" })}
+              >
+                <HandCoins className="size-4" />
+                {t("detail.assignGrant")}
+              </Link>
+              <Link
+                href="/patrocinadores/correos"
+                className={variantesBoton({ variant: "outline", size: "sm" })}
+              >
+                <Mail className="size-4" />
+                {t("detail.letters")}
+              </Link>
+            </>
+          )}
+          {puedeDonaciones && (
+            <Link
+              href="/contabilidad/donaciones"
+              className={variantesBoton({ variant: "outline", size: "sm" })}
+            >
+              <HandCoins className="size-4" />
+              {t("detail.donations")}
+            </Link>
+          )}
+          {puedeExpedientes && (
+            <Link
+              href="/expedientes"
+              className={variantesBoton({ variant: "outline", size: "sm" })}
+            >
+              <Users className="size-4" />
+              {t("detail.records")}
+            </Link>
+          )}
+        </div>
       </div>
 
       <EncabezadoPagina

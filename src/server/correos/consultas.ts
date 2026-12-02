@@ -1,4 +1,5 @@
-import { consultar } from "@/lib/db";
+import { limpiarEnv } from "@/lib/correos-plantillas";
+import { consultar, consultarUna } from "@/lib/db";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
 
 export type CartaPorRevisar = {
@@ -133,4 +134,210 @@ export async function estudiantesActivosParaVincular(): Promise<{ id: string; no
   return consultar(
     `SELECT id, nombre, email::text AS email FROM estudiante WHERE estado = 'activo' ORDER BY nombre`,
   );
+}
+
+export type DominioResend = {
+  nombre: string;
+  estado: string;
+};
+
+export type FalloColaCorreo = {
+  id: string;
+  destinatario: string;
+  asunto: string;
+  tipo: string;
+  estado: "pendiente" | "fallido";
+  intentos: number;
+  ultimo_error: string | null;
+  creado_en: string;
+};
+
+export type EventoErrorCorreo = {
+  id: string;
+  etapa: "envio" | "recepcion" | "rebote";
+  destinatario_o_origen: string;
+  detalle: string;
+  fecha: string;
+};
+
+export type EstadoApiCorreos = {
+  consultadoEn: string;
+  apiConfigurada: boolean;
+  apiEstado: "conectada" | "solo_envio" | "error" | "sin_clave";
+  apiCodigoHttp: number | null;
+  apiMensaje: string | null;
+  webhookConfigurado: boolean;
+  remitente: string;
+  dominios: DominioResend[];
+  resumenCola: {
+    pendientes: number;
+    enviadosCartas: number;
+    fallidos: number;
+    rebotados: number;
+  };
+  colaFallida: FalloColaCorreo[];
+  eventosError: EventoErrorCorreo[];
+};
+
+/**
+ * Diagnóstico en vivo de la API de Resend y registro consolidado de fallos al
+ * enviar (`correo_cola`, rebotes) o recibir (`audit_log` del webhook inbound).
+ */
+export async function estadoApiCorreos(): Promise<EstadoApiCorreos> {
+  const clave = limpiarEnv(process.env.RESEND_API_KEY);
+  const secretoWebhook = limpiarEnv(process.env.RESEND_WEBHOOK_SECRET);
+  const remitente = limpiarEnv(process.env.RESEND_FROM) || "Portal GlobalEffect <onboarding@resend.dev>";
+  const apiConfigurada = Boolean(clave && !clave.includes("["));
+  const webhookConfigurado = Boolean(secretoWebhook && !secretoWebhook.includes("["));
+
+  let apiEstado: EstadoApiCorreos["apiEstado"] = apiConfigurada ? "error" : "sin_clave";
+  let apiCodigoHttp: number | null = null;
+  let apiMensaje: string | null = null;
+  let dominios: DominioResend[] = [];
+
+  const consultarResend = async () => {
+    if (!apiConfigurada) return;
+    try {
+      const res = await fetch("https://api.resend.com/domains", {
+        headers: { Authorization: `Bearer ${clave}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(4_500),
+      });
+      apiCodigoHttp = res.status;
+
+      if (res.ok) {
+        const json = (await res.json().catch(() => null)) as {
+          data?: { name?: string; status?: string }[];
+        } | null;
+        apiEstado = "conectada";
+        dominios = (json?.data ?? []).map((d) => ({
+          nombre: String(d.name ?? "—"),
+          estado: String(d.status ?? "unknown"),
+        }));
+      } else {
+        const txt = (await res.text().catch(() => "")).slice(0, 260);
+        if (res.status === 401 && /restricted to only send/i.test(txt)) {
+          apiEstado = "solo_envio";
+          apiMensaje = txt;
+        } else {
+          apiEstado = "error";
+          apiMensaje = txt || `HTTP ${res.status}`;
+        }
+      }
+    } catch (error) {
+      apiEstado = "error";
+      apiMensaje = String(error instanceof Error ? error.message : error).slice(0, 260);
+    }
+  };
+
+  const [_, resumenFila, colaFallida, rebotes, bitacora] = await Promise.all([
+    consultarResend(),
+    consultarUna<{
+      pendientes: number;
+      enviados_cartas: number;
+      fallidos: number;
+      rebotados: number;
+    }>(
+      `SELECT
+         (SELECT count(*)::int FROM public.correo_cola WHERE estado = 'pendiente') AS pendientes,
+         (SELECT count(*)::int FROM public.correo_cola WHERE estado = 'enviado' AND (tipo = 'patrocinador' OR clave_idempotencia LIKE 'carta:%')) AS enviados_cartas,
+         (SELECT count(*)::int FROM public.correo_cola WHERE estado = 'fallido' OR (estado = 'pendiente' AND ultimo_error IS NOT NULL)) AS fallidos,
+         (SELECT count(*)::int FROM public.correo_patrocinador WHERE estado_entrega = 'rebotado') AS rebotados`,
+    ),
+    consultar<FalloColaCorreo>(
+      `SELECT id,
+              destinatario,
+              asunto,
+              COALESCE(tipo, 'general') AS tipo,
+              estado,
+              intentos,
+              ultimo_error,
+              created_at::text AS creado_en
+         FROM public.correo_cola
+        WHERE estado = 'fallido' OR ultimo_error IS NOT NULL
+        ORDER BY created_at DESC
+        LIMIT 12`,
+    ),
+    consultar<{
+      id: string;
+      patrocinador_correo: string | null;
+      entrega_detalle: string | null;
+      fecha: string;
+    }>(
+      `SELECT id,
+              patrocinador_correo,
+              entrega_detalle,
+              COALESCE(entrega_en, revisado_en, creado_en)::text AS fecha
+         FROM public.correo_patrocinador
+        WHERE estado_entrega = 'rebotado'
+        ORDER BY COALESCE(entrega_en, revisado_en, creado_en) DESC
+        LIMIT 10`,
+    ),
+    consultar<{
+      id: string;
+      accion: string;
+      datos: Record<string, unknown> | null;
+      created_at: string;
+    }>(
+      `SELECT id, accion, datos, created_at::text AS created_at
+         FROM public.audit_log
+        WHERE accion IN ('correo.envio_error', 'correo.recepcion_error', 'correo.rebote')
+        ORDER BY created_at DESC
+        LIMIT 15`,
+    ),
+  ]);
+
+  const eventosError: EventoErrorCorreo[] = [
+    ...bitacora.map((b): EventoErrorCorreo => {
+      const datos = b.datos ?? {};
+      const etapa: EventoErrorCorreo["etapa"] =
+        b.accion === "correo.recepcion_error"
+          ? "recepcion"
+          : b.accion === "correo.rebote"
+            ? "rebote"
+            : "envio";
+      const origen =
+        typeof datos.destinatario === "string"
+          ? datos.destinatario
+          : typeof datos.resendId === "string"
+            ? `Resend ID: ${datos.resendId}`
+            : "Resend API";
+      const detalle = typeof datos.error === "string" ? datos.error : b.accion;
+      return {
+        id: `audit-${b.id}`,
+        etapa,
+        destinatario_o_origen: origen,
+        detalle,
+        fecha: b.created_at,
+      };
+    }),
+    ...rebotes.map((r): EventoErrorCorreo => ({
+      id: `rebote-${r.id}`,
+      etapa: "rebote",
+      destinatario_o_origen: r.patrocinador_correo ?? "—",
+      detalle: r.entrega_detalle ?? "Rebotado",
+      fecha: r.fecha,
+    })),
+  ]
+    .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
+    .slice(0, 15);
+
+  return {
+    consultadoEn: new Date().toISOString(),
+    apiConfigurada,
+    apiEstado,
+    apiCodigoHttp,
+    apiMensaje,
+    webhookConfigurado,
+    remitente,
+    dominios,
+    resumenCola: {
+      pendientes: resumenFila?.pendientes ?? 0,
+      enviadosCartas: resumenFila?.enviados_cartas ?? 0,
+      fallidos: resumenFila?.fallidos ?? 0,
+      rebotados: resumenFila?.rebotados ?? 0,
+    },
+    colaFallida,
+    eventosError,
+  };
 }

@@ -16,7 +16,7 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { fechaConHora } from "@/lib/fechas";
-import { usuarioTienePermiso } from "@/lib/rbac";
+import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
 import { rolesAsignablesPor } from "@/lib/roles";
 import { equipo } from "@/server/personal/consultas";
 
@@ -116,6 +116,11 @@ export default async function PaginaConfiguracionPersonal({
                 className="text-label text-marca-700 hover:underline"
               >
                 {incluirDesarrolladores ? t("teamFoundation") : t("includeTech")}
+              </Link>
+            )}
+            {esRolTotal(yo.rolReal) && (
+              <Link href="/configuracion/permisos" className="text-label text-marca-700 hover:underline">
+                {t("permissionsLink")}
               </Link>
             )}
             <Link href="/reportes/personal" className="text-label text-marca-700 hover:underline">

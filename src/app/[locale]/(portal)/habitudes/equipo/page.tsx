@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2, CalendarCheck, UsersRound } from "lucide-react";
+import { BarChart3, Building2, CalendarCheck, UserPlus, UsersRound } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -8,10 +8,13 @@ import { PageHeader } from "@/components/app/page-header";
 import { GraficoVisitasEquipo } from "@/components/habitudes/graficos-director";
 import { ListaEquipo } from "@/components/habitudes/lista-equipo";
 import { PanelDirectorHabitudes } from "@/components/habitudes/panel-director-habitudes";
+import { variantesBoton } from "@/components/ui/button-variantes";
 import { StatCard } from "@/components/ui/stat-card";
+import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { claveMes } from "@/lib/fechas";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import {
   listarDocentesYEstudiantesParaAsignacion,
   listarLiceosHabitudes,
@@ -36,7 +39,7 @@ export default async function PaginaEquipoHabitudes({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  await requerirPermiso("habitudes.supervisar");
+  const usuario = await requerirPermiso("habitudes.supervisar");
   const [t, tt, profesores, liceos, asignacion, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "nav" }),
     getTranslations({ locale, namespace: "habitudes.team" }),
@@ -51,7 +54,28 @@ export default async function PaginaEquipoHabitudes({
 
   return (
     <PageContainer className="space-y-6">
-      <PageHeader title={t("team")} subtitle={tt("chartHint")} />
+      <PageHeader
+        title={t("team")}
+        subtitle={tt("chartHint")}
+        secondaryActions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/habitudes/liceos" className={variantesBoton({ variant: "outline", size: "sm" })}>
+              <Building2 className="size-4" aria-hidden />
+              {t("schools")}
+            </Link>
+            {usuarioTienePermiso(usuario, "expedientes.postular") && (
+              <Link href="/habitudes/reclutamiento" className={variantesBoton({ variant: "outline", size: "sm" })}>
+                <UserPlus className="size-4" aria-hidden />
+                {t("recruitment")}
+              </Link>
+            )}
+            <Link href="/habitudes/reportes" className={variantesBoton({ variant: "outline", size: "sm" })}>
+              <BarChart3 className="size-4" aria-hidden />
+              {t("impactReports")}
+            </Link>
+          </div>
+        }
+      />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard valor={profesores.length} etiqueta={tt("teachersTotal")} icono={UsersRound} />

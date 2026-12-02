@@ -8,6 +8,7 @@ import {
   Building2,
   CheckCircle2,
   Eye,
+  HeartPulse,
   Home,
   Loader2,
   Pencil,
@@ -339,7 +340,7 @@ export function PanelReclutamientoHabitudes({
 
       {/* Modal: recolectar / editar ficha del reclutado */}
       <Dialog open={modalForm} onOpenChange={setModalForm}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
           <DialogHeader>
             <DialogTitle>{editando ? t("modalEditTitle") : t("modalRecruitTitle")}</DialogTitle>
             <DialogDescription>{t("modalRecruitDesc")}</DialogDescription>
@@ -406,6 +407,26 @@ export function PanelReclutamientoHabitudes({
                       <option key={g} value={g}>{tr(`gender.${g}`)}</option>
                     ))}
                   </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="rec-sexo-doc">{t("fields.docSex")}</Label>
+                  <Input id="rec-sexo-doc" name="sexo_documento" defaultValue={editando?.sexo_documento ?? ""} maxLength={30} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="rec-lugar-nac">{t("fields.birthPlace")}</Label>
+                  <Input id="rec-lugar-nac" name="lugar_nacimiento" defaultValue={editando?.lugar_nacimiento ?? ""} maxLength={120} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="rec-nac-pais">{t("fields.nationality")}</Label>
+                  <Input id="rec-nac-pais" name="nacionalidad" defaultValue={editando?.nacionalidad ?? "Dominicana"} maxLength={80} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="rec-rel">{t("fields.religion")}</Label>
+                  <Input id="rec-rel" name="religion" defaultValue={editando?.religion ?? ""} maxLength={80} />
+                </div>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="rec-prog">{t("fields.programInterest")}</Label>
+                  <Input id="rec-prog" name="programa" placeholder={t("fields.programInterestPlaceholder")} defaultValue={editando?.programa ?? ""} maxLength={160} />
                 </div>
               </div>
             </fieldset>
@@ -480,6 +501,29 @@ export function PanelReclutamientoHabitudes({
                     </div>
                   );
                 })}
+
+                <details className="rounded-control border border-linea p-3">
+                  <summary className="cursor-pointer text-xs font-semibold text-marca-700">
+                    {t("fields.moreFamily")}
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    {FAMILIA_FIJA.slice(3).map((p) => {
+                      const fam = editando?.familiares[p];
+
+                      return (
+                        <div key={p} className="grid gap-2 rounded-control bg-muted/30 p-3 sm:grid-cols-4">
+                          <div className="sm:col-span-4">
+                            <p className="text-xs font-semibold text-tinta-2">{tr(`relation.${p}`)}</p>
+                          </div>
+                          <Input name={`${p}_nombre`} placeholder={tr("family.name")} defaultValue={fam?.nombre ?? ""} maxLength={160} />
+                          <Input name={`${p}_edad`} type="number" min={0} max={120} placeholder={tr("family.age")} defaultValue={fam?.edad ?? ""} />
+                          <Input name={`${p}_telefono`} placeholder={tr("family.phone")} defaultValue={fam?.telefono ?? ""} maxLength={40} />
+                          <Input name={`${p}_profesion`} placeholder={tr("family.occupation")} defaultValue={fam?.profesion ?? ""} maxLength={120} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </details>
               </div>
             </fieldset>
 
@@ -543,8 +587,51 @@ export function PanelReclutamientoHabitudes({
                   <Input id="rec-sec" name="sector" defaultValue={editando?.sector ?? ""} maxLength={120} />
                 </div>
                 <div className="space-y-1.5">
+                  <Label htmlFor="rec-com">{t("fields.community")}</Label>
+                  <Input id="rec-com" name="comunidad" defaultValue={editando?.comunidad ?? ""} maxLength={120} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="rec-ciu">{t("fields.city")}</Label>
+                  <Input id="rec-ciu" name="ciudad_residencia" defaultValue={editando?.ciudad_residencia ?? ""} maxLength={120} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="rec-pais">{t("fields.country")}</Label>
+                  <Input id="rec-pais" name="pais_residencia" defaultValue={editando?.pais_residencia ?? "República Dominicana"} maxLength={80} />
+                </div>
+                <div className="space-y-1.5 sm:col-span-2">
                   <Label htmlFor="rec-dir">{t("fields.address")}</Label>
                   <Input id="rec-dir" name="direccion" defaultValue={editando?.direccion ?? ""} maxLength={300} />
+                </div>
+              </div>
+            </fieldset>
+
+            {/* 5. Salud, contacto de emergencia y notas adicionales */}
+            <fieldset className="space-y-3 rounded-card border border-linea p-4">
+              <legend className="flex items-center gap-2 px-1 text-sm font-semibold text-marca-700">
+                <HeartPulse className="size-4" aria-hidden />
+                {t("sections.healthEmergency")}
+              </legend>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="rec-emg-nom">{t("fields.emergencyContact")}</Label>
+                  <Input id="rec-emg-nom" name="contacto_emergencia_nombre" defaultValue={editando?.contacto_emergencia_nombre ?? ""} maxLength={160} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="rec-emg-tel">{t("fields.emergencyPhone")}</Label>
+                  <Input id="rec-emg-tel" name="contacto_emergencia_telefono" defaultValue={editando?.contacto_emergencia_telefono ?? ""} maxLength={40} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="rec-enf">{t("fields.conditions")}</Label>
+                  <Textarea id="rec-enf" name="enfermedades" rows={2} maxLength={1000} defaultValue={editando?.enfermedades ?? ""} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="rec-ale">{t("fields.allergies")}</Label>
+                  <Textarea id="rec-ale" name="alergias" rows={2} maxLength={1000} defaultValue={editando?.alergias ?? ""} />
+                </div>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="rec-notas-adic">{t("fields.additionalNotes")}</Label>
+                  <Textarea id="rec-notas-adic" name="notas_adicionales" rows={2} maxLength={2000} defaultValue={editando?.notas_adicionales ?? ""} />
                 </div>
               </div>
             </fieldset>
@@ -590,6 +677,11 @@ export function PanelReclutamientoHabitudes({
                   </h4>
                   <p>{viendo.centro_educativo ?? "—"} · {viendo.grado ?? "—"} {viendo.seccion ?? ""}</p>
                   <p className="texto-meta">{[viendo.telefono, viendo.email, viendo.cedula].filter(Boolean).join(" · ") || "—"}</p>
+                  {(viendo.nacionalidad || viendo.lugar_nacimiento || viendo.programa) && (
+                    <p className="texto-meta">
+                      {[viendo.nacionalidad, viendo.lugar_nacimiento, viendo.programa].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
                 </section>
 
                 <section className="space-y-1.5 rounded-control border border-linea p-3.5">
@@ -609,7 +701,7 @@ export function PanelReclutamientoHabitudes({
                   </h4>
                   <p className="whitespace-pre-wrap">{viendo.situacion_familiar ?? "—"}</p>
                   <ul className="space-y-1">
-                    {PADRE_MADRE_TUTOR.map((p) => {
+                    {FAMILIA_FIJA.map((p) => {
                       const fam = viendo.familiares[p];
 
                       if (!fam?.nombre) return null;
@@ -633,10 +725,28 @@ export function PanelReclutamientoHabitudes({
                   </h4>
                   <p className="whitespace-pre-wrap">{viendo.situacion_economica ?? "—"}</p>
                   <p className="texto-meta">
-                    {[viendo.direccion, viendo.sector, viendo.municipio].filter(Boolean).join(", ") || "—"}
+                    {[viendo.direccion, viendo.comunidad, viendo.sector, viendo.ciudad_residencia, viendo.municipio].filter(Boolean).join(", ") || "—"}
                     {viendo.casa_propia ? ` · ${tr(`house.${viendo.casa_propia}`)}` : ""}
                   </p>
                 </section>
+
+                {(viendo.contacto_emergencia_nombre || viendo.enfermedades || viendo.alergias || viendo.notas_adicionales) && (
+                  <section className="space-y-1.5 rounded-control border border-linea p-3.5">
+                    <h4 className="flex items-center gap-1.5 font-semibold text-marca-700">
+                      <HeartPulse className="size-4" aria-hidden />
+                      {t("sections.healthEmergency")}
+                    </h4>
+                    {viendo.contacto_emergencia_nombre && (
+                      <p className="texto-meta">
+                        <b>{t("fields.emergencyContact")}:</b> {viendo.contacto_emergencia_nombre}
+                        {viendo.contacto_emergencia_telefono ? ` (${viendo.contacto_emergencia_telefono})` : ""}
+                      </p>
+                    )}
+                    {viendo.enfermedades && <p className="texto-meta"><b>{t("fields.conditions")}:</b> {viendo.enfermedades}</p>}
+                    {viendo.alergias && <p className="texto-meta"><b>{t("fields.allergies")}:</b> {viendo.alergias}</p>}
+                    {viendo.notas_adicionales && <p className="whitespace-pre-wrap text-xs text-tinta-2">{viendo.notas_adicionales}</p>}
+                  </section>
+                )}
               </div>
             </>
           )}

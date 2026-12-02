@@ -17,7 +17,13 @@ export type CandidatoReclutamiento = {
   telefono: string | null;
   email: string | null;
   fecha_nacimiento: string | null;
+  lugar_nacimiento: string | null;
+  nacionalidad: string | null;
   genero: string | null;
+  sexo_documento: string | null;
+  religion: string | null;
+  programa: string | null;
+  notas_adicionales: string | null;
   estado: string;
   created_at: string;
   liceo_id: string | null;
@@ -44,6 +50,13 @@ export type CandidatoReclutamiento = {
   direccion: string | null;
   municipio: string | null;
   sector: string | null;
+  comunidad: string | null;
+  ciudad_residencia: string | null;
+  pais_residencia: string | null;
+  enfermedades: string | null;
+  alergias: string | null;
+  contacto_emergencia_nombre: string | null;
+  contacto_emergencia_telefono: string | null;
   reclutado_por: string | null;
   reclutado_por_nombre: string | null;
   filtro_habitudes_por_nombre: string | null;
@@ -104,7 +117,13 @@ export async function datosReclutamientoHabitudes(): Promise<DatosReclutamientoH
               e.telefono,
               e.email::text AS email,
               e.fecha_nacimiento::text AS fecha_nacimiento,
+              e.lugar_nacimiento,
+              e.nacionalidad,
               e.genero::text AS genero,
+              e.sexo_documento,
+              e.religion,
+              e.programa,
+              e.notas_adicionales,
               e.estado::text AS estado,
               to_char(e.created_at AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS created_at,
               coalesce(e.liceo_id, le.liceo_id)::text AS liceo_id,
@@ -131,6 +150,13 @@ export async function datosReclutamientoHabitudes(): Promise<DatosReclutamientoH
               v.direccion,
               v.municipio,
               v.sector,
+              v.comunidad,
+              v.ciudad_residencia,
+              v.pais_residencia,
+              s.enfermedades,
+              s.alergias,
+              s.contacto_emergencia_nombre,
+              s.contacto_emergencia_telefono,
               e.reclutado_por::text AS reclutado_por,
               ur.nombre AS reclutado_por_nombre,
               uf.nombre AS filtro_habitudes_por_nombre,
@@ -142,6 +168,7 @@ export async function datosReclutamientoHabitudes(): Promise<DatosReclutamientoH
          LEFT JOIN public.habitudes_liceo l ON l.id = coalesce(e.liceo_id, le.liceo_id)
          LEFT JOIN public.perfil_socioeconomico o ON o.estudiante_id = e.id
          LEFT JOIN public.perfil_vivienda v ON v.estudiante_id = e.id
+         LEFT JOIN public.perfil_salud s ON s.estudiante_id = e.id
          LEFT JOIN public.usuario ur ON ur.id = e.reclutado_por
          LEFT JOIN public.usuario uf ON uf.id = e.filtro_habitudes_por
          LEFT JOIN public.usuario ua ON ua.id = e.validado_admin_por

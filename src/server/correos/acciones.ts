@@ -8,6 +8,7 @@ import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { definicionDe, validarParametro } from "@/lib/parametros";
 import { parametros } from "@/server/parametros/consultas";
 
+import { vaciarColaCorreo } from "./cola";
 import { continuarCarta, reenviarCarta } from "./procesar";
 
 /**
@@ -211,4 +212,40 @@ export async function guardarConfiguracionCorreos(
   revalidatePath("/[locale]/configuracion/parametros", "page");
 
   return { estado: "ok" };
+}
+
+/** Reintenta un correo fallido o atascado en `correo_cola` y dispara `vaciarColaCorreo`. */
+export async function reintentarColaCorreo(datos: FormData): Promise<void> {
+  const usuario = await requerirPermiso("patrocinadores.escribir");
+  const colaId = idDe(datos, "cola");
+
+  if (!colaId) return;
+
+  await consultarUna(
+    `UPDATE public.correo_cola
+        SET estado = 'pendiente',
+            intentos = 0,
+            ultimo_error = NULL
+      WHERE id = $1
+      RETURNING id`,
+    [colaId],
+  );
+
+  await vaciarColaCorreo(5);
+
+  await registrar({
+    usuarioId: usuario.id,
+    accion: "correo.reintento",
+    entidad: "correo_cola",
+    entidadId: colaId,
+  });
+
+  revalidatePath(REFRESCAR, "page");
+}
+
+/** Fuerza el vaciado inmediato de los correos pendientes en cola y refresca el diagnóstico API. */
+export async function procesarColaCorreosAhora(): Promise<void> {
+  await requerirPermiso("patrocinadores.escribir");
+  await vaciarColaCorreo(20);
+  revalidatePath(REFRESCAR, "page");
 }
