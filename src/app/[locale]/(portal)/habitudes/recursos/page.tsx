@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { HubRecursos } from "@/components/habitudes/hub-recursos";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
-import { usuarioTienePermiso } from "@/lib/rbac";
+import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
 import { listarRecursosHabitudes } from "@/server/habitudes/consultas";
 
 export async function generateMetadata({
@@ -34,7 +34,9 @@ export default async function PaginaRecursosHabitudes() {
     <NextIntlClientProvider messages={mensajes}>
       <HubRecursos
         recursosIniciales={recursos}
+        usuarioId={usuario.id}
         puedeSubir={usuarioTienePermiso(usuario, "habitudes.recursos.subir")}
+        puedeSupervisar={esRolTotal(usuario.rol) || usuarioTienePermiso(usuario, "habitudes.supervisar")}
         puedeVerAcademias={usuarioTienePermiso(usuario, "academico.leer")}
         puedeRegistrarVisita={usuarioTienePermiso(usuario, "habitudes.evidencias.subir")}
         puedePostular={usuarioTienePermiso(usuario, "expedientes.postular")}

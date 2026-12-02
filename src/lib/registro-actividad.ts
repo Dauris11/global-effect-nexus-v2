@@ -147,6 +147,7 @@ const VERBO_A_STATUS: Record<string, string> = {
   cuota_eliminada: "rechazada",
   agente_editado: "en_proceso",
   precio_guardado: "en_proceso",
+  limpieza: "rechazada",
 };
 
 /**

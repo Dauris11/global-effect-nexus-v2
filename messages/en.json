@@ -7983,7 +7983,8 @@
       "cuota_anulada": "Overrode AI quota",
       "cuota_eliminada": "Removed AI quota",
       "agente_editado": "Edited AI agent",
-      "precio_guardado": "Updated AI rate"
+      "precio_guardado": "Updated AI rate",
+      "limpieza": "Bulk cleared"
     },
     "entidades": {
       "rol_permiso": "Role permission",
@@ -8037,7 +8038,8 @@
       "becado_reclutamiento": "Recruitment",
       "materia": "Subject",
       "materia_360": "Global Effect 360",
-      "calificacion": "Grade"
+      "calificacion": "Grade",
+      "habitudes_recurso": "Hub material"
     }
   },
   "actividad": {
@@ -8739,6 +8741,18 @@
     "searchPlaceholder": "Search by title, format, or keyword...",
     "uploadResourceButton": "Share Resource",
     "clearFilters": "Clear filters",
+    "deleteResourceButton": "Delete",
+    "deleteResourceTitle": "Delete “{title}”?",
+    "deleteResourceDesc": "The resource and its attached file will be permanently removed from the Hub.",
+    "deleteResourceError": "Could not delete the resource.",
+    "cleanHubButton": "Clear Hub",
+    "cleanHubTitle": "Clear Hub materials",
+    "cleanHubDesc": "Bulk removes the selected materials and deletes their stored files. This action cannot be undone.",
+    "cleanHubScopeLabel": "What to clear",
+    "cleanHubAllOption": "All materials ({count})",
+    "cleanHubCategoryOption": "{category} ({count})",
+    "cleanHubConfirm": "Clear materials",
+    "cleanHubError": "Could not clear the Hub repository.",
     "nominateCandidate": "Nominate scholarship candidate",
     "catAll": "All",
     "catSlides": "Slide Decks (PPT)",

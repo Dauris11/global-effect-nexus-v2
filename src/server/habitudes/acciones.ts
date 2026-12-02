@@ -4,12 +4,13 @@ import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
-import { consultarUna } from "@/lib/db";
+import { consultar, consultarUna } from "@/lib/db";
 import { estaEnLaVega } from "@/lib/la-vega-geografia";
 import {
+  esRolTotal,
   usuarioTienePermiso,
 } from "@/lib/rbac";
-import { MAXIMO_MATERIAL, subirMaterial } from "@/lib/supabase/almacen";
+import { borrarDocumento, MAXIMO_MATERIAL, subirMaterial } from "@/lib/supabase/almacen";
 import { vistaPreviaDeArchivo } from "@/server/habitudes/vista-previa";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { fechaHoyRD } from "@/lib/transporte";
@@ -135,6 +136,138 @@ export async function incrementarDescargaRecursoAction(
     return { ok: true };
   } catch {
     return { ok: false };
+  }
+}
+
+const UUID_HAB = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CATEGORIAS_RECURSO = [
+  "diapositiva",
+  "guia_facilitador",
+  "infografia_didactica",
+  "dinamica_taller",
+  "evaluacion",
+] as const;
+
+async function borrarArchivosDeRecurso(archivoUrl: string | null, portadaRuta: string | null) {
+  await Promise.all([
+    archivoUrl && !archivoUrl.startsWith("http") ? borrarDocumento(archivoUrl) : Promise.resolve(),
+    portadaRuta ? borrarDocumento(portadaRuta) : Promise.resolve(),
+  ]);
+}
+
+/**
+ * Elimina un recurso puntual del Hub junto con sus archivos en Storage.
+ * Lo puede hacer quien lo subió (si conserva `habitudes.recursos.subir`) o
+ * supervisión/dirección (`habitudes.supervisar` / `esRolTotal`).
+ */
+export async function eliminarRecursoHabitudesAction(
+  recursoId: string,
+): Promise<AccionHabitudesResultado> {
+  const usuario = await requerirUsuario();
+  if (!UUID_HAB.test(recursoId)) {
+    return { ok: false, mensaje: "Identificador de recurso inválido." };
+  }
+
+  try {
+    const fila = await consultarUna<{
+      id: string;
+      titulo: string;
+      categoria: string;
+      subido_por_id: string | null;
+      archivo_url: string | null;
+      portada_ruta: string | null;
+    }>(
+      `SELECT id, titulo, categoria, subido_por_id, archivo_url, portada_ruta
+         FROM public.habitudes_recurso
+        WHERE id = $1`,
+      [recursoId],
+    );
+
+    if (!fila) return { ok: false, mensaje: "El recurso ya no existe." };
+
+    const esAutor =
+      fila.subido_por_id === usuario.id &&
+      usuarioTienePermiso(usuario, "habitudes.recursos.subir");
+    const esSupervisor =
+      esRolTotal(usuario.rol) || usuarioTienePermiso(usuario, "habitudes.supervisar");
+
+    if (!esAutor && !esSupervisor) {
+      return { ok: false, mensaje: "No tienes permiso para eliminar este recurso." };
+    }
+
+    await consultarUna(
+      `DELETE FROM public.habitudes_recurso WHERE id = $1 RETURNING id`,
+      [recursoId],
+    );
+
+    await borrarArchivosDeRecurso(fila.archivo_url, fila.portada_ruta);
+
+    await registrar({
+      usuarioId: usuario.realId,
+      accion: "habitudes.recurso.eliminado",
+      entidad: "habitudes_recurso",
+      entidadId: fila.id,
+      datos: { titulo: fila.titulo, categoria: fila.categoria },
+    });
+
+    revalidatePath("/habitudes");
+    revalidatePath("/habitudes/recursos");
+    return { ok: true, id: fila.id };
+  } catch (err) {
+    console.error("[habitudes] Error al eliminar recurso:", err);
+    return { ok: false, mensaje: "No se pudo eliminar el recurso." };
+  }
+}
+
+/**
+ * Limpia en lote los materiales del Hub (todos o de una categoría concreta) y
+ * borra sus archivos del bucket privado. Exclusivo de supervisión/dirección.
+ */
+export async function limpiarRecursosHabitudesAction(
+  categoria?: string,
+): Promise<AccionHabitudesResultado & { eliminados?: number }> {
+  const usuario = await requerirUsuario();
+  const puede =
+    esRolTotal(usuario.rol) || usuarioTienePermiso(usuario, "habitudes.supervisar");
+
+  if (!puede) {
+    return { ok: false, mensaje: "No tienes permiso para limpiar los recursos del Hub." };
+  }
+
+  const cat =
+    categoria && (CATEGORIAS_RECURSO as readonly string[]).includes(categoria)
+      ? categoria
+      : null;
+
+  try {
+    const eliminadas = await consultar<{
+      id: string;
+      archivo_url: string | null;
+      portada_ruta: string | null;
+    }>(
+      `DELETE FROM public.habitudes_recurso
+        WHERE ($1::text IS NULL OR categoria = $1)
+       RETURNING id, archivo_url, portada_ruta`,
+      [cat],
+    );
+
+    await Promise.all(
+      eliminadas.map((f) => borrarArchivosDeRecurso(f.archivo_url, f.portada_ruta)),
+    );
+
+    await registrar({
+      usuarioId: usuario.realId,
+      accion: "habitudes.recurso.limpieza",
+      entidad: "habitudes_recurso",
+      datos: { categoria: cat ?? "todas", eliminados: eliminadas.length },
+    });
+
+    revalidatePath("/habitudes");
+    revalidatePath("/habitudes/recursos");
+    return { ok: true, eliminados: eliminadas.length };
+  } catch (err) {
+    console.error("[habitudes] Error al limpiar recursos:", err);
+    return { ok: false, mensaje: "No se pudo limpiar el repositorio del Hub." };
   }
 }
 

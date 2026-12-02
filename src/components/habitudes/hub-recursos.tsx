@@ -12,9 +12,11 @@ import {
   Image as ImageIcon,
   Layers,
   Library,
+  Loader2,
   Plus,
   Presentation,
   Search,
+  Trash2,
   UploadCloud,
   UserPlus,
   X,
@@ -22,6 +24,7 @@ import {
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";
+import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { SidePanelForm } from "@/components/app/side-panel-form";
@@ -30,6 +33,8 @@ import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -43,13 +48,17 @@ import { seAbreEnNavegador, tipoDeRecurso, VISUAL_TIPO } from "@/lib/recurso-tip
 import { CLASES_TOKEN } from "@/lib/status-map";
 import { cn } from "@/lib/utils";
 import {
+  eliminarRecursoHabitudesAction,
   incrementarDescargaRecursoAction,
+  limpiarRecursosHabitudesAction,
   subirRecursoHabitudesAction,
 } from "@/server/habitudes/acciones";
 
 interface HubRecursosProps {
   recursosIniciales: HabitudesRecurso[];
+  usuarioId?: string;
   puedeSubir: boolean;
+  puedeSupervisar?: boolean;
   puedeVerAcademias?: boolean;
   puedeRegistrarVisita?: boolean;
   puedePostular?: boolean;
@@ -84,7 +93,9 @@ const ICONO_CATEGORIA = {
 
 export function HubRecursos({
   recursosIniciales,
+  usuarioId,
   puedeSubir,
+  puedeSupervisar = false,
   puedeVerAcademias = false,
   puedeRegistrarVisita = false,
   puedePostular = false,
@@ -93,19 +104,31 @@ export function HubRecursos({
   const tNav = useTranslations("nav");
 
   const [descargasExtra, setDescargasExtra] = useState<Record<string, number>>({});
-  const recursos = recursosIniciales.map((r) =>
-    descargasExtra[r.id]
-      ? { ...r, descargas_conteo: r.descargas_conteo + descargasExtra[r.id] }
-      : r,
-  );
+  const [eliminadosIds, setEliminadosIds] = useState<string[]>([]);
+  const [limpiezaGlobal, setLimpiezaGlobal] = useState<string | null>(null);
+  const recursos = recursosIniciales
+    .filter((r) => !eliminadosIds.includes(r.id))
+    .filter((r) => !limpiezaGlobal || (limpiezaGlobal !== "todas" && r.categoria !== limpiezaGlobal))
+    .map((r) =>
+      descargasExtra[r.id]
+        ? { ...r, descargas_conteo: r.descargas_conteo + descargasExtra[r.id] }
+        : r,
+    );
   const [categoriaFiltro, setCategoriaFiltro] = useState<string>("todas");
   const [busqueda, setBusqueda] = useState<string>("");
   const [panelSubirAbierto, setPanelSubirAbierto] = useState<boolean>(false);
   const [vistazoDe, setVistazoDe] = useState<HabitudesRecurso | null>(null);
+  const [borrandoRecurso, setBorrandoRecurso] = useState<HabitudesRecurso | null>(null);
+  const [modalLimpiarAbierto, setModalLimpiarAbierto] = useState<boolean>(false);
+  const [alcanceLimpieza, setAlcanceLimpieza] = useState<string>("todas");
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const [archivoSeleccionado, setArchivoSeleccionado] = useState<File | null>(null);
   const [errorValidacion, setErrorValidacion] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  const puedeBorrarRecurso = (rec: HabitudesRecurso) =>
+    puedeSupervisar || (puedeSubir && Boolean(usuarioId && rec.subido_por_id === usuarioId));
 
   const hayFiltro = Boolean(busqueda.trim() || categoriaFiltro !== "todas");
 
@@ -157,6 +180,39 @@ export function HubRecursos({
         setArchivoSeleccionado(null);
       } else {
         setErrorValidacion(res.mensaje ?? t("resourceUploadError"));
+      }
+    });
+  };
+
+  const confirmarEliminacion = () => {
+    if (!borrandoRecurso) return;
+    const objetivo = borrandoRecurso;
+    setErrorAccion(null);
+
+    startTransition(async () => {
+      const res = await eliminarRecursoHabitudesAction(objetivo.id);
+      if (res.ok) {
+        setEliminadosIds((prev) => [...prev, objetivo.id]);
+        if (vistazoDe?.id === objetivo.id) setVistazoDe(null);
+        setBorrandoRecurso(null);
+      } else {
+        setErrorAccion(res.mensaje ?? t("deleteResourceError"));
+      }
+    });
+  };
+
+  const confirmarLimpieza = () => {
+    setErrorAccion(null);
+    const cat = alcanceLimpieza === "todas" ? undefined : alcanceLimpieza;
+
+    startTransition(async () => {
+      const res = await limpiarRecursosHabitudesAction(cat);
+      if (res.ok) {
+        setLimpiezaGlobal(alcanceLimpieza);
+        setVistazoDe(null);
+        setModalLimpiarAbierto(false);
+      } else {
+        setErrorAccion(res.mensaje ?? t("cleanHubError"));
       }
     });
   };
@@ -234,6 +290,21 @@ export function HubRecursos({
                   <UserPlus className="size-4" aria-hidden />
                   {t("recruitment.newBtn")}
                 </Link>
+              </Button>
+            )}
+            {puedeSupervisar && recursos.length > 0 && (
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                onClick={() => {
+                  setErrorAccion(null);
+                  setAlcanceLimpieza(categoriaFiltro !== "todas" ? categoriaFiltro : "todas");
+                  setModalLimpiarAbierto(true);
+                }}
+              >
+                <Trash2 className="size-4" aria-hidden />
+                {t("cleanHubButton")}
               </Button>
             )}
           </div>
@@ -357,9 +428,27 @@ export function HubRecursos({
                 <div className="p-5 pb-0">
                   <div className="flex items-start justify-between gap-2">
                     <TipoBadge recurso={rec} />
-                    <span className="text-meta font-mono uppercase tabular-nums">
-                      .{rec.formato} · {rec.tamano_mb} MB
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-meta font-mono uppercase tabular-nums">
+                        .{rec.formato} · {rec.tamano_mb} MB
+                      </span>
+                      {puedeBorrarRecurso(rec) && (
+                        <MenuMasAcciones
+                          compacto
+                          acciones={[
+                            {
+                              etiqueta: t("deleteResourceButton"),
+                              icono: <Trash2 className="size-4" aria-hidden />,
+                              peligro: true,
+                              onClick: () => {
+                                setErrorAccion(null);
+                                setBorrandoRecurso(rec);
+                              },
+                            },
+                          ]}
+                        />
+                      )}
+                    </div>
                   </div>
 
                   <h3 className="mt-3 line-clamp-2 text-sm leading-snug font-semibold text-tinta">
@@ -406,6 +495,124 @@ export function HubRecursos({
         onCerrar={() => setVistazoDe(null)}
         alDescargar={manejarDescarga}
       />
+
+      {borrandoRecurso && (
+        <Dialog
+          open
+          onOpenChange={(abierto) => {
+            if (!abierto && !isPending) setBorrandoRecurso(null);
+          }}
+        >
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>
+                {t("deleteResourceTitle", { title: borrandoRecurso.titulo })}
+              </DialogTitle>
+              <DialogDescription>{t("deleteResourceDesc")}</DialogDescription>
+            </DialogHeader>
+
+            {errorAccion && (
+              <p role="alert" className={ALERTA_RIESGO.contenedor}>
+                <AlertCircle className={ALERTA_RIESGO.icono} />
+                <span className={ALERTA_RIESGO.texto}>{errorAccion}</span>
+              </p>
+            )}
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={isPending}
+                onClick={() => setBorrandoRecurso(null)}
+              >
+                {t("cancel")}
+              </Button>
+              <Button
+                type="button"
+                variant="danger-solid"
+                cargando={isPending}
+                onClick={confirmarEliminacion}
+              >
+                {isPending ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                ) : (
+                  <Trash2 className="size-4" aria-hidden />
+                )}
+                {t("deleteResourceButton")}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {puedeSupervisar && modalLimpiarAbierto && (
+        <Dialog
+          open
+          onOpenChange={(abierto) => {
+            if (!abierto && !isPending) setModalLimpiarAbierto(false);
+          }}
+        >
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>{t("cleanHubTitle")}</DialogTitle>
+              <DialogDescription>{t("cleanHubDesc")}</DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-2 py-1">
+              <Label htmlFor="alcance-limpieza">{t("cleanHubScopeLabel")}</Label>
+              <select
+                id="alcance-limpieza"
+                value={alcanceLimpieza}
+                onChange={(e) => setAlcanceLimpieza(e.target.value)}
+                disabled={isPending}
+                className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+              >
+                <option value="todas">
+                  {t("cleanHubAllOption", { count: recursos.length })}
+                </option>
+                {categorias
+                  .filter((c) => c.id !== "todas" && c.conteo > 0)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {t("cleanHubCategoryOption", { category: c.etiqueta, count: c.conteo })}
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            {errorAccion && (
+              <p role="alert" className={ALERTA_RIESGO.contenedor}>
+                <AlertCircle className={ALERTA_RIESGO.icono} />
+                <span className={ALERTA_RIESGO.texto}>{errorAccion}</span>
+              </p>
+            )}
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={isPending}
+                onClick={() => setModalLimpiarAbierto(false)}
+              >
+                {t("cancel")}
+              </Button>
+              <Button
+                type="button"
+                variant="danger-solid"
+                cargando={isPending}
+                onClick={confirmarLimpieza}
+              >
+                {isPending ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                ) : (
+                  <Trash2 className="size-4" aria-hidden />
+                )}
+                {t("cleanHubConfirm")}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
 
       {puedeSubir && (
         <SidePanelForm

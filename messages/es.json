@@ -7983,7 +7983,8 @@
       "cuota_anulada": "Suspendió límite IA",
       "cuota_eliminada": "Eliminó cuota IA",
       "agente_editado": "Editó agente IA",
-      "precio_guardado": "Actualizó tarifa IA"
+      "precio_guardado": "Actualizó tarifa IA",
+      "limpieza": "Limpió en lote"
     },
     "entidades": {
       "rol_permiso": "Permiso por rol",
@@ -8037,7 +8038,8 @@
       "becado_reclutamiento": "Reclutamiento",
       "materia": "Materia",
       "materia_360": "Global Effect 360",
-      "calificacion": "Calificación"
+      "calificacion": "Calificación",
+      "habitudes_recurso": "Material del Hub"
     }
   },
   "actividad": {
@@ -8739,6 +8741,18 @@
     "searchPlaceholder": "Buscar por título, formato o palabra clave...",
     "uploadResourceButton": "Compartir Recurso",
     "clearFilters": "Limpiar filtros",
+    "deleteResourceButton": "Eliminar",
+    "deleteResourceTitle": "¿Eliminar «{title}»?",
+    "deleteResourceDesc": "El recurso y su archivo adjunto se eliminarán del Hub de forma permanente.",
+    "deleteResourceError": "No se pudo eliminar el recurso.",
+    "cleanHubButton": "Limpiar Hub",
+    "cleanHubTitle": "Limpiar materiales del Hub",
+    "cleanHubDesc": "Elimina en lote los materiales seleccionados y libera sus archivos almacenados. Esta acción no se puede deshacer.",
+    "cleanHubScopeLabel": "Qué limpiar",
+    "cleanHubAllOption": "Todos los materiales ({count})",
+    "cleanHubCategoryOption": "{category} ({count})",
+    "cleanHubConfirm": "Limpiar materiales",
+    "cleanHubError": "No se pudo limpiar el repositorio del Hub.",
     "nominateCandidate": "Postular candidato a beca",
     "catAll": "Todos",
     "catSlides": "Presentaciones PPT",
