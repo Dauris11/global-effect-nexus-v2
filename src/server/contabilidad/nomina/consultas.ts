@@ -324,11 +324,12 @@ export async function obtenerEmpleado(id: string): Promise<EmpleadoContable | nu
 export async function listarUsuariosVinculables(): Promise<UsuarioVinculableNomina[]> {
   await requerirPermiso("contabilidad.leer");
   return consultar<UsuarioVinculableNomina>(
-    `SELECT id, nombre, email, rol
-       FROM public.usuario
-      WHERE activo = true
-        AND rol <> 'estudiante'
-      ORDER BY lower(nombre) ASC`,
+    `SELECT u.id, u.nombre, u.email, r.nombre AS rol
+       FROM public.usuario u
+       JOIN public.rol r ON r.id = u.rol_id
+      WHERE u.activo = true
+        AND r.nombre <> 'estudiante'
+      ORDER BY lower(u.nombre) ASC`,
   );
 }
 
