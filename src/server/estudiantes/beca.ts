@@ -1,6 +1,7 @@
 import { consultar, consultarUna } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
-import { estadoComedor } from "@/server/comida/consultas";
+import type { FaseComedor } from "@/lib/comedor";
+import { faseComedor, type EstadoInscripcion } from "@/server/comida/consultas";
 
 /**
  * Lo de «Mi beca» que no tenía consulta propia: el almuerzo de hoy y si el
@@ -41,20 +42,21 @@ export async function usaTransporte(estudianteId: string | null): Promise<boolea
 }
 
 export type ComidaDeHoy = {
-  /** Si el comedor admite inscripciones AHORA (la hora la decide la base). */
-  abierto: boolean;
-  inscrito: boolean;
+  /** Fase del comedor AHORA (la hora la decide la base). */
+  fase: FaseComedor;
+  /** Su fila de hoy, o `null` si no se ha apuntado. */
+  estado: EstadoInscripcion | null;
 };
 
 /**
- * El comedor se inscribe por NOMBRE (`inscripcion_comida` no tiene estudiante), así
- * que «inscrito» es coincidir el nombre sin importar mayúsculas ni espacios.
+ * El comedor se inscribe por NOMBRE (`inscripcion_comida` no exige estudiante), así que su fila es
+ * la que coincide con el nombre sin importar mayúsculas ni espacios.
  */
 export async function comidaDeHoy(nombre: string): Promise<ComidaDeHoy> {
-  const [estado, fila] = await Promise.all([
-    estadoComedor(),
-    consultar<{ id: string }>(
-      `SELECT id FROM inscripcion_comida
+  const [fase, fila] = await Promise.all([
+    faseComedor(),
+    consultarUna<{ estado: EstadoInscripcion }>(
+      `SELECT estado FROM inscripcion_comida
         WHERE fecha = ${SQL_HOY_RD}
           AND lower(btrim(nombre)) = lower(btrim($1))
         LIMIT 1`,
@@ -62,5 +64,5 @@ export async function comidaDeHoy(nombre: string): Promise<ComidaDeHoy> {
     ),
   ]);
 
-  return { abierto: estado.abierto, inscrito: fila.length > 0 };
+  return { fase, estado: fila?.estado ?? null };
 }

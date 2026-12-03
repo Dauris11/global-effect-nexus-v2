@@ -35,7 +35,8 @@ export default async function PaginaComida({
   const tLanding = await getTranslations({ locale, namespace: "landing" });
   const tAuth = await getTranslations({ locale, namespace: "auth" });
 
-  const { abierto, inscritos } = await estadoComedor();
+  const { fase, inscritos } = await estadoComedor();
+  const abierto = fase === "abierto";
   const p = await parametros();
   const horas = {
     apertura: horaLegible(p["comedor.apertura"]),
@@ -76,8 +77,12 @@ export default async function PaginaComida({
             </p>
 
             <FormularioComida
-              abierto={abierto}
+              abierto={fase === "abierto" || fase === "espera"}
+              enEspera={fase === "espera"}
               textos={{
+                espera: t("waitlisted"),
+                enviarEspera: t("joinWaitlist"),
+                avisoEspera: t("waitlistNote"),
                 nombre: t("namePlaceholder"),
                 enviar: t("submit"),
                 ok: t("success"),

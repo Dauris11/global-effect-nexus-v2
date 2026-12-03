@@ -58,6 +58,7 @@ export const MAPA_ESTADOS = {
   graduado: "done",
   suspendido: "danger",
   retirado: "neutral",
+  en_espera: "warning",
   retirada: "neutral",
   standby_tecnico: "neutral",
   solicitado: "info",

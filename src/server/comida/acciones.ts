@@ -2,108 +2,102 @@
 
 import { revalidatePath } from "next/cache";
 
-import { requerirRol } from "@/lib/auth";
-import { consultarUna } from "@/lib/db";
-import { SQL_HORA_RD, SQL_HOY_RD } from "@/lib/fecha-rd";
-import { aMinutos } from "@/lib/parametros";
+import { registrar } from "@/lib/auditoria";
+import { requerirPermiso, requerirRol } from "@/lib/auth";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
-import { parametros } from "@/server/parametros/consultas";
+import { inscribirEnBase, retirarEnBase, revisarEsperaEnBase } from "@/server/comida/nucleo";
 
 /**
- * Inscripción al almuerzo del día.
+ * Inscripción al almuerzo del día, quitarse de la lista y revisar la lista de espera.
  *
- * Es la única escritura del sistema que NO exige sesión: el comedor está
- * abierto y así lo anuncia la propia página ("sin trámite, sin cuenta y sin
- * preguntas"). Por eso las tres reglas del módulo 25 se aplican aquí sin
- * excepción, y en el servidor: validarlas solo en el navegador no serviría de
- * nada cuando la acción se puede invocar directamente.
+ * La puerta pública (`/comida`) es la única escritura del sistema que NO exige sesión: el comedor
+ * está abierto a quien venga. Las reglas (horario, duplicados, espera) viven en `nucleo.ts` y se
+ * aplican aquí en el servidor: validarlas solo en el navegador no serviría de nada cuando la acción
+ * se puede invocar directamente.
+ *
+ * Quitarse, en cambio, solo desde el portal: en la puerta pública cualquiera podría escribir el
+ * nombre de otro y dejarlo sin almuerzo.
  */
 
 export type EstadoComida = {
-  estado: "inicial" | "ok" | "duplicado" | "fuera_de_hora" | "invalido";
+  estado: "inicial" | "ok" | "espera" | "duplicado" | "fuera_de_hora" | "invalido" | "retirado" | "no_inscrito";
 };
 
-export async function inscribirseAComida(
-  _previo: EstadoComida,
-  datos: FormData,
-): Promise<EstadoComida> {
-  const nombre = String(datos.get("nombre") ?? "")
-    .trim()
-    .replace(/\s+/g, " ");
+const normalizar = (nombre: string) => nombre.trim().replace(/\s+/g, " ");
 
-  return inscribir(nombre);
+function refrescar() {
+  // El contador de la portada, `/comida`, la lista del comedor y la página del estudiante.
+  revalidatePath("/", "layout");
+}
+
+function aEstado(resultado: Awaited<ReturnType<typeof inscribirEnBase>>): EstadoComida {
+  if (resultado === "inscrito") return { estado: "ok" };
+
+  return { estado: resultado };
+}
+
+export async function inscribirseAComida(_previo: EstadoComida, datos: FormData): Promise<EstadoComida> {
+  const resultado = await inscribirEnBase(normalizar(String(datos.get("nombre") ?? "")), null);
+
+  if (resultado === "inscrito" || resultado === "espera") refrescar();
+
+  return aEstado(resultado);
 }
 
 /**
- * Inscripción desde el portal del estudiante.
- *
- * El nombre sale del expediente de la sesión, NUNCA del formulario: así nadie
- * apunta a otro desde su cuenta, y como es el mismo `nombre` de la puerta pública,
- * la restricción `UNIQUE (nombre, fecha)` sigue evitando el doble plato si además
- * se apuntó por `/comida`.
+ * Inscripción desde el portal del estudiante. El nombre sale del expediente de la sesión, NUNCA del
+ * formulario: así nadie apunta a otro, y como es el mismo `nombre` de la puerta pública, `UNIQUE
+ * (nombre, fecha)` sigue evitando el doble plato.
  */
-export async function inscribirmeAComida(
-  _previo: EstadoComida,
-  _datos: FormData,
-): Promise<EstadoComida> {
+export async function inscribirmeAComida(_previo: EstadoComida, _datos: FormData): Promise<EstadoComida> {
   void _datos;
   const usuario = await requerirRol(["estudiante"]);
   const estudiante = await estudianteDeUsuario(usuario.id);
-  const resultado = await inscribir(estudiante.nombre.trim().replace(/\s+/g, " "));
+  const resultado = await inscribirEnBase(normalizar(estudiante.nombre), estudiante.id);
 
-  if (resultado.estado === "ok") revalidatePath("/[locale]/portal/estudiante/comida", "page");
+  if (resultado === "inscrito" || resultado === "espera") refrescar();
 
-  return resultado;
+  return aEstado(resultado);
 }
 
-/** Las reglas de la inscripción, las mismas para la puerta pública y para el portal. */
-async function inscribir(nombre: string): Promise<EstadoComida> {
-  // Un nombre de una letra no identifica a nadie a la hora de servir.
-  if (nombre.length < 3) return { estado: "invalido" };
+/** El estudiante se quita de la lista (o de la espera) de hoy. Sale tachado en la lista impresa. */
+export async function quitarmeDeComida(_previo: EstadoComida, _datos: FormData): Promise<EstadoComida> {
+  void _datos;
+  const usuario = await requerirRol(["estudiante"]);
+  const estudiante = await estudianteDeUsuario(usuario.id);
+  const resultado = await retirarEnBase(normalizar(estudiante.nombre));
 
-  /*
-   * La hora se mira en el servidor, no en el navegador: la del cliente la
-   * cambia cualquiera, y el cierre a las 8:30 es el que decide cuánta comida se
-   * cocina. Se usa la hora de la base para que no dependa de la zona en la que
-   * corra el proceso.
-   */
-  const ahora = await consultarUna<{ minutos: number }>(
-    `SELECT (EXTRACT(HOUR FROM ${SQL_HORA_RD}) * 60
-             + EXTRACT(MINUTE FROM ${SQL_HORA_RD}))::int AS minutos`,
-  );
+  if (resultado !== "ok") return { estado: resultado };
 
-  const minutos = ahora?.minutos ?? 0;
+  refrescar();
 
-  // El horario es un parámetro institucional: lo cambia coordinación, no el código.
-  const p = await parametros();
+  return { estado: "retirado" };
+}
 
-  if (
-    minutos < aMinutos(p["comedor.apertura"]) ||
-    minutos >= aMinutos(p["comedor.cierre"])
-  ) {
-    return { estado: "fuera_de_hora" };
-  }
+/**
+ * Administración aprueba o rechaza a alguien de la lista de espera. Aprobar solo si un inscrito del
+ * cierre dejó su plato libre (lo comprueba el núcleo con las filas bloqueadas).
+ */
+export async function revisarEspera(
+  id: string,
+  decision: "inscrito" | "rechazado",
+): Promise<{ ok: boolean; motivo?: "sin_cupo" | "ya_revisada" | "invalido" }> {
+  const usuario = await requerirPermiso("operaciones.escribir");
 
-  /*
-   * El duplicado lo decide la restricción UNIQUE (nombre, fecha), no un SELECT
-   * previo: entre comprobar y escribir cabe otra petición con el mismo nombre.
-   * `ON CONFLICT DO NOTHING` deja que la base resuelva la carrera, y no
-   * devolver fila es exactamente la señal de que ya estaba inscrito.
-   */
-  const fila = await consultarUna<{ id: string }>(
-    // Fecha y hora explícitas en hora de La Vega: los valores por defecto de
-    // la tabla usan la zona de la sesión (UTC) y marcaban "tarde" a todos.
-    `INSERT INTO inscripcion_comida (nombre, fecha, hora_inscripcion)
-     VALUES ($1, ${SQL_HOY_RD}, to_char(${SQL_HORA_RD}, 'HH24:MI:SS'))
-     ON CONFLICT (nombre, fecha) DO NOTHING
-     RETURNING id`,
-    [nombre],
-  );
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return { ok: false, motivo: "invalido" };
+  if (decision !== "inscrito" && decision !== "rechazado") return { ok: false, motivo: "invalido" };
 
-  if (!fila) return { estado: "duplicado" };
+  const resultado = await revisarEsperaEnBase(id, decision, usuario.id);
 
-  // Refresca el contador de la landing y de esta página.
-  revalidatePath("/", "layout");
+  if (resultado !== "ok") return { ok: false, motivo: resultado };
 
-  return { estado: "ok" };
+  await registrar({
+    usuarioId: usuario.id,
+    accion: decision === "inscrito" ? "comida.espera_aprobada" : "comida.espera_rechazada",
+    entidad: "inscripcion_comida",
+    entidadId: id,
+  });
+  refrescar();
+
+  return { ok: true };
 }

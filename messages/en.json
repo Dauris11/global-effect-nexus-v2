@@ -595,7 +595,30 @@
     "portalAction": "Sign me up",
     "portalIn": "You are on today's list.",
     "portalWindow": "Sign-up from {apertura} to {cierre}",
-    "portalError": "Could not sign you up. Try again."
+    "portalError": "Could not sign you up. Try again.",
+    "waitlisted": "You are on the waitlist. A meal is not guaranteed: you get in if someone drops out and administration approves you.",
+    "joinWaitlist": "Join the waitlist",
+    "waitlistNote": "Today's list is closed. The waitlist does not guarantee a meal: it depends on someone dropping out and administration approving you.",
+    "portalWaiting": "You are on the waitlist. You will see it here if you are approved.",
+    "portalLeft": "You dropped out of today's list.",
+    "portalRejected": "There was no meal for you from the waitlist today.",
+    "portalLeave": "I won't eat today (until {hora})",
+    "portalNotYet": "Sign-up opens at {apertura}.",
+    "forKitchen": "For the kitchen",
+    "eating": "Eating",
+    "leftCount": "Dropped out",
+    "waitingCount": "Waitlist",
+    "freeSlots": "Free spots",
+    "listTitle": "List at closing time",
+    "waitlistTitle": "Waitlist",
+    "approve": "Approve",
+    "reject": "Reject",
+    "noSlot": "No free spots: nobody on the list has dropped out yet.",
+    "alreadyReviewed": "Someone else already reviewed this person.",
+    "leftTag": "Dropped out",
+    "fromWaitlistTag": "From waitlist",
+    "rejectedTag": "No meal",
+    "reviewError": "Could not save. Try again."
   },
   "portal": {
     "openMenu": "Open menu",
@@ -1470,7 +1493,8 @@
     "solicitado": "Requested",
     "en_fondo": "In fund",
     "pendiente_llenado": "Pending completion",
-    "aceptada": "Accepted"
+    "aceptada": "Accepted",
+    "en_espera": "Waitlist"
   },
   "listas": {
     "asientos": {
@@ -8613,6 +8637,9 @@
       },
       "comedor_cierre": {
         "label": "Sign-up closes"
+      },
+      "comedor_almuerzo": {
+        "label": "Lunch time (last moment to drop out or join the waitlist)"
       },
       "becas_indice_minimo": {
         "label": "Minimum academic index"

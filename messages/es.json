@@ -595,7 +595,30 @@
     "portalAction": "Inscribirme",
     "portalIn": "Ya estás en la lista de hoy.",
     "portalWindow": "Inscripción de {apertura} a {cierre}",
-    "portalError": "No se pudo inscribir. Inténtalo de nuevo."
+    "portalError": "No se pudo inscribir. Inténtalo de nuevo.",
+    "waitlisted": "Quedaste en la lista de espera. No asegura plato: entras si alguien se quita y administración te aprueba.",
+    "joinWaitlist": "Ponerme en lista de espera",
+    "waitlistNote": "La lista de hoy ya cerró. La espera no asegura plato: depende de que alguien se quite y de que administración te apruebe.",
+    "portalWaiting": "Estás en la lista de espera. Te avisamos aquí si te aprueban.",
+    "portalLeft": "Te quitaste de la lista de hoy.",
+    "portalRejected": "Hoy no hubo plato para ti desde la lista de espera.",
+    "portalLeave": "No voy a comer hoy (hasta las {hora})",
+    "portalNotYet": "La inscripción abre a las {apertura}.",
+    "forKitchen": "Para cocina",
+    "eating": "Comen",
+    "leftCount": "Se quitaron",
+    "waitingCount": "En espera",
+    "freeSlots": "Cupos libres",
+    "listTitle": "Lista del cierre",
+    "waitlistTitle": "Lista de espera",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "noSlot": "No hay cupos: nadie de la lista se ha quitado todavía.",
+    "alreadyReviewed": "Otra persona ya revisó a esta persona.",
+    "leftTag": "Se quitó",
+    "fromWaitlistTag": "De la espera",
+    "rejectedTag": "Sin plato",
+    "reviewError": "No se pudo guardar. Inténtalo de nuevo."
   },
   "portal": {
     "openMenu": "Abrir menú",
@@ -1470,7 +1493,8 @@
     "solicitado": "Solicitado",
     "en_fondo": "En fondo",
     "pendiente_llenado": "Pendiente de llenado",
-    "aceptada": "Aceptada"
+    "aceptada": "Aceptada",
+    "en_espera": "En espera"
   },
   "listas": {
     "asientos": {
@@ -8613,6 +8637,9 @@
       },
       "comedor_cierre": {
         "label": "Cierra la inscripción"
+      },
+      "comedor_almuerzo": {
+        "label": "Hora del almuerzo (hasta ahí se puede quitar o pedir espera)"
       },
       "becas_indice_minimo": {
         "label": "Índice académico mínimo"

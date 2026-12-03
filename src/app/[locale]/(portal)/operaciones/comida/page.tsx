@@ -63,9 +63,11 @@ export default async function PaginaListaComida({
     return `/operaciones/comida?fecha=${base.toISOString().slice(0, 10)}`;
   };
 
-  const sinServir = comensales.filter((c) => !c.servido).length;
+  // «Sin servir» y «Servidos» cuentan solo a quien come: un retirado no está por servir.
+  const comen = comensales.filter((c) => c.estado === "inscrito");
+  const sinServir = comen.filter((c) => !c.servido).length;
   const texto = (q ?? "").trim().toLowerCase();
-  const visibles = comensales.filter((c) => !texto || c.nombre.toLowerCase().includes(texto)).filter((c) => (estado === "sin_servir" ? !c.servido : estado === "servidos" ? c.servido : true));
+  const visibles = comensales.filter((c) => !texto || c.nombre.toLowerCase().includes(texto)).filter((c) => (estado === "sin_servir" ? c.estado === "inscrito" && !c.servido : estado === "servidos" ? c.estado === "inscrito" && c.servido : true));
 
   return (
     <PageContainer className="space-y-6">
@@ -74,7 +76,7 @@ export default async function PaginaListaComida({
         subtitle={fechaLarga(dia, idioma)}
         secondaryActions={
           <>
-            {dia === resumen.hoy && <StatusBadge status={resumen.abierto ? "activo" : "inactivo"} label={resumen.abierto ? t("open") : t("closed")} />}
+            {dia === resumen.hoy && <StatusBadge status={resumen.fase === "abierto" ? "activo" : "inactivo"} label={resumen.fase === "abierto" ? t("open") : t("closed")} />}
             <NextIntlClientProvider messages={mensajes}>
               <BotonImprimir />
             </NextIntlClientProvider>
@@ -101,11 +103,29 @@ export default async function PaginaListaComida({
       </div>
 
       {comensales.length > 0 && (
+        // La primera cifra es la que se mandó a cocina al cierre; las demás cambian durante la mañana.
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {[
+            [t("forKitchen"), resumen.para_cocina],
+            [t("eating"), resumen.comen],
+            [t("leftCount"), resumen.retirados],
+            [t("waitingCount"), resumen.en_espera],
+            [t("freeSlots"), resumen.cupos],
+          ].map(([etiqueta, valor]) => (
+            <div key={etiqueta} className="rounded-card border border-linea bg-card px-4 py-3">
+              <dt className="text-meta">{etiqueta}</dt>
+              <dd className="text-kpi font-semibold tabular-nums text-tinta">{valor}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {comensales.length > 0 && (
         <Suspense fallback={null}>
           <FilterBar
             chips={[
               { value: "sin_servir", label: t("onlyUnserved"), count: sinServir },
-              { value: "servidos", label: t("onlyServed"), count: comensales.length - sinServir },
+              { value: "servidos", label: t("onlyServed"), count: comen.length - sinServir },
             ]}
             totalChips={comensales.length}
           />
@@ -124,7 +144,12 @@ export default async function PaginaListaComida({
         />
       ) : (
         <NextIntlClientProvider messages={mensajes}>
-          <ListaComedor comensales={visibles} puedeMarcar={usuarioTienePermiso(usuario, "operaciones.escribir")} />
+          <ListaComedor
+            comensales={visibles}
+            puedeMarcar={usuarioTienePermiso(usuario, "operaciones.escribir")}
+            esHoy={dia === resumen.hoy}
+            cupos={resumen.cupos}
+          />
         </NextIntlClientProvider>
       )}
     </PageContainer>

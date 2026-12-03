@@ -1,40 +1,99 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Loader2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { revisarEspera } from "@/server/comida/acciones";
 import { marcarServido } from "@/server/comida/acciones-lista";
-
-type Comensal = { id: string; nombre: string; hora_inscripcion: string; a_tiempo: boolean; servido: boolean };
+import type { ComensalDelDia } from "@/server/comida/consultas";
 
 /**
- * La lista con la que sirve la cocina: número, nombre, hora y un check de «servido» que se guarda al pulsar.
- * El check cambia en pantalla antes de la respuesta y vuelve atrás si el servidor la rechaza.
+ * La lista del comedor en dos partes, en pantalla y en la hoja impresa:
+ *
+ *  1. Lista del cierre: quienes se apuntaron antes de la hora de cierre (es la cifra que se mandó a
+ *     cocina) más los aprobados desde la espera. Quien se quitó sale TACHADO, no desaparece.
+ *  2. Lista de espera: quienes se apuntaron después del cierre, en orden de llegada, con Aprobar o
+ *     Rechazar. Aprobar solo funciona si hay cupo (lo decide el servidor).
+ *
+ * El check de «servido» es solo para quien come; cambia en pantalla antes de la respuesta y vuelve
+ * atrás si el servidor la rechaza.
  */
-export function ListaComedor({ comensales, puedeMarcar }: { comensales: readonly Comensal[]; puedeMarcar: boolean }) {
+export function ListaComedor({
+  comensales,
+  puedeMarcar,
+  esHoy,
+  cupos,
+}: {
+  comensales: readonly ComensalDelDia[];
+  puedeMarcar: boolean;
+  esHoy: boolean;
+  cupos: number;
+}) {
   const t = useTranslations("comida");
   const [local, setLocal] = useState<Record<string, boolean>>({});
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [revisando, setRevisando] = useState<string | null>(null);
   const [, iniciar] = useTransition();
 
-  const servido = (c: Comensal) => local[c.id] ?? c.servido;
-  const alternar = (c: Comensal) => {
+  const servido = (c: ComensalDelDia) => local[c.id] ?? c.servido;
+  const alternar = (c: ComensalDelDia) => {
     const nuevo = !servido(c);
+
     setLocal((l) => ({ ...l, [c.id]: nuevo }));
     iniciar(async () => {
       const r = await marcarServido(c.id, nuevo);
+
       if (!r.ok) setLocal((l) => ({ ...l, [c.id]: !nuevo }));
     });
   };
+  const revisar = (c: ComensalDelDia, decision: "inscrito" | "rechazado") => {
+    setAviso(null);
+    setRevisando(c.id);
+    iniciar(async () => {
+      const r = await revisarEspera(c.id, decision);
 
-  return (
-    <ol data-list className="divide-y divide-linea rounded-card border border-linea bg-card print:border-0">
-      {comensales.map((c, i) => (
-        <li key={c.id} className="flex min-h-12 items-center gap-3 px-3.5 py-2 text-sm">
-          <span className="text-meta w-7 shrink-0 tabular-nums">{i + 1}</span>
-          <span className={cn("min-w-0 flex-1 truncate font-medium", servido(c) && "text-tinta-3 line-through")}>{c.nombre}</span>
-          <span className={cn("shrink-0 font-mono text-xs", c.a_tiempo ? "text-tinta-3" : "font-semibold text-tinta")}>{c.hora_inscripcion.slice(0, 5)}</span>
+      setRevisando(null);
+      if (!r.ok) setAviso(r.motivo === "sin_cupo" ? t("noSlot") : r.motivo === "ya_revisada" ? t("alreadyReviewed") : t("reviewError"));
+    });
+  };
+
+  // De la espera aprobada pasa a la lista; la espera pendiente y la rechazada quedan abajo.
+  const lista = comensales.filter((c) => c.a_tiempo || c.estado === "inscrito");
+  const espera = comensales.filter((c) => !c.a_tiempo && c.estado !== "inscrito");
+
+  const etiqueta = (c: ComensalDelDia) =>
+    c.estado === "retirado"
+      ? t("leftTag")
+      : c.estado === "rechazado"
+        ? t("rejectedTag")
+        : !c.a_tiempo && c.estado === "inscrito"
+          ? t("fromWaitlistTag")
+          : null;
+
+  const fila = (c: ComensalDelDia, i: number) => {
+    const fuera = c.estado === "retirado" || c.estado === "rechazado";
+
+    return (
+      <li key={c.id} className="flex min-h-12 items-center gap-3 px-3.5 py-2 text-sm">
+        <span className="text-meta w-7 shrink-0 tabular-nums">{i + 1}</span>
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate font-medium",
+            fuera && "text-tinta-3 line-through decoration-2",
+            !fuera && servido(c) && "text-tinta-3",
+          )}
+        >
+          {c.nombre}
+        </span>
+        {etiqueta(c) && <span className="text-meta shrink-0 rounded-full border border-linea px-2 py-0.5">{etiqueta(c)}</span>}
+        <span className={cn("shrink-0 font-mono text-xs", c.a_tiempo ? "text-tinta-3" : "font-semibold text-tinta")}>
+          {c.hora_inscripcion.slice(0, 5)}
+        </span>
+
+        {c.estado === "inscrito" && (
           <button
             type="button"
             onClick={() => alternar(c)}
@@ -48,8 +107,47 @@ export function ListaComedor({ comensales, puedeMarcar }: { comensales: readonly
           >
             <Check aria-hidden className="size-4" />
           </button>
-        </li>
-      ))}
-    </ol>
+        )}
+
+        {c.estado === "espera" && puedeMarcar && esHoy && (
+          <span className="flex shrink-0 gap-1.5 print:hidden">
+            <Button type="button" size="sm" variant="ghost" disabled={revisando === c.id} onClick={() => revisar(c, "rechazado")}>
+              <X aria-hidden />
+              <span className="sr-only sm:not-sr-only">{t("reject")}</span>
+            </Button>
+            <Button type="button" size="sm" disabled={revisando === c.id || cupos <= 0} onClick={() => revisar(c, "inscrito")}>
+              {revisando === c.id ? <Loader2 className="animate-spin" /> : <Check aria-hidden />}
+              <span className="sr-only sm:not-sr-only">{t("approve")}</span>
+            </Button>
+          </span>
+        )}
+      </li>
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      {aviso && (
+        <p role="alert" className="text-label rounded-control border border-linea bg-muted px-3 py-2 text-tinta print:hidden">
+          {aviso}
+        </p>
+      )}
+
+      <section className="space-y-2">
+        <h2 className="text-section font-semibold">{t("listTitle")}</h2>
+        <ol data-list className="divide-y divide-linea rounded-card border border-linea bg-card print:border-0">
+          {lista.map(fila)}
+        </ol>
+      </section>
+
+      {espera.length > 0 && (
+        <section className="space-y-2 print:break-inside-avoid">
+          <h2 className="text-section font-semibold">
+            {t("waitlistTitle")} <span className="text-tinta-3">({espera.filter((c) => c.estado === "espera").length})</span>
+          </h2>
+          <ol className="divide-y divide-linea rounded-card border border-linea bg-card print:border-0">{espera.map(fila)}</ol>
+        </section>
+      )}
+    </div>
   );
 }

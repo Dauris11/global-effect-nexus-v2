@@ -25,9 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * Comida dentro del portal: el estudiante se apunta al almuerzo de hoy con un toque,
  * sin salir del armazón (la puerta pública `/comida` no tiene menú).
  *
- * Mismas reglas que la puerta pública (horario de `comedor.apertura`/`cierre`,
- * un plato por nombre y día); la lista de espera y el quitarse de la lista llegan
- * con la siguiente entrega del comedor.
+ * Mismas reglas que la puerta pública (horario, un plato por nombre y día, lista de
+ * espera después del cierre) y, solo aquí, quitarse de la lista hasta la hora del almuerzo.
  */
 export default async function PaginaComidaEstudiante({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -42,8 +41,13 @@ export default async function PaginaComidaEstudiante({ params }: { params: Promi
     estadoComedor(),
     parametros(),
   ]);
-  const horas = { apertura: horaLegible(p["comedor.apertura"]), cierre: horaLegible(p["comedor.cierre"]) };
-  const estado = comida.inscrito ? "confirmada" : comedor.abierto ? "abierta" : "cerrada";
+  const horas = {
+    apertura: horaLegible(p["comedor.apertura"]),
+    cierre: horaLegible(p["comedor.cierre"]),
+    almuerzo: horaLegible(p["comedor.almuerzo"]),
+  };
+  // La pastilla dice cómo está el comedor; lo que le toca a él lo dice el bloque de abajo.
+  const estado = comida.fase === "abierto" ? "abierta" : comida.fase === "espera" ? "en_espera" : "cerrada";
 
   return (
     <div className="animate-entrada space-y-6">
@@ -67,13 +71,19 @@ export default async function PaginaComidaEstudiante({ params }: { params: Promi
         </p>
 
         <InscribirmeComida
-          inscrito={comida.inscrito}
-          abierto={comedor.abierto}
+          fase={comida.fase}
+          estadoInicial={comida.estado}
           textos={{
-            accion: t("portalAction"),
+            inscribirme: t("portalAction"),
+            ponermeEnEspera: t("joinWaitlist"),
+            avisoEspera: t("waitlistNote"),
             inscrito: t("portalIn"),
+            enEspera: t("portalWaiting"),
+            retirado: t("portalLeft"),
+            rechazado: t("portalRejected"),
+            quitarme: t("portalLeave", { hora: horas.almuerzo }),
+            antes: t("portalNotYet", horas),
             cerrado: t("closed"),
-            fueraDeHora: t("outOfTime", horas),
             error: t("portalError"),
           }}
         />

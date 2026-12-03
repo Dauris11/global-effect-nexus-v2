@@ -1,65 +1,76 @@
 import { consultar, consultarUna } from "@/lib/db";
 import { SQL_HORA_RD, SQL_HOY_RD } from "@/lib/fecha-rd";
+import type { FaseComedor } from "@/lib/comedor";
 import { parametros } from "@/server/parametros/consultas";
 
 /**
- * Estado del comedor para hoy.
+ * Lecturas del comedor.
  *
- * La hora sale de la base, no del proceso de Node: así el cierre de las 8:30 es
- * el mismo lo despliegue quien lo despliegue y con la zona horaria que tenga
- * configurada el servidor. Es la misma fuente que usa la Server Action al
- * validar, de modo que la página nunca ofrece un formulario abierto que la
- * acción va a rechazar.
+ * El día tiene cuatro fases, con las horas de Configuración › Parámetros:
+ *   antes    → todavía no abre (`comedor.apertura`)
+ *   abierto  → se inscribe a la lista (hasta `comedor.cierre`, 8:30)
+ *   espera   → después del cierre y hasta `comedor.almuerzo`: solo lista de espera, y quitarse
+ *   cerrado  → pasada la hora del almuerzo, ya no se toca la lista
+ *
+ * La hora sale de la BASE (hora de La Vega), no del proceso de Node: así la fase es la misma la
+ * despliegue quien la despliegue, y es la misma que usan las acciones al validar.
+ *
+ * La cifra para cocina es la del cierre: quien se inscribió ANTES de `comedor.cierre`, se haya
+ * quitado después o no. Sale de `hora_inscripcion`, que nunca se reescribe.
  */
-export async function estadoComedor(): Promise<{
-  abierto: boolean;
-  inscritos: number;
-}> {
-  // El horario sale de los parámetros institucionales (`/configuracion/parametros`).
+
+/** La fase del comedor AHORA. */
+export async function faseComedor(): Promise<FaseComedor> {
   const p = await parametros();
-  const fila = await consultarUna<{ abierto: boolean; inscritos: number }>(
-    `SELECT ${SQL_HORA_RD} >= $1::time AND ${SQL_HORA_RD} < $2::time AS abierto,
-            (SELECT count(*)::int
-               FROM inscripcion_comida
-              WHERE fecha = ${SQL_HOY_RD}) AS inscritos`,
-    [p["comedor.apertura"], p["comedor.cierre"]],
+  const fila = await consultarUna<{ fase: FaseComedor }>(
+    `SELECT CASE
+              WHEN ${SQL_HORA_RD} <  $1::time THEN 'antes'
+              WHEN ${SQL_HORA_RD} <  $2::time THEN 'abierto'
+              WHEN ${SQL_HORA_RD} <  $3::time THEN 'espera'
+              ELSE 'cerrado'
+            END AS fase`,
+    [p["comedor.apertura"], p["comedor.cierre"], p["comedor.almuerzo"]],
   );
 
-  return fila ?? { abierto: false, inscritos: 0 };
+  return fila?.fase ?? "cerrado";
 }
 
-/**
- * ────────────────────────────────────────────────────────────────────────────
- * VISTA INTERNA DEL COMEDOR
- *
- * La otra cara de `/comida`: aquella es la puerta pública donde la gente se
- * apunta; esta es la lista con la que cocina el comedor.
- *
- * La hora de corte NO se repite aquí: sale del parámetro `comedor.cierre`, el
- * mismo que usan `estadoComedor` y la acción de inscripción. Si mañana el comedor
- * cierra a las 9:00, el cambio se hace en `/configuracion/parametros` y vale en
- * los tres sitios a la vez, y desde luego no en un `if` de JavaScript que
- * compare contra la hora del navegador.
- * ────────────────────────────────────────────────────────────────────────────
- */
+/** Fase de hoy y cuántos comen (inscritos, sin retirados ni espera). Lo usan la portada y `/comida`. */
+export async function estadoComedor(): Promise<{
+  abierto: boolean;
+  fase: FaseComedor;
+  inscritos: number;
+}> {
+  const [fase, fila] = await Promise.all([
+    faseComedor(),
+    consultarUna<{ inscritos: number }>(
+      `SELECT count(*)::int AS inscritos
+         FROM inscripcion_comida
+        WHERE fecha = ${SQL_HOY_RD} AND estado = 'inscrito'`,
+    ),
+  ]);
+
+  return { abierto: fase === "abierto", fase, inscritos: fila?.inscritos ?? 0 };
+}
+
+export type EstadoInscripcion = "inscrito" | "espera" | "retirado" | "rechazado";
 
 export type ComensalDelDia = {
   id: string;
   nombre: string;
   hora_inscripcion: string;
-  confirmado: boolean;
+  estado: EstadoInscripcion;
   /** La cocina ya le sirvió. */
   servido: boolean;
-  /** Si se apuntó dentro del horario de cocina. Lo decide la base. */
+  /** Se inscribió antes del cierre: cuenta en la cifra que se mandó a cocina. */
   a_tiempo: boolean;
 };
 
 /**
  * Los comensales de una fecha, en el orden en que se apuntaron.
  *
- * Por orden de inscripción y no alfabético: la lista se usa para servir, y ese
- * orden es además el que explica quién llegó tarde. Para buscar un nombre está
- * el buscador del navegador.
+ * Por orden de inscripción y no alfabético: la lista se usa para servir, y en la espera ese orden
+ * es el turno.
  */
 export async function comensalesDelDia(
   /** `YYYY-MM-DD`, o `null` para hoy SEGÚN LA BASE. */
@@ -71,7 +82,7 @@ export async function comensalesDelDia(
     `SELECT id,
             nombre,
             hora_inscripcion,
-            confirmado,
+            estado,
             servido,
             (hora_inscripcion::time < $2::time) AS a_tiempo
        FROM inscripcion_comida
@@ -82,38 +93,45 @@ export async function comensalesDelDia(
 }
 
 export type ResumenComedor = {
-  total: number;
-  a_tiempo: number;
-  tarde: number;
-  /** Si AHORA se puede seguir apuntando para HOY. */
-  abierto: boolean;
+  /** Lo que se mandó a cocina: inscritos antes del cierre, se quitaran o no después. */
+  para_cocina: number;
+  /** Los que comen ahora (estado `inscrito`). */
+  comen: number;
+  retirados: number;
+  en_espera: number;
+  /** Platos que dejaron los retirados de la lista del cierre y aún no se dieron a la espera. */
+  cupos: number;
+  /** Fase de HOY (si la fecha consultada es otra, da igual: la pantalla no ofrece acciones). */
+  fase: FaseComedor;
   /** La fecha de hoy según la base, para el selector y la navegación. */
   hoy: string;
 };
 
 /**
- * Las cifras del día y si la recepción sigue abierta.
+ * Las cifras del día.
  *
- * `coalesce($1::date, hoy en La Vega)` y no un valor por omisión en TypeScript:
- * "hoy" lo decide la base, igual que la hora de corte. Con `new Date()` en el
- * proceso, un servidor en otra zona horaria enseñaría la lista del día
- * equivocado a primera hora de la mañana, que es justo cuando se usa.
+ * `coalesce($1::date, hoy en La Vega)` y no un valor por omisión en TypeScript: «hoy» lo decide la
+ * base, igual que la hora de corte.
  */
-export async function resumenDelComedor(
-  fecha: string | null,
-): Promise<ResumenComedor> {
+export async function resumenDelComedor(fecha: string | null): Promise<ResumenComedor> {
   const p = await parametros();
-  const fila = await consultarUna<ResumenComedor>(
-    `SELECT count(*)::int AS total,
-            count(*) FILTER (WHERE hora_inscripcion::time <  $3::time)::int AS a_tiempo,
-            count(*) FILTER (WHERE hora_inscripcion::time >= $3::time)::int AS tarde,
-            (SELECT ${SQL_HORA_RD} >= $2::time AND ${SQL_HORA_RD} < $3::time
-                    AND coalesce($1::date, ${SQL_HOY_RD}) = ${SQL_HOY_RD}) AS abierto,
-            (SELECT ${SQL_HOY_RD}::text) AS hoy
-       FROM inscripcion_comida
-      WHERE fecha = coalesce($1::date, ${SQL_HOY_RD})`,
-    [fecha, p["comedor.apertura"], p["comedor.cierre"]],
-  );
+  const [fase, fila] = await Promise.all([
+    faseComedor(),
+    consultarUna<Omit<ResumenComedor, "fase">>(
+      `SELECT count(*) FILTER (WHERE hora_inscripcion::time < $2::time
+                                 AND estado IN ('inscrito', 'retirado'))::int AS para_cocina,
+              count(*) FILTER (WHERE estado = 'inscrito')::int AS comen,
+              count(*) FILTER (WHERE estado = 'retirado')::int AS retirados,
+              count(*) FILTER (WHERE estado = 'espera')::int AS en_espera,
+              greatest(0,
+                count(*) FILTER (WHERE estado = 'retirado' AND hora_inscripcion::time < $2::time)
+              - count(*) FILTER (WHERE estado = 'inscrito' AND hora_inscripcion::time >= $2::time))::int AS cupos,
+              (SELECT ${SQL_HOY_RD}::text) AS hoy
+         FROM inscripcion_comida
+        WHERE fecha = coalesce($1::date, ${SQL_HOY_RD})`,
+      [fecha, p["comedor.cierre"]],
+    ),
+  ]);
 
-  return fila ?? { total: 0, a_tiempo: 0, tarde: 0, abierto: false, hoy: "" };
+  return { para_cocina: 0, comen: 0, retirados: 0, en_espera: 0, cupos: 0, hoy: "", ...fila, fase };
 }

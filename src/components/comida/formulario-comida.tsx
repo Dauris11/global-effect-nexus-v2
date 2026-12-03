@@ -24,11 +24,17 @@ import {
  */
 export function FormularioComida({
   abierto,
+  enEspera = false,
   textos,
 }: {
-  /** Calculado en el servidor con la hora de la base. */
+  /** Calculado en el servidor con la hora de la base: admite inscripciones (lista o espera). */
   abierto: boolean;
+  /** Pasó el cierre: lo que se envía entra a la lista de espera, sin plato asegurado. */
+  enEspera?: boolean;
   textos: {
+    espera: string;
+    enviarEspera: string;
+    avisoEspera: string;
     nombre: string;
     enviar: string;
     ok: string;
@@ -43,11 +49,11 @@ export function FormularioComida({
     { estado: "inicial" },
   );
 
-  if (estado.estado === "ok") {
+  if (estado.estado === "ok" || estado.estado === "espera") {
     return (
       <div className="flex items-start gap-3 rounded-xl border border-marca-500/30 bg-marca-500/10 p-4">
         <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-marca-700" />
-        <p className="text-sm font-semibold text-tinta">{textos.ok}</p>
+        <p className="text-sm font-semibold text-tinta">{estado.estado === "espera" ? textos.espera : textos.ok}</p>
       </div>
     );
   }
@@ -91,13 +97,15 @@ export function FormularioComida({
         </p>
       )}
 
+      {enEspera && abierto && <p className="text-xs text-tinta-2">{textos.avisoEspera}</p>}
+
       <Button type="submit" className="w-full" disabled={enviando || !abierto}>
         {enviando ? (
           <Loader2 className="size-4 animate-spin" />
         ) : (
           <UtensilsCrossed className="size-4" />
         )}
-        {abierto ? textos.enviar : textos.cerrado}
+        {!abierto ? textos.cerrado : enEspera ? textos.enviarEspera : textos.enviar}
       </Button>
     </form>
   );

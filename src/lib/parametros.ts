@@ -30,6 +30,8 @@ export const GRUPOS: readonly GrupoParametro[] = ["comedor", "becas", "asistente
 export const DEFINICIONES = [
   { clave: "comedor.apertura", grupo: "comedor", tipo: "hora", defecto: "06:00" },
   { clave: "comedor.cierre", grupo: "comedor", tipo: "hora", defecto: "08:30" },
+  // Hora del almuerzo: hasta ahí se puede quitar uno de la lista o pedir la lista de espera.
+  { clave: "comedor.almuerzo", grupo: "comedor", tipo: "hora", defecto: "12:00" },
   { clave: "becas.indice_minimo", grupo: "becas", tipo: "numero", defecto: 3, minimo: 0, maximo: 4, decimales: 2 },
   // Promedio mínimo del récord de notas del liceo (escala de 100) para aceptar a un candidato.
   // La Fundación NO lo convierte a la escala universitaria: con ese récord y otros factores

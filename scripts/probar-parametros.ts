@@ -65,11 +65,11 @@ try {
   await consultar(`DELETE FROM public.parametro_institucional WHERE clave = ANY($1)`, [claves]);
   await consultar(`INSERT INTO public.parametro_institucional (clave, valor) VALUES ('comedor.apertura', '00:00'), ('comedor.cierre', '23:59')`);
   const abierto = await resumenDelComedor(null);
-  prueba("con la ventana todo el día, el comedor está abierto", abierto.abierto === true && (await estadoComedor()).abierto === true);
+  prueba("con la ventana todo el día, el comedor está abierto", abierto.fase === "abierto" && (await estadoComedor()).abierto === true);
 
   await consultar(`UPDATE public.parametro_institucional SET valor = '00:00' WHERE clave = 'comedor.cierre'`);
   // apertura = cierre → ventana vacía: cerrado
-  prueba("con la ventana vacía, el comedor está cerrado", (await resumenDelComedor(null)).abierto === false);
+  prueba("con la ventana vacía, el comedor está cerrado", (await resumenDelComedor(null)).fase !== "abierto");
 } finally {
   await consultar(`DELETE FROM public.parametro_institucional WHERE clave = ANY($1)`, [[...claves, "comedor.apertura"]]);
 }
