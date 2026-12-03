@@ -86,14 +86,9 @@ export async function Hero({ idioma }: { idioma: "es" | "en" }) {
         <div className={cn(CONTENEDOR, "flex flex-1 flex-col pt-[68px]")}>
           <div className="flex flex-1 flex-col justify-center py-10 md:py-16">
             <div className="max-w-[820px]">
-              <span className="hero-in inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[13px] font-semibold backdrop-blur-md">
-                <span aria-hidden className="landing-vivo relative size-2 rounded-full bg-brand-300 text-brand-300" />
-                {t("heroTag")}
-              </span>
-
               <h1
                 id="hero-titulo"
-                className="mt-5 text-[clamp(38px,6.4vw,80px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance"
+                className="text-[clamp(38px,6.4vw,80px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance"
               >
                 {palabras.map((palabra, i) => (
                   <span key={i}>
@@ -108,7 +103,7 @@ export async function Hero({ idioma }: { idioma: "es" | "en" }) {
                 className="hero-in mt-8 flex flex-wrap gap-3"
                 style={{ "--paso": palabras.length + 2 } as React.CSSProperties}
               >
-                <Link href="/login" className={variantesBoton({ size: "lg", className: "group/cta" })}>
+                <Link href="/login" className={variantesBoton({ size: "lg", className: "boton-barrido group/cta" })}>
                   {t("heroCta")}
                   <ChevronRight className="transition-transform duration-[160ms] ease-[var(--landing-ease)] group-hover/cta:translate-x-[3px] motion-reduce:transition-none motion-reduce:group-hover/cta:translate-x-0" />
                 </Link>
@@ -119,7 +114,7 @@ export async function Hero({ idioma }: { idioma: "es" | "en" }) {
                   className={variantesBoton({
                     variant: "secondary",
                     size: "lg",
-                    className: "border-white/30! bg-white/10! text-white! backdrop-blur-md enabled:hover:bg-white/20!",
+                    className: "boton-barrido boton-barrido-claro boton-cristal backdrop-blur-md",
                   })}
                 >
                   {t("heroFaqCta")}

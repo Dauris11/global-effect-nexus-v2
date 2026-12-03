@@ -153,34 +153,114 @@
 /* ---- Tarjetas de acceso ------------------------------------------------------------------------- */
 
 /*
- * El hover es solo feedback: la tarjeta sube 3 px mientras se señala y VUELVE a su sitio. En reposo
- * ninguna se mueve (la gente busca comida y transporte por posición).
+ * Al señalar, el cristal se llena de blanco y el texto pasa a tinta; el icono toma el turquesa y la
+ * flecha se llena y se asoma en diagonal. Nada cambia de sitio (se buscan por posición).
  */
-.acceso {
-  transition:
-    transform 160ms var(--landing-ease),
-    box-shadow 160ms var(--landing-ease),
-    border-color 160ms var(--landing-ease);
-}
+.acceso,
 .acceso-icono,
-.acceso-flecha {
-  transition: transform 250ms var(--landing-ease);
+.acceso-flecha,
+.acceso-detalle {
+  transition:
+    background-color 300ms var(--landing-ease),
+    border-color 300ms var(--landing-ease),
+    color 300ms var(--landing-ease),
+    transform 300ms var(--landing-ease);
+}
+.acceso-flecha svg {
+  transition: transform 300ms var(--landing-ease);
 }
 
 @media (hover: hover) {
   .acceso:hover {
-    transform: translateY(-3px);
-    border-color: var(--color-marca-500);
+    background-color: rgb(255 255 255 / 0.96);
+    border-color: rgb(255 255 255);
+    color: var(--color-tinta);
+  }
+  .acceso:hover .acceso-detalle {
+    color: var(--color-tinta-2);
   }
   .acceso:hover .acceso-icono {
-    transform: rotate(-6deg) scale(1.06);
+    background-color: var(--color-marca-500);
+    border-color: var(--color-marca-500);
+    color: rgb(255 255 255);
   }
   .acceso:hover .acceso-flecha {
-    transform: translateX(4px);
+    background-color: var(--color-tinta);
+    border-color: var(--color-tinta);
+    color: rgb(255 255 255);
+  }
+  .acceso:hover .acceso-flecha svg {
+    transform: translate(2px, -2px);
   }
 }
-.acceso:focus-visible .acceso-flecha {
-  transform: translateX(4px);
+.acceso:focus-visible .acceso-flecha svg {
+  transform: translate(2px, -2px);
+}
+
+/*
+ * Botones del hero y del pie: el color nuevo entra con un barrido de izquierda a derecha en vez de
+ * cambiar de golpe. Es una capa debajo del texto que crece con `scaleX` (solo transform), así que no
+ * mueve el botón ni repinta su contenido.
+ */
+.boton-barrido {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color 350ms var(--landing-ease),
+    border-color 350ms var(--landing-ease);
+}
+.boton-barrido::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--barrido, var(--color-marca-700));
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 450ms var(--landing-ease);
+}
+@media (hover: hover) {
+  .boton-barrido:hover::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+.boton-barrido:focus-visible::before {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+/*
+ * El barrido claro: entra blanco y el texto pasa a tinta. Sin `!important` (en Tailwind 4 un
+ * `!important` de capa le gana a este CSS sin capa) y por eso el cristal se define aquí también.
+ */
+.boton-barrido-claro {
+  --barrido: rgb(255 255 255);
+}
+.boton-cristal {
+  background-color: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.3);
+  color: rgb(255 255 255);
+}
+@media (hover: hover) {
+  .boton-barrido-claro:hover {
+    color: var(--color-tinta);
+    border-color: rgb(255 255 255);
+  }
+}
+.boton-barrido-claro:focus-visible {
+  color: var(--color-tinta);
+}
+@media (prefers-reduced-motion: reduce) {
+  .acceso,
+  .acceso-icono,
+  .acceso-flecha,
+  .acceso-detalle,
+  .acceso-flecha svg,
+  .boton-barrido,
+  .boton-barrido::before {
+    transition: none;
+  }
 }
 
 /* ---- Botón de tema: el icono gira 180 grados al cambiar ------------------------------------------ */

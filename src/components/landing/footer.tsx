@@ -32,7 +32,7 @@ export async function Footer({ secciones = [] }: { secciones?: readonly { ancla:
           <p className="max-w-[560px] text-[30px] leading-[1.1] font-bold tracking-[-0.03em] text-balance md:text-[44px]">
             {t("llamado")}
           </p>
-          <Link href="/login" className={variantesBoton({ size: "lg", className: "group/cta self-start md:self-auto" })}>
+          <Link href="/login" className={variantesBoton({ size: "lg", className: "boton-barrido boton-barrido-claro group/cta self-start md:self-auto" })}>
             {tLanding("heroCta")}
             <ChevronRight className="transition-transform duration-[160ms] group-hover/cta:translate-x-[3px] motion-reduce:transition-none" />
           </Link>

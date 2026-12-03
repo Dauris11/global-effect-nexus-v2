@@ -1,28 +1,25 @@
-import { ArrowRight, Bus, FileText, LogIn, Utensils } from "lucide-react";
+import { ArrowUpRight, Bus, LogIn, Utensils } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import { EstadoComedor } from "@/components/landing/estado-comedor";
 import { Link } from "@/i18n/navigation";
 import { horaEnRD } from "@/lib/fechas";
 import { aMinutos, horaCorta } from "@/lib/parametros";
+import { cn } from "@/lib/utils";
 import { parametros } from "@/server/parametros/consultas";
 
 /**
- * Accesos rápidos: cuatro tarjetas de cristal al pie del hero, sobre el video.
+ * Accesos rápidos: tres tarjetas de cristal al pie del hero, sobre el video.
  *
- * El orden es FIJO (portal, comida, transporte, solicitudes) y cada tarjeta
- * ocupa siempre su sitio: quien viene a inscribirse al comedor o a ver la guagua
- * la busca por posición, no leyendo. Por eso aquí no hay reordenado ni entrada
- * animada. El hover (`.acceso`, landing.css) es solo feedback: sube 3 px, borde de
- * marca, el icono gira y la flecha avanza, y todo VUELVE al soltar; en reposo
- * ninguna tarjeta cambia de sitio.
+ * Tres y no cuatro: «Solicitudes» pedía sesión y llevaba al mismo login que «Entrar al portal», así
+ * que era el mismo destino dos veces. El orden es FIJO (portal, comida, transporte): quien viene a
+ * inscribirse al comedor o a ver la guagua la busca por posición, no leyendo.
  *
- * Sin descripciones bajo el título: solo el estado en vivo del comedor, que reserva
- * su alto (`min-h`) para que nada se desplace cuando se renueva.
+ * Al señalar, la tarjeta se llena de blanco (`.acceso`, landing.css) y el texto pasa a tinta: el
+ * cambio de color es la respuesta, sin que nada cambie de sitio.
  *
- * Los parámetros se llaman `comedor.apertura` y `comedor.cierre` (Configuración →
- * Parámetros). La hora actual es la de La Vega, no la del servidor (que corre en
- * UTC): `horaEnRD`. La página se revalida cada 60 s, ver `page.tsx`.
+ * El estado del comedor es texto con un punto de color y no una pastilla: sobre el video una pastilla
+ * clara se ve como una etiqueta pegada encima. Los parámetros son `comedor.apertura` y
+ * `comedor.cierre`; la hora es la de La Vega (`horaEnRD`), y la página se revalida cada 60 s.
  */
 export async function SeccionAcceso({ idioma }: { idioma: "es" | "en" }) {
   const t = await getTranslations("landing");
@@ -41,8 +38,6 @@ export async function SeccionAcceso({ idioma }: { idioma: "es" | "en" }) {
     { clave: "portal", icono: LogIn, href: "/login" },
     { clave: "meals", icono: Utensils, href: "/comida" },
     { clave: "transport", icono: Bus, href: "/transporte" },
-    // Solicitudes pide sesión: el login devuelve a la pantalla de solicitudes.
-    { clave: "requests", icono: FileText, href: "/login" },
   ] as const;
 
   return (
@@ -52,33 +47,46 @@ export async function SeccionAcceso({ idioma }: { idioma: "es" | "en" }) {
         {t("quickTitle")}
       </h2>
 
-      <ul aria-label={t("quickLabel")} className="grid grid-cols-2 gap-2.5 md:gap-3.5 lg:grid-cols-4">
-          {tarjetas.map((tarjeta) => (
-            <li key={tarjeta.clave}>
-              <Link
-                href={tarjeta.href}
-                // Cristal: el fondo es el video oscurecido, así que el blanco se lee en claro y en oscuro.
-                className="acceso group flex h-full flex-col gap-2.5 rounded-card border border-white/20 bg-white/10 p-3.5 text-white backdrop-blur-xl hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none md:gap-3 md:p-5"
-              >
-                <span className="flex items-center justify-between">
-                  <span className="acceso-icono flex size-9 items-center justify-center rounded-control bg-white text-marca-700 md:size-10">
-                    <tarjeta.icono className="size-5" />
-                  </span>
-                  <ArrowRight className="acceso-flecha size-[18px] text-white/70" />
+      <ul aria-label={t("quickLabel")} className="grid gap-2.5 md:grid-cols-3 md:gap-4">
+        {tarjetas.map((tarjeta) => (
+          <li key={tarjeta.clave}>
+            <Link
+              href={tarjeta.href}
+              className="acceso group flex h-full items-center gap-4 rounded-card border border-white/20 bg-white/10 p-3.5 text-white backdrop-blur-xl focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none md:p-5"
+            >
+              <span className="acceso-icono flex size-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 md:size-12">
+                <tarjeta.icono aria-hidden className="size-5" />
+              </span>
+
+              <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <b className="text-[15px] leading-tight font-bold md:text-[17px]">{t(`quick_${tarjeta.clave}_title`)}</b>
+                <span className="acceso-detalle flex items-center gap-2 text-sm text-white/75">
+                  {tarjeta.clave === "meals" ? (
+                    <>
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "relative size-2 shrink-0 rounded-full",
+                          abierto ? "landing-vivo bg-status-success text-status-success" : "bg-status-warning",
+                        )}
+                      />
+                      <span className="truncate">{textoComida}</span>
+                    </>
+                  ) : (
+                    t(`quick_${tarjeta.clave}_go`)
+                  )}
                 </span>
+              </span>
 
-                <b className="text-[15px] leading-tight font-bold md:text-base">{t(`quick_${tarjeta.clave}_title`)}</b>
-
-                {tarjeta.clave === "meals" ? (
-                  <span className="-mt-0.5 flex min-h-[22px] items-start text-sm">
-                    <EstadoComedor abierto={abierto} texto={textoComida} />
-                  </span>
-                ) : (
-                  <span className="hidden text-sm font-semibold text-white/75 md:block">{t(`quick_${tarjeta.clave}_go`)}</span>
-                )}
-              </Link>
-            </li>
-          ))}
+              <span
+                aria-hidden
+                className="acceso-flecha flex size-9 shrink-0 items-center justify-center rounded-full border border-white/25"
+              >
+                <ArrowUpRight className="size-[18px]" />
+              </span>
+            </Link>
+          </li>
+        ))}
       </ul>
     </section>
   );
