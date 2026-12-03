@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Calculator, Eraser, Sparkles } from "lucide-react";
+import { Calculator, Eraser, Printer, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Interruptor } from "@/components/ui/interruptor";
 import { Label } from "@/components/ui/label";
+import { imprimirDocumentoPrestaciones } from "@/lib/contabilidad/imprimir-prestaciones";
 import { calcularPrestacionesLaborales } from "@/lib/contabilidad/prestaciones";
 
 type FilaSalario = {
@@ -37,12 +38,16 @@ export function CalculadoraLaboral({ fechaHoyIso }: { fechaHoyIso?: string }) {
   const t = useTranslations("contab.nomina");
 
   const hoy = fechaHoyIso || "2026-12-02";
+  const [cedula, setCedula] = useState("");
+  const [nombreSolicitante, setNombreSolicitante] = useState("");
+  const [empleador, setEmpleador] = useState("Fundación Global Effect");
   const [fechaIngreso, setFechaIngreso] = useState("2024-01-01");
   const [fechaSalida, setFechaSalida] = useState(hoy);
   const [salarioRapido, setSalarioRapido] = useState("35000");
   const [filas, setFilas] = useState<FilaSalario[]>(() => crearFilas("35000"));
 
-  const [incluyePreaviso, setIncluyePreaviso] = useState(true);
+  // Si "Ha sido preavisado" está ACTIVADO (true), el preaviso queda en RD$ 0.00 (ya fue otorgado).
+  const [haSidoPreavisado, setHaSidoPreavisado] = useState(false);
   const [incluyeCesantia, setIncluyeCesantia] = useState(true);
   const [incluyeVacaciones, setIncluyeVacaciones] = useState(true);
   const [incluyeRegalia, setIncluyeRegalia] = useState(true);
@@ -61,7 +66,7 @@ export function CalculadoraLaboral({ fechaHoyIso }: { fechaHoyIso?: string }) {
       salariosMensuales,
       fechaIngreso,
       fechaSalida,
-      incluyePreaviso,
+      incluyePreaviso: !haSidoPreavisado,
       incluyeCesantia,
       incluyeVacaciones,
       incluyeRegalia,
@@ -71,12 +76,31 @@ export function CalculadoraLaboral({ fechaHoyIso }: { fechaHoyIso?: string }) {
     filas,
     fechaIngreso,
     fechaSalida,
-    incluyePreaviso,
+    haSidoPreavisado,
     incluyeCesantia,
     incluyeVacaciones,
     incluyeRegalia,
     vacacionesManual,
   ]);
+
+  const manejarImprimir = () => {
+    const ultimoSalario =
+      filas
+        .map((f) => (Number(f.salario) || 0) + (Number(f.comisiones) || 0))
+        .filter((v) => v > 0)
+        .at(-1) ?? resultado.salarioPromedioMensual;
+
+    imprimirDocumentoPrestaciones({
+      cedula,
+      nombreSolicitante,
+      empleador,
+      fechaIngreso,
+      fechaSalida,
+      salarioActual: ultimoSalario,
+      fechaEmisionIso: hoy,
+      resultado,
+    });
+  };
 
   const completarTodos = () => {
     const limpio = salarioRapido.trim().replace(/[^0-9.]/g, "");
@@ -109,17 +133,57 @@ export function CalculadoraLaboral({ fechaHoyIso }: { fechaHoyIso?: string }) {
             </div>
           </div>
 
-          <div className="rounded-lg border border-linea bg-surface-2 px-3 py-1.5 text-right">
-            <div className="text-[11px] uppercase tracking-wider text-tinta-3">
-              {t("calculadora.tiempoLaborado")}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="rounded-lg border border-linea bg-surface-2 px-3 py-1.5 text-right">
+              <div className="text-[11px] uppercase tracking-wider text-tinta-3">
+                {t("calculadora.tiempoLaborado")}
+              </div>
+              <div className="text-sm font-semibold tabular-nums text-tinta">
+                {t("calculadora.tiempoFormato", {
+                  anios: resultado.antiguedadAnios,
+                  meses: resultado.antiguedadMeses,
+                  dias: resultado.antiguedadDias,
+                })}
+              </div>
             </div>
-            <div className="text-sm font-semibold tabular-nums text-tinta">
-              {t("calculadora.tiempoFormato", {
-                anios: resultado.antiguedadAnios,
-                meses: resultado.antiguedadMeses,
-                dias: resultado.antiguedadDias,
-              })}
-            </div>
+
+            <Button type="button" variant="outline" onClick={manejarImprimir}>
+              <Printer className="size-4" />
+              {t("calculadora.imprimir")}
+            </Button>
+          </div>
+        </div>
+
+        {/* Datos del solicitante / documento imprimible */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="calc-cedula">{t("calculadora.cedula")}</Label>
+            <Input
+              id="calc-cedula"
+              value={cedula}
+              onChange={(e) => setCedula(e.target.value)}
+              placeholder={t("empleadoForm.documentoPlaceholder")}
+              className="font-mono"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="calc-nombre">{t("calculadora.nombreSolicitante")}</Label>
+            <Input
+              id="calc-nombre"
+              value={nombreSolicitante}
+              onChange={(e) => setNombreSolicitante(e.target.value)}
+              placeholder={t("calculadora.nombreSolicitantePlaceholder")}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="calc-empleador">{t("calculadora.empleador")}</Label>
+            <Input
+              id="calc-empleador"
+              value={empleador}
+              onChange={(e) => setEmpleador(e.target.value)}
+            />
           </div>
         </div>
 
@@ -269,18 +333,22 @@ export function CalculadoraLaboral({ fechaHoyIso }: { fechaHoyIso?: string }) {
             <h4 className="text-sm font-semibold text-tinta">{t("calculadora.conceptosTitulo")}</h4>
 
             <div className="divide-y divide-linea">
-              {/* Preaviso */}
+              {/* Preaviso: si está activado ("Ha sido preavisado"), el monto es RD$ 0.00 */}
               <div className="flex items-start justify-between gap-3 py-3 first:pt-0">
                 <div className="flex items-start gap-3">
                   <Interruptor
-                    activo={incluyePreaviso}
-                    onCambio={setIncluyePreaviso}
-                    etiqueta={t("preaviso")}
+                    activo={haSidoPreavisado}
+                    onCambio={setHaSidoPreavisado}
+                    etiqueta={t("calculadora.preavisadoLabel")}
                   />
                   <div>
-                    <div className="text-sm font-medium text-tinta">{t("preaviso")}</div>
+                    <div className="text-sm font-medium text-tinta">
+                      {t("calculadora.preavisadoLabel")}
+                    </div>
                     <div className="text-xs text-tinta-3">
-                      {t("calculadora.preavisoBase", { dias: resultado.diasPreaviso })}
+                      {haSidoPreavisado
+                        ? t("calculadora.preavisadoActivo")
+                        : t("calculadora.preavisoBase", { dias: resultado.diasPreaviso })}
                     </div>
                   </div>
                 </div>

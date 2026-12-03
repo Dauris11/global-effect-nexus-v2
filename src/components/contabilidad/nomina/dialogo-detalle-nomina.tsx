@@ -124,13 +124,13 @@ export function DialogoDetalleNomina({
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm">
-          <FileText className="mr-1 h-3.5 w-3.5" />
+        <Button variant="outline" size="sm" className="h-9 whitespace-nowrap">
+          <FileText className="size-4" />
           {t("verDetalle")}
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="w-[95vw] sm:max-w-[1380px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[95vw] md:w-[95vw] md:max-w-[1380px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center justify-between">
             <DialogTitle>{t("detalleTitulo", { codigo })}</DialogTitle>

@@ -163,7 +163,7 @@ export function PanelEmpleado({
       submitIcon={<Check className="size-4" />}
       pending={enCurso}
       onSubmit={handleSubmit}
-      className="sm:max-w-lg"
+      className="sm:max-w-xl"
     >
       {error && (
         <div
@@ -175,7 +175,9 @@ export function PanelEmpleado({
       )}
 
       <div className="space-y-1.5">
-        <Label htmlFor="emp-nombres">{t("empleadoForm.nombres")} *</Label>
+        <Label htmlFor="emp-nombres" className="block leading-snug">
+          {t("empleadoForm.nombres")} *
+        </Label>
         <Input
           id="emp-nombres"
           value={nombres}
@@ -186,9 +188,11 @@ export function PanelEmpleado({
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 items-end">
         <div className="space-y-1.5">
-          <Label htmlFor="emp-primer-apellido">{t("empleadoForm.primerApellido")} *</Label>
+          <Label htmlFor="emp-primer-apellido" className="block leading-snug">
+            {t("empleadoForm.primerApellido")} *
+          </Label>
           <Input
             id="emp-primer-apellido"
             value={primerApellido}
@@ -200,7 +204,9 @@ export function PanelEmpleado({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="emp-segundo-apellido">{t("empleadoForm.segundoApellido")}</Label>
+          <Label htmlFor="emp-segundo-apellido" className="block leading-snug">
+            {t("empleadoForm.segundoApellido")}
+          </Label>
           <Input
             id="emp-segundo-apellido"
             value={segundoApellido}
@@ -211,9 +217,11 @@ export function PanelEmpleado({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 items-end">
         <div className="space-y-1.5">
-          <Label htmlFor="emp-documento">{t("empleadoForm.documento")} *</Label>
+          <Label htmlFor="emp-documento" className="block leading-snug">
+            {t("empleadoForm.documento")} *
+          </Label>
           <Input
             id="emp-documento"
             value={documento}
@@ -226,7 +234,9 @@ export function PanelEmpleado({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="emp-fecha-nacimiento">{t("empleadoForm.fechaNacimiento")} *</Label>
+          <Label htmlFor="emp-fecha-nacimiento" className="block leading-snug">
+            {t("empleadoForm.fechaNacimiento")} *
+          </Label>
           <Input
             id="emp-fecha-nacimiento"
             type="text"
@@ -241,11 +251,13 @@ export function PanelEmpleado({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 items-end">
         <div className="space-y-1.5">
-          <Label htmlFor="emp-sexo">{t("empleadoForm.sexo")} *</Label>
+          <Label htmlFor="emp-sexo" className="block leading-snug">
+            {t("empleadoForm.sexo")} *
+          </Label>
           <Select value={sexo} onValueChange={(v) => setSexo(v as SexoEmpleado)}>
-            <SelectTrigger id="emp-sexo">
+            <SelectTrigger id="emp-sexo" className="w-full">
               <SelectValue placeholder={t("empleadoForm.seleccionarSexo")} />
             </SelectTrigger>
             <SelectContent>
@@ -256,7 +268,9 @@ export function PanelEmpleado({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="emp-salario">{t("empleadoForm.salario")} *</Label>
+          <Label htmlFor="emp-salario" className="block leading-snug">
+            {t("empleadoForm.salario")} *
+          </Label>
           <div className="relative">
             <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-medium text-tinta-3">
               RD$
@@ -275,9 +289,11 @@ export function PanelEmpleado({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 items-end">
         <div className="space-y-1.5">
-          <Label htmlFor="emp-fecha-ingreso">{t("empleadoForm.fechaIngreso")} *</Label>
+          <Label htmlFor="emp-fecha-ingreso" className="block leading-snug">
+            {t("empleadoForm.fechaIngreso")} *
+          </Label>
           <Input
             id="emp-fecha-ingreso"
             type="text"
@@ -292,9 +308,11 @@ export function PanelEmpleado({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="emp-estado">{t("estado")} *</Label>
+          <Label htmlFor="emp-estado" className="block leading-snug">
+            {t("estado")} *
+          </Label>
           <Select value={estado} onValueChange={(v) => setEstado(v as EstadoEmpleadoForm)}>
-            <SelectTrigger id="emp-estado">
+            <SelectTrigger id="emp-estado" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -306,9 +324,11 @@ export function PanelEmpleado({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="emp-programa">{t("empleadoForm.programa")} *</Label>
+        <Label htmlFor="emp-programa" className="block leading-snug">
+          {t("empleadoForm.programa")} *
+        </Label>
         <Select value={programaId} onValueChange={setProgramaId}>
-          <SelectTrigger id="emp-programa">
+          <SelectTrigger id="emp-programa" className="w-full">
             <SelectValue placeholder={t("empleadoForm.seleccionarPrograma")} />
           </SelectTrigger>
           <SelectContent>
@@ -334,9 +354,11 @@ export function PanelEmpleado({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="emp-usuario">{t("empleadoForm.usuarioVinculado")}</Label>
+        <Label htmlFor="emp-usuario" className="block leading-snug">
+          {t("empleadoForm.usuarioVinculado")}
+        </Label>
         <Select value={usuarioId} onValueChange={setUsuarioId}>
-          <SelectTrigger id="emp-usuario">
+          <SelectTrigger id="emp-usuario" className="w-full">
             <SelectValue placeholder={t("empleadoForm.sinVincular")} />
           </SelectTrigger>
           <SelectContent>

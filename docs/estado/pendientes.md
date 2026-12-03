@@ -5,6 +5,13 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Ajustes de UI en Nómina, Impresión de Prestaciones y Catálogo Contable v5 (2 dic 2026)
+
+- [x] **Catálogo Contable v5 (`0170_catalogo_contable_excel_v5.sql`, aplicada en Supabase):** consolidadas las cuentas patronales TSS en `5.1.1.7` («Gastos de Tesorería de la Seguridad Social»), renumeradas `5.1.1.10 → 5.1.1.8` («Servicios Contratados Fuera de Nómina») y `5.1.1.11 → 5.1.1.9` («INFOTEP») preservando UUID/códigos/presupuesto, y eliminadas las 2 retiradas sin movimientos. Catálogo final: 130 cuentas activas, 0 inactivas, 0 diferencias vs. `Catalogo Contable.xlsx`.
+- [x] **Modal «Ver volante y líneas» más ancho y botones alineados:** `DialogoDetalleNomina` ampliado con `md:w-[95vw] md:max-w-[1380px]` (sobrescribiendo `md:max-w-lg` de `DialogContent`); botones **Actualizar**, **Asiento** y **Ver volante y líneas** alineados con altura uniforme (`h-9`).
+- [x] **Campos perfectamente alineados en Panel de Empleado (`PanelEmpleado`):** ancho `sm:max-w-xl`, grillas con `items-end`, `w-full` en selects y etiquetas con `leading-snug`.
+- [x] **Preaviso e Impresión de Prestaciones (`CalculadoraLaboral` e `imprimir-prestaciones.ts`):** switch **«¿Ha sido preavisado?»** invertido (activado = `RD$ 0.00`, desactivado = calcula los días legales Art. 76) y botón **«Imprimir»** que genera el documento imprimible idéntico a `Prestaciones.pdf` (con Cédula, Nombre del Solicitante, Empleador, fechas, promedios, desglose Art. 76/80/177/219, SubTotal, Total a Recibir, nota legal y firmas).
+
 ## Mejoras de Nómina: Apellidos, Nacimiento, Modal amplio, TSS SUIR Plus, Asiento y Calculadora RD (2 dic 2026)
 
 - [x] **Empleados — Primer/Segundo apellido y Fecha de nacimiento (`0169_nomina_empleado_apellidos_nacimiento.sql`, aplicada en Supabase):** agregadas `primer_apellido`, `segundo_apellido` y `fecha_nacimiento` en `contabilidad.empleado`; actualizados `guardarEmpleadoAction`, `PanelEmpleado` y el listado/buscador de `VistaNomina`.

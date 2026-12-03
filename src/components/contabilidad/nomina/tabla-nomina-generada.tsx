@@ -164,11 +164,12 @@ export function TablaNominaGenerada({
         </div>
 
         {nominaActiva && puedeGestionarNomina && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Button
               type="button"
               variant="outline"
               size="sm"
+              className="h-9 whitespace-nowrap"
               onClick={() => onActualizarNomina(nominaActiva.id)}
               disabled={actualizando || cargandoDetalle || nominaActiva.estado !== "borrador"}
               title={
@@ -183,6 +184,7 @@ export function TablaNominaGenerada({
 
             <BotonAsiento
               etiqueta={t("generacion.verAsientoContable")}
+              className="h-9 whitespace-nowrap"
               cargar={() =>
                 previsualizarAsientoNominaAccion(nominaActiva.id, cuentasBanco[0]?.id ?? null)
               }

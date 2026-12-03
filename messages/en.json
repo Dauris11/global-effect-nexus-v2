@@ -6993,13 +6993,20 @@
         "sumatoriaSalarios": "Total salaries sum",
         "promedioMensual": "Average monthly salary",
         "conceptosTitulo": "Settlement items",
+        "preavisadoLabel": "Was advance notice given?",
+        "preavisadoActivo": "Art. 76 Labor Code · Notice given (0 days)",
         "preavisoBase": "Art. 76 Labor Code · {dias} days",
         "cesantiaBase": "Art. 80 Labor Code · {dias} days",
         "vacacionesBase": "Art. 177 Labor Code · {dias} days",
         "diasVacaciones": "Pending days:",
         "regaliaBase": "Art. 219 Labor Code · {meses} months and {dias} days",
         "subTotal": "Sub-Total",
-        "totalRecibir": "Total to Receive"
+        "totalRecibir": "Total to Receive",
+        "imprimir": "Print",
+        "cedula": "ID number",
+        "nombreSolicitante": "Employee name",
+        "nombreSolicitantePlaceholder": "Collaborator full name",
+        "empleador": "Workplace or employer"
       },
       "pasos": {
         "puesto": "Position",
@@ -7014,7 +7021,7 @@
       "generacion": {
         "botonGenerar": "Generate payroll",
         "botonActualizar": "Refresh & recalculate",
-        "verAsientoContable": "View accounting entry",
+        "verAsientoContable": "Entry",
         "actualizarAyuda": "Recalculates the payroll using the latest employee profiles and current deduction/ISR settings.",
         "modalTitulo": "Generate payroll",
         "modalDescripcion": "Select the month, year and payroll type to calculate and save the run.",

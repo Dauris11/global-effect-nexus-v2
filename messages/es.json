@@ -6993,13 +6993,20 @@
         "sumatoriaSalarios": "Sumatoria de los salarios",
         "promedioMensual": "Salario promedio mensual",
         "conceptosTitulo": "Conceptos de liquidación",
+        "preavisadoLabel": "¿Ha sido preavisado?",
+        "preavisadoActivo": "Art. 76 C.T. · Preavisado (0 días)",
         "preavisoBase": "Art. 76 C.T. · {dias} días",
         "cesantiaBase": "Art. 80 C.T. · {dias} días",
         "vacacionesBase": "Art. 177 C.T. · {dias} días",
         "diasVacaciones": "Días pendientes:",
         "regaliaBase": "Art. 219 C.T. · {meses} meses y {dias} días",
         "subTotal": "Sub-Total",
-        "totalRecibir": "Total a Recibir"
+        "totalRecibir": "Total a Recibir",
+        "imprimir": "Imprimir",
+        "cedula": "Cédula",
+        "nombreSolicitante": "Nombre del solicitante",
+        "nombreSolicitantePlaceholder": "Nombre completo del colaborador",
+        "empleador": "Lugar de trabajo o empleador"
       },
       "pasos": {
         "puesto": "Puesto",
@@ -7014,7 +7021,7 @@
       "generacion": {
         "botonGenerar": "Generar nómina",
         "botonActualizar": "Actualizar",
-        "verAsientoContable": "Ver asiento contable",
+        "verAsientoContable": "Asiento",
         "actualizarAyuda": "Recalcula la nómina con los datos actuales de empleados y la configuración vigente de deducciones e ISR.",
         "modalTitulo": "Generar nómina",
         "modalDescripcion": "Selecciona el mes, el año y el tipo de nómina para calcular y guardar la corrida.",
