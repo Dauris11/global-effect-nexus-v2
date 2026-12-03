@@ -39,7 +39,8 @@ import type { VistaAsiento } from "@/lib/contabilidad/vista-asiento";
 export type ErrorEmpleadoNomina =
   | "no_permitido"
   | "nombres_requeridos"
-  | "apellidos_requeridos"
+  | "primer_apellido_requerido"
+  | "fecha_nacimiento_invalida"
   | "salario_invalido"
   | "programa_requerido"
   | "programa_inactivo"
@@ -60,7 +61,9 @@ export type ResultadoEmpleadoNomina =
 export type GuardarEmpleadoInput = {
   id?: string;
   nombres: string;
-  apellidos: string;
+  primer_apellido: string;
+  segundo_apellido?: string;
+  fecha_nacimiento: string; // DD/MM/YYYY
   salario: string | number;
   programa_id: string;
   fecha_ingreso: string; // DD/MM/YYYY
@@ -91,9 +94,19 @@ export async function guardarEmpleadoAction(
 
   const id = input?.id ? String(input.id).trim() : null;
   const nombres = String(input?.nombres ?? "").trim();
-  const apellidos = String(input?.apellidos ?? "").trim();
+  const primerApellido = String(input?.primer_apellido ?? "").trim();
+  const segundoApellido = String(input?.segundo_apellido ?? "").trim();
   if (!nombres || nombres.length > 120) return { ok: false, error: "nombres_requeridos" };
-  if (!apellidos || apellidos.length > 120) return { ok: false, error: "apellidos_requeridos" };
+  if (!primerApellido || primerApellido.length > 80) {
+    return { ok: false, error: "primer_apellido_requerido" };
+  }
+  if (segundoApellido.length > 80) {
+    return { ok: false, error: "primer_apellido_requerido" };
+  }
+  const apellidos = segundoApellido ? `${primerApellido} ${segundoApellido}` : primerApellido;
+
+  const fechaNacimientoIso = parsearFechaDdMmYyyy(String(input?.fecha_nacimiento ?? ""));
+  if (!fechaNacimientoIso) return { ok: false, error: "fecha_nacimiento_invalida" };
 
   const salario = parsearSalarioPositivo(input?.salario);
   if (salario === null) return { ok: false, error: "salario_invalido" };
@@ -230,13 +243,16 @@ export async function guardarEmpleadoAction(
                   usuario_id = $3::uuid,
                   programa_id = $4::uuid,
                   nombres = $5,
-                  apellidos = $6,
-                  documento_identidad = $7,
-                  sexo = $8,
-                  departamento = $9,
-                  fecha_ingreso = $10::date,
-                  salario_base = $11,
-                  estado = $12,
+                  primer_apellido = $6,
+                  segundo_apellido = $7,
+                  apellidos = $8,
+                  documento_identidad = $9,
+                  sexo = $10,
+                  fecha_nacimiento = $11::date,
+                  departamento = $12,
+                  fecha_ingreso = $13::date,
+                  salario_base = $14,
+                  estado = $15,
                   actualizado_en = now()
             WHERE id = $1::uuid`,
           [
@@ -245,9 +261,12 @@ export async function guardarEmpleadoAction(
             usuarioId,
             programa.id,
             nombres,
+            primerApellido,
+            segundoApellido,
             apellidos,
             documentoRaw,
             sexo,
+            fechaNacimientoIso,
             programa.nombre,
             fechaIso,
             salario,
@@ -284,11 +303,13 @@ export async function guardarEmpleadoAction(
       const { rows: [nuevo] } = await cliente.query<{ id: string }>(
         `INSERT INTO contabilidad.empleado
            (tercero_id, usuario_id, centro_costo_id, programa_id, codigo_empleado,
-            nombres, apellidos, documento_identidad, sexo, cargo, departamento,
+            nombres, primer_apellido, segundo_apellido, apellidos, documento_identidad,
+            sexo, fecha_nacimiento, cargo, departamento,
             fecha_ingreso, estado, tipo_contrato, salario_base, cotiza_tss, aplica_isr)
          VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5,
-                 $6, $7, $8, $9, 'Colaborador', $10,
-                 $11::date, $12, 'indefinido', $13, true, true)
+                 $6, $7, $8, $9, $10,
+                 $11, $12::date, 'Colaborador', $13,
+                 $14::date, $15, 'indefinido', $16, true, true)
          RETURNING id`,
         [
           terceroId,
@@ -297,9 +318,12 @@ export async function guardarEmpleadoAction(
           programa.id,
           codigoEmpleado,
           nombres,
+          primerApellido,
+          segundoApellido,
           apellidos,
           documentoRaw,
           sexo,
+          fechaNacimientoIso,
           programa.nombre,
           fechaIso,
           estado,

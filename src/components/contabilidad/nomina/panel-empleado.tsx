@@ -34,10 +34,10 @@ import type {
 const SIN_USUARIO = "__ninguno__";
 
 /**
- * Panel lateral para crear o editar un empleado (Nómina Etapa #2).
- * Solicita y valida los 9 campos requeridos: nombres, apellidos, salario,
- * programa, fecha de ingreso (DD/MM/YYYY), sexo (M/F), cédula/pasaporte,
- * estado (Activo/Inactivo) y usuario vinculado opcional.
+ * Panel lateral para crear o editar un empleado:
+ * Nombres, Primer apellido, Segundo apellido, Fecha de nacimiento (DD/MM/YYYY),
+ * Cédula/Pasaporte, Sexo (M/F), Salario, Fecha de ingreso (DD/MM/YYYY),
+ * Programa, Estado (Activo/Inactivo) y Usuario vinculado (opcional).
  */
 export function PanelEmpleado({
   abierto,
@@ -61,7 +61,13 @@ export function PanelEmpleado({
   const [enCurso, iniciar] = useTransition();
 
   const [nombres, setNombres] = useState(empleado?.nombres ?? "");
-  const [apellidos, setApellidos] = useState(empleado?.apellidos ?? "");
+  const [primerApellido, setPrimerApellido] = useState(empleado?.primer_apellido ?? "");
+  const [segundoApellido, setSegundoApellido] = useState(empleado?.segundo_apellido ?? "");
+  const [fechaNacimiento, setFechaNacimiento] = useState(
+    empleado
+      ? empleado.fecha_nacimiento_ddmmyyyy || formatearFechaDdMmYyyy(empleado.fecha_nacimiento)
+      : "",
+  );
   const [salario, setSalario] = useState(
     empleado && empleado.salario_base !== null ? empleado.salario_base.toFixed(2) : "",
   );
@@ -91,8 +97,12 @@ export function PanelEmpleado({
       setError(t("empleadoForm.errores.nombres_requeridos"));
       return;
     }
-    if (!apellidos.trim()) {
-      setError(t("empleadoForm.errores.apellidos_requeridos"));
+    if (!primerApellido.trim()) {
+      setError(t("empleadoForm.errores.primer_apellido_requerido"));
+      return;
+    }
+    if (!parsearFechaDdMmYyyy(fechaNacimiento)) {
+      setError(t("empleadoForm.errores.fecha_nacimiento_invalida"));
       return;
     }
     if (parsearSalarioPositivo(salario) === null) {
@@ -120,7 +130,9 @@ export function PanelEmpleado({
       const res = await guardarEmpleadoAction({
         id: empleado?.id,
         nombres,
-        apellidos,
+        primer_apellido: primerApellido,
+        segundo_apellido: segundoApellido,
+        fecha_nacimiento: fechaNacimiento,
         salario,
         programa_id: programaId,
         fecha_ingreso: fechaIngreso,
@@ -162,28 +174,39 @@ export function PanelEmpleado({
         </div>
       )}
 
+      <div className="space-y-1.5">
+        <Label htmlFor="emp-nombres">{t("empleadoForm.nombres")} *</Label>
+        <Input
+          id="emp-nombres"
+          value={nombres}
+          onChange={(e) => setNombres(e.target.value)}
+          placeholder={t("empleadoForm.nombresPlaceholder")}
+          maxLength={120}
+          required
+        />
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="emp-nombres">{t("empleadoForm.nombres")} *</Label>
+          <Label htmlFor="emp-primer-apellido">{t("empleadoForm.primerApellido")} *</Label>
           <Input
-            id="emp-nombres"
-            value={nombres}
-            onChange={(e) => setNombres(e.target.value)}
-            placeholder={t("empleadoForm.nombresPlaceholder")}
-            maxLength={120}
+            id="emp-primer-apellido"
+            value={primerApellido}
+            onChange={(e) => setPrimerApellido(e.target.value)}
+            placeholder={t("empleadoForm.primerApellidoPlaceholder")}
+            maxLength={80}
             required
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="emp-apellidos">{t("empleadoForm.apellidos")} *</Label>
+          <Label htmlFor="emp-segundo-apellido">{t("empleadoForm.segundoApellido")}</Label>
           <Input
-            id="emp-apellidos"
-            value={apellidos}
-            onChange={(e) => setApellidos(e.target.value)}
-            placeholder={t("empleadoForm.apellidosPlaceholder")}
-            maxLength={120}
-            required
+            id="emp-segundo-apellido"
+            value={segundoApellido}
+            onChange={(e) => setSegundoApellido(e.target.value)}
+            placeholder={t("empleadoForm.segundoApellidoPlaceholder")}
+            maxLength={80}
           />
         </div>
       </div>
@@ -203,11 +226,25 @@ export function PanelEmpleado({
         </div>
 
         <div className="space-y-1.5">
+          <Label htmlFor="emp-fecha-nacimiento">{t("empleadoForm.fechaNacimiento")} *</Label>
+          <Input
+            id="emp-fecha-nacimiento"
+            type="text"
+            inputMode="numeric"
+            value={fechaNacimiento}
+            onChange={(e) => setFechaNacimiento(aplicarMascaraFechaDdMmYyyy(e.target.value))}
+            placeholder="DD/MM/YYYY"
+            maxLength={10}
+            className="font-mono tabular-nums"
+            required
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
           <Label htmlFor="emp-sexo">{t("empleadoForm.sexo")} *</Label>
-          <Select
-            value={sexo}
-            onValueChange={(v) => setSexo(v as SexoEmpleado)}
-          >
+          <Select value={sexo} onValueChange={(v) => setSexo(v as SexoEmpleado)}>
             <SelectTrigger id="emp-sexo">
               <SelectValue placeholder={t("empleadoForm.seleccionarSexo")} />
             </SelectTrigger>
@@ -217,9 +254,7 @@ export function PanelEmpleado({
             </SelectContent>
           </Select>
         </div>
-      </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="emp-salario">{t("empleadoForm.salario")} *</Label>
           <div className="relative">
@@ -238,7 +273,9 @@ export function PanelEmpleado({
             />
           </div>
         </div>
+      </div>
 
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="emp-fecha-ingreso">{t("empleadoForm.fechaIngreso")} *</Label>
           <Input
@@ -253,43 +290,10 @@ export function PanelEmpleado({
             required
           />
         </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor="emp-programa">{t("empleadoForm.programa")} *</Label>
-          <Select value={programaId} onValueChange={setProgramaId}>
-            <SelectTrigger id="emp-programa">
-              <SelectValue placeholder={t("empleadoForm.seleccionarPrograma")} />
-            </SelectTrigger>
-            <SelectContent>
-              {programasDisponibles.map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.nombre}
-                  {!p.activo ? ` (${t("empleadoForm.inactivo")})` : ""}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {programasDisponibles.length === 0 && (
-            <p className="text-xs text-tinta-2">
-              {t("empleadoForm.sinProgramas")}{" "}
-              <Link
-                href="/contabilidad/nomina/configuracion"
-                className="font-medium text-marca-600 underline hover:text-marca-700"
-              >
-                {t("config.titulo")}
-              </Link>
-            </p>
-          )}
-        </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="emp-estado">{t("estado")} *</Label>
-          <Select
-            value={estado}
-            onValueChange={(v) => setEstado(v as EstadoEmpleadoForm)}
-          >
+          <Select value={estado} onValueChange={(v) => setEstado(v as EstadoEmpleadoForm)}>
             <SelectTrigger id="emp-estado">
               <SelectValue />
             </SelectTrigger>
@@ -299,6 +303,34 @@ export function PanelEmpleado({
             </SelectContent>
           </Select>
         </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="emp-programa">{t("empleadoForm.programa")} *</Label>
+        <Select value={programaId} onValueChange={setProgramaId}>
+          <SelectTrigger id="emp-programa">
+            <SelectValue placeholder={t("empleadoForm.seleccionarPrograma")} />
+          </SelectTrigger>
+          <SelectContent>
+            {programasDisponibles.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                {p.nombre}
+                {!p.activo ? ` (${t("empleadoForm.inactivo")})` : ""}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {programasDisponibles.length === 0 && (
+          <p className="text-xs text-tinta-2">
+            {t("empleadoForm.sinProgramas")}{" "}
+            <Link
+              href="/contabilidad/nomina/configuracion"
+              className="font-medium text-marca-600 underline hover:text-marca-700"
+            >
+              {t("config.titulo")}
+            </Link>
+          </p>
+        )}
       </div>
 
       <div className="space-y-1.5">

@@ -92,6 +92,7 @@ export default async function PaginaNomina() {
           usuarios={usuarios}
           cuentasBanco={cuentasBanco}
           puedeGestionarNomina={puedeVerConfig}
+          fechaHoyIso={hoyIso}
           fechaHoyDdMmYyyy={fechaHoyDdMmYyyy}
           anioActual={anioActual}
           mesActual={mesActual}

@@ -6,6 +6,7 @@ import { FileSpreadsheet, Loader2, RefreshCw } from "lucide-react";
 
 import { EmptyState } from "@/components/app/empty-state";
 import { StatusBadge } from "@/components/app/status-badge";
+import { BotonAsiento } from "@/components/contabilidad/asiento/boton-asiento";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { previsualizarAsientoNominaAccion } from "@/server/contabilidad/nomina/acciones";
 import type { NominaDetallada, NominaResumen } from "@/server/contabilidad/nomina/consultas";
 
 import { DialogoDetalleNomina } from "./dialogo-detalle-nomina";
@@ -178,6 +180,13 @@ export function TablaNominaGenerada({
               <RefreshCw className={`size-4 ${actualizando ? "animate-spin" : ""}`} />
               {t("generacion.botonActualizar")}
             </Button>
+
+            <BotonAsiento
+              etiqueta={t("generacion.verAsientoContable")}
+              cargar={() =>
+                previsualizarAsientoNominaAccion(nominaActiva.id, cuentasBanco[0]?.id ?? null)
+              }
+            />
 
             <DialogoDetalleNomina
               nominaId={nominaActiva.id}

@@ -2,6 +2,7 @@ import { consultar, consultarUna, enTransaccionComo } from "@/lib/db";
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { contextoDe } from "@/server/contabilidad/sesion";
+import { construirArchivoTssSuirPlus } from "@/lib/contabilidad/tss-suir";
 import { registrarLectura } from "../bitacora";
 
 export type EmpleadoContable = {
@@ -11,9 +12,13 @@ export type EmpleadoContable = {
   tercero_identificacion: string;
   tercero_tipo_id: string;
   nombres: string;
+  primer_apellido: string;
+  segundo_apellido: string;
   apellidos: string;
   documento_identidad: string;
   sexo: "M" | "F";
+  fecha_nacimiento: string | null;
+  fecha_nacimiento_ddmmyyyy: string;
   programa_id: string;
   programa_nombre: string;
   usuario_id: string | null;
@@ -72,7 +77,11 @@ export type NominaLineaDetalle = {
   empleado_id: string;
   codigo_empleado: string;
   nombres: string;
+  primer_apellido: string;
+  segundo_apellido: string;
   apellidos: string;
+  sexo: "M" | "F";
+  fecha_nacimiento: string | null;
   empleado_nombre: string;
   empleado_identificacion: string;
   cargo: string;
@@ -139,9 +148,13 @@ export async function listarEmpleados(filtros?: {
     tercero_identificacion: string;
     tercero_tipo_id: string;
     nombres: string;
+    primer_apellido: string;
+    segundo_apellido: string;
     apellidos: string;
     documento_identidad: string;
     sexo: "M" | "F";
+    fecha_nacimiento: string | null;
+    fecha_nacimiento_ddmmyyyy: string;
     programa_id: string;
     programa_nombre: string;
     usuario_id: string | null;
@@ -172,9 +185,13 @@ export async function listarEmpleados(filtros?: {
             t.identificacion AS tercero_identificacion,
             t.tipo_id AS tercero_tipo_id,
             e.nombres,
+            e.primer_apellido,
+            e.segundo_apellido,
             e.apellidos,
             e.documento_identidad,
             e.sexo,
+            to_char(e.fecha_nacimiento, 'YYYY-MM-DD') AS fecha_nacimiento,
+            COALESCE(to_char(e.fecha_nacimiento, 'DD/MM/YYYY'), '') AS fecha_nacimiento_ddmmyyyy,
             e.programa_id,
             np.nombre AS programa_nombre,
             e.usuario_id,
@@ -235,9 +252,13 @@ export async function obtenerEmpleado(id: string): Promise<EmpleadoContable | nu
     tercero_identificacion: string;
     tercero_tipo_id: string;
     nombres: string;
+    primer_apellido: string;
+    segundo_apellido: string;
     apellidos: string;
     documento_identidad: string;
     sexo: "M" | "F";
+    fecha_nacimiento: string | null;
+    fecha_nacimiento_ddmmyyyy: string;
     programa_id: string;
     programa_nombre: string;
     usuario_id: string | null;
@@ -268,9 +289,13 @@ export async function obtenerEmpleado(id: string): Promise<EmpleadoContable | nu
             t.identificacion AS tercero_identificacion,
             t.tipo_id AS tercero_tipo_id,
             e.nombres,
+            e.primer_apellido,
+            e.segundo_apellido,
             e.apellidos,
             e.documento_identidad,
             e.sexo,
+            to_char(e.fecha_nacimiento, 'YYYY-MM-DD') AS fecha_nacimiento,
+            COALESCE(to_char(e.fecha_nacimiento, 'DD/MM/YYYY'), '') AS fecha_nacimiento_ddmmyyyy,
             e.programa_id,
             np.nombre AS programa_nombre,
             e.usuario_id,
@@ -494,7 +519,11 @@ export async function obtenerNomina(id: string): Promise<NominaDetallada | null>
     empleado_id: string;
     codigo_empleado: string;
     nombres: string;
+    primer_apellido: string;
+    segundo_apellido: string;
     apellidos: string;
+    sexo: "M" | "F";
+    fecha_nacimiento: string | null;
     empleado_nombre: string;
     empleado_identificacion: string;
     cargo: string;
@@ -521,7 +550,11 @@ export async function obtenerNomina(id: string): Promise<NominaDetallada | null>
             nl.empleado_id,
             e.codigo_empleado,
             e.nombres,
+            e.primer_apellido,
+            e.segundo_apellido,
             e.apellidos,
+            e.sexo,
+            to_char(e.fecha_nacimiento, 'YYYY-MM-DD') AS fecha_nacimiento,
             t.nombre_razon_social AS empleado_nombre,
             t.identificacion AS empleado_identificacion,
             e.cargo,
@@ -613,27 +646,27 @@ export async function generarTxtTssSuirPlus(nominaId: string): Promise<{
     `SELECT rnc, razon_social FROM contabilidad.entidad LIMIT 1`,
   );
   const rncEntidad = (entidad?.rnc ?? "430123456").replace(/\D/g, "");
+  const esPascual = nomina.periodo_tipo === "regalia_pascual";
 
-  const periodoStr = `${nomina.anio}${String(nomina.mes).padStart(2, "0")}`;
-  const totalRegistros = nomina.lineas.length;
-  const totalCotizable = nomina.lineas.reduce((acc, l) => acc + l.total_devengado, 0);
-
-  const lineasTxt: string[] = [];
-  // Encabezado
-  lineasTxt.push(
-    `E|${rncEntidad}|${periodoStr}|${totalRegistros}|${totalCotizable.toFixed(2)}`,
-  );
-
-  // Registros de empleados
-  for (const l of nomina.lineas) {
-    const cedulaLimpia = l.empleado_identificacion.replace(/\D/g, "");
-    lineasTxt.push(
-      `D|${cedulaLimpia}|${l.total_devengado.toFixed(2)}|${(l.horas_extras + l.bonificaciones).toFixed(2)}|${l.dias_trabajados}|01`,
-    );
-  }
-
-  const contenido = lineasTxt.join("\r\n");
-  const nombreArchivo = `TSS_SUIR_${rncEntidad}_${periodoStr}.txt`;
+  const archivo = construirArchivoTssSuirPlus({
+    rncEntidad,
+    anio: nomina.anio,
+    mes: nomina.mes,
+    lineas: nomina.lineas.map((l) => ({
+      documento: l.empleado_identificacion,
+      nombres: l.nombres,
+      primerApellido: l.primer_apellido,
+      segundoApellido: l.segundo_apellido,
+      sexo: l.sexo,
+      fechaNacimiento: l.fecha_nacimiento,
+      salarioCotizable: esPascual ? 0 : l.total_devengado,
+      salarioIsr: esPascual ? 0 : l.total_devengado,
+      otrasRemuneraciones: l.horas_extras + l.bonificaciones,
+      ingresosExentosIsr: esPascual ? l.total_devengado : 0,
+      salarioInfotep: esPascual ? 0 : l.total_devengado,
+      tipoIngreso: esPascual ? "0002" : "0001",
+    })),
+  });
 
   const ctx = await contextoDe(usuario);
   await enTransaccionComo(ctx, async () => {
@@ -642,16 +675,11 @@ export async function generarTxtTssSuirPlus(nominaId: string): Promise<{
       "exportar",
       "contabilidad.nomina",
       nominaId,
-      `Exportación de autodeterminación TSS SUIR Plus: ${nombreArchivo}`,
+      `Exportación de autodeterminación TSS SUIR Plus: ${archivo.nombreArchivo}`,
     );
   });
 
-  return {
-    nombreArchivo,
-    contenido,
-    totalRegistros,
-    totalCotizable,
-  };
+  return archivo;
 }
 
 export {

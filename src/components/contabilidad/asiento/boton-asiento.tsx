@@ -24,10 +24,12 @@ type Estado = { tipo: "cargando" } | { tipo: "error" } | { tipo: "listo"; vista:
  */
 export function BotonAsiento({
   cargar,
+  etiqueta,
   className,
   size = "sm",
 }: {
   cargar: () => Promise<VistaAsiento>;
+  etiqueta?: string;
   className?: string;
   size?: "default" | "sm";
 }) {
@@ -58,7 +60,7 @@ export function BotonAsiento({
       <DialogTrigger asChild>
         <Button type="button" variant="secondary" size={size} className={className}>
           <BookOpenCheck className="size-4" />
-          {t("boton")}
+          {etiqueta ?? t("boton")}
         </Button>
       </DialogTrigger>
       <DialogContent className="md:max-w-3xl">

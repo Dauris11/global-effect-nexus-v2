@@ -52,6 +52,7 @@ export function VistaNomina({
   usuarios,
   cuentasBanco,
   puedeGestionarNomina,
+  fechaHoyIso,
   fechaHoyDdMmYyyy,
   anioActual,
   mesActual,
@@ -64,6 +65,7 @@ export function VistaNomina({
   usuarios: UsuarioVinculableNomina[];
   cuentasBanco: Array<{ id: string; codigo: string; nombre: string }>;
   puedeGestionarNomina: boolean;
+  fechaHoyIso: string;
   fechaHoyDdMmYyyy: string;
   anioActual: number;
   mesActual: number;
@@ -100,6 +102,8 @@ export function VistaNomina({
       if (!q) return true;
       const texto = [
         e.nombres,
+        e.primer_apellido,
+        e.segundo_apellido,
         e.apellidos,
         e.codigo_empleado,
         e.documento_identidad,
@@ -331,9 +335,13 @@ export function VistaNomina({
                     <tr key={e.id} className="hover:bg-surface-2/50">
                       <td className="px-4 py-3">
                         <div className="font-medium text-tinta">
-                          {e.nombres} {e.apellidos}
+                          {e.nombres} {e.primer_apellido}
+                          {e.segundo_apellido ? ` ${e.segundo_apellido}` : ""}
                         </div>
-                        <div className="font-mono text-xs text-tinta-3">{e.codigo_empleado}</div>
+                        <div className="font-mono text-xs text-tinta-3">
+                          {e.codigo_empleado}
+                          {e.fecha_nacimiento_ddmmyyyy ? ` · ${e.fecha_nacimiento_ddmmyyyy}` : ""}
+                        </div>
                       </td>
                       <td className="px-4 py-3 font-mono text-tinta-2 tabular-nums">
                         {e.documento_identidad}
@@ -403,7 +411,7 @@ export function VistaNomina({
 
         {/* 3. Calculadora Laboral */}
         <TabsContent value="calculadora" className="mt-4">
-          <CalculadoraLaboral />
+          <CalculadoraLaboral fechaHoyIso={fechaHoyIso} />
         </TabsContent>
       </Tabs>
 

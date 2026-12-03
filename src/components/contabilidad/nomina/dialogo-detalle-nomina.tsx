@@ -130,7 +130,7 @@ export function DialogoDetalleNomina({
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[95vw] sm:max-w-[1380px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center justify-between">
             <DialogTitle>{t("detalleTitulo", { codigo })}</DialogTitle>
@@ -255,6 +255,31 @@ export function DialogoDetalleNomina({
                     </tr>
                   ))}
                 </tbody>
+                <tfoot className="border-t-2 border-linea bg-surface-2 font-semibold text-tinta">
+                  <tr>
+                    <td colSpan={2} className="px-3 py-2.5 text-xs uppercase tracking-wider text-tinta-2">
+                      {t("generacion.totales")}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                      {nomina.total_devengado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                      {nomina.total_afp_empleado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                      {nomina.total_sfs_empleado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                      {nomina.total_isr_empleado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-marca-500">
+                      {nomina.total_neto.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
+                      {nomina.total_costo_patronal.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
+                    </td>
+                  </tr>
+                </tfoot>
               </table>
             </div>
 

@@ -5,6 +5,14 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Mejoras de Nómina: Apellidos, Nacimiento, Modal amplio, TSS SUIR Plus, Asiento y Calculadora RD (2 dic 2026)
+
+- [x] **Empleados — Primer/Segundo apellido y Fecha de nacimiento (`0169_nomina_empleado_apellidos_nacimiento.sql`, aplicada en Supabase):** agregadas `primer_apellido`, `segundo_apellido` y `fecha_nacimiento` en `contabilidad.empleado`; actualizados `guardarEmpleadoAction`, `PanelEmpleado` y el listado/buscador de `VistaNomina`.
+- [x] **Modal amplio de detalle de nómina (`DialogoDetalleNomina`):** ampliado a `w-[95vw] sm:max-w-[1380px] max-h-[90vh]` con fila de `Totales` al pie de la tabla.
+- [x] **Archivo TXT TSS SUIR Plus (`src/lib/contabilidad/tss-suir.ts` y `generarTxtTssSuirPlus`):** formato posicional oficial de ancho fijo (`EAM` + RNC + `MMYYYY`, registros `D001C...` con género `M`/`F`, `DDMMYYYY` y montos de 16 caracteres `0000000060000.00`, sumario `S000004` dinámico), validando que todos los empleados tengan fecha de nacimiento antes de exportar.
+- [x] **Botón «Ver asiento contable»:** expuesto directamente en la barra de acciones de `TablaNominaGenerada` vía `BotonAsiento` (`previsualizarAsientoNominaAccion`) mostrando cuentas, Débitos, Créditos y cuadre antes de contabilizar.
+- [x] **Calculadora de Prestaciones Laborales alineada al Ministerio de Trabajo (RD):** `prestaciones.ts` y `CalculadoraLaboral` actualizados con historial editable de 12 salarios mensuales + comisiones, botón «Completar», sumatoria/promedios (`/ 23.83`), switches interactivos en tiempo real (`Interruptor`) para Preaviso (Art. 76), Cesantía (Art. 80), Vacaciones (Art. 177/180) y Salario de Navidad (Art. 219), más Tiempo laborado, Sub-Total y Total a Recibir.
+
 ## Nómina en el menú del rol Contabilidad y limpieza final del catálogo contable (2 dic 2026)
 
 - [x] **Módulo Nómina visible para el rol `contabilidad`:** registrados `/contabilidad/nomina` y `/contabilidad/nomina/configuracion` (con `permiso: "contabilidad.nomina"`) en `src/lib/contabilidad/modulos.ts` y añadido el módulo `nomina` (pestañas `Nómina` y `Configuración`) en `SIDEBAR_POR_ROL.contabilidad` y en `MODULOS.contabilidad` (`src/lib/nav-modulos.ts`). Verificado con `npx tsx scripts/probar-menu-por-permisos.ts`.
