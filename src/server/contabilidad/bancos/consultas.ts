@@ -428,7 +428,7 @@ export async function porConciliar(cuentaId: string): Promise<PorConciliar> {
           AND NOT EXISTS (SELECT 1 FROM contabilidad.impuesto_cargo ic
                            WHERE ic.tipo_valor = 'fijo'
                              AND ic.proposito = 'transferencia'
-                             AND l.descripcion = ic.nombre)
+                             AND (l.descripcion = ic.nombre OR l.descripcion LIKE ic.nombre || ' · %'))
         ORDER BY a.fecha, a.numero
         LIMIT 500`,
       [cuentaId],

@@ -338,7 +338,9 @@ async function armarPlanTransaccionBanco(
     agregarHaber(ctaBanco, comisionDop, descCom);
   }
   if (impuestoDop > 0 && cuentaImpuesto) {
-    const descImp = `${cuentaImpuesto.nombreCargo} · ${concepto}`.slice(0, 200);
+    // Usar el nombre exacto del impuesto/cargo para que el gasto quede contabilizado
+    // y no aparezca como partida pendiente en el lado libro de la conciliación bancaria.
+    const descImp = cuentaImpuesto.nombreCargo;
     agregarDebe(cuentaImpuesto, impuestoDop, descImp);
     agregarHaber(ctaBanco, impuestoDop, descImp);
   }

@@ -375,7 +375,7 @@ export async function subirEstadoFormatoBanco(
                 SELECT 1 FROM contabilidad.impuesto_cargo ic
                  WHERE ic.tipo_valor = 'fijo'
                    AND ic.proposito = 'transferencia'
-                   AND l.descripcion = ic.nombre
+                   AND (l.descripcion = ic.nombre OR l.descripcion LIKE ic.nombre || ' · %')
               )
             ORDER BY a.fecha, a.numero, l.id
             FOR UPDATE OF l`,
@@ -633,7 +633,7 @@ export async function conciliarCargoBancario(
                LEFT JOIN contabilidad.recibo r ON r.asiento_id = a.id
                LEFT JOIN contabilidad.transferencia_interna ti ON ti.asiento_id = a.id
               WHERE l.cuenta_id = $1
-                AND l.descripcion = $2
+                AND (l.descripcion = $2 OR l.descripcion LIKE $2 || ' · %')
                 AND abs((l.debe - l.haber) - $3::numeric) < 0.005
                 AND NOT EXISTS (
                   SELECT 1 FROM contabilidad.conciliacion_partida p

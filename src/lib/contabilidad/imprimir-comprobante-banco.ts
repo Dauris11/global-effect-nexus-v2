@@ -243,7 +243,7 @@ export function imprimirComprobanteBanco(
         </tr>
         <tr>
           <td class="etiqueta">${escaparHtml(etiquetaTipoCuenta)}:</td>
-          <td class="valor">${escaparHtml(datos.tipoCuentaCodigo)} · ${escaparHtml(datos.tipoCuentaNombre)}</td>
+          <td class="valor">${escaparHtml(datos.tipoCuentaNombre || "—")}</td>
         </tr>
         <tr>
           <td class="etiqueta">Referencia:</td>
