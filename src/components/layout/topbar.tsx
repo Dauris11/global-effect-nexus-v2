@@ -278,7 +278,7 @@ export function TopBar({
             </DropdownMenuSub>
 
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={onCerrarSesion}>
+            <DropdownMenuItem onSelect={onCerrarSesion} className="focus:bg-status-danger-bg focus:text-status-danger-fg [&_svg]:focus:text-status-danger-fg">
               <LogOut />
               {tAuth("signOut")}
             </DropdownMenuItem>

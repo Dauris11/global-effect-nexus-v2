@@ -339,7 +339,9 @@ export function Sidebar({
             title={tAuth("signOut")}
             aria-label={tAuth("signOut")}
             className={cn(
-              "hover:bg-sidebar-accent text-tinta-2 hover:text-tinta flex items-center gap-3 rounded-control transicion-control active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              // Rojo al señalar (pedido de la Fundación): salir es la única acción destructiva del menú y se
+              // distingue antes del clic. Token de estado `danger`, no un rojo suelto.
+              "hover:bg-status-danger-bg text-tinta-2 hover:text-status-danger-fg flex items-center gap-3 rounded-control transicion-control active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               !nombresVisibles
                 ? "size-11 justify-center"
                 : "h-11 w-full px-3 text-[15px]",
