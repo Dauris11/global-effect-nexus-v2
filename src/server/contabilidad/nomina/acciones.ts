@@ -24,6 +24,7 @@ import {
   type SexoEmpleado,
 } from "@/lib/contabilidad/nomina-empleados";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { claveDia } from "@/lib/fechas";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import { contextoDe } from "@/server/contabilidad/sesion";
 import { despacharColaCorreo, encolarCorreo } from "@/server/compartidos/notificaciones";
@@ -827,7 +828,7 @@ export async function crearEmpleado(input: CrearEmpleadoInput): Promise<{ id: st
   }
 
   const res = await enTransaccionComo(ctx, async (cliente) => {
-    await fijarAccion(cliente, "crear_empleado");
+    await fijarAccion(cliente, "crear", "Crear empleado");
 
     const { rows } = await cliente.query<{ id: string }>(
       `INSERT INTO contabilidad.empleado
@@ -877,7 +878,7 @@ export async function actualizarEmpleado(
   const ctx = await contextoDe(usuario);
 
   await enTransaccionComo(ctx, async (cliente) => {
-    await fijarAccion(cliente, "actualizar_empleado");
+    await fijarAccion(cliente, "editar", "Actualizar empleado");
 
     const campos: string[] = [];
     const valores: unknown[] = [id];
@@ -952,7 +953,7 @@ export async function crearNomina(input: CrearNominaInput): Promise<{ id: string
   const ctx = await contextoDe(usuario);
 
   const res = await enTransaccionComo(ctx, async (cliente) => {
-    await fijarAccion(cliente, "crear_nomina");
+    await fijarAccion(cliente, "crear", "Crear nómina");
 
     const sufijoPeriodo =
       input.periodo_tipo === "mensual"
@@ -1172,7 +1173,7 @@ export async function aprobarNomina(nominaId: string): Promise<{ asientoId: null
   const ctx = await contextoDe(usuario);
 
   const res = await enTransaccionComo(ctx, async (cliente) => {
-    await fijarAccion(cliente, "aprobar_nomina");
+    await fijarAccion(cliente, "aprobar", "Aprobar nómina");
 
     const { rows: nomRows } = await cliente.query<{
       id: string;
@@ -1272,80 +1273,187 @@ export async function aprobarNomina(nominaId: string): Promise<{ asientoId: null
   return { asientoId: res.asientoId };
 }
 
+export type ResultadoPagarNomina =
+  | { ok: true; asientoPagoId: string }
+  | { ok: false; error: string };
+
 /**
- * Paga una nómina aprobada: un solo asiento con los sueldos por programa, los
- * aportes patronales, lo que queda por pagar a la TSS y la DGII y el
- * desembolso del neto por el banco. Las cuentas y los lados salen de los
- * códigos de transacción de nómina (Configuración contable). Pasa la nómina
- * a 'pagada'.
+ * Paga una nómina aprobada: genera el asiento contable automático (sueldos por
+ * programa, gastos/retenciones TSS, INFOTEP, ISR y desembolso), registra la
+ * transacción en el libro del banco (o caja) elegido y pasa la nómina a
+ * 'pagada' (Histórico).
  */
 export async function pagarNomina(
   nominaId: string,
   cuentaBancoId: string,
-): Promise<{ asientoPagoId: string }> {
-  const usuario = await requerirPermiso("contabilidad.aprobar");
-  const ctx = await contextoDe(usuario);
-
-  const res = await enTransaccionComo(ctx, async (cliente) => {
-    await fijarAccion(cliente, "pagar_nomina");
-
-    const { rows: nomRows } = await cliente.query<{
-      id: string;
-      codigo: string;
-      estado: string;
-      anio: number;
-      mes: number;
-      fecha_pago: string;
-    }>(
-      `SELECT id, codigo, estado, anio, mes,
-              to_char(fecha_pago, 'YYYY-MM-DD') AS fecha_pago
-         FROM contabilidad.nomina
-        WHERE id = $1
-          FOR UPDATE`,
-      [nominaId],
-    );
-
-    const nom = nomRows[0];
-    if (!nom) throw new Error("Nómina no encontrada.");
-    if (nom.estado !== "aprobada") {
-      throw new Error(`La nómina debe estar aprobada para poder pagarse (actual: '${nom.estado}').`);
-    }
-
-    const { partidas, neto } = await partidasDeNomina(cliente, nominaId, nom.codigo);
-    // El banco es una elección de quien paga, no un proceso con código: va como línea extra.
-    const lineas = await construirLineasPorCodigo(cliente, partidas, [
-      { cuenta_id: cuentaBancoId, debe: 0, haber: neto, descripcion: descripcionDesembolso(nom.codigo) },
-    ]);
-
-    const { rows: asRows } = await cliente.query<{ id: string }>(
-      `SELECT contabilidad.crear_asiento($1::date, $2, 'automatico', 'contabilidad.nomina', $3, $4::jsonb) AS id`,
-      [nom.fecha_pago, `Nómina ${nom.codigo}: gastos, TSS por pagar y desembolso`, nominaId, JSON.stringify(lineas)],
-    );
-    const asientoPagoId = asRows[0].id;
-
-    await cliente.query(
-      `UPDATE contabilidad.nomina
-          SET estado = 'pagada',
-              asiento_id = $2,
-              actualizado_en = now()
-        WHERE id = $1`,
-      [nominaId, asientoPagoId],
-    );
-
-    return { asientoPagoId };
-  });
-
-  // Envío de volantes de pago por correo tras confirmar el pago contable.
-  try {
-    await enviarVolantesNomina(nominaId);
-  } catch (errCorreo) {
-    console.error("[nomina] no se pudieron encolar volantes de pago", errCorreo);
+): Promise<ResultadoPagarNomina> {
+  const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "contabilidad.aprobar") && !usuarioTienePermiso(usuario, "contabilidad.nomina")) {
+    return { ok: false, error: "No tienes permiso para confirmar el pago de la nómina." };
+  }
+  if (!cuentaBancoId) {
+    return { ok: false, error: "Selecciona el banco o caja de desembolso." };
   }
 
-  revalidatePath("/[locale]/contabilidad/nomina", "layout");
-  revalidatePath("/[locale]/contabilidad/asientos", "layout");
-  revalidatePath("/[locale]/contabilidad/libros", "layout");
-  return res;
+  try {
+    const ctx = await contextoDe(usuario);
+    const fechaDesembolso = claveDia();
+
+    const res = await enTransaccionComo(ctx, async (cliente) => {
+      // bitacora_accion_check solo admite acciones canónicas ('pagar', 'aprobar', 'crear', ...)
+      await fijarAccion(cliente, "pagar", "Confirmar pago bancario de nómina");
+
+      const { rows: nomRows } = await cliente.query<{
+        id: string;
+        codigo: string;
+        estado: string;
+        anio: number;
+        mes: number;
+        fecha_pago: string;
+      }>(
+        `SELECT id, codigo, estado, anio, mes,
+                to_char(fecha_pago, 'YYYY-MM-DD') AS fecha_pago
+           FROM contabilidad.nomina
+          WHERE id = $1
+            FOR UPDATE`,
+        [nominaId],
+      );
+
+      const nom = nomRows[0];
+      if (!nom) throw new Error("Nómina no encontrada.");
+      if (nom.estado !== "aprobada") {
+        throw new Error(`La nómina debe estar aprobada para poder pagarse (actual: '${nom.estado}').`);
+      }
+
+      const { partidas, neto } = await partidasDeNomina(cliente, nominaId, nom.codigo);
+      const lineas = await construirLineasPorCodigo(cliente, partidas, [
+        { cuenta_id: cuentaBancoId, debe: 0, haber: neto, descripcion: descripcionDesembolso(nom.codigo) },
+      ]);
+
+      // 1) Asiento contable automático ligado a la nómina
+      const { rows: asRows } = await cliente.query<{ id: string }>(
+        `SELECT contabilidad.crear_asiento($1::date, $2, 'automatico', 'contabilidad.nomina', $3, $4::jsonb) AS id`,
+        [fechaDesembolso, `Nómina ${nom.codigo}: gastos, TSS por pagar y desembolso`, nominaId, JSON.stringify(lineas)],
+      );
+      const asientoPagoId = asRows[0].id;
+
+      // 2) Transacción en el libro del banco (o caja) correspondiente a la cuenta elegida
+      const { rows: [banco] } = await cliente.query<{
+        id: string;
+        moneda: "DOP" | "USD";
+      }>(
+        `SELECT id, moneda
+           FROM contabilidad.cuenta_bancaria
+          WHERE cuenta_contable_id = $1::uuid
+            AND estado = 'activa'
+          LIMIT 1`,
+        [cuentaBancoId],
+      );
+
+      if (banco && neto > 0) {
+        let tasa: number | null = null;
+        let montoBanco = neto;
+        if (banco.moneda === "USD") {
+          const { rows: [tasaRow] } = await cliente.query<{ tasa: string | null }>(
+            `SELECT contabilidad.tasa_referencia($1::date)::text AS tasa`,
+            [fechaDesembolso],
+          );
+          if (!tasaRow?.tasa) {
+            throw new Error("No hay tasa de cambio de referencia registrada para esa fecha.");
+          }
+          tasa = Number(tasaRow.tasa);
+          montoBanco = Math.round((neto / tasa) * 100) / 100;
+        }
+
+        await cliente.query(
+          `INSERT INTO contabilidad.movimiento_bancario
+             (numero, cuenta_id, periodo_id, fecha, tipo, monto, moneda, tasa, monto_dop,
+              concepto, referencia, estado, origen_tabla, origen_id, creado_por)
+           VALUES (
+             contabilidad.siguiente_numero('MB'),
+             $1::uuid, contabilidad.periodo_para($2::date), $2::date, 'transferencia_enviada',
+             $3::numeric, $4, $5::numeric, $6::numeric, $7, $8, 'vigente',
+             'contabilidad.nomina', $9::uuid, $10::uuid
+           )`,
+          [
+            banco.id,
+            fechaDesembolso,
+            montoBanco.toFixed(2),
+            banco.moneda,
+            tasa,
+            neto.toFixed(2),
+            `Pago nómina ${nom.codigo}`,
+            nom.codigo,
+            nominaId,
+            usuario.id,
+          ],
+        );
+      } else if (neto > 0) {
+        // Si el desembolso se hizo desde una Caja General, registrar el egreso en libro de caja
+        const { rows: [caja] } = await cliente.query<{ id: string }>(
+          `SELECT id
+             FROM contabilidad.caja
+            WHERE cuenta_contable_id = $1::uuid
+              AND estado = 'activa'
+              AND tipo <> 'caja_chica'
+            LIMIT 1
+            FOR UPDATE`,
+          [cuentaBancoId],
+        );
+        if (caja) {
+          await cliente.query(
+            `INSERT INTO contabilidad.caja_movimiento
+               (numero, caja_id, fecha, periodo_id, tipo, monto, concepto, estado, creado_por, factura_con_comprobante)
+             VALUES (
+               contabilidad.siguiente_numero('CM'),
+               $1::uuid, $2::date, contabilidad.periodo_para($2::date), 'egreso',
+               $3::numeric, $4, 'completado', $5::uuid, false
+             )`,
+            [caja.id, fechaDesembolso, neto.toFixed(2), `Pago nómina ${nom.codigo}`, usuario.id],
+          );
+          await cliente.query(
+            `UPDATE contabilidad.caja
+                SET saldo_actual = saldo_actual - $2::numeric
+              WHERE id = $1::uuid`,
+            [caja.id, neto.toFixed(2)],
+          );
+        }
+      }
+
+      // 3) Pasar la nómina a pagada (Histórico)
+      await cliente.query(
+        `UPDATE contabilidad.nomina
+            SET estado = 'pagada',
+                fecha_pago = $3::date,
+                asiento_id = $2,
+                actualizado_en = now()
+          WHERE id = $1`,
+        [nominaId, asientoPagoId, fechaDesembolso],
+      );
+
+      return { asientoPagoId };
+    });
+
+    // Envío de volantes de pago por correo tras confirmar el pago contable.
+    try {
+      await enviarVolantesNomina(nominaId);
+    } catch (errCorreo) {
+      console.error("[nomina] no se pudieron encolar volantes de pago", errCorreo);
+    }
+
+    revalidatePath("/[locale]/contabilidad/nomina", "layout");
+    revalidatePath("/[locale]/contabilidad/bancos", "layout");
+    revalidatePath("/[locale]/contabilidad/cajas", "layout");
+    revalidatePath("/[locale]/contabilidad/asientos", "layout");
+    revalidatePath("/[locale]/contabilidad/libros", "layout");
+    return { ok: true, asientoPagoId: res.asientoPagoId };
+  } catch (err) {
+    console.error("[nomina/pagarNomina]", err);
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "No se pudo confirmar el pago bancario.",
+    };
+  }
 }
 
 /**
@@ -1356,7 +1464,7 @@ export async function anularNomina(nominaId: string, motivo: string): Promise<vo
   const ctx = await contextoDe(usuario);
 
   await enTransaccionComo(ctx, async (cliente) => {
-    await fijarAccion(cliente, "anular_nomina");
+    await fijarAccion(cliente, "anular", motivo.trim() || "Anular nómina");
 
     const { rows } = await cliente.query<{ estado: string }>(
       `SELECT estado FROM contabilidad.nomina WHERE id = $1 FOR UPDATE`,

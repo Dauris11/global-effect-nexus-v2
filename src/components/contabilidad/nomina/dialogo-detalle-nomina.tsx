@@ -91,12 +91,20 @@ export function DialogoDetalleNomina({
   };
 
   const handlePagar = async () => {
-    if (!cuentaBancoSeleccionada) return;
+    const cuentaElegida = cuentaBancoSeleccionada || cuentasBanco[0]?.id || "";
+    if (!cuentaElegida) {
+      setError("Selecciona una cuenta bancaria o caja para el desembolso.");
+      return;
+    }
     setProcesandoAccion(true);
     setError(null);
     setAvisoVolantes(null);
     try {
-      await pagarNomina(nominaId, cuentaBancoSeleccionada);
+      const res = await pagarNomina(nominaId, cuentaElegida);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
       setAbierto(false);
       router.push("/contabilidad/nomina/historico");
       router.refresh();
@@ -309,11 +317,16 @@ export function DialogoDetalleNomina({
                     ))}
                   </select>
                   <Button
+                    type="button"
                     onClick={handlePagar}
                     disabled={procesandoAccion}
                     size="sm"
                   >
-                    <DollarSign className="mr-1 h-3.5 w-3.5" />
+                    {procesandoAccion ? (
+                      <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <DollarSign className="mr-1 h-3.5 w-3.5" />
+                    )}
                     {t("confirmarPago")}
                   </Button>
                 </div>
