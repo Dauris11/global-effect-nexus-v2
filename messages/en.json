@@ -439,7 +439,8 @@
     "newReceiptAction": "Record a receipt",
     "newEntryAction": "New manual entry",
     "pasaje": "Transport allowance",
-    "recruitment": "Recruitment"
+    "recruitment": "Recruitment",
+    "monthlyService": "Monthly service"
   },
   "landing": {
     "navMain": "Main",
@@ -559,7 +560,8 @@
     "heroImageAlt": "Global Effect Foundation building in La Vega",
     "heroPause": "Pause background video",
     "heroPlay": "Play background video",
-    "heroSeguir": "Scroll down"
+    "heroSeguir": "Scroll down",
+    "otroIdioma": "Español"
   },
   "comida": {
     "title": "Meal sign-up",
@@ -589,7 +591,11 @@
     "linkCopied": "Link copied",
     "today": "Today",
     "onlyUnserved": "Not served",
-    "onlyServed": "Served"
+    "onlyServed": "Served",
+    "portalAction": "Sign me up",
+    "portalIn": "You are on today's list.",
+    "portalWindow": "Sign-up from {apertura} to {cierre}",
+    "portalError": "Could not sign you up. Try again."
   },
   "portal": {
     "openMenu": "Open menu",
@@ -11364,5 +11370,50 @@
     "notFoundTitulo": "Page not found",
     "notFoundTexto": "The address you are looking for does not exist or has moved.",
     "notFoundVolver": "Back to home"
+  },
+  "servicioMensual": {
+    "title": "Monthly service",
+    "reunion": "Monthly meeting",
+    "limite": "Service due by",
+    "sinFijar": "To be confirmed",
+    "lugar": "Place",
+    "servicioTitulo": "Your service this month",
+    "reunionTitulo": "Your meeting attendance",
+    "subirTitulo": "Upload proof",
+    "subirAyuda": "A photo or PDF of what you did, up to 10 MB.",
+    "archivo": "File",
+    "descripcion": "What did you do?",
+    "descripcionPlaceholder": "E.g. I cleaned the office on Saturday",
+    "enviar": "Send proof",
+    "enviada": "Proof sent. Administration will review it.",
+    "yaAprobado": "Your service for this month is already approved.",
+    "errorArchivo": "Upload a photo (JPG, PNG or WebP) or a PDF up to 10 MB.",
+    "errorSinExpediente": "Your account is not linked to a student file yet. Contact administration.",
+    "errorGeneral": "Could not save. Try again.",
+    "errorInvalido": "Check the data and try again.",
+    "historial": "Your proofs",
+    "sinEvidencias": "You have not uploaded any proof yet.",
+    "motivo": "Reason",
+    "verArchivo": "View file",
+    "admin": {
+      "porRevisar": "Proofs to review",
+      "sinPendientes": "No proofs to review this month.",
+      "aprobar": "Approve",
+      "rechazar": "Reject",
+      "motivoRechazo": "What should they fix?",
+      "confirmarRechazo": "Reject proof",
+      "yaRevisada": "Someone else already reviewed this proof.",
+      "fechas": "Month dates",
+      "fechasTitulo": "Dates for {mes}",
+      "reunionFecha": "Meeting date",
+      "reunionHora": "Meeting time",
+      "reunionLugar": "Meeting place",
+      "servicioLimite": "Service deadline",
+      "guardar": "Save",
+      "guardadas": "Dates saved.",
+      "vistaPrevia": "Preview",
+      "subida": "Uploaded on {fecha}",
+      "sinPermiso": "You do not have permission for this action."
+    }
   }
 }

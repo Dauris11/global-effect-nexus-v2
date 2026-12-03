@@ -22,8 +22,28 @@ import { refrescarSesion } from "@/lib/supabase/proxy";
  */
 const manejarIdioma = createMiddleware(routing);
 
+/**
+ * Países donde se entra en español cuando el navegador no dice su idioma. El idioma del navegador
+ * manda siempre (lo resuelve next-intl con `Accept-Language`, y la elección guardada en la cookie
+ * `NEXT_LOCALE` manda sobre todo); el país solo decide si ese dato falta.
+ */
+const PAISES_ESPANOL = new Set([
+  "DO", "ES", "MX", "AR", "BO", "CL", "CO", "CR", "CU", "EC", "SV", "GT", "HN", "NI", "PA", "PY", "PE", "PR", "UY", "VE",
+]);
+
+function idiomaPorPais(request: NextRequest) {
+  if (request.headers.get("accept-language")) return;
+
+  // Cabecera de geolocalización de Vercel; en local no existe y se queda el español por defecto.
+  const pais = request.headers.get("x-vercel-ip-country");
+
+  if (pais) request.headers.set("accept-language", PAISES_ESPANOL.has(pais.toUpperCase()) ? "es" : "en");
+}
+
 export default async function proxy(original: NextRequest) {
   const request = new NextRequest(original);
+
+  idiomaPorPais(request);
   const respuesta = manejarIdioma(request);
 
   const conSesion = await refrescarSesion(request, respuesta);

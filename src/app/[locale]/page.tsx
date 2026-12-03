@@ -149,6 +149,7 @@ export default async function PaginaInicio({
           principal: t("navMain"),
           comida: t("quick_meals_title"),
           transporte: t("quick_transport_title"),
+          otroIdioma: t("otroIdioma"),
         }}
       />
 

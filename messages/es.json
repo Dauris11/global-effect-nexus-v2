@@ -439,7 +439,8 @@
     "newReceiptAction": "Registrar recibo",
     "newEntryAction": "Nuevo asiento manual",
     "pasaje": "Pasaje",
-    "recruitment": "Reclutamiento"
+    "recruitment": "Reclutamiento",
+    "monthlyService": "Servicio mensual"
   },
   "landing": {
     "navMain": "Principal",
@@ -559,7 +560,8 @@
     "heroImageAlt": "Edificio de la Fundación Global Effect en La Vega",
     "heroPause": "Pausar video de fondo",
     "heroPlay": "Reanudar video de fondo",
-    "heroSeguir": "Seguir bajando"
+    "heroSeguir": "Seguir bajando",
+    "otroIdioma": "English"
   },
   "comida": {
     "title": "Inscripción de comida",
@@ -589,7 +591,11 @@
     "linkCopied": "Enlace copiado",
     "today": "Hoy",
     "onlyUnserved": "Sin servir",
-    "onlyServed": "Servidos"
+    "onlyServed": "Servidos",
+    "portalAction": "Inscribirme",
+    "portalIn": "Ya estás en la lista de hoy.",
+    "portalWindow": "Inscripción de {apertura} a {cierre}",
+    "portalError": "No se pudo inscribir. Inténtalo de nuevo."
   },
   "portal": {
     "openMenu": "Abrir menú",
@@ -11364,5 +11370,50 @@
     "notFoundTitulo": "Página no encontrada",
     "notFoundTexto": "La dirección que buscas no existe o cambió de lugar.",
     "notFoundVolver": "Volver al inicio"
+  },
+  "servicioMensual": {
+    "title": "Servicio mensual",
+    "reunion": "Reunión del mes",
+    "limite": "Entrega del servicio hasta",
+    "sinFijar": "Por confirmar",
+    "lugar": "Lugar",
+    "servicioTitulo": "Tu servicio del mes",
+    "reunionTitulo": "Tu asistencia a la reunión",
+    "subirTitulo": "Subir evidencia",
+    "subirAyuda": "Una foto o un PDF de lo que hiciste, de hasta 10 MB.",
+    "archivo": "Archivo",
+    "descripcion": "¿Qué hiciste?",
+    "descripcionPlaceholder": "Ej.: limpié la oficina el sábado",
+    "enviar": "Enviar evidencia",
+    "enviada": "Evidencia enviada. Administración la revisará.",
+    "yaAprobado": "Tu servicio de este mes ya está aprobado.",
+    "errorArchivo": "Sube una foto (JPG, PNG o WebP) o un PDF de hasta 10 MB.",
+    "errorSinExpediente": "Tu cuenta todavía no está enlazada a un expediente. Escríbele a administración.",
+    "errorGeneral": "No se pudo guardar. Inténtalo de nuevo.",
+    "errorInvalido": "Revisa los datos e inténtalo de nuevo.",
+    "historial": "Tus evidencias",
+    "sinEvidencias": "Aún no has subido evidencias.",
+    "motivo": "Motivo",
+    "verArchivo": "Ver archivo",
+    "admin": {
+      "porRevisar": "Evidencias por revisar",
+      "sinPendientes": "No hay evidencias por revisar este mes.",
+      "aprobar": "Aprobar",
+      "rechazar": "Rechazar",
+      "motivoRechazo": "¿Qué debe corregir?",
+      "confirmarRechazo": "Rechazar evidencia",
+      "yaRevisada": "Otra persona ya revisó esta evidencia.",
+      "fechas": "Fechas del mes",
+      "fechasTitulo": "Fechas de {mes}",
+      "reunionFecha": "Fecha de la reunión",
+      "reunionHora": "Hora de la reunión",
+      "reunionLugar": "Lugar de la reunión",
+      "servicioLimite": "Límite para el servicio",
+      "guardar": "Guardar",
+      "guardadas": "Fechas guardadas.",
+      "vistaPrevia": "Vista previa",
+      "subida": "Subida el {fecha}",
+      "sinPermiso": "No tienes permiso para esta acción."
+    }
   }
 }

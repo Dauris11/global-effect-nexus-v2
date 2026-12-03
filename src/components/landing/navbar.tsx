@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Bus, Utensils } from "lucide-react";
+import { Bus, Languages, Utensils } from "lucide-react";
+import { useLocale } from "next-intl";
 
 import { CONTENEDOR } from "@/components/landing/piezas";
 import { Revelador } from "@/components/landing/revelador";
@@ -39,9 +40,13 @@ export function Navbar({
     principal: string;
     comida?: string;
     transporte?: string;
+    /** «English» desde el español y «Español» desde el inglés: el idioma al que se cambia. */
+    otroIdioma: string;
   };
 }) {
   const [bajado, setBajado] = useState(false);
+  const locale = useLocale();
+  const otro = locale === "en" ? "es" : "en";
 
   useEffect(() => {
     const alRodar = () => setBajado(window.scrollY > 12);
@@ -69,11 +74,11 @@ export function Navbar({
           {/* Sobre el video, el logo blanco; al bajar, una versión por tema (texto oscuro y texto claro). */}
           {bajado ? (
             <>
-              <Image src="/logo.webp" alt={textos.logo} width={720} height={157} priority className="logo-claro h-9 w-auto md:h-10" />
-              <Image src="/logo-dark.webp" alt={textos.logo} width={720} height={157} priority className="logo-oscuro h-9 w-auto md:h-10" />
+              <Image src="/logo.webp" alt={textos.logo} width={720} height={157} priority className="logo-claro h-8 w-auto sm:h-9 md:h-10" />
+              <Image src="/logo-dark.webp" alt={textos.logo} width={720} height={157} priority className="logo-oscuro h-8 w-auto sm:h-9 md:h-10" />
             </>
           ) : (
-            <Image src="/logo-white.webp" alt={textos.logo} width={720} height={157} priority className="h-9 w-auto md:h-10" />
+            <Image src="/logo-white.webp" alt={textos.logo} width={720} height={157} priority className="h-8 w-auto sm:h-9 md:h-10" />
           )}
         </Link>
 
@@ -110,6 +115,20 @@ export function Navbar({
             className={cn(ICONO, bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
           >
             <Bus className="size-[18px]" />
+          </Link>
+
+          {/* El idioma llega solo (navegador o país, ver `proxy.ts`); esto es para cambiarlo a mano.
+              `locale` en el Link guarda la elección en la cookie de next-intl y manda en adelante. */}
+          <Link
+            href="/"
+            locale={otro}
+            hrefLang={otro}
+            aria-label={textos.otroIdioma}
+            title={textos.otroIdioma}
+            className={cn(ICONO, "w-auto gap-1.5 px-2.5 text-xs font-semibold uppercase", bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
+          >
+            <Languages aria-hidden className="size-[18px]" />
+            <span className="hidden sm:inline">{otro}</span>
           </Link>
 
           <Link href="/login" className={variantesBoton()}>
