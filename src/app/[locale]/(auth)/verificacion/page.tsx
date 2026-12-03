@@ -31,7 +31,8 @@ export default async function PaginaVerificacion({ params }: { params: Promise<{
 
   const metodo = await metodoDe(usuario.realId);
 
-  if (!metodo) redirigir("/verificacion/configurar", locale);
+  // Sin método no hay nada que verificar: activarlo es voluntario y se hace desde Mi perfil.
+  if (!metodo) redirigir("/inicio", locale);
 
   const [t, mensajes] = await Promise.all([getTranslations({ locale, namespace: "segundoPaso" }), mensajesCliente(["segundoPaso"])]);
 

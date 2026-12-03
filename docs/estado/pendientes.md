@@ -73,7 +73,7 @@ módulo) — esto es solo la cola de pendientes concretos.
 
 ## Seguridad y app móvil (3 dic 2026)
 
-- [x] **Verificación en dos pasos** (migración 0176) para owner, developer y contabilidad: app de autenticación por QR (MFA de Supabase) o código por correo (hash, 10 min, 5 intentos, uno por minuto). Exigida en `requerirUsuario`; pantallas `/verificacion` y `/verificacion/configurar`; «Confiar en este dispositivo» hasta cerrar sesión; en Mi perfil cambiar método y olvidar dispositivos. Prueba: `npx tsx scripts/probar-segundo-paso-bd.ts`.
+- [x] **Verificación en dos pasos** (migración 0176) para owner, developer y contabilidad: app de autenticación por QR (MFA de Supabase) o código por correo (hash, 10 min, 5 intentos, uno por minuto). Voluntaria: se activa en Mi perfil (sin activar solo hay un aviso, no bloquea); activada, se exige en `requerirUsuario`; pantallas `/verificacion` y `/verificacion/configurar`; «Confiar en este dispositivo» hasta cerrar sesión; en Mi perfil cambiar método y olvidar dispositivos. Prueba: `npx tsx scripts/probar-segundo-paso-bd.ts`.
 - [ ] Confirmar en el panel de Supabase (Authentication › Multi-Factor) que TOTP esté habilitado; si no, el método por app falla y queda el del correo.
 - [x] Mapas: teselas de Esri (OSM bloqueaba la app con 418 y CARTO exige clave).
 - [x] App instalada: arranca en `/inicio` (la pantalla negra venía de la cadena de redirecciones de `/es/bandeja`).

@@ -71,7 +71,7 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     activo) de `validarCambioDeCuenta`.
     **Verificación en dos pasos** (migración `0176`): owner, developer y contabilidad (rol REAL) pasan por
     `exigirSegundoPaso` dentro de `requerirUsuario` (app de autenticación con el MFA de Supabase, o código por
-    correo). Las pantallas `/verificacion*` usan `obtenerUsuarioActual()` para no hacer bucle. «Confiar en este
+    correo). Activarla es VOLUNTARIO desde Mi perfil (sin método solo hay un aviso, nunca bloqueo); activada, se exige. Las pantallas `/verificacion*` usan `obtenerUsuarioActual()` para no hacer bucle. «Confiar en este
     dispositivo» vale hasta cerrar sesión. Un route handler que use `obtenerUsuarioActual()` a pelo NO pasa por
     ese control: si toca algo sensible, compruébalo con `sesionVerificada`.
 11. **Git:** todo se commitea y se sube directo a `main`, sin ramas ni PR. Antes

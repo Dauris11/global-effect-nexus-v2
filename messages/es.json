@@ -216,7 +216,7 @@
     "tasks": "Tareas",
     "controlTower": "Mi torre de control",
     "teamTower": "Torre del equipo",
-    "staff": "Personal",
+    "staff": "Usuarios",
     "projects": "Proyectos",
     "inventory": "Inventario",
     "scanQr": "Escanear QR",
@@ -410,7 +410,7 @@
       "reports": "Resumen",
       "studentCost": "Costo por estudiante",
       "general": "General",
-      "staff": "Personal",
+      "staff": "Usuarios",
       "permissions": "Permisos",
       "announcements": "Anuncios",
       "accountingSettings": "Configuración contable",
@@ -703,7 +703,7 @@
       "urgent": "Requieren atención",
       "urgentEmpty": "Nada apremia ahora mismo",
       "urgentEmptyHint": "Aquí aparecerán las tareas vencidas y las de prioridad alta.",
-      "link_staff": "Personal",
+      "link_staff": "Usuarios",
       "link_reports": "Reportes",
       "link_my_day": "Mi Jornada (Hoy)",
       "link_role_assignments": "Asignar por rol"
@@ -1155,7 +1155,7 @@
     "technicalTeam": "Equipo técnico",
     "roleHelp": "Cada rol decide lo que la persona ve y puede hacer.",
     "eyebrow": "Operaciones",
-    "title": "Personal",
+    "title": "Usuarios",
     "description": "Quién forma el equipo, con qué rol y cuánta carga lleva encima.",
     "searchPlaceholder": "Buscar por nombre o correo...",
     "allRoles": "Todos los roles",
@@ -3263,7 +3263,7 @@
       "desc": "Proyectos de la Fundación y su avance, con las tareas que cuelgan de cada uno."
     },
     "staff": {
-      "title": "Personal",
+      "title": "Usuarios",
       "desc": "Usuarios internos de la plataforma y control de sus roles y permisos."
     },
     "calendar": {
@@ -4343,7 +4343,7 @@
       "events": "Eventos auditados"
     },
     "staff": {
-      "title": "Personal",
+      "title": "Usuarios",
       "desc": "Alta de cuentas, cambio de rol, activar y desactivar, y reinicio de acceso."
     },
     "accounts": {
@@ -4364,7 +4364,7 @@
       "dev": "Herramientas técnicas",
       "label": "Ajustes",
       "general": "General",
-      "staff": "Personal",
+      "staff": "Usuarios",
       "permissions": "Permisos",
       "parameters": "Parámetros",
       "landing": "Anuncios",
@@ -11096,7 +11096,7 @@
       "saved": "Guardado",
       "usingDefault": "Usa el reparto de su rol",
       "custom": "Personalizado",
-      "backToStaff": "Personal"
+      "backToStaff": "Usuarios"
     },
     "greeting": {
       "morning": "Buenos días, {nombre}",
@@ -11481,7 +11481,7 @@
     "subtituloApp": "Escribe el código de 6 dígitos de tu app de autenticación.",
     "subtituloCorreo": "Te enviamos un código de 6 dígitos a tu correo.",
     "configurarTitulo": "Protege tu cuenta",
-    "configurarSubtitulo": "Tu rol maneja información sensible. Elige cómo confirmar que eres tú cada vez que entres.",
+    "configurarSubtitulo": "Elige cómo confirmar que eres tú cada vez que entres.",
     "metodo": {
       "totp": "App de autenticación",
       "totpDetalle": "Google Authenticator, Microsoft Authenticator, 1Password… Escaneas un QR una vez.",
@@ -11512,7 +11512,10 @@
       "metodoCorreo": "Activa con código por correo",
       "cambiar": "Cambiar método",
       "olvidar": "Olvidar dispositivos de confianza",
-      "olvidados": "Listo: en el próximo acceso se pedirá el código en todos tus dispositivos."
-    }
+      "olvidados": "Listo: en el próximo acceso se pedirá el código en todos tus dispositivos.",
+      "inactiva": "Desactivada. Tu rol maneja información sensible: te recomendamos activarla.",
+      "activar": "Activar"
+    },
+    "avisoActivar": "Activa la verificación en dos pasos para proteger tu cuenta."
   }
 }

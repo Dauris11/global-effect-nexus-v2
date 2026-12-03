@@ -216,7 +216,7 @@
     "tasks": "Tasks",
     "controlTower": "My control tower",
     "teamTower": "Team tower",
-    "staff": "Staff",
+    "staff": "Users",
     "projects": "Projects",
     "inventory": "Inventory",
     "scanQr": "Scan QR",
@@ -410,7 +410,7 @@
       "reports": "Overview",
       "studentCost": "Cost per student",
       "general": "General",
-      "staff": "Staff",
+      "staff": "Users",
       "permissions": "Permissions",
       "announcements": "Announcements",
       "accountingSettings": "Accounting settings",
@@ -703,7 +703,7 @@
       "urgent": "Needs attention",
       "urgentEmpty": "Nothing needs attention right now",
       "urgentEmptyHint": "Overdue and high-priority tasks show up here.",
-      "link_staff": "Staff",
+      "link_staff": "Users",
       "link_reports": "Reports",
       "link_my_day": "My Day (Today)",
       "link_role_assignments": "Assign by role"
@@ -1155,7 +1155,7 @@
     "technicalTeam": "Technical team",
     "roleHelp": "Each role decides what the person sees and can do.",
     "eyebrow": "Operations",
-    "title": "Staff",
+    "title": "Users",
     "description": "Who is on the team, in what role, and how much they are carrying.",
     "searchPlaceholder": "Search by name or email...",
     "allRoles": "All roles",
@@ -3263,7 +3263,7 @@
       "desc": "The Foundation's projects and their progress, with the tasks under each one."
     },
     "staff": {
-      "title": "Staff",
+      "title": "Users",
       "desc": "Internal platform users, and control over their roles and permissions."
     },
     "calendar": {
@@ -4343,7 +4343,7 @@
       "events": "Audited events"
     },
     "staff": {
-      "title": "Staff",
+      "title": "Users",
       "desc": "Create accounts, change roles, activate and deactivate, and reset access."
     },
     "accounts": {
@@ -4364,7 +4364,7 @@
       "dev": "Technical tools",
       "label": "Settings",
       "general": "General",
-      "staff": "Staff",
+      "staff": "Users",
       "permissions": "Permissions",
       "parameters": "Parameters",
       "landing": "Announcements",
@@ -11096,7 +11096,7 @@
       "saved": "Saved",
       "usingDefault": "Using their role's default",
       "custom": "Customised",
-      "backToStaff": "Staff"
+      "backToStaff": "Users"
     },
     "greeting": {
       "morning": "Good morning, {nombre}",
@@ -11481,7 +11481,7 @@
     "subtituloApp": "Enter the 6-digit code from your authenticator app.",
     "subtituloCorreo": "We sent a 6-digit code to your email.",
     "configurarTitulo": "Protect your account",
-    "configurarSubtitulo": "Your role handles sensitive information. Choose how to confirm it's you every time you sign in.",
+    "configurarSubtitulo": "Choose how to confirm it's you every time you sign in.",
     "metodo": {
       "totp": "Authenticator app",
       "totpDetalle": "Google Authenticator, Microsoft Authenticator, 1Password… You scan a QR once.",
@@ -11512,7 +11512,10 @@
       "metodoCorreo": "On, with email code",
       "cambiar": "Change method",
       "olvidar": "Forget trusted devices",
-      "olvidados": "Done: the code will be asked on all your devices next time."
-    }
+      "olvidados": "Done: the code will be asked on all your devices next time.",
+      "inactiva": "Off. Your role handles sensitive information: we recommend turning it on.",
+      "activar": "Turn on"
+    },
+    "avisoActivar": "Turn on two-step verification to protect your account."
   }
 }

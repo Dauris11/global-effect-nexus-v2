@@ -280,17 +280,20 @@ export async function requerirUsuario(): Promise<UsuarioSesion> {
  * Verificación en dos pasos (0176) para owner, developer y contabilidad, con el rol REAL de la cuenta.
  *
  * Va aquí, en el punto por el que pasan todas las pantallas y acciones protegidas, y no en el layout: esconder
- * la pantalla no basta si la acción se puede invocar directamente. Sin método configurado se manda a elegirlo;
- * con método y sin verificar en esta sesión (ni dispositivo de confianza), a escribir el código. Las pantallas
+ * la pantalla no basta si la acción se puede invocar directamente. Con método activado y sin verificar en esta
+ * sesión (ni dispositivo de confianza) se manda a escribir el código; sin método, pasa (solo hay aviso). Las pantallas
  * de verificación usan `obtenerUsuarioActual()` a pelo para no entrar en un bucle.
  */
 async function exigirSegundoPaso(usuario: UsuarioSesion): Promise<void> {
   if (!exigeSegundoPaso(usuario.rolReal)) return;
-  if (await sesionVerificada(usuario.realId)) return;
 
+  // Activarla es VOLUNTARIO (decisión de la Fundación): sin método configurado no se bloquea nada, solo se
+  // avisa (layout del portal) para que la active en Mi perfil. Una vez activada, sí se exige el código.
   const metodo = await metodoDe(usuario.realId);
 
-  redirigir(metodo ? "/verificacion" : "/verificacion/configurar", await getLocale());
+  if (!metodo || (await sesionVerificada(usuario.realId))) return;
+
+  redirigir("/verificacion", await getLocale());
 }
 
 /**
