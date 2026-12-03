@@ -36,7 +36,7 @@ export async function metricasHabitudes(): Promise<MetricasHabitudes> {
 /**
  * Catálogo de liceos de La Vega con geolocalización y profesores asignados.
  */
-export async function listarLiceosHabitudes(): Promise<HabitudesLiceo[]> {
+export async function listarLiceosHabitudes({ incluirInactivos = false }: { incluirInactivos?: boolean } = {}): Promise<HabitudesLiceo[]> {
   const liceosRows = await consultar<{
     id: string;
     nombre: string;
@@ -78,9 +78,9 @@ export async function listarLiceosHabitudes(): Promise<HabitudesLiceo[]> {
                FROM public.habitudes_visita_evidencia v
               WHERE v.liceo_id = l.id AND v.estado <> 'borrador') AS total_visitas
        FROM public.habitudes_liceo l
-      WHERE l.activo = true
+      WHERE l.activo OR $1::boolean
       ORDER BY l.municipio ASC, l.nombre ASC`,
-    [],
+    [incluirInactivos],
   );
 
   // Obtener profesores asignados a cada liceo
@@ -316,10 +316,15 @@ export async function listarVisitasEvidenciasHabitudes(
            v.estado,
            v.creado_en::text AS creado_en,
            v.latitud::float8 AS latitud,
-           v.longitud::float8 AS longitud
+           v.longitud::float8 AS longitud,
+           v.horario_id,
+           to_char(h.hora_inicio, 'HH24:MI') AS hora_clase,
+           v.en_liceo,
+           v.distancia_m
       FROM public.habitudes_visita_evidencia v
       JOIN public.habitudes_liceo l ON l.id = v.liceo_id
       JOIN public.usuario u ON u.id = v.facilitador_id
+      LEFT JOIN public.habitudes_horario h ON h.id = v.horario_id
      ${where}
      ORDER BY v.fecha_visita DESC, v.creado_en DESC
   `;

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { StatusBadge } from "@/components/app/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -145,6 +146,21 @@ export function GaleriaEvidencias({
                       <Calendar className="size-3.5" />
                       {visita.fecha_visita}
                     </span>
+                    {/* Evidencia de una clase del horario: dónde estaba al marcarla, según el servidor. */}
+                    {visita.horario_id && (
+                      <>
+                        <span className="flex items-center gap-1 text-xs text-tinta/60 tabular-nums">
+                          <Clock className="size-3.5" />
+                          {t("horario.claseDeLas", { hora: visita.hora_clase ?? "—" })}
+                        </span>
+                        <StatusBadge
+                          status={visita.en_liceo === true ? "en_liceo" : visita.en_liceo === false ? "fuera_del_liceo" : "marcada_sin_ubicacion"}
+                        />
+                        {visita.distancia_m != null && (
+                          <span className="text-xs text-tinta/60 tabular-nums">{t("horario.aMetros", { m: visita.distancia_m })}</span>
+                        )}
+                      </>
+                    )}
                   </div>
 
                   <h3 className="text-base font-bold text-tinta">

@@ -158,6 +158,13 @@ export const MAPA_ESTADOS = {
   propuesta: "info",
   ejecutada: "success",
   fallida: "danger",
+  // Clases de Habitudes en el «Hoy» de la dirección (src/lib/habitudes-horario.ts).
+  en_liceo: "success",
+  fuera_del_liceo: "danger",
+  marcada_sin_ubicacion: "info",
+  sin_marcar: "warning",
+  sin_clases: "neutral",
+  proxima: "info",
 } as const satisfies Record<string, TokenEstado>;
 
 export type EstadoConocido = keyof typeof MAPA_ESTADOS;

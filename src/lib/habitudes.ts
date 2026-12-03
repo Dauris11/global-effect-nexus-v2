@@ -131,6 +131,13 @@ export interface HabitudesVisitaEvidencia {
   creado_en: string;
   latitud?: number | null;
   longitud?: number | null;
+  /** Solo en la evidencia de una clase del horario (migración 0179). */
+  horario_id?: string | null;
+  /** `HH:MM` de inicio del bloque de esa clase. */
+  hora_clase?: string | null;
+  /** Calculado en el servidor; `null` si el liceo no tenía ubicación. */
+  en_liceo?: boolean | null;
+  distancia_m?: number | null;
 }
 
 export interface MetricasHabitudes {

@@ -12,35 +12,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { HabitudesLiceo } from "@/lib/habitudes";
 import { distanciaMetros } from "@/lib/la-vega-geografia";
+import { LIMITE_BYTES_ENVIO, reducirFoto } from "@/lib/reducir-foto";
 import { cn } from "@/lib/utils";
 import { registrarVisitaLiceoAction } from "@/server/habitudes/acciones";
-
-const LIMITE_BYTES = 11 * 1024 * 1024;
-const LADO_MAXIMO = 1600;
-
-/**
- * Una foto de celular pesa 4–8 MB y la acción admite 11 MB por envío: con tres
- * fotos la visita fallaba. Se reduce aquí a 1600 px y JPEG al 80 % (unos 300 KB),
- * que sobra para evidencia. Si el navegador no puede, se sube la original.
- */
-async function reducirFoto(archivo: File): Promise<File> {
-  try {
-    const mapa = await createImageBitmap(archivo);
-    const escala = Math.min(1, LADO_MAXIMO / Math.max(mapa.width, mapa.height));
-    const lienzo = document.createElement("canvas");
-
-    lienzo.width = Math.round(mapa.width * escala);
-    lienzo.height = Math.round(mapa.height * escala);
-    lienzo.getContext("2d")?.drawImage(mapa, 0, 0, lienzo.width, lienzo.height);
-    const blob = await new Promise<Blob | null>((ok) => lienzo.toBlob(ok, "image/jpeg", 0.8));
-
-    return blob && blob.size < archivo.size
-      ? new File([blob], archivo.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" })
-      : archivo;
-  } catch {
-    return archivo;
-  }
-}
 
 type Foto = { archivo: File; vista: string };
 
@@ -107,7 +81,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
     const datos = new FormData(e.currentTarget);
 
     if (Number(datos.get("estudiantes_impactados")) <= 0) return setError(t("errStudents"));
-    if (fotos.reduce((n, f) => n + f.archivo.size, 0) > LIMITE_BYTES) return setError(t("errPhotos"));
+    if (fotos.reduce((n, f) => n + f.archivo.size, 0) > LIMITE_BYTES_ENVIO) return setError(t("errPhotos"));
     datos.set("liceo_id", liceoId);
     datos.delete("fotos");
     for (const f of fotos) datos.append("fotos", f.archivo);
