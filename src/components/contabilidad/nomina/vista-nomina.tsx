@@ -41,7 +41,11 @@ import type {
 import { CalculadoraLaboral } from "./calculadora-laboral";
 import { ModalGenerarNomina } from "./modal-generar-nomina";
 import { PanelEmpleado } from "./panel-empleado";
-import { TablaNominaGenerada } from "./tabla-nomina-generada";
+import {
+  TablaNominaGenerada,
+  type BancoOrigenNomina,
+  type CajaOrigenNomina,
+} from "./tabla-nomina-generada";
 
 export function VistaNomina({
   nominas,
@@ -50,6 +54,8 @@ export function VistaNomina({
   empleados,
   programas,
   usuarios,
+  bancos,
+  cajas,
   cuentasBanco,
   puedeGestionarNomina,
   fechaHoyIso,
@@ -63,6 +69,8 @@ export function VistaNomina({
   empleados: EmpleadoContable[];
   programas: ProgramaNomina[];
   usuarios: UsuarioVinculableNomina[];
+  bancos: BancoOrigenNomina[];
+  cajas: CajaOrigenNomina[];
   cuentasBanco: Array<{ id: string; codigo: string; nombre: string }>;
   puedeGestionarNomina: boolean;
   fechaHoyIso: string;
@@ -213,6 +221,8 @@ export function VistaNomina({
           <TablaNominaGenerada
             nominas={nominas}
             nominaActiva={nominaActiva}
+            bancos={bancos}
+            cajas={cajas}
             cuentasBanco={cuentasBanco}
             puedeGestionarNomina={puedeGestionarNomina}
             cargandoDetalle={cargandoDetalle}

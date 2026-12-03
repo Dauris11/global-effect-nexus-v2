@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Códigos de transacción de Nómina, Origen de fondos (Banco/Caja) y conteo al pie (2 dic 2026)
+
+- [x] **Códigos de transacción de nómina (`0171_codigos_transaccion_nomina.sql`, aplicada en Supabase):** añadido el programa «Juan Bosch» y `NOM_SUELDO_JUAN_BOSCH` (`5.1.1.6`), consolidados `NOM_TSS_GASTO` (`5.1.1.7`) y `NOM_TSS_X_PAGAR` (`2.3.1`), conservados `NOM_ISR_X_PAGAR` y los códigos de INFOTEP, y actualizados `src/lib/contabilidad/codigos-transaccion.ts` y `src/server/contabilidad/nomina/asiento.ts` (agrupando sueldos por el programa asignado a cada empleado).
+- [x] **Selector de origen de fondos (Banco o Caja):** botón junto a «Actualizar» en `TablaNominaGenerada` para elegir entre **Banco** (muestra bancos activos) o **Caja** (muestra cajas activas, excluyendo caja chica), conectado directamente a la vista previa **Asiento** y al detalle de pago en `DialogoDetalleNomina`.
+- [x] **Conteo de empleados al pie de «Nombres»:** eliminado el label de cantidad de empleados de la cabecera y colocado únicamente el número total de empleados en el `<tfoot>` de la columna `Nombres`.
+
 ## Ajustes de UI en Nómina, Impresión de Prestaciones y Catálogo Contable v5 (2 dic 2026)
 
 - [x] **Catálogo Contable v5 (`0170_catalogo_contable_excel_v5.sql`, aplicada en Supabase):** consolidadas las cuentas patronales TSS en `5.1.1.7` («Gastos de Tesorería de la Seguridad Social»), renumeradas `5.1.1.10 → 5.1.1.8` («Servicios Contratados Fuera de Nómina») y `5.1.1.11 → 5.1.1.9` («INFOTEP») preservando UUID/códigos/presupuesto, y eliminadas las 2 retiradas sin movimientos. Catálogo final: 130 cuentas activas, 0 inactivas, 0 diferencias vs. `Catalogo Contable.xlsx`.

@@ -38,30 +38,71 @@ export default async function PaginaNomina() {
   const mesActual = Number(mesStr);
   const fechaHoyDdMmYyyy = formatearFechaDdMmYyyy(hoyIso);
 
-  const [nominas, tiposNomina, empleados, programas, usuarios, cuentasBanco, mensajes] =
+  const [nominas, tiposNomina, empleados, programas, usuarios, bancos, cajas, mensajes] =
     await Promise.all([
       listarNominas(),
       listarTiposNominaDisponibles(),
       listarEmpleados(),
       listarProgramasNomina(),
       listarUsuariosVinculables(),
-      consultar<{ id: string; codigo: string; nombre: string }>(
-        `SELECT id, codigo, nombre
-           FROM contabilidad.cuenta_contable
-          WHERE admite_movimiento = true
-            AND activa = true
-            AND (
-              (codigo LIKE '1.1.1.%' AND codigo NOT IN ('1.1.1.1', '1.1.1.2'))
-              OR id IN (
-                SELECT cuenta_contable_id
-                  FROM contabilidad.cuenta_bancaria
-                 WHERE estado = 'activa'
-              )
-            )
-          ORDER BY contabilidad.clave_codigo(codigo)`,
+      consultar<{
+        id: string;
+        nombre: string;
+        moneda: string;
+        cuentaContableId: string;
+        cuentaCodigo: string;
+        cuentaNombre: string;
+      }>(
+        `SELECT cb.id,
+                cb.nombre,
+                cb.moneda,
+                cc.id AS "cuentaContableId",
+                cc.codigo AS "cuentaCodigo",
+                cc.nombre AS "cuentaNombre"
+           FROM contabilidad.cuenta_bancaria cb
+           JOIN contabilidad.cuenta_contable cc ON cc.id = cb.cuenta_contable_id
+          WHERE cb.estado = 'activa'
+            AND cc.activa = true
+          ORDER BY cb.nombre ASC`,
+      ),
+      consultar<{
+        id: string;
+        codigo: string;
+        nombre: string;
+        moneda: string;
+        cuentaContableId: string;
+        cuentaCodigo: string;
+        cuentaNombre: string;
+      }>(
+        `SELECT cj.id,
+                cj.codigo,
+                cj.nombre,
+                cj.moneda,
+                cc.id AS "cuentaContableId",
+                cc.codigo AS "cuentaCodigo",
+                cc.nombre AS "cuentaNombre"
+           FROM contabilidad.caja cj
+           JOIN contabilidad.cuenta_contable cc ON cc.id = cj.cuenta_contable_id
+          WHERE cj.estado = 'activa'
+            AND cj.tipo <> 'caja_chica'
+            AND cc.activa = true
+          ORDER BY cj.nombre ASC`,
       ),
       mensajesCliente(["contab", "estados", "common", "appUi"]),
     ]);
+
+  const cuentasBanco = [
+    ...bancos.map((b) => ({
+      id: b.cuentaContableId,
+      codigo: b.cuentaCodigo,
+      nombre: `${b.nombre} (${b.moneda})`,
+    })),
+    ...cajas.map((c) => ({
+      id: c.cuentaContableId,
+      codigo: c.cuentaCodigo,
+      nombre: `${c.nombre} (${c.moneda})`,
+    })),
+  ];
 
   const nominaInicial =
     puedeVerConfig && nominas.length > 0 ? await obtenerNomina(nominas[0].id) : null;
@@ -90,6 +131,8 @@ export default async function PaginaNomina() {
           empleados={empleados}
           programas={programas}
           usuarios={usuarios}
+          bancos={bancos}
+          cajas={cajas}
           cuentasBanco={cuentasBanco}
           puedeGestionarNomina={puedeVerConfig}
           fechaHoyIso={hoyIso}

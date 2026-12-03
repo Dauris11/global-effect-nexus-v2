@@ -27,10 +27,12 @@ export function DialogoDetalleNomina({
   nominaId,
   codigo,
   cuentasBanco,
+  cuentaOrigenInicialId,
 }: {
   nominaId: string;
   codigo: string;
   cuentasBanco: Array<{ id: string; codigo: string; nombre: string }>;
+  cuentaOrigenInicialId?: string | null;
 }) {
   const t = useTranslations("contab.nomina");
   const [abierto, setAbierto] = useState(false);
@@ -38,7 +40,7 @@ export function DialogoDetalleNomina({
   const [procesandoAccion, setProcesandoAccion] = useState(false);
   const [nomina, setNomina] = useState<NominaDetallada | null>(null);
   const [cuentaBancoSeleccionada, setCuentaBancoSeleccionada] = useState(
-    cuentasBanco[0]?.id || "",
+    cuentaOrigenInicialId || cuentasBanco[0]?.id || "",
   );
   const [error, setError] = useState<string | null>(null);
   const [avisoVolantes, setAvisoVolantes] = useState<string | null>(null);
@@ -120,7 +122,12 @@ export function DialogoDetalleNomina({
       open={abierto}
       onOpenChange={(v) => {
         setAbierto(v);
-        if (v) cargarDetalle();
+        if (v) {
+          if (cuentaOrigenInicialId) {
+            setCuentaBancoSeleccionada(cuentaOrigenInicialId);
+          }
+          cargarDetalle();
+        }
       }}
     >
       <DialogTrigger asChild>
