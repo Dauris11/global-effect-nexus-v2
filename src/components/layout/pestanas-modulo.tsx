@@ -3,7 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { usePermisos, useRol } from "@/components/layout/proveedor-permisos";
+import { usePermisos, useRol, useRutasOcultas } from "@/components/layout/proveedor-permisos";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, usePathname } from "@/i18n/navigation";
 import { accesoDeHref } from "@/lib/nav";
@@ -15,11 +15,12 @@ function useModuloActual() {
   const ruta = usePathname();
   const rol = useRol();
   const permisos = usePermisos();
+  const ocultas = useRutasOcultas();
 
   if (!rol) return { ruta, activa: null };
   const puede = (permiso: Permiso) => (permisos ? permisos.has(permiso) : tienePermiso(rol, permiso));
 
-  return { ruta, activa: pestanaActiva(rol, ruta, { acceso: accesoDeHref, puede }) };
+  return { ruta, activa: pestanaActiva(rol, ruta, { acceso: accesoDeHref, puede, ocultas }) };
 }
 
 /**

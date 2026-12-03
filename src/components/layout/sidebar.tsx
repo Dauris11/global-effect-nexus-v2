@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import Image from "next/image";
 
-import { usePermisos } from "@/components/layout/proveedor-permisos";
+import { usePermisos, useRutasOcultas } from "@/components/layout/proveedor-permisos";
 import { Link, usePathname } from "@/i18n/navigation";
 import { esRutaActiva, itemsDeArea, menuVisibleDe, type ItemNav } from "@/lib/nav";
 import type { Rol } from "@/lib/rbac";
@@ -69,7 +69,7 @@ export function Sidebar({
   const tComun = useTranslations("common");
   const tAuth = useTranslations("auth");
   const ruta = usePathname();
-  const areas = menuVisibleDe(rol, usePermisos());
+  const areas = menuVisibleDe(rol, usePermisos(), useRutasOcultas());
 
   /*
    * Solo UNA entrada activa: la más específica. Con un simple "empieza por",

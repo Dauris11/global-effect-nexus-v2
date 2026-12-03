@@ -418,9 +418,9 @@ function anotar(
  */
 function refrescar() {
   revalidatePath("/[locale]/academico/periodos", "page");
-  revalidatePath("/[locale]/academico/materias", "page");
+  revalidatePath("/[locale]/academico/global-effect-360/materias", "page");
   revalidatePath("/[locale]/academico/global-effect-360", "page");
-  revalidatePath("/[locale]/academico/prematricula", "page");
+  revalidatePath("/[locale]/academico/global-effect-360/prematricula", "page");
   revalidatePath("/[locale]/portal/estudiante/prematricula", "page");
   revalidatePath("/[locale]/portal/profesor", "page");
   revalidatePath("/[locale]/portal/profesor/materias", "page");

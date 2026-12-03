@@ -1,8 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { CircleDollarSign, ClipboardList, GraduationCap, HeartHandshake, Home, UserRound, type LucideIcon } from "lucide-react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+/**
+ * Un icono por pestaña (pedido de la Fundación): Información, Familia/vivienda/salud, Académica,
+ * Seguimiento y patrocinio, Costos. Se reconocen de un vistazo, también en el móvil.
+ */
+const ICONOS: Record<string, LucideIcon> = {
+  info: UserRound,
+  family: Home,
+  academic: GraduationCap,
+  followUp: HeartHandshake,
+  costs: CircleDollarSign,
+};
 
 /**
  * Las pestañas del detalle del expediente. Son del CLIENTE a propósito: cada
@@ -41,12 +54,18 @@ export function PestanasDetalle({
 
   return (
     <Tabs value={activa} onValueChange={cambiar}>
-      <TabsList className="mb-1">
-        {pestanas.map((p) => (
-          <TabsTrigger key={p.clave} value={p.clave}>
-            {p.etiqueta}
-          </TabsTrigger>
-        ))}
+      {/* En el móvil la fila se desplaza de lado y no rompe el ancho de la pantalla. */}
+      <TabsList className="mb-1 max-w-full justify-start overflow-x-auto">
+        {pestanas.map((p) => {
+          const Icono = ICONOS[p.clave] ?? ClipboardList;
+
+          return (
+            <TabsTrigger key={p.clave} value={p.clave} className="shrink-0 gap-1.5">
+              <Icono aria-hidden className="size-4" />
+              {p.etiqueta}
+            </TabsTrigger>
+          );
+        })}
       </TabsList>
 
       {pestanas.map((p) => (

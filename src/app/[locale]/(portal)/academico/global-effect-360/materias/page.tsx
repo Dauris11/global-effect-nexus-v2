@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+
+import { SubnavG360 } from "@/components/academico/subnav-g360";
 import { PageContainer } from "@/components/app/page-container";
 import { Search, X } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
@@ -80,6 +82,7 @@ export default async function PaginaAcademicoMaterias({
   return (
     <PageContainer className="space-y-6">
       <EncabezadoPagina titulo={t("subjects.title")} />
+      <SubnavG360 actual="subjects" />
 
       <form method="get" className="flex flex-wrap items-end gap-2">
         <div className="min-w-48 flex-1 space-y-1.5">
@@ -130,7 +133,7 @@ export default async function PaginaAcademicoMaterias({
 
         {hayFiltro && (
           <Button asChild variant="ghost">
-            <Link href="/academico/materias">
+            <Link href="/academico/global-effect-360/materias">
               <X className="size-4" />
               {t("clear")}
             </Link>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Landmark, ScanSearch } from "lucide-react";
+import { Landmark, ScanSearch, Users } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -44,12 +44,13 @@ export default async function PaginaUniversidades({
   const { locale } = await params;
   const consulta = await searchParams;
   const usuario = await requerirPermiso("catalogo.leer");
-  const [t, tl, te, todas, mensajes] = await Promise.all([
+  const [t, tl, te, todas, mensajes, tNav] = await Promise.all([
     getTranslations({ locale, namespace: "catalog" }),
     getTranslations({ locale, namespace: "listas" }),
     getTranslations({ locale, namespace: "estados" }),
     universidadesCatalogo(),
     mensajesCliente(["catalog"]),
+    getTranslations({ locale, namespace: "nav" }),
   ]);
   const puedeEscribir = usuarioTienePermiso(usuario, "catalogo.escribir");
   const puedeCargarNotas = usuarioTienePermiso(usuario, "expedientes.escribir");
@@ -78,14 +79,23 @@ export default async function PaginaUniversidades({
           title={t("title")}
           primaryAction={nueva}
           secondaryActions={
-            puedeCargarNotas ? (
-              <Button asChild variant="outline">
-                <Link href="/academico/calificaciones">
-                  <ScanSearch className="size-4" />
-                  {t("upload.open")}
+            <>
+              {puedeCargarNotas && (
+                <Button asChild variant="outline">
+                  <Link href="/academico/calificaciones">
+                    <ScanSearch className="size-4" />
+                    {t("upload.open")}
+                  </Link>
+                </Button>
+              )}
+              {/* Los expedientes de estos mismos estudiantes viven en Estudiantes. */}
+              <Button asChild variant="ghost">
+                <Link href="/estudiantes/expedientes">
+                  <Users className="size-4" />
+                  {tNav("tab.files")}
                 </Link>
               </Button>
-            ) : undefined
+            </>
           }
         />
       </NextIntlClientProvider>

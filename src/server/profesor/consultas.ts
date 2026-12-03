@@ -41,7 +41,7 @@ export type Clase360 = {
  *
  * El docente pone tareas y la nota final, pero no toca el catálogo —crear una
  * materia o retirarla—: eso lo administran admin y super admin en
- * `/academico/prematricula`. La separación la sostiene el permiso: el docente no
+ * `/academico/global-effect-360/prematricula`. La separación la sostiene el permiso: el docente no
  * tiene `academico.escribir`.
  *
  * La nota y el promedio se cuentan sobre las inscripciones no retiradas: quien se

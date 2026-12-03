@@ -192,7 +192,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     ],
     etiqueta: "Materias Académicas",
     descripcion: "Catálogo de asignaturas registradas, créditos y códigos de aula.",
-    ruta: "/academico/materias",
+    ruta: "/academico/global-effect-360/materias",
     puede: conPermiso("academico.leer"),
   },
   {

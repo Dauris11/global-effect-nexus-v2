@@ -135,7 +135,7 @@ export default async function PaginaInicio({
           {contexto.slice(0, 2).map((c) => (
             <Link
               key={c.clave}
-              href="/academico/prematricula"
+              href="/academico/global-effect-360/prematricula"
               className="text-label inline-flex min-h-9 items-center gap-2 rounded-full border border-status-warning-border bg-status-warning-bg px-3.5 py-1.5 text-status-warning-fg hover:underline"
             >
               {t("context.prematricula", { fecha: fechaCorta(c.cierra, locale === "en" ? "en" : "es"), n: c.sinElegir })}

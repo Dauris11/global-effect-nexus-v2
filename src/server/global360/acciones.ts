@@ -638,7 +638,7 @@ export async function registrar360Expediente(
   }
 
   revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
-  revalidatePath("/[locale]/academico/prematricula", "page");
+  revalidatePath("/[locale]/academico/global-effect-360/prematricula", "page");
   revalidatePath("/[locale]/academico/global-effect-360", "page");
 
   return { estado: "ok" };
@@ -674,7 +674,7 @@ function refrescarAdmin() {
 function refrescarEstudiante() {
   revalidatePath("/[locale]/portal/estudiante/clases", "page");
   revalidatePath("/[locale]/portal/estudiante/prematricula", "page");
-  revalidatePath("/[locale]/academico/prematricula", "page");
+  revalidatePath("/[locale]/academico/global-effect-360/prematricula", "page");
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

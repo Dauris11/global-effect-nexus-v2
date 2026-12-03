@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+
+import { SubnavG360 } from "@/components/academico/subnav-g360";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -64,6 +66,7 @@ export default async function PaginaPrematricula({
   return (
     <PageContainer className="space-y-6">
       <PageHeader title={t("title")} />
+      <SubnavG360 actual="prematricula" />
 
       <NextIntlClientProvider messages={mensajes}>
         {/* Primero la ventana y quién ya eligió; el catálogo y el alta de ventanas, debajo. */}

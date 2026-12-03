@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+
+import { SubnavG360 } from "@/components/academico/subnav-g360";
 import { PageContainer } from "@/components/app/page-container";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -148,6 +150,7 @@ export default async function PaginaClases360({
         antetitulo={t("eyebrow")}
         titulo={t("title")}
       />
+      <SubnavG360 actual="classes" />
 
       <NextIntlClientProvider messages={mensajes}>
         <GestionClases360

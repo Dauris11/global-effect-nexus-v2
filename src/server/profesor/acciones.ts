@@ -26,7 +26,7 @@ import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
  * poder tocarla, así que la condición va dentro de la escritura y no en un `if`
  * previo.
  *
- * El catálogo —crear una materia, retirarla— vive en `/academico/prematricula`
+ * El catálogo —crear una materia, retirarla— vive en `/academico/global-effect-360/prematricula`
  * con `academico.escribir`. Un docente trabaja en su clase; no toca el programa.
  */
 

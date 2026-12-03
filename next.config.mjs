@@ -97,7 +97,7 @@ const nextConfig = {
       "/estudiantes": { base: "/estudiantes/expedientes", tabs: { riesgo: "/estudiantes/en-riesgo", becas: "/estudiantes/becas" } },
       "/academico": {
         base: "/academico/universidades",
-        tabs: { calificaciones: "/academico/calificaciones", periodos: "/academico/periodos", prematricula: "/academico/prematricula", materias: "/academico/materias", "global-effect-360": "/academico/global-effect-360" },
+        tabs: { calificaciones: "/academico/calificaciones", periodos: "/academico/periodos", prematricula: "/academico/global-effect-360/prematricula", materias: "/academico/global-effect-360/materias", "global-effect-360": "/academico/global-effect-360" },
       },
       "/proyectos": { base: "/proyectos/tablero", tabs: { "linea-de-tiempo": "/proyectos/linea-de-tiempo", "mis-tareas": "/proyectos/mis-tareas" } },
       "/operaciones": {
@@ -126,6 +126,9 @@ const nextConfig = {
       ["/academico/universidades/calificaciones", "/academico/calificaciones"],
       ["/academico/universidades/calificaciones/:id", "/academico/calificaciones/:id"],
       ["/academico/clases-360", "/academico/global-effect-360"],
+      // Prematrícula y Materias son de Global Effect 360 (dic 2026).
+      ["/academico/prematricula", "/academico/global-effect-360/prematricula"],
+      ["/academico/materias", "/academico/global-effect-360/materias"],
       ["/patrocinadores/becas", "/estudiantes/becas"],
       ["/patrocinadores/correos", "/patrocinadores/cartas"],
       ["/patrocinadores", "/patrocinadores/lista"],

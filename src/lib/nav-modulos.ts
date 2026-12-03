@@ -76,6 +76,11 @@ export type PestanaNav = {
   activoEn?: readonly string[];
   /** Solo cuenta la ruta idéntica, no las hijas: la raíz de un módulo (`/contabilidad`) no debe adueñarse de pantallas sueltas que cuelgan de ella. */
   soloExacta?: boolean;
+  /**
+   * Pantallas de primer nivel que viven DENTRO de esta pestaña (Prematrícula y Materias dentro de Global Effect
+   * 360): con ellas abiertas la pestaña sigue activa y las pestañas del módulo se siguen viendo.
+   */
+  subrutas?: readonly string[];
 };
 
 export type ModuloNav = {
@@ -108,9 +113,8 @@ export const MODULOS: Record<string, ModuloNav> = {
       p("universities", "/academico/universidades"),
       p("grades", "/academico/calificaciones"),
       p("terms", "/academico/periodos"),
-      p("prematricula", "/academico/prematricula"),
-      p("subjects", "/academico/materias"),
-      p("g360", "/academico/global-effect-360"),
+      // Prematrícula y Materias son de Global Effect 360 (pedido de la Fundación): van dentro, con su subnavegación.
+      { ...p("g360", "/academico/global-effect-360"), subrutas: ["/academico/global-effect-360/prematricula", "/academico/global-effect-360/materias"] },
     ],
   },
   patrocinadores: {
@@ -286,9 +290,14 @@ export const SIDEBAR_POR_ROL: Record<Rol, readonly string[]> = {
 /** Lo que `nav.ts` sabe de cada pantalla: qué permiso la protege (se busca por `href`). */
 export type AccesoDeHref = { permiso?: Permiso; algunPermiso?: readonly Permiso[]; universal?: boolean } | undefined;
 
-type Contexto = { acceso: (href: string) => AccesoDeHref; puede: (permiso: Permiso) => boolean };
+/**
+ * `ocultas`: rutas que hoy no aplican aunque haya permiso (p. ej. la prematrícula del estudiante fuera de
+ * su ventana). Las decide el servidor en el layout; no es control de acceso, solo evita ofrecer lo que está vacío.
+ */
+type Contexto = { acceso: (href: string) => AccesoDeHref; puede: (permiso: Permiso) => boolean; ocultas?: ReadonlySet<string> };
 
-function pestanaVisible(pest: PestanaNav, { acceso, puede }: Contexto): boolean {
+function pestanaVisible(pest: PestanaNav, { acceso, puede, ocultas }: Contexto): boolean {
+  if (ocultas?.has(pest.href)) return false;
   const a = acceso(pest.href);
   if (!a) return false;
   if (a.universal) return true;
@@ -321,7 +330,7 @@ export function pestanaActiva(rol: Rol, ruta: string, ctx: Contexto): { modulo: 
       for (const prefijo of [pestana.href, ...(pestana.activoEn ?? [])]) {
         const coincide = pestana.soloExacta && prefijo === pestana.href ? ruta === prefijo : casa(ruta, prefijo);
         if (coincide && (!mejor || prefijo.length > mejor.largo)) {
-          mejor = { modulo, pestana, exacta: ruta === pestana.href, largo: prefijo.length };
+          mejor = { modulo, pestana, exacta: ruta === pestana.href || (pestana.subrutas ?? []).includes(ruta), largo: prefijo.length };
         }
       }
     }

@@ -194,13 +194,13 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           },
           {
             etiqueta: "academic",
-            href: "/academico/materias",
+            href: "/academico/global-effect-360/materias",
             icono: Library,
             permiso: "academico.leer",
           },
           {
             etiqueta: "preenrollment",
-            href: "/academico/prematricula",
+            href: "/academico/global-effect-360/prematricula",
             icono: ClipboardList,
             permiso: "academico.escribir",
           },
@@ -1174,9 +1174,9 @@ export function accesoDeHref(href: string): AccesoDeHref {
  * con las antiguas entradas como pestañas dentro de cada uno. El menú completo (`menuDe`) sigue siendo el
  * índice del buscador ⌘K: allí están TODAS las rutas.
  */
-export function menuVisibleDe(rol: Rol, permisos?: ReadonlySet<Permiso>): AreaNav[] {
+export function menuVisibleDe(rol: Rol, permisos?: ReadonlySet<Permiso>, ocultas?: ReadonlySet<string>): AreaNav[] {
   const puede = (permiso: Permiso) => (permisos ? permisos.has(permiso) : tienePermiso(rol, permiso));
-  const modulos = modulosVisibles(rol, { acceso: accesoDeHref, puede });
+  const modulos = modulosVisibles(rol, { acceso: accesoDeHref, puede, ocultas });
   const aItem = (m: (typeof modulos)[number]): ItemNav => ({
     etiqueta: `m.${m.etiqueta}`,
     href: m.href,
@@ -1243,7 +1243,7 @@ export function esRutaActiva(ruta: string, href: string): boolean {
 /**
  * Área a la que pertenece la ruta actual, para que el raíl marque la suya al
  * entrar por URL directa. Gana la coincidencia más específica: sin ordenar por
- * longitud, `/academico/materias` casaría con cualquier entrada que empiece
+ * longitud, `/academico/global-effect-360/materias` casaría con cualquier entrada que empiece
  * por `/academico`.
  */
 export function areaDeRuta(rol: Rol, ruta: string): AreaNav | null {

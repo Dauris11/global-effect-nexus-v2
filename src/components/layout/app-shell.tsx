@@ -39,6 +39,7 @@ export function AppShell({
   sinLeer,
   permisos,
   insignias,
+  rutasOcultas,
   cerrarSesion,
   children,
 }: {
@@ -61,6 +62,8 @@ export function AppShell({
   permisos: readonly Permiso[];
   /** Números de los distintivos del menú (vencidos de Inicio, solicitudes que me tocan). */
   insignias?: { vencidos?: number; solicitudes?: number };
+  /** Rutas del menú que hoy no aplican (p. ej. la prematrícula fuera de su ventana). */
+  rutasOcultas?: readonly string[];
   /** Server Action; cierra la sesión de Supabase y redirige al login. */
   cerrarSesion: () => Promise<void>;
   children: React.ReactNode;
@@ -82,7 +85,7 @@ export function AppShell({
   }
 
   return (
-    <ProveedorPermisos permisos={permisos} rol={rol}>
+    <ProveedorPermisos permisos={permisos} rol={rol} ocultas={rutasOcultas}>
       <Navegacion />
       {/* Dos columnas: la barra y el resto. El contenido lleva `min-w-0` porque sin
         él una tabla ancha o un titular largo estiran la columna y empujan la

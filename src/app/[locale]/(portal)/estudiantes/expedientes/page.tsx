@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronLeft, ChevronRight, HeartHandshake, Users } from "lucide-react";
+import { Building2, ChevronLeft, ChevronRight, HeartHandshake, ScanSearch, Users } from "lucide-react";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
@@ -79,6 +79,7 @@ export default async function PaginaExpedientes({
   const t = await getTranslations({ locale, namespace: "records" });
   const te = await getTranslations({ locale, namespace: "export" });
   const tr = await getTranslations({ locale, namespace: "risk" });
+  const tNav = await getTranslations({ locale, namespace: "nav" });
 
   const filtros = {
     busqueda: consulta.busqueda,
@@ -135,7 +136,21 @@ export default async function PaginaExpedientes({
                 { tipo: "riesgo", etiqueta: te("docs.riesgo") },
               ]}
             />
-            <MenuMasAcciones acciones={[{ etiqueta: tr("title"), icono: <HeartHandshake />, href: "/estudiantes/en-riesgo" }]} />
+            {/* Lo académico de los mismos estudiantes vive en Académico: acceso directo en los dos sentidos. */}
+            {puedeEscribir && (
+              <Button asChild variant="outline">
+                <Link href="/academico/calificaciones">
+                  <ScanSearch className="size-4" />
+                  {tNav("uploadGrades")}
+                </Link>
+              </Button>
+            )}
+            <MenuMasAcciones
+              acciones={[
+                { etiqueta: tr("title"), icono: <HeartHandshake />, href: "/estudiantes/en-riesgo" },
+                { etiqueta: tNav("tab.universities"), icono: <Building2 />, href: "/academico/universidades" },
+              ]}
+            />
           </>
         }
       />

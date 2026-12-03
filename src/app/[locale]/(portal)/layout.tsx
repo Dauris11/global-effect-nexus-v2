@@ -64,9 +64,13 @@ export default async function LayoutPortal({
 
   // Mostrar aviso de prematrícula a todo rol estudiante (incluido «Ver como»).
   let aviso: { texto: string; href: string } | null = null;
+  const rutasOcultas: string[] = [];
 
   if (usuario.rol === "estudiante") {
     const ventana = await ventanaVigente();
+
+    // La pestaña Prematrícula solo existe mientras la ventana está ABIERTA (pedido de la Fundación).
+    if (!ventana?.abierta) rutasOcultas.push("/portal/estudiante/prematricula");
 
     if (ventana) {
       const t = await getTranslations("global360");
@@ -125,6 +129,7 @@ export default async function LayoutPortal({
         sinLeer={avisos[0]?.sin_leer ?? 0}
         permisos={usuario.permisos}
         insignias={{ vencidos: vencidas, solicitudes: porAtender }}
+        rutasOcultas={rutasOcultas}
         cerrarSesion={cerrarSesion}
       >
         {children}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { usePermisos, useRol } from "@/components/layout/proveedor-permisos";
+import { usePermisos, useRol, useRutasOcultas } from "@/components/layout/proveedor-permisos";
 import { usePathname } from "@/i18n/navigation";
 import { accesoDeHref } from "@/lib/nav";
 import { pestanaActiva } from "@/lib/nav-modulos";
@@ -24,6 +24,7 @@ export function Navegacion() {
   const ruta = usePathname();
   const rol = useRol();
   const permisos = usePermisos();
+  const ocultas = useRutasOcultas();
   const anterior = useRef(ruta);
   const [navegando, setNavegando] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -35,7 +36,7 @@ export function Navegacion() {
       if (!rol) return null;
 
       const puede = (p: Permiso) => (permisos ? permisos.has(p) : tienePermiso(rol, p));
-      const activa = pestanaActiva(rol, r, { acceso: accesoDeHref, puede });
+      const activa = pestanaActiva(rol, r, { acceso: accesoDeHref, puede, ocultas });
 
       // Solo las pantallas de primer nivel del módulo son «hermanas»: un detalle no.
       return activa?.exacta ? activa.modulo.etiqueta : null;
@@ -48,7 +49,7 @@ export function Navegacion() {
     if (!hermanas) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     // La ruta cambió: la navegación terminó.
     setNavegando(false);
-  }, [ruta, rol, permisos]);
+  }, [ruta, rol, permisos, ocultas]);
 
   // Empieza al hacer clic en un enlace interno que cambia de ruta.
   useEffect(() => {
