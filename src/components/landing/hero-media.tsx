@@ -13,7 +13,10 @@ import { Button } from "@/components/ui/button";
  *     se ve es la imagen del servidor.
  *  2. En cualquier otro caso, también en el móvil (la Fundación quiere el video en la portada): los
  *     `src` se asignan DESPUÉS de `requestIdleCallback`, para que la imagen (el LCP) pinte primero.
- *     El tramo pesa 3,6 MB en MP4 y no lleva audio.
+ *     Son 13 s de tomas limpias del promocional (sin entrevistas ni rótulos, que en pantalla
+ *     completa salían cortados), a 720p como el original y sin audio.
+ *  En pantallas anchas se ancla a la izquierda y arriba: lo que sobra al cubrir se recorta por la
+ *  esquina inferior derecha, donde el original trae la marca de agua (retocada con `delogo`).
  *  3. Se pausa solo cuando el hero sale de la pantalla o la pestaña se oculta: gasta CPU en vano.
  *  4. El botón de pausa es de la persona: si lo pulsa, el scroll no lo reanuda.
  */
@@ -127,7 +130,7 @@ export function HeroMedia({
         data-listo={listo}
         onCanPlay={() => setListo(true)}
         // -z-20 como la imagen y después de ella en el DOM: queda sobre la foto y bajo el velo (-z-10).
-        className="hero-video absolute inset-0 -z-20 size-full object-cover"
+        className="hero-video absolute inset-0 -z-20 size-full object-cover object-center lg:object-[0%_15%]"
       >
         {/* WebM primero: pesa menos y decodifica bien en Chrome y Firefox; el MP4 es para Safari. */}
         <source src={webm} type="video/webm" />

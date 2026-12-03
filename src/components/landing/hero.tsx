@@ -70,7 +70,7 @@ export async function Hero({ idioma }: { idioma: "es" | "en" }) {
         <picture>
           <source media="(min-width: 1024px)" srcSet="/media/landing/hero-desktop-poster.avif" type="image/avif" />
           <source media="(min-width: 1024px)" srcSet="/media/landing/hero-desktop-poster.jpg" type="image/jpeg" />
-          <img {...movil} alt={movil.alt} className="absolute inset-0 -z-20 size-full object-cover" />
+          <img {...movil} alt={movil.alt} className="absolute inset-0 -z-20 size-full object-cover object-center lg:object-[0%_15%]" />
         </picture>
 
         <HeroMedia
