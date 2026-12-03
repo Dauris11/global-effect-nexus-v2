@@ -73,14 +73,16 @@ export function ListaSolicitudes({
             columna Solicitud (izquierda) y las acciones (derecha) quedan fijas. `table-fixed` +
             `colgroup` dan anchos definidos y la columna Solicitud, sin ancho, absorbe el sobrante,
             así que no queda hueco a la derecha. */}
-        <table className="w-full min-w-[960px] table-fixed text-sm">
+        <table className="w-full min-w-[1080px] table-fixed text-sm">
           <colgroup>
             <col />
-            <col className="w-[150px]" />
+            {/* Estado: cabe «Pendiente de dirección» + el escudo sin montarse sobre el solicitante. */}
+            <col className="w-[215px]" />
             {mostrarSolicitante && <col className="w-[180px]" />}
             <col className="w-[110px]" />
             <col className="w-[110px]" />
-            <col className="w-[190px]" />
+            {/* Acciones: la positiva con texto y Rechazar como icono (con nombre accesible): nunca se corta. */}
+            <col className="w-[180px]" />
           </colgroup>
           <thead className="text-meta border-b border-linea text-left">
             <tr>
@@ -123,8 +125,8 @@ export function ListaSolicitudes({
                       </span>
                     </button>
                   </td>
-                  <td className="px-4 py-1.5">
-                    <span className="inline-flex items-center gap-1.5">
+                  <td className="overflow-hidden px-4 py-1.5">
+                    <span className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap">
                       <StatusBadge status={fila.estado} />
                       {fila.requiere_direccion && (
                         <ShieldCheck aria-label={t("needsDirection")} className="size-4 text-tinta-3" />
@@ -154,13 +156,14 @@ export function ListaSolicitudes({
                     {puedeRechazar && (
                       <Button
                         type="button"
-                        size="sm"
+                        size="icon-sm"
                         variant="ghost"
                         className="text-(--btn-danger-fg)"
+                        aria-label={`${t("step.action.rechazar")} · ${fila.titulo}`}
+                        title={t("step.action.rechazar")}
                         onClick={() => setConfirmando({ id: fila.id, accion: "rechazar" })}
                       >
                         <X />
-                        {t("step.action.rechazar")}
                       </Button>
                     )}
                   </CeldaAcciones>
