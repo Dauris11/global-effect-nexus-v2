@@ -92,6 +92,15 @@ try {
   const conNota = (await materiasEnCursoConTareas(est.id)).find((m) => m.clase.id === materia.id);
   assert.equal(conNota?.notaDocente, 91);
 
+  // Mientras se cursa, esa nota es provisional y el historial no la cuenta; al decidirla, sí.
+  const provisional = unirHistorial({
+    record: null,
+    legado: [],
+    historial360: await historial360DelEstudiante(est.id),
+  });
+  assert.equal(provisional.flatMap((p) => p.materias).find((m) => m.origen === "g360")?.nota, null);
+  await consultarUna(`UPDATE inscripcion_360 SET estado = 'aprobada' WHERE estudiante_id = $1`, [est.id]);
+
   // 2) Historial unido del estudiante: el período junta la carrera y 360.
   const [record, legado, h360] = await Promise.all([
     recordNativoDelEstudiante(est.id),

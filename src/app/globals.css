@@ -637,6 +637,12 @@
     visibility: visible;
   }
 
+  /* Migas y pestañas del módulo van dentro del encabezado de la página: en papel sobran. */
+  .hoja-imprimible nav,
+  .hoja-imprimible [role="tablist"] {
+    display: none !important;
+  }
+
   .hoja-imprimible {
     position: absolute;
     inset: 0 auto auto 0;

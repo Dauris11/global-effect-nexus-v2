@@ -85,15 +85,16 @@ export default async function PaginaCalificaciones({
     <div className="space-y-8">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <StatCard variant="centrada" valor={indice === null ? "—" : indice.toFixed(2)} etiqueta={`${t("gradesPage.gpaShort")} ${t("gpaScale")}`} />
-        <StatCard variant="centrada" valor={general.promedio === null ? "—" : general.promedio.toFixed(1)} etiqueta={t("stats.average")} />
-        <StatCard variant="centrada" valor={String(general.materias)} etiqueta={th("history.totalSubjects")} />
-        <StatCard variant="centrada" valor={String(general.aprobadas)} etiqueta={t("stats.passed")} />
+        {/* Carrera y 360 con promedio propio cada uno: son programas distintos y no se mezclan. */}
+        <StatCard variant="centrada" valor={general.promedioCarrera === null ? "—" : general.promedioCarrera.toFixed(1)} etiqueta={t("stats.average")} />
+        <StatCard variant="centrada" valor={general.promedio360 === null ? "—" : general.promedio360.toFixed(1)} etiqueta={t("gradesPage.average360")} />
+        <StatCard variant="centrada" valor={`${general.aprobadas}/${general.materias}`} etiqueta={t("stats.passed")} />
       </div>
 
       <NextIntlClientProvider messages={mensajes}>
         <GraficoEvolucionCalificaciones
           periodos={periodos
-            .map((p) => ({ nombre: p.clave, promedio: resumenDePeriodo(p.materias).promedio, materias: p.materias.length }))
+            .map((p) => ({ nombre: p.clave, promedio: resumenDePeriodo(p.materias).promedioCarrera, materias: p.materias.filter((m) => m.origen === "universidad").length }))
             .filter((p): p is { nombre: string; promedio: number; materias: number } => p.promedio !== null)}
         />
       </NextIntlClientProvider>

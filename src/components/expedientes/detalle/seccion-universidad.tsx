@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { BookOpen, CheckCircle2, ChevronRight, ClipboardPen, FileUp, Pencil, Search, XCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -78,6 +79,20 @@ export function SeccionUniversidad({
   const [abierto, setAbierto] = useState(abiertoInicial);
   const th = useTranslations("historialNotas");
   const [modalCalif, setModalCalif] = useState(calificarInicial);
+  const router = useRouter();
+  const ruta = usePathname();
+
+  // El botón de arriba de la pestaña lleva a `?seccion=calificar`. Si la pestaña ya estaba
+  // montada, `useState` no vuelve a leer la prop: se abre aquí, y la URL vuelve a
+  // `?seccion=academic` para que el siguiente clic cambie la URL y abra otra vez.
+  useEffect(() => {
+    if (!calificarInicial) return;
+    setAbierto(true);
+    setModalCalif(true);
+    router.replace(`${ruta}?seccion=academic`, { scroll: false });
+    // Solo debe reaccionar a la llegada de la petición, no a cada cambio de ruta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [calificarInicial]);
   const [codigoCalif, setCodigoCalif] = useState("");
   const [modalArchivos, setModalArchivos] = useState(false);
 

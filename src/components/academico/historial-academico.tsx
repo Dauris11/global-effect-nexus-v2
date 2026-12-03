@@ -31,7 +31,8 @@ export function HistorialAcademico({ periodos }: { periodos: readonly PeriodoDel
                 <Badge variant="neutra">{t("history.subjects", { count: r.materias })}</Badge>
                 <Badge variant="neutra">{t("history.passed", { count: r.aprobadas })}</Badge>
                 {p.indice !== null && <Badge variant="marca">{t("history.termIndex", { value: p.indice.toFixed(2) })}</Badge>}
-                {r.promedio !== null && <Badge variant="neutra">{t("history.average", { value: r.promedio.toFixed(1) })}</Badge>}
+                {r.promedioCarrera !== null && <Badge variant="neutra">{t("history.average", { value: r.promedioCarrera.toFixed(1) })}</Badge>}
+                {r.promedio360 !== null && <Badge variant="neutra">{t("history.average360", { value: r.promedio360.toFixed(1) })}</Badge>}
               </div>
             </header>
 

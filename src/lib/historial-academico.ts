@@ -117,7 +117,10 @@ export function unirHistorial({
 
   for (const p of historial360.periodos) {
     for (const m of p.materias) {
-      grupo(p.nombre).materias.push({ id: m.id, origen: "g360", codigo: null, nombre: m.materia, creditos: null, nota: m.nota, letra: null, estado: m.estado });
+      // Una nota de 360 mientras se cursa es provisional: en el historial solo cuenta la decidida.
+      const decidida = m.estado === "aprobada" || m.estado === "reprobada";
+
+      grupo(p.nombre).materias.push({ id: m.id, origen: "g360", codigo: null, nombre: m.materia, creditos: null, nota: decidida ? m.nota : null, letra: null, estado: m.estado });
     }
   }
 
@@ -135,13 +138,21 @@ export function periodoDeDia(dia: string): { anio: number; ronda: number } {
   return { anio: Number(dia.slice(0, 4)), ronda: mes <= 4 ? 1 : mes <= 8 ? 2 : 3 };
 }
 
-/** Cifras de un período para la cabecera de su tarjeta: créditos aprobados y promedio sobre 100. */
-export function resumenDePeriodo(materias: readonly MateriaDelHistorial[]) {
+const promedioDe = (materias: readonly MateriaDelHistorial[]) => {
   const conNota = materias.filter((m) => m.nota !== null);
 
+  return conNota.length === 0 ? null : conNota.reduce((s, m) => s + (m.nota ?? 0), 0) / conNota.length;
+};
+
+/**
+ * Cifras de un período (o de todo el historial). El promedio va POR PROGRAMA: 360
+ * tiene su propio promedio y no se mezcla con la carrera (ver `historial-360.ts`).
+ */
+export function resumenDePeriodo(materias: readonly MateriaDelHistorial[]) {
   return {
     materias: materias.length,
     aprobadas: materias.filter((m) => m.estado === "aprobada").length,
-    promedio: conNota.length === 0 ? null : conNota.reduce((s, m) => s + (m.nota ?? 0), 0) / conNota.length,
+    promedioCarrera: promedioDe(materias.filter((m) => m.origen === "universidad")),
+    promedio360: promedioDe(materias.filter((m) => m.origen === "g360")),
   };
 }

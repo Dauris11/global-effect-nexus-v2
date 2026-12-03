@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
@@ -10,7 +10,6 @@ import { EmptyState } from "@/components/app/empty-state";
 import { FilterBar } from "@/components/app/filter-bar";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
-import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { diaEnRD, fechaLarga } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -82,12 +81,8 @@ export default async function PaginaNotasDelPeriodo({
 
   return (
     <PageContainer className="hoja-imprimible space-y-6">
-      <Link href="/academico/periodos" className="text-label inline-flex items-center gap-1 text-marca-700 hover:underline print:hidden">
-        <ChevronLeft className="size-4" aria-hidden />
-        {t("periods.back")}
-      </Link>
-
       <PageHeader
+        breadcrumb={[{ etiqueta: t("periods.back"), href: "/academico/periodos" }, { etiqueta: clave }]}
         title={t("periods.detailTitle", { period: clave })}
         subtitle={
           <>
