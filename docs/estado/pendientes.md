@@ -64,6 +64,28 @@ módulo) — esto es solo la cola de pendientes concretos.
   - **Tipos de nómina:** configuración persistente de `Normal` (activo + frecuencia mensual/quincenal) y `Pascual` (activo + mes de pago + día límite de pago) vía `guardarTiposNominaAction`.
   - Los códigos de transacción contables (`NOM_*`) permanecen en Configuración de contabilidad (no se duplican aquí).
 
+## Notas GE del 3 dic 2026 (cola por hacer)
+
+Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan una decisión suya.
+
+- [ ] **Habitudes, profesor:** Visitas con el reclutamiento dentro; formulario guiado con los mismos campos del expediente (es su borrador). Evidencias: horario semanal por liceo (días, horas y periodos sin clase) para saber si está en el liceo y subir evidencia por clase.
+- [ ] **Habitudes, director:** ver evidencias, dónde está cada profesor y su horario; revisar expedientes de reclutados (rediseño para pasar a entrevistas y luego a la Academia); Liceos con ubicación exacta en el mapa y asignación de profesores; quitar los dashboards actuales de Liceos.
+- [ ] **Materiales por rol:** quitar el Hub y fundirlo en Materiales, clasificado por rol (Habitudes no ve los libros de la Academia). Programas: hoy solo se listan; convertirlos en proyecto o actividad anual (Academia, Reyes).
+- [ ] **Estudiante:** recordatorio de reuniones y servicio mensual con fechas de administración; subir evidencia del servicio (aprobación con vista previa); clases 360 seleccionables; prematrícula solo si hay una activa; clases y sus tareas; calificaciones por tarea, total y final por materia y periodo, con histórico (también en el expediente); «Mi beca» → Transporte y Comida en el menú.
+- [ ] **Comida (?):** inscripción hasta la hora de cierre configurable (8:30); después lista de espera sin garantía; quitarse de la lista sale tachado en la impresión; la cifra para cocina es la del cierre.
+- [ ] **Docente:** materias asignadas, lista de estudiantes con tareas faltantes y ausencias.
+- [ ] **Reuniones:** visibles en todo el sistema; para clases solo se habilitan en el horario programado; para el personal, reuniones directivas libres. Zonas horarias RD y EE. UU.
+- [ ] **Servicios mensuales (Operaciones):** aprobar evidencias; lista de activos por grupo (10 grupos) con check, excusa; asistencia a la reunión mensual por tablet o con QR de un solo uso por evento (?).
+- [ ] **Expediente:** iconos en sus pestañas; poner la calificación de un periodo desde el expediente; carga masiva de calificaciones por universidad desde Estudiantes; mejorar filtros (universidad); accesos rápidos entre Académico y Estudiantes.
+- [ ] **Académico:** Prematrícula y Materias dentro de Global Effect 360; Periodos con histórico universitario y técnico, imprimible.
+- [ ] **Foto de perfil junto al nombre** en todo lugar donde aparezca un usuario (tareas, solicitudes, aprobaciones…).
+- [ ] **Línea de tiempo:** vista Día vertical como Google Calendar (horas arriba-abajo); Tablero también como lista por estado.
+- [ ] **Reportes:** cambiar los gráficos antiguos al estándar y reunir todos los reportes por permiso.
+- [ ] **Configuración › Personal → Usuarios:** incluir externos (cursos técnicos y 360), estados activo/suspendido/sin uso, roles y permisos; revisar el reparto de permisos.
+- [ ] **Elly AI:** base de conocimiento de producción por rol (quitar la de prueba) y acciones con todos los permisos del usuario que pide.
+- [ ] **Móvil como app nativa:** auditoría módulo por módulo y formulario por formulario.
+- [ ] **Layout (?):** adaptar la distribución a la referencia «urban» que mencionó el usuario.
+
 ## URLs alineadas con el nombre de su módulo (3 dic 2026)
 
 - [x] **Cada URL lleva el nombre de su módulo y submódulo** (lo empezó Antigravity y quedó a medias por cuota; se terminó aquí): `/estudiantes/{expedientes,en-riesgo,becas}`, `/academico/{calificaciones,global-effect-360}`, `/patrocinadores/{lista,cartas}`, `/solicitudes`, `/proyectos/{tablero,linea-de-tiempo,mis-tareas}`, `/operaciones/{inventario,servicios-mensuales,comida,transporte,rendiciones}`, `/habitudes/{programas,materiales,hub,visitas/registrar}`, `/contabilidad/{estados-financieros,registro-de-actividad}`, `/calendario/reuniones`, `/configuracion/{anuncios,contabilidad,herramientas-tecnicas}`, `/portal/profesor/por-calificar`, `/portal/chofer/gastos`.
