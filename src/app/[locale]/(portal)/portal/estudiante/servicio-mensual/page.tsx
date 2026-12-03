@@ -1,0 +1,141 @@
+import type { Metadata } from "next";
+import { CalendarDays, FileText, HeartHandshake } from "lucide-react";
+import { NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
+
+import { PageHeader } from "@/components/app/page-header";
+import { StatusBadge } from "@/components/app/status-badge";
+import { FilaBeca } from "@/components/estudiante/beca/fila-beca";
+import { SubirEvidencia } from "@/components/estudiante/servicio/subir-evidencia";
+import { Card } from "@/components/ui/card";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { requerirRol } from "@/lib/auth";
+import { fechaCorta } from "@/lib/fechas";
+import { horaCorta } from "@/lib/parametros";
+import { esImagen } from "@/lib/servicio-mensual";
+import { evidenciasDelEstudiante, fechasDelMes, mesEnCurso } from "@/server/bienestar/evidencias";
+import { condicionEnLaFundacion, estudianteDeUsuario } from "@/server/estudiantes/portal";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "servicioMensual" });
+
+  return { title: t("title") };
+}
+
+/**
+ * Servicio mensual del estudiante: las fechas que fijó administración (reunión y
+ * límite del servicio), cómo va su mes, el formulario para subir la evidencia y
+ * la historia de lo que ya subió con su estado y, si se la rechazaron, el motivo.
+ *
+ * Sustituye a «Mi beca», que no le mostraba nada que pudiera hacer.
+ */
+export default async function PaginaServicioMensual({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const idioma = locale === "en" ? "en" : "es";
+  const usuario = await requerirRol(["estudiante"]);
+  const estudiante = await estudianteDeUsuario(usuario.id);
+  const mes = await mesEnCurso();
+
+  const [t, tEstados, fechas, condicion, evidencias, mensajes] = await Promise.all([
+    getTranslations({ locale, namespace: "servicioMensual" }),
+    getTranslations({ locale, namespace: "estados" }),
+    fechasDelMes(mes),
+    condicionEnLaFundacion(estudiante.id, 1),
+    evidenciasDelEstudiante(estudiante.id),
+    mensajesCliente(["servicioMensual"]),
+  ]);
+
+  const delMes = condicion.find((c) => c.mes === mes);
+  const delMesEvidencias = evidencias.filter((e) => e.mes === mes);
+  const ultima = delMesEvidencias[0];
+  // Aprobado en la planilla (a mano o por evidencia) manda sobre el estado de la última evidencia.
+  const estadoServicio = delMes?.hizo_servicio ? "cumplio" : (ultima?.estado ?? "pendiente");
+  const estadoReunion = delMes?.asistio_reunion ? "cumplio" : fechas?.reunion_fecha ? "programada" : "pendiente";
+
+  const cuandoReunion = fechas?.reunion_fecha
+    ? [fechaCorta(fechas.reunion_fecha, idioma), fechas.reunion_hora && horaCorta(fechas.reunion_hora, idioma), fechas.reunion_lugar]
+        .filter(Boolean)
+        .join(" · ")
+    : t("sinFijar");
+
+  return (
+    <div className="animate-entrada space-y-6">
+      <PageHeader title={t("title")} />
+
+      <div className="space-y-3">
+        <FilaBeca
+          icono={HeartHandshake}
+          titulo={t("servicioTitulo")}
+          detalle={`${t("limite")}: ${fechas?.servicio_limite ? fechaCorta(fechas.servicio_limite, idioma) : t("sinFijar")}`}
+          estado={estadoServicio}
+          etiquetaEstado={tEstados(estadoServicio)}
+        />
+        <FilaBeca
+          icono={CalendarDays}
+          titulo={t("reunionTitulo")}
+          detalle={`${t("reunion")}: ${cuandoReunion}`}
+          estado={estadoReunion}
+          etiquetaEstado={tEstados(estadoReunion)}
+        />
+      </div>
+
+      {delMes?.hizo_servicio ? (
+        <p className="text-label text-tinta-2">{t("yaAprobado")}</p>
+      ) : (
+        <NextIntlClientProvider messages={mensajes}>
+          <SubirEvidencia />
+        </NextIntlClientProvider>
+      )}
+
+      <section aria-labelledby="historial-titulo" className="space-y-3">
+        <h2 id="historial-titulo" className="text-section font-semibold">
+          {t("historial")}
+        </h2>
+
+        {evidencias.length === 0 ? (
+          <p className="text-meta">{t("sinEvidencias")}</p>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {evidencias.map((e) => (
+              <li key={e.id}>
+                <Card className="flex gap-3 overflow-hidden p-3">
+                  {e.url && esImagen(e.archivo_tipo) ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- enlace firmado y con caducidad, no optimizable
+                    <img src={e.url} alt="" className="size-20 shrink-0 rounded-control object-cover" />
+                  ) : (
+                    <span className="flex size-20 shrink-0 items-center justify-center rounded-control bg-muted text-tinta-2">
+                      <FileText aria-hidden className="size-6" />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-meta">{e.mes}</span>
+                      <StatusBadge status={e.estado} label={tEstados(e.estado)} />
+                    </div>
+                    {e.descripcion && <p className="line-clamp-2 text-label text-tinta">{e.descripcion}</p>}
+                    {e.estado === "rechazada" && e.motivo && (
+                      <p className="text-meta">
+                        {t("motivo")}: {e.motivo}
+                      </p>
+                    )}
+                    {e.url && (
+                      <a
+                        href={e.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-label inline-flex min-h-9 items-center font-semibold text-marca-700 underline-offset-4 hover:underline"
+                      >
+                        {t("verArchivo")}
+                      </a>
+                    )}
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

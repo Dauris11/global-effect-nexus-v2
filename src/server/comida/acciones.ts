@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 
+import { requerirRol } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
 import { SQL_HORA_RD, SQL_HOY_RD } from "@/lib/fecha-rd";
 import { aMinutos } from "@/lib/parametros";
+import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { parametros } from "@/server/parametros/consultas";
 
 /**
@@ -29,6 +31,33 @@ export async function inscribirseAComida(
     .trim()
     .replace(/\s+/g, " ");
 
+  return inscribir(nombre);
+}
+
+/**
+ * Inscripción desde el portal del estudiante.
+ *
+ * El nombre sale del expediente de la sesión, NUNCA del formulario: así nadie
+ * apunta a otro desde su cuenta, y como es el mismo `nombre` de la puerta pública,
+ * la restricción `UNIQUE (nombre, fecha)` sigue evitando el doble plato si además
+ * se apuntó por `/comida`.
+ */
+export async function inscribirmeAComida(
+  _previo: EstadoComida,
+  _datos: FormData,
+): Promise<EstadoComida> {
+  void _datos;
+  const usuario = await requerirRol(["estudiante"]);
+  const estudiante = await estudianteDeUsuario(usuario.id);
+  const resultado = await inscribir(estudiante.nombre.trim().replace(/\s+/g, " "));
+
+  if (resultado.estado === "ok") revalidatePath("/[locale]/portal/estudiante/comida", "page");
+
+  return resultado;
+}
+
+/** Las reglas de la inscripción, las mismas para la puerta pública y para el portal. */
+async function inscribir(nombre: string): Promise<EstadoComida> {
   // Un nombre de una letra no identifica a nadie a la hora de servir.
   if (nombre.length < 3) return { estado: "invalido" };
 

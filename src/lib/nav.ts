@@ -548,8 +548,8 @@ const MENU_ADMINISTRACION: AreaNav[] = [
 //
 // Ocho entradas como máximo (docs/ux-rules.md §13). Lo que se fundió: Aula
 // virtual y Global Effect 360 son «Mis clases» y «Tareas»; Prematrícula se abre
-// desde «Mis clases»; Comida, Transporte y Reuniones se abren desde «Mi beca» y
-// el calendario. Siguen existiendo sus rutas.
+// desde «Mis clases» y Reuniones desde el calendario. «Mi beca» se retiró (dic 2026):
+// Comida, Transporte y Servicio mensual tienen entrada propia, como pidió la Fundación.
 const MENU_ESTUDIANTE: AreaNav[] = [
   {
     clave: "panel",
@@ -612,11 +612,14 @@ const MENU_ESTUDIANTE: AreaNav[] = [
             icono: CalendarDays,
             universal: true,
           },
-          // Índice, servicio, reunión, comida y transporte: todo lo que decide
-          // si conserva la beca y lo que usa a diario.
+          // Comida y transporte, lo que usa a diario, cada uno por su lado (regla 16).
+          // El transporte se ve aunque su zona no lo use: la pantalla lo explica.
+          { etiqueta: "meals", href: "/portal/estudiante/comida", icono: Utensils, universal: true },
+          { etiqueta: "transport", href: "/portal/estudiante/transporte", icono: Bus, universal: true },
+          // Servicio y reunión del mes: lo que decide si conserva la beca, con su evidencia.
           {
-            etiqueta: "myScholarship",
-            href: "/portal/estudiante/beca",
+            etiqueta: "monthlyService",
+            href: "/portal/estudiante/servicio-mensual",
             icono: HeartHandshake,
             universal: true,
           },
@@ -636,14 +639,6 @@ const MENU_ESTUDIANTE: AreaNav[] = [
             href: "/calendario/reuniones",
             icono: Users,
             permiso: "reuniones.leer",
-            soloBusqueda: true,
-          },
-          { etiqueta: "meals", href: "/comida", icono: Utensils, universal: true, soloBusqueda: true },
-          {
-            etiqueta: "transport",
-            href: "/portal/estudiante/transporte",
-            icono: Bus,
-            universal: true,
             soloBusqueda: true,
           },
           {
@@ -1352,10 +1347,10 @@ const ETIQUETA_CORTA: Record<string, string> = {
 };
 
 /**
- * Estudiante: Inicio · Clases · Tareas · Más (cuatro, sin botón central: el
- * estudiante viene a ver qué entregar, entregarlo y ver sus notas).
+ * Estudiante: Inicio · Clases · Tareas · Comida · Más (sin botón central: el
+ * estudiante viene a ver qué entregar, entregarlo, ver sus notas y apuntarse al almuerzo).
  *
- * «Más» abre el menú completo, donde están Calificaciones, Mi beca, Calendario,
+ * «Más» abre el menú completo, donde están Calificaciones, Transporte, Servicio mensual, Calendario,
  * Solicitudes y el chat. El perfil sigue en el menú del avatar de la barra de
  * arriba.
  */
@@ -1383,6 +1378,8 @@ export function pestanasMoviles(
       "/inicio",
       "/portal/estudiante/clases",
       "/portal/estudiante/tareas",
+      // La comida se pide cada mañana antes del cierre: a un toque, no dentro de «Más».
+      "/portal/estudiante/comida",
     ];
 
     return [

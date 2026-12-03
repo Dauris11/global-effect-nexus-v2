@@ -158,6 +158,8 @@ const nextConfig = {
       ["/configuracion/landing", "/configuracion/anuncios"],
       ["/dev", "/configuracion/herramientas-tecnicas"],
       ["/portal/profesor/entregas", "/portal/profesor/por-calificar"],
+      // «Mi beca» se retiró: lo que tenía de servicio y reunión vive ahora en Servicio mensual.
+      ["/portal/estudiante/beca", "/portal/estudiante/servicio-mensual"],
     ].flatMap(([origen, destino]) => [
       { source: origen, destination: destino, permanent: true },
       { source: `/en${origen}`, destination: `/en${destino}`, permanent: true },

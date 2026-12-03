@@ -240,12 +240,14 @@ export const MODULOS: Record<string, ModuloNav> = {
     pestanas: [p("classes", "/portal/estudiante/clases"), p("tasks", "/portal/estudiante/tareas"), p("prematricula", "/portal/estudiante/prematricula")],
   },
   calificaciones: { id: "calificaciones", etiqueta: "grades", icono: Star, pestanas: [p("grades", "/portal/estudiante/calificaciones")] },
-  miBeca: {
-    id: "miBeca",
-    etiqueta: "myScholarship",
+  // «Mi beca» ya no existe: no le mostraba nada que pudiera hacer. Comida y transporte van separados (regla 16).
+  comidaEst: { id: "comidaEst", etiqueta: "meals", icono: Utensils, pestanas: [p("meals", "/portal/estudiante/comida")] },
+  transporteEst: { id: "transporteEst", etiqueta: "transport", icono: Bus, pestanas: [p("transport", "/portal/estudiante/transporte")] },
+  servicioMensual: {
+    id: "servicioMensual",
+    etiqueta: "monthlyService",
     icono: HeartHandshake,
-    // «Comida» no es pestaña: `/comida` es la puerta pública, fuera del armazón del portal (sin menú), y un enlace ahí dejaría al estudiante sin navegación.
-    pestanas: [p("scholarshipTab", "/portal/estudiante/beca"), p("transport", "/portal/estudiante/transporte")],
+    pestanas: [p("monthlyService", "/portal/estudiante/servicio-mensual")],
   },
   solicitudesEst: { id: "solicitudesEst", etiqueta: "requests", icono: ClipboardList, pestanas: [p("requests", "/portal/estudiante/solicitudes")] },
   calendarioEst: { id: "calendarioEst", etiqueta: "calendar", icono: CalendarDays, pestanas: [p("calendar", "/portal/estudiante/calendario"), p("meetings", "/calendario/reuniones")] },
@@ -274,7 +276,7 @@ export const SIDEBAR_POR_ROL: Record<Rol, readonly string[]> = {
   admin: ["inicio", "estudiantes", "academico", "patrocinadores", "solicitudes", "proyectos", "operaciones", "habitudes", "calendario", "reportes", "configuracion"],
   contabilidad: ["inicio", "registrar", "bancosCajas", "porPagar", "pasaje", "nomina", "presupuesto", "reportesConta", "cierre", "configConta"],
   docente: ["inicio", "misClasesDocente", "porCalificar", "calendarioPrincipal", "solicitudes"],
-  estudiante: ["inicio", "misClases", "calificaciones", "miBeca", "solicitudesEst", "calendarioEst"],
+  estudiante: ["inicio", "misClases", "calificaciones", "comidaEst", "transporteEst", "servicioMensual", "solicitudesEst", "calendarioEst"],
   habitudes: ["inicio", "visitas", "reclutamiento", "recursos", "evidencias", "solicitudes", "calendarioPrincipal"],
   dir_habitudes: ["inicio", "visitas", "reclutamiento", "recursos", "evidencias", "liceos", "solicitudes", "calendarioPrincipal"],
   // «Inicio» también para el chofer: `/inicio` es la entrada única de todos los roles.
@@ -351,6 +353,7 @@ export const ICONO_DE_PESTANA: Record<string, LucideIcon> = {
   myTasks: CheckCircle2,
   inventory: Package,
   monthlyServices: HeartHandshake,
+  monthlyService: HeartHandshake,
   meals: Utensils,
   transport: Bus,
   activityLog: History,

@@ -1,0 +1,205 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { registrar } from "@/lib/auditoria";
+import { requerirRol, requerirUsuario } from "@/lib/auth";
+import { consultarUna } from "@/lib/db";
+import { usuarioTienePermiso } from "@/lib/rbac";
+import { MAXIMO_EVIDENCIA, MES_SERVICIO, TIPOS_EVIDENCIA } from "@/lib/servicio-mensual";
+import { borrarDocumento, subirEntrega } from "@/lib/supabase/almacen";
+import { revisarEvidenciaEnBase } from "@/server/bienestar/evidencias-nucleo";
+import { estudianteDeUsuario } from "@/server/estudiantes/portal";
+
+/**
+ * Escrituras del servicio mensual con evidencia.
+ *
+ * El estudiante sube una foto o PDF de su servicio; alguien con
+ * `operaciones.escribir` (el mismo permiso que marca la planilla) la aprueba o la
+ * rechaza con motivo. Aprobar marca `registro_servicio.hizo_servicio` y NADA más:
+ * la asistencia a la reunión es otra casilla y no se toca.
+ */
+
+export type EstadoAccionServicio = {
+  estado: "inicial" | "ok" | "no_permitido" | "sin_expediente" | "invalido" | "archivo" | "ya_revisada" | "error";
+};
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const EXTENSION: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+
+function refrescar() {
+  revalidatePath("/[locale]/portal/estudiante/servicio-mensual", "page");
+  revalidatePath("/[locale]/operaciones/servicios-mensuales", "page");
+  revalidatePath("/[locale]/inicio", "page");
+}
+
+/**
+ * El estudiante sube la evidencia de su servicio del MES EN CURSO.
+ *
+ * El mes no viene del formulario: lo decide la base con la hora de La Vega, así
+ * nadie sube en diciembre una evidencia «de octubre». El estudiante se resuelve
+ * de la sesión, nunca de un campo.
+ */
+export async function subirEvidenciaServicio(
+  _previo: EstadoAccionServicio,
+  datos: FormData,
+): Promise<EstadoAccionServicio> {
+  const usuario = await requerirRol(["estudiante"]);
+  const estudiante = await estudianteDeUsuario(usuario.id);
+
+  if (!estudiante.id) return { estado: "sin_expediente" };
+
+  const archivo = datos.get("archivo");
+  const descripcion = String(datos.get("descripcion") ?? "").trim().slice(0, 500) || null;
+
+  if (!(archivo instanceof File) || archivo.size === 0) return { estado: "archivo" };
+  if (archivo.size > MAXIMO_EVIDENCIA) return { estado: "archivo" };
+  if (!(TIPOS_EVIDENCIA as readonly string[]).includes(archivo.type)) return { estado: "archivo" };
+
+  const mes = await consultarUna<{ mes: string }>(
+    `SELECT to_char((now() AT TIME ZONE 'America/Santo_Domingo')::date, 'YYYY-MM') AS mes`,
+  );
+
+  if (!mes) return { estado: "error" };
+
+  // La ruta la arman ids y la hora, nunca el nombre que trae el archivo.
+  const ruta = `servicio/${estudiante.id}/${mes.mes}/${Date.now()}.${EXTENSION[archivo.type]}`;
+  const subida = await subirEntrega(ruta, archivo, archivo.type);
+
+  if (!subida.ok) return { estado: "error" };
+
+  try {
+    const fila = await consultarUna<{ id: string }>(
+      `INSERT INTO evidencia_servicio (estudiante_id, mes, archivo_ruta, archivo_tipo, descripcion)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id`,
+      [estudiante.id, mes.mes, ruta, archivo.type, descripcion],
+    );
+
+    await registrar({
+      usuarioId: usuario.id,
+      accion: "servicio.evidencia_subida",
+      entidad: "evidencia_servicio",
+      entidadId: fila?.id ?? null,
+      datos: { mes: mes.mes },
+    });
+  } catch (error) {
+    console.error("[servicio] no se pudo guardar la evidencia", error);
+    // Sin fila no hay quien la encuentre: el archivo sobraría en el bucket.
+    await borrarDocumento(ruta);
+    return { estado: "error" };
+  }
+
+  refrescar();
+
+  return { estado: "ok" };
+}
+
+/** Aprobar o rechazar una evidencia pendiente (el núcleo, en `evidencias-nucleo.ts`). */
+export async function revisarEvidenciaServicio(
+  _previo: EstadoAccionServicio,
+  datos: FormData,
+): Promise<EstadoAccionServicio> {
+  const usuario = await requerirUsuario();
+
+  if (!usuarioTienePermiso(usuario, "operaciones.escribir")) return { estado: "no_permitido" };
+
+  const id = String(datos.get("id") ?? "");
+  const decision = String(datos.get("decision") ?? "");
+  const motivo = String(datos.get("motivo") ?? "").trim().slice(0, 500);
+
+  if (!UUID.test(id) || (decision !== "aprobada" && decision !== "rechazada")) return { estado: "invalido" };
+  // El estudiante tiene que saber qué corregir.
+  if (decision === "rechazada" && !motivo) return { estado: "invalido" };
+
+  try {
+    const revisada = await revisarEvidenciaEnBase(id, decision, motivo || null, usuario.id);
+
+    if (!revisada) return { estado: "ya_revisada" };
+
+    await registrar({
+      usuarioId: usuario.id,
+      accion: `servicio.evidencia_${decision}`,
+      entidad: "evidencia_servicio",
+      entidadId: id,
+      datos: { mes: revisada.mes, estudianteId: revisada.estudiante_id, motivo: motivo || undefined },
+    });
+  } catch (error) {
+    console.error("[servicio] no se pudo revisar la evidencia", error);
+    return { estado: "error" };
+  }
+
+  refrescar();
+
+  return { estado: "ok" };
+}
+
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/**
+ * Administración fija la reunión del mes y el límite del servicio.
+ *
+ * Los campos vacíos se guardan como `NULL` («sin fijar»), no se rechazan: es
+ * normal conocer la fecha de la reunión antes que el lugar.
+ */
+export async function guardarFechasDelMes(
+  _previo: EstadoAccionServicio,
+  datos: FormData,
+): Promise<EstadoAccionServicio> {
+  const usuario = await requerirUsuario();
+
+  if (!usuarioTienePermiso(usuario, "operaciones.escribir")) return { estado: "no_permitido" };
+
+  const mes = String(datos.get("mes") ?? "");
+  const opcional = (campo: string, formato: RegExp) => {
+    const valor = String(datos.get(campo) ?? "").trim();
+
+    if (!valor) return null;
+
+    return formato.test(valor) ? valor : undefined;
+  };
+  const reunionFecha = opcional("reunion_fecha", FECHA);
+  const reunionHora = opcional("reunion_hora", HORA);
+  const servicioLimite = opcional("servicio_limite", FECHA);
+  const lugar = String(datos.get("reunion_lugar") ?? "").trim().slice(0, 200) || null;
+
+  if (!MES_SERVICIO.test(mes) || [reunionFecha, reunionHora, servicioLimite].includes(undefined)) {
+    return { estado: "invalido" };
+  }
+
+  try {
+    await consultarUna(
+      `INSERT INTO servicio_mensual_fecha
+              (mes, reunion_fecha, reunion_hora, reunion_lugar, servicio_limite, actualizado_por, actualizado_en)
+       VALUES ($1, $2, $3, $4, $5, $6, now())
+       ON CONFLICT (mes) DO UPDATE
+          SET reunion_fecha = EXCLUDED.reunion_fecha,
+              reunion_hora = EXCLUDED.reunion_hora,
+              reunion_lugar = EXCLUDED.reunion_lugar,
+              servicio_limite = EXCLUDED.servicio_limite,
+              actualizado_por = EXCLUDED.actualizado_por,
+              actualizado_en = now()`,
+      [mes, reunionFecha, reunionHora, lugar, servicioLimite, usuario.id],
+    );
+
+    await registrar({
+      usuarioId: usuario.id,
+      accion: "servicio.fechas_guardadas",
+      entidad: "servicio_mensual_fecha",
+      datos: { mes, reunionFecha, reunionHora, servicioLimite },
+    });
+  } catch (error) {
+    console.error("[servicio] no se pudieron guardar las fechas", error);
+    return { estado: "error" };
+  }
+
+  refrescar();
+
+  return { estado: "ok" };
+}

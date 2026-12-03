@@ -9,12 +9,15 @@ import { FilterBar } from "@/components/app/filter-bar";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { SelectorMes } from "@/components/app/selector-mes";
+import { EvidenciasPorRevisar } from "@/components/bienestar/evidencias-por-revisar";
+import { FechasDelMes } from "@/components/bienestar/fechas-del-mes";
 import { PlanillaServicios } from "@/components/bienestar/planilla-servicios";
 import { BotonImprimir } from "@/components/comida/boton-imprimir";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { planillaDelMes, ultimosDoceMeses } from "@/server/bienestar/consultas";
+import { evidenciasDelMes, fechasDelMes } from "@/server/bienestar/evidencias";
 
 /** `YYYY-MM`, el formato que guarda `registro_servicio.mes`. */
 const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -48,11 +51,18 @@ export default async function PaginaServiciosMensuales({
   const meses = await ultimosDoceMeses();
   const elegido = MES.test(mes ?? "") && meses.includes(mes!) ? mes! : (meses[0] ?? "");
 
-  const [t, filas, mensajes] = await Promise.all([
+  const [t, filas, mensajes, evidencias, fechas] = await Promise.all([
     getTranslations({ locale, namespace: "monthlyServices" }),
     planillaDelMes(elegido),
-    mensajesCliente(["monthlyServices", "comida", "estados"]),
+    mensajesCliente(["monthlyServices", "comida", "estados", "servicioMensual"]),
+    evidenciasDelMes(elegido),
+    fechasDelMes(elegido),
   ]);
+  // Solo las que esperan decisión, con el nombre que ya trae la planilla.
+  const nombres = Object.fromEntries(filas.map((f) => [f.estudiante_id, f.nombre]));
+  const porRevisar = Object.values(evidencias)
+    .filter((e) => e.estado === "pendiente")
+    .map((e) => ({ ...e, nombre: nombres[e.estudiante_id] ?? "—" }));
 
   // «Incumplen»: falta el servicio, la reunión o la carta al patrocinador.
   const incumple = (f: (typeof filas)[number]) =>
@@ -71,12 +81,19 @@ export default async function PaginaServiciosMensuales({
               <SelectorMes meses={meses} valor={elegido} etiqueta={t("month")} />
             </Suspense>
             <NextIntlClientProvider messages={mensajes}>
+              {puedeEscribir && <FechasDelMes mes={elegido} fechas={fechas} />}
               <BotonImprimir />
             </NextIntlClientProvider>
           </>
         }
       />
       <p className="texto-meta hidden print:block">{elegido}</p>
+
+      {puedeEscribir && (
+        <NextIntlClientProvider messages={mensajes}>
+          <EvidenciasPorRevisar evidencias={porRevisar} />
+        </NextIntlClientProvider>
+      )}
 
       <Suspense fallback={null}>
         <FilterBar

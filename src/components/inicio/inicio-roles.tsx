@@ -200,7 +200,7 @@ export async function InicioEstudiante({ usuario, lista, locale, mensajes, salud
                 ))}
               </ul>
               <Button asChild size="sm" variant="ghost" className="self-start">
-                <Link href="/portal/estudiante/beca">
+                <Link href="/portal/estudiante/servicio-mensual">
                   <GraduationCap aria-hidden />
                   {t("student.seeDetails")}
                 </Link>

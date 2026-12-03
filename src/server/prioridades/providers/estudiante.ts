@@ -2,6 +2,7 @@ import { claveMes } from "@/lib/fechas";
 import { ventanaVigente } from "@/server/global360/consultas";
 import { consultar } from "@/lib/db";
 import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
+import { evidenciasDelEstudiante, fechasDelMes } from "@/server/bienestar/evidencias";
 import { condicionEnLaFundacion, estudianteDeUsuario, reunionesEstudiante } from "@/server/estudiantes/portal";
 
 import { diaComoFecha, type ItemCrudo, type Proveedor } from "../tipos";
@@ -25,11 +26,13 @@ export const proveedorEstudiante: Proveedor = {
     if (!estudiante) return [];
 
     const mes = claveMes();
-    const [filas, condicion, reuniones, ventana] = await Promise.all([
+    const [filas, condicion, reuniones, ventana, fechas, evidencias] = await Promise.all([
       asignacionesDelEstudiante(estudiante.id),
       condicionEnLaFundacion(estudiante.id, 3),
       reunionesEstudiante(usuario.id, estudiante.id),
       ventanaVigente(),
+      fechasDelMes(mes),
+      evidenciasDelEstudiante(estudiante.id),
     ]);
     const items: ItemCrudo[] = [];
 
@@ -72,29 +75,36 @@ export const proveedorEstudiante: Proveedor = {
 
     const delMes = condicion.find((m) => m.mes === mes);
     const fin = diaComoFecha(finDeMes(hoy));
-    if (!delMes?.hizo_servicio) {
+    // La última evidencia del mes decide el aviso: rechazada pide corregir; pendiente ya está en
+    // manos de administración y no se le recuerda nada.
+    const evidencia = evidencias.find((e) => e.mes === mes);
+    const limite = fechas?.servicio_limite ? diaComoFecha(fechas.servicio_limite) : fin;
+    if (!delMes?.hizo_servicio && evidencia?.estado !== "pendiente") {
+      const rechazada = evidencia?.estado === "rechazada";
       items.push({
         id: `servicio_del_mes:${estudiante.id}`,
         tipo: "servicio_del_mes",
-        titulo: "Cumplir tu servicio del mes",
-        contexto: "Requisito de la beca",
+        titulo: rechazada ? "Corregir la evidencia de tu servicio" : "Subir la evidencia de tu servicio del mes",
+        contexto: rechazada && evidencia?.motivo ? evidencia.motivo : "Requisito de la beca",
         modulo: "estudiante",
-        href: "/portal/estudiante/beca",
-        venceEn: fin,
+        href: "/portal/estudiante/servicio-mensual",
+        venceEn: limite,
         responsableId: userId,
-        accion: { label: "Ver detalles", kind: "link" },
+        accion: { label: rechazada ? "Corregir" : "Subir evidencia", kind: "link" },
       });
     }
     if (!delMes?.asistio_reunion) {
-      const programada = reuniones.find((r) => r.fecha.startsWith(mes) && r.fecha >= hoy);
+      // La fecha que fijó administración manda; si no hay, la reunión agendada que tenga este mes.
+      const fijada = fechas?.reunion_fecha && fechas.reunion_fecha >= hoy ? fechas.reunion_fecha : null;
+      const programada = fijada ?? reuniones.find((r) => r.fecha.startsWith(mes) && r.fecha >= hoy)?.fecha.slice(0, 10) ?? null;
       items.push({
         id: `reunion_del_mes:${estudiante.id}`,
         tipo: "reunion_del_mes",
         titulo: programada ? "Asistir a la reunión del mes" : "Reunión del mes sin programar",
-        contexto: "Requisito de la beca",
+        contexto: fechas?.reunion_lugar ?? "Requisito de la beca",
         modulo: "estudiante",
-        href: "/portal/estudiante/beca",
-        venceEn: programada ? diaComoFecha(programada.fecha.slice(0, 10)) : fin,
+        href: "/portal/estudiante/servicio-mensual",
+        venceEn: programada ? diaComoFecha(programada) : fin,
         responsableId: userId,
         accion: { label: "Ver detalles", kind: "link" },
       });
