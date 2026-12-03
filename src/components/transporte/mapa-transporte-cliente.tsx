@@ -295,13 +295,15 @@ export function MapaTransporteCliente({
     // En oscuro usa teselas oscuras; la clase `dark` de <html> se observa para
     // cambiar sin recargar.
     const esOscuro = () => document.documentElement.classList.contains("dark");
-    const teselas = L.tileLayer(esOscuro() ? TESELAS.oscuro : TESELAS.claro, {
+    const teselas = L.tileLayer(TESELAS[esOscuro() ? "oscuro" : "claro"].url, {
+      maxNativeZoom: TESELAS[esOscuro() ? "oscuro" : "claro"].maxNativeZoom,
       maxZoom: 19,
-      subdomains: "abcd",
       attribution: ATRIBUCION,
     }).addTo(mapa);
     const observadorTema = new MutationObserver(() => {
-      teselas.setUrl(esOscuro() ? TESELAS.oscuro : TESELAS.claro);
+      const tema = esOscuro() ? "oscuro" : "claro";
+      teselas.options.maxNativeZoom = TESELAS[tema].maxNativeZoom;
+      teselas.setUrl(TESELAS[tema].url);
     });
     observadorTema.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 

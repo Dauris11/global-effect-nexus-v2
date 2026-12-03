@@ -27,7 +27,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${esProduccion ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabase} https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://lh3.googleusercontent.com`,
+  `img-src 'self' data: blob: ${supabase} https://server.arcgisonline.com https://lh3.googleusercontent.com`,
   "font-src 'self' data:",
   "media-src 'self' blob:",
   `connect-src 'self' ${supabase} ${supabaseWs}`,

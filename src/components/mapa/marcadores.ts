@@ -15,13 +15,28 @@ import { enlaceComoLlegar } from "@/lib/la-vega-geografia";
  * Teselas oficiales de OpenStreetMap (100 % libres, sin marca de agua ni API key,
  * igual que en el motor cartográfico de TIMOB).
  */
+/**
+ * Teselas de Esri (ArcGIS), sin clave. Historia: el claro pedía a `{s}.tile.openstreetmap.org` con
+ * subdominios `abcd` (ese servidor solo tiene a/b/c) y OSM ahora BLOQUEA las apps que no siguen su
+ * política de uso (responde 418 «Access blocked»); CARTO, el oscuro, exige clave de API desde 2026 y
+ * pinta «API KEY REQUIRED» en cada tesela. Por eso el mapa de liceos fallaba al acercar.
+ *
+ * Esri usa `{z}/{y}/{x}` (y antes que x) y no tiene subdominios. El gris oscuro solo tiene detalle hasta
+ * el zoom 16 (`maxNativeZoom`): más cerca, Leaflet amplía esa tesela en vez de pedir una que no existe.
+ * Si algún día el tráfico lo exige, Esri da una clave gratuita (Location Platform) que se añade a la URL.
+ */
 export const TESELAS = {
-  claro: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-  oscuro: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+  claro: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", maxNativeZoom: 19 },
+  oscuro: {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    maxNativeZoom: 16,
+  },
 } as const;
 
+export type TemaTeselas = keyof typeof TESELAS;
+
 export const ATRIBUCION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
+  'Teselas &copy; <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 
 /**
  * Trazos de iconos de lucide (ISC), copiados tal cual: un `divIcon` necesita

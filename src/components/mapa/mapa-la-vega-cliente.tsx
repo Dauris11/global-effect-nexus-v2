@@ -227,10 +227,13 @@ export function MapaLaVegaCliente({
     });
     el.classList.add("mapa-la-vega");
 
-    const teselas = L.tileLayer(esOscuro() ? TESELAS.oscuro : TESELAS.claro, {
+    const teselas = L.tileLayer(TESELAS[esOscuro() ? "oscuro" : "claro"].url, {
+      maxNativeZoom: TESELAS[esOscuro() ? "oscuro" : "claro"].maxNativeZoom,
       attribution: ATRIBUCION,
-      subdomains: "abcd",
       maxZoom: 20,
+      // Sin teselas viejas de otro zoom pegadas mientras cargan las nuevas al acercar.
+      updateWhenZooming: false,
+      keepBuffer: 4,
     }).addTo(map);
 
     capaLiceosRef.current = L.layerGroup().addTo(map);
@@ -251,7 +254,9 @@ export function MapaLaVegaCliente({
 
     // El tema se cambia con la clase `.dark` en <html>; las teselas no la ven.
     const observador = new MutationObserver(() => {
-      teselas.setUrl(esOscuro() ? TESELAS.oscuro : TESELAS.claro);
+      const tema = esOscuro() ? "oscuro" : "claro";
+      teselas.options.maxNativeZoom = TESELAS[tema].maxNativeZoom;
+      teselas.setUrl(TESELAS[tema].url);
     });
     observador.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
