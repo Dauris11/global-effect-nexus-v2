@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Transacciones bancarias contra cuentas contables y ajuste de badge en Nómina (2 dic 2026)
+
+- [x] **Etiqueta «borrador» removida junto a «Normal»/«Pascual» en Nómina:** `TablaNominaGenerada` ya no muestra el badge de estado cuando la corrida está en `borrador`.
+- [x] **Ingreso y Egreso bancario contra cuentas contables (`/contabilidad/bancos/[cuenta]`):** creados `src/server/contabilidad/bancos/transacciones.ts` y `src/components/contabilidad/bancos/dialogo-transaccion-banco.tsx` con la misma lógica contable que Caja General, sin desglose de efectivo, reutilizando los mismos checks del catálogo (`agregar_a_caja_ingreso` / `agregar_a_caja_egreso` — etiquetas actualizadas a «Caja y Banco»), campo opcional **Referencia**, campo opcional **Comisión** (`5.2.3.2.2`), checkbox **Contiene impuesto** habilitado por defecto leyendo el parámetro legal de impuesto por transferencia (`contabilidad.impuesto_cargo`, `0.20%` → `5.2.3.2.1`) y botón **Asiento** dentro de ambos modales.
+- [x] **Verificación de partida doble contra Cuentas por Cobrar (`1.1.2.x`):** confirmado que tanto `registrarIngresoCajaGeneralAction` como `registrarTransaccionBancoAction` debitan Caja/Banco (aumenta activo) y acreditan la cuenta por cobrar (disminuye activo de naturaleza deudora).
+
 ## Códigos de transacción de Nómina, Origen de fondos (Banco/Caja) y conteo al pie (2 dic 2026)
 
 - [x] **Códigos de transacción de nómina (`0171_codigos_transaccion_nomina.sql`, aplicada en Supabase):** añadido el programa «Juan Bosch» y `NOM_SUELDO_JUAN_BOSCH` (`5.1.1.6`), consolidados `NOM_TSS_GASTO` (`5.1.1.7`) y `NOM_TSS_X_PAGAR` (`2.3.1`), conservados `NOM_ISR_X_PAGAR` y los códigos de INFOTEP, y actualizados `src/lib/contabilidad/codigos-transaccion.ts` y `src/server/contabilidad/nomina/asiento.ts` (agrupando sueldos por el programa asignado a cada empleado).

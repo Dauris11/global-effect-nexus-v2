@@ -202,18 +202,18 @@ export function TablaNominaGenerada({
                   ? t("generacion.tipoPascual")
                   : t("generacion.tipoNormal")}
               </Badge>
-              <StatusBadge
-                status={
-                  nominaActiva.estado === "pagada"
-                    ? "pagado"
-                    : nominaActiva.estado === "aprobada"
-                    ? "aprobado"
-                    : nominaActiva.estado === "anulada"
-                    ? "anulado"
-                    : "borrador"
-                }
-                label={nominaActiva.estado}
-              />
+              {nominaActiva.estado !== "borrador" && (
+                <StatusBadge
+                  status={
+                    nominaActiva.estado === "pagada"
+                      ? "pagado"
+                      : nominaActiva.estado === "aprobada"
+                      ? "aprobado"
+                      : "anulado"
+                  }
+                  label={nominaActiva.estado}
+                />
+              )}
             </>
           )}
         </div>

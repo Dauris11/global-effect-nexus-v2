@@ -4783,6 +4783,40 @@
         "ultimaActividad": "Last activity",
         "balance": "Balance"
       },
+      "transaccion": {
+        "botonIngreso": "Income",
+        "botonEgreso": "Expense",
+        "tituloIngreso": "Bank income · {banco}",
+        "tituloEgreso": "Bank expense · {banco}",
+        "descIngreso": "Records an incoming bank transaction against an enabled accounting account.",
+        "descEgreso": "Records an outgoing bank transaction against an enabled accounting account.",
+        "tipoIngreso": "Income type (accounting account)",
+        "tipoEgreso": "Expense type (accounting account)",
+        "seleccionarCuenta": "Select an accounting account...",
+        "sinCuentasHabilitadas": "No enabled accounts. Enable the corresponding checkbox in the chart of accounts.",
+        "fecha": "Date",
+        "monto": "Amount",
+        "referencia": "Reference",
+        "referenciaPlaceholder": "Transfer, check, or deposit number (optional)",
+        "comision": "Commission",
+        "concepto": "Description",
+        "conceptoPlaceholder": "Bank transaction description",
+        "contieneImpuesto": "Includes tax",
+        "sinImpuestoConfigurado": "No active transfer tax parameter is configured in Taxes & charges.",
+        "verAsiento": "Entry",
+        "cancelar": "Cancel",
+        "guardar": "Save transaction",
+        "errorCuenta": "Select an accounting account.",
+        "errorMonto": "Enter an amount greater than zero.",
+        "errorConcepto": "Enter a description of at least 2 characters.",
+        "errores": {
+          "no_permitido": "You do not have permission to record bank transactions.",
+          "datos_invalidos": "Review the entered data (account, date, amount, or exchange rate).",
+          "codigo_sin_cuenta": "The bank commission account is not configured in Taxes & charges or Transaction codes.",
+          "periodo_cerrado": "The accounting period for that date is closed.",
+          "error": "Could not record the bank transaction."
+        }
+      },
       "transferencia": {
         "titulo": "Transfer between own accounts",
         "descripcion": "Creates two linked transactions and their journal entry. If currencies differ, the exchange difference is recorded.",
@@ -6196,8 +6230,8 @@
         "codigosMas": "{n, plural, one {# more} other {# more}}; keep typing to narrow down.",
         "codigosResultados": "{n, plural, =0 {No results} one {# result} other {# results}}",
         "codigosQuitar": "Remove {nombre}",
-        "agregarACajaIngreso": "Allow in Income Type",
-        "agregarACajaEgreso": "Allow in Expense Type"
+        "agregarACajaIngreso": "Allow in Income Type (Cashbox & Bank)",
+        "agregarACajaEgreso": "Allow in Expense Type (Cashbox & Bank)"
       },
       "error": {
         "no_permitido": "Your account does not have permission to do this.",

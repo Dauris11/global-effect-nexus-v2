@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 
 import { BotonAnularPartida, Conciliador } from "@/components/contabilidad/bancos/conciliador";
 import { DialogoConfigurarCuentaBanco } from "@/components/contabilidad/bancos/dialogo-configurar-banco";
+import { AccionesTransaccionBanco } from "@/components/contabilidad/bancos/dialogo-transaccion-banco";
 import { DialogoSubirEstado } from "@/components/contabilidad/bancos/formularios-banco";
 import { LibroBanco } from "@/components/contabilidad/bancos/libro-banco";
 import { Monto } from "@/components/contabilidad/comun";
@@ -20,7 +21,7 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { numeroDocumento } from "@/lib/contabilidad/formato";
-import { fechaCorta } from "@/lib/fechas";
+import { claveDia, fechaCorta } from "@/lib/fechas";
 import { INSIGNIA_SEMAFORO } from "@/lib/paleta";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import {
@@ -32,6 +33,7 @@ import {
   porConciliar,
   solicitudesCambioBanco,
 } from "@/server/contabilidad/bancos/consultas";
+import { cargarOpcionesTransaccionBanco } from "@/server/contabilidad/bancos/transacciones";
 import {
   formatosEstadoBanco,
   impuestosCargos,
@@ -74,15 +76,20 @@ export default async function PaginaCuentaBanco({
   const crudo = await searchParams;
   const vista: Vista = (VISTAS as readonly unknown[]).includes(crudo.vista) ? (crudo.vista as Vista) : "movimientos";
   const concilia = usuarioTienePermiso(usuario, "contabilidad.conciliar") && cuenta.estado === "activa";
+  const registra = usuarioTienePermiso(usuario, "contabilidad.registrar") && cuenta.estado === "activa";
   const esContabilidad = usuario.rol === "contabilidad";
+  const hoyIso = claveDia();
 
-  const [t, tc, mensajes, formatos, auxiliares, solicitudesPendientes] = await Promise.all([
+  const [t, tc, mensajes, formatos, auxiliares, solicitudesPendientes, opcionesTx] = await Promise.all([
     getTranslations({ locale, namespace: "contab.conciliacion" }),
     getTranslations({ locale, namespace: "contab" }),
-    mensajesCliente(["contab"]),
+    mensajesCliente(["contab", "common"]),
     concilia ? formatosEstadoBanco(true) : Promise.resolve([]),
     cuentasAuxiliaresDeActivo(),
     solicitudesCambioBanco(cuenta.id, esContabilidad ? undefined : usuario.id),
+    registra
+      ? cargarOpcionesTransaccionBanco()
+      : Promise.resolve({ cuentasIngreso: [], cuentasEgreso: [], impuestoTransferencia: null }),
   ]);
 
   return (
@@ -107,6 +114,17 @@ export default async function PaginaCuentaBanco({
           }
           acciones={
             <div className="flex flex-wrap items-center gap-2">
+              {registra && (
+                <AccionesTransaccionBanco
+                  cuentaBancoId={cuenta.id}
+                  nombreBanco={cuenta.nombre}
+                  moneda={cuenta.moneda}
+                  hoyIso={hoyIso}
+                  cuentasIngreso={opcionesTx.cuentasIngreso}
+                  cuentasEgreso={opcionesTx.cuentasEgreso}
+                  impuestoTransferencia={opcionesTx.impuestoTransferencia}
+                />
+              )}
               {concilia && <DialogoSubirEstado cuentaId={cuenta.id} formatos={formatos} />}
               <Button asChild variant="outline" size="sm">
                 <a href={`/api/contabilidad/exportar/bancos?cuentaId=${cuenta.id}`} download>

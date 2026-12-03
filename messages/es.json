@@ -4783,6 +4783,40 @@
         "ultimaActividad": "Última actividad",
         "balance": "Balance"
       },
+      "transaccion": {
+        "botonIngreso": "Ingreso",
+        "botonEgreso": "Egreso",
+        "tituloIngreso": "Ingreso bancario · {banco}",
+        "tituloEgreso": "Egreso bancario · {banco}",
+        "descIngreso": "Registra una entrada de fondos en el banco contra una cuenta contable habilitada.",
+        "descEgreso": "Registra una salida de fondos desde el banco contra una cuenta contable habilitada.",
+        "tipoIngreso": "Tipo de ingreso (cuenta contable)",
+        "tipoEgreso": "Tipo de egreso (cuenta contable)",
+        "seleccionarCuenta": "Selecciona una cuenta contable...",
+        "sinCuentasHabilitadas": "No hay cuentas habilitadas. Activa el check correspondiente en el catálogo contable.",
+        "fecha": "Fecha",
+        "monto": "Monto",
+        "referencia": "Referencia",
+        "referenciaPlaceholder": "Núm. de transferencia, cheque o depósito (opcional)",
+        "comision": "Comisión",
+        "concepto": "Concepto",
+        "conceptoPlaceholder": "Descripción del movimiento bancario",
+        "contieneImpuesto": "Contiene impuesto",
+        "sinImpuestoConfigurado": "No hay un parámetro de impuesto por transferencia activo en Impuestos y cargos.",
+        "verAsiento": "Asiento",
+        "cancelar": "Cancelar",
+        "guardar": "Guardar transacción",
+        "errorCuenta": "Selecciona la cuenta contable.",
+        "errorMonto": "Indica un monto mayor que cero.",
+        "errorConcepto": "Escribe un concepto de al menos 2 caracteres.",
+        "errores": {
+          "no_permitido": "No tienes permiso para registrar movimientos bancarios.",
+          "datos_invalidos": "Revisa los datos ingresados (cuenta, fecha, monto o tasa cambiaria).",
+          "codigo_sin_cuenta": "Falta configurar la cuenta de comisión bancaria en Impuestos y cargos o Códigos de transacción.",
+          "periodo_cerrado": "El período contable de esa fecha está cerrado.",
+          "error": "No se pudo registrar la transacción bancaria."
+        }
+      },
       "transferencia": {
         "titulo": "Transferencia entre cuentas propias",
         "descripcion": "Crea dos movimientos enlazados y su asiento. Si las monedas son distintas, se registra la diferencia cambiaria.",
@@ -6196,8 +6230,8 @@
         "codigosMas": "{n, plural, one {Hay # más} other {Hay # más}}; sigue escribiendo para acotar.",
         "codigosResultados": "{n, plural, =0 {Sin resultados} one {# resultado} other {# resultados}}",
         "codigosQuitar": "Quitar {nombre}",
-        "agregarACajaIngreso": "Permitir en Tipo de Ingreso",
-        "agregarACajaEgreso": "Permitir en Tipo de Egreso"
+        "agregarACajaIngreso": "Permitir en Tipo de Ingreso (Caja y Banco)",
+        "agregarACajaEgreso": "Permitir en Tipo de Egreso (Caja y Banco)"
       },
       "error": {
         "no_permitido": "Tu cuenta no tiene permiso para hacer esto.",
