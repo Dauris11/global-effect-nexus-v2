@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
+
+import { CabeceraAcceso } from "@/components/auth/cabecera-acceso";
+import { VerificarSegundoPaso } from "@/components/auth/segundo-paso";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { redirigir } from "@/i18n/navigation";
+import { obtenerUsuarioActual } from "@/lib/auth";
+import { exigeSegundoPaso } from "@/lib/segundo-paso";
+import { metodoDe, sesionVerificada } from "@/server/auth/segundo-paso";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "segundoPaso" });
+
+  return { title: t("titulo") };
+}
+
+/**
+ * Segundo paso al entrar (owner, developer, contabilidad). Usa `obtenerUsuarioActual` y no `requerirUsuario`:
+ * esta pantalla es justo la puerta que `requerirUsuario` exige. Sin sesión → login; sin método → configurarlo;
+ * ya verificado o sin obligación → al inicio.
+ */
+export default async function PaginaVerificacion({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const usuario = await obtenerUsuarioActual();
+
+  if (!usuario) redirigir("/login", locale);
+  if (!exigeSegundoPaso(usuario.rolReal) || (await sesionVerificada(usuario.realId))) redirigir("/inicio", locale);
+
+  const metodo = await metodoDe(usuario.realId);
+
+  if (!metodo) redirigir("/verificacion/configurar", locale);
+
+  const [t, mensajes] = await Promise.all([getTranslations({ locale, namespace: "segundoPaso" }), mensajesCliente(["segundoPaso"])]);
+
+  return (
+    <div className="space-y-6">
+      <CabeceraAcceso titulo={t("titulo")} subtitulo={metodo === "correo" ? t("subtituloCorreo") : t("subtituloApp")} />
+      <NextIntlClientProvider messages={mensajes}>
+        <VerificarSegundoPaso metodo={metodo} />
+      </NextIntlClientProvider>
+    </div>
+  );
+}

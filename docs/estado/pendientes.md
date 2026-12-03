@@ -71,6 +71,15 @@ módulo) — esto es solo la cola de pendientes concretos.
 - [x] «¿Cómo entro?» como secuencia con línea e iconos; pie oscuro de cierre con llamada a entrar, anclas y enlaces legales. El mapa quedó igual.
 - [x] Corregido `MISSING_MESSAGE: landing` en el cliente (el botón de pausa del video).
 
+## Seguridad y app móvil (3 dic 2026)
+
+- [x] **Verificación en dos pasos** (migración 0176) para owner, developer y contabilidad: app de autenticación por QR (MFA de Supabase) o código por correo (hash, 10 min, 5 intentos, uno por minuto). Exigida en `requerirUsuario`; pantallas `/verificacion` y `/verificacion/configurar`; «Confiar en este dispositivo» hasta cerrar sesión; en Mi perfil cambiar método y olvidar dispositivos. Prueba: `npx tsx scripts/probar-segundo-paso-bd.ts`.
+- [ ] Confirmar en el panel de Supabase (Authentication › Multi-Factor) que TOTP esté habilitado; si no, el método por app falla y queda el del correo.
+- [x] Mapas: teselas de Esri (OSM bloqueaba la app con 418 y CARTO exige clave).
+- [x] App instalada: arranca en `/inicio` (la pantalla negra venía de la cadena de redirecciones de `/es/bandeja`).
+- [ ] Notificaciones push solo de lo urgente (aprobaciones pendientes, reuniones por empezar, tareas que vencen hoy): service worker, suscripción y claves VAPID en Vercel.
+- [ ] Sesión que se pierde en la app instalada: las cookies de Supabase duran 400 días; revisar en Supabase (Authentication › Sessions) si hay límite de inactividad o de duración.
+
 ## Retenciones de factura configurables (3 dic 2026, pedido de Contabilidad)
 
 - [x] Catálogo de retenciones ISR/ITBIS en la base (`contabilidad.retencion_factura`, migración 0175, con bitácora), cargado con las 23 del folleto DGII que estaban en el código. Mantenimiento en Configuración › Contabilidad › Parámetros legales › «Retenciones de factura»: crear, editar nombre, porcentaje, etiqueta, base legal y a quién aplica, y activar o desactivar (no se borra). El `codigo` no cambia al editar: es lo que guardan las facturas.

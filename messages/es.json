@@ -11475,5 +11475,44 @@
       "subida": "Subida el {fecha}",
       "sinPermiso": "No tienes permiso para esta acción."
     }
+  },
+  "segundoPaso": {
+    "titulo": "Verificación en dos pasos",
+    "subtituloApp": "Escribe el código de 6 dígitos de tu app de autenticación.",
+    "subtituloCorreo": "Te enviamos un código de 6 dígitos a tu correo.",
+    "configurarTitulo": "Protege tu cuenta",
+    "configurarSubtitulo": "Tu rol maneja información sensible. Elige cómo confirmar que eres tú cada vez que entres.",
+    "metodo": {
+      "totp": "App de autenticación",
+      "totpDetalle": "Google Authenticator, Microsoft Authenticator, 1Password… Escaneas un QR una vez.",
+      "correo": "Código por correo",
+      "correoDetalle": "Te enviamos un código cada vez que entras."
+    },
+    "otroMetodo": "Elegir otro método",
+    "preparando": "Preparando tu código QR…",
+    "escanea": "Escanea este QR con tu app de autenticación y escribe el código que te muestra.",
+    "qrAlt": "Código QR para la app de autenticación",
+    "claveManual": "¿No puedes escanearlo? Escribe esta clave:",
+    "codigo": "Código de 6 dígitos",
+    "confiar": "Confiar en este dispositivo (no volver a pedirlo hasta que cierre sesión)",
+    "verificar": "Verificar",
+    "enviarCodigo": "Enviarme el código",
+    "reenviar": "Reenviar código",
+    "revisaCorreo": "Revisa tu correo (y la carpeta de spam). El código vence en 10 minutos.",
+    "abreApp": "Abre tu app de autenticación y escribe el código del Portal GlobalEffect.",
+    "error": {
+      "codigo": "El código no es válido o ya venció.",
+      "espera": "Espera un minuto antes de pedir otro código.",
+      "demasiados": "Demasiados intentos. Espera un minuto.",
+      "general": "No se pudo completar. Inténtalo de nuevo."
+    },
+    "perfil": {
+      "titulo": "Verificación en dos pasos",
+      "metodoApp": "Activa con app de autenticación",
+      "metodoCorreo": "Activa con código por correo",
+      "cambiar": "Cambiar método",
+      "olvidar": "Olvidar dispositivos de confianza",
+      "olvidados": "Listo: en el próximo acceso se pedirá el código en todos tus dispositivos."
+    }
   }
 }

@@ -4,6 +4,8 @@ import { cache } from "react";
 import { getLocale } from "next-intl/server";
 
 import { redirigir } from "@/i18n/navigation";
+import { exigeSegundoPaso } from "@/lib/segundo-paso";
+import { metodoDe, sesionVerificada } from "@/server/auth/segundo-paso";
 import { consultar, consultarUna } from "@/lib/db";
 import {
   esPermiso,
@@ -269,8 +271,26 @@ export async function requerirUsuario(): Promise<UsuarioSesion> {
   // Punto central de las pantallas y acciones (`requerirPermiso`, `requerirRol`, `requerirDocencia` pasan por
   // aquí): si un developer suplanta a alguien, una acción que ESCRIBE se bloquea antes de hacer nada.
   await exigirSinSuplantacion(usuario);
+  await exigirSegundoPaso(usuario);
 
   return usuario;
+}
+
+/**
+ * Verificación en dos pasos (0176) para owner, developer y contabilidad, con el rol REAL de la cuenta.
+ *
+ * Va aquí, en el punto por el que pasan todas las pantallas y acciones protegidas, y no en el layout: esconder
+ * la pantalla no basta si la acción se puede invocar directamente. Sin método configurado se manda a elegirlo;
+ * con método y sin verificar en esta sesión (ni dispositivo de confianza), a escribir el código. Las pantallas
+ * de verificación usan `obtenerUsuarioActual()` a pelo para no entrar en un bucle.
+ */
+async function exigirSegundoPaso(usuario: UsuarioSesion): Promise<void> {
+  if (!exigeSegundoPaso(usuario.rolReal)) return;
+  if (await sesionVerificada(usuario.realId)) return;
+
+  const metodo = await metodoDe(usuario.realId);
+
+  redirigir(metodo ? "/verificacion" : "/verificacion/configurar", await getLocale());
 }
 
 /**

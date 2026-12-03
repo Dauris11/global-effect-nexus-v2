@@ -69,6 +69,11 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     `developer`: `usuarioTienePermiso` se lo niega a todo otro rol, owner incluido. Etiquetas, colores y «Ver como» de
     los roles salen de `src/lib/roles.ts`; las reglas de asignación (solo owner o developer tocan developer, siempre un owner
     activo) de `validarCambioDeCuenta`.
+    **Verificación en dos pasos** (migración `0176`): owner, developer y contabilidad (rol REAL) pasan por
+    `exigirSegundoPaso` dentro de `requerirUsuario` (app de autenticación con el MFA de Supabase, o código por
+    correo). Las pantallas `/verificacion*` usan `obtenerUsuarioActual()` para no hacer bucle. «Confiar en este
+    dispositivo» vale hasta cerrar sesión. Un route handler que use `obtenerUsuarioActual()` a pelo NO pasa por
+    ese control: si toca algo sensible, compruébalo con `sesionVerificada`.
 11. **Git:** todo se commitea y se sube directo a `main`, sin ramas ni PR. Antes
     de empujar, `git pull --rebase origin main` (hay más de una persona
     empujando). La base de Supabase es compartida: una migración y el código

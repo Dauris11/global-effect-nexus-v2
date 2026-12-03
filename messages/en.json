@@ -11475,5 +11475,44 @@
       "subida": "Uploaded on {fecha}",
       "sinPermiso": "You do not have permission for this action."
     }
+  },
+  "segundoPaso": {
+    "titulo": "Two-step verification",
+    "subtituloApp": "Enter the 6-digit code from your authenticator app.",
+    "subtituloCorreo": "We sent a 6-digit code to your email.",
+    "configurarTitulo": "Protect your account",
+    "configurarSubtitulo": "Your role handles sensitive information. Choose how to confirm it's you every time you sign in.",
+    "metodo": {
+      "totp": "Authenticator app",
+      "totpDetalle": "Google Authenticator, Microsoft Authenticator, 1Password… You scan a QR once.",
+      "correo": "Email code",
+      "correoDetalle": "We send you a code every time you sign in."
+    },
+    "otroMetodo": "Choose another method",
+    "preparando": "Preparing your QR code…",
+    "escanea": "Scan this QR with your authenticator app and enter the code it shows.",
+    "qrAlt": "QR code for the authenticator app",
+    "claveManual": "Can't scan it? Enter this key:",
+    "codigo": "6-digit code",
+    "confiar": "Trust this device (don't ask again until I sign out)",
+    "verificar": "Verify",
+    "enviarCodigo": "Send me the code",
+    "reenviar": "Resend code",
+    "revisaCorreo": "Check your email (and spam folder). The code expires in 10 minutes.",
+    "abreApp": "Open your authenticator app and enter the Portal GlobalEffect code.",
+    "error": {
+      "codigo": "The code is invalid or expired.",
+      "espera": "Wait a minute before requesting another code.",
+      "demasiados": "Too many attempts. Wait a minute.",
+      "general": "Could not complete. Try again."
+    },
+    "perfil": {
+      "titulo": "Two-step verification",
+      "metodoApp": "On, with authenticator app",
+      "metodoCorreo": "On, with email code",
+      "cambiar": "Change method",
+      "olvidar": "Forget trusted devices",
+      "olvidados": "Done: the code will be asked on all your devices next time."
+    }
   }
 }

@@ -10,6 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
+import { exigeSegundoPaso } from "@/lib/segundo-paso";
+import { metodoDe } from "@/server/auth/segundo-paso";
+import { SeguridadDosPasos } from "@/components/perfil/seguridad-dos-pasos";
 import { consultarUna } from "@/lib/db";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 
@@ -49,6 +52,8 @@ export default async function PaginaConfiguracionPerfil({
 
   const rolTraducido = tRoles(usuario.rol);
   const avatarUrl = urlDeAvatar(fila?.foto_url ?? null);
+
+  const [metodoSegundoPaso, mensajesSeguridad] = await Promise.all([metodoDe(usuario.realId), mensajesCliente(["segundoPaso"])]);
 
   return (
     <div className="animate-entrada space-y-6 pb-10">
@@ -121,6 +126,13 @@ export default async function PaginaConfiguracionPerfil({
               </div>
             </CardContent>
           </Card>
+
+          {/* Solo los roles con verificación en dos pasos (owner, developer, contabilidad). */}
+          {exigeSegundoPaso(usuario.rolReal) && (
+            <NextIntlClientProvider messages={mensajesSeguridad}>
+              <SeguridadDosPasos metodo={metodoSegundoPaso} />
+            </NextIntlClientProvider>
+          )}
 
           <Card className="rounded-card border-linea">
             <CardHeader className="pb-2">

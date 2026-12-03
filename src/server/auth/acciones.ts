@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 
 import { redirigir } from "@/i18n/navigation";
+import { olvidarEsteDispositivo } from "@/server/auth/segundo-paso";
 import { registrar } from "@/lib/auditoria";
 import { COOKIE_VER_COMO, obtenerUsuarioActual } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
@@ -158,6 +159,8 @@ export async function cerrarSesion() {
     await registrar({ usuarioId: usuario.id, accion: "sesion.cerrada", entidad: "sesion" });
   }
 
+  // «Confiar en este dispositivo» dura hasta cerrar sesión (decisión de la Fundación): aquí se revoca.
+  await olvidarEsteDispositivo();
   await supabase.auth.signOut();
   const almacenSalida = await cookies();
   almacenSalida.delete(COOKIE_VER_COMO);
