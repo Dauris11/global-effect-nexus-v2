@@ -431,25 +431,36 @@ export async function subirEstadoFormatoBanco(
 }
 
 /**
- * Concilia una transacción del banco con una línea de asiento de la cuenta
- * auxiliar del banco. Se exige el MISMO monto con el mismo signo: si no
- * coinciden, no es la misma transacción y lo que falta es un ajuste.
- * Todo se vuelve a comprobar aquí, dentro de la transacción y con las filas
- * bloqueadas: la pantalla pudo quedarse vieja mientras otra persona
- * conciliaba la misma línea.
+ * Concilia una o varias transacciones del banco contra una o varias líneas del
+ * libro diario (1-a-1, 1-a-N, N-a-1 y N-a-M). Se exige que la suma neta de
+ * ambos lados coincida al centavo dentro de una sola transacción con bloqueo
+ * de filas, y todo queda registrado bajo un mismo `grupo_id`.
  */
 export async function conciliarPartida(_previo: EstadoBanco, datos: FormData): Promise<EstadoBanco> {
   const usuario = await requerirUsuario();
   if (!usuarioTienePermiso(usuario, "contabilidad.conciliar")) return { estado: "no_permitido" };
 
   const cuenta = texto(datos, "cuenta", 40);
-  const extracto = texto(datos, "extracto", 40);
+  const extractos = Array.from(
+    new Set(datos.getAll("extracto").map((v) => String(v).trim()).filter(Boolean)),
+  );
+  const lineas = Array.from(
+    new Set(
+      datos
+        .getAll("linea")
+        .concat(datos.getAll("lineas"))
+        .map((v) => String(v).trim())
+        .filter(Boolean),
+    ),
+  );
 
-  // Soporta una o varias líneas (conciliación 1-a-1 y 1-a-varios)
-  const lineasEntrada = datos.getAll("linea").concat(datos.getAll("lineas")).map((v) => String(v).trim()).filter(Boolean);
-  const lineas = Array.from(new Set(lineasEntrada));
-
-  if (!esUuid(cuenta) || !esUuid(extracto) || lineas.length === 0 || lineas.some((l) => !esUuid(l))) {
+  if (
+    !esUuid(cuenta) ||
+    extractos.length === 0 ||
+    lineas.length === 0 ||
+    extractos.some((e) => !esUuid(e)) ||
+    lineas.some((l) => !esUuid(l))
+  ) {
     return { estado: "datos_invalidos" };
   }
 
@@ -457,22 +468,22 @@ export async function conciliarPartida(_previo: EstadoBanco, datos: FormData): P
     await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
       await fijarAccion(cliente, "conciliar");
 
-      // 1. Bloquear y verificar el extracto (que no esté ya conciliado)
-      const { rows: extractos } = await cliente.query<{ id: string; monto: string }>(
+      // 1. Bloquear y verificar los extractos seleccionados (que ninguno esté ya conciliado)
+      const { rows: filasExtracto } = await cliente.query<{ id: string; monto: string }>(
         `SELECT e.id, e.monto::text AS monto
            FROM contabilidad.extracto_linea e
-          WHERE e.id = $1 AND e.cuenta_id = $2
+          WHERE e.id = ANY($1::uuid[]) AND e.cuenta_id = $2
             AND NOT EXISTS (
               SELECT 1 FROM contabilidad.conciliacion_partida p
                WHERE p.extracto_linea_id = e.id AND p.anulado_en IS NULL
             )
+          ORDER BY e.monto, e.fecha, e.id
           FOR UPDATE`,
-        [extracto, cuenta],
+        [extractos, cuenta],
       );
-      if (!extractos[0]) throw new RechazoBanco("datos_invalidos");
-      const extractoFila = extractos[0];
+      if (filasExtracto.length !== extractos.length) throw new RechazoBanco("datos_invalidos");
 
-      // 2. Bloquear y verificar las líneas de asiento
+      // 2. Bloquear y verificar las líneas de asiento seleccionadas
       const { rows: filasAsiento } = await cliente.query<{ id: string; monto: string }>(
         `SELECT l.id, (l.debe - l.haber)::text AS monto
            FROM contabilidad.asiento_linea l
@@ -483,31 +494,34 @@ export async function conciliarPartida(_previo: EstadoBanco, datos: FormData): P
               SELECT 1 FROM contabilidad.conciliacion_partida p
                WHERE p.asiento_linea_id = l.id AND p.anulado_en IS NULL
             )
+          ORDER BY (l.debe - l.haber), a.fecha, a.numero, l.id
           FOR UPDATE OF l`,
         [cuenta, lineas],
       );
-
       if (filasAsiento.length !== lineas.length) throw new RechazoBanco("datos_invalidos");
 
-      // 3. Comprobar que la suma de las líneas de asiento sea exactamente igual al monto del extracto
+      // 3. Validar que la suma neta de ambos lados coincida al centavo
+      const sumaExtractos = filasExtracto.reduce((acc, f) => acc + Number(f.monto), 0);
       const sumaAsientos = filasAsiento.reduce((acc, f) => acc + Number(f.monto), 0);
-      const montoExtracto = Number(extractoFila.monto);
-      if (Math.abs(sumaAsientos - montoExtracto) > 0.005) {
+      if (Math.abs(sumaAsientos - sumaExtractos) > 0.005) {
         throw new RechazoBanco("montos_distintos");
       }
 
-      // 4. Insertar todas las partidas en el mismo grupo de conciliación
+      // 4. Insertar todas las partidas bajo un único `grupo_id`
       const { rows: [grupo] } = await cliente.query<{ id: string }>(
-        `SELECT gen_random_uuid() AS id`
+        `SELECT gen_random_uuid() AS id`,
       );
       const grupoId = grupo.id;
 
-      for (const lineaId of lineas) {
+      const totalPares = Math.max(filasExtracto.length, filasAsiento.length);
+      for (let i = 0; i < totalPares; i++) {
+        const ext = filasExtracto[Math.min(i, filasExtracto.length - 1)];
+        const lin = filasAsiento[Math.min(i, filasAsiento.length - 1)];
         await cliente.query(
           `INSERT INTO contabilidad.conciliacion_partida
              (cuenta_id, extracto_linea_id, asiento_linea_id, grupo_id, conciliado_por)
            VALUES ($1, $2, $3, $4, $5)`,
-          [cuenta, extracto, lineaId, grupoId, usuario.id],
+          [cuenta, ext.id, lin.id, grupoId, usuario.id],
         );
       }
     });

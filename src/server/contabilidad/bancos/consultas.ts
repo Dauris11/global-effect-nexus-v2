@@ -42,6 +42,8 @@ export type CuentaConSaldo = {
   /** La cuenta contable auxiliar del banco: con ella se buscan los asientos a conciliar. */
   cuenta_contable_id: string;
   cuenta_contable: string;
+  /** Solo el nombre de la cuenta contable (sin código), para el resumen de bancos. */
+  cuenta_contable_nombre: string;
 };
 
 export async function cuentasConSaldo(): Promise<CuentaConSaldo[]> {
@@ -79,7 +81,9 @@ export async function cuentasConSaldo(): Promise<CuentaConSaldo[]> {
             (SELECT to_char(max(p.conciliado_en AT TIME ZONE 'America/Santo_Domingo'), 'DD/MM/YYYY')
                FROM contabilidad.conciliacion_partida p
               WHERE p.cuenta_id = cb.id AND p.anulado_en IS NULL) AS ultima_conciliacion,
-            cb.cuenta_contable_id, cc.codigo || ' · ' || cc.nombre AS cuenta_contable
+            cb.cuenta_contable_id,
+            cc.codigo || ' · ' || cc.nombre AS cuenta_contable,
+            cc.nombre AS cuenta_contable_nombre
        FROM contabilidad.cuenta_bancaria cb
        JOIN contabilidad.banco b ON b.id = cb.banco_id
        JOIN contabilidad.cuenta_contable cc ON cc.id = cb.cuenta_contable_id
@@ -413,7 +417,7 @@ export async function porConciliar(cuentaId: string): Promise<PorConciliar> {
               a.numero::text AS numero,
               a.fecha::text AS fecha,
               coalesce(l.descripcion, a.concepto) AS concepto,
-              coalesce(nullif(trim(r.referencia), ''), nullif(trim(ti.referencia), '')) AS referencia,
+              coalesce(nullif(trim(r.referencia), ''), nullif(trim(ti.referencia), ''), nullif(trim(mb.referencia), '')) AS referencia,
               l.debe::numeric(14,2)::text AS debe,
               l.haber::numeric(14,2)::text AS haber,
               (l.debe - l.haber)::numeric(14,2)::text AS monto
@@ -422,14 +426,12 @@ export async function porConciliar(cuentaId: string): Promise<PorConciliar> {
          JOIN contabilidad.asiento a ON a.id = l.asiento_id
          LEFT JOIN contabilidad.recibo r ON r.asiento_id = a.id
          LEFT JOIN contabilidad.transferencia_interna ti ON ti.asiento_id = a.id
+         LEFT JOIN contabilidad.movimiento_bancario mb
+                ON a.origen_tabla = 'movimiento_bancario' AND mb.id = a.origen_id
         WHERE cb.id = $1 AND NOT a.anulado
           AND NOT EXISTS (SELECT 1 FROM contabilidad.conciliacion_partida p
                            WHERE p.asiento_linea_id = l.id AND p.anulado_en IS NULL)
-          AND NOT EXISTS (SELECT 1 FROM contabilidad.impuesto_cargo ic
-                           WHERE ic.tipo_valor = 'fijo'
-                             AND ic.proposito = 'transferencia'
-                             AND (l.descripcion = ic.nombre OR l.descripcion LIKE ic.nombre || ' · %'))
-        ORDER BY a.fecha, a.numero
+        ORDER BY a.fecha, a.numero, l.id
         LIMIT 500`,
       [cuentaId],
     ),

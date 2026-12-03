@@ -130,7 +130,7 @@ export default async function PaginaBancos({
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 text-tinta-2">{cuenta.cuenta_contable}</td>
+                      <td className="px-4 py-3.5 text-tinta-2">{cuenta.cuenta_contable_nombre}</td>
                       <td className="whitespace-nowrap px-4 py-3.5 font-mono text-tinta">
                         {cuenta.numero}
                       </td>
@@ -166,7 +166,7 @@ export default async function PaginaBancos({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-tinta">{cuenta.nombre}</p>
-                        <p className="truncate text-xs text-tinta-2">{cuenta.cuenta_contable}</p>
+                        <p className="truncate text-xs text-tinta-2">{cuenta.cuenta_contable_nombre}</p>
                         <p className="font-mono text-xs text-tinta-3">{cuenta.numero}</p>
                       </div>
                       <Badge variant="marca">{cuenta.moneda}</Badge>
