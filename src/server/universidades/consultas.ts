@@ -202,7 +202,7 @@ const normalizar = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g,
  * seminario aprobado sin puntos; el resto se compara con la letra mínima de la
  * universidad. Una letra que sus reglas no conocen no se adivina: queda pendiente.
  */
-function estadoDeLetra(letra: string, reglas: ReglasIndice & { letraMinima: string }): EstadoMateria {
+export function estadoDeLetra(letra: string, reglas: ReglasIndice & { letraMinima: string }): EstadoMateria {
   const l = letra.toUpperCase();
 
   if (l === RETIRADA) return "retirada";

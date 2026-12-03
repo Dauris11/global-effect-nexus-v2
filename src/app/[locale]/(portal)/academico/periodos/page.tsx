@@ -4,6 +4,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { GestionPeriodos } from "@/components/academico/gestion-periodos";
+import { HistorialPeriodos } from "@/components/academico/historial-periodos";
+import { historialDePeriodos } from "@/server/academico/historial-periodos";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
@@ -51,10 +53,14 @@ export default async function PaginaAcademicoPeriodos({
 
   const usuario = await requerirPermiso("academico.leer");
 
-  const [t, periodos, mensajes] = await Promise.all([
+  // Las notas de cada estudiante son del expediente: un docente (que tiene
+  // `academico.leer`) ve los períodos pero no el historial con las notas de todos.
+  const veNotas = usuarioTienePermiso(usuario, "expedientes.leer");
+  const [t, periodos, mensajes, historial] = await Promise.all([
     getTranslations({ locale, namespace: "academic" }),
     periodosGestionados(),
     mensajesCliente(["academic"]),
+    veNotas ? historialDePeriodos() : Promise.resolve(null),
   ]);
 
   return (
@@ -67,6 +73,8 @@ export default async function PaginaAcademicoPeriodos({
           puedeEscribir={usuarioTienePermiso(usuario, "academico.escribir")}
         />
       </NextIntlClientProvider>
+
+      {historial && <HistorialPeriodos periodos={historial} />}
     </PageContainer>
   );
 }

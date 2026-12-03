@@ -626,6 +626,23 @@
     display: none !important;
   }
 
+  /* Una hoja imprimible (p. ej. las notas de un período) sale sola: sin menú,
+     barra superior ni pestañas del armazón, que no se pueden ocultar desde la página. */
+  body:has(.hoja-imprimible) * {
+    visibility: hidden;
+  }
+
+  .hoja-imprimible,
+  .hoja-imprimible * {
+    visibility: visible;
+  }
+
+  .hoja-imprimible {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+  }
+
   body {
     background: #ffffff;
   }

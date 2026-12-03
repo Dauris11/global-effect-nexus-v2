@@ -19,8 +19,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /** Subir las calificaciones de una universidad: asistente guiado, con lectura por IA y revisión humana. */
-export default async function PaginaSubirCalificaciones({ params }: { params: Promise<{ locale: string }> }) {
+export default async function PaginaSubirCalificaciones({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ universidad?: string }>;
+}) {
   const { locale } = await params;
+  const { universidad: pedida = "" } = await searchParams;
 
   await requerirPermiso("expedientes.escribir");
 
@@ -30,13 +37,23 @@ export default async function PaginaSubirCalificaciones({ params }: { params: Pr
     cargasRecientes(),
     mensajesCliente(["catalog", "common"]),
   ]);
+  // Desde Estudiantes llega el valor del filtro (siglas, o el id): si no cuadra con
+  // ninguna universidad activa, el selector queda vacío y se elige a mano.
+  const clave = pedida.trim().toLowerCase();
+  const universidadInicial = clave
+    ? universidades.find((u) => u.id === pedida || u.siglas.toLowerCase() === clave)
+    : undefined;
 
   return (
     <div className="animate-entrada space-y-6">
       <EncabezadoPagina titulo={t("title")} />
 
       <NextIntlClientProvider messages={mensajes}>
-        <FormularioCarga universidades={universidades} anioInicial={new Date().getFullYear()} />
+        <FormularioCarga
+          universidades={universidades}
+          anioInicial={new Date().getFullYear()}
+          universidadInicial={universidadInicial?.id ?? ""}
+        />
       </NextIntlClientProvider>
 
       {recientes.length > 0 && (

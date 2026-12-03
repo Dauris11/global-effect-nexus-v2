@@ -23,11 +23,20 @@ type Universidad = { id: string; siglas: string; nombre: string; regimen: string
  * período → medio. Lee el documento, empareja y lleva a la pantalla de revisión;
  * nada se guarda en el récord de nadie hasta confirmar allí.
  */
-export function FormularioCarga({ universidades, anioInicial }: { universidades: Universidad[]; anioInicial: number }) {
+export function FormularioCarga({
+  universidades,
+  anioInicial,
+  universidadInicial = "",
+}: {
+  universidades: Universidad[];
+  anioInicial: number;
+  /** Llega elegida desde Estudiantes cuando la lista está filtrada por universidad. */
+  universidadInicial?: string;
+}) {
   const t = useTranslations("catalog.upload");
   const tr = useTranslations("catalog.regime");
   const router = useRouter();
-  const [universidadId, setUniversidadId] = useState("");
+  const [universidadId, setUniversidadId] = useState(universidadInicial);
   const [anio, setAnio] = useState(String(anioInicial));
   const [ronda, setRonda] = useState("1");
   const [medio, setMedio] = useState<"archivo" | "lista">("archivo");

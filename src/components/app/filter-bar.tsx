@@ -20,6 +20,8 @@ export type SelectorFiltro = {
   /** Texto de «sin filtro» (p. ej. «Todas las universidades»). */
   todos: string;
   opciones: readonly { value: string; label: string }[];
+  /** Se pinta junto al buscador aunque haya otros selectores: el filtro que más se usa no va escondido. */
+  enLinea?: boolean;
 };
 
 const RETARDO_BUSQUEDA_MS = 250;
@@ -41,8 +43,11 @@ export function FilterBar({
   selectores,
   moreFilters,
   porDefecto,
+  mostrarActivos = false,
   className,
 }: {
+  /** Pinta cada selector puesto como una pastilla «Universidad: UCATECI ×» que se quita sola. */
+  mostrarActivos?: boolean;
   chips?: readonly ChipEstado[];
   /** Número que lleva el chip «Todos» (el total sin filtrar). */
   totalChips?: number;
@@ -114,7 +119,13 @@ export function FilterBar({
 
   // Un solo selector no justifica un panel: se pinta en línea junto al buscador («Tipo: Todos»).
   // Con 2 o más, o con contenido libre, sigue el panel «Más filtros».
-  const enLinea = selectores?.length === 1 && !moreFilters ? selectores[0] : null;
+  const marcados = (selectores ?? []).filter((x) => x.enLinea);
+  const enPanel = (selectores ?? []).filter((x) => !x.enLinea);
+  const enLineaUnico = enPanel.length === 1 && !moreFilters ? enPanel[0] : null;
+  const delPanel = enLineaUnico ? [] : enPanel;
+  const enLineaTodos = [...marcados, ...(enLineaUnico ? [enLineaUnico] : [])];
+  const enPanelActivos = delPanel.filter((x) => parametros.get(x.param)).length;
+  const activos = mostrarActivos ? (selectores ?? []).filter((x) => parametros.get(x.param)) : [];
   const hayFiltros = Boolean(texto || hayChipActivo || moreActive > 0);
 
   return (
@@ -132,13 +143,13 @@ export function FilterBar({
           />
         </div>
 
-        {enLinea && (
-          <label className="text-label inline-flex items-center gap-2">
+        {enLineaTodos.map((enLinea) => (
+          <label key={enLinea.param} className="text-label inline-flex items-center gap-2">
             <span className="text-tinta-2">{enLinea.label}:</span>
             <select
               value={parametros.get(enLinea.param) ?? ""}
               onChange={(e) => escribir(enLinea.param, e.target.value)}
-              className="text-body h-9 max-w-48 rounded-control border border-linea-fuerte bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="text-body h-9 max-w-56 rounded-control border border-linea-fuerte bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="">{enLinea.todos}</option>
               {enLinea.opciones.map((o) => (
@@ -146,9 +157,9 @@ export function FilterBar({
               ))}
             </select>
           </label>
-        )}
+        ))}
 
-        {!enLinea && (selectores?.length || moreFilters) && (
+        {(delPanel.length > 0 || moreFilters) && (
           <div ref={contenedor} className="relative">
             <button
               type="button"
@@ -158,11 +169,11 @@ export function FilterBar({
             >
               <SlidersHorizontal aria-hidden className="size-4" />
               {t("filterBar.moreFilters")}
-              {moreActive > 0 && <span className="rounded-full bg-tinta px-1.5 text-xs text-background tabular-nums">{moreActive}</span>}
+              {enPanelActivos > 0 && <span className="rounded-full bg-tinta px-1.5 text-xs text-background tabular-nums">{enPanelActivos}</span>}
             </button>
             {abierto && (
               <div className="absolute top-11 left-0 z-40 w-72 space-y-3 rounded-card border border-linea bg-popover p-4 shadow-elevada">
-                {selectores?.map((x) => (
+                {delPanel.map((x) => (
                   <label key={x.param} className="text-label block space-y-1.5">
                     {x.label}
                     <select
@@ -197,6 +208,29 @@ export function FilterBar({
           </button>
         )}
       </div>
+
+      {activos.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {activos.map((x) => {
+            const valor = parametros.get(x.param) ?? "";
+            // La etiqueta de la opción y no el valor crudo de la URL («en_riesgo» → «En riesgo»).
+            const texto = `${x.label}: ${x.opciones.find((o) => o.value === valor)?.label ?? valor}`;
+
+            return (
+              <button
+                key={x.param}
+                type="button"
+                onClick={() => escribir(x.param, "")}
+                aria-label={t("filterBar.removeFilter", { label: texto })}
+                className="text-label inline-flex h-[30px] items-center gap-1.5 rounded-full border border-tinta bg-tinta px-3 text-background transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                {texto}
+                <X aria-hidden className="size-3.5" />
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {chips && chips.length > 0 && (
         <div role="group" // Una sola línea siempre: si no caben, se desplazan y el borde se difumina para

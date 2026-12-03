@@ -235,11 +235,45 @@ export async function cifrasExpedientes(): Promise<CifrasExpedientes> {
   return fila ?? { total: 0, activos: 0, en_proceso: 0, graduados: 0 };
 }
 
-/** Cuántos expedientes hay en cada estado, para los chips de la lista (conteos sin filtros). */
-export async function conteosPorEstado(): Promise<Record<string, number>> {
-  const filas = await consultar<{ estado: string; n: number }>(`SELECT estado::text AS estado, count(*)::int AS n FROM estudiante GROUP BY estado`);
+/**
+ * Cuántos expedientes hay en cada estado, para los chips de la lista.
+ *
+ * Respeta los DEMÁS filtros (universidad, situación, búsqueda) pero no el de
+ * estado: el chip dice cuántos de ESA universidad están activos, y si ignorara el
+ * propio estado todos los chips menos el elegido dirían 0. Mismo FROM y WHERE que
+ * la lista, con el estado en NULL, para que el número del chip sea el que sale al pulsarlo.
+ */
+export async function conteosPorEstado(filtros: FiltrosExpedientes = {}): Promise<Record<string, number>> {
+  const filas = await consultar<{ estado: string; n: number }>(
+    `SELECT e.estado::text AS estado, count(*)::int AS n
+       ${DESDE_EXPEDIENTES}
+       ${DONDE_EXPEDIENTES}
+      GROUP BY e.estado`,
+    parametrosFiltro({ ...filtros, estado: null }, await umbralDeIndice()),
+  );
 
   return Object.fromEntries(filas.map((f) => [f.estado, f.n]));
+}
+
+/**
+ * Universidades del filtro con cuántos expedientes hay en cada una bajo los demás
+ * filtros (estado, situación, búsqueda). Las que quedan en 0 se mantienen: quitar
+ * una opción mientras se filtra haría saltar el selector.
+ */
+export async function universidadesConConteo(filtros: FiltrosExpedientes = {}): Promise<{ universidad: string; n: number }[]> {
+  const [todas, conteos] = await Promise.all([
+    universidadesDeExpedientes(),
+    consultar<{ universidad: string; n: number }>(
+      `SELECT coalesce(uc.siglas, e.universidad) AS universidad, count(*)::int AS n
+         ${DESDE_EXPEDIENTES}
+         ${DONDE_EXPEDIENTES}
+        GROUP BY 1`,
+      parametrosFiltro({ ...filtros, universidad: null }, await umbralDeIndice()),
+    ),
+  ]);
+  const porNombre = new Map(conteos.map((c) => [c.universidad, c.n]));
+
+  return todas.map((universidad) => ({ universidad, n: porNombre.get(universidad) ?? 0 }));
 }
 
 /** Un bloque fijo de familia, con sus cuatro campos. */

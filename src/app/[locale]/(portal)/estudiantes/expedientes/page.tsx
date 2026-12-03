@@ -32,7 +32,7 @@ import {
   conteosPorEstado,
   contarExpedientes,
   listaExpedientes,
-  universidadesDeExpedientes,
+  universidadesConConteo,
 } from "@/server/expedientes/consultas";
 
 /** Filas por página. */
@@ -88,9 +88,12 @@ export default async function PaginaExpedientes({
     situacion: consulta.situacion,
   };
 
+  const th = await getTranslations({ locale, namespace: "historialNotas" });
+  // Los conteos de chips y del selector respetan los demás filtros: así se combinan
+  // universidad + estado + situación y el número dice lo que saldrá al pulsar.
   const [conteos, enRiesgo, filas, total, universidades, arbol, tc, umbral, valoresParametros] = await Promise.all([
-    conteosPorEstado(),
-    contarExpedientes({ situacion: "en_riesgo" }),
+    conteosPorEstado(filtros),
+    contarExpedientes({ ...filtros, situacion: "en_riesgo" }),
     listaExpedientes({
       ...filtros,
       orden: consulta.orden,
@@ -98,7 +101,7 @@ export default async function PaginaExpedientes({
       porPagina: POR_PAGINA,
     }),
     contarExpedientes(filtros),
-    universidadesDeExpedientes(),
+    universidadesConConteo(filtros),
     puedeEscribir ? arbolCatalogo() : Promise.resolve(null),
     getTranslations({ locale, namespace: "catalog" }),
     umbralDeIndice(),
@@ -139,9 +142,10 @@ export default async function PaginaExpedientes({
             {/* Lo académico de los mismos estudiantes vive en Académico: acceso directo en los dos sentidos. */}
             {puedeEscribir && (
               <Button asChild variant="outline">
-                <Link href="/academico/calificaciones">
+                {/* Con una universidad filtrada, la carga masiva se abre ya con ella elegida. */}
+                <Link href={consulta.universidad ? `/academico/calificaciones?universidad=${encodeURIComponent(consulta.universidad)}` : "/academico/calificaciones"}>
                   <ScanSearch className="size-4" />
-                  {tNav("uploadGrades")}
+                  {consulta.universidad ? th("upload.forUniversity", { university: consulta.universidad }) : tNav("uploadGrades")}
                 </Link>
               </Button>
             )}
@@ -159,9 +163,16 @@ export default async function PaginaExpedientes({
         <FilterBar
           chips={chips}
           totalChips={totalExpedientes}
+          mostrarActivos
           placeholder={t("filters.searchPlaceholder")}
           selectores={[
-            { param: "universidad", label: t("filters.university"), todos: t("filters.allUniversities"), opciones: universidades.map((u) => ({ value: u, label: u })) },
+            {
+              param: "universidad",
+              label: t("filters.university"),
+              todos: t("filters.allUniversities"),
+              enLinea: true,
+              opciones: universidades.map((u) => ({ value: u.universidad, label: t("filters.optionWithCount", { label: u.universidad, count: u.n }) })),
+            },
             {
               param: "situacion",
               label: t("filters.situation"),
