@@ -201,7 +201,9 @@ const num = (d: FormData, k: string): number | null => {
   if (v === "") return null;
   const n = Number(v);
 
-  return Number.isFinite(n) ? Math.trunc(n) : null;
+  // Acotado: el formulario guiado no pasa por la validación nativa del navegador y un número
+  // de veinte cifras haría fallar toda la ficha con «integer out of range».
+  return Number.isFinite(n) ? Math.min(999, Math.max(0, Math.trunc(n))) : null;
 };
 
 /**

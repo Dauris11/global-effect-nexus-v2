@@ -274,19 +274,6 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-linea bg-card p-4">
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <p className="text-sm font-semibold">{t("recruitTitle")}</p>
-          <p className="texto-meta">{t("recruitHint")}</p>
-        </div>
-        <Button asChild type="button" variant="outline" size="sm" className="shrink-0 gap-1.5">
-          <Link href={`/habitudes/visitas/reclutamiento/nuevo?liceo=${encodeURIComponent(liceoId)}`}>
-            <UserPlus className="size-4" aria-hidden />
-            {t("recruitBtn")}
-          </Link>
-        </Button>
-      </div>
-
       {/* En el celular el botón queda fijo sobre la barra de pestañas (h-16). */}
       <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-linea bg-background/95 p-3 backdrop-blur-md md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
         <Button type="submit" size="lg" className="w-full md:w-auto" cargando={pendiente}>

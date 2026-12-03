@@ -67,6 +67,9 @@ export function AsistenteReclutamiento({
   const [listo, setListo] = useState(false);
   const [enviando, iniciar] = useTransition();
   const arriba = useRef<HTMLDivElement>(null);
+  // Tras guardar no se vuelve a escribir el borrador: un temporizador pendiente lo resucitaría
+  // y el siguiente «Reclutar» abriría con los datos del estudiante anterior.
+  const guardadaRef = useRef(false);
 
   // El borrador se lee al montar y no al pintar: en el servidor no hay localStorage y el
   // primer render tiene que coincidir.
@@ -96,6 +99,7 @@ export function AsistenteReclutamiento({
   useEffect(() => {
     if (!listo || !cambio) return;
     const espera = setTimeout(() => {
+      if (guardadaRef.current) return;
       try {
         window.localStorage.setItem(clave, JSON.stringify({ ficha, paso } satisfies Borrador));
       } catch {
@@ -167,6 +171,7 @@ export function AsistenteReclutamiento({
       const r = await guardarReclutadoHabitudesAction({ estado: "inicial" }, datos);
 
       if (r.estado === "ok" && r.id) {
+        guardadaRef.current = true;
         borrarBorrador();
         avisar({ titulo: t("savedOk") });
         router.push(`/habitudes/visitas/reclutamiento/${r.id}`);
