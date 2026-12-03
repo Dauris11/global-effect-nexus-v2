@@ -558,7 +558,8 @@
     "footerContact": "Contacto",
     "heroImageAlt": "Edificio de la Fundación Global Effect en La Vega",
     "heroPause": "Pausar video de fondo",
-    "heroPlay": "Reanudar video de fondo"
+    "heroPlay": "Reanudar video de fondo",
+    "heroSeguir": "Seguir bajando"
   },
   "comida": {
     "title": "Inscripción de comida",
@@ -11236,7 +11237,10 @@
     "terminos": "Términos",
     "cookies": "Cookies",
     "contacto": "Contacto",
-    "derechos": "Todos los derechos reservados."
+    "derechos": "Todos los derechos reservados.",
+    "llamado": "Tu beca, tus clases y tus trámites te esperan.",
+    "enEstaPagina": "En esta página",
+    "legal": "Legal"
   },
   "legal": {
     "volver": "Volver al inicio",

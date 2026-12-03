@@ -11,24 +11,20 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
- * Encabezado fijo de la portada: 68 px, transparente arriba y, al bajar más de
- * 12 px, superficie al 88 % con desenfoque y línea inferior.
+ * Encabezado fijo de la portada, 68 px, por encima del video del hero.
  *
- * Arriba no lleva fondo ni línea porque el hero ya empieza separado por aire y
- * una raya sobre nada se ve como un corte. Al rodar sí: sin fondo, el texto de
- * las secciones se vería pasar por debajo de los enlaces.
+ * Arriba es TRANSPARENTE: logo blanco, enlaces blancos y botones de cristal, porque debajo está el
+ * video con su capa oscura. Al bajar más de 12 px pasa a superficie al 88 % con desenfoque, línea
+ * inferior y el logo de cada tema; sin fondo, el texto de las secciones pasaría por debajo.
  *
- * Las anclas son `<a>` y no el `Link` de i18n: un ancla no cambia de ruta y
- * pasarla por el enrutador solo le añadiría el prefijo de idioma. En el móvil se
- * ocultan (no caben junto al botón) y siguen en el pie de la página.
+ * Es `fixed` y no `sticky`: el hero ocupa toda la pantalla desde arriba y la barra flota encima, sin
+ * empujarlo hacia abajo.
  *
- * Este componente también monta `Revelador` (`useReveal`): es el único cliente que toda la
- * portada renderiza, y así las secciones de servidor no necesitan envoltorio.
+ * Las anclas son `<a>` y no el `Link` de i18n: un ancla no cambia de ruta. En el móvil se ocultan
+ * (no caben junto a los botones) y siguen en el pie.
  *
- * El icono del tema gira 180° al cambiar (no al cargar: `giros` empieza en 0).
- *
- * El tema usa `useApariencia`, el mismo mecanismo del portal: se guarda en el
- * aparato y el script del `<head>` lo aplica antes de pintar, sin destello.
+ * Este componente también monta `Revelador` (`useReveal`): es el único cliente que toda la portada
+ * renderiza, y así las secciones de servidor no necesitan envoltorio.
  */
 
 export function Navbar({
@@ -61,8 +57,8 @@ export function Navbar({
     <Revelador />
     <header
       className={cn(
-        "sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-[250ms] ease-[var(--landing-ease)] motion-reduce:transition-none",
-        bajado ? "border-linea bg-surface/88 backdrop-blur-[10px]" : "border-transparent",
+        "fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-[250ms] ease-[var(--landing-ease)] motion-reduce:transition-none",
+        bajado ? "border-linea bg-surface/88 backdrop-blur-[10px]" : "border-transparent text-white",
       )}
     >
       <div className={cn(CONTENEDOR, "flex h-[68px] items-center gap-2.5 md:gap-6")}>
@@ -70,9 +66,15 @@ export function Navbar({
           href="/"
           className="flex shrink-0 items-center rounded-control focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
         >
-          {/* Dos versiones del logo, una por tema: la de texto oscuro y la de texto claro. */}
-          <Image src="/logo.webp" alt={textos.logo} width={720} height={157} priority className="logo-claro h-8 w-auto" />
-          <Image src="/logo-dark.webp" alt={textos.logo} width={720} height={157} priority className="logo-oscuro h-8 w-auto" />
+          {/* Sobre el video, el logo blanco; al bajar, una versión por tema (texto oscuro y texto claro). */}
+          {bajado ? (
+            <>
+              <Image src="/logo.webp" alt={textos.logo} width={720} height={157} priority className="logo-claro h-9 w-auto md:h-10" />
+              <Image src="/logo-dark.webp" alt={textos.logo} width={720} height={157} priority className="logo-oscuro h-9 w-auto md:h-10" />
+            </>
+          ) : (
+            <Image src="/logo-white.webp" alt={textos.logo} width={720} height={157} priority className="h-9 w-auto md:h-10" />
+          )}
         </Link>
 
         <nav aria-label={textos.principal} className="ml-auto hidden gap-1 md:flex">
@@ -80,7 +82,10 @@ export function Navbar({
             <a
               key={enlace.ancla}
               href={`#${enlace.ancla}`}
-              className="rounded-[8px] px-3 py-2 text-sm font-medium text-tinta-2 transition-colors hover:bg-surface-2 hover:text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className={cn(
+                "rounded-[8px] px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                bajado ? "text-tinta-2 hover:bg-surface-2 hover:text-tinta" : "text-white/85 hover:bg-white/10 hover:text-white",
+              )}
             >
               {enlace.texto}
             </a>
@@ -93,7 +98,7 @@ export function Navbar({
             href="/comida"
             aria-label={textos.comida ?? "Inscripción de comida"}
             title={textos.comida ?? "Comida"}
-            className="flex size-9 items-center justify-center rounded-[8px] border border-linea-fuerte bg-surface text-tinta transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className={cn(ICONO, bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
           >
             <Utensils className="size-[18px]" />
           </Link>
@@ -102,7 +107,7 @@ export function Navbar({
             href="/transporte"
             aria-label={textos.transporte ?? "Transporte en vivo"}
             title={textos.transporte ?? "Transporte"}
-            className="flex size-9 items-center justify-center rounded-[8px] border border-linea-fuerte bg-surface text-tinta transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className={cn(ICONO, bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
           >
             <Bus className="size-[18px]" />
           </Link>
@@ -117,3 +122,9 @@ export function Navbar({
     </>
   );
 }
+
+/** Botón de icono de la barra (comida, transporte): 36 px, y 44 de objetivo con su margen. */
+const ICONO =
+  "flex size-9 items-center justify-center rounded-[8px] border transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+const ICONO_SOLIDO = "border-linea-fuerte bg-surface text-tinta hover:bg-surface-2";
+const ICONO_CRISTAL = "border-white/25 bg-white/10 text-white backdrop-blur-md hover:bg-white/20";

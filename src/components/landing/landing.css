@@ -277,12 +277,40 @@
 }
 
 /*
- * Velo del hero: único degradado permitido del sistema, y solo para que el texto blanco se lea
- * (>= 4,5:1) sobre cualquier fotograma del video. No decora: oscurece más abajo, donde está el texto.
- * Valor pedido por la Fundación: rgba(10,15,20,.72) abajo. La marca `audit:permitir-degradado` lo declara.
+ * Capa oscura del hero: un color plano, sin degradado. Oscurece todo el fotograma por igual para que
+ * el blanco del titular y de los accesos (que están abajo) se lea >= 4,5:1 sobre cualquier cuadro.
  */
-.hero-velo {
-  background: linear-gradient(to top, rgb(10 15 20 / 0.72) 0%, rgb(10 15 20 / 0.55) 55%, rgb(10 15 20 / 0.35) 100%); /* audit:permitir-degradado */
+.hero-capa {
+  background: rgb(8 14 20 / 0.58);
+}
+
+/* Flecha «seguir bajando»: baja 4 px y vuelve, despacio. */
+@keyframes landing-asomar {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-flecha {
+    animation: landing-asomar 2.2s var(--landing-ease) infinite;
+  }
+}
+
+/* Paso a paso de «¿Cómo entro?»: la línea que une los números se dibuja al revelarse. */
+.pasos-linea {
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .pasos-host:not(.rv-in) .pasos-linea {
+    transform: scaleX(0);
+  }
+  .js .pasos-host .pasos-linea {
+    transition: transform 900ms var(--landing-ease) 200ms;
+  }
 }
 
 /* El video entra con un fade cuando puede reproducirse; sin movimiento reducido es instantáneo. */

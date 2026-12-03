@@ -1,7 +1,6 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -10,20 +9,33 @@ import { Button } from "@/components/ui/button";
  * Video de fondo del hero (WCAG 2.2.2: movimiento de más de 5 s ⇒ control de pausa).
  *
  * Reglas, en orden de importancia:
- *  1. Móvil y ahorro de datos: el video NO existe. Ni `<source>` ni `preload`: el celular de un
- *     estudiante no se baja un archivo que no va a ver. Lo que se ve es la imagen del servidor.
- *  2. Escritorio (≥ 1024 px), sin «reducir movimiento» y sin `saveData`: los `src` se asignan
- *     DESPUÉS de `requestIdleCallback`, para que el póster (que es el LCP) pinte primero.
+ *  1. Ahorro de datos o «reducir movimiento»: el video NO existe. Ni `<source>` ni `preload`: lo que
+ *     se ve es la imagen del servidor.
+ *  2. En cualquier otro caso, también en el móvil (la Fundación quiere el video en la portada): los
+ *     `src` se asignan DESPUÉS de `requestIdleCallback`, para que la imagen (el LCP) pinte primero.
+ *     El tramo pesa 3,6 MB en MP4 y no lleva audio.
  *  3. Se pausa solo cuando el hero sale de la pantalla o la pestaña se oculta: gasta CPU en vano.
  *  4. El botón de pausa es de la persona: si lo pulsa, el scroll no lo reanuda.
  */
-const ANCHO_ESCRITORIO = "(min-width: 1024px)";
 const MENOS_MOVIMIENTO = "(prefers-reduced-motion: reduce)";
 
 type ConConexion = { connection?: { saveData?: boolean } };
 
-export function HeroMedia({ mp4, webm, poster }: { mp4: string; webm: string; poster: string }) {
-  const t = useTranslations("landing");
+/**
+ * Los textos del botón llegan como props: la portada no carga el espacio `landing` en el cliente
+ * (se serializaría entero) y `useTranslations` fallaba aquí con MISSING_MESSAGE.
+ */
+export function HeroMedia({
+  mp4,
+  webm,
+  poster,
+  textos,
+}: {
+  mp4: string;
+  webm: string;
+  poster: string;
+  textos: { pausar: string; reproducir: string };
+}) {
   const video = useRef<HTMLVideoElement>(null);
   const [activo, setActivo] = useState(false);
   const [listo, setListo] = useState(false);
@@ -33,14 +45,13 @@ export function HeroMedia({ mp4, webm, poster }: { mp4: string; webm: string; po
 
   // 1 y 2: ¿corresponde montar el video? Se decide en el cliente y tras quedar libre el hilo.
   useEffect(() => {
-    const ancha = window.matchMedia(ANCHO_ESCRITORIO);
     const quieta = window.matchMedia(MENOS_MOVIMIENTO);
     const ahorro = (navigator as Navigator & ConConexion).connection?.saveData === true;
     let identificador: number | undefined;
     let plazo: ReturnType<typeof setTimeout> | undefined;
 
     const evaluar = () => {
-      const corresponde = ancha.matches && !quieta.matches && !ahorro;
+      const corresponde = !quieta.matches && !ahorro;
 
       if (!corresponde) {
         setActivo(false);
@@ -56,11 +67,9 @@ export function HeroMedia({ mp4, webm, poster }: { mp4: string; webm: string; po
     };
 
     evaluar();
-    ancha.addEventListener("change", evaluar);
     quieta.addEventListener("change", evaluar);
 
     return () => {
-      ancha.removeEventListener("change", evaluar);
       quieta.removeEventListener("change", evaluar);
       if (identificador !== undefined) window.cancelIdleCallback(identificador);
       if (plazo) clearTimeout(plazo);
@@ -130,9 +139,10 @@ export function HeroMedia({ mp4, webm, poster }: { mp4: string; webm: string; po
         variant="secondary"
         size="icon-lg"
         onClick={() => setPausadoPorPersona((p) => !p)}
-        aria-label={pausadoPorPersona ? t("heroPlay") : t("heroPause")}
-        title={pausadoPorPersona ? t("heroPlay") : t("heroPause")}
-        className="absolute right-4 bottom-4 z-10 rounded-full"
+        aria-label={pausadoPorPersona ? textos.reproducir : textos.pausar}
+        title={pausadoPorPersona ? textos.reproducir : textos.pausar}
+        // Arriba a la derecha, bajo la barra: abajo están los accesos rápidos.
+        className="absolute top-[84px] right-4 z-10 rounded-full border-white/25! bg-white/10! text-white! backdrop-blur-md hover:bg-white/20! md:right-6 lg:right-8"
       >
         {pausadoPorPersona ? <Play aria-hidden /> : <Pause aria-hidden />}
       </Button>

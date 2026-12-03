@@ -558,7 +558,8 @@
     "footerContact": "Contact",
     "heroImageAlt": "Global Effect Foundation building in La Vega",
     "heroPause": "Pause background video",
-    "heroPlay": "Play background video"
+    "heroPlay": "Play background video",
+    "heroSeguir": "Scroll down"
   },
   "comida": {
     "title": "Meal sign-up",
@@ -11236,7 +11237,10 @@
     "terminos": "Terms",
     "cookies": "Cookies",
     "contacto": "Contact",
-    "derechos": "All rights reserved."
+    "derechos": "All rights reserved.",
+    "llamado": "Your scholarship, classes and requests are waiting.",
+    "enEstaPagina": "On this page",
+    "legal": "Legal"
   },
   "legal": {
     "volver": "Back to home",

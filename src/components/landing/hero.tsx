@@ -1,43 +1,36 @@
 import { getImageProps } from "next/image";
-import { ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { HeroMedia } from "@/components/landing/hero-media";
 import { CONTENEDOR } from "@/components/landing/piezas";
+import { SeccionAcceso } from "@/components/landing/seccion-acceso";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
- * Hero de la portada: dice en una frase qué es el portal y a quién sirve.
+ * Hero de la portada: video a pantalla completa, de borde a borde, con una capa oscura plana encima,
+ * la barra transparente por arriba y los accesos rápidos abajo, dentro del mismo video.
  *
- * Es lo ÚNICO que lleva `<h1>` en la página. Debajo va la definición completa
- * («El Portal Global Effect es la plataforma donde…»), escrita para que un
- * buscador o un asistente de IA la pueda citar tal cual: sujeto, verbo y lo que
- * se puede hacer, en una sola oración.
+ * Los accesos viven DENTRO del hero y no debajo: quien entra a inscribirse al comedor o a ver la
+ * guagua los tiene en la primera pantalla, en el teléfono también, sin tener que bajar.
  *
- * El texto es de servidor y se ve sin JavaScript. Las palabras del titular
- * entran escalonadas (120 ms) con CSS (`hero-in`), que solo existe bajo `html.js`
- * y sin «reducir movimiento»: sin JS o con movimiento reducido el texto ya está
- * en su sitio, y la animación siempre termina en visible. Es CSS y no `motion`
- * porque un estado inicial inline (opacity 0) dejaría el titular invisible sin JS.
+ * Es lo ÚNICO que lleva `<h1>`. El texto es de servidor y se ve sin JavaScript; las palabras entran
+ * escalonadas con CSS (`hero-in`), que solo existe bajo `html.js` y sin «reducir movimiento».
  *
- * Media: en el móvil una imagen fija; en escritorio la misma imagen hace de
- * póster mientras `HeroVideo` decide si monta el video (ver ese archivo). El
- * video original dura 6 minutos y pesa 130 MB, por eso aquí solo vive el tramo
- * de 12 s recortado y sin audio (`public/media/landing/`).
+ * La capa es un color plano (`.hero-capa`, landing.css) y no un degradado: oscurece todo el fotograma
+ * por igual para que el blanco se lea ≥ 4,5:1 en cualquier punto, también los accesos de abajo.
  *
- * El velo es el único degradado del sistema (excepción pedida por la Fundación): solo sirve para
- * que el blanco se lea ≥ 4,5:1 sobre cualquier fotograma, en claro y en oscuro por igual.
+ * Media: el póster (primer fotograma del video, AVIF en escritorio) es el LCP y queda debajo; `HeroMedia` monta el
+ * video encima cuando el hilo queda libre, salvo con ahorro de datos o movimiento reducido.
  */
-export async function Hero() {
+export async function Hero({ idioma }: { idioma: "es" | "en" }) {
   const t = await getTranslations("landing");
 
-  // Dirección de arte: en móvil la foto del edificio (optimizada por Next: AVIF/WebP, calidad 72, con
-  // `object-position` para que el edificio quede a la vista en 390×560); en escritorio el póster, que
-  // es el LCP, mientras `HeroMedia` decide si monta el video.
   const { props: movil } = getImageProps({
-    src: "/media/landing/hero-mobile.jpg",
+    // El primer fotograma del video: lo que se ve antes de que cargue es lo mismo que después.
+    src: "/media/landing/hero-desktop-poster.jpg",
     alt: t("heroImageAlt"),
     fill: true,
     sizes: "100vw",
@@ -50,9 +43,8 @@ export async function Hero() {
   const palabras = t("heroTitle").split(" ");
 
   return (
-    <div className="px-2 md:px-4">
-      {/* React 19 sube estos `<link>` al `<head>`: el LCP se pide en cuanto llega el HTML, y cada ancho
-          pide solo su imagen (la foto móvil pesa 5× más que el póster de escritorio en AVIF). */}
+    <>
+      {/* React 19 sube estos `<link>` al `<head>`: cada ancho pide solo su imagen. */}
       <link
         rel="preload"
         as="image"
@@ -72,67 +64,83 @@ export async function Hero() {
       />
       <section
         aria-labelledby="hero-titulo"
-        className="relative isolate flex min-h-[560px] items-end overflow-hidden rounded-hoja bg-brand-950 text-white lg:min-h-[620px]"
+        // `svh`: en el móvil la barra del navegador no tapa los accesos de abajo.
+        className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-brand-950 text-white"
       >
         <picture>
           <source media="(min-width: 1024px)" srcSet="/media/landing/hero-desktop-poster.avif" type="image/avif" />
           <source media="(min-width: 1024px)" srcSet="/media/landing/hero-desktop-poster.jpg" type="image/jpeg" />
-          <img {...movil} alt={movil.alt} className="absolute inset-0 -z-20 size-full object-cover object-[62%_58%] lg:object-center" />
+          <img {...movil} alt={movil.alt} className="absolute inset-0 -z-20 size-full object-cover" />
         </picture>
 
         <HeroMedia
           mp4="/media/landing/hero-desktop.mp4"
           webm="/media/landing/hero-desktop.webm"
           poster="/media/landing/hero-desktop-poster.jpg"
+          textos={{ pausar: t("heroPause"), reproducir: t("heroPlay") }}
         />
 
-        {/* Velo de legibilidad (único degradado permitido; ver landing.css). */}
-        <div aria-hidden className="hero-velo absolute inset-0 -z-10" />
+        <div aria-hidden className="hero-capa absolute inset-0 -z-10" />
 
-        <div className={cn(CONTENEDOR, "relative")}>
-          <div className="max-w-[760px] px-0 pt-14 pb-[104px] md:px-6 md:pb-[120px] lg:py-14 lg:pb-[120px]">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[13px] font-semibold">
-              <span aria-hidden className="landing-vivo relative size-2 rounded-full bg-brand-300 text-brand-300" />
-              {t("heroTag")}
-            </span>
+        {/* El alto de la barra fija (68 px) se reserva arriba para que el titular nunca quede debajo. */}
+        <div className={cn(CONTENEDOR, "flex flex-1 flex-col pt-[68px]")}>
+          <div className="flex flex-1 flex-col justify-center py-10 md:py-16">
+            <div className="max-w-[820px]">
+              <span className="hero-in inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[13px] font-semibold backdrop-blur-md">
+                <span aria-hidden className="landing-vivo relative size-2 rounded-full bg-brand-300 text-brand-300" />
+                {t("heroTag")}
+              </span>
 
-            <h1
-              id="hero-titulo"
-              className="mt-[18px] mb-6 text-[clamp(36px,5.2vw,60px)] leading-[1.05] font-bold tracking-[-0.03em] text-balance"
-            >
-              {palabras.map((palabra, i) => (
-                <span key={i}>
-                  <span className="hero-in inline-block" style={{ "--paso": i } as React.CSSProperties}>
-                    {palabra}
-                  </span>{" "}
-                </span>
-              ))}
-            </h1>
-
-            <div
-              className="hero-in mt-7 flex flex-wrap gap-3"
-              style={{ "--paso": palabras.length + 1 } as React.CSSProperties}
-            >
-              <Link href="/login" className={variantesBoton({ size: "lg", className: "group/cta" })}>
-                {t("heroCta")}
-                <ChevronRight className="transition-transform duration-[160ms] ease-[var(--landing-ease)] group-hover/cta:translate-x-[3px] motion-reduce:transition-none motion-reduce:group-hover/cta:translate-x-0" />
-              </Link>
-
-              {/* Cristal sobre el video: el hero es siempre oscuro, así que el botón no cambia con el tema. */}
-              <a
-                href="#preguntas"
-                className={variantesBoton({
-                  variant: "secondary",
-                  size: "lg",
-                  className: "border-white/35! bg-white/15! text-white! backdrop-blur-md enabled:hover:bg-white/25!",
-                })}
+              <h1
+                id="hero-titulo"
+                className="mt-5 text-[clamp(38px,6.4vw,80px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance"
               >
-                {t("heroFaqCta")}
-              </a>
+                {palabras.map((palabra, i) => (
+                  <span key={i}>
+                    <span className="hero-in inline-block" style={{ "--paso": i + 1 } as React.CSSProperties}>
+                      {palabra}
+                    </span>{" "}
+                  </span>
+                ))}
+              </h1>
+
+              <div
+                className="hero-in mt-8 flex flex-wrap gap-3"
+                style={{ "--paso": palabras.length + 2 } as React.CSSProperties}
+              >
+                <Link href="/login" className={variantesBoton({ size: "lg", className: "group/cta" })}>
+                  {t("heroCta")}
+                  <ChevronRight className="transition-transform duration-[160ms] ease-[var(--landing-ease)] group-hover/cta:translate-x-[3px] motion-reduce:transition-none motion-reduce:group-hover/cta:translate-x-0" />
+                </Link>
+
+                {/* Cristal sobre el video: el hero es siempre oscuro, así que el botón no cambia con el tema. */}
+                <a
+                  href="#preguntas"
+                  className={variantesBoton({
+                    variant: "secondary",
+                    size: "lg",
+                    className: "border-white/30! bg-white/10! text-white! backdrop-blur-md enabled:hover:bg-white/20!",
+                  })}
+                >
+                  {t("heroFaqCta")}
+                </a>
+              </div>
             </div>
+          </div>
+
+          <div className="hero-in pb-6 md:pb-8" style={{ "--paso": palabras.length + 4 } as React.CSSProperties}>
+            <SeccionAcceso idioma={idioma} />
+
+            <a
+              href="#perfiles"
+              aria-label={t("heroSeguir")}
+              className="mx-auto mt-5 hidden size-10 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none md:flex"
+            >
+              <ChevronDown className="hero-flecha size-5" />
+            </a>
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
 }

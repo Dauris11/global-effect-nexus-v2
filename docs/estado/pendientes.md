@@ -64,6 +64,13 @@ módulo) — esto es solo la cola de pendientes concretos.
   - **Tipos de nómina:** configuración persistente de `Normal` (activo + frecuencia mensual/quincenal) y `Pascual` (activo + mes de pago + día límite de pago) vía `guardarTiposNominaAction`.
   - Los códigos de transacción contables (`NOM_*`) permanecen en Configuración de contabilidad (no se duplican aquí).
 
+## Portada pública rediseñada (3 dic 2026)
+
+- [x] **Hero a pantalla completa:** video de borde a borde (`100svh`), capa oscura plana (sin degradado; se retiró la excepción del velo), barra fija transparente con el logo blanco que pasa a sólida al bajar, y los accesos rápidos en cristal al pie del video ([`hero.tsx`](../../src/components/landing/hero.tsx), [`navbar.tsx`](../../src/components/landing/navbar.tsx), [`seccion-acceso.tsx`](../../src/components/landing/seccion-acceso.tsx)).
+- [x] **Video también en el móvil** (salvo ahorro de datos o movimiento reducido); se recortó la marca de agua del globo que traía el video y el póster es ahora su primer fotograma (antes era otra foto con texto en inglés).
+- [x] «¿Cómo entro?» como secuencia con línea e iconos; pie oscuro de cierre con llamada a entrar, anclas y enlaces legales. El mapa quedó igual.
+- [x] Corregido `MISSING_MESSAGE: landing` en el cliente (el botón de pausa del video).
+
 ## Notas GE del 3 dic 2026 (cola por hacer)
 
 Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan una decisión suya.

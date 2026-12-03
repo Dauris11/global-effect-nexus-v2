@@ -6,8 +6,7 @@ import { ENTIDAD, urlLocalizada, urlSitio, type Idioma } from "@content/entidad"
 import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
 import { Navbar } from "@/components/landing/navbar";
-import { CabeceraPregunta, CONTENEDOR } from "@/components/landing/piezas";
-import { SeccionAcceso } from "@/components/landing/seccion-acceso";
+import { CabeceraPregunta, CONTENEDOR, SECCION } from "@/components/landing/piezas";
 import { SeccionFaq } from "@/components/landing/seccion-faq";
 import { SeccionMapa } from "@/components/landing/seccion-mapa";
 import { SeccionPasos } from "@/components/landing/seccion-pasos";
@@ -154,11 +153,10 @@ export default async function PaginaInicio({
       />
 
       <main>
-        <Hero />
+        {/* El hero lleva dentro los accesos rápidos: comedor y guagua quedan en la primera pantalla. */}
+        <Hero idioma={idioma} />
 
-        <SeccionAcceso idioma={idioma} />
-
-        <section id="perfiles" aria-labelledby="perfiles-titulo" className="scroll-mt-24 py-16 md:py-24">
+        <section id="perfiles" aria-labelledby="perfiles-titulo" className={SECCION}>
           <div className={CONTENEDOR}>
             <CabeceraPregunta
               id="perfiles-titulo"
