@@ -78,6 +78,8 @@ módulo) — esto es solo la cola de pendientes concretos.
 
 ## Notas GE del 3 dic 2026 (cola por hacer)
 
+**Decisiones del usuario (3 dic, tarde):** owner también asigna developer (hecho, `fc8b1fff`); la lista física de la reunión mensual se fotografía y Elly AI marca presentes con confirmación (además del QR de un solo uso y la lista por grupos en tablet); Programas (Academia, Reyes…) pasan a ser proyectos del tablero y la pantalla Programas desaparece. Orden de trabajo: arreglos rápidos → Habitudes → notas y calificaciones → Elly AI y usuarios → lo demás.
+
 Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan una decisión suya.
 
 - [ ] **Habitudes, profesor:** Visitas con el reclutamiento dentro; formulario guiado con los mismos campos del expediente (es su borrador). Evidencias: horario semanal por liceo (días, horas y periodos sin clase) para saber si está en el liceo y subir evidencia por clase.
