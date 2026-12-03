@@ -865,7 +865,7 @@ export async function eliminarExpediente(
   });
 
   revalidatePath("/[locale]/estudiantes/expedientes", "page");
-  revalidatePath("/[locale]/configuracion/personal", "page");
+  revalidatePath("/[locale]/configuracion/usuarios", "page");
 
   redirigir("/estudiantes/expedientes", await getLocale());
 }

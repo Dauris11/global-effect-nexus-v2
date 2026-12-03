@@ -108,8 +108,8 @@ export default async function PaginaConfiguracionPersonal({
               <Link
                 href={
                   incluirDesarrolladores
-                    ? "/configuracion/personal"
-                    : "/configuracion/personal?equipo=todos"
+                    ? "/configuracion/usuarios"
+                    : "/configuracion/usuarios?equipo=todos"
                 }
                 aria-pressed={incluirDesarrolladores}
                 className="text-label text-marca-700 hover:underline"
@@ -172,7 +172,7 @@ export default async function PaginaConfiguracionPersonal({
                     <tr key={p.id} className="hover:bg-muted/40">
                       <td className="px-4 py-2.5">
                         <Link
-                          href={`/configuracion/personal/${p.id}`}
+                          href={`/configuracion/usuarios/${p.id}`}
                           className="block font-semibold text-tinta hover:underline"
                         >
                           {p.nombre}

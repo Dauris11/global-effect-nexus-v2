@@ -11517,5 +11517,10 @@
       "activar": "Activar"
     },
     "avisoActivar": "Activa la verificación en dos pasos para proteger tu cuenta."
+  },
+  "materialesUnificados": {
+    "titulo": "Materiales",
+    "habitudes": "Habitudes",
+    "academias": "Academias"
   }
 }

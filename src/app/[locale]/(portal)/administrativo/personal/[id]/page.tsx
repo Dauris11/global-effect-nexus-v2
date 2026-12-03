@@ -8,5 +8,5 @@ export default async function RedireccionDetallePersonal({
 }) {
   await requerirPermiso("usuarios.administrar");
   const { locale, id } = await params;
-  redirect({ href: `/configuracion/personal/${id}`, locale });
+  redirect({ href: `/configuracion/usuarios/${id}`, locale });
 }

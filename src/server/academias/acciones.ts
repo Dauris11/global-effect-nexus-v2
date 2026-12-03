@@ -524,7 +524,7 @@ export async function descargarMaterial(datos: FormData): Promise<void> {
 
 /** Las dos pantallas del módulo comparten datos: se refrescan las dos. */
 function refrescar(): void {
-  revalidatePath("/[locale]/habitudes/programas", "page");
+  revalidatePath("/[locale]/proyectos/tablero", "page");
   revalidatePath("/[locale]/habitudes/materiales", "page");
 }
 

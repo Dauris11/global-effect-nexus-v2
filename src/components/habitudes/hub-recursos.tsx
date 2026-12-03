@@ -99,7 +99,11 @@ export function HubRecursos({
   puedeVerAcademias = false,
   puedeRegistrarVisita = false,
   puedePostular = false,
-}: HubRecursosProps) {
+  subnav,
+}: HubRecursosProps & {
+  /** Selector Habitudes · Academias de la pantalla Materiales (va bajo el encabezado). */
+  subnav?: React.ReactNode;
+}) {
   const t = useTranslations("habitudes");
   const tNav = useTranslations("nav");
 
@@ -263,7 +267,7 @@ export function HubRecursos({
             {puedeVerAcademias && (
               <>
                 <Button asChild variant="secondary" size="sm">
-                  <Link href="/habitudes/programas">
+                  <Link href="/proyectos/tablero">
                     <Presentation className="size-4" aria-hidden />
                     {tNav("tab.programs")}
                   </Link>
@@ -310,6 +314,7 @@ export function HubRecursos({
           </div>
         }
       />
+      {subnav}
 
       {/* Buscador en vivo y chips de categoría */}
       <div className="space-y-3">

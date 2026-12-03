@@ -63,12 +63,12 @@ export const ACCESOS_RAPIDOS: Record<Rol, readonly AccesoRapido[]> = {
     { clave: "myClasses", href: "/portal/estudiante/clases", icono: BookOpen },
   ],
   habitudes: [
-    { clave: "resources", href: "/habitudes/recursos", icono: Library },
+    { clave: "resources", href: "/habitudes/materiales", icono: Library },
     { clave: "nominate", href: "/solicitudes?tipo=alta_expediente", icono: UserPlus },
     { clave: "logVisit", href: "/habitudes/visitas/registrar", icono: Camera },
   ],
   dir_habitudes: [
-    { clave: "resources", href: "/habitudes/recursos", icono: Library },
+    { clave: "resources", href: "/habitudes/materiales", icono: Library },
     { clave: "nominate", href: "/solicitudes?tipo=alta_expediente", icono: UserPlus },
     { clave: "viewReports", href: "/habitudes/reportes", icono: BarChart3 },
   ],

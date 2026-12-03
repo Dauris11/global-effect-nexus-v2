@@ -83,7 +83,7 @@ function claveDeError(estado: EstadoCuenta["estado"]): string | null {
   }
 }
 
-/** Tarjeta de cuenta para el detalle de una persona (`/configuracion/personal/[id]`). */
+/** Tarjeta de cuenta para el detalle de una persona (`/configuracion/usuarios/[id]`). */
 export function FilaCuenta({
   persona,
   roles,
@@ -224,7 +224,7 @@ export function AccionesFilaPersonal({
         setDialogEliminar(false);
         avisar({ titulo: t("deleted") });
         if (alEliminarRedirigir) {
-          router.push("/configuracion/personal");
+          router.push("/configuracion/usuarios");
         } else {
           router.refresh();
         }
@@ -850,7 +850,7 @@ export function FiltroRolPersonal({
         if (valor === "todos") params.delete("rol");
         else params.set("rol", valor);
         const qs = params.toString();
-        router.replace(qs ? `/configuracion/personal?${qs}` : "/configuracion/personal");
+        router.replace(qs ? `/configuracion/usuarios?${qs}` : "/configuracion/usuarios");
       }}
       className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-md border bg-card px-2.5 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
     >

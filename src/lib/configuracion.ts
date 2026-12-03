@@ -17,7 +17,7 @@ import {
  */
 export const AJUSTES = [
   { clave: "general", href: "/configuracion", permiso: "usuarios.administrar", roles: ["admin", "owner", "developer"] },
-  { clave: "staff", href: "/configuracion/personal", permiso: "usuarios.administrar" },
+  { clave: "staff", href: "/configuracion/usuarios", permiso: "usuarios.administrar" },
   { clave: "permissions", href: "/configuracion/permisos", permiso: "usuarios.administrar", soloMaestro: true },
   { clave: "parameters", href: "/configuracion/parametros", permiso: "usuarios.administrar", roles: ["admin", "owner", "developer"] },
   { clave: "landing", href: "/configuracion/anuncios", permiso: "landing.administrar" },

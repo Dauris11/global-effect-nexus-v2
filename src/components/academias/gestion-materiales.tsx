@@ -73,7 +73,10 @@ export function GestionMateriales({
   puedeEscribir,
   puedeVerHub,
   hayFiltro,
+  subnav,
 }: {
+  /** Selector Habitudes · Academias de la pantalla Materiales (va bajo el encabezado). */
+  subnav?: React.ReactNode;
   materiales: readonly MaterialFila[];
   academias: readonly Academia[];
   conteosTipo: Record<TipoMaterialAcademia, number>;
@@ -138,14 +141,14 @@ export function GestionMateriales({
         secondaryActions={
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild variant="secondary" size="sm">
-              <Link href="/habitudes/programas">
+              <Link href="/proyectos/tablero">
                 <Presentation className="size-4" aria-hidden />
                 {tNav("tab.programs")}
               </Link>
             </Button>
             {puedeVerHub && (
               <Button asChild variant="secondary" size="sm">
-                <Link href="/habitudes/recursos">
+                <Link href="/habitudes/materiales">
                   <BookOpen className="size-4" aria-hidden />
                   {tNav("tab.hub")}
                 </Link>
@@ -154,6 +157,7 @@ export function GestionMateriales({
           </div>
         }
       />
+      {subnav}
 
       {!sinProgramas && (
         <Suspense fallback={null}>
@@ -175,7 +179,7 @@ export function GestionMateriales({
             description={t("materials.noProgramsHint")}
             action={
               <Button asChild>
-                <Link href="/habitudes/programas">
+                <Link href="/proyectos/tablero">
                   <Plus className="size-4" aria-hidden />
                   {t("programs.new")}
                 </Link>

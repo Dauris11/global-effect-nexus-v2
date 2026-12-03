@@ -232,23 +232,13 @@ const MENU_ADMINISTRACION: AreaNav[] = [
       {
         etiqueta: "leadershipAcademy",
         items: [
-          {
-            etiqueta: "programs",
-            href: "/habitudes/programas",
-            icono: Presentation,
-            permiso: "academico.leer",
-          },
+          // Programas son proyectos del tablero y el Hub se unió a Materiales (dic 2026). Materiales se abre con
+          // cualquiera de los dos permisos: la pantalla muestra Habitudes, Academias o ambas según cuál tenga.
           {
             etiqueta: "materials",
             href: "/habitudes/materiales",
             icono: Library,
-            permiso: "academico.leer",
-          },
-          {
-            etiqueta: "habitudesHub",
-            href: "/habitudes/hub",
-            icono: BookOpen,
-            permiso: "habitudes.recursos.leer",
+            algunPermiso: ["habitudes.recursos.leer", "academico.leer"],
           },
         ],
       },
@@ -351,7 +341,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           },
           {
             etiqueta: "staff",
-            href: "/configuracion/personal",
+            href: "/configuracion/usuarios",
             icono: UserCog,
             permiso: "usuarios.administrar",
           },
@@ -798,7 +788,7 @@ const ENTRADAS_HABITUDES: ItemNav[] = [
   // El hub exige `habitudes.recursos.leer` (el guard de la pantalla es el mismo):
   // quien no lo tiene no ve la entrada, ni entra por la URL.
   { etiqueta: "home", href: "/inicio", icono: Home, permiso: "habitudes.recursos.leer" },
-  { etiqueta: "resources", href: "/habitudes/recursos", icono: BookOpen, permiso: "habitudes.recursos.leer" },
+  { etiqueta: "materials", href: "/habitudes/materiales", icono: Library, algunPermiso: ["habitudes.recursos.leer", "academico.leer"] },
   {
     etiqueta: "logVisit",
     href: "/habitudes/visitas/registrar",
@@ -1322,7 +1312,7 @@ export type PestanaMovil =
 const PRIORIDAD_MOVIL = [
   "/inicio",
   "/habitudes/visitas/registrar",
-  "/habitudes/recursos",
+  "/habitudes/materiales",
   "/portal/profesor/clases",
   "/portal/profesor/por-calificar",
   "/solicitudes",

@@ -211,7 +211,7 @@ export async function eliminarRecursoHabitudesAction(
     });
 
     revalidatePath("/habitudes");
-    revalidatePath("/habitudes/recursos");
+    revalidatePath("/habitudes/materiales");
     return { ok: true, id: fila.id };
   } catch (err) {
     console.error("[habitudes] Error al eliminar recurso:", err);
@@ -263,7 +263,7 @@ export async function limpiarRecursosHabitudesAction(
     });
 
     revalidatePath("/habitudes");
-    revalidatePath("/habitudes/recursos");
+    revalidatePath("/habitudes/materiales");
     return { ok: true, eliminados: eliminadas.length };
   } catch (err) {
     console.error("[habitudes] Error al limpiar recursos:", err);

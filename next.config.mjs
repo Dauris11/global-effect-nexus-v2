@@ -152,13 +152,20 @@ const nextConfig = {
       ["/contabilidad/reportes/costo-estudiantes", "/reportes/costo-por-estudiante"],
       ["/contabilidad/reportes/costo-estudiantes/registro", "/reportes/costo-por-estudiante/registro"],
       ["/administrativo/rendiciones", "/operaciones/rendiciones"],
-      ["/academias/programas", "/habitudes/programas"],
+      // Programas pasan a ser proyectos y el Hub se une a Materiales (dic 2026).
+      ["/academias/programas", "/proyectos/tablero"],
+      ["/habitudes/programas", "/proyectos/tablero"],
       ["/academias/materiales", "/habitudes/materiales"],
+      ["/habitudes/hub", "/habitudes/materiales"],
+      ["/habitudes/recursos", "/habitudes/materiales"],
       ["/habitudes/visitas/nueva", "/habitudes/visitas/registrar"],
       ["/contabilidad/reportes", "/contabilidad/estados-financieros"],
       ["/contabilidad/actividad", "/contabilidad/registro-de-actividad"],
       ["/reuniones", "/calendario/reuniones"],
       ["/configuracion/landing", "/configuracion/anuncios"],
+      // «Personal» pasa a «Usuarios»: no todos son personal (estudiantes externos de cursos técnicos y 360).
+      ["/configuracion/personal", "/configuracion/usuarios"],
+      ["/configuracion/personal/:id", "/configuracion/usuarios/:id"],
       ["/dev", "/configuracion/herramientas-tecnicas"],
       ["/portal/profesor/entregas", "/portal/profesor/por-calificar"],
       // «Mi beca» se retiró: lo que tenía de servicio y reunión vive ahora en Servicio mensual.

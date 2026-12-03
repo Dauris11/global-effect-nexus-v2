@@ -145,7 +145,7 @@ export const MODULOS: Record<string, ModuloNav> = {
     id: "habitudes",
     etiqueta: "habitudes",
     icono: BookOpen,
-    pestanas: [p("programs", "/habitudes/programas"), p("materials", "/habitudes/materiales"), p("hub", "/habitudes/hub")],
+    pestanas: [p("materials", "/habitudes/materiales")],
   },
   // Solo dirección: todas las pantallas de contabilidad como pestañas (los demás roles de contabilidad usan sus módulos).
   contabilidad: {
@@ -182,7 +182,7 @@ export const MODULOS: Record<string, ModuloNav> = {
     pie: true,
     pestanas: [
       p("general", "/configuracion"),
-      p("staff", "/configuracion/personal"),
+      p("staff", "/configuracion/usuarios"),
       p("permissions", "/configuracion/permisos"),
       p("announcements", "/configuracion/anuncios"),
       p("ia", "/configuracion/ia"),
@@ -259,7 +259,7 @@ export const MODULOS: Record<string, ModuloNav> = {
   // ── habitudes ──────────────────────────────────────────────────
   visitas: { id: "visitas", etiqueta: "visits", icono: Camera, pestanas: [p("logVisit", "/habitudes/visitas/registrar")] },
   reclutamiento: { id: "reclutamiento", etiqueta: "recruitment", icono: UserPlus, pestanas: [p("recruitment", "/habitudes/reclutamiento")] },
-  recursos: { id: "recursos", etiqueta: "resources", icono: Library, pestanas: [p("resources", "/habitudes/recursos")] },
+  recursos: { id: "recursos", etiqueta: "materials", icono: Library, pestanas: [p("materials", "/habitudes/materiales")] },
   evidencias: { id: "evidencias", etiqueta: "evidences", icono: FileText, pestanas: [p("evidences", "/habitudes/evidencias")] },
   liceos: {
     id: "liceos",

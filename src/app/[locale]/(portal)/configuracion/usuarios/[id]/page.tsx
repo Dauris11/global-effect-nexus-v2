@@ -74,7 +74,7 @@ export default async function DetallePersonalConfiguracion({
         title={persona.nombre}
         subtitle={<RolBadge rol={persona.rol} />}
         breadcrumb={[
-          { etiqueta: tStaff("title"), href: "/configuracion/personal" },
+          { etiqueta: tStaff("title"), href: "/configuracion/usuarios" },
           { etiqueta: persona.nombre },
         ]}
       />

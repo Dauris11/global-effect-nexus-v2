@@ -11517,5 +11517,10 @@
       "activar": "Turn on"
     },
     "avisoActivar": "Turn on two-step verification to protect your account."
+  },
+  "materialesUnificados": {
+    "titulo": "Materials",
+    "habitudes": "Habitudes",
+    "academias": "Academies"
   }
 }

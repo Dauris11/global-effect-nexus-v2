@@ -755,11 +755,11 @@ export async function eliminarCuenta(
 }
 
 function refrescar(personaId?: string) {
-  revalidatePath("/[locale]/configuracion/personal", "page");
+  revalidatePath("/[locale]/configuracion/usuarios", "page");
   revalidatePath("/[locale]/administrativo/personal", "page");
   revalidatePath("/[locale]/configuracion", "page");
   if (personaId) {
-    revalidatePath(`/[locale]/configuracion/personal/${personaId}`, "page");
+    revalidatePath(`/[locale]/configuracion/usuarios/${personaId}`, "page");
     revalidatePath(`/[locale]/administrativo/personal/${personaId}`, "page");
   }
 }
