@@ -2,13 +2,20 @@ import type { Metadata } from "next";
 import { AlertCircle, GanttChartSquare, ShieldAlert } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { NextIntlClientProvider } from "next-intl";
+
+import { Calendario } from "@/components/calendario/calendario";
 import { FiltrosLineaTiempo } from "@/components/linea-tiempo/filtros-linea-tiempo";
+import { SelectorVistaTiempo } from "@/components/linea-tiempo/selector-vista";
 import { Button } from "@/components/ui/button";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { GanttBase } from "@/components/ui/gantt-base";
 import { Link } from "@/i18n/navigation";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirUsuario } from "@/lib/auth";
+import { esVistaCalendario } from "@/lib/calendario";
+import { claveDia, claveMes } from "@/lib/fechas";
 import {
   esIncoherente,
   tramoDe,
@@ -18,6 +25,7 @@ import {
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import { usuarioTieneAlgunPermiso, usuarioTienePermiso } from "@/lib/rbac";
 import { moverBarra } from "@/server/calendario/acciones-gantt";
+import { entradasDelCalendario } from "@/server/calendario/entradas";
 import {
   esFamilia,
   familiaAcademico,
@@ -66,10 +74,10 @@ export default async function PaginaGantt({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ periodo?: string; tramo?: string; f?: string | string[] }>;
+  searchParams: Promise<{ periodo?: string; tramo?: string; f?: string | string[]; vista?: string; mes?: string }>;
 }) {
   const { locale } = await params;
-  const { periodo, tramo, f } = await searchParams;
+  const { periodo, tramo, f, vista, mes: mesPedido } = await searchParams;
 
   const usuario = await requerirUsuario();
   const t = await getTranslations({ locale, namespace: "calendar" });
@@ -83,6 +91,34 @@ export default async function PaginaGantt({
   ) {
     return (
       <EstadoVacio icono={ShieldAlert} titulo={t("gantt.forbidden")} className="mx-auto max-w-2xl" />
+    );
+  }
+
+  const etiquetasVista = { dia: t("gantt.viewDay"), semana: t("gantt.viewWeek"), gantt: t("gantt.viewTimeline") };
+
+  /*
+   * Día y Semana: el calendario de la persona con las horas en vertical (sus tareas, actividades,
+   * reuniones y eventos), el mismo de `/calendario`. Cualquier vista del calendario (también mes o
+   * lista, si la elige dentro) se queda aquí; sin `vista` se dibuja el Gantt.
+   */
+  if (esVistaCalendario(vista)) {
+    const mes = /^\d{4}-\d{2}$/.test(mesPedido ?? "") ? mesPedido! : claveMes();
+    const [entradas, mensajes] = await Promise.all([entradasDelCalendario(usuario, mes), mensajesCliente(["calendar"])]);
+
+    return (
+      <div className="animate-entrada space-y-5">
+        <EncabezadoPagina titulo={t("gantt.title")} />
+        <SelectorVistaTiempo actual={vista === "semana" ? "semana" : vista === "dia" ? "dia" : "gantt"} etiquetas={etiquetasVista} />
+        <NextIntlClientProvider messages={mensajes}>
+          <Calendario
+            entradas={entradas}
+            mes={mes}
+            vista={vista}
+            hoy={claveDia()}
+            puedeCrear={usuarioTienePermiso(usuario, "operaciones.escribir")}
+          />
+        </NextIntlClientProvider>
+      </div>
     );
   }
 
@@ -186,6 +222,7 @@ export default async function PaginaGantt({
   return (
     <div className="animate-entrada space-y-6">
       <EncabezadoPagina titulo={t("gantt.title")} />
+      <SelectorVistaTiempo actual="gantt" etiquetas={etiquetasVista} />
 
       <FiltrosLineaTiempo
         periodos={periodos.map((p) => ({ id: p.id, nombre: p.nombre }))}

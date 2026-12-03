@@ -731,7 +731,10 @@
       "chartStatusTitle": "Projects by status",
       "chartProgressTitle": "Progress by project (%)",
       "chartEmpty": "No tasks to chart",
-      "moveError": "The project could not be moved. Try again."
+      "moveError": "The project could not be moved. Try again.",
+      "viewLabel": "View",
+      "viewBoard": "Board",
+      "viewList": "List"
     },
     "board": {
       "empty": "No tasks",
@@ -1024,7 +1027,10 @@
       "inheritedHint": "Subjects and technical courses have no dates of their own: they last as long as their term, so their bars are all the same length.",
       "derivedHint": "Global Effect 360 classes store neither dates nor a term: their bar comes from the terms where they have enrolments. A class with no enrolments can't be placed and doesn't appear.",
       "forbidden": "You don't have access to the timeline",
-      "forbiddenHint": "It brings together academic and operations data, so you need to handle one of the two. Ask coordination for it."
+      "forbiddenHint": "It brings together academic and operations data, so you need to handle one of the two. Ask coordination for it.",
+      "viewDay": "Day",
+      "viewWeek": "Week",
+      "viewTimeline": "Timeline"
     },
     "eyebrow": "Operations",
     "title": "Calendar",

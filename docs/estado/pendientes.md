@@ -87,7 +87,7 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
 - [ ] **Expediente:** iconos en sus pestañas; poner la calificación de un periodo desde el expediente; carga masiva de calificaciones por universidad desde Estudiantes; mejorar filtros (universidad); accesos rápidos entre Académico y Estudiantes.
 - [ ] **Académico:** Prematrícula y Materias dentro de Global Effect 360; Periodos con histórico universitario y técnico, imprimible.
 - [ ] **Foto de perfil junto al nombre** en todo lugar donde aparezca un usuario (tareas, solicitudes, aprobaciones…).
-- [ ] **Línea de tiempo:** vista Día vertical como Google Calendar (horas arriba-abajo); Tablero también como lista por estado.
+- [x] **Línea de tiempo y tablero (3 dic):** `/proyectos/linea-de-tiempo` con selector Día · Semana · Línea de tiempo; Día y Semana son el calendario con horas en vertical (mismas entradas y reglas que `/calendario`, vía `server/calendario/entradas.ts`). `/proyectos/tablero` con Tablero · Lista (lista agrupada por estado, se recuerda en el aparato).
 - [ ] **Reportes:** cambiar los gráficos antiguos al estándar y reunir todos los reportes por permiso.
 - [ ] **Configuración › Personal → Usuarios:** incluir externos (cursos técnicos y 360), estados activo/suspendido/sin uso, roles y permisos; revisar el reparto de permisos.
 - [ ] **Elly AI:** base de conocimiento de producción por rol (quitar la de prueba) y acciones con todos los permisos del usuario que pide.

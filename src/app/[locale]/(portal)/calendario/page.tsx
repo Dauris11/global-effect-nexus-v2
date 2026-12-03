@@ -6,12 +6,12 @@ import { Calendario } from "@/components/calendario/calendario";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirUsuario } from "@/lib/auth";
-import { esVistaCalendario, type Entrada } from "@/lib/calendario";
+import { esVistaCalendario } from "@/lib/calendario";
 import { claveDia, claveMes } from "@/lib/fechas";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
-import { calendarioDelMes } from "@/server/calendario/consultas";
+import { entradasDelCalendario } from "@/server/calendario/entradas";
 
 export async function generateMetadata({
   params,
@@ -56,53 +56,13 @@ export default async function PaginaCalendario({
   const mes = /^\d{4}-\d{2}$/.test(mesPedido ?? "") ? mesPedido! : claveMes();
   const vista = esVistaCalendario(vistaPedida) ? vistaPedida : undefined;
 
-  const [t, filas, mensajes] = await Promise.all([
+  const [t, entradas, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "calendar" }),
-    calendarioDelMes({
-      usuarioId: usuario.id,
-      rol: usuario.rol,
-      imparteDocencia: usuarioTienePermiso(usuario, "docencia.impartir"),
-      atiendeCitas: usuarioTienePermiso(usuario, "solicitudes.gestionar"),
-      mes,
-    }),
+    entradasDelCalendario(usuario, mes),
     mensajesCliente(["calendar"]),
   ]);
 
   const puedeCrear = usuarioTienePermiso(usuario, "operaciones.escribir");
-  const puedeMoverCitas = usuarioTienePermiso(usuario, "solicitudes.gestionar");
-  const gestionaReuniones = usuarioTienePermiso(usuario, "reuniones.gestionar");
-
-  /*
-   * Qué puede mover cada quien:
-   *
-   *   · un evento, si tiene `operaciones.escribir`
-   *   · una cita con administración, si tiene `solicitudes.gestionar`
-   *   · una reunión, si la organizó o tiene `reuniones.gestionar` (la misma
-   *     regla que `moverEntrada`; antes se ofrecía a todo convocado y el
-   *     servidor la rechazaba al soltarla)
-   *   · una tarea, nunca: su fecha límite la fija quien la asignó
-   */
-  const entradas: Entrada[] = filas.map((fila) => ({
-    origen: fila.origen,
-    id: fila.id,
-    titulo: fila.titulo,
-    detalle: fila.detalle,
-    dia: fila.dia,
-    hora: fila.hora,
-    horaFin: fila.hora_fin,
-    descripcion: fila.descripcion,
-    ubicacion: fila.ubicacion,
-    estado: fila.estado,
-    prioridad: fila.prioridad ?? "media",
-    editable:
-      fila.origen === "evento"
-        ? puedeCrear
-        : fila.origen === "cita"
-          ? puedeMoverCitas
-          : fila.origen === "reunion"
-            ? gestionaReuniones || fila.organizador_id === usuario.id
-            : false,
-  }));
 
   return (
     <div className="animate-entrada space-y-5">

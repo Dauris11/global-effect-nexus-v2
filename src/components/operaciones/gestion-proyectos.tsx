@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import {
   AlertCircle,
   CalendarDays,
   ChevronRight,
   FolderOpen,
+  LayoutGrid,
+  List,
   ListTodo,
   Loader2,
   Pencil,
@@ -34,6 +36,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { KanbanBase } from "@/components/operaciones/kanban-base";
+import { ListaProyectos } from "@/components/operaciones/lista-proyectos";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { COLUMNAS_PROYECTO } from "@/lib/estados-trabajo";
@@ -76,6 +79,26 @@ export function GestionProyectos({
   // porque una columna de Kanban es demasiado estrecha para él.
   const [editando, setEditando] = useState<string | null>(null);
   const [busqueda, setBusqueda] = useState("");
+  // Tablero o lista por estado. Es una preferencia de quien mira: se recuerda en este aparato.
+  const [vista, setVista] = useState<"tablero" | "lista">("tablero");
+
+  useEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- se lee una vez al montar: el servidor no conoce el almacenamiento del navegador
+      if (localStorage.getItem("proyectos.vista") === "lista") setVista("lista");
+    } catch {
+      // Sin almacenamiento (modo privado): se queda el tablero.
+    }
+  }, []);
+
+  const elegirVista = (v: "tablero" | "lista") => {
+    setVista(v);
+    try {
+      localStorage.setItem("proyectos.vista", v);
+    } catch {
+      // Sin almacenamiento: la elección dura lo que dure la página.
+    }
+  };
 
   const texto = busqueda.trim().toLowerCase();
   const visibles = proyectos.filter((p) => {
@@ -102,6 +125,29 @@ export function GestionProyectos({
           />
         </div>
 
+        <div role="group" aria-label={t("projects.viewLabel")} className="inline-flex gap-1 rounded-control border border-linea bg-card p-1">
+          {(
+            [
+              ["tablero", LayoutGrid, t("projects.viewBoard")],
+              ["lista", List, t("projects.viewList")],
+            ] as const
+          ).map(([valor, Icono, etiqueta]) => (
+            <button
+              key={valor}
+              type="button"
+              aria-pressed={vista === valor}
+              onClick={() => elegirVista(valor)}
+              className={cn(
+                "text-label inline-flex min-h-8 items-center gap-1.5 rounded-[9px] px-3 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                vista === valor ? "bg-marca-500 text-white" : "text-tinta-2 hover:bg-muted hover:text-tinta",
+              )}
+            >
+              <Icono aria-hidden className="size-4" />
+              {etiqueta}
+            </button>
+          ))}
+        </div>
+
         {puedeEscribir && (
           <Button type="button" size="sm" onClick={() => setEditando("nuevo")}>
             <Plus className="size-4" />
@@ -119,6 +165,8 @@ export function GestionProyectos({
             <p className={VACIO.titulo}>{t("projects.empty")}</p>
           </CardContent>
         </Card>
+      ) : vista === "lista" ? (
+        <ListaProyectos proyectos={visibles} puedeEscribir={puedeEscribir} alEditar={setEditando} />
       ) : (
         <KanbanBase
           columnas={COLUMNAS_PROYECTO}

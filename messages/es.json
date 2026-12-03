@@ -731,7 +731,10 @@
       "chartStatusTitle": "Proyectos por estado",
       "chartProgressTitle": "Avance por proyecto (%)",
       "chartEmpty": "Sin tareas para graficar",
-      "moveError": "No se pudo mover el proyecto. Vuelve a intentarlo."
+      "moveError": "No se pudo mover el proyecto. Vuelve a intentarlo.",
+      "viewLabel": "Vista",
+      "viewBoard": "Tablero",
+      "viewList": "Lista"
     },
     "board": {
       "empty": "Sin tareas",
@@ -1024,7 +1027,10 @@
       "inheritedHint": "Las materias y los cursos técnicos no tienen fechas propias: duran lo que su período, así que sus barras miden todas lo mismo.",
       "derivedHint": "Las clases de Global Effect 360 no guardan fechas ni período: su barra sale de los períodos donde tienen inscritos. Una clase sin inscritos no se puede situar y no aparece.",
       "forbidden": "No tienes acceso a la línea de tiempo",
-      "forbiddenHint": "Reúne datos académicos y de operaciones, así que hace falta llevar alguno de los dos. Pídeselo a la coordinación."
+      "forbiddenHint": "Reúne datos académicos y de operaciones, así que hace falta llevar alguno de los dos. Pídeselo a la coordinación.",
+      "viewDay": "Día",
+      "viewWeek": "Semana",
+      "viewTimeline": "Línea de tiempo"
     },
     "eyebrow": "Operaciones",
     "title": "Calendario",
