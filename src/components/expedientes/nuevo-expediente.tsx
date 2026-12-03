@@ -85,9 +85,9 @@ export function NuevoExpediente({ universidades }: { universidades: readonly { i
       }
       setAbierto(false);
       reiniciar();
-      avisar({ titulo: t("creado"), accion: { etiqueta: t("ver"), href: `/expedientes/${r.id}` } });
+      avisar({ titulo: t("creado"), accion: { etiqueta: t("ver"), href: `/estudiantes/expedientes/${r.id}` } });
       // Navegación suave a la lista sin filtros, con la fila nueva resaltada: no se recarga la página.
-      router.replace(`/expedientes?nuevo=${r.id}`);
+      router.replace(`/estudiantes/expedientes?nuevo=${r.id}`);
     });
   }
 

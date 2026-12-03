@@ -58,7 +58,7 @@ export const proveedorTareas: Proveedor = {
         contexto: [f.proyecto ?? "Tarea", mia ? null : f.asignado].filter(Boolean).join(" · "),
         modulo: "tareas",
         contextoGrupo: f.proyecto ?? undefined,
-        href: "/administrativo/tareas",
+        href: "/proyectos/mis-tareas",
         venceEn: diaComoFecha(f.limite),
         creadoEn: new Date(f.creada),
         prioridadTarea: prioridad,

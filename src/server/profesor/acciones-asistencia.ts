@@ -242,7 +242,7 @@ export async function marcarAsistencia360(datos: {
 }
 
 function refrescar() {
-  revalidatePath("/[locale]/academico/clases-360", "page");
+  revalidatePath("/[locale]/academico/global-effect-360", "page");
   revalidatePath("/[locale]/portal/profesor", "page");
   revalidatePath("/[locale]/portal/profesor/materias", "page");
   revalidatePath("/[locale]/portal/estudiante/clases", "page");

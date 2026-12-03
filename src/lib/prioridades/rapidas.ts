@@ -26,26 +26,26 @@ import type { Rol } from "@/lib/rbac";
 /** Un acceso de «Crear rápido»: `clave` es la etiqueta en `priorities.quick.<clave>`. */
 export type AccesoRapido = { clave: string; href: string; icono: LucideIcon };
 
-const NUEVA_SOLICITUD: AccesoRapido = { clave: "newRequest", href: "/administrativo/solicitudes", icono: ClipboardList };
+const NUEVA_SOLICITUD: AccesoRapido = { clave: "newRequest", href: "/solicitudes", icono: ClipboardList };
 
 /** Tres accesos por rol (los de la maqueta). Cada ruta la protege su propia pantalla. */
 export const ACCESOS_RAPIDOS: Record<Rol, readonly AccesoRapido[]> = {
   developer: [
     // «Nueva solicitud» ya es el botón primario de la cabecera: aquí van otras tres acciones.
-    { clave: "newProject", href: "/administrativo/proyectos", icono: FolderPlus },
-    { clave: "newTask", href: "/administrativo/tareas", icono: ListTodo },
+    { clave: "newProject", href: "/proyectos/tablero", icono: FolderPlus },
+    { clave: "newTask", href: "/proyectos/mis-tareas", icono: ListTodo },
     { clave: "viewReports", href: "/reportes", icono: BarChart3 },
   ],
   owner: [
     // «Nueva solicitud» ya es el botón primario de la cabecera: aquí van otras tres acciones.
-    { clave: "newProject", href: "/administrativo/proyectos", icono: FolderPlus },
-    { clave: "newTask", href: "/administrativo/tareas", icono: ListTodo },
+    { clave: "newProject", href: "/proyectos/tablero", icono: FolderPlus },
+    { clave: "newTask", href: "/proyectos/mis-tareas", icono: ListTodo },
     { clave: "viewReports", href: "/reportes", icono: BarChart3 },
   ],
   admin: [
-    { clave: "newFile", href: "/expedientes", icono: FilePlus2 },
-    { clave: "uploadGrades", href: "/academico/universidades/calificaciones", icono: Upload },
-    { clave: "sponsorLetter", href: "/patrocinadores/correos", icono: Mail },
+    { clave: "newFile", href: "/estudiantes/expedientes", icono: FilePlus2 },
+    { clave: "uploadGrades", href: "/academico/calificaciones", icono: Upload },
+    { clave: "sponsorLetter", href: "/patrocinadores/cartas", icono: Mail },
   ],
   contabilidad: [
     { clave: "expenseReceipt", href: "/contabilidad/recibos/nuevo", icono: Receipt },
@@ -55,7 +55,7 @@ export const ACCESOS_RAPIDOS: Record<Rol, readonly AccesoRapido[]> = {
   docente: [
     { clave: "createTask", href: "/portal/profesor/clases", icono: ClipboardCheck },
     { clave: "uploadMaterial", href: "/portal/profesor/clases", icono: Upload },
-    { clave: "toGrade", href: "/portal/profesor/entregas", icono: GraduationCap },
+    { clave: "toGrade", href: "/portal/profesor/por-calificar", icono: GraduationCap },
   ],
   estudiante: [
     { clave: "requestCertificate", href: "/portal/estudiante/solicitudes", icono: HandCoins },
@@ -64,12 +64,12 @@ export const ACCESOS_RAPIDOS: Record<Rol, readonly AccesoRapido[]> = {
   ],
   habitudes: [
     { clave: "resources", href: "/habitudes/recursos", icono: Library },
-    { clave: "nominate", href: "/administrativo/solicitudes?tipo=alta_expediente", icono: UserPlus },
-    { clave: "logVisit", href: "/habitudes/visitas/nueva", icono: Camera },
+    { clave: "nominate", href: "/solicitudes?tipo=alta_expediente", icono: UserPlus },
+    { clave: "logVisit", href: "/habitudes/visitas/registrar", icono: Camera },
   ],
   dir_habitudes: [
     { clave: "resources", href: "/habitudes/recursos", icono: Library },
-    { clave: "nominate", href: "/administrativo/solicitudes?tipo=alta_expediente", icono: UserPlus },
+    { clave: "nominate", href: "/solicitudes?tipo=alta_expediente", icono: UserPlus },
     { clave: "viewReports", href: "/habitudes/reportes", icono: BarChart3 },
   ],
   chofer: [
@@ -88,7 +88,7 @@ export function botonPrimarioDe(rol: Rol): BotonPrimario | null {
     return {
       tipo: "menu",
       etiqueta: "newRequest",
-      opciones: [NUEVA_SOLICITUD, { clave: "newFile", href: "/expedientes", icono: FilePlus2 }, { clave: "newTask", href: "/administrativo/tareas", icono: ListTodo }],
+      opciones: [NUEVA_SOLICITUD, { clave: "newFile", href: "/estudiantes/expedientes", icono: FilePlus2 }, { clave: "newTask", href: "/proyectos/mis-tareas", icono: ListTodo }],
     };
   }
   if (rol === "contabilidad") {

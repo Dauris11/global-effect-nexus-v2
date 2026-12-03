@@ -86,7 +86,7 @@ export function FormularioActivo({
           fotoUrl: fotoUrl || null,
           notas: notas || null,
         });
-        router.push(`/administrativo/inventario/${activo.id}`);
+        router.push(`/operaciones/inventario/${activo.id}`);
       } else {
         const res = await crearActivoAction({
           nombre,
@@ -100,7 +100,7 @@ export function FormularioActivo({
           fotoUrl: fotoUrl || null,
           notas: notas || null,
         });
-        router.push(`/administrativo/inventario/${res.id}`);
+        router.push(`/operaciones/inventario/${res.id}`);
       }
     } catch (err: unknown) {
       console.error("Error al guardar activo:", err);
@@ -116,7 +116,7 @@ export function FormularioActivo({
       setError(null);
       setEliminando(true);
       await eliminarActivoAction(activo.id);
-      router.push("/administrativo/inventario");
+      router.push("/operaciones/inventario");
     } catch (err) {
       setError(err instanceof Error ? err.message : tInv("errorEliminar"));
       setEliminando(false);

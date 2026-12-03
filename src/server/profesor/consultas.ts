@@ -840,7 +840,7 @@ export async function agendaDocente(
       subtitulo: r.modalidad,
       fecha: r.fecha,
       hora: r.hora,
-      href: "/reuniones",
+      href: "/calendario/reuniones",
     });
   }
 

@@ -45,9 +45,9 @@ export type EstadoAccionReunion = {
  * Avisa en la campana a los convocados de una reunión, salvo a quien actúa.
  *
  * Antes la reunión solo aparecía si el convocado entraba por su cuenta a
- * `/reuniones` o al calendario: a un docente que citaba a un estudiante o a
+ * `/calendario/reuniones` o al calendario: a un docente que citaba a un estudiante o a
  * contabilidad no le llegaba nada a nadie. Al estudiante se le llega por su
- * cuenta (`estudiante.usuario_id`). El enlace va a `/reuniones` si su rol
+ * cuenta (`estudiante.usuario_id`). El enlace va a `/calendario/reuniones` si su rol
  * puede leerlas y si no al calendario, que es de todos.
  */
 async function avisarConvocados(
@@ -64,7 +64,7 @@ async function avisarConvocados(
                    SELECT 1 FROM rol_permiso rp
                      JOIN permiso p ON p.id = rp.permiso_id
                     WHERE rp.rol_id = u.rol_id AND p.codigo = 'reuniones.leer')
-                 THEN '/reuniones' ELSE '/calendario' END
+                 THEN '/calendario/reuniones' ELSE '/calendario' END
        FROM reunion_participante rp
        LEFT JOIN estudiante e ON e.id = rp.estudiante_id
        JOIN usuario u ON u.id = coalesce(rp.usuario_id, e.usuario_id)
@@ -205,7 +205,7 @@ export async function agendarReunionAction(
       },
     });
 
-    revalidatePath("/[locale]/(portal)/reuniones", "page");
+    revalidatePath("/[locale]/(portal)/calendario/reuniones", "page");
     revalidatePath("/[locale]/(portal)/calendario", "page");
     revalidatePath("/[locale]/(portal)/portal/estudiante/calendario", "page");
     programarDespachoCorreo();
@@ -296,7 +296,7 @@ export async function guardarMinutaReunionAction(
       },
     });
 
-    revalidatePath("/[locale]/(portal)/reuniones", "page");
+    revalidatePath("/[locale]/(portal)/calendario/reuniones", "page");
     revalidatePath("/[locale]/(portal)/calendario", "page");
     programarDespachoCorreo();
 
@@ -365,7 +365,7 @@ export async function actualizarReunionAction(
       datos: { fecha, horaInicio, estado },
     });
 
-    revalidatePath("/[locale]/(portal)/reuniones", "page");
+    revalidatePath("/[locale]/(portal)/calendario/reuniones", "page");
     revalidatePath("/[locale]/(portal)/calendario", "page");
     programarDespachoCorreo();
 
@@ -451,7 +451,7 @@ export async function cancelarReunionAction(
       datos: { motivo },
     });
 
-    revalidatePath("/[locale]/(portal)/reuniones", "page");
+    revalidatePath("/[locale]/(portal)/calendario/reuniones", "page");
     revalidatePath("/[locale]/(portal)/calendario", "page");
     programarDespachoCorreo();
 
@@ -532,7 +532,7 @@ export async function cambiarEstadoLlamadaAction(
       entidadId: reunionId,
     });
 
-    revalidatePath("/[locale]/reuniones", "page");
+    revalidatePath("/[locale]/calendario/reuniones", "page");
     revalidatePath("/[locale]/portal/estudiante", "page");
     revalidatePath("/[locale]/portal/profesor", "page");
     programarDespachoCorreo();

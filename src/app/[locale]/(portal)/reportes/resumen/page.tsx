@@ -87,17 +87,17 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
       <PageHeader title={t("title")} />
 
       <section aria-label={t("sections.scholars")} className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
-        <Link href="/expedientes" className={ENLACE}>
+        <Link href="/estudiantes/expedientes" className={ENLACE}>
           <StatCard etiqueta={t("kpi.activeScholars")} valor={d.becadosActivos} icono={GraduationCap} acento />
         </Link>
         <StatCard etiqueta={t("kpi.avgIndex")} valor={nota} icono={Users} />
-        <Link href="/expedientes/riesgo" className={ENLACE}>
+        <Link href="/estudiantes/en-riesgo" className={ENLACE}>
           <StatCard etiqueta={t("kpi.atRisk")} valor={d.enRiesgo} icono={AlertTriangle} />
         </Link>
-        <Link href="/patrocinadores/becas" className={ENLACE}>
+        <Link href="/estudiantes/becas" className={ENLACE}>
           <StatCard etiqueta={t("kpi.noSponsor")} valor={d.sinPatrocinador} icono={UserX} />
         </Link>
-        <Link href="/administrativo/solicitudes" className={ENLACE}>
+        <Link href="/solicitudes" className={ENLACE}>
           <StatCard etiqueta={t("kpi.pendingDirection")} valor={d.solicitudesDireccion} icono={Gavel} />
         </Link>
         <Link href="/patrocinadores" className={ENLACE}>
@@ -180,7 +180,7 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
               orientacion="filas"
               radioEje={110}
             />
-            <Link href="/servicios-mensuales" className="mt-3 inline-block text-sm font-medium text-marca-600 hover:underline">
+            <Link href="/operaciones/servicios-mensuales" className="mt-3 inline-block text-sm font-medium text-marca-600 hover:underline">
               {t("charts.viewMonthly")}
             </Link>
           </CardContent>

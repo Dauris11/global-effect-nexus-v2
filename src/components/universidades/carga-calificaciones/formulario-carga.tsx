@@ -36,7 +36,7 @@ export function FormularioCarga({ universidades, anioInicial }: { universidades:
   const [estado, enviar, enviando] = useActionState<EstadoCarga, FormData>(async (previo, datos) => {
     const r = await crearCargaCalificaciones(previo, datos);
 
-    if (r.estado === "ok" && r.cargaId) router.push(`/academico/universidades/calificaciones/${r.cargaId}`);
+    if (r.estado === "ok" && r.cargaId) router.push(`/academico/calificaciones/${r.cargaId}`);
 
     return r;
   }, { estado: "inicial" });

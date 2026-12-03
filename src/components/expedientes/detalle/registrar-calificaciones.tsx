@@ -140,7 +140,7 @@ export function RegistrarCalificaciones({
           </div>
         </div>
         <Button asChild size="sm" variant="outline">
-          <Link href={`/expedientes/${estudianteId}?editar=1`}>{t("goToEdit")}</Link>
+          <Link href={`/estudiantes/expedientes/${estudianteId}?editar=1`}>{t("goToEdit")}</Link>
         </Button>
       </div>
     );

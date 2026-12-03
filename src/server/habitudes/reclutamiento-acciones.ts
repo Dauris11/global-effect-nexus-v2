@@ -370,8 +370,8 @@ export async function guardarReclutadoHabitudesAction(
 
   revalidatePath("/[locale]/habitudes/reclutamiento", "page");
   revalidatePath("/[locale]/habitudes/liceos", "page");
-  revalidatePath("/[locale]/expedientes", "page");
-  revalidatePath(`/[locale]/expedientes/${estudianteId}`, "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
+  revalidatePath(`/[locale]/estudiantes/expedientes/${estudianteId}`, "page");
 
   return { estado: "ok", id: estudianteId };
 }
@@ -442,7 +442,7 @@ export async function filtrarCandidatoHabitudesAction(
           titulo: `Postulado listo para validación: ${meta.nombre}`,
           mensaje: `${usuario.nombre} aprobó el primer filtro de Habitudes.`,
           tipo: "solicitud",
-          enlace: `/expedientes/${id}`,
+          enlace: `/estudiantes/expedientes/${id}`,
         });
       }
     } else if (meta.reclutado_por) {
@@ -468,8 +468,8 @@ export async function filtrarCandidatoHabitudesAction(
   }
 
   revalidatePath("/[locale]/habitudes/reclutamiento", "page");
-  revalidatePath("/[locale]/expedientes", "page");
-  revalidatePath(`/[locale]/expedientes/${id}`, "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
+  revalidatePath(`/[locale]/estudiantes/expedientes/${id}`, "page");
 
   return { estado: "ok", id };
 }

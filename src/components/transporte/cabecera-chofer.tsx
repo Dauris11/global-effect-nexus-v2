@@ -197,7 +197,7 @@ export function CabeceraChofer({
           size="sm"
           className="justify-center gap-1.5"
         >
-          <Link href="/administrativo/solicitudes?tipo=compra">
+          <Link href="/solicitudes?tipo=compra">
             <Receipt className="size-3.5" />
             <span>{t("requestMaintenanceOrPurchase")}</span>
           </Link>
@@ -208,7 +208,7 @@ export function CabeceraChofer({
           size="sm"
           className="justify-center gap-1.5"
         >
-          <Link href="/reuniones">
+          <Link href="/calendario/reuniones">
             <CalendarDays className="size-3.5" />
             <span>{t("viewMeetings")}</span>
           </Link>

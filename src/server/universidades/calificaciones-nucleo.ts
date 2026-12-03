@@ -99,8 +99,8 @@ export async function guardarCalificacionesDe(args: {
   await avisarRiesgoDeEstudiantes([estudianteId]);
 
   try {
-    revalidatePath("/[locale]/expedientes/[id]", "page");
-    revalidatePath("/[locale]/expedientes", "page");
+    revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
+    revalidatePath("/[locale]/estudiantes/expedientes", "page");
   } catch {
     // Fuera de Next (pruebas, scripts) no hay caché que invalidar: lo guardado ya está en la base.
   }

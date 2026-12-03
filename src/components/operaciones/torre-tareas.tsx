@@ -261,7 +261,7 @@ function Titulo({ tarea }: { tarea: TareaTorre }) {
       <p className="font-medium text-tinta">{tarea.titulo}</p>
       <Dato icono={FolderKanban} className="mt-0.5">
         {tarea.proyecto_id ? (
-          <Link href={`/administrativo/proyectos/${tarea.proyecto_id}`} className="hover:underline">
+          <Link href={`/proyectos/tablero/${tarea.proyecto_id}`} className="hover:underline">
             {tarea.proyecto_nombre}
           </Link>
         ) : (

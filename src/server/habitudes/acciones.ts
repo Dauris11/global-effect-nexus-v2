@@ -655,7 +655,7 @@ export async function guardarUbicacionViviendaEstudianteAction({
       datos: { latitud, longitud, municipio, sector },
     });
 
-    revalidatePath(`/expedientes/${estudianteId}`);
+    revalidatePath(`/estudiantes/expedientes/${estudianteId}`);
     return { ok: true, mensaje: "Ubicación de vivienda guardada exitosamente en el expediente." };
   } catch (err) {
     console.error("[expedientes] Error al guardar vivienda:", err);

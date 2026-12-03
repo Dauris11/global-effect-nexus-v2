@@ -48,7 +48,7 @@ function refrescarRutas(): void {
   revalidatePath("/[locale]/contabilidad/bancos", "layout");
   revalidatePath("/[locale]/contabilidad/asientos", "layout");
   revalidatePath("/[locale]/portal/estudiante/solicitudes", "page");
-  revalidatePath("/[locale]/administrativo/solicitudes", "page");
+  revalidatePath("/[locale]/solicitudes", "page");
 }
 
 function normalizarDesglose(
@@ -689,7 +689,7 @@ export async function entregarPasajeAction(datos: {
         const enlace =
           rolRes.rows[0]?.nombre === "estudiante"
             ? "/portal/estudiante/solicitudes"
-            : "/administrativo/solicitudes";
+            : "/solicitudes";
         await cliente.query(
           `INSERT INTO public.notificacion (usuario_id, titulo, mensaje, tipo, enlace)
            SELECT u.id, $2, 'entregado', 'solicitud', $3
@@ -773,7 +773,7 @@ export async function rechazarPasajeAction(id: string): Promise<ResultadoPasaje>
         const enlace =
           rolRes.rows[0]?.nombre === "estudiante"
             ? "/portal/estudiante/solicitudes"
-            : "/administrativo/solicitudes";
+            : "/solicitudes";
         await cliente.query(
           `INSERT INTO public.notificacion (usuario_id, titulo, mensaje, tipo, enlace)
            SELECT u.id, $2, 'rechazada', 'solicitud', $3

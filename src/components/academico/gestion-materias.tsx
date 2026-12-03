@@ -63,7 +63,7 @@ const SELECT =
  * lo imparte.
  *
  * Son las materias de la CARRERA del becado. Las de Global Effect 360 tienen su
- * catálogo en Prematrícula y sus clases en `/academico/clases-360`: dos
+ * catálogo en Prematrícula y sus clases en `/academico/global-effect-360`: dos
  * programas distintos que esta pantalla no mezcla, porque quien administra uno
  * no necesariamente administra el otro.
  *

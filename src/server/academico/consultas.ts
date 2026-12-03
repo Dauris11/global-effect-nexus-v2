@@ -216,7 +216,7 @@ export function recortarAlTope<T>(filas: readonly T[]): T[] {
  *
  * Desde la 0047 la única nota que pone la Fundación es la final de cada
  * inscripción de 360 (`inscripcion_360.nota`), que la pone el docente en
- * `/academico/clases-360`. Las del becado universitario viven en
+ * `/academico/global-effect-360`. Las del becado universitario viven en
  * `historial_calificacion`, ya consolidadas por cuatrimestre, y son la materia
  * de `/academico/historial`.
  * ────────────────────────────────────────────────────────────────────────────

@@ -93,18 +93,16 @@ const nextConfig = {
     ];
 
     // Raíces de los módulos del sidebar (`/estudiantes`…): sin pantalla propia, llevan a su primera pestaña.
-    // Las pestañas son las rutas de siempre, así que los enlaces guardados a ellas siguen funcionando.
     const modulos = {
-      "/estudiantes": { base: "/expedientes", tabs: { riesgo: "/expedientes/riesgo", becas: "/patrocinadores/becas" } },
+      "/estudiantes": { base: "/estudiantes/expedientes", tabs: { riesgo: "/estudiantes/en-riesgo", becas: "/estudiantes/becas" } },
       "/academico": {
         base: "/academico/universidades",
-        tabs: { calificaciones: "/academico/universidades/calificaciones", periodos: "/academico/periodos", prematricula: "/academico/prematricula", materias: "/academico/materias", "global-effect-360": "/academico/clases-360" },
+        tabs: { calificaciones: "/academico/calificaciones", periodos: "/academico/periodos", prematricula: "/academico/prematricula", materias: "/academico/materias", "global-effect-360": "/academico/global-effect-360" },
       },
-      "/solicitudes": { base: "/administrativo/solicitudes", tabs: {} },
-      "/proyectos": { base: "/administrativo/proyectos", tabs: { "linea-de-tiempo": "/calendario/gantt", "mis-tareas": "/administrativo/tareas" } },
+      "/proyectos": { base: "/proyectos/tablero", tabs: { "linea-de-tiempo": "/proyectos/linea-de-tiempo", "mis-tareas": "/proyectos/mis-tareas" } },
       "/operaciones": {
-        base: "/administrativo/inventario",
-        tabs: { "servicios-mensuales": "/servicios-mensuales", comida: "/inscripcion-comida", transporte: "/administrativo/transporte" },
+        base: "/operaciones/inventario",
+        tabs: { "servicios-mensuales": "/operaciones/servicios-mensuales", comida: "/operaciones/comida", transporte: "/operaciones/transporte" },
       },
     };
     const aModulos = Object.entries(modulos).flatMap(([origen, { base, tabs }]) =>
@@ -120,11 +118,57 @@ const nextConfig = {
       ]),
     );
 
+    // Rutas anteriores reordenadas para que cada URL coincida con el nombre de su módulo y submódulo.
+    const reubicadas = [
+      ["/expedientes/riesgo", "/estudiantes/en-riesgo"],
+      ["/expedientes", "/estudiantes/expedientes"],
+      ["/expedientes/:id", "/estudiantes/expedientes/:id"],
+      ["/academico/universidades/calificaciones", "/academico/calificaciones"],
+      ["/academico/universidades/calificaciones/:id", "/academico/calificaciones/:id"],
+      ["/academico/clases-360", "/academico/global-effect-360"],
+      ["/patrocinadores/becas", "/estudiantes/becas"],
+      ["/patrocinadores/correos", "/patrocinadores/cartas"],
+      ["/patrocinadores", "/patrocinadores/lista"],
+      ["/administrativo/solicitudes", "/solicitudes"],
+      ["/administrativo/proyectos/roles", "/proyectos/tablero/roles"],
+      ["/administrativo/proyectos", "/proyectos/tablero"],
+      ["/administrativo/proyectos/:id", "/proyectos/tablero/:id"],
+      ["/calendario/gantt", "/proyectos/linea-de-tiempo"],
+      ["/administrativo/tareas/hoy", "/proyectos/mis-tareas/hoy"],
+      ["/administrativo/tareas", "/proyectos/mis-tareas"],
+      ["/administrativo/inventario/nuevo", "/operaciones/inventario/nuevo"],
+      ["/administrativo/inventario/escanear", "/operaciones/inventario/escanear"],
+      ["/administrativo/inventario", "/operaciones/inventario"],
+      ["/administrativo/inventario/:id/editar", "/operaciones/inventario/:id/editar"],
+      ["/administrativo/inventario/:id", "/operaciones/inventario/:id"],
+      ["/servicios-mensuales", "/operaciones/servicios-mensuales"],
+      ["/inscripcion-comida", "/operaciones/comida"],
+      ["/administrativo/transporte", "/operaciones/transporte"],
+      ["/administrativo/actividad", "/reportes/registro-de-actividad"],
+      ["/operaciones/registro-de-actividad", "/reportes/registro-de-actividad"],
+      ["/contabilidad/reportes/costo-estudiantes", "/reportes/costo-por-estudiante"],
+      ["/contabilidad/reportes/costo-estudiantes/registro", "/reportes/costo-por-estudiante/registro"],
+      ["/administrativo/rendiciones", "/operaciones/rendiciones"],
+      ["/academias/programas", "/habitudes/programas"],
+      ["/academias/materiales", "/habitudes/materiales"],
+      ["/habitudes/visitas/nueva", "/habitudes/visitas/registrar"],
+      ["/contabilidad/reportes", "/contabilidad/estados-financieros"],
+      ["/contabilidad/actividad", "/contabilidad/registro-de-actividad"],
+      ["/reuniones", "/calendario/reuniones"],
+      ["/configuracion/landing", "/configuracion/anuncios"],
+      ["/dev", "/configuracion/herramientas-tecnicas"],
+      ["/portal/profesor/entregas", "/portal/profesor/por-calificar"],
+    ].flatMap(([origen, destino]) => [
+      { source: origen, destination: destino, permanent: true },
+      { source: `/en${origen}`, destination: `/en${destino}`, permanent: true },
+    ]);
+
     return [
       ...antiguas.flatMap((origen) => [
         { source: origen, destination: "/inicio", permanent: true },
         { source: `/en${origen}`, destination: "/en/inicio", permanent: true },
       ]),
+      ...reubicadas,
       ...aModulos,
     ];
   },

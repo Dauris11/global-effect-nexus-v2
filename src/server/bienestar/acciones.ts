@@ -80,7 +80,7 @@ export async function marcarServicio(
     return { estado: "error" };
   }
 
-  revalidatePath("/[locale]/servicios-mensuales", "page");
+  revalidatePath("/[locale]/operaciones/servicios-mensuales", "page");
 
   return { estado: "ok" };
 }

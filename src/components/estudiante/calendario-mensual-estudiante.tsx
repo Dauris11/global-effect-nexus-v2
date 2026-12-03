@@ -23,7 +23,7 @@ type OrigenFiltro = "todos" | EntradaAgenda["origen"];
 const DESTINO: Record<EntradaAgenda["origen"], string> = {
   clase: "/portal/estudiante/clases",
   asignacion: "/portal/estudiante/tareas",
-  reunion: "/reuniones",
+  reunion: "/calendario/reuniones",
   evento: "/portal/estudiante",
   solicitud: "/portal/estudiante/solicitudes",
 };

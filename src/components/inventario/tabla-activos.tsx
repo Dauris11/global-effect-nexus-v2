@@ -269,7 +269,7 @@ export function TablaActivos({
 
           {puedeAuditar && (
             <Link
-              href="/administrativo/inventario/escanear"
+              href="/operaciones/inventario/escanear"
               className="flex items-center gap-1.5 rounded-xl border border-marca-500/30 bg-marca-50 px-3 py-2 text-xs font-bold text-marca-700 transition-colors hover:bg-marca-100"
             >
               <QrCode className="size-4" />
@@ -279,7 +279,7 @@ export function TablaActivos({
 
           {puedeEscribir && (
             <Link
-              href="/administrativo/inventario/nuevo"
+              href="/operaciones/inventario/nuevo"
               className="flex items-center gap-1.5 rounded-xl bg-marca-600 px-3 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-marca-700"
             >
               <Plus className="size-4" />
@@ -401,14 +401,14 @@ export function TablaActivos({
                       </td>
                       <CeldaAcciones className="py-3 pr-4 pl-3">
                         <Button asChild size="sm" variant="secondary">
-                          <Link href={`/administrativo/inventario/${activo.id}`}>{ta("menu.row.view")}</Link>
+                          <Link href={`/operaciones/inventario/${activo.id}`}>{ta("menu.row.view")}</Link>
                         </Button>
                         {(puedeEscribir || puedeEliminar) && (
                           <MenuMasAcciones
                             compacto
                             acciones={[
                               ...(puedeEscribir
-                                ? [{ etiqueta: ta("menu.row.edit"), icono: <Wrench />, href: `/administrativo/inventario/${activo.id}/editar` }]
+                                ? [{ etiqueta: ta("menu.row.edit"), icono: <Wrench />, href: `/operaciones/inventario/${activo.id}/editar` }]
                                 : []),
                               ...(puedeEliminar && eliminandoId !== activo.id
                                 ? [{ etiqueta: ta("menu.row.delete"), icono: <Trash2 />, peligro: true, onClick: () => void manejarEliminar(activo) }]
@@ -497,7 +497,7 @@ export function TablaActivos({
                     <span />
                   )}
                   <Link
-                    href={`/administrativo/inventario/${activo.id}`}
+                    href={`/operaciones/inventario/${activo.id}`}
                     className="flex items-center text-xs font-semibold text-marca-600"
                   >
                     <span>{t("movilVerFicha")}</span>

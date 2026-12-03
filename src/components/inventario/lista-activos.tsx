@@ -146,7 +146,7 @@ export function ListaActivos({
                   <td className="px-4 py-1.5 text-right font-mono text-sm tabular-nums">{dinero(a.valorEstimado)}</td>
                   <CeldaAcciones>
                     <Button asChild size="sm" variant="secondary">
-                      <Link href={`/administrativo/inventario/${a.id}`}>{ta("menu.row.view")}</Link>
+                      <Link href={`/operaciones/inventario/${a.id}`}>{ta("menu.row.view")}</Link>
                     </Button>
                     {puedeEscribir && (
                       <MenuMasAcciones
@@ -155,7 +155,7 @@ export function ListaActivos({
                           {
                             etiqueta: ta("menu.row.edit"),
                             icono: <PencilLine />,
-                            href: `/administrativo/inventario/${a.id}/editar`,
+                            href: `/operaciones/inventario/${a.id}/editar`,
                           },
                         ]}
                       />
@@ -239,14 +239,14 @@ export function ListaActivos({
                   </Button>
                 )}
                 <Button asChild variant="outline">
-                  <Link href={`/administrativo/inventario/${seleccionado.id}`}>
+                  <Link href={`/operaciones/inventario/${seleccionado.id}`}>
                     <Eye className="size-4" />
                     {tl("inventario.verDetalle")}
                   </Link>
                 </Button>
                 {puedeEscribir && (
                   <Button asChild>
-                    <Link href={`/administrativo/inventario/${seleccionado.id}/editar`}>
+                    <Link href={`/operaciones/inventario/${seleccionado.id}/editar`}>
                       <PencilLine className="size-4" />
                       {tl("inventario.editar")}
                     </Link>

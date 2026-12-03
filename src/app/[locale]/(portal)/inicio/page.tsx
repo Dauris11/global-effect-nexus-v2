@@ -264,7 +264,7 @@ export default async function PaginaInicio({
                 {proyectos.map((p) => (
                   <li key={p.id}>
                     <div className="flex items-center justify-between gap-2">
-                      <Link href="/administrativo/proyectos" className="text-body min-w-0 truncate font-semibold hover:underline">{p.nombre}</Link>
+                      <Link href="/proyectos/tablero" className="text-body min-w-0 truncate font-semibold hover:underline">{p.nombre}</Link>
                       <StatusBadge status={p.estado} />
                     </div>
                     <div className="mt-1.5 flex items-center gap-2">

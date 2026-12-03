@@ -318,7 +318,7 @@ export async function guardarEquipoProyecto(datos: FormData): Promise<ResultadoT
         await cliente.query(
           `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo, enlace)
            SELECT unnest($1::uuid[]), p.nombre, p.nombre, 'proyecto',
-                  '/administrativo/proyectos/' || p.id
+                  '/proyectos/tablero/' || p.id
              FROM proyecto p WHERE p.id = $2`,
           [nuevos.map((n) => n.usuario_id), proyectoId],
         );
@@ -341,13 +341,13 @@ export async function guardarEquipoProyecto(datos: FormData): Promise<ResultadoT
   }
 
   refrescar();
-  revalidatePath(`/[locale]/administrativo/proyectos/${proyectoId}`, "page");
+  revalidatePath(`/[locale]/proyectos/tablero/${proyectoId}`, "page");
   return { ok: true };
 }
 
 function refrescar() {
   programarDespachoCorreo();
   revalidatePath("/[locale]/bandeja", "page");
-  revalidatePath("/[locale]/administrativo/proyectos", "page");
+  revalidatePath("/[locale]/proyectos/tablero", "page");
   revalidatePath("/[locale]/calendario", "page");
 }

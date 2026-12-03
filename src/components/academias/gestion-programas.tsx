@@ -131,7 +131,7 @@ export function GestionProgramas({
         secondaryActions={
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild variant="secondary" size="sm">
-              <Link href="/academias/materiales">
+              <Link href="/habitudes/materiales">
                 <Library className="size-4" aria-hidden />
                 {tNav("tab.materials")}
               </Link>
@@ -166,7 +166,7 @@ export function GestionProgramas({
             description={t("programs.noMatchesHint")}
             action={
               <Button asChild variant="secondary" size="sm">
-                <Link href="/academias/programas">
+                <Link href="/habitudes/programas">
                   <X className="size-4" aria-hidden />
                   {t("clear")}
                 </Link>
@@ -272,7 +272,7 @@ export function GestionProgramas({
                     </span>
 
                     <Link
-                      href={`/academias/materiales?academia=${fila.id}`}
+                      href={`/habitudes/materiales?academia=${fila.id}`}
                       className="inline-flex items-center gap-1.5 font-medium text-marca-700 hover:underline tabular-nums"
                     >
                       <Library className="size-3.5 shrink-0" aria-hidden />

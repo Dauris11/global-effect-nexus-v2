@@ -54,7 +54,7 @@ export async function TarjetasExpedientes({
             className={cn("flex flex-col overflow-hidden rounded-card border border-linea bg-card shadow-card transition-shadow duration-200 hover:shadow-elevada", fila.id === resaltarId && "animate-resaltar")}
           >
             <Link
-              href={`/expedientes/${fila.id}`}
+              href={`/estudiantes/expedientes/${fila.id}`}
               className="group block flex-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="relative">

@@ -107,8 +107,8 @@ export async function moverBarra(
   }
 
   revalidatePath("/[locale]/calendario", "page");
-  revalidatePath("/[locale]/calendario/gantt", "page");
-  revalidatePath("/[locale]/administrativo/proyectos", "page");
+  revalidatePath("/[locale]/proyectos/linea-de-tiempo", "page");
+  revalidatePath("/[locale]/proyectos/tablero", "page");
   revalidatePath("/[locale]/bandeja", "page");
   return { ok: true };
 }

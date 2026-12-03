@@ -209,7 +209,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     ],
     etiqueta: "Clases de Global Effect 360",
     descripcion: "Materias de Global Effect 360: docentes, inscritos, tareas y nota final.",
-    ruta: "/academico/clases-360",
+    ruta: "/academico/global-effect-360",
     puede: conAlguno("academico.escribir", "docencia.impartir"),
   },
   {
@@ -245,7 +245,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     ],
     etiqueta: "Proyectos de Operaciones",
     descripcion: "Seguimiento y avance de los proyectos comunitarios e institucionales.",
-    ruta: "/administrativo/proyectos",
+    ruta: "/proyectos/tablero",
     puede: conPermiso("operaciones.leer"),
   },
   {
@@ -257,7 +257,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     ],
     etiqueta: "Bandeja de Solicitudes",
     descripcion: "Trámites, permisos, reembolsos y solicitudes del personal y estudiantes.",
-    ruta: "/administrativo/solicitudes",
+    ruta: "/solicitudes",
     puede: cualquiera,
   },
   {
@@ -284,14 +284,14 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     identificadores: ["cartas", "cartas a patrocinadores", "correos a patrocinadores", "cartas mensuales"],
     etiqueta: "Cartas a patrocinadores",
     descripcion: "Cartas mensuales de los becados a sus patrocinadores: revisión, traducción y envío.",
-    ruta: "/patrocinadores/correos",
+    ruta: "/patrocinadores/cartas",
     puede: conPermiso("patrocinadores.escribir"),
   },
   {
     identificadores: ["servicios mensuales", "planilla", "servicio comunitario", "reunion mensual"],
     etiqueta: "Servicios mensuales",
     descripcion: "Planilla del mes: servicio comunitario, asistencia a la reunión y carta al patrocinador de cada becado.",
-    ruta: "/servicios-mensuales",
+    ruta: "/operaciones/servicios-mensuales",
     puede: conPermiso("operaciones.leer"),
   },
   {
@@ -311,7 +311,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     ],
     etiqueta: "Expedientes de Estudiantes",
     descripcion: "Fichas de postulantes y becados universitarios.",
-    ruta: "/expedientes",
+    ruta: "/estudiantes/expedientes",
     puede: conPermiso("expedientes.leer"),
   },
   {
@@ -323,7 +323,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     ],
     etiqueta: "Cronograma Gantt",
     descripcion: "Línea de tiempo de proyectos, materias y eventos institucionales.",
-    ruta: "/calendario/gantt",
+    ruta: "/proyectos/linea-de-tiempo",
     puede: cualquiera,
   },
   {
@@ -394,7 +394,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     ],
     etiqueta: "Anuncios de Portada",
     descripcion: "Gestión de noticias y avisos en la página principal pública.",
-    ruta: "/configuracion/landing",
+    ruta: "/configuracion/anuncios",
     puede: conPermiso("landing.administrar"),
   },
   {

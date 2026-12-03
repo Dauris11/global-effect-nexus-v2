@@ -118,7 +118,7 @@ export async function guardarPatrocinador(
   }
 
   revalidatePath("/[locale]/patrocinadores", "page");
-  revalidatePath("/[locale]/patrocinadores/becas", "page");
+  revalidatePath("/[locale]/estudiantes/becas", "page");
   revalidatePath("/[locale]/bandeja", "page");
 
   return { estado: "ok" };
@@ -294,9 +294,9 @@ export async function desvincularBeca(
 }
 
 function refrescarBecas() {
-  revalidatePath("/[locale]/patrocinadores/becas", "page");
+  revalidatePath("/[locale]/estudiantes/becas", "page");
   revalidatePath("/[locale]/patrocinadores", "page");
-  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

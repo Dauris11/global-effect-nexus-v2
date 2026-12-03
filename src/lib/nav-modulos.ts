@@ -98,7 +98,7 @@ export const MODULOS: Record<string, ModuloNav> = {
     id: "estudiantes",
     etiqueta: "students",
     icono: Users,
-    pestanas: [p("files", "/expedientes"), p("atRisk", "/expedientes/riesgo"), p("scholarships", "/patrocinadores/becas")],
+    pestanas: [p("files", "/estudiantes/expedientes"), p("atRisk", "/estudiantes/en-riesgo"), p("scholarships", "/estudiantes/becas")],
   },
   academico: {
     id: "academico",
@@ -106,43 +106,42 @@ export const MODULOS: Record<string, ModuloNav> = {
     icono: GraduationCap,
     pestanas: [
       p("universities", "/academico/universidades"),
-      p("grades", "/academico/universidades/calificaciones"),
+      p("grades", "/academico/calificaciones"),
       p("terms", "/academico/periodos"),
       p("prematricula", "/academico/prematricula"),
       p("subjects", "/academico/materias"),
-      p("g360", "/academico/clases-360"),
+      p("g360", "/academico/global-effect-360"),
     ],
   },
   patrocinadores: {
     id: "patrocinadores",
     etiqueta: "sponsors",
     icono: HandCoins,
-    pestanas: [p("list", "/patrocinadores"), p("letters", "/patrocinadores/correos")],
+    pestanas: [p("list", "/patrocinadores/lista"), p("letters", "/patrocinadores/cartas")],
   },
-  solicitudes: { id: "solicitudes", etiqueta: "requests", icono: ClipboardList, pestanas: [p("requests", "/administrativo/solicitudes")], insignia: "solicitudes" },
+  solicitudes: { id: "solicitudes", etiqueta: "requests", icono: ClipboardList, pestanas: [p("requests", "/solicitudes")], insignia: "solicitudes" },
   proyectos: {
     id: "proyectos",
     etiqueta: "projects",
     icono: FolderKanban,
-    pestanas: [p("board", "/administrativo/proyectos"), p("timeline", "/calendario/gantt"), p("myTasks", "/administrativo/tareas")],
+    pestanas: [p("board", "/proyectos/tablero"), p("timeline", "/proyectos/linea-de-tiempo"), p("myTasks", "/proyectos/mis-tareas")],
   },
   operaciones: {
     id: "operaciones",
     etiqueta: "operations",
     icono: Briefcase,
     pestanas: [
-      p("inventory", "/administrativo/inventario"),
-      p("monthlyServices", "/servicios-mensuales"),
-      p("meals", "/inscripcion-comida"),
-      p("transport", "/administrativo/transporte"),
-      p("activityLog", "/administrativo/actividad"),
+      p("inventory", "/operaciones/inventario"),
+      p("monthlyServices", "/operaciones/servicios-mensuales"),
+      p("meals", "/operaciones/comida"),
+      p("transport", "/operaciones/transporte"),
     ],
   },
   habitudes: {
     id: "habitudes",
     etiqueta: "habitudes",
     icono: BookOpen,
-    pestanas: [p("programs", "/academias/programas"), p("materials", "/academias/materiales"), p("hub", "/habitudes/recursos")],
+    pestanas: [p("programs", "/habitudes/programas"), p("materials", "/habitudes/materiales"), p("hub", "/habitudes/hub")],
   },
   // Solo dirección: todas las pantallas de contabilidad como pestañas (los demás roles de contabilidad usan sus módulos).
   contabilidad: {
@@ -162,16 +161,16 @@ export const MODULOS: Record<string, ModuloNav> = {
       p("pasaje", "/contabilidad/pasaje"),
       p("payroll", "/contabilidad/nomina"),
       p("budget", "/contabilidad/presupuesto"),
-      p("financialStatements", "/contabilidad/reportes"),
+      p("financialStatements", "/contabilidad/estados-financieros"),
       p("ledgers", "/contabilidad/libros"),
       p("closing", "/contabilidad/cierre"),
-      p("activityLog", "/contabilidad/actividad"),
+      p("activityLog", "/contabilidad/registro-de-actividad"),
     ],
   },
-  calendario: { id: "calendario", etiqueta: "calendar", icono: CalendarDays, pie: true, pestanas: [p("calendar", "/calendario"), p("meetings", "/reuniones")] },
+  calendario: { id: "calendario", etiqueta: "calendar", icono: CalendarDays, pie: true, pestanas: [p("calendar", "/calendario"), p("meetings", "/calendario/reuniones")] },
   // El mismo módulo, en la lista principal (docente y Habitudes lo usan a diario; abajo y en gris es para el personal).
-  calendarioPrincipal: { id: "calendarioPrincipal", etiqueta: "calendar", icono: CalendarDays, pestanas: [p("calendar", "/calendario"), p("meetings", "/reuniones")] },
-  reportes: { id: "reportes", etiqueta: "reports", icono: BarChart3, pie: true, pestanas: [p("reports", "/reportes"), p("studentCost", "/contabilidad/reportes/costo-estudiantes")] },
+  calendarioPrincipal: { id: "calendarioPrincipal", etiqueta: "calendar", icono: CalendarDays, pestanas: [p("calendar", "/calendario"), p("meetings", "/calendario/reuniones")] },
+  reportes: { id: "reportes", etiqueta: "reports", icono: BarChart3, pie: true, pestanas: [p("reports", "/reportes"), p("studentCost", "/reportes/costo-por-estudiante"), p("activityLog", "/reportes/registro-de-actividad")] },
   configuracion: {
     id: "configuracion",
     etiqueta: "settings",
@@ -181,11 +180,11 @@ export const MODULOS: Record<string, ModuloNav> = {
       p("general", "/configuracion"),
       p("staff", "/configuracion/personal"),
       p("permissions", "/configuracion/permisos"),
-      p("announcements", "/configuracion/landing"),
+      p("announcements", "/configuracion/anuncios"),
       p("ia", "/configuracion/ia"),
-      p("accountingSettings", "/contabilidad/configuracion"),
+      p("accountingSettings", "/configuracion/contabilidad"),
       // Solo para `tecnico.dev_panel`: la pestaña se filtra por el permiso que declara `nav.ts` (regla 17).
-      p("devTools", "/dev"),
+      p("devTools", "/configuracion/herramientas-tecnicas"),
     ],
   },
 
@@ -220,10 +219,10 @@ export const MODULOS: Record<string, ModuloNav> = {
     etiqueta: "reports",
     icono: BarChart3,
     pestanas: [
-      p("financialStatements", "/contabilidad/reportes"),
-      p("studentCost", "/contabilidad/reportes/costo-estudiantes"),
+      p("financialStatements", "/contabilidad/estados-financieros"),
+      p("studentCost", "/reportes/costo-por-estudiante"),
       p("ledgers", "/contabilidad/libros"),
-      p("activityLog", "/contabilidad/actividad"),
+      p("activityLog", "/contabilidad/registro-de-actividad"),
     ],
   },
   cierre: { id: "cierre", etiqueta: "closing", icono: Lock, pestanas: [p("closing", "/contabilidad/cierre")] },
@@ -231,7 +230,7 @@ export const MODULOS: Record<string, ModuloNav> = {
 
   // ── docente ────────────────────────────────────────────────────
   misClasesDocente: { id: "misClasesDocente", etiqueta: "myClasses", icono: BookOpen, pestanas: [p("myClasses", "/portal/profesor/clases")] },
-  porCalificar: { id: "porCalificar", etiqueta: "toGrade", icono: ClipboardCheck, pestanas: [p("toGrade", "/portal/profesor/entregas")] },
+  porCalificar: { id: "porCalificar", etiqueta: "toGrade", icono: ClipboardCheck, pestanas: [p("toGrade", "/portal/profesor/por-calificar")] },
 
   // ── estudiante ─────────────────────────────────────────────────
   misClases: {
@@ -249,10 +248,10 @@ export const MODULOS: Record<string, ModuloNav> = {
     pestanas: [p("scholarshipTab", "/portal/estudiante/beca"), p("transport", "/portal/estudiante/transporte")],
   },
   solicitudesEst: { id: "solicitudesEst", etiqueta: "requests", icono: ClipboardList, pestanas: [p("requests", "/portal/estudiante/solicitudes")] },
-  calendarioEst: { id: "calendarioEst", etiqueta: "calendar", icono: CalendarDays, pestanas: [p("calendar", "/portal/estudiante/calendario"), p("meetings", "/reuniones")] },
+  calendarioEst: { id: "calendarioEst", etiqueta: "calendar", icono: CalendarDays, pestanas: [p("calendar", "/portal/estudiante/calendario"), p("meetings", "/calendario/reuniones")] },
 
   // ── habitudes ──────────────────────────────────────────────────
-  visitas: { id: "visitas", etiqueta: "visits", icono: Camera, pestanas: [p("logVisit", "/habitudes/visitas/nueva")] },
+  visitas: { id: "visitas", etiqueta: "visits", icono: Camera, pestanas: [p("logVisit", "/habitudes/visitas/registrar")] },
   reclutamiento: { id: "reclutamiento", etiqueta: "recruitment", icono: UserPlus, pestanas: [p("recruitment", "/habitudes/reclutamiento")] },
   recursos: { id: "recursos", etiqueta: "resources", icono: Library, pestanas: [p("resources", "/habitudes/recursos")] },
   evidencias: { id: "evidencias", etiqueta: "evidences", icono: FileText, pestanas: [p("evidences", "/habitudes/evidencias")] },
@@ -265,7 +264,7 @@ export const MODULOS: Record<string, ModuloNav> = {
 
   // ── chofer ─────────────────────────────────────────────────────
   viajeDeHoy: { id: "viajeDeHoy", etiqueta: "tripToday", icono: Bus, pestanas: [p("tripToday", "/portal/chofer")] },
-  gastos: { id: "gastos", etiqueta: "expenses", icono: Wallet, pestanas: [p("expenses", "/administrativo/rendiciones")] },
+  gastos: { id: "gastos", etiqueta: "expenses", icono: Wallet, pestanas: [p("expenses", "/portal/chofer/gastos")] },
 };
 
 /** Los módulos del sidebar de cada rol, en orden. Máximo 9 sin contar los de `pie`. */

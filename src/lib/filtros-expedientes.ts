@@ -85,7 +85,7 @@ export function enlaceExpedientes(
 
   const cadena = parametros.toString();
 
-  return cadena ? `/expedientes?${cadena}` : "/expedientes";
+  return cadena ? `/estudiantes/expedientes?${cadena}` : "/estudiantes/expedientes";
 }
 
 /** Si hay algún filtro puesto (el orden y la vista no cuentan). */

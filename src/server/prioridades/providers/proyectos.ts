@@ -22,7 +22,7 @@ export const proveedorProyectos: Proveedor = {
       titulo: `Reprogramar «${f.nombre}»`,
       contexto: `Proyecto · avance ${f.progreso} %`,
       modulo: "proyectos",
-      href: "/administrativo/proyectos",
+      href: "/proyectos/tablero",
       venceEn: diaComoFecha(f.fin),
       creadoEn: new Date(f.creado),
       responsableId: f.responsable_id ?? undefined,

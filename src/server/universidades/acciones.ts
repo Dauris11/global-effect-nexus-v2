@@ -70,7 +70,7 @@ function esDuplicado(error: unknown): boolean {
 
 function refrescar() {
   revalidatePath("/[locale]/academico/universidades", "layout");
-  revalidatePath("/[locale]/expedientes/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
 }
 
 /** Número con hasta 2 decimales en [0, 99,99]; vacío es `null` (sin definir) y lo ilegible, `"invalido"`. */

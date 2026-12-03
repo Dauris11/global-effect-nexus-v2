@@ -487,7 +487,7 @@ export async function revisarRendicionGastoAction(
       if (fila.empleado_id !== usuario.id) {
         await cliente.query(
           `INSERT INTO public.notificacion (usuario_id, titulo, mensaje, tipo, enlace)
-           SELECT u.id, $2, $3, 'rendicion', '/administrativo/rendiciones'
+           SELECT u.id, $2, $3, 'rendicion', '/operaciones/rendiciones'
              FROM public.usuario u
             WHERE u.id = $1 AND u.activo`,
           [
@@ -533,7 +533,7 @@ async function avisarRevisoresRendicion(
 ) {
   await cliente.query(
     `INSERT INTO public.notificacion (usuario_id, titulo, mensaje, tipo, enlace)
-     SELECT u.id, $1, 'enviada', 'rendicion', '/administrativo/rendiciones'
+     SELECT u.id, $1, 'enviada', 'rendicion', '/operaciones/rendiciones'
        FROM public.usuario u
        JOIN public.permiso p ON p.codigo = 'rendicion.revisar'
       WHERE u.activo
@@ -549,7 +549,7 @@ async function avisarRevisoresRendicion(
 
 function refrescarRendiciones() {
   programarDespachoCorreo();
-  revalidatePath("/[locale]/administrativo/rendiciones", "page");
+  revalidatePath("/[locale]/operaciones/rendiciones", "page");
   revalidatePath("/[locale]/portal/contabilidad", "page");
   // La campana vive en el armazón.
   revalidatePath("/[locale]", "layout");
@@ -594,8 +594,8 @@ export async function guardarAsignacionProyectosRolesAction(
       datos: { roles: rolesFiltrados },
     });
 
-    revalidatePath("/administrativo/proyectos");
-    revalidatePath("/administrativo/proyectos/roles");
+    revalidatePath("/proyectos/tablero");
+    revalidatePath("/proyectos/tablero/roles");
     revalidatePath("/[locale]/bandeja", "page");
     return { ok: true };
   } catch (error) {

@@ -27,7 +27,7 @@ export const proveedorDocencia: Proveedor = {
       titulo: `Calificar ${g.n} ${g.n === 1 ? "entrega" : "entregas"} de «${g.titulo}»`,
       contexto: g.unidad,
       modulo: "docencia",
-      href: `/portal/profesor/entregas?tarea=${id}`,
+      href: `/portal/profesor/por-calificar?tarea=${id}`,
       cantidad: g.n,
       grupoClave: g.unidad,
       contextoGrupo: g.unidad,

@@ -429,7 +429,7 @@ export type IncidenciaAdminTransporte = TransporteIncidencia & {
 
 /**
  * Datos completos para el módulo administrativo de transporte
- * (`/administrativo/transporte`, permiso `transporte.gestionar`).
+ * (`/operaciones/transporte`, permiso `transporte.gestionar`).
  */
 export async function obtenerResumenAdminTransporte(): Promise<{
   turnos: TurnoConConteoAdmin[];

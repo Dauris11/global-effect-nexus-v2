@@ -263,13 +263,13 @@ export function HubRecursos({
             {puedeVerAcademias && (
               <>
                 <Button asChild variant="secondary" size="sm">
-                  <Link href="/academias/programas">
+                  <Link href="/habitudes/programas">
                     <Presentation className="size-4" aria-hidden />
                     {tNav("tab.programs")}
                   </Link>
                 </Button>
                 <Button asChild variant="secondary" size="sm">
-                  <Link href="/academias/materiales">
+                  <Link href="/habitudes/materiales">
                     <Library className="size-4" aria-hidden />
                     {tNav("tab.materials")}
                   </Link>
@@ -278,7 +278,7 @@ export function HubRecursos({
             )}
             {puedeRegistrarVisita && (
               <Button asChild variant="secondary" size="sm">
-                <Link href="/habitudes/visitas/nueva">
+                <Link href="/habitudes/visitas/registrar">
                   <Camera className="size-4" aria-hidden />
                   {t("tabLogVisitShort")}
                 </Link>

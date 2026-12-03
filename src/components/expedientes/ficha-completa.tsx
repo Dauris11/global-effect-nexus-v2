@@ -28,7 +28,7 @@ export async function FichaCompleta({ e, puedeEditar }: { e: ExpedienteCompleto;
           {t("complete.title", { percent: porcentaje })}
         </p>
         {puedeEditar && (
-          <Link href={`/expedientes/${e.id}?editar=1`} className="text-sm font-medium text-marca-700 hover:underline">
+          <Link href={`/estudiantes/expedientes/${e.id}?editar=1`} className="text-sm font-medium text-marca-700 hover:underline">
             {t("complete.fill")}
           </Link>
         )}

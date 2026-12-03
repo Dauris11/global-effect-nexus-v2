@@ -230,7 +230,7 @@ export function PrevisualizarExpediente({
 
         <footer className="flex justify-end gap-2 border-t border-linea px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Button asChild variant="outline">
-            <Link href={`/expedientes/${fila.id}`}>
+            <Link href={`/estudiantes/expedientes/${fila.id}`}>
               <Eye className="size-4" />
               {textos.viewFull}
             </Link>
@@ -238,7 +238,7 @@ export function PrevisualizarExpediente({
 
           {puedeEscribir && (
             <Button asChild>
-              <Link href={`/expedientes/${fila.id}?editar=1`}>
+              <Link href={`/estudiantes/expedientes/${fila.id}?editar=1`}>
                 <PencilLine className="size-4" />
                 {textos.edit}
               </Link>

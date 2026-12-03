@@ -57,7 +57,7 @@ export async function BannerLlamadasActivas({
             </div>
 
             <Link
-              href={`/reuniones?sala=${reunion.id}`}
+              href={`/calendario/reuniones?sala=${reunion.id}`}
               className={variantesBoton({ size: "sm" })}
             >
               {t("joinInWeb")}

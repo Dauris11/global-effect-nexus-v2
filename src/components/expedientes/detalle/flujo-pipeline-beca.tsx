@@ -46,7 +46,7 @@ export type AcademiaOpcion = {
 };
 
 /**
- * Barra guiada del embudo de ingreso en `/expedientes/[id]` cuando el estudiante
+ * Barra guiada del embudo de ingreso en `/estudiantes/expedientes/[id]` cuando el estudiante
  * todavía está en reclutamiento (`reclutado`, `postulado` o `academia_liderazgo`):
  *  1. Reclutamiento (Habitudes)
  *  2. Primer filtro (Director de Habitudes)

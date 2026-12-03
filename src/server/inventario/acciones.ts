@@ -90,7 +90,7 @@ export async function crearActivoAction(datos: DatosCrearActivo) {
       datos: { codigo, nombre: datos.nombre.trim() },
     });
 
-    revalidatePath("/administrativo/inventario");
+    revalidatePath("/operaciones/inventario");
     return { ok: true, id: nuevoId, codigo };
   });
 }
@@ -189,8 +189,8 @@ export async function editarActivoAction(datos: DatosEditarActivo) {
       );
     }
 
-    revalidatePath("/administrativo/inventario");
-    revalidatePath(`/administrativo/inventario/${datos.id}`);
+    revalidatePath("/operaciones/inventario");
+    revalidatePath(`/operaciones/inventario/${datos.id}`);
     return { ok: true };
   });
 }
@@ -225,8 +225,8 @@ export async function registrarAuditoriaQrAction(codigoOId: string, notas?: stri
     );
   });
 
-  revalidatePath("/administrativo/inventario");
-  revalidatePath(`/administrativo/inventario/${activo.id}`);
+  revalidatePath("/operaciones/inventario");
+  revalidatePath(`/operaciones/inventario/${activo.id}`);
   return { ok: true, activoId: activo.id, codigo: activo.codigo };
 }
 
@@ -256,7 +256,7 @@ export async function eliminarActivoAction(id: string) {
     });
   }
 
-  revalidatePath("/administrativo/inventario");
+  revalidatePath("/operaciones/inventario");
   return { ok: true };
 }
 

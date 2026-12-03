@@ -1019,7 +1019,7 @@ async function avisarA(
 ) {
   await cliente.query(
     `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo, enlace)
-     SELECT u.id, $2, $3, 'solicitud', '/administrativo/solicitudes'
+     SELECT u.id, $2, $3, 'solicitud', '/solicitudes'
        FROM usuario u
        JOIN permiso p ON p.codigo = $1
       WHERE u.activo
@@ -1042,7 +1042,7 @@ async function enlaceDelSolicitante(cliente: PoolClient, usuarioId: string) {
 
   return fila.rows[0]?.nombre === "estudiante"
     ? "/portal/estudiante/solicitudes"
-    : "/administrativo/solicitudes";
+    : "/solicitudes";
 }
 
 class FechaPasada extends Error {}
@@ -1050,12 +1050,12 @@ class FechaPasada extends Error {}
 function refrescar() {
   programarDespachoCorreo();
   revalidatePath("/[locale]/portal/estudiante/solicitudes", "page");
-  revalidatePath("/[locale]/administrativo/solicitudes", "page");
+  revalidatePath("/[locale]/solicitudes", "page");
   revalidatePath("/[locale]/contabilidad/cuentas-por-pagar/solicitudes", "page");
   revalidatePath("/[locale]/contabilidad/pasaje", "page");
   revalidatePath("/[locale]/portal/administrativo", "page");
   revalidatePath("/[locale]/portal/estudiante", "page");
-  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
   // La campana vive en el armazón.
   revalidatePath("/[locale]", "layout");
 }

@@ -225,7 +225,7 @@ function Fila({
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold break-words">
             {/* Del becado al expediente: ahí están su pénsum, sus notas y su patrocinio. */}
-            <Link href={`/expedientes/${fila.estudiante_id}`} className="hover:text-marca-700 hover:underline">
+            <Link href={`/estudiantes/expedientes/${fila.estudiante_id}`} className="hover:text-marca-700 hover:underline">
               {fila.nombre}
             </Link>
           </p>

@@ -99,7 +99,7 @@ function refrescar(): void {
   revalidatePath("/[locale]/portal/contabilidad", "page");
   revalidatePath("/[locale]/contabilidad/cuentas-por-pagar/solicitudes", "page");
   revalidatePath("/[locale]/portal/estudiante/solicitudes", "page");
-  revalidatePath("/[locale]/administrativo/solicitudes", "page");
+  revalidatePath("/[locale]/solicitudes", "page");
 }
 
 export type DatosRncDgii = {
@@ -468,7 +468,7 @@ export async function guardarFactura(
             const enlace =
               rolRes.rows[0]?.nombre === "estudiante"
                 ? "/portal/estudiante/solicitudes"
-                : "/administrativo/solicitudes";
+                : "/solicitudes";
             await cliente.query(
               `INSERT INTO public.notificacion (usuario_id, titulo, mensaje, tipo, enlace)
                SELECT u.id, $2, 'aceptada', 'solicitud', $3

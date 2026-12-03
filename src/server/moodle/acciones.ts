@@ -213,7 +213,7 @@ export async function entregarTareaMoodleAction(
           .join(" — ");
         await cliente.query(
           `INSERT INTO public.notificacion (usuario_id, titulo, mensaje, tipo, enlace)
-           SELECT u.id, $2, $3, 'tarea', '/academico/clases-360'
+           SELECT u.id, $2, $3, 'tarea', '/academico/global-effect-360'
              FROM public.usuario u
             WHERE u.id = $1 AND u.activo`,
           [
@@ -240,8 +240,8 @@ export async function entregarTareaMoodleAction(
     revalidatePath("/[locale]/portal/estudiante/tareas", "page");
     revalidatePath("/[locale]/portal/profesor", "page");
     revalidatePath("/[locale]/portal/profesor/materias", "page");
-    revalidatePath("/[locale]/portal/profesor/entregas", "page");
-    revalidatePath("/[locale]/academico/clases-360", "page");
+    revalidatePath("/[locale]/portal/profesor/por-calificar", "page");
+    revalidatePath("/[locale]/academico/global-effect-360", "page");
 
     return { ok: true, mensaje: vencida ? "entregada_tarde" : "entregada" };
   } catch (error) {
@@ -385,7 +385,7 @@ export async function calificarEntregaMoodleAction(
     revalidatePath("/[locale]/portal/profesor", "page");
     revalidatePath("/[locale]/portal/profesor/materias", "page");
     revalidatePath("/[locale]/portal/estudiante/tareas", "page");
-    revalidatePath("/[locale]/academico/clases-360", "page");
+    revalidatePath("/[locale]/academico/global-effect-360", "page");
 
     return { ok: true, mensaje: "calificada" };
   } catch (error) {

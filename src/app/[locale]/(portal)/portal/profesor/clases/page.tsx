@@ -55,7 +55,7 @@ export default async function PaginaClasesDocente({
           description={t("emptyHint")}
           action={
             <Button asChild>
-              <Link href="/administrativo/solicitudes?nuevo=1">{t("writeCoordination")}</Link>
+              <Link href="/solicitudes?nuevo=1">{t("writeCoordination")}</Link>
             </Button>
           }
         />

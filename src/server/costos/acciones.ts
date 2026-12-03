@@ -53,9 +53,9 @@ function montoDop(texto: FormDataEntryValue | null, tope: number): number | null
 }
 
 function revalidar() {
-  revalidatePath("/[locale]/contabilidad/reportes/costo-estudiantes", "page");
-  revalidatePath("/[locale]/contabilidad/reportes/costo-estudiantes/registro", "page");
-  revalidatePath("/[locale]/expedientes/[id]", "page");
+  revalidatePath("/[locale]/reportes/costo-por-estudiante", "page");
+  revalidatePath("/[locale]/reportes/costo-por-estudiante/registro", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
 }
 
 async function ejecutar(usuario: UsuarioSesion, trabajo: Parameters<typeof enTransaccionComo<EstadoCosto>>[1]) {

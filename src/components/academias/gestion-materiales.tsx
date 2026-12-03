@@ -138,7 +138,7 @@ export function GestionMateriales({
         secondaryActions={
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild variant="secondary" size="sm">
-              <Link href="/academias/programas">
+              <Link href="/habitudes/programas">
                 <Presentation className="size-4" aria-hidden />
                 {tNav("tab.programs")}
               </Link>
@@ -175,7 +175,7 @@ export function GestionMateriales({
             description={t("materials.noProgramsHint")}
             action={
               <Button asChild>
-                <Link href="/academias/programas">
+                <Link href="/habitudes/programas">
                   <Plus className="size-4" aria-hidden />
                   {t("programs.new")}
                 </Link>
@@ -198,7 +198,7 @@ export function GestionMateriales({
             description={t("materials.noMatchesHint")}
             action={
               <Button asChild variant="secondary" size="sm">
-                <Link href="/academias/materiales">
+                <Link href="/habitudes/materiales">
                   <X className="size-4" aria-hidden />
                   {t("clear")}
                 </Link>

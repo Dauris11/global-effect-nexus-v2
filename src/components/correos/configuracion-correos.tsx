@@ -27,7 +27,7 @@ type Props = {
 const INICIAL: EstadoConfiguracionCorreos = { estado: "inicial" };
 
 /**
- * Panel superior de `/patrocinadores/correos` para definir el correo receptor
+ * Panel superior de `/patrocinadores/cartas` para definir el correo receptor
  * de Resend Inbound y alternar entre revisión manual y reenvío automático con
  * Elly AI. Solo roles administradores pueden guardar cambios.
  */

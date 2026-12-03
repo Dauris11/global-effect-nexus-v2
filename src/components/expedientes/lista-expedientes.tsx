@@ -91,11 +91,11 @@ export async function ListaExpedientes({
               <td className="relative z-10 w-24 px-2 py-1.5 text-right">
                 <span className="inline-flex gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
                   <Button asChild variant="ghost" size="icon" aria-label={t("lista.verFicha")}>
-                    <Link href={`/expedientes/${fila.id}`}><Eye /></Link>
+                    <Link href={`/estudiantes/expedientes/${fila.id}`}><Eye /></Link>
                   </Button>
                   {puedeEscribir && (
                     <Button asChild variant="ghost" size="icon" aria-label={t("lista.editar")}>
-                      <Link href={`/expedientes/${fila.id}?editar=1`}><PencilLine /></Link>
+                      <Link href={`/estudiantes/expedientes/${fila.id}?editar=1`}><PencilLine /></Link>
                     </Button>
                   )}
                 </span>
@@ -110,7 +110,7 @@ export async function ListaExpedientes({
         {filas.map((fila) => (
           <li key={fila.id}>
             <Link
-              href={`/expedientes/${fila.id}`}
+              href={`/estudiantes/expedientes/${fila.id}`}
               className="flex items-center gap-3 p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <FotoEstudiante

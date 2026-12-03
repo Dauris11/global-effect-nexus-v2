@@ -69,7 +69,7 @@ export function ListaPublicaciones({
             <>
               <StatusBadge status="pendiente" label={t("tasks.toGrade", { n: p.sinCalificar })} />
               <Button asChild size="sm">
-                <Link href={`/portal/profesor/entregas?tarea=${p.id}`}>{t("tasks.grade")}</Link>
+                <Link href={`/portal/profesor/por-calificar?tarea=${p.id}`}>{t("tasks.grade")}</Link>
               </Button>
             </>
           )}

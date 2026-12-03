@@ -9,5 +9,5 @@ import { redirigir } from "@/i18n/navigation";
 export default async function PaginaAcademicoHistorial({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
 
-  redirigir("/expedientes", locale);
+  redirigir("/estudiantes/expedientes", locale);
 }

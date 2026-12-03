@@ -20,7 +20,7 @@ import { continuarCarta, reenviarCarta } from "./procesar";
  */
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const REFRESCAR = "/[locale]/patrocinadores/correos";
+const REFRESCAR = "/[locale]/patrocinadores/cartas";
 
 function idDe(datos: FormData, campo = "carta"): string | null {
   const id = String(datos.get(campo) ?? "");
@@ -47,7 +47,7 @@ export async function aprobarCarta(datos: FormData): Promise<void> {
   });
 
   revalidatePath(REFRESCAR, "page");
-  revalidatePath("/[locale]/servicios-mensuales", "page");
+  revalidatePath("/[locale]/operaciones/servicios-mensuales", "page");
 }
 
 export async function rechazarCarta(datos: FormData): Promise<void> {
@@ -74,7 +74,7 @@ export async function rechazarCarta(datos: FormData): Promise<void> {
   }
 
   revalidatePath(REFRESCAR, "page");
-  revalidatePath("/[locale]/servicios-mensuales", "page");
+  revalidatePath("/[locale]/operaciones/servicios-mensuales", "page");
 }
 
 /** Asigna una carta de remitente desconocido a un estudiante y la vuelve a procesar. */

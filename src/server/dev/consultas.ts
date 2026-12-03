@@ -1,7 +1,7 @@
 import { consultar, consultarUna } from "@/lib/db";
 
 /**
- * Lecturas del panel `/dev`. Cada una es de SOLO lectura y la pantalla ya exige `tecnico.dev_panel`; aquí no se
+ * Lecturas del panel `/configuracion/herramientas-tecnicas`. Cada una es de SOLO lectura y la pantalla ya exige `tecnico.dev_panel`; aquí no se
  * vuelve a comprobar porque ninguna se llama desde un componente cliente.
  */
 

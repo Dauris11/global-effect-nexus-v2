@@ -168,7 +168,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           },
           {
             etiqueta: "uploadGrades",
-            href: "/academico/universidades/calificaciones",
+            href: "/academico/calificaciones",
             icono: ScanSearch,
             permiso: "expedientes.escribir",
           },
@@ -188,7 +188,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           // la primera, que es la que de verdad trae este rol.
           {
             etiqueta: "classes360",
-            href: "/academico/clases-360",
+            href: "/academico/global-effect-360",
             icono: Sparkles,
             permiso: "academico.escribir",
           },
@@ -234,15 +234,21 @@ const MENU_ADMINISTRACION: AreaNav[] = [
         items: [
           {
             etiqueta: "programs",
-            href: "/academias/programas",
+            href: "/habitudes/programas",
             icono: Presentation,
             permiso: "academico.leer",
           },
           {
             etiqueta: "materials",
-            href: "/academias/materiales",
+            href: "/habitudes/materiales",
             icono: Library,
             permiso: "academico.leer",
+          },
+          {
+            etiqueta: "habitudesHub",
+            href: "/habitudes/hub",
+            icono: BookOpen,
+            permiso: "habitudes.recursos.leer",
           },
         ],
       },
@@ -257,16 +263,16 @@ const MENU_ADMINISTRACION: AreaNav[] = [
         items: [
           {
             etiqueta: "records",
-            href: "/expedientes",
+            href: "/estudiantes/expedientes",
             icono: Users,
             permiso: "expedientes.leer",
           },
           // Acciones del buscador ⌘K: no son pantallas del menú, son «hacer X» (docs/ux-rules.md).
-          { etiqueta: "newFileAction", href: "/expedientes?accion=nuevo", icono: Users, permiso: "expedientes.escribir", soloBusqueda: true },
-          { etiqueta: "newRequestAction", href: "/administrativo/solicitudes?accion=nueva", icono: Inbox, universal: true, soloBusqueda: true },
+          { etiqueta: "newFileAction", href: "/estudiantes/expedientes?accion=nuevo", icono: Users, permiso: "expedientes.escribir", soloBusqueda: true },
+          { etiqueta: "newRequestAction", href: "/solicitudes?accion=nueva", icono: Inbox, universal: true, soloBusqueda: true },
           {
             etiqueta: "atRisk",
-            href: "/expedientes/riesgo",
+            href: "/estudiantes/en-riesgo",
             icono: HeartHandshake,
             permiso: "expedientes.leer",
           },
@@ -283,13 +289,13 @@ const MENU_ADMINISTRACION: AreaNav[] = [
         items: [
           {
             etiqueta: "sponsorList",
-            href: "/patrocinadores",
+            href: "/patrocinadores/lista",
             icono: HandCoins,
             permiso: "patrocinadores.leer",
           },
           {
             etiqueta: "scholarships",
-            href: "/patrocinadores/becas",
+            href: "/estudiantes/becas",
             icono: GraduationCap,
             permiso: "patrocinadores.leer",
           },
@@ -297,7 +303,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           // por un botón de la lista, y lo que no está en un menú no se encuentra.
           {
             etiqueta: "sponsorLetters",
-            href: "/patrocinadores/correos",
+            href: "/patrocinadores/cartas",
             icono: Mail,
             permiso: "patrocinadores.escribir",
           },
@@ -327,19 +333,19 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           // lo decide la pantalla con los permisos de solicitudes.
           {
             etiqueta: "requests",
-            href: "/administrativo/solicitudes",
+            href: "/solicitudes",
             icono: Inbox,
             universal: true,
           },
           {
             etiqueta: "tasks",
-            href: "/administrativo/tareas",
+            href: "/proyectos/mis-tareas",
             icono: ListTodo,
             universal: true,
           },
           {
             etiqueta: "projects",
-            href: "/administrativo/proyectos",
+            href: "/proyectos/tablero",
             icono: FolderKanban,
             permiso: "operaciones.leer",
           },
@@ -351,7 +357,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           },
           {
             etiqueta: "activityLog",
-            href: "/administrativo/actividad",
+            href: "/reportes/registro-de-actividad",
             icono: ScrollText,
             permiso: "operaciones.leer",
           },
@@ -362,31 +368,31 @@ const MENU_ADMINISTRACION: AreaNav[] = [
         items: [
           {
             etiqueta: "inventory",
-            href: "/administrativo/inventario",
+            href: "/operaciones/inventario",
             icono: Package,
             permiso: "inventario.leer",
           },
           {
             etiqueta: "scanQr",
-            href: "/administrativo/inventario/escanear",
+            href: "/operaciones/inventario/escanear",
             icono: Camera,
             permiso: "inventario.auditar",
           },
           {
             etiqueta: "monthlyServices",
-            href: "/servicios-mensuales",
+            href: "/operaciones/servicios-mensuales",
             icono: CalendarDays,
             permiso: "operaciones.leer",
           },
           {
             etiqueta: "mealList",
-            href: "/inscripcion-comida",
+            href: "/operaciones/comida",
             icono: Utensils,
             permiso: "operaciones.leer",
           },
           {
             etiqueta: "transport",
-            href: "/administrativo/transporte",
+            href: "/operaciones/transporte",
             icono: Bus,
             permiso: "transporte.gestionar",
           },
@@ -437,7 +443,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           { etiqueta: "calendar", href: "/calendario", icono: CalendarDays, universal: true },
           {
             etiqueta: "meetings",
-            href: "/reuniones",
+            href: "/calendario/reuniones",
             icono: Users,
             permiso: "reuniones.leer",
           },
@@ -446,7 +452,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           // lleva operaciones: es el que la va a usar de verdad.
           {
             etiqueta: "timeline",
-            href: "/calendario/gantt",
+            href: "/proyectos/linea-de-tiempo",
             icono: GanttChartSquare,
             permiso: "operaciones.leer",
           },
@@ -468,6 +474,13 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             href: "/reportes",
             icono: BarChart3,
             algunPermiso: ["operaciones.leer", "academico.leer", "finanzas.leer"],
+          },
+          {
+            etiqueta: "studentCost",
+            href: "/reportes/costo-por-estudiante",
+            icono: GraduationCap,
+            permiso: "expedientes.costos.leer",
+            soloBusqueda: true,
           },
           // Universal: `requerirRol(["admin", "owner"])`, o sea, acceso por
           // ROL y no por permiso; este menú ya es solo de esos dos roles.
@@ -498,7 +511,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           // y si alguna vez se le quita a uno, la entrada desaparece con él.
           {
             etiqueta: "homeAnnouncements",
-            href: "/configuracion/landing",
+            href: "/configuracion/anuncios",
             icono: Megaphone,
             permiso: "landing.administrar",
           },
@@ -508,11 +521,18 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             icono: Bot,
             algunPermiso: ["ia.administrar", "ia.conocimiento", "tecnico.ia", "contabilidad.configurar"],
           },
+          {
+            etiqueta: "accountingSettings",
+            href: "/configuracion/contabilidad",
+            icono: Landmark,
+            permiso: "contabilidad.leer",
+            soloBusqueda: true,
+          },
           // Herramientas del equipo de desarrollo. No suma un módulo al sidebar: vive como pestaña dentro de
           // Configuración (que ya va en el pie) y solo la ve quien tenga el permiso, igual que la pantalla.
           {
             etiqueta: "devTools",
-            href: "/dev",
+            href: "/configuracion/herramientas-tecnicas",
             icono: Wrench,
             permiso: "tecnico.dev_panel",
           },
@@ -613,7 +633,7 @@ const MENU_ESTUDIANTE: AreaNav[] = [
           // beca y el calendario, y no deben quedar inalcanzables.
           {
             etiqueta: "meetings",
-            href: "/reuniones",
+            href: "/calendario/reuniones",
             icono: Users,
             permiso: "reuniones.leer",
             soloBusqueda: true,
@@ -692,7 +712,7 @@ const MENU_DOCENTE: AreaNav[] = [
           // La cola de todo lo que espera nota, sin entrar clase por clase.
           {
             etiqueta: "submissionsToGrade",
-            href: "/portal/profesor/entregas",
+            href: "/portal/profesor/por-calificar",
             icono: FileCheck2,
             permiso: "docencia.impartir",
           },
@@ -728,7 +748,7 @@ const MENU_DOCENTE: AreaNav[] = [
           { etiqueta: "calendar", href: "/calendario", icono: CalendarDays, universal: true },
           {
             etiqueta: "meetings",
-            href: "/reuniones",
+            href: "/calendario/reuniones",
             icono: Users,
             permiso: "reuniones.leer",
           },
@@ -737,7 +757,7 @@ const MENU_DOCENTE: AreaNav[] = [
           // lleva operaciones: es el que la va a usar de verdad.
           {
             etiqueta: "timeline",
-            href: "/calendario/gantt",
+            href: "/proyectos/linea-de-tiempo",
             icono: GanttChartSquare,
             permiso: "operaciones.leer",
             soloBusqueda: true,
@@ -746,7 +766,7 @@ const MENU_DOCENTE: AreaNav[] = [
           // cualquiera con sesión puede pedir algo.
           {
             etiqueta: "requests",
-            href: "/administrativo/solicitudes",
+            href: "/solicitudes",
             icono: Inbox,
             universal: true,
           },
@@ -755,7 +775,7 @@ const MENU_DOCENTE: AreaNav[] = [
           // dónde rendir la factura.
           {
             etiqueta: "expenseReports",
-            href: "/administrativo/rendiciones",
+            href: "/operaciones/rendiciones",
             icono: Receipt,
             permiso: "rendicion.enviar",
             soloBusqueda: true,
@@ -786,7 +806,7 @@ const ENTRADAS_HABITUDES: ItemNav[] = [
   { etiqueta: "resources", href: "/habitudes/recursos", icono: BookOpen, permiso: "habitudes.recursos.leer" },
   {
     etiqueta: "logVisit",
-    href: "/habitudes/visitas/nueva",
+    href: "/habitudes/visitas/registrar",
     icono: Camera,
     permiso: "habitudes.evidencias.subir",
   },
@@ -804,7 +824,7 @@ const ENTRADAS_AGENDA_HABITUDES = (soloBusquedaAgenda: boolean): ItemNav[] => [
   // administración: no hay lista de expedientes que ver.
   {
     etiqueta: "requests",
-    href: "/administrativo/solicitudes",
+    href: "/solicitudes",
     icono: Inbox,
     universal: true,
     soloBusqueda: soloBusquedaAgenda,
@@ -813,14 +833,14 @@ const ENTRADAS_AGENDA_HABITUDES = (soloBusquedaAgenda: boolean): ItemNav[] => [
   // Contabilidad: quien gasta por la Fundación no tenía por dónde rendir la factura.
   {
     etiqueta: "expenseReports",
-    href: "/administrativo/rendiciones",
+    href: "/operaciones/rendiciones",
     icono: Receipt,
     permiso: "rendicion.enviar",
     soloBusqueda: soloBusquedaAgenda,
   },
   { etiqueta: "calendar", href: "/calendario", icono: CalendarDays, universal: true, soloBusqueda: soloBusquedaAgenda },
   // Una reunión a la que los convocan se encuentra aquí y no escribiendo la dirección.
-  { etiqueta: "meetings", href: "/reuniones", icono: Users, permiso: "reuniones.leer" },
+  { etiqueta: "meetings", href: "/calendario/reuniones", icono: Users, permiso: "reuniones.leer" },
 ];
 
 const MENU_HABITUDES: AreaNav[] = [
@@ -939,7 +959,7 @@ const MENU_CONTABILIDAD: AreaNav[] = [
         items: [
           ...modulosDeGrupo("departamento").map(itemDeModulo),
           { etiqueta: "calendar", href: "/calendario", icono: CalendarDays, universal: true },
-          { etiqueta: "meetings", href: "/reuniones", icono: Users, permiso: "reuniones.leer" },
+          { etiqueta: "meetings", href: "/calendario/reuniones", icono: Users, permiso: "reuniones.leer" },
           { etiqueta: "chatIaAdmin", href: "/chat-ia", icono: Bot, permiso: "ia.usar" },
         ],
       },
@@ -978,7 +998,7 @@ const MENU_CHOFER: AreaNav[] = [
           // todo rol, sin permiso de entrada.
           {
             etiqueta: "requests",
-            href: "/administrativo/solicitudes",
+            href: "/solicitudes",
             icono: Inbox,
             universal: true,
           },
@@ -986,13 +1006,13 @@ const MENU_CHOFER: AreaNav[] = [
           // calle y no tenía por dónde entregar la factura.
           {
             etiqueta: "expenseReports",
-            href: "/administrativo/rendiciones",
+            href: "/portal/chofer/gastos",
             icono: Receipt,
             permiso: "rendicion.enviar",
           },
           // Las reuniones a las que lo convocan; ya no la torre de control ni el
           // calendario corporativo, que no son de alguien al volante.
-          { etiqueta: "meetings", href: "/reuniones", icono: Users, permiso: "reuniones.leer" },
+          { etiqueta: "meetings", href: "/calendario/reuniones", icono: Users, permiso: "reuniones.leer" },
         ],
       },
     ],
@@ -1026,7 +1046,7 @@ const AREA_DOCENCIA: AreaNav = {
         },
         {
           etiqueta: "submissionsToGrade",
-          href: "/portal/profesor/entregas",
+          href: "/portal/profesor/por-calificar",
           icono: FileCheck2,
           permiso: "docencia.impartir",
         },
@@ -1306,14 +1326,14 @@ export type PestanaMovil =
  */
 const PRIORIDAD_MOVIL = [
   "/inicio",
-  "/habitudes/visitas/nueva",
+  "/habitudes/visitas/registrar",
   "/habitudes/recursos",
   "/portal/profesor/clases",
-  "/portal/profesor/entregas",
-  "/administrativo/solicitudes",
+  "/portal/profesor/por-calificar",
+  "/solicitudes",
   "/calendario",
-  "/expedientes",
-  "/academico/clases-360",
+  "/estudiantes/expedientes",
+  "/academico/global-effect-360",
   "/contabilidad/recibos",
   "/contabilidad/bancos",
 ];
@@ -1322,13 +1342,13 @@ const PRIORIDAD_MOVIL = [
 const ETIQUETA_CORTA: Record<string, string> = {
   "/inicio": "home",
   "/portal/estudiante/clases": "classesShort",
-  "/habitudes/visitas/nueva": "visitShort",
+  "/habitudes/visitas/registrar": "visitShort",
   "/portal/profesor/clases": "classesShort",
-  "/portal/profesor/entregas": "toGradeShort",
+  "/portal/profesor/por-calificar": "toGradeShort",
   "/portal/estudiante/solicitudes": "requests",
-  "/administrativo/solicitudes": "requests",
-  "/administrativo/inventario": "inventory",
-  "/administrativo/inventario/escanear": "scanQr",
+  "/solicitudes": "requests",
+  "/operaciones/inventario": "inventory",
+  "/operaciones/inventario/escanear": "scanQr",
 };
 
 /**

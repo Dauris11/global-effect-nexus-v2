@@ -168,7 +168,7 @@ export function GestionMateriasDocente({
 
       {/* ── 1. La calificación vive en un solo sitio: el revisor ── */}
       <Link
-        href="/portal/profesor/entregas"
+        href="/portal/profesor/por-calificar"
         className="rounded-card flex min-h-11 items-center justify-between gap-3 border border-linea bg-card p-4 shadow-card hover:shadow-elevada"
       >
         <span className="flex items-center gap-2 font-medium text-tinta">
@@ -615,7 +615,7 @@ function ListaPublicacionesMateria({
 
                 {entregasItem.length > 0 && (
                   <Link
-                    href={`/portal/profesor/entregas?tarea=${item.id}`}
+                    href={`/portal/profesor/por-calificar?tarea=${item.id}`}
                     className={variantesBoton({ variant: "outline", size: "sm" })}
                   >
                     {`${t("reviewOpen")} (${entregasItem.length})`}

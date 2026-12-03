@@ -62,32 +62,32 @@ export async function AccionesRapidasExpediente({
   const acciones: { href: string; texto: string; icono: typeof Pencil }[] = [
     ...(puedeEditar
       ? [
-          { href: `/expedientes/${id}?seccion=edit`, texto: t("edit"), icono: Pencil },
-          { href: `/expedientes/${id}?seccion=curriculum`, texto: t("uploadGradua"), icono: FileUp },
+          { href: `/estudiantes/expedientes/${id}?seccion=edit`, texto: t("edit"), icono: Pencil },
+          { href: `/estudiantes/expedientes/${id}?seccion=curriculum`, texto: t("uploadGradua"), icono: FileUp },
         ]
       : []),
     ...(puedeCrearSolicitud
-      ? [{ href: "/administrativo/solicitudes?nuevo=1", texto: t("newRequest"), icono: FilePlus2 }]
+      ? [{ href: "/solicitudes?nuevo=1", texto: t("newRequest"), icono: FilePlus2 }]
       : []),
     ...(puedeVerCatalogo && carreraId
       ? [{ href: `/academico/universidades/carreras/${carreraId}${pensumId ? `?pensum=${pensumId}` : ""}`, texto: t("careerCurriculum"), icono: BookOpen }]
       : []),
     ...(puedeVerAcademico
-      ? [{ href: "/academico/clases-360", texto: t("classes360"), icono: GraduationCap }]
+      ? [{ href: "/academico/global-effect-360", texto: t("classes360"), icono: GraduationCap }]
       : []),
     ...(puedeVerPatrocinadores && patrocinador
       ? [{ href: `/patrocinadores/${patrocinador.id}`, texto: t("sponsor", { name: patrocinador.nombre }), icono: HandCoins }]
       : []),
     ...(puedeEscribirPatrocinadores && !patrocinador
-      ? [{ href: "/patrocinadores/becas", texto: t("assignGrant"), icono: HandCoins }]
+      ? [{ href: "/estudiantes/becas", texto: t("assignGrant"), icono: HandCoins }]
       : []),
     ...(puedeEscribirPatrocinadores && patrocinador
-      ? [{ href: "/patrocinadores/correos", texto: t("letters"), icono: Mail }]
+      ? [{ href: "/patrocinadores/cartas", texto: t("letters"), icono: Mail }]
       : []),
     ...(puedeRegistrarCostos
-      ? [{ href: `/expedientes/${id}?seccion=costs`, texto: t("addCost"), icono: Receipt }]
+      ? [{ href: `/estudiantes/expedientes/${id}?seccion=costs`, texto: t("addCost"), icono: Receipt }]
       : []),
-    ...(puedeVerPlanilla ? [{ href: "/servicios-mensuales", texto: t("monthly"), icono: CalendarCheck }] : []),
+    ...(puedeVerPlanilla ? [{ href: "/operaciones/servicios-mensuales", texto: t("monthly"), icono: CalendarCheck }] : []),
     ...(puedeVerHabitudes ? [{ href: "/habitudes/liceos", texto: t("habitudes"), icono: Sparkles }] : []),
   ];
 

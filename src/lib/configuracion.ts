@@ -20,7 +20,7 @@ export const AJUSTES = [
   { clave: "staff", href: "/configuracion/personal", permiso: "usuarios.administrar" },
   { clave: "permissions", href: "/configuracion/permisos", permiso: "usuarios.administrar", soloMaestro: true },
   { clave: "parameters", href: "/configuracion/parametros", permiso: "usuarios.administrar", roles: ["admin", "owner", "developer"] },
-  { clave: "landing", href: "/configuracion/landing", permiso: "landing.administrar" },
+  { clave: "landing", href: "/configuracion/anuncios", permiso: "landing.administrar" },
   {
     clave: "ia",
     href: "/configuracion/ia",
@@ -28,9 +28,10 @@ export const AJUSTES = [
     algunPermiso: ["ia.administrar", "ia.conocimiento", "contabilidad.configurar", "tecnico.conocimiento"],
     roles: ["owner", "developer"],
   },
+  { clave: "accountingSettings", href: "/configuracion/contabilidad", permiso: "contabilidad.leer" },
   { clave: "activity", href: "/configuracion/actividad", permiso: "tecnico.actividad" },
   { clave: "audit", href: "/configuracion/auditoria", permiso: "tecnico.auditoria" },
-  { clave: "dev", href: "/dev", permiso: "tecnico.dev_panel" },
+  { clave: "dev", href: "/configuracion/herramientas-tecnicas", permiso: "tecnico.dev_panel" },
   { clave: "profile", href: "/configuracion/perfil", permiso: "usuarios.administrar", roles: ROLES },
   { clave: "appearance", href: "/configuracion/apariencia", permiso: "usuarios.administrar", roles: ROLES },
 ] as const satisfies readonly {

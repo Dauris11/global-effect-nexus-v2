@@ -203,7 +203,7 @@ export function FormularioRendicionGasto({
             <span>{t("noApprovedRequest")}</span>
           </p>
           <Link
-            href="/administrativo/solicitudes"
+            href="/solicitudes"
             className="inline-flex min-h-[44px] shrink-0 items-center rounded-control bg-marca-500 px-4 text-sm font-semibold text-white hover:bg-marca-600 active:scale-95"
           >
             {t("createRequestLink")}

@@ -30,7 +30,7 @@ import {
 import type { EstadoApiCorreos as DatosEstadoApi } from "@/server/correos/consultas";
 
 /**
- * Diagnóstico visible de la API de correos (Resend enviar/recibir) en `/patrocinadores/correos`.
+ * Diagnóstico visible de la API de correos (Resend enviar/recibir) en `/patrocinadores/cartas`.
  * Permite saber al instante si la API responde, si el webhook receptor está configurado y
  * qué correos fallaron al recibirse, enviarse o rebotaron, con botón para reintentar.
  */

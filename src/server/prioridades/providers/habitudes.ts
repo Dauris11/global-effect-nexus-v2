@@ -47,14 +47,14 @@ export const proveedorHabitudes: Proveedor = {
     for (const b of borradores) {
       items.push({
         id: `visita_hoy:${b.id}`, tipo: "visita_hoy", titulo: `Terminar la visita a ${b.liceo}`, contexto: "Visita en borrador",
-        modulo: "habitudes", href: "/habitudes/visitas/nueva", venceEn: diaComoFecha(hoy), creadoEn: new Date(b.creado),
+        modulo: "habitudes", href: "/habitudes/visitas/registrar", venceEn: diaComoFecha(hoy), creadoEn: new Date(b.creado),
         responsableId: userId, accion: { label: "Registrar visita", kind: "link" },
       });
     }
     for (const l of sinVisitar) {
       items.push({
         id: `visita_semana:${l.id}`, tipo: "visita_semana", titulo: `Visitar ${l.liceo}`, contexto: "Sin visita esta semana",
-        modulo: "habitudes", href: "/habitudes/visitas/nueva", venceEn: diaComoFecha(l.viernes),
+        modulo: "habitudes", href: "/habitudes/visitas/registrar", venceEn: diaComoFecha(l.viernes),
         responsableId: userId, accion: { label: "Registrar visita", kind: "link" },
       });
     }

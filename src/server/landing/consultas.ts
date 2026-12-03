@@ -5,7 +5,7 @@ import { consultar } from "@/lib/db";
  *
  * La portada ya no lee la base para nada más que los parámetros del comedor: es
  * la puerta del portal y no muestra cifras, eventos ni noticias. Solo sobrevive
- * lo que usa la pantalla de administración de anuncios (`/configuracion/landing`)
+ * lo que usa la pantalla de administración de anuncios (`/configuracion/anuncios`)
  * y la etiqueta de caché que sus acciones invalidan.
  */
 export const TAG_LANDING = "landing";

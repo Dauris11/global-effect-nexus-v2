@@ -23,7 +23,7 @@ import { UUID_RE, frase, texto } from "./util";
  *
  * El chat recibe adjuntos (PDF o foto): el archivo queda unos minutos en `ia_adjunto` y
  * las herramientas lo leen por id. Una carga también se puede preparar con una lista
- * pegada o desde `/academico/universidades/calificaciones`.
+ * pegada o desde `/academico/calificaciones`.
  *
  *  - `leer_documento_adjunto` pasa un adjunto por los lectores OCR del sistema (cédula,
  *    comprobante fiscal), que validan campo por campo; Elly explica qué se identificó y

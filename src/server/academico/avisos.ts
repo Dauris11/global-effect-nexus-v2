@@ -22,7 +22,7 @@ export async function avisarRiesgoAcademico(riesgos: readonly RiesgoAcademico[])
     );
 
     for (const r of riesgos) {
-      const enlace = `/expedientes/${r.estudianteId}`;
+      const enlace = `/estudiantes/expedientes/${r.estudianteId}`;
       const titulo = r.tipo === "periodo" ? "Índice del período por debajo del mínimo" : "Índice acumulado por debajo del mínimo";
       const mensaje = `${r.nombre}: índice ${r.indice.toFixed(2)}, el mínimo es ${r.umbral.toFixed(2)}. Conviene hablar con el estudiante.`;
 

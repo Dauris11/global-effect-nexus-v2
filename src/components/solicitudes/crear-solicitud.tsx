@@ -86,7 +86,7 @@ export function CrearSolicitud({
                       tipoInicial={
                         tipoInicial && esSolicitudDinamica(tipoInicial) ? tipoInicial : undefined
                       }
-                      hrefLista="/administrativo/solicitudes"
+                      hrefLista="/solicitudes"
                       alGuardar={() => setAbierto(false)}
                     />
                   </TabsContent>
@@ -99,7 +99,7 @@ export function CrearSolicitud({
                       tipoInicial={
                         tipoInicial && !esSolicitudDinamica(tipoInicial) ? tipoInicial : undefined
                       }
-                      hrefLista="/administrativo/solicitudes"
+                      hrefLista="/solicitudes"
                       alCrear={() => setAbierto(false)}
                     />
                   </TabsContent>
@@ -110,7 +110,7 @@ export function CrearSolicitud({
                   tipoInicial={
                     tipoInicial && esSolicitudDinamica(tipoInicial) ? tipoInicial : undefined
                   }
-                  hrefLista="/administrativo/solicitudes"
+                  hrefLista="/solicitudes"
                   alGuardar={() => setAbierto(false)}
                 />
               )
@@ -121,7 +121,7 @@ export function CrearSolicitud({
                 estudiantes={estudiantes}
                 minimoFecha={minimoFecha ?? ""}
                 tipoInicial={tipoInicial}
-                hrefLista="/administrativo/solicitudes"
+                hrefLista="/solicitudes"
                 alCrear={() => setAbierto(false)}
               />
             )}

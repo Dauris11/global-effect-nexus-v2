@@ -637,9 +637,9 @@ export async function registrar360Expediente(
     return { estado: "error" };
   }
 
-  revalidatePath("/[locale]/expedientes/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
   revalidatePath("/[locale]/academico/prematricula", "page");
-  revalidatePath("/[locale]/academico/clases-360", "page");
+  revalidatePath("/[locale]/academico/global-effect-360", "page");
 
   return { estado: "ok" };
 }

@@ -59,7 +59,7 @@ export async function InicioDocente({ usuario, lista, locale, mensajes, saludo, 
           description={t("teacher.emptyHint")}
           action={
             <Button asChild variant="secondary">
-              <Link href="/administrativo/solicitudes?nuevo=1">{t("teacher.writeCoordination")}</Link>
+              <Link href="/solicitudes?nuevo=1">{t("teacher.writeCoordination")}</Link>
             </Button>
           }
         />

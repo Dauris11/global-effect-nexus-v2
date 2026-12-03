@@ -291,7 +291,7 @@ export async function moverEntrada(
              SELECT u.id, $2, $3, 'solicitud',
                     CASE WHEN r.nombre = 'estudiante'
                          THEN '/portal/estudiante/solicitudes'
-                         ELSE '/administrativo/solicitudes' END
+                         ELSE '/solicitudes' END
                FROM usuario u
                JOIN rol r ON r.id = u.rol_id
               WHERE u.id = $1 AND u.activo`,
@@ -383,7 +383,7 @@ function refrescar() {
   // El próximo evento sale también en el panel y en la portada pública.
   revalidatePath("/[locale]/bandeja", "page");
   // Una cita movida cambia en la línea de tiempo de su solicitud.
-  revalidatePath("/[locale]/administrativo/solicitudes", "page");
+  revalidatePath("/[locale]/solicitudes", "page");
   revalidatePath("/[locale]/portal/estudiante/solicitudes", "page");
 }
 

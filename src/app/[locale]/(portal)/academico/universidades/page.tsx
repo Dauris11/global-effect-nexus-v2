@@ -80,7 +80,7 @@ export default async function PaginaUniversidades({
           secondaryActions={
             puedeCargarNotas ? (
               <Button asChild variant="outline">
-                <Link href="/academico/universidades/calificaciones">
+                <Link href="/academico/calificaciones">
                   <ScanSearch className="size-4" />
                   {t("upload.open")}
                 </Link>

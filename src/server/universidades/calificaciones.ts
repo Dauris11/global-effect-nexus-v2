@@ -71,8 +71,8 @@ export async function quitarResultado(_p: EstadoCalificaciones, d: FormData): Pr
     datos: { materia: fila.codigo },
   });
 
-  revalidatePath("/[locale]/expedientes/[id]", "page");
-  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
 
   return { estado: "ok" };
 }

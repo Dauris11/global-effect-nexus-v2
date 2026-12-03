@@ -481,7 +481,7 @@ export async function guardarActividad(
          SELECT u.id, $2, $2, 'tarea', $3
            FROM usuario u WHERE u.id = $1 AND u.activo
          RETURNING id`,
-        [responsable, nombre, `/administrativo/proyectos/${proyectoId}`],
+        [responsable, nombre, `/proyectos/tablero/${proyectoId}`],
       );
     }
 
@@ -553,10 +553,10 @@ export async function moverActividad(
 function refrescar() {
   programarDespachoCorreo();
   revalidatePath("/[locale]/bandeja", "page");
-  revalidatePath("/[locale]/administrativo/proyectos", "page");
-  revalidatePath("/[locale]/administrativo/proyectos/[id]", "page");
+  revalidatePath("/[locale]/proyectos/tablero", "page");
+  revalidatePath("/[locale]/proyectos/tablero/[id]", "page");
   revalidatePath("/[locale]/calendario", "page");
-  revalidatePath("/[locale]/calendario/gantt", "page");
+  revalidatePath("/[locale]/proyectos/linea-de-tiempo", "page");
   revalidatePath("/[locale]/dashboard", "page");
 }
 

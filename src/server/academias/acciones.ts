@@ -524,8 +524,8 @@ export async function descargarMaterial(datos: FormData): Promise<void> {
 
 /** Las dos pantallas del módulo comparten datos: se refrescan las dos. */
 function refrescar(): void {
-  revalidatePath("/[locale]/academias/programas", "page");
-  revalidatePath("/[locale]/academias/materiales", "page");
+  revalidatePath("/[locale]/habitudes/programas", "page");
+  revalidatePath("/[locale]/habitudes/materiales", "page");
 }
 
 /** Texto del formulario, recortado y sin espacios de sobra. */

@@ -77,7 +77,7 @@ export function Sidebar({
    * (`/portal/estudiante`) y "Mis solicitudes".
    */
   // Cada entrada responde por su `href` y por las rutas de sus pestañas (`activoEn`): se enciende la que
-  // casa con el prefijo MÁS LARGO (`/calendario/gantt` es «Proyectos», no «Calendario»).
+  // casa con el prefijo MÁS LARGO (`/proyectos/linea-de-tiempo` es «Proyectos», no «Calendario»).
   const hrefActivo =
     areas
       .flatMap(itemsDeArea)

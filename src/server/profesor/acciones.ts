@@ -545,7 +545,7 @@ export async function borrarAsignacion360(
 
 function refrescar() {
   programarDespachoCorreo();
-  revalidatePath("/[locale]/academico/clases-360", "page");
+  revalidatePath("/[locale]/academico/global-effect-360", "page");
   revalidatePath("/[locale]/portal/profesor", "page");
   revalidatePath("/[locale]/portal/profesor/materias", "page");
   revalidatePath("/[locale]/portal/estudiante/clases", "page");

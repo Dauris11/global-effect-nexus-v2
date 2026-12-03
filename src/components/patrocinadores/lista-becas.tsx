@@ -65,7 +65,7 @@ export function ListaBecas({
         description={t("grants.emptyHint")}
         action={
           <Button asChild variant="outline">
-            <Link href="/expedientes">{tl("becas.irExpedientes")}</Link>
+            <Link href="/estudiantes/expedientes">{tl("becas.irExpedientes")}</Link>
           </Button>
         }
       />
@@ -132,7 +132,7 @@ export function ListaBecas({
                 </td>
                 <CeldaAcciones>
                   <Button asChild size="sm" variant="secondary">
-                    <Link href={`/expedientes/${fila.estudiante_id}`}>{ta("menu.row.view")}</Link>
+                    <Link href={`/estudiantes/expedientes/${fila.estudiante_id}`}>{ta("menu.row.view")}</Link>
                   </Button>
                   {puedeVincular && (
                     <MenuMasAcciones
@@ -209,7 +209,7 @@ export function ListaBecas({
 
               <footer className="flex flex-wrap justify-end gap-2 border-t border-linea px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <Button asChild variant="outline">
-                  <Link href={`/expedientes/${detalle.estudiante_id}`}>
+                  <Link href={`/estudiantes/expedientes/${detalle.estudiante_id}`}>
                     <Eye className="size-4" />
                     {tl("becas.verExpediente")}
                   </Link>

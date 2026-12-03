@@ -59,7 +59,7 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
             )}
             {usuarioTienePermiso(usuario, "academico.leer") && (
               <Button asChild variant="outline" size="sm">
-                <Link href="/academico/universidades/calificaciones">
+                <Link href="/academico/calificaciones">
                   <BookOpen className="size-4" />
                   {t("gradesLink")}
                 </Link>
@@ -67,7 +67,7 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
             )}
             {usuarioTienePermiso(usuario, "expedientes.leer") && (
               <Button asChild variant="outline" size="sm">
-                <Link href="/expedientes">
+                <Link href="/estudiantes/expedientes">
                   <Users className="size-4" />
                   {t("recordsLink")}
                 </Link>

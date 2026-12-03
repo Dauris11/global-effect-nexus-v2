@@ -122,7 +122,7 @@ export async function asignarEstudianteCarga(_p: EstadoCarga, d: FormData): Prom
 
   if (r !== "ok") return { estado: r === "no_encontrada" ? "no_encontrado" : "estudiante_de_otra_universidad" };
 
-  revalidatePath("/[locale]/academico/universidades/calificaciones/[id]", "page");
+  revalidatePath("/[locale]/academico/calificaciones/[id]", "page");
 
   return { estado: "ok", cargaId };
 }
@@ -141,9 +141,9 @@ export async function confirmarCargaCalificaciones(_p: EstadoCarga, d: FormData)
 
   if (r.estado !== "ok") return { estado: r.estado === "no_encontrada" ? "no_encontrado" : "error" };
 
-  revalidatePath("/[locale]/academico/universidades/calificaciones/[id]", "page");
-  revalidatePath("/[locale]/expedientes/[id]", "page");
-  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/academico/calificaciones/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
 
   return { estado: "ok", cargaId, escritas: r.notasEscritas, estudiantes: r.estudiantesEscritos, omitidos: r.estudiantesOmitidos, sinEstudiante: r.filasSinEstudiante, alertas: r.alertas };
 }
@@ -163,7 +163,7 @@ export async function descartarCargaCalificaciones(_p: EstadoCarga, d: FormData)
 
   await registrar({ usuarioId: usuario.id, accion: "calificaciones.carga_descartada", entidad: "carga_calificaciones", entidadId: cargaId, datos: {} });
 
-  revalidatePath("/[locale]/academico/universidades/calificaciones", "layout");
+  revalidatePath("/[locale]/academico/calificaciones", "layout");
 
   return { estado: "ok" };
 }

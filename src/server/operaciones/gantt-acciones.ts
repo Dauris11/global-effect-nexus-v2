@@ -29,7 +29,7 @@ export async function actualizarFechasTareaGantt(datos: {
     [datos.fechaInicio, datos.fechaFin, datos.progreso ?? null, datos.tareaId],
   );
 
-  revalidatePath("/administrativo/proyectos");
+  revalidatePath("/proyectos/tablero");
   return { ok: true };
 }
 
@@ -59,7 +59,7 @@ export async function agregarDependenciaTarea(datos: {
     return { ok: false, error: "No se pudo registrar la dependencia" };
   }
 
-  revalidatePath("/administrativo/proyectos");
+  revalidatePath("/proyectos/tablero");
   return { ok: true };
 }
 
@@ -78,7 +78,7 @@ export async function eliminarDependenciaTarea(
     [tareaOrigenId, tareaDestinoId],
   );
 
-  revalidatePath("/administrativo/proyectos");
+  revalidatePath("/proyectos/tablero");
   return { ok: true };
 }
 
@@ -103,6 +103,6 @@ export async function crearFaseProyecto(datos: {
     [datos.proyectoId, datos.nombre.trim(), datos.orden ?? null],
   );
 
-  revalidatePath("/administrativo/proyectos");
+  revalidatePath("/proyectos/tablero");
   return { ok: true, faseId: fila?.id };
 }

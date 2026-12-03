@@ -64,6 +64,13 @@ módulo) — esto es solo la cola de pendientes concretos.
   - **Tipos de nómina:** configuración persistente de `Normal` (activo + frecuencia mensual/quincenal) y `Pascual` (activo + mes de pago + día límite de pago) vía `guardarTiposNominaAction`.
   - Los códigos de transacción contables (`NOM_*`) permanecen en Configuración de contabilidad (no se duplican aquí).
 
+## URLs alineadas con el nombre de su módulo (3 dic 2026)
+
+- [x] **Cada URL lleva el nombre de su módulo y submódulo** (lo empezó Antigravity y quedó a medias por cuota; se terminó aquí): `/estudiantes/{expedientes,en-riesgo,becas}`, `/academico/{calificaciones,global-effect-360}`, `/patrocinadores/{lista,cartas}`, `/solicitudes`, `/proyectos/{tablero,linea-de-tiempo,mis-tareas}`, `/operaciones/{inventario,servicios-mensuales,comida,transporte,rendiciones}`, `/habitudes/{programas,materiales,hub,visitas/registrar}`, `/contabilidad/{estados-financieros,registro-de-actividad}`, `/calendario/reuniones`, `/configuracion/{anuncios,contabilidad,herramientas-tecnicas}`, `/portal/profesor/por-calificar`, `/portal/chofer/gastos`.
+- [x] **Registro de actividad general y costo por estudiante viven en Reportes** (`/reportes/registro-de-actividad`, `/reportes/costo-por-estudiante`), no en Operaciones ni en Contabilidad; pestaña movida en [`nav-modulos.ts`](../../src/lib/nav-modulos.ts).
+- [x] Enlaces internos, `revalidatePath`, notificaciones y rutas de Elly AI reescritos (≈290 referencias); las rutas viejas redirigen con 308 desde [`next.config.mjs`](../../next.config.mjs).
+- [ ] Rutas que Elly AI todavía sugiere hacia inicios retirados (`/bandeja`, `/portal/contabilidad`) en [`asistente-global.ts`](../../src/server/ia/asistente-global.ts): redirigen a `/inicio`, pero conviene apuntarlas a su pantalla real.
+
 ## Rediseño de Habitudes: Programas, Materiales y Hub (2 dic 2026)
 
 - [x] **Programas (`/academias/programas`):** migración completa a [`GestionProgramas`](../../src/components/academias/gestion-programas.tsx) y [`programas/page.tsx`](../../src/app/%5Blocale%5D/%28portal%29/academias/programas/page.tsx) con `PageContainer`, `PageHeader` (acción única `Nuevo programa` + enlaces rápidos a Materiales y Hub), `FilterBar` en vivo sin botón Aplicar (chips de estado con conteos y filtro por tipo), tarjetas limpias con `StatusBadge` + `MenuMasAcciones`, `EmptyState` y formulario en `SidePanelForm` (opcionales plegados en *Más detalles*).

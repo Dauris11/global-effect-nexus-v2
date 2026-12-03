@@ -356,7 +356,7 @@ export function EscanearQrActivo() {
 
             <div className="flex items-center gap-2">
               <Link
-                href={`/administrativo/inventario/${activoEncontrado.id}`}
+                href={`/operaciones/inventario/${activoEncontrado.id}`}
                 className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-linea py-2 text-xs font-semibold text-tinta transition-colors hover:bg-muted"
               >
                 <span>{t("verFichaCompleta")}</span>

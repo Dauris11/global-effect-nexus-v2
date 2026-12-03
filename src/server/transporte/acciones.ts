@@ -34,7 +34,7 @@ const TIPOS_INCIDENCIA: readonly TipoIncidenciaTransporte[] = [
 function refrescarTransporte() {
   revalidatePath("/portal/chofer");
   revalidatePath("/portal/estudiante/transporte");
-  revalidatePath("/administrativo/transporte");
+  revalidatePath("/operaciones/transporte");
   revalidatePath("/transporte");
 }
 
@@ -662,7 +662,7 @@ export async function cargarPasajerosHorario(
 
 /**
  * Habilita o pausa un turno oficial del transporte institucional
- * (`/administrativo/transporte`, requiere permiso `transporte.gestionar`).
+ * (`/operaciones/transporte`, requiere permiso `transporte.gestionar`).
  */
 export async function alternarHorarioTransporte(
   horarioId: string,

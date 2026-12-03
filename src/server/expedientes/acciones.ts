@@ -411,8 +411,8 @@ export async function actualizarExpediente(
     entidadId: id,
   });
 
-  revalidatePath("/[locale]/expedientes", "page");
-  revalidatePath("/[locale]/expedientes/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
 
   return { estado: "ok" };
 }
@@ -675,7 +675,7 @@ export async function crearExpediente(
     datos: { nombre, estado },
   });
 
-  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
   revalidatePath("/[locale]/dashboard", "page");
 
   // El alta rápida desde la lista se queda en la lista: avisa con un toast y resalta la fila,
@@ -684,7 +684,7 @@ export async function crearExpediente(
 
   // A la ficha recién creada. `redirigir` lanza, así que nada de lo de abajo
   // se ejecuta —y no hay nada.
-  redirigir(`/expedientes/${creado.id}`, await getLocale());
+  redirigir(`/estudiantes/expedientes/${creado.id}`, await getLocale());
 }
 
 /** Las cinco categorías que se avisan cuando el expediente tiene historial o costos. */
@@ -864,10 +864,10 @@ export async function eliminarExpediente(
     datos: { nombre: fila.nombre },
   });
 
-  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
   revalidatePath("/[locale]/configuracion/personal", "page");
 
-  redirigir("/expedientes", await getLocale());
+  redirigir("/estudiantes/expedientes", await getLocale());
 }
 
 type ClienteSql = { query: (texto: string, valores?: unknown[]) => Promise<{ rows: Record<string, unknown>[]; rowCount: number | null }> };
@@ -926,7 +926,7 @@ async function avisarPatrocinioVigente(estudianteId: string, nombre: string, nue
         titulo: "Estudiante fuera del programa con beca vigente",
         mensaje: `${nombre} pasó a «${nuevo}» y todavía tiene la beca de ${beca.map((b) => b.patrocinador).join(", ")}. Revisa si hay que terminarla.`,
         tipo: "alerta",
-        enlace: `/expedientes/${estudianteId}?seccion=followUp`,
+        enlace: `/estudiantes/expedientes/${estudianteId}?seccion=followUp`,
       });
     }
   } catch (error) {
@@ -1129,7 +1129,7 @@ export async function vincularCuenta(
     return { estado: "error" };
   }
 
-  revalidatePath("/[locale]/expedientes/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
 
   return { estado: "ok" };
 }
@@ -1206,8 +1206,8 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
   }
 
   await registrar({ usuarioId: usuario.id, accion: "expediente.situacion_cambiada", entidad: "estudiante", entidadId: id, datos: { nuevo, fecha } });
-  revalidatePath("/[locale]/expedientes/[id]", "page");
-  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
 
   return { estado: "ok" };
 }
@@ -1315,8 +1315,8 @@ export async function validarPostuladoAdminAction(
     return { estado: "error" };
   }
 
-  revalidatePath("/[locale]/expedientes/[id]", "page");
-  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
   revalidatePath("/[locale]/habitudes/reclutamiento", "page");
 
   return { estado: "ok" };
@@ -1416,8 +1416,8 @@ export async function activarDesdeAcademiaAction(
     return { estado: "error" };
   }
 
-  revalidatePath("/[locale]/expedientes/[id]", "page");
-  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
   revalidatePath("/[locale]/habitudes/reclutamiento", "page");
 
   return { estado: "ok" };
@@ -1514,7 +1514,7 @@ export async function crearCuentaEInvitar(_previo: EstadoInvitacion, datos: Form
     return { estado: "error" };
   }
 
-  revalidatePath("/[locale]/expedientes/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
 
   return { estado: "ok", correo };
 }

@@ -60,7 +60,7 @@ export type EstadoRecordLiceo = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAXIMO_FOTOS = 4;
-const RUTA_PAGINA = "/[locale]/expedientes/[id]";
+const RUTA_PAGINA = "/[locale]/estudiantes/expedientes/[id]";
 
 async function usuarioConPermiso() {
   const usuario = await requerirUsuario();
@@ -255,7 +255,7 @@ export async function confirmarRecordLiceo(_p: EstadoRecordLiceo, d: FormData): 
   }
 
   revalidatePath(RUTA_PAGINA, "page");
-  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
 
   return { estado: "ok", promedioGlobal: promedios.global, promedioAnual: promedios.anual, totalNotas: promedios.totalNotas };
 }
@@ -342,7 +342,7 @@ export async function quitarRecordLiceo(_p: EstadoRecordLiceo, d: FormData): Pro
   });
 
   revalidatePath(RUTA_PAGINA, "page");
-  revalidatePath("/[locale]/expedientes", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
 
   return { estado: "ok" };
 }

@@ -133,7 +133,7 @@ export type PromedioAgrupado = {
  *
  * Topado a 12 materias: por encima de eso las barras horizontales dejan de
  * caber en pantalla y el informe se convierte en una lista larga que ya está
- * en `/academico/clases-360`.
+ * en `/academico/global-effect-360`.
  */
 export async function promedioPorMateria360(
   periodoId?: string | null,

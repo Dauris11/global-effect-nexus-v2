@@ -191,7 +191,7 @@ function Tarjeta({
     <div className="group space-y-2.5 rounded-card border border-linea bg-card p-3 shadow-card transition-shadow hover:shadow-elevada hover:border-linea-fuerte">
       <div className="flex items-start gap-1.5">
         <Link
-          href={`/administrativo/proyectos/${proyecto.id}`}
+          href={`/proyectos/tablero/${proyecto.id}`}
           className="min-w-0 flex-1 text-sm font-semibold text-tinta hover:text-marca-600"
         >
           {proyecto.nombre}

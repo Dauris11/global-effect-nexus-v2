@@ -13,7 +13,7 @@ export type ResultadoCatalogo =
 
 function refrescarCatalogos() {
   revalidatePath("/[locale]/configuracion/parametros", "page");
-  revalidatePath("/[locale]/administrativo/solicitudes", "page");
+  revalidatePath("/[locale]/solicitudes", "page");
   revalidatePath("/[locale]/portal/estudiante/solicitudes", "page");
   revalidatePath("/[locale]/contabilidad/pasaje", "page");
 }

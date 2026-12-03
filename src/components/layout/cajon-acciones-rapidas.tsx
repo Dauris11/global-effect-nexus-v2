@@ -90,13 +90,13 @@ export function CajonAccionesRapidas({
   }[] = [
     {
       clave: "scan",
-      href: "/administrativo/inventario/escanear",
+      href: "/operaciones/inventario/escanear",
       icono: Camera,
       permiso: "inventario.auditar",
     },
     {
       clave: "expense",
-      href: "/administrativo/rendiciones",
+      href: "/operaciones/rendiciones",
       icono: Receipt,
       permiso: "rendicion.enviar",
     },
@@ -108,13 +108,13 @@ export function CajonAccionesRapidas({
     },
     {
       clave: "meeting",
-      href: "/reuniones?agendar=true",
+      href: "/calendario/reuniones?agendar=true",
       icono: Users,
       permiso: "reuniones.agendar",
     },
     {
       clave: "inventory",
-      href: "/administrativo/inventario",
+      href: "/operaciones/inventario",
       icono: Package,
       permiso: "inventario.leer",
     },

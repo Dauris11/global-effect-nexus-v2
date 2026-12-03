@@ -135,7 +135,7 @@ export async function ejecutarCierreAnual(
     );
 
     revalidatePath("/[locale]/(portal)/contabilidad/cierre", "page");
-    revalidatePath("/[locale]/(portal)/contabilidad/reportes", "page");
+    revalidatePath("/[locale]/(portal)/contabilidad/estados-financieros", "page");
 
     return {
       cierreId: crRows[0].id,

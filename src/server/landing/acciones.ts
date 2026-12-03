@@ -342,7 +342,7 @@ function anotar(
  */
 function refrescar() {
   updateTag(TAG_LANDING);
-  revalidatePath("/[locale]/configuracion/landing", "page");
+  revalidatePath("/[locale]/configuracion/anuncios", "page");
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

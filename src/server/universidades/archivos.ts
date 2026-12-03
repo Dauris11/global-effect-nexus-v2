@@ -182,7 +182,7 @@ export async function subirArchivoAcademico(_p: EstadoArchivo, d: FormData): Pro
   // Un gradua nuevo puede dejar al estudiante bajo el mínimo de su universidad: se avisa a administración.
   if (destino === "estudiante" && lectura) await avisarRiesgoDeEstudiantes([id]);
 
-  revalidatePath("/[locale]/expedientes/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
   revalidatePath("/[locale]/academico/universidades", "layout");
 
   return {
@@ -228,7 +228,7 @@ export async function quitarArchivoAcademico(_p: EstadoArchivo, d: FormData): Pr
     datos: { tipo: fila.tipo },
   });
 
-  revalidatePath("/[locale]/expedientes/[id]", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
   revalidatePath("/[locale]/academico/universidades", "layout");
 
   return { estado: "ok" };

@@ -11,7 +11,7 @@ const PRIVADAS = [
   "/login",
   "/recuperar",
   "/inicio",
-  "/expedientes",
+  "/estudiantes/expedientes",
   "/academico",
   "/patrocinadores",
   "/administrativo",
@@ -23,7 +23,7 @@ const PRIVADAS = [
   "/configuracion",
   "/perfil",
   "/portal",
-  "/dev",
+  "/configuracion/herramientas-tecnicas",
   "/api",
 ];
 

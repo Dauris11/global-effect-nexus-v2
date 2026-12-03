@@ -193,7 +193,7 @@ export function GestionClases360({
 
       {/* ── 1. La calificación vive en un solo sitio: el revisor ── */}
       <Link
-        href="/portal/profesor/entregas"
+        href="/portal/profesor/por-calificar"
         className="rounded-card flex min-h-11 items-center justify-between gap-3 border border-linea bg-card p-4 shadow-card hover:shadow-elevada"
       >
         <span className="flex items-center gap-2 font-medium text-tinta">
@@ -700,7 +700,7 @@ function ListaAsignacionesClase360({
                 <div className="flex shrink-0 items-center gap-1.5">
                   {evaluable && entregasDeTarea.length > 0 && (
                     <Link
-                      href={`/portal/profesor/entregas?tarea=${fila.id}`}
+                      href={`/portal/profesor/por-calificar?tarea=${fila.id}`}
                       className="inline-flex h-7 items-center gap-1 px-2 text-xs font-medium text-marca-600 hover:underline"
                     >
                       <GraduationCap className="size-3.5" />

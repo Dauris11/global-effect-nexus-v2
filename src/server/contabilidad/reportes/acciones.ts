@@ -39,7 +39,7 @@ export async function guardarSnapshotFinanciero(input: GuardarSnapshotInput): Pr
       ],
     );
 
-    revalidatePath("/[locale]/(portal)/contabilidad/reportes", "page");
+    revalidatePath("/[locale]/(portal)/contabilidad/estados-financieros", "page");
     return { id: rows[0].id };
   });
 }

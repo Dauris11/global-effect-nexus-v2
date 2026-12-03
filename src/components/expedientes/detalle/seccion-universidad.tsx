@@ -186,7 +186,7 @@ export function SeccionUniversidad({
                 label={graduado ? t("v2.graduation.graduated") : t("v2.graduation.notYet")}
               />
               {puedeEditar && (
-                <Link href={`/expedientes/${estudianteId}?editar=1`} className="inline-flex items-center gap-1 hover:underline">
+                <Link href={`/estudiantes/expedientes/${estudianteId}?editar=1`} className="inline-flex items-center gap-1 hover:underline">
                   <Pencil className="size-3.5" aria-hidden />
                   {tc("link.edit")}
                 </Link>

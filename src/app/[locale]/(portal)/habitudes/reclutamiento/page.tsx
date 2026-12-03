@@ -53,7 +53,7 @@ export default async function PaginaReclutamientoHabitudes({
         subtitle={datos.esDirector ? t("subtitleDirector") : t("subtitleTeacher")}
         secondaryActions={
           <div className="flex flex-wrap items-center gap-2">
-            <Link href="/habitudes/visitas/nueva" className={variantesBoton({ variant: "outline", size: "sm" })}>
+            <Link href="/habitudes/visitas/registrar" className={variantesBoton({ variant: "outline", size: "sm" })}>
               <Camera className="size-4" aria-hidden />
               {th("tabLogVisitShort")}
             </Link>

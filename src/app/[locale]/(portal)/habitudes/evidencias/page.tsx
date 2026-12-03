@@ -43,7 +43,7 @@ export default async function PaginaEvidenciasHabitudes({
         secondaryActions={
           <div className="flex flex-wrap items-center gap-2">
             {usuarioTienePermiso(usuario, "habitudes.evidencias.subir") && (
-              <Link href="/habitudes/visitas/nueva" className={variantesBoton({ variant: "outline", size: "sm" })}>
+              <Link href="/habitudes/visitas/registrar" className={variantesBoton({ variant: "outline", size: "sm" })}>
                 <Camera className="size-4" aria-hidden />
                 {t("tabLogVisitShort")}
               </Link>
