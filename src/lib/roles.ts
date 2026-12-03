@@ -87,7 +87,8 @@ export const ROL_FUERA_DEL_EQUIPO: Rol = "developer";
 /** Roles que `actor` puede ofrecer al crear o cambiar una cuenta. */
 export function rolesAsignablesPor(actorRolReal: Rol | string | undefined): readonly Rol[] {
   return ROLES_ASIGNABLES.filter((rol) => {
-    if (rol === "developer") return actorRolReal === "developer";
+    // Owner también (dic 2026): si solo un developer pudiera dar el rol, nadie podría crear el primero.
+    if (rol === "developer") return actorRolReal === "developer" || actorRolReal === "owner";
     if (rol === "owner") return actorRolReal === "owner" || actorRolReal === "developer";
     return true;
   });
@@ -105,8 +106,9 @@ export type CambioDeCuenta =
 /**
  * Reglas de asignación de roles (pura: la acción del servidor le pasa los datos y ella decide).
  *
- *   · Solo un developer toca a un developer: darle el rol, quitárselo, desactivarlo o reiniciarle el acceso (si no,
- *     un owner podría apoderarse de esa cuenta).
+ *   · Solo un developer o un owner tocan a un developer: darle el rol, quitárselo, desactivarlo o reiniciarle el
+ *     acceso. Antes era solo developer, pero sin ningún developer en la base nadie podía crear el primero; los
+ *     owners son los dueños y la Fundación decidió (dic 2026) que ellos también lo asignen.
  *   · Solo owner o developer dan el rol owner.
  *   · Siempre queda al menos un owner ACTIVO: quitarle el rol, desactivar o borrar al último se rechaza.
  *
@@ -122,8 +124,10 @@ export function validarCambioDeCuenta(datos: {
   const { actorRol, objetivoRol, objetivoActivo, cambio, propietariosActivos } = datos;
   const nuevoRol = cambio.tipo === "rol" ? cambio.nuevoRol : null;
 
-  if (objetivoRol === "developer" && actorRol !== "developer") return "solo_developer";
-  if (nuevoRol === "developer" && actorRol !== "developer") return "solo_developer";
+  const tocaDeveloper = actorRol === "developer" || actorRol === "owner";
+
+  if (objetivoRol === "developer" && !tocaDeveloper) return "solo_developer";
+  if (nuevoRol === "developer" && !tocaDeveloper) return "solo_developer";
 
   if (nuevoRol === "owner" && objetivoRol !== "owner" && actorRol !== "owner" && actorRol !== "developer") {
     return "solo_owner";

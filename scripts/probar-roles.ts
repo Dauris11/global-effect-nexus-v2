@@ -77,16 +77,19 @@ test("una excepción personal no da un permiso técnico a un admin", () => {
 // ── Reglas de asignación ────────────────────────────────────────────────────────────────────────
 const base = { objetivoActivo: true, propietariosActivos: 2 };
 
-test("solo un developer asigna o quita el rol developer", () => {
-  assert.equal(validarCambioDeCuenta({ ...base, actorRol: "owner", objetivoRol: "admin", cambio: { tipo: "rol", nuevoRol: "developer" } }), "solo_developer");
-  assert.equal(validarCambioDeCuenta({ ...base, actorRol: "owner", objetivoRol: "developer", cambio: { tipo: "rol", nuevoRol: "admin" } }), "solo_developer");
+test("solo un owner o un developer asignan o quitan el rol developer", () => {
+  assert.equal(validarCambioDeCuenta({ ...base, actorRol: "owner", objetivoRol: "admin", cambio: { tipo: "rol", nuevoRol: "developer" } }), null);
+  assert.equal(validarCambioDeCuenta({ ...base, actorRol: "owner", objetivoRol: "developer", cambio: { tipo: "rol", nuevoRol: "admin" } }), null);
+  assert.equal(validarCambioDeCuenta({ ...base, actorRol: "admin", objetivoRol: "docente", cambio: { tipo: "rol", nuevoRol: "developer" } }), "solo_developer");
+  assert.equal(validarCambioDeCuenta({ ...base, actorRol: "admin", objetivoRol: "developer", cambio: { tipo: "rol", nuevoRol: "admin" } }), "solo_developer");
   assert.equal(validarCambioDeCuenta({ ...base, actorRol: "developer", objetivoRol: "admin", cambio: { tipo: "rol", nuevoRol: "developer" } }), null);
   assert.equal(validarCambioDeCuenta({ ...base, actorRol: "developer", objetivoRol: "developer", cambio: { tipo: "rol", nuevoRol: "admin" } }), null);
 });
 
-test("a una cuenta developer solo la toca un developer (desactivar, reiniciar acceso)", () => {
+test("a una cuenta developer solo la tocan owner o developer (desactivar, reiniciar acceso)", () => {
   for (const tipo of ["desactivar", "reiniciar_acceso", "activar", "borrar"] as const) {
-    assert.equal(validarCambioDeCuenta({ ...base, actorRol: "owner", objetivoRol: "developer", cambio: { tipo } }), "solo_developer", tipo);
+    assert.equal(validarCambioDeCuenta({ ...base, actorRol: "admin", objetivoRol: "developer", cambio: { tipo } }), "solo_developer", tipo);
+    assert.equal(validarCambioDeCuenta({ ...base, actorRol: "owner", objetivoRol: "developer", cambio: { tipo } }), null, tipo);
     assert.equal(validarCambioDeCuenta({ ...base, actorRol: "developer", objetivoRol: "developer", cambio: { tipo } }), null, tipo);
   }
 });
@@ -111,7 +114,8 @@ test("siempre queda al menos un owner activo", () => {
 });
 
 test("roles asignables por actor", () => {
-  assert.ok(!rolesAsignablesPor("owner").includes("developer"));
+  assert.ok(rolesAsignablesPor("owner").includes("developer"));
+  assert.ok(!rolesAsignablesPor("admin").includes("developer"));
   assert.ok(rolesAsignablesPor("owner").includes("owner"));
   assert.ok(rolesAsignablesPor("developer").includes("developer"));
   assert.ok(!rolesAsignablesPor("admin").includes("owner"));

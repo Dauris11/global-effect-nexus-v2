@@ -1211,7 +1211,7 @@
     "fieldEmailPlaceholder": "nombre.apellido@globaleffect.org",
     "fieldEmailHint": "Se muestra el correo completo; también se enviará la bienvenida a esta dirección.",
     "cannotSelf": "No puedes cambiar tu propia cuenta.",
-    "errDeveloperOnly": "Solo un desarrollador puede asignar, quitar o modificar el rol de desarrollador.",
+    "errDeveloperOnly": "Solo un owner o un developer puede asignar o modificar una cuenta developer.",
     "errOwnerOnly": "Solo un propietario o un desarrollador puede asignar el rol de propietario.",
     "errLastOwner": "Debe quedar al menos un propietario activo: no se puede quitar, desactivar ni borrar al último.",
     "cannotEnter": "Sin acceso",

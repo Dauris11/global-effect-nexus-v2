@@ -67,7 +67,7 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     se controlan por permiso (`docencia.impartir`), no por `rol ===`.
     Lo TÉCNICO (`tecnico.ia|conocimiento|actividad|auditoria|parametros|dev_panel`, migración `0144`) es solo del
     `developer`: `usuarioTienePermiso` se lo niega a todo otro rol, owner incluido. Etiquetas, colores y «Ver como» de
-    los roles salen de `src/lib/roles.ts`; las reglas de asignación (solo developer toca developer, siempre un owner
+    los roles salen de `src/lib/roles.ts`; las reglas de asignación (solo owner o developer tocan developer, siempre un owner
     activo) de `validarCambioDeCuenta`.
 11. **Git:** todo se commitea y se sube directo a `main`, sin ramas ni PR. Antes
     de empujar, `git pull --rebase origin main` (hay más de una persona
