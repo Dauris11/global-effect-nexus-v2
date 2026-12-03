@@ -1299,7 +1299,7 @@ export async function validarPostuladoAdminAction(
             : `Postulación rechazada: ${res.nombre}`,
         mensaje: motivo || `${usuario.nombre} validó el expediente en Administración.`,
         tipo: decision === "validar" ? "aviso" : "alerta",
-        enlace: "/habitudes/reclutamiento",
+        enlace: `/habitudes/visitas/reclutamiento/${id}`,
       });
     }
 
@@ -1317,7 +1317,7 @@ export async function validarPostuladoAdminAction(
 
   revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
   revalidatePath("/[locale]/estudiantes/expedientes", "page");
-  revalidatePath("/[locale]/habitudes/reclutamiento", "page");
+  revalidatePath("/[locale]/habitudes/visitas/reclutamiento", "page");
 
   return { estado: "ok" };
 }
@@ -1418,7 +1418,7 @@ export async function activarDesdeAcademiaAction(
 
   revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
   revalidatePath("/[locale]/estudiantes/expedientes", "page");
-  revalidatePath("/[locale]/habitudes/reclutamiento", "page");
+  revalidatePath("/[locale]/habitudes/visitas/reclutamiento", "page");
 
   return { estado: "ok" };
 }

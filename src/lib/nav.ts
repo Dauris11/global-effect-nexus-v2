@@ -797,7 +797,7 @@ const ENTRADAS_HABITUDES: ItemNav[] = [
   },
   {
     etiqueta: "recruitment",
-    href: "/habitudes/reclutamiento",
+    href: "/habitudes/visitas/reclutamiento",
     icono: UserPlus,
     permiso: "expedientes.postular",
   },

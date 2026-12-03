@@ -1,0 +1,143 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { CalendarDays, Camera, Info, Pencil, School } from "lucide-react";
+import { NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
+
+import { AvatarPersona, PersonaConFoto } from "@/components/app/avatar-persona";
+import { PageContainer } from "@/components/app/page-container";
+import { PageHeader } from "@/components/app/page-header";
+import { StatusBadge } from "@/components/app/status-badge";
+import { IndicadorCompletitud } from "@/components/habitudes/reclutamiento/completitud";
+import { BotonImprimir, DecisionReclutado } from "@/components/habitudes/reclutamiento/decision-reclutado";
+import { ResumenFicha } from "@/components/habitudes/reclutamiento/resumen-ficha";
+import { variantesBoton } from "@/components/ui/button-variantes";
+import { Link } from "@/i18n/navigation";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { requerirPermiso } from "@/lib/auth";
+import { completitud, ETIQUETA_CAMPO } from "@/lib/reclutamiento";
+import { candidatoReclutamiento } from "@/server/habitudes/reclutamiento";
+
+const RUTA = "/habitudes/visitas/reclutamiento";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "habitudes.recruitment" });
+
+  return { title: t("viewBtn") };
+}
+
+/**
+ * La ficha del reclutado, armada como el expediente, para que el director vea TODO de un
+ * vistazo antes de mandarlo a entrevista: encabezado con foto, liceo, estado y completitud;
+ * lo que falta arriba; las secciones; y la decisión. Se imprime limpia para la entrevista.
+ */
+export default async function PaginaFichaReclutado({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale, id } = await params;
+
+  await requerirPermiso("expedientes.postular");
+  const [t, { candidato: c, esDirector }, mensajes] = await Promise.all([
+    getTranslations({ locale, namespace: "habitudes.recruitment" }),
+    candidatoReclutamiento(id),
+    mensajesCliente(["habitudes", "records", "appUi"]),
+  ]);
+
+  if (!c) notFound();
+  const { faltan } = completitud(c.ficha);
+  const editable = c.estado === "reclutado" || (esDirector && c.estado === "postulado");
+
+  return (
+    <PageContainer className="max-w-4xl space-y-6">
+      <PageHeader
+        title={c.nombre}
+        breadcrumb={[{ etiqueta: t("breadcrumb"), href: RUTA }, { etiqueta: c.nombre }]}
+        secondaryActions={
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <BotonImprimirCliente mensajes={mensajes} />
+            {editable && (
+              <Link href={`${RUTA}/${c.id}/editar`} className={variantesBoton({ variant: "outline", size: "sm" })}>
+                <Pencil aria-hidden />
+                {t("editBtn")}
+              </Link>
+            )}
+          </div>
+        }
+      />
+
+      <section className="rounded-card border border-linea bg-card p-4 shadow-card sm:p-6 print:shadow-none">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <AvatarPersona nombre={c.nombre} url={c.foto} tamano="lg" className="size-16" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge status={c.estado} />
+              <IndicadorCompletitud llenos={c.llenos} total={c.total} />
+            </div>
+            <div className="text-meta flex flex-wrap items-center gap-x-4 gap-y-1.5 text-tinta-2">
+              {c.liceo_nombre && (
+                <span className="inline-flex items-center gap-1.5">
+                  <School aria-hidden className="size-4" />
+                  {c.grado ? `${c.liceo_nombre} · ${t("gradeSection", { grade: c.grado, section: c.seccion ?? "A" })}` : c.liceo_nombre}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays aria-hidden className="size-4" />
+                {t("recruitedOn", { date: c.creado })}
+              </span>
+              {c.visita_fecha && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Camera aria-hidden className="size-4" />
+                  {t("fromVisit", { date: c.visita_fecha })}
+                </span>
+              )}
+            </div>
+            {c.reclutado_por_nombre && (
+              <PersonaConFoto nombre={c.reclutado_por_nombre} url={c.reclutador_foto} tamano="sm" secundario={t("recruiterRole")} />
+            )}
+          </div>
+        </div>
+
+        {(c.filtro_por_nombre || c.validado_por_nombre || (c.motivo_decision && c.estado !== "reclutado")) && (
+          <dl className="text-meta mt-4 grid gap-2 border-t border-linea pt-3 sm:grid-cols-2">
+            {c.filtro_por_nombre && c.filtro_en && <div><dt className="sr-only">{t("decisionTitle")}</dt><dd>{t("filteredBy", { name: c.filtro_por_nombre, date: c.filtro_en })}</dd></div>}
+            {c.validado_por_nombre && c.validado_en && <div><dt className="sr-only">{t("decisionTitle")}</dt><dd>{t("validatedBy", { name: c.validado_por_nombre, date: c.validado_en })}</dd></div>}
+            {c.motivo_decision && c.estado !== "reclutado" && (
+              <div className="sm:col-span-2">
+                <dt className="font-semibold text-tinta">{t("decisionReason")}</dt>
+                <dd className="whitespace-pre-wrap">{c.motivo_decision}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+      </section>
+
+      {faltan.length > 0 && (
+        <div className="flex items-start gap-3 rounded-card bg-marca-50 p-4 text-marca-700 print:border print:border-tinta print:bg-transparent print:text-tinta">
+          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-label font-semibold">{t("missingTitle", { count: faltan.length })}</p>
+            <p className="text-meta mt-1">
+              {faltan.map((f) => (f === "familia" ? t("keyFamily") : t(`fields.${ETIQUETA_CAMPO[f]}`))).join(" · ")}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {esDirector && c.estado === "reclutado" && (
+        <NextIntlClientProvider messages={mensajes}>
+          <DecisionReclutado id={c.id} nombre={c.nombre} />
+        </NextIntlClientProvider>
+      )}
+
+      <ResumenFicha ficha={c.ficha} liceoNombre={c.liceo_nombre} />
+    </PageContainer>
+  );
+}
+
+/** El botón de imprimir es cliente y necesita sus textos. */
+function BotonImprimirCliente({ mensajes }: { mensajes: Awaited<ReturnType<typeof mensajesCliente>> }) {
+  return (
+    <NextIntlClientProvider messages={mensajes}>
+      <BotonImprimir />
+    </NextIntlClientProvider>
+  );
+}

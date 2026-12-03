@@ -159,6 +159,9 @@ const nextConfig = {
       ["/habitudes/hub", "/habitudes/materiales"],
       ["/habitudes/recursos", "/habitudes/materiales"],
       ["/habitudes/visitas/nueva", "/habitudes/visitas/registrar"],
+      // El reclutamiento pasa a ser una pestaña de Visitas (dic 2026).
+      ["/habitudes/reclutamiento", "/habitudes/visitas/reclutamiento"],
+      ["/habitudes/reclutamiento/:path*", "/habitudes/visitas/reclutamiento/:path*"],
       // «Equipo» se funde en «Profesores hoy» (dic 2026): las asignaciones pasaron a Liceos.
       ["/habitudes/equipo", "/habitudes/hoy"],
       ["/contabilidad/reportes", "/contabilidad/estados-financieros"],

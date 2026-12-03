@@ -92,33 +92,38 @@ export function AppShell({
         él una tabla ancha o un titular largo estiran la columna y empujan la
         barra fuera de la pantalla en vez de desbordar dentro de su propio hueco. */}
       <div className="bg-background flex min-h-dvh">
-        <Sidebar
-          rol={rol}
-          nombre={nombre}
-          foto={foto}
-          contraida={contraida}
-          onContraer={() => setContraida((valor) => !valor)}
-          abiertaEnMovil={abiertaEnMovil}
-          onCerrarMovil={() => setAbiertaEnMovil(false)}
-          onCerrarSesion={() => void cerrarSesion()}
-          insignias={insignias}
-        />
+        {/* El armazón no sale en papel: una ficha impresa para la entrevista lleva solo la ficha. */}
+        <div className="contents print:hidden">
+          <Sidebar
+            rol={rol}
+            nombre={nombre}
+            foto={foto}
+            contraida={contraida}
+            onContraer={() => setContraida((valor) => !valor)}
+            abiertaEnMovil={abiertaEnMovil}
+            onCerrarMovil={() => setAbiertaEnMovil(false)}
+            onCerrarSesion={() => void cerrarSesion()}
+            insignias={insignias}
+          />
+        </div>
 
         <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
           {(rol !== rolReal || suplantando) && (
             <VerComo rol={rol} rolReal={rolReal} nombre={nombre} suplantando={suplantando} escrituraSuplantada={escrituraSuplantada} />
           )}
-          <TopBar
-            rol={rol}
-            rolReal={rolReal}
-            suplantando={suplantando}
-            nombre={nombre}
-            foto={foto}
-            aviso={aviso}
-            avisos={avisos}
-            sinLeer={sinLeer}
-            onCerrarSesion={() => void cerrarSesion()}
-          />
+          <div className="contents print:hidden">
+            <TopBar
+              rol={rol}
+              rolReal={rolReal}
+              suplantando={suplantando}
+              nombre={nombre}
+              foto={foto}
+              aviso={aviso}
+              avisos={avisos}
+              sinLeer={sinLeer}
+              onCerrarSesion={() => void cerrarSesion()}
+            />
+          </div>
 
           {/* En Configuración ocupamos todo el ancho sin centrado para pegar el submenú a la barra lateral principal. */}
           <main
@@ -134,11 +139,13 @@ export function AppShell({
         </div>
 
         <DialogoEnviarAviso />
-        <BarraInferior
-          rol={rol}
-          menuAbierto={abiertaEnMovil}
-          onAbrirMenu={() => setAbiertaEnMovil(true)}
-        />
+        <div className="contents print:hidden">
+          <BarraInferior
+            rol={rol}
+            menuAbierto={abiertaEnMovil}
+            onAbrirMenu={() => setAbiertaEnMovil(true)}
+          />
+        </div>
       </div>
     </ProveedorPermisos>
   );

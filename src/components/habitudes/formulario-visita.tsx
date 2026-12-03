@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { AlertCircle, Camera, Check, ImagePlus, LocateFixed, UserPlus, X } from "lucide-react";
+import { AlertCircle, Camera, Check, CheckCircle2, ImagePlus, Images, LocateFixed, RotateCcw, UserPlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import type { HabitudesLiceo } from "@/lib/habitudes";
 import { distanciaMetros } from "@/lib/la-vega-geografia";
 import { LIMITE_BYTES_ENVIO, reducirFoto } from "@/lib/reducir-foto";
@@ -26,7 +26,6 @@ type Foto = { archivo: File; vista: string };
  */
 export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; hoy: string }) {
   const t = useTranslations("habitudes.visitForm");
-  const router = useRouter();
   const avisar = useToast();
   const camara = useRef<HTMLInputElement>(null);
   const galeria = useRef<HTMLInputElement>(null);
@@ -38,6 +37,9 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
   const [masDetalles, setMasDetalles] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, iniciar] = useTransition();
+  // Visita recién guardada: en vez de saltar a otra pantalla se ofrece reclutar DESDE ella, que
+  // es lo que la Fundación pidió (la ficha queda enlazada a la visita).
+  const [guardada, setGuardada] = useState<{ id: string; liceo: string } | null>(null);
 
   const detectar = () => {
     if (!("geolocation" in navigator)) return;
@@ -93,20 +95,48 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
     iniciar(async () => {
       const res = await registrarVisitaLiceoAction(datos);
 
-      if (res.ok) {
-        avisar({
-          titulo: t("saved"),
-          accion: {
-            etiqueta: t("toastRecruit"),
-            href: `/habitudes/reclutamiento?nuevo=1&liceo=${encodeURIComponent(liceoId)}`,
-          },
-        });
-        router.push("/habitudes/reclutamiento");
+      if (res.ok && res.id) {
+        avisar({ titulo: t("saved") });
+        setGuardada({ id: res.id, liceo: liceos.find((l) => l.id === liceoId)?.nombre ?? "" });
+        setFotos([]);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         setError(res.mensaje ?? t("errGeneric"));
       }
     });
   };
+
+  if (guardada) {
+    return (
+      <section aria-live="polite" className="space-y-5 rounded-card border border-linea bg-card p-5 shadow-card sm:p-6">
+        <div className="flex items-start gap-3">
+          <CheckCircle2 aria-hidden className="mt-0.5 size-6 shrink-0 text-tinta" />
+          <div className="min-w-0 space-y-1">
+            <h2 className="text-section font-semibold">{t("savedTitle", { school: guardada.liceo })}</h2>
+            <p className="text-body text-tinta-2">{t("savedHint")}</p>
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <Button asChild size="lg">
+            <Link href={`/habitudes/visitas/reclutamiento/nuevo?visita=${guardada.id}`}>
+              <UserPlus aria-hidden />
+              {t("recruitFromVisit")}
+            </Link>
+          </Button>
+          <Button type="button" size="lg" variant="outline" onClick={() => setGuardada(null)}>
+            <RotateCcw aria-hidden />
+            {t("logAnother")}
+          </Button>
+          <Button asChild size="lg" variant="ghost">
+            <Link href="/habitudes/evidencias">
+              <Images aria-hidden />
+              {t("seeEvidences")}
+            </Link>
+          </Button>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <form onSubmit={enviar} className="space-y-6 pb-24 md:pb-0">
@@ -250,7 +280,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
           <p className="texto-meta">{t("recruitHint")}</p>
         </div>
         <Button asChild type="button" variant="outline" size="sm" className="shrink-0 gap-1.5">
-          <Link href={`/habitudes/reclutamiento?nuevo=1&liceo=${encodeURIComponent(liceoId)}`}>
+          <Link href={`/habitudes/visitas/reclutamiento/nuevo?liceo=${encodeURIComponent(liceoId)}`}>
             <UserPlus className="size-4" aria-hidden />
             {t("recruitBtn")}
           </Link>

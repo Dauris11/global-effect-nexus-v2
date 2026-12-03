@@ -57,7 +57,7 @@ export default async function PaginaEvidenciasHabitudes({
               </Link>
             )}
             {usuarioTienePermiso(usuario, "expedientes.postular") && (
-              <Link href="/habitudes/reclutamiento?nuevo=1" className={variantesBoton({ variant: "outline", size: "sm" })}>
+              <Link href="/habitudes/visitas/reclutamiento/nuevo" className={variantesBoton({ variant: "outline", size: "sm" })}>
                 <UserPlus className="size-4" aria-hidden />
                 {t("recruitment.newBtn")}
               </Link>

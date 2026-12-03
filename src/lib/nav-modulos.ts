@@ -257,8 +257,14 @@ export const MODULOS: Record<string, ModuloNav> = {
   calendarioEst: { id: "calendarioEst", etiqueta: "calendar", icono: CalendarDays, pestanas: [p("calendar", "/portal/estudiante/calendario"), p("meetings", "/calendario/reuniones")] },
 
   // ── habitudes ──────────────────────────────────────────────────
-  visitas: { id: "visitas", etiqueta: "visits", icono: Camera, pestanas: [p("logVisit", "/habitudes/visitas/registrar")] },
-  reclutamiento: { id: "reclutamiento", etiqueta: "recruitment", icono: UserPlus, pestanas: [p("recruitment", "/habitudes/reclutamiento")] },
+  // El reclutamiento nace de la visita (pedido de la Fundación, dic 2026): es una pestaña de Visitas,
+  // no un módulo aparte. La ficha, el formulario guiado y la edición son detalles bajo esa pestaña.
+  visitas: {
+    id: "visitas",
+    etiqueta: "visits",
+    icono: Camera,
+    pestanas: [p("logVisit", "/habitudes/visitas/registrar"), p("recruitment", "/habitudes/visitas/reclutamiento")],
+  },
   recursos: { id: "recursos", etiqueta: "materials", icono: Library, pestanas: [p("materials", "/habitudes/materiales")] },
   evidencias: { id: "evidencias", etiqueta: "evidences", icono: FileText, pestanas: [p("evidences", "/habitudes/evidencias")] },
   liceos: {
@@ -281,8 +287,8 @@ export const SIDEBAR_POR_ROL: Record<Rol, readonly string[]> = {
   contabilidad: ["inicio", "registrar", "bancosCajas", "porPagar", "pasaje", "nomina", "presupuesto", "reportesConta", "cierre", "configConta"],
   docente: ["inicio", "misClasesDocente", "porCalificar", "calendarioPrincipal", "solicitudes"],
   estudiante: ["inicio", "misClases", "calificaciones", "comidaEst", "transporteEst", "servicioMensual", "solicitudesEst", "calendarioEst"],
-  habitudes: ["inicio", "visitas", "reclutamiento", "recursos", "evidencias", "solicitudes", "calendarioPrincipal"],
-  dir_habitudes: ["inicio", "visitas", "reclutamiento", "recursos", "evidencias", "liceos", "solicitudes", "calendarioPrincipal"],
+  habitudes: ["inicio", "visitas", "recursos", "evidencias", "solicitudes", "calendarioPrincipal"],
+  dir_habitudes: ["inicio", "visitas", "recursos", "evidencias", "liceos", "solicitudes", "calendarioPrincipal"],
   // «Inicio» también para el chofer: `/inicio` es la entrada única de todos los roles.
   chofer: ["inicio", "viajeDeHoy", "gastos", "solicitudes"],
 };
@@ -398,6 +404,7 @@ export const ICONO_DE_PESTANA: Record<string, LucideIcon> = {
   tasks: CheckCircle2,
   scholarshipTab: HeartHandshake,
   logVisit: Camera,
+  recruitment: UserPlus,
   evidences: FileText,
   schoolsTab: School,
   team: Users,
