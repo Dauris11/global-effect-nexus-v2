@@ -81,6 +81,38 @@ export async function guardarEfectoCodigo(codigo: string, efecto: string): Promi
 }
 
 /**
+ * Asigna o cambia directamente la cuenta de movimiento de un código de
+ * transacción (o la limpia si `cuentaId` es null). Permite mover un código de
+ * una cuenta a otra en un solo paso desde la pestaña «Códigos de transacción».
+ */
+export async function asignarCuentaACodigo(
+  codigo: string,
+  cuentaId: string | null,
+): Promise<EstadoCodigos> {
+  const def = definicionDe(codigo);
+  if (!def) return { estado: "codigo_desconocido" };
+  if (cuentaId !== null && !esUuid(cuentaId)) return { estado: "datos_invalidos" };
+
+  return ejecutar(async (cliente, usuarioId) => {
+    if (cuentaId !== null) {
+      const { rows } = await cliente.query<{ ok: boolean }>(
+        `SELECT (activa AND admite_movimiento) AS ok FROM contabilidad.cuenta_contable WHERE id = $1 FOR SHARE`,
+        [cuentaId],
+      );
+      if (!rows[0]?.ok) throw new Rechazo("cuenta_invalida");
+    }
+
+    await cliente.query(
+      `INSERT INTO contabilidad.codigo_transaccion (codigo, naturaleza, cuenta_id, actualizado_por)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (codigo) DO UPDATE
+         SET cuenta_id = EXCLUDED.cuenta_id, actualizado_por = EXCLUDED.actualizado_por, actualizado_en = now()`,
+      [codigo, def.naturaleza, cuentaId, usuarioId],
+    );
+  });
+}
+
+/**
  * Deja asignados EXACTAMENTE estos códigos a la cuenta: mueve los que estaban
  * en otra y libera los que ya no vienen. Asignar propósito a una cuenta no
  * depende de que tenga asientos: por eso no pasa por las reglas de `editarCuenta`.

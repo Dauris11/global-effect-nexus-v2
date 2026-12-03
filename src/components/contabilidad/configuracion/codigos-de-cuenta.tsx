@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowDownLeft, ArrowUpRight, Check, CircleAlert, Loader2, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -26,6 +27,7 @@ export function CodigosDeCuenta({
   const t = useTranslations("contab.config.cuenta");
   const tc = useTranslations("contab.config.codigos");
   const te = useTranslations("contab.config.codigos.error");
+  const router = useRouter();
   const [elegidos, setElegidos] = useState<string[]>(
     () => codigos.filter((c) => c.cuenta?.id === cuentaId).map((c) => c.codigo),
   );
@@ -38,6 +40,7 @@ export function CodigosDeCuenta({
     iniciar(async () => {
       const r = await asignarCodigosACuenta(cuentaId, elegidos);
       setResultado(r.estado);
+      if (r.estado === "ok") router.refresh();
     });
 
   // El lado va con icono además del texto: débito y crédito no se distinguen por color.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { BookOpen, Check, CircleAlert, ListChecks, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -10,35 +11,60 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Link } from "@/i18n/navigation";
 import { TARJETA } from "@/lib/paleta";
 import {
+  asignarCuentaACodigo,
   guardarEfectoCodigo,
   guardarNaturalezaCodigo,
 } from "@/server/contabilidad/codigos-transaccion/acciones";
 import type { CodigoConfigurado } from "@/server/contabilidad/codigos-transaccion/consultas";
 
+type CuentaMovimiento = { id: string; codigo: string; nombre: string };
 type Resultado = { tipo: "guardado" } | { tipo: "error"; estado: string };
+const SIN_CUENTA = "__ninguna__";
 
 /**
- * Los códigos de transacción agrupados por módulo. Aquí se elige el lado
- * (débito o crédito) y si ese movimiento aumenta o disminuye el saldo de la
- * cuenta; la cuenta se asigna desde el Catálogo, y los códigos nuevos se
- * añaden en el código del sistema, no en pantalla.
+ * Los códigos de transacción agrupados por módulo. Permite editar el lado
+ * (débito o crédito), si aumenta o disminuye la cuenta, y la cuenta contable
+ * asignada directamente desde aquí (o desde el Catálogo).
  */
 export function SeccionCodigos({
   codigos,
+  cuentas = [],
   puedeEditar,
 }: {
   codigos: CodigoConfigurado[];
+  cuentas?: CuentaMovimiento[];
   puedeEditar: boolean;
 }) {
   const t = useTranslations("contab.config.codigos");
+  const router = useRouter();
   const [pendiente, iniciar] = useTransition();
   const [enCurso, setEnCurso] = useState<string | null>(null);
   const [resultados, setResultados] = useState<Record<string, Resultado>>({});
   // Los valores mostrados cambian al instante; si el servidor rechaza, se revierten.
   const [elegidosLado, setElegidosLado] = useState<Record<string, string>>({});
   const [elegidosEfecto, setElegidosEfecto] = useState<Record<string, string>>({});
+  const [elegidasCuentas, setElegidasCuentas] = useState<Record<string, string>>({});
 
   if (codigos.length === 0) return <EstadoVacio icono={ListChecks} titulo={t("vacioTitulo")} />;
+
+  const cambiarCuenta = (c: CodigoConfigurado, valor: string) => {
+    const anterior = c.cuenta?.id ?? SIN_CUENTA;
+    setElegidasCuentas((p) => ({ ...p, [c.codigo]: valor }));
+    setEnCurso(c.codigo);
+    iniciar(async () => {
+      const r = await asignarCuentaACodigo(c.codigo, valor === SIN_CUENTA ? null : valor);
+      setResultados((p) => ({
+        ...p,
+        [c.codigo]: r.estado === "ok" ? { tipo: "guardado" } : { tipo: "error", estado: r.estado },
+      }));
+      if (r.estado !== "ok") {
+        setElegidasCuentas((p) => ({ ...p, [c.codigo]: anterior }));
+      } else {
+        router.refresh();
+      }
+      setEnCurso(null);
+    });
+  };
 
   const cambiarLado = (c: CodigoConfigurado, valor: string) => {
     setElegidosLado((p) => ({ ...p, [c.codigo]: valor }));
@@ -124,8 +150,31 @@ export function SeccionCodigos({
     );
   };
 
-  const cuenta = (c: CodigoConfigurado) =>
-    c.cuenta ? (
+  const cuenta = (c: CodigoConfigurado) => {
+    if (puedeEditar && cuentas.length > 0) {
+      const valor = elegidasCuentas[c.codigo] ?? c.cuenta?.id ?? SIN_CUENTA;
+      return (
+        <Select
+          value={valor}
+          onValueChange={(v) => cambiarCuenta(c, v)}
+          disabled={pendiente && enCurso === c.codigo}
+        >
+          <SelectTrigger className="w-full min-w-[240px] max-w-[340px]" aria-label={c.nombre}>
+            <SelectValue placeholder={t("sinCuenta")} />
+          </SelectTrigger>
+          <SelectContent className="max-h-72">
+            <SelectItem value={SIN_CUENTA}>{t("sinCuenta")}</SelectItem>
+            {cuentas.map((cta) => (
+              <SelectItem key={cta.id} value={cta.id}>
+                {cta.codigo} · {cta.nombre}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      );
+    }
+
+    return c.cuenta ? (
       <span className="inline-flex items-center gap-1.5 text-sm text-tinta">
         <BookOpen className="size-4 shrink-0 text-tinta-2" />
         <span className="font-mono text-xs text-tinta-2">{c.cuenta.codigo}</span>
@@ -141,6 +190,7 @@ export function SeccionCodigos({
         {t("sinCuenta")}
       </Link>
     );
+  };
 
   const modulos = [...new Set(codigos.map((c) => c.modulo))];
   return (

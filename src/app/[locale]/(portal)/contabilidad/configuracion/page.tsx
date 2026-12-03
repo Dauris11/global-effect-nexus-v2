@@ -120,8 +120,19 @@ async function Seccion({
           puedeEditar={puedeConfigurar}
         />
       );
-    case "codigos":
-      return <SeccionCodigos codigos={await listarCodigos(locale)} puedeEditar={puedeConfigurar} />;
+    case "codigos": {
+      const [listaCodigos, cuentasMovimiento] = await Promise.all([
+        listarCodigos(locale),
+        puedeConfigurar ? cuentasConMovimientoActivas() : Promise.resolve([]),
+      ]);
+      return (
+        <SeccionCodigos
+          codigos={listaCodigos}
+          cuentas={cuentasMovimiento}
+          puedeEditar={puedeConfigurar}
+        />
+      );
+    }
     case "formatos-banco":
       return <SeccionFormatosBanco formatos={await formatosEstadoBanco()} puedeEditar={puedeConfigurar} />;
     case "presupuesto": {
