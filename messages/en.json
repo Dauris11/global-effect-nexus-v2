@@ -11522,5 +11522,12 @@
     "titulo": "Materials",
     "habitudes": "Habitudes",
     "academias": "Academies"
+  },
+  "notificacionesPush": {
+    "pedir": "Turn on notifications to hear about approvals, meetings and tasks due today.",
+    "activar": "Turn on",
+    "ahoraNo": "Not now",
+    "instalarIos": "To get alerts on iPhone, add the portal to your home screen: Share › Add to Home Screen.",
+    "bloqueadas": "Notifications are blocked. Allow them for this site in your browser or phone settings."
   }
 }

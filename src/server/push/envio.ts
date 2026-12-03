@@ -1,0 +1,60 @@
+import webpush from "web-push";
+
+import { consultar } from "@/lib/db";
+
+/**
+ * Envío de Web Push con las claves VAPID (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`).
+ * Sin claves no se envía nada (devuelve `false`): el portal funciona igual, solo sin push.
+ *
+ * Una suscripción que el servicio de push da por muerta (404/410: se desinstaló la app o se quitó el permiso)
+ * se desactiva para no seguir intentándolo.
+ */
+
+export type Aviso = { titulo: string; cuerpo: string; url: string; etiqueta?: string };
+
+let configurado: boolean | null = null;
+
+function configurar(): boolean {
+  if (configurado !== null) return configurado;
+
+  const publica = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const privada = process.env.VAPID_PRIVATE_KEY;
+
+  configurado = Boolean(publica && privada);
+  if (configurado) webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:info@globaleffect.org", publica!, privada!);
+
+  return configurado;
+}
+
+export const pushDisponible = () => configurar();
+
+/** Manda un aviso a todos los dispositivos activos de una persona. Devuelve cuántos lo recibieron. */
+export async function enviarPush(usuarioId: string, aviso: Aviso): Promise<number> {
+  if (!configurar()) return 0;
+
+  const subs = await consultar<{ endpoint: string; p256dh: string; auth: string }>(
+    `SELECT endpoint, p256dh, auth FROM usuario_push_subscription WHERE usuario_id = $1 AND activa`,
+    [usuarioId],
+  );
+  const cuerpo = JSON.stringify(aviso);
+  let enviados = 0;
+
+  await Promise.all(
+    subs.map(async (s) => {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, cuerpo, { TTL: 3600, urgency: "high" });
+        enviados += 1;
+      } catch (error) {
+        const estado = (error as { statusCode?: number }).statusCode;
+
+        if (estado === 404 || estado === 410) {
+          await consultar(`UPDATE usuario_push_subscription SET activa = false, updated_at = now() WHERE endpoint = $1`, [s.endpoint]);
+        } else {
+          console.error("[push] no se pudo enviar", estado, error);
+        }
+      }
+    }),
+  );
+
+  return enviados;
+}

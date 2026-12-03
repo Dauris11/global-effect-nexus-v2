@@ -9,6 +9,7 @@ import { requerirUsuario } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { exigeSegundoPaso } from "@/lib/segundo-paso";
 import { metodoDe } from "@/server/auth/segundo-paso";
+import { programarDespachoPush } from "@/server/push/despacho";
 import { fechaConHora } from "@/lib/fechas";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { marcarPresencia } from "@/server/auditoria/actividad";
@@ -113,6 +114,9 @@ export default async function LayoutPortal({
 
     aviso = { texto: t2("avisoActivar"), href: "/configuracion/perfil" };
   }
+
+  // Push de lo urgente: lo dispara la actividad del portal (como mucho una vez por minuto, ver `despacho.ts`).
+  programarDespachoPush();
 
   return (
     <>

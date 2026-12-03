@@ -11522,5 +11522,12 @@
     "titulo": "Materiales",
     "habitudes": "Habitudes",
     "academias": "Academias"
+  },
+  "notificacionesPush": {
+    "pedir": "Activa las notificaciones para enterarte de aprobaciones, reuniones y tareas que vencen hoy.",
+    "activar": "Activar",
+    "ahoraNo": "Ahora no",
+    "instalarIos": "Para recibir avisos en el iPhone, añade el portal a tu pantalla de inicio: Compartir › Añadir a pantalla de inicio.",
+    "bloqueadas": "Las notificaciones están bloqueadas. Actívalas en los ajustes del navegador o del teléfono para este sitio."
   }
 }

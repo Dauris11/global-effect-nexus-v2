@@ -29,6 +29,8 @@ const ESPACIOS_BASE = [
   // La campana de avisos está en la barra superior, así que su espacio es del
   // armazón y no de ninguna página.
   "notifications",
+  // Aviso para activar las notificaciones push: vive en el armazón (`AppShell`).
+  "notificacionesPush",
   // El widget flotante de IA vive en el armazón y está presente en todas las vistas
   "widgetIA",
   // Voz de Elly AI (dictar y leer en voz alta): la usa el widget del armazón.

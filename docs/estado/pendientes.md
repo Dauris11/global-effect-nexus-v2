@@ -77,7 +77,8 @@ módulo) — esto es solo la cola de pendientes concretos.
 - [ ] Confirmar en el panel de Supabase (Authentication › Multi-Factor) que TOTP esté habilitado; si no, el método por app falla y queda el del correo.
 - [x] Mapas: teselas de Esri (OSM bloqueaba la app con 418 y CARTO exige clave).
 - [x] App instalada: arranca en `/inicio` (la pantalla negra venía de la cadena de redirecciones de `/es/bandeja`).
-- [ ] Notificaciones push solo de lo urgente (aprobaciones pendientes, reuniones por empezar, tareas que vencen hoy): service worker, suscripción y claves VAPID en Vercel.
+- [x] Notificaciones push de lo urgente (migración 0178): avisos de solicitud/rendición/reunión, reunión que empieza en 15 min y resumen de tareas que vencen hoy. Service worker `public/sw.js`, aviso para activarlas en el armazón (insiste a diario; en iPhone explica cómo instalar), despacho por actividad del portal (1/min) con el cron diario de respaldo. Prueba: `npx tsx scripts/probar-push-bd.ts`.
+- [ ] **Usuario:** copiar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` de `.env.local` a las variables de entorno de Vercel (sin ellas no sale ningún push).
 - [ ] Sesión que se pierde en la app instalada: las cookies de Supabase duran 400 días; revisar en Supabase (Authentication › Sessions) si hay límite de inactividad o de duración.
 
 ## Retenciones de factura configurables (3 dic 2026, pedido de Contabilidad)

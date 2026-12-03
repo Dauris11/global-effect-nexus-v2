@@ -7,6 +7,7 @@ import { DialogoEnviarAviso } from "@/components/layout/dialogo-enviar-aviso";
 import { BarraInferior } from "@/components/layout/barra-inferior";
 import type { AvisoVisible } from "@/components/layout/campana";
 import { Sidebar } from "@/components/layout/sidebar";
+import { ActivarNotificaciones } from "@/components/layout/activar-notificaciones";
 import { ProveedorPermisos } from "@/components/layout/proveedor-permisos";
 import { TopBar } from "@/components/layout/topbar";
 import { VerComo } from "@/components/layout/ver-como";
@@ -127,6 +128,7 @@ export function AppShell({
                 : "mx-auto w-full max-w-[1200px] flex-1 px-4 pt-6 pb-[calc(9.5rem+env(safe-area-inset-bottom))] md:px-6 md:pt-8 md:pb-[88px] lg:px-8"
             }
           >
+            <ActivarNotificaciones />
             {children}
           </main>
         </div>

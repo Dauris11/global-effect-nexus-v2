@@ -2,6 +2,7 @@ import { after } from "next/server";
 
 import { consultar, consultarUna } from "@/lib/db";
 import { vaciarColaCorreo } from "@/server/correos/cola";
+import { programarDespachoPush } from "@/server/push/despacho";
 
 export type PushSubscriptionInput = {
   endpoint: string;
@@ -111,6 +112,8 @@ export async function notificarUsuario({
   );
 
   await despacharColaCorreo();
+  // Si el aviso es urgente, sale por push en el próximo despacho (que este mismo aviso programa).
+  programarDespachoPush();
 
   return fila?.id ?? "";
 }
