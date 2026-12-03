@@ -10,10 +10,10 @@ import {
   Plus,
   Save,
   Search,
-  Users,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { GrupoPersonasConFoto } from "@/components/app/avatar-persona";
 import { KanbanBase } from "@/components/operaciones/kanban-base";
 import { Button } from "@/components/ui/button";
 import {
@@ -288,11 +288,8 @@ function Tarjeta({
           </span>
         )}
 
-        {mostrarAsignados && tarea.asignados && (
-          <span className="inline-flex min-w-0 items-center gap-1">
-            <Users className="size-3 shrink-0" />
-            <span className="truncate">{tarea.asignados}</span>
-          </span>
+        {mostrarAsignados && tarea.asignados_personas.length > 0 && (
+          <GrupoPersonasConFoto personas={tarea.asignados_personas} />
         )}
       </div>
 

@@ -79,6 +79,8 @@ export interface RendicionGastoItem {
   codigo: string;
   empleado_id: string;
   empleado_nombre: string;
+  /** URL de su foto (ya armada en el servidor); `null` → avatar por defecto. */
+  empleado_foto: string | null;
   empleado_email: string;
   programa_id: string | null;
   programa_nombre: string | null;
@@ -164,6 +166,8 @@ export interface ProyectoTorre {
   estado: string;
   fecha_fin: string | null;
   responsable_nombre: string | null;
+  /** URL de la foto del líder; `null` → avatar por defecto. */
+  responsable_foto: string | null;
   es_responsable: boolean;
   tareas: number;
   hechas: number;

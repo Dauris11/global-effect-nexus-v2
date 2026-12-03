@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Paperclip, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { PersonaConFoto } from "@/components/app/avatar-persona";
 import { StatusBadge } from "@/components/app/status-badge";
 import {
   Sheet,
@@ -79,7 +80,11 @@ export function TablaMisSolicitudes({
                 >
                   <td className="px-4 py-3 text-tinta">
                     {fila.solicitante ? (
-                      <span className="block max-w-[200px] truncate">{fila.solicitante}</span>
+                      <PersonaConFoto
+                        nombre={fila.solicitante}
+                        url={fila.solicitante_foto}
+                        className="max-w-[200px]"
+                      />
                     ) : (
                       <span className="text-tinta-3">-</span>
                     )}

@@ -6,10 +6,10 @@ import {
   ChevronDown,
   DollarSign,
   ShieldCheck,
-  User,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { PersonaConFoto } from "@/components/app/avatar-persona";
 import { Badge } from "@/components/ui/badge";
 import { Dato, FilaDatos } from "@/components/ui/dato";
 import type { Locale } from "@/i18n/routing";
@@ -74,9 +74,12 @@ export function TarjetaSolicitud({
 
           <FilaDatos className="mt-1 text-xs">
             {mostrarSolicitante && solicitud.solicitante && (
-              <Dato icono={User} className="text-xs">
-                {solicitud.solicitante}
-              </Dato>
+              <PersonaConFoto
+                nombre={solicitud.solicitante}
+                url={solicitud.solicitante_foto}
+                tamano="xs"
+                className="gap-1.5 text-xs"
+              />
             )}
             {solicitud.estudiante && solicitud.estudiante !== solicitud.solicitante && (
               <span className="text-muted-foreground">

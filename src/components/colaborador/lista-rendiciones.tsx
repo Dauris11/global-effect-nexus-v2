@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { FotoEstudiante } from "@/components/expedientes/foto-estudiante";
+import { AvatarPersona } from "@/components/app/avatar-persona";
 import { StatusBadge } from "@/components/app/status-badge";
 import { CeldaAcciones } from "@/components/app/celda-acciones";
 import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
@@ -174,7 +174,7 @@ export function ListaRendiciones({ rendiciones, puedeRevisar }: ListaRendiciones
                     aria-label={`${l("view")}: ${r.proveedor_nombre}`}
                     className="flex min-w-0 items-center gap-3 text-left outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <FotoEstudiante nombre={r.empleado_nombre} url={null} className="size-9 shrink-0 rounded-full" />
+                    <AvatarPersona nombre={r.empleado_nombre} url={r.empleado_foto} />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold">{r.proveedor_nombre}</span>
                       <span className="text-meta block truncate">
@@ -229,7 +229,7 @@ export function ListaRendiciones({ rendiciones, puedeRevisar }: ListaRendiciones
                 onClick={() => setAbiertaId(r.id)}
                 className="flex w-full items-center gap-3 p-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <FotoEstudiante nombre={r.empleado_nombre} url={null} className="size-11 rounded-full" />
+                <AvatarPersona nombre={r.empleado_nombre} url={r.empleado_foto} tamano="lg" />
                 <span className="min-w-0 flex-1 space-y-1">
                   <span className="block truncate font-semibold">{r.proveedor_nombre}</span>
                   <span className="flex flex-wrap items-center gap-2">

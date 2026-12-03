@@ -1,4 +1,13 @@
 import { consultar } from "@/lib/db";
+import { urlDeAvatar } from "@/lib/supabase/almacen";
+import { fotoDeUsuario, fotoPorNombre } from "@/server/personas/foto";
+
+/** Una persona con la URL de su foto ya armada; `foto: null` → avatar por defecto. */
+export type PersonaFoto = { nombre: string; foto: string | null };
+
+/** Pasa las rutas del bucket a URL; el cliente no puede llamar a `urlDeAvatar`. */
+const conUrls = (personas: PersonaFoto[] | null): PersonaFoto[] =>
+  (personas ?? []).map((p) => ({ nombre: p.nombre, foto: urlDeAvatar(p.foto) }));
 
 /**
  * Operaciones: el tablero de tareas y los proyectos que las agrupan.
@@ -41,6 +50,8 @@ export type TareaTablero = {
   esta_semana: boolean;
   /** Nombres de quienes la llevan, ya unidos. Vacío si no hay nadie. */
   asignados: string | null;
+  /** Los mismos asignados, cada uno con su foto. */
+  asignados_personas: PersonaFoto[];
   /** Si la fecha límite ya pasó y la tarea sigue abierta. Lo decide la base. */
   vencida: boolean;
 };
@@ -67,7 +78,7 @@ export async function tareasDelTablero({
   /** «Mis tareas»: solo las que tengo asignadas, sea cual sea mi permiso. */
   soloMias?: boolean;
 }): Promise<TareaTablero[]> {
-  return consultar<TareaTablero>(
+  const filas = await consultar<TareaTablero>(
     `SELECT t.id,
             t.titulo,
             t.descripcion,
@@ -86,6 +97,11 @@ export async function tareasDelTablero({
                FROM tarea_asignado ta
                JOIN usuario u ON u.id = ta.usuario_id
               WHERE ta.tarea_id = t.id) AS asignados,
+            (SELECT json_agg(json_build_object('nombre', u.nombre, 'foto', ${fotoDeUsuario("u")})
+                             ORDER BY u.nombre)
+               FROM tarea_asignado ta
+               JOIN usuario u ON u.id = ta.usuario_id
+              WHERE ta.tarea_id = t.id) AS asignados_personas,
             (t.fecha_limite IS NOT NULL
              AND t.fecha_limite < (now() AT TIME ZONE 'America/Santo_Domingo')::date
              AND t.estado IN ('por_hacer', 'pendiente', 'en_progreso', 'en_revision')) AS vencida
@@ -112,6 +128,7 @@ export async function tareasDelTablero({
                t.created_at`,
     [usuarioId, puedeTodo, soloMias],
   );
+  return filas.map((f) => ({ ...f, asignados_personas: conUrls(f.asignados_personas) }));
 }
 
 export type ProyectoConAvance = {
@@ -119,6 +136,8 @@ export type ProyectoConAvance = {
   nombre: string;
   descripcion: string | null;
   responsable: string | null;
+  /** URL de la foto del responsable; `null` → avatar por defecto. */
+  responsable_foto: string | null;
   estado: string;
   fecha_inicio: string | null;
   fecha_fin: string | null;
@@ -141,11 +160,15 @@ export type ProyectoConAvance = {
  * significa cancelarla.
  */
 export async function proyectosConAvance(): Promise<ProyectoConAvance[]> {
-  return consultar<ProyectoConAvance>(
+  // `proyecto.responsable` es TEXTO (lo que se escribió en el formulario); si hay
+  // `responsable_id` manda la cuenta, si no se busca una cuenta con ese nombre.
+  const filas = await consultar<ProyectoConAvance>(
     `SELECT p.id,
             p.nombre,
             p.descripcion,
             p.responsable,
+            COALESCE((SELECT ${fotoDeUsuario("ur")} FROM usuario ur WHERE ur.id = p.responsable_id),
+                     ${fotoPorNombre("p.responsable")}) AS responsable_foto,
             p.estado,
             p.fecha_inicio::text AS fecha_inicio,
             p.fecha_fin::text    AS fecha_fin,
@@ -156,6 +179,7 @@ export async function proyectosConAvance(): Promise<ProyectoConAvance[]> {
        FROM proyecto p
       ORDER BY p.estado, p.fecha_fin NULLS LAST, p.nombre`,
   );
+  return filas.map((f) => ({ ...f, responsable_foto: urlDeAvatar(f.responsable_foto) }));
 }
 
 export type OpcionOperaciones = { id: string; nombre: string };
@@ -198,18 +222,20 @@ export type ActividadProyecto = {
   fecha_fin: string | null;
   responsable_id: string | null;
   responsable: string | null;
+  responsable_foto: string | null;
   tareas: number;
   hechas: number;
 };
 
 /** Las actividades de un proyecto con el conteo de sus tareas (sin canceladas). */
 export async function actividadesDeProyecto(proyectoId: string): Promise<ActividadProyecto[]> {
-  return consultar<ActividadProyecto>(
+  const filas = await consultar<ActividadProyecto>(
     `SELECT a.id, a.proyecto_id, a.nombre, a.estado, a.prioridad,
             a.fecha_inicio::text AS fecha_inicio,
             a.fecha_fin::text    AS fecha_fin,
             a.responsable_id,
             u.nombre AS responsable,
+            ${fotoDeUsuario("u")} AS responsable_foto,
             (SELECT count(*)::int FROM tarea t
               WHERE t.actividad_id = a.id AND t.estado <> 'cancelada') AS tareas,
             (SELECT count(*)::int FROM tarea t
@@ -220,6 +246,7 @@ export async function actividadesDeProyecto(proyectoId: string): Promise<Activid
       ORDER BY a.fecha_inicio NULLS LAST, a.created_at`,
     [proyectoId],
   );
+  return filas.map((f) => ({ ...f, responsable_foto: urlDeAvatar(f.responsable_foto) }));
 }
 
 export type OpcionActividad = { id: string; nombre: string; proyecto_id: string };

@@ -14,10 +14,10 @@ import {
   Plus,
   Save,
   Search,
-  User,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { PersonaConFoto } from "@/components/app/avatar-persona";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -276,10 +276,7 @@ function Tarjeta({
 
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-tinta-2">
         {proyecto.responsable && (
-          <span className="inline-flex items-center gap-1">
-            <User className="size-3 shrink-0" />
-            {proyecto.responsable}
-          </span>
+          <PersonaConFoto nombre={proyecto.responsable} url={proyecto.responsable_foto} tamano="xs" className="gap-1.5" />
         )}
 
         {(proyecto.fecha_inicio || proyecto.fecha_fin) && (

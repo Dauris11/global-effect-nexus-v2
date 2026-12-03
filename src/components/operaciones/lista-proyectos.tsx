@@ -1,8 +1,9 @@
 "use client";
 
-import { CalendarDays, Pencil, User } from "lucide-react";
+import { CalendarDays, Pencil } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { PersonaConFoto } from "@/components/app/avatar-persona";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Link } from "@/i18n/navigation";
@@ -59,10 +60,11 @@ export function ListaProyectos({
                     <Link href={`/proyectos/tablero/${p.id}`} className="text-body min-w-0 truncate font-semibold text-tinta hover:text-marca-600">
                       {p.nombre}
                     </Link>
-                    <span className="text-meta inline-flex min-w-0 items-center gap-1.5">
-                      <User aria-hidden className="size-3.5 shrink-0" />
-                      <span className="truncate">{p.responsable ?? "—"}</span>
-                    </span>
+                    {p.responsable ? (
+                      <PersonaConFoto nombre={p.responsable} url={p.responsable_foto} tamano="sm" className="text-meta" />
+                    ) : (
+                      <span className="text-meta">—</span>
+                    )}
                     <span className="text-meta inline-flex items-center gap-1.5">
                       <CalendarDays aria-hidden className="size-3.5 shrink-0" />
                       {p.fecha_inicio || p.fecha_fin ? `${fechaCorta(p.fecha_inicio, idioma)} — ${fechaCorta(p.fecha_fin, idioma)}` : "—"}

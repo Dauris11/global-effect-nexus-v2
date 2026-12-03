@@ -9,6 +9,8 @@ import type { MarcaDeAsistencia, OrigenClase } from "@/lib/clases";
 export type EstudianteDeClase = {
   inscripcionId: string;
   nombre: string;
+  /** URL de la foto; `null` → avatar por defecto. */
+  foto: string | null;
   estado: string;
   periodo: string | null;
   entregadas: number;

@@ -1,5 +1,7 @@
 import { consultar, consultarUna } from "@/lib/db";
 import { usuarioTienePermiso, type UsuarioConPermisos } from "@/lib/rbac";
+import { urlDeAvatar } from "@/lib/supabase/almacen";
+import { fotoDeEstudiante, fotoDeUsuario } from "@/server/personas/foto";
 import {
   accionesPermitidas,
   type AccionSolicitud,
@@ -29,6 +31,8 @@ export type PasoSolicitud = {
   estado_nuevo: string;
   comentario: string | null;
   usuario: string | null;
+  /** URL de la foto de quien dio el paso; `null` → avatar por defecto. */
+  usuario_foto: string | null;
   creado: string;
 };
 
@@ -47,8 +51,11 @@ export type FilaSolicitud = {
   detalle: string | null;
   solicitante_id: string | null;
   solicitante: string | null;
+  /** URLs ya armadas (no rutas del bucket); `null` → avatar por defecto. */
+  solicitante_foto: string | null;
   estudiante_id: string | null;
   estudiante: string | null;
+  estudiante_foto: string | null;
   monto: number | null;
   moneda: "DOP" | "USD";
   fecha_requerida: string | null;
@@ -56,6 +63,7 @@ export type FilaSolicitud = {
   requiere_direccion: boolean;
   aprobo_primer_nivel: string | null;
   responsable: string | null;
+  responsable_foto: string | null;
   respuesta: string | null;
   creada: string;
   resuelta_en: string | null;
@@ -133,8 +141,10 @@ const COLUMNAS = `
   s.detalle,
   s.solicitante_id,
   so.nombre AS solicitante,
+  ${fotoDeUsuario("so")} AS solicitante_foto,
   s.estudiante_id,
   e.nombre AS estudiante,
+  ${fotoDeEstudiante("e")} AS estudiante_foto,
   s.monto::float8 AS monto,
   COALESCE(s.moneda, 'USD') AS moneda,
   to_char(s.fecha_requerida, 'YYYY-MM-DD') AS fecha_requerida,
@@ -142,6 +152,7 @@ const COLUMNAS = `
   s.requiere_direccion,
   ${APROBO_PRIMER_NIVEL},
   re.nombre AS responsable,
+  ${fotoDeUsuario("re")} AS responsable_foto,
   s.respuesta,
   s.created_at::text AS creada,
   s.resuelta_en::text AS resuelta_en,
@@ -185,6 +196,7 @@ async function conPasos(
             p.estado_nuevo,
             p.comentario,
             u.nombre AS usuario,
+            ${fotoDeUsuario("u")} AS usuario_foto,
             p.created_at::text AS creado
        FROM solicitud_paso p
        LEFT JOIN usuario u ON u.id = p.usuario_id
@@ -196,7 +208,12 @@ async function conPasos(
   return filas.map(({ cotizacion_nombre, cotizacion_formato, ...fila }) => ({
     ...fila,
     dias_pasaje: Array.isArray(fila.dias_pasaje) ? fila.dias_pasaje : null,
-    pasos: pasos.filter((paso) => paso.solicitud_id === fila.id),
+    solicitante_foto: urlDeAvatar(fila.solicitante_foto),
+    estudiante_foto: urlDeAvatar(fila.estudiante_foto),
+    responsable_foto: urlDeAvatar(fila.responsable_foto),
+    pasos: pasos
+      .filter((paso) => paso.solicitud_id === fila.id)
+      .map((paso) => ({ ...paso, usuario_foto: urlDeAvatar(paso.usuario_foto) })),
     cotizacion:
       cotizacion_nombre && cotizacion_formato
         ? { nombre: cotizacion_nombre, formato: cotizacion_formato }

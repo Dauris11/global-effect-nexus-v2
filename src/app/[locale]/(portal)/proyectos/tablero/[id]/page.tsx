@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChevronLeft, CalendarDays, FolderKanban, Layers, ListTodo } from "lucide-react";
 
+import { PersonaConFoto } from "@/components/app/avatar-persona";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -164,9 +165,12 @@ export default async function PaginaDetalleProyectoGantt({
             {proyecto.estado.replace("_", " ")}
           </Badge>
           {proyecto.responsable && (
-            <Badge variant="marca" className="text-xs">
-              {t("projects.leader", { nombre: proyecto.responsable })}
-            </Badge>
+            <PersonaConFoto
+              nombre={t("projects.leader", { nombre: proyecto.responsable })}
+              url={proyecto.responsable_foto}
+              tamano="sm"
+              className="text-xs font-medium text-tinta-2"
+            />
           )}
         </div>
       </div>

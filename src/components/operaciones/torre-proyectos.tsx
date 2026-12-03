@@ -1,6 +1,7 @@
 import { FolderKanban, Star } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { AvatarPersona } from "@/components/app/avatar-persona";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
@@ -42,7 +43,8 @@ export async function TorreProyectos({ proyectos }: { proyectos: ProyectoTorre[]
                       <span>{t("myOpen", { n: p.mis_abiertas })}</span>
                     </div>
                     {p.responsable_nombre && (
-                      <p className="flex items-center gap-1 texto-meta">
+                      <p className="flex items-center gap-1.5 texto-meta">
+                        <AvatarPersona url={p.responsable_foto} tamano="xs" />
                         {p.es_responsable && <Star className="size-4 text-marca-500" />}
                         {t("lead")}: {p.responsable_nombre}
                       </p>

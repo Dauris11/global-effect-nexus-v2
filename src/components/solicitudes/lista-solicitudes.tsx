@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, ShieldCheck, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { FotoEstudiante } from "@/components/expedientes/foto-estudiante";
+import { AvatarPersona, PersonaConFoto } from "@/components/app/avatar-persona";
 import { CeldaAcciones } from "@/components/app/celda-acciones";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Button } from "@/components/ui/button";
@@ -59,6 +59,9 @@ export function ListaSolicitudes({
 
   const fecha = (fila: FilaSolicitud) => fechaCorta(fila.creada.slice(0, 10), locale);
   const persona = (fila: FilaSolicitud) => personaDeSolicitud(fila, t("unknownUser"));
+  // La misma persona que nombra `personaDeSolicitud`: el estudiante si lo hay, si no quien pidió.
+  const fotoDePersona = (fila: FilaSolicitud) =>
+    fila.estudiante ? fila.estudiante_foto : fila.solicitante_foto;
   const formatoMontoFila = (fila: FilaSolicitud) =>
     fila.monto === null
       ? null
@@ -116,7 +119,7 @@ export function ListaSolicitudes({
                       aria-label={`${l("view")}: ${fila.titulo}`}
                       className="flex w-full min-w-0 items-center gap-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <FotoEstudiante nombre={persona(fila)} url={null} className="size-9 shrink-0 rounded-full" />
+                      <AvatarPersona nombre={persona(fila)} url={fotoDePersona(fila)} />
                       <span className="min-w-0">
                         <span className="line-clamp-2 text-sm font-semibold">{fila.titulo}</span>
                         <span className="text-meta block truncate">
@@ -135,9 +138,16 @@ export function ListaSolicitudes({
                   </td>
                   {mostrarSolicitante && (
                     <td className="px-4 py-1.5">
-                      <span className="block truncate">{fila.solicitante ?? "—"}</span>
-                      {fila.estudiante && fila.estudiante !== fila.solicitante && (
-                        <span className="text-meta block truncate">{fila.estudiante}</span>
+                      {fila.solicitante ? (
+                        <PersonaConFoto
+                          nombre={fila.solicitante}
+                          url={fila.solicitante_foto}
+                          secundario={
+                            fila.estudiante && fila.estudiante !== fila.solicitante ? fila.estudiante : undefined
+                          }
+                        />
+                      ) : (
+                        "—"
                       )}
                     </td>
                   )}
@@ -182,9 +192,16 @@ export function ListaSolicitudes({
                 <SheetTitle className="text-section">{abierta.titulo}</SheetTitle>
                 <SheetDescription className="text-meta">
                   #{abierta.folio} · {t(`type.${abierta.tipo}` as never)}
-                  {abierta.solicitante ? ` · ${abierta.solicitante}` : ""}
                   {formatoMontoFila(abierta) ? ` · ${formatoMontoFila(abierta)}` : ""}
                 </SheetDescription>
+                {abierta.solicitante && (
+                  <PersonaConFoto
+                    nombre={abierta.solicitante}
+                    url={abierta.solicitante_foto}
+                    tamano="sm"
+                    className="text-sm"
+                  />
+                )}
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={abierta.estado} />
                   {abierta.requiere_direccion && (

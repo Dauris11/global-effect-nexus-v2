@@ -1,4 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
+import { urlDeAvatar } from "@/lib/supabase/almacen";
+import { fotoDeUsuario } from "@/server/personas/foto";
 import type {
   BitacoraEntrada,
   ProyectoAsignadoRol,
@@ -6,6 +8,10 @@ import type {
   RolAsignableProyecto,
   TareaColaborador,
 } from "@/lib/torre-control";
+
+/** La ruta del bucket se vuelve URL aquí: el cliente no puede llamar a `urlDeAvatar`. */
+const conFotoEmpleado = (filas: RendicionGastoItem[]) =>
+  filas.map((f) => ({ ...f, empleado_foto: urlDeAvatar(f.empleado_foto) }));
 
 /**
  * Consultas para la Torre de Control del Colaborador y Rendición de Gastos.
@@ -158,11 +164,12 @@ export async function misRendiciones(
   usuarioId: string,
   verEstudiante: boolean,
 ): Promise<RendicionGastoItem[]> {
-  return consultar<RendicionGastoItem>(
+  const filas = await consultar<RendicionGastoItem>(
     `SELECT rg.id,
             rg.codigo,
             rg.empleado_id,
             u.nombre AS empleado_nombre,
+            ${fotoDeUsuario("u")} AS empleado_foto,
             u.email AS empleado_email,
             rg.programa_id,
             p.nombre AS programa_nombre,
@@ -199,6 +206,7 @@ export async function misRendiciones(
       ORDER BY rg.created_at DESC`,
     [usuarioId, verEstudiante],
   );
+  return conFotoEmpleado(filas);
 }
 
 /**
@@ -228,11 +236,12 @@ export async function todasRendiciones(
   parametros.push(verEstudiante);
   const verIdx = parametros.length;
 
-  return consultar<RendicionGastoItem>(
+  const filas = await consultar<RendicionGastoItem>(
     `SELECT rg.id,
             rg.codigo,
             rg.empleado_id,
             u.nombre AS empleado_nombre,
+            ${fotoDeUsuario("u")} AS empleado_foto,
             u.email AS empleado_email,
             rg.programa_id,
             p.nombre AS programa_nombre,
@@ -269,6 +278,7 @@ export async function todasRendiciones(
       ORDER BY rg.created_at DESC`,
     parametros,
   );
+  return conFotoEmpleado(filas);
 }
 
 export type SolicitudParaRendir = {

@@ -1,4 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
+import { urlDeAvatar } from "@/lib/supabase/almacen";
+import { fotoDeUsuario, fotoPorNombre } from "@/server/personas/foto";
 
 export type FaseProyecto = {
   id: string;
@@ -44,6 +46,8 @@ export type ProyectoDetalleGantt = {
   nombre: string;
   descripcion: string | null;
   responsable: string | null;
+  /** URL de la foto del líder; `null` → avatar por defecto. */
+  responsable_foto: string | null;
   estado: string;
   fecha_inicio: string | null;
   fecha_fin: string | null;
@@ -61,14 +65,18 @@ export async function proyectoParaGantt(proyectoId: string): Promise<ProyectoDet
     nombre: string;
     descripcion: string | null;
     responsable: string | null;
+    responsable_foto: string | null;
     estado: string;
     fecha_inicio: string | null;
     fecha_fin: string | null;
   }>(
-    `SELECT id, nombre, descripcion, responsable, estado,
-            fecha_inicio::text, fecha_fin::text
-       FROM public.proyecto
-      WHERE id = $1`,
+    // `responsable` es texto: la cuenta de `responsable_id` manda y, si no hay, se busca por nombre.
+    `SELECT p.id, p.nombre, p.descripcion, p.responsable, p.estado,
+            COALESCE((SELECT ${fotoDeUsuario("ur")} FROM usuario ur WHERE ur.id = p.responsable_id),
+                     ${fotoPorNombre("p.responsable")}) AS responsable_foto,
+            p.fecha_inicio::text, p.fecha_fin::text
+       FROM public.proyecto p
+      WHERE p.id = $1`,
     [proyectoId],
   );
 
@@ -181,6 +189,7 @@ export async function proyectoParaGantt(proyectoId: string): Promise<ProyectoDet
     nombre: proyecto.nombre,
     descripcion: proyecto.descripcion,
     responsable: proyecto.responsable,
+    responsable_foto: urlDeAvatar(proyecto.responsable_foto),
     estado: proyecto.estado,
     fecha_inicio: proyecto.fecha_inicio,
     fecha_fin: proyecto.fecha_fin,

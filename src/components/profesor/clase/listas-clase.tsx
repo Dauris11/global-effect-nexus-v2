@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Check, ClipboardCheck, FileText, Paperclip, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { PersonaConFoto } from "@/components/app/avatar-persona";
 import { StatusBadge } from "@/components/app/status-badge";
 import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export function ListaEstudiantes({ estudiantes }: { estudiantes: readonly Estudi
     <ul className={CAJA}>
       {estudiantes.map((e) => (
         <li key={e.inscripcionId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-          <span className="text-body min-w-0 truncate font-medium">{e.nombre}</span>
+          <PersonaConFoto nombre={e.nombre} url={e.foto} className="text-body font-medium" />
           <span className="text-meta flex items-center gap-3 tabular-nums">
             {e.tareas > 0 && <span>{t("students.delivered", { n: e.entregadas, total: e.tareas })}</span>}
             {e.asistencia !== null && <span>{t("students.attendance", { n: e.asistencia })}</span>}
@@ -155,7 +156,7 @@ function FilaNota({ origen, e }: { origen: OrigenClase; e: EstudianteDeClase }) 
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3">
       <div className="min-w-0 flex-1 basis-40">
-        <p className="text-body truncate font-medium">{e.nombre}</p>
+        <PersonaConFoto nombre={e.nombre} url={e.foto} className="text-body font-medium" />
         <p className="text-meta">
           {e.propuesta !== null ? t("finals.suggested", { n: e.propuesta }) : t("finals.noSuggestion")}
         </p>

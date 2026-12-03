@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { AvatarPersona } from "@/components/app/avatar-persona";
 import { Button } from "@/components/ui/button";
 import { Dato, FilaDatos } from "@/components/ui/dato";
 import {
@@ -282,7 +283,11 @@ export function DetalleSolicitud({
 
       {solicitud.respuesta && (
         <div className="flex items-start gap-2 rounded-lg bg-marca-500/10 p-3 text-xs text-marca-700">
-          <MessageSquare className="mt-0.5 size-3.5 shrink-0" />
+          {solicitud.responsable ? (
+            <AvatarPersona url={solicitud.responsable_foto} tamano="xs" />
+          ) : (
+            <MessageSquare className="mt-0.5 size-3.5 shrink-0" />
+          )}
           <div>
             <p className="font-semibold">
               {solicitud.responsable
@@ -305,10 +310,11 @@ export function DetalleSolicitud({
               <span className="absolute top-0.5 -left-[25px] flex size-4 items-center justify-center rounded-full bg-card text-marca-600 dark:bg-background">
                 <IconoPaso className="size-3.5" />
               </span>
-              <p className="text-xs font-semibold">
-                {t(`status.${paso.estado_nuevo}` as never)}
-                <span className="text-muted-foreground font-normal">
-                  {" · "}
+              <p className="text-xs font-semibold">{t(`status.${paso.estado_nuevo}` as never)}</p>
+              {/* Quién dio el paso, con su cara: quien aprobó o rechazó se reconoce de un vistazo. */}
+              <p className="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-xs">
+                <AvatarPersona url={paso.usuario_foto} tamano="xs" className="size-5" />
+                <span className="min-w-0 truncate">
                   {paso.usuario ?? t("unknownUser")}
                   {" · "}
                   {fechaCorta(paso.creado.slice(0, 10), locale)}

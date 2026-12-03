@@ -1,4 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
+import { urlDeAvatar } from "@/lib/supabase/almacen";
+import { fotoDeEstudiante } from "@/server/personas/foto";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import { calcularNotaFinal } from "@/lib/nota-final";
 
@@ -85,6 +87,8 @@ export type InscritoEn360 = {
   id: string;
   estudiante_id: string;
   nombre: string;
+  /** Ruta en el SQL, URL al salir de aquí; `null` → avatar por defecto. */
+  foto: string | null;
   estado: string;
   periodo: string | null;
   ronda: number;
@@ -192,6 +196,7 @@ export async function inscritosDeClase360(
       `SELECT i.id,
               e.id AS estudiante_id,
               e.nombre,
+              ${fotoDeEstudiante("e")} AS foto,
               i.estado,
               p.nombre AS periodo,
               i.ronda,
@@ -214,6 +219,7 @@ export async function inscritosDeClase360(
 
     return {
       ...inscrito,
+      foto: urlDeAvatar(inscrito.foto),
       notaPropuesta: proponer(suyas),
       entregadas: suyas.filter((t) => t.entregada).length,
       tareas: suyas.length,
@@ -378,6 +384,8 @@ export type InscritoEnMateria = {
   id: string;
   estudiante_id: string;
   nombre: string;
+  /** Ruta en el SQL, URL al salir de aquí; `null` → avatar por defecto. */
+  foto: string | null;
   estado: string;
   periodo: string | null;
   periodo_id: string;
@@ -437,6 +445,7 @@ export async function inscritosDeMateria(
       `SELECT i.id,
               e.id AS estudiante_id,
               e.nombre,
+              ${fotoDeEstudiante("e")} AS foto,
               i.estado::text AS estado,
               p.nombre AS periodo,
               i.periodo_id,
@@ -469,6 +478,7 @@ export async function inscritosDeMateria(
 
     return {
       ...inscrito,
+      foto: urlDeAvatar(inscrito.foto),
       notaPropuesta: proponer(suyas),
       entregadas: suyas.filter((t) => t.entregada).length,
       tareas: suyas.length,

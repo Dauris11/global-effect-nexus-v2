@@ -62,6 +62,7 @@ export async function datosDeClase(
     estudiantes: inscritos.map((i) => ({
       inscripcionId: i.id,
       nombre: i.nombre,
+      foto: i.foto,
       estado: i.estado,
       periodo: i.periodo,
       entregadas: i.entregadas,

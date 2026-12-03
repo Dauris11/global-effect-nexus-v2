@@ -10,10 +10,10 @@ import {
   Pencil,
   Plus,
   Save,
-  User,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { PersonaConFoto } from "@/components/app/avatar-persona";
 import { KanbanBase } from "@/components/operaciones/kanban-base";
 import { Button } from "@/components/ui/button";
 import {
@@ -201,10 +201,7 @@ function Tarjeta({
 
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-tinta-2">
         {actividad.responsable && (
-          <span className="inline-flex items-center gap-1">
-            <User className="size-3 shrink-0" />
-            {actividad.responsable}
-          </span>
+          <PersonaConFoto nombre={actividad.responsable} url={actividad.responsable_foto} tamano="xs" className="gap-1.5" />
         )}
 
         {(actividad.fecha_inicio || actividad.fecha_fin) && (

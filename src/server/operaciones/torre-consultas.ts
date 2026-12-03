@@ -1,4 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
+import { urlDeAvatar } from "@/lib/supabase/almacen";
+import { fotoDeUsuario, fotoPorNombre } from "@/server/personas/foto";
 import type {
   CargaPersona,
   PersonaTorre,
@@ -74,12 +76,14 @@ export async function tareasDeUsuario(usuarioId: string): Promise<TareaTorre[]> 
  * proyecto ya es meter a alguien en él, aunque nadie lo haya hecho miembro.
  */
 export async function proyectosDeUsuario(usuarioId: string): Promise<ProyectoTorre[]> {
-  return consultar<ProyectoTorre>(
+  const filas = await consultar<ProyectoTorre>(
     `SELECT p.id,
             p.nombre,
             p.estado,
             p.fecha_fin::text AS fecha_fin,
             coalesce(r.nombre, p.responsable) AS responsable_nombre,
+            -- Sin cuenta enlazada, el líder es un texto: se busca la cuenta por su nombre.
+            coalesce(${fotoDeUsuario("r")}, ${fotoPorNombre("p.responsable")}) AS responsable_foto,
             (p.responsable_id = $1) AS es_responsable,
             (SELECT count(*)::int FROM tarea t
               WHERE t.proyecto_id = p.id AND t.estado <> 'cancelada') AS tareas,
@@ -99,6 +103,7 @@ export async function proyectosDeUsuario(usuarioId: string): Promise<ProyectoTor
       ORDER BY (p.estado = 'completado'), p.fecha_fin NULLS LAST, p.nombre`,
     [usuarioId],
   );
+  return filas.map((f) => ({ ...f, responsable_foto: urlDeAvatar(f.responsable_foto) }));
 }
 
 /**
