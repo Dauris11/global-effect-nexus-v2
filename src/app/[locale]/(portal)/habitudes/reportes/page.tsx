@@ -60,9 +60,9 @@ export default async function PaginaReportesHabitudes({
               <Building2 className="size-4" aria-hidden />
               {t("schools")}
             </Link>
-            <Link href="/habitudes/equipo" className={variantesBoton({ variant: "outline", size: "sm" })}>
+            <Link href="/habitudes/hoy" className={variantesBoton({ variant: "outline", size: "sm" })}>
               <UsersRound className="size-4" aria-hidden />
-              {t("team")}
+              {t("teachersToday")}
             </Link>
             {usuarioTienePermiso(usuario, "expedientes.postular") && (
               <Link href="/habitudes/reclutamiento" className={variantesBoton({ variant: "outline", size: "sm" })}>

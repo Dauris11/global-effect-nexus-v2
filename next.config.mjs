@@ -159,6 +159,8 @@ const nextConfig = {
       ["/habitudes/hub", "/habitudes/materiales"],
       ["/habitudes/recursos", "/habitudes/materiales"],
       ["/habitudes/visitas/nueva", "/habitudes/visitas/registrar"],
+      // «Equipo» se funde en «Profesores hoy» (dic 2026): las asignaciones pasaron a Liceos.
+      ["/habitudes/equipo", "/habitudes/hoy"],
       ["/contabilidad/reportes", "/contabilidad/estados-financieros"],
       ["/contabilidad/actividad", "/contabilidad/registro-de-actividad"],
       ["/reuniones", "/calendario/reuniones"],

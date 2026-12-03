@@ -852,7 +852,7 @@ const MENU_DIR_HABITUDES: AreaNav[] = [
         items: [
           ...ENTRADAS_HABITUDES,
           { etiqueta: "schools", href: "/habitudes/liceos", icono: Building2, permiso: "habitudes.supervisar" },
-          { etiqueta: "team", href: "/habitudes/equipo", icono: UsersRound, permiso: "habitudes.supervisar" },
+          { etiqueta: "teachersToday", href: "/habitudes/hoy", icono: UsersRound, permiso: "habitudes.supervisar" },
           {
             etiqueta: "impactReports",
             href: "/habitudes/reportes",
@@ -1311,7 +1311,9 @@ export type PestanaMovil =
  */
 const PRIORIDAD_MOVIL = [
   "/inicio",
+  // El profesor marca su clase y sube la evidencia desde Evidencias: va antes que Materiales.
   "/habitudes/visitas/registrar",
+  "/habitudes/evidencias",
   "/habitudes/materiales",
   "/portal/profesor/clases",
   "/portal/profesor/por-calificar",

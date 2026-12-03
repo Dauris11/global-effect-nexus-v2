@@ -1,22 +1,18 @@
 import type { Metadata } from "next";
-import { Building2, Camera, CheckCircle2, Clock, Images, Sparkles, UserPlus } from "lucide-react";
+import { Camera, Images, UserPlus } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
-import { GraficoCoberturaLiceos } from "@/components/habitudes/graficos-director";
-import { ListaLiceos } from "@/components/habitudes/lista-liceos";
-import { PanelDirectorHabitudes } from "@/components/habitudes/panel-director-habitudes";
+import { GestionLiceos } from "@/components/habitudes/liceos/gestion-liceos";
 import { variantesBoton } from "@/components/ui/button-variantes";
-import { StatCard } from "@/components/ui/stat-card";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
-import { estadoDeLiceo } from "@/lib/habitudes-estado";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { listarLiceosHabitudes } from "@/server/habitudes/consultas";
+import { listarDocentesYEstudiantesParaAsignacion, listarLiceosHabitudes } from "@/server/habitudes/consultas";
 
 export async function generateMetadata({
   params,
@@ -29,7 +25,11 @@ export async function generateMetadata({
   return { title: t("schools") };
 }
 
-/** Director: cobertura de visitas, estado de liceos y mapa de la red en La Vega. */
+/**
+ * Director: los liceos de la red. Se crean y editan aquí, se asigna qué profesor da clases en
+ * cada uno y se fija su ubicación exacta en el mapa. Los KPIs y el gráfico de anillo que había
+ * arriba se quitaron: la Fundación dijo que no servían para decidir nada.
+ */
 export default async function PaginaLiceosHabitudes({
   params,
 }: {
@@ -37,25 +37,20 @@ export default async function PaginaLiceosHabitudes({
 }) {
   const { locale } = await params;
   const usuario = await requerirPermiso("habitudes.supervisar");
-  const [t, ts, th, liceos, mensajes] = await Promise.all([
+  const [t, th, liceos, asignacion, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "nav" }),
-    getTranslations({ locale, namespace: "habitudes.schools" }),
     getTranslations({ locale, namespace: "habitudes" }),
-    listarLiceosHabitudes(),
-    mensajesCliente(["habitudes"]),
+    listarLiceosHabitudes({ incluirInactivos: true }),
+    listarDocentesYEstudiantesParaAsignacion(),
+    // El mapa usa `common.mapa`, que no viaja con los mensajes base.
+    mensajesCliente(["common"]),
   ]);
-
-  const hoy = claveDia();
-  const estados = liceos.map((l) => estadoDeLiceo(l.ultimaVisita ?? null, hoy));
-  const alDia = estados.filter((e) => e === "activa").length;
-  const porVencer = estados.filter((e) => e === "por_vencer").length;
-  const pendientes = estados.filter((e) => e === "pendiente").length;
 
   return (
     <PageContainer className="space-y-6">
       <PageHeader
         title={t("schools")}
-        subtitle={ts("coverageHint")}
+        subtitle={th("liceosGestion.subtitulo")}
         secondaryActions={
           <div className="flex flex-wrap items-center gap-2">
             {usuarioTienePermiso(usuario, "habitudes.evidencias.subir") && (
@@ -78,27 +73,8 @@ export default async function PaginaLiceosHabitudes({
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard valor={liceos.length} etiqueta={ts("schoolPlural")} icono={Building2} />
-        <StatCard valor={alDia} etiqueta={ts("states.activa")} icono={CheckCircle2} acento />
-        <StatCard valor={porVencer} etiqueta={ts("states.por_vencer")} icono={Clock} />
-        <StatCard valor={pendientes} etiqueta={ts("states.pendiente")} icono={Sparkles} />
-      </div>
-
       <NextIntlClientProvider messages={mensajes}>
-        <GraficoCoberturaLiceos alDia={alDia} porVencer={porVencer} pendientes={pendientes} />
-      </NextIntlClientProvider>
-
-      <ListaLiceos liceos={liceos} idioma={locale === "en" ? "en" : "es"} />
-
-      <NextIntlClientProvider messages={mensajes}>
-        <PanelDirectorHabitudes
-          liceos={liceos}
-          profesores={[]}
-          docentesDisponibles={[]}
-          estudiantesDisponibles={[]}
-          parte="liceos"
-        />
+        <GestionLiceos liceos={liceos} docentes={asignacion.docentes} estudiantes={asignacion.estudiantes} hoy={claveDia()} />
       </NextIntlClientProvider>
     </PageContainer>
   );

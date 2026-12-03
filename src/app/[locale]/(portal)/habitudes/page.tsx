@@ -10,7 +10,7 @@ export default async function PaginaHubHabitudes({
   const { locale } = await params;
   const usuario = await requerirPermiso("habitudes.recursos.leer");
   const destino = usuarioTienePermiso(usuario, "habitudes.supervisar")
-    ? "/habitudes/liceos"
+    ? "/habitudes/hoy"
     : "/habitudes/materiales";
 
   redirect({ href: destino, locale });

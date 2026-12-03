@@ -15,12 +15,23 @@ import { guardarUbicacionLiceoAction } from "@/server/habitudes/acciones";
  * ninguna pantalla la llamaba, así que todos los liceos salían sin punto y el
  * mapa de la red quedaba vacío. Empieza por los que aún no tienen ubicación.
  */
-export function UbicarLiceo({ liceos }: { liceos: HabitudesLiceo[] }) {
+export function UbicarLiceo({
+  liceos,
+  liceoId: controlado,
+  alCambiarLiceo,
+}: {
+  liceos: HabitudesLiceo[];
+  /** Opcional: la lista de liceos elige cuál ubicar con su botón «Ubicar en el mapa». */
+  liceoId?: string;
+  alCambiarLiceo?: (id: string) => void;
+}) {
   const t = useTranslations("common.mapa.ubicarLiceo");
   const ordenados = [...liceos].sort(
     (a, b) => Number(a.latitud != null) - Number(b.latitud != null) || a.nombre.localeCompare(b.nombre),
   );
-  const [liceoId, setLiceoId] = useState(ordenados[0]?.id ?? "");
+  const [propio, setPropio] = useState(ordenados[0]?.id ?? "");
+  const liceoId = controlado ?? propio;
+  const setLiceoId = alCambiarLiceo ?? setPropio;
   const [punto, setPunto] = useState<{ lat: number; lng: number; municipio?: string } | null>(null);
   const [resultado, setResultado] = useState<{ ok: boolean; texto: string } | null>(null);
   const [pendiente, startTransition] = useTransition();
@@ -49,7 +60,7 @@ export function UbicarLiceo({ liceos }: { liceos: HabitudesLiceo[] }) {
   };
 
   return (
-    <div className="space-y-4 rounded-card border border-linea bg-card p-4 shadow-card sm:p-6">
+    <div id="ubicar-liceo-panel" className="scroll-mt-20 space-y-4 rounded-card border border-linea bg-card p-4 shadow-card sm:p-6">
       <div>
         <h3 className="texto-titulo-tarjeta flex items-center gap-2">
           <MapPinned className="size-5 text-marca-600" />

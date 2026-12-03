@@ -265,7 +265,7 @@ export const MODULOS: Record<string, ModuloNav> = {
     id: "liceos",
     etiqueta: "schools",
     icono: School,
-    pestanas: [p("schoolsTab", "/habitudes/liceos"), p("team", "/habitudes/equipo"), p("impact", "/habitudes/reportes")],
+    pestanas: [p("schoolsTab", "/habitudes/liceos"), p("teachersToday", "/habitudes/hoy"), p("impact", "/habitudes/reportes")],
   },
 
   // ── chofer ─────────────────────────────────────────────────────
