@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import type { PoolClient } from "pg";
 
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
-import { esFechaIso, esUuid } from "@/lib/contabilidad/formato";
+import { esFechaIso, esUuid, numeroDocumento } from "@/lib/contabilidad/formato";
+import type { DatosComprobanteBanco } from "@/lib/contabilidad/imprimir-comprobante-banco";
 import { armarVista, type LineaVista, type VistaAsiento } from "@/lib/contabilidad/vista-asiento";
 import { consultar, enTransaccionComo } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -42,7 +43,7 @@ export type InputTransaccionBanco = {
 };
 
 export type ResultadoTransaccionBanco =
-  | { ok: true; id: string }
+  | { ok: true; id: string; comprobante: DatosComprobanteBanco }
   | { ok: false; error: string };
 
 function redondear(n: number): number {
@@ -131,6 +132,11 @@ type PlanTransaccion = {
     cuentaContableId: string;
     cuentaCodigo: string;
     cuentaNombre: string;
+  };
+  contra: {
+    id: string;
+    codigo: string;
+    nombre: string;
   };
   tasa: number | null;
   monto: number;
@@ -346,6 +352,7 @@ async function armarPlanTransaccionBanco(
       cuentaCodigo: banco.cuenta_codigo,
       cuentaNombre: banco.cuenta_nombre,
     },
+    contra,
     tasa,
     monto,
     comision,
@@ -402,7 +409,7 @@ export async function registrarTransaccionBancoAction(
   if (concepto.length < 2) return { ok: false, error: "datos_invalidos" };
 
   try {
-    const id = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
+    const resultado = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
       const plan = await armarPlanTransaccionBanco(cliente, input);
       if (!plan) throw new Error("datos_invalidos");
       if (plan.problemas.length > 0) throw new Error("codigo_sin_cuenta");
@@ -411,7 +418,7 @@ export async function registrarTransaccionBancoAction(
 
       const tipoMov = input.tipo === "ingreso" ? "deposito" : "transferencia_enviada";
 
-      const { rows: [movRow] } = await cliente.query<{ id: string }>(
+      const { rows: [movRow] } = await cliente.query<{ id: string; numero: string }>(
         `INSERT INTO contabilidad.movimiento_bancario
            (numero, cuenta_id, periodo_id, fecha, tipo, monto, moneda, tasa, monto_dop,
             concepto, referencia, estado, creado_por)
@@ -420,7 +427,7 @@ export async function registrarTransaccionBancoAction(
            $1::uuid, contabilidad.periodo_para($2::date), $2::date, $3, $4::numeric,
            $5, $6::numeric, $7::numeric, $8, $9, 'vigente', $10::uuid
          )
-         RETURNING id`,
+         RETURNING id, numero::text AS numero`,
         [
           plan.banco.id,
           input.fecha,
@@ -485,17 +492,147 @@ export async function registrarTransaccionBancoAction(
         ],
       );
 
-      return movRow.id;
+      const comprobante: DatosComprobanteBanco = {
+        id: movRow.id,
+        numero: numeroDocumento("MB", movRow.numero),
+        tipo: input.tipo,
+        bancoNombre: plan.banco.nombre,
+        moneda: plan.banco.moneda,
+        fechaIso: input.fecha,
+        tipoCuentaCodigo: plan.contra.codigo,
+        tipoCuentaNombre: plan.contra.nombre,
+        monto: plan.monto,
+        comision: plan.comision,
+        impuesto: plan.impuesto,
+        referencia,
+        concepto,
+        realizadoPor: usuario.nombre,
+      };
+
+      return { id: movRow.id, comprobante };
     });
 
     revalidatePath("/[locale]/contabilidad/bancos", "layout");
     revalidatePath("/[locale]/contabilidad/asientos", "layout");
     revalidatePath("/[locale]/contabilidad/libros", "layout");
-    return { ok: true, id };
+    return { ok: true, id: resultado.id, comprobante: resultado.comprobante };
   } catch (error) {
     if (error instanceof Error && (error.message === "datos_invalidos" || error.message === "codigo_sin_cuenta")) {
       return { ok: false, error: error.message };
     }
     return { ok: false, error: estadoDeError(error) };
   }
+}
+
+/**
+ * Lista el histórico de ingresos y egresos registrados desde el banco
+ * contra cuentas contables, junto con los datos necesarios para reimprimir
+ * el comprobante simple en blanco y negro.
+ */
+export async function listarHistoricoTransaccionesBancoAction(
+  cuentaBancoId: string,
+): Promise<DatosComprobanteBanco[]> {
+  await requerirPermiso("contabilidad.leer");
+  if (!esUuid(cuentaBancoId)) return [];
+
+  const filas = await consultar<{
+    id: string;
+    numero: string;
+    tipo_mov: string;
+    banco_nombre: string;
+    moneda: "DOP" | "USD";
+    fecha: string;
+    monto: string;
+    tasa: string | null;
+    referencia: string | null;
+    concepto: string;
+    realizado_por: string | null;
+    contra_codigo: string | null;
+    contra_nombre: string | null;
+    comision_dop: string;
+    impuesto_dop: string;
+  }>(
+    `SELECT mb.id,
+            mb.numero::text AS numero,
+            mb.tipo AS tipo_mov,
+            cb.nombre AS banco_nombre,
+            mb.moneda,
+            to_char(mb.fecha, 'YYYY-MM-DD') AS fecha,
+            mb.monto::text AS monto,
+            mb.tasa::text AS tasa,
+            mb.referencia,
+            mb.concepto,
+            u.nombre AS realizado_por,
+            contra.codigo AS contra_codigo,
+            contra.nombre AS contra_nombre,
+            COALESCE(cargos.comision_dop, 0)::text AS comision_dop,
+            COALESCE(cargos.impuesto_dop, 0)::text AS impuesto_dop
+       FROM contabilidad.movimiento_bancario mb
+       JOIN contabilidad.cuenta_bancaria cb ON cb.id = mb.cuenta_id
+  LEFT JOIN public.usuario u ON u.id = mb.creado_por
+  LEFT JOIN LATERAL (
+        SELECT a.id
+          FROM contabilidad.asiento a
+         WHERE a.origen_tabla = 'movimiento_bancario'
+           AND a.origen_id = mb.id
+           AND a.anulado = false
+         ORDER BY a.creado_en DESC
+         LIMIT 1
+       ) asnt ON true
+  LEFT JOIN LATERAL (
+        SELECT l.id AS linea_id, cc.codigo, cc.nombre
+          FROM contabilidad.asiento_linea l
+          JOIN contabilidad.cuenta_contable cc ON cc.id = l.cuenta_id
+         WHERE l.asiento_id = asnt.id
+           AND l.cuenta_id <> cb.cuenta_contable_id
+           AND (
+             (mb.tipo = 'deposito' AND l.haber > 0)
+             OR (mb.tipo <> 'deposito' AND l.debe > 0)
+           )
+         ORDER BY (CASE WHEN mb.tipo = 'deposito' THEN l.haber = mb.monto_dop ELSE l.debe = mb.monto_dop END) DESC,
+                  l.id ASC
+         LIMIT 1
+       ) contra ON true
+  LEFT JOIN LATERAL (
+        SELECT COALESCE(SUM(l.debe) FILTER (WHERE l.descripcion LIKE 'Comisión bancaria%'), 0) AS comision_dop,
+               COALESCE(SUM(l.debe) FILTER (
+                 WHERE l.cuenta_id <> cb.cuenta_contable_id
+                   AND (contra.linea_id IS NULL OR l.id <> contra.linea_id)
+                   AND l.descripcion NOT LIKE 'Comisión bancaria%'
+               ), 0) AS impuesto_dop
+          FROM contabilidad.asiento_linea l
+         WHERE l.asiento_id = asnt.id
+       ) cargos ON true
+      WHERE mb.cuenta_id = $1::uuid
+        AND mb.origen_tabla = 'movimiento_bancario'
+        AND mb.origen_id = mb.id
+        AND mb.tipo IN ('deposito', 'transferencia_enviada')
+        AND mb.estado = 'vigente'
+      ORDER BY mb.fecha DESC, mb.creado_en DESC
+      LIMIT 200`,
+    [cuentaBancoId],
+  );
+
+  return filas.map((f) => {
+    const tasa = f.tasa ? Number(f.tasa) : null;
+    const aMoneda = (dop: number) =>
+      tasa && tasa > 0 ? redondear(dop / tasa) : redondear(dop);
+
+    return {
+      id: f.id,
+      numero: numeroDocumento("MB", f.numero),
+      tipo: f.tipo_mov === "deposito" ? "ingreso" : "egreso",
+      bancoNombre: f.banco_nombre,
+      moneda: f.moneda,
+      fechaIso: f.fecha,
+      tipoCuentaCodigo: f.contra_codigo ?? "",
+      tipoCuentaNombre: f.contra_nombre ?? "",
+      monto: Number(f.monto),
+      comision: aMoneda(Number(f.comision_dop)),
+      impuesto: aMoneda(Number(f.impuesto_dop)),
+      referencia: f.referencia,
+      concepto: f.concepto,
+      realizadoPor: f.realizado_por ?? "—",
+    };
+  });
 }

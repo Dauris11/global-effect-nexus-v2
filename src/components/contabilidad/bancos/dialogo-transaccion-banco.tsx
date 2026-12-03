@@ -3,9 +3,10 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowDownLeft, ArrowUpRight, Check, Loader2 } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Check, History, Loader2, Printer } from "lucide-react";
 
 import { BotonAsiento } from "@/components/contabilidad/asiento/boton-asiento";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,6 +27,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  abrirVentanaComprobanteBanco,
+  imprimirComprobanteBanco,
+  type DatosComprobanteBanco,
+} from "@/lib/contabilidad/imprimir-comprobante-banco";
+import { formatearFechaDdMmYyyy } from "@/lib/contabilidad/nomina-empleados";
+import {
+  listarHistoricoTransaccionesBancoAction,
   previsualizarAsientoTransaccionBancoAction,
   registrarTransaccionBancoAction,
   type CuentaContrapartidaBanco,
@@ -77,7 +85,131 @@ export function AccionesTransaccionBanco({
         cuentas={cuentasEgreso}
         impuestoTransferencia={impuestoTransferencia}
       />
+      <DialogoHistoricoBanco cuentaBancoId={cuentaBancoId} nombreBanco={nombreBanco} />
     </>
+  );
+}
+
+/**
+ * Botón «Histórico» junto a Egreso: abre una tabla con tipo de ingreso o egreso,
+ * fecha, monto, referencia y concepto para reimprimir el comprobante simple B&N.
+ */
+export function DialogoHistoricoBanco({
+  cuentaBancoId,
+  nombreBanco,
+}: {
+  cuentaBancoId: string;
+  nombreBanco: string;
+}) {
+  const t = useTranslations("contab.bancos.transaccion");
+  const [abierto, setAbierto] = useState(false);
+  const [registros, setRegistros] = useState<DatosComprobanteBanco[]>([]);
+  const [cargando, iniciarCarga] = useTransition();
+
+  const abrir = (next: boolean) => {
+    setAbierto(next);
+    if (next) {
+      iniciarCarga(async () => {
+        const lista = await listarHistoricoTransaccionesBancoAction(cuentaBancoId);
+        setRegistros(lista);
+      });
+    }
+  };
+
+  return (
+    <Dialog open={abierto} onOpenChange={abrir}>
+      <DialogTrigger asChild>
+        <Button type="button" variant="outline" size="sm">
+          <History className="size-4" />
+          {t("botonHistorico")}
+        </Button>
+      </DialogTrigger>
+
+      <DialogContent className="w-[95vw] md:w-[95vw] md:max-w-5xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{t("historicoTitulo", { banco: nombreBanco })}</DialogTitle>
+          <DialogDescription>{t("historicoDesc")}</DialogDescription>
+        </DialogHeader>
+
+        {cargando ? (
+          <div className="flex h-36 items-center justify-center gap-2 text-sm text-tinta-2">
+            <Loader2 className="size-4 animate-spin text-marca-500" />
+            {t("historicoCargando")}
+          </div>
+        ) : registros.length === 0 ? (
+          <div className="rounded-lg border border-linea bg-surface-2/50 py-10 text-center text-sm text-tinta-2">
+            {t("historicoVacio")}
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-linea bg-card">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-linea bg-muted font-semibold text-tinta-2">
+                <tr>
+                  <th className="whitespace-nowrap px-3 py-2.5">{t("colTipo")}</th>
+                  <th className="whitespace-nowrap px-3 py-2.5">{t("colFecha")}</th>
+                  <th className="whitespace-nowrap px-3 py-2.5 text-right">{t("colMonto")}</th>
+                  <th className="whitespace-nowrap px-3 py-2.5">{t("colReferencia")}</th>
+                  <th className="px-3 py-2.5">{t("colConcepto")}</th>
+                  <th className="whitespace-nowrap px-3 py-2.5 text-right">{t("colAccion")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-linea">
+                {registros.map((r) => {
+                  const simbolo = r.moneda === "USD" ? "US$" : "RD$";
+                  return (
+                    <tr key={r.id} className="hover:bg-surface-2/50">
+                      <td className="px-3 py-2.5">
+                        <div className="flex items-center gap-1.5">
+                          <Badge variant="outline" className="border-linea bg-surface-2 text-[11px] text-tinta-2">
+                            {r.tipo === "ingreso" ? t("botonIngreso") : t("botonEgreso")}
+                          </Badge>
+                          <span className="font-medium text-tinta">
+                            {r.tipoCuentaCodigo ? `${r.tipoCuentaCodigo} · ${r.tipoCuentaNombre}` : "—"}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2.5 font-mono tabular-nums text-tinta-2">
+                        {formatearFechaDdMmYyyy(r.fechaIso)}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono font-semibold tabular-nums text-tinta">
+                        {simbolo}{" "}
+                        {r.monto.toLocaleString("es-DO", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2.5 font-mono text-tinta-2">
+                        {r.referencia?.trim() || "—"}
+                      </td>
+                      <td className="max-w-xs truncate px-3 py-2.5 text-tinta" title={r.concepto}>
+                        {r.concepto}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-right">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => imprimirComprobanteBanco(r)}
+                        >
+                          <Printer className="size-3.5" />
+                          {t("reimprimir")}
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setAbierto(false)}>
+            {t("cerrar")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -167,12 +299,17 @@ function DialogoTransaccionBanco({
       return;
     }
 
+    // Abrir la ventana de comprobante antes de la llamada asíncrona para evitar bloqueo de popups
+    const ventana = abrirVentanaComprobanteBanco();
+
     iniciar(async () => {
       const res = await registrarTransaccionBancoAction(construirInput());
       if (!res.ok) {
+        ventana?.close();
         setError(t(`errores.${res.error}` as "errores.error"));
         return;
       }
+      imprimirComprobanteBanco(res.comprobante, ventana);
       setAbierto(false);
       router.refresh();
     });

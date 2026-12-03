@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
+import { useRouter } from "@/i18n/navigation";
 import { AsientoPrevio } from "./asiento-previo";
 import type { NominaDetallada } from "@/server/contabilidad/nomina/consultas";
 import {
@@ -35,6 +35,7 @@ export function DialogoDetalleNomina({
   cuentaOrigenInicialId?: string | null;
 }) {
   const t = useTranslations("contab.nomina");
+  const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [procesandoAccion, setProcesandoAccion] = useState(false);
@@ -81,6 +82,7 @@ export function DialogoDetalleNomina({
     try {
       await aprobarNomina(nominaId);
       await cargarDetalle();
+      router.refresh();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error al aprobar nómina");
     } finally {
@@ -95,7 +97,9 @@ export function DialogoDetalleNomina({
     setAvisoVolantes(null);
     try {
       await pagarNomina(nominaId, cuentaBancoSeleccionada);
-      await cargarDetalle();
+      setAbierto(false);
+      router.push("/contabilidad/nomina/historico");
+      router.refresh();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error al pagar nómina");
     } finally {
@@ -141,20 +145,6 @@ export function DialogoDetalleNomina({
         <DialogHeader>
           <div className="flex items-center justify-between">
             <DialogTitle>{t("detalleTitulo", { codigo })}</DialogTitle>
-            {nomina && (
-              <Badge
-                variant="outline"
-                className={
-                  nomina.estado === "pagada"
-                    ? "border-linea bg-muted text-status-success-fg"
-                    : nomina.estado === "aprobada"
-                    ? "border-marca-500/30 bg-marca-500/10 text-marca-500"
-                    : "border-linea bg-muted text-tinta-2 dark:text-tinta-2"
-                }
-              >
-                {nomina.estado.toUpperCase()}
-              </Badge>
-            )}
           </div>
         </DialogHeader>
 

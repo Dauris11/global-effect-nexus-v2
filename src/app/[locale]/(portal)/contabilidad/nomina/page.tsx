@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Settings } from "lucide-react";
+import { History, Settings } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -104,8 +104,11 @@ export default async function PaginaNomina() {
     })),
   ];
 
+  // Las nóminas ya pagadas viven en Histórico (`/contabilidad/nomina/historico`).
+  const nominasActivas = nominas.filter((n) => n.estado !== "pagada" && n.estado !== "anulada");
+
   const nominaInicial =
-    puedeVerConfig && nominas.length > 0 ? await obtenerNomina(nominas[0].id) : null;
+    puedeVerConfig && nominasActivas.length > 0 ? await obtenerNomina(nominasActivas[0].id) : null;
 
   return (
     <PageContainer className="animate-entrada space-y-6">
@@ -113,19 +116,27 @@ export default async function PaginaNomina() {
         title={t("titulo")}
         secondaryActions={
           puedeVerConfig ? (
-            <Button asChild variant="outline" size="md">
-              <Link href="/contabilidad/nomina/configuracion">
-                <Settings className="size-4" />
-                {t("config.titulo")}
-              </Link>
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button asChild variant="outline" size="md">
+                <Link href="/contabilidad/nomina/historico">
+                  <History className="size-4" />
+                  {t("historico.titulo")}
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="md">
+                <Link href="/contabilidad/nomina/configuracion">
+                  <Settings className="size-4" />
+                  {t("config.titulo")}
+                </Link>
+              </Button>
+            </div>
           ) : undefined
         }
       />
 
       <NextIntlClientProvider messages={mensajes}>
         <VistaNomina
-          nominas={nominas}
+          nominas={nominasActivas}
           nominaInicial={nominaInicial}
           tiposNomina={tiposNomina}
           empleados={empleados}

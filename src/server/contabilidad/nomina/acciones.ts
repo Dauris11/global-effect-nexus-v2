@@ -857,7 +857,9 @@ export async function crearEmpleado(input: CrearEmpleadoInput): Promise<{ id: st
     return rows[0];
   });
 
-  revalidatePath("/contabilidad/nomina");
+  revalidatePath("/[locale]/contabilidad/nomina", "layout");
+  revalidatePath("/[locale]/contabilidad/asientos", "layout");
+  revalidatePath("/[locale]/contabilidad/libros", "layout");
   return res;
 }
 
@@ -1155,7 +1157,9 @@ export async function crearNomina(input: CrearNominaInput): Promise<{ id: string
     return { id: nominaId, codigo };
   });
 
-  revalidatePath("/contabilidad/nomina");
+  revalidatePath("/[locale]/contabilidad/nomina", "layout");
+  revalidatePath("/[locale]/contabilidad/asientos", "layout");
+  revalidatePath("/[locale]/contabilidad/libros", "layout");
   return res;
 }
 
@@ -1264,7 +1268,7 @@ export async function aprobarNomina(nominaId: string): Promise<{ asientoId: null
     console.error("[nomina] no se pudo notificar aprobación", errAviso);
   }
 
-  revalidatePath("/contabilidad/nomina");
+  revalidatePath("/[locale]/contabilidad/nomina", "layout");
   return { asientoId: res.asientoId };
 }
 
@@ -1314,7 +1318,7 @@ export async function pagarNomina(
     ]);
 
     const { rows: asRows } = await cliente.query<{ id: string }>(
-      `SELECT contabilidad.crear_asiento($1::date, $2, 'ajuste', 'contabilidad.nomina', $3, $4::jsonb) AS id`,
+      `SELECT contabilidad.crear_asiento($1::date, $2, 'automatico', 'contabilidad.nomina', $3, $4::jsonb) AS id`,
       [nom.fecha_pago, `Nómina ${nom.codigo}: gastos, TSS por pagar y desembolso`, nominaId, JSON.stringify(lineas)],
     );
     const asientoPagoId = asRows[0].id;
@@ -1338,7 +1342,9 @@ export async function pagarNomina(
     console.error("[nomina] no se pudieron encolar volantes de pago", errCorreo);
   }
 
-  revalidatePath("/contabilidad/nomina");
+  revalidatePath("/[locale]/contabilidad/nomina", "layout");
+  revalidatePath("/[locale]/contabilidad/asientos", "layout");
+  revalidatePath("/[locale]/contabilidad/libros", "layout");
   return res;
 }
 

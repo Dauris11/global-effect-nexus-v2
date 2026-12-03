@@ -10,6 +10,7 @@ import {
   FileText,
   HandCoins,
   HandHeart,
+  History,
   Inbox,
   Landmark,
   GraduationCap,
@@ -234,6 +235,15 @@ export const MODULOS_CONTABLES: readonly ModuloContable[] = [
     icono: Users,
     permiso: "contabilidad.nomina",
     enAdministracion: true,
+  },
+  {
+    clave: "nomina-historico",
+    grupo: "gastos",
+    etiqueta: "payrollHistory",
+    href: "/contabilidad/nomina/historico",
+    icono: History,
+    permiso: "contabilidad.nomina",
+    enAdministracion: false,
   },
   {
     clave: "nomina-configuracion",

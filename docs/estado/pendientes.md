@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Histórico de Nómina, pago con asiento automático y comprobante B&N + Histórico en Bancos (3 dic 2026)
+
+- [x] **Confirmar pago bancario → asiento automático y paso a Histórico (`/contabilidad/nomina/historico`):** al oprimir «Confirmar pago bancario» en `DialogoDetalleNomina`, `pagarNomina` genera el asiento contable automático (`tipo = 'automatico'`) y pasa la corrida a `estado = 'pagada'`, moviéndola fuera de las corridas activas hacia la nueva vista **Histórico** (disponible al lado de **Configuración** tanto en el encabezado de Nómina como en las subpestañas del módulo).
+- [x] **Histórico de Nómina (`VistaHistoricoNomina` y `TablaLineasNomina`):** muestra cada nómina pagada con su nombre y código (`NOM-YYYY-MM-...`); al hacer clic abre un modal amplio con la misma tabla de 11 columnas generada originalmente y botón para volver a descargar el archivo TXT de **TSS SUIR Plus**. Eliminado el label de «aprobada»/«aprobado» en `TablaNominaGenerada` y `DialogoDetalleNomina`.
+- [x] **Comprobante bancario simple B&N de media hoja (`imprimir-comprobante-banco.ts`) e Histórico en Bancos (`DialogoHistoricoBanco`):** al registrar cualquier Ingreso o Egreso bancario se genera automáticamente un comprobante simple en blanco y negro (`<= 126mm`, mitad superior de hoja carta) con los datos de la transferencia y la línea de firma «Realizado por»; el botón **Histórico** al lado de **Egreso** despliega la tabla con tipo de ingreso o egreso, fecha, monto, referencia y concepto y permite reimprimir cualquier comprobante.
+
 ## Transacciones bancarias contra cuentas contables y ajuste de badge en Nómina (2 dic 2026)
 
 - [x] **Etiqueta «borrador» removida junto a «Normal»/«Pascual» en Nómina:** `TablaNominaGenerada` ya no muestra el badge de estado cuando la corrida está en `borrador`.

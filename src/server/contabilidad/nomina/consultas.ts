@@ -364,6 +364,7 @@ export async function listarUsuariosVinculables(): Promise<UsuarioVinculableNomi
 export async function listarNominas(filtros?: {
   anio?: number;
   mes?: number;
+  estado?: "borrador" | "aprobada" | "pagada" | "anulada";
 }): Promise<NominaResumen[]> {
   await requerirPermiso("contabilidad.leer");
 
@@ -378,6 +379,11 @@ export async function listarNominas(filtros?: {
   if (filtros?.mes) {
     valores.push(filtros.mes);
     condiciones.push(`n.mes = $${valores.length}`);
+  }
+
+  if (filtros?.estado) {
+    valores.push(filtros.estado);
+    condiciones.push(`n.estado = $${valores.length}`);
   }
 
   const whereClausula = condiciones.length > 0 ? `WHERE ${condiciones.join(" AND ")}` : "";

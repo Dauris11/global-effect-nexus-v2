@@ -6,7 +6,10 @@ import { getTranslations } from "next-intl/server";
 
 import { BotonAnularPartida, Conciliador } from "@/components/contabilidad/bancos/conciliador";
 import { DialogoConfigurarCuentaBanco } from "@/components/contabilidad/bancos/dialogo-configurar-banco";
-import { AccionesTransaccionBanco } from "@/components/contabilidad/bancos/dialogo-transaccion-banco";
+import {
+  AccionesTransaccionBanco,
+  DialogoHistoricoBanco,
+} from "@/components/contabilidad/bancos/dialogo-transaccion-banco";
 import { DialogoSubirEstado } from "@/components/contabilidad/bancos/formularios-banco";
 import { LibroBanco } from "@/components/contabilidad/bancos/libro-banco";
 import { Monto } from "@/components/contabilidad/comun";
@@ -114,7 +117,7 @@ export default async function PaginaCuentaBanco({
           }
           acciones={
             <div className="flex flex-wrap items-center gap-2">
-              {registra && (
+              {registra ? (
                 <AccionesTransaccionBanco
                   cuentaBancoId={cuenta.id}
                   nombreBanco={cuenta.nombre}
@@ -124,6 +127,8 @@ export default async function PaginaCuentaBanco({
                   cuentasEgreso={opcionesTx.cuentasEgreso}
                   impuestoTransferencia={opcionesTx.impuestoTransferencia}
                 />
+              ) : (
+                <DialogoHistoricoBanco cuentaBancoId={cuenta.id} nombreBanco={cuenta.nombre} />
               )}
               {concilia && <DialogoSubirEstado cuentaId={cuenta.id} formatos={formatos} />}
               <Button asChild variant="outline" size="sm">
