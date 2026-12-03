@@ -618,7 +618,10 @@
     "leftTag": "Se quitó",
     "fromWaitlistTag": "De la espera",
     "rejectedTag": "Sin plato",
-    "reviewError": "No se pudo guardar. Inténtalo de nuevo."
+    "reviewError": "No se pudo guardar. Inténtalo de nuevo.",
+    "nameLabel": "Tu nombre completo",
+    "nameExample": "Ej.: Ana Pérez",
+    "waitlistShort": "Lista cerrada: entras en espera, sin plato asegurado."
   },
   "portal": {
     "openMenu": "Abrir menú",

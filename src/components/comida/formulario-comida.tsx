@@ -1,12 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { CheckCircle2, Loader2, UtensilsCrossed } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, Utensils } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
+import { ALERTA_RIESGO } from "@/lib/paleta";
 import {
   inscribirseAComida,
   type EstadoComida,
@@ -32,6 +32,7 @@ export function FormularioComida({
   /** Pasó el cierre: lo que se envía entra a la lista de espera, sin plato asegurado. */
   enEspera?: boolean;
   textos: {
+    ejemploNombre: string;
     espera: string;
     enviarEspera: string;
     avisoEspera: string;
@@ -51,10 +52,10 @@ export function FormularioComida({
 
   if (estado.estado === "ok" || estado.estado === "espera") {
     return (
-      <div className="flex items-start gap-3 rounded-xl border border-marca-500/30 bg-marca-500/10 p-4">
-        <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-marca-700" />
-        <p className="text-sm font-semibold text-tinta">{estado.estado === "espera" ? textos.espera : textos.ok}</p>
-      </div>
+      <p role="status" className="text-body flex items-start gap-2 font-semibold text-tinta">
+        <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-status-success" />
+        {estado.estado === "espera" ? textos.espera : textos.ok}
+      </p>
     );
   }
 
@@ -68,7 +69,7 @@ export function FormularioComida({
           : null;
 
   return (
-    <form action={enviar} className="space-y-3">
+    <form action={enviar} className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="nombre">{textos.nombre}</Label>
         <Input
@@ -77,34 +78,23 @@ export function FormularioComida({
           required
           minLength={3}
           autoComplete="name"
-          placeholder={textos.nombre}
+          placeholder={textos.ejemploNombre}
           disabled={!abierto}
           aria-invalid={mensaje !== null || undefined}
         />
       </div>
 
       {mensaje && (
-        <p
-          role="alert"
-          className={cn(
-            "rounded-lg px-3 py-2 text-xs font-medium",
-            estado.estado === "duplicado"
-              ? "bg-marca-500/10 text-marca-800"
-              : "bg-destructive/10 text-destructive",
-          )}
-        >
-          {mensaje}
+        <p role="alert" className={ALERTA_RIESGO.contenedor}>
+          <AlertCircle className={ALERTA_RIESGO.icono} />
+          <span className={ALERTA_RIESGO.texto}>{mensaje}</span>
         </p>
       )}
 
-      {enEspera && abierto && <p className="text-xs text-tinta-2">{textos.avisoEspera}</p>}
+      {enEspera && abierto && <p className="text-meta">{textos.avisoEspera}</p>}
 
-      <Button type="submit" className="w-full" disabled={enviando || !abierto}>
-        {enviando ? (
-          <Loader2 className="size-4 animate-spin" />
-        ) : (
-          <UtensilsCrossed className="size-4" />
-        )}
+      <Button type="submit" size="lg" className="w-full" disabled={enviando || !abierto}>
+        {enviando ? <Loader2 className="animate-spin" /> : <Utensils />}
         {!abierto ? textos.cerrado : enEspera ? textos.enviarEspera : textos.enviar}
       </Button>
     </form>

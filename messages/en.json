@@ -618,7 +618,10 @@
     "leftTag": "Dropped out",
     "fromWaitlistTag": "From waitlist",
     "rejectedTag": "No meal",
-    "reviewError": "Could not save. Try again."
+    "reviewError": "Could not save. Try again.",
+    "nameLabel": "Your full name",
+    "nameExample": "E.g. Ana Pérez",
+    "waitlistShort": "List closed: you join the waitlist, meal not guaranteed."
   },
   "portal": {
     "openMenu": "Open menu",
