@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import "@/components/auth/auth.css";
-import { FondoGrano } from "@/components/auth/fondo-grano";
+import { CampoParticulas } from "@/components/auth/campo-particulas";
 import { Link } from "@/i18n/navigation";
 
 /** Las pantallas de acceso no se indexan (GS-01: login y áreas privadas con `noindex`). */
@@ -45,7 +45,8 @@ export default function LayoutAuth({ children }: { children: React.ReactNode }) 
       </aside>
 
       <main className="relative flex flex-col px-6 py-6 sm:px-12 lg:order-1 overflow-hidden">
-        <FondoGrano opacidadGrano={0.06} cantidadParticulas={30} />
+        {/* Trazos que reaccionan al puntero: decorativo, debajo del formulario. */}
+        <CampoParticulas />
         <div className="relative z-10">
           <Link
             href="/"
