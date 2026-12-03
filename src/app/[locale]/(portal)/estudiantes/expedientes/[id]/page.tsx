@@ -50,6 +50,9 @@ const PESTANA_ANTIGUA: Record<string, (typeof PESTANAS)[number]> = {
   record: "academic",
   curriculum: "academic",
   g360: "academic",
+  // «Registrar calificaciones del período» abre la académica con el panel ya abierto.
+  calificar: "academic",
+  historial: "academic",
   sponsorship: "followUp",
   financiero: "costs",
 };

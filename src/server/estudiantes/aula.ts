@@ -48,6 +48,8 @@ export type AsignacionDelEstudiante = {
   limite_mb?: number;
   formatos_permitidos?: string[];
   puntaje_maximo?: number;
+  /** Lo que pesa en la nota final propuesta (0069); 1 si no se fijó. */
+  peso?: number;
   permite_entregas_tardias?: boolean;
   instrucciones_entrega?: string | null;
   entrega_id?: string | null;
@@ -95,6 +97,7 @@ export async function asignacionesDelEstudiante(
             coalesce(a.limite_mb, 15)::int AS limite_mb,
             coalesce(a.formatos_permitidos, ARRAY['pdf', 'docx', 'zip'])::text[] AS formatos_permitidos,
             coalesce(a.puntaje_maximo, 100.00)::float8 AS puntaje_maximo,
+            coalesce(a.peso, 1)::float8 AS peso,
             coalesce(a.permite_entregas_tardias, true) AS permite_entregas_tardias,
             a.instrucciones_entrega,
             e.id AS entrega_id,

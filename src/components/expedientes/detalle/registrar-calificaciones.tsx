@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
+import { etiquetaPeriodo, leerEtiquetaPeriodo } from "@/lib/gradua";
+import { compararPeriodos } from "@/lib/historial-academico";
 import { LETRAS_SIN_PUNTUACION, RETIRADA } from "@/lib/indice-academico";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import { registrarCalificaciones, type EstadoCalificaciones } from "@/server/universidades/calificaciones";
@@ -33,12 +35,27 @@ type FiltroMaterias = "por_dar" | "retomar" | "pendientes" | "todas";
 
 const LETRAS_NO_NUMERICAS = new Set<string>([RETIRADA, ...LETRAS_SIN_PUNTUACION]);
 
-/** Cuatrimestre del año según el mes, para que casi siempre quede bien sin tocarlo. */
-const rondaSugerida = () => {
-  const mes = new Date().getMonth();
+const OTRO = "otro";
 
-  return mes < 4 ? 1 : mes < 8 ? 2 : 3;
-};
+/**
+ * Los períodos que se ofrecen de un toque: el de hoy, los cinco anteriores y los
+ * que ya están en el récord del estudiante. Lo demás, con «Otro período».
+ */
+function opcionesDePeriodo(sugerido: { anio: number; ronda: number }, conocidos: readonly string[]): string[] {
+  const set = new Set(conocidos);
+  let { anio, ronda } = sugerido;
+
+  for (let i = 0; i < 6; i++) {
+    set.add(etiquetaPeriodo(anio, ronda));
+    ronda -= 1;
+    if (ronda === 0) {
+      ronda = 3;
+      anio -= 1;
+    }
+  }
+
+  return [...set].filter((p) => leerEtiquetaPeriodo(p)).sort(compararPeriodos);
+}
 
 const sinAcentos = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -55,9 +72,13 @@ export function RegistrarCalificaciones({
   letraMinima = "C",
   tienePensum = true,
   codigoInicial = "",
+  periodoSugerido,
+  periodosConocidos = [],
   alTerminar,
 }: {
   estudianteId: string;
+  periodoSugerido: { anio: number; ronda: number };
+  periodosConocidos?: readonly string[];
   materias: MateriaPorCalificar[];
   letras: LetraDeUniversidad[];
   letraMinima?: string;
@@ -67,8 +88,20 @@ export function RegistrarCalificaciones({
 }) {
   const router = useRouter();
   const t = useTranslations("catalog.grades");
-  const [anio, setAnio] = useState(new Date().getFullYear());
-  const [ronda, setRonda] = useState(rondaSugerida());
+  const th = useTranslations("historialNotas");
+  const opciones = useMemo(() => opcionesDePeriodo(periodoSugerido, periodosConocidos), [periodoSugerido, periodosConocidos]);
+  const [elegido, setElegido] = useState(etiquetaPeriodo(periodoSugerido.anio, periodoSugerido.ronda));
+  const [anio, setAnio] = useState(periodoSugerido.anio);
+  const [ronda, setRonda] = useState(periodoSugerido.ronda);
+  const elegirPeriodo = (valor: string) => {
+    setElegido(valor);
+    const p = leerEtiquetaPeriodo(valor);
+
+    if (p) {
+      setAnio(p.anio);
+      setRonda(p.ronda);
+    }
+  };
   const [filtro, setFiltro] = useState<FiltroMaterias>("por_dar");
   const [buscar, setBuscar] = useState(codigoInicial);
   const [notas, setNotas] = useState<Record<string, { letra: string; nota: string }>>({});
@@ -154,18 +187,27 @@ export function RegistrarCalificaciones({
 
       <section className="space-y-2">
         <h3 className="texto-titulo-tarjeta">{t("step1")}</h3>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="cal-anio">{t("year")}</Label>
-            <Input id="cal-anio" type="number" inputMode="numeric" min={2000} max={new Date().getFullYear() + 1} value={anio} onChange={(e) => setAnio(Number(e.target.value))} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="cal-ronda">{t("term")}</Label>
-            <select id="cal-ronda" value={ronda} onChange={(e) => setRonda(Number(e.target.value))} className={CLASE_SELECT}>
-              {[1, 2, 3].map((n) => <option key={n} value={n}>{t("termOption", { n })}</option>)}
-            </select>
-          </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="cal-periodo">{th("register.period")}</Label>
+          <select id="cal-periodo" value={elegido} onChange={(e) => elegirPeriodo(e.target.value)} className={CLASE_SELECT}>
+            {opciones.map((p) => <option key={p} value={p}>{p}</option>)}
+            <option value={OTRO}>{th("register.otherPeriod")}</option>
+          </select>
         </div>
+        {elegido === OTRO && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="cal-anio">{t("year")}</Label>
+              <Input id="cal-anio" type="number" inputMode="numeric" min={2000} max={periodoSugerido.anio + 1} value={anio} onChange={(e) => setAnio(Number(e.target.value))} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="cal-ronda">{t("term")}</Label>
+              <select id="cal-ronda" value={ronda} onChange={(e) => setRonda(Number(e.target.value))} className={CLASE_SELECT}>
+                {[1, 2, 3].map((n) => <option key={n} value={n}>{t("termOption", { n })}</option>)}
+              </select>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="space-y-3">

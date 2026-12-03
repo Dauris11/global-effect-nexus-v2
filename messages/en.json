@@ -1368,7 +1368,8 @@
       "searchLabel": "Search",
       "all": "All",
       "moreFilters": "More filters",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "removeFilter": "Remove filter {label}"
     },
     "attention": {
       "title": "What needs your attention",
@@ -1799,7 +1800,8 @@
         "indice_bajo": "Lowest GPA",
         "ingreso_reciente": "Most recent entry"
       },
-      "quick": "Quick attention"
+      "quick": "Quick attention",
+      "optionWithCount": "{label} ({count})"
     },
     "views": {
       "cards": "Cards",
@@ -11829,5 +11831,72 @@
     "ahoraNo": "Not now",
     "instalarIos": "To get alerts on iPhone, add the portal to your home screen: Share › Add to Home Screen.",
     "bloqueadas": "Notifications are blocked. Allow them for this site in your browser or phone settings."
+  },
+  "historialNotas": {
+    "origin": {
+      "universidad": "University",
+      "g360": "Global Effect 360"
+    },
+    "columns": {
+      "subject": "Subject",
+      "program": "Program",
+      "credits": "Credits",
+      "grade": "Grade",
+      "letter": "Letter",
+      "status": "Status",
+      "student": "Student",
+      "university": "University",
+      "subjects": "Subjects",
+      "index": "GPA"
+    },
+    "history": {
+      "tab": "History",
+      "title": "Academic history",
+      "empty": "There are no subjects in the history yet.",
+      "subjects": "{count, plural, one {# subject} other {# subjects}}",
+      "passed": "{count, plural, one {# passed} other {# passed}}",
+      "termIndex": "Term GPA {value}",
+      "average": "Average {value}",
+      "totalSubjects": "Subjects taken"
+    },
+    "current": {
+      "tab": "This term",
+      "title": "Subjects this term",
+      "empty": "You have no subjects in progress right now.",
+      "noTasks": "There are no graded tasks in this subject yet.",
+      "finalByTeacher": "Final grade",
+      "finalProposed": "Proposed final",
+      "finalPending": "No grade yet",
+      "graded": "{graded} of {total} graded",
+      "sum": "Total: {got} / {max}"
+    },
+    "expediente": {
+      "historyTitle": "Full academic history",
+      "register": "Record term grades"
+    },
+    "register": {
+      "period": "Term",
+      "otherPeriod": "Other term (year and term)",
+      "credits": "{count, plural, one {# credit} other {# credits}}"
+    },
+    "periods": {
+      "historyTitle": "Term history",
+      "historyEmpty": "There are no grades in any term yet.",
+      "students": "{count, plural, one {# student} other {# students}}",
+      "grades": "{count, plural, one {# grade} other {# grades}}",
+      "open": "View grades for {period}",
+      "detailTitle": "Grades for term {period}",
+      "back": "Terms",
+      "print": "Print",
+      "empty": "No one has grades in this term.",
+      "search": "Search student or subject",
+      "allPrograms": "All programs",
+      "programFilter": "Program",
+      "printedOn": "Printed on {date}",
+      "openRecord": "Open {name}'s record"
+    },
+    "upload": {
+      "forUniversity": "Upload {university} grades"
+    }
   }
 }

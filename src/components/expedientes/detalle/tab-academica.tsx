@@ -1,6 +1,13 @@
+import { ClipboardPen, History } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { HistorialAcademico } from "@/components/academico/historial-academico";
 import { GraficaTendencia } from "@/components/dashboard/graficas";
+import { SeccionDesplegable } from "@/components/expedientes/detalle/seccion-desplegable";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import { diaEnRD } from "@/lib/fechas";
+import { periodoDeDia, unirHistorial } from "@/lib/historial-academico";
 import { SeccionGlobal360, type CatalogoRapido360 } from "@/components/expedientes/detalle/seccion-global-360";
 import { SeccionUniversidad } from "@/components/expedientes/detalle/seccion-universidad";
 import { SeccionRecordLiceo } from "@/components/expedientes/record-liceo/seccion-record-liceo";
@@ -68,8 +75,28 @@ export async function TabAcademica({
       <RecordHistoricoLegacy notas={notas} indice={indice} umbral={umbral} />
     ) : undefined;
 
+  const th = await getTranslations("historialNotas");
+  // El mismo historial unido que ve el estudiante en su portal, armado con lo que ya se leyó.
+  const historial = unirHistorial({ record, legado: notas, historial360 });
+
   return (
     <div className="space-y-4">
+      {/* La acción del día a día va arriba y a la vista, no escondida en la cabecera del desplegable. */}
+      {puedeEditar && (
+        <div className="flex justify-end">
+          <Button asChild className="w-full sm:w-auto">
+            <Link href={`/estudiantes/expedientes/${e.id}?seccion=calificar`}>
+              <ClipboardPen className="size-4" aria-hidden />
+              {th("expediente.register")}
+            </Link>
+          </Button>
+        </div>
+      )}
+
+      <SeccionDesplegable titulo={th("expediente.historyTitle")} icono={History} abiertoInicial={seccionPedida === "historial"}>
+        <HistorialAcademico periodos={historial} />
+      </SeccionDesplegable>
+
       <SeccionGlobal360
         estudianteId={e.id}
         datos={historial360}
@@ -96,7 +123,9 @@ export async function TabAcademica({
         cambios={cambios}
         puedeEditar={puedeEditar}
         puedeAdministrar={puedeAdministrar}
-        abiertoInicial={seccionPedida === "curriculum" || seccionPedida === "record" || seccionPedida === "university"}
+        abiertoInicial={["curriculum", "record", "university", "calificar"].includes(seccionPedida ?? "")}
+        calificarInicial={seccionPedida === "calificar"}
+        periodoSugerido={periodoDeDia(diaEnRD())}
         archivosSlot={
           <ArchivosAcademicos
             destino="estudiante"

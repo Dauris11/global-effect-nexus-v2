@@ -13,14 +13,17 @@ export function PanelConPestanas({
   etiquetaResumen,
   contenidoPrincipal,
   contenidoResumen,
+  resumenInicial = false,
 }: {
   etiquetaPrincipal: string;
   etiquetaResumen: string;
   contenidoPrincipal: ReactNode;
   contenidoResumen: ReactNode;
+  /** Abre en la segunda pestaña: un enlace filtrado (p. ej. `?periodo=`) pertenece a ella. */
+  resumenInicial?: boolean;
 }) {
   return (
-    <Tabs defaultValue="principal" className="space-y-6">
+    <Tabs defaultValue={resumenInicial ? "resumen" : "principal"} className="space-y-6">
       <TabsList className="w-fit">
         <TabsTrigger value="principal">{etiquetaPrincipal}</TabsTrigger>
         <TabsTrigger value="resumen">{etiquetaResumen}</TabsTrigger>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BookOpen, CheckCircle2, ChevronRight, FileUp, Pencil, Plus, Search, XCircle } from "lucide-react";
+import { BookOpen, CheckCircle2, ChevronRight, ClipboardPen, FileUp, Pencil, Search, XCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Link } from "@/i18n/navigation";
 import { fechaCorta, fechaLarga } from "@/lib/fechas";
 import type { CambioDePlan } from "@/server/expedientes/seguimiento";
@@ -42,6 +43,8 @@ export function SeccionUniversidad({
   puedeEditar,
   puedeAdministrar,
   abiertoInicial = false,
+  calificarInicial = false,
+  periodoSugerido,
   archivosSlot,
   legacyRecordSlot,
 }: {
@@ -60,6 +63,10 @@ export function SeccionUniversidad({
   puedeEditar: boolean;
   puedeAdministrar: boolean;
   abiertoInicial?: boolean;
+  /** Llega desde «Registrar calificaciones del período»: el panel se abre solo. */
+  calificarInicial?: boolean;
+  /** Cuatrimestre de hoy en RD, calculado en el servidor. */
+  periodoSugerido: { anio: number; ronda: number };
   archivosSlot: React.ReactNode;
   legacyRecordSlot?: React.ReactNode;
 }) {
@@ -69,7 +76,8 @@ export function SeccionUniversidad({
   const idioma = useLocale() === "en" ? "en" : "es";
 
   const [abierto, setAbierto] = useState(abiertoInicial);
-  const [modalCalif, setModalCalif] = useState(false);
+  const th = useTranslations("historialNotas");
+  const [modalCalif, setModalCalif] = useState(calificarInicial);
   const [codigoCalif, setCodigoCalif] = useState("");
   const [modalArchivos, setModalArchivos] = useState(false);
 
@@ -145,8 +153,8 @@ export function SeccionUniversidad({
           puedeEditar ? (
             <div className="flex flex-wrap gap-2">
               <Button type="button" size="sm" onClick={() => abrirCalificar("")} className="gap-1.5">
-                <Plus className="size-4" aria-hidden />
-                {tc("grades.quickButton")}
+                <ClipboardPen className="size-4" aria-hidden />
+                {th("expediente.register")}
               </Button>
               <Button type="button" size="sm" variant="outline" onClick={() => setModalArchivos(true)} className="gap-1.5">
                 <FileUp className="size-4" aria-hidden />
@@ -334,14 +342,17 @@ export function SeccionUniversidad({
 
       {puedeEditar && (
         <>
-          <Dialog open={modalCalif} onOpenChange={setModalCalif}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>{tc("grades.title")}</DialogTitle>
-                <DialogDescription>{tc("grades.step2")}</DialogDescription>
-              </DialogHeader>
-
+          {/* Panel lateral (docs/ux-rules.md §6): la lista del pénsum es larga y el expediente sigue a la vista. */}
+          <Sheet open={modalCalif} onOpenChange={setModalCalif}>
+            <SheetContent className="sm:w-[640px] sm:max-w-[680px]">
+              <header className="border-b border-linea px-6 pt-6 pr-16 pb-4">
+                <SheetTitle className="text-section">{th("expediente.register")}</SheetTitle>
+                <SheetDescription className="text-meta mt-1">{tc("grades.step2")}</SheetDescription>
+              </header>
+              <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
               <RegistrarCalificaciones
+                periodoSugerido={periodoSugerido}
+                periodosConocidos={record?.periodos.map((p) => p.periodo) ?? []}
                 key={codigoCalif || "todas"}
                 estudianteId={estudianteId}
                 materias={catalogo.materias.map((m) => ({
@@ -360,8 +371,9 @@ export function SeccionUniversidad({
                 codigoInicial={codigoCalif}
                 alTerminar={() => setModalCalif(false)}
               />
-            </DialogContent>
-          </Dialog>
+              </div>
+            </SheetContent>
+          </Sheet>
 
           <Dialog open={modalArchivos} onOpenChange={setModalArchivos}>
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">

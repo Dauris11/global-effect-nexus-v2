@@ -1,35 +1,25 @@
 import type { Metadata } from "next";
-import { CalendarRange, CheckCircle2, Clock, Layers, Star } from "lucide-react";
+import { CalendarRange, Layers } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { HistorialAcademico } from "@/components/academico/historial-academico";
 import { Cabecera } from "@/components/estudiante/cabecera";
-import { DistribucionLetras } from "@/components/estudiante/distribucion-letras";
 import { GraficoEvolucionCalificaciones } from "@/components/estudiante/graficos-modulos-estudiante";
-import { agruparPorPeriodo } from "@/components/estudiante/periodos";
+import { MateriasEnCurso } from "@/components/estudiante/materias-en-curso";
 import { Seccion } from "@/components/estudiante/seccion";
-import { TablaNotas } from "@/components/estudiante/tabla-notas";
 import { PanelConPestanas } from "@/components/layout/panel-con-pestanas";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChipFiltro } from "@/components/ui/chip-filtro";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { FilaChips } from "@/components/ui/fila-chips";
 import { StatCard } from "@/components/ui/stat-card";
-import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirRol } from "@/lib/auth";
-import { claveDeClase } from "@/lib/clases";
-import { aprobada, promedio } from "@/lib/notas";
-import { SEMAFORO } from "@/lib/paleta";
+import { resumenDePeriodo, unirHistorial } from "@/lib/historial-academico";
 import { indiceDelEstudiante } from "@/server/academico/indice";
-import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
-import { clasesDelEstudiante } from "@/server/estudiantes/clases";
-import {
-  estudianteDeUsuario,
-  notas360DelEstudiante,
-  notasDelEstudiante,
-} from "@/server/estudiantes/portal";
+import { materiasEnCursoConTareas } from "@/server/estudiantes/calificaciones";
+import { historial360DelEstudiante } from "@/server/estudiantes/historial-360";
+import { estudianteDeUsuario, notasDelEstudiante } from "@/server/estudiantes/portal";
+import { recordNativoDelEstudiante } from "@/server/universidades/consultas";
 
 export async function generateMetadata({
   params,
@@ -43,10 +33,14 @@ export async function generateMetadata({
 }
 
 /**
- * Calificaciones del estudiante divididas en dos pestañas:
- *   1. Progreso de la calificación: desglose de evaluaciones por módulo activo.
- *   2. Calificación final: notas finales publicadas con letra/índice y el
- *      apartado separado para las clases de Global Effect 360.
+ * Calificaciones del estudiante en dos pestañas:
+ *   1. Este período: cada materia que cursa con la nota de cada tarea, la suma y
+ *      la nota final (la del docente o la propuesta).
+ *   2. Historial: todas las materias de todos los períodos, de la carrera y de
+ *      Global Effect 360, el mismo historial que ve administración en su expediente.
+ *
+ * Solo el rol estudiante entra, y todo se lee con SU `estudiante.id` sacado de la
+ * sesión: ninguna consulta toma el estudiante de la URL.
  */
 export default async function PaginaCalificaciones({
   params,
@@ -60,221 +54,68 @@ export default async function PaginaCalificaciones({
 
   const usuario = await requerirRol(["estudiante"]);
   const estudiante = await estudianteDeUsuario(usuario.id);
+  const id = estudiante?.id ?? null;
 
-  const [t, mensajes, notas, notas360, clasesActivas, asignaciones] =
-    await Promise.all([
-      getTranslations({ locale, namespace: "studentPortal" }),
-      mensajesCliente(["studentPortal"]),
-      notasDelEstudiante(estudiante.id),
-      notas360DelEstudiante(estudiante.id),
-      clasesDelEstudiante(estudiante.id),
-      asignacionesDelEstudiante(estudiante.id),
-    ]);
+  const [t, mensajes, enCurso, legado, historial360, record, indiceNativo] = await Promise.all([
+    getTranslations({ locale, namespace: "studentPortal" }),
+    mensajesCliente(["studentPortal"]),
+    materiasEnCursoConTareas(id),
+    notasDelEstudiante(id),
+    id ? historial360DelEstudiante(id) : Promise.resolve({ periodos: [], promedio: null }),
+    recordNativoDelEstudiante(id),
+    indiceDelEstudiante(id),
+  ]);
+  const th = await getTranslations({ locale, namespace: "historialNotas" });
 
-  const promedio360 = promedio(notas360.map((nota) => nota.nota));
-  const periodos360 = agruparPorPeriodo(notas360);
+  const periodos = unirHistorial({ record, legado, historial360 });
+  const todas = periodos.flatMap((p) => p.materias);
+  const general = resumenDePeriodo(todas);
+  const indice = indiceNativo ?? (legado.length > 0 ? legado.reduce((s, n) => s + n.gpa, 0) / legado.length : null);
 
-  const todas = notas.map((nota) => nota.nota);
-  const promedioGeneral = promedio(todas);
-  const indice =
-    (await indiceDelEstudiante(estudiante?.id ?? null)) ??
-    promedio(notas.map((nota) => nota.gpa));
-  const aprobadas = todas.filter(aprobada).length;
+  const hayFiltro = periodos.some((p) => p.clave === periodoElegido);
+  const visibles = hayFiltro ? periodos.filter((p) => p.clave === periodoElegido) : periodos;
 
-  const periodos = agruparPorPeriodo(notas);
-
-  const hayFiltro = periodos.some((periodo) => periodo.id === periodoElegido);
-  const visibles = hayFiltro
-    ? periodos.filter((periodo) => periodo.id === periodoElegido)
-    : periodos;
-
-  const notasVisibles = visibles.flatMap((periodo) => periodo.notas);
-
-  const evaluacionesPorModulo = clasesActivas.map((clase) => {
-    const items = asignaciones.filter(
-      (a) =>
-        a.materia.toLowerCase() === clase.nombre.toLowerCase() &&
-        (a.tipo === "tarea" || a.tipo === "examen"),
-    );
-    const calificadas = items.filter((a) => a.calificacion !== null);
-    const promedioParcial =
-      calificadas.length > 0
-        ? calificadas.reduce((acc, item) => acc + (item.calificacion ?? 0), 0) /
-          calificadas.length
-        : null;
-    return {
-      clase,
-      items,
-      calificadas: calificadas.length,
-      promedioParcial,
-    };
-  });
-
-  const contenidoProgreso = (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h2 className="texto-titulo-seccion">{t("gradesPage.progressTitle")}</h2>
-        <p className="text-sm text-tinta-2">{t("gradesPage.progressHint")}</p>
-      </div>
-
-      {evaluacionesPorModulo.length === 0 ? (
-        <EstadoVacio icono={Star} titulo={t("gradesPage.progressEmpty")} />
-      ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {evaluacionesPorModulo.map(({ clase, items, calificadas, promedioParcial }) => (
-            <Card key={claveDeClase(clase.origen, clase.id)} className="overflow-hidden border-marca-100/90 shadow-card">
-              <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-marca-100/70 bg-marca-50/45 pb-3">
-                <div className="min-w-0">
-                  <CardTitle className="truncate text-sm font-semibold text-tinta">
-                    {clase.nombre}
-                  </CardTitle>
-                  <p className="truncate text-xs text-tinta-2">
-                    {[clase.docente, clase.periodo].filter(Boolean).join(" · ")}
-                  </p>
-                </div>
-                <Badge variant="marca" className="shrink-0 tabular-nums">
-                  {t("gradesPage.accumulatedAvg")}:{" "}
-                  {promedioParcial === null ? "—" : promedioParcial.toFixed(1)}
-                </Badge>
-              </CardHeader>
-
-              <CardContent className="space-y-3 pt-4">
-                <p className="text-xs font-medium text-tinta-3">
-                  {t("gradesPage.gradedItemsCount", {
-                    graded: calificadas,
-                    total: items.length,
-                  })}
-                </p>
-
-                {items.length === 0 ? (
-                  <p className="text-xs text-tinta-3">{t("gradesPage.progressEmpty")}</p>
-                ) : (
-                  <ul className="divide-y divide-linea">
-                    {items.map((item) => (
-                      <li
-                        key={item.id}
-                        className="flex items-center justify-between gap-3 py-2 text-sm"
-                      >
-                        <Link
-                          href={`/portal/estudiante/clases/${claveDeClase(clase.origen, clase.id)}`}
-                          className="min-w-0 flex-1 truncate font-medium text-marca-600 hover:underline"
-                        >
-                          {item.titulo}
-                        </Link>
-                        {item.calificacion !== null ? (
-                          <Badge
-                            variant="outline"
-                            className="shrink-0 gap-1 border-transparent text-xs font-semibold tabular-nums text-white"
-                            style={{ backgroundColor: SEMAFORO.dentro }}
-                          >
-                            <CheckCircle2 className="size-3" />
-                            {item.calificacion}
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline" className="shrink-0 gap-1 text-xs">
-                            <Clock className="size-3" />
-                            {t("gradesPage.pendingGrade")}
-                          </Badge>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-    </div>
+  const contenidoEnCurso = (
+    <Seccion titulo={th("current.title")}>
+      <MateriasEnCurso materias={enCurso} />
+    </Seccion>
   );
 
-  const contenidoFinal = (
+  const contenidoHistorial = (
     <div className="space-y-8">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-        <StatCard
-          variant="centrada"
-          valor={promedioGeneral === null ? "—" : promedioGeneral.toFixed(1)}
-          etiqueta={t("stats.average")}
-        />
-        <StatCard
-          variant="centrada"
-          valor={indice === null ? "—" : indice.toFixed(2)}
-          etiqueta={`${t("gradesPage.gpaShort")} ${t("gpaScale")}`}
-        />
-        <StatCard
-          variant="centrada"
-          valor={String(notas.length)}
-          etiqueta={t("gradesPage.stats.evaluations")}
-        />
-        <StatCard
-          variant="centrada"
-          valor={String(aprobadas)}
-          etiqueta={t("stats.passed")}
-        />
+        <StatCard variant="centrada" valor={indice === null ? "—" : indice.toFixed(2)} etiqueta={`${t("gradesPage.gpaShort")} ${t("gpaScale")}`} />
+        <StatCard variant="centrada" valor={general.promedio === null ? "—" : general.promedio.toFixed(1)} etiqueta={t("stats.average")} />
+        <StatCard variant="centrada" valor={String(general.materias)} etiqueta={th("history.totalSubjects")} />
+        <StatCard variant="centrada" valor={String(general.aprobadas)} etiqueta={t("stats.passed")} />
       </div>
 
-      {notas.length === 0 && notas360.length === 0 ? (
-        <EstadoVacio icono={Star} titulo={t("gradesEmpty")} />
-      ) : (
-        <>
-          <NextIntlClientProvider messages={mensajes}>
-            <GraficoEvolucionCalificaciones
-              periodos={periodos.map((p) => ({
-                nombre: p.nombre,
-                promedio: promedio(p.notas.map((n) => n.nota)) ?? 0,
-                materias: p.notas.length,
-              }))}
+      <NextIntlClientProvider messages={mensajes}>
+        <GraficoEvolucionCalificaciones
+          periodos={periodos
+            .map((p) => ({ nombre: p.clave, promedio: resumenDePeriodo(p.materias).promedio, materias: p.materias.length }))
+            .filter((p): p is { nombre: string; promedio: number; materias: number } => p.promedio !== null)}
+        />
+      </NextIntlClientProvider>
+
+      {periodos.length > 1 && (
+        <FilaChips etiqueta={th("history.title")}>
+          <ChipFiltro icono={Layers} etiqueta={t("gradesPage.allTerms")} activo={!hayFiltro} href="/portal/estudiante/calificaciones?periodo=todos" />
+          {periodos.map((p) => (
+            <ChipFiltro
+              key={p.clave}
+              icono={CalendarRange}
+              etiqueta={p.clave}
+              activo={p.clave === periodoElegido}
+              href={`/portal/estudiante/calificaciones?periodo=${encodeURIComponent(p.clave)}`}
             />
-          </NextIntlClientProvider>
-
-          {periodos.length > 1 && (
-            <FilaChips etiqueta={t("gradesPage.title")}>
-              <ChipFiltro
-                icono={Layers}
-                etiqueta={t("gradesPage.allTerms")}
-                activo={!hayFiltro}
-                href="/portal/estudiante/calificaciones"
-              />
-              {periodos.map((periodo) => (
-                <ChipFiltro
-                  key={periodo.id}
-                  icono={CalendarRange}
-                  etiqueta={periodo.nombre}
-                  activo={periodo.id === periodoElegido}
-                  href={`/portal/estudiante/calificaciones?periodo=${encodeURIComponent(periodo.id)}`}
-                />
-              ))}
-            </FilaChips>
-          )}
-
-          {notas.length > 0 && (
-            <Seccion titulo={t("gradesPage.finalTitle")}>
-              <DistribucionLetras notas={notasVisibles} />
-
-              {visibles.map((periodo) => (
-                <TablaNotas key={periodo.id} periodo={periodo} />
-              ))}
-            </Seccion>
-          )}
-
-          <Seccion
-            titulo={t("gradesPage.origin.g360")}
-            accion={
-              <Badge variant="marca">
-                {t("gradesPage.average360")} {promedio360?.toFixed(1) ?? "—"}
-              </Badge>
-            }
-          >
-            {notas360.length === 0 ? (
-              <EstadoVacio icono={Star} titulo={t("gradesEmpty")} />
-            ) : (
-              periodos360.map((periodo) => (
-                <TablaNotas key={periodo.id} periodo={periodo} conIndice={false} />
-              ))
-            )}
-          </Seccion>
-        </>
+          ))}
+        </FilaChips>
       )}
+
+      <Seccion titulo={th("history.title")}>
+        <HistorialAcademico periodos={visibles} />
+      </Seccion>
     </div>
   );
 
@@ -283,10 +124,11 @@ export default async function PaginaCalificaciones({
       <Cabecera titulo={t("gradesPage.title")} />
 
       <PanelConPestanas
-        etiquetaPrincipal={t("gradesPage.progressTab")}
-        etiquetaResumen={t("gradesPage.finalTab")}
-        contenidoPrincipal={contenidoProgreso}
-        contenidoResumen={contenidoFinal}
+        etiquetaPrincipal={th("current.tab")}
+        etiquetaResumen={th("history.tab")}
+        contenidoPrincipal={contenidoEnCurso}
+        contenidoResumen={contenidoHistorial}
+        resumenInicial={Boolean(periodoElegido)}
       />
     </div>
   );

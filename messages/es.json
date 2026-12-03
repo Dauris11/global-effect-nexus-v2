@@ -1368,7 +1368,8 @@
       "searchLabel": "Buscar",
       "all": "Todos",
       "moreFilters": "Más filtros",
-      "clear": "Quitar filtros"
+      "clear": "Quitar filtros",
+      "removeFilter": "Quitar filtro {label}"
     },
     "attention": {
       "title": "Lo que necesita tu atención",
@@ -1799,7 +1800,8 @@
         "indice_bajo": "Índice más bajo",
         "ingreso_reciente": "Ingreso más reciente"
       },
-      "quick": "Atención rápida"
+      "quick": "Atención rápida",
+      "optionWithCount": "{label} ({count})"
     },
     "views": {
       "cards": "Tarjetas",
@@ -11829,5 +11831,72 @@
     "ahoraNo": "Ahora no",
     "instalarIos": "Para recibir avisos en el iPhone, añade el portal a tu pantalla de inicio: Compartir › Añadir a pantalla de inicio.",
     "bloqueadas": "Las notificaciones están bloqueadas. Actívalas en los ajustes del navegador o del teléfono para este sitio."
+  },
+  "historialNotas": {
+    "origin": {
+      "universidad": "Universidad",
+      "g360": "Global Effect 360"
+    },
+    "columns": {
+      "subject": "Materia",
+      "program": "Programa",
+      "credits": "Créditos",
+      "grade": "Nota",
+      "letter": "Letra",
+      "status": "Estado",
+      "student": "Estudiante",
+      "university": "Universidad",
+      "subjects": "Materias",
+      "index": "Índice"
+    },
+    "history": {
+      "tab": "Historial",
+      "title": "Historial académico",
+      "empty": "Todavía no hay materias en el historial.",
+      "subjects": "{count, plural, one {# materia} other {# materias}}",
+      "passed": "{count, plural, one {# aprobada} other {# aprobadas}}",
+      "termIndex": "Índice del período {value}",
+      "average": "Promedio {value}",
+      "totalSubjects": "Materias cursadas"
+    },
+    "current": {
+      "tab": "Este período",
+      "title": "Materias de este período",
+      "empty": "No tienes materias en curso ahora mismo.",
+      "noTasks": "Todavía no hay tareas calificables en esta materia.",
+      "finalByTeacher": "Nota final",
+      "finalProposed": "Final propuesta",
+      "finalPending": "Sin nota aún",
+      "graded": "{graded} de {total} calificadas",
+      "sum": "Suma: {got} / {max}"
+    },
+    "expediente": {
+      "historyTitle": "Historial académico completo",
+      "register": "Registrar calificaciones del período"
+    },
+    "register": {
+      "period": "Período",
+      "otherPeriod": "Otro período (año y cuatrimestre)",
+      "credits": "{count, plural, one {# crédito} other {# créditos}}"
+    },
+    "periods": {
+      "historyTitle": "Historial de períodos",
+      "historyEmpty": "Todavía no hay calificaciones en ningún período.",
+      "students": "{count, plural, one {# estudiante} other {# estudiantes}}",
+      "grades": "{count, plural, one {# nota} other {# notas}}",
+      "open": "Ver calificaciones de {period}",
+      "detailTitle": "Calificaciones del período {period}",
+      "back": "Períodos",
+      "print": "Imprimir",
+      "empty": "Nadie tiene calificaciones en este período.",
+      "search": "Buscar estudiante o materia",
+      "allPrograms": "Todos los programas",
+      "programFilter": "Programa",
+      "printedOn": "Impreso el {date}",
+      "openRecord": "Abrir expediente de {name}"
+    },
+    "upload": {
+      "forUniversity": "Subir calificaciones de {university}"
+    }
   }
 }
