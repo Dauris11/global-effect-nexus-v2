@@ -5,6 +5,12 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Eliminación de Recibos, módulo «Asientos» y selección múltiple para procesar (3 dic 2026)
+
+- [x] **Eliminación completa de Recibos en la aplicación y renombre del módulo a «Asientos»:** eliminadas las rutas `/contabilidad/recibos`, `/comprobante/recibo/[id]`, componentes `src/components/contabilidad/recibos/` y acciones/consultas `src/server/contabilidad/recibos/` (extrayendo los catálogos compartidos a `src/server/contabilidad/opciones.ts` para CxP/Facturas/Adjuntos); renombrado el módulo del menú a **Asientos** (`nav-modulos.ts`, `modulos.ts`, `nav.ts`, `rapidas.ts`, Elly AI y `/contabilidad`).
+- [x] **Eliminación de `ajuste`, `apertura`, `cierre` y `recurrente` en toda la lógica:** reducidos `TIPOS_ASIENTO` a `['automatico', 'manual']`, eliminadas las rutas y plantillas de `/contabilidad/asientos/recurrentes`, simplificado `FormularioAsiento` a asientos manuales sin selector de tipo y actualizados los generadores automáticos (`activos-fijos`, `cajas`, `cierre`, `inventario`) a `'automatico'`.
+- [x] **Asientos sin gráfico superior y con check en la última columna:** retiradas las tarjetas de gráficos sobre la tabla en `/contabilidad/asientos` y agregada la casilla de selección múltiple (con selector «todos» en cabecera) en la última columna de `ListaAsientos` para procesar múltiples asientos pendientes en lote.
+
 ## Histórico de Nómina, pago con asiento automático y comprobante B&N + Histórico en Bancos (3 dic 2026)
 
 - [x] **Confirmar pago bancario → asiento automático, movimiento en libro de banco/caja y paso a Histórico (`/contabilidad/nomina/historico`):** corregido `fijarAccion` en `src/server/contabilidad/nomina/acciones.ts` (usando acciones canónicas admitidas por `bitacora_accion_check`: `'pagar'`, `'aprobar'`, `'anular'`, `'crear'`, `'editar'`), agregado registro automático en `contabilidad.movimiento_bancario` (egreso `transferencia_enviada` ligado a `contabilidad.nomina`) o `contabilidad.caja_movimiento` al confirmar el pago bancario, y retorno estructurado `{ ok, asientoPagoId | error }` en `pagarNomina` con redirección a **Histórico**.

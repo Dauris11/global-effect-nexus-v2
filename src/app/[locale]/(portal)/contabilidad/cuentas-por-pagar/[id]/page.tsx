@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ChevronLeft, DollarSign, FileText, ReceiptText } from "lucide-react";
+import { ChevronLeft, DollarSign, FileText } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { BotonAsiento } from "@/components/contabilidad/asiento/boton-asiento";
@@ -15,7 +15,7 @@ import { INSIGNIA_SEMAFORO } from "@/lib/paleta";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { asientoDePagoCxp } from "@/server/contabilidad/cxp/acciones";
 import { cajasActivasParaPago, cxpPorId, hoyEnLaBase, pagosDeCxp } from "@/server/contabilidad/cxp/consultas";
-import { opcionesRecibo } from "@/server/contabilidad/recibos/consultas";
+import { opcionesContables } from "@/server/contabilidad/opciones";
 
 export async function generateMetadata({
   params,
@@ -42,7 +42,7 @@ export default async function PaginaDetalleCxp({
     getTranslations({ locale, namespace: "contab" }),
     cxpPorId(id),
     pagosDeCxp(id),
-    opcionesRecibo(),
+    opcionesContables(),
     cajasActivasParaPago(),
     hoyEnLaBase(),
   ]);
@@ -202,12 +202,6 @@ export default async function PaginaDetalleCxp({
                 <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                   <Monto valor={p.monto} moneda={cxp.moneda} className="font-bold text-marca-700" />
                   <BotonAsiento cargar={asientoDePagoCxp.bind(null, p.id)} />
-                  <Button asChild size="sm" variant="outline">
-                    <Link href={`/contabilidad/recibos/${p.recibo_id}`}>
-                      <ReceiptText className="size-4" />
-                      {t("comprobante", { numero: p.recibo_numero })}
-                    </Link>
-                  </Button>
                 </div>
               </div>
             ))}

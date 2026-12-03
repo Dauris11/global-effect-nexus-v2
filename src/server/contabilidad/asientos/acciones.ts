@@ -4,20 +4,18 @@ import { revalidatePath } from "next/cache";
 import type { PoolClient } from "pg";
 
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
-import type { VistaAsiento } from "@/lib/contabilidad/vista-asiento";
 import {
   esRevertible,
-  esTipoAsientoManual,
   leerLineasJson,
   MOTIVO_MINIMO,
+  normalizarTipoAsiento,
   validarLineas,
   type ErrorAsiento,
   type LineaNormalizada,
 } from "@/lib/contabilidad/asientos";
 import { esFechaIso, esUuid, numeroDocumento } from "@/lib/contabilidad/formato";
-import { consultarUna, enTransaccionComo } from "@/lib/db";
+import { enTransaccionComo } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { vistaDeLineasSql, type LineaSql } from "@/server/contabilidad/asientos/vista-sql";
 import { lineasDeAsiento, type LineaAsiento } from "@/server/contabilidad/asientos/consultas";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import {
@@ -49,8 +47,6 @@ export type EstadoAccionAsiento = {
     | "cuenta_no_admitida"
     | "no_revertible"
     | "motivo_corto"
-    | "ya_generado"
-    | "plantilla_inactiva"
     | ErrorAsiento
     | EstadoErrorContable;
   id?: string;
@@ -92,14 +88,11 @@ class Rechazo extends Error {
 function errorDe(error: unknown): EstadoAccionAsiento {
   if (error instanceof Rechazo) return { estado: error.estado };
   const mensaje = error instanceof Error ? error.message : String(error);
-  // Los dos los lanza generar_recurrente (0048) con este texto exacto.
-  if (mensaje.includes("ya_generado")) return { estado: "ya_generado" };
-  if (mensaje.includes("plantilla_inactiva")) return { estado: "plantilla_inactiva" };
   if (mensaje.includes("descuadrado")) return { estado: "descuadrado" };
   return { estado: estadoDeError(error) };
 }
 
-/** Asiento manual, de ajuste, de apertura o de cierre. */
+/** Alta de asiento manual. */
 export async function crearAsiento(
   _previo: EstadoAccionAsiento,
   datos: FormData,
@@ -108,9 +101,8 @@ export async function crearAsiento(
   if (!usuarioTienePermiso(usuario, "contabilidad.asiento_manual")) return { estado: "no_permitido" };
 
   const fecha = texto(datos, "fecha", 10);
-  const tipo = texto(datos, "tipo", 20);
   const concepto = texto(datos, "concepto", 200);
-  if (!esFechaIso(fecha) || !esTipoAsientoManual(tipo) || concepto.length < 3) {
+  if (!esFechaIso(fecha) || concepto.length < 3) {
     return { estado: "datos_invalidos" };
   }
 
@@ -127,8 +119,8 @@ export async function crearAsiento(
       if (!(await cuentasAdmitidas(cliente, lineas))) throw new Rechazo("cuenta_no_admitida");
       await fijarAccion(cliente, "crear");
       const { rows } = await cliente.query<{ id: string }>(
-        `SELECT contabilidad.crear_asiento($1, $2, $3, NULL, NULL, $4::jsonb) AS id`,
-        [fecha, concepto, tipo, JSON.stringify(lineas)],
+        `SELECT contabilidad.crear_asiento($1, $2, 'manual', NULL, NULL, $3::jsonb) AS id`,
+        [fecha, concepto, JSON.stringify(lineas)],
       );
       return rows[0].id;
     });
@@ -174,7 +166,7 @@ export async function revertirAsiento(
       const { rows } = await cliente.query<{
         numero: string;
         concepto: string;
-        tipo: "automatico" | "manual" | "ajuste" | "apertura" | "cierre" | "recurrente";
+        tipo: string;
         origen_tabla: string | null;
         anulado: boolean;
         cerrado: boolean;
@@ -193,7 +185,9 @@ export async function revertirAsiento(
       const original = rows[0];
       if (!original) throw new Rechazo("no_encontrado");
       const estado = original.anulado || original.ya_revertido ? "anulado" : "vigente";
-      if (!esRevertible(original.tipo, original.origen_tabla, estado)) throw new Rechazo("no_revertible");
+      if (!esRevertible(normalizarTipoAsiento(original.tipo), original.origen_tabla, estado)) {
+        throw new Rechazo("no_revertible");
+      }
 
       await fijarAccion(cliente, "anular", motivo);
       const concepto = `Reverso de ${numeroDocumento("AS", original.numero)}: ${motivo}`.slice(0, 300);
@@ -225,111 +219,6 @@ export async function revertirAsiento(
     });
     refrescar();
     return { estado: "ok", id: reverso };
-  } catch (error) {
-    return errorDe(error);
-  }
-}
-
-/** Plantilla nueva. Tiene que cuadrar ya: generarla no la arregla. */
-export async function guardarPlantilla(
-  _previo: EstadoAccionAsiento,
-  datos: FormData,
-): Promise<EstadoAccionAsiento> {
-  const usuario = await requerirUsuario();
-  if (!usuarioTienePermiso(usuario, "contabilidad.asiento_manual")) return { estado: "no_permitido" };
-
-  const nombre = texto(datos, "nombre", 120);
-  const concepto = texto(datos, "concepto", 200);
-  const dia = Number(texto(datos, "dia_del_mes", 2));
-  if (nombre.length < 3 || concepto.length < 3 || !Number.isInteger(dia) || dia < 1 || dia > 31) {
-    return { estado: "datos_invalidos" };
-  }
-
-  const resultado = lineasDe(datos);
-  if (!resultado) return { estado: "datos_invalidos" };
-  if (!resultado.ok) return { estado: resultado.error, linea: resultado.linea };
-  const { lineas } = resultado;
-
-  try {
-    const id = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
-      if (!(await cuentasAdmitidas(cliente, lineas))) throw new Rechazo("cuenta_no_admitida");
-      await fijarAccion(cliente, "crear");
-      const { rows } = await cliente.query<{ id: string }>(
-        `INSERT INTO contabilidad.asiento_recurrente (nombre, concepto, lineas, dia_del_mes, creado_por)
-         VALUES ($1, $2, $3::jsonb, $4, $5)
-         RETURNING id`,
-        [nombre, concepto, JSON.stringify(lineas), dia, usuario.id],
-      );
-      return rows[0].id;
-    });
-    refrescar();
-    return { estado: "ok", id };
-  } catch (error) {
-    return errorDe(error);
-  }
-}
-
-/** Activar o desactivar. Una plantilla no se borra: deja de generarse. */
-export async function cambiarPlantilla(
-  _previo: EstadoAccionAsiento,
-  datos: FormData,
-): Promise<EstadoAccionAsiento> {
-  const usuario = await requerirUsuario();
-  if (!usuarioTienePermiso(usuario, "contabilidad.asiento_manual")) return { estado: "no_permitido" };
-
-  const id = texto(datos, "id", 40);
-  const activo = texto(datos, "activo", 5) === "true";
-  if (!esUuid(id)) return { estado: "no_encontrado" };
-
-  try {
-    const cambiado = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
-      await fijarAccion(cliente, "editar");
-      const { rowCount } = await cliente.query(
-        `UPDATE contabilidad.asiento_recurrente SET activo = $2 WHERE id = $1`,
-        [id, activo],
-      );
-      return (rowCount ?? 0) > 0;
-    });
-    if (!cambiado) return { estado: "no_encontrado" };
-    refrescar();
-    return { estado: "ok", id };
-  } catch (error) {
-    return errorDe(error);
-  }
-}
-
-/** "Generar el de este mes": la base decide la fecha y si ya se generó. */
-export async function generarDelMes(
-  _previo: EstadoAccionAsiento,
-  datos: FormData,
-): Promise<EstadoAccionAsiento> {
-  const usuario = await requerirUsuario();
-  if (!usuarioTienePermiso(usuario, "contabilidad.asiento_manual")) return { estado: "no_permitido" };
-
-  const id = texto(datos, "id", 40);
-  if (!esUuid(id)) return { estado: "no_encontrado" };
-
-  try {
-    const asiento = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
-      // Una cuenta que se desactivó DESPUÉS de crear la plantilla: generar
-      // escribiría en ella sin que nadie lo note. Se comprueba aquí porque
-      // generar_recurrente no mira el catálogo.
-      const { rows } = await cliente.query<{ lineas: LineaNormalizada[] }>(
-        `SELECT lineas FROM contabilidad.asiento_recurrente WHERE id = $1`,
-        [id],
-      );
-      if (!rows[0]) throw new Rechazo("no_encontrado");
-      if (!(await cuentasAdmitidas(cliente, rows[0].lineas))) throw new Rechazo("cuenta_no_admitida");
-
-      await fijarAccion(cliente, "crear");
-      const generado = await cliente.query<{ id: string }>(
-        `SELECT contabilidad.generar_recurrente($1, (now() AT TIME ZONE 'America/Santo_Domingo')::date) AS id`,
-        [id],
-      );
-      return generado.rows[0].id;
-    });
-    refrescar();
-    return { estado: "ok", id: asiento };
   } catch (error) {
     return errorDe(error);
   }
@@ -389,21 +278,6 @@ export async function procesarAsientos(
 
 function refrescar(): void {
   revalidatePath("/[locale]/contabilidad", "layout");
-}
-
-/**
- * «Asiento» de una plantilla recurrente: las líneas que generaría tal como
- * están guardadas. No usa códigos de transacción (la plantilla ya fija sus
- * cuentas), pero se ve igual que los demás procesos y avisa si el asiento no
- * cuadra.
- */
-export async function asientoDePlantilla(plantillaId: string): Promise<VistaAsiento> {
-  await requerirPermiso("contabilidad.leer");
-  const fila = await consultarUna<{ concepto: string; lineas: LineaSql[] }>(
-    `SELECT concepto, lineas FROM contabilidad.asiento_recurrente WHERE id = $1`,
-    [plantillaId],
-  );
-  return vistaDeLineasSql(fila?.lineas ?? [], { descripcion: fila?.concepto });
 }
 
 /**

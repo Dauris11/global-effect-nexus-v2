@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
-import { NotebookPen, Plus, Repeat } from "lucide-react";
+import { NotebookPen, Plus } from "lucide-react";
 import { Suspense } from "react";
+import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
 import { FilterBar } from "@/components/app/filter-bar";
-import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
 import { PageHeader } from "@/components/app/page-header";
 import { FormularioProcesar } from "@/components/contabilidad/asientos/acciones";
 import { ListaAsientos } from "@/components/contabilidad/asientos/lista-asientos";
-import {
-  TarjetaGraficoGeneralIngresoGasto,
-  TarjetaGraficoMensualIngresoGasto,
-} from "@/components/contabilidad/reportes/panel-graficos-contabilidad";
 import { Button } from "@/components/ui/button";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { TIPOS_ASIENTO } from "@/lib/contabilidad/asientos";
@@ -29,7 +26,6 @@ import {
   periodos,
   TOPE_ASIENTOS,
 } from "@/server/contabilidad/asientos/consultas";
-import { obtenerMensualYGeneralContable } from "@/server/contabilidad/reportes/consultas";
 
 export async function generateMetadata({
   params,
@@ -42,13 +38,9 @@ export async function generateMetadata({
 }
 
 /**
- * Libro diario: todos los asientos, también los que escriben los recibos y
- * las facturas. Leer pide `contabilidad.leer`; escribir a mano pide
- * `contabilidad.asiento_manual`, y el botón solo es comodidad: la server
- * action lo vuelve a comprobar.
- *
- * Patrón Lista: los filtros viven en la URL y se leen aquí; los conteos de
- * los chips salen de la base sobre el mismo filtro.
+ * Libro diario: asientos automáticos y manuales. Leer pide `contabilidad.leer`;
+ * escribir a mano pide `contabilidad.asiento_manual`; procesar pide
+ * `contabilidad.aprobar`.
  */
 export default async function PaginaAsientos({
   params,
@@ -63,18 +55,21 @@ export default async function PaginaAsientos({
   const filtro = leerFiltroAsientos(await searchParams);
   const hayFiltro = hayFiltroAsientos(filtro);
 
-  const [t, tl, filas, conteos, listaPeriodos, resumenMensual] = await Promise.all([
+  const [t, tl, filas, conteos, listaPeriodos, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "contab.asientos" }),
     getTranslations({ locale, namespace: "listas.asientos" }),
     asientos(filtro),
     conteosAsientos(filtro),
     periodos(),
-    obtenerMensualYGeneralContable(),
+    mensajesCliente(["contab", "estados", "listas", "appUi", "common"]),
   ]);
   const escribe = usuarioTienePermiso(usuario, "contabilidad.asiento_manual");
   const puedeProcesar = usuarioTienePermiso(usuario, "contabilidad.aprobar");
-  const procesaVarios = puedeProcesar && filas.some((f) => !f.procesado && f.estado !== "anulado");
   const visibles = filas.slice(0, TOPE_ASIENTOS);
+  const pendientesIds = visibles
+    .filter((f) => !f.procesado && f.estado !== "anulado")
+    .map((f) => f.id);
+  const procesaVarios = puedeProcesar && pendientesIds.length > 0;
 
   const nuevo = escribe ? (
     <Button asChild>
@@ -112,15 +107,7 @@ export default async function PaginaAsientos({
 
   return (
     <div className="animate-entrada space-y-6">
-      <PageHeader
-        title={t("titulo")}
-        primaryAction={nuevo}
-        secondaryActions={
-          <MenuMasAcciones
-            acciones={[{ etiqueta: t("recurrentes"), icono: <Repeat />, href: "/contabilidad/asientos/recurrentes" }]}
-          />
-        }
-      />
+      <PageHeader title={t("titulo")} primaryAction={nuevo} />
 
       <Suspense fallback={null}>
         <FilterBar
@@ -149,19 +136,6 @@ export default async function PaginaAsientos({
         />
       </Suspense>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <TarjetaGraficoMensualIngresoGasto
-          porMes={resumenMensual.porMes}
-          className="lg:col-span-8"
-        />
-        <TarjetaGraficoGeneralIngresoGasto
-          totalIngresos={resumenMensual.totalIngresos}
-          totalGastos={resumenMensual.totalGastos}
-          resultadoNeto={resumenMensual.resultadoNeto}
-          className="lg:col-span-4"
-        />
-      </div>
-
       {filas.length === 0 ? (
         hayFiltro ? (
           <EmptyState
@@ -179,10 +153,14 @@ export default async function PaginaAsientos({
           <EmptyState readOnly icon={NotebookPen} title={t("vacio")} description={t("vacioTexto")} />
         )
       ) : (
-        <>
-          {procesaVarios ? <FormularioProcesar>{lista}</FormularioProcesar> : lista}
+        <NextIntlClientProvider messages={mensajes}>
+          {procesaVarios ? (
+            <FormularioProcesar pendientesIds={pendientesIds}>{lista}</FormularioProcesar>
+          ) : (
+            lista
+          )}
           {filas.length > TOPE_ASIENTOS && <p className="text-meta">{t("tope", { n: TOPE_ASIENTOS })}</p>}
-        </>
+        </NextIntlClientProvider>
       )}
     </div>
   );

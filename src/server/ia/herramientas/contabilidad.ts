@@ -6,17 +6,12 @@ import {
 import { pagarCxp, programarCxp } from "@/server/contabilidad/cxp/acciones";
 import { cuentasPorPagar, type FiltroEstadoCxp } from "@/server/contabilidad/cxp/consultas";
 import { guardarProveedor } from "@/server/contabilidad/proveedores/acciones";
-import {
-  anularRecibo,
-  contabilizarRecibo,
-  guardarRecibo,
-} from "@/server/contabilidad/recibos/acciones";
-import { opcionesRecibo } from "@/server/contabilidad/recibos/consultas";
+import { opcionesContables } from "@/server/contabilidad/opciones";
 import { obtenerPanelGraficoContable } from "@/server/contabilidad/reportes/consultas";
 import { cifrasContables } from "@/server/prioridades/inicio";
 
 import type { Herramienta } from "./tipos";
-import { FECHA, UUID_RE, formulario, frase, texto } from "./util";
+import { FECHA, formulario, frase, texto } from "./util";
 
 /**
  * Herramientas de Contabilidad habilitadas dinámicamente según permisos RBAC
@@ -147,22 +142,13 @@ const catalogosContables: Herramienta = {
   nombre: "catalogos_contables",
   descripcion:
     "Devuelve cuentas bancarias activas (con id y moneda), categorías contables (ingreso/gasto), " +
-    "fondos, proyectos y últimos borradores de recibo. Úsala antes de crear recibos, contabilizar o programar pagos.",
+    "fondos, proyectos y patrocinadores. Úsala antes de programar pagos o registrar movimientos.",
   esquema: { type: "object", properties: {} },
   nivel: "automatica",
   permiso: "contabilidad.leer",
   resumir: (_a, i) => frase("Consultar catálogos contables", "Check accounting catalogs", i),
   async ejecutar() {
-    const [opc, borradores] = await Promise.all([
-      opcionesRecibo(),
-      consultar<{ id: string; numero: string; tipo: string; concepto: string; monto: string; moneda: string }>(
-        `SELECT id, numero, tipo, concepto, monto::text, moneda
-           FROM contabilidad.recibo
-          WHERE estado = 'borrador'
-          ORDER BY fecha DESC, created_at DESC
-          LIMIT 10`,
-      ),
-    ]);
+    const opc = await opcionesContables();
 
     return {
       ok: true,
@@ -172,7 +158,6 @@ const catalogosContables: Herramienta = {
         fondos: opc.fondos,
         proyectos: opc.proyectos.slice(0, 15),
         patrocinadores: opc.patrocinadores.slice(0, 15),
-        borradoresRecibo: borradores,
       }),
     };
   },
@@ -230,134 +215,6 @@ const resumenFinancieroContable: Herramienta = {
   async ejecutar() {
     const [cifras, panel] = await Promise.all([cifrasContables(), obtenerPanelGraficoContable()]);
     return { ok: true, texto: JSON.stringify({ cifras, resumenAnio: panel }) };
-  },
-};
-
-const registrarRecibo: Herramienta = {
-  nombre: "registrar_recibo",
-  descripcion:
-    "Propone registrar un recibo de ingreso o comprobante de egreso en borrador. " +
-    "Usa los UUIDs reales de catalogos_contables; si la cuenta es USD exige tasa.",
-  esquema: {
-    type: "object",
-    properties: {
-      tipo: { type: "string", enum: ["ingreso", "egreso"] },
-      fecha: FECHA,
-      cuenta_id: { type: "string", description: "UUID de cuenta bancaria." },
-      categoria_id: { type: "string", description: "UUID de categoría contable." },
-      fondo_id: { type: "string", description: "UUID de fondo." },
-      forma_pago: { type: "string", enum: ["transferencia", "cheque", "efectivo", "tarjeta"] },
-      concepto: { type: "string" },
-      monto: { type: "string", description: "Monto positivo numérico." },
-      tasa: { type: "string", description: "Obligatorio si la cuenta bancaria es USD." },
-      beneficiario: { type: "string", description: "Para egresos." },
-      patrocinador_id: { type: "string", description: "UUID opcional para ingresos." },
-      proyecto_id: { type: "string", description: "UUID opcional." },
-      referencia: { type: "string" },
-    },
-    required: ["tipo", "fecha", "cuenta_id", "categoria_id", "fondo_id", "forma_pago", "concepto", "monto"],
-  },
-  nivel: "confirmacion",
-  permiso: "contabilidad.registrar",
-  resumir: (a, i) =>
-    frase(
-      `Registrar recibo (${texto(a.tipo, 10)}) por ${texto(a.monto, 20)}: ${texto(a.concepto, 50)}`,
-      `Record receipt (${texto(a.tipo, 10)}) for ${texto(a.monto, 20)}: ${texto(a.concepto, 50)}`,
-      i,
-    ),
-  async ejecutar(_usuario, a) {
-    const res = await guardarRecibo(
-      { estado: "inicial" },
-      formulario({
-        tipo: texto(a.tipo, 10),
-        fecha: texto(a.fecha, 10),
-        cuenta: texto(a.cuenta_id, 40),
-        categoria: texto(a.categoria_id, 40),
-        fondo: texto(a.fondo_id, 40),
-        forma_pago: texto(a.forma_pago, 20),
-        concepto: texto(a.concepto, 200),
-        monto: texto(a.monto, 20),
-        tasa: texto(a.tasa, 20) || undefined,
-        beneficiario: texto(a.beneficiario, 160) || undefined,
-        patrocinador: texto(a.patrocinador_id, 40) || undefined,
-        proyecto: texto(a.proyecto_id, 40) || undefined,
-        referencia: texto(a.referencia, 120) || undefined,
-      }),
-    );
-
-    if (res.estado !== "ok") {
-      return { ok: false, texto: `No se pudo guardar el recibo (${res.estado}).` };
-    }
-
-    return {
-      ok: true,
-      texto: `Recibo guardado en borrador (id ${res.id}).`,
-      entidad: res.id ? { tipo: "recibo", id: res.id } : undefined,
-    };
-  },
-};
-
-const contabilizarReciboHerramienta: Herramienta = {
-  nombre: "contabilizar_recibo",
-  descripcion: "Propone aprobar/contabilizar un recibo en estado borrador para generar su asiento y movimiento bancario.",
-  esquema: {
-    type: "object",
-    properties: { recibo_id: { type: "string", description: "UUID del recibo en borrador." } },
-    required: ["recibo_id"],
-  },
-  nivel: "confirmacion",
-  permiso: "contabilidad.aprobar",
-  resumir: (a, i) =>
-    frase(
-      `Contabilizar recibo ${texto(a.recibo_id, 8)}…`,
-      `Post receipt ${texto(a.recibo_id, 8)}…`,
-      i,
-    ),
-  async ejecutar(_usuario, a) {
-    const id = texto(a.recibo_id, 40);
-    if (!UUID_RE.test(id)) return { ok: false, texto: "Id de recibo inválido." };
-
-    const res = await contabilizarRecibo({ estado: "inicial" }, formulario({ id }));
-    if (res.estado !== "ok") {
-      return { ok: false, texto: `No se pudo contabilizar el recibo (${res.estado}).` };
-    }
-
-    return {
-      ok: true,
-      texto: "Recibo contabilizado y asiento registrado.",
-      entidad: { tipo: "recibo", id },
-    };
-  },
-};
-
-const anularReciboHerramienta: Herramienta = {
-  nombre: "anular_recibo",
-  descripcion: "Propone anular un recibo con motivo (si estaba contabilizado genera el contra-asiento automático).",
-  esquema: {
-    type: "object",
-    properties: {
-      recibo_id: { type: "string", description: "UUID del recibo." },
-      motivo: { type: "string", description: "Motivo obligatorio (mínimo 5 caracteres)." },
-    },
-    required: ["recibo_id", "motivo"],
-  },
-  nivel: "confirmacion",
-  permiso: "contabilidad.aprobar",
-  resumir: (a, i) =>
-    frase(
-      `Anular recibo ${texto(a.recibo_id, 8)}… (${texto(a.motivo, 40)})`,
-      `Void receipt ${texto(a.recibo_id, 8)}… (${texto(a.motivo, 40)})`,
-      i,
-    ),
-  async ejecutar(_usuario, a) {
-    const id = texto(a.recibo_id, 40);
-    const motivo = texto(a.motivo, 500);
-    if (!UUID_RE.test(id)) return { ok: false, texto: "Id de recibo inválido." };
-
-    const res = await anularRecibo({ estado: "inicial" }, formulario({ id, motivo }));
-    if (res.estado !== "ok") return { ok: false, texto: `No se pudo anular el recibo (${res.estado}).` };
-
-    return { ok: true, texto: "Recibo anulado correctamente.", entidad: { tipo: "recibo", id } };
   },
 };
 
@@ -502,9 +359,6 @@ export const HERRAMIENTAS_CONTABILIDAD: readonly Herramienta[] = [
   catalogosContables,
   consultarCxp,
   resumenFinancieroContable,
-  registrarRecibo,
-  contabilizarReciboHerramienta,
-  anularReciboHerramienta,
   programarPagoCxp,
   registrarPagoCxp,
   registrarProveedor,

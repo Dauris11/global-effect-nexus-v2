@@ -1321,7 +1321,7 @@ const PRIORIDAD_MOVIL = [
   "/calendario",
   "/estudiantes/expedientes",
   "/academico/global-effect-360",
-  "/contabilidad/recibos",
+  "/contabilidad/asientos",
   "/contabilidad/bancos",
 ];
 

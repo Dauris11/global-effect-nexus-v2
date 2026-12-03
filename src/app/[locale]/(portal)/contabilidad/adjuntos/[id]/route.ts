@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { enlaceContable } from "@/lib/supabase/almacen";
 import { registrarLectura } from "@/server/contabilidad/bitacora";
-import { adjuntoPorId } from "@/server/contabilidad/recibos/consultas";
+import { adjuntoPorId } from "@/server/contabilidad/opciones";
 import { contextoDe } from "@/server/contabilidad/sesion";
 
 /**

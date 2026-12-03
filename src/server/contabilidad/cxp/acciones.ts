@@ -69,7 +69,6 @@ function refrescar(): void {
   revalidatePath("/[locale]/portal/contabilidad", "page");
   revalidatePath("/[locale]/contabilidad/cajas", "layout");
   revalidatePath("/[locale]/contabilidad/asientos", "layout");
-  revalidatePath("/[locale]/contabilidad/recibos", "layout");
   revalidatePath("/[locale]/contabilidad/cuentas-por-pagar/solicitudes", "page");
   revalidatePath("/[locale]/portal/estudiante/solicitudes", "page");
   revalidatePath("/[locale]/solicitudes", "page");

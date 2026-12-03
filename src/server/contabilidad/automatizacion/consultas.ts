@@ -236,12 +236,11 @@ export type ColaMiDia = {
   cxpPorVencer: { cantidad: number; saldo: number };
   ordenesPendientes: number;
   conciliacionesAbiertas: number;
-  recurrentes: { id: string; nombre: string; dia: number }[];
   obligaciones: { codigo: string; nombre: string; fecha: string; dias: number }[];
 };
 
 export async function colaMiDia(): Promise<ColaMiDia> {
-  const [cxp, ordenes, conciliaciones, recurrentes, obligaciones] = await Promise.all([
+  const [cxp, ordenes, conciliaciones, obligaciones] = await Promise.all([
     consultarUna<{ vencidas: string; saldo_vencidas: string | null; por_vencer: string; saldo_por_vencer: string | null }>(
       `SELECT count(*) FILTER (WHERE fecha_vencimiento < current_date) AS vencidas,
               sum(saldo) FILTER (WHERE fecha_vencimiento < current_date) AS saldo_vencidas,
@@ -259,12 +258,6 @@ export async function colaMiDia(): Promise<ColaMiDia> {
       `SELECT count(*) AS n FROM contabilidad.extracto_linea e
         WHERE NOT EXISTS (SELECT 1 FROM contabilidad.conciliacion_partida p
                            WHERE p.extracto_linea_id = e.id AND p.anulado_en IS NULL)`,
-    ),
-    consultar<{ id: string; nombre: string; dia_del_mes: number }>(
-      `SELECT id, nombre, dia_del_mes FROM contabilidad.asiento_recurrente
-        WHERE activo AND dia_del_mes <= extract(day FROM current_date)
-          AND (ultimo_generado IS NULL OR ultimo_generado < date_trunc('month', current_date))
-        ORDER BY dia_del_mes`,
     ),
     // Las mensuales: el día límite de este mes, o del siguiente si ya pasó.
     consultar<{ codigo: string; nombre: string; fecha: string; dias: number }>(
@@ -292,7 +285,6 @@ export async function colaMiDia(): Promise<ColaMiDia> {
     cxpPorVencer: { cantidad: Number(cxp?.por_vencer ?? 0), saldo: Number(cxp?.saldo_por_vencer ?? 0) },
     ordenesPendientes: Number(ordenes?.n ?? 0),
     conciliacionesAbiertas: Number(conciliaciones?.n ?? 0),
-    recurrentes: recurrentes.map((r) => ({ id: r.id, nombre: r.nombre, dia: r.dia_del_mes })),
     obligaciones,
   };
 }

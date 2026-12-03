@@ -27,7 +27,7 @@ import type {
   DetalleFactura,
   UsuarioSolicitante,
 } from "@/server/contabilidad/proveedores/consultas";
-import type { Opcion } from "@/server/contabilidad/recibos/consultas";
+import type { Opcion } from "@/server/contabilidad/opciones";
 
 type ProveedorFacturaOpcion = Opcion & {
   tipo: "fisica" | "juridica";

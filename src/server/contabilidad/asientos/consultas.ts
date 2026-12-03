@@ -89,7 +89,8 @@ export type FilaAsiento = {
 export async function asientos(filtro: FiltroAsientos): Promise<FilaAsiento[]> {
   return consultar<FilaAsiento>(
     `SELECT s.* FROM (
-       SELECT a.id, a.numero::text AS numero, a.fecha::text AS fecha, a.concepto, a.tipo,
+       SELECT a.id, a.numero::text AS numero, a.fecha::text AS fecha, a.concepto,
+              CASE WHEN a.tipo = 'manual' THEN 'manual' ELSE 'automatico' END AS tipo,
               a.origen_tabla, a.origen_id::text AS origen_id, t.total::text AS total_debe,
               a.procesado_en IS NOT NULL AS procesado, p.estado = 'cerrado' AS periodo_cerrado,
               CASE WHEN o.id IS NOT NULL THEN 'reverso'
@@ -103,22 +104,24 @@ export async function asientos(filtro: FiltroAsientos): Promise<FilaAsiento[]> {
          ) t
          LEFT JOIN LATERAL (
            SELECT x.id FROM contabilidad.asiento x
-            WHERE x.id <> a.id AND x.tipo = 'ajuste'
+            WHERE x.id <> a.id
               AND ((x.origen_tabla = 'contabilidad.asiento' AND x.origen_id = a.id)
-                OR (a.tipo = 'automatico' AND x.origen_tabla = a.origen_tabla
+                OR (a.tipo = 'automatico' AND x.tipo = 'ajuste' AND x.origen_tabla = a.origen_tabla
                     AND x.origen_id = a.origen_id AND x.numero > a.numero))
             ORDER BY x.numero LIMIT 1
          ) r ON true
          LEFT JOIN LATERAL (
            SELECT x.id FROM contabilidad.asiento x
-            WHERE a.tipo = 'ajuste' AND x.id <> a.id
+            WHERE x.id <> a.id
               AND ((a.origen_tabla = 'contabilidad.asiento' AND x.id = a.origen_id)
-                OR (x.tipo = 'automatico' AND x.origen_tabla = a.origen_tabla
+                OR (a.tipo = 'ajuste' AND x.tipo = 'automatico' AND x.origen_tabla = a.origen_tabla
                     AND x.origen_id = a.origen_id AND x.numero < a.numero))
             ORDER BY x.numero DESC LIMIT 1
          ) o ON true
         WHERE ($1::text IS NULL OR to_char(a.fecha, 'YYYY-MM') = $1)
-          AND ($2::text IS NULL OR a.tipo = $2)
+          AND ($2::text IS NULL
+               OR ($2 = 'manual' AND a.tipo = 'manual')
+               OR ($2 = 'automatico' AND a.tipo <> 'manual'))
           AND ($3::text IS NULL OR a.concepto ILIKE '%' || $3 || '%' OR a.numero::text = $3)
           AND ($6::text IS NULL OR ($6 = 'procesado') = (a.procesado_en IS NOT NULL))
      ) s
@@ -147,24 +150,25 @@ export type ConteoAsientos = {
 export async function conteosAsientos(filtro: FiltroAsientos): Promise<ConteoAsientos> {
   const filas = await consultar<{ tipo: TipoAsiento; procesado: boolean; n: number }>(
     `SELECT s.tipo, s.procesado, count(*)::int AS n FROM (
-       SELECT a.tipo, a.procesado_en IS NOT NULL AS procesado,
+       SELECT CASE WHEN a.tipo = 'manual' THEN 'manual' ELSE 'automatico' END AS tipo,
+              a.procesado_en IS NOT NULL AS procesado,
               CASE WHEN o.id IS NOT NULL THEN 'reverso'
                    WHEN a.anulado OR r.id IS NOT NULL THEN 'anulado'
                    ELSE 'vigente' END AS estado
          FROM contabilidad.asiento a
          LEFT JOIN LATERAL (
            SELECT x.id FROM contabilidad.asiento x
-            WHERE x.id <> a.id AND x.tipo = 'ajuste'
+            WHERE x.id <> a.id
               AND ((x.origen_tabla = 'contabilidad.asiento' AND x.origen_id = a.id)
-                OR (a.tipo = 'automatico' AND x.origen_tabla = a.origen_tabla
+                OR (a.tipo = 'automatico' AND x.tipo = 'ajuste' AND x.origen_tabla = a.origen_tabla
                     AND x.origen_id = a.origen_id AND x.numero > a.numero))
             ORDER BY x.numero LIMIT 1
          ) r ON true
          LEFT JOIN LATERAL (
            SELECT x.id FROM contabilidad.asiento x
-            WHERE a.tipo = 'ajuste' AND x.id <> a.id
+            WHERE x.id <> a.id
               AND ((a.origen_tabla = 'contabilidad.asiento' AND x.id = a.origen_id)
-                OR (x.tipo = 'automatico' AND x.origen_tabla = a.origen_tabla
+                OR (a.tipo = 'ajuste' AND x.tipo = 'automatico' AND x.origen_tabla = a.origen_tabla
                     AND x.origen_id = a.origen_id AND x.numero < a.numero))
             ORDER BY x.numero DESC LIMIT 1
          ) o ON true
@@ -212,7 +216,8 @@ export type DetalleAsiento = FilaAsiento & {
 export async function asientoPorId(id: string): Promise<DetalleAsiento | null> {
   if (!esUuid(id)) return null;
   return consultarUna<DetalleAsiento>(
-    `SELECT a.id, a.numero::text AS numero, a.fecha::text AS fecha, a.concepto, a.tipo,
+    `SELECT a.id, a.numero::text AS numero, a.fecha::text AS fecha, a.concepto,
+            CASE WHEN a.tipo = 'manual' THEN 'manual' ELSE 'automatico' END AS tipo,
             a.origen_tabla, a.origen_id::text AS origen_id,
             t.debe::text AS total_debe, t.haber::text AS total_haber,
             CASE WHEN o.id IS NOT NULL THEN 'reverso'
@@ -303,46 +308,5 @@ export async function cuentasDeMovimiento(): Promise<CuentaMovimiento[]> {
     `SELECT id, codigo, nombre, tipo FROM contabilidad.cuenta_contable
       WHERE admite_movimiento AND activa
       ORDER BY contabilidad.clave_codigo(codigo)`,
-  );
-}
-
-export type PlantillaRecurrente = {
-  id: string;
-  nombre: string;
-  concepto: string;
-  dia_del_mes: number;
-  activo: boolean;
-  ultimo_generado: string | null;
-  generado_este_mes: boolean;
-  lineas: number;
-  total: string;
-  creado_por: string;
-  ultimo_asiento_id: string | null;
-  ultimo_asiento_numero: string | null;
-};
-
-/**
- * "Este mes" lo decide la base con (now() AT TIME ZONE 'America/Santo_Domingo')::date, igual que
- * `generar_recurrente`: si lo calculara la app con su reloj, cerca de la
- * medianoche la lista y la función podrían discrepar.
- */
-export async function plantillasRecurrentes(): Promise<PlantillaRecurrente[]> {
-  return consultar<PlantillaRecurrente>(
-    `SELECT p.id, p.nombre, p.concepto, p.dia_del_mes, p.activo,
-            p.ultimo_generado::text AS ultimo_generado,
-            coalesce(p.ultimo_generado >= date_trunc('month', (now() AT TIME ZONE 'America/Santo_Domingo')::date)::date, false) AS generado_este_mes,
-            jsonb_array_length(p.lineas) AS lineas,
-            (SELECT coalesce(sum(coalesce((l ->> 'debe')::numeric, 0)), 0)
-               FROM jsonb_array_elements(p.lineas) l)::text AS total,
-            u.nombre AS creado_por,
-            g.id AS ultimo_asiento_id, g.numero::text AS ultimo_asiento_numero
-       FROM contabilidad.asiento_recurrente p
-       JOIN usuario u ON u.id = p.creado_por
-       LEFT JOIN LATERAL (
-         SELECT x.id, x.numero FROM contabilidad.asiento x
-          WHERE x.origen_tabla = 'contabilidad.asiento_recurrente' AND x.origen_id = p.id
-          ORDER BY x.numero DESC LIMIT 1
-       ) g ON true
-      ORDER BY p.activo DESC, p.nombre`,
   );
 }

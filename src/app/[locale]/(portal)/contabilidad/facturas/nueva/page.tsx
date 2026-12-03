@@ -8,7 +8,7 @@ import { retencionesFactura } from "@/server/contabilidad/configuracion/consulta
 import { consultar } from "@/lib/db";
 import { claveDia } from "@/lib/fechas";
 import { tiposGastoFactura } from "@/server/contabilidad/proveedores/consultas";
-import { opcionesRecibo } from "@/server/contabilidad/recibos/consultas";
+import { opcionesContables } from "@/server/contabilidad/opciones";
 
 export async function generateMetadata({
   params,
@@ -33,7 +33,7 @@ export default async function PaginaNuevaFactura({
 
   const [t, opciones, tiposGasto, listaProveedores, solicitantes, estudiantes, retenciones] = await Promise.all([
     getTranslations({ locale, namespace: "contab.facturaForm" }),
-    opcionesRecibo(),
+    opcionesContables(),
     tiposGastoFactura(),
     consultar<{
       id: string;

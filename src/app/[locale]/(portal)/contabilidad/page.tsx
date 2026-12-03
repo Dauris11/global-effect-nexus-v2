@@ -85,7 +85,7 @@ export default async function PaginaContabilidad({ params }: { params: Promise<{
             icon={CheckCircle2}
             title={t("accountingUpToDate")}
             action={
-              <Link href="/contabilidad/recibos" className={variantesBoton({ variant: "secondary" })}>
+              <Link href="/contabilidad/asientos" className={variantesBoton({ variant: "secondary" })}>
                 {t("accountingUpToDateAction")}
               </Link>
             }

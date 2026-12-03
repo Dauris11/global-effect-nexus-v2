@@ -50,7 +50,7 @@ prueba("coincide compara los tres campos", coincide(cls, { ...cls }) && !coincid
 // ── Consultas contra la base (solo lectura) ──────────────────────────────────
 try {
   const cola = await colaMiDia();
-  prueba("colaMiDia ejecuta", typeof cola.cxpVencidas.cantidad === "number", `${cola.obligaciones.length} obligaciones próximas, ${cola.recurrentes.length} recurrentes`);
+  prueba("colaMiDia ejecuta", typeof cola.cxpVencidas.cantidad === "number", `${cola.obligaciones.length} obligaciones próximas`);
   prueba("las obligaciones próximas vienen dentro de 10 días", cola.obligaciones.every((o) => o.dias >= 0 && o.dias <= 10));
 
   const an = await anomalias(365);

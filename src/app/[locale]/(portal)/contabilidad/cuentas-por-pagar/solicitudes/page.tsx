@@ -18,7 +18,7 @@ import {
 } from "@/server/contabilidad/cxp/solicitudes-consultas";
 import { retencionesFactura } from "@/server/contabilidad/configuracion/consultas";
 import { tiposGastoFactura } from "@/server/contabilidad/proveedores/consultas";
-import { opcionesRecibo } from "@/server/contabilidad/recibos/consultas";
+import { opcionesContables } from "@/server/contabilidad/opciones";
 
 export async function generateMetadata({
   params,
@@ -59,7 +59,7 @@ export default async function PaginaSolicitudesCxp({
   ] = await Promise.all([
     getTranslations({ locale, namespace: "contab.solicitudesCxp" }),
     solicitudesMaterialesParaCxp(),
-    opcionesRecibo(),
+    opcionesContables(),
     tiposGastoFactura(),
     consultar<{
       id: string;

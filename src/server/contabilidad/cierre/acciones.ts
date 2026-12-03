@@ -101,7 +101,7 @@ export async function ejecutarCierreAnual(
         // asiento sin procesar impediría cerrar diciembre (0080).
         `INSERT INTO contabilidad.asiento
            (numero, fecha, periodo_id, concepto, tipo, creado_por, procesado_en, procesado_por)
-         VALUES ($1, $2, $3, $4, 'ajuste', $5, now(), $5)
+         VALUES ($1, $2, $3, $4, 'automatico', $5, now(), $5)
          RETURNING id`,
         [numeroAsiento, fechaCierre, periodoDiciembreId, conceptoDeCierre(ejercicio), ctx.usuarioId],
       );

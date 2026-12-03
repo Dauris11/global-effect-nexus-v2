@@ -34,7 +34,6 @@ import {
   Megaphone,
   Package,
   PieChart,
-  Receipt,
   School,
   ScrollText,
   Settings,
@@ -153,9 +152,8 @@ export const MODULOS: Record<string, ModuloNav> = {
     etiqueta: "accounting",
     icono: Landmark,
     pestanas: [
-      // El módulo abre en su inicio (prioridades + 3 cifras), no en «Recibos».
+      // El módulo abre en su inicio (prioridades + 3 cifras).
       p("home", "/contabilidad", undefined, true),
-      p("receipts", "/contabilidad/recibos"),
       p("journal", "/contabilidad/asientos"),
       p("banks", "/contabilidad/bancos"),
       p("cashboxes", "/contabilidad/cajas"),
@@ -193,7 +191,7 @@ export const MODULOS: Record<string, ModuloNav> = {
   },
 
   // ── contabilidad (rol) ─────────────────────────────────────────
-  registrar: { id: "registrar", etiqueta: "register", icono: Receipt, pestanas: [p("receipts", "/contabilidad/recibos"), p("journal", "/contabilidad/asientos")] },
+  asientos: { id: "asientos", etiqueta: "journalEntries", icono: ScrollText, pestanas: [p("journal", "/contabilidad/asientos")] },
   bancosCajas: { id: "bancosCajas", etiqueta: "banksCash", icono: Wallet, pestanas: [p("banks", "/contabilidad/bancos"), p("cashboxes", "/contabilidad/cajas")] },
   porPagar: {
     id: "porPagar",
@@ -284,7 +282,7 @@ export const SIDEBAR_POR_ROL: Record<Rol, readonly string[]> = {
   owner: ["inicio", "estudiantes", "academico", "patrocinadores", "solicitudes", "proyectos", "operaciones", "habitudes", "contabilidad", "calendario", "reportes", "configuracion"],
   developer: ["inicio", "estudiantes", "academico", "patrocinadores", "solicitudes", "proyectos", "operaciones", "habitudes", "contabilidad", "calendario", "reportes", "configuracion"],
   admin: ["inicio", "estudiantes", "academico", "patrocinadores", "solicitudes", "proyectos", "operaciones", "habitudes", "calendario", "reportes", "configuracion"],
-  contabilidad: ["inicio", "registrar", "bancosCajas", "porPagar", "pasaje", "nomina", "presupuesto", "reportesConta", "cierre", "configConta"],
+  contabilidad: ["inicio", "asientos", "bancosCajas", "porPagar", "pasaje", "nomina", "presupuesto", "reportesConta", "cierre", "configConta"],
   docente: ["inicio", "misClasesDocente", "porCalificar", "calendarioPrincipal", "solicitudes"],
   estudiante: ["inicio", "misClases", "calificaciones", "comidaEst", "transporteEst", "servicioMensual", "solicitudesEst", "calendarioEst"],
   habitudes: ["inicio", "visitas", "recursos", "evidencias", "solicitudes", "calendarioPrincipal"],
@@ -375,7 +373,6 @@ export const ICONO_DE_PESTANA: Record<string, LucideIcon> = {
   programs: GraduationCap,
   materials: Layers,
   hub: BookOpen,
-  receipts: Receipt,
   journal: ScrollText,
   banks: Landmark,
   cashboxes: Wallet,

@@ -1,10 +1,14 @@
 import { Eye } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import { CeldaAcciones } from "@/components/app/celda-acciones";
 import { Folio } from "@/components/app/folio";
 import { StatusBadge } from "@/components/app/status-badge";
-import { DialogoRevertir, BotonProcesar } from "@/components/contabilidad/asientos/acciones";
+import {
+  BotonProcesar,
+  CasillaSeleccionAsiento,
+  CasillaSeleccionTodos,
+  DialogoRevertir,
+} from "@/components/contabilidad/asientos/acciones";
 import { LineasPanel } from "@/components/contabilidad/asientos/lineas-panel";
 import { Monto } from "@/components/contabilidad/comun";
 import { DatoPanel, PanelFila } from "@/components/contabilidad/panel-fila";
@@ -18,11 +22,8 @@ import type { FilaAsiento } from "@/server/contabilidad/asientos/consultas";
 /**
  * El diario como tabla densa (≥ md, 52 px por fila) y como filas compactas
  * (< md). Clic en la fila abre el panel lateral con las líneas; ver y revertir
- * salen al pasar el ratón o con el foco. El total es el del debe: en un
- * asiento cuadrado es también el del haber.
- *
- * Los permisos llegan resueltos de la página; esconder el botón es comodidad,
- * cada server action vuelve a comprobarlos.
+ * salen al pasar el ratón o con el foco. La última columna muestra el check
+ * para seleccionar asientos pendientes y procesarlos de manera múltiple.
  */
 export async function ListaAsientos({
   filas,
@@ -33,13 +34,12 @@ export async function ListaAsientos({
 }: {
   filas: FilaAsiento[];
   idioma: "es" | "en";
-  /** Casilla para procesar en los sin procesar (va dentro de `FormularioProcesar`). */
+  /** Casilla en la última columna para procesar los sin procesar (va dentro de `FormularioProcesar`). */
   elegible?: boolean;
   puedeProcesar: boolean;
   puedeRevertir: boolean;
 }) {
   const t = await getTranslations("contab.asientos");
-  const ta = await getTranslations("appUi");
   const tl = await getTranslations("listas.asientos");
   const numero = (fila: FilaAsiento) => numeroDocumento("AS", fila.numero);
 
@@ -49,7 +49,6 @@ export async function ListaAsientos({
         <table className="w-full text-left text-sm">
           <thead className="border-b border-linea text-meta">
             <tr>
-              {elegible && <th className="w-12 px-4 py-3" />}
               <th className="px-4 py-3 font-medium">{t("col.numero")}</th>
               <th className="px-4 py-3 font-medium">{t("col.concepto")}</th>
               <th className="px-4 py-3 font-medium">{t("col.origen")}</th>
@@ -58,6 +57,11 @@ export async function ListaAsientos({
               <th className="px-2 py-3">
                 <span className="sr-only">{tl("acciones")}</span>
               </th>
+              {elegible && (
+                <th className="w-12 px-4 py-3 text-center">
+                  <CasillaSeleccionTodos />
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
@@ -69,16 +73,6 @@ export async function ListaAsientos({
 
               return (
                 <tr key={fila.id} className="group relative h-[52px] transition-colors hover:bg-muted/50">
-                  {elegible && (
-                    <CeldaAcciones>
-                      <Button asChild size="sm" variant="secondary" aria-label={`${tl("verDetalle")} ${numero(fila)}`}>
-                        <Link href={`/contabilidad/asientos/${fila.id}`}>{ta("menu.row.view")}</Link>
-                      </Button>
-                      {revertible && (
-                        <DialogoRevertir id={fila.id} numero={numero(fila)} periodoCerrado={fila.periodo_cerrado} compacto />
-                      )}
-                    </CeldaAcciones>
-                  )}
                   <td className="px-4 py-1.5 whitespace-nowrap">
                     <PanelFila
                       disparador={
@@ -152,6 +146,16 @@ export async function ListaAsientos({
                       )}
                     </span>
                   </td>
+                  {/* Última columna: check para selección y procesamiento múltiple */}
+                  {elegible && (
+                    <td className="relative z-10 w-12 px-4 py-1.5 text-center">
+                      {pendiente ? (
+                        <CasillaSeleccionAsiento id={fila.id} numero={numero(fila)} />
+                      ) : (
+                        <span className="text-meta">—</span>
+                      )}
+                    </td>
+                  )}
                 </tr>
               );
             })}
@@ -160,26 +164,32 @@ export async function ListaAsientos({
       </div>
 
       <ul className="divide-y divide-linea overflow-hidden rounded-card border border-linea bg-card shadow-card md:hidden">
-        {filas.map((fila) => (
-          <li key={fila.id}>
-            <Link
-              href={`/contabilidad/asientos/${fila.id}`}
-              className="flex items-start justify-between gap-3 p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span className="min-w-0 space-y-1">
-                <Folio className="block">{numero(fila)}</Folio>
-                <span className="block truncate text-sm">{fila.concepto}</span>
-                <span className="text-meta block truncate">
-                  {fechaCorta(fila.fecha, idioma)} · {t(`tipo.${fila.tipo}`)}
+        {filas.map((fila) => {
+          const pendiente = !fila.procesado && fila.estado !== "anulado";
+          return (
+            <li key={fila.id} className="flex items-center gap-2 pr-3.5">
+              <Link
+                href={`/contabilidad/asientos/${fila.id}`}
+                className="flex min-w-0 flex-1 items-start justify-between gap-3 p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="min-w-0 space-y-1">
+                  <Folio className="block">{numero(fila)}</Folio>
+                  <span className="block truncate text-sm">{fila.concepto}</span>
+                  <span className="text-meta block truncate">
+                    {fechaCorta(fila.fecha, idioma)} · {t(`tipo.${fila.tipo}`)}
+                  </span>
                 </span>
-              </span>
-              <span className="flex shrink-0 flex-col items-end gap-1.5">
-                <Monto valor={fila.total_debe} moneda="DOP" className="font-semibold" />
-                <EstadoAsiento fila={fila} t={t} />
-              </span>
-            </Link>
-          </li>
-        ))}
+                <span className="flex shrink-0 flex-col items-end gap-1.5">
+                  <Monto valor={fila.total_debe} moneda="DOP" className="font-semibold" />
+                  <EstadoAsiento fila={fila} t={t} />
+                </span>
+              </Link>
+              {elegible && pendiente && (
+                <CasillaSeleccionAsiento id={fila.id} numero={numero(fila)} />
+              )}
+            </li>
+          );
+        })}
       </ul>
     </>
   );
@@ -190,12 +200,6 @@ function etiquetaOrigen(fila: FilaAsiento, t: (clave: string) => string): string
   return clave ? t(`origen.${clave}`) : null;
 }
 
-/**
- * Estado del asiento con el mapa central: revertido manda sobre lo demás; si
- * no, procesado o sin procesar, y el reverso se marca aparte porque además
- * puede estar o no procesado. Las etiquetas son las del módulo («Revertido»
- * y no «Anulado») para no cambiarle el vocabulario al contador.
- */
 function EstadoAsiento({ fila, t }: { fila: FilaAsiento; t: (clave: string) => string }) {
   if (fila.estado === "anulado") return <StatusBadge status="anulado" label={t("estado.anulado")} />;
 

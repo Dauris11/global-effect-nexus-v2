@@ -24,7 +24,7 @@ import {
   type EstadoCxpAccion,
 } from "@/server/contabilidad/cxp/acciones";
 import type { FilaCxp, OpcionCajaPago } from "@/server/contabilidad/cxp/consultas";
-import type { Opcion, OpcionCategoria, OpcionCuenta } from "@/server/contabilidad/recibos/consultas";
+import type { Opcion, OpcionCategoria, OpcionCuenta } from "@/server/contabilidad/opciones";
 
 const INICIAL: EstadoCxpAccion = { estado: "inicial" };
 

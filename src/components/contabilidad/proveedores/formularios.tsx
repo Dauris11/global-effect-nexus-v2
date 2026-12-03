@@ -39,7 +39,7 @@ import {
   type EstadoProveedor,
 } from "@/server/contabilidad/proveedores/acciones";
 import type { DetalleFactura, DetalleProveedor, UsuarioSolicitante } from "@/server/contabilidad/proveedores/consultas";
-import type { Opcion } from "@/server/contabilidad/recibos/consultas";
+import type { Opcion } from "@/server/contabilidad/opciones";
 
 
 const INICIAL: EstadoProveedor = { estado: "inicial" };

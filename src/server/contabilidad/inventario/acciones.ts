@@ -155,7 +155,7 @@ export async function registrarMovimientoInventario(
           // función no lo acepta. El cuadre lo valida el disparador diferido.
           const { lineas, indiceGasto } = await lineasDeConsumo(cliente, partidasDeConsumo(art.nombre, costoTotal));
           const asRes = await cliente.query<{ id: string }>(
-            `SELECT contabilidad.crear_asiento($1::date, $2, 'ajuste', NULL, NULL, '[]'::jsonb) AS id`,
+            `SELECT contabilidad.crear_asiento($1::date, $2, 'automatico', NULL, NULL, '[]'::jsonb) AS id`,
             [input.fecha, `Consumo de inventario: ${art.nombre} (${input.cantidad})`],
           );
           asientoId = asRes.rows[0].id;
@@ -395,7 +395,7 @@ export async function aplicarConteoFisico(
       if (partidas.length > 0) {
         const lineasAsiento = await construirLineasPorCodigo(cliente, partidas);
         const { rows: asRows } = await cliente.query<{ id: string }>(
-          `SELECT contabilidad.crear_asiento($1::date, $2, 'ajuste', NULL, NULL, $3::jsonb) AS id`,
+          `SELECT contabilidad.crear_asiento($1::date, $2, 'automatico', NULL, NULL, $3::jsonb) AS id`,
           [cf.fecha, `Ajuste de inventario físico ${cf.codigo}`, JSON.stringify(lineasAsiento)],
         );
         asientoAjusteId = asRows[0].id;

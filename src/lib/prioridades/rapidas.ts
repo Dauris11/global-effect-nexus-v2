@@ -14,7 +14,6 @@ import {
   Library,
   ListTodo,
   Mail,
-  Receipt,
   Upload,
   UserPlus,
   Wallet,
@@ -48,7 +47,6 @@ export const ACCESOS_RAPIDOS: Record<Rol, readonly AccesoRapido[]> = {
     { clave: "sponsorLetter", href: "/patrocinadores/cartas", icono: Mail },
   ],
   contabilidad: [
-    { clave: "expenseReceipt", href: "/contabilidad/recibos/nuevo", icono: Receipt },
     { clave: "manualEntry", href: "/contabilidad/asientos/nuevo", icono: Calculator },
     { clave: "cashCount", href: "/contabilidad/cajas", icono: Wallet },
   ],
@@ -96,8 +94,6 @@ export function botonPrimarioDe(rol: Rol): BotonPrimario | null {
       tipo: "menu",
       etiqueta: "register",
       opciones: [
-        { clave: "incomeReceipt", href: "/contabilidad/recibos/nuevo", icono: Receipt },
-        { clave: "expenseReceipt", href: "/contabilidad/recibos/nuevo", icono: Receipt },
         { clave: "manualEntry", href: "/contabilidad/asientos/nuevo", icono: Calculator },
         { clave: "cashCount", href: "/contabilidad/cajas", icono: Wallet },
       ],

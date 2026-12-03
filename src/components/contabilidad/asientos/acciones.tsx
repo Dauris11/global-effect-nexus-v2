@@ -1,7 +1,14 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { CalendarPlus, CheckCheck, Loader2, Pause, Play, Undo2 } from "lucide-react";
+import {
+  createContext,
+  useActionState,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { CheckCheck, Loader2, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { AvisoError, AvisoOk } from "@/components/contabilidad/comun";
@@ -16,11 +23,8 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Link } from "@/i18n/navigation";
 import { MOTIVO_MINIMO } from "@/lib/contabilidad/asientos";
 import {
-  cambiarPlantilla,
-  generarDelMes,
   procesarAsientos,
   revertirAsiento,
   type EstadoAccionAsiento,
@@ -109,51 +113,7 @@ export function DialogoRevertir({
   );
 }
 
-/** "Generar el de este mes". Al terminar enlaza al asiento que salió. */
-export function BotonGenerar({ id, deshabilitado }: { id: string; deshabilitado: boolean }) {
-  const t = useTranslations("contab.asientos.plantillas");
-  const [estado, enviar, enviando] = useActionState(generarDelMes, INICIAL);
-  const error = useError(estado);
-
-  return (
-    <form action={enviar} className="space-y-2">
-      <input type="hidden" name="id" value={id} />
-      <Button type="submit" variant="secondary" disabled={deshabilitado || enviando}>
-        {enviando ? <Loader2 className="size-4 animate-spin" /> : <CalendarPlus className="size-4" />}
-        {t("generar")}
-      </Button>
-      {estado.estado === "ok" && estado.id && (
-        <AvisoOk>
-          <Link href={`/contabilidad/asientos/${estado.id}`} className="font-medium underline">
-            {t("generadoOk")}
-          </Link>
-        </AvisoOk>
-      )}
-      {error && <AvisoError>{error}</AvisoError>}
-    </form>
-  );
-}
-
-export function BotonActivar({ id, activo }: { id: string; activo: boolean }) {
-  const t = useTranslations("contab.asientos.plantillas");
-  const [estado, enviar, enviando] = useActionState(cambiarPlantilla, INICIAL);
-  const error = useError(estado);
-  const Icono = activo ? Pause : Play;
-
-  return (
-    <form action={enviar} className="space-y-2">
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="activo" value={String(!activo)} />
-      <Button type="submit" variant="ghost" cargando={enviando}>
-        {enviando ? <Loader2 className="size-4 animate-spin" /> : <Icono className="size-4" />}
-        {activo ? t("desactivar") : t("activar")}
-      </Button>
-      {error && <AvisoError>{error}</AvisoError>}
-    </form>
-  );
-}
-
-/** Procesar un asiento desde su ficha. */
+/** Procesar un asiento desde su ficha o panel lateral. */
 export function BotonProcesar({ id }: { id: string }) {
   const t = useTranslations("contab.asientos.procesar");
   const [estado, enviar, enviando] = useActionState(procesarAsientos, INICIAL);
@@ -171,28 +131,149 @@ export function BotonProcesar({ id }: { id: string }) {
   );
 }
 
+// ── Selección múltiple para procesar asientos ──────────────────────────
+
+type ContextoSeleccion = {
+  seleccionados: ReadonlySet<string>;
+  pendientesIds: readonly string[];
+  alternar: (id: string) => void;
+  alternarTodos: () => void;
+};
+
+const ContextoSeleccionAsientos = createContext<ContextoSeleccion | null>(null);
+
 /**
- * La lista de asientos dentro de un formulario: cada asiento sin procesar
- * trae su casilla `ids` (la pinta la lista, que es de servidor) y este
- * envoltorio solo pone el botón y el resultado. Así la tabla no tiene que
- * hidratarse para poder elegir.
+ * Envuelve la lista de asientos con selección múltiple controlada por contexto:
+ * las casillas viven en la última columna de la tabla (y en tarjetas móviles)
+ * y se envían juntas al pulsar «Procesar seleccionados».
  */
-export function FormularioProcesar({ children }: { children: React.ReactNode }) {
+export function FormularioProcesar({
+  pendientesIds,
+  children,
+}: {
+  pendientesIds: string[];
+  children: React.ReactNode;
+}) {
   const t = useTranslations("contab.asientos.procesar");
   const [estado, enviar, enviando] = useActionState(procesarAsientos, INICIAL);
+  const [seleccionadosRaw, setSeleccionadosRaw] = useState<Set<string>>(() => new Set());
   const error = useError(estado);
 
+  // Filtrar en render contra los IDs pendientes visibles evita efectos y limpia
+  // automáticamente cualquier asiento que ya pasó a procesado tras revalidar.
+  const pendientesSet = new Set(pendientesIds);
+  const seleccionados = new Set<string>();
+  for (const id of seleccionadosRaw) {
+    if (pendientesSet.has(id)) seleccionados.add(id);
+  }
+
+  const alternar = (id: string) => {
+    setSeleccionadosRaw((prev) => {
+      const siguiente = new Set<string>();
+      for (const item of prev) {
+        if (pendientesSet.has(item)) siguiente.add(item);
+      }
+      if (siguiente.has(id)) siguiente.delete(id);
+      else siguiente.add(id);
+      return siguiente;
+    });
+  };
+
+  const alternarTodos = () => {
+    setSeleccionadosRaw(() => {
+      if (seleccionados.size === pendientesIds.length && pendientesIds.length > 0) {
+        return new Set();
+      }
+      return new Set(pendientesIds);
+    });
+  };
+
+  const totalSel = seleccionados.size;
+
   return (
-    <form action={enviar} className="space-y-3">
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        {estado.estado === "ok" && <AvisoOk>{t("ok")}</AvisoOk>}
-        <Button type="submit" variant="secondary" cargando={enviando}>
-          {enviando ? <Loader2 className="size-4 animate-spin" /> : <CheckCheck className="size-4" />}
-          {t("seleccionados")}
-        </Button>
-      </div>
-      {error && <AvisoError>{error}</AvisoError>}
-      {children}
-    </form>
+    <ContextoSeleccionAsientos.Provider
+      value={{ seleccionados, pendientesIds, alternar, alternarTodos }}
+    >
+      <form action={enviar} className="space-y-3">
+        {[...seleccionados].map((id) => (
+          <input key={id} type="hidden" name="ids" value={id} />
+        ))}
+
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          {estado.estado === "ok" && <AvisoOk>{t("ok")}</AvisoOk>}
+          {totalSel > 0 && (
+            <span className="text-xs font-medium text-tinta-2 tabular-nums">
+              {t("conteoSeleccionados", { n: totalSel })}
+            </span>
+          )}
+          <Button
+            type="submit"
+            variant={totalSel > 0 ? "default" : "secondary"}
+            disabled={totalSel === 0 || enviando}
+            cargando={enviando}
+          >
+            {enviando ? <Loader2 className="size-4 animate-spin" /> : <CheckCheck className="size-4" />}
+            {totalSel > 0 ? `${t("seleccionados")} (${totalSel})` : t("seleccionados")}
+          </Button>
+        </div>
+
+        {error && <AvisoError>{error}</AvisoError>}
+        {children}
+      </form>
+    </ContextoSeleccionAsientos.Provider>
+  );
+}
+
+/** Casilla de cabecera en la última columna para marcar/desmarcar todos los pendientes visibles. */
+export function CasillaSeleccionTodos() {
+  const ctx = useContext(ContextoSeleccionAsientos);
+  const t = useTranslations("contab.asientos.procesar");
+  const ref = useRef<HTMLInputElement>(null);
+
+  const total = ctx?.pendientesIds.length ?? 0;
+  const marcados = ctx?.seleccionados.size ?? 0;
+  const todos = total > 0 && marcados === total;
+  const parcial = marcados > 0 && marcados < total;
+
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.indeterminate = parcial;
+    }
+  }, [parcial]);
+
+  if (!ctx || total === 0) return null;
+
+  return (
+    <input
+      ref={ref}
+      type="checkbox"
+      checked={todos}
+      onChange={ctx.alternarTodos}
+      aria-label={t("seleccionarTodos")}
+      title={t("seleccionarTodos")}
+      className="size-4 cursor-pointer accent-marca-500 align-middle"
+    />
+  );
+}
+
+/** Casilla en la última columna de cada fila pendiente para procesamiento múltiple. */
+export function CasillaSeleccionAsiento({ id, numero }: { id: string; numero: string }) {
+  const ctx = useContext(ContextoSeleccionAsientos);
+  const t = useTranslations("contab.asientos.procesar");
+
+  if (!ctx) return null;
+
+  const marcado = ctx.seleccionados.has(id);
+
+  return (
+    <input
+      type="checkbox"
+      checked={marcado}
+      onChange={() => ctx.alternar(id)}
+      onClick={(e) => e.stopPropagation()}
+      aria-label={t("seleccionarUno", { numero })}
+      title={t("seleccionarUno", { numero })}
+      className="size-4 cursor-pointer accent-marca-500 align-middle"
+    />
   );
 }

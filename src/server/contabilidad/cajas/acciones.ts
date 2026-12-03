@@ -1056,7 +1056,7 @@ export async function aprobarArqueoAction(arqueoId: string): Promise<ResultadoCa
         const armado = partidasDeArqueo(diferencia, caja.cuenta_id)!;
         const lineas = await construirLineasPorCodigo(cliente, armado.partidas, armado.lineasExtra);
         await cliente.query(
-          `SELECT contabilidad.crear_asiento($1::date, $2, 'ajuste', 'arqueo', $3, $4::jsonb)`,
+          `SELECT contabilidad.crear_asiento($1::date, $2, 'automatico', 'arqueo', $3, $4::jsonb)`,
           [arqueo.fecha, `AR-${arqueo.numero} ${caja.nombre}`, arqueoId, aJsonDeAsiento(lineas)],
         );
         await cliente.query(
@@ -1863,7 +1863,7 @@ export async function cuadreYCierreCajaGeneralAction(datos: {
         )!;
         const lineas = await construirLineasPorCodigo(cliente, armado.partidas, armado.lineasExtra);
         await cliente.query(
-          `SELECT contabilidad.crear_asiento($1::date, $2, 'ajuste', 'arqueo', $3::uuid, $4::jsonb)`,
+          `SELECT contabilidad.crear_asiento($1::date, $2, 'automatico', 'arqueo', $3::uuid, $4::jsonb)`,
           [
             datos.fecha,
             `AR-${arq.numero} ${etiqueta} de caja · ${caja.nombre}`.slice(0, 200),

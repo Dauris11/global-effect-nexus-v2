@@ -108,7 +108,7 @@ export async function ejecutarDepreciacionMensual(
       // `crear_asiento` asigna número y período; armar la cabecera a
       // mano duplicaba esa lógica con columnas que la tabla no tiene.
       const { rows: asRows } = await cliente.query<{ id: string }>(
-        `SELECT contabilidad.crear_asiento($1::date, $2, 'ajuste', NULL, NULL, $3::jsonb) AS id`,
+        `SELECT contabilidad.crear_asiento($1::date, $2, 'automatico', NULL, NULL, $3::jsonb) AS id`,
         [
           fechaAsiento,
           `Depreciación mensual de activos fijos ${mes}/${anio}`,

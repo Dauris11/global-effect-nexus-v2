@@ -1,13 +1,7 @@
 import {
   Ban,
   CheckCircle2,
-  CircleDashed,
-  DoorOpen,
-  Lock,
   PenLine,
-  Repeat,
-  SlidersHorizontal,
-  Undo2,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
@@ -26,10 +20,6 @@ import { INSIGNIA_SEMAFORO } from "@/lib/paleta";
 export const ICONO_TIPO: Record<TipoAsiento, LucideIcon> = {
   automatico: Workflow,
   manual: PenLine,
-  ajuste: SlidersHorizontal,
-  apertura: DoorOpen,
-  cierre: Lock,
-  recurrente: Repeat,
 };
 
 /**

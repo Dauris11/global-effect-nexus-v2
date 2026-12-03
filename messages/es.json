@@ -360,6 +360,7 @@
       "schools": "Liceos",
       "tripToday": "Viaje de hoy",
       "expenses": "Gastos",
+      "journalEntries": "Asientos",
       "register": "Registrar",
       "banksCash": "Bancos y cajas",
       "payables": "Por pagar",
@@ -6574,6 +6575,9 @@
         "boton": "Procesar",
         "seleccionados": "Procesar seleccionados",
         "elegir": "Elegir {numero}",
+        "conteoSeleccionados": "{n, plural, one {1 seleccionado} other {# seleccionados}}",
+        "seleccionarTodos": "Seleccionar todos los pendientes",
+        "seleccionarUno": "Seleccionar asiento {numero}",
         "ok": "Asientos procesados: ya están en los libros.",
         "ayuda": "Este asiento todavía no está en el diario, el mayor ni la balanza. Revísalo y procésalo para que cuente."
       }
@@ -11321,7 +11325,7 @@
     "emptyWaiting": "No estás esperando respuesta de nadie.",
     "upToDate": "Estás al día",
     "accountingUpToDate": "Contabilidad está al día",
-    "accountingUpToDateAction": "Ver los recibos",
+    "accountingUpToDateAction": "Ver los asientos",
     "upToDateAction": "Ver el calendario",
     "row": {
       "open": "Abrir",

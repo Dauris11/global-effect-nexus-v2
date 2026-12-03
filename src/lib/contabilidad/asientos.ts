@@ -14,24 +14,18 @@
  * encima de 2^53 centavos el float ni siquiera representa el monto.
  */
 
-/** Los CHECK de `asiento.tipo` (0048). */
-export const TIPOS_ASIENTO = [
-  "automatico",
-  "manual",
-  "ajuste",
-  "apertura",
-  "cierre",
-  "recurrente",
-] as const;
+/** Tipos de asiento activos en el sistema. */
+export const TIPOS_ASIENTO = ["automatico", "manual"] as const;
 export type TipoAsiento = (typeof TIPOS_ASIENTO)[number];
 
-/**
- * Lo que una persona puede escribir a mano. `automatico` lo escriben los
- * documentos y `recurrente` lo genera una plantilla: dejar elegirlos en el
- * formulario permitiría disfrazar un asiento manual de otra cosa.
- */
-export const TIPOS_ASIENTO_MANUAL = ["manual", "ajuste", "apertura", "cierre"] as const;
+/** Todo asiento escrito a mano se registra como `manual`. */
+export const TIPOS_ASIENTO_MANUAL = ["manual"] as const;
 export type TipoAsientoManual = (typeof TIPOS_ASIENTO_MANUAL)[number];
+
+/** Normaliza tipos legados de la base (`ajuste`, `apertura`, `cierre`, `recurrente`) a los dos tipos activos. */
+export function normalizarTipoAsiento(tipo: string): TipoAsiento {
+  return tipo === "manual" ? "manual" : "automatico";
+}
 
 /** Estado derivado que muestra la lista (no es una columna de la base). */
 export const ESTADOS_ASIENTO = ["vigente", "anulado", "reverso"] as const;
@@ -216,42 +210,31 @@ export function esRevertible(
   origenTabla: string | null,
   estado: EstadoAsiento,
 ): boolean {
-  return (
-    tipo !== "automatico" &&
-    estado === "vigente" &&
-    (origenTabla === null || origenTabla === "contabilidad.asiento_recurrente")
-  );
+  return tipo === "manual" && estado === "vigente" && origenTabla === null;
 }
 
 /** Clave i18n del origen (`contab.asientos.origen.*`); las claves no admiten puntos. */
 export function claveDeOrigen(tabla: string | null): string | null {
   if (!tabla) return null;
   const claves: Record<string, string> = {
-    recibo: "recibo",
     factura_proveedor: "factura",
     transferencia_interna: "transferencia",
     "contabilidad.asiento": "asiento",
-    "contabilidad.asiento_recurrente": "plantilla",
   };
   return claves[tabla] ?? "otro";
 }
 
 /**
  * A dónde lleva el origen de un asiento automático. Solo las tablas que
- * tienen pantalla propia; el resto (transferencias internas) se muestra sin
- * enlace.
+ * tienen pantalla propia; el resto se muestra sin enlace.
  */
 export function rutaDeOrigen(tabla: string | null, id: string | null): string | null {
   if (!tabla || !id) return null;
   switch (tabla) {
-    case "recibo":
-      return `/contabilidad/recibos/${id}`;
     case "factura_proveedor":
       return `/contabilidad/facturas/${id}`;
     case "contabilidad.asiento":
       return `/contabilidad/asientos/${id}`;
-    case "contabilidad.asiento_recurrente":
-      return "/contabilidad/asientos/recurrentes";
     default:
       return null;
   }

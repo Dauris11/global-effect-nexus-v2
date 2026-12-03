@@ -360,6 +360,7 @@
       "schools": "Schools",
       "tripToday": "Today's trip",
       "expenses": "Expenses",
+      "journalEntries": "Journal entries",
       "register": "Record",
       "banksCash": "Banks and cash",
       "payables": "Payables",
@@ -6574,6 +6575,9 @@
         "boton": "Process",
         "seleccionados": "Process selected",
         "elegir": "Select {numero}",
+        "conteoSeleccionados": "{n, plural, one {1 selected} other {# selected}}",
+        "seleccionarTodos": "Select all pending entries",
+        "seleccionarUno": "Select entry {numero}",
         "ok": "Entries processed: they are now in the books.",
         "ayuda": "This entry is not in the journal, ledger or trial balance yet. Review it and process it so it counts."
       }
@@ -11321,7 +11325,7 @@
     "emptyWaiting": "You're not waiting on anyone.",
     "upToDate": "You're all caught up",
     "accountingUpToDate": "Accounting is all caught up",
-    "accountingUpToDateAction": "See the receipts",
+    "accountingUpToDateAction": "See the journal entries",
     "upToDateAction": "See the calendar",
     "row": {
       "open": "Open",
