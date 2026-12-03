@@ -10,13 +10,20 @@ import { AZUL, BLANCO } from "@/lib/paleta";
  * - Modo `standalone` sin barra de navegación del navegador ni controles superfluos.
  * - Orientación adaptativa portrait-primary.
  * - Atajos rápidos (Shortcuts) para escáner QR de inventario y tareas de hoy.
+ *
+ * `start_url` va DIRECTO a `/inicio` (español sin prefijo, `localePrefix: "as-needed"`). Antes era
+ * `/es/bandeja`, que encadenaba tres redirecciones (/es/bandeja → /bandeja → /inicio → /login): iOS, en
+ * modo app, se quedaba en una pantalla negra a mitad de esa cadena. `id` y `scope` fijos para que el
+ * sistema reconozca la app aunque cambie la URL de arranque.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Portal GlobalEffect",
     short_name: "GlobalEffect",
     description: "ERP Institucional de la Fundación Global Effect",
-    start_url: "/es/bandeja",
+    id: "/",
+    start_url: "/inicio",
+    scope: "/",
     display: "standalone",
     background_color: BLANCO,
     theme_color: AZUL,
@@ -34,19 +41,19 @@ export default function manifest(): MetadataRoute.Manifest {
         name: "Escanear QR Activo",
         short_name: "Escanear QR",
         description: "Abrir escáner de cámara para inventario de activos",
-        url: "/es/administrativo/inventario/escanear",
+        url: "/operaciones/inventario/escanear",
       },
       {
         name: "Lo que me toca hoy",
         short_name: "Mi Día",
-        description: "Torre de control diaria y tareas prioritarias",
-        url: "/es/bandeja?tab=tareas",
+        description: "Lo que te toca hoy",
+        url: "/inicio",
       },
       {
-        name: "Rendir Gastos",
-        short_name: "Rendir Gasto",
-        description: "Carga de comprobante fiscal con foto u OCR",
-        url: "/es/administrativo/solicitudes",
+        name: "Solicitudes",
+        short_name: "Solicitudes",
+        description: "Pedir o revisar solicitudes",
+        url: "/solicitudes",
       },
     ],
   };
