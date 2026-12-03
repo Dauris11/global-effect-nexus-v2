@@ -27,6 +27,7 @@ import {
   calcularItbis,
   calcularMontoRetencion,
   retencionesParaProveedor,
+  type ReglaRetencion,
 } from "@/lib/contabilidad/retenciones-dgii";
 import { PILARES_COSTO } from "@/lib/costos";
 import { cn } from "@/lib/utils";
@@ -451,8 +452,11 @@ export function FormularioFactura({
   puedeAprobar = false,
   alGuardar,
   alCancelar,
+  retenciones,
 }: {
   proveedores: (Opcion & { tipo: "fisica" | "juridica"; dias: number; identificacion?: string })[];
+  /** Catálogo de Parámetros legales › Retenciones de factura (todas: la factura puede llevar una ya desactivada). */
+  retenciones: readonly ReglaRetencion[];
   proveedorId?: string;
   factura?: DetalleFactura;
   tiposGasto: Opcion[];
@@ -559,8 +563,14 @@ export function FormularioFactura({
     return d.toISOString().slice(0, 10);
   })();
 
-  const opcionesIsr = retencionesParaProveedor("isr", datosProveedor?.tipo);
-  const opcionesItbis = retencionesParaProveedor("itbis", datosProveedor?.tipo);
+  // Las activas, y la que ya trae la factura aunque se haya desactivado después.
+  const conLaActual = (lista: ReglaRetencion[], actual: string) => {
+    const vieja = actual && !lista.some((r) => r.codigo === actual) ? retenciones.find((r) => r.codigo === actual) : undefined;
+
+    return vieja ? [vieja, ...lista] : lista;
+  };
+  const opcionesIsr = conLaActual(retencionesParaProveedor(retenciones, "isr", datosProveedor?.tipo), tipoRetencionIsr);
+  const opcionesItbis = conLaActual(retencionesParaProveedor(retenciones, "itbis", datosProveedor?.tipo), tipoRetencionItbis);
   const opcionesGasto = tiposGasto.map((g) => ({ value: g.id, label: g.nombre }));
 
   const base = montoValido(monto) ?? "0";
@@ -571,8 +581,8 @@ export function FormularioFactura({
       ? Number(itbisLimpio).toFixed(2)
       : "0.00";
   const totalFactura = sumarMontos([base, itbisAplicado]);
-  const retencionIsr = calcularMontoRetencion(base, tipoRetencionIsr);
-  const retencionItbis = calcularMontoRetencion(base, tipoRetencionItbis);
+  const retencionIsr = calcularMontoRetencion(retenciones, base, tipoRetencionIsr);
+  const retencionItbis = calcularMontoRetencion(retenciones, base, tipoRetencionItbis);
   const totalRetenciones = sumarMontos([retencionIsr, retencionItbis]);
   const neto = restarMontos(totalFactura, totalRetenciones);
   const monedaVista = moneda === "USD" ? "USD" : "DOP";

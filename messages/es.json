@@ -6080,7 +6080,8 @@
         "selectorLista": "Tipo de lista de parámetros legales",
         "listas": {
           "impuestosCargos": "Impuestos y Cargos",
-          "reglasLegales": "Reglas legales"
+          "reglasLegales": "Reglas legales",
+          "retencionesFactura": "Retenciones de factura"
         },
         "nuevoCargo": "Agregar impuesto/cargo",
         "nuevaRegla": "Agregar regla legal",
@@ -6170,7 +6171,30 @@
         "tramoCuota": "Cuota fija",
         "enAdelante": "En adelante",
         "vacioTitulo": "No hay parámetros cargados",
-        "vacioTexto": "Los parámetros legales los siembran las migraciones de contabilidad."
+        "vacioTexto": "Los parámetros legales los siembran las migraciones de contabilidad.",
+        "retenciones": {
+          "nueva": "Nueva retención",
+          "editar": "Editar retención",
+          "impuesto": {
+            "isr": "Retenciones de ISR",
+            "itbis": "Retenciones de ITBIS"
+          },
+          "aplica": {
+            "fisica": "Persona física",
+            "juridica": "Persona jurídica",
+            "ambos": "Física y jurídica"
+          },
+          "campo": {
+            "impuesto": "Impuesto",
+            "porcentaje": "Porcentaje sobre el monto (%)",
+            "nombre": "Nombre",
+            "nombreEn": "Nombre en inglés (opcional)",
+            "etiqueta": "Cómo se muestra la tasa (opcional)",
+            "etiquetaEjemplo": "Ej.: 30% del ITBIS (5.4%)",
+            "aplicaA": "Aplica a",
+            "baseLegal": "Base legal"
+          }
+        }
       },
       "vigencia": {
         "abrir": "Nueva vigencia",

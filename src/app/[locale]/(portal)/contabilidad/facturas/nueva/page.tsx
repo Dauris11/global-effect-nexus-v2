@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { FormularioFactura } from "@/components/contabilidad/proveedores/formularios";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { requerirPermiso } from "@/lib/auth";
+import { retencionesFactura } from "@/server/contabilidad/configuracion/consultas";
 import { consultar } from "@/lib/db";
 import { claveDia } from "@/lib/fechas";
 import { tiposGastoFactura } from "@/server/contabilidad/proveedores/consultas";
@@ -30,7 +31,7 @@ export default async function PaginaNuevaFactura({
   const { proveedor } = await searchParams;
   await requerirPermiso("contabilidad.registrar");
 
-  const [t, opciones, tiposGasto, listaProveedores, solicitantes, estudiantes] = await Promise.all([
+  const [t, opciones, tiposGasto, listaProveedores, solicitantes, estudiantes, retenciones] = await Promise.all([
     getTranslations({ locale, namespace: "contab.facturaForm" }),
     opcionesRecibo(),
     tiposGastoFactura(),
@@ -59,6 +60,7 @@ export default async function PaginaNuevaFactura({
         WHERE estado::text IN ('activo', 'standby_tecnico', 'academia_liderazgo', 'suspendido')
         ORDER BY nombre`,
     ),
+    retencionesFactura(),
   ]);
 
   return (
@@ -77,6 +79,7 @@ export default async function PaginaNuevaFactura({
           solicitantes={solicitantes}
           estudiantes={estudiantes}
           hoy={claveDia()}
+          retenciones={retenciones}
         />
       </div>
     </div>

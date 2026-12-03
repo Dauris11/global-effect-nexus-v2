@@ -71,6 +71,11 @@ módulo) — esto es solo la cola de pendientes concretos.
 - [x] «¿Cómo entro?» como secuencia con línea e iconos; pie oscuro de cierre con llamada a entrar, anclas y enlaces legales. El mapa quedó igual.
 - [x] Corregido `MISSING_MESSAGE: landing` en el cliente (el botón de pausa del video).
 
+## Retenciones de factura configurables (3 dic 2026, pedido de Contabilidad)
+
+- [x] Catálogo de retenciones ISR/ITBIS en la base (`contabilidad.retencion_factura`, migración 0175, con bitácora), cargado con las 23 del folleto DGII que estaban en el código. Mantenimiento en Configuración › Contabilidad › Parámetros legales › «Retenciones de factura»: crear, editar nombre, porcentaje, etiqueta, base legal y a quién aplica, y activar o desactivar (no se borra). El `codigo` no cambia al editar: es lo que guardan las facturas.
+- [x] «Agregar factura» (y la factura desde Solicitudes de CxP) ofrece las activas del catálogo; el servidor calcula y valida con la base. El detalle de una factura muestra su retención aunque se haya desactivado. Prueba: `npx tsx scripts/probar-retenciones-dgii.ts`.
+
 ## Notas GE del 3 dic 2026 (cola por hacer)
 
 Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan una decisión suya.

@@ -34,12 +34,15 @@ import { cn } from "@/lib/utils";
 import {
   cambiarEstadoImpuestoCargo,
   cambiarEstadoReglaLegal,
+  cambiarEstadoRetencionFactura,
   guardarImpuestoCargo,
   guardarReglaLegal,
 } from "@/server/contabilidad/configuracion/acciones";
 import type { CuentaMovimientoOpcion } from "@/server/contabilidad/configuracion/consultas";
+import type { ReglaRetencion } from "@/lib/contabilidad/retenciones-dgii";
+import { DialogoRetencionFactura, ListaRetencionesFactura } from "@/components/contabilidad/configuracion/retenciones-factura";
 
-type ListaActiva = "impuestos_cargos" | "reglas_legales";
+type ListaActiva = "impuestos_cargos" | "reglas_legales" | "retenciones_factura";
 
 function Asterisco() {
   return (
@@ -57,16 +60,18 @@ function formatearValorCargo(item: ImpuestoCargo): string {
 
 /**
  * Parámetros legales en formato lista con selector arriba a la derecha para
- * alternar entre «Impuestos y Cargos» y «Reglas legales».
+ * alternar entre «Impuestos y Cargos», «Reglas legales» y «Retenciones de factura».
  */
 export function SeccionParametros({
   impuestosCargos,
   reglasLegales,
+  retenciones,
   cuentas,
   puedeEditar,
 }: {
   impuestosCargos: ImpuestoCargo[];
   reglasLegales: ReglaLegal[];
+  retenciones: ReglaRetencion[];
   cuentas: CuentaMovimientoOpcion[];
   puedeEditar: boolean;
 }) {
@@ -76,12 +81,24 @@ export function SeccionParametros({
   const [estadoCargo, setEstadoCargo] = useState<ImpuestoCargo | null>(null);
   const [editandoRegla, setEditandoRegla] = useState<ReglaLegal | "nuevo" | null>(null);
   const [estadoRegla, setEstadoRegla] = useState<ReglaLegal | null>(null);
+  const [editandoRetencion, setEditandoRetencion] = useState<ReglaRetencion | "nuevo" | null>(null);
+  const [estadoRetencion, setEstadoRetencion] = useState<ReglaRetencion | null>(null);
+  const titulos: Record<ListaActiva, string> = {
+    impuestos_cargos: t("listas.impuestosCargos"),
+    reglas_legales: t("listas.reglasLegales"),
+    retenciones_factura: t("listas.retencionesFactura"),
+  };
+  const nuevos: Record<ListaActiva, string> = {
+    impuestos_cargos: t("nuevoCargo"),
+    reglas_legales: t("nuevaRegla"),
+    retenciones_factura: t("retenciones.nueva"),
+  };
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="texto-titulo-seccion">
-          {lista === "impuestos_cargos" ? t("listas.impuestosCargos") : t("listas.reglasLegales")}
+          {titulos[lista]}
         </h2>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -93,6 +110,7 @@ export function SeccionParametros({
           >
             <option value="impuestos_cargos">{t("listas.impuestosCargos")}</option>
             <option value="reglas_legales">{t("listas.reglasLegales")}</option>
+            <option value="retenciones_factura">{t("listas.retencionesFactura")}</option>
           </select>
 
           {puedeEditar && (
@@ -103,17 +121,26 @@ export function SeccionParametros({
               onClick={() =>
                 lista === "impuestos_cargos"
                   ? setEditandoCargo("nuevo")
-                  : setEditandoRegla("nuevo")
+                  : lista === "reglas_legales"
+                    ? setEditandoRegla("nuevo")
+                    : setEditandoRetencion("nuevo")
               }
             >
               <Plus className="size-4" />
-              {lista === "impuestos_cargos" ? t("nuevoCargo") : t("nuevaRegla")}
+              {nuevos[lista]}
             </Button>
           )}
         </div>
       </div>
 
-      {lista === "impuestos_cargos" ? (
+      {lista === "retenciones_factura" ? (
+        <ListaRetencionesFactura
+          retenciones={retenciones}
+          puedeEditar={puedeEditar}
+          alEditar={setEditandoRetencion}
+          alCambiarEstado={setEstadoRetencion}
+        />
+      ) : lista === "impuestos_cargos" ? (
         impuestosCargos.length === 0 ? (
           <EstadoVacio icono={Scale} titulo={t("vacioCargos")} />
         ) : (
@@ -342,6 +369,23 @@ export function SeccionParametros({
         <DialogoReglaLegal
           regla={editandoRegla === "nuevo" ? null : editandoRegla}
           alCerrar={() => setEditandoRegla(null)}
+        />
+      )}
+
+      {editandoRetencion && (
+        <DialogoRetencionFactura
+          retencion={editandoRetencion === "nuevo" ? null : editandoRetencion}
+          alCerrar={() => setEditandoRetencion(null)}
+        />
+      )}
+
+      {estadoRetencion && (
+        <DialogoEstadoItem
+          id={estadoRetencion.codigo}
+          nombre={estadoRetencion.nombre.es}
+          activoActual={estadoRetencion.activo}
+          accion={cambiarEstadoRetencionFactura}
+          alCerrar={() => setEstadoRetencion(null)}
         />
       )}
 

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
 import { FormularioFactura } from "@/components/contabilidad/proveedores/formularios";
+import type { ReglaRetencion } from "@/lib/contabilidad/retenciones-dgii";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -56,6 +57,7 @@ export function TablaSolicitudesCxp({
   hoy,
   puedeRegistrar,
   puedeAprobar,
+  retenciones,
 }: {
   filas: readonly FilaSolicitudMaterialCxp[];
   facturasBorrador: Record<string, DetalleFactura>;
@@ -68,6 +70,7 @@ export function TablaSolicitudesCxp({
   hoy: string;
   puedeRegistrar: boolean;
   puedeAprobar: boolean;
+  retenciones: readonly ReglaRetencion[];
 }) {
   const t = useTranslations("contab.solicitudesCxp");
   const tr = useTranslations("requests");
@@ -325,6 +328,7 @@ export function TablaSolicitudesCxp({
               <FormularioFactura
                 key={`${seleccionada.id}-${facturaDraft?.id ?? "nueva"}-${facturaDraft?.ncf ?? ""}`}
                 proveedores={proveedores}
+                retenciones={retenciones}
                 proveedorId={facturaDraft ? undefined : proveedorSugeridoId}
                 factura={facturaDraft}
                 tiposGasto={tiposGasto}

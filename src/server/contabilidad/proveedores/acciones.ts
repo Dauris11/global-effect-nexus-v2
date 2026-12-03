@@ -27,6 +27,7 @@ import {
   retencionPorCodigo,
 } from "@/lib/contabilidad/retenciones-dgii";
 import { esPilarCosto } from "@/lib/costos";
+import { retencionesFactura } from "@/server/contabilidad/configuracion/consultas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { subirContable } from "@/lib/supabase/almacen";
 import type { VistaAsiento } from "@/lib/contabilidad/vista-asiento";
@@ -344,10 +345,12 @@ export async function guardarFactura(
   } else if (ncf && !ncfValido(ncf)) {
     return { estado: "ncf_invalido" };
   }
-  if (tipoRetencionIsr && retencionPorCodigo(tipoRetencionIsr)?.impuesto !== "isr") {
+  // El catálogo de retenciones es el de la base (Parámetros legales), no el que diga el navegador.
+  const catalogoRetenciones = await retencionesFactura();
+  if (tipoRetencionIsr && retencionPorCodigo(catalogoRetenciones, tipoRetencionIsr)?.impuesto !== "isr") {
     return { estado: "datos_invalidos" };
   }
-  if (tipoRetencionItbis && retencionPorCodigo(tipoRetencionItbis)?.impuesto !== "itbis") {
+  if (tipoRetencionItbis && retencionPorCodigo(catalogoRetenciones, tipoRetencionItbis)?.impuesto !== "itbis") {
     return { estado: "datos_invalidos" };
   }
 
@@ -377,8 +380,8 @@ export async function guardarFactura(
     }
   }
   // Las retenciones se calculan en el servidor a partir del monto base y del tipo elegido.
-  const isr = tipoRetencionIsr ? calcularMontoRetencion(subtotal, tipoRetencionIsr) : "0";
-  const retItbis = tipoRetencionItbis ? calcularMontoRetencion(subtotal, tipoRetencionItbis) : "0";
+  const isr = tipoRetencionIsr ? calcularMontoRetencion(catalogoRetenciones, subtotal, tipoRetencionIsr) : "0";
+  const retItbis = tipoRetencionItbis ? calcularMontoRetencion(catalogoRetenciones, subtotal, tipoRetencionItbis) : "0";
   const tasa = moneda === "USD" ? tasaValida(texto(datos, "tasa", 20)) : null;
   if (moneda === "USD" && !tasa) return { estado: "tasa_requerida" };
 

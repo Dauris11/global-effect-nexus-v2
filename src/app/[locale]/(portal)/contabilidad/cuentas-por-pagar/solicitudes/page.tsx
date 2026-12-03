@@ -16,6 +16,7 @@ import {
   facturasBorradorPorIds,
   solicitudesMaterialesParaCxp,
 } from "@/server/contabilidad/cxp/solicitudes-consultas";
+import { retencionesFactura } from "@/server/contabilidad/configuracion/consultas";
 import { tiposGastoFactura } from "@/server/contabilidad/proveedores/consultas";
 import { opcionesRecibo } from "@/server/contabilidad/recibos/consultas";
 
@@ -54,6 +55,7 @@ export default async function PaginaSolicitudesCxp({
     solicitantes,
     estudiantes,
     mensajes,
+    retenciones,
   ] = await Promise.all([
     getTranslations({ locale, namespace: "contab.solicitudesCxp" }),
     solicitudesMaterialesParaCxp(),
@@ -84,6 +86,7 @@ export default async function PaginaSolicitudesCxp({
         ORDER BY nombre`,
     ),
     mensajesCliente(["contab", "requests", "estados"]),
+    retencionesFactura(),
   ]);
 
   const idsBorrador = filas
@@ -112,6 +115,7 @@ export default async function PaginaSolicitudesCxp({
             solicitantes={solicitantes}
             estudiantes={estudiantes}
             hoy={claveDia()}
+            retenciones={retenciones}
             puedeRegistrar={puedeRegistrar}
             puedeAprobar={puedeAprobar}
           />

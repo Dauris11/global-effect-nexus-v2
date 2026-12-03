@@ -109,6 +109,7 @@ async function ejecutar(
     return { estado: traducirError(error) };
   }
   revalidatePath("/[locale]/contabilidad/configuracion", "page");
+  revalidatePath("/[locale]/configuracion/contabilidad", "page");
   revalidatePath("/[locale]/contabilidad/cajas", "layout");
   return { estado: "ok" };
 }
@@ -849,6 +850,99 @@ export async function cambiarEstadoReglaLegal(
           SET activo = $2, actualizado_en = now()
         WHERE id = $1`,
       [id, activo],
+    );
+    if (!rowCount) throw new Rechazo("no_encontrado");
+  });
+}
+
+// ----------------------------------------------------------------
+// Retenciones de factura (0175)
+// ----------------------------------------------------------------
+
+/** `Servicios técnicos 2 %` → `isr_servicios_tecnicos_2`: el código nace del nombre y ya no cambia. */
+function codigoDeRetencion(impuesto: string, nombre: string, porcentaje: number): string {
+  const base = nombre
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 50);
+
+  return `${impuesto}_${base || "retencion"}_${String(porcentaje).replace(".", "_")}`.slice(0, 80);
+}
+
+/**
+ * Crear o editar una retención. El porcentaje llega como se escribe (10, 5.4, 2) y se guarda como
+ * tasa efectiva (0.10, 0.054, 0.02). Al editar, el `codigo` no cambia: es lo que guardan las
+ * facturas ya registradas.
+ */
+export async function guardarRetencionFactura(
+  _previo: EstadoConfig,
+  datos: FormData,
+): Promise<EstadoConfig> {
+  const usuario = await usuarioCon("contabilidad.configurar");
+  if (!usuario) return { estado: "no_permitido" };
+
+  const codigo = texto(datos, "codigo", 80);
+  const impuesto = texto(datos, "impuesto", 10);
+  const nombre = texto(datos, "nombre", 200);
+  const nombreEn = texto(datos, "nombre_en", 200) || null;
+  const porcentaje = Number(texto(datos, "porcentaje", 12).replace(",", "."));
+  const etiqueta = texto(datos, "etiqueta_tasa", 60) || null;
+  const baseLegal = texto(datos, "base_legal", 160) || null;
+  const aplicaA = texto(datos, "aplica_a", 10) || "ambos";
+
+  if (!nombre || (impuesto !== "isr" && impuesto !== "itbis")) return { estado: "datos_invalidos" };
+  if (!["fisica", "juridica", "ambos"].includes(aplicaA)) return { estado: "datos_invalidos" };
+  if (!Number.isFinite(porcentaje) || porcentaje <= 0 || porcentaje > 100) return { estado: "cifra_invalida" };
+  if (codigo && !/^[a-z0-9_]{3,80}$/.test(codigo)) return { estado: "no_encontrado" };
+
+  const tasa = Math.round(porcentaje * 1000) / 100000;
+
+  return ejecutar(usuario, async (cliente) => {
+    if (codigo) {
+      await fijarAccion(cliente, "editar");
+      const { rowCount } = await cliente.query(
+        `UPDATE contabilidad.retencion_factura
+            SET impuesto = $2, nombre = $3, nombre_en = $4, tasa = $5, etiqueta_tasa = $6,
+                base_legal = $7, aplica_a = $8, actualizado_en = now()
+          WHERE codigo = $1`,
+        [codigo, impuesto, nombre, nombreEn, tasa, etiqueta, baseLegal, aplicaA],
+      );
+      if (!rowCount) throw new Rechazo("no_encontrado");
+    } else {
+      // Al final de su impuesto; si el código ya existe (mismo nombre y tasa), no se duplica.
+      const { rowCount } = await cliente.query(
+        `INSERT INTO contabilidad.retencion_factura
+                (codigo, impuesto, nombre, nombre_en, tasa, etiqueta_tasa, base_legal, aplica_a, orden)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8,
+                 coalesce((SELECT max(orden) FROM contabilidad.retencion_factura WHERE impuesto = $2), 0) + 10)
+         ON CONFLICT (codigo) DO NOTHING`,
+        [codigoDeRetencion(impuesto, nombre, porcentaje), impuesto, nombre, nombreEn, tasa, etiqueta, baseLegal, aplicaA],
+      );
+      if (!rowCount) throw new Rechazo("datos_invalidos");
+    }
+  });
+}
+
+/** Activar o desactivar: en contabilidad nada se borra. */
+export async function cambiarEstadoRetencionFactura(
+  _previo: EstadoConfig,
+  datos: FormData,
+): Promise<EstadoConfig> {
+  const usuario = await usuarioCon("contabilidad.configurar");
+  if (!usuario) return { estado: "no_permitido" };
+
+  const codigo = texto(datos, "id", 80);
+  const activo = texto(datos, "activo", 1) === "1";
+  if (!/^[a-z0-9_]{3,80}$/.test(codigo)) return { estado: "no_encontrado" };
+
+  return ejecutar(usuario, async (cliente) => {
+    await fijarAccion(cliente, "editar");
+    const { rowCount } = await cliente.query(
+      `UPDATE contabilidad.retencion_factura SET activo = $2, actualizado_en = now() WHERE codigo = $1`,
+      [codigo, activo],
     );
     if (!rowCount) throw new Rechazo("no_encontrado");
   });

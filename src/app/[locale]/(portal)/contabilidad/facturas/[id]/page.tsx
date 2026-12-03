@@ -21,6 +21,7 @@ import { INSIGNIA_SEMAFORO } from "@/lib/paleta";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { nombrePrograma } from "@/lib/contabilidad/programas";
 import { retencionPorCodigo } from "@/lib/contabilidad/retenciones-dgii";
+import { retencionesFactura } from "@/server/contabilidad/configuracion/consultas";
 import { facturaPorId } from "@/server/contabilidad/proveedores/consultas";
 
 
@@ -44,7 +45,7 @@ export default async function PaginaDetalleFactura({
   const { locale, id } = await params;
   const usuario = await requerirPermiso("contabilidad.leer");
 
-  const [t, tc, factura, adjuntos] = await Promise.all([
+  const [t, tc, factura, adjuntos, catalogoRetenciones] = await Promise.all([
     getTranslations({ locale, namespace: "contab.factura" }),
     getTranslations({ locale, namespace: "contab" }),
     facturaPorId(id),
@@ -52,6 +53,8 @@ export default async function PaginaDetalleFactura({
       `SELECT id, ruta, nombre, tamano FROM contabilidad.factura_adjunto WHERE factura_id = $1 ORDER BY creado_en DESC`,
       [id],
     ),
+    // Todas, también las desactivadas: una factura vieja sigue diciendo qué retención llevó.
+    retencionesFactura(),
   ]);
 
   if (!factura) notFound();
@@ -182,12 +185,12 @@ export default async function PaginaDetalleFactura({
               <span className="block text-base font-semibold leading-tight text-tinta">
                 −<Monto valor={factura.retencion_isr} moneda={factura.moneda} />
               </span>
-              {retencionPorCodigo(factura.tipo_retencion_isr) && (
+              {retencionPorCodigo(catalogoRetenciones, factura.tipo_retencion_isr) && (
                 <span className="texto-meta block text-xs">
-                  {retencionPorCodigo(factura.tipo_retencion_isr)!.etiquetaTasa} ·{" "}
+                  {retencionPorCodigo(catalogoRetenciones, factura.tipo_retencion_isr)!.etiquetaTasa} ·{" "}
                   {locale === "en"
-                    ? retencionPorCodigo(factura.tipo_retencion_isr)!.nombre.en
-                    : retencionPorCodigo(factura.tipo_retencion_isr)!.nombre.es}
+                    ? retencionPorCodigo(catalogoRetenciones, factura.tipo_retencion_isr)!.nombre.en
+                    : retencionPorCodigo(catalogoRetenciones, factura.tipo_retencion_isr)!.nombre.es}
                 </span>
               )}
             </div>
@@ -196,12 +199,12 @@ export default async function PaginaDetalleFactura({
               <span className="block text-base font-semibold leading-tight text-tinta">
                 −<Monto valor={factura.retencion_itbis} moneda={factura.moneda} />
               </span>
-              {retencionPorCodigo(factura.tipo_retencion_itbis) && (
+              {retencionPorCodigo(catalogoRetenciones, factura.tipo_retencion_itbis) && (
                 <span className="texto-meta block text-xs">
-                  {retencionPorCodigo(factura.tipo_retencion_itbis)!.etiquetaTasa} ·{" "}
+                  {retencionPorCodigo(catalogoRetenciones, factura.tipo_retencion_itbis)!.etiquetaTasa} ·{" "}
                   {locale === "en"
-                    ? retencionPorCodigo(factura.tipo_retencion_itbis)!.nombre.en
-                    : retencionPorCodigo(factura.tipo_retencion_itbis)!.nombre.es}
+                    ? retencionPorCodigo(catalogoRetenciones, factura.tipo_retencion_itbis)!.nombre.en
+                    : retencionPorCodigo(catalogoRetenciones, factura.tipo_retencion_itbis)!.nombre.es}
                 </span>
               )}
             </div>

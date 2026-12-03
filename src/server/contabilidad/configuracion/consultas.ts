@@ -1,6 +1,7 @@
 import type { TipoCuenta } from "@/lib/contabilidad/catalogo";
 import type { FormatoEstadoBanco } from "@/lib/contabilidad/formato-estado-banco";
 import type { ImpuestoCargo, ReglaLegal } from "@/lib/contabilidad/impuestos-cargos";
+import type { ReglaRetencion } from "@/lib/contabilidad/retenciones-dgii";
 import { consultar, consultarUna } from "@/lib/db";
 
 /**
@@ -300,6 +301,47 @@ export async function reglasLegales(soloActivos = false): Promise<ReglaLegal[]> 
       ORDER BY activo DESC, nombre ASC`,
     [soloActivos],
   );
+}
+
+/**
+ * Retenciones de factura (0175), en orden. `soloActivas` para lo que se ofrece al registrar; el
+ * mantenimiento y el detalle de una factura vieja necesitan también las desactivadas.
+ */
+export async function retencionesFactura(soloActivas = false): Promise<ReglaRetencion[]> {
+  const filas = await consultar<{
+    codigo: string;
+    impuesto: "isr" | "itbis";
+    nombre: string;
+    nombre_en: string | null;
+    tasa: string;
+    etiqueta_tasa: string | null;
+    base_legal: string | null;
+    aplica_a: "fisica" | "juridica" | "ambos";
+    activo: boolean;
+  }>(
+    `SELECT codigo, impuesto, nombre, nombre_en, tasa::text AS tasa, etiqueta_tasa, base_legal, aplica_a, activo
+       FROM contabilidad.retencion_factura
+      WHERE ($1::boolean = false OR activo = true)
+      ORDER BY impuesto, orden, nombre`,
+    [soloActivas],
+  );
+
+  return filas.map((f) => {
+    const tasa = Number(f.tasa);
+    // Sin etiqueta escrita, el porcentaje dice lo suficiente (0.054 → «5.4%»).
+    const porcentaje = `${Number((tasa * 100).toFixed(3))}%`;
+
+    return {
+      codigo: f.codigo,
+      impuesto: f.impuesto,
+      tasa,
+      etiquetaTasa: f.etiqueta_tasa || porcentaje,
+      nombre: { es: f.nombre, en: f.nombre_en || f.nombre },
+      baseLegal: f.base_legal ?? "",
+      aplicaA: f.aplica_a,
+      activo: f.activo,
+    };
+  });
 }
 
 export type CuentaMovimientoOpcion = { id: string; codigo: string; nombre: string };

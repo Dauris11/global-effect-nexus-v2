@@ -28,6 +28,7 @@ import {
   formatosEstadoBanco,
   impuestosCargos,
   reglasLegales,
+  retencionesFactura,
   type PestanaConfig,
 } from "@/server/contabilidad/configuracion/consultas";
 
@@ -91,15 +92,17 @@ async function Seccion({
 }) {
   switch (pestana) {
     case "parametros": {
-      const [listaCargos, listaReglas, cuentasMovimiento] = await Promise.all([
+      const [listaCargos, listaReglas, listaRetenciones, cuentasMovimiento] = await Promise.all([
         impuestosCargos(),
         reglasLegales(),
+        retencionesFactura(),
         puedeConfigurar ? cuentasConMovimientoActivas() : Promise.resolve([]),
       ]);
       return (
         <SeccionParametros
           impuestosCargos={listaCargos}
           reglasLegales={listaReglas}
+          retenciones={listaRetenciones}
           cuentas={cuentasMovimiento}
           puedeEditar={puedeConfigurar}
         />

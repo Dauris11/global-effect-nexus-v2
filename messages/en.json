@@ -6080,7 +6080,8 @@
         "selectorLista": "Legal parameters list type",
         "listas": {
           "impuestosCargos": "Taxes & Charges",
-          "reglasLegales": "Legal rules"
+          "reglasLegales": "Legal rules",
+          "retencionesFactura": "Invoice withholdings"
         },
         "nuevoCargo": "Add tax/charge",
         "nuevaRegla": "Add legal rule",
@@ -6170,7 +6171,30 @@
         "tramoCuota": "Fixed amount",
         "enAdelante": "And above",
         "vacioTitulo": "No parameters loaded",
-        "vacioTexto": "Legal parameters are seeded by the accounting migrations."
+        "vacioTexto": "Legal parameters are seeded by the accounting migrations.",
+        "retenciones": {
+          "nueva": "New withholding",
+          "editar": "Edit withholding",
+          "impuesto": {
+            "isr": "Income tax (ISR) withholdings",
+            "itbis": "ITBIS withholdings"
+          },
+          "aplica": {
+            "fisica": "Individual",
+            "juridica": "Company",
+            "ambos": "Individual and company"
+          },
+          "campo": {
+            "impuesto": "Tax",
+            "porcentaje": "Percentage of the amount (%)",
+            "nombre": "Name",
+            "nombreEn": "English name (optional)",
+            "etiqueta": "How the rate is shown (optional)",
+            "etiquetaEjemplo": "E.g. 30% of ITBIS (5.4%)",
+            "aplicaA": "Applies to",
+            "baseLegal": "Legal basis"
+          }
+        }
       },
       "vigencia": {
         "abrir": "New effective period",
