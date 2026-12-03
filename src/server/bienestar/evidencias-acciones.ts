@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
-import { requerirRol, requerirUsuario } from "@/lib/auth";
+import { requerirBeneficiosBeca, requerirUsuario } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_EVIDENCIA, MES_SERVICIO, TIPOS_EVIDENCIA } from "@/lib/servicio-mensual";
@@ -49,7 +49,7 @@ export async function subirEvidenciaServicio(
   _previo: EstadoAccionServicio,
   datos: FormData,
 ): Promise<EstadoAccionServicio> {
-  const usuario = await requerirRol(["estudiante"]);
+  const usuario = await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
 
   if (!estudiante.id) return { estado: "sin_expediente" };

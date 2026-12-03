@@ -150,7 +150,7 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
   }
 
   const invalidaClave = mostrado?.clave === "invalidCredentials";
-  const invalidaCorreo = mostrado ? ["notRegistered", "inactive", "unconfirmed"].includes(mostrado.clave) : false;
+  const invalidaCorreo = mostrado ? ["notRegistered", "inactive", "suspended", "unconfirmed"].includes(mostrado.clave) : false;
 
   return (
     <div className="space-y-5">

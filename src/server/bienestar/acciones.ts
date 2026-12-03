@@ -66,7 +66,7 @@ export async function marcarServicio(
               (estudiante_id, mes, hizo_servicio, asistio_reunion)
        SELECT e.id, $2, $3, $4
          FROM estudiante e
-        WHERE e.id = $1 AND e.estado = 'activo'
+        WHERE e.id = $1 AND e.estado = 'activo' AND e.tipo = 'becado'
        ON CONFLICT (estudiante_id, mes) DO UPDATE
           SET hizo_servicio   = EXCLUDED.hizo_servicio,
               asistio_reunion = EXCLUDED.asistio_reunion

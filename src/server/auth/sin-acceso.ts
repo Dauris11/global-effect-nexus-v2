@@ -8,11 +8,25 @@ import { consultarUna } from "@/lib/db";
  * existen. `inactive` = hay fila pero `activo = false`; `notRegistered` = no hay fila
  * (o su rol no se reconoce).
  */
-export async function motivoSinAcceso(authUserId: string): Promise<"notRegistered" | "inactive"> {
-  const fila = await consultarUna<{ activo: boolean }>(
-    "SELECT activo FROM usuario WHERE auth_user_id = $1",
+export async function motivoSinAcceso(
+  authUserId: string,
+): Promise<"notRegistered" | "inactive" | "suspended"> {
+  const fila = await consultarUna<{ activo: boolean; suspendida: boolean }>(
+    "SELECT activo, (suspendido_en IS NOT NULL) AS suspendida FROM usuario WHERE auth_user_id = $1",
     [authUserId],
   ).catch(() => null);
 
-  return fila && !fila.activo ? "inactive" : "notRegistered";
+  return motivoDeFila(fila);
+}
+
+/**
+ * Suspendida con motivo (0180) o desactivada de antes. El motivo NO se le muestra a la persona: es nota
+ * interna de administración. Aparte de la consulta para poder probarla sin una identidad de Auth real.
+ */
+export function motivoDeFila(
+  fila: { activo: boolean; suspendida: boolean } | null,
+): "notRegistered" | "inactive" | "suspended" {
+  if (!fila || fila.activo) return "notRegistered";
+
+  return fila.suspendida ? "suspended" : "inactive";
 }

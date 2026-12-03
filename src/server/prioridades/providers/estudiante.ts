@@ -73,6 +73,9 @@ export const proveedorEstudiante: Proveedor = {
       }
     }
 
+    // Servicio y reunión del mes son de la beca: el externo de 360 solo ve tareas y prematrícula.
+    if (estudiante.tipo !== "becado") return items;
+
     const delMes = condicion.find((m) => m.mes === mes);
     const fin = diaComoFecha(finDeMes(hoy));
     // La última evidencia del mes decide el aviso: rechazada pide corregir; pendiente ya está en

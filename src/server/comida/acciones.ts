@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
-import { requerirPermiso, requerirRol } from "@/lib/auth";
+import { requerirBeneficiosBeca, requerirPermiso } from "@/lib/auth";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { inscribirEnBase, retirarEnBase, revisarEsperaEnBase } from "@/server/comida/nucleo";
 
@@ -51,7 +51,7 @@ export async function inscribirseAComida(_previo: EstadoComida, datos: FormData)
  */
 export async function inscribirmeAComida(_previo: EstadoComida, _datos: FormData): Promise<EstadoComida> {
   void _datos;
-  const usuario = await requerirRol(["estudiante"]);
+  const usuario = await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
   const resultado = await inscribirEnBase(normalizar(estudiante.nombre), estudiante.id);
 
@@ -63,7 +63,7 @@ export async function inscribirmeAComida(_previo: EstadoComida, _datos: FormData
 /** El estudiante se quita de la lista (o de la espera) de hoy. Sale tachado en la lista impresa. */
 export async function quitarmeDeComida(_previo: EstadoComida, _datos: FormData): Promise<EstadoComida> {
   void _datos;
-  const usuario = await requerirRol(["estudiante"]);
+  const usuario = await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
   const resultado = await retirarEnBase(normalizar(estudiante.nombre));
 

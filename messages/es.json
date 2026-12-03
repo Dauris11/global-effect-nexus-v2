@@ -185,7 +185,8 @@
       "strength2": "Aceptable",
       "strength3": "Buena",
       "strength4": "Fuerte"
-    }
+    },
+    "suspended": "Tu cuenta está suspendida. Escribe a la Fundación para saber por qué y cómo reactivarla."
   },
   "nav": {
     "devTools": "Herramientas técnicas",
@@ -1181,7 +1182,8 @@
       "load": "Tareas abiertas",
       "lastAccess": "Último acceso",
       "status": "Estado",
-      "actions": "Acciones"
+      "actions": "Acciones",
+      "lastActivity": "Última actividad"
     },
     "overdue": "{count, plural, =1 {# vencida} other {# vencidas}}",
     "never": "Nunca",
@@ -1207,8 +1209,8 @@
     "copied": "Copiada",
     "done": "Entendido",
     "changeRole": "Cambiar rol",
-    "deactivate": "Desactivar",
-    "activate": "Activar",
+    "deactivate": "Suspender",
+    "activate": "Reactivar",
     "resetAccess": "Reiniciar acceso",
     "sendRecovery": "Enviar correo de recuperación",
     "recoverySent": "Correo de recuperación enviado a {email}",
@@ -1259,12 +1261,12 @@
     "fieldDescriptionPlaceholder": "Breve descripción del rol o áreas que atiende...",
     "fieldStatus": "Estado de la cuenta",
     "selfRoleHint": "Tu propio rol y estado no se cambian desde aquí.",
-    "confirmDeactivateTitle": "Desactivar cuenta",
-    "confirmDeactivateBody": "{name} perderá el acceso al portal hasta que se reactive, conservando todo su historial.",
+    "confirmDeactivateTitle": "Suspender cuenta",
+    "confirmDeactivateBody": "{name} no podrá iniciar sesión hasta que se reactive. Todo su historial se conserva.",
     "confirmActivateTitle": "Reactivar cuenta",
     "confirmActivateBody": "{name} volverá a poder iniciar sesión en el portal.",
-    "deactivated": "Cuenta desactivada.",
-    "activated": "Cuenta activada.",
+    "deactivated": "Cuenta suspendida.",
+    "activated": "Cuenta reactivada.",
     "confirmResetTitle": "Reiniciar contraseña temporal",
     "confirmResetBody": "Se generará una nueva contraseña temporal para {name} y se enviará un enlace de recuperación a {email}.",
     "confirmResetBtn": "Generar nueva contraseña",
@@ -1273,8 +1275,31 @@
     "confirmDeleteBody": "Se eliminará de forma permanente la cuenta de {name} ({email}). Esta acción no se puede deshacer.",
     "deleting": "Eliminando…",
     "deleted": "Cuenta eliminada correctamente.",
-    "deactivateInstead": "Desactivar cuenta en su lugar",
-    "errHasHistory": "Esta cuenta ya tiene registros históricos vinculados y no debe borrarse. Puedes desactivarla para bloquear su acceso conservando la auditoría."
+    "deactivateInstead": "Suspender la cuenta en su lugar",
+    "errHasHistory": "Esta cuenta ya tiene registros históricos vinculados y no debe borrarse. Puedes desactivarla para bloquear su acceso conservando la auditoría.",
+    "errReason": "Escribe el motivo de la suspensión.",
+    "fieldReason": "Motivo",
+    "fieldReasonPlaceholder": "Por qué se suspende (solo lo ve administración)",
+    "reasonInsteadOfDelete": "Suspendida en lugar de borrarla: tiene historial en el sistema.",
+    "suspendedBy": "Suspendida: {reason} · {by} · {date}",
+    "fieldKind": "Tipo de cuenta",
+    "allKinds": "Todos los tipos",
+    "kind": {
+      "interno": "Personal",
+      "becado": "Becado",
+      "externo": "Externo 360"
+    },
+    "kindCreate": {
+      "interno": "Personal de la Fundación",
+      "externo": "Estudiante externo"
+    },
+    "externalHint": "Toma clases de Global Effect 360 (se inscribe y entrega tareas) sin ser becado: no aparece en becas, costos, patrocinios, comida, transporte ni servicio mensual.",
+    "accountStates": {
+      "activo": "Activas",
+      "sin_estrenar": "Sin estrenar",
+      "sin_uso": "Sin uso",
+      "suspendido": "Suspendidas"
+    }
   },
   "recordLiceo": {
     "remove": {
@@ -1516,7 +1541,9 @@
     "marcada_sin_ubicacion": "Marcada (liceo sin ubicación)",
     "sin_marcar": "Sin marcar",
     "sin_clases": "No le toca",
-    "proxima": "Próxima"
+    "proxima": "Próxima",
+    "sin_estrenar": "Sin estrenar",
+    "sin_uso": "Sin uso"
   },
   "listas": {
     "asientos": {
@@ -8778,6 +8805,10 @@
       "contacto": {
         "title": "Contacto público",
         "hint": "Datos que ve cualquiera que visite la portada."
+      },
+      "usuarios": {
+        "title": "Usuarios",
+        "hint": "Cuándo Configuración › Usuarios marca una cuenta como «sin uso»."
       }
     },
     "items": {
@@ -8837,6 +8868,9 @@
       },
       "asistente_presupuesto_mensual_usd": {
         "label": "Presupuesto mensual de IA (USD)"
+      },
+      "usuarios_dias_sin_uso": {
+        "label": "Días sin entrar ni actuar para marcar una cuenta «sin uso»"
       }
     },
     "normal": "Normal: {valor}",
@@ -10359,7 +10393,8 @@
       "solicitudes_gestionar": "Gestionar solicitudes",
       "transporte_gestionar": "Gestionar el transporte",
       "transporte_operar": "Operar rutas de transporte",
-      "usuarios_administrar": "Administrar usuarios"
+      "usuarios_administrar": "Administrar usuarios",
+      "beca_beneficios": "Comida, transporte y servicio mensual del becado"
     },
     "unlocks": "Habilita: {modules}",
     "preview": {

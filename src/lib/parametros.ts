@@ -9,7 +9,7 @@
  * estarlo, se quita de aquí.
  */
 
-export type GrupoParametro = "comedor" | "becas" | "asistente" | "correos" | "contacto";
+export type GrupoParametro = "comedor" | "becas" | "asistente" | "correos" | "contacto" | "usuarios";
 
 export type DefinicionParametro =
   | { clave: string; grupo: GrupoParametro; tipo: "hora"; defecto: string }
@@ -25,7 +25,7 @@ export type DefinicionParametro =
     }
   | { clave: string; grupo: GrupoParametro; tipo: "correo"; defecto: string };
 
-export const GRUPOS: readonly GrupoParametro[] = ["comedor", "becas", "asistente", "correos", "contacto"];
+export const GRUPOS: readonly GrupoParametro[] = ["comedor", "becas", "asistente", "correos", "contacto", "usuarios"];
 
 export const DEFINICIONES = [
   { clave: "comedor.apertura", grupo: "comedor", tipo: "hora", defecto: "06:00" },
@@ -54,6 +54,8 @@ export const DEFINICIONES = [
   // Buzón configurado en Resend Inbound al que escriben los estudiantes sus cartas.
   { clave: "correos.buzon_recepcion", grupo: "correos", tipo: "correo", defecto: "cartas@globaleffect.org" },
   { clave: "contacto.correo", grupo: "contacto", tipo: "correo", defecto: "info@globaleffect.org" },
+  // Días sin entrar ni actuar para que Configuración › Usuarios marque una cuenta «sin uso».
+  { clave: "usuarios.dias_sin_uso", grupo: "usuarios", tipo: "numero", defecto: 30, minimo: 7, maximo: 365, decimales: 0 },
 ] as const satisfies readonly DefinicionParametro[];
 
 export type ClaveParametro = (typeof DEFINICIONES)[number]["clave"];

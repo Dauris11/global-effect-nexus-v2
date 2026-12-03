@@ -63,6 +63,8 @@ export type EstadoCuenta = {
     | "ultimo_owner"
     | "tiene_historial"
     | "no_encontrada"
+    // Suspender pide un motivo: queda en la cuenta y en la auditoría (0180).
+    | "motivo_vacio"
     | "error";
   /**
    * Contraseña temporal, solo al crear y solo esta vez.
@@ -138,33 +140,51 @@ export async function crearCuenta(
 
   const email = String(datos.get("email") ?? "").trim().toLowerCase();
   const nombre = String(datos.get("nombre") ?? "").trim().slice(0, 120);
-  const rol = String(datos.get("rol") ?? "");
+  // Estudiante externo (0180): toma clases de Global Effect 360 sin ser becado. Su rol es `estudiante`, que no
+  // está en ROLES_ASIGNABLES a propósito: los becados reciben la cuenta desde su expediente, nunca desde aquí.
+  const externo = String(datos.get("tipo") ?? "") === "externo";
+  const rol = externo ? "estudiante" : String(datos.get("rol") ?? "");
   const idioma = String(datos.get("idioma") ?? "es") === "en" ? "en" : "es";
   const descripcionRaw = String(datos.get("descripcion") ?? "").trim().slice(0, 280);
   const descripcion = descripcionRaw || null;
 
   if (!CORREO.test(email)) return { estado: "correo_invalido" };
   if (!nombre) return { estado: "nombre_vacio" };
-  if (!esRol(rol) || !ROLES_ASIGNABLES.includes(rol)) {
+  if (!esRol(rol) || (!externo && !ROLES_ASIGNABLES.includes(rol))) {
     return { estado: "rol_invalido" };
   }
-  if (!rolesAsignablesPor(admin.rolReal).includes(rol)) {
+  if (!externo && !rolesAsignablesPor(admin.rolReal).includes(rol)) {
     return { estado: rol === "developer" ? "solo_developer" : "solo_owner" };
   }
 
   const contrasena = contrasenaTemporal();
 
   try {
-    // 1. El perfil. `ON CONFLICT DO NOTHING` en vez de UPSERT: si el correo ya
-    //    existe se responde "repetido" en lugar de cambiarle el rol a alguien
+    // 1. El perfil (y, para un externo, su ficha mínima de estudiante en la MISMA transacción: la
+    //    inscripción a 360 y las entregas van por `estudiante_id`). `ON CONFLICT DO NOTHING` en vez de
+    //    UPSERT: si el correo ya existe se responde "repetido" en lugar de cambiarle el rol a alguien
     //    por error al teclear un correo que ya estaba.
-    const creado = await consultarUna<{ id: string }>(
-      `INSERT INTO usuario (email, nombre, idioma, descripcion, activo, rol_id)
-       VALUES ($1, $2, $3, $4, TRUE, (SELECT id FROM rol WHERE nombre = $5))
-       ON CONFLICT (email) DO NOTHING
-       RETURNING id`,
-      [email, nombre, idioma, descripcion, rol],
-    );
+    const creado = await enTransaccion(async (cliente) => {
+      const { rows } = await cliente.query<{ id: string }>(
+        `INSERT INTO usuario (email, nombre, idioma, descripcion, activo, rol_id)
+         VALUES ($1, $2, $3, $4, TRUE, (SELECT id FROM rol WHERE nombre = $5))
+         ON CONFLICT (email) DO NOTHING
+         RETURNING id`,
+        [email, nombre, idioma, descripcion, rol],
+      );
+
+      if (!rows[0]) return null;
+
+      if (externo) {
+        await cliente.query(
+          `INSERT INTO estudiante (nombre, email, tipo, estado, usuario_id)
+           VALUES ($1, $2, 'externo'::tipo_estudiante, 'activo'::estado_estudiante, $3)`,
+          [nombre, email, rows[0].id],
+        );
+      }
+
+      return rows[0];
+    });
 
     if (!creado) return { estado: "correo_repetido" };
 
@@ -172,11 +192,12 @@ export async function crearCuenta(
     const identidad = await crearIdentidad(email, nombre, contrasena);
 
     if (!identidad.ok) {
-      // Deshacer el perfil: sin identidad no puede entrar, y dejarlo en la
+      // Deshacer el perfil (y la ficha del externo): sin identidad no puede entrar, y dejarlo en la
       // lista solo confunde a quien la mire.
-      await consultarUna(`DELETE FROM usuario WHERE id = $1 RETURNING id`, [
-        creado.id,
-      ]);
+      await enTransaccion(async (cliente) => {
+        await cliente.query(`DELETE FROM estudiante WHERE usuario_id = $1 AND tipo::text = 'externo'`, [creado.id]);
+        await cliente.query(`DELETE FROM usuario WHERE id = $1`, [creado.id]);
+      });
 
       return {
         estado: identidad.motivo === "existe" ? "correo_repetido" : "error",
@@ -195,7 +216,7 @@ export async function crearCuenta(
       entidadId: creado.id,
       // Nunca la contraseña. Que la cuenta se creó y con qué rol es auditoría;
       // la credencial, no.
-      datos: { email, rol },
+      datos: { email, rol, externo },
     });
 
     // Envío de bienvenida en segundo plano (un fallo de correo nunca revierte la cuenta).
@@ -315,32 +336,40 @@ export async function alternarCuenta(
 
   const id = String(datos.get("id") ?? "");
   const activar = String(datos.get("activar") ?? "") === "1";
+  const motivo = String(datos.get("motivo") ?? "").trim().slice(0, 500);
 
   if (!esUuid(id)) return { estado: "no_encontrada" };
   if (id === admin.id) return { estado: "no_permitido" };
+  // Sin motivo, nadie sabe meses después por qué alguien no puede entrar.
+  if (!activar && motivo.length < 3) return { estado: "motivo_vacio" };
 
   const regla = await reglaDeAsignacion(admin.rolReal, id, activar ? { tipo: "activar" } : { tipo: "desactivar" });
 
   if (regla.error) return { estado: regla.error };
 
   try {
+    // Suspender ES `activo = false` (lo respetan el login, el trigger del último owner y las reglas de roles);
+    // las tres columnas solo dicen por qué, quién y cuándo, y reactivar las vacía.
     const cambiada = await consultarUna<{ id: string; email: string }>(
       `UPDATE usuario
-          SET activo = $2
+          SET activo = $2,
+              suspendido_motivo = CASE WHEN $2 THEN NULL ELSE $3 END,
+              suspendido_por    = CASE WHEN $2 THEN NULL ELSE $4::uuid END,
+              suspendido_en     = CASE WHEN $2 THEN NULL ELSE now() END
         WHERE id = $1
           AND activo <> $2
       RETURNING id, email::text AS email`,
-      [id, activar],
+      [id, activar, motivo || null, admin.realId],
     );
 
     if (!cambiada) return { estado: "no_encontrada" };
 
     await registrar({
-      usuarioId: admin.id,
+      usuarioId: admin.realId,
       accion: activar ? "cuenta.activada" : "cuenta.desactivada",
       entidad: "usuario",
       entidadId: cambiada.id,
-      datos: { email: cambiada.email },
+      datos: activar ? { email: cambiada.email } : { email: cambiada.email, motivo },
     });
   } catch (error) {
     if (esUltimoOwner(error)) return { estado: "ultimo_owner" };
@@ -579,6 +608,9 @@ export async function editarCuenta(
 
   const nuevoRol = rolSolicitado ?? actual.rol;
   const nuevoActivo = activoSolicitado ?? actual.activo;
+  const motivoSuspension = String(datos.get("motivo") ?? "").trim().slice(0, 500) || null;
+
+  if (actual.activo && !nuevoActivo && !motivoSuspension) return { estado: "motivo_vacio" };
 
   if (nuevoRol !== actual.rol) {
     if (id === admin.id) return { estado: "no_permitido" };
@@ -626,10 +658,23 @@ export async function editarCuenta(
               idioma = $4,
               descripcion = $5,
               rol_id = (SELECT id FROM rol WHERE nombre = $6),
-              activo = $7
+              activo = $7,
+              -- Reactivar vacía la suspensión; suspender desde aquí deja constancia de quién y cuándo.
+              suspendido_motivo = CASE WHEN $7 THEN NULL WHEN activo THEN $8 ELSE suspendido_motivo END,
+              suspendido_por    = CASE WHEN $7 THEN NULL WHEN activo THEN $9::uuid ELSE suspendido_por END,
+              suspendido_en     = CASE WHEN $7 THEN NULL WHEN activo THEN now() ELSE suspendido_en END
         WHERE id = $1
       RETURNING id`,
-      [id, nombre, email, idioma, descripcion, nuevoRol, nuevoActivo],
+      [id, nombre, email, idioma, descripcion, nuevoRol, nuevoActivo, motivoSuspension, admin.realId],
+    );
+
+    // La ficha de un externo es solo su nombre y correo: se mantiene igual que la cuenta. La de un becado
+    // es el expediente y la edita administración allí.
+    await consultarUna(
+      `UPDATE estudiante SET nombre = $2, email = $3
+        WHERE usuario_id = $1 AND tipo::text = 'externo'
+      RETURNING id`,
+      [id, nombre, email],
     );
 
     await registrar({

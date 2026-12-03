@@ -20,7 +20,7 @@ export async function generateMetadata({
 }
 
 /** Avisos que `/auth/callback` deja en `?error=` tras un Google que no pudo entrar. */
-const ERRORES_DE_VUELTA: ErrorFormulario[] = ["oauth", "notRegistered", "inactive"];
+const ERRORES_DE_VUELTA: ErrorFormulario[] = ["oauth", "notRegistered", "inactive", "suspended"];
 
 /**
  * Acceso general: una sola puerta para todos los roles.

@@ -26,7 +26,7 @@ export const proveedorExpedientes: Proveedor = {
       consultar<{ id: string; nombre: string; creado: string }>(
         `SELECT id, nombre, created_at::text AS creado
            FROM estudiante
-          WHERE estado = 'activo' AND patrocinador_id IS NULL
+          WHERE estado = 'activo' AND tipo = 'becado' AND patrocinador_id IS NULL
           ORDER BY created_at
           LIMIT 50`,
       ),

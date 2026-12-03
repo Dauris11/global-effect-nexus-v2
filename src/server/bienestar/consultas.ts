@@ -65,7 +65,7 @@ export async function planillaDelMes(mes: string): Promise<FilaServicio[]> {
                      bool_or(estado IN ('reenviado', 'retenido') AND NOT a_tiempo) AS tarde
                 FROM correo_patrocinador
                WHERE estudiante_id = e.id AND mes = $1) c ON TRUE
-      WHERE e.estado = 'activo'
+      WHERE e.estado = 'activo' AND e.tipo = 'becado'
       ORDER BY e.nombre`,
     [mes],
   );
@@ -95,7 +95,7 @@ export async function resumenDelMes(mes: string): Promise<ResumenServicio> {
        FROM estudiante e
        LEFT JOIN registro_servicio r
               ON r.estudiante_id = e.id AND r.mes = $1
-      WHERE e.estado = 'activo'`,
+      WHERE e.estado = 'activo' AND e.tipo = 'becado'`,
     [mes],
   );
 

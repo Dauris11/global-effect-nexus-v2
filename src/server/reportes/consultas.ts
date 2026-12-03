@@ -172,7 +172,7 @@ export type CifrasAcademicas = {
  */
 export async function cifrasAcademicas(): Promise<CifrasAcademicas> {
   const fila = await consultarUna<CifrasAcademicas>(
-    `SELECT (SELECT count(*)::int FROM estudiante WHERE estado = 'activo') AS estudiantes,
+    `SELECT (SELECT count(*)::int FROM estudiante WHERE estado = 'activo' AND tipo = 'becado') AS estudiantes,
             (SELECT count(DISTINCT estudiante_id)::int FROM inscripcion_360
               WHERE estado = 'cursando') AS cursando_360,
             (SELECT count(*)::int FROM materia_360 WHERE activa) AS clases_360,

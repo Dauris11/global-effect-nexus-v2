@@ -185,7 +185,8 @@
       "strength2": "Fair",
       "strength3": "Good",
       "strength4": "Strong"
-    }
+    },
+    "suspended": "Your account is suspended. Write to the Foundation to learn why and how to reactivate it."
   },
   "nav": {
     "devTools": "Technical tools",
@@ -1181,7 +1182,8 @@
       "load": "Open tasks",
       "lastAccess": "Last access",
       "status": "Status",
-      "actions": "Actions"
+      "actions": "Actions",
+      "lastActivity": "Last activity"
     },
     "overdue": "{count} overdue",
     "never": "Never",
@@ -1207,8 +1209,8 @@
     "copied": "Copied",
     "done": "Got it",
     "changeRole": "Change role",
-    "deactivate": "Deactivate",
-    "activate": "Activate",
+    "deactivate": "Suspend",
+    "activate": "Reactivate",
     "resetAccess": "Reset access",
     "sendRecovery": "Send recovery email",
     "recoverySent": "Recovery email sent to {email}",
@@ -1259,12 +1261,12 @@
     "fieldDescriptionPlaceholder": "Short summary of responsibilities or areas...",
     "fieldStatus": "Account status",
     "selfRoleHint": "Your own role and status cannot be changed here.",
-    "confirmDeactivateTitle": "Deactivate account",
-    "confirmDeactivateBody": "{name} will lose access to the portal until reactivated, while keeping all history.",
+    "confirmDeactivateTitle": "Suspend account",
+    "confirmDeactivateBody": "{name} won't be able to sign in until reactivated. All history is kept.",
     "confirmActivateTitle": "Reactivate account",
     "confirmActivateBody": "{name} will regain sign-in access to the portal.",
-    "deactivated": "Account deactivated.",
-    "activated": "Account activated.",
+    "deactivated": "Account suspended.",
+    "activated": "Account reactivated.",
     "confirmResetTitle": "Reset temporary password",
     "confirmResetBody": "A new temporary password will be generated for {name} and a recovery link will be sent to {email}.",
     "confirmResetBtn": "Generate new password",
@@ -1273,8 +1275,31 @@
     "confirmDeleteBody": "This will permanently delete {name} ({email}). This action cannot be undone.",
     "deleting": "Deleting…",
     "deleted": "Account deleted successfully.",
-    "deactivateInstead": "Deactivate account instead",
-    "errHasHistory": "This account has linked operational history and cannot be deleted. You can deactivate it instead to block access while preserving audit history."
+    "deactivateInstead": "Suspend the account instead",
+    "errHasHistory": "This account has linked operational history and cannot be deleted. You can deactivate it instead to block access while preserving audit history.",
+    "errReason": "Write the reason for the suspension.",
+    "fieldReason": "Reason",
+    "fieldReasonPlaceholder": "Why it is suspended (only administration sees it)",
+    "reasonInsteadOfDelete": "Suspended instead of deleted: it has history in the system.",
+    "suspendedBy": "Suspended: {reason} · {by} · {date}",
+    "fieldKind": "Account type",
+    "allKinds": "All types",
+    "kind": {
+      "interno": "Staff",
+      "becado": "Scholar",
+      "externo": "External 360"
+    },
+    "kindCreate": {
+      "interno": "Foundation staff",
+      "externo": "External student"
+    },
+    "externalHint": "Takes Global Effect 360 classes (enrolls and submits tasks) without being a scholar: not listed in scholarships, costs, sponsors, meals, transport or monthly service.",
+    "accountStates": {
+      "activo": "Active",
+      "sin_estrenar": "Never used",
+      "sin_uso": "Idle",
+      "suspendido": "Suspended"
+    }
   },
   "recordLiceo": {
     "remove": {
@@ -1516,7 +1541,9 @@
     "marcada_sin_ubicacion": "Checked in (school not located)",
     "sin_marcar": "Not checked in",
     "sin_clases": "No class",
-    "proxima": "Upcoming"
+    "proxima": "Upcoming",
+    "sin_estrenar": "Never used",
+    "sin_uso": "Idle"
   },
   "listas": {
     "asientos": {
@@ -8778,6 +8805,10 @@
       "contacto": {
         "title": "Public contact",
         "hint": "Details anyone visiting the home page sees."
+      },
+      "usuarios": {
+        "title": "Users",
+        "hint": "When Settings › Users marks an account as idle."
       }
     },
     "items": {
@@ -8837,6 +8868,9 @@
       },
       "asistente_presupuesto_mensual_usd": {
         "label": "Monthly AI budget (USD)"
+      },
+      "usuarios_dias_sin_uso": {
+        "label": "Days without signing in or acting before an account is idle"
       }
     },
     "normal": "Default: {valor}",
@@ -10359,7 +10393,8 @@
       "solicitudes_gestionar": "Manage requests",
       "transporte_gestionar": "Manage transport",
       "transporte_operar": "Operate transport routes",
-      "usuarios_administrar": "Manage users"
+      "usuarios_administrar": "Manage users",
+      "beca_beneficios": "Scholar meals, transport and monthly service"
     },
     "unlocks": "Unlocks: {modules}",
     "preview": {

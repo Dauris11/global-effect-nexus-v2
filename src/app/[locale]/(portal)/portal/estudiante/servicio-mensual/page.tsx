@@ -9,7 +9,7 @@ import { FilaBeca } from "@/components/estudiante/beca/fila-beca";
 import { SubirEvidencia } from "@/components/estudiante/servicio/subir-evidencia";
 import { Card } from "@/components/ui/card";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
-import { requerirRol } from "@/lib/auth";
+import { requerirBeneficiosBeca } from "@/lib/auth";
 import { fechaCorta } from "@/lib/fechas";
 import { horaCorta } from "@/lib/parametros";
 import { esImagen } from "@/lib/servicio-mensual";
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function PaginaServicioMensual({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const idioma = locale === "en" ? "en" : "es";
-  const usuario = await requerirRol(["estudiante"]);
+  const usuario = await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
   const mes = await mesEnCurso();
 

@@ -47,7 +47,7 @@ export async function estudiantesEnRiesgo(ids?: readonly string[]): Promise<Estu
        FROM estudiante e
        LEFT JOIN universidad u ON u.id = e.universidad_id
        LEFT JOIN carrera c ON c.id = e.carrera_id
-      WHERE e.estado = 'activo' AND EXISTS (SELECT 1 FROM resultado_materia r WHERE r.estudiante_id = e.id)
+      WHERE e.estado = 'activo' AND e.tipo = 'becado' AND EXISTS (SELECT 1 FROM resultado_materia r WHERE r.estudiante_id = e.id)
         AND ($1::uuid[] IS NULL OR e.id = ANY($1::uuid[]))
       ORDER BY e.nombre`,
     [ids ? [...ids] : null],

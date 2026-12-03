@@ -92,7 +92,7 @@ export async function recibirCorreo(mensaje: MensajeEntrante): Promise<EstadoRec
   if (!direccion) return "sin_identificar";
 
   const estudiantes = await consultar<{ id: string }>(
-    `SELECT id FROM estudiante WHERE email = $1::citext AND estado = 'activo'`,
+    `SELECT id FROM estudiante WHERE email = $1::citext AND estado = 'activo' AND tipo = 'becado'`,
     [direccion],
   );
 

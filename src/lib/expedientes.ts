@@ -26,12 +26,20 @@ import {
 } from "lucide-react";
 
 /**
- * Un solo valor desde la 0047: el `regular` era el alumno de curso técnico y
- * los cursos ya no existen. Se mantiene como lista, y no como una constante
- * suelta, para que `TipoEstudiante` siga siendo el mismo tipo que el ENUM de la
- * base y el menú pueda seguir filtrando por él.
+ * `becado` desde la 0047 (el `regular` era el alumno de curso técnico y los cursos ya
+ * no existen). `externo` (0180): quien toma clases de Global Effect 360 sin ser becado;
+ * se crea desde Configuración › Usuarios, nunca desde el expediente, y queda fuera de
+ * becas, costos, patrocinios, comida, transporte y servicio mensual (`SQL_SOLO_BECADOS`).
  */
-export const TIPOS_ESTUDIANTE = ["becado"] as const;
+export const TIPOS_ESTUDIANTE = ["becado", "externo"] as const;
+
+/**
+ * Filtro SQL de las listas de la beca. Se escribe `= 'becado'` y no `<> 'externo'` para
+ * que un tipo futuro quede fuera por defecto: entrar a la beca es lo que se decide.
+ */
+export function sqlSoloBecados(alias = "e"): string {
+  return `${alias}.tipo = 'becado'`;
+}
 
 /**
  * Los tres primeros son el embudo de entrada; los otros cuatro, la vida

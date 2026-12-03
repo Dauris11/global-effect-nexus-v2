@@ -1,5 +1,7 @@
 import { consultar, consultarUna } from "@/lib/db";
 import { identidadesPorCorreo } from "@/lib/supabase/admin";
+import { fotoDeUsuario } from "@/server/personas/foto";
+import { parametros } from "@/server/parametros/consultas";
 
 /**
  * El equipo: quién tiene cuenta, con qué rol y si la usa.
@@ -9,6 +11,14 @@ import { identidadesPorCorreo } from "@/lib/supabase/admin";
  * segundo es lo que dice si una invitación llegó a usarse alguna vez, y no está
  * en nuestra base.
  */
+
+export type TipoCuenta = "interno" | "becado" | "externo";
+
+/**
+ * Estado de la cuenta tal como lo ve Configuración › Usuarios. Solo `suspendido` está guardado
+ * (`activo = false`); `sin_estrenar` y `sin_uso` se derivan del último acceso y de la última acción.
+ */
+export type EstadoCuentaUsuario = "activo" | "suspendido" | "sin_estrenar" | "sin_uso";
 
 export type PersonaDelEquipo = {
   id: string;
@@ -25,13 +35,25 @@ export type PersonaDelEquipo = {
   prioridades_abiertas: number;
   /** ISO, o `null` si nunca ha entrado. Viene de Supabase Auth. */
   ultimo_acceso: string | null;
+  /** Lo más reciente entre el último inicio de sesión y su última acción registrada en `audit_log`. */
+  ultima_actividad: string | null;
+  /** Personal de la Fundación, estudiante becado o estudiante externo de 360. */
+  tipo: TipoCuenta;
+  /** Ruta del bucket de avatares (no URL). */
+  foto: string | null;
+  suspendido_motivo: string | null;
+  suspendido_por: string | null;
+  suspendido_en: string | null;
+  estado_cuenta: EstadoCuentaUsuario;
 };
 
 /**
  * El developer es del equipo técnico, no de la Fundación: sale de las listas y de los conteos salvo que se pida
  * (filtro «Equipo de la fundación» apagado, solo para quien tenga `tecnico.dev_panel`; el llamador decide).
+ * `incluirEstudiantes`: Configuración › Usuarios gestiona a TODOS (becados y externos incluidos); los reportes de
+ * personal siguen contando solo al equipo.
  */
-export type OpcionesEquipo = { incluirDesarrolladores?: boolean };
+export type OpcionesEquipo = { incluirDesarrolladores?: boolean; incluirEstudiantes?: boolean };
 
 export type CifrasEquipo = {
   total: number;
@@ -40,22 +62,48 @@ export type CifrasEquipo = {
   sin_entrar: number;
 };
 
+const DIA_MS = 86_400_000;
+
+/** El estado visible de una cuenta. `ahora` se inyecta para poder probarlo sin reloj. */
+export function estadoDeCuenta(
+  p: { activo: boolean; ultima_actividad: string | null },
+  diasSinUso: number,
+  ahora = Date.now(),
+): EstadoCuentaUsuario {
+  if (!p.activo) return "suspendido";
+  if (!p.ultima_actividad) return "sin_estrenar";
+
+  return ahora - new Date(p.ultima_actividad).getTime() > diasSinUso * DIA_MS ? "sin_uso" : "activo";
+}
+
 /**
- * Las personas del equipo, con su carga de trabajo.
+ * Las personas con cuenta, con su carga de trabajo.
  *
- * Se excluye el rol `estudiante`: son cientos y no forman parte del equipo, su
- * sitio es el expediente. Esta pantalla es de cuentas de trabajo.
+ * Sin `incluirEstudiantes` se excluye el rol `estudiante` (los reportes del equipo). La última actividad cruza
+ * Supabase Auth con `audit_log` porque `last_sign_in_at` solo cambia al iniciar sesión de nuevo, no al refrescar
+ * el token: quien entra a diario con la sesión abierta parecería «sin uso».
  */
 export async function equipo(opciones: OpcionesEquipo = {}): Promise<PersonaDelEquipo[]> {
-  const filas = await consultar<Omit<PersonaDelEquipo, "ultimo_acceso">>(
+  type Fila = Omit<PersonaDelEquipo, "ultimo_acceso" | "ultima_actividad" | "estado_cuenta"> & {
+    ultima_accion: string | null;
+  };
+  const filas = await consultar<Fila>(
     `SELECT u.id,
             u.email::text AS email,
             u.nombre,
-            r.nombre AS rol,
             u.idioma,
             u.descripcion,
             u.activo,
             (u.auth_user_id IS NOT NULL) AS puede_entrar,
+            ${fotoDeUsuario("u")} AS foto,
+            CASE WHEN r.nombre <> 'estudiante' THEN 'interno'
+                 WHEN e.tipo::text = 'externo' THEN 'externo'
+                 ELSE 'becado' END AS tipo,
+            u.suspendido_motivo,
+            sp.nombre AS suspendido_por,
+            u.suspendido_en::text AS suspendido_en,
+            (SELECT max(a.created_at)::text FROM audit_log a WHERE a.usuario_id = u.id) AS ultima_accion,
+            r.nombre AS rol,
             (SELECT count(*)::int
                FROM tarea_asignado ta
                JOIN tarea t ON t.id = ta.tarea_id
@@ -71,18 +119,31 @@ export async function equipo(opciones: OpcionesEquipo = {}): Promise<PersonaDelE
                    AND s.estado IN ('enviada', 'en_revision', 'pendiente_direccion', 'aprobada'))) AS prioridades_abiertas
        FROM usuario u
        JOIN rol r ON r.id = u.rol_id
-      WHERE r.nombre <> 'estudiante'
+       LEFT JOIN estudiante e ON e.usuario_id = u.id
+       LEFT JOIN usuario sp ON sp.id = u.suspendido_por
+      WHERE ($2::boolean OR r.nombre <> 'estudiante')
         AND ($1::boolean OR r.nombre <> 'developer')
       ORDER BY u.activo DESC, r.nombre, u.nombre`,
-    [opciones.incluirDesarrolladores === true],
+    [opciones.incluirDesarrolladores === true, opciones.incluirEstudiantes === true],
   );
 
-  const identidades = await identidadesPorCorreo();
+  const [identidades, valores] = await Promise.all([identidadesPorCorreo(), parametros()]);
+  const diasSinUso = Number(valores["usuarios.dias_sin_uso"]) || 30;
 
-  return filas.map((fila) => ({
-    ...fila,
-    ultimo_acceso: identidades.get(fila.email.toLowerCase())?.last_sign_in_at ?? null,
-  }));
+  return filas.map(({ ultima_accion, ...fila }) => {
+    const ultimoAcceso = identidades.get(fila.email.toLowerCase())?.last_sign_in_at ?? null;
+    const candidatas = [ultimoAcceso, ultima_accion].filter((f): f is string => Boolean(f));
+    const ultimaActividad = candidatas.length
+      ? new Date(Math.max(...candidatas.map((f) => new Date(f).getTime()))).toISOString()
+      : null;
+
+    return {
+      ...fila,
+      ultimo_acceso: ultimoAcceso,
+      ultima_actividad: ultimaActividad,
+      estado_cuenta: estadoDeCuenta({ activo: fila.activo, ultima_actividad: ultimaActividad }, diasSinUso),
+    };
+  });
 }
 
 /** Las cuatro cifras de cabecera, del mismo conjunto que la lista. */

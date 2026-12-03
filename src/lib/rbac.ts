@@ -72,6 +72,8 @@ export const ROLES_ASIGNABLES: readonly Rol[] = ROLES.filter(
 export const PERMISOS = [
   "academico.escribir",
   "academico.leer",
+  // Comida, transporte y servicio mensual del portal (0180): del becado; el externo de 360 no lo tiene.
+  "beca.beneficios",
   "calificaciones.registrar",
   "catalogo.escribir",
   "catalogo.leer",
@@ -169,7 +171,7 @@ export const GRUPOS_PERMISOS = {
   academic: ["academico", "calificaciones", "docencia"],
   accounting: ["contabilidad", "finanzas", "rendicion"],
   habitudes: ["habitudes"],
-  records: ["expedientes", "solicitudes"],
+  records: ["beca", "expedientes", "solicitudes"],
   operations: [
     "inventario",
     "operaciones",
@@ -314,6 +316,7 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
   ],
   estudiante: [
     "academico.leer",
+    "beca.beneficios",
     "ia.usar",
     "reuniones.leer",
   ],
@@ -394,6 +397,23 @@ export function usuarioTienePermiso(
   const excepcion = usuario.excepciones?.find((e) => e.permiso === permiso);
   if (excepcion !== undefined) return excepcion.concedido;
   return (usuario.permisosRol ?? PERMISOS_POR_ROL[usuario.rol]).includes(permiso);
+}
+
+/**
+ * Un estudiante externo (toma 360 sin ser becado, `estudiante.tipo = 'externo'`) nunca tiene los beneficios de la
+ * beca, sea cual sea el reparto de su rol o una excepción guardada. Se aplica al armar la sesión para que el tipo
+ * del estudiante sea la ÚNICA verdad: convertirlo en becado no exige además borrar una excepción.
+ */
+export function excepcionesSegunTipo(
+  excepciones: readonly ExcepcionPermiso[],
+  externo: boolean,
+): ExcepcionPermiso[] {
+  if (!externo) return [...excepciones];
+
+  return [
+    ...excepciones.filter((e) => e.permiso !== "beca.beneficios"),
+    { permiso: "beca.beneficios", concedido: false },
+  ];
 }
 
 /** Basta con uno de los permisos para pasar. */

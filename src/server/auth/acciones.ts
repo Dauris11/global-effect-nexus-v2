@@ -38,6 +38,7 @@ export type ErrorLogin =
   | "invalidCredentials"
   | "notRegistered"
   | "inactive"
+  | "suspended"
   | "unconfirmed"
   | "tooManyAttempts"
   | "offline";

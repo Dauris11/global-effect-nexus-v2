@@ -83,7 +83,9 @@ const DESDE_EXPEDIENTES = `
  * (`ESTADO_CON_CUENTA`), así que en ellos falta y en los demás no.
  */
 const DONDE_EXPEDIENTES = `
-      WHERE ($1::text IS NULL OR e.nombre ILIKE '%' || $1 || '%'
+      -- Los externos de 360 (0180) no son becados ni tienen expediente: se ven en Configuración › Usuarios.
+      WHERE e.tipo = 'becado'
+        AND ($1::text IS NULL OR e.nombre ILIKE '%' || $1 || '%'
                               OR e.cedula ILIKE '%' || $1 || '%'
                               OR e.programa ILIKE '%' || $1 || '%'
                               OR e.universidad ILIKE '%' || $1 || '%'
@@ -229,7 +231,8 @@ export async function cifrasExpedientes(): Promise<CifrasExpedientes> {
             count(*) FILTER (WHERE estado IN ('reclutado', 'postulado',
                                               'academia_liderazgo'))::int AS en_proceso,
             count(*) FILTER (WHERE estado = 'graduado')::int AS graduados
-       FROM estudiante`,
+       FROM estudiante
+      WHERE tipo = 'becado'`,
   );
 
   return fila ?? { total: 0, activos: 0, en_proceso: 0, graduados: 0 };

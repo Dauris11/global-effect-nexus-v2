@@ -10,6 +10,8 @@ import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { RolBadge } from "@/components/app/rol-badge";
 import { StatusBadge } from "@/components/app/status-badge";
+import { PersonaConFoto } from "@/components/app/avatar-persona";
+import { FiltroTipoCuenta } from "@/components/personal/filtro-tipo-cuenta";
 import { AccionesFilaPersonal, FiltroRolPersonal } from "@/components/personal/gestion-cuentas";
 import { InvitarPersona } from "@/components/personal/invitar-persona";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
@@ -18,7 +20,8 @@ import { requerirPermiso } from "@/lib/auth";
 import { fechaConHora } from "@/lib/fechas";
 import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
 import { rolesAsignablesPor } from "@/lib/roles";
-import { equipo } from "@/server/personal/consultas";
+import { urlDeAvatar } from "@/lib/supabase/almacen";
+import { equipo, type EstadoCuentaUsuario } from "@/server/personal/consultas";
 
 export async function generateMetadata({
   params,
@@ -31,22 +34,22 @@ export async function generateMetadata({
   return { title: t("title") };
 }
 
-type Estado = "activas" | "sin_acceso" | "inactivas";
+const ESTADOS: readonly EstadoCuentaUsuario[] = ["activo", "sin_estrenar", "sin_uso", "suspendido"];
 
 /**
- * Personal (CRUD de usuarios del equipo dentro de Configuración):
- * lista con filtros por estado, rol y búsqueda, creación en panel lateral,
- * edición completa, activación/desactivación, recuperación, reinicio de clave
- * y eliminación segura (o desactivación cuando existe historial operativo).
+ * Usuarios (antes «Personal»): TODAS las cuentas, el equipo, los becados y los estudiantes externos de 360.
+ * Filtros por estado (activo, sin estrenar, sin uso, suspendido), rol, tipo y búsqueda; alta en panel lateral
+ * (personal o externo), edición, suspensión con motivo, recuperación, reinicio de clave y borrado seguro.
+ * Los permisos por persona se ajustan en Configuración › Permisos (pestaña «Por persona»).
  */
 export default async function PaginaConfiguracionPersonal({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ estado?: string; q?: string; equipo?: string; rol?: string }>;
+  searchParams: Promise<{ estado?: string; q?: string; equipo?: string; rol?: string; tipo?: string }>;
 }) {
-  const [{ locale }, { estado, q, equipo: verEquipo, rol }] = await Promise.all([
+  const [{ locale }, { estado, q, equipo: verEquipo, rol, tipo }] = await Promise.all([
     params,
     searchParams,
   ]);
@@ -57,26 +60,25 @@ export default async function PaginaConfiguracionPersonal({
 
   const [t, gente, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "staff" }),
-    equipo({ incluirDesarrolladores }),
+    equipo({ incluirDesarrolladores, incluirEstudiantes: true }),
     mensajesCliente(["staff", "roles"]),
   ]);
 
-  const estadoDe = (p: (typeof gente)[number]): Estado =>
-    !p.activo ? "inactivas" : p.ultimo_acceso === null ? "sin_acceso" : "activas";
-  const cuenta = (e: Estado) => gente.filter((p) => estadoDe(p) === e).length;
-  const chips: ChipEstado[] = [
-    { value: "activas", label: t("filters.active"), count: cuenta("activas") },
-    { value: "sin_acceso", label: t("filters.never"), count: cuenta("sin_acceso") },
-    { value: "inactivas", label: t("filters.inactive"), count: cuenta("inactivas") },
-  ];
+  const chips: ChipEstado[] = ESTADOS.map((e) => ({
+    value: e,
+    label: t(`accountStates.${e}`),
+    count: gente.filter((p) => p.estado_cuenta === e).length,
+  }));
 
   const texto = (q ?? "").trim().toLowerCase();
   const rolFiltro = (rol ?? "").trim();
+  const tipoFiltro = (tipo ?? "").trim();
   const rolesPresentes = [...new Set(gente.map((p) => p.rol))];
 
   const visibles = gente.filter((p) => {
-    if (estado && estado !== "todos" && estadoDe(p) !== estado) return false;
+    if (estado && estado !== "todos" && p.estado_cuenta !== estado) return false;
     if (rolFiltro && rolFiltro !== "todos" && p.rol !== rolFiltro) return false;
+    if (tipoFiltro && tipoFiltro !== "todos" && p.tipo !== tipoFiltro) return false;
 
     return (
       !texto ||
@@ -84,12 +86,6 @@ export default async function PaginaConfiguracionPersonal({
       p.email.toLowerCase().includes(texto)
     );
   });
-
-  const etiquetaEstado: Record<Estado, { status: string; label: string }> = {
-    activas: { status: "activo", label: t("accountState.active") },
-    sin_acceso: { status: "pendiente", label: t("accountState.never") },
-    inactivas: { status: "inactivo", label: t("accountState.inactive") },
-  };
 
   const rolesAsignables = rolesAsignablesPor(yo.rolReal);
 
@@ -142,7 +138,8 @@ export default async function PaginaConfiguracionPersonal({
         </div>
 
         <NextIntlClientProvider messages={mensajes}>
-          <div className="shrink-0 self-start sm:self-center">
+          <div className="flex shrink-0 flex-wrap gap-2 self-start sm:self-center">
+            <FiltroTipoCuenta actual={tipoFiltro} />
             <FiltroRolPersonal roles={rolesPresentes} rolActual={rolFiltro} />
           </div>
         </NextIntlClientProvider>
@@ -159,38 +156,42 @@ export default async function PaginaConfiguracionPersonal({
                   <th className="px-4 py-3 font-medium">{t("column.person")}</th>
                   <th className="px-4 py-3 font-medium">{t("column.role")}</th>
                   <th className="px-4 py-3 font-medium">{t("column.status")}</th>
-                  <th className="px-4 py-3 font-medium">{t("column.lastAccess")}</th>
+                  <th className="px-4 py-3 font-medium">{t("column.lastActivity")}</th>
                   <th className="px-4 py-3 text-right font-medium">{t("col.priorities")}</th>
                   <th className="px-4 py-3 text-right font-medium">{t("column.actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
                 {visibles.map((p) => {
-                  const e = etiquetaEstado[estadoDe(p)];
-
                   return (
                     <tr key={p.id} className="hover:bg-muted/40">
                       <td className="px-4 py-2.5">
                         <Link
                           href={`/configuracion/usuarios/${p.id}`}
-                          className="block font-semibold text-tinta hover:underline"
+                          className="block max-w-xs font-semibold text-tinta hover:underline"
                         >
-                          {p.nombre}
+                          <PersonaConFoto nombre={p.nombre} url={urlDeAvatar(p.foto)} secundario={p.email} />
                         </Link>
-                        <span className="text-meta block">{p.email}</span>
-                        {p.descripcion && (
-                          <span className="text-meta block max-w-xs truncate">{p.descripcion}</span>
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <RolBadge rol={p.rol} />
+                          {p.tipo !== "interno" && (
+                            <span className="text-meta">{t(`kind.${p.tipo}`)}</span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <StatusBadge status={p.estado_cuenta} />
+                        {p.estado_cuenta === "suspendido" && p.suspendido_motivo && (
+                          <span className="text-meta block max-w-[14rem] truncate" title={p.suspendido_motivo}>
+                            {p.suspendido_motivo}
+                          </span>
                         )}
                       </td>
-                      <td className="px-4 py-2.5">
-                        <RolBadge rol={p.rol} />
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <StatusBadge status={e.status} label={e.label} />
-                      </td>
                       <td className="text-meta px-4 py-2.5">
-                        {p.ultimo_acceso
-                          ? fechaConHora(p.ultimo_acceso, null, locale === "en" ? "en" : "es")
+                        {p.ultima_actividad
+                          ? fechaConHora(p.ultima_actividad, null, locale === "en" ? "en" : "es")
                           : t("never")}
                       </td>
                       <td className="px-4 py-2.5 text-right tabular-nums">

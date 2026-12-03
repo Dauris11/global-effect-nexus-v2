@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { InscribirmeComida } from "@/components/estudiante/comida/inscribirme-comida";
 import { Card } from "@/components/ui/card";
-import { requerirRol } from "@/lib/auth";
+import { requerirBeneficiosBeca } from "@/lib/auth";
 import { fechaLarga } from "@/lib/fechas";
 import { horaLegible } from "@/lib/parametros";
 import { estadoComedor } from "@/server/comida/consultas";
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function PaginaComidaEstudiante({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const idioma = locale === "en" ? "en" : "es";
-  const usuario = await requerirRol(["estudiante"]);
+  const usuario = await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
 
   const [t, tEstados, comida, comedor, p] = await Promise.all([

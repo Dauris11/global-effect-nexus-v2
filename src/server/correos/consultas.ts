@@ -132,7 +132,7 @@ export async function cartasPorPatrocinador(mes: string): Promise<FilaPatrocinad
 /** Estudiantes activos, para vincular una carta de remitente desconocido. */
 export async function estudiantesActivosParaVincular(): Promise<{ id: string; nombre: string; email: string | null }[]> {
   return consultar(
-    `SELECT id, nombre, email::text AS email FROM estudiante WHERE estado = 'activo' ORDER BY nombre`,
+    `SELECT id, nombre, email::text AS email FROM estudiante WHERE estado = 'activo' AND tipo = 'becado' ORDER BY nombre`,
   );
 }
 

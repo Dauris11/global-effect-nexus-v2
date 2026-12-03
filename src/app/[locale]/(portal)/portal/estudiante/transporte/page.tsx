@@ -9,7 +9,7 @@ import { Invitados } from "@/components/transporte/invitados";
 import { FormularioRecurrente } from "@/components/transporte/formulario-recurrente";
 import { MapaTransporte } from "@/components/transporte/mapa-transporte";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { requerirRol } from "@/lib/auth";
+import { requerirBeneficiosBeca, requerirRol } from "@/lib/auth";
 import { fechaHoyRD } from "@/lib/transporte";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import {
@@ -39,6 +39,8 @@ export default async function PaginaTransporteEstudiante({
 }) {
   const { locale } = await params;
   const usuario = await requerirRol(["estudiante", "admin", "owner"]);
+  // Administración revisa la pantalla; de los estudiantes, solo el becado tiene transporte (0180).
+  if (usuario.rol === "estudiante") await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
 
   const [t, viajeEnVivo, rutas, horarios, inscripciones, invitados, vivienda, mensajes] = await Promise.all([

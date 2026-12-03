@@ -57,7 +57,7 @@ export default async function DetallePersonalConfiguracion({
       [persona.id],
     ),
     mensajesCliente(["priorities", "staff", "roles"]),
-    equipo({ incluirDesarrolladores: true }),
+    equipo({ incluirDesarrolladores: true, incluirEstudiantes: true }),
   ]);
 
   const fila = gente.find((p) => p.id === persona.id);

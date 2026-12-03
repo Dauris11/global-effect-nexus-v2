@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import {
   Check,
   Copy,
+  GraduationCap,
   KeyRound,
   Loader2,
   Mail,
@@ -11,6 +12,7 @@ import {
   Trash2,
   UserMinus,
   UserPlus,
+  Users,
   X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -78,6 +80,8 @@ function claveDeError(estado: EstadoCuenta["estado"]): string | null {
       return "errName";
     case "rol_invalido":
       return "errRole";
+    case "motivo_vacio":
+      return "errReason";
     default:
       return "errGeneric";
   }
@@ -116,10 +120,12 @@ export function FilaCuenta({
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-base font-semibold text-tinta">{persona.nombre}</p>
-              <StatusBadge
-                status={persona.activo ? "activo" : "inactivo"}
-                label={persona.activo ? t("status.active") : t("status.inactive")}
-              />
+              <StatusBadge status={persona.estado_cuenta} />
+              {persona.tipo !== "interno" && (
+                <Badge variant="secondary" className="text-[11px]">
+                  {t(`kind.${persona.tipo}`)}
+                </Badge>
+              )}
               {!persona.puede_entrar && (
                 <Badge variant="secondary" className="text-[11px]">
                   {t("cannotEnter")}
@@ -133,6 +139,15 @@ export function FilaCuenta({
             </p>
             {persona.descripcion && (
               <p className="pt-1 text-sm text-tinta-2">{persona.descripcion}</p>
+            )}
+            {!persona.activo && persona.suspendido_motivo && (
+              <p className="pt-1 text-sm text-tinta-2">
+                {t("suspendedBy", {
+                  reason: persona.suspendido_motivo,
+                  by: persona.suspendido_por ?? "—",
+                  date: persona.suspendido_en?.slice(0, 10) ?? "—",
+                })}
+              </p>
             )}
           </div>
 
@@ -192,7 +207,10 @@ export function AccionesFilaPersonal({
   const t = useTranslations("staff");
   const router = useRouter();
   const avisar = useToast();
-  const rolEditable = (roles as readonly string[]).includes(persona.rol);
+  // Las cuentas de estudiantes (becados y externos) se suspenden, reactivan y reinician aquí, pero su rol no
+  // cambia: el becado lo recibe desde su expediente y el externo se crea como tal.
+  const rolEditable =
+    (roles as readonly string[]).includes(persona.rol) || persona.rol === "estudiante";
 
   const [sheetEditar, setSheetEditar] = useState(false);
   const [dialogEstado, setDialogEstado] = useState(false);
@@ -337,18 +355,33 @@ export function AccionesFilaPersonal({
             </p>
             {errorEstado && <Alert variant="danger">{t(errorEstado)}</Alert>}
           </div>
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => setDialogEstado(false)}>
-              {t("cancel")}
-            </Button>
-            <form action={enviarEstado}>
-              <input type="hidden" name="id" value={persona.id} />
-              <input type="hidden" name="activar" value={persona.activo ? "0" : "1"} />
+          <form action={enviarEstado} className="space-y-4">
+            <input type="hidden" name="id" value={persona.id} />
+            <input type="hidden" name="activar" value={persona.activo ? "0" : "1"} />
+            {persona.activo && (
+              <div className="space-y-1.5">
+                <Label htmlFor={`motivo-${persona.id}`}>{t("fieldReason")}</Label>
+                <Textarea
+                  id={`motivo-${persona.id}`}
+                  name="motivo"
+                  required
+                  minLength={3}
+                  maxLength={500}
+                  placeholder={t("fieldReasonPlaceholder")}
+                  className="min-h-20"
+                  aria-invalid={resEstado.estado === "motivo_vacio" || undefined}
+                />
+              </div>
+            )}
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setDialogEstado(false)}>
+                {t("cancel")}
+              </Button>
               <Button type="submit" cargando={enviandoEstado}>
                 {persona.activo ? t("deactivate") : t("activate")}
               </Button>
-            </form>
-          </DialogFooter>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 
@@ -427,6 +460,7 @@ export function AccionesFilaPersonal({
                 <form action={enviarEstado}>
                   <input type="hidden" name="id" value={persona.id} />
                   <input type="hidden" name="activar" value="0" />
+                  <input type="hidden" name="motivo" value={t("reasonInsteadOfDelete")} />
                   <Button type="submit" variant="outline" cargando={enviandoEstado}>
                     {t("deactivateInstead")}
                   </Button>
@@ -466,8 +500,9 @@ export function FormularioEdicionCuenta({
     editarCuenta,
     { estado: "inicial" },
   );
+  const esEstudiante = persona.rol === "estudiante";
   const rolEditable = (roles as readonly string[]).includes(persona.rol);
-  const bloqueoIdentidad = !rolEditable;
+  const bloqueoIdentidad = !rolEditable && !esEstudiante;
   const enviadoRef = useRef(false);
 
   useEffect(() => {
@@ -484,12 +519,9 @@ export function FormularioEdicionCuenta({
   return (
     <form action={enviar} className="space-y-4">
       <input type="hidden" name="id" value={persona.id} />
-      {(esYo || !rolEditable) && (
-        <>
-          <input type="hidden" name="rol" value={persona.rol} />
-          <input type="hidden" name="activo" value={persona.activo ? "1" : "0"} />
-        </>
-      )}
+      {/* El estado se cambia con «Suspender» / «Reactivar», que piden el motivo; aquí viaja tal cual. */}
+      <input type="hidden" name="activo" value={persona.activo ? "1" : "0"} />
+      {(esYo || !rolEditable) && <input type="hidden" name="rol" value={persona.rol} />}
 
       <div className="space-y-4">
         <div className="space-y-1.5">
@@ -560,20 +592,7 @@ export function FormularioEdicionCuenta({
           </div>
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor={`edit-activo-${persona.id}`}>{t("fieldStatus")}</Label>
-          <select
-            id={`edit-activo-${persona.id}`}
-            name={esYo || !rolEditable ? undefined : "activo"}
-            defaultValue={persona.activo ? "1" : "0"}
-            disabled={esYo || !rolEditable}
-            className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none disabled:opacity-60 focus-visible:ring-[3px]"
-          >
-            <option value="1">{t("status.active")}</option>
-            <option value="0">{t("status.inactive")}</option>
-          </select>
-          {esYo && <p className="text-meta">{t("selfRoleHint")}</p>}
-        </div>
+        {esYo && <p className="text-meta">{t("selfRoleHint")}</p>}
 
         <div className="space-y-1.5">
           <Label htmlFor={`edit-desc-${persona.id}`}>{t("fieldDescription")}</Label>
@@ -619,6 +638,7 @@ export function FormularioAlta({
   const t = useTranslations("staff");
   const tRoles = useTranslations("roles");
   const router = useRouter();
+  const [tipo, setTipo] = useState<"interno" | "externo">("interno");
   const [estado, enviar, enviando] = useActionState<EstadoCuenta, FormData>(
     crearCuenta,
     { estado: "inicial" },
@@ -636,7 +656,32 @@ export function FormularioAlta({
 
   return (
     <form action={enviar} className="space-y-4">
+      <input type="hidden" name="tipo" value={tipo} />
       <div className="space-y-4">
+        <fieldset className="space-y-1.5">
+          <legend className="text-label font-medium text-tinta">{t("fieldKind")}</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(["interno", "externo"] as const).map((opcion) => (
+              <Button
+                key={opcion}
+                type="button"
+                variant={tipo === opcion ? "default" : "outline"}
+                aria-pressed={tipo === opcion}
+                onClick={() => setTipo(opcion)}
+                className="justify-start"
+              >
+                {opcion === "interno" ? (
+                  <Users className="size-4" aria-hidden />
+                ) : (
+                  <GraduationCap className="size-4" aria-hidden />
+                )}
+                {t(`kindCreate.${opcion}`)}
+              </Button>
+            ))}
+          </div>
+          {tipo === "externo" && <p className="text-meta">{t("externalHint")}</p>}
+        </fieldset>
+
         <div className="space-y-1.5">
           <Label htmlFor="cuenta-email">{t("fieldEmail")}</Label>
           <Input
@@ -670,21 +715,23 @@ export function FormularioAlta({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="cuenta-rol">{t("fieldRole")}</Label>
-            <select
-              id="cuenta-rol"
-              name="rol"
-              required
-              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
-            >
-              {roles.map((rol) => (
-                <option key={rol} value={rol}>
-                  {tRoles(rol)}
-                </option>
-              ))}
-            </select>
-          </div>
+          {tipo === "interno" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="cuenta-rol">{t("fieldRole")}</Label>
+              <select
+                id="cuenta-rol"
+                name="rol"
+                required
+                className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+              >
+                {roles.map((rol) => (
+                  <option key={rol} value={rol}>
+                    {tRoles(rol)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="cuenta-idioma">{t("fieldLanguage")}</Label>

@@ -10,6 +10,7 @@ import { consultar, consultarUna } from "@/lib/db";
 import {
   esPermiso,
   esRol,
+  excepcionesSegunTipo,
   PORTAL_POR_ROL,
   permisosEfectivos,
   usuarioTienePermiso,
@@ -95,6 +96,7 @@ type FilaUsuario = {
   foto_url: string | null;
   excepciones: { permiso: string; concedido: boolean }[];
   permisos_rol: string[];
+  externo: boolean;
 };
 
 /**
@@ -148,7 +150,9 @@ async function obtenerUsuarioSinCache(): Promise<UsuarioSesion | null> {
                 FROM rol_permiso rp
                 JOIN permiso p ON p.id = rp.permiso_id
                WHERE rp.rol_id = u.rol_id
-            ), '[]'::json) AS permisos_rol
+            ), '[]'::json) AS permisos_rol,
+            EXISTS (SELECT 1 FROM estudiante e
+                     WHERE e.usuario_id = u.id AND e.tipo::text = 'externo') AS externo
        FROM usuario u
        JOIN rol r ON r.id = u.rol_id
       WHERE u.auth_user_id = $1`,
@@ -194,8 +198,12 @@ async function obtenerUsuarioSinCache(): Promise<UsuarioSesion | null> {
   }
 
   const permisosRolValidos = permisosRol.filter(esPermiso);
-  const excepcionesValidas = excepciones.flatMap((e) =>
-    esPermiso(e.permiso) ? [{ permiso: e.permiso, concedido: e.concedido }] : [],
+  const excepcionesValidas = excepcionesSegunTipo(
+    excepciones.flatMap((e) =>
+      esPermiso(e.permiso) ? [{ permiso: e.permiso, concedido: e.concedido }] : [],
+    ),
+    // Solo la cuenta propia: mientras el owner «ve como» un rol no hay estudiante detrás.
+    rol === rolReal && fila.externo,
   );
 
   return {
@@ -372,6 +380,21 @@ export async function requerirPermiso(
   const usuario = await requerirUsuario();
 
   if (!usuarioTienePermiso(usuario, permiso)) {
+    redirigir(PORTAL_POR_ROL[usuario.rol], await getLocale());
+  }
+
+  return usuario;
+}
+
+/**
+ * Comida, transporte y servicio mensual del portal: estudiante CON la beca. Un externo de 360 tiene rol
+ * estudiante pero la sesión le niega `beca.beneficios` (`excepcionesSegunTipo`); esconder la entrada del
+ * menú no basta, por eso las pantallas y sus acciones pasan por aquí.
+ */
+export async function requerirBeneficiosBeca(): Promise<UsuarioSesion> {
+  const usuario = await requerirRol(["estudiante"]);
+
+  if (!usuarioTienePermiso(usuario, "beca.beneficios")) {
     redirigir(PORTAL_POR_ROL[usuario.rol], await getLocale());
   }
 

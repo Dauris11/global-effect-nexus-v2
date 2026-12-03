@@ -1,6 +1,6 @@
 import type { UsuarioSesion } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
-import { esPermiso, esRol, permisosEfectivos } from "@/lib/rbac";
+import { esPermiso, esRol, excepcionesSegunTipo, permisosEfectivos } from "@/lib/rbac";
 
 /**
  * La sesión de OTRA persona, armada igual que `obtenerUsuarioActual` pero desde su id. Es de LECTURA:
@@ -12,12 +12,13 @@ export async function usuarioSesionDe(userId: string, opciones: { soloActivo?: b
   const f = await consultarUna<{
     id: string; email: string; nombre: string; idioma: string; activo: boolean; foto_url: string | null;
     rol_nombre: string; auth_user_id: string | null;
-    excepciones: { permiso: string; concedido: boolean }[]; permisos_rol: string[];
+    excepciones: { permiso: string; concedido: boolean }[]; permisos_rol: string[]; externo: boolean;
   }>(
     `SELECT u.id, u.email::text AS email, u.nombre, u.idioma, u.activo, u.foto_url, r.nombre AS rol_nombre, u.auth_user_id,
             coalesce((SELECT json_agg(json_build_object('permiso', p.codigo, 'concedido', up.concedido))
                         FROM usuario_permiso up JOIN permiso p ON p.id = up.permiso_id WHERE up.usuario_id = u.id), '[]'::json) AS excepciones,
-            coalesce((SELECT json_agg(p.codigo) FROM rol_permiso rp JOIN permiso p ON p.id = rp.permiso_id WHERE rp.rol_id = u.rol_id), '[]'::json) AS permisos_rol
+            coalesce((SELECT json_agg(p.codigo) FROM rol_permiso rp JOIN permiso p ON p.id = rp.permiso_id WHERE rp.rol_id = u.rol_id), '[]'::json) AS permisos_rol,
+            EXISTS (SELECT 1 FROM estudiante e WHERE e.usuario_id = u.id AND e.tipo::text = 'externo') AS externo
        FROM usuario u JOIN rol r ON r.id = u.rol_id WHERE u.id = $1`,
     [userId],
   );
@@ -26,7 +27,10 @@ export async function usuarioSesionDe(userId: string, opciones: { soloActivo?: b
   // «Ver como usuario…» no entra a cuentas desactivadas; la vista de equipo de dirección sí las lee.
   if (opciones.soloActivo && !f.activo) return null;
 
-  const excepciones = f.excepciones.flatMap((e) => (esPermiso(e.permiso) ? [{ permiso: e.permiso, concedido: e.concedido }] : []));
+  const excepciones = excepcionesSegunTipo(
+    f.excepciones.flatMap((e) => (esPermiso(e.permiso) ? [{ permiso: e.permiso, concedido: e.concedido }] : [])),
+    f.externo,
+  );
   const permisosRol = f.permisos_rol.filter(esPermiso);
 
   return {
