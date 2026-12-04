@@ -226,6 +226,15 @@ export const MODULOS_CONTABLES: readonly ModuloContable[] = [
     enAdministracion: true,
   },
   {
+    clave: "nomina-formularios",
+    grupo: "gastos",
+    etiqueta: "payrollForms",
+    href: "/contabilidad/nomina/formularios",
+    icono: FileText,
+    permiso: "contabilidad.nomina",
+    enAdministracion: false,
+  },
+  {
     clave: "nomina-historico",
     grupo: "gastos",
     etiqueta: "payrollHistory",

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { FileText, Download, CheckCircle2, DollarSign, Loader2, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { TooltipAyuda } from "@/components/ui/tooltip-ayuda";
 import {
   Dialog,
   DialogContent,
@@ -234,8 +235,37 @@ export function DialogoDetalleNomina({
                       <td className="px-3 py-2 text-tinta-2 dark:text-tinta-3">
                         {l.centro_costo_nombre}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {l.total_devengado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
+                      <td
+                        className={
+                          l.vacaciones_bruto > 0
+                            ? "bg-status-danger-bg px-3 py-2 text-right font-semibold tabular-nums text-status-danger-fg"
+                            : "px-3 py-2 text-right tabular-nums"
+                        }
+                      >
+                        <span className="inline-flex items-center justify-end gap-1">
+                          <span>
+                            {l.total_devengado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
+                          </span>
+                          {l.vacaciones_bruto > 0 && (
+                            <TooltipAyuda
+                              texto={[
+                                t("generacion.tooltipVacacionesTitulo"),
+                                t("generacion.tooltipVacacionesBase", {
+                                  monto: `RD$ ${l.salario_base.toLocaleString("es-DO", { minimumFractionDigits: 2 })}`,
+                                }),
+                                t("generacion.tooltipVacacionesAnticipo", {
+                                  dias: l.vacaciones_dias,
+                                  monto: `RD$ ${l.vacaciones_bruto.toLocaleString("es-DO", { minimumFractionDigits: 2 })}`,
+                                }),
+                                t("generacion.tooltipVacacionesRestante", {
+                                  monto: `RD$ ${l.total_devengado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}`,
+                                }),
+                              ]}
+                              etiqueta={t("generacion.tooltipVacacionesTitulo")}
+                              className="text-status-danger-fg hover:bg-status-danger-border/30 hover:text-status-danger-fg"
+                            />
+                          )}
+                        </span>
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums text-tinta-2">
                         {l.deduccion_afp.toLocaleString("es-DO", { minimumFractionDigits: 2 })}

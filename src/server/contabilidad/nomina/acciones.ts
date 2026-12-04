@@ -447,6 +447,7 @@ async function recalcularLineasNomina(
   cliente: PoolClient,
   nominaId: string,
   anio: number,
+  mes: number,
   periodoTipo: "mensual" | "primera_quincena" | "segunda_quincena" | "regalia_pascual" | "liquidacion",
   fechaCorte: string,
 ): Promise<number> {
@@ -535,6 +536,62 @@ async function recalcularLineasNomina(
   const factorPeriodo = esQuincenal ? 0.5 : 1.0;
   const diasPeriodo = esQuincenal ? 15 : 30;
 
+  // Detectar formularios de vacaciones pendientes de aplicar (o ya vinculados a esta corrida en recálculo)
+  type AcumuladoVacacion = {
+    bruto: number;
+    dias: number;
+    afpEmp: number;
+    sfsEmp: number;
+    tssPat: number;
+    ids: string[];
+  };
+  const vacacionesPorEmpleado = new Map<string, AcumuladoVacacion>();
+  const vacacionesAplicadasIds: string[] = [];
+
+  if (!esPascual) {
+    const { rows: rowsVac } = await cliente.query<{
+      id: string;
+      empleado_id: string;
+      dias_habiles: number;
+      monto_bruto: string;
+      deduccion_afp: string;
+      deduccion_sfs: string;
+      total_tss_patronal: string;
+    }>(
+      `SELECT id,
+              empleado_id,
+              dias_habiles::int AS dias_habiles,
+              monto_bruto::text AS monto_bruto,
+              deduccion_afp::text AS deduccion_afp,
+              deduccion_sfs::text AS deduccion_sfs,
+              total_tss_patronal::text AS total_tss_patronal
+         FROM contabilidad.nomina_vacacion
+        WHERE periodo_anio = $1
+          AND periodo_mes = $2
+          AND (estado = 'pendiente_aplicar' OR (estado = 'aplicado' AND nomina_id = $3::uuid))
+        FOR UPDATE`,
+      [anio, mes, nominaId],
+    );
+
+    for (const v of rowsVac) {
+      const prev = vacacionesPorEmpleado.get(v.empleado_id) ?? {
+        bruto: 0,
+        dias: 0,
+        afpEmp: 0,
+        sfsEmp: 0,
+        tssPat: 0,
+        ids: [],
+      };
+      prev.bruto = Math.round((prev.bruto + Number(v.monto_bruto)) * 100) / 100;
+      prev.dias += v.dias_habiles;
+      prev.afpEmp = Math.round((prev.afpEmp + Number(v.deduccion_afp)) * 100) / 100;
+      prev.sfsEmp = Math.round((prev.sfsEmp + Number(v.deduccion_sfs)) * 100) / 100;
+      prev.tssPat = Math.round((prev.tssPat + Number(v.total_tss_patronal)) * 100) / 100;
+      prev.ids.push(v.id);
+      vacacionesPorEmpleado.set(v.empleado_id, prev);
+    }
+  }
+
   // Limpiar líneas anteriores antes de insertar el recálculo fresco
   await cliente.query(`DELETE FROM contabilidad.nomina_linea WHERE nomina_id = $1::uuid`, [nominaId]);
 
@@ -563,22 +620,46 @@ async function recalcularLineasNomina(
       salarioPeriodo = Math.round(((salarioBaseMes * mesesTrabajados) / 12) * 100) / 100;
     }
 
+    const vac = !esPascual ? vacacionesPorEmpleado.get(emp.id) : undefined;
+    const vacBruto = vac ? vac.bruto : 0;
+    const vacDias = vac ? vac.dias : 0;
+    const vacAfpYaCobrado = vac ? vac.afpEmp : 0;
+    const vacSfsYaCobrado = vac ? vac.sfsEmp : 0;
+    const vacTssPatronal = vac ? vac.tssPat : 0;
+    if (vac) {
+      vacacionesAplicadasIds.push(...vac.ids);
+    }
+
+    // Salario restante en esta nómina = Salario Base del período - Bruto pagado en Vacaciones
+    const salarioRestante = Math.max(0, Math.round((salarioPeriodo - vacBruto) * 100) / 100);
+
+    let afpEmpTotal = 0;
+    let sfsEmpTotal = 0;
     let afpEmp = 0;
     let sfsEmp = 0;
+    let afpDescontadoVac = 0;
+    let sfsDescontadoVac = 0;
     let afpPat = 0;
     let sfsPat = 0;
     let srlPat = 0;
     let infotepPat = 0;
     let isrEmp = 0;
 
-    // La regalía pascual está exenta de retenciones TSS, aportes patronales TSS/INFOTEP e ISR ordinario
+    // La regalía pascual está exenta de retenciones TSS, aportes patronales TSS/INFOTEP e ISR ordinario.
+    // Con vacaciones aplicadas, TSS e ISR se calculan sobre el Salario Base COMPLETO y se descuenta
+    // la retención de TSS ya cobrada en el formulario de vacaciones para evitar doble deducción.
     if (!esPascual && emp.cotiza_tss) {
       const cotizableAfp = Math.min(salarioPeriodo, topeAfpMensual * factorPeriodo);
       const cotizableSfs = Math.min(salarioPeriodo, topeSfsMensual * factorPeriodo);
       const cotizableSrl = Math.min(salarioPeriodo, topeSrlMensual * factorPeriodo);
 
-      afpEmp = Math.round(cotizableAfp * tasaAfpEmpleado * 100) / 100;
-      sfsEmp = Math.round(cotizableSfs * tasaSfsEmpleado * 100) / 100;
+      afpEmpTotal = Math.round(cotizableAfp * tasaAfpEmpleado * 100) / 100;
+      sfsEmpTotal = Math.round(cotizableSfs * tasaSfsEmpleado * 100) / 100;
+
+      afpEmp = Math.max(0, Math.round((afpEmpTotal - vacAfpYaCobrado) * 100) / 100);
+      sfsEmp = Math.max(0, Math.round((sfsEmpTotal - vacSfsYaCobrado) * 100) / 100);
+      afpDescontadoVac = Math.round((afpEmpTotal - afpEmp) * 100) / 100;
+      sfsDescontadoVac = Math.round((sfsEmpTotal - sfsEmp) * 100) / 100;
 
       afpPat = Math.round(cotizableAfp * tasaAfpPatronal * 100) / 100;
       sfsPat = Math.round(cotizableSfs * tasaSfsPatronal * 100) / 100;
@@ -587,28 +668,33 @@ async function recalcularLineasNomina(
     }
 
     if (!esPascual && emp.aplica_isr) {
-      const gravableMensual = Math.max(0, salarioBaseMes - afpEmp / factorPeriodo - sfsEmp / factorPeriodo);
+      const gravableMensual = Math.max(
+        0,
+        salarioBaseMes - afpEmpTotal / factorPeriodo - sfsEmpTotal / factorPeriodo,
+      );
       const isrMensualTotal = calcularIsrMensual(gravableMensual, escalaIsr);
       isrEmp = Math.round(isrMensualTotal * factorPeriodo * 100) / 100;
     }
 
     const totalDeducciones = Math.round((afpEmp + sfsEmp + isrEmp) * 100) / 100;
-    const netoPagar = Math.round((salarioPeriodo - totalDeducciones) * 100) / 100;
+    const netoPagar = Math.round((salarioRestante - totalDeducciones) * 100) / 100;
 
     await cliente.query(
       `INSERT INTO contabilidad.nomina_linea
          (nomina_id, empleado_id, centro_costo_id, salario_base, dias_trabajados,
           total_devengado, deduccion_afp, deduccion_sfs, deduccion_isr,
           total_deducciones, neto_a_pagar, aporte_afp_patronal, aporte_sfs_patronal,
-          aporte_srl_patronal, aporte_infotep_patronal)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+          aporte_srl_patronal, aporte_infotep_patronal,
+          vacaciones_bruto, vacaciones_dias, vacaciones_afp_descontado,
+          vacaciones_sfs_descontado, vacaciones_tss_patronal)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
       [
         nominaId,
         emp.id,
         emp.centro_costo_id,
         esPascual ? salarioPeriodo : salarioBaseMes,
         diasPeriodo,
-        salarioPeriodo,
+        salarioRestante,
         afpEmp,
         sfsEmp,
         isrEmp,
@@ -618,10 +704,15 @@ async function recalcularLineasNomina(
         sfsPat,
         srlPat,
         infotepPat,
+        vacBruto,
+        vacDias,
+        afpDescontadoVac,
+        sfsDescontadoVac,
+        vacTssPatronal,
       ],
     );
 
-    totDevengado += salarioPeriodo;
+    totDevengado += salarioRestante;
     totAfpEmp += afpEmp;
     totSfsEmp += sfsEmp;
     totIsrEmp += isrEmp;
@@ -630,6 +721,18 @@ async function recalcularLineasNomina(
     totSfsPat += sfsPat;
     totSrlPat += srlPat;
     totInfotepPat += infotepPat;
+  }
+
+  // Marcar como 'aplicado' los formularios de vacaciones vinculados a esta corrida
+  if (vacacionesAplicadasIds.length > 0) {
+    await cliente.query(
+      `UPDATE contabilidad.nomina_vacacion
+          SET estado = 'aplicado',
+              nomina_id = $1::uuid,
+              aplicado_en = COALESCE(aplicado_en, now())
+        WHERE id = ANY($2::uuid[])`,
+      [nominaId, vacacionesAplicadasIds],
+    );
   }
 
   const totCostoPatronal = Math.round((totAfpPat + totSfsPat + totSrlPat + totInfotepPat) * 100) / 100;
@@ -735,7 +838,7 @@ export async function generarNominaAction(datos: {
         [codigo, anio, mes, periodoTipo, fechaCorte, usuario.id],
       );
 
-      await recalcularLineasNomina(cliente, nomina.id, anio, periodoTipo, fechaCorte);
+      await recalcularLineasNomina(cliente, nomina.id, anio, mes, periodoTipo, fechaCorte);
       return { nominaId: nomina.id, codigo };
     });
 
@@ -777,11 +880,12 @@ export async function actualizarNominaAction(datos: {
         id: string;
         codigo: string;
         anio: number;
+        mes: number;
         periodo_tipo: "mensual" | "primera_quincena" | "segunda_quincena" | "regalia_pascual" | "liquidacion";
         fecha_corte: string;
         estado: "borrador" | "aprobada" | "pagada" | "anulada";
       }>(
-        `SELECT id, codigo, anio, periodo_tipo,
+        `SELECT id, codigo, anio, mes, periodo_tipo,
                 to_char(fecha_corte, 'YYYY-MM-DD') AS fecha_corte,
                 estado
            FROM contabilidad.nomina
@@ -794,7 +898,7 @@ export async function actualizarNominaAction(datos: {
       if (nom.estado !== "borrador") throw new RechazoNomina("nomina_no_editable");
 
       await fijarAccion(cliente, "editar", `Recalcular nómina ${nom.codigo}`);
-      return recalcularLineasNomina(cliente, nom.id, nom.anio, nom.periodo_tipo, nom.fecha_corte);
+      return recalcularLineasNomina(cliente, nom.id, nom.anio, nom.mes, nom.periodo_tipo, nom.fecha_corte);
     });
 
     revalidatePath("/[locale]/contabilidad/nomina", "layout");
@@ -1325,8 +1429,22 @@ export async function pagarNomina(
         throw new Error(`La nómina debe estar aprobada para poder pagarse (actual: '${nom.estado}').`);
       }
 
-      const { partidas, neto } = await partidasDeNomina(cliente, nominaId, nom.codigo);
+      const { partidas, neto, lineasExtraPuente } = await partidasDeNomina(cliente, nominaId, nom.codigo);
+      const lineasPuente = lineasExtraPuente.map((l) => {
+        if (!l.cuenta_id) {
+          throw new Error(
+            "Falta asignar la cuenta contable al código NOM_PUENTE_TSS_PATRONAL en Configuración.",
+          );
+        }
+        return {
+          cuenta_id: l.cuenta_id,
+          debe: l.debe,
+          haber: l.haber,
+          descripcion: l.descripcion,
+        };
+      });
       const lineas = await construirLineasPorCodigo(cliente, partidas, [
+        ...lineasPuente,
         { cuenta_id: cuentaBancoId, debe: 0, haber: neto, descripcion: descripcionDesembolso(nom.codigo) },
       ]);
 
@@ -1484,6 +1602,17 @@ export async function anularNomina(nominaId: string, motivo: string): Promise<vo
         WHERE id = $1`,
       [nominaId, motivo.trim()],
     );
+
+    // Si la nómina tenía formularios de vacaciones aplicados, vuelven a 'pendiente_aplicar'
+    await cliente.query(
+      `UPDATE contabilidad.nomina_vacacion
+          SET estado = 'pendiente_aplicar',
+              nomina_id = NULL,
+              aplicado_en = NULL
+        WHERE nomina_id = $1::uuid
+          AND estado = 'aplicado'`,
+      [nominaId],
+    );
   });
 
   revalidatePath("/contabilidad/nomina");
@@ -1512,10 +1641,13 @@ export async function previsualizarAsientoNominaAccion(nominaId: string, cuentaB
       `SELECT codigo, estado FROM contabilidad.nomina WHERE id = $1`, [nominaId],
     )).rows[0];
     if (!nom) throw new Error("Nómina no encontrada.");
-    const { partidas, neto } = await partidasDeNomina(cliente, nominaId, nom.codigo);
+    const { partidas, neto, lineasExtraPuente } = await partidasDeNomina(cliente, nominaId, nom.codigo);
     return vistaDeLineasPorCodigo(cliente, partidas, {
       descripcion: nom.codigo,
-      lineasExtra: [{ cuenta_id: cuentaBancoId, debe: 0, haber: neto, descripcion: descripcionDesembolso(nom.codigo) }],
+      lineasExtra: [
+        ...lineasExtraPuente,
+        { cuenta_id: cuentaBancoId, debe: 0, haber: neto, descripcion: descripcionDesembolso(nom.codigo) },
+      ],
     });
   });
 }

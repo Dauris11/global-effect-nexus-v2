@@ -154,6 +154,28 @@ export const CODIGOS_TRANSACCION: readonly DefinicionCodigo[] = [
     ayuda: { es: "Sueldo devengado del personal del programa Juan Bosch.", en: "Salary earned by Juan Bosch program staff." },
     naturaleza: "debito",
   },
+  {
+    codigo: "NOM_VACACIONES_GASTO",
+    modulo: "nomina",
+    proceso: "vacaciones_gasto",
+    nombre: { es: "Gasto de vacaciones", en: "Vacation expense" },
+    ayuda: {
+      es: "Pago anticipado de vacaciones al personal antes del cierre de la nómina mensual.",
+      en: "Advance vacation pay recorded before the monthly payroll run.",
+    },
+    naturaleza: "debito",
+  },
+  {
+    codigo: "NOM_PUENTE_TSS_PATRONAL",
+    modulo: "nomina",
+    proceso: "puente_tss_patronal",
+    nombre: { es: "CxC Puente TSS Patronal", en: "Employer TSS Bridge Receivable" },
+    ayuda: {
+      es: "Cuenta puente temporal para el aporte patronal TSS adelantado en vacaciones; se reversa automáticamente al aplicar la nómina del período.",
+      en: "Temporary bridge account for employer TSS contribution recorded on advance vacation pay; automatically reversed when the monthly payroll runs.",
+    },
+    naturaleza: "debito",
+  },
   // ── Nómina: aportes patronales como gasto ──
   {
     codigo: "NOM_TSS_GASTO",

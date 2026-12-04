@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { History, Settings } from "lucide-react";
+import { FileText, History, Settings } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -117,6 +117,12 @@ export default async function PaginaNomina() {
         secondaryActions={
           puedeVerConfig ? (
             <div className="flex flex-wrap items-center gap-2">
+              <Button asChild variant="outline" size="md">
+                <Link href="/contabilidad/nomina/formularios">
+                  <FileText className="size-4" />
+                  {t("formularios.titulo")}
+                </Link>
+              </Button>
               <Button asChild variant="outline" size="md">
                 <Link href="/contabilidad/nomina/historico">
                   <History className="size-4" />

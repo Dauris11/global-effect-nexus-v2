@@ -67,6 +67,7 @@ export const MAPA_ESTADOS = {
   en_revision: "warning",
   pendiente_direccion: "warning",
   pendiente_aprobacion: "warning",
+  pendiente_aplicar: "warning",
   pendiente_llenado: "warning",
   aceptada: "info",
   aprobada: "success",

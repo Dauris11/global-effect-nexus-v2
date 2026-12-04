@@ -7,6 +7,11 @@ módulo) — esto es solo la cola de pendientes concretos.
 
 ## Eliminación de Recibos, módulo «Asientos» y selección múltiple para procesar (3 dic 2026)
 
+- [x] **Pestaña «Formularios» en Nómina y Formulario de Vacaciones integrado (`0183_nomina_vacaciones.sql`, aplicada en Supabase) (3 dic 2026):**
+  - Agregada la pestaña `/contabilidad/nomina/formularios` al lado de «Nómina» (menú de pestañas `nav-modulos.ts`, `modulos.ts` y cabecera de `/contabilidad/nomina`) con selector de tipo de formulario (primera opción: **Formulario de Vacaciones**).
+  - Creadas cuentas `5.1.2.2` («Vacaciones») y `1.1.2.7` («CxC Puente TSS Patronal»), códigos `NOM_VACACIONES_GASTO` y `NOM_PUENTE_TSS_PATRONAL`, secuencia `FV`, tabla `contabilidad.nomina_vacacion` y columnas de vacaciones en `contabilidad.nomina_linea`.
+  - Formulario con cálculo automático de Salario Diario (`÷ 23.83`), días hábiles excluyendo sábados y domingos (editable), Monto Bruto, AFP (2.87%), SFS (3.04%) y Neto a Pagar Anticipado; al registrar crea el asiento anticipado (Débito Gasto Vacaciones y CxC Puente TSS Patronal; Crédito CxP TSS y Banco), el movimiento bancario y la tabla inferior con estado `Pendiente de aplicar`, **Asiento**, **Volante imprimible** y **Anular** (con reverso contable).
+  - Integrado en `generarNominaAction`, `actualizarNominaAction`, `partidasDeNomina`, `TablaLineasNomina`, `DialogoDetalleNomina` y `generarTxtTssSuirPlus`: detecta vacaciones pendientes del período, muestra el **Salario Restante** resaltado en rojo con tooltip explicativo, calcula ISR y TSS sobre el Salario Base completo descontando la TSS ya retenida en vacaciones, reversa la CxC Puente TSS Patronal al contabilizar la nómina, marca el formulario como `Aplicado` (y lo libera si la corrida borrador se anula) y exporta el Salario Base completo en SUIR (`AM.txt`).
 - [x] **Ajustes en Proveedores, Cuentas por Pagar y Facturas (`0182_factura_ncf_opcional.sql`, aplicada en Supabase) (3 dic 2026):**
   - Reorganizada la tabla de `/contabilidad/proveedores` con las columnas exactas: `Nombre del Proveedor`, `RNC`, `Estado`, `Crédito`, `Facturas`, `Saldo` y `Ver`, y retirada la opción «Formatos DGII» del menú junto a «Nuevo proveedor».
   - Convertida la sección de cuentas bancarias en `/contabilidad/proveedores/[id]` de tarjetas a tabla responsiva.

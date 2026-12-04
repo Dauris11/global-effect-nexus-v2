@@ -102,6 +102,11 @@ export type NominaLineaDetalle = {
   aporte_sfs_patronal: number;
   aporte_srl_patronal: number;
   aporte_infotep_patronal: number;
+  vacaciones_bruto: number;
+  vacaciones_dias: number;
+  vacaciones_afp_descontado: number;
+  vacaciones_sfs_descontado: number;
+  vacaciones_tss_patronal: number;
   notas: string | null;
 };
 
@@ -550,6 +555,11 @@ export async function obtenerNomina(id: string): Promise<NominaDetallada | null>
     aporte_sfs_patronal: string;
     aporte_srl_patronal: string;
     aporte_infotep_patronal: string;
+    vacaciones_bruto: string;
+    vacaciones_dias: number;
+    vacaciones_afp_descontado: string;
+    vacaciones_sfs_descontado: string;
+    vacaciones_tss_patronal: string;
     notas: string | null;
   }>(
     `SELECT nl.id,
@@ -581,6 +591,11 @@ export async function obtenerNomina(id: string): Promise<NominaDetallada | null>
             nl.aporte_sfs_patronal::text AS aporte_sfs_patronal,
             nl.aporte_srl_patronal::text AS aporte_srl_patronal,
             nl.aporte_infotep_patronal::text AS aporte_infotep_patronal,
+            COALESCE(nl.vacaciones_bruto, 0)::text AS vacaciones_bruto,
+            COALESCE(nl.vacaciones_dias, 0)::int AS vacaciones_dias,
+            COALESCE(nl.vacaciones_afp_descontado, 0)::text AS vacaciones_afp_descontado,
+            COALESCE(nl.vacaciones_sfs_descontado, 0)::text AS vacaciones_sfs_descontado,
+            COALESCE(nl.vacaciones_tss_patronal, 0)::text AS vacaciones_tss_patronal,
             nl.notas
        FROM contabilidad.nomina_linea nl
        JOIN contabilidad.empleado e ON e.id = nl.empleado_id
@@ -623,6 +638,11 @@ export async function obtenerNomina(id: string): Promise<NominaDetallada | null>
       aporte_sfs_patronal: Number(l.aporte_sfs_patronal),
       aporte_srl_patronal: Number(l.aporte_srl_patronal),
       aporte_infotep_patronal: Number(l.aporte_infotep_patronal),
+      vacaciones_bruto: Number(l.vacaciones_bruto),
+      vacaciones_dias: Number(l.vacaciones_dias),
+      vacaciones_afp_descontado: Number(l.vacaciones_afp_descontado),
+      vacaciones_sfs_descontado: Number(l.vacaciones_sfs_descontado),
+      vacaciones_tss_patronal: Number(l.vacaciones_tss_patronal),
     })),
   };
 }
@@ -665,11 +685,13 @@ export async function generarTxtTssSuirPlus(nominaId: string): Promise<{
       segundoApellido: l.segundo_apellido,
       sexo: l.sexo,
       fechaNacimiento: l.fecha_nacimiento,
-      salarioCotizable: esPascual ? 0 : l.total_devengado,
-      salarioIsr: esPascual ? 0 : l.total_devengado,
+      // En SUIR Plus (AM.txt) se reporta siempre el Salario Base COMPLETO como cotizable,
+      // aun cuando parte del salario se haya pagado por adelantado vía Formulario de Vacaciones.
+      salarioCotizable: esPascual ? 0 : l.salario_base,
+      salarioIsr: esPascual ? 0 : l.salario_base,
       otrasRemuneraciones: l.horas_extras + l.bonificaciones,
       ingresosExentosIsr: esPascual ? l.total_devengado : 0,
-      salarioInfotep: esPascual ? 0 : l.total_devengado,
+      salarioInfotep: esPascual ? 0 : l.salario_base,
       tipoIngreso: esPascual ? "0002" : "0001",
     })),
   });

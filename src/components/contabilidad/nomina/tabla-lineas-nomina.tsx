@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 
+import { TooltipAyuda } from "@/components/ui/tooltip-ayuda";
 import type { NominaLineaDetalle } from "@/server/contabilidad/nomina/consultas";
 
 function formatoMonto(valor: number): string {
@@ -22,18 +23,21 @@ export function TablaLineasNomina({ lineas }: { lineas: NominaLineaDetalle[] }) 
   const totales = useMemo(
     () =>
       lineas.reduce(
-        (acc, l) => ({
-          salario_base: acc.salario_base + l.salario_base,
-          deduccion_sfs: acc.deduccion_sfs + l.deduccion_sfs,
-          deduccion_afp: acc.deduccion_afp + l.deduccion_afp,
-          deduccion_isr: acc.deduccion_isr + l.deduccion_isr,
-          aporte_sfs_patronal: acc.aporte_sfs_patronal + l.aporte_sfs_patronal,
-          aporte_afp_patronal: acc.aporte_afp_patronal + l.aporte_afp_patronal,
-          aporte_srl_patronal: acc.aporte_srl_patronal + l.aporte_srl_patronal,
-          aporte_infotep_patronal: acc.aporte_infotep_patronal + l.aporte_infotep_patronal,
-        }),
+        (acc, l) => {
+          const salarioMostrado = l.vacaciones_bruto > 0 ? l.total_devengado : l.salario_base;
+          return {
+            salario_mostrado: acc.salario_mostrado + salarioMostrado,
+            deduccion_sfs: acc.deduccion_sfs + l.deduccion_sfs,
+            deduccion_afp: acc.deduccion_afp + l.deduccion_afp,
+            deduccion_isr: acc.deduccion_isr + l.deduccion_isr,
+            aporte_sfs_patronal: acc.aporte_sfs_patronal + l.aporte_sfs_patronal,
+            aporte_afp_patronal: acc.aporte_afp_patronal + l.aporte_afp_patronal,
+            aporte_srl_patronal: acc.aporte_srl_patronal + l.aporte_srl_patronal,
+            aporte_infotep_patronal: acc.aporte_infotep_patronal + l.aporte_infotep_patronal,
+          };
+        },
         {
-          salario_base: 0,
+          salario_mostrado: 0,
           deduccion_sfs: 0,
           deduccion_afp: 0,
           deduccion_isr: 0,
@@ -79,39 +83,79 @@ export function TablaLineasNomina({ lineas }: { lineas: NominaLineaDetalle[] }) 
           </tr>
         </thead>
         <tbody className="divide-y divide-linea">
-          {lineas.map((l) => (
-            <tr key={l.id} className="hover:bg-surface-2/50">
-              <td className="whitespace-nowrap px-3 py-2.5 font-mono font-medium text-tinta">
-                {l.codigo_empleado}
-              </td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-tinta">{l.nombres}</td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-tinta">{l.apellidos}</td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta">
-                {formatoMonto(l.salario_base)}
-              </td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
-                {formatoMonto(l.deduccion_sfs)}
-              </td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
-                {formatoMonto(l.deduccion_afp)}
-              </td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
-                {formatoMonto(l.deduccion_isr)}
-              </td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
-                {formatoMonto(l.aporte_sfs_patronal)}
-              </td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
-                {formatoMonto(l.aporte_afp_patronal)}
-              </td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
-                {formatoMonto(l.aporte_srl_patronal)}
-              </td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
-                {formatoMonto(l.aporte_infotep_patronal)}
-              </td>
-            </tr>
-          ))}
+          {lineas.map((l) => {
+            const tieneVacaciones = l.vacaciones_bruto > 0;
+            const salarioMostrado = tieneVacaciones ? l.total_devengado : l.salario_base;
+            const tssDescontadoVac =
+              Math.round((l.vacaciones_afp_descontado + l.vacaciones_sfs_descontado) * 100) / 100;
+            const lineasTooltip = tieneVacaciones
+              ? [
+                  t("generacion.tooltipVacacionesTitulo"),
+                  t("generacion.tooltipVacacionesBase", { monto: formatoMonto(l.salario_base) }),
+                  t("generacion.tooltipVacacionesAnticipo", {
+                    dias: l.vacaciones_dias,
+                    monto: formatoMonto(l.vacaciones_bruto),
+                  }),
+                  t("generacion.tooltipVacacionesRestante", {
+                    monto: formatoMonto(salarioMostrado),
+                  }),
+                  t("generacion.tooltipVacacionesTss", {
+                    monto: formatoMonto(tssDescontadoVac),
+                  }),
+                  t("generacion.tooltipVacacionesSuir", { monto: formatoMonto(l.salario_base) }),
+                ]
+              : [];
+
+            return (
+              <tr key={l.id} className="hover:bg-surface-2/50">
+                <td className="whitespace-nowrap px-3 py-2.5 font-mono font-medium text-tinta">
+                  {l.codigo_empleado}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-tinta">{l.nombres}</td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-tinta">{l.apellidos}</td>
+                <td
+                  className={
+                    tieneVacaciones
+                      ? "whitespace-nowrap bg-status-danger-bg px-3 py-2.5 text-right font-mono font-semibold tabular-nums text-status-danger-fg"
+                      : "whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta"
+                  }
+                  title={tieneVacaciones ? lineasTooltip.join(" · ") : undefined}
+                >
+                  <span className="inline-flex items-center justify-end gap-1.5">
+                    <span>{formatoMonto(salarioMostrado)}</span>
+                    {tieneVacaciones && (
+                      <TooltipAyuda
+                        texto={lineasTooltip}
+                        etiqueta={t("generacion.tooltipVacacionesTitulo")}
+                        className="text-status-danger-fg hover:bg-status-danger-border/30 hover:text-status-danger-fg"
+                      />
+                    )}
+                  </span>
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
+                  {formatoMonto(l.deduccion_sfs)}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
+                  {formatoMonto(l.deduccion_afp)}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
+                  {formatoMonto(l.deduccion_isr)}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
+                  {formatoMonto(l.aporte_sfs_patronal)}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
+                  {formatoMonto(l.aporte_afp_patronal)}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
+                  {formatoMonto(l.aporte_srl_patronal)}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
+                  {formatoMonto(l.aporte_infotep_patronal)}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
         <tfoot className="border-t-2 border-linea bg-surface-2 font-semibold text-tinta">
           <tr>
@@ -123,7 +167,7 @@ export function TablaLineasNomina({ lineas }: { lineas: NominaLineaDetalle[] }) 
             </td>
             <td className="px-3 py-3" />
             <td className="whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums">
-              {formatoMonto(totales.salario_base)}
+              {formatoMonto(totales.salario_mostrado)}
             </td>
             <td className="whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums">
               {formatoMonto(totales.deduccion_sfs)}

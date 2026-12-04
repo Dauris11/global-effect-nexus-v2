@@ -211,6 +211,7 @@ export const MODULOS: Record<string, ModuloNav> = {
     icono: Users,
     pestanas: [
       p("payroll", "/contabilidad/nomina", undefined, true),
+      p("payrollForms", "/contabilidad/nomina/formularios"),
       p("payrollHistory", "/contabilidad/nomina/historico"),
       p("payrollSettings", "/contabilidad/nomina/configuracion"),
     ],
