@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { usePermisos, useRol, useRutasOcultas } from "@/components/layout/proveedor-permisos";
@@ -72,28 +72,39 @@ export function TituloPagina({ className, children }: { className?: string; chil
 }
 
 /**
- * Migas SOLO en un detalle (3.er nivel): «Estudiantes › Detalle». En una pantalla de primer nivel no hay
- * (ux-rules §10), que es lo que arregla «Administrativo › Resumen › Detalle» en Rendiciones. Las pantallas que
- * conocen el nombre del registro pasan su propio `breadcrumb` y esta no se pinta.
+ * Migas SOLO en un detalle (3.er nivel): «Estudiantes › Patrocinadores › Carlos Almánzar». En una pantalla de
+ * primer nivel no hay (ux-rules §10). El último nivel es SIEMPRE el nombre real de lo que se ve (`actual`, el
+ * título de la página), nunca «Detalle» (ronda 4); si la página no da un texto, no se pinta ese nivel. La
+ * pestaña intermedia aparece cuando no es la de entrada del módulo, para poder volver a la lista exacta.
  */
-export function MigasDeDetalle() {
+export function MigasDeDetalle({ actual }: { actual?: React.ReactNode }) {
   const t = useTranslations("nav");
   const { activa } = useModuloActual();
 
   if (!activa || activa.exacta) return null;
 
+  const niveles: { etiqueta: string; href: string }[] = [{ etiqueta: t(`m.${activa.modulo.etiqueta}`), href: activa.modulo.href }];
+
+  if (activa.pestana.href !== activa.modulo.href) niveles.push({ etiqueta: t(`tab.${activa.pestana.etiqueta}`), href: activa.pestana.href });
+
+  const tieneActual = typeof actual === "string" || typeof actual === "number";
+
   return (
     <nav aria-label={t("breadcrumbLabel")}>
       <ol className="text-meta flex flex-wrap items-center gap-1">
-        <li className="flex items-center gap-1">
-          <Link href={activa.modulo.href} className="hover:text-tinta hover:underline">
-            {t(`m.${activa.modulo.etiqueta}`)}
-          </Link>
-          <ChevronRight aria-hidden className="size-3.5" />
-        </li>
-        <li aria-current="page" className="text-tinta">
-          {t("breadcrumbDetail")}
-        </li>
+        {niveles.map((n, i) => (
+          <li key={n.href} className="flex items-center gap-1">
+            <Link href={n.href} className="hover:text-tinta hover:underline">
+              {n.etiqueta}
+            </Link>
+            {(tieneActual || i < niveles.length - 1) && <ChevronRight aria-hidden className="size-4" />}
+          </li>
+        ))}
+        {tieneActual && (
+          <li aria-current="page" className="max-w-[40ch] truncate text-tinta">
+            {actual}
+          </li>
+        )}
       </ol>
     </nav>
   );

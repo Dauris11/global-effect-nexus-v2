@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Paperclip, ShieldCheck } from "lucide-react";
+import { Paperclip, ShieldCheck } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { PersonaConFoto } from "@/components/app/avatar-persona";
@@ -53,7 +53,7 @@ export function TablaMisSolicitudes({
     <>
       <div className="overflow-x-auto rounded-card border border-linea bg-card shadow-card">
         <table className="w-full min-w-[760px] text-sm">
-          <thead className="border-b border-linea bg-muted/30 text-left text-xs font-medium uppercase tracking-wider text-tinta-2">
+          <thead className="border-b border-linea bg-muted/30 text-left text-xs font-medium text-tinta-2">
             <tr>
               <th className="px-4 py-3">{td("colSolicitante")}</th>
               <th className="px-4 py-3">{td("colTipoSolicitud")}</th>
@@ -111,7 +111,7 @@ export function TablaMisSolicitudes({
                         className="inline-flex max-w-[220px] items-center gap-1.5 font-medium text-marca-600 hover:underline"
                         title={fila.cotizacion.nombre}
                       >
-                        <Paperclip aria-hidden className="size-3.5 shrink-0" />
+                        <Paperclip aria-hidden className="size-4 shrink-0" />
                         <span className="truncate">{fila.cotizacion.nombre}</span>
                       </a>
                     ) : (

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CalendarClock, Loader2 } from "lucide-react";
+import { Bell, CalendarClock, Loader2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 import { useActionState, useState, useTransition } from "react";
 

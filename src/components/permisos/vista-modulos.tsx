@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye } from "lucide-react";
+import { Eye } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { itemsDeArea, menuDe, type ItemNav } from "@/lib/nav";

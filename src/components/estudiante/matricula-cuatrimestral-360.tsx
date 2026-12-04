@@ -1,4 +1,4 @@
-import { Building2, CircleCheck, Clock, GraduationCap } from "lucide-react";
+import { Building2, CircleCheck, Clock, GraduationCap } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { AccionesMateria } from "@/components/global360/acciones-materia";

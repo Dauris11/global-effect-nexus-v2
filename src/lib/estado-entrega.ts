@@ -5,7 +5,7 @@ import {
   ClockAlert,
   TriangleAlert,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 /**
  * Cómo se pinta el estado de una entrega del aula virtual. Lo comparten la

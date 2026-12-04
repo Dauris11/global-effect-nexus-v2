@@ -16,7 +16,7 @@ import {
   Users,
   X,
   Zap,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import { EVENTO_ENVIAR_AVISO } from "@/components/layout/dialogo-enviar-aviso";
 import { Link } from "@/i18n/navigation";

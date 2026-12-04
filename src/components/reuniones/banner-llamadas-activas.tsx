@@ -1,4 +1,4 @@
-import { ChevronRight, Video } from "lucide-react";
+import { ChevronRight, Video } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +26,7 @@ export async function BannerLlamadasActivas({
     >
       <div className="flex items-center gap-2">
         <span className="size-2.5 animate-pulse rounded-full bg-marca-600" />
-        <p className="text-xs font-semibold uppercase tracking-wide text-marca-700">
+        <p className="text-xs font-semibold text-marca-700">
           {t("activeCallsTitle")} ({activas.length})
         </p>
       </div>
@@ -61,7 +61,7 @@ export async function BannerLlamadasActivas({
               className={variantesBoton({ size: "sm" })}
             >
               {t("joinInWeb")}
-              <ChevronRight className="size-3.5" />
+              <ChevronRight className="size-4" />
             </Link>
           </li>
         ))}

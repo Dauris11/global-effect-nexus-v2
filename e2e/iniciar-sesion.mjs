@@ -9,8 +9,11 @@ const c = await b.newContext({ viewport: { width: 1280, height: 800 } });
 const p = await c.newPage();
 await p.goto(`${base}/login`);
 console.log("Inicia sesión como owner en la ventana abierta…");
+// Se espera a estar DENTRO del portal (no solo a la cookie de Supabase): con la verificación en dos pasos
+// activada, la cookie llega antes del código y la sesión guardada no serviría.
 for (let i = 0; i < 900; i++) {
-  if ((await c.cookies()).some((k) => /^sb-.*auth-token/.test(k.name))) break;
+  const dentro = !/\/(login|verificacion)/.test(new URL(p.url()).pathname);
+  if (dentro && (await c.cookies()).some((k) => /^sb-.*auth-token/.test(k.name))) break;
   await p.waitForTimeout(1000);
 }
 await p.waitForTimeout(2000);

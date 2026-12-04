@@ -1,5 +1,5 @@
 import { LogoUniversidad } from "@/components/universidades/logo-universidad";
-import { GraduationCap, TrendingUp, TriangleAlert, UserX } from "lucide-react";
+import { GraduationCap, TrendingUp, TriangleAlert, UserX } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { FotoEstudiante } from "@/components/expedientes/foto-estudiante";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, Printer, XCircle } from "lucide-react";
+import { CheckCircle2, Printer, XCircle } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";

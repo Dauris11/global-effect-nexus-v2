@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AlertCircle, Check, ChevronLeft, ChevronRight, CircleDashed, GraduationCap, Lock } from "lucide-react";
+import { AlertCircle, Check, ChevronLeft, ChevronRight, CircleDashed, GraduationCap, Lock } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";

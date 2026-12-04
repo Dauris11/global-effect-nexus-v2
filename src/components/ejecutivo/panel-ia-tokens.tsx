@@ -12,7 +12,7 @@ import {
   Search,
   ShieldOff,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { RolBadge } from "@/components/app/rol-badge";
@@ -544,7 +544,7 @@ export function PanelIATokens({
                     <p className="truncate text-sm font-medium text-tinta">{tRoles(rol)}</p>
                     {recienGuardado && (
                       <span className="text-marca-700 inline-flex items-center gap-1 text-[11px] font-medium">
-                        <CheckCircle2 className="size-3" />
+                        <CheckCircle2 className="size-4" />
                         {t("saved")}
                       </span>
                     )}
@@ -570,7 +570,7 @@ export function PanelIATokens({
                       aria-label={t("save")}
                       title={t("save")}
                     >
-                      <Save className="size-3.5" />
+                      <Save className="size-4" />
                     </Button>
                   </div>
                 </div>
@@ -652,7 +652,7 @@ export function PanelIATokens({
                         )}
                         {recienGuardado && (
                           <span className="text-marca-700 inline-flex items-center gap-1 text-xs font-medium">
-                            <CheckCircle2 className="size-3.5" />
+                            <CheckCircle2 className="size-4" />
                             {t("saved")}
                           </span>
                         )}
@@ -707,7 +707,7 @@ export function PanelIATokens({
                         cargando={guardando}
                         onClick={() => guardarLimitePersona(u)}
                       >
-                        <Save className="size-3.5" />
+                        <Save className="size-4" />
                         {t("save")}
                       </Button>
                       {u.topeUsuario !== null && (
@@ -719,7 +719,7 @@ export function PanelIATokens({
                           onClick={() => restablecerPersona(u)}
                           title={t("userLimits.resetToRole")}
                         >
-                          <RotateCcw className="size-3.5" />
+                          <RotateCcw className="size-4" />
                           {t("userLimits.resetShort")}
                         </Button>
                       )}
@@ -732,7 +732,7 @@ export function PanelIATokens({
                           onClick={() => anularPersona(u)}
                           title={t("userLimits.waive7d")}
                         >
-                          <ShieldOff className="size-3.5" />
+                          <ShieldOff className="size-4" />
                           {t("userLimits.waiveShort")}
                         </Button>
                       )}

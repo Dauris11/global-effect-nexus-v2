@@ -3,7 +3,7 @@
 import "@svar-ui/react-gantt/all.css";
 import "./gantt-base.css";
 
-import { AlertCircle, CheckCircle2, FolderKanban } from "lucide-react";
+import { AlertCircle, CheckCircle2, FolderKanban } from "@/components/ui/icon";
 import { Gantt, Tooltip, Willow, type IApi, type ITask } from "@svar-ui/react-gantt";
 import { useCallback, useMemo, type FC } from "react";
 
@@ -175,14 +175,14 @@ export function GanttLienzo({
               tienePri && t.prioridad && `gb-pri gb-pri-${t.prioridad}`,
             )}
           >
-            {t.aviso && <AlertCircle className="size-3.5 shrink-0" aria-label={etiquetas.atencion} />}
+            {t.aviso && <AlertCircle className="size-4 shrink-0" aria-label={etiquetas.atencion} />}
             {IconoEstado && visEstado && (
-              <IconoEstado className={cn("size-3.5 shrink-0", visEstado.texto)} aria-hidden />
+              <IconoEstado className={cn("size-4 shrink-0", visEstado.texto)} aria-hidden />
             )}
             {IconoPri && visPri && (
-              <IconoPri className={cn("size-3.5 shrink-0", visPri.texto)} aria-hidden />
+              <IconoPri className={cn("size-4 shrink-0", visPri.texto)} aria-hidden />
             )}
-            {apagada && <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />}
+            {apagada && <CheckCircle2 className="size-4 shrink-0" aria-hidden />}
             <span className="gb-contenido-texto">{t.text}</span>
             {!t.seccion && progreso !== null && (
               <span className="gb-avance-pill">{progreso}%</span>
@@ -326,9 +326,9 @@ const celdaNombre = (atencion: string) =>
 
     return (
       <span className="gb-celda">
-        {row.aviso && <AlertCircle className="size-3.5 shrink-0 text-pri-urgente" aria-label={atencion} />}
+        {row.aviso && <AlertCircle className="size-4 shrink-0 text-pri-urgente" aria-label={atencion} />}
         {IconoEstado && visEstado && (
-          <IconoEstado className={cn("size-3.5 shrink-0", visEstado.texto)} aria-hidden />
+          <IconoEstado className={cn("size-4 shrink-0", visEstado.texto)} aria-hidden />
         )}
         <span className="gb-contenido-texto">{row.text}</span>
       </span>

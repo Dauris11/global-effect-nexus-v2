@@ -1,6 +1,6 @@
 "use client";
 
-import { Mic, MicOff, Square, Volume2, VolumeX } from "lucide-react";
+import { Mic, MicOff, Square, Volume2, VolumeX } from "@/components/ui/icon";
 
 import { cn } from "@/lib/utils";
 
@@ -108,7 +108,7 @@ export function BotonLeer({
         hablando && "text-marca-700",
       )}
     >
-      {hablando ? <Square className="size-3.5 fill-current" /> : <Volume2 className="size-4" />}
+      {hablando ? <Square className="size-4 fill-current" /> : <Volume2 className="size-4" />}
     </button>
   );
 }

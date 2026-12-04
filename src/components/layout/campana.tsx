@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BellRing, Check, ChevronRight } from "lucide-react";
+import { Bell, BellRing, Check, ChevronRight } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -78,7 +78,8 @@ export function Campana({ avisos, sinLeer }: { avisos: readonly AvisoVisible[]; 
           // dos cosas distintas para quien decide si mirar ahora o después.
           <span
             key={`contador-${sinLeer}`}
-            className="animate-contador absolute top-1 right-1 flex min-w-5 items-center justify-center rounded-full border-2 border-background bg-tinta px-1 text-[10px] font-semibold text-background"
+            // 18 px y anclado a la esquina, fuera del trazo de la campana (ronda 4): antes la tapaba.
+            className="animate-contador absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-background bg-tinta px-1 text-[10px] leading-none font-semibold text-background"
           >
             {sinLeer > 9 ? "9+" : sinLeer}
           </span>
@@ -95,7 +96,7 @@ export function Campana({ avisos, sinLeer }: { avisos: readonly AvisoVisible[]; 
                 type="submit"
                 className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs transition-colors"
               >
-                <Check className="size-3" />
+                <Check className="size-4" />
                 {t("markAll")}
               </button>
             </form>
@@ -176,7 +177,7 @@ function Cuerpo({ aviso }: { aviso: AvisoVisible }) {
       </span>
 
       {aviso.enlace && (
-        <ChevronRight className="text-muted-foreground mt-1 size-3.5 shrink-0" />
+        <ChevronRight className="text-muted-foreground mt-1 size-4 shrink-0" />
       )}
     </>
   );

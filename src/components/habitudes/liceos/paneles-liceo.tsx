@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { Save, UserPlus } from "lucide-react";
+import { Save, UserPlus } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { SidePanelForm } from "@/components/app/side-panel-form";

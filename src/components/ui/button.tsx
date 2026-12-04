@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { type VariantProps } from "class-variance-authority";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/ui/icon";
 import { useFormStatus } from "react-dom";
 
 import { variantesBoton } from "@/components/ui/button-variantes";
@@ -86,7 +86,7 @@ function Button({
           {/* El contenido sigue ocupando su sitio (invisible) y el spinner de 14 px se pone encima:
               así el botón no cambia de ancho ni de alto al cargar. */}
           <span className="invisible inline-flex items-center justify-center gap-2">{children}</span>
-          <Loader2 data-cargando aria-hidden className="absolute size-3.5 animate-spin" />
+          <Loader2 data-cargando aria-hidden className="absolute size-4 animate-spin" />
         </>
       ) : (
         children

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Pencil } from "lucide-react";
+import { CalendarDays, Pencil } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { PersonaConFoto } from "@/components/app/avatar-persona";
@@ -66,7 +66,7 @@ export function ListaProyectos({
                       <span className="text-meta">—</span>
                     )}
                     <span className="text-meta inline-flex items-center gap-1.5">
-                      <CalendarDays aria-hidden className="size-3.5 shrink-0" />
+                      <CalendarDays aria-hidden className="size-4 shrink-0" />
                       {p.fecha_inicio || p.fecha_fin ? `${fechaCorta(p.fecha_inicio, idioma)} — ${fechaCorta(p.fecha_fin, idioma)}` : "—"}
                     </span>
                     <span className="flex items-center gap-2">
@@ -83,7 +83,7 @@ export function ListaProyectos({
                         title={t("editProject.edit")}
                         className="justify-self-start md:justify-self-end"
                       >
-                        <Pencil className="size-3.5" />
+                        <Pencil className="size-4" />
                       </Button>
                     ) : (
                       <span className="hidden md:block" />

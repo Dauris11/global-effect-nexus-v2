@@ -540,28 +540,25 @@
   color: var(--tinta);
 }
 
+/* Ronda 4 (dic 2026): las utilidades viejas valen lo mismo que la escala nueva, para que
+   ninguna pantalla sin migrar tenga otro H1 (26/700), otro H2 (17/600) u otro H3 (15/600). */
 @utility texto-titulo-pagina {
-  font-size: 28px;
-  line-height: 1.15;
-  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--tinta);
-
-  @media (width >= 48rem) {
-    font-size: 32px;
-  }
 }
 
 @utility texto-titulo-seccion {
-  font-size: 22px;
-  line-height: 1.25;
+  font-size: 17px;
+  line-height: 1.3;
   font-weight: 600;
-  letter-spacing: -0.015em;
   color: var(--tinta);
 }
 
 @utility texto-titulo-tarjeta {
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.35;
   font-weight: 600;
   color: var(--tinta);
@@ -593,6 +590,12 @@
     @apply bg-background text-foreground font-sans antialiased;
     font-size: 14px;
     line-height: 1.55;
+  }
+
+  /* Un solo trazo para todos los iconos (ronda 4): la propiedad CSS gana al atributo
+     `stroke-width="2"` que pone lucide, así vale también en lo que no pasa por `<Icon>`. */
+  svg.lucide {
+    stroke-width: 1.75;
   }
 
   /* Cifras alineadas en columna: tablas, montos y KPIs. */

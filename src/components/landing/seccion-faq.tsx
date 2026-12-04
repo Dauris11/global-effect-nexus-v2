@@ -1,4 +1,4 @@
-import { Mail, Plus } from "lucide-react";
+import { Mail, Plus } from "@/components/ui/icon";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ENTIDAD, type Idioma } from "@content/entidad";

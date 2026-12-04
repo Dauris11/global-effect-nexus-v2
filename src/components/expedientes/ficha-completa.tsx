@@ -1,4 +1,4 @@
-import { ClipboardCheck } from "lucide-react";
+import { ClipboardCheck } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Progress } from "@/components/ui/progress";

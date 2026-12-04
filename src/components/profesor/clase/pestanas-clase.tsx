@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarCheck, ClipboardCheck, FileUp, GraduationCap, Plus, Users } from "lucide-react";
+import { CalendarCheck, ClipboardCheck, FileUp, GraduationCap, Plus, Users } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, LogOut, Search, User, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, LogOut, Search, User, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import Image from "next/image";
@@ -279,7 +279,7 @@ export function Sidebar({
               .map((grupo) => (
                 <div key={grupo.clave} className={cn(grupo.clave === "pie" && "border-sidebar-border border-t pt-4 [&_a]:text-tinta-3 [&_svg]:text-tinta-3")}>
                   {grupo.etiqueta && (nombresVisibles) && (
-                    <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-tinta-3 uppercase">
+                    <p className="px-3 pb-1.5 text-[11px] font-semibold text-tinta-3">
                       {t(grupo.etiqueta)}
                     </p>
                   )}

@@ -845,7 +845,8 @@
       "planificacion": "Planning",
       "en_curso": "In progress",
       "completado": "Completed",
-      "pausado": "Paused"
+      "pausado": "Paused",
+      "cancelado": "Cancelled"
     },
     "pasos": {
       "tarea": "Task",
@@ -976,6 +977,15 @@
         "errCamara": "Could not access the camera. Check permissions or enter the code manually.",
         "errRegistrarAuditoria": "Error recording the on-site audit.",
         "errArchivoQr": "No readable QR code was detected in the selected image."
+      },
+      "accionBitacora": {
+        "creacion": "Created",
+        "movimiento_ubicacion": "Location change",
+        "cambio_custodio": "Custodian change",
+        "cambio_estado": "Status change",
+        "auditoria_qr": "QR audit",
+        "mantenimiento": "Maintenance",
+        "edicion": "Edit"
       }
     },
     "activities": {
@@ -2033,7 +2043,8 @@
         "service": "Service and meetings",
         "requests": "Requests",
         "costs": "Costs and payments"
-      }
+      },
+      "more": "More actions"
     },
     "followUp": {
       "unset": "Not set",
@@ -11377,7 +11388,8 @@
       "estudiante": "Student",
       "habitudes": "Habitudes",
       "transporte": "Transport",
-      "tecnico": "Technical"
+      "tecnico": "Technical",
+      "seguridad": "Security"
     },
     "types": {
       "solicitud_por_decidir": "Approve letter, certificate and permit requests",
@@ -11423,7 +11435,8 @@
       "visita_hoy": "Today's visits",
       "visita_semana": "This week's visits",
       "evidencia_faltante": "Upload missing evidence",
-      "viaje_del_turno": "Shift trip"
+      "viaje_del_turno": "Shift trip",
+      "activar_dos_pasos": "Turn on two-step verification"
     },
     "whatTheyHandle": {
       "title": "What they handle",
@@ -11853,7 +11866,8 @@
       "inactiva": "Off. Your role handles sensitive information: we recommend turning it on.",
       "activar": "Turn on"
     },
-    "avisoActivar": "Turn on two-step verification to protect your account."
+    "avisoActivar": "Turn on two-step verification to protect your account.",
+    "descartarAviso": "Dismiss notice"
   },
   "materialesUnificados": {
     "titulo": "Materials",

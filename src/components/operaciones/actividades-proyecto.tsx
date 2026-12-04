@@ -10,7 +10,7 @@ import {
   Pencil,
   Plus,
   Save,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { PersonaConFoto } from "@/components/app/avatar-persona";
@@ -166,7 +166,7 @@ function Tarjeta({
           )}
           title={t(`priority.${actividad.prioridad}` as never)}
         >
-          <IconoPrioridad className="size-3.5" aria-hidden />
+          <IconoPrioridad className="size-4" aria-hidden />
           <span className="sr-only">{t(`priority.${actividad.prioridad}` as never)}</span>
         </span>
 
@@ -180,7 +180,7 @@ function Tarjeta({
             aria-label={t("activities.edit")}
             className="shrink-0"
           >
-            <Pencil className="size-3.5" />
+            <Pencil className="size-4" />
           </Button>
         )}
 
@@ -194,7 +194,7 @@ function Tarjeta({
             aria-label={t(`projectStatus.${siguiente}` as never)}
             className="shrink-0"
           >
-            <ChevronRight className="size-3.5" />
+            <ChevronRight className="size-4" />
           </Button>
         )}
       </div>
@@ -206,7 +206,7 @@ function Tarjeta({
 
         {(actividad.fecha_inicio || actividad.fecha_fin) && (
           <span className="inline-flex items-center gap-1">
-            <CalendarDays className="size-3 shrink-0" />
+            <CalendarDays className="size-4 shrink-0" />
             {fechaCorta(actividad.fecha_inicio, idioma)} — {fechaCorta(actividad.fecha_fin, idioma)}
           </span>
         )}
@@ -214,7 +214,7 @@ function Tarjeta({
 
       <div className="space-y-1">
         <span className="inline-flex items-center gap-1 text-xs text-tinta-2">
-          <ListTodo className="size-3 shrink-0" />
+          <ListTodo className="size-4 shrink-0" />
           {actividad.tareas === 0
             ? t("project.noTasks")
             : t("project.tasksDone", { done: actividad.hechas, total: actividad.tareas })}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { AlertCircle, Loader2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { AlertCircle, Loader2, MoreHorizontal, Pencil, Trash2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -93,11 +93,11 @@ export function AccionesFila({
 
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={alEditar}>
-            <Pencil className="size-3.5" />
+            <Pencil className="size-4" />
             {t("rowActions.edit")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setAbierto(true)}>
-            <Trash2 className="size-3.5" />
+            <Trash2 className="size-4" />
             {t("rowActions.delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>

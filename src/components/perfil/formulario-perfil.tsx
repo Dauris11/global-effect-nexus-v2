@@ -14,7 +14,7 @@ import {
   Loader2,
   Save,
   User,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -197,7 +197,7 @@ export function FormularioPerfil({
             </div>
           </div>
           <span className="absolute -right-1 -bottom-1 rounded-full border-2 border-card bg-marca-500 p-1.5 text-white shadow-card transition-transform group-hover:scale-110">
-            <ImagePlus className="size-3.5" />
+            <ImagePlus className="size-4" />
           </span>
         </label>
 
@@ -233,7 +233,7 @@ export function FormularioPerfil({
             htmlFor="perfil-nombre"
             className="flex items-center gap-1.5 text-xs font-medium text-tinta-2"
           >
-            <User className="size-3.5 text-marca-500" />
+            <User className="size-4 text-marca-500" />
             {t("fieldName")}
           </Label>
           <Input
@@ -253,7 +253,7 @@ export function FormularioPerfil({
             htmlFor="perfil-idioma"
             className="flex items-center gap-1.5 text-xs font-medium text-tinta-2"
           >
-            <Globe className="size-3.5 text-marca-500" />
+            <Globe className="size-4 text-marca-500" />
             {t("fieldLanguage")}
           </Label>
           <div className="relative">
@@ -281,7 +281,7 @@ export function FormularioPerfil({
             htmlFor="perfil-bio"
             className="flex items-center gap-1.5 text-xs font-medium text-tinta-2"
           >
-            <FileText className="size-3.5 text-marca-500" />
+            <FileText className="size-4 text-marca-500" />
             {t("fieldBio")}
           </Label>
           <span className="font-mono text-[11px] text-tinta-3">

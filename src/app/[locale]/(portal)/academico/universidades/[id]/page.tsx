@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookOpen, ChevronLeft, ChevronRight, GraduationCap, Users } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, GraduationCap, Users } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";

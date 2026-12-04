@@ -12,7 +12,7 @@ import {
   Power,
   Save,
   SlidersHorizontal,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import {
@@ -201,7 +201,7 @@ function MantenimientoTiposMaterial({ items }: { items: TipoMaterial[] }) {
                           className="h-8"
                           onClick={() => abrirEditar(item)}
                         >
-                          <Pencil className="size-3.5" />
+                          <Pencil className="size-4" />
                           {t("editar")}
                         </Button>
                         <Button
@@ -213,9 +213,9 @@ function MantenimientoTiposMaterial({ items }: { items: TipoMaterial[] }) {
                           onClick={() => onAlternar(item)}
                         >
                           {ocupado ? (
-                            <Loader2 className="size-3.5 animate-spin" />
+                            <Loader2 className="size-4 animate-spin" />
                           ) : (
-                            <Power className="size-3.5" />
+                            <Power className="size-4" />
                           )}
                           {item.activo ? t("desactivar") : t("activar")}
                         </Button>
@@ -410,7 +410,7 @@ function MantenimientoLugaresPasaje({ items }: { items: LugarPasaje[] }) {
                           className="h-8"
                           onClick={() => abrirEditar(item)}
                         >
-                          <Pencil className="size-3.5" />
+                          <Pencil className="size-4" />
                           {t("editar")}
                         </Button>
                         <Button
@@ -422,9 +422,9 @@ function MantenimientoLugaresPasaje({ items }: { items: LugarPasaje[] }) {
                           onClick={() => onAlternar(item)}
                         >
                           {ocupado ? (
-                            <Loader2 className="size-3.5 animate-spin" />
+                            <Loader2 className="size-4 animate-spin" />
                           ) : (
-                            <Power className="size-3.5" />
+                            <Power className="size-4" />
                           )}
                           {item.activo ? t("desactivar") : t("activar")}
                         </Button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AlertCircle, CheckCircle2, MapPinned, Save } from "lucide-react";
+import { AlertCircle, CheckCircle2, MapPinned, Save } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { MapaLaVega } from "@/components/mapa/mapa-la-vega";

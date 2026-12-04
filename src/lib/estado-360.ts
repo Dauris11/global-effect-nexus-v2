@@ -5,7 +5,7 @@ import {
   Clock,
   type LucideIcon,
   XCircle,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import type { Estado360 } from "@/server/estudiantes/historial-360";
 

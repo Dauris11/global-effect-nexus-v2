@@ -1,4 +1,4 @@
-import { Info, Pencil } from "lucide-react";
+import { Info, Pencil } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,7 @@ export function ResumenFicha({
 
   const Falta = () => (
     <span className="text-meta inline-flex items-center gap-1 rounded-full bg-marca-50 px-2 py-0.5 font-medium text-marca-700 print:border print:border-tinta print:bg-transparent print:text-tinta">
-      <Info aria-hidden className="size-3.5" />
+      <Info aria-hidden className="size-4" />
       {t("missing")}
     </span>
   );

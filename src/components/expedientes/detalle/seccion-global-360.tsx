@@ -2,7 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CalendarCheck, CalendarDays, Compass, Loader2, Pencil, Plus, Save, Search, UserCheck } from "lucide-react";
+import { AlertCircle, CalendarCheck, CalendarDays, Compass, Loader2, Pencil, Plus, Save, Search, UserCheck } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -191,7 +191,7 @@ export function SeccionGlobal360({
                                   className="h-7 gap-1 px-2 text-xs text-marca-700"
                                   onClick={() => abrirEditarMateria(periodo.id, m.materia, m.estado, m.nota)}
                                 >
-                                  <Pencil className="size-3.5" aria-hidden />
+                                  <Pencil className="size-4" aria-hidden />
                                   {ta("g360.quickEdit")}
                                 </Button>
                               )}

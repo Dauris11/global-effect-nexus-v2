@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, Loader2, Save, Trash2, X } from "lucide-react";
+import { AlertCircle, Loader2, Save, Trash2, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";

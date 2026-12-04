@@ -1,4 +1,4 @@
-import { CalendarRange, ChevronRight } from "lucide-react";
+import { CalendarRange, ChevronRight } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";

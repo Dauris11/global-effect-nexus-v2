@@ -6,7 +6,7 @@ import {
   PlayCircle,
   RotateCcw,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";

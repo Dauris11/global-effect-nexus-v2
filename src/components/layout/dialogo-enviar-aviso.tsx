@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, Send } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { usePermisos } from "@/components/layout/proveedor-permisos";

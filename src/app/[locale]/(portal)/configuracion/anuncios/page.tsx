@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -60,7 +60,7 @@ export default async function PaginaAnunciosLanding({
         secondaryActions={
           <Button asChild variant="secondary" size="sm">
             <Link href="/" target="_blank" rel="noreferrer">
-              <ExternalLink className="size-3.5" />
+              <ExternalLink className="size-4" />
               {t("openHome")}
             </Link>
           </Button>

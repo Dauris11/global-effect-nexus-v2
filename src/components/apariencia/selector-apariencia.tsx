@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Monitor, Moon, Palette, Sun } from "lucide-react";
+import { Check, Monitor, Moon, Palette, Sun } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 

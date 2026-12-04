@@ -1,6 +1,6 @@
 "use client";
 
-import { Info, ShieldAlert, X } from "lucide-react";
+import { Info, ShieldAlert, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";

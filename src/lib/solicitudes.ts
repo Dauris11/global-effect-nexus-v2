@@ -23,7 +23,7 @@ import {
   Send,
   ShieldCheck,
   XCircle,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import {
   usuarioTieneAlgunPermiso,

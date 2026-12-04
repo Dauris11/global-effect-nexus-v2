@@ -7,8 +7,6 @@ import { AppShell } from "@/components/layout/app-shell";
 import { AvisoSuplantacion } from "@/components/layout/aviso-suplantacion";
 import { requerirUsuario } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { exigeSegundoPaso } from "@/lib/segundo-paso";
-import { metodoDe } from "@/server/auth/segundo-paso";
 import { programarDespachoPush } from "@/server/push/despacho";
 import { fechaConHora } from "@/lib/fechas";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
@@ -108,12 +106,8 @@ export default async function LayoutPortal({
   // haga se va a guardar (`tecnico.impersonation_write`) en vez de bloquearse.
   const escrituraSuplantada = usuario.suplantando && (await impersonationWriteActivo());
 
-  // Verificación en dos pasos sin activar (owner, developer, contabilidad): aviso, nunca bloqueo.
-  if (!aviso && exigeSegundoPaso(usuario.rolReal) && !(await metodoDe(usuario.realId))) {
-    const t2 = await getTranslations("segundoPaso");
-
-    aviso = { texto: t2("avisoActivar"), href: "/configuracion/perfil" };
-  }
+  // La verificación en dos pasos sin activar ya no va en esta barra (se cortaba): es una prioridad del Inicio
+  // (`providers/seguridad.ts`) y un banner descartable en Mi perfil.
 
   // Push de lo urgente: lo dispara la actividad del portal (como mucho una vez por minuto, ver `despacho.ts`).
   programarDespachoPush();

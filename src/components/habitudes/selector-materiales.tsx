@@ -1,4 +1,4 @@
-import { GraduationCap, Presentation, type LucideIcon } from "lucide-react";
+import { GraduationCap, Presentation, type LucideIcon } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
@@ -28,7 +28,7 @@ export async function SelectorMateriales({ actual, secciones }: { actual: Seccio
             href={`/habitudes/materiales?ver=${s}`}
             aria-current={actual === s ? "page" : undefined}
             className={cn(
-              "text-label inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[9px] px-3 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              "text-label inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[8px] px-3 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               actual === s ? "bg-marca-500 text-white" : "text-tinta-2 hover:bg-muted hover:text-tinta",
             )}
           >

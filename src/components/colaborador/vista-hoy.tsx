@@ -16,7 +16,7 @@ import {
   Receipt,
   Sparkles,
   TrendingUp,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -157,7 +157,7 @@ export function VistaHoy({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="flex flex-col justify-between rounded-card border border-linea bg-card p-3.5 shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-tinta/60 uppercase">
+            <span className="text-xs font-semibold text-tinta/60">
               {t("pendingTasks")}
             </span>
             <ListTodo className="size-4 text-marca-500" />
@@ -169,7 +169,7 @@ export function VistaHoy({
 
         <div className="flex flex-col justify-between rounded-card border border-linea bg-card p-3.5 shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-tinta/60 uppercase">
+            <span className="text-xs font-semibold text-tinta/60">
               {t("inProgress")}
             </span>
             <Flame className="size-4 text-marca-500" />
@@ -181,7 +181,7 @@ export function VistaHoy({
 
         <div className="flex flex-col justify-between rounded-card border border-linea bg-card p-3.5 shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-tinta/60 uppercase">
+            <span className="text-xs font-semibold text-tinta/60">
               {t("hoursToday")}
             </span>
             <Clock className="size-4 text-marca-500" />
@@ -193,7 +193,7 @@ export function VistaHoy({
 
         <div className="flex flex-col justify-between rounded-card border border-linea bg-card p-3.5 shadow-card">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-tinta/60 uppercase">
+            <span className="text-xs font-semibold text-tinta/60">
               {t("expensesWaiting")}
             </span>
             <Receipt className="size-4 text-marca-500" />
@@ -207,7 +207,7 @@ export function VistaHoy({
       {/* 2. Programas Asignados a mi Rol */}
       {proyectosAsignados.length > 0 && (
         <div className="rounded-xl border border-marca-500/20 bg-marca-50 p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-marca-600 uppercase">
+          <div className="flex items-center gap-2 text-xs font-semibold text-marca-600">
             <FolderOpen className="size-4" />
             {t("assignedPrograms")}
           </div>
@@ -535,12 +535,12 @@ export function VistaHoy({
                     {/* Vencida / Fecha */}
                     {tarea.vencida && tarea.estado !== "completada" ? (
                       <span className="inline-flex items-center gap-1 rounded-md bg-status-danger/10 px-2 py-0.5 text-xs font-semibold text-status-danger-fg">
-                        <AlertCircle className="size-3" />
+                        <AlertCircle className="size-4" />
                         {t("overdue")} ({tarea.fecha_limite})
                       </span>
                     ) : tarea.fecha_limite ? (
                       <span className="inline-flex items-center gap-1 text-xs text-tinta/60">
-                        <Calendar className="size-3" />
+                        <Calendar className="size-4" />
                         {tarea.fecha_limite}
                       </span>
                     ) : null}

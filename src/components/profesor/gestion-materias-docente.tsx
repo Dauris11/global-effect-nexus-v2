@@ -13,7 +13,7 @@ import {
   Save,
   Trash2,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { AsistenciaClase360 } from "@/components/academico/asistencia-clase-360";
@@ -317,7 +317,7 @@ export function GestionMateriasDocente({
                               }))
                             }
                           >
-                            <Icono className="size-3.5" />
+                            <Icono className="size-4" />
                             {tab.label}
                           </Button>
                         );
@@ -533,9 +533,9 @@ function FormularioTareaMateria({
         </div>
         <Button type="submit" size="sm" cargando={enviando}>
           {enviando ? (
-            <Loader2 className="size-3.5 animate-spin" />
+            <Loader2 className="size-4 animate-spin" />
           ) : (
-            <Save className="size-3.5" />
+            <Save className="size-4" />
           )}
           {tProf("publishTask")}
         </Button>
@@ -608,7 +608,7 @@ function ListaPublicacionesMateria({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-medium text-marca-600 hover:underline"
                   >
-                    <ExternalLink className="size-3.5" />
+                    <ExternalLink className="size-4" />
                     {t("openFile")}
                   </a>
                 )}
@@ -634,7 +634,7 @@ function ListaPublicacionesMateria({
                     });
                   }}
                 >
-                  <Trash2 className="size-3.5" />
+                  <Trash2 className="size-4" />
                 </Button>
               </div>
             </div>
@@ -791,9 +791,9 @@ function FilaInscritoMateria({ est }: { est: InscritoEnMateria }) {
             cargando={guardando}
           >
             {guardando ? (
-              <Loader2 className="size-3 animate-spin" />
+              <Loader2 className="size-4 animate-spin" />
             ) : (
-              <Save className="size-3" />
+              <Save className="size-4" />
             )}
             {tProf("saveFinalGrade")}
           </Button>

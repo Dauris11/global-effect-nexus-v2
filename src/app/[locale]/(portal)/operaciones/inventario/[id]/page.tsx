@@ -13,7 +13,7 @@ import {
   User,
   Wrench,
   XCircle,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -118,7 +118,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
             <span>{t("volverCatalogo")}</span>
           </Link>
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <h1 className="font-mono text-2xl font-extrabold text-tinta sm:text-3xl">
+            <h1 className="text-page font-mono">
               {activo.codigo}
             </h1>
             {renderEstadoBadge(activo.estado)}
@@ -162,22 +162,22 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
 
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <p className="text-[11px] font-semibold text-tinta-3 uppercase">{t("colCategoria")}</p>
+                <p className="text-meta">{t("colCategoria")}</p>
                 <p className="text-xs font-bold text-tinta">{t(`categorias.${activo.categoria}`)}</p>
               </div>
 
               <div>
-                <p className="text-[11px] font-semibold text-tinta-3 uppercase">{t("colUbicacion")}</p>
+                <p className="text-meta">{t("colUbicacion")}</p>
                 <div className="flex items-center gap-1.5 text-xs font-bold text-tinta">
-                  <MapPin className="size-3.5 text-marca-600" />
+                  <MapPin className="size-4 text-marca-600" />
                   <span>{activo.ubicacion}</span>
                 </div>
               </div>
 
               <div>
-                <p className="text-[11px] font-semibold text-tinta-3 uppercase">{t("colCustodio")}</p>
+                <p className="text-meta">{t("colCustodio")}</p>
                 <div className="flex items-center gap-1.5 text-xs font-bold text-tinta">
-                  <User className="size-3.5 text-marca-600" />
+                  <User className="size-4 text-marca-600" />
                   <span>{activo.responsableNombre ?? t("sinCustodio")}</span>
                 </div>
                 {activo.responsableEmail && (
@@ -186,7 +186,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
               </div>
 
               <div>
-                <p className="text-[11px] font-semibold text-tinta-3 uppercase">{t("valorLibros")}</p>
+                <p className="text-meta">{t("valorLibros")}</p>
                 <p className="font-mono text-sm font-bold text-tinta">
                   {formatoMoneda(activo.valorEstimado)}
                 </p>
@@ -194,14 +194,14 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
 
               {activo.marcaModelo && (
                 <div>
-                  <p className="text-[11px] font-semibold text-tinta-3 uppercase">{tForm("marcaLabel")}</p>
+                  <p className="text-meta">{tForm("marcaLabel")}</p>
                   <p className="text-xs font-medium text-tinta">{activo.marcaModelo}</p>
                 </div>
               )}
 
               {activo.numeroSerie && (
                 <div>
-                  <p className="text-[11px] font-semibold text-tinta-3 uppercase">{tForm("serieLabel")}</p>
+                  <p className="text-meta">{tForm("serieLabel")}</p>
                   <p className="font-mono text-xs font-bold text-tinta">{activo.numeroSerie}</p>
                 </div>
               )}
@@ -241,9 +241,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
                     </div>
                     <div className="flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-1">
-                        <span className="font-bold text-tinta capitalize">
-                          {mov.accion.replace("_", " ")}
-                        </span>
+                        <span className="font-semibold text-tinta">{t(`accionBitacora.${mov.accion}`)}</span>
                         <span className="text-[11px] text-tinta-3">{formatearFecha(mov.createdAt)}</span>
                       </div>
                       <p className="text-tinta-2">{mov.notas}</p>

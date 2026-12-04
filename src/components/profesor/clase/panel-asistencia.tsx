@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AlertCircle, Save } from "lucide-react";
+import { AlertCircle, Save } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { ChatIA } from "@/components/ia/chat";

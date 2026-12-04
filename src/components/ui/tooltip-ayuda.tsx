@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Info } from "lucide-react";
+import { Info } from "@/components/ui/icon";
 
 import { cn } from "@/lib/utils";
 
@@ -105,7 +105,7 @@ export function TooltipAyuda({
           className,
         )}
       >
-        <Info className="size-3.5" aria-hidden />
+        <Info className="size-4" aria-hidden />
       </button>
       {abierto &&
         pos &&

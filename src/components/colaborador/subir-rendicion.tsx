@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Upload } from "lucide-react";
+import { Upload } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { FormularioRendicionGasto } from "@/components/colaborador/formulario-rendicion-gasto";

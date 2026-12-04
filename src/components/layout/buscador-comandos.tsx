@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CornerDownLeft, Search } from "lucide-react";
+import { CornerDownLeft, Search } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { usePermisos } from "@/components/layout/proveedor-permisos";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronLeft, Clock, UtensilsCrossed } from "lucide-react";
+import { ChevronLeft, Clock, UtensilsCrossed } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/app/status-badge";

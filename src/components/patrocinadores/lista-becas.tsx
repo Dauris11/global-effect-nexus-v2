@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { AlertCircle, Eye, GraduationCap, Link2, Link2Off, Loader2 } from "lucide-react";
+import { AlertCircle, Eye, GraduationCap, Link2, Link2Off, Loader2 } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";

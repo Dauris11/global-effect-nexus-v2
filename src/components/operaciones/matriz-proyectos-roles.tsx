@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -99,7 +99,7 @@ export function MatrizProyectosRoles({
             </CardTitle>
           </div>
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-tinta-3" />
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tinta-3" />
             <Input
               type="search"
               value={busqueda}
@@ -166,7 +166,7 @@ export function MatrizProyectosRoles({
                           )}
                         </div>
                         {guardando && (
-                          <Loader2 className="ml-1 size-3.5 animate-spin text-marca-500" />
+                          <Loader2 className="ml-1 size-4 animate-spin text-marca-500" />
                         )}
                       </div>
                     </td>
@@ -191,7 +191,7 @@ export function MatrizProyectosRoles({
                           >
                             {asignado ? (
                               <>
-                                <Check className="size-3.5" />
+                                <Check className="size-4" />
                                 <span>{t("assigned")}</span>
                               </>
                             ) : (

@@ -1,4 +1,4 @@
-import { CircleDashed, GraduationCap, Info } from "lucide-react";
+import { CircleDashed, GraduationCap, Info } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";

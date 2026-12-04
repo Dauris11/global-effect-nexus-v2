@@ -12,7 +12,7 @@ import {
   Plus,
   Save,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
@@ -146,7 +146,7 @@ export function GestionPatrocinadores({
             size="sm"
             onClick={() => setEditando("nuevo")}
           >
-            <Plus className="size-3.5" />
+            <Plus className="size-4" />
             {t("new")}
           </Button>
         </div>
@@ -268,7 +268,7 @@ function Ficha({
             aria-label={t("edit")}
             className="shrink-0"
           >
-            <Pencil className="size-3.5" />
+            <Pencil className="size-4" />
           </Button>
         )}
       </div>
@@ -279,7 +279,7 @@ function Ficha({
             href={`mailto:${fila.email}`}
             className="inline-flex min-h-8 items-center gap-1 hover:text-marca-700 hover:underline"
           >
-            <Mail className="size-3 shrink-0" />
+            <Mail className="size-4 shrink-0" />
             {fila.email}
           </a>
         )}
@@ -289,7 +289,7 @@ function Ficha({
             href={`tel:${fila.telefono}`}
             className="inline-flex min-h-8 items-center gap-1 hover:text-marca-700 hover:underline"
           >
-            <Phone className="size-3 shrink-0" />
+            <Phone className="size-4 shrink-0" />
             {fila.telefono}
           </a>
         )}
@@ -306,7 +306,7 @@ function Ficha({
           href={`/patrocinadores/${fila.id}`}
           className="text-muted-foreground inline-flex min-h-8 items-center gap-1 text-xs hover:text-marca-700 hover:underline"
         >
-          <Users className="size-3 shrink-0" />
+          <Users className="size-4 shrink-0" />
           {t("scholars", { count: fila.becados })}
         </Link>
       </div>
@@ -494,9 +494,9 @@ function Formulario({
               cargando={enviando}
             >
               {enviando ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
               ) : (
-                <Save className="size-3.5" />
+                <Save className="size-4" />
               )}
               {enviando
                 ? patrocinador

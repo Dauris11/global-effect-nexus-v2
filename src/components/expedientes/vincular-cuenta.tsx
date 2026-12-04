@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { AlertCircle, Link2, Loader2, Mail, Save, Unlink } from "lucide-react";
+import { AlertCircle, Link2, Loader2, Mail, Save, Unlink } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";

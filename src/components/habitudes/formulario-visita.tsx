@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { AlertCircle, Camera, Check, CheckCircle2, ImagePlus, Images, LocateFixed, RotateCcw, UserPlus, X } from "lucide-react";
+import { AlertCircle, Camera, Check, CheckCircle2, ImagePlus, Images, LocateFixed, RotateCcw, UserPlus, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";

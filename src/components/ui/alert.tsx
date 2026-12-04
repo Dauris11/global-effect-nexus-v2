@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { AlertCircle, Info } from "lucide-react";
+import { AlertCircle, Info } from "@/components/ui/icon";
 
 import { cn } from "@/lib/utils";
 

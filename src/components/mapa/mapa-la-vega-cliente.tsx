@@ -14,7 +14,7 @@ import {
   Minus,
   Navigation,
   Plus,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import {

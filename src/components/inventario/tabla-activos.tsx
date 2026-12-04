@@ -19,7 +19,7 @@ import {
   Trash2,
   Wrench,
   XCircle,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { GraficaAnillo, GraficaBarras } from "@/components/dashboard/graficas";
@@ -123,28 +123,28 @@ export function TablaActivos({
       case "operativo":
         return (
           <span className="inline-flex items-center gap-1 rounded-full border border-transparent bg-status-success/10 px-2 py-0.5 text-xs font-semibold text-status-success-fg">
-            <CheckCircle2 className="size-3.5" />
+            <CheckCircle2 className="size-4" />
             <span>{t("estados.operativo")}</span>
           </span>
         );
       case "mantenimiento":
         return (
           <span className="inline-flex items-center gap-1 rounded-full bg-marca-50 px-2 py-0.5 text-xs font-semibold text-marca-700">
-            <Clock className="size-3.5" />
+            <Clock className="size-4" />
             <span>{t("estados.mantenimiento")}</span>
           </span>
         );
       case "prestado":
         return (
           <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-tinta-2">
-            <Package className="size-3.5" />
+            <Package className="size-4" />
             <span>{t("estados.prestado")}</span>
           </span>
         );
       case "baja":
         return (
           <span className="inline-flex items-center gap-1 rounded-full border border-transparent bg-status-danger/10 px-2 py-0.5 text-xs font-semibold text-status-danger-fg">
-            <XCircle className="size-3.5" />
+            <XCircle className="size-4" />
             <span>{t("estados.baja")}</span>
           </span>
         );
@@ -320,7 +320,7 @@ export function TablaActivos({
                     : "bg-muted text-tinta-2 hover:text-tinta"
                 )}
               >
-                <Icono className="size-3.5" />
+                <Icono className="size-4" />
                 <span>{t(`categorias.${cat}`)}</span>
                 <span className="text-[10px] opacity-75">({cant})</span>
               </button>
@@ -333,7 +333,7 @@ export function TablaActivos({
       <div className="hidden rounded-2xl border border-linea bg-card shadow-xs md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-linea bg-muted/40 font-semibold text-tinta-2 uppercase">
+            <thead className="border-b border-linea bg-muted/40 font-semibold text-tinta-2">
               <tr>
                 <th className="py-3 pr-3 pl-4">{t("colCodigoActivo")}</th>
                 <th className="px-3 py-3">{t("colCategoria")}</th>
@@ -383,7 +383,7 @@ export function TablaActivos({
                       </td>
                       <td className="px-3 py-3">
                         <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-tinta">
-                          <IconoCat className="size-3 text-tinta-2" />
+                          <IconoCat className="size-4 text-tinta-2" />
                           <span>{t(`categorias.${activo.categoria}`)}</span>
                         </span>
                       </td>
@@ -465,13 +465,13 @@ export function TablaActivos({
 
                 <div className="mt-3 flex items-center justify-between border-t border-linea pt-2 text-xs">
                   <div>
-                    <span className="text-[10px] text-tinta-3 uppercase">{t("movilCustodio")}</span>
+                    <span className="text-[10px] text-tinta-3">{t("movilCustodio")}</span>
                     <p className="font-medium text-tinta">
                       {activo.responsableNombre ?? t("sinAsignar")}
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] text-tinta-3 uppercase">{t("movilValor")}</span>
+                    <span className="text-[10px] text-tinta-3">{t("movilValor")}</span>
                     <p className="font-mono font-bold text-tinta">
                       {formatoMoneda(activo.valorEstimado)}
                     </p>
@@ -487,9 +487,9 @@ export function TablaActivos({
                       className="inline-flex items-center gap-1 rounded-lg border border-linea px-2.5 py-1 text-xs font-medium text-tinta-2 transition-colors hover:bg-muted hover:text-tinta disabled:opacity-50"
                     >
                       {eliminandoId === activo.id ? (
-                        <Loader2 className="size-3.5 animate-spin" />
+                        <Loader2 className="size-4 animate-spin" />
                       ) : (
-                        <Trash2 className="size-3.5" />
+                        <Trash2 className="size-4" />
                       )}
                       <span>{t("eliminarTitulo")}</span>
                     </button>

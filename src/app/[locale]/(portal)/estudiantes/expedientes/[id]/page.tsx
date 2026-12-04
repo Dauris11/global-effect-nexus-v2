@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronLeft, FileQuestion } from "lucide-react";
+import { ChevronLeft, FileQuestion } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -215,6 +215,7 @@ export default async function PaginaExpediente({
           </Link>
         </Button>
 
+        <div className="flex items-center gap-2">
         <MenuExportar
           documentos={[
             { tipo: "ficha", etiqueta: te("docs.ficha"), params: { id: expediente.id } },
@@ -228,6 +229,7 @@ export default async function PaginaExpediente({
             id={expediente.id}
             textos={{
               delete: t("rowActions.delete"),
+              more: t("rowActions.more"),
               confirmDelete: t("rowActions.confirmDelete"),
               deleting: t("rowActions.deleting"),
               cancel: t("form.cancel"),
@@ -245,6 +247,7 @@ export default async function PaginaExpediente({
             }}
           />
         )}
+        </div>
       </div>
 
       <PortadaExpediente

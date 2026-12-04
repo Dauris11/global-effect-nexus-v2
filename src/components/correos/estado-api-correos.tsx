@@ -9,7 +9,7 @@ import {
   Send,
   ShieldCheck,
   TriangleAlert,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -104,7 +104,7 @@ export function EstadoApiCorreos({ datos }: { datos: DatosEstadoApi }) {
               onClick={consultarAhora}
               cargando={consultando}
             >
-              <RefreshCw className={cn("size-3.5", consultando && "animate-spin")} aria-hidden />
+              <RefreshCw className={cn("size-4", consultando && "animate-spin")} aria-hidden />
               {t("checkNow")}
             </Button>
             {datos.resumenCola.pendientes > 0 && (
@@ -115,7 +115,7 @@ export function EstadoApiCorreos({ datos }: { datos: DatosEstadoApi }) {
                 onClick={vaciarCola}
                 cargando={procesandoCola}
               >
-                <Send className="size-3.5" aria-hidden />
+                <Send className="size-4" aria-hidden />
                 {t("flushQueue")}
               </Button>
             )}
@@ -244,7 +244,7 @@ export function EstadoApiCorreos({ datos }: { datos: DatosEstadoApi }) {
                         disabled={reintentandoId}
                         onClick={() => reintentar(f.id)}
                       >
-                        <RefreshCw className="size-3.5" aria-hidden />
+                        <RefreshCw className="size-4" aria-hidden />
                         {t("retrySend")}
                       </Button>
                     </div>

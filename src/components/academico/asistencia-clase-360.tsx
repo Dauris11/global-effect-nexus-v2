@@ -15,7 +15,7 @@ import {
   UserCheck,
   UserX,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -101,7 +101,7 @@ export function AsistenciaClase360({
 
         {puedeProgramar && formulario === null && (
           <Button type="button" variant="ghost" size="sm" onClick={() => setFormulario("nueva")}>
-            <CalendarPlus className="size-3.5" />
+            <CalendarPlus className="size-4" />
             {t("scheduleSession")}
           </Button>
         )}
@@ -165,7 +165,7 @@ export function AsistenciaClase360({
                       aria-label={t("editSession")}
                       onClick={() => setFormulario(sesion)}
                     >
-                      <Pencil className="size-3.5" />
+                      <Pencil className="size-4" />
                     </Button>
                     <Button
                       type="button"
@@ -176,7 +176,7 @@ export function AsistenciaClase360({
                       cargando={borrando}
                       onClick={() => borrar(sesion.id)}
                     >
-                      <Trash2 className="size-3.5" />
+                      <Trash2 className="size-4" />
                     </Button>
                   </div>
                 )}
@@ -252,7 +252,7 @@ function ListaAsistencia({
         cargando={enviando}
         onClick={() => marcar(undefined, true)}
       >
-        {enviando ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
+        {enviando ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
         {t("markAllPresent")}
       </Button>
 
@@ -387,11 +387,11 @@ function FormularioSesion({
 
       <div className="flex items-center gap-2">
         <Button type="submit" size="sm" cargando={enviando}>
-          {enviando ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+          {enviando ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
           {t("saveSession")}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={alTerminar}>
-          <X className="size-3.5" />
+          <X className="size-4" />
           {t("closeSession")}
         </Button>
       </div>

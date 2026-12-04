@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Camera, CheckCircle2, Loader2, PencilLine, Plus, Save, Trash2, X } from "lucide-react";
+import { AlertCircle, Camera, CheckCircle2, Loader2, PencilLine, Plus, Save, Trash2, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { reducirImagen } from "@/components/expedientes/record-liceo/reducir-imagen";

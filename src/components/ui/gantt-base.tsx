@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { AlertCircle, ExternalLink, GitBranch, X } from "lucide-react";
+import { AlertCircle, ExternalLink, GitBranch, X } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -282,7 +282,7 @@ export function GanttBase({
         <div className="space-y-6">
           {visibles.map((seccion) => (
             <section key={seccion.clave} className="space-y-2">
-              <h3 className="texto-meta font-medium uppercase">{seccion.titulo}</h3>
+              <h3 className="texto-meta font-medium">{seccion.titulo}</h3>
               <ul className="space-y-2">
                 {seccion.barras.map((barra) => {
                   const f = fechasDe(barra);
@@ -327,7 +327,7 @@ export function GanttBase({
                 return (
                   <li key={estado} className={cn("flex items-center gap-1.5 font-medium", v.texto)}>
                     <span aria-hidden className={cn("size-2 shrink-0 rounded-full", v.solido)} />
-                    <Icono className="size-3.5 shrink-0" aria-hidden />
+                    <Icono className="size-4 shrink-0" aria-hidden />
                     {textoEstado(estado)}
                   </li>
                 );
@@ -344,7 +344,7 @@ export function GanttBase({
 
                 return (
                   <li key={prioridad} className={cn("flex items-center gap-1.5 font-medium", v.texto)}>
-                    <Icono className="size-3.5 shrink-0" aria-hidden />
+                    <Icono className="size-4 shrink-0" aria-hidden />
                     {textoPrioridad(prioridad)}
                   </li>
                 );
@@ -377,7 +377,7 @@ export function GanttBase({
                           v.texto,
                         )}
                       >
-                        <Icono className="size-3" aria-hidden />
+                        <Icono className="size-4" aria-hidden />
                         {textoPrioridad(elegida.prioridad)}
                       </span>
                     );
@@ -419,7 +419,7 @@ export function GanttBase({
             {elegida.dependenciasIds && elegida.dependenciasIds.length > 0 && (
               <div className="col-span-2 sm:col-span-4">
                 <dt className="texto-meta flex items-center gap-1.5">
-                  <GitBranch className="size-3.5 text-marca-600" aria-hidden />
+                  <GitBranch className="size-4 text-marca-600" aria-hidden />
                   {t("dependsOn")}
                 </dt>
                 <dd className="mt-1.5 flex flex-wrap gap-1.5">
@@ -437,7 +437,7 @@ export function GanttBase({
                         }}
                         className="inline-flex items-center gap-1.5 rounded-full bg-marca-500/15 px-2.5 py-1 text-xs font-medium text-marca-700 transition-colors hover:bg-marca-500/25"
                       >
-                        <GitBranch className="size-3" aria-hidden />
+                        <GitBranch className="size-4" aria-hidden />
                         <span>{predecesora.titulo}</span>
                       </button>
                     );

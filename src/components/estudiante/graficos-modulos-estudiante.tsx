@@ -5,7 +5,7 @@ import {
   BookOpen,
   ClipboardCheck,
   GraduationCap,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Card, CardContent, CardTitle } from "@/components/ui/card";

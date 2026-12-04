@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { AlertCircle, Info, Send, Sparkles } from "lucide-react";
+import { AlertCircle, Info, Send, Sparkles } from "@/components/ui/icon";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { BotonLeer, BotonMicrofono, InterruptorModoVoz, type TextosVoz } from "@/components/ia/controles-voz";

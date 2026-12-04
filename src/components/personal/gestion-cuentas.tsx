@@ -14,7 +14,7 @@ import {
   UserPlus,
   Users,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { RolBadge } from "@/components/app/rol-badge";
@@ -171,7 +171,7 @@ export function FilaCuenta({
                     </option>
                   ))}
                 </select>
-                {cambiando && <Loader2 className="size-3.5 animate-spin" />}
+                {cambiando && <Loader2 className="size-4 animate-spin" />}
               </form>
             )}
 
@@ -267,7 +267,7 @@ export function AccionesFilaPersonal({
           aria-label={t("edit")}
           onClick={() => setSheetEditar(true)}
         >
-          <Pencil className="size-3.5" aria-hidden />
+          <Pencil className="size-4" aria-hidden />
         </Button>
 
         {!esYo && rolEditable && (
@@ -280,9 +280,9 @@ export function AccionesFilaPersonal({
             onClick={() => setDialogEstado(true)}
           >
             {persona.activo ? (
-              <UserMinus className="size-3.5" aria-hidden />
+              <UserMinus className="size-4" aria-hidden />
             ) : (
-              <UserPlus className="size-3.5" aria-hidden />
+              <UserPlus className="size-4" aria-hidden />
             )}
           </Button>
         )}
@@ -301,7 +301,7 @@ export function AccionesFilaPersonal({
                 setDialogReinicio(true);
               }}
             >
-              <KeyRound className="size-3.5" aria-hidden />
+              <KeyRound className="size-4" aria-hidden />
             </Button>
           </>
         )}
@@ -316,7 +316,7 @@ export function AccionesFilaPersonal({
             className="text-tinta-2 hover:text-status-danger-fg"
             onClick={() => setDialogEliminar(true)}
           >
-            <Trash2 className="size-3.5" aria-hidden />
+            <Trash2 className="size-4" aria-hidden />
           </Button>
         )}
       </div>
@@ -410,7 +410,7 @@ export function AccionesFilaPersonal({
                       );
                     }}
                   >
-                    {copiada ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                    {copiada ? <Check className="size-4" /> : <Copy className="size-4" />}
                     {copiada ? t("copied") : t("copy")}
                   </Button>
                 </div>
@@ -811,7 +811,7 @@ function Contrasena({
             );
           }}
         >
-          {copiada ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+          {copiada ? <Check className="size-4" /> : <Copy className="size-4" />}
           {copiada ? t("copied") : t("copy")}
         </Button>
       </div>
@@ -865,9 +865,9 @@ export function BotonEnviarRecuperacion({
         aria-label={t("sendRecovery")}
       >
         {enviando ? (
-          <Loader2 className="size-3.5 animate-spin" />
+          <Loader2 className="size-4 animate-spin" />
         ) : (
-          <Mail className="size-3.5" aria-hidden />
+          <Mail className="size-4" aria-hidden />
         )}
         {!soloIcono && t("sendRecovery")}
       </Button>

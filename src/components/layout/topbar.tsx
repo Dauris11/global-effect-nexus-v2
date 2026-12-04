@@ -11,7 +11,7 @@ import {
   Search,
   Settings,
   User,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { BuscadorComandos } from "@/components/layout/buscador-comandos";

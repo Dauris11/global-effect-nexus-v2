@@ -18,7 +18,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -343,7 +343,7 @@ export function ConsolaConsumoIA({
         <Card className="border-linea bg-card">
           <CardContent className="space-y-3 pt-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold tracking-wider text-tinta-3 uppercase">
+              <p className="text-[11px] font-semibold text-tinta-3">
                 {tc("kpis.monthlyBudget")}
               </p>
               <DollarSign className="size-4 text-marca-700" aria-hidden />
@@ -366,7 +366,7 @@ export function ConsolaConsumoIA({
         <Card className="border-linea bg-card">
           <CardContent className="space-y-2 pt-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold tracking-wider text-tinta-3 uppercase">
+              <p className="text-[11px] font-semibold text-tinta-3">
                 {tc("kpis.periodRequests")}
               </p>
               <Activity className="size-4 text-marca-700" aria-hidden />
@@ -385,7 +385,7 @@ export function ConsolaConsumoIA({
         <Card className="border-linea bg-card">
           <CardContent className="space-y-2 pt-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold tracking-wider text-tinta-3 uppercase">
+              <p className="text-[11px] font-semibold text-tinta-3">
                 {tc("kpis.periodTokens")}
               </p>
               <Cpu className="size-4 text-marca-700" aria-hidden />
@@ -412,7 +412,7 @@ export function ConsolaConsumoIA({
         <Card className="border-linea bg-card">
           <CardContent className="space-y-2 pt-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold tracking-wider text-tinta-3 uppercase">
+              <p className="text-[11px] font-semibold text-tinta-3">
                 {tc("kpis.periodCost")}
               </p>
               <Coins className="size-4 text-marca-700" aria-hidden />
@@ -508,9 +508,9 @@ export function ConsolaConsumoIA({
                 <span className="texto-meta">{tc("chainLabel")}</span>
                 <span className="inline-flex items-center gap-1 font-semibold">
                   {cadena.ok ? (
-                    <ShieldCheck className="size-3.5 text-marca-700" aria-hidden />
+                    <ShieldCheck className="size-4 text-marca-700" aria-hidden />
                   ) : (
-                    <ShieldAlert className="size-3.5 text-status-danger-fg" aria-hidden />
+                    <ShieldAlert className="size-4 text-status-danger-fg" aria-hidden />
                   )}
                   {cadena.ok ? t("actions.chainOk", { n: cadena.filas }) : t("actions.chainBroken")}
                 </span>
@@ -562,7 +562,7 @@ export function ConsolaConsumoIA({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[780px] text-sm">
                 <thead>
-                  <tr className="border-b border-linea text-left text-[11px] font-semibold tracking-wider text-tinta-3 uppercase">
+                  <tr className="border-b border-linea text-left text-[11px] font-semibold text-tinta-3">
                     <th className="py-2.5 pr-3">{tc("col.date")}</th>
                     <th className="py-2.5 pr-3">{tc("col.operation")}</th>
                     <th className="py-2.5 pr-3">{tc("col.user")}</th>
@@ -578,7 +578,7 @@ export function ConsolaConsumoIA({
                     <tr key={row.id} className="hover:bg-muted/30">
                       <td className="py-2.5 pr-3 text-xs text-tinta-2 tabular-nums">
                         <span className="inline-flex items-center gap-1.5">
-                          <Clock className="size-3.5 text-tinta-3" aria-hidden />
+                          <Clock className="size-4 text-tinta-3" aria-hidden />
                           {row.fechaHora}
                         </span>
                       </td>

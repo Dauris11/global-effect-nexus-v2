@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Camera } from "lucide-react";
+import { Camera } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

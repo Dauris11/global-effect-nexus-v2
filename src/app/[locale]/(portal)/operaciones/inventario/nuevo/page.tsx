@@ -1,4 +1,4 @@
-import { ChevronLeft, PackagePlus } from "lucide-react";
+import { ChevronLeft, PackagePlus } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

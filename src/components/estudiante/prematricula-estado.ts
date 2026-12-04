@@ -4,7 +4,7 @@ import {
   CircleSlash,
   RotateCcw,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 /**
  * Cómo se pinta el estado de una inscripción (`inscripcion.estado`), en un solo

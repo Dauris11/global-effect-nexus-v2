@@ -7,7 +7,7 @@ import {
   Mail,
   PencilLine,
   Phone,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import { FotoEstudiante } from "@/components/expedientes/foto-estudiante";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -170,7 +170,7 @@ export function PrevisualizarExpediente({
                 <span className="truncate text-sm font-bold group-hover:underline">
                   {fila.nombre}
                 </span>
-                <Eye className="text-muted-foreground size-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
+                <Eye className="text-muted-foreground size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
               </span>
 
               <span className="text-muted-foreground block truncate text-xs">
@@ -267,8 +267,8 @@ function Campo({
   // sola columna, y ocupar dos en una rejilla de una no significa nada.
   return (
     <div className={cn("min-w-0 space-y-1", ancho && "sm:col-span-2")}>
-      <dt className="text-muted-foreground flex items-center gap-1.5 text-[10px] font-medium tracking-wide uppercase">
-        {Icono && <Icono className="size-3 shrink-0" />}
+      <dt className="text-muted-foreground flex items-center gap-1.5 text-[10px] font-medium">
+        {Icono && <Icono className="size-4 shrink-0" />}
         {etiqueta}
       </dt>
       {/* `break-words` y no `truncate`: aquí se viene a leer el dato. Un correo

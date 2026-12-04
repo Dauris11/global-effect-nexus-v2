@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { CalendarPlus, MapPin, Pencil, Save, School, Trash2 } from "lucide-react";
+import { CalendarPlus, MapPin, Pencil, Save, School, Trash2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
@@ -73,7 +73,7 @@ export function MiHorario({
                         {b.hora_inicio}–{b.hora_fin}
                       </span>
                       <span className="text-meta flex min-w-0 flex-1 items-center gap-1">
-                        <MapPin aria-hidden className="size-3.5 shrink-0" />
+                        <MapPin aria-hidden className="size-4 shrink-0" />
                         <span className="truncate">{b.liceo_nombre}</span>
                       </span>
                       <Button

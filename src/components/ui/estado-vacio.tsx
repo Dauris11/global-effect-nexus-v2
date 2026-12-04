@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "@/components/ui/icon";
 
 import { VACIO } from "@/lib/paleta";
 import { cn } from "@/lib/utils";
@@ -26,7 +26,7 @@ export function EstadoVacio({
     // debe aparecer de golpe como si algo hubiera fallado.
     <div className={cn(VACIO.contenedor, "animate-entrada", className)}>
       <span className={cn(VACIO.icono, "animate-escala-entrada [animation-delay:80ms]")}>
-        <Icono className="size-7" />
+        <Icono className="size-5" />
       </span>
       <p className={VACIO.titulo}>{titulo}</p>
       {accion && <div className="mt-5 flex justify-center">{accion}</div>}

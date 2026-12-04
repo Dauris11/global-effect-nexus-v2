@@ -18,7 +18,7 @@ import {
   UserPlus,
   Wallet,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import type { Rol } from "@/lib/rbac";
 

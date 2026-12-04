@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
+import { AlertCircle } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { CLASE_SELECT } from "@/components/universidades/formularios";
@@ -117,7 +117,7 @@ export function CamposPaso({
               {control(campo)}
               {errores.includes(campo) && (
                 <p id={`rec-${campo}-error`} className="text-meta flex items-center gap-1 text-status-danger">
-                  <AlertCircle aria-hidden className="size-3.5" />
+                  <AlertCircle aria-hidden className="size-4" />
                   {t("fieldRequired")}
                 </p>
               )}

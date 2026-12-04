@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Zap } from "lucide-react";
+import { Zap } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { CajonAccionesRapidas } from "@/components/layout/cajon-acciones-rapidas";

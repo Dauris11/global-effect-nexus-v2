@@ -17,7 +17,7 @@ import {
   ShoppingCart,
   UserPlus,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 

@@ -12,7 +12,7 @@ import {
   Sparkles,
   Trash2,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
@@ -192,7 +192,7 @@ function Fila({
           />
 
           <Button type="button" variant="ghost" size="sm" onClick={alAbrir}>
-            <Pencil className="size-3.5" />
+            <Pencil className="size-4" />
             {abierto ? t("cancel") : t("save")}
           </Button>
 
@@ -447,9 +447,9 @@ function BotonAccion({
           className={destructivo ? "text-destructive hover:text-destructive" : ""}
         >
           {enviando ? (
-            <Loader2 className="size-3.5 animate-spin" />
+            <Loader2 className="size-4 animate-spin" />
           ) : (
-            <Icono className="size-3.5" />
+            <Icono className="size-4" />
           )}
           {!soloIcono && etiqueta}
         </Button>

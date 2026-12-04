@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search } from "@/components/ui/icon";
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";

@@ -9,7 +9,7 @@ import {
   Search,
   Users,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";

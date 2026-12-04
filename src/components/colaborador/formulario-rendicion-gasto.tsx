@@ -15,7 +15,7 @@ import {
   Search,
   Upload,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -309,7 +309,7 @@ export function FormularioRendicionGasto({
 
             {ocrCompletado && (
               <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-status-success/10 px-3 py-1 text-xs font-semibold text-status-success-fg">
-                <CheckCircle2 className="size-3.5" />
+                <CheckCircle2 className="size-4" />
                 {t("ocrAutoExtracted")}
               </div>
             )}

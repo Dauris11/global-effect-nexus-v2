@@ -12,7 +12,7 @@ import {
   Plus,
   User,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { visualDeInscripcion } from "@/components/estudiante/prematricula-estado";
@@ -267,7 +267,7 @@ function BotonMatricula({ id, elegida }: { id: string; elegida: boolean }) {
 
       {fallo && (
         <p role="alert" className="flex items-start gap-1.5 text-xs font-medium text-tinta">
-          <AlertCircle className="mt-px size-3.5 shrink-0" aria-hidden />
+          <AlertCircle className="mt-px size-4 shrink-0" aria-hidden />
           {estado.estado === "cerrada"
             ? t("subjectsPage.enrol.errClosed")
             : estado.estado === "repetida"

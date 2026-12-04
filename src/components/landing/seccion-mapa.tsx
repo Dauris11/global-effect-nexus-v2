@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { Clock, Mail, MapPin, Navigation } from "lucide-react";
+import { Clock, Mail, MapPin, Navigation } from "@/components/ui/icon";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ENTIDAD, type Idioma } from "@content/entidad";

@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarRange, GanttChartSquare, type LucideIcon } from "lucide-react";
+import { CalendarClock, CalendarRange, GanttChartSquare, type LucideIcon } from "@/components/ui/icon";
 
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,7 @@ export function SelectorVistaTiempo({ actual, etiquetas }: { actual: VistaLineaT
           href={href}
           aria-current={actual === valor ? "page" : undefined}
           className={cn(
-            "text-label inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[9px] px-3 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+            "text-label inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[8px] px-3 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
             actual === valor ? "bg-marca-500 text-white" : "text-tinta-2 hover:bg-muted hover:text-tinta",
           )}
         >

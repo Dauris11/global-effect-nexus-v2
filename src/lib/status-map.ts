@@ -18,7 +18,7 @@ import {
   TriangleAlert,
   XCircle,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 export type TokenEstado = "success" | "warning" | "danger" | "info" | "progress" | "done" | "neutral";
 

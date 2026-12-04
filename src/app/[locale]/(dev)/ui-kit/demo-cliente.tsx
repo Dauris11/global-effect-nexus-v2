@@ -1,6 +1,6 @@
 "use client";
 
-import { Inbox, Plus, Save } from "lucide-react";
+import { Inbox, Plus, Save } from "@/components/ui/icon";
 import { useState } from "react";
 
 import { ActionTile } from "@/components/app/action-tile";

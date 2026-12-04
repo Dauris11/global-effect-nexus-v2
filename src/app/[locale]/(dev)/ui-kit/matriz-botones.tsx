@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, MoreHorizontal, Plus } from "lucide-react";
+import { Check, MoreHorizontal, Plus } from "@/components/ui/icon";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

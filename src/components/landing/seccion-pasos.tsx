@@ -1,4 +1,4 @@
-import { KeyRound, LayoutDashboard, MailOpen, type LucideIcon } from "lucide-react";
+import { KeyRound, LayoutDashboard, MailOpen, type LucideIcon } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { CabeceraPregunta, CONTENEDOR, SECCION } from "@/components/landing/piezas";

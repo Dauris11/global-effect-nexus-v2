@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Download, GraduationCap, PackagePlus, Users, Wallet } from "lucide-react";
+import { Download, GraduationCap, PackagePlus, Users, Wallet } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

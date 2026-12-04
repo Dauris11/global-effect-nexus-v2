@@ -1,5 +1,5 @@
 import { LogoUniversidad } from "@/components/universidades/logo-universidad";
-import { Eye, PencilLine, TriangleAlert, UserCheck, UserX } from "lucide-react";
+import { Eye, PencilLine, TriangleAlert, UserCheck, UserX } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { FotoEstudiante } from "@/components/expedientes/foto-estudiante";
@@ -155,7 +155,7 @@ function Indice({ indice, umbral }: { indice: number | null; umbral: number }) {
         enRiesgo && "text-status-danger-fg",
       )}
     >
-      {enRiesgo && <TriangleAlert aria-hidden className="size-3.5" />}
+      {enRiesgo && <TriangleAlert aria-hidden className="size-4" />}
       {indice.toFixed(2)}
     </span>
   );
@@ -193,7 +193,7 @@ function Secundaria({ valor, minimo, etiqueta }: { valor: number | null; minimo:
 
   return (
     <span className={cn("texto-meta flex items-center justify-end gap-1 tabular-nums", bajo && "font-semibold text-status-danger-fg")}>
-      {bajo && <TriangleAlert aria-hidden className="size-3" />}
+      {bajo && <TriangleAlert aria-hidden className="size-4" />}
       {etiqueta} {valor.toFixed(2)}
     </span>
   );

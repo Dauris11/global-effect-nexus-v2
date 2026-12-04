@@ -44,7 +44,7 @@ import {
   Users,
   Utensils,
   Wallet,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import {
   GRUPOS_CONTABLES,

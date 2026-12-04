@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HandCoins } from "lucide-react";
+import { HandCoins } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";

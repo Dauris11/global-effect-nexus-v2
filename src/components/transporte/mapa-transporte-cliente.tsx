@@ -16,7 +16,7 @@ import {
   Minimize2,
   Navigation,
   Radio,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -645,7 +645,7 @@ export function MapaTransporteCliente({
                   }
                 }}
               >
-                <Bus className="size-3.5" />
+                <Bus className="size-4" />
                 {seguirGuagua ? t("timob.followingBus") : t("timob.followBus")}
               </Button>
 
@@ -674,7 +674,7 @@ export function MapaTransporteCliente({
               type="button"
               onClick={() => enfocarParada("all")}
               className={cn(
-                "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+                "inline-flex h-[30px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors",
                 filtroActivo === "all"
                   ? "border-tinta bg-tinta text-background"
                   : "border-linea bg-muted/40 text-tinta-2 hover:border-marca-500 hover:text-marca-600",
@@ -698,13 +698,13 @@ export function MapaTransporteCliente({
                   type="button"
                   onClick={() => enfocarParada(parada.id)}
                   className={cn(
-                    "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+                    "inline-flex h-[30px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors",
                     activo
                       ? "border-marca-600 bg-marca-500 text-white"
                       : "border-linea bg-card text-tinta hover:border-marca-500 hover:bg-marca-50/60",
                   )}
                 >
-                  <Icono className="size-3.5" />
+                  <Icono className="size-4" />
                   <span>{info.etiquetaCorta}</span>
                 </button>
               );
@@ -729,7 +729,7 @@ export function MapaTransporteCliente({
             <Card className="pointer-events-auto border-linea/70 bg-card/95 p-3 shadow-elevada backdrop-blur-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 text-xs font-bold text-tinta">
-                  <Bus className="size-3.5 text-marca-500" />
+                  <Bus className="size-4 text-marca-500" />
                   {viaje?.horario_nombre ?? t("timob.unitCode")}
                 </span>
                 <Badge
@@ -746,7 +746,7 @@ export function MapaTransporteCliente({
               <div className="mt-2 space-y-1 text-xs text-tinta-2">
                 <p className="flex items-center justify-between gap-3">
                   <span className="flex items-center gap-1">
-                    <Clock className="size-3 shrink-0" />
+                    <Clock className="size-4 shrink-0" />
                     {t("departure")}: {viaje?.hora_salida ?? "06:00"}
                   </span>
                   <span className="font-semibold text-marca-700">
@@ -756,7 +756,7 @@ export function MapaTransporteCliente({
 
                 {nombreProximaParada && (
                   <p className="flex items-center gap-1 text-tinta">
-                    <MapPin className="size-3 shrink-0 text-marca-600" />
+                    <MapPin className="size-4 shrink-0 text-marca-600" />
                     <span className="truncate">
                       {t("approaching")}:{" "}
                       <strong>{nombreProximaParada}</strong> (
@@ -782,7 +782,7 @@ export function MapaTransporteCliente({
                 : "border-linea bg-card/95 text-marca-700 hover:border-marca-500 hover:bg-marca-50",
             )}
           >
-            <LocateFixed className="size-3.5" />
+            <LocateFixed className="size-4" />
             <span>
               {estadoGpsUsuario === "buscando"
                 ? t("timob.locating")
@@ -814,12 +814,12 @@ export function MapaTransporteCliente({
           >
             {ampliado ? (
               <>
-                <Minimize2 className="size-3.5" />
+                <Minimize2 className="size-4" />
                 {t("timob.collapseMap")}
               </>
             ) : (
               <>
-                <Maximize2 className="size-3.5" />
+                <Maximize2 className="size-4" />
                 {t("timob.expandMap")}
               </>
             )}
@@ -876,7 +876,7 @@ export function MapaTransporteCliente({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="inline-flex items-center gap-1 rounded-full bg-marca-50 px-2 py-0.5 text-[10px] font-bold text-marca-700">
-                      <Icono className="size-3" />
+                      <Icono className="size-4" />
                       {info.sigla}
                     </span>
 
@@ -888,7 +888,7 @@ export function MapaTransporteCliente({
                           : "bg-marca-500/15 text-marca-700",
                       )}
                     >
-                      <Clock className="size-3" />
+                      <Clock className="size-4" />
                       {eta?.enParada
                         ? t("timob.atStopNow")
                         : t("timob.etaMinutes", {

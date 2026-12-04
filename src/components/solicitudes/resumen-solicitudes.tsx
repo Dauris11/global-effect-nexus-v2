@@ -1,4 +1,4 @@
-import { ChevronRight, Inbox } from "lucide-react";
+import { ChevronRight, Inbox } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";

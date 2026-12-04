@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronLeft, FileQuestion, HandCoins, Mail, Phone, Users } from "lucide-react";
+import { ChevronLeft, FileQuestion, HandCoins, Mail, Phone, Users } from "@/components/ui/icon";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { InsigniaCarta } from "@/components/expedientes/detalle/insignia-carta";

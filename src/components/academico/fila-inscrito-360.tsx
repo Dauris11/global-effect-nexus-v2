@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Calculator, Loader2, Save, UserCheck } from "lucide-react";
+import { Calculator, Loader2, Save, UserCheck } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -164,9 +164,9 @@ export function FilaInscrito({
             aria-label={t("saveGrade")}
           >
             {enviando ? (
-              <Loader2 className="size-3.5 animate-spin" />
+              <Loader2 className="size-4 animate-spin" />
             ) : (
-              <Save className="size-3.5" />
+              <Save className="size-4" />
             )}
           </Button>
         </form>

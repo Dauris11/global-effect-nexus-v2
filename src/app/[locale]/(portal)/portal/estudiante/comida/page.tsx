@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Clock, UtensilsCrossed } from "lucide-react";
+import { Clock, UtensilsCrossed } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";

@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "@/components/ui/icon";
 
 import { cn } from "@/lib/utils";
 
@@ -15,8 +15,8 @@ export function EmptyState(props: Base & ({ action: React.ReactNode; readOnly?: 
 
   return (
     <div className={cn("flex flex-col items-center rounded-card border border-linea bg-card px-6 py-12 text-center", className)}>
-      <span className="flex size-14 items-center justify-center rounded-full bg-muted text-tinta-2">
-        <Icono aria-hidden className="size-7" />
+      <span className="flex size-10 items-center justify-center rounded-full bg-muted text-tinta-2">
+        <Icono aria-hidden className="size-5" />
       </span>
       <p className="text-section mt-4">{title}</p>
       {description && <p className="text-meta mt-1 max-w-md">{description}</p>}

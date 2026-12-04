@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Building2, MapPinned, Pencil, Plus, Power, UserPlus, X } from "lucide-react";
+import { Building2, MapPinned, Pencil, Plus, Power, UserPlus, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";

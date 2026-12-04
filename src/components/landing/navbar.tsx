@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Bus, Languages, Utensils } from "lucide-react";
+import { Bus, Languages, Utensils } from "@/components/ui/icon";
 import { useLocale } from "next-intl";
 
 import { CONTENEDOR } from "@/components/landing/piezas";

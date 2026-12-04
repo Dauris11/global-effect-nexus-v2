@@ -6,7 +6,7 @@ import {
   FileText,
   Megaphone,
   Paperclip,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import { BotonBuzonMoodle } from "@/components/estudiante/boton-buzon-moodle";
 import { Badge } from "@/components/ui/badge";

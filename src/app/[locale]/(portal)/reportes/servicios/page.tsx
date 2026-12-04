@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarCheck, HeartHandshake, Mail, Users } from "lucide-react";
+import { CalendarCheck, HeartHandshake, Mail, Users } from "@/components/ui/icon";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 

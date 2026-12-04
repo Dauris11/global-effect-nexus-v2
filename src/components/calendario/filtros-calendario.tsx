@@ -1,6 +1,6 @@
 "use client";
 
-import { Filter, X } from "lucide-react";
+import { Filter, X } from "@/components/ui/icon";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,7 @@ export function FiltroPuesto({
         aria-label={nombre}
         className="-mr-1 flex size-6 items-center justify-center rounded-full transition-colors outline-none hover:bg-marca-500/25 focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <X className="size-3" />
+        <X className="size-4" />
       </button>
     </Badge>
   );

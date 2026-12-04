@@ -15,7 +15,7 @@ import {
   Trash2,
   X,
   Zap,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 
@@ -734,7 +734,7 @@ export function WidgetFlotanteIA({
                       {t("historialTitulo", { n: conversaciones.length })}
                     </p>
                     <Button type="button" variant="outline" size="sm" onClick={handleNuevoChat}>
-                      <MessageSquarePlus className="size-3.5" />
+                      <MessageSquarePlus className="size-4" />
                       {t("nuevoChat")}
                     </Button>
                   </div>
@@ -778,7 +778,7 @@ export function WidgetFlotanteIA({
                               aria-label={t("eliminarChat")}
                               title={t("eliminarChat")}
                             >
-                              <Trash2 className="text-tinta-3 size-3.5" />
+                              <Trash2 className="text-tinta-3 size-4" />
                             </Button>
                           </li>
                         );

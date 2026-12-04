@@ -27,7 +27,7 @@ export function EncabezadoPagina({
 }) {
   return (
     <div className="space-y-4">
-      <MigasDeDetalle />
+      <MigasDeDetalle actual={titulo} />
       <header
         className={cn(
           "flex flex-col gap-4 md:flex-row md:items-end md:justify-between",

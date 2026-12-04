@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, RotateCcw, Save } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, RotateCcw, Save } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -88,7 +88,7 @@ export function FormularioParametros({
                           size="sm"
                           onClick={() => setValores((v) => ({ ...v, [campo.clave]: campo.porDefecto }))}
                         >
-                          <RotateCcw className="size-3.5" />
+                          <RotateCcw className="size-4" />
                           {t("restore")}
                         </Button>
                       )}

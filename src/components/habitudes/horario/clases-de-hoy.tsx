@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { AlertCircle, Camera, Clock, ImagePlus, LocateFixed, MapPin, X } from "lucide-react";
+import { AlertCircle, Camera, Clock, ImagePlus, LocateFixed, MapPin, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";

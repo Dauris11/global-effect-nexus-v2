@@ -10,7 +10,7 @@ import {
   Pencil,
   Receipt,
   Sparkles,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { AlertCircle, CheckCircle2, Clock, Loader2, Utensils, UtensilsCrossed } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, Loader2, Utensils, UtensilsCrossed } from "@/components/ui/icon";
 
 import { Button } from "@/components/ui/button";
 import type { FaseComedor } from "@/lib/comedor";

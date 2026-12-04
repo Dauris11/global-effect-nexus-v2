@@ -1,4 +1,4 @@
-import { CalendarCheck, ChevronDown, Clock, MapPin } from "lucide-react";
+import { CalendarCheck, ChevronDown, Clock, MapPin } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -35,11 +35,11 @@ export async function TarjetaProfesorHoy({
         <p className="text-section truncate">{profesor.nombre}</p>
         <p className="text-meta flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="flex min-w-0 items-center gap-1">
-            <MapPin aria-hidden className="size-3.5 shrink-0" />
+            <MapPin aria-hidden className="size-4 shrink-0" />
             <span className="truncate">{liceos.map((l) => l.nombre).join(", ") || t("sinLiceoCorto")}</span>
           </span>
           <span className="flex items-center gap-1 tabular-nums">
-            <CalendarCheck aria-hidden className="size-3.5" />
+            <CalendarCheck aria-hidden className="size-4" />
             {t("visitasMes", { n: profesor.visitasMes })}
             {profesor.ultimaVisita && ` · ${fechaCorta(profesor.ultimaVisita, idioma)}`}
           </span>
@@ -53,7 +53,7 @@ export async function TarjetaProfesorHoy({
           {bloquesHoy.map((b) => (
             <li key={b.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5">
               <span className="text-body flex w-24 shrink-0 items-center gap-1 tabular-nums">
-                <Clock aria-hidden className="size-3.5 text-tinta-2" />
+                <Clock aria-hidden className="size-4 text-tinta-2" />
                 {b.hora_inicio}–{b.hora_fin}
               </span>
               <span className="text-meta min-w-0 flex-1 truncate">{b.liceo_nombre}</span>

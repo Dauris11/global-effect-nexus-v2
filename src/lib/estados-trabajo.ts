@@ -10,7 +10,7 @@ import {
   PauseCircle,
   XCircle,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 /**
  * Estado y prioridad del trabajo (proyectos, actividades y tareas) con color.

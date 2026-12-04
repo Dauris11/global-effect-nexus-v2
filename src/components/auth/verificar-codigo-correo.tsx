@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { KeyRound, Loader2 } from "lucide-react";
+import { KeyRound, Loader2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Alert } from "@/components/ui/alert";

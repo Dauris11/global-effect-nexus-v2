@@ -1,4 +1,4 @@
-import { Package, Plus, QrCode } from "lucide-react";
+import { Package, Plus, QrCode } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";

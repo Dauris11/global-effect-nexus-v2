@@ -1,4 +1,4 @@
-import { ChevronLeft, QrCode } from "lucide-react";
+import { ChevronLeft, QrCode } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

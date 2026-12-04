@@ -1,4 +1,4 @@
-import { GraduationCap, History, Sparkles } from "lucide-react";
+import { GraduationCap, History, Sparkles } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -95,7 +95,7 @@ function Origen({ m }: { m: MateriaDelHistorial }) {
 
   return (
     <span className="inline-flex items-center gap-1 text-xs text-tinta-2">
-      <Icono aria-hidden className="size-3.5" />
+      <Icono aria-hidden className="size-4" />
       {t(`origin.${m.origen}`)}
     </span>
   );

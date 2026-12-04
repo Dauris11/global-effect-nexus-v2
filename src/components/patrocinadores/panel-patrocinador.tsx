@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { AlertCircle, Plus, Save } from "lucide-react";
+import { AlertCircle, Plus, Save } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { SidePanelForm } from "@/components/app/side-panel-form";

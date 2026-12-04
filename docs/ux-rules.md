@@ -83,13 +83,27 @@ tokens `--btn-*` de `globals.css`, con su valor claro y oscuro). Prohibido un `<
 | `danger` | Destructiva a la vista, en contorno («Rechazar»). |
 | `danger-solid` | SOLO la confirmación final de algo irreversible. |
 
-- Alturas: `sm` 32 (filas y chips), `md` 36 (por defecto), `lg` 44 (móvil y acción principal del chofer). Radio 8 px, texto 14/600 (sm 13/600), icono de 16 px y gap de 8.
+- Alturas: `sm` 32 (filas y chips), `md` 36 (por defecto), `lg` 44 (móvil y acción principal del chofer). Radio 8 px, texto 14/600 (sm 13/600, lg 15/600), icono de 16 px y gap de 8. El único botón de otra altura es el flotante del asistente (56, píldora).
+- Una fila clicable NO es un `<button>`: `<tr>` (o tarjeta) con `onClick` y un enlace accesible en la celda principal.
+- Lo destructivo nunca va a la vista en un encabezado: dentro de ⋯ (`MenuMasAcciones`), con una confirmación que nombra el elemento («¿Eliminar el expediente de Ashley Cabrera?»).
 - Solo icono: `icon`, `icon-sm`, `icon-lg`, cuadrados, **siempre** con `aria-label` y `title`.
 - Estados: hover, active (baja 1 px), foco (halo de 3 px), deshabilitado (50 %, sin hover) y `loading` (spinner de 14 px, mismo ancho, `aria-busy`, sin doble clic). Toda server action usa `loading`.
 - Barra superior: «Ver como», buscador, avisos y cuenta miden 36 px.
 - Filas de tabla: columna de acciones fija a la derecha (`sticky right-0`), un botón `sm` secondary + menú ⋯; «Aprobar» secondary con ✓ y «Rechazar» ghost-peligro que pide el motivo en un popover.
 - Chips de filtro: 30 px, 13/500, radio completo; el activo es tinta sobre fondo; el conteo va en 12/600 con opacidad .7.
 - Muestra viva: `/ui-kit`. Pruebas: reglas `altura-botones`, `secundario-visible` y `acciones-dentro` de `e2e/ux-guard.spec.ts`.
+
+## Estándar de elementos (ronda 4, 4 dic 2026)
+
+- **Iconos:** solo `lucide-react` y solo a través de `@/components/ui/icon` (ESLint `no-restricted-imports`; Contabilidad queda fuera). Tamaños: 16 px en botones, chips y celdas · 18 px en el sidebar y títulos de sección · 20 px en el encabezado de módulo y el estado vacío (dentro de un contenedor de 40) · 24 px puntual. Trazo **1.75** en todos (lo fija `globals.css` para `svg.lucide`). 12/14 px solo dentro de un badge. `<Icon icono={X} size="sm|md|lg|xl" />` para lo nuevo.
+- **Títulos:** H1 26/700 (`text-page`; `texto-titulo-pagina` vale lo mismo), H2 de sección 17/600, H3 de tarjeta 15/600. Un solo H1 por página.
+- **Campos:** inputs y selects de 36 px (44 en táctil).
+- **Chips:** 30 px, 13/500, píldora; el conteo separado 6 px del texto (`PILDORA_FILTRO`).
+- **Pestañas:** el componente `Tabs`: 40 px, 14 px y solo subrayado (sin caja ni radio).
+- **Textos:** sentence case en etiquetas, encabezados de tabla y fichas (nada de `uppercase`); ningún valor crudo de la base a la vista (pasa por `status-map` o por i18n).
+- **Migas:** el último nivel es el nombre real de lo que se ve, nunca «Detalle».
+- **Avisos de la cuenta** (p. ej. activar la verificación en dos pasos): prioridad en el Inicio + banner descartable en Mi perfil; nunca dentro de la barra superior.
+- Pruebas: reglas `botones-radio`, `iconos`, `titulos`, `inputs` y `textos` de `e2e/ux-guard.spec.ts` (`UX_ROLES` y `UX_MODOS` acotan la corrida).
 
 ## Modo oscuro (28 nov 2026)
 

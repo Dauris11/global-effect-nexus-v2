@@ -20,7 +20,7 @@ import {
   UploadCloud,
   UserPlus,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -76,7 +76,7 @@ function TipoBadge({ recurso }: { recurso: HabitudesRecurso }) {
         CLASES_TOKEN[token].pastilla,
       )}
     >
-      <Icono aria-hidden className={cn("size-3", CLASES_TOKEN[token].icono)} />
+      <Icono aria-hidden className={cn("size-4", CLASES_TOKEN[token].icono)} />
       {t(`type_${tipo}`)}
     </span>
   );
@@ -296,20 +296,22 @@ export function HubRecursos({
                 </Link>
               </Button>
             )}
+            {/* Lo destructivo no va a la vista en el encabezado: dentro de ⋯, y el diálogo nombra qué se borra. */}
             {puedeSupervisar && recursos.length > 0 && (
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                onClick={() => {
-                  setErrorAccion(null);
-                  setAlcanceLimpieza(categoriaFiltro !== "todas" ? categoriaFiltro : "todas");
-                  setModalLimpiarAbierto(true);
-                }}
-              >
-                <Trash2 className="size-4" aria-hidden />
-                {t("cleanHubButton")}
-              </Button>
+              <MenuMasAcciones
+                acciones={[
+                  {
+                    etiqueta: t("cleanHubButton"),
+                    icono: <Trash2 aria-hidden />,
+                    peligro: true,
+                    onClick: () => {
+                      setErrorAccion(null);
+                      setAlcanceLimpieza(categoriaFiltro !== "todas" ? categoriaFiltro : "todas");
+                      setModalLimpiarAbierto(true);
+                    },
+                  },
+                ]}
+              />
             )}
           </div>
         }
@@ -349,7 +351,7 @@ export function HubRecursos({
                   activa ? PILDORA_FILTRO.activa : PILDORA_FILTRO.inactiva,
                 )}
               >
-                <IconoCat className="size-3.5" aria-hidden />
+                <IconoCat className="size-4" aria-hidden />
                 <span>{cat.etiqueta}</span>
                 <span className="text-[12px] font-semibold opacity-70 tabular-nums">
                   {cat.conteo}
@@ -425,7 +427,7 @@ export function HubRecursos({
                     etiquetaCategoria={t(`cat_${rec.categoria}`)}
                   />
                   <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1.5 text-xs font-semibold text-background opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                    <Eye className="size-3.5" aria-hidden />
+                    <Eye className="size-4" aria-hidden />
                     {t("previewButton")}
                   </span>
                 </button>
@@ -480,7 +482,7 @@ export function HubRecursos({
                       rel="noopener noreferrer"
                       onClick={() => manejarDescarga(rec)}
                     >
-                      <Download className="size-3.5" aria-hidden />
+                      <Download className="size-4" aria-hidden />
                       <span>
                         {seAbreEnNavegador(rec.formato)
                           ? t("openButton")
@@ -732,7 +734,7 @@ function PortadaRecurso({
         </span>
       </div>
       <div className="space-y-1">
-        <p className="text-[11px] font-semibold tracking-wide text-marca-700 uppercase">
+        <p className="text-[11px] font-semibold text-marca-700">
           {etiquetaCategoria}
         </p>
         <p className="line-clamp-3 text-xs leading-relaxed text-tinta-2">{resumen}</p>

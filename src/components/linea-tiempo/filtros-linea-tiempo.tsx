@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { CalendarRange, FolderKanban, GraduationCap, Globe, ListChecks, type LucideIcon } from "lucide-react";
+import { CalendarRange, FolderKanban, GraduationCap, Globe, ListChecks, type LucideIcon } from "@/components/ui/icon";
 
 import { ChipFiltro } from "@/components/ui/chip-filtro";
 import { FilaChips } from "@/components/ui/fila-chips";

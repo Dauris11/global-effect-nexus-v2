@@ -21,7 +21,7 @@ import {
   Users,
   Zap,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -185,16 +185,16 @@ export function EditorAgente({
         <span className="flex shrink-0 items-center gap-2.5">
           <span className="text-meta hidden items-center gap-3 text-xs lg:inline-flex">
             <span className="inline-flex items-center gap-1 font-mono">
-              <Cpu className="size-3.5 text-tinta-3" aria-hidden />
+              <Cpu className="size-4 text-tinta-3" aria-hidden />
               {modelo || t("agents.modelDefault")}
             </span>
             <span className="inline-flex items-center gap-1 tabular-nums">
-              <Clock className="size-3.5 text-tinta-3" aria-hidden />
+              <Clock className="size-4 text-tinta-3" aria-hidden />
               {t("agents.hourlyShort", { n: limiteHora })}
             </span>
             {permiteAcciones && (
               <span className="inline-flex items-center gap-1 tabular-nums">
-                <Zap className="size-3.5 text-tinta-3" aria-hidden />
+                <Zap className="size-4 text-tinta-3" aria-hidden />
                 {t("agents.stepsShort", { n: maxPasosAccion })}
               </span>
             )}
@@ -224,7 +224,7 @@ export function EditorAgente({
 
         <div>
           <Label htmlFor={`ag-ins-${clave}`} className="mb-1.5 flex items-center gap-1.5">
-            <Sparkles className="size-3.5 text-marca-500" aria-hidden />
+            <Sparkles className="size-4 text-marca-500" aria-hidden />
             {t("agents.instructions")}
           </Label>
           <textarea

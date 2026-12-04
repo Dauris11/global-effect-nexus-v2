@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { PASOS_RECLUTAMIENTO } from "@/lib/reclutamiento";

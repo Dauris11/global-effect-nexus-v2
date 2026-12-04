@@ -1,6 +1,6 @@
 import { esRolTotal } from "@/lib/rbac";
 import type { Metadata } from "next";
-import { CalendarDays, CheckCircle2, ChevronRight } from "lucide-react";
+import { CalendarDays, CheckCircle2, ChevronRight } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

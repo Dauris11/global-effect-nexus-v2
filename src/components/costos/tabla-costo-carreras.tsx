@@ -1,6 +1,6 @@
 "use client";
 
-import { Table2 } from "lucide-react";
+import { Table2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { EstadoVacio } from "@/components/ui/estado-vacio";

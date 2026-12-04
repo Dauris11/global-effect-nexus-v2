@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarDays, UserCheck } from "lucide-react";
+import { CalendarCheck, CalendarDays, UserCheck } from "@/components/ui/icon";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";

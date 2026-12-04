@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { CheckCircle2, FileImage, GraduationCap, PencilLine, Search, TriangleAlert } from "lucide-react";
+import { CheckCircle2, FileImage, GraduationCap, PencilLine, Search, TriangleAlert } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { SeccionDesplegable } from "@/components/expedientes/detalle/seccion-desplegable";

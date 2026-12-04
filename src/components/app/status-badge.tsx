@@ -18,7 +18,7 @@ export function StatusBadge({ status, label, className }: { status: string; /** 
   const texto = label ?? (esEstadoConocido(status) ? t(status) : status.replace(/_/g, " "));
 
   return (
-    <span className={cn("inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold whitespace-nowrap", clases.pastilla, className)}>
+    <span data-status-badge className={cn("inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold whitespace-nowrap", clases.pastilla, className)}>
       <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full bg-current", clases.icono)} />
       {texto}
     </span>

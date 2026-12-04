@@ -1,4 +1,4 @@
-import { CalendarCheck, Percent, UserCheck, UserX } from "lucide-react";
+import { CalendarCheck, Percent, UserCheck, UserX } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Card, CardContent } from "@/components/ui/card";

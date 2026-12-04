@@ -18,7 +18,7 @@ import {
   Trash2,
   UserRound,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -285,7 +285,7 @@ export function GestionMateriales({
 
                                 {fila.autor && (
                                   <span className="inline-flex items-center gap-1">
-                                    <UserRound className="size-3.5 shrink-0" aria-hidden />
+                                    <UserRound className="size-4 shrink-0" aria-hidden />
                                     {fila.autor}
                                   </span>
                                 )}
@@ -309,7 +309,7 @@ export function GestionMateriales({
                                   size="sm"
                                   title={t("materials.download")}
                                 >
-                                  <Download className="size-3.5" aria-hidden />
+                                  <Download className="size-4" aria-hidden />
                                   <span className="hidden sm:inline">{t("materials.download")}</span>
                                 </Button>
                               </form>
@@ -323,7 +323,7 @@ export function GestionMateriales({
                                   rel="noreferrer"
                                   title={t("materials.open")}
                                 >
-                                  <ExternalLink className="size-3.5" aria-hidden />
+                                  <ExternalLink className="size-4" aria-hidden />
                                   <span className="hidden sm:inline">{t("materials.open")}</span>
                                 </a>
                               </Button>

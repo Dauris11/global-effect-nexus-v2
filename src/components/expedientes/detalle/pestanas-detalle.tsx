@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircleDollarSign, ClipboardList, GraduationCap, HeartHandshake, Home, UserRound, type LucideIcon } from "lucide-react";
+import { CircleDollarSign, ClipboardList, GraduationCap, HeartHandshake, Home, UserRound, type LucideIcon } from "@/components/ui/icon";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 

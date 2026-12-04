@@ -1,4 +1,4 @@
-import { CalendarCheck, ClipboardCheck, FileText, Inbox, Plus } from "lucide-react";
+import { CalendarCheck, ClipboardCheck, FileText, Inbox, Plus } from "@/components/ui/icon";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 

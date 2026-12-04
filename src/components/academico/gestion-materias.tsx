@@ -14,7 +14,7 @@ import {
   Save,
   User,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { AccionesFila } from "@/components/academico/acciones-fila";
@@ -257,7 +257,7 @@ export function GestionMaterias({
                   size="sm"
                   onClick={() => setEditando("nueva")}
                 >
-                  <Plus className="size-3.5" />
+                  <Plus className="size-4" />
                   {t("subjects.new")}
                 </Button>
               )}
@@ -407,18 +407,18 @@ function FilaMateria({
 
         <p className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs">
           <span className="inline-flex items-center gap-1">
-            <User className="size-3" />
+            <User className="size-4" />
             {materia.profesor_nombre ?? t("unassigned")}
           </span>
 
           <span className="inline-flex items-center gap-1">
-            <Clock className="size-3" />
+            <Clock className="size-4" />
             {materia.periodo ?? t("noTerm")}
           </span>
 
           {materia.aula && (
             <span className="inline-flex items-center gap-1">
-              <MapPin className="size-3" />
+              <MapPin className="size-4" />
               {materia.aula}
             </span>
           )}
@@ -432,11 +432,11 @@ function FilaMateria({
 
         <p className="text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px]">
           <span className="inline-flex items-center gap-1">
-            <Layers className="size-3" />
+            <Layers className="size-4" />
             {t("subject.credits")}: <b>{materia.creditos}</b>
           </span>
           <span className="inline-flex items-center gap-1">
-            <Users className="size-3" />
+            <Users className="size-4" />
             {t("terms.counts.enrollments")}: <b>{materia.inscritos}</b>
           </span>
           <span className="inline-flex items-center gap-1">
@@ -462,7 +462,7 @@ function FilaMateria({
                 </option>
               ))}
             </select>
-            {guardando && <Loader2 className="size-3.5 animate-spin text-marca-500" />}
+            {guardando && <Loader2 className="size-4 animate-spin text-marca-500" />}
             {errorAsig && (
               <span className="text-[11px] font-medium text-tinta">
                 {t("subjects.assignError")}
@@ -712,9 +712,9 @@ function FormularioMateria({
               cargando={enviando}
             >
               {enviando ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
               ) : (
-                <Save className="size-3.5" />
+                <Save className="size-4" />
               )}
               {enviando
                 ? materia

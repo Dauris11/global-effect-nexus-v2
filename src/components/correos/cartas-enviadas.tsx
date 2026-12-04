@@ -1,4 +1,4 @@
-import { CheckCircle2, Mail, Send, TriangleAlert } from "lucide-react";
+import { CheckCircle2, Mail, Send, TriangleAlert } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
@@ -59,7 +59,7 @@ export async function CartasEnviadas({
                         CLASES_TOKEN.success.pastilla,
                       )}
                     >
-                      <CheckCircle2 className={cn("size-3.5 shrink-0", CLASES_TOKEN.success.icono)} aria-hidden />
+                      <CheckCircle2 className={cn("size-4 shrink-0", CLASES_TOKEN.success.icono)} aria-hidden />
                       {t("delivery.entregado")}
                     </span>
                   )}
@@ -71,7 +71,7 @@ export async function CartasEnviadas({
                         CLASES_TOKEN.danger.pastilla,
                       )}
                     >
-                      <TriangleAlert className={cn("size-3.5 shrink-0", CLASES_TOKEN.danger.icono)} aria-hidden />
+                      <TriangleAlert className={cn("size-4 shrink-0", CLASES_TOKEN.danger.icono)} aria-hidden />
                       {t("delivery.rebotado")}
                     </span>
                   )}
@@ -103,7 +103,7 @@ export async function CartasEnviadas({
                 <div className="rounded-control border border-linea bg-muted/30 p-2.5">
                   <p className="font-medium text-tinta-2">{t("route.goingTo")}</p>
                   <p className="mt-0.5 flex items-center gap-1 font-semibold text-tinta break-words">
-                    <Send className="size-3 shrink-0 text-tinta-2" aria-hidden />
+                    <Send className="size-4 shrink-0 text-tinta-2" aria-hidden />
                     <span>{carta.patrocinador ?? t("state.sin_patrocinador")}</span>
                     {carta.patrocinador_idioma && (
                       <span className="font-mono text-[11px] text-tinta-2">

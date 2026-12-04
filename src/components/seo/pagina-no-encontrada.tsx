@@ -1,4 +1,4 @@
-import { Compass } from "lucide-react";
+import { Compass } from "@/components/ui/icon";
 
 /**
  * Contenido del 404. Es de servidor y recibe los textos resueltos para servir a

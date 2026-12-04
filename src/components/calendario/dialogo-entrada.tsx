@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AlertCircle, CalendarDays, Trash2 } from "lucide-react";
+import { AlertCircle, CalendarDays, Trash2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
@@ -81,7 +81,7 @@ export function DialogoEntrada({
                     visPri.texto,
                   )}
                 >
-                  <IconoPri className="size-3" aria-hidden />
+                  <IconoPri className="size-4" aria-hidden />
                   {t(`priority.${entrada.prioridad}`)}
                 </span>
               )}
@@ -140,7 +140,7 @@ export function DialogoEntrada({
                 cargando={guardando}
                 onClick={() => setConfirmarEliminar(true)}
               >
-                <Trash2 className="size-3.5" />
+                <Trash2 className="size-4" />
                 {guardando ? t("deleting") : t("deleteEvent")}
               </Button>
             )}
@@ -332,7 +332,7 @@ function FormularioEvento({
         <AccionesFormulario>
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" cargando={guardando}>
-              <CalendarDays className="size-3.5" />
+              <CalendarDays className="size-4" />
               {guardando ? t("saving") : t("saveEvent")}
             </Button>
 

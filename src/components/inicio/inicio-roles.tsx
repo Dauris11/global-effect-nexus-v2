@@ -1,4 +1,4 @@
-import { BookOpen, CalendarCheck, ChevronRight, GraduationCap } from "lucide-react";
+import { BookOpen, CalendarCheck, ChevronRight, GraduationCap } from "@/components/ui/icon";
 import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

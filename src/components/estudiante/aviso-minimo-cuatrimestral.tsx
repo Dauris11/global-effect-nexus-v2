@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Info } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";

@@ -8,7 +8,7 @@ import {
   UserCheck,
   UserX,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { LogoUniversidad } from "@/components/universidades/logo-universidad";

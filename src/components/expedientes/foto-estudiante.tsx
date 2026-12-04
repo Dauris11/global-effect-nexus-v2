@@ -1,4 +1,4 @@
-import { CameraOff } from "lucide-react";
+import { CameraOff } from "@/components/ui/icon";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -63,7 +63,7 @@ export function FotoEstudiante({
 
       {sinFoto && textoSinFoto && aviso === "pildora" && (
         <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-marca-50 px-2 py-0.5 text-xs font-medium text-marca-700 shadow-card">
-          <CameraOff aria-hidden className="size-3.5" />
+          <CameraOff aria-hidden className="size-4" />
           {textoSinFoto}
         </span>
       )}
@@ -73,7 +73,7 @@ export function FotoEstudiante({
           title={textoSinFoto}
           className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-marca-50 text-marca-700 ring-2 ring-card"
         >
-          <CameraOff aria-hidden className="size-3" />
+          <CameraOff aria-hidden className="size-4" />
           <span className="sr-only">{textoSinFoto}</span>
         </span>
       )}

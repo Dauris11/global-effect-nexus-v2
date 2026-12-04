@@ -18,7 +18,7 @@ import {
   Sparkles,
   Upload,
   User,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -153,18 +153,18 @@ export function BuzonTareaMoodle({
             <div className="flex flex-wrap items-center gap-2">
               {asignacion.vencida ? (
                 <span className="inline-flex items-center gap-1 rounded-md bg-status-danger/10 px-2.5 py-1 text-xs font-semibold text-status-danger-fg">
-                  <AlertCircle className="size-3.5 shrink-0" />
+                  <AlertCircle className="size-4 shrink-0" />
                   {t("overdueNotice")}
                 </span>
               ) : asignacion.fecha_vencimiento ? (
                 <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2.5 py-1 text-xs text-tinta/80">
-                  <Clock className="size-3.5 shrink-0 text-marca-500" />
+                  <Clock className="size-4 shrink-0 text-marca-500" />
                   {t("dueUntil")}: {fechaHoraRD(asignacion.fecha_vencimiento, locale)}
                 </span>
               ) : null}
 
               <span className="inline-flex items-center gap-1 rounded-md bg-marca-50 px-2.5 py-1 text-xs font-bold text-marca-600">
-                <Award className="size-3.5 shrink-0" />
+                <Award className="size-4 shrink-0" />
                 {asignacion.puntaje_maximo} {t("pointsLabel")}
               </span>
             </div>
@@ -176,7 +176,7 @@ export function BuzonTareaMoodle({
 
           {asignacion.docente_nombre && (
             <p className="flex items-center gap-1.5 text-xs text-tinta/60 pt-1">
-              <User className="size-3.5" />
+              <User className="size-4" />
               {t("teacherLabel")}: {asignacion.docente_nombre}
             </p>
           )}
@@ -193,8 +193,8 @@ export function BuzonTareaMoodle({
           {/* Instrucciones Moodle */}
           {asignacion.instrucciones_entrega && (
             <div className="space-y-1.5">
-              <h4 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-tinta/70 uppercase">
-                <Info className="size-3.5 text-marca-500" />
+              <h4 className="flex items-center gap-1.5 text-xs font-bold text-tinta/70">
+                <Info className="size-4 text-marca-500" />
                 {t("deliveryInstructions")}
               </h4>
               <div className="rounded-xl border border-linea-fuerte/40 bg-card p-3.5 text-xs text-tinta/80 whitespace-pre-line">
@@ -255,7 +255,7 @@ export function BuzonTareaMoodle({
             {asignacion.comentario_profesor ? (
               <div className="rounded-xl border border-linea-fuerte/50 bg-muted/30 p-3.5 text-xs text-tinta/80">
                 <p className="font-semibold text-tinta mb-1 flex items-center gap-1.5">
-                  <MessageSquare className="size-3.5 text-marca-500" />
+                  <MessageSquare className="size-4 text-marca-500" />
                   {t("teacherFeedbackNotes")}:
                 </p>
                 <p className="whitespace-pre-line leading-relaxed">
@@ -436,7 +436,7 @@ export function BuzonTareaMoodle({
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-linea-fuerte bg-card px-3 text-xs font-semibold text-tinta hover:bg-muted active:scale-95"
                     >
-                      <Download className="size-3.5" />
+                      <Download className="size-4" />
                       {t("downloadFile")}
                     </a>
                   )}

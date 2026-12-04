@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 

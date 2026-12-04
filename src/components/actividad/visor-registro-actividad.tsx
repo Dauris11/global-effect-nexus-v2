@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   Users,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -250,7 +250,7 @@ export function VisorRegistroActividad({
             key={k.etiqueta}
             className="rounded-card border border-linea bg-card px-4 py-3"
           >
-            <p className="text-[11px] font-semibold tracking-wider text-tinta-3 uppercase">
+            <p className="text-[11px] font-semibold text-tinta-3">
               {k.etiqueta}
             </p>
             <p className="mt-1 text-2xl font-bold text-tinta tabular-nums">
@@ -291,7 +291,7 @@ export function VisorRegistroActividad({
 
       {/* Selector de período */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-semibold tracking-wider text-tinta-3 uppercase">
+        <span className="text-[11px] font-semibold text-tinta-3">
           {t("periodLabel")}
         </span>
         {PERIODOS_ACTIVIDAD.map((p: PeriodoActividad) => {
@@ -537,7 +537,7 @@ export function VisorRegistroActividad({
           ) : (
             <div className="overflow-x-auto rounded-card border border-linea bg-card">
               <table className="w-full min-w-[820px] text-sm">
-                <thead className="border-b border-linea bg-muted/30 text-left text-[11px] font-semibold tracking-wider text-tinta-3 uppercase">
+                <thead className="border-b border-linea bg-muted/30 text-left text-[11px] font-semibold text-tinta-3">
                   <tr>
                     <th className="px-4 py-3">{t("columns.date")}</th>
                     <th className="px-4 py-3">{t("columns.user")}</th>

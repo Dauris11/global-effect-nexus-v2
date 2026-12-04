@@ -11,7 +11,7 @@ import {
   FileCheck2,
   Loader2,
   Save,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";

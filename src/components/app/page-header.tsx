@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/ui/icon";
 
 import { MigasDeDetalle, PestanasModulo, TituloPagina } from "@/components/layout/pestanas-modulo";
 import { Link } from "@/i18n/navigation";
@@ -32,12 +32,12 @@ export function PageHeader({
   return (
     <div className="space-y-4">
     <header className={cn("space-y-2", className)}>
-      {!breadcrumb?.length && <MigasDeDetalle />}
+      {!breadcrumb?.length && <MigasDeDetalle actual={title} />}
       {breadcrumb && breadcrumb.length > 0 && (
         <nav aria-label="breadcrumb" className="text-meta flex flex-wrap items-center gap-1">
           {breadcrumb.map((m, i) => (
             <span key={`${m.etiqueta}-${i}`} className="flex items-center gap-1">
-              {i > 0 && <ChevronRight aria-hidden className="size-3.5" />}
+              {i > 0 && <ChevronRight aria-hidden className="size-4" />}
               {m.href ? (
                 <Link href={m.href} className="hover:text-tinta hover:underline">
                   {m.etiqueta}

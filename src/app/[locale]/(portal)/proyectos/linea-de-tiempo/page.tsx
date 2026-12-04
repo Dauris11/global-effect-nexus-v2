@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AlertCircle, GanttChartSquare, ShieldAlert } from "lucide-react";
+import { AlertCircle, GanttChartSquare, ShieldAlert } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { NextIntlClientProvider } from "next-intl";

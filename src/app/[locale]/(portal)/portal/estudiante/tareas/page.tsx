@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ClipboardCheck } from "lucide-react";
+import { ClipboardCheck } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

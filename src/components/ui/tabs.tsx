@@ -35,7 +35,7 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "sin-barra inline-flex h-12 w-full max-w-full items-end justify-start gap-6 overflow-x-auto border-b border-linea text-tinta-2",
+        "sin-barra inline-flex h-10 w-full max-w-full items-end justify-start gap-6 overflow-x-auto border-b border-linea text-tinta-2",
         className,
       )}
       {...props}
@@ -51,7 +51,8 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "group/tab relative -mb-px inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 text-[15px] font-medium transition-[color,background-color] duration-(--duracion-rapida) hover:bg-marca-50 hover:text-marca-700",
+        // Estándar (ronda 4): 40 px, 14 px, solo subrayado; sin caja ni radio en hover.
+        "group/tab relative -mb-px inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap border-b-2 border-transparent px-1 text-sm font-medium transition-colors duration-(--duracion-rapida) hover:text-marca-700",
         "data-[state=active]:font-semibold data-[state=active]:text-marca-700",
         /*
          * La barra de la activa es un pseudo-elemento que crece desde el
@@ -59,9 +60,9 @@ function TabsTrigger({
          * `transform`, así que no mueve nada y la GPU la anima sola.
          */
         "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-marca-500 after:scale-x-0 after:transition-transform after:duration-(--duracion-media) after:ease-salida hover:after:scale-x-50 hover:after:bg-marca-300 data-[state=active]:after:scale-x-100 data-[state=active]:after:bg-marca-500",
-        "focus-visible:ring-ring outline-none focus-visible:ring-2 rounded-t-control",
+        "focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-inset",
         "disabled:pointer-events-none disabled:opacity-50",
-        "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-[1.15em] [&_svg]:transition-transform [&_svg]:duration-(--duracion-rapida) group-hover/tab:[&_svg]:scale-110",
+        "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

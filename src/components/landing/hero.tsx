@@ -1,5 +1,5 @@
 import { getImageProps } from "next/image";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { HeroMedia } from "@/components/landing/hero-media";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2, CalendarCheck, TrendingUp, UserPlus, Users, UsersRound } from "lucide-react";
+import { Building2, CalendarCheck, TrendingUp, UserPlus, Users, UsersRound } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

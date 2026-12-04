@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { AlertCircle, FileUp, FileText, MessageSquare, Paperclip, Send, X } from "lucide-react";
+import { AlertCircle, FileUp, FileText, MessageSquare, Paperclip, Send, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";

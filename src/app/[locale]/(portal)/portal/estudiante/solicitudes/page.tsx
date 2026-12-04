@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inbox } from "lucide-react";
+import { Inbox } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

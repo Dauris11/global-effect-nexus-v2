@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { AlertCircle, FileUp, Loader2, ScanSearch } from "lucide-react";
+import { AlertCircle, FileUp, Loader2, ScanSearch } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { AccionesFormulario, FormularioGuiado, PasoFormulario } from "@/components/ui/formulario-guiado";

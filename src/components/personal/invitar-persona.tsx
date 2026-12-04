@@ -1,6 +1,6 @@
 "use client";
 
-import { UserPlus } from "lucide-react";
+import { UserPlus } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 

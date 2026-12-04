@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Utensils } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, Utensils } from "@/components/ui/icon";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

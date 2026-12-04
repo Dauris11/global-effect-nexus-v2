@@ -1,4 +1,4 @@
-import { ChevronRight, User } from "lucide-react";
+import { ChevronRight, User } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -67,7 +67,7 @@ export async function TarjetaClase({
             <p className="text-section line-clamp-2">{clase.nombre}</p>
             {clase.docente && (
               <p className="text-meta mt-1 flex items-center gap-1.5">
-                <User aria-hidden className="size-3.5 shrink-0" />
+                <User aria-hidden className="size-4 shrink-0" />
                 <span className="truncate">{clase.docente}</span>
               </p>
             )}

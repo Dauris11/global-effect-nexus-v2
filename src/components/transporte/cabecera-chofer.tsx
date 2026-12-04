@@ -9,7 +9,7 @@ import {
   Play,
   Receipt,
   Square,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -110,12 +110,12 @@ export function CabeceraChofer({
               </p>
               <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-tinta-2">
                 <span className="flex items-center gap-1">
-                  <Clock className="size-3" /> {t("departure")}:{" "}
+                  <Clock className="size-4" /> {t("departure")}:{" "}
                   {viajeActivo.hora_salida}
                 </span>
                 {posicionGps && (
                   <span className="flex items-center gap-1 font-medium text-marca-600">
-                    <Navigation className="size-3" />{" "}
+                    <Navigation className="size-4" />{" "}
                     {Math.round(posicionGps.velocidad)} km/h
                   </span>
                 )}
@@ -198,7 +198,7 @@ export function CabeceraChofer({
           className="justify-center gap-1.5"
         >
           <Link href="/solicitudes?tipo=compra">
-            <Receipt className="size-3.5" />
+            <Receipt className="size-4" />
             <span>{t("requestMaintenanceOrPurchase")}</span>
           </Link>
         </Button>
@@ -209,7 +209,7 @@ export function CabeceraChofer({
           className="justify-center gap-1.5"
         >
           <Link href="/calendario/reuniones">
-            <CalendarDays className="size-3.5" />
+            <CalendarDays className="size-4" />
             <span>{t("viewMeetings")}</span>
           </Link>
         </Button>

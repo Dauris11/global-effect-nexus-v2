@@ -1,6 +1,6 @@
 "use client";
 
-import { Printer } from "lucide-react";
+import { Printer } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,7 @@ export function BotonImprimir() {
       onClick={() => window.print()}
       className="print:hidden"
     >
-      <Printer className="size-3.5" />
+      <Printer className="size-4" />
       {t("print")}
     </Button>
   );

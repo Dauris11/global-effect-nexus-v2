@@ -845,7 +845,8 @@
       "planificacion": "Planificación",
       "en_curso": "En curso",
       "completado": "Completado",
-      "pausado": "Pausado"
+      "pausado": "Pausado",
+      "cancelado": "Cancelado"
     },
     "pasos": {
       "tarea": "Tarea",
@@ -976,6 +977,15 @@
         "errCamara": "No se pudo acceder a la cámara. Comprueba los permisos o ingresa el código manualmente.",
         "errRegistrarAuditoria": "Error al registrar la auditoría in situ.",
         "errArchivoQr": "No se detectó ningún código QR legible en la imagen seleccionada."
+      },
+      "accionBitacora": {
+        "creacion": "Creación",
+        "movimiento_ubicacion": "Cambio de ubicación",
+        "cambio_custodio": "Cambio de custodio",
+        "cambio_estado": "Cambio de estado",
+        "auditoria_qr": "Auditoría con QR",
+        "mantenimiento": "Mantenimiento",
+        "edicion": "Edición"
       }
     },
     "activities": {
@@ -2033,7 +2043,8 @@
         "service": "Servicio y reuniones",
         "requests": "Solicitudes",
         "costs": "Costos y pagos"
-      }
+      },
+      "more": "Más acciones"
     },
     "followUp": {
       "unset": "Sin especificar",
@@ -11377,7 +11388,8 @@
       "estudiante": "Estudiante",
       "habitudes": "Habitudes",
       "transporte": "Transporte",
-      "tecnico": "Técnico"
+      "tecnico": "Técnico",
+      "seguridad": "Seguridad"
     },
     "types": {
       "solicitud_por_decidir": "Aprobar solicitudes de cartas, constancias y permisos",
@@ -11423,7 +11435,8 @@
       "visita_hoy": "Visitas de hoy",
       "visita_semana": "Visitas de la semana",
       "evidencia_faltante": "Subir evidencias faltantes",
-      "viaje_del_turno": "Viaje del turno"
+      "viaje_del_turno": "Viaje del turno",
+      "activar_dos_pasos": "Activar la verificación en dos pasos"
     },
     "whatTheyHandle": {
       "title": "Qué atiende",
@@ -11853,7 +11866,8 @@
       "inactiva": "Desactivada. Tu rol maneja información sensible: te recomendamos activarla.",
       "activar": "Activar"
     },
-    "avisoActivar": "Activa la verificación en dos pasos para proteger tu cuenta."
+    "avisoActivar": "Activa la verificación en dos pasos para proteger tu cuenta.",
+    "descartarAviso": "Descartar aviso"
   },
   "materialesUnificados": {
     "titulo": "Materiales",

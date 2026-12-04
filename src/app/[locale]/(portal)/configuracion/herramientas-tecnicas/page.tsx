@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Activity, Bot, ScrollText, SlidersHorizontal } from "lucide-react";
+import { Activity, Bot, ScrollText, SlidersHorizontal } from "@/components/ui/icon";
 import { forbidden } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";

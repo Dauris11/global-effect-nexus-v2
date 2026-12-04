@@ -1,4 +1,4 @@
-import { BookOpen, FileText, Presentation, Shapes, type LucideIcon } from "lucide-react";
+import { BookOpen, FileText, Presentation, Shapes, type LucideIcon } from "@/components/ui/icon";
 
 import type { TokenEstado } from "@/lib/status-map";
 

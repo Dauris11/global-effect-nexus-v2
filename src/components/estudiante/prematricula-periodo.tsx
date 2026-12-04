@@ -1,4 +1,4 @@
-import { Clock, MapPin, User } from "lucide-react";
+import { Clock, MapPin, User } from "@/components/ui/icon";
 
 import { visualDeInscripcion } from "@/components/estudiante/prematricula-estado";
 import { Badge } from "@/components/ui/badge";

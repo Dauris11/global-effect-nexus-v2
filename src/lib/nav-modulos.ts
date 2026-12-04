@@ -52,7 +52,7 @@ import {
   Wallet,
   Wrench,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import type { Permiso, Rol } from "@/lib/rbac";
 

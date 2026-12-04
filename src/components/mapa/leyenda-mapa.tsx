@@ -1,4 +1,4 @@
-import { MapPin, School } from "lucide-react";
+import { MapPin, School } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 /**
@@ -21,14 +21,14 @@ export function LeyendaMapa({
         <>
           <li className="flex items-center gap-1.5">
             <span className="flex size-5 items-center justify-center rounded-full border-2 border-white bg-marca-500 text-white shadow-card">
-              <School className="size-3" />
+              <School className="size-4" />
             </span>
             {t("liceo")}
           </li>
           {hayAproximados && (
             <li className="flex items-center gap-1.5">
               <span className="flex size-5 items-center justify-center rounded-full border-2 border-dashed border-marca-500 bg-card text-marca-600">
-                <School className="size-3" />
+                <School className="size-4" />
               </span>
               {t("aproximado")}
             </li>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Users } from "lucide-react";
+import { Users } from "@/components/ui/icon";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 

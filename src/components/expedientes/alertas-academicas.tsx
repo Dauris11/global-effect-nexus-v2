@@ -1,4 +1,4 @@
-import { AlertCircle } from "lucide-react";
+import { AlertCircle } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { ALERTA_RIESGO } from "@/lib/paleta";

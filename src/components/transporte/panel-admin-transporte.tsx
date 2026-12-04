@@ -9,7 +9,7 @@ import {
   MapPin,
   Power,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -137,9 +137,9 @@ export function PanelAdminTransporte({
                       className="gap-1.5"
                     >
                       {cargando ? (
-                        <Loader2 className="size-3.5 animate-spin" />
+                        <Loader2 className="size-4 animate-spin" />
                       ) : (
-                        <Power className="size-3.5" />
+                        <Power className="size-4" />
                       )}
                       {turno.activo
                         ? tAdmin("pauseShift")

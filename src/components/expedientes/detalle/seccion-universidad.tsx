@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, CheckCircle2, ChevronRight, ClipboardPen, FileUp, Pencil, Search, XCircle } from "lucide-react";
+import { BookOpen, CheckCircle2, ChevronRight, ClipboardPen, FileUp, Pencil, Search, XCircle } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -218,7 +218,7 @@ export function SeccionUniversidad({
               />
               {puedeEditar && (
                 <Link href={`/estudiantes/expedientes/${estudianteId}?editar=1`} className="inline-flex items-center gap-1 hover:underline">
-                  <Pencil className="size-3.5" aria-hidden />
+                  <Pencil className="size-4" aria-hidden />
                   {tc("link.edit")}
                 </Link>
               )}
@@ -256,7 +256,7 @@ export function SeccionUniversidad({
                 <li key={`${c.cuando}-${i}`} className="text-xs">
                   <span className="texto-meta mr-2">{fechaCorta(c.cuando, idioma)}</span>
                   <span className="text-tinta-2">{c.de}</span>
-                  <ChevronRight className="mx-1.5 inline size-3" aria-hidden />
+                  <ChevronRight className="mx-1.5 inline size-4" aria-hidden />
                   <span className="font-medium">{c.a}</span>
                   {c.por && <span className="texto-meta"> · {c.por}</span>}
                 </li>

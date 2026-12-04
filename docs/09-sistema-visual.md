@@ -273,9 +273,10 @@ Mientras carga, la misma forma que el contenido, con `Skeleton`
 
 ## 6. Iconos
 
-Solo `lucide-react`, nunca emoji. Tamaños `size-4` (en texto), `size-5`
-(navegación, acciones) y `size-6` (estado vacío, accesos). En navegación, el
-icono activo es `marca-500` y el inactivo `tinta-2`.
+Solo `lucide-react` y solo a través de `@/components/ui/icon`, nunca emoji. Tamaños
+(ronda 4): 16 px en botones, chips y celdas; 18 en el sidebar y títulos de sección;
+20 en el encabezado de módulo y el estado vacío (contenedor de 40); 24 puntual. Trazo
+1.75 en todos. En navegación, el icono activo es `marca-500` y el inactivo `tinta-2`.
 
 ## 7. Verificación
 

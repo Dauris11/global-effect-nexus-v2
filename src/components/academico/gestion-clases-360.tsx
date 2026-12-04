@@ -12,7 +12,7 @@ import {
   Sparkles,
   Trash2,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { AsistenciaClase360 } from "@/components/academico/asistencia-clase-360";
@@ -270,7 +270,7 @@ export function GestionClases360({
                         aria-expanded={abierto === clase.id}
                         onClick={() => setAbierto(abierto === clase.id ? null : clase.id)}
                       >
-                        <Users className="size-3.5" />
+                        <Users className="size-4" />
                         {abierto === clase.id ? t("hideStudents") : t("seeStudents")}
                       </Button>
 
@@ -285,7 +285,7 @@ export function GestionClases360({
                           )
                         }
                       >
-                        <FileText className="size-3.5" />
+                        <FileText className="size-4" />
                         {t("seeTasks")}
                       </Button>
 
@@ -298,7 +298,7 @@ export function GestionClases360({
                           setAsistenciaEn(asistenciaEn === clase.id ? null : clase.id)
                         }
                       >
-                        <CalendarCheck className="size-3.5" />
+                        <CalendarCheck className="size-4" />
                         {t("attendance")}
                       </Button>
 
@@ -311,7 +311,7 @@ export function GestionClases360({
                         aria-expanded={tareaEn === clase.id}
                         onClick={() => setTareaEn(tareaEn === clase.id ? null : clase.id)}
                       >
-                        <Plus className="size-3.5" />
+                        <Plus className="size-4" />
                       </Button>
                     </div>
                   </div>
@@ -586,7 +586,7 @@ function FormularioTarea({
         <AccionesFormulario>
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={enviando || periodos.length === 0}>
-              {enviando && <Loader2 className="size-3.5 animate-spin" />}
+              {enviando && <Loader2 className="size-4 animate-spin" />}
               {t("newTask")}
             </Button>
             <Button type="button" variant="ghost" size="sm" onClick={alTerminar}>
@@ -703,7 +703,7 @@ function ListaAsignacionesClase360({
                       href={`/portal/profesor/por-calificar?tarea=${fila.id}`}
                       className="inline-flex h-7 items-center gap-1 px-2 text-xs font-medium text-marca-600 hover:underline"
                     >
-                      <GraduationCap className="size-3.5" />
+                      <GraduationCap className="size-4" />
                       {t("submissionsCount", { n: entregasDeTarea.length })}
                     </Link>
                   )}
@@ -715,7 +715,7 @@ function ListaAsignacionesClase360({
                       rel="noopener noreferrer"
                       className="text-marca-600 inline-flex items-center gap-1 text-xs font-medium hover:underline"
                     >
-                      <ExternalLink className="size-3.5" />
+                      <ExternalLink className="size-4" />
                       {t("openFile")}
                     </a>
                   )}
@@ -730,9 +730,9 @@ function ListaAsignacionesClase360({
                     onClick={() => eliminar(fila.id)}
                   >
                     {enCurso && borrandoId === fila.id ? (
-                      <Loader2 className="size-3.5 animate-spin" />
+                      <Loader2 className="size-4 animate-spin" />
                     ) : (
-                      <Trash2 className="size-3.5" />
+                      <Trash2 className="size-4" />
                     )}
                   </Button>
                 </div>

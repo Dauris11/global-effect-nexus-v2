@@ -8,7 +8,7 @@ import {
   Link2Off,
   Loader2,
   Save,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { GraficaAnillo } from "@/components/dashboard/graficas";
@@ -287,7 +287,7 @@ function Fila({
             {vinculado && <BotonDesvincular id={fila.estudiante_id} />}
 
             <Button type="button" size="sm" variant="outline" onClick={alAbrir}>
-              <Link2 className="size-3.5" />
+              <Link2 className="size-4" />
               {vinculado ? t("grants.change") : t("grants.assign")}
             </Button>
           </div>
@@ -391,9 +391,9 @@ function FormularioVinculo({
           cargando={enviando}
         >
           {enviando ? (
-            <Loader2 className="size-3.5 animate-spin" />
+            <Loader2 className="size-4 animate-spin" />
           ) : (
-            <Save className="size-3.5" />
+            <Save className="size-4" />
           )}
           {enviando ? t("grants.form.saving") : t("grants.form.save")}
         </Button>
@@ -426,9 +426,9 @@ function BotonDesvincular({ id }: { id: string }) {
 
       <Button type="submit" size="sm" variant="ghost" cargando={enviando}>
         {enviando ? (
-          <Loader2 className="size-3.5 animate-spin" />
+          <Loader2 className="size-4 animate-spin" />
         ) : (
-          <Link2Off className="size-3.5" />
+          <Link2Off className="size-4" />
         )}
         {enviando ? t("grants.unlinking") : t("grants.unlink")}
       </Button>

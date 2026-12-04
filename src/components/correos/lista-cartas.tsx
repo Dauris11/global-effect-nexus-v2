@@ -8,7 +8,7 @@ import {
   ShieldAlert,
   UserCheck,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
@@ -85,9 +85,9 @@ export async function ListaCartas({
                 <div className="rounded-control border border-linea bg-muted/30 p-3">
                   <p className="flex items-center gap-1.5 text-xs font-medium text-tinta-2">
                     {sinIdentificar ? (
-                      <AlertCircle className={cn("size-3.5 shrink-0", CLASES_TOKEN.warning.icono)} aria-hidden />
+                      <AlertCircle className={cn("size-4 shrink-0", CLASES_TOKEN.warning.icono)} aria-hidden />
                     ) : (
-                      <UserCheck className="size-3.5 shrink-0 text-marca-700" aria-hidden />
+                      <UserCheck className="size-4 shrink-0 text-marca-700" aria-hidden />
                     )}
                     {t("route.from")}
                   </p>
@@ -104,7 +104,7 @@ export async function ListaCartas({
 
                 <div className="rounded-control border border-linea bg-muted/30 p-3">
                   <p className="flex items-center gap-1.5 text-xs font-medium text-tinta-2">
-                    <Inbox className="size-3.5 shrink-0 text-marca-700" aria-hidden />
+                    <Inbox className="size-4 shrink-0 text-marca-700" aria-hidden />
                     {t("route.arrivedAt")}
                   </p>
                   <p className="mt-1 font-mono text-sm font-semibold text-tinta break-all">
@@ -117,7 +117,7 @@ export async function ListaCartas({
 
                 <div className="rounded-control border border-linea bg-muted/30 p-3">
                   <p className="flex items-center gap-1.5 text-xs font-medium text-tinta-2">
-                    <Send className="size-3.5 shrink-0 text-marca-700" aria-hidden />
+                    <Send className="size-4 shrink-0 text-marca-700" aria-hidden />
                     {t("route.goingTo")}
                   </p>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">

@@ -317,7 +317,7 @@ export const STAT_CARD = {
 export const VACIO = {
   contenedor: "py-14 text-center",
   icono:
-    "mx-auto flex size-16 items-center justify-center rounded-full bg-muted text-tinta-2",
+    "mx-auto flex size-10 items-center justify-center rounded-full bg-muted text-tinta-2",
   titulo: "texto-titulo-tarjeta mt-4",
   descripcion: "mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-tinta-2",
 } as const;
@@ -357,7 +357,8 @@ export const ALERTA_RIESGO = {
  * Inactiva: outline con hover a muted
  */
 export const PILDORA_FILTRO = {
-  base: "rounded-full border px-4 py-2 text-sm font-medium transition-all duration-150",
+  // Chip estándar (ronda 4): 30 px, 13/500 y el conteo separado 6 px del texto.
+  base: "inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-all duration-150",
   activa: "border-tinta bg-tinta text-background",
   inactiva: "border-linea-fuerte text-tinta-2 hover:border-tinta hover:text-tinta",
 } as const;

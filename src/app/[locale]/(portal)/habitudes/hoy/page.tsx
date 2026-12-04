@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { UsersRound } from "lucide-react";
+import { UsersRound } from "@/components/ui/icon";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 

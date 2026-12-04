@@ -8,7 +8,7 @@ import {
   Paperclip,
   Pencil,
   Upload,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { AvatarPersona } from "@/components/app/avatar-persona";
@@ -101,7 +101,7 @@ export function DetalleSolicitud({
       {esDinamica && (
         <div className="space-y-3 rounded-control border border-linea bg-muted/30 p-3.5 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-tinta-2">
+            <span className="text-xs font-semibold text-tinta-2">
               {t(`type.${solicitud.tipo}` as never)}
             </span>
             {puedeEditar && (
@@ -112,7 +112,7 @@ export function DetalleSolicitud({
                 className="h-7 px-2.5 text-xs"
                 onClick={() => setEditando(true)}
               >
-                <Pencil className="size-3" />
+                <Pencil className="size-4" />
                 {td("editar")}
               </Button>
             )}
@@ -257,9 +257,9 @@ export function DetalleSolicitud({
                     }}
                   />
                   {subiendoCotizacion ? (
-                    <Loader2 className="size-3.5 animate-spin text-marca-500" />
+                    <Loader2 className="size-4 animate-spin text-marca-500" />
                   ) : (
-                    <Upload className="size-3.5 text-marca-600" />
+                    <Upload className="size-4 text-marca-600" />
                   )}
                   <span>
                     {subiendoCotizacion
@@ -274,7 +274,7 @@ export function DetalleSolicitud({
           {estadoCotizacion.estado !== "inicial" &&
             estadoCotizacion.estado !== "ok" && (
               <p className="flex items-center gap-1.5 text-xs text-tinta">
-                <AlertCircle className="size-3.5 shrink-0" />
+                <AlertCircle className="size-4 shrink-0" />
                 {t(`form.error.${estadoCotizacion.estado}` as never)}
               </p>
             )}
@@ -286,7 +286,7 @@ export function DetalleSolicitud({
           {solicitud.responsable ? (
             <AvatarPersona url={solicitud.responsable_foto} tamano="xs" />
           ) : (
-            <MessageSquare className="mt-0.5 size-3.5 shrink-0" />
+            <MessageSquare className="mt-0.5 size-4 shrink-0" />
           )}
           <div>
             <p className="font-semibold">
@@ -308,7 +308,7 @@ export function DetalleSolicitud({
           return (
             <li key={paso.id} className="relative">
               <span className="absolute top-0.5 -left-[25px] flex size-4 items-center justify-center rounded-full bg-card text-marca-600 dark:bg-background">
-                <IconoPaso className="size-3.5" />
+                <IconoPaso className="size-4" />
               </span>
               <p className="text-xs font-semibold">{t(`status.${paso.estado_nuevo}` as never)}</p>
               {/* Quién dio el paso, con su cara: quien aprobó o rechazó se reconoce de un vistazo. */}
@@ -348,7 +348,7 @@ export function DetalleSolicitud({
               role="alert"
               className="flex items-center gap-2 rounded-control bg-tinta px-3 py-2 text-xs text-background"
             >
-              <AlertCircle className="size-3.5 shrink-0" />
+              <AlertCircle className="size-4 shrink-0" />
               {error}
             </p>
           )}

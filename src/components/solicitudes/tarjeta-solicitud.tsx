@@ -6,7 +6,7 @@ import {
   ChevronDown,
   DollarSign,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { PersonaConFoto } from "@/components/app/avatar-persona";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Landmark, ScanSearch, Users } from "lucide-react";
+import { Landmark, ScanSearch, Users } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";

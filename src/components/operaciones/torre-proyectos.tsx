@@ -1,4 +1,4 @@
-import { FolderKanban, Star } from "lucide-react";
+import { FolderKanban, Star } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { AvatarPersona } from "@/components/app/avatar-persona";

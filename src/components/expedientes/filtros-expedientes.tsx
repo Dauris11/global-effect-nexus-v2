@@ -1,4 +1,4 @@
-import { AlertTriangle, GraduationCap, LayoutGrid, List, Search, UserX, Users, X } from "lucide-react";
+import { AlertTriangle, GraduationCap, LayoutGrid, List, Search, UserX, Users, X } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";

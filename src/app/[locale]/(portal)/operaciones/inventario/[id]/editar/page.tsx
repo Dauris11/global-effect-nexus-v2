@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { ChevronLeft, Edit } from "lucide-react";
+import { ChevronLeft, Edit } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

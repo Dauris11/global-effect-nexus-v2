@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, ChevronDown, Search } from "@/components/ui/icon";
 
 import { cn } from "@/lib/utils";
 
@@ -105,7 +105,7 @@ export function SelectBuscable({
           if (abierto) setBusqueda("");
         }}
         className={cn(
-          "flex h-[38px] pointer-coarse:h-11 w-full items-center justify-between gap-2 rounded-control border border-linea-fuerte bg-background px-3 text-left text-sm text-tinta outline-none transition-colors focus-visible:border-marca-500 focus-visible:ring-[3px] focus-visible:ring-marca-100",
+          "flex h-9 pointer-coarse:h-11 w-full items-center justify-between gap-2 rounded-control border border-linea-fuerte bg-background px-3 text-left text-sm text-tinta outline-none transition-colors focus-visible:border-marca-500 focus-visible:ring-[3px] focus-visible:ring-marca-100",
           !seleccionada && "text-tinta-3",
         )}
       >

@@ -12,7 +12,7 @@ import {
   Pencil,
   Plus,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -77,7 +77,7 @@ export function Administracion360({
 
             {!nuevaVentana && (
               <Button type="button" size="sm" onClick={() => setNuevaVentana(true)}>
-                <CalendarPlus className="size-3.5" />
+                <CalendarPlus className="size-4" />
                 {t("newWindow")}
               </Button>
             )}
@@ -148,8 +148,9 @@ export function Administracion360({
             </CardTitle>
 
             {editando !== "nueva" && (
-              <Button type="button" size="sm" onClick={() => setEditando("nueva")}>
-                <Plus className="size-3.5" />
+              // Secundario: el primario de la pantalla es abrir la ventana de prematrícula (uno por pantalla).
+              <Button type="button" variant="secondary" size="sm" onClick={() => setEditando("nueva")}>
+                <Plus className="size-4" />
                 {t("newSubject")}
               </Button>
             )}
@@ -205,7 +206,7 @@ export function Administracion360({
                       title={t("save")}
                       aria-label={t("save")}
                     >
-                      <Pencil className="size-3.5" />
+                      <Pencil className="size-4" />
                     </Button>
 
                     <BotonSimple
@@ -379,7 +380,7 @@ function FormularioMateria({
         <AccionesFormulario>
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" cargando={enviando}>
-              {enviando && <Loader2 className="size-3.5 animate-spin" />}
+              {enviando && <Loader2 className="size-4 animate-spin" />}
               {enviando ? t("saving") : t("save")}
             </Button>
             <Button type="button" variant="ghost" size="sm" onClick={alTerminar}>
@@ -497,7 +498,7 @@ function FormularioVentana({
         <AccionesFormulario>
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" cargando={enviando}>
-              {enviando && <Loader2 className="size-3.5 animate-spin" />}
+              {enviando && <Loader2 className="size-4 animate-spin" />}
               {enviando ? t("saving") : t("save")}
             </Button>
             <Button type="button" variant="ghost" size="sm" onClick={alTerminar}>
@@ -544,15 +545,15 @@ function BotonSimple({
         aria-label={etiqueta}
       >
         {enviando ? (
-          <Loader2 className="size-3.5 animate-spin" />
+          <Loader2 className="size-4 animate-spin" />
         ) : (
-          <Icono className="size-3.5" />
+          <Icono className="size-4" />
         )}
       </Button>
 
       {fallo && (
         <span role="alert" className="text-tinta flex items-center gap-1 text-xs">
-          <AlertCircle className="size-3.5 shrink-0" aria-hidden />
+          <AlertCircle className="size-4 shrink-0" aria-hidden />
           {t("errGeneric")}
         </span>
       )}

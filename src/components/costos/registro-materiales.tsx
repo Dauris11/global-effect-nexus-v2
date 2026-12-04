@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { Loader2, Package, Save } from "lucide-react";
+import { Loader2, Package, Save } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { AnularCosto } from "@/components/costos/anular-costo";

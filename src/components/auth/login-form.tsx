@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { GoogleLogo } from "@/components/auth/google-logo";

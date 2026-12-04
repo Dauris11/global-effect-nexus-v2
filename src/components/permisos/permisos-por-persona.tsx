@@ -2,7 +2,7 @@
 
 import { RolBadge } from "@/components/app/rol-badge";
 import { useState, useTransition } from "react";
-import { AlertCircle, CheckCircle2, Cpu, RotateCcw, Save, Search, UserRound } from "lucide-react";
+import { AlertCircle, CheckCircle2, Cpu, RotateCcw, Save, Search, UserRound } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { ListaPermisos } from "@/components/permisos/lista-permisos";
@@ -223,7 +223,7 @@ export function PermisosPorPersona({
                       </span>
                       {cuotaGuardadaId === persona.id && (
                         <span className="text-marca-700 inline-flex items-center gap-1 text-xs font-medium">
-                          <CheckCircle2 className="size-3.5" />
+                          <CheckCircle2 className="size-4" />
                           {t("tokenLimit.saved")}
                         </span>
                       )}
@@ -296,7 +296,7 @@ export function PermisosPorPersona({
                         });
                       }}
                     >
-                      <Save className="size-3.5" />
+                      <Save className="size-4" />
                       {t("tokenLimit.save")}
                     </Button>
                     {limitePersona.topeUsuario !== null && (
@@ -325,7 +325,7 @@ export function PermisosPorPersona({
                           });
                         }}
                       >
-                        <RotateCcw className="size-3.5" />
+                        <RotateCcw className="size-4" />
                         {t("tokenLimit.reset")}
                       </Button>
                     )}

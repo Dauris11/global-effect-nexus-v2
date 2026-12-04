@@ -8,7 +8,7 @@ import {
   Search,
   Users,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -339,7 +339,7 @@ export default async function PaginaAuditoria({
 
                       {evento.reservado && (
                         <p className="text-muted-foreground mt-1 inline-flex items-center gap-1 text-[11px]">
-                          <Lock className="size-3 shrink-0" />
+                          <Lock className="size-4 shrink-0" />
                           {t("reserved")}
                         </p>
                       )}

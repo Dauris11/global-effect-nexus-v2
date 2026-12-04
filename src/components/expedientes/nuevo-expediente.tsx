@@ -1,6 +1,6 @@
 "use client";
 
-import { FileScan, Loader2, Plus, Save } from "lucide-react";
+import { FileScan, Loader2, Plus, Save } from "@/components/ui/icon";
 import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 

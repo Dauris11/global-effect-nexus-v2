@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "@/components/ui/icon";
 
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";

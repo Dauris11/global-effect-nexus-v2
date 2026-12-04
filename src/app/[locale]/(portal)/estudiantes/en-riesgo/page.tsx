@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronLeft, HeartHandshake, Mail, MessageCircle, ShieldCheck } from "lucide-react";
+import { ChevronLeft, HeartHandshake, Mail, MessageCircle, ShieldCheck } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { MenuExportar } from "@/components/compartido/menu-exportar";

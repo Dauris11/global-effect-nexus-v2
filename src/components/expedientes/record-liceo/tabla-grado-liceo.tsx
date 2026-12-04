@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Info, Plus, Trash2 } from "lucide-react";
+import { AlertCircle, Info, Plus, Trash2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -79,7 +79,7 @@ export function TablaGradoLiceo({ valor, onCambio, onQuitar, indice }: { valor: 
               </label>
               {(sinLeer || dudosa) && (
                 <p className="col-span-3 flex items-center gap-1.5 text-xs font-medium text-tinta">
-                  {sinLeer ? <AlertCircle className="size-3.5" /> : <Info className="size-3.5" />}
+                  {sinLeer ? <AlertCircle className="size-4" /> : <Info className="size-4" />}
                   {sinLeer ? t("editor.missingMark") : t("editor.doubtfulMark")}
                 </p>
               )}

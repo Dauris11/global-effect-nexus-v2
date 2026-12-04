@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Maximize2, Minimize2, PhoneOff, Video } from "lucide-react";
+import { ExternalLink, Maximize2, Minimize2, PhoneOff, Video } from "@/components/ui/icon";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -66,7 +66,7 @@ export function SalaLlamadaEmbebida({
         <div className="flex shrink-0 items-center gap-2">
           <Button asChild variant="outline" size="sm">
             <a href={enlaceBase} target="_blank" rel="noreferrer">
-              <ExternalLink className="size-3.5" />
+              <ExternalLink className="size-4" />
               {t("openExternal")}
             </a>
           </Button>
@@ -87,7 +87,7 @@ export function SalaLlamadaEmbebida({
             </Button>
           )}
           <Button type="button" variant="destructive" size="sm" onClick={alCerrar}>
-            <PhoneOff className="size-3.5" />
+            <PhoneOff className="size-4" />
             {t("leave")}
           </Button>
         </div>

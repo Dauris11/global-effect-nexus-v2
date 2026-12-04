@@ -60,6 +60,8 @@ export const TIPOS_PRIORIDAD = [
   "evidencia_faltante",
   // transporte
   "viaje_del_turno",
+  // seguridad de la propia cuenta
+  "activar_dos_pasos",
   // técnicas: SOLO las recibe el developer (módulo «tecnico»)
   "error_produccion",
   "job_fallido",

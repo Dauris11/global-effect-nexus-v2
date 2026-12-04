@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { AlertCircle, ArrowLeft, Loader2, Mail, QrCode, ShieldCheck, Smartphone } from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Mail, QrCode, ShieldCheck, Smartphone } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";

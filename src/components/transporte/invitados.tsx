@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CalendarDays, Trash2, UserPlus, Users } from "lucide-react";
+import { CalendarDays, Trash2, UserPlus, Users } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { FormularioPuntual } from "@/components/transporte/formulario-puntual";
@@ -77,7 +77,7 @@ export function Invitados({
                   <p className="truncate text-sm font-medium text-tinta">{i.nombre}</p>
                   <p className="texto-meta flex flex-wrap items-center gap-x-3">
                     <span className="inline-flex items-center gap-1">
-                      <CalendarDays className="size-3" />
+                      <CalendarDays className="size-4" />
                       {fechaCorta(i.fecha, idioma)}
                     </span>
                     <span>

@@ -10,7 +10,7 @@ import {
   Plus,
   Save,
   Search,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { GrupoPersonasConFoto } from "@/components/app/avatar-persona";
@@ -122,7 +122,7 @@ export function TableroTareas({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2">
           <div className="relative min-w-48 flex-1 sm:max-w-64">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-tinta-3" />
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tinta-3" />
             <Input
               type="search"
               value={busqueda}
@@ -244,7 +244,7 @@ function Tarjeta({
           )}
           title={t(`priority.${tarea.prioridad}` as never)}
         >
-          <IconoPrioridad className="size-3.5" aria-hidden />
+          <IconoPrioridad className="size-4" aria-hidden />
           <span className="sr-only">{t(`priority.${tarea.prioridad}` as never)}</span>
         </span>
 
@@ -258,14 +258,14 @@ function Tarjeta({
             aria-label={t(`taskStatus.${siguiente}` as never)}
             className="shrink-0"
           >
-            <ChevronRight className="size-3.5" />
+            <ChevronRight className="size-4" />
           </Button>
         )}
       </div>
 
       <div className="mt-2 flex flex-col gap-1 text-xs text-tinta-2">
         <span className="inline-flex min-w-0 items-center gap-1">
-          <FolderOpen className="size-3 shrink-0" />
+          <FolderOpen className="size-4 shrink-0" />
           <span className="truncate">
             {tarea.proyecto ?? t("board.noProject")}
             {tarea.actividad ? ` › ${tarea.actividad}` : ""}
@@ -280,9 +280,9 @@ function Tarjeta({
             )}
           >
             {tarea.vencida ? (
-              <AlertCircle className="size-3 shrink-0" />
+              <AlertCircle className="size-4 shrink-0" />
             ) : (
-              <CalendarDays className="size-3 shrink-0" />
+              <CalendarDays className="size-4 shrink-0" />
             )}
             {fechaCorta(tarea.fecha_limite, idioma)}
           </span>
@@ -446,9 +446,9 @@ function FormularioTarea({
               cargando={enviando}
             >
               {enviando ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
               ) : (
-                <Save className="size-3.5" />
+                <Save className="size-4" />
               )}
               {enviando ? t("newTask.creating") : t("newTask.create")}
             </Button>

@@ -9,7 +9,7 @@ import {
   MessageSquareText,
   Users,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import { esPrioridadValida, tokenTrabajoDe } from "@/lib/estados-trabajo";
 

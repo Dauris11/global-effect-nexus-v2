@@ -1,4 +1,4 @@
-import { Check, Lock, Settings2 } from "lucide-react";
+import { Check, Lock, Settings2 } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +29,7 @@ export async function BloqueRol({ menu, abierto }: { menu: MenuDeRol; abierto: b
       <div className="grid gap-4 border-t border-linea p-4 sm:grid-cols-2">
         {menu.areas.map((area) => (
           <div key={area.clave} className="space-y-1.5">
-            <p className="texto-meta flex items-center gap-1.5 font-semibold tracking-wide uppercase">
+            <p className="texto-meta flex items-center gap-1.5 font-semibold">
               <area.area.icono className="size-3.5" />
               {area.etiqueta}
             </p>
@@ -45,8 +45,8 @@ export async function BloqueRol({ menu, abierto }: { menu: MenuDeRol; abierto: b
 
         {menu.ajustes.length > 0 && (
           <div className="space-y-1.5">
-            <p className="texto-meta flex items-center gap-1.5 font-semibold tracking-wide uppercase">
-              <Settings2 className="size-3.5" />
+            <p className="texto-meta flex items-center gap-1.5 font-semibold">
+              <Settings2 className="size-4" />
               {t("settingsArea")}
             </p>
             <ul className="space-y-1">
@@ -68,7 +68,7 @@ function Fila({ item }: { item: EntradaMenu }) {
   const contenido = (
     <>
       <span className={cn("mt-0.5 flex size-4 shrink-0 items-center justify-center", item.puedo ? "text-marca-700" : "text-tinta-3")}>
-        {item.puedo ? <Check className="size-3.5" /> : <Lock className="size-3" />}
+        {item.puedo ? <Check className="size-4" /> : <Lock className="size-4" />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm">{item.etiqueta}</span>

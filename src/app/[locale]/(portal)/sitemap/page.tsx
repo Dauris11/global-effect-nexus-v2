@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Globe, Layers, Search, Users } from "lucide-react";
+import { Globe, Layers, Search, Users } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { CifraAcademica } from "@/components/academico/cifra";

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Eye, Search, Undo2, UserSearch } from "lucide-react";
+import { ChevronDown, Eye, Search, Undo2, UserSearch } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 

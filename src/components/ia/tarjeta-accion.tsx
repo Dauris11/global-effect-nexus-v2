@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Undo2, X } from "lucide-react";
+import { Check, Undo2, X } from "@/components/ui/icon";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 

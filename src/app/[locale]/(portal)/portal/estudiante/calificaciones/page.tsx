@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarRange, Layers } from "lucide-react";
+import { CalendarRange, Layers } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

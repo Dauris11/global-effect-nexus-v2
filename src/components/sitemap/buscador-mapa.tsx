@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronRight, Lock, Search } from "lucide-react";
+import { ChevronRight, Lock, Search } from "@/components/ui/icon";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";

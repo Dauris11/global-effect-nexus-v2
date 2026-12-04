@@ -1,4 +1,4 @@
-import { HandCoins } from "lucide-react";
+import { HandCoins } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "@/components/ui/icon";
 
 import { ENTIDAD } from "@content/entidad";
 
@@ -20,7 +20,7 @@ export async function PaginaLegal({ clave, locale }: { clave: Clave; locale: str
   return (
     <article>
       <p className="inline-flex items-center gap-2 rounded-full border border-linea-fuerte px-3 py-1 text-meta font-semibold text-tinta-2">
-        <TriangleAlert aria-hidden className="size-3.5" />
+        <TriangleAlert aria-hidden className="size-4" />
         {t("borrador")}
       </p>
 

@@ -14,7 +14,7 @@ import {
   UserCog,
   Wrench,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import { Link, usePathname } from "@/i18n/navigation";
 import type { ClaveAjuste } from "@/lib/configuracion";
@@ -54,7 +54,7 @@ export function BarraAjustes({
 
   return (
     <nav aria-label={titulo} className="md:sticky md:top-20 md:self-start">
-      <p className="texto-meta mb-2 hidden px-2.5 text-xs font-semibold uppercase tracking-wide md:block">{titulo}</p>
+      <p className="texto-meta mb-2 hidden px-2.5 text-xs font-semibold md:block">{titulo}</p>
       <ul className="flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-col md:overflow-visible md:pb-0">
         {ajustes.map(({ clave, href, etiqueta }) => {
           const Icono = ICONO[clave];

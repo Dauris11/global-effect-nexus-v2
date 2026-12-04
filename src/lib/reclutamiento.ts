@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardCheck, HeartPulse, Home, School, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, ClipboardCheck, HeartPulse, Home, School, Users, type LucideIcon } from "@/components/ui/icon";
 
 import { FAMILIA_FIJA } from "@/lib/expedientes";
 

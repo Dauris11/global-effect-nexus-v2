@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ChevronLeft, CalendarDays, FolderKanban, Layers, ListTodo } from "lucide-react";
+import { ChevronLeft, CalendarDays, FolderKanban, Layers, ListTodo } from "@/components/ui/icon";
 
 import { PersonaConFoto } from "@/components/app/avatar-persona";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,8 @@ import {
 } from "@/lib/rbac";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
+
+import { StatusBadge } from "@/components/app/status-badge";
 
 import { ActividadesProyecto } from "@/components/operaciones/actividades-proyecto";
 import { EquipoProyecto } from "@/components/operaciones/equipo-proyecto";
@@ -150,20 +152,18 @@ export default async function PaginaDetalleProyectoGantt({
               href={verOperaciones ? "/proyectos/tablero" : "/bandeja?tab=tareas"}
               className="inline-flex items-center text-xs font-semibold text-marca-600 hover:underline"
             >
-              <ChevronLeft className="size-3.5 mr-1" />
+              <ChevronLeft className="size-4 mr-1" />
               {verOperaciones ? t("projects.backToProjects") : tNav("controlTower")}
             </Link>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-tinta sm:text-3xl flex items-center gap-2.5">
-            <FolderKanban className="size-6 text-marca-500" />
+          <h1 className="text-page flex items-center gap-2.5">
+            <FolderKanban className="size-5 text-marca-500" />
             {proyecto.nombre}
           </h1>
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge variant="neutra" className="capitalize text-xs">
-            {proyecto.estado.replace("_", " ")}
-          </Badge>
+          <StatusBadge status={proyecto.estado} />
           {proyecto.responsable && (
             <PersonaConFoto
               nombre={t("projects.leader", { nombre: proyecto.responsable })}

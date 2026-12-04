@@ -10,7 +10,7 @@ import {
   Save,
   ScanLine,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import { useTranslations } from "next-intl";
 
@@ -222,9 +222,9 @@ export function FormularioExpediente({ textos, catalogo }: { textos: TextosFormu
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <Button type="submit" size="sm" cargando={guardando}>
                   {guardando ? (
-                    <Loader2 className="size-3.5 animate-spin" />
+                    <Loader2 className="size-4 animate-spin" />
                   ) : (
-                    <Save className="size-3.5" />
+                    <Save className="size-4" />
                   )}
                   {guardando ? textos.guardando : textos.guardar}
                 </Button>
@@ -314,9 +314,9 @@ function LectorFicha({
 
         <Button type="submit" size="sm" cargando={leyendo} className="shrink-0">
           {leyendo ? (
-            <Loader2 className="size-3.5 animate-spin" />
+            <Loader2 className="size-4 animate-spin" />
           ) : (
-            <ScanLine className="size-3.5" />
+            <ScanLine className="size-4" />
           )}
           {leyendo ? textos.processing : textos.upload}
         </Button>
@@ -334,7 +334,7 @@ function LectorFicha({
 
       {fallo && (
         <p role="alert" className="flex items-start gap-1.5">
-          <AlertCircle className="mt-0.5 size-3.5 shrink-0 text-tinta" />
+          <AlertCircle className="mt-0.5 size-4 shrink-0 text-tinta" />
           <span className="text-xs text-tinta">{fallo}</span>
         </p>
       )}

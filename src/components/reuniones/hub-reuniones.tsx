@@ -18,7 +18,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Ban,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -341,7 +341,7 @@ export function HubReuniones({
           <CardContent className="p-4">
             <div className="flex items-center gap-2 text-marca-600 mb-1">
               <Calendar className="size-4" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-tinta-2">
+              <span className="text-xs font-semibold text-tinta-2">
                 {t("metrics.total")}
               </span>
             </div>
@@ -355,7 +355,7 @@ export function HubReuniones({
           <CardContent className="p-4">
             <div className="flex items-center gap-2 text-marca-600 mb-1">
               <Clock className="size-4" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-tinta-2">
+              <span className="text-xs font-semibold text-tinta-2">
                 {t("metrics.scheduled")}
               </span>
             </div>
@@ -369,7 +369,7 @@ export function HubReuniones({
           <CardContent className="p-4">
             <div className="flex items-center gap-2 text-marca-600 mb-1">
               <CalendarCheck className="size-4" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-tinta-2">
+              <span className="text-xs font-semibold text-tinta-2">
                 {t("metrics.completedMonth")}
               </span>
             </div>
@@ -383,7 +383,7 @@ export function HubReuniones({
           <CardContent className="p-4">
             <div className="flex items-center gap-2 text-marca-600 mb-1">
               <Users className="size-4" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-tinta-2">
+              <span className="text-xs font-semibold text-tinta-2">
                 {t("metrics.attendees")}
               </span>
             </div>
@@ -530,17 +530,17 @@ export function HubReuniones({
                     <div className="shrink-0">
                       {r.modalidad === "virtual" ? (
                         <div className="flex items-center gap-1 text-xs font-medium text-marca-700 bg-marca-50 px-2.5 py-1 rounded-md border border-marca-600/20">
-                          <Video className="size-3.5" />
+                          <Video className="size-4" />
                           <span>{t("modality.virtual")}</span>
                         </div>
                       ) : r.modalidad === "hibrida" ? (
                         <div className="flex items-center gap-1 text-xs font-medium text-marca-700 bg-marca-50 px-2.5 py-1 rounded-md border border-marca-600/20">
-                          <Sparkles className="size-3.5" />
+                          <Sparkles className="size-4" />
                           <span>{t("modality.hibrida")}</span>
                         </div>
                       ) : (
                         <div className="flex items-center gap-1 text-xs font-medium text-tinta-2 bg-muted px-2.5 py-1 rounded-md">
-                          <MapPin className="size-3.5" />
+                          <MapPin className="size-4" />
                           <span>{t("modality.presencial")}</span>
                         </div>
                       )}
@@ -558,11 +558,11 @@ export function HubReuniones({
                   {/* Fecha y Horario */}
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-tinta-2 border-y border-linea py-2.5 my-2">
                     <div className="flex items-center gap-1.5">
-                      <Calendar className="size-3.5 text-marca-600" />
+                      <Calendar className="size-4 text-marca-600" />
                       <span className="font-medium text-tinta">{r.fecha}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <Clock className="size-3.5 text-marca-600" />
+                      <Clock className="size-4 text-marca-600" />
                       <span className="font-mono text-tinta">
                         {r.hora_inicio} - {r.hora_fin}
                       </span>
@@ -576,7 +576,7 @@ export function HubReuniones({
                             rel="noopener noreferrer"
                             className="text-marca-600 hover:underline flex items-center gap-1 truncate"
                           >
-                            <ExternalLink className="size-3 shrink-0" />
+                            <ExternalLink className="size-4 shrink-0" />
                             <span className="truncate">{r.lugar_o_enlace}</span>
                           </a>
                         ) : (
@@ -608,7 +608,7 @@ export function HubReuniones({
                           )}
                         >
                           {p.tipo_participante === "estudiante" && (
-                            <GraduationCap className="size-3 text-marca-600" />
+                            <GraduationCap className="size-4 text-marca-600" />
                           )}
                           <span className="truncate max-w-[120px]">{p.nombre}</span>
                         </span>
@@ -620,7 +620,7 @@ export function HubReuniones({
                   {tieneMinuta && (
                     <div className="rounded-lg border border-linea bg-muted/40 p-3 space-y-1 text-xs">
                       <div className="flex items-center gap-1 font-semibold text-tinta">
-                        <FileText className="size-3.5 text-marca-600" />
+                        <FileText className="size-4 text-marca-600" />
                         <span>{t("minuta.title")}:</span>
                       </div>
                       <p className="text-tinta-2 whitespace-pre-line line-clamp-3">
@@ -654,7 +654,7 @@ export function HubReuniones({
                               }}
                               className="gap-1.5"
                             >
-                              <Video className="size-3.5" />
+                              <Video className="size-4" />
                               <span>{t("liveRoom.startCall")}</span>
                             </Button>
                           )}
@@ -669,7 +669,7 @@ export function HubReuniones({
                             }}
                             className="gap-1.5"
                           >
-                            <Video className="size-3.5" />
+                            <Video className="size-4" />
                             <span>{t("liveRoom.joinInWeb")}</span>
                           </Button>
 
@@ -693,7 +693,7 @@ export function HubReuniones({
                               }}
                               className="gap-1.5"
                             >
-                              <CheckCircle2 className="size-3.5" />
+                              <CheckCircle2 className="size-4" />
                               <span>{t("liveRoom.endCall")}</span>
                             </Button>
                           )}
@@ -711,7 +711,7 @@ export function HubReuniones({
                         }}
                         className="gap-1.5"
                       >
-                        <FileText className="size-3.5 text-marca-600" />
+                        <FileText className="size-4 text-marca-600" />
                         <span>
                           {tieneMinuta ? t("actions.editMinuta") : t("actions.writeMinuta")}
                         </span>
@@ -729,7 +729,7 @@ export function HubReuniones({
                         }}
                         className="gap-1.5 text-tinta-2 hover:text-tinta"
                       >
-                        <Ban className="size-3.5" />
+                        <Ban className="size-4" />
                         <span>{t("actions.cancel")}</span>
                       </Button>
                     )}
@@ -911,7 +911,7 @@ export function HubReuniones({
                           className="inline-flex items-center gap-1 rounded-md bg-marca-50 text-marca-800 border border-marca-600/30 px-2 py-0.5 text-xs font-medium"
                         >
                           {p.tipo === "estudiante" && (
-                            <GraduationCap className="size-3 text-marca-600" />
+                            <GraduationCap className="size-4 text-marca-600" />
                           )}
                           <span>{p.nombre}</span>
                           <button
@@ -919,7 +919,7 @@ export function HubReuniones({
                             onClick={() => toggleParticipante(p)}
                             className="hover:text-marca-900"
                           >
-                            <X className="size-3" />
+                            <X className="size-4" />
                           </button>
                         </span>
                       ))}
@@ -928,7 +928,7 @@ export function HubReuniones({
 
                   {/* Buscador de candidatos */}
                   <div className="relative">
-                    <Search className="absolute left-3 top-2.5 size-3.5 text-tinta-2" />
+                    <Search className="absolute left-3 top-2.5 size-4 text-tinta-2" />
                     <Input
                       type="text"
                       placeholder={t("dialogSchedule.searchAttendeesPlaceholder")}
@@ -955,15 +955,15 @@ export function HubReuniones({
                         >
                           <div className="flex items-center gap-2 truncate">
                             {c.tipo === "estudiante" ? (
-                              <GraduationCap className="size-3.5 text-marca-600 shrink-0" />
+                              <GraduationCap className="size-4 text-marca-600 shrink-0" />
                             ) : (
-                              <Users className="size-3.5 text-tinta-2 shrink-0" />
+                              <Users className="size-4 text-tinta-2 shrink-0" />
                             )}
                             <span className="truncate">{c.nombre}</span>
                             <span className="text-tinta-2 text-[10px]">({c.detalle_rol})</span>
                           </div>
                           {seleccionado && (
-                            <CheckCircle2 className="size-3.5 text-marca-600 shrink-0" />
+                            <CheckCircle2 className="size-4 text-marca-600 shrink-0" />
                           )}
                         </button>
                       );

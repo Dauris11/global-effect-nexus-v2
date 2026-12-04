@@ -2,7 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CheckCircle2, Loader2, Save, Search, TriangleAlert } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, Save, Search, TriangleAlert } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -250,7 +250,7 @@ export function RegistrarCalificaciones({
                       )}
                       {(m.retiros ?? 0) >= 2 && (
                         <span className="inline-flex items-center gap-1 font-medium text-status-warning-fg">
-                          <TriangleAlert className="size-3.5" aria-hidden />
+                          <TriangleAlert className="size-4" aria-hidden />
                           {t("withdrawalsLimit", { count: m.retiros ?? 0 })}
                         </span>
                       )}

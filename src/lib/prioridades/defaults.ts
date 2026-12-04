@@ -15,6 +15,8 @@ export const UNIVERSALES: readonly TipoPrioridad[] = [
   "tarea_semana",
   "proyecto_atrasado",
   "mi_solicitud_respondida",
+  // Solo sale a quien su rol real pide el segundo paso y aún no lo activó (proveedor `seguridad`).
+  "activar_dos_pasos",
 ];
 
 const delModulo = (m: string) => (Object.keys(MODULO_DE_TIPO) as TipoPrioridad[]).filter((t) => MODULO_DE_TIPO[t] === m);

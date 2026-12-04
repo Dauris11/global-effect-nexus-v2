@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ShieldCheck, X } from "lucide-react";
+import { Check, ShieldCheck, X } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { AvatarPersona, PersonaConFoto } from "@/components/app/avatar-persona";

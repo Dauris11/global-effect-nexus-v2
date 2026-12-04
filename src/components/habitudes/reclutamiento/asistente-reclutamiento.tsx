@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { AlertCircle, ArrowLeft, ArrowRight, Info, Save, Trash2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Info, Save, Trash2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarClock, Info } from "lucide-react";
+import { CalendarClock, Info } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

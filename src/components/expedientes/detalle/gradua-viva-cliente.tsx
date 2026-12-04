@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusCircle } from "lucide-react";
+import { PlusCircle } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -146,7 +146,7 @@ export function GraduaVivaCliente({
                                 className="h-7 gap-1 px-2 text-xs text-marca-700"
                                 onClick={() => alCalificar(m.codigo)}
                               >
-                                <PlusCircle className="size-3.5" aria-hidden />
+                                <PlusCircle className="size-4" aria-hidden />
                                 {ta("quickRetake")}
                               </Button>
                             )}

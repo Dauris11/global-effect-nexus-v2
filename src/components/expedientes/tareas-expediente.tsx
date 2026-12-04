@@ -1,4 +1,4 @@
-import { Award, CalendarClock, ClipboardList, UserRound } from "lucide-react";
+import { Award, CalendarClock, ClipboardList, UserRound } from "@/components/ui/icon";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";

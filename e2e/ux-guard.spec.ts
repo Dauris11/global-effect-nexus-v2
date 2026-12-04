@@ -154,7 +154,7 @@ async function medir(page: Page) {
 
       return (rgba(s.backgroundColor)?.a ?? 0) > 0.05 || parseFloat(s.borderTopWidth) > 0;
     });
-    const alturasMalas = botones.filter((b) => ![32, 36, 44].includes(Math.round(b.getBoundingClientRect().height))).map(etiquetaDe);
+    const alturasMalas = botones.filter((b) => ![32, 36, 44, 56].includes(Math.round(b.getBoundingClientRect().height))).map(etiquetaDe);
     const secundariosIguales = [...document.querySelectorAll("[data-variant=secondary]")]
       .filter(visible)
       .filter((b) => fondoReal(b) === fondoReal(b.parentElement))
@@ -184,7 +184,57 @@ async function medir(page: Page) {
       }
     }
 
-    return { blancos, alturasMalas, secundariosIguales, botonesFuera, variables, fondoBody, oscuros, graficos, kpis, listaTop, primarios, prioritarios, h1, activos, pestanasActivas, nVencidas, vencidasVisibles, tieneChipVencidas: !!chipVencidas, chipActivo };
+    // — Estándar de elementos (ronda 4, docs/ux-rules.md) —
+    const radioDe = (e: Element) => Math.round(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0);
+    const radiosMalos = botones
+      .filter((b) => {
+        const r = radioDe(b);
+        const h = Math.round(b.getBoundingClientRect().height);
+        return r !== 8 && r < h / 2 - 1;
+      })
+      .map((b) => `${etiquetaDe(b)} r=${radioDe(b)}`);
+    const iconosMalos: string[] = [];
+    for (const svg of document.querySelectorAll("svg.lucide")) {
+      if (!visible(svg) || svg.closest("[data-gantt],.leaflet-container,[data-barra-lateral] [data-insignia]")) continue;
+      const lado = Math.round(svg.getBoundingClientRect().width);
+      const enBadge = !!svg.closest("[data-slot=badge],[data-status-badge],.badge,[data-insignia]");
+      const permitidos = enBadge ? [12, 14, 16] : [16, 18, 20, 24];
+      const trazo = parseFloat(getComputedStyle(svg).strokeWidth);
+      if (!permitidos.includes(lado) || Math.abs(trazo - 1.75) > 0.01) {
+        const clase = String(svg.getAttribute("class") ?? "").split(" ").find((c) => c.startsWith("lucide-")) ?? "svg";
+        iconosMalos.push(`${clase}(${lado}px·${trazo})`);
+      }
+    }
+    const h1s = [...main.querySelectorAll("h1")].filter(visible);
+    const h1Malos = h1s.filter((h) => Math.round(parseFloat(getComputedStyle(h).fontSize)) !== 26).map((h) => `${(h.textContent ?? "").trim().slice(0, 24)}(${getComputedStyle(h).fontSize})`);
+    const h2Malos = [...main.querySelectorAll("h2")]
+      .filter(visible)
+      .filter((h) => Math.round(parseFloat(getComputedStyle(h).fontSize)) !== 17)
+      .map((h) => `${(h.textContent ?? "").trim().slice(0, 24)}(${getComputedStyle(h).fontSize})`);
+    const inputsMalos = [...main.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]), select, [role=combobox]")]
+      .filter(visible)
+      .filter((i) => !i.closest(".leaflet-container,[data-gantt],[role=dialog]"))
+      .filter((i) => Math.round(i.getBoundingClientRect().height) !== 36)
+      .map((i) => `${i.tagName.toLowerCase()}[${i.getAttribute("name") ?? i.getAttribute("aria-label") ?? ""}](${Math.round(i.getBoundingClientRect().height)}px)`);
+    // Textos visibles: claves i18n sin traducir, palabras sin tilde y «Detalle» en las migas.
+    const SIN_TILDE = /\b(creacion|planificacion|gestion|informacion|sesion|accion|descripcion|numero|telefono|direccion|categoria)\b/i;
+    const CLAVE_I18N = /^[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9_]+){2,}$/;
+    const textosMalos: string[] = [];
+    const caminante = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = caminante.nextNode(); n; n = caminante.nextNode()) {
+      const txt = (n.textContent ?? "").trim();
+      const padre = n.parentElement;
+      if (!txt || !padre || !visible(padre) || padre.closest("script,style,code,pre,input,textarea,[data-sin-auditar]")) continue;
+      if (CLAVE_I18N.test(txt)) textosMalos.push(`clave «${txt.slice(0, 40)}»`);
+      else if (SIN_TILDE.test(txt)) textosMalos.push(`sin tilde «${txt.slice(0, 40)}»`);
+    }
+    for (const nav of document.querySelectorAll("nav[aria-label]")) {
+      if (/^(breadcrumb|migas|ruta)/i.test(nav.getAttribute("aria-label") ?? "") || nav.querySelector("ol")) {
+        if (/(^|›|\s)Detalle(\s|$)/.test(nav.textContent ?? "")) textosMalos.push("migas con «Detalle»");
+      }
+    }
+
+    return { radiosMalos, iconosMalos, h1Malos, h1Total: h1s.length, h2Malos, inputsMalos, textosMalos: [...new Set(textosMalos)], blancos, alturasMalas, secundariosIguales, botonesFuera, variables, fondoBody, oscuros, graficos, kpis, listaTop, primarios, prioritarios, h1, activos, pestanasActivas, nVencidas, vencidasVisibles, tieneChipVencidas: !!chipVencidas, chipActivo };
   });
 }
 
@@ -193,7 +243,11 @@ test.describe("ux-guard", () => {
 
   // `developer` no se recorre: tiene el mismo menú y permisos que `owner` y «Ver como» no puede asumirlo (haría falta una cuenta real).
   // Cada rol se recorre dos veces: en claro y en oscuro (mismas reglas, más las del modo oscuro).
-  const combinaciones = ROLES.filter((r) => r !== "developer").flatMap((r) => (["claro", "oscuro"] as const).map((m) => [r, m] as const));
+  // `UX_ROLES=owner,docente` y `UX_MODOS=claro` acotan la corrida (útil mientras se arregla algo concreto).
+  const soloRoles = process.env.UX_ROLES?.split(",").filter(Boolean);
+  const soloModos = process.env.UX_MODOS?.split(",").filter(Boolean);
+  const combinaciones = ROLES.filter((r) => r !== "developer" && (!soloRoles || soloRoles.includes(r)))
+    .flatMap((r) => (["claro", "oscuro"] as const).filter((m) => !soloModos || soloModos.includes(m)).map((m) => [r, m] as const));
 
   for (const [rol, modo] of combinaciones) {
     test(`rol ${rol} · ${modo}`, async ({ page, context }) => {
@@ -314,6 +368,35 @@ test.describe("ux-guard", () => {
 
           await test.step("acciones-dentro", async () => {
             anotar(rol, href, "acciones-dentro", m.botonesFuera.length === 0, `sobresalen de su tabla: ${m.botonesFuera.slice(0, 4).join(", ")}`);
+          });
+
+          // Contabilidad queda fuera de la ronda 4 (la mantiene su equipo): no se le aplican las reglas nuevas.
+          const ronda4 = !href.startsWith("/contabilidad");
+
+          await test.step("botones-radio", async () => {
+            if (!ronda4 || oscuro) return;
+            anotar(rol, href, "botones-radio", m.radiosMalos.length === 0, `radio distinto de 8 o píldora: ${m.radiosMalos.slice(0, 4).join(", ")}`);
+          });
+
+          await test.step("iconos", async () => {
+            if (!ronda4 || oscuro) return;
+            anotar(rol, href, "iconos", m.iconosMalos.length === 0, `${m.iconosMalos.length} fuera de 16/18/20/24 px o trazo 1.75: ${[...new Set(m.iconosMalos)].slice(0, 4).join(", ")}`);
+          });
+
+          await test.step("titulos", async () => {
+            if (!ronda4 || oscuro) return;
+            const ok = m.h1Total === 1 && m.h1Malos.length === 0 && m.h2Malos.length === 0;
+            anotar(rol, href, "titulos", ok, `h1=${m.h1Total} ${m.h1Malos.join(", ")} · h2 fuera de 17 px: ${m.h2Malos.slice(0, 3).join(", ")}`);
+          });
+
+          await test.step("inputs", async () => {
+            if (!ronda4 || oscuro) return;
+            anotar(rol, href, "inputs", m.inputsMalos.length === 0, `fuera de 36 px: ${m.inputsMalos.slice(0, 4).join(", ")}`);
+          });
+
+          await test.step("textos", async () => {
+            if (!ronda4 || oscuro) return;
+            anotar(rol, href, "textos", m.textosMalos.length === 0, m.textosMalos.slice(0, 4).join(", "));
           });
 
           await test.step("titulo = modulo", async () => {

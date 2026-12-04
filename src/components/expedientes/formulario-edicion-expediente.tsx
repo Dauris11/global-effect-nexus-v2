@@ -12,7 +12,7 @@ import {
   PencilLine,
   Save,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -148,7 +148,7 @@ export function FormularioEdicionExpediente({
           </div>
           {editando && (
             <span className="absolute -right-1 -bottom-1 rounded-full border-2 border-white bg-marca-500 p-1 text-white shadow-md transition-transform group-hover:scale-110 dark:border-slate-950">
-              <ImagePlus className="size-3" />
+              <ImagePlus className="size-4" />
             </span>
           )}
         </label>
@@ -169,12 +169,12 @@ export function FormularioEdicionExpediente({
               >
                 {editando ? (
                   <>
-                    <X className="size-3.5" />
+                    <X className="size-4" />
                     {textos.cancelar}
                   </>
                 ) : (
                   <>
-                    <PencilLine className="size-3.5" />
+                    <PencilLine className="size-4" />
                     {textos.editarExpediente}
                   </>
                 )}
@@ -196,7 +196,7 @@ export function FormularioEdicionExpediente({
             />
           ) : (
             <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-              <Eye className="size-3.5 shrink-0" />
+              <Eye className="size-4 shrink-0" />
               {textos.verExpediente}
             </p>
           )}

@@ -1,4 +1,4 @@
-import { CalendarClock, Users } from "lucide-react";
+import { CalendarClock, Users } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/app/status-badge";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Plus, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, Plus, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -78,7 +78,7 @@ export function AccionesMateria({
 
       {estado.estado !== "inicial" && estado.estado !== "ok" && (
         <p role="alert" className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-tinta">
-          <AlertCircle className="mt-px size-3.5 shrink-0" aria-hidden />
+          <AlertCircle className="mt-px size-4 shrink-0" aria-hidden />
           {t(MENSAJE_ERROR[estado.estado])}
         </p>
       )}

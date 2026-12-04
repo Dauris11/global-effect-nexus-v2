@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { ALERTA_RIESGO } from "@/lib/paleta";

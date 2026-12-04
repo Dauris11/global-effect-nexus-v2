@@ -12,7 +12,7 @@ import {
   Plus,
   Save,
   Trash2,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -395,7 +395,7 @@ export function FormularioRecurrente({
                       title={t("copyToAll")}
                       onClick={() => copiarATodos(dia)}
                     >
-                      <Copy className="size-3.5 text-tinta-3" />
+                      <Copy className="size-4 text-tinta-3" />
                     </Button>
                   )}
                 </div>
@@ -411,7 +411,7 @@ export function FormularioRecurrente({
                       >
                         <div className="mb-2.5 flex items-center justify-between">
                           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-marca-700">
-                            <Clock className="size-3.5 text-marca-500" />
+                            <Clock className="size-4 text-marca-500" />
                             {idx === 0
                               ? t("tripGoing", { defaultValue: "Ida" })
                               : idx === 1
@@ -432,7 +432,7 @@ export function FormularioRecurrente({
                               })}
                               onClick={() => invertirParadas(dia, idx)}
                             >
-                              <ArrowUpDown className="size-3.5" />
+                              <ArrowUpDown className="size-4" />
                             </Button>
                             {config.viajes.length > 1 && (
                               <Button
@@ -445,7 +445,7 @@ export function FormularioRecurrente({
                                 })}
                                 onClick={() => eliminarViaje(dia, idx)}
                               >
-                                <Trash2 className="size-3.5" />
+                                <Trash2 className="size-4" />
                               </Button>
                             )}
                           </div>
@@ -479,7 +479,7 @@ export function FormularioRecurrente({
                           {/* Parada de Abordaje */}
                           <div className="space-y-1">
                             <Label className="gap-1 text-xs text-tinta-2">
-                              <MapPin className="size-3 text-marca-500" />
+                              <MapPin className="size-4 text-marca-500" />
                               {t("pickupStop")}
                             </Label>
                             <Select
@@ -504,7 +504,7 @@ export function FormularioRecurrente({
                           {/* Parada de Destino */}
                           <div className="space-y-1">
                             <Label className="gap-1 text-xs text-tinta-2">
-                              <MapPin className="size-3 text-marca-700" />
+                              <MapPin className="size-4 text-marca-700" />
                               {t("dropoffStop")}
                             </Label>
                             <Select
@@ -539,7 +539,7 @@ export function FormularioRecurrente({
                       onClick={() => agregarViaje(dia)}
                       className="w-full gap-1.5 text-xs"
                     >
-                      <Plus className="size-3.5" />
+                      <Plus className="size-4" />
                       {t("addAnotherTrip", {
                         defaultValue: "Agregar otro viaje a este día",
                       })}

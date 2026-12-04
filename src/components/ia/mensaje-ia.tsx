@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, ArrowUpRight, Check } from "lucide-react";
+import { AlertCircle, ArrowUpRight, Check } from "@/components/ui/icon";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 

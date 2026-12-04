@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronRight, School } from "lucide-react";
+import { CalendarDays, ChevronRight, School } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { PersonaConFoto } from "@/components/app/avatar-persona";

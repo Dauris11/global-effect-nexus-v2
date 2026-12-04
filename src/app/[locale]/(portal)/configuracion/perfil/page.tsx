@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Mail, Palette, ShieldCheck, User } from "lucide-react";
+import { Mail, Palette, ShieldCheck, User } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -12,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
 import { exigeSegundoPaso } from "@/lib/segundo-paso";
 import { metodoDe } from "@/server/auth/segundo-paso";
+import { BannerDosPasos } from "@/components/perfil/banner-dos-pasos";
 import { SeguridadDosPasos } from "@/components/perfil/seguridad-dos-pasos";
 import { consultarUna } from "@/lib/db";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
@@ -58,6 +59,11 @@ export default async function PaginaConfiguracionPerfil({
   return (
     <div className="animate-entrada space-y-6 pb-10">
       <PageHeader title={t("title")} />
+      {exigeSegundoPaso(usuario.rolReal) && !metodoSegundoPaso && (
+        <NextIntlClientProvider messages={mensajesSeguridad}>
+          <BannerDosPasos />
+        </NextIntlClientProvider>
+      )}
 
       <header className="flex items-center gap-4 rounded-card border border-linea bg-card p-5">
         <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-2 text-2xl font-semibold text-tinta ring-1 ring-linea">
@@ -115,7 +121,7 @@ export default async function PaginaConfiguracionPerfil({
             <CardContent className="space-y-3 text-sm">
               <div>
                 <p className="texto-meta flex items-center gap-1.5">
-                  <Mail className="size-3.5" aria-hidden />
+                  <Mail className="size-4" aria-hidden />
                   {t("emailLabel")}
                 </p>
                 <p className="truncate font-medium text-tinta">{usuario.email}</p>
@@ -130,7 +136,9 @@ export default async function PaginaConfiguracionPerfil({
           {/* Solo los roles con verificación en dos pasos (owner, developer, contabilidad). */}
           {exigeSegundoPaso(usuario.rolReal) && (
             <NextIntlClientProvider messages={mensajesSeguridad}>
-              <SeguridadDosPasos metodo={metodoSegundoPaso} />
+              <div id="seguridad" className="scroll-mt-20">
+                <SeguridadDosPasos metodo={metodoSegundoPaso} />
+              </div>
             </NextIntlClientProvider>
           )}
 

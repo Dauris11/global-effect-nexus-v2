@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { ENTIDAD } from "@content/entidad";

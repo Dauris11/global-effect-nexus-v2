@@ -13,7 +13,7 @@ import {
   Plus,
   Save,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { AccionesFila } from "@/components/academico/acciones-fila";
@@ -219,7 +219,7 @@ export function GestionPeriodos({
                   size="sm"
                   onClick={() => setEditando("nuevo")}
                 >
-                  <Plus className="size-3.5" />
+                  <Plus className="size-4" />
                   {t("terms.new")}
                 </Button>
               )}
@@ -329,15 +329,15 @@ function FilaPeriodo({
             o si lo que toca es cerrarlo. */}
         <p className="text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px]">
           <span className="inline-flex items-center gap-1">
-            <BookOpen className="size-3" />
+            <BookOpen className="size-4" />
             {t("terms.counts.subjects")}: <b>{periodo.materias}</b>
           </span>
           <span className="inline-flex items-center gap-1">
-            <GraduationCap className="size-3" />
+            <GraduationCap className="size-4" />
             {t("terms.counts.enrollments360")}: <b>{periodo.inscripciones_360}</b>
           </span>
           <span className="inline-flex items-center gap-1">
-            <Users className="size-3" />
+            <Users className="size-4" />
             {t("terms.counts.enrollments")}: <b>{periodo.inscripciones}</b>
           </span>
         </p>
@@ -478,9 +478,9 @@ function FormularioPeriodo({
           cargando={enviando}
         >
           {enviando ? (
-            <Loader2 className="size-3.5 animate-spin" />
+            <Loader2 className="size-4 animate-spin" />
           ) : (
-            <Save className="size-3.5" />
+            <Save className="size-4" />
           )}
           {enviando
             ? periodo

@@ -1,4 +1,4 @@
-import { GraduationCap } from "lucide-react";
+import { GraduationCap } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Card } from "@/components/ui/card";

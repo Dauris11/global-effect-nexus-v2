@@ -7,7 +7,7 @@ import {
   Paperclip,
   Save,
   Send,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";
@@ -346,7 +346,7 @@ export function FormularioSolicitudDinamica({
 
           <div className="space-y-1.5">
             <Label htmlFor="sol-cot-mat" className="flex items-center gap-1.5 text-xs font-medium text-tinta-2">
-              <Paperclip className="size-3.5" />
+              <Paperclip className="size-4" />
               {td("cotizacionOpcional")}
             </Label>
             <Input
@@ -604,7 +604,7 @@ export function FormularioSolicitudDinamica({
 
           <div className="space-y-1.5">
             <Label htmlFor="sol-cot-otro" className="flex items-center gap-1.5 text-xs font-medium text-tinta-2">
-              <Paperclip className="size-3.5" />
+              <Paperclip className="size-4" />
               {td("cotizacionOpcional")}
             </Label>
             <Input

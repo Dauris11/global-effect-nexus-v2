@@ -22,7 +22,7 @@ import { diaEnRD } from "@/lib/fechas";
 import { asistenciaDeClase, claseDelEstudiante } from "@/server/estudiantes/clases";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { tareasDelEstudiante } from "@/server/estudiantes/tareas";
-import { BookOpen } from "lucide-react";
+import { BookOpen } from "@/components/ui/icon";
 
 export async function generateMetadata({
   params,

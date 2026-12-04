@@ -12,7 +12,7 @@ import {
   ScrollText,
   User,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { AvatarPersona } from "@/components/app/avatar-persona";
@@ -435,7 +435,7 @@ function ErrorRevision({ texto }: { texto: string | null }) {
 
   return (
     <p role="alert" className="flex items-center gap-2 rounded-control bg-tinta px-3 py-2 text-xs text-background">
-      <AlertCircle className="size-3.5 shrink-0" />
+      <AlertCircle className="size-4 shrink-0" />
       {texto}
     </p>
   );

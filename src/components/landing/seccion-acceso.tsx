@@ -1,4 +1,4 @@
-import { ArrowUpRight, Bus, LogIn, Utensils } from "lucide-react";
+import { ArrowUpRight, Bus, LogIn, Utensils } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, HandCoins, Mail, PencilLine, Phone } from "lucide-react";
+import { Eye, HandCoins, Mail, PencilLine, Phone } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";

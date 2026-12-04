@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
+import { AlertTriangle, Loader2, MoreHorizontal, Trash2 } from "@/components/ui/icon";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,8 +10,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   eliminarExpediente,
   type DepClave,
@@ -38,6 +38,7 @@ export function EliminarExpediente({
   id: string;
   textos: {
     delete: string;
+    more: string;
     confirmDelete: string;
     deleting: string;
     cancel: string;
@@ -71,16 +72,20 @@ export function EliminarExpediente({
         if (!valor) setArmado(false);
       }}
     >
-      <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant="destructive"
-          size="sm"
-        >
-          <Trash2 className="size-4" />
-          {textos.delete}
-        </Button>
-      </DialogTrigger>
+      {/* Lo destructivo vive dentro de ⋯ (ronda 4), no como botón rojo en el encabezado. */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="secondary" size="icon" aria-label={textos.more} title={textos.more}>
+            <MoreHorizontal />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem className="text-(--btn-danger-fg)" onSelect={() => setAbierto(true)}>
+            <Trash2 aria-hidden />
+            {textos.delete}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <DialogContent className="sm:max-w-md">
         {enUso ? (

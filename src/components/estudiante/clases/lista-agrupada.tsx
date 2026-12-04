@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ClipboardCheck, FileText, Megaphone, Paperclip } from "lucide-react";
+import { ChevronDown, ClipboardCheck, FileText, Megaphone, Paperclip } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";

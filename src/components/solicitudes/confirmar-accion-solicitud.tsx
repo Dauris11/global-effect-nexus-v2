@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AlertCircle, Check, X } from "lucide-react";
+import { AlertCircle, Check, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -126,7 +126,7 @@ export function ConfirmarAccionSolicitud({
 
         {error && (
           <p role="alert" className="flex items-center gap-2 rounded-control bg-tinta px-3 py-2 text-xs text-background">
-            <AlertCircle className="size-3.5 shrink-0" />
+            <AlertCircle className="size-4 shrink-0" />
             {error}
           </p>
         )}

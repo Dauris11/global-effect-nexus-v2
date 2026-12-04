@@ -23,7 +23,7 @@ import {
   Sparkles,
   UserMinus,
   UserPlus,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 /**
  * `becado` desde la 0047 (el `regular` era el alumno de curso técnico y los cursos ya

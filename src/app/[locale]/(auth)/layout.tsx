@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "@/components/ui/icon";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 

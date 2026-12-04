@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Download, FileSpreadsheet, FileText, Printer, Table2 } from "lucide-react";
+import { ChevronDown, Download, FileSpreadsheet, FileText, Printer, Table2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";

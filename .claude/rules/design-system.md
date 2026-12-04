@@ -96,7 +96,7 @@ migró. Botones 14/600, altura 36 (sm 32, lg 44).
   `Dialog`, `Badge`, `Tabs`, `Skeleton`, `StatCard`, `FilaChips`,
   `ChipFiltro`, `EstadoVacio`, `EncabezadoPagina`) antes de escribir clases.
 - `ui/` solo tiene primitivos. Lo de un dominio va en `components/<dominio>/`.
-- Iconos: solo `lucide-react`, nunca emoji. `size-4`, `size-5`, `size-6`.
+- Iconos: solo `lucide-react` vía `@/components/ui/icon` (nunca emoji, nunca importar lucide directo). 16 px (`size-4`) en botones, chips y celdas, 18 en sidebar y títulos de sección, 20 (`size-5`) en encabezado de módulo y estado vacío, 24 puntual; trazo 1.75. Detalle en `docs/ux-rules.md` · Estándar de elementos.
 - Botón de guardar con el icono `Save`.
 - Formularios: por `docs/ux-rules.md` §6–7, en panel lateral (`SidePanelForm`) con lo
   obligatorio a la vista y lo demás en «Más detalles»; **sin** modo normal/guiado. El

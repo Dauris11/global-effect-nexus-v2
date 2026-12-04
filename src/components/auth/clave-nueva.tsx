@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Circle, Eye, EyeOff, Loader2, Save } from "lucide-react";
+import { Check, Circle, Eye, EyeOff, Loader2, Save } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { VerificarCodigoCorreo } from "@/components/auth/verificar-codigo-correo";
@@ -220,7 +220,7 @@ export function ClaveNueva() {
         <ul id="requisitos-clave" aria-label={t("requirements")} className="space-y-1 pt-1">
           {lista.map((r) => (
             <li key={r.texto} className="flex items-center gap-2 text-meta text-tinta-2">
-              {r.cumplido ? <Check className="size-3.5 text-marca-700" aria-hidden /> : <Circle className="size-3.5 text-tinta-3" aria-hidden />}
+              {r.cumplido ? <Check className="size-4 text-marca-700" aria-hidden /> : <Circle className="size-4 text-tinta-3" aria-hidden />}
               <span className={r.cumplido ? "text-tinta" : undefined}>{r.texto}</span>
               <span className="sr-only">{r.cumplido ? t("met") : t("pending")}</span>
             </li>

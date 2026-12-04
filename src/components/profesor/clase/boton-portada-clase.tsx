@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Loader2 } from "lucide-react";
+import { Camera, Loader2 } from "@/components/ui/icon";
 
 import type { OrigenClase } from "@/lib/clases";
 import { guardarPortadaClase } from "@/server/profesor/acciones";
@@ -68,9 +68,9 @@ export function BotonPortadaClase({
         className="inline-flex items-center gap-1 rounded-full bg-tinta/80 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-tinta"
       >
         {pendiente ? (
-          <Loader2 className="size-3 animate-spin" />
+          <Loader2 className="size-4 animate-spin" />
         ) : (
-          <Camera className="size-3" />
+          <Camera className="size-4" />
         )}
         {pendiente ? etiquetaSubiendo : etiqueta}
       </button>

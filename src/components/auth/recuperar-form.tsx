@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Mail } from "lucide-react";
+import { Mail } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Alert } from "@/components/ui/alert";

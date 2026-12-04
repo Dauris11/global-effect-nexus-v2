@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FolderUp, UploadCloud, CheckCircle2, Award } from "lucide-react";
+import { FolderUp, UploadCloud, CheckCircle2, Award } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { BuzonTareaMoodle } from "@/components/estudiante/buzon-tarea-moodle";

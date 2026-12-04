@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Loader2, X } from "lucide-react";
+import { Check, Loader2, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 

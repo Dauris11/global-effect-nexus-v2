@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { CalendarOff, Save, Trash2, Users } from "lucide-react";
+import { CalendarOff, Save, Trash2, Users } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
@@ -61,7 +61,7 @@ export function PeriodosSinClases({
                   <p className="text-meta flex flex-wrap items-center gap-x-2">
                     {p.motivo && <span>{p.motivo}</span>}
                     <span className="flex items-center gap-1">
-                      {p.profesor_id === null && <Users aria-hidden className="size-3.5" />}
+                      {p.profesor_id === null && <Users aria-hidden className="size-4" />}
                       {p.profesor_id === null ? t("paraTodos") : p.profesor_nombre}
                     </span>
                   </p>

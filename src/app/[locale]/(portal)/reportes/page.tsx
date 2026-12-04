@@ -12,7 +12,7 @@ import {
   ShieldAlert,
   Star,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MapPin, Search, UserPlus, Users } from "lucide-react";
+import { MapPin, Search, UserPlus, Users } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { GraficaAnillo, GraficaBarras } from "@/components/dashboard/graficas";
@@ -154,7 +154,7 @@ export function PasajerosChofer({
         {pasajeros.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <div className="relative min-w-44 flex-1 sm:max-w-xs">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-tinta-3" />
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tinta-3" />
               <Input
                 type="search"
                 value={busqueda}
@@ -205,7 +205,7 @@ export function PasajerosChofer({
                 <div>
                   <p className="font-semibold text-tinta">{p.nombre}</p>
                   <p className="text-tinta-2">
-                    <MapPin className="mr-0.5 inline size-3 text-marca-500" />
+                    <MapPin className="mr-0.5 inline size-4 text-marca-500" />
                     {p.parada_abordaje_nombre} → {p.parada_destino_nombre}
                   </p>
                 </div>

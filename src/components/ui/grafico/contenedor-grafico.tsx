@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3 } from "lucide-react";
+import { BarChart3 } from "@/components/ui/icon";
 
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { cn } from "@/lib/utils";

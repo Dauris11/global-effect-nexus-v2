@@ -15,7 +15,7 @@ import {
   Clock,
   Grid3x3,
   List,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -351,9 +351,9 @@ export default function CalendarioBaseInterno({
               )}
             >
               <span className="flex min-w-0 items-center gap-1">
-                <Icono className="size-3 shrink-0" aria-hidden />
+                <Icono className="size-4 shrink-0" aria-hidden />
                 {IconoPri && (
-                  <IconoPri className={cn("size-3 shrink-0", visPri.texto)} aria-hidden />
+                  <IconoPri className={cn("size-4 shrink-0", visPri.texto)} aria-hidden />
                 )}
                 {!enLista && arg.timeText && (
                   <span className="shrink-0 opacity-80">{arg.timeText}</span>
@@ -411,7 +411,7 @@ export default function CalendarioBaseInterno({
 
                 return (
                   <li key={origen} className="texto-meta flex items-center gap-1.5">
-                    <Icono className="size-3.5" aria-hidden />
+                    <Icono className="size-4" aria-hidden />
                     {etiquetaOrigen(origen)}
                   </li>
                 );
@@ -429,7 +429,7 @@ export default function CalendarioBaseInterno({
                 return (
                   <li key={estado} className={cn("texto-meta flex items-center gap-1.5 font-medium", v.texto)}>
                     <span aria-hidden className={cn("size-2 shrink-0 rounded-full", v.solido)} />
-                    <Icono className="size-3.5 shrink-0" aria-hidden />
+                    <Icono className="size-4 shrink-0" aria-hidden />
                     {textoEstado(estado)}
                   </li>
                 );
@@ -446,7 +446,7 @@ export default function CalendarioBaseInterno({
 
                 return (
                   <li key={prioridad} className={cn("texto-meta flex items-center gap-1.5 font-medium", v.texto)}>
-                    <Icono className="size-3.5 shrink-0" aria-hidden />
+                    <Icono className="size-4 shrink-0" aria-hidden />
                     {textoPrioridad(prioridad)}
                   </li>
                 );

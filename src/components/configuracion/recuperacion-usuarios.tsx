@@ -1,6 +1,6 @@
 "use client";
 
-import { Mail, Search } from "lucide-react";
+import { Mail, Search } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 import { useActionState, useMemo, useState } from "react";
 

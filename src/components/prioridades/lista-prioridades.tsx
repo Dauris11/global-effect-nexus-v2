@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, MoreHorizontal } from "lucide-react";
+import { Check, ChevronRight, MoreHorizontal } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 

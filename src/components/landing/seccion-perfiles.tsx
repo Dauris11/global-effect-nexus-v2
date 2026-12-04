@@ -11,7 +11,7 @@ import {
   ListChecks,
   Users,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/ui/icon";
 
 import { MotionConfig, motion } from "motion/react";
 
@@ -128,7 +128,7 @@ export function SeccionPerfiles({ textos }: { textos: TextosPerfiles }) {
           <i className="size-2.5 rounded-full bg-linea-fuerte" />
           <i className="size-2.5 rounded-full bg-linea-fuerte" />
           <span className="ml-2 inline-flex items-center gap-1.5 text-xs font-semibold text-tinta-3">
-            <Home className="size-3.5" />
+            <Home className="size-4" />
             {textos.vista}
           </span>
         </div>

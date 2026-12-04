@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, ClipboardCheck, FileText, Paperclip, X } from "lucide-react";
+import { Check, ClipboardCheck, FileText, Paperclip, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { PersonaConFoto } from "@/components/app/avatar-persona";

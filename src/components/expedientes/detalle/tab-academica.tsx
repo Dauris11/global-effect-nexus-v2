@@ -1,4 +1,4 @@
-import { ClipboardPen, History } from "lucide-react";
+import { ClipboardPen, History } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { HistorialAcademico } from "@/components/academico/historial-academico";

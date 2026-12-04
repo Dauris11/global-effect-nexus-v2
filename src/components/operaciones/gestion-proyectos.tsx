@@ -14,7 +14,7 @@ import {
   Plus,
   Save,
   Search,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { PersonaConFoto } from "@/components/app/avatar-persona";
@@ -115,7 +115,7 @@ export function GestionProyectos({
     <div className={cn("space-y-4", ANIMACION.entrada)}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative min-w-48 flex-1 sm:max-w-64">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-tinta-3" />
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tinta-3" />
           <Input
             type="search"
             value={busqueda}
@@ -138,7 +138,7 @@ export function GestionProyectos({
               aria-pressed={vista === valor}
               onClick={() => elegirVista(valor)}
               className={cn(
-                "text-label inline-flex min-h-8 items-center gap-1.5 rounded-[9px] px-3 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                "text-label inline-flex min-h-8 items-center gap-1.5 rounded-[8px] px-3 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 vista === valor ? "bg-marca-500 text-white" : "text-tinta-2 hover:bg-muted hover:text-tinta",
               )}
             >
@@ -255,7 +255,7 @@ function Tarjeta({
             aria-label={t("editProject.edit")}
             className="shrink-0"
           >
-            <Pencil className="size-3.5" />
+            <Pencil className="size-4" />
           </Button>
         )}
 
@@ -269,7 +269,7 @@ function Tarjeta({
             aria-label={t(`projectStatus.${siguiente}` as never)}
             className="shrink-0"
           >
-            <ChevronRight className="size-3.5" />
+            <ChevronRight className="size-4" />
           </Button>
         )}
       </div>
@@ -281,7 +281,7 @@ function Tarjeta({
 
         {(proyecto.fecha_inicio || proyecto.fecha_fin) && (
           <span className="inline-flex items-center gap-1">
-            <CalendarDays className="size-3 shrink-0" />
+            <CalendarDays className="size-4 shrink-0" />
             {fechaCorta(proyecto.fecha_inicio, idioma)} — {fechaCorta(proyecto.fecha_fin, idioma)}
           </span>
         )}
@@ -290,7 +290,7 @@ function Tarjeta({
       <div className="space-y-1">
         <div className="flex items-center justify-between text-xs">
           <span className="inline-flex items-center gap-1 text-tinta-2">
-            <ListTodo className="size-3 shrink-0" />
+            <ListTodo className="size-4 shrink-0" />
             {proyecto.tareas === 0
               ? t("project.noTasks")
               : t("project.tasksDone", { done: proyecto.hechas, total: proyecto.tareas })}
@@ -430,9 +430,9 @@ function FormularioProyecto({
               cargando={enviando}
             >
               {enviando ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
               ) : (
-                <Save className="size-3.5" />
+                <Save className="size-4" />
               )}
               {enviando
                 ? proyecto

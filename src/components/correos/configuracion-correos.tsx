@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Bot, CheckCircle2, Lock, Mail, Save, UserCheck } from "lucide-react";
+import { Bot, CheckCircle2, Lock, Mail, Save, UserCheck } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";

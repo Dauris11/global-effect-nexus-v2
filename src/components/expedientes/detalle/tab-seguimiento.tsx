@@ -1,4 +1,4 @@
-import { ChevronRight, CheckCircle2, XCircle } from "lucide-react";
+import { ChevronRight, CheckCircle2, XCircle } from "@/components/ui/icon";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Filas, Seccion, Vacio } from "@/components/expedientes/detalle/ficha";

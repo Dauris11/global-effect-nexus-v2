@@ -1,6 +1,6 @@
 "use client";
 
-import { Save } from "lucide-react";
+import { Save } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 

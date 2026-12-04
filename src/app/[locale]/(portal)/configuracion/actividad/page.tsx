@@ -11,7 +11,7 @@ import {
   ShieldAlert,
   Users,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";

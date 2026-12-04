@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/ui/icon";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";

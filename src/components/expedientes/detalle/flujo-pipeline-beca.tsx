@@ -11,7 +11,7 @@ import {
   Loader2,
   ShieldCheck,
   XCircle,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { CLASE_SELECT } from "@/components/universidades/formularios";

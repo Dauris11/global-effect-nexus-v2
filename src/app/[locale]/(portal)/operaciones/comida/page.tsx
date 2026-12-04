@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronLeft, ChevronRight, UtensilsCrossed } from "lucide-react";
+import { ChevronLeft, ChevronRight, UtensilsCrossed } from "@/components/ui/icon";
 import { Suspense } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";

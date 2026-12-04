@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronLeft, Bus, Clock, LogIn, Navigation } from "lucide-react";
+import { ChevronLeft, Bus, Clock, LogIn, Navigation } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -55,14 +55,14 @@ export default async function PaginaTransportePublico({
         <div className="flex items-center justify-between">
           <Button variant="ghost" size="sm" asChild className="gap-2">
             <Link href="/">
-              <ChevronLeft className="size-3.5" />
+              <ChevronLeft className="size-4" />
               {t("backToHome")}
             </Link>
           </Button>
 
           <Button variant="outline" size="sm" asChild className="gap-2">
             <Link href="/login">
-              <LogIn className="size-3.5" />
+              <LogIn className="size-4" />
               {t("studentLoginCta")}
             </Link>
           </Button>

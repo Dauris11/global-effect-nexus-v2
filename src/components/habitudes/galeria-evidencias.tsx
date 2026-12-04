@@ -16,7 +16,7 @@ import {
   User,
   Users,
   X,
-} from "lucide-react";
+} from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -150,7 +150,7 @@ export function GaleriaEvidencias({
                     {visita.horario_id && (
                       <>
                         <span className="flex items-center gap-1 text-xs text-tinta/60 tabular-nums">
-                          <Clock className="size-3.5" />
+                          <Clock className="size-4" />
                           {t("horario.claseDeLas", { hora: visita.hora_clase ?? "—" })}
                         </span>
                         <StatusBadge
@@ -169,15 +169,15 @@ export function GaleriaEvidencias({
 
                   <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-tinta-2">
                     <span className="flex items-center gap-1 font-semibold text-marca-700">
-                      <Users className="size-3.5" />
+                      <Users className="size-4" />
                       {visita.estudiantes_impactados} {t("studentsImpactedLabel")}
                     </span>
                     <span className="flex items-center gap-1 text-tinta/60">
-                      <User className="size-3.5" />
+                      <User className="size-4" />
                       {visita.facilitador_nombre}
                     </span>
                     <span className="flex items-center gap-1 text-tinta/60">
-                      <MapPin className="size-3.5" />
+                      <MapPin className="size-4" />
                       {visita.distrito_educativo}
                     </span>
                   </p>
@@ -197,7 +197,7 @@ export function GaleriaEvidencias({
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 rounded-full bg-marca-50 px-3 py-1 text-xs font-semibold text-marca-700">
-                      <CheckCircle2 className="size-3.5" />
+                      <CheckCircle2 className="size-4" />
                       {t("statusCompleted")}
                     </span>
                   )}
@@ -248,7 +248,7 @@ export function GaleriaEvidencias({
                           className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                         <span className="absolute bottom-1 right-1 flex size-6 items-center justify-center rounded-full bg-tinta/70 text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Eye className="size-3.5" />
+                          <Eye className="size-4" />
                         </span>
                       </button>
                     ))}

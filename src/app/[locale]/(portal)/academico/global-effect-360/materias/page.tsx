@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { SubnavG360 } from "@/components/academico/subnav-g360";
 import { PageContainer } from "@/components/app/page-container";
-import { Search, X } from "lucide-react";
+import { Search, X } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 

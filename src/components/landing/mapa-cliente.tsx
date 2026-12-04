@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Map as IconoMapa } from "lucide-react";
+import { Check, Copy, Map as IconoMapa } from "@/components/ui/icon";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarRange, HandCoins, Layers, Receipt, Scale, Wallet } from "lucide-react";
+import { CalendarRange, HandCoins, Layers, Receipt, Scale, Wallet } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Seccion } from "@/components/expedientes/detalle/ficha";

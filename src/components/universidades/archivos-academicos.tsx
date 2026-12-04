@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { AlertCircle, CheckCircle2, FileText, Loader2, Trash2, Upload } from "lucide-react";
+import { AlertCircle, CheckCircle2, FileText, Loader2, Trash2, Upload } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { CLASE_SELECT } from "@/components/universidades/formularios";

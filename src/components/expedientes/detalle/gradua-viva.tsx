@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, Clock, MinusCircle, XCircle } from "lucide-react";
+import { CheckCircle2, Circle, Clock, MinusCircle, XCircle } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
