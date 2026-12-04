@@ -1,4 +1,4 @@
-// Prueba de Configuración › Usuarios contra la base (0180): estudiante externo de 360 fuera de las listas de
+// Prueba de Configuración › Usuarios contra la base (0184): estudiante externo de 360 fuera de las listas de
 // la beca y sin `beca.beneficios` en su sesión; suspensión con motivo que el login reconoce; «sin uso» derivado.
 // Crea cuentas y fichas TEMPORALES y las borra al final.
 // Uso: npx tsx scripts/probar-usuarios-estados-bd.ts

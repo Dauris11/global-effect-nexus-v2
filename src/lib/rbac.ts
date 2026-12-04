@@ -72,7 +72,7 @@ export const ROLES_ASIGNABLES: readonly Rol[] = ROLES.filter(
 export const PERMISOS = [
   "academico.escribir",
   "academico.leer",
-  // Comida, transporte y servicio mensual del portal (0180): del becado; el externo de 360 no lo tiene.
+  // Comida, transporte y servicio mensual del portal (0184): del becado; el externo de 360 no lo tiene.
   "beca.beneficios",
   "calificaciones.registrar",
   "catalogo.escribir",

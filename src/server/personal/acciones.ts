@@ -63,7 +63,7 @@ export type EstadoCuenta = {
     | "ultimo_owner"
     | "tiene_historial"
     | "no_encontrada"
-    // Suspender pide un motivo: queda en la cuenta y en la auditoría (0180).
+    // Suspender pide un motivo: queda en la cuenta y en la auditoría (0184).
     | "motivo_vacio"
     | "error";
   /**
@@ -140,7 +140,7 @@ export async function crearCuenta(
 
   const email = String(datos.get("email") ?? "").trim().toLowerCase();
   const nombre = String(datos.get("nombre") ?? "").trim().slice(0, 120);
-  // Estudiante externo (0180): toma clases de Global Effect 360 sin ser becado. Su rol es `estudiante`, que no
+  // Estudiante externo (0184): toma clases de Global Effect 360 sin ser becado. Su rol es `estudiante`, que no
   // está en ROLES_ASIGNABLES a propósito: los becados reciben la cuenta desde su expediente, nunca desde aquí.
   const externo = String(datos.get("tipo") ?? "") === "externo";
   const rol = externo ? "estudiante" : String(datos.get("rol") ?? "");

@@ -1,5 +1,5 @@
 -- ============================================================
--- 0180_usuarios_estados_y_externos.sql
+-- 0184_usuarios_estados_y_externos.sql
 -- Configuración › Usuarios (3 dic 2026): estados de cuenta y estudiantes externos.
 --
 -- 1. Suspensión con motivo, quién y cuándo. Suspender ES `activo = false`: así el login

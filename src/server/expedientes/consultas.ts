@@ -83,7 +83,7 @@ const DESDE_EXPEDIENTES = `
  * (`ESTADO_CON_CUENTA`), así que en ellos falta y en los demás no.
  */
 const DONDE_EXPEDIENTES = `
-      -- Los externos de 360 (0180) no son becados ni tienen expediente: se ven en Configuración › Usuarios.
+      -- Los externos de 360 (0184) no son becados ni tienen expediente: se ven en Configuración › Usuarios.
       WHERE e.tipo = 'becado'
         AND ($1::text IS NULL OR e.nombre ILIKE '%' || $1 || '%'
                               OR e.cedula ILIKE '%' || $1 || '%'

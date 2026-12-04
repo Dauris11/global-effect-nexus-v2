@@ -106,7 +106,7 @@ export async function costoPorCarrera(): Promise<FilaCostoCarrera[]> {
             (avg(costo_total_acumulado) FILTER (WHERE estado = 'graduado' AND costo_total_acumulado > 0))::float8
               AS promedio_por_graduado
        FROM public.v_estudiante_costo_total
-      -- Solo becados: un externo de 360 no es una inversión de la beca (0180).
+      -- Solo becados: un externo de 360 no es una inversión de la beca (0184).
       WHERE estudiante_id IN (SELECT id FROM public.estudiante WHERE tipo = 'becado')
       GROUP BY 1, 2
       ORDER BY total_invertido DESC, 1, 2`,

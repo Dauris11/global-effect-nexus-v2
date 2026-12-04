@@ -604,7 +604,7 @@ const MENU_ESTUDIANTE: AreaNav[] = [
           },
           // Comida y transporte, lo que usa a diario, cada uno por su lado (regla 16).
           // El transporte se ve aunque su zona no lo use: la pantalla lo explica.
-          // Las tres son de la beca: un estudiante externo de 360 no las ve (`beca.beneficios`, 0180).
+          // Las tres son de la beca: un estudiante externo de 360 no las ve (`beca.beneficios`, 0184).
           { etiqueta: "meals", href: "/portal/estudiante/comida", icono: Utensils, permiso: "beca.beneficios" },
           { etiqueta: "transport", href: "/portal/estudiante/transporte", icono: Bus, permiso: "beca.beneficios" },
           // Servicio y reunión del mes: lo que decide si conserva la beca, con su evidencia.

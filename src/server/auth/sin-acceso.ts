@@ -20,7 +20,7 @@ export async function motivoSinAcceso(
 }
 
 /**
- * Suspendida con motivo (0180) o desactivada de antes. El motivo NO se le muestra a la persona: es nota
+ * Suspendida con motivo (0184) o desactivada de antes. El motivo NO se le muestra a la persona: es nota
  * interna de administración. Aparte de la consulta para poder probarla sin una identidad de Auth real.
  */
 export function motivoDeFila(

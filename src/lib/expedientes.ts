@@ -27,19 +27,13 @@ import {
 
 /**
  * `becado` desde la 0047 (el `regular` era el alumno de curso técnico y los cursos ya
- * no existen). `externo` (0180): quien toma clases de Global Effect 360 sin ser becado;
+ * no existen). `externo` (0184): quien toma clases de Global Effect 360 sin ser becado;
  * se crea desde Configuración › Usuarios, nunca desde el expediente, y queda fuera de
- * becas, costos, patrocinios, comida, transporte y servicio mensual (`SQL_SOLO_BECADOS`).
+ * becas, costos, patrocinios, comida, transporte y servicio mensual: esas listas filtran
+ * `tipo = 'becado'` (y no `<> 'externo'`, para que un tipo futuro quede fuera por defecto).
  */
 export const TIPOS_ESTUDIANTE = ["becado", "externo"] as const;
 
-/**
- * Filtro SQL de las listas de la beca. Se escribe `= 'becado'` y no `<> 'externo'` para
- * que un tipo futuro quede fuera por defecto: entrar a la beca es lo que se decide.
- */
-export function sqlSoloBecados(alias = "e"): string {
-  return `${alias}.tipo = 'becado'`;
-}
 
 /**
  * Los tres primeros son el embudo de entrada; los otros cuatro, la vida

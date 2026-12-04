@@ -39,7 +39,7 @@ export default async function PaginaTransporteEstudiante({
 }) {
   const { locale } = await params;
   const usuario = await requerirRol(["estudiante", "admin", "owner"]);
-  // Administración revisa la pantalla; de los estudiantes, solo el becado tiene transporte (0180).
+  // Administración revisa la pantalla; de los estudiantes, solo el becado tiene transporte (0184).
   if (usuario.rol === "estudiante") await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
 

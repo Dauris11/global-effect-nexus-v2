@@ -52,7 +52,7 @@ export const MAPA_ESTADOS = {
   postulado: "info",
   academia_liderazgo: "progress",
   activo: "success",
-  // Estados de cuenta derivados (Configuración › Usuarios, 0180).
+  // Estados de cuenta derivados (Configuración › Usuarios, 0184).
   sin_estrenar: "info",
   sin_uso: "warning",
   activa: "success",
