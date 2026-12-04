@@ -242,37 +242,15 @@ export function PanelIATokens({
 
   return (
     <section aria-label={t("title")} className="space-y-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <h2 className="texto-titulo-seccion">{t("title")}</h2>
-          <p className="texto-meta">{t("subtitle")}</p>
-        </div>
-        <p className="texto-meta font-mono tabular-nums">
-          {t("breakdown", {
-            entrada: numero.format(resumen.tokensEntrada),
-            salida: numero.format(resumen.tokensSalida),
-            cache: numero.format(resumen.tokensCache),
-          })}
-        </p>
+      <div>
+        <h2 className="texto-titulo-seccion">{t("title")}</h2>
+        <p className="texto-meta">{t("subtitle")}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        <StatCard
-          etiqueta={t("kpi.tokens")}
-          valor={numero.format(resumen.tokens)}
-          icono={Cpu}
-          acento
-        />
-        <StatCard
-          etiqueta={t("kpi.calls", { chats: numero.format(resumen.conversaciones) })}
-          valor={numero.format(resumen.llamadas)}
-          icono={Activity}
-        />
-        <StatCard
-          etiqueta={t("kpi.users", { acciones: numero.format(resumen.accionesEjecutadas) })}
-          valor={numero.format(resumen.personas)}
-          icono={Users}
-        />
+        <StatCard etiqueta={t("kpi.calls")} valor={numero.format(resumen.consultas)} icono={Activity} acento />
+        <StatCard etiqueta={t("kpi.users")} valor={numero.format(resumen.personas)} icono={Users} />
+        <StatCard etiqueta={t("kpi.tokens")} valor={numero.format(resumen.tokens)} icono={Cpu} />
         <StatCard
           etiqueta={resumen.costo === null ? t("kpi.costUnknown") : t("kpi.cost")}
           valor={dinero(resumen.costo)}

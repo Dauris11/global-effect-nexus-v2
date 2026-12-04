@@ -10945,15 +10945,14 @@
     "ai": {
       "title": "Elly AI · Token consumption and limits",
       "subtitle": "Current month metrics (DR time) and configurable monthly token limit per user and role.",
-      "breakdown": "Input {entrada} · Output {salida} · Cache {cache}",
       "saved": "Saved",
       "save": "Save",
       "modelCalls": "{n} requests",
       "kpi": {
-        "tokens": "Tokens this month",
+        "tokens": "Model tokens",
         "tokensShort": "Tokens",
-        "calls": "Requests ({chats} chats)",
-        "users": "Active users ({acciones} actions)",
+        "calls": "Questions to Elly",
+        "users": "People who used it",
         "cost": "Estimated cost (US$)",
         "costUnknown": "Cost (no rate set)"
       },

@@ -26,6 +26,12 @@ export type ResumenMesDetalle = ResumenMes & {
   tokensSalida: number;
   tokensCache: number;
   conversaciones: number;
+  /**
+   * Preguntas que la gente le hizo a Elly este mes. NO sale de `ai_uso`: muchas respuestas (atajos de acción,
+   * consultas directas a la base, el modo sin clave) no llaman al modelo y no gastan tokens, y el medidor marcaba 0
+   * con Elly en uso (ronda 4).
+   */
+  consultas: number;
   accionesPropuestas: number;
   accionesEjecutadas: number;
 };
@@ -72,10 +78,19 @@ export async function resumenDelMesDetalle(): Promise<ResumenMesDetalle> {
               count(DISTINCT usuario_id) AS personas
          FROM ai_uso WHERE created_at >= ${INICIO_MES_RD}`,
     ),
-    consultarUna<{ n: string }>(
-      `SELECT count(*) AS n
-         FROM conversacion_ia
-        WHERE updated_at >= ${INICIO_MES_RD}`,
+    // Solo se cuentan filas: el contenido de los mensajes no se lee (ver arriba). `personas` une a quien preguntó,
+    // a quien gastó tokens y a quien pidió una acción, para no dejar fuera las respuestas sin modelo.
+    consultarUna<{ n: string; consultas: string; personas: string }>(
+      `SELECT (SELECT count(*) FROM conversacion_ia WHERE updated_at >= ${INICIO_MES_RD}) AS n,
+              (SELECT count(*) FROM mensaje_ia
+                WHERE rol = 'user' AND created_at >= ${INICIO_MES_RD}) AS consultas,
+              (SELECT count(DISTINCT quien) FROM (
+                 SELECT c.usuario_id AS quien
+                   FROM mensaje_ia m JOIN conversacion_ia c ON c.id = m.conversacion_id
+                  WHERE m.rol = 'user' AND m.created_at >= ${INICIO_MES_RD}
+                 UNION SELECT usuario_id FROM ai_uso WHERE created_at >= ${INICIO_MES_RD}
+                 UNION SELECT usuario_id FROM ai_accion WHERE created_at >= ${INICIO_MES_RD}
+               ) q WHERE quien IS NOT NULL) AS personas`,
     ),
     consultarUna<{ propuestas: string; ejecutadas: string }>(
       `SELECT count(*) AS propuestas,
@@ -92,8 +107,9 @@ export async function resumenDelMesDetalle(): Promise<ResumenMesDetalle> {
     tokensSalida: Number(uso?.salida ?? 0),
     tokensCache: Number(uso?.cache ?? 0),
     costo: uso?.costo === null || uso?.costo === undefined ? null : Number(uso.costo),
-    personas: Number(uso?.personas ?? 0),
+    personas: Number(convs?.personas ?? uso?.personas ?? 0),
     conversaciones: Number(convs?.n ?? 0),
+    consultas: Number(convs?.consultas ?? 0),
     accionesPropuestas: Number(acciones?.propuestas ?? 0),
     accionesEjecutadas: Number(acciones?.ejecutadas ?? 0),
   };
