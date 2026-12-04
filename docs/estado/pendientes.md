@@ -5,6 +5,14 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Ronda 4 — R2 acciones por entidad y arreglos de móvil (4 dic 2026)
+
+- [x] **Registro de acciones y vista rápida (`0185`):** `src/lib/acciones/registro.ts`, `EntityLink`, `ProveedorVistaRapida` en el armazón y `BarraAccionesEntidad` en el activo y el expediente (requisitos del mes, situación, patrocinador, tarea vinculada, prestar/devolver/custodio/mantenimiento/baja). Nombres que abren vista rápida: becados del patrocinador y de gestión de becas, en riesgo, patrocinador del expediente, solicitante y estudiante de la solicitud, líder del proyecto y liceo en evidencias y reclutados.
+- [x] **Móvil:** el cajón de acceso rápido medía más que la pantalla del iPhone con 9 accesos (título y X fuera, velo intocable: pantalla «congelada»); ahora tiene tope `85dvh`, scroll propio y tarjetas sin subtítulo. Tocar un aviso de la campana cierra el menú, lo marca leído y después navega (antes la respuesta de la acción anulaba la navegación en redes lentas).
+- [ ] R2 restante: panel de «Alta de expediente» con datos del candidato y efecto de aprobar; acciones del registro en las prioridades de `/inicio`; tablero del proyecto con tareas agrupadas por actividad; `docs/acciones-por-entidad.md`.
+- [ ] Verificar en un iPhone real el acceso rápido y la campana con sesión (la sesión guardada de `e2e/.auth` caducó: `npm run test:ux:login`).
+- [ ] R3 Reportes, R4 scroll/sticky del sidebar, R5 pulido por pantalla y R6 QA con el guardián.
+
 ## Eliminación de Recibos, módulo «Asientos» y selección múltiple para procesar (3 dic 2026)
 
 - [x] **Pestaña «Formularios» en Nómina y Formulario de Vacaciones integrado (`0183_nomina_vacaciones.sql`, aplicada en Supabase) (3 dic 2026):**
