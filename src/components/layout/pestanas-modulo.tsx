@@ -7,6 +7,7 @@ import { usePermisos, useRol, useRutasOcultas } from "@/components/layout/provee
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, usePathname } from "@/i18n/navigation";
 import { accesoDeHref } from "@/lib/nav";
+import { cn } from "@/lib/utils";
 import { ICONO_DE_PESTANA, ICONO_PESTANA_POR_DEFECTO, pestanaActiva } from "@/lib/nav-modulos";
 import { tienePermiso, type Permiso } from "@/lib/rbac";
 
@@ -67,8 +68,20 @@ export function TituloPagina({ className, children }: { className?: string; chil
   const { ruta, activa } = useModuloActual();
   const propio = activa && activa.exacta && ruta !== "/inicio";
   const texto = propio ? t(`m.${activa.modulo.etiqueta}`) : null;
+  // El icono del módulo junto al H1 (ronda 4): el mismo del sidebar (`MODULOS` de nav-modulos, fuente única), a
+  // 20 px en una caja neutra de 36, para que cada pantalla diga de qué módulo es. En `/inicio` no va.
+  const Icono = activa && ruta !== "/inicio" ? activa.modulo.icono : null;
 
-  return <h1 className={className}>{texto ?? children}</h1>;
+  if (!Icono) return <h1 className={className}>{texto ?? children}</h1>;
+
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-control border border-linea bg-card text-tinta-2">
+        <Icono className="size-5" />
+      </span>
+      <h1 className={cn("min-w-0", className)}>{texto ?? children}</h1>
+    </div>
+  );
 }
 
 /**

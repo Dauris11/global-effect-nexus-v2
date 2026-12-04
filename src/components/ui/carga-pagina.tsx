@@ -18,12 +18,17 @@ export function CargaPagina({ variante = "lista" }: { variante?: VarianteCarga }
   const t = useTranslations("common");
 
   return (
-    <div role="status" aria-busy="true" className="carga-diferida w-full space-y-6">
+    <div role="status" aria-busy="true" className="w-full space-y-6">
       <span className="sr-only">{t("loading")}</span>
+
+      {/* El encabezado REAL (título del módulo, su icono y sus pestañas) sale al instante: nunca hay pantalla
+          en blanco. Solo el esqueleto espera 300 ms (`carga-diferida`), para no parpadear si la página llega antes. */}
+      {variante !== "detalle" && <EncabezadoCarga />}
+
+      <div className="carga-diferida space-y-6">
 
       {variante === "lista" && (
         <>
-          <EncabezadoCarga />
           <div className="flex flex-wrap gap-2">
             {[0, 1, 2, 3].map((i) => (
               <Skeleton key={i} className="h-9 w-24 rounded-full" />
@@ -61,7 +66,6 @@ export function CargaPagina({ variante = "lista" }: { variante?: VarianteCarga }
 
       {variante === "formulario" && (
         <>
-          <EncabezadoCarga />
           <div className="space-y-5 rounded-card border border-linea p-5">
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <div key={i} className="space-y-2">
@@ -76,7 +80,6 @@ export function CargaPagina({ variante = "lista" }: { variante?: VarianteCarga }
 
       {variante === "panel" && (
         <>
-          <EncabezadoCarga />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <Skeleton key={i} className="h-32 rounded-card" />
@@ -85,6 +88,7 @@ export function CargaPagina({ variante = "lista" }: { variante?: VarianteCarga }
           <Skeleton className="h-72 rounded-card" />
         </>
       )}
+      </div>
     </div>
   );
 }
