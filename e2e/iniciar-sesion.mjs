@@ -1,10 +1,25 @@
 // Abre un Chromium visible en /login; cuando el owner de prueba entra, guarda su
 // sesión en e2e/.auth/owner.json (storageState). No escribe contraseñas por ti.
 import { chromium } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+/** El mismo Chromium que `playwright.config.ts` (`chromiumLocal`): el ya descargado en la caché, sin bajar otro. */
+function chromiumLocal() {
+  if (process.env.UX_CHROMIUM) return process.env.UX_CHROMIUM;
+  const cache = join(homedir(), "Library/Caches/ms-playwright");
+  for (const rev of ["1255", "1243", "1234", "1228", "1223"]) {
+    for (const arch of ["chrome-mac-arm64", "chrome-mac-x64"]) {
+      const ruta = join(cache, `chromium-${rev}`, arch, "Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing");
+      if (existsSync(ruta)) return ruta;
+    }
+  }
+  return undefined;
+}
 
 const base = process.env.UX_BASE_URL ?? "http://localhost:3000";
-const b = await chromium.launch({ headless: false, executablePath: process.env.UX_CHROMIUM });
+const b = await chromium.launch({ headless: false, executablePath: chromiumLocal() });
 const c = await b.newContext({ viewport: { width: 1280, height: 800 } });
 const p = await c.newPage();
 await p.goto(`${base}/login`);

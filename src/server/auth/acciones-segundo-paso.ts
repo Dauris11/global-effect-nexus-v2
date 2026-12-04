@@ -1,5 +1,6 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 
@@ -19,6 +20,7 @@ import {
   sesionVerificada,
 } from "@/server/auth/segundo-paso";
 import { encolarCorreo } from "@/server/compartidos/notificaciones";
+import { etiquetaDePrioridades } from "@/server/prioridades/motor";
 
 /**
  * Acciones de la verificación en dos pasos. Usan `obtenerUsuarioActual()` y NO `requerirUsuario()`: esta es
@@ -122,6 +124,8 @@ export async function verificarTotp(_previo: EstadoSegundoPaso, datos: FormData)
   }
 
   await marcarVerificado(usuario.realId, confiar, await nombreDispositivo());
+  // Recién activada: la prioridad «Activar la verificación en dos pasos» del Inicio sale ya, no en 60 s.
+  if (configurando) updateTag(etiquetaDePrioridades(usuario.id));
   await registrar({
     usuarioId: usuario.realId,
     accion: configurando ? "seguridad.dos_pasos_activado" : "sesion.dos_pasos",
@@ -181,6 +185,8 @@ export async function verificarCodigoCorreo(_previo: EstadoSegundoPaso, datos: F
   }
 
   await marcarVerificado(usuario.realId, confiar, await nombreDispositivo());
+  // Recién activada: la prioridad «Activar la verificación en dos pasos» del Inicio sale ya, no en 60 s.
+  if (configurando) updateTag(etiquetaDePrioridades(usuario.id));
   await registrar({
     usuarioId: usuario.realId,
     accion: configurando ? "seguridad.dos_pasos_activado" : "sesion.dos_pasos",
