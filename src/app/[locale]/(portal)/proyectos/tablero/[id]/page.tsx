@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, CalendarDays, FolderKanban, Layers, ListTodo } from "@/components/ui/icon";
 
 import { EntityLink } from "@/components/acciones/entity-link";
+import { TareasPorActividad } from "@/components/operaciones/tareas-por-actividad";
 import { AvatarPersona, PersonaConFoto } from "@/components/app/avatar-persona";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { moverBarra } from "@/server/calendario/acciones-gantt";
 import { hoyEnLaBase } from "@/server/calendario/gantt";
 import { esIncoherente, tramoDe, type SeccionTiempo } from "@/lib/linea-tiempo";
-import { actividadesDeProyecto, usuariosAsignables } from "@/server/operaciones/consultas";
+import { actividadesDeProyecto, tareasDelTablero, usuariosAsignables } from "@/server/operaciones/consultas";
 import { proyectoParaGantt } from "@/server/operaciones/gantt-consultas";
 import { equipoDeProyecto, participaEnProyecto } from "@/server/operaciones/torre-consultas";
 
@@ -69,9 +70,10 @@ export default async function PaginaDetalleProyectoGantt({
   const [equipo, personas, mensajes] = puedeEditar
     ? await Promise.all([equipoDeProyecto(id), usuariosAsignables(), mensajesCliente(["torre"])])
     : [null, [], null];
-  const [actividades, mensajesAdmin] = await Promise.all([
+  const [actividades, mensajesAdmin, tareasProyecto] = await Promise.all([
     actividadesDeProyecto(id),
     mensajesCliente(["admin"]),
+    tareasDelTablero({ usuarioId: usuario.id, puedeTodo: puedeEditar, proyectoId: id }),
   ]);
 
   const [t, tNav, tc, tl, hoy] = await Promise.all([
@@ -193,6 +195,8 @@ export default async function PaginaDetalleProyectoGantt({
           puedeEscribir={puedeEditar}
         />
       </NextIntlClientProvider>
+
+      <TareasPorActividad tareas={tareasProyecto} actividades={actividades} />
 
       {rango && (
         <GanttBase

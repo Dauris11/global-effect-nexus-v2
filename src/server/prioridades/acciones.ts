@@ -30,6 +30,13 @@ function refrescar(userId: string) {
   revalidatePath("/[locale]", "layout");
 }
 
+/** Tras una acción del registro hecha desde Inicio (en panel): la lista se recalcula para quien actuó. */
+export async function refrescarMisPrioridades(): Promise<void> {
+  const usuario = await requerirUsuario();
+
+  refrescar(usuario.id);
+}
+
 export async function resolverPrioridad(
   itemId: string,
   accion: string,

@@ -1016,6 +1016,12 @@
       "toAttend": "Por atender",
       "activeProjects": "Proyectos en curso",
       "tasksToday": "Mis tareas de hoy"
+    },
+    "projectTasks": {
+      "title": "Tareas por actividad",
+      "noActivity": "Sin actividad",
+      "empty": "Este proyecto todavía no tiene tareas.",
+      "progress": "{done} de {total} hechas"
     }
   },
   "calendar": {
@@ -4679,6 +4685,18 @@
     "pasos": {
       "solicitud": "Solicitud",
       "detalles": "Detalles"
+    },
+    "altaEfecto": {
+      "titulo": "Al aprobar",
+      "activo": "pasa a Activo: ya tiene universidad, carrera, pénsum y matrícula.",
+      "academia": "entra a la Academia de liderazgo porque le falta {faltan}. Pasará a Activo cuando se complete.",
+      "sinCambio": "su estado no cambia; solo queda validado por administración.",
+      "campo": {
+        "university": "la universidad",
+        "career": "la carrera",
+        "curriculum": "el pénsum",
+        "enrollmentId": "la matrícula"
+      }
     }
   },
   "contab": {
@@ -11498,7 +11516,8 @@
         "solicitud_pendiente_direccion": "{n, plural, one {1 solicitud esperando a dirección} other {# solicitudes esperando a dirección}} de {contexto}",
         "alta_expediente_por_revisar": "{n, plural, one {1 alta de expediente por revisar} other {# altas de expediente por revisar}} de {contexto}"
       },
-      "seeRemaining": "Ver las {n} restantes"
+      "seeRemaining": "Ver las {n} restantes",
+      "peek": "Vista rápida"
     },
     "context": {
       "prematricula": "Prematrícula cierra el {fecha} · {n, plural, =0 {todos eligieron} one {1 estudiante sin elegir} other {# estudiantes sin elegir}}"

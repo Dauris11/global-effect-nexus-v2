@@ -3,6 +3,9 @@
  * lista) y la pantalla (que la dibuja), así que no importa nada de `pg`.
  */
 
+import type { TipoEntidad } from "@/lib/acciones/entidades";
+import type { IdAccion } from "@/lib/acciones/registro";
+
 export type Severidad = "vencido" | "hoy" | "pronto" | "normal";
 
 export const TIPOS_PRIORIDAD = [
@@ -90,6 +93,13 @@ export interface PrioridadItem {
   score: number;
   accion: { label: string; kind: "inline" | "panel" | "link"; action?: string };
   accionSecundaria?: { label: string; action: string };
+  /** De qué entidad trata (ronda 4): el ⋯ ofrece su vista rápida. */
+  entidad?: { tipo: TipoEntidad; id: string };
+  /**
+   * Acción del registro (`src/lib/acciones/registro.ts`) que resuelve el ítem en un panel, sin salir de Inicio.
+   * Sustituye al enlace «ir a la página»; si la persona no puede hacerla, se abre la vista rápida.
+   */
+  accionRegistro?: IdAccion;
   responsableId?: string;
   /** Lo que yo pedí o asigné y espera a otra persona. */
   esperandoA?: string;

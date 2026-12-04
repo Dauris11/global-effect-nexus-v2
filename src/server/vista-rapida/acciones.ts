@@ -89,6 +89,7 @@ async function estudiante(id: string): Promise<VistaRapida | null> {
     solicitudes: number;
     tareas: number;
     usuario_id: string | null;
+    faltan: string;
   }>(
     `SELECT e.nombre, e.estado::text, e.tipo::text, ${fotoDeEstudiante("e")} AS foto,
             COALESCE(u.siglas, u.nombre, e.universidad) AS universidad, COALESCE(c.nombre, e.programa) AS carrera,
@@ -98,7 +99,13 @@ async function estudiante(id: string): Promise<VistaRapida | null> {
                 AND s.estado::text NOT IN ('completada', 'cancelada', 'rechazada', 'entregado')) AS solicitudes,
             (SELECT count(*)::int FROM tarea t WHERE t.entidad_tipo = 'estudiante' AND t.entidad_id = e.id
                 AND t.estado::text NOT IN ('completada', 'cancelada')) AS tareas,
-            e.usuario_id
+            e.usuario_id,
+            -- Lo que le falta para entrar «activo» al aprobar su alta (misma regla que al aprobar en solicitudes/acciones).
+            concat_ws(',',
+              CASE WHEN e.universidad_id IS NULL THEN 'university' END,
+              CASE WHEN e.carrera_id IS NULL THEN 'career' END,
+              CASE WHEN e.pensum_id IS NULL THEN 'curriculum' END,
+              CASE WHEN nullif(e.matricula, '') IS NULL THEN 'enrollmentId' END) AS faltan
        FROM estudiante e
        LEFT JOIN universidad u ON u.id = e.universidad_id
        LEFT JOIN carrera c ON c.id = e.carrera_id
@@ -131,7 +138,7 @@ async function estudiante(id: string): Promise<VistaRapida | null> {
     ],
     relaciones,
     href: rutaDeEntidad("estudiante", id),
-    contexto: { mes: f.mes, servicio: Boolean(f.servicio), reunion: Boolean(f.reunion), becado: f.tipo === "becado", activo: f.estado === "activo", estado: f.estado, conCuenta: Boolean(f.usuario_id) },
+    contexto: { mes: f.mes, servicio: Boolean(f.servicio), reunion: Boolean(f.reunion), becado: f.tipo === "becado", activo: f.estado === "activo", estado: f.estado, conCuenta: Boolean(f.usuario_id), faltan: f.faltan },
   };
 }
 

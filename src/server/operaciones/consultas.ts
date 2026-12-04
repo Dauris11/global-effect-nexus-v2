@@ -71,12 +71,15 @@ export async function tareasDelTablero({
   usuarioId,
   puedeTodo,
   soloMias = false,
+  proyectoId = null,
 }: {
   usuarioId: string;
   /** `operaciones.escribir`: ve el tablero completo. */
   puedeTodo: boolean;
   /** «Mis tareas»: solo las que tengo asignadas, sea cual sea mi permiso. */
   soloMias?: boolean;
+  /** Solo las de un proyecto (detalle del proyecto, agrupadas por actividad). Con las mismas reglas de visibilidad. */
+  proyectoId?: string | null;
 }): Promise<TareaTablero[]> {
   const filas = await consultar<TareaTablero>(
     `SELECT t.id,
@@ -118,6 +121,7 @@ export async function tareasDelTablero({
                          WHERE ta.tarea_id = t.id
                            AND ta.usuario_id = $1))
              END)
+        AND ($4::uuid IS NULL OR t.proyecto_id = $4::uuid)
       ORDER BY CASE coalesce(t.prioridad, 'media')
                  WHEN 'urgente' THEN 0
                  WHEN 'alta'    THEN 1
@@ -126,7 +130,7 @@ export async function tareasDelTablero({
                END,
                t.fecha_limite NULLS LAST,
                t.created_at`,
-    [usuarioId, puedeTodo, soloMias],
+    [usuarioId, puedeTodo, soloMias, proyectoId],
   );
   return filas.map((f) => ({ ...f, asignados_personas: conUrls(f.asignados_personas) }));
 }

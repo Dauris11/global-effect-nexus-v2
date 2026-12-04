@@ -14,7 +14,7 @@ import type { Locale } from "@/i18n/routing";
 import { formatearMonto } from "@/lib/contabilidad/formato";
 import { fechaCorta } from "@/lib/fechas";
 import { montoUsd } from "@/lib/finanzas";
-import type { AccionSolicitud } from "@/lib/solicitudes";
+import { ESTADOS_ABIERTOS, type AccionSolicitud } from "@/lib/solicitudes";
 import type { FilaSolicitud } from "@/server/solicitudes/consultas";
 
 import {
@@ -23,6 +23,7 @@ import {
   personaDeSolicitud,
 } from "./confirmar-accion-solicitud";
 import { DetalleSolicitud } from "./detalle-solicitud";
+import { EfectoAltaExpediente } from "./efecto-alta-expediente";
 import type { CatalogosSolicitud } from "./formulario-solicitud-dinamica";
 
 /**
@@ -228,6 +229,12 @@ export function ListaSolicitudes({
                 </div>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+                {/* Antes de decidir un alta: quién es el candidato y qué le pasa al aprobar. */}
+                {abierta.tipo === "alta_expediente" && abierta.estudiante_id && (ESTADOS_ABIERTOS as readonly string[]).includes(abierta.estado) && (
+                  <div className="mb-5">
+                    <EfectoAltaExpediente estudianteId={abierta.estudiante_id} />
+                  </div>
+                )}
                 {/* `key`: al cambiar de solicitud se reinicia el comentario y el estado del formulario. */}
                 <DetalleSolicitud key={abierta.id} solicitud={abierta} catalogos={catalogos} />
               </div>

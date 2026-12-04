@@ -4,6 +4,8 @@ import { Check, ChevronRight, MoreHorizontal } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useVistaRapida } from "@/components/acciones/vista-rapida";
+import { AccionRegistroPrioridad } from "@/components/prioridades/accion-registro-prioridad";
 import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -250,6 +252,8 @@ function Fila({
   const idioma = useLocale();
   const [motivo, setMotivo] = useState("");
   const rechazable = item.accionSecundaria?.action === "solicitud:rechazar";
+  const vistaRapida = useVistaRapida();
+  const avisar = useToast();
 
   if (oculto) return null;
 
@@ -287,6 +291,9 @@ function Fila({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                {item.entidad && vistaRapida && (
+                  <DropdownMenuItem onSelect={() => item.entidad && vistaRapida.abrir(item.entidad.tipo, item.entidad.id)}>{t("row.peek")}</DropdownMenuItem>
+                )}
                 <DropdownMenuItem asChild>
                   <Link href={item.href}>{t("row.open")}</Link>
                 </DropdownMenuItem>
@@ -301,7 +308,9 @@ function Fila({
             {rechazable && !rechazando && !soloLectura && (
               <Button size="sm" variant="ghost" onClick={onPedirRechazo}>{item.accionSecundaria?.label}</Button>
             )}
-            {item.accion.kind === "inline" && !soloLectura ? (
+            {item.accionRegistro && item.entidad && !soloLectura ? (
+              <AccionRegistroPrioridad item={item} etiqueta={item.accion.label} alTerminar={(titulo) => avisar({ titulo: t("doneToast", { titulo }) })} />
+            ) : item.accion.kind === "inline" && !soloLectura ? (
               <Button size="sm" variant="outline" onClick={onAccion}>
                 <Check aria-hidden />
                 {item.accion.label}

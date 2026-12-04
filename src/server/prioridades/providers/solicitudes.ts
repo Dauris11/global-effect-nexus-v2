@@ -42,6 +42,8 @@ export const proveedorSolicitudes: Proveedor = {
         montoUsd: s.monto ?? undefined,
         accion: { label: decide === "completar" ? "Completar" : decide === "tomar" ? "Tomar" : "Aprobar", kind: "inline", action: `solicitud:${decide ?? "aprobar"}` },
         accionSecundaria: puedeRechazar ? { label: "Rechazar", action: "solicitud:rechazar" } : undefined,
+        // Un alta se decide mirando al candidato: el ⋯ abre su vista rápida (datos y estado).
+        entidad: s.estudiante_id ? { tipo: "estudiante", id: s.estudiante_id } : undefined,
       });
     }
 

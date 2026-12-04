@@ -41,6 +41,7 @@ export const proveedorExpedientes: Proveedor = {
         modulo: "expedientes",
         href: `/estudiantes/expedientes/${f.id}`,
         creadoEn: new Date(f.creado),
+        entidad: { tipo: "estudiante", id: f.id },
         accion: { label: "Completar", kind: "link" },
       })),
       ...sinPatrocinador.map((f): ItemCrudo => ({
@@ -51,7 +52,10 @@ export const proveedorExpedientes: Proveedor = {
         modulo: "expedientes",
         href: `/estudiantes/expedientes/${f.id}`,
         creadoEn: new Date(f.creado),
-        accion: { label: "Asignar patrocinador", kind: "link" },
+        entidad: { tipo: "estudiante", id: f.id },
+        // Se asigna en panel desde Inicio con la misma acción del expediente (`asignarBeca`).
+        accionRegistro: "estudiante.patrocinador",
+        accion: { label: "Asignar patrocinador", kind: "panel" },
       })),
     ];
   },

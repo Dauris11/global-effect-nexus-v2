@@ -1016,6 +1016,12 @@
       "toAttend": "To attend",
       "activeProjects": "Active projects",
       "tasksToday": "My tasks today"
+    },
+    "projectTasks": {
+      "title": "Tasks by activity",
+      "noActivity": "No activity",
+      "empty": "This project has no tasks yet.",
+      "progress": "{done} of {total} done"
     }
   },
   "calendar": {
@@ -4679,6 +4685,18 @@
     "pasos": {
       "solicitud": "Request",
       "detalles": "Details"
+    },
+    "altaEfecto": {
+      "titulo": "On approval",
+      "activo": "becomes Active: university, program, curriculum and student ID are on file.",
+      "academia": "joins the Leadership Academy because {faltan} is missing. Becomes Active once completed.",
+      "sinCambio": "status does not change; the record is only marked as validated by administration.",
+      "campo": {
+        "university": "the university",
+        "career": "the program",
+        "curriculum": "the curriculum",
+        "enrollmentId": "the student ID"
+      }
     }
   },
   "contab": {
@@ -11498,7 +11516,8 @@
         "solicitud_pendiente_direccion": "{n, plural, one {1 request waiting for management} other {# requests waiting for management}} from {contexto}",
         "alta_expediente_por_revisar": "{n, plural, one {1 file registration to review} other {# file registrations to review}} from {contexto}"
       },
-      "seeRemaining": "See the {n} remaining"
+      "seeRemaining": "See the {n} remaining",
+      "peek": "Quick view"
     },
     "context": {
       "prematricula": "Pre-enrollment closes {fecha} · {n, plural, =0 {everyone chose} one {1 student hasn't chosen} other {# students haven't chosen}}"
