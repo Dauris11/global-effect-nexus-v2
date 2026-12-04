@@ -9,7 +9,7 @@ donde chocan con ellos, **manda este documento** y se actualizó el otro en el m
 
 1. **Una pantalla, un propósito.** Arriba de todo va lo que el usuario vino a hacer (lista, formulario o acción), nunca KPIs ni gráficos.
 2. **Máximo 4 métricas por página**, y solo en la página de Inicio del rol. En módulos, los conteos van dentro de los chips de filtro ("Activos 6").
-3. **Los gráficos viven solo en "Reportes"**, salvo en el tablero ejecutivo del super_admin.
+3. **Los gráficos viven solo en "Reportes"** (el resumen ejecutivo es Reportes › Resumen).
 4. **Filtros en vivo:** buscar o filtrar actualiza al instante (debounce 250 ms). Prohibido el botón "Aplicar".
 5. **Acción principal única** por página: un solo botón primario, arriba a la derecha, con verbo + objeto ("Nuevo expediente", "Registrar recibo"). El resto son botones secundarios o van en un menú "⋯".
 6. **Crear o editar en panel lateral (Sheet) de 480–560px**, no en modal centrado ni en página aparte, salvo formularios de más de 12 campos.
@@ -42,7 +42,7 @@ donde chocan con ellos, **manda este documento** y se actualizó el otro en el m
 
 ## Colores de estado
 
-Tokens `status-*` en `globals.css` (`--color-status-<token>`, `-fg`, `-bg`, `-border`). La base es el color de acento (icono); el `fg` es más oscuro para llegar a contraste AA sobre su tinte. **No se usan en botones, banners ni gráficas.**
+Tokens `status-*` en `globals.css` (`--color-status-<token>`, `-fg`, `-bg`, `-border`). La base es el color de acento (icono); el `fg` es más oscuro para llegar a contraste AA sobre su tinte. **No se usan en botones ni banners.** Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa de marca `SERIE` (`paleta.ts`).
 
 | Token | Base | Estados típicos |
 |---|---|---|

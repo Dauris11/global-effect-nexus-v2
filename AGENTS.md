@@ -42,6 +42,7 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
    `est-*` y `pri-*` de `globals.css` a través de `src/lib/estados-trabajo.ts`
    (`ESTADO` de `paleta.ts` ya los usa). Siempre con icono; nunca en botones,
    banners ni gráficas; no se inventan colores por pantalla.
+   Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa de marca `SERIE` (`paleta.ts`).
 2. **i18n:** todo texto visible va en `messages/es.json` **y** `messages/en.json`.
    Cero cadenas literales en JSX.
 3. **SQL:** parametrizado con `consultar` / `consultarUna` / `enTransaccion`
@@ -96,7 +97,8 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     toca, del motor `src/server/prioridades`). `/ejecutivo`, `/bandeja`, `/administrativo`,
     `/contabilidad/mi-dia`, `/portal/contabilidad`, `/portal/profesor` y `/portal/estudiante`
     redirigen (308) ahí. «Pendientes», Tareas y Torre de control como inicios ya no existen: no los
-    recrees. El tablero ejecutivo vive en `/reportes/resumen` (solo owner), sin entrada en el menú.
+    recrees. El tablero ejecutivo es Reportes › Resumen (`/reportes/resumen`), con entrada en el menú
+    interno de Reportes (ronda 4); los saldos de banco y el aporte mensual siguen siendo solo del owner.
 16. **Transporte:** solo lo usan los estudiantes de Rincón, Jima, Ranchito, Saba
     Rey y Rancho Viejo. Comedor y transporte no se acoplan.
 17. **Permisos reales** viven en `rol_permiso` (base de datos); `rbac.ts` es el
