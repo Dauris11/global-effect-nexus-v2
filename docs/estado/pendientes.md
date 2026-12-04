@@ -7,6 +7,13 @@ módulo) — esto es solo la cola de pendientes concretos.
 
 ## Eliminación de Recibos, módulo «Asientos» y selección múltiple para procesar (3 dic 2026)
 
+- [x] **Ajustes en Proveedores, Cuentas por Pagar y Facturas (`0182_factura_ncf_opcional.sql`, aplicada en Supabase) (3 dic 2026):**
+  - Reorganizada la tabla de `/contabilidad/proveedores` con las columnas exactas: `Nombre del Proveedor`, `RNC`, `Estado`, `Crédito`, `Facturas`, `Saldo` y `Ver`, y retirada la opción «Formatos DGII» del menú junto a «Nuevo proveedor».
+  - Convertida la sección de cuentas bancarias en `/contabilidad/proveedores/[id]` de tarjetas a tabla responsiva.
+  - En `/contabilidad/cuentas-por-pagar`, eliminado el gráfico superior de concentración de gastos y todo lo relacionado con «Programar pago» (chip `programada`, formulario/acción `programarCxp`, herramienta IA `programar_pago_cxp`, marcas en Gantt y campos de fecha programada).
+  - Eliminadas las opciones de **Cheque** y **Tarjeta** al pagar facturas (`AccionesCxp`, `pagarCxp` y Elly AI), dejando únicamente **Transferencia** y **Efectivo**.
+  - NCF / e-CF opcional al registrar y aprobar facturas (`0182_factura_ncf_opcional.sql`, `FormularioFactura`, `guardarFactura`, `aprobarFactura`); retirados **Proyecto**, **Programa** y **Fondo** de la sección «Asignaciones» del formulario de factura.
+  - Estandarizadas todas las fechas en Proveedores, Facturas y Cuentas por Pagar (tablas, fichas, paneles, formularios y exportación Excel) al formato `DD/MM/YYYY`.
 - [x] **Conciliación bancaria con buscadores, selección masiva N-a-M, impuesto en libro y resumen de bancos sin código contable (`0181_conciliacion_n_a_m.sql`, aplicada en Supabase) (3 dic 2026):**
   - Agregados dos cuadros de búsqueda independientes en `Conciliador` (arriba de Libro diario y arriba de Transacciones del banco) con check «seleccionar todas las filas filtradas» en ambos lados y barra de totales Libro ↔ Banco.
   - Ampliado `conciliarPartida` e índice `idx_partida_par_vivo` (`0181`) para conciliar N-a-M validando suma neta igual en ambos lados bajo un solo `grupo_id`.

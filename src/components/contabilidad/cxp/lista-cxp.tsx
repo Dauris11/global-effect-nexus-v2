@@ -1,6 +1,5 @@
 "use client";
 
-import { Eye } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -10,6 +9,7 @@ import { CeldaAcciones } from "@/components/app/celda-acciones";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { senalVencimiento } from "@/lib/contabilidad/cxp";
+import { fechaDdMmYyyy } from "@/lib/fechas";
 import type { FilaCxp } from "@/server/contabilidad/cxp/consultas";
 
 /**
@@ -74,13 +74,10 @@ export function ListaCxp({ cuentas, puedeRegistrar }: { cuentas: FilaCxp[]; pued
                 </td>
                 <td className="max-w-64 px-4 py-1.5">
                   <span className="block truncate">{c.concepto}</span>
-                  {c.fecha_programada && (
-                    <span className="text-meta block truncate">{t("programada", { fecha: c.fecha_programada })}</span>
-                  )}
                 </td>
                 <td className="px-4 py-1.5 whitespace-nowrap">
                   <span className="flex items-center gap-2">
-                    <span className="tabular-nums">{c.fecha_vencimiento}</span>
+                    <span className="font-mono tabular-nums">{fechaDdMmYyyy(c.fecha_vencimiento)}</span>
                     {senal && <StatusBadge status={senal} />}
                   </span>
                   {abierta && <span className="text-meta block">{textoVencimiento(c)}</span>}
@@ -129,7 +126,7 @@ export function ListaCxp({ cuentas, puedeRegistrar }: { cuentas: FilaCxp[]; pued
                     </span>
                     <span className="shrink-0 text-right">
                       <Monto valor={c.saldo} moneda={c.moneda} className="block font-semibold" />
-                      <span className="text-meta block tabular-nums">{c.fecha_vencimiento}</span>
+                      <span className="text-meta block font-mono tabular-nums">{fechaDdMmYyyy(c.fecha_vencimiento)}</span>
                     </span>
                   </button>
                 }

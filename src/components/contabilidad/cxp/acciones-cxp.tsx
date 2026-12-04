@@ -2,7 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Calendar, CheckCircle2, DollarSign, Loader2 } from "lucide-react";
+import { CheckCircle2, DollarSign, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { BotonAsiento } from "@/components/contabilidad/asiento/boton-asiento";
@@ -14,17 +14,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { redondear, type ConteoDenominacion } from "@/lib/contabilidad/cajas";
 import { esFechaIso, formatearMonto, montoValido, tasaValida } from "@/lib/contabilidad/formato";
+import {
+  aplicarMascaraFechaDdMmYyyy,
+  formatearFechaDdMmYyyy,
+  parsearFechaDdMmYyyy,
+} from "@/lib/contabilidad/nomina-empleados";
 import type { DesgloseDenominacion } from "@/server/contabilidad/cajas/consultas";
 import {
   asientoDePagoPrevio,
   obtenerDesgloseCajaParaPagoAction,
   pagarCxp,
   pagarCxpEfectivoAction,
-  programarCxp,
   type EstadoCxpAccion,
 } from "@/server/contabilidad/cxp/acciones";
 import type { FilaCxp, OpcionCajaPago } from "@/server/contabilidad/cxp/consultas";
-import type { Opcion, OpcionCategoria, OpcionCuenta } from "@/server/contabilidad/opciones";
+import type { OpcionCuenta } from "@/server/contabilidad/opciones";
 
 const INICIAL: EstadoCxpAccion = { estado: "inicial" };
 
@@ -32,28 +36,19 @@ export function AccionesCxp({
   cxp,
   cuentasBancarias,
   cajasActivas,
-  categorias,
-  fondos,
-  proyectos,
   hoy,
-  puedeRegistrar,
   puedeAprobar,
 }: {
   cxp: FilaCxp;
   cuentasBancarias: OpcionCuenta[];
   cajasActivas: OpcionCajaPago[];
-  categorias: OpcionCategoria[];
-  fondos: Opcion[];
-  proyectos: Opcion[];
   hoy: string;
-  puedeRegistrar: boolean;
   puedeAprobar: boolean;
 }) {
   const router = useRouter();
   const t = useTranslations("contab.cxp");
   const tc = useTranslations("contab");
 
-  const [estadoProgramar, enviarProgramar, programando] = useActionState(programarCxp, INICIAL);
   const [estadoPagar, enviarPagar, pagando] = useActionState(pagarCxp, INICIAL);
 
   const cuentasMismaMoneda = useMemo(
@@ -65,7 +60,8 @@ export function AccionesCxp({
     [cajasActivas, cxp.moneda],
   );
 
-  const [fechaPago, setFechaPago] = useState(hoy);
+  const [fechaPagoTexto, setFechaPagoTexto] = useState(() => formatearFechaDdMmYyyy(hoy));
+  const fechaPago = parsearFechaDdMmYyyy(fechaPagoTexto) ?? "";
   const [montoPago, setMontoPago] = useState(cxp.saldo);
   const [formaPago, setFormaPago] = useState<string>("transferencia");
   // «Asiento» usa lo que la persona lleva escrito en el pago, no valores fijos.
@@ -104,11 +100,6 @@ export function AccionesCxp({
 
   const superaEfectivoCaja =
     esEfectivo && cajaSeleccionada !== null && montoNumerico > 0 && montoNumerico > saldoCajaActual;
-
-  const errorProgramar =
-    estadoProgramar.estado !== "inicial" && estadoProgramar.estado !== "ok"
-      ? tc(`error.${estadoProgramar.estado}` as never)
-      : null;
 
   const errorPagarBanco =
     !esEfectivo && estadoPagar.estado !== "inicial" && estadoPagar.estado !== "ok"
@@ -230,44 +221,36 @@ export function AccionesCxp({
 
   const ocupandoPago = pagando || cargandoDesglose || pagandoEfectivo;
 
+  if (!abierta || !puedeAprobar) return null;
+
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      {/* Programar pago */}
-      {abierta && puedeRegistrar && (
-        <div className="rounded-tarjeta border border-linea bg-background p-6 space-y-4">
-          <h3 className="font-semibold text-tinta flex items-center gap-2">
-            <Calendar className="size-4 text-tinta-2" />
-            {t("programar")}
-          </h3>
+    <div className="max-w-2xl">
+      {/* Registrar pago */}
+      <div className="rounded-tarjeta border border-linea bg-background p-6 space-y-4">
+        <h3 className="font-semibold text-tinta flex items-center gap-2">
+          <DollarSign className="size-4 text-tinta-2" />
+          {t("pagar")}
+        </h3>
 
-          <form action={enviarProgramar} className="space-y-4">
-            <input type="hidden" name="id" value={cxp.id} />
+        <form action={enviarPagar} onSubmit={manejarSubmitPago} className="space-y-4">
+          <input type="hidden" name="id" value={cxp.id} />
+          <input type="hidden" name="moneda" value={cxp.moneda} />
+          <input type="hidden" name="fecha" value={fechaPago} />
 
-            <FormularioGuiado>
-              <PasoFormulario titulo={t("pasos.programacion")}>
+          <FormularioGuiado>
+            <PasoFormulario titulo={t("pasos.monto")}>
+              {!esEfectivo && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="fecha" className="text-sm font-medium">
-                    {t("fechaProgramada")}
-                  </Label>
-                  <Input
-                    id="fecha"
-                    name="fecha"
-                    type="date"
-                    required
-                    defaultValue={cxp.fecha_programada ?? hoy}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="cuenta" className="text-sm font-medium">
+                  <Label htmlFor="cuenta_pago" className="text-sm font-medium">
                     {t("cuentaSalida")} ({cxp.moneda})
                   </Label>
                   <select
-                    id="cuenta"
+                    id="cuenta_pago"
                     name="cuenta"
                     className={SELECT}
                     required
-                    defaultValue={cxp.cuenta_salida_id ?? cuentasMismaMoneda[0]?.id ?? ""}
+                    value={cuentaPago || (cuentasMismaMoneda[0]?.id ?? "")}
+                    onChange={(e) => setCuentaPago(e.target.value)}
                   >
                     {cuentasMismaMoneda.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -276,183 +259,70 @@ export function AccionesCxp({
                     ))}
                   </select>
                 </div>
-              </PasoFormulario>
+              )}
 
-              <PasoFormulario titulo={t("pasos.clasificacion")}>
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="categoria" className="text-sm font-medium">
-                    {t("categoria")}
+                  <Label htmlFor="fecha_pago" className="text-sm font-medium">
+                    {t("fechaPago")}
                   </Label>
-                  <select
-                    id="categoria"
-                    name="categoria"
-                    className={SELECT}
-                    required={cxp.origen !== "factura"}
-                    defaultValue={cxp.categoria_id ?? ""}
-                  >
-                    {cxp.origen === "factura" && (
-                      <option value="">{t("ninguno")}</option>
-                    )}
-                    {categorias
-                      .filter((c) => c.tipo !== "ingreso")
-                      .map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.nombre}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="fondo" className="text-sm font-medium">
-                    {t("fondo")}
-                  </Label>
-                  <select
-                    id="fondo"
-                    name="fondo"
-                    className={SELECT}
+                  <Input
+                    id="fecha_pago"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={10}
+                    placeholder="DD/MM/YYYY"
                     required
-                    defaultValue={cxp.fondo_id}
-                  >
-                    {fondos.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.nombre}
-                      </option>
-                    ))}
-                  </select>
+                    value={fechaPagoTexto}
+                    onChange={(e) => {
+                      setFechaPagoTexto(aplicarMascaraFechaDdMmYyyy(e.target.value));
+                      setErrorEfectivo(null);
+                    }}
+                    className="font-mono tabular-nums"
+                  />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="proyecto" className="text-sm font-medium">
-                    {t("proyecto")}
+                  <Label htmlFor="monto_pago" className="text-sm font-medium">
+                    {t("montoPago")} ({cxp.moneda})
+                  </Label>
+                  <Input
+                    id="monto_pago"
+                    name="monto"
+                    inputMode="decimal"
+                    required
+                    value={montoPago}
+                    onChange={(e) => {
+                      setMontoPago(e.target.value);
+                      setErrorEfectivo(null);
+                    }}
+                  />
+                </div>
+              </div>
+            </PasoFormulario>
+
+            <PasoFormulario titulo={t("pasos.medio")}>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="forma_pago" className="text-sm font-medium">
+                    {t("formaPago")}
                   </Label>
                   <select
-                    id="proyecto"
-                    name="proyecto"
+                    id="forma_pago"
+                    name="forma_pago"
                     className={SELECT}
-                    defaultValue={cxp.proyecto_id ?? ""}
+                    value={formaPago}
+                    onChange={(e) => {
+                      setFormaPago(e.target.value);
+                      setErrorEfectivo(null);
+                      setExitoEfectivo(false);
+                    }}
+                    required
                   >
-                    <option value="">{t("ninguno")}</option>
-                    {proyectos.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.nombre}
-                      </option>
-                    ))}
+                    <option value="transferencia">{tc("formaPago.transferencia")}</option>
+                    <option value="efectivo">{tc("formaPago.efectivo")}</option>
                   </select>
                 </div>
-              </PasoFormulario>
-
-              {errorProgramar && <AvisoError>{errorProgramar}</AvisoError>}
-              {estadoProgramar.estado === "ok" && <AvisoOk>{t("ok")}</AvisoOk>}
-
-              <AccionesFormulario>
-                <Button type="submit" variant="secondary" disabled={programando} className="w-full">
-                  {programando ? <Loader2 className="size-4 animate-spin" /> : <Calendar className="size-4" />}
-                  {t("guardarProgramacion")}
-                </Button>
-              </AccionesFormulario>
-            </FormularioGuiado>
-          </form>
-        </div>
-      )}
-
-      {/* Registrar pago */}
-      {abierta && puedeAprobar && (
-        <div className="rounded-tarjeta border border-linea bg-background p-6 space-y-4">
-          <h3 className="font-semibold text-tinta flex items-center gap-2">
-            <DollarSign className="size-4 text-tinta-2" />
-            {t("pagar")}
-          </h3>
-
-          <form action={enviarPagar} onSubmit={manejarSubmitPago} className="space-y-4">
-            <input type="hidden" name="id" value={cxp.id} />
-            <input type="hidden" name="moneda" value={cxp.moneda} />
-
-            <FormularioGuiado>
-              <PasoFormulario titulo={t("pasos.monto")}>
-                {!esEfectivo && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="cuenta_pago" className="text-sm font-medium">
-                      {t("cuentaSalida")} ({cxp.moneda})
-                    </Label>
-                    <select
-                      id="cuenta_pago"
-                      name="cuenta"
-                      className={SELECT}
-                      required
-                      value={cuentaPago || (cuentasMismaMoneda[0]?.id ?? "")}
-                      onChange={(e) => setCuentaPago(e.target.value)}
-                    >
-                      {cuentasMismaMoneda.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.nombre} ({c.moneda})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="fecha_pago" className="text-sm font-medium">
-                      {t("fechaPago")}
-                    </Label>
-                    <Input
-                      id="fecha_pago"
-                      name="fecha"
-                      type="date"
-                      required
-                      value={fechaPago}
-                      onChange={(e) => {
-                        setFechaPago(e.target.value);
-                        setErrorEfectivo(null);
-                      }}
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="monto_pago" className="text-sm font-medium">
-                      {t("montoPago")} ({cxp.moneda})
-                    </Label>
-                    <Input
-                      id="monto_pago"
-                      name="monto"
-                      inputMode="decimal"
-                      required
-                      value={montoPago}
-                      onChange={(e) => {
-                        setMontoPago(e.target.value);
-                        setErrorEfectivo(null);
-                      }}
-                    />
-                  </div>
-                </div>
-              </PasoFormulario>
-
-              <PasoFormulario titulo={t("pasos.medio")}>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="forma_pago" className="text-sm font-medium">
-                      {t("formaPago")}
-                    </Label>
-                    <select
-                      id="forma_pago"
-                      name="forma_pago"
-                      className={SELECT}
-                      value={formaPago}
-                      onChange={(e) => {
-                        setFormaPago(e.target.value);
-                        setErrorEfectivo(null);
-                        setExitoEfectivo(false);
-                      }}
-                      required
-                    >
-                      <option value="transferencia">{tc("formaPago.transferencia")}</option>
-                      <option value="cheque">{tc("formaPago.cheque")}</option>
-                      <option value="efectivo">{tc("formaPago.efectivo")}</option>
-                      <option value="tarjeta">{tc("formaPago.tarjeta")}</option>
-                    </select>
-                  </div>
 
                   {esEfectivo ? (
                     <div className="space-y-1.5">
@@ -562,10 +432,9 @@ export function AccionesCxp({
                   {t("confirmarPago")}
                 </Button>
               </AccionesFormulario>
-            </FormularioGuiado>
-          </form>
-        </div>
-      )}
+          </FormularioGuiado>
+        </form>
+      </div>
 
       {/* Modal de desglose de salida de efectivo al pagar factura desde Caja General */}
       {cajaSeleccionada && (

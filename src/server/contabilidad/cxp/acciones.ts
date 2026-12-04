@@ -6,7 +6,7 @@ import type { PoolClient } from "pg";
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { claveDenominacion, denominacionesDe, redondear, totalContado } from "@/lib/contabilidad/cajas";
 import { consultar, consultarUna, enTransaccionComo } from "@/lib/db";
-import { esFechaIso, esFormaPago, esUuid, montoValido, tasaValida, type Moneda } from "@/lib/contabilidad/formato";
+import { esFechaIso, esUuid, montoValido, tasaValida, type Moneda } from "@/lib/contabilidad/formato";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import type { VistaAsiento } from "@/lib/contabilidad/vista-asiento";
@@ -16,11 +16,9 @@ import { errorDeCodigoSql, vistaPreviaDePagoCxp } from "@/server/contabilidad/pr
 import { contextoDe, estadoDeError, type EstadoErrorContable } from "@/server/contabilidad/sesion";
 
 /**
- * Programar y pagar cuentas por pagar (§4.5).
+ * Pago de cuentas por pagar (§4.5).
  *
- * Programar es planificación (fecha prevista, cuenta de salida y, para lo
- * que vino de una solicitud, su categoría real): `registrar`. Pagar mueve
- * dinero: `aprobar`. Para transferencias/cheques/tarjetas lo hace la función
+ * Pagar mueve dinero (`aprobar`). Para transferencias bancarias lo hace la función
  * `pagar_cxp` en una sola transacción; para `efectivo` se integra directamente
  * con una Caja General activa (excluyendo Cajas Chicas), validando saldo y
  * desglose físico por denominación, contabilizando `CxP (Débito) vs Caja (Crédito)`
@@ -170,52 +168,6 @@ async function sincronizarSolicitudPagada(
   }
 }
 
-export async function programarCxp(
-  _previo: EstadoCxpAccion,
-  datos: FormData,
-): Promise<EstadoCxpAccion> {
-  const usuario = await requerirUsuario();
-  if (!usuarioTienePermiso(usuario, "contabilidad.registrar")) return { estado: "no_permitido" };
-
-  const id = texto(datos, "id", 40);
-  const fecha = texto(datos, "fecha", 10);
-  const cuenta = texto(datos, "cuenta", 40);
-  const categoria = texto(datos, "categoria", 40);
-  const fondo = texto(datos, "fondo", 40);
-  const proyecto = texto(datos, "proyecto", 40);
-  if (!esUuid(id) || !esFechaIso(fecha) || !esUuid(cuenta) || (categoria && !esUuid(categoria)) || !esUuid(fondo)
-      || (proyecto && !esUuid(proyecto))) {
-    return { estado: "datos_invalidos" };
-  }
-
-  try {
-    const ok = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
-      const { rowCount } = await cliente.query(
-        `UPDATE contabilidad.cuenta_por_pagar x
-            SET fecha_programada = $2, cuenta_salida_id = $3,
-                categoria_id = CASE
-                  WHEN NULLIF($4, '') IS NOT NULL THEN $4::uuid
-                  WHEN x.origen = 'factura' THEN NULL
-                  ELSE x.categoria_id
-                END,
-                fondo_id = $5,
-                proyecto_id = NULLIF($6, '')::uuid,
-                estado = CASE WHEN estado = 'pendiente' THEN 'programada' ELSE estado END
-          WHERE x.id = $1 AND x.estado IN ('pendiente', 'programada', 'pagada_parcial')
-            AND (SELECT moneda FROM contabilidad.cuenta_bancaria WHERE id = $3) = x.moneda
-            AND (NULLIF($4, '') IS NOT NULL OR x.origen = 'factura' OR x.categoria_id IS NOT NULL)`,
-        [id, fecha, cuenta, categoria, fondo, proyecto],
-      );
-      return (rowCount ?? 0) > 0;
-    });
-    if (!ok) return { estado: "moneda_distinta" };
-    refrescar();
-    return { estado: "ok", id };
-  } catch (error) {
-    return { estado: estadoDeError(error) };
-  }
-}
-
 export async function pagarCxp(
   _previo: EstadoCxpAccion,
   datos: FormData,
@@ -234,7 +186,7 @@ export async function pagarCxp(
   if (forma === "efectivo") {
     return { estado: "desglose_no_coincide" };
   }
-  if (!esUuid(id) || !esUuid(cuenta) || !esFechaIso(fecha) || !esFormaPago(forma)) {
+  if (!esUuid(id) || !esUuid(cuenta) || !esFechaIso(fecha) || forma !== "transferencia") {
     return { estado: "datos_invalidos" };
   }
   if (!monto) return { estado: "monto_invalido" };
@@ -661,7 +613,7 @@ export async function asientoDePagoPrevio(
   await requerirPermiso("contabilidad.leer");
   const montoLimpio = montoValido(monto.trim());
   if (!esUuid(id) || !esUuid(cuenta) || !montoLimpio) throw new Error("Datos del pago no válidos.");
-  const forma = esFormaPago(formaPago) ? formaPago : "transferencia";
+  const forma = formaPago === "efectivo" ? "efectivo" : "transferencia";
   return vistaPreviaDePagoCxp(id, cuenta, montoLimpio, tasaValida(tasa.trim()), forma);
 }
 

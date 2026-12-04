@@ -1594,10 +1594,14 @@
       "todosTipos": "Todos los tipos",
       "vacioSoloLectura": "Pide a Contabilidad que registre el primero.",
       "col": {
+        "nombreProveedor": "Nombre del Proveedor",
+        "rnc": "RNC",
         "proveedor": "Proveedor",
         "estado": "Estado",
         "credito": "Crédito",
         "facturas": "Facturas",
+        "saldo": "Saldo",
+        "ver": "Ver",
         "acciones": "Acciones"
       },
       "verFicha": "Ver ficha",
@@ -5364,6 +5368,7 @@
       "colVencimiento": "Vencimiento",
       "colNeto": "Neto",
       "colEstado": "Estado",
+      "colRegistrada": "Registrada",
       "estadoCuenta": "Estado de cuenta",
       "estadoCuentaVacio": "Sin facturas aprobadas ni pagos.",
       "cargo": "Cargo",

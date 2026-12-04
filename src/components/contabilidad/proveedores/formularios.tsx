@@ -22,7 +22,11 @@ import {
   sumarMontos,
 } from "@/lib/contabilidad/formato";
 import { limpiarIdentificacion, ncfValido, rncOCedulaValida } from "@/lib/contabilidad/identificacion";
-import { PROGRAMAS_INSTITUCIONALES } from "@/lib/contabilidad/programas";
+import {
+  aplicarMascaraFechaDdMmYyyy,
+  formatearFechaDdMmYyyy,
+  parsearFechaDdMmYyyy,
+} from "@/lib/contabilidad/nomina-empleados";
 import {
   calcularItbis,
   calcularMontoRetencion,
@@ -428,6 +432,13 @@ export function FormularioCuentaProveedor({
   );
 }
 
+function calcularVencimientoIso(emisionIso: string, dias: number): string {
+  const d = new Date(`${emisionIso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return emisionIso;
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
 /**
  * Factura de proveedor. El tipo de gasto enlaza directamente con las cuentas
  * contables marcadas con «Agregar a Facturas» (mostrando solo su nombre), el
@@ -440,13 +451,11 @@ export function FormularioFactura({
   proveedorId,
   factura,
   tiposGasto,
-  fondos,
-  proyectos,
+  fondos = [],
   solicitantes = [],
   estudiantes = [],
   hoy,
   solicitudId,
-  ncfOpcional = false,
   valoresIniciales,
   enModal = false,
   puedeAprobar = false,
@@ -460,15 +469,15 @@ export function FormularioFactura({
   proveedorId?: string;
   factura?: DetalleFactura;
   tiposGasto: Opcion[];
-  fondos: Opcion[];
-  proyectos: Opcion[];
+  fondos?: Opcion[];
+  proyectos?: Opcion[];
   solicitantes?: UsuarioSolicitante[];
   /** Becados a quienes se puede imputar el gasto (costo por estudiante). */
   estudiantes?: Opcion[];
   hoy: string;
   /** Solicitud de Materiales que origina esta factura (Etapa 2). */
   solicitudId?: string;
-  /** Permite guardar el borrador sin NCF / e-CF (se exige al aprobar). */
+  /** Compatibilidad con llamadas existentes (el NCF / e-CF siempre es opcional). */
   ncfOpcional?: boolean;
   /** Valores sugeridos para el primer guardado desde una solicitud. */
   valoresIniciales?: {
@@ -480,7 +489,7 @@ export function FormularioFactura({
   };
   /** En modal no navega al proveedor: refresca y llama `alGuardar`. */
   enModal?: boolean;
-  /** Habilita el botón «Aprobar» al editar un borrador con NCF / e-CF válido. */
+  /** Habilita el botón «Aprobar» al editar un borrador. */
   puedeAprobar?: boolean;
   alGuardar?: () => void;
   alCancelar?: () => void;
@@ -492,10 +501,20 @@ export function FormularioFactura({
   const [estado, enviar, enviando] = useActionState(guardarFactura, INICIAL);
   const error = useError(estado);
 
-  const [proveedor, setProveedor] = useState(factura?.proveedor_id ?? proveedorId ?? proveedores[0]?.id ?? "");
+  const proveedorInicialId = factura?.proveedor_id ?? proveedorId ?? proveedores[0]?.id ?? "";
+  const proveedorInicialObj = proveedores.find((p) => p.id === proveedorInicialId);
+  const [proveedor, setProveedor] = useState(proveedorInicialId);
   const datosProveedor = proveedores.find((p) => p.id === proveedor);
   const [moneda, setMoneda] = useState<string>(factura?.moneda ?? valoresIniciales?.moneda ?? "DOP");
-  const [emision, setEmision] = useState(factura?.fecha_emision ?? hoy);
+  const [emisionTexto, setEmisionTexto] = useState(() =>
+    formatearFechaDdMmYyyy(factura?.fecha_emision ?? hoy),
+  );
+  const [vencimientoTexto, setVencimientoTexto] = useState(() =>
+    formatearFechaDdMmYyyy(
+      factura?.fecha_vencimiento ??
+        calcularVencimientoIso(factura?.fecha_emision ?? hoy, proveedorInicialObj?.dias ?? 30),
+    ),
+  );
   const [monto, setMonto] = useState(factura?.subtotal ?? valoresIniciales?.subtotal ?? "");
   const [exentoItbis, setExentoItbis] = useState(
     factura ? Number(factura.itbis) === 0 : true,
@@ -512,11 +531,29 @@ export function FormularioFactura({
   const estudianteInicial = factura?.estudiante_id ?? valoresIniciales?.estudianteId ?? "";
   // Etapa 3: «Incluir asignaciones» inicia desmarcado (false) por defecto.
   const [incluirAsignaciones, setIncluirAsignaciones] = useState(false);
-  const [fondo, setFondo] = useState(factura?.fondo_id ?? fondos[0]?.id ?? "");
-  const [proyecto, setProyecto] = useState(factura?.proyecto_id ?? "");
+  const fondo = factura?.fondo_id ?? fondos[0]?.id ?? "";
   const [solicitante, setSolicitante] = useState(solicitanteInicial);
-  const [programa, setPrograma] = useState(factura?.programa_codigo ?? "");
   const [estudiante, setEstudiante] = useState(estudianteInicial);
+
+  const emisionIso = parsearFechaDdMmYyyy(emisionTexto) ?? "";
+  const vencimientoIso = parsearFechaDdMmYyyy(vencimientoTexto) ?? "";
+
+  function manejarCambioProveedor(nuevoId: string) {
+    setProveedor(nuevoId);
+    if (!factura && emisionIso) {
+      const prov = proveedores.find((p) => p.id === nuevoId);
+      setVencimientoTexto(formatearFechaDdMmYyyy(calcularVencimientoIso(emisionIso, prov?.dias ?? 30)));
+    }
+  }
+
+  function manejarCambioEmision(valor: string) {
+    const enmascarado = aplicarMascaraFechaDdMmYyyy(valor);
+    setEmisionTexto(enmascarado);
+    const iso = parsearFechaDdMmYyyy(enmascarado);
+    if (!factura && iso) {
+      setVencimientoTexto(formatearFechaDdMmYyyy(calcularVencimientoIso(iso, datosProveedor?.dias ?? 30)));
+    }
+  }
 
   // Tras guardar la factura: en modal cierra y refresca; en página navega al proveedor.
   useEffect(() => {
@@ -555,14 +592,6 @@ export function FormularioFactura({
     }
   }
 
-  // Vencimiento sugerido = emisión + días de crédito del proveedor.
-  const sugerido = (() => {
-    const d = new Date(`${emision}T00:00:00Z`);
-    if (Number.isNaN(d.getTime())) return emision;
-    d.setUTCDate(d.getUTCDate() + (datosProveedor?.dias ?? 30));
-    return d.toISOString().slice(0, 10);
-  })();
-
   // Las activas, y la que ya trae la factura aunque se haya desactivado después.
   const conLaActual = (lista: ReglaRetencion[], actual: string) => {
     const vieja = actual && !lista.some((r) => r.codigo === actual) ? retenciones.find((r) => r.codigo === actual) : undefined;
@@ -589,7 +618,7 @@ export function FormularioFactura({
 
   const mostrarBotonAprobar = puedeAprobar && Boolean(factura && factura.estado === "borrador");
   const ncfLimpio = ncf.trim().toUpperCase();
-  const ncfCompletoYValido = ncfLimpio.length > 0 && ncfValido(ncfLimpio);
+  const ncfInvalido = ncfLimpio.length > 0 && !ncfValido(ncfLimpio);
 
   return (
     <div className="space-y-6">
@@ -597,7 +626,9 @@ export function FormularioFactura({
         {factura && <input type="hidden" name="id" value={factura.id} />}
         {solicitudId && <input type="hidden" name="solicitud_id" value={solicitudId} />}
         <input type="hidden" name="exento_itbis" value={exentoItbis ? "1" : "0"} />
-        {!incluirAsignaciones && <input type="hidden" name="fondo" value={fondo} />}
+        <input type="hidden" name="fondo" value={fondo} />
+        <input type="hidden" name="fecha_emision" value={emisionIso} />
+        <input type="hidden" name="fecha_vencimiento" value={vencimientoIso} />
 
         <div className="space-y-4">
           {/* Fila 1: Proveedor + RNC automático + NCF o e-CF */}
@@ -609,7 +640,7 @@ export function FormularioFactura({
                   name="proveedor"
                   className={SELECT}
                   value={proveedor}
-                  onChange={(e) => setProveedor(e.target.value)}
+                  onChange={(e) => manejarCambioProveedor(e.target.value)}
                   required
                 >
                   {proveedores.map((p) => (
@@ -635,21 +666,10 @@ export function FormularioFactura({
               <Campo
                 id="ncf"
                 etiqueta={t("ncf")}
-                obligatorio={!ncfOpcional}
-                ayuda={
-                  ncfOpcional
-                    ? mostrarBotonAprobar && !ncfCompletoYValido
-                      ? t("ncfParaAprobarAyuda")
-                      : !factura
-                        ? t("ncfOpcionalAyuda")
-                        : undefined
-                    : undefined
-                }
               >
                 <Input
                   id="ncf"
                   name="ncf"
-                  required={!ncfOpcional}
                   maxLength={13}
                   value={ncf}
                   onChange={(e) => setNcf(e.target.value.toUpperCase())}
@@ -682,11 +702,14 @@ export function FormularioFactura({
             <Campo id="fecha_emision" etiqueta={t("emision")} obligatorio>
               <Input
                 id="fecha_emision"
-                name="fecha_emision"
-                type="date"
+                type="text"
+                inputMode="numeric"
+                maxLength={10}
+                placeholder="DD/MM/YYYY"
                 required
-                value={emision}
-                onChange={(e) => setEmision(e.target.value)}
+                value={emisionTexto}
+                onChange={(e) => manejarCambioEmision(e.target.value)}
+                className="font-mono tabular-nums"
               />
             </Campo>
           </div>
@@ -703,14 +726,17 @@ export function FormularioFactura({
                 onChange={(e) => setConcepto(e.target.value)}
               />
             </Campo>
-            <Campo id="fecha_vencimiento" etiqueta={t("vencimiento")}>
+            <Campo id="fecha_vencimiento" etiqueta={t("vencimiento")} obligatorio>
               <Input
-                key={sugerido}
                 id="fecha_vencimiento"
-                name="fecha_vencimiento"
-                type="date"
+                type="text"
+                inputMode="numeric"
+                maxLength={10}
+                placeholder="DD/MM/YYYY"
                 required
-                defaultValue={factura?.fecha_vencimiento ?? sugerido}
+                value={vencimientoTexto}
+                onChange={(e) => setVencimientoTexto(aplicarMascaraFechaDdMmYyyy(e.target.value))}
+                className="font-mono tabular-nums"
               />
             </Campo>
           </div>
@@ -860,41 +886,6 @@ export function FormularioFactura({
             {incluirAsignaciones && (
               <div className="space-y-4 border-t border-linea pt-4">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Campo id="fondo" etiqueta={t("fondo")}>
-                    <select
-                      id="fondo"
-                      name="fondo"
-                      className={SELECT}
-                      value={fondo}
-                      onChange={(e) => setFondo(e.target.value)}
-                      required
-                    >
-                      {fondos.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.nombre}
-                        </option>
-                      ))}
-                    </select>
-                  </Campo>
-                  <Campo id="proyecto" etiqueta={t("proyecto")}>
-                    <select
-                      id="proyecto"
-                      name="proyecto"
-                      className={SELECT}
-                      value={proyecto}
-                      onChange={(e) => setProyecto(e.target.value)}
-                    >
-                      <option value="">{t("ninguno")}</option>
-                      {proyectos.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.nombre}
-                        </option>
-                      ))}
-                    </select>
-                  </Campo>
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-2">
                   <Campo id="solicitante" etiqueta={t("solicitante")}>
                     <select
                       id="solicitante"
@@ -911,26 +902,8 @@ export function FormularioFactura({
                       ))}
                     </select>
                   </Campo>
-                  <Campo id="programa" etiqueta={t("programa")}>
-                    <select
-                      id="programa"
-                      name="programa"
-                      className={SELECT}
-                      value={programa}
-                      onChange={(e) => setPrograma(e.target.value)}
-                    >
-                      <option value="">{t("ninguno")}</option>
-                      {PROGRAMAS_INSTITUCIONALES.map((prg) => (
-                        <option key={prg.codigo} value={prg.codigo}>
-                          {prg.nombre}
-                        </option>
-                      ))}
-                    </select>
-                  </Campo>
-                </div>
 
-                {estudiantes.length > 0 && (
-                  <div className="grid gap-4 md:grid-cols-2">
+                  {estudiantes.length > 0 && (
                     <Campo id="estudiante" etiqueta={t("estudiante")}>
                       <select
                         id="estudiante"
@@ -947,22 +920,25 @@ export function FormularioFactura({
                         ))}
                       </select>
                     </Campo>
-                    {estudiante && (
-                      <Campo id="pilar_costo" etiqueta={t("pilar")}>
-                        <select
-                          id="pilar_costo"
-                          name="pilar_costo"
-                          className={SELECT}
-                          defaultValue={factura?.pilar_costo ?? "universidad"}
-                        >
-                          {PILARES_COSTO.map((p) => (
-                            <option key={p} value={p}>
-                              {t(`pilares.${p}`)}
-                            </option>
-                          ))}
-                        </select>
-                      </Campo>
-                    )}
+                  )}
+                </div>
+
+                {estudiantes.length > 0 && estudiante && (
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Campo id="pilar_costo" etiqueta={t("pilar")}>
+                      <select
+                        id="pilar_costo"
+                        name="pilar_costo"
+                        className={SELECT}
+                        defaultValue={factura?.pilar_costo ?? "universidad"}
+                      >
+                        {PILARES_COSTO.map((p) => (
+                          <option key={p} value={p}>
+                            {t(`pilares.${p}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </Campo>
                   </div>
                 )}
               </div>
@@ -982,7 +958,7 @@ export function FormularioFactura({
                 type="submit"
                 name="aprobar_despues"
                 value="1"
-                disabled={enviando || !ncfCompletoYValido}
+                disabled={enviando || ncfInvalido}
                 cargando={enviando}
               >
                 {enviando ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Eye, User } from "lucide-react";
+import { Building2, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -29,7 +29,7 @@ export function ListaProveedores({
   const ta = useTranslations("appUi");
 
   const saldosAbiertos = (p: FilaProveedor) => p.saldos.filter((s) => Number(s.saldo) > 0.005);
-  const meta = (p: FilaProveedor) =>
+  const metaMovil = (p: FilaProveedor) =>
     [p.nombre_comercial, formatearIdentificacion(p.identificacion)].filter(Boolean).join(" · ");
 
   return (
@@ -37,14 +37,13 @@ export function ListaProveedores({
       <table className="hidden w-full text-sm md:table">
         <thead className="border-b border-linea text-left texto-meta">
           <tr>
-            <th className="px-4 py-3 font-medium">{t("col.proveedor")}</th>
+            <th className="px-4 py-3 font-medium">{t("col.nombreProveedor")}</th>
+            <th className="px-4 py-3 font-medium">{t("col.rnc")}</th>
             <th className="px-4 py-3 font-medium">{t("col.estado")}</th>
             <th className="px-4 py-3 font-medium">{t("col.credito")}</th>
             <th className="px-4 py-3 text-right font-medium">{t("col.facturas")}</th>
-            <th className="px-4 py-3 text-right font-medium">{tp("debe")}</th>
-            <th className="px-4 py-3">
-              <span className="sr-only">{t("col.acciones")}</span>
-            </th>
+            <th className="px-4 py-3 text-right font-medium">{t("col.saldo")}</th>
+            <th className="px-4 py-3 text-right font-medium">{t("col.ver")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-linea">
@@ -67,11 +66,16 @@ export function ListaProveedores({
                         <Icono aria-hidden className="size-4 shrink-0 text-tinta-3" />
                         <span className="min-w-0">
                           <span className="block truncate font-semibold">{p.nombre}</span>
-                          <span className="text-meta block truncate">{meta(p)}</span>
+                          {p.nombre_comercial && (
+                            <span className="text-meta block truncate">{p.nombre_comercial}</span>
+                          )}
                         </span>
                       </button>
                     }
                   />
+                </td>
+                <td className="px-4 py-1.5 font-mono text-tinta-2 whitespace-nowrap tabular-nums">
+                  {formatearIdentificacion(p.identificacion)}
                 </td>
                 <td className="px-4 py-1.5">
                   <StatusBadge status={p.estado} />
@@ -109,7 +113,7 @@ export function ListaProveedores({
                   <button type="button" className="flex w-full items-center gap-3 p-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <span className="min-w-0 flex-1 space-y-1">
                       <span className="block truncate font-semibold">{p.nombre}</span>
-                      <span className="text-meta block truncate">{meta(p)}</span>
+                      <span className="text-meta block truncate">{metaMovil(p)}</span>
                       <StatusBadge status={p.estado} />
                     </span>
                     <span className="shrink-0 text-right text-sm tabular-nums">

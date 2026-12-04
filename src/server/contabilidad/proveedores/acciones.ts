@@ -337,12 +337,8 @@ export async function guardarFactura(
   if (id && !facturaExistente) return { estado: "no_encontrado" };
 
   const vinculadaASolicitud = Boolean(solicitudId || facturaExistente?.solicitud_id);
-  // Al guardar el borrador desde Solicitudes (Etapa 2) el NCF / e-CF no es obligatorio;
-  // al aprobar (o en facturas independientes) sí es estrictamente requerido y validado.
-  if (aprobarDespues || !vinculadaASolicitud) {
-    if (!ncf) return { estado: "ncf_requerido" };
-    if (!ncfValido(ncf)) return { estado: "ncf_invalido" };
-  } else if (ncf && !ncfValido(ncf)) {
+  // El NCF / e-CF es opcional al registrar y aprobar; si se proporciona, debe cumplir el formato DGII.
+  if (ncf && !ncfValido(ncf)) {
     return { estado: "ncf_invalido" };
   }
   // El catálogo de retenciones es el de la base (Parámetros legales), no el que diga el navegador.
@@ -589,8 +585,7 @@ export async function aprobarFactura(
   );
   if (!factura) return { estado: "no_encontrado" };
   if (factura.estado !== "borrador") return { estado: "no_es_borrador" };
-  if (!factura.ncf) return { estado: "ncf_requerido" };
-  if (!ncfValido(factura.ncf)) return { estado: "ncf_invalido" };
+  if (factura.ncf && !ncfValido(factura.ncf)) return { estado: "ncf_invalido" };
 
   // Quien registra no aprueba (§2.2), salvo facturas vinculadas a solicitudes de
   // materiales (que siguen un flujo en dos pasos: borrador inicial → completar NCF y aprobar)

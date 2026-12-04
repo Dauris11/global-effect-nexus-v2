@@ -17,6 +17,7 @@ import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { consultar } from "@/lib/db";
+import { fechaDdMmYyyy } from "@/lib/fechas";
 import { INSIGNIA_SEMAFORO } from "@/lib/paleta";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { nombrePrograma } from "@/lib/contabilidad/programas";
@@ -131,10 +132,10 @@ export default async function PaginaDetalleFactura({
             <span className="font-medium">{factura.concepto}</span>
           </Dato>
           <Dato etiqueta={tc("facturaForm.emision")}>
-            <span className="font-mono font-medium tabular-nums">{factura.fecha_emision}</span>
+            <span className="font-mono font-medium tabular-nums">{fechaDdMmYyyy(factura.fecha_emision)}</span>
           </Dato>
           <Dato etiqueta={tc("facturaForm.vencimiento")}>
-            <span className="font-mono font-medium tabular-nums">{factura.fecha_vencimiento}</span>
+            <span className="font-mono font-medium tabular-nums">{fechaDdMmYyyy(factura.fecha_vencimiento)}</span>
           </Dato>
           <Dato etiqueta={tc("facturaForm.moneda")}>
             <span className="font-medium">

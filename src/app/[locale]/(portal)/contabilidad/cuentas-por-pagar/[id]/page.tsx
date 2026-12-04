@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
+import { fechaDdMmYyyy } from "@/lib/fechas";
 import { INSIGNIA_SEMAFORO } from "@/lib/paleta";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { asientoDePagoCxp } from "@/server/contabilidad/cxp/acciones";
@@ -49,7 +50,6 @@ export default async function PaginaDetalleCxp({
 
   if (!cxp) notFound();
 
-  const puedeRegistrar = usuarioTienePermiso(usuario, "contabilidad.registrar");
   const puedeAprobar = usuarioTienePermiso(usuario, "contabilidad.aprobar");
 
   const vencida = cxp.dias_vencida > 0 && cxp.estado !== "pagada" && cxp.estado !== "anulada";
@@ -114,7 +114,7 @@ export default async function PaginaDetalleCxp({
           <div className="space-y-1">
             <span className="texto-meta block">{t("col.vencimiento")}</span>
             <span className="block font-mono text-lg font-semibold leading-tight tabular-nums text-tinta">
-              {cxp.fecha_vencimiento}
+              {fechaDdMmYyyy(cxp.fecha_vencimiento)}
             </span>
           </div>
         </div>
@@ -151,18 +151,8 @@ export default async function PaginaDetalleCxp({
             )}
           </Dato>
           <Dato etiqueta={t("emision")}>
-            <span className="font-mono font-medium tabular-nums text-tinta">{cxp.fecha_emision}</span>
+            <span className="font-mono font-medium tabular-nums text-tinta">{fechaDdMmYyyy(cxp.fecha_emision)}</span>
           </Dato>
-          {cxp.fecha_programada && (
-            <Dato etiqueta={t("fechaProgramada")}>
-              <span className="font-mono font-medium tabular-nums text-marca-700">
-                {cxp.fecha_programada}
-              </span>
-              {cxp.cuenta_salida && (
-                <span className="text-sm text-tinta-2"> · {cxp.cuenta_salida}</span>
-              )}
-            </Dato>
-          )}
           {cxp.proyecto && (
             <Dato etiqueta={t("proyecto")}>
               <span className="font-medium text-tinta">{cxp.proyecto}</span>
@@ -191,7 +181,7 @@ export default async function PaginaDetalleCxp({
                   <p className="font-semibold text-tinta">
                     {t("pago", {
                       numero: String(p.numero).padStart(6, "0"),
-                      fecha: p.fecha,
+                      fecha: fechaDdMmYyyy(p.fecha),
                       cuenta: p.cuenta,
                     })}
                   </p>
@@ -209,16 +199,12 @@ export default async function PaginaDetalleCxp({
         )}
       </section>
 
-      {/* Acciones: programar y pagar */}
+      {/* Acciones: registrar pago */}
       <AccionesCxp
         cxp={cxp}
         cuentasBancarias={opciones.cuentas}
         cajasActivas={cajasActivas}
-        categorias={opciones.categorias}
-        fondos={opciones.fondos}
-        proyectos={opciones.proyectos}
         hoy={hoy}
-        puedeRegistrar={puedeRegistrar}
         puedeAprobar={puedeAprobar}
       />
     </div>

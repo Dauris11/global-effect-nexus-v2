@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Link } from "@/i18n/navigation";
 import { senalVencimiento } from "@/lib/contabilidad/cxp";
+import { fechaDdMmYyyy } from "@/lib/fechas";
 import type { FilaCxp } from "@/server/contabilidad/cxp/consultas";
 
 /**
@@ -65,24 +66,15 @@ export function PanelCxp({
             )}
             <div className="grid grid-cols-[120px_1fr] items-baseline gap-4 py-2.5">
               <dt className="text-meta">{tl("panel.emision")}</dt>
-              <dd className="font-mono tabular-nums text-tinta">{c.fecha_emision}</dd>
+              <dd className="font-mono tabular-nums text-tinta">{fechaDdMmYyyy(c.fecha_emision)}</dd>
             </div>
             <div className="grid grid-cols-[120px_1fr] items-baseline gap-4 py-2.5">
               <dt className="text-meta">{t("col.vencimiento")}</dt>
               <dd className="min-w-0">
-                <span className="font-mono tabular-nums text-tinta">{c.fecha_vencimiento}</span>
+                <span className="font-mono tabular-nums text-tinta">{fechaDdMmYyyy(c.fecha_vencimiento)}</span>
                 {abierta && <span className="text-meta block">{textoVencimiento}</span>}
               </dd>
             </div>
-            {c.fecha_programada && (
-              <div className="grid grid-cols-[120px_1fr] items-baseline gap-4 py-2.5">
-                <dt className="text-meta">{tl("panel.pagoPrevisto")}</dt>
-                <dd className="min-w-0">
-                  <span className="font-mono tabular-nums text-tinta">{c.fecha_programada}</span>
-                  {c.cuenta_salida && <span className="text-meta block">{c.cuenta_salida}</span>}
-                </dd>
-              </div>
-            )}
             <div className="grid grid-cols-[120px_1fr] items-baseline gap-4 py-2.5">
               <dt className="text-meta">{t("monto")}</dt>
               <dd className="tabular-nums text-tinta"><Monto valor={c.monto} moneda={c.moneda} /></dd>

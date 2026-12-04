@@ -9,7 +9,6 @@ import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { ListaCxp } from "@/components/contabilidad/cxp/lista-cxp";
-import { TarjetaGraficoConcentracionCuenta } from "@/components/contabilidad/reportes/panel-graficos-contabilidad";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
@@ -24,7 +23,6 @@ import {
   type FiltroEstadoCxp,
   type VencimientoCxp,
 } from "@/server/contabilidad/cxp/consultas";
-import { obtenerConcentracionCuentasContable } from "@/server/contabilidad/reportes/consultas";
 
 export async function generateMetadata({
   params,
@@ -59,7 +57,7 @@ export default async function PaginaCxp({
       : null,
   };
 
-  const [t, tl, te, tc, ta, lista, conteos, proveedores, concentracionGastos] = await Promise.all([
+  const [t, tl, te, tc, ta, lista, conteos, proveedores] = await Promise.all([
     getTranslations({ locale, namespace: "contab.cxp" }),
     getTranslations({ locale, namespace: "listas.cxp" }),
     getTranslations({ locale, namespace: "estados" }),
@@ -68,7 +66,6 @@ export default async function PaginaCxp({
     cuentasPorPagar(estado, filtro),
     conteosCxp(filtro),
     proveedoresConCxp(),
-    obtenerConcentracionCuentasContable("gasto"),
   ]);
 
   const puedeRegistrar = usuarioTienePermiso(usuario, "contabilidad.registrar");
@@ -88,7 +85,6 @@ export default async function PaginaCxp({
     { value: "vencida", label: te("vencida"), count: conteos.vencida },
     { value: "por_vencer", label: te("por_vencer"), count: conteos.por_vencer },
     { value: "pendiente", label: te("pendiente"), count: conteos.pendiente },
-    { value: "programada", label: te("programada"), count: conteos.programada },
     { value: "pagada_parcial", label: te("pagada_parcial"), count: conteos.pagada_parcial },
     { value: "pagada", label: te("pagada"), count: conteos.pagada },
     { value: "anulada", label: te("anulada"), count: conteos.anulada },
@@ -133,11 +129,6 @@ export default async function PaginaCxp({
           ]}
         />
       </Suspense>
-
-      <TarjetaGraficoConcentracionCuenta
-        categoria="gasto"
-        cuentas={concentracionGastos.cuentas}
-      />
 
       {lista.length === 0 ? (
         hayFiltros ? (

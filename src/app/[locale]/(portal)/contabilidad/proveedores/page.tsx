@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { FileSpreadsheet, Plus, Truck } from "lucide-react";
+import { Plus, Truck } from "lucide-react";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
 import { FilterBar, type ChipEstado } from "@/components/app/filter-bar";
-import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { ListaProveedores } from "@/components/contabilidad/proveedores/lista-proveedores";
@@ -74,10 +73,6 @@ export default async function PaginaProveedores({
       <PageHeader
         title={t("titulo")}
         primaryAction={nuevo}
-        secondaryActions={
-          // El 606 se elige por mes en Impuestos: aquí solo se enlaza.
-          <MenuMasAcciones acciones={[{ etiqueta: t("irImpuestos"), icono: <FileSpreadsheet />, href: "/contabilidad/impuestos" }]} />
-        }
       />
 
       <Suspense fallback={null}>

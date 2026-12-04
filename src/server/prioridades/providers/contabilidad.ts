@@ -94,7 +94,7 @@ export const proveedorContabilidad: Proveedor = {
           ? { ...base, id: `compra_aprobada_por_pagar:${c.id}`, tipo: "compra_aprobada_por_pagar", titulo: `Pagar compra a ${nombre}`, contexto, accion: { label: "Pagar", kind: "link" } }
           : c.vence < hoy
             ? { ...base, id: `cxp_vencida:${c.id}`, tipo: "cxp_vencida", titulo: `Pagar factura vencida de ${nombre}`, contexto, accion: { label: "Pagar", kind: "link" } }
-            : { ...base, id: `cxp_por_vencer:${c.id}`, tipo: "cxp_por_vencer", titulo: `Programar pago a ${nombre}`, contexto, accion: { label: "Programar pago", kind: "link" } },
+            : { ...base, id: `cxp_por_vencer:${c.id}`, tipo: "cxp_por_vencer", titulo: `Pagar factura por vencer de ${nombre}`, contexto, accion: { label: "Pagar", kind: "link" } },
       );
     }
 

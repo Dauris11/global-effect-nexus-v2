@@ -3,7 +3,7 @@ import {
   anomalias,
   comprobantesPorRevisar,
 } from "@/server/contabilidad/automatizacion/consultas";
-import { pagarCxp, programarCxp } from "@/server/contabilidad/cxp/acciones";
+import { pagarCxp } from "@/server/contabilidad/cxp/acciones";
 import { cuentasPorPagar, type FiltroEstadoCxp } from "@/server/contabilidad/cxp/consultas";
 import { guardarProveedor } from "@/server/contabilidad/proveedores/acciones";
 import { opcionesContables } from "@/server/contabilidad/opciones";
@@ -218,58 +218,17 @@ const resumenFinancieroContable: Herramienta = {
   },
 };
 
-const programarPagoCxp: Herramienta = {
-  nombre: "programar_pago_cxp",
-  descripcion: "Propone programar la fecha y cuenta bancaria de salida de una cuenta por pagar.",
-  esquema: {
-    type: "object",
-    properties: {
-      cxp_id: { type: "string" },
-      fecha: FECHA,
-      cuenta_id: { type: "string" },
-      fondo_id: { type: "string" },
-      categoria_id: { type: "string" },
-      proyecto_id: { type: "string" },
-    },
-    required: ["cxp_id", "fecha", "cuenta_id", "fondo_id"],
-  },
-  nivel: "confirmacion",
-  permiso: "contabilidad.registrar",
-  resumir: (a, i) =>
-    frase(
-      `Programar pago CxP para el ${texto(a.fecha, 10)}`,
-      `Schedule payable payment for ${texto(a.fecha, 10)}`,
-      i,
-    ),
-  async ejecutar(_usuario, a) {
-    const id = texto(a.cxp_id, 40);
-    const res = await programarCxp(
-      { estado: "inicial" },
-      formulario({
-        id,
-        fecha: texto(a.fecha, 10),
-        cuenta: texto(a.cuenta_id, 40),
-        fondo: texto(a.fondo_id, 40),
-        categoria: texto(a.categoria_id, 40) || undefined,
-        proyecto: texto(a.proyecto_id, 40) || undefined,
-      }),
-    );
-    if (res.estado !== "ok") return { ok: false, texto: `No se pudo programar (${res.estado}).` };
-    return { ok: true, texto: "Pago programado.", entidad: { tipo: "cxp", id } };
-  },
-};
-
 const registrarPagoCxp: Herramienta = {
   nombre: "registrar_pago_cxp",
   descripcion:
-    "Propone ejecutar un pago bancario (transferencia, cheque o tarjeta) sobre una cuenta por pagar abierta.",
+    "Propone ejecutar un pago por transferencia bancaria sobre una cuenta por pagar abierta.",
   esquema: {
     type: "object",
     properties: {
       cxp_id: { type: "string" },
       cuenta_id: { type: "string" },
       fecha: FECHA,
-      forma_pago: { type: "string", enum: ["transferencia", "cheque", "tarjeta"] },
+      forma_pago: { type: "string", enum: ["transferencia"] },
       monto: { type: "string" },
       moneda: { type: "string", enum: ["DOP", "USD"] },
       tasa: { type: "string" },
@@ -359,7 +318,6 @@ export const HERRAMIENTAS_CONTABILIDAD: readonly Herramienta[] = [
   catalogosContables,
   consultarCxp,
   resumenFinancieroContable,
-  programarPagoCxp,
   registrarPagoCxp,
   registrarProveedor,
 ];

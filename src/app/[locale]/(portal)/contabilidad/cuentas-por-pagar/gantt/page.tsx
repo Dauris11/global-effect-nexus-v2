@@ -71,9 +71,6 @@ export default async function PaginaGanttCxp({
       editable: false,
       tono: vencida ? "tinta" : "marca",
       aviso: vencida,
-      marcas: c.fecha_programada
-        ? [{ fecha: c.fecha_programada, etiqueta: t("programada") }]
-        : undefined,
       enlace: `/contabilidad/cuentas-por-pagar/${c.id}`,
     });
     grupos.set(titulo, grupo);

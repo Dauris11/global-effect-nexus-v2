@@ -21,6 +21,7 @@ import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { formatearIdentificacion } from "@/lib/contabilidad/identificacion";
+import { fechaDdMmYyyy } from "@/lib/fechas";
 import { INSIGNIA_SEMAFORO } from "@/lib/paleta";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import {
@@ -214,8 +215,8 @@ export default async function PaginaDetalleProveedor({
                     <td className="py-2.5 pr-3 max-w-64 truncate text-tinta" title={f.concepto}>
                       {f.concepto}
                     </td>
-                    <td className="py-2.5 pr-3 whitespace-nowrap text-tinta-2">{f.fecha_emision}</td>
-                    <td className="py-2.5 pr-3 whitespace-nowrap text-tinta-2">{f.fecha_vencimiento}</td>
+                    <td className="py-2.5 pr-3 whitespace-nowrap font-mono text-xs tabular-nums text-tinta-2">{fechaDdMmYyyy(f.fecha_emision)}</td>
+                    <td className="py-2.5 pr-3 whitespace-nowrap font-mono text-xs tabular-nums text-tinta-2">{fechaDdMmYyyy(f.fecha_vencimiento)}</td>
                     <td className="py-2.5 pr-3 whitespace-nowrap text-right font-medium">
                       <Monto valor={f.neto} moneda={f.moneda} />
                     </td>
@@ -264,34 +265,55 @@ export default async function PaginaDetalleProveedor({
         {cuentas.length === 0 ? (
           <p className="text-sm text-tinta-2">{t("cuentasVacio")}</p>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {cuentas.map((c) => (
-              <div
-                key={c.id}
-                className={`rounded-control border p-4 text-sm ${
-                  c.activa ? "border-marca-300 bg-marca-50/40" : "border-linea bg-superficie opacity-75"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-semibold text-tinta">{c.banco}</p>
-                    <p className="font-mono text-xs text-tinta-2 mt-0.5">
-                      {tc(`tipoCuenta.${c.tipo}` as never)} · {c.moneda} · {c.numero}
-                      {c.identificacion ? ` · ${formatearIdentificacion(c.identificacion)}` : ""}
-                    </p>
-                  </div>
-                  <Badge
-                    className={c.activa ? undefined : INSIGNIA_SEMAFORO.alerta}
-                    variant={c.activa ? "neutra" : undefined}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-linea text-xs text-tinta-2 uppercase">
+                <tr>
+                  <th className="pb-2 pr-3">{t("banco")}</th>
+                  <th className="pb-2 pr-3">{t("tipoCuenta")}</th>
+                  <th className="pb-2 pr-3">{t("moneda")}</th>
+                  <th className="pb-2 pr-3">{t("numero")}</th>
+                  <th className="pb-2 pr-3">{t("rncCedula")}</th>
+                  <th className="pb-2 pr-3">{t("colRegistrada")}</th>
+                  <th className="pb-2 text-center">{t("colEstado")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-linea">
+                {cuentas.map((c) => (
+                  <tr
+                    key={c.id}
+                    className={`transition-colors hover:bg-superficie/60 ${c.activa ? "" : "opacity-75"}`}
                   >
-                    {c.activa ? t("cuentaActiva") : t("cuentaReemplazada", { fecha: c.reemplazada_en ?? "" })}
-                  </Badge>
-                </div>
-                <p className="mt-3 text-xs text-tinta-2">
-                  {t("cuentaAlta", { nombre: c.creado_por, fecha: c.creado_en })}
-                </p>
-              </div>
-            ))}
+                    <td className="py-2.5 pr-3 font-semibold text-tinta">{c.banco}</td>
+                    <td className="py-2.5 pr-3 whitespace-nowrap text-tinta-2">
+                      {tc(`tipoCuenta.${c.tipo}` as never)}
+                    </td>
+                    <td className="py-2.5 pr-3 whitespace-nowrap font-mono text-xs text-tinta-2">
+                      {c.moneda}
+                    </td>
+                    <td className="py-2.5 pr-3 whitespace-nowrap font-mono text-xs tabular-nums text-tinta">
+                      {c.numero}
+                    </td>
+                    <td className="py-2.5 pr-3 whitespace-nowrap font-mono text-xs tabular-nums text-tinta-2">
+                      {c.identificacion ? formatearIdentificacion(c.identificacion) : "—"}
+                    </td>
+                    <td className="py-2.5 pr-3 whitespace-nowrap text-xs text-tinta-2">
+                      {t("cuentaAlta", { nombre: c.creado_por, fecha: fechaDdMmYyyy(c.creado_en) })}
+                    </td>
+                    <td className="py-2.5 text-center whitespace-nowrap">
+                      <Badge
+                        className={c.activa ? undefined : INSIGNIA_SEMAFORO.alerta}
+                        variant={c.activa ? "neutra" : undefined}
+                      >
+                        {c.activa
+                          ? t("cuentaActiva")
+                          : t("cuentaReemplazada", { fecha: fechaDdMmYyyy(c.reemplazada_en) })}
+                      </Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
 
@@ -326,7 +348,7 @@ export default async function PaginaDetalleProveedor({
               <tbody className="divide-y divide-linea">
                 {estado.map((m, idx) => (
                   <tr key={idx} className="hover:bg-superficie/60 transition-colors">
-                    <td className="py-2 text-tinta-2 font-mono text-xs">{m.fecha}</td>
+                    <td className="py-2 text-tinta-2 font-mono text-xs tabular-nums whitespace-nowrap">{fechaDdMmYyyy(m.fecha)}</td>
                     <td className="py-2 font-medium">{m.documento}</td>
                     <td className="py-2 text-right text-tinta">
                       {m.cargo ? <Monto valor={m.cargo} moneda={m.moneda} /> : "—"}

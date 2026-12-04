@@ -1594,10 +1594,14 @@
       "todosTipos": "All types",
       "vacioSoloLectura": "Ask Accounting to register the first one.",
       "col": {
+        "nombreProveedor": "Supplier Name",
+        "rnc": "RNC",
         "proveedor": "Supplier",
         "estado": "Status",
         "credito": "Credit",
         "facturas": "Invoices",
+        "saldo": "Balance",
+        "ver": "View",
         "acciones": "Actions"
       },
       "verFicha": "View profile",
@@ -5364,6 +5368,7 @@
       "colVencimiento": "Due date",
       "colNeto": "Net",
       "colEstado": "Status",
+      "colRegistrada": "Recorded",
       "estadoCuenta": "Statement",
       "estadoCuentaVacio": "No approved invoices or payments.",
       "cargo": "Charge",
