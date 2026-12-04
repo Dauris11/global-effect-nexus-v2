@@ -11,7 +11,21 @@ módulo) — esto es solo la cola de pendientes concretos.
 - [x] **Móvil:** el cajón de acceso rápido medía más que la pantalla del iPhone con 9 accesos (título y X fuera, velo intocable: pantalla «congelada»); ahora tiene tope `85dvh`, scroll propio y tarjetas sin subtítulo. Tocar un aviso de la campana cierra el menú, lo marca leído y después navega (antes la respuesta de la acción anulaba la navegación en redes lentas).
 - [x] **R2 cerrado:** panel de «Alta de expediente» con el candidato y qué pasa al aprobar (Activo / Academia de liderazgo / sin cambio); `/inicio` resuelve `becado_sin_patrocinador` en panel y ofrece «Vista rápida» en el ⋯ de los ítems con entidad (`proyecto_atrasado` ahora va a su proyecto); «Tareas por actividad» en el detalle del proyecto; guía en `docs/acciones-por-entidad.md`.
 - [ ] Verificar en un iPhone real el acceso rápido y la campana con sesión (la sesión guardada de `e2e/.auth` caducó: `npm run test:ux:login`).
-- [ ] R3 Reportes, R4 scroll/sticky del sidebar, R5 pulido por pantalla y R6 QA con el guardián.
+- [ ] R4 scroll/sticky del sidebar, R5 pulido por pantalla y R6 QA con el guardián.
+
+## Ronda 4 — R3 Reportes (4 dic 2026)
+
+- [x] **Un solo nivel de navegación:** menú lateral interno (`src/lib/reportes.ts`, cada sección con el mismo permiso que su página): Resumen · Estudiantes (con Costo por estudiante) · Académico · Global Effect 360 · Patrocinadores · Operaciones · Habitudes · Equipo · Uso de IA · Actividad. `?vista=` y las rutas viejas redirigen. Fuera Finanzas (leía `transaccion`, vacía desde la 0036) y «Registrar materiales y transporte» (solo queda para Contabilidad sin `expedientes.leer`).
+- [x] **Marco común:** `EncabezadoReporte` (PageHeader, intro en una línea, «Cifras de las …» en hora RD); cifras sin animación de conteo; gráficas de estado con `status-*`; ejes enteros; etiquetas completas en dos líneas; proyectos con el mismo nombre llevan «· inicia …»; Tareas por estado en barras horizontales ordenadas.
+- [x] **Desglose:** clic en una cifra o barra (riesgo, prueba, solo Fundación, universidad, carrera, patrocinador, estado de proyecto y de tarea) → panel lateral con la lista y vista rápida con las acciones del registro (`src/server/reportes/desglose.ts`, mismo permiso que el reporte). Probado en Estudiantes, Patrocinadores y Operaciones.
+- [x] **Uso de IA:** el medidor contaba solo `ai_uso` y marcaba 0 con Elly en uso (las respuestas sin modelo no dejan fila); ahora preguntas y personas salen de las conversaciones y los tokens/costo del modelo. Sin la línea técnica Entrada/Salida/Caché.
+- [x] **Exportar:** Estudiantes, Patrocinadores y Operaciones en PDF (con logo y fecha), Word, Excel y CSV, de las mismas consultas que la pantalla (`server/exportar/documentos/reportes.ts`).
+- [ ] Exportar en Académico, 360, Habitudes, Equipo y Uso de IA.
+- [ ] Delta contra el período anterior y sparkline en las cifras (hace falta histórico por período: vistas `v_kpi_*` en migración, que también lea Inicio).
+- [ ] Barra de filtros global en la URL (período + universidad/programa/liceo según el reporte); hoy solo Académico (período) y Estudiantes (mes del servicio).
+- [ ] `<ReportChart>` único: título como pregunta, tabla de datos bajo cada gráfica, Top 10 + «Ver todos».
+- [ ] **Programar envío** (correo semanal o mensual): hay cron (`vercel.json` → `/api/cron/correos`), falta la tabla de suscripciones y el envío del PDF.
+- [ ] Capturas de los 10 reportes en claro y oscuro a 1440 y 1054 px.
 
 ## Eliminación de Recibos, módulo «Asientos» y selección múltiple para procesar (3 dic 2026)
 
