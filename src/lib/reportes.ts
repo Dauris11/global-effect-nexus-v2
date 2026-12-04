@@ -1,0 +1,87 @@
+import {
+  Activity,
+  Bot,
+  ClipboardList,
+  FolderKanban,
+  GraduationCap,
+  HandCoins,
+  LayoutDashboard,
+  Library,
+  Sparkles,
+  UsersRound,
+  Wallet,
+  type LucideIcon,
+} from "@/components/ui/icon";
+import { esRolTotal, usuarioTieneAlgunPermiso, usuarioTienePermiso, type Permiso, type Rol, type UsuarioConPermisos } from "@/lib/rbac";
+
+/**
+ * Las secciones de Reportes (ronda 4, R3): UN solo nivel de navegación, el menú lateral interno, como Ajustes.
+ * Antes convivían botones en el encabezado, pestañas y segmentos, y «Académico» existía dos veces.
+ *
+ * `acceso` es EXACTAMENTE lo que exige la página de cada sección: el menú solo deriva de ahí, no abre ni cierra
+ * nada por su cuenta. Finanzas no está: leía `transaccion`, vacía desde la 0036 (lo financiero vive en
+ * Contabilidad › Reportes).
+ */
+export type ClaveReporte =
+  | "resumen"
+  | "estudiantes"
+  | "costos"
+  | "academico"
+  | "g360"
+  | "patrocinadores"
+  | "operaciones"
+  | "habitudes"
+  | "equipo"
+  | "ia"
+  | "actividad";
+
+export type AccesoReporte = { rolTotal: true } | { permiso: Permiso; roles?: readonly Rol[] };
+
+export type SeccionReporte = {
+  clave: ClaveReporte;
+  href: string;
+  icono: LucideIcon;
+  acceso: AccesoReporte;
+  /** Subsección: se pinta sangrada bajo su padre (Costo por estudiante bajo Estudiantes). */
+  padre?: ClaveReporte;
+};
+
+export const SECCIONES_REPORTES: readonly SeccionReporte[] = [
+  { clave: "resumen", href: "/reportes/resumen", icono: LayoutDashboard, acceso: { rolTotal: true } },
+  { clave: "estudiantes", href: "/reportes/estudiantes", icono: GraduationCap, acceso: { permiso: "expedientes.leer" } },
+  // Conserva su URL: Contabilidad › Reportes enlaza aquí (`reportesConta`).
+  { clave: "costos", href: "/reportes/costo-por-estudiante", icono: Wallet, acceso: { permiso: "expedientes.costos.leer" }, padre: "estudiantes" },
+  { clave: "academico", href: "/reportes/academico", icono: Library, acceso: { permiso: "academico.leer" } },
+  { clave: "g360", href: "/reportes/global-effect-360", icono: ClipboardList, acceso: { permiso: "academico.leer" } },
+  { clave: "patrocinadores", href: "/reportes/patrocinadores", icono: HandCoins, acceso: { permiso: "patrocinadores.leer" } },
+  { clave: "operaciones", href: "/reportes/operaciones", icono: FolderKanban, acceso: { permiso: "operaciones.leer" } },
+  { clave: "habitudes", href: "/reportes/habitudes", icono: Sparkles, acceso: { permiso: "habitudes.supervisar" } },
+  { clave: "equipo", href: "/reportes/equipo", icono: UsersRound, acceso: { permiso: "usuarios.administrar" } },
+  { clave: "ia", href: "/reportes/uso-de-ia", icono: Bot, acceso: { rolTotal: true } },
+  { clave: "actividad", href: "/reportes/registro-de-actividad", icono: Activity, acceso: { permiso: "operaciones.leer", roles: ["admin", "owner"] } },
+];
+
+/** Los permisos que abren al menos una sección: la entrada «Reportes» del menú y `/reportes` exigen alguno. */
+export const PERMISOS_DE_REPORTES: readonly Permiso[] = [
+  ...new Set(SECCIONES_REPORTES.flatMap((s) => ("permiso" in s.acceso ? [s.acceso.permiso] : []))),
+];
+
+export function puedeVerReporte(usuario: UsuarioConPermisos & { rol: Rol }, seccion: SeccionReporte): boolean {
+  if (esRolTotal(usuario.rol)) return true;
+  if ("rolTotal" in seccion.acceso) return false;
+  if (seccion.acceso.roles && !seccion.acceso.roles.includes(usuario.rol)) return false;
+
+  return usuarioTienePermiso(usuario, seccion.acceso.permiso);
+}
+
+export function reportesDeUsuario(usuario: UsuarioConPermisos & { rol: Rol }): SeccionReporte[] {
+  return SECCIONES_REPORTES.filter((s) => puedeVerReporte(usuario, s));
+}
+
+export function puedeEntrarAReportes(usuario: UsuarioConPermisos & { rol: Rol }): boolean {
+  return esRolTotal(usuario.rol) || usuarioTieneAlgunPermiso(usuario, PERMISOS_DE_REPORTES);
+}
+
+export function seccionReporte(clave: ClaveReporte): SeccionReporte {
+  return SECCIONES_REPORTES.find((s) => s.clave === clave)!;
+}

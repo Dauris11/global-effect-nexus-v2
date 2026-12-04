@@ -177,3 +177,9 @@ export const esEstadoConocido = (valor: string): valor is EstadoConocido => Obje
 
 /** Token de un estado; lo que no está en el mapa cae en `neutral` en vez de romper la pantalla. */
 export const tokenDeEstado = (valor: string): TokenEstado => (esEstadoConocido(valor) ? MAPA_ESTADOS[valor] : "neutral");
+
+/**
+ * Color de un estado para una GRÁFICA de estados (ronda 4): el mismo token que su `StatusBadge`, como variable CSS
+ * que `ui/grafico` resuelve en el navegador (sigue el modo claro/oscuro). Solo para categorías que SON estados.
+ */
+export const colorDeEstado = (valor: string): string => `var(--color-status-${tokenDeEstado(valor)})`;

@@ -4273,6 +4273,41 @@
       "personal": "Equipo",
       "servicios": "Servicios mensuales",
       "academico": "Académico"
+    },
+    "menu": {
+      "label": "Reportes",
+      "resumen": "Resumen",
+      "estudiantes": "Estudiantes",
+      "costos": "Costo por estudiante",
+      "academico": "Académico",
+      "g360": "Global Effect 360",
+      "patrocinadores": "Patrocinadores",
+      "operaciones": "Operaciones",
+      "habitudes": "Habitudes",
+      "equipo": "Equipo",
+      "ia": "Uso de IA",
+      "actividad": "Actividad"
+    },
+    "intro": {
+      "estudiantes": "Cuántos becados hay, dónde estudian y cómo van con el servicio mensual.",
+      "academico": "Cómo van las notas en cada período, con las materias y los períodos.",
+      "g360": "Cómo van las clases de Global Effect 360: promedios, entregas y asistencia.",
+      "patrocinadores": "Cuántos patrocinadores acompañan a los becados y a cuántos beca la Fundación sola.",
+      "operaciones": "Cómo van los proyectos y las tareas del equipo.",
+      "equipo": "Quién tiene cuenta, quién entró alguna vez y cómo se reparten los roles.",
+      "ia": "Cuánto se usa Elly AI este mes, quién la usa y para qué."
+    },
+    "students": {
+      "onProbation": "En prueba académica",
+      "foundationOnly": "Becados solo por la Fundación",
+      "university": "Universidad"
+    },
+    "sponsors": {
+      "active": "Patrocinadores activos",
+      "withScholars": "Con becados",
+      "sponsoredScholars": "Becados con patrocinador",
+      "scholars": "Becados",
+      "chartTitle": "¿A cuántos becados acompaña cada patrocinador?"
     }
   },
   "aiChat": {

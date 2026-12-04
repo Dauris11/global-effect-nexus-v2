@@ -53,6 +53,7 @@ import {
   type ModuloContable,
 } from "@/lib/contabilidad/modulos";
 import { modulosVisibles, type AccesoDeHref } from "@/lib/nav-modulos";
+import { PERMISOS_DE_REPORTES } from "@/lib/reportes";
 import type { Permiso, Rol } from "@/lib/rbac";
 import { tienePermiso } from "@/lib/rbac";
 
@@ -452,18 +453,13 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             icono: Bot,
             permiso: "ia.usar",
           },
-          // Los reportes salieron del área de Finanzas y vinieron aquí, SIN
-          // permiso. Estaban marcados con `finanzas.leer`, que `admin` no
-          // tiene, así que coordinación no veía la entrada —y dos de las tres
-          // pestañas del módulo son de operaciones y de académico, que sí
-          // lleva—. La pestaña financiera se cierra dentro de la pantalla, que
-          // es donde se puede cerrar una parte y no toda la puerta. Por eso
-          // basta UNO de los tres permisos de sus pestañas, igual que la pantalla.
+          // Basta UNO de los permisos de sus secciones (ronda 4): `/reportes` lleva a la primera que la persona
+          // puede abrir, y cada sección exige el suyo. La lista sale del registro, así no se desalinea.
           {
             etiqueta: "reports",
             href: "/reportes",
             icono: BarChart3,
-            algunPermiso: ["operaciones.leer", "academico.leer", "finanzas.leer"],
+            algunPermiso: PERMISOS_DE_REPORTES,
           },
           {
             etiqueta: "studentCost",

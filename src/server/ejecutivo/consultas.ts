@@ -1,5 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
 import { estudiantesEnRiesgo } from "@/server/academico/riesgo";
+import { becadosPorCarrera, becadosPorUniversidad } from "@/server/reportes/estudiantes";
 
 /**
  * Tablero ejecutivo (Dirección / Junta). Todo se agrega en SQL: la pantalla
@@ -75,18 +76,9 @@ export async function cargarTableroEjecutivo(otras: string): Promise<TableroEjec
     consultarUna<{ n: number }>(
       `SELECT count(*)::int AS n FROM estudiante WHERE tipo = 'becado' AND estado = 'activo'`,
     ),
-    consultar<ReparteBecados>(
-      `SELECT coalesce(u.siglas, nullif(e.universidad, ''), '') AS nombre, count(*)::int AS valor
-         FROM estudiante e LEFT JOIN universidad u ON u.id = e.universidad_id
-        WHERE e.tipo = 'becado' AND e.estado = 'activo'
-        GROUP BY 1 ORDER BY valor DESC, nombre`,
-    ),
-    consultar<ReparteBecados>(
-      `SELECT coalesce(c.nombre, nullif(e.programa, ''), '') AS nombre, count(*)::int AS valor
-         FROM estudiante e LEFT JOIN carrera c ON c.id = e.carrera_id
-        WHERE e.tipo = 'becado' AND e.estado = 'activo'
-        GROUP BY 1 ORDER BY valor DESC, nombre`,
-    ),
+    // Mismas consultas que Reportes › Estudiantes (ronda 4: una sola fuente).
+    becadosPorUniversidad(),
+    becadosPorCarrera(),
     consultarUna<{ promedio: number | null; con_indice: number }>(
       `SELECT round(avg(i.indice)::numeric, 2)::float8 AS promedio, count(i.indice)::int AS con_indice
          FROM (SELECT indice_estudiante(e.id) AS indice

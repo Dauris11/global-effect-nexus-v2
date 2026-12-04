@@ -10,32 +10,19 @@ import {
   UserX,
   Users,
 } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { PanelDonantes } from "@/components/ejecutivo/panel-donantes";
-import { PanelIATokens } from "@/components/ejecutivo/panel-ia-tokens";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GraficoAnillo, GraficoBarras, LeyendaGrafico } from "@/components/ui/grafico";
 import { StatCard } from "@/components/ui/stat-card";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirRol } from "@/lib/auth";
 import { formatearMonto } from "@/lib/contabilidad/formato";
 import { montoUsd } from "@/lib/finanzas";
 import { cargarTableroEjecutivo } from "@/server/ejecutivo/consultas";
-import {
-  consumoPorAgente,
-  consumoPorDia,
-  consumoPorModelo,
-  consumoPorRol,
-  consumoYLimitesPorUsuario,
-  cuotas,
-  desgloseConsumoIA,
-  resumenDelMesDetalle,
-} from "@/server/ia/consultas-admin";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -61,19 +48,8 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
   await requerirRol(["owner"]);
 
   const t = await getTranslations({ locale, namespace: "executive" });
-  const [d, resumenIA, diaIA, rolIA, agenteIA, modeloIA, usuariosIA, cuotasIA, desgloseIA, mensajes] =
-    await Promise.all([
-      cargarTableroEjecutivo(t("charts.others")),
-      resumenDelMesDetalle(),
-      consumoPorDia(30),
-      consumoPorRol(),
-      consumoPorAgente(),
-      consumoPorModelo(),
-      consumoYLimitesPorUsuario(),
-      cuotas(),
-      desgloseConsumoIA(),
-      mensajesCliente(["executive", "roles", "iaAdmin"]),
-    ]);
+  // El consumo de IA salió a su propia sección (Reportes › Uso de IA): aquí estaba repetido.
+  const d = await cargarTableroEjecutivo(t("charts.others"));
   const sinDato = (nombre: string) => (nombre === "" ? t("charts.unassigned") : nombre);
 
   const universidades = d.porUniversidad.map((u) => ({ nombre: sinDato(u.nombre), valor: u.valor }));
@@ -189,18 +165,6 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
 
       <PanelDonantes cuotas={d.cuotas} />
 
-      <NextIntlClientProvider messages={mensajes}>
-        <PanelIATokens
-          resumen={resumenIA}
-          porDia={diaIA}
-          porRol={rolIA}
-          porAgente={agenteIA}
-          porModelo={modeloIA}
-          usuarios={usuariosIA}
-          cuotasRol={cuotasIA}
-          desglose={desgloseIA}
-        />
-      </NextIntlClientProvider>
     </PageContainer>
   );
 }

@@ -3,9 +3,10 @@ import { Download, GraduationCap, PackagePlus, Users, Wallet } from "@/component
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageContainer } from "@/components/app/page-container";
+import { PageHeader } from "@/components/app/page-header";
 import { TablaCostoCarreras } from "@/components/costos/tabla-costo-carreras";
 import { Button } from "@/components/ui/button";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { StatCard } from "@/components/ui/stat-card";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
@@ -30,7 +31,10 @@ export default async function PaginaCostoEstudiantes({ params }: { params: Promi
   const { locale } = await params;
 
   const usuario = await requerirPermiso("expedientes.costos.leer");
-  const puedeRegistrar = usuarioTienePermiso(usuario, "contabilidad.registrar");
+  // Registrar es una acción del expediente (pestaña Costos), no de un reporte (ronda 4). El atajo se queda solo
+  // para quien registra y NO abre expedientes (Contabilidad): es su único camino y Contabilidad no se toca.
+  const puedeRegistrar =
+    usuarioTienePermiso(usuario, "contabilidad.registrar") && !usuarioTienePermiso(usuario, "expedientes.leer");
 
   const [t, filas, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "costs" }),
@@ -44,26 +48,29 @@ export default async function PaginaCostoEstudiantes({ params }: { params: Promi
 
   return (
     <NextIntlClientProvider messages={mensajes}>
-      <div className="animate-entrada space-y-6">
-        <EncabezadoPagina
-          titulo={t("title")}
-          acciones={
+      {/* PageHeader como los demás reportes: con EncabezadoPagina los tres botones tapaban el título a 1440 px. */}
+      <PageContainer className="space-y-6">
+        <PageHeader
+          title={t("title")}
+          primaryAction={
+            puedeRegistrar ? (
+              <Button asChild>
+                <Link href="/reportes/costo-por-estudiante/registro">
+                  <PackagePlus className="size-4" />
+                  {t("register.link")}
+                </Link>
+              </Button>
+            ) : undefined
+          }
+          secondaryActions={
             <>
-              {puedeRegistrar && (
-                <Button asChild>
-                  <Link href="/reportes/costo-por-estudiante/registro">
-                    <PackagePlus className="size-4" />
-                    {t("register.link")}
-                  </Link>
-                </Button>
-              )}
-              <Button asChild variant="outline">
+              <Button asChild variant="outline" size="sm">
                 <a href="/api/costos/exportar?vista=carreras" download>
                   <Download className="size-4" />
                   {t("exportCareers")}
                 </a>
               </Button>
-              <Button asChild variant="outline">
+              <Button asChild variant="outline" size="sm">
                 <a href="/api/costos/exportar?vista=estudiantes" download>
                   <Download className="size-4" />
                   {t("exportStudents")}
@@ -80,7 +87,7 @@ export default async function PaginaCostoEstudiantes({ params }: { params: Promi
         </div>
 
         <TablaCostoCarreras filas={filas} />
-      </div>
+      </PageContainer>
     </NextIntlClientProvider>
   );
 }

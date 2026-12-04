@@ -4273,6 +4273,41 @@
       "personal": "Team",
       "servicios": "Monthly services",
       "academico": "Academics"
+    },
+    "menu": {
+      "label": "Reports",
+      "resumen": "Overview",
+      "estudiantes": "Students",
+      "costos": "Cost per student",
+      "academico": "Academic",
+      "g360": "Global Effect 360",
+      "patrocinadores": "Sponsors",
+      "operaciones": "Operations",
+      "habitudes": "Habitudes",
+      "equipo": "Team",
+      "ia": "AI usage",
+      "actividad": "Activity"
+    },
+    "intro": {
+      "estudiantes": "How many scholars there are, where they study and how they are doing with the monthly service.",
+      "academico": "How grades are going each term, with subjects and terms.",
+      "g360": "How Global Effect 360 classes are going: averages, submissions and attendance.",
+      "patrocinadores": "How many sponsors support scholars and how many the Foundation funds alone.",
+      "operaciones": "How the team's projects and tasks are going.",
+      "equipo": "Who has an account, who has ever signed in and how roles are distributed.",
+      "ia": "How much Elly AI is used this month, by whom and for what."
+    },
+    "students": {
+      "onProbation": "On academic probation",
+      "foundationOnly": "Funded by the Foundation only",
+      "university": "University"
+    },
+    "sponsors": {
+      "active": "Active sponsors",
+      "withScholars": "With scholars",
+      "sponsoredScholars": "Sponsored scholars",
+      "scholars": "Scholars",
+      "chartTitle": "How many scholars does each sponsor support?"
     }
   },
   "aiChat": {
