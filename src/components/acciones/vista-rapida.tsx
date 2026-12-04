@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
@@ -123,8 +123,18 @@ function PanelVistaRapida({
   const [vista, setVista] = useState<VistaRapida | null | undefined>(undefined);
   const [accion, setAccion] = useState<AccionEntidad | null>(null);
 
-  // Una promesa por clave (caché): pedirla en cada render es gratis y evita un efecto con setState.
-  if (vista === undefined) void cargar(tipo, id).then((v) => setVista(v));
+  // En un efecto y no en el render: llamar a una server action durante el render actualiza el router de Next
+  // en medio del render («Cannot update a component while rendering»). El panel se monta con `key` por entidad,
+  // así que arranca en `undefined` sin reiniciarlo a mano.
+  useEffect(() => {
+    let vivo = true;
+
+    void cargar(tipo, id).then((v) => vivo && setVista(v));
+
+    return () => {
+      vivo = false;
+    };
+  }, [cargar, tipo, id]);
 
   const puede = (permiso: Permiso) => (permisos ? permisos.has(permiso) : rol ? tienePermiso(rol, permiso) : false);
   const acciones = vista ? accionesDe(vista.tipo, puede, vista.contexto) : [];

@@ -43,6 +43,7 @@ export function GraficoBarras({
   formatoX,
   colorFila,
   radioEje = 136,
+  alPulsar,
 }: {
   datos: readonly Record<string, string | number>[];
   /** Campo de cada fila que trae la categoría (eje de nombres). */
@@ -60,11 +61,14 @@ export function GraficoBarras({
   colorFila?: (fila: Record<string, string | number>, indice: number) => string;
   /** Ancho reservado a los nombres en `filas`. */
   radioEje?: number;
+  /** Clic en una barra: la fila de `datos` (en su orden original). Activa el cursor de mano. */
+  alPulsar?: (fila: Record<string, string | number>, indice: number) => void;
 }) {
   const reducido = useMovimientoReducido();
   const enFilas = orientacion === "filas";
   const alto =
     altura ?? (enFilas ? Math.max(168, datos.length * (series.length > 1 ? 58 : 42) + 32) : 230);
+  const clicable = Boolean(alPulsar);
   const hayDatos = datos.some((fila) => series.some((s) => Number(fila[s.clave]) > 0));
 
   const construirOpcion = useCallback(
@@ -87,19 +91,19 @@ export function GraficoBarras({
           fontFamily: tema.fuente,
           fontSize: 11.5,
           margin: 10,
-          ...(enFilas
-            ? {
-                width: radioEje - 10,
-                overflow: "truncate" as const,
-              }
-            : {
-                formatter: (v: string) => (v.length > 16 ? acortar(v, 15) : v),
-              }),
+          // Nombres completos en hasta dos líneas (ronda 4): cortados, «Graduación 2026» y «Graduación 20…» no
+          // se distinguían. Lo que no cabe en dos líneas se acorta y el globo lo dice entero.
+          interval: 0,
+          lineHeight: 14,
+          formatter: (v: string) => enDosLineas(v, enFilas ? Math.max(12, Math.floor((radioEje - 10) / 6.4)) : 14),
         },
       };
 
+      // Conteos enteros → marcas enteras: sin esto el eje decía «0 0 0 1 1 1».
+      const soloEnteros = datos.every((fila) => series.every((s) => Number.isInteger(Number(fila[s.clave] ?? 0))));
       const ejeValor = {
         type: "value" as const,
+        ...(soloEnteros && !dominio ? { minInterval: 1 } : {}),
         min: dominio ? dominio[0] : 0,
         max: dominio ? dominio[1] : undefined,
         axisLine: { show: false },
@@ -166,6 +170,8 @@ export function GraficoBarras({
         series: series.map((serie, idxSerie) => ({
           name: serie.nombre,
           type: "bar",
+          // Mano solo si la barra abre algo: el resto de gráficas no debe parecer tocable.
+          cursor: clicable ? "pointer" : "default",
           barMaxWidth: enFilas ? 14 : series.length > 1 ? 16 : 26,
           barGap: "26%",
           itemStyle: {
@@ -189,7 +195,7 @@ export function GraficoBarras({
         aria: { label: categoriasOriginales.join(", ") },
       };
     },
-    [datos, claveX, series, enFilas, dominio, formato, formatoX, colorFila, radioEje, reducido],
+    [datos, claveX, series, enFilas, dominio, formato, formatoX, colorFila, radioEje, reducido, clicable],
   );
 
   return (
@@ -211,7 +217,34 @@ export function GraficoBarras({
         ]),
       }}
     >
-      <LienzoEcharts construirOpcion={construirOpcion} />
+      <LienzoEcharts
+        construirOpcion={construirOpcion}
+        onClickIndex={
+          alPulsar
+            ? (i) => {
+                const indice = enFilas ? datos.length - 1 - i : i;
+                const fila = datos[indice];
+                if (fila) alPulsar(fila, indice);
+              }
+            : undefined
+        }
+      />
     </ContenedorGrafico>
   );
+}
+
+/** Parte un nombre en dos líneas por palabras; si aún no cabe, acorta la segunda. */
+function enDosLineas(texto: string, ancho: number): string {
+  if (texto.length <= ancho) return texto;
+  const palabras = texto.split(" ");
+  let primera = "";
+
+  while (palabras.length && (primera ? `${primera} ${palabras[0]}` : palabras[0]).length <= ancho) {
+    primera = primera ? `${primera} ${palabras.shift()}` : (palabras.shift() as string);
+  }
+  if (!primera) return acortar(texto, ancho);
+
+  const resto = palabras.join(" ");
+
+  return resto.length <= ancho ? `${primera}\n${resto}` : `${primera}\n${acortar(resto, ancho)}`;
 }

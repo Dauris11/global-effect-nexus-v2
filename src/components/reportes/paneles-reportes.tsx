@@ -11,9 +11,12 @@ import {
   LeyendaGrafico,
   TONO,
 } from "@/components/ui/grafico";
+import { PanelDesglose, type PedidoDesglose } from "@/components/reportes/panel-desglose";
 import { cn } from "@/lib/utils";
+import type { ClaveDesglose } from "@/server/reportes/desglose";
 
-type DatoSimple = { nombre: string; valor: number; color?: string };
+/** `clave`: el valor crudo (p. ej. el estado) con el que se pide el desglose al tocar la porción o la barra. */
+type DatoSimple = { nombre: string; valor: number; color?: string; clave?: string };
 
 function TarjetaAnilloConLeyenda({
   titulo,
@@ -22,6 +25,7 @@ function TarjetaAnilloConLeyenda({
   total,
   etiquetaTotal,
   vacio,
+  desglose,
 }: {
   titulo: string;
   subtitulo: string;
@@ -29,8 +33,10 @@ function TarjetaAnilloConLeyenda({
   total: number;
   etiquetaTotal: string;
   vacio: string;
+  desglose?: ClaveDesglose;
 }) {
   const [activo, setActivo] = useState<number | null>(null);
+  const [pedido, setPedido] = useState<PedidoDesglose | null>(null);
 
   return (
     <Card>
@@ -47,6 +53,14 @@ function TarjetaAnilloConLeyenda({
             centro={{ valor: total, etiqueta: etiquetaTotal }}
             activo={activo}
             alPasar={setActivo}
+            alPulsar={
+              desglose
+                ? (porcion) => {
+                    const dato = datos.find((d) => d.nombre === porcion.nombre);
+                    if (dato?.clave) setPedido({ clave: desglose, valor: dato.clave, titulo: `${titulo} · ${dato.nombre}` });
+                  }
+                : undefined
+            }
           />
           <LeyendaGrafico
             enLista
@@ -57,6 +71,7 @@ function TarjetaAnilloConLeyenda({
             }))}
           />
         </div>
+        {desglose && <PanelDesglose pedido={pedido} onClose={() => setPedido(null)} />}
       </CardContent>
     </Card>
   );
@@ -74,6 +89,7 @@ export function PanelOperacionesReportes({
 }) {
   const t = useTranslations("reports");
   const totalProyectos = porEstado.reduce((s, f) => s + f.valor, 0);
+  const [pedido, setPedido] = useState<PedidoDesglose | null>(null);
 
   return (
     <div className="space-y-4">
@@ -85,6 +101,7 @@ export function PanelOperacionesReportes({
           total={totalProyectos}
           etiquetaTotal={t("ops.stats.projects")}
           vacio={t("empty")}
+          desglose="proyectos.estado"
         />
 
         <Card>
@@ -103,7 +120,12 @@ export function PanelOperacionesReportes({
               vacio={t("empty")}
               altura={230}
               colorFila={(_f, i) => tareas[i]?.color ?? ""}
+              alPulsar={(_f, i) => {
+                const dato = tareas[i];
+                if (dato?.clave) setPedido({ clave: "tareas.estado", valor: dato.clave, titulo: `${t("ops.tasks")} · ${dato.nombre}` });
+              }}
             />
+            <PanelDesglose pedido={pedido} onClose={() => setPedido(null)} />
           </CardContent>
         </Card>
       </div>

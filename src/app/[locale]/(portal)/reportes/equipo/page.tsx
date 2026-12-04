@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
-import { PageHeader } from "@/components/app/page-header";
+import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { GraficasPersonal } from "@/components/personal/graficas-personal";
 import { requerirPermiso } from "@/lib/auth";
 import { cifrasEquipo, repartoPorRol } from "@/server/personal/consultas";
@@ -28,7 +28,7 @@ export default async function ReporteEquipo({ params }: { params: Promise<{ loca
 
   return (
     <PageContainer className="space-y-6">
-      <PageHeader title={tr("menu.equipo")} subtitle={tr("intro.equipo")} />
+      <EncabezadoReporte titulo={tr("menu.equipo")} intro={tr("intro.equipo")} />
       <GraficasPersonal
         cuentas={{
           conAcceso: Math.max(0, cifras.activas - cifras.sin_entrar),

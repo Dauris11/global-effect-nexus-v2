@@ -28,6 +28,7 @@ export function GraficoAnillo({
   altura = 210,
   activo = null,
   alPasar,
+  alPulsar,
   formato,
 }: {
   datos: readonly PorcionAnillo[];
@@ -37,6 +38,8 @@ export function GraficoAnillo({
   altura?: number;
   activo?: number | null;
   alPasar?: (indice: number | null) => void;
+  /** Clic en una porción (drill-down de Reportes): la porción pulsada. */
+  alPulsar?: (porcion: PorcionAnillo) => void;
   formato?: (valor: number) => string;
 }) {
   const reducido = useMovimientoReducido();
@@ -118,7 +121,11 @@ export function GraficoAnillo({
           filas: porciones.map((p) => [`${p.nombre}: ${formato ? formato(p.valor) : p.valor}`]),
         }}
       >
-        <LienzoEcharts construirOpcion={construirOpcion} onHoverIndex={alPasar} />
+        <LienzoEcharts
+          construirOpcion={construirOpcion}
+          onHoverIndex={alPasar}
+          onClickIndex={alPulsar ? (i) => porciones[i] && alPulsar(porciones[i]) : undefined}
+        />
       </ContenedorGrafico>
 
       {hayDatos && centro && (

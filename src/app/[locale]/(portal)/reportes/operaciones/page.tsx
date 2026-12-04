@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
-import { PageHeader } from "@/components/app/page-header";
+import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { PanelOperacionesReportes } from "@/components/reportes/paneles-reportes";
 import { StatCard } from "@/components/ui/stat-card";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
@@ -39,7 +39,7 @@ export default async function ReporteOperaciones({ params }: { params: Promise<{
 
   return (
     <PageContainer className="space-y-6">
-      <PageHeader title={tm("operaciones")} subtitle={t("intro.operaciones")} />
+      <EncabezadoReporte titulo={tm("operaciones")} intro={t("intro.operaciones")} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard valor={cifras.proyectos} etiqueta={t("ops.stats.projects")} icono={FolderKanban} />
@@ -50,8 +50,8 @@ export default async function ReporteOperaciones({ params }: { params: Promise<{
 
       <NextIntlClientProvider messages={mensajes}>
         <PanelOperacionesReportes
-          porEstado={porEstado.map((fila) => ({ nombre: estadoProyecto(fila.estado), valor: fila.total, color: colorDeEstado(fila.estado) }))}
-          tareas={tareas.map((fila) => ({ nombre: estadoTarea(fila.estado), valor: fila.total, color: colorDeEstado(fila.estado) }))}
+          porEstado={porEstado.map((fila) => ({ nombre: estadoProyecto(fila.estado), valor: fila.total, color: colorDeEstado(fila.estado), clave: fila.estado }))}
+          tareas={tareas.map((fila) => ({ nombre: estadoTarea(fila.estado), valor: fila.total, color: colorDeEstado(fila.estado), clave: fila.estado }))}
           avanceProyectos={proyectos
             .filter((fila) => fila.tareas > 0)
             .map((fila) => ({ nombre: fila.nombre, valor: Math.round((fila.hechas / fila.tareas) * 100) }))}

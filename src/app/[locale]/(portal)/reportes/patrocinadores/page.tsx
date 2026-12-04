@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { GraduationCap, HandCoins, HeartHandshake, Landmark } from "@/components/ui/icon";
+import { GraduationCap, HandCoins, HeartHandshake } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
-import { PageHeader } from "@/components/app/page-header";
+import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { GraficoBarras } from "@/components/ui/grafico";
+import { BarrasDesglosables, CifraDesglosable } from "@/components/reportes/desglosables";
 import { StatCard } from "@/components/ui/stat-card";
 import { requerirPermiso } from "@/lib/auth";
 import { becadosPorPatrocinador, cifrasDePatrocinio } from "@/server/reportes/patrocinadores";
@@ -31,13 +31,13 @@ export default async function ReportePatrocinadores({ params }: { params: Promis
 
   return (
     <PageContainer className="space-y-6">
-      <PageHeader title={tm("patrocinadores")} subtitle={t("intro.patrocinadores")} />
+      <EncabezadoReporte titulo={tm("patrocinadores")} intro={t("intro.patrocinadores")} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard valor={cifras.activos} etiqueta={t("sponsors.active")} icono={HeartHandshake} acento />
         <StatCard valor={cifras.conBecados} etiqueta={t("sponsors.withScholars")} icono={HandCoins} />
         <StatCard valor={cifras.becadosPatrocinados} etiqueta={t("sponsors.sponsoredScholars")} icono={GraduationCap} />
-        <StatCard valor={cifras.soloFundacion} etiqueta={t("students.foundationOnly")} icono={Landmark} />
+        <CifraDesglosable valor={cifras.soloFundacion} etiqueta={t("students.foundationOnly")} icono="fundacion" clave="becados.soloFundacion" />
       </div>
 
       <Card>
@@ -45,8 +45,11 @@ export default async function ReportePatrocinadores({ params }: { params: Promis
           <CardTitle>{t("sponsors.chartTitle")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <GraficoBarras
-            datos={porPatrocinador.map((p) => ({ nombre: p.nombre, valor: p.valor }))}
+          <BarrasDesglosables
+            clave="becados.patrocinador"
+            campo="id"
+            prefijo={t("sponsors.scholars")}
+            datos={porPatrocinador.map((p) => ({ id: p.id, nombre: p.nombre, valor: p.valor }))}
             claveX="nombre"
             nombreEjeX={tm("patrocinadores")}
             series={[{ clave: "valor", nombre: t("sponsors.scholars") }]}

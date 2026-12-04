@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { AlertTriangle, CalendarCheck, GraduationCap, HeartHandshake, Mail, ShieldAlert, Users } from "@/components/ui/icon";
+import { CalendarCheck, GraduationCap, HeartHandshake, Mail, Users } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { CifraAcademica } from "@/components/academico/cifra";
 import { PageContainer } from "@/components/app/page-container";
-import { PageHeader } from "@/components/app/page-header";
+import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { SelectorMes } from "@/components/app/selector-mes";
 import { GraficasServicios } from "@/components/bienestar/graficas-servicios";
+import { BarrasDesglosables, CifraDesglosable } from "@/components/reportes/desglosables";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { GraficoBarras } from "@/components/ui/grafico";
 import { StatCard } from "@/components/ui/stat-card";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -61,27 +61,31 @@ export default async function ReporteEstudiantes({
 
   return (
     <PageContainer className="space-y-6">
-      <PageHeader title={tm("estudiantes")} subtitle={t("intro.estudiantes")} />
+      <EncabezadoReporte titulo={tm("estudiantes")} intro={t("intro.estudiantes")} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard valor={cifras.activos} etiqueta={te("kpi.activeScholars")} icono={GraduationCap} acento />
-        <StatCard valor={cifras.enRiesgo} etiqueta={te("kpi.atRisk")} icono={AlertTriangle} />
-        <StatCard valor={cifras.enPrueba} etiqueta={t("students.onProbation")} icono={ShieldAlert} />
-        <StatCard valor={cifras.sinPatrocinador} etiqueta={t("students.foundationOnly")} icono={Users} />
+        <CifraDesglosable valor={cifras.enRiesgo} etiqueta={te("kpi.atRisk")} icono="alerta" clave="becados.riesgo" />
+        <CifraDesglosable valor={cifras.enPrueba} etiqueta={t("students.onProbation")} icono="escudo" clave="becados.prueba" />
+        <CifraDesglosable valor={cifras.sinPatrocinador} etiqueta={t("students.foundationOnly")} icono="fundacion" clave="becados.soloFundacion" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         {[
-          { clave: "u", titulo: te("charts.byUniversity"), eje: t("students.university"), datos: universidades },
-          { clave: "c", titulo: te("charts.byCareer"), eje: te("charts.career"), datos: carreras },
+          { clave: "becados.universidad" as const, titulo: te("charts.byUniversity"), eje: t("students.university"), datos: universidades },
+          { clave: "becados.carrera" as const, titulo: te("charts.byCareer"), eje: te("charts.career"), datos: carreras },
         ].map((g) => (
           <Card key={g.clave}>
             <CardHeader className="pb-2">
               <CardTitle>{g.titulo}</CardTitle>
             </CardHeader>
             <CardContent>
-              <GraficoBarras
-                datos={g.datos.map((d) => ({ nombre: sinDato(d.nombre), valor: d.valor }))}
+              {/* `filtro` lleva el nombre crudo ('' = sin dato) para pedir la lista; `nombre` es lo que se lee. */}
+              <BarrasDesglosables
+                clave={g.clave}
+                campo="filtro"
+                prefijo={g.titulo}
+                datos={g.datos.map((d) => ({ nombre: sinDato(d.nombre), valor: d.valor, filtro: d.nombre }))}
                 claveX="nombre"
                 nombreEjeX={g.eje}
                 series={[{ clave: "valor", nombre: te("charts.scholars") }]}

@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
-import { PageHeader } from "@/components/app/page-header";
+import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { PanelIATokens } from "@/components/ejecutivo/panel-ia-tokens";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirRol } from "@/lib/auth";
@@ -47,7 +47,7 @@ export default async function ReporteUsoIA({ params }: { params: Promise<{ local
 
   return (
     <PageContainer className="space-y-6">
-      <PageHeader title={tm("ia")} subtitle={t("intro.ia")} />
+      <EncabezadoReporte titulo={tm("ia")} intro={t("intro.ia")} />
       <NextIntlClientProvider messages={mensajes}>
         <PanelIATokens
           resumen={resumen}

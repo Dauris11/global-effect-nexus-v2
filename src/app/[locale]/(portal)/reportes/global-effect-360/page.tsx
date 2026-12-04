@@ -6,7 +6,7 @@ import { Suspense } from "react";
 
 import { GestionClases360 } from "@/components/academico/gestion-clases-360";
 import { PageContainer } from "@/components/app/page-container";
-import { PageHeader } from "@/components/app/page-header";
+import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { PanelAcademicoReportes } from "@/components/reportes/paneles-reportes";
 import { SelectorFiltro } from "@/components/reportes/selector-filtro";
 import { StatCard } from "@/components/ui/stat-card";
@@ -60,9 +60,9 @@ export default async function Reporte360({
 
   return (
     <PageContainer className="space-y-6">
-      <PageHeader
-        title={tm("g360")}
-        subtitle={t("intro.g360")}
+      <EncabezadoReporte
+        titulo={tm("g360")}
+        intro={t("intro.g360")}
         secondaryActions={
           <Suspense fallback={null}>
             <SelectorFiltro

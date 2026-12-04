@@ -32,10 +32,13 @@ type OpcionFn = (tema: TemaEcharts) => OpcionEcharts;
 export function LienzoEcharts({
   construirOpcion,
   onHoverIndex,
+  onClickIndex,
   className,
 }: {
   construirOpcion: OpcionFn;
   onHoverIndex?: (indice: number | null) => void;
+  /** Clic en una barra o porción (ronda 4: drill-down de Reportes). Recibe el `dataIndex` de ECharts. */
+  onClickIndex?: (indice: number) => void;
   className?: string;
 }) {
   const contenedorRef = useRef<HTMLDivElement | null>(null);
@@ -81,23 +84,28 @@ export function LienzoEcharts({
     const tema = leerTemaEcharts();
     chart.setOption(construirOpcion(tema), { notMerge: true });
 
-    if (!onHoverIndex) return;
-
     const handleOver = (params: { dataIndex?: number }) => {
-      if (typeof params.dataIndex === "number") onHoverIndex(params.dataIndex);
+      if (typeof params.dataIndex === "number") onHoverIndex?.(params.dataIndex);
     };
-    const handleOut = () => onHoverIndex(null);
+    const handleOut = () => onHoverIndex?.(null);
+    const handleClick = (params: { dataIndex?: number }) => {
+      if (typeof params.dataIndex === "number") onClickIndex?.(params.dataIndex);
+    };
 
-    chart.on("mouseover", handleOver);
-    chart.on("mouseout", handleOut);
+    if (onHoverIndex) {
+      chart.on("mouseover", handleOver);
+      chart.on("mouseout", handleOut);
+    }
+    if (onClickIndex) chart.on("click", handleClick);
 
     return () => {
       if (!chart.isDisposed()) {
         chart.off("mouseover", handleOver);
         chart.off("mouseout", handleOut);
+        chart.off("click", handleClick);
       }
     };
-  }, [construirOpcion, onHoverIndex, tickTema]);
+  }, [construirOpcion, onHoverIndex, onClickIndex, tickTema]);
 
   return <div ref={contenedorRef} className={className ?? "h-full w-full"} />;
 }

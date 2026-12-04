@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { GestionMaterias } from "@/components/academico/gestion-materias";
 import { GestionPeriodos } from "@/components/academico/gestion-periodos";
 import { PageContainer } from "@/components/app/page-container";
-import { PageHeader } from "@/components/app/page-header";
+import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { PanelAcademicoReportes } from "@/components/reportes/paneles-reportes";
 import { SelectorFiltro } from "@/components/reportes/selector-filtro";
 import { StatCard } from "@/components/ui/stat-card";
@@ -60,9 +60,9 @@ export default async function ReporteAcademico({
 
   return (
     <PageContainer className="space-y-6">
-      <PageHeader
-        title={tm("academico")}
-        subtitle={t("intro.academico")}
+      <EncabezadoReporte
+        titulo={tm("academico")}
+        intro={t("intro.academico")}
         secondaryActions={
           <Suspense fallback={null}>
             <SelectorFiltro

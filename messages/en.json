@@ -4308,7 +4308,8 @@
       "sponsoredScholars": "Sponsored scholars",
       "scholars": "Scholars",
       "chartTitle": "How many scholars does each sponsor support?"
-    }
+    },
+    "updatedAt": "Figures as of {hora}"
   },
   "aiChat": {
     "eyebrow": "Internal assistant",
@@ -12102,6 +12103,12 @@
       "monto_invalido": "The amount isn't valid.",
       "titulo_vacio": "Write a title.",
       "error": "Couldn't save. Try again."
+    },
+    "desglose": {
+      "count": "{count, plural, one {# record} other {# records}}",
+      "loading": "Loading the list…",
+      "forbidden": "You don't have access to this list.",
+      "empty": "Nothing to show here."
     }
   }
 }
