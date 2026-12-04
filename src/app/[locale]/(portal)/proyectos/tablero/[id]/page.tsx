@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChevronLeft, CalendarDays, FolderKanban, Layers, ListTodo } from "@/components/ui/icon";
 
-import { PersonaConFoto } from "@/components/app/avatar-persona";
+import { EntityLink } from "@/components/acciones/entity-link";
+import { AvatarPersona, PersonaConFoto } from "@/components/app/avatar-persona";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -164,14 +165,23 @@ export default async function PaginaDetalleProyectoGantt({
 
         <div className="flex items-center gap-2">
           <StatusBadge status={proyecto.estado} />
-          {proyecto.responsable && (
-            <PersonaConFoto
-              nombre={t("projects.leader", { nombre: proyecto.responsable })}
-              url={proyecto.responsable_foto}
-              tamano="sm"
-              className="text-xs font-medium text-tinta-2"
-            />
-          )}
+          {/* Con cuenta vinculada el líder abre su vista rápida; si solo es texto, queda como antes. */}
+          {proyecto.responsable &&
+            (proyecto.responsable_id ? (
+              <span className="flex items-center gap-1.5 text-xs font-medium text-tinta-2">
+                <AvatarPersona url={proyecto.responsable_foto} tamano="sm" />
+                <EntityLink tipo="persona" id={proyecto.responsable_id}>
+                  {t("projects.leader", { nombre: proyecto.responsable })}
+                </EntityLink>
+              </span>
+            ) : (
+              <PersonaConFoto
+                nombre={t("projects.leader", { nombre: proyecto.responsable })}
+                url={proyecto.responsable_foto}
+                tamano="sm"
+                className="text-xs font-medium text-tinta-2"
+              />
+            ))}
         </div>
       </div>
 

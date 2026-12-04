@@ -78,9 +78,6 @@ export async function AccionesRapidasExpediente({
     ...(puedeVerPatrocinadores && patrocinador
       ? [{ href: `/patrocinadores/${patrocinador.id}`, texto: t("sponsor", { name: patrocinador.nombre }), icono: HandCoins }]
       : []),
-    ...(puedeEscribirPatrocinadores && !patrocinador
-      ? [{ href: "/estudiantes/becas", texto: t("assignGrant"), icono: HandCoins }]
-      : []),
     ...(puedeEscribirPatrocinadores && patrocinador
       ? [{ href: "/patrocinadores/cartas", texto: t("letters"), icono: Mail }]
       : []),
@@ -98,7 +95,8 @@ export async function AccionesRapidasExpediente({
 
   return (
     <nav aria-label={t("label")} className="flex items-center gap-2">
-      <Button asChild size="sm" className="gap-1.5">
+      {/* Secundario: la primaria de la ficha es la del registro de acciones (según lo que falta), al lado. */}
+      <Button asChild size="sm" variant="secondary" className="gap-1.5">
         <Link href={primaria.href}>
           <primaria.icono className="size-4" />
           {primaria.texto}

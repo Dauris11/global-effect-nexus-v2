@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
+import { EntityLink } from "@/components/acciones/entity-link";
 import { GraficaAnillo } from "@/components/dashboard/graficas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -225,9 +226,9 @@ function Fila({
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold break-words">
             {/* Del becado al expediente: ahí están su pénsum, sus notas y su patrocinio. */}
-            <Link href={`/estudiantes/expedientes/${fila.estudiante_id}`} className="hover:text-marca-700 hover:underline">
+            <EntityLink tipo="estudiante" id={fila.estudiante_id}>
               {fila.nombre}
-            </Link>
+            </EntityLink>
           </p>
           <p className="text-muted-foreground text-xs">
             {[fila.programa, fila.universidad].filter(Boolean).join(" · ") ||

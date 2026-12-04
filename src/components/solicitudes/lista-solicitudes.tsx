@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, ShieldCheck, X } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
+import { EntityLink } from "@/components/acciones/entity-link";
 import { AvatarPersona, PersonaConFoto } from "@/components/app/avatar-persona";
 import { CeldaAcciones } from "@/components/app/celda-acciones";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -49,6 +50,7 @@ export function ListaSolicitudes({
 }) {
   const t = useTranslations("requests");
   const tl = useTranslations("listas");
+  const tEnt = useTranslations("entidades");
   const locale = useLocale() as Locale;
   const [abiertaId, setAbiertaId] = useState<string | null>(null);
   const [confirmando, setConfirmando] = useState<{ id: string; accion: AccionSolicitud } | null>(null);
@@ -194,13 +196,26 @@ export function ListaSolicitudes({
                   #{abierta.folio} · {t(`type.${abierta.tipo}` as never)}
                   {formatoMontoFila(abierta) ? ` · ${formatoMontoFila(abierta)}` : ""}
                 </SheetDescription>
+                {/* Quién lo pidió y sobre quién: nombres que abren su vista rápida sin cerrar la solicitud. */}
                 {abierta.solicitante && (
-                  <PersonaConFoto
-                    nombre={abierta.solicitante}
-                    url={abierta.solicitante_foto}
-                    tamano="sm"
-                    className="text-sm"
-                  />
+                  <span className="flex items-center gap-2 text-sm">
+                    <AvatarPersona url={abierta.solicitante_foto} tamano="sm" />
+                    {abierta.solicitante_id ? (
+                      <EntityLink tipo="persona" id={abierta.solicitante_id}>
+                        {abierta.solicitante}
+                      </EntityLink>
+                    ) : (
+                      abierta.solicitante
+                    )}
+                  </span>
+                )}
+                {abierta.estudiante && abierta.estudiante_id && abierta.estudiante !== abierta.solicitante && (
+                  <p className="text-meta flex items-center gap-1.5">
+                    {tEnt("tipo.estudiante")}
+                    <EntityLink tipo="estudiante" id={abierta.estudiante_id}>
+                      {abierta.estudiante}
+                    </EntityLink>
+                  </p>
                 )}
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={abierta.estado} />

@@ -8,6 +8,7 @@ import { BarraInferior } from "@/components/layout/barra-inferior";
 import type { AvisoVisible } from "@/components/layout/campana";
 import { Sidebar } from "@/components/layout/sidebar";
 import { ActivarNotificaciones } from "@/components/layout/activar-notificaciones";
+import { ProveedorVistaRapida } from "@/components/acciones/vista-rapida";
 import { ProveedorPermisos } from "@/components/layout/proveedor-permisos";
 import { TopBar } from "@/components/layout/topbar";
 import { VerComo } from "@/components/layout/ver-como";
@@ -87,6 +88,8 @@ export function AppShell({
 
   return (
     <ProveedorPermisos permisos={permisos} rol={rol} ocultas={rutasOcultas}>
+      {/* La vista rápida de entidades (ronda 4) necesita los permisos: va dentro de su proveedor. */}
+      <ProveedorVistaRapida>
       <Navegacion />
       {/* Dos columnas: la barra y el resto. El contenido lleva `min-w-0` porque sin
         él una tabla ancha o un titular largo estiran la columna y empujan la
@@ -147,6 +150,7 @@ export function AppShell({
           />
         </div>
       </div>
+      </ProveedorVistaRapida>
     </ProveedorPermisos>
   );
 }

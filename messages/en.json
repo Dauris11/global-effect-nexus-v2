@@ -11955,5 +11955,97 @@
     "upload": {
       "forUniversity": "Upload {university} grades"
     }
+  },
+  "entidades": {
+    "abrirCompleto": "Open full page",
+    "vistaRapida": "Quick view of {name}",
+    "cargando": "Loading…",
+    "sinAcceso": "You don't have access to this record.",
+    "acciones": "Actions",
+    "relaciones": "Related",
+    "fundacion": "Global Effect Foundation",
+    "tipo": {
+      "estudiante": "Scholar",
+      "patrocinador": "Sponsor",
+      "activo": "Asset",
+      "persona": "Person",
+      "proyecto": "Project",
+      "solicitud": "Request",
+      "liceo": "School"
+    },
+    "dato": {
+      "university": "University",
+      "career": "Program",
+      "sponsor": "Sponsor",
+      "openRequests": "Open requests",
+      "openTasks": "Open tasks",
+      "type": "Type",
+      "country": "Country",
+      "email": "Email",
+      "scholars": "Scholars",
+      "location": "Location",
+      "custodian": "Custodian",
+      "role": "Role",
+      "owner": "Owner",
+      "progress": "Progress",
+      "dueDate": "End date",
+      "requester": "Requester",
+      "municipality": "Municipality",
+      "principal": "Principal",
+      "phone": "Phone",
+      "students": "Students"
+    },
+    "accion": {
+      "estudiante": {
+        "requisitos": "Record this month's requirements",
+        "situacion": "Change status",
+        "patrocinador": "Assign sponsor",
+        "tarea": "Create task"
+      },
+      "activo": {
+        "prestar": "Lend",
+        "devolver": "Return",
+        "custodio": "Change custodian",
+        "mantenimiento": "Send to maintenance",
+        "baja": "Retire",
+        "tarea": "Create task"
+      },
+      "patrocinador": {
+        "tarea": "Create task"
+      },
+      "liceo": {
+        "tarea": "Create task"
+      }
+    },
+    "form": {
+      "guardar": "Save",
+      "mes": "Month {mes}",
+      "servicio": "Did this month's service",
+      "reunion": "Attended this month's meeting",
+      "situacion": "New status",
+      "motivo": "Reason",
+      "motivoAyuda": "Required when moving to inactive, graduated, suspended or withdrawn.",
+      "fecha": "Since",
+      "patrocinador": "Sponsor",
+      "monto": "Monthly amount (RD$)",
+      "titulo": "Task title",
+      "limite": "Due date",
+      "asignado": "Assign to",
+      "persona": "Person",
+      "nota": "Note (optional)",
+      "elegir": "Choose an option",
+      "confirmarBaja": "Retire {name}? It stays in the log and stops counting in the inventory.",
+      "sobre": "About {name}"
+    },
+    "resultado": {
+      "ok": "Done.",
+      "no_permitido": "You don't have permission for this.",
+      "invalido": "Check the data.",
+      "no_encontrado": "It no longer exists.",
+      "faltan_datos_universidad": "To become active, the record needs university, program, plan and enrollment number.",
+      "monto_invalido": "The amount isn't valid.",
+      "titulo_vacio": "Write a title.",
+      "error": "Couldn't save. Try again."
+    }
   }
 }

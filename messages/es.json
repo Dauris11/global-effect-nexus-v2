@@ -11955,5 +11955,97 @@
     "upload": {
       "forUniversity": "Subir calificaciones de {university}"
     }
+  },
+  "entidades": {
+    "abrirCompleto": "Abrir completo",
+    "vistaRapida": "Vista rápida de {name}",
+    "cargando": "Cargando…",
+    "sinAcceso": "No tienes acceso a esta ficha.",
+    "acciones": "Acciones",
+    "relaciones": "Relacionados",
+    "fundacion": "Fundación Global Effect",
+    "tipo": {
+      "estudiante": "Becado",
+      "patrocinador": "Patrocinador",
+      "activo": "Activo",
+      "persona": "Persona",
+      "proyecto": "Proyecto",
+      "solicitud": "Solicitud",
+      "liceo": "Liceo"
+    },
+    "dato": {
+      "university": "Universidad",
+      "career": "Carrera",
+      "sponsor": "Patrocinador",
+      "openRequests": "Solicitudes abiertas",
+      "openTasks": "Tareas abiertas",
+      "type": "Tipo",
+      "country": "País",
+      "email": "Correo",
+      "scholars": "Becados",
+      "location": "Ubicación",
+      "custodian": "Custodio",
+      "role": "Rol",
+      "owner": "Responsable",
+      "progress": "Avance",
+      "dueDate": "Fecha de fin",
+      "requester": "Solicitante",
+      "municipality": "Municipio",
+      "principal": "Director",
+      "phone": "Teléfono",
+      "students": "Estudiantes"
+    },
+    "accion": {
+      "estudiante": {
+        "requisitos": "Registrar requisitos del mes",
+        "situacion": "Cambiar situación",
+        "patrocinador": "Asignar patrocinador",
+        "tarea": "Crear tarea"
+      },
+      "activo": {
+        "prestar": "Prestar",
+        "devolver": "Devolver",
+        "custodio": "Cambiar custodio",
+        "mantenimiento": "Enviar a mantenimiento",
+        "baja": "Dar de baja",
+        "tarea": "Crear tarea"
+      },
+      "patrocinador": {
+        "tarea": "Crear tarea"
+      },
+      "liceo": {
+        "tarea": "Crear tarea"
+      }
+    },
+    "form": {
+      "guardar": "Guardar",
+      "mes": "Mes {mes}",
+      "servicio": "Hizo el servicio del mes",
+      "reunion": "Asistió a la reunión del mes",
+      "situacion": "Nueva situación",
+      "motivo": "Motivo",
+      "motivoAyuda": "Obligatorio al pasar a inactivo, graduado, suspendido o retirado.",
+      "fecha": "Desde",
+      "patrocinador": "Patrocinador",
+      "monto": "Monto mensual (RD$)",
+      "titulo": "Título de la tarea",
+      "limite": "Fecha límite",
+      "asignado": "Asignar a",
+      "persona": "Persona",
+      "nota": "Nota (opcional)",
+      "elegir": "Elige una opción",
+      "confirmarBaja": "¿Dar de baja {name}? Queda en la bitácora y deja de contarse en el inventario.",
+      "sobre": "Sobre {name}"
+    },
+    "resultado": {
+      "ok": "Listo.",
+      "no_permitido": "No tienes permiso para esto.",
+      "invalido": "Revisa los datos.",
+      "no_encontrado": "Ya no existe.",
+      "faltan_datos_universidad": "Para pasar a activo, el expediente necesita universidad, carrera, plan y matrícula.",
+      "monto_invalido": "El monto no es válido.",
+      "titulo_vacio": "Escribe un título.",
+      "error": "No se pudo guardar. Intenta de nuevo."
+    }
   }
 }

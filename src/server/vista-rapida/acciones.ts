@@ -5,6 +5,7 @@ import { requerirUsuario, type UsuarioSesion } from "@/lib/auth";
 import { consultar, consultarUna } from "@/lib/db";
 import { usuarioTienePermiso, type Permiso } from "@/lib/rbac";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
+import { usuariosAsignables } from "@/server/operaciones/consultas";
 import { fotoDeEstudiante, fotoDeUsuario } from "@/server/personas/foto";
 
 /**
@@ -304,4 +305,25 @@ async function liceo(id: string): Promise<VistaRapida | null> {
     href: rutaDeEntidad("liceo", id),
     contexto: {},
   };
+}
+
+export type OpcionAccion = { id: string; nombre: string };
+
+/**
+ * Las listas que piden los formularios de las acciones (patrocinador a asignar, persona a quien asignar una
+ * tarea o prestar un activo). Se piden al abrir el panel, no con la página: la mayoría de las vistas nunca
+ * abren un formulario. Cada lista exige el permiso de la acción que la usa.
+ */
+export async function opcionesDeAccion(lista: "patrocinadores" | "personas"): Promise<OpcionAccion[]> {
+  const usuario = await requerirUsuario();
+
+  if (lista === "patrocinadores") {
+    if (!usuarioTienePermiso(usuario, "patrocinadores.escribir")) return [];
+
+    return consultar<OpcionAccion>(`SELECT id, nombre FROM patrocinador WHERE estado::text <> 'inactivo' ORDER BY nombre`);
+  }
+
+  if (!usuarioTienePermiso(usuario, "operaciones.escribir") && !usuarioTienePermiso(usuario, "inventario.escribir")) return [];
+
+  return usuariosAsignables();
 }

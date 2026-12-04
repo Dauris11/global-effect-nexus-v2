@@ -1,3 +1,4 @@
+import { EntityLink } from "@/components/acciones/entity-link";
 import { ChevronRight, CheckCircle2, XCircle } from "@/components/ui/icon";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -96,9 +97,9 @@ export async function TabPatrocinio({ seg }: { seg: SeguimientoExpediente }) {
         {seg.asignaciones.map((a) => (
           <li key={a.id} className="space-y-1 border-b border-linea pb-4 last:border-0 last:pb-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Link href={`/patrocinadores/${a.patrocinador_id}`} className="text-marca-700 hover:text-marca-600 text-[15px] font-semibold">
+              <EntityLink tipo="patrocinador" id={a.patrocinador_id} className="text-[15px] font-semibold">
                 {a.patrocinador}
-              </Link>
+              </EntityLink>
               <Badge variant={a.activa ? "marca" : "neutra"}>{a.activa ? t("v2.sponsor.active") : t("v2.sponsor.ended")}</Badge>
             </div>
             <p className="texto-meta">

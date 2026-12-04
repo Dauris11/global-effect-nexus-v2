@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { EntityLink } from "@/components/acciones/entity-link";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -136,9 +137,9 @@ export function GaleriaEvidencias({
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="marca" className="font-semibold text-xs">
+                    <EntityLink tipo="liceo" id={visita.liceo_id} className="text-sm font-semibold">
                       {visita.liceo_nombre}
-                    </Badge>
+                    </EntityLink>
                     <Badge variant="neutra" className="capitalize text-[11px]">
                       {visita.tanda}
                     </Badge>

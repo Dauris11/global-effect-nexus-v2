@@ -1,3 +1,4 @@
+import { EntityLink } from "@/components/acciones/entity-link";
 import { CalendarDays, ChevronRight, School } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
@@ -74,7 +75,15 @@ export function ListaReclutados({ candidatos }: { candidatos: readonly Candidato
                     <PersonaConFoto nombre={c.nombre} url={c.foto} secundario={grado(c)} claseNombre="font-semibold" />
                   </Link>
                 </td>
-                <td className="max-w-48 truncate px-4 py-3 text-tinta-2">{c.liceo_nombre ?? "—"}</td>
+                <td className="max-w-48 truncate px-4 py-3 text-tinta-2">
+                  {c.liceo_id && c.liceo_nombre ? (
+                    <EntityLink tipo="liceo" id={c.liceo_id}>
+                      {c.liceo_nombre}
+                    </EntityLink>
+                  ) : (
+                    "—"
+                  )}
+                </td>
                 <td className="hidden max-w-48 px-4 py-3 lg:table-cell">
                   {c.reclutado_por_nombre ? <PersonaConFoto nombre={c.reclutado_por_nombre} url={c.reclutador_foto} tamano="sm" /> : "—"}
                 </td>

@@ -7,6 +7,7 @@ import { FichaFamilia, FichaInformacion, FichaPerfil, FichaSalud } from "@/compo
 import { FichaCompleta } from "@/components/expedientes/ficha-completa";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { AlertasAcademicas } from "@/components/expedientes/alertas-academicas";
+import { BarraAccionesEntidad } from "@/components/acciones/barra-acciones";
 import { AccionesRapidasExpediente } from "@/components/expedientes/acciones-rapidas-expediente";
 import { PestanasDetalle } from "@/components/expedientes/detalle/pestanas-detalle";
 import { textoAntiguedad } from "@/components/expedientes/detalle/antiguedad-texto";
@@ -272,6 +273,9 @@ export default async function PaginaExpediente({
 
       <AlertasAcademicas alertas={alertas} />
 
+      {/* Lo que se HACE sobre el estudiante (requisitos, situación, beca, tarea) en panel; al lado, los atajos a otras pantallas. */}
+      <div className="flex flex-wrap items-center gap-2">
+      <BarraAccionesEntidad tipo="estudiante" id={expediente.id} />
       <AccionesRapidasExpediente
         id={expediente.id}
         puedeEditar={puedeEditar}
@@ -291,6 +295,7 @@ export default async function PaginaExpediente({
         puedeVerAcademico={usuarioTienePermiso(usuario, "academico.leer")}
         puedeVerHabitudes={usuarioTienePermiso(usuario, "habitudes.supervisar")}
       />
+      </div>
 
       {esEdicion ? (
         <div className="space-y-4">

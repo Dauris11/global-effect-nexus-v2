@@ -46,6 +46,8 @@ export type ProyectoDetalleGantt = {
   nombre: string;
   descripcion: string | null;
   responsable: string | null;
+  /** La cuenta del líder, si el responsable está vinculado a una (si solo es texto, no hay vista rápida). */
+  responsable_id: string | null;
   /** URL de la foto del líder; `null` → avatar por defecto. */
   responsable_foto: string | null;
   estado: string;
@@ -65,13 +67,14 @@ export async function proyectoParaGantt(proyectoId: string): Promise<ProyectoDet
     nombre: string;
     descripcion: string | null;
     responsable: string | null;
+    responsable_id: string | null;
     responsable_foto: string | null;
     estado: string;
     fecha_inicio: string | null;
     fecha_fin: string | null;
   }>(
     // `responsable` es texto: la cuenta de `responsable_id` manda y, si no hay, se busca por nombre.
-    `SELECT p.id, p.nombre, p.descripcion, p.responsable, p.estado,
+    `SELECT p.id, p.nombre, p.descripcion, p.responsable, p.responsable_id, p.estado,
             COALESCE((SELECT ${fotoDeUsuario("ur")} FROM usuario ur WHERE ur.id = p.responsable_id),
                      ${fotoPorNombre("p.responsable")}) AS responsable_foto,
             p.fecha_inicio::text, p.fecha_fin::text
@@ -189,6 +192,7 @@ export async function proyectoParaGantt(proyectoId: string): Promise<ProyectoDet
     nombre: proyecto.nombre,
     descripcion: proyecto.descripcion,
     responsable: proyecto.responsable,
+    responsable_id: proyecto.responsable_id,
     responsable_foto: urlDeAvatar(proyecto.responsable_foto),
     estado: proyecto.estado,
     fecha_inicio: proyecto.fecha_inicio,

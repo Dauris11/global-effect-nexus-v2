@@ -57,6 +57,8 @@ const ESPACIOS_BASE = [
   "estados",
   // Textos nuevos de las listas migradas al patrón de docs/ux-rules.md (`listas.<ruta>.*`).
   "listas",
+  // Enlaces de entidad, vista rápida y registro de acciones (ronda 4): viven en el armazón y en cualquier lista.
+  "entidades",
 ] as const;
 
 /**

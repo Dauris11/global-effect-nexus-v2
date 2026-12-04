@@ -17,6 +17,10 @@ import {
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { BarraAccionesEntidad } from "@/components/acciones/barra-acciones";
+import { EntityLink } from "@/components/acciones/entity-link";
+
+import { Button } from "@/components/ui/button";
 import { EtiquetaQrImprimible } from "@/components/inventario/etiqueta-qr-imprimible";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
@@ -126,15 +130,18 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
           <p className="text-sm font-semibold text-tinta-2">{activo.nombre}</p>
         </div>
 
-        {puedeEscribir && (
-          <Link
-            href={`/operaciones/inventario/${activo.id}/editar`}
-            className="inline-flex items-center gap-2 rounded-xl border border-linea bg-background px-4 py-2 text-xs font-bold text-tinta transition-colors hover:bg-muted"
-          >
-            <Edit className="size-4" />
-            <span>{t("editarFichaTitulo")}</span>
-          </Link>
-        )}
+        {/* Editar la ficha + las acciones del registro (prestar, devolver, custodio, mantenimiento, baja) en panel. */}
+        <div className="flex flex-wrap items-center gap-2">
+          {puedeEscribir && (
+            <Button asChild variant="secondary">
+              <Link href={`/operaciones/inventario/${activo.id}/editar`}>
+                <Edit aria-hidden />
+                {t("editarFichaTitulo")}
+              </Link>
+            </Button>
+          )}
+          <BarraAccionesEntidad tipo="activo" id={activo.id} />
+        </div>
       </div>
 
       {/* Contenido en dos columnas */}
@@ -178,7 +185,13 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
                 <p className="text-meta">{t("colCustodio")}</p>
                 <div className="flex items-center gap-1.5 text-xs font-bold text-tinta">
                   <User className="size-4 text-marca-600" />
-                  <span>{activo.responsableNombre ?? t("sinCustodio")}</span>
+                  {activo.responsableId && activo.responsableNombre ? (
+                    <EntityLink tipo="persona" id={activo.responsableId}>
+                      {activo.responsableNombre}
+                    </EntityLink>
+                  ) : (
+                    <span>{t("sinCustodio")}</span>
+                  )}
                 </div>
                 {activo.responsableEmail && (
                   <p className="text-[11px] text-tinta-2">{activo.responsableEmail}</p>

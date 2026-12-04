@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EntityLink } from "@/components/acciones/entity-link";
 import { ChevronLeft, HeartHandshake, Mail, MessageCircle, ShieldCheck } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
@@ -109,9 +110,9 @@ export default async function PaginaRiesgo({ params }: { params: Promise<{ local
               <li key={f.id} className="rounded-card border border-linea bg-card p-4 shadow-card">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <Link href={`/estudiantes/expedientes/${f.id}`} className="font-semibold hover:underline">
+                    <EntityLink tipo="estudiante" id={f.id} className="font-semibold">
                       {f.nombre}
-                    </Link>
+                    </EntityLink>
                     <p className="texto-meta mt-0.5">{[f.universidad, f.carrera].filter(Boolean).join(" · ") || t("noCatalog")}</p>
                   </div>
                   <Badge variant="solida">{t("urgency", { count: f.motivos.length })}</Badge>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EntityLink } from "@/components/acciones/entity-link";
 import { ChevronLeft, FileQuestion, HandCoins, Mail, Phone, Users } from "@/components/ui/icon";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -174,12 +175,9 @@ export default async function PaginaPatrocinador({
                     />
 
                     <div className="min-w-0 flex-1 space-y-1">
-                      <Link
-                        href={`/estudiantes/expedientes/${b.estudiante_id}`}
-                        className="text-marca-700 hover:text-marca-600 text-[15px] font-semibold break-words"
-                      >
+                      <EntityLink tipo="estudiante" id={b.estudiante_id} className="text-[15px] font-semibold whitespace-normal">
                         {b.nombre}
-                      </Link>
+                      </EntityLink>
                       <p className="texto-meta">
                         {[b.programa, b.universidad].filter(Boolean).join(" · ") || "—"}
                         {b.grupo ? ` · ${t("detail.group", { n: b.grupo })}` : ""}
