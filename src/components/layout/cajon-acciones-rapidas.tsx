@@ -102,7 +102,7 @@ export function CajonAccionesRapidas({
     },
     {
       clave: "today",
-      href: "/bandeja?tab=tareas",
+      href: "/inicio",
       icono: CheckSquare,
       roles: ["owner", "developer", "admin", "contabilidad", "docente", "habitudes", "dir_habitudes", "chofer"],
     },
@@ -158,54 +158,55 @@ export function CajonAccionesRapidas({
         onClick={onCerrar}
       />
 
-      {/* Hoja inferior táctil estilo nativo */}
-      <div className="relative z-10 w-full max-w-lg rounded-t-3xl border-t border-linea bg-background p-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-elevada animate-hoja">
-        {/* Barra superior de arrastre */}
-        <div className="flex justify-center pb-2">
+      {/* Hoja inferior. Tope de altura y la rejilla con scroll propio: con nueve accesos (owner/admin) la hoja
+          medía más que la pantalla del iPhone, el título y la X quedaban fuera y el velo no se podía tocar, así
+          que la pantalla se quedaba «congelada» (en oscuro, negra). */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-acceso-rapido"
+        className="relative z-10 flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-hoja border-t border-linea bg-background px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-elevada animate-hoja"
+      >
+        <div className="flex shrink-0 justify-center pb-2">
           <div className="h-1.5 w-12 rounded-full bg-linea" />
         </div>
 
-        {/* Encabezado */}
-        <div className="flex items-center justify-between border-b border-linea pb-3">
+        <div className="flex shrink-0 items-center justify-between border-b border-linea pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex size-7 items-center justify-center rounded-lg bg-marca-50 text-marca-600">
+            <div className="flex size-8 items-center justify-center rounded-control bg-marca-50 text-marca-600">
               <Zap className="size-4" />
             </div>
-            <h2 className="text-sm font-bold text-tinta">{t("title")}</h2>
+            <h2 id="titulo-acceso-rapido" className="text-section text-tinta">{t("title")}</h2>
           </div>
           <Button
             type="button"
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             onClick={onCerrar}
             aria-label={t("close")}
             title={t("close")}
           >
-            <X className="size-4" />
+            <X className="size-5" />
           </Button>
         </div>
 
         {/* Rejilla de tarjetas de acceso rápido táctiles */}
         {/* Las tarjetas llegan en cascada justo detrás de la hoja. */}
-        <div className="escalonado mt-4 grid grid-cols-2 gap-2.5">
+        <div className="escalonado -mx-1 mt-3 grid min-h-0 grid-cols-2 gap-2 overflow-y-auto overscroll-contain px-1 pb-1">
           {accionesPermitidas.map((item) => {
             const Icono = item.icono;
             const tarjetaClases = cn(
-              "flex flex-col justify-between rounded-2xl border border-linea bg-card p-3.5 text-left transicion-control",
+              "flex min-h-14 items-center gap-2.5 rounded-card border border-linea bg-card px-3 py-2.5 text-left transicion-control",
               "active:scale-95 active:bg-muted/80 focus-visible:ring-2 focus-visible:ring-marca-500"
             );
 
+            // Sin subtítulo (regla de tarjetas): icono y nombre bastan, y la hoja cabe entera en un teléfono.
             const contenido = (
               <>
-                <div className="flex size-9 items-center justify-center rounded-xl bg-marca-50 text-marca-600">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-marca-50 text-marca-600">
                   <Icono className="size-5" />
-                </div>
-                <div className="mt-3">
-                  <p className="text-xs font-bold text-tinta">{t(`${item.clave}.title`)}</p>
-                  <p className="mt-0.5 line-clamp-1 text-[11px] text-tinta-2">
-                    {t(`${item.clave}.desc`)}
-                  </p>
-                </div>
+                </span>
+                <span className="min-w-0 text-sm leading-tight font-semibold text-tinta">{t(`${item.clave}.title`)}</span>
               </>
             );
 

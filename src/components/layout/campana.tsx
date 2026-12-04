@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Bell, BellRing, Check, ChevronRight } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
@@ -10,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import {
   marcarLeida,
@@ -52,9 +53,12 @@ export type AvisoVisible = {
  */
 export function Campana({ avisos, sinLeer }: { avisos: readonly AvisoVisible[]; sinLeer: number }) {
   const t = useTranslations("notifications");
+  // Controlado para cerrarlo al tocar un aviso: los avisos no son `DropdownMenuItem` (llevan su formulario) y,
+  // sin esto, en el móvil el menú seguía abierto encima de la página a la que se iba.
+  const [abierto, setAbierto] = useState(false);
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={abierto} onOpenChange={setAbierto}>
       <DropdownMenuTrigger
         className="relative flex size-9 items-center justify-center rounded-full transicion-control hover:bg-muted active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         aria-label={
@@ -113,13 +117,13 @@ export function Campana({ avisos, sinLeer }: { avisos: readonly AvisoVisible[]; 
             <p className="mt-2 text-sm font-medium">{t("empty")}</p>
           </div>
         ) : (
-          <ul className="max-h-96 overflow-y-auto">
+          <ul className="max-h-[min(24rem,60dvh)] overflow-y-auto overscroll-contain">
             {avisos.map((aviso) => (
               <li key={aviso.id} className="border-b last:border-0">
                 <form action={marcarLeida}>
                   <input type="hidden" name="id" value={aviso.id} />
 
-                  <Cuerpo aviso={aviso} />
+                  <Cuerpo aviso={aviso} alElegir={() => setAbierto(false)} />
                 </form>
               </li>
             ))}
@@ -134,13 +138,13 @@ export function Campana({ avisos, sinLeer }: { avisos: readonly AvisoVisible[]; 
  * El aviso por dentro. Con enlace es un enlace dentro del formulario; sin
  * enlace, el botón que envía el formulario y nada más.
  *
- * El enlace lleva `onClick` que envía el formulario padre: así el mismo gesto
- * marca leído y navega. Si el JavaScript no ha cargado todavía, el enlace sigue
- * llevando a su sitio —solo se pierde la marca—, que es el orden correcto de
- * las dos cosas que hace.
+ * El enlace marca leído y DESPUÉS navega, en el mismo gesto. Si el JavaScript
+ * no ha cargado todavía, el enlace sigue llevando a su sitio —solo se pierde la
+ * marca—, que es el orden correcto de las dos cosas que hace.
  */
-function Cuerpo({ aviso }: { aviso: AvisoVisible }) {
+function Cuerpo({ aviso, alElegir }: { aviso: AvisoVisible; alElegir: () => void }) {
   const t = useTranslations("notifications");
+  const router = useRouter();
 
   const contenido = (
     <>
@@ -195,12 +199,22 @@ function Cuerpo({ aviso }: { aviso: AvisoVisible }) {
     );
   }
 
+  const enlace = aviso.enlace;
+
   return (
     <Link
-      href={aviso.enlace}
+      href={enlace}
       className={clases}
       onClick={(evento) => {
-        evento.currentTarget.closest("form")?.requestSubmit();
+        if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.button !== 0) return;
+        // Marcar y navegar EN ORDEN: enviando el formulario y dejando que el enlace navegue a la vez, la
+        // respuesta de la acción (que refresca la página actual) llegaba después y anulaba la navegación en
+        // redes lentas: en el móvil el aviso «no hacía nada».
+        evento.preventDefault();
+        alElegir();
+        const datos = new FormData();
+        datos.set("id", aviso.id);
+        void (aviso.leida ? Promise.resolve() : marcarLeida(datos).catch(() => undefined)).then(() => router.push(enlace));
       }}
     >
       {contenido}
