@@ -4310,7 +4310,9 @@
       "alerta": "Alerta",
       "solicitud": "Solicitud",
       "proyecto": "Proyecto",
-      "reunion": "Reunión"
+      "reunion": "Reunión",
+      "sistema": "Sistema",
+      "nomina": "Nómina"
     },
     "markAll": "Marcar todos",
     "empty": "No tienes avisos"

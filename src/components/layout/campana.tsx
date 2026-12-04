@@ -174,7 +174,8 @@ function Cuerpo({ aviso, alElegir }: { aviso: AvisoVisible; alElegir: () => void
               una frase al guardarla la congelaría en el idioma de esa persona,
               que no tiene por qué ser el de quien la lee. */}
           <span className="bg-muted rounded-full px-1.5 py-0.5 font-medium">
-            {t(`type.${aviso.tipo}` as never)}
+            {/* Un tipo nuevo sin traducir no rompe la campana: sale como «Aviso». */}
+            {t.has(`type.${aviso.tipo}` as never) ? t(`type.${aviso.tipo}` as never) : t("type.info")}
           </span>
           {aviso.cuando}
         </span>

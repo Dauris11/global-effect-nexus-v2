@@ -4310,7 +4310,9 @@
       "alerta": "Alert",
       "solicitud": "Request",
       "proyecto": "Project",
-      "reunion": "Meeting"
+      "reunion": "Meeting",
+      "sistema": "System",
+      "nomina": "Payroll"
     },
     "markAll": "Mark all",
     "empty": "No notifications"
