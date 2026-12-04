@@ -21,6 +21,9 @@ export const FORMATOS_DE = {
   "clase-360": TODOS,
   "asistencia-360": ["pdf", "docx", "xlsx"],
   "estudiantes-patrocinador": TODOS,
+  "reporte-estudiantes": TODOS,
+  "reporte-patrocinadores": TODOS,
+  "reporte-operaciones": TODOS,
 } as const satisfies Record<string, readonly FormatoExportacion[]>;
 
 export type TipoExportacion = keyof typeof FORMATOS_DE;

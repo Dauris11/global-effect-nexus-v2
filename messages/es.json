@@ -4232,7 +4232,8 @@
       "tasks": "Tareas por estado",
       "tasksHint": "Incluye las que no cuelgan de ningún proyecto: son trabajo del equipo igual que las demás.",
       "progress": "Avance por proyecto",
-      "progressHint": "Tareas completadas sobre tareas vivas. Las canceladas no cuentan, así que cancelar una nunca baja el avance."
+      "progressHint": "Tareas completadas sobre tareas vivas. Las canceladas no cuentan, así que cancelar una nunca baja el avance.",
+      "sameName": "{nombre} · inicia {inicio}"
     },
     "academic": {
       "term": "Período",
@@ -10880,7 +10881,10 @@
       "studyPlan": "Plan de estudios",
       "class360": "Estudiantes de la clase",
       "attendance360": "Hoja de asistencia",
-      "sponsorStudents": "Estudiantes del patrocinador"
+      "sponsorStudents": "Estudiantes del patrocinador",
+      "reportStudents": "Reporte de estudiantes",
+      "reportSponsors": "Reporte de patrocinadores",
+      "reportOperations": "Reporte de operaciones"
     }
   },
   "risk": {

@@ -119,6 +119,9 @@ export function PanelOperacionesReportes({
               etiqueta={t("ops.tasks")}
               vacio={t("empty")}
               altura={230}
+              // En filas, de más a menos (la consulta ya ordena): en columnas los nombres de estado chocaban.
+              orientacion="filas"
+              radioEje={110}
               colorFila={(_f, i) => tareas[i]?.color ?? ""}
               alPulsar={(_f, i) => {
                 const dato = tareas[i];
@@ -149,6 +152,8 @@ export function PanelOperacionesReportes({
             etiqueta={t("ops.progress")}
             vacio={t("empty")}
             orientacion="filas"
+            // Ancho para el nombre completo en dos líneas, con el desambiguador «· inicia …» de los repetidos.
+            radioEje={260}
             dominio={[0, 100]}
             formato={(n) => `${n}%`}
           />

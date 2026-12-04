@@ -31,7 +31,7 @@ export default async function ReportePatrocinadores({ params }: { params: Promis
 
   return (
     <PageContainer className="space-y-6">
-      <EncabezadoReporte titulo={tm("patrocinadores")} intro={t("intro.patrocinadores")} />
+      <EncabezadoReporte exportar="reporte-patrocinadores" titulo={tm("patrocinadores")} intro={t("intro.patrocinadores")} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard valor={cifras.activos} etiqueta={t("sponsors.active")} icono={HeartHandshake} acento />

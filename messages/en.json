@@ -4232,7 +4232,8 @@
       "tasks": "Tasks by state",
       "tasksHint": "Includes the ones that hang off no project: they are the team's work just the same.",
       "progress": "Progress by project",
-      "progressHint": "Completed tasks over live tasks. Cancelled ones do not count, so cancelling one never lowers the progress."
+      "progressHint": "Completed tasks over live tasks. Cancelled ones do not count, so cancelling one never lowers the progress.",
+      "sameName": "{nombre} · starts {inicio}"
     },
     "academic": {
       "term": "Term",
@@ -10880,7 +10881,10 @@
       "studyPlan": "Study plan",
       "class360": "Class students",
       "attendance360": "Attendance sheet",
-      "sponsorStudents": "Sponsor's students"
+      "sponsorStudents": "Sponsor's students",
+      "reportStudents": "Students report",
+      "reportSponsors": "Sponsors report",
+      "reportOperations": "Operations report"
     }
   },
   "risk": {

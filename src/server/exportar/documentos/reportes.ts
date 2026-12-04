@@ -1,0 +1,103 @@
+import { becadosPorCarrera, becadosPorUniversidad, cifrasDeBecados } from "@/server/reportes/estudiantes";
+import { becadosPorPatrocinador, cifrasDePatrocinio } from "@/server/reportes/patrocinadores";
+import { cifrasDeOperaciones, proyectosParaReporte, proyectosPorEstado, tareasPorEstado } from "@/server/reportes/consultas";
+
+import type { Documento } from "../documento";
+
+/**
+ * Los reportes como documento (ronda 4, R3): la versión para imprimir o mandar a la junta. Salen de las MISMAS
+ * consultas que la pantalla, así el PDF y lo que se ve no se descuadran. Llevan las cifras y la tabla de cada
+ * gráfica, que es lo que se lee en papel (la gráfica se queda en la pantalla).
+ */
+
+const SIN_DATO = "Sin asignar";
+
+const ESTADO_PROYECTO: Record<string, string> = { planificacion: "Planificación", en_curso: "En curso", completado: "Completado", pausado: "Pausado", cancelado: "Cancelado" };
+const ESTADO_TAREA: Record<string, string> = { por_hacer: "Por hacer", en_progreso: "En progreso", en_revision: "En revisión", completada: "Completada", cancelada: "Cancelada", bloqueada: "Bloqueada" };
+
+/** Un estado nuevo que no esté en los mapas sale legible, no como clave. */
+const legible = (mapa: Record<string, string>, v: string) => mapa[v] ?? v.charAt(0).toUpperCase() + v.slice(1).replaceAll("_", " ");
+
+const pct = (n: number, d: number) => (d > 0 ? `${Math.round((n / d) * 100)} %` : "—");
+
+export async function documentoReporteEstudiantes(): Promise<Documento> {
+  const [cifras, universidades, carreras] = await Promise.all([cifrasDeBecados(), becadosPorUniversidad(), becadosPorCarrera()]);
+
+  return {
+    titulo: "Reporte de estudiantes",
+    subtitulo: `${cifras.activos} becados activos`,
+    bloques: [
+      {
+        tipo: "datos",
+        filas: [
+          ["Becados activos", cifras.activos],
+          ["Becados en riesgo", cifras.enRiesgo],
+          ["En prueba académica", cifras.enPrueba],
+          ["Becados solo por la Fundación", cifras.sinPatrocinador],
+        ],
+      },
+      { tipo: "seccion", titulo: "Becados por universidad" },
+      { tipo: "tabla", nombreHoja: "Por universidad", columnas: ["Universidad", "Becados", "% del total"], alinear: ["l", "r", "r"], filas: universidades.map((u) => [u.nombre || SIN_DATO, u.valor, pct(u.valor, cifras.activos)]) },
+      { tipo: "seccion", titulo: "Becados por carrera" },
+      { tipo: "tabla", nombreHoja: "Por carrera", columnas: ["Carrera", "Becados", "% del total"], alinear: ["l", "r", "r"], filas: carreras.map((c) => [c.nombre || SIN_DATO, c.valor, pct(c.valor, cifras.activos)]) },
+    ],
+    nombreArchivo: "reporte-estudiantes",
+  };
+}
+
+export async function documentoReportePatrocinadores(): Promise<Documento> {
+  const [cifras, porPatrocinador] = await Promise.all([cifrasDePatrocinio(), becadosPorPatrocinador()]);
+
+  return {
+    titulo: "Reporte de patrocinadores",
+    subtitulo: `${cifras.activos} patrocinadores activos`,
+    bloques: [
+      {
+        tipo: "datos",
+        filas: [
+          ["Patrocinadores activos", cifras.activos],
+          ["Con becados", cifras.conBecados],
+          ["Becados con patrocinador", cifras.becadosPatrocinados],
+          ["Becados solo por la Fundación", cifras.soloFundacion],
+        ],
+      },
+      { tipo: "seccion", titulo: "Becados por patrocinador" },
+      { tipo: "tabla", nombreHoja: "Por patrocinador", columnas: ["Patrocinador", "Becados"], alinear: ["l", "r"], filas: porPatrocinador.map((p) => [p.nombre, p.valor]) },
+    ],
+    nombreArchivo: "reporte-patrocinadores",
+  };
+}
+
+export async function documentoReporteOperaciones(): Promise<Documento> {
+  const [cifras, proyectos, porEstado, tareas] = await Promise.all([cifrasDeOperaciones(), proyectosParaReporte(), proyectosPorEstado(), tareasPorEstado()]);
+
+  return {
+    titulo: "Reporte de operaciones",
+    subtitulo: `${cifras.proyectos} proyectos · ${cifras.tareas_abiertas} tareas abiertas`,
+    horizontal: true,
+    bloques: [
+      {
+        tipo: "datos",
+        filas: [
+          ["Proyectos", cifras.proyectos],
+          ["En curso", cifras.en_curso],
+          ["Completados", cifras.completados],
+          ["Tareas abiertas", cifras.tareas_abiertas],
+        ],
+      },
+      { tipo: "seccion", titulo: "Avance por proyecto" },
+      {
+        tipo: "tabla",
+        nombreHoja: "Proyectos",
+        columnas: ["Proyecto", "Estado", "Tareas", "Hechas", "Avance"],
+        alinear: ["l", "l", "r", "r", "r"],
+        filas: proyectos.map((p) => [p.repetido && p.inicio ? `${p.nombre} · inicia ${p.inicio.split("-").reverse().join("/")}` : p.nombre, legible(ESTADO_PROYECTO, p.estado), p.tareas, p.hechas, pct(p.hechas, p.tareas)]),
+      },
+      { tipo: "seccion", titulo: "Proyectos por estado" },
+      { tipo: "tabla", nombreHoja: "Proyectos por estado", columnas: ["Estado", "Proyectos"], alinear: ["l", "r"], filas: porEstado.map((e) => [legible(ESTADO_PROYECTO, e.estado), e.total]) },
+      { tipo: "seccion", titulo: "Tareas por estado" },
+      { tipo: "tabla", nombreHoja: "Tareas por estado", columnas: ["Estado", "Tareas"], alinear: ["l", "r"], filas: tareas.map((e) => [legible(ESTADO_TAREA, e.estado), e.total]) },
+    ],
+    nombreArchivo: "reporte-operaciones",
+  };
+}

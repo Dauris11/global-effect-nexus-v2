@@ -61,7 +61,7 @@ export default async function ReporteEstudiantes({
 
   return (
     <PageContainer className="space-y-6">
-      <EncabezadoReporte titulo={tm("estudiantes")} intro={t("intro.estudiantes")} />
+      <EncabezadoReporte exportar="reporte-estudiantes" titulo={tm("estudiantes")} intro={t("intro.estudiantes")} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard valor={cifras.activos} etiqueta={te("kpi.activeScholars")} icono={GraduationCap} acento />

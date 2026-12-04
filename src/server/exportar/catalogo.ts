@@ -12,6 +12,7 @@ import {
   documentoPlanDeEstudios,
   documentoRiesgo,
 } from "./documentos/listas";
+import { documentoReporteEstudiantes, documentoReporteOperaciones, documentoReportePatrocinadores } from "./documentos/reportes";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -46,6 +47,10 @@ export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
   "clase-360": { permisos: ["expedientes.leer", "docencia.impartir"], formatos: FORMATOS_DE["clase-360"], entidad: "materia_360", construir: async (p) => (id(p, "materia") && id(p, "periodo") ? documentoClase360(id(p, "materia")!, id(p, "periodo")!, false) : null) },
   "asistencia-360": { permisos: ["expedientes.leer", "docencia.impartir"], formatos: FORMATOS_DE["asistencia-360"], entidad: "materia_360", construir: async (p) => (id(p, "materia") && id(p, "periodo") ? documentoClase360(id(p, "materia")!, id(p, "periodo")!, true) : null) },
   "estudiantes-patrocinador": { permisos: ["patrocinadores.leer"], formatos: FORMATOS_DE["estudiantes-patrocinador"], entidad: "patrocinador", construir: async (p) => (id(p) ? documentoEstudiantesPatrocinador(id(p)!) : null) },
+  // Mismo permiso que la página de cada reporte (`SECCIONES_REPORTES`).
+  "reporte-estudiantes": { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["reporte-estudiantes"], entidad: "estudiante", construir: () => documentoReporteEstudiantes() },
+  "reporte-patrocinadores": { permisos: ["patrocinadores.leer"], formatos: FORMATOS_DE["reporte-patrocinadores"], entidad: "patrocinador", construir: () => documentoReportePatrocinadores() },
+  "reporte-operaciones": { permisos: ["operaciones.leer"], formatos: FORMATOS_DE["reporte-operaciones"], entidad: "proyecto", construir: () => documentoReporteOperaciones() },
 };
 
 export type TipoExportacion = keyof typeof EXPORTACIONES;

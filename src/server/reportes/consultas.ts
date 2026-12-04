@@ -30,6 +30,10 @@ export type ProyectoEnReporte = {
   estado: string;
   tareas: number;
   hechas: number;
+  /** `YYYY-MM-DD`. Con `repetido`, es lo que distingue en una gráfica a dos «Graduación 2026» (no hay código de proyecto). */
+  inicio: string | null;
+  /** Otro proyecto se llama igual. */
+  repetido: boolean;
 };
 
 /**
@@ -51,13 +55,15 @@ export async function proyectosParaReporte(): Promise<ProyectoEnReporte[]> {
        SELECT p.id,
               p.nombre,
               p.estado,
+              p.fecha_inicio::text AS inicio,
+              count(*) OVER (PARTITION BY lower(p.nombre)) > 1 AS repetido,
               (SELECT count(*)::int FROM tarea t
                 WHERE t.proyecto_id = p.id AND t.estado <> 'cancelada') AS tareas,
               (SELECT count(*)::int FROM tarea t
                 WHERE t.proyecto_id = p.id AND t.estado = 'completada') AS hechas
          FROM proyecto p
      )
-     SELECT id, nombre, estado, tareas, hechas
+     SELECT id, nombre, estado, tareas, hechas, inicio, repetido
        FROM conteo
       ORDER BY CASE WHEN tareas = 0 THEN -1
                     ELSE hechas::numeric / tareas
