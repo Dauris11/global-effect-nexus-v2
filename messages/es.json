@@ -11857,6 +11857,7 @@
       "passed": "{count, plural, one {# aprobada} other {# aprobadas}}",
       "termIndex": "Índice del período {value}",
       "average": "Promedio {value}",
+      "average360": "Promedio 360 {value}",
       "totalSubjects": "Materias cursadas"
     },
     "current": {
@@ -11864,7 +11865,7 @@
       "title": "Materias de este período",
       "empty": "No tienes materias en curso ahora mismo.",
       "noTasks": "Todavía no hay tareas calificables en esta materia.",
-      "finalByTeacher": "Nota final",
+      "finalByTeacher": "Nota del docente (provisional)",
       "finalProposed": "Final propuesta",
       "finalPending": "Sin nota aún",
       "graded": "{graded} de {total} calificadas",

@@ -11857,6 +11857,7 @@
       "passed": "{count, plural, one {# passed} other {# passed}}",
       "termIndex": "Term GPA {value}",
       "average": "Average {value}",
+      "average360": "360 average {value}",
       "totalSubjects": "Subjects taken"
     },
     "current": {
@@ -11864,7 +11865,7 @@
       "title": "Subjects this term",
       "empty": "You have no subjects in progress right now.",
       "noTasks": "There are no graded tasks in this subject yet.",
-      "finalByTeacher": "Final grade",
+      "finalByTeacher": "Teacher grade (provisional)",
       "finalProposed": "Proposed final",
       "finalPending": "No grade yet",
       "graded": "{graded} of {total} graded",

@@ -83,13 +83,21 @@ export function SeccionUniversidad({
   const ruta = usePathname();
 
   // El botón de arriba de la pestaña lleva a `?seccion=calificar`. Si la pestaña ya estaba
-  // montada, `useState` no vuelve a leer la prop: se abre aquí, y la URL vuelve a
-  // `?seccion=academic` para que el siguiente clic cambie la URL y abra otra vez.
+  // montada, `useState` no vuelve a leer la prop: el pedido se atiende al cambiar la prop
+  // (durante el render, como pide React) y la URL vuelve a `?seccion=academic` para que
+  // el siguiente clic cambie la URL y abra otra vez.
+  const [pedidoAtendido, setPedidoAtendido] = useState(calificarInicial);
+
+  if (calificarInicial !== pedidoAtendido) {
+    setPedidoAtendido(calificarInicial);
+    if (calificarInicial) {
+      setAbierto(true);
+      setModalCalif(true);
+    }
+  }
+
   useEffect(() => {
-    if (!calificarInicial) return;
-    setAbierto(true);
-    setModalCalif(true);
-    router.replace(`${ruta}?seccion=academic`, { scroll: false });
+    if (calificarInicial) router.replace(`${ruta}?seccion=academic`, { scroll: false });
     // Solo debe reaccionar a la llegada de la petición, no a cada cambio de ruta.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calificarInicial]);
