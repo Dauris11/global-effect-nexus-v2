@@ -52,5 +52,20 @@ prueba(
 const pestanas = pestanasMoviles("estudiante");
 prueba("estudiante: pestañas del móvil con Más al final", pestanas.length >= 2 && pestanas.at(-1)?.tipo === "mas");
 
+// Las etiquetas del sidebar y de las pestañas se arman en tiempo de ejecución (`nav.m.<x>`, `nav.tab.<x>`), así
+// que `i18n:check` no las ve: aquí se exige que existan en es y en en (dic 2026: salió «nav.m.meals» a la vista).
+{
+  const { MODULOS } = await import("../src/lib/nav-modulos");
+  const { readFileSync } = await import("node:fs");
+  for (const idioma of ["es", "en"]) {
+    const nav = JSON.parse(readFileSync(`messages/${idioma}.json`, "utf8")).nav;
+    const faltan = Object.values(MODULOS).flatMap((m) => [
+      ...(typeof nav.m?.[m.etiqueta] === "string" ? [] : [`m.${m.etiqueta}`]),
+      ...m.pestanas.filter((p) => typeof nav.tab?.[p.etiqueta] !== "string").map((p) => `tab.${p.etiqueta}`),
+    ]);
+    prueba(`etiquetas del menú en ${idioma}`, faltan.length === 0, faltan.join(", "));
+  }
+}
+
 console.log(fallos === 0 ? "\n✓ Menú por permisos: todas las pruebas pasan" : `\n✗ ${fallos} prueba(s) fallan`);
 process.exit(fallos === 0 ? 0 : 1);

@@ -371,7 +371,11 @@
       "accountingSettings": "Settings",
       "pasaje": "Transport allowance",
       "recruitment": "Recruitment",
-      "payroll": "Payroll"
+      "payroll": "Payroll",
+      "materials": "Materials",
+      "meals": "Meals",
+      "monthlyService": "Monthly service",
+      "transport": "Transport"
     },
     "tab": {
       "home": "Home",
@@ -437,7 +441,10 @@
       "payrollForms": "Forms",
       "payrollHistory": "History",
       "payrollSettings": "Settings",
-      "teachersToday": "Teachers today"
+      "teachersToday": "Teachers today",
+      "devTools": "Technical tools",
+      "ia": "AI",
+      "monthlyService": "Monthly service"
     },
     "newFileAction": "New student file",
     "newRequestAction": "New request",

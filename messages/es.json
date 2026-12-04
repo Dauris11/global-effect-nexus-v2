@@ -371,7 +371,11 @@
       "accountingSettings": "Configuración",
       "pasaje": "Pasaje",
       "recruitment": "Reclutamiento",
-      "payroll": "Nómina"
+      "payroll": "Nómina",
+      "materials": "Materiales",
+      "meals": "Comida",
+      "monthlyService": "Servicio mensual",
+      "transport": "Transporte"
     },
     "tab": {
       "home": "Inicio",
@@ -437,7 +441,10 @@
       "payrollForms": "Formularios",
       "payrollHistory": "Histórico",
       "payrollSettings": "Configuración",
-      "teachersToday": "Profesores hoy"
+      "teachersToday": "Profesores hoy",
+      "devTools": "Herramientas técnicas",
+      "ia": "IA",
+      "monthlyService": "Servicio mensual"
     },
     "newFileAction": "Nuevo expediente",
     "newRequestAction": "Nueva solicitud",
