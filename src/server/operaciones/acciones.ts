@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
+import { TIPOS_ENTIDAD, type TipoEntidad } from "@/lib/acciones/entidades";
 import { requerirUsuario } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
 import {
@@ -82,6 +83,10 @@ export async function crearTarea(
   const prioridad = String(datos.get("prioridad") ?? "media");
   const visibilidad = String(datos.get("visibilidad") ?? "asignados");
   const limite = String(datos.get("limite") ?? "").trim();
+  // Vínculo opcional con una entidad (0185): «Crear tarea» desde el expediente, un activo, un liceo…
+  const entidadTipo = String(datos.get("entidad_tipo") ?? "").trim();
+  const entidadId = String(datos.get("entidad_id") ?? "").trim();
+  const vinculo = TIPOS_ENTIDAD.includes(entidadTipo as TipoEntidad) && esUuid(entidadId) ? { tipo: entidadTipo, id: entidadId } : null;
 
   const asignados = datos
     .getAll("asignado")
@@ -113,11 +118,11 @@ export async function crearTarea(
     const creada = await enTransaccion(async (cliente) => {
       const { rows } = await cliente.query<{ id: string }>(
         `INSERT INTO tarea
-                (titulo, descripcion, proyecto_id, actividad_id, visibilidad, prioridad, fecha_limite, estado)
+                (titulo, descripcion, proyecto_id, actividad_id, visibilidad, prioridad, fecha_limite, estado, entidad_tipo, entidad_id)
          VALUES ($1, NULLIF($2, ''), NULLIF($3, '')::uuid, NULLIF($7, '')::uuid, $4, $5,
-                 NULLIF($6, '')::date, 'por_hacer')
+                 NULLIF($6, '')::date, 'por_hacer', $8, $9::uuid)
          RETURNING id`,
-        [titulo, descripcion, proyectoId, visibilidadOk, prioridadOk, limite, actividadId],
+        [titulo, descripcion, proyectoId, visibilidadOk, prioridadOk, limite, actividadId, vinculo?.tipo ?? null, vinculo?.id ?? null],
       );
 
       const tareaId = rows[0]?.id;
@@ -132,11 +137,11 @@ export async function crearTarea(
          * formulario manipulado dejaría asignaciones apuntando a nadie.
          */
         await cliente.query(
-          `INSERT INTO tarea_asignado (tarea_id, usuario_id)
-           SELECT $1, u.id FROM usuario u
+          `INSERT INTO tarea_asignado (tarea_id, usuario_id, asignado_por)
+           SELECT $1, u.id, $3 FROM usuario u
             WHERE u.id = ANY($2::uuid[]) AND u.activo
            ON CONFLICT DO NOTHING`,
-          [tareaId, asignados],
+          [tareaId, asignados, usuario.realId],
         );
 
         // Un aviso por persona. Lleva a la torre y no al tablero: el tablero

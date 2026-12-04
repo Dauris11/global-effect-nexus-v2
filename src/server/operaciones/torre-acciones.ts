@@ -221,12 +221,12 @@ export async function editarTareaTorre(datos: FormData): Promise<ResultadoTorre>
       if (!rowCount) return false;
 
       const { rows: nuevos } = await cliente.query<{ usuario_id: string }>(
-        `INSERT INTO tarea_asignado (tarea_id, usuario_id)
-         SELECT $1, u.id FROM usuario u
+        `INSERT INTO tarea_asignado (tarea_id, usuario_id, asignado_por)
+         SELECT $1, u.id, $3 FROM usuario u
           WHERE u.id = ANY($2::uuid[]) AND u.activo
          ON CONFLICT DO NOTHING
          RETURNING usuario_id`,
-        [id, asignados],
+        [id, asignados, usuario.realId],
       );
       await cliente.query(
         `DELETE FROM tarea_asignado WHERE tarea_id = $1 AND NOT (usuario_id = ANY($2::uuid[]))`,

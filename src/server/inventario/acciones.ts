@@ -269,3 +269,72 @@ export async function buscarActivoPorCodigoAction(codigo: string) {
   await requerirPermiso("inventario.leer");
   return await obtenerActivoPorCodigo(codigo);
 }
+
+export type OperacionActivo = "prestar" | "devolver" | "mantenimiento" | "baja" | "custodio";
+export type EstadoOperacionActivo = { estado: "inicial" | "ok" | "no_permitido" | "invalido" | "no_encontrado" | "error" };
+
+/**
+ * Acciones rápidas del activo (ronda 4: registro de acciones / vista rápida), sin pasar por la ficha entera.
+ * No hay tabla de préstamos: prestar es estado `prestado` + custodio = quien lo tiene; devolver lo deja
+ * `operativo`. Cada cambio queda en la bitácora con la nota. Dar de baja pide `inventario.eliminar`.
+ */
+export async function operarActivo(_previo: EstadoOperacionActivo, datos: FormData): Promise<EstadoOperacionActivo> {
+  const operacion = String(datos.get("operacion") ?? "") as OperacionActivo;
+  const id = String(datos.get("id") ?? "");
+  const responsable = String(datos.get("responsable") ?? "").trim() || null;
+  const nota = String(datos.get("nota") ?? "").trim().slice(0, 400) || null;
+  const UUID = /^[0-9a-f-]{36}$/i;
+
+  if (!["prestar", "devolver", "mantenimiento", "baja", "custodio"].includes(operacion) || !UUID.test(id)) return { estado: "invalido" };
+  if ((operacion === "prestar" || operacion === "custodio") && (!responsable || !UUID.test(responsable))) return { estado: "invalido" };
+
+  const usuario = await requerirPermiso(operacion === "baja" ? "inventario.eliminar" : "inventario.escribir");
+
+  try {
+    const hecho = await enTransaccion(async (cliente) => {
+      const { rows } = await cliente.query<{ estado: EstadoActivo; responsable_id: string | null; ubicacion: string }>(
+        `SELECT estado, responsable_id, ubicacion FROM public.inventario_activo WHERE id = $1 FOR UPDATE`,
+        [id],
+      );
+      const antes = rows[0];
+
+      if (!antes) return false;
+
+      const estadoNuevo: EstadoActivo =
+        operacion === "prestar" ? "prestado" : operacion === "mantenimiento" ? "mantenimiento" : operacion === "baja" ? "baja" : operacion === "devolver" ? "operativo" : antes.estado;
+      const responsableNuevo = operacion === "prestar" || operacion === "custodio" ? responsable : antes.responsable_id;
+
+      await cliente.query(`UPDATE public.inventario_activo SET estado = $2, responsable_id = $3 WHERE id = $1`, [id, estadoNuevo, responsableNuevo]);
+      await cliente.query(
+        `INSERT INTO public.inventario_historial (
+           activo_id, usuario_id, accion, ubicacion_anterior, ubicacion_nueva,
+           responsable_anterior_id, responsable_nuevo_id, estado_anterior, estado_nuevo, notas
+         ) VALUES ($1, $2, $3, $4, $4, $5, $6, $7, $8, $9)`,
+        [
+          id,
+          usuario.id,
+          operacion === "custodio" ? "cambio_custodio" : operacion === "mantenimiento" ? "mantenimiento" : "cambio_estado",
+          antes.ubicacion,
+          antes.responsable_id,
+          responsableNuevo,
+          antes.estado,
+          estadoNuevo,
+          nota,
+        ],
+      );
+
+      return true;
+    });
+
+    if (!hecho) return { estado: "no_encontrado" };
+  } catch (error) {
+    console.error("[inventario] no se pudo operar el activo", error);
+    return { estado: "error" };
+  }
+
+  await registrar({ usuarioId: usuario.id, accion: `inventario.${operacion}`, entidad: "inventario_activo", entidadId: id, datos: { responsable, nota } });
+  revalidatePath("/operaciones/inventario");
+  revalidatePath(`/operaciones/inventario/${id}`);
+
+  return { estado: "ok" };
+}
