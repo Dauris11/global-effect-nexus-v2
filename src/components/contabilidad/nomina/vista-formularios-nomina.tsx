@@ -54,6 +54,7 @@ import {
   type TasasTssVacaciones,
 } from "@/lib/contabilidad/nomina-vacaciones";
 import { fechaDdMmYyyy } from "@/lib/fechas";
+import { cn } from "@/lib/utils";
 import {
   anularTardanzaPermisoAction,
   registrarTardanzaPermisoAction,
@@ -86,6 +87,12 @@ type FilaFormularioUnificada =
       folio: string;
       registro: FormularioTardanzaRegistro;
     };
+
+const CLASE_ETIQUETA =
+  "flex min-h-5 items-end text-sm font-medium leading-tight text-tinta";
+const CLASE_CONTROL = "h-10 px-3 text-sm sm:text-sm";
+const CLASE_CONTROL_ANIO =
+  "h-10 w-full min-w-[85px] gap-1 px-2.5 text-sm sm:text-sm font-mono tabular-nums";
 
 function formatoRd(valor: number): string {
   return `RD$ ${valor.toLocaleString("es-DO", {
@@ -456,10 +463,10 @@ export function VistaFormulariosNomina({
   return (
     <div className="space-y-6">
       {/* Selector de tipo de formulario + aviso lateral dinámico */}
-      <div className="rounded-xl border border-linea bg-card p-5 shadow-xs space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1.5 sm:max-w-sm w-full">
-            <Label htmlFor="tipo-formulario-nomina" className="text-sm font-medium text-tinta">
+      <div className="rounded-xl border border-linea bg-card p-6 shadow-xs space-y-5">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
+          <div className="flex flex-col gap-1.5 md:col-span-5">
+            <Label htmlFor="tipo-formulario-nomina" className={CLASE_ETIQUETA}>
               {t("tipoFormulario")}
             </Label>
             <Select
@@ -469,7 +476,10 @@ export function VistaFormulariosNomina({
                 setAviso(null);
               }}
             >
-              <SelectTrigger id="tipo-formulario-nomina" className="w-full">
+              <SelectTrigger
+                id="tipo-formulario-nomina"
+                className={cn(CLASE_CONTROL, "w-full")}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -478,11 +488,13 @@ export function VistaFormulariosNomina({
               </SelectContent>
             </Select>
           </div>
-          <p className="text-xs text-tinta-2 max-w-2xl">
-            {tipoFormulario === "vacaciones"
-              ? t("vacaciones.ayudaContable")
-              : t("tardanzas.ayudaContable")}
-          </p>
+          <div className="flex items-center md:col-span-7 md:min-h-10">
+            <p className="text-xs leading-relaxed text-tinta-2">
+              {tipoFormulario === "vacaciones"
+                ? t("vacaciones.ayudaContable")
+                : t("tardanzas.ayudaContable")}
+            </p>
+          </div>
         </div>
 
         {aviso && (
@@ -500,15 +512,15 @@ export function VistaFormulariosNomina({
 
         {/* 1) Formulario de Vacaciones */}
         {tipoFormulario === "vacaciones" && (
-          <form onSubmit={manejarSubmitVacaciones} className="space-y-5 border-t border-linea pt-5">
-            {/* Fila 1: Empleado + Salario Mensual Base + Salario Diario */}
-            <div className="grid gap-4 md:grid-cols-12 items-end">
-              <div className="space-y-1.5 md:col-span-6">
-                <Label htmlFor="vac-empleado" className="text-sm font-medium text-tinta">
+          <form onSubmit={manejarSubmitVacaciones} className="space-y-4 border-t border-linea pt-5">
+            {/* Fila 2: Empleado + Salario Mensual Base + Salario Diario */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
+              <div className="flex flex-col gap-1.5 md:col-span-6">
+                <Label htmlFor="vac-empleado" className={CLASE_ETIQUETA}>
                   {t("vacaciones.empleado")}
                 </Label>
                 <Select value={empleadoId} onValueChange={setEmpleadoId}>
-                  <SelectTrigger id="vac-empleado" className="w-full">
+                  <SelectTrigger id="vac-empleado" className={cn(CLASE_CONTROL, "w-full")}>
                     <SelectValue placeholder={t("vacaciones.seleccionarEmpleado")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -521,8 +533,8 @@ export function VistaFormulariosNomina({
                 </Select>
               </div>
 
-              <div className="space-y-1.5 md:col-span-3">
-                <Label htmlFor="vac-salario-base" className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-3">
+                <Label htmlFor="vac-salario-base" className={CLASE_ETIQUETA}>
                   {t("vacaciones.salarioBase")}
                 </Label>
                 <Input
@@ -532,12 +544,12 @@ export function VistaFormulariosNomina({
                   value={
                     empleadoSeleccionado ? formatoRd(empleadoSeleccionado.salario_base) : "—"
                   }
-                  className="bg-muted/40 font-mono tabular-nums text-tinta-2"
+                  className={cn(CLASE_CONTROL, "bg-muted/40 font-mono tabular-nums text-tinta-2")}
                 />
               </div>
 
-              <div className="space-y-1.5 md:col-span-3">
-                <Label htmlFor="vac-salario-diario" className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-3">
+                <Label htmlFor="vac-salario-diario" className={CLASE_ETIQUETA}>
                   {t("vacaciones.salarioDiario", { divisor: String(DIVISOR_SALARIO_DIARIO) })}
                 </Label>
                 <Input
@@ -545,15 +557,15 @@ export function VistaFormulariosNomina({
                   readOnly
                   tabIndex={-1}
                   value={empleadoSeleccionado ? formatoRd(calculoVacaciones.salarioDiario) : "—"}
-                  className="bg-muted/40 font-mono tabular-nums text-tinta-2"
+                  className={cn(CLASE_CONTROL, "bg-muted/40 font-mono tabular-nums text-tinta-2")}
                 />
               </div>
             </div>
 
-            {/* Fila 2: Fecha de Salida + Fecha de Entrada + Días Hábiles + Período + Cuenta Bancaria */}
-            <div className="grid gap-4 md:grid-cols-12 items-end">
-              <div className="space-y-1.5 md:col-span-2">
-                <Label htmlFor="vac-salida" className="text-sm font-medium text-tinta">
+            {/* Fila 3: Fecha de Salida + Fecha de Entrada + Días Hábiles + Período + Cuenta Bancaria */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
+              <div className="flex flex-col gap-1.5 md:col-span-2">
+                <Label htmlFor="vac-salida" className={CLASE_ETIQUETA}>
                   {t("vacaciones.fechaSalida")}
                 </Label>
                 <Input
@@ -565,12 +577,12 @@ export function VistaFormulariosNomina({
                   required
                   value={fechaSalida}
                   onChange={(e) => manejarCambioSalida(e.target.value)}
-                  className="font-mono tabular-nums"
+                  className={cn(CLASE_CONTROL, "font-mono tabular-nums")}
                 />
               </div>
 
-              <div className="space-y-1.5 md:col-span-2">
-                <Label htmlFor="vac-entrada" className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-2">
+                <Label htmlFor="vac-entrada" className={CLASE_ETIQUETA}>
                   {t("vacaciones.fechaEntrada")}
                 </Label>
                 <Input
@@ -582,12 +594,12 @@ export function VistaFormulariosNomina({
                   required
                   value={fechaEntrada}
                   onChange={(e) => manejarCambioEntrada(e.target.value)}
-                  className="font-mono tabular-nums"
+                  className={cn(CLASE_CONTROL, "font-mono tabular-nums")}
                 />
               </div>
 
-              <div className="space-y-1.5 md:col-span-2">
-                <Label htmlFor="vac-dias" className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-2">
+                <Label htmlFor="vac-dias" className={CLASE_ETIQUETA}>
                   {t("vacaciones.diasHabiles")}
                 </Label>
                 <Input
@@ -599,20 +611,23 @@ export function VistaFormulariosNomina({
                   required
                   value={diasHabilesTexto}
                   onChange={(e) => setDiasHabilesTexto(e.target.value)}
-                  className="font-mono tabular-nums"
+                  className={cn(CLASE_CONTROL, "font-mono tabular-nums")}
                 />
               </div>
 
-              <div className="space-y-1.5 md:col-span-3">
-                <Label className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-3">
+                <Label className={CLASE_ETIQUETA}>
                   {t("vacaciones.periodoNomina")}
                 </Label>
-                <div className="grid grid-cols-[1fr_92px] gap-2">
+                <div className="grid grid-cols-[minmax(0,13fr)_minmax(85px,7fr)] gap-2">
                   <Select
                     value={String(periodoMes)}
                     onValueChange={(v) => setPeriodoMes(Number(v))}
                   >
-                    <SelectTrigger aria-label={t("vacaciones.mes")}>
+                    <SelectTrigger
+                      aria-label={t("vacaciones.mes")}
+                      className={cn(CLASE_CONTROL, "w-full")}
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -627,7 +642,10 @@ export function VistaFormulariosNomina({
                     value={String(periodoAnio)}
                     onValueChange={(v) => setPeriodoAnio(Number(v))}
                   >
-                    <SelectTrigger aria-label={t("vacaciones.anio")}>
+                    <SelectTrigger
+                      aria-label={t("vacaciones.anio")}
+                      className={CLASE_CONTROL_ANIO}
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -641,12 +659,12 @@ export function VistaFormulariosNomina({
                 </div>
               </div>
 
-              <div className="space-y-1.5 md:col-span-3">
-                <Label htmlFor="vac-banco" className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-3">
+                <Label htmlFor="vac-banco" className={CLASE_ETIQUETA}>
                   {t("vacaciones.cuentaBancaria")}
                 </Label>
                 <Select value={cuentaBancariaId} onValueChange={setCuentaBancariaId}>
-                  <SelectTrigger id="vac-banco" className="w-full">
+                  <SelectTrigger id="vac-banco" className={cn(CLASE_CONTROL, "w-full")}>
                     <SelectValue placeholder={t("vacaciones.seleccionarBanco")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -660,9 +678,9 @@ export function VistaFormulariosNomina({
               </div>
             </div>
 
-            {/* Cálculos automáticos: 3 indicadores + Neto */}
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-lg border border-linea bg-surface-2/60 p-4">
+            {/* Fila 4: Tarjetas de resumen (4 columnas iguales, misma altura) */}
+            <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
+              <div className="flex h-full flex-col justify-between rounded-lg border border-linea bg-surface-2/60 p-4">
                 <p className="text-xs font-medium uppercase tracking-wider text-tinta-2">
                   {t("vacaciones.indicadorBruto")}
                 </p>
@@ -677,7 +695,7 @@ export function VistaFormulariosNomina({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-linea bg-surface-2/60 p-4">
+              <div className="flex h-full flex-col justify-between rounded-lg border border-linea bg-surface-2/60 p-4">
                 <p className="text-xs font-medium uppercase tracking-wider text-tinta-2">
                   {t("vacaciones.indicadorAfp", {
                     pct: (tasas.afpEmpleado * 100).toFixed(2),
@@ -691,7 +709,7 @@ export function VistaFormulariosNomina({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-linea bg-surface-2/60 p-4">
+              <div className="flex h-full flex-col justify-between rounded-lg border border-linea bg-surface-2/60 p-4">
                 <p className="text-xs font-medium uppercase tracking-wider text-tinta-2">
                   {t("vacaciones.indicadorSfs", {
                     pct: (tasas.sfsEmpleado * 100).toFixed(2),
@@ -707,9 +725,9 @@ export function VistaFormulariosNomina({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-marca-300 bg-marca-50/50 p-4">
+              <div className="flex h-full flex-col justify-between rounded-lg border border-marca-300 bg-marca-50/50 p-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-marca-700 flex items-center gap-1.5">
-                  <Wallet className="size-3.5" />
+                  <Wallet className="size-3.5 shrink-0" />
                   {t("vacaciones.netoAnticipado")}
                 </p>
                 <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-marca-700">
@@ -723,9 +741,10 @@ export function VistaFormulariosNomina({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
+            <div className="flex justify-end pt-1">
               <Button
                 type="submit"
+                className="h-10"
                 disabled={
                   registrando ||
                   !empleadoSeleccionado ||
@@ -746,15 +765,15 @@ export function VistaFormulariosNomina({
 
         {/* 2) Formulario de Tardanzas o Permisos */}
         {tipoFormulario === "tardanzas" && (
-          <form onSubmit={manejarSubmitTardanza} className="space-y-5 border-t border-linea pt-5">
-            {/* Fila 1: Empleado + Salario Mensual Base + Salario Diario + Valor Hora Ordinaria */}
-            <div className="grid gap-4 md:grid-cols-12 items-end">
-              <div className="space-y-1.5 md:col-span-6">
-                <Label htmlFor="tard-empleado" className="text-sm font-medium text-tinta">
+          <form onSubmit={manejarSubmitTardanza} className="space-y-4 border-t border-linea pt-5">
+            {/* Fila 2: Empleado + Salario Mensual Base + Salario Diario + Valor Hora Ordinaria */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
+              <div className="flex flex-col gap-1.5 md:col-span-6">
+                <Label htmlFor="tard-empleado" className={CLASE_ETIQUETA}>
                   {t("vacaciones.empleado")}
                 </Label>
                 <Select value={empleadoId} onValueChange={setEmpleadoId}>
-                  <SelectTrigger id="tard-empleado" className="w-full">
+                  <SelectTrigger id="tard-empleado" className={cn(CLASE_CONTROL, "w-full")}>
                     <SelectValue placeholder={t("vacaciones.seleccionarEmpleado")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -767,8 +786,8 @@ export function VistaFormulariosNomina({
                 </Select>
               </div>
 
-              <div className="space-y-1.5 md:col-span-2">
-                <Label htmlFor="tard-salario-base" className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-2">
+                <Label htmlFor="tard-salario-base" className={CLASE_ETIQUETA}>
                   {t("vacaciones.salarioBase")}
                 </Label>
                 <Input
@@ -778,12 +797,12 @@ export function VistaFormulariosNomina({
                   value={
                     empleadoSeleccionado ? formatoRd(empleadoSeleccionado.salario_base) : "—"
                   }
-                  className="bg-muted/40 font-mono tabular-nums text-tinta-2"
+                  className={cn(CLASE_CONTROL, "bg-muted/40 font-mono tabular-nums text-tinta-2")}
                 />
               </div>
 
-              <div className="space-y-1.5 md:col-span-2">
-                <Label htmlFor="tard-salario-diario" className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-2">
+                <Label htmlFor="tard-salario-diario" className={CLASE_ETIQUETA}>
                   {t("vacaciones.salarioDiario", { divisor: String(DIVISOR_SALARIO_DIARIO) })}
                 </Label>
                 <Input
@@ -791,12 +810,12 @@ export function VistaFormulariosNomina({
                   readOnly
                   tabIndex={-1}
                   value={empleadoSeleccionado ? formatoRd(calculoTardanza.salarioDiario) : "—"}
-                  className="bg-muted/40 font-mono tabular-nums text-tinta-2"
+                  className={cn(CLASE_CONTROL, "bg-muted/40 font-mono tabular-nums text-tinta-2")}
                 />
               </div>
 
-              <div className="space-y-1.5 md:col-span-2">
-                <Label htmlFor="tard-valor-hora" className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-2">
+                <Label htmlFor="tard-valor-hora" className={CLASE_ETIQUETA}>
                   {t("tardanzas.valorHoraCampo", { horas: String(HORAS_JORNADA_DIARIA) })}
                 </Label>
                 <Input
@@ -806,15 +825,15 @@ export function VistaFormulariosNomina({
                   value={
                     empleadoSeleccionado ? formatoRd(calculoTardanza.valorHoraOrdinaria) : "—"
                   }
-                  className="bg-muted/40 font-mono tabular-nums text-tinta-2"
+                  className={cn(CLASE_CONTROL, "bg-muted/40 font-mono tabular-nums text-tinta-2")}
                 />
               </div>
             </div>
 
-            {/* Fila 2: Fecha del evento + Hora Salida + Hora Entrada + Horas a Descontar + Período */}
-            <div className="grid gap-4 md:grid-cols-12 items-end">
-              <div className="space-y-1.5 md:col-span-2">
-                <Label htmlFor="tard-fecha" className="text-sm font-medium text-tinta">
+            {/* Fila 3: Fecha del evento + Hora Salida + Hora Entrada + Horas a Descontar + Período */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
+              <div className="flex flex-col gap-1.5 md:col-span-2">
+                <Label htmlFor="tard-fecha" className={CLASE_ETIQUETA}>
                   {t("tardanzas.fechaEvento")}
                 </Label>
                 <Input
@@ -826,12 +845,12 @@ export function VistaFormulariosNomina({
                   required
                   value={fechaEvento}
                   onChange={(e) => setFechaEvento(aplicarMascaraFechaDdMmYyyy(e.target.value))}
-                  className="font-mono tabular-nums"
+                  className={cn(CLASE_CONTROL, "font-mono tabular-nums")}
                 />
               </div>
 
-              <div className="space-y-1.5 md:col-span-2">
-                <Label htmlFor="tard-hora-salida" className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-2">
+                <Label htmlFor="tard-hora-salida" className={CLASE_ETIQUETA}>
                   {t("tardanzas.horaSalida")}
                 </Label>
                 <Input
@@ -840,12 +859,12 @@ export function VistaFormulariosNomina({
                   required
                   value={horaSalida}
                   onChange={(e) => manejarCambioHoraSalida(e.target.value)}
-                  className="font-mono tabular-nums"
+                  className={cn(CLASE_CONTROL, "font-mono tabular-nums")}
                 />
               </div>
 
-              <div className="space-y-1.5 md:col-span-2">
-                <Label htmlFor="tard-hora-entrada" className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-2">
+                <Label htmlFor="tard-hora-entrada" className={CLASE_ETIQUETA}>
                   {t("tardanzas.horaEntrada")}
                 </Label>
                 <Input
@@ -854,12 +873,12 @@ export function VistaFormulariosNomina({
                   required
                   value={horaEntrada}
                   onChange={(e) => manejarCambioHoraEntrada(e.target.value)}
-                  className="font-mono tabular-nums"
+                  className={cn(CLASE_CONTROL, "font-mono tabular-nums")}
                 />
               </div>
 
-              <div className="space-y-1.5 md:col-span-2">
-                <Label htmlFor="tard-horas" className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-2">
+                <Label htmlFor="tard-horas" className={CLASE_ETIQUETA}>
                   {t("tardanzas.horasDescontar")}
                 </Label>
                 <Input
@@ -871,26 +890,29 @@ export function VistaFormulariosNomina({
                   required
                   value={horasDescontarTexto}
                   onChange={(e) => setHorasDescontarTexto(e.target.value)}
-                  className="font-mono tabular-nums"
+                  className={cn(CLASE_CONTROL, "font-mono tabular-nums")}
                 />
               </div>
 
-              <div className="space-y-1.5 md:col-span-4">
-                <Label className="text-sm font-medium text-tinta">
+              <div className="flex flex-col gap-1.5 md:col-span-4">
+                <Label className={CLASE_ETIQUETA}>
                   {t("vacaciones.periodoNomina")}
                 </Label>
                 <div
                   className={
                     esNominaQuincenal
-                      ? "grid grid-cols-[1fr_88px_118px] gap-2"
-                      : "grid grid-cols-[1fr_92px] gap-2"
+                      ? "grid grid-cols-[minmax(0,1fr)_minmax(85px,auto)_minmax(112px,auto)] gap-2"
+                      : "grid grid-cols-[minmax(0,13fr)_minmax(85px,7fr)] gap-2"
                   }
                 >
                   <Select
                     value={String(periodoMes)}
                     onValueChange={(v) => setPeriodoMes(Number(v))}
                   >
-                    <SelectTrigger aria-label={t("vacaciones.mes")}>
+                    <SelectTrigger
+                      aria-label={t("vacaciones.mes")}
+                      className={cn(CLASE_CONTROL, "w-full")}
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -905,7 +927,10 @@ export function VistaFormulariosNomina({
                     value={String(periodoAnio)}
                     onValueChange={(v) => setPeriodoAnio(Number(v))}
                   >
-                    <SelectTrigger aria-label={t("vacaciones.anio")}>
+                    <SelectTrigger
+                      aria-label={t("vacaciones.anio")}
+                      className={CLASE_CONTROL_ANIO}
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -921,7 +946,10 @@ export function VistaFormulariosNomina({
                       value={String(periodoQuincena)}
                       onValueChange={(v) => setPeriodoQuincena(Number(v))}
                     >
-                      <SelectTrigger aria-label={t("tardanzas.quincena")}>
+                      <SelectTrigger
+                        aria-label={t("tardanzas.quincena")}
+                        className={cn(CLASE_CONTROL, "w-full px-2.5")}
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -934,24 +962,27 @@ export function VistaFormulariosNomina({
               </div>
             </div>
 
-            {/* Fila 3: Motivo / Observación (opcional) */}
-            <div className="space-y-1.5">
-              <Label htmlFor="tard-motivo" className="text-sm font-medium text-tinta">
-                {t("tardanzas.motivo")}
-              </Label>
-              <Input
-                id="tard-motivo"
-                type="text"
-                maxLength={250}
-                value={motivoTardanza}
-                onChange={(e) => setMotivoTardanza(e.target.value)}
-                placeholder={t("tardanzas.motivoPlaceholder")}
-              />
+            {/* Fila 4: Motivo / Observación (opcional) — 12 columnas */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+              <div className="flex flex-col gap-1.5 md:col-span-12">
+                <Label htmlFor="tard-motivo" className={CLASE_ETIQUETA}>
+                  {t("tardanzas.motivo")}
+                </Label>
+                <Input
+                  id="tard-motivo"
+                  type="text"
+                  maxLength={250}
+                  value={motivoTardanza}
+                  onChange={(e) => setMotivoTardanza(e.target.value)}
+                  placeholder={t("tardanzas.motivoPlaceholder")}
+                  className={CLASE_CONTROL}
+                />
+              </div>
             </div>
 
-            {/* Tarjetas de resumen financiero */}
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-linea bg-surface-2/60 p-4">
+            {/* Fila 5: Tarjetas de resumen financiero (3 columnas iguales, borde a borde) */}
+            <div className="grid grid-cols-1 gap-4 pt-1 md:grid-cols-3 items-stretch">
+              <div className="flex h-full flex-col justify-between rounded-lg border border-linea bg-surface-2/60 p-4">
                 <p className="text-xs font-medium uppercase tracking-wider text-tinta-2">
                   {t("tardanzas.indicadorValorHora")}
                 </p>
@@ -963,7 +994,7 @@ export function VistaFormulariosNomina({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-linea bg-surface-2/60 p-4">
+              <div className="flex h-full flex-col justify-between rounded-lg border border-linea bg-surface-2/60 p-4">
                 <p className="text-xs font-medium uppercase tracking-wider text-tinta-2">
                   {t("tardanzas.indicadorHoras")}
                 </p>
@@ -977,9 +1008,9 @@ export function VistaFormulariosNomina({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-marca-300 bg-marca-50/50 p-4">
+              <div className="flex h-full flex-col justify-between rounded-lg border border-marca-300 bg-marca-50/50 p-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-marca-700 flex items-center gap-1.5">
-                  <Clock className="size-3.5" />
+                  <Clock className="size-3.5 shrink-0" />
                   {t("tardanzas.indicadorMontoDescontar")}
                 </p>
                 <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-marca-700">
@@ -994,9 +1025,10 @@ export function VistaFormulariosNomina({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
+            <div className="flex justify-end pt-1">
               <Button
                 type="submit"
+                className="h-10"
                 disabled={registrando || !empleadoSeleccionado || horasDescontarNumero <= 0}
               >
                 {registrando ? (
