@@ -12,6 +12,8 @@ import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { formatearFechaDdMmYyyy } from "@/lib/contabilidad/nomina-empleados";
 import { claveDia } from "@/lib/fechas";
+import { listarTiposNominaDisponibles } from "@/server/contabilidad/nomina/consultas";
+import { listarFormulariosTardanzas } from "@/server/contabilidad/nomina/tardanzas/consultas";
 import {
   listarBancosParaVacaciones,
   listarEmpleadosParaVacaciones,
@@ -30,10 +32,9 @@ export async function generateMetadata({
 }
 
 /**
- * Nómina > Formularios: selector de formularios de personal (primera opción:
- * «Formulario de Vacaciones») con cálculo automático de salario diario,
- * días hábiles, retenciones TSS, asiento contable anticipado e historial con
- * volante imprimible y anulación.
+ * Nómina > Formularios: selector de formularios de personal
+ * («Formulario de Vacaciones» y «Tardanzas o Permisos») con tabla unificada
+ * inferior, volante imprimible, asiento anticipado (vacaciones) y anulación.
  */
 export default async function PaginaFormulariosNomina({
   params,
@@ -48,15 +49,30 @@ export default async function PaginaFormulariosNomina({
   const anioActual = Number(anioStr);
   const mesActual = Number(mesStr);
 
-  const [t, tNomina, empleados, bancos, formularios, tasas, mensajes] = await Promise.all([
+  const [
+    t,
+    tNomina,
+    empleados,
+    bancos,
+    formulariosVacaciones,
+    formulariosTardanzas,
+    tiposNomina,
+    tasas,
+    mensajes,
+  ] = await Promise.all([
     getTranslations({ locale, namespace: "contab.nomina.formularios" }),
     getTranslations({ locale, namespace: "contab.nomina" }),
     listarEmpleadosParaVacaciones(),
     listarBancosParaVacaciones(),
     listarFormulariosVacaciones(),
+    listarFormulariosTardanzas(),
+    listarTiposNominaDisponibles(),
     obtenerTasasTssVigentes(hoyIso),
     mensajesCliente(["contab", "estados", "common", "appUi"]),
   ]);
+
+  const tipoNormal = tiposNomina.find((x) => x.codigo === "normal");
+  const esNominaQuincenal = tipoNormal?.frecuencia === "quincenal";
 
   return (
     <PageContainer className="animate-entrada space-y-6">
@@ -75,7 +91,9 @@ export default async function PaginaFormulariosNomina({
         <VistaFormulariosNomina
           empleados={empleados}
           bancos={bancos}
-          formularios={formularios}
+          formulariosVacaciones={formulariosVacaciones}
+          formulariosTardanzas={formulariosTardanzas}
+          esNominaQuincenal={esNominaQuincenal}
           tasas={tasas}
           fechaHoyDdMmYyyy={formatearFechaDdMmYyyy(hoyIso)}
           anioActual={anioActual}

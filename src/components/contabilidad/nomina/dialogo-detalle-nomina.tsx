@@ -237,7 +237,7 @@ export function DialogoDetalleNomina({
                       </td>
                       <td
                         className={
-                          l.vacaciones_bruto > 0
+                          l.vacaciones_bruto > 0 || l.tardanzas_descuento > 0
                             ? "bg-status-danger-bg px-3 py-2 text-right font-semibold tabular-nums text-status-danger-fg"
                             : "px-3 py-2 text-right tabular-nums"
                         }
@@ -246,22 +246,42 @@ export function DialogoDetalleNomina({
                           <span>
                             {l.total_devengado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                           </span>
-                          {l.vacaciones_bruto > 0 && (
+                          {(l.vacaciones_bruto > 0 || l.tardanzas_descuento > 0) && (
                             <TooltipAyuda
                               texto={[
-                                t("generacion.tooltipVacacionesTitulo"),
+                                l.vacaciones_bruto > 0 && l.tardanzas_descuento > 0
+                                  ? t("generacion.tooltipAjustesMixtosTitulo")
+                                  : l.tardanzas_descuento > 0
+                                    ? t("generacion.tooltipTardanzasTitulo")
+                                    : t("generacion.tooltipVacacionesTitulo"),
                                 t("generacion.tooltipVacacionesBase", {
                                   monto: `RD$ ${l.salario_base.toLocaleString("es-DO", { minimumFractionDigits: 2 })}`,
                                 }),
-                                t("generacion.tooltipVacacionesAnticipo", {
-                                  dias: l.vacaciones_dias,
-                                  monto: `RD$ ${l.vacaciones_bruto.toLocaleString("es-DO", { minimumFractionDigits: 2 })}`,
-                                }),
+                                ...(l.tardanzas_descuento > 0
+                                  ? [
+                                      t("generacion.tooltipTardanzasDescuento", {
+                                        horas: l.tardanzas_horas.toFixed(2),
+                                        monto: `RD$ ${l.tardanzas_descuento.toLocaleString("es-DO", { minimumFractionDigits: 2 })}`,
+                                      }),
+                                    ]
+                                  : []),
+                                ...(l.vacaciones_bruto > 0
+                                  ? [
+                                      t("generacion.tooltipVacacionesAnticipo", {
+                                        dias: l.vacaciones_dias,
+                                        monto: `RD$ ${l.vacaciones_bruto.toLocaleString("es-DO", { minimumFractionDigits: 2 })}`,
+                                      }),
+                                    ]
+                                  : []),
                                 t("generacion.tooltipVacacionesRestante", {
                                   monto: `RD$ ${l.total_devengado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}`,
                                 }),
                               ]}
-                              etiqueta={t("generacion.tooltipVacacionesTitulo")}
+                              etiqueta={
+                                l.tardanzas_descuento > 0 && l.vacaciones_bruto === 0
+                                  ? t("generacion.tooltipTardanzasTitulo")
+                                  : t("generacion.tooltipVacacionesTitulo")
+                              }
                               className="text-status-danger-fg hover:bg-status-danger-border/30 hover:text-status-danger-fg"
                             />
                           )}

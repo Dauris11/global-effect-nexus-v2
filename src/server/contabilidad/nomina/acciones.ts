@@ -536,7 +536,8 @@ async function recalcularLineasNomina(
   const factorPeriodo = esQuincenal ? 0.5 : 1.0;
   const diasPeriodo = esQuincenal ? 15 : 30;
 
-  // Detectar formularios de vacaciones pendientes de aplicar (o ya vinculados a esta corrida en recálculo)
+  // Detectar formularios de vacaciones y tardanzas/permisos pendientes de aplicar
+  // (o ya vinculados a esta corrida en recálculo)
   type AcumuladoVacacion = {
     bruto: number;
     dias: number;
@@ -545,8 +546,15 @@ async function recalcularLineasNomina(
     tssPat: number;
     ids: string[];
   };
+  type AcumuladoTardanza = {
+    horas: number;
+    descuento: number;
+    ids: string[];
+  };
   const vacacionesPorEmpleado = new Map<string, AcumuladoVacacion>();
+  const tardanzasPorEmpleado = new Map<string, AcumuladoTardanza>();
   const vacacionesAplicadasIds: string[] = [];
+  const tardanzasAplicadasIds: string[] = [];
 
   if (!esPascual) {
     const { rows: rowsVac } = await cliente.query<{
@@ -590,6 +598,40 @@ async function recalcularLineasNomina(
       prev.ids.push(v.id);
       vacacionesPorEmpleado.set(v.empleado_id, prev);
     }
+
+    const quincenaObjetivo =
+      periodoTipo === "primera_quincena" ? 1 : periodoTipo === "segunda_quincena" ? 2 : null;
+
+    const { rows: rowsTard } = await cliente.query<{
+      id: string;
+      empleado_id: string;
+      horas_descontar: string;
+      monto_descuento: string;
+    }>(
+      `SELECT id,
+              empleado_id,
+              horas_descontar::text AS horas_descontar,
+              monto_descuento::text AS monto_descuento
+         FROM contabilidad.nomina_tardanza_permiso
+        WHERE periodo_anio = $1
+          AND periodo_mes = $2
+          AND ($4::smallint IS NULL OR periodo_quincena IS NULL OR periodo_quincena = $4::smallint)
+          AND (estado = 'pendiente_aplicar' OR (estado = 'aplicado' AND nomina_id = $3::uuid))
+        FOR UPDATE`,
+      [anio, mes, nominaId, quincenaObjetivo],
+    );
+
+    for (const td of rowsTard) {
+      const prev = tardanzasPorEmpleado.get(td.empleado_id) ?? {
+        horas: 0,
+        descuento: 0,
+        ids: [],
+      };
+      prev.horas = Math.round((prev.horas + Number(td.horas_descontar)) * 100) / 100;
+      prev.descuento = Math.round((prev.descuento + Number(td.monto_descuento)) * 100) / 100;
+      prev.ids.push(td.id);
+      tardanzasPorEmpleado.set(td.empleado_id, prev);
+    }
   }
 
   // Limpiar líneas anteriores antes de insertar el recálculo fresco
@@ -630,8 +672,17 @@ async function recalcularLineasNomina(
       vacacionesAplicadasIds.push(...vac.ids);
     }
 
-    // Salario restante en esta nómina = Salario Base del período - Bruto pagado en Vacaciones
-    const salarioRestante = Math.max(0, Math.round((salarioPeriodo - vacBruto) * 100) / 100);
+    const tard = !esPascual ? tardanzasPorEmpleado.get(emp.id) : undefined;
+    const tardHoras = tard ? tard.horas : 0;
+    const tardDescuento = tard ? tard.descuento : 0;
+    if (tard) {
+      tardanzasAplicadasIds.push(...tard.ids);
+    }
+
+    // Salario Efectivo (base cotizable TSS, ISR y SUIR) = Salario Base del período - Tardanzas/Permisos.
+    // Salario Restante en esta nómina = Salario Efectivo - Bruto pagado anticipadamente en Vacaciones.
+    const salarioEfectivo = Math.max(0, Math.round((salarioPeriodo - tardDescuento) * 100) / 100);
+    const salarioRestante = Math.max(0, Math.round((salarioEfectivo - vacBruto) * 100) / 100);
 
     let afpEmpTotal = 0;
     let sfsEmpTotal = 0;
@@ -646,12 +697,12 @@ async function recalcularLineasNomina(
     let isrEmp = 0;
 
     // La regalía pascual está exenta de retenciones TSS, aportes patronales TSS/INFOTEP e ISR ordinario.
-    // Con vacaciones aplicadas, TSS e ISR se calculan sobre el Salario Base COMPLETO y se descuenta
-    // la retención de TSS ya cobrada en el formulario de vacaciones para evitar doble deducción.
+    // TSS e ISR se calculan sobre el Salario Efectivo (descontando tardanzas/permisos y manteniendo
+    // vacaciones dentro de la base cotizable); luego se descuenta la TSS ya retenida en vacaciones.
     if (!esPascual && emp.cotiza_tss) {
-      const cotizableAfp = Math.min(salarioPeriodo, topeAfpMensual * factorPeriodo);
-      const cotizableSfs = Math.min(salarioPeriodo, topeSfsMensual * factorPeriodo);
-      const cotizableSrl = Math.min(salarioPeriodo, topeSrlMensual * factorPeriodo);
+      const cotizableAfp = Math.min(salarioEfectivo, topeAfpMensual * factorPeriodo);
+      const cotizableSfs = Math.min(salarioEfectivo, topeSfsMensual * factorPeriodo);
+      const cotizableSrl = Math.min(salarioEfectivo, topeSrlMensual * factorPeriodo);
 
       afpEmpTotal = Math.round(cotizableAfp * tasaAfpEmpleado * 100) / 100;
       sfsEmpTotal = Math.round(cotizableSfs * tasaSfsEmpleado * 100) / 100;
@@ -664,13 +715,14 @@ async function recalcularLineasNomina(
       afpPat = Math.round(cotizableAfp * tasaAfpPatronal * 100) / 100;
       sfsPat = Math.round(cotizableSfs * tasaSfsPatronal * 100) / 100;
       srlPat = Math.round(cotizableSrl * tasaSrlPatronal * 100) / 100;
-      infotepPat = Math.round(salarioPeriodo * tasaInfotepPatronal * 100) / 100;
+      infotepPat = Math.round(salarioEfectivo * tasaInfotepPatronal * 100) / 100;
     }
 
     if (!esPascual && emp.aplica_isr) {
+      const salarioEfectivoMensual = salarioEfectivo / factorPeriodo;
       const gravableMensual = Math.max(
         0,
-        salarioBaseMes - afpEmpTotal / factorPeriodo - sfsEmpTotal / factorPeriodo,
+        salarioEfectivoMensual - afpEmpTotal / factorPeriodo - sfsEmpTotal / factorPeriodo,
       );
       const isrMensualTotal = calcularIsrMensual(gravableMensual, escalaIsr);
       isrEmp = Math.round(isrMensualTotal * factorPeriodo * 100) / 100;
@@ -686,8 +738,9 @@ async function recalcularLineasNomina(
           total_deducciones, neto_a_pagar, aporte_afp_patronal, aporte_sfs_patronal,
           aporte_srl_patronal, aporte_infotep_patronal,
           vacaciones_bruto, vacaciones_dias, vacaciones_afp_descontado,
-          vacaciones_sfs_descontado, vacaciones_tss_patronal)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
+          vacaciones_sfs_descontado, vacaciones_tss_patronal,
+          tardanzas_horas, tardanzas_descuento)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
       [
         nominaId,
         emp.id,
@@ -709,6 +762,8 @@ async function recalcularLineasNomina(
         afpDescontadoVac,
         sfsDescontadoVac,
         vacTssPatronal,
+        tardHoras,
+        tardDescuento,
       ],
     );
 
@@ -723,7 +778,7 @@ async function recalcularLineasNomina(
     totInfotepPat += infotepPat;
   }
 
-  // Marcar como 'aplicado' los formularios de vacaciones vinculados a esta corrida
+  // Marcar como 'aplicado' los formularios de vacaciones y tardanzas/permisos vinculados
   if (vacacionesAplicadasIds.length > 0) {
     await cliente.query(
       `UPDATE contabilidad.nomina_vacacion
@@ -732,6 +787,16 @@ async function recalcularLineasNomina(
               aplicado_en = COALESCE(aplicado_en, now())
         WHERE id = ANY($2::uuid[])`,
       [nominaId, vacacionesAplicadasIds],
+    );
+  }
+  if (tardanzasAplicadasIds.length > 0) {
+    await cliente.query(
+      `UPDATE contabilidad.nomina_tardanza_permiso
+          SET estado = 'aplicado',
+              nomina_id = $1::uuid,
+              aplicado_en = COALESCE(aplicado_en, now())
+        WHERE id = ANY($2::uuid[])`,
+      [nominaId, tardanzasAplicadasIds],
     );
   }
 
@@ -1603,9 +1668,18 @@ export async function anularNomina(nominaId: string, motivo: string): Promise<vo
       [nominaId, motivo.trim()],
     );
 
-    // Si la nómina tenía formularios de vacaciones aplicados, vuelven a 'pendiente_aplicar'
+    // Si la nómina tenía formularios de vacaciones o tardanzas aplicados, vuelven a 'pendiente_aplicar'
     await cliente.query(
       `UPDATE contabilidad.nomina_vacacion
+          SET estado = 'pendiente_aplicar',
+              nomina_id = NULL,
+              aplicado_en = NULL
+        WHERE nomina_id = $1::uuid
+          AND estado = 'aplicado'`,
+      [nominaId],
+    );
+    await cliente.query(
+      `UPDATE contabilidad.nomina_tardanza_permiso
           SET estado = 'pendiente_aplicar',
               nomina_id = NULL,
               aplicado_en = NULL

@@ -107,6 +107,8 @@ export type NominaLineaDetalle = {
   vacaciones_afp_descontado: number;
   vacaciones_sfs_descontado: number;
   vacaciones_tss_patronal: number;
+  tardanzas_horas: number;
+  tardanzas_descuento: number;
   notas: string | null;
 };
 
@@ -560,6 +562,8 @@ export async function obtenerNomina(id: string): Promise<NominaDetallada | null>
     vacaciones_afp_descontado: string;
     vacaciones_sfs_descontado: string;
     vacaciones_tss_patronal: string;
+    tardanzas_horas: string;
+    tardanzas_descuento: string;
     notas: string | null;
   }>(
     `SELECT nl.id,
@@ -596,6 +600,8 @@ export async function obtenerNomina(id: string): Promise<NominaDetallada | null>
             COALESCE(nl.vacaciones_afp_descontado, 0)::text AS vacaciones_afp_descontado,
             COALESCE(nl.vacaciones_sfs_descontado, 0)::text AS vacaciones_sfs_descontado,
             COALESCE(nl.vacaciones_tss_patronal, 0)::text AS vacaciones_tss_patronal,
+            COALESCE(nl.tardanzas_horas, 0)::text AS tardanzas_horas,
+            COALESCE(nl.tardanzas_descuento, 0)::text AS tardanzas_descuento,
             nl.notas
        FROM contabilidad.nomina_linea nl
        JOIN contabilidad.empleado e ON e.id = nl.empleado_id
@@ -643,6 +649,8 @@ export async function obtenerNomina(id: string): Promise<NominaDetallada | null>
       vacaciones_afp_descontado: Number(l.vacaciones_afp_descontado),
       vacaciones_sfs_descontado: Number(l.vacaciones_sfs_descontado),
       vacaciones_tss_patronal: Number(l.vacaciones_tss_patronal),
+      tardanzas_horas: Number(l.tardanzas_horas),
+      tardanzas_descuento: Number(l.tardanzas_descuento),
     })),
   };
 }
@@ -678,22 +686,29 @@ export async function generarTxtTssSuirPlus(nominaId: string): Promise<{
     rncEntidad,
     anio: nomina.anio,
     mes: nomina.mes,
-    lineas: nomina.lineas.map((l) => ({
-      documento: l.empleado_identificacion,
-      nombres: l.nombres,
-      primerApellido: l.primer_apellido,
-      segundoApellido: l.segundo_apellido,
-      sexo: l.sexo,
-      fechaNacimiento: l.fecha_nacimiento,
-      // En SUIR Plus (AM.txt) se reporta siempre el Salario Base COMPLETO como cotizable,
-      // aun cuando parte del salario se haya pagado por adelantado vía Formulario de Vacaciones.
-      salarioCotizable: esPascual ? 0 : l.salario_base,
-      salarioIsr: esPascual ? 0 : l.salario_base,
-      otrasRemuneraciones: l.horas_extras + l.bonificaciones,
-      ingresosExentosIsr: esPascual ? l.total_devengado : 0,
-      salarioInfotep: esPascual ? 0 : l.salario_base,
-      tipoIngreso: esPascual ? "0002" : "0001",
-    })),
+    lineas: nomina.lineas.map((l) => {
+      // En SUIR Plus (AM.txt):
+      // - Tardanzas/permisos reducen el Salario Efectivo cotizable (Salario Base - Descuento).
+      // - Vacaciones pagadas anticipadamente mantienen el salario cotizable completo.
+      const salarioCotizableEfectivo = Math.max(
+        0,
+        Math.round((l.salario_base - l.tardanzas_descuento) * 100) / 100,
+      );
+      return {
+        documento: l.empleado_identificacion,
+        nombres: l.nombres,
+        primerApellido: l.primer_apellido,
+        segundoApellido: l.segundo_apellido,
+        sexo: l.sexo,
+        fechaNacimiento: l.fecha_nacimiento,
+        salarioCotizable: esPascual ? 0 : salarioCotizableEfectivo,
+        salarioIsr: esPascual ? 0 : salarioCotizableEfectivo,
+        otrasRemuneraciones: l.horas_extras + l.bonificaciones,
+        ingresosExentosIsr: esPascual ? l.total_devengado : 0,
+        salarioInfotep: esPascual ? 0 : salarioCotizableEfectivo,
+        tipoIngreso: esPascual ? "0002" : "0001",
+      };
+    }),
   });
 
   const ctx = await contextoDe(usuario);

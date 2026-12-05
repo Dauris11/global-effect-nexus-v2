@@ -24,7 +24,10 @@ export function TablaLineasNomina({ lineas }: { lineas: NominaLineaDetalle[] }) 
     () =>
       lineas.reduce(
         (acc, l) => {
-          const salarioMostrado = l.vacaciones_bruto > 0 ? l.total_devengado : l.salario_base;
+          const salarioMostrado =
+            l.vacaciones_bruto > 0 || l.tardanzas_descuento > 0
+              ? l.total_devengado
+              : l.salario_base;
           return {
             salario_mostrado: acc.salario_mostrado + salarioMostrado,
             deduccion_sfs: acc.deduccion_sfs + l.deduccion_sfs,
@@ -85,26 +88,59 @@ export function TablaLineasNomina({ lineas }: { lineas: NominaLineaDetalle[] }) 
         <tbody className="divide-y divide-linea">
           {lineas.map((l) => {
             const tieneVacaciones = l.vacaciones_bruto > 0;
-            const salarioMostrado = tieneVacaciones ? l.total_devengado : l.salario_base;
+            const tieneTardanzas = l.tardanzas_descuento > 0;
+            const tieneAjuste = tieneVacaciones || tieneTardanzas;
+            const salarioMostrado = tieneAjuste ? l.total_devengado : l.salario_base;
+            const salarioCotizableSuir = Math.max(
+              0,
+              Math.round((l.salario_base - l.tardanzas_descuento) * 100) / 100,
+            );
             const tssDescontadoVac =
               Math.round((l.vacaciones_afp_descontado + l.vacaciones_sfs_descontado) * 100) / 100;
-            const lineasTooltip = tieneVacaciones
-              ? [
-                  t("generacion.tooltipVacacionesTitulo"),
-                  t("generacion.tooltipVacacionesBase", { monto: formatoMonto(l.salario_base) }),
+            const lineasTooltip: string[] = [];
+            if (tieneAjuste) {
+              lineasTooltip.push(
+                tieneVacaciones && tieneTardanzas
+                  ? t("generacion.tooltipAjustesMixtosTitulo")
+                  : tieneTardanzas
+                    ? t("generacion.tooltipTardanzasTitulo")
+                    : t("generacion.tooltipVacacionesTitulo"),
+              );
+              lineasTooltip.push(
+                t("generacion.tooltipVacacionesBase", { monto: formatoMonto(l.salario_base) }),
+              );
+              if (tieneTardanzas) {
+                lineasTooltip.push(
+                  t("generacion.tooltipTardanzasDescuento", {
+                    horas: l.tardanzas_horas.toFixed(2),
+                    monto: formatoMonto(l.tardanzas_descuento),
+                  }),
+                );
+              }
+              if (tieneVacaciones) {
+                lineasTooltip.push(
                   t("generacion.tooltipVacacionesAnticipo", {
                     dias: l.vacaciones_dias,
                     monto: formatoMonto(l.vacaciones_bruto),
                   }),
-                  t("generacion.tooltipVacacionesRestante", {
-                    monto: formatoMonto(salarioMostrado),
-                  }),
+                );
+                lineasTooltip.push(
                   t("generacion.tooltipVacacionesTss", {
                     monto: formatoMonto(tssDescontadoVac),
                   }),
-                  t("generacion.tooltipVacacionesSuir", { monto: formatoMonto(l.salario_base) }),
-                ]
-              : [];
+                );
+              }
+              lineasTooltip.push(
+                t("generacion.tooltipVacacionesRestante", {
+                  monto: formatoMonto(salarioMostrado),
+                }),
+              );
+              lineasTooltip.push(
+                t("generacion.tooltipSuirEfectivo", {
+                  monto: formatoMonto(salarioCotizableSuir),
+                }),
+              );
+            }
 
             return (
               <tr key={l.id} className="hover:bg-surface-2/50">
@@ -115,18 +151,18 @@ export function TablaLineasNomina({ lineas }: { lineas: NominaLineaDetalle[] }) 
                 <td className="whitespace-nowrap px-3 py-2.5 text-tinta">{l.apellidos}</td>
                 <td
                   className={
-                    tieneVacaciones
+                    tieneAjuste
                       ? "whitespace-nowrap bg-status-danger-bg px-3 py-2.5 text-right font-mono font-semibold tabular-nums text-status-danger-fg"
                       : "whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-tinta"
                   }
-                  title={tieneVacaciones ? lineasTooltip.join(" · ") : undefined}
+                  title={tieneAjuste ? lineasTooltip.join(" · ") : undefined}
                 >
                   <span className="inline-flex items-center justify-end gap-1.5">
                     <span>{formatoMonto(salarioMostrado)}</span>
-                    {tieneVacaciones && (
+                    {tieneAjuste && (
                       <TooltipAyuda
                         texto={lineasTooltip}
-                        etiqueta={t("generacion.tooltipVacacionesTitulo")}
+                        etiqueta={lineasTooltip[0]}
                         className="text-status-danger-fg hover:bg-status-danger-border/30 hover:text-status-danger-fg"
                       />
                     )}
