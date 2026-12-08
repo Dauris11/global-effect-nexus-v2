@@ -124,6 +124,18 @@
   /* Escalonado entre hermanos: `--rv-i` lo pone cada sección. */
   transition-delay: calc(var(--rv-i, 0) * 80ms);
 }
+/* Respaldo: si la página nunca se hidrata (un script bloqueado o con error), `useReveal` no corre y todo
+   `.rv` se quedaría invisible: la portada «en blanco». A los 3 s se muestra igual. `useReveal` pone
+   `rv-listo` en <html> al montar, y desde ahí manda él (con su animación al rodar). */
+.js:not(.rv-listo) .rv {
+  animation: rv-respaldo 0s 3s forwards;
+}
+@keyframes rv-respaldo {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 .js .rv.rv-in {
   opacity: 1;
   transform: none;

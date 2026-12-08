@@ -61,6 +61,9 @@ const nextConfig = {
   turbopack: { root: projectRoot },
   // `quality={72}` del hero se ignoraba (salía 75) porque Next 16 solo admite las calidades declaradas aquí.
   images: { qualities: [72, 75] },
+  // Solo en desarrollo: abrir el portal por 127.0.0.1 (p. ej. para no caer en la app instalada de
+  // localhost) sin que Next bloquee sus scripts; bloqueados, la página no se hidrata.
+  allowedDevOrigins: ["127.0.0.1"],
   async headers() {
     return [{ source: "/:path*", headers: cabecerasSeguridad }];
   },

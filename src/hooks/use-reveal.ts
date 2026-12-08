@@ -20,6 +20,8 @@ const RED_DE_SEGURIDAD_MS = 2500;
 
 export function useReveal() {
   useEffect(() => {
+    // Desde aquí manda este hook: apaga el respaldo CSS que muestra todo si la página no se hidrata.
+    document.documentElement.classList.add("rv-listo");
     const elementos = Array.from(document.querySelectorAll<HTMLElement>(".rv"));
     if (elementos.length === 0) return;
 
