@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AlertCircle, Plus, Save, X } from "@/components/ui/icon";
+import { AlertCircle, Check, Plus, Save, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { SidePanelForm } from "@/components/app/side-panel-form";
@@ -37,10 +37,17 @@ function gruposDe(formatos: readonly string[] | undefined): GrupoFormato[] {
  * Crear o corregir una pregunta. Cada tipo pide solo lo suyo y la respuesta correcta va al lado de la
  * pregunta, no en otra pantalla. Con intentos hechos, el tipo y las opciones quedan fijos (el servidor lo
  * exige igual): se puede corregir la clave y el servidor recalifica.
+ *
+ * Una pregunta NUEVA se arma en serie: «Guardar y agregar otra» la agrega al examen y deja el panel
+ * abierto con la siguiente en blanco (del mismo tipo y con los mismos puntos), hasta que el docente
+ * decide terminar. Quien la monta cambia la `key` para vaciar el formulario.
  */
 export function EditorPregunta({
   asignacionId,
   pregunta,
+  numero: numeroEnExamen,
+  tipoInicial = "seleccion_unica",
+  puntosIniciales = 1,
   conIntentos,
   abierto,
   onCambio,
@@ -48,18 +55,23 @@ export function EditorPregunta({
 }: {
   asignacionId: string;
   pregunta: Pregunta | null;
+  /** El número que tendrá en el examen (1, 2, 3…). */
+  numero: number;
+  tipoInicial?: TipoPregunta;
+  puntosIniciales?: number;
   conIntentos: boolean;
   abierto: boolean;
   onCambio: (abierto: boolean) => void;
-  onGuardada: () => void;
+  /** `siguiente`: el docente quiere agregar otra; `tipo` y `puntos` se reusan para ella. */
+  onGuardada: (siguiente: boolean, tipo: TipoPregunta, puntos: number) => void;
 }) {
   const t = useTranslations("examenes");
   const [pendiente, iniciar] = useTransition();
   const [error, setError] = useState<ErrorExamen | null>(null);
 
-  const [tipo, setTipo] = useState<TipoPregunta>(pregunta?.tipo ?? "seleccion_unica");
+  const [tipo, setTipo] = useState<TipoPregunta>(pregunta?.tipo ?? tipoInicial);
   const [enunciado, setEnunciado] = useState(pregunta?.enunciado ?? "");
-  const [puntos, setPuntos] = useState(String(pregunta?.puntos ?? 1));
+  const [puntos, setPuntos] = useState(String(pregunta?.puntos ?? puntosIniciales));
   const [opciones, setOpciones] = useState<Opcion[]>(
     pregunta?.datos.opciones ?? [{ id: "o1", texto: "" }, { id: "o2", texto: "" }],
   );
@@ -72,6 +84,7 @@ export function EditorPregunta({
   const [numero, setNumero] = useState(pregunta?.clave.numero !== undefined ? String(pregunta.clave.numero) : "");
   const [tolerancia, setTolerancia] = useState(pregunta?.clave.tolerancia ? String(pregunta.clave.tolerancia) : "");
   const [grupos, setGrupos] = useState<GrupoFormato[]>(gruposDe(pregunta?.datos.formatos));
+  const [modelo, setModelo] = useState(pregunta?.clave.modelo ?? "");
   const [explicacion, setExplicacion] = useState(pregunta?.explicacion ?? "");
 
   const huecos = parsearFrase(frase)?.huecos.length ?? 0;
@@ -82,8 +95,7 @@ export function EditorPregunta({
     setCorrectas((c) => (multiple ? (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]) : [id]));
   }
 
-  function guardar(e: React.FormEvent) {
-    e.preventDefault();
+  function guardar(siguiente: boolean) {
     setError(null);
     const numeroLimpio = numero.trim().replace(",", ".");
     const entrada: PreguntaEntrada = {
@@ -99,13 +111,14 @@ export function EditorPregunta({
       numero: numeroLimpio ? Number(numeroLimpio) : null,
       tolerancia: tolerancia.trim() ? Number(tolerancia.replace(",", ".")) : null,
       formatos: grupos,
+      modelo,
       explicacion,
     };
     iniciar(async () => {
       const r = await guardarPreguntaExamen(asignacionId, entrada);
       if (r.ok) {
-        onGuardada();
-        onCambio(false);
+        onGuardada(siguiente, tipo, entrada.puntos);
+        if (!siguiente) onCambio(false);
       } else {
         setError(r.error);
       }
@@ -116,11 +129,15 @@ export function EditorPregunta({
     <SidePanelForm
       open={abierto}
       onOpenChange={onCambio}
-      title={pregunta ? t("editor.editTitle") : t("editor.newTitle")}
-      submitLabel={t("editor.save")}
-      submitIcon={<Save aria-hidden />}
+      title={pregunta ? t("editor.editTitle") : t("editor.newTitle", { n: numeroEnExamen })}
+      submitLabel={pregunta ? t("editor.save") : t("editor.saveAndNext")}
+      submitIcon={pregunta ? <Save aria-hidden /> : <Plus aria-hidden />}
+      secondaryAction={pregunta ? undefined : { label: t("editor.saveAndFinish"), icon: <Check aria-hidden />, onClick: () => guardar(false) }}
       pending={pendiente}
-      onSubmit={guardar}
+      onSubmit={(e) => {
+        e.preventDefault();
+        guardar(!pregunta);
+      }}
       moreDetails={
         <div className="space-y-2">
           <Label htmlFor="p-explicacion">{t("editor.explanation")}</Label>
@@ -216,6 +233,14 @@ export function EditorPregunta({
           <Label htmlFor="p-frase">{t("editor.phrase")}</Label>
           <Textarea id="p-frase" rows={3} maxLength={2000} value={frase} onChange={(e) => setFrase(e.target.value)} placeholder={t("editor.phraseHint")} />
           <p className="text-meta">{huecos > 0 ? t("editor.blanks", { n: huecos }) : t("editor.phraseNote")}</p>
+        </div>
+      )}
+
+      {tipo === "respuesta_escrita" && (
+        <div className="space-y-2">
+          <Label htmlFor="p-modelo">{t("editor.model")}</Label>
+          <Textarea id="p-modelo" rows={4} maxLength={5000} value={modelo} onChange={(e) => setModelo(e.target.value)} placeholder={t("editor.modelHint")} />
+          <p className="text-meta">{t("editor.writtenNote")}</p>
         </div>
       )}
 

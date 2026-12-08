@@ -3,6 +3,7 @@
 import {
   CheckSquare,
   CircleDot,
+  AlignLeft,
   FileUp,
   PenLine,
   Sigma,
@@ -21,6 +22,7 @@ export const ICONO_TIPO: Record<TipoPregunta, LucideIcon> = {
   verdadero_falso: ToggleLeft,
   seleccion_unica: CircleDot,
   seleccion_multiple: CheckSquare,
+  respuesta_escrita: AlignLeft,
   completar: PenLine,
   llenar_frase: TextCursorInput,
   ejercicio: Sigma,
@@ -120,6 +122,13 @@ export function RespuestaVista({
         </div>
       );
     }
+    case "respuesta_escrita":
+      return (
+        <div className="text-body space-y-1">
+          {respuesta?.texto ? <p className="whitespace-pre-wrap">{respuesta.texto}</p> : vacio}
+          {clave?.modelo ? <p className="text-label whitespace-pre-wrap text-tinta-2">{t("revision.modelIs", { r: clave.modelo })}</p> : null}
+        </div>
+      );
     case "ejercicio":
       return (
         <div className="text-body space-y-1">

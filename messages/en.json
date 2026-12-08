@@ -12213,6 +12213,7 @@
       "verdadero_falso": "True or false",
       "seleccion_unica": "Single choice",
       "seleccion_multiple": "Multiple choice",
+      "respuesta_escrita": "Written answer",
       "completar": "Short answer",
       "llenar_frase": "Fill in the blanks",
       "ejercicio": "Exercise",
@@ -12243,10 +12244,14 @@
       "up": "Move up",
       "down": "Move down",
       "delete": "Delete question",
-      "deleteTitle": "Delete this question?"
+      "deleteTitle": "Delete this question?",
+      "added": "Question {n} added to the exam",
+      "fromTemplate": "Questions and Settings come from a template. Check them and save the Settings to publish.",
+      "emptyNote": "Create the questions one by one, or bring them from an exam you saved as a template.",
+      "addFirst": "Create the first question"
     },
     "editor": {
-      "newTitle": "New question",
+      "newTitle": "Question {n}",
       "editTitle": "Edit question",
       "save": "Save question",
       "type": "Question type",
@@ -12274,7 +12279,12 @@
       "fileNote": "Up to 10 MB. You grade it when reviewing.",
       "points": "Points",
       "explanation": "Explanation",
-      "explanationHint": "Shown in the review if you show the answers."
+      "explanationHint": "Shown in the review if you show the answers.",
+      "saveAndNext": "Save and add another",
+      "saveAndFinish": "Save and finish",
+      "model": "Expected answer (optional)",
+      "modelHint": "What the student should answer. It guides you when grading.",
+      "writtenNote": "The student writes the answer and you grade it when reviewing."
     },
     "settings": {
       "opens": "Opens on",
@@ -12289,6 +12299,10 @@
       "navigation": "How students move",
       "navFree": "Can go back",
       "navForward": "Forward only",
+      "layout": "How the student sees the questions",
+      "layoutOne": "One per screen (step by step)",
+      "layoutAll": "All on one page",
+      "layoutForced": "With \"Forward only\" the student sees one question per screen.",
       "review": "Question-by-question review",
       "reviewSubmit": "On submit",
       "reviewClose": "When the exam closes",
@@ -12333,7 +12347,8 @@
       "partialNote": "The teacher has to review {n, plural, one {# question} other {# questions}}. We'll notify you with the final grade.",
       "yourScore": "Your grade",
       "submitted": "Exam submitted",
-      "notYet": "The question-by-question review isn't available yet."
+      "notYet": "The question-by-question review isn't available yet.",
+      "modelIs": "Expected answer: {r}"
     },
     "take": {
       "title": "Exam",
@@ -12375,7 +12390,9 @@
       "confirmBlank": "{n, plural, one {# question is} other {# questions are}} unanswered. Submit anyway?",
       "confirmAll": "Submit the exam? You won't be able to change your answers.",
       "submitNow": "Submit now",
-      "keepGoing": "Keep reviewing"
+      "keepGoing": "Keep reviewing",
+      "writeHint": "Write your answer",
+      "answered": "{n} of {total} answered"
     },
     "errors": {
       "enunciado": "Write the question.",
@@ -12402,6 +12419,35 @@
       "zip_ejecutable": "The ZIP contains programs or disallowed paths.",
       "muy_grande": "The file is over 10 MB.",
       "error": "Couldn't save. Try again."
+    },
+    "templates": {
+      "save": "Save as template",
+      "saveTitle": "Save as template",
+      "saveNote": "A copy of the questions, their answers and the settings (without dates) is saved to use in another class or term. Changing this exam later does not change the template.",
+      "name": "Template name",
+      "cancel": "Cancel",
+      "saveConfirm": "Save template",
+      "saved": "Template saved",
+      "use": "Use a template",
+      "useTitle": "Use a template",
+      "useNote": "Its questions are added at the end of this exam and its settings are ready to review. It is not published automatically.",
+      "emptyTitle": "You have no templates yet",
+      "emptyNote": "Build an exam and use \"Save as template\" to repeat it in other classes.",
+      "summary": "{n, plural, one {# question} other {# questions}} · {puntos} pts",
+      "useOne": "Use",
+      "used": "{n, plural, one {# question} other {# questions}} added from the template",
+      "delete": "Delete template",
+      "deleteTitle": "Delete the template \"{titulo}\"?",
+      "deleteNote": "Exams already made with it do not change.",
+      "errors": {
+        "no_permitido": "You do not have permission for this.",
+        "no_encontrado": "The exam or template was not found.",
+        "invalido": "Check the data: something is not valid.",
+        "sin_preguntas": "The exam has no questions.",
+        "con_intentos": "There are attempts already: questions cannot be added to this exam.",
+        "demasiadas": "With that template the exam would exceed the maximum number of questions.",
+        "error": "Could not save. Try again."
+      }
     }
   }
 }

@@ -4,6 +4,7 @@ import { claveDeClase } from "@/lib/clases";
 import { enTransaccion } from "@/lib/db";
 import {
   barajar,
+  configDePlantilla,
   escalarNota,
   estadoDeRespuesta,
   type EstadoDeRespuesta,
@@ -12,6 +13,7 @@ import {
   type ClavePregunta,
   type CuentaIntento,
   type Navegacion,
+  type Presentacion,
   type Pregunta,
   type PreguntaEstudiante,
   type Respuesta,
@@ -35,6 +37,7 @@ export type ConfigExamen = {
   intentosMax: number;
   cuentaIntento: CuentaIntento;
   navegacion: Navegacion;
+  presentacion: Presentacion;
   revision: Revision;
   mostrarRespuestas: boolean;
   mostrarNota: boolean;
@@ -49,6 +52,7 @@ const CONFIG_POR_DEFECTO: ConfigExamen = {
   intentosMax: 1,
   cuentaIntento: "mejor",
   navegacion: "libre",
+  presentacion: "una",
   revision: "al_entregar",
   mostrarRespuestas: true,
   mostrarNota: true,
@@ -61,7 +65,7 @@ const LOCAL_RD = (col: string) => `to_char(${col} AT TIME ZONE 'America/Santo_Do
 const COLUMNAS_CONFIG = `
   c.asignacion_id IS NOT NULL AS configurado,
   c.abre_en::text AS abre_en, ${LOCAL_RD("c.abre_en")} AS abre_local, c.duracion_min, c.intentos_max,
-  c.cuenta_intento, c.navegacion, c.revision, c.mostrar_respuestas, c.mostrar_nota,
+  c.cuenta_intento, c.navegacion, c.presentacion, c.revision, c.mostrar_respuestas, c.mostrar_nota,
   c.barajar_preguntas, c.barajar_opciones`;
 
 type FilaConfig = {
@@ -72,6 +76,7 @@ type FilaConfig = {
   intentos_max: number | null;
   cuenta_intento: CuentaIntento | null;
   navegacion: Navegacion | null;
+  presentacion: Presentacion | null;
   revision: Revision | null;
   mostrar_respuestas: boolean | null;
   mostrar_nota: boolean | null;
@@ -88,6 +93,7 @@ function leerConfig(f: FilaConfig): ConfigExamen {
     intentosMax: f.intentos_max ?? 1,
     cuentaIntento: f.cuenta_intento ?? "mejor",
     navegacion: f.navegacion ?? "libre",
+    presentacion: f.presentacion ?? "una",
     revision: f.revision ?? "al_entregar",
     mostrarRespuestas: f.mostrar_respuestas ?? true,
     mostrarNota: f.mostrar_nota ?? true,
@@ -139,13 +145,16 @@ export type ExamenDocente = {
   preguntas: Pregunta[];
   /** Con intentos, las preguntas ya no cambian de forma (solo clave, puntos y textos). */
   intentos: number;
+  /** Sin publicar, los ajustes vienen de la plantilla que se usó (si hubo una). */
+  desdePlantilla: boolean;
 };
 
 export async function examenParaDocente(docenteId: string | null, asignacionId: string): Promise<ExamenDocente | null> {
   return enTransaccion(async (cliente) => {
-    const { rows } = await cliente.query<FilaAsignacion & { intentos: number }>(
+    const { rows } = await cliente.query<FilaAsignacion & { intentos: number; origen: unknown }>(
       `SELECT ${COLUMNAS_ASIGNACION},
-              (SELECT count(*) FROM public.examen_intento i WHERE i.asignacion_id = a.id)::int AS intentos
+              (SELECT count(*) FROM public.examen_intento i WHERE i.asignacion_id = a.id)::int AS intentos,
+              (SELECT o.config FROM public.examen_origen o WHERE o.asignacion_id = a.id) AS origen
          ${DESDE_ASIGNACION}
         WHERE a.id = $1 AND a.tipo = 'examen' AND ${EXAMEN_DEL_DOCENTE}`,
       [asignacionId, docenteId],
@@ -161,9 +170,11 @@ export async function examenParaDocente(docenteId: string | null, asignacionId: 
       cierraEn: f.cierra_en,
       cierraLocal: f.cierra_local ?? "",
       listo: f.configurado,
-      config: leerConfig(f),
+      // Sin publicar, los ajustes de la plantilla son el punto de partida del formulario (sin fechas).
+      config: !f.configurado && f.origen ? { ...leerConfig(f), ...configDePlantilla(f.origen) } : leerConfig(f),
       preguntas: await preguntasDeExamen(cliente, f.id),
       intentos: f.intentos,
+      desdePlantilla: !f.configurado && !!f.origen,
     };
   });
 }
@@ -411,6 +422,7 @@ export type IntentoEnCurso = {
   /** Hora del servidor al leer, para corregir el reloj del teléfono. */
   ahora: string;
   navegacion: Navegacion;
+  presentacion: Presentacion;
   /** Secuencial: no se puede volver antes de esta pregunta. */
   posicionMinima: number;
   preguntas: PreguntaEstudiante[];
@@ -428,11 +440,11 @@ export async function intentoParaEstudiante(
     await cerrarVencidos(cliente, { estudianteId });
     const { rows } = await cliente.query<{
       id: string; asignacion_id: string; titulo: string; numero: number; estado: string; vence_en: string | null;
-      orden: string[]; navegacion: Navegacion | null; barajar_opciones: boolean | null; formatos: string[]; limite_mb: number;
+      orden: string[]; navegacion: Navegacion | null; presentacion: Presentacion | null; barajar_opciones: boolean | null; formatos: string[]; limite_mb: number;
       ahora: string;
     }>(
       `SELECT i.id, i.asignacion_id, a.titulo, i.numero, i.estado, i.vence_en::text, i.orden_preguntas AS orden, now()::text AS ahora,
-              c.navegacion, c.barajar_opciones, a.formatos_permitidos AS formatos, a.limite_mb
+              c.navegacion, c.presentacion, c.barajar_opciones, a.formatos_permitidos AS formatos, a.limite_mb
          FROM public.examen_intento i
          JOIN public.asignacion a ON a.id = i.asignacion_id
          LEFT JOIN public.examen_config c ON c.asignacion_id = a.id
@@ -455,6 +467,9 @@ export async function intentoParaEstudiante(
       venceEn: f.vence_en,
       ahora: f.ahora,
       navegacion: f.navegacion ?? "libre",
+      // «Todas en una página» con «solo hacia adelante» no existe (lo impide la base); por si acaso, manda
+      // el paso a paso.
+      presentacion: f.navegacion === "secuencial" ? "una" : (f.presentacion ?? "una"),
       posicionMinima: f.navegacion === "secuencial" ? posicionMinima : 0,
       preguntas: ordenadas.map((p) => opcionesBarajadas(paraEstudiante(p), f.barajar_opciones ? f.id : null)),
       respuestas: Object.fromEntries(
@@ -568,3 +583,24 @@ export async function rutaDeExamenConPreguntas(docenteId: string | null, asignac
 export const PREGUNTAS_DEL_EXAMEN = `(SELECT count(*) FROM public.examen_pregunta q WHERE q.asignacion_id = a.id)::int`;
 
 export { COLUMNAS_PREGUNTA };
+
+// ─── Plantillas ──────────────────────────────────────────────────────────────
+
+export type PlantillaResumen = { id: string; titulo: string; preguntas: number; puntos: number; actualizada: string };
+
+/** Las plantillas de esta persona, la más reciente primero. Son suyas aunque tenga permiso sobre todas las clases. */
+export async function plantillasDelUsuario(usuarioId: string): Promise<PlantillaResumen[]> {
+  return enTransaccion(async (cliente) => {
+    const { rows } = await cliente.query<PlantillaResumen>(
+      `SELECT p.id, p.titulo, jsonb_array_length(p.preguntas) AS preguntas,
+              coalesce((SELECT sum((q->>'puntos')::numeric) FROM jsonb_array_elements(p.preguntas) q), 0)::float8 AS puntos,
+              p.updated_at::text AS actualizada
+         FROM public.examen_plantilla p
+        WHERE p.usuario_id = $1
+        ORDER BY p.updated_at DESC
+        LIMIT 200`,
+      [usuarioId],
+    );
+    return rows;
+  });
+}

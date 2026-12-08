@@ -8,7 +8,7 @@ import { ConstructorExamen } from "@/components/examenes/constructor-examen";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirDocencia } from "@/lib/auth";
 import { docenteDe } from "@/server/examenes/motor";
-import { examenParaDocente, intentosDelExamen } from "@/server/examenes/consultas";
+import { examenParaDocente, intentosDelExamen, plantillasDelUsuario } from "@/server/examenes/consultas";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -26,12 +26,13 @@ export default async function PaginaExamenDocente({ params }: { params: Promise<
   const docenteId = docenteDe(usuario);
   if (docenteId === false || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
-  const [t, tc, mensajes, examen, intentos] = await Promise.all([
+  const [t, tc, mensajes, examen, intentos, plantillas] = await Promise.all([
     getTranslations({ locale, namespace: "examenes" }),
     getTranslations({ locale, namespace: "teacherClasses" }),
     mensajesCliente(["examenes"]),
     examenParaDocente(docenteId, id),
     intentosDelExamen(docenteId, id),
+    plantillasDelUsuario(usuario.id),
   ]);
   if (!examen) notFound();
 
@@ -47,7 +48,7 @@ export default async function PaginaExamenDocente({ params }: { params: Promise<
         secondaryActions={<span className="text-label text-tinta-2">{examen.listo ? t("builder.published") : t("builder.draftBadge")}</span>}
       />
       <NextIntlClientProvider messages={mensajes}>
-        <ConstructorExamen examen={examen} intentos={intentos} />
+        <ConstructorExamen examen={examen} intentos={intentos} plantillas={plantillas} />
       </NextIntlClientProvider>
     </div>
   );

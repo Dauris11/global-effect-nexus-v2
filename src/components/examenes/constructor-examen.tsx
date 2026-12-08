@@ -7,28 +7,43 @@ import { useTranslations } from "next-intl";
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 import { EmptyState } from "@/components/app/empty-state";
 import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
+import { useToast } from "@/components/app/toaster";
 import { StatusBadge } from "@/components/app/status-badge";
 import { AjustesExamen } from "@/components/examenes/ajustes-examen";
 import { EditorPregunta } from "@/components/examenes/editor-pregunta";
+import { GuardarPlantilla, UsarPlantilla } from "@/components/examenes/plantillas-examen";
 import { ICONO_TIPO, RespuestaVista } from "@/components/examenes/respuesta-vista";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TextoConFormato } from "@/components/ui/texto-con-formato";
 import { Link, useRouter } from "@/i18n/navigation";
-import type { Pregunta } from "@/lib/examenes";
+import type { Pregunta, TipoPregunta } from "@/lib/examenes";
 import { borrarPreguntaExamen, moverPreguntaExamen } from "@/server/examenes/acciones";
-import type { ExamenDocente, IntentoResumen } from "@/server/examenes/consultas";
+import type { ExamenDocente, IntentoResumen, PlantillaResumen } from "@/server/examenes/consultas";
 
 /**
  * El examen del docente en tres pestañas: Preguntas (armar y corregir), Ajustes (cómo se toma; guardarlos
  * la primera vez lo publica) y Resultados (intentos, con lo que espera revisión primero).
  */
-export function ConstructorExamen({ examen, intentos }: { examen: ExamenDocente; intentos: IntentoResumen[] }) {
+export function ConstructorExamen({
+  examen,
+  intentos,
+  plantillas,
+}: {
+  examen: ExamenDocente;
+  intentos: IntentoResumen[];
+  plantillas: PlantillaResumen[];
+}) {
   const t = useTranslations("examenes");
   const router = useRouter();
   const [pendiente, iniciar] = useTransition();
   const [editando, setEditando] = useState<Pregunta | "nueva" | null>(null);
   const [borrando, setBorrando] = useState<Pregunta | null>(null);
+  // La serie de preguntas nuevas: cada «Guardar y agregar otra» sube `serie` (vacía el formulario) y
+  // recuerda el tipo y los puntos de la última, que suelen repetirse.
+  const [serie, setSerie] = useState(0);
+  const [ultima, setUltima] = useState<{ tipo: TipoPregunta; puntos: number }>({ tipo: "seleccion_unica", puntos: 1 });
+  const avisar = useToast();
   const conIntentos = examen.intentos > 0;
   const total = examen.preguntas.reduce((s, p) => s + p.puntos, 0);
   const porRevisar = intentos.filter((i) => i.pendientes > 0).length;
@@ -57,22 +72,31 @@ export function ConstructorExamen({ examen, intentos }: { examen: ExamenDocente;
         </TabsList>
 
         <TabsContent value="preguntas" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-label text-tinta-2">{t("builder.totalPoints", { n: total, max: examen.puntajeMaximo })}</p>
-            {!conIntentos && (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-label mr-auto text-tinta-2">{t("builder.totalPoints", { n: total, max: examen.puntajeMaximo })}</p>
+            {examen.preguntas.length > 0 && <GuardarPlantilla asignacionId={examen.id} tituloSugerido={examen.titulo} />}
+            {!conIntentos && examen.preguntas.length > 0 && <UsarPlantilla asignacionId={examen.id} plantillas={plantillas} />}
+            {!conIntentos && examen.preguntas.length > 0 && (
               <Button onClick={() => setEditando("nueva")}>
                 <Plus aria-hidden />
                 {t("builder.add")}
               </Button>
             )}
           </div>
+          {examen.desdePlantilla && <p className="text-meta">{t("builder.fromTemplate")}</p>}
           {conIntentos && <p className="text-meta">{t("builder.locked", { n: examen.intentos })}</p>}
 
           {examen.preguntas.length === 0 ? (
             <EmptyState
               icon={ListChecks}
               title={t("builder.emptyTitle")}
-              action={<Button onClick={() => setEditando("nueva")}><Plus aria-hidden />{t("builder.add")}</Button>}
+              description={t("builder.emptyNote")}
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button onClick={() => setEditando("nueva")}><Plus aria-hidden />{t("builder.addFirst")}</Button>
+                  <UsarPlantilla asignacionId={examen.id} plantillas={plantillas} />
+                </div>
+              }
             />
           ) : (
             <ol className="space-y-3">
@@ -148,13 +172,23 @@ export function ConstructorExamen({ examen, intentos }: { examen: ExamenDocente;
 
       {editando && (
         <EditorPregunta
-          key={editando === "nueva" ? "nueva" : editando.id}
+          key={editando === "nueva" ? `nueva-${serie}` : editando.id}
           asignacionId={examen.id}
           pregunta={editando === "nueva" ? null : editando}
+          numero={editando === "nueva" ? examen.preguntas.length + 1 : examen.preguntas.findIndex((p) => p.id === editando.id) + 1}
+          tipoInicial={ultima.tipo}
+          puntosIniciales={ultima.puntos}
           conIntentos={conIntentos}
           abierto
           onCambio={(a) => !a && setEditando(null)}
-          onGuardada={() => router.refresh()}
+          onGuardada={(siguiente, tipo, puntos) => {
+            if (editando === "nueva") {
+              setUltima({ tipo, puntos });
+              avisar({ titulo: t("builder.added", { n: examen.preguntas.length + 1 }) });
+            }
+            if (siguiente) setSerie((n) => n + 1);
+            router.refresh();
+          }}
         />
       )}
 

@@ -26,6 +26,7 @@ export function SidePanelForm({
   moreDetails,
   submitLabel,
   submitIcon,
+  secondaryAction,
   pending,
   action,
   onSubmit,
@@ -39,6 +40,8 @@ export function SidePanelForm({
   moreDetails?: React.ReactNode;
   submitLabel: string;
   submitIcon?: React.ReactNode;
+  /** Un segundo camino para el mismo formulario (p. ej. «Guardar y terminar» junto a «Guardar y agregar otra»). */
+  secondaryAction?: { label: string; icon?: React.ReactNode; onClick: () => void };
   pending?: boolean;
   action?: (datos: FormData) => void | Promise<void>;
   onSubmit?: React.FormEventHandler<HTMLFormElement>;
@@ -75,12 +78,18 @@ export function SidePanelForm({
             )}
           </div>
 
-          <footer className="flex justify-end gap-2 border-t border-linea bg-background px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <footer className="flex flex-wrap justify-end gap-2 border-t border-linea bg-background px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <SheetClose asChild>
               <Button type="button" variant="ghost">
                 {t("panel.cancel")}
               </Button>
             </SheetClose>
+            {secondaryAction && (
+              <Button type="button" variant="outline" disabled={pending} onClick={secondaryAction.onClick}>
+                {secondaryAction.icon}
+                {secondaryAction.label}
+              </Button>
+            )}
             <Button type="submit" cargando={pending}>
               {submitIcon}
               {submitLabel}

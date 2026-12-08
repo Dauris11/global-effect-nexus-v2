@@ -115,6 +115,11 @@ export function CampoPregunta({
         </p>
       );
     }
+    case "respuesta_escrita":
+      return (
+        <Textarea rows={8} className="text-base" value={respuesta?.texto ?? ""} maxLength={10000}
+          onChange={(e) => onCambio({ texto: e.target.value })} placeholder={t("take.writeHint")} aria-label={t("take.yourAnswer")} />
+      );
     case "ejercicio":
       return (
         <Textarea rows={5} className="text-base" value={respuesta?.texto ?? ""} maxLength={5000}

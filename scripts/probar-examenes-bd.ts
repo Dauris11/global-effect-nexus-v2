@@ -113,8 +113,42 @@ try {
 
   // Dos intentos abiertos a la vez no caben.
   await intento(4);
+  await cliente.query("SAVEPOINT doble");
   await assert.rejects(intento(5), /uq_examen_intento_en_curso/);
+  await cliente.query("ROLLBACK TO SAVEPOINT doble");
   console.log("✓ un solo intento abierto por estudiante");
+
+  // 0189: respuesta escrita, presentación y plantillas.
+  const escrita = await pregunta("respuesta_escrita", 5, {}, { modelo: "x" });
+  assert.ok(escrita, "la base acepta respuesta_escrita");
+  await cliente.query(`UPDATE examen_config SET navegacion = 'libre', presentacion = 'todas' WHERE asignacion_id = $1`, [a.id]);
+  await cliente.query("SAVEPOINT combinacion");
+  await assert.rejects(
+    cliente.query(`UPDATE examen_config SET navegacion = 'secuencial' WHERE asignacion_id = $1`, [a.id]),
+    /examen_config_presentacion_check/,
+  );
+  await cliente.query("ROLLBACK TO SAVEPOINT combinacion");
+  console.log("✓ respuesta escrita y «todas en una página» (no con «solo hacia adelante»)");
+
+  const { preguntasDePlantilla } = await import("../src/lib/examenes");
+  const { rows: [pl] } = await cliente.query<{ id: string; preguntas: unknown }>(
+    `INSERT INTO examen_plantilla (usuario_id, titulo, config, preguntas)
+     SELECT $1, 'Zzprueba plantilla', '{}'::jsonb,
+            jsonb_agg(jsonb_build_object('tipo', q.tipo, 'enunciado', q.enunciado, 'puntos', q.puntos::float8,
+                                         'datos', q.datos, 'clave', q.clave, 'explicacion', q.explicacion) ORDER BY q.orden)
+       FROM examen_pregunta q WHERE q.asignacion_id = $2
+     RETURNING id, preguntas`,
+    [base.docente, a.id],
+  );
+  assert.equal(preguntasDePlantilla(pl.preguntas).length, 4, "la copia trae las 4 preguntas válidas");
+  await cliente.query("SAVEPOINT vacia");
+  await assert.rejects(
+    cliente.query(`INSERT INTO examen_plantilla (usuario_id, titulo, preguntas) VALUES ($1, 'x', '[]'::jsonb)`, [base.docente]),
+    /check/,
+  );
+  await cliente.query("ROLLBACK TO SAVEPOINT vacia");
+  await cliente.query(`DELETE FROM examen_plantilla WHERE id = $1`, [pl.id]);
+  console.log("✓ plantilla: copia de las preguntas, nunca vacía");
 } catch (error) {
   fallo = error;
 } finally {

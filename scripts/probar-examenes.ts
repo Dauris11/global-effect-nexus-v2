@@ -77,5 +77,23 @@ const orden = ex.barajar([1, 2, 3, 4, 5, 6], "intento-1");
 prueba("barajar es estable", JSON.stringify(orden) === JSON.stringify(ex.barajar([1, 2, 3, 4, 5, 6], "intento-1")));
 prueba("barajar conserva todo", [...orden].sort().join() === "1,2,3,4,5,6");
 
+const escrita = p("respuesta_escrita", {}, { modelo: "La fotosíntesis…" });
+prueba("respuesta escrita se califica a mano", ex.esManual(escrita) && ex.calificar(escrita, { texto: "algo" }).puntos === null);
+prueba("respuesta escrita es válida sin modelo", ex.validarPregunta({ ...p("respuesta_escrita", {}, {}), id: undefined } as never) === null);
+
+const cfg = ex.configDePlantilla({ navegacion: "secuencial", presentacion: "todas", revision: "al_cerrar", intentosMax: 99, duracionMin: 45 });
+prueba("plantilla: «solo adelante» fuerza paso a paso", cfg.presentacion === "una");
+prueba("plantilla: «al cerrar» pasa a «al entregar» (no trae fecha)", cfg.revision === "al_entregar");
+prueba("plantilla: intentos fuera de rango vuelven a 1", cfg.intentosMax === 1 && cfg.duracionMin === 45);
+prueba("plantilla: basura da los valores por defecto", ex.configDePlantilla("x").navegacion === "libre" && ex.configDePlantilla(null).mostrarNota);
+const leidas = ex.preguntasDePlantilla([
+  { tipo: "verdadero_falso", enunciado: "¿?", puntos: 2, datos: {}, clave: { valor: false }, explicacion: null },
+  { tipo: "verdadero_falso", enunciado: "", puntos: 2, datos: {}, clave: { valor: false } },
+  { tipo: "inventado", enunciado: "¿?", puntos: 2 },
+  { tipo: "respuesta_escrita", enunciado: "Explica", puntos: 5, datos: {}, clave: {} },
+]);
+prueba("plantilla: se descartan las preguntas inválidas", leidas.length === 2 && leidas[1].tipo === "respuesta_escrita");
+prueba("plantilla: lo que no es lista no trae preguntas", ex.preguntasDePlantilla({}).length === 0);
+
 console.log(fallos === 0 ? "\n✓ exámenes en orden" : `\n✗ ${fallos} fallo(s)`);
 process.exit(fallos === 0 ? 0 : 1);

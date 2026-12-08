@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Interruptor } from "@/components/ui/interruptor";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
-import { MAXIMO_INTENTOS, type CuentaIntento, type Navegacion, type Revision } from "@/lib/examenes";
+import { MAXIMO_INTENTOS, type CuentaIntento, type Navegacion, type Presentacion, type Revision } from "@/lib/examenes";
 import { cn } from "@/lib/utils";
 import { guardarConfigExamen, type ErrorExamen } from "@/server/examenes/acciones";
 import type { ExamenDocente } from "@/server/examenes/consultas";
@@ -64,6 +64,7 @@ export function AjustesExamen({ examen }: { examen: ExamenDocente }) {
   const [intentos, setIntentos] = useState(String(c.intentosMax));
   const [cuenta, setCuenta] = useState<CuentaIntento>(c.cuentaIntento);
   const [navegacion, setNavegacion] = useState<Navegacion>(c.navegacion);
+  const [presentacion, setPresentacion] = useState<Presentacion>(c.presentacion);
   const [revision, setRevision] = useState<Revision>(c.revision);
   const [mostrarNota, setMostrarNota] = useState(c.mostrarNota);
   const [mostrarRespuestas, setMostrarRespuestas] = useState(c.mostrarRespuestas);
@@ -111,6 +112,17 @@ export function AjustesExamen({ examen }: { examen: ExamenDocente }) {
 
       <Opciones nombre="navegacion" etiqueta={t("navigation")} valor={navegacion} onCambio={setNavegacion}
         opciones={[{ valor: "libre", texto: t("navFree") }, { valor: "secuencial", texto: t("navForward") }]} />
+
+      {/* «Solo hacia adelante» obliga al paso a paso: con todas a la vista no habría «adelante». */}
+      {navegacion === "libre" ? (
+        <Opciones nombre="presentacion" etiqueta={t("layout")} valor={presentacion} onCambio={setPresentacion}
+          opciones={[{ valor: "una", texto: t("layoutOne") }, { valor: "todas", texto: t("layoutAll") }]} />
+      ) : (
+        <>
+          <input type="hidden" name="presentacion" value="una" />
+          <p className="text-meta">{t("layoutForced")}</p>
+        </>
+      )}
 
       <Opciones nombre="revision" etiqueta={t("review")} valor={revision} onCambio={setRevision}
         opciones={[

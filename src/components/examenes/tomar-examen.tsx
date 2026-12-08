@@ -9,10 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { TextoConFormato } from "@/components/ui/texto-con-formato";
 import { useRouter } from "@/i18n/navigation";
-import type { Respuesta } from "@/lib/examenes";
+import type { PreguntaEstudiante, Respuesta } from "@/lib/examenes";
 import { cn } from "@/lib/utils";
 import { entregarIntentoExamen, guardarRespuestaExamen, type ErrorExamen } from "@/server/examenes/acciones";
 import type { IntentoEnCurso } from "@/server/examenes/consultas";
+
+/** Los tipos que se escriben: se guardan al dejar de teclear, no con cada letra. */
+const ESCRITAS = new Set<string>(["completar", "llenar_frase", "ejercicio", "respuesta_escrita"]);
 
 /** Lo que tarda en guardarse lo escrito después de la última tecla. Lo de un toque se guarda al instante. */
 const ESPERA_ESCRITURA_MS = 1200;
@@ -29,7 +32,8 @@ function reloj(segundos: number): string {
 }
 
 /**
- * El examen, una pregunta por pantalla. Cada respuesta se guarda sola (al tocar, al dejar de escribir y al
+ * El examen, una pregunta por pantalla (paso a paso) o todas en una página, según lo elija el docente; en
+ * los dos se ve cuántas son y por cuál va. Cada respuesta se guarda sola (al tocar, al dejar de escribir y al
  * cambiar de pregunta), así un corte de luz o de datos no borra nada. El reloj es el del servidor: aquí solo
  * se muestra, y al llegar a cero se entrega lo que haya.
  */
@@ -51,13 +55,15 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
   const sucias = useRef(new Set<string>());
   const [ahoraInicial] = useState(() => Date.now());
   const cargadoEn = useRef(ahoraInicial);
-  const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Un temporizador por pregunta: con todas a la vista, pasar a otra no puede cancelar el guardado de la anterior.
+  const temporizadores = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   // Lo último escrito, para que un guardado diferido mande el texto completo y no el de hace 1,2 s.
   const respuestasRef = useRef(respuestas);
 
   const total = intento.preguntas.length;
   const pregunta = intento.preguntas[indice];
   const secuencial = intento.navegacion === "secuencial";
+  const todas = intento.presentacion === "todas";
   const contestadas = intento.preguntas.filter((p) => respondida(respuestas[p.id], archivos[p.id])).length;
 
   /** Guarda lo pendiente de una pregunta. Si el intento ya cerró (tiempo), la página pasa al resultado. */
@@ -71,18 +77,41 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
     return false;
   }, [intento.id, router]);
 
-  function cambiar(r: Respuesta | null, escribiendo: boolean) {
-    const id = pregunta.id;
+  function cambiar(id: string, r: Respuesta | null, escribiendo: boolean) {
     respuestasRef.current = { ...respuestasRef.current, [id]: r };
     setRespuestas(respuestasRef.current);
     sucias.current.add(id);
-    if (temporizador.current) clearTimeout(temporizador.current);
-    temporizador.current = setTimeout(() => void guardar(id), escribiendo ? ESPERA_ESCRITURA_MS : 0);
+    clearTimeout(temporizadores.current.get(id));
+    temporizadores.current.set(id, setTimeout(() => void guardar(id), escribiendo ? ESPERA_ESCRITURA_MS : 0));
   }
+
+  function detenerTemporizadores() {
+    for (const id of temporizadores.current.values()) clearTimeout(id);
+    temporizadores.current.clear();
+  }
+
+  const tarjeta = (p: PreguntaEstudiante, n: number) => (
+    <section key={p.id} aria-label={t("take.progress", { n, total })} className="space-y-4 rounded-card border border-linea bg-card p-4 shadow-card sm:p-6">
+      {todas && <p className="text-label font-semibold tabular-nums text-tinta-2">{t("take.progress", { n, total })}</p>}
+      <div className="flex items-start justify-between gap-3">
+        <TextoConFormato texto={p.enunciado} className="text-base" />
+        <span className="text-meta shrink-0 tabular-nums">{t("builder.points", { n: p.puntos })}</span>
+      </div>
+      <CampoPregunta
+        pregunta={p}
+        respuesta={respuestas[p.id] ?? null}
+        onCambio={(r) => cambiar(p.id, r, ESCRITAS.has(p.tipo))}
+        intentoId={intento.id}
+        archivoNombre={archivos[p.id] ?? null}
+        formatosPorDefecto={intento.formatosArchivo}
+        onArchivo={(nombre) => setArchivos((a) => ({ ...a, [p.id]: nombre }))}
+      />
+    </section>
+  );
 
   function ir(destino: number) {
     if (destino < 0 || destino >= total || (secuencial && destino < minimo)) return;
-    if (temporizador.current) clearTimeout(temporizador.current);
+    detenerTemporizadores();
     const actual = pregunta.id;
     setError(null);
     iniciar(async () => {
@@ -98,7 +127,8 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
   }
 
   const entregar = useCallback(() => {
-    if (temporizador.current) clearTimeout(temporizador.current);
+    for (const id of temporizadores.current.values()) clearTimeout(id);
+    temporizadores.current.clear();
     iniciar(async () => {
       await Promise.all([...sucias.current].map((id) => guardar(id)));
       const r = await entregarIntentoExamen(intento.id);
@@ -134,7 +164,9 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
     <div className="mx-auto max-w-2xl space-y-5 pb-28">
       <div className="sticky top-[60px] z-20 -mx-4 space-y-2 border-b border-linea bg-background/95 px-4 py-3 backdrop-blur">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-label font-medium tabular-nums">{t("take.progress", { n: indice + 1, total })}</span>
+          <span className="text-label font-medium tabular-nums">
+            {todas ? t("take.answered", { n: contestadas, total }) : t("take.progress", { n: indice + 1, total })}
+          </span>
           {restante !== null && (
             <span role="timer" aria-live={restante <= 60 ? "assertive" : "off"}
               className={cn("text-label inline-flex items-center gap-1.5 font-semibold tabular-nums", restante <= 60 ? "text-tinta" : "text-tinta-2")}>
@@ -143,10 +175,13 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
             </span>
           )}
         </div>
-        <Progress value={((indice + 1) / total) * 100} aria-label={t("take.progress", { n: indice + 1, total })} />
+        <Progress
+          value={((todas ? contestadas : indice + 1) / total) * 100}
+          aria-label={todas ? t("take.answered", { n: contestadas, total }) : t("take.progress", { n: indice + 1, total })}
+        />
       </div>
 
-      {!secuencial && total > 1 && (
+      {!secuencial && !todas && total > 1 && (
         <nav aria-label={t("take.jump")} className="flex flex-wrap gap-2">
           {intento.preguntas.map((p, i) => (
             <button key={p.id} type="button" onClick={() => ir(i)} aria-current={i === indice ? "step" : undefined}
@@ -161,21 +196,7 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
         </nav>
       )}
 
-      <section key={pregunta.id} className="space-y-4 rounded-card border border-linea bg-card p-4 shadow-card sm:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <TextoConFormato texto={pregunta.enunciado} className="text-base" />
-          <span className="text-meta shrink-0 tabular-nums">{t("builder.points", { n: pregunta.puntos })}</span>
-        </div>
-        <CampoPregunta
-          pregunta={pregunta}
-          respuesta={respuestas[pregunta.id] ?? null}
-          onCambio={(r) => cambiar(r, pregunta.tipo === "completar" || pregunta.tipo === "llenar_frase" || pregunta.tipo === "ejercicio")}
-          intentoId={intento.id}
-          archivoNombre={archivos[pregunta.id] ?? null}
-          formatosPorDefecto={intento.formatosArchivo}
-          onArchivo={(nombre) => setArchivos((a) => ({ ...a, [pregunta.id]: nombre }))}
-        />
-      </section>
+      {todas ? intento.preguntas.map((p, i) => tarjeta(p, i + 1)) : tarjeta(pregunta, indice + 1)}
 
       {error && (
         <p role="alert" className="text-label flex items-center gap-2 rounded-control bg-tinta px-3 py-2 text-background">
@@ -201,12 +222,14 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-linea bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
         <div className="mx-auto flex max-w-2xl items-center gap-2">
-          <Button size="lg" variant="outline" onClick={() => ir(indice - 1)} disabled={indice === 0 || (secuencial && indice <= minimo) || enviando}>
-            <ChevronLeft aria-hidden />
-            {t("take.prev")}
-          </Button>
+          {!todas && (
+            <Button size="lg" variant="outline" onClick={() => ir(indice - 1)} disabled={indice === 0 || (secuencial && indice <= minimo) || enviando}>
+              <ChevronLeft aria-hidden />
+              {t("take.prev")}
+            </Button>
+          )}
           <span className="flex-1" />
-          {indice < total - 1 ? (
+          {!todas && indice < total - 1 ? (
             <Button size="lg" onClick={() => ir(indice + 1)} cargando={enviando}>
               {t("take.next")}
               <ChevronRight aria-hidden />

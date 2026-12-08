@@ -14,6 +14,7 @@ import {
   MAXIMO_OPCIONES,
   MAXIMO_PREGUNTAS,
   NAVEGACIONES,
+  PRESENTACIONES,
   parsearFrase,
   REVISIONES,
   CUENTA_INTENTO,
@@ -95,6 +96,8 @@ export type PreguntaEntrada = {
   numero?: number | null;
   tolerancia?: number | null;
   formatos?: string[];
+  /** respuesta_escrita: la respuesta que espera el docente (opcional). */
+  modelo?: string;
   explicacion?: string;
 };
 
@@ -139,6 +142,11 @@ function armarPregunta(e: PreguntaEntrada): Omit<Pregunta, "id"> | null {
         clave.tolerancia = typeof e.tolerancia === "number" && Number.isFinite(e.tolerancia) ? Math.abs(e.tolerancia) : 0;
       }
       break;
+    case "respuesta_escrita": {
+      const modelo = String(e.modelo ?? "").trim().slice(0, 5000);
+      if (modelo) clave.modelo = modelo;
+      break;
+    }
     case "archivo":
       datos.formatos = formatosDeGrupos(textos(e.formatos, 4, 10));
       break;
@@ -296,6 +304,8 @@ export async function guardarConfigExamen(asignacionId: string, datos: FormData)
   const intentosMax = Number(datos.get("intentos_max") || 1);
   const cuenta = String(datos.get("cuenta_intento") ?? "mejor");
   const navegacion = String(datos.get("navegacion") ?? "libre");
+  // Con «solo hacia adelante» no hay «todas en una página»: se ven de a una aunque llegue otra cosa.
+  const presentacion = navegacion === "secuencial" ? "una" : String(datos.get("presentacion") ?? "una");
   const revision = String(datos.get("revision") ?? "al_entregar");
   const si = (campo: string) => datos.get(campo) === "on" || datos.get(campo) === "true";
 
@@ -304,6 +314,7 @@ export async function guardarConfigExamen(asignacionId: string, datos: FormData)
   if (!(Number.isInteger(intentosMax) && intentosMax >= 1 && intentosMax <= MAXIMO_INTENTOS)) return falla("invalido");
   if (!(CUENTA_INTENTO as readonly string[]).includes(cuenta)) return falla("invalido");
   if (!(NAVEGACIONES as readonly string[]).includes(navegacion)) return falla("invalido");
+  if (!(PRESENTACIONES as readonly string[]).includes(presentacion)) return falla("invalido");
   if (!(REVISIONES as readonly string[]).includes(revision)) return falla("invalido");
   // «Al cerrar» sin fecha de cierre sería «nunca» sin decirlo.
   if (revision === "al_cerrar" && !cierra) return falla("sin_cierre");
@@ -324,17 +335,18 @@ export async function guardarConfigExamen(asignacionId: string, datos: FormData)
       const { rows } = await cliente.query<{ nuevo: boolean }>(
         `INSERT INTO public.examen_config (
            asignacion_id, abre_en, duracion_min, intentos_max, cuenta_intento, navegacion, revision,
-           mostrar_respuestas, mostrar_nota, barajar_preguntas, barajar_opciones
+           mostrar_respuestas, mostrar_nota, barajar_preguntas, barajar_opciones, presentacion
          ) VALUES ($1, NULLIF($2, '')::timestamp AT TIME ZONE 'America/Santo_Domingo', NULLIF($3, '')::int,
-                   $4, $5, $6, $7, $8, $9, $10, $11)
+                   $4, $5, $6, $7, $8, $9, $10, $11, $12)
          ON CONFLICT (asignacion_id) DO UPDATE SET
            abre_en = EXCLUDED.abre_en, duracion_min = EXCLUDED.duracion_min, intentos_max = EXCLUDED.intentos_max,
            cuenta_intento = EXCLUDED.cuenta_intento, navegacion = EXCLUDED.navegacion, revision = EXCLUDED.revision,
            mostrar_respuestas = EXCLUDED.mostrar_respuestas, mostrar_nota = EXCLUDED.mostrar_nota,
-           barajar_preguntas = EXCLUDED.barajar_preguntas, barajar_opciones = EXCLUDED.barajar_opciones
+           barajar_preguntas = EXCLUDED.barajar_preguntas, barajar_opciones = EXCLUDED.barajar_opciones,
+           presentacion = EXCLUDED.presentacion
          RETURNING (xmax = 0) AS nuevo`,
         [asignacionId, abre, duracion, intentosMax, cuenta, navegacion, revision,
-         si("mostrar_respuestas"), si("mostrar_nota"), si("barajar_preguntas"), si("barajar_opciones")],
+         si("mostrar_respuestas"), si("mostrar_nota"), si("barajar_preguntas"), si("barajar_opciones"), presentacion],
       );
       // Cambiar «el mejor» por «el último» cambia la nota de quien ya lo tomó.
       if (examen.intentos > 0) await recalificarExamen(cliente, asignacionId);
@@ -556,6 +568,10 @@ function respuestaLimpia(tipo: TipoPregunta, datos: DatosPregunta, r: Respuesta 
       const n = Math.max(0, (datos.partes?.length ?? 1) - 1);
       const huecos = Array.from({ length: n }, (_, i) => String(r.huecos?.[i] ?? "").slice(0, 200));
       return huecos.some((h) => h.trim()) ? { huecos } : null;
+    }
+    case "respuesta_escrita": {
+      const texto = String(r.texto ?? "").slice(0, 10000);
+      return texto.trim() ? { texto } : null;
     }
     case "ejercicio": {
       const texto = String(r.texto ?? "").slice(0, 5000);

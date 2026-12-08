@@ -8,6 +8,7 @@ export const TIPOS_PREGUNTA = [
   "verdadero_falso",
   "seleccion_unica",
   "seleccion_multiple",
+  "respuesta_escrita",
   "completar",
   "llenar_frase",
   "ejercicio",
@@ -21,6 +22,9 @@ export function esTipoPregunta(v: unknown): v is TipoPregunta {
 
 export const NAVEGACIONES = ["libre", "secuencial"] as const;
 export type Navegacion = (typeof NAVEGACIONES)[number];
+/** «una» pregunta por pantalla (paso a paso) o «todas» en una página; «todas» solo con navegación libre. */
+export const PRESENTACIONES = ["una", "todas"] as const;
+export type Presentacion = (typeof PRESENTACIONES)[number];
 export const REVISIONES = ["nunca", "al_entregar", "al_cerrar"] as const;
 export type Revision = (typeof REVISIONES)[number];
 export const CUENTA_INTENTO = ["mejor", "ultimo"] as const;
@@ -49,6 +53,8 @@ export type ClavePregunta = {
   huecos?: string[][];
   numero?: number;
   tolerancia?: number;
+  /** respuesta_escrita: lo que el docente espera, para calificar a mano y mostrarlo en la revisión. */
+  modelo?: string;
 };
 
 export type Pregunta = {
@@ -84,7 +90,7 @@ export function paraEstudiante(p: Pregunta): PreguntaEstudiante {
 
 /** Las preguntas que el sistema no puede calificar solo. */
 export function esManual(p: Pick<Pregunta, "tipo" | "clave">): boolean {
-  if (p.tipo === "archivo") return true;
+  if (p.tipo === "archivo" || p.tipo === "respuesta_escrita") return true;
   if (p.tipo === "ejercicio") return typeof p.clave.numero !== "number";
   return false;
 }
@@ -243,6 +249,7 @@ export function validarPregunta(p: Omit<Pregunta, "id">): ErrorPregunta | null {
       if (p.clave.numero === undefined) return null;
       return Number.isFinite(p.clave.numero) && Number.isFinite(p.clave.tolerancia ?? 0) ? null : "numero";
     case "archivo":
+    case "respuesta_escrita":
       return null;
   }
 }
@@ -286,4 +293,70 @@ export function barajar<T>(lista: readonly T[], semilla: string): T[] {
     [copia[i], copia[j]] = [copia[j], copia[i]];
   }
   return copia;
+}
+
+/** Los ajustes que viajan en una plantilla: todo menos las fechas, que son de cada clase. */
+export type ConfigPlantilla = {
+  duracionMin: number | null;
+  intentosMax: number;
+  cuentaIntento: CuentaIntento;
+  navegacion: Navegacion;
+  presentacion: Presentacion;
+  revision: Revision;
+  mostrarRespuestas: boolean;
+  mostrarNota: boolean;
+  barajarPreguntas: boolean;
+  barajarOpciones: boolean;
+};
+
+const de = <T extends string>(lista: readonly T[], v: unknown, defecto: T): T =>
+  typeof v === "string" && (lista as readonly string[]).includes(v) ? (v as T) : defecto;
+
+/**
+ * Lee los ajustes guardados en una plantilla (jsonb) sin confiar en su forma: lo que falte o no valga toma
+ * el valor por defecto. «Al cerrar» pasa a «al entregar», porque la plantilla no trae fecha de cierre.
+ */
+export function configDePlantilla(v: unknown): ConfigPlantilla {
+  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const duracion = Number(o.duracionMin);
+  const intentos = Number(o.intentosMax);
+  const navegacion = de(NAVEGACIONES, o.navegacion, "libre");
+  const revision = de(REVISIONES, o.revision, "al_entregar");
+  return {
+    duracionMin: Number.isInteger(duracion) && duracion >= 1 && duracion <= 600 ? duracion : null,
+    intentosMax: Number.isInteger(intentos) && intentos >= 1 && intentos <= MAXIMO_INTENTOS ? intentos : 1,
+    cuentaIntento: de(CUENTA_INTENTO, o.cuentaIntento, "mejor"),
+    navegacion,
+    presentacion: navegacion === "secuencial" ? "una" : de(PRESENTACIONES, o.presentacion, "una"),
+    revision: revision === "al_cerrar" ? "al_entregar" : revision,
+    mostrarRespuestas: o.mostrarRespuestas !== false,
+    mostrarNota: o.mostrarNota !== false,
+    barajarPreguntas: o.barajarPreguntas === true,
+    barajarOpciones: o.barajarOpciones === true,
+  };
+}
+
+/** Una pregunta guardada en una plantilla: la misma que la del examen, sin id. */
+export type PreguntaPlantilla = Omit<Pregunta, "id">;
+
+/** Lee las preguntas de una plantilla y descarta las que no pasarían `validarPregunta`. */
+export function preguntasDePlantilla(v: unknown): PreguntaPlantilla[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .slice(0, MAXIMO_PREGUNTAS)
+    .map((x): PreguntaPlantilla | null => {
+      if (!x || typeof x !== "object") return null;
+      const o = x as Record<string, unknown>;
+      if (!esTipoPregunta(o.tipo)) return null;
+      const p: PreguntaPlantilla = {
+        tipo: o.tipo,
+        enunciado: String(o.enunciado ?? "").slice(0, 5000),
+        puntos: Number(o.puntos),
+        datos: (o.datos && typeof o.datos === "object" ? o.datos : {}) as DatosPregunta,
+        clave: (o.clave && typeof o.clave === "object" ? o.clave : {}) as ClavePregunta,
+        explicacion: typeof o.explicacion === "string" ? o.explicacion.slice(0, 2000) : null,
+      };
+      return validarPregunta(p) ? null : p;
+    })
+    .filter((p): p is PreguntaPlantilla => p !== null);
 }

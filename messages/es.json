@@ -12213,6 +12213,7 @@
       "verdadero_falso": "Verdadero o falso",
       "seleccion_unica": "Selección única",
       "seleccion_multiple": "Selección múltiple",
+      "respuesta_escrita": "Respuesta escrita",
       "completar": "Completa",
       "llenar_frase": "Llena la frase",
       "ejercicio": "Ejercicio",
@@ -12243,10 +12244,14 @@
       "up": "Subir",
       "down": "Bajar",
       "delete": "Eliminar pregunta",
-      "deleteTitle": "¿Eliminar esta pregunta?"
+      "deleteTitle": "¿Eliminar esta pregunta?",
+      "added": "Pregunta {n} agregada al examen",
+      "fromTemplate": "Las preguntas y los Ajustes vienen de una plantilla. Revísalos y guarda los Ajustes para publicar.",
+      "emptyNote": "Crea las preguntas una por una o trae las de un examen que guardaste como plantilla.",
+      "addFirst": "Crear la primera pregunta"
     },
     "editor": {
-      "newTitle": "Nueva pregunta",
+      "newTitle": "Pregunta {n}",
       "editTitle": "Editar pregunta",
       "save": "Guardar pregunta",
       "type": "Tipo de pregunta",
@@ -12274,7 +12279,12 @@
       "fileNote": "Hasta 10 MB. La calificas tú al revisar.",
       "points": "Puntos",
       "explanation": "Explicación",
-      "explanationHint": "Se muestra en la revisión si dejas ver las respuestas."
+      "explanationHint": "Se muestra en la revisión si dejas ver las respuestas.",
+      "saveAndNext": "Guardar y agregar otra",
+      "saveAndFinish": "Guardar y terminar",
+      "model": "Respuesta esperada (opcional)",
+      "modelHint": "Lo que debería contestar el estudiante. Te sirve de guía al calificar.",
+      "writtenNote": "El estudiante escribe su respuesta y tú la calificas al revisar."
     },
     "settings": {
       "opens": "Abre el",
@@ -12289,6 +12299,10 @@
       "navigation": "Cómo se avanza",
       "navFree": "Puede volver atrás",
       "navForward": "Solo hacia adelante",
+      "layout": "Cómo ve las preguntas el estudiante",
+      "layoutOne": "Una por pantalla (paso a paso)",
+      "layoutAll": "Todas en una página",
+      "layoutForced": "Con «Solo hacia adelante» el estudiante ve una pregunta por pantalla.",
       "review": "Revisión de cada pregunta",
       "reviewSubmit": "Al entregar",
       "reviewClose": "Al cerrar el examen",
@@ -12333,7 +12347,8 @@
       "partialNote": "El docente tiene que revisar {n, plural, one {# pregunta} other {# preguntas}}. Te avisamos con la nota final.",
       "yourScore": "Tu nota",
       "submitted": "Examen entregado",
-      "notYet": "La revisión de cada pregunta todavía no está disponible."
+      "notYet": "La revisión de cada pregunta todavía no está disponible.",
+      "modelIs": "Respuesta esperada: {r}"
     },
     "take": {
       "title": "Examen",
@@ -12375,7 +12390,9 @@
       "confirmBlank": "Te {n, plural, one {queda # pregunta} other {quedan # preguntas}} sin responder. ¿Entregar de todos modos?",
       "confirmAll": "¿Entregar el examen? Después no podrás cambiar tus respuestas.",
       "submitNow": "Entregar ahora",
-      "keepGoing": "Seguir revisando"
+      "keepGoing": "Seguir revisando",
+      "writeHint": "Escribe tu respuesta",
+      "answered": "{n} de {total} respondidas"
     },
     "errors": {
       "enunciado": "Escribe la pregunta.",
@@ -12402,6 +12419,35 @@
       "zip_ejecutable": "El ZIP trae programas o rutas no permitidas.",
       "muy_grande": "El archivo pasa de 10 MB.",
       "error": "No se pudo guardar. Inténtalo de nuevo."
+    },
+    "templates": {
+      "save": "Guardar como plantilla",
+      "saveTitle": "Guardar como plantilla",
+      "saveNote": "Se guarda una copia de las preguntas, sus respuestas y los ajustes (sin fechas) para usarla en otra clase o en otro cuatrimestre. Cambiar este examen después no cambia la plantilla.",
+      "name": "Nombre de la plantilla",
+      "cancel": "Cancelar",
+      "saveConfirm": "Guardar plantilla",
+      "saved": "Plantilla guardada",
+      "use": "Usar una plantilla",
+      "useTitle": "Usar una plantilla",
+      "useNote": "Sus preguntas se agregan al final de este examen y sus ajustes quedan listos para revisar. No se publica solo.",
+      "emptyTitle": "Todavía no tienes plantillas",
+      "emptyNote": "Arma un examen y usa «Guardar como plantilla» para repetirlo en otras clases.",
+      "summary": "{n, plural, one {# pregunta} other {# preguntas}} · {puntos} pts",
+      "useOne": "Usar",
+      "used": "{n, plural, one {Se agregó # pregunta} other {Se agregaron # preguntas}} de la plantilla",
+      "delete": "Eliminar plantilla",
+      "deleteTitle": "¿Eliminar la plantilla «{titulo}»?",
+      "deleteNote": "Los exámenes que ya se hicieron con ella no cambian.",
+      "errors": {
+        "no_permitido": "No tienes permiso para esto.",
+        "no_encontrado": "No se encontró el examen o la plantilla.",
+        "invalido": "Revisa los datos: algo no es válido.",
+        "sin_preguntas": "El examen no tiene preguntas.",
+        "con_intentos": "Ya hay intentos: no se pueden agregar preguntas a este examen.",
+        "demasiadas": "Con esa plantilla el examen pasaría del máximo de preguntas.",
+        "error": "No se pudo guardar. Inténtalo de nuevo."
+      }
     }
   }
 }
