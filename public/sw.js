@@ -14,14 +14,28 @@ self.addEventListener("push", (evento) => {
     if (evento.data) aviso.cuerpo = evento.data.text();
   }
 
+  // El número en el icono de la app instalada (Badging API); donde no existe, no pasa nada.
+  const numero = Number(aviso.sinLeer);
+  const insignia =
+    Number.isFinite(numero) && "setAppBadge" in self.navigator
+      ? (numero > 0 ? self.navigator.setAppBadge(numero) : self.navigator.clearAppBadge()).catch(() => {})
+      : Promise.resolve();
+
   evento.waitUntil(
-    self.registration.showNotification(aviso.titulo, {
-      body: aviso.cuerpo,
-      icon: "/icon-192.png",
-      badge: "/icon-192.png",
-      tag: aviso.etiqueta,
-      data: { url: aviso.url },
-    }),
+    Promise.all([
+      self.registration.showNotification(aviso.titulo, {
+        body: aviso.cuerpo,
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
+        tag: aviso.etiqueta,
+        data: { url: aviso.url },
+      }),
+      insignia,
+      // Las ventanas abiertas refrescan su campana al momento.
+      self.clients
+        .matchAll({ type: "window", includeUncontrolled: true })
+        .then((ventanas) => ventanas.forEach((v) => v.postMessage({ tipo: "aviso" }))),
+    ]),
   );
 });
 

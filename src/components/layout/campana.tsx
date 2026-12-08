@@ -66,6 +66,26 @@ export function Campana({ avisos, sinLeer }: { avisos: readonly AvisoVisible[]; 
     else void nav.clearAppBadge?.().catch(() => {});
   }, [sinLeer]);
 
+  // El contador se pinta en el servidor: sin esto, en el teléfono se quedaba viejo hasta navegar.
+  // Se refresca al volver a la app y cuando el service worker recibe un push (lo avisa con `postMessage`).
+  const routerAvisos = useRouter();
+  useEffect(() => {
+    const refrescar = () => {
+      if (document.visibilityState === "visible") routerAvisos.refresh();
+    };
+    const alMensaje = (e: MessageEvent) => {
+      if ((e.data as { tipo?: string } | null)?.tipo === "aviso") refrescar();
+    };
+
+    document.addEventListener("visibilitychange", refrescar);
+    navigator.serviceWorker?.addEventListener("message", alMensaje);
+
+    return () => {
+      document.removeEventListener("visibilitychange", refrescar);
+      navigator.serviceWorker?.removeEventListener("message", alMensaje);
+    };
+  }, [routerAvisos]);
+
   return (
     <DropdownMenu open={abierto} onOpenChange={setAbierto}>
       <DropdownMenuTrigger

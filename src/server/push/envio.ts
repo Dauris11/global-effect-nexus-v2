@@ -36,7 +36,13 @@ export async function enviarPush(usuarioId: string, aviso: Aviso): Promise<numbe
     `SELECT endpoint, p256dh, auth FROM usuario_push_subscription WHERE usuario_id = $1 AND activa`,
     [usuarioId],
   );
-  const cuerpo = JSON.stringify(aviso);
+  // El número de avisos sin leer viaja con el push: el service worker lo pone en el icono de la app
+  // instalada, que es donde se mira en el teléfono con el portal cerrado.
+  const [fila] = await consultar<{ n: number }>(
+    `SELECT count(*)::int AS n FROM notificacion WHERE usuario_id = $1 AND NOT leida`,
+    [usuarioId],
+  );
+  const cuerpo = JSON.stringify({ ...aviso, sinLeer: fila?.n ?? 0 });
   let enviados = 0;
 
   await Promise.all(

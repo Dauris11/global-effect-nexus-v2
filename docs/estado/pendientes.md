@@ -5,6 +5,18 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Pedido del 8 dic 2026: expediente, reclutamiento, móvil, seguridad y Elly por voz
+
+- [x] **Académica del expediente fallaba** (error de servidor al abrir la pestaña): `TabAcademica` (servidor) le pasaba el icono `History` a `SeccionDesplegable` (cliente). Ahora el historial vive en `HistorialPorCuatrimestre` (cliente). Probado en los 13 expedientes.
+- [x] **Calificaciones por cuatrimestre en el expediente:** chips «Todos los cuatrimestres» + uno por período sobre el historial (en estado, no en la URL: las pestañas no recargan la ficha).
+- [x] **Primer filtro de reclutados → Administración** (ver la sección del 2 dic más abajo).
+- [x] **Números en el móvil:** la barra inferior no enseñaba los contadores del sidebar (vencidos de Inicio, solicitudes); ahora cada pestaña lleva el suyo y «Más» suma lo que esconde. La campana se refresca al volver a la app y al llegar un push (`postMessage` del service worker), y el push lleva `sinLeer` para poner el número en el icono de la app instalada (Badging API; Android/Chrome y iOS 16.4+ instalada).
+- [x] **«Ver como» en el móvil:** ojo compacto en la barra de arriba (antes `hidden md:block`).
+- [ ] **App móvil de verdad, módulo por módulo:** primero las piezas comunes (`Dialog`/`DropdownMenu` como hoja inferior < md, `SidePanelForm` a pantalla completa, acción principal fija abajo), luego auditoría a 390 px por módulo empezando por estudiante, docente, Habitudes y chofer, con lista por módulo en `docs/estado/`.
+- [ ] **Seguridad en todos los niveles:** guardianes automáticos como `probar-menu-por-permisos.ts`: toda acción `"use server"` exportada pasa por `requerir*`, toda página de `(portal)` también, route handlers con `obtenerUsuarioActual()` sin `sesionVerificada`, SQL sin interpolación, claves secretas fuera del cliente y cada herramienta de Elly revalida su permiso.
+- [ ] **Voz de Elly:** hoy es la Web Speech API del navegador (voz robótica). Falta elegir proveedor de voz natural (decisión del usuario, tiene costo).
+- [ ] **Elly actúa mientras se habla:** reutilizar las ~40 herramientas y `aprobaciones.ts` en un modo conversación por voz; token efímero desde el servidor, confirmación explícita de cada escritura y escrituras bloqueadas en «Ver como».
+
 ## Ronda 4 — R2 acciones por entidad y arreglos de móvil (4 dic 2026)
 
 - [x] **Registro de acciones y vista rápida (`0185`):** `src/lib/acciones/registro.ts`, `EntityLink`, `ProveedorVistaRapida` en el armazón y `BarraAccionesEntidad` en el activo y el expediente (requisitos del mes, situación, patrocinador, tarea vinculada, prestar/devolver/custodio/mantenimiento/baja). Nombres que abren vista rápida: becados del patrocinador y de gestión de becas, en riesgo, patrocinador del expediente, solicitante y estudiante de la solicitud, líder del proyecto y liceo en evidencias y reclutados.
