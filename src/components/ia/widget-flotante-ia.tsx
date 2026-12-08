@@ -112,6 +112,7 @@ export function WidgetFlotanteIA({
     window.addEventListener("scroll", alMover, { passive: true });
     return () => window.removeEventListener("scroll", alMover);
   }, []);
+  // En el teléfono este botón no se ve: Elly está en el centro de la barra inferior (`BarraInferior`).
   const escondido = apartado && !abierto;
   // En el teléfono el chat es una hoja a pantalla completa: la página de debajo no debe desplazarse con el dedo
   // mientras se escribe, y Escape (teclado de tablet) lo cierra como cualquier otra hoja.
@@ -614,7 +615,7 @@ export function WidgetFlotanteIA({
         }
         whileHover={reducido ? undefined : { scale: 1.06 }}
         whileTap={reducido ? undefined : { scale: 0.94 }}
-        className={cn("border-linea bg-card shadow-elevada focus-visible:ring-ring fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex size-14 items-center justify-center rounded-full border outline-none focus-visible:ring-2 md:right-6 md:bottom-6", (escondido || abierto) && "pointer-events-none", abierto && "max-md:hidden")}
+        className={cn("border-linea bg-card shadow-elevada focus-visible:ring-ring fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex size-14 items-center justify-center rounded-full border outline-none focus-visible:ring-2 md:right-6 md:bottom-6", (escondido || abierto) && "pointer-events-none", "max-md:hidden")}
       >
         <AnimatePresence mode="wait" initial={false}>
           {abierto ? (

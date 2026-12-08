@@ -43,6 +43,7 @@ export function AppShell({
   insignias,
   rutasOcultas,
   cerrarSesion,
+  conAsistente = false,
   children,
 }: {
   rol: Rol;
@@ -68,6 +69,8 @@ export function AppShell({
   rutasOcultas?: readonly string[];
   /** Server Action; cierra la sesión de Supabase y redirige al login. */
   cerrarSesion: () => Promise<void>;
+  /** Permiso `ia.usar`: en el móvil Elly ocupa el centro de la barra inferior. */
+  conAsistente?: boolean;
   children: React.ReactNode;
 }) {
   // En tablet vertical (768–1023 px) la lateral con nombres (256 px) dejaba ~500 px al contenido: ahí arranca en
@@ -155,6 +158,7 @@ export function AppShell({
             menuAbierto={abiertaEnMovil}
             onAbrirMenu={() => setAbiertaEnMovil(true)}
             insignias={insignias}
+            conAsistente={conAsistente}
           />
         </div>
       </div>

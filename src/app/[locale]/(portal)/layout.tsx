@@ -138,6 +138,7 @@ export default async function LayoutPortal({
         insignias={{ vencidos: vencidas, solicitudes: porAtender }}
         rutasOcultas={rutasOcultas}
         cerrarSesion={cerrarSesion}
+        conAsistente={asistenteVisible}
       >
         {children}
         {usuario.suplantando && (

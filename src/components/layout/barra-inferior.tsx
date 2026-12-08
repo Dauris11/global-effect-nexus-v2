@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Zap } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
-import { CajonAccionesRapidas } from "@/components/layout/cajon-acciones-rapidas";
+import { AiOrb } from "@/components/ui/ai-orb";
 import { usePermisos } from "@/components/layout/proveedor-permisos";
 import { Link, usePathname } from "@/i18n/navigation";
 import { esRutaActiva, pestanasMoviles, type PestanaMovil } from "@/lib/nav";
@@ -16,7 +14,9 @@ import { cn } from "@/lib/utils";
  * Pestañas fijas abajo, solo en el móvil (docs/09-sistema-visual.md §3).
  *
  * Ofrece una experiencia completamente nativa en teléfonos móviles:
- * - 4 destinos clave + botón central táctil de acciones rápidas elevadas (Zap).
+ * - 4 destinos clave + Elly AI en el centro (dic 2026). Antes el centro era un rayo que abría un cajón de
+ *   accesos rápidos que repetían el menú; Elly es lo que de verdad se usa a mano desde el teléfono, y así deja de
+ *   flotar un botón encima del contenido.
  * - Menú "Más" como hoja lateral completa.
  * - Soporte de áreas seguras (safe-area-inset-bottom) para iPhones modernos.
  */
@@ -36,15 +36,17 @@ export function BarraInferior({
   menuAbierto,
   onAbrirMenu,
   insignias,
+  conAsistente = false,
 }: {
   rol: Rol;
   menuAbierto: boolean;
   onAbrirMenu: () => void;
   insignias?: Insignias;
+  /** La persona tiene `ia.usar`: el centro de la barra abre Elly. Sin él, cuatro pestañas. */
+  conAsistente?: boolean;
 }) {
-  const [accionesRapidasAbiertas, setAccionesRapidasAbiertas] = useState(false);
   const t = useTranslations("nav");
-  const tRapidas = useTranslations("accesoRapido");
+  const tIA = useTranslations("widgetIA");
   const ruta = usePathname();
   const permisos = usePermisos();
   const pestanas = pestanasMoviles(rol, permisos);
@@ -59,9 +61,8 @@ export function BarraInferior({
   const p0 = pestanas[0];
   const p1 = pestanas[1];
   const p2 = pestanas[2];
-  // El estudiante tiene cuatro pestañas fijas y ningún botón central de acciones
-  // rápidas: Inicio · Clases · Tareas · Más.
-  const cuatro = rol === "estudiante";
+  // Sin Elly, cuatro pestañas: Inicio · dos módulos · Más.
+  const cuatro = !conAsistente;
   const pMas = pestanas.find((p) => p.tipo === "mas") ?? pestanas[pestanas.length - 1];
 
   // Lo que no tiene pestaña propia se suma en «Más»: en el móvil los números del sidebar no se veían.
@@ -162,18 +163,18 @@ export function BarraInferior({
           {/* Ranura 2: Módulo 1 */}
           {renderItem(p1, "slot-1")}
 
-          {/* Ranura 3 (Central): Botón de Acción Rápida Elevado */}
+          {/* Ranura 3 (central): Elly AI. Abre el mismo chat que en escritorio (evento `abrir-widget-ia`). */}
           {!cuatro && (
-          <li className="relative flex h-full items-center justify-center">
-            <button
-              type="button"
-              onClick={() => setAccionesRapidasAbiertas(true)}
-              aria-label={tRapidas("open")}
-              className="group -mt-4 flex size-12 flex-col items-center justify-center rounded-full bg-marca-500 text-white shadow-elevada hover:bg-marca-600 transicion-control active:scale-90 focus-visible:ring-2 focus-visible:ring-marca-500"
-            >
-              <Zap className="size-6 transition-transform duration-(--duracion-rapida) ease-salida group-active:rotate-12" />
-            </button>
-          </li>
+            <li className="relative flex h-full items-center justify-center">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("abrir-widget-ia"))}
+                aria-label={tIA("botonFlotante")}
+                className="-mt-4 flex size-14 items-center justify-center rounded-full border border-linea bg-card shadow-elevada transicion-control outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-90"
+              >
+                <AiOrb estado="idle" tamano="md" continuo />
+              </button>
+            </li>
           )}
 
           {/* Ranura 4: Módulo 2 */}
@@ -183,12 +184,6 @@ export function BarraInferior({
           {renderItem(pMas, "slot-mas")}
         </ul>
       </nav>
-
-      <CajonAccionesRapidas
-        abierto={accionesRapidasAbiertas}
-        onCerrar={() => setAccionesRapidasAbiertas(false)}
-        rol={rol}
-      />
     </>
   );
 }

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bell, BellRing, Check, ChevronRight } from "@/components/ui/icon";
+import { Bell, BellRing, Check, ChevronRight, Megaphone } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { EVENTO_ENVIAR_AVISO } from "@/components/layout/dialogo-enviar-aviso";
+import { usePermisos } from "@/components/layout/proveedor-permisos";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -53,6 +55,9 @@ export type AvisoVisible = {
  */
 export function Campana({ avisos, sinLeer }: { avisos: readonly AvisoVisible[]; sinLeer: number }) {
   const t = useTranslations("notifications");
+  const tAviso = useTranslations("notify");
+  const permisos = usePermisos();
+  const puedeAvisar = permisos?.has("operaciones.escribir") ?? false;
   // Controlado para cerrarlo al tocar un aviso: los avisos no son `DropdownMenuItem` (llevan su formulario) y,
   // sin esto, en el móvil el menú seguía abierto encima de la página a la que se iba.
   const [abierto, setAbierto] = useState(false);
@@ -123,6 +128,22 @@ export function Campana({ avisos, sinLeer }: { avisos: readonly AvisoVisible[]; 
         <div className="flex items-center justify-between gap-2 px-4 py-3">
           <p className="texto-titulo-tarjeta">{t("title")}</p>
 
+          <div className="flex items-center gap-3">
+          {/* «Enviar aviso» vivía solo en el cajón de accesos rápidos del móvil, que se retiró (dic 2026): aquí lo
+              encuentra quien lo usa en cualquier tamaño, junto a los avisos. Mismo permiso que antes. */}
+          {puedeAvisar && (
+            <button
+              type="button"
+              onClick={() => {
+                setAbierto(false);
+                window.dispatchEvent(new CustomEvent(EVENTO_ENVIAR_AVISO));
+              }}
+              className="inline-flex min-h-8 items-center gap-1 text-xs font-medium text-marca-700 transition-colors hover:text-marca-600"
+            >
+              <Megaphone className="size-4" />
+              {tAviso("title")}
+            </button>
+          )}
           {sinLeer > 0 && (
             <form action={marcarTodasLeidas}>
               <button
@@ -134,6 +155,7 @@ export function Campana({ avisos, sinLeer }: { avisos: readonly AvisoVisible[]; 
               </button>
             </form>
           )}
+          </div>
         </div>
 
         <DropdownMenuSeparator className="my-0" />
