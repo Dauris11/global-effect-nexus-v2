@@ -81,7 +81,7 @@ export async function cargarTableroEjecutivo(otras: string): Promise<TableroEjec
     becadosPorCarrera(),
     consultarUna<{ promedio: number | null; con_indice: number }>(
       `SELECT round(avg(i.indice)::numeric, 2)::float8 AS promedio, count(i.indice)::int AS con_indice
-         FROM (SELECT indice_estudiante(e.id) AS indice
+         FROM (SELECT indice_efectivo(e.id) AS indice
                  FROM estudiante e WHERE e.tipo = 'becado' AND e.estado = 'activo') i`,
     ),
     estudiantesEnRiesgo(),
@@ -116,11 +116,11 @@ export async function cargarTableroEjecutivo(otras: string): Promise<TableroEjec
               coalesce(sum(c.monto) FILTER (WHERE c.estado <> 'cancelada'), 0)::float8 AS comprometido,
               coalesce(sum(c.monto_cobrado) FILTER (WHERE c.estado <> 'cancelada'), 0)::float8 AS cobrado,
               count(*) FILTER (WHERE c.estado = 'pendiente'
-                                 AND c.fecha_vencimiento BETWEEN current_date AND current_date + 30)::int AS "porVencer",
+                                 AND c.fecha_vencimiento BETWEEN (now() AT TIME ZONE 'America/Santo_Domingo')::date AND (now() AT TIME ZONE 'America/Santo_Domingo')::date + 30)::int AS "porVencer",
               coalesce(sum(c.monto - c.monto_cobrado) FILTER (WHERE c.estado = 'pendiente'
-                                 AND c.fecha_vencimiento BETWEEN current_date AND current_date + 30), 0)::float8 AS "montoPorVencer",
+                                 AND c.fecha_vencimiento BETWEEN (now() AT TIME ZONE 'America/Santo_Domingo')::date AND (now() AT TIME ZONE 'America/Santo_Domingo')::date + 30), 0)::float8 AS "montoPorVencer",
               count(*) FILTER (WHERE c.estado = 'vencida'
-                                 OR (c.estado = 'pendiente' AND c.fecha_vencimiento < current_date))::int AS vencidas
+                                 OR (c.estado = 'pendiente' AND c.fecha_vencimiento < (now() AT TIME ZONE 'America/Santo_Domingo')::date))::int AS vencidas
          FROM contabilidad.promesa_cuota c
          JOIN contabilidad.promesa_donacion p ON p.id = c.promesa_id AND p.estado = 'activa'
         GROUP BY p.moneda ORDER BY p.moneda`,

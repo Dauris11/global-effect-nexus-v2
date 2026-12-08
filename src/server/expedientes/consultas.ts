@@ -94,8 +94,8 @@ const DONDE_EXPEDIENTES = `
         AND ($3::text IS NULL OR coalesce(uc.siglas, e.universidad) = $3)
         AND ($4::text IS NULL
              -- Mismo criterio que «Estudiantes en riesgo»: solo activos, contra el mínimo de SU universidad.
-             OR ($4 = 'en_riesgo'  AND e.estado = 'activo' AND coalesce(indice_estudiante(e.id), h.indice) < coalesce(uc.indice_minimo_acumulado, $5))
-             OR ($4 = 'sin_notas'  AND coalesce(indice_estudiante(e.id), h.indice) IS NULL)
+             OR ($4 = 'en_riesgo'  AND e.estado = 'activo' AND indice_efectivo(e.id) < coalesce(uc.indice_minimo_acumulado, $5))
+             OR ($4 = 'sin_notas'  AND indice_efectivo(e.id) IS NULL)
              OR ($4 = 'sin_cuenta' AND e.estado = 'activo' AND e.usuario_id IS NULL)
              OR ($4 = 'sin_catalogo' AND (e.universidad_id IS NULL OR e.carrera_id IS NULL OR e.pensum_id IS NULL OR e.matricula IS NULL))
              OR ($4 = 'sin_foto'   AND e.foto_url IS NULL))`;
@@ -116,8 +116,8 @@ function parametrosFiltro(filtros: FiltrosExpedientes, umbral: number) {
  */
 const ORDEN_SQL: Record<OrdenExpediente, string> = {
   nombre: "e.nombre",
-  indice_alto: "coalesce(indice_estudiante(e.id), h.indice) DESC NULLS LAST, e.nombre",
-  indice_bajo: "coalesce(indice_estudiante(e.id), h.indice) ASC NULLS LAST, e.nombre",
+  indice_alto: "indice_efectivo(e.id) DESC NULLS LAST, e.nombre",
+  indice_bajo: "indice_efectivo(e.id) ASC NULLS LAST, e.nombre",
   ingreso_reciente: "e.fecha_ingreso DESC NULLS LAST, e.nombre",
 };
 
@@ -158,7 +158,7 @@ export async function listaExpedientes({
             e.grupo::int AS grupo,
             e.foto_url,
             e.usuario_id IS NOT NULL AS con_cuenta,
-            coalesce(indice_estudiante(e.id), h.indice) AS indice,
+            indice_efectivo(e.id) AS indice,
             coalesce(h.evaluaciones, 0) AS evaluaciones,
             e.promedio_secundaria::float8 AS promedio_secundaria
        ${DESDE_EXPEDIENTES}

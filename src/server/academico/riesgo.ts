@@ -22,7 +22,8 @@ export type EstudianteEnRiesgo = {
 
 /**
  * Los estudiantes activos que hoy necesitan atención académica, juntos en una lista: índice
- * acumulado o del último período por debajo del mínimo de SU universidad, o materias
+ * acumulado (`indice_efectivo`: materias o, sin ellas, el historial; el mismo de Expedientes) o del último
+ * período por debajo del mínimo de SU universidad, o materias
  * reprobadas sin volver a cursar. Es la misma regla de las alertas del expediente y del
  * aviso a administración, calculada para todos a la vez. Solo los activos: son los únicos
  * que son parte de la Fundación. Con `ids` evalúa solo a esas personas: es lo que usan los
@@ -42,12 +43,13 @@ export async function estudiantesEnRiesgo(ids?: readonly string[]): Promise<Estu
     minimo_periodo: number | null;
   }>(
     `SELECT e.id, e.nombre, u.siglas AS universidad, c.nombre AS carrera, e.email::text AS email, e.telefono,
-            indice_estudiante(e.id)::float8 AS indice,
+            indice_efectivo(e.id)::float8 AS indice,
             u.indice_minimo_acumulado::float8 AS minimo_acumulado, u.indice_minimo_periodo::float8 AS minimo_periodo
        FROM estudiante e
        LEFT JOIN universidad u ON u.id = e.universidad_id
        LEFT JOIN carrera c ON c.id = e.carrera_id
-      WHERE e.estado = 'activo' AND e.tipo = 'becado' AND EXISTS (SELECT 1 FROM resultado_materia r WHERE r.estudiante_id = e.id)
+      WHERE e.estado = 'activo' AND e.tipo = 'becado' AND (EXISTS (SELECT 1 FROM resultado_materia r WHERE r.estudiante_id = e.id)
+             OR EXISTS (SELECT 1 FROM historial_calificacion h WHERE h.estudiante_id = e.id))
         AND ($1::uuid[] IS NULL OR e.id = ANY($1::uuid[]))
       ORDER BY e.nombre`,
     [ids ? [...ids] : null],

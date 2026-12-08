@@ -40,7 +40,7 @@ export async function documentoEstudiantesUniversidad(id: string): Promise<Docum
 
   const t = await traducir("records");
   const filas = await consultar<{ nombre: string; matricula: string | null; cedula: string | null; carrera: string | null; estado: string; indice: number | null; telefono: string | null; email: string | null }>(
-    `SELECT e.nombre, e.matricula, e.cedula, c.nombre AS carrera, e.estado::text AS estado, indice_estudiante(e.id)::float8 AS indice, e.telefono, e.email::text AS email
+    `SELECT e.nombre, e.matricula, e.cedula, c.nombre AS carrera, e.estado::text AS estado, indice_efectivo(e.id)::float8 AS indice, e.telefono, e.email::text AS email
        FROM estudiante e LEFT JOIN carrera c ON c.id = e.carrera_id
       WHERE e.universidad_id = $1 ORDER BY c.nombre NULLS LAST, e.nombre`,
     [id],
@@ -132,7 +132,7 @@ export async function documentoEstudiantesPatrocinador(id: string): Promise<Docu
   if (!p) return null;
 
   const filas = await consultar<{ nombre: string; universidad: string | null; carrera: string | null; indice: number | null; monto: number; desde: string; hasta: string | null; activa: boolean }>(
-    `SELECT e.nombre, u.siglas AS universidad, c.nombre AS carrera, indice_estudiante(e.id)::float8 AS indice, a.monto::float8 AS monto,
+    `SELECT e.nombre, u.siglas AS universidad, c.nombre AS carrera, indice_efectivo(e.id)::float8 AS indice, a.monto::float8 AS monto,
             a.fecha_inicio::text AS desde, a.fecha_fin::text AS hasta, (a.estado = 'activo') AS activa
        FROM asignacion_beca a JOIN estudiante e ON e.id = a.estudiante_id LEFT JOIN universidad u ON u.id = e.universidad_id LEFT JOIN carrera c ON c.id = e.carrera_id
       WHERE a.patrocinador_id = $1 ORDER BY (a.estado = 'activo') DESC, e.nombre`,
