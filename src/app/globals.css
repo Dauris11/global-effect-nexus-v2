@@ -633,6 +633,15 @@
     }
   }
 
+  /* Una rejilla sin columnas declaradas (`grid gap-4 md:grid-cols-2`, ~190 en el portal) usaba en el teléfono la
+     columna implícita `auto`, que mide lo que su contenido más largo: un nombre con `truncate` la ensanchaba y la
+     tarjeta se salía de la pantalla (Liceos, dic 2026). Base de UNA columna `minmax(0, 1fr)` con especificidad
+     cero (`:where`): cualquier `grid-cols-*`, `md:grid-cols-*` o estilo en línea la sigue pisando. Las rejillas en
+     columnas automáticas (`grid-flow-col`, `auto-cols-*`) quedan fuera. */
+  :where(.grid:not([class*="grid-flow-col"]):not([class*="auto-cols"])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   /* Un solo trazo para todos los iconos (ronda 4): la propiedad CSS gana al atributo
      `stroke-width="2"` que pone lucide, así vale también en lo que no pasa por `<Icon>`. */
   svg.lucide {

@@ -113,7 +113,9 @@ export function GestionLiceos({
           }
         />
       ) : (
-        <ul className="grid gap-4 lg:grid-cols-2">
+        /* `grid-cols-1` y no `grid` a secas: la columna implícita mide lo que el nombre más largo (`max-content`)
+           y en el teléfono la tarjeta se salía 100 px; `grid-cols-1` es `minmax(0, 1fr)` y el nombre se trunca. */
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {activos.map((l) => {
             const estado = estadoDeLiceo(l.ultimaVisita ?? null, hoy);
             // Un chip por profesor aunque tenga varias tandas en el mismo liceo.

@@ -58,7 +58,8 @@ export function PageHeader({
           {subtitle && <p className="text-meta mt-1">{subtitle}</p>}
         </div>
         {(secondaryActions || primaryAction) && (
-          <div className="flex shrink-0 items-center gap-2 max-sm:[&_[data-slot=button]]:px-3 max-sm:[&_[data-slot=button]]:text-[13px]">
+          // `flex-wrap` + `max-w-full`: con tres acciones (Nómina) la fila medía 470 px y se salía del teléfono.
+          <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2 max-sm:[&_[data-slot=button]]:px-3 max-sm:[&_[data-slot=button]]:text-[13px]">
             {secondaryActions}
             {primaryAction}
           </div>

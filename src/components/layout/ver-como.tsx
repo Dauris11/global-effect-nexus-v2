@@ -226,11 +226,15 @@ function BuscadorPersonas({ abierto, alCambiar }: { abierto: boolean; alCambiar:
                     onClick={() => elegir(() => verComoUsuario(p.id))}
                     className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left transicion-control hover:bg-muted focus-visible:bg-muted focus-visible:outline-none disabled:opacity-50"
                   >
-                    <span className="min-w-0">
+                    {/* `flex-1` al texto y `shrink-0` a la etiqueta: en el teléfono el correo largo empujaba el rol
+                        fuera de la hoja y quedaba cortado («Contabil…»). */}
+                    <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-tinta">{p.nombre}</span>
                       <span className="text-meta block truncate">{p.email}</span>
                     </span>
-                    <RolBadge rol={p.rol} />
+                    <span className="shrink-0">
+                      <RolBadge rol={p.rol} />
+                    </span>
                   </button>
                 </li>
               ))}

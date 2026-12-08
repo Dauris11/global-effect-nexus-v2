@@ -22,7 +22,16 @@ módulo) — esto es solo la cola de pendientes concretos.
 - [x] Táctil global: sin resaltado azul al tocar, `touch-action: manipulation`, respuesta al pulsar en
       `pointer: coarse` y sin selección de texto en navegación y botones.
 - [x] Tablet: la lateral arranca en iconos entre 768 y 1023 px; el manifiesto ya no bloquea la orientación.
-- [ ] Barrido pantalla por pantalla con sesión de cada rol (estudiante, docente, chofer, Habitudes) a 390 y 820 px.
+- [x] Elly en el centro de la barra inferior (sustituye al cajón de accesos rápidos); «Enviar aviso» pasa a la
+      cabecera de la campana con el mismo permiso; sin `ia.usar`, cuatro pestañas.
+- [x] Barrido a 390 px con «Ver como» en los 7 roles (Administrativo, Contabilidad, Docente, Estudiante, Director y
+      Profesor de Habitudes, Chofer) y como usuario real (Yeimy Rodríguez, Roberto Gómez). Sin errores de servidor.
+      Corregido: `PageHeader` con tres acciones se salía (Nómina, Universidades, Liceos, Reportes de Habitudes);
+      rejillas `grid` sin columnas base tomaban el ancho del contenido (Liceos, **Por calificar del docente**, ~190
+      más): regla base `:where(.grid)` → `minmax(0, 1fr)`; etiqueta de rol cortada en «Ver como usuario».
+- [ ] Probar en tablet real (820 px): el panel de Chrome no deja simular ese ancho.
+- [ ] Copia de la entrega en el teléfono: «Arrastra tu archivo aquí» no aplica en pantalla táctil.
+- [ ] «Por calificar» vacío no ofrece acción (docs/ux-rules: vacíos con acción).
 - [ ] La vista rápida tarda 1–2 s por viaje (server action + `requerirUsuario` con segundo paso): medir y, si
       hace falta, una ruta de lectura con caché corta.
 

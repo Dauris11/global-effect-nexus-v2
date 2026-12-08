@@ -116,7 +116,7 @@ export function RevisorEntregas({
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="space-y-3">
           <div className="flex flex-wrap gap-1.5">
             {(["pendientes", "calificadas", "todas"] as const).map((valor) => (
