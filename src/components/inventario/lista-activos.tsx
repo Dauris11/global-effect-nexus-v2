@@ -102,7 +102,7 @@ export function ListaActivos({
             <tr>
               <th className="px-4 py-3 font-medium">{t("colCodigoActivo")}</th>
               <th className="px-4 py-3 font-medium">{t("colEstado")}</th>
-              <th className="px-4 py-3 font-medium">{t("colCategoria")}</th>
+              <th className="hidden px-4 py-3 font-medium xl:table-cell">{t("colCategoria")}</th>
               <th className="px-4 py-3 font-medium">{t("colUbicacion")}</th>
               <th className="px-4 py-3 font-medium">{t("colCustodio")}</th>
               <th className="px-4 py-3 text-right font-medium">{t("colValor")}</th>
@@ -128,21 +128,22 @@ export function ListaActivos({
                       <Miniatura activo={a} className="size-9 rounded-control" />
                       <span className="min-w-0">
                         <span className="block font-mono text-sm font-semibold">{a.codigo}</span>
-                        <span className="text-meta block max-w-64 truncate">{a.nombre}</span>
+                        <span className="text-meta block max-w-64 truncate" title={a.nombre}>{a.nombre}</span>
                       </span>
                     </button>
                   </td>
                   <td className="px-4 py-1.5">
                     <StatusBadge status={a.estado} />
                   </td>
-                  <td className="px-4 py-1.5">
+                  {/* Por debajo de 1280 px la tabla se cortaba («Custodio asi…»): la categoría se va primero. */}
+                  <td className="hidden px-4 py-1.5 xl:table-cell">
                     <span className="text-meta inline-flex items-center gap-1.5">
                       <Icono aria-hidden className="size-4" />
                       {t(`categorias.${a.categoria}`)}
                     </span>
                   </td>
-                  <td className="text-meta max-w-48 truncate px-4 py-1.5">{a.ubicacion}</td>
-                  <td className="text-meta max-w-48 truncate px-4 py-1.5">{a.responsableNombre ?? t("sinCustodio")}</td>
+                  <td className="text-meta max-w-48 truncate px-4 py-1.5" title={a.ubicacion ?? undefined}>{a.ubicacion}</td>
+                  <td className="text-meta max-w-48 truncate px-4 py-1.5" title={a.responsableNombre ?? undefined}>{a.responsableNombre ?? t("sinCustodio")}</td>
                   <td className="px-4 py-1.5 text-right font-mono text-sm tabular-nums">{dinero(a.valorEstimado)}</td>
                   <CeldaAcciones>
                     <Button asChild size="sm" variant="secondary">
@@ -279,10 +280,12 @@ export function ListaActivos({
 /** Foto del activo o, sin ella, el icono de su categoría: la fila siempre tiene algo que reconocer. */
 function Miniatura({ activo, className }: { activo: ActivoInventario; className: string }) {
   const Icono = ICONO_CATEGORIA[activo.categoria] ?? Package;
+  // Si la foto no carga (borrada del bucket, o un dominio que la CSP no admite) queda el icono, no un hueco.
+  const [rota, setRota] = useState(false);
 
-  return activo.fotoUrl ? (
+  return activo.fotoUrl && !rota ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={activo.fotoUrl} alt="" className={`${className} shrink-0 border border-linea object-cover`} />
+    <img src={activo.fotoUrl} alt="" onError={() => setRota(true)} className={`${className} shrink-0 border border-linea object-cover`} />
   ) : (
     <span className={`${className} flex shrink-0 items-center justify-center bg-muted text-tinta-2`}>
       <Icono aria-hidden className="size-4" />

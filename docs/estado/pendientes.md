@@ -48,6 +48,14 @@ motivo y filtro de tipos en Solicitudes · 4) datos demo y fotos rotas · 5) bot
 - [x] Activos con fotos de stock de Unsplash (bloqueadas por la CSP) quedan sin foto; el avatar de lista ya no
       tapa las iniciales con el icono de «sin foto».
 
+**5. Botón de IA, banner y desbordes (hecho):**
+- [x] El botón flotante de Elly se aparta al bajar y vuelve al subir o al final (tapaba columnas y «Rechazar»).
+- [x] «Activa las notificaciones» solo en Inicio; «Ahora no» lo oculta 30 días (antes 24 h, en cada pantalla).
+- [x] Chips de filtro: en escritorio pasan a dos filas en vez de cortarse; en el móvil se deslizan con difuminado.
+- [x] Inventario: sin «Categoría» por debajo de 1280 px, `title` en lo truncado y la miniatura cae al icono si la
+      foto no carga.
+- [ ] Menú lateral: Reportes y Configuración quedan bajo el pliegue a 743 px de alto; dos buscadores (lateral y ⌘K).
+
 - [ ] **Decide la Fundación:** carrera real de Ashley Cabrera (catálogo: Ing. en Sistemas; texto: Psicología Clínica).
 - [ ] **Decide la Fundación:** la cuenta 5.2.3.4 «Gastos de Viajes y Agenda» está en dos áreas del presupuesto
       (Otros Gastos y Gastos de Oficina): dejarla en una.

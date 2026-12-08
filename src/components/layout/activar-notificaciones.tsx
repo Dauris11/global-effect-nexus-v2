@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { BellRing, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
@@ -45,6 +46,8 @@ async function suscribir(registro: ServiceWorkerRegistration): Promise<boolean> 
  */
 export function ActivarNotificaciones() {
   const t = useTranslations("notificacionesPush");
+  // Solo en Inicio: en cada pantalla ocupaba ~70 px arriba (y en Configuración, con otro ancho).
+  const enInicio = /^\/(en\/)?inicio\/?$/.test(usePathname() ?? "");
   const [estado, setEstado] = useState<Estado>("cargando");
   const [pospuesto, setPospuesto] = useState(true);
 
@@ -95,13 +98,14 @@ export function ActivarNotificaciones() {
   const posponer = () => {
     setPospuesto(true);
     try {
-      localStorage.setItem(CLAVE_POSPUESTO, String(Date.now() + 24 * 3_600_000));
+      // 30 días: «Ahora no» en serio. Con 24 h volvía a ocupar el alto de cada pantalla al día siguiente.
+      localStorage.setItem(CLAVE_POSPUESTO, String(Date.now() + 30 * 24 * 3_600_000));
     } catch {
       // Sin almacenamiento: se oculta solo en esta visita.
     }
   };
 
-  if (pospuesto || (estado !== "pedir" && estado !== "instalar_ios" && estado !== "bloqueado")) return null;
+  if (!enInicio || pospuesto || (estado !== "pedir" && estado !== "instalar_ios" && estado !== "bloqueado")) return null;
 
   return (
     <div role="status" className="mb-5 flex items-start gap-3 rounded-card border border-linea bg-card p-3.5 shadow-card print:hidden sm:items-center">

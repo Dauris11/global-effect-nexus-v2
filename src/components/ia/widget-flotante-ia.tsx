@@ -97,6 +97,22 @@ export function WidgetFlotanteIA({
   const puedeAccionar = usuario.puedeAccionar ?? !esEstudiante;
 
   const [abierto, setAbierto] = useState(false);
+  // Al bajar por una lista el botón se aparta (tapaba la última columna y el «Rechazar» de la fila de abajo,
+  // revisión de UX dic 2026); vuelve al subir o al llegar al final, donde el contenido ya le deja hueco.
+  const [apartado, setApartado] = useState(false);
+  useEffect(() => {
+    let anterior = window.scrollY;
+    const alMover = () => {
+      const y = window.scrollY;
+      const alFinal = window.innerHeight + y >= document.documentElement.scrollHeight - 96;
+      if (alFinal || y < anterior - 4) setApartado(false);
+      else if (y > anterior + 4 && y > 80) setApartado(true);
+      anterior = y;
+    };
+    window.addEventListener("scroll", alMover, { passive: true });
+    return () => window.removeEventListener("scroll", alMover);
+  }, []);
+  const escondido = apartado && !abierto;
   const [modo, setModo] = useState<ModoAgente>("consultas");
   const [conversacionId, setConversacionId] = useState<string | null>(null);
   const [conversaciones, setConversaciones] = useState<ResumenConversacion[]>([]);
@@ -568,20 +584,23 @@ export function WidgetFlotanteIA({
         aria-label={t("botonFlotante")}
         aria-expanded={abierto}
         animate={
-          reducido || abierto
-            ? undefined
-            : {
-              y: [0, -2.5, 0],
-            }
+          escondido
+            ? { y: 96, opacity: 0 }
+            : reducido || abierto
+              ? { y: 0, opacity: 1 }
+              : {
+                y: [0, -2.5, 0],
+                opacity: 1,
+              }
         }
         transition={
-          reducido || abierto
-            ? undefined
+          escondido || reducido || abierto
+            ? { duration: reducido ? 0 : 0.2 }
             : { duration: 3.4, repeat: Infinity, ease: "easeInOut" }
         }
         whileHover={reducido ? undefined : { scale: 1.06 }}
         whileTap={reducido ? undefined : { scale: 0.94 }}
-        className="border-linea bg-card shadow-elevada focus-visible:ring-ring fixed right-4 bottom-20 z-50 flex size-14 items-center justify-center rounded-full border outline-none focus-visible:ring-2 md:right-6 md:bottom-6"
+        className={cn("border-linea bg-card shadow-elevada focus-visible:ring-ring fixed right-4 bottom-20 z-50 flex size-14 items-center justify-center rounded-full border outline-none focus-visible:ring-2 md:right-6 md:bottom-6", escondido && "pointer-events-none")}
       >
         <AnimatePresence mode="wait" initial={false}>
           {abierto ? (
