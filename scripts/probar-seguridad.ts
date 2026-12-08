@@ -321,6 +321,28 @@ for (const ruta of todos) {
   if (m) fallos.push(`variable secreta en componente de cliente: ${rel(ruta)} (${m[0]})`);
 }
 
+// 6. La API pública de Supabase (migración 0186): con la clave del navegador nadie lee ni escribe tablas.
+//    Solo si hay base configurada; sin `.env.local` (CI sin secretos) se salta y lo dice.
+const { config } = await import("dotenv");
+
+config({ path: join(RAIZ, ".env.local"), quiet: true });
+if (process.env.DATABASE_URL) {
+  const { consultar, pool } = await import("../src/lib/db");
+  const abiertas = await consultar<{ tabla: string }>(
+    `SELECT n.nspname || '.' || c.relname AS tabla
+       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE c.relkind IN ('r', 'p') AND n.nspname IN ('public', 'contabilidad')
+        AND (NOT c.relrowsecurity
+             OR has_table_privilege('anon', c.oid, 'SELECT,INSERT,UPDATE,DELETE')
+             OR has_table_privilege('authenticated', c.oid, 'SELECT,INSERT,UPDATE,DELETE'))`,
+  );
+
+  for (const a of abiertas) fallos.push(`tabla abierta a la API pública de Supabase: ${a.tabla} (falta RLS o sobran privilegios de anon/authenticated)`);
+  await pool.end();
+} else {
+  console.log("· sin DATABASE_URL: no se comprobó la API pública de Supabase");
+}
+
 console.log(`acciones: ${acciones} · páginas: ${paginas.length} · rutas: ${rutas.length} · envoltorios: ${envoltorios.size}`);
 if (fallos.length > 0) {
   console.error(`\n✗ ${fallos.length} problemas de seguridad:\n  ${fallos.join("\n  ")}`);
