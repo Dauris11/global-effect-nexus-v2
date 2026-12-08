@@ -11,6 +11,7 @@ import { PanelMaterial, PanelTarea } from "@/components/profesor/clase/panel-pub
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { DatosDeClase } from "@/lib/clase-docente";
+import { claveDeClase } from "@/lib/clases";
 
 type Pestana = "students" | "tasks" | "material" | "attendance" | "finals";
 
@@ -74,7 +75,7 @@ export function PestanasClase({ datos, inicial }: { datos: DatosDeClase; /** `?t
               action={<Button onClick={() => setPanel("tarea")}>{t("tasks.create")}</Button>}
             />
           ) : (
-            <ListaPublicaciones publicaciones={datos.publicaciones} evaluables />
+            <ListaPublicaciones publicaciones={datos.publicaciones} evaluables claseClave={claveDeClase(datos.origen, datos.id)} />
           )}
         </TabsContent>
         <TabsContent value="material">

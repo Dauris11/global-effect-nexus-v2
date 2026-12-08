@@ -585,7 +585,16 @@ export async function guardarRespuestaExamen(
         `SELECT tipo, datos FROM public.examen_pregunta WHERE id = $1 AND asignacion_id = $2`,
         [preguntaId, intento.asignacion_id],
       );
-      if (!rows[0] || rows[0].tipo === "archivo") return falla("invalido");
+      if (!rows[0]) return falla("invalido");
+      // Una pregunta de archivo se contesta con `subirArchivoExamen`; aquí solo deja la marca de que se pasó
+      // por ella (en «solo hacia adelante» eso fija hasta dónde se llegó) sin tocar el archivo.
+      if (rows[0].tipo === "archivo") {
+        await cliente.query(
+          `INSERT INTO public.examen_respuesta (intento_id, pregunta_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+          [intentoId, preguntaId],
+        );
+        return { ok: true } as const;
+      }
 
       await cliente.query(
         `INSERT INTO public.examen_respuesta (intento_id, pregunta_id, respuesta)

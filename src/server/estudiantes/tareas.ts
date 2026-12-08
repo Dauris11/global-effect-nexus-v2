@@ -59,6 +59,7 @@ export async function tareasDelEstudiante(
         limiteMb: fila.limite_mb ?? 10,
         formatos: (fila.formatos_permitidos ?? ["pdf", "docx"]).map((f) => f.toLowerCase().trim()),
         modoEntrega: esModoEntrega(fila.modo_entrega) ? fila.modo_entrega : "ambos",
+        conPreguntas: fila.con_preguntas ?? false,
         tardiasPermitidas: fila.permite_entregas_tardias ?? true,
         archivoUrl,
         entrega: fila.entrega_id

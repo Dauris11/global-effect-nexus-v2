@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { AlertCircle, FileUp, FileText, MessageSquare, Paperclip, Send, X } from "@/components/ui/icon";
+import { AlertCircle, FileUp, FileText, ListChecks, MessageSquare, Paperclip, Send, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";
@@ -12,7 +12,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@
 import { EditorMarkdown } from "@/components/ui/editor-markdown";
 import { Textarea } from "@/components/ui/textarea";
 import { TextoConFormato } from "@/components/ui/texto-con-formato";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { TareaVista } from "@/lib/clases";
 import { MAXIMO_TEXTO_ENTREGA } from "@/lib/tareas-entrega";
 import { cn } from "@/lib/utils";
@@ -163,7 +163,7 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
           </section>
         )}
 
-        {entregada && tarea.entrega && (
+        {entregada && tarea.entrega && !tarea.conPreguntas && (
           <section className="space-y-1">
             <p className="text-label">{t("panel.yourSubmission")}</p>
             {tarea.entrega.url ? (
@@ -183,14 +183,23 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
           </section>
         )}
 
-        {evaluable && cerradaPorPlazo && !calificada && (
+        {tarea.conPreguntas && (
+          <Button asChild size="lg" className="w-full sm:w-auto">
+            <Link href={`/portal/estudiante/examenes/${tarea.id}`}>
+              <ListChecks aria-hidden />
+              {t("panel.goToExam")}
+            </Link>
+          </Button>
+        )}
+
+        {evaluable && cerradaPorPlazo && !calificada && !tarea.conPreguntas && (
           <p role="status" className="text-body flex items-start gap-2 rounded-control bg-muted p-3">
             <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
             {t("panel.closedLate")}
           </p>
         )}
 
-        {evaluable && !soloLectura && (
+        {evaluable && !soloLectura && !tarea.conPreguntas && (
           <>
             {/* Solo lo que el docente pidió (0187): una tarea escrita no ofrece subir archivo, y al revés. */}
             {tarea.modoEntrega !== "texto" && (

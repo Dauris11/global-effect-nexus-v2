@@ -11,6 +11,7 @@ import { OpcionesEntrega } from "@/components/tareas/opciones-entrega";
 import { EditorMarkdown } from "@/components/ui/editor-markdown";
 import { ClipboardList, FileQuestion, Info } from "@/components/ui/icon";
 import { useToast } from "@/components/app/toaster";
+import { claveDeClase } from "@/lib/clases";
 import { useRouter } from "@/i18n/navigation";
 import type { DatosDeClase } from "@/lib/clase-docente";
 import { MAXIMO_DESCRIPCION_TAREA } from "@/lib/tareas-entrega";
@@ -45,8 +46,10 @@ export function PanelTarea({
   useEffect(() => {
     if (estado.estado === "ok") {
       avisar({ titulo: t("tasks.created") });
-      router.refresh();
       onCambio(false);
+      // Un examen recién creado está vacío: el siguiente paso es armar sus preguntas.
+      if (estado.examenId) router.push(`/portal/profesor/clases/${claveDeClase(datos.origen, datos.id)}/examen/${estado.examenId}`);
+      else router.refresh();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reaccionar solo al cambio de `estado`
   }, [estado]);

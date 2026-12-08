@@ -131,6 +131,8 @@ export type TareaVista = {
   formatos: string[];
   /** Escrita, archivos o las dos (0187). */
   modoEntrega: ModoEntrega;
+  /** Examen con preguntas (0188): se toma en `/portal/estudiante/examenes/[id]`. */
+  conPreguntas: boolean;
   tardiasPermitidas: boolean;
   /** Archivo del docente (material o enunciado), ya firmado si estaba en el bucket. */
   archivoUrl: string | null;

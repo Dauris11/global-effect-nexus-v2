@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, ClipboardCheck, FileText, Paperclip, X } from "@/components/ui/icon";
+import { Check, ClipboardCheck, FileText, ListChecks, Paperclip, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { PersonaConFoto } from "@/components/app/avatar-persona";
@@ -40,9 +40,12 @@ export function ListaEstudiantes({ estudiantes }: { estudiantes: readonly Estudi
 export function ListaPublicaciones({
   publicaciones,
   evaluables,
+  claseClave,
 }: {
   publicaciones: readonly PublicacionDeClase[];
   evaluables: boolean;
+  /** Para el enlace al constructor de un examen. */
+  claseClave?: string;
 }) {
   const t = useTranslations("teacherClasses");
   const lista = publicaciones.filter((p) => (p.tipo === "tarea" || p.tipo === "examen") === evaluables);
@@ -66,6 +69,14 @@ export function ListaPublicaciones({
               </p>
             )}
           </div>
+          {p.tipo === "examen" && claseClave && (
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/portal/profesor/clases/${claseClave}/examen/${p.id}`}>
+                <ListChecks aria-hidden className="size-4" />
+                {t("tasks.examQuestions")}
+              </Link>
+            </Button>
+          )}
           {evaluables && p.sinCalificar > 0 && (
             <>
               <StatusBadge status="pendiente" label={t("tasks.toGrade", { n: p.sinCalificar })} />
