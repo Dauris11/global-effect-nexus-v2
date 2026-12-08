@@ -11396,14 +11396,20 @@
         "no_encontrado": "Esa clase no es tuya o aún no tiene estudiantes en el período.",
         "nombre_vacio": "Escribe un título.",
         "invalido": "Revisa los datos de la tarea.",
-        "error": "No se pudo publicar. Intenta de nuevo."
+        "error": "No se pudo publicar. Intenta de nuevo.",
+        "formato_no_admitido": "Ese archivo no se acepta: usa PDF, imagen (JPG o PNG), Word o ZIP.",
+        "zip_ejecutable": "El ZIP trae programas o rutas no permitidas.",
+        "muy_grande": "El archivo pasa de 10 MB.",
+        "subida": "No se pudo subir el archivo y la tarea no se creó. Intenta de nuevo."
       },
       "createExam": "Crear examen",
       "instructions": "Instrucciones",
       "examInstructions": "Instrucciones del examen",
       "examCloses": "Cierra el",
       "examNext": "Después de crearlo armarás las preguntas, el horario, los intentos y la revisión.",
-      "examQuestions": "Preguntas"
+      "examQuestions": "Preguntas",
+      "attachment": "Archivo de la tarea (opcional)",
+      "attachmentHint": "PDF, imagen, Word o ZIP, hasta 10 MB. El estudiante lo abre desde la tarea."
     },
     "material": {
       "new": "Subir material",

@@ -170,8 +170,10 @@ export const MAXIMO_MATERIAL = 20 * 1024 * 1024;
 export async function subirMaterial(
   ruta: string,
   archivo: File,
+  /** El tipo ya revisado; sin él vale el del navegador (que en un ZIP de Windows llega vacío). */
+  contentType?: string,
 ): Promise<{ ok: true; ruta: string } | { ok: false }> {
-  return subir(DOCUMENTOS, ruta, archivo, false);
+  return subir(DOCUMENTOS, ruta, archivo, false, contentType);
 }
 
 /**

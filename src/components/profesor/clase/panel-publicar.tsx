@@ -111,6 +111,14 @@ export function PanelTarea({
         <Input id="t-vence" name="vence" type="datetime-local" />
       </div>
 
+      {tipo === "tarea" && (
+        <div className="space-y-2">
+          <Label htmlFor="t-adjunto">{t("tasks.attachment")}</Label>
+          <Input id="t-adjunto" name="adjunto" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx,.zip" />
+          <p className="text-meta">{t("tasks.attachmentHint")}</p>
+        </div>
+      )}
+
       {tipo === "tarea" ? (
         <OpcionesEntrega />
       ) : (
