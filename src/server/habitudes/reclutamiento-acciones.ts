@@ -25,8 +25,8 @@ function revalidarReclutamiento(id?: string) {
 
 /**
  * El profesor de Habitudes registra o completa, desde el formulario guiado, la ficha que
- * recolectó en su visita: es el futuro expediente. Queda en `reclutado` para el primer filtro
- * del Director de Habitudes. La validación y la escritura viven en `reclutamiento-nucleo.ts`;
+ * recolectó en su visita: es el futuro expediente. Queda en `reclutado` para el primer filtro,
+ * que es de Administración (dic 2026: el Director de Habitudes supervisa, no decide quién entra). La validación y la escritura viven en `reclutamiento-nucleo.ts`;
  * aquí van la sesión, el aviso al director, la auditoría y la caché.
  */
 export async function guardarReclutadoHabitudesAction(
@@ -47,21 +47,22 @@ export async function guardarReclutadoHabitudesAction(
 
   try {
     if (r.esNuevo) {
-      const directores = await consultar<{ id: string }>(
+      const admins = await consultar<{ id: string }>(
         `SELECT u.id
            FROM public.usuario u
            JOIN public.rol r ON r.id = u.rol_id
-          WHERE u.activo AND r.nombre = 'dir_habitudes' AND u.id <> $1`,
+          WHERE u.activo AND r.nombre = 'admin' AND u.id <> $1`,
         [usuario.id],
       );
 
-      for (const d of directores) {
+      // Va al expediente y no a la ficha de Habitudes: Administración no tiene `expedientes.postular`.
+      for (const a of admins) {
         await notificarUsuario({
-          usuarioId: d.id,
+          usuarioId: a.id,
           titulo: `Nuevo reclutado para primer filtro: ${r.nombre}`,
           mensaje: `${usuario.nombre} recolectó su ficha de vida, familia y economía.`,
           tipo: "solicitud",
-          enlace: `${RUTA}/${r.id}`,
+          enlace: `/estudiantes/expedientes/${r.id}`,
         });
       }
     }
@@ -84,8 +85,9 @@ export async function guardarReclutadoHabitudesAction(
 }
 
 /**
- * Primer filtro del Director de Habitudes (`habitudes.supervisar`):
- * - `aprobar`: pasa de `reclutado` a `postulado` y notifica a Administración.
+ * Primer filtro, de Administración (`expedientes.escribir`; el Director de Habitudes no lo tiene,
+ * aunque sí `habitudes.supervisar`, y por eso esa ya no es la puerta):
+ * - `aprobar`: pasa de `reclutado` a `postulado`, listo para la validación hacia la Academia.
  * - `rechazar`: pasa de `reclutado` a `retirado` con motivo obligatorio y notifica
  *   al profesor reclutador.
  */
@@ -93,7 +95,7 @@ export async function filtrarCandidatoHabitudesAction(
   _prev: EstadoReclutamiento,
   datos: FormData,
 ): Promise<EstadoReclutamiento> {
-  const usuario = await requerirPermiso("habitudes.supervisar");
+  const usuario = await requerirPermiso("expedientes.escribir");
   const id = String(datos.get("estudiante_id") ?? "").trim();
   const decision = String(datos.get("decision") ?? "").trim();
   const motivo = String(datos.get("motivo") ?? "").trim().slice(0, 500);
@@ -129,7 +131,7 @@ export async function filtrarCandidatoHabitudesAction(
       await c.query(
         `INSERT INTO public.estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
          VALUES ($1, 'reclutado'::estado_estudiante, $2::estado_estudiante, $3, $4, $5::date)`,
-        [id, nuevoEstado, usuario.id, motivo || "Aprobado en primer filtro de Habitudes", claveDia()],
+        [id, nuevoEstado, usuario.id, motivo || "Aprobado en primer filtro de Administración", claveDia()],
       );
 
       return actual;
@@ -137,22 +139,16 @@ export async function filtrarCandidatoHabitudesAction(
 
     if (meta === "no_encontrado" || meta === "invalido") return { estado: meta };
 
-    if (decision === "aprobar") {
-      const admins = await consultar<{ id: string }>(
-        `SELECT u.id FROM public.usuario u JOIN public.rol r ON r.id = u.rol_id
-          WHERE u.activo AND r.nombre IN ('admin', 'owner')`,
-      );
-
-      for (const a of admins) {
-        await notificarUsuario({
-          usuarioId: a.id,
-          titulo: `Postulado listo para validación: ${meta.nombre}`,
-          mensaje: `${usuario.nombre} aprobó el primer filtro de Habitudes.`,
-          tipo: "solicitud",
-          enlace: `/estudiantes/expedientes/${id}`,
-        });
-      }
-    } else if (meta.reclutado_por) {
+    // Quien decide ya es Administración: el aviso va al profesor que lo reclutó, en los dos sentidos.
+    if (decision === "aprobar" && meta.reclutado_por) {
+      await notificarUsuario({
+        usuarioId: meta.reclutado_por,
+        titulo: `Candidato aprobado en primer filtro: ${meta.nombre}`,
+        mensaje: `${usuario.nombre} lo pasó a entrevista.`,
+        tipo: "solicitud",
+        enlace: `${RUTA}/${id}`,
+      });
+    } else if (decision === "rechazar" && meta.reclutado_por) {
       await notificarUsuario({
         usuarioId: meta.reclutado_por,
         titulo: `Candidato devuelto en primer filtro: ${meta.nombre}`,

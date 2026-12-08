@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
   Circle,
+  Filter,
   GraduationCap,
   Loader2,
   ShieldCheck,
@@ -36,6 +37,7 @@ import {
   type EstadoPipelineAdmin,
 } from "@/server/expedientes/acciones";
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
+import { filtrarCandidatoHabitudesAction } from "@/server/habitudes/reclutamiento-acciones";
 import type { ArbolCatalogo } from "@/server/universidades/consultas";
 
 export type AcademiaOpcion = {
@@ -49,7 +51,7 @@ export type AcademiaOpcion = {
  * Barra guiada del embudo de ingreso en `/estudiantes/expedientes/[id]` cuando el estudiante
  * todavía está en reclutamiento (`reclutado`, `postulado` o `academia_liderazgo`):
  *  1. Reclutamiento (Habitudes)
- *  2. Primer filtro (Director de Habitudes)
+ *  2. Primer filtro (Administración; hasta dic 2026 lo hacía el Director de Habitudes)
  *  3. Validación administrativa → Academia de Liderazgo
  *  4. Pase de Academia → Becado activo con universidad y carrera
  */
@@ -89,6 +91,26 @@ export function FlujoPipelineBeca({
   const idioma = useLocale() === "en" ? "en" : "es";
 
   const [modalValidar, setModalValidar] = useState(false);
+  const [filtrando, iniciarFiltro] = useTransition();
+  const [errorFiltro, setErrorFiltro] = useState<string | null>(null);
+
+  // Primer filtro: reclutado → postulado. Es la misma acción de la ficha de Habitudes, para que
+  // Administración no tenga que salir del expediente (no tiene `expedientes.postular`).
+  const aprobarFiltro = () =>
+    iniciarFiltro(async () => {
+      const fd = new FormData();
+
+      fd.set("estudiante_id", expediente.id);
+      fd.set("decision", "aprobar");
+      const r = await filtrarCandidatoHabitudesAction({ estado: "inicial" }, fd);
+
+      if (r.estado === "ok") {
+        setErrorFiltro(null);
+        router.refresh();
+      } else {
+        setErrorFiltro(r.estado === "no_encontrado" || r.estado === "invalido" ? r.estado : "error");
+      }
+    });
   const [modalActivar, setModalActivar] = useState(false);
   const [modalRechazar, setModalRechazar] = useState<"validar" | "academia" | null>(null);
   const [motivoRechazo, setMotivoRechazo] = useState("");
@@ -212,10 +234,17 @@ export function FlujoPipelineBeca({
 
           {puedeEditar && (expediente.estado === "postulado" || expediente.estado === "reclutado") && (
             <div className="flex flex-wrap gap-2">
-              <Button type="button" size="sm" onClick={() => setModalValidar(true)} className="gap-1.5">
-                <ArrowRight className="size-4" aria-hidden />
-                {t("adminValidateBtn")}
-              </Button>
+              {expediente.estado === "reclutado" ? (
+                <Button type="button" size="sm" onClick={aprobarFiltro} disabled={filtrando} className="gap-1.5">
+                  {filtrando ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Filter className="size-4" aria-hidden />}
+                  {t("filterApproveBtn")}
+                </Button>
+              ) : (
+                <Button type="button" size="sm" onClick={() => setModalValidar(true)} className="gap-1.5">
+                  <ArrowRight className="size-4" aria-hidden />
+                  {t("adminValidateBtn")}
+                </Button>
+              )}
               <Button
                 type="button"
                 size="sm"
@@ -254,6 +283,13 @@ export function FlujoPipelineBeca({
             </div>
           )}
         </div>
+
+        {errorFiltro && (
+          <p role="alert" className={ALERTA_RIESGO.contenedor}>
+            <AlertCircle className={ALERTA_RIESGO.icono} />
+            <span className={ALERTA_RIESGO.texto}>{t(`errors.${errorFiltro}`)}</span>
+          </p>
+        )}
 
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {pasos.map((p) => (

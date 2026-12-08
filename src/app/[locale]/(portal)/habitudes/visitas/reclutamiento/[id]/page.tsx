@@ -15,6 +15,7 @@ import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { completitud, ETIQUETA_CAMPO } from "@/lib/reclutamiento";
 import { candidatoReclutamiento } from "@/server/habitudes/reclutamiento";
 
@@ -35,7 +36,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function PaginaFichaReclutado({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
 
-  await requerirPermiso("expedientes.postular");
+  const usuario = await requerirPermiso("expedientes.postular");
+  // El primer filtro es de Administración: el Director de Habitudes ve la ficha, pero no decide.
+  const decide = usuarioTienePermiso(usuario, "expedientes.escribir");
   const [t, { candidato: c, esDirector }, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     candidatoReclutamiento(id),
@@ -122,7 +125,7 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
         </div>
       )}
 
-      {esDirector && c.estado === "reclutado" && (
+      {decide && c.estado === "reclutado" && (
         <NextIntlClientProvider messages={mensajes}>
           <DecisionReclutado id={c.id} nombre={c.nombre} />
         </NextIntlClientProvider>

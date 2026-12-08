@@ -14,6 +14,7 @@ export const MODULO_DE_TIPO: Record<TipoPrioridad, string> = {
   tarea_semana: "tareas",
   proyecto_atrasado: "proyectos",
   alta_expediente_por_revisar: "expedientes",
+  reclutado_por_filtrar: "expedientes",
   expediente_incompleto: "expedientes",
   estudiante_en_riesgo_nuevo: "expedientes",
   becado_sin_patrocinador: "expedientes",

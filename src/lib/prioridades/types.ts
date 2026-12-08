@@ -21,6 +21,7 @@ export const TIPOS_PRIORIDAD = [
   "proyecto_atrasado",
   // expedientes
   "alta_expediente_por_revisar",
+  "reclutado_por_filtrar",
   "expediente_incompleto",
   "estudiante_en_riesgo_nuevo",
   "becado_sin_patrocinador",

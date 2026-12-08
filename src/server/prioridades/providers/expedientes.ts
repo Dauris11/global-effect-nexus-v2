@@ -8,9 +8,16 @@ import type { ItemCrudo, Proveedor } from "../tipos";
  */
 export const proveedorExpedientes: Proveedor = {
   nombre: "expedientes",
-  tipos: ["expediente_incompleto", "becado_sin_patrocinador"],
+  tipos: ["reclutado_por_filtrar", "expediente_incompleto", "becado_sin_patrocinador"],
   async getItems() {
-    const [incompletos, sinPatrocinador] = await Promise.all([
+    const [porFiltrar, incompletos, sinPatrocinador] = await Promise.all([
+      consultar<{ id: string; nombre: string; creado: string; liceo: string | null }>(
+        `SELECT id, nombre, created_at::text AS creado, centro_educativo AS liceo
+           FROM estudiante
+          WHERE estado = 'reclutado'
+          ORDER BY created_at
+          LIMIT 50`,
+      ),
       consultar<{ id: string; nombre: string; creado: string; falta: string }>(
         `SELECT id, nombre, created_at::text AS creado,
                 concat_ws(', ',
@@ -33,6 +40,17 @@ export const proveedorExpedientes: Proveedor = {
     ]);
 
     return [
+      ...porFiltrar.map((f): ItemCrudo => ({
+        id: `reclutado_por_filtrar:${f.id}`,
+        tipo: "reclutado_por_filtrar",
+        titulo: `Primer filtro de ${f.nombre}`,
+        contexto: f.liceo ? `Reclutado en ${f.liceo}` : "Reclutado por Habitudes",
+        modulo: "expedientes",
+        href: `/estudiantes/expedientes/${f.id}`,
+        creadoEn: new Date(f.creado),
+        entidad: { tipo: "estudiante", id: f.id },
+        accion: { label: "Revisar", kind: "link" },
+      })),
       ...incompletos.map((f): ItemCrudo => ({
         id: `expediente_incompleto:${f.id}`,
         tipo: "expediente_incompleto",

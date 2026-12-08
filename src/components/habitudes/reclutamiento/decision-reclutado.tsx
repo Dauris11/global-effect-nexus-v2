@@ -23,7 +23,7 @@ export function BotonImprimir() {
 }
 
 /**
- * Primer filtro del director (`habitudes.supervisar`, lo vuelve a exigir la acción):
+ * Primer filtro, de Administración (`expedientes.escribir`, lo vuelve a exigir la acción):
  * «Pasa a entrevista» lleva la ficha a `postulado`; «Rechazar» la retira con motivo obligatorio.
  */
 export function DecisionReclutado({ id, nombre }: { id: string; nombre: string }) {

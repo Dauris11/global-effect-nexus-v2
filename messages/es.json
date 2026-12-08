@@ -2355,7 +2355,7 @@
       "title": "Ruta de ingreso del becado",
       "step1": "1. Reclutamiento (Habitudes)",
       "step1Sub": "Vida, familia, economía y liceo",
-      "step2": "2. Primer filtro (Dir. Habitudes)",
+      "step2": "2. Primer filtro (Administración)",
       "step2Sub": "Revisión hacia Postulado",
       "step3": "3. Validación y Academia (Admin)",
       "step3Sub": "Academia de Liderazgo",
@@ -2401,7 +2401,8 @@
         "motivo_requerido": "Debes escribir un motivo para retirar al candidato.",
         "faltan_datos_universidad": "Para activar como becado debes elegir universidad, carrera, pénsum y escribir la matrícula.",
         "error": "No se pudo completar el cambio de etapa."
-      }
+      },
+      "filterApproveBtn": "Aprobar primer filtro → Postulado"
     }
   },
   "academic": {
@@ -9623,7 +9624,7 @@
     "recruitment": {
       "title": "Reclutamiento",
       "subtitleTeacher": "Las fichas de los estudiantes que reclutaste en tus visitas. Son su futuro expediente.",
-      "subtitleDirector": "Primer filtro: revisa cada ficha y decide quién pasa a entrevista.",
+      "subtitleDirector": "Las fichas de los estudiantes reclutados. Administración decide quién pasa a entrevista.",
       "newBtn": "Reclutar estudiante",
       "editBtn": "Editar ficha",
       "viewBtn": "Ver ficha",
@@ -11545,7 +11546,8 @@
       "visita_semana": "Visitas de la semana",
       "evidencia_faltante": "Subir evidencias faltantes",
       "viaje_del_turno": "Viaje del turno",
-      "activar_dos_pasos": "Activar la verificación en dos pasos"
+      "activar_dos_pasos": "Activar la verificación en dos pasos",
+      "reclutado_por_filtrar": "Reclutados esperando el primer filtro"
     },
     "whatTheyHandle": {
       "title": "Qué atiende",

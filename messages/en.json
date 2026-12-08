@@ -2355,7 +2355,7 @@
       "title": "Scholarship admission pipeline",
       "step1": "1. Recruitment (Habitudes)",
       "step1Sub": "Life, family, economics & school",
-      "step2": "2. First filter (Habitudes Dir.)",
+      "step2": "2. First filter (Administration)",
       "step2Sub": "Screening to Nominated",
       "step3": "3. Validation & Academy (Admin)",
       "step3Sub": "Leadership Academy",
@@ -2401,7 +2401,8 @@
         "motivo_requerido": "You must provide a reason to withdraw the candidate.",
         "faltan_datos_universidad": "To activate as scholar you must choose university, degree, study plan and enter student ID.",
         "error": "Could not complete stage transition."
-      }
+      },
+      "filterApproveBtn": "Approve first filter → Applicant"
     }
   },
   "academic": {
@@ -9623,7 +9624,7 @@
     "recruitment": {
       "title": "Recruitment",
       "subtitleTeacher": "The files of the students you recruited on your visits. They are their future record.",
-      "subtitleDirector": "First screening: review each file and decide who moves on to the interview.",
+      "subtitleDirector": "Files of the recruited students. Administration decides who moves on to the interview.",
       "newBtn": "Recruit student",
       "editBtn": "Edit file",
       "viewBtn": "View file",
@@ -11545,7 +11546,8 @@
       "visita_semana": "This week's visits",
       "evidencia_faltante": "Upload missing evidence",
       "viaje_del_turno": "Shift trip",
-      "activar_dos_pasos": "Turn on two-step verification"
+      "activar_dos_pasos": "Turn on two-step verification",
+      "reclutado_por_filtrar": "Recruits waiting for the first filter"
     },
     "whatTheyHandle": {
       "title": "What they handle",
