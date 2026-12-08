@@ -65,11 +65,21 @@ export function esOscuro(tema: Tema): boolean {
   return tema === "oscuro" || (tema === "sistema" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 }
 
+/**
+ * La portada y las páginas legales son la cara pública de la Fundación: siempre claras, como su diseño
+ * (dic 2026, pedido del usuario: el modo oscuro del portal «se pasaba» a la landing). El tema elegido vale
+ * dentro del portal. Español sin prefijo e inglés con `/en` (`localePrefix: "as-needed"`).
+ */
+export const PATRON_PUBLICA = "^(/en)?(/|/cookies|/privacidad|/terminos)?/?$";
+
+export function esPaginaPublica(ruta: string): boolean {
+  return new RegExp(PATRON_PUBLICA).test(ruta);
+}
+
 /** Pinta la apariencia en `<html>`, donde la leen `.dark` y `data-acento`. */
 export function aplicarApariencia({ tema, acento }: Apariencia) {
   const raiz = document.documentElement;
-  // La portada pública también respeta el tema: tiene su propio diseño oscuro y ya no se fuerza clara.
-  raiz.classList.toggle("dark", esOscuro(tema));
+  raiz.classList.toggle("dark", !esPaginaPublica(window.location.pathname) && esOscuro(tema));
   raiz.dataset.acento = acento;
 }
 
@@ -80,4 +90,4 @@ export function aplicarApariencia({ tema, acento }: Apariencia) {
  */
 export const SCRIPT_APARIENCIA = `(function(){try{var a=JSON.parse(localStorage.getItem(${JSON.stringify(
   CLAVE_APARIENCIA,
-)})||"{}");var r=document.documentElement;var t=a.tema==="claro"||a.tema==="oscuro"?a.tema:"sistema";r.classList.toggle("dark",(t==="oscuro"||(t==="sistema"&&matchMedia("(prefers-color-scheme: dark)").matches)));r.dataset.acento=a.acento==="negro"?"negro":"azul"}catch(e){}})()`;
+)})||"{}");var r=document.documentElement;var t=a.tema==="claro"||a.tema==="oscuro"?a.tema:"sistema";var p=new RegExp(${JSON.stringify(PATRON_PUBLICA)}).test(location.pathname);r.classList.toggle("dark",!p&&(t==="oscuro"||(t==="sistema"&&matchMedia("(prefers-color-scheme: dark)").matches)));r.dataset.acento=a.acento==="negro"?"negro":"azul"}catch(e){}})()`;
