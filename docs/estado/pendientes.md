@@ -5,6 +5,27 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Móvil y tablet como app (8 dic 2026, revisado en producción a 390 px)
+
+- [x] `/estudiantes/expedientes` no cargaba («This page couldn't load»): `indice_efectivo()` es NUMERIC y `pg`
+      lo entrega como texto, así que `.toFixed` reventaba. Ahora `::float8` en `listaExpedientes`.
+- [x] `Sheet`: en el teléfono es hoja inferior (92 dvh, asa que se arrastra para cerrar, zona segura); desde `sm`
+      sigue siendo panel a la derecha. Vale para la vista rápida, `SidePanelForm` y los 24 paneles.
+- [x] Vista rápida: esqueleto con su forma (antes «Cargando…» y el contenido empujaba todo), precarga al apoyar el
+      dedo (`pointerdown` táctil) y acciones en rejilla de 2 en el teléfono. La ficha del candidato en un «Alta de
+      expediente» reserva su hueco (aparecía a los 1–2 s y movía «Aprobar»).
+- [x] Solicitudes: tarjetas en < md con acciones de 44 px; la tabla queda desde md.
+- [x] Desbordes horizontales: chips de `FilterBar` (`-mx-6` dentro de `px-4`), tablas `sr-only` de las gráficas
+      (Contabilidad) y acciones de las clases de 360. Red de seguridad: `overflow-x-clip` en la columna del armazón.
+- [x] Elly: el botón ya no queda encima de hojas y diálogos (z-40), respeta la zona segura y en el teléfono el
+      chat es hoja a pantalla completa (bloquea el fondo, Escape cierra).
+- [x] Táctil global: sin resaltado azul al tocar, `touch-action: manipulation`, respuesta al pulsar en
+      `pointer: coarse` y sin selección de texto en navegación y botones.
+- [x] Tablet: la lateral arranca en iconos entre 768 y 1023 px; el manifiesto ya no bloquea la orientación.
+- [ ] Barrido pantalla por pantalla con sesión de cada rol (estudiante, docente, chofer, Habitudes) a 390 y 820 px.
+- [ ] La vista rápida tarda 1–2 s por viaje (server action + `requerirUsuario` con segundo paso): medir y, si
+      hace falta, una ruta de lectura con caché corta.
+
 ## Revisión UI/UX en producción (8 dic 2026)
 
 Orden de trabajo: 1) cifras que no cuadran · 2) búsqueda global y «Nueva solicitud» de Inicio · 3) rechazo con

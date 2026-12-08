@@ -113,6 +113,20 @@ export function WidgetFlotanteIA({
     return () => window.removeEventListener("scroll", alMover);
   }, []);
   const escondido = apartado && !abierto;
+  // En el teléfono el chat es una hoja a pantalla completa: la página de debajo no debe desplazarse con el dedo
+  // mientras se escribe, y Escape (teclado de tablet) lo cierra como cualquier otra hoja.
+  useEffect(() => {
+    if (!abierto) return;
+    const alTeclear = (e: KeyboardEvent) => e.key === "Escape" && setAbierto(false);
+    window.addEventListener("keydown", alTeclear);
+    const movil = window.matchMedia("(max-width: 767px)").matches;
+    const previo = document.body.style.overflow;
+    if (movil) document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", alTeclear);
+      document.body.style.overflow = previo;
+    };
+  }, [abierto]);
   const [modo, setModo] = useState<ModoAgente>("consultas");
   const [conversacionId, setConversacionId] = useState<string | null>(null);
   const [conversaciones, setConversaciones] = useState<ResumenConversacion[]>([]);
@@ -600,7 +614,7 @@ export function WidgetFlotanteIA({
         }
         whileHover={reducido ? undefined : { scale: 1.06 }}
         whileTap={reducido ? undefined : { scale: 0.94 }}
-        className={cn("border-linea bg-card shadow-elevada focus-visible:ring-ring fixed right-4 bottom-20 z-50 flex size-14 items-center justify-center rounded-full border outline-none focus-visible:ring-2 md:right-6 md:bottom-6", escondido && "pointer-events-none")}
+        className={cn("border-linea bg-card shadow-elevada focus-visible:ring-ring fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex size-14 items-center justify-center rounded-full border outline-none focus-visible:ring-2 md:right-6 md:bottom-6", (escondido || abierto) && "pointer-events-none", abierto && "max-md:hidden")}
       >
         <AnimatePresence mode="wait" initial={false}>
           {abierto ? (
@@ -643,7 +657,7 @@ export function WidgetFlotanteIA({
             exit={reducido ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
             transition={transicionPanel}
             style={{ transformOrigin: "bottom right" }}
-            className="border-linea bg-background shadow-elevada fixed right-4 bottom-36 z-50 flex h-[600px] max-h-[calc(100dvh-10rem)] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-hoja border sm:w-[420px] md:right-6 md:bottom-24 md:max-h-[calc(100dvh-8rem)]"
+            className="border-linea bg-background shadow-elevada fixed inset-x-0 bottom-0 z-[60] flex h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] w-full flex-col overflow-hidden rounded-t-hoja border pb-[env(safe-area-inset-bottom)] md:inset-x-auto md:right-6 md:bottom-24 md:h-[600px] md:max-h-[calc(100dvh-8rem)] md:w-[420px] md:rounded-hoja md:pb-0"
           >
             <div className="border-linea flex items-center gap-3 border-b px-4 py-3">
               {enModoAccion ? (

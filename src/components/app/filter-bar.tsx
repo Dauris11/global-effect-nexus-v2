@@ -236,7 +236,7 @@ export function FilterBar({
         <div role="group" // En el móvil, una línea que se desliza con el borde difuminado. En escritorio se
           // parten en dos filas: con el difuminado, «Suspendido» o «Aprobada» quedaban cortados y nadie
           // los encontraba (revisión de UX, dic 2026); una fila más de alto es el precio menor.
-          className="sin-barra -mx-6 flex flex-nowrap gap-2 overflow-x-auto px-6 pr-10 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pr-0 md:[mask-image:none]">
+          className="sin-barra -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pr-10 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pr-0 md:[mask-image:none]">
           {[...(porDefecto === undefined ? [{ value: "", label: t("filterBar.all"), count: totalChips, param: undefined as string | undefined, status: undefined as string | undefined }] : []), ...chips].map((c) => {
             const esteActivo =
               c.value === ""

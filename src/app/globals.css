@@ -592,6 +592,47 @@
     line-height: 1.55;
   }
 
+  /* Comportamiento de app en pantallas táctiles (dic 2026). Sin el recuadro azul que pinta el navegador al
+     tocar, sin la espera de doble toque en lo que se pulsa, y sin que iOS agrande la letra al girar. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  a,
+  button,
+  label,
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"] {
+    touch-action: manipulation;
+  }
+
+  /* Al tocar, respuesta inmediata: en el teléfono no hay hover, así que sin esto un toque no se «siente». */
+  @media (pointer: coarse) {
+    a:active,
+    button:not(:disabled):active,
+    [role="button"]:active,
+    [role="tab"]:active,
+    [role="menuitem"]:active {
+      opacity: 0.72;
+      transition: opacity 0ms;
+    }
+
+    /* La interfaz no se selecciona como texto al mantener pulsado (sí los campos y el contenido). */
+    nav,
+    button,
+    [role="tab"],
+    [role="menuitem"] {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+  }
+
   /* Un solo trazo para todos los iconos (ronda 4): la propiedad CSS gana al atributo
      `stroke-width="2"` que pone lucide, así vale también en lo que no pasa por `<Icon>`. */
   svg.lucide {

@@ -158,7 +158,7 @@ export async function listaExpedientes({
             e.grupo::int AS grupo,
             e.foto_url,
             e.usuario_id IS NOT NULL AS con_cuenta,
-            indice_efectivo(e.id) AS indice,
+            indice_efectivo(e.id)::float8 AS indice,
             coalesce(h.evaluaciones, 0) AS evaluaciones,
             e.promedio_secundaria::float8 AS promedio_secundaria
        ${DESDE_EXPEDIENTES}

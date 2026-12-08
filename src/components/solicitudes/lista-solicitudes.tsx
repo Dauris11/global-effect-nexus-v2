@@ -5,6 +5,7 @@ import { Check, ShieldCheck, X } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { EntityLink } from "@/components/acciones/entity-link";
+import { useVistaRapida } from "@/components/acciones/vista-rapida";
 import { AvatarPersona, PersonaConFoto } from "@/components/app/avatar-persona";
 import { CeldaAcciones } from "@/components/app/celda-acciones";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -53,6 +54,7 @@ export function ListaSolicitudes({
   const tl = useTranslations("listas");
   const tEnt = useTranslations("entidades");
   const locale = useLocale() as Locale;
+  const vistaRapida = useVistaRapida();
   const [abiertaId, setAbiertaId] = useState<string | null>(null);
   const [confirmando, setConfirmando] = useState<{ id: string; accion: AccionSolicitud } | null>(null);
 
@@ -74,7 +76,78 @@ export function ListaSolicitudes({
 
   return (
     <>
-      <div className="overflow-x-auto rounded-card border border-linea bg-card shadow-card">
+      {/* Teléfono: tarjetas que se tocan como en una app (docs/09: tabla en ≥ md, tarjetas en < md). La tabla de
+          1080 px con columna fija dejaba el título en dos palabras y los botones encima del texto. */}
+      <ul className="space-y-2 md:hidden">
+        {filas.map((fila) => {
+          const { positiva, puedeRechazar } = accionesEnFila(fila.acciones);
+          const monto = formatoMontoFila(fila);
+
+          return (
+            <li
+              key={fila.id}
+              className={`rounded-card border border-linea bg-card shadow-card ${fila.id === resaltarId ? "animate-resaltar" : ""}`}
+            >
+              <button
+                type="button"
+                // Un alta abre con la ficha del candidato: se pide al apoyar el dedo para que el panel abra con ella.
+                onPointerDown={() => {
+                  if (fila.tipo === "alta_expediente" && fila.estudiante_id) void vistaRapida?.cargar("estudiante", fila.estudiante_id);
+                }}
+                onClick={() => setAbiertaId(fila.id)}
+                aria-label={`${l("view")}: ${fila.titulo}`}
+                className="flex w-full min-w-0 items-start gap-3 rounded-card p-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring active:bg-muted"
+              >
+                <AvatarPersona nombre={persona(fila)} url={fotoDePersona(fila)} />
+                <span className="min-w-0 flex-1 space-y-1.5">
+                  <span className="line-clamp-2 text-sm font-semibold text-tinta">{fila.titulo}</span>
+                  <span className="text-meta block truncate">
+                    #{fila.folio} · {t(`type.${fila.tipo}` as never)}
+                    {mostrarSolicitante && fila.solicitante ? ` · ${fila.solicitante}` : ""}
+                  </span>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <StatusBadge status={fila.estado} />
+                    {fila.requiere_direccion && (
+                      <ShieldCheck aria-label={t("needsDirection")} className="size-4 text-tinta-3" />
+                    )}
+                    {monto && <span className="text-sm font-medium tabular-nums text-tinta">{monto}</span>}
+                    <span className="text-meta">{fecha(fila)}</span>
+                  </span>
+                </span>
+              </button>
+              {(positiva || puedeRechazar) && (
+                <div className="flex gap-2 border-t border-linea px-3 py-2">
+                  {positiva && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="h-11 flex-1"
+                      onClick={() => setConfirmando({ id: fila.id, accion: positiva })}
+                    >
+                      <Check />
+                      {t(`step.action.${positiva}` as never)}
+                    </Button>
+                  )}
+                  {puedeRechazar && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="h-11 text-(--btn-danger-fg)"
+                      aria-label={`${t("step.action.rechazar")} · ${fila.titulo}`}
+                      onClick={() => setConfirmando({ id: fila.id, accion: "rechazar" })}
+                    >
+                      <X />
+                      {t("step.action.rechazar")}
+                    </Button>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-card border border-linea bg-card shadow-card md:block">
         {/* Misma tabla en todos los anchos: en el móvil el contenedor desplaza en horizontal y la
             columna Solicitud (izquierda) y las acciones (derecha) quedan fijas. `table-fixed` +
             `colgroup` dan anchos definidos y la columna Solicitud, sin ancho, absorbe el sobrante,
@@ -197,7 +270,7 @@ export function ListaSolicitudes({
         <SheetContent>
           {abierta && (
             <>
-              <div className="space-y-2 border-b border-linea px-6 py-5 pr-14">
+              <div className="space-y-2 border-b border-linea px-4 py-5 pr-14 sm:px-6">
                 <SheetTitle className="text-section">{abierta.titulo}</SheetTitle>
                 <SheetDescription className="text-meta">
                   #{abierta.folio} · {t(`type.${abierta.tipo}` as never)}
@@ -234,7 +307,7 @@ export function ListaSolicitudes({
                   )}
                 </div>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
                 {/* Antes de decidir un alta: quién es el candidato y qué le pasa al aprobar. */}
                 {abierta.tipo === "alta_expediente" && abierta.estudiante_id && (ESTADOS_ABIERTOS as readonly string[]).includes(abierta.estado) && (
                   <div className="mb-5">

@@ -7,6 +7,7 @@ import { useVistaRapida } from "@/components/acciones/vista-rapida";
 import { AvatarPersona } from "@/components/app/avatar-persona";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Info } from "@/components/ui/icon";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { VistaRapida } from "@/server/vista-rapida/acciones";
 
 /** Los estados desde los que aprobar el alta mueve al candidato (los mismos que el UPDATE de `avanzarSolicitud`). */
@@ -22,7 +23,8 @@ export function EfectoAltaExpediente({ estudianteId }: { estudianteId: string })
   const t = useTranslations("requests.altaEfecto");
   const tDato = useTranslations("entidades.dato");
   const contexto = useVistaRapida();
-  const [vista, setVista] = useState<VistaRapida | null>(null);
+  // `undefined` = llegando (se reserva el hueco con su forma); `null` = sin acceso (no se pinta nada).
+  const [vista, setVista] = useState<VistaRapida | null | undefined>(contexto ? undefined : null);
 
   useEffect(() => {
     let vivo = true;
@@ -34,6 +36,26 @@ export function EfectoAltaExpediente({ estudianteId }: { estudianteId: string })
     };
   }, [contexto, estudianteId]);
 
+  if (vista === undefined) {
+    // Antes devolvía `null` y la tarjeta aparecía a los 1–2 s empujando el comentario y los botones: en el
+    // teléfono el dedo ya iba hacia «Aprobar» y acababa en otro sitio.
+    return (
+      <section aria-hidden className="space-y-3 rounded-card border border-linea p-4">
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-9 rounded-full" />
+          <div className="flex-1 space-y-1.5">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-5 w-20 rounded-full" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-x-4">
+          <Skeleton className="h-8" />
+          <Skeleton className="h-8" />
+        </div>
+        <Skeleton className="h-14 w-full" />
+      </section>
+    );
+  }
   if (!vista) return null;
 
   const estado = String(vista.contexto.estado ?? "");

@@ -8,7 +8,8 @@ import { AZUL, BLANCO } from "@/lib/paleta";
  * Configura la plataforma para abrirse como aplicación nativa en dispositivos
  * móviles (iOS / Android) al agregarse a la pantalla de inicio:
  * - Modo `standalone` sin barra de navegación del navegador ni controles superfluos.
- * - Orientación adaptativa portrait-primary.
+ * - Sin orientación fija: en el teléfono se usa en vertical, pero una tablet instalada tiene que poder girar
+ *   (con `portrait-primary` quedaba bloqueada en vertical, dic 2026).
  * - Atajos rápidos (Shortcuts) para escáner QR de inventario y tareas de hoy.
  *
  * `start_url` va DIRECTO a `/inicio` (español sin prefijo, `localePrefix: "as-needed"`). Antes era
@@ -27,7 +28,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: BLANCO,
     theme_color: AZUL,
-    orientation: "portrait-primary",
+    orientation: "any",
     // El logo a color sobre blanco. Antes apuntaban a archivos que no existían y el icono
     // de «agregar a la pantalla de inicio» salía en blanco; el `icon.png` de entonces era
     // el logo blanco sobre transparente (invisible sobre un fondo claro).

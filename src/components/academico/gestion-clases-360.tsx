@@ -265,11 +265,14 @@ export function GestionClases360({
                       </Badge>
                     )}
 
-                    <div className="flex shrink-0 items-center gap-1">
+                    {/* Teléfono: barra de cuatro acciones a todo el ancho (icono sobre texto, toques de 44 px), como la
+                        barra de acciones de una app; antes era una fila de 480 px que se salía de la pantalla. */}
+                    <div className="grid w-full grid-cols-4 gap-1 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
+                        className={ACCION_CLASE}
                         aria-expanded={abierto === clase.id}
                         onClick={() => setAbierto(abierto === clase.id ? null : clase.id)}
                       >
@@ -281,6 +284,7 @@ export function GestionClases360({
                         type="button"
                         variant="ghost"
                         size="sm"
+                        className={ACCION_CLASE}
                         aria-expanded={publicacionesEn === clase.id}
                         onClick={() =>
                           setPublicacionesEn(
@@ -296,6 +300,7 @@ export function GestionClases360({
                         type="button"
                         variant="ghost"
                         size="sm"
+                        className={ACCION_CLASE}
                         aria-expanded={asistenciaEn === clase.id}
                         onClick={() =>
                           setAsistenciaEn(asistenciaEn === clase.id ? null : clase.id)
@@ -309,6 +314,7 @@ export function GestionClases360({
                         type="button"
                         variant="ghost"
                         size="icon"
+                        className={ACCION_CLASE}
                         title={t("newTask")}
                         aria-label={t("newTask")}
                         aria-expanded={tareaEn === clase.id}
@@ -738,3 +744,7 @@ function ListaAsignacionesClase360({
     </div>
   );
 }
+
+/** Botón de la barra de acciones de una clase: apilado y táctil en el teléfono, en línea desde sm. */
+const ACCION_CLASE =
+  "h-auto min-h-11 w-full min-w-0 flex-col gap-1 px-1 py-1.5 text-[11px] leading-tight whitespace-normal sm:h-8 sm:min-h-0 sm:w-auto sm:flex-row sm:gap-2 sm:px-3 sm:text-sm sm:whitespace-nowrap";

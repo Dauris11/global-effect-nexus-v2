@@ -1,7 +1,7 @@
 "use client";
 
 import { Navegacion } from "@/components/layout/navegacion";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { DialogoEnviarAviso } from "@/components/layout/dialogo-enviar-aviso";
 import { BarraInferior } from "@/components/layout/barra-inferior";
@@ -70,7 +70,11 @@ export function AppShell({
   cerrarSesion: () => Promise<void>;
   children: React.ReactNode;
 }) {
-  const [contraida, setContraida] = useState(false);
+  // En tablet vertical (768–1023 px) la lateral con nombres (256 px) dejaba ~500 px al contenido: ahí arranca en
+  // iconos (72 px). Si la persona la abre o la cierra, manda su elección (`null` = aún no ha elegido).
+  const enTablet = useSyncExternalStore(suscribirTablet, esTablet, () => false);
+  const [preferencia, setPreferencia] = useState<boolean | null>(null);
+  const contraida = preferencia ?? enTablet;
   const [abiertaEnMovil, setAbiertaEnMovil] = useState(false);
   const ruta = usePathname();
   const esConfiguracion = ruta === "/configuracion" || ruta.startsWith("/configuracion/");
@@ -102,7 +106,7 @@ export function AppShell({
             nombre={nombre}
             foto={foto}
             contraida={contraida}
-            onContraer={() => setContraida((valor) => !valor)}
+            onContraer={() => setPreferencia(!contraida)}
             abiertaEnMovil={abiertaEnMovil}
             onCerrarMovil={() => setAbiertaEnMovil(false)}
             onCerrarSesion={() => void cerrarSesion()}
@@ -110,7 +114,10 @@ export function AppShell({
           />
         </div>
 
-        <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+        {/* `overflow-x-clip` es la red de seguridad del móvil: nada de una pantalla puede ensanchar la página y
+            dejarla «bailando» de lado con el dedo. `clip` y no `hidden`: no crea contenedor de desplazamiento,
+            así que la barra superior `sticky` sigue pegada. */}
+        <div className="flex min-h-dvh min-w-0 flex-1 flex-col overflow-x-clip">
           {(rol !== rolReal || suplantando) && (
             <VerComo rol={rol} rolReal={rolReal} nombre={nombre} suplantando={suplantando} escrituraSuplantada={escrituraSuplantada} />
           )}
@@ -154,4 +161,16 @@ export function AppShell({
       </ProveedorVistaRapida>
     </ProveedorPermisos>
   );
+}
+
+const CONSULTA_TABLET = "(min-width: 768px) and (max-width: 1023px)";
+
+function suscribirTablet(avisar: () => void) {
+  const consulta = window.matchMedia(CONSULTA_TABLET);
+  consulta.addEventListener("change", avisar);
+  return () => consulta.removeEventListener("change", avisar);
+}
+
+function esTablet() {
+  return window.matchMedia(CONSULTA_TABLET).matches;
 }

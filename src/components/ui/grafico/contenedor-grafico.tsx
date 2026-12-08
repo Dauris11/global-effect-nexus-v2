@@ -57,8 +57,11 @@ export function ContenedorGrafico({
 
       {leyenda && leyenda.length > 0 && <LeyendaGrafico items={leyenda} className="mt-3" />}
 
+      {/* La tabla para lectores de pantalla va DENTRO de un div `sr-only`: una tabla no se encoge a 1 px como
+          pide `sr-only` (su ancho mínimo es el de su contenido) y en el teléfono ensanchaba la página. */}
       {tabla && (
-        <table className="sr-only">
+        <div className="sr-only">
+        <table>
           <caption>{etiqueta}</caption>
           <thead>
             <tr>
@@ -79,6 +82,7 @@ export function ContenedorGrafico({
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );

@@ -10,8 +10,8 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { useToast } from "@/components/app/toaster";
 import { usePermisos, useRol } from "@/components/layout/proveedor-permisos";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "@/components/ui/icon";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import type { TipoEntidad } from "@/lib/acciones/entidades";
 import { ICONOS_DE_ACCION } from "@/lib/acciones/iconos-de-accion";
@@ -145,23 +145,22 @@ function PanelVistaRapida({
       <Sheet open={!accion} onOpenChange={(abierto) => !abierto && onClose()}>
         <SheetContent className="sm:w-[480px]">
           <div className="flex min-h-0 flex-1 flex-col">
-            <header className="border-b border-linea px-6 pt-6 pb-4 pr-16">
+            <header className="border-b border-linea px-4 pt-4 pb-4 pr-16 sm:px-6 sm:pt-6">
               <p className="text-meta">{t(`tipo.${tipo}` as never)}</p>
               <SheetTitle className="text-section mt-1 flex items-center gap-3">
                 {vista && (tipo === "estudiante" || tipo === "persona") && <AvatarPersona url={vista.foto} tamano="lg" />}
-                <span className="min-w-0 truncate">{vista?.nombre ?? t("cargando")}</span>
+                {vista === undefined ? (
+                  <Skeleton className="h-6 w-48 max-w-full" />
+                ) : (
+                  <span className="min-w-0 truncate">{vista?.nombre ?? t("sinAcceso")}</span>
+                )}
               </SheetTitle>
               <SheetDescription className="sr-only">{vista ? t("vistaRapida", { name: vista.nombre }) : t("cargando")}</SheetDescription>
               {vista?.estado && <StatusBadge status={vista.estado} className="mt-2" />}
             </header>
 
-            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
-              {vista === undefined && (
-                <p className="text-meta flex items-center gap-2">
-                  <Loader2 className="size-4 animate-spin" />
-                  {t("cargando")}
-                </p>
-              )}
+            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-5 sm:px-6">
+              {vista === undefined && <EsqueletoVistaRapida etiqueta={t("cargando")} />}
               {vista === null && <p className="text-sm text-tinta-2">{t("sinAcceso")}</p>}
 
               {vista && (
@@ -180,7 +179,7 @@ function PanelVistaRapida({
                   {acciones.length > 0 && (
                     <section className="space-y-2">
                       <h3 className="text-label text-tinta-2">{t("acciones")}</h3>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                         {acciones.map((a) => {
                           const Icono = ICONOS_DE_ACCION[a.icono];
 
@@ -210,7 +209,7 @@ function PanelVistaRapida({
                             <button
                               type="button"
                               onClick={() => onAbrir(r.tipo, r.id)}
-                              className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                              className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-muted active:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                             >
                               <span className="min-w-0 truncate font-medium text-marca-700">{r.nombre}</span>
                               <span className="text-meta shrink-0">{t(`tipo.${r.tipo}` as never)}</span>
@@ -225,7 +224,7 @@ function PanelVistaRapida({
             </div>
 
             {vista?.href && (
-              <footer className="border-t border-linea px-6 py-4">
+              <footer className="sticky bottom-0 border-t border-linea bg-background px-4 py-3 sm:px-6 sm:py-4">
                 <Button asChild variant="secondary" className="w-full">
                   <Link href={vista.href} onClick={onClose}>
                     <ICONOS_DE_ACCION.abrirCompleto aria-hidden />
@@ -253,5 +252,34 @@ function PanelVistaRapida({
         />
       )}
     </>
+  );
+}
+
+/**
+ * Mientras llega la vista rápida se dibuja su misma forma (cuatro datos, dos acciones, tres relaciones): al
+ * cargar nada salta de sitio. Antes era un «Cargando…» de una línea y el contenido empujaba todo hacia abajo.
+ */
+function EsqueletoVistaRapida({ etiqueta }: { etiqueta: string }) {
+  return (
+    <div role="status" aria-live="polite" className="space-y-6">
+      <span className="sr-only">{etiqueta}</span>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="space-y-1.5">
+            <Skeleton className="h-3 w-16" />
+            <Skeleton className="h-4 w-28 max-w-full" />
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:flex">
+        <Skeleton className="h-9 sm:w-28" />
+        <Skeleton className="h-9 sm:w-28" />
+      </div>
+      <div className="space-y-2">
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} className="h-11 w-full" />
+        ))}
+      </div>
+    </div>
   );
 }
