@@ -3,6 +3,7 @@ import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { fotoDeEstudiante } from "@/server/personas/foto";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import { calcularNotaFinal } from "@/lib/nota-final";
+import type { PlantillaDeTarea } from "@/lib/clase-docente";
 
 /**
  * Gestión académica: las clases de Global Effect 360 y las materias del docente.
@@ -275,6 +276,8 @@ export type AsignacionDeClase360 = {
   peso: number;
   puntaje_maximo: number;
   archivo_url: string | null;
+  modo_entrega: string;
+  formatos: string[] | null;
   /** Cantidad de entregas enviadas por estudiantes para esta asignación. */
   entregas: number;
 };
@@ -297,6 +300,8 @@ export async function asignacionesDeClases360(
             coalesce(a.peso, 1)::float8 AS peso,
             coalesce(a.puntaje_maximo, 100)::float8 AS puntaje_maximo,
             a.archivo_url,
+            a.modo_entrega,
+            a.formatos_permitidos AS formatos,
             (SELECT count(*)::int
                FROM entrega_estudiante d
               WHERE d.asignacion_id = a.id
@@ -501,6 +506,8 @@ export async function asignacionesDeMaterias(
             coalesce(a.peso, 1)::float8 AS peso,
             coalesce(a.puntaje_maximo, 100)::float8 AS puntaje_maximo,
             a.archivo_url,
+            a.modo_entrega,
+            a.formatos_permitidos AS formatos,
             (SELECT count(*)::int
                FROM entrega_estudiante d
               WHERE d.asignacion_id = a.id
@@ -883,4 +890,17 @@ export async function agendaDocente(
   }
 
   return lista;
+}
+
+
+/** Las plantillas de tarea de esta persona (son suyas aunque pueda con todas las clases). */
+export type { PlantillaDeTarea };
+
+export async function plantillasDeTarea(usuarioId: string): Promise<PlantillaDeTarea[]> {
+  return consultar<PlantillaDeTarea>(
+    `SELECT id, titulo, descripcion, puntaje_maximo::float8 AS puntaje, modo_entrega AS "modoEntrega",
+            formatos, archivo_ruta IS NOT NULL AS "conArchivo"
+       FROM tarea_plantilla WHERE usuario_id = $1 ORDER BY updated_at DESC LIMIT 200`,
+    [usuarioId],
+  );
 }

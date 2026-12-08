@@ -1,7 +1,5 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
@@ -11,11 +9,11 @@ import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
 import { textoPlano } from "@/lib/markdown";
-import { subirAvatar, subirMaterial } from "@/lib/supabase/almacen";
+import { subirAvatar } from "@/lib/supabase/almacen";
 import { esModoEntrega, formatosDeGrupos, MAXIMO_DESCRIPCION_TAREA, MAXIMO_MB_ENTREGA } from "@/lib/tareas-entrega";
 import { propuestaDeInscripcion } from "@/server/profesor/consultas";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
-import { revisarArchivoEntrega, type ArchivoRevisado } from "@/server/compartidos/archivo-entrega";
+import { archivoDePlantilla, revisarAdjunto, subirArchivoDeTarea, type Adjunto } from "@/server/profesor/adjunto-tarea";
 
 /**
  * Gestión de las clases de Global Effect 360: tareas, revisión de entregas y
@@ -54,34 +52,18 @@ export type EstadoAcademico = {
   examenId?: string;
 };
 
-/** Lo que el docente puede adjuntar como la tarea misma: el enunciado en PDF, una imagen, un Word o un ZIP. */
-const FORMATOS_ADJUNTO = ["pdf", "png", "jpg", "jpeg", "docx", "zip"] as const;
-/** Por debajo del `bodySizeLimit` de las acciones (12 MB en next.config). */
-const MAXIMO_MB_ADJUNTO = 10;
-
-type Adjunto = { archivo: File; revisado: Extract<ArchivoRevisado, { ok: true }> } | null;
-
-/** Revisa el archivo de la tarea ANTES de crearla: formato, tamaño y, si es ZIP, que no traiga programas. */
-async function revisarAdjunto(datos: FormData): Promise<Adjunto | { error: EstadoAcademico["estado"] }> {
-  const archivo = datos.get("adjunto");
-  if (!(archivo instanceof File) || archivo.size === 0) return null;
-  const revisado = await revisarArchivoEntrega(archivo, FORMATOS_ADJUNTO, MAXIMO_MB_ADJUNTO);
-  return revisado.ok ? { archivo, revisado } : { error: revisado.motivo };
-}
-
 /**
- * Sube el archivo a la tarea ya creada (la clase ya se comprobó suya al crearla: nada se sube antes). Si la
- * subida falla, la tarea se borra: una tarea publicada sin su enunciado sería peor que pedir que se repita.
+ * El archivo de la tarea recién creada: el que se adjuntó (subido DESPUÉS de comprobar que la clase es suya)
+ * o el de la plantilla. Si la subida falla, la tarea se borra: publicada sin su enunciado sería peor que
+ * pedir que se repita.
  */
-async function subirAdjunto(asignacionId: string, adjunto: Adjunto): Promise<boolean> {
-  if (!adjunto) return true;
-  const ruta = `tareas-docente/${asignacionId}/${randomUUID()}.${adjunto.revisado.extension}`;
-  const subida = await subirMaterial(ruta, adjunto.archivo, adjunto.revisado.tipo);
-  if (!subida.ok) {
+async function ponerArchivo(asignacionId: string, adjunto: Adjunto, rutaPlantilla: string | null): Promise<boolean> {
+  const ruta = adjunto ? await subirArchivoDeTarea(asignacionId, adjunto) : rutaPlantilla;
+  if (adjunto && !ruta) {
     await consultar(`DELETE FROM asignacion WHERE id = $1`, [asignacionId]);
     return false;
   }
-  await consultar(`UPDATE asignacion SET archivo_url = $2 WHERE id = $1`, [asignacionId, ruta]);
+  if (ruta) await consultar(`UPDATE asignacion SET archivo_url = $2 WHERE id = $1`, [asignacionId, ruta]);
   return true;
 }
 
@@ -192,6 +174,8 @@ export async function publicarTarea(
   const peso = Number(datos.get("peso") || 1);
   const adjunto = await revisarAdjunto(datos);
   if (adjunto && "error" in adjunto) return { estado: adjunto.error };
+  // Publicada desde una plantilla propia: trae su archivo si no se adjuntó otro.
+  const rutaPlantilla = adjunto ? null : await archivoDePlantilla(datos, usuario.id);
 
   if (!titulo) return { estado: "nombre_vacio" };
   if (!esModoEntrega(modoEntrega)) return { estado: "invalido" };
@@ -243,7 +227,7 @@ export async function publicarTarea(
     );
 
     if (!creada) return { estado: "no_encontrado" };
-    if (!(await subirAdjunto(creada.id, adjunto))) return { estado: "subida" };
+    if (!(await ponerArchivo(creada.id, adjunto, rutaPlantilla))) return { estado: "subida" };
     if (tipo === "examen") examenId = creada.id;
 
     // Avisa en la campana a todos los estudiantes inscritos en esa clase y período
@@ -635,6 +619,8 @@ export async function publicarTareaMateria(
   const peso = Number(datos.get("peso") || 1);
   const adjunto = await revisarAdjunto(datos);
   if (adjunto && "error" in adjunto) return { estado: adjunto.error };
+  // Publicada desde una plantilla propia: trae su archivo si no se adjuntó otro.
+  const rutaPlantilla = adjunto ? null : await archivoDePlantilla(datos, usuario.id);
 
   if (!titulo) return { estado: "nombre_vacio" };
   if (!esModoEntrega(modoEntrega)) return { estado: "invalido" };
@@ -691,7 +677,7 @@ export async function publicarTareaMateria(
     );
 
     if (!creada) return { estado: "no_encontrado" };
-    if (!(await subirAdjunto(creada.id, adjunto))) return { estado: "subida" };
+    if (!(await ponerArchivo(creada.id, adjunto, rutaPlantilla))) return { estado: "subida" };
     if (tipo === "examen") examenId = creada.id;
 
     // El examen avisa cuando queda listo con sus preguntas, no al crearlo vacío.

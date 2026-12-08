@@ -47,6 +47,10 @@ export async function datosDeClase(
       puntaje: a.puntaje_maximo,
       entregas: a.entregas,
       sinCalificar: sinCalificar[a.id] ?? 0,
+      descripcion: a.descripcion,
+      venceLocal: a.fecha_vencimiento ? a.fecha_vencimiento.replace(" ", "T") : "",
+      modoEntrega: a.modo_entrega,
+      formatos: a.formatos ?? [],
       enlace:
         a.archivo_url && !a.archivo_url.startsWith("http")
           ? await enlaceDeDocumento(a.archivo_url)

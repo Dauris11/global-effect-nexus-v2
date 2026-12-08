@@ -19,6 +19,13 @@ export type GrupoFormato = keyof typeof GRUPOS_FORMATO;
 
 export const GRUPOS_POR_DEFECTO: readonly GrupoFormato[] = ["pdf", "imagen", "word"];
 
+/** Los grupos que cubre una lista de extensiones guardada (para volver a marcarlos al editar). */
+export function gruposDeFormatos(formatos: readonly string[] | null | undefined): GrupoFormato[] {
+  if (!formatos?.length) return [...GRUPOS_POR_DEFECTO];
+  const grupos = (Object.keys(GRUPOS_FORMATO) as GrupoFormato[]).filter((g) => GRUPOS_FORMATO[g].some((f) => formatos.includes(f)));
+  return grupos.length ? grupos : [...GRUPOS_POR_DEFECTO];
+}
+
 export function formatosDeGrupos(grupos: readonly string[]): string[] {
   const validos = grupos.filter((g): g is GrupoFormato => Object.hasOwn(GRUPOS_FORMATO, g));
 

@@ -5,6 +5,7 @@ import { Check, ClipboardCheck, FileText, ListChecks, Paperclip, X } from "@/com
 import { useTranslations } from "next-intl";
 
 import { PersonaConFoto } from "@/components/app/avatar-persona";
+import { MenuPublicacion } from "@/components/profesor/clase/acciones-tarea";
 import { StatusBadge } from "@/components/app/status-badge";
 import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
@@ -41,9 +42,11 @@ export function ListaPublicaciones({
   publicaciones,
   evaluables,
   claseClave,
+  origen,
 }: {
   publicaciones: readonly PublicacionDeClase[];
   evaluables: boolean;
+  origen: OrigenClase;
   /** Para el enlace al constructor de un examen. */
   claseClave?: string;
 }) {
@@ -90,6 +93,7 @@ export function ListaPublicaciones({
               {t("material.open")}
             </a>
           )}
+          <MenuPublicacion p={p} origen={origen} />
         </li>
       ))}
     </ul>

@@ -10,6 +10,7 @@ import { requerirDocencia } from "@/lib/auth";
 import { leerClaveDeClase } from "@/lib/clases";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { iniciarInscripcionesVigentes } from "@/server/global360/consultas";
+import { plantillasDeTarea } from "@/server/profesor/consultas";
 import { datosDeClase } from "@/server/profesor/detalle-clase";
 
 export async function generateMetadata({
@@ -45,10 +46,11 @@ export default async function PaginaClaseDocente({
   // Antes de leer: así «prematriculada» ya pasó a «cursando» si el período empezó.
   await iniciarInscripcionesVigentes();
 
-  const [t, mensajes, datos] = await Promise.all([
+  const [t, mensajes, datos, plantillas] = await Promise.all([
     getTranslations({ locale, namespace: "teacherClasses" }),
     mensajesCliente(["teacherClasses"]),
     datosDeClase(docenteId, leida.origen, leida.id),
+    plantillasDeTarea(usuario.id),
   ]);
 
   if (!datos) notFound();
@@ -60,7 +62,7 @@ export default async function PaginaClaseDocente({
         title={datos.nombre}
       />
       <NextIntlClientProvider messages={mensajes}>
-        <PestanasClase datos={datos} inicial={tab} />
+        <PestanasClase datos={datos} inicial={tab} plantillas={plantillas} />
       </NextIntlClientProvider>
     </div>
   );

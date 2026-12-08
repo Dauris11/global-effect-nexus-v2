@@ -33,6 +33,12 @@ export type PublicacionDeClase = {
   sinCalificar: number;
   /** Enlace ya firmado (o http) del archivo del docente. */
   enlace: string | null;
+  /** Para editarla: lo mismo que se pidió al crearla. */
+  descripcion: string | null;
+  /** `YYYY-MM-DDTHH:mm` para el `datetime-local`, o vacío. */
+  venceLocal: string;
+  modoEntrega: string;
+  formatos: string[];
 };
 
 export type SesionDeClase = {
@@ -61,4 +67,15 @@ export type DatosDeClase = {
   roster: RosterAsistencia[];
   /** Hoy ya tiene sesión: el botón dice «Corregir» y no «Pasar». */
   hoyYaPasada: boolean;
+};
+
+/** Una plantilla de tarea propia, para publicarla otra vez (`tarea_plantilla`, migración 0190). */
+export type PlantillaDeTarea = {
+  id: string;
+  titulo: string;
+  descripcion: string | null;
+  puntaje: number;
+  modoEntrega: string;
+  formatos: string[];
+  conArchivo: boolean;
 };

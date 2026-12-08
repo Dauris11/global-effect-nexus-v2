@@ -13,8 +13,8 @@ import { ClipboardList, FileQuestion, Info } from "@/components/ui/icon";
 import { useToast } from "@/components/app/toaster";
 import { claveDeClase } from "@/lib/clases";
 import { useRouter } from "@/i18n/navigation";
-import type { DatosDeClase } from "@/lib/clase-docente";
-import { MAXIMO_DESCRIPCION_TAREA } from "@/lib/tareas-entrega";
+import type { DatosDeClase, PlantillaDeTarea } from "@/lib/clase-docente";
+import { esModoEntrega, MAXIMO_DESCRIPCION_TAREA } from "@/lib/tareas-entrega";
 import { cn } from "@/lib/utils";
 import { publicarMaterialDeClase } from "@/server/profesor/acciones-clase";
 import { publicarTarea, publicarTareaMateria, type EstadoAcademico } from "@/server/profesor/acciones";
@@ -27,10 +27,12 @@ import { publicarTarea, publicarTareaMateria, type EstadoAcademico } from "@/ser
  */
 export function PanelTarea({
   datos,
+  plantillas = [],
   abierto,
   onCambio,
 }: {
   datos: DatosDeClase;
+  plantillas?: readonly PlantillaDeTarea[];
   abierto: boolean;
   onCambio: (abierto: boolean) => void;
 }) {
@@ -39,6 +41,9 @@ export function PanelTarea({
   const avisar = useToast();
   const [tipo, setTipo] = useState<"tarea" | "examen">("tarea");
   const [adjuntoGrande, setAdjuntoGrande] = useState(false);
+  // Elegir una plantilla rellena el formulario: la `key` lo vuelve a montar con sus valores.
+  const [plantillaId, setPlantillaId] = useState("");
+  const plantilla = tipo === "tarea" ? plantillas.find((p) => p.id === plantillaId) : undefined;
   const [estado, enviar, pendiente] = useActionState<EstadoAcademico, FormData>(
     datos.origen === "g360" ? publicarTarea : publicarTareaMateria,
     { estado: "inicial" },
@@ -67,7 +72,7 @@ export function PanelTarea({
       moreDetails={
         <div className="space-y-2">
           <Label htmlFor="t-pts">{t("tasks.points")}</Label>
-          <Input id="t-pts" name="puntaje_maximo" type="number" min={1} max={1000} defaultValue={100} />
+          <Input key={plantilla?.id ?? "-"} id="t-pts" name="puntaje_maximo" type="number" min={1} max={1000} defaultValue={plantilla?.puntaje ?? 100} />
         </div>
       }
     >
@@ -99,13 +104,33 @@ export function PanelTarea({
         })}
       </div>
 
+      {tipo === "tarea" && plantillas.length > 0 && (
+        <div className="space-y-2">
+          <Label htmlFor="t-plantilla">{t("tasks.fromTemplate")}</Label>
+          <select
+            id="t-plantilla"
+            name="plantilla"
+            value={plantillaId}
+            onChange={(e) => setPlantillaId(e.target.value)}
+            className="h-9 w-full rounded-control border border-linea-fuerte bg-card px-3 text-body outline-none focus-visible:border-marca-500 focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="">{t("tasks.noTemplate")}</option>
+            {plantillas.map((p) => (
+              <option key={p.id} value={p.id}>{p.titulo}</option>
+            ))}
+          </select>
+          {plantilla?.conArchivo && <p className="text-meta">{t("tasks.templateFile")}</p>}
+        </div>
+      )}
+
+      <div key={plantilla?.id ?? "-"} className="space-y-5">
       <div className="space-y-2">
         <Label htmlFor="t-titulo">{t("tasks.name")}</Label>
-        <Input id="t-titulo" name="titulo" required maxLength={160} autoFocus />
+        <Input id="t-titulo" name="titulo" required maxLength={160} autoFocus defaultValue={plantilla?.titulo} />
       </div>
       <div className="space-y-2">
         <Label htmlFor="t-desc">{tipo === "examen" ? t("tasks.examInstructions") : t("tasks.instructions")}</Label>
-        <EditorMarkdown id="t-desc" name="descripcion" rows={5} maxLength={MAXIMO_DESCRIPCION_TAREA} />
+        <EditorMarkdown id="t-desc" name="descripcion" rows={5} maxLength={MAXIMO_DESCRIPCION_TAREA} defaultValue={plantilla?.descripcion ?? ""} />
       </div>
       <div className="space-y-2">
         <Label htmlFor="t-vence">{tipo === "examen" ? t("tasks.examCloses") : t("tasks.due")}</Label>
@@ -127,13 +152,18 @@ export function PanelTarea({
       )}
 
       {tipo === "tarea" ? (
-        <OpcionesEntrega />
+        <OpcionesEntrega
+          modoInicial={plantilla && esModoEntrega(plantilla.modoEntrega) ? plantilla.modoEntrega : undefined}
+          formatosIniciales={plantilla?.formatos}
+        />
       ) : (
         <p className="text-meta flex items-start gap-2 rounded-control bg-marca-50 p-3 text-marca-700">
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
           {t("tasks.examNext")}
         </p>
       )}
+
+      </div>
 
       {estado.estado !== "inicial" && estado.estado !== "ok" && (
         <p role="alert" className="text-body rounded-control bg-tinta p-3 text-background">

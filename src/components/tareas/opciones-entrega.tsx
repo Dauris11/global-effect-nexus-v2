@@ -4,7 +4,7 @@ import { useState } from "react";
 import { FileArchive, FileImage, FileText, FileType2, PenLine, Upload, Layers } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
-import { GRUPOS_POR_DEFECTO, type GrupoFormato, type ModoEntrega } from "@/lib/tareas-entrega";
+import { GRUPOS_POR_DEFECTO, gruposDeFormatos, type GrupoFormato, type ModoEntrega } from "@/lib/tareas-entrega";
 import { cn } from "@/lib/utils";
 
 const ICONO_MODO = { texto: PenLine, archivo: Upload, ambos: Layers } as const;
@@ -15,10 +15,10 @@ const ICONO_GRUPO: Record<GrupoFormato, typeof FileText> = { pdf: FileText, imag
  * `modo_entrega` y `formato` (uno por grupo marcado) que leen `publicarTarea` y `publicarTareaMateria`.
  * Lo usan el panel de la clase y los dos formularios de Académico, para que los tres ofrezcan lo mismo.
  */
-export function OpcionesEntrega({ modoInicial = "texto" }: { modoInicial?: ModoEntrega }) {
+export function OpcionesEntrega({ modoInicial = "texto", formatosIniciales }: { modoInicial?: ModoEntrega; formatosIniciales?: readonly string[] }) {
   const t = useTranslations("tareaEntrega");
   const [modo, setModo] = useState<ModoEntrega>(modoInicial);
-  const [grupos, setGrupos] = useState<GrupoFormato[]>([...GRUPOS_POR_DEFECTO]);
+  const [grupos, setGrupos] = useState<GrupoFormato[]>(formatosIniciales ? gruposDeFormatos(formatosIniciales) : [...GRUPOS_POR_DEFECTO]);
 
   const alternar = (g: GrupoFormato) =>
     setGrupos((actual) => (actual.includes(g) ? (actual.length > 1 ? actual.filter((x) => x !== g) : actual) : [...actual, g]));

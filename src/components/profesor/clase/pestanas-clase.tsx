@@ -10,7 +10,7 @@ import { PanelAsistencia } from "@/components/profesor/clase/panel-asistencia";
 import { PanelMaterial, PanelTarea } from "@/components/profesor/clase/panel-publicar";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { DatosDeClase } from "@/lib/clase-docente";
+import type { DatosDeClase, PlantillaDeTarea } from "@/lib/clase-docente";
 import { claveDeClase } from "@/lib/clases";
 
 type Pestana = "students" | "tasks" | "material" | "attendance" | "finals";
@@ -23,7 +23,16 @@ type Pestana = "students" | "tasks" | "material" | "attendance" | "finals";
  */
 const PESTANAS: readonly Pestana[] = ["students", "tasks", "material", "attendance", "finals"];
 
-export function PestanasClase({ datos, inicial }: { datos: DatosDeClase; /** `?tab=` de la URL: «Pasar asistencia» desde el inicio abre ya esa pestaña. */ inicial?: string }) {
+export function PestanasClase({
+  datos,
+  inicial,
+  plantillas = [],
+}: {
+  datos: DatosDeClase;
+  /** `?tab=` de la URL: «Pasar asistencia» desde el inicio abre ya esa pestaña. */
+  inicial?: string;
+  plantillas?: readonly PlantillaDeTarea[];
+}) {
   const t = useTranslations("teacherClasses");
   const [pestana, setPestana] = useState<Pestana>(PESTANAS.find((p) => p === inicial) ?? "students");
   const [panel, setPanel] = useState<"tarea" | "material" | "asistencia" | null>(null);
@@ -75,7 +84,7 @@ export function PestanasClase({ datos, inicial }: { datos: DatosDeClase; /** `?t
               action={<Button onClick={() => setPanel("tarea")}>{t("tasks.create")}</Button>}
             />
           ) : (
-            <ListaPublicaciones publicaciones={datos.publicaciones} evaluables claseClave={claveDeClase(datos.origen, datos.id)} />
+            <ListaPublicaciones publicaciones={datos.publicaciones} evaluables claseClave={claveDeClase(datos.origen, datos.id)} origen={datos.origen} />
           )}
         </TabsContent>
         <TabsContent value="material">
@@ -86,7 +95,7 @@ export function PestanasClase({ datos, inicial }: { datos: DatosDeClase; /** `?t
               action={<Button onClick={() => setPanel("material")}>{t("material.upload")}</Button>}
             />
           ) : (
-            <ListaPublicaciones publicaciones={datos.publicaciones} evaluables={false} />
+            <ListaPublicaciones publicaciones={datos.publicaciones} evaluables={false} origen={datos.origen} />
           )}
         </TabsContent>
         <TabsContent value="attendance">
@@ -109,7 +118,7 @@ export function PestanasClase({ datos, inicial }: { datos: DatosDeClase; /** `?t
         </TabsContent>
       </Tabs>
 
-      <PanelTarea datos={datos} abierto={panel === "tarea"} onCambio={cerrar} />
+      <PanelTarea datos={datos} plantillas={plantillas} abierto={panel === "tarea"} onCambio={cerrar} />
       <PanelMaterial datos={datos} abierto={panel === "material"} onCambio={cerrar} />
       <PanelAsistencia key={datos.roster.map((r) => r.marcaHoy ?? "-").join("")} datos={datos} abierto={panel === "asistencia"} onCambio={cerrar} />
     </>

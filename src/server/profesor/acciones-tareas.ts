@@ -1,0 +1,167 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { registrar } from "@/lib/auditoria";
+import { requerirUsuario, type UsuarioSesion } from "@/lib/auth";
+import { consultarUna, enTransaccion } from "@/lib/db";
+import { MAXIMO_DESCRIPCION_TAREA, esModoEntrega, formatosDeGrupos } from "@/lib/tareas-entrega";
+import { usuarioTienePermiso } from "@/lib/rbac";
+import { recalificarExamen } from "@/server/examenes/motor";
+import { revisarAdjunto, subirArchivoDeTarea, type ErrorAdjunto } from "@/server/profesor/adjunto-tarea";
+
+/**
+ * Corregir una tarea ya publicada y guardarla como plantilla. Igual que al publicar: con
+ * `academico.escribir` sobre cualquier clase, con `docencia.impartir` solo sobre las suyas, y la condición
+ * va DENTRO del SQL (con el id de una tarea ajena no hay fila). El tipo no cambia: un examen con preguntas
+ * no puede volverse tarea ni al revés.
+ */
+
+export type EstadoTarea =
+  | "ok"
+  | "no_permitido"
+  | "no_encontrado"
+  | "nombre_vacio"
+  | "invalido"
+  | "subida"
+  | "error"
+  | ErrorAdjunto;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const FECHA_LOCAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
+
+/** `a` = asignacion, `$2` = id del docente o null con permiso general. */
+const TAREA_DEL_DOCENTE = `(
+  $2::uuid IS NULL
+  OR EXISTS (SELECT 1 FROM materia_360 m3 WHERE m3.id = a.materia_360_id AND m3.docente_id = $2)
+  OR EXISTS (SELECT 1 FROM materia m WHERE m.id = a.materia_id AND m.profesor_usuario_id = $2)
+)`;
+
+function alcance(usuario: UsuarioSesion): string | null | false {
+  if (usuarioTienePermiso(usuario, "academico.escribir")) return null;
+  if (usuarioTienePermiso(usuario, "docencia.impartir")) return usuario.id;
+  return false;
+}
+
+function refrescar() {
+  revalidatePath("/[locale]/portal/profesor", "layout");
+  revalidatePath("/[locale]/portal/estudiante", "layout");
+}
+
+export async function editarTareaClase(datos: FormData): Promise<{ estado: EstadoTarea }> {
+  const usuario = await requerirUsuario();
+  const docenteId = alcance(usuario);
+  if (docenteId === false) return { estado: "no_permitido" };
+
+  const id = String(datos.get("id") ?? "");
+  const titulo = String(datos.get("titulo") ?? "").trim().slice(0, 160);
+  const descripcion = String(datos.get("descripcion") ?? "").trim().slice(0, MAXIMO_DESCRIPCION_TAREA);
+  const vence = String(datos.get("vence") ?? "").trim();
+  const puntaje = Number(datos.get("puntaje_maximo") || 100);
+  const modo = String(datos.get("modo_entrega") ?? "ambos");
+  const formatos = formatosDeGrupos(datos.getAll("formato").map(String));
+  const quitarArchivo = datos.get("quitar_adjunto") === "on" || datos.get("quitar_adjunto") === "true";
+
+  if (!UUID.test(id)) return { estado: "invalido" };
+  if (!titulo) return { estado: "nombre_vacio" };
+  if (vence && !FECHA_LOCAL.test(vence)) return { estado: "invalido" };
+  if (!(Number.isFinite(puntaje) && puntaje >= 1 && puntaje <= 1000)) return { estado: "invalido" };
+  if (!esModoEntrega(modo)) return { estado: "invalido" };
+
+  const adjunto = await revisarAdjunto(datos);
+  if (adjunto && "error" in adjunto) return { estado: adjunto.error };
+
+  try {
+    // Suya ANTES de subir nada al bucket.
+    const previa = await consultarUna<{ tipo: string }>(
+      `SELECT a.tipo::text AS tipo FROM asignacion a WHERE a.id = $1 AND a.tipo IN ('tarea', 'examen') AND ${TAREA_DEL_DOCENTE}`,
+      [id, docenteId],
+    );
+    if (!previa) return { estado: "no_encontrado" };
+
+    let ruta: string | null = null;
+    if (adjunto) {
+      ruta = await subirArchivoDeTarea(id, adjunto);
+      if (!ruta) return { estado: "subida" };
+    }
+
+    const r = await enTransaccion(async (cliente) => {
+      const { rows } = await cliente.query<{ puntaje_cambio: boolean }>(
+        `UPDATE asignacion a
+            SET titulo = $3,
+                descripcion = NULLIF($4, ''),
+                fecha_vencimiento = NULLIF($5, '')::timestamp AT TIME ZONE 'America/Santo_Domingo',
+                puntaje_maximo = $6,
+                -- Cómo se entrega solo se corrige en una tarea: el examen se contesta en su pantalla.
+                modo_entrega = CASE WHEN a.tipo = 'tarea' THEN $7 ELSE a.modo_entrega END,
+                formatos_permitidos = CASE WHEN a.tipo = 'tarea' AND cardinality($8::text[]) > 0 THEN $8 ELSE a.formatos_permitidos END,
+                archivo_url = CASE WHEN $9::text IS NOT NULL THEN $9 WHEN $10 THEN NULL ELSE a.archivo_url END
+           FROM (SELECT puntaje_maximo AS antes FROM asignacion WHERE id = $1) v
+          WHERE a.id = $1 AND ${TAREA_DEL_DOCENTE}
+          RETURNING a.puntaje_maximo <> v.antes AS puntaje_cambio`,
+        [id, docenteId, titulo, descripcion, vence, puntaje, modo, formatos, ruta, quitarArchivo],
+      );
+      if (!rows[0]) return false;
+      // La nota de un examen con preguntas se escala al puntaje de la tarea: cambiarlo cambia las notas.
+      if (previa.tipo === "examen" && rows[0].puntaje_cambio) await recalificarExamen(cliente, id);
+      return true;
+    });
+    if (!r) return { estado: "no_encontrado" };
+
+    await registrar({ usuarioId: usuario.id, accion: "tarea.editada", entidad: "asignacion", entidadId: id, datos: { titulo, archivo: ruta ? "nuevo" : quitarArchivo ? "quitado" : "igual" } });
+  } catch (error) {
+    console.error("[tareas] no se pudo editar la tarea", error);
+    return { estado: "error" };
+  }
+
+  refrescar();
+  return { estado: "ok" };
+}
+
+/** Copia la tarea (sin fechas ni entregas) como plantilla de quien la guarda. */
+export async function guardarPlantillaTarea(id: string): Promise<{ estado: EstadoTarea }> {
+  const usuario = await requerirUsuario();
+  const docenteId = alcance(usuario);
+  if (docenteId === false) return { estado: "no_permitido" };
+  if (!UUID.test(id)) return { estado: "invalido" };
+
+  try {
+    const creada = await consultarUna<{ id: string }>(
+      `INSERT INTO tarea_plantilla (usuario_id, titulo, descripcion, puntaje_maximo, modo_entrega, formatos, archivo_ruta)
+       SELECT $3, a.titulo, a.descripcion, coalesce(a.puntaje_maximo, 100), coalesce(a.modo_entrega, 'ambos'),
+              coalesce(a.formatos_permitidos, '{}'),
+              -- Un enlace web no es un archivo del bucket: se queda fuera.
+              CASE WHEN a.archivo_url LIKE 'http%' THEN NULL ELSE a.archivo_url END
+         FROM asignacion a
+        WHERE a.id = $1 AND a.tipo = 'tarea' AND ${TAREA_DEL_DOCENTE}
+       RETURNING id`,
+      [id, docenteId, usuario.id],
+    );
+    if (!creada) return { estado: "no_encontrado" };
+    await registrar({ usuarioId: usuario.id, accion: "tarea.plantilla_guardada", entidad: "tarea_plantilla", entidadId: creada.id, datos: { asignacionId: id } });
+  } catch (error) {
+    console.error("[tareas] no se pudo guardar la plantilla", error);
+    return { estado: "error" };
+  }
+  refrescar();
+  return { estado: "ok" };
+}
+
+export async function borrarPlantillaTarea(id: string): Promise<{ estado: EstadoTarea }> {
+  const usuario = await requerirUsuario();
+  if (alcance(usuario) === false) return { estado: "no_permitido" };
+  if (!UUID.test(id)) return { estado: "invalido" };
+  try {
+    const borrada = await consultarUna<{ id: string }>(
+      `DELETE FROM tarea_plantilla WHERE id = $1 AND usuario_id = $2 RETURNING id`,
+      [id, usuario.id],
+    );
+    if (!borrada) return { estado: "no_encontrado" };
+    await registrar({ usuarioId: usuario.id, accion: "tarea.plantilla_borrada", entidad: "tarea_plantilla", entidadId: id });
+  } catch (error) {
+    console.error("[tareas] no se pudo borrar la plantilla", error);
+    return { estado: "error" };
+  }
+  refrescar();
+  return { estado: "ok" };
+}
