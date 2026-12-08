@@ -38,23 +38,64 @@ export function PestanasModulo() {
   // Ajustes ya tiene su propio menú lateral (`barra-ajustes`): repetirlo en pestañas era navegación doble.
   if (activa.modulo.id === "configuracion") return null;
 
-  return (
-    <Tabs value={activa.pestana.href} className="gap-0">
-      <TabsList aria-label={t(`m.${activa.modulo.etiqueta}`)}>
-        {activa.modulo.pestanasVisibles.map((pest) => {
-          const Icono = ICONO_DE_PESTANA[pest.etiqueta] ?? ICONO_PESTANA_POR_DEFECTO;
+  // Pestañas con `grupo` se juntan en una (la primera visible del grupo es su destino) y, con el grupo activo,
+  // sus pantallas van en una fila secundaria.
+  type Entrada = { clave: string; etiqueta: string; href: string; icono: string; hijas: typeof activa.modulo.pestanasVisibles };
+  const entradas: Entrada[] = [];
+  for (const pest of activa.modulo.pestanasVisibles) {
+    const ultima = entradas.at(-1);
+    if (pest.grupo && ultima?.clave === `grupo:${pest.grupo}`) ultima.hijas.push(pest);
+    else
+      entradas.push({
+        clave: pest.grupo ? `grupo:${pest.grupo}` : pest.href,
+        etiqueta: pest.grupo ? `tabGroup.${pest.grupo}` : `tab.${pest.etiqueta}`,
+        href: pest.href,
+        icono: pest.etiqueta,
+        hijas: [pest],
+      });
+  }
+  const activaEntrada = entradas.find((e) => e.hijas.some((h) => h.href === activa.pestana.href)) ?? entradas[0];
 
-          return (
-            <TabsTrigger key={pest.href} value={pest.href} asChild>
-              <Link href={pest.href}>
-                <Icono aria-hidden />
-                {t(`tab.${pest.etiqueta}`)}
+  return (
+    <div className="space-y-3">
+      <Tabs value={activaEntrada.clave} className="gap-0">
+        <TabsList aria-label={t(`m.${activa.modulo.etiqueta}`)}>
+          {entradas.map((e) => {
+            const Icono = ICONO_DE_PESTANA[e.icono] ?? ICONO_PESTANA_POR_DEFECTO;
+
+            return (
+              <TabsTrigger key={e.clave} value={e.clave} asChild>
+                <Link href={e.href}>
+                  <Icono aria-hidden />
+                  {t(e.etiqueta as never)}
+                </Link>
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
+      </Tabs>
+      {activaEntrada.hijas.length > 1 && (
+        <nav aria-label={t(activaEntrada.etiqueta as never)} className="flex flex-wrap gap-2">
+          {activaEntrada.hijas.map((h) => {
+            const actual = h.href === activa.pestana.href;
+            return (
+              <Link
+                key={h.href}
+                href={h.href}
+                aria-current={actual ? "page" : undefined}
+                className={cn(
+                  // El mismo chip de `FilterBar`.
+                  "inline-flex h-[30px] shrink-0 items-center rounded-full border px-3 text-[13px] font-medium whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  actual ? "border-tinta bg-tinta text-background" : "border-linea-fuerte bg-background text-tinta-2 hover:border-tinta hover:text-tinta",
+                )}
+              >
+                {t(`tab.${h.etiqueta}` as never)}
               </Link>
-            </TabsTrigger>
-          );
-        })}
-      </TabsList>
-    </Tabs>
+            );
+          })}
+        </nav>
+      )}
+    </div>
   );
 }
 

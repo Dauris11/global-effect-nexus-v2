@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Lock, PieChart, Settings } from "lucide-react";
+import { AlertCircle, ChevronLeft, ChevronRight, Lock, PieChart, Settings } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -62,12 +62,15 @@ function BarraPorciento({
           style={{ width: `${valorAncho}%` }}
         />
       </div>
+      {/* Gasto sin presupuesto: con icono y el texto entero (antes cabía en 64 px y se cortaba). */}
       <span
         className={cn(
-          "w-16 text-right font-mono text-xs font-semibold tabular-nums",
+          "inline-flex items-center justify-end gap-1 text-right font-mono text-xs font-semibold tabular-nums",
+          tieneEjecucionSinPresupuesto ? "whitespace-nowrap" : "w-16",
           alerta ? "text-status-danger-fg" : "text-tinta",
         )}
       >
+        {alerta && <AlertCircle aria-hidden className="size-4 shrink-0" />}
         {etiqueta}
       </span>
     </div>

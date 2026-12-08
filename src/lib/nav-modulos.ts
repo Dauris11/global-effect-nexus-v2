@@ -80,6 +80,11 @@ export type PestanaNav = {
    * 360): con ellas abiertas la pestaña sigue activa y las pestañas del módulo se siguen viendo.
    */
   subrutas?: readonly string[];
+  /**
+   * Pestañas consecutivas con el mismo grupo se pintan como UNA pestaña (`nav.tabGroup.<grupo>`) y, con ella
+   * activa, una fila secundaria con sus pantallas. Para módulos con demasiadas pestañas (Contabilidad tenía 14).
+   */
+  grupo?: string;
 };
 
 export type ModuloNav = {
@@ -95,6 +100,7 @@ export type ModuloNav = {
 };
 
 const p = (etiqueta: string, href: string, activoEn?: readonly string[], soloExacta?: boolean): PestanaNav => ({ etiqueta, href, activoEn, soloExacta });
+const enGrupo = (grupo: string, ...pestanas: PestanaNav[]): PestanaNav[] => pestanas.map((x) => ({ ...x, grupo }));
 
 export const MODULOS: Record<string, ModuloNav> = {
   inicio: { id: "inicio", etiqueta: "home", icono: Home, pestanas: [p("home", "/inicio")], insignia: "vencidos" },
@@ -154,19 +160,23 @@ export const MODULOS: Record<string, ModuloNav> = {
     pestanas: [
       // El módulo abre en su inicio (prioridades + 3 cifras).
       p("home", "/contabilidad", undefined, true),
-      p("journal", "/contabilidad/asientos"),
-      p("banks", "/contabilidad/bancos"),
-      p("cashboxes", "/contabilidad/cajas"),
-      p("suppliers", "/contabilidad/proveedores"),
-      p("payables", "/contabilidad/cuentas-por-pagar"),
-      p("requests", "/contabilidad/cuentas-por-pagar/solicitudes"),
-      p("pasaje", "/contabilidad/pasaje"),
-      p("payroll", "/contabilidad/nomina"),
-      p("budget", "/contabilidad/presupuesto"),
-      p("financialStatements", "/contabilidad/estados-financieros"),
-      p("ledgers", "/contabilidad/libros"),
-      p("closing", "/contabilidad/cierre"),
-      p("activityLog", "/contabilidad/registro-de-actividad"),
+      // 14 pestañas desbordaban la pantalla (revisión de UX, dic 2026): cuatro grupos con su fila secundaria.
+      ...enGrupo("daily", p("journal", "/contabilidad/asientos"), p("banks", "/contabilidad/bancos"), p("cashboxes", "/contabilidad/cajas")),
+      ...enGrupo(
+        "payments",
+        p("suppliers", "/contabilidad/proveedores"),
+        p("payables", "/contabilidad/cuentas-por-pagar"),
+        p("requests", "/contabilidad/cuentas-por-pagar/solicitudes"),
+        p("pasaje", "/contabilidad/pasaje"),
+        p("payroll", "/contabilidad/nomina"),
+      ),
+      ...enGrupo(
+        "reports",
+        p("budget", "/contabilidad/presupuesto"),
+        p("financialStatements", "/contabilidad/estados-financieros"),
+        p("ledgers", "/contabilidad/libros"),
+      ),
+      ...enGrupo("closing", p("closing", "/contabilidad/cierre"), p("activityLog", "/contabilidad/registro-de-actividad")),
     ],
   },
   calendario: { id: "calendario", etiqueta: "calendar", icono: CalendarDays, pie: true, pestanas: [p("calendar", "/calendario"), p("meetings", "/calendario/reuniones")] },

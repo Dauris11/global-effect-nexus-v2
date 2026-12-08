@@ -1,6 +1,6 @@
 import { esRolTotal } from "@/lib/rbac";
 import type { Metadata } from "next";
-import { CalendarDays, CheckCircle2, ChevronRight } from "@/components/ui/icon";
+import { CalendarDays, CheckCircle2, ChevronRight, Hourglass } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -216,7 +216,17 @@ export default async function PaginaInicio({
               )
             ) : vista === "esperando" ? (
               lista.esperando.length === 0 ? (
-                <p className="text-meta">{t("emptyWaiting")}</p>
+                // Con acción y no una línea suelta: media pantalla en blanco no decía qué hacer (revisión de UX).
+                <EmptyState
+                  icon={Hourglass}
+                  title={t("emptyWaiting")}
+                  description={t("emptyWaitingHint")}
+                  action={
+                    <Link href="/solicitudes?nuevo=1" className={variantesBoton({ variant: "secondary" })}>
+                      {t("emptyWaitingAction")}
+                    </Link>
+                  }
+                />
               ) : (
                 <ListaDePrioridades lista={{ grupos: { vencido: [], hoy: [], semana: [], adelante: [] }, esperando: lista.esperando, total: lista.esperando.length }} soloLectura={Boolean(ajeno)} />
               )

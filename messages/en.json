@@ -463,6 +463,12 @@
       "proyectos": "Projects",
       "patrocinadores": "Sponsors",
       "activos": "Assets"
+    },
+    "tabGroup": {
+      "daily": "Daily operations",
+      "payments": "Payments",
+      "reports": "Budget and reports",
+      "closing": "Closing"
     }
   },
   "landing": {
@@ -11737,7 +11743,9 @@
       "summaryClear": "You're all caught up on visits and evidence.",
       "impact": "{n} students in {l} schools this year",
       "todo": "Visits and evidence"
-    }
+    },
+    "emptyWaitingHint": "What you ask of others (requests, tasks you assign) shows up here while you wait for their answer.",
+    "emptyWaitingAction": "Create a request"
   },
   "dev": {
     "title": "Technical tools",

@@ -463,6 +463,12 @@
       "proyectos": "Proyectos",
       "patrocinadores": "Patrocinadores",
       "activos": "Activos"
+    },
+    "tabGroup": {
+      "daily": "Operación diaria",
+      "payments": "Pagos",
+      "reports": "Presupuesto y reportes",
+      "closing": "Cierre"
     }
   },
   "landing": {
@@ -7083,7 +7089,7 @@
       "colTotalPresupuestado": "Total presupuestado",
       "colTotalEjecutado": "Total ejecutado",
       "colBarraPorciento": "Barra de porciento",
-      "sinPresupuestoCorto": "Sin pres.",
+      "sinPresupuestoCorto": "Sin presupuesto",
       "cuentasVinculadasCount": "{n} cuenta(s) contable(s)",
       "totalGeneral": "Total general",
       "detalleMensualSubtitulo": "{titulo} · Año {anio}",
@@ -11737,7 +11743,9 @@
       "summaryClear": "Estás al día con tus visitas y evidencias.",
       "impact": "{n} estudiantes en {l} liceos este año",
       "todo": "Visitas y evidencias"
-    }
+    },
+    "emptyWaitingHint": "Lo que pidas a otras personas (solicitudes, tareas que asignas) aparece aquí mientras esperas su respuesta.",
+    "emptyWaitingAction": "Crear una solicitud"
   },
   "dev": {
     "title": "Herramientas técnicas",

@@ -56,6 +56,18 @@ motivo y filtro de tipos en Solicitudes · 4) datos demo y fotos rotas · 5) bot
       foto no carga.
 - [ ] Menú lateral: Reportes y Configuración quedan bajo el pliegue a 743 px de alto; dos buscadores (lateral y ⌘K).
 
+**6. Contabilidad y estados vacíos (hecho):**
+- [x] Las 14 pestañas de Contabilidad en 4 grupos con fila secundaria (Operación diaria, Pagos, Presupuesto y
+      reportes, Cierre), con `grupo` en `PestanaNav` (sirve para cualquier módulo).
+- [x] Inicio de Contabilidad: primero la lista de trabajo, después las gráficas.
+- [x] Inicio «Esperando a otros» vacío: estado vacío con explicación y «Crear una solicitud».
+- [x] Presupuesto: «Sin presupuesto» entero y con icono cuando un área tiene gasto y RD$0 presupuestado.
+- [ ] La pestaña «Solicitudes» de Contabilidad duplica el módulo Solicitudes (filtrar allí por tipo).
+- [ ] Hallazgos por módulo aún abiertos de la revisión: Habitudes («Compartir Recurso» pálido, pestaña
+      «Habitudes» → «Materiales»), Calendario («+N más» en la vista Mes), Reportes (cada KPI a su lista filtrada),
+      Calificaciones (etiquetas duplicadas), País en Patrocinadores (código vs nombre), cédula con formato,
+      nombres de botones de crear unificados, vista móvil y los demás roles con «Ver como».
+
 - [ ] **Decide la Fundación:** carrera real de Ashley Cabrera (catálogo: Ing. en Sistemas; texto: Psicología Clínica).
 - [ ] **Decide la Fundación:** la cuenta 5.2.3.4 «Gastos de Viajes y Agenda» está en dos áreas del presupuesto
       (Otros Gastos y Gastos de Oficina): dejarla en una.

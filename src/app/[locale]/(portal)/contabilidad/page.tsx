@@ -78,8 +78,8 @@ export default async function PaginaContabilidad({ params }: { params: Promise<{
       </dl>
 
       <NextIntlClientProvider messages={mensajes}>
-        <PanelGraficosContabilidad datos={panelGraficos} />
-
+        {/* Primero lo que hay que hacer (por pagar, conciliar, aprobar) y después las gráficas: el inicio de un
+            módulo es una lista de trabajo, no un tablero (revisión de UX, dic 2026). */}
         {lista.total === 0 ? (
           <EmptyState
             icon={CheckCircle2}
@@ -93,6 +93,8 @@ export default async function PaginaContabilidad({ params }: { params: Promise<{
         ) : (
           <ListaDePrioridades lista={lista} />
         )}
+
+        <PanelGraficosContabilidad datos={panelGraficos} />
       </NextIntlClientProvider>
     </PageContainer>
   );
