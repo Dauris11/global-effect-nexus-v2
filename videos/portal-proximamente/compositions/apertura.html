@@ -1,0 +1,26 @@
+<template>
+  <style>
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-600.woff2") format("woff2"); font-weight: 600; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-700.woff2") format("woff2"); font-weight: 700; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-800.woff2") format("woff2"); font-weight: 800; }
+    #root { position: absolute; inset: 0; font-family: "Jakarta", sans-serif; color: #14191f; }
+    .fondo { position: absolute; inset: 0; background: #ffffff; }
+    .acento { color: #2096BA; }
+    .titulo { position: absolute; left: 820px; font-size: 100px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; white-space: nowrap; }
+    #ap-l1 { top: 396px; }
+    #ap-l2 { top: 516px; }
+  </style>
+  <div id="root" data-composition-id="apertura" data-width="1920" data-height="1080">
+    <div id="ap-fondo" class="clip fondo" data-start="0" data-duration="3.5"></div>
+    <div id="ap-l1" class="clip titulo" data-start="0" data-duration="3.5">Toda la Fundación,</div>
+    <div id="ap-l2" class="clip titulo" data-start="0" data-duration="3.5">en <span class="acento">un solo portal.</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Las líneas se descubren de izquierda a derecha justo cuando el globo termina de apartarse (compás 2).
+    tl.fromTo("#ap-l1", { clipPath: "inset(0 100% 0 0)", x: -30 }, { clipPath: "inset(0 0% 0 0)", x: 0, duration: 0.55, ease: "power3.out" }, 2.05);
+    tl.fromTo("#ap-l2", { clipPath: "inset(0 100% 0 0)", x: -30 }, { clipPath: "inset(0 0% 0 0)", x: 0, duration: 0.55, ease: "power3.out" }, 2.25);
+    window.__timelines["apertura"] = tl;
+  </script>
+</template>

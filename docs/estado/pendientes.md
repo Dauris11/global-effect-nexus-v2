@@ -35,6 +35,11 @@ módulo) — esto es solo la cola de pendientes concretos.
       (JS o `meta refresh`) y no con un 307.
 - [x] Pestañas del expediente en el teléfono: selector con la sección actual que abre una hoja con las cinco; en
       todas las filas de pestañas `overflow-y-hidden` (se arrastraban en diagonal).
+- [x] Animación del logo como pieza reutilizable: el calco vive en `src/lib/marca/globo-trazos.ts` y de ahí salen
+      `GloboAnimado` (app), `public/marca/globo-animado.svg` (SVG que se anima solo) y el bloque de video
+      `videos/portal-proximamente/compositions/globo-logo.html` (HyperFrames, guiado por la variable «pasos»).
+- [x] Video «Portal GlobalEffect — disponible próximamente» (24,5 s, sin voz, música de HeyGen): roles y Elly AI.
+      Fuente en `videos/portal-proximamente/`; se renderiza con `npx hyperframes render` (los MP4 no se versionan).
 - [ ] Probar en tablet real (820 px): el panel de Chrome no deja simular ese ancho.
 - [x] Entrega en el teléfono: «Arrastra tu archivo aquí» se oculta en pantalla táctil (queda el botón).
 - [x] «Por calificar» vacío lleva a «Mis clases».

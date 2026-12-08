@@ -1,0 +1,71 @@
+<template>
+  <style>
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-600.woff2") format("woff2"); font-weight: 600; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-700.woff2") format("woff2"); font-weight: 700; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-800.woff2") format("woff2"); font-weight: 800; }
+    #root { position: absolute; inset: 0; font-family: "Jakarta", sans-serif; color: #14191f; }
+    .fondo { position: absolute; inset: 0; background: #ffffff; }
+    .acento { color: #2096BA; }
+    #ro-panel { position: absolute; inset: 0; background: #2096BA; z-index: 5; }
+    #ro-tile { position: absolute; left: 380px; top: 360px; width: 360px; height: 360px; border-radius: 64px; background: #eef8fb; }
+    .icono { position: absolute; left: 70px; top: 70px; width: 220px; height: 220px; overflow: visible; }
+    .texto { position: absolute; top: 0; bottom: 0; width: 980px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+    .texto.der { left: 840px; }
+    .texto.izq { left: 100px; align-items: flex-end; text-align: right; }
+    .nombre { font-size: 112px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; white-space: nowrap; }
+    .linea { font-size: 46px; font-weight: 600; color: #4b5563; letter-spacing: -0.01em; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="roles" data-width="1920" data-height="1080">
+    <div id="ro-fondo" class="clip fondo" data-start="0" data-duration="12.3"></div>
+    <div id="ro-tile" class="clip" data-start="0" data-duration="12.3">
+      <svg id="ro-ic0" class="icono" viewBox="0 0 24 24" fill="none" stroke="#2096BA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>
+      <svg id="ro-ic1" class="icono" viewBox="0 0 24 24" fill="none" stroke="#2096BA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect pathLength="1" width="16" height="20" x="4" y="2" rx="2"></rect><line pathLength="1" x1="8" x2="16" y1="6" y2="6"></line><line pathLength="1" x1="16" x2="16" y1="14" y2="18"></line><path pathLength="1" d="M16 10h.01"></path><path pathLength="1" d="M12 10h.01"></path><path pathLength="1" d="M8 10h.01"></path><path pathLength="1" d="M12 14h.01"></path><path pathLength="1" d="M8 14h.01"></path><path pathLength="1" d="M12 18h.01"></path><path pathLength="1" d="M8 18h.01"></path></svg>
+      <svg id="ro-ic2" class="icono" viewBox="0 0 24 24" fill="none" stroke="#2096BA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path><path pathLength="1" d="M22 10v6"></path><path pathLength="1" d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path></svg>
+      <svg id="ro-ic3" class="icono" viewBox="0 0 24 24" fill="none" stroke="#2096BA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle pathLength="1" cx="12" cy="8" r="5"></circle><path pathLength="1" d="M20 21a8 8 0 0 0-16 0"></path></svg>
+      <svg id="ro-ic4" class="icono" viewBox="0 0 24 24" fill="none" stroke="#2096BA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path pathLength="1" d="M16 3.128a4 4 0 0 1 0 7.744"></path><path pathLength="1" d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle pathLength="1" cx="9" cy="7" r="4"></circle></svg>
+      <svg id="ro-ic5" class="icono" viewBox="0 0 24 24" fill="none" stroke="#2096BA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M8 6v6"></path><path pathLength="1" d="M15 6v6"></path><path pathLength="1" d="M2 12h19.6"></path><path pathLength="1" d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"></path><circle pathLength="1" cx="7" cy="18" r="2"></circle><path pathLength="1" d="M9 18h5"></path><circle pathLength="1" cx="16" cy="18" r="2"></circle></svg>
+    </div>
+    <div id="ro-t0" class="clip texto der" data-start="0" data-duration="12.3"><div id="ro-n0" class="nombre">Administrativo</div><div id="ro-d0" class="linea">Expedientes, solicitudes y operaciones.</div></div>
+    <div id="ro-t1" class="clip texto izq" data-start="0" data-duration="12.3"><div id="ro-n1" class="nombre">Contabilidad</div><div id="ro-d1" class="linea">Asientos, cajas y cierres.</div></div>
+    <div id="ro-t2" class="clip texto der" data-start="0" data-duration="12.3"><div id="ro-n2" class="nombre">Docente</div><div id="ro-d2" class="linea">Clases, tareas y notas.</div></div>
+    <div id="ro-t3" class="clip texto izq" data-start="0" data-duration="12.3"><div id="ro-n3" class="nombre">Estudiante</div><div id="ro-d3" class="linea">Beca, clases y tareas.</div></div>
+    <div id="ro-t4" class="clip texto der" data-start="0" data-duration="12.3"><div id="ro-n4" class="nombre">Habitudes</div><div id="ro-d4" class="linea">Liceos, visitas y candidatos.</div></div>
+    <div id="ro-t5" class="clip texto izq" data-start="0" data-duration="12.3"><div id="ro-n5" class="nombre">Chofer</div><div id="ro-d5" class="linea">Rutas y transporte.</div></div>
+    <div id="ro-panel" class="clip" data-start="0" data-duration="0.65"></div>
+  </div>
+  <script>
+    document.querySelectorAll(".icono").forEach((ic) => { ic.style.opacity = "0"; ic.querySelectorAll("*").forEach((t) => { t.style.strokeDasharray = "1 3"; t.style.strokeDashoffset = "1.5"; }); });
+    document.querySelectorAll(".texto").forEach((t) => { t.style.opacity = "0"; });
+    const tl = gsap.timeline({ paused: true });
+    // Cortina turquesa: entra mientras termina la apertura y se va descubriendo el primer rol.
+    tl.fromTo("#ro-panel", { xPercent: 100 }, { xPercent: 0, duration: 0.3, ease: "power3.in" }, 0);
+    tl.to("#ro-panel", { xPercent: -100, duration: 0.33, ease: "power3.out" }, 0.3);
+
+    const N = 6, PASO = 2, INICIO = 0.3; // un rol por compás (120 BPM)
+    const IZQ = 380, DER = 1180; // el azulejo cambia de lado con cada rol; el texto ocupa el otro
+    for (let i = 0; i < N; i++) {
+      const t0 = INICIO + i * PASO;
+      const trazos = document.querySelectorAll("#ro-ic" + (i) + " > *");
+      tl.set("#ro-ic" + (i), { opacity: 0 }, 0);
+      tl.set(trazos, { strokeDasharray: "1 3", strokeDashoffset: 1.5 }, 0);
+      tl.set("#ro-t" + (i), { opacity: 0 }, 0);
+      if (i > 0) {
+        tl.to("#ro-tile", { x: (i % 2 === 0 ? 0 : DER - IZQ), duration: 0.5, ease: "power3.inOut" }, t0 - 0.15);
+        tl.to("#ro-ic" + (i - 1), { opacity: 0, duration: 0.15, ease: "power1.out" }, t0 - 0.15);
+        tl.to("#ro-t" + (i - 1), { opacity: 0, x: i % 2 === 0 ? 40 : -40, duration: 0.18, ease: "power2.in" }, t0 - 0.2);
+      }
+      // El icono del rol se dibuja trazo a trazo, como el globo.
+      tl.set("#ro-ic" + (i), { opacity: 1 }, t0 + 0.12);
+      tl.fromTo(trazos, { strokeDashoffset: 1.5 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut", stagger: 0.06 }, t0 + 0.12);
+      tl.set("#ro-t" + (i), { opacity: 1, x: 0 }, t0 + 0.15);
+      tl.fromTo("#ro-n" + (i), { clipPath: i % 2 === 0 ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)" }, { clipPath: "inset(0 0% 0 0%)", duration: 0.45, ease: "power3.out" }, t0 + 0.15);
+      tl.fromTo("#ro-d" + (i), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, t0 + 0.28);
+    }
+    // Salida: el texto se va y el azulejo se recoge en un punto, de donde nace Elly.
+    const fin = INICIO + N * PASO;
+    tl.to("#ro-t" + (N - 1), { opacity: 0, duration: 0.2, ease: "power2.in" }, fin - 0.45);
+    tl.to("#ro-tile", { scale: 0, borderRadius: "50%", duration: 0.4, ease: "power3.in" }, fin - 0.45);
+    window.__timelines["roles"] = tl;
+  </script>
+</template>

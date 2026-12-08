@@ -59,3 +59,11 @@ test-results/
 
 # Material fuente del hero (video de 130 MB y fotos originales): no se publica
 public/media/landing/original/
+
+# Videos (HyperFrames): se versiona la fuente; los renders y los artefactos se regeneran.
+videos/*/renders/
+videos/*/.hyperframes/
+videos/*/node_modules/
+videos/*/.media/
+videos/*/.thumbnails/
+videos/*/.waveform-cache/

@@ -1,0 +1,28 @@
+<template>
+  <style>
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-600.woff2") format("woff2"); font-weight: 600; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-700.woff2") format("woff2"); font-weight: 700; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-800.woff2") format("woff2"); font-weight: 800; }
+    #root { position: absolute; inset: 0; font-family: "Jakarta", sans-serif; color: #14191f; }
+    .fondo { position: absolute; inset: 0; background: #ffffff; }
+    .acento { color: #2096BA; }
+    #ci-logo { position: absolute; left: 640px; top: 371px; width: 640px; }
+    #ci-l1 { position: absolute; left: 0; right: 0; top: 590px; text-align: center; font-size: 64px; font-weight: 800; letter-spacing: -0.03em; }
+    #ci-l2 { position: absolute; left: 0; right: 0; top: 690px; text-align: center; font-size: 52px; font-weight: 700; color: #4b5563; letter-spacing: -0.01em; }
+  </style>
+  <div id="root" data-composition-id="cierre" data-width="1920" data-height="1080">
+    <div id="ci-fondo" class="clip fondo" data-start="0" data-duration="5"></div>
+    <img id="ci-logo" class="clip" data-start="0" data-duration="5" src="assets/logo.webp" alt="Global Effect" />
+    <div id="ci-l1" class="clip" data-start="0" data-duration="5">Portal GlobalEffect</div>
+    <div id="ci-l2" class="clip" data-start="0" data-duration="5">Disponible <span class="acento">próximamente</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // El globo dibujado (bloque «globo») llega a su sitio en el logo y el logo real se descubre detrás.
+    tl.fromTo("#ci-logo", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power3.out" }, 2.0);
+    tl.fromTo("#ci-l1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 2.45);
+    tl.fromTo("#ci-l2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 2.75);
+    window.__timelines["cierre"] = tl;
+  </script>
+</template>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #ffffff; }
+      #root { position: relative; width: 100%; height: 100%; background: #ffffff; }
+      #root > div { position: absolute; inset: 0; }
+    </style>
+  </head>
+  <body>
+    <!-- «Portal GlobalEffect — disponible próximamente». Sin voz: solo música (HeyGen, 120 BPM; los cambios caen en el pulso). -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="24.5" data-width="1920" data-height="1080">
+      <div id="apertura" data-composition-id="apertura" data-composition-src="compositions/apertura.html" data-start="0" data-duration="3.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:1"></div>
+      <div id="roles" data-composition-id="roles" data-composition-src="compositions/roles.html" data-start="3.2" data-duration="12.3" data-track-index="3" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:3"></div>
+      <div id="elly" data-composition-id="elly" data-composition-src="compositions/elly.html" data-start="15.5" data-duration="4" data-track-index="4" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:4"></div>
+      <div id="cierre" data-composition-id="cierre" data-composition-src="compositions/cierre.html" data-start="19.5" data-duration="5" data-track-index="5" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:5"></div>
+      <div id="globo" data-composition-id="globo" data-composition-src="compositions/globo-logo.html" data-start="0" data-duration="24.5" data-track-index="6" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:6" data-variable-values='{"color": "#2096BA", "alto": 640, "pasos": "[{\"at\": 0.15, \"hace\": \"dibujar\", \"dur\": 1.7}, {\"at\": 1.9, \"hace\": \"mover\", \"dur\": 0.6, \"x\": -430, \"y\": 0, \"escala\": 0.6}, {\"at\": 3.0, \"hace\": \"borrar\", \"dur\": 0.35}, {\"at\": 19.45, \"hace\": \"colocar\", \"x\": 0, \"y\": -40, \"escala\": 0.8}, {\"at\": 19.5, \"hace\": \"dibujar\", \"dur\": 1.3}, {\"at\": 20.9, \"hace\": \"mover\", \"dur\": 0.6, \"x\": -230, \"y\": -99, \"escala\": 0.239}, {\"at\": 21.55, \"hace\": \"desvanecer\", \"dur\": 0.3}]"}'></div>
+      <!-- La pista tiene 18 s de energía plena y luego se apaga: un segundo tramo de la misma pista, empalmado
+           sobre un compás (6 compases después en la fuente), la lleva hasta el cierre. -->
+      <audio id="musica" src="assets/bgm/track.mp3" data-start="0" data-duration="18.3" data-track-index="7" data-volume="0.9" data-fade-out="0.3"></audio>
+      <audio id="musica-2" src="assets/bgm/track.mp3" data-start="18" data-duration="6.5" data-media-start="6" data-track-index="8" data-volume="0.9" data-fade-in="0.3" data-fade-out="2.2"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

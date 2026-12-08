@@ -1,0 +1,47 @@
+<template>
+  <style>
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-600.woff2") format("woff2"); font-weight: 600; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-700.woff2") format("woff2"); font-weight: 700; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-800.woff2") format("woff2"); font-weight: 800; }
+    #root { position: absolute; inset: 0; font-family: "Jakarta", sans-serif; color: #14191f; }
+    .fondo { position: absolute; inset: 0; background: #ffffff; }
+    .acento { color: #2096BA; }
+    #el-orbe { position: absolute; left: 1360px; top: 540px; width: 0; height: 0; }
+    .anillo { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+    .punto { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #2096BA; }
+    .p2 { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; background: #5FB8D4; }
+    #el-nombre { position: absolute; left: 150px; top: 330px; font-size: 168px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+    #el-l1 { position: absolute; left: 156px; top: 560px; font-size: 54px; font-weight: 700; letter-spacing: -0.02em; }
+    #el-l2 { position: absolute; left: 156px; top: 640px; font-size: 46px; font-weight: 600; color: #4b5563; }
+  </style>
+  <div id="root" data-composition-id="elly" data-width="1920" data-height="1080">
+    <div id="el-fondo" class="clip fondo" data-start="0" data-duration="4"></div>
+    <div id="el-orbe" class="clip" data-start="0" data-duration="4" data-layout-allow-overflow>
+      <div id="el-a1" class="anillo"><span class="punto p1" style="left:210.0px;top:0.0px"></span><span class="punto p1" style="left:206.8px;top:36.5px"></span><span class="punto p1" style="left:197.3px;top:71.8px"></span><span class="punto p1" style="left:181.9px;top:105.0px"></span><span class="punto p1" style="left:160.9px;top:135.0px"></span><span class="punto p1" style="left:135.0px;top:160.9px"></span><span class="punto p1" style="left:105.0px;top:181.9px"></span><span class="punto p1" style="left:71.8px;top:197.3px"></span><span class="punto p1" style="left:36.5px;top:206.8px"></span><span class="punto p1" style="left:0.0px;top:210.0px"></span><span class="punto p1" style="left:-36.5px;top:206.8px"></span><span class="punto p1" style="left:-71.8px;top:197.3px"></span><span class="punto p1" style="left:-105.0px;top:181.9px"></span><span class="punto p1" style="left:-135.0px;top:160.9px"></span><span class="punto p1" style="left:-160.9px;top:135.0px"></span><span class="punto p1" style="left:-181.9px;top:105.0px"></span><span class="punto p1" style="left:-197.3px;top:71.8px"></span><span class="punto p1" style="left:-206.8px;top:36.5px"></span><span class="punto p1" style="left:-210.0px;top:0.0px"></span><span class="punto p1" style="left:-206.8px;top:-36.5px"></span><span class="punto p1" style="left:-197.3px;top:-71.8px"></span><span class="punto p1" style="left:-181.9px;top:-105.0px"></span><span class="punto p1" style="left:-160.9px;top:-135.0px"></span><span class="punto p1" style="left:-135.0px;top:-160.9px"></span><span class="punto p1" style="left:-105.0px;top:-181.9px"></span><span class="punto p1" style="left:-71.8px;top:-197.3px"></span><span class="punto p1" style="left:-36.5px;top:-206.8px"></span><span class="punto p1" style="left:-0.0px;top:-210.0px"></span><span class="punto p1" style="left:36.5px;top:-206.8px"></span><span class="punto p1" style="left:71.8px;top:-197.3px"></span><span class="punto p1" style="left:105.0px;top:-181.9px"></span><span class="punto p1" style="left:135.0px;top:-160.9px"></span><span class="punto p1" style="left:160.9px;top:-135.0px"></span><span class="punto p1" style="left:181.9px;top:-105.0px"></span><span class="punto p1" style="left:197.3px;top:-71.8px"></span><span class="punto p1" style="left:206.8px;top:-36.5px"></span></div>
+      <div id="el-a2" class="anillo"><span class="punto p2" style="left:128.0px;top:0.0px"></span><span class="punto p2" style="left:122.8px;top:36.1px"></span><span class="punto p2" style="left:107.7px;top:69.2px"></span><span class="punto p2" style="left:83.8px;top:96.7px"></span><span class="punto p2" style="left:53.2px;top:116.4px"></span><span class="punto p2" style="left:18.2px;top:126.7px"></span><span class="punto p2" style="left:-18.2px;top:126.7px"></span><span class="punto p2" style="left:-53.2px;top:116.4px"></span><span class="punto p2" style="left:-83.8px;top:96.7px"></span><span class="punto p2" style="left:-107.7px;top:69.2px"></span><span class="punto p2" style="left:-122.8px;top:36.1px"></span><span class="punto p2" style="left:-128.0px;top:0.0px"></span><span class="punto p2" style="left:-122.8px;top:-36.1px"></span><span class="punto p2" style="left:-107.7px;top:-69.2px"></span><span class="punto p2" style="left:-83.8px;top:-96.7px"></span><span class="punto p2" style="left:-53.2px;top:-116.4px"></span><span class="punto p2" style="left:-18.2px;top:-126.7px"></span><span class="punto p2" style="left:18.2px;top:-126.7px"></span><span class="punto p2" style="left:53.2px;top:-116.4px"></span><span class="punto p2" style="left:83.8px;top:-96.7px"></span><span class="punto p2" style="left:107.7px;top:-69.2px"></span><span class="punto p2" style="left:122.8px;top:-36.1px"></span></div>
+    </div>
+    <div id="el-nombre" class="clip" data-start="0" data-duration="4">Elly <span class="acento">AI</span></div>
+    <div id="el-l1" class="clip" data-start="0" data-duration="4">Pregunta lo que necesites.</div>
+    <div id="el-l2" class="clip" data-start="0" data-duration="4">Consulta y actúa con tus permisos.</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const p1 = document.querySelectorAll(".p1"), p2 = document.querySelectorAll(".p2");
+    // El orbe nace del punto donde se recogió el azulejo: los puntos salen del centro a su anillo.
+    tl.fromTo(p1, { x: (i, el) => -parseFloat(el.style.left), y: (i, el) => -parseFloat(el.style.top), scale: 0 }, { x: 0, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.4)", stagger: 0.008 }, 0);
+    tl.fromTo(p2, { x: (i, el) => -parseFloat(el.style.left), y: (i, el) => -parseFloat(el.style.top), scale: 0 }, { x: 0, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.4)", stagger: 0.01 }, 0.12);
+    // Gira despacio todo el plano y respira: el orbe del portal en reposo.
+    tl.fromTo("#el-a1", { rotation: 0 }, { rotation: 60, duration: 4, ease: "none" }, 0);
+    tl.fromTo("#el-a2", { rotation: 0 }, { rotation: -80, duration: 4, ease: "none" }, 0);
+    tl.fromTo("#el-orbe", { scale: 1 }, { scale: 1.06, duration: 1, ease: "sine.inOut", yoyo: true, repeat: 2 }, 0.6);
+    tl.fromTo("#el-nombre", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 0.4);
+    tl.fromTo("#el-l1", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.95);
+    tl.fromTo("#el-l2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 1.45);
+    // Salida: el texto se va y los puntos vuelven al centro; de ahí se dibuja el globo del cierre.
+    tl.to(["#el-nombre", "#el-l1", "#el-l2"], { opacity: 0, duration: 0.25, ease: "power2.in" }, 3.45);
+    tl.to([...p1, ...p2], { x: (i, el) => -parseFloat(el.style.left), y: (i, el) => -parseFloat(el.style.top), scale: 0.4, duration: 0.4, ease: "power3.in" }, 3.55);
+    tl.to("#el-orbe", { x: -400, y: -40, duration: 0.45, ease: "power3.inOut" }, 3.55);
+    window.__timelines["elly"] = tl;
+  </script>
+</template>
