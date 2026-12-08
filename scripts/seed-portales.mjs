@@ -124,60 +124,10 @@ const HISTORIAL = [
  * el docente todavía no ha abierto ninguna —el caso en que la pantalla tiene que
  * asumir "por entregar" sin fila que leer—.
  */
-const ASIGNACIONES = [
-  {
-    titulo: "[demo] Trabajo práctico de la unidad 3",
-    descripcion:
-      "Resuelve los ejercicios de la unidad y sube un documento con el desarrollo, no solo el resultado.",
-    tipo: "tarea",
-    dias: 6,
-    entrega: null,
-  },
-  {
-    titulo: "[demo] Informe de lectura de la unidad 2",
-    descripcion: "Resumen de una página con las tres ideas principales del capítulo.",
-    tipo: "tarea",
-    dias: -4,
-    // Vencida y sin entregar: el único caso que pinta la tarjeta en rojo.
-    entrega: null,
-  },
-  {
-    titulo: "[demo] Examen parcial",
-    descripcion: "Contenido de las unidades 1 a 3. Duración: dos horas.",
-    tipo: "examen",
-    dias: -9,
-    entrega: { estado: "entregado", diasEntrega: -9, nota: null, comentario: null },
-  },
-  {
-    titulo: "[demo] Ejercicios de la unidad 1",
-    descripcion: "Primera entrega del período, para fijar los conceptos de arranque.",
-    tipo: "tarea",
-    dias: -16,
-    entrega: {
-      estado: "calificado",
-      diasEntrega: -17,
-      nota: 88.5,
-      comentario:
-        "Buen trabajo. Te faltó justificar el segundo ejercicio; revisa el ejemplo de clase.",
-    },
-  },
-  {
-    titulo: "[demo] Guía de estudio del período",
-    descripcion: "Material de apoyo con los temas de cada unidad y la bibliografía.",
-    tipo: "material",
-    dias: null,
-    archivo: "https://www.globaleffectfoundation.org/",
-    entrega: null,
-  },
-  {
-    titulo: "[demo] Cambio de aula del sábado",
-    descripcion:
-      "La clase del próximo sábado se dará en el laboratorio; la hora no cambia.",
-    tipo: "anuncio",
-    dias: null,
-    entrega: null,
-  },
-];
+// Las tareas «[demo]» se veían en producción (revisión de UX, dic 2026). Las tareas, entregas con
+// documentos y exámenes de ejemplo ahora las crea `scripts/seed-ejemplos.ts` con contenido realista;
+// aquí no se crea ninguna y el DELETE por prefijo de abajo limpia las que quedaran.
+const ASIGNACIONES = [];
 
 /** Fecha a `n` días de hoy, o `null` para las asignaciones sin fecha. */
 function enDias(n) {

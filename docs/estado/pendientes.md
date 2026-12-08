@@ -38,6 +38,16 @@ motivo y filtro de tipos en Solicitudes · 4) datos demo y fotos rotas · 5) bot
 - [x] Comentario del detalle con etiqueta y texto de ayuda; «Tomar», «Aprobar»… explican qué hacen al pasar el cursor.
 - [ ] Separar vistas (pestañas) de estados (filtro) y unificar el primer paso de «Nueva solicitud» en tarjetas.
 
+**4. Datos de ejemplo y fotos (hecho):**
+- [x] Fuera «[DEMO]», «[demo]» y «Ejemplo» (reuniones renombradas; tareas de clase, tarea, solicitud #56 y sus avisos
+      borrados). Ningún expediente se tocó.
+- [x] `npm run db:seed:ejemplos` (`scripts/seed-ejemplos.ts`): ensayos en PDF y análisis de caso en Word por
+      corregir (Liderazgo, Ética), lienzo Canvas en Emprendimiento 360, primer parcial publicado con 4 intentos que
+      esperan revisar la respuesta escrita, quiz de Ética en borrador y 3 postulados de Habitudes con su solicitud
+      de alta enviada. Idempotente; `seed-reuniones` y `seed-portales` ya no crean «[DEMO]».
+- [x] Activos con fotos de stock de Unsplash (bloqueadas por la CSP) quedan sin foto; el avatar de lista ya no
+      tapa las iniciales con el icono de «sin foto».
+
 - [ ] **Decide la Fundación:** carrera real de Ashley Cabrera (catálogo: Ing. en Sistemas; texto: Psicología Clínica).
 - [ ] **Decide la Fundación:** la cuenta 5.2.3.4 «Gastos de Viajes y Agenda» está en dos áreas del presupuesto
       (Otros Gastos y Gastos de Oficina): dejarla en una.

@@ -47,7 +47,10 @@ export function FotoEstudiante({
   const sinFoto = !url;
 
   return (
-    <span className={cn("relative inline-flex shrink-0", className)}>
+    <span
+      className={cn("relative inline-flex shrink-0", className)}
+      title={sinFoto && aviso === "punto" ? textoSinFoto : undefined}
+    >
       {/* Absoluta y no `size-full` en el flujo: en la tarjeta el alto sale de
           `aspect-square`, y un alto en porcentaje contra eso no siempre se
           resuelve. */}
@@ -68,15 +71,9 @@ export function FotoEstudiante({
         </span>
       )}
 
-      {sinFoto && textoSinFoto && aviso === "punto" && (
-        <span
-          title={textoSinFoto}
-          className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-marca-50 text-marca-700 ring-2 ring-card"
-        >
-          <CameraOff aria-hidden className="size-4" />
-          <span className="sr-only">{textoSinFoto}</span>
-        </span>
-      )}
+      {/* «punto»: solo para lectores de pantalla y al pasar el cursor. Un icono encima de un avatar de
+          lista tapaba las iniciales (revisión de UX, dic 2026); la píldora de las tarjetas sí cabe. */}
+      {sinFoto && textoSinFoto && aviso === "punto" && <span className="sr-only">{textoSinFoto}</span>}
     </span>
   );
 }

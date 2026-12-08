@@ -28,8 +28,9 @@ const { rows: estudiantes } = await client.query(
 );
 const estudianteYeimy = estudiantes[0];
 
-// Limpiar reuniones previas de seed si existieran
-await client.query("DELETE FROM reunion WHERE titulo LIKE '[DEMO]%'");
+// Sin «[DEMO]» en el título (se veía en producción, revisión de UX dic 2026): se rehacen por título exacto.
+const TITULOS_SEED = ["Coordinación Operativa Semanal", "Tutoría Académica y Rendimiento", "Planificación Presupuestaria y Cierre Fiscal", "Evaluación de Impacto Habitudes Liceo Don Pepe Álvarez"];
+await client.query("DELETE FROM reunion WHERE titulo = ANY($1) OR titulo LIKE '[DEMO]%'", [TITULOS_SEED]);
 
 const hoy = new Date();
 const formatoFecha = (diasOffset) => {
@@ -41,7 +42,7 @@ const formatoFecha = (diasOffset) => {
 // Insertar 4 reuniones modelo
 const reuniones = [
   {
-    titulo: "[DEMO] Coordinación Operativa Semanal",
+    titulo: "Coordinación Operativa Semanal",
     descripcion: "Revisión de avance de academias, distribución de raciones alimentarias y eventos comunitarios.",
     tipo: "coordinacion",
     modalidad: "presencial",
@@ -61,7 +62,7 @@ const reuniones = [
     ],
   },
   {
-    titulo: "[DEMO] Tutoría Académica y Rendimiento",
+    titulo: "Tutoría Académica y Rendimiento",
     descripcion: "Sesión de apoyo personalizado sobre proyectos finales de desarrollo de software y beca.",
     tipo: "tutoria",
     modalidad: "hibrida",
@@ -81,7 +82,7 @@ const reuniones = [
     ],
   },
   {
-    titulo: "[DEMO] Planificación Presupuestaria y Cierre Fiscal",
+    titulo: "Planificación Presupuestaria y Cierre Fiscal",
     descripcion: "Evaluación de ejecución presupuestaria de proyectos comunitarios y rendición DGII.",
     tipo: "departamental",
     modalidad: "presencial",
@@ -99,7 +100,7 @@ const reuniones = [
     ],
   },
   {
-    titulo: "[DEMO] Evaluación de Impacto Habitudes Liceo Don Pepe Álvarez",
+    titulo: "Evaluación de Impacto Habitudes Liceo Don Pepe Álvarez",
     descripcion: "Minuta de la sesión de cierre y acuerdos con directores distritales para talleres 2026.",
     tipo: "seguimiento_estudiante",
     modalidad: "presencial",
