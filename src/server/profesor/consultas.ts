@@ -47,7 +47,8 @@ export type Clase360 = {
  * `/academico/global-effect-360/prematricula`. La separación la sostiene el permiso: el docente no
  * tiene `academico.escribir`.
  *
- * La nota y el promedio se cuentan sobre las inscripciones no retiradas: quien se
+ * Inscritos, nota y promedio se cuentan sobre las MISMAS inscripciones, las no retiradas (antes
+ * «Inscritos» excluía a quien ya terminó y salían más notas que inscritos). La nota y el promedio, así: quien se
  * dio de baja no está en la clase, y su `NULL` bajaría el "al día" sin motivo.
  */
 export async function clases360(docenteId: string | null): Promise<Clase360[]> {
@@ -62,7 +63,7 @@ export async function clases360(docenteId: string | null): Promise<Clase360[]> {
             (SELECT count(*)::int
                FROM inscripcion_360 i
               WHERE i.materia_id = m.id
-                AND i.estado IN ('prematriculada', 'cursando')) AS inscritos,
+                AND i.estado <> 'retirada') AS inscritos,
             (SELECT count(*)::int
                FROM asignacion a
               WHERE a.materia_360_id = m.id

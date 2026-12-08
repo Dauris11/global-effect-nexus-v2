@@ -42,7 +42,7 @@ export async function cifrasDeBecados(): Promise<CifrasBecados> {
   const [f, riesgo, enPrueba] = await Promise.all([
     consultarUna<{ activos: number; sinPatrocinador: number }>(
       `SELECT count(*) FILTER (WHERE e.estado = 'activo')::int AS activos,
-              count(*) FILTER (WHERE e.estado = 'activo' AND e.patrocinador_id IS NULL
+              count(*) FILTER (WHERE e.estado = 'activo'
                                  AND NOT EXISTS (SELECT 1 FROM asignacion_beca a
                                                   WHERE a.estudiante_id = e.id AND a.estado = 'activo'))::int AS "sinPatrocinador"
          FROM estudiante e

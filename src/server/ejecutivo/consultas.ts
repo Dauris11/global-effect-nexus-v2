@@ -88,7 +88,7 @@ export async function cargarTableroEjecutivo(otras: string): Promise<TableroEjec
     consultarUna<{ n: number }>(
       `SELECT count(*)::int AS n
          FROM estudiante e
-        WHERE e.tipo = 'becado' AND e.estado = 'activo' AND e.patrocinador_id IS NULL
+        WHERE e.tipo = 'becado' AND e.estado = 'activo'
           AND NOT EXISTS (SELECT 1 FROM asignacion_beca a WHERE a.estudiante_id = e.id AND a.estado = 'activo')`,
     ),
     consultarUna<{ n: number }>(

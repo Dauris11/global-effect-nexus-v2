@@ -266,9 +266,13 @@ export async function solicitudesPorAtender(
   return incluirAprobadas ? conAccion : conAccion.filter((fila) => fila.estado !== "aprobada");
 }
 
-/** Cuántas esperan a esta persona, para el portal y el resumen. */
+/**
+ * Cuántas esperan una DECISIÓN de esta persona: la insignia del menú. Es el mismo número del chip
+ * «Por atender» de Solicitudes; las aprobadas por completar tienen su propio chip y no se suman aquí
+ * (antes la insignia decía 12 y el chip 7).
+ */
 export async function cuantasPorAtender(usuario: ConPermisos): Promise<number> {
-  return (await solicitudesPorAtender(usuario)).length;
+  return (await solicitudesPorAtender(usuario, { incluirAprobadas: false })).length;
 }
 
 /** Lo que pidió esta persona, de lo más reciente a lo más viejo. */

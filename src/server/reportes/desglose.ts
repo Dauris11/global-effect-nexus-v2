@@ -85,7 +85,7 @@ export async function desglose(clave: ClaveDesglose, valor = ""): Promise<FilaDe
       return consultar<FilaDesglose>(
         `SELECT 'estudiante' AS tipo, e.id, e.nombre, u.siglas AS detalle, e.estado::text AS estado
            FROM estudiante e LEFT JOIN universidad u ON u.id = e.universidad_id
-          WHERE e.tipo = 'becado' AND e.estado = 'activo' AND e.patrocinador_id IS NULL
+          WHERE e.tipo = 'becado' AND e.estado = 'activo'
             AND NOT EXISTS (SELECT 1 FROM asignacion_beca a WHERE a.estudiante_id = e.id AND a.estado = 'activo')
           ORDER BY e.nombre LIMIT ${MAXIMO}`,
       );

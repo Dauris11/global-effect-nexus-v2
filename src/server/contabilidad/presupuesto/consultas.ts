@@ -236,7 +236,7 @@ export async function obtenerResumenPresupuesto(
     categoria === "gasto" ? general.presupuestoGastoId : general.presupuestoIngresoId;
   if (!presupuestoId) return null;
 
-  const [tipos, totalesPres, totalesEjec] = await Promise.all([
+  const [tipos, totalesPres, totalesEjec, ejecutadoUnico] = await Promise.all([
     consultar<{
       id: string;
       nombre: string;
@@ -291,6 +291,19 @@ export async function obtenerResumenPresupuesto(
         GROUP BY ptc.tipo_id`,
       [general.anio, categoria],
     ),
+    // El total, cada cuenta UNA vez: una cuenta vinculada a dos áreas sale en las dos filas, pero sumar
+    // las áreas la contaba doble (RD$10,000 más que «Gastos totales» del panel).
+    consultarUna<{ total: number }>(
+      `SELECT COALESCE(SUM(${sqlEjecutado(categoria)}), 0)::float8 AS total
+         FROM contabilidad.asiento_linea al
+         JOIN contabilidad.asiento a ON a.id = al.asiento_id
+        WHERE a.anulado = false
+          AND EXTRACT(YEAR FROM a.fecha)::int = $1
+          AND al.cuenta_id IN (SELECT ptc.cuenta_id
+                                 FROM contabilidad.presupuesto_tipo_cuenta ptc
+                                 JOIN contabilidad.presupuesto_tipo pt ON pt.id = ptc.tipo_id AND pt.categoria = $2)`,
+      [general.anio, categoria],
+    ),
   ]);
 
   const presPorTipo = new Map(totalesPres.map((r) => [r.tipo_id, redondear(Number(r.total) || 0)]));
@@ -315,7 +328,7 @@ export async function obtenerResumenPresupuesto(
   });
 
   const totalPresupuestado = redondear(areas.reduce((acc, a) => acc + a.totalPresupuestado, 0));
-  const totalEjecutado = redondear(areas.reduce((acc, a) => acc + a.totalEjecutado, 0));
+  const totalEjecutado = redondear(Number(ejecutadoUnico?.total ?? 0));
   const porcentajeTotal =
     totalPresupuestado > 0 ? redondear((totalEjecutado / totalPresupuestado) * 100) : null;
 

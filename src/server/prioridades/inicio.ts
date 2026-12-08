@@ -79,9 +79,15 @@ export async function cifrasContables(): Promise<CifrasContables> {
                           FROM contabilidad.cuenta_por_pagar
                          WHERE estado IN ('pendiente', 'programada', 'pagada_parcial') AND saldo > 0
                            AND fecha_vencimiento <= $1::date + 7), 0)::text AS por_pagar,
-              coalesce((SELECT sum(coalesce(monto_dop, monto)) FROM contabilidad.recibo
-                         WHERE tipo = 'ingreso' AND estado = 'contabilizado'
-                           AND date_trunc('month', fecha) = date_trunc('month', $1::date)), 0)::text AS ingresos`,
+              -- Del mayor, como la gráfica mensual: el dinero entra por banco y caja, no solo por recibos
+              -- (con recibos salía RD$0 y la gráfica RD$500,100 el mismo mes).
+              coalesce((SELECT sum(al.haber - al.debe)
+                          FROM contabilidad.asiento a
+                          JOIN contabilidad.asiento_linea al ON al.asiento_id = a.id
+                          JOIN contabilidad.cuenta_contable c ON c.id = al.cuenta_id
+                         WHERE NOT a.anulado AND c.tipo = 'ingreso'
+                           AND a.fecha >= date_trunc('month', $1::date)
+                           AND a.fecha < date_trunc('month', $1::date) + interval '1 month'), 0)::text AS ingresos`,
       [hoy],
     ),
   ]);

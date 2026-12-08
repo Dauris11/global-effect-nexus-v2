@@ -87,7 +87,7 @@ const DONDE_EXPEDIENTES = `
       WHERE e.tipo = 'becado'
         AND ($1::text IS NULL OR e.nombre ILIKE '%' || $1 || '%'
                               OR e.cedula ILIKE '%' || $1 || '%'
-                              OR e.programa ILIKE '%' || $1 || '%'
+                              OR coalesce((SELECT ca.nombre FROM carrera ca WHERE ca.id = e.carrera_id), e.programa) ILIKE '%' || $1 || '%'
                               OR e.universidad ILIKE '%' || $1 || '%'
                               OR uc.siglas ILIKE '%' || $1 || '%')
         AND ($2::text IS NULL OR e.estado::text = $2)
@@ -151,7 +151,7 @@ export async function listaExpedientes({
             e.email::text AS email,
             e.telefono,
             e.estado::text AS estado,
-            e.programa,
+            coalesce((SELECT ca.nombre FROM carrera ca WHERE ca.id = e.carrera_id), e.programa) AS programa,
             coalesce(uc.siglas, e.universidad) AS universidad,
             uc.logo_ruta AS universidad_logo,
             e.fecha_ingreso::text AS fecha_ingreso,
@@ -395,7 +395,7 @@ export async function obtenerExpediente(
             e.religion,
             e.foto_url,
             e.estado::text AS estado,
-            e.programa,
+            coalesce((SELECT ca.nombre FROM carrera ca WHERE ca.id = e.carrera_id), e.programa) AS programa,
             e.donde_estudia,
             e.universidad,
             e.universidad_id::text AS universidad_id,

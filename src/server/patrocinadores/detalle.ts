@@ -48,7 +48,7 @@ export type BecadoDePatrocinador = {
 /** Becados del patrocinador, los vigentes primero. `mes` es `YYYY-MM`. */
 export async function becadosDelPatrocinador(patrocinadorId: string, mes: string): Promise<BecadoDePatrocinador[]> {
   return consultar<BecadoDePatrocinador>(
-    `SELECT e.id AS estudiante_id, e.nombre, e.estado::text AS estado_estudiante, e.programa, e.universidad,
+    `SELECT e.id AS estudiante_id, e.nombre, e.estado::text AS estado_estudiante, coalesce((SELECT ca.nombre FROM carrera ca WHERE ca.id = e.carrera_id), e.programa) AS programa, e.universidad,
             e.grupo::int AS grupo, e.foto_url,
             a.monto::float8 AS monto, a.fecha_inicio::text AS desde, a.fecha_fin::text AS hasta,
             (a.estado = 'activo') AS activa,

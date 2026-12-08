@@ -42,7 +42,7 @@ export async function planillaDelMes(mes: string): Promise<FilaServicio[]> {
   return consultar<FilaServicio>(
     `SELECT e.id AS estudiante_id,
             e.nombre,
-            e.programa,
+            coalesce((SELECT ca.nombre FROM carrera ca WHERE ca.id = e.carrera_id), e.programa) AS programa,
             e.tipo::text AS tipo,
             coalesce(r.hizo_servicio, FALSE)   AS hizo_servicio,
             coalesce(r.asistio_reunion, FALSE) AS asistio_reunion,

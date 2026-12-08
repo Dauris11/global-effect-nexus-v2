@@ -5,6 +5,29 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Revisión UI/UX en producción (8 dic 2026)
+
+Orden de trabajo: 1) cifras que no cuadran · 2) búsqueda global y «Nueva solicitud» de Inicio · 3) rechazo con
+motivo y filtro de tipos en Solicitudes · 4) datos demo y fotos rotas · 5) botón de IA, banner y desbordes ·
+6) pestañas de Contabilidad y estados vacíos.
+
+**1. Cifras (hecho, migraciones 0191 y 0192):**
+- [x] Un solo índice, `indice_efectivo` (materias o, sin ellas, historial): Expedientes, En riesgo, Reportes y
+      exportes. En riesgo pasa de 1 a 5; índice promedio 2.63. Pedro e inactivos/suspendidos no cuentan (solo activos).
+- [x] PUCMM en el catálogo; estudiantes enlazados a su universidad por las siglas escritas (UCATECI 5, UTESA 3).
+- [x] Becas: una fila por estudiante (había 3 con dos becas activas; la vieja se cerró y la base ya no admite dos);
+      sin inactivos, suspendidos, graduados ni retirados. «Sin patrocinador» se lee de `asignacion_beca` en todas partes.
+- [x] Carrera: todas las pantallas leen el catálogo primero; `programa` sigue al catálogo cuando cambia.
+- [x] Insignia de Solicitudes = chip «Por atender»; Reportes rotula «esperando a dirección» (es otra cifra).
+- [x] 360: inscritos, con nota y promedio sobre las mismas inscripciones.
+- [x] Contabilidad › Inicio: ingresos del mes desde el mayor (como la gráfica); total ejecutado del presupuesto
+      cuenta cada cuenta una vez.
+- [x] Inicio «Para mí»: sin las tareas vencidas de otros (escaladas), que siguen en «Equipo».
+- [ ] **Decide la Fundación:** carrera real de Ashley Cabrera (catálogo: Ing. en Sistemas; texto: Psicología Clínica).
+- [ ] **Decide la Fundación:** la cuenta 5.2.3.4 «Gastos de Viajes y Agenda» está en dos áreas del presupuesto
+      (Otros Gastos y Gastos de Oficina): dejarla en una.
+- [ ] **Entrega la Fundación:** índices mínimos de PUCMM (hoy usa el mínimo global).
+
 ## Revisión del flujo académico (8 dic 2026): admin → materia → profesor → estudiante
 
 Corregido:

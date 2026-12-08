@@ -64,7 +64,7 @@ export default async function PaginaInicio({
   const vista: Vista = vistaPedida === "esperando" ? "esperando" : vistaPedida === "equipo" && real.rol === "owner" && !ajeno ? "equipo" : "mias";
 
   const rol = usuario.rol;
-  const [t, lista, mensajes, agenda, proyectos, contexto, cifras, equipo] = await Promise.all([
+  const [t, listaCompleta, mensajes, agenda, proyectos, contexto, cifras, equipo] = await Promise.all([
     getTranslations({ locale, namespace: "priorities" }),
     prioridadesDe(usuario),
     mensajesCliente(["priorities", "estados"]),
@@ -75,6 +75,22 @@ export default async function PaginaInicio({
     vista === "equipo" ? equipoConVencidas() : Promise.resolve([]),
   ]);
 
+  // «Para mí» es solo lo mío: lo vencido de otras personas que dirección ve escalado va en «Equipo»
+  // (antes el owner veía aquí 28 tareas ajenas y Mis tareas decía 1).
+  const soloMias = (items: typeof listaCompleta.esperando) => items.filter((i) => !i.escalado);
+  const grupos = {
+    vencido: soloMias(listaCompleta.grupos.vencido),
+    hoy: soloMias(listaCompleta.grupos.hoy),
+    semana: soloMias(listaCompleta.grupos.semana),
+    adelante: soloMias(listaCompleta.grupos.adelante),
+  };
+  const esperando = soloMias(listaCompleta.esperando);
+  const lista = {
+    ...listaCompleta,
+    grupos,
+    esperando,
+    total: Object.values(grupos).reduce((n, g) => n + g.length, 0) + esperando.length,
+  };
   const vencidas = lista.grupos.vencido.length;
   const hoy = lista.grupos.hoy.length;
   const semana = lista.grupos.semana.length;

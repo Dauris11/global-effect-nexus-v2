@@ -219,7 +219,7 @@ export async function becadosConPatrocinio(
   return consultar<BecadoConPatrocinio>(
     `SELECT e.id AS estudiante_id,
             e.nombre,
-            e.programa,
+            coalesce(c.nombre, e.programa) AS programa,
             e.universidad,
             e.foto_url,
             e.estado::text AS estado_estudiante,
@@ -232,13 +232,21 @@ export async function becadosConPatrocinio(
             (SELECT count(*)::int FROM asignacion_beca h
               WHERE h.estudiante_id = e.id AND h.estado <> 'activo') AS anteriores
        FROM estudiante e
-       LEFT JOIN asignacion_beca a
-              ON a.estudiante_id = e.id AND a.estado = 'activo'
+       LEFT JOIN carrera c ON c.id = e.carrera_id
+       -- Una fila por estudiante: la asignación activa más reciente. Un JOIN directo duplicaba a quien
+       -- tenía dos activas (13 becados salían como 16); la 0192 además lo impide en la base.
+       LEFT JOIN LATERAL (
+              SELECT x.* FROM asignacion_beca x
+               WHERE x.estudiante_id = e.id AND x.estado = 'activo'
+               ORDER BY x.fecha_inicio DESC, x.created_at DESC
+               LIMIT 1) a ON true
        LEFT JOIN patrocinador p ON p.id = a.patrocinador_id
       WHERE e.tipo = 'becado'
+        -- Quien ya no es parte de la Fundación no espera patrocinio: no cuenta como «sin asignar».
+        AND e.estado NOT IN ('inactivo', 'suspendido', 'graduado', 'retirado')
         AND ($1::text IS NULL
              OR e.nombre     ILIKE '%' || $1 || '%'
-             OR e.programa   ILIKE '%' || $1 || '%'
+             OR coalesce(c.nombre, e.programa) ILIKE '%' || $1 || '%'
              OR p.nombre     ILIKE '%' || $1 || '%')
       ORDER BY (a.id IS NULL) DESC, e.nombre`,
     [busqueda?.trim() || null],
@@ -268,9 +276,12 @@ export async function resumenDeBecas(): Promise<ResumenBecas> {
             (count(*) - count(a.id))::int AS sin_asignar,
             coalesce(sum(a.monto), 0)::float8 AS comprometido
        FROM estudiante e
-       LEFT JOIN asignacion_beca a
-              ON a.estudiante_id = e.id AND a.estado = 'activo'
-      WHERE e.tipo = 'becado'`,
+       LEFT JOIN LATERAL (
+              SELECT x.id, x.monto FROM asignacion_beca x
+               WHERE x.estudiante_id = e.id AND x.estado = 'activo'
+               ORDER BY x.fecha_inicio DESC, x.created_at DESC
+               LIMIT 1) a ON true
+      WHERE e.tipo = 'becado' AND e.estado NOT IN ('inactivo', 'suspendido', 'graduado', 'retirado')`,
   );
 
   return fila ?? { becados: 0, asignados: 0, sin_asignar: 0, comprometido: 0 };
