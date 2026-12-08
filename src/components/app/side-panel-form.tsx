@@ -78,7 +78,7 @@ export function SidePanelForm({
             )}
           </div>
 
-          <footer className="flex flex-wrap justify-end gap-2 border-t border-linea bg-background px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <footer className="flex flex-wrap justify-end gap-2 border-t border-linea bg-background px-6 py-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
             <SheetClose asChild>
               <Button type="button" variant="ghost">
                 {t("panel.cancel")}

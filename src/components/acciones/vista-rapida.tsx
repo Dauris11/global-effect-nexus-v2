@@ -50,7 +50,11 @@ export function ProveedorVistaRapida({ children }: { children: React.ReactNode }
     let promesa = cache.current.get(clave);
 
     if (!promesa) {
-      promesa = vistaRapida(tipo, id).catch(() => null);
+      // Un fallo de red no se guarda: con la caché, el panel diría «sin acceso» hasta recargar la página.
+      promesa = vistaRapida(tipo, id).catch(() => {
+        cache.current.delete(clave);
+        return null;
+      });
       cache.current.set(clave, promesa);
     }
 

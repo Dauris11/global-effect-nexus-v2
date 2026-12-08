@@ -36,8 +36,14 @@ módulo) — esto es solo la cola de pendientes concretos.
 - [x] Pestañas del expediente en el teléfono: selector con la sección actual que abre una hoja con las cinco; en
       todas las filas de pestañas `overflow-y-hidden` (se arrastraban en diagonal).
 - [ ] Probar en tablet real (820 px): el panel de Chrome no deja simular ese ancho.
-- [ ] Copia de la entrega en el teléfono: «Arrastra tu archivo aquí» no aplica en pantalla táctil.
-- [ ] «Por calificar» vacío no ofrece acción (docs/ux-rules: vacíos con acción).
+- [x] Entrega en el teléfono: «Arrastra tu archivo aquí» se oculta en pantalla táctil (queda el botón).
+- [x] «Por calificar» vacío lleva a «Mis clases».
+- [x] Revisión de cierre (8 dic): Elly en el teléfono tapaba el diálogo de borrar un chat y dejaba la app sin
+      respuesta (z-50 ahora; Escape de un diálogo ya no cierra Elly); la precarga al apoyar el dedo lanzaba una
+      server action en cada deslizamiento y en cola con «Aprobar» (retirada) y un fallo de red quedaba en caché como
+      «sin acceso»; el asa de la hoja tapaba la X; doble margen inferior en `SidePanelForm` en el iPhone; el
+      armazón del portal pide campana, ventana de prematrícula y escritura suplantada a la vez que los contadores
+      (antes en fila); fuera los textos del cajón de accesos rápidos.
 - [ ] La vista rápida tarda 1–2 s por viaje (server action + `requerirUsuario` con segundo paso): medir y, si
       hace falta, una ruta de lectura con caché corta.
 

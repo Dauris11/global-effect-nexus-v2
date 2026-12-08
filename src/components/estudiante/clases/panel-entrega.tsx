@@ -233,7 +233,8 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
                 </div>
               ) : (
                 <>
-                  <p className="text-label">{t("panel.dropHere")}</p>
+                  {/* En pantalla táctil no se arrastra nada: queda solo el botón, que abre la cámara o los archivos. */}
+                  <p className="text-label pointer-coarse:hidden">{t("panel.dropHere")}</p>
                   <Button type="button" variant="secondary" size="sm" onClick={() => entrada.current?.click()}>
                     {t("panel.chooseFile")}
                   </Button>

@@ -3281,6 +3281,7 @@
     "submissions": {
       "title": "To grade",
       "empty": "You have no submissions waiting for a grade.",
+      "emptyAction": "Go to my classes",
       "count": "{count, plural, =1 {1 submission waiting for a grade} other {# submissions waiting for a grade}}",
       "late": "Late",
       "grade": "Grade out of {max}"
@@ -10220,47 +10221,6 @@
       "fechas": "Dates and effort",
       "responsables": "Assignees",
       "plan": "Project and deadline"
-    }
-  },
-  "accesoRapido": {
-    "title": "Quick access",
-    "open": "Open quick access",
-    "close": "Close quick access",
-    "scan": {
-      "title": "Scan asset",
-      "desc": "QR code with the camera"
-    },
-    "expense": {
-      "title": "Submit expense",
-      "desc": "Photo of the receipt"
-    },
-    "today": {
-      "title": "My day",
-      "desc": "Today's tasks"
-    },
-    "meeting": {
-      "title": "Schedule meeting",
-      "desc": "With the team or advising"
-    },
-    "inventory": {
-      "title": "Inventory",
-      "desc": "Equipment and tools"
-    },
-    "habitudes": {
-      "title": "Habitudes",
-      "desc": "Schools and evidence"
-    },
-    "ia": {
-      "title": "AI assistant",
-      "desc": "Ask or request an action"
-    },
-    "transport": {
-      "title": "Transport",
-      "desc": "Start route and map"
-    },
-    "notify": {
-      "title": "Send notice",
-      "desc": "To the team or a role"
     }
   },
   "transport": {

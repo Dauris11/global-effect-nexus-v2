@@ -41,11 +41,6 @@ export function EntityLink({ tipo, id, children, className }: { tipo: TipoEntida
         href={rutaDeEntidad(tipo, id)}
         data-entidad={tipo}
         className={cn("truncate font-medium text-marca-700 underline-offset-4 hover:underline focus-visible:rounded-[4px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none", className)}
-        // En pantallas táctiles no hay «pasar el ratón»: la consulta arranca al apoyar el dedo, unos 100–200 ms
-        // antes del clic, y la vista rápida suele abrir ya con los datos (la caché la comparte con el panel).
-        onPointerDown={(e) => {
-          if (vistaRapida && e.pointerType !== "mouse") void vistaRapida.cargar(tipo, id);
-        }}
         onClick={(e) => {
           if (!vistaRapida || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
           e.preventDefault();

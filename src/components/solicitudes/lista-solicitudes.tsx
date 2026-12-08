@@ -5,7 +5,6 @@ import { Check, ShieldCheck, X } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { EntityLink } from "@/components/acciones/entity-link";
-import { useVistaRapida } from "@/components/acciones/vista-rapida";
 import { AvatarPersona, PersonaConFoto } from "@/components/app/avatar-persona";
 import { CeldaAcciones } from "@/components/app/celda-acciones";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -54,7 +53,6 @@ export function ListaSolicitudes({
   const tl = useTranslations("listas");
   const tEnt = useTranslations("entidades");
   const locale = useLocale() as Locale;
-  const vistaRapida = useVistaRapida();
   const [abiertaId, setAbiertaId] = useState<string | null>(null);
   const [confirmando, setConfirmando] = useState<{ id: string; accion: AccionSolicitud } | null>(null);
 
@@ -90,10 +88,6 @@ export function ListaSolicitudes({
             >
               <button
                 type="button"
-                // Un alta abre con la ficha del candidato: se pide al apoyar el dedo para que el panel abra con ella.
-                onPointerDown={() => {
-                  if (fila.tipo === "alta_expediente" && fila.estudiante_id) void vistaRapida?.cargar("estudiante", fila.estudiante_id);
-                }}
                 onClick={() => setAbiertaId(fila.id)}
                 aria-label={`${l("view")}: ${fila.titulo}`}
                 className="flex w-full min-w-0 items-start gap-3 rounded-card p-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring active:bg-muted"

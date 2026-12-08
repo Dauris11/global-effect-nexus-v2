@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Input } from "@/components/ui/input";
+import { Link } from "@/i18n/navigation";
 import { fechaCorta } from "@/lib/fechas";
 import type { EntregaRevisable, TareaRevisable } from "@/lib/revision-entregas";
 import { cn } from "@/lib/utils";
@@ -90,7 +91,18 @@ export function RevisorEntregas({
     ).length;
 
   if (tareas.length === 0) {
-    return <EstadoVacio icono={FileCheck2} titulo={tSub("empty")} />;
+    // Vacío con acción (docs/ux-rules): sin entregas, lo útil es ir a las clases a asignar una tarea.
+    return (
+      <EstadoVacio
+        icono={FileCheck2}
+        titulo={tSub("empty")}
+        accion={
+          <Button asChild variant="secondary">
+            <Link href="/portal/profesor/clases">{tSub("emptyAction")}</Link>
+          </Button>
+        }
+      />
+    );
   }
 
   function alGuardar(id: string, calificacion: number, comentario: string) {

@@ -83,7 +83,7 @@ function SheetContent({ className, children, ...props }: React.ComponentProps<ty
           onPointerMove={alMover}
           onPointerUp={alSoltar}
           onPointerCancel={alSoltar}
-          className="sticky top-0 z-10 -mb-3 flex h-6 shrink-0 cursor-grab touch-none items-center justify-center bg-background/0 sm:hidden"
+          className="sticky top-0 z-10 mx-auto -mb-3 flex h-6 w-24 shrink-0 cursor-grab touch-none items-center justify-center sm:hidden"
         >
           <span className="h-1.5 w-10 rounded-full bg-linea-fuerte" />
         </div>

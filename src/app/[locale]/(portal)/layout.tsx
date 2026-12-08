@@ -53,10 +53,18 @@ export default async function LayoutPortal({
 
   // Distintivos del menú: lo vencido de mi lista (Inicio) y las solicitudes que me tocan. Una falla aquí no
   // debe tumbar la página: sin número, el menú sale igual.
-  const [vencidas, porAtender, configAgente] = await Promise.all([
+  // Todo lo del armazón sale A LA VEZ: antes la campana, la ventana de prematrícula y la escritura suplantada
+  // esperaban en fila detrás de estos contadores, y cada entrada al portal sumaba sus tres viajes a la base.
+  const [vencidas, porAtender, configAgente, ventanaEstudiante, avisos, escrituraSuplantada] = await Promise.all([
     prioridadesDe(usuario).then((l) => l.grupos.vencido.length).catch(() => 0),
     cuantasPorAtender(usuario).catch(() => 0),
     asistenteVisible ? configDelAgente(usuario.rol).catch(() => null) : Promise.resolve(null),
+    usuario.rol === "estudiante" ? ventanaVigente() : Promise.resolve(null),
+    // La campana vive en el armazón: una consulta para la lista y el contador, con la hora ya formateada (el
+    // navegador no recibe `date-fns` por una campana).
+    misNotificaciones(usuario.id, 8),
+    // Solo mientras un developer actúa como otra persona: la barra de arriba dice si lo que haga se guardará.
+    usuario.suplantando ? impersonationWriteActivo() : Promise.resolve(false),
   ]);
   const puedeAccionarIA =
     asistenteVisible &&
@@ -68,7 +76,7 @@ export default async function LayoutPortal({
   const rutasOcultas: string[] = [];
 
   if (usuario.rol === "estudiante") {
-    const ventana = await ventanaVigente();
+    const ventana = ventanaEstudiante;
 
     // La pestaña Prematrícula solo existe mientras la ventana está ABIERTA (pedido de la Fundación).
     if (!ventana?.abierta) rutasOcultas.push("/portal/estudiante/prematricula");
@@ -90,21 +98,6 @@ export default async function LayoutPortal({
       };
     }
   }
-
-  /*
-   * Los avisos de la campana. Una sola consulta para la lista y el contador
-   * (ver su cabecera), y se pide aquí porque la campana vive en el armazón: en
-   * la página no serviría, habría que repetirla en las cuarenta y cuatro.
-   *
-   * La hora se formatea en el servidor y viaja como cadena, igual que el aviso
-   * de prematrícula: así el navegador no recibe `date-fns` ni el diccionario de
-   * fechas por una campana.
-   */
-  const avisos = await misNotificaciones(usuario.id, 8);
-
-  // Solo importa mientras un developer actúa como otra persona: la barra de arriba cambia su texto si lo que
-  // haga se va a guardar (`tecnico.impersonation_write`) en vez de bloquearse.
-  const escrituraSuplantada = usuario.suplantando && (await impersonationWriteActivo());
 
   // La verificación en dos pasos sin activar ya no va en esta barra (se cortaba): es una prioridad del Inicio
   // (`providers/seguridad.ts`) y un banner descartable en Mi perfil.

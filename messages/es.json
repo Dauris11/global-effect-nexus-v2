@@ -3281,6 +3281,7 @@
     "submissions": {
       "title": "Por calificar",
       "empty": "No tienes entregas pendientes de calificar.",
+      "emptyAction": "Ir a mis clases",
       "count": "{count, plural, =1 {1 entrega esperando nota} other {# entregas esperando nota}}",
       "late": "Tarde",
       "grade": "Nota sobre {max}"
@@ -10220,47 +10221,6 @@
       "fechas": "Fechas y esfuerzo",
       "responsables": "Responsables",
       "plan": "Proyecto y plazo"
-    }
-  },
-  "accesoRapido": {
-    "title": "Acceso rápido",
-    "open": "Abrir accesos rápidos",
-    "close": "Cerrar accesos rápidos",
-    "scan": {
-      "title": "Escanear activo",
-      "desc": "Código QR con la cámara"
-    },
-    "expense": {
-      "title": "Rendir gasto",
-      "desc": "Foto del comprobante"
-    },
-    "today": {
-      "title": "Mi día",
-      "desc": "Tareas de hoy"
-    },
-    "meeting": {
-      "title": "Agendar reunión",
-      "desc": "Con el equipo o asesoría"
-    },
-    "inventory": {
-      "title": "Inventario",
-      "desc": "Equipos y herramientas"
-    },
-    "habitudes": {
-      "title": "Habitudes",
-      "desc": "Liceos y evidencias"
-    },
-    "ia": {
-      "title": "Asistente IA",
-      "desc": "Pregunta o pide una acción"
-    },
-    "transport": {
-      "title": "Transporte",
-      "desc": "Iniciar ruta y mapa"
-    },
-    "notify": {
-      "title": "Enviar aviso",
-      "desc": "Al equipo o a un rol"
     }
   },
   "transport": {

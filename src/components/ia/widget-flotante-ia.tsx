@@ -118,7 +118,8 @@ export function WidgetFlotanteIA({
   // mientras se escribe, y Escape (teclado de tablet) lo cierra como cualquier otra hoja.
   useEffect(() => {
     if (!abierto) return;
-    const alTeclear = (e: KeyboardEvent) => e.key === "Escape" && setAbierto(false);
+    // `defaultPrevented`: el Escape que cierra un diálogo abierto desde Elly (borrar un chat) no cierra también Elly.
+    const alTeclear = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && setAbierto(false);
     window.addEventListener("keydown", alTeclear);
     const movil = window.matchMedia("(max-width: 767px)").matches;
     const previo = document.body.style.overflow;
@@ -658,7 +659,7 @@ export function WidgetFlotanteIA({
             exit={reducido ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
             transition={transicionPanel}
             style={{ transformOrigin: "bottom right" }}
-            className="border-linea bg-background shadow-elevada fixed inset-x-0 bottom-0 z-[60] flex h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] w-full flex-col overflow-hidden rounded-t-hoja border pb-[env(safe-area-inset-bottom)] md:inset-x-auto md:right-6 md:bottom-24 md:h-[600px] md:max-h-[calc(100dvh-8rem)] md:w-[420px] md:rounded-hoja md:pb-0"
+            className="border-linea bg-background shadow-elevada fixed inset-x-0 bottom-0 z-50 flex h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] w-full flex-col overflow-hidden rounded-t-hoja border pb-[env(safe-area-inset-bottom)] md:inset-x-auto md:right-6 md:bottom-24 md:h-[600px] md:max-h-[calc(100dvh-8rem)] md:w-[420px] md:rounded-hoja md:pb-0"
           >
             <div className="border-linea flex items-center gap-3 border-b px-4 py-3">
               {enModoAccion ? (
