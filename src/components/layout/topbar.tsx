@@ -196,9 +196,14 @@ export function TopBar({
 
         {/* Con un rol prestado, el control vive en la franja de arriba. */}
         {rol === rolReal && !suplantando && (
-          <div className="hidden md:block">
-            <VerComo rol={rol} rolReal={rolReal} />
-          </div>
+          <>
+            <div className="hidden md:block">
+              <VerComo rol={rol} rolReal={rolReal} />
+            </div>
+            <div className="md:hidden">
+              <VerComo rol={rol} rolReal={rolReal} compacto />
+            </div>
+          </>
         )}
 
         <Campana avisos={avisos} sinLeer={sinLeer} />

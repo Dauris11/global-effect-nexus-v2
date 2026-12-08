@@ -453,7 +453,8 @@
     "pasaje": "Transport allowance",
     "recruitment": "Recruitment",
     "monthlyService": "Monthly service",
-    "teachersToday": "Teachers today"
+    "teachersToday": "Teachers today",
+    "badgeCount": "{count, plural, one {# pending} other {# pending}}"
   },
   "landing": {
     "navMain": "Main",

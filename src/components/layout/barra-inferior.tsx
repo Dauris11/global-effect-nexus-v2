@@ -8,6 +8,7 @@ import { CajonAccionesRapidas } from "@/components/layout/cajon-acciones-rapidas
 import { usePermisos } from "@/components/layout/proveedor-permisos";
 import { Link, usePathname } from "@/i18n/navigation";
 import { esRutaActiva, pestanasMoviles, type PestanaMovil } from "@/lib/nav";
+import { MODULOS } from "@/lib/nav-modulos";
 import type { Rol } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 
@@ -19,14 +20,27 @@ import { cn } from "@/lib/utils";
  * - Menú "Más" como hoja lateral completa.
  * - Soporte de áreas seguras (safe-area-inset-bottom) para iPhones modernos.
  */
+type Insignias = { vencidos?: number; solicitudes?: number };
+
+/**
+ * Qué número lleva cada pestaña. Sale de `MODULOS` (el mismo que pinta el sidebar): un módulo con
+ * `insignia` la enseña en la pestaña que abre cualquiera de sus pantallas.
+ */
+function insigniaDePestana(href: string): keyof Insignias | undefined {
+  return Object.values(MODULOS).find((m) => m.insignia && m.pestanas.some((p) => href === p.href || href.startsWith(`${p.href}/`)))
+    ?.insignia;
+}
+
 export function BarraInferior({
   rol,
   menuAbierto,
   onAbrirMenu,
+  insignias,
 }: {
   rol: Rol;
   menuAbierto: boolean;
   onAbrirMenu: () => void;
+  insignias?: Insignias;
 }) {
   const [accionesRapidasAbiertas, setAccionesRapidasAbiertas] = useState(false);
   const t = useTranslations("nav");
@@ -50,9 +64,29 @@ export function BarraInferior({
   const cuatro = rol === "estudiante";
   const pMas = pestanas.find((p) => p.tipo === "mas") ?? pestanas[pestanas.length - 1];
 
+  // Lo que no tiene pestaña propia se suma en «Más»: en el móvil los números del sidebar no se veían.
+  const visibles = [p0, p1, p2].flatMap((p) =>
+    p?.tipo === "enlace" ? [insigniaDePestana(p.href)] : [],
+  );
+  const numeroDe = (pestana: PestanaMovil): number => {
+    if (pestana.tipo === "enlace") {
+      const clave = insigniaDePestana(pestana.href);
+
+      return clave ? (insignias?.[clave] ?? 0) : 0;
+    }
+
+    return (["vencidos", "solicitudes"] as const)
+      .filter((k) => !visibles.includes(k))
+      .reduce((n, k) => n + (insignias?.[k] ?? 0), 0);
+  };
+
   const renderItem = (pestana: PestanaMovil | undefined, clave: string) => {
     if (!pestana) return <li key={clave} />;
     const Icono = pestana.icono;
+    const numero = numeroDe(pestana);
+    // Rojo solo para lo vencido, como en el sidebar; «Más» es rojo si esconde algo vencido.
+    const roja =
+      pestana.tipo === "enlace" ? insigniaDePestana(pestana.href) === "vencidos" : !visibles.includes("vencidos") && (insignias?.vencidos ?? 0) > 0;
     const esActiva = pestana.tipo === "mas" ? menuAbierto : pestana === activa;
     const clases = cn(
       "group flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transicion-control outline-none focus-visible:bg-muted active:scale-95",
@@ -62,13 +96,27 @@ export function BarraInferior({
       <>
         {/* La pestaña activa sube el icono 2 px: se nota el cambio sin que nada
             salte, y en grises sigue leyéndose por el peso del texto. */}
-        <Icono
-          className={cn(
-            "size-5 transition-transform duration-(--duracion-media) ease-salida",
-            esActiva && "-translate-y-0.5",
+        <span className="relative">
+          <Icono
+            className={cn(
+              "size-5 transition-transform duration-(--duracion-media) ease-salida",
+              esActiva && "-translate-y-0.5",
+            )}
+          />
+          {numero > 0 && (
+            <span
+              data-insignia
+              className={cn(
+                "absolute -top-1.5 left-3 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-background px-1 text-[10px] leading-none font-semibold tabular-nums",
+                roja ? "bg-status-danger text-white" : "bg-tinta text-background",
+              )}
+            >
+              {numero > 99 ? "99+" : numero}
+            </span>
           )}
-        />
+        </span>
         <span className="max-w-full truncate px-1">{t(pestana.etiqueta)}</span>
+        {numero > 0 && <span className="sr-only">{t("badgeCount", { count: numero })}</span>}
       </>
     );
 

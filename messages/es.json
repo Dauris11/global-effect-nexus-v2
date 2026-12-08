@@ -453,7 +453,8 @@
     "pasaje": "Pasaje",
     "recruitment": "Reclutamiento",
     "monthlyService": "Servicio mensual",
-    "teachersToday": "Profesores hoy"
+    "teachersToday": "Profesores hoy",
+    "badgeCount": "{count, plural, one {# pendiente} other {# pendientes}}"
   },
   "landing": {
     "navMain": "Principal",

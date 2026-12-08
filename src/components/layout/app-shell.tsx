@@ -147,6 +147,7 @@ export function AppShell({
             rol={rol}
             menuAbierto={abiertaEnMovil}
             onAbrirMenu={() => setAbiertaEnMovil(true)}
+            insignias={insignias}
           />
         </div>
       </div>

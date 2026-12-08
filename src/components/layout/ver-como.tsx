@@ -42,6 +42,7 @@ export function VerComo({
   nombre,
   suplantando = false,
   escrituraSuplantada = false,
+  compacto = false,
 }: {
   rol: Rol;
   rolReal: Rol;
@@ -50,6 +51,8 @@ export function VerComo({
   suplantando?: boolean;
   /** `tecnico.impersonation_write` activo: lo que se haga se guarda, y el aviso lo dice. */
   escrituraSuplantada?: boolean;
+  /** Solo el ojo: en la barra del móvil no cabe el botón con texto, y sin él «Ver como» no existía ahí. */
+  compacto?: boolean;
 }) {
   const t = useTranslations("verComo");
   const tRaiz = useTranslations();
@@ -67,11 +70,22 @@ export function VerComo({
   const menu = (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="secondary" size="md" cargando={pendiente} className="gap-1.5">
-          <Eye className="size-4" aria-hidden />
-          {viendoOtro ? t("cambiar") : t("label")}
-          <ChevronDown className="size-4" aria-hidden />
-        </Button>
+        {compacto ? (
+          <button
+            type="button"
+            aria-label={viendoOtro ? t("cambiar") : t("label")}
+            disabled={pendiente}
+            className="flex size-9 items-center justify-center rounded-full text-tinta transicion-control hover:bg-muted active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+          >
+            <Eye className="size-5" aria-hidden />
+          </button>
+        ) : (
+          <Button variant="secondary" size="md" cargando={pendiente} className="gap-1.5">
+            <Eye className="size-4" aria-hidden />
+            {viendoOtro ? t("cambiar") : t("label")}
+            <ChevronDown className="size-4" aria-hidden />
+          </Button>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuLabel>{t("rolesSection")}</DropdownMenuLabel>

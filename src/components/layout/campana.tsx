@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bell, BellRing, Check, ChevronRight } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
@@ -56,6 +56,15 @@ export function Campana({ avisos, sinLeer }: { avisos: readonly AvisoVisible[]; 
   // Controlado para cerrarlo al tocar un aviso: los avisos no son `DropdownMenuItem` (llevan su formulario) y,
   // sin esto, en el móvil el menú seguía abierto encima de la página a la que se iba.
   const [abierto, setAbierto] = useState(false);
+
+  // Con el portal instalado como app, el número va también en el icono del teléfono (Badging API).
+  // Donde no existe (Safari sin instalar, Firefox) no hace nada.
+  useEffect(() => {
+    const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+
+    if (sinLeer > 0) void nav.setAppBadge?.(sinLeer).catch(() => {});
+    else void nav.clearAppBadge?.().catch(() => {});
+  }, [sinLeer]);
 
   return (
     <DropdownMenu open={abierto} onOpenChange={setAbierto}>
