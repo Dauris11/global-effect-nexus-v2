@@ -29,6 +29,12 @@ módulo) — esto es solo la cola de pendientes concretos.
       Corregido: `PageHeader` con tres acciones se salía (Nómina, Universidades, Liceos, Reportes de Habitudes);
       rejillas `grid` sin columnas base tomaban el ancho del contenido (Liceos, **Por calificar del docente**, ~190
       más): regla base `:where(.grid)` → `minmax(0, 1fr)`; etiqueta de rol cortada en «Ver como usuario».
+- [x] App instalada en negro al abrir: el servidor no mandaba nada hasta tener sesión, permisos y conteos del
+      armazón. `[locale]/loading.tsx` con `PantallaArranque` (el globo del logo dibujándose trazo a trazo,
+      `GloboAnimado`) sale al instante. Efecto: sin sesión, `/inicio` redirige a `/login` desde el navegador
+      (JS o `meta refresh`) y no con un 307.
+- [x] Pestañas del expediente en el teléfono: selector con la sección actual que abre una hoja con las cinco; en
+      todas las filas de pestañas `overflow-y-hidden` (se arrastraban en diagonal).
 - [ ] Probar en tablet real (820 px): el panel de Chrome no deja simular ese ancho.
 - [ ] Copia de la entrega en el teléfono: «Arrastra tu archivo aquí» no aplica en pantalla táctil.
 - [ ] «Por calificar» vacío no ofrece acción (docs/ux-rules: vacíos con acción).

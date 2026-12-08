@@ -3,8 +3,13 @@
  * porque ese archivo es «use client»: desde un componente de servidor, importar una constante de él
  * daría una referencia de cliente y no el texto. Las usan `TabsList`/`TabsTrigger` y `PestanasEnlace`.
  */
+/**
+ * `overflow-y-hidden` explícito: con solo `overflow-x-auto` el navegador vuelve `auto` también el eje vertical, y
+ * como la raya de la pestaña activa sobresale 3 px, la fila se podía arrastrar en diagonal con el dedo (expediente
+ * en el móvil, dic 2026). `overscroll-x-contain`: al llegar al final no tira de la página ni del gesto «atrás».
+ */
 export const CLASES_LISTA_PESTANAS =
-  "sin-barra inline-flex h-10 w-full max-w-full items-end justify-start gap-6 overflow-x-auto border-b border-linea text-tinta-2";
+  "sin-barra inline-flex h-10 w-full max-w-full items-end justify-start gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain border-b border-linea text-tinta-2";
 
 export const CLASES_PESTANA = [
   "group/tab relative -mb-px inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap border-b-2 border-transparent px-1 text-sm font-medium transition-colors duration-(--duracion-rapida) hover:text-marca-700",

@@ -2161,6 +2161,7 @@
       "tenure": "{time} in the Foundation",
       "tenureNone": "No entry date on record",
       "tenureLabel": "Time in the Foundation",
+      "sectionsLabel": "Record sections",
       "years": "{n, plural, one {# year} other {# years}}",
       "months": "{n, plural, one {# month} other {# months}}",
       "days": "{n, plural, one {# day} other {# days}}",

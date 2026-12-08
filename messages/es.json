@@ -2161,6 +2161,7 @@
       "tenure": "Lleva {time} en la Fundación",
       "tenureNone": "Sin fecha de ingreso registrada",
       "tenureLabel": "Tiempo en la Fundación",
+      "sectionsLabel": "Secciones del expediente",
       "years": "{n, plural, one {# año} other {# años}}",
       "months": "{n, plural, one {# mes} other {# meses}}",
       "days": "{n, plural, one {# día} other {# días}}",
