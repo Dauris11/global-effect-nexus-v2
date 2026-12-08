@@ -25,13 +25,20 @@ const ESTADO_INICIAL = "postulado";
  * la persona revisa antes de guardar. Al guardar NO se cambia de página: aviso «Expediente
  * creado» con «Ver» y la fila nueva resaltada en la lista.
  */
-export function NuevoExpediente({ universidades }: { universidades: readonly { id: string; siglas: string }[] }) {
+export function NuevoExpediente({
+  universidades,
+  abrirInicial = false,
+}: {
+  universidades: readonly { id: string; siglas: string }[];
+  /** `?accion=nuevo` (Inicio, ⌘K): llega con el panel abierto, sin un clic más. */
+  abrirInicial?: boolean;
+}) {
   const t = useTranslations("listas.expedientes");
   const te = useTranslations("estados");
   const avisar = useToast();
   const router = useRouter();
   const entrada = useRef<HTMLInputElement>(null);
-  const [abierto, setAbierto] = useState(false);
+  const [abierto, setAbierto] = useState(abrirInicial);
   const [nombre, setNombre] = useState("");
   const [cedula, setCedula] = useState("");
   const [error, setError] = useState<string | null>(null);

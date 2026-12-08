@@ -454,7 +454,16 @@
     "recruitment": "Reclutamiento",
     "monthlyService": "Servicio mensual",
     "teachersToday": "Profesores hoy",
-    "badgeCount": "{count, plural, one {# pendiente} other {# pendientes}}"
+    "badgeCount": "{count, plural, one {# pendiente} other {# pendientes}}",
+    "commandSearching": "Buscando…",
+    "commandNothing": "Nada coincide en pantallas ni registros",
+    "commandGroups": {
+      "estudiantes": "Estudiantes",
+      "solicitudes": "Solicitudes",
+      "proyectos": "Proyectos",
+      "patrocinadores": "Patrocinadores",
+      "activos": "Activos"
+    }
   },
   "landing": {
     "navMain": "Principal",
@@ -11657,7 +11666,8 @@
     "primary": {
       "newRequest": "Nueva solicitud",
       "register": "Registrar",
-      "publishTask": "Publicar tarea"
+      "publishTask": "Publicar tarea",
+      "more": "Más opciones para crear"
     },
     "quick": {
       "newFile": "Nuevo expediente",

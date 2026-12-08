@@ -23,6 +23,15 @@ motivo y filtro de tipos en Solicitudes · 4) datos demo y fotos rotas · 5) bot
 - [x] Contabilidad › Inicio: ingresos del mes desde el mayor (como la gráfica); total ejecutado del presupuesto
       cuenta cada cuenta una vez.
 - [x] Inicio «Para mí»: sin las tareas vencidas de otros (escaladas), que siguen en «Equipo».
+**2. Búsqueda y «Nueva solicitud» (hecho):**
+- [x] ⌘K busca registros (estudiantes, solicitudes, proyectos, patrocinadores, activos) con el permiso de cada
+      pantalla destino; se abre en blanco cada vez.
+- [x] Botón dividido en Inicio: el texto abre el formulario de nueva solicitud (`/solicitudes?nuevo=1`) y la flecha
+      el resto; «Nuevo expediente» abre su panel (`?accion=nuevo`); el menú ya no repite «Nueva tarea».
+      `/solicitudes?id=` resalta la solicitud (enlaces de avisos y de la búsqueda).
+- [ ] «Becas» está en el área Patrocinadores del menú pero vive en Estudiantes: decidir dónde va.
+- [ ] «Nuevo proyecto» de Crear rápido solo lleva al tablero (falta abrir el alta directo).
+
 - [ ] **Decide la Fundación:** carrera real de Ashley Cabrera (catálogo: Ing. en Sistemas; texto: Psicología Clínica).
 - [ ] **Decide la Fundación:** la cuenta 5.2.3.4 «Gastos de Viajes y Agenda» está en dos áreas del presupuesto
       (Otros Gastos y Gastos de Oficina): dejarla en una.

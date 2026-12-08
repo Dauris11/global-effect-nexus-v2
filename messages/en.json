@@ -454,7 +454,16 @@
     "recruitment": "Recruitment",
     "monthlyService": "Monthly service",
     "teachersToday": "Teachers today",
-    "badgeCount": "{count, plural, one {# pending} other {# pending}}"
+    "badgeCount": "{count, plural, one {# pending} other {# pending}}",
+    "commandSearching": "Searching…",
+    "commandNothing": "Nothing matches in screens or records",
+    "commandGroups": {
+      "estudiantes": "Students",
+      "solicitudes": "Requests",
+      "proyectos": "Projects",
+      "patrocinadores": "Sponsors",
+      "activos": "Assets"
+    }
   },
   "landing": {
     "navMain": "Main",
@@ -11657,7 +11666,8 @@
     "primary": {
       "newRequest": "New request",
       "register": "Record",
-      "publishTask": "Publish assignment"
+      "publishTask": "Publish assignment",
+      "more": "More ways to create"
     },
     "quick": {
       "newFile": "New student file",

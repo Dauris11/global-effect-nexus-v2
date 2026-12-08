@@ -112,7 +112,7 @@ export default async function PaginaExpedientes({
   const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
 
   // El alta es la ÚNICA acción primaria de la página; se arma una vez y también sirve en el vacío.
-  const nuevo = puedeEscribir ? <NuevoExpediente universidades={arbol?.universidades ?? []} /> : null;
+  const nuevo = puedeEscribir ? <NuevoExpediente universidades={arbol?.universidades ?? []} abrirInicial={crudo.accion === "nuevo"} /> : null;
 
   // Los chips reemplazan a las tarjetas de cifras: el conteo vive dentro del filtro.
   const chips = [

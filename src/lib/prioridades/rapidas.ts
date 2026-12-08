@@ -25,7 +25,7 @@ import type { Rol } from "@/lib/rbac";
 /** Un acceso de «Crear rápido»: `clave` es la etiqueta en `priorities.quick.<clave>`. */
 export type AccesoRapido = { clave: string; href: string; icono: LucideIcon };
 
-const NUEVA_SOLICITUD: AccesoRapido = { clave: "newRequest", href: "/solicitudes", icono: ClipboardList };
+const NUEVA_SOLICITUD: AccesoRapido = { clave: "newRequest", href: "/solicitudes?nuevo=1", icono: ClipboardList };
 
 /** Tres accesos por rol (los de la maqueta). Cada ruta la protege su propia pantalla. */
 export const ACCESOS_RAPIDOS: Record<Rol, readonly AccesoRapido[]> = {
@@ -42,7 +42,7 @@ export const ACCESOS_RAPIDOS: Record<Rol, readonly AccesoRapido[]> = {
     { clave: "viewReports", href: "/reportes", icono: BarChart3 },
   ],
   admin: [
-    { clave: "newFile", href: "/estudiantes/expedientes", icono: FilePlus2 },
+    { clave: "newFile", href: "/estudiantes/expedientes?accion=nuevo", icono: FilePlus2 },
     { clave: "uploadGrades", href: "/academico/calificaciones", icono: Upload },
     { clave: "sponsorLetter", href: "/patrocinadores/cartas", icono: Mail },
   ],
@@ -86,7 +86,7 @@ export function botonPrimarioDe(rol: Rol): BotonPrimario | null {
     return {
       tipo: "menu",
       etiqueta: "newRequest",
-      opciones: [NUEVA_SOLICITUD, { clave: "newFile", href: "/estudiantes/expedientes", icono: FilePlus2 }, { clave: "newTask", href: "/proyectos/mis-tareas", icono: ListTodo }],
+      opciones: [NUEVA_SOLICITUD, { clave: "newFile", href: "/estudiantes/expedientes?accion=nuevo", icono: FilePlus2 }],
     };
   }
   if (rol === "contabilidad") {

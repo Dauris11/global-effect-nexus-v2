@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { CornerDownLeft, Search } from "@/components/ui/icon";
+import { useEffect, useState } from "react";
+import { CornerDownLeft, FileText, FolderKanban, HandCoins, Inbox, Package, Search, Users } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { usePermisos } from "@/components/layout/proveedor-permisos";
@@ -10,6 +10,15 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { itemsDeArea, menuDe } from "@/lib/nav";
 import type { Rol } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
+import { buscarEnPortal, type GrupoBusqueda, type ResultadoBusqueda } from "@/server/busqueda/acciones";
+
+const ICONO_GRUPO: Record<GrupoBusqueda, typeof FileText> = {
+  estudiantes: Users,
+  solicitudes: Inbox,
+  proyectos: FolderKanban,
+  patrocinadores: HandCoins,
+  activos: Package,
+};
 
 /**
  * Buscador de comandos (Cmd/Ctrl+K): escribe y salta a una pantalla.
@@ -18,6 +27,9 @@ import { cn } from "@/lib/utils";
  * permiso—, así que nunca ofrece una puerta que el servidor vaya a cerrar.
  * Cada resultado dice además en qué área vive, porque "Calificaciones" está en
  * Académico y quien busca no tiene por qué saberlo.
+ *
+ * Con dos letras o más busca además REGISTROS (estudiantes, solicitudes, proyectos, patrocinadores y
+ * activos) en el servidor, cada grupo con el permiso de la pantalla a la que lleva.
  *
  * Flechas para moverse, Enter para ir. La lista sigue siendo de enlaces de
  * verdad: con Tab y un lector de pantalla funciona igual.
@@ -35,6 +47,18 @@ export function BuscadorComandos({
   const router = useRouter();
   const [termino, setTermino] = useState("");
   const [elegido, setElegido] = useState(0);
+  // La respuesta guarda para qué término es: así «buscando» y los registros visibles se derivan, y una
+  // respuesta vieja nunca se muestra con otro término.
+  const [respuesta, setRespuesta] = useState<{ para: string; filas: ResultadoBusqueda[] }>({ para: "", filas: [] });
+  // Cada vez que se abre, empieza en blanco (antes conservaba la búsqueda anterior si se abría con ⌘K).
+  const [abiertoAntes, setAbiertoAntes] = useState(abierto);
+  if (abierto !== abiertoAntes) {
+    setAbiertoAntes(abierto);
+    if (abierto) {
+      setTermino("");
+      setElegido(0);
+    }
+  }
 
   const permisos = usePermisos();
   const todos = menuDe(rol, permisos).flatMap((area) =>
@@ -49,6 +73,28 @@ export function BuscadorComandos({
         normalizar(t(item.etiqueta)).includes(buscado) ||
         normalizar(t(item.area)).includes(buscado)),
   );
+
+  const texto = termino.trim();
+  const conRegistros = texto.length >= 2;
+  const registros = conRegistros && respuesta.para === texto ? respuesta.filas : [];
+  const buscando = conRegistros && respuesta.para !== texto;
+
+  // Registros: con una pausa corta para no consultar en cada tecla.
+  useEffect(() => {
+    if (!conRegistros) return;
+    let vigente = true;
+    const reloj = setTimeout(() => {
+      buscarEnPortal(texto)
+        .then((filas) => vigente && setRespuesta({ para: texto, filas }))
+        .catch(() => vigente && setRespuesta({ para: texto, filas: [] }));
+    }, 250);
+    return () => {
+      vigente = false;
+      clearTimeout(reloj);
+    };
+  }, [texto, conRegistros]);
+
+  const destinos = [...resultados.map((r) => r.href), ...registros.map((r) => r.href)];
 
   const cerrar = (valor: boolean) => {
     onCambiar(valor);
@@ -88,13 +134,13 @@ export function BuscadorComandos({
             onKeyDown={(evento) => {
               if (evento.key === "ArrowDown") {
                 evento.preventDefault();
-                setElegido((i) => Math.min(i + 1, resultados.length - 1));
+                setElegido((i) => Math.min(i + 1, destinos.length - 1));
               } else if (evento.key === "ArrowUp") {
                 evento.preventDefault();
                 setElegido((i) => Math.max(i - 1, 0));
-              } else if (evento.key === "Enter" && resultados[elegido]) {
+              } else if (evento.key === "Enter" && destinos[elegido]) {
                 evento.preventDefault();
-                ir(resultados[elegido].href);
+                ir(destinos[elegido]);
               }
             }}
             placeholder={t("commandPlaceholder")}
@@ -104,8 +150,10 @@ export function BuscadorComandos({
         </div>
 
         <ul className="max-h-[60dvh] overflow-y-auto p-2">
-          {resultados.length === 0 && (
-            <li className="px-3 py-8 text-center text-sm text-tinta-2">{t("commandEmpty")}</li>
+          {resultados.length === 0 && registros.length === 0 && (
+            <li className="px-3 py-8 text-center text-sm text-tinta-2">
+              {buscando ? t("commandSearching") : conRegistros ? t("commandNothing") : t("commandEmpty")}
+            </li>
           )}
           {resultados.map((item, indice) => {
             const Icono = item.icono;
@@ -130,6 +178,38 @@ export function BuscadorComandos({
                       {t(item.etiqueta)}
                     </span>
                     <span className="texto-meta block truncate">{t(item.area)}</span>
+                  </span>
+                  {activo && <CornerDownLeft className="size-4 shrink-0 text-tinta-3" />}
+                </Link>
+              </li>
+            );
+          })}
+          {registros.map((r, i) => {
+            const indice = resultados.length + i;
+            const activo = indice === elegido;
+            const Icono = ICONO_GRUPO[r.grupo];
+            const primeroDelGrupo = i === 0 || registros[i - 1].grupo !== r.grupo;
+
+            return (
+              <li key={`${r.grupo}:${r.id}`}>
+                {primeroDelGrupo && (
+                  <p className="px-3 pb-1 pt-3 text-meta font-semibold text-tinta-2">{t(`commandGroups.${r.grupo}`)}</p>
+                )}
+                <Link
+                  href={r.href}
+                  onClick={() => cerrar(false)}
+                  onMouseEnter={() => setElegido(indice)}
+                  className={cn(
+                    "flex h-14 items-center gap-3 rounded-control px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    activo && "bg-muted",
+                  )}
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-tinta">
+                    <Icono className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-medium text-tinta">{r.titulo}</span>
+                    {r.detalle && <span className="texto-meta block truncate">{r.detalle}</span>}
                   </span>
                   {activo && <CornerDownLeft className="size-4 shrink-0 text-tinta-3" />}
                 </Link>

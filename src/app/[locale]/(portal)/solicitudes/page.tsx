@@ -79,9 +79,9 @@ export default async function PaginaSolicitudes({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ tipo?: string; estado?: string; q?: string; clase?: string; nuevo?: string }>;
+  searchParams: Promise<{ tipo?: string; estado?: string; q?: string; clase?: string; nuevo?: string; id?: string }>;
 }) {
-  const [{ locale }, { tipo: tipoPedido, estado: estadoPedido, q, clase, nuevo }] = await Promise.all([
+  const [{ locale }, { tipo: tipoPedido, estado: estadoPedido, q, clase, nuevo, id: idPedido }] = await Promise.all([
     params,
     searchParams,
   ]);
@@ -181,8 +181,11 @@ export default async function PaginaSolicitudes({
         count: conteos.propias[e] ?? 0,
       }));
 
+  // `?id=` (enlaces de avisos y de la búsqueda) resalta esa solicitud igual que una recién creada.
+  const resaltar = [nuevo, idPedido].find((v): v is string => /^[0-9a-f-]{36}$/i.test(v ?? ""));
   const tipoInicial = esTipoSolicitud(tipoPedido) ? tipoPedido : undefined;
-  const abrirInicial = Boolean(
+  // `?nuevo=1` (Inicio, ⌘K) abre el formulario directo; `?nuevo=<id>` resalta la recién creada.
+  const abrirInicial = nuevo === "1" || Boolean(
     tipoInicial &&
       (esSolicitudDinamica(tipoInicial) || (tipos as readonly string[]).includes(tipoInicial)),
   );
@@ -271,13 +274,13 @@ export default async function PaginaSolicitudes({
           )
         ) : vista === MIAS || !revisa ? (
           <TablaMisSolicitudes
-            resaltarId={/^[0-9a-f-]{36}$/i.test(nuevo ?? "") ? nuevo : undefined}
+            resaltarId={resaltar}
             filas={filas}
             catalogos={catalogos}
           />
         ) : (
           <ListaSolicitudes
-            resaltarId={/^[0-9a-f-]{36}$/i.test(nuevo ?? "") ? nuevo : undefined}
+            resaltarId={resaltar}
             filas={filas}
             mostrarSolicitante={mostrarSolicitante}
             catalogos={catalogos}

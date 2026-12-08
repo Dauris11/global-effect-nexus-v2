@@ -260,7 +260,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           },
           // Acciones del buscador ⌘K: no son pantallas del menú, son «hacer X» (docs/ux-rules.md).
           { etiqueta: "newFileAction", href: "/estudiantes/expedientes?accion=nuevo", icono: Users, permiso: "expedientes.escribir", soloBusqueda: true },
-          { etiqueta: "newRequestAction", href: "/solicitudes?accion=nueva", icono: Inbox, universal: true, soloBusqueda: true },
+          { etiqueta: "newRequestAction", href: "/solicitudes?nuevo=1", icono: Inbox, universal: true, soloBusqueda: true },
           {
             etiqueta: "atRisk",
             href: "/estudiantes/en-riesgo",
