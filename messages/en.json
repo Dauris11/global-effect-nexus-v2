@@ -12032,7 +12032,9 @@
     },
     "expediente": {
       "historyTitle": "Full academic history",
-      "register": "Record term grades"
+      "register": "Record term grades",
+      "filterTerm": "Filter by term",
+      "allTerms": "All terms"
     },
     "register": {
       "period": "Term",

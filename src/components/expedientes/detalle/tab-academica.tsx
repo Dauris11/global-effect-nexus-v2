@@ -1,9 +1,8 @@
-import { ClipboardPen, History } from "@/components/ui/icon";
+import { ClipboardPen } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
-import { HistorialAcademico } from "@/components/academico/historial-academico";
 import { GraficaTendencia } from "@/components/dashboard/graficas";
-import { SeccionDesplegable } from "@/components/expedientes/detalle/seccion-desplegable";
+import { HistorialPorCuatrimestre } from "@/components/expedientes/detalle/historial-por-cuatrimestre";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { diaEnRD } from "@/lib/fechas";
@@ -93,9 +92,7 @@ export async function TabAcademica({
         </div>
       )}
 
-      <SeccionDesplegable titulo={th("expediente.historyTitle")} icono={History} abiertoInicial={seccionPedida === "historial"}>
-        <HistorialAcademico periodos={historial} />
-      </SeccionDesplegable>
+      <HistorialPorCuatrimestre periodos={historial} abiertoInicial={seccionPedida === "historial"} />
 
       <SeccionGlobal360
         estudianteId={e.id}

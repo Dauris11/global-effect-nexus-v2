@@ -12032,7 +12032,9 @@
     },
     "expediente": {
       "historyTitle": "Historial académico completo",
-      "register": "Registrar calificaciones del período"
+      "register": "Registrar calificaciones del período",
+      "filterTerm": "Filtrar por cuatrimestre",
+      "allTerms": "Todos los cuatrimestres"
     },
     "register": {
       "period": "Período",
