@@ -43,6 +43,8 @@ export type EstadoAcademico = {
     | "decision_invalida"
     | "invalido"
     | "error";
+  /** El examen recién creado: el panel lleva al docente a armar sus preguntas. */
+  examenId?: string;
 };
 
 const TIPOS_PORTADA = ["image/jpeg", "image/png", "image/webp"];
@@ -169,6 +171,7 @@ export async function publicarTarea(
   // NUMERIC(5,2) admite hasta 999.99; 100 sobra para un peso relativo.
   if (!Number.isFinite(peso) || peso <= 0 || peso > 100) return { estado: "invalido" };
 
+  let examenId: string | undefined;
   try {
     /*
      * El INSERT lleva la comprobación de que la clase es de este docente en un
@@ -200,10 +203,12 @@ export async function publicarTarea(
     );
 
     if (!creada) return { estado: "no_encontrado" };
+    if (tipo === "examen") examenId = creada.id;
 
     // Avisa en la campana a todos los estudiantes inscritos en esa clase y período
-    // que tengan cuenta activa vinculada.
-    await consultar(
+    // que tengan cuenta activa vinculada. Un examen avisa después, cuando el docente lo deja listo con sus
+    // preguntas (`server/examenes`): avisar ahora llevaría a un examen vacío.
+    if (tipo !== "examen") await consultar(
       `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo, enlace)
        SELECT DISTINCT u.id, $3, $4, 'tarea', '/portal/estudiante/tareas'
          FROM inscripcion_360 i
@@ -237,7 +242,7 @@ export async function publicarTarea(
 
   refrescar();
 
-  return { estado: "ok" };
+  return { estado: "ok", examenId };
 }
 
 /**
@@ -601,6 +606,7 @@ export async function publicarTareaMateria(
   if (!esUuid(materiaId)) return { estado: "invalido" };
   if (!Number.isFinite(peso) || peso <= 0 || peso > 100) return { estado: "invalido" };
 
+  let examenId: string | undefined;
   try {
     const creada = await consultarUna<{ id: string; materia: string }>(
       `INSERT INTO asignacion (
@@ -639,8 +645,10 @@ export async function publicarTareaMateria(
     );
 
     if (!creada) return { estado: "no_encontrado" };
+    if (tipo === "examen") examenId = creada.id;
 
-    await consultar(
+    // El examen avisa cuando queda listo con sus preguntas, no al crearlo vacío.
+    if (tipo !== "examen") await consultar(
       `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo, enlace)
        SELECT DISTINCT u.id, $2, $3, 'tarea', '/portal/estudiante/tareas'
          FROM inscripcion i
@@ -665,7 +673,7 @@ export async function publicarTareaMateria(
   }
 
   refrescar();
-  return { estado: "ok" };
+  return { estado: "ok", examenId };
 }
 
 

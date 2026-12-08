@@ -20,7 +20,7 @@ export type GrupoFormato = keyof typeof GRUPOS_FORMATO;
 export const GRUPOS_POR_DEFECTO: readonly GrupoFormato[] = ["pdf", "imagen", "word"];
 
 export function formatosDeGrupos(grupos: readonly string[]): string[] {
-  const validos = grupos.filter((g): g is GrupoFormato => g in GRUPOS_FORMATO);
+  const validos = grupos.filter((g): g is GrupoFormato => Object.hasOwn(GRUPOS_FORMATO, g));
 
   return [...new Set((validos.length > 0 ? validos : GRUPOS_POR_DEFECTO).flatMap((g) => GRUPOS_FORMATO[g]))];
 }

@@ -6,9 +6,9 @@ import { registrar } from "@/lib/auditoria";
 import { requerirRol, requerirUsuario } from "@/lib/auth";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { MAXIMO_ENTREGA, subirEntrega } from "@/lib/supabase/almacen";
+import { subirEntrega } from "@/lib/supabase/almacen";
 import { MAXIMO_TEXTO_ENTREGA } from "@/lib/tareas-entrega";
-import { revisarZip } from "@/lib/zip-seguro";
+import { INSCRITO_EN_ASIGNACION, revisarArchivoEntrega } from "@/server/compartidos/archivo-entrega";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 
@@ -24,23 +24,6 @@ export type ResultadoMoodle = {
  * retiró para que la regla de una materia por tanda tenga un solo dueño.
  */
 
-/**
- * Formatos que el servidor sabe guardar, con el tipo que debe traer el archivo.
- * Lista CERRADA a propósito: aunque una tarea anuncie otros (`zip`), un bucket
- * donde se pueda subir cualquier cosa es donde alguien sube un ejecutable. Lo
- * que la tarea permita se cruza con esta lista, nunca la amplía.
- */
-const FORMATOS_ENTREGA: Record<string, string> = {
-  pdf: "application/pdf",
-  png: "image/png",
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  // El ZIP no se fía del tipo del navegador (Windows lo manda vacío o `x-zip-compressed`): `revisarZip` mira
-  // sus bytes y rechaza los que traen ejecutables.
-  zip: "application/zip",
-};
-const TIPOS_ZIP_DEL_NAVEGADOR = new Set(["", "application/zip", "application/x-zip-compressed", "application/octet-stream", "multipart/x-zip"]);
 
 /**
  * Entrega de una tarea por el estudiante: un documento, texto escrito o ambos.
@@ -91,6 +74,7 @@ export async function entregarTareaMoodleAction(
       permite_entregas_tardias: boolean;
       ya_entregada: boolean;
       modo_entrega: string;
+      con_preguntas: boolean;
     }>(
       `SELECT a.id, a.titulo,
               coalesce(m.nombre, m360.nombre, 'Asignatura') AS materia,
@@ -100,6 +84,7 @@ export async function entregarTareaMoodleAction(
               a.fecha_vencimiento::text,
               coalesce(a.permite_entregas_tardias, true) AS permite_entregas_tardias,
               a.modo_entrega,
+              EXISTS (SELECT 1 FROM public.examen_pregunta q WHERE q.asignacion_id = a.id) AS con_preguntas,
               EXISTS (SELECT 1 FROM public.entrega_estudiante e
                        WHERE e.asignacion_id = a.id AND e.estudiante_id = $2
                          AND (e.archivo_url IS NOT NULL OR e.texto_respuesta IS NOT NULL)) AS ya_entregada
@@ -107,21 +92,14 @@ export async function entregarTareaMoodleAction(
          LEFT JOIN public.materia m ON m.id = a.materia_id
          LEFT JOIN public.materia_360 m360 ON m360.id = a.materia_360_id
         WHERE a.id = $1
-          AND (
-            EXISTS (SELECT 1 FROM public.inscripcion i
-                     WHERE i.materia_id = a.materia_id
-                       AND i.estudiante_id = $2 AND i.estado = 'activa')
-            OR EXISTS (SELECT 1 FROM public.inscripcion_360 t
-                        WHERE t.materia_id = a.materia_360_id
-                          AND t.estudiante_id = $2
-                          AND t.estado IN ('prematriculada', 'cursando')
-                          -- La tarea es del período de ESTA inscripción (nula = anterior a la 0069).
-                          AND (a.periodo_id IS NULL OR a.periodo_id = t.periodo_id))
-          )`,
+          AND ${INSCRITO_EN_ASIGNACION}`,
       [asignacionId, estudiante.id],
     );
 
     if (!asignacion) return { ok: false, mensaje: "no_es_tuya" };
+    // Un examen con preguntas se contesta en su pantalla (`server/examenes`): por aquí se pisaría la nota que
+    // dejó el intento y se borraría la revisión del docente.
+    if (asignacion.con_preguntas) return { ok: false, mensaje: "no_es_tuya" };
     // Lo que el docente eligió al crearla (0187): una tarea escrita no recibe archivos y viceversa.
     if (hayArchivo && asignacion.modo_entrega === "texto") return { ok: false, mensaje: "formato_no_admitido" };
     if (texto && asignacion.modo_entrega === "archivo") return { ok: false, mensaje: "sin_contenido" };
@@ -137,39 +115,21 @@ export async function entregarTareaMoodleAction(
     let tamanoMb: number | null = null;
 
     if (hayArchivo) {
-      const extension = archivo.name.split(".").pop()?.toLowerCase() ?? "";
-      const permitidos = asignacion.formatos_permitidos
-        .map((f) => f.toLowerCase().trim())
-        .filter((f) => f in FORMATOS_ENTREGA);
-
-      if (!(extension in FORMATOS_ENTREGA) || !permitidos.includes(extension)) {
-        return { ok: false, mensaje: "formato_no_admitido" };
-      }
-      // El tipo declarado por el navegador también tiene que cuadrar con la extensión.
-      if (extension === "zip") {
-        if (!TIPOS_ZIP_DEL_NAVEGADOR.has(archivo.type)) return { ok: false, mensaje: "formato_no_admitido" };
-        const revision = await revisarZip(archivo);
-
-        if (!revision.ok) return { ok: false, mensaje: revision.motivo === "ejecutable" ? "zip_ejecutable" : "formato_no_admitido" };
-      } else if (archivo.type && archivo.type !== FORMATOS_ENTREGA[extension]) {
-        return { ok: false, mensaje: "formato_no_admitido" };
-      }
-
-      const limite = Math.min(asignacion.limite_mb * 1024 * 1024, MAXIMO_ENTREGA);
-      if (archivo.size > limite) return { ok: false, mensaje: "muy_grande" };
+      const revisado = await revisarArchivoEntrega(archivo, asignacion.formatos_permitidos, asignacion.limite_mb);
+      if (!revisado.ok) return { ok: false, mensaje: revisado.motivo };
 
       // Ruta con ids de la base, nunca con el nombre que eligió el estudiante.
       const subida = await subirEntrega(
-        `entregas/${asignacionId}/${estudiante.id}.${extension === "jpeg" ? "jpg" : extension}`,
+        `entregas/${asignacionId}/${estudiante.id}.${revisado.extension}`,
         archivo,
-        FORMATOS_ENTREGA[extension],
+        revisado.tipo,
       );
       if (!subida.ok) return { ok: false, mensaje: "error" };
 
       ruta = subida.ruta;
-      nombre = archivo.name.slice(0, 200);
-      formato = extension;
-      tamanoMb = Math.round((archivo.size / (1024 * 1024)) * 100) / 100;
+      nombre = revisado.nombre;
+      formato = revisado.extension;
+      tamanoMb = revisado.tamanoMb;
     }
 
     const vencida = asignacion.fecha_vencimiento
