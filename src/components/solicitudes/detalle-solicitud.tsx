@@ -333,13 +333,17 @@ export function DetalleSolicitud({
       {solicitud.acciones.length > 0 && (
         <form action={enviar} className="space-y-2">
           <input type="hidden" name="id" value={solicitud.id} />
+          <label htmlFor={`comentario-${solicitud.id}`} className="text-label font-semibold text-tinta">
+            {t("step.comment")}
+          </label>
           <Textarea
+            id={`comentario-${solicitud.id}`}
             ref={comentarioRef}
             name="comentario"
             onChange={() => setSinMotivo(false)}
             rows={2}
             maxLength={MAXIMO_TEXTO}
-            aria-label={t("step.comment")}
+            placeholder={t("step.commentPlaceholder")}
             className="text-sm"
           />
 

@@ -32,6 +32,12 @@ motivo y filtro de tipos en Solicitudes · 4) datos demo y fotos rotas · 5) bot
 - [ ] «Becas» está en el área Patrocinadores del menú pero vive en Estudiantes: decidir dónde va.
 - [ ] «Nuevo proyecto» de Crear rápido solo lleva al tablero (falta abrir el alta directo).
 
+**3. Solicitudes (hecho):**
+- [x] Rechazar ya pedía motivo obligatorio (fila, detalle y servidor): sin cambios.
+- [x] Filtro «Tipo» con todos los tipos que aparecen en la vista (también Permiso, Carta, Cita y Constancia).
+- [x] Comentario del detalle con etiqueta y texto de ayuda; «Tomar», «Aprobar»… explican qué hacen al pasar el cursor.
+- [ ] Separar vistas (pestañas) de estados (filtro) y unificar el primer paso de «Nueva solicitud» en tarjetas.
+
 - [ ] **Decide la Fundación:** carrera real de Ashley Cabrera (catálogo: Ing. en Sistemas; texto: Psicología Clínica).
 - [ ] **Decide la Fundación:** la cuenta 5.2.3.4 «Gastos de Viajes y Agenda» está en dos áreas del presupuesto
       (Otros Gastos y Gastos de Oficina): dejarla en una.

@@ -103,7 +103,8 @@ export default async function PaginaSolicitudes({
     : esEstadoSolicitud(estadoPedido)
       ? estadoPedido
       : null;
-  const claseFiltro = (TIPOS_SOLICITUD_ACTIVOS as readonly string[]).includes(clase ?? "") ? clase : null;
+  // Cualquier tipo conocido se puede filtrar: también los trámites retirados que aún tienen solicitudes vivas.
+  const claseFiltro = esTipoSolicitud(clase) ? clase : null;
   const busqueda = normalizar((q ?? "").trim());
 
   const [
@@ -151,6 +152,15 @@ export default async function PaginaSolicitudes({
       : vista === MIAS || !revisa
         ? propias.filter((f) => (vista && vista !== MIAS ? f.estado === vista : true))
         : (filasVista ?? []);
+
+  // El selector ofrece los tipos vigentes y, además, los que aparecen en esta vista (antes Permiso, Carta,
+  // Cita o Constancia salían en la lista pero no se podían filtrar).
+  const tiposFiltro = [
+    ...TIPOS_SOLICITUD_ACTIVOS,
+    ...[...new Set(base.map((f) => f.tipo))].filter(
+      (x) => esTipoSolicitud(x) && !(TIPOS_SOLICITUD_ACTIVOS as readonly string[]).includes(x),
+    ),
+  ];
 
   const filas = base.filter((f) => {
     if (claseFiltro && f.tipo !== claseFiltro) return false;
@@ -226,7 +236,7 @@ export default async function PaginaSolicitudes({
                 param: "clase",
                 label: tl("solicitudes.tipoFiltro"),
                 todos: tl("solicitudes.todosTipos"),
-                opciones: TIPOS_SOLICITUD_ACTIVOS.map((x) => ({ value: x, label: t(`type.${x}` as never) })),
+                opciones: tiposFiltro.map((x) => ({ value: x, label: t(`type.${x}` as never) })),
               },
             ]}
           />

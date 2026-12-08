@@ -161,7 +161,13 @@ export function ListaSolicitudes({
                   {/* Rechazar abre el diálogo que nombra la solicitud y pide el motivo (no hay popover de Radix instalado). */}
                   <CeldaAcciones>
                     {positiva && (
-                      <Button type="button" size="sm" variant="secondary" onClick={() => setConfirmando({ id: fila.id, accion: positiva })}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        title={t(`step.actionHint.${positiva}` as never)}
+                        onClick={() => setConfirmando({ id: fila.id, accion: positiva })}
+                      >
                         <Check />
                         {t(`step.action.${positiva}` as never)}
                       </Button>

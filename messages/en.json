@@ -4731,6 +4731,14 @@
         "falta_comentario": "Rejecting needs a reason.",
         "invalido": "Invalid action.",
         "error": "Couldn't save the step. Try again."
+      },
+      "actionHint": {
+        "tomar": "Moves it to “In review” so everyone knows you're on it; then it gets approved or rejected.",
+        "aprobar": "Approves it; if management must sign off, it goes to them next.",
+        "aprobar_direccion": "Management's final sign-off.",
+        "completar": "Marks what was approved as done.",
+        "rechazar": "Rejects it and tells the requester why.",
+        "cancelar": "Withdraws the request."
       }
     },
     "pasos": {

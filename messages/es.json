@@ -4731,6 +4731,14 @@
         "falta_comentario": "Para rechazar hay que decir por qué.",
         "invalido": "La acción no es válida.",
         "error": "No se pudo guardar el paso. Inténtalo de nuevo."
+      },
+      "actionHint": {
+        "tomar": "La pasa a «En revisión» para que se sepa que ya la estás viendo; después se aprueba o se rechaza.",
+        "aprobar": "Da la aprobación; si requiere dirección, pasa a su visto bueno.",
+        "aprobar_direccion": "Visto bueno final de dirección.",
+        "completar": "Marca como hecho lo que se aprobó.",
+        "rechazar": "Rechaza y le dice a quien la pidió por qué.",
+        "cancelar": "Retira la solicitud."
       }
     },
     "pasos": {
