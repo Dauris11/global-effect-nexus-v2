@@ -9,9 +9,12 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { EditorMarkdown } from "@/components/ui/editor-markdown";
 import { Textarea } from "@/components/ui/textarea";
+import { TextoConFormato } from "@/components/ui/texto-con-formato";
 import { useRouter } from "@/i18n/navigation";
 import type { TareaVista } from "@/lib/clases";
+import { MAXIMO_TEXTO_ENTREGA } from "@/lib/tareas-entrega";
 import { cn } from "@/lib/utils";
 import { entregarTareaMoodleAction } from "@/server/moodle/acciones";
 
@@ -132,7 +135,7 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
       </header>
 
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
-        {tarea.descripcion && <p className="text-body whitespace-pre-line">{tarea.descripcion}</p>}
+        {tarea.descripcion && <TextoConFormato texto={tarea.descripcion} />}
         {tarea.instrucciones && (
           <p className="text-meta whitespace-pre-line rounded-control bg-muted p-3">{tarea.instrucciones}</p>
         )}
@@ -176,7 +179,7 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
             ) : (
               !tarea.entrega.texto && <p className="text-meta">{t("panel.textOnly")}</p>
             )}
-            {tarea.entrega.texto && <p className="text-body whitespace-pre-line">{tarea.entrega.texto}</p>}
+            {tarea.entrega.texto && <TextoConFormato texto={tarea.entrega.texto} className="rounded-control bg-muted p-3" />}
           </section>
         )}
 
@@ -189,6 +192,8 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
 
         {evaluable && !soloLectura && (
           <>
+            {/* Solo lo que el docente pidió (0187): una tarea escrita no ofrece subir archivo, y al revés. */}
+            {tarea.modoEntrega !== "texto" && (
             <div
               onDragOver={(e) => {
                 e.preventDefault();
@@ -240,11 +245,20 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
                 }}
               />
             </div>
+            )}
 
-            <div className="space-y-2">
-              <Label htmlFor="texto-entrega">{t("panel.written")}</Label>
-              <Textarea id="texto-entrega" rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} />
-            </div>
+            {tarea.modoEntrega !== "archivo" && (
+              <div className="space-y-2">
+                <Label htmlFor="texto-entrega">{t("panel.written")}</Label>
+                <EditorMarkdown
+                  id="texto-entrega"
+                  rows={tarea.modoEntrega === "texto" ? 10 : 4}
+                  value={texto}
+                  onChange={setTexto}
+                  maxLength={MAXIMO_TEXTO_ENTREGA}
+                />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="comentario-entrega">{t("panel.note")}</Label>
               <Textarea

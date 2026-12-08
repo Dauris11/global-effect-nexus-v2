@@ -1,6 +1,7 @@
 import { claveDeClase, grupoDeTarea, textoDeVencimiento, type TareaVista } from "@/lib/clases";
 import { diaEnRD } from "@/lib/fechas";
 import { enlaceDeDocumento } from "@/lib/supabase/almacen";
+import { esModoEntrega } from "@/lib/tareas-entrega";
 import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
 
 /**
@@ -57,6 +58,7 @@ export async function tareasDelEstudiante(
         instrucciones: fila.instrucciones_entrega ?? null,
         limiteMb: fila.limite_mb ?? 10,
         formatos: (fila.formatos_permitidos ?? ["pdf", "docx"]).map((f) => f.toLowerCase().trim()),
+        modoEntrega: esModoEntrega(fila.modo_entrega) ? fila.modo_entrega : "ambos",
         tardiasPermitidas: fila.permite_entregas_tardias ?? true,
         archivoUrl,
         entrega: fila.entrega_id

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { TextoConFormato } from "@/components/ui/texto-con-formato";
 import {
   AlertCircle,
   Award,
@@ -185,8 +186,8 @@ export function BuzonTareaMoodle({
         <CardContent className="space-y-4 pt-0">
           {/* Descripción de la tarea */}
           {asignacion.descripcion && (
-            <div className="rounded-xl border border-linea-fuerte/50 bg-muted/20 p-4 text-sm text-tinta/80 leading-relaxed whitespace-pre-line">
-              {asignacion.descripcion}
+            <div className="rounded-xl border border-linea-fuerte/50 bg-muted/20 p-4">
+              <TextoConFormato texto={asignacion.descripcion} />
             </div>
           )}
 
@@ -458,9 +459,7 @@ export function BuzonTareaMoodle({
                   <p className="mb-1 font-semibold text-tinta">
                     {t("answerText")}:
                   </p>
-                  <p className="whitespace-pre-line leading-relaxed text-tinta/80">
-                    {asignacion.entrega_texto_respuesta}
-                  </p>
+                  <TextoConFormato texto={asignacion.entrega_texto_respuesta} />
                 </div>
               )}
 

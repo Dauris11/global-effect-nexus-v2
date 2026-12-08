@@ -8,7 +8,9 @@ import { consultar, consultarUna } from "@/lib/db";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { textoPlano } from "@/lib/markdown";
 import { subirAvatar } from "@/lib/supabase/almacen";
+import { esModoEntrega, formatosDeGrupos, MAXIMO_DESCRIPCION_TAREA, MAXIMO_MB_ENTREGA } from "@/lib/tareas-entrega";
 import { propuestaDeInscripcion } from "@/server/profesor/consultas";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 
@@ -131,20 +133,17 @@ export async function publicarTarea(
 
   const materiaId = String(datos.get("materia") ?? "");
   const titulo = String(datos.get("titulo") ?? "").trim().slice(0, 160);
-  const descripcion = String(datos.get("descripcion") ?? "").trim().slice(0, 900);
+  const descripcion = String(datos.get("descripcion") ?? "").trim().slice(0, MAXIMO_DESCRIPCION_TAREA);
   const tipo = String(datos.get("tipo") ?? "tarea");
   const vence = String(datos.get("vence") ?? "").trim();
   if (vence && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(vence)) {
     return { estado: "invalido" };
   }
-  const limiteMb = Math.max(1, Math.min(100, Number(datos.get("limite_mb") || 15)));
-  // Solo formatos que la entrega sabe guardar (`FORMATOS_ENTREGA` de
-  // moodle/acciones): un `zip` por defecto anunciaba una subida que siempre fallaba.
-  const formatosRaw = String(datos.get("formatos_permitidos") || "pdf, docx, jpg, png");
-  const formatosPermitidos = formatosRaw
-    .split(",")
-    .map((f) => f.trim().replace(/^\./, "").toLowerCase())
-    .filter(Boolean);
+  const limiteMb = Math.max(1, Math.min(MAXIMO_MB_ENTREGA, Number(datos.get("limite_mb") || MAXIMO_MB_ENTREGA)));
+  const modoEntrega = String(datos.get("modo_entrega") ?? "ambos");
+  // El docente marca grupos («PDF», «Imagen», «ZIP»): la extensión exacta la pone `formatosDeGrupos`, y solo de
+  // lo que la entrega sabe guardar (`FORMATOS_ENTREGA` de moodle/acciones).
+  const formatosPermitidos = formatosDeGrupos(datos.getAll("formato").map(String));
   const puntajeMaximo = Math.max(1, Math.min(1000, Number(datos.get("puntaje_maximo") || 100)));
   const permiteTardias = datos.get("permite_entregas_tardias") !== "false";
   const instrucciones = String(datos.get("instrucciones_entrega") ?? "").trim().slice(0, 2000);
@@ -153,6 +152,7 @@ export async function publicarTarea(
   const peso = Number(datos.get("peso") || 1);
 
   if (!titulo) return { estado: "nombre_vacio" };
+  if (!esModoEntrega(modoEntrega)) return { estado: "invalido" };
   if (
     tipo !== "tarea" &&
     tipo !== "examen" &&
@@ -179,13 +179,13 @@ export async function publicarTarea(
       `INSERT INTO asignacion (
          titulo, descripcion, tipo, materia_360_id, fecha_vencimiento, creada_por_id,
          limite_mb, formatos_permitidos, puntaje_maximo, permite_entregas_tardias, instrucciones_entrega,
-         periodo_id, peso, archivo_url
+         periodo_id, peso, archivo_url, modo_entrega
        )
        SELECT $1, NULLIF($2, ''), $3::tipo_asignacion, m.id,
               -- datetime-local no trae zona: la hora es la de La Vega, no UTC.
               NULLIF($4, '')::timestamp AT TIME ZONE 'America/Santo_Domingo', $5,
               $8, $9, $10, $11, NULLIF($12, ''),
-              $13, $14, NULLIF($15, '')
+              $13, $14, NULLIF($15, ''), $16
          FROM materia_360 m
         WHERE m.id = $6
           AND ($7::uuid IS NULL OR m.docente_id = $7)
@@ -196,7 +196,7 @@ export async function publicarTarea(
                          AND i.estado <> 'retirada')
        RETURNING id, (SELECT nombre FROM materia_360 WHERE id = $6) AS materia`,
       [titulo, descripcion, tipo, vence, usuario.id, materiaId,
-       puedeTodo ? null : usuario.id, limiteMb, formatosPermitidos, puntajeMaximo, permiteTardias, instrucciones, periodoId, peso, archivoUrl],
+       puedeTodo ? null : usuario.id, limiteMb, formatosPermitidos, puntajeMaximo, permiteTardias, instrucciones, periodoId, peso, archivoUrl, modoEntrega],
     );
 
     if (!creada) return { estado: "no_encontrado" };
@@ -218,7 +218,7 @@ export async function publicarTarea(
         materiaId,
         periodoId,
         `${creada.materia} · ${titulo}`,
-        descripcion || tipo,
+        textoPlano(descripcion).slice(0, 280) || tipo,
         usuario.id,
       ],
     );
@@ -568,18 +568,17 @@ export async function publicarTareaMateria(
 
   const materiaId = String(datos.get("materia") ?? "");
   const titulo = String(datos.get("titulo") ?? "").trim().slice(0, 160);
-  const descripcion = String(datos.get("descripcion") ?? "").trim().slice(0, 900);
+  const descripcion = String(datos.get("descripcion") ?? "").trim().slice(0, MAXIMO_DESCRIPCION_TAREA);
   const tipo = String(datos.get("tipo") ?? "tarea");
   const vence = String(datos.get("vence") ?? "").trim();
   if (vence && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(vence)) {
     return { estado: "invalido" };
   }
-  const limiteMb = Math.max(1, Math.min(100, Number(datos.get("limite_mb") || 15)));
-  const formatosRaw = String(datos.get("formatos_permitidos") || "pdf, docx, jpg, png");
-  const formatosPermitidos = formatosRaw
-    .split(",")
-    .map((f) => f.trim().replace(/^\./, "").toLowerCase())
-    .filter(Boolean);
+  const limiteMb = Math.max(1, Math.min(MAXIMO_MB_ENTREGA, Number(datos.get("limite_mb") || MAXIMO_MB_ENTREGA)));
+  const modoEntrega = String(datos.get("modo_entrega") ?? "ambos");
+  // El docente marca grupos («PDF», «Imagen», «ZIP»): la extensión exacta la pone `formatosDeGrupos`, y solo de
+  // lo que la entrega sabe guardar (`FORMATOS_ENTREGA` de moodle/acciones).
+  const formatosPermitidos = formatosDeGrupos(datos.getAll("formato").map(String));
   const puntajeMaximo = Math.max(1, Math.min(1000, Number(datos.get("puntaje_maximo") || 100)));
   const permiteTardias = datos.get("permite_entregas_tardias") !== "false";
   const instrucciones = String(datos.get("instrucciones_entrega") ?? "").trim().slice(0, 2000);
@@ -587,6 +586,7 @@ export async function publicarTareaMateria(
   const peso = Number(datos.get("peso") || 1);
 
   if (!titulo) return { estado: "nombre_vacio" };
+  if (!esModoEntrega(modoEntrega)) return { estado: "invalido" };
   if (
     tipo !== "tarea" &&
     tipo !== "examen" &&
@@ -606,12 +606,12 @@ export async function publicarTareaMateria(
       `INSERT INTO asignacion (
          titulo, descripcion, tipo, materia_id, fecha_vencimiento, creada_por_id,
          limite_mb, formatos_permitidos, puntaje_maximo, permite_entregas_tardias, instrucciones_entrega,
-         periodo_id, peso, archivo_url
+         periodo_id, peso, archivo_url, modo_entrega
        )
        SELECT $1, NULLIF($2, ''), $3::tipo_asignacion, m.id,
               NULLIF($4, '')::timestamp AT TIME ZONE 'America/Santo_Domingo', $5,
               $8, $9, $10, $11, NULLIF($12, ''),
-              m.periodo_id, $13, NULLIF($14, '')
+              m.periodo_id, $13, NULLIF($14, ''), $15
          FROM materia m
         WHERE m.id = $6
           AND ($7::uuid IS NULL OR m.profesor_usuario_id = $7)
@@ -634,6 +634,7 @@ export async function publicarTareaMateria(
         instrucciones,
         peso,
         archivoUrl,
+        modoEntrega,
       ],
     );
 
@@ -648,7 +649,7 @@ export async function publicarTareaMateria(
         WHERE i.materia_id = $1
           AND i.estado <> 'retirada'
           AND u.activo`,
-      [materiaId, `${creada.materia} · ${titulo}`, descripcion || titulo],
+      [materiaId, `${creada.materia} · ${titulo}`, textoPlano(descripcion).slice(0, 280) || titulo],
     );
 
     await registrar({

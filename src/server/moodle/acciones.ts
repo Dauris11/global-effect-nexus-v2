@@ -7,6 +7,8 @@ import { requerirRol, requerirUsuario } from "@/lib/auth";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_ENTREGA, subirEntrega } from "@/lib/supabase/almacen";
+import { MAXIMO_TEXTO_ENTREGA } from "@/lib/tareas-entrega";
+import { revisarZip } from "@/lib/zip-seguro";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 
@@ -34,9 +36,11 @@ const FORMATOS_ENTREGA: Record<string, string> = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  // El ZIP no se fía del tipo del navegador (Windows lo manda vacío o `x-zip-compressed`): `revisarZip` mira
+  // sus bytes y rechaza los que traen ejecutables.
+  zip: "application/zip",
 };
-
-const MAXIMO_TEXTO_ENTREGA = 20000;
+const TIPOS_ZIP_DEL_NAVEGADOR = new Set(["", "application/zip", "application/x-zip-compressed", "application/octet-stream", "multipart/x-zip"]);
 
 /**
  * Entrega de una tarea por el estudiante: un documento, texto escrito o ambos.
@@ -86,6 +90,7 @@ export async function entregarTareaMoodleAction(
       fecha_vencimiento: string | null;
       permite_entregas_tardias: boolean;
       ya_entregada: boolean;
+      modo_entrega: string;
     }>(
       `SELECT a.id, a.titulo,
               coalesce(m.nombre, m360.nombre, 'Asignatura') AS materia,
@@ -94,6 +99,7 @@ export async function entregarTareaMoodleAction(
               coalesce(a.formatos_permitidos, ARRAY['pdf', 'docx'])::text[] AS formatos_permitidos,
               a.fecha_vencimiento::text,
               coalesce(a.permite_entregas_tardias, true) AS permite_entregas_tardias,
+              a.modo_entrega,
               EXISTS (SELECT 1 FROM public.entrega_estudiante e
                        WHERE e.asignacion_id = a.id AND e.estudiante_id = $2
                          AND (e.archivo_url IS NOT NULL OR e.texto_respuesta IS NOT NULL)) AS ya_entregada
@@ -116,6 +122,9 @@ export async function entregarTareaMoodleAction(
     );
 
     if (!asignacion) return { ok: false, mensaje: "no_es_tuya" };
+    // Lo que el docente eligió al crearla (0187): una tarea escrita no recibe archivos y viceversa.
+    if (hayArchivo && asignacion.modo_entrega === "texto") return { ok: false, mensaje: "formato_no_admitido" };
+    if (texto && asignacion.modo_entrega === "archivo") return { ok: false, mensaje: "sin_contenido" };
 
     // Sin archivo nuevo ni texto, solo vale si ya había una entrega que corregir.
     if (!hayArchivo && !texto && !asignacion.ya_entregada) {
@@ -137,7 +146,12 @@ export async function entregarTareaMoodleAction(
         return { ok: false, mensaje: "formato_no_admitido" };
       }
       // El tipo declarado por el navegador también tiene que cuadrar con la extensión.
-      if (archivo.type && archivo.type !== FORMATOS_ENTREGA[extension]) {
+      if (extension === "zip") {
+        if (!TIPOS_ZIP_DEL_NAVEGADOR.has(archivo.type)) return { ok: false, mensaje: "formato_no_admitido" };
+        const revision = await revisarZip(archivo);
+
+        if (!revision.ok) return { ok: false, mensaje: revision.motivo === "ejecutable" ? "zip_ejecutable" : "formato_no_admitido" };
+      } else if (archivo.type && archivo.type !== FORMATOS_ENTREGA[extension]) {
         return { ok: false, mensaje: "formato_no_admitido" };
       }
 

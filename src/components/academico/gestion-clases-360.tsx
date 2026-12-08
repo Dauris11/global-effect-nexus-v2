@@ -30,6 +30,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { EditorMarkdown } from "@/components/ui/editor-markdown";
+import { OpcionesEntrega } from "@/components/tareas/opciones-entrega";
+import { MAXIMO_DESCRIPCION_TAREA, MAXIMO_MB_ENTREGA } from "@/lib/tareas-entrega";
 import { NOTA_APROBADA } from "@/lib/notas";
 import { AZUL, AZUL_OSCURO, CUADRO } from "@/lib/paleta";
 import { Link } from "@/i18n/navigation";
@@ -464,7 +467,7 @@ function FormularioTarea({
 
           <div className="space-y-1.5">
             <Label htmlFor={`t-desc-${materiaId}`}>{t("taskDescription")}</Label>
-            <Textarea id={`t-desc-${materiaId}`} name="descripcion" maxLength={900} rows={2} />
+            <EditorMarkdown id={`t-desc-${materiaId}`} name="descripcion" maxLength={MAXIMO_DESCRIPCION_TAREA} rows={4} />
           </div>
 
           <div className="space-y-1.5">
@@ -526,27 +529,17 @@ function FormularioTarea({
         </PasoFormulario>
 
         <PasoFormulario titulo={t("pasos.entrega")}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor={`t-limite-${materiaId}`}>{t("taskMaxMb")}</Label>
-              <Input
-                id={`t-limite-${materiaId}`}
-                name="limite_mb"
-                type="number"
-                min={1}
-                max={100}
-                defaultValue={15}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor={`t-formatos-${materiaId}`}>{t("taskFormats")}</Label>
-              <Input
-                id={`t-formatos-${materiaId}`}
-                name="formatos_permitidos"
-                defaultValue="pdf, docx, jpg, png"
-              />
-            </div>
+          <OpcionesEntrega modoInicial="ambos" />
+          <div className="space-y-1.5 sm:max-w-48">
+            <Label htmlFor={`t-limite-${materiaId}`}>{t("taskMaxMb")}</Label>
+            <Input
+              id={`t-limite-${materiaId}`}
+              name="limite_mb"
+              type="number"
+              min={1}
+              max={MAXIMO_MB_ENTREGA}
+              defaultValue={MAXIMO_MB_ENTREGA}
+            />
           </div>
 
           <div className="space-y-1.5">

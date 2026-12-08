@@ -7,9 +7,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { useTranslations } from "next-intl";
 
 import { SidePanelForm } from "@/components/app/side-panel-form";
+import { OpcionesEntrega } from "@/components/tareas/opciones-entrega";
+import { EditorMarkdown } from "@/components/ui/editor-markdown";
+import { ClipboardList, FileQuestion, Info } from "@/components/ui/icon";
 import { useToast } from "@/components/app/toaster";
 import { useRouter } from "@/i18n/navigation";
 import type { DatosDeClase } from "@/lib/clase-docente";
+import { MAXIMO_DESCRIPCION_TAREA } from "@/lib/tareas-entrega";
+import { cn } from "@/lib/utils";
 import { publicarMaterialDeClase } from "@/server/profesor/acciones-clase";
 import { publicarTarea, publicarTareaMateria, type EstadoAcademico } from "@/server/profesor/acciones";
 
@@ -31,6 +36,7 @@ export function PanelTarea({
   const t = useTranslations("teacherClasses");
   const router = useRouter();
   const avisar = useToast();
+  const [tipo, setTipo] = useState<"tarea" | "examen">("tarea");
   const [estado, enviar, pendiente] = useActionState<EstadoAcademico, FormData>(
     datos.origen === "g360" ? publicarTarea : publicarTareaMateria,
     { estado: "inicial" },
@@ -51,39 +57,66 @@ export function PanelTarea({
       onOpenChange={onCambio}
       title={t("tasks.new")}
       description={datos.nombre}
-      submitLabel={t("tasks.create")}
+      submitLabel={tipo === "examen" ? t("tasks.createExam") : t("tasks.create")}
       pending={pendiente}
       action={enviar}
       moreDetails={
-        <>
-          <div className="space-y-2">
-            <Label htmlFor="t-desc">{t("tasks.description")}</Label>
-            <Textarea id="t-desc" name="descripcion" rows={3} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="t-tipo">{t("tasks.type")}</Label>
-            <select id="t-tipo" name="tipo" defaultValue="tarea" className="h-10 w-full rounded-control border border-linea-fuerte bg-card px-3 text-sm">
-              <option value="tarea">{t("tasks.types.tarea")}</option>
-              <option value="examen">{t("tasks.types.examen")}</option>
-            </select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="t-pts">{t("tasks.points")}</Label>
-            <Input id="t-pts" name="puntaje_maximo" type="number" min={1} max={1000} defaultValue={100} />
-          </div>
-        </>
+        <div className="space-y-2">
+          <Label htmlFor="t-pts">{t("tasks.points")}</Label>
+          <Input id="t-pts" name="puntaje_maximo" type="number" min={1} max={1000} defaultValue={100} />
+        </div>
       }
     >
       <input type="hidden" name="materia" value={datos.id} />
       <input type="hidden" name="periodo" value={datos.periodoId ?? ""} />
+      <input type="hidden" name="tipo" value={tipo} />
+
+      {/* Lo primero es QUÉ se crea: una tarea no se configura como un examen. */}
+      <div role="radiogroup" aria-label={t("tasks.type")} className="grid grid-cols-2 gap-2">
+        {(["tarea", "examen"] as const).map((k) => {
+          const Icono = k === "tarea" ? ClipboardList : FileQuestion;
+
+          return (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={tipo === k}
+              onClick={() => setTipo(k)}
+              className={cn(
+                "flex min-h-14 items-center gap-2.5 rounded-card border px-3 py-2.5 text-left transicion-control",
+                tipo === k ? "border-marca-500 bg-marca-50 text-marca-700" : "border-linea-fuerte text-tinta hover:bg-muted",
+              )}
+            >
+              <Icono aria-hidden className="size-5 shrink-0" />
+              <span className="text-label font-semibold">{t(`tasks.types.${k}`)}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <div className="space-y-2">
         <Label htmlFor="t-titulo">{t("tasks.name")}</Label>
         <Input id="t-titulo" name="titulo" required maxLength={160} autoFocus />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="t-vence">{t("tasks.due")}</Label>
+        <Label htmlFor="t-desc">{tipo === "examen" ? t("tasks.examInstructions") : t("tasks.instructions")}</Label>
+        <EditorMarkdown id="t-desc" name="descripcion" rows={5} maxLength={MAXIMO_DESCRIPCION_TAREA} />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="t-vence">{tipo === "examen" ? t("tasks.examCloses") : t("tasks.due")}</Label>
         <Input id="t-vence" name="vence" type="datetime-local" />
       </div>
+
+      {tipo === "tarea" ? (
+        <OpcionesEntrega />
+      ) : (
+        <p className="text-meta flex items-start gap-2 rounded-control bg-marca-50 p-3 text-marca-700">
+          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {t("tasks.examNext")}
+        </p>
+      )}
+
       {estado.estado !== "inicial" && estado.estado !== "ok" && (
         <p role="alert" className="text-body rounded-control bg-tinta p-3 text-background">
           {t(`tasks.err.${estado.estado}` as never)}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { textoPlano } from "@/components/ui/texto-con-formato";
 import {
   Calculator,
   CalendarCheck,
@@ -27,6 +28,9 @@ import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { EditorMarkdown } from "@/components/ui/editor-markdown";
+import { OpcionesEntrega } from "@/components/tareas/opciones-entrega";
+import { MAXIMO_DESCRIPCION_TAREA, MAXIMO_MB_ENTREGA } from "@/lib/tareas-entrega";
 import { Link } from "@/i18n/navigation";
 import { NOTA_APROBADA } from "@/lib/notas";
 import { AZUL, AZUL_OSCURO, CUADRO } from "@/lib/paleta";
@@ -426,12 +430,7 @@ function FormularioTareaMateria({
 
       <div className="space-y-1">
         <Label htmlFor={`desc-${materiaId}`}>{t("taskDescription")}</Label>
-        <Textarea
-          id={`desc-${materiaId}`}
-          name="descripcion"
-          rows={2}
-          maxLength={900}
-        />
+        <EditorMarkdown id={`desc-${materiaId}`} name="descripcion" rows={4} maxLength={MAXIMO_DESCRIPCION_TAREA} />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -483,19 +482,13 @@ function FormularioTareaMateria({
             name="limite_mb"
             type="number"
             min={1}
-            max={100}
-            defaultValue={15}
-          />
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor={`formatos-${materiaId}`}>{t("taskFormats")}</Label>
-          <Input
-            id={`formatos-${materiaId}`}
-            name="formatos_permitidos"
-            defaultValue="pdf, docx, jpg, png"
+            max={MAXIMO_MB_ENTREGA}
+            defaultValue={MAXIMO_MB_ENTREGA}
           />
         </div>
       </div>
+
+      <OpcionesEntrega modoInicial="ambos" />
 
       <div className="space-y-1">
         <Label htmlFor={`rubrica-${materiaId}`}>{t("taskRubric")}</Label>
@@ -578,7 +571,7 @@ function ListaPublicacionesMateria({
                   <p className="text-sm font-semibold">{item.titulo}</p>
                 </div>
                 {item.descripcion && (
-                  <p className="mt-1 text-xs text-tinta-2">{item.descripcion}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-tinta-2">{textoPlano(item.descripcion)}</p>
                 )}
                 <p className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-tinta-3">
                   {item.fecha_vencimiento && (

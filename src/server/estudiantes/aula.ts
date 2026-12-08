@@ -47,6 +47,7 @@ export type AsignacionDelEstudiante = {
   // Campos Moodle
   limite_mb?: number;
   formatos_permitidos?: string[];
+  modo_entrega?: string;
   puntaje_maximo?: number;
   /** Lo que pesa en la nota final propuesta (0069); 1 si no se fijó. */
   peso?: number;
@@ -96,6 +97,7 @@ export async function asignacionesDelEstudiante(
              AND coalesce(e.estado::text, 'pendiente') = 'pendiente') AS vencida,
             coalesce(a.limite_mb, 15)::int AS limite_mb,
             coalesce(a.formatos_permitidos, ARRAY['pdf', 'docx', 'zip'])::text[] AS formatos_permitidos,
+            a.modo_entrega,
             coalesce(a.puntaje_maximo, 100.00)::float8 AS puntaje_maximo,
             coalesce(a.peso, 1)::float8 AS peso,
             coalesce(a.permite_entregas_tardias, true) AS permite_entregas_tardias,

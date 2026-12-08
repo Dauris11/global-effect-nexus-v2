@@ -9319,7 +9319,8 @@
       "muy_grande": "The file exceeds the allowed size.",
       "plazo_vencido": "The deadline passed and this assignment doesn't accept late work.",
       "texto_largo": "The written answer is too long.",
-      "error": "Could not save your submission. Try again."
+      "error": "Could not save your submission. Try again.",
+      "zip_ejecutable": "The ZIP contains programs or disallowed paths. Remove them and upload it again."
     },
     "gradeResult": {
       "calificada": "Grade and feedback saved.",
@@ -11395,7 +11396,12 @@
         "nombre_vacio": "Write a title.",
         "invalido": "Check the assignment details.",
         "error": "Couldn't publish. Try again."
-      }
+      },
+      "createExam": "Create exam",
+      "instructions": "Instructions",
+      "examInstructions": "Exam instructions",
+      "examCloses": "Closes on",
+      "examNext": "After creating it you'll build the questions, schedule, attempts and review."
     },
     "material": {
       "new": "Upload material",
@@ -12160,6 +12166,44 @@
       "loading": "Loading the list…",
       "forbidden": "You don't have access to this list.",
       "empty": "Nothing to show here."
+    }
+  },
+  "editor": {
+    "toolbar": "Text formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "heading": "Heading",
+    "bullets": "Bulleted list",
+    "numbers": "Numbered list",
+    "quote": "Quote",
+    "code": "Code",
+    "link": "Link",
+    "write": "Write",
+    "preview": "Preview",
+    "empty": "Nothing to show yet.",
+    "sample": {
+      "text": "text",
+      "title": "Heading",
+      "item": "item",
+      "quote": "quote",
+      "code": "code",
+      "link": "link"
+    }
+  },
+  "tareaEntrega": {
+    "modeLabel": "How is it handed in?",
+    "modes": {
+      "texto": "Written here",
+      "archivo": "Uploading files",
+      "ambos": "Both"
+    },
+    "formatsLabel": "Accepted files",
+    "formatsHint": "Up to 10 MB per file. ZIP files are checked and can't contain programs.",
+    "groups": {
+      "pdf": "PDF",
+      "imagen": "Image",
+      "word": "Word",
+      "zip": "ZIP"
     }
   }
 }

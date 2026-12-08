@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { TextoConFormato } from "@/components/ui/texto-con-formato";
 import {
   AlertCircle,
   CheckCircle2,
@@ -335,9 +336,9 @@ function DetalleEntrega({
       )}
 
       {entrega.textoRespuesta && (
-        <blockquote className="max-h-64 overflow-y-auto rounded-control bg-muted/50 p-3 text-sm whitespace-pre-wrap text-tinta">
-          {entrega.textoRespuesta}
-        </blockquote>
+        <div className="max-h-96 overflow-y-auto rounded-control bg-muted/50 p-3">
+          <TextoConFormato texto={entrega.textoRespuesta} />
+        </div>
       )}
 
       {sinContenido && <p className="text-sm text-tinta-3">{t("nothingAttached")}</p>}

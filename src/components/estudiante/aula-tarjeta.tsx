@@ -8,6 +8,7 @@ import {
   Paperclip,
 } from "@/components/ui/icon";
 
+import { textoPlano } from "@/components/ui/texto-con-formato";
 import { BotonBuzonMoodle } from "@/components/estudiante/boton-buzon-moodle";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -117,7 +118,7 @@ export function TarjetaAsignacion({
       </div>
 
       {fila.descripcion && (
-        <p className="mt-3 line-clamp-2 text-sm text-tinta-2">{fila.descripcion}</p>
+        <p className="mt-3 line-clamp-2 text-sm text-tinta-2">{textoPlano(fila.descripcion)}</p>
       )}
 
       {fila.comentario_profesor && (

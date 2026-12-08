@@ -5,6 +5,14 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Pedido del 8 dic 2026 (2): tareas y exámenes del docente
+
+Se pidió después del pedido de abajo y pasó delante de la voz de Elly y de la app móvil.
+
+- [x] **Tramo 1 — tipo de tarea y entrega (migración `0187`):** al crear, el docente elige Tarea o Examen; las instrucciones se escriben con el editor con formato (`ui/editor-markdown.tsx`: negrita, títulos, listas, cita, código, enlace y vista previa; se muestra con `ui/texto-con-formato.tsx`, sin HTML crudo). La tarea dice cómo se entrega (`asignacion.modo_entrega`: escrita aquí, subiendo archivos o las dos) y qué archivos acepta (PDF, imagen, Word, ZIP; hasta 10 MB). El servidor impone el modo, y el ZIP se abre y se rechaza si trae programas, rutas `..`, más de 500 archivos o más de 200 MB descomprimido (`lib/zip-seguro.ts`). El tope de tamaño del docente ya no puede pasar de 10 MB (el servidor no aceptaba más).
+- [ ] **Tramo 2 — exámenes (migración `0188`):** programación (abre/cierra en hora RD, duración), preguntas de verdadero/falso, selección única y múltiple, completa, llena la frase, ejercicio y subir archivo, cada una con su respuesta correcta; intentos (máximo, cuenta el mejor o el último), volver atrás o solo hacia adelante, revisión de cada pregunta (nunca / al entregar / al cerrar) y nota visible al terminar. Calificación pura en `src/lib/examenes.ts` con pruebas; la clave nunca viaja al estudiante.
+- [ ] **Tramo 3 — constructor de preguntas** (página propia del docente) · **Tramo 4 — tomar el examen** (una pregunta por pantalla, móvil primero; nota y revisión al entregar; «nota parcial, pendiente de revisión» si hay preguntas a mano) · **Tramo 5 — revisión manual** en el revisor de entregas y en «por calificar».
+
 ## Pedido del 8 dic 2026: expediente, reclutamiento, móvil, seguridad y Elly por voz
 
 - [x] **Académica del expediente fallaba** (error de servidor al abrir la pestaña): `TabAcademica` (servidor) le pasaba el icono `History` a `SeccionDesplegable` (cliente). Ahora el historial vive en `HistorialPorCuatrimestre` (cliente). Probado en los 13 expedientes.
@@ -19,7 +27,7 @@ módulo) — esto es solo la cola de pendientes concretos.
 - [x] **Comedor público:** tope de 6 inscripciones por IP cada 10 min y nombre de 80 caracteres como máximo (antes un script podía llenar la lista y mandar a los becados a la espera).
 - [x] **Elly:** el motor revalida el permiso de cada herramienta antes de ejecutarla, las automáticas solo leen y toda escritura pasa por `aprobarAccionIA` → `requerirUsuario` (bloqueada en «Ver como usuario»). `PERIODOS[periodo]` ahora con `Object.hasOwn`.
 - [x] **API pública de Supabase cerrada (migración `0186`):** con la clave pública del navegador, 37 tablas se leían SIN sesión por `/rest/v1` (calificaciones en `resultado_materia`, récord del liceo, etapas del expediente, adjuntos de Elly…) y `contabilidad.centro_costo`/`fondo_liberacion` se podían MODIFICAR con cualquier cuenta. Ahora RLS en todas las tablas, fuera esas cuatro políticas y sin privilegios de `anon`/`authenticated` en tablas, secuencias y funciones (también las futuras). El portal no cambia: lee con `postgres` desde el servidor.
-- [ ] Seguridad pendiente: los topes por IP (`permitirFrecuencia`) son en memoria y en Vercel cada instancia lleva su cuenta; moverlos a la base o a un KV si hay abuso. Agregar al guardián una comprobación en la base (ninguna tabla sin RLS ni con privilegios de `anon`).
+- [ ] Seguridad pendiente: los topes por IP (`permitirFrecuencia`) son en memoria y en Vercel cada instancia lleva su cuenta; moverlos a la base o a un KV si hay abuso. (La comprobación de RLS y privilegios de `anon` en la base ya está en el guardián.)
 - [ ] **Voz de Elly:** hoy es la Web Speech API del navegador (voz robótica). Falta elegir proveedor de voz natural (decisión del usuario, tiene costo).
 - [ ] **Elly actúa mientras se habla:** reutilizar las ~40 herramientas y `aprobaciones.ts` en un modo conversación por voz; token efímero desde el servidor, confirmación explícita de cada escritura y escrituras bloqueadas en «Ver como».
 

@@ -7,6 +7,8 @@
  * el par origen + id, nunca el nombre.
  */
 
+import type { ModoEntrega } from "@/lib/tareas-entrega";
+
 export type OrigenClase = "g360" | "universidad";
 
 const PREFIJO: Record<OrigenClase, string> = { g360: "g", universidad: "u" };
@@ -127,6 +129,8 @@ export type TareaVista = {
   instrucciones: string | null;
   limiteMb: number;
   formatos: string[];
+  /** Escrita, archivos o las dos (0187). */
+  modoEntrega: ModoEntrega;
   tardiasPermitidas: boolean;
   /** Archivo del docente (material o enunciado), ya firmado si estaba en el bucket. */
   archivoUrl: string | null;

@@ -54,6 +54,9 @@ const ESPACIOS_BASE = [
   // Componentes base de `components/app/` (StatusBadge, FilterBar, SidePanelForm…): se usan
   // desde cualquier lista y la mayoría son clientes. Pocas claves.
   "appUi",
+  // Editor de texto con formato y opciones de entrega: los usan tareas, entregas y exámenes, en varias pantallas.
+  "editor",
+  "tareaEntrega",
   "estados",
   // Textos nuevos de las listas migradas al patrón de docs/ux-rules.md (`listas.<ruta>.*`).
   "listas",

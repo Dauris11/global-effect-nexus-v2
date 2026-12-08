@@ -9319,7 +9319,8 @@
       "muy_grande": "El archivo supera el tamaño permitido.",
       "plazo_vencido": "El plazo venció y esta tarea no acepta entregas tardías.",
       "texto_largo": "La respuesta escrita es demasiado larga.",
-      "error": "No se pudo guardar la entrega. Intenta de nuevo."
+      "error": "No se pudo guardar la entrega. Intenta de nuevo.",
+      "zip_ejecutable": "El ZIP trae programas o rutas no permitidas. Quítalos y vuelve a subirlo."
     },
     "gradeResult": {
       "calificada": "Calificación y retroalimentación guardadas exitosamente.",
@@ -11395,7 +11396,12 @@
         "nombre_vacio": "Escribe un título.",
         "invalido": "Revisa los datos de la tarea.",
         "error": "No se pudo publicar. Intenta de nuevo."
-      }
+      },
+      "createExam": "Crear examen",
+      "instructions": "Instrucciones",
+      "examInstructions": "Instrucciones del examen",
+      "examCloses": "Cierra el",
+      "examNext": "Después de crearlo armarás las preguntas, el horario, los intentos y la revisión."
     },
     "material": {
       "new": "Subir material",
@@ -12160,6 +12166,44 @@
       "loading": "Cargando la lista…",
       "forbidden": "No tienes acceso a esta lista.",
       "empty": "No hay nada que mostrar aquí."
+    }
+  },
+  "editor": {
+    "toolbar": "Formato del texto",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "heading": "Título",
+    "bullets": "Lista con viñetas",
+    "numbers": "Lista numerada",
+    "quote": "Cita",
+    "code": "Código",
+    "link": "Enlace",
+    "write": "Escribir",
+    "preview": "Vista previa",
+    "empty": "Nada que mostrar todavía.",
+    "sample": {
+      "text": "texto",
+      "title": "Título",
+      "item": "elemento",
+      "quote": "cita",
+      "code": "código",
+      "link": "enlace"
+    }
+  },
+  "tareaEntrega": {
+    "modeLabel": "¿Cómo se entrega?",
+    "modes": {
+      "texto": "Escrita aquí",
+      "archivo": "Subiendo archivos",
+      "ambos": "Las dos"
+    },
+    "formatsLabel": "Archivos que acepta",
+    "formatsHint": "Hasta 10 MB por archivo. El ZIP se revisa y no puede traer programas.",
+    "groups": {
+      "pdf": "PDF",
+      "imagen": "Imagen",
+      "word": "Word",
+      "zip": "ZIP"
     }
   }
 }
