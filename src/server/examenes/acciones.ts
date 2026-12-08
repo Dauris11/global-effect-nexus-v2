@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirRol, requerirUsuario } from "@/lib/auth";
@@ -397,6 +398,8 @@ export async function calificarRespuestaExamen(
   if (docenteId === false) return falla("no_permitido");
   if (!UUID.test(intentoId) || !UUID.test(preguntaId) || !Number.isFinite(puntos) || puntos < 0) return falla("invalido");
 
+  // La campana guarda el texto ya armado, en el idioma de la Fundación.
+  const aviso = (await getTranslations({ locale: "es", namespace: "examenes.revision" }))("finalReady");
   const r = await enTransaccion(async (cliente) => {
     const { rows } = await cliente.query<{ maximo: number }>(
       `SELECT q.puntos::float8 AS maximo
@@ -419,7 +422,7 @@ export async function calificarRespuestaExamen(
          revisada_por_id = EXCLUDED.revisada_por_id, updated_at = now()`,
       [intentoId, preguntaId, Math.round(puntos * 100) / 100, fila.maximo, comentario.trim().slice(0, 2000), usuario.id],
     );
-    await trasCalificarAMano(cliente, intentoId);
+    await trasCalificarAMano(cliente, intentoId, aviso);
     return { ok: true } as const;
   });
   if (r.ok) {

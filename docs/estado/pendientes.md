@@ -20,7 +20,7 @@ Se pidió después del pedido de abajo y pasó delante de la voz de Elly y de la
 - [x] **Tramo 7 — archivo de la tarea:** al crear una tarea en la clase, el docente puede adjuntar el enunciado como PDF, imagen, Word o ZIP (hasta 10 MB; el ZIP se revisa igual que el de las entregas). Se revisa antes de crear la tarea, se sube después de comprobar que la clase es suya (`tareas-docente/<tarea>/…` en el bucket privado) y, si la subida falla, la tarea no queda creada. El estudiante lo abre desde la tarea con enlace firmado.
 - [x] «Calificar» y el aviso de Inicio de un examen con preguntas llevan a Examen › Resultados (por calificar redirige); el revisor de entregas ya no lo lista ni le pone nota (las dos acciones lo rechazan en el servidor).
 - [x] «Solo hacia adelante» marca también la pregunta a la que se pasa: recargar ya no devuelve a la anterior. El reloj se corrige con la hora del servidor (un teléfono adelantado no entrega antes). Mientras se contesta se esconde la barra inferior de la app.
-- [ ] Con «mostrar la nota» apagado, la nota sigue viéndose en Tareas y Calificaciones (salen de `entrega_estudiante`): o se esconde ahí también hasta el cierre, o el ajuste se llama «en la pantalla del examen».
+- [x] «Mostrar la nota» vale solo en la pantalla del examen (decisión del usuario, 8 dic): en Tareas y Calificaciones se ve como siempre; el ajuste ahora lo dice. Al cerrar la última revisión a mano se avisa al estudiante en la campana, una sola vez.
 - [ ] Avisar al estudiante cuando el docente termina la revisión a mano (hoy la nota aparece, sin aviso).
 
 ## Pedido del 8 dic 2026: expediente, reclutamiento, móvil, seguridad y Elly por voz

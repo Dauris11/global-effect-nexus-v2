@@ -221,12 +221,28 @@ export async function recalificarExamen(cliente: Cliente, asignacionId: string) 
 }
 
 /** Tras una nota a mano. */
-export async function trasCalificarAMano(cliente: Cliente, intentoId: string) {
+/** `aviso`: el texto de la campana para el estudiante cuando la nota queda cerrada (lo traduce quien llama). */
+export async function trasCalificarAMano(cliente: Cliente, intentoId: string, aviso: string) {
   const { rows } = await cliente.query<{ asignacion_id: string; estudiante_id: string }>(
     `SELECT asignacion_id, estudiante_id FROM public.examen_intento WHERE id = $1`,
     [intentoId],
   );
   if (!rows[0]) return;
+  const { rows: antes } = await cliente.query<{ estado: string }>(`SELECT estado FROM public.examen_intento WHERE id = $1`, [intentoId]);
   await recalcularIntento(cliente, intentoId, rows[0].asignacion_id);
   await recalcularEntrega(cliente, rows[0].asignacion_id, rows[0].estudiante_id);
+  // La última revisión a mano cierra la nota: se avisa al estudiante UNA vez (al pasar de «entregado» a
+  // «calificado»; corregir después una nota ya cerrada no vuelve a avisar).
+  if (antes[0]?.estado === "entregado") {
+    await cliente.query(
+      `INSERT INTO public.notificacion (usuario_id, titulo, mensaje, tipo, enlace)
+       SELECT u.id, a.titulo, $2, 'tarea', '/portal/estudiante/examenes/intento/' || i.id
+         FROM public.examen_intento i
+         JOIN public.asignacion a ON a.id = i.asignacion_id
+         JOIN public.estudiante e ON e.id = i.estudiante_id
+         JOIN public.usuario u ON u.id = e.usuario_id
+        WHERE i.id = $1 AND i.estado = 'calificado' AND u.activo`,
+      [intentoId, aviso],
+    );
+  }
 }

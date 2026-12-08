@@ -12313,7 +12313,7 @@
       "reviewSubmit": "Al entregar",
       "reviewClose": "Al cerrar el examen",
       "reviewNever": "Nunca",
-      "showScore": "Mostrar la nota al terminar",
+      "showScore": "Mostrar la nota en la pantalla del examen",
       "showAnswers": "Mostrar las respuestas correctas en la revisión",
       "shuffleQuestions": "Mezclar el orden de las preguntas",
       "shuffleOptions": "Mezclar las opciones",
@@ -12354,7 +12354,8 @@
       "yourScore": "Tu nota",
       "submitted": "Examen entregado",
       "notYet": "La revisión de cada pregunta todavía no está disponible.",
-      "modelIs": "Respuesta esperada: {r}"
+      "modelIs": "Respuesta esperada: {r}",
+      "finalReady": "Tu examen ya tiene nota final. Toca para ver el resultado."
     },
     "take": {
       "title": "Examen",

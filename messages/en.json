@@ -12313,7 +12313,7 @@
       "reviewSubmit": "On submit",
       "reviewClose": "When the exam closes",
       "reviewNever": "Never",
-      "showScore": "Show the grade when finished",
+      "showScore": "Show the grade on the exam screen",
       "showAnswers": "Show the correct answers in the review",
       "shuffleQuestions": "Shuffle question order",
       "shuffleOptions": "Shuffle options",
@@ -12354,7 +12354,8 @@
       "yourScore": "Your grade",
       "submitted": "Exam submitted",
       "notYet": "The question-by-question review isn't available yet.",
-      "modelIs": "Expected answer: {r}"
+      "modelIs": "Expected answer: {r}",
+      "finalReady": "Your exam has its final grade. Tap to see the result."
     },
     "take": {
       "title": "Exam",

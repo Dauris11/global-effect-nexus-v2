@@ -81,7 +81,10 @@ try {
     `UPDATE examen_respuesta SET puntos = 3, correcta = false, revisada_por_id = $3 WHERE intento_id = $1 AND pregunta_id = $2`,
     [i2, arch, base.docente],
   );
-  await trasCalificarAMano(cliente, i2);
+  await trasCalificarAMano(cliente, i2, "nota final");
+  const { rows: [aviso] } = await cliente.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM notificacion WHERE mensaje = 'nota final' AND enlace LIKE '%' || $1`, [i2]);
+  assert.ok(aviso.n <= 1, "a lo sumo un aviso de nota final");
   fila = await leerIntento(i2);
   assert.deepEqual([fila.estado, Number(fila.puntos)], ["calificado", 9]);
   e = await entrega();
