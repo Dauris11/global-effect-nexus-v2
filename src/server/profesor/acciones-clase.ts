@@ -177,7 +177,8 @@ export async function publicarMaterialDeClase(datos: FormData): Promise<{ estado
   const hayArchivo = archivo instanceof File && archivo.size > 0;
 
   if (!UUID.test(claseId) || !titulo) return { estado: "invalido" };
-  if (origen === "g360" && !UUID.test(periodoId)) return { estado: "invalido" };
+  // Una clase de 360 sin estudiantes todavía no tiene período: decirlo, no «Escribe un título».
+  if (origen === "g360" && !UUID.test(periodoId)) return { estado: "no_encontrado" };
 
   let ruta: string | null = null;
 

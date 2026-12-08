@@ -41,6 +41,8 @@ import {
   NEUTRO,
   VACIO,
 } from "@/lib/paleta";
+import { Link } from "@/i18n/navigation";
+import { claveDeClase } from "@/lib/clases";
 import { cn } from "@/lib/utils";
 import {
   asignarDocenteMateria,
@@ -483,6 +485,12 @@ function FilaMateria({
         </Badge>
       </div>
 
+      {puedeEscribir && (
+        <Button asChild size="sm" variant="outline" className="shrink-0">
+          {/* Tareas, entregas, asistencia y notas finales se administran en la pantalla de la clase. */}
+          <Link href={`/portal/profesor/clases/${claveDeClase("universidad", materia.id)}`}>{t("subjects.openClass")}</Link>
+        </Button>
+      )}
       {puedeEscribir && (
         <AccionesFila
           id={materia.id}

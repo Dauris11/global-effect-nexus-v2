@@ -432,9 +432,12 @@ export async function requerirBeneficiosBeca(): Promise<UsuarioSesion> {
 export async function requerirDocencia(): Promise<UsuarioSesion> {
   const usuario = await requerirUsuario();
 
+  // `academico.escribir` (admin) entra para ADMINISTRAR las clases: las pantallas ya le quitan el filtro
+  // de docente (ve todas). Antes lo sacaban y el admin no podía abrir una materia universitaria.
   if (
     !esRolTotal(usuario.rol) &&
-    !usuarioTienePermiso(usuario, "docencia.impartir")
+    !usuarioTienePermiso(usuario, "docencia.impartir") &&
+    !usuarioTienePermiso(usuario, "academico.escribir")
   ) {
     redirigir(PORTAL_POR_ROL[usuario.rol], await getLocale());
   }

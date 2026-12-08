@@ -50,7 +50,10 @@ export async function clasesDelDocente(docenteId: string | null): Promise<ClaseD
               SELECT p.id, p.nombre FROM inscripcion_360 i
                 JOIN periodo p ON p.id = i.periodo_id
                WHERE i.materia_id = m.id AND i.estado <> 'retirada'
-               ORDER BY p.fecha_inicio DESC LIMIT 1) pv ON TRUE
+               -- El período en curso (el último que ya empezó), no el que abre la prematrícula del
+               -- siguiente: con ese, las tareas nuevas y la asistencia caían en un período que nadie cursa.
+               -- Solo si ninguno empezó todavía, el próximo.
+               ORDER BY (p.fecha_inicio <= ${SQL_HOY_RD}) DESC, p.fecha_inicio DESC LIMIT 1) pv ON TRUE
         WHERE ($1::uuid IS NULL OR m.docente_id = $1)
        UNION ALL
        SELECT 'universidad', m.id, m.nombre, m.codigo,

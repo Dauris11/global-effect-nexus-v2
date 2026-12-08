@@ -2450,7 +2450,8 @@
       "assignTeacherLabel": "Asignar docente",
       "unassignedTeacher": "Sin docente asignado",
       "assignedCount": "{con}/{total} con docente",
-      "assignError": "No se pudo asignar el docente"
+      "assignError": "No se pudo asignar el docente",
+      "openClass": "Abrir clase"
     },
     "classes360": {
       "eyebrow": "Académico",

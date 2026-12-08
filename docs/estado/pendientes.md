@@ -5,6 +5,24 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Revisión del flujo académico (8 dic 2026): admin → materia → profesor → estudiante
+
+Corregido:
+- [x] La asignación rápida de docente en Materias universitarias siempre fallaba (`UPDATE materia_universitaria`, tabla inexistente; `academico/acciones.ts`).
+- [x] El admin (`academico.escribir`) no podía cerrar notas finales de 360: la puerta de `calificarInscripcion360` lo rechazaba antes del filtro.
+- [x] El admin no podía abrir la clase de una materia universitaria (`requerirDocencia` lo sacaba): ahora entra a `/portal/profesor/clases/[clave]` (ve todas) y Materias tiene «Abrir clase».
+- [x] La clase de 360 tomaba el período MÁS NUEVO (el de la prematrícula siguiente): tareas y asistencia caían donde nadie cursa. Ahora el último que ya empezó (`profesor/clases.ts`).
+- [x] Clase de 360 sin estudiantes: publicar decía «Revisa los datos» / «Escribe un título» y la asistencia no hacía nada; ahora dicen que la clase aún no tiene estudiantes.
+
+Abierto (decisiones del usuario):
+- [ ] El admin no puede inscribir estudiantes en una materia universitaria (solo el estudiante, con ventana de prematrícula abierta y la materia con período). Tampoco retirar ni corregir una inscripción.
+- [ ] Asignar docente o inscribir a un estudiante no avisa a nadie.
+- [ ] Materias universitarias aceptan como docente a cualquier usuario activo (360 sí filtra por `docentesAsignables`).
+- [ ] Al cerrar la nota final, la clase desaparece de la vista del estudiante (sus tareas, comentarios y revisiones de examen); solo queda la nota en Calificaciones.
+- [ ] Cambiar el período de una materia universitaria deja la lista de asistencia vacía y la nota sugerida sin las tareas nuevas.
+- [ ] En 360 el admin inscribe de uno en uno desde el expediente; no hay inscripción en lote desde la clase ni control de cupo.
+- [ ] Rutas confusas: las materias universitarias viven en `/academico/global-effect-360/materias`.
+
 ## Pedido del 8 dic 2026 (2): tareas y exámenes del docente
 
 Se pidió después del pedido de abajo y pasó delante de la voz de Elly y de la app móvil.

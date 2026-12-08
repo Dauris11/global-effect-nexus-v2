@@ -453,7 +453,7 @@ export async function asignarDocenteMateria(
 
   try {
     const actualizada = await consultarUna<{ id: string }>(
-      `UPDATE public.materia_universitaria
+      `UPDATE public.materia
           SET profesor_usuario_id = $2,
               profesor_nombre = $3
         WHERE id = $1

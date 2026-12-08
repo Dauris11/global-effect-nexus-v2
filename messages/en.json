@@ -2450,7 +2450,8 @@
       "assignTeacherLabel": "Assign teacher",
       "unassignedTeacher": "Unassigned",
       "assignedCount": "{con}/{total} assigned",
-      "assignError": "Could not assign teacher"
+      "assignError": "Could not assign teacher",
+      "openClass": "Open class"
     },
     "classes360": {
       "eyebrow": "Academic",

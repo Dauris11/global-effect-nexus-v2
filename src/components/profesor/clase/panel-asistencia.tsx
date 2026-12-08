@@ -40,7 +40,8 @@ export function PanelAsistencia({
   const [pendiente, iniciar] = useTransition();
 
   const guardar = () => {
-    if (!datos.periodoId) return;
+    // Sin período no hay estudiantes a quien pasar lista: decirlo en vez de no hacer nada.
+    if (!datos.periodoId) return setError(t("students.emptyTitle"));
     setError(null);
     iniciar(async () => {
       const res = await guardarAsistenciaDelDia({

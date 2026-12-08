@@ -191,7 +191,9 @@ export async function publicarTarea(
     return { estado: "invalido" };
   }
 
-  if (!esUuid(materiaId) || !esUuid(periodoId)) return { estado: "invalido" };
+  if (!esUuid(materiaId)) return { estado: "invalido" };
+  // Sin período la clase aún no tiene estudiantes: el mensaje de «no_encontrado» lo dice.
+  if (!esUuid(periodoId)) return { estado: "no_encontrado" };
   // NUMERIC(5,2) admite hasta 999.99; 100 sobra para un peso relativo.
   if (!Number.isFinite(peso) || peso <= 0 || peso > 100) return { estado: "invalido" };
 
@@ -423,9 +425,12 @@ export async function calificarInscripcion360(
 ): Promise<EstadoAcademico> {
   const usuario = await requerirUsuario();
 
+  // Quien administra lo académico también cierra notas (sin filtro de docente, más abajo); antes la puerta
+  // lo rechazaba antes de llegar a ese filtro.
   if (
     !usuarioTienePermiso(usuario, "calificaciones.registrar") &&
-    !usuarioTienePermiso(usuario, "docencia.impartir")
+    !usuarioTienePermiso(usuario, "docencia.impartir") &&
+    !usuarioTienePermiso(usuario, "academico.escribir")
   ) {
     return { estado: "no_permitido" };
   }
