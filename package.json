@@ -29,6 +29,7 @@
     "db:probar:contabilidad": "node scripts/probar-contabilidad.mjs",
     "test:contabilidad": "node --test scripts/probar-numeros-a-letras.mjs scripts/probar-adaptadores.mjs scripts/probar-identificacion.mjs scripts/probar-asientos.mjs scripts/probar-fase2-fase3.mjs scripts/probar-fase4.mjs scripts/probar-fase5.mjs scripts/probar-fase6.mjs",
     "test:academico": "node --test scripts/probar-academico-360.mjs",
+    "test:examenes": "tsx scripts/probar-examenes.ts",
     "test:ux": "playwright test; c=$?; node e2e/resumen-ux.mjs; exit $c",
     "test:ux:login": "node e2e/iniciar-sesion.mjs"
   },

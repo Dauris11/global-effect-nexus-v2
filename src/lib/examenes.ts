@@ -1,0 +1,280 @@
+/**
+ * Exámenes: tipos de pregunta, su clave y la calificación. Todo puro (sin base ni sesión) para que el
+ * servidor califique y el constructor del docente valide con las mismas reglas, y para probarlo sin base
+ * (`scripts/probar-examenes.ts`). El estudiante nunca recibe `clave`: `paraEstudiante` la quita.
+ */
+
+export const TIPOS_PREGUNTA = [
+  "verdadero_falso",
+  "seleccion_unica",
+  "seleccion_multiple",
+  "completar",
+  "llenar_frase",
+  "ejercicio",
+  "archivo",
+] as const;
+export type TipoPregunta = (typeof TIPOS_PREGUNTA)[number];
+
+export function esTipoPregunta(v: unknown): v is TipoPregunta {
+  return typeof v === "string" && (TIPOS_PREGUNTA as readonly string[]).includes(v);
+}
+
+export const NAVEGACIONES = ["libre", "secuencial"] as const;
+export type Navegacion = (typeof NAVEGACIONES)[number];
+export const REVISIONES = ["nunca", "al_entregar", "al_cerrar"] as const;
+export type Revision = (typeof REVISIONES)[number];
+export const CUENTA_INTENTO = ["mejor", "ultimo"] as const;
+export type CuentaIntento = (typeof CUENTA_INTENTO)[number];
+
+export const MAXIMO_PREGUNTAS = 100;
+export const MAXIMO_OPCIONES = 10;
+export const MAXIMO_INTENTOS = 10;
+
+export type Opcion = { id: string; texto: string };
+
+/** Lo que ve el estudiante de cada tipo. */
+export type DatosPregunta = {
+  opciones?: Opcion[];
+  /** llenar_frase: los trozos de texto entre huecos (huecos = partes.length - 1). */
+  partes?: string[];
+  /** archivo: grupos de formato aceptados (`GRUPOS_FORMATO` de tareas-entrega). */
+  formatos?: string[];
+};
+
+/** La respuesta correcta. Solo en el servidor. */
+export type ClavePregunta = {
+  valor?: boolean;
+  correctas?: string[];
+  aceptadas?: string[];
+  huecos?: string[][];
+  numero?: number;
+  tolerancia?: number;
+};
+
+export type Pregunta = {
+  id: string;
+  tipo: TipoPregunta;
+  enunciado: string;
+  puntos: number;
+  datos: DatosPregunta;
+  clave: ClavePregunta;
+  explicacion: string | null;
+};
+
+export type PreguntaEstudiante = Omit<Pregunta, "clave" | "explicacion">;
+
+/** La respuesta del estudiante, según el tipo. */
+export type Respuesta = {
+  valor?: boolean;
+  elegidas?: string[];
+  texto?: string;
+  huecos?: string[];
+  numero?: number;
+};
+
+export type Resultado = {
+  /** null = lo califica el docente a mano. */
+  puntos: number | null;
+  correcta: boolean | null;
+};
+
+export function paraEstudiante(p: Pregunta): PreguntaEstudiante {
+  return { id: p.id, tipo: p.tipo, enunciado: p.enunciado, puntos: p.puntos, datos: p.datos };
+}
+
+/** Las preguntas que el sistema no puede calificar solo. */
+export function esManual(p: Pick<Pregunta, "tipo" | "clave">): boolean {
+  if (p.tipo === "archivo") return true;
+  if (p.tipo === "ejercicio") return typeof p.clave.numero !== "number";
+  return false;
+}
+
+/**
+ * Para comparar lo escrito: sin mayúsculas, sin tildes, sin espacios de más ni punto final. Un estudiante
+ * que escribe «Duarte.» en vez de «duarte» sabe la respuesta; quien quiera exactitud usa selección.
+ */
+export function normalizarTexto(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/[.,;:!?¡¿]+$/u, "")
+    .trim();
+}
+
+function coincide(texto: string | undefined, aceptadas: string[] | undefined): boolean {
+  if (!texto || !aceptadas?.length) return false;
+  const t = normalizarTexto(texto);
+  return t.length > 0 && aceptadas.some((a) => normalizarTexto(a) === t);
+}
+
+const redondear = (n: number) => Math.round(n * 100) / 100;
+
+export function calificar(p: Pregunta, r: Respuesta | null | undefined): Resultado {
+  if (esManual(p)) return { puntos: null, correcta: null };
+  const nada = { puntos: 0, correcta: false };
+  if (!r) return nada;
+
+  switch (p.tipo) {
+    case "verdadero_falso": {
+      const ok = typeof r.valor === "boolean" && r.valor === p.clave.valor;
+      return { puntos: ok ? p.puntos : 0, correcta: ok };
+    }
+    case "seleccion_unica": {
+      const elegida = r.elegidas?.[0];
+      const ok = r.elegidas?.length === 1 && !!elegida && (p.clave.correctas ?? []).includes(elegida);
+      return { puntos: ok ? p.puntos : 0, correcta: ok };
+    }
+    case "seleccion_multiple": {
+      // Crédito parcial: cada correcta marcada suma y cada incorrecta resta, sin bajar de 0. Así marcar todas
+      // no regala puntos.
+      const correctas = new Set(p.clave.correctas ?? []);
+      if (correctas.size === 0) return nada;
+      const elegidas = new Set(r.elegidas ?? []);
+      let aciertos = 0;
+      let errores = 0;
+      for (const e of elegidas) (correctas.has(e) ? aciertos++ : errores++);
+      const fraccion = Math.max(0, (aciertos - errores) / correctas.size);
+      return { puntos: redondear(p.puntos * fraccion), correcta: aciertos === correctas.size && errores === 0 };
+    }
+    case "completar": {
+      const ok = coincide(r.texto, p.clave.aceptadas);
+      return { puntos: ok ? p.puntos : 0, correcta: ok };
+    }
+    case "llenar_frase": {
+      // Cada hueco vale su parte: quien acierta 2 de 3 saca 2/3.
+      const huecos = p.clave.huecos ?? [];
+      if (huecos.length === 0) return nada;
+      const bien = huecos.filter((aceptadas, i) => coincide(r.huecos?.[i], aceptadas)).length;
+      return { puntos: redondear((p.puntos * bien) / huecos.length), correcta: bien === huecos.length };
+    }
+    case "ejercicio": {
+      const esperado = p.clave.numero as number;
+      const tolerancia = Math.abs(p.clave.tolerancia ?? 0);
+      const dado = typeof r.numero === "number" ? r.numero : numeroDeTexto(r.texto);
+      const ok = dado !== null && Math.abs(dado - esperado) <= tolerancia + 1e-9;
+      return { puntos: ok ? p.puntos : 0, correcta: ok };
+    }
+    default:
+      return { puntos: null, correcta: null };
+  }
+}
+
+/** «3,5» y «3.5» son lo mismo para quien escribe en un teléfono en español. */
+export function numeroDeTexto(s: string | undefined): number | null {
+  if (!s) return null;
+  const limpio = s.trim().replace(/\s/g, "").replace(",", ".");
+  if (!/^[-+]?\d+(\.\d+)?$/.test(limpio)) return null;
+  return Number(limpio);
+}
+
+/**
+ * El docente escribe la frase con las respuestas entre corchetes: «La capital es [Santo Domingo|SD].»
+ * Cada `[...]` es un hueco y `|` separa las respuestas que valen.
+ */
+export function parsearFrase(texto: string): { partes: string[]; huecos: string[][] } | null {
+  const partes: string[] = [];
+  const huecos: string[][] = [];
+  const re = /\[([^\]]+)\]/g;
+  let desde = 0;
+  for (const m of texto.matchAll(re)) {
+    partes.push(texto.slice(desde, m.index));
+    const aceptadas = m[1].split("|").map((a) => a.trim()).filter(Boolean);
+    if (aceptadas.length === 0) return null;
+    huecos.push(aceptadas);
+    desde = (m.index ?? 0) + m[0].length;
+  }
+  partes.push(texto.slice(desde));
+  return huecos.length > 0 ? { partes, huecos } : null;
+}
+
+/** Lo contrario de `parsearFrase`, para editar una pregunta ya guardada. */
+export function fraseConHuecos(partes: string[], huecos: string[][]): string {
+  return partes.map((p, i) => (i < huecos.length ? `${p}[${huecos[i].join("|")}]` : p)).join("");
+}
+
+export type ErrorPregunta =
+  | "enunciado"
+  | "puntos"
+  | "opciones"
+  | "sin_correcta"
+  | "una_correcta"
+  | "sin_aceptadas"
+  | "sin_huecos"
+  | "numero";
+
+/** Lo que el constructor y el servidor exigen antes de guardar. */
+export function validarPregunta(p: Omit<Pregunta, "id">): ErrorPregunta | null {
+  if (!p.enunciado.trim()) return "enunciado";
+  if (!(p.puntos > 0 && p.puntos <= 1000)) return "puntos";
+  switch (p.tipo) {
+    case "verdadero_falso":
+      return typeof p.clave.valor === "boolean" ? null : "sin_correcta";
+    case "seleccion_unica":
+    case "seleccion_multiple": {
+      const opciones = p.datos.opciones ?? [];
+      if (opciones.length < 2 || opciones.length > MAXIMO_OPCIONES || opciones.some((o) => !o.texto.trim())) {
+        return "opciones";
+      }
+      const ids = new Set(opciones.map((o) => o.id));
+      const correctas = (p.clave.correctas ?? []).filter((c) => ids.has(c));
+      if (correctas.length === 0) return "sin_correcta";
+      if (p.tipo === "seleccion_unica" && correctas.length !== 1) return "una_correcta";
+      return null;
+    }
+    case "completar":
+      return (p.clave.aceptadas ?? []).some((a) => a.trim()) ? null : "sin_aceptadas";
+    case "llenar_frase":
+      return (p.clave.huecos?.length ?? 0) > 0 && (p.datos.partes?.length ?? 0) === (p.clave.huecos?.length ?? 0) + 1
+        ? null
+        : "sin_huecos";
+    case "ejercicio":
+      if (p.clave.numero === undefined) return null;
+      return Number.isFinite(p.clave.numero) && Number.isFinite(p.clave.tolerancia ?? 0) ? null : "numero";
+    case "archivo":
+      return null;
+  }
+}
+
+export type IntentoNota = { numero: number; puntos: number | null; puntosPosibles: number | null; entregado: boolean };
+
+/** El intento que cuenta para la nota: el mejor o el último entregado. */
+export function intentoQueCuenta(intentos: IntentoNota[], cuenta: CuentaIntento): IntentoNota | null {
+  const entregados = intentos.filter((i) => i.entregado && i.puntos !== null);
+  if (entregados.length === 0) return null;
+  if (cuenta === "ultimo") return entregados.reduce((a, b) => (b.numero > a.numero ? b : a));
+  return entregados.reduce((a, b) => ((b.puntos ?? 0) > (a.puntos ?? 0) ? b : a));
+}
+
+/** De puntos del examen a la escala de la tarea (`asignacion.puntaje_maximo`). */
+export function escalarNota(puntos: number, posibles: number, puntajeMaximo: number): number {
+  if (!(posibles > 0)) return 0;
+  return redondear(Math.min(puntajeMaximo, (puntos / posibles) * puntajeMaximo));
+}
+
+/** Si el estudiante puede ver la revisión de un intento entregado. */
+export function puedeVerRevision(revision: Revision, cierraEn: Date | null, ahora: Date): boolean {
+  if (revision === "nunca") return false;
+  if (revision === "al_entregar") return true;
+  return cierraEn !== null && ahora >= cierraEn;
+}
+
+/** Barajado determinista: el mismo intento ve siempre el mismo orden aunque recargue. */
+export function barajar<T>(lista: readonly T[], semilla: string): T[] {
+  let h = 2166136261;
+  for (let i = 0; i < semilla.length; i++) h = Math.imul(h ^ semilla.charCodeAt(i), 16777619);
+  const azar = () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  };
+  const copia = [...lista];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(azar() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
