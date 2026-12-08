@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { TextoConFormato } from "@/components/ui/texto-con-formato";
 import { useRouter } from "@/i18n/navigation";
-import { esManual } from "@/lib/examenes";
+import { esManual, estadoDeRespuesta } from "@/lib/examenes";
 import { calificarRespuestaExamen, type ErrorExamen } from "@/server/examenes/acciones";
 import type { IntentoParaDocente } from "@/server/examenes/consultas";
 
@@ -88,7 +88,7 @@ export function RevisionDocente({ intento }: { intento: IntentoParaDocente }) {
                 {p.resultado.puntos !== null && (
                   <span className="text-label tabular-nums">{t("results.score", { n: p.resultado.puntos, max: p.puntos })}</span>
                 )}
-                <EstadoRespuesta puntos={p.resultado.puntos} maximo={p.puntos} correcta={p.resultado.correcta} />
+                <EstadoRespuesta estado={estadoDeRespuesta(p.resultado.puntos, p.puntos, p.resultado.correcta)} />
               </span>
             </div>
             <TextoConFormato texto={p.enunciado} />

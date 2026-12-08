@@ -5,6 +5,8 @@ import { enTransaccion } from "@/lib/db";
 import {
   barajar,
   escalarNota,
+  estadoDeRespuesta,
+  type EstadoDeRespuesta,
   paraEstudiante,
   puedeVerRevision,
   type ClavePregunta,
@@ -406,6 +408,8 @@ export type IntentoEnCurso = {
   titulo: string;
   numero: number;
   venceEn: string | null;
+  /** Hora del servidor al leer, para corregir el reloj del teléfono. */
+  ahora: string;
   navegacion: Navegacion;
   /** Secuencial: no se puede volver antes de esta pregunta. */
   posicionMinima: number;
@@ -425,8 +429,9 @@ export async function intentoParaEstudiante(
     const { rows } = await cliente.query<{
       id: string; asignacion_id: string; titulo: string; numero: number; estado: string; vence_en: string | null;
       orden: string[]; navegacion: Navegacion | null; barajar_opciones: boolean | null; formatos: string[]; limite_mb: number;
+      ahora: string;
     }>(
-      `SELECT i.id, i.asignacion_id, a.titulo, i.numero, i.estado, i.vence_en::text, i.orden_preguntas AS orden,
+      `SELECT i.id, i.asignacion_id, a.titulo, i.numero, i.estado, i.vence_en::text, i.orden_preguntas AS orden, now()::text AS ahora,
               c.navegacion, c.barajar_opciones, a.formatos_permitidos AS formatos, a.limite_mb
          FROM public.examen_intento i
          JOIN public.asignacion a ON a.id = i.asignacion_id
@@ -448,6 +453,7 @@ export async function intentoParaEstudiante(
       titulo: f.titulo,
       numero: f.numero,
       venceEn: f.vence_en,
+      ahora: f.ahora,
       navegacion: f.navegacion ?? "libre",
       posicionMinima: f.navegacion === "secuencial" ? posicionMinima : 0,
       preguntas: ordenadas.map((p) => opcionesBarajadas(paraEstudiante(p), f.barajar_opciones ? f.id : null)),
@@ -466,7 +472,10 @@ function opcionesBarajadas<T extends PreguntaEstudiante>(p: T, semilla: string |
 }
 
 export type PreguntaRevisada = PreguntaEstudiante & {
-  resultado: Omit<RespuestaRevisada, "archivoEnlace" | "aMano">;
+  resultado: Omit<RespuestaRevisada, "archivoEnlace" | "aMano"> & {
+    /** Se calcula aquí aunque los puntos vayan ocultos: «Parcial» no revela cuánto. */
+    estado: EstadoDeRespuesta;
+  };
   /** Solo con «mostrar respuestas». */
   clave: ClavePregunta | null;
   explicacion: string | null;
@@ -516,6 +525,7 @@ export async function revisionParaEstudiante(estudianteId: string, intentoId: st
             respuesta: r?.respuesta ?? null,
             archivoNombre: r?.archivo_nombre ?? null,
             puntos: config.mostrarNota ? (r?.puntos ?? null) : null,
+            estado: estadoDeRespuesta(r?.puntos ?? null, p.puntos, r?.correcta ?? null),
             correcta: r?.correcta ?? null,
             comentario: r?.comentario ?? null,
           },
@@ -535,6 +545,22 @@ export async function revisionParaEstudiante(estudianteId: string, intentoId: st
       pendientes: f.pendientes,
       preguntas,
     };
+  });
+}
+
+/**
+ * Si la tarea es un examen con preguntas de este docente, a dónde se revisa. «Calificar» y el aviso de
+ * Inicio apuntan a «por calificar», que no puede mostrar sus respuestas: la página redirige aquí.
+ */
+export async function rutaDeExamenConPreguntas(docenteId: string | null, asignacionId: string): Promise<string | null> {
+  return enTransaccion(async (cliente) => {
+    const { rows } = await cliente.query<FilaAsignacion>(
+      `SELECT ${COLUMNAS_ASIGNACION} ${DESDE_ASIGNACION}
+        WHERE a.id = $1 AND a.tipo = 'examen' AND ${EXAMEN_DEL_DOCENTE}
+          AND EXISTS (SELECT 1 FROM public.examen_pregunta q WHERE q.asignacion_id = a.id)`,
+      [asignacionId, docenteId],
+    );
+    return rows[0] ? `/portal/profesor/clases/${claveDe(rows[0])}/examen/${rows[0].id}` : null;
   });
 }
 

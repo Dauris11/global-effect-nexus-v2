@@ -12233,7 +12233,7 @@
       "draft": "Borrador: los estudiantes todavía no lo ven. Arma las preguntas y guarda los Ajustes para publicarlo.",
       "tabQuestions": "Preguntas ({n})",
       "tabSettings": "Ajustes",
-      "tabResults": "Resultados ({n, plural, =0 {} other {· # por revisar}})",
+      "tabResults": "Resultados{n, plural, =0 {} other { (# por revisar)}}",
       "totalPoints": "{n} puntos en preguntas · la nota se lleva a {max}",
       "add": "Agregar pregunta",
       "locked": "Ya hay {n, plural, one {# intento} other {# intentos}}: puedes corregir textos, claves y puntos (se recalifica solo), pero no agregar, quitar ni cambiar el tipo de las preguntas.",

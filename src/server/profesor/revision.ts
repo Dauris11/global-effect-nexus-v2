@@ -9,7 +9,8 @@ import { entregasDelDocente } from "./consultas";
  * encadenarlas sumaría una ida y vuelta por entrega.
  */
 export async function tareasParaRevisar(docenteId: string | null): Promise<TareaRevisable[]> {
-  const filas = await entregasDelDocente(docenteId);
+  // Los exámenes con preguntas se revisan en Examen › Resultados: aquí no hay archivo ni texto que ver.
+  const filas = (await entregasDelDocente(docenteId)).filter((f) => !f.con_preguntas);
   const enlaces = await Promise.all(filas.map((fila) => enlaceDeDocumento(fila.archivo_url)));
 
   const porTarea = new Map<string, TareaRevisable>();

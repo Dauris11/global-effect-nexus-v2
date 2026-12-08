@@ -48,7 +48,7 @@ export function RevisionEstudianteVista({ revision }: { revision: RevisionEstudi
                   {p.resultado.puntos !== null && (
                     <span className="text-label tabular-nums">{t("results.score", { n: p.resultado.puntos, max: p.puntos })}</span>
                   )}
-                  <EstadoRespuesta puntos={p.resultado.puntos} maximo={p.puntos} correcta={p.resultado.correcta} />
+                  <EstadoRespuesta estado={p.resultado.estado} />
                 </span>
               </div>
               <TextoConFormato texto={p.enunciado} />

@@ -12233,7 +12233,7 @@
       "draft": "Draft: students can't see it yet. Build the questions and save the Settings to publish it.",
       "tabQuestions": "Questions ({n})",
       "tabSettings": "Settings",
-      "tabResults": "Results ({n, plural, =0 {} other {· # to review}})",
+      "tabResults": "Results{n, plural, =0 {} other { (# to review)}}",
       "totalPoints": "{n} points in questions · the grade is scaled to {max}",
       "add": "Add question",
       "locked": "There {n, plural, one {is # attempt} other {are # attempts}}: you can fix texts, answer keys and points (it regrades automatically), but not add, remove or change the type of questions.",

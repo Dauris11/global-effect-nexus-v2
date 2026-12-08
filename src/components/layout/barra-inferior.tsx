@@ -145,6 +145,10 @@ export function BarraInferior({
     );
   };
 
+  // Mientras se contesta un examen la pantalla es del examen: sus botones Anterior/Siguiente/Entregar van
+  // fijos abajo y las pestañas de la app quedarían encima (y un toque de más sacaría al estudiante del examen).
+  if (ruta.startsWith("/portal/estudiante/examenes/intento/")) return null;
+
   return (
     <>
       <nav

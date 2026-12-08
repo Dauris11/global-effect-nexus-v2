@@ -311,6 +311,9 @@ export async function revisarEntrega(
             AND ($5::uuid IS NULL
                  OR mu.profesor_usuario_id = $5
                  OR m3.docente_id          = $5)
+            -- Un examen con preguntas se califica en su pantalla (server/examenes): una nota puesta aquí
+            -- contradiría la del intento y la próxima recalificación la borraría sin avisar.
+            AND NOT EXISTS (SELECT 1 FROM examen_pregunta q WHERE q.asignacion_id = a.id)
        ), escrita AS (
          UPDATE entrega_estudiante d
             SET estado = CASE WHEN $2::numeric IS NULL THEN d.estado ELSE 'calificado' END,

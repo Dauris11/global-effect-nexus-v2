@@ -49,6 +49,8 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
   const [error, setError] = useState<ErrorExamen | null>(null);
   const [restante, setRestante] = useState<number | null>(null);
   const sucias = useRef(new Set<string>());
+  const [ahoraInicial] = useState(() => Date.now());
+  const cargadoEn = useRef(ahoraInicial);
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Lo último escrito, para que un guardado diferido mande el texto completo y no el de hace 1,2 s.
   const respuestasRef = useRef(respuestas);
@@ -59,10 +61,10 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
   const contestadas = intento.preguntas.filter((p) => respondida(respuestas[p.id], archivos[p.id])).length;
 
   /** Guarda lo pendiente de una pregunta. Si el intento ya cerró (tiempo), la página pasa al resultado. */
-  const guardar = useCallback(async (preguntaId: string, forzar = false) => {
+  const guardar = useCallback(async (preguntaId: string, forzar = false, destino?: string) => {
     if (!forzar && !sucias.current.has(preguntaId)) return true;
     sucias.current.delete(preguntaId);
-    const r = await guardarRespuestaExamen(intento.id, preguntaId, respuestasRef.current[preguntaId] ?? null);
+    const r = await guardarRespuestaExamen(intento.id, preguntaId, respuestasRef.current[preguntaId] ?? null, destino);
     if (r.ok) return true;
     if (r.error === "vencido" || r.error === "cerrado") router.refresh();
     else setError(r.error);
@@ -85,7 +87,9 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
     setError(null);
     iniciar(async () => {
       // En «solo hacia adelante» se guarda aunque esté en blanco: esa marca es la que impide volver.
-      const ok = await guardar(actual, secuencial && destino > indice);
+      // y se marca la de destino: recargar no devuelve a la anterior.
+      const avanza = secuencial && destino > indice;
+      const ok = await guardar(actual, avanza, avanza ? intento.preguntas[destino].id : undefined);
       if (!ok) return;
       if (secuencial) setMinimo((m) => Math.max(m, destino));
       setIndice(destino);
@@ -106,22 +110,29 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
   useEffect(() => {
     if (!intento.venceEn) return;
     const fin = new Date(intento.venceEn).getTime();
+    // El reloj del teléfono puede ir adelantado: se corrige con la hora del servidor al cargar, para no
+    // entregar antes de tiempo.
+    const desfase = new Date(intento.ahora).getTime() - cargadoEn.current;
+    let id: ReturnType<typeof setInterval> | undefined;
     const tic = () => {
-      const s = Math.round((fin - Date.now()) / 1000);
+      const s = Math.round((fin - (Date.now() + desfase)) / 1000);
       setRestante(s);
       if (s <= 0) {
-        clearInterval(id);
+        if (id) clearInterval(id);
         entregar();
+        return true;
       }
+      return false;
     };
-    tic();
-    const id = setInterval(tic, 1000);
-    return () => clearInterval(id);
-  }, [intento.venceEn, entregar]);
+    if (!tic()) id = setInterval(tic, 1000);
+    return () => {
+      if (id) clearInterval(id);
+    };
+  }, [intento.venceEn, intento.ahora, entregar]);
 
   return (
     <div className="mx-auto max-w-2xl space-y-5 pb-28">
-      <div className="sticky top-0 z-10 -mx-4 space-y-2 border-b border-linea bg-background/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-[60px] z-20 -mx-4 space-y-2 border-b border-linea bg-background/95 px-4 py-3 backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           <span className="text-label font-medium tabular-nums">{t("take.progress", { n: indice + 1, total })}</span>
           {restante !== null && (
@@ -188,7 +199,7 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
         </div>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-linea bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
         <div className="mx-auto flex max-w-2xl items-center gap-2">
           <Button size="lg" variant="outline" onClick={() => ir(indice - 1)} disabled={indice === 0 || (secuencial && indice <= minimo) || enviando}>
             <ChevronLeft aria-hidden />

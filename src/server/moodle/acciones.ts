@@ -284,6 +284,8 @@ export async function calificarEntregaMoodleAction(
             AND e.estado IN ('entregado', 'tarde', 'calificado')
             -- Y solo de la propia clase, salvo quien administra lo académico.
             AND ($5::uuid IS NULL OR mu.profesor_usuario_id = $5 OR m3.docente_id = $5)
+            -- Un examen con preguntas se califica en su pantalla (server/examenes).
+            AND NOT EXISTS (SELECT 1 FROM public.examen_pregunta q WHERE q.asignacion_id = a.id)
        ), escrita AS (
          UPDATE public.entrega_estudiante e
             SET calificacion = $2,

@@ -13,7 +13,7 @@ import {
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
-import type { ClavePregunta, DatosPregunta, Respuesta, TipoPregunta } from "@/lib/examenes";
+import type { ClavePregunta, DatosPregunta, EstadoDeRespuesta, Respuesta, TipoPregunta } from "@/lib/examenes";
 import { cn } from "@/lib/utils";
 
 /** Un icono por tipo, para que el tipo se reconozca sin leer la etiqueta. */
@@ -28,12 +28,12 @@ export const ICONO_TIPO: Record<TipoPregunta, LucideIcon> = {
 };
 
 /** Resultado de una pregunta: «Correcta», «Parcial», «Incorrecta» o «Por revisar», siempre con icono. */
-export function EstadoRespuesta({ puntos, maximo, correcta }: { puntos: number | null; maximo: number; correcta: boolean | null }) {
+export function EstadoRespuesta({ estado }: { estado: EstadoDeRespuesta }) {
   const t = useTranslations("examenes.revision");
 
-  if (puntos === null) return <StatusBadge status="en_revision" label={t("pending")} />;
-  if (correcta || puntos >= maximo) return <StatusBadge status="aprobado" label={t("right")} />;
-  if (puntos > 0) return <StatusBadge status="tarde" label={t("partial")} />;
+  if (estado === "pendiente") return <StatusBadge status="en_revision" label={t("pending")} />;
+  if (estado === "correcta") return <StatusBadge status="aprobado" label={t("right")} />;
+  if (estado === "parcial") return <StatusBadge status="tarde" label={t("partial")} />;
   return <StatusBadge status="rechazado" label={t("wrong")} />;
 }
 

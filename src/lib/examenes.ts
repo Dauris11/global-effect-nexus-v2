@@ -162,6 +162,15 @@ export function calificar(p: Pregunta, r: Respuesta | null | undefined): Resulta
   }
 }
 
+export type EstadoDeRespuesta = "pendiente" | "correcta" | "parcial" | "incorrecta";
+
+/** Cómo quedó una pregunta. Va aparte de los puntos para poder decirlo aunque la nota esté oculta. */
+export function estadoDeRespuesta(puntos: number | null, maximo: number, correcta: boolean | null): EstadoDeRespuesta {
+  if (puntos === null) return "pendiente";
+  if (correcta || puntos >= maximo) return "correcta";
+  return puntos > 0 ? "parcial" : "incorrecta";
+}
+
 /** «3,5» y «3.5» son lo mismo para quien escribe en un teléfono en español. */
 export function numeroDeTexto(s: string | undefined): number | null {
   if (!s) return null;

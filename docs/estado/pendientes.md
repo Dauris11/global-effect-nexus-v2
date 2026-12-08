@@ -16,9 +16,10 @@ Se pidió después del pedido de abajo y pasó delante de la voz de Elly y de la
 - [x] **Tramo 5 — revisión a mano:** Resultados › Revisar: respuesta, clave y nota + comentario por pregunta. Mientras falte revisar, `entrega_estudiante.calificacion` queda en blanco (la nota parcial no entra al promedio de la beca) y el examen aparece en «por calificar».
 - [x] Prueba en base con rollback: `npx tsx scripts/probar-examenes-bd.ts` (nota automática, espera de revisión, nota a mano, el mejor/el último, corrección de clave, intento vencido, un solo intento abierto).
 - [ ] **Probar en el navegador** el flujo completo (crear → preguntas → publicar → tomar como estudiante en el teléfono → revisar a mano). La sesión de prueba del navegador se cerró; hace falta entrar con una cuenta docente y una de estudiante.
-- [ ] «Calificar» en la lista de tareas de un examen con preguntas lleva al revisor de entregas, que no muestra las respuestas: debería llevar a Examen › Resultados.
+- [x] «Calificar» y el aviso de Inicio de un examen con preguntas llevan a Examen › Resultados (por calificar redirige); el revisor de entregas ya no lo lista ni le pone nota (las dos acciones lo rechazan en el servidor).
+- [x] «Solo hacia adelante» marca también la pregunta a la que se pasa: recargar ya no devuelve a la anterior. El reloj se corrige con la hora del servidor (un teléfono adelantado no entrega antes). Mientras se contesta se esconde la barra inferior de la app.
+- [ ] Con «mostrar la nota» apagado, la nota sigue viéndose en Tareas y Calificaciones (salen de `entrega_estudiante`): o se esconde ahí también hasta el cierre, o el ajuste se llama «en la pantalla del examen».
 - [ ] Avisar al estudiante cuando el docente termina la revisión a mano (hoy la nota aparece, sin aviso).
-- [ ] Si el docente pone a mano la nota de un examen desde el revisor de entregas, una recalificación posterior la reemplaza por la del examen.
 
 ## Pedido del 8 dic 2026: expediente, reclutamiento, móvil, seguridad y Elly por voz
 

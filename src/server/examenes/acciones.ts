@@ -566,14 +566,25 @@ function respuestaLimpia(tipo: TipoPregunta, datos: DatosPregunta, r: Respuesta 
   }
 }
 
+/** Deja la marca de que se llegó a una pregunta sin tocar lo que ya tuviera. */
+async function marcarVista(cliente: Parameters<Parameters<typeof enTransaccion>[0]>[0], intentoId: string, preguntaId: string) {
+  await cliente.query(
+    `INSERT INTO public.examen_respuesta (intento_id, pregunta_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+    [intentoId, preguntaId],
+  );
+}
+
 /** Guarda una respuesta mientras se contesta. Devuelve solo si se guardó, nunca si está bien. */
 export async function guardarRespuestaExamen(
   intentoId: string,
   preguntaId: string,
   respuesta: Respuesta | null,
+  /** «Solo hacia adelante»: la pregunta a la que se pasa. Se marca para que recargar no devuelva a esta. */
+  avanzaA?: string,
 ): Promise<ResultadoExamen> {
   const estudianteId = await estudianteDeSesion();
   if (!estudianteId || !UUID.test(intentoId) || !UUID.test(preguntaId)) return falla("no_encontrado");
+  if (avanzaA !== undefined && !UUID.test(avanzaA)) return falla("invalido");
 
   try {
     return await enTransaccion(async (cliente) => {
@@ -586,13 +597,13 @@ export async function guardarRespuestaExamen(
         [preguntaId, intento.asignacion_id],
       );
       if (!rows[0]) return falla("invalido");
+      if (avanzaA && intento.orden.indexOf(avanzaA) > intento.orden.indexOf(preguntaId)) {
+        await marcarVista(cliente, intentoId, avanzaA);
+      }
       // Una pregunta de archivo se contesta con `subirArchivoExamen`; aquí solo deja la marca de que se pasó
       // por ella (en «solo hacia adelante» eso fija hasta dónde se llegó) sin tocar el archivo.
       if (rows[0].tipo === "archivo") {
-        await cliente.query(
-          `INSERT INTO public.examen_respuesta (intento_id, pregunta_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
-          [intentoId, preguntaId],
-        );
+        await marcarVista(cliente, intentoId, preguntaId);
         return { ok: true } as const;
       }
 

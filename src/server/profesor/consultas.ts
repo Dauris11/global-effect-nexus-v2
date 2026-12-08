@@ -655,8 +655,8 @@ export async function entregasPorRevisar(
 export async function entregasDelDocente(
   docenteId: string | null,
   limite = 500,
-): Promise<(EntregaPorRevisar & { asignacion_id: string })[]> {
-  return consultar<EntregaPorRevisar & { asignacion_id: string }>(
+): Promise<(EntregaPorRevisar & { asignacion_id: string; con_preguntas: boolean })[]> {
+  return consultar<EntregaPorRevisar & { asignacion_id: string; con_preguntas: boolean }>(
     `SELECT d.id,
             d.asignacion_id,
             a.materia_id,
@@ -670,7 +670,8 @@ export async function entregasDelDocente(
             d.texto_respuesta,
             d.calificacion::float8 AS calificacion,
             coalesce(a.puntaje_maximo, 100)::float8 AS puntaje_maximo,
-            d.comentario_profesor
+            d.comentario_profesor,
+            EXISTS (SELECT 1 FROM examen_pregunta q WHERE q.asignacion_id = a.id) AS con_preguntas
        FROM entrega_estudiante d
        JOIN asignacion  a  ON a.id = d.asignacion_id
        JOIN estudiante  e  ON e.id = d.estudiante_id

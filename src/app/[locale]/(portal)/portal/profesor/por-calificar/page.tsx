@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirDocencia } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { redirect } from "@/i18n/navigation";
+import { rutaDeExamenConPreguntas } from "@/server/examenes/consultas";
 import { tareasParaRevisar } from "@/server/profesor/revision";
 
 export async function generateMetadata({
@@ -37,6 +39,10 @@ export default async function PaginaEntregasDocente({
   const usuario = await requerirDocencia();
   // Coordinación ve las de todos; el docente, solo las de sus clases.
   const docenteId = usuarioTienePermiso(usuario, "academico.escribir") ? null : usuario.id;
+  if (tarea && /^[0-9a-f-]{36}$/i.test(tarea)) {
+    const examen = await rutaDeExamenConPreguntas(docenteId, tarea);
+    if (examen) redirect({ href: examen, locale });
+  }
 
   const [t, mensajes, tareas] = await Promise.all([
     getTranslations({ locale, namespace: "teacherPortal.submissions" }),
