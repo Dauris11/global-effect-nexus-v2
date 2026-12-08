@@ -7,7 +7,7 @@ import { getLocale } from "next-intl/server";
 import { redirigir } from "@/i18n/navigation";
 import { olvidarEsteDispositivo } from "@/server/auth/segundo-paso";
 import { registrar } from "@/lib/auditoria";
-import { COOKIE_VER_COMO, obtenerUsuarioActual } from "@/lib/auth";
+import { COOKIE_VER_COMO, obtenerUsuarioActual, usuarioVerificado } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
 import {
   armarCorreoRecuperacion,
@@ -191,7 +191,7 @@ const OPCIONES_COOKIE = {
  */
 export async function verComoRol(rol: string) {
   const locale = await getLocale();
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
 
   if (!usuario || !esRolTotal(usuario.rolReal) || !esRol(rol)) {
     redirigir("/login", locale);
@@ -237,7 +237,7 @@ export async function verComoRol(rol: string) {
  */
 export async function verComoUsuario(objetivoId: string) {
   const locale = await getLocale();
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
 
   if (!usuario || (usuario.rolReal !== "developer" && usuario.rolReal !== "owner")) redirigir("/login", locale);
 
@@ -305,7 +305,7 @@ export async function salirVerComoUsuario() {
  * como esa persona se guarde (queda a su nombre real en la auditoría). Sin el parámetro no hace nada.
  */
 export async function confirmarEscrituraSuplantada(): Promise<{ ok: boolean }> {
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
 
   if (!usuario?.suplantando || !(await impersonationWriteActivo())) return { ok: false };
 

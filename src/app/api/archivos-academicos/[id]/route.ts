@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { registrar } from "@/lib/auditoria";
-import { obtenerUsuarioActual } from "@/lib/auth";
+import { usuarioVerificado } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { enlaceDeDocumento } from "@/lib/supabase/almacen";
 import { archivoAcademicoPorId } from "@/server/universidades/consultas";
@@ -15,7 +15,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * `expedientes.leer`; lo de un pénsum, `catalogo.leer`. Sin permiso, 404.
  */
 export async function GET(_peticion: Request, { params }: { params: Promise<{ id: string }> }) {
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
 
   if (!usuario) return new NextResponse("No autorizado", { status: 401 });
 

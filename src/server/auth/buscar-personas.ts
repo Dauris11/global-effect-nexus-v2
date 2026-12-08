@@ -1,6 +1,6 @@
 "use server";
 
-import { obtenerUsuarioActual } from "@/lib/auth";
+import { usuarioVerificado } from "@/lib/auth";
 import { consultar } from "@/lib/db";
 import { usuarioTienePermiso, type Rol } from "@/lib/rbac";
 
@@ -9,7 +9,7 @@ export type PersonaVerComo = { id: string; nombre: string; email: string; rol: R
 /**
  * Personas a las que un developer puede «ver como». Solo `tecnico.dev_panel`.
  *
- * Usa `obtenerUsuarioActual` y no `requerirUsuario` a propósito: con «Ver como usuario…» ya activo, la sesión
+ * Usa `usuarioVerificado` y no `requerirUsuario` a propósito: con «Ver como usuario…» ya activo, la sesión
  * efectiva es la de otra persona, y `requerirUsuario` bloquearía esta búsqueda (es una acción del servidor) justo
  * cuando el developer quiere saltar a una tercera. El permiso se comprueba contra la cuenta REAL: si está
  * suplantando, basta con que su rol real sea developer, porque los permisos efectivos ya no son los suyos.
@@ -18,7 +18,7 @@ export type PersonaVerComo = { id: string; nombre: string; email: string; rol: R
  * las cuentas inactivas, la propia y las de otros developers (nadie «ve como» desarrollador).
  */
 export async function buscarPersonasVerComo(texto: string): Promise<PersonaVerComo[]> {
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
 
   if (!usuario) return [];
 

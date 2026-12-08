@@ -2,7 +2,7 @@ import { usuarioTienePermiso } from "@/lib/rbac";
 import { NextRequest, NextResponse } from "next/server";
 
 import { registrar } from "@/lib/auditoria";
-import { obtenerUsuarioActual } from "@/lib/auth";
+import { usuarioVerificado } from "@/lib/auth";
 import { actividadParaExportar, rangoValido } from "@/server/auditoria/actividad";
 
 /**
@@ -29,7 +29,7 @@ function celda(valor: unknown): string {
 }
 
 export async function GET(peticion: NextRequest) {
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
 
   if (!usuario || !usuarioTienePermiso(usuario, "tecnico.actividad")) {
     return new NextResponse("No autorizado", { status: 403 });

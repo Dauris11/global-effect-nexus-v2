@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { obtenerUsuarioActual } from "@/lib/auth";
+import { usuarioVerificado } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { contextoDe } from "@/server/contabilidad/sesion";
 import { registrarLectura } from "@/server/contabilidad/bitacora";
@@ -20,7 +20,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ tipo: string }> },
 ) {
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
   // El permiso y no el rol: así las excepciones por usuario (`usuario_permiso`)
   // valen también aquí, igual que en cada pantalla del departamento.
   if (!usuario || !usuarioTienePermiso(usuario, "contabilidad.leer")) {

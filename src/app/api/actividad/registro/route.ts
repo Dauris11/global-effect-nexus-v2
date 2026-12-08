@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { registrar } from "@/lib/auditoria";
-import { obtenerUsuarioActual } from "@/lib/auth";
+import { usuarioVerificado } from "@/lib/auth";
 import { fechaConHora, fechaLarga } from "@/lib/fechas";
 import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
 import {
@@ -28,7 +28,7 @@ const MIME = {
 type FormatoExport = keyof typeof MIME;
 
 export async function GET(peticion: NextRequest) {
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
   if (!usuario) return new NextResponse("No autorizado", { status: 401 });
 
   const p = peticion.nextUrl.searchParams;

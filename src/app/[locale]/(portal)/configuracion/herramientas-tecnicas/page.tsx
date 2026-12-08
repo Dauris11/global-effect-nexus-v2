@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { InterruptorTecnico } from "@/components/parametros/interruptor-tecnico";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
-import { obtenerUsuarioActual } from "@/lib/auth";
+import { usuarioVerificado } from "@/lib/auth";
 import { AJUSTES } from "@/lib/configuracion";
 import { fechaConHora } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -41,7 +41,7 @@ const TARJETA = "rounded-card border border-linea bg-card p-5 shadow-card";
  * Panel del equipo de desarrollo: bitácora reciente, banderas, estado de la cola de correos y atajos a las
  * pantallas técnicas. Solo `tecnico.dev_panel`.
  *
- * El permiso se mira con `obtenerUsuarioActual` y no con `requerirPermiso`, que redirige al portal de quien no lo
+ * El permiso se mira con `usuarioVerificado` (sesión y segundo paso, sin redirigir) y no con `requerirPermiso`, que redirige al portal de quien no lo
  * tiene: aquí se quiere una página de «no es para ti» (`forbidden()`), no un salto mudo a otra pantalla. Ese
  * rechazo no es control de acceso por sí solo: lo que escribe (`guardarParametroTecnico`) vuelve a exigir
  * `tecnico.parametros` en el servidor, y las pantallas a las que enlaza piden sus propios permisos.
@@ -54,7 +54,7 @@ export default async function PaginaDev({
   searchParams: Promise<{ registro?: string; q?: string }>;
 }) {
   const [{ locale }, { registro, q }] = await Promise.all([params, searchParams]);
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
 
   if (!usuario || !usuarioTienePermiso(usuario, "tecnico.dev_panel")) forbidden();
 

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { obtenerUsuarioActual } from "@/lib/auth";
+import { usuarioVerificado } from "@/lib/auth";
 import { MAXIMO_CARACTERES_PREGUNTA } from "@/lib/ia";
 import { ensamblarSistema, revisarEntrada } from "@/lib/ia-seguridad";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -53,7 +53,7 @@ const REGLA_ESTILO: Record<EstiloRespuestaAgente, string> = {
 };
 
 export async function POST(peticion: NextRequest) {
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
 
   if (!usuario) return new NextResponse("No autorizado", { status: 401 });
   if (!usuarioTienePermiso(usuario, "ia.usar")) {

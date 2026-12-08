@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { obtenerUsuarioActual } from "@/lib/auth";
+import { usuarioVerificado } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { enlaceDeDocumento } from "@/lib/supabase/almacen";
 import { comprobanteDeRendicion } from "@/server/colaborador/consultas";
@@ -19,7 +19,7 @@ export async function GET(
   _peticion: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
   if (!usuario) return new NextResponse("No autorizado", { status: 401 });
 
   const { id } = await params;

@@ -110,7 +110,7 @@ const resumenGasto: Herramienta = {
     const centro = texto(argumentos.centro, 60);
     const periodo = texto(argumentos.periodo, 20) as keyof typeof PERIODOS;
 
-    if (!centro || !(periodo in PERIODOS)) return { ok: false, texto: "Centro o periodo inválido." };
+    if (!centro || !Object.hasOwn(PERIODOS, periodo)) return { ok: false, texto: "Centro o periodo inválido." };
 
     const filas = await consultar<{ centro: string; moneda: string; total: string; n: string }>(
       `SELECT cc.codigo || ' · ' || cc.nombre AS centro, cr.moneda,

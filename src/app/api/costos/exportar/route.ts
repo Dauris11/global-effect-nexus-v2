@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { obtenerUsuarioActual } from "@/lib/auth";
+import { usuarioVerificado } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { registrarLectura } from "@/server/contabilidad/bitacora";
 import { contextoDe } from "@/server/contabilidad/sesion";
@@ -12,7 +12,7 @@ import { exportarCostoPorCarreraExcel, exportarCostoPorEstudianteExcel } from "@
  * ella. Cada descarga queda en la bitácora de contabilidad.
  */
 export async function GET(request: NextRequest) {
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
 
   if (!usuario || !usuarioTienePermiso(usuario, "expedientes.costos.leer")) {
     return new NextResponse("No autorizado", { status: 403 });

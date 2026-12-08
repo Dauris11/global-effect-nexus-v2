@@ -25,6 +25,7 @@ npm run lint           # ESLint
 npm run build          # build + tipos
 npm run i18n:check     # claves de es.json y en.json simétricas y existentes
 npm run audit:ui       # colores fuera de la marca y hex sueltos
+npm run audit:seguridad # toda acción, página y ruta con puerta; SQL sin interpolar
 npm run db:migrate     # migraciones de db/migrations (idempotente)
 npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:portales
 ```
@@ -73,8 +74,9 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     **Verificación en dos pasos** (migración `0176`): owner, developer y contabilidad (rol REAL) pasan por
     `exigirSegundoPaso` dentro de `requerirUsuario` (app de autenticación con el MFA de Supabase, o código por
     correo). Activarla es VOLUNTARIO desde Mi perfil (sin método solo hay un aviso, nunca bloqueo); activada, se exige. Las pantallas `/verificacion*` usan `obtenerUsuarioActual()` para no hacer bucle. «Confiar en este
-    dispositivo» vale hasta cerrar sesión. Un route handler que use `obtenerUsuarioActual()` a pelo NO pasa por
-    ese control: si toca algo sensible, compruébalo con `sesionVerificada`.
+    dispositivo» vale hasta cerrar sesión. Un route handler (o una acción que no puede redirigir) usa
+    `usuarioVerificado()` (sesión + segundo paso, devuelve `null`), nunca `obtenerUsuarioActual()` a pelo: lo
+    vigila `npm run audit:seguridad`.
 11. **Git:** todo se commitea y se sube directo a `main`, sin ramas ni PR. Antes
     de empujar, `git pull --rebase origin main` (hay más de una persona
     empujando). La base de Supabase es compartida: una migración y el código
@@ -143,5 +145,5 @@ lo destructivo dentro de ⋯; ver `docs/ux-rules.md`. Donde choque con las regla
 
 ## Antes de terminar
 
-`npm run lint && npm run build && npm run i18n:check && npm run audit:ui`,
+`npm run lint && npm run build && npm run i18n:check && npm run audit:ui && npm run audit:seguridad`,
 y actualiza `docs/estado/pendientes.md` con lo que se cierra o aparece.

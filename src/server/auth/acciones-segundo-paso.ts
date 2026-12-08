@@ -63,6 +63,9 @@ export async function prepararTotp(): Promise<{ ok: true; factorId: string; qr: 
   const usuario = await cuenta();
 
   if (!usuario) return { ok: false };
+  // Con un método ya activo, crear otro factor exige la sesión verificada: si no, quien solo tiene la
+  // contraseña registraba SU app y con ella «verificaba» la sesión (dic 2026, guardián de seguridad).
+  if ((await metodoDe(usuario.realId)) !== null && !(await sesionVerificada(usuario.realId))) return { ok: false };
 
   const supabase = await crearClienteServidor();
 
@@ -97,9 +100,16 @@ export async function verificarTotp(_previo: EstadoSegundoPaso, datos: FormData)
   const codigo = String(datos.get("codigo") ?? "").replace(/\s/g, "");
   const confiar = datos.get("confiar") === "1";
   const supabase = await crearClienteServidor();
-  let factorId = String(datos.get("factor") ?? "");
+  const metodo = await metodoDe(usuario.realId);
+  const configurando = metodo === null;
 
   if (!/^\d{6}$/.test(codigo)) return { estado: "codigo_invalido" };
+  // Con el correo como método, un código de app no vale (y al revés, en `verificarCodigoCorreo`).
+  if (metodo !== null && metodo !== "totp") return { estado: "codigo_invalido" };
+
+  // El factor del formulario solo cuenta al CONFIGURAR (es el recién escaneado). Al entrar vale únicamente
+  // el factor ya verificado de la cuenta: si no, cualquiera mandaba el id de un factor suyo.
+  let factorId = configurando ? String(datos.get("factor") ?? "") : "";
 
   if (!factorId) {
     const { data } = await supabase.auth.mfa.listFactors();
@@ -112,8 +122,6 @@ export async function verificarTotp(_previo: EstadoSegundoPaso, datos: FormData)
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: codigo });
 
   if (error) return { estado: "codigo_invalido" };
-
-  const configurando = (await metodoDe(usuario.realId)) === null;
 
   if (configurando) {
     await consultar(
@@ -143,6 +151,8 @@ export async function enviarCodigoCorreo(_previo: EstadoSegundoPaso, _datos: For
   const usuario = await cuenta();
 
   if (!usuario) return { estado: "sin_sesion" };
+  // Con la app como método el correo no es una salida alternativa: bajaría el segundo paso a «tener el correo».
+  if ((await metodoDe(usuario.realId)) === "totp") return { estado: "error" };
 
   const codigo = await nuevoCodigoCorreo(usuario.realId);
 
@@ -170,11 +180,13 @@ export async function verificarCodigoCorreo(_previo: EstadoSegundoPaso, datos: F
   const codigo = String(datos.get("codigo") ?? "").replace(/\s/g, "");
   const confiar = datos.get("confiar") === "1";
 
+  const metodo = await metodoDe(usuario.realId);
+  const configurando = metodo === null;
+
+  if (metodo !== null && metodo !== "correo") return { estado: "codigo_invalido" };
   if (!/^\d{6}$/.test(codigo) || !(await comprobarCodigoCorreo(usuario.realId, codigo))) {
     return { estado: "codigo_invalido" };
   }
-
-  const configurando = (await metodoDe(usuario.realId)) === null;
 
   if (configurando) {
     await consultar(
@@ -223,7 +235,8 @@ export async function cambiarMetodoSegundoPaso(): Promise<void> {
 export async function olvidarDispositivos(): Promise<void> {
   const usuario = await cuenta();
 
-  if (!usuario) return;
+  // Desde Mi perfil, que ya exige la sesión verificada; aquí se repite porque la acción se puede invocar sola.
+  if (!usuario || ((await metodoDe(usuario.realId)) !== null && !(await sesionVerificada(usuario.realId)))) return;
 
   await revocarDispositivos(usuario.realId);
   await registrar({ usuarioId: usuario.realId, accion: "seguridad.dispositivos_olvidados", entidad: "usuario", entidadId: usuario.realId });

@@ -14,6 +14,7 @@
     "i18n:check": "node scripts/auditar-i18n.mjs",
     "docs:check": "node scripts/comprobar-enlaces.mjs",
     "audit:ui": "node scripts/auditar-ui.mjs",
+    "audit:seguridad": "tsx scripts/probar-seguridad.ts",
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "node scripts/seed.mjs",
     "db:admin": "node scripts/crear-admin-maestro.mjs",

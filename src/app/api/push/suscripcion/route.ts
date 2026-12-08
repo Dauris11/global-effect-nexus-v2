@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { obtenerUsuarioActual } from "@/lib/auth";
+import { usuarioVerificado } from "@/lib/auth";
 import { desactivarSuscripcionPush, registrarSuscripcionPush } from "@/server/compartidos/notificaciones";
 
 /**
@@ -8,7 +8,7 @@ import { desactivarSuscripcionPush, registrarSuscripcionPush } from "@/server/co
  * filas de la propia cuenta: el usuario sale de la sesión, nunca del cuerpo de la petición.
  */
 export async function POST(peticion: Request) {
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
 
   if (!usuario) return NextResponse.json({ ok: false }, { status: 401 });
 
@@ -31,7 +31,7 @@ export async function POST(peticion: Request) {
 }
 
 export async function DELETE(peticion: Request) {
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
 
   if (!usuario) return NextResponse.json({ ok: false }, { status: 401 });
 

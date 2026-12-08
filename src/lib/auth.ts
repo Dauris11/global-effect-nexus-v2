@@ -285,6 +285,28 @@ export async function requerirUsuario(): Promise<UsuarioSesion> {
 }
 
 /**
+ * Sesión Y segundo paso, sin redirigir: la puerta de los route handlers (`app/api/**`) y de las acciones que no
+ * pueden redirigir al login (las de «Ver como», el buscador de personas).
+ *
+ * `obtenerUsuarioActual()` a pelo se saltaba la verificación en dos pasos: con la contraseña robada de alguien
+ * de contabilidad se descargaban sus exportaciones sin el código. Aquí, si la cuenta tiene método activado y la
+ * sesión no está verificada, devuelve `null` como si no hubiera sesión; la ruta responde 401. No redirige porque
+ * quien llama es un `fetch` o una descarga, no una pantalla. El permiso lo sigue comprobando cada ruta.
+ */
+export async function usuarioVerificado(): Promise<UsuarioSesion | null> {
+  const usuario = await obtenerUsuarioActual();
+
+  if (!usuario) return null;
+  if (exigeSegundoPaso(usuario.rolReal)) {
+    const metodo = await metodoDe(usuario.realId);
+
+    if (metodo && !(await sesionVerificada(usuario.realId))) return null;
+  }
+
+  return usuario;
+}
+
+/**
  * Verificación en dos pasos (0176) para owner, developer y contabilidad, con el rol REAL de la cuenta.
  *
  * Va aquí, en el punto por el que pasan todas las pantallas y acciones protegidas, y no en el layout: esconder

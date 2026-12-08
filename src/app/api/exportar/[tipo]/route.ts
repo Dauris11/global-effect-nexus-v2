@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { registrar } from "@/lib/auditoria";
-import { obtenerUsuarioActual } from "@/lib/auth";
+import { usuarioVerificado } from "@/lib/auth";
 import { fechaLarga } from "@/lib/fechas";
 import { usuarioTieneAlgunPermiso } from "@/lib/rbac";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
@@ -25,7 +25,7 @@ const TIPOS_MIME: Record<Formato, string> = {
  * (para imprimir) en vez de descargarse. Cada descarga queda en la bitácora.
  */
 export async function GET(peticion: Request, { params }: { params: Promise<{ tipo: string }> }) {
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioVerificado();
 
   if (!usuario) return new NextResponse("No autorizado", { status: 401 });
 

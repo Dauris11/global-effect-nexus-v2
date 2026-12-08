@@ -1,7 +1,7 @@
 import { esRolTotal } from "@/lib/rbac";
 import { NextResponse } from "next/server";
 
-import { obtenerUsuarioActual } from "@/lib/auth";
+import { usuarioVerificado } from "@/lib/auth";
 import { itemsDePrioridad } from "@/server/prioridades/motor";
 import { usuarioSesionDe } from "@/server/prioridades/suplantar";
 
@@ -12,7 +12,7 @@ import { usuarioSesionDe } from "@/server/prioridades/suplantar";
 export async function GET(peticion: Request) {
   if (process.env.NODE_ENV === "production") return new NextResponse("No encontrado", { status: 404 });
 
-  const quien = await obtenerUsuarioActual();
+  const quien = await usuarioVerificado();
   if (!quien || !esRolTotal(quien.rolReal)) return new NextResponse("No autorizado", { status: 403 });
 
   const as = new URL(peticion.url).searchParams.get("as");
