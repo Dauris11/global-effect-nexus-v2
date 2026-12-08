@@ -38,6 +38,7 @@ export function PanelTarea({
   const router = useRouter();
   const avisar = useToast();
   const [tipo, setTipo] = useState<"tarea" | "examen">("tarea");
+  const [adjuntoGrande, setAdjuntoGrande] = useState(false);
   const [estado, enviar, pendiente] = useActionState<EstadoAcademico, FormData>(
     datos.origen === "g360" ? publicarTarea : publicarTareaMateria,
     { estado: "inicial" },
@@ -114,8 +115,14 @@ export function PanelTarea({
       {tipo === "tarea" && (
         <div className="space-y-2">
           <Label htmlFor="t-adjunto">{t("tasks.attachment")}</Label>
-          <Input id="t-adjunto" name="adjunto" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx,.zip" />
-          <p className="text-meta">{t("tasks.attachmentHint")}</p>
+          {/* Se avisa aquí: más de 12 MB ni llega a la acción (límite de Next) y el error sería genérico. */}
+          <Input id="t-adjunto" name="adjunto" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx,.zip"
+            onChange={(e) => {
+              const grande = (e.target.files?.[0]?.size ?? 0) > 10 * 1024 * 1024;
+              setAdjuntoGrande(grande);
+              if (grande) e.target.value = "";
+            }} />
+          <p role={adjuntoGrande ? "alert" : undefined} className="text-meta">{adjuntoGrande ? t("tasks.err.muy_grande") : t("tasks.attachmentHint")}</p>
         </div>
       )}
 

@@ -42,11 +42,19 @@ export function ConstructorExamen({
   // La serie de preguntas nuevas: cada «Guardar y agregar otra» sube `serie` (vacía el formulario) y
   // recuerda el tipo y los puntos de la última, que suelen repetirse.
   const [serie, setSerie] = useState(0);
+  // Cuántas se guardaron en esta serie: el número de la siguiente no espera a que llegue el refresco.
+  const [serieBase, setSerieBase] = useState({ base: 0, guardadas: 0 });
+  const numeroNueva = Math.max(examen.preguntas.length, serieBase.base + serieBase.guardadas) + 1;
   const [ultima, setUltima] = useState<{ tipo: TipoPregunta; puntos: number }>({ tipo: "seleccion_unica", puntos: 1 });
   const avisar = useToast();
   const conIntentos = examen.intentos > 0;
   const total = examen.preguntas.reduce((s, p) => s + p.puntos, 0);
   const porRevisar = intentos.filter((i) => i.pendientes > 0).length;
+
+  function abrirNueva() {
+    setSerieBase({ base: examen.preguntas.length, guardadas: 0 });
+    setEditando("nueva");
+  }
 
   function mover(p: Pregunta, hacia: "arriba" | "abajo") {
     iniciar(async () => {
@@ -77,7 +85,7 @@ export function ConstructorExamen({
             {examen.preguntas.length > 0 && <GuardarPlantilla asignacionId={examen.id} tituloSugerido={examen.titulo} />}
             {!conIntentos && examen.preguntas.length > 0 && <UsarPlantilla asignacionId={examen.id} plantillas={plantillas} />}
             {!conIntentos && examen.preguntas.length > 0 && (
-              <Button onClick={() => setEditando("nueva")}>
+              <Button onClick={() => abrirNueva()}>
                 <Plus aria-hidden />
                 {t("builder.add")}
               </Button>
@@ -93,7 +101,7 @@ export function ConstructorExamen({
               description={t("builder.emptyNote")}
               action={
                 <div className="flex flex-wrap justify-center gap-2">
-                  <Button onClick={() => setEditando("nueva")}><Plus aria-hidden />{t("builder.addFirst")}</Button>
+                  <Button onClick={() => abrirNueva()}><Plus aria-hidden />{t("builder.addFirst")}</Button>
                   <UsarPlantilla asignacionId={examen.id} plantillas={plantillas} />
                 </div>
               }
@@ -175,7 +183,7 @@ export function ConstructorExamen({
           key={editando === "nueva" ? `nueva-${serie}` : editando.id}
           asignacionId={examen.id}
           pregunta={editando === "nueva" ? null : editando}
-          numero={editando === "nueva" ? examen.preguntas.length + 1 : examen.preguntas.findIndex((p) => p.id === editando.id) + 1}
+          numero={editando === "nueva" ? numeroNueva : examen.preguntas.findIndex((p) => p.id === editando.id) + 1}
           tipoInicial={ultima.tipo}
           puntosIniciales={ultima.puntos}
           conIntentos={conIntentos}
@@ -184,7 +192,8 @@ export function ConstructorExamen({
           onGuardada={(siguiente, tipo, puntos) => {
             if (editando === "nueva") {
               setUltima({ tipo, puntos });
-              avisar({ titulo: t("builder.added", { n: examen.preguntas.length + 1 }) });
+              avisar({ titulo: t("builder.added", { n: numeroNueva }) });
+              setSerieBase((s) => ({ ...s, guardadas: s.guardadas + 1 }));
             }
             if (siguiente) setSerie((n) => n + 1);
             router.refresh();
