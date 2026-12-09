@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { elegirVoz, idiomaDeVoz, limpiarParaVoz, trocearParaVoz } from "../src/lib/voz.ts";
+import { elegirVoz, idiomaDeVoz, limpiarParaVoz, pronunciarParaVoz, trocearParaVoz } from "../src/lib/voz.ts";
 
 test("limpiarParaVoz quita el formato que no se debe pronunciar", () => {
   const t = limpiarParaVoz("## Resumen\n- **Nota:** 85 sobre 100 ✅\n1. Revisa `tu perfil` en https://x.org/a y [aquí](https://y.org)\nVe a /configuracion/conocimiento ahora.");
@@ -58,4 +58,18 @@ test("elegirVoz prefiere la latinoamericana y las naturales; null si no hay del 
   assert.equal(elegirVoz(voces, "en")?.name, "Samantha");
   assert.equal(elegirVoz([{ name: "X", lang: "fr-FR" }], "es"), null);
   assert.equal(elegirVoz([{ name: "Dom", lang: "es_DO" }, { name: "Mx", lang: "es-MX" }], "es")?.name, "Dom");
+});
+
+test("pronunciarParaVoz: «Eli» en español y «three sixty» en inglés, sin tocar lo demás", () => {
+  assert.equal(pronunciarParaVoz("Hola, soy Elly. Ellyson no cambia.", "es"), "Hola, soy Eli. Ellyson no cambia.");
+  assert.equal(pronunciarParaVoz("Clase de Global Effect 360 hoy.", "es"), "Clase de Global Effect 360 hoy.");
+  assert.equal(pronunciarParaVoz("A Global Effect 360 class, room 360.", "en"), "A Global Effect three sixty class, room 360.");
+  assert.equal(pronunciarParaVoz("I am Elly.", "en"), "I am Elly.");
+});
+
+test("pronunciarParaVoz es idempotente", () => {
+  const una = pronunciarParaVoz("Elly y Global Effect 360", "es");
+  assert.equal(pronunciarParaVoz(una, "es"), una);
+  const en = pronunciarParaVoz("Global Effect 360", "en");
+  assert.equal(pronunciarParaVoz(en, "en"), en);
 });

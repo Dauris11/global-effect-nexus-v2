@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { elegirVoz, idiomaDeVoz, limpiarParaVoz, trocearParaVoz } from "@/lib/voz";
+import { elegirVoz, idiomaDeVoz, limpiarParaVoz, pronunciarParaVoz, trocearParaVoz } from "@/lib/voz";
 
 /**
  * Voz de Elly AI en el navegador: dictar (voz → texto) y hablar (texto → voz).
  *
- * Todo va por la Web Speech API, sin clave ni servidor propio. Cada pieza
+ * El dictado va por la Web Speech API. Hablar usa la voz propia de Elly
+ * (`/api/ia/voz`) y, si no la hay, la del navegador. Cada pieza
  * descubre su soporte en un efecto y no al renderizar: en el servidor `window`
  * no existe y un valor distinto en cliente y servidor rompe la hidratación.
  *
@@ -150,55 +151,108 @@ export function useDictado({
 
 // ── Habla ─────────────────────────────────────────────────────────────────────
 
+/** El servidor dijo que no hay voz propia (o no para esta persona): no se reintenta en la visita. */
+class SinVozPropia extends Error {}
+
+/**
+ * Un instante de silencio (WAV de 1 muestra). Safari solo deja sonar un `<audio>`
+ * tras un toque; la respuesta en modo conversación llega después de esperar a la
+ * red, fuera de ese toque. Se «despierta» el elemento en el primer toque y luego
+ * ya puede sonar solo.
+ */
+const SILENCIO = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
+
+async function pedirAudio(texto: string, senal: AbortSignal): Promise<string> {
+  const respuesta = await fetch("/api/ia/voz", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ texto }),
+    signal: senal,
+  });
+
+  if ([401, 403, 503].includes(respuesta.status)) throw new SinVozPropia();
+  if (!respuesta.ok) throw new Error(`voz ${respuesta.status}`);
+
+  return URL.createObjectURL(await respuesta.blob());
+}
+
+/**
+ * Hablar con la voz de Elly (servidor propio) y, si no está o falla, con la del
+ * navegador. Misma forma para quien lo usa: chat, widget y conversación por voz.
+ */
 export function useHabla(idioma: "es" | "en") {
   const [soporta, setSoporta] = useState(false);
   const [hablando, setHablando] = useState(false);
   const voz = useRef<SpeechSynthesisVoice | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const despierto = useRef(false);
+  /** `null` mientras no se sabe si hay voz propia; `false` deja de pedirla. */
+  const vozPropia = useRef<boolean | null>(null);
+  /** Cada lectura tiene su turno: una lectura cortada no sigue sonando por detrás. */
+  const turno = useRef(0);
+  const pedidos = useRef<AbortController[]>([]);
+  const soltarAudio = useRef<(() => void) | null>(null);
 
-  useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-
-    const sintesis = window.speechSynthesis;
-    const elegir = () => {
-      voz.current = elegirVoz(sintesis.getVoices(), idioma);
-    };
-
-    // Soporte del navegador: solo se puede saber en el cliente.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSoporta(true);
-    elegir();
-    // Las voces del sistema llegan de forma asíncrona en Chrome.
-    sintesis.addEventListener("voiceschanged", elegir);
-
-    return () => {
-      sintesis.removeEventListener("voiceschanged", elegir);
-      sintesis.cancel();
-    };
-  }, [idioma]);
-
-  const parar = useCallback(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-
-    window.speechSynthesis.cancel();
-    setHablando(false);
+  const abortarPedidos = useCallback(() => {
+    pedidos.current.forEach((c) => c.abort());
+    pedidos.current = [];
   }, []);
 
-  const hablar = useCallback(
-    (texto: string) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  const cortar = useCallback(() => {
+    turno.current += 1;
+    abortarPedidos();
+    soltarAudio.current?.();
+    audio.current?.pause();
 
-      const trozos = trocearParaVoz(limpiarParaVoz(texto));
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  }, [abortarPedidos]);
 
-      // `cancel` antes de encolar: pedir otra lectura corta la anterior, no se apilan.
-      window.speechSynthesis.cancel();
+  useEffect(() => {
+    if (typeof window === "undefined") return;
 
-      if (trozos.length === 0) {
-        setHablando(false);
+    const tieneSintesis = "speechSynthesis" in window;
+
+    audio.current ??= new Audio();
+    // Soporte del navegador: solo se puede saber en el cliente.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSoporta(tieneSintesis || typeof window.Audio === "function");
+
+    const despertar = () => {
+      const a = audio.current;
+
+      if (!a || despierto.current) return;
+
+      despierto.current = true;
+      a.src = SILENCIO;
+      a.play().then(() => a.pause()).catch(() => { despierto.current = false; });
+    };
+
+    document.addEventListener("pointerdown", despertar, { capture: true });
+
+    const elegir = () => {
+      voz.current = elegirVoz(window.speechSynthesis.getVoices(), idioma);
+    };
+
+    if (tieneSintesis) {
+      elegir();
+      // Las voces del sistema llegan de forma asíncrona en Chrome.
+      window.speechSynthesis.addEventListener("voiceschanged", elegir);
+    }
+
+    return () => {
+      document.removeEventListener("pointerdown", despertar, { capture: true });
+      if (tieneSintesis) window.speechSynthesis.removeEventListener("voiceschanged", elegir);
+      cortar();
+    };
+  }, [idioma, cortar]);
+
+  const hablarNavegador = useCallback(
+    (trozos: string[], mio: number) => {
+      if (!("speechSynthesis" in window) || trozos.length === 0) {
+        if (turno.current === mio) setHablando(false);
 
         return;
       }
-
-      setHablando(true);
 
       trozos.forEach((trozo, i) => {
         const locucion = new SpeechSynthesisUtterance(trozo);
@@ -208,14 +262,145 @@ export function useHabla(idioma: "es" | "en") {
         locucion.rate = 1;
 
         if (i === trozos.length - 1) {
-          locucion.onend = () => setHablando(false);
-          locucion.onerror = () => setHablando(false);
+          const fin = () => {
+            if (turno.current === mio) setHablando(false);
+          };
+
+          locucion.onend = fin;
+          locucion.onerror = fin;
         }
 
         window.speechSynthesis.speak(locucion);
       });
     },
     [idioma],
+  );
+
+  /** Suena un trozo; termina al acabar o cuando `cortar` lo suelta. */
+  const reproducir = useCallback(
+    (url: string) =>
+      new Promise<void>((resolver, rechazar) => {
+        const a = audio.current;
+
+        if (!a) return rechazar(new Error("sin audio"));
+
+        const limpiar = () => {
+          a.onended = null;
+          a.onerror = null;
+          soltarAudio.current = null;
+        };
+
+        soltarAudio.current = () => {
+          limpiar();
+          resolver();
+        };
+        a.onended = () => {
+          limpiar();
+          resolver();
+        };
+        a.onerror = () => {
+          limpiar();
+          rechazar(new Error("audio"));
+        };
+        a.src = url;
+        a.play().catch((e: unknown) => {
+          limpiar();
+          rechazar(e);
+        });
+      }),
+    [],
+  );
+
+  const parar = useCallback(() => {
+    cortar();
+    setHablando(false);
+  }, [cortar]);
+
+  const hablar = useCallback(
+    (texto: string) => {
+      if (typeof window === "undefined") return;
+
+      // Pedir otra lectura corta la anterior: no se apilan.
+      cortar();
+
+      const trozos = trocearParaVoz(pronunciarParaVoz(limpiarParaVoz(texto), idioma));
+      const mio = turno.current;
+
+      if (trozos.length === 0) {
+        setHablando(false);
+
+        return;
+      }
+
+      setHablando(true);
+
+      if (vozPropia.current === false || !audio.current) {
+        hablarNavegador(trozos, mio);
+
+        return;
+      }
+
+      const pedir = (i: number) => {
+        const control = new AbortController();
+
+        pedidos.current.push(control);
+        const promesa = pedirAudio(trozos[i], control.signal);
+
+        // Si la lectura se corta antes de esperarlo, su fallo no queda suelto.
+        promesa.catch(() => {});
+
+        return promesa;
+      };
+
+      void (async () => {
+        // El siguiente trozo se pide mientras suena el actual: sin silencios entre frases.
+        let siguiente = pedir(0);
+
+        for (let i = 0; i < trozos.length; i++) {
+          let url: string;
+
+          try {
+            url = await siguiente;
+          } catch (error) {
+            if (turno.current !== mio) return;
+            if (error instanceof SinVozPropia) vozPropia.current = false;
+
+            abortarPedidos();
+            hablarNavegador(trozos.slice(i), mio);
+
+            return;
+          }
+
+          if (turno.current !== mio) {
+            URL.revokeObjectURL(url);
+
+            return;
+          }
+
+          vozPropia.current = true;
+          if (i + 1 < trozos.length) siguiente = pedir(i + 1);
+
+          try {
+            await reproducir(url);
+          } catch {
+            if (turno.current !== mio) return;
+
+            // El navegador no dejó sonar el audio (p. ej. sin toque previo): sigue la voz del sistema.
+            abortarPedidos();
+            hablarNavegador(trozos.slice(i), mio);
+
+            return;
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+
+          if (turno.current !== mio) return;
+        }
+
+        setHablando(false);
+      })();
+    },
+    [idioma, cortar, abortarPedidos, hablarNavegador, reproducir],
   );
 
   return { soporta, hablando, hablar, parar };

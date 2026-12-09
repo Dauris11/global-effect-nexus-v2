@@ -3,9 +3,9 @@
  * `node --test`): qué texto se lee en voz alta, cómo se corta y qué voz del
  * dispositivo se elige.
  *
- * La voz es la del NAVEGADOR (Web Speech API): gratis, sin clave ni proveedor, y
- * lo que se dicta lo procesa el servicio de voz del propio navegador. Por eso
- * este archivo no sabe nada de OpenAI, Groq ni Gemini.
+ * Elly habla con su propia voz (VoxCPM2 en un servidor de VoiceStudio, ver
+ * `docs/referencia/voz-elly/`) y, si ese servidor no está configurado o falla,
+ * con la del NAVEGADOR (Web Speech API). El dictado es siempre del navegador.
  */
 
 /**
@@ -79,6 +79,30 @@ export function trocearParaVoz(texto: string, maximo = 180): string[] {
 
   return trozos;
 }
+
+/**
+ * Lo que un sintetizador pronuncia mal, reescrito como se dice. «Elly» en español
+ * salía «Elito» (se lee como palabra española); «360» en inglés salía «three
+ * sixth». Solo palabras sueltas y sin tocar el resto: es idempotente.
+ */
+export function pronunciarParaVoz(texto: string, idioma: "es" | "en"): string {
+  if (idioma === "es") return texto.replace(/\bElly\b/g, "Eli");
+
+  return texto.replace(/\b(Global\s*Effect)\s*360\b/gi, "$1 three sixty");
+}
+
+/**
+ * Cuánto se ciñe VoxCPM2 a la voz de referencia (`guidance_scale`, por defecto 2.0).
+ * Más bajo suena menos leído; por debajo de ~1.4 el inglés empieza a decir palabras
+ * que no son y en 1.0 se desarma. Valores escogidos oyendo y transcribiendo pruebas.
+ */
+export const GUIA_VOZ_ELLY: Record<"es" | "en", number> = { es: 1.6, en: 1.8 };
+
+/**
+ * Lo más largo que el servidor acepta por petición. `trocearParaVoz` corta a 180;
+ * el margen cubre la reescritura de pronunciación sin abrir la puerta a textos largos.
+ */
+export const MAXIMO_TROZO_VOZ = 400;
 
 /** Idioma del reconocimiento de voz. `es-DO` es la variante dominicana. */
 export function idiomaDeVoz(idioma: "es" | "en"): string {

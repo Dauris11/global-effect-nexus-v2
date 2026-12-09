@@ -95,7 +95,7 @@ export function ChatIA({
   const campo = useRef<HTMLTextAreaElement>(null);
   const finalDeLista = useRef<HTMLDivElement>(null);
 
-  // Voz: dictar y hablar, ambas del navegador (ver `use-voz.ts`).
+  // Voz: dictar (navegador) y hablar (la de Elly o la del navegador; ver `use-voz.ts`).
   const habla = useHabla(idioma);
   const [modoVoz, setModoVoz] = useModoVoz();
   const [idLeyendo, setIdLeyendo] = useState<string | null>(null);

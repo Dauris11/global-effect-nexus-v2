@@ -146,7 +146,7 @@ export function WidgetFlotanteIA({
   const entradaAdjunto = useRef<HTMLInputElement>(null);
   const [errorAlerta, setErrorAlerta] = useState<string | null>(null);
 
-  // Voz: dictar (voz → texto) y hablar (texto → voz), ambas del navegador.
+  // Voz: dictar (voz → texto, del navegador) y hablar (texto → voz, la de Elly o la del navegador).
   const tv = useTranslations("voice");
   const textosVoz: TextosVoz = {
     iniciar: t("iniciarVoz"),
@@ -288,6 +288,8 @@ export function WidgetFlotanteIA({
 
         if (res.ok && res.mensaje) {
           setMensajes((prev) => [...prev, res.mensaje!]);
+          // En conversación por voz, «llévame a…» también se contesta hablando.
+          if (modoVozRef.current && res.mensaje.contenido.trim()) habla.hablar(res.mensaje.contenido);
           if (res.conversacionId) {
             setConversacionId(res.conversacionId);
             void listarConversacionesWidget().then(setConversaciones).catch(() => { });
@@ -342,6 +344,7 @@ export function WidgetFlotanteIA({
 
           if (res.ok && res.mensaje) {
             setMensajes((prev) => [...prev, res.mensaje!]);
+            if (modoVozRef.current && res.mensaje.contenido.trim()) habla.hablar(res.mensaje.contenido);
             if (res.conversacionId) {
               setConversacionId(res.conversacionId);
               void listarConversacionesWidget().then(setConversaciones).catch(() => { });
