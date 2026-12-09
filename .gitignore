@@ -67,3 +67,6 @@ videos/*/node_modules/
 videos/*/.media/
 videos/*/.thumbnails/
 videos/*/.waveform-cache/
+
+# Motor de la voz de Elly: se copia de node_modules en predev/prebuild (scripts/voz/copiar-motor-voz.mjs)
+public/voz/motor/

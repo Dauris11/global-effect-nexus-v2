@@ -20,17 +20,20 @@ const supabaseWs = supabase.replace(/^https:/, "wss:");
  *   `data:` y `blob:` (vistas previas de subidas, el mapa de La Vega) y la foto de cuenta de Google.
  * - frame: el iframe de Google Maps (solo bajo demanda) y las salas Jitsi/8x8 de Reuniones.
  * - connect: Supabase (HTTP y websocket). Groq, Gemini y OpenAI se llaman desde el servidor, no aquí.
+ *   Hugging Face (`huggingface.co` y su CDN `*.hf.co`): de ahí baja el navegador, una vez, la voz
+ *   de Elly (Piper), que luego genera el audio en el propio dispositivo.
+ * - `'wasm-unsafe-eval'`: deja compilar WebAssembly (el motor de esa voz), no habilita `eval`.
  * - `frame-ancestors 'none'`: nadie puede incrustar el portal (clickjacking).
  * Probado en `/`, `/login`, `/comida` y `/transporte` sin errores de CSP en consola.
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${esProduccion ? "" : " 'unsafe-eval'"}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${esProduccion ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabase} https://server.arcgisonline.com https://lh3.googleusercontent.com`,
   "font-src 'self' data:",
   "media-src 'self' blob:",
-  `connect-src 'self' ${supabase} ${supabaseWs}`,
+  `connect-src 'self' ${supabase} ${supabaseWs} https://huggingface.co https://*.hf.co`,
   "frame-src https://www.google.com https://meet.jit.si https://8x8.vc",
   "worker-src 'self' blob:",
   "object-src 'none'",

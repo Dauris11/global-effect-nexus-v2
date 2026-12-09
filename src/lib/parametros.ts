@@ -9,7 +9,7 @@
  * estarlo, se quita de aquí.
  */
 
-export type GrupoParametro = "comedor" | "becas" | "asistente" | "voz" | "correos" | "contacto" | "usuarios";
+export type GrupoParametro = "comedor" | "becas" | "asistente" | "correos" | "contacto" | "usuarios";
 
 export type DefinicionParametro =
   | { clave: string; grupo: GrupoParametro; tipo: "hora"; defecto: string }
@@ -25,7 +25,7 @@ export type DefinicionParametro =
     }
   | { clave: string; grupo: GrupoParametro; tipo: "correo"; defecto: string };
 
-export const GRUPOS: readonly GrupoParametro[] = ["comedor", "becas", "asistente", "voz", "correos", "contacto", "usuarios"];
+export const GRUPOS: readonly GrupoParametro[] = ["comedor", "becas", "asistente", "correos", "contacto", "usuarios"];
 
 export const DEFINICIONES = [
   { clave: "comedor.apertura", grupo: "comedor", tipo: "hora", defecto: "06:00" },
@@ -47,10 +47,6 @@ export const DEFINICIONES = [
   { clave: "becas.creditos_maximos_cuatrimestre", grupo: "becas", tipo: "numero", defecto: 24, minimo: 1, maximo: 60, decimales: 0 },
   { clave: "asistente.dias_sin_verificar", grupo: "asistente", tipo: "numero", defecto: 90, minimo: 7, maximo: 730, decimales: 0 },
   { clave: "asistente.presupuesto_mensual_usd", grupo: "asistente", tipo: "numero", defecto: 15, minimo: 1, maximo: 10000, decimales: 2 },
-  // Voz de Elly (aparte del de texto): por defecto, el plan Starter de ElevenLabs. Al llegar, habla el navegador.
-  { clave: "voz.presupuesto_mensual_usd", grupo: "voz", tipo: "numero", defecto: 6, minimo: 0, maximo: 10000, decimales: 2 },
-  // Precio por carácter de ElevenLabs Flash v2.5 (≈ $0.05 por 1.000). Si se cambia de modelo o de plan, se cambia aquí.
-  { clave: "voz.precio_caracter_usd", grupo: "voz", tipo: "numero", defecto: 0.00005, minimo: 0, maximo: 1, decimales: 6 },
   // Día del mes hasta el que cuenta la carta al patrocinador (inclusive, hora RD).
   { clave: "correos.dia_limite", grupo: "correos", tipo: "numero", defecto: 20, minimo: 1, maximo: 28, decimales: 0 },
   // 1 = las cartas limpias se reenvían solas; 0 = esperan la aprobación de administración.
