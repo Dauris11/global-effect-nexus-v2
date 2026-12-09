@@ -25,7 +25,7 @@ export type TextosVoz = {
 };
 
 const BASE =
-  "focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 disabled:opacity-40";
+  "focus-visible:ring-ring flex size-9 shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 disabled:opacity-40 [@media(pointer:coarse)]:size-11";
 
 export function BotonMicrofono({
   escuchando,
@@ -81,7 +81,7 @@ export function InterruptorModoVoz({
   );
 }
 
-/** Leer una respuesta en voz alta (o cortar la lectura). Pequeño: va dentro de la burbuja. */
+/** Leer una respuesta en voz alta (o cortar la lectura). Compacto: va al pie de la burbuja. */
 export function BotonLeer({
   hablando,
   alPulsar,
@@ -103,12 +103,12 @@ export function BotonLeer({
       aria-label={etiqueta}
       title={etiqueta}
       className={cn(
-        "focus-visible:ring-ring inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full text-xs outline-none transition-colors focus-visible:ring-2",
-        claro ? "text-background/80 hover:text-background" : "text-tinta-3 hover:text-tinta",
+        "focus-visible:ring-ring inline-flex size-8 items-center justify-center gap-1 rounded-full text-xs outline-none transition-colors focus-visible:ring-2",
+        claro ? "text-white/80 hover:text-white" : "text-tinta-3 hover:bg-muted hover:text-tinta",
         hablando && "text-marca-700",
       )}
     >
-      {hablando ? <Square className="size-4 fill-current" /> : <Volume2 className="size-4" />}
+      {hablando ? <Square className="size-3.5 fill-current" /> : <Volume2 className="size-4" />}
     </button>
   );
 }

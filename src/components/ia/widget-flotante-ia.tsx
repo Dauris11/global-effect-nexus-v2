@@ -1,7 +1,7 @@
 "use client";
 
 import { esRolTotal } from "@/lib/rbac";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   AlertCircle,
   HelpCircle,
@@ -181,6 +181,15 @@ export function WidgetFlotanteIA({
 
   const finalMensajesRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const campoId = useId();
+
+  // Respaldo de autoajuste vertical si el navegador aún no soporta `field-sizing: content`.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el || (typeof CSS !== "undefined" && CSS.supports("field-sizing", "content"))) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+  }, [textoEntrada, abierto, modo]);
 
   const cargarInicial = useCallback(() => {
     void miConsumoIA().then(setConsumo).catch(() => { });
@@ -664,7 +673,7 @@ export function WidgetFlotanteIA({
             style={{ transformOrigin: "bottom right" }}
             className="border-linea bg-background shadow-elevada fixed inset-x-0 bottom-0 z-50 flex h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] w-full flex-col overflow-hidden rounded-t-hoja border pb-[env(safe-area-inset-bottom)] md:inset-x-auto md:right-6 md:bottom-24 md:h-[600px] md:max-h-[calc(100dvh-8rem)] md:w-[420px] md:rounded-hoja md:pb-0"
           >
-            <div className="border-linea flex items-center gap-3 border-b px-4 py-3">
+            <div className="border-linea flex items-center gap-2.5 border-b px-4 py-3">
               {enModoAccion ? (
                 <AiOrb estado={estadoOrbe} tamano="md" continuo />
               ) : (
@@ -676,9 +685,9 @@ export function WidgetFlotanteIA({
                 </span>
               )}
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <h2 className="text-tinta text-sm font-semibold">{t("titulo")}</h2>
-                  <span className="bg-muted text-tinta-2 rounded-full px-2 py-0.5 text-[11px] font-medium">
+                  <span className="border-linea bg-muted/70 text-tinta-2 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium">
                     {etiquetaRol}
                   </span>
                 </div>
@@ -686,44 +695,49 @@ export function WidgetFlotanteIA({
                   {textoCabecera}
                 </p>
               </div>
-              <Button
-                variant="ghost"
-                size="icon-lg"
-                type="button"
-                disabled={enviando}
-                onClick={handleNuevoChat}
-                aria-label={t("nuevoChat")}
-                title={t("nuevoChat")}
-              >
-                <MessageSquarePlus className="size-4" />
-              </Button>
-              <Button
-                variant={vistaHistorial ? "secondary" : "ghost"}
-                size="icon-lg"
-                type="button"
-                onClick={handleAbrirHistorial}
-                aria-label={t("historial")}
-                aria-pressed={vistaHistorial}
-                title={t("historial")}
-              >
-                <History className="size-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-lg"
-                type="button"
-                onClick={() => setAbierto(false)}
-                aria-label={t("cerrar")}
-                title={t("cerrar")}
-              >
-                <X className="size-4" />
-              </Button>
+              <div className="flex shrink-0 items-center gap-0.5">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  type="button"
+                  disabled={enviando}
+                  onClick={handleNuevoChat}
+                  aria-label={t("nuevoChat")}
+                  title={t("nuevoChat")}
+                  className="[@media(pointer:coarse)]:size-11"
+                >
+                  <MessageSquarePlus className="size-4" />
+                </Button>
+                <Button
+                  variant={vistaHistorial ? "secondary" : "ghost"}
+                  size="icon"
+                  type="button"
+                  onClick={handleAbrirHistorial}
+                  aria-label={t("historial")}
+                  aria-pressed={vistaHistorial}
+                  title={t("historial")}
+                  className="[@media(pointer:coarse)]:size-11"
+                >
+                  <History className="size-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  type="button"
+                  onClick={() => setAbierto(false)}
+                  aria-label={t("cerrar")}
+                  title={t("cerrar")}
+                  className="[@media(pointer:coarse)]:size-11"
+                >
+                  <X className="size-4" />
+                </Button>
+              </div>
             </div>
 
             {consumo && <MedidorConsumo consumo={consumo} />}
 
-            <div className="border-linea border-b px-3 py-2">
-              <div role="tablist" aria-label={t("modo")} className="bg-muted grid grid-cols-2 gap-1 rounded-full p-1 text-sm">
+            <div className="border-linea border-b px-4 py-2">
+              <div role="tablist" aria-label={t("modo")} className="border-linea/70 bg-muted/80 grid grid-cols-2 gap-1 rounded-full border p-1 text-sm">
                 {(["consultas", "acciones"] as const).map((opcion) => {
                   const bloqueado = opcion === "acciones" && !puedeAccionar;
                   const activo = (enModoAccion ? "acciones" : "consultas") === opcion;
@@ -738,7 +752,7 @@ export function WidgetFlotanteIA({
                       disabled={bloqueado}
                       onClick={() => setModo(opcion)}
                       className={cn(
-                        "focus-visible:ring-ring relative flex min-h-9 items-center justify-center gap-1.5 rounded-full font-medium outline-none focus-visible:ring-2",
+                        "focus-visible:ring-ring relative flex h-9 items-center justify-center gap-1.5 rounded-full font-medium outline-none focus-visible:ring-2",
                         activo ? "text-tinta" : "text-tinta-3 hover:text-tinta",
                         bloqueado && "cursor-not-allowed opacity-60",
                       )}
@@ -747,10 +761,10 @@ export function WidgetFlotanteIA({
                         <motion.span
                           layoutId="pildora-modo-ia"
                           transition={transicionPanel}
-                          className="bg-card shadow-card absolute inset-0 rounded-full"
+                          className="border-linea/80 bg-card shadow-card absolute inset-0 rounded-full border"
                         />
                       )}
-                      <Icono className={cn("relative size-4", activo && opcion === "acciones" && "text-marca-600")} />
+                      <Icono className={cn("relative size-4", activo && "text-marca-600")} />
                       <span className="relative">
                         {opcion === "consultas" ? t("modoConsultas") : t("modoAcciones")}
                       </span>
@@ -943,7 +957,7 @@ export function WidgetFlotanteIA({
               )}
             </AnimatePresence>
 
-            <form onSubmit={(e) => void handleEnviar(e)} className="border-linea border-t p-3">
+            <form onSubmit={(e) => void handleEnviar(e)} className="border-linea bg-background border-t p-3">
               {adjunto && (
                 <div className="bg-muted text-tinta mb-2 flex items-center gap-2 rounded-control px-3 py-2 text-sm">
                   <Paperclip className="size-4 shrink-0" />
@@ -953,51 +967,67 @@ export function WidgetFlotanteIA({
                   </Button>
                 </div>
               )}
-              <div className="border-linea-fuerte focus-within:border-marca-500 focus-within:ring-marca-500 flex items-end gap-1 rounded-card border p-1 focus-within:ring-1">
-                <BotonMicrofono
-                  escuchando={dictado.escuchando}
-                  soporta={dictado.soporta}
-                  alPulsar={toggleGrabacionVoz}
-                  textos={textosVoz}
-                />
-
-                {habla.soporta && <InterruptorModoVoz activo={modoVoz} alCambiar={setModoVoz} textos={textosVoz} />}
-
-                {!esEstudiante && (
-                  <>
-                    <input ref={entradaAdjunto} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => setAdjunto(e.target.files?.[0] ?? null)} />
-                    <Button variant="ghost" size="icon-lg" type="button" onClick={() => entradaAdjunto.current?.click()} aria-label={t("adjuntar")} title={t("adjuntar")}>
-                      <Paperclip className="size-5" />
-                    </Button>
-                  </>
-                )}
-
+              <div className="border-linea-fuerte bg-card focus-within:border-marca-500 focus-within:ring-marca-100 rounded-card border px-2.5 pt-2 pb-1.5 shadow-card transition-colors focus-within:ring-[3px]">
+                <label htmlFor={campoId} className="sr-only">
+                  {modo === "acciones" ? t("placeholderAcciones") : t("placeholderConsultas")}
+                </label>
                 <textarea
+                  id={campoId}
                   ref={textareaRef}
                   value={textoEntrada}
                   onChange={(e) => setTextoEntrada(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
+                      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                       e.preventDefault();
                       void handleEnviar();
                     }
                   }}
                   rows={1}
-                  aria-label={modo === "acciones" ? t("placeholderAcciones") : t("placeholderConsultas")}
                   placeholder={modo === "acciones" ? t("placeholderAcciones") : t("placeholderConsultas")}
-                  className="text-tinta placeholder:text-tinta-3 max-h-28 min-h-11 flex-1 resize-none bg-transparent px-1.5 py-2.5 text-sm focus:outline-none"
+                  className="text-tinta placeholder:text-tinta-3 block field-sizing-content min-h-10 max-h-32 w-full resize-none bg-transparent px-1 py-1.5 text-base leading-snug focus:outline-none sm:text-sm"
                 />
 
-                <motion.button
-                  type="submit"
-                  disabled={enviando || (!textoEntrada.trim() && !adjunto)}
-                  aria-label={t("enviar")}
-                  title={t("enviar")}
-                  whileTap={reducido ? undefined : { scale: 0.9 }}
-                  className="bg-marca-500 hover:bg-marca-600 focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center rounded-full text-white outline-none transition-colors focus-visible:ring-2 disabled:opacity-40"
-                >
-                  <Send className="size-4" />
-                </motion.button>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-0.5">
+                    <BotonMicrofono
+                      escuchando={dictado.escuchando}
+                      soporta={dictado.soporta}
+                      alPulsar={toggleGrabacionVoz}
+                      textos={textosVoz}
+                    />
+
+                    {habla.soporta && <InterruptorModoVoz activo={modoVoz} alCambiar={setModoVoz} textos={textosVoz} />}
+
+                    {!esEstudiante && (
+                      <>
+                        <input ref={entradaAdjunto} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => setAdjunto(e.target.files?.[0] ?? null)} />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          type="button"
+                          onClick={() => entradaAdjunto.current?.click()}
+                          aria-label={t("adjuntar")}
+                          title={t("adjuntar")}
+                          className="text-tinta-3 hover:text-tinta rounded-full [@media(pointer:coarse)]:size-11"
+                        >
+                          <Paperclip className="size-4" />
+                        </Button>
+                      </>
+                    )}
+                  </div>
+
+                  <motion.button
+                    type="submit"
+                    disabled={enviando || (!textoEntrada.trim() && !adjunto)}
+                    aria-label={t("enviar")}
+                    title={t("enviar")}
+                    whileTap={reducido ? undefined : { scale: 0.92 }}
+                    className="bg-marca-500 hover:bg-marca-600 focus-visible:ring-ring flex size-9 shrink-0 items-center justify-center rounded-full text-white outline-none transition-colors focus-visible:ring-2 disabled:opacity-40 [@media(pointer:coarse)]:size-11"
+                  >
+                    <Send className="size-4" />
+                  </motion.button>
+                </div>
               </div>
             </form>
           </motion.div>

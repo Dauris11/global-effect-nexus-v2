@@ -105,7 +105,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     identificadores: ["mi dia", "cola de hoy", "pendientes de hoy"],
     etiqueta: "Mi día",
     descripcion: "Tu cola de decisiones de hoy: comprobantes por revisar, vencimientos y señales.",
-    ruta: "/contabilidad/mi-dia",
+    ruta: "/contabilidad",
     puede: conPermiso("contabilidad.leer"),
   },
   {
@@ -178,7 +178,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     ],
     etiqueta: "Portal de Contabilidad",
     descripcion: "Vista principal del departamento financiero y métricas del mes.",
-    ruta: "/portal/contabilidad",
+    ruta: "/contabilidad",
     puede: conPermiso("contabilidad.leer"),
   },
 
@@ -219,7 +219,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     ],
     etiqueta: "Portal Docente",
     descripcion: "Panel de control del profesor con sus clases activas y pendientes.",
-    ruta: "/portal/profesor",
+    ruta: "/portal/profesor/clases",
     puede: daClases,
   },
 
@@ -231,9 +231,9 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
       "tablero de tareas",
       "pendientes operaciones",
     ],
-    etiqueta: "Pendientes: tablero de tareas",
+    etiqueta: "Mis tareas",
     descripcion: "Gestión operativa de tareas institucionales y asignaciones del equipo.",
-    ruta: "/bandeja?tab=tareas&vista=tablero",
+    ruta: "/proyectos/mis-tareas",
     puede: conPermiso("operaciones.leer"),
   },
   {
@@ -269,7 +269,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     ],
     etiqueta: "Gestión de Personal",
     descripcion: "Administración de cuentas de usuario, roles y permisos del personal.",
-    ruta: "/configuracion/usuarios",
+    ruta: "/configuracion/personal",
     puede: conPermiso("usuarios.administrar"),
   },
   {
@@ -358,9 +358,9 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
       "notificaciones",
       "inicio",
     ],
-    etiqueta: "Pendientes",
-    descripcion: "Pendientes: lo que espera decisión, mis tareas, el equipo, proyectos, reuniones, notificaciones y gráficas.",
-    ruta: "/bandeja?tab=decidir",
+    etiqueta: "Inicio",
+    descripcion: "Prioridades, tareas pendientes, aprobaciones y seguimiento del día.",
+    ruta: "/inicio",
     puede: soloRoles("admin", "owner"),
   },
   {
@@ -404,7 +404,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     ],
     etiqueta: "Patrocinadores",
     descripcion: "Relación con patrocinadores y asignación de becas a estudiantes.",
-    ruta: "/patrocinadores",
+    ruta: "/patrocinadores/lista",
     puede: conPermiso("patrocinadores.leer"),
   },
 ];
@@ -453,6 +453,34 @@ function interpretarAccion(
   return null;
 }
 
+const ALIAS_ETIQUETA_HISTORICA: Record<string, string> = {
+  "pendientes: tablero de tareas": "Mis tareas",
+  pendientes: "Inicio",
+};
+
+/** Reconstruye la tarjeta de navegación al leer un mensaje guardado en historial. */
+function inferirAccionDeMensaje(
+  contenido: string,
+  usuario: UsuarioSesion,
+): AccionSugerida | null {
+  const m = contenido.match(/^(?:Acción identificada|Identified action):\s*\*\*(.+?)\*\*\./i);
+  if (!m?.[1]) return null;
+
+  const nombre = m[1].trim();
+  const buscado = ALIAS_ETIQUETA_HISTORICA[nombre.toLowerCase()] ?? nombre;
+  const item = CATALOGO_ACCIONES.find(
+    (a) => a.etiqueta.toLowerCase() === buscado.toLowerCase() && a.puede(usuario),
+  );
+  if (!item) return null;
+
+  return {
+    tipo: "navegacion",
+    ruta: item.ruta,
+    etiqueta: item.etiqueta,
+    descripcion: item.descripcion,
+  };
+}
+
 function ambitoDe(rol: Rol): AmbitoIA {
   return rol === "estudiante" ? "estudiantil" : "interno";
 }
@@ -477,6 +505,7 @@ export async function obtenerHistorialWidget(
     rol: m.rol === "assistant" ? "assistant" : "user",
     contenido: m.contenido,
     hora: fechaConHora(m.created_at, null, usuario.idioma),
+    accion: m.rol === "assistant" ? inferirAccionDeMensaje(m.contenido, usuario) : null,
   }));
 }
 
@@ -513,6 +542,7 @@ export async function cargarConversacionWidget(
       rol: m.rol === "assistant" ? "assistant" : "user",
       contenido: m.contenido,
       hora: fechaConHora(m.created_at, null, usuario.idioma),
+      accion: m.rol === "assistant" ? inferirAccionDeMensaje(m.contenido, usuario) : null,
     })),
   };
 }

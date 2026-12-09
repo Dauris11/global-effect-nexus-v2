@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { AlertCircle, Info, Send, Sparkles } from "@/components/ui/icon";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
@@ -94,6 +94,7 @@ export function ChatIA({
   const formulario = useRef<HTMLFormElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
   const finalDeLista = useRef<HTMLDivElement>(null);
+  const campoId = useId();
 
   // Voz: dictar (navegador) y hablar (la de Elly o la del navegador; ver `use-voz.ts`).
   const habla = useHabla(idioma);
@@ -225,7 +226,7 @@ export function ChatIA({
                   {item.contenido}
                 </p>
                 <div className="mt-1 flex items-center justify-between gap-2">
-                  <p className={cn("text-xs", mio ? "text-background/70" : "text-tinta-3")}>
+                  <p className={cn("text-xs", mio ? "text-white/80" : "text-tinta-3")}>
                     {item.hora}
                   </p>
                   {!mio && voz && habla.soporta && item.contenido && (
@@ -307,14 +308,25 @@ export function ChatIA({
           </div>
         )}
 
+        <label htmlFor={campoId} className="sr-only">
+          {textos.placeholder}
+        </label>
         <Textarea
+          id={campoId}
           ref={campo}
           name="pregunta"
-          rows={3}
+          rows={2}
           maxLength={maximo}
           required
           placeholder={textos.placeholder}
-          aria-label={textos.placeholder}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+              e.preventDefault();
+              formulario.current?.requestSubmit();
+            }
+          }}
+          className="max-h-40 min-h-20"
         />
 
         {voz && dictado.error && (

@@ -35,7 +35,7 @@ export function MedidorConsumo({
   const agotada = Boolean(consumo.tope && consumo.usados >= consumo.tope);
 
   return (
-    <div className={cn("border-linea border-b px-4 py-2", className)}>
+    <div className={cn("border-linea bg-muted/30 border-b px-4 py-2", className)}>
       <div className="text-tinta-3 flex items-center justify-between gap-2 text-[11px]">
         <span className="truncate">{t("consumo.titulo")}</span>
         <span

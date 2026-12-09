@@ -59,7 +59,9 @@ export function MensajeIA({
       <div
         className={cn(
           "max-w-[86%] min-w-0 rounded-card px-3.5 py-2.5",
-          mio ? "bg-marca-600 text-white" : "bg-muted text-tinta",
+          mio
+            ? "bg-marca-600 text-white shadow-card"
+            : "border-linea/70 bg-muted/65 text-tinta border",
         )}
       >
         {mensaje.contenido && (
@@ -101,13 +103,13 @@ export function MensajeIA({
         <PasosYTarjetas pasos={mensaje.pasos} tarjetas={mensaje.tarjetas} />
 
         {mensaje.accion && (
-          <div className="border-linea bg-card mt-3 rounded-control border p-2.5">
+          <div className="border-linea bg-card mt-2.5 rounded-control border p-2.5 shadow-card">
             <p className="text-tinta-2 text-xs font-medium">
               {t("accionIdentificada")} · {mensaje.accion.etiqueta}
             </p>
             <Button
               type="button"
-              size="lg"
+              size="md"
               onClick={() => alNavegar(mensaje.accion!)}
               className="mt-2 w-full"
             >
@@ -117,9 +119,9 @@ export function MensajeIA({
           </div>
         )}
 
-        <div className="mt-1 flex items-center justify-between gap-2">
+        <div className="mt-1.5 flex items-center justify-between gap-2">
           {mensaje.hora ? (
-            <p className={cn("text-[11px]", mio ? "text-background/70" : "text-tinta-3")}>{mensaje.hora}</p>
+            <p className={cn("text-[11px]", mio ? "text-white/80" : "text-tinta-3")}>{mensaje.hora}</p>
           ) : (
             <span />
           )}
