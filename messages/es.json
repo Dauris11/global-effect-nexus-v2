@@ -8152,12 +8152,11 @@
       "cambiarPresupuesto": "Cambiar presupuesto",
       "gastado": "{gastado} de {presupuesto} este mes",
       "porcentaje": "{n} %",
-      "nota": "Solo cuenta cuando Elly lee en voz alta (botón o conversación por voz). Es una estimación: la cifra exacta está en el panel de Modal.",
+      "nota": "Solo cuenta cuando Elly lee en voz alta (botón o conversación por voz). Es una estimación por caracteres: la cifra exacta está en el panel de ElevenLabs.",
       "agotado": "Se llegó al presupuesto del mes: Elly sigue hablando con la voz del navegador hasta el mes que viene o hasta subir el presupuesto.",
       "lecturas": "Lecturas",
       "caracteres": "Caracteres leídos",
-      "minutosGpu": "Minutos de GPU",
-      "personas": "Personas"
+            "personas": "Personas"
     },
     "eyebrow": "Elly AI",
     "title": "Uso y configuración de Elly AI",
@@ -9034,8 +9033,8 @@
       "voz_presupuesto_mensual_usd": {
         "label": "Presupuesto mensual de la voz de Elly (USD)"
       },
-      "voz_precio_segundo_usd": {
-        "label": "Precio por segundo de la GPU de voz (USD)"
+      "voz_precio_caracter_usd": {
+        "label": "Precio por carácter de la voz (USD)"
       },
       "usuarios_dias_sin_uso": {
         "label": "Días sin entrar ni actuar para marcar una cuenta «sin uso»"
