@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { usuarioVerificado } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_TROZO_VOZ } from "@/lib/voz";
-import { configVozElly, sintetizarVozElly } from "@/server/ia/voz";
+import { configVozElly, registrarUsoVoz, resumenVozDelMes, sintetizarVozElly } from "@/server/ia/voz";
 
 /**
  * La voz de Elly AI: recibe un trozo de su respuesta y devuelve el audio.
@@ -12,7 +12,10 @@ import { configVozElly, sintetizarVozElly } from "@/server/ia/voz";
  * salen del portal, y la misma puerta del chat (sesión verificada + `ia.usar`)
  * decide quién puede gastarlo. El idioma lo pone la sesión, no la petición.
  *
- * 503 `sin_voz` significa «no hay voz propia»: el cliente pasa a la del navegador
+ * Cada lectura se anota en `ai_uso_voz`, su medidor propio, y se corta al llegar a
+ * `voz.presupuesto_mensual_usd`.
+ *
+ * 503 `sin_voz` significa «no hay voz propia (o se acabó su presupuesto)»: el cliente pasa a la del navegador
  * y no vuelve a intentarlo en esa visita.
  */
 
@@ -37,7 +40,16 @@ export async function POST(peticion: NextRequest) {
     return NextResponse.json({ error: "texto" }, { status: 400 });
   }
 
+  // Presupuesto de la voz (aparte del de texto): al llegar, se habla con la voz del navegador.
+  if ((await resumenVozDelMes()).agotado) return NextResponse.json({ error: "sin_voz" }, { status: 503 });
+
+  const inicio = Date.now();
   const audio = await sintetizarVozElly(config, texto, usuario.idioma);
+
+  // Una lectura fallida también tuvo el servidor encendido: se anota igual.
+  await registrarUsoVoz(usuario, { caracteres: texto.length, latenciaMs: Date.now() - inicio, ok: Boolean(audio?.body) }).catch(
+    (error) => console.error("[voz-elly] no se pudo anotar el uso", error instanceof Error ? error.message : ""),
+  );
 
   if (!audio?.body) return NextResponse.json({ error: "fallo" }, { status: 502 });
 

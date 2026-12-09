@@ -8147,6 +8147,18 @@
     }
   },
   "iaAdmin": {
+    "voz": {
+      "titulo": "Voz de Elly",
+      "cambiarPresupuesto": "Cambiar presupuesto",
+      "gastado": "{gastado} de {presupuesto} este mes",
+      "porcentaje": "{n} %",
+      "nota": "Solo cuenta cuando Elly lee en voz alta (botón o conversación por voz). Es una estimación: la cifra exacta está en el panel de Modal.",
+      "agotado": "Se llegó al presupuesto del mes: Elly sigue hablando con la voz del navegador hasta el mes que viene o hasta subir el presupuesto.",
+      "lecturas": "Lecturas",
+      "caracteres": "Caracteres leídos",
+      "minutosGpu": "Minutos de GPU",
+      "personas": "Personas"
+    },
     "eyebrow": "Elly AI",
     "title": "Uso y configuración de Elly AI",
     "subtitle": "Cuánto se usa el asistente, quién lo usa y qué hizo. Solo metadatos: las conversaciones no se muestran.",
@@ -8944,6 +8956,10 @@
         "title": "Asistente de IA",
         "hint": "Cómo trata el asistente la normativa que consulta."
       },
+      "voz": {
+        "title": "Voz de Elly",
+        "hint": "Solo cuando Elly lee en voz alta (botón o conversación por voz); escuchar es del navegador y no cuesta. Al llegar al presupuesto, Elly sigue con la voz del navegador."
+      },
       "correos": {
         "title": "Cartas a patrocinadores",
         "hint": "El agente de correos lee las cartas que los becados mandan al buzón de la Fundación y las entrega a su patrocinador."
@@ -9014,6 +9030,12 @@
       },
       "asistente_presupuesto_mensual_usd": {
         "label": "Presupuesto mensual de IA (USD)"
+      },
+      "voz_presupuesto_mensual_usd": {
+        "label": "Presupuesto mensual de la voz de Elly (USD)"
+      },
+      "voz_precio_segundo_usd": {
+        "label": "Precio por segundo de la GPU de voz (USD)"
       },
       "usuarios_dias_sin_uso": {
         "label": "Días sin entrar ni actuar para marcar una cuenta «sin uso»"

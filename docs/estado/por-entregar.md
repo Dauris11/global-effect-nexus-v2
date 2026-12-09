@@ -28,7 +28,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 ## Decisiones que faltan
 
-- [ ] **Servidor para la voz de Elly** (9 dic 2026): el código ya está, falta dónde correr VoxCPM2. Una máquina Linux con GPU NVIDIA y VoiceStudio (costo mensual o equipo propio de la Fundación) y decidir quién la mantiene. Al tenerla: perfil `elly` con `docs/referencia/voz-elly/referencia-elly.mp3` y `ELLY_VOZ_URL`/`ELLY_VOZ_CLAVE`/`ELLY_VOZ_PERFIL` en Vercel. Pasos en `docs/referencia/voz-elly/README.md`.
+- [ ] **Voz de Elly en Modal** (9 dic 2026): crear la cuenta en modal.com (gratis, $30/mes de crédito) y correr `modal setup`; el resto lo hace el agente. Ver `docs/referencia/voz-elly/README.md` y `docs/estado/servicios-externos.md`.
 - [ ] **Nombre del banco 1.1.1.2.1:** el Excel dice «Banco Santa Cruz DOP (11332000011197)» y en Configuración se cambió a «(1133211197)» el 29 nov. ¿Cuál es el número correcto? Se corrige el que esté mal (Excel o catálogo).
 - [ ] **Sobrante de arqueo de caja chica:** `CAJ_ARQUEO_SOBRANTE` sigue sin cuenta; el catálogo ya trae 4.3.3 «Sobrantes de Caja Chica». Confirmar para asignarla.
 

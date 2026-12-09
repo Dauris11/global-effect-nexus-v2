@@ -31,19 +31,28 @@ y el estilo que la volvió conversacional:
 
 > hablando de forma natural y relajada, como en una conversación cercana, con entonación expresiva y pausas naturales
 
-## El servidor de voz
+## El servidor de voz: Modal
 
-Vercel no puede correr el modelo, ni tampoco una Mac Intel: PyTorch ya no se publica
-para Mac Intel. Hace falta una máquina aparte con VoiceStudio:
+Vercel no puede correr el modelo, ni tampoco una Mac Intel: PyTorch ya no se publica para Mac
+Intel. Se usa **Modal** (GPU por segundo, se apaga sola) con `servicios/voz-elly/app.py`: VoxCPM2
+directo (sin VoiceStudio) en una L4, con la referencia y su texto dentro de la imagen, y la misma
+API `POST /v1/audio/speech` que espera el portal.
 
-1. Linux con GPU NVIDIA (recomendado; en CPU VoxCPM2 tarda varios segundos por frase).
-   `docker compose -f deploy/docker-compose.yml --profile gpu up` con
-   `OMNIVOICE_API_KEY` larga y aleatoria, y HTTPS delante (o Tailscale) si sale de la LAN.
-2. En VoiceStudio: Model Catalogue → **VoxCPM2** → Install.
-3. Crear el perfil de voz **`elly`** con `referencia-elly.mp3` y su texto exacto (Voice
-   cloning en la app, o `POST /v1/voices/add`).
-4. En Vercel: `ELLY_VOZ_URL`, `ELLY_VOZ_CLAVE` (= `OMNIVOICE_API_KEY`) y
-   `ELLY_VOZ_PERFIL=elly`. `ELLY_VOZ_MODELO` es `voxcpm2` por defecto.
+1. Cuenta en modal.com (Starter: $0 + $30/mes de crédito gratis) y `modal setup`.
+2. `modal secret create voz-elly ELLY_VOZ_CLAVE=<clave larga y aleatoria>`.
+3. `modal deploy servicios/voz-elly/app.py` (desde la raíz). Imprime la URL.
+4. En Vercel: `ELLY_VOZ_URL` = esa URL, `ELLY_VOZ_CLAVE` = la misma clave, `ELLY_VOZ_PERFIL=elly`.
+
+Se enciende con la primera lectura (arranque en frío: carga el modelo, decenas de segundos; si
+pasa de 30 s esa lectura la hace el navegador) y se apaga 2 minutos después de la última
+(`scaledown_window`, igual a `VENTANA_ENCENDIDA_VOZ_S`). `max_containers=1`: nunca más de una GPU.
+
+**Costo y presupuesto:** medidor propio en `ai_uso_voz` (Reportes › Uso de IA › Voz de Elly) y
+tope en `voz.presupuesto_mensual_usd` ($30 por defecto = el crédito gratis). Al llegar, habla el
+navegador. Detalle en `docs/estado/servicios-externos.md`.
+
+Otra opción, con la misma API: VoiceStudio en Docker (`deploy/docker-compose.yml --profile gpu`)
+en una máquina con GPU NVIDIA, creando el perfil `elly` con `referencia-elly.mp3` y su texto.
 
 ## Cómo la usa el portal
 

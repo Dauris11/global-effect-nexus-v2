@@ -1,4 +1,6 @@
-import { GUIA_VOZ_ELLY } from "@/lib/voz";
+import { consultar, consultarUna } from "@/lib/db";
+import { GUIA_VOZ_ELLY, VENTANA_ENCENDIDA_VOZ_S } from "@/lib/voz";
+import { parametros } from "@/server/parametros/consultas";
 
 /**
  * Voz propia de Elly AI: un servidor de VoiceStudio con el motor VoxCPM2 y el perfil
@@ -66,4 +68,80 @@ export async function sintetizarVozElly(
 
     return null;
   }
+}
+
+const INICIO_MES_RD =
+  "(date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')";
+
+export type ResumenVozMes = {
+  lecturas: number;
+  caracteres: number;
+  personas: number;
+  segundosCobrados: number;
+  costoUsd: number;
+  presupuestoUsd: number;
+  /** 0–100; con presupuesto 0 la voz propia está apagada y vale 100. */
+  porcentaje: number;
+  agotado: boolean;
+};
+
+/** Medidor de la voz del mes (hora RD), aparte del de tokens de `ai_uso`. */
+export async function resumenVozDelMes(): Promise<ResumenVozMes> {
+  const [fila, valores] = await Promise.all([
+    consultarUna<{ lecturas: string; caracteres: string; personas: string; segundos: string; costo: string }>(
+      `SELECT count(*) FILTER (WHERE ok) AS lecturas,
+              COALESCE(SUM(caracteres) FILTER (WHERE ok), 0) AS caracteres,
+              count(DISTINCT usuario_id) AS personas,
+              COALESCE(SUM(segundos_cobrados), 0) AS segundos,
+              COALESCE(SUM(costo_usd), 0) AS costo
+         FROM public.ai_uso_voz
+        WHERE created_at >= ${INICIO_MES_RD}`,
+    ).catch(() => null),
+    parametros(),
+  ]);
+
+  const presupuestoUsd = Number(valores["voz.presupuesto_mensual_usd"]);
+  const costoUsd = Number(fila?.costo ?? 0);
+  const agotado = costoUsd >= presupuestoUsd;
+
+  return {
+    lecturas: Number(fila?.lecturas ?? 0),
+    caracteres: Number(fila?.caracteres ?? 0),
+    personas: Number(fila?.personas ?? 0),
+    segundosCobrados: Number(fila?.segundos ?? 0),
+    costoUsd,
+    presupuestoUsd,
+    porcentaje: presupuestoUsd > 0 ? Math.min(100, Math.round((costoUsd / presupuestoUsd) * 100)) : 100,
+    agotado,
+  };
+}
+
+/**
+ * Anota una lectura y su costo estimado. Modal cobra el contenedor encendido, no la
+ * petición: si la anterior terminó hace más que la ventana en que se queda esperando,
+ * esta lo arrancó (su latencia ya incluye el arranque) y lo deja encendido otra
+ * ventana; si no, solo alarga lo que ya estaba encendido desde que acabó la anterior.
+ */
+export async function registrarUsoVoz(
+  usuario: { id: string; rol: string },
+  datos: { caracteres: number; latenciaMs: number; ok: boolean },
+) {
+  const valores = await parametros();
+  const precio = Number(valores["voz.precio_segundo_usd"]);
+
+  await consultar(
+    `WITH previa AS (SELECT max(created_at) AS fin FROM public.ai_uso_voz),
+          cobro AS (
+            SELECT CASE
+                     WHEN previa.fin IS NULL
+                       OR now() - make_interval(secs => $4::numeric / 1000) - previa.fin > make_interval(secs => $6::numeric)
+                     THEN $4::numeric / 1000 + $6::numeric
+                     ELSE GREATEST(0, EXTRACT(EPOCH FROM now() - previa.fin))
+                   END AS segundos
+              FROM previa)
+     INSERT INTO public.ai_uso_voz (usuario_id, rol, caracteres, latencia_ms, ok, segundos_cobrados, costo_usd)
+     SELECT $1, $2, $3, $4, $5, round(cobro.segundos, 2), round(cobro.segundos * $7::numeric, 6)
+       FROM cobro`,
+    [usuario.id, usuario.rol, datos.caracteres, datos.latenciaMs, datos.ok, VENTANA_ENCENDIDA_VOZ_S, precio],
+  );
 }

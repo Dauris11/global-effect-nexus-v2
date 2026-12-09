@@ -99,6 +99,13 @@ export function pronunciarParaVoz(texto: string, idioma: "es" | "en"): string {
 export const GUIA_VOZ_ELLY: Record<"es" | "en", number> = { es: 1.6, en: 1.8 };
 
 /**
+ * Segundos que el servidor de voz de Modal se queda encendido esperando otra lectura
+ * (`scaledown_window` en `servicios/voz-elly/app.py`: cambiarlos juntos). Modal cobra
+ * ese tiempo; el medidor lo usa para estimar el costo de cada lectura.
+ */
+export const VENTANA_ENCENDIDA_VOZ_S = 120;
+
+/**
  * Lo más largo que el servidor acepta por petición. `trocearParaVoz` corta a 180;
  * el margen cubre la reescritura de pronunciación sin abrir la puerta a textos largos.
  */

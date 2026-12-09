@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { PageContainer } from "@/components/app/page-container";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { PanelIATokens } from "@/components/ejecutivo/panel-ia-tokens";
+import { TarjetaVozElly } from "@/components/ia-admin/tarjeta-voz-elly";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirRol } from "@/lib/auth";
 import {
@@ -17,6 +18,7 @@ import {
   desgloseConsumoIA,
   resumenDelMesDetalle,
 } from "@/server/ia/consultas-admin";
+import { resumenVozDelMes } from "@/server/ia/voz";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -31,7 +33,7 @@ export default async function ReporteUsoIA({ params }: { params: Promise<{ local
   // Owner y developer (`esRolTotal`), igual que la pestaña que reemplaza.
   await requerirRol(["owner"]);
 
-  const [t, tm, mensajes, resumen, porDia, porRol, porAgente, porModelo, usuarios, listaCuotas, desglose] = await Promise.all([
+  const [t, tm, mensajes, resumen, porDia, porRol, porAgente, porModelo, usuarios, listaCuotas, desglose, voz] = await Promise.all([
     getTranslations({ locale, namespace: "reports" }),
     getTranslations({ locale, namespace: "reports.menu" }),
     mensajesCliente(["executive", "roles", "iaAdmin"]),
@@ -43,6 +45,7 @@ export default async function ReporteUsoIA({ params }: { params: Promise<{ local
     consumoYLimitesPorUsuario(),
     cuotas(),
     desgloseConsumoIA(),
+    resumenVozDelMes(),
   ]);
 
   return (
@@ -59,6 +62,7 @@ export default async function ReporteUsoIA({ params }: { params: Promise<{ local
           cuotasRol={listaCuotas}
           desglose={desglose}
         />
+        <TarjetaVozElly resumen={voz} />
       </NextIntlClientProvider>
     </PageContainer>
   );
