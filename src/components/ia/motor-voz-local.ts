@@ -20,12 +20,18 @@ const VOCES = {
 } as const;
 
 type Idioma = keyof typeof VOCES;
-type Estado = "sin_cargar" | "cargando" | "lista" | "fallo";
+type Estado = "sin_cargar" | "cargando" | "lista" | "fallo" | "lenta";
+
+/**
+ * Segundos de audio por segundo de cálculo por debajo de los cuales el dispositivo no
+ * da abasto: habría silencios entre frases. Entonces se usa la voz del sistema.
+ */
+const RAPIDEZ_MINIMA = 1.2;
 
 type Mensaje =
   | { tipo: "progreso"; idioma: Idioma; cargado: number; total: number }
   | { tipo: "listo"; idioma: Idioma }
-  | { tipo: "audio"; id: number; wav: ArrayBuffer }
+  | { tipo: "audio"; id: number; wav: ArrayBuffer; rapidez: number }
   | { tipo: "error"; id?: number; idioma?: Idioma; mensaje: string };
 
 let worker: Worker | null = null;
@@ -52,6 +58,8 @@ function obtenerWorker(): Worker {
     if (data.tipo === "listo" && data.idioma === idiomaCargado) estado = "lista";
 
     if (data.tipo === "audio") {
+      // Frases muy cortas miden mal (el arranque pesa más que el cálculo): solo se juzga con una de verdad.
+      if (data.rapidez < RAPIDEZ_MINIMA && data.wav.byteLength > 44 + 2 * 16000) estado = "lenta";
       pendientes.get(data.id)?.resolver(URL.createObjectURL(new Blob([data.wav], { type: "audio/wav" })));
       pendientes.delete(data.id);
     }
@@ -76,6 +84,8 @@ function obtenerWorker(): Worker {
 export function prepararVozLocal(idioma: Idioma): void {
   if (!puedeVozLocal()) return;
   if (idiomaCargado === idioma && estado !== "fallo") return;
+  // Un dispositivo lento no mejora en la misma visita: se queda con la voz del sistema.
+  if (estado === "lenta") return;
 
   idiomaCargado = idioma;
   estado = "cargando";
@@ -96,8 +106,11 @@ export function sintetizarLocal(texto: string, senal: AbortSignal): Promise<stri
 
     pendientes.set(id, { resolver, rechazar });
     senal.addEventListener("abort", () => {
-      // El worker termina el trozo igual; su resultado simplemente se descarta.
-      if (pendientes.delete(id)) rechazar(new Error("cortado"));
+      // Si aún esperaba turno en el worker, ni se calcula; si ya corría, su audio se descarta.
+      if (pendientes.delete(id)) {
+        worker?.postMessage({ tipo: "cancelar", id });
+        rechazar(new Error("cortado"));
+      }
     });
     obtenerWorker().postMessage({ tipo: "hablar", id, texto });
   });

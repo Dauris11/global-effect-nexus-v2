@@ -45,8 +45,14 @@ GPU) y ElevenLabs (de pago) y se dejaron. La voz se genera **en el navegador de 
   `en_US-kristin-medium` (LibriVox, dominio público), ~63 MB cada una, desde Hugging Face con
   revisión fijada (`src/components/ia/motor-voz-local.ts`). Se baja solo la del idioma de la
   persona, la primera vez que Elly habla, y queda en Cache Storage (`elly-voz-v1`).
+- **Descarga la primera vez:** ~94 MB (voz 63 MB + fonemizador 18 MB + motor ONNX 12 MB); luego, caché.
 - **Mientras se descarga** (o si el dispositivo no puede), esa lectura va con la voz del sistema;
-  las siguientes, con la de Elly.
+  las siguientes, con la de Elly. Si el dispositivo genera a menos de 1,2× tiempo real, se queda
+  con la voz del sistema el resto de la visita (habría silencios entre frases).
+- **Licencias a decidir:** el fonemizador (`piper_phonemize.wasm/.data`) es espeak-ng, **GPL-3.0**
+  (el envoltorio npm dice MIT, pero servir esos archivos es distribuirlos). La ficha de
+  `es_MX-claude` cita como datos un Space de demostración: el origen de sus audios no está verificado.
+  Tono medido: ambas voces son femeninas (mediana 182 Hz es, 168 Hz en).
 - **Medido (Mac Intel, Chromium, un hilo):** carga 4–6 s la primera vez (1 s desde caché) y genera
   ~3 veces más rápido que tiempo real; Whisper transcribe las frases de prueba sin errores.
 - **Costo y privacidad:** $0 y el texto no sale del dispositivo. No hay medidor de voz

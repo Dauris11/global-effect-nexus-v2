@@ -7,7 +7,9 @@
  *   { tipo: "preparar", idioma, modelo, config }  → descarga (o lee de la caché) y carga la voz
  *   { tipo: "hablar", id, texto }                 → devuelve un WAV
  * Salida: { tipo: "progreso", idioma, cargado, total } · { tipo: "listo", idioma }
- *         { tipo: "audio", id, wav } · { tipo: "error", id?, idioma?, mensaje }
+ *         { tipo: "audio", id, wav, rapidez } · { tipo: "error", id?, idioma?, mensaje }
+ * `rapidez` = segundos de audio por segundo de cálculo: por debajo de ~1,2 el
+ * dispositivo no da abasto y la página vuelve a la voz del sistema.
  *
  * El motor (ort.wasm.min.js, piper_phonemize.*) se sirve desde /voz/motor/, copiado de
  * node_modules por scripts/voz/copiar-motor-voz.mjs. Un solo hilo de WASM a propósito: el
@@ -25,6 +27,10 @@ const CACHE = "elly-voz-v1";
 
 let voz = null; // { idioma, sesion, config }
 let preparando = null;
+// Una frase a la vez: si se corta una lectura y empieza otra, la nueva espera a que
+// termine la que ya corría en vez de pelear por la misma sesión de ONNX.
+let cola = Promise.resolve();
+const cancelados = new Set();
 let fonemizador = null; // { wasm, datos }
 
 /** Un archivo desde la caché del navegador o, la primera vez, desde la red (con progreso). */
@@ -148,6 +154,8 @@ async function preparar({ idioma, modelo, config }) {
   const sesion = await ort.InferenceSession.create(binario, { executionProviders: ["wasm"] });
 
   await cargarFonemizador();
+  // La voz del otro idioma ocupa ~60 MB de memoria: se suelta al cambiar.
+  if (voz) await voz.sesion.release().catch(() => {});
   voz = { idioma, sesion, config: configuracion };
 }
 
@@ -164,9 +172,12 @@ async function hablar(texto) {
     entradas.sid = new ort.Tensor("int64", BigInt64Array.from([0n]));
   }
 
+  const inicio = performance.now();
   const { output } = await voz.sesion.run(entradas);
+  const frecuencia = voz.config.audio.sample_rate;
+  const rapidez = output.data.length / frecuencia / Math.max(0.001, (performance.now() - inicio) / 1000);
 
-  return aWav(output.data, voz.config.audio.sample_rate);
+  return { wav: aWav(output.data, frecuencia), rapidez };
 }
 
 onmessage = async ({ data }) => {
@@ -184,16 +195,27 @@ onmessage = async ({ data }) => {
     return;
   }
 
+  if (data.tipo === "cancelar") {
+    cancelados.add(data.id);
+
+    return;
+  }
+
   if (data.tipo === "hablar") {
-    try {
-      if (preparando) await preparando;
-      if (!voz) throw new Error("sin voz");
+    cola = cola.then(async () => {
+      // Cortado mientras esperaba turno: ni se calcula.
+      if (cancelados.delete(data.id)) return;
 
-      const wav = await hablar(data.texto);
+      try {
+        if (preparando) await preparando;
+        if (!voz) throw new Error("sin voz");
 
-      postMessage({ tipo: "audio", id: data.id, wav }, [wav]);
-    } catch (e) {
-      postMessage({ tipo: "error", id: data.id, mensaje: String(e && e.message ? e.message : e) });
-    }
+        const { wav, rapidez } = await hablar(data.texto);
+
+        postMessage({ tipo: "audio", id: data.id, wav, rapidez }, [wav]);
+      } catch (e) {
+        postMessage({ tipo: "error", id: data.id, mensaje: String(e && e.message ? e.message : e) });
+      }
+    });
   }
 };

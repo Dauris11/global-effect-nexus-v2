@@ -64,7 +64,7 @@ facturas, récord del liceo y cartas de becados (`src/lib/ia.ts` lo advierte).
 
 La voz de Elly ya **no cuesta**: se genera en el navegador de cada persona (Piper sobre ONNX
 Runtime Web, ver `docs/referencia/voz-elly/README.md`). Lo único externo es **Hugging Face**, de
-donde el navegador baja una vez el modelo de la voz (~63 MB, gratis, sin cuenta). **Escuchar**
+donde el navegador baja una vez el modelo de la voz (63 MB, gratis, sin cuenta; con el motor que sirve el portal, ~94 MB la primera vez). **Escuchar**
 (dictar) sigue siendo del navegador (Web Speech API; en Chrome lo procesa Google).
 
 Se descartaron Modal (pide tarjeta para cualquier GPU) y ElevenLabs (de pago por carácter): el

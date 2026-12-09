@@ -328,7 +328,7 @@ export function useHabla(idioma: "es" | "en") {
 
       setHablando(true);
 
-      // La primera vez la voz de Elly se descarga (~60 MB): esa lectura va con la voz
+      // La primera vez la voz de Elly se descarga (~94 MB con el motor): esa lectura va con la voz
       // del sistema y las siguientes ya con la de Elly, sin hacer esperar a nadie.
       if (!puedeVozLocal() || !audio.current || !vozLocalLista(idioma)) {
         prepararVozLocal(idioma);
