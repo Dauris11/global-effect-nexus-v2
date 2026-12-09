@@ -8147,6 +8147,17 @@
     }
   },
   "iaAdmin": {
+    "voz": {
+      "titulo": "Elly's voice",
+      "cambiarPresupuesto": "Change budget",
+      "gastado": "{gastado} of {presupuesto} this month",
+      "porcentaje": "{n}%",
+      "nota": "Only counts when Elly reads aloud (button or voice conversation). This is a per-character estimate: the exact figure is in the ElevenLabs dashboard.",
+      "agotado": "The monthly budget has been reached: Elly keeps speaking with the browser voice until next month or until the budget is raised.",
+      "lecturas": "Readings",
+      "caracteres": "Characters read",
+            "personas": "People"
+    },
     "eyebrow": "Elly AI",
     "title": "Elly AI usage and settings",
     "subtitle": "How much the assistant is used, by whom, and what it did. Metadata only: conversations are not shown.",
@@ -8944,6 +8955,10 @@
         "title": "AI assistant",
         "hint": "How the assistant treats the rules it consults."
       },
+      "voz": {
+        "title": "Elly's voice",
+        "hint": "Only when Elly reads aloud (button or voice conversation); listening is done by the browser and costs nothing. Once the budget is reached, Elly uses the browser voice."
+      },
       "correos": {
         "title": "Letters to sponsors",
         "hint": "The mail agent reads the letters scholars send to the Foundation mailbox and delivers them to their sponsor."
@@ -9015,6 +9030,12 @@
       "asistente_presupuesto_mensual_usd": {
         "label": "Monthly AI budget (USD)"
       },
+      "voz_presupuesto_mensual_usd": {
+        "label": "Monthly budget for Elly's voice (USD)"
+      },
+      "voz_precio_caracter_usd": {
+        "label": "Voice price per character (USD)"
+      },
       "usuarios_dias_sin_uso": {
         "label": "Days without signing in or acting before an account is idle"
       }
@@ -9078,8 +9099,8 @@
     "rolHabitudes": "Habitudes",
     "rolDirHabitudes": "Director of Habitudes (DH)",
     "rolChofer": "Institutional Driver",
-    "placeholderConsultas": "Ask about regulations, subjects, or data…",
-    "placeholderAcciones": "State an action (e.g. “Go to Accounts Payable”)…",
+    "placeholderConsultas": "Ask a question about regulations, subjects, or data…",
+    "placeholderAcciones": "State or speak an action (e.g. 'Take me to Accounts Payable')…",
     "enviar": "Send",
     "pensando": "Thinking…",
     "iniciarVoz": "Activate voice command",

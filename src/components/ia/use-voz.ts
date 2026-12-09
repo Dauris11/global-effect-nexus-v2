@@ -4,14 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { elegirVoz, idiomaDeVoz, limpiarParaVoz, pronunciarParaVoz, trocearParaVoz } from "@/lib/voz";
 
-import { prepararVozLocal, puedeVozLocal, sintetizarLocal, vozLocalLista } from "./motor-voz-local";
-
 /**
  * Voz de Elly AI en el navegador: dictar (voz → texto) y hablar (texto → voz).
  *
- * El dictado va por la Web Speech API. Hablar usa la voz de Elly generada en el
- * propio dispositivo (`motor-voz-local.ts`: gratis y el texto no sale del navegador)
- * y, mientras se descarga o si falla, la voz del sistema. Cada pieza
+ * El dictado va por la Web Speech API. Hablar usa la voz propia de Elly
+ * (`/api/ia/voz`) y, si no la hay, la del navegador. Cada pieza
  * descubre su soporte en un efecto y no al renderizar: en el servidor `window`
  * no existe y un valor distinto en cliente y servidor rompe la hidratación.
  *
@@ -154,6 +151,9 @@ export function useDictado({
 
 // ── Habla ─────────────────────────────────────────────────────────────────────
 
+/** El servidor dijo que no hay voz propia (o no para esta persona): no se reintenta en la visita. */
+class SinVozPropia extends Error {}
+
 /**
  * Un instante de silencio (WAV de 1 muestra). Safari solo deja sonar un `<audio>`
  * tras un toque; la respuesta en modo conversación llega después de esperar a la
@@ -167,9 +167,23 @@ function silencio(): string {
   return URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
 }
 
+async function pedirAudio(texto: string, senal: AbortSignal): Promise<string> {
+  const respuesta = await fetch("/api/ia/voz", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ texto }),
+    signal: senal,
+  });
+
+  if ([401, 403, 503].includes(respuesta.status)) throw new SinVozPropia();
+  if (!respuesta.ok) throw new Error(`voz ${respuesta.status}`);
+
+  return URL.createObjectURL(await respuesta.blob());
+}
+
 /**
- * Hablar con la voz de Elly (en el dispositivo) y, si aún no está o falla, con la
- * del navegador. Misma forma para quien lo usa: chat, widget y conversación por voz.
+ * Hablar con la voz de Elly (servidor propio) y, si no está o falla, con la del
+ * navegador. Misma forma para quien lo usa: chat, widget y conversación por voz.
  */
 export function useHabla(idioma: "es" | "en") {
   const [soporta, setSoporta] = useState(false);
@@ -177,6 +191,8 @@ export function useHabla(idioma: "es" | "en") {
   const voz = useRef<SpeechSynthesisVoice | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
   const despierto = useRef(false);
+  /** `null` mientras no se sabe si hay voz propia; `false` deja de pedirla. */
+  const vozPropia = useRef<boolean | null>(null);
   /** Cada lectura tiene su turno: una lectura cortada no sigue sonando por detrás. */
   const turno = useRef(0);
   const pedidos = useRef<AbortController[]>([]);
@@ -328,10 +344,7 @@ export function useHabla(idioma: "es" | "en") {
 
       setHablando(true);
 
-      // La primera vez la voz de Elly se descarga (~94 MB con el motor): esa lectura va con la voz
-      // del sistema y las siguientes ya con la de Elly, sin hacer esperar a nadie.
-      if (!puedeVozLocal() || !audio.current || !vozLocalLista(idioma)) {
-        prepararVozLocal(idioma);
+      if (vozPropia.current === false || !audio.current) {
         hablarNavegador(trozos, mio);
 
         return;
@@ -341,7 +354,7 @@ export function useHabla(idioma: "es" | "en") {
         const control = new AbortController();
 
         pedidos.current.push(control);
-        const promesa = sintetizarLocal(trozos[i], control.signal);
+        const promesa = pedirAudio(trozos[i], control.signal);
 
         // Si la lectura se corta antes de esperarlo, su fallo no queda suelto.
         promesa.catch(() => {});
@@ -358,8 +371,9 @@ export function useHabla(idioma: "es" | "en") {
 
           try {
             url = await siguiente;
-          } catch {
+          } catch (error) {
             if (turno.current !== mio) return;
+            if (error instanceof SinVozPropia) vozPropia.current = false;
 
             abortarPedidos();
             hablarNavegador(trozos.slice(i), mio);
@@ -373,6 +387,7 @@ export function useHabla(idioma: "es" | "en") {
             return;
           }
 
+          vozPropia.current = true;
           if (i + 1 < trozos.length) siguiente = pedir(i + 1);
 
           try {

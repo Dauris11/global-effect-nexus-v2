@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node scripts/limpiar-iconos.mjs && node scripts/voz/copiar-motor-voz.mjs",
+    "predev": "node scripts/limpiar-iconos.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/limpiar-iconos.mjs && node scripts/voz/copiar-motor-voz.mjs",
+    "prebuild": "node scripts/limpiar-iconos.mjs",
     "build": "next build",
     "limpiar": "node scripts/limpiar-iconos.mjs",
     "start": "next start",
@@ -35,7 +35,6 @@
     "test:ux:login": "node e2e/iniciar-sesion.mjs"
   },
   "dependencies": {
-    "@diffusionstudio/piper-wasm": "1.0.0",
     "@fullcalendar/core": "^6.1.22",
     "@fullcalendar/daygrid": "^6.1.22",
     "@fullcalendar/interaction": "^6.1.22",
@@ -67,7 +66,6 @@
     "motion": "^14.11.1",
     "next": "^16.2.10",
     "next-intl": "^4.13.1",
-    "onnxruntime-web": "1.23.2",
     "pdf-lib": "^1.17.1",
     "pg": "^8.22.0",
     "qrcode": "^1.5.4",

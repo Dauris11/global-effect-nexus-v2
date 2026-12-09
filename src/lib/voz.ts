@@ -3,9 +3,9 @@
  * `node --test`): qué texto se lee en voz alta, cómo se corta y qué voz del
  * dispositivo se elige.
  *
- * Elly habla con su propia voz, generada en el dispositivo (Piper, ver
- * `docs/referencia/voz-elly/`) y, mientras se descarga o si falla, con la del
- * NAVEGADOR (Web Speech API). El dictado es siempre del navegador.
+ * Elly habla con su propia voz (ElevenLabs, ver `docs/referencia/voz-elly/`) y,
+ * si no está configurada, falla o se acabó su presupuesto, con la del NAVEGADOR
+ * (Web Speech API). El dictado es siempre del navegador.
  */
 
 /**
@@ -90,6 +90,19 @@ export function pronunciarParaVoz(texto: string, idioma: "es" | "en"): string {
 
   return texto.replace(/\b(Global\s*Effect)\s*360\b/gi, "$1 three sixty");
 }
+
+/**
+ * Estabilidad de la voz en ElevenLabs (0–1). Más baja suena más expresiva y menos
+ * leída, que es lo que se buscó con la voz de Elly; por debajo de ~0.3 empieza a
+ * variar de una frase a otra.
+ */
+export const ESTABILIDAD_VOZ_ELLY = 0.4;
+
+/**
+ * Lo más largo que el servidor acepta por petición. `trocearParaVoz` corta a 180;
+ * el margen cubre la reescritura de pronunciación sin abrir la puerta a textos largos.
+ */
+export const MAXIMO_TROZO_VOZ = 400;
 
 /** Idioma del reconocimiento de voz. `es-DO` es la variante dominicana. */
 export function idiomaDeVoz(idioma: "es" | "en"): string {

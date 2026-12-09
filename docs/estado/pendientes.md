@@ -5,11 +5,6 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
-## UI de Elly AI (9 dic 2026)
-
-- [x] **Compositor del widget y chat ([`widget-flotante-ia.tsx`](../../src/components/ia/widget-flotante-ia.tsx), [`chat.tsx`](../../src/components/ia/chat.tsx)):** campo de escritura a ancho completo en fila superior con `field-sizing-content` (y respaldo por `scrollHeight`) para que el placeholder y las preguntas largas nunca se corten verticalmente, tamaño `text-base sm:text-sm` (evita zoom automático en iOS Safari), `<label>` accesible e `Enter` seguro para IME (`isComposing` / `keyCode === 229`), con la barra de herramientas (micrófono, voz, adjuntar y enviar) alineada debajo.
-- [x] **Cabecera, burbujas y botón de navegación en historial ([`mensaje-ia.tsx`](../../src/components/ia/mensaje-ia.tsx), [`controles-voz.tsx`](../../src/components/ia/controles-voz.tsx), [`asistente-global.ts`](../../src/server/ia/asistente-global.ts)):** separación visual en burbujas del asistente, pie compacto en `BotonLeer`, contraste seguro de hora en modo oscuro (`text-white/80`) y reconstrucción automática del botón `Abrir pantalla ahora` en mensajes de navegación cargados desde historial (con rutas de `CATALOGO_ACCIONES` actualizadas).
-
 ## Móvil y tablet como app (8 dic 2026, revisado en producción a 390 px)
 
 - [x] `/estudiantes/expedientes` no cargaba («This page couldn't load»): `indice_efectivo()` es NUMERIC y `pg`
@@ -181,9 +176,7 @@ Se pidió después del pedido de abajo y pasó delante de la voz de Elly y de la
 - [x] **Medidor y presupuesto de la voz, aparte del de texto (9 dic 2026):** `ai_uso_voz` (migración `0193`), tarjeta «Voz de Elly» en Reportes › Uso de IA y `voz.presupuesto_mensual_usd` en Parámetros; al llegar, voz del navegador.
 - [x] **Inventario de servicios externos de pago:** `docs/estado/servicios-externos.md`.
 - [x] **Voz de Elly pasa a ElevenLabs (9 dic 2026):** Modal pedía tarjeta para cualquier GPU y el usuario no quiere depender de un servidor propio. Voz B clonada de 90 s de muestras (`docs/referencia/voz-elly/muestras-clon/`, `scripts/voz/clonar-voz-elly.mjs`), Flash v2.5, medidor por carácter (migración `0194`) y presupuesto de $6.
-- [x] **Voz de Elly en el dispositivo, gratis (9 dic 2026):** el usuario no quiere pagos; fuera ElevenLabs, su ruta y el medidor (migración `0195`). Piper sobre ONNX Runtime Web en un worker (`public/voz/elly-voz-worker.js`, `motor-voz-local.ts`), voces `es_MX-claude-high` y `en_US-kristin-medium` desde Hugging Face, guardadas en Cache Storage; la primera lectura va con la voz del sistema mientras baja. Probado con el build de producción y su CSP: ~3× tiempo real en Mac Intel, Whisper sin errores.
-- [ ] **Voz B en Piper:** que el usuario escuche `~/Desktop/elly-voz/6-piper-gratis-en-el-navegador/`; si le sirve el habla, entrenar Piper con muestras de B (VoxCPM2 en Colab gratis) y cambiar las URL de `VOCES`.
-- [ ] Probar la voz local en un teléfono real (Android de gama baja y iPhone): tiempo de la primera frase.
+- [ ] **Activar ElevenLabs:** cuenta y plan con clonación (usuario), `ELEVENLABS_API_KEY` en `.env.local`, correr el script de clonación y poner `ELEVENLABS_API_KEY` + `ELEVENLABS_VOZ_ID` en Vercel. Hasta entonces, voz del navegador.
 - [ ] Borrar `ANTHROPIC_API_KEY`/`ANTHROPIC_MODEL` de `.env.local` y `N8N_WEBHOOK_URL` de `.env.example` (sin uso).
 - [ ] **Elly actúa mientras se habla:** reutilizar las ~40 herramientas y `aprobaciones.ts` en un modo conversación por voz; token efímero desde el servidor, confirmación explícita de cada escritura y escrituras bloqueadas en «Ver como».
 

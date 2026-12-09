@@ -17,6 +17,7 @@ actual · **Respaldo** = qué hace el portal si falta.
 | Groq | Modelo de Elly (primero en `IA_PROVEEDOR`) | Plan gratuito con límites (verificar) | Sí | Pasa al siguiente proveedor |
 | Google Gemini | Modelo de Elly y lectura de PDF/imágenes | Gratis con uso de datos por Google; de pago sin ese uso (verificar) | Sí | Pasa al siguiente proveedor |
 | OpenAI | Modelo de Elly | **Pago** (sin saldo hoy) | Sí | Pasa al siguiente proveedor |
+| **ElevenLabs (voz de Elly)** | Leer en voz alta las respuestas de Elly | **Pago por carácter** (plan Starter, ≈ $6/mes; verificar) | Pendiente de cuenta | Voz del navegador |
 | Resend | Correos salientes y cartas entrantes | Verificar plan | Sí | Correos en cola, sin error |
 | Web Push (VAPID) | Avisos en el teléfono y el navegador | Gratis | Sí | Sin avisos push |
 | TasaReal | Tasa USD/DOP en Bancos | Verificar | No | Tasa a mano |
@@ -60,15 +61,26 @@ facturas, récord del liceo y cartas de becados (`src/lib/ia.ts` lo advierte).
 - **Anthropic:** `ANTHROPIC_API_KEY`/`ANTHROPIC_MODEL` siguen en `.env.local`, pero ningún código
   las usa. Se pueden borrar.
 
-### Voz de Elly: sin servicio externo (9 dic 2026)
+### Voz de Elly (aparte de la IA de texto)
 
-La voz de Elly ya **no cuesta**: se genera en el navegador de cada persona (Piper sobre ONNX
-Runtime Web, ver `docs/referencia/voz-elly/README.md`). Lo único externo es **Hugging Face**, de
-donde el navegador baja una vez el modelo de la voz (63 MB, gratis, sin cuenta; con el motor que sirve el portal, ~94 MB la primera vez). **Escuchar**
-(dictar) sigue siendo del navegador (Web Speech API; en Chrome lo procesa Google).
+Solo se paga cuando **Elly habla**: el botón «Leer en voz alta» y la **conversación por voz**.
+**Escuchar** (dictar) es del navegador (Web Speech API) y no cuesta: en Chrome lo procesa Google.
 
-Se descartaron Modal (pide tarjeta para cualquier GPU) y ElevenLabs (de pago por carácter): el
-usuario no quiere depender de pagos. Sin medidor ni presupuesto de voz (migración `0195`).
+- **ElevenLabs** con la voz de Elly clonada (`scripts/voz/clonar-voz-elly.mjs`), modelo Flash v2.5.
+  Cobra en créditos por carácter. Según fuentes de 2026, Flash ≈ $0.05 por 1.000 caracteres y
+  Starter ≈ $6/mes con 30.000 créditos (Flash gasta 0,5–1 crédito por carácter según el plan).
+  Verificar en elevenlabs.io/pricing/api. Una respuesta típica de Elly (~300 caracteres) cuesta
+  unos $0.015. Se descartó Modal: pide tarjeta para cualquier GPU y es un servidor más que mantener.
+- **Medidor propio:** cada lectura se anota en `ai_uso_voz` (migraciones `0193`, `0194`) con
+  caracteres × `voz.precio_caracter_usd`. Se ve en Reportes › Uso de IA › «Voz de Elly», aparte
+  de los tokens.
+- **Presupuesto propio:** `voz.presupuesto_mensual_usd` (Configuración › Parámetros › Voz de
+  Elly), **$6** por defecto como el plan Starter. Al llegar, la ruta responde «sin voz» y Elly
+  sigue con la voz del navegador hasta el mes siguiente.
+- **Respaldo:** sin `ELLY_VOZ_URL`/`ELLY_VOZ_PERFIL`, con el servidor caído o sin presupuesto, habla el navegador.
+- **Datos:** el texto de cada respuesta viaja a ElevenLabs, que lo guarda según su política de
+  privacidad (la retención cero es solo Enterprise). En el portal solo queda el largo del texto.
+- **Alternativa sin terceros:** VoxCPM2 en una máquina con GPU propia (ver `docs/referencia/voz-elly/README.md`).
 
 ### Correo y notificaciones
 

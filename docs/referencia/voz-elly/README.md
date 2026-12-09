@@ -31,41 +31,44 @@ y el estilo que la volvió conversacional:
 
 > hablando de forma natural y relajada, como en una conversación cercana, con entonación expresiva y pausas naturales
 
-## Dónde vive la voz: en el propio dispositivo (9 dic 2026)
+## Dónde vive la voz: ElevenLabs (dic 2026)
 
-El usuario no quiere depender de pagos ni de servidores: se probaron Modal (pide tarjeta para
-GPU) y ElevenLabs (de pago) y se dejaron. La voz se genera **en el navegador de cada persona**:
+Se probó Modal (GPU por segundo con VoxCPM2), pero pide tarjeta para cualquier GPU y el usuario no
+quiere depender de un servidor propio. La voz vive en **ElevenLabs**, clonada de la voz B:
 
-- **Motor:** Piper (VITS) sobre ONNX Runtime Web, en un worker (`public/voz/elly-voz-worker.js`),
-  un solo hilo de WASM (el multihilo exigiría COOP/COEP y rompería Jitsi y el inicio con Google).
-  El motor se copia de `node_modules` a `public/voz/motor/` en `predev`/`prebuild`
-  (`scripts/voz/copiar-motor-voz.mjs`); no se commitea. Fonemizador: `@diffusionstudio/piper-wasm`
-  (espeak-ng compilado a WASM).
-- **Voces (de fábrica, no clonadas):** `es_MX-claude-high` (datos Apache-2.0) y
-  `en_US-kristin-medium` (LibriVox, dominio público), ~63 MB cada una, desde Hugging Face con
-  revisión fijada (`src/components/ia/motor-voz-local.ts`). Se baja solo la del idioma de la
-  persona, la primera vez que Elly habla, y queda en Cache Storage (`elly-voz-v1`).
-- **Descarga la primera vez:** ~94 MB (voz 63 MB + fonemizador 18 MB + motor ONNX 12 MB); luego, caché.
-- **Mientras se descarga** (o si el dispositivo no puede), esa lectura va con la voz del sistema;
-  las siguientes, con la de Elly. Si el dispositivo genera a menos de 1,2× tiempo real, se queda
-  con la voz del sistema el resto de la visita (habría silencios entre frases).
-- **Licencias a decidir:** el fonemizador (`piper_phonemize.wasm/.data`) es espeak-ng, **GPL-3.0**
-  (el envoltorio npm dice MIT, pero servir esos archivos es distribuirlos). La ficha de
-  `es_MX-claude` cita como datos un Space de demostración: el origen de sus audios no está verificado.
-  Tono medido: ambas voces son femeninas (mediana 182 Hz es, 168 Hz en).
-- **Medido (Mac Intel, Chromium, un hilo):** carga 4–6 s la primera vez (1 s desde caché) y genera
-  ~3 veces más rápido que tiempo real; Whisper transcribe las frases de prueba sin errores.
-- **Costo y privacidad:** $0 y el texto no sale del dispositivo. No hay medidor de voz
-  (migración `0195` quitó `ai_uso_voz` y los parámetros de presupuesto).
-- **CSP:** `'wasm-unsafe-eval'` en `script-src` y `huggingface.co` + `*.hf.co` en `connect-src`.
+- `muestras-clon/`: unos 90 s de la voz B (referencia + 6 frases en español + 2 en inglés), todas
+  generadas con VoxCPM2 a partir de `referencia-elly.mp3` y verificadas con Whisper. Es voz
+  sintética, no de una persona real.
+- `node --env-file=.env.local scripts/voz/clonar-voz-elly.mjs` las sube a ElevenLabs
+  (clonación instantánea) e imprime el `ELEVENLABS_VOZ_ID`.
+- Modelo `eleven_flash_v2_5` (la mitad de créditos que Multilingual v2, poca latencia), con
+  `language_code` de la sesión y estabilidad `ESTABILIDAD_VOZ_ELLY` (0.4: menos leída).
 
-### Pendiente: que suene como la voz B
+Pasos: cuenta en elevenlabs.io con un plan que incluya clonación instantánea (Starter o mayor),
+`ELEVENLABS_API_KEY` en `.env.local`, correr el script, y en Vercel `ELEVENLABS_API_KEY` +
+`ELEVENLABS_VOZ_ID`.
 
-Piper no clona desde un audio; para que hable con el timbre de B hay que **entrenar** una voz
-Piper con muestras de B (VoxCPM2 en una GPU gratuita de Colab/Kaggle genera 45–60 min por
-idioma desde `referencia-elly.mp3`; luego se afina Piper desde un punto de partida y se exporta a
-ONNX). Basta cambiar las dos URL de `VOCES`. Clonar en el navegador se probó y no sirve hoy:
-PocketTTS se inventa palabras en español y MOSS-TTS-Nano pesa ~760 MB.
+**Costo y presupuesto:** medidor propio en `ai_uso_voz` (Reportes › Uso de IA › Voz de Elly),
+costo = caracteres × `voz.precio_caracter_usd`, y tope en `voz.presupuesto_mensual_usd` ($6 por
+defecto). Al llegar, habla el navegador. Detalle en `docs/estado/servicios-externos.md`.
 
-`muestras-clon/` (90 s de la voz B, verificados con Whisper) queda como semilla para ese
-entrenamiento.
+**Privacidad:** el texto de cada respuesta va a ElevenLabs. La retención cero solo existe en
+el plan Enterprise; en los demás, ElevenLabs guarda los datos según su política de privacidad.
+
+**Volver a una voz propia sin terceros:** VoxCPM2 es Apache-2.0. Con una máquina con GPU NVIDIA
+(VoiceStudio en Docker, perfil `elly` con `referencia-elly.mp3`) y un adaptador a su API
+`/v1/audio/speech` se podría dejar ElevenLabs.
+
+## Cómo la usa el portal
+
+- `POST /api/ia/voz` (`src/app/api/ia/voz/route.ts`): sesión verificada + `ia.usar`, texto
+  de hasta 400 caracteres, idioma de la sesión y presupuesto del mes. Llama a ElevenLabs
+  (`src/server/ia/voz.ts`) y anota la lectura en `ai_uso_voz`. El texto no se registra.
+- `useHabla` (`src/components/ia/use-voz.ts`) lo usan el chat, el widget y la
+  conversación por voz: trocea la respuesta, pide el siguiente trozo mientras suena el
+  actual y, si la ruta responde 503/401/403, pasa a la voz del navegador hasta recargar.
+  Ante cualquier otro fallo, termina esa lectura con la voz del navegador.
+- `pronunciarParaVoz` (`src/lib/voz.ts`): «Elly» → «Eli» en español (se oía «Elito») y
+  «Global Effect 360» → «three sixty» en inglés (se oía «three sixth»).
+- Safari solo deja sonar audio después de un toque: el primer toque en la página
+  «despierta» el reproductor para que la respuesta de la conversación por voz suene sola.
