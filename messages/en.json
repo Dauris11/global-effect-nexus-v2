@@ -8152,11 +8152,12 @@
       "cambiarPresupuesto": "Change budget",
       "gastado": "{gastado} of {presupuesto} this month",
       "porcentaje": "{n}%",
-      "nota": "Only counts when Elly reads aloud (button or voice conversation). This is a per-character estimate: the exact figure is in the ElevenLabs dashboard.",
+      "nota": "Only counts when Elly reads aloud (button or voice conversation). This is an estimate: the exact figure is in the Modal dashboard.",
       "agotado": "The monthly budget has been reached: Elly keeps speaking with the browser voice until next month or until the budget is raised.",
       "lecturas": "Readings",
       "caracteres": "Characters read",
-            "personas": "People"
+      "minutosGpu": "GPU minutes",
+      "personas": "People"
     },
     "eyebrow": "Elly AI",
     "title": "Elly AI usage and settings",
@@ -9033,8 +9034,8 @@
       "voz_presupuesto_mensual_usd": {
         "label": "Monthly budget for Elly's voice (USD)"
       },
-      "voz_precio_caracter_usd": {
-        "label": "Voice price per character (USD)"
+      "voz_precio_segundo_usd": {
+        "label": "Price per second of the voice GPU (USD)"
       },
       "usuarios_dias_sin_uso": {
         "label": "Days without signing in or acting before an account is idle"

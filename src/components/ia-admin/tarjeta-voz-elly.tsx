@@ -10,9 +10,9 @@ import { Link } from "@/i18n/navigation";
 import type { ResumenVozMes } from "@/server/ia/voz";
 
 /**
- * Medidor de la voz de Elly, APARTE del de tokens: ElevenLabs cobra por carácter y
- * tiene su propio presupuesto. El costo es estimado; el exacto es el del panel de
- * ElevenLabs. Al llegar al presupuesto Elly sigue con la voz del navegador.
+ * Medidor de la voz de Elly, APARTE del de tokens: se paga por segundo de GPU en
+ * Modal y tiene su propio presupuesto. El costo es estimado; el exacto es el del
+ * panel de Modal. Al llegar al presupuesto Elly sigue con la voz del navegador.
  */
 export function TarjetaVozElly({ resumen }: { resumen: ResumenVozMes }) {
   const t = useTranslations("iaAdmin.voz");
@@ -46,9 +46,14 @@ export function TarjetaVozElly({ resumen }: { resumen: ResumenVozMes }) {
         <p className="text-meta text-tinta-2">{resumen.agotado ? t("agotado") : t("nota")}</p>
       </Card>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard variant="centrada" valor={formato.number(resumen.lecturas)} etiqueta={t("lecturas")} />
         <StatCard variant="centrada" valor={formato.number(resumen.caracteres)} etiqueta={t("caracteres")} />
+        <StatCard
+          variant="centrada"
+          valor={formato.number(Math.round(resumen.segundosCobrados / 60))}
+          etiqueta={t("minutosGpu")}
+        />
         <StatCard variant="centrada" valor={formato.number(resumen.personas)} etiqueta={t("personas")} />
       </div>
     </section>

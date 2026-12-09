@@ -1,30 +1,35 @@
 import { consultar, consultarUna } from "@/lib/db";
-import { ESTABILIDAD_VOZ_ELLY } from "@/lib/voz";
+import { GUIA_VOZ_ELLY, VENTANA_ENCENDIDA_VOZ_S } from "@/lib/voz";
 import { parametros } from "@/server/parametros/consultas";
 
 /**
- * Voz propia de Elly AI: ElevenLabs, con la voz de Elly clonada de las muestras de
- * `docs/referencia/voz-elly/muestras-clon/` (cómo se hizo: `docs/referencia/voz-elly/README.md`).
+ * Voz propia de Elly AI: un servidor de VoiceStudio con el motor VoxCPM2 y el perfil
+ * de voz de Elly (cómo montarlo: `docs/referencia/voz-elly/`).
  *
- * Sin `ELEVENLABS_API_KEY` o `ELEVENLABS_VOZ_ID` no hay voz propia y el navegador pone
- * la suya: el portal no depende de ElevenLabs para funcionar.
+ * Se habla con su API compatible con OpenAI (`POST /v1/audio/speech`), así que
+ * cualquier servidor con ese contrato sirve. Sin `ELLY_VOZ_URL` o `ELLY_VOZ_PERFIL`
+ * no hay voz propia y el navegador pone la suya: el portal no depende de este servidor.
  */
 
-type ConfigVoz = { clave: string; vozId: string; modelo: string };
+type ConfigVoz = { url: string; clave: string; perfil: string; modelo: string };
 
 export function configVozElly(): ConfigVoz | null {
-  const clave = process.env.ELEVENLABS_API_KEY?.trim();
-  const vozId = process.env.ELEVENLABS_VOZ_ID?.trim();
+  const url = process.env.ELLY_VOZ_URL?.trim().replace(/\/+$/, "");
+  const perfil = process.env.ELLY_VOZ_PERFIL?.trim();
 
-  if (!clave || !vozId) return null;
+  if (!url || !perfil) return null;
 
-  // Flash v2.5: la mitad de créditos que Multilingual v2, con latencia baja y `language_code`.
-  return { clave, vozId, modelo: process.env.ELEVENLABS_MODELO?.trim() || "eleven_flash_v2_5" };
+  return {
+    url,
+    perfil,
+    clave: process.env.ELLY_VOZ_CLAVE?.trim() ?? "",
+    modelo: process.env.ELLY_VOZ_MODELO?.trim() || "voxcpm2",
+  };
 }
 
 /**
- * Un trozo de texto convertido en audio MP3, o `null` si ElevenLabs falla o tarda.
- * El texto nunca se registra aquí: son respuestas de Elly con datos de personas.
+ * Un trozo de texto convertido en audio MP3, o `null` si el servidor falla o tarda.
+ * El texto nunca se registra: son respuestas de Elly con datos de personas.
  */
 export async function sintetizarVozElly(
   config: ConfigVoz,
@@ -32,37 +37,34 @@ export async function sintetizarVozElly(
   idioma: "es" | "en",
 ): Promise<Response | null> {
   try {
-    const respuesta = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(config.vozId)}?output_format=mp3_44100_64`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "xi-api-key": config.clave, Accept: "audio/mpeg" },
-        body: JSON.stringify({
-          text: texto,
-          model_id: config.modelo,
-          language_code: idioma,
-          voice_settings: {
-            stability: ESTABILIDAD_VOZ_ELLY,
-            similarity_boost: 0.8,
-            style: 0,
-            use_speaker_boost: true,
-          },
-        }),
-        // Un trozo son una o dos frases: si pasa de 20 s, mejor la voz del navegador que el silencio.
-        signal: AbortSignal.timeout(20_000),
-        cache: "no-store",
+    const respuesta = await fetch(`${config.url}/v1/audio/speech`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(config.clave ? { Authorization: `Bearer ${config.clave}` } : {}),
       },
-    );
+      body: JSON.stringify({
+        model: config.modelo,
+        voice: config.perfil,
+        input: texto,
+        language: idioma,
+        response_format: "mp3",
+        guidance_scale: GUIA_VOZ_ELLY[idioma],
+      }),
+      // Un trozo son una o dos frases: si pasa de 30 s, mejor la voz del navegador que el silencio.
+      signal: AbortSignal.timeout(30_000),
+      cache: "no-store",
+    });
 
     if (!respuesta.ok || !respuesta.body) {
-      console.error(`[voz-elly] ElevenLabs respondió ${respuesta.status}`);
+      console.error(`[voz-elly] el servidor respondió ${respuesta.status}`);
 
       return null;
     }
 
     return respuesta;
   } catch (error) {
-    console.error("[voz-elly] sin respuesta de ElevenLabs", error instanceof Error ? error.name : "");
+    console.error("[voz-elly] sin respuesta del servidor de voz", error instanceof Error ? error.name : "");
 
     return null;
   }
@@ -75,6 +77,7 @@ export type ResumenVozMes = {
   lecturas: number;
   caracteres: number;
   personas: number;
+  segundosCobrados: number;
   costoUsd: number;
   presupuestoUsd: number;
   /** 0–100; con presupuesto 0 la voz propia está apagada y vale 100. */
@@ -85,10 +88,11 @@ export type ResumenVozMes = {
 /** Medidor de la voz del mes (hora RD), aparte del de tokens de `ai_uso`. */
 export async function resumenVozDelMes(): Promise<ResumenVozMes> {
   const [fila, valores] = await Promise.all([
-    consultarUna<{ lecturas: string; caracteres: string; personas: string; costo: string }>(
+    consultarUna<{ lecturas: string; caracteres: string; personas: string; segundos: string; costo: string }>(
       `SELECT count(*) FILTER (WHERE ok) AS lecturas,
               COALESCE(SUM(caracteres) FILTER (WHERE ok), 0) AS caracteres,
               count(DISTINCT usuario_id) AS personas,
+              COALESCE(SUM(segundos_cobrados), 0) AS segundos,
               COALESCE(SUM(costo_usd), 0) AS costo
          FROM public.ai_uso_voz
         WHERE created_at >= ${INICIO_MES_RD}`,
@@ -98,32 +102,46 @@ export async function resumenVozDelMes(): Promise<ResumenVozMes> {
 
   const presupuestoUsd = Number(valores["voz.presupuesto_mensual_usd"]);
   const costoUsd = Number(fila?.costo ?? 0);
+  const agotado = costoUsd >= presupuestoUsd;
 
   return {
     lecturas: Number(fila?.lecturas ?? 0),
     caracteres: Number(fila?.caracteres ?? 0),
     personas: Number(fila?.personas ?? 0),
+    segundosCobrados: Number(fila?.segundos ?? 0),
     costoUsd,
     presupuestoUsd,
     porcentaje: presupuestoUsd > 0 ? Math.min(100, Math.round((costoUsd / presupuestoUsd) * 100)) : 100,
-    agotado: costoUsd >= presupuestoUsd,
+    agotado,
   };
 }
 
 /**
- * Anota una lectura con su costo estimado: ElevenLabs cobra por carácter cuando
- * devuelve audio. Una lectura fallida se anota sin costo, para ver los fallos.
+ * Anota una lectura y su costo estimado. Modal cobra el contenedor encendido, no la
+ * petición: si la anterior terminó hace más que la ventana en que se queda esperando,
+ * esta lo arrancó (su latencia ya incluye el arranque) y lo deja encendido otra
+ * ventana; si no, solo alarga lo que ya estaba encendido desde que acabó la anterior.
  */
 export async function registrarUsoVoz(
   usuario: { id: string; rol: string },
   datos: { caracteres: number; latenciaMs: number; ok: boolean },
 ) {
   const valores = await parametros();
-  const costo = datos.ok ? datos.caracteres * Number(valores["voz.precio_caracter_usd"]) : 0;
+  const precio = Number(valores["voz.precio_segundo_usd"]);
 
   await consultar(
-    `INSERT INTO public.ai_uso_voz (usuario_id, rol, caracteres, latencia_ms, ok, costo_usd)
-     VALUES ($1, $2, $3, $4, $5, round($6::numeric, 6))`,
-    [usuario.id, usuario.rol, datos.caracteres, datos.latenciaMs, datos.ok, costo],
+    `WITH previa AS (SELECT max(created_at) AS fin FROM public.ai_uso_voz),
+          cobro AS (
+            SELECT CASE
+                     WHEN previa.fin IS NULL
+                       OR now() - make_interval(secs => $4::numeric / 1000) - previa.fin > make_interval(secs => $6::numeric)
+                     THEN $4::numeric / 1000 + $6::numeric
+                     ELSE GREATEST(0, EXTRACT(EPOCH FROM now() - previa.fin))
+                   END AS segundos
+              FROM previa)
+     INSERT INTO public.ai_uso_voz (usuario_id, rol, caracteres, latencia_ms, ok, segundos_cobrados, costo_usd)
+     SELECT $1, $2, $3, $4, $5, round(cobro.segundos, 2), round(cobro.segundos * $7::numeric, 6)
+       FROM cobro`,
+    [usuario.id, usuario.rol, datos.caracteres, datos.latenciaMs, datos.ok, VENTANA_ENCENDIDA_VOZ_S, precio],
   );
 }

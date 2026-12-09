@@ -3,9 +3,9 @@
  * `node --test`): qué texto se lee en voz alta, cómo se corta y qué voz del
  * dispositivo se elige.
  *
- * Elly habla con su propia voz (ElevenLabs, ver `docs/referencia/voz-elly/`) y,
- * si no está configurada, falla o se acabó su presupuesto, con la del NAVEGADOR
- * (Web Speech API). El dictado es siempre del navegador.
+ * Elly habla con su propia voz (VoxCPM2 en un servidor de VoiceStudio, ver
+ * `docs/referencia/voz-elly/`) y, si ese servidor no está configurado o falla,
+ * con la del NAVEGADOR (Web Speech API). El dictado es siempre del navegador.
  */
 
 /**
@@ -92,11 +92,18 @@ export function pronunciarParaVoz(texto: string, idioma: "es" | "en"): string {
 }
 
 /**
- * Estabilidad de la voz en ElevenLabs (0–1). Más baja suena más expresiva y menos
- * leída, que es lo que se buscó con la voz de Elly; por debajo de ~0.3 empieza a
- * variar de una frase a otra.
+ * Cuánto se ciñe VoxCPM2 a la voz de referencia (`guidance_scale`, por defecto 2.0).
+ * Más bajo suena menos leído; por debajo de ~1.4 el inglés empieza a decir palabras
+ * que no son y en 1.0 se desarma. Valores escogidos oyendo y transcribiendo pruebas.
  */
-export const ESTABILIDAD_VOZ_ELLY = 0.4;
+export const GUIA_VOZ_ELLY: Record<"es" | "en", number> = { es: 1.6, en: 1.8 };
+
+/**
+ * Segundos que el servidor de voz de Modal se queda encendido esperando otra lectura
+ * (`scaledown_window` en `servicios/voz-elly/app.py`: cambiarlos juntos). Modal cobra
+ * ese tiempo; el medidor lo usa para estimar el costo de cada lectura.
+ */
+export const VENTANA_ENCENDIDA_VOZ_S = 120;
 
 /**
  * Lo más largo que el servidor acepta por petición. `trocearParaVoz` corta a 180;

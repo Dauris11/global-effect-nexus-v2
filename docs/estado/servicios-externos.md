@@ -17,7 +17,7 @@ actual · **Respaldo** = qué hace el portal si falta.
 | Groq | Modelo de Elly (primero en `IA_PROVEEDOR`) | Plan gratuito con límites (verificar) | Sí | Pasa al siguiente proveedor |
 | Google Gemini | Modelo de Elly y lectura de PDF/imágenes | Gratis con uso de datos por Google; de pago sin ese uso (verificar) | Sí | Pasa al siguiente proveedor |
 | OpenAI | Modelo de Elly | **Pago** (sin saldo hoy) | Sí | Pasa al siguiente proveedor |
-| **ElevenLabs (voz de Elly)** | Leer en voz alta las respuestas de Elly | **Pago por carácter** (plan Starter, ≈ $6/mes; verificar) | Pendiente de cuenta | Voz del navegador |
+| **Modal (voz de Elly)** | Leer en voz alta las respuestas de Elly | **Pago por segundo, $30/mes gratis** | Pendiente de cuenta | Voz del navegador |
 | Resend | Correos salientes y cartas entrantes | Verificar plan | Sí | Correos en cola, sin error |
 | Web Push (VAPID) | Avisos en el teléfono y el navegador | Gratis | Sí | Sin avisos push |
 | TasaReal | Tasa USD/DOP en Bancos | Verificar | No | Tasa a mano |
@@ -66,21 +66,21 @@ facturas, récord del liceo y cartas de becados (`src/lib/ia.ts` lo advierte).
 Solo se paga cuando **Elly habla**: el botón «Leer en voz alta» y la **conversación por voz**.
 **Escuchar** (dictar) es del navegador (Web Speech API) y no cuesta: en Chrome lo procesa Google.
 
-- **ElevenLabs** con la voz de Elly clonada (`scripts/voz/clonar-voz-elly.mjs`), modelo Flash v2.5.
-  Cobra en créditos por carácter. Según fuentes de 2026, Flash ≈ $0.05 por 1.000 caracteres y
-  Starter ≈ $6/mes con 30.000 créditos (Flash gasta 0,5–1 crédito por carácter según el plan).
-  Verificar en elevenlabs.io/pricing/api. Una respuesta típica de Elly (~300 caracteres) cuesta
-  unos $0.015. Se descartó Modal: pide tarjeta para cualquier GPU y es un servidor más que mantener.
-- **Medidor propio:** cada lectura se anota en `ai_uso_voz` (migraciones `0193`, `0194`) con
-  caracteres × `voz.precio_caracter_usd`. Se ve en Reportes › Uso de IA › «Voz de Elly», aparte
-  de los tokens.
+- **Modal** corre VoxCPM2 (Apache-2.0) en una GPU L4 que se enciende con la primera lectura y se
+  apaga sola 2 minutos después de la última (`servicios/voz-elly/app.py`). Cobra por segundo
+  encendida, unos $0.000222/s (≈ $0.80/hora); el plan Starter trae **$30 gratis al mes** que no se
+  acumulan. Verificar en modal.com/pricing: las fuentes no coinciden del todo.
+- **Medidor propio:** cada lectura se anota en `ai_uso_voz` (migración `0193`) con su costo
+  estimado, contando el arranque en frío y los 2 minutos de espera. Se ve en Reportes › Uso de
+  IA › «Voz de Elly», aparte de los tokens.
 - **Presupuesto propio:** `voz.presupuesto_mensual_usd` (Configuración › Parámetros › Voz de
-  Elly), **$6** por defecto como el plan Starter. Al llegar, la ruta responde «sin voz» y Elly
-  sigue con la voz del navegador hasta el mes siguiente.
+  Elly), de **$30** por defecto, igual al crédito gratis. Al llegar, la ruta responde «sin voz» y
+  Elly sigue con la voz del navegador hasta el mes siguiente. Así el crédito no se pasa.
+  `voz.precio_segundo_usd` se cambia si se cambia la GPU.
 - **Respaldo:** sin `ELLY_VOZ_URL`/`ELLY_VOZ_PERFIL`, con el servidor caído o sin presupuesto, habla el navegador.
-- **Datos:** el texto de cada respuesta viaja a ElevenLabs, que lo guarda según su política de
-  privacidad (la retención cero es solo Enterprise). En el portal solo queda el largo del texto.
-- **Alternativa sin terceros:** VoxCPM2 en una máquina con GPU propia (ver `docs/referencia/voz-elly/README.md`).
+- **Datos:** el texto de cada respuesta viaja a tu cuenta de Modal y no se guarda. En el portal
+  solo queda el largo del texto.
+- **Alternativa sin servicio:** ver «Voz que corre en el dispositivo» en `docs/referencia/voz-elly/README.md`.
 
 ### Correo y notificaciones
 

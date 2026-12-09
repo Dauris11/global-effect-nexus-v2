@@ -46,7 +46,7 @@ export async function POST(peticion: NextRequest) {
   const inicio = Date.now();
   const audio = await sintetizarVozElly(config, texto, usuario.idioma);
 
-  // También la fallida: sin costo, pero queda a la vista en el medidor.
+  // Una lectura fallida también tuvo el servidor encendido: se anota igual.
   await registrarUsoVoz(usuario, { caracteres: texto.length, latenciaMs: Date.now() - inicio, ok: Boolean(audio?.body) }).catch(
     (error) => console.error("[voz-elly] no se pudo anotar el uso", error instanceof Error ? error.message : ""),
   );

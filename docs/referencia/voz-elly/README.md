@@ -31,39 +31,36 @@ y el estilo que la volvió conversacional:
 
 > hablando de forma natural y relajada, como en una conversación cercana, con entonación expresiva y pausas naturales
 
-## Dónde vive la voz: ElevenLabs (dic 2026)
+## El servidor de voz: Modal
 
-Se probó Modal (GPU por segundo con VoxCPM2), pero pide tarjeta para cualquier GPU y el usuario no
-quiere depender de un servidor propio. La voz vive en **ElevenLabs**, clonada de la voz B:
+Vercel no puede correr el modelo, ni tampoco una Mac Intel: PyTorch ya no se publica para Mac
+Intel. Se usa **Modal** (GPU por segundo, se apaga sola) con `servicios/voz-elly/app.py`: VoxCPM2
+directo (sin VoiceStudio) en una L4, con la referencia y su texto dentro de la imagen, y la misma
+API `POST /v1/audio/speech` que espera el portal.
 
-- `muestras-clon/`: unos 90 s de la voz B (referencia + 6 frases en español + 2 en inglés), todas
-  generadas con VoxCPM2 a partir de `referencia-elly.mp3` y verificadas con Whisper. Es voz
-  sintética, no de una persona real.
-- `node --env-file=.env.local scripts/voz/clonar-voz-elly.mjs` las sube a ElevenLabs
-  (clonación instantánea) e imprime el `ELEVENLABS_VOZ_ID`.
-- Modelo `eleven_flash_v2_5` (la mitad de créditos que Multilingual v2, poca latencia), con
-  `language_code` de la sesión y estabilidad `ESTABILIDAD_VOZ_ELLY` (0.4: menos leída).
+1. Cuenta en modal.com (Starter: $0 + $30/mes de crédito gratis) y `modal setup`.
+2. `modal secret create voz-elly ELLY_VOZ_CLAVE=<clave larga y aleatoria>`.
+3. `modal deploy servicios/voz-elly/app.py` (desde la raíz). Imprime la URL.
+4. En Vercel: `ELLY_VOZ_URL` = esa URL, `ELLY_VOZ_CLAVE` = la misma clave, `ELLY_VOZ_PERFIL=elly`.
 
-Pasos: cuenta en elevenlabs.io con un plan que incluya clonación instantánea (Starter o mayor),
-`ELEVENLABS_API_KEY` en `.env.local`, correr el script, y en Vercel `ELEVENLABS_API_KEY` +
-`ELEVENLABS_VOZ_ID`.
+Se enciende con la primera lectura (arranque en frío: carga el modelo, decenas de segundos; si
+pasa de 30 s esa lectura la hace el navegador) y se apaga 2 minutos después de la última
+(`scaledown_window`, igual a `VENTANA_ENCENDIDA_VOZ_S`). `max_containers=1`: nunca más de una GPU.
 
-**Costo y presupuesto:** medidor propio en `ai_uso_voz` (Reportes › Uso de IA › Voz de Elly),
-costo = caracteres × `voz.precio_caracter_usd`, y tope en `voz.presupuesto_mensual_usd` ($6 por
-defecto). Al llegar, habla el navegador. Detalle en `docs/estado/servicios-externos.md`.
+**Costo y presupuesto:** medidor propio en `ai_uso_voz` (Reportes › Uso de IA › Voz de Elly) y
+tope en `voz.presupuesto_mensual_usd` ($30 por defecto = el crédito gratis). Al llegar, habla el
+navegador. Detalle en `docs/estado/servicios-externos.md`.
 
-**Privacidad:** el texto de cada respuesta va a ElevenLabs. La retención cero solo existe en
-el plan Enterprise; en los demás, ElevenLabs guarda los datos según su política de privacidad.
-
-**Volver a una voz propia sin terceros:** VoxCPM2 es Apache-2.0. Con una máquina con GPU NVIDIA
-(VoiceStudio en Docker, perfil `elly` con `referencia-elly.mp3`) y un adaptador a su API
-`/v1/audio/speech` se podría dejar ElevenLabs.
+Otra opción, con la misma API: VoiceStudio en Docker (`deploy/docker-compose.yml --profile gpu`)
+en una máquina con GPU NVIDIA, creando el perfil `elly` con `referencia-elly.mp3` y su texto.
 
 ## Cómo la usa el portal
 
 - `POST /api/ia/voz` (`src/app/api/ia/voz/route.ts`): sesión verificada + `ia.usar`, texto
-  de hasta 400 caracteres, idioma de la sesión y presupuesto del mes. Llama a ElevenLabs
-  (`src/server/ia/voz.ts`) y anota la lectura en `ai_uso_voz`. El texto no se registra.
+  de hasta 400 caracteres, idioma de la sesión. Llama a `POST /v1/audio/speech` del
+  servidor (API compatible con OpenAI) con `guidance_scale` = `GUIA_VOZ_ELLY`
+  (1.6 español, 1.8 inglés: más bajo se oye menos leído; por debajo de ~1.4 el inglés
+  dice palabras que no son). El texto no se registra.
 - `useHabla` (`src/components/ia/use-voz.ts`) lo usan el chat, el widget y la
   conversación por voz: trocea la respuesta, pide el siguiente trozo mientras suena el
   actual y, si la ruta responde 503/401/403, pasa a la voz del navegador hasta recargar.
