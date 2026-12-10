@@ -55,15 +55,24 @@ app = modal.App("voz-elly", image=imagen)
     gpu="L4",  # 24 GB; VoxCPM2 pide ~8. Si se cambia, cambiar también voz.precio_segundo_usd en el portal.
     scaledown_window=VENTANA_ENCENDIDA_S,
     timeout=120,
+    # El arranque en frío (cargar VoxCPM2 en la GPU) pasa de los 120 s por defecto de Modal.
+    startup_timeout=600,
     max_containers=1,  # Un solo contenedor: el gasto no se multiplica con picos.
     secrets=[modal.Secret.from_name("voz-elly")],
 )
 class VozElly:
     @modal.enter()
     def cargar(self):
+        import inspect
+
         from voxcpm import VoxCPM
 
-        self.modelo = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False)
+        opciones = {"load_denoiser": False}
+        # Sin torch.compile: compilar suma ~80 s a cada arranque en frío y el contenedor se apaga
+        # tras unos minutos sin uso, así que se pagaría ese arranque una y otra vez.
+        if "optimize" in inspect.signature(VoxCPM.from_pretrained).parameters:
+            opciones["optimize"] = False
+        self.modelo = VoxCPM.from_pretrained("openbmb/VoxCPM2", **opciones)
         self.frecuencia = self.modelo.tts_model.sample_rate
 
     def sintetizar(self, texto: str, guia: float) -> bytes:

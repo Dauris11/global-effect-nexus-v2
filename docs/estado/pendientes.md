@@ -175,7 +175,8 @@ Se pidió después del pedido de abajo y pasó delante de la voz de Elly y de la
 - [x] **Voz de Elly (9 dic 2026):** voz propia con VoxCPM2 (Apache-2.0, vía VoiceStudio), la misma en español e inglés; `POST /api/ia/voz` + `useHabla` (chat, widget, lectura y conversación por voz, también en «llévame a…»), con la voz del navegador de respaldo. Probado de punta a punta con un servidor falso: voz propia, trozo siguiente pedido mientras suena, corte y respaldo. Ver `docs/referencia/voz-elly/`.
 - [x] **Medidor y presupuesto de la voz, aparte del de texto (9 dic 2026):** `ai_uso_voz` (migración `0193`), costo estimado con el arranque y la ventana de Modal, tarjeta «Voz de Elly» en Reportes › Uso de IA y `voz.presupuesto_mensual_usd` ($30) en Parámetros; al llegar, voz del navegador.
 - [x] **Inventario de servicios externos de pago:** `docs/estado/servicios-externos.md`.
-- [ ] **Desplegar la voz en Modal:** cuenta del usuario + `modal setup`, secreto `voz-elly`, `modal deploy servicios/voz-elly/app.py` y `ELLY_VOZ_*` en Vercel. Hasta entonces, voz del navegador.
+- [x] **Voz desplegada en Modal (10 dic 2026):** `https://daurissantana1--voz-elly-vozelly-web.us-east.modal.run`; arranque en frío ~74 s (sin torch.compile, `startup_timeout` 600), en caliente 5–8 s; Whisper transcribe es/en sin errores; sin clave, 401.
+- [ ] **Variables en Vercel (usuario):** cuenta del usuario + `modal setup`, secreto `voz-elly`, `modal deploy servicios/voz-elly/app.py` y `ELLY_VOZ_*` en Vercel. Hasta entonces, voz del navegador.
 - [ ] Borrar `ANTHROPIC_API_KEY`/`ANTHROPIC_MODEL` de `.env.local` y `N8N_WEBHOOK_URL` de `.env.example` (sin uso).
 - [ ] **Elly actúa mientras se habla:** reutilizar las ~40 herramientas y `aprobaciones.ts` en un modo conversación por voz; token efímero desde el servidor, confirmación explícita de cada escritura y escrituras bloqueadas en «Ver como».
 
