@@ -51,8 +51,9 @@ export async function sintetizarVozElly(
         response_format: "mp3",
         guidance_scale: GUIA_VOZ_ELLY[idioma],
       }),
-      // Un trozo son una o dos frases: si pasa de 30 s, mejor la voz del navegador que el silencio.
-      signal: AbortSignal.timeout(30_000),
+      // Un trozo son una o dos frases; 50 s cubre casi todo un arranque en frío sin pasar el
+      // `maxDuration` de la ruta. Si no llega, mejor la voz del navegador que el silencio.
+      signal: AbortSignal.timeout(50_000),
       cache: "no-store",
     });
 
@@ -144,4 +145,22 @@ export async function registrarUsoVoz(
        FROM cobro`,
     [usuario.id, usuario.rol, datos.caracteres, datos.latenciaMs, datos.ok, VENTANA_ENCENDIDA_VOZ_S, precio],
   );
+}
+
+/**
+ * Enciende el servidor de voz sin esperar: el arranque en frío tarda ~75 s y así, cuando
+ * llegue la primera respuesta de Elly, ya está listo. Se corta a los 3 s a propósito: la
+ * petición ya llegó a Modal y el contenedor sigue arrancando aunque nadie espere.
+ */
+export async function despertarVozElly(config: ConfigVoz): Promise<void> {
+  try {
+    await fetch(`${config.url}/v1/despertar`, {
+      method: "POST",
+      headers: config.clave ? { Authorization: `Bearer ${config.clave}` } : {},
+      signal: AbortSignal.timeout(3_000),
+      cache: "no-store",
+    });
+  } catch {
+    /* lo normal: se corta antes de que termine de arrancar */
+  }
 }

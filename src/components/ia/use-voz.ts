@@ -193,6 +193,7 @@ export function useHabla(idioma: "es" | "en") {
   const despierto = useRef(false);
   /** `null` mientras no se sabe si hay voz propia; `false` deja de pedirla. */
   const vozPropia = useRef<boolean | null>(null);
+  const ultimoDespertar = useRef(0);
   /** Cada lectura tiene su turno: una lectura cortada no sigue sonando por detrás. */
   const turno = useRef(0);
   const pedidos = useRef<AbortController[]>([]);
@@ -413,7 +414,18 @@ export function useHabla(idioma: "es" | "en") {
     [idioma, cortar, abortarPedidos, hablarNavegador, reproducir],
   );
 
-  return { soporta, hablando, hablar, parar };
+  /**
+   * Enciende la voz propia por adelantado (al abrir Elly o la conversación). Como mucho
+   * cada 4 minutos: el servidor se apaga tras unos minutos sin uso.
+   */
+  const despertar = useCallback(() => {
+    if (vozPropia.current === false || Date.now() - ultimoDespertar.current < 240_000) return;
+
+    ultimoDespertar.current = Date.now();
+    void fetch("/api/ia/voz", { method: "PUT" }).catch(() => {});
+  }, []);
+
+  return { soporta, hablando, hablar, parar, despertar };
 }
 
 // ── Modo conversación por voz ─────────────────────────────────────────────────

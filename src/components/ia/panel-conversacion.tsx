@@ -65,6 +65,8 @@ const ORBE: Record<FaseConversacion, EstadoOrbe> = {
 export function PanelConversacion({
   fase,
   estadoPensando,
+  transcripcion,
+  aviso,
   alHablar,
   alTerminar,
   textos,
@@ -72,6 +74,10 @@ export function PanelConversacion({
   fase: FaseConversacion;
   /** Lo que el agente hace mientras piensa (herramienta, aprobación…), para el orbe. */
   estadoPensando?: EstadoOrbe;
+  /** Lo que se va entendiendo mientras la persona habla, en vivo. */
+  transcripcion?: string;
+  /** Por qué no se escucha (permiso del micrófono, silencio). */
+  aviso?: string;
   alHablar: () => void;
   alTerminar: () => void;
   textos: TextosConversacion;
@@ -87,6 +93,11 @@ export function PanelConversacion({
         <p aria-live="polite" className="text-tinta text-body font-semibold">
           {textos[fase]}
         </p>
+        {transcripcion ? (
+          <p className="text-tinta-2 text-label mt-0.5 line-clamp-2 italic">{transcripcion}</p>
+        ) : aviso && fase === "espera" ? (
+          <p className="text-tinta-2 text-label mt-0.5">{aviso}</p>
+        ) : null}
         <span aria-hidden className="mt-1.5 flex h-3 items-end gap-0.5">
           {[0, 1, 2, 3, 4].map((i) => (
             <span

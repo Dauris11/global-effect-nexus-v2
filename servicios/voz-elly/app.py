@@ -123,4 +123,15 @@ class VozElly:
 
             return Response(self.sintetizar(pedido.input.strip(), pedido.guidance_scale), media_type="audio/mpeg")
 
+        @api.post("/v1/despertar")
+        def despertar(request: Request):
+            # Llegar aquí ya encendió el contenedor (el modelo carga en `cargar`): el portal lo llama
+            # al abrir Elly para que la primera respuesta no espere el arranque en frío (~75 s).
+            enviada = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+
+            if not hmac.compare_digest(enviada.encode(), clave.encode()):
+                raise HTTPException(status_code=401)
+
+            return Response(status_code=204)
+
         return api

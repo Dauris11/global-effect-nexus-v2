@@ -237,6 +237,7 @@ export function WidgetFlotanteIA({
     const nuevo = !abierto;
     setAbierto(nuevo);
     if (nuevo) cargarInicial();
+    if (nuevo && modoVoz) habla.despertar();
   };
 
   // Desplazar al último mensaje automáticamente incluso durante pasos en vivo
@@ -620,6 +621,7 @@ export function WidgetFlotanteIA({
 
   /** Abre la conversación por voz y empieza a escuchar de una vez. */
   const iniciarConversacion = () => {
+    habla.despertar();
     setModoVoz(true);
     pararVoz();
     if (dictado.soporta && !dictado.escuchando) dictado.iniciar();
@@ -679,21 +681,14 @@ export function WidgetFlotanteIA({
         animate={
           escondido
             ? { y: 96, opacity: 0 }
-            : reducido || abierto
-              ? { y: 0, opacity: 1 }
-              : {
-                y: [0, -2.5, 0],
-                opacity: 1,
-              }
+            : { y: 0, opacity: 1 }
         }
-        transition={
-          escondido || reducido || abierto
-            ? { duration: reducido ? 0 : 0.2 }
-            : { duration: 3.4, repeat: Infinity, ease: "easeInOut" }
+        // Sin vaivén infinito: junto al orbe animado se veía como un parpadeo. El orbe ya dice que Elly está viva.
+        transition={{ duration: reducido ? 0 : 0.2 }
         }
         whileHover={reducido ? undefined : { scale: 1.06 }}
         whileTap={reducido ? undefined : { scale: 0.94 }}
-        className={cn("border-linea bg-card shadow-elevada focus-visible:ring-ring fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex size-14 items-center justify-center rounded-full border outline-none focus-visible:ring-2 md:right-6 md:bottom-6", (escondido || abierto) && "pointer-events-none", "max-md:hidden")}
+        className={cn("border-linea bg-card shadow-elevada focus-visible:ring-ring fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex size-14 items-center justify-center rounded-full border outline-none focus-visible:ring-2 md:right-6 md:bottom-6", escondido && "pointer-events-none", "max-md:hidden")}
       >
         <AnimatePresence mode="wait" initial={false}>
           {abierto ? (
@@ -1036,6 +1031,8 @@ export function WidgetFlotanteIA({
                 <PanelConversacion
                   fase={faseConversacion}
                   estadoPensando={enviando ? estadoEnVivo(enVivo) : undefined}
+                  transcripcion={dictado.escuchando ? textoEntrada : ""}
+                  aviso={dictado.error === "permiso" ? textosVoz.permiso : dictado.error === "sin_voz" ? textosVoz.sinVoz : undefined}
                   alHablar={hablarEnConversacion}
                   alTerminar={terminarConversacion}
                   textos={textosConversacion}

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { usuarioVerificado } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_TROZO_VOZ } from "@/lib/voz";
-import { configVozElly, registrarUsoVoz, resumenVozDelMes, sintetizarVozElly } from "@/server/ia/voz";
+import { configVozElly, despertarVozElly, registrarUsoVoz, resumenVozDelMes, sintetizarVozElly } from "@/server/ia/voz";
 
 /**
  * La voz de Elly AI: recibe un trozo de su respuesta y devuelve el audio.
@@ -60,4 +60,26 @@ export async function POST(peticion: NextRequest) {
       "Cache-Control": "private, no-store",
     },
   });
+}
+
+/**
+ * Despierta el servidor de voz al abrir Elly o la conversación, para que la primera
+ * respuesta no espere el arranque en frío. Misma puerta que leer: quien no puede usar
+ * Elly no enciende la GPU, y sin presupuesto tampoco.
+ */
+export async function PUT() {
+  const usuario = await usuarioVerificado();
+
+  if (!usuario) return NextResponse.json({ error: "noAutorizado" }, { status: 401 });
+  if (!usuarioTienePermiso(usuario, "ia.usar")) {
+    return NextResponse.json({ error: "sinPermiso" }, { status: 403 });
+  }
+
+  const config = configVozElly();
+
+  if (!config || (await resumenVozDelMes()).agotado) return new NextResponse(null, { status: 204 });
+
+  await despertarVozElly(config);
+
+  return new NextResponse(null, { status: 204 });
 }
