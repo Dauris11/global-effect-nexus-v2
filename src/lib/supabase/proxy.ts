@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import type { NextRequest, NextResponse } from "next/server";
 
+import { COOKIE_RECORDAR, opcionesSegunConfianza } from "@/lib/sesion-recordada";
+
 /**
  * Refresca la sesión de Supabase en cada petición.
  *
@@ -24,8 +26,11 @@ export async function refrescarSesion(
           return request.cookies.getAll();
         },
         setAll(cookiesNuevas) {
+          // Sin «Confiar en este dispositivo», cada renovación vuelve a escribirlas sin caducidad.
+          const recordar = request.cookies.get(COOKIE_RECORDAR)?.value;
+
           for (const { name, value, options } of cookiesNuevas) {
-            respuesta.cookies.set(name, value, options);
+            respuesta.cookies.set(name, value, opcionesSegunConfianza(options, recordar));
           }
         },
       },

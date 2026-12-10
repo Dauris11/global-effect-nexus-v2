@@ -186,7 +186,10 @@
       "strength3": "Good",
       "strength4": "Strong"
     },
-    "suspended": "Your account is suspended. Write to the Foundation to learn why and how to reactivate it."
+    "suspended": "Your account is suspended. Write to the Foundation to learn why and how to reactivate it.",
+    "trustDevice": "Trust this device",
+    "continueAs": "Continue as",
+    "otherAccount": "Use another account"
   },
   "nav": {
     "devTools": "Technical tools",

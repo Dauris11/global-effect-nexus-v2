@@ -28,6 +28,7 @@ import {
 } from "@/lib/suplantacion";
 import { enlaceYCodigoParaEstablecerClave } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { COOKIE_RECORDAR } from "@/lib/sesion-recordada";
 import { motivoSinAcceso } from "@/server/auth/sin-acceso";
 import { encolarCorreo } from "@/server/compartidos/notificaciones";
 import { impersonationWriteActivo } from "@/server/parametros/tecnicos";
@@ -93,6 +94,16 @@ export async function iniciarSesion(
   }
 
   const locale = await getLocale();
+
+  // Antes de crear la sesión: `crearClienteServidor` lee esta cookie al escribir las de Supabase.
+  (await cookies()).set(COOKIE_RECORDAR, datos.get("recordar") === "1" ? "1" : "0", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 400,
+  });
+
   const supabase = await crearClienteServidor();
 
   const { error } = await supabase.auth.signInWithPassword({ email, password });

@@ -21,7 +21,7 @@ export function CabeceraAcceso({ titulo, subtitulo }: { titulo: string; subtitul
         <Image src="/logo-dark.webp" alt="" width={720} height={157} priority className="logo-oscuro h-9 w-auto" />
       </Link>
 
-      <h1 className="mt-8 text-[28px] leading-tight font-semibold tracking-tight text-tinta">{titulo}</h1>
+      <h1 className="mt-4 text-[26px] sm:mt-8 sm:text-[28px] leading-tight font-semibold tracking-tight text-tinta">{titulo}</h1>
       {subtitulo && <p className="mt-1.5 text-body text-tinta-2">{subtitulo}</p>}
     </header>
   );

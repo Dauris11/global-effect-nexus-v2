@@ -186,7 +186,10 @@
       "strength3": "Buena",
       "strength4": "Fuerte"
     },
-    "suspended": "Tu cuenta está suspendida. Escribe a la Fundación para saber por qué y cómo reactivarla."
+    "suspended": "Tu cuenta está suspendida. Escribe a la Fundación para saber por qué y cómo reactivarla.",
+    "trustDevice": "Confiar en este dispositivo",
+    "continueAs": "Continuar como",
+    "otherAccount": "Usar otra cuenta"
   },
   "nav": {
     "devTools": "Herramientas técnicas",

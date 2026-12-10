@@ -27,7 +27,7 @@ export default function LayoutAuth({ children }: { children: React.ReactNode }) 
 
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-background lg:grid-cols-2 lg:grid-rows-1">
-      <aside className="relative h-40 overflow-hidden bg-marca-950 lg:order-2 lg:h-auto">
+      <aside className="relative h-16 overflow-hidden sm:h-40 bg-marca-950 lg:order-2 lg:h-auto">
         {/* Decorativa: la frase que la acompaña ya dice de qué va la pantalla. */}
         <Image
           src="/media/landing/hero-mobile.jpg"
@@ -44,7 +44,7 @@ export default function LayoutAuth({ children }: { children: React.ReactNode }) 
         </div>
       </aside>
 
-      <main className="relative flex flex-col px-6 py-6 sm:px-12 lg:order-1 overflow-hidden">
+      <main className="relative flex flex-col px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-12 sm:py-6 lg:order-1 overflow-hidden">
         {/* Trazos que reaccionan al puntero: decorativo, debajo del formulario. */}
         <CampoParticulas />
         <div className="relative z-10">
@@ -57,7 +57,7 @@ export default function LayoutAuth({ children }: { children: React.ReactNode }) 
           </Link>
         </div>
 
-        <div className="relative z-10 flex flex-1 items-center justify-center py-8">
+        <div className="relative z-10 flex flex-1 items-start justify-center py-4 sm:items-center sm:py-8">
           <div className="w-full max-w-[400px]">{children}</div>
         </div>
       </main>

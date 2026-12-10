@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 
+import { COOKIE_RECORDAR, opcionesSegunConfianza } from "@/lib/sesion-recordada";
+
 /**
  * Cliente de Supabase para Server Components, Server Actions y Route Handlers.
  *
@@ -21,8 +23,10 @@ export async function crearClienteServidor() {
         },
         setAll(cookiesNuevas) {
           try {
+            const recordar = almacenCookies.get(COOKIE_RECORDAR)?.value;
+
             for (const { name, value, options } of cookiesNuevas) {
-              almacenCookies.set(name, value, options);
+              almacenCookies.set(name, value, opcionesSegunConfianza(options, recordar));
             }
           } catch {
             // Los Server Components de solo lectura no pueden escribir cookies.

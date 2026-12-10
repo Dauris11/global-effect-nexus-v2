@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Eye, EyeOff } from "@/components/ui/icon";
+import { Eye, EyeOff, ShieldCheck } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { GoogleLogo } from "@/components/auth/google-logo";
@@ -30,12 +30,19 @@ function leerCorreoRecordado(): string {
   }
 }
 
-function recordarCorreo(correo: string) {
+/** Con «Confiar en este dispositivo» se recuerda la cuenta; sin la marca, se olvida. */
+function recordarCorreo(correo: string, confiar: boolean) {
   try {
-    if (correo) window.localStorage.setItem(CLAVE_CORREO_RECORDADO, correo);
+    if (confiar && correo) window.localStorage.setItem(CLAVE_CORREO_RECORDADO, correo);
+    else window.localStorage.removeItem(CLAVE_CORREO_RECORDADO);
   } catch {
     /* sin almacenamiento: no pasa nada, solo no se recuerda */
   }
+}
+
+/** Para Google, que no pasa por la Server Action: la misma preferencia, como cookie del navegador. */
+function guardarConfianza(confiar: boolean) {
+  document.cookie = `ge-recordar=${confiar ? "1" : "0"}; path=/; max-age=${60 * 60 * 24 * 400}; samesite=lax`;
 }
 
 /** Dominio del Workspace de la Fundación: opcional a propósito, no se inventa uno (ver `.env.example`). */
@@ -69,6 +76,9 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
     errorInicial ? { clave: errorInicial, intento: 0 } : null,
   );
   const [descartado, setDescartado] = useState<number | null>(null);
+  const [confiar, setConfiar] = useState(true);
+  /** Cuenta recordada de este dispositivo: entonces solo se pide la contraseña. */
+  const [recordado, setRecordado] = useState("");
 
   const refCorreo = useRef<HTMLInputElement>(null);
   const refClave = useRef<HTMLInputElement>(null);
@@ -85,7 +95,12 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
   useEffect(() => {
     const recordado = leerCorreoRecordado();
 
-    if (recordado) void Promise.resolve().then(() => setCorreo(recordado));
+    if (recordado) {
+      void Promise.resolve().then(() => {
+        setCorreo(recordado);
+        setRecordado(recordado);
+      });
+    }
     (recordado ? refClave : refCorreo).current?.focus();
   }, []);
 
@@ -109,7 +124,7 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
   }, [claveMostrada, intentoMostrado]);
 
   function alEnviar(evento: React.FormEvent<HTMLFormElement>) {
-    recordarCorreo(correo.trim());
+    recordarCorreo(correo.trim(), confiar);
     setErrorLocal(null);
 
     // Sin red el envío fallaría con una excepción de la Server Action, no con un mensaje: se atrapa antes.
@@ -129,6 +144,7 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
     }
 
     setYendoAGoogle(true);
+    guardarConfianza(confiar);
 
     const supabase = crearClienteNavegador();
     const siguiente = destino ? `?next=${encodeURIComponent(destino)}` : "";
@@ -153,7 +169,7 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
   const invalidaCorreo = mostrado ? ["notRegistered", "inactive", "suspended", "unconfirmed"].includes(mostrado.clave) : false;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       <Button
         type="button"
         variant="secondary"
@@ -174,6 +190,7 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
 
       <form action={enviar} onSubmit={alEnviar} className="space-y-4" noValidate>
         <input type="hidden" name="next" value={destino ?? ""} />
+        <input type="hidden" name="recordar" value={confiar ? "1" : "0"} />
 
         {mostrado && (
           <Alert key={mostrado.intento} id="error-login" variant="danger" className="auth-sacudida">
@@ -196,6 +213,31 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
           </Alert>
         )}
 
+        {recordado ? (
+          // Cuenta recordada: una tarjeta en vez del campo, y el correo viaja oculto.
+          <div className="flex items-center gap-3 rounded-card border border-linea bg-card p-3">
+            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-marca-50 text-body font-semibold text-marca-700 uppercase">
+              {recordado.charAt(0)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-label text-tinta-2">{t("continueAs")}</p>
+              <p className="truncate text-body font-semibold text-tinta">{recordado}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setRecordado("");
+                setCorreo("");
+                recordarCorreo("", false);
+                window.setTimeout(() => refCorreo.current?.focus(), 0);
+              }}
+              className="h-11 shrink-0 rounded-control px-2 text-label font-semibold text-marca-700 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              {t("otherAccount")}
+            </button>
+            <input type="hidden" name="email" value={correo} />
+          </div>
+        ) : (
         <div className="space-y-1.5">
           <Label htmlFor="email">{t("emailLabel")}</Label>
           <Input
@@ -207,11 +249,17 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
             inputMode="email"
             required
             value={correo}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="next"
+            className="h-12 text-base"
             onChange={(e) => setCorreo(e.target.value)}
             aria-invalid={invalidaCorreo || undefined}
             aria-describedby={invalidaCorreo ? "error-login" : undefined}
           />
         </div>
+        )}
 
         <div className="space-y-1.5">
           <div className="flex items-baseline justify-between gap-3">
@@ -231,7 +279,8 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
               type={verClave ? "text" : "password"}
               autoComplete="current-password"
               required
-              className="pr-12"
+              className="h-12 pr-12 text-base"
+              enterKeyHint="go"
               value={clave}
               onChange={(e) => setClave(e.target.value)}
               onKeyDown={(e) => setMayusActivadas(e.getModifierState("CapsLock"))}
@@ -256,6 +305,17 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
             </p>
           )}
         </div>
+
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control">
+          <input
+            type="checkbox"
+            checked={confiar}
+            onChange={(e) => setConfiar(e.target.checked)}
+            className="size-5 shrink-0 accent-marca-500"
+          />
+          <span className="flex-1 text-body text-tinta">{t("trustDevice")}</span>
+          <ShieldCheck aria-hidden className="size-4 text-tinta-3" />
+        </label>
 
         <Button type="submit" cargando={enviando} disabled={yendoAGoogle} className="h-12 w-full">
           {t("signIn")}
