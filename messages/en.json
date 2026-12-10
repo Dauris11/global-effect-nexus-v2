@@ -3471,6 +3471,11 @@
       "formModes": {
         "normal": "Standard: everything at once",
         "guiado": "Guided: one step at a time"
+      },
+      "sidebar": "Sidebar",
+      "sidebars": {
+        "clara": "Light",
+        "oscura": "Dark"
       }
     }
   },

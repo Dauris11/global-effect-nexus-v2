@@ -26,18 +26,18 @@ function suscribir(aviso: () => void) {
 // El snapshot es un texto y no un objeto: `useSyncExternalStore` compara por
 // identidad y un objeto nuevo en cada lectura lo haría repintar sin parar.
 const instantanea = () => {
-  const { tema, acento } = leerApariencia();
+  const { tema, acento, barra } = leerApariencia();
 
-  return `${tema}|${acento}`;
+  return `${tema}|${acento}|${barra}`;
 };
 
 const instantaneaServidor = () =>
-  `${APARIENCIA_INICIAL.tema}|${APARIENCIA_INICIAL.acento}`;
+  `${APARIENCIA_INICIAL.tema}|${APARIENCIA_INICIAL.acento}|${APARIENCIA_INICIAL.barra}`;
 
 /** Apariencia vigente y la función para cambiarla (se guarda y se aplica). */
 export function useApariencia() {
   const valor = useSyncExternalStore(suscribir, instantanea, instantaneaServidor);
-  const [tema, acento] = valor.split("|") as [Apariencia["tema"], Apariencia["acento"]];
+  const [tema, acento, barra] = valor.split("|") as [Apariencia["tema"], Apariencia["acento"], Apariencia["barra"]];
 
   const cambiar = useCallback((parcial: Partial<Apariencia>) => {
     const nueva = { ...leerApariencia(), ...parcial };
@@ -52,5 +52,5 @@ export function useApariencia() {
     oyentes.forEach((aviso) => aviso());
   }, []);
 
-  return { tema, acento, cambiar };
+  return { tema, acento, barra, cambiar };
 }

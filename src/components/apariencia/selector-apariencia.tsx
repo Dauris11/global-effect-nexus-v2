@@ -1,11 +1,12 @@
 "use client";
 
-import { Check, Monitor, Moon, Palette, Sun } from "@/components/ui/icon";
+import { Check, Monitor, Moon, Palette, PanelLeft, Sun } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 
 import {
   ACENTOS,
+  BARRAS,
   COLORES_ACENTO,
   COLORES_MINIATURA,
   TEMAS,
@@ -21,7 +22,7 @@ import { useApariencia } from "./usar-apariencia";
  */
 export function SelectorApariencia() {
   const t = useTranslations("profile.appearance");
-  const { tema, acento, cambiar } = useApariencia();
+  const { tema, acento, barra, cambiar } = useApariencia();
 
   return (
     <div className="space-y-6">
@@ -56,6 +57,22 @@ export function SelectorApariencia() {
                 className="size-10 rounded-full"
                 style={{ background: COLORES_ACENTO[valor] }}
               />
+            </span>
+          </Opcion>
+        ))}
+      </Grupo>
+
+      <Grupo titulo={t("sidebar")}>
+        {BARRAS.map((valor) => (
+          <Opcion
+            key={valor}
+            activa={barra === valor}
+            etiqueta={t(`sidebars.${valor}`)}
+            icono={PanelLeft}
+            onElegir={() => cambiar({ barra: valor })}
+          >
+            <span aria-hidden className="flex h-20 overflow-hidden rounded-control border border-linea">
+              <Maqueta tema="claro" barraOscura={valor === "oscura"} />
             </span>
           </Opcion>
         ))}
@@ -145,15 +162,16 @@ function Miniatura({ tema }: { tema: Tema }) {
   );
 }
 
-function Maqueta({ tema }: { tema: "claro" | "oscuro" }) {
+function Maqueta({ tema, barraOscura = false }: { tema: "claro" | "oscuro"; barraOscura?: boolean }) {
   const c = COLORES_MINIATURA[tema];
+  const b = barraOscura ? COLORES_MINIATURA.oscuro : c;
 
   return (
     <span className="flex size-full" style={{ background: c.lienzo }}>
-      <span className="flex w-1/4 flex-col gap-1.5 border-r p-2" style={{ borderColor: c.trazo }}>
+      <span className="flex w-1/4 flex-col gap-1.5 border-r p-2" style={{ background: b.lienzo, borderColor: b.trazo }}>
         <span className="bg-marca-500 h-1.5 rounded-full" />
-        <span className="h-1.5 rounded-full" style={{ background: c.texto }} />
-        <span className="h-1.5 rounded-full" style={{ background: c.texto }} />
+        <span className="h-1.5 rounded-full" style={{ background: b.texto }} />
+        <span className="h-1.5 rounded-full" style={{ background: b.texto }} />
       </span>
       <span className="flex flex-1 flex-col gap-1.5 p-2">
         <span className="h-2 w-1/2 rounded-full" style={{ background: c.texto }} />

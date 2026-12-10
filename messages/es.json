@@ -3471,6 +3471,11 @@
       "formModes": {
         "normal": "Normal: todo a la vista",
         "guiado": "Guiado: un paso a la vez"
+      },
+      "sidebar": "Barra lateral",
+      "sidebars": {
+        "clara": "Clara",
+        "oscura": "Oscura"
       }
     }
   },

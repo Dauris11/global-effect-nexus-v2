@@ -10,16 +10,19 @@
 
 export const TEMAS = ["claro", "oscuro", "sistema"] as const;
 export const ACENTOS = ["azul", "negro"] as const;
+export const BARRAS = ["clara", "oscura"] as const;
 
 export type Tema = (typeof TEMAS)[number];
 export type Acento = (typeof ACENTOS)[number];
+export type Barra = (typeof BARRAS)[number];
 
-export type Apariencia = { tema: Tema; acento: Acento };
+export type Apariencia = { tema: Tema; acento: Acento; barra: Barra };
 
 export const APARIENCIA_INICIAL: Apariencia = {
   // «Sistema» sigue al aparato: de noche oscuro y de día claro, sin que nadie tenga que elegir.
   tema: "sistema",
   acento: "azul",
+  barra: "clara",
 };
 
 /**
@@ -53,6 +56,7 @@ export function leerApariencia(): Apariencia {
     return {
       tema: TEMAS.includes(crudo.tema) ? crudo.tema : APARIENCIA_INICIAL.tema,
       acento: ACENTOS.includes(crudo.acento) ? crudo.acento : APARIENCIA_INICIAL.acento,
+      barra: BARRAS.includes(crudo.barra) ? crudo.barra : APARIENCIA_INICIAL.barra,
     };
   } catch {
     // Navegación privada o almacenamiento bloqueado: se queda lo de siempre.
@@ -76,11 +80,15 @@ export function esPaginaPublica(ruta: string): boolean {
   return new RegExp(PATRON_PUBLICA).test(ruta);
 }
 
-/** Pinta la apariencia en `<html>`, donde la leen `.dark` y `data-acento`. */
-export function aplicarApariencia({ tema, acento }: Apariencia) {
+/**
+ * Pinta la apariencia en `<html>`, donde la leen `.dark`, `data-acento` y `data-barra`
+ * (`globals.css` da a la barra lateral los tokens del tema oscuro con `data-barra="oscura"`).
+ */
+export function aplicarApariencia({ tema, acento, barra }: Apariencia) {
   const raiz = document.documentElement;
   raiz.classList.toggle("dark", !esPaginaPublica(window.location.pathname) && esOscuro(tema));
   raiz.dataset.acento = acento;
+  raiz.dataset.barra = barra;
 }
 
 /**
@@ -90,4 +98,4 @@ export function aplicarApariencia({ tema, acento }: Apariencia) {
  */
 export const SCRIPT_APARIENCIA = `(function(){try{var a=JSON.parse(localStorage.getItem(${JSON.stringify(
   CLAVE_APARIENCIA,
-)})||"{}");var r=document.documentElement;var t=a.tema==="claro"||a.tema==="oscuro"?a.tema:"sistema";var p=new RegExp(${JSON.stringify(PATRON_PUBLICA)}).test(location.pathname);r.classList.toggle("dark",!p&&(t==="oscuro"||(t==="sistema"&&matchMedia("(prefers-color-scheme: dark)").matches)));r.dataset.acento=a.acento==="negro"?"negro":"azul"}catch(e){}})()`;
+)})||"{}");var r=document.documentElement;var t=a.tema==="claro"||a.tema==="oscuro"?a.tema:"sistema";var p=new RegExp(${JSON.stringify(PATRON_PUBLICA)}).test(location.pathname);r.classList.toggle("dark",!p&&(t==="oscuro"||(t==="sistema"&&matchMedia("(prefers-color-scheme: dark)").matches)));r.dataset.acento=a.acento==="negro"?"negro":"azul";r.dataset.barra=a.barra==="oscura"?"oscura":"clara"}catch(e){}})()`;

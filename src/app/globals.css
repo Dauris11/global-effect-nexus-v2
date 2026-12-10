@@ -16,7 +16,9 @@
  * la marca.
  */
 
-@custom-variant dark (&:is(.dark *));
+/* La barra lateral oscura (Mi perfil › Apariencia) vive dentro del tema claro: para ella valen
+   los mismos tokens y variantes `dark:` que para la página oscura. */
+@custom-variant dark (&:is(.dark *, html[data-barra="oscura"]:not(.dark) [data-barra-lateral], html[data-barra="oscura"]:not(.dark) [data-barra-lateral] *));
 
 /*
  * LENGUAJE "APP WEB" (oct 2026, docs/09-sistema-visual.md).
@@ -177,7 +179,58 @@
   --shadow-overlay: 0 12px 32px rgb(16 24 40 / 0.14);
 }
 
-.dark {
+/*
+ * Barra lateral oscura con la página clara: los alias de `:root` se resuelven donde se declaran,
+ * así que dentro de la barra se repiten para que tomen los `--ink`, `--line`… oscuros de abajo.
+ */
+html[data-barra="oscura"]:not(.dark) [data-barra-lateral] {
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand-600);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--neutral-bg);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--neutral-bg);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--brand-500);
+  --tinta: var(--ink);
+  --tinta-2: var(--ink-2);
+  --tinta-3: var(--ink-3);
+  --linea: var(--line);
+  --linea-fuerte: var(--line-strong);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand-600);
+  --sidebar-accent: var(--brand-50);
+  --sidebar-accent-foreground: var(--brand-800);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--brand-500);
+  --btn-primary-bg: var(--brand-600);
+  --btn-primary-hover: var(--brand-700);
+  --btn-secondary-bg: var(--surface);
+  --btn-secondary-bd: var(--line-strong);
+  --btn-secondary-fg: var(--tinta);
+  --btn-secondary-hover: var(--surface-2);
+  --btn-ghost-fg: var(--brand-700);
+  --btn-ghost-hover: var(--brand-50);
+  --btn-danger-bg: var(--surface);
+  --btn-danger-fg: var(--danger);
+  --btn-danger-bd: var(--danger);
+  --btn-danger-hover: var(--danger-bg);
+  --btn-danger-solid-bg: var(--danger);
+  --btn-halo: var(--brand-200);
+}
+
+.dark,
+html[data-barra="oscura"]:not(.dark) [data-barra-lateral] {
   color-scheme: dark;
 
   /* Superficies: fondo 950 → barra superior y tarjetas 925 → hover, cabeceras, popover y modal 900. */
@@ -289,10 +342,12 @@
 .logo-oscuro {
   display: none;
 }
-.dark .logo-claro {
+.dark .logo-claro,
+html[data-barra="oscura"]:not(.dark) [data-barra-lateral] .logo-claro {
   display: none;
 }
-.dark .logo-oscuro {
+.dark .logo-oscuro,
+html[data-barra="oscura"]:not(.dark) [data-barra-lateral] .logo-oscuro {
   display: block;
 }
 
@@ -843,6 +898,20 @@ html:not(.dark)[data-acento="negro"] {
   --color-marca-800: #0b0d0f;
   --color-marca-900: #000000;
   --primary: #171a1d;
+}
+
+/* Con la barra oscura, el acento negro no se vería sobre ella: ahí vuelve la marca. */
+html:not(.dark)[data-acento="negro"][data-barra="oscura"] [data-barra-lateral] {
+  --color-marca-50: var(--brand-50);
+  --color-marca-100: var(--brand-100);
+  --color-marca-200: var(--brand-200);
+  --color-marca-300: var(--brand-300);
+  --color-marca-400: var(--brand-400);
+  --color-marca-500: var(--brand-500);
+  --color-marca-600: var(--brand-600);
+  --color-marca-700: var(--brand-700);
+  --color-marca-800: var(--brand-800);
+  --color-marca-900: var(--brand-900);
 }
 
 .animate-fade-in-up {
