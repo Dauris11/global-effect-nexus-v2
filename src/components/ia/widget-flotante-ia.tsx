@@ -27,7 +27,8 @@ import {
   type MensajeLocal,
   type PasoVisible,
 } from "@/components/ia/mensaje-ia";
-import { BotonMicrofono, InterruptorModoVoz, type TextosVoz } from "@/components/ia/controles-voz";
+import { BotonMicrofono, type TextosVoz } from "@/components/ia/controles-voz";
+import { BotonConversar, PanelConversacion, type FaseConversacion, type TextosConversacion } from "@/components/ia/panel-conversacion";
 import { useDictado, useHabla, useModoVoz } from "@/components/ia/use-voz";
 import { MedidorConsumo, type ConsumoVisible } from "@/components/ia/medidor-consumo";
 import type { TarjetaAccion } from "@/components/ia/tarjeta-accion";
@@ -161,11 +162,34 @@ export function WidgetFlotanteIA({
     permiso: tv("permission"),
     sinVoz: tv("noSpeech"),
   };
+  const textosConversacion: TextosConversacion = {
+    conversar: tv("conversacion.conversar"),
+    terminar: tv("conversacion.terminar"),
+    escuchando: tv("conversacion.escuchando"),
+    pensando: tv("conversacion.pensando"),
+    hablando: tv("conversacion.hablando"),
+    espera: tv("conversacion.espera"),
+    hablar: tv("conversacion.hablar"),
+    cortar: tv("conversacion.cortar"),
+  };
   const habla = useHabla(usuario.idioma);
   const [modoVoz, setModoVoz] = useModoVoz();
   // Las funciones del dictado se crean antes que `handleEnviar`: se llega a ella
   // por una referencia que se actualiza en cada render.
   const modoVozRef = useRef(modoVoz);
+  /**
+   * La lectura en curso es la respuesta de un turno de conversación: al terminar,
+   * el micrófono se abre solo (manos libres). Si la persona la corta, no se reabre.
+   */
+  const turnoDeVoz = useRef(false);
+  const responderEnVoz = (texto: string) => {
+    turnoDeVoz.current = true;
+    habla.hablar(texto);
+  };
+  const pararVoz = () => {
+    turnoDeVoz.current = false;
+    habla.parar();
+  };
   const enviarRef = useRef<(texto: string) => void>(() => { });
   const dictado = useDictado({
     idioma: usuario.idioma,
@@ -244,7 +268,7 @@ export function WidgetFlotanteIA({
       dictado.detener();
     } else {
       // Se calla la lectura en curso: si no, el micrófono oiría a Elly.
-      habla.parar();
+      pararVoz();
       dictado.iniciar();
     }
   };
@@ -258,7 +282,7 @@ export function WidgetFlotanteIA({
     const archivoAEnviar = adjunto;
 
     if (dictado.escuchando) dictado.detener();
-    habla.parar();
+    pararVoz();
 
     setErrorAlerta(null);
     setTextoEntrada("");
@@ -298,7 +322,7 @@ export function WidgetFlotanteIA({
         if (res.ok && res.mensaje) {
           setMensajes((prev) => [...prev, res.mensaje!]);
           // En conversación por voz, «llévame a…» también se contesta hablando.
-          if (modoVozRef.current && res.mensaje.contenido.trim()) habla.hablar(res.mensaje.contenido);
+          if (modoVozRef.current && res.mensaje.contenido.trim()) responderEnVoz(res.mensaje.contenido);
           if (res.conversacionId) {
             setConversacionId(res.conversacionId);
             void listarConversacionesWidget().then(setConversaciones).catch(() => { });
@@ -353,7 +377,7 @@ export function WidgetFlotanteIA({
 
           if (res.ok && res.mensaje) {
             setMensajes((prev) => [...prev, res.mensaje!]);
-            if (modoVozRef.current && res.mensaje.contenido.trim()) habla.hablar(res.mensaje.contenido);
+            if (modoVozRef.current && res.mensaje.contenido.trim()) responderEnVoz(res.mensaje.contenido);
             if (res.conversacionId) {
               setConversacionId(res.conversacionId);
               void listarConversacionesWidget().then(setConversaciones).catch(() => { });
@@ -426,7 +450,7 @@ export function WidgetFlotanteIA({
       }
 
       // Conversación por voz: la respuesta se lee al terminar de llegar.
-      if (modoVozRef.current && texto.trim()) habla.hablar(texto);
+      if (modoVozRef.current && texto.trim()) responderEnVoz(texto);
 
       if (texto.trim() || tarjetas.length > 0 || pasos.length > 0) {
         setMensajes((prev) => [
@@ -449,6 +473,19 @@ export function WidgetFlotanteIA({
     }
   };
 
+  // Manos libres: cuando Elly termina de leer su respuesta, vuelve a escuchar.
+  const leia = useRef(false);
+
+  useEffect(() => {
+    const termino = leia.current && !habla.hablando;
+
+    leia.current = habla.hablando;
+    if (!termino || !turnoDeVoz.current) return;
+
+    turnoDeVoz.current = false;
+    if (modoVoz && abierto && dictado.soporta && !dictado.escuchando && !enviando) dictado.iniciar();
+  }, [habla.hablando, modoVoz, abierto, dictado, enviando]);
+
   useEffect(() => {
     modoVozRef.current = modoVoz;
     enviarRef.current = (texto) => void handleEnviar(undefined, texto);
@@ -456,7 +493,7 @@ export function WidgetFlotanteIA({
 
   const handleNuevoChat = () => {
     if (enviando) return;
-    habla.parar();
+    pararVoz();
     setErrorAlerta(null);
     setConversacionId(null);
     setMensajes([]);
@@ -580,6 +617,34 @@ export function WidgetFlotanteIA({
 
   const etiquetaRol = tRoles(usuario.rol);
   const enModoAccion = modo === "acciones" && puedeAccionar;
+
+  /** Abre la conversación por voz y empieza a escuchar de una vez. */
+  const iniciarConversacion = () => {
+    setModoVoz(true);
+    pararVoz();
+    if (dictado.soporta && !dictado.escuchando) dictado.iniciar();
+  };
+  const terminarConversacion = () => {
+    setModoVoz(false);
+    pararVoz();
+    if (dictado.escuchando) dictado.detener();
+  };
+  /** El botón grande del panel: corta a Elly o el dictado, o empieza a escuchar. */
+  const hablarEnConversacion = () => {
+    if (habla.hablando) pararVoz();
+    else if (dictado.escuchando) dictado.detener();
+    else {
+      pararVoz();
+      dictado.iniciar();
+    }
+  };
+  const faseConversacion: FaseConversacion = dictado.escuchando
+    ? "escuchando"
+    : enviando
+      ? "pensando"
+      : habla.hablando
+        ? "hablando"
+        : "espera";
 
   // Un solo estado para el orbe: lo que el agente hace AHORA. Se muestra cuando
   // está en modo Acciones, y anuncia el progreso en vivo (aria-live).
@@ -886,7 +951,7 @@ export function WidgetFlotanteIA({
                     key={m.id}
                     mensaje={m}
                     alNavegar={ejecutarNavegacion}
-                    voz={habla.soporta ? { hablando: habla.hablando, leer: () => (habla.hablando ? habla.parar() : habla.hablar(m.contenido)), textos: textosVoz } : undefined}
+                    voz={habla.soporta ? { hablando: habla.hablando, leer: () => (habla.hablando ? pararVoz() : habla.hablar(m.contenido)), textos: textosVoz } : undefined}
                   />
                 ))
               )}
@@ -967,6 +1032,15 @@ export function WidgetFlotanteIA({
                   </Button>
                 </div>
               )}
+              {modoVoz && habla.soporta && (
+                <PanelConversacion
+                  fase={faseConversacion}
+                  estadoPensando={enviando ? estadoEnVivo(enVivo) : undefined}
+                  alHablar={hablarEnConversacion}
+                  alTerminar={terminarConversacion}
+                  textos={textosConversacion}
+                />
+              )}
               <div className="border-linea-fuerte bg-card focus-within:border-marca-500 focus-within:ring-marca-100 rounded-card border px-2.5 pt-2 pb-1.5 shadow-card transition-colors focus-within:ring-[3px]">
                 <label htmlFor={campoId} className="sr-only">
                   {modo === "acciones" ? t("placeholderAcciones") : t("placeholderConsultas")}
@@ -997,7 +1071,13 @@ export function WidgetFlotanteIA({
                       textos={textosVoz}
                     />
 
-                    {habla.soporta && <InterruptorModoVoz activo={modoVoz} alCambiar={setModoVoz} textos={textosVoz} />}
+                    {habla.soporta && (
+                      <BotonConversar
+                        activo={modoVoz}
+                        alPulsar={modoVoz ? terminarConversacion : iniciarConversacion}
+                        textos={textosConversacion}
+                      />
+                    )}
 
                     {!esEstudiante && (
                       <>

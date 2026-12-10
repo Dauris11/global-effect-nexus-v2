@@ -9071,7 +9071,17 @@
     "listening": "Listening…",
     "speaking": "Speaking…",
     "permission": "Allow the microphone in your browser to dictate.",
-    "noSpeech": "I did not hear you. Please try again."
+    "noSpeech": "I did not hear you. Please try again.",
+    "conversacion": {
+      "conversar": "Talk",
+      "terminar": "End conversation",
+      "escuchando": "Listening…",
+      "pensando": "Thinking…",
+      "hablando": "Elly is speaking…",
+      "espera": "Tap the mic to talk",
+      "hablar": "Talk",
+      "cortar": "Stop"
+    }
   },
   "widgetIA": {
     "botonFlotante": "Open AI assistant",
