@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { elegirVoz, idiomaDeVoz, limpiarParaVoz, pronunciarParaVoz, trocearParaVoz } from "../src/lib/voz.ts";
+import { elegirVoz, idiomaDeVoz, limpiarParaVoz, primerTrozoCorto, pronunciarParaVoz, trocearParaVoz } from "../src/lib/voz.ts";
 
 test("limpiarParaVoz quita el formato que no se debe pronunciar", () => {
   const t = limpiarParaVoz("## Resumen\n- **Nota:** 85 sobre 100 ✅\n1. Revisa `tu perfil` en https://x.org/a y [aquí](https://y.org)\nVe a /configuracion/conocimiento ahora.");
@@ -72,4 +72,13 @@ test("pronunciarParaVoz es idempotente", () => {
   assert.equal(pronunciarParaVoz(una, "es"), una);
   const en = pronunciarParaVoz("Global Effect 360", "en");
   assert.equal(pronunciarParaVoz(en, "en"), en);
+});
+
+test("primerTrozoCorto deja corto solo el primero y no pierde texto", () => {
+  const largo = "Buenos días, hoy tienes tres pendientes en el portal, dos solicitudes por aprobar y una clase de Global Effect 360 a las cuatro de la tarde. Luego revisa tus mensajes.";
+  const trozos = primerTrozoCorto(trocearParaVoz(largo));
+
+  assert.ok(trozos[0].length <= 80, trozos[0]);
+  assert.equal(trozos.join(" ").replace(/\s+/g, " "), largo.replace(/,\s*/g, (m) => m).replace(/\s+/g, " ").replace(/, /g, ", "));
+  assert.deepEqual(primerTrozoCorto(["Hola."]), ["Hola."]);
 });

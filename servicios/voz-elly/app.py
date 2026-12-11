@@ -33,7 +33,7 @@ TEXTO_REFERENCIA = (
 )
 
 # Igual que VENTANA_ENCENDIDA_VOZ_S en src/lib/voz.ts: el medidor del portal estima el costo con ella.
-VENTANA_ENCENDIDA_S = 120
+VENTANA_ENCENDIDA_S = 600
 MAXIMO_CARACTERES = 400
 
 imagen = (
@@ -57,11 +57,15 @@ app = modal.App("voz-elly", image=imagen)
     timeout=120,
     # El arranque en frío (cargar VoxCPM2 en la GPU) pasa de los 120 s por defecto de Modal.
     startup_timeout=600,
+    # Foto de la memoria (también la de la GPU) tras cargar el modelo: los arranques siguientes
+    # la restauran en vez de cargar VoxCPM2 desde cero (~75 s → unos segundos).
+    enable_memory_snapshot=True,
+    experimental_options={"enable_gpu_snapshot": True},
     max_containers=1,  # Un solo contenedor: el gasto no se multiplica con picos.
     secrets=[modal.Secret.from_name("voz-elly")],
 )
 class VozElly:
-    @modal.enter()
+    @modal.enter(snap=True)
     def cargar(self):
         import inspect
 
@@ -74,6 +78,12 @@ class VozElly:
             opciones["optimize"] = False
         self.modelo = VoxCPM.from_pretrained("openbmb/VoxCPM2", **opciones)
         self.frecuencia = self.modelo.tts_model.sample_rate
+
+    @modal.enter(snap=False)
+    def calentar(self):
+        # Tras restaurar la foto, la primera síntesis es lenta (~25 s: la GPU prepara sus núcleos).
+        # Se hace aquí, antes de aceptar peticiones, para que la primera lectura real sea rápida.
+        self.sintetizar("Hola.", 1.8)
 
     def sintetizar(self, texto: str, guia: float) -> bytes:
         import soundfile as sf

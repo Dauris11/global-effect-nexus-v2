@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { elegirVoz, idiomaDeVoz, limpiarParaVoz, pronunciarParaVoz, trocearParaVoz } from "@/lib/voz";
+import { elegirVoz, idiomaDeVoz, limpiarParaVoz, primerTrozoCorto, pronunciarParaVoz, trocearParaVoz } from "@/lib/voz";
 
 /**
  * Voz de Elly AI en el navegador: dictar (voz → texto) y hablar (texto → voz).
@@ -167,6 +167,45 @@ function silencio(): string {
   return URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
 }
 
+/** La voz propia no llegó a tiempo: esa lectura sigue con la del navegador. */
+class VozLenta extends Error {}
+
+/**
+ * Cuánto se espera la voz propia si el servidor puede estar apagado (en caliente un trozo tarda 3–6 s). Encender la GPU tarda
+ * ~40 s: nadie espera eso callado, así que la lectura sigue con la voz del navegador y el
+ * servidor termina de arrancar para las siguientes.
+ */
+const ESPERA_EN_FRIO_MS = 6_000;
+/** Tras una lectura propia, el servidor sigue encendido ~10 min (`VENTANA_ENCENDIDA_VOZ_S`). */
+const CALIENTE_MS = 9 * 60_000;
+
+// Entre páginas y pestañas: si Elly habló hace poco en cualquiera, el servidor sigue encendido.
+const CLAVE_ULTIMA_VOZ = "elly.ultimaVoz";
+
+function leerUltimaVoz(): number {
+  try {
+    return Number(window.localStorage.getItem(CLAVE_ULTIMA_VOZ)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function guardarUltimaVoz(cuando: number) {
+  try {
+    window.localStorage.setItem(CLAVE_ULTIMA_VOZ, String(cuando));
+  } catch {
+    /* sin almacenamiento: solo se recuerda en esta página */
+  }
+}
+
+/** Enciende el servidor de voz sin esperar respuesta, como mucho cada 4 minutos. */
+function avisarServidor(ultimo: { current: number }) {
+  if (Date.now() - ultimo.current < 240_000) return;
+
+  ultimo.current = Date.now();
+  void fetch("/api/ia/voz", { method: "PUT" }).catch(() => {});
+}
+
 async function pedirAudio(texto: string, senal: AbortSignal): Promise<string> {
   const respuesta = await fetch("/api/ia/voz", {
     method: "POST",
@@ -194,6 +233,9 @@ export function useHabla(idioma: "es" | "en") {
   /** `null` mientras no se sabe si hay voz propia; `false` deja de pedirla. */
   const vozPropia = useRef<boolean | null>(null);
   const ultimoDespertar = useRef(0);
+  /** Cuándo sonó la última lectura con voz propia: si fue hace poco, el servidor sigue encendido. */
+  const ultimaVozPropia = useRef(0);
+  const sintesisDespierta = useRef(false);
   /** Cada lectura tiene su turno: una lectura cortada no sigue sonando por detrás. */
   const turno = useRef(0);
   const pedidos = useRef<AbortController[]>([]);
@@ -224,6 +266,15 @@ export function useHabla(idioma: "es" | "en") {
     setSoporta(tieneSintesis || typeof window.Audio === "function");
 
     const despertar = () => {
+      // iPhone: la voz del navegador solo habla sola si ya habló una vez dentro de un toque.
+      if (tieneSintesis && !sintesisDespierta.current) {
+        sintesisDespierta.current = true;
+        const muda = new SpeechSynthesisUtterance(" ");
+
+        muda.volume = 0;
+        window.speechSynthesis.speak(muda);
+      }
+
       const a = audio.current;
 
       if (!a || despierto.current) return;
@@ -334,7 +385,7 @@ export function useHabla(idioma: "es" | "en") {
       // Pedir otra lectura corta la anterior: no se apilan.
       cortar();
 
-      const trozos = trocearParaVoz(pronunciarParaVoz(limpiarParaVoz(texto), idioma));
+      const trozos = primerTrozoCorto(trocearParaVoz(pronunciarParaVoz(limpiarParaVoz(texto), idioma)));
       const mio = turno.current;
 
       if (trozos.length === 0) {
@@ -366,6 +417,31 @@ export function useHabla(idioma: "es" | "en") {
       void (async () => {
         // El siguiente trozo se pide mientras suena el actual: sin silencios entre frases.
         let siguiente = pedir(0);
+        const caliente = Date.now() - Math.max(ultimaVozPropia.current, leerUltimaVoz()) < CALIENTE_MS;
+
+        if (!caliente) {
+          avisarServidor(ultimoDespertar);
+          const primero = siguiente;
+          const controlPrimero = pedidos.current[pedidos.current.length - 1];
+
+          siguiente = Promise.race([
+            primero,
+            new Promise<string>((_, rechazar) => window.setTimeout(() => rechazar(new VozLenta()), ESPERA_EN_FRIO_MS)),
+          ]);
+          // Si llega tarde, su audio sobra (esta lectura ya va con la voz del navegador), pero dice
+          // que el servidor ya está encendido: la próxima lectura será con la voz de Elly.
+          void primero
+            .then((tarde) => {
+              ultimaVozPropia.current = Date.now();
+              guardarUltimaVoz(ultimaVozPropia.current);
+              URL.revokeObjectURL(tarde);
+            })
+            .catch(() => {});
+          // Que el respaldo no la cancele: sigue en segundo plano y de paso enciende el servidor.
+          void siguiente.catch((e: unknown) => {
+            if (e instanceof VozLenta) pedidos.current = pedidos.current.filter((c) => c !== controlPrimero);
+          });
+        }
 
         for (let i = 0; i < trozos.length; i++) {
           let url: string;
@@ -389,6 +465,8 @@ export function useHabla(idioma: "es" | "en") {
           }
 
           vozPropia.current = true;
+          ultimaVozPropia.current = Date.now();
+          guardarUltimaVoz(ultimaVozPropia.current);
           if (i + 1 < trozos.length) siguiente = pedir(i + 1);
 
           try {
@@ -419,10 +497,7 @@ export function useHabla(idioma: "es" | "en") {
    * cada 4 minutos: el servidor se apaga tras unos minutos sin uso.
    */
   const despertar = useCallback(() => {
-    if (vozPropia.current === false || Date.now() - ultimoDespertar.current < 240_000) return;
-
-    ultimoDespertar.current = Date.now();
-    void fetch("/api/ia/voz", { method: "PUT" }).catch(() => {});
+    if (vozPropia.current !== false) avisarServidor(ultimoDespertar);
   }, []);
 
   return { soporta, hablando, hablar, parar, despertar };

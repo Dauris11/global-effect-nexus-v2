@@ -81,6 +81,21 @@ export function trocearParaVoz(texto: string, maximo = 180): string[] {
 }
 
 /**
+ * El primer trozo, corto: es lo único que se espera antes de oír a Elly (un trozo de
+ * 180 caracteres tarda ~6 s en generarse y uno de una frase breve, ~2 s). Los demás se
+ * generan mientras suena el anterior, así que pueden ser largos.
+ */
+export function primerTrozoCorto(trozos: string[], maximo = 80): string[] {
+  const [primero, ...resto] = trozos;
+
+  if (!primero || primero.length <= maximo) return trozos;
+
+  const [corto, ...sobra] = trocearParaVoz(primero, maximo);
+
+  return [corto, sobra.join(" "), ...resto].filter(Boolean);
+}
+
+/**
  * Lo que un sintetizador pronuncia mal, reescrito como se dice. «Elly» en español
  * salía «Elito» (se lee como palabra española); «360» en inglés salía «three
  * sixth». Solo palabras sueltas y sin tocar el resto: es idempotente.
@@ -103,7 +118,7 @@ export const GUIA_VOZ_ELLY: Record<"es" | "en", number> = { es: 1.6, en: 1.8 };
  * (`scaledown_window` en `servicios/voz-elly/app.py`: cambiarlos juntos). Modal cobra
  * ese tiempo; el medidor lo usa para estimar el costo de cada lectura.
  */
-export const VENTANA_ENCENDIDA_VOZ_S = 120;
+export const VENTANA_ENCENDIDA_VOZ_S = 600;
 
 /**
  * Lo más largo que el servidor acepta por petición. `trocearParaVoz` corta a 180;
