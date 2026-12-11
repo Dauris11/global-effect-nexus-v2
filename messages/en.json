@@ -4334,7 +4334,10 @@
       "habitudes": "Habitudes",
       "equipo": "Team",
       "ia": "AI usage",
-      "actividad": "Activity"
+      "actividad": "Activity",
+      "transporte": "Transport",
+      "becas": "Intake and exits",
+      "clasesServicios": "Classes and service"
     },
     "intro": {
       "estudiantes": "How many scholars there are, where they study and how they are doing with the monthly service.",
@@ -4343,7 +4346,10 @@
       "patrocinadores": "How many sponsors support scholars and how many the Foundation funds alone.",
       "operaciones": "How the team's projects and tasks are going.",
       "equipo": "Who has an account, who has ever signed in and how roles are distributed.",
-      "ia": "How much Elly AI is used this month, by whom and for what."
+      "ia": "How much Elly AI is used this month, by whom and for what.",
+      "transporte": "How many use the bus and fare money, which trips are fullest and on which days, to decide schedules, routes and budget.",
+      "becas": "Who joined the scholarship, who was suspended, who graduated and who left in the period.",
+      "clasesServicios": "Per student: university courses, Global Effect 360 classes with attendance, and monthly service."
     },
     "students": {
       "onProbation": "On academic probation",
@@ -4357,7 +4363,104 @@
       "scholars": "Scholars",
       "chartTitle": "How many scholars does each sponsor support?"
     },
-    "updatedAt": "Figures as of {hora}"
+    "updatedAt": "Figures as of {hora}",
+    "periodo": {
+      "label": "Period",
+      "dia": "Day",
+      "semana": "Week",
+      "mes": "Month",
+      "anio": "Year",
+      "anterior": "Previous period",
+      "siguiente": "Next period",
+      "fecha": "Period date",
+      "rango": "From {desde} to {hasta}"
+    },
+    "transporte": {
+      "aviso": "“Riders” are the people signed up for each trip (that day's regulars plus one-off riders). Regulars' boarding isn't checked, so this isn't a count of who actually boarded.",
+      "guagua": "Bus",
+      "pasaje": "Fare money",
+      "viajes": "Trips run",
+      "pasajeros": "Riders",
+      "estudiantes": "Distinct students",
+      "promedio": "Average per trip",
+      "maximo": "Fullest trip",
+      "entregas": "Fares handed out",
+      "estudiantesPasaje": "Students with fare money",
+      "monto": "Amount handed out",
+      "tendencia": "Use in the period",
+      "masLlenos": "Fullest trips",
+      "porHorario": "By schedule",
+      "porDia": "By weekday",
+      "porParada": "Busiest stops",
+      "porLugar": "Fare money by destination",
+      "quienes": "Who uses transport the most",
+      "fecha": "Date",
+      "horario": "Schedule",
+      "ruta": "Route",
+      "estado": "Status",
+      "estudiante": "Student",
+      "dia": "Day",
+      "parada": "Stop",
+      "lugar": "Destination",
+      "sinLugar": "Other destination",
+      "vacio": "No transport use in this period.",
+      "dias": {
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat",
+        "7": "Sun"
+      },
+      "estados": {
+        "programado": "Scheduled",
+        "en_curso": "In progress",
+        "completado": "Completed",
+        "averiado": "Broken down"
+      },
+      "viajesGuagua": "Bus trips"
+    },
+    "becas": {
+      "ingresos": "Joined the scholarship",
+      "suspendidos": "Suspended",
+      "graduados": "Graduated",
+      "salidas": "Left",
+      "reactivados": "Reinstated",
+      "tendencia": "Changes in the period",
+      "lista": "Change details",
+      "hoy": "Scholars today by status",
+      "aviso": "Intake comes from each record's entry date. Suspensions, graduations and exits come from the stage history: anything before that history has no date.",
+      "fecha": "Date",
+      "estudiante": "Student",
+      "movimiento": "Change",
+      "motivo": "Reason",
+      "vacio": "No scholarship changes in this period.",
+      "tipos": {
+        "ingreso": "Intake",
+        "suspendido": "Suspension",
+        "graduado": "Graduation",
+        "salida": "Exit",
+        "reactivado": "Reinstatement"
+      },
+      "estado": "Status",
+      "total": "Total"
+    },
+    "clasesServicios": {
+      "estudiante": "Student",
+      "estado": "Status",
+      "materias": "Courses (university)",
+      "clases360": "360 classes",
+      "asistencia": "360 attendance",
+      "servicio": "Service (months done)",
+      "reuniones": "Meetings",
+      "sinDato": "—",
+      "conServicio": "{n} of {total}",
+      "vacio": "No students with classes or service in this period.",
+      "promedioAsistencia": "Average 360 attendance",
+      "cumplenServicio": "Doing their service",
+      "conMaterias": "With courses enrolled"
+    }
   },
   "aiChat": {
     "eyebrow": "Internal assistant",

@@ -1,5 +1,3 @@
-import "server-only";
-
 import { leerDocumento, MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
 import {
   CAMPOS_NUMERO_PAPEL,

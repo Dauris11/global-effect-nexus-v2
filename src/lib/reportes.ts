@@ -1,6 +1,8 @@
 import {
   Activity,
+  BookOpenCheck,
   Bot,
+  Bus,
   ClipboardList,
   FolderKanban,
   GraduationCap,
@@ -8,6 +10,7 @@ import {
   LayoutDashboard,
   Library,
   Sparkles,
+  UserRoundPlus,
   UsersRound,
   Wallet,
   type LucideIcon,
@@ -26,10 +29,13 @@ export type ClaveReporte =
   | "resumen"
   | "estudiantes"
   | "costos"
+  | "becas"
+  | "clasesServicios"
   | "academico"
   | "g360"
   | "patrocinadores"
   | "operaciones"
+  | "transporte"
   | "habitudes"
   | "equipo"
   | "ia"
@@ -51,10 +57,14 @@ export const SECCIONES_REPORTES: readonly SeccionReporte[] = [
   { clave: "estudiantes", href: "/reportes/estudiantes", icono: GraduationCap, acceso: { permiso: "expedientes.leer" } },
   // Conserva su URL: Contabilidad › Reportes enlaza aquí (`reportesConta`).
   { clave: "costos", href: "/reportes/costo-por-estudiante", icono: Wallet, acceso: { permiso: "expedientes.costos.leer" }, padre: "estudiantes" },
+  { clave: "becas", href: "/reportes/becas", icono: UserRoundPlus, acceso: { permiso: "expedientes.leer" }, padre: "estudiantes" },
+  { clave: "clasesServicios", href: "/reportes/clases-y-servicios", icono: BookOpenCheck, acceso: { permiso: "expedientes.leer" }, padre: "estudiantes" },
   { clave: "academico", href: "/reportes/academico", icono: Library, acceso: { permiso: "academico.leer" } },
   { clave: "g360", href: "/reportes/global-effect-360", icono: ClipboardList, acceso: { permiso: "academico.leer" } },
   { clave: "patrocinadores", href: "/reportes/patrocinadores", icono: HandCoins, acceso: { permiso: "patrocinadores.leer" } },
   { clave: "operaciones", href: "/reportes/operaciones", icono: FolderKanban, acceso: { permiso: "operaciones.leer" } },
+  // Guagua y pasaje: quien gestiona el transporte. El monto del pasaje es dinero de la Fundación.
+  { clave: "transporte", href: "/reportes/transporte", icono: Bus, acceso: { permiso: "transporte.gestionar" } },
   { clave: "habitudes", href: "/reportes/habitudes", icono: Sparkles, acceso: { permiso: "habitudes.supervisar" } },
   { clave: "equipo", href: "/reportes/equipo", icono: UsersRound, acceso: { permiso: "usuarios.administrar" } },
   { clave: "ia", href: "/reportes/uso-de-ia", icono: Bot, acceso: { rolTotal: true } },

@@ -4334,7 +4334,10 @@
       "habitudes": "Habitudes",
       "equipo": "Equipo",
       "ia": "Uso de IA",
-      "actividad": "Actividad"
+      "actividad": "Actividad",
+      "transporte": "Transporte",
+      "becas": "Ingresos y salidas",
+      "clasesServicios": "Clases y servicios"
     },
     "intro": {
       "estudiantes": "Cuántos becados hay, dónde estudian y cómo van con el servicio mensual.",
@@ -4343,7 +4346,10 @@
       "patrocinadores": "Cuántos patrocinadores acompañan a los becados y a cuántos beca la Fundación sola.",
       "operaciones": "Cómo van los proyectos y las tareas del equipo.",
       "equipo": "Quién tiene cuenta, quién entró alguna vez y cómo se reparten los roles.",
-      "ia": "Cuánto se usa Elly AI este mes, quién la usa y para qué."
+      "ia": "Cuánto se usa Elly AI este mes, quién la usa y para qué.",
+      "transporte": "Cuántos usan la guagua y el pasaje, qué viajes van más llenos y en qué días, para decidir horarios, rutas y presupuesto.",
+      "becas": "Quién entró a la beca, quién fue suspendido, quién se graduó y quién salió en el período.",
+      "clasesServicios": "Por estudiante: materias de la universidad, clases de Global Effect 360 con su asistencia y el servicio mensual."
     },
     "students": {
       "onProbation": "En prueba académica",
@@ -4357,7 +4363,104 @@
       "scholars": "Becados",
       "chartTitle": "¿A cuántos becados acompaña cada patrocinador?"
     },
-    "updatedAt": "Cifras de las {hora}"
+    "updatedAt": "Cifras de las {hora}",
+    "periodo": {
+      "label": "Período",
+      "dia": "Día",
+      "semana": "Semana",
+      "mes": "Mes",
+      "anio": "Año",
+      "anterior": "Período anterior",
+      "siguiente": "Período siguiente",
+      "fecha": "Fecha del período",
+      "rango": "Del {desde} al {hasta}"
+    },
+    "transporte": {
+      "aviso": "«Pasajeros» son los inscritos en cada viaje (recurrentes de ese día y puntuales). A los recurrentes no se les marca la subida, así que no es el conteo de quienes subieron.",
+      "guagua": "Guagua",
+      "pasaje": "Pasaje",
+      "viajes": "Viajes realizados",
+      "pasajeros": "Pasajeros",
+      "estudiantes": "Estudiantes distintos",
+      "promedio": "Promedio por viaje",
+      "maximo": "El viaje más lleno",
+      "entregas": "Pasajes entregados",
+      "estudiantesPasaje": "Estudiantes con pasaje",
+      "monto": "Monto entregado",
+      "tendencia": "Uso en el período",
+      "masLlenos": "Viajes con más gente",
+      "porHorario": "Por horario",
+      "porDia": "Por día de la semana",
+      "porParada": "Paradas donde más suben",
+      "porLugar": "Pasaje por destino",
+      "quienes": "Quiénes más usan el transporte",
+      "fecha": "Fecha",
+      "horario": "Horario",
+      "ruta": "Ruta",
+      "estado": "Estado",
+      "estudiante": "Estudiante",
+      "dia": "Día",
+      "parada": "Parada",
+      "lugar": "Destino",
+      "sinLugar": "Otro destino",
+      "vacio": "Sin uso de transporte en este período.",
+      "dias": {
+        "1": "Lun",
+        "2": "Mar",
+        "3": "Mié",
+        "4": "Jue",
+        "5": "Vie",
+        "6": "Sáb",
+        "7": "Dom"
+      },
+      "estados": {
+        "programado": "Programado",
+        "en_curso": "En curso",
+        "completado": "Completado",
+        "averiado": "Averiado"
+      },
+      "viajesGuagua": "Viajes en guagua"
+    },
+    "becas": {
+      "ingresos": "Ingresaron a la beca",
+      "suspendidos": "Suspendidos",
+      "graduados": "Graduados",
+      "salidas": "Salieron",
+      "reactivados": "Reactivados",
+      "tendencia": "Movimientos en el período",
+      "lista": "Detalle de movimientos",
+      "hoy": "Becados hoy por estado",
+      "aviso": "Los ingresos salen de la fecha de ingreso de cada expediente. Suspensiones, graduaciones y salidas salen del historial de etapas: lo anterior a ese historial no tiene fecha.",
+      "fecha": "Fecha",
+      "estudiante": "Estudiante",
+      "movimiento": "Movimiento",
+      "motivo": "Motivo",
+      "vacio": "Sin movimientos de beca en este período.",
+      "tipos": {
+        "ingreso": "Ingreso",
+        "suspendido": "Suspensión",
+        "graduado": "Graduación",
+        "salida": "Salida",
+        "reactivado": "Reactivación"
+      },
+      "estado": "Estado",
+      "total": "Total"
+    },
+    "clasesServicios": {
+      "estudiante": "Estudiante",
+      "estado": "Estado",
+      "materias": "Materias (universidad)",
+      "clases360": "Clases 360",
+      "asistencia": "Asistencia 360",
+      "servicio": "Servicio (meses cumplidos)",
+      "reuniones": "Reuniones",
+      "sinDato": "—",
+      "conServicio": "{n} de {total}",
+      "vacio": "Ningún estudiante con clases o servicio en este período.",
+      "promedioAsistencia": "Asistencia promedio a 360",
+      "cumplenServicio": "Cumplen el servicio",
+      "conMaterias": "Con materias inscritas"
+    }
   },
   "aiChat": {
     "eyebrow": "Asistente interno",
