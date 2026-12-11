@@ -149,7 +149,7 @@ function validar(bruto: Record<string, unknown>): DatosLeidos {
   };
 }
 
-function texto(valor: unknown, largo: number): string | null {
+export function texto(valor: unknown, largo: number): string | null {
   if (typeof valor !== "string") return null;
 
   const limpio = valor.trim().slice(0, largo);
@@ -158,7 +158,7 @@ function texto(valor: unknown, largo: number): string | null {
 }
 
 /** 0–100. Cualquier otra cosa cuenta como 0: sin certeza declarada, ninguna. */
-function entero(valor: unknown): number {
+export function entero(valor: unknown): number {
   const numero = typeof valor === "number" ? valor : Number(valor);
 
   if (!Number.isFinite(numero)) return 0;
@@ -166,7 +166,7 @@ function entero(valor: unknown): number {
   return Math.min(100, Math.max(0, Math.round(numero)));
 }
 
-function esFechaIso(valor: string): boolean {
+export function esFechaIso(valor: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
 
   const fecha = new Date(`${valor}T00:00:00Z`);
@@ -183,7 +183,7 @@ function esFechaIso(valor: string): boolean {
  * lectura ya se hizo y abortarla ahora dejaría a quien está dando de alta un
  * expediente sin su precarga por un problema que no es suyo.
  */
-async function anotarExtraccion({
+export async function anotarExtraccion({
   usuarioId,
   estudianteId,
   estado,
@@ -196,7 +196,7 @@ async function anotarExtraccion({
   estudianteId: string | null;
   estado: "completado" | "error";
   modelo: string | null;
-  datos: DatosLeidos | null;
+  datos: object | null;
   confianza: number | null;
   mensaje: string | null;
 }): Promise<void> {

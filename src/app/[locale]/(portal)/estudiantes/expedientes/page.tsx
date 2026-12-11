@@ -35,6 +35,9 @@ import {
   universidadesConConteo,
 } from "@/server/expedientes/consultas";
 
+// Leer un expediente en papel con la IA (varias páginas) puede tardar 20–40 s.
+export const maxDuration = 60;
+
 /** Filas por página. */
 const POR_PAGINA = 20;
 

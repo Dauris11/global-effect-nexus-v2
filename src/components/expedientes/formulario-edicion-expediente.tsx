@@ -1,7 +1,8 @@
 "use client";
 
 import type { CatalogoDelFormulario } from "@/components/expedientes/campos-catalogo";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import {
   AlertCircle,
   Camera,
@@ -24,7 +25,9 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { actualizarExpediente, type EstadoExpediente } from "@/server/expedientes/acciones";
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
+import { clavePapelPendiente, completarVacios, type ExpedienteLeido } from "@/lib/expediente-papel";
 import { CamposExpediente, type TextosFormulario } from "./formulario-expediente";
+import { LectorPapel } from "./lector-papel";
 
 /**
  * Edición del expediente: la ficha completa, precargada y con guardado real.
@@ -103,13 +106,64 @@ export function FormularioEdicionExpediente({
   const inicial = expediente.nombre.trim().charAt(0).toUpperCase() || "?";
   const soloLectura = !editando;
 
+  // Expediente en papel: lo leído rellena SOLO lo vacío y los campos se remontan con ello.
+  const tp = useTranslations("listas.expedientes.papel");
+  const formulario = useRef<HTMLFormElement>(null);
+  const [delPapel, setDelPapel] = useState<{ valores: ExpedienteCompleto; rellenados: string[]; version: number } | null>(null);
+  const [avisoPapel, setAvisoPapel] = useState<{ texto: string; error: boolean } | null>(null);
+
+  const aplicarPapel = (leido: ExpedienteLeido) => {
+    const { valores, rellenados } = completarVacios(delPapel?.valores ?? expediente, leido);
+
+    setDelPapel((d) => ({ valores, rellenados: [...(d?.rellenados ?? []), ...rellenados], version: (d?.version ?? 0) + 1 }));
+    setAvisoPapel({
+      texto: rellenados.length > 0 ? tp("rellenados", { n: rellenados.length, confianza: leido.confianza }) : tp("nadaNuevo"),
+      error: false,
+    });
+  };
+
+  // Llegó del alta con la lectura ya hecha: se aplica una vez y se olvida. Fuera del render y
+  // tras montar: sessionStorage no existe en el servidor y leerlo antes desajustaría la hidratación.
+  useEffect(() => {
+    if (!editando) return;
+
+    const temporizador = window.setTimeout(() => {
+      const clave = clavePapelPendiente(expediente.id);
+      const guardado = window.sessionStorage.getItem(clave);
+
+      if (!guardado) return;
+      window.sessionStorage.removeItem(clave);
+      try {
+        aplicarPapel(JSON.parse(guardado) as ExpedienteLeido);
+      } catch {
+        /* lectura dañada: se ignora, el expediente queda como estaba */
+      }
+    }, 0);
+
+    return () => window.clearTimeout(temporizador);
+    // Solo al montar: la lectura pendiente se consume una vez.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Se marcan los campos que vinieron del papel, para revisarlos antes de guardar.
+  useEffect(() => {
+    const raiz = formulario.current;
+
+    if (!raiz || !delPapel) return;
+    for (const nombre of delPapel.rellenados) {
+      raiz.querySelectorAll<HTMLElement>(`[name="${CSS.escape(nombre)}"]`).forEach((el) => el.setAttribute("data-del-papel", ""));
+    }
+  }, [delPapel]);
+
   const salirDeEdicion = () => {
     setEditando(false);
     setPrevia(null);
+    setDelPapel(null);
+    setAvisoPapel(null);
   };
 
   return (
-    <form onSubmit={enviar} className="space-y-4">
+    <form ref={formulario} onSubmit={enviar} className="space-y-4">
       <input type="hidden" name="id" value={expediente.id} />
 
       {!puedeEditar && (
@@ -206,11 +260,27 @@ export function FormularioEdicionExpediente({
       {/* La elección Normal/Guiado y el "paso N de 6" van ARRIBA de los
           campos, puestos por `FormularioGuiado`: quien abre la ficha para
           mirar un dato concreto ve de entrada cuántas secciones hay. */}
+      {editando && (
+        <div className="space-y-2 rounded-card border border-linea p-3">
+          <LectorPapel
+            estudianteId={expediente.id}
+            alLeer={(r) => aplicarPapel(r.leido)}
+            alFallar={(texto) => setAvisoPapel({ texto, error: true })}
+          />
+          {avisoPapel && (
+            <p role={avisoPapel.error ? "alert" : "status"} className="text-label flex items-center gap-2 text-tinta">
+              {avisoPapel.error ? <AlertCircle className="size-4 shrink-0" /> : <CheckCircle2 className="size-4 shrink-0 text-marca-700" />}
+              {avisoPapel.texto}
+            </p>
+          )}
+        </div>
+      )}
+
       <FormularioGuiado>
       <CamposExpediente
-        key={editando ? "editando" : "viendo"}
+        key={`${editando ? "editando" : "viendo"}-${delPapel?.version ?? 0}`}
         textos={textos}
-        valores={expediente}
+        valores={delPapel?.valores ?? expediente}
         soloLectura={soloLectura}
         catalogo={catalogo}
       />

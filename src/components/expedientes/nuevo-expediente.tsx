@@ -1,6 +1,6 @@
 "use client";
 
-import { FileScan, Loader2, Plus, Save } from "@/components/ui/icon";
+import { Plus, Save } from "@/components/ui/icon";
 import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
@@ -9,9 +9,11 @@ import { SidePanelForm } from "@/components/app/side-panel-form";
 import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
 import { CLASE_SELECT } from "@/components/universidades/formularios";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
-import { crearExpediente, leerFichaEscaneada, type EstadoLectura } from "@/server/expedientes/acciones";
+import { clavePapelPendiente, type ExpedienteLeido } from "@/lib/expediente-papel";
+import { crearExpediente } from "@/server/expedientes/acciones";
+import { LectorPapel } from "./lector-papel";
 
 const ESTADO_INICIAL = "postulado";
 
@@ -21,8 +23,9 @@ const ESTADO_INICIAL = "postulado";
  * «rápido/completo» ni «guiado». Lo demás (familia, vivienda, salud, situación) se completa
  * en la ficha, que es donde ya existe el expediente y su id.
  *
- * «Llenar desde documento» lee una cédula o una ficha con la IA y rellena lo que encuentre;
- * la persona revisa antes de guardar. Al guardar NO se cambia de página: aviso «Expediente
+ * «Llenar desde papel» lee el expediente físico (PDF o fotos) con la IA: aquí rellena lo
+ * mínimo y, al crear, abre la ficha con el resto precargado para revisarlo. Si el estudiante
+ * ya está en el portal no se crea otro: se ofrece completar el suyo. Al guardar NO se cambia de página: aviso «Expediente
  * creado» con «Ver» y la fila nueva resaltada en la lista.
  */
 export function NuevoExpediente({
@@ -37,42 +40,50 @@ export function NuevoExpediente({
   const te = useTranslations("estados");
   const avisar = useToast();
   const router = useRouter();
-  const entrada = useRef<HTMLInputElement>(null);
+  const tp = useTranslations("listas.expedientes.papel");
+  /** La lectura completa del papel: lo que no cabe en este panel se aplica en la ficha al crear. */
+  const papel = useRef<ExpedienteLeido | null>(null);
+  const [duplicado, setDuplicado] = useState<{ id: string; nombre: string } | null>(null);
+  const [email, setEmail] = useState("");
+  const [telefono, setTelefono] = useState("");
   const [abierto, setAbierto] = useState(abrirInicial);
   const [nombre, setNombre] = useState("");
   const [cedula, setCedula] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [guardando, guardar] = useTransition();
-  const [leyendo, leer] = useTransition();
 
   const reiniciar = () => {
     setNombre("");
     setCedula("");
+    setEmail("");
+    setTelefono("");
+    setDuplicado(null);
+    papel.current = null;
     setError(null);
     setAviso(null);
   };
 
-  function llenarDesdeDocumento(archivo: File | undefined) {
-    if (!archivo) return;
+  function alLeerPapel({ leido, duplicado: ya }: { leido: ExpedienteLeido; duplicado: { id: string; nombre: string } | null }) {
     setError(null);
-    setAviso(null);
-    leer(async () => {
-      const datos = new FormData();
+    if (ya) {
+      // Ya está en el portal: no se crea otro; la lectura espera en su ficha para completarla.
+      window.sessionStorage.setItem(clavePapelPendiente(ya.id), JSON.stringify(leido));
+      setDuplicado(ya);
+      setAviso(null);
 
-      datos.set("documento", archivo);
+      return;
+    }
 
-      const r: EstadoLectura = await leerFichaEscaneada({ estado: "inicial" }, datos);
+    const v = leido.valores;
 
-      if (r.estado === "ok") {
-        if (r.nombre) setNombre(r.nombre);
-        if (r.cedula) setCedula(r.cedula);
-        setAviso(t("revisaLeido"));
-      } else {
-        setError(t(`lectura.${r.estado}` as never));
-      }
-      if (entrada.current) entrada.current.value = "";
-    });
+    if (typeof v.nombre === "string") setNombre(v.nombre);
+    if (typeof v.cedula === "string") setCedula(v.cedula);
+    if (typeof v.email === "string") setEmail(v.email);
+    if (typeof v.telefono === "string") setTelefono(v.telefono);
+    papel.current = leido;
+    setDuplicado(null);
+    setAviso(tp("leidoAlta", { n: leido.leidos, confianza: leido.confianza }));
   }
 
   function enviar(e: React.FormEvent<HTMLFormElement>) {
@@ -90,8 +101,17 @@ export function NuevoExpediente({
 
         return;
       }
+      const leido = papel.current;
+
       setAbierto(false);
       reiniciar();
+      if (leido) {
+        // El resto de la ficha leída (familia, vivienda, salud…) se revisa en la ficha nueva.
+        window.sessionStorage.setItem(clavePapelPendiente(r.id), JSON.stringify(leido));
+        router.push(`/estudiantes/expedientes/${r.id}?editar=1`);
+
+        return;
+      }
       avisar({ titulo: t("creado"), accion: { etiqueta: t("ver"), href: `/estudiantes/expedientes/${r.id}` } });
       // Navegación suave a la lista sin filtros, con la fila nueva resaltada: no se recarga la página.
       router.replace(`/estudiantes/expedientes?nuevo=${r.id}`);
@@ -118,12 +138,16 @@ export function NuevoExpediente({
         onSubmit={enviar}
       >
         <div className="space-y-2">
-          <input ref={entrada} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden onChange={(e) => llenarDesdeDocumento(e.target.files?.[0])} />
-          <Button type="button" variant="outline" size="sm" onClick={() => entrada.current?.click()} disabled={leyendo}>
-            {leyendo ? <Loader2 className="animate-spin" /> : <FileScan />}
-            {leyendo ? t("leyendo") : t("llenarDesdeDocumento")}
-          </Button>
+          <LectorPapel alLeer={alLeerPapel} alFallar={(m) => { setAviso(null); setError(m); }} />
           {aviso && <p className="text-meta" role="status">{aviso}</p>}
+          {duplicado && (
+            <p role="alert" className="text-label rounded-control border border-linea bg-marca-50 px-3 py-2 text-marca-700">
+              {tp("duplicado", { nombre: duplicado.nombre })}{" "}
+              <Link className="font-semibold underline" href={`/estudiantes/expedientes/${duplicado.id}?editar=1`}>
+                {tp("completarDuplicado")}
+              </Link>
+            </p>
+          )}
         </div>
 
         <CampoFormulario etiqueta={t("nombre")} name="nombre" placeholder={t("ejNombre")} requerido value={nombre} onChange={setNombre} validar={(v) => (v ? null : t("validacion.nombre"))} />
@@ -137,8 +161,8 @@ export function NuevoExpediente({
           onChange={setCedula}
           validar={(v) => (!v || v.replace(/\D/g, "").length === 11 ? null : t("validacion.cedula"))}
         />
-        <CampoFormulario etiqueta={t("correo")} name="email" type="email" inputMode="email" placeholder="nombre@correo.com" validar={(v) => (!v || /^\S+@\S+\.\S+$/.test(v) ? null : t("validacion.correo"))} />
-        <CampoFormulario etiqueta={t("telefono")} name="telefono" type="tel" inputMode="tel" placeholder="809-555-0000" />
+        <CampoFormulario etiqueta={t("correo")} name="email" type="email" inputMode="email" placeholder="nombre@correo.com" value={email} onChange={setEmail} validar={(v) => (!v || /^\S+@\S+\.\S+$/.test(v) ? null : t("validacion.correo"))} />
+        <CampoFormulario etiqueta={t("telefono")} name="telefono" type="tel" inputMode="tel" placeholder="809-555-0000" value={telefono} onChange={setTelefono} />
 
         <div className="space-y-1.5">
           <label htmlFor="nuevo-universidad" className="text-label text-tinta">{t("universidad")}</label>

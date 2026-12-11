@@ -1242,3 +1242,10 @@ html:not(.dark)[data-acento="negro"][data-barra="oscura"] [data-barra-lateral] {
     animation: mapa-pulso 2.4s ease-out 0.8s infinite;
   }
 }
+
+/* Campos que rellenó la lectura de un expediente en papel (`lector-papel.tsx`): se marcan para
+   revisarlos antes de guardar; la marca dura hasta recargar la ficha. */
+[data-del-papel] {
+  box-shadow: 0 0 0 2px var(--color-marca-300);
+  background-color: var(--color-marca-50);
+}

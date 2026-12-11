@@ -41,6 +41,9 @@ import { costoDeEstudiante, datosRegistroCostos, gastosDeEstudiante, periodosPar
 import { cuentaVinculada, cuentasEstudianteSinVincular, obtenerExpediente } from "@/server/expedientes/consultas";
 import { cambiosDePlanDelEstudiante, seguimientoDelEstudiante } from "@/server/expedientes/seguimiento";
 
+// Leer un expediente en papel con la IA (varias páginas) puede tardar 20–40 s.
+export const maxDuration = 60;
+
 const PESTANAS = ["info", "family", "academic", "followUp", "costs"] as const;
 
 /** Enlaces viejos (`?seccion=record`…) siguen llegando a su sitio: cada pestaña antigua cae en la que la absorbió. */

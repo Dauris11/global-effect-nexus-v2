@@ -1807,6 +1807,25 @@
         "catalogo_invalido": "La universidad elegida no es válida.",
         "faltan_datos_universidad": "Un expediente activo necesita universidad y matrícula: elige «Postulado» o completa esos datos en la ficha.",
         "error": "No se pudo guardar el expediente. Inténtalo otra vez."
+      },
+      "papel": {
+        "boton": "Llenar desde papel",
+        "leyendo": "Leyendo el expediente… (puede tardar hasta un minuto)",
+        "ayuda": "Sube el PDF o hasta 5 fotos de las páginas. Solo se rellena lo que esté vacío; revisa lo marcado antes de guardar.",
+        "rellenados": "Se rellenaron {n} campos desde el papel (confianza {confianza} %). Están marcados: revísalos antes de guardar.",
+        "nadaNuevo": "El papel no trae nada que falte en este expediente.",
+        "leidoAlta": "Se leyeron {n} datos (confianza {confianza} %). Revisa estos y, al crear, el resto se abre en la ficha para revisarlo.",
+        "duplicado": "{nombre} ya está en el portal.",
+        "completarDuplicado": "Completar su expediente",
+        "errores": {
+          "no_permitido": "No tienes permiso para escribir expedientes.",
+          "sin_archivo": "Elige al menos un archivo.",
+          "tipo_no_admitido": "Formato no admitido. Usa PDF, JPG, PNG o WEBP.",
+          "demasiado_grande": "Hasta 5 archivos, 5 MB cada uno y 12 MB en total.",
+          "sin_clave": "La lectura con IA no está configurada.",
+          "ilegible": "No se pudo leer el expediente. Prueba con una foto más nítida o captúralo a mano.",
+          "error": "No se pudo leer el expediente. Inténtalo de nuevo."
+        }
       }
     },
     "nuevaSolicitud": {

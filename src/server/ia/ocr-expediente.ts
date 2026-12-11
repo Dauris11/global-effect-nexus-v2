@@ -1,0 +1,180 @@
+import "server-only";
+
+import { leerDocumento, MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
+import {
+  CAMPOS_NUMERO_PAPEL,
+  CAMPOS_OPCION_PAPEL,
+  CAMPOS_TEXTO_PAPEL,
+  type ExpedienteLeido,
+  type FamiliarLeido,
+} from "@/lib/expediente-papel";
+import { FAMILIA_FIJA } from "@/lib/expedientes";
+import { anotarExtraccion, entero, esFechaIso, texto } from "@/server/ia/ocr";
+
+/**
+ * OCR del expediente completo en papel (la ficha de la Fundación, a mano o impresa).
+ *
+ * Mismas reglas que `ocr.ts`: el modelo transcribe y la persona confirma; cada campo se
+ * valida por separado y lo que no tiene forma se descarta; queda rastro en `extraccion_ocr`.
+ * Una ficha son varias páginas: llegan como un PDF o como varias fotos, y de cada foto se
+ * hace una lectura. Gana el primer valor que aparezca, en el orden en que se subieron.
+ */
+
+const INSTRUCCIONES = [
+  "Eres un transcriptor de expedientes de estudiantes de una fundación de becas de la República Dominicana.",
+  "Lees una ficha (puede estar escrita a mano) y transcribes lo que VES. Nunca inventes ni deduzcas un dato que no esté escrito.",
+  "Responde SOLO con un objeto JSON, sin texto alrededor y sin bloque de código. Todo campo que no aparezca va en null.",
+  "Campos de texto (tal como están escritos): " + CAMPOS_TEXTO_PAPEL.join(", ") + ".",
+  "  cedula: cédula o pasaporte del ESTUDIANTE (no de un familiar). telefono: el del estudiante.",
+  "  direccion: calle y número; comunidad: sector o paraje; ciudad_residencia: ciudad o municipio.",
+  "  historia_de_vida, situacion_familiar, situacion_economica, motivo_beca y metas_academicas: el texto completo de esa sección.",
+  "Campos numéricos (entero o null): " + CAMPOS_NUMERO_PAPEL.join(", ") + ".",
+  'genero: "masculino", "femenino" u "otro". casa_propia: "si", "no", "alquilada" o "prestada". bano_dentro: "dentro" o "fuera".',
+  "fecha_nacimiento: YYYY-MM-DD.",
+  'familiares: objeto con las claves que aparezcan de ' + FAMILIA_FIJA.map((p) => `"${p}"`).join(", ") +
+    ', cada una { "nombre", "edad" (entero), "telefono", "profesion" }.',
+  "confianza: entero de 0 a 100, tu certeza sobre la lectura en conjunto (baja si la letra es difícil).",
+  "Si no es una ficha o un documento de un estudiante, devuelve todo en null y confianza 0.",
+].join("\n");
+
+const PETICION = "Transcribe esta ficha al JSON indicado.";
+
+/** Hasta cinco archivos (p. ej. cinco fotos de las páginas) y 12 MB en total: el límite de las acciones. */
+export const MAXIMO_ARCHIVOS_PAPEL = 5;
+const MAXIMO_TOTAL = 12 * 1024 * 1024;
+
+export type ResultadoPapel =
+  | { estado: "ok"; leido: ExpedienteLeido }
+  | { estado: "tipo_no_admitido" | "demasiado_grande" | "sin_clave" | "ilegible" | "error" };
+
+export async function leerExpedienteEnPapel(
+  archivos: File[],
+  usuarioId: string,
+  estudianteId: string | null,
+): Promise<ResultadoPapel> {
+  if (archivos.some((a) => !(TIPOS_DOCUMENTO_OCR as readonly string[]).includes(a.type))) return { estado: "tipo_no_admitido" };
+  if (
+    archivos.length > MAXIMO_ARCHIVOS_PAPEL ||
+    archivos.some((a) => a.size > MAXIMO_DOCUMENTO_OCR) ||
+    archivos.reduce((n, a) => n + a.size, 0) > MAXIMO_TOTAL
+  ) {
+    return { estado: "demasiado_grande" };
+  }
+
+  const lecturas = await Promise.all(
+    archivos.map(async (a) =>
+      leerDocumento({ mime: a.type, base64: Buffer.from(await a.arrayBuffer()).toString("base64") }, INSTRUCCIONES, PETICION, {
+        // Una ficha entera con sus textos largos: 600 tokens la cortarían a la mitad.
+        maxTokens: 3000,
+      }),
+    ),
+  );
+
+  const buenas = lecturas.flatMap((l) => (l.estado === "ok" ? [l] : []));
+
+  if (buenas.length === 0) {
+    if (lecturas.some((l) => l.estado === "sin_clave")) return { estado: "sin_clave" };
+    if (lecturas.every((l) => l.estado === "ilegible")) return { estado: "ilegible" };
+
+    await anotarExtraccion({ usuarioId, estudianteId, estado: "error", modelo: null, datos: null, confianza: null, mensaje: "papel" });
+
+    return { estado: "error" };
+  }
+
+  const leido = juntar(buenas.map((l) => validar(l.datos)));
+
+  await anotarExtraccion({
+    usuarioId,
+    estudianteId,
+    estado: "completado",
+    modelo: buenas[0].modelo,
+    datos: leido,
+    confianza: leido.confianza,
+    mensaje: null,
+  });
+
+  return leido.leidos === 0 ? { estado: "ilegible" } : { estado: "ok", leido };
+}
+
+function validar(bruto: Record<string, unknown>): ExpedienteLeido {
+  const valores: ExpedienteLeido["valores"] = {};
+
+  for (const campo of CAMPOS_TEXTO_PAPEL) {
+    // Historias y situaciones pueden ser largas; el resto, una línea.
+    valores[campo] = texto(bruto[campo], /historia|situacion|motivo|metas|notas/.test(campo) ? 4000 : 200);
+  }
+
+  const cedula = valores.cedula;
+
+  // Misma tolerancia que la lectura de la cédula: 7–20 dígitos y guiones (hay pasaportes y actas).
+  if (typeof cedula === "string" && !/^[\d-]{7,20}$/.test(cedula.replace(/\s/g, ""))) valores.cedula = null;
+  if (typeof valores.email === "string" && !/^\S+@\S+\.\S+$/.test(valores.email)) valores.email = null;
+
+  for (const campo of CAMPOS_NUMERO_PAPEL) valores[campo] = cantidad(bruto[campo], 50);
+
+  for (const [campo, opciones] of Object.entries(CAMPOS_OPCION_PAPEL)) {
+    const v = texto(bruto[campo], 20)?.toLowerCase() ?? null;
+
+    valores[campo] = v && (opciones as readonly string[]).includes(v) ? v : null;
+  }
+
+  const fecha = texto(bruto.fecha_nacimiento, 10);
+  const familiares: ExpedienteLeido["familiares"] = {};
+  const crudos = typeof bruto.familiares === "object" && bruto.familiares !== null ? (bruto.familiares as Record<string, unknown>) : {};
+
+  for (const parentesco of FAMILIA_FIJA) {
+    const f = crudos[parentesco];
+
+    if (typeof f !== "object" || f === null) continue;
+
+    const r = f as Record<string, unknown>;
+    const familiar: FamiliarLeido = {
+      nombre: texto(r.nombre, 160),
+      edad: cantidad(r.edad, 120),
+      telefono: texto(r.telefono, 30),
+      profesion: texto(r.profesion, 120),
+    };
+
+    if (Object.values(familiar).some((v) => v !== null)) familiares[parentesco] = familiar;
+  }
+
+  return completarConteo({ valores, fecha_nacimiento: fecha && esFechaIso(fecha) ? fecha : null, familiares, confianza: entero(bruto.confianza), leidos: 0 });
+}
+
+/** Entero de 0 a `maximo`, o null: una «edad» de 300 es una mala lectura, no un dato. */
+function cantidad(valor: unknown, maximo: number): number | null {
+  const n = typeof valor === "number" ? valor : typeof valor === "string" ? Number(valor.trim()) : NaN;
+
+  return Number.isInteger(n) && n >= 0 && n <= maximo ? n : null;
+}
+
+/** Varias lecturas (una por foto) en una: gana el primer valor encontrado; la confianza, la menor. */
+function juntar(lecturas: ExpedienteLeido[]): ExpedienteLeido {
+  const [primera, ...resto] = lecturas;
+  const r: ExpedienteLeido = structuredClone(primera);
+
+  for (const l of resto) {
+    for (const [k, v] of Object.entries(l.valores)) if (r.valores[k] == null && v != null) r.valores[k] = v;
+    r.fecha_nacimiento ??= l.fecha_nacimiento;
+
+    for (const [p, f] of Object.entries(l.familiares) as [keyof ExpedienteLeido["familiares"], FamiliarLeido][]) {
+      const previo = r.familiares[p];
+
+      r.familiares[p] = previo
+        ? { nombre: previo.nombre ?? f.nombre, edad: previo.edad ?? f.edad, telefono: previo.telefono ?? f.telefono, profesion: previo.profesion ?? f.profesion }
+        : f;
+    }
+    r.confianza = Math.min(r.confianza, l.confianza);
+  }
+
+  return completarConteo(r);
+}
+
+function completarConteo(l: ExpedienteLeido): ExpedienteLeido {
+  const familia = Object.values(l.familiares).reduce((n, f) => n + Object.values(f ?? {}).filter((v) => v !== null).length, 0);
+
+  return {
+    ...l,
+    leidos: Object.values(l.valores).filter((v) => v !== null).length + (l.fecha_nacimiento ? 1 : 0) + familia,
+  };
+}

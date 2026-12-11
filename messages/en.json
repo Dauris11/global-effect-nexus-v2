@@ -1807,6 +1807,25 @@
         "catalogo_invalido": "The chosen university is not valid.",
         "faltan_datos_universidad": "An active record needs a university and student ID: choose «Applied» or complete that data in the file.",
         "error": "The record could not be saved. Please try again."
+      },
+      "papel": {
+        "boton": "Fill from paper",
+        "leyendo": "Reading the file… (can take up to a minute)",
+        "ayuda": "Upload the PDF or up to 5 photos of the pages. Only empty fields are filled; review the highlighted ones before saving.",
+        "rellenados": "{n} fields were filled from paper (confidence {confianza}%). They are highlighted: review them before saving.",
+        "nadaNuevo": "The paper has nothing this record is missing.",
+        "leidoAlta": "{n} details were read (confidence {confianza}%). Review these; after creating, the rest opens in the record for review.",
+        "duplicado": "{nombre} is already in the portal.",
+        "completarDuplicado": "Complete their record",
+        "errores": {
+          "no_permitido": "You don't have permission to write records.",
+          "sin_archivo": "Choose at least one file.",
+          "tipo_no_admitido": "Unsupported format. Use PDF, JPG, PNG or WEBP.",
+          "demasiado_grande": "Up to 5 files, 5 MB each and 12 MB in total.",
+          "sin_clave": "AI reading is not configured.",
+          "ilegible": "The file couldn't be read. Try a sharper photo or enter it by hand.",
+          "error": "The file couldn't be read. Try again."
+        }
       }
     },
     "nuevaSolicitud": {

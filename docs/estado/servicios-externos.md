@@ -50,7 +50,7 @@ sus respuestas de respaldo, sin modelo. Se mide en tokens (`ai_uso`) con su prop
 (`asistente.presupuesto_mensual_usd`, Reportes › Uso de IA).
 
 **A los tres proveedores les llegan datos personales:** notas y materias, cédulas para OCR,
-facturas, récord del liceo y cartas de becados (`src/lib/ia.ts` lo advierte).
+facturas, récord del liceo, cartas de becados y expedientes completos en papel (`src/lib/ia.ts` lo advierte).
 
 - **Groq** (`src/lib/groq-cliente.ts`): plan gratuito. No lee PDF; sin `GROQ_MODEL_VISION` no lee imágenes.
 - **Gemini** (`src/lib/gemini-cliente.ts`): en la capa gratuita Google puede usar lo enviado para
