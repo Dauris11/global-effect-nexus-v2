@@ -49,9 +49,9 @@ export const DEFINICIONES = [
   { clave: "asistente.presupuesto_mensual_usd", grupo: "asistente", tipo: "numero", defecto: 15, minimo: 1, maximo: 10000, decimales: 2 },
   // Voz de Elly (aparte del de texto): por defecto, un plan Creator de ElevenLabs. Al llegar, habla el navegador.
   { clave: "voz.presupuesto_mensual_usd", grupo: "voz", tipo: "numero", defecto: 22, minimo: 0, maximo: 10000, decimales: 2 },
-  // Precio por carácter de ElevenLabs Multilingual v2 (1 crédito por carácter; ≈ $0.22 por 1.000 en Creator).
-  // Si se cambia de modelo o de plan, se cambia aquí o en Parámetros.
-  { clave: "voz.precio_caracter_usd", grupo: "voz", tipo: "numero", defecto: 0.00022, minimo: 0, maximo: 1, decimales: 6 },
+  // Precio por carácter de ElevenLabs Flash v2.5 (0,5 crédito por carácter; ≈ $0.11 por 1.000 en Creator).
+  // Multilingual v2 cuesta el doble. Si se cambia de modelo o de plan, se cambia aquí o en Parámetros.
+  { clave: "voz.precio_caracter_usd", grupo: "voz", tipo: "numero", defecto: 0.00011, minimo: 0, maximo: 1, decimales: 6 },
   // Día del mes hasta el que cuenta la carta al patrocinador (inclusive, hora RD).
   { clave: "correos.dia_limite", grupo: "correos", tipo: "numero", defecto: 20, minimo: 1, maximo: 28, decimales: 0 },
   // 1 = las cartas limpias se reenvían solas; 0 = esperan la aprobación de administración.

@@ -66,9 +66,9 @@ facturas, récord del liceo, cartas de becados y expedientes completos en papel 
 Solo se paga cuando **Elly habla**: el botón de leer de cada respuesta y el interruptor «Leer las
 respuestas en voz alta». El modo conversación se retiró el 12 dic 2026.
 
-- **ElevenLabs** por API, modelo `eleven_multilingual_v2` (1 crédito por carácter) y una voz de su
-  biblioteca (por defecto «Sarah»). Precio estimado en `voz.precio_caracter_usd` ($0.00022, plan
-  Creator): verificarlo en elevenlabs.io/pricing con el plan que se contrate.
+- **ElevenLabs** por API, modelo `eleven_flash_v2_5` (0,5 crédito por carácter; Multilingual v2 cuesta
+  el doble) y la voz «Fernanda» de su biblioteca. Precio estimado en `voz.precio_caracter_usd`
+  ($0.00011, plan Creator): verificarlo en elevenlabs.io/pricing con el plan que se contrate.
 - **Medidor propio:** cada lectura se anota en `ai_uso_voz` (migración `0193`) con su costo
   estimado (caracteres × precio; una lectura fallida, sin costo). Se ve en Reportes › Uso de
   IA › «Voz de Elly», aparte de los tokens.

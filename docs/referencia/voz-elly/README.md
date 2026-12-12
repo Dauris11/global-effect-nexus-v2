@@ -3,7 +3,7 @@
 Elly habla con una voz propia, la misma en español y en inglés, y con la del navegador
 cuando esa no está disponible. El dictado (voz → texto) sigue siendo del navegador.
 
-## Motor: ElevenLabs Multilingual v2 (12 dic 2026)
+## Motor: ElevenLabs (12 dic 2026; en producción Flash v2.5 con la voz «Fernanda»)
 
 - **API:** `POST https://api.elevenlabs.io/v1/text-to-speech/{voz}` con el modelo
   `eleven_multilingual_v2`: una sola voz que habla español e inglés y detecta el idioma

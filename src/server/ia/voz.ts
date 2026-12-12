@@ -37,6 +37,7 @@ export function configVozElly(): ConfigVoz | null {
     clave,
     // Se aceptan los dos nombres: los del portal y los de la guía de ElevenLabs.
     vozId: (process.env.ELEVENLABS_VOZ_ID || process.env.ELEVENLABS_VOICE_ID)?.trim() || VOZ_POR_DEFECTO,
+    // En producción se usa Flash v2.5 (la mitad de créditos y más rápido); el defecto queda en Multilingual v2.
     modelo: modeloValido((process.env.ELEVENLABS_MODELO || process.env.ELEVENLABS_MODEL_ID)?.trim()),
   };
 }
