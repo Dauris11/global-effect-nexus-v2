@@ -1158,7 +1158,7 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
   const nuevo = String(datos.get("nuevo_estado") ?? "");
   const motivo = String(datos.get("motivo") ?? "").trim().slice(0, 500);
   const fechaTexto = String(datos.get("fecha") ?? "");
-  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(fechaTexto) ? fechaTexto : new Date().toISOString().slice(0, 10);
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(fechaTexto) ? fechaTexto : claveDia();
 
   if (!esUuid(id) || !esEstadoEstudiante(nuevo)) return { estado: "invalido" };
   if (SITUACIONES_CON_MOTIVO.includes(nuevo) && !motivo) return { estado: "invalido" };

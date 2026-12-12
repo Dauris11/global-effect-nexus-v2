@@ -484,7 +484,8 @@
       "payments": "Pagos",
       "reports": "Presupuesto y reportes",
       "closing": "Cierre"
-    }
+    },
+    "recruitmentBoard": "Tablero de reclutamiento"
   },
   "landing": {
     "navMain": "Principal",
@@ -2454,6 +2455,27 @@
         "error": "No se pudo completar el cambio de etapa."
       },
       "filterApproveBtn": "Aprobar primer filtro → Postulado"
+    },
+    "embudo": {
+      "titulo": "Reclutamiento",
+      "vacio": "Nadie en esta etapa",
+      "errorMover": "No se pudo mover. Vuelve a intentarlo.",
+      "desde": "En esta etapa desde el {fecha}",
+      "pasarA": "Pasar a {columna}",
+      "faltaUniversidad": "Para pasar a {nombre} a becado activo, su expediente necesita universidad, carrera, plan y matrícula.",
+      "abrirExpediente": "Abrir expediente",
+      "retiroTitulo": "Retirar a {nombre} del proceso",
+      "retiroAyuda": "Escribe el motivo: lo verá el profesor de Habitudes que lo reclutó y queda en su historial.",
+      "motivo": "Motivo",
+      "cancelar": "Cancelar",
+      "retirar": "Retirar",
+      "columnas": {
+        "reclutado": "Reclutado",
+        "postulado": "Primer filtro aprobado",
+        "academia_liderazgo": "Academia de Liderazgo",
+        "activo": "Becado activo",
+        "retirado": "Retirado"
+      }
     }
   },
   "academic": {

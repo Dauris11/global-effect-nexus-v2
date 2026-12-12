@@ -262,6 +262,12 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           { etiqueta: "newFileAction", href: "/estudiantes/expedientes?accion=nuevo", icono: Users, permiso: "expedientes.escribir", soloBusqueda: true },
           { etiqueta: "newRequestAction", href: "/solicitudes?nuevo=1", icono: Inbox, universal: true, soloBusqueda: true },
           {
+            etiqueta: "recruitmentBoard",
+            href: "/estudiantes/reclutamiento",
+            icono: Users,
+            permiso: "expedientes.leer",
+          },
+          {
             etiqueta: "atRisk",
             href: "/estudiantes/en-riesgo",
             icono: HeartHandshake,

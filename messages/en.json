@@ -484,7 +484,8 @@
       "payments": "Payments",
       "reports": "Budget and reports",
       "closing": "Closing"
-    }
+    },
+    "recruitmentBoard": "Recruitment board"
   },
   "landing": {
     "navMain": "Main",
@@ -2454,6 +2455,27 @@
         "error": "Could not complete stage transition."
       },
       "filterApproveBtn": "Approve first filter → Applicant"
+    },
+    "embudo": {
+      "titulo": "Recruitment",
+      "vacio": "No one at this stage",
+      "errorMover": "Could not move. Try again.",
+      "desde": "At this stage since {fecha}",
+      "pasarA": "Move to {columna}",
+      "faltaUniversidad": "To make {nombre} an active scholar, their record needs university, degree, plan and student ID.",
+      "abrirExpediente": "Open record",
+      "retiroTitulo": "Withdraw {nombre} from the process",
+      "retiroAyuda": "Write the reason: the Habitudes teacher who recruited them will see it and it stays in their history.",
+      "motivo": "Reason",
+      "cancelar": "Cancel",
+      "retirar": "Withdraw",
+      "columnas": {
+        "reclutado": "Recruited",
+        "postulado": "First filter approved",
+        "academia_liderazgo": "Leadership Academy",
+        "activo": "Active scholar",
+        "retirado": "Withdrawn"
+      }
     }
   },
   "academic": {

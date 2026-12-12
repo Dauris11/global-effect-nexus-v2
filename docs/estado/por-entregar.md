@@ -32,7 +32,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 - [ ] **Nombre del banco 1.1.1.2.1:** el Excel dice «Banco Santa Cruz DOP (11332000011197)» y en Configuración se cambió a «(1133211197)» el 29 nov. ¿Cuál es el número correcto? Se corrige el que esté mal (Excel o catálogo).
 - [ ] **Sobrante de arqueo de caja chica:** `CAJ_ARQUEO_SOBRANTE` sigue sin cuenta; el catálogo ya trae 4.3.3 «Sobrantes de Caja Chica». Confirmar para asignarla.
 
-- [ ] **Filtros por los que pasa un postulado** antes de la Academia de Liderazgo, y qué se exige al terminar la academia para pasar a activo (para dejarlos como pasos en el sistema).
+- [x] **Filtros por los que pasa un postulado** antes de la Academia de Liderazgo: resuelto (12 dic 2026). Los requisitos se miden en persona; en el sistema solo se mueve de estado en el tablero de Estudiantes › Reclutamiento.
 - [ ] **Promedio de secundaria — truncar o redondear:** el sistema redondea (mitad hacia arriba, 2 decimales), así que el récord de ejemplo da 89,29 general y 88,93 por año. El lápiz del papel trunca (85,666 → 85.66) y por año daría 88,92. Confirmar cuál pide la fundación o la universidad destino; es un cambio de una constante en `src/lib/record-liceo.ts`.
 - [ ] **Confirmar las reglas del índice de UCATECI** con su reglamento (hoy están como «por confirmar»).
 - [ ] **Mariela Vargas y Yaritza Polanco** figuran con «PUCMM» (no es parte del programa): ¿a qué universidad pasan?
