@@ -7,8 +7,8 @@ import {
   HandCoins,
   HeartHandshake,
   Landmark,
+  TrendingUp,
   UserX,
-  Users,
 } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
@@ -62,11 +62,12 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
     <PageContainer className="space-y-6 md:space-y-8">
       <PageHeader title={t("title")} />
 
-      <section aria-label={t("sections.scholars")} className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
+      <h2 className="text-section font-semibold text-tinta">{t("sections.scholars")}</h2>
+      <section aria-label={t("sections.scholars")} className="-mt-3 grid grid-cols-2 gap-3 md:-mt-5 md:gap-4 lg:grid-cols-3">
         <Link href="/estudiantes/expedientes" className={ENLACE}>
           <StatCard etiqueta={t("kpi.activeScholars")} valor={d.becadosActivos} icono={GraduationCap} acento />
         </Link>
-        <StatCard etiqueta={t("kpi.avgIndex")} valor={nota} icono={Users} />
+        <StatCard etiqueta={t("kpi.avgIndex")} valor={nota} icono={TrendingUp} />
         <Link href="/estudiantes/en-riesgo" className={ENLACE}>
           <StatCard etiqueta={t("kpi.atRisk")} valor={d.enRiesgo} icono={AlertTriangle} />
         </Link>
@@ -82,7 +83,8 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
       </section>
 
       {/* Los montos van en tarjetas de ancho completo en el móvil: a media columna «RD$1,234,567.89» se partiría. */}
-      <section aria-label={t("sections.money")} className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-4">
+      <h2 className="text-section font-semibold text-tinta">{t("sections.money")}</h2>
+      <section aria-label={t("sections.money")} className="-mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 md:-mt-5 md:gap-4">
         <Link href="/contabilidad/bancos" className={ENLACE}>
           <StatCard etiqueta={t("kpi.bankDop")} valor={formatearMonto(saldo("DOP")?.saldo ?? 0, "DOP")} icono={Landmark} />
         </Link>
@@ -94,7 +96,8 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
         </Link>
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+      <h2 className="text-section font-semibold text-tinta">{t("sections.charts")}</h2>
+      <section aria-label={t("sections.charts")} className="-mt-3 grid grid-cols-1 items-start gap-4 md:-mt-5 lg:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle>
@@ -161,7 +164,7 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
             </Link>
           </CardContent>
         </Card>
-      </div>
+      </section>
 
       <PanelDonantes cuotas={d.cuotas} />
 

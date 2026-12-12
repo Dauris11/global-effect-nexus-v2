@@ -11086,7 +11086,8 @@
     "title": "Executive dashboard",
     "sections": {
       "scholars": "Scholars",
-      "money": "Money"
+      "money": "Money",
+      "charts": "Breakdown"
     },
     "kpi": {
       "activeScholars": "Active scholars",

@@ -11086,7 +11086,8 @@
     "title": "Tablero ejecutivo",
     "sections": {
       "scholars": "Becados",
-      "money": "Dinero"
+      "money": "Dinero",
+      "charts": "Distribución"
     },
     "kpi": {
       "activeScholars": "Becados activos",
