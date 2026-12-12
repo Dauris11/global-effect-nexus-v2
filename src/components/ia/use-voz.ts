@@ -391,10 +391,12 @@ export function useHabla(idioma: "es" | "en") {
           primero,
           new Promise<string>((_, rechazar) => window.setTimeout(() => rechazar(new VozLenta()), ESPERA_PRIMER_TROZO_MS)),
         ]);
-        // Si llega tarde, su audio sobra: esta lectura ya va con la voz del navegador.
-        void primero.then((tarde) => URL.revokeObjectURL(tarde)).catch(() => {});
+        // Solo si llegó TARDE su audio sobra (esa lectura ya va con la voz del navegador). A
+        // tiempo, el bucle de abajo lo reproduce y lo suelta él: soltarlo aquí también dejaba
+        // el reproductor sin audio y toda la respuesta salía con la voz del navegador.
         void siguiente.catch((e: unknown) => {
           if (e instanceof VozLenta) {
+            void primero.then((tarde) => URL.revokeObjectURL(tarde)).catch(() => {});
             controlPrimero?.abort();
             pedidos.current = pedidos.current.filter((c) => c !== controlPrimero);
           }
