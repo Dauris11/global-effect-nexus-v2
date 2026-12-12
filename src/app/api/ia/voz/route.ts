@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { usuarioVerificado } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_TROZO_VOZ } from "@/lib/voz";
-import { configVozElly, despertarVozElly, registrarUsoVoz, resumenVozDelMes, sintetizarVozElly } from "@/server/ia/voz";
+import { configVozElly, registrarUsoVoz, resumenVozDelMes, sintetizarVozElly } from "@/server/ia/voz";
 
 /**
  * La voz de Elly AI: recibe un trozo de su respuesta y devuelve el audio.
@@ -46,7 +46,7 @@ export async function POST(peticion: NextRequest) {
   const inicio = Date.now();
   const audio = await sintetizarVozElly(config, texto, usuario.idioma);
 
-  // Una lectura fallida también tuvo el servidor encendido: se anota igual.
+  // También la fallida: sin costo, pero queda a la vista en el medidor.
   await registrarUsoVoz(usuario, { caracteres: texto.length, latenciaMs: Date.now() - inicio, ok: Boolean(audio?.body) }).catch(
     (error) => console.error("[voz-elly] no se pudo anotar el uso", error instanceof Error ? error.message : ""),
   );
@@ -62,24 +62,3 @@ export async function POST(peticion: NextRequest) {
   });
 }
 
-/**
- * Despierta el servidor de voz al abrir Elly o la conversación, para que la primera
- * respuesta no espere el arranque en frío. Misma puerta que leer: quien no puede usar
- * Elly no enciende la GPU, y sin presupuesto tampoco.
- */
-export async function PUT() {
-  const usuario = await usuarioVerificado();
-
-  if (!usuario) return NextResponse.json({ error: "noAutorizado" }, { status: 401 });
-  if (!usuarioTienePermiso(usuario, "ia.usar")) {
-    return NextResponse.json({ error: "sinPermiso" }, { status: 403 });
-  }
-
-  const config = configVozElly();
-
-  if (!config || (await resumenVozDelMes()).agotado) return new NextResponse(null, { status: 204 });
-
-  await despertarVozElly(config);
-
-  return new NextResponse(null, { status: 204 });
-}

@@ -8282,11 +8282,10 @@
       "cambiarPresupuesto": "Change budget",
       "gastado": "{gastado} of {presupuesto} this month",
       "porcentaje": "{n}%",
-      "nota": "Only counts when Elly reads aloud (button or voice conversation). This is an estimate: the exact figure is in the Modal dashboard.",
+      "nota": "Only counts when Elly reads aloud (button or auto-read). This is an estimate: the exact figure is in the ElevenLabs dashboard.",
       "agotado": "The monthly budget has been reached: Elly keeps speaking with the browser voice until next month or until the budget is raised.",
       "lecturas": "Readings",
       "caracteres": "Characters read",
-      "minutosGpu": "GPU minutes",
       "personas": "People"
     },
     "eyebrow": "Elly AI",
@@ -9088,7 +9087,7 @@
       },
       "voz": {
         "title": "Elly's voice",
-        "hint": "Only when Elly reads aloud (button or voice conversation); listening is done by the browser and costs nothing. Once the budget is reached, Elly uses the browser voice."
+        "hint": "Only when Elly reads aloud (button or auto-read); listening is done by the browser and is free. When the budget runs out, Elly keeps talking with the browser voice."
       },
       "correos": {
         "title": "Letters to sponsors",
@@ -9164,8 +9163,8 @@
       "voz_presupuesto_mensual_usd": {
         "label": "Monthly budget for Elly's voice (USD)"
       },
-      "voz_precio_segundo_usd": {
-        "label": "Price per second of the voice GPU (USD)"
+      "voz_precio_caracter_usd": {
+        "label": "Price per character of the voice (USD)"
       },
       "usuarios_dias_sin_uso": {
         "label": "Days without signing in or acting before an account is idle"
@@ -9194,24 +9193,14 @@
     "start": "Speak",
     "stop": "Stop listening",
     "notSupported": "Your browser does not support voice dictation. Try Chrome or Edge.",
-    "modeOn": "Turn on voice conversation",
-    "modeOff": "Turn off voice conversation",
+    "modeOn": "Read answers aloud",
+    "modeOff": "Stop reading answers aloud",
     "read": "Read aloud",
     "stopReading": "Stop reading",
     "listening": "Listening…",
     "speaking": "Speaking…",
     "permission": "Allow the microphone in your browser to dictate.",
-    "noSpeech": "I did not hear you. Please try again.",
-    "conversacion": {
-      "conversar": "Talk",
-      "terminar": "End conversation",
-      "escuchando": "Listening…",
-      "pensando": "Thinking…",
-      "hablando": "Elly is speaking…",
-      "espera": "Tap the mic to talk",
-      "hablar": "Talk",
-      "cortar": "Stop"
-    }
+    "noSpeech": "I did not hear you. Please try again."
   },
   "widgetIA": {
     "botonFlotante": "Open AI assistant",

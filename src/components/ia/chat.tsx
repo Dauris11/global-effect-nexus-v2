@@ -107,10 +107,8 @@ export function ChatIA({
       if (campo.current) campo.current.value = texto;
     },
     alFinal: (texto) => {
+      // Lo dictado queda en el campo para revisarlo antes de enviar.
       if (campo.current) campo.current.value = texto;
-
-      // En conversación por voz, lo dictado se envía solo al terminar de hablar.
-      if (modoVozRef.current) formulario.current?.requestSubmit();
     },
   });
 

@@ -28,7 +28,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 ## Decisiones que faltan
 
-- [ ] **Voz de Elly en Modal** (9 dic 2026): la cuenta y `modal setup` ya están; falta **agregar un método de pago** en modal.com (Settings › Billing), que Modal exige para cualquier GPU aunque haya crédito gratis. Luego el agente despliega y deja las variables de Vercel. Ver `docs/referencia/voz-elly/README.md` y `docs/estado/servicios-externos.md`.
+- [ ] **Clave de ElevenLabs para la voz de Elly** (12 dic 2026): crear la clave de API en elevenlabs.io (plan con créditos suficientes; Multilingual v2 gasta 1 crédito por carácter) y ponerla en Vercel como `ELEVENLABS_API_KEY`. Opcional: `ELEVENLABS_VOZ_ID` si se prefiere otra voz de la biblioteca que «Sarah». Ver `docs/referencia/voz-elly/README.md`.
 - [ ] **Nombre del banco 1.1.1.2.1:** el Excel dice «Banco Santa Cruz DOP (11332000011197)» y en Configuración se cambió a «(1133211197)» el 29 nov. ¿Cuál es el número correcto? Se corrige el que esté mal (Excel o catálogo).
 - [ ] **Sobrante de arqueo de caja chica:** `CAJ_ARQUEO_SOBRANTE` sigue sin cuenta; el catálogo ya trae 4.3.3 «Sobrantes de Caja Chica». Confirmar para asignarla.
 

@@ -55,7 +55,7 @@ export function BotonMicrofono({
   );
 }
 
-/** Interruptor de «conversación por voz»: enviar al terminar de hablar y leer las respuestas. */
+/** Interruptor de «leer las respuestas en voz alta»: cada respuesta nueva se lee sola. */
 export function InterruptorModoVoz({
   activo,
   alCambiar,

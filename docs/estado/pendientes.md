@@ -184,9 +184,11 @@ Se pidió después del pedido de abajo y pasó delante de la voz de Elly y de la
 - [x] **Elly, modo conversación (10 dic 2026):** botón «Conversar», panel con orbe animado y barras de voz (escuchando / pensando / hablando) y micrófono que se reabre solo al terminar Elly (`panel-conversacion.tsx`). Pendiente: confirmar acciones por voz y llevarlo al chat de pantalla completa.
 - [x] **Barra lateral oscura (10 dic 2026):** Mi perfil › Apariencia › Barra lateral (clara/oscura), `data-barra` en `<html>`; la barra toma los tokens oscuros (y la marca, si el acento es negro).
 - [x] **Voz desplegada en Modal (10 dic 2026):** `https://daurissantana1--voz-elly-vozelly-web.us-east.modal.run`; arranque en frío ~74 s (sin torch.compile, `startup_timeout` 600), en caliente 5–8 s; Whisper transcribe es/en sin errores; sin clave, 401.
-- [ ] **Variables en Vercel (usuario):** cuenta del usuario + `modal setup`, secreto `voz-elly`, `modal deploy servicios/voz-elly/app.py` y `ELLY_VOZ_*` en Vercel. Hasta entonces, voz del navegador.
+- [x] **Voz de Elly a ElevenLabs Multilingual v2 (12 dic 2026):** fuera Modal/VoxCPM2 (`servicios/voz-elly` retirado); ElevenLabs por API con una voz de la biblioteca («Sarah» por defecto, `ELEVENLABS_VOZ_ID` la cambia), medidor por carácter (`voz.precio_caracter_usd`, migración `0198`) y respaldo del navegador si el primer trozo tarda más de 6 s.
+- [x] **Fuera el modo conversación (12 dic 2026):** sin botón «Conversar», panel ni micrófono manos libres; el dictado ya no se envía solo. Queda el botón de leer de cada respuesta y el interruptor «Leer las respuestas en voz alta».
+- [ ] **Clave de ElevenLabs en Vercel (usuario):** `ELEVENLABS_API_KEY` (y `ELEVENLABS_VOZ_ID` si se elige otra voz). Hasta entonces, voz del navegador. Probar la voz elegida en español e inglés.
 - [ ] Borrar `ANTHROPIC_API_KEY`/`ANTHROPIC_MODEL` de `.env.local` y `N8N_WEBHOOK_URL` de `.env.example` (sin uso).
-- [ ] **Elly actúa mientras se habla:** reutilizar las ~40 herramientas y `aprobaciones.ts` en un modo conversación por voz; token efímero desde el servidor, confirmación explícita de cada escritura y escrituras bloqueadas en «Ver como».
+- [x] ~~Elly actúa mientras se habla~~: descartado con el modo conversación (12 dic 2026).
 
 ## Ronda 4 — R2 acciones por entidad y arreglos de móvil (4 dic 2026)
 
