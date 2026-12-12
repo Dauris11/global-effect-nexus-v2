@@ -12,7 +12,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * Descarga de un PDF académico (el «gradua», el récord de notas o el PDF de un
  * pénsum). Bucket privado: sale solo por aquí, con enlace firmado de vida corta,
  * y cada descarga queda en la bitácora. Lo de un estudiante pide
- * `expedientes.leer`; lo de un pénsum, `catalogo.leer`. Sin permiso, 404.
+ * `expedientes.leer`; lo de un pénsum o el reglamento de una universidad,
+ * `catalogo.leer`. Sin permiso, 404.
  */
 export async function GET(_peticion: Request, { params }: { params: Promise<{ id: string }> }) {
   const usuario = await usuarioVerificado();
@@ -24,7 +25,7 @@ export async function GET(_peticion: Request, { params }: { params: Promise<{ id
   if (!UUID.test(id)) return new NextResponse("No encontrado", { status: 404 });
 
   const archivo = await archivoAcademicoPorId(id);
-  const permiso = archivo?.pensum_id ? "catalogo.leer" : "expedientes.leer";
+  const permiso = archivo?.estudiante_id ? "expedientes.leer" : "catalogo.leer";
 
   if (!archivo || !usuarioTienePermiso(usuario, permiso)) return new NextResponse("No encontrado", { status: 404 });
 
@@ -35,8 +36,8 @@ export async function GET(_peticion: Request, { params }: { params: Promise<{ id
   await registrar({
     usuarioId: usuario.id,
     accion: "archivo_academico.descargado",
-    entidad: archivo.pensum_id ? "pensum" : "estudiante",
-    entidadId: (archivo.pensum_id ?? archivo.estudiante_id) as string,
+    entidad: archivo.pensum_id ? "pensum" : archivo.universidad_id ? "universidad" : "estudiante",
+    entidadId: (archivo.pensum_id ?? archivo.universidad_id ?? archivo.estudiante_id) as string,
     datos: { tipo: archivo.tipo },
   });
 

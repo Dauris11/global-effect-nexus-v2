@@ -59,13 +59,14 @@ export async function subirArchivoAcademico(_p: EstadoArchivo, d: FormData): Pro
   const usuario = await requerirUsuario();
   const destino = String(d.get("destino") ?? "");
   const id = String(d.get("id") ?? "");
-  const tipo = destino === "pensum" ? "pensum_pdf" : String(d.get("tipo") ?? "");
+  // Un pénsum o una universidad solo tienen un tipo de archivo; un estudiante, varios.
+  const tipo = destino === "pensum" ? "pensum_pdf" : destino === "universidad" ? "reglamento_pdf" : String(d.get("tipo") ?? "");
   const archivo = d.get("archivo");
 
-  if (!UUID.test(id) || !["estudiante", "pensum"].includes(destino)) return { estado: "no_encontrado" };
+  if (!UUID.test(id) || !["estudiante", "pensum", "universidad"].includes(destino)) return { estado: "no_encontrado" };
   if (destino === "estudiante" && !TIPOS_ESTUDIANTE.includes(tipo)) return { estado: "no_encontrado" };
 
-  const permiso = destino === "pensum" ? "catalogo.escribir" : "expedientes.escribir";
+  const permiso = destino === "estudiante" ? "expedientes.escribir" : "catalogo.escribir";
 
   if (!usuarioTienePermiso(usuario, permiso)) return { estado: "no_permitido" };
   if (!(archivo instanceof File) || archivo.size === 0) return { estado: "no_es_pdf" };
@@ -114,13 +115,18 @@ export async function subirArchivoAcademico(_p: EstadoArchivo, d: FormData): Pro
   }
 
   const existe = await consultarUna<{ id: string }>(
-    destino === "pensum" ? `SELECT id FROM pensum WHERE id = $1` : `SELECT id FROM estudiante WHERE id = $1`,
+    destino === "pensum"
+      ? `SELECT id FROM pensum WHERE id = $1`
+      : destino === "universidad"
+        ? `SELECT id FROM universidad WHERE id = $1`
+        : `SELECT id FROM estudiante WHERE id = $1`,
     [id],
   );
 
   if (!existe) return { estado: "no_encontrado" };
 
-  const ruta = `academico/${destino === "pensum" ? "pensums" : "estudiantes"}/${id}/${randomUUID()}.pdf`;
+  const carpeta = destino === "pensum" ? "pensums" : destino === "universidad" ? "universidades" : "estudiantes";
+  const ruta = `academico/${carpeta}/${id}/${randomUUID()}.pdf`;
   const subida = await subirMaterial(ruta, new File([bytes as BlobPart], "archivo.pdf", { type: "application/pdf" }));
 
   if (!subida.ok) return { estado: "error" };
@@ -130,9 +136,14 @@ export async function subirArchivoAcademico(_p: EstadoArchivo, d: FormData): Pro
     // archivo registrado sin su avance ni un avance sin archivo.
     const archivoId = await enTransaccion(async (c) => {
       const r = await c.query<{ id: string }>(
-        `INSERT INTO archivo_academico (estudiante_id, pensum_id, tipo, ruta, nombre, tamano, subido_por)
-         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-        [destino === "estudiante" ? id : null, destino === "pensum" ? id : null, tipo, ruta, archivo.name.slice(0, 160), archivo.size, usuario.id],
+        `INSERT INTO archivo_academico (estudiante_id, pensum_id, universidad_id, tipo, ruta, nombre, tamano, subido_por)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+        [
+          destino === "estudiante" ? id : null,
+          destino === "pensum" ? id : null,
+          destino === "universidad" ? id : null,
+          tipo, ruta, archivo.name.slice(0, 160), archivo.size, usuario.id,
+        ],
       );
       const nuevo = r.rows[0].id;
 
@@ -167,7 +178,7 @@ export async function subirArchivoAcademico(_p: EstadoArchivo, d: FormData): Pro
     await registrar({
       usuarioId: usuario.id,
       accion: "archivo_academico.subido",
-      entidad: destino === "pensum" ? "pensum" : "estudiante",
+      entidad: destino,
       entidadId: id,
       datos: { tipo, tamano: archivo.size, archivo: archivoId, filas: lectura?.filas.length },
     });
@@ -205,14 +216,14 @@ export async function quitarArchivoAcademico(_p: EstadoArchivo, d: FormData): Pr
 
   if (!UUID.test(id)) return { estado: "no_encontrado" };
 
-  const fila = await consultarUna<{ ruta: string; estudiante_id: string | null; pensum_id: string | null; tipo: string }>(
-    `SELECT ruta, estudiante_id, pensum_id, tipo FROM archivo_academico WHERE id = $1`,
+  const fila = await consultarUna<{ ruta: string; estudiante_id: string | null; pensum_id: string | null; universidad_id: string | null; tipo: string }>(
+    `SELECT ruta, estudiante_id, pensum_id, universidad_id, tipo FROM archivo_academico WHERE id = $1`,
     [id],
   );
 
   if (!fila) return { estado: "no_encontrado" };
 
-  const permiso = fila.pensum_id ? "catalogo.escribir" : "expedientes.escribir";
+  const permiso = fila.estudiante_id ? "expedientes.escribir" : "catalogo.escribir";
 
   if (!usuarioTienePermiso(usuario, permiso)) return { estado: "no_permitido" };
 
@@ -223,8 +234,8 @@ export async function quitarArchivoAcademico(_p: EstadoArchivo, d: FormData): Pr
   await registrar({
     usuarioId: usuario.id,
     accion: "archivo_academico.quitado",
-    entidad: fila.pensum_id ? "pensum" : "estudiante",
-    entidadId: (fila.pensum_id ?? fila.estudiante_id) as string,
+    entidad: fila.pensum_id ? "pensum" : fila.universidad_id ? "universidad" : "estudiante",
+    entidadId: (fila.pensum_id ?? fila.universidad_id ?? fila.estudiante_id) as string,
     datos: { tipo: fila.tipo },
   });
 

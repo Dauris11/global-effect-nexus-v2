@@ -9124,20 +9124,8 @@
       "becas_nota_minima_360": {
         "label": "Passing grade in Global Effect 360"
       },
-      "becas_creditos_maximos_ucateci": {
-        "label": "Maximum credits · UCATECI"
-      },
-      "becas_creditos_maximos_unphu": {
-        "label": "Maximum credits · UNPHU"
-      },
-      "becas_creditos_maximos_uasd": {
-        "label": "Maximum credits · UASD"
-      },
-      "becas_creditos_maximos_utesa": {
-        "label": "Maximum credits · UTESA"
-      },
       "becas_creditos_maximos_cuatrimestre": {
-        "label": "Maximum credits · General"
+        "label": "Maximum credits per term · General (when the university has none)"
       },
       "asistente_dias_sin_verificar": {
         "label": "Days before asking for a rule to be reviewed"
@@ -10850,7 +10838,8 @@
       "type": {
         "gradua": "Graduation check (course validation)",
         "record_notas": "Grade record",
-        "pensum_pdf": "Official curriculum"
+        "pensum_pdf": "Official curriculum",
+        "reglamento_pdf": "Official regulations"
       },
       "errors": {
         "no_permitido": "You don't have permission to upload files here.",
@@ -11034,6 +11023,20 @@
         "step1": "Choose the university and the term of the grades.",
         "step2": "Upload the photo or PDF of the list, or paste the list."
       }
+    },
+    "regulation": {
+      "title": "Regulations",
+      "maxCredits": "Maximum credits per term",
+      "maxCreditsHint": "Empty = the general one in Settings",
+      "since": "Regulations in force since",
+      "graduation": "Graduation requirements",
+      "graduationHint": "Credits, community service, language, thesis or internship…",
+      "summary": "Regulations summary",
+      "summaryHint": "Calendar, course withdrawal, academic probation, index for the scholarship… Elly uses it to answer.",
+      "pdfTitle": "Official regulations (PDF)",
+      "sinceShown": "In force since {fecha}",
+      "credits": "Cap of {n} credits per term",
+      "creditsGeneral": "Credit cap: the general one ({n})"
     }
   },
   "export": {

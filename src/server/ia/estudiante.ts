@@ -8,8 +8,8 @@ import {
 } from "@/server/ia/conversaciones";
 import { envolverDatos } from "@/lib/ia-seguridad";
 import { NOTA_APROBADA, promedio } from "@/lib/notas";
-import { topeCreditosDeUniversidad } from "@/lib/reglas-academicas";
 import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
+import { topeCreditosDelEstudiante } from "@/server/universidades/reglas";
 import {
   condicionEnLaFundacion,
   materiasInscritas,
@@ -155,10 +155,7 @@ export async function instruccionesPara(
 
   const notaMinima360 =
     Number(valoresParametros["becas.nota_minima_360"]) || NOTA_APROBADA;
-  const pautaCreditos = topeCreditosDeUniversidad(
-    estudiante.universidad,
-    valoresParametros,
-  );
+  const pautaCreditos = await topeCreditosDelEstudiante(estudiante.id);
 
   const valores = notas.map((nota) => nota.nota);
   // El índice sale de los de cada fila, no de convertir el promedio: el

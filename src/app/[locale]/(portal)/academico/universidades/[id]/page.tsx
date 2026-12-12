@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { LogoUniversidad } from "@/components/universidades/logo-universidad";
+import { ArchivosAcademicos } from "@/components/universidades/archivos-academicos";
 import { FormCarrera, FormUniversidad } from "@/components/universidades/formularios";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +17,8 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { textoDePuntos } from "@/lib/indice-academico";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { carrerasDeUniversidad, universidadPorId } from "@/server/universidades/consultas";
+import { archivosAcademicos, carrerasDeUniversidad, universidadPorId } from "@/server/universidades/consultas";
+import { parametros } from "@/server/parametros/consultas";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -35,11 +37,13 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
 
   if (!universidad) notFound();
 
-  const [t, te, carreras, mensajes] = await Promise.all([
+  const [t, te, carreras, mensajes, reglamentos, valores] = await Promise.all([
     getTranslations({ locale, namespace: "catalog" }),
     getTranslations({ locale, namespace: "export" }),
     carrerasDeUniversidad(id),
     mensajesCliente(["catalog"]),
+    archivosAcademicos("universidad", id),
+    parametros(),
   ]);
   const puedeEscribir = usuarioTienePermiso(usuario, "catalogo.escribir");
 
@@ -101,6 +105,27 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
         })}
       </p>
 
+      <p className="texto-meta">
+        {universidad.creditos_maximos_periodo
+          ? t("regulation.credits", { n: universidad.creditos_maximos_periodo })
+          : t("regulation.creditsGeneral", { n: Number(valores["becas.creditos_maximos_cuatrimestre"]) })}
+        {universidad.reglamento_actualizado && ` · ${t("regulation.sinceShown", { fecha: universidad.reglamento_actualizado })}`}
+      </p>
+
+      <SeccionReglamento
+        titulo={t("regulation.title")}
+        tituloRequisitos={t("regulation.graduation")}
+        requisitos={universidad.requisitos_graduacion}
+        resumen={universidad.reglamento_resumen}
+      />
+
+      <NextIntlClientProvider messages={mensajes}>
+        <section className="space-y-2">
+          <h2 className="texto-titulo-seccion">{t("regulation.pdfTitle")}</h2>
+          <ArchivosAcademicos destino="universidad" id={id} archivos={reglamentos} tipos={["reglamento_pdf"]} puedeEscribir={puedeEscribir} />
+        </section>
+      </NextIntlClientProvider>
+
       {puedeEscribir && (
         <NextIntlClientProvider messages={mensajes}>
           <div className="flex flex-wrap gap-2">
@@ -130,5 +155,37 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
         </ul>
       )}
     </div>
+  );
+}
+
+/** Requisitos de graduación y resumen del reglamento, tal como los dejó coordinación. */
+function SeccionReglamento({
+  titulo,
+  tituloRequisitos,
+  requisitos,
+  resumen,
+}: {
+  titulo: string;
+  tituloRequisitos: string;
+  requisitos: string | null;
+  resumen: string | null;
+}) {
+  if (!requisitos && !resumen) return null;
+
+  return (
+    <section className="space-y-3 rounded-card border border-linea bg-card p-4">
+      {resumen && (
+        <div className="space-y-1">
+          <h2 className="texto-titulo-seccion">{titulo}</h2>
+          <p className="text-body whitespace-pre-line text-tinta-2">{resumen}</p>
+        </div>
+      )}
+      {requisitos && (
+        <div className="space-y-1">
+          <h3 className="text-label font-semibold text-tinta">{tituloRequisitos}</h3>
+          <p className="text-body whitespace-pre-line text-tinta-2">{requisitos}</p>
+        </div>
+      )}
+    </section>
   );
 }

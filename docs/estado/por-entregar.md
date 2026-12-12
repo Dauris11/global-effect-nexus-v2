@@ -5,7 +5,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 ## Documentos que hay que conseguir
 
-- [ ] **Reglamento académico de cada universidad** (UCATECI, UNPHU, UTESA, UASD). De cada uno hace falta:
+- [ ] **Reglamento académico de cada universidad** (UCATECI, UNPHU, UTESA, UASD). Desde el 12 dic 2026 **se carga directo en el sistema**, sin pasar por el desarrollador: Académico › Universidades › (universidad) › Editar, secciones «Reglas del índice» y «Reglamento», y el PDF en «Reglamento oficial». Cuando cambie, se edita ahí. De cada uno hace falta:
   - [ ] Cómo se divide el año (cuatrimestres, semestres…) y cuántas rondas hay.
   - [ ] Las letras y cuánto vale cada una, y la letra mínima para aprobar.
   - [ ] Si una materia retirada cuenta o no al calcular el índice, y si se corta o se redondea.

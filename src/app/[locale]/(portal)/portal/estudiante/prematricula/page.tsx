@@ -12,12 +12,11 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirRol } from "@/lib/auth";
 import { textoDeFechaLocal } from "@/lib/clases";
-import { topeCreditosDeUniversidad } from "@/lib/reglas-academicas";
 import { materiasOfertadas } from "@/server/estudiantes/academico";
 import { cumplimientoCuatrimestralEstudiante, estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { iniciarInscripcionesVigentes, tandasDelEstudiante, ventanaVigente } from "@/server/global360/consultas";
 import { catalogoMatricula360 } from "@/server/moodle/consultas";
-import { parametros } from "@/server/parametros/consultas";
+import { topeCreditosDelEstudiante } from "@/server/universidades/reglas";
 
 export async function generateMetadata({
   params,
@@ -53,10 +52,9 @@ export default async function PaginaPrematricula({
   // Antes de leer: así el estado de cada inscripción ya es el de hoy.
   await iniciarInscripcionesVigentes();
 
-  const [t, ventana, valoresParametros] = await Promise.all([
+  const [t, ventana] = await Promise.all([
     getTranslations({ locale, namespace: "studentClasses" }),
     ventanaVigente(),
-    parametros(),
   ]);
 
   if (!ventana) {
@@ -85,7 +83,7 @@ export default async function PaginaPrematricula({
     mensajesCliente(["studentClasses"]),
   ]);
 
-  const pauta = topeCreditosDeUniversidad(estudiante.universidad, valoresParametros);
+  const pauta = await topeCreditosDelEstudiante(estudiante.id);
   const cierra = textoDeFechaLocal(ventana.cierra, idioma);
   const abre = textoDeFechaLocal(ventana.abre, idioma);
 

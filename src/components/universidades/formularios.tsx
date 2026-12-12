@@ -135,6 +135,8 @@ export function FormUniversidad({
     puntos_por_letra: Record<string, number>; letra_minima_aprobar: string;
     retirada_cuenta_en_divisor: boolean; redondeo_indice: string; reglas_confirmadas: boolean;
     indice_maximo: number | null; indice_minimo_periodo: number | null; indice_minimo_acumulado: number | null;
+    creditos_maximos_periodo: number | null; requisitos_graduacion: string | null;
+    reglamento_resumen: string | null; reglamento_actualizado: string | null;
   };
 }) {
   const t = useTranslations("catalog");
@@ -212,6 +214,29 @@ export function FormUniversidad({
             <input type="checkbox" name="confirmadas" value="si" defaultChecked={universidad?.reglas_confirmadas} className="size-4" />
             {t("rules.confirmed")}
           </label>
+            </div>
+          </details>
+          {/* El reglamento cambia de un año a otro: todo esto se edita aquí, sin tocar código. */}
+          <details className="rounded-control border border-linea p-3">
+            <summary className="min-h-11 cursor-pointer text-sm font-semibold">{t("regulation.title")}</summary>
+            <div className="mt-3 space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Campo id={`u-creditos-${k}`} etiqueta={t("regulation.maxCredits")}>
+                  <Input id={`u-creditos-${k}`} name="creditos_maximos" inputMode="numeric" maxLength={2}
+                    placeholder={t("regulation.maxCreditsHint")} defaultValue={universidad?.creditos_maximos_periodo ?? ""} />
+                </Campo>
+                <Campo id={`u-vigente-${k}`} etiqueta={t("regulation.since")}>
+                  <Input id={`u-vigente-${k}`} name="reglamento_actualizado" type="date" defaultValue={universidad?.reglamento_actualizado ?? ""} />
+                </Campo>
+              </div>
+              <Campo id={`u-requisitos-${k}`} etiqueta={t("regulation.graduation")}>
+                <Textarea id={`u-requisitos-${k}`} name="requisitos_graduacion" rows={3} maxLength={4000}
+                  placeholder={t("regulation.graduationHint")} defaultValue={universidad?.requisitos_graduacion ?? ""} />
+              </Campo>
+              <Campo id={`u-resumen-${k}`} etiqueta={t("regulation.summary")}>
+                <Textarea id={`u-resumen-${k}`} name="reglamento_resumen" rows={6} maxLength={8000}
+                  placeholder={t("regulation.summaryHint")} defaultValue={universidad?.reglamento_resumen ?? ""} />
+              </Campo>
             </div>
           </details>
           {universidad && (

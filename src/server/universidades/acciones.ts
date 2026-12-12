@@ -104,6 +104,19 @@ export async function guardarUniversidad(_p: EstadoCatalogo, d: FormData): Promi
   const indiceMaximo = numeroOpcional(d, "indice_maximo", 10);
   const minimoPeriodo = numeroOpcional(d, "minimo_periodo", 10);
   const minimoAcumulado = numeroOpcional(d, "minimo_acumulado", 10);
+  // Reglamento: tope de créditos (vacío = el general), requisitos y resumen que lee Elly.
+  const creditosTexto = texto(d, "creditos_maximos", 3);
+  const creditosMaximos = creditosTexto === "" ? null : Number(creditosTexto);
+  const requisitos = texto(d, "requisitos_graduacion", 4000) || null;
+  const resumen = texto(d, "reglamento_resumen", 8000) || null;
+  const vigenteDesde = texto(d, "reglamento_actualizado", 10) || null;
+
+  if (
+    (creditosMaximos !== null && !(Number.isInteger(creditosMaximos) && creditosMaximos >= 1 && creditosMaximos <= 60)) ||
+    (vigenteDesde !== null && !/^\d{4}-\d{2}-\d{2}$/.test(vigenteDesde))
+  ) {
+    return { estado: "dato_invalido" };
+  }
 
   if (!siglas || !nombre || !REGIMENES.includes(regimen) || (id && !UUID.test(id)) || !puntos || !(letraMinima in puntos) || indiceMaximo === "invalido" || minimoPeriodo === "invalido" || minimoAcumulado === "invalido" || (typeof indiceMaximo === "number" && ((typeof minimoPeriodo === "number" && minimoPeriodo > indiceMaximo) || (typeof minimoAcumulado === "number" && minimoAcumulado > indiceMaximo)))) {
     return { estado: "dato_invalido" };
@@ -131,16 +144,19 @@ export async function guardarUniversidad(_p: EstadoCatalogo, d: FormData): Promi
           `UPDATE universidad SET siglas = $2, nombre = $3, regimen = $4, activa = $5,
                   puntos_por_letra = $6::jsonb, letra_minima_aprobar = $7,
                   retirada_cuenta_en_divisor = $8, redondeo_indice = $9, reglas_confirmadas = $10,
-                  indice_maximo = $11, indice_minimo_periodo = $12, indice_minimo_acumulado = $13
+                  indice_maximo = $11, indice_minimo_periodo = $12, indice_minimo_acumulado = $13,
+                  creditos_maximos_periodo = $14, requisitos_graduacion = $15, reglamento_resumen = $16,
+                  reglamento_actualizado = $17::date
             WHERE id = $1 RETURNING id`,
-          [id, siglas, nombre, regimen, activa, JSON.stringify(puntos), letraMinima, retirada, redondeo, confirmadas, indiceMaximo, minimoPeriodo, minimoAcumulado],
+          [id, siglas, nombre, regimen, activa, JSON.stringify(puntos), letraMinima, retirada, redondeo, confirmadas, indiceMaximo, minimoPeriodo, minimoAcumulado, creditosMaximos, requisitos, resumen, vigenteDesde],
         )
       : await consultarUna<{ id: string }>(
           `INSERT INTO universidad (siglas, nombre, regimen, activa, puntos_por_letra, letra_minima_aprobar,
                                    retirada_cuenta_en_divisor, redondeo_indice, reglas_confirmadas,
-                                   indice_maximo, indice_minimo_periodo, indice_minimo_acumulado)
-           VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
-          [siglas, nombre, regimen, activa, JSON.stringify(puntos), letraMinima, retirada, redondeo, confirmadas, indiceMaximo, minimoPeriodo, minimoAcumulado],
+                                   indice_maximo, indice_minimo_periodo, indice_minimo_acumulado,
+                                   creditos_maximos_periodo, requisitos_graduacion, reglamento_resumen, reglamento_actualizado)
+           VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16::date) RETURNING id`,
+          [siglas, nombre, regimen, activa, JSON.stringify(puntos), letraMinima, retirada, redondeo, confirmadas, indiceMaximo, minimoPeriodo, minimoAcumulado, creditosMaximos, requisitos, resumen, vigenteDesde],
         );
 
     if (!fila) return { estado: "no_encontrado" };
@@ -163,7 +179,7 @@ export async function guardarUniversidad(_p: EstadoCatalogo, d: FormData): Promi
       accion: id ? "universidad.editada" : "universidad.creada",
       entidad: "universidad",
       entidadId: fila.id,
-      datos: { siglas, regimen, activa, puntos, letraMinima, retirada, redondeo, confirmadas, logo: logo ? "subido" : quitarLogo ? "quitado" : "igual" },
+      datos: { siglas, regimen, activa, puntos, letraMinima, retirada, redondeo, confirmadas, creditosMaximos, vigenteDesde, logo: logo ? "subido" : quitarLogo ? "quitado" : "igual" },
     });
   } catch (error) {
     if (esDuplicado(error)) return { estado: "duplicado" };

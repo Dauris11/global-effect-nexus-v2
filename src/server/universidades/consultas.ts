@@ -84,6 +84,12 @@ export type ReglasUniversidad = {
   indice_maximo: number | null;
   indice_minimo_periodo: number | null;
   indice_minimo_acumulado: number | null;
+  /** Tope de matrícula por período; null = el general de Parámetros. */
+  creditos_maximos_periodo: number | null;
+  requisitos_graduacion: string | null;
+  reglamento_resumen: string | null;
+  /** `YYYY-MM-DD` desde el que rige el reglamento cargado. */
+  reglamento_actualizado: string | null;
 };
 
 export async function universidadPorId(id: string) {
@@ -91,7 +97,9 @@ export async function universidadPorId(id: string) {
     `SELECT id, siglas, nombre, regimen, activa, logo_ruta, puntos_por_letra, letra_minima_aprobar,
             retirada_cuenta_en_divisor, redondeo_indice, reglas_confirmadas,
             indice_maximo::float8 AS indice_maximo, indice_minimo_periodo::float8 AS indice_minimo_periodo,
-            indice_minimo_acumulado::float8 AS indice_minimo_acumulado
+            indice_minimo_acumulado::float8 AS indice_minimo_acumulado,
+            creditos_maximos_periodo::int AS creditos_maximos_periodo, requisitos_graduacion, reglamento_resumen,
+            to_char(reglamento_actualizado, 'YYYY-MM-DD') AS reglamento_actualizado
        FROM universidad WHERE id = $1`,
     [id],
   );
@@ -412,7 +420,7 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
 
 export type ArchivoAcademico = {
   id: string;
-  tipo: "gradua" | "record_notas" | "pensum_pdf";
+  tipo: "gradua" | "record_notas" | "pensum_pdf" | "reglamento_pdf";
   nombre: string;
   tamano: number;
   created_at: string;
@@ -423,21 +431,21 @@ export type ArchivoAcademico = {
  * Los PDF de un estudiante o de un pénsum, del más reciente al más antiguo. Las fotos
  * del récord de secundaria llevan su propio panel (`record_liceo_id`), por eso no salen aquí.
  */
-export async function archivosAcademicos(destino: "estudiante" | "pensum", id: string): Promise<ArchivoAcademico[]> {
+export async function archivosAcademicos(destino: "estudiante" | "pensum" | "universidad", id: string): Promise<ArchivoAcademico[]> {
   return consultar<ArchivoAcademico>(
     `SELECT a.id, a.tipo, a.nombre, a.tamano, a.created_at::text AS created_at, u.nombre AS subido_por_nombre
        FROM archivo_academico a LEFT JOIN usuario u ON u.id = a.subido_por
-      WHERE ${destino === "pensum" ? "a.pensum_id" : "a.estudiante_id"} = $1
+      WHERE CASE $2::text WHEN 'pensum' THEN a.pensum_id WHEN 'universidad' THEN a.universidad_id ELSE a.estudiante_id END = $1
         AND a.record_liceo_id IS NULL
       ORDER BY a.created_at DESC`,
-    [id],
+    [id, destino],
   );
 }
 
 /** Para la ruta de descarga: la ruta del bucket y a quién pertenece. */
 export async function archivoAcademicoPorId(id: string) {
-  return consultarUna<{ ruta: string; estudiante_id: string | null; pensum_id: string | null; tipo: string }>(
-    `SELECT ruta, estudiante_id, pensum_id, tipo FROM archivo_academico WHERE id = $1`,
+  return consultarUna<{ ruta: string; estudiante_id: string | null; pensum_id: string | null; universidad_id: string | null; tipo: string }>(
+    `SELECT ruta, estudiante_id, pensum_id, universidad_id, tipo FROM archivo_academico WHERE id = $1`,
     [id],
   );
 }

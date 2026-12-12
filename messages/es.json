@@ -9124,20 +9124,8 @@
       "becas_nota_minima_360": {
         "label": "Nota aprobatoria en Global Effect 360"
       },
-      "becas_creditos_maximos_ucateci": {
-        "label": "Créditos máximos · UCATECI"
-      },
-      "becas_creditos_maximos_unphu": {
-        "label": "Créditos máximos · UNPHU"
-      },
-      "becas_creditos_maximos_uasd": {
-        "label": "Créditos máximos · UASD"
-      },
-      "becas_creditos_maximos_utesa": {
-        "label": "Créditos máximos · UTESA"
-      },
       "becas_creditos_maximos_cuatrimestre": {
-        "label": "Créditos máximos · General"
+        "label": "Créditos máximos por período · General (si la universidad no tiene el suyo)"
       },
       "asistente_dias_sin_verificar": {
         "label": "Días antes de pedir revisar una norma"
@@ -10850,7 +10838,8 @@
       "type": {
         "gradua": "Gradua (validación de asignaturas)",
         "record_notas": "Récord de notas",
-        "pensum_pdf": "Plan de estudios oficial"
+        "pensum_pdf": "Plan de estudios oficial",
+        "reglamento_pdf": "Reglamento oficial"
       },
       "errors": {
         "no_permitido": "No tienes permiso para subir archivos aquí.",
@@ -11034,6 +11023,20 @@
         "step1": "Elige la universidad y el período de las notas.",
         "step2": "Sube la foto o el PDF del listado, o pega la lista."
       }
+    },
+    "regulation": {
+      "title": "Reglamento",
+      "maxCredits": "Máximo de créditos por período",
+      "maxCreditsHint": "Vacío = el general de Parámetros",
+      "since": "Reglamento vigente desde",
+      "graduation": "Requisitos de graduación",
+      "graduationHint": "Créditos, servicio comunitario, idioma, tesis o pasantía…",
+      "summary": "Resumen del reglamento",
+      "summaryHint": "Calendario, retiro de materias, prueba académica, índice para la beca… Elly lo usa para contestar.",
+      "pdfTitle": "Reglamento oficial (PDF)",
+      "sinceShown": "Vigente desde {fecha}",
+      "credits": "Tope de {n} créditos por período",
+      "creditsGeneral": "Tope de créditos: el general ({n})"
     }
   },
   "export": {

@@ -29,7 +29,7 @@ export function ArchivosAcademicos({
   tipos,
   puedeEscribir,
 }: {
-  destino: "estudiante" | "pensum";
+  destino: "estudiante" | "pensum" | "universidad";
   id: string;
   archivos: ArchivoAcademico[];
   /** Tipos que se pueden subir aquí. */

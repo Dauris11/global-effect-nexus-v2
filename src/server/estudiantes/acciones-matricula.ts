@@ -6,12 +6,9 @@ import { registrar } from "@/lib/auditoria";
 import { requerirRol } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
-import {
-  MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE,
-  topeCreditosDeUniversidad,
-} from "@/lib/reglas-academicas";
+import { MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE } from "@/lib/reglas-academicas";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
-import { parametros } from "@/server/parametros/consultas";
+import { topeCreditosDelEstudiante } from "@/server/universidades/reglas";
 
 /**
  * Matrícula universitaria del estudiante: elegir sus materias del período.
@@ -82,11 +79,7 @@ export async function inscribirseEnMateria(
 
   if (!esUuid(materiaId)) return { estado: "invalida" };
 
-  const valoresParametros = await parametros();
-  const { tope: topeCreditos } = topeCreditosDeUniversidad(
-    estudiante.universidad,
-    valoresParametros,
-  );
+  const { tope: topeCreditos } = await topeCreditosDelEstudiante(estudiante.id);
 
   try {
     const creada = await consultarUna<{ id: string }>(
