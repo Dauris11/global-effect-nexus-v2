@@ -12,14 +12,18 @@ export default async function LayoutReportes({ children }: { children: React.Rea
   const [usuario, t] = await Promise.all([requerirUsuario(), getTranslations("reports.menu")]);
   const secciones = reportesDeUsuario(usuario).map((s) => ({ clave: s.clave, etiqueta: t(s.clave) }));
 
-  if (secciones.length <= 1) return <>{children}</>;
+  // El armazón deja Reportes a todo el ancho (como Configuración): el submenú va pegado a la barra principal y
+  // el contenido lleva aquí su margen y su ancho máximo, centrado en el espacio que queda.
+  const contenido = <div className="mx-auto w-full max-w-[1200px] px-4 pt-5 md:px-8 md:pt-7 lg:px-10">{children}</div>;
+
+  if (secciones.length <= 1) return contenido;
 
   return (
     <div className="flex min-h-[calc(100dvh-4rem)] w-full flex-col md:flex-row">
       <aside className="border-b border-linea px-4 pt-3 pb-2 md:w-56 md:shrink-0 md:border-r md:border-b-0 md:px-3 md:py-6">
         <MenuReportes titulo={t("label")} secciones={secciones} />
       </aside>
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-1">{contenido}</div>
     </div>
   );
 }

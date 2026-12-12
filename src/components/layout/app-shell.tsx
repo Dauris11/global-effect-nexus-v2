@@ -80,7 +80,8 @@ export function AppShell({
   const contraida = preferencia ?? enTablet;
   const [abiertaEnMovil, setAbiertaEnMovil] = useState(false);
   const ruta = usePathname();
-  const esConfiguracion = ruta === "/configuracion" || ruta.startsWith("/configuracion/");
+  // Configuración y Reportes llevan su propio submenú pegado a la barra lateral principal: ocupan todo el ancho.
+  const conSubmenu = ["/configuracion", "/reportes"].some((base) => ruta === base || ruta.startsWith(`${base}/`));
 
   // Al navegar, la hoja del menú móvil se cierra: si no, taparía la página recién
   // abierta y habría que cerrarlo a mano en cada salto. Se ajusta durante el
@@ -138,10 +139,10 @@ export function AppShell({
             />
           </div>
 
-          {/* En Configuración ocupamos todo el ancho sin centrado para pegar el submenú a la barra lateral principal. */}
+          {/* En Configuración y Reportes ocupamos todo el ancho sin centrado para pegar el submenú a la barra lateral principal. */}
           <main
             className={
-              esConfiguracion
+              conSubmenu
                 ? "w-full max-w-none flex-1 px-0 pt-0 pb-[calc(9.5rem+env(safe-area-inset-bottom))] md:pb-[88px]"
                 : "mx-auto w-full max-w-[1200px] flex-1 px-4 pt-6 pb-[calc(9.5rem+env(safe-area-inset-bottom))] md:px-6 md:pt-8 md:pb-[88px] lg:px-8"
             }
