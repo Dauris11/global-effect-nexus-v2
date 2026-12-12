@@ -9,7 +9,7 @@ import { AnimacionVoz } from "@/components/ia/ventana-conversacion";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Info, Mic, Pause, Sparkles, X } from "@/components/ui/icon";
 import { Textarea } from "@/components/ui/textarea";
-import { clavePapelPendiente } from "@/lib/expediente-papel";
+import { clavePapelPendiente, type ExpedienteLeido } from "@/lib/expediente-papel";
 import { cerrarEntrevistaAction, type EstadoEntrevista } from "@/server/expedientes/acciones-entrevista";
 
 /**
@@ -20,10 +20,25 @@ import { cerrarEntrevistaAction, type EstadoEntrevista } from "@/server/expedien
  * escucha se puede pausar; al pausar, lo transcrito se puede corregir a mano. «Terminar y llenar la ficha» guarda
  * la transcripción en el historial y abre el expediente en edición con los campos vacíos rellenados y marcados,
  * para revisarlos antes de guardar (el mismo camino que el expediente en papel). Nada se guarda solo.
+ *
+ * Desde el reclutamiento de Habitudes se pasa `cerrar` (su propia acción, con su puerta) y `alLeer`: el formulario
+ * guiado recibe la lectura en el acto, sin recargar, porque la ficha puede no existir todavía.
  */
-export function EntrevistaElly({ estudianteId, idioma }: { estudianteId: string; idioma: "es" | "en" }) {
+export function EntrevistaElly({
+  estudianteId,
+  idioma,
+  cerrar,
+  alLeer,
+  abrirAlInicio = false,
+}: {
+  estudianteId?: string;
+  idioma: "es" | "en";
+  cerrar?: (transcripcion: string) => Promise<EstadoEntrevista>;
+  alLeer?: (leido: ExpedienteLeido, transcripcion: string) => void;
+  abrirAlInicio?: boolean;
+}) {
   const t = useTranslations("entrevistaElly");
-  const [abierta, setAbierta] = useState(false);
+  const [abierta, setAbierta] = useState(abrirAlInicio);
   const [empezada, setEmpezada] = useState(false);
   const [error, setError] = useState<EstadoEntrevista["estado"] | null>(null);
   const [cerrando, iniciarCierre] = useTransition();
@@ -46,9 +61,19 @@ export function EntrevistaElly({ estudianteId, idioma }: { estudianteId: string;
 
     if (!texto) return setError("vacia");
     iniciarCierre(async () => {
-      const r = await cerrarEntrevistaAction(estudianteId, texto).catch((): EstadoEntrevista => ({ estado: "error" }));
+      const r = await (cerrar ? cerrar(texto) : estudianteId ? cerrarEntrevistaAction(estudianteId, texto) : Promise.resolve<EstadoEntrevista>({ estado: "invalida" })).catch(
+        (): EstadoEntrevista => ({ estado: "error" }),
+      );
 
       if (r.estado !== "ok") return setError(r.estado);
+      if (alLeer) {
+        alLeer(r.leido, texto);
+        voz.setTexto("");
+        setEmpezada(false);
+        setAbierta(false);
+        return;
+      }
+      if (!estudianteId) return;
       window.sessionStorage.setItem(clavePapelPendiente(estudianteId), JSON.stringify(r.leido));
       // Recarga completa: el formulario aplica la lectura pendiente al montarse en modo edición.
       window.location.assign(`${window.location.pathname}?editar=1`);

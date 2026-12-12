@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CalendarDays, Camera, Info, Pencil, School } from "@/components/ui/icon";
+import { CalendarDays, Camera, Info, Mic, Pencil, School } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -8,6 +8,8 @@ import { AvatarPersona, PersonaConFoto } from "@/components/app/avatar-persona";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
+import { HistorialEntrevistas } from "@/components/expedientes/historial-entrevistas";
+import { CaminoReclutado } from "@/components/habitudes/reclutamiento/camino-reclutado";
 import { IndicadorCompletitud } from "@/components/habitudes/reclutamiento/completitud";
 import { BotonImprimir, DecisionReclutado } from "@/components/habitudes/reclutamiento/decision-reclutado";
 import { ResumenFicha } from "@/components/habitudes/reclutamiento/resumen-ficha";
@@ -17,7 +19,7 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { completitud, ETIQUETA_CAMPO } from "@/lib/reclutamiento";
-import { candidatoReclutamiento } from "@/server/habitudes/reclutamiento";
+import { candidatoReclutamiento, seguimientoDelReclutado } from "@/server/habitudes/reclutamiento";
 
 const RUTA = "/habitudes/visitas/reclutamiento";
 
@@ -39,13 +41,14 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
   const usuario = await requerirPermiso("expedientes.postular");
   // El primer filtro es de Administración: el Director de Habitudes ve la ficha, pero no decide.
   const decide = usuarioTienePermiso(usuario, "expedientes.escribir");
-  const [t, { candidato: c, esDirector }, mensajes] = await Promise.all([
+  const [t, { candidato: c, esDirector }, mensajes, seguimiento] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     candidatoReclutamiento(id),
     mensajesCliente(["habitudes", "records", "appUi"]),
+    seguimientoDelReclutado(id),
   ]);
 
-  if (!c) notFound();
+  if (!c || !seguimiento) notFound();
   const { faltan } = completitud(c.ficha);
   const editable = c.estado === "reclutado" || (esDirector && c.estado === "postulado");
 
@@ -57,6 +60,12 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
         secondaryActions={
           <div className="flex flex-wrap gap-2 print:hidden">
             <BotonImprimirCliente mensajes={mensajes} />
+            {editable && usuarioTienePermiso(usuario, "ia.usar") && (
+              <Link href={`${RUTA}/${c.id}/editar?elly=1`} className={variantesBoton({ variant: "outline", size: "sm" })}>
+                <Mic aria-hidden />
+                {t("elly.boton")}
+              </Link>
+            )}
             {editable && (
               <Link href={`${RUTA}/${c.id}/editar`} className={variantesBoton({ variant: "outline", size: "sm" })}>
                 <Pencil aria-hidden />
@@ -131,7 +140,11 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
         </NextIntlClientProvider>
       )}
 
+      <CaminoReclutado locale={locale} estado={c.estado} creado={c.creado} etapas={seguimiento.etapas} />
+
       <ResumenFicha ficha={c.ficha} liceoNombre={c.liceo_nombre} />
+
+      <HistorialEntrevistas locale={locale} entrevistas={seguimiento.entrevistas} />
     </PageContainer>
   );
 }

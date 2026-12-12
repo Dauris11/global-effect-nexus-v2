@@ -1350,8 +1350,8 @@ export async function activarDesdeAcademiaAction(
 
   try {
     const res = await enTransaccion(async (cliente) => {
-      const fila = await cliente.query<{ estado: string; nombre: string }>(
-        `SELECT estado::text AS estado, nombre FROM estudiante WHERE id = $1 FOR UPDATE`,
+      const fila = await cliente.query<{ estado: string; nombre: string; reclutado_por: string | null }>(
+        `SELECT estado::text AS estado, nombre, reclutado_por::text AS reclutado_por FROM estudiante WHERE id = $1 FOR UPDATE`,
         [id],
       );
       const actual = fila.rows[0];
@@ -1402,6 +1402,17 @@ export async function activarDesdeAcademiaAction(
 
     if (res === "no_encontrado" || res === "invalido" || res === "faltan_datos_universidad") {
       return { estado: res };
+    }
+
+    // El profesor de Habitudes que lo reclutó sigue su camino hasta el final (dic 2026).
+    if (res.reclutado_por) {
+      await notificarUsuario({
+        usuarioId: res.reclutado_por,
+        titulo: decision === "aprobar" ? `${res.nombre} ya es becado activo` : `${res.nombre} no aprobó la Academia de Liderazgo`,
+        mensaje: motivo || `${usuario.nombre} cerró su paso por la Academia de Liderazgo.`,
+        tipo: decision === "aprobar" ? "aviso" : "alerta",
+        enlace: `/habitudes/visitas/reclutamiento/${id}`,
+      });
     }
 
     await registrar({

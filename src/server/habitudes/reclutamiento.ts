@@ -1,5 +1,6 @@
 import { requerirPermiso } from "@/lib/auth";
 import { consultar } from "@/lib/db";
+import { entrevistasDelEstudiante, type EntrevistaGuardada } from "@/server/ia/entrevista-nucleo";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { completitud } from "@/lib/reclutamiento";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
@@ -77,4 +78,34 @@ export async function contextoReclutamiento(): Promise<{ usuarioId: string; esDi
   const { usuarioId, esDirector } = await contexto();
 
   return { usuarioId, esDirector };
+}
+
+export type EtapaDelCamino = { estado: string; fecha: string; por: string | null; motivo: string | null };
+
+/**
+ * El camino del reclutado (reclutado → primer filtro → Academia de Liderazgo → becado activo) y sus entrevistas con
+ * Elly, para la ficha de Habitudes. Pasa por la misma visibilidad que la ficha: el profesor, solo los suyos.
+ * Nada académico ni de costos (regla 13): solo cuándo pasó cada etapa, quién la decidió y el motivo.
+ */
+export async function seguimientoDelReclutado(id: string): Promise<{ etapas: EtapaDelCamino[]; entrevistas: EntrevistaGuardada[] } | null> {
+  const ctx = await contexto();
+  const [c] = await cargarCandidatos(ctx, id);
+
+  if (!c) return null;
+
+  const [etapas, entrevistas] = await Promise.all([
+    consultar<EtapaDelCamino>(
+      `SELECT ee.estado_nuevo::text AS estado,
+              to_char(coalesce(ee.fecha_efectiva, (ee.creado_en AT TIME ZONE 'America/Santo_Domingo')::date), 'YYYY-MM-DD') AS fecha,
+              u.nombre AS por, ee.motivo
+         FROM estudiante_etapa ee
+         LEFT JOIN usuario u ON u.id = ee.usuario_id
+        WHERE ee.estudiante_id = $1
+        ORDER BY ee.creado_en ASC`,
+      [id],
+    ),
+    entrevistasDelEstudiante(id),
+  ]);
+
+  return { etapas, entrevistas };
 }

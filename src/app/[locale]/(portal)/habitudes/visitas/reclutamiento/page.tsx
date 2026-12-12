@@ -15,7 +15,7 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { datosReclutamientoHabitudes } from "@/server/habitudes/reclutamiento";
 
-const ESTADOS = ["reclutado", "postulado", "academia_liderazgo", "retirado"] as const;
+const ESTADOS = ["reclutado", "postulado", "academia_liderazgo", "activo", "retirado"] as const;
 const NUEVO = "/habitudes/visitas/reclutamiento/nuevo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

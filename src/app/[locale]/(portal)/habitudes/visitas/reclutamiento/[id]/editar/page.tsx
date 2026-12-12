@@ -9,6 +9,7 @@ import { AsistenteReclutamiento } from "@/components/habitudes/reclutamiento/asi
 import { redirect } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { candidatoReclutamiento, liceosParaReclutar } from "@/server/habitudes/reclutamiento";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -22,15 +23,23 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * Completar o corregir una ficha con el mismo formulario guiado. Se puede mientras está en
  * `reclutado`; en `postulado` solo el director (misma regla que la acción). Lo demás vuelve a la ficha.
  */
-export default async function PaginaEditarReclutado({ params }: { params: Promise<{ locale: string; id: string }> }) {
+export default async function PaginaEditarReclutado({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<{ elly?: string }>;
+}) {
   const { locale, id } = await params;
+  const { elly } = await searchParams;
 
-  await requerirPermiso("expedientes.postular");
+  const usuario = await requerirPermiso("expedientes.postular");
+  const conElly = usuarioTienePermiso(usuario, "ia.usar");
   const [t, { candidato, esDirector, usuarioId }, liceos, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     candidatoReclutamiento(id),
     liceosParaReclutar(),
-    mensajesCliente(["habitudes", "records", "appUi"]),
+    mensajesCliente(["habitudes", "records", "appUi", "entrevistaElly"]),
   ]);
 
   if (!candidato) notFound();
@@ -49,7 +58,12 @@ export default async function PaginaEditarReclutado({ params }: { params: Promis
         ]}
       />
       <NextIntlClientProvider messages={mensajes}>
-        <AsistenteReclutamiento usuarioId={usuarioId} id={candidato.id} fichaInicial={candidato.ficha} liceos={liceos} visita={null} />
+        <AsistenteReclutamiento
+          usuarioId={usuarioId}
+          idioma={usuario.idioma}
+          conElly={conElly}
+          abrirElly={conElly && elly === "1"}
+          id={candidato.id} fichaInicial={candidato.ficha} liceos={liceos} visita={null} />
       </NextIntlClientProvider>
     </PageContainer>
   );

@@ -240,3 +240,34 @@ export const LARGO_CAMPO: Record<string, number> = {
   contacto_emergencia_nombre: 160, contacto_emergencia_telefono: 40, enfermedades: 1000, alergias: 1000,
   notas_adicionales: 2000,
 };
+
+/**
+ * Lo que Elly sacó de una entrevista, llevado a la ficha del reclutado SIN pisar nada (dic 2026): solo rellena lo
+ * vacío, igual que con el expediente en papel. Las claves son las mismas del expediente; los familiares pasan de
+ * `familiares.madre.nombre` a `madre_nombre`. Devuelve la ficha y los campos que llenó, para enseñarlos.
+ */
+export function fichaDesdeEntrevista(
+  ficha: FichaReclutado,
+  leido: {
+    valores: Record<string, string | number | null>;
+    fecha_nacimiento: string | null;
+    familiares: Partial<Record<string, Partial<Record<string, string | number | null>>>>;
+  },
+): { ficha: FichaReclutado; llenados: string[] } {
+  const nueva: FichaReclutado = { ...ficha };
+  const llenados: string[] = [];
+  const poner = (campo: string, valor: unknown) => {
+    if (!TODOS_LOS_CAMPOS.includes(campo) || valor === null || valor === undefined || String(valor).trim() === "") return;
+    if ((nueva[campo] ?? "").trim() !== "") return;
+    nueva[campo] = String(valor).trim();
+    llenados.push(campo);
+  };
+
+  for (const [campo, valor] of Object.entries(leido.valores)) poner(campo, valor);
+  poner("fecha_nacimiento", leido.fecha_nacimiento);
+  for (const [quien, datos] of Object.entries(leido.familiares)) {
+    for (const [parte, valor] of Object.entries(datos ?? {})) poner(`${quien}_${parte}`, valor);
+  }
+
+  return { ficha: nueva, llenados };
+}

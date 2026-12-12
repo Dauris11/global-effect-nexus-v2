@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronLeft, FileQuestion } from "@/components/ui/icon";
+import { ChevronLeft, FileQuestion, Sparkles } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -15,6 +15,7 @@ import { alertasAcademicas, indiceDelEstudiante, umbralesDeUniversidad } from "@
 import { archivosAcademicos, arbolCatalogo, catalogoDelEstudiante, recordNativoDelEstudiante } from "@/server/universidades/consultas";
 import { TabAcademica } from "@/components/expedientes/detalle/tab-academica";
 import { FlujoPipelineBeca } from "@/components/expedientes/detalle/flujo-pipeline-beca";
+import { HistorialEntrevistas } from "@/components/expedientes/historial-entrevistas";
 import { EntrevistaElly } from "@/components/expedientes/entrevista-elly";
 import { periodosGestionados } from "@/server/academico/consultas";
 import { catalogoAcademias } from "@/server/academias/consultas";
@@ -33,6 +34,7 @@ import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { entrevistasDelEstudiante } from "@/server/ia/entrevista-nucleo";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
 import { inscripcionesDelEstudiante } from "@/server/estudiantes/academico";
@@ -147,6 +149,10 @@ export default async function PaginaExpediente({
   });
 
   const puedeEditar = usuarioTienePermiso(usuario, "expedientes.escribir");
+  const [tEntrevista, entrevistas] = await Promise.all([
+    getTranslations({ locale, namespace: "entrevistaElly" }),
+    entrevistasDelEstudiante(id),
+  ]);
   const puedeEliminar = usuarioTienePermiso(usuario, "expedientes.eliminar");
   // El costo de un becado es de la Junta y de contabilidad: sin el permiso la
   // pestaña no existe y las cifras ni se consultan.
@@ -266,11 +272,15 @@ export default async function PaginaExpediente({
       />
 
       {/* La entrevista de ingreso: Elly escucha, transcribe y propone los datos de la ficha. */}
-      {puedeEditar && ["reclutado", "postulado", "academia_liderazgo"].includes(expediente.estado) && (
-        <div className="flex justify-end">
+      {/* Franja visible, no un botón suelto: antes pasaba desapercibido junto a las demás acciones. */}
+      {puedeEditar && usuarioTienePermiso(usuario, "ia.usar") && ["reclutado", "postulado", "academia_liderazgo"].includes(expediente.estado) && (
+        <div className="flex flex-wrap items-center gap-3 rounded-card border border-linea bg-card p-3 sm:p-4">
+          <Sparkles aria-hidden className="size-5 shrink-0 text-marca-500" />
+          <p className="text-body min-w-0 flex-1 text-tinta-2">{tEntrevista("intro")}</p>
           <EntrevistaElly estudianteId={expediente.id} idioma={usuario.idioma} />
         </div>
       )}
+      <HistorialEntrevistas locale={locale} entrevistas={entrevistas} />
 
       <FlujoPipelineBeca
         expediente={expediente}

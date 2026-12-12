@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { AsistenteReclutamiento } from "@/components/habitudes/reclutamiento/asistente-reclutamiento";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { MUNICIPIOS_LA_VEGA } from "@/lib/la-vega-geografia";
 import type { FichaReclutado } from "@/lib/reclutamiento";
 import { contextoReclutamiento, liceosParaReclutar, visitaParaReclutar } from "@/server/habitudes/reclutamiento";
@@ -34,13 +35,13 @@ export default async function PaginaNuevoReclutado({
   const { locale } = await params;
   const { visita: visitaId, liceo } = await searchParams;
 
-  await requerirPermiso("expedientes.postular");
+  const usuario = await requerirPermiso("expedientes.postular");
   const [t, ctx, liceos, visita, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     contextoReclutamiento(),
     liceosParaReclutar(),
     visitaParaReclutar(visitaId),
-    mensajesCliente(["habitudes", "records", "appUi"]),
+    mensajesCliente(["habitudes", "records", "appUi", "entrevistaElly"]),
   ]);
 
   const liceoInicial = visita?.liceo_id ?? (liceo && liceos.some((l) => l.id === liceo) ? liceo : liceos[0]?.id ?? "");
@@ -74,7 +75,11 @@ export default async function PaginaNuevoReclutado({
         ]}
       />
       <NextIntlClientProvider messages={mensajes}>
-        <AsistenteReclutamiento usuarioId={ctx.usuarioId} id={null} fichaInicial={fichaInicial} liceos={liceos} visita={visita} />
+        <AsistenteReclutamiento
+          usuarioId={ctx.usuarioId}
+          idioma={usuario.idioma}
+          conElly={usuarioTienePermiso(usuario, "ia.usar")}
+          id={null} fichaInicial={fichaInicial} liceos={liceos} visita={visita} />
       </NextIntlClientProvider>
     </PageContainer>
   );

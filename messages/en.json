@@ -10037,7 +10037,30 @@
       "interviewOk": "Moved to interview.",
       "rejectedOk": "Candidate rejected.",
       "decisionReason": "Reason",
-      "printBtn": "Print file"
+      "printBtn": "Print file",
+      "elly": {
+        "intro": "Interview with Elly: she listens, transcribes and fills the empty fields of the record for you to review.",
+        "filled": "Elly filled {count, plural, one {# field} other {# fields}}: review them before saving",
+        "boton": "Interview with Elly"
+      },
+      "camino": {
+        "titulo": "Path to scholar",
+        "aqui": "Currently here",
+        "cuandoQuien": "{fecha} · {por}",
+        "retirado": "Withdrawn on {fecha}",
+        "pasos": {
+          "reclutado": "Recruited",
+          "postulado": "First filter approved",
+          "academia_liderazgo": "Leadership Academy",
+          "activo": "Active scholar"
+        },
+        "siguiente": {
+          "reclutado": "Record collected by Habitudes",
+          "postulado": "Decided by Administration after reviewing the record",
+          "academia_liderazgo": "Administration validates and enrolls them in the Academy",
+          "activo": "After passing the Academy, with university and degree"
+        }
+      }
     },
     "horario": {
       "galeria": "Evidence gallery",
@@ -12775,6 +12798,14 @@
       "invalida": "The record wasn't found.",
       "sin_clave": "AI isn't configured. The transcript couldn't be processed.",
       "error": "The interview couldn't be processed. The transcript is still here: try again."
-    }
+    },
+    "historial": {
+      "titulo": "Interviews with Elly",
+      "por": "by {nombre}",
+      "datos": "{n, plural, one {# proposed field} other {# proposed fields}}",
+      "ver": "Show transcript",
+      "ocultar": "Hide"
+    },
+    "intro": "Intake interview with Elly: she listens, transcribes and proposes the record's fields for you to review."
   }
 }

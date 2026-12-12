@@ -11,10 +11,11 @@
  */
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { AlertCircle, ArrowLeft, ArrowRight, Info, Save, Trash2 } from "@/components/ui/icon";
+import { AlertCircle, ArrowLeft, ArrowRight, Info, Save, Sparkles, Trash2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";
+import { EntrevistaElly } from "@/components/expedientes/entrevista-elly";
 import { CamposPaso } from "@/components/habitudes/reclutamiento/campos-paso";
 import { ProgresoPasos } from "@/components/habitudes/reclutamiento/progreso-pasos";
 import { ResumenFicha } from "@/components/habitudes/reclutamiento/resumen-ficha";
@@ -23,12 +24,14 @@ import { useRouter } from "@/i18n/navigation";
 import {
   camposObligatorios,
   claveBorrador,
+  ETIQUETA_CAMPO,
   faltantes,
+  fichaDesdeEntrevista,
   pasoDeCampo,
   PASOS_RECLUTAMIENTO,
   type FichaReclutado,
 } from "@/lib/reclutamiento";
-import { guardarReclutadoHabitudesAction } from "@/server/habitudes/reclutamiento-acciones";
+import { entrevistaReclutadoAction, guardarReclutadoHabitudesAction } from "@/server/habitudes/reclutamiento-acciones";
 import type { LiceoParaReclutar, VisitaParaReclutar } from "@/server/habitudes/reclutamiento";
 
 const ULTIMO = PASOS_RECLUTAMIENTO.length - 1;
@@ -42,8 +45,16 @@ export function AsistenteReclutamiento({
   fichaInicial,
   liceos,
   visita,
+  idioma,
+  conElly = false,
+  abrirElly = false,
 }: {
   usuarioId: string;
+  idioma: "es" | "en";
+  /** Quien tiene `ia.usar` puede hacer la entrevista con Elly desde aquí. */
+  conElly?: boolean;
+  /** Llegó desde «Entrevista con Elly» de la ficha: la ventana se abre sola. */
+  abrirElly?: boolean;
   /** `null` al reclutar; el id del estudiante al editar. */
   id: string | null;
   fichaInicial: FichaReclutado;
@@ -65,6 +76,9 @@ export function AsistenteReclutamiento({
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   const [recuperado, setRecuperado] = useState(false);
   const [listo, setListo] = useState(false);
+  // Lo que llenó Elly, para enseñarlo; y la transcripción de una ficha nueva, que se guarda al guardar la ficha.
+  const [deElly, setDeElly] = useState<string[]>([]);
+  const [transcripcion, setTranscripcion] = useState("");
   const [enviando, iniciar] = useTransition();
   const arriba = useRef<HTMLDivElement>(null);
   // Tras guardar no se vuelve a escribir el borrador: un temporizador pendiente lo resucitaría
@@ -166,6 +180,7 @@ export function AsistenteReclutamiento({
     for (const [campo, valor] of Object.entries(ficha)) datos.set(campo, valor);
     if (id) datos.set("id", id);
     if (visita) datos.set("visita_id", visita.id);
+    if (esNuevo && transcripcion) datos.set("entrevista", transcripcion);
 
     iniciar(async () => {
       const r = await guardarReclutadoHabitudesAction({ estado: "inicial" }, datos);
@@ -183,12 +198,47 @@ export function AsistenteReclutamiento({
     });
   };
 
+  const leerEntrevista = (leido: Parameters<typeof fichaDesdeEntrevista>[1], texto: string) => {
+    const r = fichaDesdeEntrevista(ficha, leido);
+
+    setFicha(r.ficha);
+    setDeElly(r.llenados);
+    setErrores((e) => e.filter((c) => !r.llenados.includes(c)));
+    if (esNuevo) setTranscripcion((t) => (t ? `${t}\n\n${texto}` : texto));
+  };
+
+  // Los familiares se nombran juntos («Familia»): enumerar madre_nombre, madre_edad… no le dice nada a nadie.
+  const etiquetasElly = [...new Set(deElly.map((c) => (ETIQUETA_CAMPO[c] ? t(`fields.${ETIQUETA_CAMPO[c]}` as never) : t("keyFamily"))))];
+
   const liceoNombre = visita?.liceo_nombre ?? liceos.find((l) => l.id === ficha.liceo_id)?.nombre ?? null;
   const actual = PASOS_RECLUTAMIENTO[paso];
 
   return (
     <div ref={arriba} className="scroll-mt-24 space-y-6 pb-6 md:pb-0">
       <ProgresoPasos paso={paso} alcanzado={alcanzado} alIr={(n) => n <= alcanzado && irA(n)} />
+
+      {conElly && (
+        <div className="flex flex-wrap items-center gap-3 rounded-card border border-linea bg-card p-3 sm:p-4">
+          <Sparkles aria-hidden className="size-5 shrink-0 text-marca-500" />
+          <p className="text-body min-w-0 flex-1 text-tinta-2">{t("elly.intro")}</p>
+          <EntrevistaElly
+            idioma={idioma}
+            abrirAlInicio={abrirElly}
+            cerrar={(texto) => entrevistaReclutadoAction(id, texto)}
+            alLeer={leerEntrevista}
+          />
+        </div>
+      )}
+
+      {deElly.length > 0 && (
+        <div role="status" className="flex items-start gap-3 rounded-card bg-marca-50 p-3 text-marca-700">
+          <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-label font-semibold">{t("elly.filled", { count: deElly.length })}</p>
+            <p className="text-meta mt-1">{etiquetasElly.join(" · ")}</p>
+          </div>
+        </div>
+      )}
 
       {recuperado && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-card bg-marca-50 p-3 text-marca-700">

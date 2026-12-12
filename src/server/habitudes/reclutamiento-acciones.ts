@@ -8,7 +8,8 @@ import { consultar, enTransaccion } from "@/lib/db";
 import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
-import { guardarReclutadoEnBase, type EstadoReclutamiento } from "@/server/habitudes/reclutamiento-nucleo";
+import { cargarCandidatos, esUuid, guardarReclutadoEnBase, type EstadoReclutamiento } from "@/server/habitudes/reclutamiento-nucleo";
+import { guardarTranscripcion, procesarEntrevista, type EstadoEntrevista } from "@/server/ia/entrevista-nucleo";
 
 export type { EstadoReclutamiento };
 
@@ -44,6 +45,13 @@ export async function guardarReclutadoHabitudesAction(
     return { estado: "error" };
   }
   if (r.estado !== "ok" || !r.id) return { estado: r.estado, faltan: r.faltan };
+
+  // La entrevista con Elly hecha antes de que existiera la ficha: su transcripción va al historial ahora.
+  const entrevista = datos.get("entrevista");
+
+  if (r.esNuevo && typeof entrevista === "string" && entrevista.trim() && usuarioTienePermiso(usuario, "ia.usar")) {
+    await guardarTranscripcion(r.id, entrevista, null, usuario.id).catch((err) => console.error("[habitudes] no se guardó la entrevista:", err));
+  }
 
   try {
     if (r.esNuevo) {
@@ -173,4 +181,27 @@ export async function filtrarCandidatoHabitudesAction(
   revalidarReclutamiento(id);
 
   return { estado: "ok", id };
+}
+
+/**
+ * Entrevista con Elly desde el reclutamiento (dic 2026): el profesor de Habitudes entrevista al joven en su casa o
+ * en el liceo y Elly propone los datos de la ficha. Puerta propia, no la del expediente: `expedientes.postular`
+ * más `ia.usar`, y la MISMA regla que editar la ficha (solo las suyas; en `reclutado`, o en `postulado` si es el
+ * director). Sin `id` (ficha nueva) solo se extrae: la transcripción se guarda al guardar la ficha.
+ */
+export async function entrevistaReclutadoAction(id: string | null, transcripcion: string): Promise<EstadoEntrevista> {
+  const usuario = await requerirPermiso("expedientes.postular");
+
+  if (!usuarioTienePermiso(usuario, "ia.usar")) return { estado: "no_permitido" };
+  if (typeof transcripcion !== "string" || (id !== null && !esUuid(id))) return { estado: "invalida" };
+
+  if (id) {
+    const ctx = { usuarioId: usuario.id, nombre: usuario.nombre, esDirector: usuarioTienePermiso(usuario, "habitudes.supervisar") };
+    const [c] = await cargarCandidatos(ctx, id);
+
+    if (!c) return { estado: "invalida" };
+    if (!(c.estado === "reclutado" || (ctx.esDirector && c.estado === "postulado"))) return { estado: "no_permitido" };
+  }
+
+  return procesarEntrevista(id, transcripcion, usuario.id);
 }

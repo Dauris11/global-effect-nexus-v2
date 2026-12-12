@@ -10037,7 +10037,30 @@
       "interviewOk": "Pasó a entrevista.",
       "rejectedOk": "Candidato rechazado.",
       "decisionReason": "Motivo",
-      "printBtn": "Imprimir ficha"
+      "printBtn": "Imprimir ficha",
+      "elly": {
+        "intro": "Entrevista con Elly: escucha la conversación, la transcribe y llena los datos vacíos de la ficha para que los revises.",
+        "filled": "Elly llenó {count, plural, one {# dato} other {# datos}}: revísalos antes de guardar",
+        "boton": "Entrevista con Elly"
+      },
+      "camino": {
+        "titulo": "Camino hasta becado",
+        "aqui": "Está aquí",
+        "cuandoQuien": "{fecha} · {por}",
+        "retirado": "Retirado el {fecha}",
+        "pasos": {
+          "reclutado": "Reclutado",
+          "postulado": "Primer filtro aprobado",
+          "academia_liderazgo": "Academia de Liderazgo",
+          "activo": "Becado activo"
+        },
+        "siguiente": {
+          "reclutado": "Ficha recolectada por Habitudes",
+          "postulado": "Lo decide Administración revisando la ficha",
+          "academia_liderazgo": "Administración lo valida y lo inscribe en la Academia",
+          "activo": "Al aprobar la Academia, con universidad y carrera"
+        }
+      }
     },
     "horario": {
       "galeria": "Galería de evidencias",
@@ -12775,6 +12798,14 @@
       "invalida": "No se encontró el expediente.",
       "sin_clave": "La IA no está configurada. La transcripción no se pudo procesar.",
       "error": "No se pudo procesar la entrevista. La transcripción sigue aquí: inténtalo de nuevo."
-    }
+    },
+    "historial": {
+      "titulo": "Entrevistas con Elly",
+      "por": "por {nombre}",
+      "datos": "{n, plural, one {# dato propuesto} other {# datos propuestos}}",
+      "ver": "Ver transcripción",
+      "ocultar": "Ocultar"
+    },
+    "intro": "Entrevista de ingreso con Elly: escucha, transcribe y propone los datos de la ficha para que los revises."
   }
 }

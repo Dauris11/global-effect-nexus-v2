@@ -42,7 +42,8 @@ export type FilaCandidato = {
   ficha: FichaReclutado;
 };
 
-const ESTADOS_EMBUDO = ["reclutado", "postulado", "academia_liderazgo", "retirado"];
+// `activo` también (dic 2026): el profesor sigue a su reclutado hasta que es becado, no lo pierde de vista al llegar.
+const ESTADOS_EMBUDO = ["reclutado", "postulado", "academia_liderazgo", "activo", "retirado"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const esUuid = (v: string) => UUID.test(v);
@@ -101,8 +102,10 @@ export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Pr
        LEFT JOIN public.habitudes_visita_evidencia vi ON vi.id = e.visita_reclutamiento_id
       WHERE e.estado::text = ANY($1::text[])
         AND ${VISIBLE}
+        -- De los activos, solo los que llegaron por el reclutamiento de Habitudes: el director no ve a todos los becados.
+        AND (e.estado <> 'activo'::estado_estudiante OR e.reclutado_por IS NOT NULL OR e.visita_reclutamiento_id IS NOT NULL)
         AND ($5::uuid IS NULL OR e.id = $5::uuid)
-      ORDER BY CASE e.estado::text WHEN 'reclutado' THEN 0 WHEN 'postulado' THEN 1 WHEN 'academia_liderazgo' THEN 2 ELSE 3 END,
+      ORDER BY CASE e.estado::text WHEN 'reclutado' THEN 0 WHEN 'postulado' THEN 1 WHEN 'academia_liderazgo' THEN 2 WHEN 'activo' THEN 3 ELSE 4 END,
                e.created_at DESC`,
     [ESTADOS_EMBUDO, ctx.esDirector, ctx.usuarioId, ctx.nombre, id ?? null],
   );
