@@ -15,6 +15,7 @@ import { alertasAcademicas, indiceDelEstudiante, umbralesDeUniversidad } from "@
 import { archivosAcademicos, arbolCatalogo, catalogoDelEstudiante, recordNativoDelEstudiante } from "@/server/universidades/consultas";
 import { TabAcademica } from "@/components/expedientes/detalle/tab-academica";
 import { FlujoPipelineBeca } from "@/components/expedientes/detalle/flujo-pipeline-beca";
+import { EntrevistaElly } from "@/components/expedientes/entrevista-elly";
 import { periodosGestionados } from "@/server/academico/consultas";
 import { catalogoAcademias } from "@/server/academias/consultas";
 import { catalogoConSituacion } from "@/server/global360/consultas";
@@ -153,7 +154,7 @@ export default async function PaginaExpediente({
 
   // Todo se pide UNA vez: las pestañas son del cliente y no recargan la ficha.
   // Son las filas de UNA persona (unas decenas), no un agregado sobre la tabla.
-  const mensajes = await mensajesCliente(["records", "catalog", "recordLiceo", "costs", "estados", "historial360", "historialNotas"]);
+  const mensajes = await mensajesCliente(["records", "catalog", "recordLiceo", "costs", "estados", "historial360", "historialNotas", "entrevistaElly"]);
   const [notas, historial360, inscripciones, asignaciones, cuenta, cuentasLibres, seguimiento, catalogo, arbol, archivos, record, indice, umbrales, cambios, catalogo360, academias] = await Promise.all([
     notasDelEstudiante(expediente.id),
     historial360DelEstudiante(expediente.id),
@@ -263,6 +264,13 @@ export default async function PaginaExpediente({
         tiempo={tiempo}
         universidadCatalogo={catalogo.universidad}
       />
+
+      {/* La entrevista de ingreso: Elly escucha, transcribe y propone los datos de la ficha. */}
+      {puedeEditar && ["reclutado", "postulado", "academia_liderazgo"].includes(expediente.estado) && (
+        <div className="flex justify-end">
+          <EntrevistaElly estudianteId={expediente.id} idioma={usuario.idioma} />
+        </div>
+      )}
 
       <FlujoPipelineBeca
         expediente={expediente}

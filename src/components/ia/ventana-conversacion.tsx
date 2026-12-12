@@ -168,7 +168,7 @@ function Control({
  * La animación grande, dibujada con capas (no con el orbe de 64 px, que agrandado se ve borroso): un núcleo de
  * marca y, alrededor, lo que dice la fase. Solo se animan `transform` y `opacity`.
  */
-function AnimacionVoz({ fase }: { fase: FaseConversacion }) {
+export function AnimacionVoz({ fase }: { fase: FaseConversacion }) {
   const reducido = useReducedMotion() ?? false;
   const quieto = reducido || fase === "espera";
 

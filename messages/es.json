@@ -12731,5 +12731,31 @@
       "error": "No se pudo guardar el enlace. Inténtalo otra vez.",
       "guardado": "Enlace guardado"
     }
+  },
+  "entrevistaElly": {
+    "abrir": "Entrevista con Elly",
+    "titulo": "Entrevista de ingreso con Elly",
+    "salir": "Salir de la entrevista",
+    "sinSoporte": "Tu navegador no permite transcribir por voz. Usa Chrome o Edge.",
+    "aviso": "Antes de empezar, dile a la persona entrevistada que Elly va a escuchar y transcribir la entrevista para llenar su ficha. La transcripción se guarda en su expediente y tú revisas cada dato antes de guardarlo.",
+    "empezar": "Empezar a escuchar",
+    "pausar": "Pausar",
+    "seguir": "Seguir escuchando",
+    "terminar": "Terminar y llenar la ficha",
+    "corregir": "Transcripción (puedes corregirla antes de terminar)",
+    "vacioEscuchando": "Elly está escuchando. Lo que se diga aparecerá aquí.",
+    "fase": {
+      "escuchando": "Escuchando la entrevista",
+      "espera": "En pausa",
+      "pensando": "Llenando la ficha…"
+    },
+    "error": {
+      "vacia": "Todavía no hay nada transcrito.",
+      "permiso": "Permite el micrófono en tu navegador para que Elly pueda escuchar.",
+      "no_permitido": "No tienes permiso para editar este expediente.",
+      "invalida": "No se encontró el expediente.",
+      "sin_clave": "La IA no está configurada. La transcripción no se pudo procesar.",
+      "error": "No se pudo procesar la entrevista. La transcripción sigue aquí: inténtalo de nuevo."
+    }
   }
 }

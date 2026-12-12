@@ -12731,5 +12731,31 @@
       "error": "The link could not be saved. Try again.",
       "guardado": "Link saved"
     }
+  },
+  "entrevistaElly": {
+    "abrir": "Interview with Elly",
+    "titulo": "Intake interview with Elly",
+    "salir": "Leave the interview",
+    "sinSoporte": "Your browser can't transcribe speech. Use Chrome or Edge.",
+    "aviso": "Before you start, tell the person being interviewed that Elly will listen and transcribe the interview to fill in their record. The transcript is saved to their record and you review every field before saving.",
+    "empezar": "Start listening",
+    "pausar": "Pause",
+    "seguir": "Keep listening",
+    "terminar": "Finish and fill the record",
+    "corregir": "Transcript (you can correct it before finishing)",
+    "vacioEscuchando": "Elly is listening. What's said will appear here.",
+    "fase": {
+      "escuchando": "Listening to the interview",
+      "espera": "Paused",
+      "pensando": "Filling in the record…"
+    },
+    "error": {
+      "vacia": "Nothing has been transcribed yet.",
+      "permiso": "Allow the microphone in your browser so Elly can listen.",
+      "no_permitido": "You don't have permission to edit this record.",
+      "invalida": "The record wasn't found.",
+      "sin_clave": "AI isn't configured. The transcript couldn't be processed.",
+      "error": "The interview couldn't be processed. The transcript is still here: try again."
+    }
   }
 }

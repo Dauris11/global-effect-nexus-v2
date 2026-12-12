@@ -79,7 +79,7 @@ export async function leerExpedienteEnPapel(
     return { estado: "error" };
   }
 
-  const leido = juntar(buenas.map((l) => validar(l.datos)));
+  const leido = juntar(buenas.map((l) => validarLecturaExpediente(l.datos)));
 
   await anotarExtraccion({
     usuarioId,
@@ -94,7 +94,8 @@ export async function leerExpedienteEnPapel(
   return leido.leidos === 0 ? { estado: "ilegible" } : { estado: "ok", leido };
 }
 
-function validar(bruto: Record<string, unknown>): ExpedienteLeido {
+/** Valida campo por campo lo que devolvió el modelo; lo usa también la entrevista de ingreso (`entrevista.ts`). */
+export function validarLecturaExpediente(bruto: Record<string, unknown>): ExpedienteLeido {
   const valores: ExpedienteLeido["valores"] = {};
 
   for (const campo of CAMPOS_TEXTO_PAPEL) {

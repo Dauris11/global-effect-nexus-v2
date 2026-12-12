@@ -278,7 +278,7 @@ export async function leerDocumento(
  * se devuelve `null`: nunca se lanza desde aquí, porque un JSON torcido es una
  * lectura fallida y no un error del sistema.
  */
-function objetoDeJson(texto: string): Record<string, unknown> | null {
+export function objetoDeJson(texto: string): Record<string, unknown> | null {
   const inicio = texto.indexOf("{");
   const fin = texto.lastIndexOf("}");
 

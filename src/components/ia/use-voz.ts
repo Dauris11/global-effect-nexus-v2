@@ -22,6 +22,8 @@ import { elegirVoz, idiomaDeVoz, limpiarParaVoz, primerTrozoCorto, pronunciarPar
 type ResultadoVoz = { isFinal: boolean; 0: { transcript: string } };
 
 interface EventoReconocimiento extends Event {
+  /** Primer resultado que cambió en este evento (en modo continuo, los anteriores ya son definitivos). */
+  resultIndex: number;
   results: { length: number; [i: number]: ResultadoVoz };
 }
 
@@ -48,6 +50,106 @@ function constructor(): ConstructorReconocimiento | null {
   };
 
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
+// ── Transcripción continua (entrevista) ─────────────────────────────────────────
+
+/**
+ * Escucha larga para la entrevista de ingreso: modo continuo y, como Chrome corta solo tras un silencio o un
+ * minuto, se vuelve a enganchar mientras no se pause. Acumula lo definitivo en `texto` y deja lo que se está
+ * oyendo en `parcial`. `setTexto` deja corregir a mano lo transcrito.
+ */
+export function useTranscripcion(idioma: "es" | "en") {
+  const [soporta, setSoporta] = useState(false);
+  const [escuchando, setEscuchando] = useState(false);
+  const [texto, setTexto] = useState("");
+  const [parcial, setParcial] = useState("");
+  const [error, setError] = useState<ErrorDictado>(null);
+  const motor = useRef<Reconocimiento | null>(null);
+  // La intención de la persona: si el navegador corta y esto sigue en `true`, se vuelve a empezar.
+  const quiere = useRef(false);
+
+  useEffect(() => {
+    // Soporte del navegador: solo se puede saber en el cliente.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSoporta(constructor() !== null);
+
+    return () => {
+      quiere.current = false;
+      motor.current?.abort();
+    };
+  }, []);
+
+  const arrancar = useCallback(() => {
+    const Clase = constructor();
+
+    if (!Clase) return;
+
+    const r = new Clase();
+
+    r.continuous = true;
+    r.interimResults = true;
+    r.lang = idiomaDeVoz(idioma);
+    r.onresult = (e) => {
+      let enCurso = "";
+
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const frase = e.results[i][0].transcript.trim();
+
+        if (!frase) continue;
+        if (e.results[i].isFinal) setTexto((t) => (t ? `${t} ${frase}` : frase));
+        else enCurso += `${frase} `;
+      }
+      setParcial(enCurso.trim());
+    };
+    r.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        quiere.current = false;
+        setError("permiso");
+      } else if (e.error !== "no-speech" && e.error !== "aborted") {
+        setError("otro");
+      }
+    };
+    r.onend = () => {
+      setParcial("");
+      if (quiere.current) {
+        try {
+          r.start();
+
+          return;
+        } catch {
+          /* el navegador no dejó reengancharlo: se para */
+        }
+      }
+      setEscuchando(false);
+    };
+    motor.current = r;
+    try {
+      r.start();
+      setEscuchando(true);
+    } catch {
+      setEscuchando(false);
+    }
+  }, [idioma]);
+
+  const iniciar = useCallback(() => {
+    setError(null);
+    quiere.current = true;
+    // El motor anterior se suelta sin que su `onend` lo vuelva a encender.
+    if (motor.current) {
+      motor.current.onend = null;
+      motor.current.abort();
+    }
+    arrancar();
+  }, [arrancar]);
+
+  const pausar = useCallback(() => {
+    quiere.current = false;
+    motor.current?.stop();
+    setEscuchando(false);
+  }, []);
+
+  return { soporta, escuchando, texto, parcial, error, iniciar, pausar, setTexto };
 }
 
 // ── Dictado ───────────────────────────────────────────────────────────────────
