@@ -4,6 +4,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 
+import { TarjetaAccionIA, type TarjetaAccion } from "@/components/ia/tarjeta-accion";
 import type { FaseConversacion } from "@/components/ia/use-conversacion";
 import { AudioLines, Mic, PhoneOff, Square } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
@@ -44,10 +45,13 @@ export function VentanaConversacion({
   oido,
   respuesta,
   aviso,
+  tarjetas = [],
   alMicrofono,
   alTerminar,
 }: {
   abierta: boolean;
+  /** Acciones que Elly propone en esta respuesta: se aprueban aquí mismo, como en el chat. */
+  tarjetas?: readonly TarjetaAccion[];
   fase: FaseConversacion;
   /** Lo que se va entendiendo (o se entendió) de la persona. */
   oido: string;
@@ -80,7 +84,7 @@ export function VentanaConversacion({
               {t(fase)}
             </p>
 
-            <div className="max-h-[30dvh] w-full space-y-4 overflow-y-auto text-center">
+            <div className="max-h-[38dvh] w-full space-y-4 overflow-y-auto text-center">
               {oido && (
                 <div>
                   <p className="text-meta font-semibold">{t("tu")}</p>
@@ -91,6 +95,13 @@ export function VentanaConversacion({
                 <div>
                   <p className="text-meta font-semibold">{t("elly")}</p>
                   <p className="text-body text-tinta-2 mt-1 line-clamp-6 whitespace-pre-line text-lg">{respuesta}</p>
+                </div>
+              )}
+              {fase !== "escuchando" && tarjetas.length > 0 && (
+                <div className="mx-auto max-w-md text-left">
+                  {tarjetas.map((tarjeta) => (
+                    <TarjetaAccionIA key={tarjeta.accionId} {...tarjeta} />
+                  ))}
                 </div>
               )}
               {aviso && fase === "espera" && <p className="text-meta">{aviso}</p>}

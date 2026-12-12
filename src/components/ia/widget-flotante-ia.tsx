@@ -165,6 +165,8 @@ export function WidgetFlotanteIA({
   };
   const habla = useHabla(usuario.idioma);
   const [modoVoz, setModoVoz] = useModoVoz();
+  // Qué mensaje se está leyendo, para que solo su botón cambie a «detener».
+  const [idLeyendo, setIdLeyendo] = useState<string | null>(null);
   // `handleEnviar` lee el interruptor de lectura en voz alta por referencia: puede
   // terminar después de que la persona lo cambie.
   const modoVozRef = useRef(modoVoz);
@@ -283,7 +285,9 @@ export function WidgetFlotanteIA({
     const esNueva = conversacionActiva === null;
 
     try {
-      const modoEnvio: ModoAgente = puedeAccionar ? modo : "consultas";
+      // Hablando también se le pueden pedir cosas: la conversación va en modo Acciones si el rol puede actuar.
+      // Lo que escribe sigue esperando la aprobación de la persona (tarjeta), y el servidor vuelve a mirar el rol.
+      const modoEnvio: ModoAgente = puedeAccionar ? (conversacion.activaRef.current ? "acciones" : modo) : "consultas";
 
       // Una orden de navegación se resuelve al instante, sin modelo.
       if (!archivoAEnviar && modoEnvio === "acciones" && (await sugerirNavegacion(contenidoAEnviar))) {
@@ -425,13 +429,18 @@ export function WidgetFlotanteIA({
       }
 
       // Con la lectura en voz alta activa, la respuesta se lee al terminar de llegar.
-      if ((modoVozRef.current || conversacion.activaRef.current) && texto.trim()) habla.hablar(texto);
+      const idRespuesta = crypto.randomUUID();
+
+      if ((modoVozRef.current || conversacion.activaRef.current) && texto.trim()) {
+        habla.hablar(texto);
+        setIdLeyendo(idRespuesta);
+      }
 
       if (texto.trim() || tarjetas.length > 0 || pasos.length > 0) {
         setMensajes((prev) => [
           ...prev,
           {
-            id: crypto.randomUUID(),
+            id: idRespuesta,
             rol: "assistant",
             contenido: texto.trim(),
             hora: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
@@ -459,7 +468,8 @@ export function WidgetFlotanteIA({
     enviar: (texto) => void handleEnviar(undefined, texto),
   });
 
-  const ultimaRespuesta = enVivo?.contenido || ([...mensajes].reverse().find((m) => m.rol === "assistant")?.contenido ?? "");
+  const ultimoDeElly = mensajes.findLast((m) => m.rol === "assistant");
+  const ultimaRespuesta = enVivo?.contenido || (ultimoDeElly?.contenido ?? "");
   const avisoConversacion =
     errorAlerta ?? (conversacion.error === "permiso" ? tv("permission") : conversacion.error === "sin_voz" ? tv("noSpeech") : null);
 
@@ -888,7 +898,24 @@ export function WidgetFlotanteIA({
                     key={m.id}
                     mensaje={m}
                     alNavegar={ejecutarNavegacion}
-                    voz={habla.soporta ? { hablando: habla.hablando, leer: () => (habla.hablando ? habla.parar() : habla.hablar(m.contenido)), textos: textosVoz } : undefined}
+                    voz={
+                      habla.soporta
+                        ? {
+                            // Solo el mensaje que suena muestra «detener»: antes todos cambiaban a la vez.
+                            hablando: habla.hablando && idLeyendo === m.id,
+                            leer: () => {
+                              if (habla.hablando && idLeyendo === m.id) {
+                                habla.parar();
+                                setIdLeyendo(null);
+                              } else {
+                                habla.hablar(m.contenido);
+                                setIdLeyendo(m.id);
+                              }
+                            },
+                            textos: textosVoz,
+                          }
+                        : undefined
+                    }
                   />
                 ))
               )}
@@ -1043,6 +1070,7 @@ export function WidgetFlotanteIA({
         oido={conversacion.oido}
         respuesta={ultimaRespuesta}
         aviso={avisoConversacion}
+        tarjetas={enviando ? [] : (ultimoDeElly?.tarjetas ?? [])}
         alMicrofono={conversacion.microfono}
         alTerminar={conversacion.terminar}
       />
