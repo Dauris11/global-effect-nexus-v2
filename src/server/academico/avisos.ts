@@ -1,4 +1,7 @@
-import { consultar } from "@/lib/db";
+import { getTranslations } from "next-intl/server";
+
+import { claveDeClase } from "@/lib/clases";
+import { consultar, consultarUna } from "@/lib/db";
 import { estudiantesEnRiesgo } from "@/server/academico/riesgo";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 
@@ -58,5 +61,29 @@ export async function avisarRiesgoDeEstudiantes(ids: readonly string[]): Promise
     await avisarRiesgoAcademico(riesgos);
   } catch (error) {
     console.error("[academico] no se pudo revisar el riesgo", error);
+  }
+}
+
+/**
+ * Avisa al docente que le asignaron una materia universitaria, en su idioma y con el enlace a la clase. Solo
+ * cuando la materia CAMBIA de manos (asignar al mismo otra vez no vuelve a avisar). Como el aviso de riesgo,
+ * un fallo aquí nunca impide guardar la materia.
+ */
+export async function avisarDocenteAsignado(materiaId: string, docenteId: string, nombreMateria: string): Promise<void> {
+  try {
+    const docente = await consultarUna<{ idioma: string }>(`SELECT idioma FROM usuario WHERE id = $1 AND activo`, [docenteId]);
+
+    if (!docente) return;
+
+    const t = await getTranslations({ locale: docente.idioma === "en" ? "en" : "es", namespace: "academic.avisoDocente" });
+
+    await notificarUsuario({
+      usuarioId: docenteId,
+      titulo: t("titulo"),
+      mensaje: t("mensaje", { materia: nombreMateria }),
+      enlace: `/portal/profesor/clases/${claveDeClase("universidad", materiaId)}`,
+    });
+  } catch (error) {
+    console.error("[academico] no se pudo avisar al docente asignado", error);
   }
 }

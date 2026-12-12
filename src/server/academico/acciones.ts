@@ -6,6 +6,8 @@ import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import { consultar, consultarUna } from "@/lib/db";
 import { validarPeriodo, type PeriodoExistente } from "@/lib/periodos";
+import { avisarDocenteAsignado } from "@/server/academico/avisos";
+import { docentesAsignables } from "@/server/academico/consultas";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
@@ -270,10 +272,17 @@ export async function guardarMateria(
     // navegador, la fila podría acabar con el id de una persona y el nombre de
     // otra, y entonces la columna de texto dejaría de servir como registro
     // histórico, que es justo para lo que la 0019 la conservó.
-    const elegido = await consultarUna<{ nombre: string }>(
-      `SELECT nombre FROM usuario WHERE id = $1 AND activo`,
-      [profesor],
-    );
+    // Y sale de la misma lista que ofrece el formulario (activo y con docencia por rol o por permiso
+    // personal), como en 360: un id manipulado no deja la materia a cargo de quien no puede darla.
+    // El que ya la tiene se conserva aunque hoy no esté en la lista (asignado antes de este filtro).
+    const elegido =
+      (await docentesAsignables()).find((d) => d.id === profesor) ??
+      (id
+        ? await consultarUna<{ nombre: string }>(
+            `SELECT u.nombre FROM materia m JOIN usuario u ON u.id = m.profesor_usuario_id WHERE m.id = $1 AND u.id = $2`,
+            [id, profesor],
+          )
+        : null);
 
     if (!elegido) return { estado: "invalido" };
 
@@ -281,8 +290,14 @@ export async function guardarMateria(
     profesorNombre = elegido.nombre;
   }
 
+  let materiaId = id;
+  let docenteAnterior: string | null = null;
+
   try {
     if (id) {
+      docenteAnterior =
+        (await consultarUna<{ p: string | null }>(`SELECT profesor_usuario_id AS p FROM materia WHERE id = $1`, [id]))?.p ?? null;
+
       const editado = await consultarUna<{ id: string }>(
         `UPDATE materia
             SET nombre = $2, codigo = NULLIF($3, ''), descripcion = NULLIF($4, ''),
@@ -315,6 +330,7 @@ export async function guardarMateria(
 
       if (!creada) return { estado: "error" };
 
+      materiaId = creada.id;
       await anotar(usuario.id, "materia", "materia.creada", creada.id, {
         nombre,
       });
@@ -322,6 +338,10 @@ export async function guardarMateria(
   } catch (error) {
     console.error("[academico] no se pudo guardar la materia", error);
     return { estado: "error" };
+  }
+
+  if (profesorUsuarioId && profesorUsuarioId !== docenteAnterior) {
+    await avisarDocenteAsignado(materiaId, profesorUsuarioId, nombre);
   }
 
   refrescar();
@@ -443,21 +463,19 @@ export async function asignarDocenteMateria(
 
   let profesorNombre: string | null = null;
   if (profesorUsuarioId) {
-    const fila = await consultarUna<{ nombre: string }>(
-      `SELECT nombre FROM public.usuario WHERE id = $1 AND activo = true`,
-      [profesorUsuarioId],
-    );
+    const fila = (await docentesAsignables()).find((d) => d.id === profesorUsuarioId);
     if (!fila) return { ok: false };
     profesorNombre = fila.nombre;
   }
 
   try {
-    const actualizada = await consultarUna<{ id: string }>(
+    const antes = await consultarUna<{ p: string | null }>(`SELECT profesor_usuario_id AS p FROM materia WHERE id = $1`, [materiaId]);
+    const actualizada = await consultarUna<{ id: string; nombre: string }>(
       `UPDATE public.materia
           SET profesor_usuario_id = $2,
               profesor_nombre = $3
         WHERE id = $1
-        RETURNING id`,
+        RETURNING id, nombre`,
       [materiaId, profesorUsuarioId || null, profesorNombre],
     );
     if (!actualizada) return { ok: false };
@@ -465,6 +483,9 @@ export async function asignarDocenteMateria(
     await anotar(usuario.id, "materia", "asignar_docente", materiaId, {
       profesor_usuario_id: profesorUsuarioId || null,
     });
+    if (profesorUsuarioId && profesorUsuarioId !== antes?.p) {
+      await avisarDocenteAsignado(materiaId, profesorUsuarioId, actualizada.nombre);
+    }
     refrescar();
     return { ok: true };
   } catch {

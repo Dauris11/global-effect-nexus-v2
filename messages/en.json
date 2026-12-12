@@ -2804,6 +2804,10 @@
     "pasos": {
       "materia": "Subject",
       "docencia": "Teacher and schedule"
+    },
+    "avisoDocente": {
+      "titulo": "You were assigned a class",
+      "mensaje": "You now teach {materia}. You can open the class, its roster and its assignments."
     }
   },
   "studentPortal": {

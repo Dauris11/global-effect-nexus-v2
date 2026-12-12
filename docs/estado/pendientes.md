@@ -131,8 +131,8 @@ Corregido:
 
 Abierto (decisiones del usuario):
 - [ ] El admin no puede inscribir estudiantes en una materia universitaria (solo el estudiante, con ventana de prematrícula abierta y la materia con período). Tampoco retirar ni corregir una inscripción.
-- [ ] Asignar docente o inscribir a un estudiante no avisa a nadie.
-- [ ] Materias universitarias aceptan como docente a cualquier usuario activo (360 sí filtra por `docentesAsignables`).
+- [x] Asignar docente a una materia universitaria avisa al docente (campana y correo según su preferencia, en su idioma, con enlace a la clase); solo cuando la materia cambia de manos (`avisarDocenteAsignado`, 12 dic 2026). Falta el aviso al inscribir, cuando exista la inscripción por el admin.
+- [x] Materias universitarias validan el docente en el servidor con `docentesAsignables` (como 360); el que ya la tenía se conserva al editar (12 dic 2026).
 - [ ] Al cerrar la nota final, la clase desaparece de la vista del estudiante (sus tareas, comentarios y revisiones de examen); solo queda la nota en Calificaciones.
 - [ ] Cambiar el período de una materia universitaria deja la lista de asistencia vacía y la nota sugerida sin las tareas nuevas.
 - [ ] En 360 el admin inscribe de uno en uno desde el expediente; no hay inscripción en lote desde la clase ni control de cupo.

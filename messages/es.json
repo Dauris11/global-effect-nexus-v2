@@ -2804,6 +2804,10 @@
     "pasos": {
       "materia": "Materia",
       "docencia": "Docente y horario"
+    },
+    "avisoDocente": {
+      "titulo": "Te asignaron una clase",
+      "mensaje": "Ahora das {materia}. Ya puedes abrir la clase, su lista y sus tareas."
     }
   },
   "studentPortal": {
