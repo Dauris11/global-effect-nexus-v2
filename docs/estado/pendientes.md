@@ -196,6 +196,7 @@ Se pidió después del pedido de abajo y pasó delante de la voz de Elly y de la
 - [ ] Mostrar el enlace de la clase también en Inicio y en el calendario del estudiante el día de la sesión.
 - [ ] Borrar `ANTHROPIC_API_KEY`/`ANTHROPIC_MODEL` de `.env.local` y `N8N_WEBHOOK_URL` de `.env.example` (sin uso).
 - [x] ~~Elly actúa mientras se habla~~: descartado con el modo conversación (12 dic 2026).
+- [x] **Vuelve la conversación por voz con diseño nuevo (12 dic 2026, a pedido del usuario):** «Conversar» en la barra del widget abre una vista que cubre el chat: orbe grande, subtítulos (lo que se entendió y lo que Elly contesta) y dos botones (hablar/interrumpir · terminar). Al callar se envía sola, la respuesta suena con ElevenLabs aunque «Leer en voz alta» esté apagado, y al terminar Elly el micrófono se reabre. Todo queda escrito en el chat (`vista-conversacion.tsx`). Pendiente: llevarla al chat de pantalla completa.
 
 ## Ronda 4 — R2 acciones por entidad y arreglos de móvil (4 dic 2026)
 

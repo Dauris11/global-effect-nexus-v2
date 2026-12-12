@@ -29,6 +29,7 @@ import {
 } from "@/components/ia/mensaje-ia";
 import { BotonMicrofono, InterruptorModoVoz, type TextosVoz } from "@/components/ia/controles-voz";
 import { useDictado, useHabla, useModoVoz } from "@/components/ia/use-voz";
+import { BotonConversar, VistaConversacion, type FaseConversacion, type TextosConversacion } from "@/components/ia/vista-conversacion";
 import { MedidorConsumo, type ConsumoVisible } from "@/components/ia/medidor-consumo";
 import type { TarjetaAccion } from "@/components/ia/tarjeta-accion";
 import { AiOrb, type EstadoOrbe } from "@/components/ui/ai-orb";
@@ -166,11 +167,33 @@ export function WidgetFlotanteIA({
   // `handleEnviar` lee el interruptor de lectura en voz alta por referencia: puede
   // terminar después de que la persona lo cambie.
   const modoVozRef = useRef(modoVoz);
+  // Conversación por voz: al callar se envía sola, Elly contesta en voz alta y el micrófono se vuelve a abrir.
+  const [conversando, setConversando] = useState(false);
+  const conversandoRef = useRef(false);
+  const [oido, setOido] = useState("");
+  const textosConversacion: TextosConversacion = {
+    conversar: tv("conversacion.conversar"),
+    terminar: tv("conversacion.terminar"),
+    hablar: tv("conversacion.hablar"),
+    interrumpir: tv("conversacion.interrumpir"),
+    listo: tv("conversacion.listo"),
+    tu: tv("conversacion.tu"),
+    elly: tv("conversacion.elly"),
+    escuchando: tv("conversacion.escuchando"),
+    pensando: tv("conversacion.pensando"),
+    hablando: tv("conversacion.hablando"),
+    espera: tv("conversacion.espera"),
+  };
   const dictado = useDictado({
     idioma: usuario.idioma,
-    alParcial: (texto) => setTextoEntrada(texto),
+    alParcial: (texto) => (conversandoRef.current ? setOido(texto) : setTextoEntrada(texto)),
     alFinal: (texto) => {
-      // Lo dictado queda en el campo para revisarlo antes de enviar.
+      if (conversandoRef.current) {
+        setOido(texto);
+        void handleEnviar(undefined, texto);
+        return;
+      }
+      // Fuera de la conversación, lo dictado queda en el campo para revisarlo antes de enviar.
       setTextoEntrada(texto);
     },
   });
@@ -295,7 +318,7 @@ export function WidgetFlotanteIA({
         if (res.ok && res.mensaje) {
           setMensajes((prev) => [...prev, res.mensaje!]);
           // Con la lectura en voz alta activa, «llévame a…» también se contesta hablando.
-          if (modoVozRef.current && res.mensaje.contenido.trim()) habla.hablar(res.mensaje.contenido);
+          if ((modoVozRef.current || conversandoRef.current) && res.mensaje.contenido.trim()) habla.hablar(res.mensaje.contenido);
           if (res.conversacionId) {
             setConversacionId(res.conversacionId);
             void listarConversacionesWidget().then(setConversaciones).catch(() => { });
@@ -350,7 +373,7 @@ export function WidgetFlotanteIA({
 
           if (res.ok && res.mensaje) {
             setMensajes((prev) => [...prev, res.mensaje!]);
-            if (modoVozRef.current && res.mensaje.contenido.trim()) habla.hablar(res.mensaje.contenido);
+            if ((modoVozRef.current || conversandoRef.current) && res.mensaje.contenido.trim()) habla.hablar(res.mensaje.contenido);
             if (res.conversacionId) {
               setConversacionId(res.conversacionId);
               void listarConversacionesWidget().then(setConversaciones).catch(() => { });
@@ -423,7 +446,7 @@ export function WidgetFlotanteIA({
       }
 
       // Con la lectura en voz alta activa, la respuesta se lee al terminar de llegar.
-      if (modoVozRef.current && texto.trim()) habla.hablar(texto);
+      if ((modoVozRef.current || conversandoRef.current) && texto.trim()) habla.hablar(texto);
 
       if (texto.trim() || tarjetas.length > 0 || pasos.length > 0) {
         setMensajes((prev) => [
@@ -449,6 +472,59 @@ export function WidgetFlotanteIA({
   useEffect(() => {
     modoVozRef.current = modoVoz;
   });
+
+  // Cuando Elly termina de hablar en la conversación, el micrófono se vuelve a abrir solo (manos libres).
+  const hablabaRef = useRef(false);
+  useEffect(() => {
+    const termino = hablabaRef.current && !habla.hablando;
+    hablabaRef.current = habla.hablando;
+    if (termino && conversandoRef.current && !enviando && !dictado.escuchando) {
+      setOido("");
+      dictado.iniciar();
+    }
+  }, [habla.hablando, enviando, dictado]);
+
+  const empezarConversacion = () => {
+    if (!dictado.soporta) return setErrorAlerta(t("vozNoSoportada"));
+    conversandoRef.current = true;
+    setConversando(true);
+    setErrorAlerta(null);
+    setOido("");
+    habla.parar();
+    dictado.iniciar();
+  };
+
+  const terminarConversacion = () => {
+    conversandoRef.current = false;
+    setConversando(false);
+    dictado.detener();
+    habla.parar();
+  };
+
+  const microfonoConversacion = () => {
+    if (habla.hablando) {
+      // Interrumpir a Elly y hablar de una vez.
+      habla.parar();
+      setOido("");
+      dictado.iniciar();
+    } else if (dictado.escuchando) {
+      dictado.detener();
+    } else if (!enviando) {
+      setOido("");
+      dictado.iniciar();
+    }
+  };
+
+  const faseConversacion: FaseConversacion = dictado.escuchando
+    ? "escuchando"
+    : enviando
+      ? "pensando"
+      : habla.hablando
+        ? "hablando"
+        : "espera";
+  const ultimaRespuesta = enVivo?.contenido || ([...mensajes].reverse().find((m) => m.rol === "assistant")?.contenido ?? "");
+  const avisoConversacion =
+    errorAlerta ?? (dictado.error === "permiso" ? tv("permission") : dictado.error === "sin_voz" ? tv("noSpeech") : null);
 
   const handleNuevoChat = () => {
     if (enviando) return;
@@ -767,6 +843,18 @@ export function WidgetFlotanteIA({
               )}
             </div>
 
+            {conversando ? (
+              <VistaConversacion
+                fase={faseConversacion}
+                oido={oido}
+                respuesta={ultimaRespuesta}
+                aviso={avisoConversacion}
+                alMicrofono={microfonoConversacion}
+                alTerminar={terminarConversacion}
+                textos={textosConversacion}
+              />
+            ) : (
+            <>
             <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
               {vistaHistorial ? (
                 <div className="space-y-3">
@@ -988,6 +1076,8 @@ export function WidgetFlotanteIA({
 
                     {habla.soporta && <InterruptorModoVoz activo={modoVoz} alCambiar={setModoVoz} textos={textosVoz} />}
 
+                    {habla.soporta && dictado.soporta && <BotonConversar alPulsar={empezarConversacion} textos={textosConversacion} />}
+
                     {!esEstudiante && (
                       <>
                         <input ref={entradaAdjunto} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => setAdjunto(e.target.files?.[0] ?? null)} />
@@ -1019,6 +1109,8 @@ export function WidgetFlotanteIA({
                 </div>
               </div>
             </form>
+            </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

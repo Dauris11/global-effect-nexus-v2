@@ -9266,7 +9266,20 @@
     "listening": "Escuchando…",
     "speaking": "Hablando…",
     "permission": "Permite el micrófono en tu navegador para poder dictar.",
-    "noSpeech": "No te escuché. Inténtalo otra vez."
+    "noSpeech": "No te escuché. Inténtalo otra vez.",
+    "conversacion": {
+      "conversar": "Conversar",
+      "terminar": "Terminar",
+      "hablar": "Hablar",
+      "interrumpir": "Interrumpir",
+      "listo": "Listo",
+      "tu": "Tú",
+      "elly": "Elly",
+      "escuchando": "Te escucho…",
+      "pensando": "Pensando…",
+      "hablando": "Elly está hablando",
+      "espera": "Toca el micrófono para hablar"
+    }
   },
   "widgetIA": {
     "botonFlotante": "Abrir asistente de IA",
