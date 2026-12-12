@@ -23,9 +23,11 @@ export type ClaseDelEstudiante = {
   horario: string | null;
   aula: string | null;
   portada_url: string | null;
+  /** Enlace fijo de la clase en línea (Meet, Zoom, Teams…), si el docente lo puso. */
+  enlace_virtual: string | null;
 };
 
-const COLUMNAS_CLASE = `nombre, codigo, docente, periodo, periodo_id, horario, aula, portada_url`;
+const COLUMNAS_CLASE = `nombre, codigo, docente, periodo, periodo_id, horario, aula, portada_url, enlace_virtual`;
 
 export async function clasesDelEstudiante(
   estudianteId: string | null,
@@ -38,14 +40,14 @@ export async function clasesDelEstudiante(
          SELECT 'universidad' AS origen, m.id, m.nombre, m.codigo,
                 m.profesor_nombre AS docente, p.nombre AS periodo,
                 p.id AS periodo_id, m.horario, m.aula, m.portada_url,
-                p.fecha_inicio
+                m.enlace_virtual, p.fecha_inicio
            FROM inscripcion i
            JOIN materia m ON m.id = i.materia_id
            JOIN periodo p ON p.id = i.periodo_id
           WHERE i.estudiante_id = $1 AND i.estado = 'activa'
          UNION ALL
          SELECT 'g360', m.id, m.nombre, m.codigo,
-                d.nombre, p.nombre, p.id, NULL, NULL, m.portada_url, p.fecha_inicio
+                d.nombre, p.nombre, p.id, NULL, NULL, m.portada_url, m.enlace_virtual, p.fecha_inicio
            FROM inscripcion_360 i
            JOIN materia_360 m ON m.id = i.materia_id
            JOIN periodo p ON p.id = i.periodo_id

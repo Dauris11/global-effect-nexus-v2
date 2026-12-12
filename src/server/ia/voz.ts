@@ -1,5 +1,5 @@
 import { consultar, consultarUna } from "@/lib/db";
-import { ESTABILIDAD_VOZ_ELLY } from "@/lib/voz";
+import { ESTABILIDAD_VOZ_ELLY, SIMILITUD_VOZ_ELLY, VELOCIDAD_VOZ_ELLY } from "@/lib/voz";
 import { parametros } from "@/server/parametros/consultas";
 
 /**
@@ -26,8 +26,9 @@ export function configVozElly(): ConfigVoz | null {
 
   return {
     clave,
-    vozId: process.env.ELEVENLABS_VOZ_ID?.trim() || VOZ_POR_DEFECTO,
-    modelo: process.env.ELEVENLABS_MODELO?.trim() || "eleven_multilingual_v2",
+    // Se aceptan los dos nombres: los del portal y los de la guía de ElevenLabs.
+    vozId: (process.env.ELEVENLABS_VOZ_ID || process.env.ELEVENLABS_VOICE_ID)?.trim() || VOZ_POR_DEFECTO,
+    modelo: (process.env.ELEVENLABS_MODELO || process.env.ELEVENLABS_MODEL_ID)?.trim() || "eleven_multilingual_v2",
   };
 }
 
@@ -60,8 +61,9 @@ export async function sintetizarVozElly(
           ...(aceptaCodigoDeIdioma(config.modelo) ? { language_code: idioma } : {}),
           voice_settings: {
             stability: ESTABILIDAD_VOZ_ELLY,
-            similarity_boost: 0.8,
+            similarity_boost: SIMILITUD_VOZ_ELLY,
             style: 0,
+            speed: VELOCIDAD_VOZ_ELLY,
             use_speaker_boost: true,
           },
         }),

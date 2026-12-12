@@ -18,7 +18,8 @@ const supabaseWs = supabase.replace(/^https:/, "wss:");
  *   para el LCP de `/`). `'unsafe-eval'` solo en desarrollo (React lo usa para depurar).
  * - img: Supabase Storage (avatares, adjuntos), teselas de OpenStreetMap y CARTO (mapas Leaflet),
  *   `data:` y `blob:` (vistas previas de subidas, el mapa de La Vega) y la foto de cuenta de Google.
- * - frame: el iframe de Google Maps (solo bajo demanda) y las salas Jitsi/8x8 de Reuniones.
+ * - frame: el iframe de Google Maps (solo bajo demanda). Las videollamadas (Meet, Zoom, Teams…) se
+ *   abren en una ventana aparte, no en un iframe: Meet y Teams no se dejan incrustar.
  * - connect: Supabase (HTTP y websocket). Groq, Gemini y OpenAI se llaman desde el servidor, no aquí.
  * - `frame-ancestors 'none'`: nadie puede incrustar el portal (clickjacking).
  * Probado en `/`, `/login`, `/comida` y `/transporte` sin errores de CSP en consola.
@@ -31,7 +32,7 @@ const csp = [
   "font-src 'self' data:",
   "media-src 'self' blob:",
   `connect-src 'self' ${supabase} ${supabaseWs}`,
-  "frame-src https://www.google.com https://meet.jit.si https://8x8.vc",
+  "frame-src https://www.google.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
@@ -46,12 +47,12 @@ const cabecerasSeguridad = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // Geolocalización: visitas de Habitudes y guagua del chofer. Cámara/micrófono/pantalla: solo la
-  // propia página y las salas de Reuniones (Jitsi y 8x8), que las piden desde su iframe.
+  // Geolocalización: visitas de Habitudes y guagua del chofer. Cámara y micrófono: solo la propia
+  // página (dictado a Elly, fotos); las videollamadas corren en su propia ventana y origen.
   {
     key: "Permissions-Policy",
     value:
-      'geolocation=(self), camera=(self "https://meet.jit.si" "https://8x8.vc"), microphone=(self "https://meet.jit.si" "https://8x8.vc"), display-capture=(self "https://meet.jit.si" "https://8x8.vc"), payment=(), usb=()',
+      "geolocation=(self), camera=(self), microphone=(self), display-capture=(self), payment=(), usb=()",
   },
 ];
 

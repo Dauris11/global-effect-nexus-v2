@@ -61,6 +61,8 @@ const ESPACIOS_BASE = [
   "listas",
   // Enlaces de entidad, vista rápida y registro de acciones (ronda 4): viven en el armazón y en cualquier lista.
   "entidades",
+  // Botón «Unirse» de videollamadas: reuniones, clases del docente y del estudiante.
+  "llamadas",
 ] as const;
 
 /**

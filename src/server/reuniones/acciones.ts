@@ -13,7 +13,7 @@ import type {
   ModalidadReunion,
   TipoReunion,
 } from "@/lib/reuniones";
-import { generarEnlaceSalaVirtual } from "@/lib/reuniones-sala";
+import { enlaceSeguro } from "@/lib/enlaces-llamada";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 
 export type CodigoErrorReunion =
@@ -32,7 +32,9 @@ export type CodigoErrorReunion =
   | "error_agendar"
   | "error_minuta"
   | "error_actualizar"
-  | "error_cancelar";
+  | "error_cancelar"
+  | "enlace_requerido"
+  | "enlace_invalido";
 
 export type EstadoAccionReunion = {
   exito?: boolean;
@@ -50,6 +52,18 @@ export type EstadoAccionReunion = {
  * cuenta (`estudiante.usuario_id`). El enlace va a `/calendario/reuniones` si su rol
  * puede leerlas y si no al calendario, que es de todos.
  */
+/**
+ * Una reunión virtual se une por enlace: sin uno válido (https) nadie podría entrar, ahora
+ * que el portal ya no crea salas propias. En la híbrida el campo puede ser el lugar o el
+ * enlace; si parece enlace, tiene que ser uno seguro.
+ */
+function validarLugarOEnlace(modalidad: string, valor: string): "enlace_requerido" | "enlace_invalido" | null {
+  if (modalidad === "virtual" && !valor) return "enlace_requerido";
+  if ((modalidad === "virtual" || /^[a-z]+:/i.test(valor)) && valor && !enlaceSeguro(valor)) return "enlace_invalido";
+
+  return null;
+}
+
 async function avisarConvocados(
   cliente: PoolClient,
   reunionId: string,
@@ -95,11 +109,7 @@ export async function agendarReunionAction(
   const descripcion = String(formData.get("descripcion") ?? "").trim();
   const tipo = (String(formData.get("tipo") ?? "coordinacion")) as TipoReunion;
   const modalidad = (String(formData.get("modalidad") ?? "presencial")) as ModalidadReunion;
-  const lugarManual = String(formData.get("lugar_o_enlace") ?? "").trim();
-  const lugarOEnlace =
-    !lugarManual && (modalidad === "virtual" || modalidad === "hibrida")
-      ? generarEnlaceSalaVirtual()
-      : lugarManual;
+  const lugarOEnlace = String(formData.get("lugar_o_enlace") ?? "").trim();
   const fecha = String(formData.get("fecha") ?? "").trim();
   const horaInicio = String(formData.get("hora_inicio") ?? "").trim();
   const horaFin = String(formData.get("hora_fin") ?? "").trim();
@@ -111,6 +121,8 @@ export async function agendarReunionAction(
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(horaInicio)) return { error: "hora_inicio_invalida" };
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(horaFin)) return { error: "hora_fin_invalida" };
   if (horaFin <= horaInicio) return { error: "hora_orden_invalido" };
+  const errorEnlace = validarLugarOEnlace(modalidad, lugarOEnlace);
+  if (errorEnlace) return { error: errorEnlace };
 
   let participantesIds: { id: string; tipo: "personal" | "estudiante" }[] = [];
   try {
@@ -330,9 +342,14 @@ export async function actualizarReunionAction(
   const reunion = await consultarUna<{
     id: string;
     organizador_usuario_id: string;
-  }>("SELECT id, organizador_usuario_id FROM reunion WHERE id = $1", [reunionId]);
+    modalidad: string;
+  }>("SELECT id, organizador_usuario_id, modalidad FROM reunion WHERE id = $1", [reunionId]);
 
   if (!reunion) return { error: "no_encontrada" };
+  if (lugarOEnlace) {
+    const errorEnlace = validarLugarOEnlace(reunion.modalidad, lugarOEnlace);
+    if (errorEnlace) return { error: errorEnlace };
+  }
 
   const puedeGestionar =
     usuarioTienePermiso(usuario, "reuniones.gestionar") ||
@@ -482,7 +499,6 @@ export async function cambiarEstadoLlamadaAction(
   }
 
   try {
-    const salaFallback = generarEnlaceSalaVirtual(reunionId);
     const actualizada = await enTransaccion(async (cliente) => {
       const { rows } = await cliente.query<{
         id: string;
@@ -492,19 +508,12 @@ export async function cambiarEstadoLlamadaAction(
       }>(
         `UPDATE reunion
             SET estado = $2,
-                lugar_o_enlace = CASE
-                  WHEN $2 = 'en_curso'
-                   AND modalidad IN ('virtual', 'hibrida')
-                   AND (lugar_o_enlace IS NULL OR trim(lugar_o_enlace) = '')
-                  THEN $4
-                  ELSE lugar_o_enlace
-                END,
                 actualizado_en = now()
           WHERE id = $1
             AND estado <> 'cancelada'
-            AND ($3::boolean OR organizador_usuario_id = $5)
+            AND ($3::boolean OR organizador_usuario_id = $4)
           RETURNING id, titulo, modalidad, lugar_o_enlace`,
-        [reunionId, nuevoEstado, gestiona, salaFallback, usuario.id],
+        [reunionId, nuevoEstado, gestiona, usuario.id],
       );
 
       const fila = rows[0];

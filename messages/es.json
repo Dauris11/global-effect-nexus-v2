@@ -10148,7 +10148,7 @@
       "startTime": "Hora inicio",
       "endTime": "Hora fin",
       "roomOrLink": "Lugar / Sala o enlace virtual",
-      "linkVirtual": "Enlace virtual (Google Meet / Zoom)",
+      "linkVirtual": "Enlace de la videollamada (Meet, Zoom, Teams u otra)",
       "roomPlaceholder": "Ej. Sala de Juntas B o meet.google.com/...",
       "descriptionLabel": "Objetivo de la reunión / Puntos a tratar",
       "inviteParticipants": "Invitar colaboradores o estudiantes",
@@ -10197,19 +10197,12 @@
         "error_agendar": "No se pudo agendar la reunión. Inténtalo de nuevo.",
         "error_minuta": "Error al registrar la minuta.",
         "error_actualizar": "Error al actualizar la reunión.",
-        "error_cancelar": "Error al cancelar la reunión."
+        "error_cancelar": "Error al cancelar la reunión.",
+        "enlace_requerido": "Una reunión virtual necesita el enlace de Meet, Zoom, Teams u otra plataforma.",
+        "enlace_invalido": "El enlace debe ser una dirección completa que empiece por https://"
       }
     },
     "liveRoom": {
-      "liveBadge": "En vivo",
-      "openExternal": "Abrir aparte",
-      "expand": "Ampliar sala",
-      "collapse": "Reducir sala",
-      "leave": "Salir de la sala",
-      "externalOnlyTitle": "Esta reunión usa un enlace externo",
-      "joinExternalNow": "Abrir llamada externa",
-      "activeCallsTitle": "Llamadas activas ahora",
-      "joinInWeb": "Entrar a la llamada",
       "startCall": "Iniciar llamada",
       "endCall": "Finalizar llamada"
     }
@@ -12610,6 +12603,35 @@
         "demasiadas": "Con esa plantilla el examen pasaría del máximo de preguntas.",
         "error": "No se pudo guardar. Inténtalo de nuevo."
       }
+    }
+  },
+  "llamadas": {
+    "unirse": "Unirse por {proveedor}",
+    "unirseClase": "Entrar a la clase en línea",
+    "copiar": "Copiar enlace",
+    "copiado": "Enlace copiado",
+    "abrirPestana": "Abrir en una pestaña",
+    "bloqueada": "El navegador bloqueó la ventana: se abrió en una pestaña.",
+    "proveedores": {
+      "meet": "Google Meet",
+      "zoom": "Zoom",
+      "teams": "Microsoft Teams",
+      "jitsi": "Jitsi",
+      "webex": "Webex",
+      "whereby": "Whereby",
+      "otro": "videollamada"
+    },
+    "enlaceClase": {
+      "titulo": "Clase en línea",
+      "agregar": "Agregar enlace de la clase",
+      "editar": "Cambiar enlace",
+      "campo": "Enlace de la videollamada",
+      "ayuda": "Pega el enlace de Google Meet, Zoom, Teams u otra plataforma. Tus estudiantes lo verán en la clase.",
+      "guardar": "Guardar enlace",
+      "quitar": "Quitar enlace",
+      "invalido": "El enlace debe empezar por https://",
+      "error": "No se pudo guardar el enlace. Inténtalo otra vez.",
+      "guardado": "Enlace guardado"
     }
   }
 }

@@ -112,6 +112,15 @@ export function pronunciarParaVoz(texto: string, idioma: "es" | "en"): string {
  */
 export const ESTABILIDAD_VOZ_ELLY = 0.4;
 
+/** Similitud con la voz original en ElevenLabs (0–1): la del editor de la voz elegida. */
+export const SIMILITUD_VOZ_ELLY = 0.8;
+
+/**
+ * Velocidad en ElevenLabs (0.7–1.2). Un poco más de 1 suena menos leído; se copian aquí
+ * los valores que mejor sonaron en el editor de ElevenLabs con la voz elegida.
+ */
+export const VELOCIDAD_VOZ_ELLY = 1.05;
+
 /**
  * Lo más largo que el servidor acepta por petición. `trocearParaVoz` corta a 180;
  * el margen cubre la reescritura de pronunciación sin abrir la puerta a textos largos.

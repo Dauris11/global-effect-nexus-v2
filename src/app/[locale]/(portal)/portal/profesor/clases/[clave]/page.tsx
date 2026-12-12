@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
+import { EnlaceClaseEnLinea } from "@/components/profesor/clase/enlace-clase-en-linea";
 import { PestanasClase } from "@/components/profesor/clase/pestanas-clase";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirDocencia } from "@/lib/auth";
@@ -60,6 +61,7 @@ export default async function PaginaClaseDocente({
       <PageHeader
         breadcrumb={[{ etiqueta: t("title"), href: "/portal/profesor/clases" }, { etiqueta: datos.nombre }]}
         title={datos.nombre}
+        secondaryActions={<EnlaceClaseEnLinea origen={datos.origen} claseId={datos.id} enlace={datos.enlaceVirtual} />}
       />
       <NextIntlClientProvider messages={mensajes}>
         <PestanasClase datos={datos} inicial={tab} plantillas={plantillas} />

@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
+import { BotonUnirseLlamada } from "@/components/reuniones/boton-unirse-llamada";
 import { ListaAgrupada, type SeccionTareas } from "@/components/estudiante/clases/lista-agrupada";
 import { PestanaAsistencia, PestanaCalificaciones } from "@/components/estudiante/clases/pestanas-clase";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -63,8 +64,9 @@ export default async function PaginaDetalleClase({
   const clase = await claseDelEstudiante(estudiante.id, leida.origen, leida.id);
   if (!clase || !estudiante.id) notFound();
 
-  const [t, mensajes, todas, sesiones] = await Promise.all([
+  const [t, tLlamadas, mensajes, todas, sesiones] = await Promise.all([
     getTranslations({ locale, namespace: "studentClasses" }),
+    getTranslations({ locale, namespace: "llamadas" }),
     mensajesCliente(["studentClasses", "moodle"]),
     tareasDelEstudiante(estudiante.id, idioma),
     asistenciaDeClase(estudiante.id, clase),
@@ -107,6 +109,11 @@ export default async function PaginaDetalleClase({
         breadcrumb={[{ etiqueta: t("classes.title"), href: "/portal/estudiante/clases" }, { etiqueta: clase.nombre }]}
         title={clase.nombre}
         subtitle={[clase.docente, clase.periodo].filter(Boolean).join(" · ") || undefined}
+        primaryAction={
+          clase.enlace_virtual ? (
+            <BotonUnirseLlamada enlace={clase.enlace_virtual} clave={claveClase} etiqueta={tLlamadas("unirseClase")} />
+          ) : undefined
+        }
       />
 
       <NextIntlClientProvider messages={mensajes}>

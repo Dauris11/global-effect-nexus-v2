@@ -6,7 +6,6 @@ import {
   CalendarCheck,
   CalendarPlus,
   Clock,
-  ExternalLink,
   FileText,
   GraduationCap,
   MapPin,
@@ -56,7 +55,8 @@ import type {
   Reunion,
   TipoReunion,
 } from "@/lib/reuniones";
-import { SalaLlamadaEmbebida } from "@/components/reuniones/sala-llamada-embebida";
+import { BotonUnirseLlamada } from "@/components/reuniones/boton-unirse-llamada";
+import { abrirVentanaLlamada, enlaceSeguro } from "@/lib/enlaces-llamada";
 import {
   agendarReunionAction,
   cambiarEstadoLlamadaAction,
@@ -69,31 +69,21 @@ export function HubReuniones({
   candidatos,
   metricas,
   usuarioActualId,
-  nombreUsuario,
   puedeGestionar,
   puedeAgendar,
   abrirAgendarAlCargar = false,
-  salaInicialId,
 }: {
   reunionesIniciales: Reunion[];
   candidatos: CandidatoParticipante[];
   metricas: MetricasReuniones;
   usuarioActualId: string;
-  nombreUsuario?: string;
   puedeGestionar: boolean;
   puedeAgendar: boolean;
   abrirAgendarAlCargar?: boolean;
-  salaInicialId?: string;
 }) {
   const t = useTranslations("reuniones");
   const router = useRouter();
   const [reuniones, setReuniones] = useState<Reunion[]>(reunionesIniciales);
-  const [salaActiva, setSalaActiva] = useState<Reunion | null>(
-    () =>
-      (salaInicialId
-        ? reunionesIniciales.find((r) => r.id === salaInicialId)
-        : null) ?? null,
-  );
   // La lista local sigue a la del servidor: tras agendar se refresca la página
   // y la reunión llega con sus participantes reales (los ids que luego usa la
   // minuta para el pase de asistencia).
@@ -395,15 +385,6 @@ export function HubReuniones({
       </div>
 
 
-      {/* Sala de videollamada embebida en vivo */}
-      {salaActiva && (
-        <SalaLlamadaEmbebida
-          reunion={salaActiva}
-          nombreUsuario={nombreUsuario ?? "Participante"}
-          alCerrar={() => setSalaActiva(null)}
-        />
-      )}
-
       {/* Barra de controles, filtros y acción de agendar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2">
@@ -569,16 +550,11 @@ export function HubReuniones({
                     </div>
                     {r.lugar_o_enlace && (
                       <div className="flex items-center gap-1.5 truncate max-w-[220px]">
-                        {r.lugar_o_enlace.startsWith("http") ? (
-                          <a
-                            href={r.lugar_o_enlace}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-marca-600 hover:underline flex items-center gap-1 truncate"
-                          >
-                            <ExternalLink className="size-4 shrink-0" />
+                        {enlaceSeguro(r.lugar_o_enlace) ? (
+                          <span className="text-tinta-2 flex items-center gap-1 truncate">
+                            <Video className="size-4 shrink-0" />
                             <span className="truncate">{r.lugar_o_enlace}</span>
-                          </a>
+                          </span>
                         ) : (
                           <span className="truncate text-tinta">{r.lugar_o_enlace}</span>
                         )}
@@ -641,15 +617,15 @@ export function HubReuniones({
                               
                               cargando={isPending}
                               onClick={() => {
+                                // La ventana se abre dentro del clic (si no, el navegador la bloquea).
+                                const enlace = enlaceSeguro(r.lugar_o_enlace);
+                                if (enlace) abrirVentanaLlamada(enlace, r.id);
                                 startTransition(async () => {
                                   const res = await cambiarEstadoLlamadaAction(
                                     r.id,
                                     "en_curso",
                                   );
-                                  if (res.exito) {
-                                    setSalaActiva(r);
-                                    router.refresh();
-                                  }
+                                  if (res.exito) router.refresh();
                                 });
                               }}
                               className="gap-1.5"
@@ -659,19 +635,12 @@ export function HubReuniones({
                             </Button>
                           )}
 
-                          <Button
-                            type="button"
-                            
-                            variant={r.estado === "en_curso" ? "default" : "outline"}
-                            onClick={() => {
-                              setSalaActiva(r);
-                              window.scrollTo({ top: 0, behavior: "smooth" });
-                            }}
-                            className="gap-1.5"
-                          >
-                            <Video className="size-4" />
-                            <span>{t("liveRoom.joinInWeb")}</span>
-                          </Button>
+                          <BotonUnirseLlamada
+                            enlace={r.lugar_o_enlace}
+                            clave={r.id}
+                            tamano="sm"
+                            variante={r.estado === "en_curso" ? "default" : "outline"}
+                          />
 
                           {esAnfitrionOAdmin && r.estado === "en_curso" && (
                             <Button
@@ -685,9 +654,6 @@ export function HubReuniones({
                                     r.id,
                                     "realizada",
                                   );
-                                  if (salaActiva?.id === r.id) {
-                                    setSalaActiva(null);
-                                  }
                                   router.refresh();
                                 });
                               }}
@@ -886,7 +852,7 @@ export function HubReuniones({
                     id="reu-lugar"
                     placeholder={
                       modalidad === "virtual"
-                        ? "https://meet.google.com/..."
+                        ? "https://meet.google.com/… · https://zoom.us/j/…"
                         : t("dialogSchedule.roomPlaceholder")
                     }
                     value={lugarOEnlace}

@@ -63,6 +63,7 @@ export async function datosDeClase(
     id,
     periodoId: clase.periodo_id,
     nombre: clase.nombre,
+    enlaceVirtual: clase.enlace_virtual,
     estudiantes: inscritos.map((i) => ({
       inscripcionId: i.id,
       nombre: i.nombre,

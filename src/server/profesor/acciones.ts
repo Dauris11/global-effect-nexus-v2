@@ -8,6 +8,7 @@ import { consultar, consultarUna } from "@/lib/db";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { enlaceSeguro } from "@/lib/enlaces-llamada";
 import { textoPlano } from "@/lib/markdown";
 import { subirAvatar } from "@/lib/supabase/almacen";
 import { esModoEntrega, formatosDeGrupos, MAXIMO_DESCRIPCION_TAREA, MAXIMO_MB_ENTREGA } from "@/lib/tareas-entrega";
@@ -137,6 +138,50 @@ export async function guardarPortadaClase(
   });
 
   revalidatePath("/[locale]", "layout");
+  return { estado: "ok" };
+}
+
+/**
+ * Guarda (o quita, con el campo vacío) el enlace fijo de la clase en línea: Meet, Zoom,
+ * Teams u otra plataforma. Misma puerta que la portada: `academico.escribir` sobre
+ * cualquier clase, o el docente sobre la suya, comprobado dentro del UPDATE.
+ */
+export async function guardarEnlaceClase(datos: FormData): Promise<EstadoAcademico> {
+  const usuario = await requerirUsuario();
+  const origen = String(datos.get("origen") ?? "").trim();
+  const claseId = String(datos.get("clase_id") ?? "").trim();
+  const crudo = String(datos.get("enlace") ?? "").trim();
+  const enlace = crudo ? enlaceSeguro(crudo) : null;
+
+  if ((origen !== "g360" && origen !== "universidad") || !claseId) return { estado: "invalido" };
+  if (crudo && !enlace) return { estado: "invalido" };
+
+  const esAdminAcademico = usuarioTienePermiso(usuario, "academico.escribir");
+  const puedeDocente = usuario.rol === "docente" || usuarioTienePermiso(usuario, "docencia.impartir");
+  if (!esAdminAcademico && !puedeDocente) return { estado: "no_permitido" };
+
+  const tabla = origen === "g360" ? "materia_360" : "materia";
+  const campoDocente = origen === "g360" ? "docente_id" : "profesor_usuario_id";
+
+  const fila = await consultarUna<{ id: string }>(
+    `UPDATE ${tabla}
+        SET enlace_virtual = $4
+      WHERE id = $1
+        AND ($2::boolean OR ${campoDocente} = $3)
+    RETURNING id`,
+    [claseId, esAdminAcademico, usuario.id, enlace],
+  );
+  if (!fila) return { estado: "no_encontrado" };
+
+  await registrar({
+    usuarioId: usuario.id,
+    accion: `${tabla}.enlace_virtual_${enlace ? "actualizado" : "quitado"}`,
+    entidad: tabla,
+    entidadId: fila.id,
+  });
+
+  revalidatePath("/[locale]/portal/profesor/clases", "layout");
+  revalidatePath("/[locale]/portal/estudiante/clases", "layout");
   return { estado: "ok" };
 }
 

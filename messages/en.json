@@ -10148,7 +10148,7 @@
       "startTime": "Start time",
       "endTime": "End time",
       "roomOrLink": "Location / Room or virtual link",
-      "linkVirtual": "Virtual link (Google Meet / Zoom)",
+      "linkVirtual": "Video call link (Meet, Zoom, Teams or other)",
       "roomPlaceholder": "e.g., Board Room B or meet.google.com/...",
       "descriptionLabel": "Meeting purpose / Agenda points",
       "inviteParticipants": "Invite staff or students",
@@ -10197,19 +10197,12 @@
         "error_agendar": "Could not schedule the meeting. Please try again.",
         "error_minuta": "Error saving the minutes.",
         "error_actualizar": "Error updating the meeting.",
-        "error_cancelar": "Error cancelling the meeting."
+        "error_cancelar": "Error cancelling the meeting.",
+        "enlace_requerido": "A virtual meeting needs a Meet, Zoom, Teams or other platform link.",
+        "enlace_invalido": "The link must be a full address starting with https://"
       }
     },
     "liveRoom": {
-      "liveBadge": "Live",
-      "openExternal": "Open separately",
-      "expand": "Expand room",
-      "collapse": "Collapse room",
-      "leave": "Leave room",
-      "externalOnlyTitle": "This meeting uses an external link",
-      "joinExternalNow": "Open external call",
-      "activeCallsTitle": "Active calls now",
-      "joinInWeb": "Join call",
       "startCall": "Start call",
       "endCall": "End call"
     }
@@ -12610,6 +12603,35 @@
         "demasiadas": "With that template the exam would exceed the maximum number of questions.",
         "error": "Could not save. Try again."
       }
+    }
+  },
+  "llamadas": {
+    "unirse": "Join on {proveedor}",
+    "unirseClase": "Join the online class",
+    "copiar": "Copy link",
+    "copiado": "Link copied",
+    "abrirPestana": "Open in a tab",
+    "bloqueada": "The browser blocked the window: it opened in a tab.",
+    "proveedores": {
+      "meet": "Google Meet",
+      "zoom": "Zoom",
+      "teams": "Microsoft Teams",
+      "jitsi": "Jitsi",
+      "webex": "Webex",
+      "whereby": "Whereby",
+      "otro": "video call"
+    },
+    "enlaceClase": {
+      "titulo": "Online class",
+      "agregar": "Add class link",
+      "editar": "Change link",
+      "campo": "Video call link",
+      "ayuda": "Paste the Google Meet, Zoom, Teams or other platform link. Your students will see it in the class.",
+      "guardar": "Save link",
+      "quitar": "Remove link",
+      "invalido": "The link must start with https://",
+      "error": "The link could not be saved. Try again.",
+      "guardado": "Link saved"
     }
   }
 }

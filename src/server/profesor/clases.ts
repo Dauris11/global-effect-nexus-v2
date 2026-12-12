@@ -24,6 +24,8 @@ export type ClaseDelDocente = {
   horario: string | null;
   aula: string | null;
   portada_url: string | null;
+  /** Enlace fijo de la clase en línea (Meet, Zoom, Teams…), o `null`. */
+  enlace_virtual: string | null;
   estudiantes: number;
   /** Entregas en estado entregado/tarde: lo que espera nota. */
   sin_calificar: number;
@@ -36,7 +38,7 @@ export async function clasesDelDocente(docenteId: string | null): Promise<ClaseD
     `SELECT * FROM (
        SELECT 'g360' AS origen, m.id, m.nombre, m.codigo,
               pv.nombre AS periodo, pv.id AS periodo_id, m.horario, m.aula,
-              m.portada_url,
+              m.portada_url, m.enlace_virtual,
               (SELECT count(*)::int FROM inscripcion_360 i
                 WHERE i.materia_id = m.id AND i.estado IN ('prematriculada', 'cursando')) AS estudiantes,
               (SELECT count(*)::int FROM entrega_estudiante d
@@ -58,7 +60,7 @@ export async function clasesDelDocente(docenteId: string | null): Promise<ClaseD
        UNION ALL
        SELECT 'universidad', m.id, m.nombre, m.codigo,
               p.nombre, p.id, m.horario, m.aula,
-              m.portada_url,
+              m.portada_url, m.enlace_virtual,
               (SELECT count(*)::int FROM inscripcion i
                 WHERE i.materia_id = m.id AND i.estado <> 'retirada'),
               (SELECT count(*)::int FROM entrega_estudiante d

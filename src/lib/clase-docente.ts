@@ -61,6 +61,8 @@ export type DatosDeClase = {
   id: string;
   periodoId: string | null;
   nombre: string;
+  /** Enlace fijo de la clase en línea, o `null`. */
+  enlaceVirtual: string | null;
   estudiantes: EstudianteDeClase[];
   publicaciones: PublicacionDeClase[];
   sesiones: SesionDeClase[];

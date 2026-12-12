@@ -13,7 +13,7 @@ cuando esa no está disponible. El dictado (voz → texto) sigue siendo del nave
   femeninas que suenan bien en español: «Laura» `FGY2WhTYpPnrIDTdsKH5`, «Jessica»
   `cgSgspJ2msm6clMCkdW9`, «Matilda» `XrExE9yKIg1WjnnlVkGX`, «Alice» `Xb7hH8MSUJpSbSDYk0k2`.
   Una voz de la Voice Library (comunidad) hay que agregarla primero a «My Voices» de la cuenta.
-- **Ajustes:** estabilidad `ESTABILIDAD_VOZ_ELLY` (0.4, `src/lib/voz.ts`), similitud 0.8.
+- **Ajustes:** estabilidad 0.4, similitud 0.8 y velocidad 1.05 (`src/lib/voz.ts`).
 - **Historia:** antes fue VoxCPM2 en Modal (GPU por segundo) y una voz clonada; las
   referencias de entonces (`referencia-elly*.mp3`, `muestras-clon/`) quedan como archivo.
 
@@ -22,8 +22,12 @@ cuando esa no está disponible. El dictado (voz → texto) sigue siendo del nave
 | Variable | Qué es |
 |---|---|
 | `ELEVENLABS_API_KEY` | Obligatoria. Sin ella, Elly habla con la voz del navegador. |
-| `ELEVENLABS_VOZ_ID` | Opcional. Por defecto «Sarah». |
-| `ELEVENLABS_MODELO` | Opcional. Por defecto `eleven_multilingual_v2`. |
+| `ELEVENLABS_VOZ_ID` (o `ELEVENLABS_VOICE_ID`) | Opcional. Por defecto «Sarah». Para «Fernanda»: agregarla a «Mis voces» y copiar su ID. |
+| `ELEVENLABS_MODELO` (o `ELEVENLABS_MODEL_ID`) | Opcional. Por defecto `eleven_multilingual_v2`; `eleven_flash_v2_5` cuesta la mitad y responde más rápido. |
+
+La clave conviene crearla con permiso **solo de Text to Speech**. Estabilidad, similitud y velocidad
+(`ESTABILIDAD_VOZ_ELLY`, `SIMILITUD_VOZ_ELLY`, `VELOCIDAD_VOZ_ELLY` en `src/lib/voz.ts`) se copian de
+lo que mejor suene en el editor de ElevenLabs.
 
 **Costo y presupuesto:** ElevenLabs cobra por carácter (Multilingual v2 = 1 crédito por
 carácter). Medidor propio en `ai_uso_voz` (Reportes › Uso de IA › Voz de Elly), precio en
