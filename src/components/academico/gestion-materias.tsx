@@ -19,6 +19,7 @@ import { useTranslations } from "next-intl";
 
 import { AccionesFila } from "@/components/academico/acciones-fila";
 import { CifraAcademica } from "@/components/academico/cifra";
+import { InscritosMateria } from "@/components/academico/inscritos-materia";
 import { GraficaAnillo, GraficaBarras } from "@/components/dashboard/graficas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -485,6 +486,7 @@ function FilaMateria({
         </Badge>
       </div>
 
+      {puedeEscribir && <InscritosMateria materiaId={materia.id} nombre={materia.nombre} sinPeriodo={!materia.periodo_id} />}
       {puedeEscribir && (
         <Button asChild size="sm" variant="outline" className="shrink-0">
           {/* Tareas, entregas, asistencia y notas finales se administran en la pantalla de la clase. */}

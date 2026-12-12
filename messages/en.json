@@ -2808,6 +2808,38 @@
     "avisoDocente": {
       "titulo": "You were assigned a class",
       "mensaje": "You now teach {materia}. You can open the class, its roster and its assignments."
+    },
+    "inscritosAdmin": {
+      "abrir": "Students",
+      "titulo": "Students in {materia}",
+      "estudiante": "Scholar",
+      "elegir": "Choose a scholar",
+      "inscribir": "Enroll",
+      "inscritos": "Enrolled ({n})",
+      "vacio": "No one enrolled yet.",
+      "cargando": "Loading",
+      "retirar": "Withdraw",
+      "reactivar": "Reactivate",
+      "sinPeriodo": "This subject has no term. Assign one to enroll students.",
+      "error": {
+        "no_permitido": "You don't have permission to enroll.",
+        "invalida": "That scholar can't be enrolled (not active or already in the subject).",
+        "sin_periodo": "The subject has no term.",
+        "tope_creditos": "It would exceed their university's {tope}-credit cap. Raise it on the university's page if needed.",
+        "calificada": "That enrollment already has a final grade; the teacher corrects it.",
+        "error": "Couldn't save. Try again.",
+        "ok": ""
+      }
+    },
+    "avisoEstudiante": {
+      "inscrito": {
+        "titulo": "You were enrolled in a subject",
+        "mensaje": "Coordination enrolled you in {materia}. It's now in your classes."
+      },
+      "retirado": {
+        "titulo": "You were withdrawn from a subject",
+        "mensaje": "Coordination withdrew you from {materia}. If this is a mistake, write to them."
+      }
     }
   },
   "studentPortal": {

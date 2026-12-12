@@ -2808,6 +2808,38 @@
     "avisoDocente": {
       "titulo": "Te asignaron una clase",
       "mensaje": "Ahora das {materia}. Ya puedes abrir la clase, su lista y sus tareas."
+    },
+    "inscritosAdmin": {
+      "abrir": "Estudiantes",
+      "titulo": "Estudiantes de {materia}",
+      "estudiante": "Becado",
+      "elegir": "Elige un becado",
+      "inscribir": "Inscribir",
+      "inscritos": "Inscritos ({n})",
+      "vacio": "Nadie inscrito todavía.",
+      "cargando": "Cargando",
+      "retirar": "Retirar",
+      "reactivar": "Reactivar",
+      "sinPeriodo": "Esta materia no tiene período. Asígnale uno para poder inscribir.",
+      "error": {
+        "no_permitido": "No tienes permiso para inscribir.",
+        "invalida": "Ese becado no se puede inscribir (no está activo o ya está en la materia).",
+        "sin_periodo": "La materia no tiene período.",
+        "tope_creditos": "Pasaría el tope de {tope} créditos de su universidad. Súbelo en la ficha de la universidad si hace falta.",
+        "calificada": "Esa inscripción ya tiene nota final; la corrige el docente.",
+        "error": "No se pudo guardar. Intenta de nuevo.",
+        "ok": ""
+      }
+    },
+    "avisoEstudiante": {
+      "inscrito": {
+        "titulo": "Te inscribieron en una materia",
+        "mensaje": "Coordinación te inscribió en {materia}. Ya la ves en tus clases."
+      },
+      "retirado": {
+        "titulo": "Te retiraron de una materia",
+        "mensaje": "Coordinación te retiró de {materia}. Si es un error, escríbeles."
+      }
     }
   },
   "studentPortal": {

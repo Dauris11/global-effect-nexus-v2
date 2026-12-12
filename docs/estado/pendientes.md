@@ -130,11 +130,12 @@ Corregido:
 - [x] Clase de 360 sin estudiantes: publicar decía «Revisa los datos» / «Escribe un título» y la asistencia no hacía nada; ahora dicen que la clase aún no tiene estudiantes.
 
 Abierto (decisiones del usuario):
-- [ ] El admin no puede inscribir estudiantes en una materia universitaria (solo el estudiante, con ventana de prematrícula abierta y la materia con período). Tampoco retirar ni corregir una inscripción.
-- [x] Asignar docente a una materia universitaria avisa al docente (campana y correo según su preferencia, en su idioma, con enlace a la clase); solo cuando la materia cambia de manos (`avisarDocenteAsignado`, 12 dic 2026). Falta el aviso al inscribir, cuando exista la inscripción por el admin.
+- [x] El admin (`academico.escribir`) inscribe, retira y reactiva becados en una materia universitaria desde Materias › «Estudiantes» (panel lateral), fuera de la ventana de prematrícula, con el tope de créditos de su universidad; retirar deja la fila en `retirada` (historial) y lo ya calificado no se toca. El estudiante recibe aviso (`server/academico/inscripciones.ts`, 12 dic 2026).
+- [x] Asignar docente a una materia universitaria avisa al docente (campana y correo según su preferencia, en su idioma, con enlace a la clase); solo cuando la materia cambia de manos (`avisarDocenteAsignado`, 12 dic 2026). Inscribir o retirar desde el panel de Estudiantes también avisa al estudiante.
 - [x] Materias universitarias validan el docente en el servidor con `docentesAsignables` (como 360); el que ya la tenía se conserva al editar (12 dic 2026).
 - [ ] Al cerrar la nota final, la clase desaparece de la vista del estudiante (sus tareas, comentarios y revisiones de examen); solo queda la nota en Calificaciones.
 - [ ] Cambiar el período de una materia universitaria deja la lista de asistencia vacía y la nota sugerida sin las tareas nuevas.
+  Visto en datos reales (12 dic): «Inglés como Segundo Idioma (Intermedio)» tiene sus 6 inscripciones en un período distinto al suyo, así que su clase y el panel de Estudiantes salen vacíos. Hay que decidir si al cambiar el período se mueven las inscripciones activas.
 - [ ] En 360 el admin inscribe de uno en uno desde el expediente; no hay inscripción en lote desde la clase ni control de cupo.
 - [ ] Rutas confusas: las materias universitarias viven en `/academico/global-effect-360/materias`.
 
