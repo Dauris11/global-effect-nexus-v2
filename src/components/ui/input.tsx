@@ -1,6 +1,12 @@
+import { CampoFechaHora, type TipoFecha } from "@/components/ui/campo-fecha";
 import { cn } from "@/lib/utils";
 
+const TIPOS_FECHA = new Set<string>(["date", "time", "datetime-local", "month"]);
+
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+  // Fecha y hora llevan el selector del portal: el del navegador no se puede pintar con la marca.
+  if (type && TIPOS_FECHA.has(type)) return <CampoFechaHora type={type as TipoFecha} className={className} {...props} />;
+
   return (
     <input
       type={type}

@@ -42,6 +42,15 @@ export function DemoCliente() {
   return (
     <div className="space-y-8">
       <section className="space-y-3">
+        <h2 className="text-section">Fecha y hora (selector del portal)</h2>
+        <div className="grid max-w-3xl gap-3 sm:grid-cols-4">
+          <Input type="date" defaultValue="2026-12-12" aria-label="date" />
+          <Input type="time" defaultValue="10:00" aria-label="time" />
+          <Input type="datetime-local" defaultValue="2026-12-12T10:00" aria-label="datetime" />
+          <Input type="month" defaultValue="2026-12" aria-label="month" />
+        </div>
+      </section>
+      <section className="space-y-3">
         <h2 className="text-section">ActionTile (con onClick, desde un componente cliente)</h2>
         <div className="max-w-xs"><ActionTile icon={Plus} title="Nuevo recibo" hint="Abre un panel" onClick={() => setAbierto(true)} /></div>
       </section>

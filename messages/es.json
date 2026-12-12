@@ -86,6 +86,18 @@
       "paso": "Paso {actual} de {total}: {titulo}",
       "anterior": "Anterior",
       "siguiente": "Siguiente"
+    },
+    "selectorFecha": {
+      "abrirFecha": "Elegir fecha",
+      "abrirHora": "Elegir hora",
+      "anterior": "Anterior",
+      "siguiente": "Siguiente",
+      "borrar": "Borrar",
+      "hoy": "Hoy",
+      "esteMes": "Este mes",
+      "listo": "Listo",
+      "horas": "Hora",
+      "minutos": "Min"
     }
   },
   "home": {

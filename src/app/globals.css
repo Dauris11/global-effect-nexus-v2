@@ -1249,3 +1249,14 @@ html:not(.dark)[data-acento="negro"][data-barra="oscura"] [data-barra-lateral] {
   box-shadow: 0 0 0 2px var(--color-marca-300);
   background-color: var(--color-marca-50);
 }
+
+/*
+ * El selector de fecha/hora del portal (`ui/campo-fecha.tsx`) pone su propio botón: se esconde el del navegador
+ * para que no haya dos iconos. Teclear la fecha sigue funcionando.
+ */
+input[data-campo-fecha]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+input[data-campo-fecha]::-webkit-inner-spin-button {
+  display: none;
+}

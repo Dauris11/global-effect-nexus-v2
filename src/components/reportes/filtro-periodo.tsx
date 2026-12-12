@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 
 import { ChevronLeft, ChevronRight } from "@/components/ui/icon";
+import { Input } from "@/components/ui/input";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { leerPeriodo, moverPeriodo, TIPOS_PERIODO, type TipoPeriodo } from "@/lib/periodo-reporte";
 import { cn } from "@/lib/utils";
@@ -54,12 +55,12 @@ export function FiltroPeriodo({ hoy, etiqueta, textos }: { hoy: string; etiqueta
         <button type="button" className={flecha} aria-label={t("anterior")} onClick={() => ir({ fecha: moverPeriodo(periodo, -1) })}>
           <ChevronLeft className="size-4" />
         </button>
-        <input
+        <Input
           type="date"
           aria-label={t("fecha")}
           value={periodo.ancla}
           onChange={(e) => e.target.value && ir({ fecha: e.target.value })}
-          className="h-9 rounded-control border border-linea-fuerte bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="w-44 text-sm"
         />
         <button type="button" className={flecha} aria-label={t("siguiente")} onClick={() => ir({ fecha: moverPeriodo(periodo, 1) })}>
           <ChevronRight className="size-4" />
