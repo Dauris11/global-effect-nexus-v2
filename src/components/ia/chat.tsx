@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { AlertCircle, Info, Send, Sparkles } from "@/components/ui/icon";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { BotonLeer, BotonMicrofono, InterruptorModoVoz, type TextosVoz } from "@/components/ia/controles-voz";
+import { useConversacion } from "@/components/ia/use-conversacion";
 import { useDictado, useHabla, useModoVoz } from "@/components/ia/use-voz";
+import { BotonConversar, VentanaConversacion } from "@/components/ia/ventana-conversacion";
 import { AiOrb } from "@/components/ui/ai-orb";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -112,6 +114,20 @@ export function ChatIA({
     },
   });
 
+  // Conversación por voz: la pregunta dicha sale por el MISMO formulario (con su conversación) que la escrita.
+  const conversacion = useConversacion({
+    idioma,
+    habla,
+    ocupado: enviando,
+    enviar: (texto) => {
+      if (!formulario.current) return;
+      const datos = new FormData(formulario.current);
+
+      datos.set("pregunta", texto);
+      startTransition(() => enviar(datos));
+    },
+  });
+
   // La respuesta llega como un mensaje nuevo al final de la lista (la acción
   // revalida la ruta). Se lee solo si es POSTERIOR al montaje: al abrir la
   // pantalla no se lee el historial.
@@ -124,7 +140,7 @@ export function ChatIA({
   useEffect(() => {
     const ultimo = mensajes.at(-1);
 
-    if (mensajes.length > largoPrevio.current && ultimo?.rol === "assistant" && modoVozRef.current) {
+    if (mensajes.length > largoPrevio.current && ultimo?.rol === "assistant" && (modoVozRef.current || conversacion.activaRef.current)) {
       habla.hablar(ultimo.contenido);
       // Se marca el mensaje que suena: una locución automática también se corta desde su botón.
       setIdLeyendo(ultimo.id);
@@ -343,6 +359,7 @@ export function ChatIA({
                 textos={voz}
               />
               {habla.soporta && <InterruptorModoVoz activo={modoVoz} alCambiar={setModoVoz} textos={voz} />}
+              {conversacion.soporta && <BotonConversar alPulsar={conversacion.empezar} />}
             </>
           )}
           <Button
@@ -355,6 +372,18 @@ export function ChatIA({
           </Button>
         </div>
       </form>
+
+      {voz && (
+        <VentanaConversacion
+          abierta={conversacion.activa}
+          fase={conversacion.fase}
+          oido={conversacion.oido}
+          respuesta={mensajes.findLast((m) => m.rol === "assistant")?.contenido ?? ""}
+          aviso={conversacion.error === "permiso" ? voz.permiso : conversacion.error === "sin_voz" ? voz.sinVoz : null}
+          alMicrofono={conversacion.microfono}
+          alTerminar={conversacion.terminar}
+        />
+      )}
     </div>
   );
 }

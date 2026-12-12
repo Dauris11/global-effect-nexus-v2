@@ -9278,7 +9278,8 @@
       "escuchando": "Te escucho…",
       "pensando": "Pensando…",
       "hablando": "Elly está hablando",
-      "espera": "Toca el micrófono para hablar"
+      "espera": "Toca el micrófono para hablar",
+      "titulo": "Conversación con Elly"
     }
   },
   "widgetIA": {

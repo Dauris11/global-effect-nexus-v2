@@ -9278,7 +9278,8 @@
       "escuchando": "I'm listening…",
       "pensando": "Thinking…",
       "hablando": "Elly is speaking",
-      "espera": "Tap the microphone to speak"
+      "espera": "Tap the microphone to speak",
+      "titulo": "Talking with Elly"
     }
   },
   "widgetIA": {
