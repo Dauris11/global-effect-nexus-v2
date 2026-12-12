@@ -19,6 +19,15 @@ type ConfigVoz = { clave: string; vozId: string; modelo: string };
  */
 const VOZ_POR_DEFECTO = "EXAVITQu4vr4xnSDxMaL";
 
+/**
+ * Los ids de modelo de ElevenLabs van con guiones bajos (`eleven_flash_v2_5`). Uno mal escrito
+ * (p. ej. `eleven_multilingual_v2.5`) hace que TODA lectura falle con 400 y Elly quede con la
+ * voz del navegador sin que nadie lo note: mejor caer al modelo por defecto.
+ */
+function modeloValido(modelo: string | undefined): string {
+  return modelo && /^eleven_[a-z0-9_]+$/.test(modelo) ? modelo : "eleven_multilingual_v2";
+}
+
 export function configVozElly(): ConfigVoz | null {
   const clave = process.env.ELEVENLABS_API_KEY?.trim();
 
@@ -28,7 +37,7 @@ export function configVozElly(): ConfigVoz | null {
     clave,
     // Se aceptan los dos nombres: los del portal y los de la guía de ElevenLabs.
     vozId: (process.env.ELEVENLABS_VOZ_ID || process.env.ELEVENLABS_VOICE_ID)?.trim() || VOZ_POR_DEFECTO,
-    modelo: (process.env.ELEVENLABS_MODELO || process.env.ELEVENLABS_MODEL_ID)?.trim() || "eleven_multilingual_v2",
+    modelo: modeloValido((process.env.ELEVENLABS_MODELO || process.env.ELEVENLABS_MODEL_ID)?.trim()),
   };
 }
 
