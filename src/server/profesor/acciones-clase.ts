@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import type { MarcaDeAsistencia, OrigenClase } from "@/lib/clases";
-import { enTransaccion, consultarUna } from "@/lib/db";
+import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_MATERIAL, subirMaterial, TIPOS_MATERIAL } from "@/lib/supabase/almacen";
@@ -28,11 +28,13 @@ export type EstadoClase =
   | "no_encontrado"
   | "invalido"
   | "fuera_de_periodo"
+  | "fecha_futura"
   | "archivo_no_admitido"
   | "archivo_grande"
   | "error";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 async function permisoDeDocencia() {
   const usuario = await requerirUsuario();
@@ -53,17 +55,21 @@ export async function guardarAsistenciaDelDia(datos: {
   claseId: string;
   periodoId: string;
   marcas: { inscripcionId: string; marca: MarcaDeAsistencia }[];
+  /** `AAAA-MM-DD`; sin ella, hoy. Sirve para la clase que se olvidó marcar: nunca un día futuro. */
+  fecha?: string;
 }): Promise<{ estado: EstadoClase }> {
   const permiso = await permisoDeDocencia();
   if (!permiso) return { estado: "no_permitido" };
 
   const { origen, claseId, periodoId, marcas } = datos;
+  const fecha = datos.fecha ?? null;
   const validas = ["presente", "ausente", "tarde"];
 
   if (
     !UUID.test(claseId) ||
     !UUID.test(periodoId) ||
     marcas.length === 0 ||
+    (fecha !== null && !FECHA.test(fecha)) ||
     !marcas.every((m) => UUID.test(m.inscripcionId) && validas.includes(m.marca))
   ) {
     return { estado: "invalido" };
@@ -79,27 +85,29 @@ export async function guardarAsistenciaDelDia(datos: {
 
   try {
     const resultado = await enTransaccion(async (cliente) => {
-      // La clase es suya (o es coordinación) y hoy cae dentro del período.
-      const clase = await cliente.query<{ dentro: boolean }>(
+      // La clase es suya (o es coordinación) y el día cae dentro del período y no es futuro.
+      const dia = `coalesce($4::date, ${SQL_HOY_RD})`;
+      const clase = await cliente.query<{ dentro: boolean; futura: boolean }>(
         g
-          ? `SELECT (${SQL_HOY_RD} BETWEEN p.fecha_inicio AND p.fecha_fin) AS dentro
+          ? `SELECT (${dia} BETWEEN p.fecha_inicio AND p.fecha_fin) AS dentro, ${dia} > ${SQL_HOY_RD} AS futura
                FROM materia_360 m, periodo p
               WHERE m.id = $1 AND p.id = $2 AND ($3::uuid IS NULL OR m.docente_id = $3)`
-          : `SELECT (${SQL_HOY_RD} BETWEEN p.fecha_inicio AND p.fecha_fin) AS dentro
+          : `SELECT (${dia} BETWEEN p.fecha_inicio AND p.fecha_fin) AS dentro, ${dia} > ${SQL_HOY_RD} AS futura
                FROM materia m, periodo p
               WHERE m.id = $1 AND p.id = $2 AND ($3::uuid IS NULL OR m.profesor_usuario_id = $3)`,
-        [claseId, periodoId, permiso.docenteId],
+        [claseId, periodoId, permiso.docenteId, fecha],
       );
 
       if (clase.rowCount === 0) return "no_encontrado" as const;
+      if (clase.rows[0].futura) return "fecha_futura" as const;
       if (!clase.rows[0].dentro) return "fuera_de_periodo" as const;
 
       const sesion = await cliente.query<{ id: string }>(
         `INSERT INTO ${tabla.sesion} (${tabla.columna}, periodo_id, fecha, creado_por)
-         VALUES ($1, $2, ${SQL_HOY_RD}, $3)
+         VALUES ($1, $2, coalesce($4::date, ${SQL_HOY_RD}), $3)
          ON CONFLICT (${tabla.columna}, periodo_id, fecha) DO UPDATE SET fecha = EXCLUDED.fecha
          RETURNING id`,
-        [claseId, periodoId, permiso.usuario.id],
+        [claseId, periodoId, permiso.usuario.id, fecha],
       );
 
       const marcadas = await cliente.query(
@@ -132,7 +140,7 @@ export async function guardarAsistenciaDelDia(datos: {
       accion: g ? "asistencia_360.marcada" : "asistencia_materia.marcada",
       entidad: tabla.sesion,
       entidadId: resultado.sesionId,
-      datos: { marcadas: resultado.marcadas },
+      datos: { marcadas: resultado.marcadas, fecha },
     });
   } catch (error) {
     console.error("[docencia] no se pudo guardar la asistencia del día", error);
@@ -144,6 +152,35 @@ export async function guardarAsistenciaDelDia(datos: {
   revalidatePath("/[locale]/portal/estudiante/clases", "layout");
 
   return { estado: "ok" };
+}
+
+/**
+ * Las marcas ya puestas en un día (para corregir o completar una clase pasada). Misma puerta que guardar: la
+ * clase es del docente o quien pide es coordinación. Lo que no tenga marca no viene.
+ */
+export async function marcasDelDia(datos: {
+  origen: OrigenClase;
+  claseId: string;
+  periodoId: string;
+  fecha: string;
+}): Promise<Record<string, MarcaDeAsistencia> | null> {
+  const permiso = await permisoDeDocencia();
+
+  if (!permiso || !UUID.test(datos.claseId) || !UUID.test(datos.periodoId) || !FECHA.test(datos.fecha)) return null;
+
+  const g = datos.origen === "g360";
+  const filas = await consultar<{ inscripcion_id: string; presente: boolean; tarde: boolean }>(
+    g
+      ? `SELECT a.inscripcion_id, a.presente, a.tarde
+           FROM sesion_360 s JOIN materia_360 m ON m.id = s.materia_360_id JOIN asistencia_360 a ON a.sesion_id = s.id
+          WHERE s.materia_360_id = $1 AND s.periodo_id = $2 AND s.fecha = $3::date AND ($4::uuid IS NULL OR m.docente_id = $4)`
+      : `SELECT a.inscripcion_id, a.presente, a.tarde
+           FROM sesion_materia s JOIN materia m ON m.id = s.materia_id JOIN asistencia_materia a ON a.sesion_id = s.id
+          WHERE s.materia_id = $1 AND s.periodo_id = $2 AND s.fecha = $3::date AND ($4::uuid IS NULL OR m.profesor_usuario_id = $4)`,
+    [datos.claseId, datos.periodoId, datos.fecha, permiso.docenteId],
+  );
+
+  return Object.fromEntries(filas.map((f) => [f.inscripcion_id, !f.presente ? "ausente" : f.tarde ? "tarde" : "presente"]));
 }
 
 const EXTENSION_POR_TIPO: Record<string, string> = {

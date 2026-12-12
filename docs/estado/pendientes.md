@@ -136,6 +136,7 @@ Abierto (decisiones del usuario):
 - [ ] Al cerrar la nota final, la clase desaparece de la vista del estudiante (sus tareas, comentarios y revisiones de examen); solo queda la nota en Calificaciones.
 - [ ] Cambiar el período de una materia universitaria deja la lista de asistencia vacía y la nota sugerida sin las tareas nuevas.
   DECIDIDO (usuario, 12 dic 2026): lo cursado se queda en su período como historial; no se mueve nada. Se consulta en Reportes › Materias (abajo).
+- [x] Pasar lista con fecha: el panel «Pasar asistencia» de la clase (docente o coordinación) deja elegir el día (hoy por defecto, nunca futuro, dentro del período) y carga lo ya marcado ese día para corregirlo (`marcasDelDia`, 12 dic 2026).
 - [x] Reportes › Materias (`/reportes/materias`, `server/reportes/materias.ts`): cada materia universitaria o de 360 en cada período con inscritos, retirados, promedio, aprobados, clases dadas y % de asistencia; el detalle muestra la lista con nota y la marca de cada día (presente/tarde/ausente). El docente ve solo sus materias; exportar (PDF/Word/Excel/CSV) es solo de administración porque el documento no filtra por docente (12 dic 2026).
 - [ ] En 360 el admin inscribe de uno en uno desde el expediente; no hay inscripción en lote desde la clase ni control de cupo.
 - [ ] Rutas confusas: las materias universitarias viven en `/academico/global-effect-360/materias`.

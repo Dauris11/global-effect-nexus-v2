@@ -6,12 +6,15 @@ import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { useRouter } from "@/i18n/navigation";
 import type { DatosDeClase } from "@/lib/clase-docente";
 import type { MarcaDeAsistencia } from "@/lib/clases";
+import { claveDia } from "@/lib/fechas";
 import { cn } from "@/lib/utils";
-import { guardarAsistenciaDelDia } from "@/server/profesor/acciones-clase";
+import { guardarAsistenciaDelDia, marcasDelDia } from "@/server/profesor/acciones-clase";
 
 const MARCAS: readonly MarcaDeAsistencia[] = ["presente", "ausente", "tarde"];
 
@@ -38,6 +41,22 @@ export function PanelAsistencia({
   );
   const [error, setError] = useState<string | null>(null);
   const [pendiente, iniciar] = useTransition();
+  // Hoy en RD por defecto; otro día sirve para la clase que se olvidó marcar (nunca uno futuro).
+  const hoy = claveDia();
+  const [fecha, setFecha] = useState(hoy);
+  const [cargando, iniciarCarga] = useTransition();
+
+  const cambiarFecha = (nueva: string) => {
+    if (!nueva || nueva > hoy) return;
+    setFecha(nueva);
+    setError(null);
+    if (!datos.periodoId) return;
+    iniciarCarga(async () => {
+      const ya = await marcasDelDia({ origen: datos.origen, claseId: datos.id, periodoId: datos.periodoId as string, fecha: nueva });
+      // Lo que ese día no tenga marca arranca en Presente, como la lista de hoy.
+      setMarcas(Object.fromEntries(datos.roster.map((r) => [r.inscripcionId, ya?.[r.inscripcionId] ?? "presente"])));
+    });
+  };
 
   const guardar = () => {
     // Sin período no hay estudiantes a quien pasar lista: decirlo en vez de no hacer nada.
@@ -49,6 +68,7 @@ export function PanelAsistencia({
         claseId: datos.id,
         periodoId: datos.periodoId as string,
         marcas: datos.roster.map((r) => ({ inscripcionId: r.inscripcionId, marca: marcas[r.inscripcionId] })),
+        fecha,
       });
 
       if (res.estado === "ok") {
@@ -77,12 +97,23 @@ export function PanelAsistencia({
             <p className="text-body">{t("attendance.noRoster")}</p>
           ) : (
             <>
+              <div className="space-y-1.5">
+                <Label htmlFor="fecha-asistencia">{t("attendance.date")}</Label>
+                <Input
+                  id="fecha-asistencia"
+                  type="date"
+                  value={fecha}
+                  max={hoy}
+                  onChange={(e) => cambiarFecha(e.target.value)}
+                  className="max-w-48"
+                />
+              </div>
               <div className="flex gap-2">
-                <Button type="button" variant="secondary" size="sm" onClick={() => todos("presente")}>
+                <Button type="button" variant="secondary" size="sm" disabled={cargando} onClick={() => todos("presente")}>
                   {t("attendance.allPresent")}
                 </Button>
               </div>
-              <ul className="divide-y divide-linea rounded-card border border-linea">
+              <ul className={cn("divide-y divide-linea rounded-card border border-linea", cargando && "opacity-60")} aria-busy={cargando}>
                 {datos.roster.map((r) => (
                   <li key={r.inscripcionId} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                     <span className="text-body min-w-0 truncate font-medium">{r.nombre}</span>
@@ -122,7 +153,7 @@ export function PanelAsistencia({
               {t("common.cancel")}
             </Button>
           </SheetClose>
-          <Button type="button" cargando={pendiente} disabled={datos.roster.length === 0} onClick={guardar}>
+          <Button type="button" cargando={pendiente} disabled={datos.roster.length === 0 || cargando} onClick={guardar}>
             <Save aria-hidden />
             {t("attendance.save")}
           </Button>

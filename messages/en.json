@@ -11676,9 +11676,11 @@
         "no_permitido": "You don't have permission.",
         "no_encontrado": "That class isn't yours.",
         "invalido": "Couldn't read the list.",
-        "fuera_de_periodo": "Today is outside the class term.",
-        "error": "Couldn't save. Try again."
-      }
+        "fuera_de_periodo": "That day is outside the class term.",
+        "error": "Couldn't save. Try again.",
+        "fecha_futura": "You can't take attendance for a day that hasn't come yet."
+      },
+      "date": "Class day"
     },
     "finals": {
       "suggested": "Assignment average: {n}",

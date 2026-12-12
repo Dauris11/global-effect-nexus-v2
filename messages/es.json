@@ -11676,9 +11676,11 @@
         "no_permitido": "No tienes permiso.",
         "no_encontrado": "Esa clase no es tuya.",
         "invalido": "No se pudo leer la lista.",
-        "fuera_de_periodo": "Hoy está fuera del período de la clase.",
-        "error": "No se pudo guardar. Intenta de nuevo."
-      }
+        "fuera_de_periodo": "Ese día está fuera del período de la clase.",
+        "error": "No se pudo guardar. Intenta de nuevo.",
+        "fecha_futura": "No se puede pasar lista de un día que no ha llegado."
+      },
+      "date": "Día de la clase"
     },
     "finals": {
       "suggested": "Promedio de tareas: {n}",
