@@ -15,8 +15,7 @@ import { getTranslations } from "next-intl/server";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { PanelDonantes } from "@/components/ejecutivo/panel-donantes";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { GraficoAnillo, GraficoBarras, LeyendaGrafico } from "@/components/ui/grafico";
+import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { StatCard } from "@/components/ui/stat-card";
 import { Link } from "@/i18n/navigation";
 import { requerirRol } from "@/lib/auth";
@@ -57,6 +56,7 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
   const saldo = (moneda: "DOP" | "USD") => d.saldos.find((s) => s.moneda === moneda);
   const cumplimiento = d.cumplimiento;
   const nota = d.indicePromedio === null ? "—" : d.indicePromedio.toFixed(2);
+  const pct = (n: number) => (d.becadosActivos > 0 ? `${Math.round((100 * n) / d.becadosActivos)} %` : "—");
 
   return (
     <PageContainer className="space-y-6 md:space-y-8">
@@ -96,75 +96,32 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
         </Link>
       </section>
 
+      {/* Tablas y no gráficas (dic 2026): son los datos que se leen, comparan y exportan. */}
       <h2 className="text-section font-semibold text-tinta">{t("sections.charts")}</h2>
-      <section aria-label={t("sections.charts")} className="-mt-3 grid grid-cols-1 items-start gap-4 md:-mt-5 lg:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle>
-              <GraduationCap className="size-4" />
-              {t("charts.byUniversity")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <GraficoAnillo
-              datos={universidades}
-              etiqueta={t("charts.byUniversity")}
-              vacio={t("charts.empty")}
-              centro={{ valor: d.becadosActivos, etiqueta: t("charts.scholars") }}
-            />
-            <LeyendaGrafico enLista items={universidades.map((u) => ({ nombre: u.nombre, valor: u.valor }))} className="mt-3" />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle>
-              <GraduationCap className="size-4" />
-              {t("charts.byCareer")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <GraficoBarras
-              datos={carreras}
-              claveX="nombre"
-              nombreEjeX={t("charts.career")}
-              series={[{ clave: "valor", nombre: t("charts.scholars") }]}
-              etiqueta={t("charts.byCareer")}
-              vacio={t("charts.empty")}
-              orientacion="filas"
-              radioEje={150}
-            />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle>
-              <CalendarClock className="size-4" />
-              {cumplimiento.mes ? t("charts.compliance", { mes: cumplimiento.mes }) : t("charts.complianceNone")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <GraficoBarras
-              datos={[
-                { nombre: t("charts.service"), valor: cumplimiento.servicio },
-                { nombre: t("charts.meeting"), valor: cumplimiento.reunion },
-                { nombre: t("charts.registered"), valor: cumplimiento.total },
-              ]}
-              claveX="nombre"
-              nombreEjeX={t("charts.item")}
-              series={[{ clave: "valor", nombre: t("charts.scholars") }]}
-              etiqueta={t("charts.complianceNone")}
-              vacio={t("charts.empty")}
-              orientacion="filas"
-              radioEje={110}
-            />
-            <Link href="/operaciones/servicios-mensuales" className="mt-3 inline-block text-sm font-medium text-marca-600 hover:underline">
-              {t("charts.viewMonthly")}
-            </Link>
-          </CardContent>
-        </Card>
-      </section>
+      <div className="-mt-3 grid grid-cols-1 items-start gap-4 md:-mt-5 lg:grid-cols-2">
+        <TablaReporte
+          titulo={t("charts.byUniversity")}
+          columnas={[{ etiqueta: t("charts.university") }, { etiqueta: t("charts.scholars"), numero: true }, { etiqueta: "%", numero: true }]}
+          filas={universidades.map((u) => [u.nombre, u.valor, pct(u.valor)])}
+          vacio={t("charts.empty")}
+        />
+        <TablaReporte
+          titulo={t("charts.byCareer")}
+          columnas={[{ etiqueta: t("charts.career") }, { etiqueta: t("charts.scholars"), numero: true }, { etiqueta: "%", numero: true }]}
+          filas={carreras.map((c) => [c.nombre, c.valor, pct(c.valor)])}
+          vacio={t("charts.empty")}
+        />
+        <TablaReporte
+          titulo={cumplimiento.mes ? t("charts.compliance", { mes: cumplimiento.mes }) : t("charts.complianceNone")}
+          columnas={[{ etiqueta: t("charts.item") }, { etiqueta: t("charts.scholars"), numero: true }]}
+          filas={[
+            [t("charts.service"), cumplimiento.servicio],
+            [t("charts.meeting"), cumplimiento.reunion],
+            [t("charts.registered"), cumplimiento.total],
+          ]}
+          vacio={t("charts.empty")}
+        />
+      </div>
 
       <PanelDonantes cuotas={d.cuotas} />
 

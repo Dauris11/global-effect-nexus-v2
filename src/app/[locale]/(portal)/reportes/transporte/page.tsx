@@ -5,7 +5,6 @@ import { PageContainer } from "@/components/app/page-container";
 import { EncabezadoPeriodo, etiquetaClave } from "@/components/reportes/encabezado-periodo";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { TablaReporte } from "@/components/reportes/tabla-reporte";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GraficoBarras } from "@/components/ui/grafico";
 import { Bus, Info, Route, Ticket, Users, Wallet } from "@/components/ui/icon";
 import { StatCard } from "@/components/ui/stat-card";
@@ -72,15 +71,14 @@ export default async function ReporteTransporte({
   const serie = p.tipo === "dia" ? [] : clavesDelPeriodo(p).map((c) => ({ nombre: etiquetaClave(c, locale, p.tipo), pasajeros: porClave.get(c)?.pasajeros ?? 0, pasajes: porClave.get(c)?.pasajes ?? 0 }));
   const fecha = (f: string) => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${f}T00:00:00Z`));
 
-  const grafica = (titulo: string, datos: Record<string, string | number>[], series: { clave: string; nombre: string }[], orientacion: "filas" | "columnas" = "filas") => (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle>{titulo}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <GraficoBarras datos={datos} claveX="nombre" series={series} etiqueta={titulo} vacio={t("vacio")} orientacion={orientacion} radioEje={170} />
-      </CardContent>
-    </Card>
+  // Tablas primero (dic 2026): cada desglose es una tabla exportable; la tendencia lleva además su gráfico de barras.
+  const tabla = (titulo: string, primera: string, datos: Record<string, string | number>[], series: { clave: string; nombre: string }[]) => (
+    <TablaReporte
+      titulo={titulo}
+      vacio={t("vacio")}
+      columnas={[{ etiqueta: primera }, ...series.map((x) => ({ etiqueta: x.nombre, numero: true }))]}
+      filas={datos.map((d) => [d.nombre, ...series.map((x) => d[x.clave] ?? 0)])}
+    />
   );
 
   return (
@@ -112,8 +110,23 @@ export default async function ReporteTransporte({
         </div>
       </section>
 
-      {serie.length > 0 &&
-        grafica(t("tendencia"), serie, [{ clave: "pasajeros", nombre: t("pasajeros") }, { clave: "pasajes", nombre: t("entregas") }], "columnas")}
+      {serie.length > 0 && (
+        <div className="space-y-3">
+          {tabla(t("tendencia"), t("fecha"), serie, [{ clave: "pasajeros", nombre: t("pasajeros") }, { clave: "pasajes", nombre: t("entregas") }])}
+          <div className="rounded-card border-linea bg-card border p-4">
+            <GraficoBarras
+              datos={serie}
+              claveX="nombre"
+              series={[{ clave: "pasajeros", nombre: t("pasajeros") }, { clave: "pasajes", nombre: t("entregas") }]}
+              etiqueta={t("tendencia")}
+              vacio={t("vacio")}
+              orientacion="filas"
+              radioEje={120}
+              altura={Math.max(160, serie.length * 36 + 40)}
+            />
+          </div>
+        </div>
+      )}
 
       <TablaReporte
         titulo={t("masLlenos")}
@@ -123,10 +136,10 @@ export default async function ReporteTransporte({
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {grafica(t("porHorario"), horarios.map((h) => ({ nombre: h.nombre, pasajeros: h.pasajeros })), [{ clave: "pasajeros", nombre: t("pasajeros") }])}
-        {grafica(t("porDia"), dias.map((d) => ({ nombre: t(`dias.${d.dia}` as never), pasajeros: d.pasajeros })), [{ clave: "pasajeros", nombre: t("pasajeros") }], "columnas")}
-        {grafica(t("porParada"), paradas.map((x) => ({ nombre: x.nombre, pasajeros: x.pasajeros })), [{ clave: "pasajeros", nombre: t("pasajeros") }])}
-        {grafica(t("porLugar"), lugares.map((l) => ({ nombre: l.nombre || t("sinLugar"), entregas: l.entregas })), [{ clave: "entregas", nombre: t("entregas") }])}
+        {tabla(t("porHorario"), t("horario"), horarios.map((h) => ({ nombre: h.nombre, pasajeros: h.pasajeros })), [{ clave: "pasajeros", nombre: t("pasajeros") }])}
+        {tabla(t("porDia"), t("fecha"), dias.map((d) => ({ nombre: t(`dias.${d.dia}` as never), pasajeros: d.pasajeros })), [{ clave: "pasajeros", nombre: t("pasajeros") }])}
+        {tabla(t("porParada"), t("ruta"), paradas.map((x) => ({ nombre: x.nombre, pasajeros: x.pasajeros })), [{ clave: "pasajeros", nombre: t("pasajeros") }])}
+        {tabla(t("porLugar"), t("ruta"), lugares.map((l) => ({ nombre: l.nombre || t("sinLugar"), entregas: l.entregas })), [{ clave: "entregas", nombre: t("entregas") }])}
       </div>
 
       <TablaReporte
@@ -141,6 +154,7 @@ export default async function ReporteTransporte({
           q.pasajes,
           q.monto > 0 ? dinero.format(q.monto) : "—",
         ])}
+        exportar={quienes.map((q) => [q.nombre, q.viajes, q.pasajes, q.monto])}
       />
     </PageContainer>
   );

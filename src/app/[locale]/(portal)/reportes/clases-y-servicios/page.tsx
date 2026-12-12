@@ -38,10 +38,11 @@ export default async function ReporteClasesYServicios({
 
   const hoy = claveDia();
   const p = leerPeriodo(filtros, hoy);
-  const [t, tm, ti, filas] = await Promise.all([
+  const [t, tm, ti, te, filas] = await Promise.all([
     getTranslations({ locale, namespace: "reports.clasesServicios" }),
     getTranslations({ locale, namespace: "reports.menu" }),
     getTranslations({ locale, namespace: "reports.intro" }),
+    getTranslations({ locale, namespace: "estados" }),
     clasesYServiciosPorEstudiante(p),
   ]);
   const pct = (n: number, d: number) => (d > 0 ? `${Math.round((n / d) * 100)}%` : t("sinDato"));
@@ -81,6 +82,15 @@ export default async function ReporteClasesYServicios({
             {f.nombre}
           </Link>,
           <StatusBadge key={`${f.id}-e`} status={f.estado} />,
+          f.materias,
+          f.clases360,
+          f.sesiones360 > 0 ? `${pct(f.asistencias360, f.sesiones360)} (${f.asistencias360}/${f.sesiones360})` : t("sinDato"),
+          f.mesesServicio > 0 ? t("conServicio", { n: f.mesesConServicio, total: f.mesesServicio }) : t("sinDato"),
+          f.mesesServicio > 0 ? f.reuniones : t("sinDato"),
+        ])}
+        exportar={filas.map((f) => [
+          f.nombre,
+          te(f.estado as never),
           f.materias,
           f.clases360,
           f.sesiones360 > 0 ? `${pct(f.asistencias360, f.sesiones360)} (${f.asistencias360}/${f.sesiones360})` : t("sinDato"),

@@ -1,6 +1,8 @@
 # Estándar de gráficos
 
-Todo gráfico sale de `src/components/ui/grafico/` (Apache ECharts por dentro, renderizado Canvas vía `LienzoEcharts`). Recibe datos y textos ya traducidos.
+Todo gráfico sale de `src/components/ui/grafico/` (Apache ECharts por dentro, renderizado Canvas vía `LienzoEcharts`). Recibe datos y textos ya traducidos. ECharts es la ÚNICA librería de gráficos (recharts se retiró el 1 dic 2026).
+
+**Reportes (decisión del usuario, 12 dic 2026):** lo principal son los DATOS EN TABLAS EXPORTABLES (`TablaReporte`, que trae su botón Exportar: Excel, PDF, Word, CSV vía `/api/exportar-tabla`). Los gráficos son de apoyo, van DEBAJO de la tabla y son de UN solo tipo: barras horizontales (`orientacion="filas"`). Nada de anillos ni de mezclar tipos dentro de Reportes. Si una celda es un enlace o una pastilla, la página pasa `exportar` con los valores en plano.
 
 1. `ContenedorGrafico`: altura, `role="img"` + `aria-label`, tabla `sr-only` equivalente, leyenda y estado vacío (`EstadoVacio`) cuando `hayDatos` es falso.
 2. `GraficoBarras`: columnas o filas horizontales redondeadas (`orientacion="filas"` para nombres largos), varias series, `colorFila` para tono por barra, `dominio` y `formato`.

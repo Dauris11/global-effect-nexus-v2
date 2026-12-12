@@ -4538,6 +4538,12 @@
       "vacioDetalle": "Once students enroll, they'll show up here with their grades and attendance.",
       "sinEstudiantes": "This subject had no students in this term",
       "exportarLista": "Roster with attendance and grades"
+    },
+    "col": {
+      "estado": "Status",
+      "proyecto": "Project",
+      "banda": "Grade range",
+      "materia": "Subject"
     }
   },
   "aiChat": {
@@ -11206,7 +11212,8 @@
       "meeting": "Attended meeting",
       "registered": "With a record",
       "item": "Item",
-      "viewMonthly": "View monthly service"
+      "viewMonthly": "View monthly service",
+      "university": "University"
     },
     "donors": {
       "title": "Donor compliance",

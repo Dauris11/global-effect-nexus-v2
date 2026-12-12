@@ -47,10 +47,11 @@ export default async function ReporteBecas({
 
   const hoy = claveDia();
   const p = leerPeriodo(filtros, hoy);
-  const [t, tm, ti, movimientos, porEstado] = await Promise.all([
+  const [t, tm, ti, te, movimientos, porEstado] = await Promise.all([
     getTranslations({ locale, namespace: "reports.becas" }),
     getTranslations({ locale, namespace: "reports.menu" }),
     getTranslations({ locale, namespace: "reports.intro" }),
+    getTranslations({ locale, namespace: "estados" }),
     movimientosDeBeca(p),
     becadosPorEstado(),
   ]);
@@ -90,31 +91,31 @@ export default async function ReporteBecas({
         {t("aviso")}
       </p>
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        {serie.length > 0 && (
-          <Card className="xl:col-span-2">
-            <CardHeader className="pb-2">
-              <CardTitle>{t("tendencia")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {/* Las series SON estados: cada una con el color de su estado (regla 1, ronda 4) y con leyenda. */}
-              <GraficoBarras
-                datos={serie}
-                claveX="nombre"
-                series={(["ingreso", "suspendido", "graduado", "salida"] as const).map((k) => ({ clave: k, nombre: t(`tipos.${k}`), color: colorDeEstado(ESTADO_DEL_MOVIMIENTO[k]) }))}
-                etiqueta={t("tendencia")}
-                vacio={t("vacio")}
-              />
-            </CardContent>
-          </Card>
-        )}
-        <TablaReporte
-          titulo={t("hoy")}
-          vacio={t("vacio")}
-          columnas={[{ etiqueta: t("estado") }, { etiqueta: t("total"), numero: true }]}
-          filas={porEstado.map((e) => [<StatusBadge key={e.estado} status={e.estado} />, e.total])}
-        />
-      </div>
+      {/* Tabla primero (dic 2026); la tendencia por mes va debajo como apoyo. */}
+      <TablaReporte
+        titulo={t("hoy")}
+        vacio={t("vacio")}
+        columnas={[{ etiqueta: t("estado") }, { etiqueta: t("total"), numero: true }]}
+        filas={porEstado.map((e) => [<StatusBadge key={e.estado} status={e.estado} />, e.total])}
+        exportar={porEstado.map((e) => [te(e.estado as never), e.total])}
+      />
+      {serie.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle>{t("tendencia")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {/* Las series SON estados: cada una con el color de su estado (regla 1, ronda 4) y con leyenda. */}
+            <GraficoBarras
+              datos={serie}
+              claveX="nombre"
+              series={(["ingreso", "suspendido", "graduado", "salida"] as const).map((k) => ({ clave: k, nombre: t(`tipos.${k}`), color: colorDeEstado(ESTADO_DEL_MOVIMIENTO[k]) }))}
+              etiqueta={t("tendencia")}
+              vacio={t("vacio")}
+            />
+          </CardContent>
+        </Card>
+      )}
 
       <TablaReporte
         titulo={t("lista")}
@@ -128,6 +129,7 @@ export default async function ReporteBecas({
           <StatusBadge key={`${m.estudiante_id}-${m.tipo}`} status={ESTADO_DEL_MOVIMIENTO[m.tipo]} label={t(`tipos.${m.tipo}`)} />,
           m.motivo ?? "—",
         ])}
+        exportar={movimientos.map((m) => [fecha(m.fecha), m.nombre, t(`tipos.${m.tipo}`), m.motivo ?? ""])}
       />
     </PageContainer>
   );

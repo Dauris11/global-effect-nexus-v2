@@ -4538,6 +4538,12 @@
       "vacioDetalle": "Cuando se inscriban estudiantes, aparecerán aquí con sus notas y su asistencia.",
       "sinEstudiantes": "Esta materia no tuvo estudiantes en este período",
       "exportarLista": "Lista con asistencia y notas"
+    },
+    "col": {
+      "estado": "Estado",
+      "proyecto": "Proyecto",
+      "banda": "Rango de nota",
+      "materia": "Materia"
     }
   },
   "aiChat": {
@@ -11206,7 +11212,8 @@
       "meeting": "Asistieron a reunión",
       "registered": "Con registro",
       "item": "Concepto",
-      "viewMonthly": "Ver servicios mensuales"
+      "viewMonthly": "Ver servicios mensuales",
+      "university": "Universidad"
     },
     "donors": {
       "title": "Cumplimiento con donantes",
