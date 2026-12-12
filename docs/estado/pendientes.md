@@ -135,7 +135,8 @@ Abierto (decisiones del usuario):
 - [x] Materias universitarias validan el docente en el servidor con `docentesAsignables` (como 360); el que ya la tenía se conserva al editar (12 dic 2026).
 - [ ] Al cerrar la nota final, la clase desaparece de la vista del estudiante (sus tareas, comentarios y revisiones de examen); solo queda la nota en Calificaciones.
 - [ ] Cambiar el período de una materia universitaria deja la lista de asistencia vacía y la nota sugerida sin las tareas nuevas.
-  Visto en datos reales (12 dic): «Inglés como Segundo Idioma (Intermedio)» tiene sus 6 inscripciones en un período distinto al suyo, así que su clase y el panel de Estudiantes salen vacíos. Hay que decidir si al cambiar el período se mueven las inscripciones activas.
+  DECIDIDO (usuario, 12 dic 2026): lo cursado se queda en su período como historial; no se mueve nada. Se consulta en Reportes › Materias (abajo).
+- [x] Reportes › Materias (`/reportes/materias`, `server/reportes/materias.ts`): cada materia universitaria o de 360 en cada período con inscritos, retirados, promedio, aprobados, clases dadas y % de asistencia; el detalle muestra la lista con nota y la marca de cada día (presente/tarde/ausente). El docente ve solo sus materias; exportar (PDF/Word/Excel/CSV) es solo de administración porque el documento no filtra por docente (12 dic 2026).
 - [ ] En 360 el admin inscribe de uno en uno desde el expediente; no hay inscripción en lote desde la clase ni control de cupo.
 - [ ] Rutas confusas: las materias universitarias viven en `/academico/global-effect-360/materias`.
 

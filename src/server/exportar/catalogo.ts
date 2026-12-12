@@ -12,7 +12,13 @@ import {
   documentoPlanDeEstudios,
   documentoRiesgo,
 } from "./documentos/listas";
-import { documentoReporteEstudiantes, documentoReporteOperaciones, documentoReportePatrocinadores } from "./documentos/reportes";
+import {
+  documentoAsistenciaMateria,
+  documentoReporteEstudiantes,
+  documentoReporteMaterias,
+  documentoReporteOperaciones,
+  documentoReportePatrocinadores,
+} from "./documentos/reportes";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -50,6 +56,20 @@ export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
   // Mismo permiso que la página de cada reporte (`SECCIONES_REPORTES`).
   "reporte-estudiantes": { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["reporte-estudiantes"], entidad: "estudiante", construir: () => documentoReporteEstudiantes() },
   "reporte-patrocinadores": { permisos: ["patrocinadores.leer"], formatos: FORMATOS_DE["reporte-patrocinadores"], entidad: "patrocinador", construir: () => documentoReportePatrocinadores() },
+  // Solo administración (`expedientes.leer`): el documento no filtra por docente y lleva las notas de cada estudiante.
+  "reporte-materias": { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["reporte-materias"], entidad: "materia", construir: async (p) => documentoReporteMaterias(id(p, "periodo")) },
+  "asistencia-materia": {
+    permisos: ["expedientes.leer"],
+    formatos: FORMATOS_DE["asistencia-materia"],
+    entidad: "materia",
+    construir: async (p) => {
+      const origen = p.get("origen");
+
+      return (origen === "universidad" || origen === "g360") && id(p, "materia") && id(p, "periodo")
+        ? documentoAsistenciaMateria(origen, id(p, "materia")!, id(p, "periodo")!)
+        : null;
+    },
+  },
   "reporte-operaciones": { permisos: ["operaciones.leer"], formatos: FORMATOS_DE["reporte-operaciones"], entidad: "proyecto", construir: () => documentoReporteOperaciones() },
 };
 

@@ -2,7 +2,9 @@ import { becadosPorCarrera, becadosPorUniversidad, cifrasDeBecados } from "@/ser
 import { becadosPorPatrocinador, cifrasDePatrocinio } from "@/server/reportes/patrocinadores";
 import { cifrasDeOperaciones, proyectosParaReporte, proyectosPorEstado, tareasPorEstado } from "@/server/reportes/consultas";
 
-import type { Documento } from "../documento";
+import { detalleMateriaPeriodo, materiasPorPeriodo, type OrigenReporte } from "@/server/reportes/materias";
+
+import { nombreSeguro, type Documento } from "../documento";
 
 /**
  * Los reportes como documento (ronda 4, R3): la versión para imprimir o mandar a la junta. Salen de las MISMAS
@@ -99,5 +101,77 @@ export async function documentoReporteOperaciones(): Promise<Documento> {
       { tipo: "tabla", nombreHoja: "Tareas por estado", columnas: ["Estado", "Tareas"], alinear: ["l", "r"], filas: tareas.map((e) => [legible(ESTADO_TAREA, e.estado), e.total]) },
     ],
     nombreArchivo: "reporte-operaciones",
+  };
+}
+
+const ORIGEN_MATERIA = { universidad: "Universitaria", g360: "Global Effect 360" } as const;
+const MARCA_MATERIA = { presente: "P", tarde: "T", ausente: "A" } as const;
+const ESTADO_INSCRIPCION: Record<string, string> = { activa: "Activa", cursando: "Cursando", retirada: "Retirada", aprobada: "Aprobada", reprobada: "Reprobada" };
+const conPct = (v: number | null) => (v === null ? "—" : `${v} %`);
+
+/** Reportes › Materias en papel: cada materia en cada período (solo administración: sin filtro por docente). */
+export async function documentoReporteMaterias(periodoId: string | null): Promise<Documento> {
+  const filas = await materiasPorPeriodo({ periodoId, docenteId: null });
+
+  return {
+    titulo: "Reporte por materia y período",
+    subtitulo: periodoId && filas[0] ? `Período ${filas[0].periodo}` : "Todos los períodos",
+    horizontal: true,
+    nombreArchivo: "reporte-materias",
+    bloques: [
+      {
+        tipo: "tabla",
+        nombreHoja: "Materias",
+        columnas: ["Materia", "Tipo", "Período", "Docente", "Inscritos", "Retirados", "Promedio", "Aprobados", "Reprobados", "Clases dadas", "Asistencia"],
+        alinear: ["l", "l", "l", "l", "r", "r", "r", "r", "r", "r", "r"],
+        filas: filas.map((f) => [
+          f.materia,
+          ORIGEN_MATERIA[f.origen],
+          f.periodo,
+          f.docente ?? SIN_DATO,
+          f.inscritos,
+          f.retirados,
+          f.promedio ?? "—",
+          f.aprobados,
+          f.reprobados,
+          f.sesiones,
+          conPct(f.asistencia),
+        ]),
+      },
+    ],
+  };
+}
+
+/** La lista de una materia en un período con la marca de cada día (P presente, T tarde, A ausente). */
+export async function documentoAsistenciaMateria(origen: OrigenReporte, materiaId: string, periodoId: string): Promise<Documento | null> {
+  const d = await detalleMateriaPeriodo(origen, materiaId, periodoId, null);
+
+  if (!d) return null;
+
+  const dias = d.sesiones.map((s) => s.fecha.slice(5).split("-").reverse().join("/"));
+
+  return {
+    titulo: d.materia,
+    subtitulo: [`Período ${d.periodo}`, ORIGEN_MATERIA[d.origen], d.docente].filter(Boolean).join(" · "),
+    horizontal: true,
+    nombreArchivo: nombreSeguro(`asistencia-${d.materia}-${d.periodo}`),
+    bloques: [
+      { tipo: "parrafo", texto: "P = presente · T = tarde · A = ausente · vacío = sin marcar" },
+      {
+        tipo: "tabla",
+        nombreHoja: "Asistencia",
+        columnas: ["Estudiante", "Estado", "Nota", "Asistencia", "Ausencias", ...dias],
+        alinear: ["l", "l", "r", "r", "r", ...dias.map(() => "c" as const)],
+        filas: d.estudiantes.map((e) => [
+          e.nombre,
+          ESTADO_INSCRIPCION[e.estado] ?? e.estado,
+          e.nota ?? "—",
+          conPct(e.asistencia),
+          e.ausencias,
+          ...e.marcas.map((m) => (m ? MARCA_MATERIA[m] : "")),
+        ]),
+        cuadricula: true,
+      },
+    ],
   };
 }

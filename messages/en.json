@@ -4373,7 +4373,8 @@
       "actividad": "Activity",
       "transporte": "Transport",
       "becas": "Intake and exits",
-      "clasesServicios": "Classes and service"
+      "clasesServicios": "Classes and service",
+      "materias": "Subjects"
     },
     "intro": {
       "estudiantes": "How many scholars there are, where they study and how they are doing with the monthly service.",
@@ -4496,6 +4497,47 @@
       "promedioAsistencia": "Average 360 attendance",
       "cumplenServicio": "Doing their service",
       "conMaterias": "With courses enrolled"
+    },
+    "materias": {
+      "intro": "Each subject in each term: how many students, their grades and attendance for every class day.",
+      "todosLosPeriodos": "All terms",
+      "col": {
+        "materia": "Subject",
+        "periodo": "Term",
+        "docente": "Teacher",
+        "inscritos": "Enrolled",
+        "promedio": "Average",
+        "aprobados": "Passed",
+        "sesiones": "Classes held",
+        "asistencia": "Attendance",
+        "estudiante": "Student",
+        "estado": "Status",
+        "nota": "Grade",
+        "ausencias": "Absences"
+      },
+      "origen": {
+        "universidad": "University",
+        "g360": "360"
+      },
+      "retirados": "({n} withdrawn)",
+      "tardes": "({n} late)",
+      "kpi": {
+        "clases": "Subjects per term",
+        "inscritos": "Students enrolled",
+        "promedio": "Grade average",
+        "asistencia": "Average attendance",
+        "asistenciaDias": "Attendance ({n} classes)"
+      },
+      "marca": {
+        "presente": "Present",
+        "tarde": "Late",
+        "ausente": "Absent",
+        "sin": "Not marked"
+      },
+      "vacio": "No subjects with students in this term",
+      "vacioDetalle": "Once students enroll, they'll show up here with their grades and attendance.",
+      "sinEstudiantes": "This subject had no students in this term",
+      "exportarLista": "Roster with attendance and grades"
     }
   },
   "aiChat": {

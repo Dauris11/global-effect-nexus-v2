@@ -3,6 +3,7 @@ import {
   BookOpenCheck,
   Bot,
   Bus,
+  CalendarCheck,
   ClipboardList,
   FolderKanban,
   GraduationCap,
@@ -33,6 +34,7 @@ export type ClaveReporte =
   | "clasesServicios"
   | "academico"
   | "g360"
+  | "materias"
   | "patrocinadores"
   | "operaciones"
   | "transporte"
@@ -61,6 +63,8 @@ export const SECCIONES_REPORTES: readonly SeccionReporte[] = [
   { clave: "clasesServicios", href: "/reportes/clases-y-servicios", icono: BookOpenCheck, acceso: { permiso: "expedientes.leer" }, padre: "estudiantes" },
   { clave: "academico", href: "/reportes/academico", icono: Library, acceso: { permiso: "academico.leer" } },
   { clave: "g360", href: "/reportes/global-effect-360", icono: ClipboardList, acceso: { permiso: "academico.leer" } },
+  // Cada docente ve solo sus materias (lo filtra la consulta, `docenteDelReporte`); administración, todas.
+  { clave: "materias", href: "/reportes/materias", icono: CalendarCheck, acceso: { permiso: "academico.leer" } },
   { clave: "patrocinadores", href: "/reportes/patrocinadores", icono: HandCoins, acceso: { permiso: "patrocinadores.leer" } },
   { clave: "operaciones", href: "/reportes/operaciones", icono: FolderKanban, acceso: { permiso: "operaciones.leer" } },
   // Guagua y pasaje: quien gestiona el transporte. El monto del pasaje es dinero de la Fundación.

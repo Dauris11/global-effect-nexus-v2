@@ -4373,7 +4373,8 @@
       "actividad": "Actividad",
       "transporte": "Transporte",
       "becas": "Ingresos y salidas",
-      "clasesServicios": "Clases y servicios"
+      "clasesServicios": "Clases y servicios",
+      "materias": "Materias"
     },
     "intro": {
       "estudiantes": "Cuántos becados hay, dónde estudian y cómo van con el servicio mensual.",
@@ -4496,6 +4497,47 @@
       "promedioAsistencia": "Asistencia promedio a 360",
       "cumplenServicio": "Cumplen el servicio",
       "conMaterias": "Con materias inscritas"
+    },
+    "materias": {
+      "intro": "Cada materia en cada período: cuántos estudiantes, sus notas y la asistencia de cada día de clase.",
+      "todosLosPeriodos": "Todos los períodos",
+      "col": {
+        "materia": "Materia",
+        "periodo": "Período",
+        "docente": "Docente",
+        "inscritos": "Inscritos",
+        "promedio": "Promedio",
+        "aprobados": "Aprobados",
+        "sesiones": "Clases dadas",
+        "asistencia": "Asistencia",
+        "estudiante": "Estudiante",
+        "estado": "Estado",
+        "nota": "Nota",
+        "ausencias": "Ausencias"
+      },
+      "origen": {
+        "universidad": "Universitaria",
+        "g360": "360"
+      },
+      "retirados": "({n} retirados)",
+      "tardes": "({n} tarde)",
+      "kpi": {
+        "clases": "Materias por período",
+        "inscritos": "Estudiantes inscritos",
+        "promedio": "Promedio de notas",
+        "asistencia": "Asistencia promedio",
+        "asistenciaDias": "Asistencia ({n} clases)"
+      },
+      "marca": {
+        "presente": "Presente",
+        "tarde": "Tarde",
+        "ausente": "Ausente",
+        "sin": "Sin marcar"
+      },
+      "vacio": "No hay materias con estudiantes en este período",
+      "vacioDetalle": "Cuando se inscriban estudiantes, aparecerán aquí con sus notas y su asistencia.",
+      "sinEstudiantes": "Esta materia no tuvo estudiantes en este período",
+      "exportarLista": "Lista con asistencia y notas"
     }
   },
   "aiChat": {
