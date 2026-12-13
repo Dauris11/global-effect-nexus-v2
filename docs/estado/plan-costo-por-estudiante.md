@@ -2,8 +2,10 @@
 
 **Proyecto:** Sistema Web Inteligente para la Gestión Académica y Administrativa de la Fundación Global Effect  
 **Fecha de formulación:** 18 de noviembre de 2026  
-**Estado:** Propuesta de arquitectura y diseño administrativo (Plan a futuro)  
+**Estado (13 dic 2026):** implementado en su mayor parte. Fases 1, 2, 4 y 5 hechas; fase 3 parcial (falta el prorrateo automático del transporte). Ver la tabla de la §6.  
 **Ubicación:** `docs/estado/plan-costo-por-estudiante.md`  
+
+> **Lo construido** difiere en nombres del plan original (que se conserva abajo como diseño): la migración real es `0112_costo_por_estudiante.sql` (no `0086`), con la anulación en `0113`; la capa servidor es `src/server/costos/`; la pestaña es «Costos» del expediente (`/estudiantes/expedientes/[id]`, `src/components/expedientes/detalle/tab-costos.tsx`) y el reporte, `/reportes/costo-por-estudiante` con su registro manual en `/reportes/costo-por-estudiante/registro`. El permiso es `expedientes.costos.leer`. El gráfico es de ECharts vía `ui/grafico/`.
 
 ---
 
@@ -53,7 +55,7 @@ flowchart TD
 ### 4. Gastos Directos y Trámites (Caja Chica y Rendiciones)
 - Reembolsos por transporte interurbano extraordinario, viáticos para talleres y congresos.
 - Ayudas para impresión de monográficos/tesis y documentos de pasantías.
-- *Fuente:* Rendiciones de colaboradores con comprobante fiscal (`public.rendicion_gasto`) o vales de caja chica etiquetados al estudiante.
+- *Fuente:* Rendiciones del personal con comprobante fiscal (`public.rendicion_gasto`) o vales de caja chica etiquetados al estudiante.
 
 ---
 
@@ -61,7 +63,7 @@ flowchart TD
 
 Para implementar este plan sin romper el esquema contable existente ni alterar la partida doble, se aplicará el principio de **etiquetado por llave foránea opcional**:
 
-### A. Migración de Base de Datos (`0086_costo_por_estudiante.sql`)
+### A. Migración de Base de Datos (plan; implementada como `0112_costo_por_estudiante.sql` + `0113`)
 
 ```sql
 -- 1. Añadir estudiante_id a facturas de proveedores (cuando el gasto es nominal)
@@ -81,7 +83,7 @@ CREATE INDEX IF NOT EXISTS idx_orden_compra_linea_estudiante
   ON contabilidad.orden_compra_linea(estudiante_id) 
   WHERE estudiante_id IS NOT NULL;
 
--- 3. Añadir estudiante_id a rendiciones de gasto de colaboradores
+-- 3. Añadir estudiante_id a rendiciones de gasto del personal
 ALTER TABLE public.rendicion_gasto
   ADD COLUMN IF NOT EXISTS estudiante_id uuid REFERENCES public.estudiante(id) ON DELETE SET NULL;
 
@@ -177,7 +179,7 @@ LEFT JOIN (
 
 ## 4. Diseño de la Interfaz (UI / UX)
 
-### 4.1. Nueva pestaña en el Expediente: `/expedientes/[id]?tab=financiero`
+### 4.1. Pestaña en el Expediente (hecha como «Costos» en `/estudiantes/expedientes/[id]`)
 Solo accesible con el permiso `contabilidad.leer` o un nuevo permiso `expedientes.costos.leer`:
 
 1. **Tarjetas KPI Superiores:**
@@ -186,7 +188,7 @@ Solo accesible con el permiso `contabilidad.leer` o un nuevo permiso `expediente
    - **Aportes del Patrocinador:** Ej. `RD$ 310,000.00`
    - **Balance / Superávit de Beca:** `+RD$ 25,500.00` (Verde: la donación cubrió el 100% del costo del becado).
 
-2. **Gráfico de Distribución del Gasto (Recharts):**
+2. **Gráfico de Distribución del Gasto (ECharts vía `ui/grafico/`):**
    - Donut chart con los colores de la marca:
      - Universidad (Turquesa `#2096BA` ~ 68%)
      - Transporte (Gris Azulado `#5FB8D4` ~ 15%)
@@ -197,7 +199,7 @@ Solo accesible con el permiso `contabilidad.leer` o un nuevo permiso `expediente
    - Filtro por período académico (ej. `2025-III`, `2026-I`, etc.).
    - Columnas: *Fecha*, *Categoría*, *Concepto*, *Proveedor / Origen*, *NCF / Referencia*, *Monto (DOP)*, *Comprobante*.
 
-### 4.2. Nuevo Reporte Ejecutivo: `/contabilidad/reportes/costo-estudiantes`
+### 4.2. Reporte Ejecutivo (hecho en `/reportes/costo-por-estudiante`; la ruta del plan, `/contabilidad/reportes/costo-estudiantes`, redirige)
 - **Tabla comparativa por carrera:**
   - Medicina: promedio RD\$ 420,000 por graduado.
   - Informática: promedio RD\$ 260,000 por graduado.
@@ -210,11 +212,11 @@ Solo accesible con el permiso `contabilidad.leer` o un nuevo permiso `expediente
 ## 5. Control de Acceso y Reglas de Confidencialidad
 
 1. **Privacidad del Estudiante (Regla Dura):**
-   - El estudiante **NUNCA** ve los montos de dinero gastados en su formación en el portal del estudiante (`/portal/estudiante`). La educación es un derecho institucional otorgado por la Fundación y ver cifras monetarias puede generar condicionamiento psicológico o incomodidad.
+   - El estudiante **NUNCA** ve los montos de dinero gastados en su formación en el portal del estudiante. La educación es un derecho institucional otorgado por la Fundación y ver cifras monetarias puede generar condicionamiento psicológico o incomodidad.
 2. **Docentes y Choferes:**
    - No tienen acceso a esta información (`docente`, `chofer`, `habitudes`).
 3. **Roles Autorizados:**
-   - `super_admin`: Acceso completo a ver, auditar y exportar.
+   - `owner` (antes `super_admin`) y `developer`: Acceso completo a ver, auditar y exportar.
    - `contabilidad`: Asignación de gastos en facturas/órdenes y visualización de reportes.
    - `admin`: Visualización en el expediente para informes ejecutivos a la Junta Directiva.
 
@@ -222,13 +224,13 @@ Solo accesible con el permiso `contabilidad.leer` o un nuevo permiso `expediente
 
 ## 6. Fases de Ejecución Recomendadas
 
-| Fase | Tarea Principal | Esfuerzo Estimado |
+| Fase | Tarea Principal | Estado (13 dic 2026) |
 |---|---|---|
-| **Fase 1: Modelo y Migración** | Crear columnas en `contabilidad.orden_compra_linea`, `factura_proveedor`, `rendicion_gasto` y la vista consolidada. | 1 día |
-| **Fase 2: Formularios de Entrada** | Añadir selector de estudiante en el formulario de Orden de Compra y en Rendición de Gastos. | 1-2 días |
-| **Fase 3: Asignación de Materiales y Transporte** | Registro de salidas de almacén valoradas y prorrateo cuatrimestral de guagua. | 2 días |
-| **Fase 4: Pestaña en Expediente** | Integrar vista de costos e indicadores en la ficha del expediente (`/expedientes/[id]`). | 2 días |
-| **Fase 5: Reporte Comparativo** | Pantalla de métricas globales, promedio por carrera y exportación a Excel. | 1 día |
+| **Fase 1: Modelo y Migración** | Columnas en `contabilidad.orden_compra_linea`, `factura_proveedor`, `rendicion_gasto` y la vista consolidada. | Hecha (`0112`, `0113`; `rendicion_gasto.estudiante_id` en `0111`) |
+| **Fase 2: Formularios de Entrada** | Selector de estudiante en el formulario de Orden de Compra y en Rendición de Gastos. | Hecha |
+| **Fase 3: Asignación de Materiales y Transporte** | Registro de salidas de almacén valoradas y prorrateo cuatrimestral de guagua. | Parcial: materiales y transporte se registran a mano por estudiante y período (con anulación con motivo); falta el prorrateo automático del transporte |
+| **Fase 4: Pestaña en Expediente** | Vista de costos e indicadores en la ficha del expediente. | Hecha (pestaña «Costos») |
+| **Fase 5: Reporte Comparativo** | Métricas globales, promedio por carrera y exportación a Excel. | Hecha (`/reportes/costo-por-estudiante`) |
 
 ---
 

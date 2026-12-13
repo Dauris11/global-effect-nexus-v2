@@ -1,6 +1,6 @@
 # Módulos Funcionales — Sistema Web Inteligente para la Gestión Académica y Administrativa de la Fundación Global Effect
 
-> Catálogo funcional de los módulos y portales del sistema (qué hace cada parte de la plataforma).
+> Catálogo funcional de los módulos y portales del sistema (qué hace cada parte de la plataforma). Rutas verificadas contra `src/app/[locale]/(portal)/` el 13 dic 2026; las direcciones antiguas que se citan como «antes» redirigen (308) a la nueva desde `next.config`.
 
 VISIÓN GENERAL
 ─────────────────────────────────────────────────────────────────
@@ -10,13 +10,12 @@ sistema la gestión académica, los expedientes, el patrocinio, las
 operaciones, las finanzas y las solicitudes y aprobaciones, además de
 las tareas y la comunicación institucional.
 
-Cambio de alcance (octubre 2026): la Fundación eliminó el departamento
-de Psicología. Su módulo, su portal y la cita del estudiante salen del
-sistema; en su lugar entra el módulo de Solicitudes y aprobaciones
-(módulos 15 y 22 de este catálogo).
+Historia del alcance: Psicología se retiró en la migración `0030`
+(oct 2026; en su lugar entró Solicitudes y aprobaciones, módulos 15 y
+22) y los cursos técnicos en la `0047`. Ninguno de los dos existe hoy.
 
 El sistema se construye desde cero con un frontend en Next.js
-(App Router) + React + Tailwind CSS + shadcn/ui, y un backend propio
+(App Router) + React + Tailwind CSS + Radix UI, y un backend propio
 sobre PostgreSQL (acceso a datos con pg / node-postgres y consultas
 SQL parametrizadas). Incorpora autenticación con control de acceso
 por roles (RBAC), almacenamiento de archivos, asistentes de IA,
@@ -24,26 +23,31 @@ envío de correos e internacionalización (español / inglés).
 
 TECNOLOGÍAS PRINCIPALES
 ─────────────────────────────────────────────────────────────────
-- Frontend: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4 + shadcn/ui
+- Frontend: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4 + Radix UI
 - Enrutamiento: App Router de Next.js (rutas por archivos)
 - Estado/Datos: Server Components y Server Actions con `revalidatePath`
 - Base de datos: PostgreSQL 17 (Supabase) con pg (node-postgres) y SQL parametrizado
-- Autenticación: Supabase Auth (email + contraseña) con RBAC propio sobre la tabla `usuario`
+- Autenticación: Supabase Auth (email + contraseña o Google) con RBAC propio sobre la tabla `usuario` y verificación en dos pasos para owner, developer y contabilidad
 - Internacionalización: next-intl (español / inglés)
 - Validación: a mano en cada Server Action (sin Zod ni React Hook Form)
-- Iconos: Lucide React
-- Gráficos: Recharts (barras, circulares, áreas, radiales)
+- Iconos: Lucide React vía `@/components/ui/icon`
+- Gráficos: ECharts, solo vía `src/components/ui/grafico/` (barras, línea/área, anillo, medidor)
+- Calendario y Gantt: FullCalendar y SVAR Gantt, solo vía `ui/calendario-base.tsx` y `ui/gantt-base.tsx`
 - Fechas: date-fns con localización en español
-- IA: servicio de IA (OCR, chat, extracción de datos)
+- IA: Elly AI con Groq, OpenAI o Gemini (OCR, chat con herramientas, entrevista de ingreso) y voz con ElevenLabs
 - Archivos: almacenamiento de archivos (fotos, documentos escaneados)
-- Email: envío de correos (notificaciones automáticas)
+- Email: Resend (notificaciones automáticas y buzón entrante)
 
 ARQUITECTURA Y ROLES
 ─────────────────────────────────────────────────────────────────
 La plataforma implementa control de acceso basado en roles (RBAC).
-Cada usuario ve un menú lateral diferente según su rol:
+Cada usuario ve un menú lateral derivado de sus permisos, y todos
+entran por `/inicio` (la lista de lo que a cada persona le toca):
 
-  super_admin    → Acceso total, incluida la aprobación de dirección
+  owner          → Dueños de la Fundación: todos los permisos y «Ver como»
+                   (antes `super_admin`, renombrado en la `0138`)
+  developer      → Equipo de desarrollo: mismos permisos que owner más lo
+                   técnico (`tecnico.*`); no es dueño de nada
   admin          → Administración: expedientes, académico, operaciones,
                    patrocinadores, revisión de solicitudes
   estudiante     → Portal estudiantil: materias, notas, solicitudes
@@ -64,7 +68,7 @@ Página pública de presentación de la fundación. No requiere login.
 
 Funcionalidades:
 - Hero slider rotativo (cada 6 segundos) con anuncios **configurables por el
-  administrador** (tabla `landing_slide`, gestión en `/configuracion/landing`):
+  administrador** (tabla `landing_slide`, gestión en `/configuracion/anuncios`):
   título, subtítulo, texto, imagen, botón (CTA), orden y activo/oculto.
   Si no hay diapositivas, muestra una por defecto traducida. *(Implementado)*
 - Barra de estadísticas: estudiantes activos, materias, patrocinadores.
@@ -79,10 +83,15 @@ Funcionalidades:
 - Botón de inscripción de comida (acceso público directo).
 - Footer con enlaces institucionales y redes sociales.
 
-## MÓDULO 2: DASHBOARD PRINCIPAL
-*Ruta: /dashboard*
+## MÓDULO 2: INICIO Y RESUMEN EJECUTIVO
+*Rutas: /inicio (todos los roles) · /reportes/resumen (resumen ejecutivo, solo owner)*
 
-Panel de control para administradores con métricas en tiempo real.
+`/dashboard`, `/ejecutivo`, `/bandeja`, `/administrativo`,
+`/contabilidad/mi-dia` y `/portal/{estudiante,profesor,contabilidad,administrativo}`
+ya no son pantallas: redirigen a `/inicio`. El inicio no muestra cifras
+sino lo que cada persona tiene que hacer, por urgencia (motor
+`src/server/prioridades`). Las métricas de abajo viven en el resumen
+ejecutivo de Reportes.
 
 Funcionalidades:
 - Banner con resumen: estudiantes activos, becados, patrocinadores.
@@ -99,7 +108,7 @@ Funcionalidades:
 - Lista de tareas prioritarias no completadas.
 
 ## MÓDULO 3: EXPEDIENTES ESTUDIANTILES
-*Ruta: /expedientes · Componentes: ExpedienteDetalle, FormFamiliar, FormSeguimiento, · BuscadorEstudiantes*
+*Rutas: /estudiantes/expedientes (antes /expedientes) · /estudiantes/en-riesgo · /estudiantes/becas · /estudiantes/reclutamiento*
 
 El módulo más completo del sistema. Gestiona el perfil integral del
 estudiante (datos personales, familiares, vivienda, salud, historia
@@ -112,7 +121,7 @@ Funcionalidades:
   becado universitario: el `regular` de curso técnico se retiró en la `0047`.
 - Buscador inteligente con dropdown en tiempo real (BuscadorEstudiantes).
 - Filtros por estado y por carrera.
-- **Detalle del expediente por pestañas** (`/expedientes/[id]`): la portada
+- **Detalle del expediente por pestañas** (`/estudiantes/expedientes/[id]`): la portada
   (foto, estado, **grupo** y **tiempo en la Fundación** desde la fecha de ingreso)
   y debajo, por tipo de información: Información, Perfil, Familia y vivienda,
   Salud, Universidad, Récord de notas, Pénsum y graduación, Global 360,
@@ -123,7 +132,7 @@ Funcionalidades:
 - **Grupo:** número de la cohorte a la que pertenece el estudiante (hoy van por el
   10); sin tope, nullable y editable en el alta y en la edición. Los expedientes
   existentes quedan «sin grupo» hasta asignarlos.
-- **Catálogo (fase 2):** `/academico/universidades` (admin/super_admin escriben;
+- **Catálogo (fase 2):** `/academico/universidades` (admin y owner escriben;
   `academico.leer` consulta): universidad con régimen (cuatrimestre/trimestre/
   semestre) → carreras → pénsums por versión → materias con créditos, período
   sugerido y prerrequisitos, cargadas pegando una lista. En la pestaña
@@ -138,7 +147,9 @@ Funcionalidades:
   universidades (fase 2) y de los documentos con OCR (fase 4) y se dicen
   pendientes, sin inventar totales.
 - Etapas: Habitudes llena el expediente del postulante (`reclutado` →
-  `postulado`); en la academia de liderazgo (último filtro) y de ahí en
+  `postulado`), con la entrevista de ingreso que Elly convierte en ficha
+  (migración `0201`), y el tablero kanban `/estudiantes/reclutamiento` lo
+  lleva hasta becado activo; en la academia de liderazgo (último filtro) y de ahí en
   adelante lo lleva administración. Cada alta y cada cambio de estado queda en
   `estudiante_etapa` (quién, cuándo, desde qué estado; migración `0090`).
 - En desarrollo por fases (ver `docs/estado/plan-expediente-academico.md`):
@@ -171,7 +182,7 @@ VISTA DE DETALLE (ExpedienteDetalle):
 - Botón de edición que abre el formulario precargado.
 
 PROPIEDAD Y ACCESO:
-- El expediente es de administración: admin y super_admin tienen
+- El expediente es de administración: admin y owner tienen
   expedientes.leer, expedientes.escribir y expedientes.eliminar sobre
   todos los estudiantes. Habitudes solo postula candidatos del embudo
   (expedientes.postular).
@@ -179,7 +190,7 @@ PROPIEDAD Y ACCESO:
   tipo alta_expediente (módulo 15).
 
 ## MÓDULO 4: MATERIAS
-*Ruta: /academico/materias*
+*Ruta: /academico/global-effect-360/materias (antes /academico/materias)*
 
 Gestión de materias académicas por cuatrimestre.
 
@@ -189,8 +200,8 @@ Funcionalidades:
 - **Idioma de las cartas:** cada patrocinador tiene un idioma (`es`/`en`) al que
   se traducen las cartas de sus becados. Un patrocinador puede tener varios
   estudiantes (`asignacion_beca`).
-- **Cartas a patrocinadores** (`/patrocinadores/correos`): ver el módulo 24.
-- **Ficha del patrocinador** (`/patrocinadores/[id]`): sus datos, su aporte y los
+- **Cartas a patrocinadores** (`/patrocinadores/cartas`): ver el módulo 24.
+- **Ficha del patrocinador** (`/patrocinadores/lista/[id]`): sus datos, su aporte y los
   **estudiantes que patrocina**, con enlace a cada expediente, el aporte asignado,
   desde cuándo y el estado de su carta de este mes. Desde la lista de
   patrocinadores y desde Becas se llega a ella, y desde el expediente de cada
@@ -201,7 +212,7 @@ Funcionalidades:
 - Búsqueda en tiempo real por nombre, código o profesor.
 
 ## MÓDULO 5: CLASES DE GLOBAL EFFECT 360
-*Ruta: /academico/clases-360*
+*Ruta: /academico/global-effect-360 (antes /academico/clases-360)*
 
 Hasta octubre de 2026 este módulo era el de Cursos Técnicos
 (`/academico/cursos`). La Fundación dejó de impartirlos y Global Effect
@@ -219,22 +230,24 @@ Funcionalidades:
   (hoy con 70 como mínimo). Una reprobada sigue faltándole al
   estudiante y la repite en otro período.
 
-## MÓDULO 6: CALIFICACIONES (retirado)
-*Ruta retirada: /academico/calificaciones*
+## MÓDULO 6: CALIFICACIONES (de cursos técnicos: retirado)
 
 Registraba notas por evaluación (examen, tarea, proyecto…) de los
 cursos técnicos sobre la tabla `calificacion`. Se retiró con ellos en la
-migración `0047`: la tabla se borró sin copia y la pantalla desaparece.
-La nota de 360 se pone en `/academico/clases-360` y las notas
-universitarias siguen en el Historial (Módulo 7). Se conserva el número
+migración `0047`: la tabla se borró sin copia. Hoy la dirección
+`/academico/calificaciones` es otra cosa: la carga de calificaciones
+universitarias al récord de cada expediente. La nota de 360 se pone en
+`/academico/global-effect-360`. Se conserva el número
 del módulo para no descolocar las referencias de los demás documentos.
 
-## MÓDULO 7: HISTORIAL ACADÉMICO
-*Ruta: /academico/historial*
+## MÓDULO 7: HISTORIAL ACADÉMICO (retirado como pantalla)
+*`/academico/historial` redirige a /estudiantes/expedientes*
 
-Registro histórico de calificaciones agrupado por estudiante.
+La pantalla repetía el récord de notas que cada expediente ya muestra
+por cuatrimestre con las reglas de su universidad, así que se retiró: el
+historial vive en la pestaña «Récord de notas» del expediente.
 
-Funcionalidades:
+Lo que hacía:
 - Estadísticas: total evaluaciones, promedio general, aprobados.
 - Agrupación por estudiante con promedio individual.
 - Filtro por período académico.
@@ -242,7 +255,7 @@ Funcionalidades:
 - Badge de promedio con color (verde ≥70, rojo <70).
 
 ## MÓDULO 8: PREMATRÍCULA
-*Ruta: /academico/prematricula*
+*Ruta: /academico/global-effect-360/prematricula (antes /academico/prematricula)*
 
 Gestión de inscripciones y asignación de materias por período.
 
@@ -264,10 +277,12 @@ Funcionalidades:
 - Tarjetas con badge de estado y color.
 - Estadísticas: activos, completados, planificados.
 
-## MÓDULO 10: ACADEMIAS / PROGRAMAS
-*Ruta: /academias/programas*
+## MÓDULO 10: ACADEMIAS / PROGRAMAS (ahora proyectos)
+*`/academias/programas` redirige a /proyectos/tablero*
 
-Programas de liderazgo y desarrollo de habilidades.
+Programas de liderazgo y desarrollo de habilidades. Desde dic 2026 los
+programas son proyectos (migración `0177`) y se llevan en el tablero de
+proyectos (módulo 17).
 
 Funcionalidades:
 - Crear academias: nombre, tipo (liderazgo/habilidades/otro),
@@ -275,7 +290,7 @@ Funcionalidades:
 - Tarjetas con icono según tipo, conteo de participantes y fechas.
 
 ## MÓDULO 11: MATERIALES EDUCATIVOS
-*Ruta: /academias/materiales*
+*Ruta: /habitudes/materiales (antes /academias/materiales; el Hub se unió aquí)*
 
 Recursos y materiales de las academias.
 
@@ -285,7 +300,7 @@ Funcionalidades:
 - Tarjetas con icono según tipo de material.
 
 ## MÓDULO 12: PATROCINADORES
-*Ruta: /patrocinadores*
+*Rutas: /patrocinadores/lista · /patrocinadores/lista/[id] · /patrocinadores/cartas*
 
 Gestión de patrocinadores de la fundación.
 
@@ -299,7 +314,7 @@ Funcionalidades:
 - Vista responsive: tarjetas en mobile, tabla en desktop.
 
 ## MÓDULO 13: ASIGNACIÓN DE BECAS
-*Ruta: /patrocinadores/becas*
+*Ruta: /estudiantes/becas (antes /patrocinadores/becas)*
 
 Gestión de becas estudiantiles y su relación con patrocinadores.
 
@@ -309,10 +324,8 @@ Funcionalidades:
 - Formulario para nueva asignación (estudiante + patrocinador + monto).
 - Estadísticas: becados, patrocinadores activos, aporte mensual total.
 
-- Estadísticas: becados, patrocinadores activos, aporte mensual total.
-
 ## MÓDULO 14: DEPARTAMENTO DE CONTABILIDAD (ERP DOMINICANO ASFL LEY 122-05)
-*Ruta: /portal/contabilidad, /contabilidad/* · Esquema: contabilidad*
+*Ruta: /contabilidad/* · Esquema: contabilidad* (`/portal/contabilidad` y `/contabilidad/mi-dia` redirigen a `/inicio`)
 
 El departamento neurálgico que custodia las finanzas institucionales de la Fundación. Opera como un ERP contable integral e independiente conforme al marco legal de la República Dominicana (Ley 122-05 de ASFL, Código Tributario y DGII, Ley 155-17 contra lavado de activos, Ley 30-26, TSS y Código de Trabajo Ley 16-92).
 
@@ -334,11 +347,12 @@ Subsistemas y funcionalidades integradas:
 - **Activos Fijos:** Capitalización en Categoría 1 (5 %), Categoría 2 (25 %) y Categoría 3 (20 %), y corrida mensual automática de depreciación lineal en línea recta con asiento contable.
 - **Inventario y Kardex:** Consumibles de oficina y comedor comunitario bajo método Costo Promedio Ponderado, registro de entradas/salidas y tomas físicas con ajuste contable.
 - **Estados Financieros Oficiales:** Balance General ($\Delta = 0$), Estado de Actividades Ley 122-05, Estado de Flujos de Efectivo (método indirecto), Estado de Cambios en Patrimonio, Mayor Analítico, Flujo de Caja Proyectado a 3-6 meses y Snapshots inmutables.
-- **Cierre Contable:** Gestión mensual de 12 períodos y Cierre Anual con asiento de liquidación saldando cuentas 4 y 5 contra `3.1.01.02 Resultados Acumulados`.
+- **Cierre Contable:** Gestión mensual de 12 períodos y Cierre Anual con asiento de liquidación saldando cuentas 4 y 5 contra resultados acumulados (catálogo de `Catalogo Contable.xlsx`, migraciones `0154`–`0155`).
+- **Costo por estudiante:** `/reportes/costo-por-estudiante` (antes `/contabilidad/reportes/costo-estudiantes`); nunca lo ven estudiante, docente, chofer ni Habitudes.
 - **Auditoría Criptográfica Inmutable:** Trazabilidad encadenada SHA-256 en `contabilidad.bitacora`.
 
 ## MÓDULO 15: SOLICITUDES, APROBACIONES Y RENDICIONES
-*Ruta: /administrativo/solicitudes · Tablas: solicitud, solicitud_paso*
+*Ruta: /solicitudes (antes /administrativo/solicitudes) · Rendiciones: /operaciones/rendiciones · Tablas: solicitud, solicitud_paso*
 
 Bandeja unificada con flujo de aprobación por pasos para trámites estudiantiles, aprobaciones operativas internas y rendición de facturas con comprobante fiscal.
 
@@ -346,40 +360,40 @@ Tipos de solicitud:
 - **Trámites del estudiante:** constancia (estudios/beca), carta (recomendación/referencia), reunión con administración, permiso/ausencia, u otro.
 - **Alta de expediente:** pase de candidato del embudo a estudiante activo (expedientes.postular).
 - **Asignación de Beca:** otorgamiento o ajuste de beca (siempre requiere aprobación de dirección).
-- **Solicitud de Gasto y Rendición de Factura:** solicitud de compra o rendición de gasto ejecutado con factura fiscal (NCF); revisado por contabilidad y derivado a dirección si el monto es $\ge$ 1,000 USD. Al aprobarse una rendición, se genera la cuenta por pagar o egreso de caja en Contabilidad vinculada al programa y colaborador.
+- **Solicitud de Gasto y Rendición de Factura:** solicitud de compra o rendición de gasto ejecutado con factura fiscal (NCF); revisado por contabilidad y derivado a dirección si el monto es $\ge$ 1,000 USD. Al aprobarse una rendición, se genera la cuenta por pagar o egreso de caja en Contabilidad vinculada al programa y a la persona que rindió.
 
 Flujo de estados:
   enviada → en_revision → [pendiente_direccion] → aprobada → completada
 - Separación estricta de funciones: nadie aprueba sus propias solicitudes o gastos.
 - Trazabilidad paso a paso en `solicitud_paso` con comentarios obligatorios en rechazo.
 
-## MÓDULO 16: TORRE DE CONTROL DEL COLABORADOR Y GESTIÓN DE TAREAS
-*Ruta: /administrativo/tareas, /administrativo/torre-control*
+## MÓDULO 16: MIS TAREAS Y GESTIÓN DE TAREAS
+*Rutas: /proyectos/mis-tareas · /proyectos/mis-tareas/hoy (antes /administrativo/tareas; `/administrativo/torre-control` redirige aquí)*
 
-Centro de operaciones diario para el personal de la Fundación, adaptado a la dinámica real de trabajo en terreno, eventos y oficinas.
+Centro de operaciones diario para el personal de la Fundación, adaptado a la dinámica real de trabajo en terreno, eventos y oficinas. La «Torre de control» como inicio ya no existe: la entrada de todos es `/inicio`.
 
 Funcionalidades:
-- **Torre de Control ("Lo que me toca hoy"):**
-  - Panel operativo de inicio para cada empleado: tareas para hoy, tareas vencidas y tareas por hacer.
+- **Mis tareas ("Lo que me toca hoy"):**
+  - Tareas para hoy, tareas vencidas y tareas por hacer de cada persona.
   - Estados operativos reales: `por_hacer`, `en_progreso`, `en_revision`, `completada`.
   - Conteo y métricas en tiempo real de carga de trabajo.
 - **Bitácora y Registro Diario de Actividades:**
   - Registro ágil de lo realizado durante la jornada laboral para trazabilidad institucional.
 - **Autoasignación de Tareas Prioritarias:**
-  - Los colaboradores pueden autoasignarse tareas inmediatas o prioritarias (ej. efectuar un pago urgente, realizar una compra con comprobante fiscal, diligencia externa o logística en liceo).
+  - El personal puede autoasignarse tareas inmediatas o prioritarias (ej. efectuar un pago urgente, realizar una compra con comprobante fiscal, diligencia externa o logística en liceo).
 - **Gestor Visual Ágil (Inspiración Claude):**
   - Interfaz limpia y despejada con panel lateral contextual, asistente para estructuración de tareas y rápida navegación.
   - Tablero Kanban sincronizado con calendario y notificaciones por correo electrónico al usuario asignado.
 
 ## MÓDULO 17: PROYECTOS INSTITUCIONALES (GOBIERNO POR ROL)
-*Ruta: /administrativo/proyectos*
+*Rutas: /proyectos/tablero · /proyectos/tablero/[id] · /proyectos/tablero/roles · /proyectos/linea-de-tiempo (Gantt)*
 
 Gestión, seguimiento y asignación de proyectos institucionales (ej. Campañas de Becas, Laboratorios de Cómputo, Memoria Anual, Casa de Herramientas, Infraestructura).
 
 Funcionalidades:
 - **Asignación de Proyectos por Rol:**
-  - Todo colaborador institucional (excepto estudiantes) tiene proyectos asignados según su rol y departamento.
-  - Asignación y gobierno granular exclusivo del `super_admin` mediante permisos especiales.
+  - Todo miembro del personal (excepto estudiantes) tiene proyectos asignados según su rol y departamento.
+  - Asignación y gobierno por permisos (owner y developer los tienen todos).
 - **Desglose de Tareas y Calendario:**
   - Cada proyecto contiene su árbol de tareas asignadas a empleados con fechas de entrega fijadas en el calendario institucional.
 - **Métricas y Avance:**
@@ -392,17 +406,17 @@ Directorio de usuarios internos del sistema, perfiles operativos y matriz de con
 
 Funcionalidades:
 - Lista de usuarios institucionales con búsqueda por departamento, nombre y email.
-- Matriz de roles (Super Admin, Admin, Docente, Estudiante, Contabilidad, Habitudes).
-- Control de permisos granulares gobernados por el `super_admin` (asignación de proyectos, presupuestos de caja, aprobaciones de dirección).
+- Matriz de roles (Owner, Developer, Admin, Docente, Estudiante, Contabilidad, Habitudes, Director de Habitudes, Chofer).
+- Control de permisos granulares en `/configuracion/permisos` y excepciones por persona en `/configuracion/usuarios`. Solo owner o developer tocan a un developer, y siempre queda un owner activo.
 
 ## MÓDULO 19: CALENDARIO Y AGENDAS DE REUNIONES INSTITUCIONALES
 *Ruta: /calendario, /calendario/reuniones*
 
-Sistema unificado de eventos institucionales y agenda de reuniones para todo el personal de la Fundación (sustituye permanentemente el antiguo esquema de citas psicológicas).
+Sistema unificado de eventos institucionales y agenda de reuniones para todo el personal de la Fundación (sustituye la antigua cita de psicología, retirada en la `0030`).
 
 Funcionalidades:
 - **Agenda de Reuniones del Personal:**
-  - Cualquier colaborador interno puede agendar reuniones de trabajo, coordinación o seguimiento con otros miembros del equipo.
+  - Cualquier miembro del personal puede agendar reuniones de trabajo, coordinación o seguimiento con otros miembros del equipo.
 - **Citas Solicitadas por Estudiantes:**
   - Los estudiantes pueden agendar reuniones de asesoría, tutoría o seguimiento administrativo con miembros del personal o profesores.
 - **Vista de Calendario y Agenda:**
@@ -429,12 +443,11 @@ Funcionalidades:
 - Respuestas en español, claras y concisas.
 - Botón de reiniciar conversación.
 - **Voz** (en el widget y en los chats de pantalla completa): botón de micrófono
-  para **dictar** la pregunta, interruptor de **conversación por voz** (lo dictado
-  se envía solo al terminar y la respuesta se lee en voz alta) y botón de **leer**
-  en cada respuesta. Usa la Web Speech API del navegador, sin clave ni servidor
-  propio. Limitaciones: el dictado lo procesa el servicio de voz del navegador
-  (en Chrome, el de Google); Firefox no tiene reconocimiento de voz, así que ahí
-  solo funciona leer; no se ha probado todavía en un navegador real.
+  para **dictar** la pregunta (Web Speech API del navegador) y botón de **leer**
+  en cada respuesta con la voz propia de Elly: ElevenLabs, modelo Multilingual v2,
+  una sola voz para español e inglés (migraciones `0193`–`0198`). Sin
+  `ELEVENLABS_API_KEY` lee la voz del navegador. Firefox no tiene reconocimiento
+  de voz, así que ahí solo funciona leer.
 - **Alcance y seguridad (aplican a todos los chats de IA):**
   - El agente lo decide el servidor con el rol de la sesión; cada rol tiene una
     lista cerrada de herramientas con el permiso vuelto a comprobar, y toda
@@ -448,22 +461,25 @@ Funcionalidades:
     de las instrucciones que el administrador puede editar.
   - Los filtros por patrón se pueden esquivar; las garantías reales son las
     estructurales de arriba.
-- **Base de conocimiento editable** (`/configuracion/conocimiento`): `super_admin`
+- **Base de conocimiento editable** (`/configuracion/conocimiento`): owner y developer
   (todos los agentes), `contabilidad` (solo su normativa) y `admin`, con el
   permiso `ia.conocimiento`, (solo el agente de estudiantes) cargan, **editan**,
   activan y borran documentos; cada cambio queda en la auditoría y el texto se
-  revisa con las mismas reglas que las preguntas.
+  revisa con las mismas reglas que las preguntas. La búsqueda es por texto
+  (`tsvector` en español + similitud de palabras), no por embeddings.
+- **Reglamento por universidad** (migración `0200`): Elly responde con las
+  reglas académicas de la universidad de cada estudiante.
 
 ## MÓDULO 21: CHAT IA ESTUDIANTIL
-*Ruta: /chat-ia-estudiantil*
+*Ruta: /portal/estudiante/chat*
 
 Asistente IA orientado a estudiantes para consultas académicas.
 
 ## MÓDULO 22: SOLICITUDES DEL ESTUDIANTE
 *Ruta: /portal/estudiante/solicitudes*
 
-La mitad estudiantil del módulo 15. Sustituye a la antigua cita de
-psicología.
+La mitad estudiantil del módulo 15 (ocupó el lugar de la cita de
+psicología retirada en la `0030`).
 
 Funcionalidades:
 - Formulario de trámite: constancia (de estudios o de beca), carta
@@ -474,12 +490,13 @@ Funcionalidades:
 - Las citas con administración aprobadas o en curso aparecen en el
   calendario del estudiante.
 
-## MÓDULO 23: REPORTES VISUALES
-*Ruta: /reportes*
+## MÓDULO 23: REPORTES
+*Ruta: /reportes/* (`/reportes` lleva a la primera sección que la persona puede abrir): resumen, académico, becas, clases y servicios, costo por estudiante, equipo, estudiantes, Global Effect 360, Habitudes, materias, operaciones, patrocinadores, personal, registro de actividad, servicios, transporte y uso de IA*
 
-Dashboard analítico con gráficos interactivos (Recharts).
-
-3 secciones por pestañas:
+Desde dic 2026 las tablas son lo principal y se exportan (Excel, PDF,
+Word, CSV); los gráficos son de apoyo, de ECharts vía `ui/grafico/`, y
+de barras horizontales. Lo que sigue es el contenido original de las
+tres primeras secciones:
 
   PROYECTOS:
 - KPIs: total, en curso, completados, avance promedio.
@@ -501,7 +518,7 @@ Dashboard analítico con gráficos interactivos (Recharts).
 - Gráfico circular: distribución de egresos por categoría.
 
 ## MÓDULO 24: SERVICIOS MENSUALES
-*Ruta: /servicios-mensuales*
+*Ruta: /operaciones/servicios-mensuales (antes /servicios-mensuales) · estudiante: /portal/estudiante/servicio-mensual*
 
 Control mensual de servicios comunitarios y reuniones de estudiantes.
 
@@ -532,13 +549,13 @@ Funcionalidades:
      patrocinador.
   7. La planilla añade la columna «Cumplió» (servicio + reunión + carta) y el
      filtro «solo los que no cumplieron», que se imprime a PDF.
-  8. Administración decide las retenidas en `/patrocinadores/correos`: aprobar y
+  8. Administración decide las retenidas en `/patrocinadores/cartas`: aprobar y
      enviar, rechazar, volver a revisar o vincular un remitente desconocido.
   El reenvío automático de las cartas limpias está **apagado** por defecto
   (`correos.reenvio_automatico`): durante el piloto todas esperan aprobación.
 
 ## MÓDULO 25: INSCRIPCIÓN DE COMIDA
-*Ruta: /comida (pública, sin login) | /inscripcion-comida (con layout)*
+*Ruta: /comida (pública, sin login) | /operaciones/comida (administración; antes /inscripcion-comida) | /portal/estudiante/comida*
 
 Sistema de inscripción para el almuerzo con pre-registro semanal. *(Implementado)*
 
@@ -552,7 +569,7 @@ Funcionalidades:
   se pueden pre-registrar en cualquier momento. Días pasados y hoy-cerrado se
   rechazan por día (desglose confirmados/duplicados/rechazados).
 - Validación: no duplicar inscripciones del mismo día (`UNIQUE (nombre, fecha)`).
-- **Vista de administración imprimible** (`/inscripcion-comida`, requiere
+- **Vista de administración imprimible** (`/operaciones/comida`, requiere
   `operaciones.leer`): lista por fecha con navegación entre días, indicador
   **Cerrado/Abierto** (tras las 8:30) y botón **Imprimir** (limpio, sin sidebar).
 - Notificación de cierre a administradores (`notificarListaComida`), pensada
@@ -565,11 +582,11 @@ Funcionalidades:
 Centro de ajustes del sistema, agrupado por tema.
 
 Funcionalidades:
-- **Cuentas y acceso:** personal, permisos y excepciones por persona, y qué ve cada rol (`/configuracion/visibilidad`, solo `super_admin`).
-- **La institución:** parámetros institucionales (`/configuracion/parametros`: horario del comedor, mínimos de la beca, plazo de revisión de normas, correo de contacto) y anuncios de la portada.
-- **Asistente de IA:** uso, cuotas, precios y agentes (`/configuracion/ia`) y la base de conocimiento por agente (`/configuracion/conocimiento`).
-- **Seguridad y registro:** actividad del equipo con gráficas y descarga en CSV (`/configuracion/actividad`) y registro de auditoría detallado.
-- **Mi cuenta:** apariencia (tema claro u oscuro y barra lateral), en Mi perfil.
+- **Cuentas y acceso:** usuarios (`/configuracion/usuarios`), permisos por rol y excepciones por persona (`/configuracion/permisos`). Lo que ve cada rol en el menú se deriva de sus permisos (migración `0114`); `/configuracion/visibilidad` redirige a permisos.
+- **La institución:** parámetros institucionales (`/configuracion/parametros`: horario del comedor, mínimos de la beca, plazo de revisión de normas, correo de contacto), anuncios de la portada (`/configuracion/anuncios`) y ajustes de contabilidad.
+- **Asistente de IA:** uso, cuotas, precios y agentes (`/configuracion/ia`) y la base de conocimiento por agente (`/configuracion/conocimiento`). Lo técnico de cada ajuste (permisos `tecnico.*`, migración `0144`: IA, conocimiento, actividad, auditoría, parámetros técnicos y herramientas técnicas) es solo del developer.
+- **Seguridad y registro:** actividad del equipo con descarga en CSV (`/configuracion/actividad`) y registro de auditoría detallado (`/configuracion/auditoria`).
+- **Mi cuenta:** perfil, apariencia (acento azul o negro) y verificación en dos pasos, en Mi perfil.
 - Tabla de cuentas del sistema y los roles con los permisos que tienen de verdad.
 
 ## MÓDULO 27: MAPA DE NAVEGACIÓN (SITEMAP)
@@ -592,7 +609,7 @@ Funcionalidades:
 - Zona pública (inicio, comida, acceso).
 
 ## MÓDULO 28: PROGRAMA GLOBAL 360 Y AULA VIRTUAL (ESTILO MOODLE)
-*Rutas: /portal/estudiante/global-360, /portal/estudiante/aula-virtual, /academico/clases-360, /academico/prematricula*
+*Rutas: /portal/estudiante/global-360, /portal/estudiante/aula-virtual, /portal/estudiante/clases, /portal/profesor/clases, /academico/global-effect-360, /academico/global-effect-360/prematricula*
 
 Plataforma educativa para el programa insignia Global 360 de la Fundación.
 
@@ -612,7 +629,7 @@ Funcionalidades:
   - Al cierre de la tanda el docente pone la nota final de la inscripción, que la deja aprobada o reprobada.
 
 ## MÓDULO 29: PROGRAMA HABITUDES Y HUB COLABORATIVO DOCENTE
-*Rutas: /academias/habitudes, /portal/profesor/habitudes*
+*Rutas: /habitudes/hoy, /habitudes/liceos, /habitudes/materiales, /habitudes/evidencias, /habitudes/visitas/registrar, /habitudes/visitas/reclutamiento, /habitudes/reportes (`/habitudes` a secas redirige a `/inicio`)*
 
 Espacio de trabajo y colaboración para el cuerpo docente y facilitadores del programa Habitudes, quienes asisten semanalmente a liceos de la comunidad a impartir clases.
 
@@ -626,7 +643,7 @@ Funcionalidades:
   - Muro de avisos internos y coordinación entre profesores del programa para sincronizar temas y cronogramas de visitas escolares.
 
 ## MÓDULO 30: INVENTARIO INSTITUCIONAL Y ACTIVOS FIJOS CON CÓDIGOS QR
-*Rutas: /administrativo/inventario, /administrativo/inventario/[id], /inventario/scan*
+*Rutas: /operaciones/inventario, /operaciones/inventario/[id], /operaciones/inventario/escanear (antes bajo /administrativo/inventario)*
 
 Control y registro integral de todos los activos, bienes físicos y mobiliario de la Fundación (muebles, cuadros, televisores, herramientas, equipos de computación, aires acondicionados).
 
@@ -646,7 +663,9 @@ Funcionalidades:
 *Rutas: /transporte (público), /portal/estudiante/transporte, /portal/chofer*
 
 Guagua de la Fundación entre el edificio de la Fundación y los recintos
-universitarios de La Vega (UNPHU, UASD, UCATECI y UTESA).
+universitarios de La Vega. Solo lo usan los estudiantes de Rincón, Jima,
+Ranchito, Saba Rey y Rancho Viejo; comedor y transporte no se acoplan.
+Administración: `/operaciones/transporte`.
 
 Funcionalidades:
 - **Inscripción del estudiante:** recurrente por día de la semana o puntual por
@@ -662,44 +681,51 @@ Funcionalidades:
 - **Límite conocido:** el GPS del navegador puede suspenderse con el teléfono
   bloqueado; seguimiento fiable en segundo plano exigiría una app móvil.
 
-## PORTALES POR ROL (Dashboards)
+## PORTALES POR ROL
 ─────────────────────────────────────────────────────────────────
-- **PORTAL ESTUDIANTE** (Ruta: `/portal/estudiante`):
+Desde la ronda de inicio único, ningún portal tiene portada propia:
+`/portal/estudiante`, `/portal/profesor`, `/portal/contabilidad` y
+`/portal/administrativo` redirigen a `/inicio`. Lo que sigue describe qué
+reúne cada portal; sus pantallas viven bajo las rutas indicadas.
+
+- **PORTAL ESTUDIANTE** (Rutas: `/portal/estudiante/*`: clases, tareas, calificaciones, global-360, aula-virtual, prematricula, solicitudes, servicio-mensual, comida, transporte, calendario, chat):
   - Banner con promedio, GPA y materias aprobadas.
   - Accesos: materias, calificaciones, solicitudes, Global 360 (con aviso si tiene una tanda abierta sin elegir), aula virtual con tareas, agenda de reuniones.
   - Lista de materias activas y calificaciones por cuatrimestre.
   - Condición en la fundación (servicios y reuniones últimos 3 meses).
-- **PORTAL PROFESOR** (Ruta: `/portal/profesor`):
+- **PORTAL PROFESOR** (Rutas: `/portal/profesor/clases`, `/portal/profesor/materias`, `/portal/profesor/por-calificar`):
   - Banner con clases de 360 activas, inscritos totales, notas finales puestas y entregas por revisar.
-  - Accesos: clases de 360, materias, calendario, aula virtual con vista de estudiante, hub Habitudes.
+  - Accesos: clases de 360, materias, calendario, aula virtual con vista de estudiante, exámenes.
   - Lista de sus clases de 360 con tanda, horario e inscritos, y de sus materias universitarias.
-- **PORTAL ADMINISTRATIVO Y COLABORADORES** (Ruta: `/portal/administrativo`):
-  - **Torre de Control del Colaborador:** "Lo que me toca hoy" (tareas hoy, vencidas, pendientes con estados `por_hacer`, `en_progreso`, `en_revision`, `completada`).
+- **PORTAL ADMINISTRATIVO** (Rutas: `/inicio`, `/proyectos/*`, `/solicitudes`, `/operaciones/*`):
+  - **Mis tareas:** "Lo que me toca hoy" (tareas hoy, vencidas, pendientes con estados `por_hacer`, `en_progreso`, `en_revision`, `completada`).
   - Bitácora diaria y autoasignación de tareas prioritarias (pagos, compras, trámites externos).
   - Proyectos asignados según rol institucional.
   - Rendición de facturas y gastos a Contabilidad con NCF.
   - Agenda de reuniones institucionales y gestión de inventario con QR.
-- **PORTAL CONTABILIDAD** (Ruta: `/portal/contabilidad`):
+- **PORTAL CONTABILIDAD** (Rutas: `/contabilidad/*`):
   - Banner financiero en tiempo real (ingresos, egresos, saldos bancarios DOP/USD y cajas chicas).
-  - Recepción y validación de facturas remitidas por colaboradores con asignación a programas y personas.
+  - Recepción y validación de facturas remitidas por el personal con asignación a programas y personas.
   - Libros de banco, conciliaciones mensuales, cajas chicas, arqueos con alertas antifraude y exportaciones DGII 606 / CxP a Excel (.xlsx).
-- **PORTAL HABITUDES** (Ruta: `/expedientes`, `/academias/habitudes`):
+- **PORTAL HABITUDES** (Rutas: `/habitudes/*`, `/estudiantes/reclutamiento`):
   - Banco de diapositivas e imágenes compartidas para liceos.
   - Subida de evidencias fotográficas de clases en escuelas.
-  - Postulación de candidatos al embudo.
+  - Postulación de candidatos al embudo, con entrevista de ingreso con Elly.
+- **PORTAL CHOFER** (Rutas: `/portal/chofer`, `/portal/chofer/gastos`):
+  - Cabina del viaje con GPS, lista de pasajeros y gastos del vehículo.
 
 ## FLUJOS AUTOMATIZADOS PRINCIPALES
 ─────────────────────────────────────────────────────────────────
 1. **RENDICIÓN DE GASTO EMPLEADO → CONTABILIDAD:**
-   Colaborador sube foto/PDF de factura con NCF $\rightarrow$ OCR extrae datos fiscales $\rightarrow$ Bandeja de Contabilidad $\rightarrow$ Contable valida RNC/NCF, asigna a programa (Casa de Herramientas, Juan Bosch, Universidad) y persona $\rightarrow$ Genera CxP o egreso de caja chica.
+   Un miembro del personal sube foto/PDF de factura con NCF $\rightarrow$ OCR extrae datos fiscales $\rightarrow$ Bandeja de Contabilidad $\rightarrow$ Contable valida RNC/NCF, asigna a programa (Casa de Herramientas, Juan Bosch, Universidad) y persona $\rightarrow$ Genera CxP o egreso de caja chica.
 2. **ASIGNACIÓN GRANULAR DE PROYECTOS:**
-   `super_admin` asigna proyectos por rol $\rightarrow$ Se reflejan de inmediato en la Torre de Control y calendario de los colaboradores.
+   Owner (o quien tenga el permiso) asigna proyectos por rol $\rightarrow$ Se reflejan de inmediato en `/inicio`, Mis tareas y el calendario del personal.
 3. **INVENTARIO Y ETIQUETADO QR:**
    Alta de mueble/equipo con foto $\rightarrow$ Generación de QR único $\rightarrow$ Impresión de etiqueta física $\rightarrow$ Escaneo móvil in situ para auditoría.
 4. **GLOBAL 360 Y TAREAS (MOODLE):**
    Docente crea tarea (título, archivo/tamaño permitido) $\rightarrow$ Previsualiza en vista de estudiante $\rightarrow$ Estudiante sube entrega en el aula virtual $\rightarrow$ Docente califica con feedback $\rightarrow$ Nota final de la inscripción: aprobada o reprobada.
 5. **EVIDENCIAS HABITUDES EN LICEOS:**
-   Docente acude a liceo $\rightarrow$ Captura foto o asistencia en móvil $\rightarrow$ Sube evidencia al hub de Habitudes $\rightarrow$ Disponible para todo el equipo.
+   Docente acude a liceo $\rightarrow$ Captura foto o asistencia en móvil $\rightarrow$ Sube evidencia a `/habitudes/evidencias` $\rightarrow$ Disponible para todo el equipo.
 6. **ARQUEO FÍSICO DE CAJA:**
    Contable cuenta billetes y monedas $\rightarrow$ Sistema calcula descuadre $\rightarrow$ Si diferencia $\ge$ RD$200, dispara alerta antifraude `diferencia_caja`.
 7. **OCR → EXPEDIENTE ADMINISTRATIVO:**

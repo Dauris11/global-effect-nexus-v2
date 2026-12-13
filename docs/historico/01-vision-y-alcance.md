@@ -30,7 +30,7 @@ El sistema se construye con arquitectura propia de extremo a extremo: frontend *
 - **Archivos y Hojas de Cálculo:** Storage privado + `exceljs` para exportaciones DGII/bancos + `sharp`
 - **Integraciones:** Generador de Códigos QR para activos, webhooks institucionales y notificaciones
 
-> Detalle completo y versiones en [08 · Stack Tecnológico](08-stack-tecnologico.md).
+> Detalle completo y versiones en [08 · Stack Tecnológico](../02-arquitectura-tecnica.md).
 
 ### ¿Por qué SQL a mano y no un ORM?
 - Se documenta y justifica cada tabla, índice y constraint (relevante para la defensa académica).
@@ -99,7 +99,7 @@ Cada usuario ve un menú lateral distinto según su rol. Los usuarios se **invit
 - ✅ **Contabilidad y Finanzas:** Fase 1 a 4 completadas (bancos, recibos, proveedores, cuentas por pagar, Gantt de vencimientos, cajas chicas/operativas, arqueos, exportación DGII 606 e importador bancario en Excel .xlsx).
 - ✅ **Validaciones de calidad:** Build Next.js 16 (Turbopack) 100% verde, ESLint sin errores, i18n simétrico en 5,548 claves y suite de pruebas contables superada.
 - ✅ **Transporte institucional** (módulo 31): rutas, horarios, viajes en vivo con GPS del chofer y recorrido real guardado (`0064`–`0089`).
-- 🔄 **Expediente académico por fases** (ver [plan](estado/plan-expediente-academico.md)): etapas con historial (`0090`, hecha); catálogo universidad → carrera → pénsum, notas por período, importaciones con OCR, servicio y reunión mensual y sanciones (pendientes).
+- 🔄 **Expediente académico por fases** (ver [plan](../estado/plan-expediente-academico.md)): etapas con historial (`0090`, hecha); catálogo universidad → carrera → pénsum, notas por período, importaciones con OCR, servicio y reunión mensual y sanciones (pendientes).
 - 🔄 **Nuevas directrices en ampliación de alcance:** Torre de control del colaborador, gestor de tareas tipo Claude, inventario de activos con QR mobile, Global 360 Moodle-like y Habitudes colaborativo docente.
 
-Ver el [plan de trabajo](05-plan-de-trabajo.md) y [docs/estado/pendientes.md](estado/pendientes.md) para el detalle de tareas.
+Ver el [plan de trabajo](../05-plan-de-trabajo.md) y [docs/estado/pendientes.md](../estado/pendientes.md) para el detalle de tareas.

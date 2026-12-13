@@ -108,7 +108,7 @@ En negrita, los que **no existen en el prototipo** y son propios del estándar a
 |---|---|
 | **15 entidades** (Estudiante, Materia, Curso, Academia, Calificacion, HistorialCalificacion, Patrocinador, Transaccion, CitaPsicologia, Tarea, Proyecto, Evento, Material, RegistroServicio, InscripcionComida) | **37 tablas** en Supabase (`information_schema`, esquema `public`), tras retirar las de psicología (`0030`) y añadir `solicitud` y `solicitud_paso` (`0031`) |
 
-El prototipo no contempla: RBAC (`rol`, `permiso`, `rol_permiso`), `usuario`, perfiles del expediente, familiares, seguimiento, períodos, inscripciones, hero de la landing, ni las tablas de IA con `pgvector`. `CitaPsicologia` ya no tiene equivalente (descartada: el departamento de Psicología se eliminó, oct 2026). Detalle en [Diccionario de Datos](../04-modelo-de-datos/diccionario-de-datos.md).
+El prototipo no contempla: RBAC (`rol`, `permiso`, `rol_permiso`), `usuario`, perfiles del expediente, familiares, seguimiento, períodos, inscripciones, hero de la landing, ni las tablas de IA con `pgvector`. `CitaPsicologia` ya no tiene equivalente (descartada: el departamento de Psicología se eliminó, oct 2026). Detalle en [Diccionario de Datos](../tesis/anexo-diccionario-de-datos.md).
 
 ## F. Roles y rutas accesibles
 

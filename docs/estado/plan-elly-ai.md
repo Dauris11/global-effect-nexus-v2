@@ -1,9 +1,25 @@
 # Plan: Elly AI (agentes por rol) y automatización de Contabilidad
 
-Respuesta al «Primer paso» de `../prompts/agente-ia-y-automatizacion.md`.
+Respuesta al «Primer paso» de [`../historico/prompts/agente-ia-y-automatizacion.md`](../historico/prompts/agente-ia-y-automatizacion.md).
 Plan aprobado el 24 oct 2026; estado de la implementación justo debajo.
 
-## Estado de implementación (24 oct 2026)
+## Estado al 13 dic 2026
+
+| Pieza | Estado | Dónde |
+|---|---|---|
+| Proveedores | Groq, OpenAI o Gemini por REST con `fetch`, sin SDK; `IA_PROVEEDOR` es una lista ordenada con respaldo (`groq,openai`) | `src/lib/modelo-ia.ts`, `src/lib/respaldo.ts`, `src/lib/{groq,openai,gemini}-cliente.ts` |
+| Agentes por rol | Hechos; configuración, acciones y chats con límite de tokens por rol (`0160`, `0161`); roles retirados limpiados del catálogo de agentes (`0164`) | `src/server/ia/agente.ts`, `src/lib/ia-agentes.ts`, `/configuracion/ia` |
+| Herramientas | Hechas por dominio: generales, académico, administrativo y contabilidad, con aprobación humana y cadena SHA-256 | `src/server/ia/herramientas/`, `aprobaciones.ts`, `cadena.ts` |
+| Base de conocimiento | Hecha con **búsqueda por texto** (`tsvector` en español + similitud de palabras), **sin embeddings**: la columna `embedding` existe pero no se usa | `src/server/ia/conocimiento.ts`, `/configuracion/conocimiento` |
+| Voz | Hecha: ElevenLabs, modelo Multilingual v2, una voz para español e inglés; sin clave, la voz del navegador (`0193`–`0198`) | `src/server/ia/voz.ts`, `src/app/api/ia/voz/` |
+| Reglamento por universidad | Hecho: cada universidad guarda su reglamento y tope de créditos, y Elly responde con el de la universidad del estudiante (`0200`) | `src/server/ia/reglamento.ts` |
+| Entrevista de ingreso | Hecha: Elly transcribe la entrevista de un reclutado y propone la ficha; una persona revisa y guarda (`0201`) | `src/server/ia/entrevista.ts`, `entrevista-nucleo.ts`, `src/server/expedientes/acciones-entrevista.ts` |
+| OCR de expedientes y comprobantes | Hecho | `src/server/ia/ocr.ts`, `ocr-expediente.ts` |
+| «Mi día» de contabilidad | Su contenido pasó a `/inicio` (motor de prioridades); `/contabilidad/mi-dia` redirige ahí | `src/server/prioridades` |
+
+**Pendiente:** borradores automáticos de los formatos 606/607 (y 608/609) de la DGII, conciliación bancaria asistida por Elly, ingesta desde Google Drive, proveedor de embeddings, y la prueba de clasificación con comprobantes reales anonimizados.
+
+## Estado de implementación (24 oct 2026, histórico)
 
 Aprobado con las recomendaciones del plan. **Desviación:** el bucle de
 herramientas está escrito sobre un cliente propio de Gemini (`src/lib/gemini*.ts`; antes `@anthropic-ai/sdk`) y no sobre el
@@ -18,7 +34,7 @@ segunda capa de agente.
 | 2 · Botón, streaming y medidor | Hecha; **sin probar con el modelo real** | `src/app/api/ia/chat/route.ts`, `src/server/ia/motor.ts`, `components/ia/*` |
 | 3 · Conocimiento por agente | Hecha **sin embeddings** (texto + trigramas) y **sin Drive** | `0058`, `src/server/ia/conocimiento.ts`, `/configuracion/conocimiento` |
 | 4 · Herramientas, aprobación, deshacer | Hecha (8 generales + 3 contables, todas las contables de lectura) | `src/server/ia/herramientas/`, `aprobaciones.ts`, `cadena.ts` |
-| 5 · Bandeja y «Mi día» | Hecha | `0059`, `src/server/contabilidad/automatizacion/`, `/contabilidad/mi-dia` |
+| 5 · Bandeja y «Mi día» | Hecha (hoy «Mi día» vive en `/inicio`) | `0059`, `src/server/contabilidad/automatizacion/` |
 | 6 · Cotizaciones, conciliación, recurrentes | **Parcial**: conciliación (`proponer_emparejamientos`) y recurrentes (`generar_recurrente`) ya existían en la base y salen en «Mi día»; **falta** cotización → solicitud → OC automática | — |
 | 7 · Impuestos y anomalías | **Parcial**: 4 señales de anomalía en vivo; **faltan** borradores 606/607/608/609 automáticos, informe de discrepancias, lote de pagos, donaciones y rendición por donante | — |
 | 8 · Pruebas | `scripts/probar-elly-ai.ts` y `scripts/probar-mi-dia.ts`; **falta** precisión de clasificación con comprobantes reales y la prueba en pantalla | — |
@@ -50,7 +66,7 @@ conversaciones, la app OAuth de Drive y los comprobantes reales anonimizados.
 2. **Vercel AI SDK v6 frente a `@anthropic-ai/sdk`, que ya está.** El AI SDK aporta bucle de herramientas, `needsApproval`, `useChat` y `usage` por paso. Cambia el motor de `lib/ia.ts` y añade dependencias. Alternativa: seguir con el SDK de Anthropic y escribir el bucle (más código propio, cero dependencias nuevas). Recomiendo el AI SDK, pero **tras leer su documentación vigente**; no la he consultado todavía.
 3. **Modelos.** El código usa `claude-sonnet-5`. Los identificadores vigentes que conozco son `claude-sonnet-5-5` y `claude-haiku-5-5`; hay que confirmarlos en la documentación de Anthropic antes de fijarlos en la tabla de agentes. Los modelos van en **configuración editable**, no en código.
 4. **Embeddings.** Anthropic no ofrece modelo de embeddings. Hay que elegir proveedor (Voyage, OpenAI, etc.) y **la dimensión** (la columna hoy es 1536). Es una decisión de costo y de enviar texto a un tercero.
-5. **Roles.** El prompt nombra 7 agentes; `rbac.ts` tiene más roles (`dir_habitudes`, personal operativo…). Hay que mapear cada rol a un agente (propongo que `dir_habitudes` use `agente_habitudes` con herramientas de supervisión, y los operativos usen `agente_colaborador`).
+5. **Roles.** El prompt nombra 7 agentes; `rbac.ts` tiene más roles (`dir_habitudes`, personal operativo…). Hay que mapear cada rol a un agente (propongo que `dir_habitudes` use `agente_habitudes` con herramientas de supervisión). *(Resuelto: el rol `colaborador` se retiró en la `0065` y la `0164` dejó en `ai_agente` solo roles vigentes.)*
 6. **Realtime.** Cambios en vivo con Supabase Realtime requieren políticas RLS de lectura para `authenticated`, y hoy la app no lee con el JWT del usuario. Propongo **empezar con refresco del servidor** (`revalidatePath` + sondeo corto) y dejar Realtime para la fase 4.
 
 ## (b) Plan por fases

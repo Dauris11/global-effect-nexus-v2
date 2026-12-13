@@ -67,3 +67,6 @@ videos/*/node_modules/
 videos/*/.media/
 videos/*/.thumbnails/
 videos/*/.waveform-cache/
+
+# Tesis exportada a Word (npm run tesis:word): se regenera desde docs/tesis/*.md
+docs/tesis/word/

@@ -2,7 +2,7 @@
 
 **Primera Entrega** — ISC 109 Proyecto Integrador de Conocimientos (UCATECI)
 
-**Fuentes en el repositorio:** `docs/entregables/guia-entregas.pdf`, `docs/entregables/primera-entrega.docx`, `docs/entregables/contexto-general.md`, `docs/01-vision-y-alcance.md`, `docs/03-modulos-funcionales.md`, `docs/05-plan-de-trabajo.md`, `docs/estado/bitacora-tesis.md`, `docs/estado/progreso.md`, `docs/estado/pendientes.md`, `docs/estado/por-entregar.md`, `docs/estado/servicios-externos.md`, `CLAUDE.md`, `src/lib/nav.ts`, `src/lib/rbac.ts`, `src/lib/roles.ts`, `src/lib/modelo-ia.ts`, `src/server/ia/conocimiento.ts`, `db/migrations/` e historial de `git`.
+**Fuentes en el repositorio:** `docs/entregables/guia-entregas.pdf`, `docs/entregables/primera-entrega.docx`, `docs/historico/borrador-tesis-nov-2026.md`, `docs/historico/01-vision-y-alcance.md`, `docs/03-modulos-funcionales.md`, `docs/05-plan-de-trabajo.md`, `docs/estado/bitacora-tesis.md`, `docs/estado/progreso.md`, `docs/estado/pendientes.md`, `docs/estado/por-entregar.md`, `docs/estado/servicios-externos.md`, `CLAUDE.md`, `src/lib/nav.ts`, `src/lib/rbac.ts`, `src/lib/roles.ts`, `src/lib/modelo-ia.ts`, `src/server/ia/conocimiento.ts`, `db/migrations/` e historial de `git`.
 
 > Nota de vigencia. Este documento reescribe la primera entrega presentada (`primera-entrega.docx`) con el estado real del sistema al 12 de diciembre de 2026. Desde aquella versión cambiaron el nombre del producto, el alcance (la Fundación cerró su departamento de Psicología y dejó de impartir cursos técnicos) y la arquitectura de inteligencia artificial. Donde el texto anterior y el código no coinciden, manda el código.
 

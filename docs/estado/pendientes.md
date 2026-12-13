@@ -5,6 +5,92 @@ en cada sesión de trabajo: lo que se cierra se tacha o se quita, lo nuevo que
 aparece se agrega. No sustituye a [`docs/estado/progreso.md`](progreso.md) (estado por
 módulo) — esto es solo la cola de pendientes concretos.
 
+## Resumen de lo abierto (13 dic 2026)
+
+Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cada punto está más abajo
+(historial) o en su plan. Los temas grandes tienen plan propio en
+[`plan-pendientes-grandes.md`](plan-pendientes-grandes.md).
+
+**Depende de Dirección o del usuario** (datos y decisiones en [`por-entregar.md`](por-entregar.md))
+- [ ] **Reglamento de cada universidad** (división del año, letras, retiradas, mínimos, graduación,
+      calendario): ya se carga en el sistema desde la ficha de la universidad (`0200`); faltan los datos.
+      Hasta entonces las reglas de UCATECI siguen «por confirmar».
+- [ ] **Récord del liceo:** las cuatro materias principales, los otros factores para recomendar
+      carrera, el promedio pedido por carrera y si se trunca o se redondea.
+- [ ] **Prorrateo del transporte** (fase 3 del costo por estudiante): fórmula por días o cuota fija.
+      Plan: [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md) (a) y
+      [`plan-costo-por-estudiante.md`](plan-costo-por-estudiante.md).
+- [ ] **Sanciones y reunión mensual completa:** reglas de sanción (7b, sin código) y asistencia con
+      PDF. Plan: [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md) (b) y
+      [`plan-expediente-academico.md`](plan-expediente-academico.md).
+- [ ] **Chofer: combustible y odómetro**, sin construir (ya tiene rendición en `/portal/chofer/gastos`).
+      Falta decidir cómo se paga el combustible. Plan (c).
+- [ ] **Segregación de funciones contables y «Ver como usuario»:** política sin decidir. Plan (d).
+- [ ] **Módulos contables fuera del menú:** decidir con Contabilidad qué pasa con los 11 que siguen
+      vivos en el código (Impuestos incluido). Plan (e) y (f).
+- [ ] **Catálogo contable:** sin cuentas de depreciación, donaciones en especie ni pérdida cambiaria
+      (`0154`); `CAJ_ARQUEO_SOBRANTE` sin cuenta asignada (4.3.3 por confirmar) y número del banco
+      1.1.1.2.1 por confirmar.
+- [ ] **Chofer y tareas:** si necesita ver tareas asignadas, ¿en `/inicio` o en la campana?
+- [ ] **Configuración de correo** de la invitación y saldo de OpenAI (ver `por-entregar.md`).
+
+**Técnico abierto**
+- [ ] **Flujo de caja proyectado con 50000 fijos** de donaciones esperadas
+      (`src/server/contabilidad/reportes/consultas.ts:1000`).
+- [ ] **Chat interno sin control de participante:** `mensajesDeCanal` y `detalleCanal`
+      (`src/server/chat/consultas.ts`) no piden sesión ni comprueban participante, y las acciones de
+      `src/server/chat/acciones.ts` solo piden `requerirUsuario`. Detalle más abajo («Corregir lo
+      crítico de la revisión del otro agente»).
+- [ ] **Declaraciones DGII sin permiso:** `guardarDeclaracion` y `marcarDeclaracionPresentada`
+      (`src/server/contabilidad/dgii/acciones.ts:25`, `:85`) solo piden sesión y ninguna pantalla las
+      usa: exigir permiso o retirarlas. Plan (e).
+- [~] **Impuestos y conciliación (parcial, no pendiente):** 606/607/608/609 ya salen en TXT
+      (`dgii/formatos-txt.ts`, `/api/contabilidad/exportar/[tipo]`) y la conciliación automática con
+      coincidencia exacta existe (`bancos/acciones.ts:336`, n-a-m en la `0181`, solo extractos CSV).
+      Falta coincidencia aproximada, otros formatos de extracto y el envío a la DGII. Plan (e).
+- [ ] **Bandeja de aprobaciones:** ya es el motor de `/inicio`; faltan proveedores (evidencias de
+      servicio, rendiciones, órdenes de compra, `servicio_mensual_incumplido`,
+      `reunion_mensual_pendiente`). Plan (f).
+- [ ] **Guards por rol que no son permiso:** `/sitemap` y `/configuracion` usan
+      `requerirRol(["admin", "owner"])` y 11 archivos de `/portal/estudiante` usan `requerirRol`;
+      `/chat-ia` solo pide sesión. Decidir si pasan a permiso.
+- [ ] **Global Effect 360, Períodos dentro del módulo:** el menú de 360 enlaza a
+      `/academico/periodos`, fuera de `/academico/global-effect-360`.
+- [ ] **Plan de experiencia de usuario** (archivado en
+      [`plan-experiencia-de-usuario.md`](../historico/estado/plan-experiencia-de-usuario.md)), fases
+      que siguen abiertas:
+  - «+ Crear» global en la barra superior: no existe en `topbar.tsx`.
+  - Selector de vista en Proyectos: solo Tablero/Lista (`gestion-proyectos.tsx:83`); Línea de tiempo
+    es otra ruta y no hay vista Calendario.
+  - Panel lateral de detalle: la vista rápida cubre proyecto, pero no tarea ni actividad.
+  - Página de curso del docente igual a la del estudiante: siguen siendo dos páginas con componentes
+    distintos (`portal/profesor/clases/[clave]` y `portal/estudiante/clases/[clave]`).
+- [ ] **ERD desactualizado:** `docs/04-modelo-de-datos/esquema.dbml` y los `.drawio` aún dibujan
+      tablas retiradas en la `0030`.
+- [ ] **Probar con sesión de cada rol** lo que no se vio con usuarios reales; sincronizar `rbac.ts`
+      con `rol_permiso` para `admin` y `docente`; estados vacíos propios en los gráficos; la entrada
+      «Habitudes» del docente sin liceo asignado.
+
+**Resuelto desde el resumen anterior (verificado en código el 13 dic 2026)**
+- [x] **Semáforo de beca con el mínimo de cada universidad:** `estudiantesEnRiesgo` lee
+      `indice_minimo_acumulado` e `indice_minimo_periodo` de la universidad y cae al global solo si
+      faltan (`src/server/academico/riesgo.ts:45-67`); el reglamento de cada universidad es editable
+      desde la `0200_reglamento_por_universidad.sql`.
+- [x] **Embudo de talento de Habitudes:** migraciones `0163` (flujo de reclutamiento), `0180`
+      (reclutamiento desde la visita) y `0201` (entrevista de ingreso), y el tablero kanban en
+      `/estudiantes/reclutamiento`.
+- [x] **Global Effect 360 como módulo único:** grupo propio en el menú (Clases, Materias,
+      Prematrícula, Períodos; `src/lib/nav.ts`). Solo queda Períodos dentro del módulo (arriba).
+- [x] **Buscador global con registros:** `buscarEnPortal` (`src/server/busqueda/acciones.ts`) busca
+      estudiantes, solicitudes, proyectos, patrocinadores y activos con el permiso de cada pantalla.
+- [x] **Redacción vieja de los guards por rol:** `/configuracion/permisos` exige
+      `requerirRol(["owner"])` (el rol anterior ya no existe) y `/ejecutivo` no existe: redirige a
+      `/inicio` (`next.config.mjs`).
+- [x] **Contadores de Bandeja que se contradecían:** obsoleto, `/bandeja` redirige a `/inicio`.
+- [x] **Chofer con rendición:** `rendicion.enviar` (`src/lib/rbac.ts:326`) y `/portal/chofer/gastos`.
+- [x] **Diccionario de datos:** regenerado como
+      [`anexo-diccionario-de-datos.md`](../tesis/anexo-diccionario-de-datos.md) (125 tablas).
+
 ## Móvil y tablet como app (8 dic 2026, revisado en producción a 390 px)
 
 - [x] `/estudiantes/expedientes` no cargaba («This page couldn't load»): `indice_efectivo()` es NUMERIC y `pg`
@@ -377,9 +463,9 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
 
 ## Rediseño de Habitudes: Programas, Materiales y Hub (2 dic 2026)
 
-- [x] **Programas (`/academias/programas`):** migración completa a [`GestionProgramas`](../../src/components/academias/gestion-programas.tsx) y [`programas/page.tsx`](../../src/app/%5Blocale%5D/%28portal%29/academias/programas/page.tsx) con `PageContainer`, `PageHeader` (acción única `Nuevo programa` + enlaces rápidos a Materiales y Hub), `FilterBar` en vivo sin botón Aplicar (chips de estado con conteos y filtro por tipo), tarjetas limpias con `StatusBadge` + `MenuMasAcciones`, `EmptyState` y formulario en `SidePanelForm` (opcionales plegados en *Más detalles*).
-- [x] **Materiales (`/academias/materiales`):** migración completa a [`GestionMateriales`](../../src/components/academias/gestion-materiales.tsx) y [`materiales/page.tsx`](../../src/app/%5Blocale%5D/%28portal%29/academias/materiales/page.tsx) con `PageContainer`, `PageHeader`, `FilterBar` en vivo (chips por tipo con conteos y selector por programa), grupos por programa con `StatusBadge`, descargas/enlaces con `Button`, `MenuMasAcciones`, `EmptyState` y `SidePanelForm`.
-- [x] **Hub de Recursos (`/habitudes/recursos`):** unificado en [`HubRecursos`](../../src/components/habitudes/hub-recursos.tsx) y [`recursos/page.tsx`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/recursos/page.tsx) con `PageHeader` (acción primaria `Compartir recurso`, botón `Limpiar Hub` para supervisión y enlaces a Programas, Materiales, Visita y Reclutamiento), buscador en vivo y chips con icono por categoría (`PILDORA_FILTRO`), `EmptyState` accionable, tarjetas limpias con `TipoBadge`, carga mediante `SidePanelForm` en panel lateral, borrado individual (`eliminarRecursoHabitudesAction` para autor o supervisión) y limpieza en lote (`limpiarRecursosHabitudesAction` total o por categoría para `habitudes.supervisar`/`esRolTotal`) con limpieza de archivos en Storage y trazabilidad en `audit_log`.
+- [x] **Programas (`/academias/programas`):** migración completa a `GestionProgramas` y `programas/page.tsx` con `PageContainer`, `PageHeader` (acción única `Nuevo programa` + enlaces rápidos a Materiales y Hub), `FilterBar` en vivo sin botón Aplicar (chips de estado con conteos y filtro por tipo), tarjetas limpias con `StatusBadge` + `MenuMasAcciones`, `EmptyState` y formulario en `SidePanelForm` (opcionales plegados en *Más detalles*).
+- [x] **Materiales (`/academias/materiales`):** migración completa a [`GestionMateriales`](../../src/components/academias/gestion-materiales.tsx) y `materiales/page.tsx` con `PageContainer`, `PageHeader`, `FilterBar` en vivo (chips por tipo con conteos y selector por programa), grupos por programa con `StatusBadge`, descargas/enlaces con `Button`, `MenuMasAcciones`, `EmptyState` y `SidePanelForm`.
+- [x] **Hub de Recursos (`/habitudes/recursos`):** unificado en [`HubRecursos`](../../src/components/habitudes/hub-recursos.tsx) y `recursos/page.tsx` con `PageHeader` (acción primaria `Compartir recurso`, botón `Limpiar Hub` para supervisión y enlaces a Programas, Materiales, Visita y Reclutamiento), buscador en vivo y chips con icono por categoría (`PILDORA_FILTRO`), `EmptyState` accionable, tarjetas limpias con `TipoBadge`, carga mediante `SidePanelForm` en panel lateral, borrado individual (`eliminarRecursoHabitudesAction` para autor o supervisión) y limpieza en lote (`limpiarRecursosHabitudesAction` total o por categoría para `habitudes.supervisar`/`esRolTotal`) con limpieza de archivos en Storage y trazabilidad en `audit_log`.
 
 ## Registro de actividad general y contable (2 dic 2026)
 
@@ -399,9 +485,9 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
 
 - [x] **Estado de consulta a la API y registro de fallos en `/patrocinadores/correos`:**
   - Registro en `audit_log` de errores de envío (`correo.envio_error` en [`cola.ts`](../../src/server/correos/cola.ts)) y errores de recepción/rebotes (`correo.recepcion_error` y `correo.rebote` en [`/api/correo/resend`](../../src/app/api/correo/resend/route.ts)).
-  - Consulta en vivo [`estadoApiCorreos`](../../src/server/correos/consultas.ts) (sonda a `api.resend.com/domains` diferenciando clave completa vs solo-envío, estado de webhook inbound, cola de envíos fallidos, rebotes y eventos de error), acciones [`reintentarColaCorreo`](../../src/server/correos/acciones.ts) / [`procesarColaCorreosAhora`](../../src/server/correos/acciones.ts) y panel visible [`EstadoApiCorreos`](../../src/components/correos/estado-api-correos.tsx) dentro de [`/patrocinadores/correos`](../../src/app/%5Blocale%5D/%28portal%29/patrocinadores/correos/page.tsx).
-- [x] **Formulario ampliado de reclutamiento en Habitudes (ficha base del expediente):** [`reclutamiento.ts`](../../src/server/habitudes/reclutamiento.ts), [`reclutamiento-acciones.ts`](../../src/server/habitudes/reclutamiento-acciones.ts) y [`reclutamiento-panel.tsx`](../../src/components/habitudes/reclutamiento-panel.tsx) ahora recolectan y muestran también lugar de nacimiento, nacionalidad, sexo según documento, religión, carrera/programa de interés, comunidad/ciudad/país, salud y alergias (`perfil_salud`), contacto de emergencia, familiares adicionales (`madrastra`/`padrastro`) y notas adicionales del reclutador.
-- [x] **Accesos rápidos entre módulos correlacionados (respetando RBAC):** añadidos atajos directos por permiso en [`AccionesRapidasExpediente`](../../src/components/expedientes/acciones-rapidas-expediente.tsx) (nueva solicitud, clases 360, asignar patrocinador/beca, registrar costo, Habitudes), [`patrocinadores/[id]`](../../src/app/%5Blocale%5D/%28portal%29/patrocinadores/%5Bid%5D/page.tsx) (asignar beca, registrar donación, expedientes), [`universidades/[id]`](../../src/app/%5Blocale%5D/%28portal%29/academico/universidades/%5Bid%5D/page.tsx) (calificaciones y expedientes), [`configuracion/personal`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/personal/page.tsx) (permisos) y las páginas de Habitudes (`liceos`, `equipo`, `recursos`, `evidencias`, `reportes`, `reclutamiento`).
+  - Consulta en vivo [`estadoApiCorreos`](../../src/server/correos/consultas.ts) (sonda a `api.resend.com/domains` diferenciando clave completa vs solo-envío, estado de webhook inbound, cola de envíos fallidos, rebotes y eventos de error), acciones [`reintentarColaCorreo`](../../src/server/correos/acciones.ts) / [`procesarColaCorreosAhora`](../../src/server/correos/acciones.ts) y panel visible [`EstadoApiCorreos`](../../src/components/correos/estado-api-correos.tsx) dentro de `/patrocinadores/correos`.
+- [x] **Formulario ampliado de reclutamiento en Habitudes (ficha base del expediente):** [`reclutamiento.ts`](../../src/server/habitudes/reclutamiento.ts), [`reclutamiento-acciones.ts`](../../src/server/habitudes/reclutamiento-acciones.ts) y `reclutamiento-panel.tsx` ahora recolectan y muestran también lugar de nacimiento, nacionalidad, sexo según documento, religión, carrera/programa de interés, comunidad/ciudad/país, salud y alergias (`perfil_salud`), contacto de emergencia, familiares adicionales (`madrastra`/`padrastro`) y notas adicionales del reclutador.
+- [x] **Accesos rápidos entre módulos correlacionados (respetando RBAC):** añadidos atajos directos por permiso en [`AccionesRapidasExpediente`](../../src/components/expedientes/acciones-rapidas-expediente.tsx) (nueva solicitud, clases 360, asignar patrocinador/beca, registrar costo, Habitudes), [`patrocinadores/[id]`](../../src/app/%5Blocale%5D/%28portal%29/patrocinadores/%5Bid%5D/page.tsx) (asignar beca, registrar donación, expedientes), [`universidades/[id]`](../../src/app/%5Blocale%5D/%28portal%29/academico/universidades/%5Bid%5D/page.tsx) (calificaciones y expedientes), `configuracion/personal` (permisos) y las páginas de Habitudes (`liceos`, `equipo`, `recursos`, `evidencias`, `reportes`, `reclutamiento`).
 
 ## Reglas de eliminación sin huérfanos y modernización de Reportes y Habitudes (2 dic 2026)
 
@@ -409,11 +495,11 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
   - [`eliminarExpediente`](../../src/server/expedientes/acciones.ts) amplía el conteo previo de dependencias (`enrollments`, `history` incluyendo `resultado_materia` y `record_liceo`, `requests`, `service` incluyendo `reunion`/`reunion_participante`, y `costs` para gastos/materiales/transporte asignados), maneja `23503` como `en_uso` y, dentro de transacción, limpia también la cuenta portal vinculada (`usuario` rol `estudiante` + `auth_user_id` vía `eliminarIdentidad` y `foto_url` vía `borrarAvatar`, o la desactiva si tiene historial propio) para no dejar cuentas activas huérfanas.
   - [`eliminarCuenta`](../../src/server/personal/acciones.ts) valida además vínculos operativos y de autoría (`estudiante`, `materia_360`, `materia`, `curso`, `habitudes_*`, `tarea_asignado`, `reunion_participante`, `audit_log`) antes de borrar, exigiendo desactivación cuando existe trazabilidad, y elimina la foto de perfil (`borrarAvatar`) al borrar una cuenta sin historial.
 - [x] **Modernización de [`/reportes`](../../src/app/%5Blocale%5D/%28portal%29/reportes/page.tsx), [`/reportes/resumen`](../../src/app/%5Blocale%5D/%28portal%29/reportes/resumen/page.tsx) y gráficas de Personal/Servicios:** reemplazo de `EncabezadoPagina`, `CifraAcademica` y `PILDORA_FILTRO` por `PageContainer`, `PageHeader`, `StatCard`, pestañas modernas y componentes ECharts directos (`GraficoAnillo` + `LeyendaGrafico`, `GraficoBarras`, `GraficoLinea` con selector `Barras | Tendencia` en [`paneles-reportes.tsx`](../../src/components/reportes/paneles-reportes.tsx), [`graficas-personal.tsx`](../../src/components/personal/graficas-personal.tsx) y [`graficas-servicios.tsx`](../../src/components/bienestar/graficas-servicios.tsx)).
-- [x] **Modernización de Habitudes (Hub y Reportes):** nueva entrada [`/habitudes`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/page.tsx), rediseño con `PageContainer`/`PageHeader`/`StatCard`/`EmptyState` en [`recursos`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/recursos/page.tsx) ([`hub-recursos.tsx`](../../src/components/habitudes/hub-recursos.tsx)), [`reportes`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/reportes/page.tsx), [`liceos`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/liceos/page.tsx), [`equipo`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/equipo/page.tsx), [`evidencias`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/evidencias/page.tsx) y [`visitas/nueva`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/visitas/nueva/page.tsx), junto a gráficos ECharts en [`grafico-impacto.tsx`](../../src/components/habitudes/grafico-impacto.tsx) (`Barras | Tendencia` + ranking por liceo) y [`graficos-director.tsx`](../../src/components/habitudes/graficos-director.tsx) (cobertura de liceos y visitas por profesor).
+- [x] **Modernización de Habitudes (Hub y Reportes):** nueva entrada [`/habitudes`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/page.tsx), rediseño con `PageContainer`/`PageHeader`/`StatCard`/`EmptyState` en `recursos` ([`hub-recursos.tsx`](../../src/components/habitudes/hub-recursos.tsx)), [`reportes`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/reportes/page.tsx), [`liceos`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/liceos/page.tsx), `equipo`, [`evidencias`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/evidencias/page.tsx) y `visitas/nueva`, junto a gráficos ECharts en [`grafico-impacto.tsx`](../../src/components/habitudes/grafico-impacto.tsx) (`Barras | Tendencia` + ranking por liceo) y `graficos-director.tsx` (cobertura de liceos y visitas por profesor).
 
 ## CRUD completo de Personal y unificación en Configuración (2 dic 2026)
 
-- [x] **Personal, Mi perfil y Apariencia dentro de Configuración:** nuevas rutas [`/configuracion/personal`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/personal/page.tsx), [`/configuracion/personal/[id]`](../../src/app/%5Blocale%5D/%28portal%5D/configuracion/personal/%5Bid%5D/page.tsx), [`/configuracion/perfil`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/perfil/page.tsx) y [`/configuracion/apariencia`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/apariencia/page.tsx) bajo [`LayoutConfiguracion`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/layout.tsx), conservando siempre visible `BarraAjustes` sin salirse de Configuración; `/administrativo/personal`, `/administrativo/personal/[id]` y `/perfil` redirigen limpiamente, y se actualizaron [`configuracion.ts`](../../src/lib/configuracion.ts), [`topbar.tsx`](../../src/components/layout/topbar.tsx), [`sidebar.tsx`](../../src/components/layout/sidebar.tsx), [`nav.ts`](../../src/lib/nav.ts), [`nav-modulos.ts`](../../src/lib/nav-modulos.ts) y [`asistente-global.ts`](../../src/server/ia/asistente-global.ts).
+- [x] **Personal, Mi perfil y Apariencia dentro de Configuración:** nuevas rutas `/configuracion/personal`, `/configuracion/personal/[id]`, [`/configuracion/perfil`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/perfil/page.tsx) y [`/configuracion/apariencia`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/apariencia/page.tsx) bajo [`LayoutConfiguracion`](../../src/app/%5Blocale%5D/%28portal%29/configuracion/layout.tsx), conservando siempre visible `BarraAjustes` sin salirse de Configuración; `/administrativo/personal`, `/administrativo/personal/[id]` y `/perfil` redirigen limpiamente, y se actualizaron [`configuracion.ts`](../../src/lib/configuracion.ts), [`topbar.tsx`](../../src/components/layout/topbar.tsx), [`sidebar.tsx`](../../src/components/layout/sidebar.tsx), [`nav.ts`](../../src/lib/nav.ts), [`nav-modulos.ts`](../../src/lib/nav-modulos.ts) y [`asistente-global.ts`](../../src/server/ia/asistente-global.ts).
 - [x] **CRUD completo de usuarios (Personal):** añadidas [`editarCuenta`](../../src/server/personal/acciones.ts) y [`eliminarCuenta`](../../src/server/personal/acciones.ts) sincronizadas con Supabase Auth (`actualizarIdentidad` y `eliminarIdentidad` en [`admin.ts`](../../src/lib/supabase/admin.ts)) y protegidas contra borrado con historial (`tiene_historial` → ofrece desactivación en un clic), junto a filtro por rol (`FiltroRolPersonal`), creación con idioma/descripción y menú completo por fila (`AccionesFilaPersonal`: editar en panel lateral, activar/desactivar, correo de recuperación, reinicio de clave temporal y eliminar).
 
 ## Consola ejecutiva «Consumo y Mediciones de IA» en `/configuracion/ia` (2 dic 2026)
@@ -425,13 +511,13 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
 ## Flujo completo de reclutamiento Habitudes → Primer filtro → Administración → Academia → Becado (2 dic 2026)
 
 - [x] Migración `0163_flujo_reclutamiento_habitudes.sql` aplicada en Supabase: trazabilidad en `estudiante` (`reclutado_por`, `liceo_id`, `filtro_habitudes_por`, `filtro_habitudes_en`, `validado_admin_por`, `validado_admin_en`, `academia_id`).
-- [x] **Etapa 1 (Profesor de Habitudes — reclutador y docente en el liceo):** nueva ruta [`/habitudes/reclutamiento`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/reclutamiento/page.tsx) (en el menú vía `expedientes.postular` y con acceso directo desde [`/habitudes/visitas/nueva`](../../src/components/habitudes/formulario-visita.tsx)) donde recolecta liceo asignado, grado/sección, datos personales, historia de vida, familia y situación económica/vivienda (`guardarReclutadoHabitudesAction` en `reclutamiento-acciones.ts`, creando en estado `reclutado` y notificando a `dir_habitudes`).
+- [x] **Etapa 1 (Profesor de Habitudes — reclutador y docente en el liceo):** nueva ruta `/habitudes/reclutamiento` (en el menú vía `expedientes.postular` y con acceso directo desde [`/habitudes/visitas/nueva`](../../src/components/habitudes/formulario-visita.tsx)) donde recolecta liceo asignado, grado/sección, datos personales, historia de vida, familia y situación económica/vivienda (`guardarReclutadoHabitudesAction` en `reclutamiento-acciones.ts`, creando en estado `reclutado` y notificando a `dir_habitudes`).
 - [x] **Primer filtro — pasa a Administración (8 dic 2026):** ya no lo decide el Director de Habitudes. `filtrarCandidatoHabitudesAction` exige `expedientes.escribir`; el aviso del reclutado nuevo va a `admin` con enlace al expediente; en el expediente, «Aprobar primer filtro → Postulado» y en Inicio el tipo `reclutado_por_filtrar`. Antes: **(Director de Habitudes):** en `/habitudes/reclutamiento`, el director (`habitudes.supervisar`) revisa fichas completas de reclutados y decide `reclutado → postulado` (o devolución con motivo vía `filtrarCandidatoHabitudesAction`), notificando a Administración.
 - [x] **Etapas 2 y 3 (Administración → Academia de Liderazgo → Becado activo con universidad y carrera):** [`FlujoPipelineBeca`](../../src/components/expedientes/detalle/flujo-pipeline-beca.tsx) en `/expedientes/[id]` guía la validación administrativa (`validarPostuladoAdminAction`, `postulado → academia_liderazgo`) y la activación tras aprobar la Academia (`activarDesdeAcademiaAction`, `academia_liderazgo → activo`) exigiendo elegir universidad, carrera, pénsum y matrícula; actualizado también el cierre de solicitudes `alta_expediente` para no activar sin carrera asignada.
 
 ## Colores semánticos en chips de estado de FilterBar (2 dic 2026)
 
-- [x] `FilterBar` ([`src/components/app/filter-bar.tsx`](../../src/components/app/filter-bar.tsx)) aplica los tokens semánticos oficiales (`CLASES_TOKEN`, `tokenDeEstado`, `esEstadoConocido` de [`src/lib/status-map.ts`](../../src/lib/status-map.ts)) y punto indicador por estado a todos los chips de filtro con estado conocido (y `status: "prueba_academica"` en [`src/app/[locale]/(portal)/expedientes/page.tsx`](../../src/app/[locale]/(portal)/expedientes/page.tsx)).
+- [x] `FilterBar` ([`src/components/app/filter-bar.tsx`](../../src/components/app/filter-bar.tsx)) aplica los tokens semánticos oficiales (`CLASES_TOKEN`, `tokenDeEstado`, `esEstadoConocido` de [`src/lib/status-map.ts`](../../src/lib/status-map.ts)) y punto indicador por estado a todos los chips de filtro con estado conocido (y `status: "prueba_academica"` en `src/app/[locale]/(portal)/expedientes/page.tsx`).
 
 ## Expediente académico en 3 desplegables y Reglamento UCATECI 2025 (2 dic 2026)
 
@@ -634,17 +720,9 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
 - [x] **Quitar récord** y promedio de secundaria en la lista de expedientes (con el mínimo `becas.promedio_liceo_minimo`). El candidato de Habitudes no tiene pantalla propia: es una solicitud de alta que luego es expediente.
 - Es **aparte del índice universitario**: no escribe en `historial_calificacion` ni `resultado_materia`, no toca `indice_estudiante()` ni la beca. La parte universitaria de «explicar cómo se calcula el índice» sigue abierta.
 
-## Resumen de lo abierto (cierre del 25 nov 2026)
+## Historial (cierre del 25 nov 2026)
 
-Detalle de cada punto más abajo. Esto es lo que queda al terminar la sesión.
-
-**Necesita información o una decisión de Dirección**
-- [ ] **Explicar cómo se calcula el índice en cada universidad.** Hasta entonces el semáforo de beca usa el mínimo global y el «índice promedio» del tablero ejecutivo es solo orientativo.
-- [ ] **Récord del liceo:** cuáles son las **cuatro materias principales** y qué otros factores pesan para recomendar carrera. El mínimo (89) ya es configurable. **Ya resuelto (26 nov 2026):** el promedio general (todas las notas) y el por año se calculan y se guardan en el expediente, con las fotos (ver el bloque de abajo). Falta el campo del promedio en el candidato y la validación contra el mínimo. Ver [`por-entregar.md`](por-entregar.md).
-- [ ] **Embudo de talento de Habitudes** (candidato → evaluado → visto bueno del director → aprobación de beca → expediente activo): sin decidir.
-- [ ] **Prorrateo del transporte** por estudiante (¿por días de asistencia o cuota fija por cuatrimestre?) solo entre quienes usan la guagua (Rincón, Jima, Ranchito, Saba Rey y Rancho Viejo).
-- [ ] **Qué cuentas agregar al catálogo contable** para no perder: depreciación, donaciones en especie, sobrante de arqueo y pérdida cambiaria. (Con `0121` y `0123` ya quedaron cubiertos proveedores `2.1.1`, retenciones de nómina `2.3.1`–`2.3.5`, retenciones a terceros `2.3.6` ITBIS / `2.3.7` ISR e inventario `1.1.2.1`–`1.1.2.2`.)
-- [ ] **Chofer:** ya no tiene Torre de control; si necesita ver tareas asignadas, decidir dónde (su panel o la campana). Combustible y odómetro: sin construir.
+El resumen vigente está al principio del archivo («Resumen de lo abierto (13 dic 2026)»); lo de abajo es historial.
 
 **Técnico, sin necesidad de decisión**
 - [x] **Módulo de Solicitudes (Etapa 1), catálogos en Parámetros y Propósito en Proveedores (28 nov 2026, migración `0144`):** añadido campo obligatorio `proposito` (`gasto` / `estudiantes`) junto a Correo en `FormularioProveedor`, guardado y validado en `contabilidad.proveedor` y visible en detalle/panel; creadas tablas `public.tipo_material` y `public.lugar_pasaje` (inicia vacía, monto en DOP) con CRUD completo (crear, listar, editar, activar/desactivar) en pestañas de `/configuracion/parametros` (`PanelParametros`); ampliada `public.solicitud` con tipos `MATERIALES`, `PASAJE` y `OTRO`, moneda y columnas específicas; creado `FormularioSolicitudDinamica` (creación y edición) con doble validación frontend/backend (`guardarSolicitudDinamica`), carga opcional de cotización (PDF/imagen en bucket privado con descarga protegida) y vista de detalle actualizada en `/administrativo/solicitudes` y `/portal/estudiante/solicitudes`.
@@ -715,7 +793,7 @@ Detalle de cada punto más abajo. Esto es lo que queda al terminar la sesión.
   - **Panel Docente (`src/app/[locale]/(portal)/portal/profesor/page.tsx`, `src/lib/nav.ts`):** botones directos «Asignar tarea (360)» y «Materias asignadas» (`/portal/profesor/materias`) en cabecera y `MENU_DOCENTE`; `src/app/[locale]/(portal)/layout.tsx` oculta `habitudes` del menú si el docente no tiene asignación activa en `habitudes_liceo_profesor`.
   - **Portal Estudiante (`src/app/[locale]/(portal)/layout.tsx`, `topbar.tsx`, `aula-virtual/page.tsx`):** aviso de prematrícula visible para `usuario.rol === "estudiante"` (incluyendo «Ver como») enlazando a `/portal/estudiante/global-360` y visible desde `sm:` en barra superior; Aula Virtual reorganizada en 2 columnas con «Tareas y Exámenes» primero arriba/izquierda y tarjetas + gráfico de entregas en barra lateral derecha (`aside`).
   - **Estabilidad SSR React 19 / Next.js 16:** reemplazado `<Button asChild>` sobre `<Link>`/`<a>` por `variantesBoton` en `portal/profesor/page.tsx`, componentes de estudiante/reuniones y la portada pública (`hero.tsx`, `navbar.tsx`, `seccion-patrocinadores.tsx`, `seccion-mapa.tsx`, `seccion-cierre.tsx`, `seccion-eventos.tsx`), eliminando `Slot failed to slot onto its children`.
-- [x] **Auditoría Integral de QA, Usabilidad y Coherencia Operativa (24-25 nov 2026):** documentos [`docs/estado/informe-qa-portal.md`](informe-qa-portal.md) y [`docs/estado/auditoria-coherencia-roles-modulos.md`](auditoria-coherencia-roles-modulos.md). Diagnóstico de sentido, lógica y cruce entre los 8 roles y los módulos.
+- [x] **Auditoría Integral de QA, Usabilidad y Coherencia Operativa (24-25 nov 2026):** documentos [`docs/estado/informe-qa-portal.md`](../historico/estado/informe-qa-portal.md) y [`docs/estado/auditoria-coherencia-roles-modulos.md`](auditoria-coherencia-roles-modulos.md). Diagnóstico de sentido, lógica y cruce entre los 8 roles y los módulos.
       - [x] **P0 aplicado (24-25 nov 2026):** formulario de compra fuera del portal del estudiante (y `crearCompra` lo rechaza en el servidor), icono `GraduationCap` en su menú, «Materias» del docente apunta a `/portal/profesor/materias`, bandeja de entregas de profesor en una sola cola, semáforo de beca en el inicio del estudiante y acceso directo a Comida.
       - [ ] **P0 y P1 identificados en la revisión de coherencia de roles:**
         - **Chofer sin combustible:** conceder `rendicion.enviar` en RBAC y reemplazar «Torre de Control» por «Rendición de Gastos / Combustible» en su menú.
@@ -814,7 +892,7 @@ Detalle de cada punto más abajo. Esto es lo que queda al terminar la sesión.
       - **Gráficos y calendario interactivo (`src/server/profesor/consultas.ts`, `dashboard-inicio-docente.tsx`):** gráfico de barras comparando inscritos frente a notas finales cerradas por clase (`BarChart`), gráfico de anillo de entregas por revisar vs calificadas (`PieChart`) y calendario mensual interactivo (`agendaDocente` con reuniones, vencimientos de tareas y eventos).
 
 - [x] **Videollamadas embebidas en Reuniones, banner de llamadas activas y buzón Moodle ampliado (19 nov 2026):**
-      - **Salas de videollamada integradas en la web (`src/lib/reuniones-sala.ts`, `src/components/reuniones/sala-llamada-embebida.tsx`, `hub-reuniones.tsx`, `reuniones/page.tsx`):** al agendar reuniones `virtual` o `hibrida` sin enlace manual se genera automáticamente una sala de Jitsi Meet (`https://meet.jit.si/GlobalEffectNexus-...`); nueva acción `cambiarEstadoLlamadaAction` (`src/server/reuniones/acciones.ts`) para iniciar (`en_curso`, con notificación a convocados) o finalizar (`realizada`) la llamada, y visor embebido en `/reuniones` con deep-link `?sala=<id>`, pantalla expandible y respaldo en pestaña externa para enlaces de Google Meet/Zoom.
+      - **Salas de videollamada integradas en la web (`src/lib/reuniones-sala.ts`, `src/components/reuniones/sala-llamada-embebida.tsx`, `hub-reuniones.tsx`, `reuniones/page.tsx`):** al agendar reuniones `virtual` o `hibrida` sin enlace manual se genera automáticamente una sala de Jitsi Meet (en `meet.jit.si`, con prefijo propio); nueva acción `cambiarEstadoLlamadaAction` (`src/server/reuniones/acciones.ts`) para iniciar (`en_curso`, con notificación a convocados) o finalizar (`realizada`) la llamada, y visor embebido en `/reuniones` con deep-link `?sala=<id>`, pantalla expandible y respaldo en pestaña externa para enlaces de Google Meet/Zoom.
       - **Banner «Llamadas activas ahora» (`src/server/reuniones/consultas.ts`, `src/components/reuniones/banner-llamadas-activas.tsx`, `portal/estudiante/page.tsx`, `portal/profesor/page.tsx`):** `reunionesActivasParaUsuario` muestra en el inicio de estudiantes y docentes las reuniones en curso en las que participan, con entrada en 1 clic a la sala en vivo.
       - **Buzón de entregas Moodle ampliado (`src/components/estudiante/boton-buzon-moodle.tsx`, `buzon-tarea-moodle.tsx`):** ampliación del modal a `w-[95vw] sm:max-w-4xl max-h-[92vh]` y ajuste `flex-wrap`/`break-words` para evitar cortes en títulos, badges y nombres de archivo.
       - **Documentación del Portal del Estudiante (`docs/referencia/portal-estudiante.md`):** referencia completa de arquitectura, rutas, capa servidor, componentes y reglas académicas del área estudiantil.
@@ -1089,9 +1167,9 @@ Detalle de cada punto más abajo. Esto es lo que queda al terminar la sesión.
       - **Movimiento:** tokens y keyframes en `globals.css`, primitivos y armazón animados, `template.tsx` de entrada; todo neutralizado con `prefers-reduced-motion`.
 - [ ] **Probar con sesión en pantalla:** ver como (cada rol), torre de control, flujo completo de caja chica (gasto → arqueo → aprobación → reposición) contra la base.
 - [x] **Geolocalización en Habitudes, Wake Lock en Transporte y CxP para Compras (8 nov 2026, migración `0072`):**
-      - **Transporte y Cabina del Chofer:** Implementación de *Screen Wake Lock API* en [`panel-chofer.tsx`](src/components/transporte/panel-chofer.tsx) para mantener encendida la pantalla del smartphone del chofer durante los viajes en curso sin suspensión automática ni toques manuales en el soporte del vehículo.
-      - **Habitudes y Liceos de La Vega:** Migración `0072` agrega columnas `latitud` y `longitud` a `habitudes_visita_evidencia`. Se incorporó el botón "Detectar más cercano" en [`registro-visita-liceo.tsx`](src/components/habitudes/registro-visita-liceo.tsx) con cálculo de distancia geodésica (`distanciaMetros`), auto-selección del liceo más próximo y almacenamiento de las coordenadas exactas de la visita.
-      - **Contabilidad y Compras:** Actualización de `contabilidad.crear_cxp_desde_solicitud` en la base de datos y en [`src/server/solicitudes/acciones.ts`](src/server/solicitudes/acciones.ts) para generar automáticamente la Cuenta por Pagar (`CxP`) al aprobar una solicitud de compra con cotización.
+      - **Transporte y Cabina del Chofer:** Implementación de *Screen Wake Lock API* en [`panel-chofer.tsx`](../../src/components/transporte/panel-chofer.tsx) para mantener encendida la pantalla del smartphone del chofer durante los viajes en curso sin suspensión automática ni toques manuales en el soporte del vehículo.
+      - **Habitudes y Liceos de La Vega:** Migración `0072` agrega columnas `latitud` y `longitud` a `habitudes_visita_evidencia`. Se incorporó el botón "Detectar más cercano" en `registro-visita-liceo.tsx` con cálculo de distancia geodésica (`distanciaMetros`), auto-selección del liceo más próximo y almacenamiento de las coordenadas exactas de la visita.
+      - **Contabilidad y Compras:** Actualización de `contabilidad.crear_cxp_desde_solicitud` en la base de datos y en [`src/server/solicitudes/acciones.ts`](../../src/server/solicitudes/acciones.ts) para generar automáticamente la Cuenta por Pagar (`CxP`) al aprobar una solicitud de compra con cotización.
       - **Calidad:** 5,028 claves i18n simétricas (`npm run i18n:check`), 0 colores fuera de marca (`npm run audit:ui`), `npm run lint` y `npm run build` en verde al 100% (194/194 rutas).
 - [x] **Contabilidad, Torre de Control, Agendas y ERP — Cierres de Auditoría (8 nov 2026, migración `0071`):**
       - **Contabilidad:**
@@ -1106,7 +1184,7 @@ Detalle de cada punto más abajo. Esto es lo que queda al terminar la sesión.
         - Verificación integral de flujos de asignación, avance de tareas, comentarios y vista de equipo en la Torre de Control (`torre-control` y `torre-control/equipo`).
       - **Calidad:** 5,026 claves i18n simétricas (`npm run i18n:check`), 0 alertas de colores/degradados (`npm run audit:ui`), `npm run lint` y `npm run build` en verde al 100% (194/194 rutas).
 - [ ] **Landing:** fotos reales de la Fundación en el hero. (Claves sin uso `work_*_tag`, `work_training_*`, `access_*_f1–f3` ya depuradas y botón de transporte añadido junto a comida en navbar).
-- [ ] **Costo Integral por Becado (TCO Educativo):** Plan diseñado en [`docs/estado/plan-costo-por-estudiante.md`](docs/estado/plan-costo-por-estudiante.md) para vincular en el expediente los 4 pilares de costo (pagos de universidad, materiales de inventario, transporte prorrateado y rendiciones/gastos directos) y calcular el costo promedio por carrera/egresado.
+- [ ] **Costo Integral por Becado (TCO Educativo):** Plan diseñado en [`docs/estado/plan-costo-por-estudiante.md`](plan-costo-por-estudiante.md) para vincular en el expediente los 4 pilares de costo (pagos de universidad, materiales de inventario, transporte prorrateado y rendiciones/gastos directos) y calcular el costo promedio por carrera/egresado.
 - [ ] **Documentar** los nuevos tokens de movimiento en `docs/09-sistema-visual.md` §2.8 y `.claude/rules/design-system.md`.
 
 - [x] **Flujo de Fondos, Diagnóstico de Liquidez y Cuadre de Caja en Portal Contabilidad (31 oct 2026):**
@@ -1152,8 +1230,8 @@ Detalle de cada punto más abajo. Esto es lo que queda al terminar la sesión.
       streaming (`/api/ia/chat`), herramientas con aprobación y deshacer,
       conocimiento por agente, «Mi día» de Contabilidad y apariencia
       (tema claro/oscuro y barra lateral negra, en Mi perfil). Detalle y lo que
-      falta en [`plan-elly-ai.md`](plan-elly-ai.md); revisión del trabajo
-      del otro agente en [`revision-portales-y-contabilidad.md`](revision-portales-y-contabilidad.md).
+      falta en [`plan-elly-ai.md`](plan-elly-ai.md). La revisión del trabajo del otro agente
+      (24 oct) se retiró el 13 dic 2026; lo que sigue abierto de ella está en los puntos de abajo.
 - [x] **Actividad del equipo, visibilidad por rol y modo oscuro (25 oct 2026).**
       `/configuracion/actividad` (quién hizo qué y a qué hora, con 4 gráficas,
       «quién está activo», línea de tiempo unificada de las 4 fuentes de rastro y
@@ -1166,7 +1244,9 @@ Detalle de cada punto más abajo. Esto es lo que queda al terminar la sesión.
       del panel de comprobantes).
 - [ ] **Rastro que sigue faltando** (revisión del 25 oct): el chat interno, la
       validación de comprobantes recibidos y la orden de compra no dejan rastro
-      propio ni exigen permiso (ver `revision-portales-y-contabilidad.md`).
+      propio ni exigen permiso. La validación de comprobantes ya exige
+      `contabilidad.registrar` (verificado el 13 dic 2026 en `recibidos-acciones.ts`); el chat interno
+      (`src/server/chat/`) sigue con solo `requerirUsuario()`.
 - [ ] **Probar en pantalla, con sesión:** visibilidad (ocultar y bloquear un
       módulo para un rol y entrar con esa cuenta), actividad, «Mi día» y el
       asistente.
@@ -1185,7 +1265,15 @@ Detalle de cada punto más abajo. Esto es lo que queda al terminar la sesión.
 - [ ] **Modo oscuro**: revisar pantalla por pantalla; hay `bg-white`,
       `bg-slate-*` y colores fijos que no se adaptan.
 - [ ] **Corregir lo crítico de la revisión del otro agente** (chat sin control de
-      acceso, comprobantes sin permiso): ver `revision-portales-y-contabilidad.md`.
+      acceso, comprobantes sin permiso). Estado al 13 dic 2026: **comprobantes, corregido**
+      (`requerirPermiso("contabilidad.registrar")`). **Chat, abierto:** `mensajesDeCanal` y `detalleCanal`
+      (`src/server/chat/consultas.ts`) no comprueban que quien lee sea participante, `enviarMensajeChat`
+      escribe en cualquier canal e inscribe al remitente, y `reportarGastoDesdeChat` no exige
+      `rendicion.enviar`. Arreglo propuesto: un `requerirParticipante(canalId, usuarioId)` en toda lectura y
+      escritura. Hoy no hay pantalla de chat interno (no existe la ruta `/chat`), así que no está expuesto
+      en la interfaz, pero las acciones de servidor sí son invocables. También quedan de esa revisión: archivos
+      del comprobante sin validar tipo, tamaño ni origen (`archivoUrl` libre) y la tasa de depreciación de la
+      categoría 3 (20 % en la `0053`; la norma da 15 %, validar con el contador).
       `next build` hoy falla solo por sus errores de tipos en
       `portal/colaborador/page.tsx` y `panel-revision-comprobante.tsx`.
 - [x] **Portales por Rol como Software Completo — Fases 1 y 2 (24 oct 2026):**
@@ -1348,8 +1436,8 @@ Detalle de cada punto más abajo. Esto es lo que queda al terminar la sesión.
       `docs/estado/inventario-vs-fases.md` cuenta sobre una base distinta y
       ninguno llega a la `0047`. Se restó lo que quitó la `0047` sin recontar.
 - [x] **Documentación de Entregables de Grado (UCATECI Entregas 1 a 6):** Actualización
-      maestra de [`docs/entregables/contexto-general.md`](../entregables/contexto-general.md) y
-      [`docs/06-plan-de-entregas.md`](../06-plan-de-entregas.md) para cubrir los 30 módulos funcionales,
+      maestra de [`docs/entregables/contexto-general.md`](../historico/borrador-tesis-nov-2026.md) y
+      [`docs/tesis/`](../tesis/README.md) (antes `06-plan-de-entregas.md`) para cubrir los 30 módulos funcionales,
       los 6 portales de rol, el subsistema contable formal homologado a DGII (NCF B01/B02/B14/B15/E31,
       Formatos 606/607, arqueos de caja con desglose de denominaciones y alerta de fraude $\ge$ RD$200),
       el inventario físico de activos con códigos QR imprimibles y escaneo móvil, la Torre de Control
@@ -1819,7 +1907,7 @@ Detalle de cada punto más abajo. Esto es lo que queda al terminar la sesión.
       se pudo probar es en el navegador con sesión real**: sigue sin haber
       proyecto de Supabase, así que no se puede entrar (ver más abajo).
 
-- [x] **[`docs/estado/inventario-vs-fases.md`](inventario-vs-fases.md)**: los dos documentos
+- [x] **[`docs/estado/inventario-vs-fases.md`](../historico/estado/inventario-vs-fases.md)**: los dos documentos
       que describen el sitio módulo a módulo —«Módulos por portal» (8 de agosto,
       que ya estaba en el repo como `docs/referencia/modulos-por-portal.md`) e «Inventario de
       módulos y submódulos» (31 de julio, que **no estaba en ninguna parte**)—
@@ -2424,10 +2512,12 @@ Detalle de cada punto más abajo. Esto es lo que queda al terminar la sesión.
       notas por período, importaciones OCR, servicio mensual, reunión mensual,
       sanciones). La 4 espera el pénsum, el récord de notas y el listado de
       notas de la universidad.
-- [ ] Documentación maestra: regenerar `04-modelo-de-datos/diccionario-de-datos.md`,
-      el ERD y `esquema.dbml` desde la base (85 tablas; el diccionario llega a
-      la `0019`). Lo que debe entregarse para cerrar el expediente está en
-      `docs/estado/entregables-expediente.md`.
+- [~] Documentación maestra (13 dic 2026): el diccionario se regeneró como
+      [`docs/tesis/anexo-diccionario-de-datos.md`](../tesis/anexo-diccionario-de-datos.md) (125 tablas);
+      el `diccionario-de-datos.md` viejo y `docs/06-plan-de-entregas.md` se borraron, y lo de
+      `entregables-expediente.md` se fusionó en [`por-entregar.md`](por-entregar.md). **Sigue abierto:**
+      regenerar `esquema.dbml` y los `.drawio` de `docs/04-modelo-de-datos/`, que aún dibujan tablas
+      retiradas en la `0030`.
 
 - [x] IA: base de conocimiento editable por `admin` (permiso nuevo
       `ia.conocimiento`, migración `0091`, solo agente de estudiantes) y capas

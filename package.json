@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "i18n:check": "node scripts/auditar-i18n.mjs",
     "docs:check": "node scripts/comprobar-enlaces.mjs",
+    "tesis:word": "bash scripts/tesis-a-word.sh",
     "audit:ui": "node scripts/auditar-ui.mjs",
     "audit:seguridad": "tsx scripts/probar-seguridad.ts",
     "db:migrate": "node scripts/migrate.mjs",

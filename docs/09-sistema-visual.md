@@ -296,8 +296,8 @@ Una sola librería por tipo, siempre a través de su envoltorio y con tokens (si
 
 | Qué | Envoltorio | Detalle |
 |---|---|---|
-| Gráficos (barras, línea/área, anillo, medidor) | `src/components/ui/grafico/` sobre Recharts | `docs/estado/estandar-graficos.md` |
+| Gráficos (barras, línea/área, anillo, medidor) | `src/components/ui/grafico/` sobre ECharts | `docs/estado/estandar-graficos.md` |
 | Calendarios (mes/semana/día/lista) | `src/components/ui/calendario-base.tsx` sobre FullCalendar | `docs/estado/estandar-calendario.md` |
 | Gantt y líneas de tiempo | `src/components/ui/gantt-base.tsx` sobre SVAR Gantt | `docs/estado/estandar-gantt.md` |
 
-Prohibido importar `recharts`, `@fullcalendar/*` o `@svar-ui/*` fuera de esos envoltorios.
+Prohibido importar `echarts`, `@fullcalendar/*` o `@svar-ui/*` fuera de esos envoltorios.

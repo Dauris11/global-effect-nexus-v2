@@ -43,6 +43,46 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
   - [ ] Revisar el texto del correo que recibe el estudiante (está en `crearCuentaEInvitar`, `src/server/expedientes/acciones.ts`).
 - [ ] **OpenAI sin saldo**: recargarlo o quitarlo de `IA_PROVEEDOR` (hoy la lectura de documentos pasa a Gemini).
 
+## Para cerrar el expediente académico
+
+Antes vivía aparte en `entregables-expediente.md` (fusionado aquí el 13 dic 2026). Son las entradas de las fases
+de [`plan-expediente-academico.md`](plan-expediente-academico.md) que todavía esperan algo de ti. Lo que ya cubre la
+sección «Documentos que hay que conseguir» (reglamento, escala, régimen, pénsum, listados de notas, récord del
+liceo) no se repite. Los archivos con datos personales se dejan **fuera del repositorio** y se pasa la ruta.
+
+### Reglas que decides tú (sin ellas el sistema usa valores por defecto configurables)
+
+- [ ] **Promedio de la Academia de Liderazgo:** ¿media simple o ponderada por créditos?, ¿cuenta una materia repetida? Hace falta un récord real (con el nombre tachado) para definir cómo se lee.
+- [ ] **Qué cuenta como sanción** y su escala (amonestación, suspensión de beca, baja): cuántas materias reprobadas, inasistencias a reuniones o servicios incumplidos, y en qué plazo.
+- [ ] **Quién decide la sanción:** ¿la aplica el sistema o la propone y la aprueba Administración o Dirección? Ver [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md).
+- [ ] **Servicio mensual:** cuántas horas o qué tipo de servicio cuenta, plazo para subir la foto cada mes y si se puede reenviar cuando se rechaza.
+- [ ] **Reunión mensual:** quién pasa lista (Administración o el propio estudiante con un código) y si hay inasistencia justificada y quién la valida.
+- [ ] **Quién edita en cada etapa:** ¿el profesor de Habitudes edita el expediente hasta que el estudiante entra a la Academia y después solo lee? ¿Qué cambia para `dir_habitudes`?
+
+### Decisiones por confirmar
+
+- [ ] **Universidades del programa:** confirmar que son UCATECI, UNPHU, UTESA y UASD.
+- [x] **Descartados:** pasan a «retirado» con motivo y fecha (decidido el 22 nov 2026, ver abajo).
+- [x] **Correos automáticos:** solo la carta mensual del estudiante con patrocinador (decidido el 22 nov 2026).
+
+### Datos reales para cargar y probar
+
+- [ ] Listado de estudiantes actuales con **universidad, carrera y matrícula** (Excel o CSV) para vincularlos al catálogo.
+- [ ] Una **foto de ejemplo de servicio mensual** y una **lista de reunión** real, para ver el formato.
+- [ ] Un **correo de ejemplo** de los que se envían hoy a patrocinadores.
+
+### Cartas a patrocinadores (fase 7a)
+
+El sistema ya recibe cartas por webhook (`/api/correo/resend` con Resend, o la puerta genérica `/api/correo/entrante`). La
+configuración paso a paso está en [`correo-y-acceso-resend.md` §10](../referencia/correo-y-acceso-resend.md).
+
+- [ ] **Qué buzón recibe las cartas** (recepción de Resend en un subdominio, n8n con Gmail/IMAP o reenvío de Google Workspace).
+- [ ] Que cada estudiante tenga en su expediente el **correo desde el que escribirá**: es lo que identifica al remitente.
+- [ ] Idioma de cada patrocinador (por defecto inglés), en `/patrocinadores`.
+- [ ] ¿«Antes del 20» incluye el 20? (hoy sí, hasta las 23:59 hora RD). ¿Una carta tardía cuenta como no cumplida? (hoy sí).
+- [ ] ¿Reenvío automático de las cartas limpias o aprobación de Administración? (hoy aprobación).
+- [ ] ¿El patrocinador recibe solo la traducción o también el original? (hoy solo la traducción). ¿Qué hacer con fotos y adjuntos? (hoy se retiene la carta).
+
 ## Ya decidido (22 nov 2026)
 
 - Cuando un estudiante cae en riesgo académico se **avisa al administrativo**.

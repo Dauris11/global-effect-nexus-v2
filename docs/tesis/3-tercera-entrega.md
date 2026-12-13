@@ -5,7 +5,7 @@
 Universidad Católica Tecnológica del Cibao (UCATECI) · ISC 109 Proyecto Integrador de Conocimientos
 
 **Fuentes en el repositorio:** `docs/entregables/guia-entregas.pdf` (guía oficial de la materia),
-`docs/entregables/contexto-general.md` (objetivo general de la segunda entrega), `CLAUDE.md`,
+`docs/historico/borrador-tesis-nov-2026.md` (objetivo general de la segunda entrega), `CLAUDE.md`,
 `docs/02-arquitectura-tecnica.md`, `docs/estado/bitacora-tesis.md`, `docs/estado/servicios-externos.md`,
 `src/lib/auth.ts`, `src/lib/rbac.ts`, `src/lib/segundo-paso.ts`, `src/lib/db.ts`, `src/lib/auditoria.ts`,
 `src/lib/frecuencia.ts`, `src/lib/ia.ts`, `src/lib/modelo-ia.ts`, `src/lib/ia-seguridad.ts`, `src/lib/solicitudes.ts`,

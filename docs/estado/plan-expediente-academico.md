@@ -27,7 +27,7 @@ la siguiente.
 | 4 | Importaciones. **Gradua (UCATECI): hecha** — carga inicial que reconstruye al estudiante y alimenta el formato nativo. **Pénsum en PDF** y **listado de notas del cuatrimestre**: pendientes (necesitan una muestra del listado). Récord de la academia: pendiente | Listado de notas del cuatrimestre | Parcial |
 | 5 | Servicio mensual: foto del estudiante → aprobación de administración → cumplió / no cumplió por mes en el expediente (extiende `registro_servicio`) | — | Pendiente |
 | 6 | Reunión mensual: lista de activos, asistencia, PDF exportable, conteo de inasistencias (extiende `reunion`) | — | Pendiente |
-| 7a | Carta mensual al patrocinador: buzón → Elly AI (revisa y traduce) → patrocinador; cumplimiento derivado en la planilla | Elegir el buzón y conectarlo (ver `entregables-expediente.md`) | **Hecha** (migración `0092`) |
+| 7a | Carta mensual al patrocinador: buzón → Elly AI (revisa y traduce) → patrocinador; cumplimiento derivado en la planilla | Elegir el buzón y conectarlo (ver `por-entregar.md`) | **Hecha** (migración `0092`) |
 | 7b | Sanciones: umbrales configurables sobre las fases 3, 5 y 6 | Reglas de sanción | Pendiente |
 
 ## Decisiones tomadas

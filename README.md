@@ -4,7 +4,7 @@
 
 **ERP institucional** de la **Fundación Global Effect** (La Vega, República Dominicana): sistema de gestión (académico, expedientes, patrocinio, operaciones, finanzas, solicitudes y aprobaciones) con **portal del estudiante integrado**. Proyecto final de grado — UCATECI.
 
-> **Cambio de alcance (octubre 2026):** la Fundación eliminó el departamento de Psicología. Su portal, sus citas y sus notas se retiraron (migración `0030_fin_de_psicologia.sql`); el expediente del estudiante pasa a manos de administración, y el módulo **Solicitudes y aprobaciones** (migración `0031`) ocupa el lugar de la cita de psicología.
+> **Historia del alcance:** en octubre de 2026 la Fundación retiró el departamento de Psicología (migración `0030`; el expediente pasó a administración y **Solicitudes y aprobaciones**, migración `0031`, ocupó el lugar de la cita) y los cursos técnicos (migración `0047`; solo quedan becados y Global Effect 360). Ninguno de los dos existe hoy.
 
 ## Dónde ver el avance (para quien se une al proyecto)
 
@@ -13,19 +13,20 @@
 | **Qué falta y qué se cerró** (la lista viva) | [`docs/estado/pendientes.md`](docs/estado/pendientes.md) |
 | **Por qué se decidió cada cosa** (bitácora de la tesis) | [`docs/estado/bitacora-tesis.md`](docs/estado/bitacora-tesis.md) |
 | Estado real de cada pantalla | [`docs/estado/progreso.md`](docs/estado/progreso.md) |
-| Plan del expediente académico por fases y **lo que falta entregar para cerrarlo** | [`docs/estado/plan-expediente-academico.md`](docs/estado/plan-expediente-academico.md) · [`entregables-expediente.md`](docs/estado/entregables-expediente.md) |
-| Toda la documentación (visión, módulos, datos, plan, guía de desarrollo) | [`docs/README.md`](docs/README.md) |
+| Plan del expediente académico por fases | [`docs/estado/plan-expediente-academico.md`](docs/estado/plan-expediente-academico.md) |
+| **Lo que tiene que entregar o decidir la Fundación** | [`docs/estado/por-entregar.md`](docs/estado/por-entregar.md) |
+| Toda la documentación (tesis, módulos, datos, guía de desarrollo) | [`docs/README.md`](docs/README.md) |
 | Reglas para los agentes de IA que programan (Claude Code, Antigravity) | [`CLAUDE.md`](CLAUDE.md) · [`AGENTS.md`](AGENTS.md) |
 
-> **Estado (2026-11-19):** base de datos en Supabase (**85 tablas** en `public`, 93 migraciones, RBAC, pgvector) y app en **Next.js 16 + React 19 + Tailwind 4** con **Supabase Auth + RBAC** de ocho roles (`super_admin`, `admin`, `docente`, `estudiante`, `contabilidad`, `habitudes`, `dir_habitudes`, `chofer`), i18n `es/en` y capa `server/` por dominio.
+> **Estado (2026-12-13):** base de datos en Supabase (**125 tablas** en `public` más el esquema `contabilidad`; **206 migraciones**, la última `0201`) y app en **Next.js 16 + React 19 + Tailwind 4** con **Supabase Auth + RBAC** de nueve roles (`owner`, `developer`, `admin`, `docente`, `estudiante`, `contabilidad`, `habitudes`, `dir_habitudes`, `chofer`), verificación en dos pasos para owner, developer y contabilidad, i18n `es/en` y capa `server/` por dominio. `/inicio` es la entrada de todos los roles.
 >
-> **Hecho:** landing pública y login por portal; portales de estudiante, docente, administrativo y contabilidad; Académico y Global Effect 360 (aula virtual); Expedientes con OCR y **historial de etapas**; Contabilidad dominicana (ASFL); Solicitudes y aprobaciones; Patrocinadores; Servicios mensuales; **Transporte** con mapa en vivo, GPS del chofer y recorrido real; Habitudes; Inventario con QR; y **Elly AI**.
+> **Hecho:** landing pública y login; inicio único por persona (`/inicio`); Académico y Global Effect 360 (aula virtual); Expedientes con OCR y **historial de etapas**; reclutamiento de Habitudes hasta becado activo; Contabilidad dominicana (ASFL) con nómina, caja y conciliación; costo por estudiante; Solicitudes y aprobaciones; Patrocinadores; Servicios mensuales; **Transporte** con mapa en vivo, GPS del chofer y recorrido real; Inventario con QR; Reportes con tablas exportables; y **Elly AI**.
 >
-> **Elly AI** (asistente por rol) funciona con **Gemini**, **Groq** u **OpenAI** (se elige con una variable) y tiene capas de seguridad (alcance solo de la Fundación, rechazo de código/JSON/órdenes, datos como no confiables). La base de conocimiento la edita administración. **Cartas mensuales a patrocinadores:** el agente revisa y traduce lo que los becados escriben al buzón de la Fundación, y el cumplimiento del mes se deriva solo en la planilla de servicios; falta conectar un buzón real (ver `entregables-expediente.md`, sección E).
+> **Elly AI** (asistente por rol) funciona con **Groq**, **OpenAI** o **Gemini** (lista ordenada con respaldo en `IA_PROVEEDOR`), habla con voz de **ElevenLabs**, hace la entrevista de ingreso del reclutamiento y responde con el reglamento de cada universidad; tiene capas de seguridad (alcance solo de la Fundación, rechazo de código/JSON/órdenes, datos como no confiables). La base de conocimiento la edita administración. **Cartas mensuales a patrocinadores:** el agente revisa y traduce lo que los becados escriben al buzón de la Fundación, y el cumplimiento del mes se deriva solo en la planilla de servicios; lo que falta entregar está en [`docs/estado/por-entregar.md`](docs/estado/por-entregar.md).
 >
-> **Sistema visual:** norma en [`docs/09-sistema-visual.md`](docs/09-sistema-visual.md) (turquesa `#2096BA`, Inter; si una pantalla y el documento no coinciden, gana el documento).
+> **Sistema visual:** norma en [`docs/09-sistema-visual.md`](docs/09-sistema-visual.md) (turquesa `#2096BA`, Plus Jakarta Sans; si una pantalla y el documento no coinciden, gana el documento).
 >
-> Antes de dar algo por terminado: `npm run lint && npm run build && npm run i18n:check && npm run audit:ui`.
+> Antes de dar algo por terminado: `npm run lint && npm run build && npm run i18n:check && npm run audit:ui && npm run audit:seguridad`.
 
 ---
 
@@ -58,8 +59,8 @@ git --version
 ## Paso 1 — Clonar el repositorio
 
 ```bash
-git clone https://github.com/Dauris11/global-effect-nexus-v2.git
-cd global-effect-nexus-v2
+git clone <URL del repositorio>   # pídela a Dauris
+cd <carpeta del repositorio>
 ```
 
 El repositorio es **privado**. Si `git clone` pide credenciales, autenticarse antes:
@@ -124,9 +125,9 @@ npm run db:migrate      # dirá "Base de datos al día" si no falta ninguna migr
 Solo si se trabaja contra una base **nueva y vacía**:
 
 ```bash
-npm run db:migrate            # crea el esquema (db/migrations/0001..0019)
+npm run db:migrate            # crea el esquema (db/migrations/0001..0201)
 npm run db:seed               # roles, permisos, períodos y catálogos
-npm run db:seed:usuarios      # los seis usuarios de prueba de más abajo
+npm run db:seed:usuarios      # los usuarios de prueba de más abajo
 npm run db:seed:operaciones   # 3 proyectos, 10 tareas y 9 eventos de demostración
 npm run db:seed:portales      # expediente del estudiante de prueba y clase de 360 del docente
 ```
@@ -141,7 +142,7 @@ Los cuatro seeds son **idempotentes**: se pueden repetir sin duplicar nada.
 npm run dev
 ```
 
-Abrir **http://localhost:3000**. Redirige a `/es`. La app está en **español** (por defecto) e **inglés**: para ver la versión en inglés, cambiar el prefijo a `/en` (p. ej. http://localhost:3000/en/dashboard).
+Abrir **http://localhost:3000**. Redirige a `/es`. La app está en **español** (por defecto) e **inglés**: para ver la versión en inglés, cambiar el prefijo a `/en` (p. ej. http://localhost:3000/en/inicio). Todos los roles entran por `/inicio`.
 
 ---
 
@@ -151,15 +152,18 @@ El sistema es **solo por invitación**: nadie se registra por su cuenta. Un usua
 
 | Correo | Rol | Qué puede ver |
 |---|---|---|
-| `admin@globaleffect.org` | `super_admin` | Todo el sistema |
+| `admin@globaleffect.org` | `owner` | Todo el sistema y «Ver como» (dueños de la Fundación) |
 | `coordinacion@globaleffect.org` | `admin` | Operación general, expedientes de todos los estudiantes y bandeja de solicitudes |
 | `docente@globaleffect.org` | `docente` | Sus clases de Global Effect 360: tareas, entregas y nota final |
 | `estudiante@globaleffect.org` | `estudiante` | Portal estudiantil y sus trámites (solicitudes) |
-| `contabilidad@globaleffect.org` | `contabilidad` | Transacciones, balances y patrocinadores |
+| `contabilidad@globaleffect.org` | `contabilidad` | Contabilidad, caja, nómina y patrocinadores |
+| `habitudes@globaleffect.org` | `habitudes` | Reclutamiento y seguimiento de Habitudes |
+| `director.habitudes@globaleffect.org` | `dir_habitudes` | Supervisión de Habitudes |
+| `chofer@globaleffect.org` | `chofer` | Rutas y GPS del transporte |
 
 **Contraseña de todas:** `GlobalEffect2026!` (se puede cambiar con la variable `DEMO_PASSWORD` antes de correr el seed).
 
-Para probar los permisos en serio conviene entrar con **`coordinacion@`** y no con `admin@`: `super_admin` pasa todos los controles y esconde los errores de RBAC.
+Para probar los permisos en serio conviene entrar con **`coordinacion@`** y no con `admin@`: `owner` pasa todos los controles y esconde los errores de RBAC.
 
 > Son cuentas **de demostración para desarrollo**. Antes de desplegar a producción hay que eliminarlas o cambiarles la contraseña (tarea de S12 — Seguridad).
 
@@ -177,25 +181,25 @@ Para invitar a alguien más: agregarlo a la lista `USUARIOS` de [`scripts/seed-u
 | `notRegistered` al entrar | Las credenciales son correctas pero el correo no está invitado en la tabla `usuario`. Agregarlo al script de usuarios |
 | `ECONNREFUSED` o timeout de la BD | Revisar `DATABASE_URL` en `.env.local` y que la IP tenga acceso en Supabase |
 | Pantallas vacías con todo bien configurado | Faltan los datos de demostración: `npm run db:seed`, `npm run db:seed:operaciones` y `npm run db:seed:portales` |
-| "Todavía no tienes expediente enlazado" en `/portal/estudiante` | El usuario no tiene fila en `estudiante` con su `usuario_id`. Es el estado correcto; para la demo, `npm run db:seed:portales` |
+| "Todavía no tienes expediente enlazado" al entrar como estudiante | El usuario no tiene fila en `estudiante` con su `usuario_id`. Es el estado correcto; para la demo, `npm run db:seed:portales` |
 | El puerto 3000 está ocupado | `npm run dev -- -p 3001` |
 | Cambié `messages/*.json` y sale el nombre de la clave | Falta esa clave en uno de los dos idiomas. `es.json` y `en.json` deben tener exactamente las mismas |
 
-> Lista completa de dependencias y comandos de instalación en [`docs/referencia/dependencias.md`](docs/referencia/dependencias.md).
+> Las dependencias y sus versiones están en `package.json`; el stack explicado, en [`docs/02-arquitectura-tecnica.md`](docs/02-arquitectura-tecnica.md#4-stack-tecnológico).
 
 ---
 
 ## Cómo trabajar en el repo
 
-Dos personas sobre el mismo `main`, así que:
+Más de una persona empuja al mismo `main`, así que:
 
-- **Nunca push directo a `main`.** Rama por trabajo: `feat/<modulo>`, `fix/<algo>`, `docs/<tema>`.
-- Commits descriptivos **en español**. Pull Request hacia `main` para revisar.
-- Antes de subir, las dos comprobaciones que tienen que pasar:
+- Todo se commitea y se sube **directo a `main`**, sin ramas ni PR. Antes de empujar, `git pull --rebase origin main`.
+- Commits descriptivos **en español**.
+- La base de Supabase es compartida: una migración y el código que la usa se aplican (`npm run db:migrate`) y se suben juntos.
+- Antes de subir, las comprobaciones que tienen que pasar:
 
 ```bash
-npm run lint     # sin errores de lint
-npm run build    # compila y valida tipos
+npm run lint && npm run build && npm run i18n:check && npm run audit:ui && npm run audit:seguridad
 ```
 
 - **La norma visual es [`docs/09-sistema-visual.md`](docs/09-sistema-visual.md) y [`.claude/rules/design-system.md`](.claude/rules/design-system.md)**; si una pantalla y la norma no coinciden, gana la norma.
@@ -213,7 +217,7 @@ Global Effect/
 │  │  ├─ [locale]/                     # rutas por idioma (App Router)
 │  │  │  ├─ (auth)/                    # acceso: login general y callback de OAuth
 │  │  │  ├─ (portal)/                  # área autenticada: un layout con el armazón
-│  │  │  │  ├─ portal/<rol>/           # inicio de cada portal (estudiante, profesor, administrativo, contabilidad)
+│  │  │  │  ├─ inicio/                 # entrada única de todos los roles
 │  │  │  │  └─ <módulo>/               # académico, expedientes, solicitudes, calendario, contabilidad…
 │  │  │  ├─ comida/                    # inscripción pública al almuerzo
 │  │  │  └─ layout.tsx · page.tsx      # raíz por idioma y landing
@@ -229,7 +233,7 @@ Global Effect/
 ├─ messages/                           # es · en (mismas claves en los dos)
 ├─ scripts/                            # migrate · seed* · auditar-i18n · limpiar-iconos
 ├─ db/
-│  ├─ migrations/                      # 0001..0031 (.sql por dominio)
+│  ├─ migrations/                      # 0001..0201 (.sql por dominio)
 │  ├─ seed.sql
 │  └─ README.md                        # guía de despliegue de la BD
 ├─ docs/                               # TODA la documentación (ver docs/README.md)
@@ -261,14 +265,13 @@ Todo está en **[`docs/`](docs/)** — un archivo por tema. Empezar por [`docs/R
 
 | Tema | Documento |
 |---|---|
-| Visión y alcance | [docs/01-vision-y-alcance.md](docs/01-vision-y-alcance.md) |
-| Arquitectura técnica | [docs/02-arquitectura-tecnica.md](docs/02-arquitectura-tecnica.md) |
-| Módulos funcionales (27) | [docs/03-modulos-funcionales.md](docs/03-modulos-funcionales.md) |
-| Modelo de datos (ERD, DFD, diccionario) | [docs/04-modelo-de-datos/](docs/04-modelo-de-datos/) |
+| Visión y alcance | [docs/tesis/1-primera-entrega.md](docs/tesis/1-primera-entrega.md) |
+| **Arquitectura técnica y stack** | [docs/02-arquitectura-tecnica.md](docs/02-arquitectura-tecnica.md) |
+| Módulos funcionales (31) | [docs/03-modulos-funcionales.md](docs/03-modulos-funcionales.md) |
+| Modelo de datos y diccionario | [docs/tesis/4-cuarta-entrega.md](docs/tesis/4-cuarta-entrega.md) · [anexo del diccionario](docs/tesis/anexo-diccionario-de-datos.md) |
 | Plan de trabajo y sprints | [docs/05-plan-de-trabajo.md](docs/05-plan-de-trabajo.md) |
-| Plan de entregas de la tesis | [docs/06-plan-de-entregas.md](docs/06-plan-de-entregas.md) |
+| Entregas de la tesis | [docs/tesis/README.md](docs/tesis/README.md) |
 | **Guía de desarrollo (convenciones)** | [docs/07-guia-desarrollo.md](docs/07-guia-desarrollo.md) |
-| **Stack tecnológico (definitivo)** | [docs/08-stack-tecnologico.md](docs/08-stack-tecnologico.md) |
 | **Sistema visual (norma)** | [docs/09-sistema-visual.md](docs/09-sistema-visual.md) |
 | Estado: progreso, pendientes, plan | [docs/estado/](docs/estado/) |
 | Rediseño en curso | [docs/prompts/rediseno-app-web.md](docs/prompts/rediseno-app-web.md) |
@@ -283,7 +286,7 @@ El trabajo en curso es el **rediseño como app web** (estilo Airbnb, con la marc
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 + Radix UI · PostgreSQL 17 (Supabase, PostGIS, `pg` sin ORM) · **Supabase Auth** + RBAC propio · next-intl (es/en) · Zod · TanStack Query · Recharts · Leaflet · motion · Resend · Anthropic · pgvector (IA/RAG). Detalle completo en [docs/08-stack-tecnologico.md](docs/08-stack-tecnologico.md).
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 + Radix UI · PostgreSQL 17 (Supabase, `pg` sin ORM) · **Supabase Auth** + RBAC propio · next-intl (es/en) · ECharts · FullCalendar · SVAR Gantt · Leaflet · motion · Resend · Groq/OpenAI/Gemini (Elly AI) · ElevenLabs (voz). Detalle completo en [docs/02-arquitectura-tecnica.md](docs/02-arquitectura-tecnica.md#4-stack-tecnológico).
 
 ## Equipo
 

@@ -3,10 +3,10 @@
 Los dos documentos que describen el sitio módulo a módulo —**«Módulos por portal»**
 (8 de agosto) y **«Inventario de módulos y submódulos»** (31 de julio)— estaban
 sueltos: el primero ya vivía en el repo como
-[`docs/referencia/modulos-por-portal.md`](../referencia/modulos-por-portal.md), el segundo no estaba en ninguna
+[`docs/referencia/modulos-por-portal.md`](../../referencia/modulos-por-portal.md), el segundo no estaba en ninguna
 parte. Aquí quedan los dos refundidos en una sola lista, y cada línea cruzada
 contra las dos cosas que deciden si está hecho: el **sprint** que lo reclama en
-[`docs/estado/plan-etapas.md`](plan-etapas.md) / [`docs/05-plan-de-trabajo.md`](../05-plan-de-trabajo.md),
+[`docs/estado/plan-etapas.md`](plan-etapas.md) / [`docs/05-plan-de-trabajo.md`](../../05-plan-de-trabajo.md),
 y el **código que existe hoy** en `src/app/[locale]`.
 
 Lo que este documento añade y los otros dos no tenían: la columna de estado. Un
@@ -31,8 +31,8 @@ inventario que no dice qué está construido se lee como una promesa.
 > `/academico/clases-360` y `/academico/calificaciones` se retira. Las filas
 > de cursos técnicos quedan marcadas en §3, §4, §5 y §6.
 
-Fuente del estado: [`docs/estado/progreso.md`](progreso.md) (estado por módulo) y
-[`docs/estado/pendientes.md`](pendientes.md) (cola de tareas). Si hay discrepancia entre este
+Fuente del estado: [`docs/estado/progreso.md`](../../estado/progreso.md) (estado por módulo) y
+[`docs/estado/pendientes.md`](../../estado/pendientes.md) (cola de tareas). Si hay discrepancia entre este
 archivo y el código, manda el código:
 
 ```sh
@@ -250,7 +250,7 @@ De todo lo que piden los dos inventarios:
 | **Ninguna ruta del menú da 404** | 37 rutas declaradas en `nav.ts`, 37 con página (salen las tres de psicología, entran las dos de solicitudes) |
 
 Lo que queda no son pantallas, son **decisiones y una clave**, y están en
-[`docs/estado/pendientes.md`](pendientes.md):
+[`docs/estado/pendientes.md`](../../estado/pendientes.md):
 
 1. **La clave de Anthropic devuelve 401.** El chat y el lector de
    documentos están construidos y no pueden responder. Las pantallas lo
@@ -272,7 +272,7 @@ el panel de anuncios del inicio (`/configuracion/landing`), el perfil editable
 (`/login`), Solicitudes y aprobaciones, y los roles `super_admin` y `habitudes`.
 
 Los tres bloqueos que no se resuelven escribiendo código están en
-[`docs/estado/pendientes.md`](pendientes.md): la clave de Anthropic devuelve 401 (chat y OCR),
+[`docs/estado/pendientes.md`](../../estado/pendientes.md): la clave de Anthropic devuelve 401 (chat y OCR),
 el proyecto de Supabase original ya no existe (no se puede entrar en local), y
 los dos períodos del seed están desfasados (cada nota que se registre cae en el
 cuatrimestre equivocado).

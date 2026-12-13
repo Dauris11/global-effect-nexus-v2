@@ -1,21 +1,23 @@
-# 03 · Modelo de Datos — Sistema Web Inteligente para la Gestión Académica y Administrativa de la Fundación Global Effect
+# Modelo de datos — fuentes de los diagramas
 
-Documentación del modelo de datos relacional (PostgreSQL 17 / Supabase), desplegado y verificado.
+El modelo de datos vigente (diagrama entidad-relación por dominio, diagrama de flujo de datos, diccionario y
+normalización) está en la tesis:
 
-## Contenido
+- [Cuarta entrega](../tesis/4-cuarta-entrega.md): ERD por dominio, DFD de nivel 0 y 1, resumen del diccionario y
+  la sección «Normalización y escalabilidad».
+- [Anexo: diccionario de datos completo](../tesis/anexo-diccionario-de-datos.md): las 125 tablas del esquema
+  `public`, generado desde la base real (12 dic 2026).
 
-| Documento | Descripción |
-|---|---|
-| [Diagrama Entidad-Relación](diagrama-entidad-relacion.md) | ERD en Mermaid: diagrama global + por dominio, con atributos y cardinalidades. |
-| [Diagrama de Flujo de Datos (DFD)](diagrama-flujo-datos.md) | Contexto (Nivel 0) y procesos (Nivel 1): entidades externas, procesos y almacenes. |
-| [Diccionario de Datos](diccionario-de-datos.md) | Definición completa de las tablas del núcleo, columnas, tipos, constraints e índices. |
-| [Normalización y Escalabilidad](normalizacion-y-escalabilidad.md) | Justificación SMART, formas normales (1NF–3NF), escalabilidad y soporte de IA. |
+Esta carpeta solo guarda los archivos editables de los diagramas, para exportarlos como imagen:
 
-## Resumen
+| Archivo | Herramienta | Estado |
+|---|---|---|
+| [`esquema.dbml`](esquema.dbml) | dbdiagram.io | **Desactualizado:** describe el esquema de los primeros sprints. Regenerarlo desde la base antes de exportarlo. |
+| [`diagrama-entidad-relacion.drawio`](diagrama-entidad-relacion.drawio) | draw.io | **Desactualizado:** todavía dibuja las tablas de Psicología (retiradas en la `0030`). |
+| [`diagrama-flujo-datos.drawio`](diagrama-flujo-datos.drawio) | draw.io | **Desactualizado:** todavía dibuja el actor Psicólogo y su proceso. |
 
-- **35 tablas** en 11 dominios funcionales (tras `0031`: salen las tres tablas de psicología y entran `solicitud` y `solicitud_paso`; tras `0047`: salen `curso` y `calificacion`, porque la Fundación dejó de impartir cursos técnicos).
-- **6 tipos ENUM** (la `0047` retira `tipo_evaluacion` y deja `tipo_estudiante` solo con `becado`), **39 claves foráneas**, **20 triggers** de auditoría de fecha.
-- **Extensiones:** `pgcrypto` (UUID), `citext` (emails), `pg_trgm` (búsqueda difusa), `vector`/pgvector (IA/RAG).
-- **Normalizado a 3NF** con expediente estudiantil descompuesto y solicitudes con historial de pasos auditable.
+Los diagramas Mermaid de la cuarta entrega son la versión vigente. Las versiones anteriores en Markdown están en
+[`docs/historico/`](../historico/README.md).
 
-El DDL fuente son las migraciones en [`db/migrations/`](../../db/migrations/); la guía de despliegue está en [`db/README.md`](../../db/README.md).
+El DDL fuente son las migraciones de [`db/migrations/`](../../db/migrations/); la guía de despliegue está en
+[`db/README.md`](../../db/README.md).

@@ -1,63 +1,70 @@
 # Documentación — Sistema Web Inteligente para la Gestión Académica y Administrativa de la Fundación Global Effect
 
-ERP institucional de la **Fundación Global Effect**: gestión académica, expedientes, patrocinio, operaciones, finanzas y solicitudes y aprobaciones, con el **portal del estudiante integrado**.
-Toda la documentación del proyecto está centralizada en esta carpeta: **un archivo por tema**, sin duplicados.
+ERP institucional de la **Fundación Global Effect** (Portal GlobalEffect): gestión académica, expedientes,
+patrocinio, operaciones, contabilidad, solicitudes y aprobaciones, con el portal del estudiante y del docente
+integrados y el asistente **Elly AI**. Un archivo por tema, sin duplicados.
 
 ## Cómo está organizada
 
-| Parte | Carpeta | Para qué |
+| Parte | Dónde | Para qué |
 |---|---|---|
-| **1. Tesis** | [`tesis/`](tesis/) | El texto de la tesis, una entrega por archivo (Primera a Sexta) según la guía de UCATECI, con sus anexos. **Empieza aquí** si lees esto por la tesis. |
-| **2. Documentación técnica** | los archivos `01`–`09` y [`04-modelo-de-datos/`](04-modelo-de-datos/) | Cómo es el sistema: visión, arquitectura, módulos, datos, stack, guía de desarrollo y norma visual. Son la fuente de la tesis. |
-| **3. Trabajo vivo** | [`estado/`](estado/), [`referencia/`](referencia/), [`prompts/`](prompts/) | Avance, pendientes, bitácora de decisiones, estándares de pantalla y descripciones funcionales que cambian cada semana. |
-| **4. Histórico** | [`prototipo-base44/`](prototipo-base44/), [`fuentes-datos/`](fuentes-datos/) | Prototipo v1 y datos crudos de origen. No normativos. |
+| **1. Tesis** | [`tesis/`](tesis/README.md) | El texto de la tesis, una entrega por archivo (primera a sexta) según la guía de UCATECI, con el anexo del diccionario de datos. **Empieza aquí** si lees esto por la tesis. Se pasa a Word con `npm run tesis:word`. |
+| **2. Documentación técnica** | archivos `02`–`09`, [`ux-rules.md`](ux-rules.md), [`04-modelo-de-datos/`](04-modelo-de-datos/README.md), [`referencia/`](referencia/) | Cómo es el sistema: arquitectura y stack, módulos, datos, guía de desarrollo, norma visual y referencias funcionales. Son la fuente de la tesis. |
+| **3. Trabajo vivo** | [`estado/`](estado/), [`prompts/`](prompts/) | Avance, pendientes, planes, lo que falta entregar o decidir, bitácora de decisiones y estándares de pantalla. Cambian cada semana. |
+| **4. Histórico** | [`historico/`](historico/README.md), [`prototipo-base44/`](prototipo-base44/README.md), [`fuentes-datos/`](fuentes-datos/), [`entregables/`](entregables/) | Borradores, planes y prompts ya superados, el prototipo v1 y las fuentes originales. **No normativos**; sirven de antecedente en la tesis. |
 
-## Índice de la documentación técnica
+## 1. Tesis
 
-| # | Documento | Contenido |
-|---|---|---|
-| 01 | [Visión y Alcance](01-vision-y-alcance.md) | Propósito, stack, roles, alcance y estado del proyecto. |
-| 02 | [Arquitectura Técnica](02-arquitectura-tecnica.md) | Capas, estructura de carpetas y decisiones de arquitectura. |
-| 03 | [Módulos Funcionales](03-modulos-funcionales.md) | Catálogo de los 31 módulos, portales y flujos automatizados. |
-| 04 | [Modelo de Datos](04-modelo-de-datos/) | ERD, DFD, diccionario de datos y normalización. |
-| 05 | [Plan de Trabajo](05-plan-de-trabajo.md) | Cronograma, próximos pasos y backlog de los 14 sprints. |
-| 06 | [Plan de Entregas](06-plan-de-entregas.md) | Guía para producir las entregas de la tesis (E2–E6). |
-| 07 | [Guía de Desarrollo](07-guia-desarrollo.md) | Convenciones, patrón de módulos, RBAC, i18n, migraciones y flujo de Git (para desarrollar). |
-| 08 | [Stack Tecnológico](08-stack-tecnologico.md) | Stack definitivo (fuente de verdad): framework, Supabase Auth, integraciones, versiones. |
-| 09 | [Sistema visual](09-sistema-visual.md) | Norma visual: tokens, tipografía, radios, sombras y patrones de pantalla. Va con [`.claude/rules/design-system.md`](../.claude/rules/design-system.md). |
+Ver el índice en [`tesis/README.md`](tesis/README.md): qué parte de la guía está en qué archivo y cómo se exporta.
 
-> **La norma de diseño manda sobre el código.** Si una pantalla y
-> [`09-sistema-visual.md`](09-sistema-visual.md) no coinciden, gana el documento.
-> Es **el único** documento de diseño junto con las reglas de
-> `.claude/rules/design-system.md`, que lo resumen para los agentes.
+## 2. Documentación técnica
 
-### 04 · Modelo de datos
-- [Diagrama Entidad-Relación](04-modelo-de-datos/diagrama-entidad-relacion.md) — ERD Mermaid (global + por dominio) y matriz de relaciones.
-- [Diagrama de Flujo de Datos (DFD)](04-modelo-de-datos/diagrama-flujo-datos.md) — contexto y procesos (Cuarta Entrega).
-- [Diccionario de Datos](04-modelo-de-datos/diccionario-de-datos.md) — generado desde la BD real.
-  ⚠️ Refleja el esquema hasta la migración `0019`, más el retiro de psicología (`0030`) y las solicitudes (`0031`). **Faltan en él** las migraciones `0020`–`0029` y `0032`–`0090` (transporte, Habitudes, inventario, Global 360, contabilidad, `estudiante_etapa`…); hay que regenerarlo desde la BD (85 tablas hoy).
-- [Normalización y Escalabilidad](04-modelo-de-datos/normalizacion-y-escalabilidad.md) — SMART, 1NF–3NF, escalabilidad e IA.
-- Formatos de diagrama: [`esquema.dbml`](04-modelo-de-datos/esquema.dbml) (dbdiagram.io) · [`diagrama-flujo-datos.drawio`](04-modelo-de-datos/diagrama-flujo-datos.drawio) (draw.io).
-
-## Otras carpetas
-
-| Carpeta | Contenido |
+| Documento | Contenido |
 |---|---|
-| [`estado/`](estado/) | Documentos vivos de avance: [progreso por pantalla](estado/progreso.md), [pendientes](estado/pendientes.md), [plan por etapas](estado/plan-etapas.md) e [inventario frente a fases](estado/inventario-vs-fases.md), [plan del expediente académico](estado/plan-expediente-academico.md) y [lo que falta entregar para cerrarlo](estado/entregables-expediente.md). |
-| [`referencia/`](referencia/) | Descripciones funcionales vigentes: [módulos por portal](referencia/modulos-por-portal.md), [dependencias](referencia/dependencias.md), [códigos de transacción](referencia/codigos-de-transaccion.md), [voz de Elly](referencia/voz-elly/) y la [API de consulta de RNC/cédula de la DGII](referencia/api-dgii-rnc.md). |
-| [`prompts/`](prompts/) | Prompts operativos para los agentes de IA: [rediseño de app web](prompts/rediseno-app-web.md), [portales por rol](prompts/portales-erp.md) y [Elly AI y automatización](prompts/agente-ia-y-automatizacion.md). |
-| [`prototipo-base44/`](prototipo-base44/) | **Histórico, no normativo:** los documentos del prototipo v1 sobre Base44 (React + Vite). Ver su [README](prototipo-base44/README.md). |
-| [`tesis/`](tesis/) | La tesis por entregas; en [`tesis/fuentes/`](tesis/fuentes/) la guía de la materia, la primera entrega aprobada y los documentos previos. |
-| [`fuentes-datos/`](fuentes-datos/) | Datos crudos de origen: planificación de sprints (CSV) e [inventario del prototipo v1 frente al código actual](fuentes-datos/inventario-prototipo-vs-actual.md). No normativos. |
+| [02 · Arquitectura técnica y stack](02-arquitectura-tecnica.md) | Capas, estructura de carpetas, decisiones de arquitectura y stack con versiones. |
+| [03 · Módulos funcionales](03-modulos-funcionales.md) | Catálogo de módulos, portales y flujos automatizados. |
+| [04 · Modelo de datos](04-modelo-de-datos/README.md) | Archivos editables de los diagramas; el modelo vigente está en la [cuarta entrega](tesis/4-cuarta-entrega.md) y su [anexo](tesis/anexo-diccionario-de-datos.md). |
+| [05 · Plan de trabajo](05-plan-de-trabajo.md) | Cronograma original de 14 sprints (fuente de la planificación de la segunda entrega). |
+| [07 · Guía de desarrollo](07-guia-desarrollo.md) | Convenciones, patrón de módulos, RBAC, i18n, migraciones y flujo de Git. |
+| [09 · Sistema visual](09-sistema-visual.md) | Norma visual: tokens, tipografía, radios, sombras y patrones de pantalla. Va con [`.claude/rules/design-system.md`](../.claude/rules/design-system.md). |
+| [Reglas de UX](ux-rules.md) | Norma del rediseño (encabezados, estados, formularios en panel lateral, estándar de elementos). Donde choque con la 09, manda esta. |
+| [Acciones por entidad](acciones-por-entidad.md) | Registro central de acciones por entidad (ronda 4). |
+
+**Referencias** ([`referencia/`](referencia/)): [módulos por portal](referencia/modulos-por-portal.md),
+[portal del estudiante](referencia/portal-estudiante.md),
+[departamento de contabilidad](referencia/departamento-contabilidad.md),
+[códigos de transacción](referencia/codigos-de-transaccion.md),
+[correo y acceso con Resend](referencia/correo-y-acceso-resend.md) (con la lista de configuración para probar),
+[mapas y Google Workspace](referencia/mapas-y-google-workspace.md),
+[API de RNC/cédula de la DGII](referencia/api-dgii-rnc.md) y [voz de Elly](referencia/voz-elly/README.md).
+
+## 3. Trabajo vivo
+
+| Documento | Contenido |
+|---|---|
+| [Progreso](estado/progreso.md) | Qué hay por módulo, su estado y qué falta. |
+| [Pendientes](estado/pendientes.md) | Arriba, el «Resumen de lo abierto»; debajo, el historial de lo hecho y lo abierto. |
+| [Por entregar y por decidir](estado/por-entregar.md) | Lo que tiene que conseguir o decidir la Fundación para que el sistema siga. |
+| [Planes de los pendientes grandes](estado/plan-pendientes-grandes.md) | Prorrateo del transporte, sanciones, combustible del chofer, segregación contable, impuestos y conciliación, bandeja de aprobaciones. |
+| [Plan del expediente académico](estado/plan-expediente-academico.md) · [Plan del costo por estudiante](estado/plan-costo-por-estudiante.md) · [Plan de Elly AI](estado/plan-elly-ai.md) | Planes por fases con su estado. |
+| [Bitácora de la tesis](estado/bitacora-tesis.md) | Decisiones y cómo se verificaron, en orden cronológico. |
+| [Auditoría de roles](estado/auditoria-roles.md) · [Coherencia de roles y módulos](estado/auditoria-coherencia-roles-modulos.md) | Revisión de permisos y menú por rol. |
+| [Gráficos](estado/estandar-graficos.md) · [Calendario](estado/estandar-calendario.md) · [Gantt](estado/estandar-gantt.md) · [Exportaciones](estado/exportaciones.md) | Estándares de pantalla. |
+| [Servicios externos](estado/servicios-externos.md) · [Pruebas de conocimiento](estado/pruebas-conocimiento.md) | Proveedores en uso y pruebas de la base de conocimiento de Elly AI. |
+| [Rediseño como app web](prompts/rediseno-app-web.md) | Prompt del rediseño en curso. |
+
+## 4. Histórico
+
+[`historico/README.md`](historico/README.md) lista cada documento archivado, su ruta anterior y por qué se archivó.
+Además: el prototipo v1 en [`prototipo-base44/`](prototipo-base44/README.md), la planificación de sprints en CSV en
+[`fuentes-datos/`](fuentes-datos/) y la guía de la materia con las entregas previas en [`entregables/`](entregables/).
 
 ## Artefactos de base de datos (código)
 
 | Ubicación | Contenido |
 |---|---|
-| [`../db/migrations/`](../db/migrations/) | Migraciones SQL numeradas por dominio (`0001`–`0090`; `0014` = integración con Supabase Auth; `0030` retira psicología; `0031` = solicitudes y aprobaciones; `0047` fin de cursos técnicos; `0065` roles definitivos; `0089` historial GPS; `0090` etapas del expediente). |
-| [`../db/seed.sql`](../db/seed.sql) | Datos semilla: roles, permisos, usuario maestro, datos de prueba. |
+| [`../db/migrations/`](../db/migrations/) | Migraciones SQL numeradas (`0001`–`0201`). Hitos: `0014` Supabase Auth; `0030` retira Psicología; `0031` solicitudes; `0047` fin de cursos técnicos; `0065` y `0138` roles definitivos (`owner`, `developer`); `0144` permisos técnicos; `0154`–`0155` catálogo contable de 137 cuentas; `0176` verificación en dos pasos; `0200` reglamento por universidad; `0201` entrevista de ingreso. |
 | [`../db/README.md`](../db/README.md) | Guía de despliegue y verificación de la base de datos. |
-| `../.env.example` | Plantilla de variables de entorno. |
 
 ## Estado del proyecto
 

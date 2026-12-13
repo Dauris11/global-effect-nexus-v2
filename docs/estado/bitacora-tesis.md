@@ -772,7 +772,7 @@ probado:** con la API real ni con un documento cargado (la base no tiene ninguno
 **Petición.** (1) El asistente de IA pasa a llamarse **Elly AI**, el portal es
 **Portal GlobalEffect** (según el subdominio) y el proyecto es **Sistema Web
 Inteligente para la Gestión Académica y Administrativa de la Fundación Global
-Effect**; el nombre «Nexus» no debe aparecer en ningún lado. (2) Sustituir a la
+Effect**; el nombre anterior del producto no debe aparecer en ningún lado. (2) Sustituir a la
 persona externa que traduce y filtra las cartas de los becados a sus
 patrocinadores por un agente.
 
@@ -780,13 +780,13 @@ patrocinadores por un agente.
 `package.json` y los comentarios de las migraciones (solo comentarios; se
 comprobó que el SQL no cambió), más los datos de inventario (`0093`). **Quedan
 tres excepciones por razones técnicas:** los nombres de archivo de las
-migraciones `0057_nexus_ai_*` y `0058_nexus_ai_*` (ya registrados como aplicados;
+migraciones `0057` y `0058`, que conservan el nombre anterior (ya registrados como aplicados;
 renombrarlos las haría correr de nuevo), la URL del repositorio en GitHub, y el
-campo `agente` de la bitácora contable, que vale «Nexus» en 572 filas: la bitácora
+campo `agente` de la bitácora contable, que conserva el nombre anterior en 572 filas: la bitácora
 es una cadena de hashes sobre la fila entera y reescribirlas rompería la
 verificación, además de que es evidencia de auditoría y no texto de interfaz.
 Se asumió que el subdominio es `portal.globaleffect.org` (el QR de los activos
-apuntaba a `nexus.globaleffect.org`).
+apuntaba al subdominio anterior).
 
 **Cartas: qué se encontró.** Nada recibía correo, y `correo_cola` solo se llenaba:
 ningún proceso la vaciaba ni existía el paquete de Resend. Había que construir

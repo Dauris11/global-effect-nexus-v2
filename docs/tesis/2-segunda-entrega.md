@@ -2,9 +2,9 @@
 
 **Segunda Entrega** — ISC 109 Proyecto Integrador de Conocimientos (UCATECI)
 
-**Fuentes en el repositorio:** `docs/entregables/guia-entregas.pdf`, `docs/entregables/contexto-general.md`, `docs/05-plan-de-trabajo.md`, `docs/06-plan-de-entregas.md`, `docs/fuentes-datos/sprints-clickup.csv`, `docs/estado/bitacora-tesis.md`, `docs/estado/progreso.md`, `docs/estado/pendientes.md`, `docs/estado/por-entregar.md`, `docs/estado/servicios-externos.md`, `CLAUDE.md`, `.env.example`, `src/lib/nav.ts`, `src/lib/modelo-ia.ts`, `src/server/ia/conocimiento.ts`, `src/server/contabilidad/dgii/formatos-txt.ts`, `db/migrations/`, `videos/portal-proximamente/` e historial de `git` (447 commits entre el 3 de octubre y el 12 de diciembre de 2026).
+**Fuentes en el repositorio:** `docs/entregables/guia-entregas.pdf`, `docs/historico/borrador-tesis-nov-2026.md`, `docs/05-plan-de-trabajo.md`, `docs/fuentes-datos/sprints-clickup.csv`, `docs/estado/bitacora-tesis.md`, `docs/estado/progreso.md`, `docs/estado/pendientes.md`, `docs/estado/por-entregar.md`, `docs/estado/servicios-externos.md`, `CLAUDE.md`, `.env.example`, `src/lib/nav.ts`, `src/lib/modelo-ia.ts`, `src/server/ia/conocimiento.ts`, `src/server/contabilidad/dgii/formatos-txt.ts`, `db/migrations/`, `videos/portal-proximamente/` e historial de `git` (447 commits entre el 3 de octubre y el 12 de diciembre de 2026).
 
-> Nota de vigencia. Los borradores anteriores de esta entrega (en `contexto-general.md` y `06-plan-de-entregas.md`) describen roles, portales y tecnologías que ya no existen o que nunca se usaron (por ejemplo, Auth.js, Zod, búsqueda vectorial y un portal para patrocinadores). Este documento los sustituye y se ajusta al código del 12 de diciembre de 2026.
+> Nota de vigencia. Los borradores anteriores de esta entrega (el borrador de noviembre, hoy en `docs/historico/borrador-tesis-nov-2026.md`, y el antiguo plan de entregas, retirado) describen roles, portales y tecnologías que ya no existen o que nunca se usaron (por ejemplo, Auth.js, Zod, búsqueda vectorial y un portal para patrocinadores). Este documento los sustituye y se ajusta al código del 12 de diciembre de 2026.
 
 ---
 

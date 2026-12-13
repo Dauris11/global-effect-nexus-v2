@@ -2,6 +2,9 @@
   MÓDULOS POR PORTAL — FUNCIONES DE CADA UNO
   Documento descriptivo del sistema Portal GlobalEffect
   Fecha: 2026-08-08 · Actualizado: 2026-10-24 (fin de los cursos técnicos)
+  · 2026-12-13: roles al día (super_admin → owner, colaborador retirado).
+  Las rutas de este documento son las de octubre de 2026; las vigentes
+  están en docs/03-modulos-funcionales.md.
 ================================================================
 
 ══════════════════════════════════════════════════════════════════
@@ -21,7 +24,7 @@ En octubre de 2026 la Fundación eliminó definitivamente el departamento
 de Psicología: su portal y sus roles desaparecieron. Los expedientes
 son de gestión administrativa y las antiguas citas de psicología pasaron a
 ser una **Agenda de Reuniones Institucionales** para todo el personal,
-agendables tanto por estudiantes como por colaboradores internos.
+agendables tanto por estudiantes como por el personal interno.
 
 El departamento de **Contabilidad** asume el rol neurálgico central
 del ERP, garantizando estricta consistencia contable y tributaria ante
@@ -37,11 +40,11 @@ se gestionan en `/academico/clases-360`. El portal de Cursos Técnicos,
 el del estudiante CT y `/academico/calificaciones` desaparecen.
 
 Se incorporan al alcance:
-  • **Torre de Control del Colaborador ("Lo que me toca hoy"):** panel
+  • **Torre de Control del personal ("Lo que me toca hoy"):** panel
     diario con tareas de hoy, vencidas, pendientes y estados reales,
     autoasignación de tareas prioritarias e interfaz ágil tipo Claude.
   • **Proyectos por Rol:** asignación de proyectos gobernada por el
-    `super_admin` con permisos granulares para todo el personal.
+    `owner` con permisos granulares para todo el personal.
   • **Global 360 y Aula Virtual (Moodle-like):** matrícula cuatrimestral
     obligatoria de una materia por tanda (dos tandas de dos meses: dos
     materias por cuatrimestre), horarios, profesores asignados, gestión de tareas con vista de
@@ -51,9 +54,13 @@ Se incorporan al alcance:
   • **Inventario de Activos con QR Mobile:** catálogo de muebles y
     equipos con fotos, generación/impresión de QR y escaneo móvil.
 
-Roles disponibles (6):
-  • super_admin      — Dirección General (acceso total, permisos granulares,
-                       asignación de proyectos, auditoría contable inmutable)
+Roles disponibles (9; `super_admin` pasó a `owner` en las migraciones
+0065 y 0138, y `colaborador` se retiró en la 0065):
+  • owner            — Dueños de la Fundación (acceso total, «Ver como»,
+                       permisos granulares, asignación de proyectos,
+                       auditoría contable inmutable)
+  • developer        — Equipo de desarrollo (mismos permisos que owner
+                       más lo técnico; no es dueño de nada)
   • admin            — Coordinación Operativa (expedientes administrativos,
                        personal, inventario QR, solicitudes y proyectos)
   • docente          — Docente (clases de Global 360 y materias, aula
@@ -64,6 +71,8 @@ Roles disponibles (6):
                        arqueos, rendición de gastos internos, DGII 606)
   • habitudes        — Facilitadores de Habitudes (hub docente, diapositivas,
                        evidencias en liceos y embudo de candidatos)
+  • dir_habitudes    — Director del programa Habitudes
+  • chofer           — Operador de la guagua (cabina del viaje y GPS)
 
 ══════════════════════════════════════════════════════════════════
   PORTAL 1 — ADMINISTRADOR (acceso total)
@@ -161,7 +170,7 @@ Banner: from-slate-700 to-slate-900 · icono Shield
 ──────────────────────────────────────────────────────────────
   Función: Gestión completa de expedientes estudiantiles con
   CRUD y OCR. El expediente es de administración: admin y
-  super_admin leen, escriben y eliminan sobre todos los
+  owner leen, escriben y eliminan sobre todos los
   estudiantes; habitudes solo postula candidatos.
   • Buscador de estudiantes.
   • Filtros por estado y carrera (todos son becados desde la 0047).
@@ -248,13 +257,13 @@ Banner: from-slate-700 to-slate-900 · icono Shield
     Función: Asignación y gobierno de proyectos institucionales.
     • Asignación por rol: cada empleado (excepto estudiantes)
       tiene asignados proyectos según su departamento.
-    • Gobierno exclusivo del super_admin mediante permisos granulares.
+    • Gobierno del owner mediante permisos granulares.
     • Desglose de hitos, tareas y cronograma en calendario.
 
   1.7.3 Personal (/administrativo/personal)
     Función: Usuarios internos y matriz de permisos granulares.
     • 3 KPIs: Total Usuarios · Administradores · Regulares.
-    • Asignación de roles y permisos especiales por super_admin.
+    • Asignación de roles y permisos especiales por owner o developer.
 
 ──────────────────────────────────────────────────────────────
 1.8 SERVICIOS MENSUALES (/servicios-mensuales)
@@ -409,14 +418,14 @@ Banner: from-amber-500 to-amber-700 · icono BookOpen
   reprobada).
 
 ══════════════════════════════════════════════════════════════════
-  PORTAL 4 — ADMINISTRATIVO Y COLABORADORES
+  PORTAL 4 — ADMINISTRATIVO Y PERSONAL
 ══════════════════════════════════════════════════════════════════
 Banner: from-orange-500 to-orange-700 · icono ClipboardList
 
 ──────────────────────────────────────────────────────────────
 4.1 TORRE DE CONTROL ("LO QUE ME TOCA HOY") (/portal/administrativo)
 ──────────────────────────────────────────────────────────────
-  Función: Centro operativo diario de cada colaborador institucional.
+  Función: Centro operativo diario de cada miembro del personal.
   • "Lo que me toca hoy": panel con tareas de hoy, vencidas y
     pendientes por hacer.
   • Estados de tarea: por_hacer, en_progreso, en_revision, completada.
@@ -427,7 +436,7 @@ Banner: from-orange-500 to-orange-700 · icono ClipboardList
 ──────────────────────────────────────────────────────────────
 4.2 PROYECTOS POR ROL (/administrativo/proyectos)
 ──────────────────────────────────────────────────────────────
-  Función: Gestión de proyectos asignados por el super_admin.
+  Función: Gestión de proyectos asignados por el owner.
   • Proyectos institucionales activos según el rol del empleado.
   • Desglose de tareas asignadas con vencimientos en calendario.
 
@@ -435,7 +444,7 @@ Banner: from-orange-500 to-orange-700 · icono ClipboardList
 4.3 RENDICIÓN DE FACTURAS A CONTABILIDAD (/administrativo/solicitudes)
 ──────────────────────────────────────────────────────────────
   Función: Carga de facturas con comprobante fiscal (NCF) por gastos.
-  • El colaborador sube la factura $\rightarrow$ Contabilidad la valida
+  • El empleado sube la factura $\rightarrow$ Contabilidad la valida
     e imputa al programa correspondiente (Casa de Herramientas,
     Juan Bosch, Universidad, etc.) y a la persona responsable.
 
@@ -559,7 +568,7 @@ INSCRIPCIÓN COMIDA (/comida) — pública, sin login
   6 portales por rol (el selector de cursos técnicos se retiró)
   30 módulos funcionales estructurados
   Consistencia contable estricta bajo normativa DGII
-  Torre de Control del Colaborador y Proyectos por Rol (super_admin)
+  Torre de Control del personal y Proyectos por Rol (owner)
   Aula Virtual estilo Moodle para Global 360 y Hub Habitudes
   Inventario de Activos Fijos con fotos y Códigos QR mobile-first
 

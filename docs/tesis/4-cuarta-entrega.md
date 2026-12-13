@@ -4,7 +4,7 @@
 
 Universidad Católica Tecnológica del Cibao (UCATECI) · ISC 109 Proyecto Integrador de Conocimientos
 
-**Fuentes en el repositorio:** `docs/entregables/guia-entregas.pdf`; catálogo de la base de datos real (PostgreSQL 17.6 en Supabase, consultas de solo lectura a `pg_catalog` del 12 de diciembre de 2026); `db/migrations/` (de `0001` a `0201`); `src/lib/db.ts`; `src/lib/auth.ts`; `src/server/` (procesos por dominio); `src/server/ia/`; `src/proxy.ts`; `docs/estado/servicios-externos.md`; `docs/04-modelo-de-datos/` (diagramas anteriores, que esta entrega actualiza); `CLAUDE.md`.
+**Fuentes en el repositorio:** `docs/entregables/guia-entregas.pdf`; catálogo de la base de datos real (PostgreSQL 17.6 en Supabase, consultas de solo lectura a `pg_catalog` del 12 de diciembre de 2026); `db/migrations/` (de `0001` a `0201`); `src/lib/db.ts`; `src/lib/auth.ts`; `src/server/` (procesos por dominio); `src/server/ia/`; `src/proxy.ts`; `docs/estado/servicios-externos.md`; `docs/historico/diagrama-entidad-relacion.md` y `docs/historico/diagrama-flujo-datos.md` (diagramas anteriores, que esta entrega actualiza); `docs/04-modelo-de-datos/esquema.dbml`; `CLAUDE.md`.
 
 ---
 
@@ -1528,7 +1528,7 @@ dibuje cada flecha para mantener el diagrama legible.
 
 ### 2.3 Flujo detallado: Elly AI con recuperación de conocimiento
 
-Este flujo corrige el diagrama anterior del proyecto (`docs/04-modelo-de-datos/diagrama-flujo-datos.md`, sección
+Este flujo corrige el diagrama anterior del proyecto (hoy archivado en `docs/historico/diagrama-flujo-datos.md`, sección
 3.4), que describía una búsqueda semántica con pgvector: hoy la recuperación es por texto completo y similitud de
 palabras.
 
@@ -1555,7 +1555,7 @@ flowchart LR
 
 ### 3.1 Procedimiento de elaboración
 
-El diccionario anterior del proyecto (`docs/04-modelo-de-datos/diccionario-de-datos.md`) se redactó a mano y quedó desactualizado frente a las migraciones posteriores. Para esta entrega se generó desde la base real, con consultas de solo lectura al catálogo de PostgreSQL (`pg_class`, `pg_attribute`, `pg_constraint`, `pg_attrdef`), que devuelven para cada columna su tipo, si admite nulos, su valor por defecto y su comentario, y para cada tabla sus llaves primarias, únicas, foráneas y restricciones `CHECK`. La descripción de cada atributo se completó con los comentarios de la migración que lo crea; donde no los hay, se aplicó una descripción neutra derivada del nombre, sin atribuirle un significado que no conste en el código. Así el diccionario puede regenerarse cada vez que cambie el esquema.
+El diccionario anterior del proyecto, redactado a mano y retirado del repositorio en diciembre de 2026, y quedó desactualizado frente a las migraciones posteriores. Para esta entrega se generó desde la base real, con consultas de solo lectura al catálogo de PostgreSQL (`pg_class`, `pg_attribute`, `pg_constraint`, `pg_attrdef`), que devuelven para cada columna su tipo, si admite nulos, su valor por defecto y su comentario, y para cada tabla sus llaves primarias, únicas, foráneas y restricciones `CHECK`. La descripción de cada atributo se completó con los comentarios de la migración que lo crea; donde no los hay, se aplicó una descripción neutra derivada del nombre, sin atribuirle un significado que no conste en el código. Así el diccionario puede regenerarse cada vez que cambie el esquema.
 
 Atendiendo a la guía de la materia, cada entrada identifica el **nombre** del dato, su **descripción**, su **tipo y longitud**, los **valores permitidos** cuando están restringidos y la **estructura de datos** (tabla) a la que pertenece. Los **alias** de un dato se recogen en la descripción cuando la interfaz lo nombra distinto (por ejemplo, el «período» académico se muestra como «cuatrimestre»).
 
@@ -1597,3 +1597,80 @@ Ficha principal del expediente del estudiante becado: datos personales, de conta
 ### 3.4 Diccionario completo
 
 El diccionario completo, con las 125 tablas y sus 1256 atributos agrupados por dominio, está en el [anexo: diccionario de datos completo del esquema `public`](anexo-diccionario-de-datos.md).
+
+---
+
+## 4. Normalización y escalabilidad
+
+Justificación del diseño de la base de datos que describen los diagramas y el diccionario anteriores. Las cifras
+son las del catálogo de la base real del 12 de diciembre de 2026 (migraciones `0001` a `0201`).
+
+### 4.1 Enfoque SMART del diseño
+
+- **Específico:** esquema relacional en PostgreSQL que cubre los dominios de la Fundación (expedientes, académico
+  universitario, Global Effect 360, Habitudes, patrocinio, solicitudes, operaciones, transporte y comedor, Elly AI,
+  comunicación) en el esquema `public`, y la contabilidad en un esquema propio, `contabilidad`.
+- **Medible:** 125 tablas, 1256 atributos y 243 llaves foráneas en `public`; 82 tablas en `contabilidad`. Toda
+  llave primaria es un UUID generado por la base.
+- **Alcanzable:** SQL escrito a mano, sin ORM, con el cliente `pg` y consultas parametrizadas
+  (`consultar`, `consultarUna` y `enTransaccion` en `src/lib/db.ts`); cada cambio es una migración `.sql` numerada
+  e idempotente (`npm run db:migrate`).
+- **Relevante:** elimina la redundancia del prototipo, deja trazabilidad de cada aprobación y de cada asiento, y es
+  la base de los permisos (`rol_permiso`) que la aplicación consulta en cada pantalla y acción.
+- **Temporal:** el esquema creció por sprints, de las 35 tablas de los primeros sprints a las 125 actuales, sin
+  rehacer las tablas núcleo.
+
+### 4.2 Formas normales aplicadas
+
+**Primera forma normal (atomicidad, sin grupos repetitivos).** Los familiares del estudiante, antes una cadena con
+varios valores, son filas de `familiar` (1:N) con su parentesco. Los responsables de una tarea son filas de la tabla
+de unión `tarea_asignado` (N:M) y no una lista de correos. La historia de una solicitud no es una lista dentro de la
+solicitud: cada paso es una fila de `solicitud_paso`.
+
+**Segunda forma normal (dependencia completa de la llave).** El expediente del estudiante, que en el prototipo era
+una sola entidad con decenas de campos heterogéneos, se descompone en `estudiante` (núcleo), `familiar` (1:N) y los
+perfiles 1:1 `perfil_vivienda`, `perfil_salud` y `perfil_socioeconomico`. Las etapas del expediente se guardan en su
+propio historial (`estudiante_etapa`, migración `0090`) y no como columnas repetidas.
+
+**Tercera forma normal (sin dependencias transitivas).** No se guarda el nombre junto al identificador
+(`estudiante_nombre` + `estudiante_id`): solo la llave foránea, y el nombre sale por `JOIN`, lo que evita anomalías
+de actualización. **Redundancia controlada:** `solicitud.estado` coincide con el estado del último `solicitud_paso`;
+se guarda para que la bandeja filtre con un índice parcial sobre las solicitudes abiertas, y ambos se escriben en la
+misma transacción, de modo que no pueden divergir.
+
+### 4.3 Integridad y auditoría
+
+- **Llaves foráneas físicas** con políticas explícitas: `ON DELETE CASCADE` para lo que depende del estudiante
+  (perfiles, familiares, inscripciones) y `ON DELETE SET NULL` para referencias opcionales.
+- **Restricciones `CHECK`** de dominio (notas de 0 a 100, montos positivos, idioma `es` o `en`, coherencia de fechas)
+  y **`UNIQUE`** de negocio (una inscripción por estudiante, materia y período; una materia de Global Effect 360 por
+  tanda mediante un índice único parcial; correo y cédula únicos).
+- **Contabilidad que no borra:** en el esquema `contabilidad` un movimiento no se elimina, se anula con motivo, y la
+  bitácora de asientos se encadena (migración `0035`) para detectar alteraciones.
+- **Rastro de acciones** en `audit_log`, con una instantánea JSONB `{antes, despues}` de lo que cambió.
+- **Seguridad a nivel de fila** (RLS) habilitada en las tablas sensibles (34 migraciones la activan), como segunda
+  barrera detrás del control de acceso de la aplicación.
+
+### 4.4 Escalabilidad
+
+- **Identificadores UUID:** sin colisiones y generables en cualquier parte, útiles para integraciones futuras.
+- **Índices dirigidos** en las llaves foráneas y en las columnas de filtro frecuente (estado, fecha, tipo), con
+  índices parciales para las colas de trabajo (solicitudes abiertas).
+- **Búsqueda por texto:** `pg_trgm` para el buscador de personas y `tsvector` con similitud de palabras para la base
+  de conocimiento de Elly AI (`fragmento_conocimiento.contenido_tsv`, consultado en `src/server/ia/conocimiento.ts`).
+  La columna `embedding` (`vector(1536)`) existe pero no se usa: la recuperación semántica por embeddings quedó fuera
+  del alcance actual.
+- **Correo sin distinción de mayúsculas** (`citext`) y **fechas con zona horaria** (`timestamptz`); el «hoy» de la
+  Fundación se calcula en `America/Santo_Domingo` aunque el servidor corra en UTC.
+- **SQL parametrizado** (`$1`, `$2`…), que además de impedir la inyección favorece la reutilización de planes.
+
+### 4.5 Cambios de alcance reflejados en el esquema
+
+- **Psicología retirada** (migración `0030`, octubre de 2026): se eliminaron el rol, sus permisos y sus tablas; las
+  cuentas pasaron a `admin`.
+- **Cursos técnicos retirados** (migración `0047`): todo estudiante es becado y Global Effect 360 queda abierto a
+  todos.
+- **Roles definitivos** (migraciones `0065`, `0138` y `0144`): `owner`, `developer`, `admin`, `docente`,
+  `estudiante`, `contabilidad`, `habitudes`, `dir_habitudes` y `chofer`; lo técnico es solo del `developer`.
+- **Catálogo contable** de 137 cuentas (migraciones `0154` y `0155`), con asientos automáticos armados por códigos
+  de transacción y no por códigos de cuenta literales.
