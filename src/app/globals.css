@@ -66,6 +66,11 @@
   --gray-950: #0d0c0c;
 
   --canvas: #eef1f4;
+  /* Esqueleto de carga: el bloque más OSCURO que el lienzo y el brillo más claro. Antes usaba
+     --muted (#f1f4f7, más claro que el lienzo) y el brillo con --background: el shimmer existía
+     pero no se veía. */
+  --esqueleto: #e1e6eb;
+  --esqueleto-brillo: #f7f9fb;
   --surface: #ffffff;
   --surface-2: #f6f8fa;
   --ink: #14191f;
@@ -235,6 +240,8 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] {
 
   /* Superficies: fondo 950 → barra superior y tarjetas 925 → hover, cabeceras, popover y modal 900. */
   --canvas: var(--gray-950);
+  --esqueleto: var(--gray-800);
+  --esqueleto-brillo: var(--gray-700);
   --background: var(--gray-950);
   --surface: var(--gray-925);
   --card: var(--gray-925);
@@ -923,7 +930,7 @@ html:not(.dark)[data-acento="negro"][data-barra="oscura"] [data-barra-lateral] {
      una franja plana y difuminada que lo cruza. Solo se anima `transform`. */
   position: relative;
   overflow: hidden;
-  background: var(--muted);
+  background: var(--esqueleto);
 }
 
 .animate-shimmer::after {
@@ -931,8 +938,8 @@ html:not(.dark)[data-acento="negro"][data-barra="oscura"] [data-barra-lateral] {
   position: absolute;
   inset: -20% auto -20% 0;
   width: 45%;
-  background: var(--background);
-  opacity: 0.7;
+  background: var(--esqueleto-brillo);
+  opacity: 0.9;
   filter: blur(14px);
   transform: translateX(-120%);
   animation: barrido 1.5s ease-in-out infinite;
@@ -1100,7 +1107,7 @@ html:not(.dark)[data-acento="negro"][data-barra="oscura"] [data-barra-lateral] {
 }
 
 /*
- * Un esqueleto que dura menos de 300 ms es un parpadeo, no un aviso: entra con un
+ * Un esqueleto que dura menos de 150 ms es un parpadeo, no un aviso: entra con un
  * retraso y, si la página llega antes, nunca se llega a ver (docs/ux-rules.md).
  */
 @keyframes aparece-tarde {
@@ -1112,7 +1119,7 @@ html:not(.dark)[data-acento="negro"][data-barra="oscura"] [data-barra-lateral] {
   }
 }
 .carga-diferida {
-  animation: aparece-tarde 120ms linear 300ms backwards;
+  animation: aparece-tarde 120ms linear 150ms backwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .barra-progreso {

@@ -22,7 +22,7 @@ export function CargaPagina({ variante = "lista" }: { variante?: VarianteCarga }
       <span className="sr-only">{t("loading")}</span>
 
       {/* El encabezado REAL (título del módulo, su icono y sus pestañas) sale al instante: nunca hay pantalla
-          en blanco. Solo el esqueleto espera 300 ms (`carga-diferida`), para no parpadear si la página llega antes. */}
+          en blanco. Solo el esqueleto espera 150 ms (`carga-diferida`), para no parpadear si la página llega antes. */}
       {variante !== "detalle" && <EncabezadoCarga />}
 
       <div className="carga-diferida space-y-6">

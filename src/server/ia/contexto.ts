@@ -62,30 +62,32 @@ export async function prepararTurno(
   texto: string,
   opciones?: { conversacionId?: string | null; nuevaConversacion?: boolean },
 ): Promise<TurnoPreparado | { error: "sin_expediente" }> {
-  const reglas = await reglamentoActual();
   const ambito = usuario.rol === "estudiante" ? "estudiantil" : "interno";
 
-  let previa: string | null = null;
-  if (!opciones?.nuevaConversacion) {
+  // Lo que no depende entre sí va a la vez (dic 2026): antes eran cinco o seis consultas en fila
+  // antes de la primera palabra de Elly, y en la conversación por voz cada una se sentía.
+  const buscarPrevia = async (): Promise<string | null> => {
+    if (opciones?.nuevaConversacion) return null;
     if (opciones?.conversacionId) {
-      const propia = await obtenerConversacionUsuario(
-        usuario.id,
-        ambito,
-        opciones.conversacionId,
-      );
-      previa = propia?.id ?? null;
-    } else if (opciones?.conversacionId === undefined) {
-      previa = await ultimaConversacionUsuario(usuario.id, ambito);
+      return (await obtenerConversacionUsuario(usuario.id, ambito, opciones.conversacionId))?.id ?? null;
     }
-  }
+    if (opciones?.conversacionId === undefined) return ultimaConversacionUsuario(usuario.id, ambito);
 
-  const historial = previa
-    ? await mensajesDeConversacionUsuario(usuario.id, ambito, previa, 15)
-    : [];
+    return null;
+  };
+  const historialDe = async () => {
+    const previa = await buscarPrevia();
+
+    return { previa, historial: previa ? await mensajesDeConversacionUsuario(usuario.id, ambito, previa, 15) : [] };
+  };
+  const instrucciones = () =>
+    usuario.rol === "estudiante"
+      ? estudianteDeUsuario(usuario.id).then((estudiante) => instruccionesPara(estudiante, usuario.idioma))
+      : instruccionesInternas(usuario, usuario.idioma);
+
+  const [reglas, { previa, historial }, base] = await Promise.all([reglamentoActual(), historialDe(), instrucciones()]);
 
   if (usuario.rol === "estudiante") {
-    const estudiante = await estudianteDeUsuario(usuario.id);
-    const base = await instruccionesPara(estudiante, usuario.idioma);
 
     return {
       sistema: `${REGLAS_AGENTE}\n\n${base}\n\n${reglas}`,
@@ -108,8 +110,6 @@ export async function prepararTurno(
       },
     };
   }
-
-  const base = await instruccionesInternas(usuario, usuario.idioma);
 
   return {
     sistema: `${REGLAS_AGENTE}\n\n${REGLAS_ADJUNTOS}\n\n${REGLAS_NOTAS}\n\n${base}\n\n${reglas}`,

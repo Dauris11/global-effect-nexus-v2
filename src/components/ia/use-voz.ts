@@ -447,111 +447,191 @@ export function useHabla(idioma: "es" | "en") {
     setHablando(false);
   }, [cortar]);
 
-  const hablar = useCallback(
-    (texto: string) => {
-      if (typeof window === "undefined") return;
+  /**
+   * Lectura EN FLUJO (dic 2026). Antes Elly esperaba la respuesta ENTERA antes de abrir la boca: en
+   * el modo conversación eso sumaba toda la generación, el guardado y la primera síntesis. Ahora la
+   * respuesta entra en una cola mientras llega (`agregar`, con el texto acumulado) y la primera frase
+   * completa ya se pide y suena; las siguientes se generan mientras suena la anterior. `hablar(texto)`
+   * es el mismo motor con la cola cerrada desde el inicio.
+   */
+  const hablarEnFlujo = useCallback(() => {
+    // Pedir otra lectura corta la anterior: no se apilan.
+    cortar();
 
-      // Pedir otra lectura corta la anterior: no se apilan.
-      cortar();
+    const mio = turno.current;
+    const cola: { trozos: string[]; cerrada: boolean; avisar: (() => void) | null } = { trozos: [], cerrada: false, avisar: null };
+    /** Caracteres del texto ya preparado que pasaron a la cola. */
+    let consumido = 0;
+    let arrancado = false;
 
-      const trozos = primerTrozoCorto(trocearParaVoz(pronunciarParaVoz(limpiarParaVoz(texto), idioma)));
-      const mio = turno.current;
+    const preparar = (texto: string) => pronunciarParaVoz(limpiarParaVoz(texto), idioma);
+    const empujar = (nuevos: string[]) => {
+      if (nuevos.length === 0) return;
+      cola.trozos.push(...nuevos);
+      cola.avisar?.();
+    };
 
-      if (trozos.length === 0) {
-        setHablando(false);
-
-        return;
+    const esperarTrozo = async (i: number): Promise<boolean> => {
+      while (i >= cola.trozos.length && !cola.cerrada) {
+        await new Promise<void>((r) => (cola.avisar = r));
+        cola.avisar = null;
+        if (turno.current !== mio) return false;
       }
 
-      setHablando(true);
+      return i < cola.trozos.length;
+    };
 
-      if (vozPropia.current === false || !audio.current) {
-        hablarNavegador(trozos, mio);
-
-        return;
+    /** Sin voz propia o si falla: lo que queda, con la voz del navegador, cuando la respuesta esté completa. */
+    const seguirConNavegador = async (desde: number) => {
+      while (!cola.cerrada) {
+        await new Promise<void>((r) => (cola.avisar = r));
+        cola.avisar = null;
+        if (turno.current !== mio) return;
       }
+      hablarNavegador(cola.trozos.slice(desde), mio);
+    };
 
+    const sonar = async () => {
+      const promesas = new Map<number, Promise<string>>();
       const pedir = (i: number) => {
         const control = new AbortController();
 
         pedidos.current.push(control);
-        const promesa = pedirAudio(trozos[i], control.signal);
+        const promesa = pedirAudio(cola.trozos[i], control.signal);
 
         // Si la lectura se corta antes de esperarlo, su fallo no queda suelto.
         promesa.catch(() => {});
+        promesas.set(i, promesa);
 
-        return promesa;
+        return { promesa, control };
       };
 
-      void (async () => {
-        // El siguiente trozo se pide mientras suena el actual: sin silencios entre frases.
-        let siguiente = pedir(0);
-        const primero = siguiente;
-        const controlPrimero = pedidos.current[pedidos.current.length - 1];
+      for (let i = 0; ; i++) {
+        if (!(await esperarTrozo(i))) break;
+        if (turno.current !== mio) return;
 
-        siguiente = Promise.race([
-          primero,
-          new Promise<string>((_, rechazar) => window.setTimeout(() => rechazar(new VozLenta()), ESPERA_PRIMER_TROZO_MS)),
-        ]);
-        // Solo si llegó TARDE su audio sobra (esa lectura ya va con la voz del navegador). A
-        // tiempo, el bucle de abajo lo reproduce y lo suelta él: soltarlo aquí también dejaba
-        // el reproductor sin audio y toda la respuesta salía con la voz del navegador.
-        void siguiente.catch((e: unknown) => {
-          if (e instanceof VozLenta) {
-            void primero.then((tarde) => URL.revokeObjectURL(tarde)).catch(() => {});
-            controlPrimero?.abort();
-            pedidos.current = pedidos.current.filter((c) => c !== controlPrimero);
-          }
-        });
+        if (vozPropia.current === false || !audio.current) {
+          await seguirConNavegador(i);
 
-        for (let i = 0; i < trozos.length; i++) {
-          let url: string;
-
-          try {
-            url = await siguiente;
-          } catch (error) {
-            if (turno.current !== mio) return;
-            if (error instanceof SinVozPropia) vozPropia.current = false;
-
-            abortarPedidos();
-            hablarNavegador(trozos.slice(i), mio);
-
-            return;
-          }
-
-          if (turno.current !== mio) {
-            URL.revokeObjectURL(url);
-
-            return;
-          }
-
-          vozPropia.current = true;
-          if (i + 1 < trozos.length) siguiente = pedir(i + 1);
-
-          try {
-            await reproducir(url);
-          } catch {
-            if (turno.current !== mio) return;
-
-            // El navegador no dejó sonar el audio (p. ej. sin toque previo): sigue la voz del sistema.
-            abortarPedidos();
-            hablarNavegador(trozos.slice(i), mio);
-
-            return;
-          } finally {
-            URL.revokeObjectURL(url);
-          }
-
-          if (turno.current !== mio) return;
+          return;
         }
 
-        setHablando(false);
-      })();
+        let espera = promesas.get(i);
+
+        if (!espera) espera = pedir(i).promesa;
+
+        if (i === 0) {
+          // Si el primer trozo tarda, se pasa a la voz del navegador antes que dejar a la persona en silencio.
+          const primero = espera;
+          const controlPrimero = pedidos.current[pedidos.current.length - 1];
+
+          espera = Promise.race([
+            primero,
+            new Promise<string>((_, rechazar) => window.setTimeout(() => rechazar(new VozLenta()), ESPERA_PRIMER_TROZO_MS)),
+          ]);
+          void espera.catch((e: unknown) => {
+            if (e instanceof VozLenta) {
+              void primero.then((tarde) => URL.revokeObjectURL(tarde)).catch(() => {});
+              controlPrimero?.abort();
+              pedidos.current = pedidos.current.filter((c) => c !== controlPrimero);
+            }
+          });
+        }
+
+        let url: string;
+
+        try {
+          url = await espera;
+        } catch (error) {
+          if (turno.current !== mio) return;
+          if (error instanceof SinVozPropia) vozPropia.current = false;
+
+          abortarPedidos();
+          await seguirConNavegador(i);
+
+          return;
+        }
+
+        if (turno.current !== mio) {
+          URL.revokeObjectURL(url);
+
+          return;
+        }
+
+        vozPropia.current = true;
+        // El siguiente trozo se pide mientras suena el actual: sin silencios entre frases.
+        if (i + 1 < cola.trozos.length && !promesas.has(i + 1)) pedir(i + 1);
+
+        try {
+          await reproducir(url);
+        } catch {
+          if (turno.current !== mio) return;
+
+          // El navegador no dejó sonar el audio (p. ej. sin toque previo): sigue la voz del sistema.
+          abortarPedidos();
+          await seguirConNavegador(i);
+
+          return;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+
+        if (turno.current !== mio) return;
+      }
+
+      if (turno.current === mio) setHablando(false);
+    };
+
+    const arrancar = () => {
+      if (arrancado || typeof window === "undefined") return;
+      arrancado = true;
+      setHablando(true);
+      void sonar();
+    };
+
+    return {
+      /** Texto ACUMULADO hasta ahora: entra a la cola hasta la última frase terminada. */
+      agregar(acumulado: string) {
+        if (cola.cerrada || turno.current !== mio) return;
+        const listo = preparar(acumulado);
+        const corte = Math.max(listo.lastIndexOf(". "), listo.lastIndexOf("? "), listo.lastIndexOf("! "), listo.lastIndexOf("\n"));
+
+        if (corte < consumido) return;
+        const tramo = listo.slice(consumido, corte + 1);
+
+        // La primera frase sale en cuanto existe (es lo único que se espera); después, tramos más largos.
+        if (tramo.trim().length < (cola.trozos.length === 0 ? 2 : 60)) return;
+        consumido = corte + 1;
+        empujar(cola.trozos.length === 0 ? primerTrozoCorto(trocearParaVoz(tramo)) : trocearParaVoz(tramo));
+        arrancar();
+      },
+      /** La respuesta completa: lo que falte entra a la cola y la lectura termina al acabarla. */
+      cerrar(final: string) {
+        if (cola.cerrada || turno.current !== mio) return;
+        const resto = preparar(final).slice(consumido);
+
+        empujar(cola.trozos.length === 0 ? primerTrozoCorto(trocearParaVoz(resto)) : trocearParaVoz(resto));
+        cola.cerrada = true;
+        cola.avisar?.();
+        if (cola.trozos.length === 0) {
+          if (!arrancado) setHablando(false);
+
+          return;
+        }
+        arrancar();
+      },
+    };
+  }, [idioma, cortar, abortarPedidos, hablarNavegador, reproducir]);
+
+  const hablar = useCallback(
+    (texto: string) => {
+      if (typeof window === "undefined") return;
+      hablarEnFlujo().cerrar(texto);
     },
-    [idioma, cortar, abortarPedidos, hablarNavegador, reproducir],
+    [hablarEnFlujo],
   );
 
-  return { soporta, hablando, hablar, parar };
+  return { soporta, hablando, hablar, hablarEnFlujo, parar };
 }
 
 // ── Lectura automática ────────────────────────────────────────────────────────

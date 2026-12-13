@@ -392,11 +392,15 @@ export function WidgetFlotanteIA({
 
       pintar();
 
+      // Con la voz activa, Elly empieza a hablar con la primera frase y no al final de la respuesta.
+      const lectura = modoVozRef.current || conversacion.activaRef.current ? habla.hablarEnFlujo() : null;
+
       await leerFlujo(respuesta, (evento) => {
         if (evento.t === "fase") {
           faseActual = evento.fase;
         } else if (evento.t === "delta") {
           texto += evento.texto;
+          lectura?.agregar(texto);
         } else if (evento.t === "paso") {
           const i = pasos.findIndex((p) => p.id === evento.id);
           const paso = { id: evento.id, herramienta: evento.herramienta, estado: evento.estado, resumen: evento.resumen };
@@ -428,12 +432,11 @@ export function WidgetFlotanteIA({
         void listarConversacionesWidget().then(setConversaciones).catch(() => { });
       }
 
-      // Con la lectura en voz alta activa, la respuesta se lee al terminar de llegar.
       const idRespuesta = crypto.randomUUID();
 
-      if ((modoVozRef.current || conversacion.activaRef.current) && texto.trim()) {
-        habla.hablar(texto);
-        setIdLeyendo(idRespuesta);
+      if (lectura) {
+        lectura.cerrar(texto);
+        if (texto.trim()) setIdLeyendo(idRespuesta);
       }
 
       if (texto.trim() || tarjetas.length > 0 || pasos.length > 0) {

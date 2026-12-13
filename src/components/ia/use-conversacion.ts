@@ -47,11 +47,18 @@ export function useConversacion({
   const hablabaRef = useRef(false);
   const { iniciar, detener, escuchando } = dictado;
 
+  // Con la lectura en flujo Elly puede terminar de hablar mientras la respuesta aún se cierra
+  // (`ocupado`): el «terminó» queda pendiente y el micrófono se abre cuando todo acaba.
+  const pendienteRef = useRef(false);
+
   useEffect(() => {
-    const termino = hablabaRef.current && !habla.hablando;
+    if (hablabaRef.current && !habla.hablando) pendienteRef.current = true;
+    // Escuchando de nuevo (p. ej. tras interrumpir a Elly), no queda nada pendiente.
+    if (escuchando) pendienteRef.current = false;
 
     hablabaRef.current = habla.hablando;
-    if (termino && activaRef.current && !ocupado && !escuchando) {
+    if (pendienteRef.current && !habla.hablando && activaRef.current && !ocupado && !escuchando) {
+      pendienteRef.current = false;
       // La frase anterior se borra al reabrir el micrófono.
       setOido("");
       iniciar();
@@ -60,6 +67,7 @@ export function useConversacion({
 
   const empezar = useCallback(() => {
     activaRef.current = true;
+    pendienteRef.current = false;
     setActiva(true);
     setOido("");
     habla.parar();
@@ -68,6 +76,7 @@ export function useConversacion({
 
   const terminar = useCallback(() => {
     activaRef.current = false;
+    pendienteRef.current = false;
     setActiva(false);
     detener();
     habla.parar();
@@ -76,6 +85,8 @@ export function useConversacion({
   /** El botón grande: interrumpe a Elly, da por terminada la frase o vuelve a escuchar. */
   const microfono = useCallback(() => {
     if (habla.hablando) {
+      // Se interrumpe a mano y el micrófono se abre aquí mismo: no queda un «terminó» pendiente.
+      pendienteRef.current = false;
       habla.parar();
       setOido("");
       iniciar();
@@ -87,7 +98,8 @@ export function useConversacion({
     }
   }, [habla, escuchando, ocupado, iniciar, detener]);
 
-  const fase: FaseConversacion = escuchando ? "escuchando" : ocupado ? "pensando" : habla.hablando ? "hablando" : "espera";
+  // Hablando va antes que pensando: con la lectura en flujo Elly habla mientras la respuesta sigue llegando.
+  const fase: FaseConversacion = escuchando ? "escuchando" : habla.hablando ? "hablando" : ocupado ? "pensando" : "espera";
 
   return {
     activa,
