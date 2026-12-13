@@ -77,7 +77,12 @@ export interface PropsMapaLaVega {
 }
 
 type Filtro = "todos" | "conFacilitador" | "sinFacilitador" | "aproximados";
-const FILTROS: Filtro[] = ["todos", "conFacilitador", "sinFacilitador", "aproximados"];
+const FILTROS: Filtro[] = [
+  "todos",
+  "conFacilitador",
+  "sinFacilitador",
+  "aproximados",
+];
 
 function pasaFiltro(l: LiceoMapaItem, filtro: Filtro) {
   const conProfes = (l.profesores?.length ?? 0) > 0;
@@ -116,14 +121,18 @@ export function MapaLaVegaCliente({
   const marcadorYoRef = useRef<L.Marker | null>(null);
   const puntosVisiblesRef = useRef<L.LatLngExpression[]>([]);
 
-  const [puntoLocal, setPuntoLocal] = useState<{ lat: number; lng: number } | null>(null);
+  const [puntoLocal, setPuntoLocal] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [municipio, setMunicipio] = useState("");
   const [aviso, setAviso] = useState<string | null>(null);
   const [localizando, setLocalizando] = useState(false);
   const [interactivo, setInteractivo] = useState(false);
 
-  const puntoProp = lat != null && lng != null && estaEnLaVega(lat, lng) ? { lat, lng } : null;
+  const puntoProp =
+    lat != null && lng != null && estaEnLaVega(lat, lng) ? { lat, lng } : null;
   const punto = puntoLocal ?? puntoProp;
 
   const textosPopup: TextosPopup = {
@@ -134,16 +143,29 @@ export function MapaLaVegaCliente({
     estudiantes: (n) => t("estudiantes", { n }),
     comoLlegar: t("comoLlegar"),
     formatearFecha: (iso) =>
-      new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
-        new Date(`${iso}T00:00:00Z`),
-      ),
+      new Intl.DateTimeFormat(locale, {
+        dateStyle: "medium",
+        timeZone: "UTC",
+      }).format(new Date(`${iso}T00:00:00Z`)),
   };
 
   // Leaflet vive fuera de React: sus manejadores leen siempre la versión
   // actual de props y textos a través de refs, sin reconstruir el mapa.
-  const vivo = useRef({ alCambiarCoordenadas, alSeleccionarLiceo, textosPopup, punto, t });
+  const vivo = useRef({
+    alCambiarCoordenadas,
+    alSeleccionarLiceo,
+    textosPopup,
+    punto,
+    t,
+  });
   useEffect(() => {
-    vivo.current = { alCambiarCoordenadas, alSeleccionarLiceo, textosPopup, punto, t };
+    vivo.current = {
+      alCambiarCoordenadas,
+      alSeleccionarLiceo,
+      textosPopup,
+      punto,
+      t,
+    };
   });
 
   /** Coloca (o mueve) la chincheta y avisa al formulario. Rechaza lo que caiga fuera de La Vega. */
@@ -153,7 +175,8 @@ export function MapaLaVegaCliente({
     if (!estaEnLaVega(latitud, longitud)) {
       setAviso(vivo.current.t("fueraDeLaVega"));
       const anterior = vivo.current.punto;
-      if (anterior) marcadorPuntoRef.current?.setLatLng([anterior.lat, anterior.lng]);
+      if (anterior)
+        marcadorPuntoRef.current?.setLatLng([anterior.lat, anterior.lng]);
       return;
     }
     setAviso(null);
@@ -172,7 +195,12 @@ export function MapaLaVegaCliente({
     fijarPuntoRef.current = fijarPunto;
   });
 
-  function crearChincheta(map: L.Map, latitud: number, longitud: number, arrastrable: boolean) {
+  function crearChincheta(
+    map: L.Map,
+    latitud: number,
+    longitud: number,
+    arrastrable: boolean,
+  ) {
     const m = L.marker([latitud, longitud], {
       icon: iconoPunto(),
       draggable: arrastrable,
@@ -213,7 +241,9 @@ export function MapaLaVegaCliente({
     const inicial = vivo.current.punto;
 
     const map = L.map(el, {
-      center: inicial ? [inicial.lat, inicial.lng] : [CENTRO_LA_VEGA.lat, CENTRO_LA_VEGA.lng],
+      center: inicial
+        ? [inicial.lat, inicial.lng]
+        : [CENTRO_LA_VEGA.lat, CENTRO_LA_VEGA.lng],
       zoom: inicial ? 15 : 10,
       minZoom: 9,
       maxZoom: 19,
@@ -238,7 +268,12 @@ export function MapaLaVegaCliente({
 
     capaLiceosRef.current = L.layerGroup().addTo(map);
     if (inicial) {
-      marcadorPuntoRef.current = crearChincheta(map, inicial.lat, inicial.lng, editable);
+      marcadorPuntoRef.current = crearChincheta(
+        map,
+        inicial.lat,
+        inicial.lng,
+        editable,
+      );
     }
 
     map.on("click", (e: L.LeafletMouseEvent) => {
@@ -247,6 +282,16 @@ export function MapaLaVegaCliente({
       setInteractivo(true);
       if (editable) fijarPuntoRef.current(e.latlng.lat, e.latlng.lng);
     });
+    // En el teléfono el arrastre arranca apagado para no secuestrar el scroll, pero esperar al
+    // «click» fallaba: un toque sobre un liceo abre su globo y no llega al mapa, y un toque que se
+    // mueve un poco no cuenta como click. Ahora el primer toque dentro del mapa lo activa.
+    const activarConToque = () => {
+      if (map.dragging.enabled()) return;
+      map.dragging.enable();
+      setInteractivo(true);
+    };
+    el.addEventListener("touchstart", activarConToque, { passive: true });
+    map.on("popupopen", activarConToque);
     map.on("mouseout", () => {
       map.scrollWheelZoom.disable();
       setInteractivo(false);
@@ -258,7 +303,10 @@ export function MapaLaVegaCliente({
       teselas.options.maxNativeZoom = TESELAS[tema].maxNativeZoom;
       teselas.setUrl(TESELAS[tema].url);
     });
-    observador.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    observador.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
 
     // Dentro de una pestaña oculta el contenedor mide 0 al montarse y Leaflet
     // calcula mal sus teselas (bloques grises). Al cambiar el tamaño, recalcula.
@@ -271,6 +319,7 @@ export function MapaLaVegaCliente({
     return () => {
       observador.disconnect();
       tamano.disconnect();
+      el.removeEventListener("touchstart", activarConToque);
       map.remove();
       mapaRef.current = null;
       marcadorPuntoRef.current = null;
@@ -283,8 +332,16 @@ export function MapaLaVegaCliente({
   // Si el formulario trae otra coordenada (p. ej. al cargar el expediente), mover la chincheta.
   useEffect(() => {
     const map = mapaRef.current;
-    if (!map || puntoLocal || lat == null || lng == null || !estaEnLaVega(lat, lng)) return;
-    if (marcadorPuntoRef.current) marcadorPuntoRef.current.setLatLng([lat, lng]);
+    if (
+      !map ||
+      puntoLocal ||
+      lat == null ||
+      lng == null ||
+      !estaEnLaVega(lat, lng)
+    )
+      return;
+    if (marcadorPuntoRef.current)
+      marcadorPuntoRef.current.setLatLng([lat, lng]);
     else marcadorPuntoRef.current = crearChincheta(map, lat, lng, editable);
   }, [lat, lng, puntoLocal, editable]);
 
@@ -300,7 +357,8 @@ export function MapaLaVegaCliente({
 
     const grupos = new Map<string, LiceoMapaItem[]>();
     for (const l of liceos) {
-      if (!estaEnLaVega(l.latitud, l.longitud) || !pasaFiltro(l, filtro)) continue;
+      if (!estaEnLaVega(l.latitud, l.longitud) || !pasaFiltro(l, filtro))
+        continue;
       const clave = `${l.latitud.toFixed(5)},${l.longitud.toFixed(5)}`;
       grupos.set(clave, [...(grupos.get(clave) ?? []), l]);
     }
@@ -332,7 +390,10 @@ export function MapaLaVegaCliente({
     }
 
     if (activo) {
-      map.setView((activo as L.Marker).getLatLng(), Math.max(map.getZoom(), 14));
+      map.setView(
+        (activo as L.Marker).getLatLng(),
+        Math.max(map.getZoom(), 14),
+      );
     } else {
       encuadrar();
     }
@@ -375,7 +436,11 @@ export function MapaLaVegaCliente({
       },
       (error) => {
         setLocalizando(false);
-        setAviso(error.code === error.PERMISSION_DENIED ? t("permisoDenegado") : t("ubicacionNoDisponible"));
+        setAviso(
+          error.code === error.PERMISSION_DENIED
+            ? t("permisoDenegado")
+            : t("ubicacionNoDisponible"),
+        );
       },
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
     );
@@ -387,7 +452,7 @@ export function MapaLaVegaCliente({
   return (
     <section aria-label={t("region")} className="space-y-3">
       {!compacto && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <label className="sr-only" htmlFor="mapa-municipio">
             {t("municipio")}
           </label>
@@ -395,7 +460,7 @@ export function MapaLaVegaCliente({
             id="mapa-municipio"
             value={municipio}
             onChange={(e) => irAMunicipio(e.target.value)}
-            className="h-11 rounded-control border border-linea-fuerte bg-background px-3 text-sm text-tinta outline-none focus-visible:ring-2 focus-visible:ring-marca-500"
+            className="h-11 w-full rounded-control border border-linea-fuerte bg-background px-3 text-sm text-tinta outline-none focus-visible:ring-2 focus-visible:ring-marca-500 sm:w-auto"
           >
             <option value="">{t("todaLaProvincia")}</option>
             {MUNICIPIOS_LA_VEGA.map((m) => (
@@ -405,29 +470,37 @@ export function MapaLaVegaCliente({
             ))}
           </select>
 
-          {modo === "liceos" &&
-            FILTROS.filter((f) => f !== "aproximados" || hayAproximados).map((f) => (
-              <button
-                key={f}
-                type="button"
-                aria-pressed={filtro === f}
-                onClick={() => setFiltro(f)}
-                className={cn(
-                  "inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-500",
-                  filtro === f
-                    ? "border-marca-500 bg-marca-50 text-marca-700"
-                    : "border-linea-fuerte text-tinta-2 hover:border-tinta hover:text-tinta",
-                )}
-              >
-                {t(`filtro.${f}`)}
-                <span className="text-xs text-tinta-3">{conteo(f)}</span>
-              </button>
-            ))}
+          {modo === "liceos" && (
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+              {FILTROS.filter((f) => f !== "aproximados" || hayAproximados).map(
+                (f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    aria-pressed={filtro === f}
+                    onClick={() => setFiltro(f)}
+                    className={cn(
+                      "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-500",
+                      filtro === f
+                        ? "border-marca-500 bg-marca-50 text-marca-700"
+                        : "border-linea-fuerte text-tinta-2 hover:border-tinta hover:text-tinta",
+                    )}
+                  >
+                    {t(`filtro.${f}`)}
+                    <span className="text-xs text-tinta-3">{conteo(f)}</span>
+                  </button>
+                ),
+              )}
+            </div>
+          )}
         </div>
       )}
 
       {aviso && (
-        <div role="alert" className="flex items-start gap-2 rounded-control bg-tinta p-3 text-sm text-background">
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-control bg-tinta p-3 text-sm text-background"
+        >
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{aviso}</span>
         </div>
@@ -441,13 +514,31 @@ export function MapaLaVegaCliente({
         />
 
         <div className="absolute top-3 right-3 z-[500] flex flex-col gap-2">
-          <button type="button" aria-label={t("acercar")} title={t("acercar")} className={BOTON_MAPA} onClick={() => mapaRef.current?.zoomIn()}>
+          <button
+            type="button"
+            aria-label={t("acercar")}
+            title={t("acercar")}
+            className={BOTON_MAPA}
+            onClick={() => mapaRef.current?.zoomIn()}
+          >
             <Plus className="size-5" />
           </button>
-          <button type="button" aria-label={t("alejar")} title={t("alejar")} className={BOTON_MAPA} onClick={() => mapaRef.current?.zoomOut()}>
+          <button
+            type="button"
+            aria-label={t("alejar")}
+            title={t("alejar")}
+            className={BOTON_MAPA}
+            onClick={() => mapaRef.current?.zoomOut()}
+          >
             <Minus className="size-5" />
           </button>
-          <button type="button" aria-label={t("verTodo")} title={t("verTodo")} className={BOTON_MAPA} onClick={encuadrar}>
+          <button
+            type="button"
+            aria-label={t("verTodo")}
+            title={t("verTodo")}
+            className={BOTON_MAPA}
+            onClick={encuadrar}
+          >
             <Maximize className="size-5" />
           </button>
           <button
@@ -458,7 +549,11 @@ export function MapaLaVegaCliente({
             onClick={localizarme}
             disabled={localizando}
           >
-            {localizando ? <Loader2 className="size-5 animate-spin" /> : <LocateFixed className="size-5 text-marca-600" />}
+            {localizando ? (
+              <Loader2 className="size-5 animate-spin" />
+            ) : (
+              <LocateFixed className="size-5 text-marca-600" />
+            )}
           </button>
         </div>
 
@@ -483,7 +578,9 @@ export function MapaLaVegaCliente({
                 {punto.lat.toFixed(6)}, {punto.lng.toFixed(6)}
               </span>
               <span className="text-tinta-3">
-                {t("cercaDe", { municipio: municipioMasCercano(punto.lat, punto.lng).nombre })}
+                {t("cercaDe", {
+                  municipio: municipioMasCercano(punto.lat, punto.lng).nombre,
+                })}
               </span>
               <a
                 href={enlaceComoLlegar(punto.lat, punto.lng)}
@@ -496,7 +593,9 @@ export function MapaLaVegaCliente({
               </a>
             </>
           ) : (
-            !editable && <span className="text-tinta-3">{t("sinUbicacion")}</span>
+            !editable && (
+              <span className="text-tinta-3">{t("sinUbicacion")}</span>
+            )
           )}
         </div>
       )}
