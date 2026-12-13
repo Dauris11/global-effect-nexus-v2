@@ -178,12 +178,7 @@ export const GEOMETRIA_CIRCUITO_UNIVERSITARIO: [number, number][] = [
 ];
 
 export type CategoriaParadaTimob =
-  | "sede"
-  | "ucateci"
-  | "unphu"
-  | "uasd"
-  | "utesa"
-  | "parada";
+  "sede" | "ucateci" | "unphu" | "uasd" | "utesa" | "parada";
 
 export interface ClasificacionParada {
   categoria: CategoriaParadaTimob;
@@ -258,8 +253,7 @@ export function calcularRumboGrados(
   const Δλ = aRad(lng2 - lng1);
   const y = Math.sin(Δλ) * Math.cos(φ2);
   const x =
-    Math.cos(φ1) * Math.sin(φ2) -
-    Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+    Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
   return (aDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
@@ -275,7 +269,11 @@ export function clasificarParadaInstitucional(
     .replace(/[\u0300-\u036f]/g, "")
     .toUpperCase();
 
-  if (limpio.includes("GLOBAL EFFECT") || limpio.includes("OFICINA CENTRAL") || limpio.includes("EDIFICIO")) {
+  if (
+    limpio.includes("GLOBAL EFFECT") ||
+    limpio.includes("OFICINA CENTRAL") ||
+    limpio.includes("EDIFICIO")
+  ) {
     return {
       categoria: "sede",
       sigla: "GE",
@@ -340,7 +338,13 @@ export function construirGeometriaRuta(
   if (paradas.length === 0) return GEOMETRIA_CIRCUITO_UNIVERSITARIO;
   const tieneCircuitoUniversitario = paradas.some((p) => {
     const c = clasificarParadaInstitucional(p).categoria;
-    return c === "sede" || c === "ucateci" || c === "unphu" || c === "uasd" || c === "utesa";
+    return (
+      c === "sede" ||
+      c === "ucateci" ||
+      c === "unphu" ||
+      c === "uasd" ||
+      c === "utesa"
+    );
   });
   if (tieneCircuitoUniversitario) {
     return GEOMETRIA_CIRCUITO_UNIVERSITARIO;
@@ -401,7 +405,8 @@ export function interpolarEstadoSimulacion({
   progreso: number;
   direccion: "ida" | "retorno";
 }): EstadoTelemetriaTimob {
-  const coords = geoCoords.length >= 2 ? geoCoords : GEOMETRIA_CIRCUITO_UNIVERSITARIO;
+  const coords =
+    geoCoords.length >= 2 ? geoCoords : GEOMETRIA_CIRCUITO_UNIVERSITARIO;
   const longitudTotalMetros = calcularLongitudRutaMetros(coords);
 
   const pClamped = Math.max(0, Math.min(1, progreso));
@@ -423,7 +428,12 @@ export function interpolarEstadoSimulacion({
   const fraccionesParada = paradas.map((parada) => ({
     parada,
     fraccion: proyectarCoordenadaEnRuta(coords, parada.lat, parada.lng),
-    distanciaDirecta: distanciaHaversineMetros(lat, lng, parada.lat, parada.lng),
+    distanciaDirecta: distanciaHaversineMetros(
+      lat,
+      lng,
+      parada.lat,
+      parada.lng,
+    ),
   }));
 
   // Velocidad comercial urbana (28 km/h en avenida; reduce a 12 km/h al acercarse a una parada)
@@ -456,7 +466,10 @@ export function interpolarEstadoSimulacion({
     const enParada = distanciaDirecta < 75;
     const segundos = enParada
       ? 15
-      : Math.max(25, Math.round(distanciaViaMetros / velocidadMetrosPorSeg + 25));
+      : Math.max(
+          25,
+          Math.round(distanciaViaMetros / velocidadMetrosPorSeg + 25),
+        );
     const minutos = enParada ? 0 : Math.max(1, Math.round(segundos / 60));
 
     etasPorParada[parada.id] = {
@@ -474,7 +487,8 @@ export function interpolarEstadoSimulacion({
   });
 
   if (!proximaParada && paradas.length > 0) {
-    proximaParada = direccion === "ida" ? paradas[paradas.length - 1] : paradas[0];
+    proximaParada =
+      direccion === "ida" ? paradas[paradas.length - 1] : paradas[0];
   }
 
   const etaProxima = proximaParada ? etasPorParada[proximaParada.id] : null;
@@ -506,7 +520,9 @@ export function iconoNodoParadaTimob({
   esSede,
   activa,
   etaTexto,
+  compacto = false,
 }: {
+  compacto?: boolean;
   orden: number;
   sigla: string;
   etiqueta: string;
@@ -554,7 +570,7 @@ export function iconoNodoParadaTimob({
         background: color-mix(in srgb, ${BLANCO} 96%, transparent);
         border: 1.5px solid ${colorBorde};
         border-radius: 9999px;
-        padding: 2px 8px 2px 4px;
+        padding: ${compacto ? "2px 4px" : "2px 8px 2px 4px"};
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
         white-space: nowrap;
       ">
@@ -567,7 +583,10 @@ export function iconoNodoParadaTimob({
           border-radius: 9999px;
           letter-spacing: 0.02em;
         ">${sigla}</span>
-        <span style="
+        ${
+          compacto
+            ? ""
+            : `<span style="
           font-size: 11px;
           font-weight: 700;
           color: ${TINTA};
@@ -578,7 +597,8 @@ export function iconoNodoParadaTimob({
           color: ${AZUL_OSCURO};
           border-left: 1px solid color-mix(in srgb, ${TINTA} 16%, transparent);
           padding-left: 5px;
-        ">${etaTexto}</span>
+        ">${etaTexto}</span>`
+        }
       </span>
     </div>
   `;

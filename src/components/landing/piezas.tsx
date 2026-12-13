@@ -24,7 +24,8 @@ export const CONTENEDOR = "mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-8";
  * siguiente y la página se leía como una lista, sin pausas que marcaran dónde
  * empieza otra cosa.
  */
-export const SECCION = "scroll-mt-36 border-t border-linea py-16 md:scroll-mt-24 md:py-28";
+export const SECCION =
+  "scroll-mt-36 border-t border-linea py-16 md:scroll-mt-24 md:py-28";
 
 /**
  * Titular de sección de la landing. Más grande que `texto-titulo-seccion`
@@ -78,7 +79,8 @@ export function CabeceraPregunta({
   titulo,
   id,
 }: {
-  etiqueta: string;
+  /** Opcional: una sección puede ir sin la píldora sobre el título (dic 2026, «Primer acceso»). */
+  etiqueta?: string;
   titulo: string;
   /** Ya no se pinta (se quitaron las descripciones bajo los títulos); se acepta mientras `page.tsx` la pase. */
   respuesta?: string;
@@ -86,8 +88,8 @@ export function CabeceraPregunta({
 }) {
   return (
     <div className="rv mb-10 max-w-[640px]">
-      <Etiqueta>{etiqueta}</Etiqueta>
-      <h2 id={id} className={cn(TITULO_SECCION, "mt-3.5")}>
+      {etiqueta && <Etiqueta>{etiqueta}</Etiqueta>}
+      <h2 id={id} className={cn(TITULO_SECCION, etiqueta && "mt-3.5")}>
         {titulo}
       </h2>
     </div>

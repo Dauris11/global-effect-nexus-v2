@@ -35,7 +35,11 @@ import {
   interpolarEstadoSimulacion,
   proyectarCoordenadaEnRuta,
 } from "./cinematica-timob";
-import { actualizarGuagua3D, iconoGuagua3D, moverGuaguaSuave } from "./marcador-guagua-3d";
+import {
+  actualizarGuagua3D,
+  iconoGuagua3D,
+  moverGuaguaSuave,
+} from "./marcador-guagua-3d";
 
 export interface PropsMapaTransporte {
   viajeInicial: (TransporteViaje & { paradas: TransporteParada[] }) | null;
@@ -70,6 +74,16 @@ export function MapaTransporteCliente({
   const [ampliado, setAmpliado] = useState(false);
   const [seguirGuagua, setSeguirGuagua] = useState(false);
   const [filtroActivo, setFiltroActivo] = useState<string>("all");
+  // En un teléfono las píldoras con nombre y ETA de nueve paradas tapaban el mapa: ahí cada
+  // parada queda en su número y sigla, y el nombre se ve al tocarla o en la lista de abajo.
+  const [esMovil, setEsMovil] = useState(false);
+  useEffect(() => {
+    const consulta = window.matchMedia("(max-width: 639px)");
+    const actualizar = () => setEsMovil(consulta.matches);
+    actualizar();
+    consulta.addEventListener("change", actualizar);
+    return () => consulta.removeEventListener("change", actualizar);
+  }, []);
   const [estadoGpsUsuario, setEstadoGpsUsuario] = useState<
     "inactivo" | "buscando" | "activo"
   >("inactivo");
@@ -87,8 +101,8 @@ export function MapaTransporteCliente({
 
   const tieneGpsChoferEnVivo = Boolean(
     viaje?.estado === "en_curso" &&
-      typeof viaje?.lat_actual === "number" &&
-      typeof viaje?.lng_actual === "number",
+    typeof viaje?.lat_actual === "number" &&
+    typeof viaje?.lng_actual === "number",
   );
 
   // Si el chofer reporta GPS real, proyectamos su coordenada sobre el trazado
@@ -151,9 +165,7 @@ export function MapaTransporteCliente({
     const mapa = mapaRef.current;
     if (!mapa) return;
     const puntos: [number, number][] =
-      paradas.length > 0
-        ? paradas.map((p) => [p.lat, p.lng])
-        : geoCoords;
+      paradas.length > 0 ? paradas.map((p) => [p.lat, p.lng]) : geoCoords;
     if (puntos.length > 0) {
       mapa.fitBounds(L.latLngBounds(puntos), {
         padding: [48, 48],
@@ -231,9 +243,7 @@ export function MapaTransporteCliente({
           zIndexOffset: 4000,
         })
           .addTo(mapa)
-          .bindTooltip(
-            `<strong>${escapar(t("timob.yourLocation"))}</strong>`,
-          );
+          .bindTooltip(`<strong>${escapar(t("timob.yourLocation"))}</strong>`);
       } else {
         marcadorUsuarioRef.current.setLatLng(coords);
       }
@@ -305,7 +315,10 @@ export function MapaTransporteCliente({
       teselas.options.maxNativeZoom = TESELAS[tema].maxNativeZoom;
       teselas.setUrl(TESELAS[tema].url);
     });
-    observadorTema.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    observadorTema.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
 
     L.control.zoom({ position: "bottomright" }).addTo(mapa);
 
@@ -340,10 +353,14 @@ export function MapaTransporteCliente({
     // Marcadores de paradas (Edificio Global Effect y Universidades UCATECI, UNPHU, UASD, UTESA)
     paradas.forEach((parada) => {
       const info = clasificarParadaInstitucional(parada);
-      const eta = tieneGpsChoferEnVivo ? telemetria.etasPorParada[parada.id] : undefined;
+      const eta = tieneGpsChoferEnVivo
+        ? telemetria.etasPorParada[parada.id]
+        : undefined;
       const etaTexto = eta?.enParada
         ? t("timob.atStopNow")
-        : t("timob.etaMinutes", { minutes: eta?.minutos ?? parada.minutos_estimados });
+        : t("timob.etaMinutes", {
+            minutes: eta?.minutos ?? parada.minutos_estimados,
+          });
 
       const marker = L.marker([parada.lat, parada.lng], {
         icon: iconoNodoParadaTimob({
@@ -351,8 +368,10 @@ export function MapaTransporteCliente({
           sigla: info.sigla,
           etiqueta: info.etiquetaCorta,
           esSede: info.esSede,
-          activa: telemetria.proximaParada?.id === parada.id,
+          activa:
+            tieneGpsChoferEnVivo && telemetria.proximaParada?.id === parada.id,
           etaTexto,
+          compacto: esMovil,
         }),
         zIndexOffset: info.esSede ? 600 : 450,
       }).addTo(mapa);
@@ -426,7 +445,10 @@ export function MapaTransporteCliente({
       `);
     }
 
-    const puntosEncuadre: [number, number][] = paradas.map((p) => [p.lat, p.lng]);
+    const puntosEncuadre: [number, number][] = paradas.map((p) => [
+      p.lat,
+      p.lng,
+    ]);
     if (puntosEncuadre.length > 0) {
       mapa.fitBounds(L.latLngBounds(puntosEncuadre), {
         padding: [48, 48],
@@ -472,10 +494,14 @@ export function MapaTransporteCliente({
       if (!marker) return;
 
       const info = clasificarParadaInstitucional(parada);
-      const eta = tieneGpsChoferEnVivo ? telemetria.etasPorParada[parada.id] : undefined;
+      const eta = tieneGpsChoferEnVivo
+        ? telemetria.etasPorParada[parada.id]
+        : undefined;
       const etaTexto = eta?.enParada
         ? t("timob.atStopNow")
-        : t("timob.etaMinutes", { minutes: eta?.minutos ?? parada.minutos_estimados });
+        : t("timob.etaMinutes", {
+            minutes: eta?.minutos ?? parada.minutos_estimados,
+          });
 
       marker.setIcon(
         iconoNodoParadaTimob({
@@ -484,13 +510,15 @@ export function MapaTransporteCliente({
           etiqueta: info.etiquetaCorta,
           esSede: info.esSede,
           activa:
-            telemetria.proximaParada?.id === parada.id ||
+            (tieneGpsChoferEnVivo &&
+              telemetria.proximaParada?.id === parada.id) ||
             filtroActivo === parada.id,
           etaTexto,
+          compacto: esMovil,
         }),
       );
     });
-  }, [paradas, telemetria, filtroActivo, t, tieneGpsChoferEnVivo]);
+  }, [paradas, telemetria, filtroActivo, t, tieneGpsChoferEnVivo, esMovil]);
 
   // 4. Actualización del marcador 3D de la guagua institucional
   useEffect(() => {
@@ -505,8 +533,7 @@ export function MapaTransporteCliente({
       return;
     }
 
-    const estadoVisual =
-      viaje?.estado === "averiado" ? "averiado" : "en_curso";
+    const estadoVisual = viaje?.estado === "averiado" ? "averiado" : "en_curso";
 
     const datosGuagua = {
       rumbo: telemetria.rumbo,
@@ -537,7 +564,11 @@ export function MapaTransporteCliente({
     if (marcadorGuaguaRef.current) {
       // El marcador se conserva y se actualiza: cambiar el icono reiniciaría
       // las animaciones, y `setLatLng` directo haría saltar a la guagua.
-      moverGuaguaSuave(marcadorGuaguaRef.current, telemetria.lat, telemetria.lng);
+      moverGuaguaSuave(
+        marcadorGuaguaRef.current,
+        telemetria.lat,
+        telemetria.lng,
+      );
       actualizarGuagua3D(marcadorGuaguaRef.current, datosGuagua);
       marcadorGuaguaRef.current.setPopupContent(popupGuaguaHtml);
     } else {
@@ -614,40 +645,52 @@ export function MapaTransporteCliente({
                 {t("timob.radarTitle")}
               </span>
 
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-semaforo-verde/30 bg-semaforo-verde/10 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-semaforo-verde">
-                <span className="size-2 animate-pulse rounded-full bg-semaforo-verde" />
-                {t("timob.liveBadge")}
-              </span>
-
-              <Badge variant="marca" className="gap-1 text-[11px]">
-                <Radio className="size-3" />
-                {tieneGpsChoferEnVivo
-                  ? t("timob.gpsLiveTag")
-                  : t("timob.kinematicTag")}
-              </Badge>
+              {/* «EN VIVO» solo cuando un chofer transmite: antes salía siempre, también con la
+                  guagua en la base, y la página decía «En camino» de un viaje que no había salido. */}
+              {tieneGpsChoferEnVivo ? (
+                <>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-semaforo-verde/30 bg-semaforo-verde/10 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-semaforo-verde">
+                    <span className="size-2 animate-pulse rounded-full bg-semaforo-verde" />
+                    {t("timob.liveBadge")}
+                  </span>
+                  <Badge variant="marca" className="gap-1 text-[11px]">
+                    <Radio className="size-3" />
+                    {t("timob.gpsLiveTag")}
+                  </Badge>
+                </>
+              ) : (
+                <Badge variant="secondary" className="gap-1 text-[11px]">
+                  <Clock className="size-3" />
+                  {t("timob.noLiveTrip")}
+                </Badge>
+              )}
             </div>
 
             <div className="flex items-center gap-1.5">
-              <Button
-                type="button"
-                variant={seguirGuagua ? "default" : "outline"}
-                size="sm"
-                className="gap-1.5"
-                onClick={() => {
-                  const nuevo = !seguirGuagua;
-                  setSeguirGuagua(nuevo);
-                  if (nuevo && mapaRef.current) {
-                    mapaRef.current.flyTo(
-                      [telemetria.lat, telemetria.lng],
-                      16,
-                      { duration: 0.8 },
-                    );
-                  }
-                }}
-              >
-                <Bus className="size-4" />
-                {seguirGuagua ? t("timob.followingBus") : t("timob.followBus")}
-              </Button>
+              {tieneGpsChoferEnVivo && (
+                <Button
+                  type="button"
+                  variant={seguirGuagua ? "default" : "outline"}
+                  size="sm"
+                  className="gap-1.5"
+                  onClick={() => {
+                    const nuevo = !seguirGuagua;
+                    setSeguirGuagua(nuevo);
+                    if (nuevo && mapaRef.current) {
+                      mapaRef.current.flyTo(
+                        [telemetria.lat, telemetria.lng],
+                        16,
+                        { duration: 0.8 },
+                      );
+                    }
+                  }}
+                >
+                  <Bus className="size-4" />
+                  {seguirGuagua
+                    ? t("timob.followingBus")
+                    : t("timob.followBus")}
+                </Button>
+              )}
 
               <Button
                 type="button"
@@ -725,7 +768,7 @@ export function MapaTransporteCliente({
           />
 
           {/* Tarjeta flotante de telemetría en vivo (esquina superior izquierda) */}
-          <div className="pointer-events-none absolute top-3 left-3 z-[400] max-w-xs">
+          <div className="pointer-events-none absolute top-3 left-3 z-[400] max-w-[calc(100%-4.5rem)] sm:max-w-xs">
             <Card className="pointer-events-auto border-linea/70 bg-card/95 p-3 shadow-elevada backdrop-blur-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 text-xs font-bold text-tinta">
@@ -734,12 +777,18 @@ export function MapaTransporteCliente({
                 </span>
                 <Badge
                   variant={
-                    viaje?.estado === "averiado" ? "destructive" : "marca"
+                    viaje?.estado === "averiado"
+                      ? "destructive"
+                      : tieneGpsChoferEnVivo
+                        ? "marca"
+                        : "secondary"
                   }
                 >
                   {viaje?.estado === "averiado"
                     ? t("status.averiado")
-                    : t("status.en_curso")}
+                    : tieneGpsChoferEnVivo
+                      ? t("status.en_curso")
+                      : t("status.programado")}
                 </Badge>
               </div>
 
@@ -749,17 +798,19 @@ export function MapaTransporteCliente({
                     <Clock className="size-4 shrink-0" />
                     {t("departure")}: {viaje?.hora_salida ?? "06:00"}
                   </span>
-                  <span className="font-semibold text-marca-700">
-                    {Math.round(telemetria.velocidadKmh)} km/h
-                  </span>
+                  {tieneGpsChoferEnVivo && (
+                    <span className="font-semibold text-marca-700">
+                      {Math.round(telemetria.velocidadKmh)} km/h
+                    </span>
+                  )}
                 </p>
 
-                {nombreProximaParada && (
+                {tieneGpsChoferEnVivo && nombreProximaParada && (
                   <p className="flex items-center gap-1 text-tinta">
                     <MapPin className="size-4 shrink-0 text-marca-600" />
                     <span className="truncate">
-                      {t("approaching")}:{" "}
-                      <strong>{nombreProximaParada}</strong> (
+                      {t("approaching")}: <strong>{nombreProximaParada}</strong>{" "}
+                      (
                       {t("timob.etaMinutes", {
                         minutes: telemetria.etaProximaMinutos,
                       })}
@@ -841,8 +892,12 @@ export function MapaTransporteCliente({
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {paradas.map((p) => {
             const info = clasificarParadaInstitucional(p);
-            const eta = telemetria.etasPorParada[p.id];
-            const esProxima = telemetria.proximaParada?.id === p.id;
+            // Sin chofer transmitiendo no hay «próxima parada» ni ETA en vivo: se muestra el tiempo del horario.
+            const eta = tieneGpsChoferEnVivo
+              ? telemetria.etasPorParada[p.id]
+              : undefined;
+            const esProxima =
+              tieneGpsChoferEnVivo && telemetria.proximaParada?.id === p.id;
             const seleccionada = filtroActivo === p.id;
             const Icono = info.esSede
               ? Building2
@@ -906,9 +961,10 @@ export function MapaTransporteCliente({
 
                   <div className="mt-2 flex items-center justify-between text-[11px] text-tinta-3">
                     <span>
-                      {t("timob.distanceAway", {
-                        meters: eta?.distanciaMetros ?? 0,
-                      })}
+                      {tieneGpsChoferEnVivo &&
+                        t("timob.distanceAway", {
+                          meters: eta?.distanciaMetros ?? 0,
+                        })}
                     </span>
                     <span className="font-semibold text-marca-600">
                       {t("timob.focusOnMap")} →

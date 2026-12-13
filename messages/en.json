@@ -563,7 +563,6 @@
     "v_eq_2_s": "Today",
     "v_eq_3_t": "Scholars without a sponsor",
     "v_eq_3_s": "This week",
-    "stepsTag": "First sign-in",
     "stepsTitle": "How do I sign in for the first time?",
     "step_1_t": "Get your invitation",
     "step_2_t": "Sign in with Google or your email",
@@ -10639,7 +10638,8 @@
       "stopTypeUniversity": "University Campus",
       "stopTypeCorridor": "Official Stop",
       "focusOnMap": "Focus on map",
-      "yourLocation": "Your current location"
+      "yourLocation": "Your current location",
+      "noLiveTrip": "No trip in progress"
     },
     "breakdownAlert": "Transport Alert in Route",
     "gpsErrorTitle": "Location access required",
@@ -12079,13 +12079,16 @@
     "horarioPendiente": "Hours to be confirmed",
     "correo": "Email",
     "comoLlegar": "Get directions",
-    "waze": "Open in Waze",
     "verMapa": "View interactive map",
     "mapaInteractivo": "Interactive map of the Foundation’s location",
     "pendiente": "pending",
     "etiquetaPin": "La Vega",
     "santoDomingo": "Santo Domingo",
-    "santiago": "Santiago"
+    "santiago": "Santiago",
+    "googleMaps": "Google Maps",
+    "wazeApp": "Waze",
+    "appleMaps": "Apple Maps",
+    "abrirEn": "Open in {app}"
   },
   "landingPie": {
     "ubicacion": "La Vega, Dominican Republic",

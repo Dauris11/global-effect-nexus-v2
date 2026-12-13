@@ -563,7 +563,6 @@
     "v_eq_2_s": "Hoy",
     "v_eq_3_t": "Becados sin patrocinador",
     "v_eq_3_s": "Semana",
-    "stepsTag": "Primer acceso",
     "stepsTitle": "¿Cómo entro por primera vez?",
     "step_1_t": "Recibe tu invitación",
     "step_2_t": "Entra con Google o con tu correo",
@@ -10639,7 +10638,8 @@
       "stopTypeUniversity": "Recinto Universitario",
       "stopTypeCorridor": "Parada Oficial",
       "focusOnMap": "Ver en mapa",
-      "yourLocation": "Tu ubicación actual"
+      "yourLocation": "Tu ubicación actual",
+      "noLiveTrip": "Sin viaje en curso"
     },
     "breakdownAlert": "Alerta del transporte en ruta",
     "gpsErrorTitle": "Acceso a ubicación requerido",
@@ -12079,13 +12079,16 @@
     "horarioPendiente": "Horario por confirmar",
     "correo": "Correo",
     "comoLlegar": "Cómo llegar",
-    "waze": "Abrir en Waze",
     "verMapa": "Ver mapa interactivo",
     "mapaInteractivo": "Mapa interactivo de la ubicación de la Fundación",
     "pendiente": "pendiente",
     "etiquetaPin": "La Vega",
     "santoDomingo": "Santo Domingo",
-    "santiago": "Santiago"
+    "santiago": "Santiago",
+    "googleMaps": "Google Maps",
+    "wazeApp": "Waze",
+    "appleMaps": "Mapas de Apple",
+    "abrirEn": "Abrir en {app}"
   },
   "landingPie": {
     "ubicacion": "La Vega, República Dominicana",
