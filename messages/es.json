@@ -4577,7 +4577,10 @@
       "estado": "Estado",
       "proyecto": "Proyecto",
       "banda": "Rango de nota",
-      "materia": "Materia"
+      "materia": "Materia",
+      "cuenta": "Estado de la cuenta",
+      "rol": "Rol",
+      "personas": "Personas"
     }
   },
   "aiChat": {

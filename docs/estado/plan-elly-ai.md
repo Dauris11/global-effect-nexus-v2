@@ -1,6 +1,6 @@
 # Plan: Elly AI (agentes por rol) y automatización de Contabilidad
 
-Respuesta al «Primer paso» de `prompt-agente-ia-y-automatizacion-global-effect.md`.
+Respuesta al «Primer paso» de `../prompts/agente-ia-y-automatizacion.md`.
 Plan aprobado el 24 oct 2026; estado de la implementación justo debajo.
 
 ## Estado de implementación (24 oct 2026)

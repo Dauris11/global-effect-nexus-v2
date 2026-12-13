@@ -9,7 +9,7 @@ import { GraficoBarras, TONO } from "@/components/ui/grafico";
 import type { ClaveDesglose } from "@/server/reportes/desglose";
 
 /** `clave`: el valor crudo (p. ej. el estado) con el que se pide el desglose al tocar la fila o la barra. */
-type DatoSimple = { nombre: string; valor: number; color?: string; clave?: string };
+export type DatoSimple = { nombre: string; valor: number; color?: string; clave?: string };
 
 /**
  * El bloque de todo reporte (dic 2026): PRIMERO la tabla, exportable, que es el dato que se lee y se manda; DEBAJO,
@@ -18,7 +18,7 @@ type DatoSimple = { nombre: string; valor: number; color?: string; clave?: strin
  *
  * Con `total`, la tabla añade la columna de porcentaje. Con `desglose`, tocar una barra abre el detalle.
  */
-function BloqueDatos({
+export function BloqueDatos({
   titulo,
   columnaNombre,
   columnaValor,

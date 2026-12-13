@@ -1,7 +1,7 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { GraficoAnillo, GraficoBarras, LeyendaGrafico, TONO } from "@/components/ui/grafico";
+import { BloqueDatos } from "@/components/reportes/paneles-reportes";
+import { TONO } from "@/components/ui/grafico";
 
 export type SeriePersonalItem = {
   nombre: string;
@@ -27,6 +27,9 @@ export function GraficasPersonal({
     sinAcceso: string;
     inactivas: string;
     vacio: string;
+    columnaCuenta: string;
+    columnaRol: string;
+    columnaPersonas: string;
   };
 }) {
   const serieCuentas = [
@@ -44,41 +47,23 @@ export function GraficasPersonal({
       color: idx === 0 ? TONO.oscuro : TONO.base,
     }));
 
+  // Reportes (dic 2026): tabla exportable primero y barras horizontales debajo, como en todo Reportes.
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold">{etiquetas.tituloCuentas}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid items-center gap-3 sm:grid-cols-2">
-            <GraficoAnillo
-              datos={serieCuentas}
-              etiqueta={etiquetas.tituloCuentas}
-              vacio={etiquetas.vacio}
-              centro={{ valor: cuentas.total }}
-            />
-            <LeyendaGrafico enLista items={serieCuentas} />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold">{etiquetas.tituloRoles}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <GraficoBarras
-            datos={serieRoles}
-            claveX="nombre"
-            series={[{ clave: "valor", nombre: etiquetas.tituloRoles, color: TONO.base }]}
-            etiqueta={etiquetas.tituloRoles}
-            vacio={etiquetas.vacio}
-            orientacion="filas"
-            colorFila={(_f, i) => serieRoles[i]?.color ?? ""}
-          />
-        </CardContent>
-      </Card>
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <BloqueDatos
+        titulo={etiquetas.tituloCuentas}
+        columnaNombre={etiquetas.columnaCuenta}
+        columnaValor={etiquetas.columnaPersonas}
+        datos={serieCuentas}
+        total={cuentas.total}
+      />
+      <BloqueDatos
+        titulo={etiquetas.tituloRoles}
+        columnaNombre={etiquetas.columnaRol}
+        columnaValor={etiquetas.columnaPersonas}
+        datos={serieRoles}
+        total={serieRoles.reduce((n, r) => n + r.valor, 0)}
+      />
     </div>
   );
 }

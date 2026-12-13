@@ -1,3 +1,6 @@
+> **Sustituido (12 dic 2026):** las entregas ya están escritas en [`tesis/`](tesis/), desde el código actual. Este
+> plan queda como histórico de cómo se pensó generarlas; algunas cifras y supuestos de abajo están desactualizados.
+
 # Plan Maestro de Generación de Entregas — Sistema Web Inteligente para la Gestión Académica y Administrativa de la Fundación Global Effect
 
 Este documento sirve como guía y conjunto de instrucciones estructuradas para que **Claude** (o cualquier otro asistente de IA) genere de manera automatizada y precisa los documentos correspondientes a las entregas restantes (**Segunda a Sexta**) del proyecto de grado **Sistema Web Inteligente para la Gestión Académica y Administrativa de la Fundación Global Effect**, basándose fielmente en el código de base de datos y la arquitectura técnica ya implementados.

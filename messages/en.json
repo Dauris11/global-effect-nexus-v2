@@ -4577,7 +4577,10 @@
       "estado": "Status",
       "proyecto": "Project",
       "banda": "Grade range",
-      "materia": "Subject"
+      "materia": "Subject",
+      "cuenta": "Account status",
+      "rol": "Role",
+      "personas": "People"
     }
   },
   "aiChat": {

@@ -1,6 +1,6 @@
 # Prompt: Elly AI (agentes por rol) y automatización de Contabilidad
 
-Complementa `prompt-portales-erp-global-effect.md`. Lee el repo y ambos documentos antes de proponer nada. Entrega un plan por fases y espera mi aprobación antes de migraciones.
+Complementa `portales-erp.md`. Lee el repo y ambos documentos antes de proponer nada. Entrega un plan por fases y espera mi aprobación antes de migraciones.
 
 ## 0. Ajustes al prompt anterior
 
