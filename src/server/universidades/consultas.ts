@@ -1,6 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
 import { etiquetaPeriodo } from "@/lib/gradua";
-import { calcularIndice, RETIRADA, type ReglasIndice, type ResultadoIndice } from "@/lib/indice-academico";
+import { calcularIndice, NOTA_APROBATORIA_NUMERICA, NOTA_RETIRADA_MAXIMA, notaNumerica, RETIRADA, type ReglasIndice, type ResultadoIndice } from "@/lib/indice-academico";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 
 /**
@@ -218,6 +218,11 @@ export function estadoDeLetra(letra: string, reglas: ReglasIndice & { letraMinim
   if (l === "NP") return "reprobada";
   if (l === "I" || l === "IT") return "cursando";
 
+  // Escala numérica (UASD): 30 o menos es retirada; se aprueba con 70 (Arts. 12, 18 y 65).
+  const nota = notaNumerica(l);
+
+  if (nota !== null) return nota <= NOTA_RETIRADA_MAXIMA ? "retirada" : nota >= NOTA_APROBATORIA_NUMERICA ? "aprobada" : "reprobada";
+
   const valor = reglas.puntosPorLetra[l];
   const minimo = reglas.puntosPorLetra[reglas.letraMinima.toUpperCase()];
 
@@ -363,7 +368,7 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
         estado: estadoDeLetra(a.letra, reglas),
         letra: a.letra,
         periodo: etiquetaPeriodo(a.anio, a.ronda),
-        puntos: a.puntos ?? (a.letra.toUpperCase() === RETIRADA ? 0 : (reglas.puntosPorLetra[a.letra.toUpperCase()] ?? 0) * a.creditos),
+        puntos: a.puntos ?? (a.letra.toUpperCase() === RETIRADA ? 0 : (notaNumerica(a.letra) ?? reglas.puntosPorLetra[a.letra.toUpperCase()] ?? 0) * a.creditos),
         detalle: a.detalle,
         fuente: a.fuente === "gradua" ? ("gradua" as const) : ("sistema" as const),
         retiros: retirosPorCodigo.get(m.codigo.toUpperCase()) ?? 0,

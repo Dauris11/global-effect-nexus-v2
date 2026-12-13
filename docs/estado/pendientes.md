@@ -11,6 +11,21 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 (historial) o en su plan. Los temas grandes tienen plan propio en
 [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md).
 
+**Cerrado el 13 dic 2026 (tarde)**
+
+- [x] UASD con su reglamento (Res. 2003-084, migración `0202`): semestres, índice de 0 a 100 (el motor reconoce notas numéricas; 30 o menos = retirada), normal ≥ 70 y prueba < 60, tope de 20 créditos, resumen para Elly y 15 carreras del Centro La Vega.
+- [x] Conocimiento de Elly de producción: 26 documentos (`db/datos/conocimiento-produccion.mjs`, `scripts/sembrar-conocimiento.mjs`); los 17 «[PRUEBA]» borrados. 12 documentos esperan que Dirección los verifique en Configuración → Conocimiento.
+- [x] Elly en conversación habla desde la primera frase (voz en flujo) y prepara el turno en paralelo; el esqueleto shimmer vuelve a verse; mapa de transporte sin «EN VIVO» falso; mapa de liceos usable en el teléfono; «Sabana Rey» también cuenta como zona de transporte.
+
+**Abierto que apareció el 13 dic 2026**
+
+- [ ] `src/server/ia/reglamento.ts` le dice a Elly como hecho «Observación Académica», «Comité de Becas» y «primer fin de semana de cada mes», que `por-entregar.md` tiene sin decidir; y `becas.indice_minimo` (3) no cuadra con `GPA_PRUEBA_ACADEMICA` (2).
+- [ ] UASD redondea el índice a una décima (Art. 11); el sistema redondea a centésimas.
+- [ ] Rancho Viejo es zona de transporte pero no está en la ruta de la `0126`.
+- [ ] Solo owner o developer pueden verificar documentos de Elly compartidos entre agentes (`puedeGestionarAgentes`).
+- [ ] El chat de página completa (estudiante y `/chat-ia`) responde por acción de servidor, sin flujo: en conversación tarda más que el widget.
+- [ ] Probar en el portal, con sesión, el shimmer y la conversación por voz (la sesión de pruebas `e2e/.auth/owner.json` venció: `npm run test:ux:login`).
+
 **Depende de Dirección o del usuario** (datos y decisiones en [`por-entregar.md`](por-entregar.md))
 - [ ] **Reglamento de cada universidad** (división del año, letras, retiradas, mínimos, graduación,
       calendario): ya se carga en el sistema desde la ficha de la universidad (`0200`); faltan los datos.

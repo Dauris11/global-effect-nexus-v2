@@ -9,7 +9,8 @@ import { faseComedor, type EstadoInscripcion } from "@/server/comida/consultas";
  */
 
 /** Zonas que usan la guagua (regla 16: solo estas cinco). */
-const ZONAS_TRANSPORTE = ["rincon", "jima", "ranchito", "saba rey", "rancho viejo"];
+// «Sabana Rey» es como la escribe la ruta (0126); «Saba Rey», como la dicen. Las dos valen.
+const ZONAS_TRANSPORTE = ["rincon", "jima", "ranchito", "saba rey", "sabana rey", "rancho viejo"];
 
 const sinAcentos = (texto: string) =>
   texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

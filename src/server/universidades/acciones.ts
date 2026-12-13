@@ -101,9 +101,10 @@ export async function guardarUniversidad(_p: EstadoCatalogo, d: FormData): Promi
   const redondeo = texto(d, "redondeo", 12) === "redondear" ? "redondear" : "truncar";
   const confirmadas = d.get("confirmadas") === "si";
   // Escala y umbrales de alerta: vacío = sin definir (se usa el umbral global).
-  const indiceMaximo = numeroOpcional(d, "indice_maximo", 10);
-  const minimoPeriodo = numeroOpcional(d, "minimo_periodo", 10);
-  const minimoAcumulado = numeroOpcional(d, "minimo_acumulado", 10);
+  // Hasta 100: la UASD mide el índice de 0 a 100 (Res. 2003-084), no de 0 a 4.
+  const indiceMaximo = numeroOpcional(d, "indice_maximo", 100);
+  const minimoPeriodo = numeroOpcional(d, "minimo_periodo", 100);
+  const minimoAcumulado = numeroOpcional(d, "minimo_acumulado", 100);
   // Reglamento: tope de créditos (vacío = el general), requisitos y resumen que lee Elly.
   const creditosTexto = texto(d, "creditos_maximos", 3);
   const creditosMaximos = creditosTexto === "" ? null : Number(creditosTexto);

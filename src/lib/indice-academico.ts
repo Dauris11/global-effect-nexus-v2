@@ -29,6 +29,24 @@ export type ResultadoIndice = {
 };
 
 export const RETIRADA = "R";
+
+/**
+ * Escala numérica (UASD, Res. 2003-084): la calificación es la nota de 0 a 100 y el índice es el
+ * promedio ponderado de esas notas, sin letras de por medio (Art. 11). Se reconoce por la forma del
+ * resultado («85», «72.5»): las universidades de letras nunca guardan números, así que no cambia nada
+ * para ellas. Una nota de 30 o menos cuenta como retirada y no se computa (Arts. 12 y 39).
+ */
+export const NOTA_RETIRADA_MAXIMA = 30;
+export const NOTA_APROBATORIA_NUMERICA = 70;
+
+export function notaNumerica(resultado: string): number | null {
+  const t = resultado.trim().replace(",", ".");
+
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(t)) return null;
+  const n = Number(t);
+
+  return n <= 100 ? n : null;
+}
 /** Calificaciones oficiales sin puntuación en el índice (UCATECI Art. 34.2). */
 export const LETRAS_SIN_PUNTUACION = ["I", "IT", "P", "NP"] as const;
 const CONJUNTO_SIN_PUNTUACION = new Set<string>(LETRAS_SIN_PUNTUACION);
@@ -48,6 +66,17 @@ export function calcularIndice(cursadas: readonly Cursada[], reglas: ReglasIndic
     }
 
     if (CONJUNTO_SIN_PUNTUACION.has(letra)) {
+      continue;
+    }
+
+    const nota = notaNumerica(letra);
+
+    if (nota !== null) {
+      // Escala numérica: 30 o menos es retirada y no pesa en el índice (UASD Art. 12).
+      if (nota <= NOTA_RETIRADA_MAXIMA) continue;
+      puntos += nota * c.creditos;
+      divisor += c.creditos;
+      cursados += c.creditos;
       continue;
     }
 
