@@ -113,7 +113,7 @@ export function VerificarCodigoCorreo({
         />
       </div>
 
-      <Button type="submit" disabled={verificando} className="h-10 w-full">
+      <Button type="submit" disabled={verificando} className="h-10 w-full pointer-coarse:h-11">
         {verificando ? (
           <Loader2 className="size-4 animate-spin" aria-hidden />
         ) : (

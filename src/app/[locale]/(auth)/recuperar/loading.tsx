@@ -14,8 +14,8 @@ export default function CargandoRecuperar() {
       <Skeleton className="mt-2 h-4 w-72 max-w-full" />
       <div className="mt-8 space-y-4">
         <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-10 w-full rounded-full" />
-        <Skeleton className="h-10 w-full rounded-full" />
+        <Skeleton className="h-10 w-full rounded-full pointer-coarse:h-11" />
+        <Skeleton className="h-10 w-full rounded-full pointer-coarse:h-11" />
       </div>
     </div>
   );

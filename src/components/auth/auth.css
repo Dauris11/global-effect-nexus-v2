@@ -23,7 +23,7 @@
 }
 
 .auth-sacudida {
-  animation: auth-sacudida 350ms ease-out;
+  animation: auth-sacudida 300ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

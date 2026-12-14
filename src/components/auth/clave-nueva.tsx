@@ -133,7 +133,7 @@ export function ClaveNueva() {
           modoDirecto
           onVerificado={() => setEnlace("valido")}
         />
-        <Button asChild variant="secondary" className="h-10 w-full">
+        <Button asChild variant="secondary" className="h-10 w-full pointer-coarse:h-11">
           <Link href="/recuperar">{t("requestNew")}</Link>
         </Button>
       </div>
@@ -150,7 +150,7 @@ export function ClaveNueva() {
           correoInicial={correoCodigo}
           onVerificado={() => setEnlace("valido")}
         />
-        <Button asChild variant="secondary" className="h-10 w-full">
+        <Button asChild variant="secondary" className="h-10 w-full pointer-coarse:h-11">
           <Link href="/recuperar">{t("requestNew")}</Link>
         </Button>
       </div>
@@ -242,7 +242,7 @@ export function ClaveNueva() {
         />
       </div>
 
-      <Button type="submit" cargando={guardando} className="h-10 w-full">
+      <Button type="submit" cargando={guardando} className="h-10 w-full pointer-coarse:h-11">
         <Save className="size-4" aria-hidden />
         {t("save")}
       </Button>
