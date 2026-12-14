@@ -75,7 +75,7 @@
   --surface-2: #f6f8fa;
   --ink: #14191f;
   --ink-2: #4b5563;
-  --ink-3: #647080;
+  --ink-3: #606b7b; /* 4.77:1 sobre el lienzo #eef1f4 (antes #647080, 4.44: no llegaba al 4.5 de AA) */
   --line: #e6eaee;
   --line-strong: #d3d9df;
 
