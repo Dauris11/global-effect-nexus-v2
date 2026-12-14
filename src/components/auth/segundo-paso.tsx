@@ -68,7 +68,7 @@ function CampoCodigo({ factorId, enviando }: { factorId?: string; enviando: bool
         <input type="checkbox" name="confiar" value="1" className="size-4 accent-marca-500" />
         {t("confiar")}
       </label>
-      <Button type="submit" size="lg" className="w-full" disabled={enviando}>
+      <Button type="submit" className="h-10 w-full" disabled={enviando}>
         {enviando ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
         {t("verificar")}
       </Button>
@@ -86,7 +86,7 @@ function FlujoCorreo() {
   return (
     <div className="space-y-4">
       <form action={enviar}>
-        <Button type="submit" variant={enviado ? "outline" : "default"} size="lg" className="w-full" disabled={enviandoCorreo}>
+        <Button type="submit" variant={enviado ? "outline" : "default"} className="h-10 w-full" disabled={enviandoCorreo}>
           {enviandoCorreo ? <Loader2 className="animate-spin" /> : <Mail />}
           {enviado ? t("reenviar") : t("enviarCodigo")}
         </Button>

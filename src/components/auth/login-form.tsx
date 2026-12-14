@@ -173,7 +173,7 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
       <Button
         type="button"
         variant="secondary"
-        className="h-12 w-full"
+        className="h-10 w-full"
         onClick={entrarConGoogle}
         cargando={yendoAGoogle}
         disabled={enviando}
@@ -317,7 +317,7 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
           <ShieldCheck aria-hidden className="size-4 text-tinta-3" />
         </label>
 
-        <Button type="submit" cargando={enviando} disabled={yendoAGoogle} className="h-12 w-full">
+        <Button type="submit" cargando={enviando} disabled={yendoAGoogle} className="h-10 w-full">
           {t("signIn")}
         </Button>
       </form>

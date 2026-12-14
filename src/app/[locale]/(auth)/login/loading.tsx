@@ -19,15 +19,15 @@ export default function CargandoLogin() {
       <Skeleton className="mt-2 h-4 w-64 max-w-full" />
 
       <div className="mt-8 space-y-5">
-        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-10 w-full rounded-full" />
         <Skeleton className="mx-auto h-4 w-28" />
         {[0, 1].map((campo) => (
           <div key={campo} className="space-y-1.5">
             <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-11 w-full" />
+            <Skeleton className="h-10 w-full rounded-full" />
           </div>
         ))}
-        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-10 w-full rounded-full" />
       </div>
     </div>
   );

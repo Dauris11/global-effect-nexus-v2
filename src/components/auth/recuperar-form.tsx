@@ -66,7 +66,7 @@ export function RecuperarForm() {
         <Alert variant="info">
           <p>{t("recover.sent")}</p>
         </Alert>
-        <Button asChild variant="secondary" className="h-12 w-full">
+        <Button asChild variant="secondary" className="h-10 w-full">
           <Link href="/login">{t("recover.backToLogin")}</Link>
         </Button>
       </div>
@@ -97,7 +97,7 @@ export function RecuperarForm() {
         />
       </div>
 
-      <Button type="submit" cargando={enviando} className="h-12 w-full">
+      <Button type="submit" cargando={enviando} className="h-10 w-full">
         <Mail className="size-4" aria-hidden />
         {t("recover.send")}
       </Button>
