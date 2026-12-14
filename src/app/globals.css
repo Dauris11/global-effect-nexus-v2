@@ -686,6 +686,19 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] .logo-oscuro {
 }
 
 @layer base {
+  /* Tailwind 4 dejó los botones con el cursor de flecha: lo que se pulsa vuelve a mostrar la mano (y lo
+     desactivado, la señal de no permitido). */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
   * {
     @apply border-border outline-ring/50;
   }

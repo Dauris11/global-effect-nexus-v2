@@ -41,7 +41,7 @@ export function BannerSaludo({
 
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 flex-1 basis-64 items-start gap-4">
-          <span aria-hidden className={cn("hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-card text-mango-500 shadow-card sm:flex")}>
+          <span aria-hidden className={cn("hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-card text-mango-700 shadow-card sm:flex")}>
             <Icono className="size-6" strokeWidth={1.75} />
           </span>
           <div className="min-w-0">

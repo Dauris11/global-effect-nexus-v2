@@ -106,6 +106,16 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] **Diccionario de datos:** regenerado como
       [`anexo-diccionario-de-datos.md`](../tesis/anexo-diccionario-de-datos.md) (125 tablas).
 
+## Revisión de accesibilidad del rediseño (14 dic 2026, guía UI/UX Pro Max)
+
+**Cerrado:**
+- Contraste medido: el texto de los nueve tonos (700 sobre 50) pasa AA en claro y oscuro (4.7–8.3:1); encabezado de tabla 5.3:1.
+- Gráficas: coral, menta, mango, lima y arena de `SERIE` oscurecidos para 3:1 contra la tarjeta (antes 2.1–3.1).
+- Barra de exportar e Imprimir a 44 px en pantallas táctiles (medido); cifra con desglose con objetivo táctil de 44 px.
+- Exportar que falla avisa y ofrece «Reintentar» (antes no decía nada).
+- Cursor de mano en botones, `summary` y etiquetas (Tailwind 4 lo había quitado); `not-allowed` en lo desactivado.
+- Icono del saludo de Inicio en `mango-700` (el 500 daba 2.1:1).
+
 ## Reportes como documento (14 dic 2026)
 
 Pedido: «debe de mostrarme el reporte, no esos dashboard en cada reporte; debe de ser el reporte y cada opción de exportar».

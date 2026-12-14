@@ -56,9 +56,11 @@ export const NEUTRO = "#94A3B8";
  * Rampa de categorías de las gráficas (dic 2026: paleta ampliada). Antes eran cinco azules y
  * grises, y con seis categorías dos barras salían iguales. Ahora es la marca y los nueve tonos
  * cálidos de `paleta-ampliada.ts`, en un orden que no pone dos parecidos juntos. Los valores son
- * los `-500` de `globals.css`: ECharts pinta con `fill` y no lee clases.
+ * los `-500` de `globals.css`, salvo coral, menta, mango, lima y arena, que van un punto más oscuros: una barra
+ * necesita 3:1 contra la tarjeta blanca (WCAG 1.4.11) y esos `-500` daban entre 2.1 y 3.1. ECharts pinta con
+ * `fill` y no lee clases.
  */
-export const SERIE = [AZUL, "#ef6a55", "#27ad80", "#8372ec", "#f2a02e", "#3f86de", "#dc4c86", "#82b536", "#9c57b6", "#c0914f"] as const;
+export const SERIE = [AZUL, "#e0603f", "#1f9470", "#8372ec", "#c27710", "#3f86de", "#dc4c86", "#5f8f1f", "#9c57b6", "#a17640"] as const;
 
 /**
  * Dinero. Entra en azul, sale en negro.

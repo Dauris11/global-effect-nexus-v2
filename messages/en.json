@@ -11267,7 +11267,9 @@
         "xlsx": "Excel",
         "docx": "Word",
         "csv": "CSV"
-      }
+      },
+      "error": "The file couldn't be generated. Check your connection and try again.",
+      "reintentar": "Retry"
     }
   },
   "risk": {

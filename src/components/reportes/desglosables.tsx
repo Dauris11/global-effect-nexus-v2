@@ -18,7 +18,7 @@ export function BotonDesglose({ clave, valor, titulo, children }: { clave: Clave
       <button
         type="button"
         onClick={() => setPedido({ clave, valor, titulo })}
-        className="rounded-control font-semibold text-marca-700 underline decoration-marca-300 underline-offset-4 hover:decoration-marca-700 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="-my-1 inline-flex min-h-8 cursor-pointer items-center rounded-control px-1 font-semibold text-marca-700 pointer-coarse:min-h-11 pointer-coarse:px-2 underline decoration-marca-300 underline-offset-4 hover:decoration-marca-700 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {children}
       </button>
