@@ -15,7 +15,7 @@ export function CabeceraAcceso({ titulo, subtitulo }: { titulo: string; subtitul
       <Link
         href="/"
         aria-label={tComun("foundation")}
-        className="block w-fit rounded-control focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="-my-1 block w-fit rounded-control py-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <Image src="/logo.webp" alt="" width={720} height={157} priority className="logo-claro h-9 w-auto" />
         <Image src="/logo-dark.webp" alt="" width={720} height={157} priority className="logo-oscuro h-9 w-auto" />

@@ -50,7 +50,7 @@ export default function LayoutAuth({ children }: { children: React.ReactNode }) 
         <div className="relative z-10">
           <Link
             href="/"
-            className="-ml-2.5 inline-flex h-9 items-center gap-1.5 rounded-control px-2.5 text-sm font-medium text-tinta-2 transition-colors hover:bg-muted hover:text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="-my-1 -ml-2.5 inline-flex h-11 items-center gap-1.5 rounded-control px-2.5 text-sm font-medium text-tinta-2 transition-colors hover:bg-muted hover:text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <ChevronLeft className="size-4" aria-hidden />
             {t("backHome")}

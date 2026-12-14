@@ -18,7 +18,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] Todo campo a 40 px (decisión del usuario, 14 dic 2026), login incluido: fuera los altos propios (`h-7`…`h-12`) de 75 campos en 38 archivos y la variante compacta de tabla; el botón del ojo de la contraseña en píldora. En táctil siguen a 44 px por el objetivo mínimo de toque.
 - [x] Botones de las pantallas de acceso (entrar, Google, recuperar, clave nueva, código por correo, segundo paso) de 48 a 40 px, a juego con sus campos; esqueletos de carga igual.
 - [x] Auditoría UX de las pantallas de acceso (14 dic 2026): en táctil los botones se quedaban en 40 px mientras los campos subían a 44; ahora llevan `pointer-coarse:h-11` (botones y esqueletos) y la sacudida del aviso de error pasa de 350 a 300 ms (token de movimiento).
-- [ ] «Volver al inicio» y el logo del armazón de acceso miden 36 px de alto: subirlos a 44 en táctil.
+- [x] «Volver al inicio», el logo y «Otro método» (segundo paso) de las pantallas de acceso a 44 px de alto (con margen negativo para no mover el formulario); «Otro método» gana además su anillo de foco.
 
 **Cerrado el 13 dic 2026 (tarde)**
 

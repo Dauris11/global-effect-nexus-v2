@@ -170,7 +170,7 @@ export function ConfigurarSegundoPaso() {
           setEleccion(null);
           setTotp(null);
         }}
-        className="-ml-2 inline-flex min-h-9 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-tinta-2 hover:text-tinta"
+        className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-tinta-2 hover:text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <ArrowLeft aria-hidden className="size-4" />
         {t("otroMetodo")}
