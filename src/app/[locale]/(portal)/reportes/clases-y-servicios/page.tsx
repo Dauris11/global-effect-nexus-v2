@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
+import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { StatusBadge } from "@/components/app/status-badge";
 import { EncabezadoPeriodo } from "@/components/reportes/encabezado-periodo";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { TablaReporte } from "@/components/reportes/tabla-reporte";
-import { BookOpen, CalendarCheck, HeartHandshake } from "@/components/ui/icon";
-import { StatCard } from "@/components/ui/stat-card";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
@@ -55,15 +54,13 @@ export default async function ReporteClasesYServicios({
       <EncabezadoReporte titulo={tm("clasesServicios")} intro={ti("clasesServicios")} />
       <EncabezadoPeriodo periodo={p} hoy={hoy} />
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard valor={filas.filter((f) => f.materias > 0).length} etiqueta={t("conMaterias")} icono={BookOpen} />
-        <StatCard valor={pct(presentes, sesiones)} etiqueta={t("promedioAsistencia")} icono={CalendarCheck} acento />
-        <StatCard
-          valor={pct(conServicio.filter((f) => f.mesesConServicio === f.mesesServicio).length, conServicio.length)}
-          etiqueta={t("cumplenServicio")}
-          icono={HeartHandshake}
-        />
-      </div>
+      <CifrasReporte
+        cifras={[
+          { etiqueta: t("conMaterias"), valor: filas.filter((f) => f.materias > 0).length },
+          { etiqueta: t("promedioAsistencia"), valor: pct(presentes, sesiones) },
+          { etiqueta: t("cumplenServicio"), valor: pct(conServicio.filter((f) => f.mesesConServicio === f.mesesServicio).length, conServicio.length) },
+        ]}
+      />
 
       <TablaReporte
         titulo={tm("clasesServicios")}

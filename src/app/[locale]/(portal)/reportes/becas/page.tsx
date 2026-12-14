@@ -2,19 +2,16 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
+import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { StatusBadge } from "@/components/app/status-badge";
 import { EncabezadoPeriodo, etiquetaClave } from "@/components/reportes/encabezado-periodo";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { TablaReporte } from "@/components/reportes/tabla-reporte";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { GraficoBarras } from "@/components/ui/grafico";
-import { GraduationCap, Info, LogOut, PauseCircle, RotateCcw, UserRoundPlus } from "@/components/ui/icon";
-import { StatCard } from "@/components/ui/stat-card";
+import { Info } from "@/components/ui/icon";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
 import { clavesDelPeriodo, leerPeriodo } from "@/lib/periodo-reporte";
-import { colorDeEstado } from "@/lib/status-map";
 import { becadosPorEstado, movimientosDeBeca, type Movimiento } from "@/server/reportes/becas";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -78,20 +75,21 @@ export default async function ReporteBecas({
       <EncabezadoReporte titulo={tm("becas")} intro={ti("becas")} />
       <EncabezadoPeriodo periodo={p} hoy={hoy} />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-        <StatCard valor={cuantos("ingreso")} etiqueta={t("ingresos")} icono={UserRoundPlus} acento />
-        <StatCard valor={cuantos("suspendido")} etiqueta={t("suspendidos")} icono={PauseCircle} />
-        <StatCard valor={cuantos("graduado")} etiqueta={t("graduados")} icono={GraduationCap} />
-        <StatCard valor={cuantos("salida")} etiqueta={t("salidas")} icono={LogOut} />
-        <StatCard valor={cuantos("reactivado")} etiqueta={t("reactivados")} icono={RotateCcw} />
-      </div>
+      <CifrasReporte
+        cifras={[
+          { etiqueta: t("ingresos"), valor: cuantos("ingreso") },
+          { etiqueta: t("suspendidos"), valor: cuantos("suspendido") },
+          { etiqueta: t("graduados"), valor: cuantos("graduado") },
+          { etiqueta: t("salidas"), valor: cuantos("salida") },
+          { etiqueta: t("reactivados"), valor: cuantos("reactivado") },
+        ]}
+      />
 
       <p className="text-label flex items-start gap-2 rounded-control bg-marca-50 px-3 py-2 text-marca-700">
         <Info className="mt-0.5 size-4 shrink-0" />
         {t("aviso")}
       </p>
 
-      {/* Tabla primero (dic 2026); la tendencia por mes va debajo como apoyo. */}
       <TablaReporte
         titulo={t("hoy")}
         vacio={t("vacio")}
@@ -100,21 +98,12 @@ export default async function ReporteBecas({
         exportar={porEstado.map((e) => [te(e.estado as never), e.total])}
       />
       {serie.length > 0 && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle>{t("tendencia")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {/* Las series SON estados: cada una con el color de su estado (regla 1, ronda 4) y con leyenda. */}
-            <GraficoBarras
-              datos={serie}
-              claveX="nombre"
-              series={(["ingreso", "suspendido", "graduado", "salida"] as const).map((k) => ({ clave: k, nombre: t(`tipos.${k}`), color: colorDeEstado(ESTADO_DEL_MOVIMIENTO[k]) }))}
-              etiqueta={t("tendencia")}
-              vacio={t("vacio")}
-            />
-          </CardContent>
-        </Card>
+        <TablaReporte
+          titulo={t("tendencia")}
+          vacio={t("vacio")}
+          columnas={[{ etiqueta: t("fecha") }, ...(["ingreso", "suspendido", "graduado", "salida"] as const).map((k) => ({ etiqueta: t(`tipos.${k}`), numero: true }))]}
+          filas={serie.map((f) => [f.nombre, f.ingreso, f.suspendido, f.graduado, f.salida])}
+        />
       )}
 
       <TablaReporte

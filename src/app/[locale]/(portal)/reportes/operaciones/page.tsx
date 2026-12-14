@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { ClipboardList, FolderKanban, ListTodo } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
+import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { PanelOperacionesReportes } from "@/components/reportes/paneles-reportes";
-import { StatCard } from "@/components/ui/stat-card";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { colorDeEstado } from "@/lib/status-map";
@@ -45,12 +44,14 @@ export default async function ReporteOperaciones({ params }: { params: Promise<{
     <PageContainer className="space-y-6">
       <EncabezadoReporte titulo={tm("operaciones")} intro={t("intro.operaciones")} />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard valor={cifras.proyectos} etiqueta={t("ops.stats.projects")} icono={FolderKanban} />
-        <StatCard valor={cifras.en_curso} etiqueta={t("ops.stats.running")} icono={ClipboardList} acento />
-        <StatCard valor={cifras.completados} etiqueta={t("ops.stats.done")} icono={FolderKanban} />
-        <StatCard valor={cifras.tareas_abiertas} etiqueta={t("ops.stats.openTasks")} icono={ListTodo} />
-      </div>
+      <CifrasReporte
+        cifras={[
+          { etiqueta: t("ops.stats.projects"), valor: cifras.proyectos },
+          { etiqueta: t("ops.stats.running"), valor: cifras.en_curso },
+          { etiqueta: t("ops.stats.done"), valor: cifras.completados },
+          { etiqueta: t("ops.stats.openTasks"), valor: cifras.tareas_abiertas },
+        ]}
+      />
 
       <NextIntlClientProvider messages={mensajes}>
         <PanelOperacionesReportes

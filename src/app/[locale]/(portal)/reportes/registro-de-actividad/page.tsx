@@ -22,7 +22,7 @@ export async function generateMetadata({
 /**
  * Registro de actividad general del portal (propietarios y administración).
  * Muestra acciones del panel ERP, sesiones e interacciones de portales y
- * reportes gráficos, con exportación a Excel, CSV y PDF.
+ * su exportación a Excel, CSV y PDF. En Reportes va sin la pestaña de gráficos (dic 2026: el reporte es la tabla).
  */
 export default async function PaginaRegistroActividadGeneral({
   searchParams,
@@ -46,6 +46,7 @@ export default async function PaginaRegistroActividadGeneral({
         rutaBase="/reportes/registro-de-actividad"
         filtroInicial={filtro}
         datos={datos}
+        sinGraficos
       />
     </NextIntlClientProvider>
   );

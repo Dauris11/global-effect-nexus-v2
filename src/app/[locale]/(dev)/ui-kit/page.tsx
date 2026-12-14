@@ -5,6 +5,9 @@ import { Suspense } from "react";
 import { ActionTile } from "@/components/app/action-tile";
 import { EmptyState } from "@/components/app/empty-state";
 import { BannerSaludo } from "@/components/inicio/banner-saludo";
+import { BarraExportarReporte } from "@/components/reportes/barra-exportar-reporte";
+import { CifrasReporte } from "@/components/reportes/cifras-reporte";
+import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -71,6 +74,23 @@ export default function PaginaUiKit() {
       <section className="space-y-3">
         <h2 className="text-section">BannerSaludo (Inicio)</h2>
         <BannerSaludo locale="es" titulo="Buenos días, Dauris" resumen="Tienes 2 vencidas y 3 para hoy." acciones={<Button><Plus className="size-4" />Nueva solicitud</Button>} />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-section">Reporte (documento)</h2>
+        <div className="space-y-4">
+          <div className="rounded-card border border-linea bg-card px-4 py-3">
+            <BarraExportarReporte titulo="Becados" />
+          </div>
+          <p data-periodo-reporte className="text-label font-semibold text-tinta-2">1 dic 2026 – 14 dic 2026</p>
+          <CifrasReporte cifras={[{ etiqueta: "Becados activos", valor: 128 }, { etiqueta: "En riesgo", valor: 4 }, { etiqueta: "Solo la Fundación", valor: 37 }]} />
+          <TablaReporte
+            titulo="Becados por universidad"
+            vacio="Sin datos"
+            columnas={[{ etiqueta: "Universidad" }, { etiqueta: "Becados", numero: true }, { etiqueta: "%", numero: true }]}
+            filas={[["UCATECI", 62, "48 %"], ["UASD", 41, "32 %"], ["UTECO", 25, "20 %"]]}
+          />
+        </div>
       </section>
 
       <section className="space-y-3">

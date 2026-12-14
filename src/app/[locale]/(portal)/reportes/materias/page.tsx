@@ -2,14 +2,12 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { EmptyState } from "@/components/app/empty-state";
 import { PageContainer } from "@/components/app/page-container";
-import { MenuExportar } from "@/components/compartido/menu-exportar";
+import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
-import { TablaMateriasPeriodo } from "@/components/reportes/materias-periodo";
+import { TablaReporte } from "@/components/reportes/tabla-reporte";
+import { Link } from "@/i18n/navigation";
 import { SelectorFiltro } from "@/components/reportes/selector-filtro";
-import { BarChart3, BookOpenCheck, CalendarCheck, Library, Users } from "@/components/ui/icon";
-import { StatCard } from "@/components/ui/stat-card";
 import { requerirPermiso } from "@/lib/auth";
 import { periodosSimples } from "@/server/academico/consultas";
 import { docenteDelReporte, materiasPorPeriodo } from "@/server/reportes/materias";
@@ -27,6 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * Reportes › Materias: cada materia (universitaria o de 360) en cada período, con inscritos, notas y asistencia.
  * Lo cursado en un período se queda en ese período aunque la materia cambie de período después.
  */
+const nota = (v: number | null) => (v === null ? "—" : Number.isInteger(v) ? String(v) : v.toFixed(1));
+
 export default async function ReporteMaterias({
   params,
   searchParams,
@@ -69,25 +69,47 @@ export default async function ReporteMaterias({
                 opciones={periodos.map((p) => ({ valor: p.id, nombre: p.nombre }))}
               />
             </Suspense>
-            {!docenteDelReporte(usuario) && (
-              <MenuExportar documentos={[{ tipo: "reporte-materias", etiqueta: tm("materias"), params: periodoId ? { periodo: periodoId } : {} }]} />
-            )}
           </>
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard valor={filas.length} etiqueta={t("kpi.clases")} icono={Library} />
-        <StatCard valor={inscritos} etiqueta={t("kpi.inscritos")} icono={Users} />
-        <StatCard valor={conNota ? (sumaNotas / conNota).toFixed(1) : "—"} etiqueta={t("kpi.promedio")} icono={BarChart3} acento />
-        <StatCard valor={asistencia === null ? "—" : `${asistencia}%`} etiqueta={t("kpi.asistencia")} icono={CalendarCheck} />
-      </div>
+      <CifrasReporte
+        cifras={[
+          { etiqueta: t("kpi.clases"), valor: filas.length },
+          { etiqueta: t("kpi.inscritos"), valor: inscritos },
+          { etiqueta: t("kpi.promedio"), valor: conNota ? (sumaNotas / conNota).toFixed(1) : "—" },
+          { etiqueta: t("kpi.asistencia"), valor: asistencia === null ? "—" : `${asistencia}%` },
+        ]}
+      />
 
-      {filas.length === 0 ? (
-        <EmptyState icon={BookOpenCheck} title={t("vacio")} description={t("vacioDetalle")} readOnly />
-      ) : (
-        <TablaMateriasPeriodo filas={filas} />
-      )}
+      {/* Cada fila lleva al detalle de la materia (lista de estudiantes y asistencia por día). */}
+      <TablaReporte
+        titulo={tm("materias")}
+        vacio={t("vacioDetalle")}
+        columnas={[
+          { etiqueta: t("col.materia") },
+          { etiqueta: t("col.periodo") },
+          { etiqueta: t("col.docente") },
+          { etiqueta: t("col.inscritos"), numero: true },
+          { etiqueta: t("col.promedio"), numero: true },
+          { etiqueta: t("col.aprobados"), numero: true },
+          { etiqueta: t("col.sesiones"), numero: true },
+          { etiqueta: t("col.asistencia"), numero: true },
+        ]}
+        filas={filas.map((f) => [
+          <Link key={`${f.origen}-${f.materiaId}-${f.periodoId}`} href={{ pathname: `/reportes/materias/${f.origen}/${f.materiaId}`, query: { periodo: f.periodoId } }} className="font-medium text-marca-700 hover:underline">
+            {f.materia} <span className="text-meta">· {t(`origen.${f.origen}`)}</span>
+          </Link>,
+          f.periodo,
+          f.docente ?? "—",
+          f.inscritos,
+          nota(f.promedio),
+          f.conNota ? `${f.aprobados}/${f.conNota}` : "—",
+          f.sesiones,
+          f.asistencia === null ? "—" : `${f.asistencia}%`,
+        ])}
+        exportar={filas.map((f) => [`${f.materia} · ${t(`origen.${f.origen}`)}`, f.periodo, f.docente ?? "", f.inscritos, nota(f.promedio), f.conNota ? `${f.aprobados}/${f.conNota}` : "", f.sesiones, f.asistencia === null ? "" : `${f.asistencia}%`])}
+      />
     </PageContainer>
   );
 }

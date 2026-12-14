@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import { GraduationCap, Library } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { GestionClases360 } from "@/components/academico/gestion-clases-360";
 import { PageContainer } from "@/components/app/page-container";
+import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { PanelAcademicoReportes } from "@/components/reportes/paneles-reportes";
 import { SelectorFiltro } from "@/components/reportes/selector-filtro";
-import { StatCard } from "@/components/ui/stat-card";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { periodosSimples } from "@/server/academico/consultas";
@@ -76,10 +75,12 @@ export default async function Reporte360({
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <StatCard valor={cifras.cursando_360} etiqueta={t("academic.stats.g360Students")} icono={GraduationCap} acento />
-        <StatCard valor={cifras.clases_360} etiqueta={t("academic.stats.g360Subjects")} icono={Library} />
-      </div>
+      <CifrasReporte
+        cifras={[
+          { etiqueta: t("academic.stats.g360Students"), valor: cifras.cursando_360 },
+          { etiqueta: t("academic.stats.g360Subjects"), valor: cifras.clases_360 },
+        ]}
+      />
 
       <NextIntlClientProvider messages={mensajes}>
         <PanelAcademicoReportes porMateria={porMateria.map((fila) => ({ nombre: fila.clave, valor: fila.promedio }))} />

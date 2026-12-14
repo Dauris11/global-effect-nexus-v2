@@ -25,7 +25,8 @@ type Formato = (typeof FORMATOS)[number]["formato"];
  * arma en un solo documento: lo que se exporta es exactamente lo que se ve.
  */
 export function BarraExportarReporte({ titulo }: { titulo: string }) {
-  const t = useTranslations("reports.doc");
+  // `export` viaja siempre al navegador (armazón); `reports` no.
+  const t = useTranslations("export.reporte");
   const [ocupado, setOcupado] = useState<Formato | null>(null);
 
   const descargar = async (formato: Formato) => {

@@ -57,7 +57,10 @@ export function VisorRegistroActividad({
   rutaBase,
   filtroInicial,
   datos,
+  sinGraficos = false,
 }: {
+  /** En Reportes el registro es una tabla (dic 2026): sin la pestaña de gráficos. */
+  sinGraficos?: boolean;
   modo: ModoRegistroActividad;
   rutaBase: string;
   filtroInicial: FiltroRegistroActividad;
@@ -188,11 +191,15 @@ export function VisorRegistroActividad({
       etiqueta: t(`tabs.${modo}.accesos`),
       icono: modo === "contabilidad" ? Eye : Users,
     },
-    {
-      clave: "graficos",
-      etiqueta: t("tabs.graficos"),
-      icono: BarChart3,
-    },
+    ...(sinGraficos
+      ? []
+      : [
+          {
+            clave: "graficos" as const,
+            etiqueta: t("tabs.graficos"),
+            icono: BarChart3,
+          },
+        ]),
   ];
 
   const { graficos } = datos;
@@ -401,7 +408,7 @@ export function VisorRegistroActividad({
         </CardContent>
       </Card>
 
-      {filtroInicial.pestana === "graficos" ? (
+      {filtroInicial.pestana === "graficos" && !sinGraficos ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card className={TARJETA.contenido}>
             <CardContent className="space-y-3 pt-5">

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { BarChart3, GraduationCap, Library, ShieldAlert, Star, Users } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -7,10 +6,10 @@ import { Suspense } from "react";
 import { GestionMaterias } from "@/components/academico/gestion-materias";
 import { GestionPeriodos } from "@/components/academico/gestion-periodos";
 import { PageContainer } from "@/components/app/page-container";
+import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { PanelAcademicoReportes } from "@/components/reportes/paneles-reportes";
 import { SelectorFiltro } from "@/components/reportes/selector-filtro";
-import { StatCard } from "@/components/ui/stat-card";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { BANDAS, UMBRAL_BANDA } from "@/lib/notas";
@@ -76,12 +75,14 @@ export default async function ReporteAcademico({
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard valor={notas.total} etiqueta={t("academic.stats.grades")} icono={Star} />
-        <StatCard valor={notas.promedio === null ? "—" : notas.promedio.toFixed(1)} etiqueta={t("academic.stats.average")} icono={BarChart3} acento />
-        <StatCard valor={notas.aprobadas} etiqueta={t("academic.stats.passed")} icono={GraduationCap} />
-        <StatCard valor={notas.total - notas.aprobadas} etiqueta={t("academic.stats.failed")} icono={ShieldAlert} />
-      </div>
+      <CifrasReporte
+        cifras={[
+          { etiqueta: t("academic.stats.grades"), valor: notas.total },
+          { etiqueta: t("academic.stats.average"), valor: notas.promedio === null ? "—" : notas.promedio.toFixed(1) },
+          { etiqueta: t("academic.stats.passed"), valor: notas.aprobadas },
+          { etiqueta: t("academic.stats.failed"), valor: notas.total - notas.aprobadas },
+        ]}
+      />
 
       <NextIntlClientProvider messages={mensajes}>
         <PanelAcademicoReportes
@@ -91,10 +92,12 @@ export default async function ReporteAcademico({
         <GestionMaterias materias={materias} periodos={periodosLista} docentes={docentes} puedeEscribir={false} hayMas={false} hayFiltro={false} modo="reporte" />
       </NextIntlClientProvider>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <StatCard valor={cifras.estudiantes} etiqueta={t("academic.stats.students")} icono={Users} />
-        <StatCard valor={cifras.materias} etiqueta={t("academic.stats.subjects")} icono={Library} />
-      </div>
+      <CifrasReporte
+        cifras={[
+          { etiqueta: t("academic.stats.students"), valor: cifras.estudiantes },
+          { etiqueta: t("academic.stats.subjects"), valor: cifras.materias },
+        ]}
+      />
     </PageContainer>
   );
 }

@@ -1,15 +1,5 @@
 import type { Metadata } from "next";
-import {
-  AlertTriangle,
-  CalendarClock,
-  Gavel,
-  GraduationCap,
-  HandCoins,
-  HeartHandshake,
-  Landmark,
-  TrendingUp,
-  UserX,
-} from "@/components/ui/icon";
+import { AlertTriangle, Gavel, GraduationCap, HandCoins, HeartHandshake, Landmark, TrendingUp, UserX } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";

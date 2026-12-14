@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import { Download, GraduationCap, PackagePlus, Users, Wallet } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
+import { Download, PackagePlus } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
-import { PageHeader } from "@/components/app/page-header";
-import { TablaCostoCarreras } from "@/components/costos/tabla-costo-carreras";
+import { CifrasReporte } from "@/components/reportes/cifras-reporte";
+import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
+import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { Button } from "@/components/ui/button";
-import { StatCard } from "@/components/ui/stat-card";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { formatearMonto } from "@/lib/contabilidad/formato";
@@ -36,58 +34,69 @@ export default async function PaginaCostoEstudiantes({ params }: { params: Promi
   const puedeRegistrar =
     usuarioTienePermiso(usuario, "contabilidad.registrar") && !usuarioTienePermiso(usuario, "expedientes.leer");
 
-  const [t, filas, mensajes] = await Promise.all([
-    getTranslations({ locale, namespace: "costs" }),
-    costoPorCarrera(),
-    mensajesCliente(["costs"]),
-  ]);
+  const [t, filas] = await Promise.all([getTranslations({ locale, namespace: "costs" }), costoPorCarrera()]);
 
   const totalInvertido = filas.reduce((s, f) => s + f.total_invertido, 0);
   const conCosto = filas.reduce((s, f) => s + f.con_costo, 0);
   const graduados = filas.reduce((s, f) => s + f.graduados, 0);
+  const dop = (n: number | null) => (n === null ? "—" : formatearMonto(n, "DOP"));
 
+  // El reporte como documento (dic 2026): resumen y detalle por carrera en tablas, sin la gráfica de barras.
+  // «Exportar estudiantes» se queda aparte porque trae el costo becado por becado, que la página no muestra.
   return (
-    <NextIntlClientProvider messages={mensajes}>
-      {/* PageHeader como los demás reportes: con EncabezadoPagina los tres botones tapaban el título a 1440 px. */}
-      <PageContainer className="space-y-6">
-        <PageHeader
-          title={t("title")}
-          primaryAction={
-            puedeRegistrar ? (
-              <Button asChild>
-                <Link href="/reportes/costo-por-estudiante/registro">
-                  <PackagePlus className="size-4" />
-                  {t("register.link")}
-                </Link>
-              </Button>
-            ) : undefined
-          }
-          secondaryActions={
-            <>
-              <Button asChild variant="outline" size="sm">
-                <a href="/api/costos/exportar?vista=carreras" download>
-                  <Download className="size-4" />
-                  {t("exportCareers")}
-                </a>
-              </Button>
-              <Button asChild variant="outline" size="sm">
-                <a href="/api/costos/exportar?vista=estudiantes" download>
-                  <Download className="size-4" />
-                  {t("exportStudents")}
-                </a>
-              </Button>
-            </>
-          }
-        />
+    <PageContainer className="space-y-6">
+      <EncabezadoReporte
+        titulo={t("title")}
+        primaryAction={
+          puedeRegistrar ? (
+            <Button asChild>
+              <Link href="/reportes/costo-por-estudiante/registro">
+                <PackagePlus className="size-4" />
+                {t("register.link")}
+              </Link>
+            </Button>
+          ) : undefined
+        }
+        secondaryActions={
+          <Button asChild variant="outline" size="sm">
+            <a href="/api/costos/exportar?vista=estudiantes" download>
+              <Download className="size-4" />
+              {t("exportStudents")}
+            </a>
+          </Button>
+        }
+      />
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard icono={Wallet} acento etiqueta={t("kpi.total")} valor={formatearMonto(totalInvertido, "DOP")} />
-          <StatCard icono={Users} etiqueta={t("kpi.withCost")} valor={conCosto} />
-          <StatCard icono={GraduationCap} etiqueta={t("kpi.graduates")} valor={graduados} />
-        </div>
+      <CifrasReporte
+        cifras={[
+          { etiqueta: t("kpi.total"), valor: formatearMonto(totalInvertido, "DOP") },
+          { etiqueta: t("kpi.withCost"), valor: conCosto },
+          { etiqueta: t("kpi.graduates"), valor: graduados },
+        ]}
+      />
 
-        <TablaCostoCarreras filas={filas} />
-      </PageContainer>
-    </NextIntlClientProvider>
+      <TablaReporte
+        titulo={t("table.title")}
+        vacio={t("empty")}
+        columnas={[
+          { etiqueta: t("table.university") },
+          { etiqueta: t("table.career") },
+          { etiqueta: t("table.students"), numero: true },
+          { etiqueta: t("table.total"), numero: true },
+          { etiqueta: t("table.averageStudent"), numero: true },
+          { etiqueta: t("table.averageTerm"), numero: true },
+          { etiqueta: t("table.averageGraduate"), numero: true },
+        ]}
+        filas={filas.map((f) => [
+          f.universidad,
+          f.carrera,
+          t("table.studentsOf", { con: f.con_costo, total: f.becados }),
+          dop(f.total_invertido),
+          dop(f.promedio_por_becado),
+          dop(f.promedio_por_cuatrimestre),
+          dop(f.promedio_por_graduado),
+        ])}
+      />
+    </PageContainer>
   );
 }

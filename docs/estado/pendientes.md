@@ -106,6 +106,23 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] **Diccionario de datos:** regenerado como
       [`anexo-diccionario-de-datos.md`](../tesis/anexo-diccionario-de-datos.md) (125 tablas).
 
+## Reportes como documento (14 dic 2026)
+
+Pedido: «debe de mostrarme el reporte, no esos dashboard en cada reporte; debe de ser el reporte y cada opción de exportar».
+
+**Cerrado:**
+- `EncabezadoReporte` con UNA barra (`BarraExportarReporte`): PDF, Excel, Word, CSV e Imprimir a la vista; exporta el reporte entero (todas las tablas y el período). `/api/exportar-tabla` acepta `tablas` (tope total de 5000 filas y 20 tablas, misma puerta y bitácora).
+- Sin tarjetas de cifras ni gráficas: las cifras son la tabla «Resumen» (`CifrasReporte`); el desglose de ronda 4 pasa a la celda (`desgloses`).
+- Migrados: académico, becas, clases y servicios, costo por estudiante, estudiantes, Global Effect 360, Habitudes (también `/habitudes/reportes`), materias, operaciones, patrocinadores, transporte, uso de IA, equipo (vía `BloqueDatos`) y registro de actividad (sin la pestaña de gráficos).
+- Fuera los menús de documento aparte (estudiantes, patrocinadores, operaciones, materias) y los componentes que quedaron sin uso (`ExportarTabla`, `TablaCostoCarreras`, `GraficoImpacto`, `GraficasServicios`, `CifraDesglosable`, `BarrasDesglosables`, `TablaMateriasPeriodo`).
+- Imprimir saca solo el reporte (`hoja-imprimible` en el layout de Reportes).
+
+**Abierto:**
+- Reportes › Resumen sigue siendo el tablero ejecutivo (regla 15): decidir si también pasa a documento.
+- Verlo con sesión (`npm run test:ux:login`) y probar una descarga real de cada formato desde el navegador.
+- Académico y 360 incluyen listas de gestión (`GestionPeriodos`, `GestionClases360` en modo reporte) que no entran en la exportación.
+- Los constructores de `server/exportar/documentos/reportes.ts` (estudiantes, patrocinadores, operaciones, materias) ya no tienen botón en Reportes: revisar si otro sitio los usa o se borran.
+
 ## Rediseño cálido: paleta ampliada, formularios, tarjetas, tablas e Inicio (14 dic 2026)
 
 Pedido: «se parece demasiado a Asana». Decisión: paleta completa, estilo de app educativa cálida.
@@ -527,8 +544,8 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
 - [x] **Reglas de eliminación y limpieza de vínculos en Expedientes y Usuarios:**
   - [`eliminarExpediente`](../../src/server/expedientes/acciones.ts) amplía el conteo previo de dependencias (`enrollments`, `history` incluyendo `resultado_materia` y `record_liceo`, `requests`, `service` incluyendo `reunion`/`reunion_participante`, y `costs` para gastos/materiales/transporte asignados), maneja `23503` como `en_uso` y, dentro de transacción, limpia también la cuenta portal vinculada (`usuario` rol `estudiante` + `auth_user_id` vía `eliminarIdentidad` y `foto_url` vía `borrarAvatar`, o la desactiva si tiene historial propio) para no dejar cuentas activas huérfanas.
   - [`eliminarCuenta`](../../src/server/personal/acciones.ts) valida además vínculos operativos y de autoría (`estudiante`, `materia_360`, `materia`, `curso`, `habitudes_*`, `tarea_asignado`, `reunion_participante`, `audit_log`) antes de borrar, exigiendo desactivación cuando existe trazabilidad, y elimina la foto de perfil (`borrarAvatar`) al borrar una cuenta sin historial.
-- [x] **Modernización de [`/reportes`](../../src/app/%5Blocale%5D/%28portal%29/reportes/page.tsx), [`/reportes/resumen`](../../src/app/%5Blocale%5D/%28portal%29/reportes/resumen/page.tsx) y gráficas de Personal/Servicios:** reemplazo de `EncabezadoPagina`, `CifraAcademica` y `PILDORA_FILTRO` por `PageContainer`, `PageHeader`, `StatCard`, pestañas modernas y componentes ECharts directos (`GraficoAnillo` + `LeyendaGrafico`, `GraficoBarras`, `GraficoLinea` con selector `Barras | Tendencia` en [`paneles-reportes.tsx`](../../src/components/reportes/paneles-reportes.tsx), [`graficas-personal.tsx`](../../src/components/personal/graficas-personal.tsx) y [`graficas-servicios.tsx`](../../src/components/bienestar/graficas-servicios.tsx)).
-- [x] **Modernización de Habitudes (Hub y Reportes):** nueva entrada [`/habitudes`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/page.tsx), rediseño con `PageContainer`/`PageHeader`/`StatCard`/`EmptyState` en `recursos` ([`hub-recursos.tsx`](../../src/components/habitudes/hub-recursos.tsx)), [`reportes`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/reportes/page.tsx), [`liceos`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/liceos/page.tsx), `equipo`, [`evidencias`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/evidencias/page.tsx) y `visitas/nueva`, junto a gráficos ECharts en [`grafico-impacto.tsx`](../../src/components/habitudes/grafico-impacto.tsx) (`Barras | Tendencia` + ranking por liceo) y `graficos-director.tsx` (cobertura de liceos y visitas por profesor).
+- [x] **Modernización de [`/reportes`](../../src/app/%5Blocale%5D/%28portal%29/reportes/page.tsx), [`/reportes/resumen`](../../src/app/%5Blocale%5D/%28portal%29/reportes/resumen/page.tsx) y gráficas de Personal/Servicios:** reemplazo de `EncabezadoPagina`, `CifraAcademica` y `PILDORA_FILTRO` por `PageContainer`, `PageHeader`, `StatCard`, pestañas modernas y componentes ECharts directos (`GraficoAnillo` + `LeyendaGrafico`, `GraficoBarras`, `GraficoLinea` con selector `Barras | Tendencia` en [`paneles-reportes.tsx`](../../src/components/reportes/paneles-reportes.tsx), [`graficas-personal.tsx`](../../src/components/personal/graficas-personal.tsx) y `graficas-servicios.tsx` (retirado el 14 dic 2026)).
+- [x] **Modernización de Habitudes (Hub y Reportes):** nueva entrada [`/habitudes`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/page.tsx), rediseño con `PageContainer`/`PageHeader`/`StatCard`/`EmptyState` en `recursos` ([`hub-recursos.tsx`](../../src/components/habitudes/hub-recursos.tsx)), [`reportes`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/reportes/page.tsx), [`liceos`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/liceos/page.tsx), `equipo`, [`evidencias`](../../src/app/%5Blocale%5D/%28portal%29/habitudes/evidencias/page.tsx) y `visitas/nueva`, junto a gráficos ECharts en `grafico-impacto.tsx` (retirado el 14 dic 2026) (`Barras | Tendencia` + ranking por liceo) y `graficos-director.tsx` (cobertura de liceos y visitas por profesor).
 
 ## CRUD completo de Personal y unificación en Configuración (2 dic 2026)
 

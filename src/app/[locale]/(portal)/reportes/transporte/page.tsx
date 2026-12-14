@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
+import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { EncabezadoPeriodo, etiquetaClave } from "@/components/reportes/encabezado-periodo";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { TablaReporte } from "@/components/reportes/tabla-reporte";
-import { GraficoBarras } from "@/components/ui/grafico";
-import { Bus, Info, Route, Ticket, Users, Wallet } from "@/components/ui/icon";
-import { StatCard } from "@/components/ui/stat-card";
+import { Info } from "@/components/ui/icon";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
@@ -71,7 +70,7 @@ export default async function ReporteTransporte({
   const serie = p.tipo === "dia" ? [] : clavesDelPeriodo(p).map((c) => ({ nombre: etiquetaClave(c, locale, p.tipo), pasajeros: porClave.get(c)?.pasajeros ?? 0, pasajes: porClave.get(c)?.pasajes ?? 0 }));
   const fecha = (f: string) => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${f}T00:00:00Z`));
 
-  // Tablas primero (dic 2026): cada desglose es una tabla exportable; la tendencia lleva además su gráfico de barras.
+  // El reporte es sus tablas (dic 2026): cada desglose, también la tendencia, es una tabla que sale en la exportación.
   const tabla = (titulo: string, primera: string, datos: Record<string, string | number>[], series: { clave: string; nombre: string }[]) => (
     <TablaReporte
       titulo={titulo}
@@ -91,42 +90,26 @@ export default async function ReporteTransporte({
         {t("aviso")}
       </p>
 
-      <section aria-label={t("guagua")} className="space-y-3">
-        <h2 className="text-section text-tinta">{t("guagua")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard valor={guagua.viajes} etiqueta={t("viajes")} icono={Bus} />
-          <StatCard valor={guagua.pasajeros} etiqueta={t("pasajeros")} icono={Users} acento />
-          <StatCard valor={guagua.estudiantes} etiqueta={t("estudiantes")} icono={Users} />
-          <StatCard valor={`${numero.format(guagua.promedio)} · ${guagua.maximo}`} etiqueta={`${t("promedio")} · ${t("maximo")}`} icono={Route} />
-        </div>
-      </section>
+      <CifrasReporte
+        titulo={t("guagua")}
+        cifras={[
+          { etiqueta: t("viajes"), valor: guagua.viajes },
+          { etiqueta: t("pasajeros"), valor: guagua.pasajeros },
+          { etiqueta: t("estudiantes"), valor: guagua.estudiantes },
+          { etiqueta: `${t("promedio")} · ${t("maximo")}`, valor: `${numero.format(guagua.promedio)} · ${guagua.maximo}` },
+        ]}
+      />
 
-      <section aria-label={t("pasaje")} className="space-y-3">
-        <h2 className="text-section text-tinta">{t("pasaje")}</h2>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <StatCard valor={pasaje.entregas} etiqueta={t("entregas")} icono={Ticket} />
-          <StatCard valor={pasaje.estudiantes} etiqueta={t("estudiantesPasaje")} icono={Users} />
-          <StatCard valor={dinero.format(pasaje.monto)} etiqueta={t("monto")} icono={Wallet} acento />
-        </div>
-      </section>
+      <CifrasReporte
+        titulo={t("pasaje")}
+        cifras={[
+          { etiqueta: t("entregas"), valor: pasaje.entregas },
+          { etiqueta: t("estudiantesPasaje"), valor: pasaje.estudiantes },
+          { etiqueta: t("monto"), valor: dinero.format(pasaje.monto) },
+        ]}
+      />
 
-      {serie.length > 0 && (
-        <div className="space-y-3">
-          {tabla(t("tendencia"), t("fecha"), serie, [{ clave: "pasajeros", nombre: t("pasajeros") }, { clave: "pasajes", nombre: t("entregas") }])}
-          <div className="rounded-card border-linea bg-card border p-4">
-            <GraficoBarras
-              datos={serie}
-              claveX="nombre"
-              series={[{ clave: "pasajeros", nombre: t("pasajeros") }, { clave: "pasajes", nombre: t("entregas") }]}
-              etiqueta={t("tendencia")}
-              vacio={t("vacio")}
-              orientacion="filas"
-              radioEje={120}
-              altura={Math.max(160, serie.length * 36 + 40)}
-            />
-          </div>
-        </div>
-      )}
+      {serie.length > 0 && tabla(t("tendencia"), t("fecha"), serie, [{ clave: "pasajeros", nombre: t("pasajeros") }, { clave: "pasajes", nombre: t("entregas") }])}
 
       <TablaReporte
         titulo={t("masLlenos")}

@@ -4586,15 +4586,24 @@
       "concepto": "Concepto",
       "cantidad": "Cantidad",
       "sinDatos": "No hay datos en este período.",
-      "exportar": "Exportar el reporte",
-      "imprimir": "Imprimir",
-      "fundacion": "Fundación Global Effect · La Vega",
-      "formato": {
-        "pdf": "PDF",
-        "xlsx": "Excel",
-        "docx": "Word",
-        "csv": "CSV"
-      }
+      "fundacion": "Fundación Global Effect · La Vega"
+    },
+    "iaDoc": {
+      "resumen": "Resumen del mes",
+      "voz": "Voz de Elly este mes",
+      "costoVoz": "Costo de voz (US$)",
+      "presupuesto": "Presupuesto (US$)",
+      "fecha": "Fecha",
+      "rol": "Rol",
+      "agente": "Agente",
+      "modelo": "Modelo",
+      "persona": "Persona",
+      "llamadas": "Llamadas",
+      "tokens": "Tokens",
+      "costo": "Costo (US$)",
+      "conversaciones": "Conversaciones",
+      "tope": "Tope del mes",
+      "porPersona": "Consumo por persona"
     }
   },
   "aiChat": {
@@ -9927,7 +9936,8 @@
       "avgPerVisit": "Promedio est. / visita",
       "viewBars": "Barras",
       "viewTrend": "Tendencia",
-      "school": "Liceo"
+      "school": "Liceo",
+      "month": "Mes"
     },
     "type_pptx": "PPTX",
     "type_pdf": "PDF",
@@ -11236,6 +11246,16 @@
       "reportStudents": "Reporte de estudiantes",
       "reportSponsors": "Reporte de patrocinadores",
       "reportOperations": "Reporte de operaciones"
+    },
+    "reporte": {
+      "exportar": "Exportar el reporte",
+      "imprimir": "Imprimir",
+      "formato": {
+        "pdf": "PDF",
+        "xlsx": "Excel",
+        "docx": "Word",
+        "csv": "CSV"
+      }
     }
   },
   "risk": {
