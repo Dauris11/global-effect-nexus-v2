@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
+import { BarraExportarReporte } from "@/components/reportes/barra-exportar-reporte";
 import { PanelDonantes } from "@/components/ejecutivo/panel-donantes";
 import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { StatCard } from "@/components/ui/stat-card";
@@ -51,6 +52,10 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
   return (
     <PageContainer className="space-y-6 md:space-y-8">
       <PageHeader title={t("title")} />
+      {/* Resumen sigue siendo el tablero ejecutivo (regla 15); sus tablas se exportan con la misma barra que el resto. */}
+      <div className="no-imprimir rounded-card border border-linea bg-card px-4 py-3">
+        <BarraExportarReporte titulo={t("title")} />
+      </div>
 
       <h2 className="text-section font-semibold text-tinta">{t("sections.scholars")}</h2>
       <section aria-label={t("sections.scholars")} className="-mt-3 grid grid-cols-2 gap-3 md:-mt-5 md:gap-4 lg:grid-cols-3">

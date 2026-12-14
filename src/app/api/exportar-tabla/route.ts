@@ -78,9 +78,10 @@ export async function POST(peticion: Request) {
     subtitulo,
     horizontal: tablas.some((t) => t.columnas.length > 6),
     nombreArchivo: nombreSeguro(titulo),
-    // Con varias tablas cada una lleva su título de sección (PDF y Word) y su hoja (Excel deduplica los nombres).
+    // Con varias tablas cada una lleva su título de sección en PDF, Word y CSV. En Excel no: cada tabla ya es una
+    // hoja con su nombre, y un bloque que no es tabla abriría una hoja «Datos» casi vacía al principio.
     bloques: tablas.flatMap((t) => [
-      ...(varias ? [{ tipo: "seccion" as const, titulo: t.titulo }] : []),
+      ...(varias && formato !== "xlsx" ? [{ tipo: "seccion" as const, titulo: t.titulo }] : []),
       { tipo: "tabla" as const, nombreHoja: t.titulo.slice(0, 31), columnas: t.columnas, filas: t.filas, alinear: t.columnas.map((_, i) => (t.numericas[i] ? ("r" as const) : ("l" as const))) },
     ]),
   };

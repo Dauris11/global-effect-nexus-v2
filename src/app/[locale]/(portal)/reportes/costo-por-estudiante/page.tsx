@@ -96,6 +96,8 @@ export default async function PaginaCostoEstudiantes({ params }: { params: Promi
           dop(f.promedio_por_cuatrimestre),
           dop(f.promedio_por_graduado),
         ])}
+        // En el archivo, los montos como número (Excel los suma); en pantalla, con su «RD$».
+        exportar={filas.map((f) => [f.universidad, f.carrera, t("table.studentsOf", { con: f.con_costo, total: f.becados }), f.total_invertido, f.promedio_por_becado, f.promedio_por_cuatrimestre, f.promedio_por_graduado])}
       />
     </PageContainer>
   );

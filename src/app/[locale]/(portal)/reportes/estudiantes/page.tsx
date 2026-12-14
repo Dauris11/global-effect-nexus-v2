@@ -91,7 +91,7 @@ export default async function ReporteEstudiantes({
             </Suspense>
           </div>
           <CifrasReporte
-            titulo={`${ts("title")} · ${elegido}`}
+            titulo={`${ts("title")} · ${new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${elegido}-01T00:00:00Z`))}`}
             cifras={[
               { etiqueta: ts("stats.called"), valor: resumen.total },
               { etiqueta: ts("stats.service"), valor: resumen.total > 0 ? `${pct(resumen.con_servicio, resumen.total)} %` : "—" },

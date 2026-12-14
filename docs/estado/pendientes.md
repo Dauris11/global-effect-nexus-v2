@@ -116,11 +116,14 @@ Pedido: «debe de mostrarme el reporte, no esos dashboard en cada reporte; debe 
 - Migrados: académico, becas, clases y servicios, costo por estudiante, estudiantes, Global Effect 360, Habitudes (también `/habitudes/reportes`), materias, operaciones, patrocinadores, transporte, uso de IA, equipo (vía `BloqueDatos`) y registro de actividad (sin la pestaña de gráficos).
 - Fuera los menús de documento aparte (estudiantes, patrocinadores, operaciones, materias) y los componentes que quedaron sin uso (`ExportarTabla`, `TablaCostoCarreras`, `GraficoImpacto`, `GraficasServicios`, `CifraDesglosable`, `BarrasDesglosables`, `TablaMateriasPeriodo`).
 - Imprimir saca solo el reporte (`hoja-imprimible` en el layout de Reportes).
+- Académico y 360: períodos, materias, entregas e inscritos por clase en tablas (antes tableros de gestión); 360 deja de pedir asistencia, períodos de tarea y asignaciones.
+- Excel: una hoja por tabla, sin hoja «Datos» vacía; los montos (costo por estudiante, uso de IA) se exportan como número.
+- Docentes ven ahora la barra en Materias: exporta solo sus clases (las filas ya filtradas).
 
 **Abierto:**
-- Reportes › Resumen sigue siendo el tablero ejecutivo (regla 15): decidir si también pasa a documento.
+- Reportes › Resumen sigue siendo el tablero ejecutivo (regla 15), ya con la barra de exportar para sus tablas: decidir si también pasa a documento.
 - Verlo con sesión (`npm run test:ux:login`) y probar una descarga real de cada formato desde el navegador.
-- Académico y 360 incluyen listas de gestión (`GestionPeriodos`, `GestionClases360` en modo reporte) que no entran en la exportación.
+- El `modo="reporte"` de `GestionPeriodos`, `GestionMaterias` y `GestionClases360` ya no lo usa nadie (académico y 360 pasaron a tablas): se puede quitar.
 - Los constructores de `server/exportar/documentos/reportes.ts` (estudiantes, patrocinadores, operaciones, materias) ya no tienen botón en Reportes: revisar si otro sitio los usa o se borran.
 
 ## Rediseño cálido: paleta ampliada, formularios, tarjetas, tablas e Inicio (14 dic 2026)

@@ -3,9 +3,9 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { GestionMaterias } from "@/components/academico/gestion-materias";
-import { GestionPeriodos } from "@/components/academico/gestion-periodos";
 import { PageContainer } from "@/components/app/page-container";
+import { StatusBadge } from "@/components/app/status-badge";
+import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { PanelAcademicoReportes } from "@/components/reportes/paneles-reportes";
@@ -14,7 +14,7 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { BANDAS, UMBRAL_BANDA } from "@/lib/notas";
 import { AZUL, AZUL_OSCURO, NEUTRO, PELIGRO } from "@/lib/paleta";
-import { docentesAsignables, materiasGestionadas, periodosGestionados, periodosSimples, resumenDeNotas } from "@/server/academico/consultas";
+import { materiasGestionadas, periodosGestionados, periodosSimples, resumenDeNotas } from "@/server/academico/consultas";
 import { cifrasAcademicas } from "@/server/reportes/consultas";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -44,18 +44,23 @@ export default async function ReporteAcademico({
   await requerirPermiso("academico.leer");
   const periodoId = periodo && UUID.test(periodo) ? periodo : null;
 
-  const [t, tm, tg, mensajes, cifras, notas, periodos, periodosLista, materias, docentes] = await Promise.all([
+  const [t, tm, tg, td, mensajes, cifras, notas, periodos, periodosLista, materias] = await Promise.all([
     getTranslations({ locale, namespace: "reports" }),
     getTranslations({ locale, namespace: "reports.menu" }),
     getTranslations({ locale, namespace: "academic" }),
+    getTranslations({ locale, namespace: "reports.academicDoc" }),
     mensajesCliente(["academic", "reports"]),
     cifrasAcademicas(),
     resumenDeNotas({ periodoId, umbrales: UMBRAL_BANDA }),
     periodosGestionados(),
     periodosSimples(),
     materiasGestionadas({ periodoId: null, busqueda: "" }),
-    docentesAsignables(),
   ]);
+
+  const activas = materias.filter((m) => m.estado === "activa");
+  const cuenta = new Map<string, number>();
+  for (const m of activas) cuenta.set(m.profesor_nombre ?? tg("subjects.chartNoTeacher"), (cuenta.get(m.profesor_nombre ?? tg("subjects.chartNoTeacher")) ?? 0) + 1);
+  const porDocente = [...cuenta.entries()].sort((a, b) => b[1] - a[1]);
 
   return (
     <PageContainer className="space-y-6">
@@ -88,9 +93,42 @@ export default async function ReporteAcademico({
         <PanelAcademicoReportes
           bandas={BANDAS.map((banda) => ({ nombre: tg(`gradeBand.${banda}` as never), valor: notas[banda], color: COLOR_BANDA[banda] }))}
         />
-        <GestionPeriodos periodos={periodos} puedeEscribir={false} modo="reporte" />
-        <GestionMaterias materias={materias} periodos={periodosLista} docentes={docentes} puedeEscribir={false} hayMas={false} hayFiltro={false} modo="reporte" />
       </NextIntlClientProvider>
+
+      {/* Períodos y materias, antes como tableros de gestión en modo reporte, ahora como tablas (dic 2026). */}
+      <CifrasReporte
+        titulo={td("periodos")}
+        cifras={[
+          { etiqueta: tg("terms.stats.total"), valor: periodos.length },
+          { etiqueta: tg("terms.stats.active"), valor: periodos.filter((p) => p.estado === "activo").length },
+          { etiqueta: tg("terms.stats.planned"), valor: periodos.filter((p) => p.estado === "planificado").length },
+          { etiqueta: tg("terms.stats.done"), valor: periodos.filter((p) => p.estado === "completado").length },
+        ]}
+      />
+      <TablaReporte
+        titulo={tg("terms.chartEnrollmentsTitle")}
+        vacio={tg("terms.chartEmpty")}
+        columnas={[{ etiqueta: td("periodo") }, { etiqueta: td("estado") }, { etiqueta: td("inscripciones"), numero: true }]}
+        filas={periodos.map((p) => [p.nombre, <StatusBadge key={p.id} status={p.estado} label={tg(`termStatus.${p.estado}` as never)} />, p.inscripciones + p.inscripciones_360])}
+        exportar={periodos.map((p) => [p.nombre, tg(`termStatus.${p.estado}` as never), p.inscripciones + p.inscripciones_360])}
+      />
+      <CifrasReporte
+        titulo={td("materias")}
+        cifras={[
+          { etiqueta: tg("subjects.stats.total"), valor: materias.length },
+          { etiqueta: tg("subjects.stats.active"), valor: activas.length },
+          { etiqueta: tg("subjects.stats.credits"), valor: activas.reduce((n, m) => n + m.creditos, 0) },
+          { etiqueta: tg("subjects.chartWithTeacher"), valor: activas.filter((m) => Boolean(m.profesor_usuario_id || m.profesor_nombre)).length },
+          { etiqueta: tg("subjects.chartNoTeacher"), valor: activas.filter((m) => !m.profesor_usuario_id && !m.profesor_nombre).length },
+          { etiqueta: tg("subjects.chartInactive"), valor: materias.length - activas.length },
+        ]}
+      />
+      <TablaReporte
+        titulo={tg("subjects.chartTeachersTitle")}
+        vacio={tg("subjects.chartEmpty")}
+        columnas={[{ etiqueta: td("docente") }, { etiqueta: td("cantidad"), numero: true }]}
+        filas={porDocente}
+      />
 
       <CifrasReporte
         cifras={[

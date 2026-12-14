@@ -4604,6 +4604,18 @@
       "conversaciones": "Conversaciones",
       "tope": "Tope del mes",
       "porPersona": "Consumo por persona"
+    },
+    "academicDoc": {
+      "periodos": "Períodos",
+      "materias": "Materias",
+      "periodo": "Período",
+      "estado": "Estado",
+      "inscripciones": "Inscripciones",
+      "docente": "Docente",
+      "cantidad": "Materias",
+      "clase": "Clase",
+      "inscritos": "Inscritos",
+      "entregas": "Entregas"
     }
   },
   "aiChat": {

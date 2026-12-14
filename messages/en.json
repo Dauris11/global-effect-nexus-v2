@@ -4604,6 +4604,18 @@
       "conversaciones": "Conversations",
       "tope": "Monthly cap",
       "porPersona": "Usage per person"
+    },
+    "academicDoc": {
+      "periodos": "Terms",
+      "materias": "Subjects",
+      "periodo": "Term",
+      "estado": "Status",
+      "inscripciones": "Enrollments",
+      "docente": "Teacher",
+      "cantidad": "Subjects",
+      "clase": "Class",
+      "inscritos": "Enrolled",
+      "entregas": "Submissions"
     }
   },
   "aiChat": {

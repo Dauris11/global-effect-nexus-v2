@@ -52,6 +52,8 @@ export default async function ReporteUsoIA({ params }: { params: Promise<{ local
   const fecha = (dia: string) => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${dia}T00:00:00Z`));
   const columnasConsumo = (primera: string) => [{ etiqueta: primera }, { etiqueta: td("llamadas"), numero: true }, { etiqueta: td("tokens"), numero: true }, { etiqueta: td("costo"), numero: true }];
   const filasConsumo = (filas: FilaConsumo[], nombre: (c: string) => string = (c) => c) => filas.map((f) => [nombre(f.clave), f.llamadas, f.tokens, usd(f.costo)]);
+  // En el archivo el costo va como número (Excel lo suma); en pantalla, con «US$».
+  const exportarConsumo = (filas: FilaConsumo[], nombre: (c: string) => string = (c) => c) => filas.map((f) => [nombre(f.clave), f.llamadas, f.tokens, f.costo]);
 
   // El reporte de IA como documento (dic 2026): las mismas cifras que el panel de Configuración › IA, en tablas.
   return (
@@ -83,10 +85,11 @@ export default async function ReporteUsoIA({ params }: { params: Promise<{ local
         vacio={te("charts.empty")}
         columnas={[{ etiqueta: td("persona") }, { etiqueta: td("rol") }, { etiqueta: td("conversaciones"), numero: true }, { etiqueta: td("tokens"), numero: true }, { etiqueta: td("costo"), numero: true }, { etiqueta: td("tope"), numero: true }]}
         filas={usuarios.filter((u) => u.tokensMes > 0 || u.conversaciones > 0).map((u) => [u.nombre, nombreRol(u.rol), u.conversaciones, u.tokensMes, usd(u.costo), u.topeEfectivo ?? "—"])}
+        exportar={usuarios.filter((u) => u.tokensMes > 0 || u.conversaciones > 0).map((u) => [u.nombre, nombreRol(u.rol), u.conversaciones, u.tokensMes, u.costo, u.topeEfectivo])}
       />
-      <TablaReporte titulo={te("charts.byRole")} vacio={te("charts.empty")} columnas={columnasConsumo(td("rol"))} filas={filasConsumo(porRol, nombreRol)} />
-      <TablaReporte titulo={te("charts.byAgent")} vacio={te("charts.empty")} columnas={columnasConsumo(td("agente"))} filas={filasConsumo(porAgente)} />
-      <TablaReporte titulo={te("charts.byModel")} vacio={te("charts.empty")} columnas={columnasConsumo(td("modelo"))} filas={filasConsumo(porModelo)} />
+      <TablaReporte titulo={te("charts.byRole")} vacio={te("charts.empty")} columnas={columnasConsumo(td("rol"))} filas={filasConsumo(porRol, nombreRol)} exportar={exportarConsumo(porRol, nombreRol)} />
+      <TablaReporte titulo={te("charts.byAgent")} vacio={te("charts.empty")} columnas={columnasConsumo(td("agente"))} filas={filasConsumo(porAgente)} exportar={exportarConsumo(porAgente)} />
+      <TablaReporte titulo={te("charts.byModel")} vacio={te("charts.empty")} columnas={columnasConsumo(td("modelo"))} filas={filasConsumo(porModelo)} exportar={exportarConsumo(porModelo)} />
       <TablaReporte
         titulo={te("charts.daily")}
         vacio={te("charts.empty")}
