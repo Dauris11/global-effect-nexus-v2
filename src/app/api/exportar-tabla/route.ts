@@ -19,9 +19,10 @@ const TIPOS_MIME: Record<Formato, string> = {
 const MAXIMO_FILAS = 5000;
 const MAXIMO_COLUMNAS = 40;
 const MAXIMO_CELDA = 500;
+const MAXIMO_TABLAS = 20;
 
 /**
- * Exporta la tabla de un reporte TAL COMO SE VE (dic 2026): el navegador manda columnas y filas ya calculadas por
+ * Exporta un reporte TAL COMO SE VE —todas sus tablas en un documento, o una sola— (dic 2026): el navegador manda columnas y filas ya calculadas por
  * la página, y aquí solo se les da forma (PDF con logo, Word, Excel, CSV). No abre datos nuevos: la persona exporta
  * lo que la página ya le mostró tras su propia puerta de permisos; por eso basta la sesión verificada. Se acota el
  * tamaño y cada celda se reduce a texto o número, y la descarga queda en la bitácora.
@@ -37,38 +38,51 @@ export async function POST(peticion: Request) {
     columnas?: unknown;
     numericas?: unknown;
     filas?: unknown;
+    tablas?: unknown;
     formato?: unknown;
   } | null;
 
   const formato = typeof cuerpo?.formato === "string" && cuerpo.formato in TIPOS_MIME ? (cuerpo.formato as Formato) : null;
   const titulo = typeof cuerpo?.titulo === "string" ? cuerpo.titulo.slice(0, 160) : "";
   const subtitulo = typeof cuerpo?.subtitulo === "string" ? cuerpo.subtitulo.slice(0, 200) : undefined;
-  const columnas = Array.isArray(cuerpo?.columnas) ? cuerpo.columnas.slice(0, MAXIMO_COLUMNAS).map((c) => String(c).slice(0, 80)) : [];
-  const numericas = Array.isArray(cuerpo?.numericas) ? cuerpo.numericas.map(Boolean) : [];
-  const filas = Array.isArray(cuerpo?.filas) ? cuerpo.filas : null;
 
-  if (!formato || !titulo || columnas.length === 0 || !filas || filas.length > MAXIMO_FILAS) {
-    return new NextResponse("Tabla no válida", { status: 400 });
-  }
+  // Un reporte entero (`tablas`, dic 2026) o una sola tabla (`columnas` + `filas`, la forma de antes).
+  const crudas: unknown[] = Array.isArray(cuerpo?.tablas)
+    ? cuerpo.tablas.slice(0, MAXIMO_TABLAS)
+    : [{ titulo, columnas: cuerpo?.columnas, numericas: cuerpo?.numericas, filas: cuerpo?.filas }];
 
   const celda = (v: unknown): Celda =>
     typeof v === "number" && Number.isFinite(v) ? v : v === null || v === undefined ? "" : String(v).slice(0, MAXIMO_CELDA);
-  const limpias = filas.map((f) => (Array.isArray(f) ? columnas.map((_, i) => celda(f[i])) : columnas.map(() => "")));
+  const tablas = crudas.map((x) => {
+    const t = (x ?? {}) as { titulo?: unknown; columnas?: unknown; numericas?: unknown; filas?: unknown };
+    const columnas = Array.isArray(t.columnas) ? t.columnas.slice(0, MAXIMO_COLUMNAS).map((c) => String(c).slice(0, 80)) : [];
+    const numericas = Array.isArray(t.numericas) ? t.numericas.map(Boolean) : [];
+    const filas = Array.isArray(t.filas) ? t.filas : [];
 
+    return {
+      titulo: typeof t.titulo === "string" ? t.titulo.slice(0, 160) : titulo,
+      columnas,
+      numericas,
+      filas: filas.map((f) => (Array.isArray(f) ? columnas.map((_, i) => celda(f[i])) : columnas.map(() => ""))),
+    };
+  }).filter((t) => t.columnas.length > 0);
+  const totalFilas = tablas.reduce((n, t) => n + t.filas.length, 0);
+
+  if (!formato || !titulo || tablas.length === 0 || totalFilas > MAXIMO_FILAS) {
+    return new NextResponse("Tabla no válida", { status: 400 });
+  }
+
+  const varias = tablas.length > 1;
   const doc: Documento = {
     titulo,
     subtitulo,
-    horizontal: columnas.length > 6,
+    horizontal: tablas.some((t) => t.columnas.length > 6),
     nombreArchivo: nombreSeguro(titulo),
-    bloques: [
-      {
-        tipo: "tabla",
-        nombreHoja: titulo.slice(0, 31),
-        columnas,
-        filas: limpias,
-        alinear: columnas.map((_, i) => (numericas[i] ? "r" : "l")),
-      },
-    ],
+    // Con varias tablas cada una lleva su título de sección (PDF y Word) y su hoja (Excel deduplica los nombres).
+    bloques: tablas.flatMap((t) => [
+      ...(varias ? [{ tipo: "seccion" as const, titulo: t.titulo }] : []),
+      { tipo: "tabla" as const, nombreHoja: t.titulo.slice(0, 31), columnas: t.columnas, filas: t.filas, alinear: t.columnas.map((_, i) => (t.numericas[i] ? ("r" as const) : ("l" as const))) },
+    ]),
   };
 
   try {
@@ -81,7 +95,7 @@ export async function POST(peticion: Request) {
       accion: "exportacion.generada",
       entidad: "reporte",
       entidadId: null,
-      datos: { documento: "tabla", titulo, formato, filas: limpias.length },
+      datos: { documento: varias ? "reporte" : "tabla", titulo, formato, tablas: tablas.length, filas: totalFilas },
     });
 
     return new Response(typeof cuerpoArchivo === "string" ? cuerpoArchivo : new Uint8Array(cuerpoArchivo), {

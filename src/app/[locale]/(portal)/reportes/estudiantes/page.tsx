@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import { CalendarCheck, GraduationCap, HeartHandshake, Mail, Users } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { CifraAcademica } from "@/components/academico/cifra";
 import { PageContainer } from "@/components/app/page-container";
+import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
+import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { SelectorMes } from "@/components/app/selector-mes";
-import { GraficasServicios } from "@/components/bienestar/graficas-servicios";
-import { BarrasDesglosables, CifraDesglosable } from "@/components/reportes/desglosables";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { StatCard } from "@/components/ui/stat-card";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { planillaDelMes, resumenDelMes, ultimosDoceMeses } from "@/server/bienestar/consultas";
@@ -61,74 +57,49 @@ export default async function ReporteEstudiantes({
 
   return (
     <PageContainer className="space-y-6">
-      <EncabezadoReporte exportar="reporte-estudiantes" titulo={tm("estudiantes")} intro={t("intro.estudiantes")} />
+      <EncabezadoReporte titulo={tm("estudiantes")} intro={t("intro.estudiantes")} />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard valor={cifras.activos} etiqueta={te("kpi.activeScholars")} icono={GraduationCap} acento />
-        <CifraDesglosable valor={cifras.enRiesgo} etiqueta={te("kpi.atRisk")} icono="alerta" clave="becados.riesgo" />
-        <CifraDesglosable valor={cifras.enPrueba} etiqueta={t("students.onProbation")} icono="escudo" clave="becados.prueba" />
-        <CifraDesglosable valor={cifras.sinPatrocinador} etiqueta={t("students.foundationOnly")} icono="fundacion" clave="becados.soloFundacion" />
-      </div>
+      <CifrasReporte
+        cifras={[
+          { etiqueta: te("kpi.activeScholars"), valor: cifras.activos },
+          { etiqueta: te("kpi.atRisk"), valor: cifras.enRiesgo, desglose: "becados.riesgo" },
+          { etiqueta: t("students.onProbation"), valor: cifras.enPrueba, desglose: "becados.prueba" },
+          { etiqueta: t("students.foundationOnly"), valor: cifras.sinPatrocinador, desglose: "becados.soloFundacion" },
+        ]}
+      />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {[
-          { clave: "becados.universidad" as const, titulo: te("charts.byUniversity"), eje: t("students.university"), datos: universidades },
-          { clave: "becados.carrera" as const, titulo: te("charts.byCareer"), eje: te("charts.career"), datos: carreras },
-        ].map((g) => (
-          <Card key={g.clave}>
-            <CardHeader className="pb-2">
-              <CardTitle>{g.titulo}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {/* `filtro` lleva el nombre crudo ('' = sin dato) para pedir la lista; `nombre` es lo que se lee. */}
-              <BarrasDesglosables
-                clave={g.clave}
-                campo="filtro"
-                prefijo={g.titulo}
-                datos={g.datos.map((d) => ({ nombre: sinDato(d.nombre), valor: d.valor, filtro: d.nombre }))}
-                claveX="nombre"
-                nombreEjeX={g.eje}
-                series={[{ clave: "valor", nombre: te("charts.scholars") }]}
-                etiqueta={g.titulo}
-                vacio={te("charts.empty")}
-                orientacion="filas"
-                radioEje={170}
-              />
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {[
+        { clave: "becados.universidad" as const, titulo: te("charts.byUniversity"), eje: t("students.university"), datos: universidades },
+        { clave: "becados.carrera" as const, titulo: te("charts.byCareer"), eje: te("charts.career"), datos: carreras },
+      ].map((g) => (
+        // El desglose pide la lista con el nombre crudo ('' = sin dato); lo que se lee es `sinDato(nombre)`.
+        <TablaReporte
+          key={g.clave}
+          titulo={g.titulo}
+          vacio={te("charts.empty")}
+          columnas={[{ etiqueta: g.eje }, { etiqueta: te("charts.scholars"), numero: true }]}
+          filas={g.datos.map((d) => [sinDato(d.nombre), d.valor])}
+          desgloses={g.datos.map((d) => (d.valor > 0 ? { clave: g.clave, valor: d.nombre, titulo: `${g.titulo} · ${sinDato(d.nombre)}` } : null))}
+        />
+      ))}
 
       {verServicio && resumen && (
-        <section aria-labelledby="titulo-servicio" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="titulo-servicio" className="text-section text-tinta">
-              {ts("title")}
-            </h2>
+        <section aria-labelledby="titulo-servicio" className="space-y-3">
+          <div className="no-imprimir flex flex-wrap items-center justify-end gap-3">
             <Suspense fallback={null}>
               <SelectorMes meses={meses} valor={elegido} etiqueta={ts("month")} />
             </Suspense>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <CifraAcademica valor={resumen.total} etiqueta={ts("stats.called")} icono={Users} />
-            <CifraAcademica valor={resumen.total > 0 ? `${pct(resumen.con_servicio, resumen.total)}%` : "—"} etiqueta={ts("stats.service")} icono={HeartHandshake} acento />
-            <CifraAcademica valor={resumen.total > 0 ? `${pct(resumen.con_reunion, resumen.total)}%` : "—"} etiqueta={ts("stats.meeting")} icono={CalendarCheck} />
-            <CifraAcademica valor={aplicanCarta > 0 ? `${pct(conCarta, aplicanCarta)}%` : "—"} etiqueta={ts("stats.letter")} icono={Mail} />
-          </div>
-          <GraficasServicios
-            alDia={Math.max(0, filas.length - conPendientes)}
-            conPendientes={conPendientes}
-            porcentajes={{ servicio: pct(resumen.con_servicio, resumen.total), reunion: pct(resumen.con_reunion, resumen.total), carta: pct(conCarta, aplicanCarta) }}
-            etiquetas={{
-              tituloBalance: ts("chartBalanceTitle"),
-              tituloRequisitos: ts("chartBreakdownTitle"),
-              alDia: ts("chartUpToDate"),
-              conPendientes: ts("chartWithPending"),
-              servicio: ts("stats.service"),
-              reunion: ts("stats.meeting"),
-              carta: ts("stats.letter"),
-              vacio: ts("chartEmpty"),
-            }}
+          <CifrasReporte
+            titulo={`${ts("title")} · ${elegido}`}
+            cifras={[
+              { etiqueta: ts("stats.called"), valor: resumen.total },
+              { etiqueta: ts("stats.service"), valor: resumen.total > 0 ? `${pct(resumen.con_servicio, resumen.total)} %` : "—" },
+              { etiqueta: ts("stats.meeting"), valor: resumen.total > 0 ? `${pct(resumen.con_reunion, resumen.total)} %` : "—" },
+              { etiqueta: ts("stats.letter"), valor: aplicanCarta > 0 ? `${pct(conCarta, aplicanCarta)} %` : "—" },
+              { etiqueta: ts("chartUpToDate"), valor: Math.max(0, filas.length - conPendientes) },
+              { etiqueta: ts("chartWithPending"), valor: conPendientes },
+            ]}
           />
         </section>
       )}

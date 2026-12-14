@@ -14,7 +14,8 @@ export default async function LayoutReportes({ children }: { children: React.Rea
 
   // El armazón deja Reportes a todo el ancho (como Configuración): el submenú va pegado a la barra principal y
   // el contenido lleva aquí su margen y su ancho máximo, centrado en el espacio que queda.
-  const contenido = <div className="mx-auto w-full max-w-[1200px] px-4 pt-5 md:px-8 md:pt-7 lg:px-10">{children}</div>;
+  // `hoja-imprimible`: «Imprimir» saca solo el reporte, sin el menú de Reportes ni el armazón.
+  const contenido = <div className="hoja-imprimible mx-auto w-full max-w-[1200px] px-4 pt-5 md:px-8 md:pt-7 lg:px-10">{children}</div>;
 
   if (secciones.length <= 1) return contenido;
 

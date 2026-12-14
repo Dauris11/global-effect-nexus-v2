@@ -4580,6 +4580,21 @@
       "cuenta": "Account status",
       "rol": "Role",
       "personas": "People"
+    },
+    "doc": {
+      "resumen": "Summary",
+      "concepto": "Item",
+      "cantidad": "Amount",
+      "sinDatos": "No data for this period.",
+      "exportar": "Export report",
+      "imprimir": "Print",
+      "fundacion": "Global Effect Foundation · La Vega",
+      "formato": {
+        "pdf": "PDF",
+        "xlsx": "Excel",
+        "docx": "Word",
+        "csv": "CSV"
+      }
     }
   },
   "aiChat": {

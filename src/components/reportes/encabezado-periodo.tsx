@@ -21,7 +21,7 @@ export async function EncabezadoPeriodo({ periodo, hoy }: { periodo: Periodo; ho
           textos={{ dia: t("dia"), semana: t("semana"), mes: t("mes"), anio: t("anio"), anterior: t("anterior"), siguiente: t("siguiente"), fecha: t("fecha") }}
         />
       </Suspense>
-      <p className="text-label text-tinta-2">{t("rango", { desde: fecha(periodo.desde), hasta: fecha(ultimo.toISOString().slice(0, 10)) })}</p>
+      <p data-periodo-reporte className="text-label font-semibold text-tinta-2">{t("rango", { desde: fecha(periodo.desde), hasta: fecha(ultimo.toISOString().slice(0, 10)) })}</p>
     </div>
   );
 }

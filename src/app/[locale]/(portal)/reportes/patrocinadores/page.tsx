@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { GraduationCap, HandCoins, HeartHandshake } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
+import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarrasDesglosables, CifraDesglosable } from "@/components/reportes/desglosables";
-import { StatCard } from "@/components/ui/stat-card";
+import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { requerirPermiso } from "@/lib/auth";
 import { becadosPorPatrocinador, cifrasDePatrocinio } from "@/server/reportes/patrocinadores";
 
@@ -31,35 +29,24 @@ export default async function ReportePatrocinadores({ params }: { params: Promis
 
   return (
     <PageContainer className="space-y-6">
-      <EncabezadoReporte exportar="reporte-patrocinadores" titulo={tm("patrocinadores")} intro={t("intro.patrocinadores")} />
+      <EncabezadoReporte titulo={tm("patrocinadores")} intro={t("intro.patrocinadores")} />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard valor={cifras.activos} etiqueta={t("sponsors.active")} icono={HeartHandshake} acento />
-        <StatCard valor={cifras.conBecados} etiqueta={t("sponsors.withScholars")} icono={HandCoins} />
-        <StatCard valor={cifras.becadosPatrocinados} etiqueta={t("sponsors.sponsoredScholars")} icono={GraduationCap} />
-        <CifraDesglosable valor={cifras.soloFundacion} etiqueta={t("students.foundationOnly")} icono="fundacion" clave="becados.soloFundacion" />
-      </div>
+      <CifrasReporte
+        cifras={[
+          { etiqueta: t("sponsors.active"), valor: cifras.activos },
+          { etiqueta: t("sponsors.withScholars"), valor: cifras.conBecados },
+          { etiqueta: t("sponsors.sponsoredScholars"), valor: cifras.becadosPatrocinados },
+          { etiqueta: t("students.foundationOnly"), valor: cifras.soloFundacion, desglose: "becados.soloFundacion" },
+        ]}
+      />
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle>{t("sponsors.chartTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <BarrasDesglosables
-            clave="becados.patrocinador"
-            campo="id"
-            prefijo={t("sponsors.scholars")}
-            datos={porPatrocinador.map((p) => ({ id: p.id, nombre: p.nombre, valor: p.valor }))}
-            claveX="nombre"
-            nombreEjeX={tm("patrocinadores")}
-            series={[{ clave: "valor", nombre: t("sponsors.scholars") }]}
-            etiqueta={t("sponsors.chartTitle")}
-            vacio={t("empty")}
-            orientacion="filas"
-            radioEje={220}
-          />
-        </CardContent>
-      </Card>
+      <TablaReporte
+        titulo={t("sponsors.chartTitle")}
+        vacio={t("empty")}
+        columnas={[{ etiqueta: tm("patrocinadores") }, { etiqueta: t("sponsors.scholars"), numero: true }]}
+        filas={porPatrocinador.map((p) => [p.nombre, p.valor])}
+        desgloses={porPatrocinador.map((p) => (p.valor > 0 ? { clave: "becados.patrocinador" as const, valor: p.id, titulo: `${t("sponsors.scholars")} · ${p.nombre}` } : null))}
+      />
     </PageContainer>
   );
 }

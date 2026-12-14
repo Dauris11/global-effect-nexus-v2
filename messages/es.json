@@ -4580,6 +4580,21 @@
       "cuenta": "Estado de la cuenta",
       "rol": "Rol",
       "personas": "Personas"
+    },
+    "doc": {
+      "resumen": "Resumen",
+      "concepto": "Concepto",
+      "cantidad": "Cantidad",
+      "sinDatos": "No hay datos en este período.",
+      "exportar": "Exportar el reporte",
+      "imprimir": "Imprimir",
+      "fundacion": "Fundación Global Effect · La Vega",
+      "formato": {
+        "pdf": "PDF",
+        "xlsx": "Excel",
+        "docx": "Word",
+        "csv": "CSV"
+      }
     }
   },
   "aiChat": {

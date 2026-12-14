@@ -1,53 +1,46 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
-import { MenuExportar } from "@/components/compartido/menu-exportar";
-import type { TipoExportacion } from "@/lib/exportar";
+import { BarraExportarReporte } from "@/components/reportes/barra-exportar-reporte";
 
 /**
- * Encabezado común de cada reporte (ronda 4): el mismo `PageHeader`, con la introducción en una línea y en
- * lenguaje simple, y cuándo se calcularon las cifras (hora de la Fundación, no la del servidor en UTC).
+ * Encabezado común de cada reporte (ronda 4; dic 2026, el reporte como documento): el `PageHeader` con la
+ * introducción en una línea y cuándo se calcularon las cifras (hora de la Fundación, no la del servidor en UTC), y
+ * debajo UNA barra con cada formato a la vista (PDF, Excel, Word, CSV e Imprimir) que exporta el reporte entero.
+ * Ya no hay un «Exportar» por tabla ni un menú de documento aparte: era el mismo contenido por dos caminos.
  */
 export async function EncabezadoReporte({
   titulo,
   intro,
   primaryAction,
   secondaryActions,
-  exportar,
 }: {
   titulo: string;
   intro?: string;
   primaryAction?: React.ReactNode;
   secondaryActions?: React.ReactNode;
-  /** El documento del reporte (`server/exportar/documentos/reportes.ts`): PDF para imprimir, Word, Excel y CSV. */
-  exportar?: TipoExportacion;
 }) {
-  const [t, tx, idioma] = await Promise.all([getTranslations("reports"), getTranslations("export.docs"), getLocale()]);
-  const etiquetas: Partial<Record<TipoExportacion, string>> = {
-    "reporte-estudiantes": tx("reportStudents"),
-    "reporte-patrocinadores": tx("reportSponsors"),
-    "reporte-operaciones": tx("reportOperations"),
-  };
+  const [t, td, idioma] = await Promise.all([getTranslations("reports"), getTranslations("reports.doc"), getLocale()]);
   const hora = new Intl.DateTimeFormat(idioma, { timeZone: "America/Santo_Domingo", hour: "numeric", minute: "2-digit" }).format(new Date());
 
   return (
-    <PageHeader
-      title={titulo}
-      subtitle={
-        <>
-          {intro}
-          <span className="text-meta mt-0.5 block">{t("updatedAt", { hora })}</span>
-        </>
-      }
-      primaryAction={primaryAction}
-      secondaryActions={
-        exportar || secondaryActions ? (
+    <div className="space-y-4">
+      <PageHeader
+        title={titulo}
+        subtitle={
           <>
-            {secondaryActions}
-            {exportar && <MenuExportar documentos={[{ tipo: exportar, etiqueta: etiquetas[exportar] ?? titulo }]} />}
+            {intro}
+            <span className="text-meta mt-0.5 block">
+              {td("fundacion")} · {t("updatedAt", { hora })}
+            </span>
           </>
-        ) : undefined
-      }
-    />
+        }
+        primaryAction={primaryAction}
+        secondaryActions={secondaryActions}
+      />
+      <div className="no-imprimir rounded-card border border-linea bg-card px-4 py-3">
+        <BarraExportarReporte titulo={titulo} />
+      </div>
+    </div>
   );
 }

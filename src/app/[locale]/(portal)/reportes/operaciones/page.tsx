@@ -43,7 +43,7 @@ export default async function ReporteOperaciones({ params }: { params: Promise<{
 
   return (
     <PageContainer className="space-y-6">
-      <EncabezadoReporte exportar="reporte-operaciones" titulo={tm("operaciones")} intro={t("intro.operaciones")} />
+      <EncabezadoReporte titulo={tm("operaciones")} intro={t("intro.operaciones")} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard valor={cifras.proyectos} etiqueta={t("ops.stats.projects")} icono={FolderKanban} />
