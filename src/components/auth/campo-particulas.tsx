@@ -3,8 +3,13 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Fondo del acceso: un campo de trazos cortos que flotan y, cerca del puntero, se apartan, crecen y
+ * Fondo del acceso: un campo de trazos cortos quietos que, cerca del puntero, se apartan, crecen y
  * giran hacia él (la idea del sitio de Antigravity, con los colores de la marca).
+ *
+ * En reposo NO se mueve (decisión del usuario, 14 dic 2026): un bucle decorativo sin fin gasta batería y
+ * compite con el formulario. Se anima solo mientras el ratón o el lápiz se mueven y hasta que los trazos
+ * vuelven a su sitio; entonces el bucle se apaga. El dedo no cuenta: en táctil arrastrar es desplazar la
+ * página y el dedo, al soltarse, deja un puntero fantasma; así en el móvil el campo queda fijo.
  *
  * Es un `<canvas>` y no cientos de nodos del DOM: con 300-500 trazos animados a 60 fps, mover elementos
  * con CSS obligaría al navegador a recalcular estilos en cada cuadro.
@@ -28,9 +33,10 @@ type Trazo = {
   escala: number;
   largo: number;
   color: number;
-  fase: number;
-  velocidad: number;
 };
+
+/** Por debajo de esto un trazo se da por asentado: el ojo no distingue el resto del muelle. */
+const ASENTADO = 0.05;
 
 const RADIO = 230;
 const EMPUJE = 34;
@@ -95,22 +101,20 @@ export function CampoParticulas({ className }: { className?: string }) {
           escala: 1,
           largo: 3 + Math.random() * 5,
           color: r < 0.18 ? 0 : r < 0.55 ? 1 : 2,
-          fase: Math.random() * Math.PI * 2,
-          velocidad: 0.4 + Math.random() * 0.6,
         };
       });
     };
 
-    const pintar = (tiempo: number) => {
+    /** Pinta un cuadro y dice si algún trazo sigue en camino (si no, el bucle puede apagarse). */
+    const pintar = (): boolean => {
       ctx.clearRect(0, 0, ancho, alto);
       ctx.lineCap = "round";
 
-      const t = tiempo / 1000;
+      let enMovimiento = false;
 
       for (const p of trazos) {
-        // Deriva lenta en reposo, cada trazo con su ritmo.
-        let ox = quieto ? 0 : Math.sin(t * p.velocidad + p.fase) * 4;
-        let oy = quieto ? 0 : Math.cos(t * p.velocidad * 0.8 + p.fase) * 4;
+        let ox = 0;
+        let oy = 0;
         let anguloObjetivo = p.angulo;
         let escalaObjetivo = 1;
         // Claro alrededor del centro, donde está el formulario: en reposo los trazos se apagan ahí para
@@ -135,15 +139,22 @@ export function CampoParticulas({ className }: { className?: string }) {
           }
         }
 
-        p.x += (p.bx + ox - p.x) * 0.12;
-        p.y += (p.by + oy - p.y) * 0.12;
-        p.escala += (escalaObjetivo - p.escala) * 0.12;
-
+        const faltaX = p.bx + ox - p.x;
+        const faltaY = p.by + oy - p.y;
+        const faltaEscala = escalaObjetivo - p.escala;
         // El giro toma el camino corto (un trazo vale lo mismo girado 180°).
         let delta = anguloObjetivo - p.angulo;
 
         delta = Math.atan2(Math.sin(delta * 2), Math.cos(delta * 2)) / 2;
+
+        p.x += faltaX * 0.12;
+        p.y += faltaY * 0.12;
+        p.escala += faltaEscala * 0.12;
         p.angulo += delta * 0.12;
+
+        if (Math.abs(faltaX) > ASENTADO || Math.abs(faltaY) > ASENTADO || Math.abs(faltaEscala) > ASENTADO / 10 || Math.abs(delta) > ASENTADO / 10) {
+          enMovimiento = true;
+        }
 
         const medio = (p.largo * p.escala) / 2;
         const cx = Math.cos(p.angulo) * medio;
@@ -159,41 +170,51 @@ export function CampoParticulas({ className }: { className?: string }) {
       }
 
       ctx.globalAlpha = 1;
+
+      return enMovimiento;
     };
 
-    const bucle = (tiempo: number) => {
-      pintar(tiempo);
-      cuadro = requestAnimationFrame(bucle);
+    // `cuadro` en 0 = bucle apagado. Se apaga solo en cuanto todo está asentado, aunque el ratón siga
+    // encima pero quieto: sin deriva no hay nada que pintar hasta el próximo movimiento.
+    const bucle = () => {
+      cuadro = pintar() ? requestAnimationFrame(bucle) : 0;
+    };
+    const arrancar = () => {
+      if (!cuadro && !document.hidden) cuadro = requestAnimationFrame(bucle);
     };
 
     const alMover = (evento: PointerEvent) => {
+      if (evento.pointerType === "touch") return;
+
       const rect = canvas.getBoundingClientRect();
       const x = evento.clientX - rect.left;
       const y = evento.clientY - rect.top;
 
       puntero = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height ? { x, y } : null;
+      arrancar();
     };
     const alSalir = () => {
       puntero = null;
+      // Un último tramo para que los trazos vuelvan a su sitio.
+      arrancar();
     };
     const alCambiarPestana = () => {
       cancelAnimationFrame(cuadro);
-      if (!document.hidden && !quieto) cuadro = requestAnimationFrame(bucle);
+      cuadro = 0;
+      if (!document.hidden && puntero) arrancar();
     };
 
     sembrar();
+    pintar();
 
     const observador = new ResizeObserver(() => {
       sembrar();
-      if (quieto) pintar(0);
+      pintar();
     });
 
     observador.observe(canvas);
 
-    if (quieto) {
-      pintar(0);
-    } else {
-      cuadro = requestAnimationFrame(bucle);
+    if (!quieto) {
       window.addEventListener("pointermove", alMover, { passive: true });
       document.documentElement.addEventListener("pointerleave", alSalir);
       document.addEventListener("visibilitychange", alCambiarPestana);

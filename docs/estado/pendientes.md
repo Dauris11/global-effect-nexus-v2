@@ -20,7 +20,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] Auditoría UX de las pantallas de acceso (14 dic 2026): en táctil los botones se quedaban en 40 px mientras los campos subían a 44; ahora llevan `pointer-coarse:h-11` (botones y esqueletos) y la sacudida del aviso de error pasa de 350 a 300 ms (token de movimiento).
 - [x] «Volver al inicio», el logo y «Otro método» (segundo paso) de las pantallas de acceso a 44 px de alto (con margen negativo para no mover el formulario); «Otro método» gana además su anillo de foco.
 - [x] Texto gris `tinta-3` (`--ink-3`) de #647080 a #606b7b: sobre el lienzo #eef1f4 daba 4.44:1 y no llegaba al 4.5 de AA; ahora 4.77 (revisión antislop-ui del acceso, 14 dic 2026).
-- [ ] Decidir el fondo de trazos del acceso (`campo-particulas.tsx`): en reposo se mueve sin parar a 60 fps (en el móvil, sin puntero, es solo un bucle decorativo). Propuesta: quieto en reposo y animado solo mientras el puntero se mueve.
+- [x] Fondo de trazos del acceso (`campo-particulas.tsx`) quieto en reposo (decisión del usuario, 14 dic 2026): sin deriva; se anima solo mientras el ratón o el lápiz se mueven y el bucle se apaga al asentarse; el dedo no lo mueve, así que en el móvil queda fijo. Medido: 0 cuadros en reposo (escritorio y móvil) y 0 con el ratón quieto encima.
 
 **Cerrado el 13 dic 2026 (tarde)**
 
