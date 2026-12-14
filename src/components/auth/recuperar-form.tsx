@@ -105,7 +105,7 @@ export function RecuperarForm() {
       <p className="text-center text-body">
         <Link
           href="/login"
-          className="rounded-sm font-semibold text-marca-700 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-[13px] pointer-coarse:after:content-[''] rounded-sm font-semibold text-marca-700 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {t("recover.backToLogin")}
         </Link>

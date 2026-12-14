@@ -21,6 +21,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] «Volver al inicio», el logo y «Otro método» (segundo paso) de las pantallas de acceso a 44 px de alto (con margen negativo para no mover el formulario); «Otro método» gana además su anillo de foco.
 - [x] Texto gris `tinta-3` (`--ink-3`) de #647080 a #606b7b: sobre el lienzo #eef1f4 daba 4.44:1 y no llegaba al 4.5 de AA; ahora 4.77 (revisión antislop-ui del acceso, 14 dic 2026).
 - [x] Fondo de trazos del acceso (`campo-particulas.tsx`) quieto en reposo (decisión del usuario, 14 dic 2026): sin deriva; se anima solo mientras el ratón o el lápiz se mueven y el bucle se apaga al asentarse; el dedo no lo mueve, así que en el móvil queda fijo. Medido: 0 cuadros en reposo (escritorio y móvil) y 0 con el ratón quieto encima.
+- [x] Revisión de móvil del acceso (antislop-layoutmobile, 14 dic 2026): sin desborde de 320 a 1280 px y tres estados reales (franja de foto de 64 px, 160 px y pantalla partida desde 1024). Los tres enlaces sueltos (`¿La olvidaste?`, `Pídelo a la fundación`, `Volver a entrar`) tenían 18 px de toque: ahora 44 en táctil, los dos con aire alrededor con un `::after` invisible y «¿La olvidaste?» agrandando su fila, pegada abajo para que la etiqueta siga junto a su campo. Escritorio sin cambios.
 
 **Cerrado el 13 dic 2026 (tarde)**
 

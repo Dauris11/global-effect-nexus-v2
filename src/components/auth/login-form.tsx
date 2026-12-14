@@ -262,11 +262,13 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
         )}
 
         <div className="space-y-1.5">
-          <div className="flex items-baseline justify-between gap-3">
+          {/* En táctil la fila crece a 44 px por el enlace; todo se pega abajo para que la etiqueta siga junto a su
+              campo, como la del correo, y el alto extra quede arriba. */}
+          <div className="flex items-baseline justify-between gap-3 pointer-coarse:items-end">
             <Label htmlFor="password">{t("password")}</Label>
             <Link
               href="/recuperar"
-              className="rounded-sm text-label font-semibold text-marca-700 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="inline-flex items-center rounded-sm text-label font-semibold text-marca-700 underline-offset-4 hover:underline pointer-coarse:min-h-11 pointer-coarse:items-end focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               {t("forgot")}
             </Link>
@@ -322,11 +324,13 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
         </Button>
       </form>
 
+      {/* Enlace suelto: en táctil un ::after invisible le da 44 px de toque sin crecer ni empujar nada (hay
+          aire de sobra arriba y abajo). Entre dos campos no cabe: ahí se agranda la fila («¿La olvidaste?»). */}
       <p className="pt-1 text-center text-body text-tinta-2">
         {t("noAccess")}{" "}
         <a
           href={mailtoSoporte(t("accessSubject"))}
-          className="rounded-sm font-semibold text-marca-700 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-[13px] pointer-coarse:after:content-[''] rounded-sm font-semibold text-marca-700 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {t("requestAccess")}
         </a>
