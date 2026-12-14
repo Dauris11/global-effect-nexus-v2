@@ -45,7 +45,7 @@ export function CampoFormulario({
 
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label htmlFor={id} className="text-label text-tinta">
+      <label htmlFor={id} className="text-label font-semibold text-tinta">
         {etiqueta}
         {requerido && <span aria-hidden className="text-tinta-3"> *</span>}
       </label>
@@ -60,7 +60,7 @@ export function CampoFormulario({
         {...(value !== undefined ? { value } : { defaultValue })}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={cn("h-10 text-sm", mono && "font-mono")}
+        className={cn("text-sm", mono && "font-mono")}
         onChange={(e) => {
           onChange?.(e.target.value);
           // El error se limpia al corregir, sin esperar al siguiente blur.

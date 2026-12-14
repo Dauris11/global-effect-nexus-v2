@@ -17,6 +17,9 @@ import { cva } from "class-variance-authority";
  * principal del chofer). Los solo-icono (`icon`, `icon-sm`, `icon-lg`) son cuadrados del mismo
  * alto y SIEMPRE llevan `aria-label`.
  *
+ * Forma (dic 2026, estilo cálido): píldora (`rounded-full`), más amable que el rectángulo de 8 px
+ * que lo hacía parecer Asana.
+ *
  * Nombres antiguos (`default`, `outline`, `destructive`) se conservan como alias para no tocar las
  * ~600 llamadas; apuntan a la variante nueva.
  */
@@ -29,7 +32,7 @@ const peligro =
 
 export const variantesBoton = cva(
   // `translate-y-px` al pulsar y no `scale`: el botón no cambia de tamaño ni empuja a sus vecinos.
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[8px] text-sm font-semibold transicion-control outline-none enabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 focus-visible:shadow-[0_0_0_3px_var(--btn-halo)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transicion-control outline-none enabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 focus-visible:shadow-[0_0_0_3px_var(--btn-halo)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -46,8 +49,8 @@ export const variantesBoton = cva(
       },
       size: {
         sm: "h-8 px-3 text-[13px]",
-        md: "h-9 px-3.5",
-        default: "h-9 px-3.5",
+        md: "h-9 px-4",
+        default: "h-9 px-4",
         lg: "h-11 px-5 text-[15px]",
         icon: "size-9",
         "icon-sm": "size-8",

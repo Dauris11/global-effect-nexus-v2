@@ -1,11 +1,12 @@
 "use client";
 
-import { ChevronDown } from "@/components/ui/icon";
+import { ChevronDown, PenLine, type LucideIcon } from "@/components/ui/icon";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { CLASES_TONO, tonoDeClave, type Tono } from "@/lib/paleta-ampliada";
 import { cn } from "@/lib/utils";
 
 /**
@@ -31,7 +32,13 @@ export function SidePanelForm({
   action,
   onSubmit,
   className,
+  icon: Icono = PenLine,
+  tono,
 }: {
+  /** Icono del encabezado (dic 2026): sin él, un lápiz. */
+  icon?: LucideIcon;
+  /** Tono de la paleta ampliada; sin él, uno fijo según el título (el mismo formulario, el mismo color). */
+  tono?: Tono;
   open: boolean;
   onOpenChange: (abierto: boolean) => void;
   title: string;
@@ -49,26 +56,33 @@ export function SidePanelForm({
 }) {
   const t = useTranslations("appUi");
   const [conDetalles, setConDetalles] = useState(false);
+  const color = CLASES_TONO[tono ?? tonoDeClave(title)];
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className={className}>
         <form action={action} onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
-          <header className="border-b border-linea px-6 pt-6 pb-4 pr-16">
-            <SheetTitle className="text-section">{title}</SheetTitle>
-            {description ? <SheetDescription className="text-meta mt-1">{description}</SheetDescription> : <SheetDescription className="sr-only">{title}</SheetDescription>}
+          {/* Encabezado cálido (dic 2026): el icono del formulario en su tono, y el título grande. */}
+          <header className="flex items-start gap-4 px-6 pt-6 pb-5 pr-16">
+            <span aria-hidden className={cn("flex size-12 shrink-0 items-center justify-center rounded-2xl", color.suave, color.texto)}>
+              <Icono className="size-6" strokeWidth={1.75} />
+            </span>
+            <div className="min-w-0 pt-0.5">
+              <SheetTitle className="text-[20px] leading-tight font-bold text-tinta">{title}</SheetTitle>
+              {description ? <SheetDescription className="text-meta mt-1.5">{description}</SheetDescription> : <SheetDescription className="sr-only">{title}</SheetDescription>}
+            </div>
           </header>
 
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 pt-1 pb-6">
             {children}
 
             {moreDetails && (
-              <div className="border-t border-linea pt-4">
+              <div className="pt-1">
                 <button
                   type="button"
                   aria-expanded={conDetalles}
                   onClick={() => setConDetalles((v) => !v)}
-                  className="text-label flex w-full items-center justify-between rounded-control py-1 text-tinta-2 hover:text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="text-label flex w-full items-center justify-between rounded-full border border-dashed border-linea-fuerte px-4 py-2.5 font-semibold text-tinta-2 transition-colors hover:border-marca-500 hover:text-marca-700 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   {t("panel.moreDetails")}
                   <ChevronDown aria-hidden className={cn("size-4 transition-transform duration-(--duracion-rapida)", conDetalles && "rotate-180")} />
@@ -78,7 +92,7 @@ export function SidePanelForm({
             )}
           </div>
 
-          <footer className="flex flex-wrap justify-end gap-2 border-t border-linea bg-background px-6 py-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <footer className="flex flex-wrap justify-end gap-2 border-t border-linea bg-surface-2 px-6 py-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
             <SheetClose asChild>
               <Button type="button" variant="ghost">
                 {t("panel.cancel")}

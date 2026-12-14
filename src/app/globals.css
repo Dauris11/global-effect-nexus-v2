@@ -182,6 +182,49 @@
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
   --shadow-elevada: 0 4px 14px rgb(16 24 40 / 0.08);
   --shadow-overlay: 0 12px 32px rgb(16 24 40 / 0.14);
+  /* Campo de formulario (dic 2026, estilo cálido): relleno suave en reposo, blanco al enfocar. */
+  --campo: #fbfcfd;
+  --campo-hover: #ffffff;
+
+  /* Paleta ampliada (dic 2026): nueve tonos cálidos y amables además de la marca, para gráficas,
+     tarjetas, avatares, etiquetas y secciones de formulario. Los botones, enlaces y la navegación
+     siguen en marca. Cada tono: 50 fondo suave, 100 borde suave, 500 sólido, 700 texto sobre 50. */
+  --coral-50: #fef1ee;
+  --coral-100: #fcdcd5;
+  --coral-500: #ef6a55;
+  --coral-700: #b23f2c;
+  --mango-50: #fef6e7;
+  --mango-100: #fde6bf;
+  --mango-500: #f2a02e;
+  --mango-700: #9c5a08;
+  --menta-50: #e9f8f1;
+  --menta-100: #c9eedd;
+  --menta-500: #27ad80;
+  --menta-700: #16734f;
+  --cielo-50: #ecf3fd;
+  --cielo-100: #d3e4fa;
+  --cielo-500: #3f86de;
+  --cielo-700: #235da3;
+  --lavanda-50: #f1effe;
+  --lavanda-100: #ded9fc;
+  --lavanda-500: #8372ec;
+  --lavanda-700: #5141bd;
+  --frambuesa-50: #fdedf3;
+  --frambuesa-100: #f9d2e1;
+  --frambuesa-500: #dc4c86;
+  --frambuesa-700: #a02658;
+  --ciruela-50: #f6edf9;
+  --ciruela-100: #ead4f1;
+  --ciruela-500: #9c57b6;
+  --ciruela-700: #6c3684;
+  --lima-50: #f2f8e8;
+  --lima-100: #ddeec5;
+  --lima-500: #82b536;
+  --lima-700: #527a17;
+  --arena-50: #f9f3ea;
+  --arena-100: #f0e2cc;
+  --arena-500: #c0914f;
+  --arena-700: #80592a;
 }
 
 /*
@@ -1266,4 +1309,89 @@ input[data-campo-fecha]::-webkit-calendar-picker-indicator {
 }
 input[data-campo-fecha]::-webkit-inner-spin-button {
   display: none;
+}
+
+
+/* Paleta ampliada en oscuro: fondos translúcidos sobre el gris y textos claros. */
+.dark {
+  --campo: rgb(255 255 255 / 0.06);
+  --campo-hover: rgb(255 255 255 / 0.1);
+  --coral-50: rgb(244 128 110 / 0.16);
+  --coral-100: rgb(244 128 110 / 0.3);
+  --coral-500: #f4806e;
+  --coral-700: #f9b4a8;
+  --mango-50: rgb(245 176 79 / 0.16);
+  --mango-100: rgb(245 176 79 / 0.3);
+  --mango-500: #f5b04f;
+  --mango-700: #f9d08f;
+  --menta-50: rgb(60 196 150 / 0.16);
+  --menta-100: rgb(60 196 150 / 0.3);
+  --menta-500: #3cc496;
+  --menta-700: #8fe0c1;
+  --cielo-50: rgb(106 163 234 / 0.16);
+  --cielo-100: rgb(106 163 234 / 0.3);
+  --cielo-500: #6aa3ea;
+  --cielo-700: #a8c9f4;
+  --lavanda-50: rgb(157 144 242 / 0.16);
+  --lavanda-100: rgb(157 144 242 / 0.3);
+  --lavanda-500: #9d90f2;
+  --lavanda-700: #c8c0f8;
+  --frambuesa-50: rgb(232 112 159 / 0.16);
+  --frambuesa-100: rgb(232 112 159 / 0.3);
+  --frambuesa-500: #e8709f;
+  --frambuesa-700: #f2abc7;
+  --ciruela-50: rgb(180 124 203 / 0.16);
+  --ciruela-100: rgb(180 124 203 / 0.3);
+  --ciruela-500: #b47ccb;
+  --ciruela-700: #d7b3e4;
+  --lima-50: rgb(154 203 82 / 0.16);
+  --lima-100: rgb(154 203 82 / 0.3);
+  --lima-500: #9acb52;
+  --lima-700: #c4e39a;
+  --arena-50: rgb(209 169 111 / 0.16);
+  --arena-100: rgb(209 169 111 / 0.3);
+  --arena-500: #d1a96f;
+  --arena-700: #e6cfa8;
+}
+
+/* Paleta ampliada como utilidades: bg-coral-50, text-menta-700, border-lavanda-100… */
+@theme inline {
+  --color-campo: var(--campo);
+  --color-campo-hover: var(--campo-hover);
+  --color-coral-50: var(--coral-50);
+  --color-coral-100: var(--coral-100);
+  --color-coral-500: var(--coral-500);
+  --color-coral-700: var(--coral-700);
+  --color-mango-50: var(--mango-50);
+  --color-mango-100: var(--mango-100);
+  --color-mango-500: var(--mango-500);
+  --color-mango-700: var(--mango-700);
+  --color-menta-50: var(--menta-50);
+  --color-menta-100: var(--menta-100);
+  --color-menta-500: var(--menta-500);
+  --color-menta-700: var(--menta-700);
+  --color-cielo-50: var(--cielo-50);
+  --color-cielo-100: var(--cielo-100);
+  --color-cielo-500: var(--cielo-500);
+  --color-cielo-700: var(--cielo-700);
+  --color-lavanda-50: var(--lavanda-50);
+  --color-lavanda-100: var(--lavanda-100);
+  --color-lavanda-500: var(--lavanda-500);
+  --color-lavanda-700: var(--lavanda-700);
+  --color-frambuesa-50: var(--frambuesa-50);
+  --color-frambuesa-100: var(--frambuesa-100);
+  --color-frambuesa-500: var(--frambuesa-500);
+  --color-frambuesa-700: var(--frambuesa-700);
+  --color-ciruela-50: var(--ciruela-50);
+  --color-ciruela-100: var(--ciruela-100);
+  --color-ciruela-500: var(--ciruela-500);
+  --color-ciruela-700: var(--ciruela-700);
+  --color-lima-50: var(--lima-50);
+  --color-lima-100: var(--lima-100);
+  --color-lima-500: var(--lima-500);
+  --color-lima-700: var(--lima-700);
+  --color-arena-50: var(--arena-50);
+  --color-arena-100: var(--arena-100);
+  --color-arena-500: var(--arena-500);
+  --color-arena-700: var(--arena-700);
 }

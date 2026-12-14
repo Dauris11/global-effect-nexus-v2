@@ -43,7 +43,16 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
    `est-*` y `pri-*` de `globals.css` a través de `src/lib/estados-trabajo.ts`
    (`ESTADO` de `paleta.ts` ya los usa). Siempre con icono; nunca en botones,
    banners ni gráficas; no se inventan colores por pantalla.
-   Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa de marca `SERIE` (`paleta.ts`).
+   Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa `SERIE` (`paleta.ts`: la marca y los nueve tonos de la paleta ampliada).
+   **PALETA AMPLIADA (dic 2026, decisión del usuario: el portal se parecía demasiado a Asana):**
+   además de la marca hay nueve tonos cálidos —`coral`, `mango`, `menta`, `cielo`, `lavanda`,
+   `frambuesa`, `ciruela`, `lima`, `arena`— como tokens (`bg-coral-50`, `text-menta-700`…) vía
+   `src/lib/paleta-ampliada.ts` (`CLASES_TONO`, `tonoDeClave`). Se usan en gráficas (`SERIE`, todas las
+   categorías), tarjetas, avatares, etiquetas, secciones e iconos de formulario. Botones, enlaces y
+   navegación siguen en la marca; los estados siguen en `status-*`. Los nombres de Tailwind
+   (`emerald`, `rose`…) siguen prohibidos: solo los tokens de la paleta.
+   **Estilo cálido (app educativa):** botones en píldora, campos de 40 px con relleno suave y radio
+   12, foco con halo de marca, formularios con encabezado de icono en su tono y secciones con color.
 2. **i18n:** todo texto visible va en `messages/es.json` **y** `messages/en.json`.
    Cero cadenas literales en JSX.
 3. **SQL:** parametrizado con `consultar` / `consultarUna` / `enTransaccion`
@@ -121,7 +130,7 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
 acción, filtros en vivo, formularios en panel lateral y sin modo guiado. Tipografía: Plus
 Jakarta Sans + IBM Plex Mono (Inter ya no existe). Componentes en `src/components/app/`;
 muestra en `/ui-kit` (solo desarrollo). Estándar de elementos (ronda 4): iconos SOLO desde
-`@/components/ui/icon` (16/18/20/24 px, trazo 1.75), H1 26 · H2 17 · H3 15, inputs 36, chips 30, `Tabs` 40,
+`@/components/ui/icon` (16/18/20/24 px, trazo 1.75), H1 26 · H2 17 · H3 15, inputs 40 (antes 36), chips 30, `Tabs` 40,
 lo destructivo dentro de ⋯; ver `docs/ux-rules.md`. Donde choque con las reglas 1 y de formularios de
 `design-system.md`, manda `ux-rules.md`.
 

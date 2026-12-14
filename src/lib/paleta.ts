@@ -52,7 +52,13 @@ export const NEUTRO = "#94A3B8";
  * Cinco tonos y no más. Con seis empiezan a confundirse dos vecinos, y una
  * gráfica de panel que hay que descifrar no sirve de nada.
  */
-export const SERIE = [AZUL_OSCURO, AZUL, AZUL_SUAVE, NEUTRO, TINTA] as const;
+/**
+ * Rampa de categorías de las gráficas (dic 2026: paleta ampliada). Antes eran cinco azules y
+ * grises, y con seis categorías dos barras salían iguales. Ahora es la marca y los nueve tonos
+ * cálidos de `paleta-ampliada.ts`, en un orden que no pone dos parecidos juntos. Los valores son
+ * los `-500` de `globals.css`: ECharts pinta con `fill` y no lee clases.
+ */
+export const SERIE = [AZUL, "#ef6a55", "#27ad80", "#8372ec", "#f2a02e", "#3f86de", "#dc4c86", "#82b536", "#9c57b6", "#c0914f"] as const;
 
 /**
  * Dinero. Entra en azul, sale en negro.

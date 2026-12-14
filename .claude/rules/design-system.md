@@ -44,7 +44,7 @@ de app en el móvil (pestañas abajo, hojas que suben desde abajo).
 
 `success`, `warning`, `danger`, `info`, `progress`, `done` y `neutral`, vía `<StatusBadge>` y
 `src/lib/status-map.ts` (todo estado del sistema se traduce ahí). Siempre con icono; nunca en
-botones ni banners. Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa de marca `SERIE` (`paleta.ts`). Conviven con los `est-*`/`pri-*` de abajo, que quedan para el
+botones ni banners. Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa `SERIE` (`paleta.ts`: la marca y los nueve tonos de la paleta ampliada). Conviven con los `est-*`/`pri-*` de abajo, que quedan para el
 estado y la prioridad de las tareas de trabajo.
 
 ### La segunda excepción: colores de estado, prioridad y módulo (nov 2026)
@@ -62,6 +62,20 @@ de `globals.css`.
   ahí, no en la pantalla.
 - **Siempre** con icono, para que se lea en grises.
 - Nunca en botones, banners ni gráficas.
+
+### La tercera excepción: paleta ampliada (dic 2026)
+
+Decisión del usuario: el portal se parecía demasiado a Asana. Nueve tonos cálidos además de la marca
+(`coral`, `mango`, `menta`, `cielo`, `lavanda`, `frambuesa`, `ciruela`, `lima`, `arena`; cada uno en
+50/100/500/700 y con su valor oscuro en `globals.css`). Se usan **solo** vía `src/lib/paleta-ampliada.ts`
+(`CLASES_TONO`, `tonoDeClave`, `clasesDeClave`) y `SERIE` en `paleta.ts`: gráficas de categorías,
+tarjetas, avatares, etiquetas, icono del encabezado de un formulario y la barra de cada sección.
+Botones, enlaces y navegación siguen en marca; los estados siguen en `status-*`. Los matices de
+Tailwind de la lista de arriba siguen prohibidos.
+
+**Estilo cálido:** botones en píldora (`rounded-full`), campos de 40 px con radio 12, relleno
+`bg-campo` y borde suave, foco blanco con halo de marca de 4 px; `SidePanelForm` con icono en su tono
+y título de 20 px; `PasoFormulario` como sección con borde y barra de color.
 
 ## 2b. Un solo acento y cero degradados
 
