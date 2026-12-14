@@ -277,7 +277,7 @@ export function Conciliador({
                 placeholder={t("buscarLibro")}
                 aria-label={t("buscarLibro")}
                 disabled={Boolean(cargoActivo)}
-                className="h-9 pl-8 pr-8 text-xs"
+                className="pl-8 pr-8 text-xs"
               />
               {busquedaLibro && (
                 <button
@@ -414,7 +414,7 @@ export function Conciliador({
                 onChange={(e) => setBusquedaBanco(e.target.value)}
                 placeholder={t("buscarBanco")}
                 aria-label={t("buscarBanco")}
-                className="h-9 pl-8 pr-8 text-xs"
+                className="pl-8 pr-8 text-xs"
               />
               {busquedaBanco && (
                 <button

@@ -184,7 +184,7 @@ export function ModalDesgloseEfectivo({
                           readOnly
                           tabIndex={-1}
                           value={`${f.tipo === "billete" ? t("billete") : t("monedaUnidad")} · ${formatearMonto(f.valor.toFixed(2), moneda)}`}
-                          className="h-8 bg-muted/40 font-mono text-xs text-tinta"
+                          className="bg-muted/40 font-mono text-xs text-tinta"
                         />
                       </td>
                       {modo === "egreso" && (
@@ -227,7 +227,7 @@ export function ModalDesgloseEfectivo({
                             onCambiarCantidad(f.valor, n);
                           }}
                           className={cn(
-                            "h-8 text-right font-mono text-xs tabular-nums",
+                            "text-right font-mono text-xs tabular-nums",
                             f.excede &&
                               "border-status-danger-border bg-status-danger-bg/30 text-status-danger-fg focus-visible:border-status-danger-border focus-visible:ring-status-danger-border/40",
                           )}
@@ -238,7 +238,7 @@ export function ModalDesgloseEfectivo({
                           readOnly
                           tabIndex={-1}
                           value={formatearMonto(f.subtotal.toFixed(2), moneda)}
-                          className="h-8 bg-muted/40 text-right font-mono text-xs tabular-nums text-tinta"
+                          className="bg-muted/40 text-right font-mono text-xs tabular-nums text-tinta"
                         />
                       </td>
                     </tr>

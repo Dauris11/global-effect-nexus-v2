@@ -145,7 +145,7 @@ function PanelPeriodo({
       moreDetails={
         <div className="space-y-1.5">
           <Label htmlFor="periodo-motivo">{t("motivo")}</Label>
-          <Input id="periodo-motivo" name="motivo" maxLength={160} className="h-11 text-base sm:text-sm" />
+          <Input id="periodo-motivo" name="motivo" maxLength={160} className="text-base sm:text-sm" />
         </div>
       }
     >
@@ -165,11 +165,11 @@ function PanelPeriodo({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="periodo-desde">{t("desde")}</Label>
-          <Input id="periodo-desde" name="desde" type="date" required min={hoy} defaultValue={hoy} className="h-11 text-base sm:text-sm" />
+          <Input id="periodo-desde" name="desde" type="date" required min={hoy} defaultValue={hoy} className="text-base sm:text-sm" />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="periodo-hasta">{t("hasta")}</Label>
-          <Input id="periodo-hasta" name="hasta" type="date" required min={hoy} defaultValue={hoy} className="h-11 text-base sm:text-sm" />
+          <Input id="periodo-hasta" name="hasta" type="date" required min={hoy} defaultValue={hoy} className="text-base sm:text-sm" />
         </div>
       </div>
       {estado.estado === "error" && (

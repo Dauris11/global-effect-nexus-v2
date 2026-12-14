@@ -297,7 +297,7 @@ export function ControlesFondosPasaje({
                   setMontoSolicitado(e.target.value);
                   setErrorSolicitar(null);
                 }}
-                className="h-9 font-mono tabular-nums"
+                className="font-mono tabular-nums"
               />
             </div>
 

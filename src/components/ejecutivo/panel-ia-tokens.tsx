@@ -537,7 +537,7 @@ export function PanelIATokens({
                         setCuotasRolMap((prev) => ({ ...prev, [rol]: e.target.value }))
                       }
                       aria-label={tRoles(rol)}
-                      className="h-9 w-28 font-mono text-sm tabular-nums"
+                      className="w-28 font-mono text-sm tabular-nums"
                     />
                     <Button
                       type="button"
@@ -676,7 +676,7 @@ export function PanelIATokens({
                           }))
                         }
                         aria-label={t("userLimits.inputLabel", { nombre: u.nombre })}
-                        className="h-9 w-32 font-mono text-sm tabular-nums"
+                        className="w-32 font-mono text-sm tabular-nums"
                       />
                       <Button
                         type="button"

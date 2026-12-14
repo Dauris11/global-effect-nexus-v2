@@ -214,8 +214,8 @@ async function medir(page: Page) {
     const inputsMalos = [...main.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]), select, [role=combobox]")]
       .filter(visible)
       .filter((i) => !i.closest(".leaflet-container,[data-gantt],[role=dialog]"))
-      // 40 px el campo (44 en táctil) y 32 la variante compacta de fila de tabla (`campo h-8`).
-      .filter((i) => ![32, 40, 44].includes(Math.round(i.getBoundingClientRect().height)))
+      // 40 px todo campo (44 en táctil).
+      .filter((i) => ![40, 44].includes(Math.round(i.getBoundingClientRect().height)))
       .map((i) => `${i.tagName.toLowerCase()}[${i.getAttribute("name") ?? i.getAttribute("aria-label") ?? ""}](${Math.round(i.getBoundingClientRect().height)}px)`);
     // Textos visibles: claves i18n sin traducir, palabras sin tilde y «Detalle» en las migas.
     const SIN_TILDE = /\b(creacion|planificacion|gestion|informacion|sesion|accion|descripcion|numero|telefono|direccion|categoria)\b/i;
@@ -392,7 +392,7 @@ test.describe("ux-guard", () => {
 
           await test.step("inputs", async () => {
             if (!ronda4 || oscuro) return;
-            anotar(rol, href, "inputs", m.inputsMalos.length === 0, `fuera de 40 px (32 compacto, 44 táctil): ${m.inputsMalos.slice(0, 4).join(", ")}`);
+            anotar(rol, href, "inputs", m.inputsMalos.length === 0, `fuera de 40 px (44 táctil): ${m.inputsMalos.slice(0, 4).join(", ")}`);
           });
 
           await test.step("textos", async () => {

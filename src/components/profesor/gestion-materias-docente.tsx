@@ -745,7 +745,7 @@ function FilaInscritoMateria({ est }: { est: InscritoEnMateria }) {
               setDecisionManual(null);
             }}
             placeholder={tProf("finalGradePlaceholder")}
-            className="h-8 w-24 text-xs"
+            className="w-24 text-xs"
           />
 
           {est.notaPropuesta !== null && (
@@ -770,7 +770,7 @@ function FilaInscritoMateria({ est }: { est: InscritoEnMateria }) {
                 e.target.value as "activa" | "aprobada" | "reprobada",
               )
             }
-            className="campo h-8 px-3 text-sm sm:text-sm"
+            className="campo"
           >
             <option value="activa">{tProf("statusActive")}</option>
             <option value="aprobada">{tProf("statusApproved")}</option>

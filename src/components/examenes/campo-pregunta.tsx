@@ -86,7 +86,7 @@ export function CampoPregunta({
     }
     case "completar":
       return (
-        <Input className="h-12 text-base" value={respuesta?.texto ?? ""} maxLength={500} autoComplete="off"
+        <Input className="text-base" value={respuesta?.texto ?? ""} maxLength={500} autoComplete="off"
           onChange={(e) => onCambio({ texto: e.target.value })} placeholder={t("take.yourAnswer")} aria-label={t("take.yourAnswer")} />
       );
     case "llenar_frase": {

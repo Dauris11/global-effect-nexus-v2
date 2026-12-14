@@ -253,7 +253,7 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="next"
-            className="h-12 text-base"
+            className="text-base"
             onChange={(e) => setCorreo(e.target.value)}
             aria-invalid={invalidaCorreo || undefined}
             aria-describedby={invalidaCorreo ? "error-login" : undefined}
@@ -279,7 +279,7 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
               type={verClave ? "text" : "password"}
               autoComplete="current-password"
               required
-              className="h-12 pr-12 text-base"
+              className="pr-12 text-base"
               enterKeyHint="go"
               value={clave}
               onChange={(e) => setClave(e.target.value)}
@@ -294,7 +294,7 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
               onClick={() => setVerClave((valor) => !valor)}
               aria-pressed={verClave}
               aria-label={t("showPassword")}
-              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-control text-tinta-2 transition-colors hover:text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-full text-tinta-2 transition-colors hover:text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               {verClave ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
             </button>

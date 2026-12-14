@@ -483,7 +483,7 @@ export function PanelPasaje({
                         seleccionada.monto_a_entregar.toFixed(2),
                         seleccionada.moneda,
                       )}
-                      className="h-9 bg-muted/40 font-mono font-semibold tabular-nums text-tinta"
+                      className="bg-muted/40 font-mono font-semibold tabular-nums text-tinta"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -512,7 +512,7 @@ export function PanelPasaje({
                         setMontoEntregado(e.target.value);
                         if (error) setError(null);
                       }}
-                      className="h-9 font-mono tabular-nums"
+                      className="font-mono tabular-nums"
                     />
                   </div>
                 </div>

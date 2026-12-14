@@ -105,7 +105,7 @@ export function MatrizProyectosRoles({
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder={t("matrixSearchPlaceholder")}
-              className="h-9 pl-8 text-xs"
+              className="pl-8 text-xs"
             />
           </div>
         </div>

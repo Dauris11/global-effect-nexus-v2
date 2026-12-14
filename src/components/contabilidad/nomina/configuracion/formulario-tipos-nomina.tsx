@@ -97,7 +97,7 @@ export function FormularioTiposNomina({
                 onValueChange={(v) => setFrecuencia(v as FrecuenciaNomina)}
                 disabled={!puedeEditar}
               >
-                <SelectTrigger id="tipo-frecuencia" className="h-9 w-40">
+                <SelectTrigger id="tipo-frecuencia" className="w-40">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -128,7 +128,7 @@ export function FormularioTiposNomina({
                   {t("tipos.mesPago")}
                 </Label>
                 <Select value={mesPago} onValueChange={setMesPago} disabled={!puedeEditar}>
-                  <SelectTrigger id="tipo-mes-pago" className="h-9 w-40">
+                  <SelectTrigger id="tipo-mes-pago" className="w-40">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

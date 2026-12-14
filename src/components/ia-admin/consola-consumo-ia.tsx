@@ -314,7 +314,7 @@ export function ConsolaConsumoIA({
               value={nRel}
               onChange={(e) => setNRel(Math.max(1, Math.min(60, Number(e.target.value) || 1)))}
               aria-label={tc("lastPrefix")}
-              className="h-9 w-20 text-sm"
+              className="w-20 text-sm"
             />
             <select
               value={unidadRel}
@@ -537,7 +537,7 @@ export function ConsolaConsumoIA({
                   onChange={(e) => setBuscar(e.target.value)}
                   placeholder={tc("auditSearch")}
                   aria-label={tc("auditSearch")}
-                  className="h-9 pl-9 text-sm"
+                  className="pl-9 text-sm"
                 />
               </div>
               <select

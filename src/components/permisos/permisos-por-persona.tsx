@@ -267,7 +267,7 @@ export function PermisosPorPersona({
                         setLimitesInput((prev) => ({ ...prev, [persona.id]: e.target.value }))
                       }
                       aria-label={t("tokenLimit.title")}
-                      className="h-9 w-36 font-mono text-sm tabular-nums"
+                      className="w-36 font-mono text-sm tabular-nums"
                     />
                     <Button
                       type="button"

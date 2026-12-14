@@ -278,7 +278,7 @@ export function ModalCuadreCierre({
                   required
                   value={fecha}
                   onChange={(e) => setFecha(e.target.value)}
-                  className="h-9 text-sm"
+                  className="text-sm"
                 />
               </div>
             </div>
@@ -330,7 +330,7 @@ export function ModalCuadreCierre({
                               const n = crudo === "" ? 0 : Math.max(0, Math.trunc(Number(crudo) || 0));
                               setCantidades((prev) => ({ ...prev, [f.valor]: n }));
                             }}
-                            className="h-8 text-right font-mono text-xs tabular-nums"
+                            className="text-right font-mono text-xs tabular-nums"
                           />
                         </td>
                         <td className="px-3 py-1.5 text-right font-mono text-xs font-medium tabular-nums text-tinta">

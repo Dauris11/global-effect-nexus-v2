@@ -128,7 +128,7 @@ export function TableroTareas({
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder={t("board.searchPlaceholder")}
-              className="h-9 pl-8 text-sm"
+              className="pl-8 text-sm"
             />
           </div>
 

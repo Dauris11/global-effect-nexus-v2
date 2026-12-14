@@ -248,7 +248,7 @@ function MantenimientoTiposMaterial({ items }: { items: TipoMaterial[] }) {
                 maxLength={120}
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
-                className="h-9 text-sm"
+                className="text-sm"
               />
             </div>
 
@@ -457,7 +457,7 @@ function MantenimientoLugaresPasaje({ items }: { items: LugarPasaje[] }) {
                 maxLength={120}
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
-                className="h-9 text-sm"
+                className="text-sm"
               />
             </div>
 
@@ -475,7 +475,7 @@ function MantenimientoLugaresPasaje({ items }: { items: LugarPasaje[] }) {
                 required
                 value={monto}
                 onChange={(e) => setMonto(e.target.value)}
-                className="h-9 font-mono text-sm tabular-nums"
+                className="font-mono text-sm tabular-nums"
               />
             </div>
 

@@ -321,7 +321,7 @@ async function SeccionParametros({
                     <span className="flex items-center gap-2">
                       <form action={anularCuota} className="flex items-center gap-1">
                         <input type="hidden" name="id" value={c.id} />
-                        <input type="number" name="dias" defaultValue={7} min={1} max={90} aria-label={t("quotas.days")} className="campo h-8 px-3 text-sm sm:text-sm w-16 tabular-nums" />
+                        <input type="number" name="dias" defaultValue={7} min={1} max={90} aria-label={t("quotas.days")} className="campo w-16 tabular-nums" />
                         <Button type="submit" variant="secondary" size="sm">{t("quotas.override")}</Button>
                       </form>
                       <form action={eliminarCuota}>

@@ -156,7 +156,7 @@ escribe; si hace falta, es un aviso (§5), no un subtítulo.
 | Primitivo | Regla |
 |---|---|
 | Botón | `default` = color plano `marca-500` (hover `marca-600`), sin degradado, texto blanco, semibold, `h-11`, `rounded-control`, `active:scale-[.97]`. `secondary` = blanco, borde `linea-fuerte`, texto tinta. `destructive` es **tinta**, no rojo. Prop `cargando`. |
-| Input / select / textarea | utilidad `campo` (también en los nativos): `h-10`, `rounded-campo` (textarea `rounded-area`), compacto `campo h-8 px-3 text-sm` en tablas, borde `linea-fuerte`, foco = anillo de 2 px **tinta**, placeholder `tinta-3`, etiqueta arriba en `text-sm font-medium`. |
+| Input / select / textarea | utilidad `campo` (también en los nativos): `h-10`, `rounded-campo` (textarea `rounded-area`), siempre 40 px (44 táctil), sin alto propio por pantalla, borde `linea-fuerte`, foco = anillo de 2 px **tinta**, placeholder `tinta-3`, etiqueta arriba en `text-sm font-medium`. |
 | Tarjeta | `rounded-card`, borde `linea`, `shadow-card`. Con `interactiva`: `hover:shadow-elevada hover:-translate-y-0.5`. |
 | Diálogo | ≥ md: centrado, `rounded-hoja`, cerrar a la **izquierda**, título centrado, pie fijo. < md: hoja inferior con asa, `max-h-[90dvh]`. |
 | Insignia | Píldora `rounded-full text-xs font-medium`: `neutra`, `marca`, `solida`. |

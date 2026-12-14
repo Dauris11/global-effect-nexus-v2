@@ -118,7 +118,7 @@ export function FilaInscrito({
             placeholder={t("finalGrade")}
             value={nota}
             onChange={(e) => setNota(e.target.value)}
-            className="h-8 w-24 text-xs"
+            className="w-24 text-xs"
             aria-invalid={estado.estado === "nota_invalida" || undefined}
           />
 

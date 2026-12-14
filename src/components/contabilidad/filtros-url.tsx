@@ -52,7 +52,7 @@ export function CamposUrl({ campos }: { campos: readonly CampoUrl[] }) {
             inputMode={c.tipo === "number" ? "decimal" : undefined}
             value={edicion[c.param] ?? parametros.get(c.param) ?? ""}
             onChange={(e) => cambiar(c, e.target.value)}
-            className="h-9 text-sm"
+            className="text-sm"
           />
         </label>
       ))}

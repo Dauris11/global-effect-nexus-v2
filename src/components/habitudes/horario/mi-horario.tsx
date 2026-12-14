@@ -200,11 +200,11 @@ function PanelBloque({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="bloque-inicio">{t("desdeHora")}</Label>
-          <Input id="bloque-inicio" name="hora_inicio" type="time" required defaultValue={bloque?.hora_inicio ?? "08:00"} className="h-11 text-base sm:text-sm" />
+          <Input id="bloque-inicio" name="hora_inicio" type="time" required defaultValue={bloque?.hora_inicio ?? "08:00"} className="text-base sm:text-sm" />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="bloque-fin">{t("hastaHora")}</Label>
-          <Input id="bloque-fin" name="hora_fin" type="time" required defaultValue={bloque?.hora_fin ?? "10:00"} className="h-11 text-base sm:text-sm" />
+          <Input id="bloque-fin" name="hora_fin" type="time" required defaultValue={bloque?.hora_fin ?? "10:00"} className="text-base sm:text-sm" />
         </div>
       </div>
       {estado.estado === "error" && (

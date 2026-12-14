@@ -474,7 +474,7 @@ export function DialogoConfigurarCaja({
                             readOnly
                             tabIndex={-1}
                             value={`${d.tipo === "billete" ? t("billete") : t("monedaUnidad")} · ${formatearMonto(d.valor.toFixed(2), moneda)}`}
-                            className="h-8 bg-muted/40 font-mono text-xs text-tinta"
+                            className="bg-muted/40 font-mono text-xs text-tinta"
                           />
                         </td>
                         <td className="px-3 py-1.5">
@@ -489,7 +489,7 @@ export function DialogoConfigurarCaja({
                               const n = Math.max(0, Math.trunc(Number(e.target.value) || 0));
                               setCantidades((prev) => ({ ...prev, [d.valor]: n }));
                             }}
-                            className="h-8 text-right font-mono text-xs tabular-nums"
+                            className="text-right font-mono text-xs tabular-nums"
                           />
                         </td>
                         <td className="px-3 py-1.5">
@@ -497,7 +497,7 @@ export function DialogoConfigurarCaja({
                             readOnly
                             tabIndex={-1}
                             value={formatearMonto(sub.toFixed(2), moneda)}
-                            className="h-8 bg-muted/40 text-right font-mono text-xs tabular-nums text-tinta"
+                            className="bg-muted/40 text-right font-mono text-xs tabular-nums text-tinta"
                           />
                         </td>
                       </tr>

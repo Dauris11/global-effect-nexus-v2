@@ -160,7 +160,7 @@ export function PasajerosChofer({
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 placeholder={t("searchPassenger")}
-                className="h-9 pl-8 text-xs"
+                className="pl-8 text-xs"
               />
             </div>
             <select

@@ -900,7 +900,7 @@ export function HubReuniones({
                       placeholder={t("dialogSchedule.searchAttendeesPlaceholder")}
                       value={busquedaCandidato}
                       onChange={(e) => setBusquedaCandidato(e.target.value)}
-                      className="pl-8 h-9 text-xs border-linea"
+                      className="pl-8 text-xs border-linea"
                     />
                   </div>
 

@@ -456,7 +456,7 @@ function FilaMateria({
               value={docenteActual}
               disabled={guardando}
               onChange={(e) => cambiarDocente(e.target.value)}
-              className="campo h-8 px-3 text-sm sm:text-sm max-w-44"
+              className="campo max-w-44"
             >
               <option value="">{t("subjects.unassignedTeacher")}</option>
               {docentes.map((d) => (

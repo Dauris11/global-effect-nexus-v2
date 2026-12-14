@@ -187,7 +187,7 @@ function PanelMarcarClase({
         <>
           <div className="space-y-1.5">
             <Label htmlFor="clase-tema">{t("tema")}</Label>
-            <Input id="clase-tema" name="tema_impartido" maxLength={180} className="h-11 text-base sm:text-sm" />
+            <Input id="clase-tema" name="tema_impartido" maxLength={180} className="text-base sm:text-sm" />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="clase-obs">{t("observaciones")}</Label>
@@ -283,7 +283,7 @@ function PanelMarcarClase({
           inputMode="numeric"
           min={0}
           max={2000}
-          className="h-11 text-base sm:text-sm"
+          className="text-base sm:text-sm"
         />
       </div>
 

@@ -333,7 +333,7 @@ export function VistaCajaGeneral({
               type="date"
               value={fechaDesde}
               onChange={(e) => setFechaDesde(e.target.value)}
-              className="h-9 text-sm"
+              className="text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -345,7 +345,7 @@ export function VistaCajaGeneral({
               type="date"
               value={fechaHasta}
               onChange={(e) => setFechaHasta(e.target.value)}
-              className="h-9 text-sm"
+              className="text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -361,7 +361,7 @@ export function VistaCajaGeneral({
               placeholder="0.00"
               value={montoMin}
               onChange={(e) => setMontoMin(e.target.value)}
-              className="h-9 font-mono text-sm tabular-nums"
+              className="font-mono text-sm tabular-nums"
             />
           </div>
           <div className="space-y-1">
@@ -377,7 +377,7 @@ export function VistaCajaGeneral({
               placeholder="0.00"
               value={montoMax}
               onChange={(e) => setMontoMax(e.target.value)}
-              className="h-9 font-mono text-sm tabular-nums"
+              className="font-mono text-sm tabular-nums"
             />
           </div>
           {hayFiltros && (
@@ -574,7 +574,7 @@ export function VistaCajaGeneral({
                     maxLength={200}
                     value={concepto}
                     onChange={(e) => setConcepto(e.target.value)}
-                    className="h-9 text-sm"
+                    className="text-sm"
                   />
                 </div>
 
@@ -600,7 +600,7 @@ export function VistaCajaGeneral({
                     required
                     value={montoTexto}
                     onChange={(e) => setMontoTexto(e.target.value)}
-                    className="h-9 font-mono text-sm tabular-nums"
+                    className="font-mono text-sm tabular-nums"
                   />
                 </div>
 

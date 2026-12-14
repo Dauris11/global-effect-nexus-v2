@@ -280,7 +280,7 @@ export function CalculadoraLaboral({ fechaHoyIso }: { fechaHoyIso?: string }) {
                           onChange={(e) => actualizarFila(idx, "salario", e.target.value)}
                           placeholder="0.00"
                           aria-label={`${t("calculadora.colSalario")} ${idx + 1}`}
-                          className="h-8 text-right font-mono text-xs tabular-nums"
+                          className="text-right font-mono text-xs tabular-nums"
                         />
                       </td>
                       <td className="px-2 py-1">
@@ -291,7 +291,7 @@ export function CalculadoraLaboral({ fechaHoyIso }: { fechaHoyIso?: string }) {
                           onChange={(e) => actualizarFila(idx, "comisiones", e.target.value)}
                           placeholder="0.00"
                           aria-label={`${t("calculadora.colComisiones")} ${idx + 1}`}
-                          className="h-8 text-right font-mono text-xs tabular-nums"
+                          className="text-right font-mono text-xs tabular-nums"
                         />
                       </td>
                       <td className="px-3 py-1.5 text-right font-mono font-medium tabular-nums text-tinta">
@@ -411,7 +411,7 @@ export function CalculadoraLaboral({ fechaHoyIso }: { fechaHoyIso?: string }) {
                       value={vacacionesManual}
                       onChange={(e) => setVacacionesManual(e.target.value)}
                       placeholder={String(resultado.diasVacacionesSugeridos)}
-                      className="h-7 w-20 text-right font-mono text-xs tabular-nums"
+                      className="w-20 text-right font-mono text-xs tabular-nums"
                     />
                   </div>
                 )}

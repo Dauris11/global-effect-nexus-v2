@@ -139,7 +139,7 @@ export function FilterBar({
             placeholder={placeholder ?? t("filterBar.search")}
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
-            className="h-9 pl-10 text-sm"
+            className="pl-10 text-sm"
           />
         </div>
 

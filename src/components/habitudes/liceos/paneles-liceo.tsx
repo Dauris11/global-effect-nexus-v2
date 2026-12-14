@@ -15,7 +15,7 @@ import { asignarEstudianteLiceoAction, asignarProfesorLiceoAction } from "@/serv
 import { guardarLiceoAction, type EstadoLiceo } from "@/server/habitudes/liceos-acciones";
 
 const TANDAS: TandaLiceo[] = ["matutina", "vespertina", "jornada_extendida", "nocturna"];
-const CLASE_INPUT = "h-11 text-base sm:text-sm";
+const CLASE_INPUT = "text-base sm:text-sm";
 
 /** Crear o editar un liceo. Lo obligatorio (nombre y municipio) a la vista; lo demás en «Más detalles». */
 export function PanelLiceo({ liceo, alCerrar }: { liceo: HabitudesLiceo | null; alCerrar: () => void }) {

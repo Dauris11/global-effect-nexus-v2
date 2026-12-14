@@ -686,8 +686,8 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] .logo-oscuro {
  * `Textarea`, para los `<input>` y `<select>` nativos que no pueden usar el primitivo (un
  * `<select>` de formulario de servidor, un número dentro de una tabla). Antes cada pantalla
  * escribía su cadena y había campos de 32 a 48 px con cuatro focos distintos. Quien lo usa solo
- * añade maquetación (ancho, márgenes, sangría del icono); `h-8 px-3 text-sm` es la variante
- * compacta para filas de tabla.
+ * añade maquetación (ancho, márgenes, sangría del icono): el alto es 40 px en todas partes
+ * (44 en táctil, por el objetivo mínimo de toque), también en tablas y en la entrada.
  */
 @utility campo {
   @apply h-10 min-w-0 rounded-campo border border-linea-fuerte bg-campo px-4 text-base text-tinta outline-none transition-[color,box-shadow,border-color] duration-(--duracion-rapida) ease-salida placeholder:text-tinta-3 hover:border-tinta-3 hover:bg-campo-hover focus-visible:border-marca-500 focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-marca-100 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-status-danger aria-invalid:ring-[3px] aria-invalid:ring-status-danger-border pointer-coarse:h-11 sm:text-[15px];

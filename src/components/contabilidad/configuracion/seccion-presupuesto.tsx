@@ -369,7 +369,7 @@ export function SeccionPresupuestoConfig({
                   setNombre(e.target.value);
                   setError(null);
                 }}
-                className="h-9"
+                className=""
               />
             </div>
 
@@ -397,7 +397,7 @@ export function SeccionPresupuestoConfig({
                   placeholder={t("buscarCuentaPlaceholder")}
                   value={busquedaCuenta}
                   onChange={(e) => setBusquedaCuenta(e.target.value)}
-                  className="h-9 pl-9 text-sm"
+                  className="pl-9 text-sm"
                 />
               </div>
 

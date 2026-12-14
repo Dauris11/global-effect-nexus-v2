@@ -165,7 +165,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="fecha">{t("date")}</Label>
-          <Input id="fecha" name="fecha_visita" type="date" defaultValue={hoy} max={hoy} required className="h-11 text-base sm:text-sm" />
+          <Input id="fecha" name="fecha_visita" type="date" defaultValue={hoy} max={hoy} required className="text-base sm:text-sm" />
         </div>
         <div className="space-y-2">
           <Label htmlFor="n">{t("students")}</Label>
@@ -177,7 +177,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
             min={1}
             max={2000}
             required
-            className="h-11 text-base sm:text-sm"
+            className="text-base sm:text-sm"
           />
         </div>
       </div>
@@ -249,7 +249,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
         <div className={cn("mt-3 space-y-4", !masDetalles && "hidden")}>
           <div className="space-y-2">
             <Label htmlFor="tema">{t("topic")}</Label>
-            <Input id="tema" name="tema_impartido" maxLength={180} className="h-11 text-base sm:text-sm" />
+            <Input id="tema" name="tema_impartido" maxLength={180} className="text-base sm:text-sm" />
           </div>
           <div className="space-y-2">
             <Label htmlFor="tanda">{t("shift")}</Label>

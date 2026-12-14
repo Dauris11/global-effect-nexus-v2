@@ -268,7 +268,7 @@ export function VistaDetalleMensual({
                             setValores((prev) => ({ ...prev, [fila.mes]: v }));
                             setError(null);
                           }}
-                          className="ml-auto h-8 max-w-[180px] text-right font-mono text-xs tabular-nums"
+                          className="ml-auto max-w-[180px] text-right font-mono text-xs tabular-nums"
                         />
                       ) : (
                         <span className="font-mono font-medium tabular-nums text-tinta">

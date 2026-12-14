@@ -211,7 +211,7 @@ export function VistaPresupuestosGenerales({
                   setTitulo(e.target.value);
                   setError(null);
                 }}
-                className="h-9"
+                className=""
               />
             </div>
 
@@ -232,7 +232,7 @@ export function VistaPresupuestosGenerales({
                   setAnio(e.target.value);
                   setError(null);
                 }}
-                className="h-9 font-mono tabular-nums"
+                className="font-mono tabular-nums"
               />
             </div>
 

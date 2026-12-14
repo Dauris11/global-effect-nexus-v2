@@ -194,7 +194,7 @@ export function ClaveNueva() {
             onClick={() => setVer((valor) => !valor)}
             aria-pressed={ver}
             aria-label={t("show")}
-            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-control text-tinta-2 transition-colors hover:text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-full text-tinta-2 transition-colors hover:text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {ver ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
           </button>

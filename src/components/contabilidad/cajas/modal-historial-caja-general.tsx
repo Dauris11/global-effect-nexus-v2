@@ -136,7 +136,7 @@ export function ModalHistorialCajaGeneral({
                 type="date"
                 value={fechaDesde}
                 onChange={(e) => setFechaDesde(e.target.value)}
-                className="h-9 bg-background text-sm"
+                className="bg-background text-sm"
               />
             </div>
             <div className="space-y-1">
@@ -148,7 +148,7 @@ export function ModalHistorialCajaGeneral({
                 type="date"
                 value={fechaHasta}
                 onChange={(e) => setFechaHasta(e.target.value)}
-                className="h-9 bg-background text-sm"
+                className="bg-background text-sm"
               />
             </div>
             <div className="space-y-1">
@@ -164,7 +164,7 @@ export function ModalHistorialCajaGeneral({
                 placeholder="0.00"
                 value={montoMin}
                 onChange={(e) => setMontoMin(e.target.value)}
-                className="h-9 bg-background font-mono text-sm tabular-nums"
+                className="bg-background font-mono text-sm tabular-nums"
               />
             </div>
             <div className="space-y-1">
@@ -180,7 +180,7 @@ export function ModalHistorialCajaGeneral({
                 placeholder="0.00"
                 value={montoMax}
                 onChange={(e) => setMontoMax(e.target.value)}
-                className="h-9 bg-background font-mono text-sm tabular-nums"
+                className="bg-background font-mono text-sm tabular-nums"
               />
             </div>
             <div className="space-y-1">

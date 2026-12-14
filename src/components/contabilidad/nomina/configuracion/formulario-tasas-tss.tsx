@@ -137,7 +137,7 @@ export function FormularioTasasTss({
                   setError(null);
                   setVigenteDesde(e.target.value);
                 }}
-                className="h-9 w-44 font-mono tabular-nums"
+                className="w-44 font-mono tabular-nums"
               />
             </div>
             <Button type="button" variant="primary" size="md" cargando={guardando} disabled={guardando} onClick={guardar}>

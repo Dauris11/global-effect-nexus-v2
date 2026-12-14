@@ -251,7 +251,7 @@ export function ContadorArqueo({
             max={hoy}
             value={fecha}
             onChange={(e) => setFecha(e.target.value)}
-            className="h-9 px-3 py-0 text-sm"
+            className="px-3 py-0 text-sm"
           />
         </div>
       </div>
@@ -349,7 +349,7 @@ export function ContadorArqueo({
                             : 0;
                           setCantidades((prev) => ({ ...prev, [f.valor]: valor }));
                         }}
-                        className="h-8 w-24 px-2.5 text-right font-mono text-sm tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                        className="w-24 px-2.5 text-right font-mono text-sm tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
                     </div>
                   </td>
