@@ -31,7 +31,7 @@ import {
 import type { BecadoConPatrocinio } from "@/server/patrocinadores/consultas";
 
 const SELECT =
-  "border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-campo border bg-card px-2 text-base shadow-xs outline-none focus-visible:ring-[3px] sm:text-sm";
+  "campo w-full";
 
 type PatrocinadorOpcion = {
   id: string;

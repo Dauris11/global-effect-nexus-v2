@@ -14,7 +14,7 @@ import { ALERTA_RIESGO } from "@/lib/paleta";
 import { crearCargaCalificaciones, type EstadoCarga } from "@/server/universidades/carga-acciones";
 
 const CLASE_SELECT =
-  "h-11 w-full rounded-campo border border-linea-fuerte bg-background px-3 text-base text-tinta outline-none focus-visible:border-tinta focus-visible:ring-1 focus-visible:ring-tinta sm:text-[15px]";
+  "campo w-full";
 
 type Universidad = { id: string; siglas: string; nombre: string; regimen: string };
 

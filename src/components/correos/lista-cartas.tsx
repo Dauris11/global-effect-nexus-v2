@@ -210,7 +210,7 @@ export async function ListaCartas({
                     name="estudiante"
                     required
                     defaultValue=""
-                    className="border-linea-fuerte bg-background h-11 min-w-56 rounded-campo border px-3 text-[15px]"
+                    className="campo min-w-56"
                   >
                     <option value="" disabled>
                       {t("linkStudent")}

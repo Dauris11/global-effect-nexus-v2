@@ -248,7 +248,7 @@ export function TablaActivos({
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder={t("buscarPlaceholder")}
-            className="w-full rounded-campo border border-linea bg-background py-2 pr-3 pl-9 text-xs outline-none transition-colors focus:border-marca-500"
+            className="campo w-full pr-3 pl-9"
           />
         </div>
 
@@ -257,7 +257,7 @@ export function TablaActivos({
             aria-label={t("todosEstados")}
             value={estadoSeleccionado}
             onChange={(e) => setEstadoSeleccionado(e.target.value)}
-            className="rounded-campo border border-linea bg-card px-3 py-2 text-xs font-medium text-tinta outline-none transition-colors focus:border-marca-500"
+            className="campo"
           >
             <option value="todos">{t("todosEstados")}</option>
             {(["operativo", "mantenimiento", "prestado", "baja"] as const).map((est) => (

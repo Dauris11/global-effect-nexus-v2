@@ -28,7 +28,7 @@ export function FiltroTipoCuenta({ actual }: { actual: string }) {
         const qs = params.toString();
         router.replace(qs ? `/configuracion/usuarios?${qs}` : "/configuracion/usuarios");
       }}
-      className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-campo border bg-card px-2.5 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+      className="campo"
     >
       <option value="todos">{t("allKinds")}</option>
       {TIPOS.map((tipo) => (

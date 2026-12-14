@@ -25,7 +25,7 @@ export type TextosCatalogo = {
 export type CatalogoDelFormulario = { arbol: ArbolCatalogo; textos: TextosCatalogo };
 
 const CLASE_SELECT =
-  "h-11 w-full rounded-campo border border-linea-fuerte bg-background px-3 text-base text-tinta outline-none focus-visible:border-tinta focus-visible:ring-1 focus-visible:ring-tinta disabled:cursor-not-allowed disabled:opacity-50 sm:text-[15px]";
+  "campo w-full";
 
 /**
  * Universidad → carrera → pénsum (+ matrícula) como desplegables en cascada. Es

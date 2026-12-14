@@ -451,7 +451,7 @@ function FormularioPeriodo({
             id={`p-estado-${clave}`}
             name="estado"
             defaultValue={periodo?.estado ?? "planificado"}
-            className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-campo border bg-card px-2 text-base shadow-xs outline-none focus-visible:ring-[3px] sm:text-sm"
+            className="campo w-full"
           >
             {(["planificado", "activo", "completado"] as const).map((valor) => (
               <option key={valor} value={valor}>

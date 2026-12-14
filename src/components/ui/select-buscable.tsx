@@ -105,7 +105,7 @@ export function SelectBuscable({
           if (abierto) setBusqueda("");
         }}
         className={cn(
-          "flex h-10 pointer-coarse:h-11 w-full items-center justify-between gap-2 rounded-campo border border-linea-fuerte bg-campo px-4 text-left text-sm text-tinta outline-none transition-colors hover:bg-campo-hover focus-visible:border-marca-500 focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-marca-100",
+          "campo flex w-full items-center justify-between gap-2 text-left",
           !seleccionada && "text-tinta-3",
         )}
       >

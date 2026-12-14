@@ -14,7 +14,8 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 **Cerrado el 14 dic 2026**
 
 - [x] Botones y campos con la misma forma: los campos de una línea pasan a píldora (`rounded-campo`, como el botón) y el área de texto a `rounded-area` (20 px). Aplicado en los primitivos (`Input`, `Select`, `CampoFecha`, `ComboboxBuscador`, `SelectBuscable`, `Textarea`) y en ~85 campos nativos sueltos que usaban 12 px o `rounded-md`; el botón de archivo (`file:`) también en píldora. Normas al día (`CLAUDE.md`, `AGENTS.md`, `design-system.md`, `09-sistema-visual.md`).
-- [ ] Queda abierto: muchos `<select>`/`<input>` nativos repiten su propia cadena de clases (alto 36–48 px, `bg-card` en vez de `bg-campo`, foco distinto). Pasarlos a los primitivos o a una constante compartida para que también igualen alto, relleno y foco. `e2e/ux-guard.spec.ts` aún espera inputs de 36 px (la norma dice 40).
+- [x] Alto, fondo y foco iguales en todos los campos: utilidad `campo` en `globals.css` (40 px, 44 táctil, `bg-campo`, borde `linea-fuerte`, halo de marca, borde SEMAFORO si es inválido). La usan los primitivos (`Input`, `Select`, `Textarea`, `CampoFecha`, `ComboboxBuscador`, `SelectBuscable`) y los 84 `<input>`/`<select>` nativos que tenían su propia cadena (32–48 px, `bg-card`, cuatro focos); en filas de tabla, `campo h-8 px-3 text-sm`. `e2e/ux-guard.spec.ts` ahora espera 40/44 (32 compacto).
+- [ ] Pantallas que agrandan el campo a propósito con `className` (p. ej. la de entrada con `h-12`, a juego con su botón de 48): revisar caso por caso si se quedan o pasan a 40.
 
 **Cerrado el 13 dic 2026 (tarde)**
 

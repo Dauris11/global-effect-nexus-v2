@@ -74,7 +74,9 @@ Botones, enlaces y navegación siguen en marca; los estados siguen en `status-*`
 Tailwind de la lista de arriba siguen prohibidos.
 
 **Estilo cálido:** botones en píldora (`rounded-full`), campos de 40 px también en píldora
-(`rounded-campo`; `Textarea` en `rounded-area`, 20 px, porque crece en alto), relleno
+(`rounded-campo`; `Textarea` en `rounded-area`, 20 px, porque crece en alto). Un `<input>` o `<select>`
+nativo lleva la utilidad `campo` (`globals.css`, la misma que usan `Input`, `Select` y `Textarea`) y solo
+añade maquetación; `campo h-8 px-3 text-sm` es la compacta de fila de tabla. Relleno
 `bg-campo` y borde suave, foco blanco con halo de marca de 4 px; `SidePanelForm` con icono en su tono
 y título de 20 px; `PasoFormulario` como sección con borde y barra de color.
 Tarjetas de cifra (`StatCard`), accesos (`ActionTile`) y vacíos (`EmptyState`, icono en dos halos)

@@ -252,7 +252,7 @@ function FormularioEvento({
               id="ev-tipo"
               name="tipo"
               defaultValue={entrada?.detalle ?? "otro"}
-              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-11 w-full rounded-campo border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+              className="campo w-full"
             >
               {TIPOS_EVENTO.map((tipo) => (
                 <option key={tipo} value={tipo}>

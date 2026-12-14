@@ -149,7 +149,7 @@ export function FilterBar({
             <select
               value={parametros.get(enLinea.param) ?? ""}
               onChange={(e) => escribir(enLinea.param, e.target.value)}
-              className="text-body h-9 max-w-56 rounded-campo border border-linea-fuerte bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="campo max-w-56"
             >
               <option value="">{enLinea.todos}</option>
               {enLinea.opciones.map((o) => (
@@ -179,7 +179,7 @@ export function FilterBar({
                     <select
                       value={parametros.get(x.param) ?? ""}
                       onChange={(e) => escribir(x.param, e.target.value)}
-                      className="text-body h-9 w-full rounded-campo border border-linea-fuerte bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="campo w-full"
                     >
                       <option value="">{x.todos}</option>
                       {x.opciones.map((o) => (

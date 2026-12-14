@@ -20,7 +20,7 @@ import {
 
 /** Clase del `<select>` nativo: 44 px de alto para el dedo y 16 px en móvil para que iOS no haga zoom. */
 export const CLASE_SELECT =
-  "h-11 w-full rounded-campo border border-linea-fuerte bg-card px-3 text-base text-tinta outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
+  "campo w-full";
 
 /**
  * Horario semanal de un profesor, agrupado por día. Lo usa el profesor para el suyo y la

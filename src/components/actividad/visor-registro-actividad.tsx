@@ -50,7 +50,7 @@ import type {
 } from "@/server/actividad/registro";
 
 const SELECT_CLS =
-  "border-linea-fuerte bg-background h-9 w-full rounded-campo border px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "campo w-full";
 
 export function VisorRegistroActividad({
   modo,

@@ -244,7 +244,7 @@ export function FormularioPerfil({
             required
             maxLength={120}
             aria-invalid={estado.estado === "nombre_vacio" || undefined}
-            className="h-10 rounded-campo border-linea focus-visible:ring-marca-500/30"
+            className="campo"
           />
         </div>
 
@@ -262,7 +262,7 @@ export function FormularioPerfil({
               name="idioma"
               value={idiomaValor}
               onChange={(e) => setIdiomaValor(e.target.value)}
-              className="h-10 w-full cursor-pointer appearance-none rounded-campo border border-linea bg-card px-3 pr-8 text-sm shadow-xs outline-none transition-all focus-visible:border-marca-500 focus-visible:ring-[3px] focus-visible:ring-marca-500/20"
+              className="campo w-full cursor-pointer appearance-none pr-8"
             >
               <option value="es">🇪🇸 {t("language.es")}</option>
               <option value="en">🇺🇸 {t("language.en")}</option>

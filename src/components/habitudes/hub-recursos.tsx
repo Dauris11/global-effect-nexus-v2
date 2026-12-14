@@ -572,7 +572,7 @@ export function HubRecursos({
                 value={alcanceLimpieza}
                 onChange={(e) => setAlcanceLimpieza(e.target.value)}
                 disabled={isPending}
-                className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-campo border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                className="campo w-full"
               >
                 <option value="todas">
                   {t("cleanHubAllOption", { count: recursos.length })}
@@ -660,7 +660,7 @@ export function HubRecursos({
               id="hub-categoria"
               name="categoria"
               defaultValue="diapositiva"
-              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-campo border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+              className="campo w-full"
             >
               <option value="diapositiva">{t("catSlides")}</option>
               <option value="guia_facilitador">{t("catGuides")}</option>

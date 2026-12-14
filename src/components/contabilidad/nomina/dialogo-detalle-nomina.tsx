@@ -358,7 +358,7 @@ export function DialogoDetalleNomina({
                   <select
                     value={cuentaBancoSeleccionada}
                     onChange={(e) => setCuentaBancoSeleccionada(e.target.value)}
-                    className="rounded-campo border border-linea-fuerte bg-card px-3 py-1.5 text-xs text-tinta dark:border-linea-fuerte dark:bg-card dark:text-tinta"
+                    className="campo"
                   >
                     {cuentasBanco.map((b) => (
                       <option key={b.id} value={b.id}>

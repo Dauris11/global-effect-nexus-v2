@@ -28,7 +28,7 @@ import {
 const INICIAL: EstadoCatalogo = { estado: "inicial" };
 
 export const CLASE_SELECT =
-  "h-11 w-full rounded-campo border border-linea-fuerte bg-background px-3 text-base text-tinta outline-none focus-visible:border-tinta focus-visible:ring-1 focus-visible:ring-tinta sm:text-[15px]";
+  "campo w-full";
 
 export function MensajeEstado({ estado }: { estado: EstadoCatalogo }) {
   const t = useTranslations("catalog");

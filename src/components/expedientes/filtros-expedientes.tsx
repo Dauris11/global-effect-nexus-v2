@@ -17,7 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const CLASE_SELECT =
-  "h-11 min-w-0 rounded-campo border border-linea-fuerte bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "campo";
 
 /**
  * Los filtros de la lista de expedientes.

@@ -52,7 +52,7 @@ import type { ProyectoConAvance } from "@/server/operaciones/consultas";
 
 /** Clase del desplegable nativo, la misma del resto del proyecto. */
 const SELECT =
-  "border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-campo border bg-card px-2 text-base shadow-xs outline-none focus-visible:ring-[3px] sm:text-sm";
+  "campo w-full";
 
 /**
  * Proyectos como Kanban por estado (planificación, en curso, pausado,

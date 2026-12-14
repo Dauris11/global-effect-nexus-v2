@@ -85,10 +85,8 @@ export function CampoFechaHora({ type, className, ref, ...props }: React.Compone
               }
             }}
             className={cn(
-              "border-linea-fuerte placeholder:text-tinta-3 flex h-10 w-full min-w-0 rounded-campo border bg-campo hover:bg-campo-hover py-2 pr-11 pl-4 text-base text-tinta tabular-nums outline-none transition-[color,box-shadow,border-color] pointer-coarse:h-11 sm:text-[15px]",
-              "focus-visible:border-marca-500 focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-marca-100",
-              "disabled:cursor-not-allowed disabled:opacity-50",
-              "aria-invalid:border-status-danger aria-invalid:ring-[3px] aria-invalid:ring-status-danger-border",
+              // Forma, foco e inválido: la utilidad `campo` de globals.css.
+              "campo flex w-full py-2 pr-11 tabular-nums",
               propias,
             )}
           />

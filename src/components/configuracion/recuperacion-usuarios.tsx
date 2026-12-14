@@ -84,7 +84,7 @@ export function RecuperacionUsuarios({
               onChange={(e) => setSeleccionado(e.target.value)}
               disabled={filtrados.length === 0 || enviando}
               required
-              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-campo border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+              className="campo w-full"
             >
               {filtrados.length === 0 ? (
                 <option value="">{t("empty")}</option>

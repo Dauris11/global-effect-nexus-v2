@@ -48,7 +48,7 @@ import type { PatrocinadorFila } from "@/server/patrocinadores/consultas";
 
 /** Clase del desplegable nativo, la misma del resto del proyecto. */
 const SELECT =
-  "border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-campo border bg-card px-2 text-base shadow-xs outline-none focus-visible:ring-[3px] sm:text-sm";
+  "campo w-full";
 
 const TIPOS = ["persona", "empresa", "iglesia", "ong", "otro"] as const;
 
@@ -437,7 +437,7 @@ function Formulario({
                 id={`s-idioma-${clave}`}
                 name="idioma"
                 defaultValue={patrocinador?.idioma ?? "en"}
-                className="border-linea-fuerte bg-background h-11 w-full rounded-campo border px-3 text-[15px]"
+                className="campo w-full"
               >
                 <option value="en">{tc("languageEn")}</option>
                 <option value="es">{tc("languageEs")}</option>

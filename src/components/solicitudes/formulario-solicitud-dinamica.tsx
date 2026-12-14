@@ -45,7 +45,7 @@ export type CatalogosSolicitud = {
 };
 
 const SELECT =
-  "border-linea-fuerte focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-campo border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] text-tinta";
+  "campo w-full";
 
 /**
  * Formulario dinámico de creación y edición de solicitudes (Etapa 1):

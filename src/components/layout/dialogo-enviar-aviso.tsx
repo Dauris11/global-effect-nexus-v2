@@ -22,7 +22,7 @@ import { enviarAviso, type EstadoAviso } from "@/server/notificaciones/acciones"
 export const EVENTO_ENVIAR_AVISO = "abrir-enviar-aviso";
 
 const SELECT =
-  "border-input focus-visible:border-ring focus-visible:ring-ring/50 rounded-campo h-11 w-full border bg-card px-3 text-base shadow-xs outline-none focus-visible:ring-[3px]";
+  "campo w-full";
 
 /**
  * Enviar un aviso desde el acceso rápido del teléfono. Vive en el armazón para

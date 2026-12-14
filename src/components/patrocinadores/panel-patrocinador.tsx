@@ -18,7 +18,7 @@ import {
 import type { PatrocinadorFila } from "@/server/patrocinadores/consultas";
 
 const SELECT =
-  "text-body h-11 w-full rounded-campo border border-linea-fuerte bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "campo w-full";
 
 
 /**

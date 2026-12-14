@@ -39,14 +39,10 @@ function SelectTrigger({
       data-slot="select-trigger"
       className={cn(
         // 16px en móvil, por el zoom de Safari en iOS. Ver `input.tsx`.
-        "group/select border-linea-fuerte flex h-10 pointer-coarse:h-11 w-full items-center justify-between gap-2 rounded-campo border bg-campo hover:bg-campo-hover px-4 py-2 text-base text-tinta transition-[color,box-shadow,border-color] duration-(--duracion-rapida) ease-salida outline-none sm:text-[15px]",
+        "group/select campo flex w-full items-center justify-between gap-2 py-2",
         "data-[placeholder]:text-tinta-3",
-        "focus-visible:border-marca-500 focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-marca-100",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        // Inválido: el rojo de SEMAFORO en el borde, que es el único sitio de
-        // un formulario donde la norma lo admite (docs/09 §2.3). El mensaje
-        // que lo explica lo pone quien usa el campo.
-        "aria-invalid:border-status-danger aria-invalid:ring-[3px] aria-invalid:ring-status-danger-border",
+        // Forma, alto, fondo, foco, deshabilitado e inválido (borde SEMAFORO, docs/09 §2.3) salen de
+        // la utilidad `campo` de globals.css: la misma que usan los campos nativos sueltos.
         "*:data-[slot=select-value]:truncate",
         className,
       )}

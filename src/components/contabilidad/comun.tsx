@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 /** Desplegable nativo con los tokens de la marca (Radix Select no envía en un `<form>` GET). */
 export const SELECT =
-  "h-11 w-full rounded-campo border border-linea-fuerte bg-background px-3 text-[15px] text-tinta outline-none focus-visible:border-marca-500 focus-visible:ring-[3px] focus-visible:ring-marca-500/30 disabled:opacity-60";
+  "campo w-full";
 
 /**
  * Un monto con su moneda. Las entradas llevan el `+` y el azul de la marca;

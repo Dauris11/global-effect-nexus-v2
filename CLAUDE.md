@@ -52,7 +52,8 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
    navegación siguen en la marca; los estados siguen en `status-*`. Los nombres de Tailwind
    (`emerald`, `rose`…) siguen prohibidos: solo los tokens de la paleta.
    **Estilo cálido (app educativa):** botones y campos en píldora (`rounded-campo`; el área de texto `rounded-area`, 20 px), campos de
-   40 px con relleno suave, foco con halo de marca, formularios con encabezado de icono en su tono y secciones con color.
+   40 px con relleno suave (un `<input>`/`<select>` nativo usa la utilidad `campo` de `globals.css`, la misma de
+   `Input`; nunca su propia cadena de alto, fondo y foco), foco con halo de marca, formularios con encabezado de icono en su tono y secciones con color.
    Tarjetas de cifra, accesos y estados vacíos con el icono en su tono (`clasesDeClave`), avatares sin
    foto con iniciales en su tono, tablas con encabezado en velo de marca, lo activo/seleccionado (chip,
    pestaña) en marca y no en negro, y radios 12/16/24 (`control`/`card`/`hoja`).

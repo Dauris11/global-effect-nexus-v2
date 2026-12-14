@@ -39,7 +39,7 @@ import type {
 } from "@/server/profesor/asistencia";
 
 const SELECTOR =
-  "border-input focus-visible:border-ring focus-visible:ring-ring/50 rounded-campo h-11 w-full border bg-card px-3 text-base shadow-xs outline-none focus-visible:ring-[3px] sm:text-sm";
+  "campo w-full";
 
 /**
  * Asistencia de una clase: sus sesiones del período y, al abrir una, la lista
