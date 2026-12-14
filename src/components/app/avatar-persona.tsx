@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { UserRound } from "@/components/ui/icon";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { clasesDeClave } from "@/lib/paleta-ampliada";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,11 +23,19 @@ import { cn } from "@/lib/utils";
  */
 
 const TAMANOS = {
-  xs: { caja: "size-6", icono: "size-3.5" },
-  sm: { caja: "size-7", icono: "size-4" },
-  md: { caja: "size-8", icono: "size-4" },
-  lg: { caja: "size-10", icono: "size-5" },
+  xs: { caja: "size-6", icono: "size-3.5", letra: "text-[9px]" },
+  sm: { caja: "size-7", icono: "size-4", letra: "text-[10px]" },
+  md: { caja: "size-8", icono: "size-4", letra: "text-[11px]" },
+  lg: { caja: "size-10", icono: "size-5", letra: "text-[13px]" },
 } as const;
+
+const iniciales = (nombre: string) =>
+  nombre
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
 
 export type TamanoAvatar = keyof typeof TAMANOS;
 
@@ -35,9 +44,12 @@ export function AvatarPersona({
   url,
   tamano = "md",
   className,
+  nombreAlLado = false,
 }: {
-  /** Para el `alt` cuando el nombre NO se ve al lado; con nombre visible, `alt=""`. */
+  /** Para el `alt` y las iniciales. */
   nombre?: string | null;
+  /** El nombre ya se lee al lado: la foto va con `alt=""` para no repetirlo al lector de pantalla. */
+  nombreAlLado?: boolean;
   url: string | null | undefined;
   tamano?: TamanoAvatar;
   className?: string;
@@ -46,9 +58,10 @@ export function AvatarPersona({
 
   return (
     <Avatar className={cn(medida.caja, "shrink-0", className)}>
-      {url && <AvatarImage src={url} alt={nombre ?? ""} loading="lazy" />}
-      <AvatarFallback className="bg-muted text-tinta-3">
-        <UserRound aria-hidden className={medida.icono} />
+      {url && <AvatarImage src={url} alt={nombreAlLado ? "" : (nombre ?? "")} loading="lazy" />}
+      {/* Sin foto, las iniciales en el tono de la persona (dic 2026): un equipo de círculos grises no se distingue. */}
+      <AvatarFallback className={cn("font-bold", nombre ? [clasesDeClave(nombre).suave, clasesDeClave(nombre).texto] : "bg-muted text-tinta-3", medida.letra)}>
+        {nombre ? <span aria-hidden={nombreAlLado || undefined}>{iniciales(nombre)}</span> : <UserRound aria-hidden className={medida.icono} />}
       </AvatarFallback>
     </Avatar>
   );
@@ -76,7 +89,7 @@ export function PersonaConFoto({
 }) {
   return (
     <span className={cn("inline-flex max-w-full min-w-0 items-center gap-2", className)}>
-      <AvatarPersona url={url} tamano={tamano} />
+      <AvatarPersona nombre={nombre} nombreAlLado url={url} tamano={tamano} />
       <span className="min-w-0">
         <span className={cn("block truncate", claseNombre)}>{nombre}</span>
         {secundario && <span className="text-meta block truncate">{secundario}</span>}

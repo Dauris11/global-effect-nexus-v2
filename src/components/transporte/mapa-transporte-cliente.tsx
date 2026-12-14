@@ -719,7 +719,7 @@ export function MapaTransporteCliente({
               className={cn(
                 "inline-flex h-[30px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors",
                 filtroActivo === "all"
-                  ? "border-tinta bg-tinta text-background"
+                  ? "border-marca-500 bg-marca-500 text-white"
                   : "border-linea bg-muted/40 text-tinta-2 hover:border-marca-500 hover:text-marca-600",
               )}
             >

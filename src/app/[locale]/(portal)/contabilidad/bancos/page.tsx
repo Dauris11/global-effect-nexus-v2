@@ -99,7 +99,7 @@ export default async function PaginaBancos({
             {/* Vista de tabla para escritorio */}
             <div className={`${TARJETA.contenido} hidden overflow-x-auto md:block`}>
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-linea bg-muted/40 text-xs text-tinta-3">
+                <thead className="border-b border-linea text-xs text-tinta-3">
                   <tr>
                     <th className="px-4 py-3 font-medium">{t("columnas.banco")}</th>
                     <th className="px-4 py-3 font-medium">{t("columnas.auxiliar")}</th>

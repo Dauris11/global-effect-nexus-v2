@@ -53,6 +53,9 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
    (`emerald`, `rose`…) siguen prohibidos: solo los tokens de la paleta.
    **Estilo cálido (app educativa):** botones en píldora, campos de 40 px con relleno suave y radio
    12, foco con halo de marca, formularios con encabezado de icono en su tono y secciones con color.
+   Tarjetas de cifra, accesos y estados vacíos con el icono en su tono (`clasesDeClave`), avatares sin
+   foto con iniciales en su tono, tablas con encabezado en velo de marca, lo activo/seleccionado (chip,
+   pestaña) en marca y no en negro, y radios 12/16/24 (`control`/`card`/`hoja`).
 2. **i18n:** todo texto visible va en `messages/es.json` **y** `messages/en.json`.
    Cero cadenas literales en JSX.
 3. **SQL:** parametrizado con `consultar` / `consultarUna` / `enTransaccion`

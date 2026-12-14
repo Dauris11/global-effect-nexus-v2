@@ -9,6 +9,7 @@ import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { InicioDocente, InicioEstudiante, InicioHabitudes } from "@/components/inicio/inicio-roles";
+import { LateralInicio } from "@/components/inicio/lateral";
 import { BotonCrear } from "@/components/prioridades/boton-crear";
 import { ListaDePrioridades } from "@/components/prioridades/lista-prioridades";
 import { variantesBoton } from "@/components/ui/button-variantes";
@@ -185,8 +186,8 @@ export default async function PaginaInicio({
                 href={aVista(v)}
                 aria-current={vista === v ? "page" : undefined}
                 className={cn(
-                  "text-label inline-flex h-8 items-center gap-1.5 rounded-full border px-3 transition-colors",
-                  vista === v ? "border-tinta bg-tinta text-background" : "border-linea-fuerte bg-background text-tinta-2 hover:border-tinta hover:text-tinta",
+                  "text-label inline-flex h-9 items-center gap-1.5 rounded-full border px-4 font-semibold transition-colors",
+                  vista === v ? "border-marca-500 bg-marca-500 text-white shadow-card" : "border-linea-fuerte bg-card text-tinta-2 hover:border-marca-300 hover:text-marca-700",
                 )}
               >
                 {t(`tabs.${v === "mias" ? "forMe" : v === "esperando" ? "waiting" : "team"}`)}
@@ -247,64 +248,7 @@ export default async function PaginaInicio({
           </NextIntlClientProvider>
         </div>
 
-        <aside className="space-y-8">
-          <section aria-labelledby="lateral-agenda">
-            <h2 id="lateral-agenda" className="text-section mb-3">{t("side.agenda")}</h2>
-            {agenda.length === 0 ? (
-              <p className="text-meta">{t("side.agendaEmpty")}</p>
-            ) : (
-              <ul className="space-y-2">
-                {agenda.map((e) => (
-                  <li key={`${e.tipo}-${e.id}`} className="flex items-baseline gap-3">
-                    <span className="text-meta w-20 shrink-0 tabular-nums">
-                      {e.fecha === diaEnRD() ? t("side.today") : t("side.tomorrow")}
-                      {e.hora ? ` ${e.hora}` : ""}
-                    </span>
-                    <span className="text-body min-w-0 truncate">{e.titulo}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section aria-labelledby="lateral-rapido">
-            <h2 id="lateral-rapido" className="text-section mb-3">{t("side.quick")}</h2>
-            <ul className="space-y-1">
-              {accesos.map((a) => (
-                <li key={a.clave}>
-                  <Link href={a.href} className="text-body flex min-h-11 items-center gap-3 rounded-control px-2 hover:bg-muted">
-                    <a.icono aria-hidden className="size-4 text-tinta-2" />
-                    {t(`quick.${a.clave}`)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section aria-labelledby="lateral-proyectos">
-            <h2 id="lateral-proyectos" className="text-section mb-3">{t("side.projects")}</h2>
-            {proyectos.length === 0 ? (
-              <p className="text-meta">{t("side.projectsEmpty")}</p>
-            ) : (
-              <ul className="space-y-3">
-                {proyectos.map((p) => (
-                  <li key={p.id}>
-                    <div className="flex items-center justify-between gap-2">
-                      <Link href="/proyectos/tablero" className="text-body min-w-0 truncate font-semibold hover:underline">{p.nombre}</Link>
-                      <StatusBadge status={p.estado} />
-                    </div>
-                    <div className="mt-1.5 flex items-center gap-2">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-marca-500" style={{ width: `${Math.min(100, p.progreso)}%` }} />
-                      </div>
-                      <span className="text-meta w-9 text-right tabular-nums">{p.progreso} %</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </aside>
+        <LateralInicio agenda={agenda} accesos={accesos} proyectos={proyectos} locale={locale} />
       </div>
     </PageContainer>
   );

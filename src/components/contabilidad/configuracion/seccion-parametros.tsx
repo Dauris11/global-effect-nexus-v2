@@ -147,7 +147,7 @@ export function SeccionParametros({
           <>
             <div className={`${TARJETA.contenido} hidden overflow-x-auto md:block`}>
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-linea bg-muted/40 text-xs text-tinta-3">
+                <thead className="border-b border-linea text-xs text-tinta-3">
                   <tr>
                     <th className="px-4 py-3 font-medium">{t("col.impuestoCargo")}</th>
                     <th className="px-4 py-3 font-medium">{t("col.tipoValor")}</th>
@@ -282,7 +282,7 @@ export function SeccionParametros({
       ) : (
         <div className={`${TARJETA.contenido} overflow-x-auto`}>
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-linea bg-muted/40 text-xs text-tinta-3">
+            <thead className="border-b border-linea text-xs text-tinta-3">
               <tr>
                 <th className="px-4 py-3 font-medium">{t("col.regla")}</th>
                 <th className="px-4 py-3 font-medium">{t("col.valor")}</th>

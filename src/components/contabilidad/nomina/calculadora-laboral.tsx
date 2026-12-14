@@ -255,7 +255,7 @@ export function CalculadoraLaboral({ fechaHoyIso }: { fechaHoyIso?: string }) {
 
           <div className="overflow-x-auto rounded-lg border border-linea">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-linea bg-muted text-tinta-2 uppercase tracking-wider">
+              <thead className="border-b border-linea text-tinta-2 uppercase tracking-wider">
                 <tr>
                   <th className="px-3 py-2 w-14 text-center">{t("calculadora.colMes")}</th>
                   <th className="px-3 py-2 text-right">{t("calculadora.colSalario")}</th>

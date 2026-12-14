@@ -106,6 +106,23 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] **Diccionario de datos:** regenerado como
       [`anexo-diccionario-de-datos.md`](../tesis/anexo-diccionario-de-datos.md) (125 tablas).
 
+## Rediseño cálido: paleta ampliada, formularios, tarjetas, tablas e Inicio (14 dic 2026)
+
+Pedido: «se parece demasiado a Asana». Decisión: paleta completa, estilo de app educativa cálida.
+
+**Cerrado:**
+- Nueve tonos (`coral` … `arena`) como tokens claro/oscuro y `src/lib/paleta-ampliada.ts`; `SERIE` con diez categorías.
+- Formularios: campos de 40 px, radio 12, relleno suave y halo de marca; botones en píldora; `SidePanelForm` con icono en su tono y título de 20 px; `PasoFormulario` como sección con barra de color.
+- Tarjetas: `StatCard`, `ActionTile` y `EmptyState` con icono en su tono; avatares sin foto con iniciales en su tono.
+- Tablas: encabezado en velo de marca y versalitas, fila al pasar en el mismo velo; se quitaron los fondos grises de los `thead` (unos 40 archivos).
+- Lo activo (chips de filtro, pestañas de módulo, filtro de periodo) en marca, ya no en negro. Radios globales 12/16/24.
+- Inicio: lateral en tarjetas con icono (agenda, accesos con color, proyectos con barra en su tono), pestañas en marca.
+
+**Abierto:**
+- Verlo dentro del portal con sesión (la de prueba venció: `npm run test:ux:login`) en claro y oscuro, móvil y escritorio.
+- Encabezado de Inicio (saludo) aún sobrio; los inicios de docente, estudiante y Habitudes usan el lateral nuevo pero su cuerpo no cambió.
+- Las ~85 pantallas con `FormularioGuiado` heredan el estilo pero no migraron a `SidePanelForm`.
+
 ## Móvil y tablet como app (8 dic 2026, revisado en producción a 390 px)
 
 - [x] `/estudiantes/expedientes` no cargaba («This page couldn't load»): `indice_efectivo()` es NUMERIC y `pg`

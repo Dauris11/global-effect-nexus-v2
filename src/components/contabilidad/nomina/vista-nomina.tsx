@@ -325,7 +325,7 @@ export function VistaNomina({
           ) : (
             <div className="overflow-x-auto rounded-xl border border-linea bg-card shadow-xs">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-linea bg-muted text-xs font-medium text-tinta-2 uppercase tracking-wider">
+                <thead className="border-b border-linea text-xs font-medium text-tinta-2 uppercase tracking-wider">
                   <tr>
                     <th className="px-4 py-3">{t("empleadoLista.empleado")}</th>
                     <th className="px-4 py-3">{t("empleadoForm.documento")}</th>

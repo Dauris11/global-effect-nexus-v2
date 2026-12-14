@@ -156,7 +156,7 @@ export function ModalDesgloseEfectivo({
         <form onSubmit={manejarEnvio} className="space-y-4 pt-2 text-sm">
           <div className="overflow-x-auto rounded-control border border-linea">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-linea bg-muted/40 text-xs text-tinta-2">
+              <thead className="border-b border-linea text-xs text-tinta-2">
                 <tr>
                   <th className="px-3 py-2 font-medium">{t("colDenominacion")}</th>
                   {modo === "egreso" && (

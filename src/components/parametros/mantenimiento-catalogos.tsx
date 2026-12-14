@@ -169,7 +169,7 @@ function MantenimientoTiposMaterial({ items }: { items: TipoMaterial[] }) {
       ) : (
         <div className={`${TARJETA.contenido} overflow-x-auto`}>
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-linea bg-muted/40 text-xs text-tinta-2">
+            <thead className="border-b border-linea text-xs text-tinta-2">
               <tr>
                 <th className="px-4 py-3 font-medium">{t("colNombre")}</th>
                 <th className="w-36 px-4 py-3 font-medium">{t("colEstado")}</th>
@@ -368,7 +368,7 @@ function MantenimientoLugaresPasaje({ items }: { items: LugarPasaje[] }) {
       ) : (
         <div className={`${TARJETA.contenido} overflow-x-auto`}>
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-linea bg-muted/40 text-xs text-tinta-2">
+            <thead className="border-b border-linea text-xs text-tinta-2">
               <tr>
                 <th className="px-4 py-3 font-medium">{t("colLugar")}</th>
                 <th className="w-40 px-4 py-3 text-right font-medium">{t("colMontoDop")}</th>

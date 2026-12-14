@@ -422,7 +422,7 @@ export function ControlesFondosPasaje({
           <div className="min-h-0 flex-1 overflow-auto pt-1">
             <div className="overflow-x-auto rounded-control border border-linea">
               <table className="w-full min-w-[720px] text-left text-sm">
-                <thead className="border-b border-linea bg-muted/30 text-xs uppercase tracking-wider text-tinta-2">
+                <thead className="border-b border-linea text-xs uppercase tracking-wider text-tinta-2">
                   <tr>
                     <th className="whitespace-nowrap px-4 py-2.5 font-medium">{t("colFecha")}</th>
                     <th className="px-4 py-2.5 font-medium">{t("colSolicitadoPor")}</th>

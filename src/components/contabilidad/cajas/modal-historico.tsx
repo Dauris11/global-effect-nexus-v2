@@ -279,7 +279,7 @@ export function ModalHistoricoCaja({
             <>
               <div className="hidden w-full min-w-0 overflow-x-auto rounded-xl border border-linea bg-background md:block">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-linea bg-muted/40 text-xs text-tinta-2">
+                  <thead className="border-b border-linea text-xs text-tinta-2">
                     <tr>
                       <th className="whitespace-nowrap px-3.5 py-2.5 font-medium">{t("colNumero")}</th>
                       <th className="whitespace-nowrap px-3.5 py-2.5 font-medium">{t("colFecha")}</th>

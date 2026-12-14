@@ -160,7 +160,7 @@ export function ModalSolicitudesCaja({
 
             <div className="overflow-x-auto rounded-control border border-linea">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-linea bg-muted/30 text-xs uppercase tracking-wider text-tinta-2">
+                <thead className="border-b border-linea text-xs uppercase tracking-wider text-tinta-2">
                   <tr>
                     <th className="px-4 py-2.5 font-medium">{tg("colTipo")}</th>
                     <th className="px-4 py-2.5 font-medium">{tg("colSolicitadoPor")}</th>

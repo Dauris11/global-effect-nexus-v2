@@ -122,7 +122,7 @@ export function VistaRendicionCuentas({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b bg-muted text-muted-foreground dark:bg-surface-2">
+                  <thead className="border-b text-muted-foreground">
                     <tr>
                       <th className="py-2 px-3">Núm</th>
                       <th className="py-2 px-3">Fecha</th>
@@ -160,7 +160,7 @@ export function VistaRendicionCuentas({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b bg-muted text-muted-foreground dark:bg-surface-2">
+                  <thead className="border-b text-muted-foreground">
                     <tr>
                       <th className="py-2 px-3">Fondo</th>
                       <th className="py-2 px-3">Condición Donante</th>
@@ -202,7 +202,7 @@ export function VistaRendicionCuentas({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b bg-muted text-muted-foreground dark:bg-surface-2">
+                  <thead className="border-b text-muted-foreground">
                     <tr>
                       <th className="py-2 px-3">Fecha</th>
                       <th className="py-2 px-3">Programa / CC</th>

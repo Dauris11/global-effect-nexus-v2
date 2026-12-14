@@ -1092,7 +1092,7 @@ export function VistaFormulariosNomina({
         ) : (
           <div className="overflow-x-auto rounded-xl border border-linea bg-card shadow-xs">
             <table className="w-full min-w-[1120px] text-left text-sm">
-              <thead className="border-b border-linea bg-muted text-xs font-semibold text-tinta-2">
+              <thead className="border-b border-linea text-xs font-semibold text-tinta-2">
                 <tr>
                   <th className="whitespace-nowrap px-3 py-3">{t("tabla.colFolio")}</th>
                   <th className="whitespace-nowrap px-3 py-3">{t("tabla.colTipo")}</th>

@@ -143,7 +143,7 @@ export function DialogoHistoricoBanco({
         ) : (
           <div className="overflow-x-auto rounded-xl border border-linea bg-card">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-linea bg-muted font-semibold text-tinta-2">
+              <thead className="border-b border-linea font-semibold text-tinta-2">
                 <tr>
                   <th className="whitespace-nowrap px-3 py-2.5">{t("colTipo")}</th>
                   <th className="whitespace-nowrap px-3 py-2.5">{t("colFecha")}</th>

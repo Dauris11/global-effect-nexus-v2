@@ -3,6 +3,7 @@ import type { LucideIcon } from "@/components/ui/icon";
 import { Card } from "@/components/ui/card";
 import { CifraContador } from "@/components/ui/cifra-contador";
 import { STAT_CARD } from "@/lib/paleta";
+import { clasesDeClave } from "@/lib/paleta-ampliada";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,8 +18,8 @@ import { cn } from "@/lib/utils";
  *   · `centrada`: cifra y etiqueta centradas, sin icono, para las subpáginas
  *     del estudiante.
  *
- * La cifra va en tinta. El acento —cuando lo hay— lo lleva solo el icono: si
- * todas las cifras destacan, ninguna destaca.
+ * La cifra va en tinta. El color lo lleva el icono, en un tono de la paleta ampliada fijo según
+ * la etiqueta (dic 2026): la fila de cifras deja de ser gris sin que ninguna cifra «grite».
  *
  * Movimiento: la cifra sube 8 px al llegar, un pelo después que la tarjeta, y
  * si es un número cuenta hasta su valor (`CifraContador`);
@@ -63,6 +64,8 @@ export function StatCard({
           <span
             className={cn(
               acento ? STAT_CARD.iconoAcento : STAT_CARD.iconoNeutro,
+              clasesDeClave(etiqueta).suave,
+              clasesDeClave(etiqueta).texto,
               "transition-transform duration-(--duracion-media) ease-salida group-hover/cifra:scale-105",
             )}
           >

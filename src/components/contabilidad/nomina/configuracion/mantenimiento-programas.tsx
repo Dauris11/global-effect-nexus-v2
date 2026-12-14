@@ -220,7 +220,7 @@ export function MantenimientoProgramas({
       ) : (
         <div className="overflow-x-auto rounded-lg border border-linea">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-linea bg-surface-2 text-xs font-medium text-tinta-2 uppercase tracking-wider">
+            <thead className="border-b border-linea text-xs font-medium text-tinta-2 uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-2.5">{t("programas.nombre")}</th>
                 <th className="px-4 py-2.5">{t("programas.descripcion")}</th>

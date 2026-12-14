@@ -26,7 +26,7 @@ const clases = (activo: boolean, className?: string) =>
      * filtro; el gris de "pasa el ratón" sigue siendo el borde, que es lo que
      * se ve debajo cuando el subrayado está a cero.
      */
-    "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-tinta after:transition-transform after:duration-(--duracion-media) after:ease-salida",
+    "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-marca-500 after:transition-transform after:duration-(--duracion-media) after:ease-salida",
     activo
       ? "border-transparent text-tinta after:scale-x-100"
       : "border-transparent text-tinta-2 after:scale-x-0 hover:border-linea-fuerte hover:text-tinta",

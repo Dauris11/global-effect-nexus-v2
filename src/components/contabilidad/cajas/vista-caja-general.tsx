@@ -412,7 +412,7 @@ export function VistaCajaGeneral({
           </div>
           <div className="flex-1 overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-linea bg-muted/20 text-xs uppercase tracking-wider text-tinta-2">
+              <thead className="border-b border-linea text-xs uppercase tracking-wider text-tinta-2">
                 <tr>
                   <th className="w-28 px-4 py-2.5 font-medium">{tg("colFecha")}</th>
                   <th className="px-4 py-2.5 font-medium">{tg("colConcepto")}</th>
@@ -467,7 +467,7 @@ export function VistaCajaGeneral({
           </div>
           <div className="flex-1 overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-linea bg-muted/20 text-xs uppercase tracking-wider text-tinta-2">
+              <thead className="border-b border-linea text-xs uppercase tracking-wider text-tinta-2">
                 <tr>
                   <th className="w-28 px-4 py-2.5 font-medium">{tg("colFecha")}</th>
                   <th className="px-4 py-2.5 font-medium">{tg("colConcepto")}</th>

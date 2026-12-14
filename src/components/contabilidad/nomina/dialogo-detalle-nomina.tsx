@@ -209,7 +209,7 @@ export function DialogoDetalleNomina({
             {/* Tabla de líneas por empleado */}
             <div className="overflow-x-auto rounded-xl border border-linea bg-card shadow-xs dark:border-linea dark:bg-card">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-linea bg-muted font-medium text-muted-foreground uppercase tracking-wider dark:border-linea dark:bg-surface-2 dark:text-tinta-3">
+                <thead className="border-b border-linea font-medium text-muted-foreground uppercase tracking-wider dark:border-linea dark:text-tinta-3">
                   <tr>
                     <th className="px-3 py-2.5">Empleado</th>
                     <th className="px-3 py-2.5">Centro Costo</th>

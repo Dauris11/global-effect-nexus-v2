@@ -90,7 +90,7 @@ export function FiltroFaq({
               className={cn(
                 "inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 activa
-                  ? "border-tinta bg-tinta text-background"
+                  ? "border-marca-500 bg-marca-500 text-white"
                   : "border-linea text-tinta-2 hover:border-linea-fuerte hover:text-tinta",
               )}
             >

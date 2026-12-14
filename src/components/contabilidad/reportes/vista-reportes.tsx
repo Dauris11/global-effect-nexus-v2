@@ -572,7 +572,7 @@ export function VistaReportes({
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-muted text-foreground font-semibold">
+              <thead className="text-foreground font-semibold">
                 <tr>
                   <th className="p-3">Concepto</th>
                   <th className="p-3 text-right">{t("patrimonio.noRestringido")}</th>
@@ -648,7 +648,7 @@ export function VistaReportes({
                   </div>
 
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-muted/30 border-b border-linea text-muted-foreground">
+                    <thead className="border-b border-linea text-muted-foreground">
                       <tr>
                         <th className="p-2.5">{t("mayor.fecha")}</th>
                         <th className="p-2.5">#{t("mayor.asiento")}</th>
@@ -712,7 +712,7 @@ export function VistaReportes({
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-muted text-foreground font-semibold">
+              <thead className="text-foreground font-semibold">
                 <tr>
                   <th className="p-3">{t("proyeccion.mes")}</th>
                   <th className="p-3 text-right">{t("proyeccion.saldoInicial")}</th>
@@ -767,7 +767,7 @@ export function VistaReportes({
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-muted text-foreground font-semibold">
+                <thead className="text-foreground font-semibold">
                   <tr>
                     <th className="p-3">{t("snapshots.titulo")}</th>
                     <th className="p-3">Tipo</th>

@@ -305,10 +305,9 @@ export const STAT_CARD = {
   card: "rounded-card border border-linea bg-card shadow-card",
   content: "p-5",
   // Contenedor neutro (canvas + ink-3) para todos los iconos de cifra: ningún KPI "destaca" por color.
-  iconoAcento:
-    "flex size-9 shrink-0 items-center justify-center rounded-control bg-canvas text-tinta-3",
-  iconoNeutro:
-    "flex size-9 shrink-0 items-center justify-center rounded-control bg-canvas text-tinta-3",
+  // El fondo y el color del icono los pone `StatCard` con el tono de su etiqueta (paleta ampliada).
+  iconoAcento: "flex size-10 shrink-0 items-center justify-center rounded-2xl",
+  iconoNeutro: "flex size-10 shrink-0 items-center justify-center rounded-2xl",
   /** La cifra va en tinta siempre: el acento lo lleva el icono. */
   valorAcento: "text-[34px] font-semibold leading-none tracking-tight text-tinta tabular-nums",
   valorNeutro: "text-[34px] font-semibold leading-none tracking-tight text-tinta tabular-nums",

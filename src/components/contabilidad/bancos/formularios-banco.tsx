@@ -754,7 +754,7 @@ export function DialogoSubirEstado({
               ) : (
                 <div className="max-h-96 overflow-auto rounded-control border border-linea bg-card">
                   <table className="w-full text-left text-xs">
-                    <thead className="sticky top-0 border-b border-linea bg-muted/80 text-tinta-3 backdrop-blur-xs">
+                    <thead className="sticky top-0 border-b border-linea text-tinta-3 backdrop-blur-xs">
                       <tr>
                         {vistaPrevia.resultado.columnas.map((col) => (
                           <th

@@ -263,7 +263,7 @@ export function FilterBar({
                         esteActivo ? "font-semibold ring-2 ring-current/35 shadow-xs" : "opacity-85 hover:opacity-100",
                       )
                     : esteActivo
-                      ? "border-tinta bg-tinta text-background"
+                      ? "border-marca-500 bg-marca-500 text-white"
                       : "border-linea-fuerte bg-background text-tinta-2 hover:border-tinta hover:text-tinta",
                 )}
               >

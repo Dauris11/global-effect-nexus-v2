@@ -198,7 +198,7 @@ export function VistaDetalleMensual({
 
       <div className="overflow-x-auto rounded-card border border-linea bg-card shadow-card">
         <table className="w-full min-w-[680px] text-left text-sm">
-          <thead className="border-b border-linea bg-muted/30 text-xs uppercase tracking-wider text-tinta-2">
+          <thead className="border-b border-linea text-xs uppercase tracking-wider text-tinta-2">
             <tr>
               <th className="w-48 px-4 py-3 font-medium">{t("colMes")}</th>
               <th className="w-52 px-4 py-3 text-right font-medium">

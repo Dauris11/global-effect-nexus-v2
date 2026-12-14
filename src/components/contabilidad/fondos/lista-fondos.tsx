@@ -30,7 +30,7 @@ export function ListaFondos({
         ) : (
           <div className="overflow-x-auto rounded-xl border border-linea bg-card shadow-xs dark:border-linea dark:bg-card">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-linea bg-muted text-xs font-medium text-muted-foreground uppercase tracking-wider dark:border-linea dark:bg-surface-2 dark:text-tinta-3">
+              <thead className="border-b border-linea text-xs font-medium text-muted-foreground uppercase tracking-wider dark:border-linea dark:text-tinta-3">
                 <tr>
                   <th className="px-4 py-3">{t("nombre")}</th>
                   <th className="px-4 py-3">{t("tipoRestriccion")}</th>
@@ -101,7 +101,7 @@ export function ListaFondos({
         ) : (
           <div className="overflow-x-auto rounded-xl border border-linea bg-card shadow-xs dark:border-linea dark:bg-card">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-linea bg-muted text-xs font-medium text-muted-foreground uppercase tracking-wider dark:border-linea dark:bg-surface-2 dark:text-tinta-3">
+              <thead className="border-b border-linea text-xs font-medium text-muted-foreground uppercase tracking-wider dark:border-linea dark:text-tinta-3">
                 <tr>
                   <th className="px-4 py-3">{t("fecha")}</th>
                   <th className="px-4 py-3">{t("nombre")}</th>

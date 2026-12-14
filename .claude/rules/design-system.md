@@ -76,6 +76,10 @@ Tailwind de la lista de arriba siguen prohibidos.
 **Estilo cálido:** botones en píldora (`rounded-full`), campos de 40 px con radio 12, relleno
 `bg-campo` y borde suave, foco blanco con halo de marca de 4 px; `SidePanelForm` con icono en su tono
 y título de 20 px; `PasoFormulario` como sección con borde y barra de color.
+Tarjetas de cifra (`StatCard`), accesos (`ActionTile`) y vacíos (`EmptyState`, icono en dos halos)
+llevan el icono en su tono; `AvatarPersona` sin foto pinta las iniciales en el tono de la persona; las
+tablas tienen el encabezado en `brand-50` con texto `brand-700` en versalitas; el chip o la pestaña
+activos van en marca (no en negro); el lateral de `/inicio` son tarjetas con icono en su tono.
 
 ## 2b. Un solo acento y cero degradados
 

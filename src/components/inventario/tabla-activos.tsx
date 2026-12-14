@@ -333,7 +333,7 @@ export function TablaActivos({
       <div className="hidden rounded-2xl border border-linea bg-card shadow-xs md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-linea bg-muted/40 font-semibold text-tinta-2">
+            <thead className="border-b border-linea font-semibold text-tinta-2">
               <tr>
                 <th className="py-3 pr-3 pl-4">{t("colCodigoActivo")}</th>
                 <th className="px-3 py-3">{t("colCategoria")}</th>

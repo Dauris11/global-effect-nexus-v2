@@ -286,7 +286,7 @@ export function ModalCuadreCierre({
             {/* 3. Tabla comparativa por denominación */}
             <div className="overflow-x-auto rounded-xl border border-linea bg-background">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-linea bg-muted/40 text-xs text-tinta-2">
+                <thead className="border-b border-linea text-xs text-tinta-2">
                   <tr>
                     <th className="px-3 py-2.5 font-medium">{t("colDenominacion")}</th>
                     <th className="w-24 px-3 py-2.5 text-right font-medium">{t("colCantSistema")}</th>

@@ -194,7 +194,7 @@ export function VistaCierre({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-muted text-foreground font-semibold">
+            <thead className="text-foreground font-semibold">
               <tr>
                 <th className="p-3">{t("mes")}</th>
                 <th className="p-3">{t("estado")}</th>
@@ -377,7 +377,7 @@ export function VistaCierre({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-muted text-foreground font-semibold">
+              <thead className="text-foreground font-semibold">
                 <tr>
                   <th className="p-3">{t("ejercicio")}</th>
                   <th className="p-3">{t("fechaCierre")}</th>

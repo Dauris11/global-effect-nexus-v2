@@ -537,7 +537,7 @@ export function VisorRegistroActividad({
           ) : (
             <div className="overflow-x-auto rounded-card border border-linea bg-card">
               <table className="w-full min-w-[820px] text-sm">
-                <thead className="border-b border-linea bg-muted/30 text-left text-[11px] font-semibold text-tinta-3">
+                <thead className="border-b border-linea text-left text-[11px] font-semibold text-tinta-3">
                   <tr>
                     <th className="px-4 py-3">{t("columns.date")}</th>
                     <th className="px-4 py-3">{t("columns.user")}</th>
