@@ -6,9 +6,9 @@ import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
 import { PageContainer } from "@/components/app/page-container";
-import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { InicioDocente, InicioEstudiante, InicioHabitudes } from "@/components/inicio/inicio-roles";
+import { BannerSaludo } from "@/components/inicio/banner-saludo";
 import { LateralInicio } from "@/components/inicio/lateral";
 import { BotonCrear } from "@/components/prioridades/boton-crear";
 import { ListaDePrioridades } from "@/components/prioridades/lista-prioridades";
@@ -17,8 +17,9 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
 import { formatearMonto } from "@/lib/contabilidad/formato";
-import { diaEnRD, fechaCorta } from "@/lib/fechas";
+import { fechaCorta, franjaDelDia } from "@/lib/fechas";
 import { ACCESOS_RAPIDOS, botonPrimarioDe } from "@/lib/prioridades/rapidas";
+import { soloLoMio } from "@/lib/prioridades/types";
 import { cn } from "@/lib/utils";
 import {
   agendaDeHoy,
@@ -57,7 +58,9 @@ export default async function PaginaInicio({
   searchParams: Promise<{ vista?: string; persona?: string }>;
 }) {
   const [{ locale }, { vista: vistaPedida, persona }] = await Promise.all([params, searchParams]);
-  const real = await requerirUsuario();
+  // Traducciones y mensajes no dependen de la sesión: se piden a la vez que ella.
+  const mensajesP = mensajesCliente(["priorities", "estados"]);
+  const [real, t0] = await Promise.all([requerirUsuario(), getTranslations({ locale, namespace: "priorities" })]);
 
   const esDireccion = esRolTotal(real.rolReal);
   const ajeno = esDireccion && persona && UUID.test(persona) ? await usuarioSesionDe(persona) : null;
@@ -65,10 +68,27 @@ export default async function PaginaInicio({
   const vista: Vista = vistaPedida === "esperando" ? "esperando" : vistaPedida === "equipo" && real.rol === "owner" && !ajeno ? "equipo" : "mias";
 
   const rol = usuario.rol;
+  const atras = ajeno ? (
+    <Link href="/inicio?vista=equipo" className={variantesBoton({ variant: "secondary" })}>
+      {t0("team.back")}
+    </Link>
+  ) : undefined;
+  const saludoTexto = t0(`greeting.${franjaDelDia()}`, { nombre: usuario.nombre.split(" ")[0] });
+
+  // Docente, estudiante y Habitudes tienen su propia composición. Se desvían ANTES de pedir agenda,
+  // proyectos o cifras (que no usan o piden ellos mismos) y reciben la lista como promesa: así sus
+  // consultas corren a la vez que el motor de prioridades, en lugar de esperar a que termine.
+  if (rol === "docente" || rol === "estudiante" || rol === "habitudes" || rol === "dir_habitudes") {
+    const propsRol = { usuario, lista: prioridadesDe(usuario).then(soloLoMio), locale, mensajes: await mensajesP, saludo: saludoTexto, soloLectura: Boolean(ajeno), atras };
+    if (rol === "docente") return <InicioDocente {...propsRol} />;
+    if (rol === "estudiante") return <InicioEstudiante {...propsRol} />;
+    return <InicioHabitudes {...propsRol} />;
+  }
+
   const [t, listaCompleta, mensajes, agenda, proyectos, contexto, cifras, equipo] = await Promise.all([
-    getTranslations({ locale, namespace: "priorities" }),
+    Promise.resolve(t0),
     prioridadesDe(usuario),
-    mensajesCliente(["priorities", "estados"]),
+    mensajesP,
     agendaDeHoy(usuario),
     proyectosQueLidero(usuario.id),
     rol === "admin" || rol === "owner" ? contextoInstitucional() : Promise.resolve([]),
@@ -76,27 +96,10 @@ export default async function PaginaInicio({
     vista === "equipo" ? equipoConVencidas() : Promise.resolve([]),
   ]);
 
-  // «Para mí» es solo lo mío: lo vencido de otras personas que dirección ve escalado va en «Equipo»
-  // (antes el owner veía aquí 28 tareas ajenas y Mis tareas decía 1).
-  const soloMias = (items: typeof listaCompleta.esperando) => items.filter((i) => !i.escalado);
-  const grupos = {
-    vencido: soloMias(listaCompleta.grupos.vencido),
-    hoy: soloMias(listaCompleta.grupos.hoy),
-    semana: soloMias(listaCompleta.grupos.semana),
-    adelante: soloMias(listaCompleta.grupos.adelante),
-  };
-  const esperando = soloMias(listaCompleta.esperando);
-  const lista = {
-    ...listaCompleta,
-    grupos,
-    esperando,
-    total: Object.values(grupos).reduce((n, g) => n + g.length, 0) + esperando.length,
-  };
+  const lista = soloLoMio(listaCompleta);
   const vencidas = lista.grupos.vencido.length;
   const hoy = lista.grupos.hoy.length;
   const semana = lista.grupos.semana.length;
-  const hora = Number(new Intl.DateTimeFormat("es-DO", { hour: "numeric", hourCycle: "h23", timeZone: "America/Santo_Domingo" }).format(new Date()));
-  const saludo = hora < 12 ? "morning" : hora < 19 ? "afternoon" : "evening";
   const partes = [vencidas > 0 && t("summary.overdue", { n: vencidas }), hoy > 0 && t("summary.today", { n: hoy })].filter(Boolean).join(t("summary.and"));
   const resumen = partes
     ? t("summary.pending", { partes })
@@ -104,46 +107,30 @@ export default async function PaginaInicio({
       ? t("summary.uptodateWeek", { n: semana })
       : t("summary.uptodate");
 
-  // Docente, estudiante y Habitudes tienen su propia composición (misma lista, otra cabecera y otros bloques).
-  const saludoTexto = t(`greeting.${saludo}`, { nombre: usuario.nombre.split(" ")[0] });
-  const atras = ajeno ? (
-    <Link href="/inicio?vista=equipo" className={variantesBoton({ variant: "secondary" })}>
-      {t("team.back")}
-    </Link>
-  ) : undefined;
-  const propsRol = { usuario, lista, locale, mensajes, saludo: saludoTexto, soloLectura: Boolean(ajeno), atras };
-  if (rol === "docente") return <InicioDocente {...propsRol} />;
-  if (rol === "estudiante") return <InicioEstudiante {...propsRol} />;
-  if (rol === "habitudes" || rol === "dir_habitudes") return <InicioHabitudes {...propsRol} />;
-
   const primario = ajeno ? null : botonPrimarioDe(rol);
   const accesos = ACCESOS_RAPIDOS[rol];
   const aVista = (v: Vista) => `/inicio?${new URLSearchParams({ ...(v === "mias" ? {} : { vista: v }), ...(ajeno ? { persona: ajeno.id } : {}) })}`.replace(/\?$/, "");
 
   return (
     <PageContainer className="max-w-[1100px] space-y-6">
-      <PageHeader
-        title={t(`greeting.${saludo}`, { nombre: usuario.nombre.split(" ")[0] })}
-        subtitle={ajeno ? t("team.viewing", { nombre: ajeno.nombre }) : resumen}
-        primaryAction={
-          primario && (
-            <NextIntlClientProvider messages={mensajes}>
-              {primario.tipo === "menu" ? (
-                <BotonCrear etiqueta={primario.etiqueta} opciones={primario.opciones.map(({ clave, href }) => ({ clave, href }))} />
-              ) : (
-                <Link href={primario.href} className={variantesBoton({ variant: "default" })}>
-                  {t(`primary.${primario.etiqueta}`)}
-                </Link>
-              )}
-            </NextIntlClientProvider>
-          )
-        }
-        secondaryActions={
-          ajeno ? (
-            <Link href="/inicio?vista=equipo" className={variantesBoton({ variant: "secondary" })}>
-              {t("team.back")}
-            </Link>
-          ) : undefined
+      <BannerSaludo
+        locale={locale}
+        titulo={saludoTexto}
+        resumen={ajeno ? t("team.viewing", { nombre: ajeno.nombre }) : resumen}
+        acciones={
+          ajeno
+            ? atras
+            : primario && (
+                <NextIntlClientProvider messages={mensajes}>
+                  {primario.tipo === "menu" ? (
+                    <BotonCrear etiqueta={primario.etiqueta} opciones={primario.opciones.map(({ clave, href }) => ({ clave, href }))} />
+                  ) : (
+                    <Link href={primario.href} className={variantesBoton({ variant: "default" })}>
+                      {t(`primary.${primario.etiqueta}`)}
+                    </Link>
+                  )}
+                </NextIntlClientProvider>
+              )
         }
       />
 

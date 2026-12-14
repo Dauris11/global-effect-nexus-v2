@@ -144,3 +144,10 @@ export function claveMes(valor?: string | Date): string {
 
   return fecha ? format(fecha, "yyyy-MM") : "";
 }
+
+/** Franja del día en RD para el saludo: el servidor corre en UTC y a las 8 a.m. de La Vega ya son las 12. */
+export function franjaDelDia(instante: Date = new Date()): "morning" | "afternoon" | "evening" {
+  const hora = Number(new Intl.DateTimeFormat("es-DO", { hour: "numeric", hourCycle: "h23", timeZone: "America/Santo_Domingo" }).format(instante));
+
+  return hora < 12 ? "morning" : hora < 19 ? "afternoon" : "evening";
+}

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { ActionTile } from "@/components/app/action-tile";
 import { EmptyState } from "@/components/app/empty-state";
+import { BannerSaludo } from "@/components/inicio/banner-saludo";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -65,6 +66,11 @@ export default function PaginaUiKit() {
             <StatusBadge status="valor_inexistente" />
           </div>
         </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-section">BannerSaludo (Inicio)</h2>
+        <BannerSaludo locale="es" titulo="Buenos días, Dauris" resumen="Tienes 2 vencidas y 3 para hoy." acciones={<Button><Plus className="size-4" />Nueva solicitud</Button>} />
       </section>
 
       <section className="space-y-3">

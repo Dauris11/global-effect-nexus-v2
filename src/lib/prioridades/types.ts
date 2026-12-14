@@ -142,3 +142,20 @@ export interface ListaPrioridades {
   esperando: PrioridadItem[];
   total: number;
 }
+
+/**
+ * «Para mí» es solo lo mío: lo vencido de otras personas que dirección ve escalado va en «Equipo»
+ * (antes el owner veía en Inicio 28 tareas ajenas y Mis tareas decía 1).
+ */
+export function soloLoMio(lista: ListaPrioridades): ListaPrioridades {
+  const mias = (items: PrioridadItem[]) => items.filter((i) => !i.escalado);
+  const grupos = {
+    vencido: mias(lista.grupos.vencido),
+    hoy: mias(lista.grupos.hoy),
+    semana: mias(lista.grupos.semana),
+    adelante: mias(lista.grupos.adelante),
+  };
+  const esperando = mias(lista.esperando);
+
+  return { ...lista, grupos, esperando, total: Object.values(grupos).reduce((n, g) => n + g.length, 0) + esperando.length };
+}

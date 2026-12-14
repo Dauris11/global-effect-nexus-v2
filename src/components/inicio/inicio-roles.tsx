@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
 import { PageContainer } from "@/components/app/page-container";
-import { PageHeader } from "@/components/app/page-header";
+import { BannerSaludo } from "@/components/inicio/banner-saludo";
 import { StatusBadge } from "@/components/app/status-badge";
 import { TarjetaClase } from "@/components/estudiante/clases/tarjeta-clase";
 import { LateralInicio } from "@/components/inicio/lateral";
@@ -26,7 +26,8 @@ import type { UsuarioSesion } from "@/lib/auth";
 
 type Props = {
   usuario: UsuarioSesion;
-  lista: ListaPrioridades;
+  /** Promesa: el motor de prioridades corre a la vez que las consultas propias de cada inicio. */
+  lista: Promise<ListaPrioridades>;
   locale: string;
   mensajes: AbstractIntlMessages;
   saludo: string;
@@ -37,8 +38,9 @@ type Props = {
 const todos = (lista: ListaPrioridades) => [...Object.values(lista.grupos).flat()];
 
 /** Docente: lo que espera nota (por tarea), las clases de hoy y, a un lado, agenda y accesos. */
-export async function InicioDocente({ usuario, lista, locale, mensajes, saludo, soloLectura, atras }: Props) {
-  const [t, clases, agenda] = await Promise.all([
+export async function InicioDocente({ usuario, lista: listaP, locale, mensajes, saludo, soloLectura, atras }: Props) {
+  const [lista, t, clases, agenda] = await Promise.all([
+    listaP,
     getTranslations({ locale, namespace: "priorities" }),
     clasesDelDocenteHoy(usuario.id),
     agendaDeHoy(usuario),
@@ -50,7 +52,7 @@ export async function InicioDocente({ usuario, lista, locale, mensajes, saludo, 
 
   return (
     <PageContainer className="max-w-[1100px] space-y-6">
-      <PageHeader title={saludo} subtitle={n > 0 ? t("teacher.summary", { n, m }) : t("teacher.upToDate")} secondaryActions={atras} />
+      <BannerSaludo locale={locale} titulo={saludo} resumen={n > 0 ? t("teacher.summary", { n, m }) : t("teacher.upToDate")} acciones={atras} />
 
       {sinClases && lista.total === 0 ? (
         <EmptyState
@@ -118,17 +120,19 @@ export async function InicioDocente({ usuario, lista, locale, mensajes, saludo, 
 const DIA_SEMANA: Record<string, Intl.DateTimeFormatOptions> = { es: { weekday: "long" }, en: { weekday: "long" } };
 
 /** Estudiante: lo que tiene que hacer, sus clases con avance, su beca del mes y la agenda. */
-export async function InicioEstudiante({ usuario, lista, locale, mensajes, saludo, soloLectura, atras }: Props) {
+export async function InicioEstudiante({ usuario, lista: listaP, locale, mensajes, saludo, soloLectura, atras }: Props) {
   const idioma = locale === "en" ? "en" : "es";
-  const estudiante = await estudianteDeUsuario(usuario.id);
-  const [t, tBeca, clases, tareas, ventana, beca, agenda] = await Promise.all([
+  // Lo que no necesita el id del estudiante arranca ya; lo que sí, en cuanto se conoce.
+  const estudianteP = estudianteDeUsuario(usuario.id);
+  const [lista, t, tBeca, ventana, agenda, [clases, tareas, beca]] = await Promise.all([
+    listaP,
     getTranslations({ locale, namespace: "priorities" }),
     getTranslations({ locale, namespace: "studentClasses" }),
-    clasesDelEstudiante(estudiante.id),
-    tareasDelEstudiante(estudiante.id, idioma),
     ventanaVigente(),
-    becaDelMes(usuario.id, estudiante.id),
     agendaDeHoy(usuario),
+    estudianteP.then((estudiante) =>
+      Promise.all([clasesDelEstudiante(estudiante.id), tareasDelEstudiante(estudiante.id, idioma), becaDelMes(usuario.id, estudiante.id)]),
+    ),
   ]);
 
   const enSemana = todos(lista).filter((i) => i.tipo === "tarea_por_entregar").length;
@@ -143,7 +147,7 @@ export async function InicioEstudiante({ usuario, lista, locale, mensajes, salud
 
   return (
     <PageContainer className="max-w-[1100px] space-y-6">
-      <PageHeader title={saludo} subtitle={resumen} secondaryActions={atras} />
+      <BannerSaludo locale={locale} titulo={saludo} resumen={resumen} acciones={atras} />
 
       {abierta && ventana && (
         <Link
@@ -215,8 +219,9 @@ export async function InicioEstudiante({ usuario, lista, locale, mensajes, salud
 }
 
 /** Habitudes (facilitador y dirección): visitas y evidencias, accesos a Recursos y Postular y una línea de impacto. */
-export async function InicioHabitudes({ usuario, lista, locale, mensajes, saludo, soloLectura, atras }: Props) {
-  const [t, agenda, impacto] = await Promise.all([
+export async function InicioHabitudes({ usuario, lista: listaP, locale, mensajes, saludo, soloLectura, atras }: Props) {
+  const [lista, t, agenda, impacto] = await Promise.all([
+    listaP,
     getTranslations({ locale, namespace: "priorities" }),
     agendaDeHoy(usuario),
     impactoDelAnio(),
@@ -236,11 +241,7 @@ export async function InicioHabitudes({ usuario, lista, locale, mensajes, saludo
 
   return (
     <PageContainer className="max-w-[1100px] space-y-6">
-      <PageHeader
-        title={saludo}
-        subtitle={subtituloHabitudes}
-        secondaryActions={atras}
-      />
+<BannerSaludo locale={locale} titulo={saludo} resumen={subtituloHabitudes} acciones={atras} />
       <p className="text-meta">{t("habitudes.impact", { n: impacto.estudiantes.toLocaleString(locale === "en" ? "en-US" : "es-DO"), l: impacto.liceos })}</p>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
