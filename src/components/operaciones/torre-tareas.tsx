@@ -53,7 +53,7 @@ const ICONO_FILTRO: Record<FiltroTorre, LucideIcon> = {
 };
 
 const SELECT_FILA =
-  "h-11 rounded-control border border-linea-fuerte bg-card px-2 text-sm text-tinta outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "h-11 rounded-campo border border-linea-fuerte bg-card px-2 text-sm text-tinta outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * Lista de tareas de la torre. Cada fila se mueve sola (estado y avance) sin

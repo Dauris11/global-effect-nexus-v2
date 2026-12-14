@@ -163,7 +163,7 @@ export function FilaCuenta({
                   onChange={(evento) => evento.currentTarget.form?.requestSubmit()}
                   disabled={cambiando}
                   aria-label={t("changeRole")}
-                  className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-md border bg-card px-2.5 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                  className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-campo border bg-card px-2.5 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
                 >
                   {roles.map((rol) => (
                     <option key={rol} value={rol}>
@@ -564,7 +564,7 @@ export function FormularioEdicionCuenta({
               name={esYo || !rolEditable ? undefined : "rol"}
               defaultValue={persona.rol}
               disabled={esYo || !rolEditable}
-              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none disabled:opacity-60 focus-visible:ring-[3px]"
+              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-campo border bg-card px-3 text-sm shadow-xs outline-none disabled:opacity-60 focus-visible:ring-[3px]"
             >
               {!(roles as readonly string[]).includes(persona.rol) && (
                 <option value={persona.rol}>{tRoles(persona.rol as Rol)}</option>
@@ -584,7 +584,7 @@ export function FormularioEdicionCuenta({
               name="idioma"
               defaultValue={persona.idioma}
               disabled={bloqueoIdentidad}
-              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none disabled:opacity-60 focus-visible:ring-[3px]"
+              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-campo border bg-card px-3 text-sm shadow-xs outline-none disabled:opacity-60 focus-visible:ring-[3px]"
             >
               <option value="es">{t("langEs")}</option>
               <option value="en">{t("langEn")}</option>
@@ -722,7 +722,7 @@ export function FormularioAlta({
                 id="cuenta-rol"
                 name="rol"
                 required
-                className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-campo border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
               >
                 {roles.map((rol) => (
                   <option key={rol} value={rol}>
@@ -739,7 +739,7 @@ export function FormularioAlta({
               id="cuenta-idioma"
               name="idioma"
               defaultValue="es"
-              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-campo border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
             >
               <option value="es">{t("langEs")}</option>
               <option value="en">{t("langEn")}</option>
@@ -899,7 +899,7 @@ export function FiltroRolPersonal({
         const qs = params.toString();
         router.replace(qs ? `/configuracion/usuarios?${qs}` : "/configuracion/usuarios");
       }}
-      className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-md border bg-card px-2.5 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+      className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-campo border bg-card px-2.5 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
     >
       <option value="todos">{t("allRoles")}</option>
       {roles.map((rol) => (

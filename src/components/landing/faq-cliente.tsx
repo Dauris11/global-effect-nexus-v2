@@ -73,7 +73,7 @@ export function FiltroFaq({
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           placeholder={placeholder}
-          className="h-11 w-full rounded-control border border-input bg-card pr-3 pl-10 text-sm text-tinta outline-none transition-shadow duration-[160ms] placeholder:text-tinta-3 focus-visible:border-marca-500 focus-visible:ring-3 focus-visible:ring-marca-500/25"
+          className="h-11 w-full rounded-campo border border-input bg-card pr-3 pl-10 text-sm text-tinta outline-none transition-shadow duration-[160ms] placeholder:text-tinta-3 focus-visible:border-marca-500 focus-visible:ring-3 focus-visible:ring-marca-500/25"
         />
       </label>
 

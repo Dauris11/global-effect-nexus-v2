@@ -392,7 +392,7 @@ export function EscanearQrActivo() {
               value={codigoManual}
               onChange={(e) => setCodigoManual(e.target.value)}
               placeholder={t("manualPlaceholder")}
-              className="w-full rounded-xl border border-linea bg-background py-2 pr-3 pl-9 text-xs font-mono uppercase outline-none focus:border-marca-500"
+              className="w-full rounded-campo border border-linea bg-background py-2 pr-3 pl-9 text-xs font-mono uppercase outline-none focus:border-marca-500"
             />
           </div>
           <Button type="submit" size="sm" disabled={buscandoActivo}>

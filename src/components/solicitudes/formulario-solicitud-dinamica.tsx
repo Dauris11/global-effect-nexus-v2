@@ -45,7 +45,7 @@ export type CatalogosSolicitud = {
 };
 
 const SELECT =
-  "border-linea-fuerte focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-control border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] text-tinta";
+  "border-linea-fuerte focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-campo border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] text-tinta";
 
 /**
  * Formulario dinámico de creación y edición de solicitudes (Etapa 1):
@@ -354,7 +354,7 @@ export function FormularioSolicitudDinamica({
               name="cotizacion"
               type="file"
               accept=".pdf,.png,.jpg,.jpeg"
-              className="h-9 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-2.5 file:py-1 file:text-xs file:font-medium"
+              className="h-9 text-xs file:mr-3 file:rounded-full file:border-0 file:bg-muted file:px-2.5 file:py-1 file:text-xs file:font-medium"
             />
             {solicitud?.cotizacion && (
               <p className="texto-meta">
@@ -612,7 +612,7 @@ export function FormularioSolicitudDinamica({
               name="cotizacion"
               type="file"
               accept=".pdf,.png,.jpg,.jpeg"
-              className="h-9 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-2.5 file:py-1 file:text-xs file:font-medium"
+              className="h-9 text-xs file:mr-3 file:rounded-full file:border-0 file:bg-muted file:px-2.5 file:py-1 file:text-xs file:font-medium"
             />
             {solicitud?.cotizacion && (
               <p className="texto-meta">

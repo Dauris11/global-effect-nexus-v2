@@ -53,7 +53,7 @@ import {
 import type { MaterialFila } from "@/server/academias/consultas";
 
 const SELECT =
-  "border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]";
+  "border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-campo border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]";
 
 const ICONO = {
   documento: FileText,

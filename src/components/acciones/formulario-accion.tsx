@@ -20,7 +20,7 @@ import { opcionesDeAccion, type OpcionAccion, type VistaRapida } from "@/server/
 type Resultado = { estado: string };
 type Accion = (previo: Resultado, datos: FormData) => Promise<Resultado>;
 
-const SELECT = "flex h-9 w-full rounded-control border border-linea-fuerte bg-background px-3 text-sm text-tinta outline-none focus-visible:border-marca-500 focus-visible:ring-[3px] focus-visible:ring-marca-100";
+const SELECT = "flex h-9 w-full rounded-campo border border-linea-fuerte bg-background px-3 text-sm text-tinta outline-none focus-visible:border-marca-500 focus-visible:ring-[3px] focus-visible:ring-marca-100";
 
 /** Qué server action llama cada acción del registro (todas existían; el panel solo arma el FormData). */
 function serverActionDe(id: AccionEntidad["id"]): Accion {

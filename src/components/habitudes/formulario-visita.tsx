@@ -152,7 +152,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
           id="liceo"
           value={liceoId}
           onChange={(e) => setLiceoId(e.target.value)}
-          className="h-11 w-full rounded-control border border-linea-fuerte bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          className="h-11 w-full rounded-campo border border-linea-fuerte bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
         >
           {liceos.map((l) => (
             <option key={l.id} value={l.id}>
@@ -253,7 +253,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
           </div>
           <div className="space-y-2">
             <Label htmlFor="tanda">{t("shift")}</Label>
-            <select id="tanda" name="tanda" defaultValue="matutina" className="h-11 w-full rounded-control border border-linea-fuerte bg-card px-3 text-base sm:text-sm">
+            <select id="tanda" name="tanda" defaultValue="matutina" className="h-11 w-full rounded-campo border border-linea-fuerte bg-card px-3 text-base sm:text-sm">
               <option value="matutina">{t("shifts.matutina")}</option>
               <option value="vespertina">{t("shifts.vespertina")}</option>
               <option value="jornada_extendida">{t("shifts.jornada_extendida")}</option>

@@ -559,6 +559,10 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] .logo-oscuro {
   --radius-control: 12px;
   --radius-card: 16px;
   --radius-hoja: 24px;
+  /* Campos (dic 2026): el campo de una línea es píldora, como el botón, para que un formulario
+     no mezcle dos formas. El área de texto crece en alto y una píldora se deformaría: 20 px. */
+  --radius-campo: 9999px;
+  --radius-area: 20px;
 
   /*
    * Movimiento. Tres curvas y nada más, para que todo el portal se mueva con

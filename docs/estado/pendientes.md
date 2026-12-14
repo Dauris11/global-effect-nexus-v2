@@ -11,6 +11,11 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 (historial) o en su plan. Los temas grandes tienen plan propio en
 [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md).
 
+**Cerrado el 14 dic 2026**
+
+- [x] Botones y campos con la misma forma: los campos de una línea pasan a píldora (`rounded-campo`, como el botón) y el área de texto a `rounded-area` (20 px). Aplicado en los primitivos (`Input`, `Select`, `CampoFecha`, `ComboboxBuscador`, `SelectBuscable`, `Textarea`) y en ~85 campos nativos sueltos que usaban 12 px o `rounded-md`; el botón de archivo (`file:`) también en píldora. Normas al día (`CLAUDE.md`, `AGENTS.md`, `design-system.md`, `09-sistema-visual.md`).
+- [ ] Queda abierto: muchos `<select>`/`<input>` nativos repiten su propia cadena de clases (alto 36–48 px, `bg-card` en vez de `bg-campo`, foco distinto). Pasarlos a los primitivos o a una constante compartida para que también igualen alto, relleno y foco. `e2e/ux-guard.spec.ts` aún espera inputs de 36 px (la norma dice 40).
+
 **Cerrado el 13 dic 2026 (tarde)**
 
 - [x] UASD con su reglamento (Res. 2003-084, migración `0202`): semestres, índice de 0 a 100 (el motor reconoce notas numéricas; 30 o menos = retirada), normal ≥ 70 y prueba < 60, tope de 20 créditos, resumen para Elly y 15 carreras del Centro La Vega.

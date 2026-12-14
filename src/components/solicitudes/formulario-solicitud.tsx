@@ -34,7 +34,7 @@ import type { EstudianteOpcion } from "@/server/solicitudes/consultas";
 
 /** Clase del desplegable nativo, la misma del resto del proyecto. */
 const SELECT =
-  "border-linea-fuerte focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-control border bg-card px-3 text-base shadow-xs outline-none focus-visible:ring-[3px] sm:text-sm text-tinta";
+  "border-linea-fuerte focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-campo border bg-card px-3 text-base shadow-xs outline-none focus-visible:ring-[3px] sm:text-sm text-tinta";
 
 /** Estados de expediente que todavía están en el embudo. */
 const EMBUDO = ["reclutado", "postulado", "academia_liderazgo"];

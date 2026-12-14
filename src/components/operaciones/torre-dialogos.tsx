@@ -36,7 +36,7 @@ import {
 import { ALERTA_RIESGO } from "@/lib/paleta";
 
 export const CLASE_SELECT =
-  "h-11 w-full rounded-control border border-linea-fuerte bg-card px-3 text-sm text-tinta outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "h-11 w-full rounded-campo border border-linea-fuerte bg-card px-3 text-sm text-tinta outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 type ClaveError =
   | "error"

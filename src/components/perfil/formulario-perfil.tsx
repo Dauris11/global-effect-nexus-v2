@@ -220,7 +220,7 @@ export function FormularioPerfil({
             name="foto"
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            className="cursor-pointer border-linea text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-marca-500/10 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-marca-600 hover:file:bg-marca-500/20"
+            className="cursor-pointer border-linea text-xs file:mr-3 file:rounded-full file:border-0 file:bg-marca-500/10 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-marca-600 hover:file:bg-marca-500/20"
             onChange={manejarSeleccionFoto}
           />
         </div>
@@ -244,7 +244,7 @@ export function FormularioPerfil({
             required
             maxLength={120}
             aria-invalid={estado.estado === "nombre_vacio" || undefined}
-            className="h-10 rounded-xl border-linea focus-visible:ring-marca-500/30"
+            className="h-10 rounded-campo border-linea focus-visible:ring-marca-500/30"
           />
         </div>
 
@@ -262,7 +262,7 @@ export function FormularioPerfil({
               name="idioma"
               value={idiomaValor}
               onChange={(e) => setIdiomaValor(e.target.value)}
-              className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-linea bg-card px-3 pr-8 text-sm shadow-xs outline-none transition-all focus-visible:border-marca-500 focus-visible:ring-[3px] focus-visible:ring-marca-500/20"
+              className="h-10 w-full cursor-pointer appearance-none rounded-campo border border-linea bg-card px-3 pr-8 text-sm shadow-xs outline-none transition-all focus-visible:border-marca-500 focus-visible:ring-[3px] focus-visible:ring-marca-500/20"
             >
               <option value="es">🇪🇸 {t("language.es")}</option>
               <option value="en">🇺🇸 {t("language.en")}</option>
@@ -297,7 +297,7 @@ export function FormularioPerfil({
           maxLength={MAXIMO_DESCRIPCION}
           rows={3}
           aria-invalid={estado.estado === "descripcion_larga" || undefined}
-          className="resize-none rounded-xl border-linea text-sm focus-visible:ring-marca-500/30"
+          className="resize-none rounded-area border-linea text-sm focus-visible:ring-marca-500/30"
         />
 
         {/* Barra de progreso de caracteres */}

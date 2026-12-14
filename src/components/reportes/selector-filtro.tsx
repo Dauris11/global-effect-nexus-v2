@@ -38,7 +38,7 @@ export function SelectorFiltro({
           const consulta = nuevos.toString();
           router.replace(consulta ? `${ruta}?${consulta}` : ruta, { scroll: false });
         }}
-        className="h-9 max-w-64 rounded-control border border-linea-fuerte bg-background px-3 text-sm text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="h-9 max-w-64 rounded-campo border border-linea-fuerte bg-background px-3 text-sm text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {todos !== undefined && <option value="">{todos}</option>}
         {opciones.map((o) => (

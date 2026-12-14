@@ -164,7 +164,7 @@ export function FormularioActivo({
                   <select
                     value={categoria}
                     onChange={(e) => setCategoria(e.target.value as CategoriaActivo)}
-                    className="mt-1 w-full rounded-xl border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
+                    className="mt-1 w-full rounded-campo border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
                   >
                     {CATEGORIAS_ACTIVO.map((cat) => (
                       <option key={cat} value={cat}>
@@ -182,7 +182,7 @@ export function FormularioActivo({
                   <select
                     value={estado}
                     onChange={(e) => setEstado(e.target.value as EstadoActivo)}
-                    className="mt-1 w-full rounded-xl border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
+                    className="mt-1 w-full rounded-campo border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
                   >
                     {ESTADOS_ACTIVO.map((est) => (
                       <option key={est} value={est}>
@@ -217,7 +217,7 @@ export function FormularioActivo({
                   <select
                     value={responsableId}
                     onChange={(e) => setResponsableId(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
+                    className="mt-1 w-full rounded-campo border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
                   >
                     <option value="">{t("sinCustodio")}</option>
                     {usuarios.map((u) => (
@@ -250,7 +250,7 @@ export function FormularioActivo({
                     value={numeroSerie}
                     onChange={(e) => setNumeroSerie(e.target.value)}
                     placeholder={t("seriePlaceholder")}
-                    className="mt-1 w-full rounded-xl border border-linea bg-background px-3 py-2 text-xs font-mono outline-none focus:border-marca-500"
+                    className="mt-1 w-full rounded-campo border border-linea bg-background px-3 py-2 text-xs font-mono outline-none focus:border-marca-500"
                   />
                 </div>
 
@@ -262,7 +262,7 @@ export function FormularioActivo({
                     value={marcaModelo}
                     onChange={(e) => setMarcaModelo(e.target.value)}
                     placeholder={t("marcaPlaceholder")}
-                    className="mt-1 w-full rounded-xl border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
+                    className="mt-1 w-full rounded-campo border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
                   />
                 </div>
               </div>
@@ -278,7 +278,7 @@ export function FormularioActivo({
                     value={fotoUrl}
                     onChange={(e) => setFotoUrl(e.target.value)}
                     placeholder={t("fotoPlaceholder")}
-                    className="mt-1 w-full rounded-xl border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
+                    className="mt-1 w-full rounded-campo border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
                   />
                 </div>
 

@@ -39,7 +39,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       className={cn(
         // 16px en móvil, por el zoom de Safari en iOS. Ver `input.tsx`.
-        "group/select border-linea-fuerte flex h-10 pointer-coarse:h-11 w-full items-center justify-between gap-2 rounded-[12px] border bg-campo hover:bg-campo-hover px-4 py-2 text-base text-tinta transition-[color,box-shadow,border-color] duration-(--duracion-rapida) ease-salida outline-none sm:text-[15px]",
+        "group/select border-linea-fuerte flex h-10 pointer-coarse:h-11 w-full items-center justify-between gap-2 rounded-campo border bg-campo hover:bg-campo-hover px-4 py-2 text-base text-tinta transition-[color,box-shadow,border-color] duration-(--duracion-rapida) ease-salida outline-none sm:text-[15px]",
         "data-[placeholder]:text-tinta-3",
         "focus-visible:border-marca-500 focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-marca-100",
         "disabled:cursor-not-allowed disabled:opacity-50",

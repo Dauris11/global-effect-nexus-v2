@@ -59,7 +59,7 @@ interface VistaHoyProps {
 }
 
 const SELECT_CLASS =
-  "border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-md border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]";
+  "border-input focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-campo border bg-card px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px]";
 
 export function VistaHoy({
   tareasIniciales,

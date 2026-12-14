@@ -59,7 +59,7 @@ import type {
 
 /** Clase del desplegable nativo, repetida tal cual en el resto del proyecto. */
 const SELECT =
-  "border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border bg-card px-2 text-base shadow-xs outline-none focus-visible:ring-[3px] sm:text-sm";
+  "border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-campo border bg-card px-2 text-base shadow-xs outline-none focus-visible:ring-[3px] sm:text-sm";
 
 /**
  * El catálogo de materias universitarias: qué se ofrece, en qué período y quién
@@ -456,7 +456,7 @@ function FilaMateria({
               value={docenteActual}
               disabled={guardando}
               onChange={(e) => cambiarDocente(e.target.value)}
-              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-8 max-w-44 rounded-md border bg-card px-2 text-xs shadow-xs outline-none focus-visible:ring-[3px]"
+              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-8 max-w-44 rounded-campo border bg-card px-2 text-xs shadow-xs outline-none focus-visible:ring-[3px]"
             >
               <option value="">{t("subjects.unassignedTeacher")}</option>
               {docentes.map((d) => (

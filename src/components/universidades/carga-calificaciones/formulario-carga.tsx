@@ -14,7 +14,7 @@ import { ALERTA_RIESGO } from "@/lib/paleta";
 import { crearCargaCalificaciones, type EstadoCarga } from "@/server/universidades/carga-acciones";
 
 const CLASE_SELECT =
-  "h-11 w-full rounded-control border border-linea-fuerte bg-background px-3 text-base text-tinta outline-none focus-visible:border-tinta focus-visible:ring-1 focus-visible:ring-tinta sm:text-[15px]";
+  "h-11 w-full rounded-campo border border-linea-fuerte bg-background px-3 text-base text-tinta outline-none focus-visible:border-tinta focus-visible:ring-1 focus-visible:ring-tinta sm:text-[15px]";
 
 type Universidad = { id: string; siglas: string; nombre: string; regimen: string };
 
@@ -100,7 +100,7 @@ export function FormularioCarga({
             <div className="space-y-1.5">
               <Label htmlFor="carga-archivo">{t("form.file")}</Label>
               <input id="carga-archivo" name="archivo" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required
-                className="block w-full text-sm file:mr-3 file:rounded-control file:border file:border-linea-fuerte file:bg-background file:px-3 file:py-2 file:text-sm file:font-medium" />
+                className="block w-full text-sm file:mr-3 file:rounded-full file:border file:border-linea-fuerte file:bg-background file:px-3 file:py-2 file:text-sm file:font-medium" />
             </div>
           ) : (
             <div className="space-y-1.5">

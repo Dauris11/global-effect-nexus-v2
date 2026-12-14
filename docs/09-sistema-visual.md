@@ -101,7 +101,9 @@ Los títulos son `font-semibold`, no `bold` ni `extrabold`.
 
 | Utilidad | Valor | Para |
 |---|---|---|
-| `rounded-control` | 12 px | Botón, input, select, fila destacada |
+| `rounded-campo` | píldora | Input, select, campo de fecha, buscador (como el botón, `rounded-full`) |
+| `rounded-area` | 20 px | Área de texto (crece en alto: una píldora se deformaría) |
+| `rounded-control` | 12 px | Fila destacada, menú desplegable, aviso |
 | `rounded-card` | 16 px | Tarjeta, foto de entidad, columna de Kanban |
 | `rounded-hoja` | 24 px | Diálogo, hoja inferior, tarjeta de login, hero |
 | `rounded-full` | — | Píldora, chip, avatar, insignia, icono en círculo |
@@ -154,7 +156,7 @@ escribe; si hace falta, es un aviso (§5), no un subtítulo.
 | Primitivo | Regla |
 |---|---|
 | Botón | `default` = color plano `marca-500` (hover `marca-600`), sin degradado, texto blanco, semibold, `h-11`, `rounded-control`, `active:scale-[.97]`. `secondary` = blanco, borde `linea-fuerte`, texto tinta. `destructive` es **tinta**, no rojo. Prop `cargando`. |
-| Input / select / textarea | `h-12`, `rounded-control`, borde `linea-fuerte`, foco = anillo de 2 px **tinta**, placeholder `tinta-3`, etiqueta arriba en `text-sm font-medium`. |
+| Input / select / textarea | `h-10`, `rounded-campo` (textarea `rounded-area`), borde `linea-fuerte`, foco = anillo de 2 px **tinta**, placeholder `tinta-3`, etiqueta arriba en `text-sm font-medium`. |
 | Tarjeta | `rounded-card`, borde `linea`, `shadow-card`. Con `interactiva`: `hover:shadow-elevada hover:-translate-y-0.5`. |
 | Diálogo | ≥ md: centrado, `rounded-hoja`, cerrar a la **izquierda**, título centrado, pie fijo. < md: hoja inferior con asa, `max-h-[90dvh]`. |
 | Insignia | Píldora `rounded-full text-xs font-medium`: `neutra`, `marca`, `solida`. |

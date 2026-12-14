@@ -107,7 +107,7 @@ export function CampoPregunta({
                     const nuevos = Array.from({ length: partes.length - 1 }, (_, k) => (k === i ? e.target.value : (huecos[k] ?? "")));
                     onCambio({ huecos: nuevos });
                   }}
-                  className="mx-1 inline-block h-9 w-36 rounded-control border border-linea-fuerte bg-background px-2 text-base outline-none focus-visible:border-marca-500 focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mx-1 inline-block h-9 w-36 rounded-campo border border-linea-fuerte bg-background px-2 text-base outline-none focus-visible:border-marca-500 focus-visible:ring-2 focus-visible:ring-ring"
                 />
               )}
             </span>

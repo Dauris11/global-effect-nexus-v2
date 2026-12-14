@@ -68,7 +68,7 @@ export function PestanasDetalle({
         onClick={() => setSelectorAbierto(true)}
         aria-haspopup="dialog"
         aria-label={`${t("sectionsLabel")}: ${actual?.etiqueta ?? ""}`}
-        className="mb-1 flex h-11 w-full items-center gap-2 rounded-control border border-linea bg-card px-3 text-sm font-semibold text-marca-700 shadow-card outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-muted sm:hidden"
+        className="mb-1 flex h-11 w-full items-center gap-2 rounded-campo border border-linea bg-card px-3 text-sm font-semibold text-marca-700 shadow-card outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-muted sm:hidden"
       >
         <IconoActual aria-hidden className="size-4" />
         <span className="min-w-0 flex-1 truncate text-left">{actual?.etiqueta}</span>

@@ -62,7 +62,7 @@ export type EntregaConEnlace = EntregaPorRevisar & {
 type SeccionMateria = "asistencia" | "alumnos" | "tarea" | "publicaciones";
 
 const SELECTOR =
-  "border-input focus-visible:border-ring focus-visible:ring-ring/50 rounded-control h-9 w-full border bg-card px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]";
+  "border-input focus-visible:border-ring focus-visible:ring-ring/50 rounded-campo h-9 w-full border bg-card px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]";
 
 /**
  * Gestión de las materias asignadas al profesor:
@@ -770,7 +770,7 @@ function FilaInscritoMateria({ est }: { est: InscritoEnMateria }) {
                 e.target.value as "activa" | "aprobada" | "reprobada",
               )
             }
-            className="h-8 rounded-control border border-input bg-card px-2 text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="h-8 rounded-campo border border-input bg-card px-2 text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <option value="activa">{tProf("statusActive")}</option>
             <option value="aprobada">{tProf("statusApproved")}</option>

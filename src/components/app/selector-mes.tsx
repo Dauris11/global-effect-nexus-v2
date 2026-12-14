@@ -24,7 +24,7 @@ export function SelectorMes({ meses, valor, etiqueta }: { meses: readonly string
           nuevos.delete("pagina");
           router.replace(`${ruta}?${nuevos}`, { scroll: false });
         }}
-        className="h-9 rounded-control border border-linea-fuerte bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="h-9 rounded-campo border border-linea-fuerte bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {meses.map((m) => (
           <option key={m} value={m}>

@@ -24,7 +24,7 @@ import type { BecadoConPatrocinio } from "@/server/patrocinadores/consultas";
 type PatrocinadorOpcion = { id: string; nombre: string; pais: string | null; monto_mensual: number };
 
 const SELECT =
-  "text-body h-11 w-full rounded-control border border-linea-fuerte bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "text-body h-11 w-full rounded-campo border border-linea-fuerte bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * Lista densa de becados y su patrocinio. Los que no tienen patrocinador van primero

@@ -167,7 +167,7 @@ export function PasajerosChofer({
               aria-label={t("allStops")}
               value={paradaFiltro}
               onChange={(e) => setParadaFiltro(e.target.value)}
-              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-md border bg-card px-2.5 text-xs shadow-xs outline-none focus-visible:ring-[3px]"
+              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-campo border bg-card px-2.5 text-xs shadow-xs outline-none focus-visible:ring-[3px]"
             >
               <option value="todas">{t("allStops")}</option>
               {paradasUnicas.map((parada) => (

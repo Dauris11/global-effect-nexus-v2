@@ -73,7 +73,8 @@ tarjetas, avatares, etiquetas, icono del encabezado de un formulario y la barra 
 Botones, enlaces y navegación siguen en marca; los estados siguen en `status-*`. Los matices de
 Tailwind de la lista de arriba siguen prohibidos.
 
-**Estilo cálido:** botones en píldora (`rounded-full`), campos de 40 px con radio 12, relleno
+**Estilo cálido:** botones en píldora (`rounded-full`), campos de 40 px también en píldora
+(`rounded-campo`; `Textarea` en `rounded-area`, 20 px, porque crece en alto), relleno
 `bg-campo` y borde suave, foco blanco con halo de marca de 4 px; `SidePanelForm` con icono en su tono
 y título de 20 px; `PasoFormulario` como sección con borde y barra de color.
 Tarjetas de cifra (`StatCard`), accesos (`ActionTile`) y vacíos (`EmptyState`, icono en dos halos)
@@ -93,8 +94,9 @@ activos van en marca (no en negro); el lateral de `/inicio` son tarjetas con ico
 
 ## 3. Forma
 
-- Radios: `rounded-control` (12 px: botón, input), `rounded-card` (16 px:
-  tarjeta), `rounded-hoja` (24 px: diálogo, hoja, login), `rounded-full`
+- Radios: `rounded-full` (botón), `rounded-campo` (píldora: input, select, fecha,
+  buscador), `rounded-area` (20 px: área de texto), `rounded-control` (12 px: filas,
+  menús, avisos), `rounded-card` (16 px: tarjeta), `rounded-hoja` (24 px: diálogo, hoja, login), `rounded-full`
   (píldora, chip, avatar). No `rounded-md/lg/xl/2xl/3xl` en código nuevo.
 - Sombras: `shadow-card` en reposo y `shadow-elevada` en hover y popovers.
   Nunca sombras teñidas de azul.

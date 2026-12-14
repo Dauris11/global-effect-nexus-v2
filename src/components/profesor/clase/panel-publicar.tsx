@@ -112,7 +112,7 @@ export function PanelTarea({
             name="plantilla"
             value={plantillaId}
             onChange={(e) => setPlantillaId(e.target.value)}
-            className="h-9 w-full rounded-control border border-linea-fuerte bg-card px-3 text-body outline-none focus-visible:border-marca-500 focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-9 w-full rounded-campo border border-linea-fuerte bg-card px-3 text-body outline-none focus-visible:border-marca-500 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="">{t("tasks.noTemplate")}</option>
             {plantillas.map((p) => (

@@ -100,7 +100,7 @@ export function PanelRevisionComprobante({
           <select
             value={filtroEstado}
             onChange={(e) => setFiltroEstado(e.target.value)}
-            className="rounded-control border border-linea bg-card px-3 text-sm text-tinta outline-none focus:ring-2 focus:ring-ring"
+            className="rounded-campo border border-linea bg-card px-3 text-sm text-tinta outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="todos">{t("filterAll")}</option>
             <option value="recibido">{t("stats.pending")}</option>
@@ -234,7 +234,7 @@ export function PanelRevisionComprobante({
               <select
                 value={proyectoId}
                 onChange={(e) => setProyectoId(e.target.value)}
-                className="w-full rounded-control border border-linea bg-card p-2 text-sm text-tinta outline-none focus:ring-2 focus:ring-ring"
+                className="w-full rounded-campo border border-linea bg-card px-3 py-2 text-sm text-tinta outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="">{t("noProject")}</option>
                 {proyectos.map((p) => (
@@ -282,7 +282,7 @@ export function PanelRevisionComprobante({
               <textarea
                 value={observacion}
                 onChange={(e) => setObservacion(e.target.value)}
-                className="w-full rounded-control border border-linea p-3 text-sm focus:border-marca-500 focus:outline-none"
+                className="w-full rounded-area border border-linea p-3 text-sm focus:border-marca-500 focus:outline-none"
                 rows={2}
               />
             </div>

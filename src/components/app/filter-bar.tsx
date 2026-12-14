@@ -149,7 +149,7 @@ export function FilterBar({
             <select
               value={parametros.get(enLinea.param) ?? ""}
               onChange={(e) => escribir(enLinea.param, e.target.value)}
-              className="text-body h-9 max-w-56 rounded-control border border-linea-fuerte bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="text-body h-9 max-w-56 rounded-campo border border-linea-fuerte bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="">{enLinea.todos}</option>
               {enLinea.opciones.map((o) => (
@@ -165,7 +165,7 @@ export function FilterBar({
               type="button"
               aria-expanded={abierto}
               onClick={() => setAbierto((v) => !v)}
-              className="text-label inline-flex h-9 items-center gap-2 rounded-control border border-linea-fuerte bg-background px-3 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="text-label inline-flex h-9 items-center gap-2 rounded-full border border-linea-fuerte bg-background px-3 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <SlidersHorizontal aria-hidden className="size-4" />
               {t("filterBar.moreFilters")}
@@ -179,7 +179,7 @@ export function FilterBar({
                     <select
                       value={parametros.get(x.param) ?? ""}
                       onChange={(e) => escribir(x.param, e.target.value)}
-                      className="text-body h-9 w-full rounded-control border border-linea-fuerte bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="text-body h-9 w-full rounded-campo border border-linea-fuerte bg-background px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <option value="">{x.todos}</option>
                       {x.opciones.map((o) => (

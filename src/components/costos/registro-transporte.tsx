@@ -17,7 +17,7 @@ import { anularTransporte, registrarTransporte, type EstadoCosto } from "@/serve
 import type { PeriodoCosto, TransporteRegistrado } from "@/server/costos/consultas";
 
 const SELECTOR =
-  "border-linea-fuerte rounded-control h-12 w-full border bg-background px-3 text-base text-tinta outline-none focus-visible:border-tinta focus-visible:ring-1 focus-visible:ring-tinta sm:text-[15px]";
+  "border-linea-fuerte rounded-campo h-12 w-full border bg-background px-3 text-base text-tinta outline-none focus-visible:border-tinta focus-visible:ring-1 focus-visible:ring-tinta sm:text-[15px]";
 
 const dop = (n: number) => formatearMonto(n, "DOP");
 

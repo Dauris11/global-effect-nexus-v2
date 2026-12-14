@@ -14,7 +14,7 @@ import { ALERTA_RIESGO } from "@/lib/paleta";
 import { cambiarSituacionExpediente, type EstadoSituacion } from "@/server/expedientes/acciones";
 
 const CLASE_SELECT =
-  "h-11 w-full rounded-control border border-linea-fuerte bg-background px-3 text-base text-tinta outline-none focus-visible:border-tinta focus-visible:ring-1 focus-visible:ring-tinta sm:text-[15px]";
+  "h-11 w-full rounded-campo border border-linea-fuerte bg-background px-3 text-base text-tinta outline-none focus-visible:border-tinta focus-visible:ring-1 focus-visible:ring-tinta sm:text-[15px]";
 
 /** Cambiar la situación de un estudiante: a cuál pasa, por qué y desde cuándo. */
 export function CambiarSituacion({ estudianteId, estadoActual }: { estudianteId: string; estadoActual: string; tieneCuenta: boolean }) {

@@ -58,7 +58,7 @@ export async function generateMetadata({
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ORIGENES = ["sistema", "contabilidad", "asistente", "inventario"] as const;
 const SELECT =
-  "border-linea-fuerte bg-background h-11 w-full rounded-control border px-3 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "border-linea-fuerte bg-background h-11 w-full rounded-campo border px-3 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * Actividad del equipo: quién hizo qué y a qué hora. Solo `owner`.

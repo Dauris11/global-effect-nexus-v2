@@ -460,7 +460,7 @@ export function MapaLaVegaCliente({
             id="mapa-municipio"
             value={municipio}
             onChange={(e) => irAMunicipio(e.target.value)}
-            className="h-11 w-full rounded-control border border-linea-fuerte bg-background px-3 text-sm text-tinta outline-none focus-visible:ring-2 focus-visible:ring-marca-500 sm:w-auto"
+            className="h-11 w-full rounded-campo border border-linea-fuerte bg-background px-3 text-sm text-tinta outline-none focus-visible:ring-2 focus-visible:ring-marca-500 sm:w-auto"
           >
             <option value="">{t("todaLaProvincia")}</option>
             {MUNICIPIOS_LA_VEGA.map((m) => (

@@ -18,7 +18,7 @@ import {
 } from "@/server/academico/inscripciones";
 
 const SELECT =
-  "h-9 w-full rounded-control border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "h-9 w-full rounded-campo border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
 /**
  * Las inscripciones de una materia universitaria, administradas por la Fundación: quién está, inscribir a un

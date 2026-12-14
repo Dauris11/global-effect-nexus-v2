@@ -80,7 +80,7 @@ export function UbicarLiceo({
             setPunto(null);
             setResultado(null);
           }}
-          className="h-11 w-full rounded-control border border-linea-fuerte bg-background px-3 text-sm text-tinta outline-none focus-visible:ring-2 focus-visible:ring-marca-500"
+          className="h-11 w-full rounded-campo border border-linea-fuerte bg-background px-3 text-sm text-tinta outline-none focus-visible:ring-2 focus-visible:ring-marca-500"
         >
           {ordenados.map((l) => (
             <option key={l.id} value={l.id}>

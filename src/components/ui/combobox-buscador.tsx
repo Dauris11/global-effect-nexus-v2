@@ -140,7 +140,7 @@ export function ComboboxBuscador<T>({
           onClick={() => setAbierto(true)}
           onKeyDown={alTeclear}
           onBlur={() => setAbierto(false)}
-          className="border-linea-fuerte placeholder:text-tinta-3 flex h-11 w-full rounded-[12px] border bg-campo pr-4 pl-10 text-base text-tinta outline-none hover:bg-campo-hover focus-visible:border-marca-500 focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-marca-100 sm:text-[15px]"
+          className="border-linea-fuerte placeholder:text-tinta-3 flex h-11 w-full rounded-campo border bg-campo pr-4 pl-10 text-base text-tinta outline-none hover:bg-campo-hover focus-visible:border-marca-500 focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-marca-100 sm:text-[15px]"
         />
       </div>
 

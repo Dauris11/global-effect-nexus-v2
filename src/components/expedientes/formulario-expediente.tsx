@@ -967,7 +967,7 @@ function Selector({
         name={nombre}
         defaultValue={predeterminado ?? ""}
         disabled={disabled}
-        className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-60"
+        className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-campo border bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {vacio && <option value="">{vacio}</option>}
         {opciones.map((opcion) => (
