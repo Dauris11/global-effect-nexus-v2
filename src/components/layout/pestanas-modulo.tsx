@@ -86,7 +86,7 @@ export function PestanasModulo() {
                 className={cn(
                   // El mismo chip de `FilterBar`.
                   "inline-flex h-[30px] shrink-0 items-center rounded-full border px-3 text-[13px] font-medium whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                  actual ? "border-marca-500 bg-marca-500 text-white" : "border-linea-fuerte bg-background text-tinta-2 hover:border-tinta hover:text-tinta",
+                  actual ? "border-primary bg-primary text-primary-foreground" : "border-linea-fuerte bg-background text-tinta-2 hover:border-tinta hover:text-tinta",
                 )}
               >
                 {t(`tab.${h.etiqueta}` as never)}

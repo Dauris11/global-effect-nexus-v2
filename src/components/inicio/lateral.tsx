@@ -31,7 +31,7 @@ export async function LateralInicio({
   const hoy = diaEnRD();
 
   return (
-    <aside className="space-y-5">
+    <aside className="space-y-5 md:grid md:grid-cols-2 md:gap-5 md:space-y-0 lg:block lg:space-y-5">
       <Bloque id="lateral-agenda" titulo={t("side.agenda")} icono={CalendarDays} tono="cielo">
         {agenda.length === 0 ? (
           <p className="text-meta">{t("side.agendaEmpty")}</p>
@@ -92,7 +92,7 @@ export async function LateralInicio({
                 return (
                   <li key={p.id}>
                     <div className="flex items-center justify-between gap-2">
-                      <Link href="/proyectos/tablero" className="text-body flex min-w-0 items-center gap-2 font-semibold hover:underline">
+                      <Link href="/proyectos/tablero" className="text-body flex min-w-0 items-center gap-2 font-semibold hover:underline pointer-coarse:min-h-11">
                         <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", color.solido)} />
                         <span className="truncate">{p.nombre}</span>
                       </Link>

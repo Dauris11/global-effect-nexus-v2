@@ -29,7 +29,7 @@ const TRAMOS: readonly {
   color: string;
 }[] = [
   { minimo: 90, letra: "A", gpa: 4, color: "text-white bg-marca-700 border-marca-700" },
-  { minimo: 80, letra: "B", gpa: 3, color: "text-white bg-marca-500 border-marca-500" },
+  { minimo: 80, letra: "B", gpa: 3, color: "text-primary-foreground bg-primary border-primary" },
   { minimo: 70, letra: "C", gpa: 2, color: "text-marca-700 bg-marca-500/15 border-marca-500/30" },
   { minimo: 60, letra: "D", gpa: 1, color: "text-tinta-2 bg-muted border-linea" },
   { minimo: 0, letra: "F", gpa: 0, color: "text-white bg-tinta border-tinta" },
@@ -206,7 +206,7 @@ export const COLOR_INDICE: Record<
   string
 > = {
   "nota-excelente": "text-white bg-marca-700 border-marca-700",
-  "nota-buena": "text-white bg-marca-500 border-marca-500",
+  "nota-buena": "text-primary-foreground bg-primary border-primary",
   "nota-riesgo": "text-tinta-2 bg-muted border-linea",
   "nota-critica": "text-white bg-tinta border-tinta",
   neutral: "text-tinta-3 bg-muted border-linea",

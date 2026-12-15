@@ -44,7 +44,7 @@ export function FiltroPeriodo({ hoy, etiqueta, textos }: { hoy: string; etiqueta
             onClick={() => ir({ periodo: tipo })}
             className={cn(
               "text-label h-[30px] rounded-full border px-3 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-              periodo.tipo === tipo ? "border-marca-500 bg-marca-500 text-white" : "border-linea text-tinta-2 hover:text-tinta",
+              periodo.tipo === tipo ? "border-primary bg-primary text-primary-foreground" : "border-linea text-tinta-2 hover:text-tinta",
             )}
           >
             {t(tipo)}

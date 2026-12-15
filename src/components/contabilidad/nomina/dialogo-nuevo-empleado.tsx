@@ -136,7 +136,7 @@ export function DialogoNuevoEmpleado({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="space-y-1">
                     <Label htmlFor="emp-cod">{t("codigo")}</Label>
                     <Input
@@ -169,7 +169,7 @@ export function DialogoNuevoEmpleado({
 
               <PasoFormulario titulo={t("pasos.contrato")}>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="space-y-1">
                     <Label htmlFor="emp-ingreso">{t("fechaIngreso")}</Label>
                     <Input
@@ -216,7 +216,7 @@ export function DialogoNuevoEmpleado({
 
               <PasoFormulario titulo={t("pasos.pago")}>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="space-y-1">
                     <Label htmlFor="emp-banco">{t("banco")}</Label>
                     <Input

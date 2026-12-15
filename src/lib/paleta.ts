@@ -59,8 +59,13 @@ export const NEUTRO = "#94A3B8";
  * los `-500` de `globals.css`, salvo coral, menta, mango, lima y arena, que van un punto más oscuros: una barra
  * necesita 3:1 contra la tarjeta blanca (WCAG 1.4.11) y esos `-500` daban entre 2.1 y 3.1. ECharts pinta con
  * `fill` y no lee clases.
+ *
+ * Ocho y no diez (15 dic 2026, validador de `/dataviz`): arena se leía gris (croma 0.089) y en el orden
+ * anterior menta y coral, vecinas, se confundían con daltonismo (ΔE 7.6). Este orden pasa las cinco
+ * pruebas sobre la tarjeta blanca y sobre la oscura (#181717): peor par vecino ΔE 19.3 para deuteranopía
+ * y 21.8 con visión normal, todo ≥ 3:1. La novena serie no estrena color: va a gris («Otros»).
  */
-export const SERIE = [AZUL, "#e0603f", "#1f9470", "#8372ec", "#c27710", "#3f86de", "#dc4c86", "#5f8f1f", "#9c57b6", "#a17640"] as const;
+export const SERIE = [AZUL, "#c27710", "#3f86de", "#e0603f", "#9c57b6", "#5f8f1f", "#8372ec", "#1f9470"] as const;
 
 /**
  * Dinero. Entra en azul, sale en negro.
@@ -289,7 +294,7 @@ export const TARJETA = {
 export const BOTON = {
   /** El CTA: un solo color plano de la marca. */
   primario:
-    "rounded-control bg-marca-500 font-semibold text-white transition-all duration-150 hover:bg-marca-600 active:scale-[0.97]",
+    "rounded-control bg-primary font-semibold text-primary-foreground transition-all duration-150 hover:bg-(--btn-primary-hover) active:scale-[0.97]",
   /** Secundario: blanco con borde, texto tinta. */
   secundario:
     "rounded-control border border-linea-fuerte bg-background font-semibold text-tinta transition-all duration-150 hover:bg-muted active:scale-[0.97]",
@@ -362,7 +367,7 @@ export const ALERTA_RIESGO = {
 /**
  * Píldora de filtro — tabs tipo chip para filtrar listas.
  *
- * Activa: bg-marca-500 text-white con sombra de marca
+ * Activa: bg-primary text-primary-foreground con sombra de marca
  * Inactiva: outline con hover a muted
  */
 export const PILDORA_FILTRO = {

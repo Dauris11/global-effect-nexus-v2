@@ -418,7 +418,7 @@ function BotonAccion({
       variant={principal ? "default" : "outline"}
       className={cn(
         "rounded-md active:scale-[0.99]",
-        principal && "bg-marca-500 text-white hover:bg-marca-600",
+        principal && "bg-primary text-primary-foreground hover:bg-(--btn-primary-hover)",
         negativa && "border-tinta/30 text-tinta dark:text-tinta",
         !principal && !negativa && "border-marca-500/40 text-marca-600",
       )}

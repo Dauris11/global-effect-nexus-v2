@@ -1,4 +1,4 @@
-import { AZUL, AZUL_MEDIO, AZUL_OSCURO, AZUL_SUAVE, NEUTRO, PELIGRO, TINTA } from "@/lib/paleta";
+import { AZUL, AZUL_MEDIO, AZUL_OSCURO, AZUL_SUAVE, NEUTRO, PELIGRO, SERIE, TINTA } from "@/lib/paleta";
 
 /**
  * Tema común de todos los gráficos (Apache ECharts).
@@ -19,7 +19,9 @@ export const TONO = {
   alerta: "var(--color-pri-urgente)",
 } as const;
 
-export const SERIE_GRAFICO = [TONO.oscuro, TONO.base, TONO.suave, TONO.neutro, TONO.tinta] as const;
+// La rampa de categorías de `paleta.ts`; el primer puesto va por variable para que siga el acento
+// (azul o negro). Antes eran cinco azules y grises en ciclo: con tres series dos se confundían.
+export const SERIE_GRAFICO = [TONO.base, ...SERIE.slice(1)] as const;
 
 const EQUIVALENTE: Record<string, string> = {
   [AZUL.toLowerCase()]: TONO.base,
@@ -32,7 +34,8 @@ const EQUIVALENTE: Record<string, string> = {
 };
 
 export function resolverColor(color: string | undefined, indice: number): string {
-  if (!color) return SERIE_GRAFICO[indice % SERIE_GRAFICO.length];
+  // Sin ciclo: repetir un color haría pasar dos series por una. De la novena en adelante, gris.
+  if (!color) return SERIE_GRAFICO[indice] ?? TONO.neutro;
   return EQUIVALENTE[color.toLowerCase()] ?? color;
 }
 

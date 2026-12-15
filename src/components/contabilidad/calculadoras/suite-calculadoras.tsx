@@ -183,7 +183,7 @@ export function SuiteCalculadoras() {
                   <Input type="number" value={precio1} onChange={(e) => setPrecio1(e.target.value)} />
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5">
                   <Label>{t("descuentoPct")}</Label>
                   <Input type="number" value={desc1} onChange={(e) => setDesc1(e.target.value)} />
@@ -459,7 +459,7 @@ export function SuiteCalculadoras() {
         <TabsContent value="prestamo" className="mt-6">
           <div className="max-w-xl mx-auto rounded-xl border border-linea bg-card p-6 shadow-xs dark:border-linea dark:bg-card space-y-4">
             <h3 className="font-semibold text-tinta dark:text-tinta">{t("amortizacionFrancesa")}</h3>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label>{t("montoPrincipal")}</Label>
                 <Input type="number" value={montoPrestamo} onChange={(e) => setMontoPrestamo(e.target.value)} />

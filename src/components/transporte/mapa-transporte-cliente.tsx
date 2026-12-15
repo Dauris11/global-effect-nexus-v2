@@ -719,7 +719,7 @@ export function MapaTransporteCliente({
               className={cn(
                 "inline-flex h-[30px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors",
                 filtroActivo === "all"
-                  ? "border-marca-500 bg-marca-500 text-white"
+                  ? "border-primary bg-primary text-primary-foreground"
                   : "border-linea bg-muted/40 text-tinta-2 hover:border-marca-500 hover:text-marca-600",
               )}
             >
@@ -743,7 +743,7 @@ export function MapaTransporteCliente({
                   className={cn(
                     "inline-flex h-[30px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors",
                     activo
-                      ? "border-marca-600 bg-marca-500 text-white"
+                      ? "border-marca-600 bg-primary text-primary-foreground"
                       : "border-linea bg-card text-tinta hover:border-marca-500 hover:bg-marca-50/60",
                   )}
                 >
@@ -922,7 +922,7 @@ export function MapaTransporteCliente({
                     "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
                     info.esSede
                       ? "bg-tinta text-background"
-                      : "bg-marca-500 text-white",
+                      : "bg-primary text-primary-foreground",
                   )}
                 >
                   {p.orden}

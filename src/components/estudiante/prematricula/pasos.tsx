@@ -155,7 +155,7 @@ function Asistente({ datos, onErrores }: { datos: DatosPrematricula; onErrores: 
                 <span
                   className={cn(
                     "flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold",
-                    actual && "border-marca-500 bg-marca-500 text-white",
+                    actual && "border-primary bg-primary text-primary-foreground",
                     hecho && "border-marca-500 text-marca-600",
                     !actual && !hecho && "border-linea-fuerte text-tinta-3",
                   )}

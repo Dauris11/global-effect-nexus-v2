@@ -185,7 +185,7 @@ export function MatrizProyectosRoles({
                             className={cn(
                               "inline-flex h-9 min-w-[70px] items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-semibold transition-all active:scale-95",
                               asignado
-                                ? "bg-marca-500 text-white shadow-2xs hover:bg-marca-600"
+                                ? "bg-primary text-primary-foreground shadow-2xs hover:bg-(--btn-primary-hover)"
                                 : "border border-linea-fuerte/60 bg-muted/40 text-tinta/60 hover:bg-muted hover:text-tinta",
                             )}
                           >

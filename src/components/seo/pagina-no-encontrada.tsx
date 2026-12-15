@@ -28,7 +28,7 @@ export function PaginaNoEncontrada({
       {/* `<a>` y no `Link` de next-intl: este componente también se usa fuera del proveedor de idioma. */}
       <a
         href={href}
-        className="inline-flex h-11 items-center rounded-control bg-marca-500 px-5 text-sm font-semibold text-white hover:bg-marca-600 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="inline-flex h-11 items-center rounded-control bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-(--btn-primary-hover) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {volver}
       </a>

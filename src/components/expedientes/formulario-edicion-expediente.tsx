@@ -201,7 +201,7 @@ export function FormularioEdicionExpediente({
             )}
           </div>
           {editando && (
-            <span className="absolute -right-1 -bottom-1 rounded-full border-2 border-white bg-marca-500 p-1 text-white shadow-md transition-transform group-hover:scale-110 dark:border-slate-950">
+            <span className="absolute -right-1 -bottom-1 rounded-full border-2 border-white bg-primary p-1 text-primary-foreground shadow-md transition-transform group-hover:scale-110 dark:border-slate-950">
               <ImagePlus className="size-4" />
             </span>
           )}

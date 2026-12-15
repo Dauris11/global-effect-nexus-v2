@@ -257,7 +257,7 @@ function Calendario({
                   className={cn(
                     "focus-visible:ring-ring mx-auto flex size-9 items-center justify-center rounded-full text-sm tabular-nums outline-none transition-colors focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-30",
                     elegido
-                      ? "bg-marca-500 font-semibold text-white"
+                      ? "bg-primary font-semibold text-primary-foreground"
                       : cn("hover:bg-muted", c.delMes ? "text-tinta" : "text-tinta-3", esHoy && "ring-marca-300 font-semibold ring-1"),
                   )}
                 >
@@ -375,7 +375,7 @@ function SelectorMes({ valor, alElegir }: { valor: string; alElegir: (mes: strin
               onClick={() => alElegir(clave)}
               className={cn(
                 "text-label focus-visible:ring-ring h-10 rounded-control capitalize outline-none focus-visible:ring-2",
-                clave === valor ? "bg-marca-500 font-semibold text-white" : cn("text-tinta hover:bg-muted", clave === hoy && "ring-marca-300 ring-1"),
+                clave === valor ? "bg-primary font-semibold text-primary-foreground" : cn("text-tinta hover:bg-muted", clave === hoy && "ring-marca-300 ring-1"),
               )}
             >
               {corto.format(new Date(Date.UTC(2024, i, 1)))}
@@ -417,7 +417,7 @@ function SelectorHora({ valor, paso, alElegir }: { valor: string; paso: number; 
             }}
             className={cn(
               "text-body focus-visible:ring-ring flex h-9 w-full items-center justify-center rounded-control tabular-nums outline-none focus-visible:ring-2",
-              o === actual ? "bg-marca-500 font-semibold text-white" : "text-tinta hover:bg-muted",
+              o === actual ? "bg-primary font-semibold text-primary-foreground" : "text-tinta hover:bg-muted",
             )}
           >
             {o}

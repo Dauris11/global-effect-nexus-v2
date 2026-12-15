@@ -44,7 +44,7 @@ de app en el móvil (pestañas abajo, hojas que suben desde abajo).
 
 `success`, `warning`, `danger`, `info`, `progress`, `done` y `neutral`, vía `<StatusBadge>` y
 `src/lib/status-map.ts` (todo estado del sistema se traduce ahí). Siempre con icono; nunca en
-botones ni banners. Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa `SERIE` (`paleta.ts`: la marca y los nueve tonos de la paleta ampliada). Conviven con los `est-*`/`pri-*` de abajo, que quedan para el
+botones ni banners. Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa `SERIE` (`paleta.ts`: la marca y siete tonos de la paleta ampliada, ocho colores en un orden validado para daltonismo; la novena serie va a gris). Conviven con los `est-*`/`pri-*` de abajo, que quedan para el
 estado y la prioridad de las tareas de trabajo.
 
 ### La segunda excepción: colores de estado, prioridad y módulo (nov 2026)

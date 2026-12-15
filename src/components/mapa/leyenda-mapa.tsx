@@ -20,7 +20,7 @@ export function LeyendaMapa({
       {modo === "liceos" ? (
         <>
           <li className="flex items-center gap-1.5">
-            <span className="flex size-5 items-center justify-center rounded-full border-2 border-white bg-marca-500 text-white shadow-card">
+            <span className="flex size-5 items-center justify-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-card">
               <School className="size-4" />
             </span>
             {t("liceo")}

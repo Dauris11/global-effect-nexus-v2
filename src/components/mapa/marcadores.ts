@@ -80,7 +80,7 @@ export function iconoLiceo({
     ? "border-2 border-dashed border-marca-500 bg-card text-marca-600"
     : activo
       ? "border-2 border-white bg-marca-700 text-white ring-4 ring-marca-500/30"
-      : "border-2 border-white bg-marca-500 text-white";
+      : "border-2 border-white bg-primary text-primary-foreground";
   const insignia =
     cantidad > 1
       ? `<span class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full border-2 border-white bg-tinta text-[10px] font-semibold text-background">${cantidad}</span>`

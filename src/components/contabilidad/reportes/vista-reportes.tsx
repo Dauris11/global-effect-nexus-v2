@@ -139,7 +139,7 @@ export function VistaReportes({
           variant={tab === "graficos" ? "default" : "ghost"}
           size="sm"
           onClick={() => setTab("graficos")}
-          className={tab === "graficos" ? "bg-marca-500 hover:bg-marca-600 text-white" : ""}
+          className={tab === "graficos" ? "bg-primary hover:bg-(--btn-primary-hover) text-primary-foreground" : ""}
         >
           {t("tabs.graficos")}
         </Button>
@@ -147,7 +147,7 @@ export function VistaReportes({
           variant={tab === "balance" ? "default" : "ghost"}
           size="sm"
           onClick={() => setTab("balance")}
-          className={tab === "balance" ? "bg-marca-500 hover:bg-marca-600 text-white" : ""}
+          className={tab === "balance" ? "bg-primary hover:bg-(--btn-primary-hover) text-primary-foreground" : ""}
         >
           {t("tabs.balance")}
         </Button>
@@ -155,7 +155,7 @@ export function VistaReportes({
           variant={tab === "actividades" ? "default" : "ghost"}
           size="sm"
           onClick={() => setTab("actividades")}
-          className={tab === "actividades" ? "bg-marca-500 hover:bg-marca-600 text-white" : ""}
+          className={tab === "actividades" ? "bg-primary hover:bg-(--btn-primary-hover) text-primary-foreground" : ""}
         >
           {t("tabs.actividades")}
         </Button>
@@ -163,7 +163,7 @@ export function VistaReportes({
           variant={tab === "flujo" ? "default" : "ghost"}
           size="sm"
           onClick={() => setTab("flujo")}
-          className={tab === "flujo" ? "bg-marca-500 hover:bg-marca-600 text-white" : ""}
+          className={tab === "flujo" ? "bg-primary hover:bg-(--btn-primary-hover) text-primary-foreground" : ""}
         >
           {t("tabs.flujo")}
         </Button>
@@ -171,7 +171,7 @@ export function VistaReportes({
           variant={tab === "patrimonio" ? "default" : "ghost"}
           size="sm"
           onClick={() => setTab("patrimonio")}
-          className={tab === "patrimonio" ? "bg-marca-500 hover:bg-marca-600 text-white" : ""}
+          className={tab === "patrimonio" ? "bg-primary hover:bg-(--btn-primary-hover) text-primary-foreground" : ""}
         >
           {t("tabs.patrimonio")}
         </Button>
@@ -179,7 +179,7 @@ export function VistaReportes({
           variant={tab === "mayor" ? "default" : "ghost"}
           size="sm"
           onClick={() => setTab("mayor")}
-          className={tab === "mayor" ? "bg-marca-500 hover:bg-marca-600 text-white" : ""}
+          className={tab === "mayor" ? "bg-primary hover:bg-(--btn-primary-hover) text-primary-foreground" : ""}
         >
           {t("tabs.mayor")}
         </Button>
@@ -187,7 +187,7 @@ export function VistaReportes({
           variant={tab === "proyeccion" ? "default" : "ghost"}
           size="sm"
           onClick={() => setTab("proyeccion")}
-          className={tab === "proyeccion" ? "bg-marca-500 hover:bg-marca-600 text-white" : ""}
+          className={tab === "proyeccion" ? "bg-primary hover:bg-(--btn-primary-hover) text-primary-foreground" : ""}
         >
           {t("tabs.proyeccion")}
         </Button>
@@ -195,7 +195,7 @@ export function VistaReportes({
           variant={tab === "snapshots" ? "default" : "ghost"}
           size="sm"
           onClick={() => setTab("snapshots")}
-          className={tab === "snapshots" ? "bg-marca-500 hover:bg-marca-600 text-white" : ""}
+          className={tab === "snapshots" ? "bg-primary hover:bg-(--btn-primary-hover) text-primary-foreground" : ""}
         >
           {t("tabs.snapshots")}
         </Button>

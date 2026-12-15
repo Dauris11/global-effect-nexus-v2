@@ -227,7 +227,7 @@ export function VistaHoy({
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium shadow-2xs transition-colors",
                     activo
-                      ? "border-marca-500 bg-marca-500 text-white"
+                      ? "border-primary bg-primary text-primary-foreground"
                       : "border-marca-500/30 bg-card text-tinta hover:border-marca-500",
                   )}
                 >
@@ -263,7 +263,7 @@ export function VistaHoy({
               className={cn(
                 "inline-flex min-h-[38px] items-center rounded-lg px-3 text-xs font-medium transition-all active:scale-95",
                 filtro === item.id
-                  ? "bg-marca-500 text-white shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : "bg-card text-tinta/70 hover:bg-muted hover:text-tinta border border-linea-fuerte/40",
               )}
             >

@@ -118,7 +118,7 @@ export function VentanaConversacion({
               deshabilitado={fase === "pensando"}
               className={cn(
                 "size-20 shadow-elevada",
-                microActivo ? "bg-marca-50 text-marca-700" : "bg-marca-500 hover:bg-marca-600 text-white",
+                microActivo ? "bg-marca-50 text-marca-700" : "bg-primary hover:bg-(--btn-primary-hover) text-primary-foreground",
               )}
             >
               {microActivo ? <Square className="size-6 fill-current" /> : <Mic className="size-7" />}

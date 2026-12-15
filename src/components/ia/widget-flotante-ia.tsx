@@ -1057,7 +1057,7 @@ export function WidgetFlotanteIA({
                     aria-label={t("enviar")}
                     title={t("enviar")}
                     whileTap={reducido ? undefined : { scale: 0.92 }}
-                    className="bg-marca-500 hover:bg-marca-600 focus-visible:ring-ring flex size-9 shrink-0 items-center justify-center rounded-full text-white outline-none transition-colors focus-visible:ring-2 disabled:opacity-40 [@media(pointer:coarse)]:size-11"
+                    className="bg-primary hover:bg-(--btn-primary-hover) focus-visible:ring-ring flex size-9 shrink-0 items-center justify-center rounded-full text-primary-foreground outline-none transition-colors focus-visible:ring-2 disabled:opacity-40 [@media(pointer:coarse)]:size-11"
                   >
                     <Send className="size-4" />
                   </motion.button>

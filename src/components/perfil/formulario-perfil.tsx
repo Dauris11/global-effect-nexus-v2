@@ -196,7 +196,7 @@ export function FormularioPerfil({
               <Camera className="size-6" />
             </div>
           </div>
-          <span className="absolute -right-1 -bottom-1 rounded-full border-2 border-card bg-marca-500 p-1.5 text-white shadow-card transition-transform group-hover:scale-110">
+          <span className="absolute -right-1 -bottom-1 rounded-full border-2 border-card bg-primary p-1.5 text-primary-foreground shadow-card transition-transform group-hover:scale-110">
             <ImagePlus className="size-4" />
           </span>
         </label>

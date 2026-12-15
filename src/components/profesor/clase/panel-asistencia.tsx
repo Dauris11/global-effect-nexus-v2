@@ -127,7 +127,7 @@ export function PanelAsistencia({
                           onClick={() => setMarcas((previas) => ({ ...previas, [r.inscripcionId]: m }))}
                           className={cn(
                             "min-h-9 px-3 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                            marcas[r.inscripcionId] === m ? "bg-marca-500 text-white" : "bg-card text-tinta-2 hover:bg-muted",
+                            marcas[r.inscripcionId] === m ? "bg-primary text-primary-foreground" : "bg-card text-tinta-2 hover:bg-muted",
                           )}
                         >
                           {t(`attendance.marks.${m}`)}

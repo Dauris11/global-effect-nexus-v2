@@ -158,7 +158,7 @@ function Totales({ resultado }: { resultado: ResultadoAsiento }) {
 
   return (
     <div className="space-y-3 border-t border-linea pt-4" aria-live="polite">
-      <dl className="grid grid-cols-3 gap-3">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Cifra etiqueta={t("totalDebe")} valor={resultado.totalDebe} />
         <Cifra etiqueta={t("totalHaber")} valor={resultado.totalHaber} />
         <Cifra etiqueta={t("diferencia")} valor={diferencia} />

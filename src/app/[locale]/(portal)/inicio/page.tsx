@@ -140,7 +140,7 @@ export default async function PaginaInicio({
             <Link
               key={c.clave}
               href="/academico/global-effect-360/prematricula"
-              className="text-label inline-flex min-h-9 items-center gap-2 rounded-full border border-status-warning-border bg-status-warning-bg px-3.5 py-1.5 text-status-warning-fg hover:underline"
+              className="text-label inline-flex min-h-9 items-center gap-2 rounded-full pointer-coarse:min-h-11 border border-status-warning-border bg-status-warning-bg px-3.5 py-1.5 text-status-warning-fg hover:underline"
             >
               {t("context.prematricula", { fecha: fechaCorta(c.cierra, locale === "en" ? "en" : "es"), n: c.sinElegir })}
               <ChevronRight aria-hidden className="size-4" />
@@ -150,7 +150,7 @@ export default async function PaginaInicio({
       )}
 
       {cifras && (
-        <dl className="grid grid-cols-3 gap-4 border-y border-linea py-3">
+        <dl className="grid grid-cols-1 gap-3 border-y border-linea py-3 sm:grid-cols-3 sm:gap-4">
           {[
             [t("figures.bank"), cifras.saldoBancos],
             [t("figures.payable"), cifras.porPagar7],
@@ -173,8 +173,8 @@ export default async function PaginaInicio({
                 href={aVista(v)}
                 aria-current={vista === v ? "page" : undefined}
                 className={cn(
-                  "text-label inline-flex h-9 items-center gap-1.5 rounded-full border px-4 font-semibold transition-colors",
-                  vista === v ? "border-marca-500 bg-marca-500 text-white shadow-card" : "border-linea-fuerte bg-card text-tinta-2 hover:border-marca-300 hover:text-marca-700",
+                  "text-label inline-flex h-9 items-center gap-1.5 rounded-full border px-4 font-semibold transition-colors pointer-coarse:h-11",
+                  vista === v ? "border-primary bg-primary text-primary-foreground shadow-card" : "border-linea-fuerte bg-card text-tinta-2 hover:border-marca-300 hover:text-marca-700",
                 )}
               >
                 {t(`tabs.${v === "mias" ? "forMe" : v === "esperando" ? "waiting" : "team"}`)}

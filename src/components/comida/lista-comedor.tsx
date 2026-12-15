@@ -102,7 +102,7 @@ export function ListaComedor({
             aria-label={`${t("served")} · ${c.nombre}`}
             className={cn(
               "flex size-9 shrink-0 items-center justify-center rounded-full border outline-none focus-visible:ring-2 focus-visible:ring-ring print:hidden",
-              servido(c) ? "border-marca-500 bg-marca-500 text-white" : "border-linea-fuerte bg-background text-transparent hover:text-tinta-3",
+              servido(c) ? "border-primary bg-primary text-primary-foreground" : "border-linea-fuerte bg-background text-transparent hover:text-tinta-3",
             )}
           >
             <Check aria-hidden className="size-4" />

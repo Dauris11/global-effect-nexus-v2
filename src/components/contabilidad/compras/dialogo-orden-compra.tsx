@@ -159,7 +159,7 @@ export function DialogoOrdenCompra({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5">
                   <Label>{t("moneda")}</Label>
                   <Select value={moneda} onValueChange={(v: "DOP" | "USD") => setMoneda(v)}>

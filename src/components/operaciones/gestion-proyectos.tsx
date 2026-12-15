@@ -139,7 +139,7 @@ export function GestionProyectos({
               onClick={() => elegirVista(valor)}
               className={cn(
                 "text-label inline-flex min-h-8 items-center gap-1.5 rounded-[8px] px-3 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                vista === valor ? "bg-marca-500 text-white" : "text-tinta-2 hover:bg-muted hover:text-tinta",
+                vista === valor ? "bg-primary text-primary-foreground" : "text-tinta-2 hover:bg-muted hover:text-tinta",
               )}
             >
               <Icono aria-hidden className="size-4" />

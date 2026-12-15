@@ -80,7 +80,7 @@ tokens `est-*` y `pri-*` (`globals.css`) mediante `src/lib/estados-trabajo.ts` o
 `ESTADO` de `paleta.ts`. Siempre con icono; no valen para botones, banners ni
 gráficas, y no se inventan colores por pantalla.
 
-Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa `SERIE` (`paleta.ts`: la marca y los nueve tonos de la paleta ampliada).
+Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa `SERIE` (`paleta.ts`: la marca y siete tonos de la paleta ampliada, ocho colores en un orden validado para daltonismo; la novena serie va a gris).
 
 ### 2.4 Tipografía
 

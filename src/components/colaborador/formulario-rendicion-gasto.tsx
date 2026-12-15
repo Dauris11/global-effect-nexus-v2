@@ -204,7 +204,7 @@ export function FormularioRendicionGasto({
           </p>
           <Link
             href="/solicitudes"
-            className="inline-flex min-h-[44px] shrink-0 items-center rounded-control bg-marca-500 px-4 text-sm font-semibold text-white hover:bg-marca-600 active:scale-95"
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-(--btn-primary-hover) active:scale-95"
           >
             {t("createRequestLink")}
           </Link>

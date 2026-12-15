@@ -192,7 +192,7 @@ export function GaleriaEvidencias({
 
                 <div className="flex shrink-0 flex-col items-end gap-2">
                   {visita.estado === "auditada" ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-marca-500 px-3 py-1 text-xs font-semibold text-white">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
                       <BadgeCheck className="size-3.5" />
                       {t("statusAudited")}
                     </span>

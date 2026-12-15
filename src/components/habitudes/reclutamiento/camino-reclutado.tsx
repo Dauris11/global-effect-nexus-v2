@@ -56,7 +56,7 @@ export async function CaminoReclutado({
                   parado
                     ? "border-tinta bg-tinta text-background"
                     : hecho
-                      ? "border-marca-500 bg-marca-500 text-white"
+                      ? "border-primary bg-primary text-primary-foreground"
                       : actual
                         ? "border-marca-500 bg-marca-50 text-marca-700"
                         : "border-linea-fuerte bg-card text-tinta-3",

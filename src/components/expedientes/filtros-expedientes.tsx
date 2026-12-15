@@ -183,7 +183,7 @@ export async function SelectorVista({ consulta }: { consulta: ConsultaExpediente
             aria-current={activa ? "page" : undefined}
             className={cn(
               "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              activa ? "bg-marca-500 text-white" : "text-tinta-2 hover:text-tinta",
+              activa ? "bg-primary text-primary-foreground" : "text-tinta-2 hover:text-tinta",
             )}
           >
             <Icono className="size-4" />

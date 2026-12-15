@@ -164,7 +164,7 @@ export function TopBar({
           <kbd className="texto-meta hidden rounded-md border border-linea px-1.5 py-0.5 font-sans lg:inline">
             {t(esMac ? "commandShortcutMac" : "commandShortcut")}
           </kbd>
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-marca-500 text-white">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <Search className="size-4" />
           </span>
         </button>

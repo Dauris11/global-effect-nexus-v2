@@ -43,7 +43,7 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
    `est-*` y `pri-*` de `globals.css` a través de `src/lib/estados-trabajo.ts`
    (`ESTADO` de `paleta.ts` ya los usa). Siempre con icono; nunca en botones,
    banners ni gráficas; no se inventan colores por pantalla.
-   Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa `SERIE` (`paleta.ts`: la marca y los nueve tonos de la paleta ampliada).
+   Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa `SERIE` (`paleta.ts`: la marca y siete tonos de la paleta ampliada, ocho colores en un orden validado para daltonismo; la novena serie va a gris).
    **PALETA AMPLIADA (dic 2026, decisión del usuario: el portal se parecía demasiado a Asana):**
    además de la marca hay nueve tonos cálidos —`coral`, `mango`, `menta`, `cielo`, `lavanda`,
    `frambuesa`, `ciruela`, `lima`, `arena`— como tokens (`bg-coral-50`, `text-menta-700`…) vía

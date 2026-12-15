@@ -152,7 +152,7 @@ export async function InicioEstudiante({ usuario, lista: listaP, locale, mensaje
       {abierta && ventana && (
         <Link
           href="/portal/estudiante/prematricula"
-          className="text-label inline-flex min-h-9 items-center gap-2 self-start rounded-full border border-status-warning-border bg-status-warning-bg px-3.5 py-1.5 text-status-warning-fg hover:underline"
+          className="text-label inline-flex min-h-9 items-center gap-2 self-start pointer-coarse:min-h-11 rounded-full border border-status-warning-border bg-status-warning-bg px-3.5 py-1.5 text-status-warning-fg hover:underline"
         >
           {t("student.windowOpen", { fecha: fechaCorta(ventana.cierra.slice(0, 10), idioma) })}
           <ChevronRight aria-hidden className="size-4" />

@@ -107,7 +107,7 @@ export default async function PaginaCarrera({
                   aria-current={p.id === actual?.id ? "page" : undefined}
                   className={cn(
                     "rounded-full border px-4 py-2 text-sm font-medium",
-                    p.id === actual?.id ? "border-marca-500 bg-marca-500 text-white" : "border-linea-fuerte text-tinta-2 hover:bg-muted",
+                    p.id === actual?.id ? "border-primary bg-primary text-primary-foreground" : "border-linea-fuerte text-tinta-2 hover:bg-muted",
                   )}
                 >
                   {t("pensum.versionLabel", { version: p.version })}
