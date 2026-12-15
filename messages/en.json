@@ -10303,7 +10303,9 @@
     },
     "cards": {
       "attendees": "Attendees",
-      "host": "Host"
+      "host": "Host",
+      "participantsCount": "{n, plural, one {# attendee} other {# attendees}}",
+      "folio": "No. {n}"
     },
     "minuta": {
       "title": "Meeting Minutes & Agreements"

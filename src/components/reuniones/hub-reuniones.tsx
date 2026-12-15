@@ -10,7 +10,7 @@ import {
   GraduationCap,
   MapPin,
   Search,
-  Sparkles,
+  MonitorSmartphone,
   Users,
   Video,
   X,
@@ -18,9 +18,12 @@ import {
   AlertCircle,
   Ban,
 } from "@/components/ui/icon";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
+import { AvatarPersona } from "@/components/app/avatar-persona";
+import { StatusBadge } from "@/components/app/status-badge";
+import { fechaCorta } from "@/lib/fechas";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -82,6 +85,7 @@ export function HubReuniones({
   abrirAgendarAlCargar?: boolean;
 }) {
   const t = useTranslations("reuniones");
+  const idioma = useLocale() === "en" ? "en" : "es";
   const router = useRouter();
   const [reuniones, setReuniones] = useState<Reunion[]>(reunionesIniciales);
   // La lista local sigue a la del servidor: tras agendar se refresca la página
@@ -388,19 +392,19 @@ export function HubReuniones({
       {/* Barra de controles, filtros y acción de agendar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2">
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full sm:w-72">
             <Search className="absolute left-3 top-2.5 size-4 text-tinta-2" />
             <Input
               type="text"
               placeholder={t("filters.searchPlaceholder")}
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              className="pl-9 h-10 border-linea"
+              className="pl-9"
             />
           </div>
 
           <Select value={filtroEstado} onValueChange={setFiltroEstado}>
-            <SelectTrigger className="w-[140px] h-10 border-linea">
+            <SelectTrigger className="w-auto min-w-36">
               <SelectValue placeholder={t("filters.status")} />
             </SelectTrigger>
             <SelectContent>
@@ -411,7 +415,7 @@ export function HubReuniones({
           </Select>
 
           <Select value={filtroTipo} onValueChange={setFiltroTipo}>
-            <SelectTrigger className="w-[160px] h-10 border-linea">
+            <SelectTrigger className="w-auto min-w-40">
               <SelectValue placeholder={t("filters.type")} />
             </SelectTrigger>
             <SelectContent>
@@ -471,126 +475,76 @@ export function HubReuniones({
             const esAnfitrionOAdmin =
               puedeGestionar || r.organizador_usuario_id === usuarioActualId;
             const tieneMinuta = Boolean(r.conclusiones_o_minuta);
+            const hayAcciones =
+              (r.modalidad !== "presencial" && r.estado !== "cancelada" && r.estado !== "realizada") ||
+              (esAnfitrionOAdmin && r.estado !== "cancelada");
 
             return (
               <Card
                 key={r.id}
                 id={`reunion-${r.id}`}
                 className={cn(
-                  "scroll-mt-16 border-linea bg-card transition-all hover:border-marca-600/40 hover:shadow-sm flex flex-col justify-between",
+                  "scroll-mt-16 flex flex-col border-linea bg-card transition-[border-color] hover:border-linea-fuerte",
                   r.estado === "cancelada" && "opacity-60 bg-muted/30"
                 )}
               >
-                <CardHeader className="p-5 pb-3">
+                <CardHeader className="space-y-2 p-5 pb-3">
+                  {/* El estado va con su pastilla estándar; tipo y folio son datos, no chips: tres pastillas
+                      seguidas competían con el título (15 dic 2026). */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-mono font-bold text-marca-700">
-                          #{String(r.folio).padStart(3, "0")}
-                        </span>
-                        <Badge variant="outline" className="text-tinta-2 border-linea">
-                          {t(`types.${r.tipo}` as never) || r.tipo}
-                        </Badge>
-                        <Badge
-                          variant="secondary"
-                          className={cn(
-                            "capitalize text-xs",
-                            r.estado === "realizada" && "bg-marca-50 text-marca-700 border border-marca-600/20",
-                            r.estado === "programada" && "bg-muted text-tinta font-semibold",
-                            r.estado === "cancelada" && "bg-muted text-tinta-2 line-through"
-                          )}
-                        >
-                          {t(`status.${r.estado}` as never) || r.estado}
-                        </Badge>
-                      </div>
-                      <h3 className="font-semibold text-base text-tinta leading-snug truncate">
-                        {r.titulo}
-                      </h3>
-                    </div>
-
-                    <div className="shrink-0">
-                      {r.modalidad === "virtual" ? (
-                        <div className="flex items-center gap-1 text-xs font-medium text-marca-700 bg-marca-50 px-2.5 py-1 rounded-md border border-marca-600/20">
-                          <Video className="size-4" />
-                          <span>{t("modality.virtual")}</span>
-                        </div>
-                      ) : r.modalidad === "hibrida" ? (
-                        <div className="flex items-center gap-1 text-xs font-medium text-marca-700 bg-marca-50 px-2.5 py-1 rounded-md border border-marca-600/20">
-                          <Sparkles className="size-4" />
-                          <span>{t("modality.hibrida")}</span>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-1 text-xs font-medium text-tinta-2 bg-muted px-2.5 py-1 rounded-md">
-                          <MapPin className="size-4" />
-                          <span>{t("modality.presencial")}</span>
-                        </div>
-                      )}
-                    </div>
+                    <h3 className="text-section line-clamp-2 leading-snug font-semibold text-tinta">{r.titulo}</h3>
+                    <StatusBadge status={r.estado} className="mt-0.5" />
                   </div>
-
-                  {r.descripcion && (
-                    <p className="text-xs text-tinta-2 line-clamp-2 mt-2">
-                      {r.descripcion}
-                    </p>
-                  )}
+                  <p className="text-label text-tinta-2">
+                    {t(`types.${r.tipo}` as never) || r.tipo}
+                    <span className="text-tinta-3 tabular-nums"> · {t("cards.folio", { n: String(r.folio).padStart(3, "0") })}</span>
+                  </p>
+                  {r.descripcion && <p className="text-body line-clamp-2 text-tinta-2">{r.descripcion}</p>}
                 </CardHeader>
 
-                <CardContent className="p-5 pt-0 space-y-4">
-                  {/* Fecha y Horario */}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-tinta-2 border-y border-linea py-2.5 my-2">
-                    <div className="flex items-center gap-1.5">
-                      <Calendar className="size-4 text-marca-600" />
-                      <span className="font-medium text-tinta">{r.fecha}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="size-4 text-marca-600" />
-                      <span className="font-mono text-tinta">
-                        {r.hora_inicio} - {r.hora_fin}
-                      </span>
-                    </div>
-                    {r.lugar_o_enlace && (
-                      <div className="flex items-center gap-1.5 truncate max-w-[220px]">
-                        {enlaceSeguro(r.lugar_o_enlace) ? (
-                          <span className="text-tinta-2 flex items-center gap-1 truncate">
-                            <Video className="size-4 shrink-0" />
-                            <span className="truncate">{r.lugar_o_enlace}</span>
-                          </span>
-                        ) : (
-                          <span className="truncate text-tinta">{r.lugar_o_enlace}</span>
-                        )}
+                <CardContent className="flex flex-1 flex-col gap-4 p-5 pt-0">
+                  <ul className="text-label space-y-1.5 text-tinta">
+                    <li className="flex items-center gap-2">
+                      <Calendar aria-hidden className="size-4 shrink-0 text-tinta-3" />
+                      <span className="first-letter:uppercase">{fechaCorta(r.fecha, idioma)}</span>
+                      <span className="text-tinta-3" aria-hidden>·</span>
+                      <span className="tabular-nums">{r.hora_inicio}–{r.hora_fin}</span>
+                    </li>
+                    <li className="flex min-w-0 items-center gap-2">
+                      {r.modalidad === "virtual" ? (
+                        <Video aria-hidden className="size-4 shrink-0 text-tinta-3" />
+                      ) : r.modalidad === "hibrida" ? (
+                        <MonitorSmartphone aria-hidden className="size-4 shrink-0 text-tinta-3" />
+                      ) : (
+                        <MapPin aria-hidden className="size-4 shrink-0 text-tinta-3" />
+                      )}
+                      <span className="shrink-0">{t(`modality.${r.modalidad}` as never)}</span>
+                      {/* Un enlace de llamada no se lee como lugar: para eso está el botón de unirse. */}
+                      {r.lugar_o_enlace && !enlaceSeguro(r.lugar_o_enlace) && (
+                        <>
+                          <span className="text-tinta-3" aria-hidden>·</span>
+                          <span className="min-w-0 truncate text-tinta-2" title={r.lugar_o_enlace}>{r.lugar_o_enlace}</span>
+                        </>
+                      )}
+                    </li>
+                  </ul>
+
+                  {/* Las caras en vez de un muro de nombres cortados; la lista completa va al lector de pantalla y
+                      al pasar el puntero. */}
+                  {(r.participantes ?? []).length > 0 && (
+                    <div className="flex items-center gap-3" title={(r.participantes ?? []).map((p) => p.nombre).join(", ")}>
+                      <div aria-hidden className="flex shrink-0 -space-x-2">
+                        {(r.participantes ?? []).slice(0, 5).map((p) => (
+                          <AvatarPersona key={p.id} nombre={p.nombre} url={null} tamano="sm" className="ring-2 ring-card" />
+                        ))}
                       </div>
-                    )}
-                  </div>
-
-                  {/* Participantes y anfitrión */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs text-tinta-2">
-                      <span className="font-semibold text-tinta">
-                        {t("cards.attendees")}:
-                      </span>
-                      <span className="text-tinta-2">
-                        {t("cards.host")}: {r.organizador_nombre}
-                      </span>
+                      <p className="text-label min-w-0 text-tinta-2">
+                        <span className="font-semibold text-tinta">{t("cards.participantsCount", { n: (r.participantes ?? []).length })}</span>
+                        <span className="sr-only">: {(r.participantes ?? []).map((p) => p.nombre).join(", ")}</span>
+                        <span className="block truncate">{t("cards.host")}: {r.organizador_nombre}</span>
+                      </p>
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {(r.participantes ?? []).map((p) => (
-                        <span
-                          key={p.id}
-                          className={cn(
-                            "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs border border-linea bg-muted/60",
-                            p.rol_en_reunion === "anfitrion" &&
-                              "border-marca-600/30 bg-marca-50 text-marca-800 font-medium"
-                          )}
-                        >
-                          {p.tipo_participante === "estudiante" && (
-                            <GraduationCap className="size-4 text-marca-600" />
-                          )}
-                          <span className="truncate max-w-[120px]">{p.nombre}</span>
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                  )}
 
                   {/* Minuta si existe */}
                   {tieneMinuta && (
@@ -605,8 +559,9 @@ export function HubReuniones({
                     </div>
                   )}
 
-                  {/* Acciones */}
-                  <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-linea/60">
+                  {/* Acciones: sin fila vacía cuando no hay ninguna, y al pie aunque la tarjeta vecina sea más alta. */}
+                  {hayAcciones && (
+                  <div className="mt-auto flex flex-wrap items-center justify-end gap-2 pt-1">
                     {r.modalidad !== "presencial" &&
                       r.estado !== "cancelada" &&
                       r.estado !== "realizada" && (
@@ -700,6 +655,7 @@ export function HubReuniones({
                       </Button>
                     )}
                   </div>
+                  )}
                 </CardContent>
               </Card>
             );

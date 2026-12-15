@@ -10303,7 +10303,9 @@
     },
     "cards": {
       "attendees": "Participantes",
-      "host": "Anfitrión"
+      "host": "Anfitrión",
+      "participantsCount": "{n, plural, one {# participante} other {# participantes}}",
+      "folio": "Folio {n}"
     },
     "minuta": {
       "title": "Minuta y Acuerdos de la Sesión"
