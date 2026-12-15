@@ -24,6 +24,8 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 - [x] Reuniones (`hub-reuniones.tsx`), tarjeta sin aspecto de plantilla: el estado con `StatusBadge`; tipo y folio como texto («Folio 010», ya no `#010` en mono turquesa); sin el icono de chispas en «Híbrida» (ahora `MonitorSmartphone` y la modalidad como dato); fecha legible («30 nov 2026») y hora sin mono; sin las líneas de arriba y abajo de la fecha; participantes como caras (5) con su número y el anfitrión, la lista completa al lector y al pasar el puntero; sin la fila de acciones vacía y sin el hueco por estirar la tarjeta; filtros sin cortar («Todos los…»). Sin verificar en navegador.
 
+- [x] Calendario (`calendario-base.css` e `-interno.tsx`): los orígenes que no son trabajo ya no son cuatro turquesas, negro y gris (no se distinguían y el blanco sobre `marca-500` daba 3,42:1). Ahora cada uno va en su tono suave de la paleta ampliada (evento cielo, reunión lavanda, cita coral, clase menta, asignación ciruela, foro lima, solicitud arena; tareas y actividades por su estado, y sin estado en marca suave), con el `-700` sobre el `-50` entre 4,66 y 7,36:1. La leyenda de origen muestra el chip de color. Las pastillas de las vistas de semana y lista pasan de 10 a 11 px y son redondas; sin el punto repetido en la leyenda de estado ni la línea encima. `/calendario` usa `PageHeader`. Sin verificar en navegador.
+
 **Abierto que apareció el 15 dic 2026**
 
 - [ ] Accesibilidad que queda (revisión WCAG 2.1 AA, 15 dic 2026), pendiente de decisión porque cambia el aspecto de todo:

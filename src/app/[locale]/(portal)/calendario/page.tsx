@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { Calendario } from "@/components/calendario/calendario";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirUsuario } from "@/lib/auth";
 import { esVistaCalendario } from "@/lib/calendario";
@@ -66,7 +66,7 @@ export default async function PaginaCalendario({
 
   return (
     <div className="animate-entrada space-y-5">
-      <EncabezadoPagina titulo={t("title")} />
+      <PageHeader title={t("title")} />
 
       <NextIntlClientProvider messages={mensajes}>
         <Calendario

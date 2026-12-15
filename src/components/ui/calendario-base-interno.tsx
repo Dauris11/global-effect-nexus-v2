@@ -363,34 +363,34 @@ export default function CalendarioBaseInterno({
               {enHoras && <span className="truncate">{arg.event.title}</span>}
 
               {(enLista || enHoras) && (etiqueta || visEstado || visPri) && (
-                <span className="flex flex-wrap items-center gap-1 text-[10px] leading-tight">
+                <span className="flex flex-wrap items-center gap-1 text-[11px] leading-tight">
                   {etiqueta && (
-                    <span className="rounded bg-background/70 px-1.5 py-0.5 font-medium text-tinta-2">
+                    <span className="rounded-full bg-background/70 px-2 py-0.5 font-medium text-tinta-2">
                       {etiqueta}
                     </span>
                   )}
                   {visEstado && estado && IconoEstado && (
                     <span
                       className={cn(
-                        "inline-flex items-center gap-0.5 rounded border px-1.5 py-0.5 font-semibold",
+                        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold",
                         visEstado.suave,
                         visEstado.borde,
                         visEstado.texto,
                       )}
                     >
-                      <IconoEstado className="size-2.5 shrink-0" aria-hidden />
+                      <IconoEstado className="size-3 shrink-0" aria-hidden />
                       {textoEstado(estado)}
                     </span>
                   )}
                   {visPri && prioridad && IconoPri && (
                     <span
                       className={cn(
-                        "inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-semibold",
+                        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold",
                         visPri.suave,
                         visPri.texto,
                       )}
                     >
-                      <IconoPri className="size-2.5 shrink-0" aria-hidden />
+                      <IconoPri className="size-3 shrink-0" aria-hidden />
                       {textoPrioridad(prioridad)}
                     </span>
                   )}
@@ -402,7 +402,7 @@ export default function CalendarioBaseInterno({
       />
 
       {(origenesPresentes.length > 0 || estadosPresentes.length > 0 || prioridadesPresentes.length > 0) && (
-        <div className="space-y-1.5 border-t border-linea/60 pt-2.5">
+        <div className="space-y-1.5 pt-1">
           {origenesPresentes.length > 0 && (
             <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               <li className="texto-meta font-semibold text-tinta-2">{t("legendOrigin")}:</li>
@@ -411,7 +411,9 @@ export default function CalendarioBaseInterno({
 
                 return (
                   <li key={origen} className="texto-meta flex items-center gap-1.5">
-                    <Icono className="size-4" aria-hidden />
+                    <span aria-hidden className={cn("fc-muestra flex size-5 items-center justify-center rounded-full", `fc-origen-${origen}`)}>
+                      <Icono className="size-3" />
+                    </span>
                     {etiquetaOrigen(origen)}
                   </li>
                 );
@@ -428,7 +430,6 @@ export default function CalendarioBaseInterno({
 
                 return (
                   <li key={estado} className={cn("texto-meta flex items-center gap-1.5 font-medium", v.texto)}>
-                    <span aria-hidden className={cn("size-2 shrink-0 rounded-full", v.solido)} />
                     <Icono className="size-4 shrink-0" aria-hidden />
                     {textoEstado(estado)}
                   </li>

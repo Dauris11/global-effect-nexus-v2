@@ -16,9 +16,9 @@
   --fc-today-bg-color: color-mix(in srgb, var(--color-marca-500) 7%, transparent);
   --fc-now-indicator-color: var(--color-marca-500);
   --fc-highlight-color: color-mix(in srgb, var(--color-marca-500) 12%, transparent);
-  --fc-event-bg-color: var(--color-marca-500);
-  --fc-event-border-color: var(--color-marca-500);
-  --fc-event-text-color: white;
+  --fc-event-bg-color: var(--color-marca-50);
+  --fc-event-border-color: var(--color-marca-100);
+  --fc-event-text-color: var(--color-marca-700);
   --fc-event-selected-overlay-color: color-mix(in srgb, var(--tinta) 15%, transparent);
   --fc-list-event-hover-bg-color: var(--muted);
   --fc-more-link-bg-color: transparent;
@@ -141,58 +141,68 @@
   text-decoration: none;
 }
 
-.fc-origen-cita {
-  --fc-event-bg-color: var(--color-marca-700);
-  --fc-event-border-color: var(--color-marca-700);
-  --fc-event-text-color: white;
-}
-
-.fc-origen-tarea {
-  --fc-event-bg-color: var(--tinta);
-  --fc-event-border-color: var(--tinta);
-  --fc-event-text-color: var(--background);
-}
-
+/*
+ * Cada origen en un tono suave de la paleta ampliada (15 dic 2026). Antes eran cuatro turquesas casi
+ * iguales, negro y gris: en el mes no se distinguía una reunión de una cita, y el blanco sobre
+ * `marca-500` daba 3,42:1. Ahora el texto es el `-700` del tono sobre su `-50` (de 4,66 a 7,36:1; en
+ * oscuro el `-50` es el tono al 16 % y el texto pasa de 9,7:1). Tareas y actividades siguen pintadas por
+ * su estado (`est-*`, abajo); sin estado, en la marca. El color nunca va solo: cada chip lleva el icono
+ * de su origen y la leyenda los nombra.
+ */
+.fc-origen-tarea,
 .fc-origen-actividad {
-  --fc-event-bg-color: var(--color-est-progreso);
-  --fc-event-border-color: var(--color-est-progreso);
-  --fc-event-text-color: white;
+  --fc-event-bg-color: var(--color-marca-50);
+  --fc-event-border-color: var(--color-marca-100);
+  --fc-event-text-color: var(--color-marca-700);
 }
 
 .fc-origen-evento {
-  --fc-event-bg-color: var(--color-marca-500);
-  --fc-event-border-color: var(--color-marca-500);
-  --fc-event-text-color: white;
+  --fc-event-bg-color: var(--color-cielo-50);
+  --fc-event-border-color: var(--color-cielo-100);
+  --fc-event-text-color: var(--color-cielo-700);
 }
 
 .fc-origen-reunion {
-  --fc-event-bg-color: var(--color-marca-600);
-  --fc-event-border-color: var(--color-marca-600);
-  --fc-event-text-color: white;
+  --fc-event-bg-color: var(--color-lavanda-50);
+  --fc-event-border-color: var(--color-lavanda-100);
+  --fc-event-text-color: var(--color-lavanda-700);
 }
 
-.fc-origen-asignacion {
-  --fc-event-bg-color: var(--color-marca-300);
-  --fc-event-border-color: var(--color-marca-300);
-  --fc-event-text-color: var(--color-marca-900);
+.fc-origen-cita {
+  --fc-event-bg-color: var(--color-coral-50);
+  --fc-event-border-color: var(--color-coral-100);
+  --fc-event-text-color: var(--color-coral-700);
 }
 
 .fc-origen-clase {
-  --fc-event-bg-color: color-mix(in srgb, var(--color-marca-500) 16%, var(--card));
-  --fc-event-border-color: color-mix(in srgb, var(--color-marca-500) 45%, transparent);
-  --fc-event-text-color: var(--tinta);
+  --fc-event-bg-color: var(--color-menta-50);
+  --fc-event-border-color: var(--color-menta-100);
+  --fc-event-text-color: var(--color-menta-700);
+}
+
+.fc-origen-asignacion {
+  --fc-event-bg-color: var(--color-ciruela-50);
+  --fc-event-border-color: var(--color-ciruela-100);
+  --fc-event-text-color: var(--color-ciruela-700);
 }
 
 .fc-origen-foro {
-  --fc-event-bg-color: var(--color-marca-100);
-  --fc-event-border-color: var(--color-marca-200);
-  --fc-event-text-color: var(--color-marca-900);
+  --fc-event-bg-color: var(--color-lima-50);
+  --fc-event-border-color: var(--color-lima-100);
+  --fc-event-text-color: var(--color-lima-700);
 }
 
 .fc-origen-solicitud {
-  --fc-event-bg-color: var(--muted);
-  --fc-event-border-color: var(--linea-fuerte);
-  --fc-event-text-color: var(--tinta-2);
+  --fc-event-bg-color: var(--color-arena-50);
+  --fc-event-border-color: var(--color-arena-100);
+  --fc-event-text-color: var(--color-arena-700);
+}
+
+/* Muestra de la leyenda: el mismo chip en pequeño, para que la clave diga qué color es cada origen. */
+.calendario-base .fc-muestra {
+  background: var(--fc-event-bg-color);
+  border: 1px solid var(--fc-event-border-color);
+  color: var(--fc-event-text-color);
 }
 
 /* ── Estados y prioridades de tareas (estándar est-* y pri-*) ─ */
