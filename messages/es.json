@@ -95,7 +95,7 @@
       "borrar": "Borrar",
       "hoy": "Hoy",
       "esteMes": "Este mes",
-      "listo": "Listo",
+      "listo": "Cerrar",
       "horas": "Hora",
       "minutos": "Min"
     }
@@ -461,10 +461,10 @@
       "ia": "IA",
       "monthlyService": "Servicio mensual"
     },
-    "newFileAction": "Nuevo expediente",
-    "newRequestAction": "Nueva solicitud",
+    "newFileAction": "Crear expediente",
+    "newRequestAction": "Crear solicitud",
     "newReceiptAction": "Registrar recibo",
-    "newEntryAction": "Nuevo asiento manual",
+    "newEntryAction": "Registrar asiento manual",
     "pasaje": "Pasaje",
     "recruitment": "Reclutamiento",
     "monthlyService": "Servicio mensual",
@@ -755,12 +755,12 @@
     "tasks": {
       "title": "Tareas",
       "description": "Arrastra una tarjeta para cambiar su estado, o usa el menú de la tarjeta.",
-      "new": "Nueva tarea"
+      "new": "Crear tarea"
     },
     "projects": {
       "title": "Proyectos",
       "description": "Iniciativas en curso y su avance real.",
-      "new": "Nuevo proyecto",
+      "new": "Crear proyecto",
       "empty": "Todavía no hay proyectos",
       "emptyHint": "Crea el primero para agrupar las tareas del equipo.",
       "backToProjects": "Volver a Proyectos",
@@ -933,7 +933,7 @@
       "kpiValor": "Valor estimado",
       "buscarPlaceholder": "Buscar por código, nombre, custodio, serie o ubicación...",
       "escanearQr": "Escanear QR",
-      "nuevoActivo": "Nuevo activo",
+      "nuevoActivo": "Registrar activo",
       "todasCategorias": "Todas las categorías ({count})",
       "categorias": {
         "herramientas": "Herramientas",
@@ -1028,7 +1028,7 @@
     },
     "activities": {
       "title": "Actividades",
-      "new": "Nueva actividad",
+      "new": "Crear actividad",
       "empty": "Sin actividades",
       "moveError": "No se pudo mover la actividad. Vuelve a intentarlo.",
       "editTitle": "Editar actividad",
@@ -1139,7 +1139,7 @@
       "lead": "Responsable"
     },
     "newEvent": {
-      "action": "Nuevo evento",
+      "action": "Crear evento",
       "title": "Nuevo evento",
       "subtitle": "Queda en el calendario de todo el equipo.",
       "timeHint": "Déjala vacía si dura todo el día.",
@@ -1250,7 +1250,7 @@
     "forbidden": "No tienes acceso a la gestión de personal",
     "forbiddenHint": "Hace falta el permiso «usuarios.administrar». Pídelo a la coordinación.",
     "backToHub": "Volver al portal administrativo",
-    "newAccount": "Nueva cuenta",
+    "newAccount": "Crear cuenta",
     "newAccountHint": "El sistema es solo por invitación: nadie se registra por su cuenta.",
     "fieldEmail": "Correo",
     "fieldName": "Nombre",
@@ -1359,7 +1359,7 @@
     "remove": {
       "title": "Quitar el récord de secundaria",
       "confirm": "Se borrarán las notas, las fotos y los dos promedios de este estudiante. No se puede deshacer.",
-      "yes": "Sí, quitar el récord",
+      "yes": "Quitar el récord",
       "no": "Cancelar"
     },
     "minimum": {
@@ -1778,7 +1778,7 @@
       "confirmPost": "¿Contabilizar el comprobante de {proveedor} de {empleado} por {monto}?"
     },
     "expedientes": {
-      "nuevo": "Nuevo expediente",
+      "nuevo": "Crear expediente",
       "titulo": "Nuevo expediente",
       "guardar": "Guardar expediente",
       "llenarDesdeDocumento": "Llenar desde documento",
@@ -1855,7 +1855,7 @@
     "eyebrow": "Expedientes",
     "title": "Expedientes",
     "description": "Cada expediente es la ficha completa de un joven de la fundación.",
-    "new": "Nuevo expediente",
+    "new": "Crear expediente",
     "count": "{count, plural, =1 {# expediente} other {# expedientes}}",
     "noGpa": "Sin notas",
     "limitHint": "Se muestran los primeros 200. Afina la búsqueda para ver el resto.",
@@ -2094,7 +2094,7 @@
       "viewFull": "Ver ficha completa",
       "preview": "Vista rápida",
       "delete": "Eliminar expediente",
-      "confirmDelete": "Sí, eliminar definitivamente",
+      "confirmDelete": "Eliminar definitivamente",
       "deleting": "Eliminando…",
       "confirmTitle": "¿Eliminar el expediente de {name}?",
       "inUseTitle": "El expediente de {name} tiene historial",
@@ -2338,7 +2338,7 @@
       "assignGrant": "Asignar patrocinador / beca",
       "letters": "Cartas a patrocinadores",
       "monthly": "Servicios del mes",
-      "newRequest": "Nueva solicitud",
+      "newRequest": "Crear solicitud",
       "classes360": "Global Effect 360",
       "addCost": "Registrar gasto o costo",
       "habitudes": "Habitudes / Liceos"
@@ -2497,7 +2497,7 @@
     "subjects": {
       "title": "Materias",
       "description": "Catálogo de materias por cuatrimestre.",
-      "new": "Nueva materia",
+      "new": "Agregar materia",
       "count": "{count, plural, =1 {# materia} other {# materias}}",
       "empty": "Todavía no hay materias",
       "emptyHint": "Crea la primera para empezar a armar el cuatrimestre.",
@@ -2699,7 +2699,7 @@
     "terms": {
       "title": "Períodos",
       "description": "Los cuatrimestres de la Fundación y lo que cuelga de cada uno.",
-      "new": "Nuevo período",
+      "new": "Crear período",
       "empty": "Todavía no hay períodos",
       "emptyHint": "Crea el primer cuatrimestre para poder colgar de él materias, cursos y matrícula.",
       "inProgress": "Hoy cae dentro",
@@ -3601,7 +3601,7 @@
     "errGeneric": "No se pudo completar. Inténtalo otra vez.",
     "catalogTitle": "Catálogo del programa",
     "catalogEmpty": "El catálogo está vacío. Añade la primera materia.",
-    "newSubject": "Nueva materia",
+    "newSubject": "Agregar materia",
     "fieldName": "Nombre",
     "fieldCode": "Código",
     "fieldCredits": "Créditos",
@@ -3947,7 +3947,7 @@
     },
     "title": "Patrocinadores",
     "description": "Personas y organizaciones que sostienen la Fundación, y lo que aporta cada una.",
-    "new": "Nuevo patrocinador",
+    "new": "Agregar patrocinador",
     "edit": "Editar",
     "search": "Buscar",
     "searchPlaceholder": "Nombre o país",
@@ -4074,7 +4074,7 @@
     "allTypes": "Todos los tipos",
     "allCategories": "Todas las categorías",
     "allMonths": "Todos los meses",
-    "new": "Nuevo movimiento",
+    "new": "Registrar movimiento",
     "edit": "Corregir",
     "delete": "Eliminar",
     "empty": "Todavía no hay movimientos",
@@ -4187,7 +4187,7 @@
         "participants": "Participantes"
       },
       "participantsWarning": "Los participantes se teclean programa a programa. No hay tabla de inscripción a una academia, así que esta cifra no se calcula: si hace falta saber quién está en cada programa, hay que crearla.",
-      "new": "Nuevo programa",
+      "new": "Crear programa",
       "edit": "Editar",
       "delete": "Eliminar",
       "deleting": "Eliminando…",
@@ -4216,7 +4216,7 @@
         "programs": "Programas"
       },
       "count": "{count, plural, one {# material} other {# materiales}}",
-      "new": "Nuevo material",
+      "new": "Agregar material",
       "edit": "Editar",
       "delete": "Eliminar",
       "deleting": "Eliminando…",
@@ -5158,7 +5158,7 @@
       "totalDop": "Total en pesos",
       "recientes": "Recibos recientes",
       "verTodos": "Ver todos",
-      "nuevoRecibo": "Nuevo recibo",
+      "nuevoRecibo": "Registrar recibo",
       "tasa": "Tasa del día",
       "tasaVacia": "Todavía no hay ninguna tasa registrada.",
       "tasaDe": "Compra {compra} · Venta {venta} · {fuente}, {fecha}",
@@ -5517,7 +5517,7 @@
       "anularTitulo": "¿Reversar esta conciliación?",
       "anularMensaje": "Esta acción anulará la conciliación seleccionada y devolverá tanto la transacción del banco como el asiento del libro diario a la pestaña «Conciliar» para volver a emparejarlos.",
       "cancelar": "Cancelar",
-      "anularConfirmar": "Sí, anular conciliación",
+      "anularConfirmar": "Anular conciliación",
       "importar": {
         "boton": "Subir estado (.csv)",
         "titulo": "Subir estado de cuenta",
@@ -5564,7 +5564,7 @@
     "recibos": {
       "titulo": "Recibos",
       "subtitulo": "Recibos de ingreso y comprobantes de egreso, en una sola consulta.",
-      "nuevo": "Nuevo recibo",
+      "nuevo": "Registrar recibo",
       "exportar": "Exportar CSV",
       "filtros": "Filtros",
       "masFiltros": "Más filtros",
@@ -5702,7 +5702,7 @@
     "proveedores": {
       "titulo": "Proveedores",
       "subtitulo": "Fichas, cuentas bancarias, facturas y estado de cuenta.",
-      "nuevo": "Nuevo proveedor",
+      "nuevo": "Agregar proveedor",
       "buscar": "Nombre, RNC o cédula",
       "buscarBoton": "Buscar",
       "vacio": "No hay proveedores",
@@ -5764,7 +5764,7 @@
     "proveedor": {
       "volver": "Proveedores",
       "editar": "Editar",
-      "nuevaFactura": "Nueva factura",
+      "nuevaFactura": "Registrar factura",
       "datos": "Datos",
       "cuentas": "Cuentas bancarias",
       "cuentasVacio": "Sin cuentas registradas.",
@@ -5861,7 +5861,7 @@
     "cajas": {
       "titulo": "Cajas Chicas y Arqueos",
       "subtitulo": "Control de fondos fijos, vales provisionales, gastos menores y cuadres físicos por denominación.",
-      "nuevaCaja": "Nueva caja chica",
+      "nuevaCaja": "Abrir caja chica",
       "crearCaja": "Crear caja",
       "codigo": "Código",
       "numero": "Número",
@@ -6478,7 +6478,7 @@
       },
       "formatosBanco": {
         "titulo": "Formatos de estado de cuenta (.csv)",
-        "nuevo": "Nuevo formato",
+        "nuevo": "Crear formato",
         "vacioTitulo": "No hay formatos bancarios configurados",
         "dialogoNuevo": "Nuevo formato bancario",
         "dialogoEditar": "Editar formato bancario",
@@ -6620,7 +6620,7 @@
         "vacioTitulo": "No hay parámetros cargados",
         "vacioTexto": "Los parámetros legales los siembran las migraciones de contabilidad.",
         "retenciones": {
-          "nueva": "Nueva retención",
+          "nueva": "Agregar retención",
           "editar": "Editar retención",
           "impuesto": {
             "isr": "Retenciones de ISR",
@@ -6644,7 +6644,7 @@
         }
       },
       "vigencia": {
-        "abrir": "Nueva vigencia",
+        "abrir": "Abrir vigencia",
         "titulo": "Nueva vigencia: {nombre}",
         "descripcion": "La fila actual se cierra el día antes de la fecha que elijas y la nueva rige desde esa fecha. El valor anterior no se borra.",
         "desde": "Rige desde",
@@ -6673,10 +6673,10 @@
         "cerrar": "Cerrar",
         "reabrir": "Reabrir",
         "cerrarTitulo": "¿Cerrar {nombre}?",
-        "confirmarCerrar": "Sí, cerrar el período",
+        "confirmarCerrar": "Cerrar el período",
         "reabrirTitulo": "¿Reabrir {nombre}?",
         "motivo": "Motivo de la reapertura",
-        "confirmarReabrir": "Sí, reabrir el período",
+        "confirmarReabrir": "Reabrir el período",
         "vacioTitulo": "Todavía no hay períodos",
         "vacioTexto": "El primer período se crea solo al registrar el primer documento del mes."
       },
@@ -6707,7 +6707,7 @@
         "vacioTexto": "El catálogo básico lo siembran las migraciones de contabilidad.",
         "editar": "Editar",
         "editarCuenta": "Editar la cuenta {codigo}",
-        "nuevaRaiz": "Nueva cuenta principal"
+        "nuevaRaiz": "Crear cuenta principal"
       },
       "cuenta": {
         "codigo": "Código",
@@ -6721,12 +6721,12 @@
         "desactivar": {
           "titulo": "Desactivar la cuenta",
           "descripcion": "{cuenta} deja de estar disponible para registros nuevos. Su historia se conserva. Solo se puede si no tiene saldo, ni subcuentas activas, ni nada que la use.",
-          "confirmar": "Sí, desactivar"
+          "confirmar": "Desactivar cuenta"
         },
         "activar": {
           "titulo": "Activar la cuenta",
           "descripcion": "{cuenta} vuelve a estar disponible para registros nuevos.",
-          "confirmar": "Sí, activar"
+          "confirmar": "Activar cuenta"
         },
         "tipo": "Tipo de cuenta",
         "recibeAsientos": "Recibe asientos",
@@ -6827,7 +6827,7 @@
       "titulo": "Asientos contables",
       "subtitulo": "El libro diario: los asientos que generan los documentos y los que se registran a mano.",
       "recurrentes": "Recurrentes",
-      "nuevo": "Nuevo asiento",
+      "nuevo": "Registrar asiento",
       "vacio": "Todavía no hay asientos",
       "vacioTexto": "Aparecen aquí al contabilizar recibos y facturas, o al registrar un asiento manual.",
       "vacioFiltro": "Ningún asiento coincide con el filtro",
@@ -6949,7 +6949,7 @@
         "titulo": "Asientos recurrentes",
         "subtitulo": "Plantillas de asientos que se repiten cada mes. Nunca se generan solas: alguien las genera y queda en la bitácora.",
         "volver": "Volver a los asientos",
-        "nueva": "Nueva plantilla",
+        "nueva": "Crear plantilla",
         "vacio": "No hay plantillas recurrentes",
         "vacioTexto": "Crea una para los asientos que se repiten cada mes, como un alquiler o una provisión.",
         "nunca": "Nunca",
@@ -7021,7 +7021,7 @@
       "antetitulo": "Contabilidad",
       "titulo": "Directorio de Terceros",
       "subtitulo": "Donantes, proveedores y colaboradores con validación de RNC/cédula y debida diligencia (Ley 155-17).",
-      "nuevoTercero": "Nuevo tercero",
+      "nuevoTercero": "Agregar tercero",
       "registrarTercero": "Registrar Tercero",
       "tipoPersona": "Tipo de persona",
       "tipoId": "Tipo de documento",
@@ -7077,7 +7077,7 @@
       "titulo": "Donaciones e Ingresos",
       "subtitulo": "Registro de donaciones en efectivo y en especie, promesas y calendario de cobro.",
       "nuevaDonacion": "Registrar donación",
-      "nuevaPromesa": "Nueva promesa",
+      "nuevaPromesa": "Registrar promesa",
       "registrarDonacion": "Registrar Donación",
       "donante": "Donante / Patrocinador",
       "seleccioneDonante": "Seleccione un donante...",
@@ -7114,7 +7114,7 @@
       "avanceCobro": "Avance de cobro",
       "cuota": "Cuota",
       "cuotasMas": "cuotas más",
-      "registrarPromesaCompromiso": "Nueva Promesa de Donación",
+      "registrarPromesaCompromiso": "Nueva promesa de donación",
       "montoTotalCompromiso": "Monto total comprometido",
       "frecuenciaCobro": "Frecuencia de cobro",
       "mensual": "Mensual",
@@ -7138,7 +7138,7 @@
       "antetitulo": "Contabilidad",
       "titulo": "Órdenes de Compra",
       "subtitulo": "Gestión de compras, requisiciones y circuito de aprobación por monto.",
-      "nuevaOrdenCompra": "Nueva orden de compra",
+      "nuevaOrdenCompra": "Crear orden de compra",
       "crearOrdenCompra": "Crear Orden de Compra",
       "proveedor": "Proveedor",
       "seleccioneProveedor": "Seleccione un proveedor...",
@@ -7283,7 +7283,7 @@
       "antetitulo": "Contabilidad",
       "titulo": "Centros de Costo y Programas",
       "subtitulo": "Programas misionales (Becas, 360, Comedor) y centros de imputación de costos.",
-      "nuevo": "Nuevo centro de costo",
+      "nuevo": "Crear centro de costo",
       "codigo": "Código",
       "nombre": "Nombre del centro",
       "programa": "Programa",
@@ -7462,7 +7462,7 @@
         "empleados": "Personal institucional",
         "calculadora": "Calculadora laboral (Ley 16-92)"
       },
-      "nueva": "Nueva corrida de nómina",
+      "nueva": "Iniciar corrida de nómina",
       "nuevoEmpleado": "Registrar empleado",
       "codigo": "Código",
       "periodo": "Período",
@@ -7908,7 +7908,7 @@
         "programas": {
           "titulo": "Programas",
           "ayuda": "Programas, proyectos o áreas asignables a cada empleado. Solo los programas activos aparecen al registrar un empleado nuevo.",
-          "nuevo": "Nuevo programa",
+          "nuevo": "Crear programa",
           "nuevoTitulo": "Crear programa",
           "editarTitulo": "Editar programa",
           "nombre": "Nombre del programa",
@@ -8013,7 +8013,7 @@
         "movimientos": "Kardex de movimientos",
         "tomas": "Tomas físicas y ajustes"
       },
-      "nuevo": "Nuevo artículo",
+      "nuevo": "Agregar artículo",
       "nuevoMovimiento": "Registrar entrada o consumo",
       "nuevaToma": "Iniciar toma física",
       "codigo": "Código",
@@ -9368,7 +9368,7 @@
     "minimizar": "Minimizar",
     "limpiar": "Reiniciar conversación",
     "confirmarLimpiar": "¿Deseas borrar el historial de esta conversación?",
-    "nuevoChat": "Nuevo chat",
+    "nuevoChat": "Iniciar chat nuevo",
     "historial": "Historial de chats",
     "historialTitulo": "Conversaciones ({n})",
     "sinHistorial": "Aún no tienes conversaciones guardadas.",
@@ -9494,7 +9494,7 @@
     "eyebrow": "OPERACIONES DIARIAS",
     "heading": "Lo que me toca hoy",
     "viewGeneralBoard": "Ver Tablero General",
-    "submitExpense": "Rendir Gasto / Factura",
+    "submitExpense": "Rendir gasto o factura",
     "pendingTasks": "Por hacer",
     "prioritized": "Prioritarias",
     "inProgress": "En curso",
@@ -9512,7 +9512,7 @@
     "filterDoing": "En curso",
     "filterReview": "En revisión",
     "filterDone": "Completadas",
-    "newQuickTask": "Nueva Tarea Rápida",
+    "newQuickTask": "Crear tarea rápida",
     "newQuickTaskTitle": "Registrar Tarea Rápida",
     "taskTitle": "Título de la tarea",
     "taskDescription": "Detalles o instrucciones",
@@ -9582,7 +9582,7 @@
     "assignProgram": "Asignar a Programa Social / Proyecto",
     "selectProgramHint": "Selecciona un programa o proyecto...",
     "conceptDescription": "Concepto / Justificación del Gasto",
-    "submitVoucher": "Enviar Rendición a Contabilidad",
+    "submitVoucher": "Enviar rendición a Contabilidad",
     "submitSuccess": "Comprobante enviado a Contabilidad exitosamente.",
     "submitError": "No se pudo enviar el comprobante.",
     "filterAll": "Todas",
@@ -10215,7 +10215,7 @@
     },
     "liceosGestion": {
       "subtitulo": "Crea los liceos, asigna a cada profesor y fija su ubicación exacta en el mapa.",
-      "nuevo": "Nuevo liceo",
+      "nuevo": "Agregar liceo",
       "editar": "Editar liceo",
       "ubicacionAparte": "La ubicación exacta se fija en el mapa, con «Ubicar en el mapa».",
       "guardar": "Guardar",
@@ -10896,7 +10896,7 @@
     "save": "Guardar",
     "cancel": "Cancelar",
     "university": {
-      "new": "Nueva universidad",
+      "new": "Agregar universidad",
       "acronym": "Siglas",
       "name": "Nombre",
       "regime": "Régimen",
@@ -10915,14 +10915,14 @@
     },
     "career": {
       "title": "Carreras",
-      "new": "Nueva carrera",
+      "new": "Agregar carrera",
       "name": "Nombre de la carrera",
       "empty": "Esta universidad aún no tiene carreras",
       "counts": "{pensums} planes de estudios · {students} estudiantes"
     },
     "pensum": {
       "title": "Plan de estudios",
-      "new": "Nuevo plan de estudios",
+      "new": "Agregar plan de estudios",
       "version": "Versión o año del plan",
       "versionLabel": "Plan {version}",
       "currentLabel": "Vigencia",
@@ -11714,7 +11714,7 @@
       "attendance": "Asistencia {n}%"
     },
     "tasks": {
-      "new": "Nueva tarea",
+      "new": "Crear tarea",
       "create": "Crear tarea",
       "created": "Tarea publicada.",
       "name": "Título",
@@ -11997,23 +11997,23 @@
       "income": "Ingresos del mes"
     },
     "primary": {
-      "newRequest": "Nueva solicitud",
+      "newRequest": "Crear solicitud",
       "register": "Registrar",
       "publishTask": "Publicar tarea",
       "more": "Más opciones para crear"
     },
     "quick": {
-      "newFile": "Nuevo expediente",
+      "newFile": "Crear expediente",
       "uploadGrades": "Subir calificaciones",
       "sponsorLetter": "Carta a patrocinador",
       "expenseReceipt": "Recibo de egreso",
       "incomeReceipt": "Recibo de ingreso",
       "manualEntry": "Asiento manual",
       "cashCount": "Arqueo de caja",
-      "newRequest": "Nueva solicitud",
-      "newProject": "Nuevo proyecto",
+      "newRequest": "Crear solicitud",
+      "newProject": "Crear proyecto",
       "viewReports": "Ver reportes",
-      "newTask": "Nueva tarea",
+      "newTask": "Crear tarea",
       "takeAttendance": "Pasar asistencia",
       "toGrade": "Por calificar",
       "myClasses": "Mis clases",
@@ -12733,7 +12733,7 @@
       "notReady": "Todavía no está listo",
       "opensAt": "Abre el {fecha}",
       "closed": "Cerrado",
-      "continue": "Continuar",
+      "continue": "Continuar examen",
       "confirmTimed": "Tendrás {n} minutos desde que empieces y el reloj no se detiene si sales. ¿Empezar ahora?",
       "startNow": "Empezar ahora",
       "notYet": "Todavía no",

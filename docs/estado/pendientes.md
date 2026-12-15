@@ -11,6 +11,17 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 (historial) o en su plan. Los temas grandes tienen plan propio en
 [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md).
 
+**Cerrado el 15 dic 2026**
+
+- [x] Botones con verbo primero (skill `vectorlab-ux-skills:verbs`): 61 etiquetas de acción en es y en. «Nuevo/Nueva X» pasa a «Crear X» (proyecto, tarea, solicitud, expediente…), «Agregar X» (proveedor, materia, universidad…) o «Registrar X» (recibo, asiento, factura, movimiento, promesa); las confirmaciones pierden el «Sí,» delante («Eliminar definitivamente», «Cerrar el período»); «Continuar» del examen es «Continuar examen»; el «Listo» del selector de fecha es «Cerrar»; tres etiquetas salen de Title Case. Los títulos de panel («Nuevo expediente») se quedan. `docs/ux-rules.md` regla 5 ya no pone «Nuevo expediente» de ejemplo.
+- [x] Sistema de diseño publicado (privado) con los tokens de `globals.css` en claro, oscuro y acento negro: https://claude.ai/artifact/ByUUUpajhWMm7FPhStAyXd. Clasificación de las skills de Claude en `docs/referencia/skills-de-claude.md`.
+
+**Abierto que apareció el 15 dic 2026**
+
+- [ ] Botones de solo sustantivo que no empiezan por «Nuevo» («Detalles», «Configuración» en menús ⋯): la pasada de verbos solo miró «Nuevo/Nueva», «Sí,», «Listo», «Continuar» y Title Case.
+- [ ] Normas que no cuadran con el código (vistas al documentar el sistema de diseño): `ux-rules.md` da colores de estado viejos (#16A34A…; los tokens son #15803d…), radio de botón 8 px (es píldora), inputs 36 px (son 40) y chip activo en tinta (`design-system.md` dice marca); `StatusBadge` pinta un punto y no el icono de `ICONO_TOKEN`; los alias de `CLAUDE.md` (#187a99, #0a6a8a, #5FB8D4) no son los tokens; `--chart-1…6` aún con ámbar/violeta/esmeralda sin uso.
+- [ ] Choques del portal con VectorLab sin decidir: 4 pesos de letra (700 en H1 y cifras), cuerpo 14 px, duraciones 120/160/240 ms, botones y campos animan color y sombra, pastilla de 22 px, `shadow-overlay` con alfa 0,14.
+
 **Cerrado el 14 dic 2026**
 
 - [x] Botones y campos con la misma forma: los campos de una línea pasan a píldora (`rounded-campo`, como el botón) y el área de texto a `rounded-area` (20 px). Aplicado en los primitivos (`Input`, `Select`, `CampoFecha`, `ComboboxBuscador`, `SelectBuscable`, `Textarea`) y en ~85 campos nativos sueltos que usaban 12 px o `rounded-md`; el botón de archivo (`file:`) también en píldora. Normas al día (`CLAUDE.md`, `AGENTS.md`, `design-system.md`, `09-sistema-visual.md`).

@@ -95,7 +95,7 @@
       "borrar": "Clear",
       "hoy": "Today",
       "esteMes": "This month",
-      "listo": "Done",
+      "listo": "Close",
       "horas": "Hour",
       "minutos": "Min"
     }
@@ -461,10 +461,10 @@
       "ia": "AI",
       "monthlyService": "Monthly service"
     },
-    "newFileAction": "New student file",
-    "newRequestAction": "New request",
+    "newFileAction": "Create student file",
+    "newRequestAction": "Create request",
     "newReceiptAction": "Record a receipt",
-    "newEntryAction": "New manual entry",
+    "newEntryAction": "Record manual entry",
     "pasaje": "Transport allowance",
     "recruitment": "Recruitment",
     "monthlyService": "Monthly service",
@@ -755,12 +755,12 @@
     "tasks": {
       "title": "Tasks",
       "description": "Drag a card to change its status, or use the card menu.",
-      "new": "New task"
+      "new": "Create task"
     },
     "projects": {
       "title": "Projects",
       "description": "Ongoing initiatives and their real progress.",
-      "new": "New project",
+      "new": "Create project",
       "empty": "No projects yet",
       "emptyHint": "Create the first one to group the team's tasks.",
       "backToProjects": "Back to Projects",
@@ -933,7 +933,7 @@
       "kpiValor": "Estimated Value",
       "buscarPlaceholder": "Search by code, name, custodian, serial or location...",
       "escanearQr": "Scan QR",
-      "nuevoActivo": "New Asset",
+      "nuevoActivo": "Register asset",
       "todasCategorias": "All Categories ({count})",
       "categorias": {
         "herramientas": "Tools",
@@ -1028,7 +1028,7 @@
     },
     "activities": {
       "title": "Activities",
-      "new": "New activity",
+      "new": "Create activity",
       "empty": "No activities",
       "moveError": "The activity could not be moved. Try again.",
       "editTitle": "Edit activity",
@@ -1139,7 +1139,7 @@
       "lead": "Owner"
     },
     "newEvent": {
-      "action": "New event",
+      "action": "Create event",
       "title": "New event",
       "subtitle": "It goes on the whole team's calendar.",
       "timeHint": "Leave empty if it lasts all day.",
@@ -1250,7 +1250,7 @@
     "forbidden": "You do not have access to staff management",
     "forbiddenHint": "It requires the “usuarios.administrar” permission. Ask coordination for it.",
     "backToHub": "Back to the admin hub",
-    "newAccount": "New account",
+    "newAccount": "Create account",
     "newAccountHint": "The system is invitation-only: nobody signs up on their own.",
     "fieldEmail": "Email",
     "fieldName": "Name",
@@ -1359,7 +1359,7 @@
     "remove": {
       "title": "Remove the high school record",
       "confirm": "The grades, the photos and both averages of this student will be deleted. This cannot be undone.",
-      "yes": "Yes, remove the record",
+      "yes": "Remove the record",
       "no": "Cancel"
     },
     "minimum": {
@@ -1778,7 +1778,7 @@
       "confirmPost": "Post the receipt from {proveedor} by {empleado} for {monto}?"
     },
     "expedientes": {
-      "nuevo": "New record",
+      "nuevo": "Create record",
       "titulo": "New record",
       "guardar": "Save record",
       "llenarDesdeDocumento": "Fill from document",
@@ -1855,7 +1855,7 @@
     "eyebrow": "Records",
     "title": "Student records",
     "description": "Each record is the full file of a young person at the foundation.",
-    "new": "New record",
+    "new": "Create record",
     "count": "{count, plural, =1 {# record} other {# records}}",
     "noGpa": "No grades yet",
     "limitHint": "Showing the first 200. Narrow your search to see the rest.",
@@ -2094,7 +2094,7 @@
       "viewFull": "View full record",
       "preview": "Quick view",
       "delete": "Delete record",
-      "confirmDelete": "Yes, delete permanently",
+      "confirmDelete": "Delete permanently",
       "deleting": "Deleting…",
       "confirmTitle": "Delete {name}'s record?",
       "inUseTitle": "{name}'s record has history",
@@ -2338,7 +2338,7 @@
       "assignGrant": "Assign sponsor / grant",
       "letters": "Sponsor letters",
       "monthly": "This month's services",
-      "newRequest": "New request",
+      "newRequest": "Create request",
       "classes360": "Global Effect 360",
       "addCost": "Log cost or expense",
       "habitudes": "Habitudes / Schools"
@@ -2497,7 +2497,7 @@
     "subjects": {
       "title": "Subjects",
       "description": "Subject catalog by term.",
-      "new": "New subject",
+      "new": "Add subject",
       "count": "{count, plural, =1 {# subject} other {# subjects}}",
       "empty": "No subjects yet",
       "emptyHint": "Create the first one to start building the term.",
@@ -2699,7 +2699,7 @@
     "terms": {
       "title": "Terms",
       "description": "The Foundation's terms and everything attached to each one.",
-      "new": "New term",
+      "new": "Create term",
       "empty": "No terms yet",
       "emptyHint": "Create the first term so subjects, courses and enrollment can hang off it.",
       "inProgress": "Today falls inside",
@@ -3601,7 +3601,7 @@
     "errGeneric": "Could not complete. Try again.",
     "catalogTitle": "Programme catalogue",
     "catalogEmpty": "The catalogue is empty. Add the first subject.",
-    "newSubject": "New subject",
+    "newSubject": "Add subject",
     "fieldName": "Name",
     "fieldCode": "Code",
     "fieldCredits": "Credits",
@@ -3947,7 +3947,7 @@
     },
     "title": "Sponsors",
     "description": "People and organisations that sustain the Foundation, and what each one contributes.",
-    "new": "New sponsor",
+    "new": "Add sponsor",
     "edit": "Edit",
     "search": "Search",
     "searchPlaceholder": "Name or country",
@@ -4074,7 +4074,7 @@
     "allTypes": "All types",
     "allCategories": "All categories",
     "allMonths": "All months",
-    "new": "New entry",
+    "new": "Record entry",
     "edit": "Correct",
     "delete": "Delete",
     "empty": "No entries yet",
@@ -4187,7 +4187,7 @@
         "participants": "Participants"
       },
       "participantsWarning": "Participants are typed in program by program. There is no enrolment table for academies, so this figure is not computed: if you need to know who is in each program, one has to be created.",
-      "new": "New program",
+      "new": "Create program",
       "edit": "Edit",
       "delete": "Delete",
       "deleting": "Deleting…",
@@ -4216,7 +4216,7 @@
         "programs": "Programs"
       },
       "count": "{count, plural, one {# material} other {# materials}}",
-      "new": "New material",
+      "new": "Add material",
       "edit": "Edit",
       "delete": "Delete",
       "deleting": "Deleting…",
@@ -5158,7 +5158,7 @@
       "totalDop": "Total in pesos",
       "recientes": "Recent receipts",
       "verTodos": "See all",
-      "nuevoRecibo": "New receipt",
+      "nuevoRecibo": "Record receipt",
       "tasa": "Today's rate",
       "tasaVacia": "No exchange rate recorded yet.",
       "tasaDe": "Buy {compra} · Sell {venta} · {fuente}, {fecha}",
@@ -5517,7 +5517,7 @@
       "anularTitulo": "Reverse this reconciliation?",
       "anularMensaje": "This action will void the selected reconciliation and return both the bank transaction and the journal entry back to the Reconcile tab so they can be matched again.",
       "cancelar": "Cancel",
-      "anularConfirmar": "Yes, undo reconciliation",
+      "anularConfirmar": "Undo reconciliation",
       "importar": {
         "boton": "Upload statement (.csv)",
         "titulo": "Upload bank statement",
@@ -5564,7 +5564,7 @@
     "recibos": {
       "titulo": "Receipts",
       "subtitulo": "Income receipts and payment vouchers, in a single search.",
-      "nuevo": "New receipt",
+      "nuevo": "Record receipt",
       "exportar": "Export CSV",
       "filtros": "Filters",
       "masFiltros": "More filters",
@@ -5702,7 +5702,7 @@
     "proveedores": {
       "titulo": "Suppliers",
       "subtitulo": "Profiles, bank accounts, invoices and statement.",
-      "nuevo": "New supplier",
+      "nuevo": "Add supplier",
       "buscar": "Name, RNC or ID number",
       "buscarBoton": "Search",
       "vacio": "No suppliers",
@@ -5764,7 +5764,7 @@
     "proveedor": {
       "volver": "Suppliers",
       "editar": "Edit",
-      "nuevaFactura": "New invoice",
+      "nuevaFactura": "Record invoice",
       "datos": "Details",
       "cuentas": "Bank accounts",
       "cuentasVacio": "No accounts recorded.",
@@ -5861,7 +5861,7 @@
     "cajas": {
       "titulo": "Petty Cash & Cash Counts",
       "subtitulo": "Petty cash control, vouchers, minor expenses and physical denomination reconciliations.",
-      "nuevaCaja": "New petty cash",
+      "nuevaCaja": "Open petty cash",
       "crearCaja": "Create cash box",
       "codigo": "Code",
       "numero": "Number",
@@ -6478,7 +6478,7 @@
       },
       "formatosBanco": {
         "titulo": "Bank statement formats (.csv)",
-        "nuevo": "New format",
+        "nuevo": "Create format",
         "vacioTitulo": "No bank formats configured",
         "dialogoNuevo": "New bank format",
         "dialogoEditar": "Edit bank format",
@@ -6620,7 +6620,7 @@
         "vacioTitulo": "No parameters loaded",
         "vacioTexto": "Legal parameters are seeded by the accounting migrations.",
         "retenciones": {
-          "nueva": "New withholding",
+          "nueva": "Add withholding",
           "editar": "Edit withholding",
           "impuesto": {
             "isr": "Income tax (ISR) withholdings",
@@ -6644,7 +6644,7 @@
         }
       },
       "vigencia": {
-        "abrir": "New effective period",
+        "abrir": "Open effective period",
         "titulo": "New effective period: {nombre}",
         "descripcion": "The current row ends the day before the date you choose, and the new one applies from that date. The previous value is not deleted.",
         "desde": "Effective from",
@@ -6673,10 +6673,10 @@
         "cerrar": "Close",
         "reabrir": "Reopen",
         "cerrarTitulo": "Close {nombre}?",
-        "confirmarCerrar": "Yes, close the period",
+        "confirmarCerrar": "Close the period",
         "reabrirTitulo": "Reopen {nombre}?",
         "motivo": "Reason for reopening",
-        "confirmarReabrir": "Yes, reopen the period",
+        "confirmarReabrir": "Reopen the period",
         "vacioTitulo": "No periods yet",
         "vacioTexto": "The first period is created automatically when the month's first document is recorded."
       },
@@ -6707,7 +6707,7 @@
         "vacioTexto": "The basic chart is seeded by the accounting migrations.",
         "editar": "Edit",
         "editarCuenta": "Edit account {codigo}",
-        "nuevaRaiz": "New top-level account"
+        "nuevaRaiz": "Create top-level account"
       },
       "cuenta": {
         "codigo": "Code",
@@ -6721,12 +6721,12 @@
         "desactivar": {
           "titulo": "Deactivate the account",
           "descripcion": "{cuenta} will no longer be available for new records. Its history is kept. Only allowed if it has no balance, no active sub-accounts and nothing uses it.",
-          "confirmar": "Yes, deactivate"
+          "confirmar": "Deactivate account"
         },
         "activar": {
           "titulo": "Activate the account",
           "descripcion": "{cuenta} becomes available for new records again.",
-          "confirmar": "Yes, activate"
+          "confirmar": "Activate account"
         },
         "tipo": "Account type",
         "recibeAsientos": "Accepts entries",
@@ -6827,7 +6827,7 @@
       "titulo": "Journal entries",
       "subtitulo": "The general journal: entries generated by documents and entries recorded by hand.",
       "recurrentes": "Recurring",
-      "nuevo": "New entry",
+      "nuevo": "Record entry",
       "vacio": "No journal entries yet",
       "vacioTexto": "They appear here when receipts and invoices are posted, or when a manual entry is recorded.",
       "vacioFiltro": "No entries match the filter",
@@ -6949,7 +6949,7 @@
         "titulo": "Recurring entries",
         "subtitulo": "Templates for entries that repeat every month. They never run on their own: someone generates them and it is logged.",
         "volver": "Back to journal entries",
-        "nueva": "New template",
+        "nueva": "Create template",
         "vacio": "No recurring templates",
         "vacioTexto": "Create one for entries that repeat every month, such as rent or an accrual.",
         "nunca": "Never",
@@ -7021,7 +7021,7 @@
       "antetitulo": "Accounting",
       "titulo": "Third Parties Directory",
       "subtitulo": "Donors, suppliers and staff with RNC/ID validation and due diligence (Law 155-17).",
-      "nuevoTercero": "New third party",
+      "nuevoTercero": "Add third party",
       "registrarTercero": "Register Third Party",
       "tipoPersona": "Person type",
       "tipoId": "ID type",
@@ -7077,7 +7077,7 @@
       "titulo": "Donations & Income",
       "subtitulo": "Cash and in-kind donation records, pledges and collection schedule.",
       "nuevaDonacion": "Record donation",
-      "nuevaPromesa": "New pledge",
+      "nuevaPromesa": "Record pledge",
       "registrarDonacion": "Record Donation",
       "donante": "Donor / Sponsor",
       "seleccioneDonante": "Select a donor...",
@@ -7114,7 +7114,7 @@
       "avanceCobro": "Collection progress",
       "cuota": "Installment",
       "cuotasMas": "more installments",
-      "registrarPromesaCompromiso": "New Donation Pledge",
+      "registrarPromesaCompromiso": "New donation pledge",
       "montoTotalCompromiso": "Total pledged amount",
       "frecuenciaCobro": "Billing frequency",
       "mensual": "Monthly",
@@ -7138,7 +7138,7 @@
       "antetitulo": "Accounting",
       "titulo": "Purchase Orders",
       "subtitulo": "Purchasing management, requisitions and tiered approval flow.",
-      "nuevaOrdenCompra": "New purchase order",
+      "nuevaOrdenCompra": "Create purchase order",
       "crearOrdenCompra": "Create Purchase Order",
       "proveedor": "Supplier",
       "seleccioneProveedor": "Select a supplier...",
@@ -7283,7 +7283,7 @@
       "antetitulo": "Accounting",
       "titulo": "Cost Centers and Programs",
       "subtitulo": "Mission programs (Scholarships, 360, Community Kitchen) and cost allocation centers.",
-      "nuevo": "New cost center",
+      "nuevo": "Create cost center",
       "codigo": "Code",
       "nombre": "Center name",
       "programa": "Program",
@@ -7462,7 +7462,7 @@
         "empleados": "Institutional staff",
         "calculadora": "Labor calculator (Law 16-92)"
       },
-      "nueva": "New payroll run",
+      "nueva": "Start payroll run",
       "nuevoEmpleado": "Register employee",
       "codigo": "Code",
       "periodo": "Period",
@@ -7908,7 +7908,7 @@
         "programas": {
           "titulo": "Programs",
           "ayuda": "Programs, projects or areas assignable to each employee. Only active programs appear when creating a new employee.",
-          "nuevo": "New program",
+          "nuevo": "Create program",
           "nuevoTitulo": "Create program",
           "editarTitulo": "Edit program",
           "nombre": "Program name",
@@ -8013,7 +8013,7 @@
         "movimientos": "Kardex movements",
         "tomas": "Physical counts & adjustments"
       },
-      "nuevo": "New item",
+      "nuevo": "Add item",
       "nuevoMovimiento": "Record receipt or issue",
       "nuevaToma": "Start physical count",
       "codigo": "Code",
@@ -9368,7 +9368,7 @@
     "minimizar": "Minimize",
     "limpiar": "Reset conversation",
     "confirmarLimpiar": "Do you want to clear the conversation history?",
-    "nuevoChat": "New chat",
+    "nuevoChat": "Start new chat",
     "historial": "Chat history",
     "historialTitulo": "Conversations ({n})",
     "sinHistorial": "You have no saved conversations yet.",
@@ -9494,7 +9494,7 @@
     "eyebrow": "DAILY OPERATIONS",
     "heading": "What's on my plate today",
     "viewGeneralBoard": "View General Board",
-    "submitExpense": "Submit Expense / Invoice",
+    "submitExpense": "Submit expense or invoice",
     "pendingTasks": "To do",
     "prioritized": "Prioritized",
     "inProgress": "In progress",
@@ -9512,7 +9512,7 @@
     "filterDoing": "Doing",
     "filterReview": "In review",
     "filterDone": "Completed",
-    "newQuickTask": "New Quick Task",
+    "newQuickTask": "Create quick task",
     "newQuickTaskTitle": "Log Quick Task",
     "taskTitle": "Task title",
     "taskDescription": "Details or instructions",
@@ -9582,7 +9582,7 @@
     "assignProgram": "Assign to Social Program / Project",
     "selectProgramHint": "Select a program or project...",
     "conceptDescription": "Expense Concept / Justification",
-    "submitVoucher": "Submit Voucher to Accounting",
+    "submitVoucher": "Submit voucher to Accounting",
     "submitSuccess": "Voucher successfully submitted to Accounting.",
     "submitError": "Could not submit voucher.",
     "filterAll": "All",
@@ -10215,7 +10215,7 @@
     },
     "liceosGestion": {
       "subtitulo": "Create the schools, assign each teacher and set the exact location on the map.",
-      "nuevo": "New school",
+      "nuevo": "Add school",
       "editar": "Edit school",
       "ubicacionAparte": "The exact location is set on the map, with «Locate on map».",
       "guardar": "Save",
@@ -10896,7 +10896,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "university": {
-      "new": "New university",
+      "new": "Add university",
       "acronym": "Acronym",
       "name": "Name",
       "regime": "Term system",
@@ -10915,14 +10915,14 @@
     },
     "career": {
       "title": "Programs",
-      "new": "New program",
+      "new": "Add program",
       "name": "Program name",
       "empty": "This university has no programs yet",
       "counts": "{pensums} curricula · {students} students"
     },
     "pensum": {
       "title": "Curriculum",
-      "new": "New curriculum",
+      "new": "Add curriculum",
       "version": "Plan version or year",
       "versionLabel": "Plan {version}",
       "currentLabel": "Validity",
@@ -11714,7 +11714,7 @@
       "attendance": "Attendance {n}%"
     },
     "tasks": {
-      "new": "New assignment",
+      "new": "Create assignment",
       "create": "Create assignment",
       "created": "Assignment published.",
       "name": "Title",
@@ -11997,23 +11997,23 @@
       "income": "Income this month"
     },
     "primary": {
-      "newRequest": "New request",
+      "newRequest": "Create request",
       "register": "Record",
       "publishTask": "Publish assignment",
       "more": "More ways to create"
     },
     "quick": {
-      "newFile": "New student file",
+      "newFile": "Create student file",
       "uploadGrades": "Upload grades",
       "sponsorLetter": "Sponsor letter",
       "expenseReceipt": "Expense receipt",
       "incomeReceipt": "Income receipt",
       "manualEntry": "Manual entry",
       "cashCount": "Cash count",
-      "newRequest": "New request",
-      "newProject": "New project",
+      "newRequest": "Create request",
+      "newProject": "Create project",
       "viewReports": "View reports",
-      "newTask": "New task",
+      "newTask": "Create task",
       "takeAttendance": "Take attendance",
       "toGrade": "To grade",
       "myClasses": "My classes",
@@ -12733,7 +12733,7 @@
       "notReady": "Not ready yet",
       "opensAt": "Opens on {fecha}",
       "closed": "Closed",
-      "continue": "Continue",
+      "continue": "Resume exam",
       "confirmTimed": "You'll have {n} minutes from the start and the clock doesn't stop if you leave. Start now?",
       "startNow": "Start now",
       "notYet": "Not yet",
