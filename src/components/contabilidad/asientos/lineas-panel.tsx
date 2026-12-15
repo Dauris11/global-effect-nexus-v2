@@ -8,6 +8,7 @@ import { Monto } from "@/components/contabilidad/comun";
 import { lineasParaPanel } from "@/server/contabilidad/asientos/acciones";
 import type { LineaAsiento } from "@/server/contabilidad/asientos/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Líneas de un asiento dentro del panel lateral. Se montan solo cuando el
  * panel se abre (el contenido de un Sheet cerrado no existe), y ahí piden las
@@ -56,7 +57,7 @@ export function LineasPanel({ id }: { id: string }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {lineas.map((l) => (
+            <Paginado>{lineas.map((l) => (
               <tr key={l.id}>
                 <td className="px-3 py-2">
                   <span className="tabular-nums text-tinta-2">{l.codigo}</span> {l.cuenta}
@@ -65,7 +66,7 @@ export function LineasPanel({ id }: { id: string }) {
                 <td className="px-3 py-2 text-right">{!esCero(l.debe) && <Monto valor={l.debe} moneda="DOP" />}</td>
                 <td className="px-3 py-2 text-right">{!esCero(l.haber) && <Monto valor={l.haber} moneda="DOP" />}</td>
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
       </div>

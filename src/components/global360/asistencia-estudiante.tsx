@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dato, FilaDatos } from "@/components/ui/dato";
 import type { AsistenciaDeMateria } from "@/server/profesor/asistencia";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Asistencia del estudiante por materia, en el período que cursa. Solo cifras
  * con icono: el porcentaje cuenta las clases ya marcadas, no las futuras.
@@ -23,7 +24,7 @@ export async function AsistenciaEstudiante360({
       <h2 className="texto-titulo-seccion">{t("attendanceTitle")}</h2>
 
       <ul className="grid gap-4 md:grid-cols-2">
-        {filas.map((f) => (
+        <Paginado como="item">{filas.map((f) => (
           <li key={`${f.materia_id}-${f.periodo}`}>
             <Card>
               <CardContent className="space-y-2 pt-5">
@@ -41,7 +42,7 @@ export async function AsistenciaEstudiante360({
               </CardContent>
             </Card>
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
     </section>
   );

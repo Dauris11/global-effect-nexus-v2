@@ -15,6 +15,7 @@ import {
 } from "@/server/universidades/archivos";
 import type { ArchivoAcademico } from "@/server/universidades/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 const INICIAL: EstadoArchivo = { estado: "inicial" };
 
 /**
@@ -45,7 +46,7 @@ export function ArchivosAcademicos({
         <p className="texto-meta">{t("files.none")}</p>
       ) : (
         <ul className="divide-y divide-linea rounded-card border border-linea">
-          {archivos.map((a) => (
+          <Paginado como="item">{archivos.map((a) => (
             <li key={a.id} className="flex items-center gap-3 p-3">
               <FileText className="size-5 shrink-0 text-tinta-3" />
               <div className="min-w-0 flex-1">
@@ -59,7 +60,7 @@ export function ArchivosAcademicos({
               </div>
               {puedeEscribir && <BotonQuitar id={a.id} />}
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       )}
 
@@ -100,12 +101,12 @@ export function ArchivosAcademicos({
           )}
           {estado.estado === "ok" && estado.lectura && estado.lectura.avisos.length > 0 && (
             <ul className="space-y-1 text-sm">
-              {estado.lectura.avisos.map((a) => (
+              <Paginado como="item">{estado.lectura.avisos.map((a) => (
                 <li key={a} className="flex items-start gap-2">
                   <AlertCircle className="mt-0.5 size-4 shrink-0 text-tinta-3" />
                   {t(`files.warnings.${a}`)}
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           )}
           <Button type="submit" size="sm" cargando={enviando}>

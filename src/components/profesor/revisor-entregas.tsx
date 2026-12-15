@@ -26,6 +26,7 @@ import type { EntregaRevisable, TareaRevisable } from "@/lib/revision-entregas";
 import { cn } from "@/lib/utils";
 import { calificarEntregaMoodleAction } from "@/server/moodle/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 type Filtro = "pendientes" | "calificadas" | "todas";
 
 /**
@@ -150,7 +151,7 @@ export function RevisorEntregas({
           </div>
 
           <ul className="space-y-2">
-            {tareas.map((candidata) => {
+            <Paginado como="item">{tareas.map((candidata) => {
               const activa = candidata.id === tareaId;
               const pendientesDeEsta = totalPendientes(candidata);
 
@@ -228,7 +229,7 @@ export function RevisorEntregas({
                   </div>}
                 </li>
               );
-            })}
+            })}</Paginado>
           </ul>
         </aside>
 

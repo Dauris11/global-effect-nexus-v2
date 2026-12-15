@@ -16,6 +16,7 @@ import { LIMITE_BYTES_ENVIO, reducirFoto } from "@/lib/reducir-foto";
 import { cn } from "@/lib/utils";
 import { registrarVisitaLiceoAction } from "@/server/habitudes/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 type Foto = { archivo: File; vista: string };
 
 /**
@@ -220,7 +221,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
         />
         {fotos.length > 0 && (
           <ul className="grid grid-cols-3 gap-2">
-            {fotos.map((f, i) => (
+            <Paginado como="item">{fotos.map((f, i) => (
               <li key={f.vista} className="relative aspect-square overflow-hidden rounded-control bg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element -- vista previa local (blob:), next/image no aplica */}
                 <img src={f.vista} alt={t("photoN", { n: i + 1 })} className="size-full object-cover" />
@@ -232,7 +233,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
                   <X aria-hidden className="size-4" />
                 </Button>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         )}
       </div>

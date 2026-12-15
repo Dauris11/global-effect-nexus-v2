@@ -14,6 +14,7 @@ import { fechaCorta } from "@/lib/fechas";
 import { anioEscolar, promediosDelRecord } from "@/lib/record-liceo";
 import type { RecordLiceoDelEstudiante } from "@/server/record-liceo/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Segundo desplegable de la pestaña académica: Información e índice del Liceo.
  * Muestra el promedio general y anual en cabecera, filtros por grado/rendimiento/materia
@@ -164,12 +165,12 @@ export function SeccionLiceoDesplegable({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-linea">
-                      {g.notas.map((n, j) => (
+                      <Paginado>{g.notas.map((n, j) => (
                         <tr key={j}>
                           <td className="px-3 py-2 break-words">{n.materia}</td>
                           <td className="px-3 py-2 text-right tabular-nums">{n.nota}</td>
                         </tr>
-                      ))}
+                      ))}</Paginado>
                     </tbody>
                   </table>
                 </details>
@@ -187,7 +188,7 @@ export function SeccionLiceoDesplegable({
         <div className="space-y-2">
           <h3 className="texto-titulo-tarjeta">{t("photosTitle")}</h3>
           <ul className="flex flex-wrap gap-2">
-            {datos.fotos.map((f, i) => (
+            <Paginado como="item">{datos.fotos.map((f, i) => (
               <li key={f.id}>
                 <a href={`/api/archivos-academicos/${f.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-linea px-3 py-1.5 text-sm font-medium text-marca-700 hover:bg-muted">
                   <FileImage className="size-4" />
@@ -195,7 +196,7 @@ export function SeccionLiceoDesplegable({
                   {f.pendiente && <span className="texto-meta font-normal">· {t("photoPending")}</span>}
                 </a>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         </div>
       )}

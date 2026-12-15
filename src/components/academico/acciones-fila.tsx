@@ -21,6 +21,7 @@ import {
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import type { EstadoCatalogo } from "@/server/academico/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Editar y eliminar una fila del catálogo académico.
  *
@@ -115,7 +116,7 @@ export function AccionesFila({
 
           {enUso && dependencias.length > 0 && (
             <ul className="space-y-1.5">
-              {dependencias.map(([clave, cuantos]) => (
+              <Paginado como="item">{dependencias.map(([clave, cuantos]) => (
                 <li
                   key={clave}
                   className="bg-muted/40 flex items-center justify-between rounded-lg px-3 py-2 text-xs"
@@ -125,7 +126,7 @@ export function AccionesFila({
                   </span>
                   <b>{cuantos}</b>
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           )}
 

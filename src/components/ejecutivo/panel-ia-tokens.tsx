@@ -44,6 +44,7 @@ import type {
   ResumenMesDetalle,
 } from "@/server/ia/consultas-admin";
 
+import { Paginado } from "@/components/app/paginado";
 export function PanelIATokens({
   resumen,
   porDia,
@@ -338,7 +339,7 @@ export function PanelIATokens({
               <p className="texto-meta py-6 text-center">{t("charts.empty")}</p>
             ) : (
               <ul className="divide-linea divide-y">
-                {porModelo.map((m) => (
+                <Paginado como="item">{porModelo.map((m) => (
                   <li
                     key={m.clave}
                     className="flex items-center justify-between gap-3 py-2.5 text-sm"
@@ -354,7 +355,7 @@ export function PanelIATokens({
                       <span className="texto-meta block">{dinero(m.costo)}</span>
                     </span>
                   </li>
-                ))}
+                ))}</Paginado>
               </ul>
             )}
           </CardContent>
@@ -432,7 +433,7 @@ export function PanelIATokens({
                   <p className="texto-meta py-6 text-center">{t("charts.empty")}</p>
                 ) : (
                   <ul className="divide-linea divide-y">
-                    {desglose.herramientasTop.map((h) => (
+                    <Paginado como="item">{desglose.herramientasTop.map((h) => (
                       <li
                         key={h.herramienta}
                         className="flex items-center justify-between gap-3 py-2 text-sm"
@@ -454,7 +455,7 @@ export function PanelIATokens({
                           </span>
                         </div>
                       </li>
-                    ))}
+                    ))}</Paginado>
                   </ul>
                 )}
               </CardContent>
@@ -469,7 +470,7 @@ export function PanelIATokens({
                   <p className="texto-meta py-6 text-center">{t("charts.empty")}</p>
                 ) : (
                   <ul className="divide-linea divide-y">
-                    {desglose.topConversaciones.map((c) => (
+                    <Paginado como="item">{desglose.topConversaciones.map((c) => (
                       <li
                         key={c.id}
                         className="flex items-center justify-between gap-3 py-2 text-sm"
@@ -492,7 +493,7 @@ export function PanelIATokens({
                           <span className="texto-meta block">{dinero(c.costo)}</span>
                         </div>
                       </li>
-                    ))}
+                    ))}</Paginado>
                   </ul>
                 )}
               </CardContent>

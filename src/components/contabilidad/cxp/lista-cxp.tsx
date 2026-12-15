@@ -12,6 +12,7 @@ import { senalVencimiento } from "@/lib/contabilidad/cxp";
 import { fechaDdMmYyyy } from "@/lib/fechas";
 import type { FilaCxp } from "@/server/contabilidad/cxp/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Tabla densa de cuentas por pagar. La señal «vencida» / «por vencer» sale de
  * `dias_vencida`, calculado en la base con la fecha de la Fundación (America/Santo_Domingo),
@@ -49,7 +50,7 @@ export function ListaCxp({ cuentas, puedeRegistrar }: { cuentas: FilaCxp[]; pued
           </tr>
         </thead>
         <tbody className="divide-y divide-linea">
-          {cuentas.map((c) => {
+          <Paginado>{cuentas.map((c) => {
             const senal = senalVencimiento(c.estado, c.dias_vencida);
             const abierta = c.estado !== "pagada" && c.estado !== "anulada";
 
@@ -100,12 +101,12 @@ export function ListaCxp({ cuentas, puedeRegistrar }: { cuentas: FilaCxp[]; pued
                 </CeldaAcciones>
               </tr>
             );
-          })}
+          })}</Paginado>
         </tbody>
       </table>
 
       <ul className="divide-y divide-linea md:hidden">
-        {cuentas.map((c) => {
+        <Paginado como="item">{cuentas.map((c) => {
           const senal = senalVencimiento(c.estado, c.dias_vencida);
 
           return (
@@ -133,7 +134,7 @@ export function ListaCxp({ cuentas, puedeRegistrar }: { cuentas: FilaCxp[]; pued
               />
             </li>
           );
-        })}
+        })}</Paginado>
       </ul>
     </div>
   );

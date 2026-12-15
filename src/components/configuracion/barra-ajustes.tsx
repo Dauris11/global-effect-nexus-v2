@@ -20,6 +20,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import type { ClaveAjuste } from "@/lib/configuracion";
 import { cn } from "@/lib/utils";
 
+import { Paginado } from "@/components/app/paginado";
 const ICONO: Record<ClaveAjuste, LucideIcon> = {
   general: LayoutGrid,
   staff: UserCog,
@@ -56,7 +57,7 @@ export function BarraAjustes({
     <nav aria-label={titulo} className="md:sticky md:top-20 md:self-start">
       <p className="texto-meta mb-2 hidden px-2.5 text-xs font-semibold md:block">{titulo}</p>
       <ul className="flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-col md:overflow-visible md:pb-0">
-        {ajustes.map(({ clave, href, etiqueta }) => {
+        <Paginado como="item">{ajustes.map(({ clave, href, etiqueta }) => {
           const Icono = ICONO[clave];
           const activo =
             href === "/configuracion" ? ruta === href : ruta === href || ruta.startsWith(`${href}/`);
@@ -85,7 +86,7 @@ export function BarraAjustes({
               </Link>
             </li>
           );
-        })}
+        })}</Paginado>
       </ul>
     </nav>
   );

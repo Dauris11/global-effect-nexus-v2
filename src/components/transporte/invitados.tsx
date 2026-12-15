@@ -15,6 +15,7 @@ import type {
 } from "@/lib/transporte";
 import { inscribirInvitado, quitarInvitado } from "@/server/transporte/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Los invitados del estudiante: a quién anotó en los próximos viajes, con
  * la forma de anotar a otra persona y de quitarla si cambia el plan.
@@ -71,7 +72,7 @@ export function Invitados({
           <EstadoVacio icono={Users} titulo={t("noGuests")} />
         ) : (
           <ul className="divide-y divide-linea overflow-hidden rounded-card border border-linea bg-card">
-            {visibles.map((i) => (
+            <Paginado como="item">{visibles.map((i) => (
               <li key={i.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-tinta">{i.nombre}</p>
@@ -98,7 +99,7 @@ export function Invitados({
                   <Trash2 className="size-4" />
                 </Button>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         )}
       </section>

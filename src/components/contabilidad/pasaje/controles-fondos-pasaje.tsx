@@ -34,6 +34,7 @@ import type {
   OpcionCajaFondo,
 } from "@/server/contabilidad/pasaje/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Tres botones superiores del módulo de Pasaje (Etapa #3):
  *   1. «Solicitar fondo» (Monto solicitado + Origen Caja/Banco)
@@ -437,7 +438,7 @@ export function ControlesFondosPasaje({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-linea">
-                  {fondos.length === 0 ? (
+                  <Paginado>{fondos.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="px-4 py-10 text-center text-xs text-tinta-3">
                         {t("sinFondos")}
@@ -475,7 +476,7 @@ export function ControlesFondosPasaje({
                         </tr>
                       );
                     })
-                  )}
+                  )}</Paginado>
                 </tbody>
               </table>
             </div>

@@ -38,6 +38,7 @@ import { fechaCorta } from "@/lib/fechas";
 import type { EstadoRendicion, RendicionGastoItem } from "@/lib/torre-control";
 import { revisarRendicionGastoAction } from "@/server/colaborador/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 interface ListaRendicionesProps {
   rendiciones: readonly RendicionGastoItem[];
   puedeRevisar: boolean;
@@ -165,7 +166,7 @@ export function ListaRendiciones({ rendiciones, puedeRevisar }: ListaRendiciones
           </thead>
 
           <tbody className="divide-y divide-linea">
-            {rendiciones.map((r) => (
+            <Paginado>{rendiciones.map((r) => (
               <tr key={r.id} className="group relative h-[52px] transition-colors hover:bg-muted/50">
                 <td className="max-w-80 px-4 py-1.5">
                   <button
@@ -216,13 +217,13 @@ export function ListaRendiciones({ rendiciones, puedeRevisar }: ListaRendiciones
                     ))}
                 </CeldaAcciones>
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
 
         {/* < md: filas; las acciones van en el panel */}
         <ul className="divide-y divide-linea md:hidden">
-          {rendiciones.map((r) => (
+          <Paginado como="item">{rendiciones.map((r) => (
             <li key={r.id}>
               <button
                 type="button"
@@ -244,7 +245,7 @@ export function ListaRendiciones({ rendiciones, puedeRevisar }: ListaRendiciones
                 </span>
               </button>
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       </div>
 

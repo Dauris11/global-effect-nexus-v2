@@ -26,6 +26,10 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 - [x] Calendario (`calendario-base.css` e `-interno.tsx`): los orígenes que no son trabajo ya no son cuatro turquesas, negro y gris (no se distinguían y el blanco sobre `marca-500` daba 3,42:1). Ahora cada uno va en su tono suave de la paleta ampliada (evento cielo, reunión lavanda, cita coral, clase menta, asignación ciruela, foro lima, solicitud arena; tareas y actividades por su estado, y sin estado en marca suave), con el `-700` sobre el `-50` entre 4,66 y 7,36:1. La leyenda de origen muestra el chip de color. Las pastillas de las vistas de semana y lista pasan de 10 a 11 px y son redondas; sin el punto repetido en la leyenda de estado ni la línea encima. `/calendario` usa `PageHeader`. Sin verificar en navegador.
 
+- [x] Paginación en todas las listas (`src/components/app/paginado.tsx`, `<Paginado>`): 25 filas a la vez, sin controles si caben; rango «26–50 de 120» y flechas de 36 px (44 en táctil); vuelve a la página 1 si un filtro cambia el total; al imprimir o guardar en PDF muestra todas las filas. Envuelve las filas de 81 tablas y 133 listas (más las tarjetas de Reuniones). Fuera a propósito: reportes y libros contables (son documentos), editores y tablas con campos de formulario (un campo en otra página no se enviaría), detalle y líneas de nómina, presupuesto, rendición, matriz de roles, permisos, chat de Elly, mapa del sitio, exámenes y asistencia. Expedientes y registro de actividad siguen paginando en el servidor; Expedientes repite ahora los controles al pie y las flechas son redondas.
+- [x] Proyectos: selector Tablero/Lista en píldora y con 44 px en táctil; «Crear proyecto» a tamaño normal. El tablero (kanban) no se pagina.
+- [ ] Proyectos: el alta y la edición siguen en un diálogo y no en `SidePanelForm` (ux-rules §6). Sin verificar nada de esta tanda en navegador.
+
 **Abierto que apareció el 15 dic 2026**
 
 - [ ] Accesibilidad que queda (revisión WCAG 2.1 AA, 15 dic 2026), pendiente de decisión porque cambia el aspecto de todo:

@@ -31,6 +31,7 @@ import {
 import { prioridadesDe } from "@/server/prioridades/motor";
 import { usuarioSesionDe } from "@/server/prioridades/suplantar";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "priorities" });
@@ -189,7 +190,7 @@ export default async function PaginaInicio({
                 <p className="text-meta">{t("team.empty")}</p>
               ) : (
                 <ul data-list className="divide-y divide-linea rounded-card border border-linea bg-card">
-                  {equipo.map((p) => (
+                  <Paginado como="item">{equipo.map((p) => (
                     <li key={p.id}>
                       <Link href={`/inicio?persona=${p.id}`} className="flex min-h-14 items-center gap-3 px-3.5 py-2 hover:bg-muted/50">
                         <span className="min-w-0 flex-1">
@@ -199,7 +200,7 @@ export default async function PaginaInicio({
                         <ChevronRight aria-hidden className="size-4 text-tinta-3" />
                       </Link>
                     </li>
-                  ))}
+                  ))}</Paginado>
                 </ul>
               )
             ) : vista === "esperando" ? (

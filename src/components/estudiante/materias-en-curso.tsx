@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { claveDeClase } from "@/lib/clases";
 import type { MateriaEnCurso } from "@/server/estudiantes/calificaciones";
 
+import { Paginado } from "@/components/app/paginado";
 const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
 /**
@@ -48,7 +49,7 @@ export function MateriasEnCurso({ materias }: { materias: readonly MateriaEnCurs
               <p className="text-meta p-4 text-tinta-3">{t("current.noTasks")}</p>
             ) : (
               <ul className="flex-1 divide-y divide-linea px-4">
-                {m.tareas.map((tarea) => (
+                <Paginado como="item">{m.tareas.map((tarea) => (
                   <li key={tarea.id} className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm">
                     <span className="min-w-0 flex-1 truncate">{tarea.titulo}</span>
                     {tarea.calificacion !== null ? (
@@ -59,7 +60,7 @@ export function MateriasEnCurso({ materias }: { materias: readonly MateriaEnCurs
                       <StatusBadge status={tarea.vencida ? "vencida" : (tarea.estado_entrega ?? "pendiente")} />
                     )}
                   </li>
-                ))}
+                ))}</Paginado>
               </ul>
             )}
 

@@ -4,6 +4,7 @@ import { Monto } from "@/components/contabilidad/comun";
 import { TARJETA } from "@/lib/paleta";
 import type { LineaAsiento } from "@/server/contabilidad/asientos/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Las líneas de un asiento con sus totales. El cero de la columna que no
  * se usa no se pinta: en un diario, una celda vacía se lee más rápido que
@@ -35,7 +36,7 @@ export async function LineasAsiento({
             </tr>
           </thead>
           <tbody>
-            {lineas.map((l) => (
+            <Paginado>{lineas.map((l) => (
               <tr key={l.id} className="border-b border-linea">
                 <td className="px-4 py-3">
                   <span className="tabular-nums text-tinta-2">{l.codigo}</span>{" "}
@@ -45,7 +46,7 @@ export async function LineasAsiento({
                 <td className="px-4 py-3 text-right">{cifra(l.debe)}</td>
                 <td className="px-4 py-3 text-right">{cifra(l.haber)}</td>
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
           <tfoot>
             <tr className="font-semibold text-tinta">
@@ -65,7 +66,7 @@ export async function LineasAsiento({
 
       <div className="space-y-3 md:hidden">
         <ul className={TARJETA.contenido}>
-          {lineas.map((l) => (
+          <Paginado como="item">{lineas.map((l) => (
             <li key={l.id} className="border-b border-linea px-4 py-3 last:border-b-0">
               <p className="text-[15px] text-tinta">
                 <span className="tabular-nums text-tinta-2">{l.codigo}</span> {l.cuenta}
@@ -85,7 +86,7 @@ export async function LineasAsiento({
                 )}
               </p>
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
         <dl className="grid grid-cols-2 gap-3 text-sm">
           <div>

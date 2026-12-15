@@ -12,6 +12,7 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { cargaPorId, estudiantesDeUniversidad, type CargaFila } from "@/server/universidades/carga-consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "catalog.upload.review" });
@@ -51,12 +52,12 @@ export default async function PaginaRevisionCarga({ params }: { params: Promise<
         <Badge variant="marca"><CheckCircle2 className="size-3.5" />{t("review.ok")}</Badge>
       ) : (
         <ul className="space-y-0.5">
-          {f.problemas.map((p) => (
+          <Paginado como="item">{f.problemas.map((p) => (
             <li key={p} className="flex items-start gap-1.5 text-sm text-tinta">
               <AlertCircle className="mt-0.5 size-4 shrink-0" />
               {t(`problems.${p as "sin_estudiante"}`)}
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       )}
       {f.emparejado_por && <p className="texto-meta">{t(`review.matchedBy.${f.emparejado_por}`)}</p>}
@@ -116,27 +117,27 @@ export default async function PaginaRevisionCarga({ params }: { params: Promise<
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {ordenadas.map((f) => (
+            <Paginado>{ordenadas.map((f) => (
               <tr key={f.id} className="align-top">
                 <td className="p-3">{estudianteCelda(f)}</td>
                 <td className="p-3">{materiaCelda(f)}</td>
                 <td className="p-3 whitespace-nowrap">{notaCelda(f)}</td>
                 <td className="p-3">{estadoDe(f)}</td>
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
       </div>
 
       {/* < md: tarjetas */}
       <ul className="space-y-3 md:hidden">
-        {ordenadas.map((f) => (
+        <Paginado como="item">{ordenadas.map((f) => (
           <li key={f.id} className="space-y-2 rounded-card border border-linea bg-card p-4 shadow-card">
             {estudianteCelda(f)}
             <p>{materiaCelda(f)} · {notaCelda(f)}</p>
             {estadoDe(f)}
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
 
       {abierta ? (

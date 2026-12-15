@@ -19,6 +19,7 @@ import { DialogoArticulo } from "./dialogo-articulo";
 import { DialogoMovimiento } from "./dialogo-movimiento";
 import { DialogoConteoFisico } from "./dialogo-conteo-fisico";
 
+import { Paginado } from "@/components/app/paginado";
 export function VistaInventario({
   articulos,
   movimientosRecientes,
@@ -126,7 +127,7 @@ export function VistaInventario({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {articulos.map((a) => {
+                  <Paginado>{articulos.map((a) => {
                     const bajoStock = a.stock_actual <= a.stock_minimo;
                     return (
                       <tr key={a.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
@@ -171,7 +172,7 @@ export function VistaInventario({
                         </td>
                       </tr>
                     );
-                  })}
+                  })}</Paginado>
                 </tbody>
               </table>
             </div>
@@ -201,7 +202,7 @@ export function VistaInventario({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {movimientosRecientes.map((m) => (
+                  <Paginado>{movimientosRecientes.map((m) => (
                     <tr key={m.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
                       <td className="px-4 py-3 text-tinta-2 dark:text-tinta-3">{m.fecha}</td>
                       <td className="px-4 py-3">
@@ -244,7 +245,7 @@ export function VistaInventario({
                         )}
                       </td>
                     </tr>
-                  ))}
+                  ))}</Paginado>
                 </tbody>
               </table>
             </div>
@@ -273,7 +274,7 @@ export function VistaInventario({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {conteos.map((c) => (
+                  <Paginado>{conteos.map((c) => (
                     <tr key={c.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
                       <td className="px-4 py-3 font-mono font-medium text-tinta dark:text-tinta">
                         {c.codigo}
@@ -305,7 +306,7 @@ export function VistaInventario({
                         <BotonAsiento cargar={() => asientoDeConteoFisico(c.id)} />
                       </td>
                     </tr>
-                  ))}
+                  ))}</Paginado>
                 </tbody>
               </table>
             </div>

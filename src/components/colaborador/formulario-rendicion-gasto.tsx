@@ -36,6 +36,7 @@ import {
   extraerComprobanteOcrAction,
 } from "@/server/colaborador/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 interface FormularioRendicionGastoProps {
   programas: { id: string; nombre: string; codigo: string | null }[];
   /** Solicitudes aprobadas de la persona que aún no se han cerrado. */
@@ -451,7 +452,7 @@ export function FormularioRendicionGasto({
                   </div>
                   {busquedaEstudiante.trim() !== "" && (
                     <ul className="overflow-hidden rounded-control border border-linea-fuerte bg-card">
-                      {becadosFiltrados.length === 0 ? (
+                      <Paginado como="item">{becadosFiltrados.length === 0 ? (
                         <li className="px-3 py-2 text-sm text-tinta-3">
                           {t("studentNoResults")}
                         </li>
@@ -470,7 +471,7 @@ export function FormularioRendicionGasto({
                             </button>
                           </li>
                         ))
-                      )}
+                      )}</Paginado>
                     </ul>
                   )}
                 </div>

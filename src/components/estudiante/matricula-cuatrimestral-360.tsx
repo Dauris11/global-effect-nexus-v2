@@ -13,6 +13,7 @@ import type {
   Ventana,
 } from "@/server/global360/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * El catálogo de Global Effect 360 para elegir la materia de la tanda abierta:
  * horario, aula, docente y cupo de cada una.
@@ -55,7 +56,7 @@ export function MatriculaCuatrimestral360({
       </div>
 
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {materias.map((materia) => {
+        <Paginado como="item">{materias.map((materia) => {
           const cupoLleno = materia.cupo_ocupado >= materia.cupo_maximo;
           const porcentaje = Math.min(
             100,
@@ -139,7 +140,7 @@ export function MatriculaCuatrimestral360({
               </Card>
             </li>
           );
-        })}
+        })}</Paginado>
       </ul>
     </section>
   );

@@ -47,6 +47,7 @@ import type {
   OpcionCajaFondo,
 } from "@/server/contabilidad/pasaje/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Panel del módulo «Contabilidad > Pasaje» (Etapa #3):
  *   · Encabezado con 3 botones superiores: Solicitar fondo, Ver fondos y Cierre de fondo (rojo).
@@ -236,7 +237,7 @@ export function PanelPasaje({
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {filas.map((fila) => {
+            <Paginado>{filas.map((fila) => {
               const entregado = fila.estado_pasaje === "entregado";
               return (
                 <tr key={fila.id} className="transition-colors hover:bg-muted/40">
@@ -292,7 +293,7 @@ export function PanelPasaje({
                   </td>
                 </tr>
               );
-            })}
+            })}</Paginado>
           </tbody>
         </table>
       </div>

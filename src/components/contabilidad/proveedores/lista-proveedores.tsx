@@ -12,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { formatearIdentificacion } from "@/lib/contabilidad/identificacion";
 import type { FilaProveedor } from "@/server/contabilidad/proveedores/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Tabla densa de proveedores (docs/ux-rules.md §3): en ≥ md una fila de 52 px con el
  * nombre en negrita y lo demás en gris; en móvil, filas compactas. Un clic en la fila abre
@@ -47,7 +48,7 @@ export function ListaProveedores({
           </tr>
         </thead>
         <tbody className="divide-y divide-linea">
-          {proveedores.map((p) => {
+          <Paginado>{proveedores.map((p) => {
             const Icono = p.tipo === "juridica" ? Building2 : User;
             const saldos = saldosAbiertos(p);
 
@@ -96,12 +97,12 @@ export function ListaProveedores({
                 </CeldaAcciones>
               </tr>
             );
-          })}
+          })}</Paginado>
         </tbody>
       </table>
 
       <ul className="divide-y divide-linea md:hidden">
-        {proveedores.map((p) => {
+        <Paginado como="item">{proveedores.map((p) => {
           const saldos = saldosAbiertos(p);
 
           return (
@@ -128,7 +129,7 @@ export function ListaProveedores({
               />
             </li>
           );
-        })}
+        })}</Paginado>
       </ul>
     </div>
   );

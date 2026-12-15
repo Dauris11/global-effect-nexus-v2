@@ -13,6 +13,7 @@ import { fechaCorta } from "@/lib/fechas";
 import { cn } from "@/lib/utils";
 import type { ProyectoConAvance } from "@/server/operaciones/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Los proyectos como lista agrupada por estado (planificación, en curso, pausado, completado), la
  * otra forma de ver el tablero: cuando hay muchos, una lista se lee de un vistazo y se imprime.
@@ -52,7 +53,7 @@ export function ListaProyectos({
             </h2>
 
             <ul className="divide-y divide-linea overflow-hidden rounded-card border border-linea bg-card">
-              {delEstado.map((p) => {
+              <Paginado como="item">{delEstado.map((p) => {
                 const avance = p.tareas > 0 ? Math.round((p.hechas / p.tareas) * 100) : null;
 
                 return (
@@ -90,7 +91,7 @@ export function ListaProyectos({
                     )}
                   </li>
                 );
-              })}
+              })}</Paginado>
             </ul>
           </section>
         );

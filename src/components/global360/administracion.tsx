@@ -36,6 +36,7 @@ import {
 } from "@/server/global360/acciones";
 import type { MateriaCatalogo, Ventana } from "@/server/global360/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Administración de Global Effect 360: el catálogo y las ventanas.
  *
@@ -96,7 +97,7 @@ export function Administracion360({
             </p>
           ) : (
             <ul className="mt-3 space-y-2">
-              {ventanas.map((ventana) => (
+              <Paginado como="item">{ventanas.map((ventana) => (
                 <li
                   key={ventana.id}
                   className="bg-muted/40 flex flex-wrap items-center gap-3 rounded-lg p-3"
@@ -132,7 +133,7 @@ export function Administracion360({
                     />
                   )}
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           )}
         </CardContent>
@@ -169,7 +170,7 @@ export function Administracion360({
             </p>
           ) : (
             <ul className="mt-3 divide-y">
-              {materias.map((materia) => (
+              <Paginado como="item">{materias.map((materia) => (
                 <li key={materia.id} className="py-3">
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="min-w-0 flex-1">
@@ -225,7 +226,7 @@ export function Administracion360({
                     />
                   )}
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           )}
         </CardContent>

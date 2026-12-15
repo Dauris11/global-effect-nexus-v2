@@ -30,6 +30,7 @@ import {
 } from "@/server/patrocinadores/acciones";
 import type { BecadoConPatrocinio } from "@/server/patrocinadores/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 const SELECT =
   "campo w-full";
 
@@ -111,7 +112,7 @@ export function GestionBecas({
               vacio={t("grants.chartEmpty")}
             />
             <ul className="divide-y divide-linea">
-              {serieCobertura.map((fila) => (
+              <Paginado como="item">{serieCobertura.map((fila) => (
                 <li key={fila.nombre} className="flex items-center gap-2 py-2 text-xs">
                   <span
                     aria-hidden
@@ -121,7 +122,7 @@ export function GestionBecas({
                   <span className="flex-1 text-tinta-2">{fila.nombre}</span>
                   <span className="font-semibold text-tinta tabular-nums">{fila.valor}</span>
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           </div>
         </CardContent>
@@ -165,7 +166,7 @@ export function GestionBecas({
       )}
 
       <ul className="space-y-3">
-        {visibles.map((fila) => (
+        <Paginado como="item">{visibles.map((fila) => (
           <li key={fila.estudiante_id}>
             <Card className="group">
               <CardContent className="pt-5">
@@ -184,7 +185,7 @@ export function GestionBecas({
               </CardContent>
             </Card>
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
     </div>
   );

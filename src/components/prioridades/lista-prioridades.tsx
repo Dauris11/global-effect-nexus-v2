@@ -15,6 +15,7 @@ import type { GrupoPrioridad, ListaPrioridades, PrioridadItem } from "@/lib/prio
 import { cn } from "@/lib/utils";
 import { deshacerPosponer, posponerPrioridad, resolverPrioridad, type ResultadoPrioridad } from "@/server/prioridades/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 /** Segundos que se puede deshacer; la acción real se manda al servidor cuando se agotan. */
 const VENTANA_DESHACER_MS = 5000;
 /** Duración de la salida del ítem (docs: 160 ms). */
@@ -124,7 +125,7 @@ export function ListaDePrioridades({ lista, soloLectura = false }: { lista: List
             <ChevronRight aria-hidden className="size-4 transition-transform group-open/bloque:rotate-90" />
             {t(`row.group.${bloque[0].tipo}`, { n, contexto: bloque[0].contextoGrupo ?? "" })}
           </summary>
-          <ul className="divide-y divide-linea border-t border-linea">{bloque.map((i) => pintarFila(i, g))}</ul>
+          <ul className="divide-y divide-linea border-t border-linea"><Paginado como="item">{bloque.map((i) => pintarFila(i, g))}</Paginado></ul>
         </details>
       </li>
     );
@@ -144,7 +145,7 @@ export function ListaDePrioridades({ lista, soloLectura = false }: { lista: List
             <ChevronRight aria-hidden className="size-4" />
             {t("row.seeRemaining", { n: nResto })}
           </summary>
-          <ul className="divide-y divide-linea border-t border-linea">{resto.map((b) => pintarBloque(b, g))}</ul>
+          <ul className="divide-y divide-linea border-t border-linea"><Paginado como="item">{resto.map((b) => pintarBloque(b, g))}</Paginado></ul>
         </details>
       </li>,
     ];

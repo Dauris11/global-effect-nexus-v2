@@ -44,6 +44,7 @@ import {
   resumenDeActividad,
 } from "@/server/auditoria/actividad";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({
   params,
 }: {
@@ -207,7 +208,7 @@ export default async function PaginaActividad({
             <p className="texto-meta">{t("recent.none")}</p>
           ) : (
             <ul className="divide-linea divide-y">
-              {conectados.map((c) => (
+              <Paginado como="item">{conectados.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-[15px]">
                   <Link href={url({ usuario: c.id })} className="min-w-0 hover:underline">
                     {c.nombre} <span className="texto-meta">· {rol(c.rol)}</span>
@@ -217,7 +218,7 @@ export default async function PaginaActividad({
                     {c.minutos < 60 ? t("recent.minutesAgo", { n: Math.max(1, c.minutos) }) : fechaHora.format(c.ultimoAcceso)}
                   </span>
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           )}
         </CardContent>
@@ -272,7 +273,7 @@ export default async function PaginaActividad({
               <EstadoVacio icono={Activity} titulo={t("timeline.emptyTitle")} />
             ) : (
               <ul className="divide-linea divide-y">
-                {linea.eventos.map((e) => {
+                <Paginado como="item">{linea.eventos.map((e) => {
                   const { modulo: m, verbo } = partirAccion(e.accion);
 
                   return (
@@ -293,7 +294,7 @@ export default async function PaginaActividad({
                       </div>
                     </li>
                   );
-                })}
+                })}</Paginado>
               </ul>
             )}
           </CardContent>

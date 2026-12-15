@@ -7,6 +7,7 @@ import { INSIGNIA_SEMAFORO } from "@/lib/paleta";
 import { DialogoDebidaDiligencia } from "@/components/contabilidad/terceros/dialogo-debida-diligencia";
 import type { TerceroResumen } from "@/server/contabilidad/terceros/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export function ListaTerceros({ terceros }: { terceros: TerceroResumen[] }) {
   const t = useTranslations("contab.terceros");
 
@@ -32,7 +33,7 @@ export function ListaTerceros({ terceros }: { terceros: TerceroResumen[] }) {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-          {terceros.map((ter) => (
+          <Paginado>{terceros.map((ter) => (
             <tr key={ter.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
               <td className="px-4 py-3 font-mono text-xs">
                 <span className="font-semibold text-tinta-2 dark:text-tinta-2">
@@ -95,7 +96,7 @@ export function ListaTerceros({ terceros }: { terceros: TerceroResumen[] }) {
                 <DialogoDebidaDiligencia terceroId={ter.id} nombreTercero={ter.nombreRazonSocial} />
               </td>
             </tr>
-          ))}
+          ))}</Paginado>
         </tbody>
       </table>
     </div>

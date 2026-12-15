@@ -7,6 +7,7 @@ import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { TARJETA } from "@/lib/paleta";
 import type { Periodo } from "@/server/contabilidad/configuracion/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 type Traductor = Awaited<ReturnType<typeof getTranslations>>;
 
 /**
@@ -79,7 +80,7 @@ export async function SeccionPeriodos({
             </tr>
           </thead>
           <tbody>
-            {periodos.map((p) => (
+            <Paginado>{periodos.map((p) => (
               <tr key={p.id} className="border-b border-linea align-top last:border-0">
                 <td className="px-5 py-4 font-medium capitalize text-tinta">{nombre(p)}</td>
                 <td className="px-5 py-4">
@@ -90,13 +91,13 @@ export async function SeccionPeriodos({
                 </td>
                 {puedeCerrar && <td className="px-5 py-4 text-right">{accion(p)}</td>}
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
       </div>
 
       <ul className="space-y-3 md:hidden">
-        {periodos.map((p) => (
+        <Paginado como="item">{periodos.map((p) => (
           <li key={p.id} className={`${TARJETA.contenido} space-y-3 p-4`}>
             <div className="flex items-center justify-between gap-3">
               <p className="texto-titulo-tarjeta capitalize">{nombre(p)}</p>
@@ -105,7 +106,7 @@ export async function SeccionPeriodos({
             <Trazas periodo={p} t={t} />
             {accion(p)}
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
     </div>
   );

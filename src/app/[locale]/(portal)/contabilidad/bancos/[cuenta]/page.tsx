@@ -42,6 +42,7 @@ import {
   impuestosCargos,
 } from "@/server/contabilidad/configuracion/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({
   params,
 }: {
@@ -276,7 +277,7 @@ async function VistaConciliadas({
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {partidas.map((p) => (
+            <Paginado>{partidas.map((p) => (
               <tr key={p.id} className="transition-colors hover:bg-muted/40">
                 <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-tinta-2">
                   {fechaCorta(p.conciliado_en, idioma)}
@@ -333,7 +334,7 @@ async function VistaConciliadas({
                   </td>
                 )}
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
       </div>

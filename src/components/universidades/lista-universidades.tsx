@@ -12,6 +12,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import { Link } from "@/i18n/navigation";
 import type { UniversidadCatalogo } from "@/server/universidades/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Catálogo de universidades como tabla densa (≥ md) y filas compactas (móvil). Un clic en
  * la fila abre el resumen en un panel lateral; la edición y las carreras viven en la
@@ -42,7 +43,7 @@ export function ListaUniversidades({ universidades }: { universidades: Universid
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {universidades.map((u) => (
+            <Paginado>{universidades.map((u) => (
               <tr key={u.id} className="group relative h-[52px] transition-colors hover:bg-muted/50">
                 <td className="px-4 py-1.5">
                   <button
@@ -71,12 +72,12 @@ export function ListaUniversidades({ universidades }: { universidades: Universid
                   </Button>
                 </CeldaAcciones>
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
 
         <ul className="divide-y divide-linea md:hidden">
-          {universidades.map((u) => (
+          <Paginado como="item">{universidades.map((u) => (
             <li key={u.id}>
               <button
                 type="button"
@@ -92,7 +93,7 @@ export function ListaUniversidades({ universidades }: { universidades: Universid
                 </span>
               </button>
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       </div>
 

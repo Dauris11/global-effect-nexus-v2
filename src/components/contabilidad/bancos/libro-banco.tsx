@@ -12,6 +12,7 @@ import { fechaCorta } from "@/lib/fechas";
 import { INSIGNIA_SEMAFORO, TARJETA } from "@/lib/paleta";
 import type { FilaExtractoMovimiento, FiltroExtracto } from "@/server/contabilidad/bancos/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Resumen de movimientos del estado de cuenta (.csv) subido a la cuenta,
  * con filtros en vivo por fecha, tipo, comisiones y texto, y totales de
@@ -65,7 +66,7 @@ export async function LibroBanco({
                 </tr>
               </thead>
               <tbody>
-                {movimientos.map((fila) => (
+                <Paginado>{movimientos.map((fila) => (
                   <tr key={fila.id} className="border-b border-linea last:border-b-0">
                     <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-tinta-2">
                       {fila.fecha_posteo ? fechaCorta(fila.fecha_posteo, idioma) : "—"}
@@ -100,13 +101,13 @@ export async function LibroBanco({
                       {fila.saldo ? <Monto valor={fila.saldo} moneda={moneda} /> : "—"}
                     </td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>
 
           <ul className="space-y-3 md:hidden">
-            {movimientos.map((fila) => (
+            <Paginado como="item">{movimientos.map((fila) => (
               <li key={fila.id} className={`${TARJETA.contenido} space-y-2 p-4`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -139,7 +140,7 @@ export async function LibroBanco({
                   </p>
                 </div>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
           <div className="flex flex-wrap items-center justify-end gap-x-8 gap-y-2 rounded-card border border-linea bg-card px-4 py-3 text-sm shadow-card">
             <div className="flex items-center gap-2">

@@ -13,6 +13,7 @@ import {
   type EstadoCarga,
 } from "@/server/universidades/carga-acciones";
 
+import { Paginado } from "@/components/app/paginado";
 const INICIAL: EstadoCarga = { estado: "inicial" };
 
 const CLASE_SELECT =
@@ -87,14 +88,14 @@ export function AccionesCarga({ cargaId }: { cargaId: string; hayProblemas: bool
           <p className="texto-meta">{t("noAlerts")}</p>
         ) : (
           <ul className="space-y-2">
-            {alertas.map((a) => (
+            <Paginado como="item">{alertas.map((a) => (
               <li key={`${a.estudianteId}-${a.tipo}`} className={ALERTA_RIESGO.contenedor}>
                 <AlertCircle className={ALERTA_RIESGO.icono} />
                 <span className={ALERTA_RIESGO.texto}>
                   {t(a.tipo === "periodo" ? "alertPeriod" : "alertOverall", { name: a.nombre, index: a.indice.toFixed(2), min: a.umbral.toFixed(2) })}
                 </span>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         )}
       </div>

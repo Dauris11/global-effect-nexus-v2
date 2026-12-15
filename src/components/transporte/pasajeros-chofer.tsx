@@ -25,6 +25,7 @@ import type {
 } from "@/lib/transporte";
 import { inscribirPasajeroAsistido } from "@/server/transporte/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 export function PasajerosChofer({
   pasajeros,
   hoy,
@@ -111,7 +112,7 @@ export function PasajerosChofer({
                   vacio={t("chartEmpty")}
                 />
                 <ul className="divide-y divide-linea">
-                  {serieTipos.map((fila) => (
+                  <Paginado como="item">{serieTipos.map((fila) => (
                     <li key={fila.nombre} className="flex items-center gap-2 py-1.5 text-xs">
                       <span
                         aria-hidden
@@ -121,7 +122,7 @@ export function PasajerosChofer({
                       <span className="flex-1 text-tinta-2">{fila.nombre}</span>
                       <span className="font-semibold text-tinta tabular-nums">{fila.valor}</span>
                     </li>
-                  ))}
+                  ))}</Paginado>
                 </ul>
               </div>
             </CardContent>
@@ -197,7 +198,7 @@ export function PasajerosChofer({
           </p>
         ) : (
           <ul className="divide-y divide-linea">
-            {visibles.map((p) => (
+            <Paginado como="item">{visibles.map((p) => (
               <li
                 key={p.id}
                 className="flex items-center justify-between py-2.5 text-xs"
@@ -213,7 +214,7 @@ export function PasajerosChofer({
                   {t(p.tipo === "recurrente" ? "recurring" : "singleDay")}
                 </Badge>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         )}
       </Card>

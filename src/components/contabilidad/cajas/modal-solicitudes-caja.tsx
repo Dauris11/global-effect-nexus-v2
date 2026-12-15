@@ -26,6 +26,7 @@ import {
 } from "@/server/contabilidad/pasaje/acciones";
 import type { FondoPasajeResumen } from "@/server/contabilidad/pasaje/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Botón y modal «Solicitudes» dentro de Caja (Etapa #3):
  * Muestra las solicitudes de fondo de pasaje en estado «Solicitado» con columnas
@@ -168,7 +169,7 @@ export function ModalSolicitudesCaja({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-linea">
-                  {solicitudes.length === 0 ? (
+                  <Paginado>{solicitudes.length === 0 ? (
                     <tr>
                       <td colSpan={3} className="px-4 py-8 text-center text-xs text-tinta-3">
                         {tg("sinSolicitudesFondo")}
@@ -226,7 +227,7 @@ export function ModalSolicitudesCaja({
                         </tr>
                       );
                     })
-                  )}
+                  )}</Paginado>
                 </tbody>
               </table>
             </div>

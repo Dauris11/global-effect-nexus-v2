@@ -54,6 +54,7 @@ import type {
   MateriaDelDocente,
 } from "@/server/profesor/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export type EntregaConEnlace = EntregaPorRevisar & {
   asignacion_id: string;
   enlace: string | null;
@@ -153,7 +154,7 @@ export function GestionMateriasDocente({
                 vacio={tProf("chartEmpty")}
               />
               <ul className="divide-y divide-linea">
-                {serieEntregas.map((fila) => (
+                <Paginado como="item">{serieEntregas.map((fila) => (
                   <li key={fila.nombre} className="flex items-center gap-2 py-1.5 text-xs">
                     <span
                       aria-hidden
@@ -163,7 +164,7 @@ export function GestionMateriasDocente({
                     <span className="flex-1 text-tinta-2">{fila.nombre}</span>
                     <span className="font-semibold text-tinta tabular-nums">{fila.valor}</span>
                   </li>
-                ))}
+                ))}</Paginado>
               </ul>
             </div>
           </CardContent>
@@ -556,7 +557,7 @@ function ListaPublicacionesMateria({
 
   return (
     <ul className="space-y-3">
-      {asignaciones.map((item) => {
+      <Paginado como="item">{asignaciones.map((item) => {
         const entregasItem = entregas.filter((e) => e.asignacion_id === item.id);
         const evaluable = item.tipo === "tarea" || item.tipo === "examen";
 
@@ -634,7 +635,7 @@ function ListaPublicacionesMateria({
 
           </li>
         );
-      })}
+      })}</Paginado>
     </ul>
   );
 }
@@ -656,9 +657,9 @@ function ListaInscritosMateria({
 
   return (
     <ul className="space-y-2">
-      {inscritos.map((est) => (
+      <Paginado como="item">{inscritos.map((est) => (
         <FilaInscritoMateria key={est.id} est={est} />
-      ))}
+      ))}</Paginado>
     </ul>
   );
 }

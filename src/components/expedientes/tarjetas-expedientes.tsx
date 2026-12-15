@@ -15,6 +15,7 @@ import type { FilaExpediente } from "@/server/expedientes/consultas";
 
 import { textosVistaRapida } from "./textos-vista-rapida";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Vista de tarjetas: la foto manda, como una ficha con retrato.
  *
@@ -45,7 +46,7 @@ export async function TarjetasExpedientes({
 
   return (
     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-      {filas.map((fila) => {
+      <Paginado como="item">{filas.map((fila) => {
         const enRiesgo = fila.indice !== null && fila.indice < umbral;
 
         return (
@@ -126,7 +127,7 @@ export async function TarjetasExpedientes({
             </div>
           </li>
         );
-      })}
+      })}</Paginado>
     </ul>
   );
 }

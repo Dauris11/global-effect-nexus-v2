@@ -57,6 +57,7 @@ import type {
   PeriodoSimple,
 } from "@/server/academico/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /** Clase del desplegable nativo, repetida tal cual en el resto del proyecto. */
 const SELECT =
   "campo w-full";
@@ -175,7 +176,7 @@ export function GestionMaterias({
                   vacio={t("subjects.chartEmpty")}
                 />
                 <ul className="divide-y divide-linea">
-                  {serieCobertura.map((fila) => (
+                  <Paginado como="item">{serieCobertura.map((fila) => (
                     <li key={fila.nombre} className="flex items-center gap-2 py-1.5 text-xs">
                       <span
                         aria-hidden
@@ -185,7 +186,7 @@ export function GestionMaterias({
                       <span className="flex-1 text-tinta-2">{fila.nombre}</span>
                       <span className="font-semibold text-tinta tabular-nums">{fila.valor}</span>
                     </li>
-                  ))}
+                  ))}</Paginado>
                 </ul>
               </div>
             </CardContent>
@@ -322,7 +323,7 @@ export function GestionMaterias({
                       </summary>
 
                       <ul className="divide-y border-t border-linea bg-card px-4">
-                        {grupo.items.map((materia) => (
+                        <Paginado como="item">{grupo.items.map((materia) => (
                           <li key={materia.id} className="group py-3">
                             {editando === materia.id ? (
                               <FormularioMateria
@@ -340,7 +341,7 @@ export function GestionMaterias({
                               />
                             )}
                           </li>
-                        ))}
+                        ))}</Paginado>
                       </ul>
                     </details>
                   );

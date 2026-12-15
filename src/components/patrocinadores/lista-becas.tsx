@@ -21,6 +21,7 @@ import { ALERTA_RIESGO } from "@/lib/paleta";
 import { asignarBeca, desvincularBeca, type EstadoPatrocinador } from "@/server/patrocinadores/acciones";
 import type { BecadoConPatrocinio } from "@/server/patrocinadores/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 type PatrocinadorOpcion = { id: string; nombre: string; pais: string | null; monto_mensual: number };
 
 const SELECT =
@@ -99,7 +100,7 @@ export function ListaBecas({
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {becados.map((fila) => (
+            <Paginado>{becados.map((fila) => (
               <tr key={fila.estudiante_id} className="group relative h-[52px] transition-colors hover:bg-muted/50">
                 <td className="max-w-64 px-4 py-1.5">
                   <button
@@ -148,12 +149,12 @@ export function ListaBecas({
                   )}
                 </CeldaAcciones>
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
 
         <ul className="divide-y divide-linea md:hidden">
-          {becados.map((fila) => (
+          <Paginado como="item">{becados.map((fila) => (
             <li key={fila.estudiante_id}>
               <button
                 type="button"
@@ -173,7 +174,7 @@ export function ListaBecas({
                 </span>
               </button>
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       </div>
 

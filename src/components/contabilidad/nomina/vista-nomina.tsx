@@ -47,6 +47,7 @@ import {
   type CajaOrigenNomina,
 } from "./tabla-nomina-generada";
 
+import { Paginado } from "@/components/app/paginado";
 export function VistaNomina({
   nominas,
   nominaInicial,
@@ -341,7 +342,7 @@ export function VistaNomina({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-linea">
-                  {empleadosFiltrados.map((e) => (
+                  <Paginado>{empleadosFiltrados.map((e) => (
                     <tr key={e.id} className="hover:bg-surface-2/50">
                       <td className="px-4 py-3">
                         <div className="font-medium text-tinta">
@@ -412,7 +413,7 @@ export function VistaNomina({
                         </td>
                       )}
                     </tr>
-                  ))}
+                  ))}</Paginado>
                 </tbody>
               </table>
             </div>

@@ -19,6 +19,7 @@ import type { FilaSolicitud } from "@/server/solicitudes/consultas";
 import { DetalleSolicitud } from "./detalle-solicitud";
 import type { CatalogosSolicitud } from "./formulario-solicitud-dinamica";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Tabla de «Mis Solicitudes» (Etapa 2): exactamente 5 columnas visibles
  * (Tipo de solicitud, Monto, Proveedor, Cotización y Estado). Un clic en la fila
@@ -64,7 +65,7 @@ export function TablaMisSolicitudes({
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {filas.map((fila) => {
+            <Paginado>{filas.map((fila) => {
               const proveedor = proveedorDe(fila);
               return (
                 <tr
@@ -123,7 +124,7 @@ export function TablaMisSolicitudes({
                   </td>
                 </tr>
               );
-            })}
+            })}</Paginado>
           </tbody>
         </table>
       </div>

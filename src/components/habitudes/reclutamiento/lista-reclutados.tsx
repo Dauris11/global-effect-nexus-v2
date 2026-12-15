@@ -8,6 +8,7 @@ import { IndicadorCompletitud } from "@/components/habitudes/reclutamiento/compl
 import { Link } from "@/i18n/navigation";
 import type { CandidatoReclutamiento } from "@/server/habitudes/reclutamiento";
 
+import { Paginado } from "@/components/app/paginado";
 const RUTA = "/habitudes/visitas/reclutamiento";
 
 /**
@@ -22,7 +23,7 @@ export function ListaReclutados({ candidatos }: { candidatos: readonly Candidato
   return (
     <>
       <ul className="space-y-3 md:hidden">
-        {candidatos.map((c) => (
+        <Paginado como="item">{candidatos.map((c) => (
           <li key={c.id}>
             <Link href={`${RUTA}/${c.id}`} className="block rounded-card border border-linea bg-card p-4 shadow-card transition-shadow hover:shadow-elevada focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
               <div className="flex items-start justify-between gap-3">
@@ -51,7 +52,7 @@ export function ListaReclutados({ candidatos }: { candidatos: readonly Candidato
               </div>
             </Link>
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
 
       <div className="hidden overflow-hidden rounded-card border border-linea bg-card shadow-card md:block">
@@ -68,7 +69,7 @@ export function ListaReclutados({ candidatos }: { candidatos: readonly Candidato
             </tr>
           </thead>
           <tbody className="text-body">
-            {candidatos.map((c) => (
+            <Paginado>{candidatos.map((c) => (
               <tr key={c.id} className="border-b border-linea last:border-0 hover:bg-muted/40">
                 <td className="max-w-64 px-4 py-3">
                   <Link href={`${RUTA}/${c.id}`} className="block min-w-0 rounded-control hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
@@ -96,7 +97,7 @@ export function ListaReclutados({ candidatos }: { candidatos: readonly Candidato
                   </Link>
                 </td>
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
       </div>

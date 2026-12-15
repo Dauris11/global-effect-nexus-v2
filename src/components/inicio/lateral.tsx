@@ -9,6 +9,7 @@ import type { AccesoRapido } from "@/lib/prioridades/rapidas";
 import { cn } from "@/lib/utils";
 import type { EventoAgenda, proyectosQueLidero } from "@/server/prioridades/inicio";
 
+import { Paginado } from "@/components/app/paginado";
 type Proyecto = Awaited<ReturnType<typeof proyectosQueLidero>>[number];
 
 /**
@@ -37,7 +38,7 @@ export async function LateralInicio({
           <p className="text-meta">{t("side.agendaEmpty")}</p>
         ) : (
           <ul className="space-y-2.5">
-            {agenda.map((e) => (
+            <Paginado como="item">{agenda.map((e) => (
               <li key={`${e.tipo}-${e.id}`} className="flex items-center gap-3">
                 <span
                   className={cn(
@@ -50,7 +51,7 @@ export async function LateralInicio({
                 </span>
                 <span className="text-body min-w-0 truncate">{e.titulo}</span>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         )}
       </Bloque>
@@ -58,7 +59,7 @@ export async function LateralInicio({
       {accesos.length > 0 && (
         <Bloque id="lateral-rapido" titulo={t("side.quick")} icono={Zap} tono="mango">
           <ul className="grid grid-cols-1 gap-2">
-            {accesos.map((a) => {
+            <Paginado como="item">{accesos.map((a) => {
               const color = clasesDeClave(a.clave);
 
               return (
@@ -75,7 +76,7 @@ export async function LateralInicio({
                   </Link>
                 </li>
               );
-            })}
+            })}</Paginado>
           </ul>
         </Bloque>
       )}
@@ -86,7 +87,7 @@ export async function LateralInicio({
             <p className="text-meta">{t("side.projectsEmpty")}</p>
           ) : (
             <ul className="space-y-4">
-              {proyectos.map((p) => {
+              <Paginado como="item">{proyectos.map((p) => {
                 const color = clasesDeClave(p.nombre);
 
                 return (
@@ -106,7 +107,7 @@ export async function LateralInicio({
                     </div>
                   </li>
                 );
-              })}
+              })}</Paginado>
             </ul>
           )}
         </Bloque>

@@ -10,6 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { textoDePuntos } from "@/lib/indice-academico";
 import type { CatalogoDelEstudiante } from "@/server/universidades/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Avance del pénsum universitario con filtrado en vivo en el cliente y botón
  * rápido por materia (pendiente, retirada o reprobada) para volver a cursarla
@@ -123,7 +124,7 @@ export function GraduaVivaCliente({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-linea">
-                    {filas.map((m) => (
+                    <Paginado>{filas.map((m) => (
                       <tr key={m.id}>
                         <td className="py-2 pr-2 font-medium">{m.codigo}</td>
                         <td className="py-2 pr-2 break-words">
@@ -153,7 +154,7 @@ export function GraduaVivaCliente({
                           </td>
                         )}
                       </tr>
-                    ))}
+                    ))}</Paginado>
                   </tbody>
                   <tfoot>
                     <tr className="border-t border-linea text-xs text-tinta-3">

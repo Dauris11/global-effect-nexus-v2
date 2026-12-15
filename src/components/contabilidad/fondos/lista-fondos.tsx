@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { asientoDeLiberacion } from "@/server/contabilidad/fondos/acciones";
 import type { FondoItem, FondoLiberacionItem } from "@/server/contabilidad/fondos/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export function ListaFondos({
   fondos,
   liberaciones,
@@ -41,7 +42,7 @@ export function ListaFondos({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {fondos.map((f) => (
+                <Paginado>{fondos.map((f) => (
                   <tr key={f.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
                     <td className="px-4 py-3">
                       <div className="font-medium text-tinta dark:text-tinta">{f.nombre}</div>
@@ -81,7 +82,7 @@ export function ListaFondos({
                         : `RD$ ${f.saldoRestringidoDisponible.toLocaleString("es-DO", { minimumFractionDigits: 2 })}`}
                     </td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>
@@ -112,7 +113,7 @@ export function ListaFondos({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {liberaciones.map((lib) => (
+                <Paginado>{liberaciones.map((lib) => (
                   <tr key={lib.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
                     <td className="px-4 py-3 font-mono text-xs text-tinta-2 dark:text-tinta-3">
                       {lib.fechaLiberacion}
@@ -142,7 +143,7 @@ export function ListaFondos({
                       {lib.creadoPorNombre}
                     </td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>

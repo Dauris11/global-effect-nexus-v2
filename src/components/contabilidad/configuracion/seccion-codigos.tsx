@@ -17,6 +17,7 @@ import {
 } from "@/server/contabilidad/codigos-transaccion/acciones";
 import type { CodigoConfigurado } from "@/server/contabilidad/codigos-transaccion/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 type CuentaMovimiento = { id: string; codigo: string; nombre: string };
 type Resultado = { tipo: "guardado" } | { tipo: "error"; estado: string };
 const SIN_CUENTA = "__ninguna__";
@@ -213,7 +214,7 @@ export function SeccionCodigos({
                   </tr>
                 </thead>
                 <tbody>
-                  {filas.map((c) => (
+                  <Paginado>{filas.map((c) => (
                     <tr key={c.codigo} className="border-b border-linea align-middle last:border-0">
                       <td className="px-5 py-2.5">
                         <p className="font-medium text-tinta">{c.nombre}</p>
@@ -224,13 +225,13 @@ export function SeccionCodigos({
                       <td className="px-5 py-2.5">{selectorEfecto(c)}</td>
                       <td className="px-5 py-2.5">{cuenta(c)}</td>
                     </tr>
-                  ))}
+                  ))}</Paginado>
                 </tbody>
               </table>
             </div>
 
             <ul className="space-y-2 md:hidden">
-              {filas.map((c) => (
+              <Paginado como="item">{filas.map((c) => (
                 <li key={c.codigo} className={`${TARJETA.contenido} space-y-3 p-4`}>
                   <div>
                     <p className="text-[15px] font-medium text-tinta">{c.nombre}</p>
@@ -242,7 +243,7 @@ export function SeccionCodigos({
                   </div>
                   {cuenta(c)}
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           </section>
         );

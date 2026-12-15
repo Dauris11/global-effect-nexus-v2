@@ -30,6 +30,7 @@ import {
   vocabularioDeAuditoria,
 } from "@/server/auditoria/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /** Clase del desplegable nativo, la misma del resto del proyecto. */
 const SELECT =
   "campo w-full";
@@ -311,7 +312,7 @@ export default async function PaginaAuditoria({
           <Card className={TARJETA.contenido}>
             <CardContent className="pt-5">
               <ul className="divide-y">
-                {eventos.map((evento) => (
+                <Paginado como="item">{eventos.map((evento) => (
                   <li
                     key={evento.id}
                     className="hover:bg-muted/40 flex flex-wrap items-start gap-x-3 gap-y-1 py-2.5 transition-colors first:pt-0 last:pb-0"
@@ -354,7 +355,7 @@ export default async function PaginaAuditoria({
                       </span>
                     </div>
                   </li>
-                ))}
+                ))}</Paginado>
               </ul>
             </CardContent>
           </Card>

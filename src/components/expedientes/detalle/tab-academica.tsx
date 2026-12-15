@@ -22,6 +22,7 @@ import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
 import type { CambioDePlan, SeguimientoExpediente } from "@/server/expedientes/seguimiento";
 import type { ArchivoAcademico, CatalogoDelEstudiante, RecordNativo } from "@/server/universidades/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Pestaña académica del expediente dividida en tres desplegables ordenados:
  *  1. Global Effect 360
@@ -193,14 +194,14 @@ async function RecordHistoricoLegacy({
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {lista.map((n) => (
+                <Paginado>{lista.map((n) => (
                   <tr key={n.id}>
                     <td className="py-2 pr-2 break-words">{n.materia}</td>
                     <td className="py-2 text-right tabular-nums">{n.nota.toFixed(1)}</td>
                     <td className="py-2 text-center">{n.letra}</td>
                     <td className="py-2 text-right tabular-nums">{n.gpa.toFixed(2)}</td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>

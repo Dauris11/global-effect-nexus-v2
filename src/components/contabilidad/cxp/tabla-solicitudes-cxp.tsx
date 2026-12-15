@@ -29,6 +29,7 @@ import type {
 } from "@/server/contabilidad/proveedores/consultas";
 import type { Opcion } from "@/server/contabilidad/opciones";
 
+import { Paginado } from "@/components/app/paginado";
 type ProveedorFacturaOpcion = Opcion & {
   tipo: "fisica" | "juridica";
   dias: number;
@@ -148,7 +149,7 @@ export function TablaSolicitudesCxp({
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {filas.map((fila) => (
+            <Paginado>{filas.map((fila) => (
               <tr key={fila.id} className="transition-colors hover:bg-muted/40">
                 <td className="px-4 py-3 text-tinta">
                   {fila.solicitante ? (
@@ -213,7 +214,7 @@ export function TablaSolicitudesCxp({
                   )}
                 </td>
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
       </div>

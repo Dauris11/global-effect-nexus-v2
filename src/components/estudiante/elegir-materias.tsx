@@ -28,6 +28,7 @@ import {
 } from "@/server/estudiantes/acciones-matricula";
 import type { MateriaOfertada } from "@/server/estudiantes/academico";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * El estudiante elige sus materias del período, mientras la ventana esté
  * abierta.
@@ -97,13 +98,13 @@ export function ElegirMaterias({
       ) : (
         <>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
-            {materias.map((materia) => (
+            <Paginado como="item">{materias.map((materia) => (
               <TarjetaOferta
                 key={materia.id}
                 materia={materia}
                 puedeElegir={abierta}
               />
-            ))}
+            ))}</Paginado>
           </ul>
 
           {/* La barra de abajo, como el resumen de una reserva: cuántas lleva y

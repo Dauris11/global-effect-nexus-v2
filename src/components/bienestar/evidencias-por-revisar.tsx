@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { esImagen, type EvidenciaServicio } from "@/lib/servicio-mensual";
 import { revisarEvidenciaServicio } from "@/server/bienestar/evidencias-acciones";
 
+import { Paginado } from "@/components/app/paginado";
 export type EvidenciaConNombre = EvidenciaServicio & { nombre: string };
 
 /**
@@ -61,7 +62,7 @@ export function EvidenciasPorRevisar({ evidencias }: { evidencias: EvidenciaConN
       </h2>
 
       <ul className="flex gap-3 overflow-x-auto pb-1">
-        {evidencias.map((e) => (
+        <Paginado como="item">{evidencias.map((e) => (
           <li key={e.id} className="w-56 shrink-0">
             <button
               type="button"
@@ -84,7 +85,7 @@ export function EvidenciasPorRevisar({ evidencias }: { evidencias: EvidenciaConN
               </Card>
             </button>
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
 
       <Sheet open={abierta !== null} onOpenChange={(v) => !v && cerrar()}>

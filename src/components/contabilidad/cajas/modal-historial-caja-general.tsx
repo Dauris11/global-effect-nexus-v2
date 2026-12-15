@@ -24,6 +24,7 @@ import type {
   MovimientoCajaGeneral,
 } from "@/server/contabilidad/cajas/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Modal de «Historial» de Caja General: misma estructura de dos tablas paralelas
  * (Ingresos a la izquierda, Egresos a la derecha) con columnas Fecha, Concepto,
@@ -220,7 +221,7 @@ export function ModalHistorialCajaGeneral({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-linea">
-                    {ingresosFiltrados.length === 0 ? (
+                    <Paginado>{ingresosFiltrados.length === 0 ? (
                       <tr>
                         <td colSpan={3} className="px-4 py-8 text-center text-xs text-tinta-3">
                           {tg("sinIngresosHistorial")}
@@ -245,7 +246,7 @@ export function ModalHistorialCajaGeneral({
                           </td>
                         </tr>
                       ))
-                    )}
+                    )}</Paginado>
                   </tbody>
                   <tfoot className="border-t-2 border-linea bg-muted/30">
                     <tr>
@@ -276,7 +277,7 @@ export function ModalHistorialCajaGeneral({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-linea">
-                    {egresosFiltrados.length === 0 ? (
+                    <Paginado>{egresosFiltrados.length === 0 ? (
                       <tr>
                         <td colSpan={3} className="px-4 py-8 text-center text-xs text-tinta-3">
                           {tg("sinEgresosHistorial")}
@@ -301,7 +302,7 @@ export function ModalHistorialCajaGeneral({
                           </td>
                         </tr>
                       ))
-                    )}
+                    )}</Paginado>
                   </tbody>
                   <tfoot className="border-t-2 border-linea bg-muted/30">
                     <tr>

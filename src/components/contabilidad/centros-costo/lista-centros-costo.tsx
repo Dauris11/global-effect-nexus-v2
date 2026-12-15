@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import type { CentroCostoItem } from "@/server/contabilidad/centros-costo/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export function ListaCentrosCosto({ centros }: { centros: CentroCostoItem[] }) {
   const t = useTranslations("contab.centrosCosto");
 
@@ -29,7 +30,7 @@ export function ListaCentrosCosto({ centros }: { centros: CentroCostoItem[] }) {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-          {centros.map((cc) => (
+          <Paginado>{centros.map((cc) => (
             <tr key={cc.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
               <td className="px-4 py-3 font-mono font-bold text-tinta dark:text-tinta">
                 {cc.codigo}
@@ -57,7 +58,7 @@ export function ListaCentrosCosto({ centros }: { centros: CentroCostoItem[] }) {
                 </Badge>
               </td>
             </tr>
-          ))}
+          ))}</Paginado>
         </tbody>
       </table>
     </div>

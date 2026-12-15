@@ -11,6 +11,7 @@ import type { ArqueoCaja, MovimientoCaja } from "@/server/contabilidad/cajas/con
 import { BotonAprobarArqueo } from "./acciones-caja";
 import { AsientoArqueo } from "./botones-asiento-caja";
 
+import { Paginado } from "@/components/app/paginado";
 function formatearFechaDdMmYyyy(iso: string): string {
   const partes = iso.split("-");
   if (partes.length !== 3) return iso;
@@ -51,7 +52,7 @@ export function TablaMovimientos({
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {movimientos.map((m) => (
+            <Paginado>{movimientos.map((m) => (
               <tr key={m.id} className="transition-colors hover:bg-muted/40">
                 <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-tinta-2">
                   CJ-{m.numero}
@@ -76,13 +77,13 @@ export function TablaMovimientos({
                   {formatearMonto(m.monto, moneda)}
                 </td>
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
       </div>
 
       <ul className="space-y-3 md:hidden">
-        {movimientos.map((m) => (
+        <Paginado como="item">{movimientos.map((m) => (
           <li key={m.id} className={`${TARJETA.contenido} space-y-2 p-4`}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -102,7 +103,7 @@ export function TablaMovimientos({
               <span>{m.cuentaGasto ?? "—"}</span>
             </div>
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
     </>
   );
@@ -127,7 +128,7 @@ export function TablaArqueos({
 
   return (
     <ul className="space-y-3">
-      {arqueos.map((a) => {
+      <Paginado como="item">{arqueos.map((a) => {
         const dif = Number(a.diferencia);
         return (
           <li key={a.id} className={`${TARJETA.contenido} flex flex-col gap-3 p-4 md:flex-row md:items-center`}>
@@ -195,7 +196,7 @@ export function TablaArqueos({
             </div>
           </li>
         );
-      })}
+      })}</Paginado>
     </ul>
   );
 }

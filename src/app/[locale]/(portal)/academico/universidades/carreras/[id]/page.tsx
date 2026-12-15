@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { archivosAcademicos, carreraPorId, materiasDePensum, pensumsDeCarrera } from "@/server/universidades/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -141,7 +142,7 @@ export default async function PaginaCarrera({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-linea">
-                        {materias.map((m) => (
+                        <Paginado>{materias.map((m) => (
                           <tr key={m.id}>
                             <td className="p-3 tabular-nums">{m.periodo_sugerido ?? "—"}</td>
                             <td className="p-3 font-medium">{m.codigo}</td>
@@ -154,7 +155,7 @@ export default async function PaginaCarrera({
                               </td>
                             )}
                           </tr>
-                        ))}
+                        ))}</Paginado>
                       </tbody>
                     </table>
                   </div>

@@ -129,6 +129,29 @@ export default async function PaginaExpedientes({
   ];
   const totalExpedientes = Object.values(conteos).reduce((n, c) => n + c, 0);
 
+  // Arriba para cambiar de página al llegar y abajo para no tener que volver a subir tras recorrer
+  // las 20 fichas (15 dic 2026).
+  const paginacion =
+    totalPaginas > 1 ? (
+      <div className="flex items-center gap-2">
+        <PaginaBoton
+          href={enlaceExpedientes(consulta, { pagina: consulta.pagina - 1 })}
+          deshabilitado={consulta.pagina <= 1}
+          icono={ChevronLeft}
+          etiqueta={t("pagination.previous")}
+        />
+        <span className="texto-meta whitespace-nowrap">
+          {t("pagination.page", { current: consulta.pagina, total: totalPaginas })}
+        </span>
+        <PaginaBoton
+          href={enlaceExpedientes(consulta, { pagina: consulta.pagina + 1 })}
+          deshabilitado={consulta.pagina >= totalPaginas}
+          icono={ChevronRight}
+          etiqueta={t("pagination.next")}
+        />
+      </div>
+    ) : null;
+
   return (
     <div className="animate-entrada space-y-6">
       <PageHeader
@@ -210,25 +233,7 @@ export default async function PaginaExpedientes({
             <div className="flex flex-wrap items-center gap-3">
               <SelectorVista consulta={consulta} />
 
-              {totalPaginas > 1 && (
-                <div className="flex items-center gap-2">
-                  <PaginaBoton
-                    href={enlaceExpedientes(consulta, { pagina: consulta.pagina - 1 })}
-                    deshabilitado={consulta.pagina <= 1}
-                    icono={ChevronLeft}
-                    etiqueta={t("pagination.previous")}
-                  />
-                  <span className="texto-meta whitespace-nowrap">
-                    {t("pagination.page", { current: consulta.pagina, total: totalPaginas })}
-                  </span>
-                  <PaginaBoton
-                    href={enlaceExpedientes(consulta, { pagina: consulta.pagina + 1 })}
-                    deshabilitado={consulta.pagina >= totalPaginas}
-                    icono={ChevronRight}
-                    etiqueta={t("pagination.next")}
-                  />
-                </div>
-              )}
+              {paginacion}
             </div>
           </div>
 
@@ -237,6 +242,8 @@ export default async function PaginaExpedientes({
           ) : (
             <ListaExpedientes resaltarId={resaltarId} filas={filas} idioma={idioma} puedeEscribir={puedeEscribir} umbral={umbral} minimoSecundaria={minimoSecundaria} />
           )}
+
+          {paginacion && <div className="flex justify-end">{paginacion}</div>}
         </>
       )}
     </div>
@@ -257,7 +264,7 @@ function PaginaBoton({
 }) {
   if (deshabilitado) {
     return (
-      <span className="flex size-11 items-center justify-center rounded-control border border-linea text-tinta-3/50">
+      <span className="flex size-11 items-center justify-center rounded-full border border-linea text-tinta-3/50">
         <Icono className="size-4" />
         <span className="sr-only">{etiqueta}</span>
       </span>
@@ -268,7 +275,7 @@ function PaginaBoton({
     <Link
       href={href}
       aria-label={etiqueta}
-      className="flex size-11 items-center justify-center rounded-control border border-linea transition-colors hover:bg-muted"
+      className="flex size-11 items-center justify-center rounded-full border border-linea transition-colors hover:bg-muted"
     >
       <Icono className="size-4" />
     </Link>

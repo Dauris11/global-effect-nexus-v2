@@ -15,6 +15,7 @@ import type { FilaExpediente } from "@/server/expedientes/consultas";
 
 import { textosVistaRapida } from "./textos-vista-rapida";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Vista de lista: tabla en pantalla ancha y filas compactas en el móvil, con
  * la foto en las dos. En una lista se compara —índice, universidad, cuenta—
@@ -59,7 +60,7 @@ export async function ListaExpedientes({
         </thead>
 
         <tbody className="divide-y divide-linea">
-          {filas.map((fila) => (
+          <Paginado>{filas.map((fila) => (
             <tr key={fila.id} className={cn("group relative h-[52px] transition-colors hover:bg-muted/50", fila.id === resaltarId && "animate-resaltar")}>
               <td className="px-4 py-1.5">
                 <PrevisualizarExpediente
@@ -101,13 +102,13 @@ export async function ListaExpedientes({
                 </span>
               </td>
             </tr>
-          ))}
+          ))}</Paginado>
         </tbody>
       </table>
 
       {/* < md: filas */}
       <ul className="divide-y divide-linea md:hidden">
-        {filas.map((fila) => (
+        <Paginado como="item">{filas.map((fila) => (
           <li key={fila.id}>
             <Link
               href={`/estudiantes/expedientes/${fila.id}`}
@@ -136,7 +137,7 @@ export async function ListaExpedientes({
               </span>
             </Link>
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
     </div>
   );

@@ -9,6 +9,7 @@ import { PanelEntrega } from "@/components/estudiante/clases/panel-entrega";
 import type { TareaVista } from "@/lib/clases";
 import { cn } from "@/lib/utils";
 
+import { Paginado } from "@/components/app/paginado";
 export type SeccionTareas = {
   id: string;
   titulo: string;
@@ -56,9 +57,9 @@ export function ListaAgrupada({
         {secciones.map((seccion) => {
           const lista = (
             <ul className="divide-y divide-linea overflow-hidden rounded-card border border-linea bg-card">
-              {seccion.tareas.map((tarea) => (
+              <Paginado como="item">{seccion.tareas.map((tarea) => (
                 <Fila key={tarea.id} tarea={tarea} mostrarClase={mostrarClase} onAbrir={abrir} />
-              ))}
+              ))}</Paginado>
             </ul>
           );
 

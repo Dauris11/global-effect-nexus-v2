@@ -42,6 +42,7 @@ import type { CuentaMovimientoOpcion } from "@/server/contabilidad/configuracion
 import type { ReglaRetencion } from "@/lib/contabilidad/retenciones-dgii";
 import { DialogoRetencionFactura, ListaRetencionesFactura } from "@/components/contabilidad/configuracion/retenciones-factura";
 
+import { Paginado } from "@/components/app/paginado";
 type ListaActiva = "impuestos_cargos" | "reglas_legales" | "retenciones_factura";
 
 function Asterisco() {
@@ -161,7 +162,7 @@ export function SeccionParametros({
                   </tr>
                 </thead>
                 <tbody>
-                  {impuestosCargos.map((item) => (
+                  <Paginado>{impuestosCargos.map((item) => (
                     <tr
                       key={item.id}
                       className="border-b border-linea transition-colors last:border-b-0 hover:bg-muted/30"
@@ -222,13 +223,13 @@ export function SeccionParametros({
                         </td>
                       )}
                     </tr>
-                  ))}
+                  ))}</Paginado>
                 </tbody>
               </table>
             </div>
 
             <ul className="space-y-3 md:hidden">
-              {impuestosCargos.map((item) => (
+              <Paginado como="item">{impuestosCargos.map((item) => (
                 <li key={item.id} className={`${TARJETA.contenido} space-y-2.5 p-4 text-sm`}>
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-semibold text-tinta">{item.nombre}</span>
@@ -273,7 +274,7 @@ export function SeccionParametros({
                     </div>
                   )}
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           </>
         )
@@ -294,7 +295,7 @@ export function SeccionParametros({
               </tr>
             </thead>
             <tbody>
-              {reglasLegales.map((regla) => (
+              <Paginado>{reglasLegales.map((regla) => (
                 <tr
                   key={regla.id}
                   className="border-b border-linea transition-colors last:border-b-0 hover:bg-muted/30"
@@ -341,7 +342,7 @@ export function SeccionParametros({
                     </td>
                   )}
                 </tr>
-              ))}
+              ))}</Paginado>
             </tbody>
           </table>
         </div>

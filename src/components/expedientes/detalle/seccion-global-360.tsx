@@ -19,6 +19,7 @@ import { ALERTA_RIESGO } from "@/lib/paleta";
 import type { Historial360 } from "@/server/estudiantes/historial-360";
 import { registrar360Expediente, type EstadoRegistro360 } from "@/server/global360/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 export type CatalogoRapido360 = {
   periodos: { id: string; nombre: string }[];
   materias: { id: string; nombre: string; codigo: string | null }[];
@@ -177,7 +178,7 @@ export function SeccionGlobal360({
                   <div key={periodo.id} className="space-y-2">
                     <h3 className="texto-meta font-medium">{periodo.nombre}</h3>
                     <ul className="divide-y divide-linea rounded-card border border-linea bg-card">
-                      {periodo.materias.map((m) => (
+                      <Paginado como="item">{periodo.materias.map((m) => (
                         <li key={m.id} className="space-y-2 p-4">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="min-w-0 truncate font-semibold">{m.materia}</p>
@@ -216,7 +217,7 @@ export function SeccionGlobal360({
                             )}
                           </FilaDatos>
                         </li>
-                      ))}
+                      ))}</Paginado>
                     </ul>
                   </div>
                 ))}

@@ -34,6 +34,7 @@ import { AZUL, AZUL_OSCURO, AZUL_SUAVE, NEUTRO } from "@/lib/paleta";
 import { cn } from "@/lib/utils";
 import { eliminarActivoAction } from "@/server/inventario/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 interface TablaActivosProps {
   activos: ActivoInventario[];
   puedeEscribir: boolean;
@@ -206,7 +207,7 @@ export function TablaActivos({
                   vacio={t("chartEmpty")}
                 />
                 <ul className="divide-y divide-linea">
-                  {serieEstado.map((fila) => (
+                  <Paginado como="item">{serieEstado.map((fila) => (
                     <li key={fila.nombre} className="flex items-center gap-2 py-1.5 text-xs">
                       <span
                         aria-hidden
@@ -216,7 +217,7 @@ export function TablaActivos({
                       <span className="flex-1 text-tinta-2">{fila.nombre}</span>
                       <span className="font-semibold text-tinta tabular-nums">{fila.valor}</span>
                     </li>
-                  ))}
+                  ))}</Paginado>
                 </ul>
               </div>
             </CardContent>
@@ -345,7 +346,7 @@ export function TablaActivos({
               </tr>
             </thead>
             <tbody className="divide-y divide-linea">
-              {filtrados.length === 0 ? (
+              <Paginado>{filtrados.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-tinta-3">
                     {t("vacioFiltro")}
@@ -420,7 +421,7 @@ export function TablaActivos({
                     </tr>
                   );
                 })
-              )}
+              )}</Paginado>
             </tbody>
           </table>
         </div>

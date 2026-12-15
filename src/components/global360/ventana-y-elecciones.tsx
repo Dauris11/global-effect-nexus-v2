@@ -13,6 +13,7 @@ import { cerrarVentana, type EstadoAdmin360 } from "@/server/global360/acciones"
 import { recordarPrematricula } from "@/server/global360/acciones-recordatorio";
 import type { EleccionEstudiante } from "@/server/global360/prematricula-admin";
 
+import { Paginado } from "@/components/app/paginado";
 /** Una ventana, para la tarjeta de arriba (fechas ya en hora de La Vega, `YYYY-MM-DD HH:MM`). */
 export type VentanaVista = { id: string; periodo: string; ronda: 1 | 2; abre: string; cierra: string; abierta: boolean };
 
@@ -102,7 +103,7 @@ export function VentanaYElecciones({ ventana, elecciones }: { ventana: VentanaVi
               </tr>
             </thead>
             <tbody className="divide-y divide-linea">
-              {elecciones.map((e) => (
+              <Paginado>{elecciones.map((e) => (
                 <tr key={e.id}>
                   <td className="px-4 py-2.5 font-medium">{e.nombre}</td>
                   <td className="px-4 py-2.5">
@@ -122,7 +123,7 @@ export function VentanaYElecciones({ ventana, elecciones }: { ventana: VentanaVi
                     )}
                   </td>
                 </tr>
-              ))}
+              ))}</Paginado>
             </tbody>
           </table>
         </div>

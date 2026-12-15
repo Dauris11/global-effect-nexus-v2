@@ -15,6 +15,7 @@ import { quitarseDeMateria, inscribirseEnMateria } from "@/server/estudiantes/ac
 import { prematricular, retirarPrematricula } from "@/server/global360/acciones";
 import type { TandaDelEstudiante } from "@/server/global360/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export type DatosPrematricula = {
   periodo: string;
   /** Tanda que abre la ventana (1 o 2) y si está abierta AHORA (lo decide la base). */
@@ -59,12 +60,12 @@ export function PrematriculaPasos({ datos }: { datos: DatosPrematricula }) {
     <>
       {errores.length > 0 && (
         <ul role="alert" className="text-body space-y-1 rounded-control bg-tinta p-4 text-background">
-          {errores.map((e) => (
+          <Paginado como="item">{errores.map((e) => (
             <li key={e} className="flex items-start gap-2">
               <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
               {e}
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       )}
       <Asistente key={huella} datos={datos} onErrores={setErrores} />
@@ -174,7 +175,7 @@ function Asistente({ datos, onErrores }: { datos: DatosPrematricula; onErrores: 
         <section className="space-y-3">
           <h2 className="text-section">{t("enroll.tandaTitle", { periodo: datos.periodo })}</h2>
           <ul className="grid gap-3 sm:grid-cols-2">
-            {([1, 2] as const).map((r) => {
+            <Paginado como="item">{([1, 2] as const).map((r) => {
               const propia = tandas.find((x) => x.ronda === r);
               const esta = r === ronda;
 
@@ -197,7 +198,7 @@ function Asistente({ datos, onErrores }: { datos: DatosPrematricula; onErrores: 
                   </div>
                 </li>
               );
-            })}
+            })}</Paginado>
           </ul>
           {!abierta && (
             <p role="status" className="text-body rounded-control bg-muted p-3">

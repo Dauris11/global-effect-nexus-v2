@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { quitarResultado, type EstadoCalificaciones } from "@/server/universidades/calificaciones";
 import type { RecordNativo } from "@/server/universidades/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * El récord de notas por cuatrimestre, con el índice de cada uno. Puede usar
  * sus propios filtros o recibir filtros compartidos desde `SeccionUniversidad`.
@@ -109,7 +110,7 @@ export function RecordPorCuatrimestre({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-linea">
-                  {p.intentos.map((i) => (
+                  <Paginado>{p.intentos.map((i) => (
                     <tr key={i.id}>
                       <td className="py-2 pr-2 font-medium">{i.codigo}</td>
                       <td className="py-2 pr-2 break-words">
@@ -134,7 +135,7 @@ export function RecordPorCuatrimestre({
                         </td>
                       )}
                     </tr>
-                  ))}
+                  ))}</Paginado>
                 </tbody>
               </table>
             </div>

@@ -25,6 +25,7 @@ import type {
   TurnoConConteoAdmin,
 } from "@/server/transporte/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export function PanelAdminTransporte({
   turnosIniciales,
   pasajerosPorHorario,
@@ -81,7 +82,7 @@ export function PanelAdminTransporte({
             </CardTitle>
 
             <ul className="divide-y divide-linea">
-              {turnos.map((turno) => {
+              <Paginado como="item">{turnos.map((turno) => {
                 const seleccionado = turno.id === turnoActual?.id;
                 const cargando = cambiandoId === turno.id;
 
@@ -147,7 +148,7 @@ export function PanelAdminTransporte({
                     </Button>
                   </li>
                 );
-              })}
+              })}</Paginado>
             </ul>
           </CardContent>
         </Card>
@@ -174,7 +175,7 @@ export function PanelAdminTransporte({
               />
             ) : (
               <ul className="max-h-80 divide-y divide-linea overflow-y-auto pr-1">
-                {pasajerosTurno.map((p) => (
+                <Paginado como="item">{pasajerosTurno.map((p) => (
                   <li
                     key={p.id}
                     className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
@@ -195,7 +196,7 @@ export function PanelAdminTransporte({
                         : tAdmin("typeDaily")}
                     </Badge>
                   </li>
-                ))}
+                ))}</Paginado>
               </ul>
             )}
           </CardContent>
@@ -219,7 +220,7 @@ export function PanelAdminTransporte({
             <EstadoVacio icono={Bus} titulo={tAdmin("noIncidents")} />
           ) : (
             <ul className="divide-y divide-linea">
-              {incidencias.map((inc) => (
+              <Paginado como="item">{incidencias.map((inc) => (
                 <li
                   key={inc.id}
                   className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm"
@@ -244,7 +245,7 @@ export function PanelAdminTransporte({
                     </span>
                   )}
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           )}
         </CardContent>

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import type { ComprobanteRetencionItem } from "@/server/contabilidad/retenciones/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export function ListaRetenciones({ retenciones }: { retenciones: ComprobanteRetencionItem[] }) {
   const t = useTranslations("contab.retenciones");
 
@@ -32,7 +33,7 @@ export function ListaRetenciones({ retenciones }: { retenciones: ComprobanteRete
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-          {retenciones.map((r) => {
+          <Paginado>{retenciones.map((r) => {
             const totalRet = r.itbisRetenido + r.isrRetenido;
             return (
               <tr key={r.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
@@ -77,7 +78,7 @@ export function ListaRetenciones({ retenciones }: { retenciones: ComprobanteRete
                 </td>
               </tr>
             );
-          })}
+          })}</Paginado>
         </tbody>
       </table>
     </div>

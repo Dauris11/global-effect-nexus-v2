@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { formatearMonto } from "@/lib/contabilidad/formato";
 import type { CuotasDonantes } from "@/server/ejecutivo/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Cumplimiento con donantes: lo comprometido frente a lo cobrado por moneda y
  * las cuotas que vencen pronto. Las monedas no se suman entre sí (no hay una
@@ -31,7 +32,7 @@ export async function PanelDonantes({ cuotas }: { cuotas: readonly CuotasDonante
           <EstadoVacio icono={HandCoins} titulo={t("emptyTitle")} />
         ) : (
           <ul className="divide-y divide-linea">
-            {cuotas.map((c) => {
+            <Paginado como="item">{cuotas.map((c) => {
               const avance = c.comprometido > 0 ? Math.min(100, Math.round((c.cobrado / c.comprometido) * 100)) : 0;
 
               return (
@@ -45,7 +46,7 @@ export async function PanelDonantes({ cuotas }: { cuotas: readonly CuotasDonante
                   <Dato etiqueta={t("overdue")} valor={String(c.vencidas)} />
                 </li>
               );
-            })}
+            })}</Paginado>
           </ul>
         )}
         <Link href="/contabilidad/donaciones" className="mt-3 inline-block text-sm font-medium text-marca-600 hover:underline">

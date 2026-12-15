@@ -44,6 +44,7 @@ import type {
   TipoMaterial,
 } from "@/server/parametros/catalogos-consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Contenedor con pestañas de Configuración > Parámetros:
  *   1. Parámetros institucionales generales.
@@ -177,7 +178,7 @@ function MantenimientoTiposMaterial({ items }: { items: TipoMaterial[] }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-linea">
-              {items.map((item) => {
+              <Paginado>{items.map((item) => {
                 const ocupado = guardando && cambiandoId === item.id;
                 return (
                   <tr key={item.id} className="transition-colors hover:bg-muted/30">
@@ -223,7 +224,7 @@ function MantenimientoTiposMaterial({ items }: { items: TipoMaterial[] }) {
                     </td>
                   </tr>
                 );
-              })}
+              })}</Paginado>
             </tbody>
           </table>
         </div>
@@ -378,7 +379,7 @@ function MantenimientoLugaresPasaje({ items }: { items: LugarPasaje[] }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-linea">
-              {items.map((item) => {
+              <Paginado>{items.map((item) => {
                 const ocupado = guardando && cambiandoId === item.id;
                 return (
                   <tr key={item.id} className="transition-colors hover:bg-muted/30">
@@ -432,7 +433,7 @@ function MantenimientoLugaresPasaje({ items }: { items: LugarPasaje[] }) {
                     </td>
                   </tr>
                 );
-              })}
+              })}</Paginado>
             </tbody>
           </table>
         </div>

@@ -125,7 +125,7 @@ export function GestionProyectos({
           />
         </div>
 
-        <div role="group" aria-label={t("projects.viewLabel")} className="inline-flex gap-1 rounded-control border border-linea bg-card p-1">
+        <div role="group" aria-label={t("projects.viewLabel")} className="inline-flex gap-1 rounded-full border border-linea bg-card p-1">
           {(
             [
               ["tablero", LayoutGrid, t("projects.viewBoard")],
@@ -138,7 +138,7 @@ export function GestionProyectos({
               aria-pressed={vista === valor}
               onClick={() => elegirVista(valor)}
               className={cn(
-                "text-label inline-flex min-h-8 items-center gap-1.5 rounded-[8px] px-3 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                "text-label inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 pointer-coarse:min-h-11 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 vista === valor ? "bg-primary text-primary-foreground" : "text-tinta-2 hover:bg-muted hover:text-tinta",
               )}
             >
@@ -149,7 +149,7 @@ export function GestionProyectos({
         </div>
 
         {puedeEscribir && (
-          <Button type="button" size="sm" onClick={() => setEditando("nuevo")}>
+          <Button type="button" onClick={() => setEditando("nuevo")}>
             <Plus className="size-4" />
             {t("projects.new")}
           </Button>

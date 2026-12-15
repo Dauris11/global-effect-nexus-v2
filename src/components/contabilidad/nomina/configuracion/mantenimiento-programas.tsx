@@ -19,6 +19,7 @@ import type { ProgramaNomina } from "@/server/contabilidad/nomina/configuracion/
 
 import { SeccionConfig } from "./seccion-config";
 
+import { Paginado } from "@/components/app/paginado";
 type EstadoFormulario = {
   id?: string;
   nombre: string;
@@ -230,7 +231,7 @@ export function MantenimientoProgramas({
               </tr>
             </thead>
             <tbody className="divide-y divide-linea">
-              {programas.map((p) => (
+              <Paginado>{programas.map((p) => (
                 <tr key={p.id} className="hover:bg-surface-2/50">
                   <td className="px-4 py-2.5 font-medium text-tinta">{p.nombre}</td>
                   <td className="px-4 py-2.5 text-tinta-2">
@@ -272,7 +273,7 @@ export function MantenimientoProgramas({
                     </td>
                   )}
                 </tr>
-              ))}
+              ))}</Paginado>
             </tbody>
           </table>
         </div>

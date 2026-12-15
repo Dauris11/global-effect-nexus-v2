@@ -24,6 +24,7 @@ import {
   tasasActualizadasHoy,
 } from "@/server/contabilidad/bancos/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({
   params,
 }: {
@@ -112,7 +113,7 @@ export default async function PaginaBancos({
                   </tr>
                 </thead>
                 <tbody>
-                  {cuentas.map((cuenta) => (
+                  <Paginado>{cuentas.map((cuenta) => (
                     <tr
                       key={cuenta.id}
                       className="border-b border-linea transition-colors last:border-b-0 hover:bg-muted/30"
@@ -150,14 +151,14 @@ export default async function PaginaBancos({
                         <Monto valor={cuenta.saldo} moneda={cuenta.moneda} />
                       </td>
                     </tr>
-                  ))}
+                  ))}</Paginado>
                 </tbody>
               </table>
             </div>
 
             {/* Vista compacta para móvil */}
             <ul className="space-y-3 md:hidden">
-              {cuentas.map((cuenta) => (
+              <Paginado como="item">{cuentas.map((cuenta) => (
                 <li key={cuenta.id}>
                   <Link
                     href={`/contabilidad/bancos/${cuenta.id}`}
@@ -199,7 +200,7 @@ export default async function PaginaBancos({
                     </div>
                   </Link>
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           </>
         )}

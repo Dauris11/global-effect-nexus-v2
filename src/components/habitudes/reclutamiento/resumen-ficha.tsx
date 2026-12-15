@@ -13,6 +13,7 @@ import {
 } from "@/lib/reclutamiento";
 import { cn } from "@/lib/utils";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * La ficha del reclutado en lectura, con las secciones del expediente. La usan el paso
  * «Revisión» del formulario guiado y la ficha del director: así lo que el profesor revisa antes
@@ -102,7 +103,7 @@ export function ResumenFicha({
                   {!campoClaveLleno(ficha, "familia") && <Falta />}
                 </p>
                 <ul className="grid gap-2 sm:grid-cols-2">
-                  {FAMILIA_FIJA.filter((p) => (ficha[`${p}_nombre`] ?? "").trim()).map((p) => (
+                  <Paginado como="item">{FAMILIA_FIJA.filter((p) => (ficha[`${p}_nombre`] ?? "").trim()).map((p) => (
                     <li key={p} className="rounded-control bg-muted/40 p-3">
                       <p className="text-meta text-tinta-2">{tr(`relation.${p}`)}</p>
                       <p className="text-body font-medium break-words">{ficha[`${p}_nombre`]}</p>
@@ -116,7 +117,7 @@ export function ResumenFicha({
                           .join(" · ")}
                       </p>
                     </li>
-                  ))}
+                  ))}</Paginado>
                 </ul>
               </div>
             )}

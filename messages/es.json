@@ -98,6 +98,12 @@
       "listo": "Cerrar",
       "horas": "Hora",
       "minutos": "Min"
+    },
+    "paginado": {
+      "etiqueta": "Paginación",
+      "anterior": "Página anterior",
+      "siguiente": "Página siguiente",
+      "rango": "{desde}–{hasta} de {total}"
     }
   },
   "home": {

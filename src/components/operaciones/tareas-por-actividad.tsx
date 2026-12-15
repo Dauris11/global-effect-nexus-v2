@@ -9,6 +9,7 @@ import { fechaCorta } from "@/lib/fechas";
 import { cn } from "@/lib/utils";
 import type { ActividadProyecto, TareaTablero } from "@/server/operaciones/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Las tareas del proyecto agrupadas por actividad (ronda 4). Actividad y tarea son UN modelo: la actividad es
  * una agrupación opcional de tareas (`tarea.actividad_id`), no otro tipo de trabajo. Antes el detalle solo
@@ -50,7 +51,7 @@ export async function TareasPorActividad({ tareas, actividades }: { tareas: read
                 </div>
               </div>
               <ul className="divide-y divide-linea">
-                {g.tareas.map((x) => (
+                <Paginado como="item">{g.tareas.map((x) => (
                   <li key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
                     <StatusBadge status={x.estado} />
                     <span className={cn("min-w-0 flex-1 basis-48 text-sm text-tinta", x.estado === "completada" && "text-tinta-3 line-through")}>{x.titulo}</span>
@@ -62,7 +63,7 @@ export async function TareasPorActividad({ tareas, actividades }: { tareas: read
                     )}
                     {x.asignados_personas.length > 0 && <GrupoPersonasConFoto personas={x.asignados_personas} />}
                   </li>
-                ))}
+                ))}</Paginado>
               </ul>
             </div>
           );

@@ -45,6 +45,7 @@ import type {
 import type { FondoPasajeResumen } from "@/server/contabilidad/pasaje/consultas";
 import type { UsuarioSolicitante } from "@/server/contabilidad/proveedores/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Vista principal dentro de una Caja General («Movimientos de caja», Etapa #1):
  *   · 4 botones superiores: Ingreso, Egreso, Cuadre y cierre (solo Supervisor), Historial.
@@ -420,7 +421,7 @@ export function VistaCajaGeneral({
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {ingresosVisibles.length === 0 ? (
+                <Paginado>{ingresosVisibles.length === 0 ? (
                   <tr>
                     <td colSpan={3} className="px-4 py-10 text-center text-xs text-tinta-3">
                       {tg("sinIngresos")}
@@ -438,7 +439,7 @@ export function VistaCajaGeneral({
                       </td>
                     </tr>
                   ))
-                )}
+                )}</Paginado>
               </tbody>
               <tfoot className="border-t-2 border-linea bg-muted/30">
                 <tr>
@@ -475,7 +476,7 @@ export function VistaCajaGeneral({
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {egresosVisibles.length === 0 ? (
+                <Paginado>{egresosVisibles.length === 0 ? (
                   <tr>
                     <td colSpan={3} className="px-4 py-10 text-center text-xs text-tinta-3">
                       {tg("sinEgresos")}
@@ -493,7 +494,7 @@ export function VistaCajaGeneral({
                       </td>
                     </tr>
                   ))
-                )}
+                )}</Paginado>
               </tbody>
               <tfoot className="border-t-2 border-linea bg-muted/30">
                 <tr>

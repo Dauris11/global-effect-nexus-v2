@@ -17,6 +17,7 @@ import { estadoDeBloque, evaluarUbicacion, sePuedeMarcar, type BloqueDelDia } fr
 import { LIMITE_BYTES_ENVIO, reducirFoto } from "@/lib/reducir-foto";
 import { registrarClaseAction } from "@/server/habitudes/horario-acciones";
 
+import { Paginado } from "@/components/app/paginado";
 type Coordenadas = Record<string, { lat: number | null; lng: number | null }>;
 type Foto = { archivo: File; vista: string };
 type Ubicacion = { estado: "buscando" } | { estado: "lista"; lat: number; lng: number } | { estado: "sin_permiso" };
@@ -43,7 +44,7 @@ export function ClasesDeHoy({ bloques, ahora, coordenadas }: { bloques: BloqueDe
   return (
     <>
       <ul className="space-y-3">
-        {bloques.map((b) => {
+        <Paginado como="item">{bloques.map((b) => {
           const estado = estadoDeBloque(b, ahora);
           const puede = sePuedeMarcar(b, ahora);
 
@@ -82,7 +83,7 @@ export function ClasesDeHoy({ bloques, ahora, coordenadas }: { bloques: BloqueDe
               )}
             </li>
           );
-        })}
+        })}</Paginado>
       </ul>
 
       {bloqueAbierto && (
@@ -253,7 +254,7 @@ function PanelMarcarClase({
         />
         {fotos.length > 0 && (
           <ul className="grid grid-cols-3 gap-2">
-            {fotos.map((f, i) => (
+            <Paginado como="item">{fotos.map((f, i) => (
               <li key={f.vista} className="relative aspect-square overflow-hidden rounded-control bg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element -- vista previa local (blob:), next/image no aplica */}
                 <img src={f.vista} alt={t("fotoN", { n: i + 1 })} className="size-full object-cover" />
@@ -269,7 +270,7 @@ function PanelMarcarClase({
                   <X aria-hidden className="size-4" />
                 </Button>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         )}
       </div>

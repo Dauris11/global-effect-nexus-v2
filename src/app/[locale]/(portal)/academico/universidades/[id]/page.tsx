@@ -20,6 +20,7 @@ import { usuarioTienePermiso } from "@/lib/rbac";
 import { archivosAcademicos, carrerasDeUniversidad, universidadPorId } from "@/server/universidades/consultas";
 import { parametros } from "@/server/parametros/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -140,7 +141,7 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
         <EstadoVacio icono={GraduationCap} titulo={t("career.empty")} />
       ) : (
         <ul className="divide-y divide-linea rounded-card border border-linea bg-card">
-          {carreras.map((c) => (
+          <Paginado como="item">{carreras.map((c) => (
             <li key={c.id}>
               <Link href={`/academico/universidades/carreras/${c.id}`} className="flex items-center gap-3 p-4 hover:bg-muted">
                 <span className="min-w-0 flex-1 font-semibold">{c.nombre}</span>
@@ -151,7 +152,7 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
                 <ChevronRight className="size-4 shrink-0 text-tinta-3" />
               </Link>
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       )}
     </div>

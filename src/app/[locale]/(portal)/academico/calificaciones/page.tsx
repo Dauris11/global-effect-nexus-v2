@@ -11,6 +11,7 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { cargasRecientes, universidadesParaCarga } from "@/server/universidades/carga-consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "catalog.upload" });
@@ -60,7 +61,7 @@ export default async function PaginaSubirCalificaciones({
         <section className="space-y-2">
           <h2 className="texto-titulo-seccion">{t("review.recent")}</h2>
           <ul className="divide-y divide-linea rounded-card border border-linea bg-card">
-            {recientes.map((c) => (
+            <Paginado como="item">{recientes.map((c) => (
               <li key={c.id}>
                 <Link href={`/academico/calificaciones/${c.id}`} className="flex min-h-11 items-center gap-3 p-3 hover:bg-muted">
                   <span className="min-w-0 flex-1 font-medium">{c.siglas} · {c.anio}-{c.ronda}</span>
@@ -68,7 +69,7 @@ export default async function PaginaSubirCalificaciones({
                   <ChevronRight className="size-4 shrink-0 text-tinta-3" />
                 </Link>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         </section>
       )}

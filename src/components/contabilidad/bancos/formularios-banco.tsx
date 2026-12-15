@@ -39,6 +39,7 @@ import {
 import { asientoPreviaTransferencia } from "@/server/contabilidad/bancos/acciones-asiento";
 import type { TasaDelDia } from "@/server/contabilidad/bancos/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 const INICIAL: EstadoBanco = { estado: "inicial" };
 
 function useError(estado: EstadoBanco): string | null {
@@ -767,7 +768,7 @@ export function DialogoSubirEstado({
                       </tr>
                     </thead>
                     <tbody>
-                      {vistaPrevia.resultado.filas.map((fila, idx) => (
+                      <Paginado>{vistaPrevia.resultado.filas.map((fila, idx) => (
                         <tr key={idx} className="border-b border-linea last:border-b-0">
                           {vistaPrevia.resultado.columnas.map((col) => (
                             <td
@@ -784,7 +785,7 @@ export function DialogoSubirEstado({
                             </td>
                           ))}
                         </tr>
-                      ))}
+                      ))}</Paginado>
                     </tbody>
                   </table>
                 </div>

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { marcarServicio } from "@/server/bienestar/acciones";
 import type { FilaServicio } from "@/server/bienestar/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Planilla de servicio y reunión: una fila por estudiante, dos casillas.
  *
@@ -111,7 +112,7 @@ export function PlanillaServicios({
           </thead>
 
           <tbody className="divide-y">
-            {filas.map((fila, indice) => {
+            <Paginado>{filas.map((fila, indice) => {
               const marcas = estadoDe(fila);
               const ocupada = guardando === fila.estudiante_id;
 
@@ -161,7 +162,7 @@ export function PlanillaServicios({
                   </td>
                 </tr>
               );
-            })}
+            })}</Paginado>
           </tbody>
         </table>
       </div>

@@ -17,6 +17,7 @@ import {
   type InscritoMateria,
 } from "@/server/academico/inscripciones";
 
+import { Paginado } from "@/components/app/paginado";
 const SELECT =
   "campo w-full";
 
@@ -119,7 +120,7 @@ export function InscritosMateria({ materiaId, nombre, sinPeriodo }: { materiaId:
           <p className="text-sm text-tinta-2">{t("vacio")}</p>
         ) : (
           <ul className="divide-y divide-linea">
-            {datos.inscritos.map((i) => (
+            <Paginado como="item">{datos.inscritos.map((i) => (
               <li key={i.id} className="flex items-center gap-3 py-2.5">
                 <span className="min-w-0 flex-1 truncate text-sm text-tinta">{i.nombre}</span>
                 <StatusBadge status={i.estado} />
@@ -136,7 +137,7 @@ export function InscritosMateria({ materiaId, nombre, sinPeriodo }: { materiaId:
                   </Button>
                 )}
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         )}
       </SidePanelForm>

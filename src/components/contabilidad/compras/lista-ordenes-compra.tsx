@@ -11,6 +11,7 @@ import { INSIGNIA_SEMAFORO } from "@/lib/paleta";
 import { aprobarOrdenCompra, rechazarOrdenCompra } from "@/server/contabilidad/compras/acciones";
 import type { OrdenCompraItem } from "@/server/contabilidad/compras/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export function ListaOrdenesCompra({
   ordenes,
   puedeAprobar,
@@ -69,7 +70,7 @@ export function ListaOrdenesCompra({
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-          {ordenes.map((oc) => (
+          <Paginado>{ordenes.map((oc) => (
             <tr key={oc.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
               <td className="folio px-4 py-3">
                 OC-{String(oc.numero).padStart(5, "0")}
@@ -140,7 +141,7 @@ export function ListaOrdenesCompra({
                 </td>
               )}
             </tr>
-          ))}
+          ))}</Paginado>
         </tbody>
       </table>
     </div>

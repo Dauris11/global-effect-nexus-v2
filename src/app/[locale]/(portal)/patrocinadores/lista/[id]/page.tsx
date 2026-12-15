@@ -21,6 +21,7 @@ import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { ultimosDoceMeses } from "@/server/bienestar/consultas";
 import { becadosDelPatrocinador, patrocinadorPorId } from "@/server/patrocinadores/detalle";
 
+import { Paginado } from "@/components/app/paginado";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function generateMetadata({
@@ -162,7 +163,7 @@ export default async function PaginaPatrocinador({
           <EstadoVacio icono={FileQuestion} titulo={t("detail.noStudents")} />
         ) : (
           <ul className="space-y-3">
-            {becados.map((b) => (
+            <Paginado como="item">{becados.map((b) => (
               <li key={`${b.estudiante_id}-${b.desde}`}>
                 <Card className={TARJETA.contenido}>
                   <CardContent className="flex flex-wrap items-center gap-4 pt-5">
@@ -202,7 +203,7 @@ export default async function PaginaPatrocinador({
                   </CardContent>
                 </Card>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         )}
       </section>

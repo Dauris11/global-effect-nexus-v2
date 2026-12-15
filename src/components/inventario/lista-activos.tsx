@@ -26,6 +26,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { ActivoInventario, CategoriaActivo } from "@/lib/inventario";
 import { eliminarActivoAction } from "@/server/inventario/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 const ICONO_CATEGORIA: Record<CategoriaActivo, React.ComponentType<{ className?: string }>> = {
   herramientas: Wrench,
   tecnologia: Laptop,
@@ -112,7 +113,7 @@ export function ListaActivos({
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {activos.map((a) => {
+            <Paginado>{activos.map((a) => {
               const Icono = ICONO_CATEGORIA[a.categoria] ?? Package;
 
               return (
@@ -164,13 +165,13 @@ export function ListaActivos({
                   </CeldaAcciones>
                 </tr>
               );
-            })}
+            })}</Paginado>
           </tbody>
         </table>
 
         {/* < md: filas compactas */}
         <ul className="divide-y divide-linea md:hidden">
-          {activos.map((a) => (
+          <Paginado como="item">{activos.map((a) => (
             <li key={a.id}>
               <button
                 type="button"
@@ -186,7 +187,7 @@ export function ListaActivos({
                 </span>
               </button>
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       </div>
 

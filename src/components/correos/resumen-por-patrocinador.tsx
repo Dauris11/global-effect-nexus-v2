@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import type { FilaPatrocinadorMes } from "@/server/correos/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 const VISUAL = {
   cumplio: { icono: CheckCircle2, variante: "marca" },
   en_revision: { icono: Clock, variante: "neutra" },
@@ -40,7 +41,7 @@ export async function ResumenPorPatrocinador({ filas }: { filas: readonly FilaPa
             {grupo.nombre} <span className="texto-meta font-normal">· {grupo.idioma.toUpperCase()}</span>
           </p>
           <ul className="mt-2 divide-y divide-linea">
-            {grupo.filas.map((fila) => {
+            <Paginado como="item">{grupo.filas.map((fila) => {
               const { icono: Icono, variante } = VISUAL[fila.correo];
 
               return (
@@ -52,7 +53,7 @@ export async function ResumenPorPatrocinador({ filas }: { filas: readonly FilaPa
                   </Badge>
                 </li>
               );
-            })}
+            })}</Paginado>
           </ul>
         </div>
       ))}

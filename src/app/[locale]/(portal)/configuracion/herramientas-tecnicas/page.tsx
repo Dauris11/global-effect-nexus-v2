@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { esFiltroRegistro, estadoColaCorreo, eventosRecientes, FILTROS_REGISTRO } from "@/server/dev/consultas";
 import { impersonationWriteActivo } from "@/server/parametros/tecnicos";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "dev" });
@@ -89,7 +90,7 @@ export default async function PaginaDev({
           {t("quick")}
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {accesos.map((a) => {
+          <Paginado como="item">{accesos.map((a) => {
             const Icono = ICONO_ACCESO[a.clave as keyof typeof ICONO_ACCESO];
 
             return (
@@ -103,7 +104,7 @@ export default async function PaginaDev({
                 </Link>
               </li>
             );
-          })}
+          })}</Paginado>
         </ul>
       </section>
 
@@ -172,14 +173,14 @@ export default async function PaginaDev({
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {eventos.map((e) => (
+                <Paginado>{eventos.map((e) => (
                   <tr key={e.id}>
                     <td className="text-meta px-4 py-2.5 whitespace-nowrap">{fechaConHora(e.created_at, null, idioma)}</td>
                     <td className="px-4 py-2.5">{e.actor ?? t("systemActor")}</td>
                     <td className="px-4 py-2.5 font-mono text-xs">{e.accion}</td>
                     <td className="text-meta px-4 py-2.5">{e.entidad}</td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>

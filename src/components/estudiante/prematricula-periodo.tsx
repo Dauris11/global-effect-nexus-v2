@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import type { InscripcionDelEstudiante } from "@/server/estudiantes/academico";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Las materias de un período de la matrícula: tabla limpia en escritorio y
  * tarjetas en el teléfono (docs/09-sistema-visual.md §4.6).
@@ -81,7 +82,7 @@ export function PeriodoInscripciones({
             </tr>
           </thead>
           <tbody>
-            {periodo.filas.map((fila) => (
+            <Paginado>{periodo.filas.map((fila) => (
               <tr
                 key={fila.id}
                 className="h-14 border-b border-linea transition-colors hover:bg-muted/50"
@@ -107,13 +108,13 @@ export function PeriodoInscripciones({
                   />
                 </td>
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
       </div>
 
       <ul className="space-y-3 md:hidden">
-        {periodo.filas.map((fila) => (
+        <Paginado como="item">{periodo.filas.map((fila) => (
           <li key={fila.id}>
             <Card className="p-4">
               <div className="flex items-start justify-between gap-3">
@@ -147,7 +148,7 @@ export function PeriodoInscripciones({
               )}
             </Card>
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
 
       {textos.inicio && <p className="texto-meta">{textos.inicio}</p>}

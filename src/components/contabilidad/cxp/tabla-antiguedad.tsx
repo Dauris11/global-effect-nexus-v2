@@ -4,6 +4,7 @@ import { Monto } from "@/components/contabilidad/comun";
 import type { FilaAntiguedad, TramoAntiguedad } from "@/server/contabilidad/cxp/consultas";
 import { TRAMOS_ANTIGUEDAD } from "@/server/contabilidad/cxp/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export function TablaAntiguedad({ datos }: { datos: FilaAntiguedad[] }) {
   const t = useTranslations("contab.cxp");
 
@@ -26,7 +27,7 @@ export function TablaAntiguedad({ datos }: { datos: FilaAntiguedad[] }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {datos.map((fila) => (
+            <Paginado>{datos.map((fila) => (
               <tr key={fila.moneda}>
                 <td className="py-2.5 font-bold text-tinta">{fila.moneda}</td>
                 {TRAMOS_ANTIGUEDAD.map((tramo) => (
@@ -50,7 +51,7 @@ export function TablaAntiguedad({ datos }: { datos: FilaAntiguedad[] }) {
                   />
                 </td>
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
       </div>

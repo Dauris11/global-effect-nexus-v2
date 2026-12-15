@@ -7,6 +7,7 @@ import { fechaCorta } from "@/lib/fechas";
 import type { ProfesorMonitoreoItem } from "@/lib/habitudes";
 import { estadoDeBloque, type BloqueDelDia, type BloqueHorario } from "@/lib/habitudes-horario";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Una tarjeta por profesor: dónde le toca estar hoy y si está (estado por bloque), su actividad
  * del mes y, plegado, su horario semanal, que la dirección puede corregir desde aquí. Reemplaza
@@ -50,7 +51,7 @@ export async function TarjetaProfesorHoy({
         <p className="text-meta">{t("hoyNoTiene")}</p>
       ) : (
         <ul className="divide-y divide-linea rounded-control border border-linea">
-          {bloquesHoy.map((b) => (
+          <Paginado como="item">{bloquesHoy.map((b) => (
             <li key={b.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5">
               <span className="text-body flex w-24 shrink-0 items-center gap-1 tabular-nums">
                 <Clock aria-hidden className="size-4 text-tinta-2" />
@@ -66,7 +67,7 @@ export async function TarjetaProfesorHoy({
               )}
               {b.sin_clases && b.motivo_sin_clases && <span className="text-meta w-full">{b.motivo_sin_clases}</span>}
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       )}
 

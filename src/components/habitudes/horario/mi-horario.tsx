@@ -18,6 +18,7 @@ import {
   type EstadoHorario,
 } from "@/server/habitudes/horario-acciones";
 
+import { Paginado } from "@/components/app/paginado";
 /** Clase del `<select>` nativo: 44 px de alto para el dedo y 16 px en móvil para que iOS no haga zoom. */
 export const CLASE_SELECT =
   "campo w-full";
@@ -61,7 +62,7 @@ export function MiHorario({
         <p className="text-meta">{t("horarioVacio")}</p>
       ) : (
         <ul className="divide-y divide-linea rounded-card border border-linea bg-card">
-          {dias.map((d) => (
+          <Paginado como="item">{dias.map((d) => (
             <li key={d} className="space-y-2 p-4">
               <p className="text-label">{t(`dias.${d}`)}</p>
               <ul className="space-y-1">
@@ -100,7 +101,7 @@ export function MiHorario({
                   ))}
               </ul>
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       )}
 

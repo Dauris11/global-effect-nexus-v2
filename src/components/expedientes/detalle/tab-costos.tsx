@@ -17,6 +17,7 @@ import { PILARES_COSTO } from "@/lib/costos";
 import { fechaCorta } from "@/lib/fechas";
 import type { DatosRegistroCostos, GastoEstudiante, PeriodoCosto, ResumenCostoEstudiante } from "@/server/costos/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 const TOTAL_PILAR: Record<(typeof PILARES_COSTO)[number], keyof ResumenCostoEstudiante> = {
   universidad: "total_universidad",
   materiales: "total_materiales",
@@ -127,7 +128,7 @@ export function TabCostos({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-linea">
-                  {visibles.map((g, i) => (
+                  <Paginado>{visibles.map((g, i) => (
                     <tr key={`${g.fuente}-${i}`}>
                       <td className="py-2 whitespace-nowrap">{fechaCorta(g.fecha, idioma)}</td>
                       <td className="py-2"><Badge variant="neutra">{t(`pillar.${g.pilar}`)}</Badge></td>
@@ -136,7 +137,7 @@ export function TabCostos({
                       <td className="text-tinta-2 py-2 font-mono text-xs">{g.referencia ?? "—"}</td>
                       <td className="py-2 text-right font-medium tabular-nums">{dop(g.monto)}</td>
                     </tr>
-                  ))}
+                  ))}</Paginado>
                 </tbody>
                 <tfoot>
                   <tr className="border-t border-linea-fuerte">

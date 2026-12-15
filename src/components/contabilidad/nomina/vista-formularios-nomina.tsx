@@ -71,6 +71,7 @@ import type {
   FormularioVacacionesRegistro,
 } from "@/server/contabilidad/nomina/vacaciones/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 type TipoFormularioNomina = "vacaciones" | "tardanzas";
 type FiltroTipoTabla = "todos" | TipoFormularioNomina;
 
@@ -1106,7 +1107,7 @@ export function VistaFormulariosNomina({
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {filasVisibles.map((fila) => {
+                <Paginado>{filasVisibles.map((fila) => {
                   if (fila.tipo === "vacaciones") {
                     const r = fila.registro;
                     return (
@@ -1272,7 +1273,7 @@ export function VistaFormulariosNomina({
                       </td>
                     </tr>
                   );
-                })}
+                })}</Paginado>
               </tbody>
             </table>
           </div>

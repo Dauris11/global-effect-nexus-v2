@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { clasesDeEstado } from "@/lib/paleta";
 import type { ProyectoTorre } from "@/lib/torre-control";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Proyectos de la persona con su avance contado (tareas hechas sobre vivas),
  * no el `proyecto.progreso` escrito a mano: ver `proyectosConAvance`.
@@ -25,7 +26,7 @@ export async function TorreProyectos({ proyectos }: { proyectos: ProyectoTorre[]
         <EstadoVacio icono={FolderKanban} titulo={t("projectsEmpty")} />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {proyectos.map((p) => {
+          <Paginado como="item">{proyectos.map((p) => {
             const avance = p.tareas ? Math.round((p.hechas / p.tareas) * 100) : 0;
             return (
               <li key={p.id}>
@@ -53,7 +54,7 @@ export async function TorreProyectos({ proyectos }: { proyectos: ProyectoTorre[]
                 </Link>
               </li>
             );
-          })}
+          })}</Paginado>
         </ul>
       )}
     </section>

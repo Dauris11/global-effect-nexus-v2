@@ -59,6 +59,7 @@ import {
 import { agentesGestionables, puedeGestionarAgentes } from "@/server/ia/permisos-conocimiento";
 import { parametros } from "@/server/parametros/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({
   params,
 }: {
@@ -364,14 +365,14 @@ async function SeccionParametros({
 
           {listaPrecios.length > 0 && (
             <ul className="divide-linea divide-y">
-              {listaPrecios.map((p) => (
+              <Paginado como="item">{listaPrecios.map((p) => (
                 <li key={p.modelo} className="flex flex-wrap justify-between gap-2 py-2.5 text-sm">
                   <span className="font-mono font-medium">{p.modelo}</span>
                   <span className="text-meta tabular-nums">
                     {t("prices.line", { entrada: p.entrada, salida: p.salida, cache: p.cache })}
                   </span>
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           )}
 

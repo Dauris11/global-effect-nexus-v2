@@ -8,6 +8,7 @@ import type {
   Ventana,
 } from "@/server/global360/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Las dos tandas del período del estudiante y, si toca, el aviso de que le
  * falta elegir.
@@ -65,7 +66,7 @@ export function TandasPeriodo360({
       </div>
 
       <ul className="grid gap-4 sm:grid-cols-2">
-        {([1, 2] as const).map((ronda) => {
+        <Paginado como="item">{([1, 2] as const).map((ronda) => {
           const elegida = tandas.find((tanda) => tanda.ronda === ronda);
           const abiertaAhora = ventana.abierta && ventana.ronda === ronda;
 
@@ -106,7 +107,7 @@ export function TandasPeriodo360({
               </div>
             </li>
           );
-        })}
+        })}</Paginado>
       </ul>
     </section>
   );

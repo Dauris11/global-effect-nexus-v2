@@ -98,6 +98,12 @@
       "listo": "Close",
       "horas": "Hour",
       "minutos": "Min"
+    },
+    "paginado": {
+      "etiqueta": "Pagination",
+      "anterior": "Previous page",
+      "siguiente": "Next page",
+      "rango": "{desde}–{hasta} of {total}"
     }
   },
   "home": {

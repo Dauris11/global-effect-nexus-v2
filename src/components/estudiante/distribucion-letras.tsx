@@ -6,6 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import type { Letra } from "@/lib/notas";
 import type { NotaDelEstudiante } from "@/server/estudiantes/portal";
 
+import { Paginado } from "@/components/app/paginado";
 /** Las cinco letras en orden, para que la distribución no dependa de los datos. */
 const LETRAS: readonly Letra[] = ["A", "B", "C", "D", "F"];
 
@@ -24,7 +25,7 @@ export async function DistribucionLetras({
   return (
     <Seccion titulo={t("gradesPage.distribution")}>
       <ul className="space-y-3">
-        {LETRAS.map((letra) => {
+        <Paginado como="item">{LETRAS.map((letra) => {
           const cuenta = notas.filter((nota) => nota.letra === letra).length;
           const porcentaje =
             notas.length === 0 ? 0 : (cuenta / notas.length) * 100;
@@ -42,7 +43,7 @@ export async function DistribucionLetras({
               </span>
             </li>
           );
-        })}
+        })}</Paginado>
       </ul>
     </Seccion>
   );

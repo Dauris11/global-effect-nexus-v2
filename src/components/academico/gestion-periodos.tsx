@@ -43,6 +43,7 @@ import {
 } from "@/server/academico/acciones";
 import type { PeriodoGestionado } from "@/server/academico/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Los períodos de la Fundación: crear un cuatrimestre, abrirlo y cerrarlo.
  *
@@ -141,7 +142,7 @@ export function GestionPeriodos({
                   vacio={t("terms.chartEmpty")}
                 />
                 <ul className="divide-y divide-linea">
-                  {serieEstado.map((fila) => (
+                  <Paginado como="item">{serieEstado.map((fila) => (
                     <li key={fila.nombre} className="flex items-center gap-2 py-1.5 text-xs">
                       <span
                         aria-hidden
@@ -151,7 +152,7 @@ export function GestionPeriodos({
                       <span className="flex-1 text-tinta-2">{fila.nombre}</span>
                       <span className="font-semibold text-tinta tabular-nums">{fila.valor}</span>
                     </li>
-                  ))}
+                  ))}</Paginado>
                 </ul>
               </div>
             </CardContent>
@@ -239,7 +240,7 @@ export function GestionPeriodos({
             </div>
           ) : (
             <ul className="mt-3 divide-y">
-              {visibles.map((periodo) => (
+              <Paginado como="item">{visibles.map((periodo) => (
                 <li key={periodo.id} className="group py-3">
                   {editando === periodo.id ? (
                     <FormularioPeriodo
@@ -254,7 +255,7 @@ export function GestionPeriodos({
                     />
                   )}
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           )}
         </CardContent>

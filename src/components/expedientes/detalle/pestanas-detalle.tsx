@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Un icono por pestaña (pedido de la Fundación): Información, Familia/vivienda/salud, Académica,
  * Seguimiento y patrocinio, Costos. Se reconocen de un vistazo, también en el móvil.
@@ -82,7 +83,7 @@ export function PestanasDetalle({
             <SheetDescription className="sr-only">{actual?.etiqueta}</SheetDescription>
           </div>
           <ul className="px-2 py-2">
-            {pestanas.map((p) => {
+            <Paginado como="item">{pestanas.map((p) => {
               const Icono = ICONOS[p.clave] ?? ClipboardList;
               const esActiva = p.clave === activa;
 
@@ -106,7 +107,7 @@ export function PestanasDetalle({
                   </button>
                 </li>
               );
-            })}
+            })}</Paginado>
           </ul>
         </SheetContent>
       </Sheet>

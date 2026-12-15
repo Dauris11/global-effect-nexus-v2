@@ -17,6 +17,7 @@ import {
   obtenerViajeEnVivo,
 } from "@/server/transporte/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({
   params,
 }: {
@@ -131,7 +132,7 @@ export default async function PaginaTransportePublico({
             </div>
 
             <ul className="mt-4 divide-y divide-linea">
-              {horarios.map((h) => (
+              <Paginado como="item">{horarios.map((h) => (
                 <li key={h.id} className="flex items-center justify-between py-3 text-xs">
                   <div>
                     <p className="font-semibold text-tinta">{h.nombre}</p>
@@ -141,7 +142,7 @@ export default async function PaginaTransportePublico({
                     {h.hora_salida}
                   </span>
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           </Card>
         </div>

@@ -18,6 +18,7 @@ import { estadoDeLiceo } from "@/lib/habitudes-estado";
 import { buscarMunicipio } from "@/lib/la-vega-geografia";
 import { cambiarActivoLiceoAction, quitarProfesorLiceoAction } from "@/server/habitudes/liceos-acciones";
 
+import { Paginado } from "@/components/app/paginado";
 type Panel =
   | { tipo: "liceo"; liceo: HabitudesLiceo | null }
   | { tipo: "profesor"; liceo: HabitudesLiceo }
@@ -116,7 +117,7 @@ export function GestionLiceos({
         /* `grid-cols-1` y no `grid` a secas: la columna implícita mide lo que el nombre más largo (`max-content`)
            y en el teléfono la tarjeta se salía 100 px; `grid-cols-1` es `minmax(0, 1fr)` y el nombre se trunca. */
         <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {activos.map((l) => {
+          <Paginado como="item">{activos.map((l) => {
             const estado = estadoDeLiceo(l.ultimaVisita ?? null, hoy);
             // Un chip por profesor aunque tenga varias tandas en el mismo liceo.
             const profesores = [...new Map((l.profesoresAsignados ?? []).map((p) => [p.profesorId, p])).values()];
@@ -173,7 +174,7 @@ export function GestionLiceos({
                 </div>
               </li>
             );
-          })}
+          })}</Paginado>
         </ul>
       )}
 
@@ -194,7 +195,7 @@ export function GestionLiceos({
         <details className="rounded-card border border-linea bg-card p-4">
           <summary className="text-label min-h-11 cursor-pointer content-center text-tinta-2">{t("inactivos", { n: inactivos.length })}</summary>
           <ul className="mt-2 divide-y divide-linea">
-            {inactivos.map((l) => (
+            <Paginado como="item">{inactivos.map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-2 py-2">
                 <span className="text-body min-w-0 truncate">{l.nombre}</span>
                 <Button
@@ -213,7 +214,7 @@ export function GestionLiceos({
                   {t("reactivar")}
                 </Button>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         </details>
       )}

@@ -14,6 +14,7 @@ import { estadoDeBloque, type EstadoBloque } from "@/lib/habitudes-horario";
 import { monitoreoProfesoresHabitudes } from "@/server/habitudes/consultas";
 import { bloquesDelDia, horarioDe, momentoRD, periodosSinClases } from "@/server/habitudes/horario";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "nav" });
@@ -75,7 +76,7 @@ export default async function PaginaProfesoresHoy({
         <EmptyState icon={UsersRound} title={th("equipoVacio")} description={th("equipoVacioDesc")} readOnly />
       ) : (
         <ul className="grid gap-4 lg:grid-cols-2">
-          {visibles.map((p) => (
+          <Paginado como="item">{visibles.map((p) => (
             <TarjetaProfesorHoy
               key={p.id}
               profesor={p}
@@ -84,7 +85,7 @@ export default async function PaginaProfesoresHoy({
               ahora={momento.hora}
               idioma={idioma}
             />
-          ))}
+          ))}</Paginado>
         </ul>
       )}
 

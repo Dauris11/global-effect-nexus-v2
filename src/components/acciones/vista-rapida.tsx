@@ -19,6 +19,7 @@ import { accionesDe, accionPrimaria, type AccionEntidad } from "@/lib/acciones/r
 import { tienePermiso, type Permiso } from "@/lib/rbac";
 import { vistaRapida, type VistaRapida } from "@/server/vista-rapida/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 type Abierta = { tipo: TipoEntidad; id: string } | null;
 
 type Contexto = {
@@ -208,7 +209,7 @@ function PanelVistaRapida({
                     <section className="space-y-2">
                       <h3 className="text-label text-tinta-2">{t("relaciones")}</h3>
                       <ul className="divide-y divide-linea rounded-card border border-linea">
-                        {vista.relaciones.map((r) => (
+                        <Paginado como="item">{vista.relaciones.map((r) => (
                           <li key={`${r.tipo}:${r.id}`}>
                             <button
                               type="button"
@@ -219,7 +220,7 @@ function PanelVistaRapida({
                               <span className="text-meta shrink-0">{t(`tipo.${r.tipo}` as never)}</span>
                             </button>
                           </li>
-                        ))}
+                        ))}</Paginado>
                       </ul>
                     </section>
                   )}

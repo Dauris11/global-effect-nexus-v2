@@ -43,6 +43,7 @@ import type {
   TipoPresupuestoConfig,
 } from "@/server/contabilidad/presupuesto/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Pestaña «Presupuesto» dentro de Configuración Contable (Etapa #1):
  *   · Selector para alternar entre «Presupuesto de gasto» y «Presupuesto de ingreso».
@@ -265,7 +266,7 @@ export function SeccionPresupuestoConfig({
               </tr>
             </thead>
             <tbody className="divide-y divide-linea">
-              {tiposFiltrados.map((item) => {
+              <Paginado>{tiposFiltrados.map((item) => {
                 const ocupado = cambiandoId === item.id;
                 return (
                   <tr key={item.id} className="transition-colors hover:bg-muted/30">
@@ -323,7 +324,7 @@ export function SeccionPresupuestoConfig({
                     )}
                   </tr>
                 );
-              })}
+              })}</Paginado>
             </tbody>
           </table>
         </div>

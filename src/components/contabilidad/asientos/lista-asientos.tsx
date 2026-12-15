@@ -19,6 +19,7 @@ import { numeroDocumento } from "@/lib/contabilidad/formato";
 import { fechaCorta } from "@/lib/fechas";
 import type { FilaAsiento } from "@/server/contabilidad/asientos/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * El diario como tabla densa (≥ md, 52 px por fila) y como filas compactas
  * (< md). Clic en la fila abre el panel lateral con las líneas; ver y revertir
@@ -65,7 +66,7 @@ export async function ListaAsientos({
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {filas.map((fila) => {
+            <Paginado>{filas.map((fila) => {
               const pendiente = !fila.procesado && fila.estado !== "anulado";
               const origen = etiquetaOrigen(fila, t);
               const ruta = rutaDeOrigen(fila.origen_tabla, fila.origen_id);
@@ -158,13 +159,13 @@ export async function ListaAsientos({
                   )}
                 </tr>
               );
-            })}
+            })}</Paginado>
           </tbody>
         </table>
       </div>
 
       <ul className="divide-y divide-linea overflow-hidden rounded-card border border-linea bg-card shadow-card md:hidden">
-        {filas.map((fila) => {
+        <Paginado como="item">{filas.map((fila) => {
           const pendiente = !fila.procesado && fila.estado !== "anulado";
           return (
             <li key={fila.id} className="flex items-center gap-2 pr-3.5">
@@ -189,7 +190,7 @@ export async function ListaAsientos({
               )}
             </li>
           );
-        })}
+        })}</Paginado>
       </ul>
     </>
   );

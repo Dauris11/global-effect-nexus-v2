@@ -36,6 +36,7 @@ import type {
   SolicitudCambioBanco,
 } from "@/server/contabilidad/bancos/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 const INICIAL: EstadoBanco = { estado: "inicial" };
 
 function useError(estado: EstadoBanco): string | null {
@@ -341,7 +342,7 @@ export function DialogoConfigurarCuentaBanco({
             <section className="space-y-2 border-t border-linea pt-4">
               <p className="text-xs font-medium text-tinta-2">{t("misPendientes")}</p>
               <ul className="space-y-2">
-                {solicitudesPendientes.map((sol) => (
+                <Paginado como="item">{solicitudesPendientes.map((sol) => (
                   <li
                     key={sol.id}
                     className="space-y-1 rounded-control border border-linea bg-card p-3 text-xs"
@@ -363,7 +364,7 @@ export function DialogoConfigurarCuentaBanco({
                     </p>
                     <p className="text-tinta-2">{sol.motivo}</p>
                   </li>
-                ))}
+                ))}</Paginado>
               </ul>
             </section>
           )}

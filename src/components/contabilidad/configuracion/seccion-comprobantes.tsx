@@ -31,6 +31,7 @@ import {
 } from "@/server/contabilidad/configuracion/acciones";
 import type { ComprobanteSecuencia } from "@/server/contabilidad/configuracion/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 const INICIAL: EstadoConfig = { estado: "inicial" };
 
 export function SeccionComprobantes({
@@ -199,7 +200,7 @@ export function SeccionComprobantes({
               </tr>
             </thead>
             <tbody className="divide-y divide-linea">
-              {comprobantes.map((c) => (
+              <Paginado>{comprobantes.map((c) => (
                 <tr key={c.id} className="transition-colors hover:bg-muted/40">
                   <td className="px-4 py-3 font-medium text-tinta">
                     {etiquetaComprobanteRd(c.tipo)}
@@ -234,7 +235,7 @@ export function SeccionComprobantes({
                     )}
                   </td>
                 </tr>
-              ))}
+              ))}</Paginado>
             </tbody>
           </table>
         </div>

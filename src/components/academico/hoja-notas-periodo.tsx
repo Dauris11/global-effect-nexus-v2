@@ -5,6 +5,7 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { Link } from "@/i18n/navigation";
 import type { EstudianteDelPeriodo } from "@/server/academico/historial-periodos";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Las notas de un período, un bloque por estudiante. En pantalla y en papel
  * es la misma hoja: la tabla se imprime siempre (también desde el móvil) y la
@@ -40,7 +41,7 @@ export function HojaNotasPeriodo({ estudiantes }: { estudiantes: readonly Estudi
               </tr>
             </thead>
             <tbody className="divide-y divide-linea">
-              {e.materias.map((m) => (
+              <Paginado>{e.materias.map((m) => (
                 <tr key={`${m.origen}-${m.id}`}>
                   <td className="py-1.5 pr-2">
                     {m.nombre}
@@ -52,12 +53,12 @@ export function HojaNotasPeriodo({ estudiantes }: { estudiantes: readonly Estudi
                   <td className="py-1.5 text-center">{m.letra ?? "—"}</td>
                   <td className="py-1.5"><StatusBadge status={m.estado} /></td>
                 </tr>
-              ))}
+              ))}</Paginado>
             </tbody>
           </table>
 
           <ul className="divide-y divide-linea md:hidden print:hidden">
-            {e.materias.map((m) => (
+            <Paginado como="item">{e.materias.map((m) => (
               <li key={`${m.origen}-${m.id}`} className="flex items-start justify-between gap-3 py-2">
                 <div className="min-w-0 space-y-1">
                   <p className="break-words">{m.nombre}</p>
@@ -70,7 +71,7 @@ export function HojaNotasPeriodo({ estudiantes }: { estudiantes: readonly Estudi
                   {m.nota === null ? (m.letra ?? "—") : m.nota.toFixed(1)}
                 </p>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         </section>
       ))}

@@ -23,6 +23,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { AvatarPersona } from "@/components/app/avatar-persona";
 import { StatusBadge } from "@/components/app/status-badge";
+import { Paginado } from "@/components/app/paginado";
 import { fechaCorta } from "@/lib/fechas";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -471,6 +472,7 @@ export function HubReuniones({
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Paginado como="bloque">
           {reunionesFiltradas.map((r) => {
             const esAnfitrionOAdmin =
               puedeGestionar || r.organizador_usuario_id === usuarioActualId;
@@ -660,6 +662,7 @@ export function HubReuniones({
               </Card>
             );
           })}
+          </Paginado>
         </div>
       )}
 

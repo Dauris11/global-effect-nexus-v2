@@ -24,6 +24,7 @@ import { UMBRAL_CARGA_ALTA, type CargaPersona } from "@/lib/torre-control";
 
 import { CLASE_SELECT } from "./torre-dialogos";
 
+import { Paginado } from "@/components/app/paginado";
 const FILTROS = ["todas", "vencidas", "sobrecarga", "libres"] as const;
 type FiltroEquipo = (typeof FILTROS)[number];
 
@@ -133,7 +134,7 @@ export function TorreEquipo({ personas }: { personas: CargaPersona[] }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {visibles.map((p) => (
+                <Paginado>{visibles.map((p) => (
                   <tr key={p.usuario_id} className="hover:bg-muted/50">
                     <td className="px-4 py-3">
                       <p className="font-medium text-tinta">{p.nombre}</p>
@@ -176,13 +177,13 @@ export function TorreEquipo({ personas }: { personas: CargaPersona[] }) {
                       </Link>
                     </td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </Card>
 
           <ul className="space-y-3 md:hidden">
-            {visibles.map((p) => (
+            <Paginado como="item">{visibles.map((p) => (
               <li key={p.usuario_id}>
                 <Link href={enlace(p.usuario_id)} className="block rounded-card">
                   <Card className="space-y-3 p-4">
@@ -209,7 +210,7 @@ export function TorreEquipo({ personas }: { personas: CargaPersona[] }) {
                   </Card>
                 </Link>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         </>
       )}

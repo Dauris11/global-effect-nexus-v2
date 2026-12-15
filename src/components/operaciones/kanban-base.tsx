@@ -8,6 +8,7 @@ import { ALERTA_RIESGO } from "@/lib/paleta";
 import { visualEstado } from "@/lib/estados-trabajo";
 import { cn } from "@/lib/utils";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Un solo Kanban para proyectos, actividades y tareas.
  *
@@ -142,7 +143,7 @@ export function KanbanBase<T>({
                 <p className="py-6 text-center text-xs text-tinta-3">{vacio}</p>
               ) : (
                 <ul className="space-y-2">
-                  {dentro.map((item) => {
+                  <Paginado como="item">{dentro.map((item) => {
                     const id = idDe(item);
                     const movible = puedeMover(item);
 
@@ -167,7 +168,7 @@ export function KanbanBase<T>({
                         })}
                       </li>
                     );
-                  })}
+                  })}</Paginado>
                 </ul>
               )}
             </section>

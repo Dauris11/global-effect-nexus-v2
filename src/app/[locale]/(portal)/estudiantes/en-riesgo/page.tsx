@@ -12,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { estudiantesEnRiesgo, type EstudianteEnRiesgo } from "@/server/academico/riesgo";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "risk" });
@@ -106,7 +107,7 @@ export default async function PaginaRiesgo({ params }: { params: Promise<{ local
           </p>
 
           <ul className="space-y-3">
-            {filas.map((f) => (
+            <Paginado como="item">{filas.map((f) => (
               <li key={f.id} className="rounded-card border border-linea bg-card p-4 shadow-card">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -131,7 +132,7 @@ export default async function PaginaRiesgo({ params }: { params: Promise<{ local
                   </Button>
                 </div>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         </>
       )}

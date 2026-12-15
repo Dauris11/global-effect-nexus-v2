@@ -35,6 +35,7 @@ import {
 } from "@/lib/torre-control";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 
+import { Paginado } from "@/components/app/paginado";
 export const CLASE_SELECT =
   "campo w-full";
 
@@ -356,7 +357,7 @@ export function DialogoComentarios({
           </DialogTitle>
         </DialogHeader>
         <ul className="max-h-72 space-y-3 overflow-y-auto">
-          {comentarios === null ? (
+          <Paginado como="item">{comentarios === null ? (
             <li className="flex justify-center py-4">
               <Loader2 className="size-5 animate-spin text-tinta-3" />
             </li>
@@ -372,7 +373,7 @@ export function DialogoComentarios({
                 <p className="mt-1 text-sm whitespace-pre-line text-tinta">{c.texto}</p>
               </li>
             ))
-          )}
+          )}</Paginado>
         </ul>
         <div className="space-y-2">
           <Textarea

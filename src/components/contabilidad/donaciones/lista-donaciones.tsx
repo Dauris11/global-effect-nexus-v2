@@ -8,6 +8,7 @@ import { CheckCircle2 } from "lucide-react";
 import { asientoDeDonacion } from "@/server/contabilidad/donaciones/acciones";
 import type { DonacionItem, PromesaConCuotas } from "@/server/contabilidad/donaciones/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export function ListaDonaciones({
   donaciones,
   promesas,
@@ -46,7 +47,7 @@ export function ListaDonaciones({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {donaciones.map((d) => (
+                <Paginado>{donaciones.map((d) => (
                   <tr key={d.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
                     <td className="px-4 py-3 font-mono font-medium text-tinta-2 dark:text-tinta-2">
                       DON-{String(d.numero).padStart(5, "0")}
@@ -83,7 +84,7 @@ export function ListaDonaciones({
                       {d.asientoNumero ? <BotonAsiento cargar={() => asientoDeDonacion(d.id)} /> : "—"}
                     </td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>

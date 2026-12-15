@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Mic } from "@/components/ui/icon";
 import type { EntrevistaGuardada } from "@/server/ia/entrevista-nucleo";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Las entrevistas con Elly guardadas de un estudiante (dic 2026): fecha, quién la hizo, cuántos datos propuso y la
  * transcripción completa, plegada. Lo dicho en la entrevista queda como historial aunque la ficha se corrija.
@@ -19,7 +20,7 @@ export async function HistorialEntrevistas({ locale, entrevistas }: { locale: st
         {t("titulo")}
       </h2>
       <ul className="divide-y divide-linea">
-        {entrevistas.map((e) => (
+        <Paginado como="item">{entrevistas.map((e) => (
           <li key={e.id} className="py-3 first:pt-0 last:pb-0">
             <details className="group">
               <summary className="text-body flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -32,7 +33,7 @@ export async function HistorialEntrevistas({ locale, entrevistas }: { locale: st
               <p className="text-body mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap rounded-control bg-muted p-3 text-tinta-2">{e.transcripcion}</p>
             </details>
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
     </section>
   );

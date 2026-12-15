@@ -8,6 +8,7 @@ import { ESTADO_360_VISUAL } from "@/lib/estado-360";
 import { cn } from "@/lib/utils";
 import type { Historial360 } from "@/server/estudiantes/historial-360";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Las materias de Global Effect 360 de un estudiante, por cuatrimestre.
  *
@@ -38,7 +39,7 @@ export async function Historial360({ datos }: { datos: Historial360 }) {
           <h3 className="texto-meta font-medium">{periodo.nombre}</h3>
 
           <ul className="divide-y divide-linea rounded-card border border-linea bg-card shadow-card">
-            {periodo.materias.map((materia) => {
+            <Paginado como="item">{periodo.materias.map((materia) => {
               const visual = ESTADO_360_VISUAL[materia.estado];
 
               return (
@@ -81,7 +82,7 @@ export async function Historial360({ datos }: { datos: Historial360 }) {
                   </FilaDatos>
                 </li>
               );
-            })}
+            })}</Paginado>
           </ul>
         </div>
       ))}

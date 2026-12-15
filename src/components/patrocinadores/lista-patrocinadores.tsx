@@ -15,6 +15,7 @@ import { Link } from "@/i18n/navigation";
 import { formatoUsd } from "@/lib/moneda";
 import type { PatrocinadorFila } from "@/server/patrocinadores/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Lista densa del directorio. El clic en la fila abre el panel lateral con el resumen;
  * el botón de la primera celda se estira sobre toda la `<tr>` (`after:inset-0`) y las
@@ -72,7 +73,7 @@ export function ListaPatrocinadores({
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            {patrocinadores.map((fila) => (
+            <Paginado>{patrocinadores.map((fila) => (
               <tr key={fila.id} className="group relative h-[52px] transition-colors hover:bg-muted/50">
                 <td className="max-w-72 px-4 py-1.5">
                   <button
@@ -104,12 +105,12 @@ export function ListaPatrocinadores({
                   )}
                 </CeldaAcciones>
               </tr>
-            ))}
+            ))}</Paginado>
           </tbody>
         </table>
 
         <ul className="divide-y divide-linea md:hidden">
-          {patrocinadores.map((fila) => (
+          <Paginado como="item">{patrocinadores.map((fila) => (
             <li key={fila.id}>
               <button
                 type="button"
@@ -129,7 +130,7 @@ export function ListaPatrocinadores({
                 </span>
               </button>
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       </div>
 

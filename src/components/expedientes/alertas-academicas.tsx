@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import type { AlertaAcademica } from "@/server/academico/indice";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Las alertas académicas del expediente. Se derivan de las calificaciones al
  * mirarlo —no hay avisos guardados que se queden viejos—: al entrar una nota la
@@ -16,7 +17,7 @@ export async function AlertasAcademicas({ alertas }: { alertas: AlertaAcademica[
 
   return (
     <ul className="space-y-2" aria-label={t("title")}>
-      {alertas.map((a) => (
+      <Paginado como="item">{alertas.map((a) => (
         <li key={a.tipo} className={ALERTA_RIESGO.contenedor}>
           <AlertCircle className={ALERTA_RIESGO.icono} />
           <span className={ALERTA_RIESGO.texto}>
@@ -26,7 +27,7 @@ export async function AlertasAcademicas({ alertas }: { alertas: AlertaAcademica[
             {a.tipo === "retiradas" && t("withdrawn", { count: a.materias.length, subjects: a.materias.join(", ") })}
           </span>
         </li>
-      ))}
+      ))}</Paginado>
     </ul>
   );
 }

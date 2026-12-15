@@ -18,6 +18,7 @@ import {
   type EstadoHorario,
 } from "@/server/habitudes/horario-acciones";
 
+import { Paginado } from "@/components/app/paginado";
 type Periodo = PeriodoSinClases & { profesor_nombre: string | null };
 
 /**
@@ -50,7 +51,7 @@ export function PeriodosSinClases({
         <p className="text-meta">{t("periodosVacio")}</p>
       ) : (
         <ul className="divide-y divide-linea rounded-card border border-linea bg-card">
-          {periodos.map((p) => {
+          <Paginado como="item">{periodos.map((p) => {
             const puedeQuitar = esDirector || p.profesor_id === usuarioId;
 
             return (
@@ -80,7 +81,7 @@ export function PeriodosSinClases({
                 )}
               </li>
             );
-          })}
+          })}</Paginado>
         </ul>
       )}
 

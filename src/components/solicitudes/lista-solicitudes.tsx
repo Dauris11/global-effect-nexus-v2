@@ -26,6 +26,7 @@ import { DetalleSolicitud } from "./detalle-solicitud";
 import { EfectoAltaExpediente } from "./efecto-alta-expediente";
 import type { CatalogosSolicitud } from "./formulario-solicitud-dinamica";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Bandeja de solicitudes (patrón Lista, docs/ux-rules.md): tabla densa; en pantalla
  * estrecha desplaza dentro de su contenedor. Un clic en la fila abre el panel lateral con el detalle y
@@ -77,7 +78,7 @@ export function ListaSolicitudes({
       {/* Teléfono: tarjetas que se tocan como en una app (docs/09: tabla en ≥ md, tarjetas en < md). La tabla de
           1080 px con columna fija dejaba el título en dos palabras y los botones encima del texto. */}
       <ul className="space-y-2 md:hidden">
-        {filas.map((fila) => {
+        <Paginado como="item">{filas.map((fila) => {
           const { positiva, puedeRechazar } = accionesEnFila(fila.acciones);
           const monto = formatoMontoFila(fila);
 
@@ -138,7 +139,7 @@ export function ListaSolicitudes({
               )}
             </li>
           );
-        })}
+        })}</Paginado>
       </ul>
 
       <div className="hidden overflow-x-auto rounded-card border border-linea bg-card shadow-card md:block">
@@ -171,7 +172,7 @@ export function ListaSolicitudes({
           </thead>
 
           <tbody className="divide-y divide-linea">
-            {filas.map((fila) => {
+            <Paginado>{filas.map((fila) => {
               const { positiva, puedeRechazar } = accionesEnFila(fila.acciones);
 
               return (
@@ -255,7 +256,7 @@ export function ListaSolicitudes({
                   </CeldaAcciones>
                 </tr>
               );
-            })}
+            })}</Paginado>
           </tbody>
         </table>
       </div>

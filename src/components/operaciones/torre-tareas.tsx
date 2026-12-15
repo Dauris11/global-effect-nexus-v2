@@ -43,6 +43,7 @@ import { avanzarTarea } from "@/server/operaciones/torre-acciones";
 
 import { AvisoError, DialogoComentarios, DialogoEditarTarea } from "./torre-dialogos";
 
+import { Paginado } from "@/components/app/paginado";
 const ICONO_FILTRO: Record<FiltroTorre, LucideIcon> = {
   abiertas: ListTodo,
   vencidas: AlertCircle,
@@ -153,17 +154,17 @@ export function TorreTareas({
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {visibles.map((tarea) => (
+                <Paginado>{visibles.map((tarea) => (
                   <FilaTarea key={tarea.id} tarea={tarea} puedeCoordinar={puedeCoordinar} personas={personas} />
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </Card>
 
           <ul className="space-y-3 md:hidden">
-            {visibles.map((tarea) => (
+            <Paginado como="item">{visibles.map((tarea) => (
               <TarjetaTarea key={tarea.id} tarea={tarea} puedeCoordinar={puedeCoordinar} personas={personas} />
-            ))}
+            ))}</Paginado>
           </ul>
         </>
       )}

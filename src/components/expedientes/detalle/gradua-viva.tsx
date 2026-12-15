@@ -6,6 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { textoDePuntos } from "@/lib/indice-academico";
 import type { CatalogoDelEstudiante, EstadoMateria } from "@/server/universidades/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 const ICONO: Record<EstadoMateria, typeof Circle> = {
   aprobada: CheckCircle2,
   reprobada: XCircle,
@@ -98,7 +99,7 @@ export async function GraduaViva({ catalogo }: { catalogo: CatalogoDelEstudiante
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-linea">
-                  {filas.map((m) => {
+                  <Paginado>{filas.map((m) => {
                     const Icono = ICONO[m.estado];
 
                     return (
@@ -119,7 +120,7 @@ export async function GraduaViva({ catalogo }: { catalogo: CatalogoDelEstudiante
                         </td>
                       </tr>
                     );
-                  })}
+                  })}</Paginado>
                 </tbody>
                 <tfoot>
                   <tr className="border-t border-linea text-xs text-tinta-3">

@@ -8,6 +8,7 @@ import { fechaConHora } from "@/lib/fechas";
 import { cn } from "@/lib/utils";
 import type { AsignacionDelEstudiante } from "@/server/estudiantes/aula";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Lo que los docentes le han dejado al estudiante en el aula virtual —sobre
  * todo en sus clases de Global Effect 360— y cómo va con cada cosa.
@@ -55,7 +56,7 @@ export async function TareasExpediente({
         </p>
       ) : (
         <ul className="divide-y divide-linea rounded-card border border-linea bg-card shadow-card">
-          {evaluables.slice(0, MAXIMO).map((tarea) => {
+          <Paginado como="item">{evaluables.slice(0, MAXIMO).map((tarea) => {
             const visual = visualDeEntrega(tarea.estado_entrega, tarea.vencida);
 
             return (
@@ -94,7 +95,7 @@ export async function TareasExpediente({
                 </FilaDatos>
               </li>
             );
-          })}
+          })}</Paginado>
         </ul>
       )}
 

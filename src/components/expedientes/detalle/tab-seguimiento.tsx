@@ -10,6 +10,7 @@ import { fechaCorta, mesLargo } from "@/lib/fechas";
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
 import type { SeguimientoExpediente } from "@/server/expedientes/seguimiento";
 
+import { Paginado } from "@/components/app/paginado";
 const Marca = ({ si }: { si: boolean }) =>
   si ? <CheckCircle2 aria-label="sí" className="text-marca-700 mx-auto size-4" /> : <XCircle aria-label="no" className="text-tinta-3 mx-auto size-4" />;
 
@@ -34,14 +35,14 @@ export async function TabSeguimiento({ e, seg }: { e: ExpedienteCompleto; seg: S
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {seg.meses.map((m) => (
+                <Paginado>{seg.meses.map((m) => (
                   <tr key={m.mes}>
                     <td className="py-2 capitalize">{mesLargo(m.mes, lang)}</td>
                     <td className="py-2"><Marca si={m.servicio} /></td>
                     <td className="py-2"><Marca si={m.reunion} /></td>
                     <td className="py-2 text-center"><InsigniaCarta estado={m.carta} /></td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>
@@ -94,7 +95,7 @@ export async function TabPatrocinio({ seg }: { seg: SeguimientoExpediente }) {
   return (
     <Seccion titulo={t("v2.sponsor.title")}>
       <ul className="space-y-4">
-        {seg.asignaciones.map((a) => (
+        <Paginado como="item">{seg.asignaciones.map((a) => (
           <li key={a.id} className="space-y-1 border-b border-linea pb-4 last:border-0 last:pb-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <EntityLink tipo="patrocinador" id={a.patrocinador_id} className="text-[15px] font-semibold">
@@ -108,7 +109,7 @@ export async function TabPatrocinio({ seg }: { seg: SeguimientoExpediente }) {
               {a.pais ? ` · ${a.pais}` : ""}
             </p>
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
     </Seccion>
   );

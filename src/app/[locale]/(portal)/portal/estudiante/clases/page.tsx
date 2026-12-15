@@ -15,6 +15,7 @@ import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { tareasDelEstudiante } from "@/server/estudiantes/tareas";
 import { avanceEn360, iniciarInscripcionesVigentes, ventanaVigente } from "@/server/global360/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({
   params,
 }: {
@@ -89,7 +90,7 @@ export default async function PaginaMisClases({
         )
       ) : (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {clases.map((clase) => {
+          <Paginado como="item">{clases.map((clase) => {
             const clave = claveDeClase(clase.origen, clase.id);
 
             return (
@@ -97,7 +98,7 @@ export default async function PaginaMisClases({
                 <TarjetaClase clase={clase} tareas={tareas.filter((x) => x.claveClase === clave)} />
               </li>
             );
-          })}
+          })}</Paginado>
         </ul>
       )}
     </div>

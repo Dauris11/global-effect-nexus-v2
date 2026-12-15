@@ -31,6 +31,7 @@ import {
   proveedorPorId,
 } from "@/server/contabilidad/proveedores/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({
   params,
 }: {
@@ -201,7 +202,7 @@ export default async function PaginaDetalleProveedor({
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {facturas.map((f) => (
+                <Paginado>{facturas.map((f) => (
                   <tr key={f.id} className="hover:bg-superficie/60 transition-colors">
                     <td className="py-2.5 pr-3 whitespace-nowrap">
                       <Link
@@ -246,7 +247,7 @@ export default async function PaginaDetalleProveedor({
                       </Badge>
                     </td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>
@@ -279,7 +280,7 @@ export default async function PaginaDetalleProveedor({
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {cuentas.map((c) => (
+                <Paginado>{cuentas.map((c) => (
                   <tr
                     key={c.id}
                     className={`transition-colors hover:bg-superficie/60 ${c.activa ? "" : "opacity-75"}`}
@@ -311,7 +312,7 @@ export default async function PaginaDetalleProveedor({
                       </Badge>
                     </td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>
@@ -346,7 +347,7 @@ export default async function PaginaDetalleProveedor({
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {estado.map((m, idx) => (
+                <Paginado>{estado.map((m, idx) => (
                   <tr key={idx} className="hover:bg-superficie/60 transition-colors">
                     <td className="py-2 text-tinta-2 font-mono text-xs tabular-nums whitespace-nowrap">{fechaDdMmYyyy(m.fecha)}</td>
                     <td className="py-2 font-medium">{m.documento}</td>
@@ -360,7 +361,7 @@ export default async function PaginaDetalleProveedor({
                       <Monto valor={m.saldo} moneda={m.moneda} />
                     </td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>

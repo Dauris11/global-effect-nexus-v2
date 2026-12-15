@@ -8,6 +8,7 @@ import type { TareaVista } from "@/lib/clases";
 import { fechaLarga } from "@/lib/fechas";
 import type { SesionDeAsistencia } from "@/server/estudiantes/clases";
 
+import { Paginado } from "@/components/app/paginado";
 /** Pestaña «Calificaciones» de una clase: lo calificado, con la nota y lo que dijo el docente. */
 export async function PestanaCalificaciones({ tareas }: { tareas: readonly TareaVista[] }) {
   const t = await getTranslations("studentClasses");
@@ -30,7 +31,7 @@ export async function PestanaCalificaciones({ tareas }: { tareas: readonly Tarea
         <Progress value={porcentaje} aria-label={t("grades.progress")} />
       </div>
       <ul className="divide-y divide-linea overflow-hidden rounded-card border border-linea bg-card">
-        {calificadas.map((x) => (
+        <Paginado como="item">{calificadas.map((x) => (
           <li key={x.id} className="space-y-1 px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <p className="text-body min-w-0 truncate font-medium">{x.titulo}</p>
@@ -43,7 +44,7 @@ export async function PestanaCalificaciones({ tareas }: { tareas: readonly Tarea
             </div>
             {x.comentarioProfesor && <p className="text-meta whitespace-pre-line">{x.comentarioProfesor}</p>}
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
     </div>
   );
@@ -80,7 +81,7 @@ export async function PestanaAsistencia({
         {porcentaje !== null && <Progress value={porcentaje} aria-label={t("attendance.progress")} />}
       </div>
       <ul className="divide-y divide-linea overflow-hidden rounded-card border border-linea bg-card">
-        {sesiones.map((s) => (
+        <Paginado como="item">{sesiones.map((s) => (
           <li key={s.fecha} className="flex items-center justify-between gap-3 px-4 py-3">
             <span className="text-body">{fechaLarga(s.fecha, idioma)}</span>
             {s.presente === null ? (
@@ -91,7 +92,7 @@ export async function PestanaAsistencia({
               <StatusBadge status="rechazada" label={t("attendance.absent")} />
             )}
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
     </div>
   );

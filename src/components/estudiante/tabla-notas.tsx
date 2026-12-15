@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { aprobada, promedio } from "@/lib/notas";
 import { cn } from "@/lib/utils";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Las notas de un período, en las dos formas del patrón de listado
  * (docs/09-sistema-visual.md §4.6): tabla limpia en ≥ md y tarjetas en el
@@ -77,7 +78,7 @@ export async function TablaNotas({
           </tr>
         </thead>
         <tbody>
-          {periodo.notas.map((nota) => (
+          <Paginado>{periodo.notas.map((nota) => (
             <tr
               key={nota.id}
               className="h-14 border-b border-linea transition-colors last:border-b-0 hover:bg-muted/50"
@@ -103,12 +104,12 @@ export async function TablaNotas({
                 {nota.gpa.toFixed(1)}
               </td>
             </tr>
-          ))}
+          ))}</Paginado>
         </tbody>
       </table>
 
       <ul className="space-y-3 md:hidden">
-        {periodo.notas.map((nota) => (
+        <Paginado como="item">{periodo.notas.map((nota) => (
           <li
             key={nota.id}
             className="flex items-center gap-3 rounded-card border border-linea bg-card p-4 shadow-card"
@@ -136,7 +137,7 @@ export async function TablaNotas({
               </p>
             </div>
           </li>
-        ))}
+        ))}</Paginado>
       </ul>
     </Seccion>
   );

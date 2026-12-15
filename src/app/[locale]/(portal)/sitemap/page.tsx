@@ -13,6 +13,7 @@ import { ROLES, type Permiso, type Rol } from "@/lib/rbac";
 import { leerPermisosPorRol } from "@/server/configuracion/consultas-permisos";
 import { construirIndice, menusPorRol } from "@/server/mapa-sitio/indice";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({
   params,
 }: {
@@ -115,12 +116,12 @@ export default async function PaginaSitemap({
       <section className="space-y-3">
         <p className="texto-titulo-seccion">{t("public.title")}</p>
         <ul className="grid gap-2 sm:grid-cols-2">
-          {PUBLICAS.map((ruta) => (
+          <Paginado como="item">{PUBLICAS.map((ruta) => (
             <li key={ruta.href} className="rounded-card border border-linea px-4 py-3">
               <p className="text-sm font-medium">{t(clave(`public.${ruta.clave}`))}</p>
               <p className="texto-meta font-mono">{ruta.href}</p>
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       </section>
 

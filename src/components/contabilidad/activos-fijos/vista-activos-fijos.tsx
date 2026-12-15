@@ -15,6 +15,7 @@ import { asientoDeDepreciacionEjecutada } from "@/server/contabilidad/activos-fi
 import { DialogoActivoFijo } from "./dialogo-activo-fijo";
 import { DialogoDepreciacion } from "./dialogo-depreciacion";
 
+import { Paginado } from "@/components/app/paginado";
 export function VistaActivosFijos({
   activos,
   depreciaciones,
@@ -119,7 +120,7 @@ export function VistaActivosFijos({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {activos.map((a) => (
+                  <Paginado>{activos.map((a) => (
                     <tr key={a.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
                       <td className="px-4 py-3 font-mono font-medium text-tinta dark:text-tinta">
                         {a.codigo}
@@ -165,7 +166,7 @@ export function VistaActivosFijos({
                         </Badge>
                       </td>
                     </tr>
-                  ))}
+                  ))}</Paginado>
                 </tbody>
               </table>
             </div>
@@ -194,7 +195,7 @@ export function VistaActivosFijos({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {depreciaciones.map((d) => (
+                  <Paginado>{depreciaciones.map((d) => (
                     <tr key={d.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
                       <td className="px-4 py-3 font-semibold text-tinta dark:text-tinta">
                         {d.mes}/{d.anio}
@@ -215,7 +216,7 @@ export function VistaActivosFijos({
                         )}
                       </td>
                     </tr>
-                  ))}
+                  ))}</Paginado>
                 </tbody>
               </table>
             </div>
@@ -236,7 +237,7 @@ export function VistaActivosFijos({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {categorias.map((c) => (
+                <Paginado>{categorias.map((c) => (
                   <tr key={c.id} className="hover:bg-muted/50 dark:hover:bg-surface-2">
                     <td className="px-4 py-3 font-mono font-medium text-tinta dark:text-tinta">
                       {c.codigo}
@@ -257,7 +258,7 @@ export function VistaActivosFijos({
                       {c.cuenta_activo_codigo} — {c.cuenta_activo_nombre}
                     </td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>

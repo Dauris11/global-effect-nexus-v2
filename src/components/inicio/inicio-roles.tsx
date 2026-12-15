@@ -24,6 +24,7 @@ import { agendaDeHoy } from "@/server/prioridades/inicio";
 import { becaDelMes, clasesDelDocenteHoy, impactoDelAnio } from "@/server/prioridades/inicio-roles";
 import type { UsuarioSesion } from "@/lib/auth";
 
+import { Paginado } from "@/components/app/paginado";
 type Props = {
   usuario: UsuarioSesion;
   /** Promesa: el motor de prioridades corre a la vez que las consultas propias de cada inicio. */
@@ -81,7 +82,7 @@ export async function InicioDocente({ usuario, lista: listaP, locale, mensajes, 
                 <p className="text-meta">{t("teacher.noClassesToday")}</p>
               ) : (
                 <ul className="grid gap-3 sm:grid-cols-2">
-                  {clases.hoy.map((c) => {
+                  <Paginado como="item">{clases.hoy.map((c) => {
                     const clave = claveDeClase(c.origen, c.id);
 
                     return (
@@ -105,7 +106,7 @@ export async function InicioDocente({ usuario, lista: listaP, locale, mensajes, 
                         </Card>
                       </li>
                     );
-                  })}
+                  })}</Paginado>
                 </ul>
               )}
             </section>
@@ -174,7 +175,7 @@ export async function InicioEstudiante({ usuario, lista: listaP, locale, mensaje
               <p className="text-meta">{t("student.noClasses")}</p>
             ) : (
               <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {clases.map((c) => {
+                <Paginado como="item">{clases.map((c) => {
                   const clave = claveDeClase(c.origen, c.id);
 
                   return (
@@ -182,7 +183,7 @@ export async function InicioEstudiante({ usuario, lista: listaP, locale, mensaje
                       <TarjetaClase clase={c} tareas={tareas.filter((x) => x.claveClase === clave)} />
                     </li>
                   );
-                })}
+                })}</Paginado>
               </ul>
             )}
           </section>
@@ -193,7 +194,7 @@ export async function InicioEstudiante({ usuario, lista: listaP, locale, mensaje
             <h2 id="est-beca" className="text-section mb-3">{t("student.myScholarship")}</h2>
             <Card className="space-y-3 p-4">
               <ul className="space-y-3">
-                {bloques.map((b) => (
+                <Paginado como="item">{bloques.map((b) => (
                   <li key={b.clave} className="flex items-center justify-between gap-3">
                     <span className="min-w-0">
                       <span className="text-body block truncate font-semibold">{b.titulo}</span>
@@ -201,7 +202,7 @@ export async function InicioEstudiante({ usuario, lista: listaP, locale, mensaje
                     </span>
                     <StatusBadge status={b.estado} label={tBeca(`scholarship.states.${b.estado}` as never)} />
                   </li>
-                ))}
+                ))}</Paginado>
               </ul>
               <Button asChild size="sm" variant="ghost" className="self-start">
                 <Link href="/portal/estudiante/servicio-mensual">

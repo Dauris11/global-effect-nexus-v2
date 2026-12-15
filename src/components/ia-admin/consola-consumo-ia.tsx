@@ -51,6 +51,7 @@ import type {
   UnidadRelativaIA,
 } from "@/server/ia/consultas-admin";
 
+import { Paginado } from "@/components/app/paginado";
 const PRESETS: readonly Exclude<RangoMedicionesIA, "ultimos_n">[] = [
   "hoy",
   "ayer",
@@ -479,7 +480,7 @@ export function ConsolaConsumoIA({
               <p className="texto-meta py-8 text-center">{tc("breakdownEmpty")}</p>
             ) : (
               <ul className="space-y-3.5">
-                {datos.desgloseOperaciones.slice(0, 6).map((op) => (
+                <Paginado como="item">{datos.desgloseOperaciones.slice(0, 6).map((op) => (
                   <li key={op.clave} className="space-y-1.5">
                     <div className="flex items-baseline justify-between gap-2 text-sm">
                       <span className="truncate font-medium">
@@ -495,7 +496,7 @@ export function ConsolaConsumoIA({
                       <span>{tc("tokensCount", { count: fmtInt.format(op.tokens) })}</span>
                     </div>
                   </li>
-                ))}
+                ))}</Paginado>
               </ul>
             )}
 
@@ -574,7 +575,7 @@ export function ConsolaConsumoIA({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-linea">
-                  {bitacoraVisible.map((row) => (
+                  <Paginado>{bitacoraVisible.map((row) => (
                     <tr key={row.id} className="hover:bg-muted/30">
                       <td className="py-2.5 pr-3 text-xs text-tinta-2 tabular-nums">
                         <span className="inline-flex items-center gap-1.5">
@@ -599,7 +600,7 @@ export function ConsolaConsumoIA({
                         ${row.costoUsd.toFixed(6)}
                       </td>
                     </tr>
-                  ))}
+                  ))}</Paginado>
                 </tbody>
               </table>
             </div>
@@ -659,14 +660,14 @@ export function ConsolaConsumoIA({
               <p className="text-sm font-semibold">{tc("rateSection")}</p>
               {precios.length > 0 && (
                 <ul className="divide-y divide-linea rounded-control border border-linea px-3">
-                  {precios.map((p) => (
+                  <Paginado como="item">{precios.map((p) => (
                     <li key={p.modelo} className="flex flex-wrap justify-between gap-2 py-2 text-xs">
                       <span className="font-mono font-semibold">{p.modelo}</span>
                       <span className="texto-meta">
                         {t("prices.line", { entrada: p.entrada, salida: p.salida, cache: p.cache })}
                       </span>
                     </li>
-                  ))}
+                  ))}</Paginado>
                 </ul>
               )}
               <FormularioPrecio />

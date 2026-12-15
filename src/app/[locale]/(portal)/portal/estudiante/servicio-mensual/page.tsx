@@ -16,6 +16,7 @@ import { esImagen } from "@/lib/servicio-mensual";
 import { evidenciasDelEstudiante, fechasDelMes, mesEnCurso } from "@/server/bienestar/evidencias";
 import { condicionEnLaFundacion, estudianteDeUsuario } from "@/server/estudiantes/portal";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "servicioMensual" });
@@ -97,7 +98,7 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
           <p className="text-meta">{t("sinEvidencias")}</p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
-            {evidencias.map((e) => (
+            <Paginado como="item">{evidencias.map((e) => (
               <li key={e.id}>
                 <Card className="flex gap-3 overflow-hidden p-3">
                   {e.url && esImagen(e.archivo_tipo) ? (
@@ -132,7 +133,7 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
                   </div>
                 </Card>
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         )}
       </section>

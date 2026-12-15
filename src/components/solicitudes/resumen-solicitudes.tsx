@@ -10,6 +10,7 @@ import { visualDeSolicitud } from "@/lib/solicitudes";
 import { cn } from "@/lib/utils";
 import type { FilaSolicitud } from "@/server/solicitudes/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Las últimas solicitudes de una persona, en corto, con un enlace a donde se
  * siguen enteras.
@@ -53,7 +54,7 @@ export async function ResumenSolicitudes({
         <EstadoVacio icono={Inbox} titulo={t("summaryEmpty")} />
       ) : (
         <ul>
-          {solicitudes.map((solicitud) => {
+          <Paginado como="item">{solicitudes.map((solicitud) => {
             const { insignia, icono: Icono } = visualDeSolicitud(
               solicitud.estado,
             );
@@ -81,7 +82,7 @@ export async function ResumenSolicitudes({
                 </Badge>
               </li>
             );
-          })}
+          })}</Paginado>
         </ul>
       )}
     </section>

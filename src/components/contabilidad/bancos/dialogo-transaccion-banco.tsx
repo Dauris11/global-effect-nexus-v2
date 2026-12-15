@@ -41,6 +41,7 @@ import {
   type TipoTransaccionBanco,
 } from "@/server/contabilidad/bancos/transacciones";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Botones y modales de Ingreso / Egreso bancario contra cuentas contables:
  *   - Mismas cuentas habilitadas que Caja General (`agregar_a_caja_ingreso` / `agregar_a_caja_egreso`)
@@ -154,7 +155,7 @@ export function DialogoHistoricoBanco({
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {registros.map((r) => {
+                <Paginado>{registros.map((r) => {
                   const simbolo = r.moneda === "USD" ? "US$" : "RD$";
                   return (
                     <tr key={r.id} className="hover:bg-surface-2/50">
@@ -197,7 +198,7 @@ export function DialogoHistoricoBanco({
                       </td>
                     </tr>
                   );
-                })}
+                })}</Paginado>
               </tbody>
             </table>
           </div>

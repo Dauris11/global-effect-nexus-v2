@@ -6,6 +6,7 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { Link } from "@/i18n/navigation";
 import type { PeriodoHistorico } from "@/server/academico/historial-periodos";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Todos los períodos con notas —de la carrera y de 360— del más reciente al más
  * antiguo; cada uno abre la hoja con sus estudiantes y sus notas.
@@ -21,7 +22,7 @@ export function HistorialPeriodos({ periodos }: { periodos: readonly PeriodoHist
         <EmptyState readOnly icon={CalendarRange} title={t("periods.historyEmpty")} />
       ) : (
         <ul className="divide-y divide-linea rounded-card border border-linea bg-card">
-          {periodos.map((p) => (
+          <Paginado como="item">{periodos.map((p) => (
             <li key={p.clave}>
               <Link
                 href={`/academico/periodos/${encodeURIComponent(p.clave)}`}
@@ -40,7 +41,7 @@ export function HistorialPeriodos({ periodos }: { periodos: readonly PeriodoHist
                 <ChevronRight aria-hidden className="size-4 shrink-0 text-tinta-3" />
               </Link>
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       )}
     </section>

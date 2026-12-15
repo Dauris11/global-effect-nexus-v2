@@ -21,6 +21,7 @@ import type { TasaNomina } from "@/server/contabilidad/nomina/configuracion/cons
 
 import { CLASE_INPUT_CIFRA, SeccionConfig } from "./seccion-config";
 
+import { Paginado } from "@/components/app/paginado";
 const FILAS = ["afp", "sfs", "riesgo", "infotep"] as const;
 
 /** Porcentaje legible de una fracción, sin ceros de más (0.071 → «7.1»). */
@@ -107,13 +108,13 @@ export function FormularioTasasTss({
               </tr>
             </thead>
             <tbody className="divide-y divide-linea">
-              {FILAS.map((grupo) => (
+              <Paginado>{FILAS.map((grupo) => (
                 <tr key={grupo}>
                   <td className="px-2 py-2 font-medium text-tinta">{t(`tss.${grupo}`)}</td>
                   <td className="px-2 py-2">{celda(grupo, "empleado")}</td>
                   <td className="px-2 py-2">{celda(grupo, "empleador")}</td>
                 </tr>
-              ))}
+              ))}</Paginado>
             </tbody>
           </table>
         </div>

@@ -14,6 +14,7 @@ import type { ReglaRetencion } from "@/lib/contabilidad/retenciones-dgii";
 import { INSIGNIA_SEMAFORO, TARJETA } from "@/lib/paleta";
 import { guardarRetencionFactura } from "@/server/contabilidad/configuracion/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 /** Porcentaje como se escribe (0.054 → «5.4»), sin ceros de más. */
 const porcentajeDe = (tasa: number) => String(Number((tasa * 100).toFixed(3)));
 
@@ -46,7 +47,7 @@ export function ListaRetencionesFactura({
           <section key={impuesto} className="space-y-2">
             <h3 className="text-label font-semibold text-tinta-2">{t(`retenciones.impuesto.${impuesto}`)}</h3>
             <ul className={`${TARJETA.contenido} divide-y divide-linea`}>
-              {delImpuesto.map((r) => (
+              <Paginado como="item">{delImpuesto.map((r) => (
                 <li key={r.codigo} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
                   <span className="w-28 shrink-0 font-semibold tabular-nums text-tinta">{r.etiquetaTasa}</span>
                   <span className="min-w-0 flex-1 basis-60">
@@ -72,7 +73,7 @@ export function ListaRetencionesFactura({
                     </span>
                   )}
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           </section>
         );

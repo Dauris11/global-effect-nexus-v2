@@ -38,6 +38,7 @@ import type {
   SesionClase360,
 } from "@/server/profesor/asistencia";
 
+import { Paginado } from "@/components/app/paginado";
 const SELECTOR =
   "campo w-full";
 
@@ -123,7 +124,7 @@ export function AsistenciaClase360({
         <p className="text-tinta-3 py-3 text-center text-xs">{t("noSessions")}</p>
       ) : (
         <ul className="space-y-2">
-          {sesiones.map((sesion) => (
+          <Paginado como="item">{sesiones.map((sesion) => (
             <li key={sesion.id} className="bg-muted/40 rounded-card px-3 py-2">
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -190,7 +191,7 @@ export function AsistenciaClase360({
                 />
               )}
             </li>
-          ))}
+          ))}</Paginado>
         </ul>
       )}
     </div>
@@ -264,7 +265,7 @@ function ListaAsistencia({
       )}
 
       <ul className="divide-linea divide-y">
-        {marcas.map((m) => {
+        <Paginado como="item">{marcas.map((m) => {
           const valor = valores[m.inscripcion_id] ?? null;
           return (
             <li key={m.inscripcion_id} className="flex items-center gap-3 py-1.5">
@@ -281,7 +282,7 @@ function ListaAsistencia({
               />
             </li>
           );
-        })}
+        })}</Paginado>
       </ul>
     </div>
   );

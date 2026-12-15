@@ -22,6 +22,7 @@ import { TARJETA } from "@/lib/paleta";
 import { cn } from "@/lib/utils";
 import type { CategoriaGastoCaja, MovimientoCaja } from "@/server/contabilidad/cajas/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 function formatearFechaDdMmYyyy(iso: string): string {
   const partes = iso.split("-");
   if (partes.length !== 3) return iso;
@@ -291,7 +292,7 @@ export function ModalHistoricoCaja({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-linea">
-                    {filtrados.map((m) => {
+                    <Paginado>{filtrados.map((m) => {
                       const persona = m.entregadoA ?? m.personaNombre ?? "—";
                       const categoriaTxt = m.cuentaGasto ?? "—";
                       return (
@@ -319,7 +320,7 @@ export function ModalHistoricoCaja({
                           </td>
                         </tr>
                       );
-                    })}
+                    })}</Paginado>
                   </tbody>
                   <tfoot className="border-t-2 border-linea bg-muted/50 font-semibold text-tinta">
                     <tr>
@@ -339,7 +340,7 @@ export function ModalHistoricoCaja({
 
               <div className="space-y-3 md:hidden">
                 <ul className="space-y-3">
-                  {filtrados.map((m) => (
+                  <Paginado como="item">{filtrados.map((m) => (
                     <li key={m.id} className={`${TARJETA.contenido} space-y-2 p-4`}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -358,7 +359,7 @@ export function ModalHistoricoCaja({
                         <span>{m.cuentaGasto ?? "—"}</span>
                       </div>
                     </li>
-                  ))}
+                  ))}</Paginado>
                 </ul>
                 <div className={`${TARJETA.contenido} flex items-center justify-between bg-muted/50 px-4 py-3`}>
                   <span className="text-xs font-semibold uppercase tracking-wide text-tinta-2">

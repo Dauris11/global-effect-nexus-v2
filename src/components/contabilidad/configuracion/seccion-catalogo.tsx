@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import type { CodigoConfigurado } from "@/server/contabilidad/codigos-transaccion/consultas";
 import type { CuentaCatalogo } from "@/server/contabilidad/configuracion/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 type Seleccion = { modo: ModoCuenta; cuenta: CuentaCatalogo | null } | null;
 
 /**
@@ -131,7 +132,7 @@ export function SeccionCatalogo({
                 </tr>
               </thead>
               <tbody>
-                {visibles.map((cuenta) => (
+                <Paginado>{visibles.map((cuenta) => (
                   <tr key={cuenta.id} className={cn("border-b border-linea last:border-0", !cuenta.activa && "text-tinta-3")}>
                     <td className="px-5 py-2.5">
                       <div className="flex items-baseline gap-3" style={{ paddingLeft: `${cuenta.nivel * 1.25}rem` }}>
@@ -149,13 +150,13 @@ export function SeccionCatalogo({
                     </td>
                     {puedeEditar && <td className="px-5 py-1.5">{acciones(cuenta)}</td>}
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>
 
           <ul className="space-y-2 md:hidden">
-            {visibles.map((cuenta) => (
+            <Paginado como="item">{visibles.map((cuenta) => (
               <li
                 key={cuenta.id}
                 className={cn(`${TARJETA.contenido} space-y-2 p-4`, !cuenta.activa && "text-tinta-3")}
@@ -175,7 +176,7 @@ export function SeccionCatalogo({
                 )}
                 {acciones(cuenta)}
               </li>
-            ))}
+            ))}</Paginado>
           </ul>
         </>
       )}

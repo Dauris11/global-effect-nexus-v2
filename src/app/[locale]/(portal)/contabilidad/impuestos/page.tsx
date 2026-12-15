@@ -33,6 +33,7 @@ import {
   obtenerCalendarioFiscal,
 } from "@/server/contabilidad/dgii/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({
   params,
 }: {
@@ -329,7 +330,7 @@ export default async function PaginaImpuestos({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {calendario.map((ev) => (
+                <Paginado>{calendario.map((ev) => (
                   <tr key={ev.codigo} className="hover:bg-muted/50 dark:hover:bg-surface-2">
                     <td className="px-4 py-3 font-mono font-bold text-tinta dark:text-tinta">
                       {ev.codigo}
@@ -371,7 +372,7 @@ export default async function PaginaImpuestos({
                       )}
                     </td>
                   </tr>
-                ))}
+                ))}</Paginado>
               </tbody>
             </table>
           </div>

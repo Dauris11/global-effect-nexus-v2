@@ -18,6 +18,7 @@ import {
   type EstadoEliminarExpediente,
 } from "@/server/expedientes/acciones";
 
+import { Paginado } from "@/components/app/paginado";
 /**
  * Borrado del expediente, con doble confirmación.
  *
@@ -98,7 +99,7 @@ export function EliminarExpediente({
             </DialogHeader>
 
             <ul className="space-y-1.5 text-sm">
-              {estado.deps &&
+              <Paginado como="item">{estado.deps &&
                 Object.entries(estado.deps).map(([clave, cantidad]) => (
                   <li
                     key={clave}
@@ -107,7 +108,7 @@ export function EliminarExpediente({
                     <span>{textos.deps[clave as DepClave]}</span>
                     <span className="font-semibold">{cantidad}</span>
                   </li>
-                ))}
+                ))}</Paginado>
             </ul>
 
             <DialogFooter>

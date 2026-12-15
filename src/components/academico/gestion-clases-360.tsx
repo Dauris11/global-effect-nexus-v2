@@ -51,6 +51,7 @@ import type {
   PeriodoParaTarea,
 } from "@/server/profesor/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 const SELECTOR =
   "campo w-full";
 
@@ -170,7 +171,7 @@ export function GestionClases360({
                   vacio={t("chartEmpty")}
                 />
                 <ul className="divide-y divide-linea">
-                  {serieEntregas.map((fila) => (
+                  <Paginado como="item">{serieEntregas.map((fila) => (
                     <li key={fila.nombre} className="flex items-center gap-2 py-1.5 text-xs">
                       <span
                         aria-hidden
@@ -180,7 +181,7 @@ export function GestionClases360({
                       <span className="flex-1 text-tinta-2">{fila.nombre}</span>
                       <span className="font-semibold text-tinta tabular-nums">{fila.valor}</span>
                     </li>
-                  ))}
+                  ))}</Paginado>
                 </ul>
               </div>
             </CardContent>
@@ -223,7 +224,7 @@ export function GestionClases360({
             <EstadoVacio icono={Sparkles} titulo={t("empty")} />
           ) : (
             <ul className="divide-linea divide-y">
-              {clases.map((clase) => (
+              <Paginado como="item">{clases.map((clase) => (
                 <li key={clase.id} id={`clase-${clase.id}`} className="scroll-mt-16 py-3">
                   <div className="flex flex-wrap items-start gap-3">
                     <span
@@ -358,7 +359,7 @@ export function GestionClases360({
                     />
                   )}
                 </li>
-              ))}
+              ))}</Paginado>
             </ul>
           )}
         </CardContent>
@@ -396,14 +397,14 @@ function TablaInscritos({
   return (
     <div className="border-linea mt-3 border-t pt-3">
       <ul className="space-y-1.5">
-        {filas.map((fila) => (
+        <Paginado como="item">{filas.map((fila) => (
           <FilaInscrito
             key={fila.id}
             fila={fila}
             puedeCalificar={puedeCalificar}
             notaMinima={notaMinima}
           />
-        ))}
+        ))}</Paginado>
       </ul>
     </div>
   );
@@ -659,7 +660,7 @@ function ListaAsignacionesClase360({
         </p>
       )}
       <ul className="space-y-1.5">
-        {filas.map((fila) => {
+        <Paginado como="item">{filas.map((fila) => {
           const evaluable = fila.tipo === "tarea" || fila.tipo === "examen";
           const entregasDeTarea = entregasPorAsignacion[fila.id] ?? [];
 
@@ -739,7 +740,7 @@ function ListaAsignacionesClase360({
 
             </li>
           );
-        })}
+        })}</Paginado>
       </ul>
     </div>
   );

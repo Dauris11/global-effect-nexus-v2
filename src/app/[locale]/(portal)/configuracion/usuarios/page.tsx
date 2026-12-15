@@ -23,6 +23,7 @@ import { rolesAsignablesPor } from "@/lib/roles";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { equipo, type EstadoCuentaUsuario } from "@/server/personal/consultas";
 
+import { Paginado } from "@/components/app/paginado";
 export async function generateMetadata({
   params,
 }: {
@@ -162,7 +163,7 @@ export default async function PaginaConfiguracionPersonal({
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
-                {visibles.map((p) => {
+                <Paginado>{visibles.map((p) => {
                   return (
                     <tr key={p.id} className="hover:bg-muted/40">
                       <td className="px-4 py-2.5">
@@ -206,7 +207,7 @@ export default async function PaginaConfiguracionPersonal({
                       </td>
                     </tr>
                   );
-                })}
+                })}</Paginado>
               </tbody>
             </table>
           </div>
