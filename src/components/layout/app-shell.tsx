@@ -1,6 +1,7 @@
 "use client";
 
 import { Navegacion } from "@/components/layout/navegacion";
+import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
 import { DialogoEnviarAviso } from "@/components/layout/dialogo-enviar-aviso";
@@ -80,6 +81,7 @@ export function AppShell({
   const contraida = preferencia ?? enTablet;
   const [abiertaEnMovil, setAbiertaEnMovil] = useState(false);
   const ruta = usePathname();
+  const t = useTranslations("nav");
   // Configuración y Reportes llevan su propio submenú pegado a la barra lateral principal: ocupan todo el ancho.
   const conSubmenu = ["/configuracion", "/reportes"].some((base) => ruta === base || ruta.startsWith(`${base}/`));
 
@@ -99,6 +101,14 @@ export function AppShell({
       {/* La vista rápida de entidades (ronda 4) necesita los permisos: va dentro de su proveedor. */}
       <ProveedorVistaRapida>
       <Navegacion />
+      {/* WCAG 2.4.1: con teclado, el primer Tab salta la barra lateral y la superior (decenas de enlaces) y cae
+          en el contenido. Invisible hasta recibir el foco. */}
+      <a
+        href="#contenido"
+        className="bg-primary text-primary-foreground sr-only z-[100] rounded-full px-4 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:shadow-[0_0_0_3px_var(--btn-halo)]"
+      >
+        {t("saltarAlContenido")}
+      </a>
       {/* Dos columnas: la barra y el resto. El contenido lleva `min-w-0` porque sin
         él una tabla ancha o un titular largo estiran la columna y empujan la
         barra fuera de la pantalla en vez de desbordar dentro de su propio hueco. */}
@@ -141,10 +151,12 @@ export function AppShell({
 
           {/* En Configuración y Reportes ocupamos todo el ancho sin centrado para pegar el submenú a la barra lateral principal. */}
           <main
+            id="contenido"
+            tabIndex={-1}
             className={
               conSubmenu
-                ? "w-full max-w-none flex-1 px-0 pt-0 pb-[calc(9.5rem+env(safe-area-inset-bottom))] md:pb-[88px]"
-                : "mx-auto w-full max-w-[1200px] flex-1 px-4 pt-6 pb-[calc(9.5rem+env(safe-area-inset-bottom))] md:px-6 md:pt-8 md:pb-[88px] lg:px-8"
+                ? "w-full max-w-none flex-1 outline-none px-0 pt-0 pb-[calc(9.5rem+env(safe-area-inset-bottom))] md:pb-[88px]"
+                : "mx-auto w-full max-w-[1200px] flex-1 outline-none px-4 pt-6 pb-[calc(9.5rem+env(safe-area-inset-bottom))] md:px-6 md:pt-8 md:pb-[88px] lg:px-8"
             }
           >
             <ActivarNotificaciones />

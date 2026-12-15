@@ -16,7 +16,16 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] Botones con verbo primero (skill `vectorlab-ux-skills:verbs`): 61 etiquetas de acción en es y en. «Nuevo/Nueva X» pasa a «Crear X» (proyecto, tarea, solicitud, expediente…), «Agregar X» (proveedor, materia, universidad…) o «Registrar X» (recibo, asiento, factura, movimiento, promesa); las confirmaciones pierden el «Sí,» delante («Eliminar definitivamente», «Cerrar el período»); «Continuar» del examen es «Continuar examen»; el «Listo» del selector de fecha es «Cerrar»; tres etiquetas salen de Title Case. Los títulos de panel («Nuevo expediente») se quedan. `docs/ux-rules.md` regla 5 ya no pone «Nuevo expediente» de ejemplo.
 - [x] Sistema de diseño publicado (privado) con los tokens de `globals.css` en claro, oscuro y acento negro: https://claude.ai/artifact/ByUUUpajhWMm7FPhStAyXd. Clasificación de las skills de Claude en `docs/referencia/skills-de-claude.md`.
 
+- [x] Enlace «Saltar al contenido» (WCAG 2.4.1, nivel A) en `app-shell.tsx`: primer Tab de toda pantalla interna, invisible hasta el foco; `<main id="contenido" tabIndex={-1}>`.
+
 **Abierto que apareció el 15 dic 2026**
+
+- [ ] Accesibilidad (revisión WCAG 2.1 AA de los tokens, 15 dic 2026), pendiente de decisión de color:
+  - Texto de estado y prioridad de tareas sobre su tinte /10 no llega a 4,5: `est-revision` 3,09, `est-listo` 3,05, `pri-alta` 3,24, `pri-media` 2,84 (y `est-pendiente|progreso|pausa`, `pri-baja` entre 4,15 y 4,39); igual `INSIGNIA_SEMAFORO` dentro 3,05 y advertencia 2,86 (contabilidad). Valores mínimos que pasan: `#9f5f00`, `#187e55`, `#b25215`, `#8e6a00`, `#2d69d3`, `#676d7b`, `#795ac5`, `#606f85`, `#a75c05`.
+  - `text-marca-500` como TEXTO (26 usos: pestaña activa de la barra inferior, barra de ajustes, netos de nómina) da 3,42 sobre blanco y 3,02 sobre el lienzo: pasarlo a `marca-700`.
+  - Borde de los campos (`line-strong` #d3d9df) 1,42:1 y del botón secundario 1,25:1 (WCAG 1.4.11 pide 3:1): mínimo `#8f9498`; en oscuro `#535050` → `#666363`.
+  - Halo de foco del botón (`brand-200`) 1,30:1 sobre el lienzo, y en acento negro 1,27; el foco del campo se salva porque además cambia el borde a `brand-500`. El resaltado de foco de menús y selects (`bg-accent`/`bg-muted`) es 1,10:1 sobre blanco.
+  - `pri-urgente` en oscuro 2,95:1 como icono (mínimo `#b5362d`).
 
 - [ ] Botones de solo sustantivo que no empiezan por «Nuevo» («Detalles», «Configuración» en menús ⋯): la pasada de verbos solo miró «Nuevo/Nueva», «Sí,», «Listo», «Continuar» y Title Case.
 - [ ] Normas que no cuadran con el código (vistas al documentar el sistema de diseño): `ux-rules.md` da colores de estado viejos (#16A34A…; los tokens son #15803d…), radio de botón 8 px (es píldora), inputs 36 px (son 40) y chip activo en tinta (`design-system.md` dice marca); `StatusBadge` pinta un punto y no el icono de `ICONO_TOKEN`; los alias de `CLAUDE.md` (#187a99, #0a6a8a, #5FB8D4) no son los tokens; `--chart-1…6` aún con ámbar/violeta/esmeralda sin uso.

@@ -485,7 +485,8 @@
       "reports": "Presupuesto y reportes",
       "closing": "Cierre"
     },
-    "recruitmentBoard": "Tablero de reclutamiento"
+    "recruitmentBoard": "Tablero de reclutamiento",
+    "saltarAlContenido": "Saltar al contenido"
   },
   "landing": {
     "navMain": "Principal",
