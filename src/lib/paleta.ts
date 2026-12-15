@@ -226,9 +226,11 @@ export const SEMAFORO = {
  * tiene que hacer excepciones. Siempre acompañadas de su icono.
  */
 export const INSIGNIA_SEMAFORO = {
-  dentro: "border-transparent bg-[#1E9E6A]/10 text-[#1E9E6A]",
-  advertencia: "border-transparent bg-[#D97706]/10 text-[#D97706]",
-  alerta: "border-transparent bg-[#B4342B]/10 text-[#B4342B]",
+  // El tinte sigue siendo el SEMAFORO; el TEXTO es un paso más oscuro porque #1E9E6A daba 3,05:1 y #D97706 2,86:1
+  // sobre su propio tinte (WCAG 1.4.3 pide 4,5). En oscuro el texto pasa al token de estado, claro sobre el gris.
+  dentro: "border-transparent bg-[#1E9E6A]/10 text-[#177A52] dark:text-status-success",
+  advertencia: "border-transparent bg-[#D97706]/10 text-[#A25904] dark:text-status-warning",
+  alerta: "border-transparent bg-[#B4342B]/10 text-[#B4342B] dark:text-status-danger",
 } as const;
 
 /**

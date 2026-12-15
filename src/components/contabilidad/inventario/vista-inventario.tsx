@@ -42,7 +42,7 @@ export function VistaInventario({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-linea bg-card p-4 shadow-xs dark:border-linea dark:bg-card">
           <div className="text-xs text-muted-foreground">{t("kpiValorizacion")}</div>
-          <div className="mt-1 text-xl font-bold tabular-nums text-marca-500">
+          <div className="mt-1 text-xl font-bold tabular-nums text-marca-700">
             RD$ {totalValorInventario.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
           </div>
         </div>
@@ -119,7 +119,7 @@ export function VistaInventario({
                     <th className="px-4 py-3 text-right">{t("stockActual")}</th>
                     <th className="px-4 py-3 text-right">{t("stockMinimo")}</th>
                     <th className="px-4 py-3 text-right">{t("costoPromedio")}</th>
-                    <th className="px-4 py-3 text-right font-bold text-marca-500">
+                    <th className="px-4 py-3 text-right font-bold text-marca-700">
                       {t("valorTotal")}
                     </th>
                     <th className="px-4 py-3 text-center">{t("colEstado")}</th>
@@ -154,7 +154,7 @@ export function VistaInventario({
                         <td className="px-4 py-3 text-right tabular-nums text-tinta-2 dark:text-tinta-3">
                           RD$ {a.costo_promedio.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                         </td>
-                        <td className="px-4 py-3 text-right font-bold tabular-nums text-marca-500">
+                        <td className="px-4 py-3 text-right font-bold tabular-nums text-marca-700">
                           RD$ {a.valor_total.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                         </td>
                         <td className="px-4 py-3 text-center">
@@ -211,7 +211,7 @@ export function VistaInventario({
                             m.tipo.startsWith("entrada")
                               ? "border-linea bg-muted text-status-success-fg"
                               : m.tipo === "salida_consumo"
-                              ? "border-marca-500/30 bg-marca-500/10 text-marca-500"
+                              ? "border-marca-500/30 bg-marca-500/10 text-marca-700"
                               : "border-linea bg-muted text-status-danger-fg"
                           }
                         >
@@ -224,7 +224,7 @@ export function VistaInventario({
                       <td className="px-4 py-3 text-right tabular-nums text-tinta-2">
                         RD$ {m.costo_unitario.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="px-4 py-3 text-right font-bold tabular-nums text-marca-500">
+                      <td className="px-4 py-3 text-right font-bold tabular-nums text-marca-700">
                         RD$ {m.costo_total.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums text-tinta-3">
@@ -286,7 +286,7 @@ export function VistaInventario({
                       <td className="px-4 py-3 text-right tabular-nums">
                         {c.diferencia_neta > 0 ? `+${c.diferencia_neta}` : c.diferencia_neta}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-marca-500">
+                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-marca-700">
                         RD$ {c.impacto_total.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-4 py-3 text-center">

@@ -62,8 +62,8 @@ export function VistaActivosFijos({
         </div>
 
         <div className="rounded-xl border border-marca-500/20 bg-marca-500/5 p-4 shadow-xs">
-          <div className="text-xs font-medium text-marca-500">{t("valorLibros")}</div>
-          <div className="mt-1 text-xl font-bold tabular-nums text-marca-500">
+          <div className="text-xs font-medium text-marca-700">{t("valorLibros")}</div>
+          <div className="mt-1 text-xl font-bold tabular-nums text-marca-700">
             RD$ {totalValorLibros.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
           </div>
         </div>
@@ -114,7 +114,7 @@ export function VistaActivosFijos({
                     <th className="px-4 py-3">{t("fechaAdquisicion")}</th>
                     <th className="px-4 py-3 text-right">{t("costo")}</th>
                     <th className="px-4 py-3 text-right">{t("depreciacionAcumulada")}</th>
-                    <th className="px-4 py-3 text-right font-bold text-marca-500">{t("valorLibros")}</th>
+                    <th className="px-4 py-3 text-right font-bold text-marca-700">{t("valorLibros")}</th>
                     <th className="px-4 py-3 text-center">{t("estado")}</th>
                   </tr>
                 </thead>
@@ -147,7 +147,7 @@ export function VistaActivosFijos({
                       <td className="px-4 py-3 text-right tabular-nums text-tinta-2 dark:text-tinta-3">
                         RD$ {a.depreciacion_acumulada.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="px-4 py-3 text-right font-bold tabular-nums text-marca-500">
+                      <td className="px-4 py-3 text-right font-bold tabular-nums text-marca-700">
                         RD$ {a.valor_en_libros.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-4 py-3 text-center">
@@ -187,7 +187,7 @@ export function VistaActivosFijos({
                     <th className="px-4 py-3">{t("fechaAsiento")}</th>
                     <th className="px-4 py-3">{t("asientoGenerado")}</th>
                     <th className="px-4 py-3 text-center">{t("activosAmortizados")}</th>
-                    <th className="px-4 py-3 text-right font-bold text-marca-500">
+                    <th className="px-4 py-3 text-right font-bold text-marca-700">
                       {t("totalAmortizado")}
                     </th>
                     <th className="px-4 py-3 text-right">{t("colAsiento")}</th>
@@ -200,11 +200,11 @@ export function VistaActivosFijos({
                         {d.mes}/{d.anio}
                       </td>
                       <td className="px-4 py-3 text-tinta-2 dark:text-tinta-3">{d.fecha_asiento}</td>
-                      <td className="px-4 py-3 font-mono text-xs text-marca-500">
+                      <td className="px-4 py-3 font-mono text-xs text-marca-700">
                         {d.asiento_numero ?? "—"}
                       </td>
                       <td className="px-4 py-3 text-center tabular-nums">{d.activos_conteo}</td>
-                      <td className="px-4 py-3 text-right font-bold tabular-nums text-marca-500">
+                      <td className="px-4 py-3 text-right font-bold tabular-nums text-marca-700">
                         RD$ {d.total_depreciacion.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -250,7 +250,7 @@ export function VistaActivosFijos({
                         anios: Math.round(c.vida_util_meses / 12),
                       })}
                     </td>
-                    <td className="px-4 py-3 text-center tabular-nums font-semibold text-marca-500">
+                    <td className="px-4 py-3 text-center tabular-nums font-semibold text-marca-700">
                       {c.porcentaje_anual}%
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-tinta-2 dark:text-tinta-3">

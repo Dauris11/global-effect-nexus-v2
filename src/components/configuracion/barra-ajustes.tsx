@@ -77,7 +77,7 @@ export function BarraAjustes({
                 <Icono
                   className={cn(
                     "size-4 shrink-0 transition-transform duration-150 group-hover:scale-110 motion-reduce:transform-none",
-                    activo && "text-marca-500",
+                    activo && "text-marca-700",
                   )}
                   aria-hidden
                 />

@@ -176,7 +176,10 @@
   --btn-danger-hover: var(--danger-bg);
   --btn-danger-solid-bg: var(--danger);
   --btn-danger-solid-fg: #ffffff;
-  --btn-halo: var(--brand-200);
+  /* Anillo de foco del botón: el turquesa (o el negro del acento) y no el brand-200, que daba 1,30:1 sobre el lienzo
+     y no llegaba al 3:1 de WCAG 1.4.11; brand-500 da 3,02 sobre el lienzo y 3,42 sobre blanco. Sale de `--color-marca-500`
+     para seguir al acento de cada persona. */
+  --btn-halo: var(--color-marca-500);
 
   --radius: 12px;
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
@@ -274,7 +277,7 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] {
   --btn-danger-bd: var(--danger);
   --btn-danger-hover: var(--danger-bg);
   --btn-danger-solid-bg: var(--danger);
-  --btn-halo: var(--brand-200);
+  --btn-halo: var(--brand-500);
 }
 
 .dark,
@@ -385,7 +388,19 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] {
   --btn-danger-hover: rgb(248 113 113 / 0.12);
   --btn-danger-solid-bg: #f87171;
   --btn-danger-solid-fg: #0d0c0c;
-  --btn-halo: rgb(63 170 203 / 0.45);
+  --btn-halo: #3faacb;
+
+  /* Estado y prioridad de tareas en oscuro (dic 2026): el valor claro, oscurecido para llegar a 4,5:1 como texto sobre
+     su tinte, se hundía en el gris 925; estos llegan a 4,6 sobre su tinte encima de la tarjeta. */
+  --color-est-pendiente: #868b97;
+  --color-est-progreso: #558ae4;
+  --color-est-revision: #c77700;
+  --color-est-pausa: #957dd4;
+  --color-est-listo: #1e9e6a;
+  --color-pri-urgente: #cb716b;
+  --color-pri-alta: #db6a23;
+  --color-pri-media: #b88a00;
+  --color-pri-baja: #7f8c9f;
 }
 
 /* El logo tiene dos versiones: la de texto oscuro y la de texto claro (el globo es el mismo). */
@@ -507,16 +522,19 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] .logo-oscuro {
    * administrativo: se usan solo vía `src/lib/estados-trabajo.ts`, siempre con
    * icono, y nunca en botones, banners ni gráficas. No cambian con el acento
    * azul/negro de cada persona.
+   *
+   * Dic 2026 (revisión WCAG): oscurecidos lo justo para que el TEXTO llegue a 4,5:1 sobre su propio tinte /10
+   * (antes `revision` 3,09, `listo` 3,05, `media` 2,84…). El modo oscuro tiene sus valores en `.dark`.
    */
-  --color-est-pendiente: #6b7280;
-  --color-est-progreso: #2f6fde;
-  --color-est-revision: #c77700;
-  --color-est-pausa: #7b5cc9;
-  --color-est-listo: #1e9e6a;
+  --color-est-pendiente: #666c7a;
+  --color-est-progreso: #2c67ce;
+  --color-est-revision: #9b5d00;
+  --color-est-pausa: #7759c2;
+  --color-est-listo: #177a52;
   --color-pri-urgente: #b4342b;
-  --color-pri-alta: #d9641a;
-  --color-pri-media: #b88a00;
-  --color-pri-baja: #64748b;
+  --color-pri-alta: #ae5015;
+  --color-pri-media: #896700;
+  --color-pri-baja: #5e6d83;
 
   /*
    * Colores de ESTADO (docs/ux-rules.md §4), para `<StatusBadge>` y `src/lib/status-map.ts`.

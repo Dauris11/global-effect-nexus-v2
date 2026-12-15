@@ -91,7 +91,7 @@ export function BarraInferior({
     const esActiva = pestana.tipo === "mas" ? menuAbierto : pestana === activa;
     const clases = cn(
       "group flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transicion-control outline-none focus-visible:bg-muted active:scale-95",
-      esActiva ? "text-marca-500 font-bold" : "text-tinta-2",
+      esActiva ? "text-marca-700 font-bold" : "text-tinta-2",
     );
     const contenido = (
       <>

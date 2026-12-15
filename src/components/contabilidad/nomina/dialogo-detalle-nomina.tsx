@@ -199,8 +199,8 @@ export function DialogoDetalleNomina({
                 </div>
               </div>
               <div className="rounded-xl border border-marca-500/20 bg-marca-500/5 p-3">
-                <div className="text-xs font-medium text-marca-500">{t("neto")}</div>
-                <div className="text-base font-bold tabular-nums text-marca-500">
+                <div className="text-xs font-medium text-marca-700">{t("neto")}</div>
+                <div className="text-base font-bold tabular-nums text-marca-700">
                   RD$ {nomina.total_neto.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                 </div>
               </div>
@@ -296,7 +296,7 @@ export function DialogoDetalleNomina({
                       <td className="px-3 py-2 text-right tabular-nums text-tinta-2">
                         {l.deduccion_isr.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="px-3 py-2 text-right font-bold tabular-nums text-marca-500">
+                      <td className="px-3 py-2 text-right font-bold tabular-nums text-marca-700">
                         {l.neto_a_pagar.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums text-tinta-3">
@@ -327,7 +327,7 @@ export function DialogoDetalleNomina({
                     <td className="px-3 py-2.5 text-right font-mono tabular-nums">
                       {nomina.total_isr_empleado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-marca-500">
+                    <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-marca-700">
                       {nomina.total_neto.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono tabular-nums text-tinta-2">
