@@ -60,10 +60,9 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   no pasa la validación del navegador, se despliega solo (`onInvalidCapture`).
 - [x] Altas y ediciones en diálogo → `SidePanelForm` (19 dic 2026), lo obligatorio a la vista y lo demás en
   «Más detalles»: evento del calendario (alta; la edición sale del detalle con «Editar evento», sin modal sobre
-  modal), tarea rápida y bitácora de Hoy, actividad de proyecto, tarea del tablero, editar y asignar tarea
-  (`torre-dialogos`, editar con todo a la vista porque la acción borra asignados que no lleguen) y «Agendar
+  modal), actividad de proyecto, tarea del tablero y «Agendar
   reunión» (extraído a `reuniones/formulario-agendar-reunion.tsx`; el hub baja de 1105 a 765 líneas). De paso, la
-  fecha por defecto de reunión y de tarea rápida sale de `claveDia()` (antes `toISOString`, regla 12). Siguen en
+  fecha por defecto de reunión sale de `claveDia()` (antes `toISOString`, regla 12). Siguen en
   diálogo, a propósito: detalle de evento, minuta y cancelación de reunión, comentarios de tarea. Sin ver en
   navegador. En reunión, modalidad y enlace quedan en «Más detalles»: si se elige virtual sin enlace, el aviso
   sale al enviar.
@@ -90,6 +89,12 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   WhatsApp», «Editar parámetros y reglas» y sentence case en «Girar cámara», «Ajustar presupuesto» y «Finalizar
   viaje» (estaba en mayúsculas). La asistencia de una reunión mostraba el valor crudo («asistio»): ahora
   `reuniones.asistencia.*` y píldora estándar.
+- [x] Corrección (20 dic 2026): la tarea rápida y la bitácora de Hoy (`colaborador/vista-hoy`) y los diálogos de editar,
+  asignar y comentar tarea de `torre-dialogos` se dieron por convertidos a panel, pero eran código muerto: se
+  borraron (con sus acciones `avanzarTarea`, `editarTareaTorre`, `comentarTarea`, `comentariosDeTarea`).
+  `torre-dialogos` queda con `AvisoError` y `CLASE_SELECT`, que usa el equipo de un proyecto.
+- [x] Ventana del fallo de «Más detalles» (00:05–00:12 del 20 dic, más el despliegue): consulta de solo lectura,
+  ningún proyecto modificado entre las 00:00 y las 02:00. No se perdió nada.
 - [x] Código muerto borrado (git lo guarda): `torre-equipo`, `torre-tareas`, `torre-proyectos`,
   `gestion-patrocinadores`, `colaborador/vista-hoy` e `inventario/tabla-activos`. Las rutas viejas de la Torre de
   control redirigían a `/bandeja` (que solo redirige otra vez): ahora a `/inicio` y `/inicio?vista=equipo`. Fuera los
@@ -636,7 +641,7 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
 - [x] **Cada URL lleva el nombre de su módulo y submódulo** (lo empezó Antigravity y quedó a medias por cuota; se terminó aquí): `/estudiantes/{expedientes,en-riesgo,becas}`, `/academico/{calificaciones,global-effect-360}`, `/patrocinadores/{lista,cartas}`, `/solicitudes`, `/proyectos/{tablero,linea-de-tiempo,mis-tareas}`, `/operaciones/{inventario,servicios-mensuales,comida,transporte,rendiciones}`, `/habitudes/{programas,materiales,hub,visitas/registrar}`, `/contabilidad/{estados-financieros,registro-de-actividad}`, `/calendario/reuniones`, `/configuracion/{anuncios,contabilidad,herramientas-tecnicas}`, `/portal/profesor/por-calificar`, `/portal/chofer/gastos`.
 - [x] **Registro de actividad general y costo por estudiante viven en Reportes** (`/reportes/registro-de-actividad`, `/reportes/costo-por-estudiante`), no en Operaciones ni en Contabilidad; pestaña movida en [`nav-modulos.ts`](../../src/lib/nav-modulos.ts).
 - [x] Enlaces internos, `revalidatePath`, notificaciones y rutas de Elly AI reescritos (≈290 referencias); las rutas viejas redirigen con 308 desde [`next.config.mjs`](../../next.config.mjs).
-- [ ] Rutas que Elly AI todavía sugiere hacia inicios retirados (`/bandeja`, `/portal/contabilidad`) en [`asistente-global.ts`](../../src/server/ia/asistente-global.ts): redirigen a `/inicio`, pero conviene apuntarlas a su pantalla real.
+- [x] Rutas de Elly AI hacia inicios retirados: verificado el 20 dic 2026, `asistente-global.ts` ya no menciona `/bandeja` ni `/portal/contabilidad`.
 
 ## Rediseño de Habitudes: Programas, Materiales y Hub (2 dic 2026)
 
@@ -868,7 +873,7 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
 - [x] **Guardián de UX (27 nov 2026):** `npm run test:ux` (Playwright, `e2e/ux-guard.spec.ts`, 10 reglas, 8 roles con «Ver como», reporte en `e2e/reporte-html`). Sesión con `npm run test:ux:login` (`e2e/.auth`, ignorado por git). Se espera que casi todo falle: es el criterio de terminado de las siguientes sesiones.
 - [x] **Inicio único `/inicio` (27 nov 2026), probado en navegador:** una sola entrada para todos los roles; `/ejecutivo`, `/bandeja`, `/administrativo`, `/contabilidad/mi-dia`, `/portal/contabilidad`, `/portal/profesor`, `/portal/estudiante` redirigen con 308 (`next.config.mjs`); `PORTAL_POR_ROL` y el menú (`menuDe` deja un solo «Inicio») apuntan a `/inicio`. El tablero ejecutivo pasó a `/reportes/resumen` (solo super_admin, enlace dentro de Reportes). Se borraron los componentes de la bandeja y los del inicio del estudiante, docente y contabilidad. Cabecera con saludo y frase de resumen, pastilla de prematrícula, pestañas Para mí / Esperando a otros / Equipo (dirección; de lectura con `?persona=`), secciones colapsables, agrupación por tipo (≥ 3), «Hoy en agenda», «Crear rápido», «Mis proyectos» y, solo en contabilidad, 3 cifras (la liquidez negativa es una prioridad).
 - [x] **Tareas** (`/administrativo/tareas`, nueva entrada de menú): arranca en «Abiertas» (vencidas + hoy + próximas, por vencimiento) y muestra el chip rojo «Vencidas N».
-- [ ] **`/inicio` — lo que queda:** «Reasignar» del menú ⋯ (no hay acción de reasignar tarea); «Nuevo expediente» y «Nueva solicitud» enlazan a la lista (aún no abren el panel por URL); la pestaña Equipo cuenta solo tareas vencidas y es de dirección (no hay «personas a cargo» en el modelo); los inicios del estudiante y del docente perdieron su plan de estudios, semáforo de beca y cifras (ahora solo prioridades): decidir si esa información vuelve como página propia; Habitudes y chofer conservan su pantalla de trabajo además de `/inicio`. `docs/ui-reference.html` no existe en el repo: se siguió `docs/ux-rules.md`.
+- [ ] **`/inicio` — lo que queda:** «Reasignar» del menú ⋯ (no hay acción de reasignar tarea); «Crear expediente» y «Crear solicitud» ya abren su panel por URL (`?accion=nuevo`, `?nuevo=1`; verificado el 20 dic 2026); la pestaña Equipo cuenta solo tareas vencidas y es de dirección (no hay «personas a cargo» en el modelo); los inicios del estudiante y del docente perdieron su plan de estudios, semáforo de beca y cifras (ahora solo prioridades): decidir si esa información vuelve como página propia; Habitudes y chofer conservan su pantalla de trabajo además de `/inicio`. `docs/ui-reference.html` no existe en el repo: se siguió `docs/ux-rules.md`.
 - [x] **Usuarios de prueba** (base compartida, sin cuenta de acceso): «Prueba Admin · Solicitudes» y «Prueba Admin · Expedientes» (`@globaleffect.test`), con responsabilidades distintas para comprobar `/inicio?persona=<id>`. Borrarlos cuando ya no hagan falta.
 - [x] **Inicios por rol (27 nov 2026), probados en navegador a 390 px:** docente (por calificar por tarea con «Calificar» → `/portal/profesor/entregas?tarea=`, «Mis clases de hoy» con «Pasar asistencia» que abre ya esa pestaña vía `?tab=attendance`, agenda y accesos), estudiante (lo que tengo que hacer, Mis clases con avance, Mi beca con badges, pastilla de prematrícula que lleva a `/portal/estudiante/prematricula`, «Pedir constancia»), Habitudes y director (visitas y evidencias, línea «N estudiantes en M liceos este año», Recursos y Postular candidato). Nuevos proveedores: `materia_por_elegir`, `servicio_del_mes`, `reunion_del_mes`, `visita_hoy`, `visita_semana`, `evidencia_faltante`. El Hub `/habitudes` desapareció (308 a `/inicio`); el chofer conserva `/portal/chofer` como entrada. Las cuatro tarjetas de «Calificaciones» del estudiante son ahora un resumen sin KPI; se quitaron las dos gráficas de `/reuniones`.
 - [ ] **Inicios por rol — lo que queda:** «visita de hoy» y «visita de la semana» no tienen calendario de visitas en el modelo (hoy = borradores; semana = liceos asignados sin visita esta semana); `asistencia_hoy`, `nota_final_pendiente` y `viaje_del_turno` sin proveedor; el chofer no recibió el «diseño del Prompt G» (no está en el repo); reportes de Habitudes no repiten las 4 métricas de antes (solo gráfica por mes y tabla por liceo).
