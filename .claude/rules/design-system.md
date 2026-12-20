@@ -78,7 +78,7 @@ Tailwind de la lista de arriba siguen prohibidos.
 nativo lleva la utilidad `campo` (`globals.css`, la misma que usan `Input`, `Select` y `Textarea`) y solo
 añade maquetación. **Todo campo mide 40 px** (44 en táctil), también en tablas y en el login: nunca
 `h-8`/`h-9`/`h-11`/`h-12` en un campo. Relleno
-`bg-campo` y borde suave, foco blanco con halo de marca de 4 px; `SidePanelForm` con icono en su tono
+`bg-campo` y borde `linea-campo` (3:1 contra el fondo, WCAG 1.4.11), foco blanco con halo de marca de 4 px; `SidePanelForm` con icono en su tono
 y título de 20 px; `PasoFormulario` como sección con borde y barra de color.
 Tarjetas de cifra (`StatCard`), accesos (`ActionTile`) y vacíos (`EmptyState`, icono en dos halos)
 llevan el icono en su tono; `AvatarPersona` sin foto pinta las iniciales en el tono de la persona; las

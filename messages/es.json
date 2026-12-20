@@ -893,13 +893,6 @@
       "pausado": "Pausado",
       "cancelado": "Cancelado"
     },
-    "pasos": {
-      "tarea": "Tarea",
-      "plan": "Proyecto y plazo",
-      "responsables": "Responsables",
-      "proyecto": "Proyecto",
-      "fechas": "Fechas"
-    },
     "activoFormulario": {
       "pasos": {
         "identificacion": "Identificación y ubicación",
@@ -1211,11 +1204,7 @@
     "filterAgendaAppointments": "Citas",
     "filterAgendaEvents": "Eventos",
     "due": "Vence",
-    "scheduled": "Fecha",
-    "pasos": {
-      "evento": "Evento",
-      "cuandoDonde": "Cuándo y dónde"
-    }
+    "scheduled": "Fecha"
   },
   "staff": {
     "teamFoundation": "Equipo de la fundación",
@@ -2488,8 +2477,6 @@
   "academic": {
     "eyebrow": "Académico",
     "search": "Buscar",
-    "apply": "Aplicar",
-    "clear": "Quitar búsqueda",
     "cancel": "Cancelar",
     "close": "Cerrar",
     "noTerm": "Sin período",
@@ -2642,11 +2629,6 @@
       "taskRubric": "Instrucciones de entrega y rúbrica",
       "taskAllowLate": "Permitir entregas tardías (quedan marcadas con aviso de retraso)",
       "cancel": "Cancelar",
-      "pasos": {
-        "tarea": "Tarea",
-        "evaluacion": "Evaluación",
-        "entrega": "Entrega"
-      },
       "reviewOpen": "Revisar entregas"
     },
     "termKind": {
@@ -2841,10 +2823,6 @@
     "editTerm": {
       "title": "Editar período",
       "subtitle": "Cambiar el estado es lo que pone en marcha un cuatrimestre o lo cierra."
-    },
-    "pasos": {
-      "materia": "Materia",
-      "docencia": "Docente y horario"
     },
     "avisoDocente": {
       "titulo": "Te asignaron una clase",
@@ -3674,12 +3652,6 @@
     "fieldTandaPlaceholder": "Elige la tanda",
     "errTanda": "Elige la tanda 1 o la 2.",
     "errOverlap": "Ya hay otra ventana de este período abierta en esas fechas.",
-    "pasos": {
-      "materia": "Materia",
-      "clase": "Docente y horario",
-      "tanda": "Período y tanda",
-      "fechas": "Fechas y aviso"
-    },
     "openWindow": "Abrir ventana",
     "noActiveWindow": "No hay ninguna ventana de prematrícula abierta.",
     "studentCol": "Estudiante",
@@ -4061,12 +4033,7 @@
       }
     },
     "forbidden": "No tienes acceso a patrocinadores",
-    "forbiddenHint": "Hace falta el permiso «patrocinadores.leer». Pídelo a la coordinación.",
-    "pasos": {
-      "patrocinador": "Patrocinador",
-      "contacto": "Contacto",
-      "aporte": "Aporte y notas"
-    }
+    "forbiddenHint": "Hace falta el permiso «patrocinadores.leer». Pídelo a la coordinación."
   },
   "finance": {
     "eyebrow": "Finanzas",
@@ -4260,12 +4227,6 @@
       "fileInvalid": "Ese tipo de archivo no se admite. Usa PDF, imagen, presentación o documento.",
       "fileTooBig": "El archivo pasa de 20 MB. Súbelo a otro sitio y pon aquí el enlace.",
       "error": "No se pudo completar. Inténtalo otra vez."
-    },
-    "pasos": {
-      "programa": "Programa",
-      "ejecucion": "Facilitador y fechas",
-      "material": "Material",
-      "contenido": "Enlace o archivo"
     }
   },
   "sitemap": {
@@ -5046,10 +5007,6 @@
         "rechazar": "Rechaza y le dice a quien la pidió por qué.",
         "cancelar": "Retira la solicitud."
       }
-    },
-    "pasos": {
-      "solicitud": "Solicitud",
-      "detalles": "Detalles"
     },
     "altaEfecto": {
       "titulo": "Al aprobar",
@@ -9565,11 +9522,7 @@
     "rolesEyebrow": "GOBERNANZA SUPERADMIN",
     "rolesHeading": "Asignación de Proyectos por Rol",
     "backToProjects": "Volver a Proyectos",
-    "saveError": "No se pudo guardar. Inténtalo de nuevo.",
-    "pasos": {
-      "tarea": "Tarea",
-      "planificacion": "Planificación"
-    }
+    "saveError": "No se pudo guardar. Inténtalo de nuevo."
   },
   "rendicion": {
     "pageTitle": "Rendición de Gastos y Facturas con OCR",
@@ -10367,11 +10320,6 @@
       "title": "No hay reuniones en esta vista",
       "description": "Utiliza el botón 'Agendar Reunión' para convocar la primera sesión."
     },
-    "pasos": {
-      "reunion": "Reunión",
-      "cuandoDonde": "Cuándo y dónde",
-      "participantes": "Participantes"
-    },
     "feedback": {
       "scheduled": "Reunión agendada exitosamente.",
       "scheduledWithFolio": "Reunión #{folio} agendada con éxito.",
@@ -10560,12 +10508,6 @@
       "members": "Miembros",
       "save": "Guardar equipo",
       "saved": "Equipo guardado"
-    },
-    "pasos": {
-      "tarea": "Tarea",
-      "fechas": "Fechas y esfuerzo",
-      "responsables": "Responsables",
-      "plan": "Proyecto y plazo"
     }
   },
   "transport": {
@@ -10854,7 +10796,9 @@
       "count": "{count, plural, =0 {Ningún módulo} =1 {1 módulo} other {# módulos}}",
       "empty": "Con estos permisos no ve ningún módulo."
     },
-    "clearSearch": "Limpiar búsqueda"
+    "clearSearch": "Limpiar búsqueda",
+    "adminLimits": "Puedes repartir solo los permisos que tú tienes. Tu propio rol y las cuentas owner y developer los cambia el owner.",
+    "personLocked": "Solo el owner puede cambiar los permisos de esta persona."
   },
   "lineaTiempo": {
     "scale": "Escala",

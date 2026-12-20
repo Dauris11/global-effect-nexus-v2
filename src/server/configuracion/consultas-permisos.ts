@@ -1,4 +1,4 @@
-import { requerirRol } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
 import { consultar } from "@/lib/db";
 import {
   esPermiso,
@@ -24,7 +24,7 @@ export type PersonaConPermisos = {
  * lee de ahí, así que lo que se ve aquí es lo que el sistema aplica.
  */
 export async function listarPermisosPorRol(): Promise<PermisosDeRol[]> {
-  await requerirRol(["owner"]);
+  await requerirPermiso("usuarios.administrar");
   return leerPermisosPorRol();
 }
 
@@ -54,7 +54,7 @@ export async function leerPermisosPorRol(): Promise<PermisosDeRol[]> {
  * Todas las personas con los cambios personales que tienen sobre su rol.
  */
 export async function listarPersonasConPermisos(): Promise<PersonaConPermisos[]> {
-  await requerirRol(["owner"]);
+  await requerirPermiso("usuarios.administrar");
 
   const [personas, excepciones] = await Promise.all([
     consultar<{

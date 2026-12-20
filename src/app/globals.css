@@ -78,6 +78,9 @@
   --ink-3: #606b7b; /* 4.77:1 sobre el lienzo #eef1f4 (antes #647080, 4.44: no llegaba al 4.5 de AA) */
   --line: #e6eaee;
   --line-strong: #d3d9df;
+  /* Borde de un campo (`campo`): 3,46:1 sobre blanco y 3,05:1 sobre el lienzo, el 3:1 que WCAG 1.4.11 pide
+     al contorno de un control. `--line-strong` (1,4:1) sigue para separadores, donde no hace falta. */
+  --line-field: #808b98;
 
   --success: #15803d;
   --success-bg: #ecfdf3;
@@ -139,6 +142,7 @@
   --tinta-3: var(--ink-3);
   --linea: var(--line);
   --linea-fuerte: var(--line-strong);
+  --linea-campo: var(--line-field);
 
   --sidebar: var(--surface);
   --sidebar-foreground: var(--ink);
@@ -251,6 +255,7 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] {
   --tinta-3: var(--ink-3);
   --linea: var(--line);
   --linea-fuerte: var(--line-strong);
+  --linea-campo: var(--line-field);
   --sidebar: var(--surface);
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--brand-600);
@@ -303,6 +308,7 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] {
   --line: var(--gray-800);
   --border: var(--gray-800);
   --line-strong: var(--gray-700);
+  --line-field: var(--gray-500); /* 4,2:1 o más sobre la tarjeta y el campo oscuros */
   --input: var(--gray-700);
 
   /* Marca: texto y enlaces en #74c5dd (10:1); el primario lleva texto casi negro (5,7:1). */
@@ -458,6 +464,7 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] .logo-oscuro {
   --color-tinta-3: var(--tinta-3);
   --color-linea: var(--linea);
   --color-linea-fuerte: var(--linea-fuerte);
+  --color-linea-campo: var(--linea-campo);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -690,7 +697,7 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] .logo-oscuro {
  * (44 en táctil, por el objetivo mínimo de toque), también en tablas y en la entrada.
  */
 @utility campo {
-  @apply h-10 min-w-0 rounded-campo border border-linea-fuerte bg-campo px-4 text-base text-tinta outline-none transition-[color,box-shadow,border-color] duration-(--duracion-rapida) ease-salida placeholder:text-tinta-3 hover:border-tinta-3 hover:bg-campo-hover focus-visible:border-marca-500 focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-marca-100 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-status-danger aria-invalid:ring-[3px] aria-invalid:ring-status-danger-border pointer-coarse:h-11 sm:text-[15px];
+  @apply h-10 min-w-0 rounded-campo border border-linea-campo bg-campo px-4 text-base text-tinta outline-none transition-[color,box-shadow,border-color] duration-(--duracion-rapida) ease-salida placeholder:text-tinta-3 hover:border-tinta-3 hover:bg-campo-hover focus-visible:border-marca-500 focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-marca-100 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-status-danger aria-invalid:ring-[3px] aria-invalid:ring-status-danger-border pointer-coarse:h-11 sm:text-[15px];
 }
 
 @utility sin-barra {

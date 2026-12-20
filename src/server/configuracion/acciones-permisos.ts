@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
-import { requerirRol } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
-import { esPermiso, esPermisoTecnico, esRol, esRolTotal } from "@/lib/rbac";
+import { puedeRepartirPermiso, puedeTocarPersona, puedeTocarRol } from "@/lib/permisos-edicion";
+import { esPermiso, esRol } from "@/lib/rbac";
 
 export type ResultadoPermiso = { ok: true } | { ok: false; error: "invalido" | "bloqueado" };
 
@@ -18,23 +19,23 @@ function refrescarPermisos() {
 }
 
 /**
- * Concede o quita un permiso a TODO un rol. Solo `owner`, y nunca sobre
- * `owner`: su acceso total no se edita, para que nadie (ni un descuido)
- * deje al dueño del sistema fuera de su propia configuración.
+ * Concede o quita un permiso a TODO un rol. Owner, developer y quien tenga `usuarios.administrar`, con los
+ * topes de `permisos-edicion.ts`: nunca sobre un rol total (para que nadie, ni un descuido, deje al dueño
+ * fuera de su propia configuración), y un admin ni sobre su propio rol ni con un permiso que no tenga.
  */
 export async function guardarPermisoRol(datos: {
   rol: string;
   permiso: string;
   concedido: boolean;
 }): Promise<ResultadoPermiso> {
-  const autor = await requerirRol(["owner"]);
+  const autor = await requerirPermiso("usuarios.administrar");
 
   if (!esRol(datos.rol) || !esPermiso(datos.permiso)) {
     return { ok: false, error: "invalido" };
   }
-  if (esRolTotal(datos.rol)) return { ok: false, error: "bloqueado" };
-  // Lo técnico es solo del developer: ni el owner puede repartirlo a otros roles.
-  if (esPermisoTecnico(datos.permiso)) return { ok: false, error: "bloqueado" };
+  if (!puedeTocarRol(autor, datos.rol) || !puedeRepartirPermiso(autor, datos.permiso)) {
+    return { ok: false, error: "bloqueado" };
+  }
 
   const { rol, permiso, concedido } = datos;
 
@@ -80,18 +81,21 @@ export async function guardarExcepcionPermiso(datos: {
   concedido: boolean | null;
   motivo?: string;
 }): Promise<ResultadoPermiso> {
-  const autor = await requerirRol(["owner"]);
+  const autor = await requerirPermiso("usuarios.administrar");
 
   if (!UUID.test(datos.usuarioId) || !esPermiso(datos.permiso)) {
     return { ok: false, error: "invalido" };
   }
-  if (esPermisoTecnico(datos.permiso)) return { ok: false, error: "bloqueado" };
+  if (!puedeRepartirPermiso(autor, datos.permiso)) return { ok: false, error: "bloqueado" };
 
-  const persona = await consultarUna<{ id: string }>(
-    `SELECT id FROM usuario WHERE id = $1`,
+  const persona = await consultarUna<{ id: string; rol: string }>(
+    `SELECT u.id, r.nombre AS rol FROM usuario u JOIN rol r ON r.id = u.rol_id WHERE u.id = $1`,
     [datos.usuarioId],
   );
-  if (!persona) return { ok: false, error: "invalido" };
+  if (!persona || !esRol(persona.rol)) return { ok: false, error: "invalido" };
+  if (!puedeTocarPersona(autor, { id: persona.id, rol: persona.rol })) {
+    return { ok: false, error: "bloqueado" };
+  }
 
   const motivo = datos.motivo?.trim().slice(0, 300) || null;
 

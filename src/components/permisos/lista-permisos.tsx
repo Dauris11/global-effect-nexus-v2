@@ -17,6 +17,8 @@ export type EstadoPermiso = {
   activo: boolean;
   /** Solo en la vista por persona: de dónde sale lo que tiene. */
   origen?: "rol" | "habilitado" | "retirado";
+  /** Quien mira no puede guardarlo (`permisos-edicion.ts`): se ve, pero el interruptor no responde. */
+  bloqueado?: boolean;
 };
 
 /**
@@ -53,7 +55,7 @@ export function ListaPermisos({
           </h3>
           <ul className="divide-y divide-linea overflow-hidden rounded-card border border-linea bg-card">
             {permisos.map((permiso) => {
-              const { activo, origen } = estadoDe(permiso);
+              const { activo, origen, bloqueado } = estadoDe(permiso);
               const nombre = t(`permission.${clavePermiso(permiso)}`);
 
               return (
@@ -83,7 +85,7 @@ export function ListaPermisos({
                     <Interruptor
                       activo={activo}
                       etiqueta={nombre}
-                      deshabilitado={deshabilitado}
+                      deshabilitado={deshabilitado || bloqueado}
                       onCambio={(valor) => onCambio(permiso, valor)}
                     />
                   </span>

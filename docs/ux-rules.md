@@ -10,7 +10,7 @@ donde chocan con ellos, **manda este documento** y se actualizó el otro en el m
 1. **Una pantalla, un propósito.** Arriba de todo va lo que el usuario vino a hacer (lista, formulario o acción), nunca KPIs ni gráficos.
 2. **Máximo 4 métricas por página**, y solo en la página de Inicio del rol. En módulos, los conteos van dentro de los chips de filtro ("Activos 6").
 3. **Los gráficos viven solo en Reportes › Resumen** (el tablero ejecutivo). Los demás reportes son documentos: tablas y una barra para exportar el reporte entero (14 dic 2026, `docs/estado/estandar-graficos.md`).
-4. **Filtros en vivo:** buscar o filtrar actualiza al instante (debounce 250 ms). Prohibido el botón "Aplicar".
+4. **Filtros en vivo:** buscar o filtrar actualiza al instante (debounce 250 ms). Prohibido el botón "Aplicar". Única excepción: un filtro por rango de fechas (Auditoría, consumo de IA), donde un rango a medio elegir dispararía consultas inútiles.
 5. **Acción principal única** por página: un solo botón primario, arriba a la derecha, con verbo + objeto ("Crear expediente", "Registrar recibo"; nunca "Nuevo…", que no es un verbo, ni "Aceptar", "OK" o un "Sí," delante de la acción). Los títulos de panel sí pueden ser sustantivos ("Nuevo expediente"). El resto son botones secundarios o van en un menú "⋯".
 6. **Crear o editar en panel lateral (Sheet) de 480–560px**, no en modal centrado ni en página aparte, salvo formularios de más de 12 campos.
 7. **Formularios mínimos:** solo los campos obligatorios a la vista. Los opcionales van en "Más detalles" (colapsable). Nada de toggles Normal/Guiado ni Rápido/Completo.

@@ -99,10 +99,25 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   `gestion-patrocinadores`, `colaborador/vista-hoy` e `inventario/tabla-activos`. Las rutas viejas de la Torre de
   control redirigían a `/bandeja` (que solo redirige otra vez): ahora a `/inicio` y `/inicio?vista=equipo`. Fuera los
   `--chart-1…6` de `globals.css` (sin uso, con ámbar/violeta/esmeralda).
-- [ ] **Permisos (propuesta, necesita migración):** `/configuracion/permisos` y sus acciones son solo del owner
-  (`requerirRol(["owner"])`), pero el menú la muestra con `usuarios.administrar`, que el admin tiene: el admin ve la
-  entrada y rebota. Arreglo: permiso `permisos.administrar` (solo owner/developer) en migración, `rbac.ts` y `nav.ts`. Los de página propia (alta de inventario, edición del
-  expediente, rendición, documento de IA, viaje puntual) pueden quedarse: `PasoFormulario` es la sección aprobada.
+- [x] Formularios de página propia (alta de inventario, edición del expediente, rendición, documento de IA, viaje
+  puntual) pueden quedarse: `PasoFormulario` es la sección aprobada.
+- [x] **Permisos abierta al admin (decisión del usuario, 20 dic 2026):** la pantalla, sus consultas y sus acciones
+  piden `usuarios.administrar`, la misma puerta que el menú (antes solo owner: el admin veía la entrada y rebotaba).
+  Sin migración. Para que no sea una escalada, `src/lib/permisos-edicion.ts` pone topes que la acción aplica y la
+  pantalla refleja: un admin no toca su propio rol, ni sus excepciones, ni cuentas owner/developer, y solo reparte o
+  retira permisos que él mismo tiene; lo técnico sigue sin repartirse. La tarjeta de tope de IA por persona solo sale
+  a quien pasa `requerirGestorCuotasIA`. Sin probar en navegador con una cuenta admin.
+- [x] «Aplicar» en Auditoría y en la consola de consumo de IA: se quedan (decisión del usuario, 20 dic 2026). Filtran
+  por rango de fechas y un rango a medio elegir dispararía consultas inútiles; anotado como excepción en
+  `docs/ux-rules.md` regla 4.
+- [x] Borde de los campos a 3:1 (WCAG 1.4.11, decisión del usuario, 20 dic 2026): token `--line-field`
+  (`border-linea-campo`) en la utilidad `campo`, `#808b98` en claro (3,46:1 sobre blanco, 3,05:1 sobre el lienzo;
+  antes `linea-fuerte`, 1,4:1) y `gray-500` en oscuro. Los separadores siguen en `linea-fuerte`. Los campos se ven más
+  marcados en toda la app: mirarlo en pantalla.
+- [x] 36 claves huérfanas fuera de es/en: los `*.pasos.*` de formularios que ya no usan `PasoFormulario` (proyecto,
+  tarea, evento, materia, clase 360, patrocinador, academias, solicitud, reunión, torre) y `academic.apply/clear`.
+  Comprobadas una a una contra los archivos que cargan su espacio de nombres, con usos dinámicos. Los `contab.*`
+  no se tocaron (los mantiene su equipo).
 - [ ] Revisión de todo (19 dic 2026), lo que queda de la migración fuera de Contabilidad: `FormularioGuiado` en 18,
   `rounded-md/lg/xl` 131 usos en 41 archivos, texto de 10–11 px 125 usos en 46 archivos y 9 archivos con
   `<button>` propio. Los `uppercase` restantes son legítimos (iniciales, extensiones, QR, landing).
@@ -121,7 +136,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 **Cerrado el 14 dic 2026**
 
 - [x] Botones y campos con la misma forma: los campos de una línea pasan a píldora (`rounded-campo`, como el botón) y el área de texto a `rounded-area` (20 px). Aplicado en los primitivos (`Input`, `Select`, `CampoFecha`, `ComboboxBuscador`, `SelectBuscable`, `Textarea`) y en ~85 campos nativos sueltos que usaban 12 px o `rounded-md`; el botón de archivo (`file:`) también en píldora. Normas al día (`CLAUDE.md`, `AGENTS.md`, `design-system.md`, `09-sistema-visual.md`).
-- [x] Alto, fondo y foco iguales en todos los campos: utilidad `campo` en `globals.css` (40 px, 44 táctil, `bg-campo`, borde `linea-fuerte`, halo de marca, borde SEMAFORO si es inválido). La usan los primitivos (`Input`, `Select`, `Textarea`, `CampoFecha`, `ComboboxBuscador`, `SelectBuscable`) y los 84 `<input>`/`<select>` nativos que tenían su propia cadena (32–48 px, `bg-card`, cuatro focos); en filas de tabla, `campo h-8 px-3 text-sm`. `e2e/ux-guard.spec.ts` ahora espera 40/44 (32 compacto).
+- [x] Alto, fondo y foco iguales en todos los campos: utilidad `campo` en `globals.css` (40 px, 44 táctil, `bg-campo`, borde `linea-campo` (3:1 desde el 20 dic 2026), halo de marca, borde SEMAFORO si es inválido). La usan los primitivos (`Input`, `Select`, `Textarea`, `CampoFecha`, `ComboboxBuscador`, `SelectBuscable`) y los 84 `<input>`/`<select>` nativos que tenían su propia cadena (32–48 px, `bg-card`, cuatro focos); en filas de tabla, `campo h-8 px-3 text-sm`. `e2e/ux-guard.spec.ts` ahora espera 40/44 (32 compacto).
 - [x] Todo campo a 40 px (decisión del usuario, 14 dic 2026), login incluido: fuera los altos propios (`h-7`…`h-12`) de 75 campos en 38 archivos y la variante compacta de tabla; el botón del ojo de la contraseña en píldora. En táctil siguen a 44 px por el objetivo mínimo de toque.
 - [x] Botones de las pantallas de acceso (entrar, Google, recuperar, clave nueva, código por correo, segundo paso) de 48 a 40 px, a juego con sus campos; esqueletos de carga igual.
 - [x] Auditoría UX de las pantallas de acceso (14 dic 2026): en táctil los botones se quedaban en 40 px mientras los campos subían a 44; ahora llevan `pointer-coarse:h-11` (botones y esqueletos) y la sacudida del aviso de error pasa de 350 a 300 ms (token de movimiento).

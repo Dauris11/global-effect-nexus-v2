@@ -1,7 +1,7 @@
 "use client";
 
 import { ROLE_DESCRIPTION } from "@/lib/roles";
-import { esRolTotal } from "@/lib/rbac";
+import { puedeRepartirPermiso, puedeTocarRol, type AutorPermisos } from "@/lib/permisos-edicion";
 import { useState, useTransition } from "react";
 import {
   AlertCircle,
@@ -40,11 +40,12 @@ const ICONO_ROL: Record<Rol, LucideIcon> = {
  * Lo que trae cada rol. El owner no aparece: su acceso es total y no se
  * edita, así que ofrecerlo solo invitaría a un error.
  */
-export function PermisosPorRol({ roles }: { roles: PermisosDeRol[] }) {
+export function PermisosPorRol({ roles, autor }: { roles: PermisosDeRol[]; autor: AutorPermisos }) {
   const t = useTranslations("permisosAdmin");
   const tRoles = useTranslations("roles");
   const tRaiz = useTranslations();
-  const editables = roles.filter((r) => !esRolTotal(r.rol));
+  // Los roles totales nunca; un admin tampoco ve el suyo (no puede cambiarlo).
+  const editables = roles.filter((r) => puedeTocarRol(autor, r.rol));
 
   const [seleccionado, setSeleccionado] = useState<Rol>(
     editables[0]?.rol ?? "admin",
@@ -117,7 +118,7 @@ export function PermisosPorRol({ roles }: { roles: PermisosDeRol[] }) {
         habilitaDe={(permiso) =>
           modulosQueHabilita(seleccionado, permiso).map((item) => item.etiqueta)
         }
-        estadoDe={(permiso) => ({ activo: actuales.has(permiso) })}
+        estadoDe={(permiso) => ({ activo: actuales.has(permiso), bloqueado: !puedeRepartirPermiso(autor, permiso) })}
         onCambio={cambiar}
       />
     </div>

@@ -15,6 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { modulosQueHabilita } from "@/lib/nav";
 import { PERMISOS, type Permiso } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
+import { puedeRepartirPermiso, puedeTocarPersona, type AutorPermisos } from "@/lib/permisos-edicion";
 import { guardarExcepcionPermiso } from "@/server/configuracion/acciones-permisos";
 import { guardarCuotaUsuario, restablecerCuotaUsuario } from "@/server/ia/acciones-admin";
 import type { LimiteConsumoUsuario } from "@/server/ia/consultas-admin";
@@ -32,10 +33,12 @@ export function PermisosPorPersona({
   personas: inicial,
   roles,
   limitesIA: limitesIniciales = [],
+  autor,
 }: {
   personas: PersonaConPermisos[];
   roles: PermisosDeRol[];
   limitesIA?: LimiteConsumoUsuario[];
+  autor: AutorPermisos;
 }) {
   const t = useTranslations("permisosAdmin");
   const tRoles = useTranslations("roles");
@@ -55,6 +58,8 @@ export function PermisosPorPersona({
   const [pendiente, iniciar] = useTransition();
 
   const persona = personas.find((p) => p.id === seleccionadaId);
+  // Un admin ve a todos, pero a sí mismo y a owner/developer solo los mira: lo dice la acción, no esto.
+  const editable = persona ? puedeTocarPersona(autor, persona) : false;
   const limitePersona = limitesIA.find((l) => l.usuarioId === seleccionadaId);
   const delRol = new Set<Permiso>(
     roles.find((r) => r.rol === persona?.rol)?.permisos ?? [],
@@ -186,13 +191,14 @@ export function PermisosPorPersona({
               </div>
               <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                 <Input
+                  disabled={!editable}
                   value={motivo}
                   onChange={(e) => setMotivo(e.target.value)}
                   placeholder={t("reasonPlaceholder")}
                   aria-label={t("reasonPlaceholder")}
                   className="sm:w-72"
                 />
-                {persona.excepciones.length > 0 && (
+                {editable && persona.excepciones.length > 0 && (
                   <Button
                     type="button"
                     variant="outline"
@@ -217,6 +223,8 @@ export function PermisosPorPersona({
                 {t("errorSaving")}
               </p>
             )}
+
+            {!editable && <p className="texto-meta">{t("personLocked")}</p>}
 
             <VistaModulos rol={persona.rol} permisos={efectivos} compacto />
 
@@ -352,11 +360,13 @@ export function PermisosPorPersona({
                 const excepcion = persona.excepciones.find(
                   (e) => e.permiso === permiso,
                 );
+                const bloqueado = !editable || !puedeRepartirPermiso(autor, permiso);
                 if (!excepcion)
-                  return { activo: delRol.has(permiso), origen: "rol" };
+                  return { activo: delRol.has(permiso), origen: "rol", bloqueado };
                 return {
                   activo: excepcion.concedido,
                   origen: excepcion.concedido ? "habilitado" : "retirado",
+                  bloqueado,
                 };
               }}
               onCambio={cambiar}

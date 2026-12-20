@@ -46,7 +46,8 @@ en forma de prompt para reconstruirlo. Esto ya no es un prompt: es la regla.
 | `tinta-2` | `#5B6470` | Texto secundario |
 | `tinta-3` | `#8A929C` | Metadatos. Solo texto ≥ 13 px y no esencial (contraste AA) |
 | `linea` | `#EBEEF1` | Bordes y separadores |
-| `linea-fuerte` | `#D5DBE1` | Borde de inputs y botón secundario |
+| `linea-fuerte` | `#D3D9DF` | Separadores y borde del botón secundario |
+| `linea-campo` | `#808B98` | Borde de input, select y textarea (3:1 contra el fondo, WCAG 1.4.11) |
 | `muted` | `#F6F7F9` | Fondo de icono, chip, skeleton, hover de fila |
 | `background` / `card` | `#FFFFFF` | Lienzo y tarjetas |
 
@@ -156,7 +157,7 @@ escribe; si hace falta, es un aviso (§5), no un subtítulo.
 | Primitivo | Regla |
 |---|---|
 | Botón | `default` = color plano `marca-500` (hover `marca-600`), sin degradado, texto blanco, semibold, `h-11`, `rounded-control`, `active:scale-[.97]`. `secondary` = blanco, borde `linea-fuerte`, texto tinta. `destructive` es **tinta**, no rojo. Prop `cargando`. |
-| Input / select / textarea | utilidad `campo` (también en los nativos): `h-10`, `rounded-campo` (textarea `rounded-area`), siempre 40 px (44 táctil), sin alto propio por pantalla, borde `linea-fuerte`, foco = anillo de 2 px **tinta**, placeholder `tinta-3`, etiqueta arriba en `text-sm font-medium`. |
+| Input / select / textarea | utilidad `campo` (también en los nativos): `h-10`, `rounded-campo` (textarea `rounded-area`), siempre 40 px (44 táctil), sin alto propio por pantalla, borde `linea-campo`, foco = anillo de 2 px **tinta**, placeholder `tinta-3`, etiqueta arriba en `text-sm font-medium`. |
 | Tarjeta | `rounded-card`, borde `linea`, `shadow-card`. Con `interactiva`: `hover:shadow-elevada hover:-translate-y-0.5`. |
 | Diálogo | ≥ md: centrado, `rounded-hoja`, cerrar a la **izquierda**, título centrado, pie fijo. < md: hoja inferior con asa, `max-h-[90dvh]`. |
 | Insignia | Píldora `rounded-full text-xs font-medium`: `neutra`, `marca`, `solida`. |

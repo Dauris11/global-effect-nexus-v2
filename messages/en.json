@@ -893,13 +893,6 @@
       "pausado": "Paused",
       "cancelado": "Cancelled"
     },
-    "pasos": {
-      "tarea": "Task",
-      "plan": "Project and deadline",
-      "responsables": "Assignees",
-      "proyecto": "Project",
-      "fechas": "Dates"
-    },
     "activoFormulario": {
       "pasos": {
         "identificacion": "Identification and location",
@@ -1211,11 +1204,7 @@
     "filterAgendaAppointments": "Appointments",
     "filterAgendaEvents": "Events",
     "due": "Due",
-    "scheduled": "Date",
-    "pasos": {
-      "evento": "Event",
-      "cuandoDonde": "When and where"
-    }
+    "scheduled": "Date"
   },
   "staff": {
     "teamFoundation": "Foundation team",
@@ -2488,8 +2477,6 @@
   "academic": {
     "eyebrow": "Academic",
     "search": "Search",
-    "apply": "Apply",
-    "clear": "Clear search",
     "cancel": "Cancel",
     "close": "Close",
     "noTerm": "No term",
@@ -2642,11 +2629,6 @@
       "taskRubric": "Submission instructions and rubric",
       "taskAllowLate": "Allow late submissions (they're flagged as late)",
       "cancel": "Cancel",
-      "pasos": {
-        "tarea": "Assignment",
-        "evaluacion": "Grading",
-        "entrega": "Submission"
-      },
       "reviewOpen": "Review submissions"
     },
     "termKind": {
@@ -2841,10 +2823,6 @@
     "editTerm": {
       "title": "Edit term",
       "subtitle": "Changing the status is what starts a term or closes it."
-    },
-    "pasos": {
-      "materia": "Subject",
-      "docencia": "Teacher and schedule"
     },
     "avisoDocente": {
       "titulo": "You were assigned a class",
@@ -3674,12 +3652,6 @@
     "fieldTandaPlaceholder": "Choose the block",
     "errTanda": "Choose block 1 or 2.",
     "errOverlap": "Another window for this term is already open on those dates.",
-    "pasos": {
-      "materia": "Subject",
-      "clase": "Teacher and schedule",
-      "tanda": "Term and round",
-      "fechas": "Dates and notice"
-    },
     "openWindow": "Open window",
     "noActiveWindow": "No pre-enrollment window is open.",
     "studentCol": "Student",
@@ -4061,12 +4033,7 @@
       }
     },
     "forbidden": "You don't have access to sponsors",
-    "forbiddenHint": "The «patrocinadores.leer» permission is required. Ask coordination for it.",
-    "pasos": {
-      "patrocinador": "Sponsor",
-      "contacto": "Contact",
-      "aporte": "Contribution and notes"
-    }
+    "forbiddenHint": "The «patrocinadores.leer» permission is required. Ask coordination for it."
   },
   "finance": {
     "eyebrow": "Finances",
@@ -4260,12 +4227,6 @@
       "fileInvalid": "That file type is not accepted. Use a PDF, image, presentation or document.",
       "fileTooBig": "The file is over 20 MB. Host it elsewhere and put the link here.",
       "error": "Could not complete. Please try again."
-    },
-    "pasos": {
-      "programa": "Program",
-      "ejecucion": "Facilitator and dates",
-      "material": "Material",
-      "contenido": "Link or file"
     }
   },
   "sitemap": {
@@ -5046,10 +5007,6 @@
         "rechazar": "Rejects it and tells the requester why.",
         "cancelar": "Withdraws the request."
       }
-    },
-    "pasos": {
-      "solicitud": "Request",
-      "detalles": "Details"
     },
     "altaEfecto": {
       "titulo": "On approval",
@@ -9565,11 +9522,7 @@
     "rolesEyebrow": "SUPERADMIN GOVERNANCE",
     "rolesHeading": "Project Assignment by Role",
     "backToProjects": "Back to Projects",
-    "saveError": "Couldn’t save. Try again.",
-    "pasos": {
-      "tarea": "Task",
-      "planificacion": "Planning"
-    }
+    "saveError": "Couldn’t save. Try again."
   },
   "rendicion": {
     "pageTitle": "Expense & Invoice Reimbursement with OCR",
@@ -10367,11 +10320,6 @@
       "title": "No meetings in this view",
       "description": "Use the 'Schedule Meeting' button to convene the first session."
     },
-    "pasos": {
-      "reunion": "Meeting",
-      "cuandoDonde": "When and where",
-      "participantes": "Participants"
-    },
     "feedback": {
       "scheduled": "Meeting scheduled.",
       "scheduledWithFolio": "Meeting #{folio} scheduled.",
@@ -10560,12 +10508,6 @@
       "members": "Members",
       "save": "Save team",
       "saved": "Team saved"
-    },
-    "pasos": {
-      "tarea": "Task",
-      "fechas": "Dates and effort",
-      "responsables": "Assignees",
-      "plan": "Project and deadline"
     }
   },
   "transport": {
@@ -10854,7 +10796,9 @@
       "count": "{count, plural, =0 {No modules} =1 {1 module} other {# modules}}",
       "empty": "With these permissions they see no modules."
     },
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "adminLimits": "You can only grant permissions you hold yourself. Your own role and owner or developer accounts are changed by the owner.",
+    "personLocked": "Only the owner can change this person's permissions."
   },
   "lineaTiempo": {
     "scale": "Scale",

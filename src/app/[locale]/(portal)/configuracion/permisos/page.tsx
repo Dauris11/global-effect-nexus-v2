@@ -7,7 +7,8 @@ import { PermisosPorPersona } from "@/components/permisos/permisos-por-persona";
 import { PermisosPorRol } from "@/components/permisos/permisos-por-rol";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { requerirRol } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
+import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
 import {
   listarPermisosPorRol,
   listarPersonasConPermisos,
@@ -25,7 +26,8 @@ export async function generateMetadata({
 }
 
 /**
- * Permisos, solo del owner. Dos vistas de lo mismo: lo que trae cada rol
+ * Permisos: owner, developer y quien tenga `usuarios.administrar` (el admin, desde el 20 dic 2026, la misma
+ * puerta que el menú). Lo que un admin no puede guardar lo deciden `permisos-edicion.ts` y las acciones. Dos vistas de lo mismo: lo que trae cada rol
  * y los cambios personales sobre ese rol (la función fuera de lo nativo, como
  * el profesor de Habitudes que además da una clase de 360).
  */
@@ -35,13 +37,18 @@ export default async function PaginaPermisos({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  await requerirRol(["owner"]);
+  const usuario = await requerirPermiso("usuarios.administrar");
+  // El tope de IA por persona lo guarda `requerirGestorCuotasIA`: a quien no pase esa puerta no se le
+  // muestra (ni se le consulta) una tarjeta cuyo «Guardar» rebotaría.
+  const gestionaCuotasIA =
+    esRolTotal(usuario.rol) || usuarioTienePermiso(usuario, "tecnico.ia") || usuarioTienePermiso(usuario, "ia.administrar");
+  const autor = { id: usuario.id, rol: usuario.rol, excepciones: usuario.excepciones, permisosRol: usuario.permisosRol };
 
   const [t, roles, personas, limitesIA, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "permisosAdmin" }),
     listarPermisosPorRol(),
     listarPersonasConPermisos(),
-    consumoYLimitesPorUsuario(),
+    gestionaCuotasIA ? consumoYLimitesPorUsuario() : Promise.resolve([]),
     // Los componentes de abajo son cliente: sin su espacio no tendrían textos.
     mensajesCliente(["permisosAdmin"]),
   ]);
@@ -49,6 +56,7 @@ export default async function PaginaPermisos({
   return (
     <div className="animate-entrada space-y-6">
       <PageHeader title={t("title")} />
+      {!esRolTotal(usuario.rol) && <p className="texto-meta">{t("adminLimits")}</p>}
 
       <Tabs defaultValue="rol" className="space-y-8">
         <TabsList className="grid w-full grid-cols-2 sm:w-72">
@@ -58,10 +66,10 @@ export default async function PaginaPermisos({
 
         <NextIntlClientProvider messages={mensajes}>
           <TabsContent value="rol">
-            <PermisosPorRol roles={roles} />
+            <PermisosPorRol roles={roles} autor={autor} />
           </TabsContent>
           <TabsContent value="persona">
-            <PermisosPorPersona personas={personas} roles={roles} limitesIA={limitesIA} />
+            <PermisosPorPersona personas={personas} roles={roles} limitesIA={limitesIA} autor={autor} />
           </TabsContent>
         </NextIntlClientProvider>
       </Tabs>
