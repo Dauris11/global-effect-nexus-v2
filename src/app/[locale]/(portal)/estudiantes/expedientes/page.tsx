@@ -117,17 +117,13 @@ export default async function PaginaExpedientes({
   // El alta es la ÚNICA acción primaria de la página; se arma una vez y también sirve en el vacío.
   const nuevo = puedeEscribir ? <NuevoExpediente universidades={arbol?.universidades ?? []} abrirInicial={crudo.accion === "nuevo"} /> : null;
 
-  // Los chips reemplazan a las tarjetas de cifras: el conteo vive dentro del filtro.
-  const chips = [
-    ...ESTADOS_ESTUDIANTE.filter((e) => (conteos[e] ?? 0) > 0 || consulta.estado === e).map((e) => ({
-      param: "estado",
-      value: e,
-      label: t(`status.${e}`),
-      count: conteos[e] ?? 0,
-    })),
-    { param: "situacion", value: "en_riesgo", status: "prueba_academica", label: t("filters.situations.en_riesgo"), count: enRiesgo },
-  ];
-  const totalExpedientes = Object.values(conteos).reduce((n, c) => n + c, 0);
+  // El estado es un desplegable junto al buscador, con TODOS los estados y su conteo (reunión del
+  // 20 dic 2026): los chips solo enseñaban los estados con alguien dentro, y «postulado» o
+  // «reclutado» desaparecían justo cuando se los buscaba.
+  const opcionesEstado = ESTADOS_ESTUDIANTE.map((e) => ({
+    value: e,
+    label: t("filters.optionWithCount", { label: t(`status.${e}`), count: conteos[e] ?? 0 }),
+  }));
 
   // Arriba para cambiar de página al llegar y abajo para no tener que volver a subir tras recorrer
   // las 20 fichas (15 dic 2026).
@@ -187,11 +183,10 @@ export default async function PaginaExpedientes({
 
       <Suspense fallback={null}>
         <FilterBar
-          chips={chips}
-          totalChips={totalExpedientes}
           mostrarActivos
           placeholder={t("filters.searchPlaceholder")}
           selectores={[
+            { param: "estado", label: t("filters.status"), todos: t("filters.allStatuses"), enLinea: true, opciones: opcionesEstado },
             {
               param: "universidad",
               label: t("filters.university"),
@@ -203,7 +198,10 @@ export default async function PaginaExpedientes({
               param: "situacion",
               label: t("filters.situation"),
               todos: t("filters.anySituation"),
-              opciones: SITUACIONES_EXPEDIENTE.filter((x) => x !== "en_riesgo").map((x) => ({ value: x, label: t(`filters.situations.${x}`) })),
+              opciones: SITUACIONES_EXPEDIENTE.map((x) => ({
+                value: x,
+                label: x === "en_riesgo" ? t("filters.optionWithCount", { label: t(`filters.situations.${x}`), count: enRiesgo }) : t(`filters.situations.${x}`),
+              })),
             },
             { param: "orden", label: t("filters.order"), todos: t(`filters.orders.nombre`), opciones: ORDENES_EXPEDIENTE.filter((o) => o !== "nombre").map((o) => ({ value: o, label: t(`filters.orders.${o}`) })) },
           ]}
@@ -240,7 +238,7 @@ export default async function PaginaExpedientes({
           {consulta.vista === "tarjetas" ? (
             <TarjetasExpedientes resaltarId={resaltarId} filas={filas} idioma={idioma} puedeEscribir={puedeEscribir} umbral={umbral} minimoSecundaria={minimoSecundaria} />
           ) : (
-            <ListaExpedientes resaltarId={resaltarId} filas={filas} idioma={idioma} puedeEscribir={puedeEscribir} umbral={umbral} minimoSecundaria={minimoSecundaria} />
+            <ListaExpedientes consulta={consulta} resaltarId={resaltarId} filas={filas} idioma={idioma} puedeEscribir={puedeEscribir} umbral={umbral} minimoSecundaria={minimoSecundaria} />
           )}
 
           {paginacion && <div className="flex justify-end">{paginacion}</div>}

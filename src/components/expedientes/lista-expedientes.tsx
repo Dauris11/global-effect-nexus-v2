@@ -1,5 +1,5 @@
 import { LogoUniversidad } from "@/components/universidades/logo-universidad";
-import { Eye, PencilLine, TriangleAlert, UserCheck, UserX } from "@/components/ui/icon";
+import { ArrowDown, ArrowUp, ArrowUpDown, Eye, PencilLine, TriangleAlert, UserCheck, UserX } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { FotoEstudiante } from "@/components/expedientes/foto-estudiante";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { llevaCuenta } from "@/lib/expedientes";
+import { enlaceExpedientes, type ConsultaExpedientes, type OrdenExpediente } from "@/lib/filtros-expedientes";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { cn } from "@/lib/utils";
 import type { FilaExpediente } from "@/server/expedientes/consultas";
@@ -23,6 +24,7 @@ import { Paginado } from "@/components/app/paginado";
  * es lo que dice de quién es cada fila sin leer el nombre.
  */
 export async function ListaExpedientes({
+  consulta,
   filas,
   idioma,
   puedeEscribir,
@@ -30,6 +32,8 @@ export async function ListaExpedientes({
   minimoSecundaria,
   resaltarId,
 }: {
+  /** Filtros y orden actuales: los encabezados ordenan sin perder lo filtrado. */
+  consulta: ConsultaExpedientes;
   filas: FilaExpediente[];
   idioma: Locale;
   puedeEscribir: boolean;
@@ -48,10 +52,10 @@ export async function ListaExpedientes({
       <table className="hidden w-full text-sm md:table">
         <thead className="border-b border-linea text-left texto-meta">
           <tr>
-            <th className="px-4 py-3 font-medium">{t("column.student")}</th>
-            <th className="px-4 py-3 font-medium">{t("column.status")}</th>
-            <th className="px-4 py-3 font-medium">{t("field.university")}</th>
-            <th className="px-4 py-3 text-right font-medium">{t("column.gpa")}</th>
+            <EncabezadoOrdenable consulta={consulta} etiqueta={t("column.student")} ordenes={["nombre", "nombre_desc"]} ayuda={t("lista.ordenar", { columna: t("column.student") })} />
+            <EncabezadoOrdenable consulta={consulta} etiqueta={t("column.status")} ordenes={["estado"]} ayuda={t("lista.ordenar", { columna: t("column.status") })} />
+            <EncabezadoOrdenable consulta={consulta} etiqueta={t("field.university")} ordenes={["universidad"]} ayuda={t("lista.ordenar", { columna: t("field.university") })} />
+            <EncabezadoOrdenable consulta={consulta} etiqueta={t("column.gpa")} ordenes={["indice_alto", "indice_bajo"]} ayuda={t("lista.ordenar", { columna: t("column.gpa") })} derecha />
             <th className="px-4 py-3 font-medium">{t("lista.cuenta")}</th>
             <th className="px-4 py-3">
               <span className="sr-only">{t("lista.acciones")}</span>
@@ -197,5 +201,52 @@ function Secundaria({ valor, minimo, etiqueta }: { valor: number | null; minimo:
       {bajo && <TriangleAlert aria-hidden className="size-4" />}
       {etiqueta} {valor.toFixed(2)}
     </span>
+  );
+}
+
+/*
+ * Encabezado que ordena al pulsarlo (la flecha doble que se pidió el 20 dic 2026, como en el
+ * explorador de archivos). `ordenes` es el ciclo de esa columna: el primero al pulsarla y, si ya
+ * está puesto, el segundo (de mayor a menor y al revés). Es un enlace y no un botón: el orden vive
+ * en la URL como los filtros, y la página se sigue pintando en el servidor.
+ */
+function EncabezadoOrdenable({
+  consulta,
+  etiqueta,
+  ordenes,
+  ayuda,
+  derecha = false,
+}: {
+  consulta: ConsultaExpedientes;
+  etiqueta: string;
+  ordenes: readonly [OrdenExpediente, OrdenExpediente?];
+  ayuda: string;
+  derecha?: boolean;
+}) {
+  const [primero, segundo] = ordenes;
+  const indice = ordenes.indexOf(consulta.orden);
+  const activo = indice >= 0;
+  const siguiente = activo && segundo && indice === 0 ? segundo : primero;
+  // «Nombre» e «Índice más bajo» son ascendentes; el resto de columnas de un solo sentido también.
+  const descendente = consulta.orden === "nombre_desc" || consulta.orden === "indice_alto";
+  const Flecha = !activo ? ArrowUpDown : descendente ? ArrowDown : ArrowUp;
+
+  return (
+    <th
+      className={cn("px-4 py-3 font-medium", derecha && "text-right")}
+      aria-sort={activo ? (descendente ? "descending" : "ascending") : "none"}
+    >
+      <Link
+        href={enlaceExpedientes(consulta, { orden: siguiente })}
+        title={ayuda}
+        className={cn(
+          "-mx-1.5 inline-flex items-center gap-1 rounded-control px-1.5 py-1 transition-colors hover:bg-muted hover:text-tinta",
+          activo && "text-marca-700",
+        )}
+      >
+        {etiqueta}
+        <Flecha className={cn("size-4", !activo && "opacity-50")} aria-hidden />
+      </Link>
+    </th>
   );
 }

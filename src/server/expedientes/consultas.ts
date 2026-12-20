@@ -85,11 +85,15 @@ const DESDE_EXPEDIENTES = `
 const DONDE_EXPEDIENTES = `
       -- Los externos de 360 (0184) no son becados ni tienen expediente: se ven en Configuración › Usuarios.
       WHERE e.tipo = 'becado'
-        AND ($1::text IS NULL OR e.nombre ILIKE '%' || $1 || '%'
-                              OR e.cedula ILIKE '%' || $1 || '%'
-                              OR coalesce((SELECT ca.nombre FROM carrera ca WHERE ca.id = e.carrera_id), e.programa) ILIKE '%' || $1 || '%'
-                              OR e.universidad ILIKE '%' || $1 || '%'
-                              OR uc.siglas ILIKE '%' || $1 || '%')
+        -- Búsqueda precisa (reunión del 20 dic 2026): el nombre por el comienzo de cada palabra
+        -- (coincide_nombre, migración 0205), la cédula y la matrícula por su comienzo, y la
+        -- universidad solo por sus siglas exactas. Ya no se busca dentro de la carrera: «as»
+        -- traía a todo el que estudiara Sistemas. Universidad y estado tienen su propio filtro.
+        AND ($1::text IS NULL OR coincide_nombre(e.nombre, $1)
+                              OR (regexp_replace($1, '\\D', '', 'g') <> ''
+                                  AND starts_with(regexp_replace(coalesce(e.cedula, ''), '\\D', '', 'g'), regexp_replace($1, '\\D', '', 'g')))
+                              OR starts_with(lower(coalesce(e.matricula, '')), lower(btrim($1)))
+                              OR lower(uc.siglas) = lower(btrim($1)))
         AND ($2::text IS NULL OR e.estado::text = $2)
         AND ($3::text IS NULL OR coalesce(uc.siglas, e.universidad) = $3)
         AND ($4::text IS NULL
@@ -116,6 +120,10 @@ function parametrosFiltro(filtros: FiltrosExpedientes, umbral: number) {
  */
 const ORDEN_SQL: Record<OrdenExpediente, string> = {
   nombre: "e.nombre",
+  nombre_desc: "e.nombre DESC",
+  // El enum va en el orden del recorrido (reclutado → postulado → academia → activo…), no alfabético.
+  estado: "e.estado, e.nombre",
+  universidad: "coalesce(uc.siglas, e.universidad) NULLS LAST, e.nombre",
   indice_alto: "indice_efectivo(e.id) DESC NULLS LAST, e.nombre",
   indice_bajo: "indice_efectivo(e.id) ASC NULLS LAST, e.nombre",
   ingreso_reciente: "e.fecha_ingreso DESC NULLS LAST, e.nombre",

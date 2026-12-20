@@ -292,9 +292,13 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 Notas completas en [`reunion-2026-12-20-filtros-estados-flujo.md`](reunion-2026-12-20-filtros-estados-flujo.md).
 Son los cambios «a nivel de reclutador» que se anunciaron. Ninguno está hecho todavía.
 
-- [ ] **Buscador por nombre:** que busque coincidencias al inicio del nombre, no letras sueltas en cualquier posición
-      (p. ej. «Ashley» devuelve a Fernando o a Luis Miguel).
-- [ ] **Filtro por estado** visible en el filtro principal (desplegable) y orden por columna en la tabla (flecha doble).
+- [x] **Buscador por nombre (Expedientes):** cada palabra escrita debe ser el comienzo de una palabra del nombre, en
+      cualquier orden y sin tildes (`coincide_nombre`, migración 0205); cédula y matrícula por su comienzo; universidad
+      solo por siglas exactas; ya no busca dentro de la carrera. Con los datos reales, «as» pasó de 6 resultados a 1.
+      Falta llevar `coincide_nombre` a los otros buscadores de personas (académico, patrocinadores) si se pide.
+- [x] **Filtro por estado:** desplegable junto al buscador con los 8 estados y su conteo (antes eran chips que ocultaban
+      los estados vacíos); «En prueba académica» pasó al selector de situación. Encabezados de la tabla que ordenan
+      con un clic (flecha doble): estudiante A–Z/Z–A, estado (en el orden del recorrido), universidad e índice.
 - [ ] **Estado «Entrevistado»** antes de «Reclutado»: todo entrevistado queda registrado, también los descalificados.
 - [ ] **Descalificación con motivo:** ventana que pide el motivo (índice académico o condición de vida) y notas; sale en
       el informe que se le entrega al estudiante.

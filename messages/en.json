@@ -1894,7 +1894,10 @@
         "nombre": "Name",
         "indice_alto": "Highest GPA",
         "indice_bajo": "Lowest GPA",
-        "ingreso_reciente": "Most recent entry"
+        "ingreso_reciente": "Most recent entry",
+        "nombre_desc": "Name (Z–A)",
+        "estado": "Status",
+        "universidad": "University"
       },
       "quick": "Quick attention",
       "optionWithCount": "{label} ({count})"
@@ -2183,7 +2186,8 @@
       "highSchool": "High school",
       "conCuenta": "Linked",
       "sinCuenta": "No account",
-      "acciones": "Actions"
+      "acciones": "Actions",
+      "ordenar": "Sort by {columna}"
     },
     "v2": {
       "group": "Group {n}",

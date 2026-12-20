@@ -1894,7 +1894,10 @@
         "nombre": "Nombre",
         "indice_alto": "Índice más alto",
         "indice_bajo": "Índice más bajo",
-        "ingreso_reciente": "Ingreso más reciente"
+        "ingreso_reciente": "Ingreso más reciente",
+        "nombre_desc": "Nombre (Z–A)",
+        "estado": "Estado",
+        "universidad": "Universidad"
       },
       "quick": "Atención rápida",
       "optionWithCount": "{label} ({count})"
@@ -2183,7 +2186,8 @@
       "highSchool": "Secundaria",
       "conCuenta": "Vinculada",
       "sinCuenta": "Sin cuenta",
-      "acciones": "Acciones"
+      "acciones": "Acciones",
+      "ordenar": "Ordenar por {columna}"
     },
     "v2": {
       "group": "Grupo {n}",

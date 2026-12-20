@@ -17,6 +17,9 @@ export type SituacionExpediente = (typeof SITUACIONES_EXPEDIENTE)[number];
 
 export const ORDENES_EXPEDIENTE = [
   "nombre",
+  "nombre_desc",
+  "estado",
+  "universidad",
   "indice_alto",
   "indice_bajo",
   "ingreso_reciente",
