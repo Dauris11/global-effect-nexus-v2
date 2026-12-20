@@ -70,6 +70,7 @@ export function CampoArchivo({
   deshabilitado = false,
   capture,
   reducirImagenes = false,
+  abrirAlMontar = false,
   onCambio,
   onSubiendoCambio,
   className,
@@ -94,7 +95,9 @@ export function CampoArchivo({
    * con el celular desde zonas con datos móviles caros: una foto cruda pesa 4–8 MB. El tope de tamaño se
    * aplica entonces a la foto ya reducida.
    */
-  reducirImagenes?: boolean;
+  reducirImagenes?: boolean | { lado?: number; calidad?: number };
+  /** Abre el selector de archivos al aparecer el campo (p. ej. tras pulsar el clip del chat): un clic menos. */
+  abrirAlMontar?: boolean;
   /** Las referencias ya subidas, para quien arma su propio FormData (`codificarReferencia`). */
   onCambio?: (referencias: ReferenciaSubida[]) => void;
   onSubiendoCambio?: (subiendo: boolean) => void;
@@ -131,7 +134,7 @@ export function CampoArchivo({
     async (item: Item) => {
       actualizar(item.id, { estado: "subiendo", progreso: 0, motivo: undefined });
       if (reducirImagenes && ES_IMAGEN.has(extensionDe(item.archivo.name))) {
-        const reducida = await reducirFoto(item.archivo);
+        const reducida = await reducirFoto(item.archivo, typeof reducirImagenes === "object" ? reducirImagenes : undefined);
         if (reducida.size > tope * 1024 * 1024) {
           actualizar(item.id, { estado: "rechazado", motivo: "grande" });
           return;
@@ -241,6 +244,13 @@ export function CampoArchivo({
       mapa.forEach((x) => x.abort());
       lista.current.forEach((i) => i.vista && URL.revokeObjectURL(i.vista));
     };
+  }, []);
+
+  // El navegador permite abrir el selector justo después del gesto que montó el campo (activación transitoria).
+  useEffect(() => {
+    if (abrirAlMontar) entrada.current?.click();
+    // Solo al montar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

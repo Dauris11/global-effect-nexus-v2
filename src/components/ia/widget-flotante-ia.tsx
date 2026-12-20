@@ -19,6 +19,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 import {
   estadoEnVivo,
@@ -36,6 +37,7 @@ import type { TarjetaAccion } from "@/components/ia/tarjeta-accion";
 import { AiOrb, type EstadoOrbe } from "@/components/ui/ai-orb";
 import { useRouter } from "@/i18n/navigation";
 import { leerFlujo } from "@/lib/ia-eventos";
+import { codificarReferencia, type ReferenciaSubida } from "@/lib/subidas";
 import type { Permiso, Rol } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 import {
@@ -50,6 +52,7 @@ import {
   type ResumenConversacion,
 } from "@/server/ia/asistente-global";
 import { miConsumoIA } from "@/server/ia/aprobaciones";
+import { descartarSubida } from "@/server/subidas/acciones";
 import { Button } from "@/components/ui/button";
 
 /** Estado del orbe → clave de `widgetIA.orbe` (next-intl no admite guiones raros en claves). */
@@ -144,8 +147,21 @@ export function WidgetFlotanteIA({
   const [enviando, setEnviando] = useState(false);
   const [textoEntrada, setTextoEntrada] = useState("");
   // PDF o foto para que Elly lo lea (solo el equipo; el servidor lo vuelve a comprobar).
-  const [adjunto, setAdjunto] = useState<File | null>(null);
-  const entradaAdjunto = useRef<HTMLInputElement>(null);
+  // Sube directo a Storage al elegirlo (`CampoArchivo`, con progreso) y el turno manda solo la referencia:
+  // un PDF de 5 MB ya no roza el tope del cuerpo de la petición. El clip muestra u oculta el campo.
+  const [adjunto, setAdjunto] = useState<ReferenciaSubida | null>(null);
+  const [mostrarAdjunto, setMostrarAdjunto] = useState(false);
+  const [subiendoAdjunto, setSubiendoAdjunto] = useState(false);
+  const [vueltaAdjunto, setVueltaAdjunto] = useState(0);
+  const alCambiarAdjunto = useCallback((refs: ReferenciaSubida[]) => setAdjunto(refs[0] ?? null), []);
+  // Desmontar el campo a media subida la aborta sin avisar `onSubiendoCambio(false)`: cerrar lo deja todo a
+  // cero a mano, o el envío quedaría bloqueado (o mandaría un adjunto que ya no se ve).
+  const cerrarAdjunto = useCallback(() => {
+    setMostrarAdjunto(false);
+    setAdjunto(null);
+    setSubiendoAdjunto(false);
+    setVueltaAdjunto((n) => n + 1);
+  }, []);
   const [errorAlerta, setErrorAlerta] = useState<string | null>(null);
 
   // Voz: dictar (voz → texto, del navegador) y hablar (texto → voz, la de Elly o la del navegador).
@@ -254,7 +270,8 @@ export function WidgetFlotanteIA({
     if (e) e.preventDefault();
 
     const contenidoAEnviar = (textoManual ?? textoEntrada).trim();
-    if ((!contenidoAEnviar && !adjunto) || enviando) return;
+    // Enter llama aquí sin pasar por la validez nativa del formulario: la espera de la subida se mira a mano.
+    if ((!contenidoAEnviar && !adjunto) || enviando || subiendoAdjunto) return;
 
     const archivoAEnviar = adjunto;
 
@@ -263,14 +280,13 @@ export function WidgetFlotanteIA({
 
     setErrorAlerta(null);
     setTextoEntrada("");
-    setAdjunto(null);
-    if (entradaAdjunto.current) entradaAdjunto.current.value = "";
+    cerrarAdjunto();
 
     // Agregar mensaje optimista del usuario
     const mensajeOptimista: MensajeWidget = {
       id: crypto.randomUUID(),
       rol: "user",
-      contenido: archivoAEnviar ? `${contenidoAEnviar}\n(${archivoAEnviar.name})`.trim() : contenidoAEnviar,
+      contenido: archivoAEnviar ? `${contenidoAEnviar}\n(${archivoAEnviar.nombre})`.trim() : contenidoAEnviar,
       hora: new Date().toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
@@ -317,7 +333,7 @@ export function WidgetFlotanteIA({
 
       if (archivoAEnviar) {
         cuerpo.set("contenido", contenidoAEnviar);
-        cuerpo.set("adjunto", archivoAEnviar);
+        cuerpo.set("adjunto", codificarReferencia(archivoAEnviar));
         cuerpo.set("ruta", window.location.pathname);
         cuerpo.set("modo", modoEnvio);
         if (conversacionActiva) cuerpo.set("conversacionId", conversacionActiva);
@@ -990,11 +1006,33 @@ export function WidgetFlotanteIA({
             </AnimatePresence>
 
             <form onSubmit={(e) => void handleEnviar(e)} className="border-linea bg-background border-t p-3">
-              {adjunto && (
-                <div className="bg-muted text-tinta mb-2 flex items-center gap-2 rounded-control px-3 py-2 text-sm">
-                  <Paperclip className="size-4 shrink-0" />
-                  <span className="min-w-0 flex-1 truncate">{adjunto.name}</span>
-                  <Button variant="ghost" size="icon-sm" type="button" onClick={() => { setAdjunto(null); if (entradaAdjunto.current) entradaAdjunto.current.value = ""; }} aria-label={t("quitarAdjunto")} title={t("quitarAdjunto")}>
+              {mostrarAdjunto && !esEstudiante && (
+                <div className="relative mb-2">
+                  <CampoArchivo
+                    key={vueltaAdjunto}
+                    name="adjunto"
+                    tipo="documento"
+                    // Lo que acepta `guardarAdjunto`: `TIPOS_DOCUMENTO_OCR` y `MAXIMO_DOCUMENTO_OCR` (5 MB).
+                    extensiones={["pdf", "jpg", "jpeg", "png", "webp"]}
+                    maxMb={5}
+                    reducirImagenes
+                    abrirAlMontar
+                    onCambio={alCambiarAdjunto}
+                    onSubiendoCambio={setSubiendoAdjunto}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    type="button"
+                    className="absolute top-1 right-1"
+                    onClick={() => {
+                      // Lo ya subido se borra ahora del bucket temporal, sin esperar al cron.
+                      if (adjunto) void descartarSubida(adjunto.ruta).catch(() => undefined);
+                      cerrarAdjunto();
+                    }}
+                    aria-label={t("quitarAdjunto")}
+                    title={t("quitarAdjunto")}
+                  >
                     <X className="size-4" />
                   </Button>
                 </div>
@@ -1035,12 +1073,11 @@ export function WidgetFlotanteIA({
 
                     {!esEstudiante && (
                       <>
-                        <input ref={entradaAdjunto} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => setAdjunto(e.target.files?.[0] ?? null)} />
                         <Button
                           variant="ghost"
                           size="icon"
                           type="button"
-                          onClick={() => entradaAdjunto.current?.click()}
+                          onClick={() => setMostrarAdjunto(true)}
                           aria-label={t("adjuntar")}
                           title={t("adjuntar")}
                           className="text-tinta-3 hover:text-tinta rounded-full [@media(pointer:coarse)]:size-11"
@@ -1053,7 +1090,7 @@ export function WidgetFlotanteIA({
 
                   <motion.button
                     type="submit"
-                    disabled={enviando || (!textoEntrada.trim() && !adjunto)}
+                    disabled={enviando || subiendoAdjunto || (!textoEntrada.trim() && !adjunto)}
                     aria-label={t("enviar")}
                     title={t("enviar")}
                     whileTap={reducido ? undefined : { scale: 0.92 }}

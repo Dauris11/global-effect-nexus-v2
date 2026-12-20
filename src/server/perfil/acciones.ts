@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import sharp from "sharp";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
 import { subirAvatar } from "@/lib/supabase/almacen";
+import { leerArchivo } from "@/server/subidas/leer";
 
 /**
  * El perfil propio. Cualquier rol, y solo el suyo.
@@ -35,6 +37,11 @@ export type EstadoPerfil = {
 /** Lo mismo que impone el bucket: solo imágenes y 2 MB. */
 const TIPOS_FOTO = ["image/jpeg", "image/png", "image/webp"];
 const MAXIMO_FOTO = 2 * 1024 * 1024;
+/**
+ * Lado del avatar guardado. La foto sale en la barra lateral y en cada lista de TODAS las pantallas: a 360 px
+ * pesa 30–50 KB, mientras que la que llega del navegador (reducida a 1600 px para subirla) ronda los 300 KB.
+ */
+const LADO_AVATAR = 360;
 const MAXIMO_DESCRIPCION = 280;
 
 export async function guardarPerfil(
@@ -46,8 +53,6 @@ export async function guardarPerfil(
   const nombre = String(datos.get("nombre") ?? "").trim().slice(0, 120);
   const descripcion = String(datos.get("descripcion") ?? "").trim();
   const idioma = String(datos.get("idioma") ?? "");
-  const foto = datos.get("foto");
-  const fotoDataUrl = String(datos.get("foto_data_url") ?? "").trim();
 
   if (!nombre) return { estado: "nombre_vacio" };
   if (descripcion.length > MAXIMO_DESCRIPCION) {
@@ -56,51 +61,41 @@ export async function guardarPerfil(
 
   let rutaFoto: string | null = null;
 
-  // 1. Si el cliente envió la versión normalizada en base64 (<= 360x360 JPEG),
-  // la convertimos a File para subirla al bucket público `avatares` y, si el
-  // bucket fallara, la conservamos como respaldo directo en base de datos.
-  if (
-    fotoDataUrl.startsWith("data:image/") &&
-    fotoDataUrl.includes(";base64,") &&
-    fotoDataUrl.length < 750_000
-  ) {
-    const [cabecera, cuerpoBase64] = fotoDataUrl.split(";base64,");
-    const mime = cabecera.replace("data:", "");
-    if (TIPOS_FOTO.includes(mime) && cuerpoBase64) {
-      const bytes = Buffer.from(cuerpoBase64, "base64");
-      const extension =
-        mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
-      const archivoNormalizado = new File(
-        [bytes],
-        `${usuario.id}.${extension}`,
-        { type: mime },
-      );
-      const subida = await subirAvatar(
-        `${usuario.id}.${extension}`,
-        archivoNormalizado,
-      );
-      rutaFoto = subida.ok
-        ? `${subida.ruta}?v=${Date.now()}`
-        : fotoDataUrl;
-    }
-  }
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivo` acepta los dos.
+  const leida = await leerArchivo(datos, "foto", usuario.id);
 
-  // 2. Si no vino `foto_data_url` pero sí un `File` directo en el campo `foto`
-  if (!rutaFoto && foto instanceof File && foto.size > 0) {
+  if (leida.invalido && !leida.archivo) return { estado: "error" };
+
+  const foto = leida.archivo;
+
+  if (foto) {
     if (!TIPOS_FOTO.includes(foto.type)) return { estado: "foto_invalida" };
     if (foto.size > MAXIMO_FOTO) return { estado: "foto_grande" };
 
-    const extension =
-      foto.type === "image/png"
-        ? "png"
-        : foto.type === "image/webp"
-          ? "webp"
-          : "jpg";
-    const subida = await subirAvatar(`${usuario.id}.${extension}`, foto);
+    // El recorte a 360 px se hace aquí y no en el navegador: el campo de subida directa manda la foto tal
+    // cual la eligió (reducida a 1600 px). `rotate()` aplica la orientación EXIF, que el JPEG nuevo ya no lleva.
+    let normalizada: Buffer;
 
-    if (!subida.ok) return { estado: "error" };
+    try {
+      normalizada = await sharp(Buffer.from(await foto.arrayBuffer()))
+        .rotate()
+        .resize(LADO_AVATAR, LADO_AVATAR, { fit: "inside", withoutEnlargement: true })
+        .jpeg({ quality: 86 })
+        .toBuffer();
+    } catch {
+      return { estado: "foto_invalida" };
+    }
 
-    rutaFoto = `${subida.ruta}?v=${Date.now()}`;
+    const subida = await subirAvatar(
+      `${usuario.id}.jpg`,
+      new File([new Uint8Array(normalizada)], `${usuario.id}.jpg`, { type: "image/jpeg" }),
+    );
+
+    // Si el bucket falla, la foto pequeña queda como respaldo en la base (data URL de unos 50 KB): mejor eso
+    // que perder la foto que la persona acaba de elegir.
+    rutaFoto = subida.ok
+      ? `${subida.ruta}?v=${Date.now()}`
+      : `data:image/jpeg;base64,${normalizada.toString("base64")}`;
   }
 
   try {
@@ -129,6 +124,7 @@ export async function guardarPerfil(
     return { estado: "error" };
   }
 
+  await leida.soltar();
   await registrar({
     usuarioId: usuario.id,
     accion: "perfil.editado",

@@ -10,16 +10,20 @@
 export const LIMITE_BYTES_ENVIO = 11 * 1024 * 1024;
 const LADO_MAXIMO = 1600;
 
-export async function reducirFoto(archivo: File): Promise<File> {
+/** `lado` y `calidad` se suben donde hay que leer texto impreso (OCR del récord del liceo: 2000 px y 0,85). */
+export async function reducirFoto(
+  archivo: File,
+  { lado = LADO_MAXIMO, calidad = 0.8 }: { lado?: number; calidad?: number } = {},
+): Promise<File> {
   try {
     const mapa = await createImageBitmap(archivo);
-    const escala = Math.min(1, LADO_MAXIMO / Math.max(mapa.width, mapa.height));
+    const escala = Math.min(1, lado / Math.max(mapa.width, mapa.height));
     const lienzo = document.createElement("canvas");
 
     lienzo.width = Math.round(mapa.width * escala);
     lienzo.height = Math.round(mapa.height * escala);
     lienzo.getContext("2d")?.drawImage(mapa, 0, 0, lienzo.width, lienzo.height);
-    const blob = await new Promise<Blob | null>((ok) => lienzo.toBlob(ok, "image/jpeg", 0.8));
+    const blob = await new Promise<Blob | null>((ok) => lienzo.toBlob(ok, "image/jpeg", calidad));
 
     return blob && blob.size < archivo.size
       ? new File([blob], archivo.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" })

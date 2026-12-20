@@ -111,10 +111,11 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   academia, foto y lector en papel del expediente, logo de universidad, archivos académicos, importación de
   calificaciones, cotización (compra, solicitud dinámica, reemplazo), rendición y su OCR, visita a liceo, clases de
   hoy, recursos de Habitudes y evidencia de servicio. Sin probar en navegador.
-- [ ] Subidas que siguen con el input de antes: récord del liceo (reduce la foto para el OCR de 5 MB; ya puede
-  usar `reducirImagenes`), foto de perfil (recorte a data URL), adjuntos del chat de Elly AI (van por
-  `/api/ia/chat`), las dos de Contabilidad (`acciones-factura`, `formularios-banco`: su equipo) y, a propósito, el CSV
-  del pensum y el escáner QR (se leen en el navegador, no suben nada). `SidePanelForm` no tiene forma de
+- [x] Récord del liceo (reducción a 2000 px para el OCR, lee solo al terminar de subir), foto de perfil (se reduce
+  en el servidor con sharp a 360 px; los avatares quedan siempre en `.jpg`) y adjuntos del chat de Elly AI
+  (`abrirAlMontar`: el clip abre el selector directo) también en `CampoArchivo` (20 dic 2026).
+- [ ] Siguen con el input de antes: las dos de Contabilidad (`acciones-factura`, `formularios-banco`: su equipo) y, a
+  propósito, el CSV del pensum y el escáner QR (se leen en el navegador, no suben nada). `SidePanelForm` no tiene forma de
   desactivar solo su botón de guardar: mientras sube, lo frena la validez nativa del formulario.
 - [x] **Velocidad, primera tanda (20 dic 2026, medida con el build):** el login baja de 272 a 69 KB de HTML y la
   portada de 511 a 309 KB (el layout raíz manda solo los textos de las rutas públicas; el juego completo lo pone
@@ -122,11 +123,12 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   solo al pulsar «Google»; el motor de prioridades y las solicitudes por atender se calculan una vez por
   petición (antes layout y página repetían); pool de la base de 2 a 6 conexiones y 20 s de inactividad;
   presencia y auditoría del login después de responder; la barra inferior móvil ya no precarga pestañas enteras.
-- [ ] Velocidad, lo que queda (por impacto): pintar el armazón antes que insignias y campana (`Suspense` + `use()`
-  en el layout del portal); `AiOrb` arrastra `motion` (50 KB gz) a todas las páginas desde la barra inferior;
+- [x] El armazón se pinta sin esperar insignias ni campana (`components/layout/diferido.tsx`, 20 dic 2026); fuentes
+  pesadas de la portada fuera de `public` (`/media-fuente/`, ignorada).
+- [ ] Velocidad, lo que queda (por impacto): `AiOrb` arrastra `motion` (50 KB gz) a todas las páginas desde la barra inferior;
   `getClaims()` en vez de `getUser()` en proxy y `auth.ts` (ahorra un viaje a Auth por petición si el proyecto usa
   llaves JWT asimétricas: mirarlo en el panel de Supabase); dos escrituras por GET (`push_despacho`,
-  `dispositivo_confiable`); `public/media/landing/original/` (130 MB) y `sitemap.ts` inflan las funciones;
+  `dispositivo_confiable`); `sitemap.ts` (`execFileSync`) infla las funciones;
   `contab` (135 KB) sigue en el juego base del portal (sacarlo pide tocar las pantallas de Contabilidad).
 - [x] Choques con VectorLab: se queda el estándar del portal (decisión del usuario, 20 dic 2026); 4 pesos, cuerpo
   14 px, 120/160/240 ms y pastilla de 22 px son norma propia (`docs/ux-rules.md`).

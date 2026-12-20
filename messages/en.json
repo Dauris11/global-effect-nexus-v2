@@ -1396,7 +1396,6 @@
     "editor": {
       "title": "Check that everything is right",
       "help": "Compare each grade with the paper before confirming. Marked ones need your attention.",
-      "preparing": "Preparing the photos…",
       "reading": "Reading the record…",
       "read": "{count, plural, =1 {# photo was read.} other {# photos were read.}}",
       "discarded": "{count, plural, =1 {# photo could not be read and was discarded.} other {# photos could not be read and were discarded.}}",
@@ -3530,7 +3529,6 @@
     "errPhotoSize": "The photo is over 2 MB.",
     "errGeneric": "Could not save. Try again.",
     "accountActive": "Active account",
-    "preview": "Preview",
     "appearance": {
       "accent": "Color",
       "accents": {

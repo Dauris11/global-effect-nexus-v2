@@ -1,23 +1,32 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Camera, CheckCircle2, Loader2, PencilLine, Plus, Save, Trash2, X } from "@/components/ui/icon";
+import { AlertCircle, CheckCircle2, Loader2, PencilLine, Plus, Save, Trash2, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
-import { reducirImagen } from "@/components/expedientes/record-liceo/reducir-imagen";
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { TablaGradoLiceo } from "@/components/expedientes/record-liceo/tabla-grado-liceo";
 import { Button } from "@/components/ui/button";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import { MAXIMO_GRADOS, pendientesDeRevisar, promediosDelRecord, type GradoLiceo } from "@/lib/record-liceo";
+import { codificarReferencia, type ReferenciaSubida } from "@/lib/subidas";
 import { confirmarRecordLiceo, descartarBorradorRecordLiceo, leerRecordLiceo, quitarRecordLiceo, type EstadoRecordLiceo } from "@/server/record-liceo/acciones";
 
 const INICIAL: EstadoRecordLiceo = { estado: "inicial" };
+/**
+ * Lo que `leerRecordLiceo` admite: `tipoPorFirma` (fotos y PDF), `MAXIMO_FOTOS` y `MAXIMO_DOCUMENTO_OCR` (5 MB).
+ * El tope va copiado y no importado: `@/lib/ia` arrastra los clientes de los modelos al paquete del navegador.
+ */
+const EXTENSIONES_RECORD = ["jpg", "jpeg", "png", "webp", "pdf"];
+const MAXIMO_FOTOS = 4;
+const MAXIMO_MB = 5;
 const GRADO_VACIO = (g: number): GradoLiceo => ({ grado: g, anioInicio: new Date().getFullYear() - 1, centro: "", notas: [{ materia: "", esModulo: false, nota: null }] });
 
 /**
  * Flujo del récord de secundaria: foto (o captura a mano) → tabla para corroborar →
- * confirmar. Las fotos se reducen en el navegador, se leen en el servidor y el
+ * confirmar. Las fotos se reducen en el navegador y suben directo a Storage con
+ * progreso (`CampoArchivo`); al terminar la última se leen en el servidor y el
  * borrador queda guardado: recargar la página no lo pierde. Al confirmar, el
  * servidor valida de nuevo y calcula los promedios; la vista previa de aquí es solo
  * una ayuda con la misma función de `src/lib/record-liceo.ts`.
@@ -34,10 +43,15 @@ export function EditorRecordLiceo({
 }) {
   const router = useRouter();
   const t = useTranslations("recordLiceo");
-  const entrada = useRef<HTMLInputElement>(null);
   const [grados, setGrados] = useState<GradoLiceo[] | null>(borrador);
   const [estado, setEstado] = useState<EstadoRecordLiceo>(INICIAL);
-  const [fase, setFase] = useState<"preparando" | "leyendo" | null>(null);
+  const [leyendo, setLeyendo] = useState(false);
+  // Lo ya subido y si algo sigue subiendo: la lectura arranca sola cuando termina la última foto, para que
+  // siga siendo un solo gesto (elegir fotos → tabla), como cuando el archivo iba dentro de la acción.
+  const [referencias, setReferencias] = useState<ReferenciaSubida[]>([]);
+  const [subiendo, setSubiendo] = useState(false);
+  // Volver a montar el campo lo vacía tras una lectura buena: esas subidas ya las consumió el servidor.
+  const [vueltaCampo, setVueltaCampo] = useState(0);
   const [pidiendoQuitar, setPidiendoQuitar] = useState(false);
   const [ocupado, empezar] = useTransition();
 
@@ -45,30 +59,43 @@ export function EditorRecordLiceo({
   const pendientes = grados ? pendientesDeRevisar(grados) : { sinNota: 0, dudosas: 0 };
   const promedios = grados ? promediosDelRecord(grados) : null;
 
-  function subirFotos(lista: FileList | null) {
-    const fotos = Array.from(lista ?? []);
-
-    if (fotos.length === 0) return;
+  function leerFotos(refs: ReferenciaSubida[]) {
     empezar(async () => {
       setEstado(INICIAL);
-      setFase("preparando");
+      setLeyendo(true);
 
       const datos = new FormData();
 
       datos.set("estudiante", estudianteId);
       datos.set("actual", JSON.stringify(grados ?? confirmados));
-      for (const f of await Promise.all(fotos.map((x) => reducirImagen(x)))) datos.append("fotos", f);
-
-      setFase("leyendo");
+      for (const ref of refs) datos.append("fotos", codificarReferencia(ref));
 
       const r = await leerRecordLiceo(INICIAL, datos);
 
-      setFase(null);
+      setLeyendo(false);
       setEstado(r);
-      if (r.estado === "ok" && r.grados) setGrados(r.grados);
-      if (entrada.current) entrada.current.value = "";
+      // Solo tras una lectura buena: si falló, las fotos siguen en el campo y se puede quitar una o reintentar.
+      if (r.estado === "ok") {
+        if (r.grados) setGrados(r.grados);
+        setReferencias([]);
+        setVueltaCampo((n) => n + 1);
+      }
     });
   }
+
+  // El conjunto ya leído: una lectura fallida no se repite sola en bucle, pero agregar o quitar una foto sí
+  // vuelve a leer todo lo que queda en el campo.
+  const ultimoLeido = useRef("");
+
+  useEffect(() => {
+    const firma = referencias.map((r) => r.ruta).join("|");
+
+    if (subiendo || ocupado || !firma || firma === ultimoLeido.current) return;
+    ultimoLeido.current = firma;
+    leerFotos(referencias);
+    // `leerFotos` cambia en cada render; lo que decide es el conjunto subido y que nada siga en curso.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subiendo, ocupado, referencias]);
 
   function confirmar() {
     empezar(async () => {
@@ -116,20 +143,35 @@ export function EditorRecordLiceo({
     });
   }
 
+  const campoFotos = (etiqueta: string) => (
+    <CampoArchivo
+      key={vueltaCampo}
+      name="fotos"
+      tipo="documento"
+      etiqueta={etiqueta}
+      extensiones={EXTENSIONES_RECORD}
+      maxMb={MAXIMO_MB}
+      multiple
+      maxArchivos={MAXIMO_FOTOS}
+      // Foto del celular (4–8 MB) por encima del tope del OCR: se reduce en el teléfono antes de subirla.
+      // Texto impreso para el OCR: más resolución que una foto de evidencia.
+      reducirImagenes={{ lado: 2000, calidad: 0.85 }}
+      deshabilitado={ocupado}
+      onCambio={setReferencias}
+      onSubiendoCambio={setSubiendo}
+    />
+  );
+
   const mensajeError = estado.estado !== "inicial" && estado.estado !== "ok" ? t(`errors.${estado.estado}`) : null;
 
   return (
     <div className="space-y-4">
-      <input ref={entrada} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => subirFotos(e.target.files)} />
-
       {!editando && (
         <div className="space-y-2">
+          {/* La acción principal es la zona de fotos: lo primero que se ve es qué hacer. */}
+          {campoFotos(t("actions.photo"))}
+          <p className="texto-meta">{t("photoHint")}</p>
           <div className="flex flex-wrap gap-2">
-            {/* Una acción principal grande, como la cabina del chofer: lo primero que se ve es qué hacer. */}
-            <Button type="button" size="lg" onClick={() => entrada.current?.click()} cargando={ocupado}>
-              <Camera className="size-5" />
-              {t("actions.photo")}
-            </Button>
             <Button type="button" variant="outline" onClick={() => setGrados(confirmados.length > 0 ? structuredClone(confirmados) : [GRADO_VACIO(1)])}>
               <PencilLine className="size-4" />
               {confirmados.length > 0 ? t("actions.edit") : t("actions.manual")}
@@ -158,14 +200,13 @@ export function EditorRecordLiceo({
               </div>
             </div>
           )}
-          <p className="texto-meta">{t("photoHint")}</p>
         </div>
       )}
 
-      {fase && (
+      {leyendo && (
         <p role="status" className="flex items-center gap-2 text-sm font-medium">
           <Loader2 className="size-4 animate-spin" />
-          {fase === "preparando" ? t("editor.preparing") : t("editor.reading")}
+          {t("editor.reading")}
         </p>
       )}
 
@@ -218,11 +259,9 @@ export function EditorRecordLiceo({
                 {t("actions.addGrade")}
               </Button>
             )}
-            <Button type="button" variant="outline" size="sm" onClick={() => entrada.current?.click()} cargando={ocupado}>
-              <Camera className="size-4" />
-              {t("actions.morePhotos")}
-            </Button>
           </div>
+
+          {campoFotos(t("actions.morePhotos"))}
 
           <div className="rounded-card bg-muted p-4">
             <p className="texto-meta mb-2 font-medium">{t("editor.preview")}</p>

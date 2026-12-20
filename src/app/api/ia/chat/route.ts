@@ -16,6 +16,7 @@ import { prepararTurno } from "@/server/ia/contexto";
 import type { EventoFlujo } from "@/lib/ia-eventos";
 import { ejecutarTurno, proveedorModelo } from "@/server/ia/motor";
 import { modeloIA } from "@/lib/modelo-ia";
+import { leerArchivo } from "@/server/subidas/leer";
 
 /**
  * Chat del asistente con respuesta en vivo.
@@ -60,9 +61,11 @@ export async function POST(peticion: NextRequest) {
     return NextResponse.json({ error: "sinPermiso" }, { status: 403 });
   }
 
-  // Texto solo (JSON) o texto con un adjunto (multipart: `contenido` + `adjunto`).
+  // Texto solo (JSON) o texto con un adjunto (multipart: `contenido` + `adjunto`). El adjunto llega como
+  // referencia de subida directa (`CampoArchivo`) o como `File` de los de antes.
   let crudo = "";
   let archivo: File | null = null;
+  let soltarAdjunto: () => Promise<void> = async () => undefined;
   let ruta = "";
   let modoPedido: "consultas" | "acciones" = "consultas";
   let conversacionIdPedida: string | null = null;
@@ -70,7 +73,6 @@ export async function POST(peticion: NextRequest) {
 
   if ((peticion.headers.get("content-type") ?? "").includes("multipart/form-data")) {
     const datos = await peticion.formData().catch(() => null);
-    const adjunto = datos?.get("adjunto");
 
     crudo = String(datos?.get("contenido") ?? "").trim();
     ruta = String(datos?.get("ruta") ?? "");
@@ -78,7 +80,19 @@ export async function POST(peticion: NextRequest) {
     const convCruda = String(datos?.get("conversacionId") ?? "").trim();
     conversacionIdPedida = convCruda || null;
     nuevaConversacion = String(datos?.get("nuevaConversacion") ?? "") === "true";
-    archivo = adjunto instanceof File && adjunto.size > 0 ? adjunto : null;
+
+    if (datos?.get("adjunto")) {
+      // Los adjuntos son del equipo: al estudiante se le niega antes de descargar nada del bucket temporal.
+      if (usuario.rol === "estudiante") return NextResponse.json({ error: "adjuntoNoPermitido" }, { status: 403 });
+
+      const leido = await leerArchivo(datos, "adjunto", usuario.id);
+
+      if (leido.invalido && !leido.archivo) {
+        return NextResponse.json({ error: "adjuntoInvalido", motivo: "vacio" }, { status: 400 });
+      }
+      archivo = leido.archivo;
+      soltarAdjunto = leido.soltar;
+    }
   } else {
     const cuerpo = (await peticion.json().catch(() => null)) as {
       contenido?: unknown;
@@ -145,6 +159,9 @@ export async function POST(peticion: NextRequest) {
 
   if (archivo) {
     const guardado = await guardarAdjunto(usuario.id, archivo);
+
+    // Lo guardado queda en `ia_adjunto` (o se rechazó): la copia del bucket temporal ya no sirve.
+    await soltarAdjunto();
 
     if (guardado.estado !== "ok") return NextResponse.json({ error: "adjuntoInvalido", motivo: guardado.estado }, { status: 400 });
 

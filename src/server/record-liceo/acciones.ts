@@ -13,6 +13,7 @@ import { borradorDeEntrada, fusionarGrados, pendientesDeRevisar, promediosDelRec
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { borrarDocumento, subirMaterial } from "@/lib/supabase/almacen";
 import { leerRecordDeArchivo } from "@/server/record-liceo/lectura";
+import { leerArchivos } from "@/server/subidas/leer";
 
 /**
  * Acciones del récord de notas de secundaria. Todas piden `expedientes.escribir`
@@ -96,10 +97,17 @@ export async function leerRecordLiceo(_p: EstadoRecordLiceo, d: FormData): Promi
 
   if (!UUID.test(estudianteId)) return { estado: "no_encontrado" };
 
-  const archivos = d.getAll("fotos").filter((x): x is File => x instanceof File && x.size > 0);
+  // Cuántas vienen se mira antes de descargar nada del bucket temporal: un envío inflado no cuesta descargas.
+  if (d.getAll("fotos").filter((x) => x instanceof File ? x.size > 0 : Boolean(x)).length > MAXIMO_FOTOS) {
+    return { estado: "demasiados_archivos" };
+  }
 
-  if (archivos.length === 0) return { estado: "sin_archivo" };
-  if (archivos.length > MAXIMO_FOTOS) return { estado: "demasiados_archivos" };
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivos` entrega los dos como `File` y la
+  // firma de los primeros bytes de abajo sigue mirando el archivo real.
+  const leidos = await leerArchivos(d, "fotos", usuario.id);
+  const archivos = leidos.archivos;
+
+  if (archivos.length === 0) return { estado: leidos.invalido ? "error" : "sin_archivo" };
 
   const estudiante = await consultarUna<{ nombre: string }>(`SELECT nombre FROM estudiante WHERE id = $1`, [estudianteId]);
 
@@ -183,6 +191,9 @@ export async function leerRecordLiceo(_p: EstadoRecordLiceo, d: FormData): Promi
     return { estado: "error" };
   }
 
+  // Las fotos buenas ya están en el bucket del expediente; las del temporal sobran. Si algo falló antes, se
+  // quedan para reintentar desde el mismo campo y las barre el cron a las 24 h.
+  await leidos.soltar();
   revalidatePath(RUTA_PAGINA, "page");
 
   return { estado: "ok", grados, leidas: buenas.length, descartadas: lecturas.length - buenas.length, avisos, ...pendientesDeRevisar(grados) };

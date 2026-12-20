@@ -1396,7 +1396,6 @@
     "editor": {
       "title": "Revisa que todo esté bien",
       "help": "Compara cada nota con el papel antes de confirmar. Las marcadas necesitan tu atención.",
-      "preparing": "Preparando las fotos…",
       "reading": "Leyendo el récord…",
       "read": "{count, plural, =1 {Se leyó # foto.} other {Se leyeron # fotos.}}",
       "discarded": "{count, plural, =1 {# foto no se pudo leer y se descartó.} other {# fotos no se pudieron leer y se descartaron.}}",
@@ -3530,7 +3529,6 @@
     "errPhotoSize": "La foto pasa de 2 MB.",
     "errGeneric": "No se pudo guardar. Inténtalo otra vez.",
     "accountActive": "Cuenta activa",
-    "preview": "Previsualización",
     "appearance": {
       "accent": "Color",
       "accents": {
