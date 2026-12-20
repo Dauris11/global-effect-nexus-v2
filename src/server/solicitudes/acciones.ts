@@ -10,6 +10,7 @@ import { contextoDe } from "@/server/contabilidad/sesion";
 import { usuarioTienePermiso, type Permiso } from "@/lib/rbac";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { borrarDocumento, subirMaterial } from "@/lib/supabase/almacen";
+import { leerArchivo } from "@/server/subidas/leer";
 import {
   accionesPermitidas,
   DIAS_SEMANA_PASAJE,
@@ -236,10 +237,11 @@ export async function crearCompra(
     return { estado: campos };
   }
 
-  const archivo = datos.get("cotizacion");
-  if (!(archivo instanceof File) || archivo.size === 0) {
-    return { estado: "sin_archivo" };
-  }
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivo` acepta los dos.
+  const leido = await leerArchivo(datos, "cotizacion", usuario.id);
+  if (leido.invalido) return { estado: "error" };
+  const archivo = leido.archivo;
+  if (!archivo) return { estado: "sin_archivo" };
 
   const extension = archivo.name.split(".").pop()?.toLowerCase() ?? "";
   if (!(extension in FORMATOS_COTIZACION)) return { estado: "formato_no_admitido" };
@@ -285,6 +287,7 @@ export async function crearCompra(
   });
 
   refrescar();
+  await leido.soltar();
   return { estado: "ok" };
 }
 
@@ -300,10 +303,10 @@ export async function reemplazarCotizacionCompra(
   const solicitudId = String(datos.get("id") ?? "");
   if (!esUuid(solicitudId)) return { estado: "invalido" };
 
-  const archivo = datos.get("cotizacion");
-  if (!(archivo instanceof File) || archivo.size === 0) {
-    return { estado: "sin_archivo" };
-  }
+  const leido = await leerArchivo(datos, "cotizacion", usuario.id);
+  if (leido.invalido) return { estado: "error" };
+  const archivo = leido.archivo;
+  if (!archivo) return { estado: "sin_archivo" };
 
   const extension = archivo.name.split(".").pop()?.toLowerCase() ?? "";
   if (!(extension in FORMATOS_COTIZACION)) return { estado: "formato_no_admitido" };
@@ -389,6 +392,7 @@ export async function reemplazarCotizacionCompra(
   });
 
   refrescar();
+  await leido.soltar();
   return { estado: "ok" };
 }
 
@@ -504,9 +508,14 @@ export async function guardarSolicitudDinamica(
   let formatoArchivo: string | null = null;
   let tamanoArchivo = 0;
 
+  // Se suelta del bucket temporal al final, cuando la solicitud ya quedó guardada.
+  let soltarCotizacion: (() => Promise<void>) | null = null;
   if (tipo === "MATERIALES" || tipo === "OTRO") {
-    const archivo = datos.get("cotizacion");
-    if (archivo instanceof File && archivo.size > 0) {
+    const leido = await leerArchivo(datos, "cotizacion", usuario.id);
+    if (leido.invalido) return { estado: "error" };
+    soltarCotizacion = leido.soltar;
+    const archivo = leido.archivo;
+    if (archivo) {
       const extension = archivo.name.split(".").pop()?.toLowerCase() ?? "";
       if (!(extension in FORMATOS_COTIZACION)) return { estado: "formato_no_admitido" };
       if (archivo.type && archivo.type !== FORMATOS_COTIZACION[extension]) {
@@ -753,6 +762,7 @@ export async function guardarSolicitudDinamica(
   });
 
   refrescar();
+  await soltarCotizacion?.();
   return { estado: "ok", id: solicitudIdFinal };
 }
 

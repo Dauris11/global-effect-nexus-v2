@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
 import { consultar } from "@/lib/db";
@@ -104,10 +105,25 @@ export async function itemsDePrioridad(
   return visibles.filter((i) => !fuera.has(i.id));
 }
 
-export async function prioridadesDe(usuario: UsuarioSesion, opciones: { sinCache?: boolean } = {}): Promise<ListaPrioridades> {
-  const items = await itemsDePrioridad(usuario, opciones);
+/**
+ * Una sola cuenta por petición: el layout (contador de vencidas) y la página de Inicio piden lo mismo, y cada
+ * cuenta son varias consultas en serie. `cache` de React compara por referencia y layout y página reciben
+ * objetos `usuario` distintos, así que se memoriza por clave dentro de la petición.
+ */
+const memoPeticion = cache(() => new Map<string, Promise<ListaPrioridades>>());
 
-  return agrupar(items, diaEnRD(), diaEnRD);
+export async function prioridadesDe(usuario: UsuarioSesion, opciones: { sinCache?: boolean } = {}): Promise<ListaPrioridades> {
+  const calcularLista = async () => agrupar(await itemsDePrioridad(usuario, opciones), diaEnRD(), diaEnRD);
+  if (opciones.sinCache) return calcularLista();
+
+  const memo = memoPeticion();
+  const clave = `${usuario.id}:${usuario.rol}`;
+  let lista = memo.get(clave);
+  if (!lista) {
+    lista = calcularLista();
+    memo.set(clave, lista);
+  }
+  return lista;
 }
 
 export { diaComoFecha };

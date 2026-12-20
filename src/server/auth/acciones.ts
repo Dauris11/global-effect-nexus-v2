@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { cookies, headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 
@@ -142,12 +143,15 @@ export async function iniciarSesion(
     return { error: motivo, intento };
   }
 
-  await registrar({
-    usuarioId: usuario.id,
-    accion: "sesion.iniciada",
-    entidad: "sesion",
-    datos: { rol: usuario.rol },
-  });
+  // La auditoría no tiene por qué retrasar la entrada: se escribe después de responder.
+  after(() =>
+    registrar({
+      usuarioId: usuario.id,
+      accion: "sesion.iniciada",
+      entidad: "sesion",
+      datos: { rol: usuario.rol },
+    }),
+  );
 
   // Sin `?next=` el destino lo decide el rol, no la puerta por la que se entró.
   revalidatePath("/", "layout");

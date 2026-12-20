@@ -1,24 +1,20 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
-import { AlertCircle, FileUp, Upload } from "@/components/ui/icon";
+import { useState, useTransition } from "react";
+import { AlertCircle, FileUp, Loader2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/ui/button";
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { PreguntaEstudiante, Respuesta } from "@/lib/examenes";
-import { GRUPOS_FORMATO, type GrupoFormato } from "@/lib/tareas-entrega";
+import { codificarReferencia } from "@/lib/subidas";
+import { MAXIMO_MB_ENTREGA } from "@/lib/tareas-entrega";
 import { cn } from "@/lib/utils";
 import { subirArchivoExamen, type ErrorExamen } from "@/server/examenes/acciones";
 
 const OPCION = "text-body flex min-h-12 w-full items-center gap-3 rounded-card border px-4 py-3 text-left transition-colors";
 const marcada = (si: boolean) => (si ? "border-marca-500 bg-marca-50 text-marca-700" : "border-linea-fuerte hover:bg-muted");
-
-/** Extensiones de los grupos que pide una pregunta de archivo, para el `accept` del selector. */
-function aceptar(formatos: readonly string[]): string {
-  return formatos.map((f) => `.${f}`).join(",");
-}
 
 /**
  * Cómo se contesta cada tipo. Opciones grandes, de un toque, porque casi todos lo toman en el teléfono.
@@ -42,9 +38,8 @@ export function CampoPregunta({
   onArchivo: (nombre: string) => void;
 }) {
   const t = useTranslations("examenes");
-  const [subiendo, iniciar] = useTransition();
+  const [guardando, iniciar] = useTransition();
   const [error, setError] = useState<ErrorExamen | null>(null);
-  const selector = useRef<HTMLInputElement>(null);
 
   switch (pregunta.tipo) {
     case "verdadero_falso":
@@ -127,41 +122,40 @@ export function CampoPregunta({
       );
     case "archivo": {
       const formatos = pregunta.datos.formatos?.length ? pregunta.datos.formatos : formatosPorDefecto;
-      const grupos = (Object.keys(GRUPOS_FORMATO) as GrupoFormato[]).filter((g) => GRUPOS_FORMATO[g].some((f) => formatos.includes(f)));
       return (
         <div className="space-y-3">
-          <input
-            ref={selector}
-            type="file"
-            className="sr-only"
-            accept={aceptar(formatos)}
-            onChange={(e) => {
-              const archivo = e.target.files?.[0];
-              if (!archivo) return;
+          {/* El archivo sube directo a Storage con su barra; al terminar, la respuesta se guarda con su referencia.
+              El tope fino de cada examen (`limite_mb`) no llega aquí: lo revisa la acción, como siempre. */}
+          <CampoArchivo
+            name="archivo"
+            tipo="documento"
+            extensiones={formatos}
+            maxMb={MAXIMO_MB_ENTREGA}
+            onCambio={(refs) => {
+              const ref = refs[0];
+              if (!ref) return;
               setError(null);
               const datos = new FormData();
               datos.set("intento", intentoId);
               datos.set("pregunta", pregunta.id);
-              datos.set("archivo", archivo);
+              datos.set("archivo", codificarReferencia(ref));
               iniciar(async () => {
                 const r = await subirArchivoExamen(datos);
-                if (r.ok) onArchivo(archivo.name);
+                if (r.ok) onArchivo(ref.nombre);
                 else setError(r.error);
               });
-              e.target.value = "";
             }}
           />
           {archivoNombre && (
             <p className="text-body flex items-center gap-2">
-              <FileUp aria-hidden className="size-4 text-marca-600" />
+              {guardando ? (
+                <Loader2 aria-hidden className="size-4 animate-spin text-marca-600" />
+              ) : (
+                <FileUp aria-hidden className="size-4 text-marca-600" />
+              )}
               {archivoNombre}
             </p>
           )}
-          <Button type="button" variant="outline" size="lg" cargando={subiendo} onClick={() => selector.current?.click()}>
-            <Upload aria-hidden />
-            {archivoNombre ? t("take.replaceFile") : t("take.uploadFile")}
-          </Button>
-          <p className="text-meta">{t("take.fileFormats", { formatos: grupos.map((g) => t(`formats.${g}`)).join(", ") })}</p>
           {error && (
             <p role="alert" className="text-label flex items-center gap-2 rounded-control bg-tinta px-3 py-2 text-background">
               <AlertCircle aria-hidden className="size-4 shrink-0" />

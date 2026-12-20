@@ -23,6 +23,7 @@ import {
   subirMaterial,
   TIPOS_MATERIAL,
 } from "@/lib/supabase/almacen";
+import { leerArchivo } from "@/server/subidas/leer";
 
 /**
  * Alta, edición y baja de programas de academia y de sus materiales.
@@ -261,18 +262,21 @@ export async function guardarMaterial(
   const tipo = String(datos.get("tipo") ?? "documento");
   const autor = texto(datos.get("autor"), 160);
   const enlace = texto(datos.get("enlace_url"), 500);
-  const archivo = datos.get("archivo");
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivo` acepta los dos.
+  const leido = await leerArchivo(datos, "archivo", usuario.id);
+  const archivo = leido.archivo;
 
+  if (leido.invalido) return { estado: "error" };
   if (!titulo) return { estado: "nombre_vacio" };
   if (!esUuid(academiaId)) return { estado: "no_encontrado" };
   if (id && !esUuid(id)) return { estado: "no_encontrado" };
   if (enlace && !enlaceValido(enlace)) return { estado: "enlace_invalido" };
 
   const tipoOk = esTipoMaterialAcademia(tipo) ? tipo : "documento";
-  const subeArchivo = archivo instanceof File && archivo.size > 0;
+  const subeArchivo = archivo !== null;
 
-  if (subeArchivo) {
-    const file = archivo as File;
+  if (archivo) {
+    const file = archivo;
 
     // El tipo se comprueba en el servidor y no solo con el `accept` del input:
     // el `accept` es una sugerencia del navegador que se salta con una petición
@@ -293,8 +297,8 @@ export async function guardarMaterial(
   let mime: string | null = null;
   let tamano: number | null = null;
 
-  if (subeArchivo) {
-    const file = archivo as File;
+  if (archivo) {
+    const file = archivo;
 
     nombreArchivo = file.name.slice(0, 200);
     mime = file.type;
@@ -372,6 +376,7 @@ export async function guardarMaterial(
       entidadId: guardado,
       datos: { titulo, tipo: tipoOk, conArchivo: Boolean(rutaSubida) },
     });
+    await leido.soltar();
   } catch (error) {
     // El archivo ya está subido y la base no se escribió: queda huérfano en el
     // bucket. Se anota con su ruta para poder limpiarlo, y no se intenta

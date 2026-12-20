@@ -5,23 +5,20 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { useTranslations } from "next-intl";
 import {
   AlertCircle,
-  Camera,
   CheckCircle2,
   Eye,
-  ImagePlus,
   Loader2,
   PencilLine,
   Save,
   X,
 } from "@/components/ui/icon";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { Button } from "@/components/ui/button";
 import {
   AccionesFormulario,
   FormularioGuiado,
 } from "@/components/ui/formulario-guiado";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { actualizarExpediente, type EstadoExpediente } from "@/server/expedientes/acciones";
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
@@ -78,8 +75,16 @@ export function FormularioEdicionExpediente({
   /** Opciones del catálogo para los desplegables; sin él, el texto antiguo en solo lectura. */
   catalogo?: CatalogoDelFormulario;
 }) {
+  // Tras guardar, la foto ya subida se borra del bucket temporal: el campo se vuelve a montar vacío para que
+  // un segundo guardado no mande una referencia que ya no existe.
+  const [vueltaFoto, setVueltaFoto] = useState(0);
   const [estado, enviarAccion, enviandoAccion] = useActionState<EstadoExpediente, FormData>(
-    actualizarExpediente,
+    async (previo, datos) => {
+      const r = await actualizarExpediente(previo, datos);
+
+      if (r.estado === "ok") setVueltaFoto((v) => v + 1);
+      return r;
+    },
     { estado: "inicial" },
   );
   const [, iniciar] = useTransition();
@@ -101,7 +106,8 @@ export function FormularioEdicionExpediente({
   };
 
   const [editando, setEditando] = useState(editarInicial);
-  const [previa, setPrevia] = useState<string | null>(null);
+  // La foto sube directo a Storage (`CampoArchivo`): mientras sube no se guarda, o se guardaría sin ella.
+  const [subiendo, setSubiendo] = useState(false);
 
   const inicial = expediente.nombre.trim().charAt(0).toUpperCase() || "?";
   const soloLectura = !editando;
@@ -157,7 +163,6 @@ export function FormularioEdicionExpediente({
 
   const salirDeEdicion = () => {
     setEditando(false);
-    setPrevia(null);
     setDelPapel(null);
     setAvisoPapel(null);
   };
@@ -173,45 +178,21 @@ export function FormularioEdicionExpediente({
         </div>
       )}
 
-      {/* Foto: mismo patrón que el perfil propio (formulario-perfil.tsx), con
-          el bucket `avatares` y una vista previa antes de guardar. */}
+      {/* Foto: mismo bucket `avatares` que el perfil propio (formulario-perfil.tsx). La vista previa
+          de la foto nueva la pinta `CampoArchivo`; el recuadro enseña la que hay guardada. */}
       <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-linea/80 bg-muted/80 p-4 transition-colors dark:border-linea dark:bg-surface-2">
-        <label
-          htmlFor="expediente-foto"
-          className={cn(
-            "group relative",
-            editando ? "cursor-pointer" : "cursor-default",
+        <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-marca-50 text-2xl font-semibold text-marca-700 shadow-card ring-4 ring-marca-500/20">
+          {fotoActual ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={fotoActual} alt="" className="size-full object-cover" />
+          ) : (
+            <span>{inicial}</span>
           )}
-        >
-          <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-marca-50 text-2xl font-semibold text-marca-700 shadow-card ring-4 ring-marca-500/20 transition-all group-hover:ring-marca-500/40">
-            {previa ?? fotoActual ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={previa ?? fotoActual ?? ""}
-                alt=""
-                className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-            ) : (
-              <span>{inicial}</span>
-            )}
-            {editando && (
-              <div className="absolute inset-0 flex items-center justify-center bg-tinta/50 text-white opacity-0 transition-opacity group-hover:opacity-100">
-                <Camera className="size-5" />
-              </div>
-            )}
-          </div>
-          {editando && (
-            <span className="absolute -right-1 -bottom-1 rounded-full border-2 border-white bg-primary p-1 text-primary-foreground shadow-md transition-transform group-hover:scale-110 dark:border-slate-950">
-              <ImagePlus className="size-4" />
-            </span>
-          )}
-        </label>
+        </div>
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Label htmlFor="expediente-foto" className="text-sm font-semibold">
-              {textos.campos.photo}
-            </Label>
+            <span className="text-sm font-semibold">{textos.campos.photo}</span>
 
             {puedeEditar && (
               <Button
@@ -237,16 +218,12 @@ export function FormularioEdicionExpediente({
           </div>
 
           {editando ? (
-            <Input
-              id="expediente-foto"
+            <CampoArchivo
+              key={vueltaFoto}
               name="foto"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="cursor-pointer text-xs file:mr-3 file:rounded-full file:border-0 file:bg-marca-500/10 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-marca-700 file:transition-colors hover:file:bg-marca-500/20"
-              onChange={(evento) => {
-                const archivo = evento.target.files?.[0];
-                setPrevia(archivo ? URL.createObjectURL(archivo) : null);
-              }}
+              tipo="imagen"
+              maxMb={2}
+              onSubiendoCambio={setSubiendo}
             />
           ) : (
             <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
@@ -341,6 +318,7 @@ export function FormularioEdicionExpediente({
             type="submit"
             size="sm"
             cargando={enviando}
+            disabled={subiendo}
           >
             {enviando ? (
               <Loader2 className="size-4 animate-spin" />

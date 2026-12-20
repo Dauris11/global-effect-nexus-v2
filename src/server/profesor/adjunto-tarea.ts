@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { consultarUna } from "@/lib/db";
 import { subirMaterial } from "@/lib/supabase/almacen";
 import { revisarArchivoEntrega, type ArchivoRevisado } from "@/server/compartidos/archivo-entrega";
+import { leerArchivo } from "@/server/subidas/leer";
 
 /**
  * El archivo que el docente adjunta como la tarea misma (el enunciado en PDF, una imagen, un Word o un ZIP).
@@ -14,15 +15,26 @@ const FORMATOS_ADJUNTO = ["pdf", "png", "jpg", "jpeg", "docx", "zip"] as const;
 const MAXIMO_MB_ADJUNTO = 10;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type Adjunto = { archivo: File; revisado: Extract<ArchivoRevisado, { ok: true }> } | null;
-export type ErrorAdjunto = "formato_no_admitido" | "zip_ejecutable" | "muy_grande";
+export type Adjunto = {
+  archivo: File;
+  revisado: Extract<ArchivoRevisado, { ok: true }>;
+  /** Borra la copia del bucket temporal; la acción lo llama cuando la tarea ya quedó con su archivo. */
+  soltar: () => Promise<void>;
+} | null;
+/** `error`: la referencia de subida no era de esta persona, caducó o no terminó de subir. */
+export type ErrorAdjunto = "formato_no_admitido" | "zip_ejecutable" | "muy_grande" | "error";
 
-/** Revisa el campo `adjunto` ANTES de tocar la base: formato, tamaño y, si es ZIP, que no traiga programas. */
-export async function revisarAdjunto(datos: FormData): Promise<Adjunto | { error: ErrorAdjunto }> {
-  const archivo = datos.get("adjunto");
-  if (!(archivo instanceof File) || archivo.size === 0) return null;
+/**
+ * Revisa el campo `adjunto` ANTES de tocar la base: formato, tamaño y, si es ZIP, que no traiga programas.
+ * Llega como referencia de subida directa (`CampoArchivo`) o como `File` de los de antes; `leerArchivo` entrega
+ * los bytes reales en los dos casos, así que la revisión no cambia.
+ */
+export async function revisarAdjunto(datos: FormData, usuarioId: string): Promise<Adjunto | { error: ErrorAdjunto }> {
+  const { archivo, invalido, soltar } = await leerArchivo(datos, "adjunto", usuarioId);
+  if (invalido) return { error: "error" };
+  if (!archivo) return null;
   const revisado = await revisarArchivoEntrega(archivo, FORMATOS_ADJUNTO, MAXIMO_MB_ADJUNTO);
-  return revisado.ok ? { archivo, revisado } : { error: revisado.motivo };
+  return revisado.ok ? { archivo, revisado, soltar } : { error: revisado.motivo };
 }
 
 /** Sube el adjunto de una tarea que ya existe y devuelve su ruta en el bucket, o null si falló. */

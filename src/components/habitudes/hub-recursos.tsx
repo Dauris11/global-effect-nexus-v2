@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { EmptyState } from "@/components/app/empty-state";
 import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
 import { PageContainer } from "@/components/app/page-container";
@@ -46,6 +47,7 @@ import type { HabitudesRecurso } from "@/lib/habitudes";
 import { ALERTA_RIESGO, PILDORA_FILTRO } from "@/lib/paleta";
 import { seAbreEnNavegador, tipoDeRecurso, VISUAL_TIPO } from "@/lib/recurso-tipo";
 import { CLASES_TOKEN } from "@/lib/status-map";
+import { codificarReferencia, type ReferenciaSubida } from "@/lib/subidas";
 import { cn } from "@/lib/utils";
 import {
   eliminarRecursoHabitudesAction,
@@ -81,6 +83,10 @@ function TipoBadge({ recurso }: { recurso: HabitudesRecurso }) {
     </span>
   );
 }
+
+/** Lo que `subirRecursoHabitudesAction` admite (formatos y `MAXIMO_MATERIAL`, 20 MB); el servidor vuelve a validar. */
+const EXTENSIONES_RECURSO = ["pdf", "png", "jpg", "jpeg", "pptx", "docx", "xlsx", "zip"];
+const MAXIMO_RECURSO_MB = 20;
 
 const ICONO_CATEGORIA = {
   todas: Layers,
@@ -127,7 +133,9 @@ export function HubRecursos({
   const [alcanceLimpieza, setAlcanceLimpieza] = useState<string>("todas");
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
-  const [archivoSeleccionado, setArchivoSeleccionado] = useState<File | null>(null);
+  // El archivo ya subido directo a Storage (`CampoArchivo`); su referencia viaja en el campo oculto `archivo`.
+  const [archivoSeleccionado, setArchivoSeleccionado] = useState<ReferenciaSubida | null>(null);
+  const [subiendo, setSubiendo] = useState(false);
   const [errorValidacion, setErrorValidacion] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -163,17 +171,18 @@ export function HubRecursos({
     e.preventDefault();
     setErrorValidacion(null);
 
+    if (subiendo) return;
     if (!archivoSeleccionado) {
       setErrorValidacion(t("errFileRequired"));
       return;
     }
 
     const formData = new FormData(e.currentTarget);
-    const tamanoMb = (archivoSeleccionado.size / (1024 * 1024)).toFixed(2);
-    const ext = archivoSeleccionado.name.split(".").pop()?.toLowerCase() ?? "bin";
+    const tamanoMb = (archivoSeleccionado.tamano / (1024 * 1024)).toFixed(2);
+    const ext = archivoSeleccionado.nombre.split(".").pop()?.toLowerCase() ?? "bin";
 
-    formData.set("archivo", archivoSeleccionado);
-    formData.set("archivo_nombre", archivoSeleccionado.name);
+    formData.set("archivo", codificarReferencia(archivoSeleccionado));
+    formData.set("archivo_nombre", archivoSeleccionado.nombre);
     formData.set("formato", ext);
     formData.set("tamano_mb", tamanoMb);
 
@@ -670,21 +679,18 @@ export function HubRecursos({
             </select>
           </div>
 
-          <div className="space-y-1.5">
-            <Label>{t("fileLabel")}</Label>
-            <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-dashed border-linea-fuerte bg-muted/40 px-4 py-3 text-xs font-semibold text-tinta hover:bg-muted">
-              <UploadCloud className="size-4 shrink-0 text-marca-500" aria-hidden />
-              <input
-                type="file"
-                className="sr-only"
-                accept=".pptx,.pdf,.docx,.png,.jpg,.xlsx"
-                onChange={(e) => setArchivoSeleccionado(e.target.files?.[0] ?? null)}
-              />
-              <span className="truncate">
-                {archivoSeleccionado ? archivoSeleccionado.name : t("selectFileButton")}
-              </span>
-            </label>
-          </div>
+          <CampoArchivo
+            name="archivo"
+            tipo="documento"
+            etiqueta={t("fileLabel")}
+            extensiones={EXTENSIONES_RECURSO}
+            maxMb={MAXIMO_RECURSO_MB}
+            onCambio={(refs) => {
+              setErrorValidacion(null);
+              setArchivoSeleccionado(refs[0] ?? null);
+            }}
+            onSubiendoCambio={setSubiendo}
+          />
 
           {errorValidacion && (
             <p role="alert" className={ALERTA_RIESGO.contenedor}>

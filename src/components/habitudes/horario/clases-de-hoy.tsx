@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
-import { AlertCircle, Camera, Clock, ImagePlus, LocateFixed, MapPin, X } from "@/components/ui/icon";
+import { useEffect, useState, useTransition } from "react";
+import { AlertCircle, Camera, Clock, LocateFixed, MapPin } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { EmptyState } from "@/components/app/empty-state";
+import { Paginado } from "@/components/app/paginado";
 import { SidePanelForm } from "@/components/app/side-panel-form";
 import { StatusBadge } from "@/components/app/status-badge";
 import { useToast } from "@/components/app/toaster";
@@ -14,12 +16,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
 import { estadoDeBloque, evaluarUbicacion, sePuedeMarcar, type BloqueDelDia } from "@/lib/habitudes-horario";
-import { LIMITE_BYTES_ENVIO, reducirFoto } from "@/lib/reducir-foto";
 import { registrarClaseAction } from "@/server/habitudes/horario-acciones";
 
-import { Paginado } from "@/components/app/paginado";
+/** Tope de `registrarClaseAction` (`MAXIMO_FOTOS`) y los formatos que admite (`TIPOS_FOTO`). */
+const MAXIMO_FOTOS = 8;
+const EXTENSIONES_FOTO = ["jpg", "jpeg", "png"];
+
 type Coordenadas = Record<string, { lat: number | null; lng: number | null }>;
-type Foto = { archivo: File; vista: string };
 type Ubicacion = { estado: "buscando" } | { estado: "lista"; lat: number; lng: number } | { estado: "sin_permiso" };
 
 /**
@@ -110,10 +113,11 @@ function PanelMarcarClase({
   const t = useTranslations("habitudes.horario");
   const router = useRouter();
   const avisar = useToast();
-  const camara = useRef<HTMLInputElement>(null);
-  const galeria = useRef<HTMLInputElement>(null);
   const [ubicacion, setUbicacion] = useState<Ubicacion>({ estado: "buscando" });
-  const [fotos, setFotos] = useState<Foto[]>([]);
+  // Las fotos suben directo a Storage al elegirlas (`CampoArchivo`): sin el tope del cuerpo de la acción ya no
+  // hace falta reducirlas antes. Aquí solo se cuentan, para el aviso de «sin fotos».
+  const [cuantasFotos, setCuantasFotos] = useState(0);
+  const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, iniciar] = useTransition();
 
@@ -140,22 +144,14 @@ function PanelMarcarClase({
   const estimada =
     ubicacion.estado === "lista" ? evaluarUbicacion(liceo, { lat: ubicacion.lat, lng: ubicacion.lng }) : null;
 
-  const agregar = async (lista: FileList | null) => {
-    if (!lista || lista.length === 0) return;
-    const reducidas = await Promise.all(Array.from(lista).map(reducirFoto));
-
-    setFotos((previas) => [...previas, ...reducidas.map((archivo) => ({ archivo, vista: URL.createObjectURL(archivo) }))]);
-  };
-
   const enviar = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
-    if (fotos.length === 0) return setError(t("errores.sin_fotos"));
-    if (fotos.reduce((n, f) => n + f.archivo.size, 0) > LIMITE_BYTES_ENVIO) return setError(t("errores.fotos_tamano"));
+    if (subiendo) return;
+    if (cuantasFotos === 0) return setError(t("errores.sin_fotos"));
     const datos = new FormData(e.currentTarget);
 
     datos.set("horario_id", bloque.id);
-    for (const f of fotos) datos.append("fotos", f.archivo);
     if (ubicacion.estado === "lista") {
       datos.set("latitud", String(ubicacion.lat));
       datos.set("longitud", String(ubicacion.lng));
@@ -216,64 +212,22 @@ function PanelMarcarClase({
         )}
       </div>
 
-      <div className="space-y-3">
-        <Label>{t("fotos")}</Label>
-        <div className="grid grid-cols-2 gap-3">
-          <Button type="button" size="lg" variant="secondary" onClick={() => camara.current?.click()}>
-            <Camera aria-hidden />
-            {t("tomarFoto")}
-          </Button>
-          <Button type="button" size="lg" variant="secondary" onClick={() => galeria.current?.click()}>
-            <ImagePlus aria-hidden />
-            {t("deGaleria")}
-          </Button>
-        </div>
-        <input
-          ref={camara}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="sr-only"
-          tabIndex={-1}
-          onChange={(e) => {
-            void agregar(e.target.files);
-            e.target.value = "";
-          }}
-        />
-        <input
-          ref={galeria}
-          type="file"
-          accept="image/jpeg,image/png"
-          multiple
-          className="sr-only"
-          tabIndex={-1}
-          onChange={(e) => {
-            void agregar(e.target.files);
-            e.target.value = "";
-          }}
-        />
-        {fotos.length > 0 && (
-          <ul className="grid grid-cols-3 gap-2">
-            <Paginado como="item">{fotos.map((f, i) => (
-              <li key={f.vista} className="relative aspect-square overflow-hidden rounded-control bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element -- vista previa local (blob:), next/image no aplica */}
-                <img src={f.vista} alt={t("fotoN", { n: i + 1 })} className="size-full object-cover" />
-                <Button
-                  variant="secondary"
-                  size="icon-sm"
-                  className="absolute top-1 right-1"
-                  type="button"
-                  aria-label={t("quitarFoto", { n: i + 1 })}
-                  title={t("quitarFoto", { n: i + 1 })}
-                  onClick={() => setFotos((p) => p.filter((_, k) => k !== i))}
-                >
-                  <X aria-hidden className="size-4" />
-                </Button>
-              </li>
-            ))}</Paginado>
-          </ul>
-        )}
-      </div>
+      {/* Sin `capture`: en el celular el selector ofrece la cámara y la galería a la vez. */}
+      <CampoArchivo
+        name="fotos"
+        tipo="imagen"
+        // Evidencia desde el liceo con datos móviles: la foto se reduce en el teléfono antes de subirla.
+        reducirImagenes
+        etiqueta={t("fotos")}
+        extensiones={EXTENSIONES_FOTO}
+        multiple
+        maxArchivos={MAXIMO_FOTOS}
+        onCambio={(refs) => {
+          setError(null);
+          setCuantasFotos(refs.length);
+        }}
+        onSubiendoCambio={setSubiendo}
+      />
 
       <div className="space-y-1.5">
         <Label htmlFor="clase-n">{t("estudiantes")}</Label>

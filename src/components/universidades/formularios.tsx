@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Plus, Save, Trash2, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -64,11 +65,14 @@ function Cascaron({
   alTerminar,
   children,
   limpiar,
+  bloqueado = false,
 }: {
   accion: (p: EstadoCatalogo, d: FormData) => Promise<EstadoCatalogo>;
   etiquetaBoton: string;
   alTerminar?: () => void;
   limpiar?: boolean;
+  /** Un archivo todavía subiendo: guardar ahora lo dejaría fuera. */
+  bloqueado?: boolean;
   children: React.ReactNode;
 }) {
   const t = useTranslations("catalog");
@@ -85,7 +89,7 @@ function Cascaron({
       {children}
       <MensajeEstado estado={estado} />
       <div className="flex items-center gap-2">
-        <Button type="submit" size="sm" cargando={enviando}>
+        <Button type="submit" size="sm" cargando={enviando} disabled={bloqueado}>
           {enviando ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
           {etiquetaBoton}
         </Button>
@@ -141,9 +145,10 @@ export function FormUniversidad({
 }) {
   const t = useTranslations("catalog");
   const k = universidad?.id ?? "nueva";
+  const [subiendoLogo, setSubiendoLogo] = useState(false);
 
   const formulario = (cerrar: () => void) => (
-        <Cascaron accion={guardarUniversidad} etiquetaBoton={t("save")} alTerminar={cerrar}>
+        <Cascaron accion={guardarUniversidad} etiquetaBoton={t("save")} alTerminar={cerrar} bloqueado={subiendoLogo}>
           <input type="hidden" name="id" value={universidad?.id ?? ""} />
           <div className="grid gap-3 sm:grid-cols-4">
             <Campo id={`u-siglas-${k}`} etiqueta={t("university.acronym")}>
@@ -163,9 +168,15 @@ export function FormUniversidad({
             </Campo>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor={`u-logo-${k}`}>{t("logo.label")}</Label>
-            <input id={`u-logo-${k}`} name="logo" type="file" accept="image/png,image/jpeg,image/webp"
-              className="block w-full text-sm file:mr-3 file:rounded-full file:border file:border-linea-fuerte file:bg-background file:px-3 file:py-2 file:text-sm file:font-medium" />
+            {/* Mismo tope que `guardarUniversidad` (MAXIMO_LOGO, 1 MB); sin SVG, que puede llevar scripts. */}
+            <CampoArchivo
+              name="logo"
+              tipo="imagen"
+              etiqueta={t("logo.label")}
+              extensiones={["png", "jpg", "jpeg", "webp"]}
+              maxMb={1}
+              onSubiendoCambio={setSubiendoLogo}
+            />
             {universidad?.logo && (
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="quitar_logo" value="si" className="size-4" />

@@ -27,6 +27,7 @@ import { estaEnLaVega } from "@/lib/la-vega-geografia";
 import { claveDia } from "@/lib/fechas";
 import { leerDocumentoDeIdentidad } from "@/server/ia/ocr";
 import { resolverCatalogo } from "@/server/universidades/catalogo-estudiante";
+import { leerArchivo } from "@/server/subidas/leer";
 
 /**
  * Guardado del expediente: la escritura de S5, alta y edición.
@@ -100,12 +101,15 @@ export async function actualizarExpediente(
     return { estado: "invalido" };
   }
 
-  // La foto es opcional en cada guardado: un `input file` vacío llega como un
-  // File de 0 bytes, no como null, así que hace falta comprobar el tamaño.
+  // La foto es opcional en cada guardado. Llega como referencia de la subida
+  // directa (`CampoArchivo`) o como `File` de los de antes: `leerArchivo` acepta
+  // los dos y devuelve `null` si no vino nada.
   let rutaFoto: string | null = null;
-  const foto = datos.get("foto");
+  const leida = await leerArchivo(datos, "foto", usuario.id);
+  const foto = leida.archivo;
 
-  if (foto instanceof File && foto.size > 0) {
+  if (leida.invalido) return { estado: "error" };
+  if (foto) {
     if (!TIPOS_FOTO.includes(foto.type)) return { estado: "foto_invalida" };
     if (foto.size > MAXIMO_FOTO) return { estado: "foto_grande" };
 
@@ -414,6 +418,7 @@ export async function actualizarExpediente(
   revalidatePath("/[locale]/estudiantes/expedientes", "page");
   revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
 
+  await leida.soltar();
   return { estado: "ok" };
 }
 

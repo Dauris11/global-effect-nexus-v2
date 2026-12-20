@@ -5,6 +5,7 @@ import { consultarUna } from "@/lib/db";
 import type { ExpedienteLeido } from "@/lib/expediente-papel";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { leerExpedienteEnPapel } from "@/server/ia/ocr-expediente";
+import { leerArchivos } from "@/server/subidas/leer";
 
 /**
  * Lectura de un expediente en papel para meterlo al portal. Como la vieja lectura de ficha escaneada,
@@ -22,8 +23,12 @@ export async function leerExpedienteEnPapelAction(datos: FormData): Promise<Esta
 
   if (!usuarioTienePermiso(usuario, "expedientes.escribir")) return { estado: "no_permitido" };
 
-  const archivos = datos.getAll("documento").filter((a): a is File => a instanceof File && a.size > 0);
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: así un PDF grande ya no choca con el tope de
+  // ~4,5 MB del cuerpo de la acción en Vercel.
+  const leidos = await leerArchivos(datos, "documento", usuario.id);
+  const archivos = leidos.archivos;
 
+  if (leidos.invalido) return { estado: "error" };
   if (archivos.length === 0) return { estado: "sin_archivo" };
 
   // El id solo sirve para el rastro de `extraccion_ocr`; si no tiene forma de id, se ignora.
@@ -31,7 +36,10 @@ export async function leerExpedienteEnPapelAction(datos: FormData): Promise<Esta
   const estudianteId = UUID.test(crudo) ? crudo : null;
   const r = await leerExpedienteEnPapel(archivos, usuario.id, estudianteId);
 
+  // Si la lectura falla, los archivos se quedan en el bucket temporal: quien lee puede reintentar sin volver a
+  // subirlos (y si se abandona, los barre el cron a las 24 h).
   if (r.estado !== "ok") return r;
+  await leidos.soltar();
 
   // En el alta, antes de crear nada: ¿ese estudiante ya está en el portal? Primero por cédula
   // (sin guiones), después por el nombre exacto sin importar mayúsculas ni espacios.

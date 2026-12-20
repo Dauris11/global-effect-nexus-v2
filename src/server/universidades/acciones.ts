@@ -9,6 +9,7 @@ import { leerPuntosPorLetra } from "@/lib/indice-academico";
 import { leerListaDePensum } from "@/lib/pensum";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { subirAvatar } from "@/lib/supabase/almacen";
+import { leerArchivo } from "@/server/subidas/leer";
 
 /**
  * Escrituras del catálogo universidad → carrera → pénsum → materias.
@@ -125,10 +126,13 @@ export async function guardarUniversidad(_p: EstadoCatalogo, d: FormData): Promi
 
   // El logo se valida ANTES de escribir nada: un logo malo no debe dejar la
   // universidad creada a medias.
-  const archivo = d.get("logo");
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivo` acepta los dos.
+  const leido = await leerArchivo(d, "logo", usuario.id);
+  const archivo = leido.archivo;
   let logo: { bytes: Uint8Array; extension: "png" | "jpg" | "webp"; tipo: string } | null = null;
 
-  if (archivo instanceof File && archivo.size > 0) {
+  if (leido.invalido) return { estado: "error" };
+  if (archivo) {
     if (archivo.size > MAXIMO_LOGO) return { estado: "logo_grande" };
 
     const bytes = new Uint8Array(await archivo.arrayBuffer());
@@ -191,6 +195,7 @@ export async function guardarUniversidad(_p: EstadoCatalogo, d: FormData): Promi
 
   refrescar();
 
+  await leido.soltar();
   return { estado: "ok" };
 }
 

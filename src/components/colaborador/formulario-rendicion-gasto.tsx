@@ -5,7 +5,6 @@ import {
   AlertCircle,
   Building2,
   Calendar,
-  Camera,
   CheckCircle2,
   FileText,
   Info,
@@ -18,6 +17,7 @@ import {
 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Link, useRouter } from "@/i18n/navigation";
+import { codificarReferencia, type ReferenciaSubida } from "@/lib/subidas";
 import { cn } from "@/lib/utils";
 import type { SolicitudParaRendir } from "@/server/colaborador/consultas";
 import {
@@ -49,6 +50,10 @@ interface FormularioRendicionGastoProps {
   onExito?: () => void;
 }
 
+/** Lo que `enviarRendicionGastoAction` admite (`FORMATOS_COMPROBANTE`, 10 MB); el servidor vuelve a validar. */
+const EXTENSIONES_COMPROBANTE = ["pdf", "png", "jpg", "jpeg", "webp"];
+const MAXIMO_COMPROBANTE_MB = 10;
+
 const SELECT_CLASS =
   "campo w-full";
 
@@ -65,10 +70,12 @@ export function FormularioRendicionGasto({
   const [escaneandoOcr, setEscaneandoOcr] = useState(false);
   const [ocrCompletado, setOcrCompletado] = useState(false);
   const [ocrManual, setOcrManual] = useState(false);
-  const [archivoNombre, setArchivoNombre] = useState<string | null>(null);
-  // El archivo en sí, no su vista previa: la URL `blob:` solo vive en este
-  // navegador y contabilidad no podía abrirla.
-  const [archivo, setArchivo] = useState<File | null>(null);
+  // El archivo ya subido directo a Storage (`CampoArchivo`): viaja su referencia, que el OCR y el envío leen
+  // del bucket temporal. Nunca la URL `blob:` de la vista previa, que solo vive en este navegador.
+  const [archivo, setArchivo] = useState<ReferenciaSubida | null>(null);
+  const [subiendo, setSubiendo] = useState(false);
+  // Tras enviar, la referencia ya no sirve (el servidor soltó el archivo): el campo se vuelve a montar vacío.
+  const [vueltaArchivo, setVueltaArchivo] = useState(0);
 
   // Campos del formulario
   const [proveedorNombre, setProveedorNombre] = useState("");
@@ -90,17 +97,14 @@ export function FormularioRendicionGasto({
   );
 
   // Extracción real con OCR en servidor (`leerComprobanteFiscal`)
-  const procesarArchivoOcr = async (file: File) => {
-    setArchivoNombre(file.name);
-    setArchivo(file);
-
+  const procesarArchivoOcr = async (ref: ReferenciaSubida) => {
     setEscaneandoOcr(true);
     setOcrCompletado(false);
     setOcrManual(false);
 
     try {
       const formData = new FormData();
-      formData.set("comprobante", file);
+      formData.set("comprobante", codificarReferencia(ref));
       const resultado = await extraerComprobanteOcrAction(formData);
 
       if (resultado.estado === "ok") {
@@ -142,7 +146,7 @@ export function FormularioRendicionGasto({
     formData.set("monto_itbis", montoItbis);
     formData.set("concepto", concepto);
     if (archivo) {
-      formData.set("comprobante", archivo);
+      formData.set("comprobante", codificarReferencia(archivo));
     }
     if (ocrData) {
       formData.set("ocr_data", JSON.stringify(ocrData));
@@ -163,7 +167,7 @@ export function FormularioRendicionGasto({
         setEstudianteId("");
         setBusquedaEstudiante("");
         setArchivo(null);
-        setArchivoNombre(null);
+        setVueltaArchivo((n) => n + 1);
         setOcrCompletado(false);
         setOcrManual(false);
         if (onExito) onExito();
@@ -273,41 +277,36 @@ export function FormularioRendicionGasto({
           {/* La foto va en el primer paso porque el OCR rellena los campos del
               proveedor que vienen justo después: subirla primero ahorra teclear. */}
           <PasoFormulario titulo={t("pasos.comprobante")}>
-          {/* Zona de Carga con Cámara u OCR */}
-          <div className="rounded-control border-2 border-dashed border-marca-500/30 bg-marca-50 p-4 text-center">
-            <input
-              type="file"
-              id="archivo-factura"
-              accept="image/jpeg,image/png,image/webp,application/pdf"
+          {/* Comprobante: la cámara trasera en el móvil; al terminar de subir, el OCR rellena los campos. */}
+          <div className="space-y-2">
+            <CampoArchivo
+              key={vueltaArchivo}
+              name="comprobante"
+              tipo="documento"
+              etiqueta={t("uploadReceiptPrompt")}
+              extensiones={EXTENSIONES_COMPROBANTE}
+              maxMb={MAXIMO_COMPROBANTE_MB}
               capture="environment"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) procesarArchivoOcr(file);
+              onCambio={(refs) => {
+                const ref = refs[0] ?? null;
+                setArchivo(ref);
+                if (!ref) {
+                  setOcrData(null);
+                  setOcrCompletado(false);
+                  setOcrManual(false);
+                  return;
+                }
+                void procesarArchivoOcr(ref);
               }}
+              onSubiendoCambio={setSubiendo}
             />
 
-            <label
-              htmlFor="archivo-factura"
-              className="flex flex-col items-center justify-center cursor-pointer space-y-2 py-3 active:scale-95 transition-all"
-            >
-              <div className="flex size-12 items-center justify-center rounded-full bg-card shadow-xs text-marca-500">
-                {escaneandoOcr ? (
-                  <Loader2 className="size-6 animate-spin" />
-                ) : (
-                  <Camera className="size-6" />
-                )}
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-tinta">
-                  {escaneandoOcr ? t("ocrScanning") : t("uploadReceiptPrompt")}
-                </p>
-                {archivoNombre && (
-                  <p className="text-xs text-tinta/60">{archivoNombre}</p>
-                )}
-              </div>
-            </label>
-
+            {escaneandoOcr && (
+              <p role="status" className="flex items-center gap-1.5 text-xs font-medium text-tinta-2">
+                <Loader2 className="size-4 animate-spin text-marca-500" />
+                {t("ocrScanning")}
+              </p>
+            )}
             {ocrCompletado && (
               <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-status-success/10 px-3 py-1 text-xs font-semibold text-status-success-fg">
                 <CheckCircle2 className="size-4" />
@@ -497,7 +496,7 @@ export function FormularioRendicionGasto({
           <div className="flex justify-end pt-2">
             <Button size="lg"
               type="submit"
-              disabled={isPending || escaneandoOcr}
+              disabled={isPending || escaneandoOcr || subiendo}
               className="w-full sm:w-auto"
             >
               {isPending ? (

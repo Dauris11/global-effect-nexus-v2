@@ -11,6 +11,7 @@ import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
 import { borrarDocumento, MAXIMO_MATERIAL, subirMaterial } from "@/lib/supabase/almacen";
+import { leerArchivo, leerArchivos } from "@/server/subidas/leer";
 import { vistaPreviaDeArchivo } from "@/server/habitudes/vista-previa";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { fechaHoyRD } from "@/lib/transporte";
@@ -49,12 +50,17 @@ export async function subirRecursoHabitudesAction(
   }
   if (!archivoNombre) return { ok: false, mensaje: "Debes adjuntar un archivo válido." };
 
-  const archivo = datos.get("archivo");
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivo` acepta los dos.
+  const leido = await leerArchivo(datos, "archivo", usuario.id);
+  if (leido.invalido) {
+    return { ok: false, mensaje: "No se pudo subir el archivo al almacén. Inténtalo de nuevo." };
+  }
+  const archivo = leido.archivo;
   let urlFinal = archivoUrl;
   let portadaRuta: string | null = null;
   let vistazo: unknown = null;
 
-  if (archivo && archivo instanceof File && archivo.size > 0) {
+  if (archivo) {
     if (archivo.size > MAXIMO_MATERIAL) {
       return { ok: false, mensaje: "El archivo supera el tamaño máximo permitido de 20 MB." };
     }
@@ -110,6 +116,7 @@ export async function subirRecursoHabitudesAction(
     });
 
     revalidatePath("/habitudes");
+    await leido.soltar();
     return { ok: true, mensaje: "Recurso compartido exitosamente en el Hub.", id: res.id };
   } catch (err) {
     console.error("[habitudes] Error al registrar recurso:", err);
@@ -313,9 +320,12 @@ export async function registrarVisitaLiceoAction(
 
   // Las fotos viajan como archivos y se guardan en el bucket privado: antes el
   // cliente mandaba URLs inventadas y quien auditaba veía imágenes rotas.
-  const fotos = datos
-    .getAll("fotos")
-    .filter((f): f is File => f instanceof File && f.size > 0);
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivos` acepta los dos.
+  const leidas = await leerArchivos(datos, "fotos", usuario.id);
+  if (leidas.invalido) {
+    return { ok: false, mensaje: "No se pudieron subir las fotos de evidencia. Inténtalo de nuevo." };
+  }
+  const fotos = leidas.archivos;
   if (fotos.length > MAXIMO_FOTOS_VISITA) {
     return { ok: false, mensaje: `Puedes adjuntar hasta ${MAXIMO_FOTOS_VISITA} fotos por visita.` };
   }
@@ -360,6 +370,7 @@ export async function registrarVisitaLiceoAction(
     });
 
     revalidatePath("/habitudes");
+    await leidas.soltar();
     return {
       ok: true,
       mensaje: "Visita y evidencias registradas exitosamente.",

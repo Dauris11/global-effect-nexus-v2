@@ -4,12 +4,12 @@ import { useMemo, useState, useTransition } from "react";
 import {
   AlertCircle,
   Loader2,
-  Paperclip,
   Save,
   Send,
 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,9 @@ import {
   DIAS_SEMANA_PASAJE,
   esRncOCedulaFormatoValido,
   esSolicitudDinamica,
+  FORMATOS_COTIZACION,
   LUGAR_PASAJE_OTRO,
+  MAXIMO_COTIZACION_BYTES,
   MAXIMO_TEXTO,
   PERIODOS_PASAJE,
   SOLICITUDES_DINAMICAS,
@@ -43,6 +45,10 @@ export type CatalogosSolicitud = {
   proveedoresEstudiantes: readonly ProveedorOpcion[];
   lugaresPasaje: readonly LugarPasaje[];
 };
+
+/** Lo que `guardarSolicitudDinamica` admite como cotización; el servidor vuelve a validar. */
+const EXTENSIONES_COTIZACION = Object.keys(FORMATOS_COTIZACION);
+const MAXIMO_COTIZACION_MB = MAXIMO_COTIZACION_BYTES / (1024 * 1024);
 
 const SELECT =
   "campo w-full";
@@ -99,6 +105,9 @@ export function FormularioSolicitudDinamica({
   const [proveedorNombre, setProveedorNombre] = useState(solicitud?.proveedor_nombre ?? "");
   const [proveedorRnc, setProveedorRnc] = useState(solicitud?.proveedor_rnc ?? "");
   const [detalle, setDetalle] = useState(solicitud?.detalle ?? "");
+  const [subiendo, setSubiendo] = useState(false);
+  // Tras guardar, la cotización ya salió del bucket temporal: el campo se vacía para no reenviar una referencia muerta.
+  const [vueltaCotizacion, setVueltaCotizacion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [enviando, iniciar] = useTransition();
 
@@ -237,6 +246,7 @@ export function FormularioSolicitudDinamica({
         setDetalle("");
       }
 
+      setVueltaCotizacion((n) => n + 1);
       alGuardar?.();
       if (!esEdicion && hrefLista && res.id) router.replace(`${hrefLista}?nuevo=${res.id}`);
       else router.refresh();
@@ -263,6 +273,8 @@ export function FormularioSolicitudDinamica({
           onChange={(e) => {
             setTipo(e.target.value as TipoSolicitudDinamica);
             setError(null);
+            // Cambiar de tipo desmonta el campo de cotización (y su subida): no puede dejar el envío bloqueado.
+            setSubiendo(false);
           }}
           className={SELECT}
         >
@@ -345,16 +357,14 @@ export function FormularioSolicitudDinamica({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="sol-cot-mat" className="flex items-center gap-1.5 text-xs font-medium text-tinta-2">
-              <Paperclip className="size-4" />
-              {td("cotizacionOpcional")}
-            </Label>
-            <Input
-              id="sol-cot-mat"
+            <CampoArchivo
+              key={vueltaCotizacion}
               name="cotizacion"
-              type="file"
-              accept=".pdf,.png,.jpg,.jpeg"
-              className="h-9 text-xs file:mr-3 file:rounded-full file:border-0 file:bg-muted file:px-2.5 file:py-1 file:text-xs file:font-medium"
+              tipo="documento"
+              etiqueta={td("cotizacionOpcional")}
+              extensiones={EXTENSIONES_COTIZACION}
+              maxMb={MAXIMO_COTIZACION_MB}
+              onSubiendoCambio={setSubiendo}
             />
             {solicitud?.cotizacion && (
               <p className="texto-meta">
@@ -603,16 +613,14 @@ export function FormularioSolicitudDinamica({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="sol-cot-otro" className="flex items-center gap-1.5 text-xs font-medium text-tinta-2">
-              <Paperclip className="size-4" />
-              {td("cotizacionOpcional")}
-            </Label>
-            <Input
-              id="sol-cot-otro"
+            <CampoArchivo
+              key={vueltaCotizacion}
               name="cotizacion"
-              type="file"
-              accept=".pdf,.png,.jpg,.jpeg"
-              className="h-9 text-xs file:mr-3 file:rounded-full file:border-0 file:bg-muted file:px-2.5 file:py-1 file:text-xs file:font-medium"
+              tipo="documento"
+              etiqueta={td("cotizacionOpcional")}
+              extensiones={EXTENSIONES_COTIZACION}
+              maxMb={MAXIMO_COTIZACION_MB}
+              onSubiendoCambio={setSubiendo}
             />
             {solicitud?.cotizacion && (
               <p className="texto-meta">
@@ -649,7 +657,7 @@ export function FormularioSolicitudDinamica({
       )}
 
       <div className="flex items-center justify-end gap-2 border-t border-linea pt-4">
-        <Button type="submit" cargando={enviando} disabled={enviando}>
+        <Button type="submit" cargando={enviando} disabled={enviando || subiendo}>
           {enviando ? (
             <Loader2 className="size-4 animate-spin" />
           ) : esEdicion ? (

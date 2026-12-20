@@ -7,11 +7,11 @@ import {
   MessageSquare,
   Paperclip,
   Pencil,
-  Upload,
 } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
 import { AvatarPersona } from "@/components/app/avatar-persona";
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { Button } from "@/components/ui/button";
 import { Dato, FilaDatos } from "@/components/ui/dato";
 import {
@@ -28,6 +28,8 @@ import { fechaCorta } from "@/lib/fechas";
 import {
   type AccionSolicitud,
   esSolicitudDinamica,
+  FORMATOS_COTIZACION,
+  MAXIMO_COTIZACION_BYTES,
   MAXIMO_TEXTO,
   visualDeSolicitud,
 } from "@/lib/solicitudes";
@@ -44,6 +46,10 @@ import {
   FormularioSolicitudDinamica,
   type CatalogosSolicitud,
 } from "./formulario-solicitud-dinamica";
+
+/** Lo que `reemplazarCotizacionCompra` admite; el servidor vuelve a validar. */
+const EXTENSIONES_COTIZACION = Object.keys(FORMATOS_COTIZACION);
+const MAXIMO_COTIZACION_MB = MAXIMO_COTIZACION_BYTES / (1024 * 1024);
 
 /**
  * Cuerpo de una solicitud: campos específicos por tipo, detalle, cotización,
@@ -62,6 +68,7 @@ export function DetalleSolicitud({
   const td = useTranslations("requests.dinamica");
   const locale = useLocale() as Locale;
   const comentarioRef = useRef<HTMLTextAreaElement>(null);
+  const formularioCotizacion = useRef<HTMLFormElement>(null);
   const [sinMotivo, setSinMotivo] = useState(false);
   const [editando, setEditando] = useState(false);
   const [estado, enviar, enviando] = useActionState<EstadoPasoSolicitud, FormData>(
@@ -241,32 +248,27 @@ export function DetalleSolicitud({
             </FilaDatos>
 
             {puedeReemplazarCotizacion && (
-              <form action={enviarCotizacion}>
+              // Se envía solo en cuanto el archivo termina de subir, como antes al elegirlo. React vacía el
+              // formulario tras la acción (`reset`), y con él el campo: la referencia ya no sirve.
+              <form ref={formularioCotizacion} action={enviarCotizacion} className="w-full space-y-1.5">
                 <input type="hidden" name="id" value={solicitud.id} />
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-control border border-linea bg-card px-2.5 py-1 text-xs font-medium text-tinta-2 transition-colors hover:bg-muted hover:text-tinta">
-                  <input
-                    type="file"
-                    name="cotizacion"
-                    accept=".pdf,.png,.jpg,.jpeg,.docx"
-                    className="sr-only"
-                    disabled={subiendoCotizacion}
-                    onChange={(e) => {
-                      if (e.currentTarget.files?.[0]) {
-                        e.currentTarget.form?.requestSubmit();
-                      }
-                    }}
-                  />
-                  {subiendoCotizacion ? (
+                <CampoArchivo
+                  name="cotizacion"
+                  tipo="documento"
+                  etiqueta={t("purchase.replaceQuote")}
+                  extensiones={EXTENSIONES_COTIZACION}
+                  maxMb={MAXIMO_COTIZACION_MB}
+                  deshabilitado={subiendoCotizacion}
+                  onCambio={(refs) => {
+                    if (refs.length > 0) formularioCotizacion.current?.requestSubmit();
+                  }}
+                />
+                {subiendoCotizacion && (
+                  <p role="status" className="flex items-center gap-1.5 text-xs text-tinta-2">
                     <Loader2 className="size-4 animate-spin text-marca-500" />
-                  ) : (
-                    <Upload className="size-4 text-marca-600" />
-                  )}
-                  <span>
-                    {subiendoCotizacion
-                      ? t("purchase.replacingQuote")
-                      : t("purchase.replaceQuote")}
-                  </span>
-                </label>
+                    {t("purchase.replacingQuote")}
+                  </p>
+                )}
               </form>
             )}
           </div>

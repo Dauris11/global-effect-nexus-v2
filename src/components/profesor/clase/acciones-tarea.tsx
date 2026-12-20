@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { BookmarkPlus, Pencil, Save, Trash2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 import { MenuMasAcciones, type AccionDeMenu } from "@/components/app/menu-mas-acciones";
 import { SidePanelForm } from "@/components/app/side-panel-form";
@@ -79,6 +80,7 @@ function PanelEditarTarea({ p, onCerrar }: { p: PublicacionDeClase; onCerrar: ()
   const avisar = useToast();
   const router = useRouter();
   const [error, setError] = useState<EstadoTarea | null>(null);
+  const [subiendo, setSubiendo] = useState(false);
   const [pendiente, iniciar] = useTransition();
   const examen = p.tipo === "examen";
 
@@ -101,7 +103,8 @@ function PanelEditarTarea({ p, onCerrar }: { p: PublicacionDeClase; onCerrar: ()
       title={examen ? t("tasks.editExam") : t("tasks.editTitle")}
       submitLabel={t("tasks.saveChanges")}
       submitIcon={<Save aria-hidden />}
-      pending={pendiente}
+      // Mientras el adjunto sube no se guarda: la tarea se quedaría con el archivo de antes.
+      pending={pendiente || subiendo}
       action={guardar}
       moreDetails={
         <div className="space-y-2">
@@ -126,15 +129,20 @@ function PanelEditarTarea({ p, onCerrar }: { p: PublicacionDeClase; onCerrar: ()
       {!examen && (
         <>
           <div className="space-y-2">
-            <Label htmlFor="e-adjunto">{p.enlace ? t("tasks.replaceAttachment") : t("tasks.attachment")}</Label>
-            <Input id="e-adjunto" name="adjunto" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx,.zip" />
-            {p.enlace ? (
+            {/* Lo mismo que acepta `revisarAdjunto` (FORMATOS_ADJUNTO y MAXIMO_MB_ADJUNTO). */}
+            <CampoArchivo
+              name="adjunto"
+              tipo="documento"
+              etiqueta={p.enlace ? t("tasks.replaceAttachment") : t("tasks.attachment")}
+              extensiones={["pdf", "jpg", "jpeg", "png", "docx", "zip"]}
+              maxMb={10}
+              onSubiendoCambio={setSubiendo}
+            />
+            {p.enlace && (
               <label className="text-label flex min-h-11 items-center gap-2">
                 <input type="checkbox" name="quitar_adjunto" className="size-4 accent-marca-500" />
                 {t("tasks.removeAttachment")}
               </label>
-            ) : (
-              <p className="text-meta">{t("tasks.attachmentHint")}</p>
             )}
           </div>
           <OpcionesEntrega modoInicial={esModoEntrega(p.modoEntrega) ? p.modoEntrega : "ambos"} formatosIniciales={p.formatos} />

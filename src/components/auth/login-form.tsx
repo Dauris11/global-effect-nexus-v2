@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
 import { mailtoSoporte } from "@/lib/contacto-soporte";
-import { crearClienteNavegador } from "@/lib/supabase/client";
 import { iniciarSesion, type EstadoLogin, type ErrorLogin } from "@/server/auth/acciones";
 
 /** Errores que además de los del servidor puede mostrar este formulario (Google, enlace de vuelta, sin red). */
@@ -146,6 +145,9 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
     setYendoAGoogle(true);
     guardarConfianza(confiar);
 
+    // supabase-js (~57 KB gz) solo hace falta para este botón: se carga al pulsarlo y no en cada visita al
+    // login (medición del 20 dic 2026; el usuario y la contraseña van por una acción de servidor).
+    const { crearClienteNavegador } = await import("@/lib/supabase/client");
     const supabase = crearClienteNavegador();
     const siguiente = destino ? `?next=${encodeURIComponent(destino)}` : "";
     const consulta: Record<string, string> = {};

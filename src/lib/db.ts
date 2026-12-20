@@ -41,8 +41,11 @@ function crearPool(): Pool {
     ssl: connectionString.includes("localhost")
       ? undefined
       : { rejectUnauthorized: false },
-    max: esServerless ? 2 : 10,
-    idleTimeoutMillis: esServerless ? 5_000 : 30_000,
+    // Medición del 20 dic 2026: un `/inicio` lanza 15–20 consultas entre layout y página; con 2 conexiones se
+    // encolaban, y cerrarlas a los 5 s obligaba a abrir TLS de nuevo en casi cada clic. En modo transacción
+    // (6543) Supavisor reparte las conexiones reales, así que unas pocas más por instancia no agotan nada.
+    max: esServerless ? 6 : 10,
+    idleTimeoutMillis: esServerless ? 20_000 : 30_000,
     connectionTimeoutMillis: 10_000,
   });
 }

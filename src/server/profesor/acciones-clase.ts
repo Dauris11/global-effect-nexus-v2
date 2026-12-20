@@ -11,6 +11,7 @@ import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_MATERIAL, subirMaterial, TIPOS_MATERIAL } from "@/lib/supabase/almacen";
+import { leerArchivo } from "@/server/subidas/leer";
 
 /**
  * Acciones de la pantalla de clase del docente que no existían como un solo
@@ -210,16 +211,18 @@ export async function publicarMaterialDeClase(datos: FormData): Promise<{ estado
   const titulo = String(datos.get("titulo") ?? "").trim().slice(0, 160);
   const descripcion = String(datos.get("descripcion") ?? "").trim().slice(0, 900);
   const tipo = String(datos.get("tipo") ?? "material") === "anuncio" ? "anuncio" : "material";
-  const archivo = datos.get("archivo");
-  const hayArchivo = archivo instanceof File && archivo.size > 0;
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivo` acepta los dos.
+  const leido = await leerArchivo(datos, "archivo", permiso.usuario.id);
+  const archivo = leido.archivo;
 
   if (!UUID.test(claseId) || !titulo) return { estado: "invalido" };
   // Una clase de 360 sin estudiantes todavía no tiene período: decirlo, no «Escribe un título».
   if (origen === "g360" && !UUID.test(periodoId)) return { estado: "no_encontrado" };
+  if (leido.invalido) return { estado: "error" };
 
   let ruta: string | null = null;
 
-  if (hayArchivo) {
+  if (archivo) {
     if (!(TIPOS_MATERIAL as readonly string[]).includes(archivo.type)) {
       return { estado: "archivo_no_admitido" };
     }
@@ -242,7 +245,7 @@ export async function publicarMaterialDeClase(datos: FormData): Promise<{ estado
 
     if (!suya) return { estado: "no_encontrado" };
 
-    if (ruta && hayArchivo) {
+    if (ruta && archivo) {
       const subida = await subirMaterial(ruta, archivo);
 
       if (!subida.ok) return { estado: "error" };
@@ -267,6 +270,7 @@ export async function publicarMaterialDeClase(datos: FormData): Promise<{ estado
       entidadId: creada?.id,
       datos: { titulo, tipo, origen, clase: claseId },
     });
+    await leido.soltar();
   } catch (error) {
     console.error("[docencia] no se pudo publicar el material", error);
 

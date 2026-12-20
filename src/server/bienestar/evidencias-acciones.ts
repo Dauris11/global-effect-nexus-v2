@@ -10,6 +10,7 @@ import { MAXIMO_EVIDENCIA, MES_SERVICIO, TIPOS_EVIDENCIA } from "@/lib/servicio-
 import { borrarDocumento, subirEntrega } from "@/lib/supabase/almacen";
 import { revisarEvidenciaEnBase } from "@/server/bienestar/evidencias-nucleo";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
+import { leerArchivo } from "@/server/subidas/leer";
 
 /**
  * Escrituras del servicio mensual con evidencia.
@@ -54,10 +55,13 @@ export async function subirEvidenciaServicio(
 
   if (!estudiante.id) return { estado: "sin_expediente" };
 
-  const archivo = datos.get("archivo");
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivo` acepta los dos.
+  const leido = await leerArchivo(datos, "archivo", usuario.id);
+  const archivo = leido.archivo;
   const descripcion = String(datos.get("descripcion") ?? "").trim().slice(0, 500) || null;
 
-  if (!(archivo instanceof File) || archivo.size === 0) return { estado: "archivo" };
+  if (leido.invalido) return { estado: "error" };
+  if (!archivo) return { estado: "archivo" };
   if (archivo.size > MAXIMO_EVIDENCIA) return { estado: "archivo" };
   if (!(TIPOS_EVIDENCIA as readonly string[]).includes(archivo.type)) return { estado: "archivo" };
 
@@ -97,6 +101,7 @@ export async function subirEvidenciaServicio(
 
   refrescar();
 
+  await leido.soltar();
   return { estado: "ok" };
 }
 

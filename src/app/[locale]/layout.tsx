@@ -7,7 +7,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { AplicadorApariencia } from "@/components/apariencia/aplicador-apariencia";
 import { ToastProvider } from "@/components/app/toaster";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesPublicos } from "@/i18n/mensajes-cliente";
 import { routing } from "@/i18n/routing";
 import { SCRIPT_APARIENCIA } from "@/lib/apariencia";
 import { BLANCO } from "@/lib/paleta";
@@ -90,9 +90,9 @@ export default async function LayoutRaiz({
   // Fija el idioma para esta petición sin leer cabeceras: es lo que permite servir `/` desde caché (ISR).
   setRequestLocale(locale);
 
-  // Solo los espacios que consumen componentes cliente. Sin este recorte se
-  // serializarían los 45 KB de mensajes en cada página.
-  const messages = await mensajesCliente();
+  // Solo lo que usan las rutas públicas: el portal pone el juego completo en su propio layout, así el login
+  // y la portada no cargan los textos de todos los módulos.
+  const messages = await mensajesPublicos();
 
   return (
     <html lang={locale} className={`${jakarta.variable} ${plexMono.variable}`} suppressHydrationWarning>

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { EmptyState } from "@/components/app/empty-state";
 import { FilterBar, type ChipEstado, type SelectorFiltro } from "@/components/app/filter-bar";
 import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
@@ -388,6 +389,7 @@ function PanelMaterial({
   onOpenChange: (v: boolean) => void;
 }) {
   const t = useTranslations("academies");
+  const [subiendo, setSubiendo] = useState(false);
   const [estado, enviar, enviando] = useActionState<EstadoAcademias, FormData>(
     async (previo, datos) => {
       const resultado = await guardarMaterial(previo, datos);
@@ -406,7 +408,8 @@ function PanelMaterial({
       title={material ? t("materials.editTitle") : t("materials.newTitle")}
       description={t("materials.formSubtitle")}
       action={enviar}
-      pending={enviando}
+      // Mientras el archivo sube no se guarda: el material quedaría sin él.
+      pending={enviando || subiendo}
       submitIcon={<Save className="size-4" aria-hidden />}
       submitLabel={
         enviando
@@ -504,13 +507,14 @@ function PanelMaterial({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor={`m-archivo-${clave}`}>{t("field.file")}</Label>
-        <Input
-          id={`m-archivo-${clave}`}
+        {/* Lo mismo que acepta `guardarMaterial` (TIPOS_MATERIAL, MAXIMO_MATERIAL de 20 MB). */}
+        <CampoArchivo
           name="archivo"
-          type="file"
-          accept=".pdf,.png,.jpg,.jpeg,.pptx,.docx"
-          className="cursor-pointer"
+          tipo="documento"
+          etiqueta={t("field.file")}
+          extensiones={["pdf", "png", "jpg", "jpeg", "pptx", "docx"]}
+          maxMb={20}
+          onSubiendoCambio={setSubiendo}
         />
         {material?.archivo_nombre && (
           <p className="text-meta text-xs">

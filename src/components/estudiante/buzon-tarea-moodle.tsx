@@ -17,11 +17,11 @@ import {
   Loader2,
   MessageSquare,
   Sparkles,
-  Upload,
   User,
 } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,6 +30,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
 import type { AsignacionMoodleDetalle } from "@/lib/moodle";
+import { codificarReferencia, type ReferenciaSubida } from "@/lib/subidas";
 import { cn } from "@/lib/utils";
 import { entregarTareaMoodleAction } from "@/server/moodle/acciones";
 
@@ -46,7 +47,9 @@ export function BuzonTareaMoodle({
   const locale = useLocale();
   const router = useRouter();
 
-  const [archivoSeleccionado, setArchivoSeleccionado] = useState<File | null>(null);
+  // El archivo ya subido directo a Storage (`CampoArchivo`): aquí solo viaja su referencia.
+  const [archivoSeleccionado, setArchivoSeleccionado] = useState<ReferenciaSubida | null>(null);
+  const [subiendo, setSubiendo] = useState(false);
   const [textoRespuesta, setTextoRespuesta] = useState(
     asignacion.entrega_texto_respuesta ?? "",
   );
@@ -61,40 +64,6 @@ export function BuzonTareaMoodle({
   const [isPending, startTransition] = useTransition();
 
   const formatos = asignacion.formatos_permitidos.map((f) => f.toLowerCase().trim());
-
-  const manejarCambioArchivo = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setErrorValidacion(null);
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Validación 1: Tamaño en MB
-    const tamanoMb = file.size / (1024 * 1024);
-    if (tamanoMb > asignacion.limite_mb) {
-      setErrorValidacion(
-        t("errorFileSize", {
-          actual: tamanoMb.toFixed(1),
-          max: asignacion.limite_mb,
-        }),
-      );
-      e.target.value = "";
-      return;
-    }
-
-    // Validación 2: Extensión
-    const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-    if (formatos.length > 0 && !formatos.includes(ext)) {
-      setErrorValidacion(
-        t("errorFileFormat", {
-          ext: `.${ext}`,
-          allowed: formatos.map((f) => `.${f}`).join(", "),
-        }),
-      );
-      e.target.value = "";
-      return;
-    }
-
-    setArchivoSeleccionado(file);
-  };
 
   const ejecutarEntrega = (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,11 +82,11 @@ export function BuzonTareaMoodle({
       return;
     }
 
-    // El archivo viaja de verdad: el servidor lo sube y lo valida; el navegador
-    // ya no inventa una URL ni declara su propio tamaño y formato.
+    // Viaja la referencia de lo subido: el servidor descarga los bytes reales y los valida; el navegador
+    // no inventa una URL ni declara su propio tamaño y formato.
     const formData = new FormData();
     formData.set("asignacion_id", asignacion.id);
-    if (archivoSeleccionado) formData.set("archivo", archivoSeleccionado);
+    if (archivoSeleccionado) formData.set("archivo", codificarReferencia(archivoSeleccionado));
     formData.set("texto_respuesta", textoRespuesta);
     formData.set("comentario_estudiante", comentarioEstudiante);
 
@@ -328,39 +297,19 @@ export function BuzonTareaMoodle({
           {/* Formulario de Entrega */}
           {editandoEntrega ? (
             <form onSubmit={ejecutarEntrega} className="space-y-4">
-              <div className="rounded-control border-2 border-dashed border-marca-500/30 bg-marca-50/40 p-6 text-center">
-                <input
-                  type="file"
-                  id="archivo-moodle"
-                  accept={formatos.map((f) => `.${f}`).join(",")}
-                  className="hidden"
-                  onChange={manejarCambioArchivo}
-                />
-
-                <label
-                  htmlFor="archivo-moodle"
-                  className="flex flex-col items-center justify-center cursor-pointer space-y-2 active:scale-95 transition-all"
-                >
-                  <div className="flex size-12 items-center justify-center rounded-full bg-card shadow-xs text-marca-500">
-                    <Upload className="size-6" />
-                  </div>
-                  <div className="min-w-0 max-w-full">
-                    <p className="break-all text-sm font-semibold text-tinta">
-                      {archivoSeleccionado
-                        ? archivoSeleccionado.name
-                        : t("uploadFilePrompt")}
-                    </p>
-                    <p className="text-xs text-tinta/60">
-                      {archivoSeleccionado
-                        ? `${(archivoSeleccionado.size / (1024 * 1024)).toFixed(2)} MB`
-                        : t("uploadFileLimits", {
-                            limit: asignacion.limite_mb,
-                            formats: formatos.join(", "),
-                          })}
-                    </p>
-                  </div>
-                </label>
-              </div>
+              {/* En la vista previa del docente no se sube nada: el archivo no iría a ninguna entrega. */}
+              <CampoArchivo
+                name="archivo"
+                tipo="documento"
+                extensiones={formatos.length > 0 ? formatos : undefined}
+                maxMb={asignacion.limite_mb}
+                deshabilitado={esVistaPrevia}
+                onCambio={(refs) => {
+                  setErrorValidacion(null);
+                  setArchivoSeleccionado(refs[0] ?? null);
+                }}
+                onSubiendoCambio={setSubiendo}
+              />
 
               <div>
                 <Label htmlFor="respuesta-escrita">{t("answerText")}</Label>
@@ -398,6 +347,7 @@ export function BuzonTareaMoodle({
                 <Button size="lg"
                   type="submit"
                   cargando={isPending}
+                  disabled={subiendo}
                 >
                   {isPending ? (
                     <Loader2 className="mr-2 size-4 animate-spin" />

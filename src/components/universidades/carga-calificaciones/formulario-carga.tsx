@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { AlertCircle, FileUp, ScanSearch } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { SidePanelForm } from "@/components/app/side-panel-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -112,11 +113,16 @@ export function FormularioCarga({
           </div>
 
           {medio === "archivo" ? (
-            <div className="space-y-1.5">
-              <Label htmlFor="carga-archivo">{t("form.file")}</Label>
-              <input id="carga-archivo" name="archivo" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required
-                className="block w-full text-sm file:mr-3 file:rounded-full file:border file:border-linea-fuerte file:bg-background file:px-3 file:py-2 file:text-sm file:font-medium" />
-            </div>
+            // Lo que acepta la lectura con IA (TIPOS_DOCUMENTO_OCR) y su tope (MAXIMO_DOCUMENTO_OCR, 5 MB).
+            // `SidePanelForm` no deja desactivar el botón: mientras sube, lo frena la validez nativa del campo.
+            <CampoArchivo
+              name="archivo"
+              tipo="documento"
+              etiqueta={t("form.file")}
+              extensiones={["pdf", "jpg", "jpeg", "png", "webp"]}
+              maxMb={5}
+              requerido
+            />
           ) : (
             <div className="space-y-1.5">
               <Label htmlFor="carga-lista">{t("form.list")}</Label>

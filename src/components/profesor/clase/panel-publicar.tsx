@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { SidePanelForm } from "@/components/app/side-panel-form";
 import { OpcionesEntrega } from "@/components/tareas/opciones-entrega";
 import { EditorMarkdown } from "@/components/ui/editor-markdown";
@@ -22,8 +23,9 @@ import { publicarTarea, publicarTareaMateria, type EstadoAcademico } from "@/ser
 /**
  * «Crear tarea» y «Subir material»: dos paneles laterales con lo mínimo a la
  * vista (título, y fecha o archivo) y lo demás en «Más detalles». La tarea usa
- * las acciones de siempre; el material con archivo usa la acción nueva que sube
- * el archivo al bucket desde el servidor.
+ * las acciones de siempre; el material con archivo usa la acción nueva que lo
+ * guarda en el bucket desde el servidor. Los dos archivos suben antes, directo a
+ * Storage con su barra de progreso (`CampoArchivo`), y al enviar viaja solo su referencia.
  */
 export function PanelTarea({
   datos,
@@ -40,7 +42,7 @@ export function PanelTarea({
   const router = useRouter();
   const avisar = useToast();
   const [tipo, setTipo] = useState<"tarea" | "examen">("tarea");
-  const [adjuntoGrande, setAdjuntoGrande] = useState(false);
+  const [subiendo, setSubiendo] = useState(false);
   // Elegir una plantilla rellena el formulario: la `key` lo vuelve a montar con sus valores.
   const [plantillaId, setPlantillaId] = useState("");
   const plantilla = tipo === "tarea" ? plantillas.find((p) => p.id === plantillaId) : undefined;
@@ -67,7 +69,8 @@ export function PanelTarea({
       title={t("tasks.new")}
       description={datos.nombre}
       submitLabel={tipo === "examen" ? t("tasks.createExam") : t("tasks.create")}
-      pending={pendiente}
+      // Mientras el adjunto sube no se publica: la tarea saldría sin su archivo.
+      pending={pendiente || subiendo}
       action={enviar}
       moreDetails={
         <div className="space-y-2">
@@ -91,7 +94,11 @@ export function PanelTarea({
               type="button"
               role="radio"
               aria-checked={tipo === k}
-              onClick={() => setTipo(k)}
+              onClick={() => {
+                setTipo(k);
+                // Un examen no lleva adjunto: el campo se desmonta y una subida a medias deja de contar.
+                if (k === "examen") setSubiendo(false);
+              }}
               className={cn(
                 "flex min-h-14 items-center gap-2.5 rounded-card border px-3 py-2.5 text-left transicion-control",
                 tipo === k ? "border-marca-500 bg-marca-50 text-marca-700" : "border-linea-fuerte text-tinta hover:bg-muted",
@@ -138,17 +145,15 @@ export function PanelTarea({
       </div>
 
       {tipo === "tarea" && (
-        <div className="space-y-2">
-          <Label htmlFor="t-adjunto">{t("tasks.attachment")}</Label>
-          {/* Se avisa aquí: más de 12 MB ni llega a la acción (límite de Next) y el error sería genérico. */}
-          <Input id="t-adjunto" name="adjunto" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx,.zip"
-            onChange={(e) => {
-              const grande = (e.target.files?.[0]?.size ?? 0) > 10 * 1024 * 1024;
-              setAdjuntoGrande(grande);
-              if (grande) e.target.value = "";
-            }} />
-          <p role={adjuntoGrande ? "alert" : undefined} className="text-meta">{adjuntoGrande ? t("tasks.err.muy_grande") : t("tasks.attachmentHint")}</p>
-        </div>
+        // Lo mismo que acepta `revisarAdjunto` (FORMATOS_ADJUNTO y MAXIMO_MB_ADJUNTO).
+        <CampoArchivo
+          name="adjunto"
+          tipo="documento"
+          etiqueta={t("tasks.attachment")}
+          extensiones={["pdf", "jpg", "jpeg", "png", "docx", "zip"]}
+          maxMb={10}
+          onSubiendoCambio={setSubiendo}
+        />
       )}
 
       {tipo === "tarea" ? (
@@ -187,6 +192,7 @@ export function PanelMaterial({
   const router = useRouter();
   const avisar = useToast();
   const [error, setError] = useState<string | null>(null);
+  const [subiendo, setSubiendo] = useState(false);
   const [pendiente, iniciar] = useTransition();
 
   const enviar = (e: React.FormEvent<HTMLFormElement>) => {
@@ -219,7 +225,7 @@ export function PanelMaterial({
       title={t("material.new")}
       description={datos.nombre}
       submitLabel={t("material.create")}
-      pending={pendiente}
+      pending={pendiente || subiendo}
       onSubmit={enviar}
       moreDetails={
         <div className="space-y-2">
@@ -232,11 +238,15 @@ export function PanelMaterial({
         <Label htmlFor="m-titulo">{t("tasks.name")}</Label>
         <Input id="m-titulo" name="titulo" required maxLength={160} autoFocus />
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="m-archivo">{t("material.file")}</Label>
-        <Input id="m-archivo" name="archivo" type="file" accept=".pdf,.jpg,.jpeg,.png,.pptx,.docx" />
-        <p className="text-meta">{t("material.fileHint")}</p>
-      </div>
+      {/* Lo mismo que acepta `publicarMaterialDeClase` (TIPOS_MATERIAL, MAXIMO_MATERIAL de 20 MB). */}
+      <CampoArchivo
+        name="archivo"
+        tipo="documento"
+        etiqueta={t("material.file")}
+        extensiones={["pdf", "jpg", "jpeg", "png", "pptx", "docx"]}
+        maxMb={20}
+        onSubiendoCambio={setSubiendo}
+      />
       {error && (
         <p role="alert" className="text-body rounded-control bg-tinta p-3 text-background">
           {error}

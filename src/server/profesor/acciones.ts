@@ -15,6 +15,7 @@ import { esModoEntrega, formatosDeGrupos, MAXIMO_DESCRIPCION_TAREA, MAXIMO_MB_EN
 import { propuestaDeInscripcion } from "@/server/profesor/consultas";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { archivoDePlantilla, revisarAdjunto, subirArchivoDeTarea, type Adjunto } from "@/server/profesor/adjunto-tarea";
+import { leerArchivo } from "@/server/subidas/leer";
 
 /**
  * Gestión de las clases de Global Effect 360: tareas, revisión de entregas y
@@ -65,6 +66,8 @@ async function ponerArchivo(asignacionId: string, adjunto: Adjunto, rutaPlantill
     return false;
   }
   if (ruta) await consultar(`UPDATE asignacion SET archivo_url = $2 WHERE id = $1`, [asignacionId, ruta]);
+  // Ya está en su sitio: la copia del bucket temporal sobra. Si algo falló antes, se queda para reintentar.
+  await adjunto?.soltar();
   return true;
 }
 
@@ -78,14 +81,12 @@ export async function guardarPortadaClase(
   const usuario = await requerirUsuario();
   const origen = String(datos.get("origen") ?? "").trim();
   const claseId = String(datos.get("clase_id") ?? "").trim();
-  const archivo = datos.get("portada");
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivo` acepta los dos.
+  const leido = await leerArchivo(datos, "portada", usuario.id);
+  const archivo = leido.archivo;
 
-  if (
-    (origen !== "g360" && origen !== "universidad") ||
-    !claseId ||
-    !(archivo instanceof File) ||
-    archivo.size === 0
-  ) {
+  if (leido.invalido) return { estado: "error" };
+  if ((origen !== "g360" && origen !== "universidad") || !claseId || !archivo) {
     return { estado: "invalido" };
   }
   if (!TIPOS_PORTADA.includes(archivo.type) || archivo.size > MAXIMO_PORTADA) {
@@ -138,6 +139,8 @@ export async function guardarPortadaClase(
   });
 
   revalidatePath("/[locale]", "layout");
+
+  await leido.soltar();
   return { estado: "ok" };
 }
 
@@ -220,7 +223,7 @@ export async function publicarTarea(
   const archivoUrl = String(datos.get("archivo_url") ?? "").trim().slice(0, 500);
   const periodoId = String(datos.get("periodo") ?? "");
   const peso = Number(datos.get("peso") || 1);
-  const adjunto = await revisarAdjunto(datos);
+  const adjunto = await revisarAdjunto(datos, usuario.id);
   if (adjunto && "error" in adjunto) return { estado: adjunto.error };
   // Publicada desde una plantilla propia: trae su archivo si no se adjuntó otro.
   const rutaPlantilla = adjunto ? null : await archivoDePlantilla(datos, usuario.id);
@@ -673,7 +676,7 @@ export async function publicarTareaMateria(
   const instrucciones = String(datos.get("instrucciones_entrega") ?? "").trim().slice(0, 2000);
   const archivoUrl = String(datos.get("archivo_url") ?? "").trim().slice(0, 500);
   const peso = Number(datos.get("peso") || 1);
-  const adjunto = await revisarAdjunto(datos);
+  const adjunto = await revisarAdjunto(datos, usuario.id);
   if (adjunto && "error" in adjunto) return { estado: adjunto.error };
   // Publicada desde una plantilla propia: trae su archivo si no se adjuntó otro.
   const rutaPlantilla = adjunto ? null : await archivoDePlantilla(datos, usuario.id);

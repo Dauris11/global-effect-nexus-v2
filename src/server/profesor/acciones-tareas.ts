@@ -68,7 +68,7 @@ export async function editarTareaClase(datos: FormData): Promise<{ estado: Estad
   if (!(Number.isFinite(puntaje) && puntaje >= 1 && puntaje <= 1000)) return { estado: "invalido" };
   if (!esModoEntrega(modo)) return { estado: "invalido" };
 
-  const adjunto = await revisarAdjunto(datos);
+  const adjunto = await revisarAdjunto(datos, usuario.id);
   if (adjunto && "error" in adjunto) return { estado: adjunto.error };
 
   try {
@@ -108,6 +108,7 @@ export async function editarTareaClase(datos: FormData): Promise<{ estado: Estad
     });
     if (!r) return { estado: "no_encontrado" };
 
+    await adjunto?.soltar();
     await registrar({ usuarioId: usuario.id, accion: "tarea.editada", entidad: "asignacion", entidadId: id, datos: { titulo, archivo: ruta ? "nuevo" : quitarArchivo ? "quitado" : "igual" } });
   } catch (error) {
     console.error("[tareas] no se pudo editar la tarea", error);

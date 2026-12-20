@@ -1,58 +1,45 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, ImageUp, Loader2, Send } from "@/components/ui/icon";
+import { AlertCircle, CheckCircle2, Loader2, Send } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ALERTA_RIESGO } from "@/lib/paleta";
-import { MAXIMO_EVIDENCIA, TIPOS_EVIDENCIA } from "@/lib/servicio-mensual";
-import { cn } from "@/lib/utils";
+import { MAXIMO_EVIDENCIA } from "@/lib/servicio-mensual";
 import { subirEvidenciaServicio, type EstadoAccionServicio } from "@/server/bienestar/evidencias-acciones";
 
 /**
  * Formulario para subir la evidencia del servicio del mes.
  *
- * En el teléfono, `accept` con imágenes abre directamente la cámara o la galería:
- * es lo que va a hacer el estudiante justo después de limpiar. El tamaño y el tipo
- * se avisan aquí antes de subir 10 MB por datos móviles, pero quien decide es el
- * servidor.
+ * En el teléfono, `accept` con imágenes ofrece la cámara o la galería: es lo que va a
+ * hacer el estudiante justo después de limpiar. `CampoArchivo` avisa del tamaño y del
+ * tipo antes de gastar datos móviles, pero quien decide es el servidor.
  */
+
+/** Las extensiones de `TIPOS_EVIDENCIA` (jpeg, png, webp, pdf): el campo filtra por extensión, el servidor por tipo. */
+const EXTENSIONES_EVIDENCIA = ["jpg", "jpeg", "png", "webp", "pdf"];
+const MAXIMO_EVIDENCIA_MB = MAXIMO_EVIDENCIA / (1024 * 1024);
 export function SubirEvidencia() {
   const t = useTranslations("servicioMensual");
   const formulario = useRef<HTMLFormElement>(null);
-  const [vista, setVista] = useState<string | null>(null);
-  const [archivoMalo, setArchivoMalo] = useState(false);
+  const [subiendo, setSubiendo] = useState(false);
   const [estado, enviar, enviando] = useActionState<EstadoAccionServicio, FormData>(async (previo, datos) => {
     const resultado = await subirEvidenciaServicio(previo, datos);
 
     if (resultado.estado === "ok") {
       formulario.current?.reset();
-      setVista(null);
     }
 
     return resultado;
   }, { estado: "inicial" });
 
-  const alElegir = (evento: React.ChangeEvent<HTMLInputElement>) => {
-    const archivo = evento.target.files?.[0];
-
-    setVista((previa) => {
-      if (previa) URL.revokeObjectURL(previa);
-
-      return archivo?.type.startsWith("image/") ? URL.createObjectURL(archivo) : null;
-    });
-    setArchivoMalo(
-      !!archivo && (archivo.size > MAXIMO_EVIDENCIA || !(TIPOS_EVIDENCIA as readonly string[]).includes(archivo.type)),
-    );
-  };
-
   const error =
-    archivoMalo || estado.estado === "archivo"
+    estado.estado === "archivo"
       ? t("errorArchivo")
       : estado.estado === "sin_expediente"
         ? t("errorSinExpediente")
@@ -70,35 +57,15 @@ export function SubirEvidencia() {
       </div>
 
       <form ref={formulario} action={enviar} className="space-y-4">
-        <div className="space-y-1.5">
-          <Label htmlFor="evidencia-archivo">{t("archivo")}</Label>
-          <label
-            htmlFor="evidencia-archivo"
-            className={cn(
-              "flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-card border border-dashed border-linea-fuerte bg-muted/40 p-4 text-center text-tinta-2 transition-colors hover:border-marca-500 hover:text-tinta focus-within:ring-2 focus-within:ring-ring",
-              vista && "p-0",
-            )}
-          >
-            {vista ? (
-              // eslint-disable-next-line @next/next/no-img-element -- vista local (blob:), no pasa por el optimizador
-              <img src={vista} alt="" className="max-h-64 w-full object-cover" />
-            ) : (
-              <>
-                <ImageUp aria-hidden className="size-6" />
-                <span className="text-label">{t("archivo")}</span>
-              </>
-            )}
-            <Input
-              id="evidencia-archivo"
-              name="archivo"
-              type="file"
-              required
-              accept={TIPOS_EVIDENCIA.join(",")}
-              onChange={alElegir}
-              className="sr-only"
-            />
-          </label>
-        </div>
+        <CampoArchivo
+          name="archivo"
+          tipo="documento"
+          etiqueta={t("archivo")}
+          extensiones={EXTENSIONES_EVIDENCIA}
+          maxMb={MAXIMO_EVIDENCIA_MB}
+          requerido
+          onSubiendoCambio={setSubiendo}
+        />
 
         <div className="space-y-1.5">
           <Label htmlFor="evidencia-descripcion">{t("descripcion")}</Label>
@@ -124,7 +91,7 @@ export function SubirEvidencia() {
           </p>
         )}
 
-        <Button type="submit" disabled={enviando || archivoMalo} className="w-full sm:w-auto">
+        <Button type="submit" disabled={enviando || subiendo} className="w-full sm:w-auto">
           {enviando ? <Loader2 className="animate-spin" /> : <Send />}
           {t("enviar")}
         </Button>

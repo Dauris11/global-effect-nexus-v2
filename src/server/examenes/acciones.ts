@@ -31,6 +31,7 @@ import { subirEntrega } from "@/lib/supabase/almacen";
 import { formatosDeGrupos } from "@/lib/tareas-entrega";
 import { INSCRITO_EN_ASIGNACION, revisarArchivoEntrega } from "@/server/compartidos/archivo-entrega";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
+import { leerArchivo } from "@/server/subidas/leer";
 import {
   cerrarIntento,
   docenteDe,
@@ -642,15 +643,20 @@ export async function guardarRespuestaExamen(
 
 /** Archivo de una pregunta práctica: misma revisión que una entrega (formato, tamaño, ZIP sin programas). */
 export async function subirArchivoExamen(datos: FormData): Promise<ResultadoExamen> {
-  const estudianteId = await estudianteDeSesion();
+  // La misma puerta que `estudianteDeSesion`, pero aquí hace falta el `usuario.id`: es el dueño de la subida.
+  const usuario = await requerirRol(["estudiante"]);
+  const estudianteId = (await estudianteDeUsuario(usuario.id)).id ?? null;
   const intentoId = String(datos.get("intento") ?? "");
   const preguntaId = String(datos.get("pregunta") ?? "");
-  const archivo = datos.get("archivo");
   if (!estudianteId || !UUID.test(intentoId) || !UUID.test(preguntaId)) return falla("no_encontrado");
-  if (!(archivo instanceof File) || archivo.size === 0) return falla("invalido");
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivo` acepta los dos.
+  const leido = await leerArchivo(datos, "archivo", usuario.id);
+  if (leido.invalido) return falla("error");
+  const archivo = leido.archivo;
+  if (!archivo) return falla("invalido");
 
   try {
-    return await enTransaccion(async (cliente) => {
+    const r = await enTransaccion(async (cliente) => {
       const intento = await intentoAbierto(cliente, intentoId, estudianteId);
       if (typeof intento === "string") return falla(intento);
       if (!(await puedeTocar(cliente, intento, preguntaId))) return falla("atras");
@@ -678,6 +684,9 @@ export async function subirArchivoExamen(datos: FormData): Promise<ResultadoExam
       );
       return { ok: true } as const;
     });
+    // Fuera de la transacción: solo si la respuesta quedó guardada sobra la copia temporal.
+    if (r.ok) await leido.soltar();
+    return r;
   } catch (e) {
     console.error("[examenes] no se pudo subir el archivo", e);
     return falla("error");

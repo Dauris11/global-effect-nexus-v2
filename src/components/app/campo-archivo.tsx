@@ -24,6 +24,7 @@ import {
   type ReferenciaSubida,
   type TipoSubida,
 } from "@/lib/subidas";
+import { reducirFoto } from "@/lib/reducir-foto";
 import { cn } from "@/lib/utils";
 import { descartarSubida, prepararSubida } from "@/server/subidas/acciones";
 
@@ -68,6 +69,7 @@ export function CampoArchivo({
   requerido = false,
   deshabilitado = false,
   capture,
+  reducirImagenes = false,
   onCambio,
   onSubiendoCambio,
   className,
@@ -87,6 +89,12 @@ export function CampoArchivo({
   deshabilitado?: boolean;
   /** `environment` abre la cámara trasera en el móvil (fichas, evidencias). */
   capture?: "user" | "environment";
+  /**
+   * Reduce cada foto a 1600 px y JPEG (unos 300 KB) en el navegador antes de subirla. Para evidencias tomadas
+   * con el celular desde zonas con datos móviles caros: una foto cruda pesa 4–8 MB. El tope de tamaño se
+   * aplica entonces a la foto ya reducida.
+   */
+  reducirImagenes?: boolean;
   /** Las referencias ya subidas, para quien arma su propio FormData (`codificarReferencia`). */
   onCambio?: (referencias: ReferenciaSubida[]) => void;
   onSubiendoCambio?: (subiendo: boolean) => void;
@@ -122,6 +130,15 @@ export function CampoArchivo({
   const subir = useCallback(
     async (item: Item) => {
       actualizar(item.id, { estado: "subiendo", progreso: 0, motivo: undefined });
+      if (reducirImagenes && ES_IMAGEN.has(extensionDe(item.archivo.name))) {
+        const reducida = await reducirFoto(item.archivo);
+        if (reducida.size > tope * 1024 * 1024) {
+          actualizar(item.id, { estado: "rechazado", motivo: "grande" });
+          return;
+        }
+        item = { ...item, archivo: reducida };
+        actualizar(item.id, { archivo: reducida });
+      }
       // Cada intento firma una ruta nueva: el token es de un solo uso y una ruta a medias no se reaprovecha.
       const firma = await prepararSubida({ tipo, nombre: item.archivo.name, tamano: item.archivo.size }).catch(
         () => ({ ok: false as const, motivo: "error" as const }),
@@ -160,7 +177,7 @@ export function CampoArchivo({
       };
       xhr.send(item.archivo);
     },
-    [actualizar, t, tipo],
+    [actualizar, reducirImagenes, t, tipo, tope],
   );
 
   /** Cancela si está subiendo, borra del bucket temporal si ya subió, y libera la vista previa. */
@@ -175,7 +192,10 @@ export function CampoArchivo({
     (lista: FileList | File[]) => {
       const nuevos: Item[] = [];
       for (const archivo of Array.from(lista)) {
-        const motivo = revisarAntesDeSubir(archivo, tipo, { extensiones, maxMb });
+        const revision = revisarAntesDeSubir(archivo, tipo, { extensiones, maxMb });
+        // Una foto que se va a reducir no se rechaza por su peso crudo: el tope se mira después de reducirla.
+        const motivo =
+          revision === "grande" && reducirImagenes && ES_IMAGEN.has(extensionDe(archivo.name)) ? null : revision;
         nuevos.push({
           id: crypto.randomUUID(),
           archivo,
@@ -200,7 +220,7 @@ export function CampoArchivo({
       setItems(siguiente);
       aceptados.filter((n) => n.estado === "subiendo").forEach((n) => void subir(n));
     },
-    [extensiones, limite, maxMb, multiple, soltarItem, subir, t, tipo],
+    [extensiones, limite, maxMb, multiple, reducirImagenes, soltarItem, subir, t, tipo],
   );
 
   const quitar = (item: Item) => {

@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { consultar, consultarUna } from "@/lib/db";
 import { usuarioTienePermiso, type UsuarioConPermisos } from "@/lib/rbac";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
@@ -233,6 +235,24 @@ async function conPasos(
 export async function solicitudesPorAtender(
   usuario: ConPermisos,
   { incluirAprobadas = true }: { incluirAprobadas?: boolean } = {},
+): Promise<FilaSolicitud[]> {
+  // El contador del menú y el proveedor de Inicio la piden en la misma petición (hasta 200 filas con sus
+  // pasos): se calcula una vez. Memo por clave porque cada llamada trae su propio objeto `usuario`.
+  const memo = memoSolicitudes();
+  const clave = `${usuario.id}:${usuario.rol}:${incluirAprobadas}`;
+  let filas = memo.get(clave);
+  if (!filas) {
+    filas = calcularSolicitudesPorAtender(usuario, incluirAprobadas);
+    memo.set(clave, filas);
+  }
+  return filas;
+}
+
+const memoSolicitudes = cache(() => new Map<string, Promise<FilaSolicitud[]>>());
+
+async function calcularSolicitudesPorAtender(
+  usuario: ConPermisos,
+  incluirAprobadas: boolean,
 ): Promise<FilaSolicitud[]> {
   const tipos = TIPOS_SOLICITUD.filter((tipo) =>
     usuarioTienePermiso(usuario, REGLAS[tipo].revisa),

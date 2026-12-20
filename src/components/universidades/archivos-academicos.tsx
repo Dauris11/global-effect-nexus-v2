@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { AlertCircle, CheckCircle2, FileText, Loader2, Trash2, Upload } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { CLASE_SELECT } from "@/components/universidades/formularios";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -39,6 +40,7 @@ export function ArchivosAcademicos({
 }) {
   const t = useTranslations("catalog");
   const [estado, enviar, enviando] = useActionState<EstadoArchivo, FormData>(subirArchivoAcademico, INICIAL);
+  const [subiendo, setSubiendo] = useState(false);
 
   return (
     <div className="space-y-4">
@@ -76,11 +78,16 @@ export function ArchivosAcademicos({
               </select>
             </div>
           )}
-          <div className="space-y-1.5">
-            <Label htmlFor={`arch-file-${id}`}>{t("files.file")}</Label>
-            <input id={`arch-file-${id}`} name="archivo" type="file" accept="application/pdf" required
-              className="block w-full text-sm file:mr-3 file:rounded-full file:border file:border-linea-fuerte file:bg-background file:px-3 file:py-2 file:text-sm file:font-medium" />
-          </div>
+          {/* Solo PDF y el tope de `subirArchivoAcademico` (MAXIMO_ENTREGA, 10 MB). */}
+          <CampoArchivo
+            name="archivo"
+            tipo="documento"
+            etiqueta={t("files.file")}
+            extensiones={["pdf"]}
+            maxMb={10}
+            requerido
+            onSubiendoCambio={setSubiendo}
+          />
           {estado.estado !== "inicial" && estado.estado !== "ok" && (
             <p role="alert" className={ALERTA_RIESGO.contenedor}>
               <AlertCircle className={ALERTA_RIESGO.icono} />
@@ -109,7 +116,7 @@ export function ArchivosAcademicos({
               ))}</Paginado>
             </ul>
           )}
-          <Button type="submit" size="sm" cargando={enviando}>
+          <Button type="submit" size="sm" cargando={enviando} disabled={subiendo}>
             {enviando ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
             {t("files.upload")}
           </Button>

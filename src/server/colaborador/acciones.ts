@@ -9,6 +9,7 @@ import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
 import { borrarDocumento, subirMaterial } from "@/lib/supabase/almacen";
 import { otrosConPermiso } from "@/server/contabilidad/sesion";
+import { leerArchivo } from "@/server/subidas/leer";
 import {
   leerComprobanteFiscal,
   type ResultadoOcrComprobante,
@@ -217,9 +218,10 @@ export async function extraerComprobanteOcrAction(
   datos: FormData,
 ): Promise<ResultadoOcrComprobante> {
   const usuario = await requerirPermiso("rendicion.enviar");
-  const archivo = datos.get("comprobante");
+  // Sin `soltar()`: el mismo archivo vuelve con el envío de la rendición, que es quien lo guarda y lo suelta.
+  const { archivo } = await leerArchivo(datos, "comprobante", usuario.id);
 
-  if (!(archivo instanceof File) || archivo.size === 0) {
+  if (!archivo) {
     return { estado: "ilegible" };
   }
 
@@ -249,7 +251,6 @@ export async function enviarRendicionGastoAction(
   const montoTotal = parseFloat(String(datos.get("monto_total") ?? "0"));
   const montoItbis = parseFloat(String(datos.get("monto_itbis") ?? "0"));
   const concepto = String(datos.get("concepto") ?? "").trim();
-  const archivo = datos.get("comprobante");
   const ocrRaw = String(datos.get("ocr_data") ?? "").trim();
   const solicitudId = String(datos.get("solicitud_id") ?? "").trim();
   const estudianteId = String(datos.get("estudiante_id") ?? "").trim() || null;
@@ -310,6 +311,14 @@ export async function enviarRendicionGastoAction(
     }
   }
 
+  // Subida directa (`CampoArchivo`) o `File` de los de antes. Se lee aquí, tras las reglas baratas, porque
+  // descargarlo del bucket temporal cuesta.
+  const leido = await leerArchivo(datos, "comprobante", usuario.id);
+  if (leido.invalido) {
+    return { ok: false, mensaje: "error" };
+  }
+  const archivo = leido.archivo;
+
   let ocrJson: Record<string, unknown> | null = null;
   if (ocrRaw) {
     try {
@@ -322,7 +331,7 @@ export async function enviarRendicionGastoAction(
   // El archivo es opcional (hay gastos sin papel), pero si llega se valida
   // entero aquí: el `accept` del input es solo una ayuda del navegador.
   let ruta: string | null = null;
-  if (archivo instanceof File && archivo.size > 0) {
+  if (archivo) {
     const extension = archivo.name.split(".").pop()?.toLowerCase() ?? "";
     const tipoEsperado = FORMATOS_COMPROBANTE[extension];
     if (!tipoEsperado || (archivo.type && archivo.type !== tipoEsperado)) {
@@ -402,6 +411,7 @@ export async function enviarRendicionGastoAction(
     });
 
     refrescarRendiciones();
+    await leido.soltar();
     return { ok: true };
   } catch (error) {
     await borrarDocumento(ruta);

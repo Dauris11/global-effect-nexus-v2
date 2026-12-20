@@ -99,6 +99,37 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   `gestion-patrocinadores`, `colaborador/vista-hoy` e `inventario/tabla-activos`. Las rutas viejas de la Torre de
   control redirigían a `/bandeja` (que solo redirige otra vez): ahora a `/inicio` y `/inicio?vista=equipo`. Fuera los
   `--chart-1…6` de `globals.css` (sin uso, con ámbar/violeta/esmeralda).
+- [x] **Subida directa con progreso real (20 dic 2026, decisión del usuario):** el navegador sube a Storage con una
+  URL firmada de un solo uso (bucket privado temporal `subidas`, migración 0203; `prepararSubida` firma
+  `<usuario>/<uuid>.<ext>`, tope por tipo y 60 por hora); la acción lee con `leerArchivos(datos, campo, usuario.id)`,
+  que rechaza rutas ajenas y entrega un `File` a la validación de siempre, y borra con `soltar()`. Lo abandonado lo
+  barre el cron diario a las 24 h. Arregla de paso el tope de ~4,5 MB de Vercel (antes, archivos más grandes
+  fallaban en producción pese al `bodySizeLimit` de 12 MB). `CampoArchivo` (`components/app/`): arrastre con
+  animación (respeta movimiento reducido), vista previa, barra real, cancelar, reintentar, varios a la vez y
+  `reducirImagenes` (fotos de Habitudes a ~300 KB en el teléfono). Migradas 22 subidas: entrega de tarea y buzón,
+  portada de clase, adjunto y material de clase, editar tarea, pregunta de archivo de examen, materiales de
+  academia, foto y lector en papel del expediente, logo de universidad, archivos académicos, importación de
+  calificaciones, cotización (compra, solicitud dinámica, reemplazo), rendición y su OCR, visita a liceo, clases de
+  hoy, recursos de Habitudes y evidencia de servicio. Sin probar en navegador.
+- [ ] Subidas que siguen con el input de antes: récord del liceo (reduce la foto para el OCR de 5 MB; ya puede
+  usar `reducirImagenes`), foto de perfil (recorte a data URL), adjuntos del chat de Elly AI (van por
+  `/api/ia/chat`), las dos de Contabilidad (`acciones-factura`, `formularios-banco`: su equipo) y, a propósito, el CSV
+  del pensum y el escáner QR (se leen en el navegador, no suben nada). `SidePanelForm` no tiene forma de
+  desactivar solo su botón de guardar: mientras sube, lo frena la validez nativa del formulario.
+- [x] **Velocidad, primera tanda (20 dic 2026, medida con el build):** el login baja de 272 a 69 KB de HTML y la
+  portada de 511 a 309 KB (el layout raíz manda solo los textos de las rutas públicas; el juego completo lo pone
+  el layout del portal); Elly AI flotante en diferido (fuera del JS de todas las páginas); supabase-js del login
+  solo al pulsar «Google»; el motor de prioridades y las solicitudes por atender se calculan una vez por
+  petición (antes layout y página repetían); pool de la base de 2 a 6 conexiones y 20 s de inactividad;
+  presencia y auditoría del login después de responder; la barra inferior móvil ya no precarga pestañas enteras.
+- [ ] Velocidad, lo que queda (por impacto): pintar el armazón antes que insignias y campana (`Suspense` + `use()`
+  en el layout del portal); `AiOrb` arrastra `motion` (50 KB gz) a todas las páginas desde la barra inferior;
+  `getClaims()` en vez de `getUser()` en proxy y `auth.ts` (ahorra un viaje a Auth por petición si el proyecto usa
+  llaves JWT asimétricas: mirarlo en el panel de Supabase); dos escrituras por GET (`push_despacho`,
+  `dispositivo_confiable`); `public/media/landing/original/` (130 MB) y `sitemap.ts` inflan las funciones;
+  `contab` (135 KB) sigue en el juego base del portal (sacarlo pide tocar las pantallas de Contabilidad).
+- [x] Choques con VectorLab: se queda el estándar del portal (decisión del usuario, 20 dic 2026); 4 pesos, cuerpo
+  14 px, 120/160/240 ms y pastilla de 22 px son norma propia (`docs/ux-rules.md`).
 - [x] Formularios de página propia (alta de inventario, edición del expediente, rendición, documento de IA, viaje
   puntual) pueden quedarse: `PasoFormulario` es la sección aprobada.
 - [x] **Permisos abierta al admin (decisión del usuario, 20 dic 2026):** la pantalla, sus consultas y sus acciones
@@ -131,7 +162,6 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   - Resaltado de foco de menús y selects (`bg-accent`/`bg-muted`) 1,10:1 sobre blanco: necesita un anillo interior o un fondo de marca más fuerte.
 - [ ] Botones de solo sustantivo que no empiezan por «Nuevo» («Detalles», «Configuración» en menús ⋯): la pasada de verbos solo miró «Nuevo/Nueva», «Sí,», «Listo», «Continuar» y Title Case.
 - [x] Normas que no cuadran con el código: alineadas el 20 dic 2026 (ver arriba). Queda `--chart-1…6` con ámbar/violeta/esmeralda en `globals.css`, sin uso.
-- [ ] Choques del portal con VectorLab sin decidir: 4 pesos de letra (700 en H1 y cifras), cuerpo 14 px, duraciones 120/160/240 ms, botones y campos animan color y sombra, pastilla de 22 px, `shadow-overlay` con alfa 0,14.
 
 **Cerrado el 14 dic 2026**
 

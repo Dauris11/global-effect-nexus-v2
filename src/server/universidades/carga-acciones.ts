@@ -16,6 +16,7 @@ import {
   universidadDeCarga,
   type AlertaDeCarga,
 } from "@/server/universidades/carga-nucleo";
+import { leerArchivo } from "@/server/subidas/leer";
 
 /**
  * Acciones de la carga guiada de calificaciones. Todas piden `expedientes.escribir`
@@ -74,6 +75,8 @@ export async function crearCargaCalificaciones(_p: EstadoCarga, d: FormData): Pr
 
   let filas: FilaLeida[];
   let medioGuardado: "pdf" | "imagen" | "lista";
+  // Solo el medio «archivo» deja algo en el bucket temporal, y se borra cuando el borrador ya está guardado.
+  let soltar = async () => {};
 
   if (medio === "lista") {
     filas = filasDeLista(String(d.get("lista") ?? "").slice(0, 60_000));
@@ -81,9 +84,14 @@ export async function crearCargaCalificaciones(_p: EstadoCarga, d: FormData): Pr
 
     if (filas.length === 0) return { estado: "sin_filas" };
   } else {
-    const archivo = d.get("archivo");
+    // Subida directa (`CampoArchivo`) o `File` de los de antes: un PDF de varias páginas ya no choca con el
+    // tope de ~4,5 MB del cuerpo de la acción en Vercel.
+    const leido = await leerArchivo(d, "archivo", usuario.id);
+    const archivo = leido.archivo;
 
-    if (!(archivo instanceof File) || archivo.size === 0) return { estado: "sin_archivo" };
+    if (leido.invalido) return { estado: "error" };
+    if (!archivo) return { estado: "sin_archivo" };
+    soltar = leido.soltar;
 
     const mime = archivo.type;
     const bytes = Buffer.from(await archivo.arrayBuffer());
@@ -98,6 +106,7 @@ export async function crearCargaCalificaciones(_p: EstadoCarga, d: FormData): Pr
   try {
     const resumen = await guardarBorrador({ universidad, anio: periodo.anio, ronda: periodo.ronda, medio: medioGuardado, filas, usuarioId: usuario.id });
 
+    await soltar();
     return { estado: "ok", cargaId: resumen.cargaId };
   } catch (error) {
     console.error("[academico] no se pudo guardar el borrador de calificaciones", error);

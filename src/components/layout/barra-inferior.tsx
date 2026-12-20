@@ -126,7 +126,9 @@ export function BarraInferior({
         {pestana.tipo === "enlace" ? (
           <Link
             href={pestana.href}
-            prefetch
+            // Sin `prefetch` completo (medición del 20 dic 2026): renderizaba cada pestaña con sus consultas al
+            // abrir el portal en el móvil. La precarga por defecto (hasta el `loading`) basta para que el toque
+            // responda al instante.
             aria-current={esActiva ? "page" : undefined}
             className={clases}
           >

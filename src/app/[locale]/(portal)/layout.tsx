@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import { Suspense } from "react";
+import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { WidgetFlotanteIA } from "@/components/ia/widget-flotante-ia";
+import { WidgetFlotanteIADiferido } from "@/components/ia/widget-flotante-ia-diferido";
 import { AppShell } from "@/components/layout/app-shell";
 import { AvisoSuplantacion } from "@/components/layout/aviso-suplantacion";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirUsuario } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { programarDespachoPush } from "@/server/push/despacho";
@@ -43,7 +46,8 @@ export default async function LayoutPortal({
   // Presencia: «última vez que estuvo» para la pantalla de actividad. Escribe
   // como mucho cada cinco minutos por persona, y no espera: no hay por qué
   // retrasar una pantalla por anotar que alguien la abrió.
-  void marcarPresencia(usuario.id);
+  // Después de responder: así no ocupa una conexión mientras se arma la página.
+  after(() => marcarPresencia(usuario.id));
 
   // El menú ya no se configura aparte: sale de los permisos que declara cada
   // entrada de `nav.ts`. El botón del asistente sigue la misma regla: sin
@@ -55,7 +59,7 @@ export default async function LayoutPortal({
   // debe tumbar la página: sin número, el menú sale igual.
   // Todo lo del armazón sale A LA VEZ: antes la campana, la ventana de prematrícula y la escritura suplantada
   // esperaban en fila detrás de estos contadores, y cada entrada al portal sumaba sus tres viajes a la base.
-  const [vencidas, porAtender, configAgente, ventanaEstudiante, avisos, escrituraSuplantada] = await Promise.all([
+  const [vencidas, porAtender, configAgente, ventanaEstudiante, avisos, escrituraSuplantada, mensajes] = await Promise.all([
     prioridadesDe(usuario).then((l) => l.grupos.vencido.length).catch(() => 0),
     cuantasPorAtender(usuario).catch(() => 0),
     asistenteVisible ? configDelAgente(usuario.rol).catch(() => null) : Promise.resolve(null),
@@ -65,6 +69,8 @@ export default async function LayoutPortal({
     misNotificaciones(usuario.id, 8),
     // Solo mientras un developer actúa como otra persona: la barra de arriba dice si lo que haga se guardará.
     usuario.suplantando ? impersonationWriteActivo() : Promise.resolve(false),
+    // El juego base de textos para los clientes del portal: el layout raíz solo manda el de las rutas públicas.
+    mensajesCliente(),
   ]);
   const puedeAccionarIA =
     asistenteVisible &&
@@ -106,7 +112,7 @@ export default async function LayoutPortal({
   programarDespachoPush();
 
   return (
-    <>
+    <NextIntlClientProvider messages={mensajes}>
       <AppShell
         rol={usuario.rol}
         rolReal={usuario.rolReal}
@@ -140,7 +146,7 @@ export default async function LayoutPortal({
           </Suspense>
         )}
         {asistenteVisible && (
-          <WidgetFlotanteIA
+          <WidgetFlotanteIADiferido
             usuario={{
               id: usuario.id,
               nombre: usuario.nombre,
@@ -152,6 +158,6 @@ export default async function LayoutPortal({
           />
         )}
       </AppShell>
-    </>
+    </NextIntlClientProvider>
   );
 }

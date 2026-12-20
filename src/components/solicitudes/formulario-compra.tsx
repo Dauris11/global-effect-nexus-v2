@@ -1,15 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Paperclip, Save } from "@/components/ui/icon";
+import { useActionState, useState } from "react";
+import { AlertCircle, CheckCircle2, Loader2, Save } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   FORMATOS_COTIZACION,
+  MAXIMO_COTIZACION_BYTES,
   MAXIMO_TEXTO,
   MAXIMO_TITULO,
 } from "@/lib/solicitudes";
@@ -18,10 +20,9 @@ import {
   type EstadoFormularioSolicitud,
 } from "@/server/solicitudes/acciones";
 
-/** Extensiones del `accept`: ayuda del navegador; el servidor vuelve a validar. */
-const ACEPTA = Object.keys(FORMATOS_COTIZACION)
-  .map((extension) => `.${extension}`)
-  .join(",");
+/** Lo que `crearCompra` admite: el campo solo avisa antes de subir; el servidor vuelve a validar. */
+const EXTENSIONES = Object.keys(FORMATOS_COTIZACION);
+const MAXIMO_MB = MAXIMO_COTIZACION_BYTES / (1024 * 1024);
 
 /**
  * Pedir a contabilidad que compre algo, con la cotización adjunta.
@@ -35,6 +36,7 @@ export function FormularioCompra() {
     EstadoFormularioSolicitud,
     FormData
   >(crearCompra, { estado: "inicial" });
+  const [subiendo, setSubiendo] = useState(false);
 
   const error =
     estado.estado === "inicial" || estado.estado === "ok"
@@ -100,19 +102,15 @@ export function FormularioCompra() {
         />
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="compra-cotizacion" className="text-sm font-medium">
-          <Paperclip className="size-4" />
-          {t("purchase.quote")}
-        </Label>
-        <Input
-          id="compra-cotizacion"
-          name="cotizacion"
-          type="file"
-          required
-          accept={ACEPTA}
-        />
-      </div>
+      <CampoArchivo
+        name="cotizacion"
+        tipo="documento"
+        etiqueta={t("purchase.quote")}
+        extensiones={EXTENSIONES}
+        maxMb={MAXIMO_MB}
+        requerido
+        onSubiendoCambio={setSubiendo}
+      />
 
       {error && (
         <p
@@ -124,7 +122,7 @@ export function FormularioCompra() {
         </p>
       )}
 
-      <Button type="submit" cargando={enviando}>
+      <Button type="submit" cargando={enviando} disabled={subiendo}>
         {enviando ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
         {enviando ? t("form.sending") : t("purchase.submit")}
       </Button>

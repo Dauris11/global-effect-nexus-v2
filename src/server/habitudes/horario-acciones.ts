@@ -9,6 +9,7 @@ import { HORA_VALIDA } from "@/lib/habitudes-horario";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { borrarDocumento, MAXIMO_MATERIAL, subirMaterial } from "@/lib/supabase/almacen";
 import { liceosAsignadosA } from "@/server/habitudes/horario";
+import { leerArchivos } from "@/server/subidas/leer";
 import { guardarBloqueEnBase, registrarClaseEnBase, type CodigoHorario } from "@/server/habitudes/horario-nucleo";
 
 /**
@@ -208,7 +209,10 @@ export async function registrarClaseAction(datos: FormData): Promise<ResultadoCl
   const lng = coordenada(datos, "longitud", 180);
   const posicion = lat !== null && lng !== null ? { lat, lng } : null;
 
-  const fotos = datos.getAll("fotos").filter((f): f is File => f instanceof File && f.size > 0);
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivos` acepta los dos.
+  const leidas = await leerArchivos(datos, "fotos", usuario.id);
+  if (leidas.invalido) return { ok: false, codigo: "fotos_subida" };
+  const fotos = leidas.archivos;
   if (fotos.length === 0) return { ok: false, codigo: "sin_fotos" };
   if (fotos.length > MAXIMO_FOTOS) return { ok: false, codigo: "fotos_tamano" };
   if (fotos.some((f) => !TIPOS_FOTO.includes(f.type))) return { ok: false, codigo: "fotos_tipo" };
@@ -255,5 +259,6 @@ export async function registrarClaseAction(datos: FormData): Promise<ResultadoCl
   refrescar();
   revalidatePath("/habitudes");
 
+  await leidas.soltar();
   return { ok: true, en_liceo: res.en_liceo, distancia_m: res.distancia_m };
 }

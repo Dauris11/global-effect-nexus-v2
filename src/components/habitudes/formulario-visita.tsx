@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
-import { AlertCircle, Camera, Check, CheckCircle2, ImagePlus, Images, LocateFixed, RotateCcw, UserPlus, X } from "@/components/ui/icon";
+import { useState, useTransition } from "react";
+import { AlertCircle, Check, CheckCircle2, Images, LocateFixed, RotateCcw, UserPlus } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,12 +13,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 import type { HabitudesLiceo } from "@/lib/habitudes";
 import { distanciaMetros } from "@/lib/la-vega-geografia";
-import { LIMITE_BYTES_ENVIO, reducirFoto } from "@/lib/reducir-foto";
 import { cn } from "@/lib/utils";
 import { registrarVisitaLiceoAction } from "@/server/habitudes/acciones";
 
-import { Paginado } from "@/components/app/paginado";
-type Foto = { archivo: File; vista: string };
+/** Tope de `registrarVisitaLiceoAction` (`MAXIMO_FOTOS_VISITA`) y los formatos que admite (`TIPOS_FOTO_VISITA`). */
+const MAXIMO_FOTOS = 8;
+const EXTENSIONES_FOTO = ["jpg", "jpeg", "png"];
 
 /**
  * Registrar visita en cuatro campos: Liceo, Fecha (hoy), Nº de estudiantes y
@@ -28,13 +29,14 @@ type Foto = { archivo: File; vista: string };
 export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; hoy: string }) {
   const t = useTranslations("habitudes.visitForm");
   const avisar = useToast();
-  const camara = useRef<HTMLInputElement>(null);
-  const galeria = useRef<HTMLInputElement>(null);
 
   const [liceoId, setLiceoId] = useState(liceos[0]?.id ?? "");
   const [coordenadas, setCoordenadas] = useState<{ lat: number; lng: number } | null>(null);
   const [detectando, setDetectando] = useState(false);
-  const [fotos, setFotos] = useState<Foto[]>([]);
+  // Las fotos suben directo a Storage al elegirlas (`CampoArchivo`): el envío ya no tiene el tope del cuerpo
+  // de la acción, así que no hace falta reducirlas antes. Tras guardar, el campo se vuelve a montar vacío.
+  const [subiendo, setSubiendo] = useState(false);
+  const [vueltaFotos, setVueltaFotos] = useState(0);
   const [masDetalles, setMasDetalles] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, iniciar] = useTransition();
@@ -70,13 +72,6 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
     );
   };
 
-  const agregar = async (lista: FileList | null) => {
-    if (!lista || lista.length === 0) return;
-    const reducidas = await Promise.all(Array.from(lista).map(reducirFoto));
-
-    setFotos((previas) => [...previas, ...reducidas.map((archivo) => ({ archivo, vista: URL.createObjectURL(archivo) }))]);
-  };
-
   const enviar = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
@@ -84,10 +79,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
     const datos = new FormData(e.currentTarget);
 
     if (Number(datos.get("estudiantes_impactados")) <= 0) return setError(t("errStudents"));
-    if (fotos.reduce((n, f) => n + f.archivo.size, 0) > LIMITE_BYTES_ENVIO) return setError(t("errPhotos"));
     datos.set("liceo_id", liceoId);
-    datos.delete("fotos");
-    for (const f of fotos) datos.append("fotos", f.archivo);
     if (coordenadas) {
       datos.set("latitud", String(coordenadas.lat));
       datos.set("longitud", String(coordenadas.lng));
@@ -99,7 +91,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
       if (res.ok && res.id) {
         avisar({ titulo: t("saved") });
         setGuardada({ id: res.id, liceo: liceos.find((l) => l.id === liceoId)?.nombre ?? "" });
-        setFotos([]);
+        setVueltaFotos((n) => n + 1);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         setError(res.mensaje ?? t("errGeneric"));
@@ -183,60 +175,19 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
         </div>
       </div>
 
-      <div className="space-y-3">
-        <Label>{t("photos")}</Label>
-        <div className="grid grid-cols-2 gap-3">
-          <Button type="button" size="lg" variant="secondary" onClick={() => camara.current?.click()}>
-            <Camera aria-hidden />
-            {t("takePhoto")}
-          </Button>
-          <Button type="button" size="lg" variant="secondary" onClick={() => galeria.current?.click()}>
-            <ImagePlus aria-hidden />
-            {t("fromGallery")}
-          </Button>
-        </div>
-        <input
-          ref={camara}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="sr-only"
-          tabIndex={-1}
-          onChange={(e) => {
-            void agregar(e.target.files);
-            e.target.value = "";
-          }}
-        />
-        <input
-          ref={galeria}
-          type="file"
-          accept="image/jpeg,image/png"
-          multiple
-          className="sr-only"
-          tabIndex={-1}
-          onChange={(e) => {
-            void agregar(e.target.files);
-            e.target.value = "";
-          }}
-        />
-        {fotos.length > 0 && (
-          <ul className="grid grid-cols-3 gap-2">
-            <Paginado como="item">{fotos.map((f, i) => (
-              <li key={f.vista} className="relative aspect-square overflow-hidden rounded-control bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element -- vista previa local (blob:), next/image no aplica */}
-                <img src={f.vista} alt={t("photoN", { n: i + 1 })} className="size-full object-cover" />
-                <Button variant="secondary" size="icon-sm" className="absolute top-1 right-1"
-                  type="button"
-                  aria-label={t("removePhoto", { n: i + 1 })}
-                  onClick={() => setFotos((p) => p.filter((_, k) => k !== i))}
-                >
-                  <X aria-hidden className="size-4" />
-                </Button>
-              </li>
-            ))}</Paginado>
-          </ul>
-        )}
-      </div>
+      {/* Sin `capture`: en el celular el selector ofrece la cámara y la galería a la vez. */}
+      <CampoArchivo
+        key={vueltaFotos}
+        name="fotos"
+        tipo="imagen"
+        // Evidencia desde el liceo con datos móviles: la foto se reduce en el teléfono antes de subirla.
+        reducirImagenes
+        etiqueta={t("photos")}
+        extensiones={EXTENSIONES_FOTO}
+        multiple
+        maxArchivos={MAXIMO_FOTOS}
+        onSubiendoCambio={setSubiendo}
+      />
 
       <div className="border-t border-linea pt-4">
         <button
@@ -277,7 +228,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
 
       {/* En el celular el botón queda fijo sobre la barra de pestañas (h-16). */}
       <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-linea bg-background/95 p-3 backdrop-blur-md md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
-        <Button type="submit" size="lg" className="w-full md:w-auto" cargando={pendiente}>
+        <Button type="submit" size="lg" className="w-full md:w-auto" cargando={pendiente} disabled={subiendo}>
           <Check aria-hidden />
           {t("save")}
         </Button>

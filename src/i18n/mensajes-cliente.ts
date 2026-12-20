@@ -63,7 +63,24 @@ const ESPACIOS_BASE = [
   "entidades",
   // Botón «Unirse» de videollamadas: reuniones, clases del docente y del estudiante.
   "llamadas",
+  // `CampoArchivo` (subida directa con progreso): lo usan formularios de casi todos los módulos.
+  "subidas",
 ] as const;
+
+/**
+ * Lo que usan los componentes cliente de las rutas públicas (portada, acceso, legal, comida, transporte,
+ * 404), medido recorriendo sus importaciones el 20 dic 2026. El layout raíz manda solo esto; el juego base
+ * completo (con `contab`, `habitudes`…, unos 200 KB en el HTML) lo pone el layout del portal. Así el login y
+ * la portada dejan de cargar los textos de Contabilidad. Una ruta pública que necesite más monta su propio
+ * proveedor con `mensajesCliente([...])`, como ya hacen verificación y transporte.
+ */
+const ESPACIOS_PUBLICOS = ["common", "export", "nav", "auth", "roles", "appUi", "entidades", "estados"] as const;
+
+export async function mensajesPublicos() {
+  const todos = await getMessages();
+  const permitidos = new Set<string>(ESPACIOS_PUBLICOS);
+  return Object.fromEntries(Object.entries(todos).filter(([espacio]) => permitidos.has(espacio)));
+}
 
 /**
  * Mensajes base más los espacios extra que pida quien llama.

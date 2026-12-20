@@ -11,6 +11,7 @@ import { nombresParecidos, normalizarVersion, soloDigitos, type LecturaGradua } 
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { avisarRiesgoDeEstudiantes } from "@/server/academico/avisos";
 import { borrarDocumento, MAXIMO_ENTREGA, subirMaterial } from "@/lib/supabase/almacen";
+import { leerArchivo } from "@/server/subidas/leer";
 import { escribirResultados, leerGraduaDeBytes } from "@/server/universidades/gradua-importar";
 
 /**
@@ -61,7 +62,6 @@ export async function subirArchivoAcademico(_p: EstadoArchivo, d: FormData): Pro
   const id = String(d.get("id") ?? "");
   // Un pénsum o una universidad solo tienen un tipo de archivo; un estudiante, varios.
   const tipo = destino === "pensum" ? "pensum_pdf" : destino === "universidad" ? "reglamento_pdf" : String(d.get("tipo") ?? "");
-  const archivo = d.get("archivo");
 
   if (!UUID.test(id) || !["estudiante", "pensum", "universidad"].includes(destino)) return { estado: "no_encontrado" };
   if (destino === "estudiante" && !TIPOS_ESTUDIANTE.includes(tipo)) return { estado: "no_encontrado" };
@@ -69,7 +69,13 @@ export async function subirArchivoAcademico(_p: EstadoArchivo, d: FormData): Pro
   const permiso = destino === "estudiante" ? "expedientes.escribir" : "catalogo.escribir";
 
   if (!usuarioTienePermiso(usuario, permiso)) return { estado: "no_permitido" };
-  if (!(archivo instanceof File) || archivo.size === 0) return { estado: "no_es_pdf" };
+  // Después de la puerta: leer una subida directa la descarga del bucket temporal, y eso no se hace para
+  // quien no puede escribir aquí. Acepta también el `File` de los de antes.
+  const leido = await leerArchivo(d, "archivo", usuario.id);
+  const archivo = leido.archivo;
+
+  if (leido.invalido) return { estado: "error" };
+  if (!archivo) return { estado: "no_es_pdf" };
   if (archivo.size > MAXIMO_ENTREGA) return { estado: "grande" };
 
   const bytes = new Uint8Array(await archivo.arrayBuffer());
@@ -196,6 +202,7 @@ export async function subirArchivoAcademico(_p: EstadoArchivo, d: FormData): Pro
   revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
   revalidatePath("/[locale]/academico/universidades", "layout");
 
+  await leido.soltar();
   return {
     estado: "ok",
     lectura: lectura
