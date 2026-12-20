@@ -59,14 +59,17 @@ const SELECT =
 export function GestionProyectos({
   proyectos,
   puedeEscribir,
+  abrirAlta = false,
 }: {
   proyectos: readonly ProyectoConAvance[];
   puedeEscribir: boolean;
+  /** `?accion=nuevo` (acciones rápidas de Inicio): llega con el alta abierta, sin un clic más. */
+  abrirAlta?: boolean;
 }) {
   const t = useTranslations("admin");
-  // `"nuevo"`, el id de un proyecto o nada: el formulario va en un diálogo
+  // `"nuevo"`, el id de un proyecto o nada: el formulario va en un panel lateral
   // porque una columna de Kanban es demasiado estrecha para él.
-  const [editando, setEditando] = useState<string | null>(null);
+  const [editando, setEditando] = useState<string | null>(abrirAlta && puedeEscribir ? "nuevo" : null);
   const [busqueda, setBusqueda] = useState("");
   // Tablero o lista por estado. Es una preferencia de quien mira: se recuerda en este aparato.
   const [vista, setVista] = useState<"tablero" | "lista">("tablero");

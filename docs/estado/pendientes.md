@@ -340,7 +340,7 @@ motivo y filtro de tipos en Solicitudes · 4) datos demo y fotos rotas · 5) bot
       el resto; «Nuevo expediente» abre su panel (`?accion=nuevo`); el menú ya no repite «Nueva tarea».
       `/solicitudes?id=` resalta la solicitud (enlaces de avisos y de la búsqueda).
 - [ ] «Becas» está en el área Patrocinadores del menú pero vive en Estudiantes: decidir dónde va.
-- [ ] «Nuevo proyecto» de Crear rápido solo lleva al tablero (falta abrir el alta directo).
+- [x] «Crear proyecto» de las acciones rápidas abre el alta directo (`/proyectos/tablero?accion=nuevo`, 20 dic 2026).
 
 **3. Solicitudes (hecho):**
 - [x] Rechazar ya pedía motivo obligatorio (fila, detalle y servidor): sin cambios.

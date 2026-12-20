@@ -31,13 +31,13 @@ const NUEVA_SOLICITUD: AccesoRapido = { clave: "newRequest", href: "/solicitudes
 export const ACCESOS_RAPIDOS: Record<Rol, readonly AccesoRapido[]> = {
   developer: [
     // «Nueva solicitud» ya es el botón primario de la cabecera: aquí van otras tres acciones.
-    { clave: "newProject", href: "/proyectos/tablero", icono: FolderPlus },
+    { clave: "newProject", href: "/proyectos/tablero?accion=nuevo", icono: FolderPlus },
     { clave: "newTask", href: "/proyectos/mis-tareas", icono: ListTodo },
     { clave: "viewReports", href: "/reportes", icono: BarChart3 },
   ],
   owner: [
     // «Nueva solicitud» ya es el botón primario de la cabecera: aquí van otras tres acciones.
-    { clave: "newProject", href: "/proyectos/tablero", icono: FolderPlus },
+    { clave: "newProject", href: "/proyectos/tablero?accion=nuevo", icono: FolderPlus },
     { clave: "newTask", href: "/proyectos/mis-tareas", icono: ListTodo },
     { clave: "viewReports", href: "/reportes", icono: BarChart3 },
   ],

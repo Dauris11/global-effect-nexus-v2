@@ -39,10 +39,12 @@ export async function generateMetadata({
 
 export default async function PaginaProyectos({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ accion?: string }>;
 }) {
-  const { locale } = await params;
+  const [{ locale }, { accion }] = await Promise.all([params, searchParams]);
 
   const usuario = await requerirPermiso("operaciones.leer");
   const puedeAsignarRoles = usuarioTienePermiso(usuario, "proyectos.asignar_rol");
@@ -69,6 +71,7 @@ export default async function PaginaProyectos({
         <GestionProyectos
           proyectos={proyectos}
           puedeEscribir={usuarioTienePermiso(usuario, "operaciones.escribir")}
+          abrirAlta={accion === "nuevo"}
         />
       </NextIntlClientProvider>
     </PageContainer>
