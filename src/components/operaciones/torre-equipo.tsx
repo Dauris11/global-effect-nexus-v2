@@ -15,7 +15,7 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ChipFiltro } from "@/components/ui/chip-filtro";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { FilaChips } from "@/components/ui/fila-chips";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -115,7 +115,7 @@ export function TorreEquipo({ personas }: { personas: CargaPersona[] }) {
       </div>
 
       {visibles.length === 0 ? (
-        <EstadoVacio icono={Users} titulo={t("team.empty")} />
+        <EmptyState icon={Users} title={t("team.empty")} readOnly />
       ) : (
         <>
           <Card className="hidden overflow-x-auto p-0 md:block">

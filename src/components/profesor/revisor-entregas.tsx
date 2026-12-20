@@ -18,7 +18,7 @@ import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import { fechaCorta } from "@/lib/fechas";
@@ -94,10 +94,10 @@ export function RevisorEntregas({
   if (tareas.length === 0) {
     // Vacío con acción (docs/ux-rules): sin entregas, lo útil es ir a las clases a asignar una tarea.
     return (
-      <EstadoVacio
-        icono={FileCheck2}
-        titulo={tSub("empty")}
-        accion={
+      <EmptyState
+        icon={FileCheck2}
+        title={tSub("empty")}
+        action={
           <Button asChild variant="secondary">
             <Link href="/portal/profesor/clases">{tSub("emptyAction")}</Link>
           </Button>
@@ -244,7 +244,7 @@ export function RevisorEntregas({
               alGuardar={alGuardar}
             />
           ) : (
-            <EstadoVacio icono={FileCheck2} titulo={t("pick")} />
+            <EmptyState icon={FileCheck2} title={t("pick")} readOnly />
           )}
         </section>
       </div>

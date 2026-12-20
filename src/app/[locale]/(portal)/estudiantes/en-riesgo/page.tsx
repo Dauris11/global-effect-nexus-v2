@@ -7,7 +7,7 @@ import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/app/page-header";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { estudiantesEnRiesgo, type EstudianteEnRiesgo } from "@/server/academico/riesgo";
@@ -98,7 +98,7 @@ export default async function PaginaRiesgo({ params }: { params: Promise<{ local
       </div>
 
       {filas.length === 0 ? (
-        <EstadoVacio icono={ShieldCheck} titulo={t("emptyTitle")} />
+        <EmptyState icon={ShieldCheck} title={t("emptyTitle")} readOnly />
       ) : (
         <>
           <p className="texto-meta flex items-center gap-2">

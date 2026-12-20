@@ -2,7 +2,7 @@ import { HandCoins } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Link } from "@/i18n/navigation";
 import { formatearMonto } from "@/lib/contabilidad/formato";
 import type { CuotasDonantes } from "@/server/ejecutivo/consultas";
@@ -29,7 +29,7 @@ export async function PanelDonantes({ cuotas }: { cuotas: readonly CuotasDonante
       </CardHeader>
       <CardContent>
         {cuotas.length === 0 ? (
-          <EstadoVacio icono={HandCoins} titulo={t("emptyTitle")} />
+          <EmptyState icon={HandCoins} title={t("emptyTitle")} readOnly />
         ) : (
           <ul className="divide-y divide-linea">
             <Paginado como="item">{cuotas.map((c) => {

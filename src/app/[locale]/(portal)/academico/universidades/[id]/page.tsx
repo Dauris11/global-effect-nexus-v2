@@ -11,7 +11,7 @@ import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/app/page-header";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
@@ -138,7 +138,7 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
 
       <h2 className="texto-titulo-seccion">{t("career.title")}</h2>
       {carreras.length === 0 ? (
-        <EstadoVacio icono={GraduationCap} titulo={t("career.empty")} />
+        <EmptyState icon={GraduationCap} title={t("career.empty")} readOnly />
       ) : (
         <ul className="divide-y divide-linea rounded-card border border-linea bg-card">
           <Paginado como="item">{carreras.map((c) => (

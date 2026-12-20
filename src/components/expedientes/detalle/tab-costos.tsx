@@ -8,7 +8,7 @@ import { Seccion } from "@/components/expedientes/detalle/ficha";
 import { PanelRegistroCostos } from "@/components/costos/panel-registro-costos";
 import { Badge } from "@/components/ui/badge";
 import { ChipFiltro } from "@/components/ui/chip-filtro";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { FilaChips } from "@/components/ui/fila-chips";
 import { GraficoAnillo, LeyendaGrafico } from "@/components/ui/grafico";
 import { StatCard } from "@/components/ui/stat-card";
@@ -112,7 +112,7 @@ export function TabCostos({
         )}
 
         {visibles.length === 0 ? (
-          <EstadoVacio icono={Receipt} titulo={t("table.empty")} />
+          <EmptyState icon={Receipt} title={t("table.empty")} readOnly />
         ) : (
           <>
             <div className="hidden overflow-x-auto md:block">

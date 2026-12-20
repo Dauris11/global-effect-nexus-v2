@@ -2,7 +2,7 @@
 
 import { BarChart3 } from "@/components/ui/icon";
 
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { cn } from "@/lib/utils";
 
 import { LeyendaGrafico, type ItemLeyenda } from "./leyenda-grafico";
@@ -44,7 +44,7 @@ export function ContenedorGrafico({
         className={cn("flex items-center justify-center", className)}
         style={{ minHeight: altura }}
       >
-        <EstadoVacio icono={BarChart3} titulo={vacio} className="py-6" />
+        <EmptyState icon={BarChart3} title={vacio} className="py-6" readOnly />
       </div>
     );
   }

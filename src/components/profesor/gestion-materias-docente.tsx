@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dato, FilaDatos } from "@/components/ui/dato";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -108,9 +108,11 @@ export function GestionMateriasDocente({
 
   if (materias.length === 0) {
     return (
-      <EstadoVacio
-        icono={Library}
-        titulo={tProf("emptyTitle")}
+      <EmptyState
+        icon={Library}
+        title={tProf("emptyTitle")}
+        description={tProf("emptyHint")}
+        readOnly
       />
     );
   }

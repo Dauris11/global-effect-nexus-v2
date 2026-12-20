@@ -27,7 +27,7 @@ import { FormularioEdicionExpediente } from "@/components/expedientes/formulario
 import { PortadaExpediente } from "@/components/expedientes/portada-expediente";
 import { textosCatalogo, textosEdicion } from "@/components/expedientes/textos-edicion";
 import { Button } from "@/components/ui/button";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { registrar } from "@/lib/auditoria";
@@ -104,14 +104,18 @@ export default async function PaginaExpediente({
   if (!expediente) {
     return (
       <div className="animate-entrada space-y-6">
-        <Button asChild variant="outline" size="sm" className="transition-transform hover:-translate-x-0.5">
-          <Link href="/estudiantes/expedientes">
-            <ChevronLeft className="size-4" />
-            {t("backToList")}
-          </Link>
-        </Button>
-
-        <EstadoVacio icono={FileQuestion} titulo={t("detail.notFound")} />
+        <EmptyState
+          icon={FileQuestion}
+          title={t("detail.notFound")}
+          action={
+            <Button asChild variant="outline">
+              <Link href="/estudiantes/expedientes">
+                <ChevronLeft className="size-4" />
+                {t("backToList")}
+              </Link>
+            </Button>
+          }
+        />
       </div>
     );
   }

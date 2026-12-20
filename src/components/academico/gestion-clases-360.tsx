@@ -21,7 +21,7 @@ import { GraficaAnillo, GraficaBarras } from "@/components/dashboard/graficas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import {
   AccionesFormulario,
   FormularioGuiado,
@@ -221,7 +221,7 @@ export function GestionClases360({
           </CardTitle>
 
           {clases.length === 0 ? (
-            <EstadoVacio icono={Sparkles} titulo={t("empty")} />
+            <EmptyState icon={Sparkles} title={t("empty")} readOnly />
           ) : (
             <ul className="divide-linea divide-y">
               <Paginado como="item">{clases.map((clase) => (

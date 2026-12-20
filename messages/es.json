@@ -1100,7 +1100,8 @@
       "forbiddenHint": "Reúne datos académicos y de operaciones, así que hace falta llevar alguno de los dos. Pídeselo a la coordinación.",
       "viewDay": "Día",
       "viewWeek": "Semana",
-      "viewTimeline": "Línea de tiempo"
+      "viewTimeline": "Línea de tiempo",
+      "goToProjects": "Ir a proyectos"
     },
     "eyebrow": "Operaciones",
     "title": "Calendario",
@@ -3352,7 +3353,8 @@
       "finalGradeSaved": "Nota final guardada.",
       "finalGradeError": "No se pudo guardar la nota (0 a 100).",
       "tasksProgress": "Tareas: {done}/{total}",
-      "attendancePct": "{pct}% asistencia"
+      "attendancePct": "{pct}% asistencia",
+      "emptyHint": "Administración te asigna las materias; pídeselas a coordinación académica."
     },
     "dashboard": {
       "classesChartTitle": "Estudiantes y notas finales por clase",
@@ -3950,7 +3952,8 @@
       "ended": "Finalizada",
       "letterOf": "Carta de {month}",
       "langEs": "Cartas en español",
-      "langEn": "Cartas en inglés"
+      "langEn": "Cartas en inglés",
+      "noStudentsHint": "Las becas se asignan desde Estudiantes › Becas; pídeselo a quien administra los patrocinadores."
     },
     "title": "Patrocinadores",
     "description": "Personas y organizaciones que sostienen la Fundación, y lo que aporta cada una.",
@@ -10843,7 +10846,8 @@
       "title": "Verá estos módulos",
       "count": "{count, plural, =0 {Ningún módulo} =1 {1 módulo} other {# módulos}}",
       "empty": "Con estos permisos no ve ningún módulo."
-    }
+    },
+    "clearSearch": "Limpiar búsqueda"
   },
   "lineaTiempo": {
     "scale": "Escala",

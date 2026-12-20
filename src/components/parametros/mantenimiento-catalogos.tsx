@@ -27,7 +27,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -157,10 +157,10 @@ function MantenimientoTiposMaterial({ items }: { items: TipoMaterial[] }) {
       </div>
 
       {items.length === 0 ? (
-        <EstadoVacio
-          icono={Package}
-          titulo={t("materialesVacio")}
-          accion={
+        <EmptyState
+          icon={Package}
+          title={t("materialesVacio")}
+          action={
             <Button type="button" size="sm" onClick={abrirNuevo}>
               <Plus className="size-4" />
               {t("agregarMaterial")}
@@ -356,10 +356,10 @@ function MantenimientoLugaresPasaje({ items }: { items: LugarPasaje[] }) {
       </div>
 
       {items.length === 0 ? (
-        <EstadoVacio
-          icono={Bus}
-          titulo={t("pasajesVacio")}
-          accion={
+        <EmptyState
+          icon={Bus}
+          title={t("pasajesVacio")}
+          action={
             <Button type="button" size="sm" onClick={abrirNuevo}>
               <Plus className="size-4" />
               {t("agregarLugar")}

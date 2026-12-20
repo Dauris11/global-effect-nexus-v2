@@ -2,7 +2,7 @@ import { ChevronRight, Inbox } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { fechaCorta } from "@/lib/fechas";
@@ -51,7 +51,7 @@ export async function ResumenSolicitudes({
       </div>
 
       {solicitudes.length === 0 ? (
-        <EstadoVacio icono={Inbox} titulo={t("summaryEmpty")} />
+        <EmptyState icon={Inbox} title={t("summaryEmpty")} readOnly />
       ) : (
         <ul>
           <Paginado como="item">{solicitudes.map((solicitud) => {

@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Dato, FilaDatos } from "@/components/ui/dato";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import type { PasajeroViaje } from "@/lib/transporte";
 import { cn } from "@/lib/utils";
 import { alternarHorarioTransporte } from "@/server/transporte/acciones";
@@ -169,9 +169,10 @@ export function PanelAdminTransporte({
             </div>
 
             {pasajerosTurno.length === 0 ? (
-              <EstadoVacio
-                icono={Users}
-                titulo={tAdmin("noPassengersShift")}
+              <EmptyState
+                icon={Users}
+                title={tAdmin("noPassengersShift")}
+                readOnly
               />
             ) : (
               <ul className="max-h-80 divide-y divide-linea overflow-y-auto pr-1">
@@ -217,7 +218,7 @@ export function PanelAdminTransporte({
           </CardTitle>
 
           {incidencias.length === 0 ? (
-            <EstadoVacio icono={Bus} titulo={tAdmin("noIncidents")} />
+            <EmptyState icon={Bus} title={tAdmin("noIncidents")} readOnly />
           ) : (
             <ul className="divide-y divide-linea">
               <Paginado como="item">{incidencias.map((inc) => (

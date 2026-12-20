@@ -8,7 +8,7 @@ import { AnularCosto } from "@/components/costos/anular-costo";
 import { MensajeEstadoCosto } from "@/components/costos/mensaje-estado-costo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatearMonto } from "@/lib/contabilidad/formato";
@@ -102,7 +102,7 @@ export function RegistroMateriales({
       </form>
 
       {materiales.length === 0 ? (
-        <EstadoVacio icono={Package} titulo={t("materials.empty")} />
+        <EmptyState icon={Package} title={t("materials.empty")} readOnly />
       ) : (
         <ul className="rounded-card border border-linea bg-card divide-y divide-linea">
           {materiales.map((m) => (

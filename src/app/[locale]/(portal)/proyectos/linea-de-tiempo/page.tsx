@@ -9,7 +9,7 @@ import { FiltrosLineaTiempo } from "@/components/linea-tiempo/filtros-linea-tiem
 import { SelectorVistaTiempo } from "@/components/linea-tiempo/selector-vista";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/app/page-header";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { GanttBase } from "@/components/ui/gantt-base";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
@@ -90,7 +90,7 @@ export default async function PaginaGantt({
     ])
   ) {
     return (
-      <EstadoVacio icono={ShieldAlert} titulo={t("gantt.forbidden")} className="mx-auto max-w-2xl" />
+      <EmptyState icon={ShieldAlert} title={t("gantt.forbidden")} className="mx-auto max-w-2xl" readOnly />
     );
   }
 
@@ -239,15 +239,18 @@ export default async function PaginaGantt({
       />
 
       {!rango ? (
-        <EstadoVacio
-          icono={GanttChartSquare}
-          titulo={todo ? t("gantt.nothing") : t("gantt.empty")}
-          accion={
-            !todo && (
-              <Button asChild variant="outline">
-                <Link href="/proyectos/linea-de-tiempo?tramo=todo">{t("gantt.seeAll")}</Link>
-              </Button>
-            )
+        <EmptyState
+          icon={GanttChartSquare}
+          title={todo ? t("gantt.nothing") : t("gantt.empty")}
+          description={todo ? t("gantt.nothingHint") : t("gantt.emptyHint")}
+          // Sin nada que dibujar, lo siguiente es darle fechas a algo: los proyectos son lo que
+          // cualquiera con acceso a esta vista puede crear o fechar.
+          action={
+            <Button asChild variant="outline">
+              <Link href={todo ? "/proyectos/tablero" : "/proyectos/linea-de-tiempo?tramo=todo"}>
+                {todo ? t("gantt.goToProjects") : t("gantt.seeAll")}
+              </Link>
+            </Button>
           }
         />
       ) : (

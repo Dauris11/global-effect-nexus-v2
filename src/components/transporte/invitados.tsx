@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { FormularioPuntual } from "@/components/transporte/formulario-puntual";
 import { Button } from "@/components/ui/button";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { fechaCorta } from "@/lib/fechas";
 import type {
   InvitadoInscrito,
@@ -69,7 +69,7 @@ export function Invitados({
         </h3>
 
         {visibles.length === 0 ? (
-          <EstadoVacio icono={Users} titulo={t("noGuests")} />
+          <EmptyState icon={Users} title={t("noGuests")} readOnly />
         ) : (
           <ul className="divide-y divide-linea overflow-hidden rounded-card border border-linea bg-card">
             <Paginado como="item">{visibles.map((i) => (

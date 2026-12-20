@@ -9,7 +9,7 @@ import { ListaPermisos } from "@/components/permisos/lista-permisos";
 import { VistaModulos } from "@/components/permisos/vista-modulos";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { modulosQueHabilita } from "@/lib/nav";
@@ -130,7 +130,15 @@ export function PermisosPorPersona({
         </div>
 
         {visibles.length === 0 ? (
-          <EstadoVacio icono={Search} titulo={t("noResults")} />
+          <EmptyState
+            icon={Search}
+            title={t("noResults")}
+            action={
+              <Button type="button" variant="ghost" size="sm" onClick={() => setBusqueda("")}>
+                {t("clearSearch")}
+              </Button>
+            }
+          />
         ) : (
           <ul className="sin-barra max-h-80 space-y-1 overflow-y-auto lg:max-h-[640px]">
             {visibles.map((p) => (
@@ -168,7 +176,7 @@ export function PermisosPorPersona({
 
       <div className="min-w-0 space-y-5">
         {!persona ? (
-          <EstadoVacio icono={UserRound} titulo={t("selectPerson")} />
+          <EmptyState icon={UserRound} title={t("selectPerson")} readOnly />
         ) : (
           <>
             <div className="flex flex-wrap items-end justify-between gap-3">

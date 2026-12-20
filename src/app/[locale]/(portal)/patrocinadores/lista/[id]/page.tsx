@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dato, FilaDatos } from "@/components/ui/dato";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { PageHeader } from "@/components/app/page-header";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { fechaCorta } from "@/lib/fechas";
@@ -68,7 +68,7 @@ export default async function PaginaPatrocinador({
     return (
       <div className="animate-entrada space-y-6">
         {volver}
-        <EstadoVacio icono={FileQuestion} titulo={t("detail.notFound")} />
+        <EmptyState icon={FileQuestion} title={t("detail.notFound")} readOnly />
       </div>
     );
   }
@@ -160,7 +160,20 @@ export default async function PaginaPatrocinador({
         <p className="texto-titulo-seccion">{t("detail.students", { count: vigentes.length })}</p>
 
         {becados.length === 0 ? (
-          <EstadoVacio icono={FileQuestion} titulo={t("detail.noStudents")} />
+          puedeCartas ? (
+            <EmptyState
+              icon={FileQuestion}
+              title={t("detail.noStudents")}
+              action={
+                <Link href="/estudiantes/becas" className={variantesBoton({ variant: "outline", size: "sm" })}>
+                  <HandCoins className="size-4" />
+                  {t("detail.assignGrant")}
+                </Link>
+              }
+            />
+          ) : (
+            <EmptyState icon={FileQuestion} title={t("detail.noStudents")} description={t("detail.noStudentsHint")} readOnly />
+          )
         ) : (
           <ul className="space-y-3">
             <Paginado como="item">{becados.map((b) => (

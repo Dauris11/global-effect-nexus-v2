@@ -37,8 +37,15 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   proyectos, línea de tiempo, sitemap, chat IA, banner del portal y cabecera del estudiante). Sin cambio visible:
   ni antetítulo ni subtítulo se pintaban. En Roles de proyectos, «Volver a proyectos» era un enlace con caja
   propia: ahora `Button` secondary. Contabilidad sigue con el viejo (ESLint la deja fuera a propósito).
-- [ ] Revisión de todo (19 dic 2026), lo que queda de la migración fuera de Contabilidad: `EstadoVacio` en 26
-  archivos (necesita decidir la acción de cada vacío), `FilaChips`/`ChipFiltro` en 10, `FormularioGuiado` en 18,
+- [x] `EstadoVacio` → `EmptyState` en los 33 vacíos de 26 archivos fuera de Contabilidad. Con botón: los que ya
+  lo tenían, expediente inexistente («Volver a expedientes» pasa de encima del vacío a su acción), patrocinador
+  sin becados («Asignar beca», con el mismo permiso que el botón de arriba), Permisos sin resultados («Limpiar
+  búsqueda») y la línea de tiempo vacía («Ir a proyectos» o «Ver todo lo que hay», con su frase). Solo lectura
+  con frase de a quién pedirlo: materias del docente y becados del patrocinador sin permiso. El resto, solo
+  lectura: la acción ya está a la vista en la misma pantalla (formularios de pensum, carrera, solicitud, costos)
+  o el vacío es informativo (sin estudiantes en riesgo, sin incidencias). Sin ver en navegador: el vacío nuevo
+  es más alto y lleva borde de tarjeta.
+- [ ] Revisión de todo (19 dic 2026), lo que queda de la migración fuera de Contabilidad: `FilaChips`/`ChipFiltro` en 10, `FormularioGuiado` en 18,
   `rounded-md/lg/xl` 131 usos en 41 archivos, texto de 10–11 px 125 usos en 46 archivos y 9 archivos con
   `<button>` propio. Los `uppercase` restantes son legítimos (iniciales, extensiones, QR, landing).
 - [ ] Error «Slot failed to slot» de `/expedientes`: revisados todos los `asChild` de expedientes y de

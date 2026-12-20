@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Cabecera } from "@/components/estudiante/cabecera";
 import { ChatIA } from "@/components/ia/chat";
 import { MedidorConsumo } from "@/components/ia/medidor-consumo";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requerirRol } from "@/lib/auth";
@@ -67,10 +67,11 @@ export default async function PaginaChatEstudiante({
 
   if (!usuarioTienePermiso(usuario, "ia.usar")) {
     return (
-      <EstadoVacio
-        icono={ShieldAlert}
-        titulo={t("chat.forbidden")}
+      <EmptyState
+        icon={ShieldAlert}
+        title={t("chat.forbidden")}
         className="mx-auto max-w-xl"
+        readOnly
       />
     );
   }

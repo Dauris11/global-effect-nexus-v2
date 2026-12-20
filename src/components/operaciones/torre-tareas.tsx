@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ChipFiltro } from "@/components/ui/chip-filtro";
 import { Dato } from "@/components/ui/dato";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { FilaChips } from "@/components/ui/fila-chips";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -138,7 +138,7 @@ export function TorreTareas({
       </div>
 
       {visibles.length === 0 ? (
-        <EstadoVacio icono={ListTodo} titulo={tareas.length ? t("empty") : t("emptyTower")} />
+        <EmptyState icon={ListTodo} title={tareas.length ? t("empty") : t("emptyTower")} readOnly />
       ) : (
         <>
           <Card className="hidden overflow-hidden p-0 md:block">

@@ -19,7 +19,7 @@ import { visualDeInscripcion } from "@/components/estudiante/prematricula-estado
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dato } from "@/components/ui/dato";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { cn } from "@/lib/utils";
 import {
   type EstadoMatricula,
@@ -94,7 +94,7 @@ export function ElegirMaterias({
       </div>
 
       {materias.length === 0 ? (
-        <EstadoVacio icono={BookOpen} titulo={t("subjectsPage.enrol.catalogEmpty")} />
+        <EmptyState icon={BookOpen} title={t("subjectsPage.enrol.catalogEmpty")} readOnly />
       ) : (
         <>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">

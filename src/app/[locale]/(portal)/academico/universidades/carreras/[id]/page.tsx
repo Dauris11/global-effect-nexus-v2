@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { PageHeader } from "@/components/app/page-header";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
@@ -97,7 +97,7 @@ export default async function PaginaCarrera({
         )}
 
         {pensums.length === 0 ? (
-          <EstadoVacio icono={BookOpen} titulo={t("pensum.empty")} />
+          <EmptyState icon={BookOpen} title={t("pensum.empty")} readOnly />
         ) : (
           <>
             <nav aria-label={t("pensum.title")} className="flex flex-wrap gap-2">
@@ -127,7 +127,7 @@ export default async function PaginaCarrera({
                 </div>
 
                 {materias.length === 0 ? (
-                  <EstadoVacio icono={BookOpen} titulo={t("pensum.noSubjects")} />
+                  <EmptyState icon={BookOpen} title={t("pensum.noSubjects")} readOnly />
                 ) : (
                   <div className="overflow-x-auto rounded-card border border-linea bg-card">
                     <table className="w-full min-w-[560px] text-sm">

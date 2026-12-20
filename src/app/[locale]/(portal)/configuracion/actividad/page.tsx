@@ -24,7 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChipFiltro } from "@/components/ui/chip-filtro";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { FilaChips } from "@/components/ui/fila-chips";
 import { StatCard } from "@/components/ui/stat-card";
 import { Link } from "@/i18n/navigation";
@@ -270,7 +270,7 @@ export default async function PaginaActividad({
         <Card className={TARJETA.contenido}>
           <CardContent className="pt-5">
             {linea.eventos.length === 0 ? (
-              <EstadoVacio icono={Activity} titulo={t("timeline.emptyTitle")} />
+              <EmptyState icon={Activity} title={t("timeline.emptyTitle")} readOnly />
             ) : (
               <ul className="divide-linea divide-y">
                 <Paginado como="item">{linea.eventos.map((e) => {

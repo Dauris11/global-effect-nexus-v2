@@ -7,7 +7,7 @@ import { Cabecera } from "@/components/estudiante/cabecera";
 import { FormularioSolicitudDinamica } from "@/components/solicitudes/formulario-solicitud-dinamica";
 import { TablaMisSolicitudes } from "@/components/solicitudes/tabla-mis-solicitudes";
 import { Card } from "@/components/ui/card";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirRol } from "@/lib/auth";
 import { proveedoresActivosPorProposito } from "@/server/contabilidad/proveedores/consultas";
@@ -69,7 +69,7 @@ export default async function PaginaSolicitudesEstudiante({
           <h2 className="texto-titulo-seccion">{t("mineTitle")}</h2>
 
           {solicitudes.length === 0 ? (
-            <EstadoVacio icono={Inbox} titulo={t("mineEmpty")} />
+            <EmptyState icon={Inbox} title={t("mineEmpty")} readOnly />
           ) : (
             <TablaMisSolicitudes filas={solicitudes} catalogos={catalogos} />
           )}

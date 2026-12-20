@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { AvatarPersona } from "@/components/app/avatar-persona";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { EmptyState } from "@/components/app/empty-state";
 import { Progress } from "@/components/ui/progress";
 import { Link } from "@/i18n/navigation";
 import { clasesDeEstado } from "@/lib/paleta";
@@ -23,7 +23,7 @@ export async function TorreProyectos({ proyectos }: { proyectos: ProyectoTorre[]
     <section className="space-y-3">
       <h2 className="texto-titulo-seccion">{t("projects")}</h2>
       {proyectos.length === 0 ? (
-        <EstadoVacio icono={FolderKanban} titulo={t("projectsEmpty")} />
+        <EmptyState icon={FolderKanban} title={t("projectsEmpty")} readOnly />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <Paginado como="item">{proyectos.map((p) => {
