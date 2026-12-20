@@ -312,8 +312,11 @@ Son los cambios «a nivel de reclutador» que se anunciaron. Ninguno está hecho
       con el punto de la Academia.
 - [ ] **Cambio manual de situación del expediente:** Administración todavía puede poner «entrevistado» o «no calificado» a
       mano desde el expediente, sin motivo cerrado; limitarlo si molesta.
-- [ ] **Paso a la Academia en lote:** hay más de 100 estudiantes y el Kanban va de uno en uno; hace falta una lista con
-      selección múltiple como la de expedientes.
+- [x] **Paso en lote:** Estudiantes › Reclutamiento tiene la pestaña «Pasar en lote» (solo con `expedientes.escribir`):
+      se elige Reclutado → Primer filtro o Primer filtro → Academia, se marcan (o todos los del buscador), academia
+      opcional, y un botón los pasa en una sola transacción (`moverEnLoteAction`, hasta 500); quien ya cambió de etapa
+      se omite; historial por persona y un aviso por profesor. Academia → activo sigue de uno en uno (pide universidad).
+      Probado en la base con 120 en 0,7 s (transacción deshecha); sin probar en el navegador.
 - [ ] **Entrevista solo para el reclutador** (profesor de Habitudes).
 - [ ] **Flujo de datos entrevista → expediente:** comprobar que nombre, apellido, código y demás no se mezclen con los
       de otro estudiante (prueba de punta a punta).

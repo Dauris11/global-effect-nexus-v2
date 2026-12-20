@@ -2478,6 +2478,24 @@
         "academia_liderazgo": "Academia de Liderazgo",
         "activo": "Becado activo",
         "retirado": "Retirado"
+      },
+      "vistaTablero": "Tablero",
+      "vistaLote": "Pasar en lote",
+      "lote": {
+        "paso": "Paso",
+        "vacio": "Nadie en «{columna}»",
+        "buscar": "Buscar por nombre, liceo o profesor",
+        "academia": "Academia",
+        "sinAcademia": "Sin cambiar la academia",
+        "pasar": "Pasar {n} a {columna}",
+        "todos": "Marcar los {n} de la lista",
+        "estudiante": "Estudiante",
+        "liceo": "Liceo",
+        "reclutador": "Profesor de Habitudes",
+        "confirmarTitulo": "¿Pasar {n} a {columna}?",
+        "confirmarAyuda": "Cada uno queda con su historial y su profesor de Habitudes recibe un aviso. Si alguien ya cambió de etapa, se deja como está.",
+        "listo": "{n} pasaron a {columna}.",
+        "omitidos": "{n} ya no estaban en esa etapa y se dejaron igual."
       }
     }
   },

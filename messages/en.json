@@ -2478,6 +2478,24 @@
         "academia_liderazgo": "Leadership Academy",
         "activo": "Active scholar",
         "retirado": "Withdrawn"
+      },
+      "vistaTablero": "Board",
+      "vistaLote": "Move in bulk",
+      "lote": {
+        "paso": "Step",
+        "vacio": "No one in “{columna}”",
+        "buscar": "Search by name, school or teacher",
+        "academia": "Academy",
+        "sinAcademia": "Keep the academy",
+        "pasar": "Move {n} to {columna}",
+        "todos": "Select all {n} in the list",
+        "estudiante": "Student",
+        "liceo": "School",
+        "reclutador": "Habitudes teacher",
+        "confirmarTitulo": "Move {n} to {columna}?",
+        "confirmarAyuda": "Each keeps their history and their Habitudes teacher gets a notice. Anyone who already changed stage is left as is.",
+        "listo": "{n} moved to {columna}.",
+        "omitidos": "{n} were no longer in that stage and were left as is."
       }
     }
   },
