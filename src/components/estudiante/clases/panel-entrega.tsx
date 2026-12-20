@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { AlertCircle, FileUp, FileText, ListChecks, MessageSquare, Paperclip, Send, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { CampoArchivo } from "@/components/app/campo-archivo";
 import { useToast } from "@/components/app/toaster";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { TextoConFormato } from "@/components/ui/texto-con-formato";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { TareaVista } from "@/lib/clases";
+import { codificarReferencia, type ReferenciaSubida } from "@/lib/subidas";
 import { MAXIMO_TEXTO_ENTREGA } from "@/lib/tareas-entrega";
 import { cn } from "@/lib/utils";
 import { entregarTareaMoodleAction } from "@/server/moodle/acciones";
@@ -51,13 +53,13 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
   const tMoodle = useTranslations("moodle");
   const router = useRouter();
   const avisar = useToast();
-  const entrada = useRef<HTMLInputElement>(null);
 
-  const [archivo, setArchivo] = useState<File | null>(null);
+  // El archivo ya subido directo a Storage (`CampoArchivo`): aquí solo viaja su referencia.
+  const [archivo, setArchivo] = useState<ReferenciaSubida | null>(null);
+  const [subiendo, setSubiendo] = useState(false);
   const [texto, setTexto] = useState(tarea.entrega?.texto ?? "");
   const [comentario, setComentario] = useState(tarea.entrega?.comentario ?? "");
   const [error, setError] = useState<string | null>(null);
-  const [arrastrando, setArrastrando] = useState(false);
   const [pendiente, iniciar] = useTransition();
 
   const calificada = tarea.estado === "calificado";
@@ -65,24 +67,6 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
   const cerradaPorPlazo = tarea.vencida && !tarea.tardiasPermitidas;
   const soloLectura = calificada || cerradaPorPlazo;
   const evaluable = tarea.tipo === "tarea" || tarea.tipo === "examen";
-
-  const elegir = (nuevo: File | undefined) => {
-    setError(null);
-    if (!nuevo) return;
-    const mb = nuevo.size / (1024 * 1024);
-
-    if (mb > tarea.limiteMb) {
-      setError(t("panel.errSize", { actual: mb.toFixed(1), max: tarea.limiteMb }));
-      return;
-    }
-    const ext = nuevo.name.split(".").pop()?.toLowerCase() ?? "";
-
-    if (tarea.formatos.length > 0 && !tarea.formatos.includes(ext)) {
-      setError(t("panel.errFormat", { allowed: tarea.formatos.map((f) => `.${f}`).join(", ") }));
-      return;
-    }
-    setArchivo(nuevo);
-  };
 
   const enviar = (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +78,7 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
 
     const datos = new FormData();
     datos.set("asignacion_id", tarea.id);
-    if (archivo) datos.set("archivo", archivo);
+    if (archivo) datos.set("archivo", codificarReferencia(archivo));
     datos.set("texto_respuesta", texto);
     datos.set("comentario_estudiante", comentario);
 
@@ -203,58 +187,17 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
           <>
             {/* Solo lo que el docente pidió (0187): una tarea escrita no ofrece subir archivo, y al revés. */}
             {tarea.modoEntrega !== "texto" && (
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setArrastrando(true);
+            <CampoArchivo
+              name="archivo"
+              tipo="documento"
+              extensiones={tarea.formatos.length > 0 ? tarea.formatos : undefined}
+              maxMb={tarea.limiteMb}
+              onCambio={(refs) => {
+                setError(null);
+                setArchivo(refs[0] ?? null);
               }}
-              onDragLeave={() => setArrastrando(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setArrastrando(false);
-                elegir(e.dataTransfer.files?.[0]);
-              }}
-              className={cn(
-                "flex flex-col items-center gap-2 rounded-card border-2 border-dashed px-4 py-8 text-center transition-colors",
-                arrastrando ? "border-marca-500 bg-marca-50" : "border-linea-fuerte",
-              )}
-            >
-              <FileUp aria-hidden className="size-7 text-tinta-2" />
-              {archivo ? (
-                <div className="flex items-center gap-2">
-                  <span className="text-label break-all">{archivo.name}</span>
-                  <Button variant="ghost" size="icon-sm"
-                    type="button"
-                    onClick={() => setArchivo(null)}
-                    aria-label={t("panel.removeFile")}
-                  >
-                    <X aria-hidden className="size-4" />
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  {/* En pantalla táctil no se arrastra nada: queda solo el botón, que abre la cámara o los archivos. */}
-                  <p className="text-label pointer-coarse:hidden">{t("panel.dropHere")}</p>
-                  <Button type="button" variant="secondary" size="sm" onClick={() => entrada.current?.click()}>
-                    {t("panel.chooseFile")}
-                  </Button>
-                </>
-              )}
-              <p className="text-meta">
-                {t("panel.limits", { max: tarea.limiteMb, formats: tarea.formatos.map((f) => `.${f}`).join(" ") })}
-              </p>
-              <input
-                ref={entrada}
-                type="file"
-                className="sr-only"
-                tabIndex={-1}
-                accept={tarea.formatos.map((f) => `.${f}`).join(",")}
-                onChange={(e) => {
-                  elegir(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-              />
-            </div>
+              onSubiendoCambio={setSubiendo}
+            />
             )}
 
             {tarea.modoEntrega !== "archivo" && (
@@ -296,7 +239,7 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
           </Button>
         </SheetClose>
         {evaluable && !soloLectura && (
-          <Button type="submit" cargando={pendiente}>
+          <Button type="submit" cargando={pendiente} disabled={subiendo}>
             <Send aria-hidden />
             {entregada ? t("panel.resubmit") : t("panel.submit")}
           </Button>

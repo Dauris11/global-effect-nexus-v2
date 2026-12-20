@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 import { vaciarColaCorreo } from "@/server/correos/cola";
 import { despacharPush } from "@/server/push/despacho";
+import { purgarSubidasViejas } from "@/server/subidas/leer";
 
 /**
  * Vacía la cola de correos salientes. Pensada para un cron cada pocos minutos
@@ -30,6 +31,9 @@ export async function GET(peticion: Request) {
 
   // Respaldo del push de lo urgente (normalmente lo dispara la actividad del portal).
   await despacharPush().catch((error) => console.error("[cron] push", error));
+  // Lo que quedó en el bucket temporal de la subida directa (formularios abandonados). Va en este cron y no en
+  // uno propio para no sumar otro trabajo programado al plan del hosting.
+  await purgarSubidasViejas().catch((error) => console.error("[cron] subidas", error));
 
   return NextResponse.json(correos);
 }

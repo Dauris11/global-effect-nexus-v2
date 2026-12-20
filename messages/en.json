@@ -12848,5 +12848,27 @@
       "ocultar": "Hide"
     },
     "intro": "Intake interview with Elly: she listens, transcribes and proposes the record's fields for you to review."
+  },
+  "subidas": {
+    "arrastra": "Drag a file here or",
+    "arrastraVarios": "Drag files here or",
+    "elegir": "choose one",
+    "soltar": "Drop to upload",
+    "ayuda": "{formatos} · up to {maximo} MB",
+    "progreso": "Uploading {nombre}",
+    "listo": "Uploaded",
+    "listoAviso": "{nombre} uploaded",
+    "errorAviso": "Couldn't upload {nombre}",
+    "formato": "Format not allowed. Use {formatos}.",
+    "grande": "It's larger than {maximo} MB.",
+    "limite": "You uploaded too many files in the last hour. Wait a bit and try again.",
+    "red": "The connection dropped. Retry.",
+    "error": "Couldn't upload. Retry.",
+    "demasiados": "Only {maximo} files fit.",
+    "reintentar": "Retry {nombre}",
+    "cancelar": "Cancel uploading {nombre}",
+    "quitar": "Remove {nombre}",
+    "esperando": "Wait for the files to finish uploading.",
+    "requerido": "Attach a file."
   }
 }

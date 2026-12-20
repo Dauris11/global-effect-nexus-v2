@@ -316,3 +316,53 @@ export async function enlaceContable(ruta: string): Promise<string | null> {
 
   return `${url}/storage/v1${signedURL}`;
 }
+
+/*
+ * Bucket temporal de la subida directa (`src/lib/subidas.ts`, migración 0203). El navegador sube con un token
+ * firmado aquí; la acción que consume el archivo lo lee, lo valida y lo guarda en su bucket final.
+ */
+const SUBIDAS = "subidas";
+
+/** URL firmada de un solo uso (un segundo PUT da 409) y dos horas de vida, para subir a `subidas/<ruta>`. */
+export async function firmarSubida(ruta: string): Promise<string | null> {
+  const { url, secreto } = credenciales();
+  const res = await fetch(`${url}/storage/v1/object/upload/sign/${SUBIDAS}/${ruta}`, {
+    method: "POST",
+    headers: { apikey: secreto, Authorization: `Bearer ${secreto}`, "Content-Type": "application/json" },
+    body: "{}",
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    console.error("[almacen] no se pudo firmar la subida:", res.status, await res.text());
+    return null;
+  }
+  const { url: relativa } = (await res.json()) as { url: string };
+  return `${url}/storage/v1${relativa}`;
+}
+
+/** Lo subido, en memoria. `null` si no existe (caducado, borrado o nunca terminó de subir). */
+export async function leerSubida(ruta: string): Promise<Blob | null> {
+  const { url, secreto } = credenciales();
+  const res = await fetch(`${url}/storage/v1/object/${SUBIDAS}/${ruta}`, {
+    headers: { apikey: secreto, Authorization: `Bearer ${secreto}` },
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  return res.blob();
+}
+
+/** Borra objetos del bucket temporal. Nunca falla hacia fuera: lo que quede lo barre el cron. */
+export async function borrarSubidas(rutas: readonly string[]): Promise<void> {
+  if (rutas.length === 0) return;
+  try {
+    const { url, secreto } = credenciales();
+    const res = await fetch(`${url}/storage/v1/object/${SUBIDAS}`, {
+      method: "DELETE",
+      headers: { apikey: secreto, Authorization: `Bearer ${secreto}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: rutas }),
+    });
+    if (!res.ok) console.error("[almacen] no se pudieron borrar subidas:", res.status);
+  } catch (error) {
+    console.error("[almacen] no se pudieron borrar subidas", error);
+  }
+}

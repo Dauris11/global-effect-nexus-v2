@@ -12848,5 +12848,27 @@
       "ocultar": "Ocultar"
     },
     "intro": "Entrevista de ingreso con Elly: escucha, transcribe y propone los datos de la ficha para que los revises."
+  },
+  "subidas": {
+    "arrastra": "Arrastra un archivo aquí o",
+    "arrastraVarios": "Arrastra archivos aquí o",
+    "elegir": "elige uno",
+    "soltar": "Suelta para subir",
+    "ayuda": "{formatos} · hasta {maximo} MB",
+    "progreso": "Subiendo {nombre}",
+    "listo": "Subido",
+    "listoAviso": "{nombre} subido",
+    "errorAviso": "No se pudo subir {nombre}",
+    "formato": "Formato no admitido. Usa {formatos}.",
+    "grande": "Pesa más de {maximo} MB.",
+    "limite": "Subiste demasiados archivos en la última hora. Espera un poco y vuelve a intentarlo.",
+    "red": "Se cortó la conexión. Reintenta.",
+    "error": "No se pudo subir. Reintenta.",
+    "demasiados": "Solo caben {maximo} archivos.",
+    "reintentar": "Reintentar {nombre}",
+    "cancelar": "Cancelar la subida de {nombre}",
+    "quitar": "Quitar {nombre}",
+    "esperando": "Espera a que terminen de subir los archivos.",
+    "requerido": "Adjunta un archivo."
   }
 }

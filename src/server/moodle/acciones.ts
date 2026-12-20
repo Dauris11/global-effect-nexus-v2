@@ -9,6 +9,7 @@ import { usuarioTienePermiso } from "@/lib/rbac";
 import { subirEntrega } from "@/lib/supabase/almacen";
 import { MAXIMO_TEXTO_ENTREGA } from "@/lib/tareas-entrega";
 import { INSCRITO_EN_ASIGNACION, revisarArchivoEntrega } from "@/server/compartidos/archivo-entrega";
+import { leerArchivo } from "@/server/subidas/leer";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 
@@ -52,7 +53,9 @@ export async function entregarTareaMoodleAction(
   }
 
   const asignacionId = String(datos.get("asignacion_id") ?? "").trim();
-  const archivo = datos.get("archivo");
+  // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivo` acepta los dos.
+  const leido = await leerArchivo(datos, "archivo", usuario.id);
+  const archivo = leido.archivo;
   const texto = String(datos.get("texto_respuesta") ?? "").trim();
   const comentarioEstudiante =
     String(datos.get("comentario_estudiante") ?? "").trim().slice(0, 900) || null;
@@ -60,7 +63,8 @@ export async function entregarTareaMoodleAction(
   if (!UUID.test(asignacionId)) return { ok: false, mensaje: "no_es_tuya" };
   if (texto.length > MAXIMO_TEXTO_ENTREGA) return { ok: false, mensaje: "texto_largo" };
 
-  const hayArchivo = archivo instanceof File && archivo.size > 0;
+  if (leido.invalido) return { ok: false, mensaje: "error" };
+  const hayArchivo = archivo !== null;
 
   try {
     const asignacion = await consultarUna<{
@@ -114,7 +118,7 @@ export async function entregarTareaMoodleAction(
     let formato: string | null = null;
     let tamanoMb: number | null = null;
 
-    if (hayArchivo) {
+    if (archivo) {
       const revisado = await revisarArchivoEntrega(archivo, asignacion.formatos_permitidos, asignacion.limite_mb);
       if (!revisado.ok) return { ok: false, mensaje: revisado.motivo };
 
@@ -217,6 +221,7 @@ export async function entregarTareaMoodleAction(
     revalidatePath("/[locale]/portal/profesor/por-calificar", "page");
     revalidatePath("/[locale]/academico/global-effect-360", "page");
 
+    await leido.soltar();
     return { ok: true, mensaje: vencida ? "entregada_tarde" : "entregada" };
   } catch (error) {
     console.error("[moodle] Error al entregar tarea:", error);
