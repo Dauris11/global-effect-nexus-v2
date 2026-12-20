@@ -11180,6 +11180,23 @@
       "sinceShown": "Vigente desde {fecha}",
       "credits": "Tope de {n} créditos por período",
       "creditsGeneral": "Tope de créditos: el general ({n})"
+    },
+    "elly": {
+      "pensumTitle": "Leer el pensum con Elly AI (PDF o foto)",
+      "reglasTitle": "Que Elly AI lea el reglamento y proponga cómo se calcula el índice (opcional)",
+      "leyendo": "Elly está leyendo el documento…",
+      "pensumListo": "Elly leyó {materias} materias y las puso en el cuadro. Revísalas antes de cargarlas.",
+      "reglasListas": "Elly llenó {campos} campos. Revísalos contra el reglamento y marca «Reglas confirmadas» cuando estén bien; mientras tanto queda una alerta en Inicio.",
+      "error": {
+        "no_permitido": "No tienes permiso para editar el catálogo.",
+        "sin_archivo": "No llegó el archivo. Súbelo otra vez.",
+        "tipo": "Elly lee PDF, JPG, PNG o WEBP.",
+        "grande": "El documento pesa más de 5 MB.",
+        "sin_clave": "La IA no está configurada.",
+        "ilegible": "Elly no pudo leer el documento. Prueba con un PDF más nítido o llénalo a mano.",
+        "vacio": "Elly no encontró datos en el documento.",
+        "error": "Algo falló al leer el documento. Inténtalo de nuevo."
+      }
     }
   },
   "export": {
@@ -11861,7 +11878,8 @@
       "evidencia_faltante": "Subir evidencias faltantes",
       "viaje_del_turno": "Viaje del turno",
       "activar_dos_pasos": "Activar la verificación en dos pasos",
-      "reclutado_por_filtrar": "Reclutados esperando el primer filtro"
+      "reclutado_por_filtrar": "Reclutados esperando el primer filtro",
+      "reglas_indice_sin_confirmar": "Confirmar cómo se calcula el índice de una universidad"
     },
     "whatTheyHandle": {
       "title": "Qué atiende",

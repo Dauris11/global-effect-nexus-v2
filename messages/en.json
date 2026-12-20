@@ -11180,6 +11180,23 @@
       "sinceShown": "In force since {fecha}",
       "credits": "Cap of {n} credits per term",
       "creditsGeneral": "Credit cap: the general one ({n})"
+    },
+    "elly": {
+      "pensumTitle": "Read the curriculum with Elly AI (PDF or photo)",
+      "reglasTitle": "Let Elly AI read the regulations and propose how the GPA is calculated (optional)",
+      "leyendo": "Elly is reading the document…",
+      "pensumListo": "Elly read {materias} courses and put them in the box. Review them before loading.",
+      "reglasListas": "Elly filled {campos} fields. Check them against the regulations and tick «Rules confirmed» when they're right; until then an alert stays on Home.",
+      "error": {
+        "no_permitido": "You can't edit the catalog.",
+        "sin_archivo": "The file didn't arrive. Upload it again.",
+        "tipo": "Elly reads PDF, JPG, PNG or WEBP.",
+        "grande": "The document is larger than 5 MB.",
+        "sin_clave": "AI isn't configured.",
+        "ilegible": "Elly couldn't read the document. Try a sharper PDF or fill it in by hand.",
+        "vacio": "Elly found no data in the document.",
+        "error": "Something failed while reading the document. Try again."
+      }
     }
   },
   "export": {
@@ -11861,7 +11878,8 @@
       "evidencia_faltante": "Upload missing evidence",
       "viaje_del_turno": "Shift trip",
       "activar_dos_pasos": "Turn on two-step verification",
-      "reclutado_por_filtrar": "Recruits waiting for the first filter"
+      "reclutado_por_filtrar": "Recruits waiting for the first filter",
+      "reglas_indice_sin_confirmar": "Confirm how a university calculates the GPA"
     },
     "whatTheyHandle": {
       "title": "What they handle",

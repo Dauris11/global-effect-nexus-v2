@@ -24,6 +24,7 @@ export const MODULO_DE_TIPO: Record<TipoPrioridad, string> = {
   calificaciones_por_subir: "academico",
   prematricula_sin_elegir: "academico",
   clase_sin_docente: "academico",
+  reglas_indice_sin_confirmar: "academico",
   servicio_mensual_incumplido: "servicios",
   reunion_mensual_pendiente: "servicios",
   activo_en_mantenimiento_vencido: "inventario",

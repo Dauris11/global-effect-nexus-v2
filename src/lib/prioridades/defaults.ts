@@ -43,6 +43,8 @@ export const DEFAULTS_POR_ROL: Record<Rol, readonly TipoPrioridad[]> = {
     "carta_mensual_pendiente",
     "calificaciones_por_subir",
     "prematricula_sin_elegir",
+    // Universidad sin reglas del índice confirmadas: el índice de sus becados puede salir mal (20 dic 2026).
+    "reglas_indice_sin_confirmar",
     "clase_sin_docente",
     "servicio_mensual_incumplido",
     "activo_en_mantenimiento_vencido",

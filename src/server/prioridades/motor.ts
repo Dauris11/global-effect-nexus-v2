@@ -9,6 +9,7 @@ import { agrupar, calcular } from "@/lib/prioridades/score";
 import { TIPOS_PRIORIDAD, type ListaPrioridades, type PrioridadItem, type TipoPrioridad } from "@/lib/prioridades/types";
 import { filtrarVisibles } from "@/lib/prioridades/visibilidad";
 
+import { proveedorAcademico } from "./providers/academico";
 import { proveedorContabilidad } from "./providers/contabilidad";
 import { proveedorDocencia } from "./providers/docencia";
 import { proveedorEstudiante } from "./providers/estudiante";
@@ -38,6 +39,7 @@ const PROVEEDORES: readonly Proveedor[] = [
   proveedorContabilidad,
   proveedorSeguridad,
   proveedorTecnico,
+  proveedorAcademico,
 ];
 
 export const etiquetaDePrioridades = (userId: string) => `prioridades:${userId}`;

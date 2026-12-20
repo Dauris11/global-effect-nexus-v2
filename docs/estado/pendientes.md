@@ -99,6 +99,17 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   `gestion-patrocinadores`, `colaborador/vista-hoy` e `inventario/tabla-activos`. Las rutas viejas de la Torre de
   control redirigían a `/bandeja` (que solo redirige otra vez): ahora a `/inicio` y `/inicio?vista=equipo`. Fuera los
   `--chart-1…6` de `globals.css` (sin uso, con ámbar/violeta/esmeralda).
+- [x] **Elly AI en el catálogo de universidades (20 dic 2026):** al cargar materias, subir el pensum en PDF o foto y
+  Elly lo pone en el cuadro (mismo formato de la carga manual) para revisarlo antes de guardar; al crear o editar
+  una universidad, subir el reglamento (opcional) y Elly propone puntos por letra, letra mínima, retiradas, redondeo,
+  índices mínimos, créditos, vigencia y resumen, SIN marcar «Reglas confirmadas». Alerta activa en Inicio
+  (`reglas_indice_sin_confirmar`, proveedor `academico`, de fábrica para admin) por cada universidad activa sin
+  reglas confirmadas. Sin probar en navegador.
+- [ ] **Pensums y reglas por investigar** (pendiente de la extensión de Chrome, decisión del usuario: se cargan como
+  propuesta sin confirmar): UTESA y PUCMM sin ninguna carrera en el catálogo; UASD con 15 carreras sin pensum; reglas
+  del índice de PUCMM, UTESA y UNPHU sin confirmar (UCATECI y UASD sí). 12 de 13 becados sin carrera asignada.
+  Recordatorio (memoria del proyecto): el usuario quería explicar él mismo el cálculo del índice por universidad y
+  del récord del liceo antes de tocar índices.
 - [x] **Subida directa con progreso real (20 dic 2026, decisión del usuario):** el navegador sube a Storage con una
   URL firmada de un solo uso (bucket privado temporal `subidas`, migración 0203; `prepararSubida` firma
   `<usuario>/<uuid>.<ext>`, tope por tipo y 60 por hora); la acción lee con `leerArchivos(datos, campo, usuario.id)`,

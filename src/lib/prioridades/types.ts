@@ -33,6 +33,7 @@ export const TIPOS_PRIORIDAD = [
   "calificaciones_por_subir",
   "prematricula_sin_elegir",
   "clase_sin_docente",
+  "reglas_indice_sin_confirmar",
   // servicios
   "servicio_mensual_incumplido",
   "reunion_mensual_pendiente",

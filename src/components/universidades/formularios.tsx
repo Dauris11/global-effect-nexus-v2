@@ -5,6 +5,7 @@ import { AlertCircle, CheckCircle2, Loader2, Plus, Save, Trash2, X } from "@/com
 import { useTranslations } from "next-intl";
 
 import { CampoArchivo } from "@/components/app/campo-archivo";
+import { PensumConElly, ReglasConElly } from "@/components/universidades/asistente-elly";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -185,6 +186,8 @@ export function FormUniversidad({
             )}
           </div>
           {/* Lo avanzado va plegado: quien solo da de alta una universidad no necesita tocarlo. */}
+          {/* Opcional: Elly lee el reglamento y propone las reglas; quedan sin confirmar (alerta en Inicio). */}
+          <ReglasConElly />
           <details className="rounded-control border border-linea p-3">
             <summary className="min-h-11 cursor-pointer text-sm font-semibold">{t("rules.title")}</summary>
             <div className="mt-3 space-y-3">
@@ -344,6 +347,7 @@ export function FormCargaMaterias({ pensumId }: { pensumId: string }) {
   return (
     <Cascaron accion={cargarMateriasPensum} etiquetaBoton={t("pensum.loadButton")} limpiar>
       <input type="hidden" name="pensum" value={pensumId} />
+      <PensumConElly />
       <Campo id="carga-lista" etiqueta={t("pensum.load")}>
         <Textarea id="carga-lista" name="lista" required rows={6} placeholder={t("pensum.loadPlaceholder")} className="font-mono text-sm" />
       </Campo>
