@@ -152,7 +152,7 @@ try {
     telefono: `829-555-${String(1000 + i * 37).slice(0, 4)}`,
     fecha_nacimiento: dia(-365 * edad - 40 * i),
     nacionalidad: "Dominicana", lugar_nacimiento: "La Vega",
-    universidad: ["UCATECI", "UASD", "PUCMM", "UTESA"][i % 4],
+    universidad: ["UCATECI", "UASD", "UNPHU", "UTESA"][i % 4], // PUCMM salió del catálogo (0207)
     fecha_ingreso: dia(-200 - i * 45),
     patrocinador_id: PATROCINADORES[i % PATROCINADORES.length].id,
     centro_educativo: "Liceo Secundario Don Pepe Álvarez",
