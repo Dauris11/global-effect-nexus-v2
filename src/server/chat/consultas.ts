@@ -38,6 +38,25 @@ export type MensajeChat = {
   created_at: string;
 };
 
+// Un canal de departamento es de quienes pertenecen a ese departamento, no de toda la Fundación:
+// sin esta condición cualquier sesión leía Contabilidad o Habitudes con solo conocer el id.
+const CONDICION_ACCESO = `(
+       EXISTS (SELECT 1 FROM public.chat_participante p
+                WHERE p.canal_id = c.id AND p.usuario_id = $1)
+    OR (c.tipo = 'departamento' AND EXISTS (
+          SELECT 1 FROM public.departamento_colaborador dc
+           WHERE dc.departamento_id = c.departamento_id AND dc.usuario_id = $1))
+  )`;
+
+/** ¿Puede esta persona leer y escribir en el canal? Las acciones lo preguntan antes de escribir. */
+export async function puedeAccederCanal(usuarioId: string, canalId: string): Promise<boolean> {
+  const fila = await consultarUna<{ ok: boolean }>(
+    `SELECT true AS ok FROM public.chat_canal c WHERE c.id = $2 AND ${CONDICION_ACCESO}`,
+    [usuarioId, canalId],
+  );
+  return Boolean(fila?.ok);
+}
+
 /**
  * Lista todos los canales accesibles por el usuario:
  * - Canales donde es participante directo.
@@ -81,8 +100,7 @@ export async function listarCanalesUsuario(usuarioId: string): Promise<CanalChat
             ) AS ultimo_mensaje_fecha
        FROM public.chat_canal c
        LEFT JOIN public.chat_participante cp ON cp.canal_id = c.id AND cp.usuario_id = $1
-      WHERE cp.usuario_id = $1
-         OR c.tipo = 'departamento'
+      WHERE ${CONDICION_ACCESO}
       ORDER BY ultimo_mensaje_fecha DESC NULLS LAST, c.created_at DESC`,
     [usuarioId],
   );
@@ -92,6 +110,7 @@ export async function listarCanalesUsuario(usuarioId: string): Promise<CanalChat
  * Obtiene los mensajes de un canal ordenados cronológicamente.
  */
 export async function mensajesDeCanal(
+  usuarioId: string,
   canalId: string,
   limite = 50,
 ): Promise<MensajeChat[]> {
@@ -108,11 +127,13 @@ export async function mensajesDeCanal(
             m.editado,
             m.created_at::text
        FROM public.chat_mensaje m
+       JOIN public.chat_canal c ON c.id = m.canal_id
        JOIN public.usuario u ON u.id = m.remitente_id
-      WHERE m.canal_id = $1
+      WHERE m.canal_id = $2
+        AND ${CONDICION_ACCESO}
       ORDER BY m.created_at DESC
-      LIMIT $2`,
-    [canalId, limite],
+      LIMIT $3`,
+    [usuarioId, canalId, limite],
   );
 
   return filas.reverse();
@@ -121,7 +142,10 @@ export async function mensajesDeCanal(
 /**
  * Obtiene los detalles de un canal por su ID.
  */
-export async function detalleCanal(canalId: string): Promise<CanalChat | null> {
+export async function detalleCanal(
+  usuarioId: string,
+  canalId: string,
+): Promise<CanalChat | null> {
   return consultarUna<CanalChat>(
     `SELECT c.id,
             c.tipo,
@@ -135,7 +159,8 @@ export async function detalleCanal(canalId: string): Promise<CanalChat | null> {
             NULL AS ultimo_mensaje_contenido,
             NULL AS ultimo_mensaje_fecha
        FROM public.chat_canal c
-      WHERE c.id = $1`,
-    [canalId],
+      WHERE c.id = $2
+        AND ${CONDICION_ACCESO}`,
+    [usuarioId, canalId],
   );
 }

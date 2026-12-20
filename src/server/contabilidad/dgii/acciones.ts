@@ -2,7 +2,7 @@
 
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { requerirUsuario } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
 import { enTransaccionComo } from "@/lib/db";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import { contextoDe } from "@/server/contabilidad/sesion";
@@ -22,7 +22,9 @@ export async function guardarDeclaracion(datos: {
   impuestoDeterminado: number;
   contenidoTxt?: string;
 }): Promise<EstadoAccionDeclaracion> {
-  const usuario = await requerirUsuario();
+  // Una declaración generada queda como versión oficial (y la siguiente como rectificativa):
+  // es registrar en contabilidad, no algo que cualquier sesión pueda hacer.
+  const usuario = await requerirPermiso("contabilidad.registrar");
 
   try {
     const hash = datos.contenidoTxt
@@ -82,7 +84,9 @@ export async function marcarDeclaracionPresentada(datos: {
   fechaPresentacion: string;
   notas?: string;
 }): Promise<EstadoAccionDeclaracion> {
-  const usuario = await requerirUsuario();
+  // Marcarla presentada afirma que ya se envió a la DGII con su número de autorización: lo firma
+  // quien aprueba, igual que los demás cierres contables.
+  const usuario = await requerirPermiso("contabilidad.aprobar");
 
   if (!datos.numeroAutorizacionDgii.trim()) {
     return { ok: false, error: "Debe ingresar el número de autorización o confirmación DGII" };

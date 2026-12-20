@@ -92,13 +92,13 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 **Técnico abierto**
 - [ ] **Flujo de caja proyectado con 50000 fijos** de donaciones esperadas
       (`src/server/contabilidad/reportes/consultas.ts:1000`).
-- [ ] **Chat interno sin control de participante:** `mensajesDeCanal` y `detalleCanal`
-      (`src/server/chat/consultas.ts`) no piden sesión ni comprueban participante, y las acciones de
-      `src/server/chat/acciones.ts` solo piden `requerirUsuario`. Detalle más abajo («Corregir lo
-      crítico de la revisión del otro agente»).
-- [ ] **Declaraciones DGII sin permiso:** `guardarDeclaracion` y `marcarDeclaracionPresentada`
-      (`src/server/contabilidad/dgii/acciones.ts:25`, `:85`) solo piden sesión y ninguna pantalla las
-      usa: exigir permiso o retirarlas. Plan (e).
+- [x] **Chat interno con control de participante (19 dic 2026):** `mensajesDeCanal`, `detalleCanal` y
+      `listarCanalesUsuario` reciben quién pide y solo devuelven canales donde participa o de SU
+      departamento (`departamento_colaborador`; antes todo canal de departamento era de todos);
+      `enviarMensajeChat` y `reportarGastoDesdeChat` preguntan `puedeAccederCanal` y el canal directo
+      exige un usuario activo. El módulo aún no tiene pantalla.
+- [x] **Declaraciones DGII con permiso (19 dic 2026):** `guardarDeclaracion` exige `contabilidad.registrar`
+      y `marcarDeclaracionPresentada` `contabilidad.aprobar`. Siguen sin pantalla que las use.
 - [~] **Impuestos y conciliación (parcial, no pendiente):** 606/607/608/609 ya salen en TXT
       (`dgii/formatos-txt.ts`, `/api/contabilidad/exportar/[tipo]`) y la conciliación automática con
       coincidencia exacta existe (`bancos/acciones.ts:336`, n-a-m en la `0181`, solo extractos CSV).

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requerirUsuario } from "@/lib/auth";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
+import { puedeAccederCanal } from "@/server/chat/consultas";
 
 /**
  * Envía un mensaje en un canal de chat.
@@ -17,7 +18,7 @@ export async function enviarMensajeChat(datos: {
 }): Promise<{ ok: boolean; mensajeId?: string; error?: string }> {
   const usuario = await requerirUsuario();
 
-  if (!datos.canalId) {
+  if (!datos.canalId || !(await puedeAccederCanal(usuario.id, datos.canalId))) {
     return { ok: false, error: "Canal inválido" };
   }
 
@@ -78,6 +79,11 @@ export async function reportarGastoDesdeChat(datos: {
   }
   if (!datos.concepto) {
     return { ok: false, error: "El concepto o descripción es obligatorio" };
+  }
+  // El comprobante entra a la bandeja de Contabilidad a nombre de quien lo manda: solo desde un
+  // canal donde esa persona está, para que nadie lo cuelgue en una conversación ajena.
+  if (!datos.canalId || !(await puedeAccederCanal(usuario.id, datos.canalId))) {
+    return { ok: false, error: "Canal inválido" };
   }
 
   return enTransaccion(async (cliente) => {
@@ -166,6 +172,13 @@ export async function obtenerOCrearCanalDirecto(
 
   if (usuario.id === otroUsuarioId) {
     return { ok: false, error: "No puedes crear un chat directo contigo mismo" };
+  }
+  const otro = await consultarUna<{ id: string }>(
+    `SELECT id FROM public.usuario WHERE id = $1 AND activo = true`,
+    [otroUsuarioId],
+  );
+  if (!otro) {
+    return { ok: false, error: "Usuario no encontrado" };
   }
 
   // Buscar si ya existe un canal directo compartido entre ambos
