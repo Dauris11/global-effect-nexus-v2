@@ -106,8 +106,10 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   (`reglas_indice_sin_confirmar`, proveedor `academico`, de fábrica para admin) por cada universidad activa sin
   reglas confirmadas. Sin probar en navegador.
 - [ ] **Pensums y reglas por investigar** (pendiente de la extensión de Chrome, decisión del usuario: se cargan como
-  propuesta sin confirmar): UTESA y PUCMM sin ninguna carrera en el catálogo; UASD con 15 carreras sin pensum; reglas
-  del índice de PUCMM, UTESA y UNPHU sin confirmar (UCATECI y UASD sí). 12 de 13 becados sin carrera asignada.
+  propuesta sin confirmar): UTESA y PUCMM sin ninguna carrera en el catálogo; UASD con 15 carreras sin pensum (uasd.edu.do
+  solo publica listados de oferta y su visor de planes no carga: subirlos con «Leer el pensum con Elly AI»). Reglas del
+  índice: PUCMM y UNPHU cargadas desde sus reglamentos oficiales como propuesta (migración `0204`, con artículos y
+  fuente en el resumen); UTESA no publica cómo calcula el índice. Las tres siguen sin confirmar (UCATECI y UASD sí). 12 de 13 becados sin carrera asignada.
   Recordatorio (memoria del proyecto): el usuario quería explicar él mismo el cálculo del índice por universidad y
   del récord del liceo antes de tocar índices.
 - [x] **Subida directa con progreso real (20 dic 2026, decisión del usuario):** el navegador sube a Storage con una
