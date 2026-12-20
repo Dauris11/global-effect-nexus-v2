@@ -138,9 +138,11 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   presencia y auditoría del login después de responder; la barra inferior móvil ya no precarga pestañas enteras.
 - [x] El armazón se pinta sin esperar insignias ni campana (`components/layout/diferido.tsx`, 20 dic 2026); fuentes
   pesadas de la portada fuera de `public` (`/media-fuente/`, ignorada).
-- [ ] Velocidad, lo que queda (por impacto): `AiOrb` arrastra `motion` (50 KB gz) a todas las páginas desde la barra inferior;
-  `getClaims()` en vez de `getUser()` en proxy y `auth.ts` (ahorra un viaje a Auth por petición si el proyecto usa
-  llaves JWT asimétricas: mirarlo en el panel de Supabase); dos escrituras por GET (`push_despacho`,
+- [x] `getClaims()` en vez de `getUser()` en proxy y `auth.ts` (llaves ES256 confirmadas en el JWKS, 20 dic 2026):
+  una sesión revocada en Supabase vale hasta que caduca su token (≤ 1 h); desactivar una cuenta sigue siendo inmediato.
+- [ ] **IA sin clave en local:** `.env.local` no tiene `IA_PROVEEDOR` ni claves de Groq/OpenAI/Gemini; la
+  `ANTHROPIC_API_KEY` que hay no la usa el código y Anthropic la rechaza (401). Falta saber qué tiene Vercel.
+- [ ] Velocidad, lo que queda (por impacto): `AiOrb` arrastra `motion` (50 KB gz) a todas las páginas desde la barra inferior; dos escrituras por GET (`push_despacho`,
   `dispositivo_confiable`); `sitemap.ts` (`execFileSync`) infla las funciones;
   `contab` (135 KB) sigue en el juego base del portal (sacarlo pide tocar las pantallas de Contabilidad).
 - [x] Choques con VectorLab: se queda el estándar del portal (decisión del usuario, 20 dic 2026); 4 pesos, cuerpo

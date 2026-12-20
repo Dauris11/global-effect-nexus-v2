@@ -121,9 +121,12 @@ export const obtenerUsuarioActual = cache(obtenerUsuarioSinCache);
 
 async function obtenerUsuarioSinCache(): Promise<UsuarioSesion | null> {
   const supabase = await crearClienteServidor();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // `getClaims` verifica la firma del JWT aquí mismo con la clave pública (ES256) del proyecto, sin ir a Supabase
+  // en cada petición como `getUser` (decisión del usuario, 20 dic 2026). Lo que se acepta: una sesión revocada en
+  // Supabase vale hasta que caduca su token (≤ 1 h). Desactivar una cuenta sigue siendo inmediato, porque
+  // `usuario.activo` se lee de la base abajo en cada petición.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? { id: data.claims.sub } : null;
 
   if (!user) return null;
 

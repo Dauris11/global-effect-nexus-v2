@@ -37,7 +37,8 @@ export async function refrescarSesion(
     },
   );
 
-  await supabase.auth.getUser();
+  // Renueva el token si caducó y verifica la firma con la clave pública, sin consultar a Supabase si sigue vigente.
+  await supabase.auth.getClaims();
 
   return respuesta;
 }
