@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal GlobalEffect · Pendientes por prioridad (20 dic 2026)</title>
+<style>
+  :root { --marca: #2096BA; --marca-700: #156f8c; --marca-50: #eaf6fa; --tinta: #171A1D; --tinta-2: #4a5056; --linea: #e3e6e8; --fondo: #f7f8f9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--tinta); background: var(--fondo); }
+  main { max-width: 920px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .meta { color: var(--tinta-2); margin: 0 0 28px; font-size: 13px; }
+  .resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 32px; }
+  .cifra { background: #fff; border: 1px solid var(--linea); border-radius: 16px; padding: 14px 16px; }
+  .cifra b { display: block; font-size: 26px; }
+  .cifra span { color: var(--tinta-2); font-size: 13px; }
+  section { background: #fff; border: 1px solid var(--linea); border-radius: 16px; padding: 20px 22px; margin-bottom: 18px; }
+  h2 { font-size: 17px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  .p { display: inline-block; min-width: 34px; text-align: center; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; background: var(--marca-50); color: var(--marca-700); }
+  .p0 .p { background: var(--tinta); color: #fff; }
+  .porque { color: var(--tinta-2); font-size: 13px; margin: 0 0 12px; }
+  ol { margin: 0; padding-left: 20px; }
+  li { margin: 8px 0; }
+  li b { font-weight: 650; }
+  .quien { display: inline-block; font-size: 11.5px; font-weight: 600; border: 1px solid var(--linea); border-radius: 999px; padding: 0 8px; margin-left: 6px; color: var(--tinta-2); white-space: nowrap; }
+  .hecho li { color: var(--tinta-2); }
+  code { font: 12.5px "IBM Plex Mono", ui-monospace, monospace; background: var(--fondo); padding: 1px 5px; border-radius: 6px; }
+  @media print { body { background: #fff; } section, .cifra { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pendientes para terminar, por prioridad</h1>
+  <p class="meta">Auditoría del 20 dic 2026 sobre <code>main</code> (commit 3ad79d209). Fuente: <code>docs/estado/pendientes.md</code>, <code>por-entregar.md</code>, la reunión del 20 dic y las comprobaciones de hoy.</p>
+
+  <div class="resumen">
+    <div class="cifra"><b>1</b><span>crítico de seguridad (Next.js)</span></div>
+    <div class="cifra"><b>6/6</b><span>comprobaciones del proyecto en verde</span></div>
+    <div class="cifra"><b>0</b><span>pantallas probadas en el navegador hoy</span></div>
+    <div class="cifra"><b>3</b><span>universidades con reglas sin confirmar</span></div>
+  </div>
+
+  <section class="p0">
+    <h2><span class="p">P0</span> Antes de cualquier otra cosa</h2>
+    <p class="porque">Riesgo de seguridad o algo que hoy no funciona en producción o en local.</p>
+    <ol>
+      <li><b>Actualizar Next.js 16.2.10 → 16.5.3 (la última; lo mínimo seguro es 16.4.5).</b> <code>npm audit</code> marca 1 crítico, 7 altos y 8 moderados en producción. Varios fallos de Next permiten ejecutar código sin sesión (optimizador de imágenes con SVG/AVIF, <code>use cache</code>), y además hay saltos del proxy, SSRF y DoS de Server Actions. También salen <code>postcss</code>, <code>nanoid</code> y <code>brace-expansion</code> (altos). <span class="quien">Claude</span></li>
+      <li><b>Claves de IA:</b> <code>.env.local</code> no tiene <code>IA_PROVEEDOR</code> ni claves de Groq/OpenAI/Gemini, así que Elly, el OCR, la lectura de pensums y reglamentos y la entrevista dan «sin clave» en local. La de Anthropic no es válida. Confirmar también qué hay en Vercel. <span class="quien">Tú</span></li>
+      <li><b>Push en producción:</b> copiar <code>NEXT_PUBLIC_VAPID_PUBLIC_KEY</code>, <code>VAPID_PRIVATE_KEY</code> y <code>VAPID_SUBJECT</code> a Vercel; sin ellas no sale ninguna notificación push. <span class="quien">Tú</span></li>
+      <li><b>Verificación en dos pasos:</b> confirmar en Supabase (Authentication › Multi-Factor) que TOTP esté activo; si no, el método por app falla. <span class="quien">Tú</span></li>
+      <li><b>Probar con sesión:</b> la sesión de pruebas venció (<code>npm run test:ux:login</code> y luego <code>npm run test:ux</code>). Nada de lo de hoy (buscador, estados, entrevista, lote, micrófono en Vivaldi, <code>getClaims</code>) se ha visto en el navegador. <span class="quien">Tú + Claude</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="p">P1</span> Reclutamiento (reunión del 20 dic)</h2>
+    <p class="porque">Es lo que la Fundación revisó y va a usar primero.</p>
+    <ol>
+      <li><b>Entrevista solo para el reclutador:</b> la entrevista con Elly aún aparece en el expediente a quien tenga <code>ia.usar</code>. <span class="quien">Claude</span></li>
+      <li><b>Prueba de punta a punta entrevista → expediente</b> (nombre, apellido y código sin mezclarse con los de otro estudiante), con dos entrevistas reales. <span class="quien">Claude, tras la entrega</span></li>
+      <li><b>Entregar:</b> dos entrevistas reales de Arístides (una aprobada y otra no) y la hoja de preguntas que usa. <span class="quien">Fundación</span></li>
+      <li><b>Guía de preguntas con Elly:</b> marcar en verde las preguntas y palabras clave ya captadas, para entrevistas largas. Necesita la hoja de preguntas y una clave de IA. <span class="quien">Claude</span></li>
+      <li><b>Informe para el joven no calificado:</b> hoy es la ficha impresa con el motivo y la nota; decidir si se hace un PDF con membrete. <span class="quien">Tú decides</span></li>
+      <li><b>Limitar el cambio manual de situación</b> para que no se pueda poner «Entrevistado» o «No calificado» a mano desde el expediente sin motivo. <span class="quien">Claude</span></li>
+      <li><b>Automatizar los correos estudiante → patrocinador</b> (traducir, revisar y avisar si piden algo indebido), en modo guiado o automático. <span class="quien">Claude, por definir</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="p">P2</span> Índices y datos académicos</h2>
+    <p class="porque">Sin esto el índice y las alertas de riesgo no son definitivos.</p>
+    <ol>
+      <li><b>Explicar cómo se calcula el índice en cada universidad y el récord del liceo</b> antes de dar los índices por buenos. <span class="quien">Tú</span></li>
+      <li><b>Confirmar las reglas propuestas</b> de PUCMM y UNPHU (leídas de sus reglamentos) y conseguir las de UTESA, que no tiene fuente pública. Hasta entonces la alerta sigue activa en Inicio. <span class="quien">Tú</span></li>
+      <li><b>Cargar pensums y reglamentos con Elly</b> (UTESA, UCATECI y los de cada becado): hacen falta los archivos y una clave de IA. <span class="quien">Tú + Claude</span></li>
+      <li><b>Becados sin carrera:</b> 5 de los 6 becados activos no tienen carrera del catálogo; también falta la carrera real de Ashley Cabrera (catálogo: Ing. en Sistemas, texto: Psicología Clínica). <span class="quien">Fundación</span></li>
+      <li><b>UASD redondea a una décima</b> (art. 11) y el sistema, a centésimas. <span class="quien">Claude</span></li>
+      <li><b>Lo que Elly da por hecho</b> en <code>reglamento.ts</code> («Observación Académica», «Comité de Becas», la reunión del primer fin de semana) está sin decidir; <code>becas.indice_minimo</code> no cuadra. <span class="quien">Tú decides</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="p">P3</span> Funciones que faltan</h2>
+    <p class="porque">Partes del sistema que aún no hacen lo que se pidió.</p>
+    <ol>
+      <li><b>Transporte:</b> optimizarlo (lo pidió la reunión); Rancho Viejo no está en la ruta de la <code>0126</code>; el chofer solo marca a los pasajeros puntuales; falta la fórmula de prorrateo para el costo por estudiante. <span class="quien">Tú decides + Claude</span></li>
+      <li><b>Sanciones y reunión mensual completa</b> (reglas de sanción y asistencia) y <b>servicios mensuales</b> (evidencias, 10 grupos, QR). <span class="quien">Tú decides</span></li>
+      <li><b>Clases:</b> al cerrar la nota final la clase desaparece para el estudiante; cambiar el período de una materia vacía la asistencia; en 360 se inscribe de uno en uno y sin control de cupo; no se avisa al estudiante cuando termina la revisión a mano. <span class="quien">Claude</span></li>
+      <li><b>Reportes:</b> exportar en Académico, 360, Habitudes, Equipo y Uso de IA; programar el envío por correo. <span class="quien">Claude</span></li>
+      <li><b>Chofer:</b> combustible y odómetro. <span class="quien">Claude</span></li>
+      <li><b>Dictado de la entrevista:</b> la grabación de respaldo para Vivaldi y Brave está en el chat de Elly, pero no en la entrevista. <span class="quien">Claude</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="p">P4</span> Calidad, velocidad y UX</h2>
+    <p class="porque">No bloquea a nadie, pero hace falta para entregar pulido.</p>
+    <ol>
+      <li><b>Velocidad:</b> <code>AiOrb</code> carga <code>motion</code> (50 KB gz) en todas las páginas; dos escrituras en GET; <code>execFileSync</code> en el sitemap; el paquete de Contabilidad. <span class="quien">Claude</span></li>
+      <li><b>Migración de la interfaz:</b> <code>FormularioGuiado</code> aún en 18 pantallas, error «Slot failed to slot» en <code>/expedientes</code> y 9 páginas de más de 300 líneas (la mayor, <code>configuracion/ia</code>, con 534). <span class="quien">Claude</span></li>
+      <li><b>App móvil de verdad, módulo por módulo</b>, prueba en tablet de 820 px y en un iPhone real. <span class="quien">Claude + Tú</span></li>
+      <li><b>Accesibilidad pendiente de decisión</b> (cambia el aspecto) y botones de solo sustantivo en los menús ⋯. <span class="quien">Tú decides</span></li>
+      <li><b>Seguridad media:</b> los topes por IP viven en memoria (cada instancia de Vercel lleva su cuenta). <span class="quien">Claude</span></li>
+      <li><b>Documentación para la tesis:</b> el ERD (<code>esquema.dbml</code> y los <code>.drawio</code>) está desactualizado; además hay que borrar variables sin uso de <code>.env.local</code> y <code>.env.example</code>. <span class="quien">Claude</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="p">—</span> De Contabilidad (otro equipo)</h2>
+    <p class="porque">No se tocan desde aquí; se listan para que no se pierdan.</p>
+    <ol>
+      <li>Segregación de funciones y «Ver como usuario»; los 11 módulos fuera del menú; cuentas de depreciación, donaciones en especie y pérdida cambiaria; la cuenta 5.2.3.4 en dos áreas del presupuesto; flujo de caja con los 50 000 fijos; las dos subidas de archivos que quedan con el componente viejo.</li>
+    </ol>
+  </section>
+
+  <section class="hecho">
+    <h2><span class="p">✓</span> Cerrado hoy</h2>
+    <ol>
+      <li>Buscador por el comienzo de cada palabra (Expedientes y reclutador), filtro de estado desplegable y orden por columna.</li>
+      <li>Estados «Entrevistado» y «No calificado», con motivo (índice académico o condición de vida) y nota; el reclutador aprueba y el estudiante pasa solo a Reclutado.</li>
+      <li>Pasar en lote de Reclutado a Primer filtro y de Primer filtro a Academia (probado en la base con 120 estudiantes).</li>
+      <li>Micrófono de Elly en Vivaldi y Brave (grabación y transcripción con ElevenLabs), sesión con <code>getClaims</code>, Elly lee pensums y propone las reglas del índice, alerta de reglas sin confirmar.</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>
