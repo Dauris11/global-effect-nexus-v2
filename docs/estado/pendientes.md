@@ -45,7 +45,18 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   lectura: la acción ya está a la vista en la misma pantalla (formularios de pensum, carrera, solicitud, costos)
   o el vacío es informativo (sin estudiantes en riesgo, sin incidencias). Sin ver en navegador: el vacío nuevo
   es más alto y lleva borde de tarjeta.
-- [ ] Revisión de todo (19 dic 2026), lo que queda de la migración fuera de Contabilidad: `FilaChips`/`ChipFiltro` en 10, `FormularioGuiado` en 18,
+- [x] `FilaChips`/`ChipFiltro` fuera de Contabilidad (19 dic 2026). Ninguno pasó a `FilterBar`: los 7 vivos eligen
+  QUÉ se ve (período de calificaciones del estudiante, rango de Actividad, rol en Permisos, tramo y familias de la
+  línea de tiempo, origen del calendario del estudiante, período en Costos e Historial de la ficha), sin lista que
+  buscar, y `FilterBar` siempre pinta un buscador. Van a `FilaPildoras`/`PildoraFiltro`
+  (`src/components/app/pildora-filtro.tsx`): enlace con `aria-current` si vive en la URL, botón con `aria-pressed`
+  si es estado del componente (el período de una ficha no debe acabar en la URL). Mismo chip que `FilterBar`:
+  30 px (44 en táctil), píldora y lo activo en marca. `PILDORA_FILTRO.activa` pasa de tinta a marca, así que los
+  chips de los chats de IA también. Fuera el icono arriba de cada chip (estilo Airbnb); queda solo donde distingue
+  (rol, origen, familia). Sin ver en navegador. Borrado `FiltrosExpedientes` (sin uso y con botón «Aplicar»).
+- [ ] `torre-equipo`, `torre-tareas` y `torre-proyectos` (`src/components/operaciones/`) no los importa nadie
+  (la Torre de control ya no existe, regla 15): decidir si se borran. Siguen con `FilaChips`.
+- [ ] Revisión de todo (19 dic 2026), lo que queda de la migración fuera de Contabilidad: `FormularioGuiado` en 18,
   `rounded-md/lg/xl` 131 usos en 41 archivos, texto de 10–11 px 125 usos en 46 archivos y 9 archivos con
   `<button>` propio. Los `uppercase` restantes son legítimos (iniciales, extensiones, QR, landing).
 - [ ] Error «Slot failed to slot» de `/expedientes`: revisados todos los `asChild` de expedientes y de

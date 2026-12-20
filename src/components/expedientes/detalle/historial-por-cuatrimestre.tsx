@@ -6,8 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { HistorialAcademico } from "@/components/academico/historial-academico";
 import { SeccionDesplegable } from "@/components/expedientes/detalle/seccion-desplegable";
-import { ChipFiltro } from "@/components/ui/chip-filtro";
-import { FilaChips } from "@/components/ui/fila-chips";
+import { FilaPildoras, PildoraFiltro } from "@/components/app/pildora-filtro";
 import type { PeriodoDelHistorial } from "@/lib/historial-academico";
 
 /**
@@ -33,18 +32,17 @@ export function HistorialPorCuatrimestre({
     <SeccionDesplegable titulo={t("expediente.historyTitle")} icono={History} abiertoInicial={abiertoInicial}>
       <div className="space-y-4">
         {periodos.length > 1 && (
-          <FilaChips etiqueta={t("expediente.filterTerm")}>
-            <ChipFiltro icono={Layers} etiqueta={t("expediente.allTerms")} activo={elegido === null} onClick={() => setElegido(null)} />
+          <FilaPildoras etiqueta={t("expediente.filterTerm")}>
+            <PildoraFiltro etiqueta={t("expediente.allTerms")} activo={elegido === null} onClick={() => setElegido(null)} />
             {periodos.map((p) => (
-              <ChipFiltro
+              <PildoraFiltro
                 key={p.clave}
-                icono={CalendarRange}
                 etiqueta={p.clave}
                 activo={p.clave === elegido}
                 onClick={() => setElegido(p.clave)}
               />
             ))}
-          </FilaChips>
+          </FilaPildoras>
         )}
         <HistorialAcademico periodos={visibles} />
       </div>

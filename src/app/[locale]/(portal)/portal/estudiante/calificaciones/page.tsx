@@ -9,8 +9,7 @@ import { GraficoEvolucionCalificaciones } from "@/components/estudiante/graficos
 import { MateriasEnCurso } from "@/components/estudiante/materias-en-curso";
 import { Seccion } from "@/components/estudiante/seccion";
 import { PanelConPestanas } from "@/components/layout/panel-con-pestanas";
-import { ChipFiltro } from "@/components/ui/chip-filtro";
-import { FilaChips } from "@/components/ui/fila-chips";
+import { FilaPildoras, PildoraFiltro } from "@/components/app/pildora-filtro";
 import { StatCard } from "@/components/ui/stat-card";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirRol } from "@/lib/auth";
@@ -100,18 +99,17 @@ export default async function PaginaCalificaciones({
       </NextIntlClientProvider>
 
       {periodos.length > 1 && (
-        <FilaChips etiqueta={th("history.title")}>
-          <ChipFiltro icono={Layers} etiqueta={t("gradesPage.allTerms")} activo={!hayFiltro} href="/portal/estudiante/calificaciones?periodo=todos" />
+        <FilaPildoras etiqueta={th("history.title")}>
+          <PildoraFiltro etiqueta={t("gradesPage.allTerms")} activo={!hayFiltro} href="/portal/estudiante/calificaciones?periodo=todos" />
           {periodos.map((p) => (
-            <ChipFiltro
+            <PildoraFiltro
               key={p.clave}
-              icono={CalendarRange}
               etiqueta={p.clave}
               activo={p.clave === periodoElegido}
               href={`/portal/estudiante/calificaciones?periodo=${encodeURIComponent(p.clave)}`}
             />
           ))}
-        </FilaChips>
+        </FilaPildoras>
       )}
 
       <Seccion titulo={th("history.title")}>

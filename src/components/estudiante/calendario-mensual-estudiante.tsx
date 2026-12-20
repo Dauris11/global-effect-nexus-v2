@@ -6,8 +6,7 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 
 import { CalendarioBase } from "@/components/ui/calendario-base";
-import { ChipFiltro } from "@/components/ui/chip-filtro";
-import { FilaChips } from "@/components/ui/fila-chips";
+import { FilaPildoras, PildoraFiltro } from "@/components/app/pildora-filtro";
 import { useRouter } from "@/i18n/navigation";
 import {
   ORIGEN_VISUAL,
@@ -103,9 +102,9 @@ export function CalendarioMensualEstudiante({
 
   return (
     <div className="space-y-4">
-      <FilaChips etiqueta={tCal("filterAll")}>
+      <FilaPildoras etiqueta={tCal("filterAll")}>
         {FILTROS.map((f) => (
-          <ChipFiltro
+          <PildoraFiltro
             key={f.id}
             icono={f.id === "todos" ? CalendarDays : ORIGEN_VISUAL[f.id].icono}
             etiqueta={tCal(f.llave)}
@@ -113,7 +112,7 @@ export function CalendarioMensualEstudiante({
             onClick={() => setFiltro(f.id)}
           />
         ))}
-      </FilaChips>
+      </FilaPildoras>
 
       <CalendarioBase
         className="rounded-card border border-linea bg-card p-3 shadow-card sm:p-4"

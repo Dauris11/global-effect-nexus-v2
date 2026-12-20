@@ -7,9 +7,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Seccion } from "@/components/expedientes/detalle/ficha";
 import { PanelRegistroCostos } from "@/components/costos/panel-registro-costos";
 import { Badge } from "@/components/ui/badge";
-import { ChipFiltro } from "@/components/ui/chip-filtro";
 import { EmptyState } from "@/components/app/empty-state";
-import { FilaChips } from "@/components/ui/fila-chips";
+import { FilaPildoras, PildoraFiltro } from "@/components/app/pildora-filtro";
 import { GraficoAnillo, LeyendaGrafico } from "@/components/ui/grafico";
 import { StatCard } from "@/components/ui/stat-card";
 import { formatearMonto } from "@/lib/contabilidad/formato";
@@ -68,7 +67,6 @@ export function TabCostos({
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icono={Wallet} acento etiqueta={t("kpi.total")} valor={dop(resumen.costo_total_acumulado)} />
         <StatCard
-          icono={CalendarRange}
           etiqueta={t("kpi.average", { n: resumen.cuatrimestres_cursados })}
           valor={dop(resumen.costo_total_acumulado / resumen.cuatrimestres_cursados)}
         />
@@ -103,12 +101,12 @@ export function TabCostos({
 
       <Seccion titulo={t("table.title")}>
         {periodos.length > 0 && (
-          <FilaChips etiqueta={t("table.filter")} className="mb-4">
-            <ChipFiltro icono={Layers} etiqueta={t("table.all")} activo={periodoId === "todos"} onClick={() => setPeriodoId("todos")} />
+          <FilaPildoras etiqueta={t("table.filter")} className="mb-4">
+            <PildoraFiltro etiqueta={t("table.all")} activo={periodoId === "todos"} onClick={() => setPeriodoId("todos")} />
             {periodos.map((p) => (
-              <ChipFiltro key={p.id} icono={CalendarRange} etiqueta={p.nombre} activo={periodoId === p.id} onClick={() => setPeriodoId(p.id)} />
+              <PildoraFiltro key={p.id} etiqueta={p.nombre} activo={periodoId === p.id} onClick={() => setPeriodoId(p.id)} />
             ))}
-          </FilaChips>
+          </FilaPildoras>
         )}
 
         {visibles.length === 0 ? (

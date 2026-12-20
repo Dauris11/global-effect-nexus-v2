@@ -372,9 +372,10 @@ export const ALERTA_RIESGO = {
  */
 export const PILDORA_FILTRO = {
   // Chip estándar (ronda 4): 30 px, 13/500 y el conteo separado 6 px del texto.
-  base: "inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-all duration-150",
-  activa: "border-tinta bg-tinta text-background",
-  inactiva: "border-linea-fuerte text-tinta-2 hover:border-tinta hover:text-tinta",
+  base: "inline-flex h-[30px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11",
+  // Lo activo va en marca y no en tinta (CLAUDE.md, estilo cálido): el mismo chip activo de `FilterBar`.
+  activa: "border-primary bg-primary text-primary-foreground",
+  inactiva: "border-linea-fuerte bg-background text-tinta-2 hover:border-tinta hover:text-tinta",
 } as const;
 
 

@@ -3,8 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { CalendarRange, FolderKanban, GraduationCap, Globe, ListChecks, type LucideIcon } from "@/components/ui/icon";
 
-import { ChipFiltro } from "@/components/ui/chip-filtro";
-import { FilaChips } from "@/components/ui/fila-chips";
+import { FilaPildoras, PildoraFiltro } from "@/components/app/pildora-filtro";
 import {
   Select,
   SelectContent,
@@ -92,7 +91,7 @@ export function FiltrosLineaTiempo({
         </SelectContent>
       </Select>
 
-      <ChipFiltro
+      <PildoraFiltro
         icono={CalendarRange}
         etiqueta={etiquetaTodo}
         activo={todo}
@@ -106,9 +105,9 @@ export function FiltrosLineaTiempo({
 
       <span aria-hidden className="hidden h-6 w-px bg-linea sm:block" />
 
-      <FilaChips etiqueta={etiquetaFamilias} className="border-b-0">
+      <FilaPildoras etiqueta={etiquetaFamilias}>
         {familias.map((f) => (
-          <ChipFiltro
+          <PildoraFiltro
             key={f.clave}
             icono={ICONO_FAMILIA[f.clave] ?? ListChecks}
             etiqueta={f.etiqueta}
@@ -116,7 +115,7 @@ export function FiltrosLineaTiempo({
             onClick={() => alternarFamilia(f.clave)}
           />
         ))}
-      </FilaChips>
+      </FilaPildoras>
     </div>
   );
 }

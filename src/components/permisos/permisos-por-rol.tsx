@@ -18,8 +18,7 @@ import { useTranslations } from "next-intl";
 
 import { ListaPermisos } from "@/components/permisos/lista-permisos";
 import { VistaModulos } from "@/components/permisos/vista-modulos";
-import { ChipFiltro } from "@/components/ui/chip-filtro";
-import { FilaChips } from "@/components/ui/fila-chips";
+import { FilaPildoras, PildoraFiltro } from "@/components/app/pildora-filtro";
 import { modulosQueHabilita } from "@/lib/nav";
 import type { Permiso, Rol } from "@/lib/rbac";
 import { guardarPermisoRol } from "@/server/configuracion/acciones-permisos";
@@ -85,9 +84,9 @@ export function PermisosPorRol({ roles }: { roles: PermisosDeRol[] }) {
 
   return (
     <div className="space-y-6">
-      <FilaChips etiqueta={t("rolesLabel")}>
+      <FilaPildoras etiqueta={t("rolesLabel")}>
         {editables.map(({ rol }) => (
-          <ChipFiltro
+          <PildoraFiltro
             key={rol}
             icono={ICONO_ROL[rol]}
             etiqueta={tRoles(rol)}
@@ -95,7 +94,7 @@ export function PermisosPorRol({ roles }: { roles: PermisosDeRol[] }) {
             onClick={() => setSeleccionado(rol)}
           />
         ))}
-      </FilaChips>
+      </FilaPildoras>
 
       {/* Qué es el rol, con las mismas palabras de «Ver como» y Personal. */}
       <p className="texto-meta">{tRaiz(ROLE_DESCRIPTION[seleccionado])}</p>

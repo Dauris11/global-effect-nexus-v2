@@ -23,9 +23,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ChipFiltro } from "@/components/ui/chip-filtro";
 import { EmptyState } from "@/components/app/empty-state";
-import { FilaChips } from "@/components/ui/fila-chips";
+import { FilaPildoras, PildoraFiltro } from "@/components/app/pildora-filtro";
 import { StatCard } from "@/components/ui/stat-card";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
@@ -150,12 +149,12 @@ export default async function PaginaActividad({
         }
       />
 
-      <FilaChips etiqueta={t("range.label")}>
-        <ChipFiltro icono={Clock} etiqueta={t("range.today")} href={url({ dias: 1 })} activo={dias === 1} />
-        <ChipFiltro icono={CalendarDays} etiqueta={t("range.week")} href={url({ dias: 7 })} activo={dias === 7} />
-        <ChipFiltro icono={CalendarRange} etiqueta={t("range.month")} href={url({ dias: 30 })} activo={dias === 30} />
-        <ChipFiltro icono={CalendarRange} etiqueta={t("range.quarter")} href={url({ dias: 90 })} activo={dias === 90} />
-      </FilaChips>
+      <FilaPildoras etiqueta={t("range.label")}>
+        <PildoraFiltro etiqueta={t("range.today")} href={url({ dias: 1 })} activo={dias === 1} />
+        <PildoraFiltro etiqueta={t("range.week")} href={url({ dias: 7 })} activo={dias === 7} />
+        <PildoraFiltro etiqueta={t("range.month")} href={url({ dias: 30 })} activo={dias === 30} />
+        <PildoraFiltro etiqueta={t("range.quarter")} href={url({ dias: 90 })} activo={dias === 90} />
+      </FilaPildoras>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard valor={resumen.eventos} etiqueta={t("stats.events")} icono={Activity} acento />
