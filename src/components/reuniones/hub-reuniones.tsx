@@ -7,7 +7,6 @@ import {
   CalendarPlus,
   Clock,
   FileText,
-  GraduationCap,
   MapPin,
   Search,
   MonitorSmartphone,
@@ -34,11 +33,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  AccionesFormulario,
-  FormularioGuiado,
-  PasoFormulario,
-} from "@/components/ui/formulario-guiado";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -55,14 +49,12 @@ import { cn } from "@/lib/utils";
 import type {
   CandidatoParticipante,
   MetricasReuniones,
-  ModalidadReunion,
   Reunion,
-  TipoReunion,
 } from "@/lib/reuniones";
 import { BotonUnirseLlamada } from "@/components/reuniones/boton-unirse-llamada";
+import { FormularioAgendarReunion } from "@/components/reuniones/formulario-agendar-reunion";
 import { abrirVentanaLlamada, enlaceSeguro } from "@/lib/enlaces-llamada";
 import {
-  agendarReunionAction,
   cambiarEstadoLlamadaAction,
   guardarMinutaReunionAction,
   cancelarReunionAction,
@@ -108,20 +100,6 @@ export function HubReuniones({
   const [reunionParaMinuta, setReunionParaMinuta] = useState<Reunion | null>(null);
   const [reunionParaCancelar, setReunionParaCancelar] = useState<Reunion | null>(null);
 
-  // Formulario de agendar
-  const [titulo, setTitulo] = useState("");
-  const [descripcion, setDescripcion] = useState("");
-  const [tipo, setTipo] = useState<TipoReunion>("coordinacion");
-  const [modalidad, setModalidad] = useState<ModalidadReunion>("presencial");
-  const [lugarOEnlace, setLugarOEnlace] = useState("");
-  const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10));
-  const [horaInicio, setHoraInicio] = useState("10:00");
-  const [horaFin, setHoraFin] = useState("11:00");
-  const [participantesSeleccionados, setParticipantesSeleccionados] = useState<
-    CandidatoParticipante[]
-  >([]);
-  const [busquedaCandidato, setBusquedaCandidato] = useState("");
-
   // Formulario minuta
   const [textoMinuta, setTextoMinuta] = useState("");
   const [asistencias, setAsistencias] = useState<Record<string, string>>({});
@@ -154,26 +132,6 @@ export function HubReuniones({
     return true;
   });
 
-  // Manejo de participantes en formulario
-  function toggleParticipante(candidato: CandidatoParticipante) {
-    if (participantesSeleccionados.some((p) => p.id === candidato.id)) {
-      setParticipantesSeleccionados((prev) =>
-        prev.filter((p) => p.id !== candidato.id)
-      );
-    } else {
-      setParticipantesSeleccionados((prev) => [...prev, candidato]);
-    }
-  }
-
-  const candidatosFiltrados = candidatos
-    .filter(
-      (c) =>
-        c.id !== usuarioActualId &&
-        (c.nombre.toLowerCase().includes(busquedaCandidato.toLowerCase()) ||
-          c.email.toLowerCase().includes(busquedaCandidato.toLowerCase()))
-    )
-    .slice(0, 8);
-
   function abrirModalMinuta(reunion: Reunion) {
     setReunionParaMinuta(reunion);
     setTextoMinuta(reunion.conclusiones_o_minuta ?? "");
@@ -184,54 +142,6 @@ export function HubReuniones({
         p.asistencia === "ausente" || p.asistencia === "justificada" ? p.asistencia : "asistio";
     }
     setAsistencias(mapa);
-  }
-
-  function handleAgendar(e: React.FormEvent) {
-    e.preventDefault();
-    setMensajeError(null);
-
-    const formData = new FormData();
-    formData.set("titulo", titulo);
-    formData.set("descripcion", descripcion);
-    formData.set("tipo", tipo);
-    formData.set("modalidad", modalidad);
-    formData.set("lugar_o_enlace", lugarOEnlace);
-    formData.set("fecha", fecha);
-    formData.set("hora_inicio", horaInicio);
-    formData.set("hora_fin", horaFin);
-
-    // Identificar si hay algún estudiante seleccionado
-    const primerEstudiante = participantesSeleccionados.find((p) => p.tipo === "estudiante");
-    if (primerEstudiante) {
-      formData.set("estudiante_id", primerEstudiante.id);
-    }
-
-    formData.set(
-      "participantes",
-      JSON.stringify(
-        participantesSeleccionados.map((p) => ({ id: p.id, tipo: p.tipo }))
-      )
-    );
-
-    startTransition(async () => {
-      const res = await agendarReunionAction({}, formData);
-      if (res.error) {
-        setMensajeError(t(`feedback.errors.${res.error}`));
-      } else {
-        setMensajeExito(
-          res.folio
-            ? t("feedback.scheduledWithFolio", { folio: res.folio })
-            : t("feedback.scheduled"),
-        );
-        setDialogoAgendarAbierto(false);
-        // Reset campos
-        setTitulo("");
-        setDescripcion("");
-        setLugarOEnlace("");
-        setParticipantesSeleccionados([]);
-        router.refresh();
-      }
-    });
   }
 
   function handleGuardarMinuta(e: React.FormEvent) {
@@ -666,266 +576,16 @@ export function HubReuniones({
         </div>
       )}
 
-      {/* Modal: Agendar Nueva Reunión */}
-      <Dialog
-        open={dialogoAgendarAbierto}
-        onOpenChange={setDialogoAgendarAbierto}
-      >
-        <DialogContent
-          aria-describedby={undefined}
-          className="max-w-xl max-h-[90vh] overflow-y-auto"
-        >
-          <form onSubmit={handleAgendar} className="space-y-4">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl font-bold text-tinta">
-                <CalendarPlus className="size-5 text-marca-600" />
-                {t("dialogSchedule.title")}
-              </DialogTitle>
-            </DialogHeader>
-
-            <FormularioGuiado>
-              <PasoFormulario titulo={t("pasos.reunion")} className="space-y-3">
-                <div className="space-y-1">
-                  <Label htmlFor="reu-titulo" className="text-xs font-semibold">
-                    {t("dialogSchedule.subject")} *
-                  </Label>
-                  <Input
-                    id="reu-titulo"
-                    required
-                    placeholder={t("dialogSchedule.subjectPlaceholder")}
-                    value={titulo}
-                    onChange={(e) => setTitulo(e.target.value)}
-                    className="h-10 border-linea"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold">
-                      {t("dialogSchedule.type")}
-                    </Label>
-                    <Select
-                      value={tipo}
-                      onValueChange={(v) => setTipo(v as TipoReunion)}
-                    >
-                      <SelectTrigger className="h-10 border-linea">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="coordinacion">{t("types.coordinacion")}</SelectItem>
-                        <SelectItem value="tutoria">{t("types.tutoria")}</SelectItem>
-                        <SelectItem value="seguimiento_estudiante">{t("types.seguimiento_estudiante")}</SelectItem>
-                        <SelectItem value="departamental">{t("types.departamental")}</SelectItem>
-                        <SelectItem value="direccion">{t("types.direccion")}</SelectItem>
-                        <SelectItem value="general">{t("types.general")}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold">
-                      {t("dialogSchedule.modality")}
-                    </Label>
-                    <Select
-                      value={modalidad}
-                      onValueChange={(v) => setModalidad(v as ModalidadReunion)}
-                    >
-                      <SelectTrigger className="h-10 border-linea">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="presencial">{t("modality.presencial")}</SelectItem>
-                        <SelectItem value="virtual">{t("modality.virtual")}</SelectItem>
-                        <SelectItem value="hibrida">{t("modality.hibrida")}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <Label htmlFor="reu-desc" className="text-xs font-semibold">
-                    {t("dialogSchedule.descriptionLabel")}
-                  </Label>
-                  <Textarea
-                    id="reu-desc"
-                    rows={2}
-                    value={descripcion}
-                    onChange={(e) => setDescripcion(e.target.value)}
-                    className="border-linea text-xs resize-none"
-                  />
-                </div>
-              </PasoFormulario>
-
-              <PasoFormulario titulo={t("pasos.cuandoDonde")} className="space-y-3">
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  <div className="space-y-1">
-                    <Label htmlFor="reu-fecha" className="text-xs font-semibold">
-                      {t("dialogSchedule.date")} *
-                    </Label>
-                    <Input
-                      id="reu-fecha"
-                      type="date"
-                      required
-                      value={fecha}
-                      onChange={(e) => setFecha(e.target.value)}
-                      className="h-10 border-linea text-xs"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <Label htmlFor="reu-hora-inicio" className="text-xs font-semibold">
-                      {t("dialogSchedule.startTime")} *
-                    </Label>
-                    <Input
-                      id="reu-hora-inicio"
-                      type="time"
-                      required
-                      value={horaInicio}
-                      onChange={(e) => setHoraInicio(e.target.value)}
-                      className="h-10 border-linea text-xs"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <Label htmlFor="reu-hora-fin" className="text-xs font-semibold">
-                      {t("dialogSchedule.endTime")} *
-                    </Label>
-                    <Input
-                      id="reu-hora-fin"
-                      type="time"
-                      required
-                      value={horaFin}
-                      onChange={(e) => setHoraFin(e.target.value)}
-                      className="h-10 border-linea text-xs"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <Label htmlFor="reu-lugar" className="text-xs font-semibold">
-                    {modalidad === "virtual"
-                      ? t("dialogSchedule.linkVirtual")
-                      : t("dialogSchedule.roomOrLink")}
-                  </Label>
-                  <Input
-                    id="reu-lugar"
-                    placeholder={
-                      modalidad === "virtual"
-                        ? "https://meet.google.com/… · https://zoom.us/j/…"
-                        : t("dialogSchedule.roomPlaceholder")
-                    }
-                    value={lugarOEnlace}
-                    onChange={(e) => setLugarOEnlace(e.target.value)}
-                    className="h-10 border-linea"
-                  />
-                </div>
-              </PasoFormulario>
-
-              <PasoFormulario titulo={t("pasos.participantes")}>
-                <div className="space-y-2">
-                  <Label className="text-xs font-semibold">
-                    {t("dialogSchedule.inviteParticipants")}
-                  </Label>
-
-                  {/* Seleccionados */}
-                  {participantesSeleccionados.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 p-2 rounded-lg bg-muted/40 border border-linea">
-                      {participantesSeleccionados.map((p) => (
-                        <span
-                          key={p.id}
-                          className="inline-flex items-center gap-1 rounded-md bg-marca-50 text-marca-800 border border-marca-600/30 px-2 py-0.5 text-xs font-medium"
-                        >
-                          {p.tipo === "estudiante" && (
-                            <GraduationCap className="size-4 text-marca-600" />
-                          )}
-                          <span>{p.nombre}</span>
-                          <button
-                            type="button"
-                            onClick={() => toggleParticipante(p)}
-                            className="hover:text-marca-900"
-                          >
-                            <X className="size-4" />
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Buscador de candidatos */}
-                  <div className="relative">
-                    <Search className="absolute left-3 top-2.5 size-4 text-tinta-2" />
-                    <Input
-                      type="text"
-                      placeholder={t("dialogSchedule.searchAttendeesPlaceholder")}
-                      value={busquedaCandidato}
-                      onChange={(e) => setBusquedaCandidato(e.target.value)}
-                      className="pl-8 text-xs border-linea"
-                    />
-                  </div>
-
-                  <div className="max-h-36 overflow-y-auto rounded-md border border-linea divide-y divide-linea">
-                    {candidatosFiltrados.map((c) => {
-                      const seleccionado = participantesSeleccionados.some(
-                        (p) => p.id === c.id
-                      );
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => toggleParticipante(c)}
-                          className={cn(
-                            "w-full flex items-center justify-between p-2 text-left text-xs transition-colors hover:bg-muted/60",
-                            seleccionado && "bg-marca-50/70 text-marca-900 font-medium"
-                          )}
-                        >
-                          <div className="flex items-center gap-2 truncate">
-                            {c.tipo === "estudiante" ? (
-                              <GraduationCap className="size-4 text-marca-600 shrink-0" />
-                            ) : (
-                              <Users className="size-4 text-tinta-2 shrink-0" />
-                            )}
-                            <span className="truncate">{c.nombre}</span>
-                            <span className="text-tinta-2 text-[10px]">({c.detalle_rol})</span>
-                          </div>
-                          {seleccionado && (
-                            <CheckCircle2 className="size-4 text-marca-600 shrink-0" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </PasoFormulario>
-
-              {/* El banner de arriba queda tapado por el diálogo: el error se
-                  repite aquí para que el botón no parezca no hacer nada. */}
-              {mensajeError && (
-                <p role="alert" className={ALERTA_RIESGO.contenedor}>
-                  <AlertCircle className={ALERTA_RIESGO.icono} />
-                  <span className={ALERTA_RIESGO.texto}>{mensajeError}</span>
-                </p>
-              )}
-              <AccionesFormulario>
-                <DialogFooter className="gap-2 sm:gap-0 pt-2 border-t border-linea">
-                  <Button size="lg"
-                    type="button"
-                    variant="outline"
-                    onClick={() => setDialogoAgendarAbierto(false)}
-                  >
-                    {t("actions.cancel")}
-                  </Button>
-                  <Button size="lg"
-                    type="submit"
-                    cargando={isPending}
-                  >
-                    {isPending ? t("actions.saving") : t("actions.confirmSchedule")}
-                  </Button>
-                </DialogFooter>
-              </AccionesFormulario>
-            </FormularioGuiado>
-          </form>
-        </DialogContent>
-      </Dialog>
+      {/* Agendar: formulario de alta en panel lateral (docs/ux-rules.md §6–7). */}
+      {puedeAgendar && (
+        <FormularioAgendarReunion
+          open={dialogoAgendarAbierto}
+          onOpenChange={setDialogoAgendarAbierto}
+          candidatos={candidatos}
+          usuarioActualId={usuarioActualId}
+          alAgendar={setMensajeExito}
+        />
+      )}
 
       {/* Modal: Redactar Minuta y Acuerdos */}
       <Dialog

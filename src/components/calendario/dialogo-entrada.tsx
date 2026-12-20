@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AlertCircle, CalendarDays, Trash2 } from "@/components/ui/icon";
+import { AlertCircle, CalendarDays, PenLine, Save, Trash2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
+import { SidePanelForm } from "@/components/app/side-panel-form";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,11 +16,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  AccionesFormulario,
-  FormularioGuiado,
-  PasoFormulario,
-} from "@/components/ui/formulario-guiado";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -50,6 +46,7 @@ export function DialogoEntrada({
   const t = useTranslations("calendar");
   const [guardando, transicion] = useTransition();
   const [confirmarEliminar, setConfirmarEliminar] = useState(false);
+  const [editando, setEditando] = useState(false);
 
   if (!entrada) return null;
 
@@ -60,6 +57,20 @@ export function DialogoEntrada({
       ? visualPrioridad(entrada.prioridad)
       : null;
   const IconoPri = visPri?.icono;
+
+  // La edición ya no va incrustada en el detalle: el detalle se cierra y abre el panel lateral
+  // (docs/ux-rules.md §6), para no apilar un panel modal sobre un diálogo modal.
+  if (editando && editableComoEvento) {
+    return (
+      <FormularioEvento
+        entrada={entrada}
+        onTerminar={() => {
+          setEditando(false);
+          onCerrar();
+        }}
+      />
+    );
+  }
 
   return (
     <>
@@ -128,10 +139,6 @@ export function DialogoEntrada({
             )}
           </dl>
 
-          {editableComoEvento && (
-            <FormularioEvento entrada={entrada} onTerminar={onCerrar} />
-          )}
-
           <DialogFooter>
             {editableComoEvento && (
               <Button
@@ -142,6 +149,13 @@ export function DialogoEntrada({
               >
                 <Trash2 className="size-4" />
                 {guardando ? t("deleting") : t("deleteEvent")}
+              </Button>
+            )}
+
+            {editableComoEvento && (
+              <Button variant="outline" size="sm" onClick={() => setEditando(true)}>
+                <PenLine className="size-4" />
+                {t("editEvent")}
               </Button>
             )}
 
@@ -183,28 +197,21 @@ export function DialogoAlta({
   dia: string | null;
   onCerrar: () => void;
 }) {
-  const t = useTranslations("calendar");
-
   if (!dia) return null;
 
-  return (
-    <Dialog open onOpenChange={(abierto) => !abierto && onCerrar()}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t("newEvent.title")}</DialogTitle>
-        </DialogHeader>
-
-        <FormularioEvento dia={dia} onTerminar={onCerrar} />
-      </DialogContent>
-    </Dialog>
-  );
+  return <FormularioEvento dia={dia} onTerminar={onCerrar} />;
 }
 
 /**
- * Formulario de evento, para alta y para edición.
+ * Formulario de evento en panel lateral (docs/ux-rules.md §6–7), para alta y para edición.
  *
  * Un `form` de verdad contra la Server Action: guardar no depende de que haya
  * JavaScript cargado, y el servidor vuelve a comprobar el permiso y el tipo.
+ *
+ * En el alta solo título y fecha quedan a la vista (lo único que la acción exige); lo demás
+ * va en «Más detalles». En la edición todo va a la vista: «Más detalles» no monta sus campos
+ * mientras está plegado, y la acción guarda vacío lo que no llega, así que plegarlos borraría
+ * la hora, el lugar y la descripción del evento al guardar.
  */
 function FormularioEvento({
   entrada,
@@ -219,8 +226,78 @@ function FormularioEvento({
   const [guardando, transicion] = useTransition();
   const [error, setError] = useState(false);
 
+  const opcionales = (
+    <>
+      <div className="space-y-1.5">
+        <Label htmlFor="ev-tipo">{t("event.type")}</Label>
+        <select
+          id="ev-tipo"
+          name="tipo"
+          defaultValue={entrada?.detalle ?? "otro"}
+          className="campo w-full"
+        >
+          {TIPOS_EVENTO.map((tipo) => (
+            <option key={tipo} value={tipo}>
+              {t(`eventType.${tipo}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="ev-inicio">{t("event.start")}</Label>
+          <Input
+            id="ev-inicio"
+            name="hora_inicio"
+            type="time"
+            defaultValue={entrada?.hora?.slice(0, 5) ?? ""}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="ev-fin">{t("event.end")}</Label>
+          <Input
+            id="ev-fin"
+            name="hora_fin"
+            type="time"
+            defaultValue={entrada?.horaFin?.slice(0, 5) ?? ""}
+          />
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="ev-lugar">{t("event.place")}</Label>
+        <Input
+          id="ev-lugar"
+          name="ubicacion"
+          defaultValue={entrada?.ubicacion ?? ""}
+          maxLength={160}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="ev-desc">{t("event.description")}</Label>
+        <Textarea
+          id="ev-desc"
+          name="descripcion"
+          defaultValue={entrada?.descripcion ?? ""}
+          maxLength={600}
+          rows={2}
+        />
+      </div>
+    </>
+  );
+
   return (
-    <form
+    <SidePanelForm
+      open
+      onOpenChange={(abierto) => !abierto && onTerminar()}
+      title={entrada ? t("editEvent") : t("newEvent.title")}
+      icon={CalendarDays}
+      submitLabel={entrada ? t("saveEvent") : t("newEvent.create")}
+      submitIcon={<Save className="size-4" />}
+      pending={guardando}
       action={(datos) =>
         transicion(async () => {
           const resultado = await guardarEvento({ estado: "inicial" }, datos);
@@ -229,119 +306,43 @@ function FormularioEvento({
           else setError(true);
         })
       }
-      className="space-y-3 border-t pt-3"
+      moreDetails={entrada ? undefined : opcionales}
     >
       <input type="hidden" name="id" value={entrada?.id ?? ""} />
 
-      <FormularioGuiado>
-        <PasoFormulario titulo={t("pasos.evento")}>
-          <div className="space-y-1.5">
-            <Label htmlFor="ev-titulo">{t("event.title")}</Label>
-            <Input
-              id="ev-titulo"
-              name="titulo"
-              defaultValue={entrada?.titulo}
-              required
-              maxLength={160}
-            />
-          </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="ev-titulo">{t("event.title")}</Label>
+        <Input
+          id="ev-titulo"
+          name="titulo"
+          defaultValue={entrada?.titulo}
+          required
+          maxLength={160}
+        />
+      </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="ev-tipo">{t("event.type")}</Label>
-            <select
-              id="ev-tipo"
-              name="tipo"
-              defaultValue={entrada?.detalle ?? "otro"}
-              className="campo w-full"
-            >
-              {TIPOS_EVENTO.map((tipo) => (
-                <option key={tipo} value={tipo}>
-                  {t(`eventType.${tipo}`)}
-                </option>
-              ))}
-            </select>
-          </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="ev-fecha">{t("event.date")}</Label>
+        <Input
+          id="ev-fecha"
+          name="fecha"
+          type="date"
+          defaultValue={entrada?.dia ?? dia}
+          required
+        />
+      </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="ev-desc">{t("event.description")}</Label>
-            <Textarea
-              id="ev-desc"
-              name="descripcion"
-              defaultValue={entrada?.descripcion ?? ""}
-              maxLength={600}
-              rows={2}
-            />
-          </div>
-        </PasoFormulario>
+      {entrada && opcionales}
 
-        <PasoFormulario titulo={t("pasos.cuandoDonde")}>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="ev-fecha">{t("event.date")}</Label>
-              <Input
-                id="ev-fecha"
-                name="fecha"
-                type="date"
-                defaultValue={entrada?.dia ?? dia}
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="ev-inicio">{t("event.start")}</Label>
-              <Input
-                id="ev-inicio"
-                name="hora_inicio"
-                type="time"
-                defaultValue={entrada?.hora?.slice(0, 5) ?? ""}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="ev-fin">{t("event.end")}</Label>
-              <Input
-                id="ev-fin"
-                name="hora_fin"
-                type="time"
-                defaultValue={entrada?.horaFin?.slice(0, 5) ?? ""}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="ev-lugar">{t("event.place")}</Label>
-            <Input
-              id="ev-lugar"
-              name="ubicacion"
-              defaultValue={entrada?.ubicacion ?? ""}
-              maxLength={160}
-            />
-          </div>
-        </PasoFormulario>
-
-        {error && (
-          <p
-            role="alert"
-            className="flex items-center gap-2 rounded-control bg-tinta px-3 py-2 text-xs font-medium text-background"
-          >
-            <AlertCircle className="size-4 shrink-0" />
-            {t("newEvent.error")}
-          </p>
-        )}
-
-        <AccionesFormulario>
-          <div className="flex items-center gap-2">
-            <Button type="submit" size="sm" cargando={guardando}>
-              <CalendarDays className="size-4" />
-              {guardando ? t("saving") : t("saveEvent")}
-            </Button>
-
-            <Button type="button" variant="ghost" size="sm" onClick={onTerminar}>
-              {t("newEvent.cancel")}
-            </Button>
-          </div>
-        </AccionesFormulario>
-      </FormularioGuiado>
-    </form>
+      {error && (
+        <p
+          role="alert"
+          className="flex items-center gap-2 rounded-control bg-tinta px-3 py-2 text-xs font-medium text-background"
+        >
+          <AlertCircle className="size-4 shrink-0" />
+          {t("newEvent.error")}
+        </p>
+      )}
+    </SidePanelForm>
   );
 }

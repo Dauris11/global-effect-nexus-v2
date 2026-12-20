@@ -6,7 +6,7 @@ import {
   CalendarDays,
   ChevronRight,
   FolderOpen,
-  Loader2,
+  ListTodo,
   Plus,
   Save,
   Search,
@@ -14,19 +14,9 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 
 import { GrupoPersonasConFoto } from "@/components/app/avatar-persona";
+import { SidePanelForm } from "@/components/app/side-panel-form";
 import { KanbanBase } from "@/components/operaciones/kanban-base";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  AccionesFormulario,
-  FormularioGuiado,
-  PasoFormulario,
-} from "@/components/ui/formulario-guiado";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -188,21 +178,14 @@ export function TableroTareas({
         )}
       />
 
-      <Dialog open={nueva} onOpenChange={setNueva}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("newTask.title")}</DialogTitle>
-          </DialogHeader>
-          {nueva && (
-            <FormularioTarea
-              proyectos={proyectos}
-              actividades={actividades}
-              personas={personas}
-              alTerminar={() => setNueva(false)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      {nueva && (
+        <FormularioTarea
+          proyectos={proyectos}
+          actividades={actividades}
+          personas={personas}
+          alTerminar={() => setNueva(false)}
+        />
+      )}
     </div>
   );
 }
@@ -297,7 +280,12 @@ function Tarjeta({
   );
 }
 
-/** Alta de una tarea, con sus asignados. */
+/**
+ * Alta de una tarea en panel lateral (docs/ux-rules.md §6–7). `crearTarea` solo rechaza el título
+ * vacío, así que a la vista va solo él; descripción, plan y asignados en «Más detalles». Plegarlo
+ * es seguro porque es solo alta: un campo que no llega toma en el servidor el mismo valor por
+ * defecto que tendría en blanco.
+ */
 function FormularioTarea({
   proyectos,
   actividades,
@@ -320,27 +308,22 @@ function FormularioTarea({
   );
 
   return (
-    <form action={enviar} className="space-y-3">
-      <FormularioGuiado>
-        <PasoFormulario titulo={t("pasos.tarea")}>
-          <div className="space-y-1.5">
-            <Label htmlFor="t-titulo">{t("task.title")}</Label>
-            <Input
-              id="t-titulo"
-              name="titulo"
-              placeholder={t("task.titlePlaceholder")}
-              required
-              maxLength={160}
-            />
-          </div>
-
+    <SidePanelForm
+      open
+      onOpenChange={(abierto) => !abierto && alTerminar()}
+      title={t("newTask.title")}
+      icon={ListTodo}
+      submitLabel={t("newTask.create")}
+      submitIcon={<Save className="size-4" />}
+      pending={enviando}
+      action={enviar}
+      moreDetails={
+        <>
           <div className="space-y-1.5">
             <Label htmlFor="t-desc">{t("task.description")}</Label>
             <Textarea id="t-desc" name="descripcion" maxLength={900} rows={2} />
           </div>
-        </PasoFormulario>
 
-        <PasoFormulario titulo={t("pasos.plan")}>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="t-proyecto">{t("task.project")}</Label>
@@ -400,65 +383,53 @@ function FormularioTarea({
               </select>
             </div>
           </div>
-        </PasoFormulario>
 
-        <PasoFormulario titulo={t("pasos.responsables")}>
           <fieldset className="space-y-1.5">
             <legend className="text-sm font-medium">{t("task.assignees")}</legend>
 
             {/* Casillas nativas: mandan varios `asignado` en el mismo envío sin una
                 línea de JavaScript, y el servidor los lee con `getAll`. */}
-            <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-1.5 sm:grid-cols-2">
               {personas.map((persona) => (
                 <label
                   key={persona.id}
-                  className="flex cursor-pointer items-center gap-1.5 text-xs"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 text-sm"
                 >
                   <input
                     type="checkbox"
                     name="asignado"
                     value={persona.id}
-                    className="size-3.5 accent-marca-500"
+                    className="size-4 accent-marca-500"
                   />
                   <span className="truncate">{persona.nombre}</span>
                 </label>
               ))}
             </div>
           </fieldset>
-        </PasoFormulario>
+        </>
+      }
+    >
+      <div className="space-y-1.5">
+        <Label htmlFor="t-titulo">{t("task.title")}</Label>
+        <Input
+          id="t-titulo"
+          name="titulo"
+          placeholder={t("task.titlePlaceholder")}
+          required
+          maxLength={160}
+        />
+      </div>
 
-        {estado.estado !== "inicial" && estado.estado !== "ok" && (
-          <p role="alert" className={ALERTA_RIESGO.contenedor}>
-            <AlertCircle className={ALERTA_RIESGO.icono} />
-            <span className={ALERTA_RIESGO.texto}>
-              {estado.estado === "titulo_vacio"
-                ? t("newTask.titleRequired")
-                : t("newTask.error")}
-            </span>
-          </p>
-        )}
-
-        <AccionesFormulario>
-          <div className="flex items-center gap-2">
-            <Button
-              type="submit"
-              size="sm"
-              cargando={enviando}
-            >
-              {enviando ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Save className="size-4" />
-              )}
-              {enviando ? t("newTask.creating") : t("newTask.create")}
-            </Button>
-
-            <Button type="button" variant="ghost" size="sm" onClick={alTerminar}>
-              {t("newTask.cancel")}
-            </Button>
-          </div>
-        </AccionesFormulario>
-      </FormularioGuiado>
-    </form>
+      {estado.estado !== "inicial" && estado.estado !== "ok" && (
+        <p role="alert" className={ALERTA_RIESGO.contenedor}>
+          <AlertCircle className={ALERTA_RIESGO.icono} />
+          <span className={ALERTA_RIESGO.texto}>
+            {estado.estado === "titulo_vacio"
+              ? t("newTask.titleRequired")
+              : t("newTask.error")}
+          </span>
+        </p>
+      )}
+    </SidePanelForm>
   );
 }

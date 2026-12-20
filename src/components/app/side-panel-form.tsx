@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, PenLine, type LucideIcon } from "@/components/ui/icon";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -56,12 +56,22 @@ export function SidePanelForm({
 }) {
   const t = useTranslations("appUi");
   const [conDetalles, setConDetalles] = useState(false);
+  const detalles = useRef<HTMLDivElement>(null);
   const color = CLASES_TONO[tono ?? tonoDeClave(title)];
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className={className}>
-        <form action={action} onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
+        <form
+          action={action}
+          onSubmit={onSubmit}
+          // Un campo plegado que no pasa la validación del navegador no se puede enfocar y el envío
+          // se queda mudo: se despliega «Más detalles» para que la persona vea qué falta.
+          onInvalidCapture={(e) => {
+            if (detalles.current?.contains(e.target as Node)) setConDetalles(true);
+          }}
+          className="flex min-h-0 flex-1 flex-col"
+        >
           {/* Encabezado cálido (dic 2026): el icono del formulario en su tono, y el título grande. */}
           <header className="flex items-start gap-4 px-6 pt-6 pb-5 pr-16">
             <span aria-hidden className={cn("flex size-12 shrink-0 items-center justify-center rounded-2xl", color.suave, color.texto)}>
@@ -87,7 +97,11 @@ export function SidePanelForm({
                   {t("panel.moreDetails")}
                   <ChevronDown aria-hidden className={cn("size-4 transition-transform duration-(--duracion-rapida)", conDetalles && "rotate-180")} />
                 </button>
-                {conDetalles && <div className="mt-4 space-y-5">{moreDetails}</div>}
+                {/* Plegado se OCULTA, no se desmonta: desmontado, sus campos no viajaban en el FormData y
+                    editar sin desplegar vaciaba en la base lo que no se veía (descripción, fechas, estado…). */}
+                <div ref={detalles} hidden={!conDetalles} className="mt-4 space-y-5">
+                  {moreDetails}
+                </div>
               </div>
             )}
           </div>

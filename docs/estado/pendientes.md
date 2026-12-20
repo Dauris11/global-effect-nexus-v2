@@ -56,6 +56,24 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   (rol, origen, familia). Sin ver en navegador. Borrado `FiltrosExpedientes` (sin uso y con botón «Aplicar»).
 - [ ] `torre-equipo`, `torre-tareas` y `torre-proyectos` (`src/components/operaciones/`) no los importa nadie
   (la Torre de control ya no existe, regla 15): decidir si se borran. Siguen con `FilaChips`.
+- [x] **Fallo de `SidePanelForm` (19 dic 2026):** «Más detalles» plegado se DESMONTABA, así que sus campos no
+  viajaban en el FormData y editar sin desplegar vaciaba en la base lo que no se veía (en Proyectos, `72204b65`:
+  responsable, descripción, fechas y estado). Ahora se oculta con `hidden` y siempre se envía; si un campo plegado
+  no pasa la validación del navegador, se despliega solo (`onInvalidCapture`).
+- [x] Altas y ediciones en diálogo → `SidePanelForm` (19 dic 2026), lo obligatorio a la vista y lo demás en
+  «Más detalles»: evento del calendario (alta; la edición sale del detalle con «Editar evento», sin modal sobre
+  modal), tarea rápida y bitácora de Hoy, actividad de proyecto, tarea del tablero, editar y asignar tarea
+  (`torre-dialogos`, editar con todo a la vista porque la acción borra asignados que no lleguen) y «Agendar
+  reunión» (extraído a `reuniones/formulario-agendar-reunion.tsx`; el hub baja de 1105 a 765 líneas). De paso, la
+  fecha por defecto de reunión y de tarea rápida sale de `claveDia()` (antes `toISOString`, regla 12). Siguen en
+  diálogo, a propósito: detalle de evento, minuta y cancelación de reunión, comentarios de tarea. Sin ver en
+  navegador. En reunión, modalidad y enlace quedan en «Más detalles»: si se elige virtual sin enlace, el aviso
+  sale al enviar.
+- [ ] Formularios que faltan: el alta de expediente sigue en un diálogo con 6 secciones (más de 12 campos: según
+  §6 debería ser página); los formularios dentro de la lista en `gestion-clases-360`, `gestion-materias`,
+  `global360/administracion` y la carga de calificaciones. Los de página propia (alta de inventario, edición del
+  expediente, rendición, documento de IA, viaje puntual) pueden quedarse: `PasoFormulario` es la sección aprobada.
+- [ ] `src/components/patrocinadores/gestion-patrocinadores.tsx` no lo importa nadie: decidir si se borra.
 - [ ] Revisión de todo (19 dic 2026), lo que queda de la migración fuera de Contabilidad: `FormularioGuiado` en 18,
   `rounded-md/lg/xl` 131 usos en 41 archivos, texto de 10–11 px 125 usos en 46 archivos y 9 archivos con
   `<button>` propio. Los `uppercase` restantes son legítimos (iniciales, extensiones, QR, landing).

@@ -1,22 +1,17 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { AlertCircle, Loader2, MessageSquare, Plus, Save, Send } from "@/components/ui/icon";
+import { AlertCircle, Loader2, MessageSquare, Pencil, Plus, Save, Send, UserPlus } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { SidePanelForm } from "@/components/app/side-panel-form";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  AccionesFormulario,
-  FormularioGuiado,
-  PasoFormulario,
-} from "@/components/ui/formulario-guiado";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -98,7 +93,11 @@ function CasillasPersonas({
   );
 }
 
-/** Edición completa de una tarea (solo coordinación). */
+/**
+ * Edición completa de una tarea (solo coordinación), en panel lateral (docs/ux-rules.md §6–7).
+ * Todo va a la vista, sin «Más detalles»: plegado no monta sus campos y `editarTareaTorre`
+ * reescribe estado, fechas, progreso y horas, y borra a todo asignado que no llegue.
+ */
 export function DialogoEditarTarea({
   tarea,
   personas,
@@ -125,91 +124,74 @@ export function DialogoEditarTarea({
   }
 
   return (
-    <Dialog open={abierto} onOpenChange={alCambiar}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t("editTitle")}</DialogTitle>
-        </DialogHeader>
-        <form action={enviar} className="space-y-4">
-          <input type="hidden" name="id" value={tarea.id} />
-          <FormularioGuiado>
-            <PasoFormulario titulo={t("pasos.tarea")}>
-              <div className="space-y-1.5">
-                <Label htmlFor="e-titulo">{t("form.title")}</Label>
-                <Input id="e-titulo" name="titulo" defaultValue={tarea.titulo} maxLength={160} required />
-              </div>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="e-estado">{t("form.status")}</Label>
-                  <select id="e-estado" name="estado" defaultValue={tarea.estado} className={CLASE_SELECT}>
-                    {ESTADOS_TAREA_COLABORADOR.map((e) => (
-                      <option key={e} value={e}>
-                        {t(`status.${e}`)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="e-prioridad">{t("form.priority")}</Label>
-                  <select id="e-prioridad" name="prioridad" defaultValue={tarea.prioridad} className={CLASE_SELECT}>
-                    {PRIORIDADES_TAREA.map((p) => (
-                      <option key={p} value={p}>
-                        {t(`priority.${p}`)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="e-progreso">{t("form.progress")}</Label>
-                  <Input id="e-progreso" name="progreso" type="number" min={0} max={100} step={5} defaultValue={tarea.progreso} />
-                </div>
-              </div>
-            </PasoFormulario>
-            <PasoFormulario titulo={t("pasos.fechas")}>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="e-inicio">{t("form.start")}</Label>
-                  <Input id="e-inicio" name="inicio" type="date" defaultValue={tarea.fecha_inicio ?? ""} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="e-limite">{t("form.due")}</Label>
-                  <Input id="e-limite" name="limite" type="date" defaultValue={tarea.fecha_limite ?? ""} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="e-horas">{t("form.hours")}</Label>
-                  <Input id="e-horas" name="horas" type="number" min={0} step={0.5} defaultValue={tarea.horas_estimadas} />
-                </div>
-              </div>
-            </PasoFormulario>
-            <PasoFormulario titulo={t("pasos.responsables")}>
-              <fieldset className="space-y-1.5">
-                <legend className="text-sm font-medium">{t("form.assignees")}</legend>
-                <CasillasPersonas nombre="asignado" personas={personas} marcadas={tarea.asignados_ids} />
-              </fieldset>
-            </PasoFormulario>
-            {error && <AvisoError clave={error} />}
-            <AccionesFormulario>
-              <DialogFooter>
-                <Button type="button" variant="ghost" onClick={() => alCambiar(false)}>
-                  {t("cancel")}
-                </Button>
-                <Button type="submit" cargando={enviando}>
-                  {enviando ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-                  {t("save")}
-                </Button>
-              </DialogFooter>
-            </AccionesFormulario>
-          </FormularioGuiado>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <SidePanelForm
+      open={abierto}
+      onOpenChange={alCambiar}
+      title={t("editTitle")}
+      icon={Pencil}
+      submitLabel={t("save")}
+      submitIcon={<Save className="size-4" />}
+      pending={enviando}
+      action={enviar}
+    >
+      <input type="hidden" name="id" value={tarea.id} />
+      <div className="space-y-1.5">
+        <Label htmlFor="e-titulo">{t("form.title")}</Label>
+        <Input id="e-titulo" name="titulo" defaultValue={tarea.titulo} maxLength={160} required />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="e-estado">{t("form.status")}</Label>
+          <select id="e-estado" name="estado" defaultValue={tarea.estado} className={CLASE_SELECT}>
+            {ESTADOS_TAREA_COLABORADOR.map((e) => (
+              <option key={e} value={e}>
+                {t(`status.${e}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="e-prioridad">{t("form.priority")}</Label>
+          <select id="e-prioridad" name="prioridad" defaultValue={tarea.prioridad} className={CLASE_SELECT}>
+            {PRIORIDADES_TAREA.map((p) => (
+              <option key={p} value={p}>
+                {t(`priority.${p}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="e-progreso">{t("form.progress")}</Label>
+          <Input id="e-progreso" name="progreso" type="number" min={0} max={100} step={5} defaultValue={tarea.progreso} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="e-horas">{t("form.hours")}</Label>
+          <Input id="e-horas" name="horas" type="number" min={0} step={0.5} defaultValue={tarea.horas_estimadas} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="e-inicio">{t("form.start")}</Label>
+          <Input id="e-inicio" name="inicio" type="date" defaultValue={tarea.fecha_inicio ?? ""} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="e-limite">{t("form.due")}</Label>
+          <Input id="e-limite" name="limite" type="date" defaultValue={tarea.fecha_limite ?? ""} />
+        </div>
+      </div>
+      <fieldset className="space-y-1.5">
+        <legend className="text-sm font-medium">{t("form.assignees")}</legend>
+        <CasillasPersonas nombre="asignado" personas={personas} marcadas={tarea.asignados_ids} />
+      </fieldset>
+      {error && <AvisoError clave={error} />}
+    </SidePanelForm>
   );
 }
 
 /**
  * Asignar una tarea nueva a la persona cuya torre se mira. Reutiliza
  * `crearTarea` del tablero: la misma transacción (tarea, asignado, evento y
- * aviso), con la persona ya marcada.
+ * aviso), con la persona ya marcada. A la vista solo el título, lo único que
+ * `crearTarea` exige; lo demás en «Más detalles» (es alta: lo plegado toma su
+ * valor por defecto en el servidor).
  */
 export function BotonAsignarTarea({
   persona,
@@ -239,70 +221,59 @@ export function BotonAsignarTarea({
         <Plus className="size-4" />
         {t("assign")}
       </Button>
-      <Dialog open={abierto} onOpenChange={setAbierto}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t("assignTitle", { nombre: persona.nombre })}</DialogTitle>
-          </DialogHeader>
-          <form action={enviar} className="space-y-4">
-            <input type="hidden" name="asignado" value={persona.id} />
-            <input type="hidden" name="visibilidad" value="asignados" />
-            <FormularioGuiado>
-              <PasoFormulario titulo={t("pasos.tarea")}>
-                <div className="space-y-1.5">
-                  <Label htmlFor="a-titulo">{t("form.title")}</Label>
-                  <Input id="a-titulo" name="titulo" maxLength={160} required />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="a-desc">{t("form.description")}</Label>
-                  <Textarea id="a-desc" name="descripcion" rows={2} maxLength={900} />
-                </div>
-              </PasoFormulario>
-              <PasoFormulario titulo={t("pasos.plan")}>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="space-y-1.5 sm:col-span-3">
-                    <Label htmlFor="a-proyecto">{t("form.project")}</Label>
-                    <select id="a-proyecto" name="proyecto" className={CLASE_SELECT}>
-                      <option value="">{t("noProject")}</option>
-                      {proyectos.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.nombre}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="a-prioridad">{t("form.priority")}</Label>
-                    <select id="a-prioridad" name="prioridad" defaultValue="media" className={CLASE_SELECT}>
-                      {PRIORIDADES_TAREA.map((p) => (
-                        <option key={p} value={p}>
-                          {t(`priority.${p}`)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5 sm:col-span-2">
-                    <Label htmlFor="a-limite">{t("form.due")}</Label>
-                    <Input id="a-limite" name="limite" type="date" />
-                  </div>
-                </div>
-              </PasoFormulario>
-              {error && <AvisoError clave={error} />}
-              <AccionesFormulario>
-                <DialogFooter>
-                  <Button type="button" variant="ghost" onClick={() => setAbierto(false)}>
-                    {t("cancel")}
-                  </Button>
-                  <Button type="submit" cargando={enviando}>
-                    {enviando ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-                    {t("save")}
-                  </Button>
-                </DialogFooter>
-              </AccionesFormulario>
-            </FormularioGuiado>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <SidePanelForm
+        open={abierto}
+        onOpenChange={setAbierto}
+        title={t("assignTitle", { nombre: persona.nombre })}
+        icon={UserPlus}
+        submitLabel={t("save")}
+        submitIcon={<Save className="size-4" />}
+        pending={enviando}
+        action={enviar}
+        moreDetails={
+          <>
+            <div className="space-y-1.5">
+              <Label htmlFor="a-desc">{t("form.description")}</Label>
+              <Textarea id="a-desc" name="descripcion" rows={2} maxLength={900} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="a-proyecto">{t("form.project")}</Label>
+              <select id="a-proyecto" name="proyecto" className={CLASE_SELECT}>
+                <option value="">{t("noProject")}</option>
+                {proyectos.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nombre}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="a-prioridad">{t("form.priority")}</Label>
+                <select id="a-prioridad" name="prioridad" defaultValue="media" className={CLASE_SELECT}>
+                  {PRIORIDADES_TAREA.map((p) => (
+                    <option key={p} value={p}>
+                      {t(`priority.${p}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="a-limite">{t("form.due")}</Label>
+                <Input id="a-limite" name="limite" type="date" />
+              </div>
+            </div>
+          </>
+        }
+      >
+        <input type="hidden" name="asignado" value={persona.id} />
+        <input type="hidden" name="visibilidad" value="asignados" />
+        <div className="space-y-1.5">
+          <Label htmlFor="a-titulo">{t("form.title")}</Label>
+          <Input id="a-titulo" name="titulo" maxLength={160} required />
+        </div>
+        {error && <AvisoError clave={error} />}
+      </SidePanelForm>
     </>
   );
 }

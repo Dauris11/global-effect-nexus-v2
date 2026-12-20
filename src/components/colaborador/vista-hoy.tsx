@@ -11,27 +11,22 @@ import {
   FolderOpen,
   Hourglass,
   ListTodo,
-  Loader2,
   Plus,
   Receipt,
+  Save,
   Sparkles,
   TrendingUp,
 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { SidePanelForm } from "@/components/app/side-panel-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import {
-  AccionesFormulario,
-  FormularioGuiado,
-  PasoFormulario,
-} from "@/components/ui/formulario-guiado";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { fechaCorta } from "@/lib/fechas";
+import { claveDia, fechaCorta } from "@/lib/fechas";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import type {
   BitacoraEntrada,
@@ -147,6 +142,27 @@ export function VistaHoy({
     if (h === 0) return `${m} min`;
     return `${h}h ${m > 0 ? `${m}m` : ""}`;
   };
+
+  const campoTareaBitacora = (
+    <div className="space-y-1.5">
+      <Label htmlFor="tarea_id">{t("linkedTask")}</Label>
+      {/* `key`: cada apertura desde otra tarjeta vuelve a montar el desplegable con esa tarea. */}
+      <select
+        key={tareaSeleccionadaBitacora}
+        id="tarea_id"
+        name="tarea_id"
+        defaultValue={tareaSeleccionadaBitacora}
+        className={SELECT_CLASS}
+      >
+        <option value="">{t("noTask")}</option>
+        {tareas.map((task) => (
+          <option key={task.id} value={task.id}>
+            {task.titulo}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -273,218 +289,158 @@ export function VistaHoy({
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Diálogo Registrar Tarea Rápida */}
-          <Dialog open={dialogoNuevaAbierto} onOpenChange={(abierto) => { setFallo(false); setDialogoNuevaAbierto(abierto); }}>
-            <DialogTrigger asChild>
-              <Button
-                variant="default"
-                size="lg"
-              >
-                <Plus className="mr-1.5 size-4" />
-                {t("newQuickTask")}
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2 text-lg">
-                  <ListTodo className="size-5 text-marca-500" />
-                  {t("newQuickTaskTitle")}
-                </DialogTitle>
-              </DialogHeader>
-              <form
-                action={async (datos) => {
-                  startTransition(async () => {
-                    setFallo(false);
-                    const res = await crearTareaRapidaColaboradorAction(datos);
-                    if (res.ok) {
-                      setDialogoNuevaAbierto(false);
-                    } else {
-                      setFallo(true);
-                    }
-                  });
-                }}
-                className="space-y-4 pt-2"
-              >
-                <FormularioGuiado>
-                <PasoFormulario titulo={t("pasos.tarea")}>
-                <div>
-                  <Label htmlFor="titulo">{t("taskTitle")}</Label>
-                  <Input
-                    id="titulo"
-                    name="titulo"
-                    required
-                    className="mt-1"
-                  />
-                </div>
+          <Button
+            variant="default"
+            size="lg"
+            onClick={() => {
+              setFallo(false);
+              setDialogoNuevaAbierto(true);
+            }}
+          >
+            <Plus className="mr-1.5 size-4" />
+            {t("newQuickTask")}
+          </Button>
 
-                <div>
-                  <Label htmlFor="descripcion">{t("taskDescription")}</Label>
-                  <Textarea
-                    id="descripcion"
-                    name="descripcion"
-                    rows={2}
-                    className="mt-1"
-                  />
-                </div>
-                </PasoFormulario>
-
-                <PasoFormulario titulo={t("pasos.planificacion")}>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label htmlFor="prioridad">{t("taskPriority")}</Label>
-                    <select id="prioridad" name="prioridad" className={cn(SELECT_CLASS, "mt-1")}>
-                      <option value="media">{t("priorityMedia")}</option>
-                      <option value="alta">{t("priorityAlta")}</option>
-                      <option value="urgente">{t("priorityUrgente")}</option>
-                      <option value="baja">{t("priorityBaja")}</option>
-                    </select>
-                  </div>
-                  <div>
-                    <Label htmlFor="fecha_limite">{t("taskDeadline")}</Label>
-                    <Input
-                      id="fecha_limite"
-                      name="fecha_limite"
-                      type="date"
-                      defaultValue={new Date().toISOString().split("T")[0]}
-                      className="mt-1"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="proyecto_id">{t("taskProject")}</Label>
-                  <select id="proyecto_id" name="proyecto_id" className={cn(SELECT_CLASS, "mt-1")}>
-                    <option value="">{t("noProject")}</option>
-                    {proyectosAsignados.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                </PasoFormulario>
-
-                {fallo && <AvisoFallo texto={t("saveError")} />}
-                <AccionesFormulario>
-                <div className="flex justify-end gap-2 pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setDialogoNuevaAbierto(false)}
-                  >
-                    {t("cancel")}
-                  </Button>
-                  <Button
-                    type="submit"
-                    cargando={isPending}
-                  >
-                    {isPending ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
-                    {t("saveTask")}
-                  </Button>
-                </div>
-                </AccionesFormulario>
-                </FormularioGuiado>
-              </form>
-            </DialogContent>
-          </Dialog>
-
-          {/* Diálogo Bitácora */}
-          <Dialog open={dialogoBitacoraAbierto} onOpenChange={(abierto) => { setFallo(false); setDialogoBitacoraAbierto(abierto); }}>
-            <DialogTrigger asChild>
-              <Button
-                variant="outline"
-                size="lg"
-              >
-                <Clock className="mr-1.5 size-4 text-marca-500" />
-                {t("logActivity")}
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2 text-lg">
-                  <Clock className="size-5 text-marca-500" />
-                  {t("logActivityTitle")}
-                </DialogTitle>
-              </DialogHeader>
-              <form
-                action={async (datos) => {
-                  startTransition(async () => {
-                    setFallo(false);
-                    const res = await registrarBitacoraDiariaAction(datos);
-                    if (res.ok) {
-                      setDialogoBitacoraAbierto(false);
-                    } else {
-                      setFallo(true);
-                    }
-                  });
-                }}
-                className="space-y-4 pt-2"
-              >
-                <div>
-                  <Label htmlFor="descripcion_bitacora">{t("activityDescription")}</Label>
-                  <Textarea
-                    id="descripcion_bitacora"
-                    name="descripcion"
-                    required
-                    rows={3}
-                    className="mt-1"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label htmlFor="minutos">{t("minutesSpent")}</Label>
-                    <Input
-                      id="minutos"
-                      name="minutos"
-                      type="number"
-                      min="5"
-                      step="5"
-                      defaultValue="30"
-                      required
-                      className="mt-1"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="tarea_id">{t("linkedTask")}</Label>
-                    <select
-                      id="tarea_id"
-                      name="tarea_id"
-                      defaultValue={tareaSeleccionadaBitacora}
-                      className={cn(SELECT_CLASS, "mt-1")}
-                    >
-                      <option value="">{t("noTask")}</option>
-                      {tareas.map((task) => (
-                        <option key={task.id} value={task.id}>
-                          {task.titulo}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {fallo && <AvisoFallo texto={t("saveError")} />}
-                <div className="flex justify-end gap-2 pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setDialogoBitacoraAbierto(false)}
-                  >
-                    {t("cancel")}
-                  </Button>
-                  <Button
-                    type="submit"
-                    cargando={isPending}
-                  >
-                    {isPending ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
-                    {t("saveLog")}
-                  </Button>
-                </div>
-              </form>
-            </DialogContent>
-          </Dialog>
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => {
+              // Desde la cabecera la actividad no va atada a ninguna tarea: sin esto heredaba la
+              // última que se eligió con el reloj de una tarjeta.
+              setTareaSeleccionadaBitacora("");
+              setFallo(false);
+              setDialogoBitacoraAbierto(true);
+            }}
+          >
+            <Clock className="mr-1.5 size-4 text-marca-500" />
+            {t("logActivity")}
+          </Button>
         </div>
       </div>
+
+      {/* Tarea rápida (docs/ux-rules.md §6–7): a la vista solo el título, lo único que la acción
+          exige; descripción, prioridad, fecha límite y proyecto en «Más detalles». */}
+      <SidePanelForm
+        open={dialogoNuevaAbierto}
+        onOpenChange={(abierto) => {
+          setFallo(false);
+          setDialogoNuevaAbierto(abierto);
+        }}
+        title={t("newQuickTaskTitle")}
+        icon={ListTodo}
+        submitLabel={t("saveTask")}
+        submitIcon={<Save className="size-4" />}
+        pending={isPending}
+        action={(datos) => {
+          startTransition(async () => {
+            setFallo(false);
+            const res = await crearTareaRapidaColaboradorAction(datos);
+            if (res.ok) {
+              setDialogoNuevaAbierto(false);
+            } else {
+              setFallo(true);
+            }
+          });
+        }}
+        moreDetails={
+          <>
+            <div className="space-y-1.5">
+              <Label htmlFor="descripcion">{t("taskDescription")}</Label>
+              <Textarea id="descripcion" name="descripcion" rows={2} />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="prioridad">{t("taskPriority")}</Label>
+                <select id="prioridad" name="prioridad" className={SELECT_CLASS}>
+                  <option value="media">{t("priorityMedia")}</option>
+                  <option value="alta">{t("priorityAlta")}</option>
+                  <option value="urgente">{t("priorityUrgente")}</option>
+                  <option value="baja">{t("priorityBaja")}</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="fecha_limite">{t("taskDeadline")}</Label>
+                <Input
+                  id="fecha_limite"
+                  name="fecha_limite"
+                  type="date"
+                  defaultValue={claveDia()}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="proyecto_id">{t("taskProject")}</Label>
+              <select id="proyecto_id" name="proyecto_id" className={SELECT_CLASS}>
+                <option value="">{t("noProject")}</option>
+                {proyectosAsignados.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nombre}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </>
+        }
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="titulo">{t("taskTitle")}</Label>
+          <Input id="titulo" name="titulo" required />
+        </div>
+
+        {fallo && <AvisoFallo texto={t("saveError")} />}
+      </SidePanelForm>
+
+      {/* Bitácora: a la vista lo que la acción exige (qué se hizo y cuánto tomó). La tarea va en
+          «Más detalles», salvo si se abrió desde el reloj de una tarjeta: ahí ya viene elegida, y
+          plegada no se enviaría porque «Más detalles» no monta sus campos. */}
+      <SidePanelForm
+        open={dialogoBitacoraAbierto}
+        onOpenChange={(abierto) => {
+          setFallo(false);
+          setDialogoBitacoraAbierto(abierto);
+        }}
+        title={t("logActivityTitle")}
+        icon={Clock}
+        submitLabel={t("saveLog")}
+        submitIcon={<Save className="size-4" />}
+        pending={isPending}
+        action={(datos) => {
+          startTransition(async () => {
+            setFallo(false);
+            const res = await registrarBitacoraDiariaAction(datos);
+            if (res.ok) {
+              setDialogoBitacoraAbierto(false);
+            } else {
+              setFallo(true);
+            }
+          });
+        }}
+        moreDetails={tareaSeleccionadaBitacora ? undefined : campoTareaBitacora}
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="descripcion_bitacora">{t("activityDescription")}</Label>
+          <Textarea id="descripcion_bitacora" name="descripcion" required rows={3} />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="minutos">{t("minutesSpent")}</Label>
+          <Input
+            id="minutos"
+            name="minutos"
+            type="number"
+            min="5"
+            step="5"
+            defaultValue="30"
+            required
+          />
+        </div>
+
+        {tareaSeleccionadaBitacora && campoTareaBitacora}
+
+        {fallo && <AvisoFallo texto={t("saveError")} />}
+      </SidePanelForm>
 
       {/* 4. Lista Táctil de Tareas de Hoy */}
       <div className="space-y-3">

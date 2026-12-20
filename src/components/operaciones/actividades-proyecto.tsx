@@ -6,7 +6,6 @@ import {
   CalendarDays,
   ChevronRight,
   ListTodo,
-  Loader2,
   Pencil,
   Plus,
   Save,
@@ -14,19 +13,9 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 
 import { PersonaConFoto } from "@/components/app/avatar-persona";
+import { SidePanelForm } from "@/components/app/side-panel-form";
 import { KanbanBase } from "@/components/operaciones/kanban-base";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  AccionesFormulario,
-  FormularioGuiado,
-  PasoFormulario,
-} from "@/components/ui/formulario-guiado";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
@@ -107,23 +96,16 @@ export function ActividadesProyecto({
         )}
       />
 
-      <Dialog open={editando !== null} onOpenChange={(abierto) => !abierto && setEditando(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {editada ? t("activities.editTitle") : t("activities.newTitle")}
-            </DialogTitle>
-          </DialogHeader>
-          {editando !== null && (
-            <FormularioActividad
-              proyectoId={proyectoId}
-              actividad={editada}
-              personas={personas}
-              alTerminar={() => setEditando(null)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* `key`: abrir otra actividad monta el formulario de cero, sin arrastrar el estado de la anterior. */}
+      {editando !== null && (
+        <FormularioActividad
+          key={editando}
+          proyectoId={proyectoId}
+          actividad={editada}
+          personas={personas}
+          alTerminar={() => setEditando(null)}
+        />
+      )}
     </section>
   );
 }
@@ -225,6 +207,12 @@ function Tarjeta({
   );
 }
 
+/**
+ * Alta y edición en panel lateral (docs/ux-rules.md §6–7). En el alta solo el nombre va a la
+ * vista; lo demás en «Más detalles». En la edición todo va a la vista: «Más detalles» plegado
+ * no monta sus campos, y `guardarActividad` reescribe estado, prioridad, responsable y fechas
+ * con lo que llegue, así que un campo ausente borraría el dato guardado.
+ */
 function FormularioActividad({
   proyectoId,
   actividad,
@@ -248,131 +236,123 @@ function FormularioActividad({
 
   const clave = actividad?.id ?? "nueva";
 
+  const detalles = (
+    <>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor={`a-estado-${clave}`}>{t("project.status")}</Label>
+          <select
+            id={`a-estado-${clave}`}
+            name="estado"
+            defaultValue={actividad?.estado ?? "planificacion"}
+            className={SELECT}
+          >
+            {COLUMNAS_PROYECTO.map((valor) => (
+              <option key={valor} value={valor}>
+                {t(`projectStatus.${valor}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor={`a-prioridad-${clave}`}>{t("task.priority")}</Label>
+          <select
+            id={`a-prioridad-${clave}`}
+            name="prioridad"
+            defaultValue={actividad?.prioridad ?? "media"}
+            className={SELECT}
+          >
+            {(["baja", "media", "alta", "urgente"] as const).map((valor) => (
+              <option key={valor} value={valor}>
+                {t(`priority.${valor}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor={`a-resp-${clave}`}>{t("activities.lead")}</Label>
+          <select
+            id={`a-resp-${clave}`}
+            name="responsable"
+            defaultValue={actividad?.responsable_id ?? ""}
+            className={SELECT}
+          >
+            <option value="">{t("activities.noLead")}</option>
+            {personas.map((persona) => (
+              <option key={persona.id} value={persona.id}>
+                {persona.nombre}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor={`a-inicio-${clave}`}>{t("project.start")}</Label>
+          <Input
+            id={`a-inicio-${clave}`}
+            name="inicio"
+            type="date"
+            defaultValue={actividad?.fecha_inicio ?? ""}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={`a-fin-${clave}`}>{t("project.end")}</Label>
+          <Input
+            id={`a-fin-${clave}`}
+            name="fin"
+            type="date"
+            defaultValue={actividad?.fecha_fin ?? ""}
+          />
+        </div>
+      </div>
+    </>
+  );
+
   return (
-    <form action={enviar} className="space-y-3">
+    <SidePanelForm
+      open
+      onOpenChange={(abierto) => !abierto && alTerminar()}
+      title={actividad ? t("activities.editTitle") : t("activities.newTitle")}
+      icon={ListTodo}
+      submitLabel={actividad ? t("editProject.save") : t("activities.create")}
+      submitIcon={<Save className="size-4" />}
+      pending={enviando}
+      action={enviar}
+      moreDetails={actividad ? undefined : detalles}
+    >
       <input type="hidden" name="id" value={actividad?.id ?? ""} />
       <input type="hidden" name="proyecto" value={proyectoId} />
 
-      <FormularioGuiado>
-        <PasoFormulario titulo={t("pasos.proyecto")}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor={`a-nombre-${clave}`}>{t("activities.name")}</Label>
-              <Input
-                id={`a-nombre-${clave}`}
-                name="nombre"
-                defaultValue={actividad?.nombre}
-                placeholder={t("activities.namePlaceholder")}
-                required
-                maxLength={160}
-              />
-            </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`a-nombre-${clave}`}>{t("activities.name")}</Label>
+        <Input
+          id={`a-nombre-${clave}`}
+          name="nombre"
+          defaultValue={actividad?.nombre}
+          placeholder={t("activities.namePlaceholder")}
+          required
+          maxLength={160}
+        />
+      </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor={`a-estado-${clave}`}>{t("project.status")}</Label>
-              <select
-                id={`a-estado-${clave}`}
-                name="estado"
-                defaultValue={actividad?.estado ?? "planificacion"}
-                className={SELECT}
-              >
-                {COLUMNAS_PROYECTO.map((valor) => (
-                  <option key={valor} value={valor}>
-                    {t(`projectStatus.${valor}`)}
-                  </option>
-                ))}
-              </select>
-            </div>
+      {actividad && detalles}
 
-            <div className="space-y-1.5">
-              <Label htmlFor={`a-prioridad-${clave}`}>{t("task.priority")}</Label>
-              <select
-                id={`a-prioridad-${clave}`}
-                name="prioridad"
-                defaultValue={actividad?.prioridad ?? "media"}
-                className={SELECT}
-              >
-                {(["baja", "media", "alta", "urgente"] as const).map((valor) => (
-                  <option key={valor} value={valor}>
-                    {t(`priority.${valor}`)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor={`a-resp-${clave}`}>{t("activities.lead")}</Label>
-              <select
-                id={`a-resp-${clave}`}
-                name="responsable"
-                defaultValue={actividad?.responsable_id ?? ""}
-                className={SELECT}
-              >
-                <option value="">{t("activities.noLead")}</option>
-                {personas.map((persona) => (
-                  <option key={persona.id} value={persona.id}>
-                    {persona.nombre}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </PasoFormulario>
-
-        <PasoFormulario titulo={t("pasos.fechas")}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor={`a-inicio-${clave}`}>{t("project.start")}</Label>
-              <Input
-                id={`a-inicio-${clave}`}
-                name="inicio"
-                type="date"
-                defaultValue={actividad?.fecha_inicio ?? ""}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor={`a-fin-${clave}`}>{t("project.end")}</Label>
-              <Input
-                id={`a-fin-${clave}`}
-                name="fin"
-                type="date"
-                defaultValue={actividad?.fecha_fin ?? ""}
-              />
-            </div>
-          </div>
-        </PasoFormulario>
-
-        {estado.estado !== "inicial" && estado.estado !== "ok" && (
-          <p role="alert" className={ALERTA_RIESGO.contenedor}>
-            <AlertCircle className={ALERTA_RIESGO.icono} />
-            <span className={ALERTA_RIESGO.texto}>
-              {estado.estado === "nombre_vacio"
-                ? t("activities.nameRequired")
-                : estado.estado === "fin_antes_de_inicio"
-                  ? t("editProject.endBeforeStart")
-                  : t("activities.error")}
-            </span>
-          </p>
-        )}
-
-        <AccionesFormulario>
-          <div className="flex items-center gap-2">
-            <Button type="submit" size="sm" cargando={enviando}>
-              {enviando ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-              {actividad
-                ? enviando
-                  ? t("editProject.saving")
-                  : t("editProject.save")
-                : enviando
-                  ? t("newProject.creating")
-                  : t("activities.create")}
-            </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={alTerminar}>
-              {t("newTask.cancel")}
-            </Button>
-          </div>
-        </AccionesFormulario>
-      </FormularioGuiado>
-    </form>
+      {estado.estado !== "inicial" && estado.estado !== "ok" && (
+        <p role="alert" className={ALERTA_RIESGO.contenedor}>
+          <AlertCircle className={ALERTA_RIESGO.icono} />
+          <span className={ALERTA_RIESGO.texto}>
+            {estado.estado === "nombre_vacio"
+              ? t("activities.nameRequired")
+              : estado.estado === "fin_antes_de_inicio"
+                ? t("editProject.endBeforeStart")
+                : t("activities.error")}
+          </span>
+        </p>
+      )}
+    </SidePanelForm>
   );
 }
