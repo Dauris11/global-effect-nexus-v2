@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
@@ -89,9 +89,9 @@ export default async function PaginaRiesgo({ params }: { params: Promise<{ local
       </div>
 
       <div>
-        <EncabezadoPagina
-          titulo={t("title")}
-          acciones={
+        <PageHeader
+          title={t("title")}
+          secondaryActions={
             <MenuExportar documentos={[{ tipo: "riesgo", etiqueta: te("docs.riesgo") }]} />
           }
         />

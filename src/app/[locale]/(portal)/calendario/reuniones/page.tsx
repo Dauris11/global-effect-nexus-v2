@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { HubReuniones } from "@/components/reuniones/hub-reuniones";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -54,7 +54,7 @@ export default async function PaginaReuniones({
 
   return (
     <div className="animate-entrada space-y-6">
-      <EncabezadoPagina titulo={t("title")} />
+      <PageHeader title={t("title")} />
 
       <NextIntlClientProvider messages={mensajes}>
         <HubReuniones

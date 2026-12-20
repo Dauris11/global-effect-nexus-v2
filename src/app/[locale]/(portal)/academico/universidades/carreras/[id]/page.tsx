@@ -15,7 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
@@ -68,14 +68,14 @@ export default async function PaginaCarrera({
 
   return (
     <div className="animate-entrada space-y-6">
-      <EncabezadoPagina
-        titulo={
+      <PageHeader
+        title={
           <span className="inline-flex items-center gap-3">
             <LogoUniversidad siglas={carrera.siglas} url={carrera.logo} className="size-10" />
             {carrera.siglas} · {carrera.nombre}
           </span>
         }
-        acciones={
+        secondaryActions={
           <>
             {actual && <MenuExportar documentos={[{ tipo: "plan-estudios", etiqueta: te("docs.studyPlan"), params: { id: actual.id } }]} />}
           <Button asChild variant="outline" size="sm">

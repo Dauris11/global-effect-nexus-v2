@@ -6,7 +6,7 @@ import { CifraAcademica } from "@/components/academico/cifra";
 import { BloqueRol } from "@/components/sitemap/bloque-rol";
 import { BuscadorMapa } from "@/components/sitemap/buscador-mapa";
 import { Card, CardContent } from "@/components/ui/card";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { requerirRol } from "@/lib/auth";
 import { TARJETA } from "@/lib/paleta";
 import { ROLES, type Permiso, type Rol } from "@/lib/rbac";
@@ -84,7 +84,7 @@ export default async function PaginaSitemap({
 
   return (
     <div className="animate-entrada space-y-6 pb-10">
-      <EncabezadoPagina titulo={t("title")} />
+      <PageHeader title={t("title")} />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <CifraAcademica valor={ROLES.length} etiqueta={t("stats.roles")} icono={Users} />

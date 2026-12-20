@@ -10,7 +10,7 @@ import { variantesBoton } from "@/components/ui/button-variantes";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dato, FilaDatos } from "@/components/ui/dato";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
@@ -126,9 +126,9 @@ export default async function PaginaPatrocinador({
         </div>
       </div>
 
-      <EncabezadoPagina
-        titulo={patrocinador.nombre}
-        acciones={usuarioTienePermiso(usuario, "expedientes.leer") ? <MenuExportar documentos={[{ tipo: "estudiantes-patrocinador", etiqueta: te("docs.sponsorStudents"), params: { id: patrocinador.id } }]} /> : undefined}
+      <PageHeader
+        title={patrocinador.nombre}
+        secondaryActions={usuarioTienePermiso(usuario, "expedientes.leer") ? <MenuExportar documentos={[{ tipo: "estudiantes-patrocinador", etiqueta: te("docs.sponsorStudents"), params: { id: patrocinador.id } }]} /> : undefined}
       />
 
       <Card className={TARJETA.contenido}>

@@ -30,6 +30,20 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] Proyectos: selector Tablero/Lista en píldora y con 44 px en táctil; «Crear proyecto» a tamaño normal. El tablero (kanban) no se pagina.
 - [ ] Proyectos: el alta y la edición siguen en un diálogo y no en `SidePanelForm` (ux-rules §6). Sin verificar nada de esta tanda en navegador.
 
+**Cerrado el 19 dic 2026**
+
+- [x] `EncabezadoPagina` → `PageHeader` en las 17 pantallas que quedaban fuera de Contabilidad (académico, 360,
+  calificaciones, universidades, carreras, reuniones, patrocinador, en riesgo, costo por estudiante, roles de
+  proyectos, línea de tiempo, sitemap, chat IA, banner del portal y cabecera del estudiante). Sin cambio visible:
+  ni antetítulo ni subtítulo se pintaban. En Roles de proyectos, «Volver a proyectos» era un enlace con caja
+  propia: ahora `Button` secondary. Contabilidad sigue con el viejo (ESLint la deja fuera a propósito).
+- [ ] Revisión de todo (19 dic 2026), lo que queda de la migración fuera de Contabilidad: `EstadoVacio` en 26
+  archivos (necesita decidir la acción de cada vacío), `FilaChips`/`ChipFiltro` en 10, `FormularioGuiado` en 18,
+  `rounded-md/lg/xl` 131 usos en 41 archivos, texto de 10–11 px 125 usos en 46 archivos y 9 archivos con
+  `<button>` propio. Los `uppercase` restantes son legítimos (iniciales, extensiones, QR, landing).
+- [ ] Error «Slot failed to slot» de `/expedientes`: revisados todos los `asChild` de expedientes y de
+  `components/app` y todos tienen un solo hijo; hace falta reproducirlo con sesión.
+
 **Abierto que apareció el 15 dic 2026**
 
 - [ ] Accesibilidad que queda (revisión WCAG 2.1 AA, 15 dic 2026), pendiente de decisión porque cambia el aspecto de todo:

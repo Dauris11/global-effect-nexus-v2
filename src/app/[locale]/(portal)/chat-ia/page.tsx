@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { ChatIA } from "@/components/ia/chat";
 import { MedidorConsumo } from "@/components/ia/medidor-consumo";
 import { Card, CardContent } from "@/components/ui/card";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requerirUsuario } from "@/lib/auth";
@@ -102,7 +102,7 @@ export default async function PaginaChatIA({
 
   return (
     <div className="animate-entrada space-y-6">
-      <EncabezadoPagina titulo={t("title")} />
+      <PageHeader title={t("title")} />
 
       <div className="flex flex-wrap items-center gap-2">
         <Link

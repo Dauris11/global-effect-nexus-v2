@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { PanelRegistroCostos } from "@/components/costos/panel-registro-costos";
 import { SelectorEstudianteCosto } from "@/components/costos/selector-estudiante-costo";
 import { Button } from "@/components/ui/button";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { esUuid } from "@/lib/contabilidad/formato";
@@ -53,9 +53,9 @@ export default async function PaginaRegistroCostos({
   return (
     <NextIntlClientProvider messages={mensajes}>
       <div className="animate-entrada space-y-6">
-        <EncabezadoPagina
-          titulo={t("title")}
-          acciones={
+        <PageHeader
+          title={t("title")}
+          secondaryActions={
             <Button asChild variant="outline">
               <Link href="/reportes/costo-por-estudiante">
                 <ArrowLeft className="size-4" />

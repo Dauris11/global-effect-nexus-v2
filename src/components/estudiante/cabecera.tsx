@@ -1,11 +1,11 @@
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 
 /**
  * Encabezado de las subpáginas del portal del estudiante.
  *
  * Desde el rediseño "app web" (docs/09-sistema-visual.md §4.1) es un
- * `EncabezadoPagina` como el de cualquier otra pantalla: antetítulo, título
- * grande y subtítulo gris. Se conserva este envoltorio —y su firma— porque lo
+ * `PageHeader` como el de cualquier otra pantalla: título grande y las acciones
+ * a la derecha (sin antetítulo, docs/ux-rules.md §10). Se conserva este envoltorio —y su firma— porque lo
  * importan siete subpáginas; cambiarlas todas a la vez para quitar dos props
  * habría sido tocar archivos de otros sin ganar nada.
  */
@@ -30,9 +30,9 @@ export function Cabecera({
   acciones?: React.ReactNode;
 }) {
   return (
-    <EncabezadoPagina
-      titulo={titulo}
-      acciones={acciones}
+    <PageHeader
+      title={titulo}
+      secondaryActions={acciones}
     />
   );
 }

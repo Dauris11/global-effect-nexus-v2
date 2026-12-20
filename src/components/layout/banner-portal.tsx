@@ -2,7 +2,7 @@ import { ChevronRight } from "@/components/ui/icon";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { Link } from "@/i18n/navigation";
 import type { Rol } from "@/lib/rbac";
@@ -52,7 +52,7 @@ export function BannerPortal({
 }) {
   return (
     <section className="animate-fade-in-up space-y-6">
-      <EncabezadoPagina titulo={titulo} />
+      <PageHeader title={titulo} />
 
       {kpis.length > 0 && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">

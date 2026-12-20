@@ -8,7 +8,7 @@ import { Calendario } from "@/components/calendario/calendario";
 import { FiltrosLineaTiempo } from "@/components/linea-tiempo/filtros-linea-tiempo";
 import { SelectorVistaTiempo } from "@/components/linea-tiempo/selector-vista";
 import { Button } from "@/components/ui/button";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { GanttBase } from "@/components/ui/gantt-base";
 import { Link } from "@/i18n/navigation";
@@ -107,7 +107,7 @@ export default async function PaginaGantt({
 
     return (
       <div className="animate-entrada space-y-5">
-        <EncabezadoPagina titulo={t("gantt.title")} />
+        <PageHeader title={t("gantt.title")} />
         <SelectorVistaTiempo actual={vista === "semana" ? "semana" : vista === "dia" ? "dia" : "gantt"} etiquetas={etiquetasVista} />
         <NextIntlClientProvider messages={mensajes}>
           <Calendario
@@ -221,7 +221,7 @@ export default async function PaginaGantt({
 
   return (
     <div className="animate-entrada space-y-6">
-      <EncabezadoPagina titulo={t("gantt.title")} />
+      <PageHeader title={t("gantt.title")} />
       <SelectorVistaTiempo actual="gantt" etiquetas={etiquetasVista} />
 
       <FiltrosLineaTiempo

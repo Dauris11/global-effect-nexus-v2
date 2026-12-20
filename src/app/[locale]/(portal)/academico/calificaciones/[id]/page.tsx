@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AccionesCarga, AsignarEstudiante } from "@/components/universidades/carga-calificaciones/acciones-revision";
 import { Badge } from "@/components/ui/badge";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
@@ -99,7 +99,7 @@ export default async function PaginaRevisionCarga({ params }: { params: Promise<
 
   return (
     <div className="animate-entrada space-y-6">
-      <EncabezadoPagina titulo={`${t("review.title")} · ${carga.universidad.siglas}`} />
+      <PageHeader title={`${t("review.title")} · ${carga.universidad.siglas}`} />
 
       <p className="texto-meta">
         {t("review.period", { year: carga.anio, round: carga.ronda })} · {t("review.summary", { rows: carga.filas.length, students: nEstudiantes, issues: conProblemas })}

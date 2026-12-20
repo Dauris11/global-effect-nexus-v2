@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 
 import { FormularioCarga } from "@/components/universidades/carga-calificaciones/formulario-carga";
 import { Badge } from "@/components/ui/badge";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
@@ -47,7 +47,7 @@ export default async function PaginaSubirCalificaciones({
 
   return (
     <div className="animate-entrada space-y-6">
-      <EncabezadoPagina titulo={t("title")} />
+      <PageHeader title={t("title")} />
 
       <NextIntlClientProvider messages={mensajes}>
         <FormularioCarga

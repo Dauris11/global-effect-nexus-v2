@@ -6,7 +6,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { GestionClases360 } from "@/components/academico/gestion-clases-360";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirUsuario } from "@/lib/auth";
 import { NOTA_APROBADA } from "@/lib/notas";
@@ -146,9 +146,8 @@ export default async function PaginaClases360({
 
   return (
     <PageContainer className="space-y-6">
-      <EncabezadoPagina
-        antetitulo={t("eyebrow")}
-        titulo={t("title")}
+      <PageHeader
+        title={t("title")}
       />
       <SubnavG360 actual="classes" />
 

@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { GestionPeriodos } from "@/components/academico/gestion-periodos";
 import { HistorialPeriodos } from "@/components/academico/historial-periodos";
 import { historialDePeriodos } from "@/server/academico/historial-periodos";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import {
@@ -65,7 +65,7 @@ export default async function PaginaAcademicoPeriodos({
 
   return (
     <PageContainer className="space-y-6">
-      <EncabezadoPagina titulo={t("terms.title")} />
+      <PageHeader title={t("terms.title")} />
 
       <NextIntlClientProvider messages={mensajes}>
         <GestionPeriodos

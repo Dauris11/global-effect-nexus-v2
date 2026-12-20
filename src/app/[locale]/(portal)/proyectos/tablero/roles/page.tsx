@@ -3,7 +3,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { MatrizProyectosRoles } from "@/components/operaciones/matriz-proyectos-roles";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
@@ -43,15 +44,12 @@ export default async function PaginaProyectosRoles({
 
   return (
     <div className="animate-entrada space-y-6">
-      <EncabezadoPagina
-        titulo={t("rolesHeading")}
-        acciones={
-      <Link
-        href="/proyectos/tablero"
-        className="inline-flex min-h-[44px] items-center rounded-control border border-linea-fuerte bg-card px-3 text-xs font-medium text-tinta hover:bg-muted active:scale-95"
-      >
-        {t("backToProjects")}
-      </Link>
+      <PageHeader
+        title={t("rolesHeading")}
+        secondaryActions={
+          <Button asChild variant="secondary">
+            <Link href="/proyectos/tablero">{t("backToProjects")}</Link>
+          </Button>
         }
       />
 

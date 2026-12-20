@@ -7,7 +7,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { GestionMaterias } from "@/components/academico/gestion-materias";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
@@ -81,7 +81,7 @@ export default async function PaginaAcademicoMaterias({
 
   return (
     <PageContainer className="space-y-6">
-      <EncabezadoPagina titulo={t("subjects.title")} />
+      <PageHeader title={t("subjects.title")} />
       <SubnavG360 actual="subjects" />
 
       <form method="get" className="flex flex-wrap items-end gap-2">

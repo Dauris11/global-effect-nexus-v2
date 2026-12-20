@@ -10,7 +10,7 @@ import { FormCarrera, FormUniversidad } from "@/components/universidades/formula
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
+import { PageHeader } from "@/components/app/page-header";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
@@ -50,9 +50,9 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
 
   return (
     <div className="animate-entrada space-y-6">
-      <EncabezadoPagina
-        titulo={`${universidad.siglas} · ${universidad.nombre}`}
-        acciones={
+      <PageHeader
+        title={`${universidad.siglas} · ${universidad.nombre}`}
+        secondaryActions={
           <>
             {usuarioTienePermiso(usuario, "expedientes.leer") && (
               <MenuExportar
