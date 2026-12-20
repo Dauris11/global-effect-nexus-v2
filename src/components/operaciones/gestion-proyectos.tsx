@@ -9,7 +9,6 @@ import {
   LayoutGrid,
   List,
   ListTodo,
-  Loader2,
   Pencil,
   Plus,
   Save,
@@ -20,17 +19,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { PersonaConFoto } from "@/components/app/avatar-persona";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  AccionesFormulario,
-  FormularioGuiado,
-  PasoFormulario,
-} from "@/components/ui/formulario-guiado";
+import { SidePanelForm } from "@/components/app/side-panel-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
@@ -195,21 +184,14 @@ export function GestionProyectos({
         />
       )}
 
-      <Dialog open={editando !== null} onOpenChange={(abierto) => !abierto && setEditando(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {proyectoEditado ? t("editProject.title") : t("newProject.title")}
-            </DialogTitle>
-          </DialogHeader>
-          {editando !== null && (
-            <FormularioProyecto
-              proyecto={proyectoEditado}
-              alTerminar={() => setEditando(null)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* `key`: abrir otro proyecto monta el formulario de cero, sin arrastrar el estado del anterior. */}
+      {editando !== null && (
+        <FormularioProyecto
+          key={editando}
+          proyecto={proyectoEditado}
+          alTerminar={() => setEditando(null)}
+        />
+      )}
     </div>
   );
 }
@@ -305,7 +287,11 @@ function Tarjeta({
   );
 }
 
-/** Alta y edición. Sin `proyecto`, es un alta. */
+/**
+ * Alta y edición en panel lateral (docs/ux-rules.md §6–7). Sin `proyecto`, es un alta. A la vista
+ * solo el nombre, que es lo único obligatorio; responsable, estado, descripción y fechas en
+ * «Más detalles», porque un proyecto se crea de un toque y se completa después.
+ */
 function FormularioProyecto({
   proyecto,
   alTerminar,
@@ -326,24 +312,18 @@ function FormularioProyecto({
   const clave = proyecto?.id ?? "nuevo";
 
   return (
-    <form action={enviar} className="space-y-3">
-      <input type="hidden" name="id" value={proyecto?.id ?? ""} />
-
-      <FormularioGuiado>
-        <PasoFormulario titulo={t("pasos.proyecto")}>
+    <SidePanelForm
+      open
+      onOpenChange={(abierto) => !abierto && alTerminar()}
+      title={proyecto ? t("editProject.title") : t("newProject.title")}
+      icon={FolderOpen}
+      submitLabel={proyecto ? t("editProject.save") : t("newProject.create")}
+      submitIcon={<Save className="size-4" />}
+      pending={enviando}
+      action={enviar}
+      moreDetails={
+        <>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor={`p-nombre-${clave}`}>{t("project.name")}</Label>
-              <Input
-                id={`p-nombre-${clave}`}
-                name="nombre"
-                defaultValue={proyecto?.nombre}
-                placeholder={t("newProject.namePlaceholder")}
-                required
-                maxLength={160}
-              />
-            </div>
-
             <div className="space-y-1.5">
               <Label htmlFor={`p-resp-${clave}`}>{t("project.lead")}</Label>
               <Input
@@ -383,9 +363,7 @@ function FormularioProyecto({
               rows={2}
             />
           </div>
-        </PasoFormulario>
 
-        <PasoFormulario titulo={t("pasos.fechas")}>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor={`p-inicio-${clave}`}>{t("project.start")}</Label>
@@ -407,48 +385,35 @@ function FormularioProyecto({
               />
             </div>
           </div>
-        </PasoFormulario>
+        </>
+      }
+    >
+      <input type="hidden" name="id" value={proyecto?.id ?? ""} />
 
-        {estado.estado !== "inicial" && estado.estado !== "ok" && (
-          <p role="alert" className={ALERTA_RIESGO.contenedor}>
-            <AlertCircle className={ALERTA_RIESGO.icono} />
-            <span className={ALERTA_RIESGO.texto}>
-              {estado.estado === "nombre_vacio"
-                ? t("newProject.nameRequired")
-                : estado.estado === "fin_antes_de_inicio"
-                  ? t("editProject.endBeforeStart")
-                  : t("newProject.error")}
-            </span>
-          </p>
-        )}
+      <div className="space-y-1.5">
+        <Label htmlFor={`p-nombre-${clave}`}>{t("project.name")}</Label>
+        <Input
+          id={`p-nombre-${clave}`}
+          name="nombre"
+          defaultValue={proyecto?.nombre}
+          placeholder={t("newProject.namePlaceholder")}
+          required
+          maxLength={160}
+        />
+      </div>
 
-        <AccionesFormulario>
-          <div className="flex items-center gap-2">
-            <Button
-              type="submit"
-              size="sm"
-              cargando={enviando}
-            >
-              {enviando ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Save className="size-4" />
-              )}
-              {enviando
-                ? proyecto
-                  ? t("editProject.saving")
-                  : t("newProject.creating")
-                : proyecto
-                  ? t("editProject.save")
-                  : t("newProject.create")}
-            </Button>
-
-            <Button type="button" variant="ghost" size="sm" onClick={alTerminar}>
-              {t("newTask.cancel")}
-            </Button>
-          </div>
-        </AccionesFormulario>
-      </FormularioGuiado>
-    </form>
+      {estado.estado !== "inicial" && estado.estado !== "ok" && (
+        <p role="alert" className={ALERTA_RIESGO.contenedor}>
+          <AlertCircle className={ALERTA_RIESGO.icono} />
+          <span className={ALERTA_RIESGO.texto}>
+            {estado.estado === "nombre_vacio"
+              ? t("newProject.nameRequired")
+              : estado.estado === "fin_antes_de_inicio"
+                ? t("editProject.endBeforeStart")
+                : t("newProject.error")}
+          </span>
+        </p>
+      )}
+    </SidePanelForm>
   );
 }

@@ -28,7 +28,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 - [x] Paginación en todas las listas (`src/components/app/paginado.tsx`, `<Paginado>`): 25 filas a la vez, sin controles si caben; rango «26–50 de 120» y flechas de 36 px (44 en táctil); vuelve a la página 1 si un filtro cambia el total; al imprimir o guardar en PDF muestra todas las filas. Envuelve las filas de 81 tablas y 133 listas (más las tarjetas de Reuniones). Fuera a propósito: reportes y libros contables (son documentos), editores y tablas con campos de formulario (un campo en otra página no se enviaría), detalle y líneas de nómina, presupuesto, rendición, matriz de roles, permisos, chat de Elly, mapa del sitio, exámenes y asistencia. Expedientes y registro de actividad siguen paginando en el servidor; Expedientes repite ahora los controles al pie y las flechas son redondas.
 - [x] Proyectos: selector Tablero/Lista en píldora y con 44 px en táctil; «Crear proyecto» a tamaño normal. El tablero (kanban) no se pagina.
-- [ ] Proyectos: el alta y la edición siguen en un diálogo y no en `SidePanelForm` (ux-rules §6). Sin verificar nada de esta tanda en navegador.
+- [x] Proyectos: alta y edición en `SidePanelForm` (19 dic 2026): a la vista solo el nombre; responsable, estado, descripción y fechas en «Más detalles». Sin verificar en navegador.
 
 **Cerrado el 19 dic 2026**
 
