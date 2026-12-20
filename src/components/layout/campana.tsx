@@ -218,7 +218,7 @@ function Cuerpo({ aviso, alElegir }: { aviso: AvisoVisible; alElegir: () => void
         <span className="text-muted-foreground mt-0.5 block text-xs leading-relaxed">
           {aviso.mensaje}
         </span>
-        <span className="text-muted-foreground mt-1 flex items-center gap-1.5 text-[10px]">
+        <span className="text-muted-foreground mt-1 flex items-center gap-1.5 text-meta">
           {/* La etiqueta del tipo se traduce AQUÍ y el título y el mensaje no:
               esos son datos —el nombre de la tarea, el del estudiante— y en la
               tabla hay una sola copia, escrita por quien la generó. Traducir

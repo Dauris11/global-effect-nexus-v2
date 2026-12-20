@@ -333,13 +333,13 @@ export default async function PaginaAuditoria({
                         // El detalle en crudo. No se maquilla: son los campos
                         // que decidió anotar cada módulo, y traducirlos aquí
                         // sería inventar un vocabulario paralelo al de la base.
-                        <pre className="bg-muted/60 mt-1.5 max-w-full overflow-x-auto rounded-lg px-2 py-1.5 text-[11px] leading-relaxed">
+                        <pre className="bg-muted/60 mt-1.5 max-w-full overflow-x-auto rounded-control px-2 py-1.5 text-xs leading-relaxed">
                           {JSON.stringify(evento.datos, null, 1)}
                         </pre>
                       )}
 
                       {evento.reservado && (
-                        <p className="text-muted-foreground mt-1 inline-flex items-center gap-1 text-[11px]">
+                        <p className="text-muted-foreground mt-1 inline-flex items-center gap-1 text-xs">
                           <Lock className="size-4 shrink-0" />
                           {t("reserved")}
                         </p>
@@ -347,10 +347,10 @@ export default async function PaginaAuditoria({
                     </div>
 
                     <div className="flex shrink-0 flex-col items-end gap-1">
-                      <Badge variant="secondary" className="font-mono text-[10px]">
+                      <Badge variant="secondary" className="font-mono">
                         {evento.entidad}
                       </Badge>
-                      <span className="text-muted-foreground text-[11px]">
+                      <span className="text-muted-foreground text-xs">
                         {fechaConHora(evento.created_at, null, idioma)}
                       </span>
                     </div>

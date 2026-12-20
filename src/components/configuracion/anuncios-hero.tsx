@@ -62,7 +62,7 @@ export function AnunciosHero({
         <h2 className="text-muted-foreground flex items-center gap-2 text-sm font-semibold">
           <Eye className="size-4" />
           {t("liveNow")}
-          <Badge className="bg-marca-500/15 text-[10px] text-marca-800">
+          <Badge className="bg-marca-500/15 text-marca-800">
             {activos.length}
           </Badge>
         </h2>
@@ -85,7 +85,7 @@ export function AnunciosHero({
           <h2 className="text-muted-foreground flex items-center gap-2 text-sm font-semibold">
             <EyeOff className="size-4" />
             {t("hidden")}
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary">
               {ocultos.length}
             </Badge>
           </h2>
@@ -122,7 +122,7 @@ export function AnunciosHero({
       ) : (
         <Button type="button" onClick={() => setAbierto("nuevo")}>
           <Plus className="size-4" />
-          {t("newTitle")}
+          {t("newButton")}
         </Button>
       )}
     </div>
@@ -153,7 +153,7 @@ function Fila({
         <div className="flex flex-wrap items-start gap-3">
           <span
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-lg",
+              "flex size-9 shrink-0 items-center justify-center rounded-control",
               anuncio.activo
                 ? "bg-marca-500/10 text-marca-700"
                 : "bg-muted text-muted-foreground",
@@ -173,7 +173,6 @@ function Fila({
 
           <Badge
             className={cn(
-              "text-[10px]",
               anuncio.activo
                 ? "bg-marca-500/15 text-marca-800"
                 : "bg-muted text-tinta-2",

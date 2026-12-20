@@ -66,9 +66,9 @@ export async function LateralInicio({
                 <li key={a.clave}>
                   <Link
                     href={a.href}
-                    className="group text-body flex min-h-12 items-center gap-3 rounded-2xl border border-linea px-2.5 py-2 font-medium transition-[border-color,translate] hover:-translate-y-px hover:border-linea-fuerte"
+                    className="group text-body flex min-h-12 items-center gap-3 rounded-card border border-linea px-2.5 py-2 font-medium transition-[border-color,translate] hover:-translate-y-px hover:border-linea-fuerte"
                   >
-                    <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-xl", color.suave, color.texto)}>
+                    <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-control", color.suave, color.texto)}>
                       <a.icono aria-hidden className="size-4" />
                     </span>
                     <span className="min-w-0 flex-1 truncate">{t(`quick.${a.clave}`)}</span>
@@ -122,7 +122,7 @@ function Bloque({ id, titulo, icono: Icono, tono, children }: { id: string; titu
   return (
     <section aria-labelledby={id} className="rounded-card border border-linea bg-card p-4 shadow-card">
       <h2 id={id} className="mb-3.5 flex items-center gap-2.5 text-[15px] font-bold text-tinta">
-        <span aria-hidden className={cn("flex size-8 items-center justify-center rounded-xl", color.suave, color.texto)}>
+        <span aria-hidden className={cn("flex size-8 items-center justify-center rounded-control", color.suave, color.texto)}>
           <Icono className="size-[18px]" />
         </span>
         {titulo}

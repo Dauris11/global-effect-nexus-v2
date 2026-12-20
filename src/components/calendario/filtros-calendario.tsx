@@ -22,7 +22,7 @@ export function FiltroPuesto({
   onQuitar: () => void;
 }) {
   return (
-    <Badge className="gap-1 bg-marca-500/15 text-[11px] text-marca-600">
+    <Badge className="gap-1 bg-marca-500/15 text-marca-600">
       {nombre}
       {/* `size-6` y `-mr-1`: la cruz es la diana que se usa con el dedo y
           sola quedaba en 12 px; el margen negativo evita que crezca la
@@ -58,7 +58,7 @@ export function FiltroMenu({
           <Filter className="size-4" />
           <span>{etiqueta}</span>
           {elegidas.length > 0 && (
-            <Badge className="ml-1 bg-marca-500/15 px-1.5 text-[10px] text-marca-600">
+            <Badge className="ml-1 bg-marca-500/15 px-1.5 text-marca-600">
               {elegidas.length}
             </Badge>
           )}

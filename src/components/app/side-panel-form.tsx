@@ -74,7 +74,7 @@ export function SidePanelForm({
         >
           {/* Encabezado cálido (dic 2026): el icono del formulario en su tono, y el título grande. */}
           <header className="flex items-start gap-4 px-6 pt-6 pb-5 pr-16">
-            <span aria-hidden className={cn("flex size-12 shrink-0 items-center justify-center rounded-2xl", color.suave, color.texto)}>
+            <span aria-hidden className={cn("flex size-12 shrink-0 items-center justify-center rounded-card", color.suave, color.texto)}>
               <Icono className="size-6" strokeWidth={1.75} />
             </span>
             <div className="min-w-0 pt-0.5">

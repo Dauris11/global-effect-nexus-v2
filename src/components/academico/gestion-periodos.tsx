@@ -181,7 +181,7 @@ export function GestionPeriodos({
             <CardTitle>
               <CalendarDays className="size-4" />
               {t("terms.title")}
-              <Badge className="ml-1 bg-marca-500/15 text-[10px] text-marca-600">
+              <Badge className="ml-1 bg-marca-500/15 text-marca-600">
                 {visibles.length}
               </Badge>
             </CardTitle>
@@ -302,7 +302,7 @@ function FilaPeriodo({
     <div className="flex flex-wrap items-start gap-3">
       <span
         className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-110",
+          "flex size-9 shrink-0 items-center justify-center rounded-control transition-transform duration-150 group-hover:scale-110",
           periodo.en_curso ? CUADRO.fuerte : CUADRO.marca,
         )}
       >
@@ -314,7 +314,7 @@ function FilaPeriodo({
           <p className="truncate text-sm font-medium">{periodo.nombre}</p>
 
           {periodo.en_curso && (
-            <Badge className="bg-marca-700 text-[10px] text-white">
+            <Badge className="bg-marca-700 text-white">
               {t("terms.inProgress")}
             </Badge>
           )}
@@ -328,7 +328,7 @@ function FilaPeriodo({
 
         {/* Lo que cuelga: es la cifra que decide si el período se puede borrar
             o si lo que toca es cerrarlo. */}
-        <p className="text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px]">
+        <p className="text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
           <span className="inline-flex items-center gap-1">
             <BookOpen className="size-4" />
             {t("terms.counts.subjects")}: <b>{periodo.materias}</b>
@@ -355,7 +355,7 @@ function FilaPeriodo({
 
       <Badge
         className={cn(
-          "shrink-0 text-[10px]",
+          "shrink-0",
           periodo.estado === "activo"
             ? "bg-marca-500/15 text-marca-700"
             : periodo.estado === "completado"

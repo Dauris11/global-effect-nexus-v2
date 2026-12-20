@@ -139,7 +139,7 @@ export function BuzonTareaMoodle({
   return (
     <div className="space-y-6">
       {/* 1. Cabecera de la Tarea Moodle */}
-      <Card className="rounded-2xl border-linea-fuerte bg-card shadow-xs">
+      <Card className="border-linea-fuerte bg-card shadow-xs">
         <CardHeader className="pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -153,18 +153,18 @@ export function BuzonTareaMoodle({
 
             <div className="flex flex-wrap items-center gap-2">
               {asignacion.vencida ? (
-                <span className="inline-flex items-center gap-1 rounded-md bg-status-danger/10 px-2.5 py-1 text-xs font-semibold text-status-danger-fg">
+                <span className="inline-flex items-center gap-1 rounded-control bg-status-danger/10 px-2.5 py-1 text-xs font-semibold text-status-danger-fg">
                   <AlertCircle className="size-4 shrink-0" />
                   {t("overdueNotice")}
                 </span>
               ) : asignacion.fecha_vencimiento ? (
-                <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2.5 py-1 text-xs text-tinta/80">
+                <span className="inline-flex items-center gap-1 rounded-control bg-muted px-2.5 py-1 text-xs text-tinta/80">
                   <Clock className="size-4 shrink-0 text-marca-500" />
                   {t("dueUntil")}: {fechaHoraRD(asignacion.fecha_vencimiento, locale)}
                 </span>
               ) : null}
 
-              <span className="inline-flex items-center gap-1 rounded-md bg-marca-50 px-2.5 py-1 text-xs font-bold text-marca-600">
+              <span className="inline-flex items-center gap-1 rounded-control bg-marca-50 px-2.5 py-1 text-xs font-bold text-marca-600">
                 <Award className="size-4 shrink-0" />
                 {asignacion.puntaje_maximo} {t("pointsLabel")}
               </span>
@@ -186,7 +186,7 @@ export function BuzonTareaMoodle({
         <CardContent className="space-y-4 pt-0">
           {/* Descripción de la tarea */}
           {asignacion.descripcion && (
-            <div className="rounded-xl border border-linea-fuerte/50 bg-muted/20 p-4">
+            <div className="rounded-control border border-linea-fuerte/50 bg-muted/20 p-4">
               <TextoConFormato texto={asignacion.descripcion} />
             </div>
           )}
@@ -198,14 +198,14 @@ export function BuzonTareaMoodle({
                 <Info className="size-4 text-marca-500" />
                 {t("deliveryInstructions")}
               </h4>
-              <div className="rounded-xl border border-linea-fuerte/40 bg-card p-3.5 text-xs text-tinta/80 whitespace-pre-line">
+              <div className="rounded-control border border-linea-fuerte/40 bg-card p-3.5 text-xs text-tinta/80 whitespace-pre-line">
                 {asignacion.instrucciones_entrega}
               </div>
             </div>
           )}
 
           {/* Restricciones Moodle (Formato y Tamaño) */}
-          <div className="grid grid-cols-1 gap-3 rounded-xl border border-marca-500/20 bg-marca-50/50 p-3.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 rounded-control border border-marca-500/20 bg-marca-50/50 p-3.5 sm:grid-cols-2">
             <div className="flex items-center gap-2 text-xs">
               <HardDrive className="size-4 shrink-0 text-marca-500" />
               <div>
@@ -224,7 +224,7 @@ export function BuzonTareaMoodle({
                   {formatos.map((fmt) => (
                     <span
                       key={fmt}
-                      className="rounded bg-card px-1.5 py-0.5 font-mono text-[11px] font-semibold text-marca-600 shadow-2xs"
+                      className="rounded bg-card px-1.5 py-0.5 font-mono text-xs font-semibold text-marca-600 shadow-2xs"
                     >
                       .{fmt}
                     </span>
@@ -238,7 +238,7 @@ export function BuzonTareaMoodle({
 
       {/* 2. Feedback del Docente si ya fue calificada */}
       {asignacion.entrega_estado === "calificado" && (
-        <Card className="rounded-2xl border-linea-fuerte bg-card shadow-xs">
+        <Card className="border-linea-fuerte bg-card shadow-xs">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -247,14 +247,14 @@ export function BuzonTareaMoodle({
                   {t("gradeFeedbackTitle")}
                 </CardTitle>
               </div>
-              <span className="rounded-xl bg-status-success/10 px-3 py-1 text-base font-bold text-status-success-fg">
+              <span className="rounded-control bg-status-success/10 px-3 py-1 text-base font-bold text-status-success-fg">
                 {asignacion.calificacion} / {asignacion.puntaje_maximo}
               </span>
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
             {asignacion.comentario_profesor ? (
-              <div className="rounded-xl border border-linea-fuerte/50 bg-muted/30 p-3.5 text-xs text-tinta/80">
+              <div className="rounded-control border border-linea-fuerte/50 bg-muted/30 p-3.5 text-xs text-tinta/80">
                 <p className="font-semibold text-tinta mb-1 flex items-center gap-1.5">
                   <MessageSquare className="size-4 text-marca-500" />
                   {t("teacherFeedbackNotes")}:
@@ -268,7 +268,7 @@ export function BuzonTareaMoodle({
             )}
 
             {asignacion.revisada_en && (
-              <p className="text-[11px] text-tinta/50">
+              <p className="text-xs text-tinta/50">
                 {t("reviewedAt")}: {asignacion.revisada_en}{" "}
                 {asignacion.revisada_por_nombre && `(${asignacion.revisada_por_nombre})`}
               </p>
@@ -278,7 +278,7 @@ export function BuzonTareaMoodle({
       )}
 
       {/* 3. Buzón de Entregas Moodle */}
-      <Card className="rounded-2xl border-linea-fuerte bg-card shadow-xs">
+      <Card className="border-linea-fuerte bg-card shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-base font-bold text-tinta">
@@ -312,14 +312,14 @@ export function BuzonTareaMoodle({
 
         <CardContent>
           {errorValidacion && (
-            <div className="mb-4 flex items-center gap-2 rounded-xl border border-linea-fuerte bg-muted p-3 text-xs text-tinta">
+            <div className="mb-4 flex items-center gap-2 rounded-control border border-linea-fuerte bg-muted p-3 text-xs text-tinta">
               <AlertCircle className="size-4 shrink-0 text-status-danger-fg" />
               <span>{errorValidacion}</span>
             </div>
           )}
 
           {mensajeExito && (
-            <div className="mb-4 flex items-center gap-2 rounded-xl bg-status-success/10 p-3 text-xs font-medium text-status-success-fg">
+            <div className="mb-4 flex items-center gap-2 rounded-control bg-status-success/10 p-3 text-xs font-medium text-status-success-fg">
               <CheckCircle2 className="size-4 shrink-0 text-status-success-fg" />
               <span>{mensajeExito}</span>
             </div>
@@ -328,7 +328,7 @@ export function BuzonTareaMoodle({
           {/* Formulario de Entrega */}
           {editandoEntrega ? (
             <form onSubmit={ejecutarEntrega} className="space-y-4">
-              <div className="rounded-xl border-2 border-dashed border-marca-500/30 bg-marca-50/40 p-6 text-center">
+              <div className="rounded-control border-2 border-dashed border-marca-500/30 bg-marca-50/40 p-6 text-center">
                 <input
                   type="file"
                   id="archivo-moodle"
@@ -411,9 +411,9 @@ export function BuzonTareaMoodle({
           ) : (
             <div className="space-y-4">
               {/* Archivo ya entregado */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-linea-fuerte bg-muted/20 p-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-control border border-linea-fuerte bg-muted/20 p-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-lg bg-marca-50 text-marca-600">
+                  <div className="flex size-10 items-center justify-center rounded-control bg-marca-50 text-marca-600">
                     <FileText className="size-5" />
                   </div>
                   <div>
@@ -431,15 +431,16 @@ export function BuzonTareaMoodle({
 
                 <div className="flex items-center gap-2">
                   {asignacion.entrega_archivo_url && (
-                    <a
-                      href={asignacion.entrega_archivo_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-linea-fuerte bg-card px-3 text-xs font-semibold text-tinta hover:bg-muted active:scale-95"
-                    >
-                      <Download className="size-4" />
-                      {t("downloadFile")}
-                    </a>
+                    <Button asChild variant="outline">
+                      <a
+                        href={asignacion.entrega_archivo_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Download className="size-4" />
+                        {t("downloadFile")}
+                      </a>
+                    </Button>
                   )}
 
                   {asignacion.entrega_estado !== "calificado" && !asignacion.vencida && (
@@ -455,7 +456,7 @@ export function BuzonTareaMoodle({
               </div>
 
               {asignacion.entrega_texto_respuesta && (
-                <div className="rounded-xl border border-linea-fuerte/40 bg-card p-3.5 text-xs text-tinta">
+                <div className="rounded-control border border-linea-fuerte/40 bg-card p-3.5 text-xs text-tinta">
                   <p className="mb-1 font-semibold text-tinta">
                     {t("answerText")}:
                   </p>
@@ -464,7 +465,7 @@ export function BuzonTareaMoodle({
               )}
 
               {asignacion.entrega_comentario_estudiante && (
-                <div className="rounded-xl border border-linea-fuerte/40 bg-card p-3 text-xs text-tinta/70">
+                <div className="rounded-control border border-linea-fuerte/40 bg-card p-3 text-xs text-tinta/70">
                   <span className="font-semibold text-tinta">
                     {t("yourNotes")}:
                   </span>{" "}

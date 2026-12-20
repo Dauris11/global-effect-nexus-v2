@@ -282,7 +282,7 @@ export function DetalleSolicitud({
       )}
 
       {solicitud.respuesta && (
-        <div className="flex items-start gap-2 rounded-lg bg-marca-500/10 p-3 text-xs text-marca-700">
+        <div className="flex items-start gap-2 rounded-control bg-marca-500/10 p-3 text-xs text-marca-700">
           {solicitud.responsable ? (
             <AvatarPersona url={solicitud.responsable_foto} tamano="xs" />
           ) : (
@@ -417,7 +417,7 @@ function BotonAccion({
       onClick={alPulsar}
       variant={principal ? "default" : "outline"}
       className={cn(
-        "rounded-md active:scale-[0.99]",
+        "active:scale-[0.99]",
         principal && "bg-primary text-primary-foreground hover:bg-(--btn-primary-hover)",
         negativa && "border-tinta/30 text-tinta dark:text-tinta",
         !principal && !negativa && "border-marca-500/40 text-marca-600",

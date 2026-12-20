@@ -204,7 +204,7 @@ export function GestionClases360({
           {t("reviewOpen")}
         </span>
         {entregas.length > 0 && (
-          <Badge className="bg-tinta text-background text-[10px]">{entregas.length}</Badge>
+          <Badge className="bg-tinta text-background">{entregas.length}</Badge>
         )}
       </Link>
 
@@ -214,7 +214,7 @@ export function GestionClases360({
           <CardTitle className="mb-1">
             <Sparkles className="size-4" />
             {t("classes")}
-            <Badge className="bg-marca-500/15 text-marca-600 ml-1 text-[10px]">
+            <Badge className="bg-marca-500/15 text-marca-600 ml-1">
               {clases.length}
             </Badge>
           </CardTitle>
@@ -243,7 +243,7 @@ export function GestionClases360({
                           .join(" · ")}
                       </p>
 
-                      <p className="text-tinta-3 mt-1 flex flex-wrap gap-x-3 text-[11px]">
+                      <p className="text-tinta-3 mt-1 flex flex-wrap gap-x-3 text-xs">
                         <span>
                           {t("enrolled")}: <b>{clase.inscritos}</b>
                         </span>
@@ -260,7 +260,7 @@ export function GestionClases360({
                     </div>
 
                     {!clase.activa && (
-                      <Badge className="bg-muted text-tinta-2 shrink-0 text-[10px]">
+                      <Badge className="bg-muted text-tinta-2 shrink-0">
                         {t("inactive")}
                       </Badge>
                     )}
@@ -676,11 +676,11 @@ function ListaAsignacionesClase360({
                     <span className="truncate font-medium text-tinta">
                       {fila.titulo}
                     </span>
-                    <Badge className="bg-marca-500/15 text-marca-600 text-[10px]">
+                    <Badge className="bg-marca-500/15 text-marca-600">
                       {etiquetaTipo(fila.tipo)}
                     </Badge>
                   </div>
-                  <p className="text-tinta-3 truncate text-[11px]">
+                  <p className="text-tinta-3 truncate text-xs">
                     {[
                       fila.periodo,
                       fila.fecha_vencimiento
@@ -749,4 +749,4 @@ function ListaAsignacionesClase360({
 
 /** Botón de la barra de acciones de una clase: apilado y táctil en el teléfono, en línea desde sm. */
 const ACCION_CLASE =
-  "h-auto min-h-11 w-full min-w-0 flex-col gap-1 px-1 py-1.5 text-[11px] leading-tight whitespace-normal sm:h-8 sm:min-h-0 sm:w-auto sm:flex-row sm:gap-2 sm:px-3 sm:text-sm sm:whitespace-nowrap";
+  "h-auto min-h-11 w-full min-w-0 flex-col gap-1 px-1 py-1.5 text-xs leading-tight whitespace-normal sm:h-8 sm:min-h-0 sm:w-auto sm:flex-row sm:gap-2 sm:px-3 sm:text-sm sm:whitespace-nowrap";

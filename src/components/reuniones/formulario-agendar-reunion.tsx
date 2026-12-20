@@ -269,7 +269,7 @@ export function FormularioAgendarReunion({
                         <Users className="size-4 shrink-0 text-tinta-2" />
                       )}
                       <span className="truncate">{c.nombre}</span>
-                      <span className="text-[10px] text-tinta-2">({c.detalle_rol})</span>
+                      <span className="text-xs text-tinta-2">({c.detalle_rol})</span>
                     </div>
                     {seleccionado && <CheckCircle2 className="size-4 shrink-0 text-marca-600" />}
                   </button>

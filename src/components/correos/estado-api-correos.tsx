@@ -179,7 +179,7 @@ export function EstadoApiCorreos({ datos }: { datos: DatosEstadoApi }) {
             <span className="flex flex-wrap items-center gap-1.5">
               <b>{t("domainsLabel")}:</b>
               {datos.dominios.map((d) => (
-                <Badge key={d.nombre} variant={d.estado === "verified" ? "marca" : "neutra"} className="font-mono text-[11px]">
+                <Badge key={d.nombre} variant={d.estado === "verified" ? "marca" : "neutra"} className="font-mono">
                   {d.nombre} ({d.estado})
                 </Badge>
               ))}
@@ -232,7 +232,7 @@ export function EstadoApiCorreos({ datos }: { datos: DatosEstadoApi }) {
                         </div>
                         <p className="truncate text-tinta-2">{f.asunto}</p>
                         {f.ultimo_error && (
-                          <p className={cn("rounded border px-2 py-1 font-mono text-[11px] break-all", CLASES_TOKEN.danger.pastilla)}>
+                          <p className={cn("rounded border px-2 py-1 font-mono text-xs break-all", CLASES_TOKEN.danger.pastilla)}>
                             {f.ultimo_error}
                           </p>
                         )}
@@ -272,7 +272,7 @@ export function EstadoApiCorreos({ datos }: { datos: DatosEstadoApi }) {
                         </span>
                         <span className="texto-meta">{fechaConHora(ev.fecha, null, idioma)}</span>
                       </div>
-                      <p className="font-mono text-[11px] text-tinta-2 break-all">{ev.detalle}</p>
+                      <p className="font-mono text-xs text-tinta-2 break-all">{ev.detalle}</p>
                     </div>
                   ))}
                 </div>

@@ -140,7 +140,7 @@ export function GaleriaEvidencias({
                     <EntityLink tipo="liceo" id={visita.liceo_id} className="text-sm font-semibold">
                       {visita.liceo_nombre}
                     </EntityLink>
-                    <Badge variant="neutra" className="capitalize text-[11px]">
+                    <Badge variant="neutra" className="capitalize">
                       {visita.tanda}
                     </Badge>
                     <span className="flex items-center gap-1 text-xs text-tinta/60">
@@ -184,7 +184,7 @@ export function GaleriaEvidencias({
                   </p>
 
                   {visita.observaciones && (
-                    <blockquote className="rounded-r-lg border-l-2 border-marca-500 bg-muted/40 p-2.5 text-xs text-tinta-2 italic">
+                    <blockquote className="rounded-r-control border-l-2 border-marca-500 bg-muted/40 p-2.5 text-xs text-tinta-2 italic">
                       &ldquo;{visita.observaciones}&rdquo;
                     </blockquote>
                   )}
@@ -240,7 +240,7 @@ export function GaleriaEvidencias({
                             titulo: `${visita.liceo_nombre} — ${visita.tema_impartido}`,
                           })
                         }
-                        className="group relative aspect-video overflow-hidden rounded-lg border border-linea-fuerte bg-muted text-left transition-transform active:scale-95 hover:opacity-90"
+                        className="group relative aspect-video overflow-hidden rounded-control border border-linea-fuerte bg-muted text-left transition-transform active:scale-95 hover:opacity-90"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -270,7 +270,7 @@ export function GaleriaEvidencias({
             </DialogTitle>
           </DialogHeader>
           {fotoModal && (
-            <div className="overflow-hidden rounded-lg bg-ink/90">
+            <div className="overflow-hidden rounded-control bg-ink/90">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={fotoModal.url}

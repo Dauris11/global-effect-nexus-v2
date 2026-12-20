@@ -89,7 +89,7 @@ export function MatrizProyectosRoles({
   };
 
   return (
-    <Card className="rounded-2xl border-linea-fuerte bg-card shadow-xs">
+    <Card className="rounded-card border-linea-fuerte bg-card shadow-xs">
       <CardHeader className="pb-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
@@ -160,7 +160,7 @@ export function MatrizProyectosRoles({
                             {proyecto.proyecto_nombre}
                           </p>
                           {proyecto.proyecto_descripcion && (
-                            <p className="text-[11px] text-tinta/60 line-clamp-1">
+                            <p className="text-xs text-tinta/60 line-clamp-1">
                               {proyecto.proyecto_descripcion}
                             </p>
                           )}
@@ -183,7 +183,7 @@ export function MatrizProyectosRoles({
                             onClick={() => toggleRol(proyecto.proyecto_id, rol)}
                             disabled={guardando}
                             className={cn(
-                              "inline-flex h-9 min-w-[70px] items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-semibold transition-all active:scale-95",
+                              "inline-flex h-9 min-w-[70px] items-center justify-center gap-1 rounded-control px-2.5 text-xs font-semibold transition-all active:scale-95",
                               asignado
                                 ? "bg-primary text-primary-foreground shadow-2xs hover:bg-(--btn-primary-hover)"
                                 : "border border-linea-fuerte/60 bg-muted/40 text-tinta/60 hover:bg-muted hover:text-tinta",

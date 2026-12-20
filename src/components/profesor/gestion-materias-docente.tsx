@@ -183,7 +183,7 @@ export function GestionMateriasDocente({
           {t("reviewOpen")}
         </span>
         {entregasPendientes.length > 0 && (
-          <Badge className="bg-tinta text-[10px] text-background">
+          <Badge className="bg-tinta text-xs text-background">
             {entregasPendientes.length}
           </Badge>
         )}
@@ -240,12 +240,12 @@ export function GestionMateriasDocente({
                         {materia.codigo && (
                           <Badge
                             variant="outline"
-                            className="font-mono text-[11px]"
+                            className="font-mono text-xs"
                           >
                             {materia.codigo}
                           </Badge>
                         )}
-                        <Badge className="bg-marca-500/15 text-[11px] text-marca-700">
+                        <Badge className="bg-marca-500/15 text-xs text-marca-700">
                           {materia.periodo ?? tProf("noTerm")}
                         </Badge>
                       </div>
@@ -569,7 +569,7 @@ function ListaPublicacionesMateria({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-xs">
                     {tProf(`types.${item.tipo}`)}
                   </Badge>
                   <p className="text-sm font-semibold">{item.titulo}</p>
@@ -577,7 +577,7 @@ function ListaPublicacionesMateria({
                 {item.descripcion && (
                   <p className="mt-1 line-clamp-2 text-xs text-tinta-2">{textoPlano(item.descripcion)}</p>
                 )}
-                <p className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-tinta-3">
+                <p className="mt-1 flex flex-wrap gap-x-3 text-meta text-tinta-3">
                   {item.fecha_vencimiento && (
                     <span>
                       {tProf("dueAt")}: {item.fecha_vencimiento}
@@ -709,7 +709,7 @@ function FilaInscritoMateria({ est }: { est: InscritoEnMateria }) {
 
         <Badge
           className={cn(
-            "text-[10px]",
+            "text-xs",
             est.tareas > 0 && est.entregadas >= est.tareas
               ? "bg-marca-700 text-white"
               : "bg-marca-500/15 text-marca-600",

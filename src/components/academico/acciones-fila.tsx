@@ -119,7 +119,7 @@ export function AccionesFila({
               <Paginado como="item">{dependencias.map(([clave, cuantos]) => (
                 <li
                   key={clave}
-                  className="bg-muted/40 flex items-center justify-between rounded-lg px-3 py-2 text-xs"
+                  className="bg-muted/40 flex items-center justify-between rounded-control px-3 py-2 text-xs"
                 >
                   <span className="text-muted-foreground">
                     {t(`rowActions.deps.${clave}` as never)}

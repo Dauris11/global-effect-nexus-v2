@@ -1,6 +1,6 @@
 import { redirigir } from "@/i18n/navigation";
 
-/** La torre del equipo pasó a la pestaña «Equipo» de Pendientes. */
+/** La torre del equipo pasó a la vista «Equipo» de Inicio (regla 15). */
 export default async function TorreEquipoAntigua({
   params,
 }: {
@@ -8,5 +8,5 @@ export default async function TorreEquipoAntigua({
 }) {
   const { locale } = await params;
 
-  redirigir("/bandeja?tab=equipo", locale);
+  redirigir("/inicio?vista=equipo", locale);
 }

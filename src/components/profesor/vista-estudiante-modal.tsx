@@ -57,7 +57,7 @@ export function VistaEstudianteModal({
         </DialogHeader>
 
         {/* Banner contextual de simulación */}
-        <div className="mt-4 rounded-xl border border-marca-500/20 bg-marca-50 p-3.5 text-xs text-marca-700">
+        <div className="mt-4 rounded-control border border-marca-500/20 bg-marca-50 p-3.5 text-xs text-marca-700">
           <p className="font-semibold flex items-center gap-1.5">
             <UserCheck className="size-4 text-marca-500" />
             {t("previewNoticeHeading")}

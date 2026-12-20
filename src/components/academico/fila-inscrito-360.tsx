@@ -75,7 +75,6 @@ export function FilaInscrito({
 
         <Badge
           className={cn(
-            "text-[10px]",
             fila.tareas > 0 && fila.entregadas >= fila.tareas
               ? "bg-marca-700 text-white"
               : "bg-marca-500/15 text-marca-600",
@@ -177,11 +176,11 @@ export function FilaInscrito({
       )}
 
       {estado.estado === "ok" && (
-        <p className="text-marca-600 text-[11px] font-medium">{t("gradeSaved")}</p>
+        <p className="text-marca-600 text-xs font-medium">{t("gradeSaved")}</p>
       )}
 
       {estado.estado !== "inicial" && estado.estado !== "ok" && (
-        <p role="alert" className="text-destructive text-[11px]">
+        <p role="alert" className="text-destructive text-xs">
           {estado.estado === "nota_invalida"
             ? t("errGrade")
             : estado.estado === "decision_invalida"

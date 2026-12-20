@@ -149,12 +149,6 @@
   --sidebar-border: var(--line);
   --sidebar-ring: var(--brand-500);
 
-  --chart-1: #2096ba;
-  --chart-2: #0e4a5e;
-  --chart-3: #f59e0b;
-  --chart-4: #8b5cf6;
-  --chart-5: #10b981;
-  --chart-6: #94a3b8;
 
 
   /*
@@ -358,12 +352,6 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] {
   --sidebar-primary-foreground: var(--gray-950);
 
   /* Gráficos */
-  --chart-1: #3faacb;
-  --chart-2: #74c5dd;
-  --chart-3: #fbbf24;
-  --chart-4: #a78bfa;
-  --chart-5: #34d399;
-  --chart-6: #827d7d;
 
   /* Elevación: en oscuro con bordes, no con sombras. */
   --sh-1: none;
@@ -480,12 +468,6 @@ html[data-barra="oscura"]:not(.dark) [data-barra-lateral] .logo-oscuro {
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-chart-6: var(--chart-6);
 
   --shadow-card: var(--shadow-card);
   --shadow-elevada: var(--shadow-elevada);

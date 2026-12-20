@@ -149,7 +149,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
         {/* Columna Izquierda: Ficha Técnica e Historial */}
         <div className="flex flex-col gap-6 lg:col-span-2">
           {/* Ficha Técnica del Activo */}
-          <div className="rounded-2xl border border-linea bg-card p-5 shadow-xs">
+          <div className="rounded-card border border-linea bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 border-b border-linea pb-3">
               <Tag className="size-4 text-marca-600" />
               <h2 className="text-sm font-bold text-tinta">{t("fichaTecnica")}</h2>
@@ -157,7 +157,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
 
             {/* Foto si está disponible */}
             {activo.fotoUrl && (
-              <div className="mt-4 overflow-hidden rounded-xl border border-linea">
+              <div className="mt-4 overflow-hidden rounded-control border border-linea">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={activo.fotoUrl}
@@ -194,7 +194,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
                   )}
                 </div>
                 {activo.responsableEmail && (
-                  <p className="text-[11px] text-tinta-2">{activo.responsableEmail}</p>
+                  <p className="text-xs text-tinta-2">{activo.responsableEmail}</p>
                 )}
               </div>
 
@@ -221,7 +221,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
             </div>
 
             {activo.notas && (
-              <div className="mt-4 rounded-xl border border-linea bg-muted/40 p-3 text-xs">
+              <div className="mt-4 rounded-control border border-linea bg-muted/40 p-3 text-xs">
                 <p className="font-semibold text-tinta">{t("notasObservaciones")}</p>
                 <p className="mt-0.5 text-tinta-2">{activo.notas}</p>
               </div>
@@ -229,7 +229,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
           </div>
 
           {/* Historial de Trazabilidad y Auditorías QR */}
-          <div className="rounded-2xl border border-linea bg-card p-5 shadow-xs">
+          <div className="rounded-card border border-linea bg-card p-5 shadow-xs">
             <div className="flex items-center gap-2 border-b border-linea pb-3">
               <History className="size-4 text-marca-600" />
               <h2 className="text-sm font-bold text-tinta">{t("bitacoraTitulo")}</h2>
@@ -243,7 +243,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
               ) : (
                 historial.map((mov) => (
                   <div key={mov.id} className="flex items-start gap-3 py-3 text-xs">
-                    <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-marca-50 text-marca-600">
+                    <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-control bg-marca-50 text-marca-600">
                       {mov.accion === "auditoria_qr" ? (
                         <ShieldCheck className="size-4" />
                       ) : mov.accion === "mantenimiento" ? (
@@ -255,17 +255,17 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
                     <div className="flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-1">
                         <span className="font-semibold text-tinta">{t(`accionBitacora.${mov.accion}`)}</span>
-                        <span className="text-[11px] text-tinta-3">{formatearFecha(mov.createdAt)}</span>
+                        <span className="text-xs text-tinta-3">{formatearFecha(mov.createdAt)}</span>
                       </div>
                       <p className="text-tinta-2">{mov.notas}</p>
                       {mov.ubicacionNueva && mov.ubicacionAnterior && mov.ubicacionNueva !== mov.ubicacionAnterior && (
-                        <p className="mt-0.5 text-[11px] text-tinta-3">
+                        <p className="mt-0.5 text-xs text-tinta-3">
                           {t("traslado")} <span className="line-through">{mov.ubicacionAnterior}</span> →{" "}
                           <span className="font-semibold text-tinta">{mov.ubicacionNueva}</span>
                         </p>
                       )}
                       {mov.usuarioNombre && (
-                        <p className="mt-0.5 text-[10px] text-tinta-3">
+                        <p className="mt-0.5 text-xs text-tinta-3">
                           {t("registradoPor", { name: mov.usuarioNombre })}
                         </p>
                       )}
@@ -279,7 +279,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
 
         {/* Columna Derecha: Etiqueta QR Imprimible */}
         <div className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-linea bg-card p-5 shadow-xs">
+          <div className="rounded-card border border-linea bg-card p-5 shadow-xs">
             <div className="mb-4 flex items-center gap-2 border-b border-linea pb-3">
               <QrCode className="size-4 text-marca-600" />
               <h2 className="text-sm font-bold text-tinta">{t("etiquetaTitulo")}</h2>

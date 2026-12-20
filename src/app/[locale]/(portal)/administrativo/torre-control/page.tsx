@@ -3,9 +3,9 @@ import { redirigir } from "@/i18n/navigation";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * La torre de control se fusionó en Pendientes. La torre propia es ahora «Mis
- * tareas»; `?usuario=<id>` (la de otra persona) pasa al detalle de «Equipo»,
- * que pide `operaciones.escribir` igual que antes.
+ * La torre de control ya no existe (regla 15): los enlaces viejos van a Inicio, y
+ * `?usuario=<id>` (la torre de otra persona) a su vista «Equipo». Antes iban a
+ * `/bandeja`, que solo redirigía otra vez.
  */
 export default async function TorreControlAntigua({
   params,
@@ -18,8 +18,8 @@ export default async function TorreControlAntigua({
 
   redirigir(
     usuario && UUID.test(usuario)
-      ? `/bandeja?tab=equipo&usuario=${usuario}`
-      : "/bandeja?tab=tareas",
+      ? "/inicio?vista=equipo"
+      : "/inicio",
     locale,
   );
 }

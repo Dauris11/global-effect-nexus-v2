@@ -72,14 +72,10 @@ export function VerComo({
       <DropdownMenuTrigger asChild>
         {compacto ? (
           // Con texto: el ojo solo no se reconocía como «Ver como» y en el teléfono parecía que no existía.
-          <button
-            type="button"
-            disabled={pendiente}
-            className="text-label flex h-9 items-center gap-1.5 rounded-full border border-linea-fuerte px-3 font-semibold text-tinta transicion-control hover:bg-muted active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
-          >
+          <Button type="button" variant="secondary" size="md" disabled={pendiente} className="gap-1.5 px-3">
             <Eye className="size-4" aria-hidden />
             {viendoOtro ? t("cambiar") : t("label")}
-          </button>
+          </Button>
         ) : (
           <Button variant="secondary" size="md" cargando={pendiente} className="gap-1.5">
             <Eye className="size-4" aria-hidden />

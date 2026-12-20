@@ -522,7 +522,7 @@ export function PanelIATokens({
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-tinta">{tRoles(rol)}</p>
                     {recienGuardado && (
-                      <span className="text-marca-700 inline-flex items-center gap-1 text-[11px] font-medium">
+                      <span className="text-marca-700 inline-flex items-center gap-1 text-xs font-medium">
                         <CheckCircle2 className="size-4" />
                         {t("saved")}
                       </span>

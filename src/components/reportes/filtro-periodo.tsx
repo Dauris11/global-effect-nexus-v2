@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -31,8 +32,6 @@ export function FiltroPeriodo({ hoy, etiqueta, textos }: { hoy: string; etiqueta
     router.replace(`${ruta}?${nuevos}`, { scroll: false });
   };
 
-  const flecha = "inline-flex size-9 items-center justify-center rounded-control border border-linea-fuerte text-tinta-2 hover:bg-muted hover:text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
-
   return (
     <div role="group" aria-label={etiqueta} className="flex flex-wrap items-center gap-2">
       <div className="flex gap-1">
@@ -52,9 +51,9 @@ export function FiltroPeriodo({ hoy, etiqueta, textos }: { hoy: string; etiqueta
         ))}
       </div>
       <div className="flex items-center gap-1">
-        <button type="button" className={flecha} aria-label={t("anterior")} onClick={() => ir({ fecha: moverPeriodo(periodo, -1) })}>
+        <Button type="button" variant="secondary" size="icon" aria-label={t("anterior")} onClick={() => ir({ fecha: moverPeriodo(periodo, -1) })}>
           <ChevronLeft className="size-4" />
-        </button>
+        </Button>
         <Input
           type="date"
           aria-label={t("fecha")}
@@ -62,9 +61,9 @@ export function FiltroPeriodo({ hoy, etiqueta, textos }: { hoy: string; etiqueta
           onChange={(e) => e.target.value && ir({ fecha: e.target.value })}
           className="w-44 text-sm"
         />
-        <button type="button" className={flecha} aria-label={t("siguiente")} onClick={() => ir({ fecha: moverPeriodo(periodo, 1) })}>
+        <Button type="button" variant="secondary" size="icon" aria-label={t("siguiente")} onClick={() => ir({ fecha: moverPeriodo(periodo, 1) })}>
           <ChevronRight className="size-4" />
-        </button>
+        </Button>
       </div>
     </div>
   );

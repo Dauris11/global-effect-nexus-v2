@@ -55,7 +55,7 @@ export async function TarjetaClase({
             />
           )}
           {clase.codigo && (
-            <span className="relative z-10 rounded-md bg-tinta/75 px-2 py-0.5 text-[11px] font-semibold text-white">
+            <span className="relative z-10 rounded-control bg-tinta/75 px-2 py-0.5 text-xs font-semibold text-white">
               {clase.codigo}
             </span>
           )}

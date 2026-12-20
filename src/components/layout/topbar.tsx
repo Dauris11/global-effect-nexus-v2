@@ -17,6 +17,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { BuscadorComandos } from "@/components/layout/buscador-comandos";
 import { Campana, type AvisoVisible } from "@/components/layout/campana";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { RolBadge } from "@/components/app/rol-badge";
 import {
   DropdownMenu,
@@ -161,7 +162,7 @@ export function TopBar({
           className="flex h-9 w-full max-w-md items-center gap-3 rounded-full border border-linea bg-canvas pr-1 pl-4 text-left shadow-card transicion-control duration-(--duracion-media) hover:shadow-elevada active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <span className="flex-1 truncate text-[15px] text-tinta-2">{t("commandOpen")}</span>
-          <kbd className="texto-meta hidden rounded-md border border-linea px-1.5 py-0.5 font-sans lg:inline">
+          <kbd className="texto-meta hidden rounded-control border border-linea px-1.5 py-0.5 font-sans lg:inline">
             {t(esMac ? "commandShortcutMac" : "commandShortcut")}
           </kbd>
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -172,14 +173,16 @@ export function TopBar({
 
       <div className="ml-auto flex items-center gap-2 md:ml-0">
         {/* En el móvil la búsqueda es un icono: no cabe la píldora. */}
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => setBuscando(true)}
           aria-label={t("commandOpen")}
-          className="flex size-9 items-center justify-center rounded-full text-tinta transicion-control hover:bg-muted active:translate-y-px md:hidden"
+          className="text-tinta enabled:hover:bg-muted md:hidden"
         >
           <Search className="size-4" />
-        </button>
+        </Button>
 
         {/* El aviso es un enlace: quien lo lee quiere ir a elegir sus
             materias, no solo enterarse. En pantalla estrecha queda el icono. */}

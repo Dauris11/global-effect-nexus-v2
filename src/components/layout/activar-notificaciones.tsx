@@ -120,15 +120,17 @@ export function ActivarNotificaciones() {
           {t("activar")}
         </Button>
       )}
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon"
         onClick={posponer}
         aria-label={t("ahoraNo")}
         title={t("ahoraNo")}
-        className="flex size-9 shrink-0 items-center justify-center rounded-full text-tinta-3 hover:bg-muted hover:text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="text-tinta-3 enabled:hover:bg-muted hover:text-tinta"
       >
         <X className="size-4" />
-      </button>
+      </Button>
     </div>
   );
 }

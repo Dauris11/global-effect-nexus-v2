@@ -257,7 +257,7 @@ export function VisorRegistroActividad({
             key={k.etiqueta}
             className="rounded-card border border-linea bg-card px-4 py-3"
           >
-            <p className="text-[11px] font-semibold text-tinta-3">
+            <p className="text-xs font-semibold text-tinta-3">
               {k.etiqueta}
             </p>
             <p className="mt-1 text-2xl font-bold text-tinta tabular-nums">
@@ -298,7 +298,7 @@ export function VisorRegistroActividad({
 
       {/* Selector de período */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-semibold text-tinta-3">
+        <span className="text-xs font-semibold text-tinta-3">
           {t("periodLabel")}
         </span>
         {PERIODOS_ACTIVIDAD.map((p: PeriodoActividad) => {
@@ -512,7 +512,7 @@ export function VisorRegistroActividad({
                         <span className="block text-xs font-semibold text-tinta tabular-nums">
                           {t("eventsCount", { n: fmtInt.format(u.eventosPeriodo) })}
                         </span>
-                        <span className="text-meta text-[11px]">
+                        <span className="text-meta">
                           {u.minutos < 10
                             ? t("onlineNow")
                             : fechaConHora(u.ultimoAcceso, null, idioma)}
@@ -544,7 +544,7 @@ export function VisorRegistroActividad({
           ) : (
             <div className="overflow-x-auto rounded-card border border-linea bg-card">
               <table className="w-full min-w-[820px] text-sm">
-                <thead className="border-b border-linea text-left text-[11px] font-semibold text-tinta-3">
+                <thead className="border-b border-linea text-left text-xs font-semibold text-tinta-3">
                   <tr>
                     <th className="px-4 py-3">{t("columns.date")}</th>
                     <th className="px-4 py-3">{t("columns.user")}</th>
@@ -581,7 +581,7 @@ export function VisorRegistroActividad({
                         <td className="px-4 py-3">
                           <div className="flex flex-col items-start gap-1">
                             <StatusBadge status={status} label={etiquetaVerbo(e.accion)} />
-                            <span className="text-meta font-mono text-[11px]">{e.accion}</span>
+                            <span className="text-meta font-mono">{e.accion}</span>
                           </div>
                         </td>
                         <td className="px-4 py-3 font-medium text-tinta">

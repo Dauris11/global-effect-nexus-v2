@@ -217,7 +217,7 @@ function Fila({
       <div className="flex flex-wrap items-start gap-3">
         <span
           className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-110",
+            "flex size-9 shrink-0 items-center justify-center rounded-control transition-transform duration-150 group-hover:scale-110",
             vinculado ? CUADRO.marca : CUADRO.neutro,
           )}
         >
@@ -259,7 +259,7 @@ function Fila({
               </p>
             </>
           ) : (
-            <Badge className="bg-muted text-[10px] text-tinta-2">
+            <Badge className="bg-muted text-xs text-tinta-2">
               {t("grants.none")}
             </Badge>
           )}
@@ -277,7 +277,7 @@ function Fila({
         {/* El histórico solo se anuncia si existe: "0 becas anteriores" en cada
             fila sería ruido en la mayoría de ellas. */}
         {fila.anteriores > 0 ? (
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-meta">
             {t("grants.previous", { count: fila.anteriores })}
           </span>
         ) : (
@@ -436,7 +436,7 @@ function BotonDesvincular({ id }: { id: string }) {
       </Button>
 
       {estado.estado !== "inicial" && estado.estado !== "ok" && (
-        <span role="alert" className="text-[11px] text-tinta">
+        <span role="alert" className="text-meta text-tinta">
           {t("grants.form.error")}
         </span>
       )}
@@ -444,7 +444,7 @@ function BotonDesvincular({ id }: { id: string }) {
   );
 }
 
-/** Dólares, con el mismo formato en los dos idiomas. Ver `gestion-patrocinadores`. */
+/** Dólares, con el mismo formato en los dos idiomas. */
 function formatoUsd(valor: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",

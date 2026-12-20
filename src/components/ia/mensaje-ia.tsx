@@ -121,7 +121,7 @@ export function MensajeIA({
 
         <div className="mt-1.5 flex items-center justify-between gap-2">
           {mensaje.hora ? (
-            <p className={cn("text-[11px]", mio ? "text-white/80" : "text-tinta-3")}>{mensaje.hora}</p>
+            <p className={cn("text-xs", mio ? "text-white/80" : "text-tinta-3")}>{mensaje.hora}</p>
           ) : (
             <span />
           )}

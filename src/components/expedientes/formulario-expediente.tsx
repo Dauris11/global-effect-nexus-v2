@@ -1,34 +1,14 @@
 "use client";
 
 import { CamposCatalogo, type CatalogoDelFormulario } from "@/components/expedientes/campos-catalogo";
-import { useActionState, useEffect, useRef, useState } from "react";
-import {
-  AlertCircle,
-  Loader2,
-  MapPin,
-  Plus,
-  Save,
-  ScanLine,
-  Users,
-} from "@/components/ui/icon";
+import { useEffect, useRef, useState } from "react";
+import { MapPin } from "@/components/ui/icon";
 
 import { useTranslations } from "next-intl";
 
 import { MapaLaVega } from "@/components/mapa/mapa-la-vega";
 
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  AccionesFormulario,
-  FormularioGuiado,
-  PasoFormulario,
-} from "@/components/ui/formulario-guiado";
+import { PasoFormulario } from "@/components/ui/formulario-guiado";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -40,14 +20,7 @@ import {
   FAMILIA_FIJA,
   GENEROS,
 } from "@/lib/expedientes";
-import { ALERTA_RIESGO } from "@/lib/paleta";
 import { cn } from "@/lib/utils";
-import {
-  crearExpediente,
-  leerFichaEscaneada,
-  type EstadoExpediente,
-  type EstadoLectura,
-} from "@/server/expedientes/acciones";
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
 
 /**
@@ -59,31 +32,16 @@ import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
  * hace que guardar sea una escritura por pestaña en vez de un `UPDATE` de setenta
  * columnas.
  *
- * `CamposExpediente` es el cuerpo —las seis secciones— y lo comparten dos
- * pantallas: este diálogo de alta y la de edición
- * (`formulario-edicion-expediente.tsx`). Ninguna de las dos repite la rejilla de
- * campos; solo cambian el contenedor (diálogo o página completa) y si `valores`
- * trae algo que precargar.
+ * `CamposExpediente` es el cuerpo —las seis secciones— de la página de edición
+ * (`formulario-edicion-expediente.tsx`). El alta NO lo usa: es el panel lateral de
+ * `nuevo-expediente.tsx`, con solo lo mínimo (docs/ux-rules.md §6, menos de 12
+ * campos), y el resto se completa aquí, en la ficha ya creada. El diálogo de alta
+ * con las seis secciones (`FormularioExpediente`) se retiró en dic 2026: no lo
+ * montaba ninguna pantalla desde que el alta pasó al panel.
  *
- * GUARDAR YA FUNCIONA. Escribe en las seis tablas dentro de una transacción
- * (`crearExpediente`) y, al terminar, lleva a la ficha recién creada: después
- * de rellenar setenta campos, lo que hace falta es ver el expediente que ha
- * quedado, no un cartel de "guardado" sobre el formulario en blanco.
- *
- * Cada sección es un `PasoFormulario`: en modo "normal" las seis van apiladas,
- * cada una con su título; en "guiado", una a la vez con Anterior/Siguiente. Es
- * el mismo recorrido que el resto de formularios del sistema, en vez de unas
- * pestañas y unos botones propios que solo tenía el expediente.
+ * Cada sección es un `PasoFormulario`, la sección con barra de color que aprobó el
+ * sistema visual.
  */
-
-export const SECCIONES = [
-  "identity",
-  "academic",
-  "family",
-  "housing",
-  "health",
-  "social",
-] as const;
 
 /** Valores con los que precargar el formulario. `undefined` en cada campo = vacío. */
 export type ValoresExpediente = Partial<ExpedienteCompleto>;
@@ -95,8 +53,6 @@ export type TextosFormulario = {
   guardando: string;
   error: string;
   faltaNombre: string;
-  /** Registro rápido o completo al dar de alta. */
-  modoAlta?: { titulo: string; rapido: string; completo: string };
   cancelar: string;
   opcional: string;
   pestanas: Record<string, string>;
@@ -108,240 +64,7 @@ export type TextosFormulario = {
   casa: Record<string, string>;
   bano: Record<string, string>;
   seguimiento: Record<string, string>;
-  /**
-   * Textos del lector de documento.
-   *
-   * Opcional porque solo el ALTA lo tiene: en la edición no se ofrece: el
-   * expediente ya está relleno y precargar campos leídos de un papel encima de
-   * lo que hay escrito no es una ayuda, es una forma de perder datos. Antes
-   * había ahí un botón permanentemente desactivado, que es peor: una pantalla
-   * que promete algo que no hace.
-   */
-  ocr?: Record<string, string>;
 };
-
-export function FormularioExpediente({ textos, catalogo }: { textos: TextosFormulario; catalogo?: CatalogoDelFormulario }) {
-  /**
-   * Lo que leyó el documento, para precargar los campos.
-   *
-   * Se guarda aparte del formulario y se aplica REMONTANDO el formulario guiado
-   * con una `key` distinta —lo que, de paso, vuelve al primer paso—. Los campos son no controlados —setenta `defaultValue`, que
-   * es lo que evita setenta `useState` y un re-render por cada tecla—, y un
-   * `defaultValue` que cambia no mueve un campo ya montado.
-   *
-   * Por eso el lector va ARRIBA y se usa ANTES de escribir: remontar descarta
-   * lo que hubiera puesto a mano. El aviso de la pantalla lo dice.
-   */
-  const [leido, setLeido] = useState<ValoresExpediente | null>(null);
-  const [version, setVersion] = useState(0);
-  // Registro rápido por defecto: lo mínimo ahora y el resto cuando se tenga la información.
-  const [rapido, setRapido] = useState(true);
-
-  const [alta, enviarAlta, guardando] = useActionState<
-    EstadoExpediente,
-    FormData
-  >(crearExpediente, { estado: "inicial" });
-
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus className="size-4" />
-          {textos.nuevo}
-        </Button>
-      </DialogTrigger>
-
-      {/* Sin `max-h` propio: el de `DialogContent` ya es
-          `max-h-[calc(100dvh-4rem)]`, y `dvh` descuenta la barra de direcciones
-          del navegador móvil. El `92vh` que había aquí la ignoraba, así que en
-          iOS el diálogo medía más que la pantalla visible y la fila de
-          Anterior/Siguiente/Guardar quedaba por debajo del borde. */}
-      <DialogContent
-        aria-describedby={undefined}
-        className="overflow-y-auto sm:max-w-5xl lg:max-w-6xl"
-      >
-        <DialogHeader>
-          <DialogTitle>{textos.titulo}</DialogTitle>
-        </DialogHeader>
-
-        {/* El lector va FUERA del `<form>` del alta: son dos envíos distintos y
-            uno anidado en el otro no es HTML válido —además de que subir un
-            documento no puede enviar un expediente a medio rellenar—. */}
-        {textos.ocr && (
-          <LectorFicha
-            textos={textos.ocr}
-            alLeer={(valores) => {
-              setLeido(valores);
-              setVersion((n) => n + 1);
-            }}
-          />
-        )}
-
-        {textos.modoAlta && (
-        <div role="radiogroup" aria-label={textos.modoAlta.titulo} className="grid gap-2 sm:grid-cols-2">
-          {([true, false] as const).map((valor) => (
-            <button
-              key={String(valor)}
-              type="button"
-              role="radio"
-              aria-checked={rapido === valor}
-              onClick={() => setRapido(valor)}
-              className={`rounded-card border p-3 text-left transition-colors ${rapido === valor ? "border-marca-500 bg-marca-50" : "border-linea hover:bg-muted"}`}
-            >
-              <span className="block text-sm font-semibold">{valor ? textos.modoAlta?.rapido : textos.modoAlta?.completo}</span>
-            </button>
-          ))}
-        </div>
-        )}
-
-        <form action={enviarAlta} className="space-y-4">
-          <FormularioGuiado key={version}>
-            <CamposExpediente textos={textos} valores={leido ?? undefined} catalogo={catalogo} soloBasico={rapido && Boolean(textos.modoAlta)} />
-
-            {/* El único error que la acción distingue por campo es el nombre
-                vacío, y es el que se puede arreglar sin salir de aquí: se dice
-                en qué sección está. En guiado casi no llega a verse, porque el
-                paso de identidad no deja seguir sin nombre; queda para un
-                nombre hecho solo de espacios, que el navegador da por bueno. */}
-            {alta.estado !== "inicial" && alta.estado !== "ok" && (
-              <p role="alert" className={ALERTA_RIESGO.contenedor}>
-                <AlertCircle className={ALERTA_RIESGO.icono} />
-                <span className={ALERTA_RIESGO.texto}>
-                  {alta.estado === "invalido"
-                    ? textos.faltaNombre
-                    : alta.estado === "faltan_datos_universidad" && catalogo
-                      ? catalogo.textos.incompleteActive
-                      : alta.estado === "catalogo_invalido" && catalogo
-                      ? catalogo.textos.invalid
-                      : textos.error}
-                </span>
-              </p>
-            )}
-
-            <AccionesFormulario>
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <Button type="submit" size="sm" cargando={guardando}>
-                  {guardando ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Save className="size-4" />
-                  )}
-                  {guardando ? textos.guardando : textos.guardar}
-                </Button>
-              </div>
-            </AccionesFormulario>
-          </FormularioGuiado>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-
-/**
- * Lector del documento escaneado: sube, lee y precarga.
- *
- * Una línea y no un panel: es el paso previo, no el protagonista, y cada píxel
- * que ocupa aquí es scroll en el formulario más largo del sistema.
- *
- * LO QUE ENSEÑA SIEMPRE ES LA CONFIANZA. Un nombre leído al 61% y otro al 99%
- * no se revisan igual, y esconder ese número convierte una sugerencia en un
- * hecho. El aviso de "la IA propone, la persona confirma" (`ocr.reviewHint`)
- * lleva escrito en `messages` desde antes de que existiera esta pantalla.
- *
- * Y avisa de que precargar REEMPLAZA lo escrito: los campos son no controlados
- * y la precarga los remonta, así que el orden natural —leer primero, corregir
- * después— es también el único que no pierde trabajo.
- */
-function LectorFicha({
-  textos,
-  alLeer,
-}: {
-  textos: Record<string, string>;
-  alLeer: (valores: ValoresExpediente) => void;
-}) {
-  const [lectura, leer, leyendo] = useActionState<EstadoLectura, FormData>(
-    async (previo, datos) => {
-      const resultado = await leerFichaEscaneada(previo, datos);
-
-      if (resultado.estado === "ok") {
-        alLeer({
-          nombre: resultado.nombre,
-          cedula: resultado.cedula ?? undefined,
-          fecha_nacimiento: resultado.fechaNacimiento ?? undefined,
-        });
-      }
-
-      return resultado;
-    },
-    { estado: "inicial" },
-  );
-
-  const fallo =
-    lectura.estado !== "inicial" && lectura.estado !== "ok"
-      ? lectura.estado === "ilegible" || lectura.estado === "sin_archivo"
-        ? textos.notFound
-        : lectura.estado === "tipo_no_admitido"
-          ? textos.unsupported
-          : lectura.estado === "demasiado_grande"
-            ? textos.fileTooLarge
-            : lectura.estado === "sin_clave"
-              ? textos.noKey
-              : textos.error
-      : null;
-
-  return (
-    <form
-      action={leer}
-      className="space-y-2 rounded-xl border border-marca-500/30 bg-marca-500/10 p-3"
-    >
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-marca-500/15 text-marca-700">
-          <ScanLine className="size-4" />
-        </span>
-
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">{textos.title}</p>
-        </div>
-
-        <Input
-          type="file"
-          name="documento"
-          accept="image/jpeg,image/png,image/webp,application/pdf"
-          aria-label={textos.upload}
-          className="h-9 w-full cursor-pointer sm:w-64"
-        />
-
-        <Button type="submit" size="sm" cargando={leyendo} className="shrink-0">
-          {leyendo ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            <ScanLine className="size-4" />
-          )}
-          {leyendo ? textos.processing : textos.upload}
-        </Button>
-      </div>
-
-      {lectura.estado === "ok" && (
-        <p className="text-xs text-marca-800">
-          {textos.extracted}: <b>{lectura.nombre}</b>
-          {lectura.cedula ? ` · ${lectura.cedula}` : ""}
-          {lectura.fechaNacimiento ? ` · ${lectura.fechaNacimiento}` : ""}
-          {" · "}
-          {textos.confidence}: {lectura.confianza ?? 0}%
-        </p>
-      )}
-
-      {fallo && (
-        <p role="alert" className="flex items-start gap-1.5">
-          <AlertCircle className="mt-0.5 size-4 shrink-0 text-tinta" />
-          <span className="text-xs text-tinta">{fallo}</span>
-        </p>
-      )}
-
-    </form>
-  );
-}
 
 /**
  * El cuerpo del formulario: las seis secciones de campos, una por paso.
@@ -351,9 +74,8 @@ function LectorFicha({
  * lleva siempre las seis secciones, sea cual sea el modo y el paso en el que
  * se pulse Guardar.
  *
- * Sin `<form>` ni botones propios —eso lo pone quien lo use, porque el diálogo
- * de alta y la página de edición envían a sitios distintos (ninguno, todavía, y
- * una Server Action, respectivamente).
+ * Sin `<form>` ni botones propios: los pone la página de edición, que es quien
+ * sabe a qué Server Action enviar.
  *
  * `valores` precarga cada campo con `defaultValue`; sin él, todo nace vacío,
  * que es el caso del alta. `soloLectura` deshabilita cada control, para cuando
@@ -362,9 +84,8 @@ function LectorFicha({
  * `campoFoto` es un hueco al principio de la pestaña de identidad: la foto solo
  * la pinta la página de edición, que es la única que la puede subir.
  *
- * El lector de documento NO está aquí, aunque antes sí: lo monta el alta, que
- * es la única pantalla donde precargar campos tiene sentido. Ver la nota de
- * `ocr` en `TextosFormulario`.
+ * El lector de papel NO está aquí: el del alta es `LectorPapel`, en el panel de
+ * `nuevo-expediente.tsx`.
  */
 export function CamposExpediente({
   textos,

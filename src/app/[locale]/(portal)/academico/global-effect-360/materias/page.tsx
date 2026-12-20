@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { SubnavG360 } from "@/components/academico/subnav-g360";
 import { PageContainer } from "@/components/app/page-container";
-import { Search, X } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { GestionMaterias } from "@/components/academico/gestion-materias";
+import { FilterBar } from "@/components/app/filter-bar";
 import { PageHeader } from "@/components/app/page-header";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import {
@@ -46,8 +44,8 @@ export async function generateMetadata({
  * lo que se estaba mirando, y la lista se recorta en SQL en vez de traerse el
  * catálogo entero para esconder la mayoría.
  *
- * La barra de filtros es un `form method="get"` de toda la vida: funciona sin
- * JavaScript y el navegador ya sabe componer la URL. No hace falta nada más.
+ * La barra es `FilterBar` (docs/ux-rules.md §4): filtra en vivo, sin botón «Aplicar»,
+ * y escribe los mismos `?q=` y `?periodo=` que leía el antiguo formulario GET.
  *
  * El `periodo` de la URL se valida como UUID antes de llegar al SQL. No es solo
  * por seguridad —va parametrizado— sino porque `$1::uuid` con una cadena que no
@@ -84,62 +82,20 @@ export default async function PaginaAcademicoMaterias({
       <PageHeader title={t("subjects.title")} />
       <SubnavG360 actual="subjects" />
 
-      <form method="get" className="flex flex-wrap items-end gap-2">
-        <div className="min-w-48 flex-1 space-y-1.5">
-          <label
-            htmlFor="q"
-            className="text-muted-foreground text-xs font-medium"
-          >
-            {t("search")}
-          </label>
-          <Input
-            id="q"
-            name="q"
-            type="search"
-            defaultValue={busqueda}
-            placeholder={t("subjects.searchPlaceholder")}
-            maxLength={80}
-          />
-        </div>
-
-        <div className="min-w-44 space-y-1.5">
-          <label
-            htmlFor="periodo"
-            className="text-muted-foreground text-xs font-medium"
-          >
-            {t("subject.term")}
-          </label>
-          <select
-            id="periodo"
-            name="periodo"
-            defaultValue={periodoId ?? ""}
-            className="campo w-full"
-          >
-            <option value="">{t("allTerms")}</option>
-            {periodos.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nombre}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <Button
-          type="submit"
-        >
-          <Search className="size-4" />
-          {t("apply")}
-        </Button>
-
-        {hayFiltro && (
-          <Button asChild variant="ghost">
-            <Link href="/academico/global-effect-360/materias">
-              <X className="size-4" />
-              {t("clear")}
-            </Link>
-          </Button>
-        )}
-      </form>
+      <Suspense fallback={null}>
+        <FilterBar
+          placeholder={t("subjects.searchPlaceholder")}
+          selectores={[
+            {
+              param: "periodo",
+              label: t("subject.term"),
+              todos: t("allTerms"),
+              opciones: periodos.map((p) => ({ value: p.id, label: p.nombre })),
+              enLinea: true,
+            },
+          ]}
+        />
+      </Suspense>
 
       <NextIntlClientProvider messages={mensajes}>
         <GestionMaterias

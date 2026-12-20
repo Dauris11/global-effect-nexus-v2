@@ -122,12 +122,12 @@ export function FilaCuenta({
               <p className="text-base font-semibold text-tinta">{persona.nombre}</p>
               <StatusBadge status={persona.estado_cuenta} />
               {persona.tipo !== "interno" && (
-                <Badge variant="secondary" className="text-[11px]">
+                <Badge variant="secondary" className="text-xs">
                   {t(`kind.${persona.tipo}`)}
                 </Badge>
               )}
               {!persona.puede_entrar && (
-                <Badge variant="secondary" className="text-[11px]">
+                <Badge variant="secondary" className="text-xs">
                   {t("cannotEnter")}
                 </Badge>
               )}
@@ -393,10 +393,10 @@ export function AccionesFilaPersonal({
           </DialogHeader>
           <div className="space-y-4 py-2">
             {resReinicio.estado === "ok" && resReinicio.contrasena ? (
-              <div className="space-y-3 rounded-xl border border-marca-500/30 bg-marca-500/5 p-4">
+              <div className="space-y-3 rounded-control border border-marca-500/30 bg-marca-500/5 p-4">
                 <p className="text-sm font-semibold text-tinta">{t("passwordTitle")}</p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <code className="rounded-lg bg-card px-3 py-2 font-mono text-sm font-semibold tracking-wider text-tinta">
+                  <code className="rounded-control bg-card px-3 py-2 font-mono text-sm font-semibold tracking-wider text-tinta">
                     {resReinicio.contrasena}
                   </code>
                   <Button
@@ -792,11 +792,11 @@ function Contrasena({
   const [copiada, setCopiada] = useState(false);
 
   return (
-    <div className="space-y-3 rounded-xl border border-marca-500/30 bg-marca-500/5 p-4">
+    <div className="space-y-3 rounded-control border border-marca-500/30 bg-marca-500/5 p-4">
       <p className="text-sm font-semibold">{t("passwordTitle")}</p>
 
       <div className="flex flex-wrap items-center gap-2">
-        <code className="rounded-lg bg-card px-3 py-2 font-mono text-sm font-semibold tracking-wider">
+        <code className="rounded-control bg-card px-3 py-2 font-mono text-sm font-semibold tracking-wider">
           {valor}
         </code>
 

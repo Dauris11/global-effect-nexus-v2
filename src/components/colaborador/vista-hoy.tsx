@@ -222,7 +222,7 @@ export function VistaHoy({
 
       {/* 2. Programas Asignados a mi Rol */}
       {proyectosAsignados.length > 0 && (
-        <div className="rounded-xl border border-marca-500/20 bg-marca-50 p-4">
+        <div className="rounded-control border border-marca-500/20 bg-marca-50 p-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-marca-600">
             <FolderOpen className="size-4" />
             {t("assignedPrograms")}
@@ -241,7 +241,7 @@ export function VistaHoy({
                   type="button"
                   onClick={() => setProyectoFiltro(activo ? null : p.id)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium shadow-2xs transition-colors",
+                    "inline-flex items-center gap-1.5 rounded-control border px-2.5 py-1 text-xs font-medium shadow-2xs transition-colors",
                     activo
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-marca-500/30 bg-card text-tinta hover:border-marca-500",
@@ -277,7 +277,7 @@ export function VistaHoy({
               key={item.id}
               onClick={() => setFiltro(item.id)}
               className={cn(
-                "inline-flex min-h-[38px] items-center rounded-lg px-3 text-xs font-medium transition-all active:scale-95",
+                "inline-flex min-h-[38px] items-center rounded-control px-3 text-xs font-medium transition-all active:scale-95",
                 filtro === item.id
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "bg-card text-tinta/70 hover:bg-muted hover:text-tinta border border-linea-fuerte/40",
@@ -445,7 +445,7 @@ export function VistaHoy({
       {/* 4. Lista Táctil de Tareas de Hoy */}
       <div className="space-y-3">
         {tareasFiltradas.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-linea-fuerte bg-card py-12 text-center shadow-xs">
+          <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-linea-fuerte bg-card py-12 text-center shadow-xs">
             <CheckCircle2 className="size-10 text-marca-500/60" />
             <h3 className="mt-3 text-base font-semibold text-tinta">
               {t("noTasksTitle")}
@@ -458,7 +458,7 @@ export function VistaHoy({
               <div
                 key={tarea.id}
                 className={cn(
-                  "relative flex flex-col justify-between gap-3 rounded-xl border bg-card p-4 shadow-xs transition-all sm:flex-row sm:items-center",
+                  "relative flex flex-col justify-between gap-3 rounded-card border bg-card p-4 shadow-xs transition-all sm:flex-row sm:items-center",
                   tarea.estado === "completada"
                     ? "border-linea-fuerte/40 opacity-75"
                     : "border-linea-fuerte hover:border-marca-500/40",
@@ -469,20 +469,20 @@ export function VistaHoy({
                   <div className="flex flex-wrap items-center gap-2">
                     {/* Badge de Prioridad */}
                     {tarea.prioridad === "urgente" && (
-                      <span className="inline-flex items-center gap-1 rounded-md border-transparent bg-status-danger/10 px-2 py-0.5 text-xs font-semibold text-status-danger-fg">
+                      <span className="inline-flex items-center gap-1 rounded-control border-transparent bg-status-danger/10 px-2 py-0.5 text-xs font-semibold text-status-danger-fg">
                         <AlertCircle className="size-3" />
                         {t("priorityUrgente")}
                       </span>
                     )}
                     {tarea.prioridad === "alta" && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-marca-50 px-2 py-0.5 text-xs font-semibold text-marca-600">
+                      <span className="inline-flex items-center gap-1 rounded-control bg-marca-50 px-2 py-0.5 text-xs font-semibold text-marca-600">
                         {t("priorityAlta")}
                       </span>
                     )}
 
                     {/* Badge de Proyecto */}
                     {tarea.proyecto_nombre && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-tinta/70">
+                      <span className="inline-flex items-center gap-1 rounded-control bg-muted px-2 py-0.5 text-xs font-medium text-tinta/70">
                         <FolderOpen className="size-3" />
                         {tarea.proyecto_nombre}
                       </span>
@@ -490,7 +490,7 @@ export function VistaHoy({
 
                     {/* Vencida / Fecha */}
                     {tarea.vencida && tarea.estado !== "completada" ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-status-danger/10 px-2 py-0.5 text-xs font-semibold text-status-danger-fg">
+                      <span className="inline-flex items-center gap-1 rounded-control bg-status-danger/10 px-2 py-0.5 text-xs font-semibold text-status-danger-fg">
                         <AlertCircle className="size-4" />
                         {t("overdue")} ({tarea.fecha_limite})
                       </span>
@@ -559,7 +559,7 @@ export function VistaHoy({
 
       {/* 5. Resumen de Bitácora del Día */}
       {bitacoraInicial.length > 0 && (
-        <Card className="rounded-2xl border-linea-fuerte bg-card shadow-xs">
+        <Card className="border-linea-fuerte bg-card shadow-xs">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base font-semibold text-tinta">
               <Clock className="size-4 text-marca-500" />
@@ -570,17 +570,17 @@ export function VistaHoy({
             {bitacoraInicial.map((entry) => (
               <div
                 key={entry.id}
-                className="flex items-center justify-between rounded-lg border border-linea-fuerte/30 bg-muted/30 p-2.5 text-xs"
+                className="flex items-center justify-between rounded-control border border-linea-fuerte/30 bg-muted/30 p-2.5 text-xs"
               >
                 <div className="space-y-0.5">
                   <p className="font-medium text-tinta">{entry.descripcion}</p>
                   {entry.tarea_titulo && (
-                    <p className="text-[11px] text-tinta/60">
+                    <p className="text-xs text-tinta/60">
                       {t("linkedTo")}: {entry.tarea_titulo}
                     </p>
                   )}
                 </div>
-                <span className="rounded-md bg-card px-2 py-1 font-semibold text-marca-600 shadow-2xs">
+                <span className="rounded-control bg-card px-2 py-1 font-semibold text-marca-600 shadow-2xs">
                   {entry.minutos_dedicados} min
                 </span>
               </div>

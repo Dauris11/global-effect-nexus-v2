@@ -234,7 +234,7 @@ export function TablaActivos({
         </div>
       )}
       {errorEliminar && (
-        <div className="flex items-center gap-2 rounded-xl border border-linea-fuerte bg-muted p-3 text-xs font-semibold text-tinta">
+        <div className="flex items-center gap-2 rounded-control border border-linea-fuerte bg-muted p-3 text-xs font-semibold text-tinta">
           <AlertCircle className="size-4 shrink-0 text-tinta" />
           <span>{errorEliminar}</span>
         </div>
@@ -269,23 +269,21 @@ export function TablaActivos({
           </select>
 
           {puedeAuditar && (
-            <Link
-              href="/operaciones/inventario/escanear"
-              className="flex items-center gap-1.5 rounded-xl border border-marca-500/30 bg-marca-50 px-3 py-2 text-xs font-bold text-marca-700 transition-colors hover:bg-marca-100"
-            >
-              <QrCode className="size-4" />
-              <span>{t("escanearQr")}</span>
-            </Link>
+            <Button asChild variant="outline">
+              <Link href="/operaciones/inventario/escanear">
+                <QrCode className="size-4" />
+                <span>{t("escanearQr")}</span>
+              </Link>
+            </Button>
           )}
 
           {puedeEscribir && (
-            <Link
-              href="/operaciones/inventario/nuevo"
-              className="flex items-center gap-1.5 rounded-xl bg-marca-600 px-3 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-marca-700"
-            >
-              <Plus className="size-4" />
-              <span>{t("nuevoActivo")}</span>
-            </Link>
+            <Button asChild>
+              <Link href="/operaciones/inventario/nuevo">
+                <Plus className="size-4" />
+                <span>{t("nuevoActivo")}</span>
+              </Link>
+            </Button>
           )}
         </div>
       </div>
@@ -296,7 +294,7 @@ export function TablaActivos({
           type="button"
           onClick={() => setCategoriaSeleccionada("todas")}
           className={cn(
-            "rounded-lg px-3 py-1 font-semibold transition-colors",
+            "rounded-control px-3 py-1 font-semibold transition-colors",
             categoriaSeleccionada === "todas"
               ? "bg-marca-600 text-white"
               : "bg-muted text-tinta-2 hover:text-tinta"
@@ -315,7 +313,7 @@ export function TablaActivos({
                 type="button"
                 onClick={() => setCategoriaSeleccionada(cat)}
                 className={cn(
-                  "flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition-colors",
+                  "flex items-center gap-1 rounded-control px-2.5 py-1 font-semibold transition-colors",
                   categoriaSeleccionada === cat
                     ? "bg-marca-600 text-white"
                     : "bg-muted text-tinta-2 hover:text-tinta"
@@ -323,7 +321,7 @@ export function TablaActivos({
               >
                 <Icono className="size-4" />
                 <span>{t(`categorias.${cat}`)}</span>
-                <span className="text-[10px] opacity-75">({cant})</span>
+                <span className="text-xs opacity-75">({cant})</span>
               </button>
             );
           }
@@ -331,7 +329,7 @@ export function TablaActivos({
       </div>
 
       {/* Vista de Escritorio: Tabla Normalizada */}
-      <div className="hidden rounded-2xl border border-linea bg-card shadow-xs md:block">
+      <div className="hidden rounded-card border border-linea bg-card shadow-xs md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-linea font-semibold text-tinta-2">
@@ -364,10 +362,10 @@ export function TablaActivos({
                             <img
                               src={activo.fotoUrl}
                               alt={activo.nombre}
-                              className="size-10 rounded-lg border border-linea object-cover"
+                              className="size-10 rounded-control border border-linea object-cover"
                             />
                           ) : (
-                            <div className="flex size-10 items-center justify-center rounded-lg bg-marca-50 text-marca-600">
+                            <div className="flex size-10 items-center justify-center rounded-control bg-marca-50 text-marca-600">
                               <IconoCat className="size-5" />
                             </div>
                           )}
@@ -377,13 +375,13 @@ export function TablaActivos({
                             </p>
                             <p className="line-clamp-1 font-semibold text-tinta">{activo.nombre}</p>
                             {activo.numeroSerie && (
-                              <p className="text-[10px] text-tinta-3">S/N: {activo.numeroSerie}</p>
+                              <p className="text-xs text-tinta-3">S/N: {activo.numeroSerie}</p>
                             )}
                           </div>
                         </div>
                       </td>
                       <td className="px-3 py-3">
-                        <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-tinta">
+                        <span className="inline-flex items-center gap-1 rounded-control bg-muted px-2 py-0.5 text-xs font-medium text-tinta">
                           <IconoCat className="size-4 text-tinta-2" />
                           <span>{t(`categorias.${activo.categoria}`)}</span>
                         </span>
@@ -430,7 +428,7 @@ export function TablaActivos({
       {/* Vista Móvil: Tarjetas Táctiles Nativas */}
       <div className="flex flex-col gap-3 md:hidden">
         {filtrados.length === 0 ? (
-          <div className="rounded-2xl border border-linea bg-card p-8 text-center text-xs text-tinta-3">
+          <div className="rounded-card border border-linea bg-card p-8 text-center text-xs text-tinta-3">
             {t("vacioMovil")}
           </div>
         ) : (
@@ -439,7 +437,7 @@ export function TablaActivos({
             return (
               <div
                 key={activo.id}
-                className="flex flex-col rounded-2xl border border-linea bg-card p-4"
+                className="flex flex-col rounded-card border border-linea bg-card p-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -448,17 +446,17 @@ export function TablaActivos({
                       <img
                         src={activo.fotoUrl}
                         alt={activo.nombre}
-                        className="size-12 rounded-xl border border-linea object-cover"
+                        className="size-12 rounded-control border border-linea object-cover"
                       />
                     ) : (
-                      <div className="flex size-12 items-center justify-center rounded-xl bg-marca-50 text-marca-600">
+                      <div className="flex size-12 items-center justify-center rounded-control bg-marca-50 text-marca-600">
                         <IconoCat className="size-6" />
                       </div>
                     )}
                     <div>
                       <p className="font-mono text-xs font-bold text-marca-600">{activo.codigo}</p>
                       <h4 className="line-clamp-1 text-sm font-bold text-tinta">{activo.nombre}</h4>
-                      <p className="text-[11px] text-tinta-2">{activo.ubicacion}</p>
+                      <p className="text-xs text-tinta-2">{activo.ubicacion}</p>
                     </div>
                   </div>
                   {renderEstadoBadge(activo.estado)}
@@ -466,13 +464,13 @@ export function TablaActivos({
 
                 <div className="mt-3 flex items-center justify-between border-t border-linea pt-2 text-xs">
                   <div>
-                    <span className="text-[10px] text-tinta-3">{t("movilCustodio")}</span>
+                    <span className="text-xs text-tinta-3">{t("movilCustodio")}</span>
                     <p className="font-medium text-tinta">
                       {activo.responsableNombre ?? t("sinAsignar")}
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] text-tinta-3">{t("movilValor")}</span>
+                    <span className="text-xs text-tinta-3">{t("movilValor")}</span>
                     <p className="font-mono font-bold text-tinta">
                       {formatoMoneda(activo.valorEstimado)}
                     </p>
@@ -481,11 +479,12 @@ export function TablaActivos({
 
                 <div className="mt-2 flex items-center justify-between gap-2">
                   {puedeEliminar ? (
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => void manejarEliminar(activo)}
                       disabled={eliminandoId === activo.id}
-                      className="inline-flex items-center gap-1 rounded-lg border border-linea px-2.5 py-1 text-xs font-medium text-tinta-2 transition-colors hover:bg-muted hover:text-tinta disabled:opacity-50"
                     >
                       {eliminandoId === activo.id ? (
                         <Loader2 className="size-4 animate-spin" />
@@ -493,7 +492,7 @@ export function TablaActivos({
                         <Trash2 className="size-4" />
                       )}
                       <span>{t("eliminarTitulo")}</span>
-                    </button>
+                    </Button>
                   ) : (
                     <span />
                   )}

@@ -105,14 +105,14 @@ export function PanelAdminTransporte({
                         </span>
                         <Badge
                           variant={turno.activo ? "marca" : "neutra"}
-                          className="text-[10px]"
+                          className="text-xs"
                         >
                           {turno.activo
                             ? tAdmin("shiftActive")
                             : tAdmin("shiftPaused")}
                         </Badge>
                         {turno.viaje_hoy_estado && (
-                          <Badge variant="outline" className="text-[10px]">
+                          <Badge variant="outline" className="text-xs">
                             {t(`status.${turno.viaje_hoy_estado}` as never)}
                           </Badge>
                         )}
@@ -191,7 +191,7 @@ export function PanelAdminTransporte({
                         </Dato>
                       </FilaDatos>
                     </div>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       {p.tipo === "recurrente"
                         ? tAdmin("typeRecurring")
                         : tAdmin("typeDaily")}
@@ -211,7 +211,7 @@ export function PanelAdminTransporte({
             <AlertTriangle className="size-4 text-marca-500" />
             {tAdmin("incidentsTitle")}
             {incidencias.length > 0 && (
-              <Badge className="ml-1 bg-tinta text-[10px] text-background">
+              <Badge className="ml-1 bg-tinta text-xs text-background">
                 {incidencias.length}
               </Badge>
             )}
@@ -228,7 +228,7 @@ export function PanelAdminTransporte({
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-xs">
                         {inc.tipo}
                       </Badge>
                       <span className="font-semibold text-tinta">

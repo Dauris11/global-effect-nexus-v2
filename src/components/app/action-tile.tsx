@@ -27,7 +27,7 @@ export function ActionTile({
   const color = clasesDeClave(title);
   const contenido = (
     <>
-      <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-2xl transition-transform duration-(--duracion-media) group-hover:scale-105", color.suave, color.texto)}>
+      <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-card transition-transform duration-(--duracion-media) group-hover:scale-105", color.suave, color.texto)}>
         <Icono aria-hidden className="size-5" />
       </span>
       <span className="min-w-0">

@@ -43,14 +43,14 @@ export function TarjetaSolicitud({
   const { insignia, icono: Icono } = visualDeSolicitud(solicitud.estado);
 
   return (
-    <li className="rounded-xl border border-linea/80 bg-card shadow-xs transition-all duration-200 hover:shadow-md dark:border-linea dark:bg-background">
+    <li className="rounded-card border border-linea/80 bg-card shadow-xs transition-all duration-200 hover:shadow-md dark:border-linea dark:bg-background">
       <button
         type="button"
         onClick={() => setAbierta((valor) => !valor)}
         aria-expanded={abierta}
         className="flex w-full items-start gap-3 p-4 text-left"
       >
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-marca-500/15 text-marca-600">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-marca-500/15 text-marca-600">
           <Icono className="size-5" />
         </span>
 
@@ -59,11 +59,11 @@ export function TarjetaSolicitud({
             <span className="text-muted-foreground text-xs font-semibold tabular-nums">
               #{solicitud.folio}
             </span>
-            <Badge variant="outline" className="text-[10px]">
+            <Badge variant="outline" className="text-xs">
               {t(`type.${solicitud.tipo}` as never)}
             </Badge>
             {solicitud.requiere_direccion && (
-              <Badge variant="outline" className="gap-1 text-[10px]">
+              <Badge variant="outline" className="gap-1 text-xs">
                 <ShieldCheck className="size-3" />
                 {t("needsDirection")}
               </Badge>
@@ -102,7 +102,7 @@ export function TarjetaSolicitud({
         </div>
 
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <Badge className={cn("text-[10px]", insignia)}>
+          <Badge className={cn("text-xs", insignia)}>
             {t(`status.${solicitud.estado}` as never)}
           </Badge>
           <ChevronDown

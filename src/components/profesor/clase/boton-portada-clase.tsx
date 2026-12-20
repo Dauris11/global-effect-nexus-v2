@@ -65,7 +65,7 @@ export function BotonPortadaClase({
           e.stopPropagation();
           inputRef.current?.click();
         }}
-        className="inline-flex items-center gap-1 rounded-full bg-tinta/80 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-tinta"
+        className="inline-flex items-center gap-1 rounded-full bg-tinta/80 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-tinta"
       >
         {pendiente ? (
           <Loader2 className="size-4 animate-spin" />
@@ -75,7 +75,7 @@ export function BotonPortadaClase({
         {pendiente ? etiquetaSubiendo : etiqueta}
       </button>
       {error && (
-        <span className="rounded bg-tinta/90 px-2 py-0.5 text-[10px] text-white" role="alert">
+        <span className="rounded-control bg-tinta/90 px-2 py-0.5 text-xs text-white" role="alert">
           {etiquetaError}
         </span>
       )}

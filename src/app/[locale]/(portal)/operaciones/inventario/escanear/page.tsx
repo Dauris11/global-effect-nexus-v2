@@ -32,7 +32,7 @@ export default async function PaginaEscanearInventario({
           <span>{t("volverInventario")}</span>
         </Link>
         <div className="mt-2 flex items-center gap-2">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-marca-50 text-marca-600">
+          <div className="flex size-8 items-center justify-center rounded-control bg-marca-50 text-marca-600">
             <QrCode className="size-5" />
           </div>
           <div>

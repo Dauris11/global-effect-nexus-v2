@@ -1003,7 +1003,7 @@
         "descripcion": "Utiliza la cámara trasera para auditar herramientas, computadoras o mobiliario",
         "activarCamara": "Activar Cámara",
         "iniciandoCamara": "Iniciando cámara...",
-        "girarCamara": "Girar Cámara",
+        "girarCamara": "Girar cámara",
         "detener": "Detener",
         "subirFoto": "Subir Foto de QR",
         "ubicacion": "Ubicación:",
@@ -2851,7 +2851,7 @@
       "mensaje": "Ahora das {materia}. Ya puedes abrir la clase, su lista y sus tareas."
     },
     "inscritosAdmin": {
-      "abrir": "Estudiantes",
+      "abrir": "Ver estudiantes",
       "titulo": "Estudiantes de {materia}",
       "estudiante": "Becado",
       "elegir": "Elige un becado",
@@ -3522,7 +3522,8 @@
     "errGeneric": "No se pudo guardar.",
     "openHome": "Ver la portada",
     "manage": "Editar los anuncios",
-    "noButton": "Sin botón"
+    "noButton": "Sin botón",
+    "newButton": "Crear anuncio"
   },
   "profile": {
     "title": "Mi perfil",
@@ -8617,8 +8618,8 @@
     "console": {
       "statusActive": "IA Activa",
       "statusInactive": "Sin clave IA",
-      "btnParameters": "Parámetros y Reglas",
-      "btnBudget": "Ajustar Presupuesto",
+      "btnParameters": "Editar parámetros y reglas",
+      "btnBudget": "Ajustar presupuesto",
       "groupBy": "Agrupar por:",
       "groups": {
         "dia": "Día",
@@ -10400,6 +10401,11 @@
     "liveRoom": {
       "startCall": "Iniciar llamada",
       "endCall": "Finalizar llamada"
+    },
+    "asistencia": {
+      "asistio": "Asistió",
+      "ausente": "Ausente",
+      "justificada": "Justificada"
     }
   },
   "verComo": {
@@ -10595,7 +10601,7 @@
     "departure": "Salida",
     "approaching": "Próxima parada",
     "startTrip": "INICIAR VIAJE",
-    "finishTrip": "FINALIZAR VIAJE",
+    "finishTrip": "Finalizar viaje",
     "reportBreakdownButton": "Reportar avería / problema",
     "requestMaintenanceOrPurchase": "Reportar gasto / compra de repuesto",
     "viewMeetings": "Mis reuniones",
@@ -11297,8 +11303,8 @@
       "failed": "{count, plural, one {Tiene # materia reprobada sin volver a cursar.} other {Tiene # materias reprobadas sin volver a cursar.}}"
     },
     "urgency": "{count, plural, one {1 motivo} other {# motivos}}",
-    "whatsapp": "WhatsApp",
-    "email": "Correo",
+    "whatsapp": "Escribir por WhatsApp",
+    "email": "Enviar correo",
     "noContact": "Sin teléfono ni correo",
     "noCatalog": "Sin universidad asignada",
     "openRecord": "Ver su récord"
@@ -11762,7 +11768,7 @@
       "examInstructions": "Instrucciones del examen",
       "examCloses": "Cierra el",
       "examNext": "Después de crearlo armarás las preguntas, el horario, los intentos y la revisión.",
-      "examQuestions": "Preguntas",
+      "examQuestions": "Editar preguntas",
       "attachment": "Archivo de la tarea (opcional)",
       "attachmentHint": "PDF, imagen, Word o ZIP, hasta 10 MB. El estudiante lo abre desde la tarea.",
       "edit": "Editar",

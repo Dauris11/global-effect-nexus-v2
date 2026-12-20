@@ -702,7 +702,7 @@ export function WidgetFlotanteIA({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <h2 className="text-tinta text-sm font-semibold">{t("titulo")}</h2>
-                  <span className="border-linea bg-muted/70 text-tinta-2 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium">
+                  <span className="border-linea bg-muted/70 text-tinta-2 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium">
                     {etiquetaRol}
                   </span>
                 </div>
@@ -830,7 +830,7 @@ export function WidgetFlotanteIA({
                               className="min-w-0 flex-1 text-left outline-none"
                             >
                               <p className="text-tinta truncate text-sm font-medium">{c.titulo}</p>
-                              <p className="texto-meta truncate text-[11px]">
+                              <p className="texto-meta truncate">
                                 {t("historialDetalle", {
                                   mensajes: c.totalMensajes,
                                   tokens: new Intl.NumberFormat().format(c.tokensUsados),

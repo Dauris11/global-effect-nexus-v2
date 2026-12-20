@@ -76,7 +76,7 @@ export default async function PaginaChatIA({
       <Card className="mx-auto max-w-xl">
         <CardContent className="pt-5">
           <div className="flex items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-marca-500/10 text-marca-700">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-marca-500/10 text-marca-700">
               <ShieldAlert className="size-5" />
             </span>
             <div>

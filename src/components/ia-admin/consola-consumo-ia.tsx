@@ -344,7 +344,7 @@ export function ConsolaConsumoIA({
         <Card className="border-linea bg-card">
           <CardContent className="space-y-3 pt-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold text-tinta-3">
+              <p className="text-xs font-semibold text-tinta-3">
                 {tc("kpis.monthlyBudget")}
               </p>
               <DollarSign className="size-4 text-marca-700" aria-hidden />
@@ -367,7 +367,7 @@ export function ConsolaConsumoIA({
         <Card className="border-linea bg-card">
           <CardContent className="space-y-2 pt-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold text-tinta-3">
+              <p className="text-xs font-semibold text-tinta-3">
                 {tc("kpis.periodRequests")}
               </p>
               <Activity className="size-4 text-marca-700" aria-hidden />
@@ -386,7 +386,7 @@ export function ConsolaConsumoIA({
         <Card className="border-linea bg-card">
           <CardContent className="space-y-2 pt-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold text-tinta-3">
+              <p className="text-xs font-semibold text-tinta-3">
                 {tc("kpis.periodTokens")}
               </p>
               <Cpu className="size-4 text-marca-700" aria-hidden />
@@ -413,7 +413,7 @@ export function ConsolaConsumoIA({
         <Card className="border-linea bg-card">
           <CardContent className="space-y-2 pt-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold text-tinta-3">
+              <p className="text-xs font-semibold text-tinta-3">
                 {tc("kpis.periodCost")}
               </p>
               <Coins className="size-4 text-marca-700" aria-hidden />
@@ -563,7 +563,7 @@ export function ConsolaConsumoIA({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[780px] text-sm">
                 <thead>
-                  <tr className="border-b border-linea text-left text-[11px] font-semibold text-tinta-3">
+                  <tr className="border-b border-linea text-left text-xs font-semibold text-tinta-3">
                     <th className="py-2.5 pr-3">{tc("col.date")}</th>
                     <th className="py-2.5 pr-3">{tc("col.operation")}</th>
                     <th className="py-2.5 pr-3">{tc("col.user")}</th>

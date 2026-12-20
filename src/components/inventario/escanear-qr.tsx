@@ -191,14 +191,14 @@ export function EscanearQrActivo() {
   return (
     <div className="flex flex-col gap-6">
       {/* Visor de la cámara / Escáner */}
-      <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-2xl border-2 border-linea bg-muted shadow-lg">
+      <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-card border-2 border-linea bg-muted shadow-lg">
         {/* Contenedor del video HTML5 */}
         <div id="lector-qr-camara" className="aspect-square w-full" />
 
         {/* Guía visual sobrepuesta cuando está activo */}
         {iniciado && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="size-64 rounded-2xl border-2 border-dashed border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.5)]">
+            <div className="size-64 rounded-card border-2 border-dashed border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.5)]">
               <div className="flex h-full items-center justify-center">
                 <span className="rounded bg-muted/60 px-2 py-1 text-xs font-semibold text-white">
                   {t("apuntaQr")}
@@ -211,7 +211,7 @@ export function EscanearQrActivo() {
         {/* Estado previo a iniciar */}
         {!iniciado && !activoEncontrado && !cargandoCamara && (
           <div className="flex aspect-square w-full flex-col items-center justify-center gap-4 bg-muted/30 p-6 text-center">
-            <div className="flex size-16 items-center justify-center rounded-2xl bg-marca-50 text-marca-600">
+            <div className="flex size-16 items-center justify-center rounded-card bg-marca-50 text-marca-600">
               <Camera className="size-8" />
             </div>
             <div>
@@ -280,7 +280,7 @@ export function EscanearQrActivo() {
 
       {/* Mensaje de error si ocurre */}
       {errorCamara && (
-        <div className="mx-auto flex w-full max-w-md items-center gap-2 rounded-xl border border-linea-fuerte bg-muted p-4 text-xs font-medium text-tinta">
+        <div className="mx-auto flex w-full max-w-md items-center gap-2 rounded-control border border-linea-fuerte bg-muted p-4 text-xs font-medium text-tinta">
           <AlertCircle className="size-4 shrink-0 text-tinta" />
           <span>{errorCamara}</span>
         </div>
@@ -288,10 +288,10 @@ export function EscanearQrActivo() {
 
       {/* Activo Encontrado */}
       {activoEncontrado && (
-        <div className="mx-auto w-full max-w-md animate-in fade-in slide-in-from-bottom-4 rounded-2xl border-2 border-marca-500 bg-card p-5 shadow-md">
+        <div className="mx-auto w-full max-w-md animate-in fade-in slide-in-from-bottom-4 rounded-card border-2 border-marca-500 bg-card p-5 shadow-md">
           <div className="flex items-start justify-between gap-3 border-b border-linea pb-3">
             <div>
-              <span className="inline-flex items-center rounded-md bg-marca-50 px-2 py-0.5 text-xs font-bold text-marca-700">
+              <span className="inline-flex items-center rounded-control bg-marca-50 px-2 py-0.5 text-xs font-bold text-marca-700">
                 {tInv(`categorias.${activoEncontrado.categoria}`)}
               </span>
               <h3 className="mt-1 font-mono text-lg font-extrabold text-tinta">
@@ -304,7 +304,7 @@ export function EscanearQrActivo() {
               <img
                 src={activoEncontrado.fotoUrl}
                 alt={activoEncontrado.nombre}
-                className="size-16 rounded-xl border border-linea object-cover"
+                className="size-16 rounded-control border border-linea object-cover"
               />
             )}
           </div>
@@ -348,20 +348,19 @@ export function EscanearQrActivo() {
                 <span>{t("registrarAuditoria")}</span>
               </Button>
             ) : (
-              <div className="flex items-center justify-center gap-2 rounded-xl border border-transparent bg-status-success/10 p-3 text-xs font-bold text-status-success-fg">
+              <div className="flex items-center justify-center gap-2 rounded-control border border-transparent bg-status-success/10 p-3 text-xs font-bold text-status-success-fg">
                 <CheckCircle2 className="size-4" />
                 <span>{t("auditoriaExito")}</span>
               </div>
             )}
 
             <div className="flex items-center gap-2">
-              <Link
-                href={`/operaciones/inventario/${activoEncontrado.id}`}
-                className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-linea py-2 text-xs font-semibold text-tinta transition-colors hover:bg-muted"
-              >
-                <span>{t("verFichaCompleta")}</span>
-                <ChevronRight className="size-4" />
-              </Link>
+              <Button asChild variant="outline" className="flex-1">
+                <Link href={`/operaciones/inventario/${activoEncontrado.id}`}>
+                  <span>{t("verFichaCompleta")}</span>
+                  <ChevronRight className="size-4" />
+                </Link>
+              </Button>
               <Button
                 variant="outline"
                 onClick={reiniciarEscaneo}
@@ -376,7 +375,7 @@ export function EscanearQrActivo() {
       )}
 
       {/* Entrada manual de código como respaldo */}
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-linea bg-card p-4">
+      <div className="mx-auto w-full max-w-md rounded-card border border-linea bg-card p-4">
         <p className="text-xs font-semibold text-tinta-2">{t("entradaManual")}</p>
         <form
           onSubmit={(e) => {

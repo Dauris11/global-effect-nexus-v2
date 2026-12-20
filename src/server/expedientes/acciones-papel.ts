@@ -7,7 +7,7 @@ import { usuarioTienePermiso } from "@/lib/rbac";
 import { leerExpedienteEnPapel } from "@/server/ia/ocr-expediente";
 
 /**
- * Lectura de un expediente en papel para meterlo al portal. Como `leerFichaEscaneada`,
+ * Lectura de un expediente en papel para meterlo al portal. Como la vieja lectura de ficha escaneada,
  * **no guarda nada**: devuelve lo leído para que una persona lo revise en el formulario y
  * guarde con `crearExpediente` o `actualizarExpediente`, que validan como siempre.
  */

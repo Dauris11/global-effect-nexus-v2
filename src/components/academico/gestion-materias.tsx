@@ -211,7 +211,7 @@ export function GestionMaterias({
             <CardTitle>
               <Library className="size-4" />
               {t("subjects.title")}
-              <Badge className="ml-1 bg-marca-500/15 text-[10px] text-marca-600">
+              <Badge className="ml-1 bg-marca-500/15 text-marca-600">
                 {visibles.length}
               </Badge>
             </CardTitle>
@@ -312,7 +312,7 @@ export function GestionMaterias({
                           <span>{grupo.nombre}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Badge className="bg-marca-500/15 text-[10px] text-marca-600 tabular-nums">
+                          <Badge className="bg-marca-500/15 text-marca-600 tabular-nums">
                             {t("subjects.assignedCount", {
                               con: conDoc,
                               total: grupo.items.length,
@@ -382,7 +382,7 @@ function FilaMateria({
     <div className="flex flex-wrap items-start gap-3">
       <span
         className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-110",
+          "flex size-9 shrink-0 items-center justify-center rounded-control transition-transform duration-150 group-hover:scale-110",
           activa ? CUADRO.marca : CUADRO.neutro,
         )}
       >
@@ -394,7 +394,7 @@ function FilaMateria({
           <p className="truncate text-sm font-medium">{materia.nombre}</p>
 
           {materia.codigo && (
-            <span className="text-muted-foreground bg-muted/60 rounded px-1.5 py-0.5 font-mono text-[10px]">
+            <span className="text-muted-foreground bg-muted/60 rounded px-1.5 py-0.5 font-mono text-xs">
               {materia.codigo}
             </span>
           )}
@@ -420,12 +420,12 @@ function FilaMateria({
         </p>
 
         {materia.horario && (
-          <p className="text-muted-foreground truncate text-[11px]">
+          <p className="text-muted-foreground truncate text-xs">
             {materia.horario}
           </p>
         )}
 
-        <p className="text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px]">
+        <p className="text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
           <span className="inline-flex items-center gap-1">
             <Layers className="size-4" />
             {t("subject.credits")}: <b>{materia.creditos}</b>
@@ -459,7 +459,7 @@ function FilaMateria({
             </select>
             {guardando && <Loader2 className="size-4 animate-spin text-marca-500" />}
             {errorAsig && (
-              <span className="text-[11px] font-medium text-tinta">
+              <span className="text-xs font-medium text-tinta">
                 {t("subjects.assignError")}
               </span>
             )}
@@ -468,7 +468,7 @@ function FilaMateria({
 
         <Badge
           className={cn(
-            "shrink-0 text-[10px]",
+            "shrink-0",
             activa
               ? "bg-marca-500/15 text-marca-600"
               : "bg-muted text-tinta-2",

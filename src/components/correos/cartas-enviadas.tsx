@@ -92,7 +92,7 @@ export async function CartasEnviadas({
                     {carta.estudiante ?? t("unknownStudent")}
                     {carta.matricula ? ` (${carta.matricula})` : ""}
                   </p>
-                  <p className="font-mono text-[11px] text-tinta-2 break-all">{carta.remitente}</p>
+                  <p className="font-mono text-xs text-tinta-2 break-all">{carta.remitente}</p>
                 </div>
 
                 <div className="rounded-control border border-linea bg-muted/30 p-2.5">
@@ -106,13 +106,13 @@ export async function CartasEnviadas({
                     <Send className="size-4 shrink-0 text-tinta-2" aria-hidden />
                     <span>{carta.patrocinador ?? t("state.sin_patrocinador")}</span>
                     {carta.patrocinador_idioma && (
-                      <span className="font-mono text-[11px] text-tinta-2">
+                      <span className="font-mono text-xs text-tinta-2">
                         · {carta.patrocinador_idioma.toUpperCase()}
                       </span>
                     )}
                   </p>
                   {carta.patrocinador_correo && (
-                    <p className="font-mono text-[11px] text-tinta-2 break-all">
+                    <p className="font-mono text-xs text-tinta-2 break-all">
                       {carta.patrocinador_correo}
                     </p>
                   )}

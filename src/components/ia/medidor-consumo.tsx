@@ -36,7 +36,7 @@ export function MedidorConsumo({
 
   return (
     <div className={cn("border-linea bg-muted/30 border-b px-4 py-2", className)}>
-      <div className="text-tinta-3 flex items-center justify-between gap-2 text-[11px]">
+      <div className="text-tinta-3 flex items-center justify-between gap-2 text-xs">
         <span className="truncate">{t("consumo.titulo")}</span>
         <span
           className={cn(
@@ -62,9 +62,9 @@ export function MedidorConsumo({
       />
 
       {agotada ? (
-        <p className="text-tinta mt-1 text-[11px] font-medium">{t("consumo.agotada")}</p>
+        <p className="text-tinta mt-1 text-xs font-medium">{t("consumo.agotada")}</p>
       ) : (
-        consumo.aviso && <p className="text-tinta mt-1 text-[11px]">{t("consumo.aviso")}</p>
+        consumo.aviso && <p className="text-tinta mt-1 text-xs">{t("consumo.aviso")}</p>
       )}
     </div>
   );

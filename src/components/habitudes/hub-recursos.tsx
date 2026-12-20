@@ -726,15 +726,15 @@ function PortadaRecurso({
   return (
     <div className="flex aspect-[16/10] w-full flex-col justify-between bg-marca-50 p-4">
       <div className="flex items-center justify-between">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-background text-marca-700">
+        <span className="flex size-9 items-center justify-center rounded-control bg-background text-marca-700">
           <Icono className="size-5" aria-hidden />
         </span>
-        <span className="rounded-full bg-background px-2.5 py-0.5 font-mono text-[10px] font-semibold text-marca-700 uppercase">
+        <span className="rounded-full bg-background px-2.5 py-0.5 font-mono text-xs font-semibold text-marca-700 uppercase">
           .{rec.formato}
         </span>
       </div>
       <div className="space-y-1">
-        <p className="text-[11px] font-semibold text-marca-700">
+        <p className="text-xs font-semibold text-marca-700">
           {etiquetaCategoria}
         </p>
         <p className="line-clamp-3 text-xs leading-relaxed text-tinta-2">{resumen}</p>

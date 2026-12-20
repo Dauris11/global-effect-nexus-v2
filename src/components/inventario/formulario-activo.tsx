@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import {
   AccionesFormulario,
   FormularioGuiado,
@@ -128,14 +129,14 @@ export function FormularioActivo({
     <>
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-linea-fuerte bg-muted p-3 text-xs font-semibold text-tinta">
+        <div className="flex items-center gap-2 rounded-control border border-linea-fuerte bg-muted p-3 text-xs font-semibold text-tinta">
           <AlertCircle className="size-4 shrink-0 text-tinta" />
           <span>{error}</span>
         </div>
       )}
 
       <FormularioGuiado>
-        <div className="rounded-2xl border border-linea bg-card p-5 shadow-xs">
+        <div className="rounded-card border border-linea bg-card p-5 shadow-xs">
           <h2 className="text-sm font-bold text-tinta">{t("tituloSeccion")}</h2>
 
           <div className="mt-4 space-y-6">
@@ -152,7 +153,7 @@ export function FormularioActivo({
                     value={nombre}
                     onChange={(e) => setNombre(e.target.value)}
                     placeholder={t("nombrePlaceholder")}
-                    className="mt-1 w-full rounded-xl border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
+                    className="campo mt-1 w-full"
                   />
                 </div>
 
@@ -203,7 +204,7 @@ export function FormularioActivo({
                     value={ubicacion}
                     onChange={(e) => setUbicacion(e.target.value)}
                     placeholder={t("ubicacionPlaceholder")}
-                    className="mt-1 w-full rounded-xl border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
+                    className="campo mt-1 w-full"
                   />
                 </div>
               </div>
@@ -238,7 +239,7 @@ export function FormularioActivo({
                     value={valorEstimado}
                     onChange={(e) => setValorEstimado(e.target.value)}
                     placeholder={t("valorPlaceholder")}
-                    className="mt-1 w-full rounded-xl border border-linea bg-background px-3 py-2 text-xs font-mono outline-none focus:border-marca-500"
+                    className="campo mt-1 w-full font-mono"
                   />
                 </div>
 
@@ -285,11 +286,11 @@ export function FormularioActivo({
                 {/* Notas */}
                 <div className="sm:col-span-2">
                   <label className="text-xs font-semibold text-tinta">{t("notasLabel")}</label>
-                  <textarea
+                  <Textarea
                     rows={3}
                     value={notas}
                     onChange={(e) => setNotas(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-linea bg-background px-3 py-2 text-xs outline-none focus:border-marca-500"
+                    className="mt-1"
                   />
                 </div>
               </div>

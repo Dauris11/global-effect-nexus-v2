@@ -176,12 +176,12 @@ export function FormularioPerfil({
       <input type="hidden" name="foto_data_url" value={fotoDataUrl ?? ""} />
 
       {/* Selector e inspección de Avatar */}
-      <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-linea/80 bg-muted/80 p-4 transition-all">
+      <div className="flex flex-wrap items-center gap-5 rounded-card border border-linea/80 bg-muted/80 p-4 transition-all">
         <label
           htmlFor="perfil-foto"
           className="group relative cursor-pointer focus-within:outline-none"
         >
-          <div className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-marca-50 text-3xl font-semibold text-marca-700 shadow-card ring-4 ring-marca-500/20 transition-all group-hover:ring-marca-500/40">
+          <div className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-card bg-marca-50 text-3xl font-semibold text-marca-700 shadow-card ring-4 ring-marca-500/20 transition-all group-hover:ring-marca-500/40">
             {previa ?? fotoActual ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -210,7 +210,7 @@ export function FormularioPerfil({
               {t("photo")}
             </Label>
             {previa && (
-              <span className="rounded-full bg-marca-500/15 px-2 py-0.5 text-[10px] font-medium text-marca-600">
+              <span className="rounded-full bg-marca-500/15 px-2 py-0.5 text-xs font-medium text-marca-600">
                 {t("preview")}
               </span>
             )}
@@ -284,7 +284,7 @@ export function FormularioPerfil({
             <FileText className="size-4 text-marca-500" />
             {t("fieldBio")}
           </Label>
-          <span className="font-mono text-[11px] text-tinta-3">
+          <span className="font-mono text-xs text-tinta-3">
             {texto.length} / {MAXIMO_DESCRIPCION}
           </span>
         </div>
@@ -308,7 +308,7 @@ export function FormularioPerfil({
       {estado.estado !== "inicial" && (
         <div
           role="alert"
-          className={`flex items-center gap-2.5 rounded-xl p-3.5 text-xs font-medium transition-all ${
+          className={`flex items-center gap-2.5 rounded-control p-3.5 text-xs font-medium transition-all ${
             estado.estado === "ok"
               ? "border border-marca-500/30 bg-marca-500/15 text-marca-600"
               : "border border-linea bg-tinta text-background"

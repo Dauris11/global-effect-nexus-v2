@@ -197,7 +197,7 @@ export function FormularioRendicionGasto({
   // crearla, en vez de dejar un formulario que el servidor rechazaría.
   if (solicitudes.length === 0) {
     return (
-      <Card className="rounded-2xl border-linea-fuerte bg-card shadow-xs">
+      <Card className="border-linea-fuerte bg-card shadow-xs">
         <CardContent className="flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2 text-sm text-tinta">
             <Info className="mt-0.5 size-4 shrink-0 text-marca-700" />
@@ -222,7 +222,7 @@ export function FormularioRendicionGasto({
   const estudianteElegido = becados?.find((b) => b.id === estudianteId) ?? null;
 
   return (
-    <Card className="rounded-2xl border-linea-fuerte bg-card shadow-xs">
+    <Card className="border-linea-fuerte bg-card shadow-xs">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg font-bold text-tinta">
           <Receipt className="size-5 text-marca-500" />
@@ -233,7 +233,7 @@ export function FormularioRendicionGasto({
         {mensaje && (
           <div
             className={cn(
-              "mb-4 flex items-center gap-2 rounded-xl p-3 text-sm",
+              "mb-4 flex items-center gap-2 rounded-control p-3 text-sm",
               mensaje.tipo === "ok"
                 ? "bg-status-success/10 text-status-success-fg"
                 : "border border-linea-fuerte bg-muted text-tinta",
@@ -274,7 +274,7 @@ export function FormularioRendicionGasto({
               proveedor que vienen justo después: subirla primero ahorra teclear. */}
           <PasoFormulario titulo={t("pasos.comprobante")}>
           {/* Zona de Carga con Cámara u OCR */}
-          <div className="rounded-xl border-2 border-dashed border-marca-500/30 bg-marca-50 p-4 text-center">
+          <div className="rounded-control border-2 border-dashed border-marca-500/30 bg-marca-50 p-4 text-center">
             <input
               type="file"
               id="archivo-factura"

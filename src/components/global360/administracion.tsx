@@ -94,7 +94,7 @@ export function Administracion360({
               <Paginado como="item">{ventanas.map((ventana) => (
                 <li
                   key={ventana.id}
-                  className="bg-muted/40 flex flex-wrap items-center gap-3 rounded-lg p-3"
+                  className="bg-muted/40 flex flex-wrap items-center gap-3 rounded-control p-3"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">

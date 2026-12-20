@@ -1003,7 +1003,7 @@
         "descripcion": "Use the rear camera to audit tools, computers or furniture",
         "activarCamara": "Start Camera",
         "iniciandoCamara": "Starting camera...",
-        "girarCamara": "Flip Camera",
+        "girarCamara": "Flip camera",
         "detener": "Stop",
         "subirFoto": "Upload QR Photo",
         "ubicacion": "Location:",
@@ -2851,7 +2851,7 @@
       "mensaje": "You now teach {materia}. You can open the class, its roster and its assignments."
     },
     "inscritosAdmin": {
-      "abrir": "Students",
+      "abrir": "View students",
       "titulo": "Students in {materia}",
       "estudiante": "Scholar",
       "elegir": "Choose a scholar",
@@ -3522,7 +3522,8 @@
     "errGeneric": "Could not save.",
     "openHome": "Open the home page",
     "manage": "Edit the announcements",
-    "noButton": "No button"
+    "noButton": "No button",
+    "newButton": "Create announcement"
   },
   "profile": {
     "title": "My profile",
@@ -8617,8 +8618,8 @@
     "console": {
       "statusActive": "AI Active",
       "statusInactive": "No API Key",
-      "btnParameters": "Parameters & Rules",
-      "btnBudget": "Adjust Budget",
+      "btnParameters": "Edit parameters and rules",
+      "btnBudget": "Adjust budget",
       "groupBy": "Group by:",
       "groups": {
         "dia": "Day",
@@ -10400,6 +10401,11 @@
     "liveRoom": {
       "startCall": "Start call",
       "endCall": "End call"
+    },
+    "asistencia": {
+      "asistio": "Attended",
+      "ausente": "Absent",
+      "justificada": "Excused"
     }
   },
   "verComo": {
@@ -10595,7 +10601,7 @@
     "departure": "Departure",
     "approaching": "Approaching",
     "startTrip": "START TRIP",
-    "finishTrip": "FINISH TRIP",
+    "finishTrip": "Finish trip",
     "reportBreakdownButton": "Report breakdown / issue",
     "requestMaintenanceOrPurchase": "Report expense / vehicle part purchase",
     "viewMeetings": "My meetings",
@@ -11297,8 +11303,8 @@
       "failed": "{count, plural, one {They have # failed subject not retaken.} other {They have # failed subjects not retaken.}}"
     },
     "urgency": "{count, plural, one {1 reason} other {# reasons}}",
-    "whatsapp": "WhatsApp",
-    "email": "Email",
+    "whatsapp": "Message on WhatsApp",
+    "email": "Send email",
     "noContact": "No phone or email",
     "noCatalog": "No university assigned",
     "openRecord": "See their record"
@@ -11762,7 +11768,7 @@
       "examInstructions": "Exam instructions",
       "examCloses": "Closes on",
       "examNext": "After creating it you'll build the questions, schedule, attempts and review.",
-      "examQuestions": "Questions",
+      "examQuestions": "Edit questions",
       "attachment": "Task file (optional)",
       "attachmentHint": "PDF, image, Word or ZIP, up to 10 MB. Students open it from the task.",
       "edit": "Edit",

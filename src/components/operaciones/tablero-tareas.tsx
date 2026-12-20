@@ -221,7 +221,7 @@ function Tarjeta({
 
         <span
           className={cn(
-            "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
+            "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold",
             prioridad.suave,
             prioridad.texto,
           )}

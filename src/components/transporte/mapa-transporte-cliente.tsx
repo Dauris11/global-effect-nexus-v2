@@ -385,7 +385,7 @@ export function MapaTransporteCliente({
       marker.bindPopup(`
         <div class="space-y-1.5 font-sans text-xs">
           <div class="flex items-center gap-1.5">
-            <span class="inline-flex items-center rounded-full bg-marca-50 px-2 py-0.5 text-[10px] font-bold text-marca-700">
+            <span class="inline-flex items-center rounded-full bg-marca-50 px-2 py-0.5 text-xs font-bold text-marca-700">
               ${escapar(info.sigla)} · ${escapar(tipoParadaTexto)}
             </span>
           </div>
@@ -649,17 +649,17 @@ export function MapaTransporteCliente({
                   guagua en la base, y la página decía «En camino» de un viaje que no había salido. */}
               {tieneGpsChoferEnVivo ? (
                 <>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-semaforo-verde/30 bg-semaforo-verde/10 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-semaforo-verde">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-semaforo-verde/30 bg-semaforo-verde/10 px-2.5 py-0.5 text-xs font-bold tracking-wide text-semaforo-verde">
                     <span className="size-2 animate-pulse rounded-full bg-semaforo-verde" />
                     {t("timob.liveBadge")}
                   </span>
-                  <Badge variant="marca" className="gap-1 text-[11px]">
+                  <Badge variant="marca" className="gap-1 text-xs">
                     <Radio className="size-3" />
                     {t("timob.gpsLiveTag")}
                   </Badge>
                 </>
               ) : (
-                <Badge variant="secondary" className="gap-1 text-[11px]">
+                <Badge variant="secondary" className="gap-1 text-xs">
                   <Clock className="size-3" />
                   {t("timob.noLiveTrip")}
                 </Badge>
@@ -858,11 +858,7 @@ export function MapaTransporteCliente({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={alternarTamanoMapa}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-control border border-linea bg-card px-2.5 py-1 font-semibold text-marca-700 transition-colors hover:border-marca-500 hover:bg-marca-50"
-          >
+          <Button type="button" variant="secondary" size="sm" onClick={alternarTamanoMapa} className="gap-1.5">
             {ampliado ? (
               <>
                 <Minimize2 className="size-4" />
@@ -874,7 +870,7 @@ export function MapaTransporteCliente({
                 {t("timob.expandMap")}
               </>
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -930,14 +926,14 @@ export function MapaTransporteCliente({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-marca-50 px-2 py-0.5 text-[10px] font-bold text-marca-700">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-marca-50 px-2 py-0.5 text-xs font-bold text-marca-700">
                       <Icono className="size-4" />
                       {info.sigla}
                     </span>
 
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold",
+                        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold",
                         eta?.enParada
                           ? "bg-semaforo-verde/15 text-semaforo-verde"
                           : "bg-marca-500/15 text-marca-700",
@@ -959,7 +955,7 @@ export function MapaTransporteCliente({
                     </p>
                   )}
 
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-tinta-3">
+                  <div className="mt-2 flex items-center justify-between text-meta text-tinta-3">
                     <span>
                       {tieneGpsChoferEnVivo &&
                         t("timob.distanceAway", {

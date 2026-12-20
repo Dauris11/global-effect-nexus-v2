@@ -291,7 +291,7 @@ export function GestionMateriales({
                                 )}
 
                                 {fila.archivo_nombre && (
-                                  <span className="truncate font-mono text-[11px]">
+                                  <span className="truncate font-mono text-xs">
                                     {fila.archivo_nombre}
                                   </span>
                                 )}

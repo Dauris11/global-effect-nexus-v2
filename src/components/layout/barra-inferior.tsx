@@ -90,7 +90,7 @@ export function BarraInferior({
       pestana.tipo === "enlace" ? insigniaDePestana(pestana.href) === "vencidos" : !visibles.includes("vencidos") && (insignias?.vencidos ?? 0) > 0;
     const esActiva = pestana.tipo === "mas" ? menuAbierto : pestana === activa;
     const clases = cn(
-      "group flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transicion-control outline-none focus-visible:bg-muted active:scale-95",
+      "group flex h-full flex-col items-center justify-center gap-1 text-xs font-medium transicion-control outline-none focus-visible:bg-muted active:scale-95",
       esActiva ? "text-marca-700 font-bold" : "text-tinta-2",
     );
     const contenido = (

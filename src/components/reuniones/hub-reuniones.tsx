@@ -44,7 +44,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
-import { ALERTA_RIESGO, AZUL, AZUL_OSCURO, AZUL_SUAVE } from "@/lib/paleta";
+import { ALERTA_RIESGO, AZUL, AZUL_OSCURO, AZUL_SUAVE, PILDORA_FILTRO } from "@/lib/paleta";
 import { cn } from "@/lib/utils";
 import type {
   CandidatoParticipante,
@@ -209,7 +209,7 @@ export function HubReuniones({
     <div className="space-y-6">
       {/* Banner de mensajes de éxito o error */}
       {mensajeExito && (
-        <div className="flex items-center justify-between rounded-xl border border-marca-600/30 bg-marca-50/50 p-4 text-sm text-marca-900 animate-in fade-in">
+        <div className="flex items-center justify-between rounded-control border border-marca-600/30 bg-marca-50/50 p-4 text-sm text-marca-900 animate-in fade-in">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="size-5 text-marca-600" />
             <span className="font-medium">{mensajeExito}</span>
@@ -225,7 +225,7 @@ export function HubReuniones({
       )}
 
       {mensajeError && (
-        <div className="flex items-center justify-between rounded-xl border border-linea bg-muted p-4 text-sm text-tinta animate-in fade-in">
+        <div className="flex items-center justify-between rounded-control border border-linea bg-muted p-4 text-sm text-tinta animate-in fade-in">
           <div className="flex items-center gap-2">
             <AlertCircle className="size-5 text-tinta" />
             <span className="font-medium">{mensajeError}</span>
@@ -460,7 +460,7 @@ export function HubReuniones({
 
                   {/* Minuta si existe */}
                   {tieneMinuta && (
-                    <div className="rounded-lg border border-linea bg-muted/40 p-3 space-y-1 text-xs">
+                    <div className="rounded-control border border-linea bg-muted/40 p-3 space-y-1 text-xs">
                       <div className="flex items-center gap-1 font-semibold text-tinta">
                         <FileText className="size-4 text-marca-600" />
                         <span>{t("minuta.title")}:</span>
@@ -629,7 +629,7 @@ export function HubReuniones({
                         return (
                           <div
                             key={p.id}
-                            className="flex items-center justify-between p-2 rounded-md bg-muted/40 border border-linea text-xs"
+                            className="flex items-center justify-between p-2 rounded-control bg-muted/40 border border-linea text-xs"
                           >
                             <span className="font-medium text-tinta truncate max-w-[200px]">
                               {p.nombre}
@@ -646,14 +646,13 @@ export function HubReuniones({
                                         [p.id]: opcion,
                                       }))
                                     }
+                                    aria-pressed={estado === opcion}
                                     className={cn(
-                                      "px-2 py-0.5 rounded text-[11px] capitalize border transition-all",
-                                      estado === opcion
-                                        ? "bg-marca-600 text-white border-marca-600 font-semibold"
-                                        : "border-linea text-tinta-2 hover:bg-muted"
+                                      PILDORA_FILTRO.base,
+                                      estado === opcion ? PILDORA_FILTRO.activa : PILDORA_FILTRO.inactiva,
                                     )}
                                   >
-                                    {opcion}
+                                    {t(`asistencia.${opcion}`)}
                                   </button>
                                 )
                               )}
