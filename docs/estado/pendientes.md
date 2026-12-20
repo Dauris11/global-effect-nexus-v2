@@ -54,8 +54,6 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   30 px (44 en táctil), píldora y lo activo en marca. `PILDORA_FILTRO.activa` pasa de tinta a marca, así que los
   chips de los chats de IA también. Fuera el icono arriba de cada chip (estilo Airbnb); queda solo donde distingue
   (rol, origen, familia). Sin ver en navegador. Borrado `FiltrosExpedientes` (sin uso y con botón «Aplicar»).
-- [ ] `torre-equipo`, `torre-tareas` y `torre-proyectos` (`src/components/operaciones/`) no los importa nadie
-  (la Torre de control ya no existe, regla 15): decidir si se borran. Siguen con `FilaChips`.
 - [x] **Fallo de `SidePanelForm` (19 dic 2026):** «Más detalles» plegado se DESMONTABA, así que sus campos no
   viajaban en el FormData y editar sin desplegar vaciaba en la base lo que no se veía (en Proyectos, `72204b65`:
   responsable, descripción, fechas y estado). Ahora se oculta con `hidden` y siempre se envía; si un campo plegado
@@ -79,10 +77,27 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] Normas alineadas con el código: colores de estado, botón en píldora, campos de 40 px y chip activo en marca
   en `ux-rules.md`; `StatusBadge` con punto + texto en `ux-rules.md` y `design-system.md`; hex de la marca
   (#177a99, #156f8c, #74c5dd) en `CLAUDE.md`, `AGENTS.md`, `design-system.md` y `09-sistema-visual.md`.
-- [ ] Formularios que faltan: el alta de expediente sigue en un diálogo con 6 secciones (más de 12 campos: según
-  §6 debería ser página). Los de página propia (alta de inventario, edición del
+- [x] Alta de expediente: ya era un `SidePanelForm` de 6 campos (`nuevo-expediente.tsx`, con `?accion=nuevo` desde
+  ⌘K e Inicio), que es lo que pide §6. El diálogo de 6 secciones (`FormularioExpediente`, `LectorFicha`) era código
+  muerto: retirado, junto con la acción `leerFichaEscaneada` que solo él usaba.
+- [x] Limpieza visual fuera de Contabilidad (20 dic 2026): 114 radios viejos → `rounded-control`/`card`/`hoja`, 107
+  textos de 10–11 px → 12 px (quedan a propósito las iniciales de avatar y logos y los contadores en círculos de
+  16–18 px), 11 `<button>` con caja propia → `Button`, campos nativos del alta de inventario con `campo`, y el filtro
+  de Materias de 360 en vivo con `FilterBar` (sin «Aplicar»). Siguen con «Aplicar», a propósito: Auditoría (rango de
+  fechas) y la consola de consumo de IA (rango «últimos N»). Sin ver en navegador: la barra inferior móvil pasa de
+  11 a 12 px; mirar que no se corte en teléfonos estrechos.
+- [x] Etiquetas de botón: «Crear anuncio», «Editar preguntas», «Ver estudiantes», «Enviar correo», «Escribir por
+  WhatsApp», «Editar parámetros y reglas» y sentence case en «Girar cámara», «Ajustar presupuesto» y «Finalizar
+  viaje» (estaba en mayúsculas). La asistencia de una reunión mostraba el valor crudo («asistio»): ahora
+  `reuniones.asistencia.*` y píldora estándar.
+- [x] Código muerto borrado (git lo guarda): `torre-equipo`, `torre-tareas`, `torre-proyectos`,
+  `gestion-patrocinadores`, `colaborador/vista-hoy` e `inventario/tabla-activos`. Las rutas viejas de la Torre de
+  control redirigían a `/bandeja` (que solo redirige otra vez): ahora a `/inicio` y `/inicio?vista=equipo`. Fuera los
+  `--chart-1…6` de `globals.css` (sin uso, con ámbar/violeta/esmeralda).
+- [ ] **Permisos (propuesta, necesita migración):** `/configuracion/permisos` y sus acciones son solo del owner
+  (`requerirRol(["owner"])`), pero el menú la muestra con `usuarios.administrar`, que el admin tiene: el admin ve la
+  entrada y rebota. Arreglo: permiso `permisos.administrar` (solo owner/developer) en migración, `rbac.ts` y `nav.ts`. Los de página propia (alta de inventario, edición del
   expediente, rendición, documento de IA, viaje puntual) pueden quedarse: `PasoFormulario` es la sección aprobada.
-- [ ] `src/components/patrocinadores/gestion-patrocinadores.tsx` no lo importa nadie: decidir si se borra.
 - [ ] Revisión de todo (19 dic 2026), lo que queda de la migración fuera de Contabilidad: `FormularioGuiado` en 18,
   `rounded-md/lg/xl` 131 usos en 41 archivos, texto de 10–11 px 125 usos en 46 archivos y 9 archivos con
   `<button>` propio. Los `uppercase` restantes son legítimos (iniciales, extensiones, QR, landing).
