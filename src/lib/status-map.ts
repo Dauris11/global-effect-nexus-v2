@@ -48,6 +48,8 @@ export const ICONO_TOKEN: Record<TokenEstado, LucideIcon> = {
 };
 
 export const MAPA_ESTADOS = {
+  entrevistado: "info",
+  no_calificado: "neutral",
   reclutado: "info",
   postulado: "info",
   academia_liderazgo: "progress",

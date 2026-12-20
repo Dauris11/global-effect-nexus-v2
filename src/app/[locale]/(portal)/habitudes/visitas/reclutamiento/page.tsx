@@ -13,9 +13,10 @@ import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link, redirect } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
+import { coincideNombre } from "@/lib/coincide-nombre";
 import { datosReclutamientoHabitudes } from "@/server/habitudes/reclutamiento";
 
-const ESTADOS = ["reclutado", "postulado", "academia_liderazgo", "activo", "retirado"] as const;
+const ESTADOS = ["entrevistado", "reclutado", "postulado", "academia_liderazgo", "activo", "retirado", "no_calificado"] as const;
 const NUEVO = "/habitudes/visitas/reclutamiento/nuevo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -25,7 +26,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t("title") };
 }
 
-const sinAcentos = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 /**
  * Reclutamiento, dentro de Visitas: el profesor ve las fichas que él reclutó; el director
@@ -63,13 +63,13 @@ export default async function PaginaReclutamientoHabitudes({
     .sort((a, b) => a[1].localeCompare(b[1]))
     .map(([value, label]) => ({ value, label }));
 
-  const q = sinAcentos(filtros.q?.trim() ?? "");
+  const q = filtros.q?.trim() ?? "";
   // Los chips cuentan dentro de liceo, profesor y búsqueda: el número dice cuántos verá al pulsarlo.
   const base = candidatos.filter(
     (c) =>
       (!filtros.liceo || c.liceo_id === filtros.liceo) &&
       (!esDirector || !filtros.profesor || c.reclutado_por === filtros.profesor) &&
-      (!q || sinAcentos([c.nombre, c.liceo_nombre, c.reclutado_por_nombre].filter(Boolean).join(" ")).includes(q)),
+      (!q || coincideNombre([c.nombre, c.liceo_nombre, c.reclutado_por_nombre].filter(Boolean).join(" "), q)),
   );
   const visibles = base.filter((c) => !filtros.estado || c.estado === filtros.estado);
 

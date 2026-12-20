@@ -43,7 +43,7 @@ export default async function PaginaEditarReclutado({
   ]);
 
   if (!candidato) notFound();
-  const editable = candidato.estado === "reclutado" || (esDirector && candidato.estado === "postulado");
+  const editable = candidato.estado === "entrevistado" || candidato.estado === "reclutado" || (esDirector && candidato.estado === "postulado");
 
   if (!editable) redirect({ href: `/habitudes/visitas/reclutamiento/${id}`, locale });
 

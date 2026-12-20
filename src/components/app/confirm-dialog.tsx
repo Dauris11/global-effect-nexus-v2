@@ -36,6 +36,7 @@ export function DialogoConfirmacion({
   valorMotivo = "",
   alCambiarMotivo,
   alConfirmar,
+  children,
 }: {
   abierto: boolean;
   alCambiar: (abierto: boolean) => void;
@@ -52,6 +53,8 @@ export function DialogoConfirmacion({
   valorMotivo?: string;
   alCambiarMotivo?: (valor: string) => void;
   alConfirmar?: () => void | Promise<void>;
+  /** Campos propios entre el mensaje y el motivo (p. ej. elegir el motivo de una descalificación). */
+  children?: React.ReactNode;
 }) {
   const t = useTranslations("appUi.confirm");
   const [errorMotivo, setErrorMotivo] = useState(false);
@@ -92,6 +95,8 @@ export function DialogoConfirmacion({
               <p className="leading-relaxed">{mensaje}</p>
             </div>
           )}
+
+          {children}
 
           {conMotivo && (
             <div className="space-y-1.5">

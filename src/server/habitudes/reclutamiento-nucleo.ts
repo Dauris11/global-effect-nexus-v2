@@ -37,13 +37,17 @@ export type FilaCandidato = {
   validado_en: string | null;
   /** Motivo de la última decisión (p. ej. por qué se devolvió). */
   motivo_decision: string | null;
+  /** Solo en `no_calificado` (0206): por qué no pasó la entrevista y la nota del reclutador. */
+  descalificacion_motivo: "indice_academico" | "condicion_vida" | null;
+  descalificacion_nota: string | null;
   visita_id: string | null;
   visita_fecha: string | null;
   ficha: FichaReclutado;
 };
 
 // `activo` también (dic 2026): el profesor sigue a su reclutado hasta que es becado, no lo pierde de vista al llegar.
-const ESTADOS_EMBUDO = ["reclutado", "postulado", "academia_liderazgo", "activo", "retirado"];
+// `entrevistado` y `no_calificado` (0206): la entrevista es la primera fase y el profesor ve también a quien no calificó.
+const ESTADOS_EMBUDO = ["entrevistado", "reclutado", "postulado", "academia_liderazgo", "activo", "retirado", "no_calificado"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const esUuid = (v: string) => UUID.test(v);
@@ -79,6 +83,8 @@ export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Pr
             (SELECT et.motivo FROM public.estudiante_etapa et
               WHERE et.estudiante_id = e.id AND et.estado_nuevo = e.estado
               ORDER BY et.creado_en DESC LIMIT 1) AS motivo_decision,
+            e.descalificacion_motivo,
+            e.descalificacion_nota,
             e.visita_reclutamiento_id::text AS visita_id,
             to_char(vi.fecha_visita, 'YYYY-MM-DD') AS visita_fecha,
             -- Ficha: mismas claves que el FormData del formulario guiado.
@@ -105,7 +111,7 @@ export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Pr
         -- De los activos, solo los que llegaron por el reclutamiento de Habitudes: el director no ve a todos los becados.
         AND (e.estado <> 'activo'::estado_estudiante OR e.reclutado_por IS NOT NULL OR e.visita_reclutamiento_id IS NOT NULL)
         AND ($5::uuid IS NULL OR e.id = $5::uuid)
-      ORDER BY CASE e.estado::text WHEN 'reclutado' THEN 0 WHEN 'postulado' THEN 1 WHEN 'academia_liderazgo' THEN 2 WHEN 'activo' THEN 3 ELSE 4 END,
+      ORDER BY CASE e.estado::text WHEN 'entrevistado' THEN 0 WHEN 'reclutado' THEN 1 WHEN 'postulado' THEN 2 WHEN 'academia_liderazgo' THEN 3 WHEN 'activo' THEN 4 ELSE 5 END,
                e.created_at DESC`,
     [ESTADOS_EMBUDO, ctx.esDirector, ctx.usuarioId, ctx.nombre, id ?? null],
   );
@@ -168,6 +174,8 @@ export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Pr
       validado_por_nombre: f.validado_por_nombre,
       validado_en: f.validado_en,
       motivo_decision: f.motivo_decision,
+      descalificacion_motivo: f.descalificacion_motivo,
+      descalificacion_nota: f.descalificacion_nota,
       visita_id: f.visita_id,
       visita_fecha: f.visita_fecha,
       ficha,
@@ -274,7 +282,7 @@ export async function guardarReclutadoEnBase(
            facilitador_habitudes, breve_historia_habitudes, reclutado_por, visita_reclutamiento_id, estado
          ) VALUES (
            $1, $2, $3, $4, $5::date, $6, COALESCE($7, 'Dominicana'), $8::genero, $9, $10, $11,
-           $12, $13, $14, $15, $16, $17, $18, $19, $20, 'reclutado'::estado_estudiante
+           $12, $13, $14, $15, $16, $17, $18, $19, $20, 'entrevistado'::estado_estudiante
          )
          RETURNING id`,
         comunes,
@@ -283,8 +291,9 @@ export async function guardarReclutadoEnBase(
       estudianteId = ins.rows[0].id;
       await c.query(
         `INSERT INTO public.estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
-         VALUES ($1, NULL, 'reclutado'::estado_estudiante, $2, $3, $4::date)`,
-        [estudianteId, ctx.usuarioId, `Reclutado en ${liceo.nombre}`, claveDia()],
+         VALUES ($1, NULL, 'entrevistado'::estado_estudiante, $2, $3, $4::date)`,
+        // La ficha nace en la entrevista (0206): queda «entrevistado» hasta que el reclutador decida.
+        [estudianteId, ctx.usuarioId, `Entrevistado en ${liceo.nombre}`, claveDia()],
       );
     } else {
       const actual = (
@@ -296,7 +305,7 @@ export async function guardarReclutadoEnBase(
       ).rows[0];
 
       if (!actual) return "no_encontrado" as const;
-      if (!["reclutado", "postulado"].includes(actual.estado)) return "no_permitido" as const;
+      if (!["entrevistado", "reclutado", "postulado"].includes(actual.estado)) return "no_permitido" as const;
       if (actual.estado === "postulado" && !ctx.esDirector) return "no_permitido" as const;
       // Misma regla que la lista: el profesor solo toca las fichas que él reclutó.
       const esSuya =

@@ -1593,7 +1593,9 @@
     "sin_clases": "No class",
     "proxima": "Upcoming",
     "sin_estrenar": "Never used",
-    "sin_uso": "Idle"
+    "sin_uso": "Idle",
+    "entrevistado": "Interviewed",
+    "no_calificado": "Not qualified"
   },
   "listas": {
     "asientos": {
@@ -1925,7 +1927,9 @@
       "inactivo": "Inactive",
       "graduado": "Graduated",
       "suspendido": "Suspended",
-      "retirado": "Withdrawn"
+      "retirado": "Withdrawn",
+      "entrevistado": "Interviewed",
+      "no_calificado": "Not qualified"
     },
     "gender": {
       "masculino": "Male",
@@ -9984,7 +9988,9 @@
         "no_encontrado": "Selected student or high school was not found.",
         "invalido": "Required fields of the file are missing.",
         "motivo_requerido": "A reason is required to reject the candidate.",
-        "error": "Could not save. Please try again."
+        "error": "Could not save. Please try again.",
+        "motivo_invalido": "Choose the reason for the disqualification",
+        "nota_requerida": "Write a note with the reason"
       },
       "viewFileOf": "View {name}'s file",
       "newTitle": "Recruit a student",
@@ -10067,18 +10073,39 @@
         "cuandoQuien": "{fecha} · {por}",
         "retirado": "Withdrawn on {fecha}",
         "pasos": {
+          "entrevistado": "Interviewed",
           "reclutado": "Recruited",
           "postulado": "First filter approved",
           "academia_liderazgo": "Leadership Academy",
           "activo": "Active scholar"
         },
         "siguiente": {
-          "reclutado": "Record collected by Habitudes",
+          "entrevistado": "Interview with the Habitudes teacher",
+          "reclutado": "Approved at the interview by the Habitudes teacher",
           "postulado": "Decided by Administration after reviewing the record",
           "academia_liderazgo": "Administration validates and enrolls them in the Academy",
           "activo": "After passing the Academy, with university and degree"
-        }
-      }
+        },
+        "noCalificado": "Did not qualify at the interview on {fecha}"
+      },
+      "interviewDecisionTitle": "Interview result",
+      "interviewApprove": "Approve interview",
+      "interviewDisqualify": "Disqualify",
+      "interviewApproveTitle": "Approve the interview?",
+      "interviewApproveDesc": "{name} becomes Recruited and goes to Administration for the first filter.",
+      "interviewApprovedOk": "Interview approved: now Recruited",
+      "disqualifyTitle": "Disqualify at the interview",
+      "disqualifyDesc": "{name} will be Not qualified. The reason and note appear in the report given to them.",
+      "disqualifyReason": "Reason",
+      "disqualifyNote": "Note",
+      "disqualifyNotePlaceholder": "What was observed in the interview",
+      "disqualifiedOk": "Marked as Not qualified",
+      "motivos": {
+        "indice_academico": "Academic GPA",
+        "condicion_vida": "Living conditions"
+      },
+      "disqualifiedTitle": "Did not qualify at the interview",
+      "cancelBtn": "Cancel"
     },
     "horario": {
       "galeria": "Evidence gallery",

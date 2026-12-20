@@ -4,7 +4,8 @@ import { Check, Circle, X } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import type { EtapaDelCamino } from "@/server/habitudes/reclutamiento";
 
-const PASOS = ["reclutado", "postulado", "academia_liderazgo", "activo"] as const;
+// La entrevista es el primer paso (0206); «reclutado» ya es la entrevista aprobada.
+const PASOS = ["entrevistado", "reclutado", "postulado", "academia_liderazgo", "activo"] as const;
 
 /**
  * El camino del reclutado de principio a fin (dic 2026), para que el profesor de Habitudes vea en qué va quien él
@@ -26,10 +27,11 @@ export async function CaminoReclutado({
   const t = await getTranslations({ locale, namespace: "habitudes.recruitment.camino" });
   const fecha = (f: string) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${f}T00:00:00Z`));
   const ultima = (e: string) => [...etapas].reverse().find((x) => x.estado === e);
-  const retiro = estado === "retirado" ? ultima("retirado") : undefined;
+  // No calificar en la entrevista corta el camino igual que un retiro: se queda en «reclutado» con su motivo.
+  const retiro = estado === "retirado" || estado === "no_calificado" ? ultima(estado) : undefined;
   // Hasta dónde llegó: el estado de hoy, o (si lo retiraron) el último paso del camino que alcanzó.
   const alcanzado = retiro
-    ? Math.max(0, ...PASOS.map((p, i) => (p === "reclutado" || ultima(p) ? i : 0)))
+    ? Math.max(0, ...PASOS.map((p, i) => (p === "entrevistado" || ultima(p) ? i : 0)))
     : Math.max(0, PASOS.indexOf(estado as (typeof PASOS)[number]));
 
   return (
@@ -43,7 +45,8 @@ export async function CaminoReclutado({
           const hecho = i < alcanzado || (i === alcanzado && (p === "activo" || Boolean(retiro)));
           const actual = i === alcanzado && !hecho;
           const parado = Boolean(retiro) && i === alcanzado + 1;
-          const etapa = p === "reclutado" ? { fecha: creado, por: null, motivo: null } : ultima(p);
+          // Las fichas anteriores a 0206 nacieron «reclutado»: su primer paso es igualmente la fecha del alta.
+          const etapa = p === "entrevistado" ? { fecha: creado, por: null, motivo: null } : ultima(p);
           const Icono = parado ? X : hecho ? Check : Circle;
           const ultimoPaso = i === PASOS.length - 1;
 
@@ -77,7 +80,7 @@ export async function CaminoReclutado({
                 {i > alcanzado && !parado && <p className="text-meta text-tinta-3">{t(`siguiente.${p}`)}</p>}
                 {parado && retiro && (
                   <p className="text-meta text-tinta-2">
-                    {t("retirado", { fecha: fecha(retiro.fecha) })}
+                    {t(estado === "no_calificado" ? "noCalificado" : "retirado", { fecha: fecha(retiro.fecha) })}
                     {retiro.motivo ? ` · ${retiro.motivo}` : ""}
                   </p>
                 )}

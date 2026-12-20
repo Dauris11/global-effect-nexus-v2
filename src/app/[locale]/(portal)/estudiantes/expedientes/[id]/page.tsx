@@ -186,7 +186,7 @@ export default async function PaginaExpediente({
           periodos: periodos.map((p) => ({ id: p.id, nombre: p.nombre })),
         }))
       : Promise.resolve(null),
-    puedeEditar && ["reclutado", "postulado", "academia_liderazgo"].includes(expediente.estado)
+    puedeEditar && ["entrevistado", "reclutado", "postulado", "academia_liderazgo"].includes(expediente.estado)
       ? catalogoAcademias({}).then((lista) =>
           lista
             .filter((a) => a.estado === "activa" || a.estado === "planificada")
@@ -277,7 +277,7 @@ export default async function PaginaExpediente({
 
       {/* La entrevista de ingreso: Elly escucha, transcribe y propone los datos de la ficha. */}
       {/* Franja visible, no un botón suelto: antes pasaba desapercibido junto a las demás acciones. */}
-      {puedeEditar && usuarioTienePermiso(usuario, "ia.usar") && ["reclutado", "postulado", "academia_liderazgo"].includes(expediente.estado) && (
+      {puedeEditar && usuarioTienePermiso(usuario, "ia.usar") && ["entrevistado", "reclutado", "postulado", "academia_liderazgo"].includes(expediente.estado) && (
         <div className="flex flex-wrap items-center gap-3 rounded-card border border-linea bg-card p-3 sm:p-4">
           <Sparkles aria-hidden className="size-5 shrink-0 text-marca-500" />
           <p className="text-body min-w-0 flex-1 text-tinta-2">{tEntrevista("intro")}</p>

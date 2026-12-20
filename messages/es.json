@@ -1593,7 +1593,9 @@
     "sin_clases": "No le toca",
     "proxima": "Próxima",
     "sin_estrenar": "Sin estrenar",
-    "sin_uso": "Sin uso"
+    "sin_uso": "Sin uso",
+    "entrevistado": "Entrevistado",
+    "no_calificado": "No calificado"
   },
   "listas": {
     "asientos": {
@@ -1925,7 +1927,9 @@
       "inactivo": "Inactivo",
       "graduado": "Graduado",
       "suspendido": "Suspendido",
-      "retirado": "Retirado"
+      "retirado": "Retirado",
+      "entrevistado": "Entrevistado",
+      "no_calificado": "No calificado"
     },
     "gender": {
       "masculino": "Masculino",
@@ -9984,7 +9988,9 @@
         "no_encontrado": "No se encontró el estudiante o liceo seleccionado.",
         "invalido": "Faltan datos obligatorios de la ficha.",
         "motivo_requerido": "Debes indicar el motivo para no aprobar al candidato.",
-        "error": "Ocurrió un error al guardar. Intenta de nuevo."
+        "error": "Ocurrió un error al guardar. Intenta de nuevo.",
+        "motivo_invalido": "Elige el motivo de la descalificación",
+        "nota_requerida": "Escribe una nota con la razón"
       },
       "viewFileOf": "Ver la ficha de {name}",
       "newTitle": "Reclutar estudiante",
@@ -10067,18 +10073,39 @@
         "cuandoQuien": "{fecha} · {por}",
         "retirado": "Retirado el {fecha}",
         "pasos": {
+          "entrevistado": "Entrevistado",
           "reclutado": "Reclutado",
           "postulado": "Primer filtro aprobado",
           "academia_liderazgo": "Academia de Liderazgo",
           "activo": "Becado activo"
         },
         "siguiente": {
-          "reclutado": "Ficha recolectada por Habitudes",
+          "entrevistado": "Entrevista con el profesor de Habitudes",
+          "reclutado": "Aprobado en la entrevista por el profesor de Habitudes",
           "postulado": "Lo decide Administración revisando la ficha",
           "academia_liderazgo": "Administración lo valida y lo inscribe en la Academia",
           "activo": "Al aprobar la Academia, con universidad y carrera"
-        }
-      }
+        },
+        "noCalificado": "No calificó en la entrevista el {fecha}"
+      },
+      "interviewDecisionTitle": "Resultado de la entrevista",
+      "interviewApprove": "Aprobar entrevista",
+      "interviewDisqualify": "Descalificar",
+      "interviewApproveTitle": "¿Aprobar la entrevista?",
+      "interviewApproveDesc": "{name} pasa a Reclutado y le llega a Administración para el primer filtro.",
+      "interviewApprovedOk": "Entrevista aprobada: ya es Reclutado",
+      "disqualifyTitle": "Descalificar en la entrevista",
+      "disqualifyDesc": "{name} queda como No calificado. El motivo y la nota salen en el informe que se le entrega.",
+      "disqualifyReason": "Motivo",
+      "disqualifyNote": "Nota",
+      "disqualifyNotePlaceholder": "Qué se observó en la entrevista",
+      "disqualifiedOk": "Quedó como No calificado",
+      "motivos": {
+        "indice_academico": "Índice académico",
+        "condicion_vida": "Condición de vida"
+      },
+      "disqualifiedTitle": "No calificó en la entrevista",
+      "cancelBtn": "Cancelar"
     },
     "horario": {
       "galeria": "Galería de evidencias",

@@ -11,7 +11,7 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { HistorialEntrevistas } from "@/components/expedientes/historial-entrevistas";
 import { CaminoReclutado } from "@/components/habitudes/reclutamiento/camino-reclutado";
 import { IndicadorCompletitud } from "@/components/habitudes/reclutamiento/completitud";
-import { BotonImprimir, DecisionReclutado } from "@/components/habitudes/reclutamiento/decision-reclutado";
+import { BotonImprimir, DecisionEntrevista, DecisionReclutado } from "@/components/habitudes/reclutamiento/decision-reclutado";
 import { ResumenFicha } from "@/components/habitudes/reclutamiento/resumen-ficha";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link } from "@/i18n/navigation";
@@ -22,6 +22,9 @@ import { completitud, ETIQUETA_CAMPO } from "@/lib/reclutamiento";
 import { candidatoReclutamiento, seguimientoDelReclutado } from "@/server/habitudes/reclutamiento";
 
 const RUTA = "/habitudes/visitas/reclutamiento";
+
+// Estados cuyo último motivo no se repite arriba: el alta, la entrevista aprobada, y «no_calificado», que tiene su bloque.
+const SIN_MOTIVO_VISIBLE = new Set(["entrevistado", "reclutado", "no_calificado"]);
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -50,7 +53,8 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
 
   if (!c || !seguimiento) notFound();
   const { faltan } = completitud(c.ficha);
-  const editable = c.estado === "reclutado" || (esDirector && c.estado === "postulado");
+  // «entrevistado» (0206): el reclutador sigue completando la ficha hasta decidir la entrevista.
+  const editable = c.estado === "entrevistado" || c.estado === "reclutado" || (esDirector && c.estado === "postulado");
 
   return (
     <PageContainer className="max-w-4xl space-y-6">
@@ -108,11 +112,11 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
           </div>
         </div>
 
-        {(c.filtro_por_nombre || c.validado_por_nombre || (c.motivo_decision && c.estado !== "reclutado")) && (
+        {(c.filtro_por_nombre || c.validado_por_nombre || (c.motivo_decision && !SIN_MOTIVO_VISIBLE.has(c.estado))) && (
           <dl className="text-meta mt-4 grid gap-2 border-t border-linea pt-3 sm:grid-cols-2">
             {c.filtro_por_nombre && c.filtro_en && <div><dt className="sr-only">{t("decisionTitle")}</dt><dd>{t("filteredBy", { name: c.filtro_por_nombre, date: c.filtro_en })}</dd></div>}
             {c.validado_por_nombre && c.validado_en && <div><dt className="sr-only">{t("decisionTitle")}</dt><dd>{t("validatedBy", { name: c.validado_por_nombre, date: c.validado_en })}</dd></div>}
-            {c.motivo_decision && c.estado !== "reclutado" && (
+            {c.motivo_decision && !SIN_MOTIVO_VISIBLE.has(c.estado) && (
               <div className="sm:col-span-2">
                 <dt className="font-semibold text-tinta">{t("decisionReason")}</dt>
                 <dd className="whitespace-pre-wrap">{c.motivo_decision}</dd>
@@ -132,6 +136,32 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
             </p>
           </div>
         </div>
+      )}
+
+      {/* No calificó en la entrevista: motivo y nota a la vista (y en la impresión, que es el informe para el joven). */}
+      {c.estado === "no_calificado" && c.descalificacion_motivo && (
+        <section className="rounded-card border border-linea bg-card p-4 shadow-card sm:p-5 print:shadow-none">
+          <h2 className="text-label font-semibold text-tinta">{t("disqualifiedTitle")}</h2>
+          <dl className="text-meta mt-2 space-y-1.5">
+            <div className="flex gap-2">
+              <dt className="font-medium text-tinta">{t("disqualifyReason")}:</dt>
+              <dd>{t(`motivos.${c.descalificacion_motivo}`)}</dd>
+            </div>
+            {c.descalificacion_nota && (
+              <div>
+                <dt className="font-medium text-tinta">{t("disqualifyNote")}</dt>
+                <dd className="whitespace-pre-wrap">{c.descalificacion_nota}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
+      )}
+
+      {/* La entrevista la decide quien la hizo: la lista ya solo le trae sus fichas (o todas, al director). */}
+      {c.estado === "entrevistado" && (
+        <NextIntlClientProvider messages={mensajes}>
+          <DecisionEntrevista id={c.id} nombre={c.nombre} />
+        </NextIntlClientProvider>
       )}
 
       {decide && c.estado === "reclutado" && (

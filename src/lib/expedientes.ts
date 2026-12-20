@@ -21,8 +21,10 @@ import {
   PauseCircle,
   Send,
   Sparkles,
+  MessagesSquare,
   UserMinus,
   UserPlus,
+  UserX,
 } from "@/components/ui/icon";
 
 /**
@@ -36,12 +38,15 @@ export const TIPOS_ESTUDIANTE = ["becado", "externo"] as const;
 
 
 /**
- * Los tres primeros son el embudo de entrada; los otros cuatro, la vida
+ * Los cinco primeros son el embudo de entrada (entrevistado → reclutado → postulado →
+ * academia, o no_calificado si no pasó la entrevista, migración 0206); los demás, la vida
  * académica. `standby_tecnico` se retiró del embudo activo tras el cierre de
  * los cursos técnicos (0047/0086); su entrada visual se conserva en
  * `ESTADO_VISUAL` por compatibilidad con registros históricos.
  */
 export const ESTADOS_ESTUDIANTE = [
+  "entrevistado",
+  "no_calificado",
   "reclutado",
   "postulado",
   "academia_liderazgo",
@@ -151,6 +156,16 @@ export const ESTADO_VISUAL: Record<
   string,
   { insignia: string; franja: string; icono: LucideIcon }
 > = {
+  entrevistado: {
+    insignia: "bg-muted text-tinta-2",
+    franja: "bg-linea",
+    icono: MessagesSquare,
+  },
+  no_calificado: {
+    insignia: "bg-linea text-tinta-2",
+    franja: "bg-linea-fuerte",
+    icono: UserX,
+  },
   reclutado: {
     insignia: "bg-muted text-tinta-2",
     franja: "bg-linea-fuerte",

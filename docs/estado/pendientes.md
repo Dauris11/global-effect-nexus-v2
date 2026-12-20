@@ -299,11 +299,19 @@ Son los cambios «a nivel de reclutador» que se anunciaron. Ninguno está hecho
 - [x] **Filtro por estado:** desplegable junto al buscador con los 8 estados y su conteo (antes eran chips que ocultaban
       los estados vacíos); «En prueba académica» pasó al selector de situación. Encabezados de la tabla que ordenan
       con un clic (flecha doble): estudiante A–Z/Z–A, estado (en el orden del recorrido), universidad e índice.
-- [ ] **Estado «Entrevistado»** antes de «Reclutado»: todo entrevistado queda registrado, también los descalificados.
-- [ ] **Descalificación con motivo:** ventana que pide el motivo (índice académico o condición de vida) y notas; sale en
-      el informe que se le entrega al estudiante.
-- [ ] **Estados automáticos:** aprobar la entrevista pasa a Reclutado; seleccionar reclutados pasa a Postulado; prueba
-      académica y suspendido siguen siendo automáticos.
+- [x] **Estado «Entrevistado»** (migración 0206): la ficha que guarda el profesor de Habitudes nace «entrevistado» y ya
+      no avisa a Administración; el reclutador (o el director) decide en la ficha (`decidirEntrevistaAction`). Las
+      fichas anteriores siguen en «reclutado».
+- [x] **Descalificación con motivo:** «Descalificar» abre una ventana con el motivo (índice académico o condición de vida)
+      y una nota obligatoria; queda en el estado nuevo **«No calificado»** (no es «retirado»), con `descalificacion_motivo`
+      y `descalificacion_nota`, a la vista en la ficha y en su impresión, y en el camino del reclutado.
+- [ ] **Informe para el joven:** hoy es la impresión de la ficha con el bloque «No calificó en la entrevista»; falta
+      decidir si hace falta un documento propio (PDF con membrete).
+- [x] **Estados automáticos (parte 1):** aprobar la entrevista pasa solo a «Reclutado» y avisa a Administración.
+      Reclutado → Postulado sigue siendo el primer filtro de Administración (un clic, ya existía); el paso en lote va
+      con el punto de la Academia.
+- [ ] **Cambio manual de situación del expediente:** Administración todavía puede poner «entrevistado» o «no calificado» a
+      mano desde el expediente, sin motivo cerrado; limitarlo si molesta.
 - [ ] **Paso a la Academia en lote:** hay más de 100 estudiantes y el Kanban va de uno en uno; hace falta una lista con
       selección múltiple como la de expedientes.
 - [ ] **Entrevista solo para el reclutador** (profesor de Habitudes).

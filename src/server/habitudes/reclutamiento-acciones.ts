@@ -53,28 +53,9 @@ export async function guardarReclutadoHabitudesAction(
     await guardarTranscripcion(r.id, entrevista, null, usuario.id).catch((err) => console.error("[habitudes] no se guardó la entrevista:", err));
   }
 
+  // Ya no se avisa a Administración al guardar (0206): la ficha nace «entrevistada» y le llega cuando el
+  // reclutador aprueba la entrevista (`decidirEntrevistaAction`).
   try {
-    if (r.esNuevo) {
-      const admins = await consultar<{ id: string }>(
-        `SELECT u.id
-           FROM public.usuario u
-           JOIN public.rol r ON r.id = u.rol_id
-          WHERE u.activo AND r.nombre = 'admin' AND u.id <> $1`,
-        [usuario.id],
-      );
-
-      // Va al expediente y no a la ficha de Habitudes: Administración no tiene `expedientes.postular`.
-      for (const a of admins) {
-        await notificarUsuario({
-          usuarioId: a.id,
-          titulo: `Nuevo reclutado para primer filtro: ${r.nombre}`,
-          mensaje: `${usuario.nombre} recolectó su ficha de vida, familia y economía.`,
-          tipo: "solicitud",
-          enlace: `/estudiantes/expedientes/${r.id}`,
-        });
-      }
-    }
-
     await registrar({
       usuarioId: usuario.id,
       accion: r.esNuevo ? "habitudes.candidato_reclutado" : "habitudes.candidato_actualizado",
@@ -200,8 +181,121 @@ export async function entrevistaReclutadoAction(id: string | null, transcripcion
     const [c] = await cargarCandidatos(ctx, id);
 
     if (!c) return { estado: "invalida" };
-    if (!(c.estado === "reclutado" || (ctx.esDirector && c.estado === "postulado"))) return { estado: "no_permitido" };
+    if (!(c.estado === "entrevistado" || c.estado === "reclutado" || (ctx.esDirector && c.estado === "postulado"))) return { estado: "no_permitido" };
   }
 
   return procesarEntrevista(id, transcripcion, usuario.id);
+}
+
+export type EstadoDecisionEntrevista = {
+  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "motivo_invalido" | "nota_requerida" | "error";
+};
+
+const MOTIVOS_DESCALIFICACION = { indice_academico: "Índice académico", condicion_vida: "Condición de vida" } as const;
+
+/**
+ * Resultado de la entrevista (reunión del 20 dic 2026). Lo decide el MISMO reclutador que entrevistó (o el director,
+ * que ve todas las fichas): es quien estuvo con el joven. Sin cambiar estados a mano:
+ * - `aprobar`: `entrevistado` → `reclutado`, y le llega a Administración para el primer filtro.
+ * - `descalificar`: `entrevistado` → `no_calificado`, con motivo cerrado (índice académico o condición de vida) y una
+ *   nota obligatoria, porque al joven se le entrega un informe con la razón.
+ */
+export async function decidirEntrevistaAction(
+  id: string,
+  decision: "aprobar" | "descalificar",
+  motivo: string | null = null,
+  nota = "",
+): Promise<EstadoDecisionEntrevista> {
+  const usuario = await requerirPermiso("expedientes.postular");
+
+  if (!UUID.test(id) || (decision !== "aprobar" && decision !== "descalificar")) return { estado: "invalido" };
+
+  const texto = String(nota ?? "").trim().slice(0, 2000);
+  const clave = decision === "descalificar" ? motivo : null;
+
+  if (decision === "descalificar") {
+    if (clave !== "indice_academico" && clave !== "condicion_vida") return { estado: "motivo_invalido" };
+    if (!texto) return { estado: "nota_requerida" };
+  }
+
+  // La misma visibilidad que la lista: el profesor solo decide sobre las fichas que él reclutó.
+  const ctx = { usuarioId: usuario.id, nombre: usuario.nombre, esDirector: usuarioTienePermiso(usuario, "habitudes.supervisar") };
+  const [candidato] = await cargarCandidatos(ctx, id);
+
+  if (!candidato) return { estado: "no_encontrado" };
+
+  const nuevoEstado = decision === "aprobar" ? "reclutado" : "no_calificado";
+  const motivoEtapa =
+    decision === "aprobar" ? "Aprobado en la entrevista" : `${MOTIVOS_DESCALIFICACION[clave as keyof typeof MOTIVOS_DESCALIFICACION]}: ${texto}`;
+
+  try {
+    const r = await enTransaccion(async (c) => {
+      const fila = await c.query<{ estado: string }>(`SELECT estado::text AS estado FROM public.estudiante WHERE id = $1 FOR UPDATE`, [id]);
+
+      if (!fila.rows[0]) return "no_encontrado" as const;
+      // Solo desde «entrevistado»: dos clics seguidos o una pestaña vieja no vuelven a mover a nadie.
+      if (fila.rows[0].estado !== "entrevistado") return "invalido" as const;
+
+      await c.query(
+        `UPDATE public.estudiante
+            SET estado = $2::estado_estudiante,
+                entrevista_decidida_por = $3,
+                entrevista_decidida_en = now(),
+                descalificacion_motivo = $4,
+                descalificacion_nota = $5
+          WHERE id = $1`,
+        [id, nuevoEstado, usuario.id, clave, decision === "descalificar" ? texto : null],
+      );
+      await c.query(
+        `INSERT INTO public.estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
+         VALUES ($1, 'entrevistado'::estado_estudiante, $2::estado_estudiante, $3, $4, $5::date)`,
+        [id, nuevoEstado, usuario.id, motivoEtapa, claveDia()],
+      );
+
+      return "ok" as const;
+    });
+
+    if (r !== "ok") return { estado: r };
+  } catch (err) {
+    console.error("[habitudes] Error al decidir la entrevista:", err);
+    return { estado: "error" };
+  }
+
+  try {
+    if (decision === "aprobar") {
+      const admins = await consultar<{ id: string }>(
+        `SELECT u.id
+           FROM public.usuario u
+           JOIN public.rol r ON r.id = u.rol_id
+          WHERE u.activo AND r.nombre = 'admin' AND u.id <> $1`,
+        [usuario.id],
+      );
+
+      // Va al expediente y no a la ficha de Habitudes: Administración no tiene `expedientes.postular`.
+      for (const a of admins) {
+        await notificarUsuario({
+          usuarioId: a.id,
+          titulo: `Nuevo reclutado para primer filtro: ${candidato.nombre}`,
+          mensaje: `${usuario.nombre} aprobó su entrevista.`,
+          tipo: "solicitud",
+          enlace: `/estudiantes/expedientes/${id}`,
+        });
+      }
+    }
+
+    await registrar({
+      usuarioId: usuario.id,
+      accion: decision === "aprobar" ? "habitudes.entrevista_aprobada" : "habitudes.entrevista_descalificada",
+      entidad: "estudiante",
+      entidadId: id,
+      datos: { nombre: candidato.nombre, motivo: clave, nota: texto || null },
+    });
+  } catch (err) {
+    // El estado ya cambió: un aviso que falla no lo deshace.
+    console.error("[habitudes] Aviso o auditoría de la entrevista falló:", err);
+  }
+
+  revalidarReclutamiento(id);
+
+  return { estado: "ok" };
 }
