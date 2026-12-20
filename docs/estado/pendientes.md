@@ -287,6 +287,30 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] **Diccionario de datos:** regenerado como
       [`anexo-diccionario-de-datos.md`](../tesis/anexo-diccionario-de-datos.md) (125 tablas).
 
+## Reunión del 20 dic 2026: filtros, estados del estudiante y flujo de datos
+
+Notas completas en [`reunion-2026-12-20-filtros-estados-flujo.md`](reunion-2026-12-20-filtros-estados-flujo.md).
+Son los cambios «a nivel de reclutador» que se anunciaron. Ninguno está hecho todavía.
+
+- [ ] **Buscador por nombre:** que busque coincidencias al inicio del nombre, no letras sueltas en cualquier posición
+      (p. ej. «Ashley» devuelve a Fernando o a Luis Miguel).
+- [ ] **Filtro por estado** visible en el filtro principal (desplegable) y orden por columna en la tabla (flecha doble).
+- [ ] **Estado «Entrevistado»** antes de «Reclutado»: todo entrevistado queda registrado, también los descalificados.
+- [ ] **Descalificación con motivo:** ventana que pide el motivo (índice académico o condición de vida) y notas; sale en
+      el informe que se le entrega al estudiante.
+- [ ] **Estados automáticos:** aprobar la entrevista pasa a Reclutado; seleccionar reclutados pasa a Postulado; prueba
+      académica y suspendido siguen siendo automáticos.
+- [ ] **Paso a la Academia en lote:** hay más de 100 estudiantes y el Kanban va de uno en uno; hace falta una lista con
+      selección múltiple como la de expedientes.
+- [ ] **Entrevista solo para el reclutador** (profesor de Habitudes).
+- [ ] **Flujo de datos entrevista → expediente:** comprobar que nombre, apellido, código y demás no se mezclen con los
+      de otro estudiante (prueba de punta a punta).
+- [ ] **Guía de preguntas en la entrevista:** Elly marca en verde las preguntas y palabras clave ya captadas, para
+      entrevistas largas o desordenadas.
+- [ ] **Entregar (Fundación):** dos entrevistas reales de Arístides (una aprobada y una no) y la hoja de preguntas que
+      usa, para la prueba positiva y negativa.
+- [ ] **Transporte:** optimizarlo.
+
 ## Revisión de accesibilidad del rediseño (14 dic 2026, guía UI/UX Pro Max)
 
 **Cerrado:**
