@@ -171,6 +171,11 @@ export function useDictado({
   const [escuchando, setEscuchando] = useState(false);
   const [error, setError] = useState<ErrorDictado>(null);
   const motor = useRef<Reconocimiento | null>(null);
+  // Respaldo con grabación: ver `/api/ia/transcribir`. Se queda elegido para la sesión una vez que el dictado del
+  // navegador falló por red, para no hacer fallar a la persona en cada intento.
+  const grabadora = useRef<MediaRecorder | null>(null);
+  const corte = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const porGrabacion = useRef(false);
 
   // Las funciones de quien usa el hook cambian en cada render; el motor guarda
   // la última versión en una referencia para no recrearse con cada una.
@@ -182,16 +187,76 @@ export function useDictado({
 
   useEffect(() => {
     // Soporte del navegador: solo se puede saber en el cliente.
+    porGrabacion.current = constructor() === null || sessionStorage.getItem("elly.dictado") === "grabar";
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSoporta(constructor() !== null);
+    setSoporta(constructor() !== null || (typeof MediaRecorder !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia)));
 
-    return () => motor.current?.abort();
+    return () => {
+      motor.current?.abort();
+      grabadora.current?.stop();
+    };
   }, []);
+
+  const grabar = useCallback(async () => {
+    setError(null);
+    let flujo: MediaStream;
+
+    try {
+      flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      // NotAllowedError: lo negó el navegador o macOS (Ajustes del Sistema › Privacidad › Micrófono).
+      setError(e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "permiso" : "otro");
+
+      return;
+    }
+
+    const trozos: Blob[] = [];
+    const grabacion = new MediaRecorder(flujo);
+
+    grabacion.ondataavailable = (e) => e.data.size && trozos.push(e.data);
+    grabacion.onstop = async () => {
+      flujo.getTracks().forEach((pista) => pista.stop());
+      if (corte.current) clearTimeout(corte.current);
+      setEscuchando(false);
+      grabadora.current = null;
+
+      const audio = new Blob(trozos, { type: grabacion.mimeType || "audio/webm" });
+
+      if (audio.size < 2000) return setError("sin_voz");
+
+      funciones.current.alParcial?.("…");
+      const datos = new FormData();
+      datos.set("audio", new File([audio], "dictado.webm", { type: audio.type }));
+      datos.set("idioma", idioma);
+
+      try {
+        const respuesta = await fetch("/api/ia/transcribir", { method: "POST", body: datos });
+        const { texto } = (await respuesta.json()) as { texto?: string };
+
+        if (!respuesta.ok) return setError("otro");
+        if (!texto) return setError("sin_voz");
+        funciones.current.alParcial?.(texto);
+        funciones.current.alFinal(texto);
+      } catch {
+        setError("otro");
+      }
+    };
+
+    grabadora.current = grabacion;
+    grabacion.start();
+    setEscuchando(true);
+    // Un dictado es una frase o dos: a los 60 s se corta solo (y el audio cabe en el límite de la ruta).
+    corte.current = setTimeout(() => grabacion.state === "recording" && grabacion.stop(), 60_000);
+  }, [idioma]);
 
   const iniciar = useCallback(() => {
     const Clase = constructor();
 
-    if (!Clase) return;
+    if (!Clase || porGrabacion.current) {
+      void grabar();
+
+      return;
+    }
 
     setError(null);
     motor.current?.abort();
@@ -222,6 +287,16 @@ export function useDictado({
 
     reconocimiento.onerror = (e) => {
       setEscuchando(false);
+
+      // «network»: el navegador tiene la API pero no el servicio de Google (Vivaldi, Brave, Arc). Se pasa a grabar.
+      if (e.error === "network") {
+        porGrabacion.current = true;
+        sessionStorage.setItem("elly.dictado", "grabar");
+        void grabar();
+
+        return;
+      }
+
       setError(
         e.error === "not-allowed" || e.error === "service-not-allowed"
           ? "permiso"
@@ -241,9 +316,11 @@ export function useDictado({
     } catch {
       setEscuchando(false);
     }
-  }, [idioma]);
+  }, [idioma, grabar]);
 
   const detener = useCallback(() => {
+    // Con grabación, parar es lo que manda el audio a transcribir.
+    if (grabadora.current?.state === "recording") return grabadora.current.stop();
     motor.current?.stop();
     setEscuchando(false);
   }, []);

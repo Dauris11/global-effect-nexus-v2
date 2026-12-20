@@ -32,6 +32,8 @@ export const DEFAULTS_POR_ROL: Record<Rol, readonly TipoPrioridad[]> = {
     "estudiante_en_riesgo_nuevo",
     "proyecto_atrasado",
     "liquidez_negativa",
+    // Decisión del usuario (20 dic 2026): el owner también ve las universidades con reglas del índice sin confirmar.
+    "reglas_indice_sin_confirmar",
   ],
   admin: [
     "solicitud_por_decidir",
