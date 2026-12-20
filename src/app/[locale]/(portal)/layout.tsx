@@ -55,18 +55,37 @@ export default async function LayoutPortal({
   // que no funciona.
   const asistenteVisible = usuarioTienePermiso(usuario, "ia.usar");
 
-  // Distintivos del menú: lo vencido de mi lista (Inicio) y las solicitudes que me tocan. Una falla aquí no
-  // debe tumbar la página: sin número, el menú sale igual.
-  // Todo lo del armazón sale A LA VEZ: antes la campana, la ventana de prematrícula y la escritura suplantada
-  // esperaban en fila detrás de estos contadores, y cada entrada al portal sumaba sus tres viajes a la base.
-  const [vencidas, porAtender, configAgente, ventanaEstudiante, avisos, escrituraSuplantada, mensajes] = await Promise.all([
+  // Distintivos del menú (lo vencido de mi lista y las solicitudes que me tocan) y la campana: van SIN `await`.
+  // Son lo más lento del armazón (el motor de prioridades recorre todos sus proveedores) y nada del menú ni de
+  // la página depende de ellos, así que el armazón se pinta ya y cada número aparece cuando llega, en su propio
+  // `Suspense` (`components/layout/diferido.tsx`). Cada promesa se resuelve SIEMPRE: una falla deja el
+  // distintivo sin número o la campana vacía, nunca un error en la página.
+  const insignias = Promise.all([
     prioridadesDe(usuario).then((l) => l.grupos.vencido.length).catch(() => 0),
     cuantasPorAtender(usuario).catch(() => 0),
+  ]).then(([vencidos, solicitudes]) => ({ vencidos, solicitudes }));
+  // Una consulta para la lista y el contador, con la hora ya formateada (el navegador no recibe `date-fns` por
+  // una campana): al cliente solo llega texto y números.
+  const campana = misNotificaciones(usuario.id, 8)
+    .then((filas) => ({
+      avisos: filas.map((fila) => ({
+        id: fila.id,
+        titulo: fila.titulo,
+        mensaje: fila.mensaje,
+        tipo: fila.tipo,
+        leida: fila.leida,
+        enlace: fila.enlace,
+        cuando: fechaConHora(fila.created_at, null, usuario.idioma),
+      })),
+      sinLeer: filas[0]?.sin_leer ?? 0,
+    }))
+    .catch(() => ({ avisos: [], sinLeer: 0 }));
+
+  // Esto sí se espera, y A LA VEZ: decide cómo sale el armazón en el primer pintado (pestañas del menú, aviso
+  // de la cabecera, franja de suplantación, textos), y pintarlo después haría saltar la pantalla.
+  const [configAgente, ventanaEstudiante, escrituraSuplantada, mensajes] = await Promise.all([
     asistenteVisible ? configDelAgente(usuario.rol).catch(() => null) : Promise.resolve(null),
     usuario.rol === "estudiante" ? ventanaVigente() : Promise.resolve(null),
-    // La campana vive en el armazón: una consulta para la lista y el contador, con la hora ya formateada (el
-    // navegador no recibe `date-fns` por una campana).
-    misNotificaciones(usuario.id, 8),
     // Solo mientras un developer actúa como otra persona: la barra de arriba dice si lo que haga se guardará.
     usuario.suplantando ? impersonationWriteActivo() : Promise.resolve(false),
     // El juego base de textos para los clientes del portal: el layout raíz solo manda el de las rutas públicas.
@@ -123,18 +142,9 @@ export default async function LayoutPortal({
         // por qué saber en qué bucket vive la foto.
         foto={urlDeAvatar(usuario.fotoUrl)}
         aviso={aviso}
-        avisos={avisos.map((fila) => ({
-          id: fila.id,
-          titulo: fila.titulo,
-          mensaje: fila.mensaje,
-          tipo: fila.tipo,
-          leida: fila.leida,
-          enlace: fila.enlace,
-          cuando: fechaConHora(fila.created_at, null, usuario.idioma),
-        }))}
-        sinLeer={avisos[0]?.sin_leer ?? 0}
+        campana={campana}
         permisos={usuario.permisos}
-        insignias={{ vencidos: vencidas, solicitudes: porAtender }}
+        insignias={insignias}
         rutasOcultas={rutasOcultas}
         cerrarSesion={cerrarSesion}
         conAsistente={asistenteVisible}

@@ -5,6 +5,7 @@ import { Bell, BellRing, Check, ChevronRight, Megaphone } from "@/components/ui/
 import { useTranslations } from "next-intl";
 
 import { EVENTO_ENVIAR_AVISO } from "@/components/layout/dialogo-enviar-aviso";
+import { Diferido } from "@/components/layout/diferido";
 import { usePermisos } from "@/components/layout/proveedor-permisos";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -31,6 +32,34 @@ export type AvisoVisible = {
   cuando: string;
 };
 
+/** Lo que la campana necesita, en una sola consulta: la lista y el total sin leer de la cuenta. */
+export type DatosCampana = { avisos: readonly AvisoVisible[]; sinLeer: number };
+
+const CLASES_BOTON =
+  "relative flex size-9 items-center justify-center rounded-full transicion-control hover:bg-muted active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+
+/**
+ * La barra superior no espera a los avisos: mientras llegan se ve la campana sola, del mismo tamaño y sin
+ * punto, y al llegar aparece el número. Un botón desactivado y no uno que abra una lista vacía: «no tienes
+ * avisos» sería mentira durante ese instante.
+ */
+export function Campana({ datos }: { datos: Promise<DatosCampana> }) {
+  const t = useTranslations("notifications");
+
+  return (
+    <Diferido
+      promesa={datos}
+      fallback={
+        <button type="button" disabled aria-label={t("title")} className={CLASES_BOTON}>
+          <Bell className="size-5 text-tinta" />
+        </button>
+      }
+    >
+      {({ avisos, sinLeer }) => <CampanaConAvisos avisos={avisos} sinLeer={sinLeer} />}
+    </Diferido>
+  );
+}
+
 /**
  * Campana de avisos de la barra superior.
  *
@@ -53,7 +82,7 @@ export type AvisoVisible = {
  * botón que solo lo marca leído. Un `href` vacío llevaría a la propia página y
  * parecería que la aplicación se ha quedado colgada.
  */
-export function Campana({ avisos, sinLeer }: { avisos: readonly AvisoVisible[]; sinLeer: number }) {
+function CampanaConAvisos({ avisos, sinLeer }: DatosCampana) {
   const t = useTranslations("notifications");
   const tAviso = useTranslations("notify");
   const permisos = usePermisos();
@@ -94,7 +123,7 @@ export function Campana({ avisos, sinLeer }: { avisos: readonly AvisoVisible[]; 
   return (
     <DropdownMenu open={abierto} onOpenChange={setAbierto}>
       <DropdownMenuTrigger
-        className="relative flex size-9 items-center justify-center rounded-full transicion-control hover:bg-muted active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className={CLASES_BOTON}
         aria-label={
           sinLeer > 0 ? t("unread", { count: sinLeer }) : t("title")
         }

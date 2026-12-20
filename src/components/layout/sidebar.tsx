@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import Image from "next/image";
 
+import { Diferido, type Insignias } from "@/components/layout/diferido";
 import { usePermisos, useRutasOcultas } from "@/components/layout/proveedor-permisos";
 import { Link, usePathname } from "@/i18n/navigation";
 import { esRutaActiva, itemsDeArea, menuVisibleDe, type ItemNav } from "@/lib/nav";
@@ -62,8 +63,8 @@ export function Sidebar({
   abiertaEnMovil: boolean;
   onCerrarMovil: () => void;
   onCerrarSesion: () => void;
-  /** Números de los distintivos: vencidos (Inicio) y solicitudes que me tocan. */
-  insignias?: { vencidos?: number; solicitudes?: number };
+  /** Números de los distintivos: vencidos (Inicio) y solicitudes que me tocan. Llegan después del menú. */
+  insignias?: Promise<Insignias>;
 }) {
   const t = useTranslations("nav");
   const tComun = useTranslations("common");
@@ -297,7 +298,8 @@ export function Sidebar({
                         texto={t(item.etiqueta)}
                         activo={item.href === hrefActivo}
                         soloIcono={!nombresVisibles}
-                        insignia={item.insignia ? insignias?.[item.insignia] : undefined}
+                        insignias={item.insignia ? insignias : undefined}
+                        claveInsignia={item.insignia}
                         insigniaRoja={item.insignia === "vencidos"}
                       />
                     ))}
@@ -371,7 +373,8 @@ function Enlace({
   activo,
   soloIcono,
   foto,
-  insignia,
+  insignias,
+  claveInsignia,
   insigniaRoja,
 }: {
   item: ItemNav;
@@ -380,8 +383,10 @@ function Enlace({
   soloIcono: boolean;
   /** Solo la fila de perfil la usa: pinta la foto en lugar del icono. */
   foto?: string | null;
-  /** Número del distintivo; con 0 o sin él no se pinta. */
-  insignia?: number;
+  /** Promesa con los números de los distintivos: el enlace se pinta sin esperarla. */
+  insignias?: Promise<Insignias>;
+  /** Cuál de los números lleva este enlace; con 0 o sin él no se pinta. */
+  claveInsignia?: keyof Insignias;
   /** Rojo para lo vencido; el resto va en gris oscuro. */
   insigniaRoja?: boolean;
 }) {
@@ -433,19 +438,27 @@ function Enlace({
         />
       )}
       {!soloIcono && <span className="truncate">{texto}</span>}
-      {insignia ? (
-        <span
-          aria-label={String(insignia)}
-          data-insignia
-          className={cn(
-            "text-meta ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-semibold tabular-nums",
-            soloIcono && "absolute -top-0.5 -right-0.5",
-            insigniaRoja ? "bg-status-danger text-white" : "border border-status-warning-border bg-status-warning-bg text-status-warning-fg",
-          )}
-        >
-          {insignia > 99 ? "99+" : insignia}
-        </span>
-      ) : null}
+      {insignias && claveInsignia && (
+        <Diferido promesa={insignias}>
+          {(numeros) => {
+            const insignia = numeros[claveInsignia];
+
+            return insignia ? (
+              <span
+                aria-label={String(insignia)}
+                data-insignia
+                className={cn(
+                  "text-meta ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-semibold tabular-nums",
+                  soloIcono && "absolute -top-0.5 -right-0.5",
+                  insigniaRoja ? "bg-status-danger text-white" : "border border-status-warning-border bg-status-warning-bg text-status-warning-fg",
+                )}
+              >
+                {insignia > 99 ? "99+" : insignia}
+              </span>
+            ) : null;
+          }}
+        </Diferido>
+      )}
     </Link>
   );
 }

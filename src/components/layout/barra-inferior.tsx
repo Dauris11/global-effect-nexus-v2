@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { AiOrb } from "@/components/ui/ai-orb";
+import { Diferido, type Insignias } from "@/components/layout/diferido";
 import { usePermisos } from "@/components/layout/proveedor-permisos";
 import { Link, usePathname } from "@/i18n/navigation";
 import { esRutaActiva, pestanasMoviles, type PestanaMovil } from "@/lib/nav";
@@ -20,8 +21,6 @@ import { cn } from "@/lib/utils";
  * - Menú "Más" como hoja lateral completa.
  * - Soporte de áreas seguras (safe-area-inset-bottom) para iPhones modernos.
  */
-type Insignias = { vencidos?: number; solicitudes?: number };
-
 /**
  * Qué número lleva cada pestaña. Sale de `MODULOS` (el mismo que pinta el sidebar): un módulo con
  * `insignia` la enseña en la pestaña que abre cualquiera de sus pantallas.
@@ -41,7 +40,8 @@ export function BarraInferior({
   rol: Rol;
   menuAbierto: boolean;
   onAbrirMenu: () => void;
-  insignias?: Insignias;
+  /** Llegan después de las pestañas: la barra se pinta sin esperarlas. */
+  insignias?: Promise<Insignias>;
   /** La persona tiene `ia.usar`: el centro de la barra abre Elly. Sin él, cuatro pestañas. */
   conAsistente?: boolean;
 }) {
@@ -69,25 +69,24 @@ export function BarraInferior({
   const visibles = [p0, p1, p2].flatMap((p) =>
     p?.tipo === "enlace" ? [insigniaDePestana(p.href)] : [],
   );
-  const numeroDe = (pestana: PestanaMovil): number => {
+  const numeroDe = (pestana: PestanaMovil, numeros: Insignias): number => {
     if (pestana.tipo === "enlace") {
       const clave = insigniaDePestana(pestana.href);
 
-      return clave ? (insignias?.[clave] ?? 0) : 0;
+      return clave ? (numeros[clave] ?? 0) : 0;
     }
 
     return (["vencidos", "solicitudes"] as const)
       .filter((k) => !visibles.includes(k))
-      .reduce((n, k) => n + (insignias?.[k] ?? 0), 0);
+      .reduce((n, k) => n + (numeros[k] ?? 0), 0);
   };
 
   const renderItem = (pestana: PestanaMovil | undefined, clave: string) => {
     if (!pestana) return <li key={clave} />;
     const Icono = pestana.icono;
-    const numero = numeroDe(pestana);
     // Rojo solo para lo vencido, como en el sidebar; «Más» es rojo si esconde algo vencido.
-    const roja =
-      pestana.tipo === "enlace" ? insigniaDePestana(pestana.href) === "vencidos" : !visibles.includes("vencidos") && (insignias?.vencidos ?? 0) > 0;
+    const esRoja = (numeros: Insignias) =>
+      pestana.tipo === "enlace" ? insigniaDePestana(pestana.href) === "vencidos" : !visibles.includes("vencidos") && (numeros.vencidos ?? 0) > 0;
     const esActiva = pestana.tipo === "mas" ? menuAbierto : pestana === activa;
     const clases = cn(
       "group flex h-full flex-col items-center justify-center gap-1 text-xs font-medium transicion-control outline-none focus-visible:bg-muted active:scale-95",
@@ -104,20 +103,37 @@ export function BarraInferior({
               esActiva && "-translate-y-0.5",
             )}
           />
-          {numero > 0 && (
-            <span
-              data-insignia
-              className={cn(
-                "absolute -top-1.5 left-3 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-background px-1 text-[10px] leading-none font-semibold tabular-nums",
-                roja ? "bg-status-danger text-white" : "bg-tinta text-background",
-              )}
-            >
-              {numero > 99 ? "99+" : numero}
-            </span>
+          {insignias && (
+            <Diferido promesa={insignias}>
+              {(numeros) => {
+                const numero = numeroDe(pestana, numeros);
+
+                return numero > 0 ? (
+                  <span
+                    data-insignia
+                    className={cn(
+                      "absolute -top-1.5 left-3 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-background px-1 text-[10px] leading-none font-semibold tabular-nums",
+                      esRoja(numeros) ? "bg-status-danger text-white" : "bg-tinta text-background",
+                    )}
+                  >
+                    {numero > 99 ? "99+" : numero}
+                  </span>
+                ) : null;
+              }}
+            </Diferido>
           )}
         </span>
         <span className="max-w-full truncate px-1">{t(pestana.etiqueta)}</span>
-        {numero > 0 && <span className="sr-only">{t("badgeCount", { count: numero })}</span>}
+        {/* Después del nombre, como antes: el lector dice «Inicio, 3 pendientes» y no al revés. */}
+        {insignias && (
+          <Diferido promesa={insignias}>
+            {(numeros) => {
+              const numero = numeroDe(pestana, numeros);
+
+              return numero > 0 ? <span className="sr-only">{t("badgeCount", { count: numero })}</span> : null;
+            }}
+          </Diferido>
+        )}
       </>
     );
 

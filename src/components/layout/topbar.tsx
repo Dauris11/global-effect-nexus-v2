@@ -15,7 +15,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 
 import { BuscadorComandos } from "@/components/layout/buscador-comandos";
-import { Campana, type AvisoVisible } from "@/components/layout/campana";
+import { Campana, type DatosCampana } from "@/components/layout/campana";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { RolBadge } from "@/components/app/rol-badge";
@@ -66,8 +66,7 @@ export function TopBar({
   nombre,
   foto,
   aviso,
-  avisos,
-  sinLeer,
+  campana,
   onCerrarSesion,
 }: {
   rol: Rol;
@@ -83,10 +82,8 @@ export function TopBar({
    * fecha de caducidad y hay que verlo desde cualquier pantalla.
    */
   aviso: { texto: string; href: string } | null;
-  /** Últimos avisos de `notificacion`, ya formateados en el servidor. */
-  avisos: readonly AvisoVisible[];
-  /** Sin leer del total de la cuenta, no de los `avisos` que llegan. */
-  sinLeer: number;
+  /** Últimos avisos de `notificacion` (ya formateados en el servidor) y el total sin leer, cuando lleguen. */
+  campana: Promise<DatosCampana>;
   onCerrarSesion: () => void;
 }) {
   const t = useTranslations("nav");
@@ -209,7 +206,7 @@ export function TopBar({
           </>
         )}
 
-        <Campana avisos={avisos} sinLeer={sinLeer} />
+        <Campana datos={campana} />
 
         <DropdownMenu>
           <DropdownMenuTrigger

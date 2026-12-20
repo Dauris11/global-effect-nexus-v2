@@ -6,7 +6,8 @@ import { useState, useSyncExternalStore } from "react";
 
 import { DialogoEnviarAviso } from "@/components/layout/dialogo-enviar-aviso";
 import { BarraInferior } from "@/components/layout/barra-inferior";
-import type { AvisoVisible } from "@/components/layout/campana";
+import type { DatosCampana } from "@/components/layout/campana";
+import type { Insignias } from "@/components/layout/diferido";
 import { Sidebar } from "@/components/layout/sidebar";
 import { ActivarNotificaciones } from "@/components/layout/activar-notificaciones";
 import { ProveedorVistaRapida } from "@/components/acciones/vista-rapida";
@@ -38,8 +39,7 @@ export function AppShell({
   nombre,
   foto,
   aviso,
-  avisos,
-  sinLeer,
+  campana,
   permisos,
   insignias,
   rutasOcultas,
@@ -59,13 +59,15 @@ export function AppShell({
   foto: string | null;
   /** Aviso de la cabecera, ya traducido. `null` cuando no hay nada que anunciar. */
   aviso: { texto: string; href: string } | null;
-  /** Últimos avisos de la cuenta, para la campana de la cabecera. */
-  avisos: readonly AvisoVisible[];
-  sinLeer: number;
+  /**
+   * Últimos avisos de la cuenta y su total sin leer, para la campana de la cabecera. Promesa: el armazón se
+   * pinta sin esperarla y la campana la lee en su propio `Suspense`.
+   */
+  campana: Promise<DatosCampana>;
   /** Permisos efectivos de la persona: el menú los usa para mostrar lo habilitado a título personal. */
   permisos: readonly Permiso[];
-  /** Números de los distintivos del menú (vencidos de Inicio, solicitudes que me tocan). */
-  insignias?: { vencidos?: number; solicitudes?: number };
+  /** Números de los distintivos del menú (vencidos de Inicio, solicitudes que me tocan), cuando lleguen. */
+  insignias?: Promise<Insignias>;
   /** Rutas del menú que hoy no aplican (p. ej. la prematrícula fuera de su ventana). */
   rutasOcultas?: readonly string[];
   /** Server Action; cierra la sesión de Supabase y redirige al login. */
@@ -143,8 +145,7 @@ export function AppShell({
               nombre={nombre}
               foto={foto}
               aviso={aviso}
-              avisos={avisos}
-              sinLeer={sinLeer}
+              campana={campana}
               onCerrarSesion={() => void cerrarSesion()}
             />
           </div>
