@@ -24,11 +24,6 @@ import { GraficaAnillo, GraficaBarras } from "@/components/dashboard/graficas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  AccionesFormulario,
-  FormularioGuiado,
-  PasoFormulario,
-} from "@/components/ui/formulario-guiado";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -58,6 +53,7 @@ import type {
 } from "@/server/academico/consultas";
 
 import { Paginado } from "@/components/app/paginado";
+import { SidePanelForm } from "@/components/app/side-panel-form";
 /** Clase del desplegable nativo, repetida tal cual en el resto del proyecto. */
 const SELECT =
   "campo w-full";
@@ -255,7 +251,7 @@ export function GestionMaterias({
                 );
               })}
 
-              {puedeEscribir && editando !== "nueva" && (
+              {puedeEscribir && (
                 <Button
                   type="button"
                   size="sm"
@@ -268,8 +264,12 @@ export function GestionMaterias({
             </div>
           </div>
 
-          {editando === "nueva" && (
+          {/* Un solo panel para alta y edición. `key`: abrir otra materia monta el formulario de cero,
+              sin arrastrar el profesor elegido ni el error de la anterior. */}
+          {editando !== null && (
             <FormularioMateria
+              key={editando}
+              materia={editando === "nueva" ? undefined : materias.find((m) => m.id === editando)}
               periodos={periodos}
               docentes={docentes}
               alTerminar={() => setEditando(null)}
@@ -325,21 +325,12 @@ export function GestionMaterias({
                       <ul className="divide-y border-t border-linea bg-card px-4">
                         <Paginado como="item">{grupo.items.map((materia) => (
                           <li key={materia.id} className="group py-3">
-                            {editando === materia.id ? (
-                              <FormularioMateria
-                                materia={materia}
-                                periodos={periodos}
-                                docentes={docentes}
-                                alTerminar={() => setEditando(null)}
-                              />
-                            ) : (
-                              <FilaMateria
-                                materia={materia}
-                                docentes={docentes}
-                                puedeEscribir={puedeEscribir}
-                                alEditar={() => setEditando(materia.id)}
-                              />
-                            )}
+                            <FilaMateria
+                              materia={materia}
+                              docentes={docentes}
+                              puedeEscribir={puedeEscribir}
+                              alEditar={() => setEditando(materia.id)}
+                            />
                           </li>
                         ))}</Paginado>
                       </ul>
@@ -506,7 +497,11 @@ function FilaMateria({
   );
 }
 
-/** Alta y edición. Sin `materia`, es un alta. */
+/**
+ * Alta y edición en panel lateral (docs/ux-rules.md §6–7). Sin `materia`, es un alta. A la vista
+ * solo el nombre, que es lo único que `guardarMateria` rechaza vacío; código, créditos, período,
+ * estado, descripción y docencia van en «Más detalles», que plegado se oculta pero se envía.
+ */
 function FormularioMateria({
   materia,
   periodos,
@@ -546,30 +541,18 @@ function FormularioMateria({
   const clave = materia?.id ?? "nueva";
 
   return (
-    <form action={enviar} className="space-y-3 border-t pt-3 first:border-t-0">
-      <div>
-        <p className="text-sm font-semibold">
-          {materia ? t("editSubject.title") : t("newSubject.title")}
-        </p>
-      </div>
-
-      <input type="hidden" name="id" value={materia?.id ?? ""} />
-
-      <FormularioGuiado>
-        <PasoFormulario titulo={t("pasos.materia")}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-1.5 lg:col-span-2">
-              <Label htmlFor={`m-nombre-${clave}`}>{t("subject.name")}</Label>
-              <Input
-                id={`m-nombre-${clave}`}
-                name="nombre"
-                defaultValue={materia?.nombre}
-                placeholder={t("newSubject.namePlaceholder")}
-                required
-                maxLength={160}
-              />
-            </div>
-
+    <SidePanelForm
+      open
+      onOpenChange={(abierto) => !abierto && alTerminar()}
+      title={materia ? t("editSubject.title") : t("newSubject.title")}
+      icon={Library}
+      submitLabel={materia ? t("rowActions.save") : t("newSubject.create")}
+      submitIcon={<Save className="size-4" />}
+      pending={enviando}
+      action={enviar}
+      moreDetails={
+        <>
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor={`m-codigo-${clave}`}>{t("subject.code")}</Label>
               <Input
@@ -642,10 +625,8 @@ function FormularioMateria({
               rows={2}
             />
           </div>
-        </PasoFormulario>
 
-        <PasoFormulario titulo={t("pasos.docencia")}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor={`m-profesor-${clave}`}>{t("subject.teacher")}</Label>
               <select
@@ -681,7 +662,7 @@ function FormularioMateria({
               </div>
             )}
 
-            <div className="space-y-1.5 lg:col-span-2">
+            <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor={`m-horario-${clave}`}>{t("subject.schedule")}</Label>
               <Input
                 id={`m-horario-${clave}`}
@@ -702,46 +683,33 @@ function FormularioMateria({
               />
             </div>
           </div>
-        </PasoFormulario>
+        </>
+      }
+    >
+      <input type="hidden" name="id" value={materia?.id ?? ""} />
 
-        {estado.estado !== "inicial" && estado.estado !== "ok" && (
-          <p role="alert" className={ALERTA_RIESGO.contenedor}>
-            <AlertCircle className={ALERTA_RIESGO.icono} />
-            <span className={ALERTA_RIESGO.texto}>
-              {estado.estado === "nombre_vacio"
-                ? t("newSubject.nameRequired")
-                : t("newSubject.error")}
-            </span>
-          </p>
-        )}
+      <div className="space-y-1.5">
+        <Label htmlFor={`m-nombre-${clave}`}>{t("subject.name")}</Label>
+        <Input
+          id={`m-nombre-${clave}`}
+          name="nombre"
+          defaultValue={materia?.nombre}
+          placeholder={t("newSubject.namePlaceholder")}
+          required
+          maxLength={160}
+        />
+      </div>
 
-        <AccionesFormulario>
-          <div className="flex items-center gap-2">
-            <Button
-              type="submit"
-              size="sm"
-              cargando={enviando}
-            >
-              {enviando ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Save className="size-4" />
-              )}
-              {enviando
-                ? materia
-                  ? t("rowActions.saving")
-                  : t("newSubject.creating")
-                : materia
-                  ? t("rowActions.save")
-                  : t("newSubject.create")}
-            </Button>
-
-            <Button type="button" variant="ghost" size="sm" onClick={alTerminar}>
-              {t("cancel")}
-            </Button>
-          </div>
-        </AccionesFormulario>
-      </FormularioGuiado>
-    </form>
+      {estado.estado !== "inicial" && estado.estado !== "ok" && (
+        <p role="alert" className={ALERTA_RIESGO.contenedor}>
+          <AlertCircle className={ALERTA_RIESGO.icono} />
+          <span className={ALERTA_RIESGO.texto}>
+            {estado.estado === "nombre_vacio"
+              ? t("newSubject.nameRequired")
+              : t("newSubject.error")}
+          </span>
+        </p>
+      )}
+    </SidePanelForm>
   );
 }

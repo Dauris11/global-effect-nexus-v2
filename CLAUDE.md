@@ -32,8 +32,8 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
 
 ## Reglas duras
 
-1. **Marca:** turquesa `#2096BA`, hover `#187a99`, oscuro `#0a6a8a`, suave
-   `#5FB8D4`, tinta `#171A1D` y grises. Nada de arcoíris. `SEMAFORO`
+1. **Marca:** turquesa `#2096BA`, hover `#177a99`, oscuro `#156f8c`, suave
+   `#74c5dd`, tinta `#171A1D` y grises. Nada de arcoíris. `SEMAFORO`
    (`#1E9E6A`/`#B4342B`) solo para estados de entidad y siempre con icono.
    Usa los tokens y `src/lib/paleta.ts`, no hex sueltos.
    **EXCEPCIÓN — colores de estado (nov 2026):** los colores de la marca NO se

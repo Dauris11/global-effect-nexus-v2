@@ -9,6 +9,7 @@ import {
   Info,
   Loader2,
   Plus,
+  Save,
   Sparkles,
   Trash2,
   Users,
@@ -22,11 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/app/empty-state";
-import {
-  AccionesFormulario,
-  FormularioGuiado,
-  PasoFormulario,
-} from "@/components/ui/formulario-guiado";
+import { SidePanelForm } from "@/components/app/side-panel-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -125,6 +122,8 @@ export function GestionClases360({
   const [asistenciaEn, setAsistenciaEn] = useState<string | null>(
     seccionInicial === "asistencia" ? claseInicialId : null,
   );
+
+  const claseDeTarea = tareaEn ? clases.find((c) => c.id === tareaEn) ?? null : null;
 
   const serieInscritos = [...clases]
     .map((c) => ({
@@ -326,12 +325,16 @@ export function GestionClases360({
                     </div>
                   </div>
 
-                  {tareaEn === clase.id && (
-                    <FormularioTarea
-                      materiaId={clase.id}
-                      periodos={periodosDeTarea[clase.id] ?? []}
-                      alTerminar={() => setTareaEn(null)}
-                    />
+                  {/* Sin inscritos no hay período donde publicar: el aviso se queda en la lista, junto a la
+                      clase, en vez de abrir un panel cuyo botón no podría hacer nada. */}
+                  {tareaEn === clase.id && (periodosDeTarea[clase.id] ?? []).length === 0 && (
+                    <p
+                      role="status"
+                      className="border-linea text-tinta-2 mt-3 flex items-center gap-2 border-t pt-3 text-xs"
+                    >
+                      <Info className="size-4 shrink-0" aria-hidden />
+                      {t("errNoPeriod")}
+                    </p>
                   )}
 
                   {publicacionesEn === clase.id && (
@@ -364,6 +367,17 @@ export function GestionClases360({
           )}
         </CardContent>
       </Card>
+
+      {/* `key`: abrir el panel para otra clase lo monta de cero, sin arrastrar lo escrito ni el error. */}
+      {claseDeTarea && (periodosDeTarea[claseDeTarea.id] ?? []).length > 0 && (
+        <FormularioTarea
+          key={claseDeTarea.id}
+          materiaId={claseDeTarea.id}
+          nombreClase={claseDeTarea.nombre}
+          periodos={periodosDeTarea[claseDeTarea.id] ?? []}
+          alTerminar={() => setTareaEn(null)}
+        />
+      )}
     </div>
   );
 }
@@ -410,13 +424,19 @@ function TablaInscritos({
   );
 }
 
-/** Publicar una tarea o examen en una clase de 360. */
+/**
+ * Publicar una tarea o examen en una clase de 360, en panel lateral (docs/ux-rules.md §6–7).
+ * A la vista solo lo que `publicarTarea` rechaza vacío: el título y el período. Lo demás tiene
+ * un valor por defecto que sirve y va en «Más detalles», que plegado se oculta pero se envía.
+ */
 function FormularioTarea({
   materiaId,
+  nombreClase,
   periodos,
   alTerminar,
 }: {
   materiaId: string;
+  nombreClase: string;
   periodos: readonly PeriodoParaTarea[];
   alTerminar: () => void;
 }) {
@@ -430,172 +450,153 @@ function FormularioTarea({
     { estado: "inicial" },
   );
 
-  // Sin inscritos no hay período donde publicar y el botón queda inactivo: se
-  // dice por qué, o parece que no funciona.
-  if (periodos.length === 0) {
-    return (
-      <p
-        role="status"
-        className="border-linea text-tinta-2 mt-3 flex items-center gap-2 border-t pt-3 text-xs"
-      >
-        <Info className="size-4 shrink-0" aria-hidden />
-        {t("errNoPeriod")}
-      </p>
-    );
-  }
+  const detalles = (
+    <>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor={`t-tipo-${materiaId}`}>{t("taskType")}</Label>
+          <select id={`t-tipo-${materiaId}`} name="tipo" className={SELECTOR}>
+            <option value="tarea">{t("taskTypeTask")}</option>
+            <option value="examen">{t("taskTypeExam")}</option>
+            <option value="material">{t("taskTypeMaterial")}</option>
+            <option value="anuncio">{t("taskTypeAnnouncement")}</option>
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor={`t-vence-${materiaId}`}>{t("taskDue")}</Label>
+          <Input id={`t-vence-${materiaId}`} name="vence" type="datetime-local" />
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor={`t-desc-${materiaId}`}>{t("taskDescription")}</Label>
+        <EditorMarkdown id={`t-desc-${materiaId}`} name="descripcion" maxLength={MAXIMO_DESCRIPCION_TAREA} rows={4} />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor={`t-url-${materiaId}`}>{t("taskResourceUrl")}</Label>
+        <Input
+          id={`t-url-${materiaId}`}
+          name="archivo_url"
+          type="url"
+          placeholder="https://..."
+          maxLength={500}
+        />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor={`t-peso-${materiaId}`}>{t("taskWeight")}</Label>
+          <Input
+            id={`t-peso-${materiaId}`}
+            name="peso"
+            type="number"
+            min={0.01}
+            max={100}
+            step="0.01"
+            defaultValue={1}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor={`t-puntos-${materiaId}`}>{t("taskMaxPoints")}</Label>
+          <Input
+            id={`t-puntos-${materiaId}`}
+            name="puntaje_maximo"
+            type="number"
+            min={1}
+            max={1000}
+            defaultValue={100}
+          />
+        </div>
+      </div>
+
+      <OpcionesEntrega modoInicial="ambos" />
+
+      <div className="space-y-1.5 sm:max-w-48">
+        <Label htmlFor={`t-limite-${materiaId}`}>{t("taskMaxMb")}</Label>
+        <Input
+          id={`t-limite-${materiaId}`}
+          name="limite_mb"
+          type="number"
+          min={1}
+          max={MAXIMO_MB_ENTREGA}
+          defaultValue={MAXIMO_MB_ENTREGA}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor={`t-instrucciones-${materiaId}`}>{t("taskRubric")}</Label>
+        <Textarea
+          id={`t-instrucciones-${materiaId}`}
+          name="instrucciones_entrega"
+          maxLength={1500}
+          rows={2}
+        />
+      </div>
+
+      <input type="hidden" name="permite_entregas_tardias" value="false" />
+      <label className="flex cursor-pointer items-center gap-2">
+        <input
+          type="checkbox"
+          name="permite_entregas_tardias"
+          value="true"
+          defaultChecked
+          className="border-input text-marca-600 focus:ring-ring size-4 rounded"
+        />
+        <span className="text-tinta-2 text-xs">{t("taskAllowLate")}</span>
+      </label>
+    </>
+  );
 
   return (
-    <form action={enviar} className="border-linea mt-3 space-y-3 border-t pt-3">
+    <SidePanelForm
+      open
+      onOpenChange={(abierto) => !abierto && alTerminar()}
+      title={t("newTask")}
+      description={nombreClase}
+      icon={FileText}
+      submitLabel={t("newTask")}
+      submitIcon={<Save className="size-4" />}
+      pending={enviando}
+      action={enviar}
+      moreDetails={detalles}
+    >
       <input type="hidden" name="materia" value={materiaId} />
 
-      <FormularioGuiado>
-        <PasoFormulario titulo={t("pasos.tarea")}>
-          <div className="grid gap-3 sm:grid-cols-4">
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor={`t-titulo-${materiaId}`}>{t("taskTitle")}</Label>
-              <Input id={`t-titulo-${materiaId}`} name="titulo" required maxLength={160} />
-            </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`t-titulo-${materiaId}`}>{t("taskTitle")}</Label>
+        <Input id={`t-titulo-${materiaId}`} name="titulo" required maxLength={160} />
+      </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor={`t-tipo-${materiaId}`}>{t("taskType")}</Label>
-              <select id={`t-tipo-${materiaId}`} name="tipo" className={SELECTOR}>
-                <option value="tarea">{t("taskTypeTask")}</option>
-                <option value="examen">{t("taskTypeExam")}</option>
-                <option value="material">{t("taskTypeMaterial")}</option>
-                <option value="anuncio">{t("taskTypeAnnouncement")}</option>
-              </select>
-            </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`t-periodo-${materiaId}`}>{t("taskPeriod")}</Label>
+        <select
+          id={`t-periodo-${materiaId}`}
+          name="periodo"
+          required
+          defaultValue={(periodos.find((p) => p.vigente) ?? periodos[0])?.id}
+          className={SELECTOR}
+        >
+          {periodos.map((periodo) => (
+            <option key={periodo.id} value={periodo.id}>
+              {periodo.nombre}
+            </option>
+          ))}
+        </select>
+      </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor={`t-vence-${materiaId}`}>{t("taskDue")}</Label>
-              <Input id={`t-vence-${materiaId}`} name="vence" type="datetime-local" />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor={`t-desc-${materiaId}`}>{t("taskDescription")}</Label>
-            <EditorMarkdown id={`t-desc-${materiaId}`} name="descripcion" maxLength={MAXIMO_DESCRIPCION_TAREA} rows={4} />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor={`t-url-${materiaId}`}>{t("taskResourceUrl")}</Label>
-            <Input
-              id={`t-url-${materiaId}`}
-              name="archivo_url"
-              type="url"
-              placeholder="https://..."
-              maxLength={500}
-            />
-          </div>
-        </PasoFormulario>
-
-        <PasoFormulario titulo={t("pasos.evaluacion")}>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor={`t-periodo-${materiaId}`}>{t("taskPeriod")}</Label>
-              <select
-                id={`t-periodo-${materiaId}`}
-                name="periodo"
-                required
-                defaultValue={(periodos.find((p) => p.vigente) ?? periodos[0])?.id}
-                className={SELECTOR}
-              >
-                {periodos.map((periodo) => (
-                  <option key={periodo.id} value={periodo.id}>
-                    {periodo.nombre}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor={`t-peso-${materiaId}`}>{t("taskWeight")}</Label>
-              <Input
-                id={`t-peso-${materiaId}`}
-                name="peso"
-                type="number"
-                min={0.01}
-                max={100}
-                step="0.01"
-                defaultValue={1}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor={`t-puntos-${materiaId}`}>{t("taskMaxPoints")}</Label>
-              <Input
-                id={`t-puntos-${materiaId}`}
-                name="puntaje_maximo"
-                type="number"
-                min={1}
-                max={1000}
-                defaultValue={100}
-              />
-            </div>
-          </div>
-        </PasoFormulario>
-
-        <PasoFormulario titulo={t("pasos.entrega")}>
-          <OpcionesEntrega modoInicial="ambos" />
-          <div className="space-y-1.5 sm:max-w-48">
-            <Label htmlFor={`t-limite-${materiaId}`}>{t("taskMaxMb")}</Label>
-            <Input
-              id={`t-limite-${materiaId}`}
-              name="limite_mb"
-              type="number"
-              min={1}
-              max={MAXIMO_MB_ENTREGA}
-              defaultValue={MAXIMO_MB_ENTREGA}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor={`t-instrucciones-${materiaId}`}>{t("taskRubric")}</Label>
-            <Textarea
-              id={`t-instrucciones-${materiaId}`}
-              name="instrucciones_entrega"
-              maxLength={1500}
-              rows={2}
-            />
-          </div>
-
-          <label className="flex cursor-pointer items-center gap-2">
-            <input
-              type="checkbox"
-              name="permite_entregas_tardias"
-              value="true"
-              defaultChecked
-              className="border-input text-marca-600 focus:ring-ring size-4 rounded"
-            />
-            <span className="text-tinta-2 text-xs">{t("taskAllowLate")}</span>
-          </label>
-        </PasoFormulario>
-
-        {estado.estado !== "inicial" && estado.estado !== "ok" && (
-          <p role="alert" className="text-destructive text-xs">
-            {estado.estado === "nombre_vacio"
-              ? t("taskTitleRequired")
-              : estado.estado === "no_encontrado"
-                ? t("errOwner")
-                : estado.estado === "invalido" && periodos.length === 0
-                  ? t("errNoPeriod")
-                  : t("errGeneric")}
-          </p>
-        )}
-
-        <AccionesFormulario>
-          <div className="flex items-center gap-2">
-            <Button type="submit" size="sm" disabled={enviando || periodos.length === 0}>
-              {enviando && <Loader2 className="size-4 animate-spin" />}
-              {t("newTask")}
-            </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={alTerminar}>
-              {t("cancel")}
-            </Button>
-          </div>
-        </AccionesFormulario>
-      </FormularioGuiado>
-    </form>
+      {estado.estado !== "inicial" && estado.estado !== "ok" && (
+        <p role="alert" className="text-destructive text-xs">
+          {estado.estado === "nombre_vacio"
+            ? t("taskTitleRequired")
+            : estado.estado === "no_encontrado"
+              ? t("errOwner")
+              : t("errGeneric")}
+        </p>
+      )}
+    </SidePanelForm>
   );
 }
 

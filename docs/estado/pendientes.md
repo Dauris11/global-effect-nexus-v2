@@ -69,9 +69,18 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   diálogo, a propósito: detalle de evento, minuta y cancelación de reunión, comentarios de tarea. Sin ver en
   navegador. En reunión, modalidad y enlace quedan en «Más detalles»: si se elige virtual sin enlace, el aviso
   sale al enviar.
+- [x] Formularios dentro de la lista → `SidePanelForm` (20 dic 2026): tarea de Clases 360 (título y período a la
+  vista), materia de Académico (nombre), materia y ventana de Prematrícula 360 (nombre y cupo; período, tanda y
+  fechas) y la carga de calificaciones (ahora botón «Subir calificaciones» como acción principal de la página; se
+  abre solo si llega `universidadInicial` desde Estudiantes). Clave nueva `global360.editSubject`; el lápiz de cada
+  materia decía «Guardar». Sin ver en navegador.
+- [x] Entregas tardías: desmarcar la casilla no hacía nada (no se envía y el servidor leía `!== "false"`). Ahora
+  va un oculto «false» y el servidor solo permite si llega «true» (o si no llega nada, como antes para otros).
+- [x] Normas alineadas con el código: colores de estado, botón en píldora, campos de 40 px y chip activo en marca
+  en `ux-rules.md`; `StatusBadge` con punto + texto en `ux-rules.md` y `design-system.md`; hex de la marca
+  (#177a99, #156f8c, #74c5dd) en `CLAUDE.md`, `AGENTS.md`, `design-system.md` y `09-sistema-visual.md`.
 - [ ] Formularios que faltan: el alta de expediente sigue en un diálogo con 6 secciones (más de 12 campos: según
-  §6 debería ser página); los formularios dentro de la lista en `gestion-clases-360`, `gestion-materias`,
-  `global360/administracion` y la carga de calificaciones. Los de página propia (alta de inventario, edición del
+  §6 debería ser página). Los de página propia (alta de inventario, edición del
   expediente, rendición, documento de IA, viaje puntual) pueden quedarse: `PasoFormulario` es la sección aprobada.
 - [ ] `src/components/patrocinadores/gestion-patrocinadores.tsx` no lo importa nadie: decidir si se borra.
 - [ ] Revisión de todo (19 dic 2026), lo que queda de la migración fuera de Contabilidad: `FormularioGuiado` en 18,
@@ -86,7 +95,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   - Borde de los campos (`line-strong` #d3d9df) 1,42:1 y del botón secundario 1,25:1 (WCAG 1.4.11 pide 3:1): mínimo `#8f9498`; en oscuro `#535050` → `#666363`.
   - Resaltado de foco de menús y selects (`bg-accent`/`bg-muted`) 1,10:1 sobre blanco: necesita un anillo interior o un fondo de marca más fuerte.
 - [ ] Botones de solo sustantivo que no empiezan por «Nuevo» («Detalles», «Configuración» en menús ⋯): la pasada de verbos solo miró «Nuevo/Nueva», «Sí,», «Listo», «Continuar» y Title Case.
-- [ ] Normas que no cuadran con el código (vistas al documentar el sistema de diseño): `ux-rules.md` da colores de estado viejos (#16A34A…; los tokens son #15803d…), radio de botón 8 px (es píldora), inputs 36 px (son 40) y chip activo en tinta (`design-system.md` dice marca); `StatusBadge` pinta un punto y no el icono de `ICONO_TOKEN`; los alias de `CLAUDE.md` (#187a99, #0a6a8a, #5FB8D4) no son los tokens; `--chart-1…6` aún con ámbar/violeta/esmeralda sin uso.
+- [x] Normas que no cuadran con el código: alineadas el 20 dic 2026 (ver arriba). Queda `--chart-1…6` con ámbar/violeta/esmeralda en `globals.css`, sin uso.
 - [ ] Choques del portal con VectorLab sin decidir: 4 pesos de letra (700 en H1 y cifras), cuerpo 14 px, duraciones 120/160/240 ms, botones y campos animan color y sombra, pastilla de 22 px, `shadow-overlay` con alfa 0,14.
 
 **Cerrado el 14 dic 2026**

@@ -3690,7 +3690,8 @@
     "reminded": "Recordatorio enviado a {nombre}",
     "noAccount": "Esta persona no tiene cuenta de acceso.",
     "closeWindowBtn": "Cerrar ventana",
-    "electionProgress": "{n} de {total} estudiantes eligieron"
+    "electionProgress": "{n} de {total} estudiantes eligieron",
+    "editSubject": "Editar materia"
   },
   "bandeja": {
     "title": "Pendientes",

@@ -15,8 +15,8 @@ de app en el móvil (pestañas abajo, hojas que suben desde abajo).
 
 ## 2. Color — regla dura
 
-- Marca: `marca-500` `#2096BA` · `marca-600` `#187a99` · `marca-700` `#0a6a8a`
-  · `marca-300` `#5FB8D4`. Tinta `#171A1D`. Neutros: `tinta-2`, `tinta-3`,
+- Marca: `marca-500` `#2096BA` · `marca-600` `#177a99` · `marca-700` `#156f8c`
+  · `marca-300` `#74c5dd` (valores de `globals.css`; en oscuro cambian). Tinta `#171A1D`. Neutros: `tinta-2`, `tinta-3`,
   `linea`, `linea-fuerte`, `muted`.
 - El turquesa va **solo** en el CTA principal, en lo activo, en los enlaces y en
   el icono de lo seleccionado. El resto, tinta y grises.
@@ -43,7 +43,7 @@ de app en el móvil (pestañas abajo, hojas que suben desde abajo).
 ### Colores de estado `status-*` (26 nov 2026, `docs/ux-rules.md`)
 
 `success`, `warning`, `danger`, `info`, `progress`, `done` y `neutral`, vía `<StatusBadge>` y
-`src/lib/status-map.ts` (todo estado del sistema se traduce ahí). Siempre con icono; nunca en
+`src/lib/status-map.ts` (todo estado del sistema se traduce ahí). Siempre con su texto (la pastilla lleva punto y etiqueta); nunca en
 botones ni banners. Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa `SERIE` (`paleta.ts`: la marca y siete tonos de la paleta ampliada, ocho colores en un orden validado para daltonismo; la novena serie va a gris). Conviven con los `est-*`/`pri-*` de abajo, que quedan para el
 estado y la prioridad de las tareas de trabajo.
 

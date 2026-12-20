@@ -47,15 +47,19 @@ export default async function PaginaSubirCalificaciones({
 
   return (
     <div className="animate-entrada space-y-6">
-      <PageHeader title={t("title")} />
-
-      <NextIntlClientProvider messages={mensajes}>
-        <FormularioCarga
-          universidades={universidades}
-          anioInicial={new Date().getFullYear()}
-          universidadInicial={universidadInicial?.id ?? ""}
-        />
-      </NextIntlClientProvider>
+      {/* El alta vive en un panel lateral: la acción principal de la página lo abre. */}
+      <PageHeader
+        title={t("title")}
+        primaryAction={
+          <NextIntlClientProvider messages={mensajes}>
+            <FormularioCarga
+              universidades={universidades}
+              anioInicial={new Date().getFullYear()}
+              universidadInicial={universidadInicial?.id ?? ""}
+            />
+          </NextIntlClientProvider>
+        }
+      />
 
       {recientes.length > 0 && (
         <section className="space-y-2">

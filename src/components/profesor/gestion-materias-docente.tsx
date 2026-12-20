@@ -503,6 +503,7 @@ function FormularioTareaMateria({
         />
       </div>
 
+      <input type="hidden" name="permite_entregas_tardias" value="false" />
       <label className="flex cursor-pointer items-center gap-2 pt-0.5">
         <input
           type="checkbox"

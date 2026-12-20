@@ -212,7 +212,10 @@ export async function publicarTarea(
   // lo que la entrega sabe guardar (`FORMATOS_ENTREGA` de moodle/acciones).
   const formatosPermitidos = formatosDeGrupos(datos.getAll("formato").map(String));
   const puntajeMaximo = Math.max(1, Math.min(1000, Number(datos.get("puntaje_maximo") || 100)));
-  const permiteTardias = datos.get("permite_entregas_tardias") !== "false";
+  // Una casilla desmarcada no envía nada: los formularios mandan un oculto «false» y la casilla
+  // añade «true». Sin ninguno de los dos (otro llamador), se permiten, como en la base.
+  const valoresTardias = datos.getAll("permite_entregas_tardias");
+  const permiteTardias = valoresTardias.length === 0 || valoresTardias.includes("true");
   const instrucciones = String(datos.get("instrucciones_entrega") ?? "").trim().slice(0, 2000);
   const archivoUrl = String(datos.get("archivo_url") ?? "").trim().slice(0, 500);
   const periodoId = String(datos.get("periodo") ?? "");
@@ -663,7 +666,10 @@ export async function publicarTareaMateria(
   // lo que la entrega sabe guardar (`FORMATOS_ENTREGA` de moodle/acciones).
   const formatosPermitidos = formatosDeGrupos(datos.getAll("formato").map(String));
   const puntajeMaximo = Math.max(1, Math.min(1000, Number(datos.get("puntaje_maximo") || 100)));
-  const permiteTardias = datos.get("permite_entregas_tardias") !== "false";
+  // Una casilla desmarcada no envía nada: los formularios mandan un oculto «false» y la casilla
+  // añade «true». Sin ninguno de los dos (otro llamador), se permiten, como en la base.
+  const valoresTardias = datos.getAll("permite_entregas_tardias");
+  const permiteTardias = valoresTardias.length === 0 || valoresTardias.includes("true");
   const instrucciones = String(datos.get("instrucciones_entrega") ?? "").trim().slice(0, 2000);
   const archivoUrl = String(datos.get("archivo_url") ?? "").trim().slice(0, 500);
   const peso = Number(datos.get("peso") || 1);

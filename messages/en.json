@@ -3690,7 +3690,8 @@
     "reminded": "Reminder sent to {nombre}",
     "noAccount": "This person has no sign-in account.",
     "closeWindowBtn": "Close window",
-    "electionProgress": "{n} of {total} students have chosen"
+    "electionProgress": "{n} of {total} students have chosen",
+    "editSubject": "Edit subject"
   },
   "bandeja": {
     "title": "To-do",

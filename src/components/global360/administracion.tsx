@@ -11,6 +11,7 @@ import {
   Loader2,
   Pencil,
   Plus,
+  Save,
   X,
 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
@@ -18,14 +19,10 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  AccionesFormulario,
-  FormularioGuiado,
-  PasoFormulario,
-} from "@/components/ui/formulario-guiado";
+import { SidePanelForm } from "@/components/app/side-panel-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AZUL, AZUL_OSCURO, NEUTRO } from "@/lib/paleta";
+import { ALERTA_RIESGO, AZUL, AZUL_OSCURO, NEUTRO } from "@/lib/paleta";
 import { cn } from "@/lib/utils";
 import {
   alternarMateria360,
@@ -76,12 +73,10 @@ export function Administracion360({
               {t("windowsTitle")}
             </CardTitle>
 
-            {!nuevaVentana && (
-              <Button type="button" size="sm" onClick={() => setNuevaVentana(true)}>
-                <CalendarPlus className="size-4" />
-                {t("newWindow")}
-              </Button>
-            )}
+            <Button type="button" size="sm" onClick={() => setNuevaVentana(true)}>
+              <CalendarPlus className="size-4" />
+              {t("newWindow")}
+            </Button>
           </div>
 
           {nuevaVentana && (
@@ -90,7 +85,6 @@ export function Administracion360({
               alTerminar={() => setNuevaVentana(false)}
             />
           )}
-
           {ventanas.length === 0 ? (
             <p className="text-muted-foreground py-6 text-center text-sm">
               {t("windowsEmpty")}
@@ -148,21 +142,12 @@ export function Administracion360({
               {t("catalogTitle")}
             </CardTitle>
 
-            {editando !== "nueva" && (
-              // Secundario: el primario de la pantalla es abrir la ventana de prematrícula (uno por pantalla).
-              <Button type="button" variant="secondary" size="sm" onClick={() => setEditando("nueva")}>
-                <Plus className="size-4" />
-                {t("newSubject")}
-              </Button>
-            )}
+            {/* Secundario: el primario de la pantalla es abrir la ventana de prematrícula (uno por pantalla). */}
+            <Button type="button" variant="secondary" size="sm" onClick={() => setEditando("nueva")}>
+              <Plus className="size-4" />
+              {t("newSubject")}
+            </Button>
           </div>
-
-          {editando === "nueva" && (
-            <FormularioMateria
-              docentes={docentes}
-              alTerminar={() => setEditando(null)}
-            />
-          )}
 
           {materias.length === 0 ? (
             <p className="text-muted-foreground py-6 text-center text-sm">
@@ -201,11 +186,9 @@ export function Administracion360({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      onClick={() =>
-                        setEditando(editando === materia.id ? null : materia.id)
-                      }
-                      title={t("save")}
-                      aria-label={t("save")}
+                      onClick={() => setEditando(materia.id)}
+                      title={t("editSubject")}
+                      aria-label={`${t("editSubject")}: ${materia.nombre}`}
                     >
                       <Pencil className="size-4" />
                     </Button>
@@ -217,25 +200,32 @@ export function Administracion360({
                       icono={materia.activa ? EyeOff : Eye}
                     />
                   </div>
-
-                  {editando === materia.id && (
-                    <FormularioMateria
-                      materia={materia}
-                      docentes={docentes}
-                      alTerminar={() => setEditando(null)}
-                    />
-                  )}
                 </li>
               ))}</Paginado>
             </ul>
           )}
         </CardContent>
       </Card>
+
+      {/* Un solo panel para alta y edición; `key` monta el formulario de cero al cambiar de
+          materia, para que no arrastre los valores ni el error de la anterior. */}
+      {editando !== null && (
+        <FormularioMateria
+          key={editando}
+          materia={materias.find((m) => m.id === editando)}
+          docentes={docentes}
+          alTerminar={() => setEditando(null)}
+        />
+      )}
     </div>
   );
 }
 
-/** Alta y edición de una materia. Con `materia`, es edición. */
+/**
+ * Alta y edición de una materia en panel lateral (docs/ux-rules.md §6–7). Con `materia`, es
+ * edición. A la vista solo lo que la acción exige (nombre y cupo); código, créditos, horas,
+ * docente, horario y aula en «Más detalles», que se envía aunque esté plegado.
+ */
 function FormularioMateria({
   materia,
   docentes,
@@ -258,24 +248,20 @@ function FormularioMateria({
   const clave = materia?.id ?? "nueva";
 
   return (
-    <form action={enviar} className="mt-3 space-y-3 border-t pt-3">
-      <input type="hidden" name="id" value={materia?.id ?? ""} />
-
-      <FormularioGuiado>
-        <PasoFormulario titulo={t("pasos.materia")}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-1.5 lg:col-span-2">
-              <Label htmlFor={`m-nombre-${clave}`}>{t("fieldName")}</Label>
-              <Input
-                id={`m-nombre-${clave}`}
-                name="nombre"
-                defaultValue={materia?.nombre}
-                required
-                maxLength={160}
-                aria-invalid={estado.estado === "nombre_vacio" || undefined}
-              />
-            </div>
-
+    <SidePanelForm
+      open
+      onOpenChange={(abierto) => !abierto && alTerminar()}
+      // Sin clave «Editar materia»: en edición el título es la materia misma.
+      title={materia ? t("editSubject") : t("newSubject")}
+      description={materia?.nombre}
+      icon={GraduationCap}
+      submitLabel={materia ? t("save") : t("newSubject")}
+      submitIcon={<Save className="size-4" />}
+      pending={enviando}
+      action={enviar}
+      moreDetails={
+        <>
+          <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor={`m-codigo-${clave}`}>{t("fieldCode")}</Label>
               <Input
@@ -309,28 +295,26 @@ function FormularioMateria({
               />
             </div>
           </div>
-        </PasoFormulario>
 
-        <PasoFormulario titulo={t("pasos.clase")}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-1.5 lg:col-span-2">
-              <Label htmlFor={`m-docente-${clave}`}>{t("fieldTeacher")}</Label>
-              <select
-                id={`m-docente-${clave}`}
-                name="docente"
-                defaultValue={materia?.docente_id ?? ""}
-                aria-invalid={estado.estado === "docente_invalido" || undefined}
-                className="campo w-full"
-              >
-                <option value="">{t("noTeacher")}</option>
-                {docentes.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.nombre}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor={`m-docente-${clave}`}>{t("fieldTeacher")}</Label>
+            <select
+              id={`m-docente-${clave}`}
+              name="docente"
+              defaultValue={materia?.docente_id ?? ""}
+              aria-invalid={estado.estado === "docente_invalido" || undefined}
+              className="campo w-full"
+            >
+              <option value="">{t("noTeacher")}</option>
+              {docentes.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
 
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor={`m-horario-${clave}`}>{t("fieldSchedule")}</Label>
               <Input
@@ -350,24 +334,41 @@ function FormularioMateria({
                 maxLength={80}
               />
             </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor={`m-cupo-${clave}`}>{t("fieldCapacity")}</Label>
-              <Input
-                id={`m-cupo-${clave}`}
-                name="cupo_maximo"
-                type="number"
-                min={1}
-                required
-                defaultValue={materia?.cupo_maximo ?? 30}
-                aria-invalid={estado.estado === "cupo_invalido" || undefined}
-              />
-            </div>
           </div>
-        </PasoFormulario>
+        </>
+      }
+    >
+      <input type="hidden" name="id" value={materia?.id ?? ""} />
 
-        {estado.estado !== "inicial" && estado.estado !== "ok" && (
-          <p role="alert" className="text-destructive text-xs">
+      <div className="space-y-1.5">
+        <Label htmlFor={`m-nombre-${clave}`}>{t("fieldName")}</Label>
+        <Input
+          id={`m-nombre-${clave}`}
+          name="nombre"
+          defaultValue={materia?.nombre}
+          required
+          maxLength={160}
+          aria-invalid={estado.estado === "nombre_vacio" || undefined}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor={`m-cupo-${clave}`}>{t("fieldCapacity")}</Label>
+        <Input
+          id={`m-cupo-${clave}`}
+          name="cupo_maximo"
+          type="number"
+          min={1}
+          required
+          defaultValue={materia?.cupo_maximo ?? 30}
+          aria-invalid={estado.estado === "cupo_invalido" || undefined}
+        />
+      </div>
+
+      {estado.estado !== "inicial" && estado.estado !== "ok" && (
+        <p role="alert" className={ALERTA_RIESGO.contenedor}>
+          <AlertCircle className={ALERTA_RIESGO.icono} />
+          <span className={ALERTA_RIESGO.texto}>
             {estado.estado === "nombre_vacio"
               ? t("errName")
               : estado.estado === "cupo_invalido"
@@ -375,26 +376,17 @@ function FormularioMateria({
                 : estado.estado === "docente_invalido"
                   ? t("errTeacher")
                   : t("errGeneric")}
-          </p>
-        )}
-
-        <AccionesFormulario>
-          <div className="flex items-center gap-2">
-            <Button type="submit" size="sm" cargando={enviando}>
-              {enviando && <Loader2 className="size-4 animate-spin" />}
-              {enviando ? t("saving") : t("save")}
-            </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={alTerminar}>
-              {t("cancel")}
-            </Button>
-          </div>
-        </AccionesFormulario>
-      </FormularioGuiado>
-    </form>
+          </span>
+        </p>
+      )}
+    </SidePanelForm>
   );
 }
 
-/** Abrir una ventana: período, tanda, apertura, cierre y una nota opcional. */
+/**
+ * Abrir una ventana en panel lateral: período, tanda, apertura y cierre a la vista (los cuatro
+ * los exige la acción); la nota para el anuncio, opcional, en «Más detalles».
+ */
 function FormularioVentana({
   periodos,
   alTerminar,
@@ -413,77 +405,79 @@ function FormularioVentana({
   );
 
   return (
-    <form action={enviar} className="space-y-3 border-t pt-3">
-      <FormularioGuiado>
-        <PasoFormulario titulo={t("pasos.tanda")}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="v-periodo">{t("fieldPeriod")}</Label>
-              <select
-                id="v-periodo"
-                name="periodo"
-                required
-                className="campo w-full"
-              >
-                {periodos.map((periodo) => (
-                  <option key={periodo.id} value={periodo.id}>
-                    {periodo.nombre}
-                  </option>
-                ))}
-              </select>
-            </div>
+    <SidePanelForm
+      open
+      onOpenChange={(abierto) => !abierto && alTerminar()}
+      title={t("newWindow")}
+      icon={CalendarPlus}
+      submitLabel={t("newWindow")}
+      submitIcon={<Save className="size-4" />}
+      pending={enviando}
+      action={enviar}
+      moreDetails={
+        <div className="space-y-1.5">
+          <Label htmlFor="v-mensaje">{t("fieldMessage")}</Label>
+          <Input id="v-mensaje" name="mensaje" maxLength={280} />
+        </div>
+      }
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="v-periodo">{t("fieldPeriod")}</Label>
+          <select id="v-periodo" name="periodo" required className="campo w-full">
+            {periodos.map((periodo) => (
+              <option key={periodo.id} value={periodo.id}>
+                {periodo.nombre}
+              </option>
+            ))}
+          </select>
+        </div>
 
-            {/* Sin valor por defecto a propósito: abrir la tanda equivocada manda a
-                todo el período a elegir en el hueco que no es. */}
-            <div className="space-y-1.5">
-              <Label htmlFor="v-ronda">{t("fieldTanda")}</Label>
-              <select
-                id="v-ronda"
-                name="ronda"
-                required
-                defaultValue=""
-                aria-invalid={estado.estado === "ronda_invalida" || undefined}
-                className="campo w-full"
-              >
-                <option value="" disabled>
-                  {t("fieldTandaPlaceholder")}
-                </option>
-                <option value="1">{t("tanda1")}</option>
-                <option value="2">{t("tanda2")}</option>
-              </select>
-            </div>
-          </div>
-        </PasoFormulario>
+        {/* Sin valor por defecto a propósito: abrir la tanda equivocada manda a
+            todo el período a elegir en el hueco que no es. */}
+        <div className="space-y-1.5">
+          <Label htmlFor="v-ronda">{t("fieldTanda")}</Label>
+          <select
+            id="v-ronda"
+            name="ronda"
+            required
+            defaultValue=""
+            aria-invalid={estado.estado === "ronda_invalida" || undefined}
+            className="campo w-full"
+          >
+            <option value="" disabled>
+              {t("fieldTandaPlaceholder")}
+            </option>
+            <option value="1">{t("tanda1")}</option>
+            <option value="2">{t("tanda2")}</option>
+          </select>
+        </div>
+      </div>
 
-        <PasoFormulario titulo={t("pasos.fechas")}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {/* `datetime-local` porque el anuncio dice fecha Y hora, y es el control
-                que el navegador ya sabe dibujar con el formato de cada idioma. */}
-            <div className="space-y-1.5">
-              <Label htmlFor="v-abre">{t("fieldOpens")}</Label>
-              <Input id="v-abre" name="abre" type="datetime-local" required />
-            </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {/* `datetime-local` porque el anuncio dice fecha Y hora, y es el control
+            que el navegador ya sabe dibujar con el formato de cada idioma. */}
+        <div className="space-y-1.5">
+          <Label htmlFor="v-abre">{t("fieldOpens")}</Label>
+          <Input id="v-abre" name="abre" type="datetime-local" required />
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="v-cierra">{t("fieldCloses")}</Label>
-              <Input
-                id="v-cierra"
-                name="cierra"
-                type="datetime-local"
-                required
-                aria-invalid={estado.estado === "fechas_invalidas" || undefined}
-              />
-            </div>
-          </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="v-cierra">{t("fieldCloses")}</Label>
+          <Input
+            id="v-cierra"
+            name="cierra"
+            type="datetime-local"
+            required
+            aria-invalid={estado.estado === "fechas_invalidas" || undefined}
+          />
+        </div>
+      </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="v-mensaje">{t("fieldMessage")}</Label>
-            <Input id="v-mensaje" name="mensaje" maxLength={280} />
-          </div>
-        </PasoFormulario>
-
-        {estado.estado !== "inicial" && estado.estado !== "ok" && (
-          <p role="alert" className="text-destructive text-xs">
+      {estado.estado !== "inicial" && estado.estado !== "ok" && (
+        <p role="alert" className={ALERTA_RIESGO.contenedor}>
+          <AlertCircle className={ALERTA_RIESGO.icono} />
+          <span className={ALERTA_RIESGO.texto}>
             {estado.estado === "fechas_invalidas"
               ? t("errDates")
               : estado.estado === "fuera_de_periodo"
@@ -493,22 +487,10 @@ function FormularioVentana({
                   : estado.estado === "ventana_solapada"
                     ? t("errOverlap")
                     : t("errGeneric")}
-          </p>
-        )}
-
-        <AccionesFormulario>
-          <div className="flex items-center gap-2">
-            <Button type="submit" size="sm" cargando={enviando}>
-              {enviando && <Loader2 className="size-4 animate-spin" />}
-              {enviando ? t("saving") : t("save")}
-            </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={alTerminar}>
-              {t("cancel")}
-            </Button>
-          </div>
-        </AccionesFormulario>
-      </FormularioGuiado>
-    </form>
+          </span>
+        </p>
+      )}
+    </SidePanelForm>
   );
 }
 

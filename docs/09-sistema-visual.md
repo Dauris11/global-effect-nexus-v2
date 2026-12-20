@@ -38,9 +38,9 @@ en forma de prompt para reconstruirlo. Esto ya no es un prompt: es la regla.
 | Token (utilidad Tailwind) | Valor claro | Uso |
 |---|---|---|
 | `marca-500` | `#2096BA` | CTA, activo, enlaces |
-| `marca-600` | `#187a99` | Hover del CTA, texto turquesa sobre blanco |
-| `marca-700` | `#0a6a8a` | Lo más pesado del azul (completado, prioridad alta) |
-| `marca-300` | `#5FB8D4` | Serie suave de gráficas |
+| `marca-600` | `#177a99` | Hover del CTA, texto turquesa sobre blanco |
+| `marca-700` | `#156f8c` | Lo más pesado del azul (completado, prioridad alta) |
+| `marca-300` | `#74c5dd` | Serie suave de gráficas |
 | `marca-50` / `marca-100` / `marca-200` | `#eef8fb` / `#d5eef6` / `#addded` | Fondos de insignia y fila destacada |
 | `tinta` | `#171A1D` | Texto principal, títulos, foco, lo urgente |
 | `tinta-2` | `#5B6470` | Texto secundario |
