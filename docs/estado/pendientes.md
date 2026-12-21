@@ -322,6 +322,11 @@ Son los cambios «a nivel de reclutador» que se anunciaron. Ninguno está hecho
       opcional, y un botón los pasa en una sola transacción (`moverEnLoteAction`, hasta 500); quien ya cambió de etapa
       se omite; historial por persona y un aviso por profesor. Academia → activo sigue de uno en uno (pide universidad).
       Probado en la base con 120 en 0,7 s (transacción deshecha); sin probar en el navegador.
+- [x] **Micrófono de la entrevista con Elly que parpadeaba (20 dic 2026):** en Vivaldi, Brave o Arc el reconocimiento
+      del navegador falla al instante («network») y `useTranscripcion` lo reencendía sin fin (cada vuelta pedía el
+      micrófono). Ahora los errores fatales no se reenganchan, tres cortes seguidos en 2 s paran, y con «network» se graba
+      en tramos de 20 s que transcribe ElevenLabs (`/api/ia/transcribir`), como el dictado. **Pendiente:** probarlo en la
+      Mac del usuario; el respaldo gasta del cupo mensual de voz.
 - [x] **Expedientes: vistas, orden y exportar (20 dic 2026):** Lista · Tarjetas · Tablero · Pasar en lote son vistas de
       Expedientes (`?vista=`); la pestaña «Reclutamiento» desaparece y su ruta redirige al tablero. «Ordenar por» va aparte
       (`SelectorOrden`) y sale el filtro «Situación» (queda en la URL para los enlaces de En riesgo). La lista muestra la

@@ -54,10 +54,22 @@ function constructor(): ConstructorReconocimiento | null {
 
 // ── Transcripción continua (entrevista) ─────────────────────────────────────────
 
+/** Errores tras los que volver a encender el reconocimiento solo repite el fallo (y hace parpadear el micrófono). */
+const ERRORES_FATALES = new Set(["not-allowed", "service-not-allowed", "network", "audio-capture", "language-not-supported"]);
+
+/** Cada tramo de grabación del respaldo: corto para que el texto vaya llegando, largo para no partir tanto las frases. */
+const TRAMO_MS = 20_000;
+
 /**
  * Escucha larga para la entrevista de ingreso: modo continuo y, como Chrome corta solo tras un silencio o un
  * minuto, se vuelve a enganchar mientras no se pause. Acumula lo definitivo en `texto` y deja lo que se está
  * oyendo en `parcial`. `setTexto` deja corregir a mano lo transcrito.
+ *
+ * Por qué el micrófono «parpadeaba» (20 dic 2026): en Vivaldi, Brave o Arc la API existe pero el servicio de Google
+ * no, y `start()` falla al instante con «network»; `onend` lo volvía a encender, fallaba otra vez… sin fin, y cada
+ * vuelta pedía el micrófono de nuevo. Ahora un error fatal no se reengancha, y con «network» se pasa a GRABAR en
+ * tramos de 20 s que transcribe `/api/ia/transcribir` (ElevenLabs), como ya hacía el dictado de Elly. Como red de
+ * seguridad, tres cortes seguidos en menos de 2 s sin oír nada también paran.
  */
 export function useTranscripcion(idioma: "es" | "en") {
   const [soporta, setSoporta] = useState(false);
@@ -68,22 +80,105 @@ export function useTranscripcion(idioma: "es" | "en") {
   const motor = useRef<Reconocimiento | null>(null);
   // La intención de la persona: si el navegador corta y esto sigue en `true`, se vuelve a empezar.
   const quiere = useRef(false);
+  const cortesRapidos = useRef({ n: 0, desde: 0 });
+  // Respaldo por grabación: el flujo del micrófono se pide UNA vez y se graba en tramos sobre él.
+  const porGrabacion = useRef(false);
+  const flujo = useRef<MediaStream | null>(null);
+  const grabadora = useRef<MediaRecorder | null>(null);
+  const reloj = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendientes = useRef(0);
+
+  const soltarMicrofono = useCallback(() => {
+    if (reloj.current) clearTimeout(reloj.current);
+    reloj.current = null;
+    if (grabadora.current?.state === "recording") grabadora.current.stop();
+    grabadora.current = null;
+    flujo.current?.getTracks().forEach((pista) => pista.stop());
+    flujo.current = null;
+  }, []);
 
   useEffect(() => {
     // Soporte del navegador: solo se puede saber en el cliente.
+    porGrabacion.current = constructor() === null || sessionStorage.getItem("elly.dictado") === "grabar";
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSoporta(constructor() !== null);
+    setSoporta(constructor() !== null || (typeof MediaRecorder !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia)));
 
     return () => {
       quiere.current = false;
       motor.current?.abort();
+      soltarMicrofono();
     };
-  }, []);
+  }, [soltarMicrofono]);
+
+  const transcribirTramo = useCallback(
+    async (audio: Blob) => {
+      if (audio.size < 2000) return;
+      pendientes.current += 1;
+      setParcial("…");
+      const datos = new FormData();
+
+      datos.set("audio", new File([audio], "entrevista.webm", { type: audio.type || "audio/webm" }));
+      datos.set("idioma", idioma);
+      try {
+        const respuesta = await fetch("/api/ia/transcribir", { method: "POST", body: datos });
+        const { texto: oido } = (await respuesta.json().catch(() => ({}))) as { texto?: string };
+
+        if (!respuesta.ok) setError("otro");
+        else if (oido?.trim()) setTexto((t) => (t ? `${t} ${oido.trim()}` : oido.trim()));
+      } catch {
+        setError("otro");
+      } finally {
+        pendientes.current -= 1;
+        if (pendientes.current === 0) setParcial("");
+      }
+    },
+    [idioma],
+  );
+
+  // Un tramo = una grabación completa (con su cabecera), para que cada trozo se pueda transcribir solo.
+  const grabarTramo = useCallback(() => {
+    const tramo = () => {
+      if (!flujo.current || !quiere.current) return;
+      const trozos: Blob[] = [];
+      const g = new MediaRecorder(flujo.current);
+
+      g.ondataavailable = (e) => e.data.size && trozos.push(e.data);
+      g.onstop = () => void transcribirTramo(new Blob(trozos, { type: g.mimeType || "audio/webm" }));
+      grabadora.current = g;
+      g.start();
+      reloj.current = setTimeout(() => {
+        if (g.state === "recording") g.stop();
+        tramo();
+      }, TRAMO_MS);
+    };
+
+    tramo();
+  }, [transcribirTramo]);
+
+  const grabar = useCallback(async () => {
+    try {
+      flujo.current ??= await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      // NotAllowedError: lo negó el navegador o macOS (Ajustes del Sistema › Privacidad y seguridad › Micrófono).
+      quiere.current = false;
+      setEscuchando(false);
+      setError(e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "permiso" : "otro");
+
+      return;
+    }
+    if (!quiere.current) return soltarMicrofono();
+    setEscuchando(true);
+    grabarTramo();
+  }, [grabarTramo, soltarMicrofono]);
 
   const arrancar = useCallback(() => {
     const Clase = constructor();
 
-    if (!Clase) return;
+    if (!Clase || porGrabacion.current) {
+      void grabar();
+
+      return;
+    }
 
     const r = new Clase();
 
@@ -91,6 +186,7 @@ export function useTranscripcion(idioma: "es" | "en") {
     r.interimResults = true;
     r.lang = idiomaDeVoz(idioma);
     r.onresult = (e) => {
+      cortesRapidos.current.n = 0;
       let enCurso = "";
 
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -103,16 +199,34 @@ export function useTranscripcion(idioma: "es" | "en") {
       setParcial(enCurso.trim());
     };
     r.onerror = (e) => {
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-        quiere.current = false;
-        setError("permiso");
-      } else if (e.error !== "no-speech" && e.error !== "aborted") {
-        setError("otro");
+      const tipo = e.error ?? "";
+
+      if (!ERRORES_FATALES.has(tipo)) {
+        if (tipo !== "no-speech" && tipo !== "aborted") setError("otro");
+
+        return;
       }
+      quiere.current = false;
+      if (tipo === "network") {
+        // El navegador no tiene el servicio de voz: se graba y se transcribe aparte, y se recuerda para la sesión.
+        r.onend = null;
+        porGrabacion.current = true;
+        sessionStorage.setItem("elly.dictado", "grabar");
+        quiere.current = true;
+        void grabar();
+
+        return;
+      }
+      setError(tipo === "not-allowed" || tipo === "service-not-allowed" ? "permiso" : "otro");
     };
     r.onend = () => {
       setParcial("");
-      if (quiere.current) {
+      const c = cortesRapidos.current;
+      const ahora = Date.now();
+
+      c.n = ahora - c.desde < 2000 ? c.n + 1 : 1;
+      c.desde = ahora;
+      if (quiere.current && c.n < 3) {
         try {
           r.start();
 
@@ -121,16 +235,19 @@ export function useTranscripcion(idioma: "es" | "en") {
           /* el navegador no dejó reengancharlo: se para */
         }
       }
+      if (quiere.current) setError("otro");
+      quiere.current = false;
       setEscuchando(false);
     };
     motor.current = r;
+    cortesRapidos.current = { n: 0, desde: Date.now() };
     try {
       r.start();
       setEscuchando(true);
     } catch {
       setEscuchando(false);
     }
-  }, [idioma]);
+  }, [idioma, grabar]);
 
   const iniciar = useCallback(() => {
     setError(null);
@@ -146,8 +263,10 @@ export function useTranscripcion(idioma: "es" | "en") {
   const pausar = useCallback(() => {
     quiere.current = false;
     motor.current?.stop();
+    // Con grabación, parar manda el último tramo a transcribir y suelta el micrófono (deja de verse encendido).
+    soltarMicrofono();
     setEscuchando(false);
-  }, []);
+  }, [soltarMicrofono]);
 
   return { soporta, escuchando, texto, parcial, error, iniciar, pausar, setTexto };
 }
