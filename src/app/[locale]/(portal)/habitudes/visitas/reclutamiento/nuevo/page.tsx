@@ -41,7 +41,7 @@ export default async function PaginaNuevoReclutado({
     contextoReclutamiento(),
     liceosParaReclutar(),
     visitaParaReclutar(visitaId),
-    mensajesCliente(["habitudes", "records", "appUi", "entrevistaElly"]),
+    mensajesCliente(["habitudes", "records", "appUi", "entrevistaElly", "guiaEntrevista"]),
   ]);
 
   const liceoInicial = visita?.liceo_id ?? (liceo && liceos.some((l) => l.id === liceo) ? liceo : liceos[0]?.id ?? "");
