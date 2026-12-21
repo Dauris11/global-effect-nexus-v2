@@ -32,6 +32,8 @@ export default function manifest(): MetadataRoute.Manifest {
     // El logo a color sobre blanco. Antes apuntaban a archivos que no existían y el icono
     // de «agregar a la pantalla de inicio» salía en blanco; el `icon.png` de entonces era
     // el logo blanco sobre transparente (invisible sobre un fondo claro).
+    // Decisión del usuario (21 dic 2026): estos iconos y `apple-icon.png` (fondo blanco, se ven como app)
+    // son solo del celular; la pestaña del navegador usa `icon.png`, el globo sin fondo.
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
