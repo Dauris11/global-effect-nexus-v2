@@ -13145,6 +13145,7 @@
       "obs_condiciones": "Facilitator's note: the family's living conditions; whether it is an environment of poverty or not, with details",
       "obs_entorno": "Facilitator's note: are there liquor stores or other businesses nearby that lead to social ills?",
       "obs_otra": "Facilitator's note: any other important observation"
-    }
+    },
+    "escuchandoRespuesta": "Listening to the answer…"
   }
 }

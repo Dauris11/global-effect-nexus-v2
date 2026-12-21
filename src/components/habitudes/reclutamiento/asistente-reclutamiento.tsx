@@ -226,7 +226,7 @@ export function AsistenteReclutamiento({
             abrirAlInicio={abrirElly}
             cerrar={(texto) => entrevistaReclutadoAction(id, texto)}
             alLeer={leerEntrevista}
-            responder={(fragmento, preguntas) => responderGuiaAction(id, fragmento, preguntas)}
+            responder={(tramos) => responderGuiaAction(id, tramos)}
           />
         </div>
       )}

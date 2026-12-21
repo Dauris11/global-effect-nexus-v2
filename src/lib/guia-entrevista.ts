@@ -155,17 +155,69 @@ export const esPreguntaGuia = (id: string) => PREGUNTAS_GUIA.some((q) => q.id ==
 export const normalizarHabla = (s: string) =>
   ` ${s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
 
-/** Las preguntas cuyas claves ya aparecen en lo transcrito. */
-export function preguntasDetectadas(transcripcion: string): Set<string> {
-  const texto = normalizarHabla(transcripcion);
-  const hechas = new Set<string>();
+/**
+ * Dónde se hizo cada pregunta: la posición (en el texto ORIGINAL) de la primera clave que se oyó. La respuesta es lo
+ * que se dice desde ahí hasta la pregunta siguiente (21 dic 2026: Elly tiene que escuchar la respuesta entera, no
+ * contestar en cuanto oye la pregunta). Se normaliza letra a letra guardando de dónde salió cada una para poder
+ * volver del texto normalizado al original.
+ */
+export function posicionesPreguntas(transcripcion: string): Map<string, number> {
+  let normal = " ";
+  const origen = [0];
 
-  for (const q of PREGUNTAS_GUIA) {
-    if (q.claves.some((c) => texto.includes(normalizarHabla(c)))) hechas.add(q.id);
+  for (let i = 0; i < transcripcion.length; i++) {
+    const limpio = transcripcion[i]
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ");
+
+    for (const letra of limpio) {
+      if (letra === " " && normal.endsWith(" ")) continue;
+      normal += letra;
+      origen.push(i);
+    }
+  }
+  if (!normal.endsWith(" ")) {
+    normal += " ";
+    origen.push(transcripcion.length);
   }
 
-  return hechas;
+  const posiciones = new Map<string, number>();
+
+  for (const q of PREGUNTAS_GUIA) {
+    let primera = -1;
+
+    for (const clave of q.claves) {
+      const j = normal.indexOf(normalizarHabla(clave));
+      if (j >= 0 && (primera < 0 || j < primera)) primera = j;
+    }
+    if (primera >= 0) posiciones.set(q.id, inicioDeFrase(transcripcion, origen[primera]));
+  }
+
+  return posiciones;
 }
+
+/**
+ * La clave suele caer a mitad de la pregunta («¿Tienes celular?»): se retrocede hasta donde empieza la frase, si la
+ * transcripción trae signos cerca, para que el tramo anterior no se quede con medio enunciado de la siguiente.
+ */
+function inicioDeFrase(texto: string, en: number): number {
+  for (let i = en - 1; i >= Math.max(0, en - 60); i--) {
+    if (texto[i] === "¿") return i;
+    if (".?!\n".includes(texto[i])) return i + 1;
+  }
+
+  return en;
+}
+
+/** Las preguntas cuyas claves ya aparecen en lo transcrito. */
+export function preguntasDetectadas(transcripcion: string): Set<string> {
+  return new Set(posicionesPreguntas(transcripcion).keys());
+}
+
+/** Lo dicho después de una pregunta: lo que se le manda a Elly para escribir su respuesta. */
+export type TramoRespuesta = { id: string; texto: string };
 
 /** Lo más que se le manda a Elly de una entrevista (vive aquí porque el cliente arma el texto de cierre). */
 export const MAXIMO_TRANSCRIPCION = 60_000;

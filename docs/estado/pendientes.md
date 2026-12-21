@@ -15,6 +15,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 - [x] Solicitudes por quién pide (0210): el estudiante solo pide Transporte (pasaje) y Materiales; el personal pide Evento, Actividad (nombre, fecha y presupuesto opcional; solo aprobación, no pasan a cuentas por pagar), Materiales de oficina, Otro y Compra con cotización desde el mismo selector. El servidor rechaza el tipo que no le toca al rol (`tipo_no_permitido`); una vieja conserva su tipo al editarla.
 - [x] Combustible y odómetro del chofer (0211), solo registro; ver abajo.
+- [x] Entrevista: Elly escucha la respuesta entera de cada pregunta (lo dicho desde la pregunta hasta la siguiente); la pregunta en curso muestra «Escuchando la respuesta…» y su respuesta se va completando; al hacerse la siguiente o al pausar se pide una última vez. Sin probar con voz real.
 - [ ] Probar en el navegador: crear un evento como personal, ver que el estudiante no lo ofrece, registrar una carga con foto desde el teléfono del chofer.
 
 **Cerrado el 15 dic 2026**

@@ -11,6 +11,7 @@ import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { cargarCandidatos, esUuid, guardarReclutadoEnBase, type EstadoReclutamiento } from "@/server/habitudes/reclutamiento-nucleo";
 import { guardarTranscripcion, procesarEntrevista, type EstadoEntrevista } from "@/server/ia/entrevista-nucleo";
 import { responderPreguntas, type ResultadoGuia } from "@/server/ia/guia-entrevista";
+import type { TramoRespuesta } from "@/lib/guia-entrevista";
 
 export type { EstadoReclutamiento };
 
@@ -206,13 +207,15 @@ async function puertaEntrevista(id: string | null): Promise<{ estado: "ok"; usua
  * Respuestas en vivo de la guía de preguntas: con el tramo reciente de lo transcrito, Elly propone la respuesta de las
  * preguntas que el reclutador ya hizo. No guarda nada: lo guardado es la entrevista al cerrarla, ya corroborada.
  */
-export async function responderGuiaAction(id: string | null, fragmento: string, preguntas: string[]): Promise<ResultadoGuia | { estado: "no_permitido" | "invalida" }> {
+export async function responderGuiaAction(id: string | null, tramos: TramoRespuesta[]): Promise<ResultadoGuia | { estado: "no_permitido" | "invalida" }> {
   const puerta = await puertaEntrevista(id);
 
   if (puerta.estado !== "ok") return { estado: puerta.estado };
-  if (typeof fragmento !== "string" || !Array.isArray(preguntas) || !preguntas.every((x) => typeof x === "string")) return { estado: "invalida" };
+  if (!Array.isArray(tramos) || !tramos.every((t) => t && typeof t.id === "string" && typeof t.texto === "string")) {
+    return { estado: "invalida" };
+  }
 
-  return responderPreguntas(fragmento, preguntas);
+  return responderPreguntas(tramos.map((t) => ({ id: t.id, texto: t.texto })));
 }
 
 export type EstadoDecisionEntrevista = {

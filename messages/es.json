@@ -13145,6 +13145,7 @@
       "obs_condiciones": "Observación del facilitador: condiciones de vida de la familia; si es un ambiente de pobreza o no, con detalles",
       "obs_entorno": "Observación del facilitador: ¿existen cerca negocios de bebidas alcohólicas u otros que conducen a males sociales?",
       "obs_otra": "Observación del facilitador: alguna otra observación importante"
-    }
+    },
+    "escuchandoRespuesta": "Escuchando la respuesta…"
   }
 }

@@ -127,7 +127,7 @@ export function EntrevistaElly({
                 {responder && (
                   <div className="order-first flex max-h-[45dvh] min-h-0 flex-col lg:order-last lg:max-h-none lg:w-[26rem] lg:shrink-0">
                     {voz.escuchando || cerrando ? (
-                      <PanelGuia guia={guia} />
+                      <PanelGuia guia={guia} escuchando={voz.escuchando} />
                     ) : (
                       <div className="min-h-0 flex-1 overflow-y-auto rounded-card border border-linea bg-card p-4">
                         <RevisionGuia guia={guia} />
