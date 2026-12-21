@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { RealtimeConnection } from "@elevenlabs/client";
 
 import { elegirVoz, idiomaDeVoz, limpiarParaVoz, primerTrozoCorto, pronunciarParaVoz, trocearParaVoz } from "@/lib/voz";
 
@@ -67,9 +68,12 @@ const TRAMO_MS = 20_000;
  *
  * Por qué el micrófono «parpadeaba» (20 dic 2026): en Vivaldi, Brave o Arc la API existe pero el servicio de Google
  * no, y `start()` falla al instante con «network»; `onend` lo volvía a encender, fallaba otra vez… sin fin, y cada
- * vuelta pedía el micrófono de nuevo. Ahora un error fatal no se reengancha, y con «network» se pasa a GRABAR en
- * tramos de 20 s que transcribe `/api/ia/transcribir` (ElevenLabs), como ya hacía el dictado de Elly. Como red de
- * seguridad, tres cortes seguidos en menos de 2 s sin oír nada también paran.
+ * vuelta pedía el micrófono de nuevo. Ahora un error fatal no se reengancha. Como red de seguridad, tres cortes
+ * seguidos en menos de 2 s sin oír nada también paran.
+ *
+ * Sin el servicio del navegador («network»), la entrevista se transcribe EN VIVO con ElevenLabs Scribe v2 Realtime
+ * (21 dic 2026): el texto llega mientras se habla, no cada 20 s. Solo si eso no está disponible (sin clave, sin cupo)
+ * se graba en tramos de 20 s que transcribe `/api/ia/transcribir`.
  */
 export function useTranscripcion(idioma: "es" | "en") {
   const [soporta, setSoporta] = useState(false);
@@ -87,8 +91,14 @@ export function useTranscripcion(idioma: "es" | "en") {
   const grabadora = useRef<MediaRecorder | null>(null);
   const reloj = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendientes = useRef(0);
+  const conexion = useRef<RealtimeConnection | null>(null);
+  const reconexiones = useRef(0);
 
   const soltarMicrofono = useCallback(() => {
+    const c = conexion.current;
+
+    conexion.current = null;
+    c?.close();
     if (reloj.current) clearTimeout(reloj.current);
     reloj.current = null;
     if (grabadora.current?.state === "recording") grabadora.current.stop();
@@ -171,11 +181,82 @@ export function useTranscripcion(idioma: "es" | "en") {
     grabarTramo();
   }, [grabarTramo, soltarMicrofono]);
 
+  // Para reabrir desde el propio `onclose` de la conexión sin que la función se cite a sí misma.
+  const enVivoRef = useRef<() => Promise<boolean>>(async () => false);
+
+  /** En vivo con ElevenLabs: devuelve `false` si no se pudo abrir (y entonces se graba por tramos). */
+  const enVivo = useCallback(async (): Promise<boolean> => {
+    const r = await fetch("/api/ia/transcribir/pase", { method: "POST" }).catch(() => null);
+    const { token } = ((await r?.json().catch(() => ({}))) ?? {}) as { token?: string };
+
+    if (!r?.ok || !token || !quiere.current) return false;
+    // Import dinámico: el cliente de ElevenLabs solo se descarga en los navegadores que lo necesitan.
+    const { Scribe, RealtimeEvents, CommitStrategy } = await import("@elevenlabs/client");
+    const c = Scribe.connect({
+      token,
+      modelId: "scribe_v2_realtime",
+      languageCode: idioma,
+      commitStrategy: CommitStrategy.VAD,
+      // Procesador copiado del paquete (`@elevenlabs/client/worklets`) al propio sitio: la CSP no permite `blob:`.
+      // Al actualizar `@elevenlabs/client`, volver a copiarlo.
+      microphone: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, workletPaths: { scribeAudioProcessor: "/vendor/elevenlabs/scribe-audio-processor.js" } },
+    });
+    const anadir = (frase: string) => {
+      const limpia = frase.trim();
+
+      if (limpia) setTexto((t) => (t ? `${t} ${limpia}` : limpia));
+    };
+
+    conexion.current = c;
+    c.on(RealtimeEvents.SESSION_STARTED, () => {
+      reconexiones.current = 0;
+      setEscuchando(true);
+    });
+    c.on(RealtimeEvents.PARTIAL_TRANSCRIPT, (d) => setParcial(d.text ?? ""));
+    c.on(RealtimeEvents.COMMITTED_TRANSCRIPT, (d) => {
+      anadir(d.text ?? "");
+      setParcial("");
+    });
+    c.on(RealtimeEvents.ERROR, (e) => {
+      const texto = String((e as { error?: unknown; message?: unknown })?.error ?? (e as { message?: unknown })?.message ?? e);
+
+      setError(/permission|notallowed|denied/i.test(texto) ? "permiso" : "otro");
+      if (/permission|notallowed|denied/i.test(texto)) quiere.current = false;
+    });
+    c.on(RealtimeEvents.CLOSE, () => {
+      if (conexion.current !== c) return;
+      conexion.current = null;
+      // Un corte del servidor (límite de sesión, red) con la entrevista en marcha: se reabre con un pase nuevo.
+      setParcial((p) => {
+        anadir(p);
+
+        return "";
+      });
+      if (quiere.current && reconexiones.current < 3) {
+        reconexiones.current += 1;
+        void enVivoRef.current();
+
+        return;
+      }
+      setEscuchando(false);
+    });
+
+    return true;
+  }, [idioma]);
+
+  useEffect(() => {
+    enVivoRef.current = enVivo;
+  });
+
+  const sinServicioDelNavegador = useCallback(async () => {
+    if (!(await enVivo()) && quiere.current) await grabar();
+  }, [enVivo, grabar]);
+
   const arrancar = useCallback(() => {
     const Clase = constructor();
 
     if (!Clase || porGrabacion.current) {
-      void grabar();
+      void sinServicioDelNavegador();
 
       return;
     }
@@ -213,7 +294,7 @@ export function useTranscripcion(idioma: "es" | "en") {
         porGrabacion.current = true;
         sessionStorage.setItem("elly.dictado", "grabar");
         quiere.current = true;
-        void grabar();
+        void sinServicioDelNavegador();
 
         return;
       }
@@ -247,11 +328,12 @@ export function useTranscripcion(idioma: "es" | "en") {
     } catch {
       setEscuchando(false);
     }
-  }, [idioma, grabar]);
+  }, [idioma, sinServicioDelNavegador]);
 
   const iniciar = useCallback(() => {
     setError(null);
     quiere.current = true;
+    reconexiones.current = 0;
     // El motor anterior se suelta sin que su `onend` lo vuelva a encender.
     if (motor.current) {
       motor.current.onend = null;
@@ -263,6 +345,16 @@ export function useTranscripcion(idioma: "es" | "en") {
   const pausar = useCallback(() => {
     quiere.current = false;
     motor.current?.stop();
+    // En vivo, lo que se estaba oyendo al pausar se queda en el texto: si no, la última frase se perdería.
+    if (conexion.current) {
+      setParcial((p) => {
+        const limpia = p.trim();
+
+        if (limpia) setTexto((t) => (t ? `${t} ${limpia}` : limpia));
+
+        return "";
+      });
+    }
     // Con grabación, parar manda el último tramo a transcribir y suelta el micrófono (deja de verse encendido).
     soltarMicrofono();
     setEscuchando(false);

@@ -36,6 +36,7 @@
     "test:ux:login": "node e2e/iniciar-sesion.mjs"
   },
   "dependencies": {
+    "@elevenlabs/client": "^1.44.0",
     "@fullcalendar/core": "^6.1.22",
     "@fullcalendar/daygrid": "^6.1.22",
     "@fullcalendar/interaction": "^6.1.22",

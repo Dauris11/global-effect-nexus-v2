@@ -325,8 +325,12 @@ Son los cambios «a nivel de reclutador» que se anunciaron. Ninguno está hecho
 - [x] **Micrófono de la entrevista con Elly que parpadeaba (20 dic 2026):** en Vivaldi, Brave o Arc el reconocimiento
       del navegador falla al instante («network») y `useTranscripcion` lo reencendía sin fin (cada vuelta pedía el
       micrófono). Ahora los errores fatales no se reenganchan, tres cortes seguidos en 2 s paran, y con «network» se graba
-      en tramos de 20 s que transcribe ElevenLabs (`/api/ia/transcribir`), como el dictado. **Pendiente:** probarlo en la
-      Mac del usuario; el respaldo gasta del cupo mensual de voz.
+      en tramos de 20 s que transcribe ElevenLabs (`/api/ia/transcribir`), como el dictado.
+      **21 dic:** sin el servicio del navegador la entrevista se transcribe EN VIVO con ElevenLabs Scribe v2 Realtime
+      (`@elevenlabs/client`, pase de un solo uso de `/api/ia/transcribir/pase`, CSP con `wss://api.elevenlabs.io`, procesador
+      de audio copiado en `public/vendor/elevenlabs/`: volver a copiarlo al actualizar el paquete); los tramos de 20 s quedan
+      como último respaldo. **Pendiente:** probarlo en la Mac del usuario; los minutos en vivo no se descuentan todavía del
+      presupuesto mensual de voz (`resumenVozDelMes` solo cuenta caracteres de voz).
 - [x] **Expedientes: vistas, orden y exportar (20 dic 2026):** Lista · Tarjetas · Tablero · Pasar en lote son vistas de
       Expedientes (`?vista=`); la pestaña «Reclutamiento» desaparece y su ruta redirige al tablero. «Ordenar por» va aparte
       (`SelectorOrden`) y sale el filtro «Situación» (queda en la URL para los enlaces de En riesgo). La lista muestra la
