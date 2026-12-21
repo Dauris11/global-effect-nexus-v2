@@ -76,10 +76,17 @@ export const sesionVerificada = cache(async (usuarioId: string): Promise<boolean
 
   if (!token) return false;
 
+  // `ultimo_uso` es informativo (lista de dispositivos en Mi perfil): basta con anotarlo una vez por hora.
+  // Antes cada página vista desde un dispositivo de confianza era una escritura.
   const fila = await consultarUna<{ id: string }>(
-    `UPDATE dispositivo_confiable SET ultimo_uso = now()
-      WHERE token_hash = $1 AND usuario_id = $2 AND revocado_en IS NULL
-      RETURNING id`,
+    `WITH d AS (
+       SELECT id, ultimo_uso FROM dispositivo_confiable
+        WHERE token_hash = $1 AND usuario_id = $2 AND revocado_en IS NULL
+     ), u AS (
+       UPDATE dispositivo_confiable SET ultimo_uso = now()
+        WHERE id IN (SELECT id FROM d WHERE ultimo_uso IS NULL OR ultimo_uso < now() - interval '1 hour')
+     )
+     SELECT id FROM d`,
     [hash(token), usuarioId],
   );
 

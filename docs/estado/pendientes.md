@@ -150,9 +150,11 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [ ] **IA en local:** copiar `GROQ_API_KEY` y `GEMINI_API_KEY` de Vercel al `.env.local` con `IA_PROVEEDOR=groq,gemini`.
   La `ANTHROPIC_API_KEY` local da 401: hace falta una válida (o `ant auth login`) antes de pasar producción a Claude.
 - [ ] **Vercel:** `IA_PROVEEDOR` está en `groq,openai` con OpenAI sin saldo; mientras tanto, `groq,gemini`.
-- [ ] Velocidad, lo que queda (por impacto): `AiOrb` arrastra `motion` (50 KB gz) a todas las páginas desde la barra inferior; dos escrituras por GET (`push_despacho`,
-  `dispositivo_confiable`); `sitemap.ts` (`execFileSync`) infla las funciones;
-  `contab` (135 KB) sigue en el juego base del portal (sacarlo pide tocar las pantallas de Contabilidad).
+- [x] Velocidad (21 dic 2026): el orbe de Elly de la barra inferior se carga aparte (`next/dynamic`, sin `motion` ni
+  `thinking-orbs` en el juego base); `push_despacho` se intenta como mucho una vez por minuto POR INSTANCIA antes de
+  tocar la base; `dispositivo_confiable.ultimo_uso` se anota como mucho una vez por hora; las fechas del sitemap
+  las calcula `scripts/fechas-sitemap.mjs` en `prebuild` (antes la función trazaba el repositorio entero).
+- [ ] Velocidad, lo que queda: `contab` (135 KB) sigue en el juego base del portal (sacarlo pide tocar las pantallas de Contabilidad).
 - [x] Choques con VectorLab: se queda el estándar del portal (decisión del usuario, 20 dic 2026); 4 pesos, cuerpo
   14 px, 120/160/240 ms y pastilla de 22 px son norma propia (`docs/ux-rules.md`).
 - [x] Formularios de página propia (alta de inventario, edición del expediente, rendición, documento de IA, viaje

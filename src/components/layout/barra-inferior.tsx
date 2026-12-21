@@ -1,8 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 
-import { AiOrb } from "@/components/ui/ai-orb";
 import { Diferido, type Insignias } from "@/components/layout/diferido";
 import { usePermisos } from "@/components/layout/proveedor-permisos";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -10,6 +10,14 @@ import { esRutaActiva, pestanasMoviles, type PestanaMovil } from "@/lib/nav";
 import { MODULOS } from "@/lib/nav-modulos";
 import type { Rol } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
+
+// El orbe arrastra `motion` y `thinking-orbs` (~50 KB gz) y la barra está en TODAS las páginas: se
+// carga aparte, después de pintar. Solo existe en el cliente (canvas), así que la caja vacía del mismo
+// tamaño es exactamente lo que ya se veía antes de hidratar.
+const AiOrb = dynamic(() => import("@/components/ui/ai-orb").then((m) => m.AiOrb), {
+  ssr: false,
+  loading: () => <span aria-hidden className="inline-block size-8 shrink-0" />,
+});
 
 /**
  * Pestañas fijas abajo, solo en el móvil (docs/09-sistema-visual.md §3).

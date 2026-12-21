@@ -1,57 +1,24 @@
-import { execFileSync } from "node:child_process";
-import { statSync } from "node:fs";
-import path from "node:path";
-
 import type { MetadataRoute } from "next";
 
 import { urlLocalizada } from "@content/entidad";
+import fechas from "@/generado/fechas-sitemap.json";
 
 /**
  * Solo lo público e indexable: la portada y las tres páginas legales. Ninguna
  * ruta del portal (exigen sesión) ni /login (`noindex`) entra aquí.
  *
  * `lastModified` es la fecha real del último cambio de los archivos que forman
- * la página (commit de git; si el despliegue no trae historial, la fecha del
- * archivo), no `new Date()`: una fecha que cambia en cada build le enseña al
- * buscador a ignorar el campo.
+ * la página, no `new Date()`: una fecha que cambia en cada build le enseña al
+ * buscador a ignorar el campo. La calcula `scripts/fechas-sitemap.mjs` al
+ * construir (`prebuild`), no esta función: leer git y el disco aquí metía el
+ * repositorio entero en la función desplegada.
  */
-const RUTAS: { ruta: string; fuentes: string[] }[] = [
-  { ruta: "/", fuentes: ["src/app/[locale]/page.tsx", "src/components/landing", "content"] },
-  { ruta: "/privacidad", fuentes: ["src/app/[locale]/(legal)/privacidad", "src/components/legal"] },
-  { ruta: "/terminos", fuentes: ["src/app/[locale]/(legal)/terminos", "src/components/legal"] },
-  { ruta: "/cookies", fuentes: ["src/app/[locale]/(legal)/cookies", "src/components/legal"] },
-];
-
-function fechaDeCambio(fuentes: string[]): Date {
-  const raiz = process.cwd();
-
-  try {
-    const iso = execFileSync("git", ["log", "-1", "--format=%cI", "--", ...fuentes], {
-      cwd: raiz,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-
-    if (iso) return new Date(iso);
-  } catch {
-    // Sin git (despliegue sin historial): se usa la fecha del archivo.
-  }
-
-  const tiempos = fuentes.flatMap((f) => {
-    try {
-      return [statSync(path.join(raiz, f)).mtimeMs];
-    } catch {
-      return [];
-    }
-  });
-
-  return new Date(Math.max(0, ...tiempos));
-}
+const RUTAS = Object.keys(fechas) as (keyof typeof fechas)[];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return RUTAS.map(({ ruta, fuentes }) => ({
+  return RUTAS.map((ruta) => ({
     url: ruta === "/" ? `${urlLocalizada("/", "es")}/` : urlLocalizada(ruta, "es"),
-    lastModified: fechaDeCambio(fuentes),
+    lastModified: new Date(fechas[ruta]),
     alternates: {
       languages: {
         "es-DO": ruta === "/" ? `${urlLocalizada("/", "es")}/` : urlLocalizada(ruta, "es"),

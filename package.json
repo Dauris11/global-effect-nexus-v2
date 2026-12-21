@@ -6,7 +6,7 @@
   "scripts": {
     "predev": "node scripts/limpiar-iconos.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/limpiar-iconos.mjs",
+    "prebuild": "node scripts/limpiar-iconos.mjs && node scripts/fechas-sitemap.mjs",
     "build": "next build",
     "limpiar": "node scripts/limpiar-iconos.mjs",
     "start": "next start",

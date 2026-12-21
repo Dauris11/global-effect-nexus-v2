@@ -18,8 +18,18 @@ import { enviarPush, pushDisponible } from "@/server/push/envio";
 const TIPOS_URGENTES = ["solicitud", "rendicion", "reunion"];
 const HOY_RD = "(now() AT TIME ZONE 'America/Santo_Domingo')";
 
+/**
+ * Última vez que ESTA instancia intentó el candado. El candado vive en la base (hay varias instancias), pero
+ * sin este filtro cada página vista era una escritura en `push_despacho` aunque casi siempre perdiera.
+ */
+let ultimoIntentoLocal = 0;
+
 /** Toma el candado si pasó más de un minuto desde el último despacho. */
 async function tomarTurno(): Promise<boolean> {
+  if (Date.now() - ultimoIntentoLocal < 60_000) return false;
+
+  ultimoIntentoLocal = Date.now();
+
   const fila = await consultarUna<{ id: number }>(
     `UPDATE push_despacho SET ultimo = now() WHERE id = 1 AND ultimo < now() - interval '1 minute' RETURNING id`,
   );
