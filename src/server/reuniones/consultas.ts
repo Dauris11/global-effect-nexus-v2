@@ -134,6 +134,7 @@ export async function listarReuniones({
       e.nombre AS estudiante_nombre,
       r.estado,
       r.conclusiones_o_minuta,
+      r.plataforma, r.recordatorio_min, r.serie_id, r.repeticion, r.agenda,
       to_char(r.creado_en, 'YYYY-MM-DD HH24:MI') AS creado_en,
       to_char(r.actualizado_en, 'YYYY-MM-DD HH24:MI') AS actualizado_en
     FROM reunion r
@@ -252,6 +253,7 @@ export async function obtenerReunion(id: string): Promise<Reunion | null> {
       e.nombre AS estudiante_nombre,
       r.estado,
       r.conclusiones_o_minuta,
+      r.plataforma, r.recordatorio_min, r.serie_id, r.repeticion, r.agenda,
       to_char(r.creado_en, 'YYYY-MM-DD HH24:MI') AS creado_en,
       to_char(r.actualizado_en, 'YYYY-MM-DD HH24:MI') AS actualizado_en
     FROM reunion r

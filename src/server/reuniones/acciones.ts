@@ -8,12 +8,18 @@ import { consultarUna, enTransaccion } from "@/lib/db";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
-import type {
-  EstadoReunion,
-  ModalidadReunion,
-  TipoReunion,
+import {
+  PLATAFORMAS_REUNION,
+  RECORDATORIOS_REUNION,
+  REPETICIONES_REUNION,
+  fechasDeSerie,
+  type EstadoReunion,
+  type ModalidadReunion,
+  type PlataformaReunion,
+  type RepeticionReunion,
+  type TipoReunion,
 } from "@/lib/reuniones";
-import { enlaceSeguro } from "@/lib/enlaces-llamada";
+import { enlaceSeguro, proveedorDeEnlace } from "@/lib/enlaces-llamada";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 
 export type CodigoErrorReunion =
@@ -34,7 +40,9 @@ export type CodigoErrorReunion =
   | "error_actualizar"
   | "error_cancelar"
   | "enlace_requerido"
-  | "enlace_invalido";
+  | "enlace_invalido"
+  | "enlace_no_coincide"
+  | "repeticion_invalida";
 
 export type EstadoAccionReunion = {
   exito?: boolean;
@@ -53,15 +61,36 @@ export type EstadoAccionReunion = {
  * puede leerlas y si no al calendario, que es de todos.
  */
 /**
- * Una reunión virtual se une por enlace: sin uno válido (https) nadie podría entrar, ahora
- * que el portal ya no crea salas propias. En la híbrida el campo puede ser el lugar o el
- * enlace; si parece enlace, tiene que ser uno seguro.
+ * Una reunión virtual se une por la sala del portal (`nativa`, sin enlace) o por el enlace de su plataforma, que
+ * tiene que ser https y de esa plataforma (un enlace de Zoom con «Meet» elegido confunde a todos). En la híbrida el
+ * campo es el lugar o el enlace; si parece enlace, tiene que ser uno seguro.
  */
-function validarLugarOEnlace(modalidad: string, valor: string): "enlace_requerido" | "enlace_invalido" | null {
+function validarLugarOEnlace(
+  modalidad: string,
+  valor: string,
+  plataforma: PlataformaReunion | null,
+): "enlace_requerido" | "enlace_invalido" | "enlace_no_coincide" | null {
+  const pareceEnlace = /^[a-z]+:/i.test(valor);
+
+  if (plataforma === "nativa" || modalidad === "presencial") {
+    return pareceEnlace && !enlaceSeguro(valor) ? "enlace_invalido" : null;
+  }
   if (modalidad === "virtual" && !valor) return "enlace_requerido";
-  if ((modalidad === "virtual" || /^[a-z]+:/i.test(valor)) && valor && !enlaceSeguro(valor)) return "enlace_invalido";
+  if ((modalidad === "virtual" || pareceEnlace) && valor) {
+    const seguro = enlaceSeguro(valor);
+
+    if (!seguro) return "enlace_invalido";
+    if (plataforma && plataforma !== "otro" && proveedorDeEnlace(seguro) !== plataforma) return "enlace_no_coincide";
+  }
 
   return null;
+}
+
+function leerPlataforma(modalidad: string, valor: FormDataEntryValue | null): PlataformaReunion | null {
+  if (modalidad === "presencial") return null;
+  const texto = String(valor ?? "");
+
+  return (PLATAFORMAS_REUNION as readonly string[]).includes(texto) ? (texto as PlataformaReunion) : null;
 }
 
 async function avisarConvocados(
@@ -115,14 +144,32 @@ export async function agendarReunionAction(
   const horaFin = String(formData.get("hora_fin") ?? "").trim();
   const estudianteId = String(formData.get("estudiante_id") ?? "").trim() || null;
   const participantesRaw = String(formData.get("participantes") ?? "[]").trim();
+  const plataforma = leerPlataforma(modalidad, formData.get("plataforma"));
+  const recordatorioTexto = Number(formData.get("recordatorio_min") ?? 15);
+  const recordatorio = (RECORDATORIOS_REUNION as readonly number[]).includes(recordatorioTexto) ? recordatorioTexto : null;
+  const agenda = String(formData.get("agenda") ?? "").trim().slice(0, 4000);
+  const repeticionTexto = String(formData.get("repeticion") ?? "");
+  const repeticion = (REPETICIONES_REUNION as readonly string[]).includes(repeticionTexto) ? (repeticionTexto as RepeticionReunion) : null;
+  const repetirHasta = String(formData.get("repetir_hasta") ?? "").trim();
 
   if (!titulo) return { error: "falta_titulo" };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return { error: "fecha_invalida" };
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(horaInicio)) return { error: "hora_inicio_invalida" };
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(horaFin)) return { error: "hora_fin_invalida" };
   if (horaFin <= horaInicio) return { error: "hora_orden_invalido" };
-  const errorEnlace = validarLugarOEnlace(modalidad, lugarOEnlace);
+  const errorEnlace = validarLugarOEnlace(modalidad, lugarOEnlace, plataforma);
   if (errorEnlace) return { error: errorEnlace };
+  // En la virtual de la sala nativa no hay lugar ni enlace que guardar.
+  const lugarGuardado = plataforma === "nativa" && modalidad === "virtual" ? "" : lugarOEnlace;
+
+  // La serie se crea entera ahora (el cron es diario y no puede ir creando las siguientes a tiempo).
+  let fechas = [fecha];
+  if (repeticion) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(repetirHasta) || repetirHasta <= fecha) return { error: "repeticion_invalida" };
+    fechas = fechasDeSerie(fecha, repeticion, repetirHasta);
+    if (fechas.length < 2) return { error: "repeticion_invalida" };
+  }
+  const serieId = repeticion ? crypto.randomUUID() : null;
 
   let participantesIds: { id: string; tipo: "personal" | "estudiante" }[] = [];
   try {
@@ -133,71 +180,87 @@ export async function agendarReunionAction(
 
   try {
     const resultado = await enTransaccion(async (cliente) => {
-      // 1. Insertar reunión
-      const resReunion = await cliente.query<{ id: string; folio: number }>(
-        `INSERT INTO reunion (
-           titulo, descripcion, tipo, modalidad, lugar_o_enlace,
-           fecha, hora_inicio, hora_fin, organizador_usuario_id,
-           estudiante_id, estado
-         ) VALUES ($1, NULLIF($2, ''), $3, $4, NULLIF($5, ''), $6::date, $7::time, $8::time, $9, $10, 'programada')
-         RETURNING id, folio`,
-        [
-          titulo,
-          descripcion,
-          tipo,
-          modalidad,
-          lugarOEnlace,
-          fecha,
-          horaInicio,
-          horaFin,
-          usuario.id,
-          estudianteId,
-        ]
-      );
+      let primera: { id: string; folio: number } | null = null;
 
-      const nuevaReunion = resReunion.rows[0];
+      for (const dia of fechas) {
+        // 1. Insertar reunión (una por fecha de la serie)
+        const resReunion = await cliente.query<{ id: string; folio: number }>(
+          `INSERT INTO reunion (
+             titulo, descripcion, tipo, modalidad, lugar_o_enlace,
+             fecha, hora_inicio, hora_fin, organizador_usuario_id,
+             estudiante_id, estado, plataforma, recordatorio_min, serie_id, repeticion, agenda
+           ) VALUES ($1, NULLIF($2, ''), $3, $4, NULLIF($5, ''), $6::date, $7::time, $8::time, $9, $10, 'programada',
+                     $11, $12, $13, $14, NULLIF($15, ''))
+           RETURNING id, folio`,
+          [
+            titulo,
+            descripcion,
+            tipo,
+            modalidad,
+            lugarGuardado,
+            dia,
+            horaInicio,
+            horaFin,
+            usuario.id,
+            estudianteId,
+            plataforma,
+            recordatorio,
+            serieId,
+            repeticion,
+            agenda,
+          ]
+        );
 
-      // 2. Insertar al organizador como anfitrión
-      await cliente.query(
-        `INSERT INTO reunion_participante (
-           reunion_id, usuario_id, estudiante_id, rol_en_reunion, asistencia
-         ) VALUES ($1, $2, NULL, 'anfitrion', 'confirmada')
-         ON CONFLICT DO NOTHING`,
-        [nuevaReunion.id, usuario.id]
-      );
+        const reunionDia = resReunion.rows[0];
+        primera ??= reunionDia;
 
-      // 3. Si hay estudiante vinculado directamente, insertarlo como invitado
-      if (estudianteId) {
+        // 2. Insertar al organizador como anfitrión
         await cliente.query(
           `INSERT INTO reunion_participante (
              reunion_id, usuario_id, estudiante_id, rol_en_reunion, asistencia
-           ) VALUES ($1, NULL, $2, 'invitado', 'confirmada')
+           ) VALUES ($1, $2, NULL, 'anfitrion', 'confirmada')
            ON CONFLICT DO NOTHING`,
-          [nuevaReunion.id, estudianteId]
+          [reunionDia.id, usuario.id]
         );
+
+        // 3. Si hay estudiante vinculado directamente, insertarlo como invitado
+        if (estudianteId) {
+          await cliente.query(
+            `INSERT INTO reunion_participante (
+               reunion_id, usuario_id, estudiante_id, rol_en_reunion, asistencia
+             ) VALUES ($1, NULL, $2, 'invitado', 'confirmada')
+             ON CONFLICT DO NOTHING`,
+            [reunionDia.id, estudianteId]
+          );
+        }
+
+        // 4. Insertar resto de participantes convocados
+        for (const p of participantesIds) {
+          if (!p.id || p.id === usuario.id || p.id === estudianteId) continue;
+          const usuarioPartId = p.tipo === "personal" ? p.id : null;
+          const estudiantePartId = p.tipo === "estudiante" ? p.id : null;
+
+          await cliente.query(
+            `INSERT INTO reunion_participante (
+               reunion_id, usuario_id, estudiante_id, rol_en_reunion, asistencia
+             ) VALUES ($1, $2, $3, 'participante', 'pendiente')
+             ON CONFLICT DO NOTHING`,
+            [reunionDia.id, usuarioPartId, estudiantePartId]
+          );
+        }
       }
 
-      // 4. Insertar resto de participantes convocados
-      for (const p of participantesIds) {
-        if (!p.id || p.id === usuario.id || p.id === estudianteId) continue;
-        const usuarioPartId = p.tipo === "personal" ? p.id : null;
-        const estudiantePartId = p.tipo === "estudiante" ? p.id : null;
-
-        await cliente.query(
-          `INSERT INTO reunion_participante (
-             reunion_id, usuario_id, estudiante_id, rol_en_reunion, asistencia
-           ) VALUES ($1, $2, $3, 'participante', 'pendiente')
-           ON CONFLICT DO NOTHING`,
-          [nuevaReunion.id, usuarioPartId, estudiantePartId]
-        );
-      }
+      const nuevaReunion = primera!;
 
       await avisarConvocados(
         cliente,
         nuevaReunion.id,
         usuario.id,
         titulo,
-        `${fecha} ${horaInicio}–${horaFin}`,
+        // Un solo aviso por serie, no uno por fecha.
+        fechas.length > 1
+          ? `${fecha} ${horaInicio}–${horaFin} · ${fechas.length} reuniones (${repeticion}) hasta ${fechas.at(-1)}`
+          : `${fecha} ${horaInicio}–${horaFin}`,
       );
 
       return nuevaReunion;
@@ -214,6 +277,9 @@ export async function agendarReunionAction(
         fecha,
         horaInicio,
         modalidad,
+        plataforma,
+        repeticion,
+        reuniones: fechas.length,
       },
     });
 
@@ -343,11 +409,12 @@ export async function actualizarReunionAction(
     id: string;
     organizador_usuario_id: string;
     modalidad: string;
-  }>("SELECT id, organizador_usuario_id, modalidad FROM reunion WHERE id = $1", [reunionId]);
+    plataforma: PlataformaReunion | null;
+  }>("SELECT id, organizador_usuario_id, modalidad, plataforma FROM reunion WHERE id = $1", [reunionId]);
 
   if (!reunion) return { error: "no_encontrada" };
   if (lugarOEnlace) {
-    const errorEnlace = validarLugarOEnlace(reunion.modalidad, lugarOEnlace);
+    const errorEnlace = validarLugarOEnlace(reunion.modalidad, lugarOEnlace, reunion.plataforma);
     if (errorEnlace) return { error: errorEnlace };
   }
 
@@ -406,6 +473,8 @@ export async function cancelarReunionAction(
   const usuario = await requerirUsuario();
   const reunionId = String(formData.get("reunion_id") ?? "").trim();
   const motivo = String(formData.get("motivo") ?? "").trim();
+  // «Esta y las siguientes» de una serie que se repite (0212).
+  const conSiguientes = formData.get("siguientes") === "1";
 
   if (!reunionId) return { error: "falta_id" };
 
@@ -415,9 +484,10 @@ export async function cancelarReunionAction(
     descripcion: string | null;
     titulo: string;
     fecha: string;
+    serie_id: string | null;
   }>(
     `SELECT id, organizador_usuario_id, descripcion, titulo,
-            to_char(fecha, 'YYYY-MM-DD') AS fecha
+            to_char(fecha, 'YYYY-MM-DD') AS fecha, serie_id
        FROM reunion WHERE id = $1`,
     [reunionId],
   );
@@ -451,12 +521,20 @@ export async function cancelarReunionAction(
           WHERE id = $1`,
         [reunionId, descActualizada]
       );
+      if (conSiguientes && reunion.serie_id) {
+        await cliente.query(
+          `UPDATE reunion
+              SET estado = 'cancelada', actualizado_en = now()
+            WHERE serie_id = $1 AND fecha > $2::date AND estado IN ('programada', 'reprogramada')`,
+          [reunion.serie_id, reunion.fecha],
+        );
+      }
       await avisarConvocados(
         cliente,
         reunionId,
         usuario.id,
         `[CANCELADA] ${reunion.titulo}`,
-        motivo || reunion.fecha,
+        `${conSiguientes && reunion.serie_id ? `Desde ${reunion.fecha}, también las siguientes. ` : ""}${motivo || reunion.fecha}`,
       );
     });
 

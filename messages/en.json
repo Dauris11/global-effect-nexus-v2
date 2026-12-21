@@ -10387,9 +10387,17 @@
       "roomOrLink": "Location / Room or virtual link",
       "linkVirtual": "Video call link (Meet, Zoom, Teams or other)",
       "roomPlaceholder": "e.g., Board Room B or meet.google.com/...",
-      "descriptionLabel": "Meeting purpose / Agenda points",
+      "descriptionLabel": "Meeting goal",
       "inviteParticipants": "Invite staff or students",
-      "searchAttendeesPlaceholder": "Search by name or email..."
+      "searchAttendeesPlaceholder": "Search by name or email...",
+      "platform": "Platform",
+      "nativeHint": "A room opens inside the portal, with no links or other apps. Up to {n} people.",
+      "reminder": "Reminder",
+      "repeat": "Repeat",
+      "repeatUntil": "Repeat until",
+      "repeatHint": "All dates are created at once (up to a year) with the same attendees.",
+      "agenda": "Agenda",
+      "agendaPlaceholder": "One item per line"
     },
     "dialogMinuta": {
       "title": "Meeting Minutes & Agreements",
@@ -10402,7 +10410,8 @@
       "title": "Cancel Meeting",
       "description": "Are you sure you want to cancel meeting #{folio} — '{titulo}'?",
       "reason": "Cancellation reason",
-      "reasonPlaceholder": "Briefly state the reason for cancellation..."
+      "reasonPlaceholder": "Briefly state the reason for cancellation...",
+      "alsoNext": "Also cancel the following dates in this series"
     },
     "empty": {
       "title": "No meetings in this view",
@@ -10431,7 +10440,9 @@
         "error_actualizar": "Error updating the meeting.",
         "error_cancelar": "Error cancelling the meeting.",
         "enlace_requerido": "A virtual meeting needs a Meet, Zoom, Teams or other platform link.",
-        "enlace_invalido": "The link must be a full address starting with https://"
+        "enlace_invalido": "The link must be a full address starting with https://",
+        "enlace_no_coincide": "The link isn't from the chosen platform. Change the platform or paste the right link.",
+        "repeticion_invalida": "Choose when it stops repeating: a later date that gives at least two meetings."
       }
     },
     "liveRoom": {
@@ -10442,6 +10453,30 @@
       "asistio": "Attended",
       "ausente": "Absent",
       "justificada": "Excused"
+    },
+    "platforms": {
+      "nativa": "Portal room",
+      "meet": "Google Meet",
+      "zoom": "Zoom",
+      "teams": "Microsoft Teams",
+      "webex": "Webex",
+      "whereby": "Whereby",
+      "jitsi": "Jitsi",
+      "otro": "Other platform"
+    },
+    "reminders": {
+      "none": "No reminder",
+      "m10": "10 minutes before",
+      "m15": "15 minutes before",
+      "m30": "30 minutes before",
+      "m60": "1 hour before",
+      "m1440": "1 day before"
+    },
+    "repeats": {
+      "no": "Doesn't repeat",
+      "semanal": "Every week",
+      "quincenal": "Every two weeks",
+      "mensual": "Every month"
     }
   },
   "verComo": {

@@ -10387,9 +10387,17 @@
       "roomOrLink": "Lugar / Sala o enlace virtual",
       "linkVirtual": "Enlace de la videollamada (Meet, Zoom, Teams u otra)",
       "roomPlaceholder": "Ej. Sala de Juntas B o meet.google.com/...",
-      "descriptionLabel": "Objetivo de la reunión / Puntos a tratar",
+      "descriptionLabel": "Objetivo de la reunión",
       "inviteParticipants": "Invitar colaboradores o estudiantes",
-      "searchAttendeesPlaceholder": "Buscar por nombre o correo..."
+      "searchAttendeesPlaceholder": "Buscar por nombre o correo...",
+      "platform": "Plataforma",
+      "nativeHint": "Se abre una sala dentro del portal, sin enlaces ni otra app. Hasta {n} personas.",
+      "reminder": "Recordatorio",
+      "repeat": "Repetir",
+      "repeatUntil": "Repetir hasta",
+      "repeatHint": "Se crean todas las fechas de una vez (hasta un año) con los mismos convocados.",
+      "agenda": "Agenda",
+      "agendaPlaceholder": "Un punto por línea"
     },
     "dialogMinuta": {
       "title": "Minuta y Acuerdos de la Reunión",
@@ -10402,7 +10410,8 @@
       "title": "Cancelar Reunión",
       "description": "¿Estás seguro de cancelar la reunión #{folio} — '{titulo}'?",
       "reason": "Motivo de la cancelación",
-      "reasonPlaceholder": "Explica brevemente la razón de la cancelación..."
+      "reasonPlaceholder": "Explica brevemente la razón de la cancelación...",
+      "alsoNext": "Cancelar también las siguientes fechas de esta serie"
     },
     "empty": {
       "title": "No hay reuniones en esta vista",
@@ -10431,7 +10440,9 @@
         "error_actualizar": "Error al actualizar la reunión.",
         "error_cancelar": "Error al cancelar la reunión.",
         "enlace_requerido": "Una reunión virtual necesita el enlace de Meet, Zoom, Teams u otra plataforma.",
-        "enlace_invalido": "El enlace debe ser una dirección completa que empiece por https://"
+        "enlace_invalido": "El enlace debe ser una dirección completa que empiece por https://",
+        "enlace_no_coincide": "El enlace no es de la plataforma elegida. Cambia la plataforma o pega el enlace correcto.",
+        "repeticion_invalida": "Elige hasta cuándo se repite: una fecha posterior que dé al menos dos reuniones."
       }
     },
     "liveRoom": {
@@ -10442,6 +10453,30 @@
       "asistio": "Asistió",
       "ausente": "Ausente",
       "justificada": "Justificada"
+    },
+    "platforms": {
+      "nativa": "Sala del portal",
+      "meet": "Google Meet",
+      "zoom": "Zoom",
+      "teams": "Microsoft Teams",
+      "webex": "Webex",
+      "whereby": "Whereby",
+      "jitsi": "Jitsi",
+      "otro": "Otra plataforma"
+    },
+    "reminders": {
+      "none": "Sin recordatorio",
+      "m10": "10 minutos antes",
+      "m15": "15 minutos antes",
+      "m30": "30 minutos antes",
+      "m60": "1 hora antes",
+      "m1440": "1 día antes"
+    },
+    "repeats": {
+      "no": "No se repite",
+      "semanal": "Cada semana",
+      "quincenal": "Cada dos semanas",
+      "mensual": "Cada mes"
     }
   },
   "verComo": {

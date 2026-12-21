@@ -12,7 +12,7 @@ import { enviarPush, pushDisponible } from "@/server/push/envio";
  * Qué sale por push:
  *   1. Avisos de la campana de tipo solicitud, rendición, reunión y transporte (aprobar, decisión, convocatoria;
  *      de transporte solo los de la espera de la noche: «todos listos» al chofer y «te marcaron fuera»).
- *   2. Reunión que empieza en los próximos 15 minutos (hora de La Vega), a sus participantes con cuenta.
+ *   2. Recordatorio de reunión a los minutos que se eligieron al agendarla (hora de La Vega), con aviso en la campana.
  *   3. Tareas que vencen hoy: un resumen por persona, una vez al día, desde las 7:00.
  */
 
@@ -67,23 +67,51 @@ export async function despacharPush(): Promise<void> {
     await enviarPush(a.usuario_id, { titulo: a.titulo, cuerpo: a.mensaje, url: a.enlace ?? "/inicio", etiqueta: `aviso-${a.id}` });
   }
 
-  // 2. Reuniones que empiezan en los próximos 15 minutos.
-  const reuniones = await consultar<{ reunion_id: string; usuario_id: string; titulo: string; hora: string }>(
-    `SELECT DISTINCT r.id AS reunion_id, u.usuario_id, r.titulo, to_char(r.hora_inicio, 'HH24:MI') AS hora
+  // 2. Recordatorio de reunión, a los minutos que eligió quien la agendó (0212; antes 15 fijos). Se compara fecha y
+  //    hora juntas (un aviso de 60 min a las 23:30 para una de las 00:15 cruza la medianoche) y llega también a los
+  //    estudiantes convocados por su cuenta. La clave lleva fecha y hora: si se reprograma, se vuelve a avisar.
+  const reuniones = await consultar<{
+    reunion_id: string;
+    usuario_id: string;
+    titulo: string;
+    fecha: string;
+    hora: string;
+    plataforma: string | null;
+    lee_reuniones: boolean;
+  }>(
+    `SELECT DISTINCT r.id AS reunion_id, u.usuario_id, r.titulo, to_char(r.fecha, 'YYYY-MM-DD') AS fecha,
+            to_char(r.hora_inicio, 'HH24:MI') AS hora, r.plataforma,
+            EXISTS (SELECT 1 FROM usuario us JOIN rol_permiso rp ON rp.rol_id = us.rol_id
+                      JOIN permiso p ON p.id = rp.permiso_id
+                     WHERE us.id = u.usuario_id AND p.codigo = 'reuniones.leer') AS lee_reuniones
        FROM reunion r
        JOIN LATERAL (
               SELECT r.organizador_usuario_id AS usuario_id
-              UNION SELECT rp.usuario_id FROM reunion_participante rp WHERE rp.reunion_id = r.id AND rp.usuario_id IS NOT NULL
-            ) u ON TRUE
+              UNION SELECT coalesce(rp.usuario_id, e.usuario_id)
+                      FROM reunion_participante rp
+                      LEFT JOIN estudiante e ON e.id = rp.estudiante_id
+                     WHERE rp.reunion_id = r.id
+            ) u ON u.usuario_id IS NOT NULL
       WHERE r.estado IN ('programada', 'reprogramada')
-        AND r.fecha = ${HOY_RD}::date
-        AND r.hora_inicio BETWEEN ${HOY_RD}::time AND (${HOY_RD} + interval '15 minutes')::time`,
+        AND r.recordatorio_min IS NOT NULL
+        AND r.fecha BETWEEN ${HOY_RD}::date AND ${HOY_RD}::date + 1
+        AND (r.fecha + r.hora_inicio) BETWEEN ${HOY_RD} AND ${HOY_RD} + make_interval(mins => r.recordatorio_min)`,
   );
 
   for (const r of reuniones) {
-    if (await primeraVez(`reunion:${r.reunion_id}:${r.usuario_id}`)) {
-      await enviarPush(r.usuario_id, { titulo: r.titulo, cuerpo: `Empieza a las ${r.hora}`, url: "/calendario/reuniones", etiqueta: `reunion-${r.reunion_id}` });
-    }
+    if (!(await primeraVez(`reunion:${r.reunion_id}:${r.fecha}T${r.hora}:${r.usuario_id}`))) continue;
+
+    // La sala nativa la abre cualquier convocado; si no, a la lista de reuniones o al calendario según su rol.
+    const url = r.plataforma === "nativa" ? `/calendario/reuniones/sala/${r.reunion_id}` : r.lee_reuniones ? "/calendario/reuniones" : "/calendario";
+    const cuerpo = `Empieza el ${r.fecha} a las ${r.hora}`;
+
+    // A la campana también, ya marcada como enviada: si no, el paso 1 la mandaría por push otra vez.
+    await consultar(
+      `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo, enlace, push_enviado_en)
+       VALUES ($1, $2, $3, 'reunion', $4, now())`,
+      [r.usuario_id, `Recordatorio: ${r.titulo}`, cuerpo, url],
+    );
+    await enviarPush(r.usuario_id, { titulo: r.titulo, cuerpo, url, etiqueta: `reunion-${r.reunion_id}` });
   }
 
   // 3. Tareas que vencen hoy: un resumen por persona, una vez al día, desde las 7:00 de La Vega.

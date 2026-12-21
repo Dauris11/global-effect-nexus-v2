@@ -19,6 +19,51 @@ export type TipoReunion = (typeof TIPOS_REUNION)[number];
 export const MODALIDADES_REUNION = ["presencial", "virtual", "hibrida"] as const;
 export type ModalidadReunion = (typeof MODALIDADES_REUNION)[number];
 
+/**
+ * Con qué se une una reunión virtual o híbrida (0212). «nativa» es la sala del portal (WebRTC, hasta
+ * `MAXIMO_SALA_NATIVA` personas); las demás se unen con su enlace.
+ */
+export const PLATAFORMAS_REUNION = ["nativa", "meet", "zoom", "teams", "webex", "whereby", "jitsi", "otro"] as const;
+export type PlataformaReunion = (typeof PLATAFORMAS_REUNION)[number];
+
+/** La sala nativa es de navegador a navegador: con más gente cada uno sube su video a todos y se pone pesada. */
+export const MAXIMO_SALA_NATIVA = 6;
+
+/** Minutos antes del recordatorio (push y campana); 1440 es «un día antes». */
+export const RECORDATORIOS_REUNION = [10, 15, 30, 60, 1440] as const;
+
+export const REPETICIONES_REUNION = ["semanal", "quincenal", "mensual"] as const;
+export type RepeticionReunion = (typeof REPETICIONES_REUNION)[number];
+
+/** Tope de reuniones de una serie: un año de mensuales, medio año de semanales. */
+const TOPE_SERIE: Record<RepeticionReunion, number> = { semanal: 26, quincenal: 13, mensual: 12 };
+
+/**
+ * Las fechas de una serie, empezando por la primera y sin pasar de `hasta`. La mensual cae el mismo día de cada
+ * mes y, si el mes es más corto, el último día (31 ene → 28 feb → 31 mar), sin arrastrar el recorte.
+ */
+export function fechasDeSerie(primera: string, repeticion: RepeticionReunion, hasta: string): string[] {
+  const [a, m, d] = primera.split("-").map(Number);
+  const fechas: string[] = [];
+
+  for (let i = 0; i < TOPE_SERIE[repeticion]; i++) {
+    let fecha: Date;
+
+    if (repeticion === "mensual") {
+      const ultimo = new Date(Date.UTC(a, m - 1 + i + 1, 0)).getUTCDate();
+      fecha = new Date(Date.UTC(a, m - 1 + i, Math.min(d, ultimo)));
+    } else {
+      fecha = new Date(Date.UTC(a, m - 1, d + i * (repeticion === "semanal" ? 7 : 14)));
+    }
+    const clave = fecha.toISOString().slice(0, 10);
+
+    if (clave > hasta) break;
+    fechas.push(clave);
+  }
+
+  return fechas;
+}
+
 export const ESTADOS_REUNION = [
   "programada",
   "en_curso",
@@ -76,6 +121,11 @@ export type Reunion = {
   estudiante_nombre: string | null;
   estado: EstadoReunion;
   conclusiones_o_minuta: string | null;
+  plataforma: PlataformaReunion | null;
+  recordatorio_min: number | null;
+  serie_id: string | null;
+  repeticion: RepeticionReunion | null;
+  agenda: string | null;
   participantes?: ReunionParticipante[];
   creado_en: string;
   actualizado_en: string;

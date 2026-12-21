@@ -27,10 +27,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
 import { claveDia } from "@/lib/fechas";
 import { ALERTA_RIESGO } from "@/lib/paleta";
-import type {
-  CandidatoParticipante,
-  ModalidadReunion,
-  TipoReunion,
+import {
+  MAXIMO_SALA_NATIVA,
+  PLATAFORMAS_REUNION,
+  RECORDATORIOS_REUNION,
+  REPETICIONES_REUNION,
+  type CandidatoParticipante,
+  type ModalidadReunion,
+  type PlataformaReunion,
+  type RepeticionReunion,
+  type TipoReunion,
 } from "@/lib/reuniones";
 import { cn } from "@/lib/utils";
 import { agendarReunionAction } from "@/server/reuniones/acciones";
@@ -67,6 +73,13 @@ export function FormularioAgendarReunion({
   const [tipo, setTipo] = useState<TipoReunion>("coordinacion");
   const [modalidad, setModalidad] = useState<ModalidadReunion>("presencial");
   const [lugarOEnlace, setLugarOEnlace] = useState("");
+  // La sala del portal primero: no hace falta crear un enlace en otra plataforma (0212).
+  const [plataforma, setPlataforma] = useState<PlataformaReunion>("nativa");
+  const [recordatorio, setRecordatorio] = useState("15");
+  const [repeticion, setRepeticion] = useState<RepeticionReunion | "no">("no");
+  const [repetirHasta, setRepetirHasta] = useState("");
+  const [agenda, setAgenda] = useState("");
+  const virtualNativa = modalidad === "virtual" && plataforma === "nativa";
   // «Hoy» en RD, no en UTC: de noche el servidor ya va por mañana (CLAUDE.md regla 12).
   const [fecha, setFecha] = useState(() => claveDia());
   const [horaInicio, setHoraInicio] = useState("10:00");
@@ -108,7 +121,14 @@ export function FormularioAgendarReunion({
     formData.set("descripcion", descripcion);
     formData.set("tipo", tipo);
     formData.set("modalidad", modalidad);
-    formData.set("lugar_o_enlace", lugarOEnlace);
+    formData.set("lugar_o_enlace", virtualNativa ? "" : lugarOEnlace);
+    if (modalidad !== "presencial") formData.set("plataforma", plataforma);
+    formData.set("recordatorio_min", recordatorio);
+    formData.set("agenda", agenda);
+    if (repeticion !== "no") {
+      formData.set("repeticion", repeticion);
+      formData.set("repetir_hasta", repetirHasta);
+    }
     formData.set("fecha", fecha);
     formData.set("hora_inicio", horaInicio);
     formData.set("hora_fin", horaFin);
@@ -138,6 +158,9 @@ export function FormularioAgendarReunion({
         setTitulo("");
         setDescripcion("");
         setLugarOEnlace("");
+        setAgenda("");
+        setRepeticion("no");
+        setRepetirHasta("");
         setParticipantesSeleccionados([]);
         router.refresh();
       }
@@ -189,19 +212,97 @@ export function FormularioAgendarReunion({
             </div>
           </div>
 
+          {modalidad !== "presencial" && (
+            <div className="space-y-1.5">
+              <Label>{t("dialogSchedule.platform")}</Label>
+              <Select value={plataforma} onValueChange={(v) => setPlataforma(v as PlataformaReunion)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PLATAFORMAS_REUNION.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {t(`platforms.${p}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {plataforma === "nativa" && (
+                <p className="text-meta text-tinta-2">{t("dialogSchedule.nativeHint", { n: MAXIMO_SALA_NATIVA })}</p>
+              )}
+            </div>
+          )}
+
+          {!virtualNativa && (
+            <div className="space-y-1.5">
+              <Label htmlFor="reu-lugar">
+                {modalidad === "virtual" ? t("dialogSchedule.linkVirtual") : t("dialogSchedule.roomOrLink")}
+              </Label>
+              <Input
+                id="reu-lugar"
+                placeholder={
+                  modalidad === "virtual"
+                    ? "https://meet.google.com/… · https://zoom.us/j/…"
+                    : t("dialogSchedule.roomPlaceholder")
+                }
+                value={lugarOEnlace}
+                onChange={(e) => setLugarOEnlace(e.target.value)}
+              />
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>{t("dialogSchedule.reminder")}</Label>
+              <Select value={recordatorio} onValueChange={setRecordatorio}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="0">{t("reminders.none")}</SelectItem>
+                  {RECORDATORIOS_REUNION.map((m) => (
+                    <SelectItem key={m} value={String(m)}>
+                      {t(`reminders.m${m}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t("dialogSchedule.repeat")}</Label>
+              <Select value={repeticion} onValueChange={(v) => setRepeticion(v as RepeticionReunion | "no")}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="no">{t("repeats.no")}</SelectItem>
+                  {REPETICIONES_REUNION.map((r) => (
+                    <SelectItem key={r} value={r}>
+                      {t(`repeats.${r}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {repeticion !== "no" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="reu-hasta">{t("dialogSchedule.repeatUntil")}</Label>
+              <Input id="reu-hasta" type="date" min={fecha} value={repetirHasta} onChange={(e) => setRepetirHasta(e.target.value)} required />
+              <p className="text-meta text-tinta-2">{t("dialogSchedule.repeatHint")}</p>
+            </div>
+          )}
+
           <div className="space-y-1.5">
-            <Label htmlFor="reu-lugar">
-              {modalidad === "virtual" ? t("dialogSchedule.linkVirtual") : t("dialogSchedule.roomOrLink")}
-            </Label>
-            <Input
-              id="reu-lugar"
-              placeholder={
-                modalidad === "virtual"
-                  ? "https://meet.google.com/… · https://zoom.us/j/…"
-                  : t("dialogSchedule.roomPlaceholder")
-              }
-              value={lugarOEnlace}
-              onChange={(e) => setLugarOEnlace(e.target.value)}
+            <Label htmlFor="reu-agenda">{t("dialogSchedule.agenda")}</Label>
+            <Textarea
+              id="reu-agenda"
+              rows={3}
+              maxLength={4000}
+              placeholder={t("dialogSchedule.agendaPlaceholder")}
+              value={agenda}
+              onChange={(e) => setAgenda(e.target.value)}
             />
           </div>
 

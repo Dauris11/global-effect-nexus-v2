@@ -16,6 +16,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Ban,
+  ListChecks,
+  Repeat,
 } from "@/components/ui/icon";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -107,6 +109,8 @@ export function HubReuniones({
 
   // Motivo de cancelación
   const [motivoCancelacion, setMotivoCancelacion] = useState("");
+  // En una serie que se repite, cancelar también las fechas que siguen (0212).
+  const [cancelarSiguientes, setCancelarSiguientes] = useState(false);
 
   const [isPending, startTransition] = useTransition();
   const [mensajeError, setMensajeError] = useState<string | null>(null);
@@ -185,12 +189,15 @@ export function HubReuniones({
     const formData = new FormData();
     formData.set("reunion_id", reunionParaCancelar.id);
     formData.set("motivo", motivoCancelacion);
+    if (cancelarSiguientes) formData.set("siguientes", "1");
 
     startTransition(async () => {
       const res = await cancelarReunionAction({}, formData);
       if (res.error) {
         setMensajeError(t(`feedback.errors.${res.error}`));
       } else {
+        if (cancelarSiguientes) router.refresh();
+        setCancelarSiguientes(false);
         setMensajeExito(t("feedback.cancelled"));
         setReuniones((prev) =>
           prev.map((r) =>
@@ -431,6 +438,12 @@ export function HubReuniones({
                         <MapPin aria-hidden className="size-4 shrink-0 text-tinta-3" />
                       )}
                       <span className="shrink-0">{t(`modality.${r.modalidad}` as never)}</span>
+                      {r.plataforma && (
+                        <>
+                          <span className="text-tinta-3" aria-hidden>·</span>
+                          <span className="shrink-0">{t(`platforms.${r.plataforma}`)}</span>
+                        </>
+                      )}
                       {/* Un enlace de llamada no se lee como lugar: para eso está el botón de unirse. */}
                       {r.lugar_o_enlace && !enlaceSeguro(r.lugar_o_enlace) && (
                         <>
@@ -439,7 +452,27 @@ export function HubReuniones({
                         </>
                       )}
                     </li>
+                    {r.repeticion && (
+                      <li className="flex items-center gap-2">
+                        <Repeat aria-hidden className="size-4 shrink-0 text-tinta-3" />
+                        <span>{t(`repeats.${r.repeticion}`)}</span>
+                      </li>
+                    )}
                   </ul>
+
+                  {r.agenda && (
+                    <div className="space-y-1">
+                      <p className="text-label flex items-center gap-1.5 font-semibold text-tinta">
+                        <ListChecks aria-hidden className="size-4 text-tinta-3" />
+                        {t("dialogSchedule.agenda")}
+                      </p>
+                      <ul className="text-label list-disc space-y-0.5 pl-6 text-tinta-2">
+                        {r.agenda.split("\n").filter((l) => l.trim()).slice(0, 4).map((l, i) => (
+                          <li key={i} className="line-clamp-1">{l.trim()}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
                   {/* Las caras en vez de un muro de nombres cortados; la lista completa va al lector de pantalla y
                       al pasar el puntero. */}
@@ -602,6 +635,17 @@ export function HubReuniones({
             </DialogHeader>
 
             <div className="space-y-3">
+              {/* El acta responde a la agenda: los puntos a la vista mientras se escribe. */}
+              {reunionParaMinuta?.agenda && (
+                <div className="rounded-control border border-linea bg-muted/40 p-3">
+                  <p className="text-label mb-1 font-semibold text-tinta">{t("dialogSchedule.agenda")}</p>
+                  <ul className="text-label list-disc space-y-0.5 pl-5 text-tinta-2">
+                    {reunionParaMinuta.agenda.split("\n").filter((l) => l.trim()).map((l, i) => (
+                      <li key={i}>{l.trim()}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <div className="space-y-1">
                 <Label htmlFor="reu-minuta-texto" className="text-xs font-semibold">
                   {t("dialogMinuta.conclusionsAndAgreements")} *
@@ -732,6 +776,17 @@ export function HubReuniones({
                 className="border-linea text-xs"
               />
             </div>
+            {reunionParaCancelar?.serie_id && (
+              <label className="text-label flex min-h-11 items-center gap-2 text-tinta">
+                <input
+                  type="checkbox"
+                  checked={cancelarSiguientes}
+                  onChange={(e) => setCancelarSiguientes(e.target.checked)}
+                  className="size-4 accent-marca-600"
+                />
+                {t("dialogCancel.alsoNext")}
+              </label>
+            )}
 
             {/* El banner de arriba queda tapado por el diálogo: el error se
                 repite aquí para que el botón no parezca no hacer nada. */}
