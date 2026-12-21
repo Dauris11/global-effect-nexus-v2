@@ -116,7 +116,7 @@ export function PanelGuia({ guia }: { guia: GuiaEntrevista }) {
                       aria-checked={hecha}
                       onClick={() => guia.alternar(q.id)}
                       className={cn(
-                        "flex w-full items-start gap-2.5 rounded-control border px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                        "flex min-h-11 w-full items-start gap-2.5 rounded-control border px-3 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                         hecha ? "border-status-success/40 bg-status-success/10" : "border-transparent hover:bg-muted",
                       )}
                     >

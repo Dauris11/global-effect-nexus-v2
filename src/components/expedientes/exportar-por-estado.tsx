@@ -65,14 +65,14 @@ export function ExportarPorEstado({ conteos }: { conteos: readonly { estado: str
         </p>
 
         <DialogFooter className="flex-wrap gap-2 sm:justify-start">
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline" size="sm" className="max-sm:min-h-11">
             <a href={enlaceExportar("expedientes", params, "pdf", true)} target="_blank" rel="noopener noreferrer">
               <Printer className="size-4" />
               {te("viewPrint")}
             </a>
           </Button>
           {FORMATOS.map(({ formato, icono: Icono }) => (
-            <Button key={formato} asChild variant="outline" size="sm">
+            <Button key={formato} asChild variant="outline" size="sm" className="max-sm:min-h-11">
               <a href={enlaceExportar("expedientes", params, formato)}>
                 <Icono className="size-4" />
                 {formato.toUpperCase()}

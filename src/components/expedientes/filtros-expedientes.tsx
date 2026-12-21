@@ -32,13 +32,16 @@ export async function SelectorVista({ consulta, puedeMover }: { consulta: Consul
             key={vista}
             href={href}
             aria-current={activa ? "page" : undefined}
+            title={texto}
             className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              // 44 px en el teléfono (dedo), 36 en escritorio. Las cuatro etiquetas no caben en 375 px: allí solo se lee
+              // la activa y las demás quedan como icono (con su nombre para lectores de pantalla y al pasar el ratón).
+              "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-9 sm:min-w-0",
               activa ? "bg-primary text-primary-foreground" : "text-tinta-2 hover:text-tinta",
             )}
           >
-            <Icono className="size-4" />
-            {texto}
+            <Icono aria-hidden className="size-4" />
+            <span className={cn(!activa && "max-sm:sr-only")}>{texto}</span>
           </Link>
         );
       })}

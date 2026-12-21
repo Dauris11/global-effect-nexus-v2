@@ -132,6 +132,7 @@ export async function ListaExpedientes({
               />
               <span className="min-w-0 flex-1 space-y-1">
                 <span className="block truncate font-semibold">{fila.nombre}</span>
+                {fila.matricula && <span className="texto-meta block truncate tabular-nums">{fila.matricula}</span>}
                 <span className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={fila.estado} />
                   <Indice indice={fila.indice} umbral={umbral} />

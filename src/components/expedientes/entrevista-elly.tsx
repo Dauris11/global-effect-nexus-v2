@@ -136,10 +136,10 @@ export function EntrevistaElly({
                   </div>
                 )}
                 <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-4">
-                  <div className="scale-75">
+                  <div className={cn("scale-75", responder && "max-lg:hidden")}>
                     <AnimacionVoz fase={fase} />
                   </div>
-                  <p aria-live="polite" className="text-section text-tinta -mt-6 font-semibold">
+                  <p aria-live="polite" className={cn("text-section text-tinta font-semibold", responder ? "lg:-mt-6" : "-mt-6")}>
                     {t(`fase.${fase}`)}
                   </p>
 

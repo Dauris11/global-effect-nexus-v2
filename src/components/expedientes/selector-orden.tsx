@@ -15,7 +15,7 @@ export function SelectorOrden({ actual }: { actual: OrdenExpediente }) {
   const router = useRouter();
 
   return (
-    <label className="inline-flex items-center gap-2">
+    <label className="flex w-full items-center gap-2 sm:inline-flex sm:w-auto">
       <ArrowUpDown aria-hidden className="size-4 shrink-0 text-tinta-2" />
       <span className="text-label whitespace-nowrap text-tinta-2">{t("filters.sortBy")}</span>
       <select
@@ -30,7 +30,7 @@ export function SelectorOrden({ actual }: { actual: OrdenExpediente }) {
 
           router.replace(qs ? `/estudiantes/expedientes?${qs}` : "/estudiantes/expedientes");
         }}
-        className="campo w-auto"
+        className="campo min-w-0 flex-1 sm:w-auto sm:flex-none"
       >
         {ORDENES_EXPEDIENTE.map((o) => (
           <option key={o} value={o}>
