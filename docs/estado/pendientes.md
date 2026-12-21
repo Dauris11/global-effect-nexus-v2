@@ -725,7 +725,7 @@ Se pidió después del pedido de abajo y pasó delante de la voz de Elly y de la
 - [x] Mapas: teselas de Esri (OSM bloqueaba la app con 418 y CARTO exige clave).
 - [x] App instalada: arranca en `/inicio` (la pantalla negra venía de la cadena de redirecciones de `/es/bandeja`).
 - [x] Notificaciones push de lo urgente (migración 0178): avisos de solicitud/rendición/reunión, reunión que empieza en 15 min y resumen de tareas que vencen hoy. Service worker `public/sw.js`, aviso para activarlas en el armazón (insiste a diario; en iPhone explica cómo instalar), despacho por actividad del portal (1/min) con el cron diario de respaldo. Prueba: `npx tsx scripts/probar-push-bd.ts`.
-- [ ] **Usuario:** copiar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` de `.env.local` a las variables de entorno de Vercel (sin ellas no sale ningún push).
+- [ ] **Usuario:** copiar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` de `.env.local` a las variables de entorno de Vercel (sin ellas no sale ningún push). **21 dic:** el par no existía en `.env.local`; se generó uno nuevo (subject `mailto:info@globaleffect.org`). Las 5 suscripciones guardadas antes se hicieron con otra clave pública y no recibirán push: cada persona debe volver a activar las notificaciones. Falta subirlas a Vercel desde la cuenta PERSONAL (la CLI de esta Mac está en la cuenta de GenialSense).
 - [ ] Sesión que se pierde en la app instalada: las cookies de Supabase duran 400 días; revisar en Supabase (Authentication › Sessions) si hay límite de inactividad o de duración.
 
 ## Retenciones de factura configurables (3 dic 2026, pedido de Contabilidad)
