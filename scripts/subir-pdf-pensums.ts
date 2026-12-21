@@ -57,6 +57,14 @@ for (const f of readdirSync("docs/PENSUMS/UCATECI").filter((x) => x.endsWith(".p
 
 for (const [base, [carrera, version]] of Object.entries(UNPHU)) trabajos.push({ ruta: `docs/PENSUMS/UNPHU/${base}.pdf`, siglas: "UNPHU", carrera, version });
 
+// UTESA (20 dic 2026): el mismo nombre de archivo que el de su lista en db/datos (`pensum-utesa-<archivo>-<versión>.txt`).
+for (const f of readdirSync("db/datos").filter((x) => x.startsWith("pensum-utesa-") && x.endsWith(".txt"))) {
+  const m = /^pensum-utesa-(.+)-(\d{4})\.txt$/.exec(f);
+  const carrera = /^# UTESA · (.+) · pénsum/m.exec(readFileSync(`db/datos/${f}`, "utf8"))?.[1];
+
+  if (m && carrera) trabajos.push({ ruta: `docs/PENSUMS/UTESA/${m[1]}.pdf`, siglas: "UTESA", carrera, version: m[2] });
+}
+
 let subidos = 0;
 
 for (const t of trabajos) {

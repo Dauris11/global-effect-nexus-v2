@@ -105,6 +105,11 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   índices mínimos, créditos, vigencia y resumen, SIN marcar «Reglas confirmadas». Alerta activa en Inicio
   (`reglas_indice_sin_confirmar`, proveedor `academico`, de fábrica para admin) por cada universidad activa sin
   reglas confirmadas. Sin probar en navegador.
+- [x] **UTESA, oferta completa (20 dic 2026):** 24 pensums oficiales descargados de utesa.edu (sede Santiago) a
+      `docs/PENSUMS/UTESA/` (ignorada por git). 22 cargados al catálogo con su lista en `db/datos/pensum-utesa-*.txt`
+      (1.766 materias; sin las opciones de electiva, como en UCATECI; prerrequisitos que el PDF cita y no existen en el
+      pénsum, anotados y omitidos). **Medicina y Nutrición** son escaneos sin texto: subirlos con «Leer el pensum con
+      Elly AI» cuando haya clave de IA. PUCMM salió del catálogo (migración 0207); sus 3 becados quedaron sin universidad.
 - [ ] **Pensums y reglas por investigar** (pendiente de la extensión de Chrome, decisión del usuario: se cargan como
   propuesta sin confirmar): UTESA y PUCMM sin ninguna carrera en el catálogo; UASD con 15 carreras sin pensum (uasd.edu.do
   solo publica listados de oferta y su visor de planes no carga: subirlos con «Leer el pensum con Elly AI»). Reglas del
