@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { FormularioPuntual } from "@/components/transporte/formulario-puntual";
-import { MapaTransporte } from "@/components/transporte/mapa-transporte";
+import { SeguimientoViaje } from "@/components/transporte/seguimiento-viaje";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,7 +43,7 @@ export default async function PaginaTransportePublico({
     obtenerViajeEnVivo(),
     listarRutasConParadas(),
     listarHorariosTransporte(),
-    mensajesCliente(["transport"]),
+    mensajesCliente(["transport", "estados"]),
   ]);
 
   const paradasRuta = rutas[0]?.paradas ?? [];
@@ -114,7 +114,7 @@ export default async function PaginaTransportePublico({
             </span>
           </div>
 
-          <MapaTransporte viajeInicial={viajeEnVivo} paradas={paradasRuta} />
+          <SeguimientoViaje viajeInicial={viajeEnVivo} paradas={paradasRuta} vivienda={null} miParada={null} esperas={[]} />
         </div>
 
         {/* Grid de Formulario de Anotarse Rápido + Horarios Diarios */}

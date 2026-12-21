@@ -3,7 +3,7 @@ import { ChevronRight } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { MapaTransporte } from "@/components/transporte/mapa-transporte";
+import { SeguimientoViaje } from "@/components/transporte/seguimiento-viaje";
 import { PanelAdminTransporte } from "@/components/transporte/panel-admin-transporte";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
@@ -44,7 +44,7 @@ export default async function PaginaAdminTransporte({
     obtenerViajeEnVivo(),
     listarRutasConParadas(),
     obtenerResumenAdminTransporte(),
-    mensajesCliente(["transport"]),
+    mensajesCliente(["transport", "estados"]),
   ]);
 
   const paradasRuta = rutas[0]?.paradas ?? [];
@@ -69,7 +69,7 @@ export default async function PaginaAdminTransporte({
             {t(`status.${viajeEnVivo?.estado ?? "programado"}`)} · {tAdmin("mapTitle")}
           </summary>
           <div className="border-t border-linea p-2">
-            <MapaTransporte viajeInicial={viajeEnVivo} paradas={paradasRuta} />
+            <SeguimientoViaje viajeInicial={viajeEnVivo} paradas={paradasRuta} vivienda={null} miParada={null} esperas={[]} />
           </div>
         </details>
       </PageContainer>
