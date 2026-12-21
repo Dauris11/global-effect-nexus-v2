@@ -19,13 +19,28 @@ function claveAplicacion(base64: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(crudo, (c) => c.charCodeAt(0));
 }
 
+function mismaClave(guardada: ArrayBuffer | null, actual: Uint8Array): boolean {
+  if (!guardada) return false;
+  const a = new Uint8Array(guardada);
+
+  return a.length === actual.length && a.every((b, i) => b === actual[i]);
+}
+
 async function suscribir(registro: ServiceWorkerRegistration): Promise<boolean> {
   const publica = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
   if (!publica) return false;
 
-  const actual = await registro.pushManager.getSubscription();
-  const sub = actual ?? (await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: claveAplicacion(publica) }));
+  const clave = claveAplicacion(publica);
+  let actual = await registro.pushManager.getSubscription();
+
+  // Una suscripción hecha con OTRA clave pública (cambiaron las claves VAPID, como el 21 dic 2026) la rechazan Google
+  // y Apple para siempre: se da de baja y se crea de nuevo con la clave actual.
+  if (actual && !mismaClave(actual.options.applicationServerKey, clave)) {
+    await actual.unsubscribe().catch(() => false);
+    actual = null;
+  }
+  const sub = actual ?? (await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave }));
   const res = await fetch("/api/push/suscripcion", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

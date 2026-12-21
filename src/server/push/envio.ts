@@ -51,9 +51,12 @@ export async function enviarPush(usuarioId: string, aviso: Aviso): Promise<numbe
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, cuerpo, { TTL: 3600, urgency: "high" });
         enviados += 1;
       } catch (error) {
-        const estado = (error as { statusCode?: number }).statusCode;
+        const { statusCode: estado, body } = error as { statusCode?: number; body?: unknown };
+        // 404/410: suscripción muerta. 403 de Google o 400 «VapidPkHashMismatch» de Apple: se hizo con otra clave
+        // VAPID y no volverá a valer nunca; al reactivar las notificaciones el navegador crea una nueva.
+        const otraClave = (estado === 403 || estado === 400) && /vapid/i.test(String(body ?? ""));
 
-        if (estado === 404 || estado === 410) {
+        if (estado === 404 || estado === 410 || otraClave) {
           await consultar(`UPDATE usuario_push_subscription SET activa = false, updated_at = now() WHERE endpoint = $1`, [s.endpoint]);
         } else {
           console.error("[push] no se pudo enviar", estado, error);
