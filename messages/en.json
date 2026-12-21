@@ -10447,7 +10447,8 @@
     },
     "liveRoom": {
       "startCall": "Start call",
-      "endCall": "End call"
+      "endCall": "End call",
+      "enterNative": "Join the room"
     },
     "asistencia": {
       "asistio": "Attended",
@@ -13182,5 +13183,26 @@
       "obs_otra": "Facilitator's note: any other important observation"
     },
     "escuchandoRespuesta": "Listening to the answer…"
+  },
+  "salaNativa": {
+    "titulo": "Meeting room",
+    "previa": "The call happens inside the portal: you'll be asked for camera and microphone access. Up to {n} people.",
+    "entrar": "Join the room",
+    "volver": "Back to meetings",
+    "llena": "The room is full: {n} people are already inside.",
+    "sinAcceso": "You don't have access to this room. Only the organizer and attendees can join.",
+    "sinCamara": "The microphone couldn't be used. Check the browser permission and try again.",
+    "error": "The room couldn't be reached. Check your connection and try again.",
+    "personas": "{n} of {maximo} people",
+    "tu": "You",
+    "solo": "Nobody else has joined yet. The room stays open while you're here.",
+    "conectando": "Connecting…",
+    "sinConexion": "No connection with this person",
+    "silenciar": "Mute microphone",
+    "activarMicro": "Unmute microphone",
+    "apagarCamara": "Turn camera off",
+    "encenderCamara": "Turn camera on",
+    "compartir": "Share screen",
+    "salir": "Leave"
   }
 }

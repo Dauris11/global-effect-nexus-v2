@@ -10447,7 +10447,8 @@
     },
     "liveRoom": {
       "startCall": "Iniciar llamada",
-      "endCall": "Finalizar llamada"
+      "endCall": "Finalizar llamada",
+      "enterNative": "Entrar a la sala"
     },
     "asistencia": {
       "asistio": "Asistió",
@@ -13182,5 +13183,26 @@
       "obs_otra": "Observación del facilitador: alguna otra observación importante"
     },
     "escuchandoRespuesta": "Escuchando la respuesta…"
+  },
+  "salaNativa": {
+    "titulo": "Sala de la reunión",
+    "previa": "La llamada es dentro del portal: se te pedirá permiso para la cámara y el micrófono. Hasta {n} personas.",
+    "entrar": "Entrar a la sala",
+    "volver": "Volver a reuniones",
+    "llena": "La sala está llena: ya hay {n} personas dentro.",
+    "sinAcceso": "No tienes acceso a esta sala. Solo entran el organizador y los convocados.",
+    "sinCamara": "No se pudo usar el micrófono. Revisa el permiso del navegador e inténtalo de nuevo.",
+    "error": "No se pudo conectar con la sala. Revisa tu conexión e inténtalo de nuevo.",
+    "personas": "{n} de {maximo} personas",
+    "tu": "Tú",
+    "solo": "Aún no ha entrado nadie más. La sala se queda abierta mientras estés aquí.",
+    "conectando": "Conectando…",
+    "sinConexion": "Sin conexión con esta persona",
+    "silenciar": "Silenciar micrófono",
+    "activarMicro": "Activar micrófono",
+    "apagarCamara": "Apagar cámara",
+    "encenderCamara": "Encender cámara",
+    "compartir": "Compartir pantalla",
+    "salir": "Salir"
   }
 }

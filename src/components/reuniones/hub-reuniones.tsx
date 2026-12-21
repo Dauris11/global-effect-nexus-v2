@@ -45,7 +45,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { ALERTA_RIESGO, AZUL, AZUL_OSCURO, AZUL_SUAVE, PILDORA_FILTRO } from "@/lib/paleta";
 import { cn } from "@/lib/utils";
 import type {
@@ -519,13 +519,15 @@ export function HubReuniones({
                               onClick={() => {
                                 // La ventana se abre dentro del clic (si no, el navegador la bloquea).
                                 const enlace = enlaceSeguro(r.lugar_o_enlace);
-                                if (enlace) abrirVentanaLlamada(enlace, r.id);
+                                if (enlace && r.plataforma !== "nativa") abrirVentanaLlamada(enlace, r.id);
                                 startTransition(async () => {
                                   const res = await cambiarEstadoLlamadaAction(
                                     r.id,
                                     "en_curso",
                                   );
-                                  if (res.exito) router.refresh();
+                                  // La sala nativa es una página del portal: se entra a ella al iniciar.
+                                  if (res.exito && r.plataforma === "nativa") router.push(`/calendario/reuniones/sala/${r.id}`);
+                                  else if (res.exito) router.refresh();
                                 });
                               }}
                               className="gap-1.5"
@@ -535,12 +537,21 @@ export function HubReuniones({
                             </Button>
                           )}
 
-                          <BotonUnirseLlamada
-                            enlace={r.lugar_o_enlace}
-                            clave={r.id}
-                            tamano="sm"
-                            variante={r.estado === "en_curso" ? "default" : "outline"}
-                          />
+                          {r.plataforma === "nativa" ? (
+                            <Button asChild size="sm" variant={r.estado === "en_curso" ? "default" : "outline"}>
+                              <Link href={`/calendario/reuniones/sala/${r.id}`}>
+                                <Video className="size-4" />
+                                {t("liveRoom.enterNative")}
+                              </Link>
+                            </Button>
+                          ) : (
+                            <BotonUnirseLlamada
+                              enlace={r.lugar_o_enlace}
+                              clave={r.id}
+                              tamano="sm"
+                              variante={r.estado === "en_curso" ? "default" : "outline"}
+                            />
+                          )}
 
                           {esAnfitrionOAdmin && r.estado === "en_curso" && (
                             <Button
