@@ -90,7 +90,7 @@ export async function iniciarSesion(
 
   const ip = ipDeCabeceras(await headers());
 
-  if (!permitirFrecuencia(`login:${ip}:${email.toLowerCase()}`, INTENTOS_POR_VENTANA, VENTANA_MS)) {
+  if (!(await permitirFrecuencia(`login:${ip}:${email.toLowerCase()}`, INTENTOS_POR_VENTANA, VENTANA_MS))) {
     return { error: "tooManyAttempts", intento, esperaS: VENTANA_MS / 1000 };
   }
 
@@ -353,7 +353,7 @@ export async function solicitarRecuperacionContrasena(
   const cabeceras = await headers();
   const ip = ipDeCabeceras(cabeceras);
 
-  if (!permitirFrecuencia(`recuperar:${ip}:${email}`, INTENTOS_POR_VENTANA, VENTANA_MS)) {
+  if (!(await permitirFrecuencia(`recuperar:${ip}:${email}`, INTENTOS_POR_VENTANA, VENTANA_MS))) {
     return { ok: true };
   }
 

@@ -228,7 +228,7 @@ export async function inscribirPuntualDiaria(
 ): Promise<{ ok: boolean; mensaje?: string }> {
   const cabeceras = await headers();
   const ip = ipDeCabeceras(cabeceras);
-  if (!permitirFrecuencia(`transporte_publico:${ip}`, 12, 10 * 60_000)) {
+  if (!(await permitirFrecuencia(`transporte_publico:${ip}`, 12, 10 * 60_000))) {
     return { ok: false, mensaje: "tope_invitados" };
   }
   return registrarInscripcionDiaria(datos, "publica", null);

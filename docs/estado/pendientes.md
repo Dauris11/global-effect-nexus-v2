@@ -179,8 +179,13 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [ ] Revisión de todo (19 dic 2026), lo que queda de la migración fuera de Contabilidad: `FormularioGuiado` en 18,
   `rounded-md/lg/xl` 131 usos en 41 archivos, texto de 10–11 px 125 usos en 46 archivos y 9 archivos con
   `<button>` propio. Los `uppercase` restantes son legítimos (iniciales, extensiones, QR, landing).
-- [ ] Error «Slot failed to slot» de `/expedientes`: revisados todos los `asChild` de expedientes y de
-  `components/app` y todos tienen un solo hijo; hace falta reproducirlo con sesión.
+- [~] Error «Slot failed to slot» de `/expedientes` (21 dic 2026): la causa más probable era que Dialog,
+  Primitive y Collection de Radix traían su propia copia vieja de `@radix-ui/react-slot` (1.3.0, la que no
+  resuelve hijos «lazy»); el arreglo de antes solo subió la copia directa. Ahora `overrides` en `package.json`
+  deja una sola (1.5.4). Falta confirmarlo abriendo `/expedientes` con sesión en desarrollo.
+- [x] Topes por IP compartidos (21 dic 2026, migración 0208 `limite_frecuencia`): login, recuperar, segundo
+  paso, formularios públicos y webhooks cuentan en la base (clave en SHA-256), no por instancia; si la base
+  falla, se usa la memoria de la instancia.
 
 **Abierto que apareció el 15 dic 2026**
 
@@ -583,7 +588,7 @@ Se pidió después del pedido de abajo y pasó delante de la voz de Elly y de la
 - [x] **Comedor público:** tope de 6 inscripciones por IP cada 10 min y nombre de 80 caracteres como máximo (antes un script podía llenar la lista y mandar a los becados a la espera).
 - [x] **Elly:** el motor revalida el permiso de cada herramienta antes de ejecutarla, las automáticas solo leen y toda escritura pasa por `aprobarAccionIA` → `requerirUsuario` (bloqueada en «Ver como usuario»). `PERIODOS[periodo]` ahora con `Object.hasOwn`.
 - [x] **API pública de Supabase cerrada (migración `0186`):** con la clave pública del navegador, 37 tablas se leían SIN sesión por `/rest/v1` (calificaciones en `resultado_materia`, récord del liceo, etapas del expediente, adjuntos de Elly…) y `contabilidad.centro_costo`/`fondo_liberacion` se podían MODIFICAR con cualquier cuenta. Ahora RLS en todas las tablas, fuera esas cuatro políticas y sin privilegios de `anon`/`authenticated` en tablas, secuencias y funciones (también las futuras). El portal no cambia: lee con `postgres` desde el servidor.
-- [ ] Seguridad pendiente: los topes por IP (`permitirFrecuencia`) son en memoria y en Vercel cada instancia lleva su cuenta; moverlos a la base o a un KV si hay abuso. (La comprobación de RLS y privilegios de `anon` en la base ya está en el guardián.)
+- [x] Topes por IP en la base (migración 0208, 21 dic 2026). (La comprobación de RLS y privilegios de `anon` en la base ya está en el guardián.)
 - [x] **Voz de Elly (9 dic 2026):** voz propia con VoxCPM2 (Apache-2.0, vía VoiceStudio), la misma en español e inglés; `POST /api/ia/voz` + `useHabla` (chat, widget, lectura y conversación por voz, también en «llévame a…»), con la voz del navegador de respaldo. Probado de punta a punta con un servidor falso: voz propia, trozo siguiente pedido mientras suena, corte y respaldo. Ver `docs/referencia/voz-elly/`.
 - [x] **Medidor y presupuesto de la voz, aparte del de texto (9 dic 2026):** `ai_uso_voz` (migración `0193`), costo estimado con el arranque y la ventana de Modal, tarjeta «Voz de Elly» en Reportes › Uso de IA y `voz.presupuesto_mensual_usd` ($30) en Parámetros; al llegar, voz del navegador.
 - [x] **Inventario de servicios externos de pago:** `docs/estado/servicios-externos.md`.

@@ -41,7 +41,7 @@ function aEstado(resultado: Awaited<ReturnType<typeof inscribirEnBase>>): Estado
 export async function inscribirseAComida(_previo: EstadoComida, datos: FormData): Promise<EstadoComida> {
   // Sin sesión y sin tope, un script llenaba la lista con nombres falsos y mandaba a los becados a la
   // espera. 6 por IP cada 10 min alcanza para quien apunta a su grupo desde un mismo teléfono.
-  if (!permitirFrecuencia(`comida_publica:${ipDeCabeceras(await headers())}`, 6, 10 * 60_000)) return { estado: "invalido" };
+  if (!(await permitirFrecuencia(`comida_publica:${ipDeCabeceras(await headers())}`, 6, 10 * 60_000))) return { estado: "invalido" };
 
   const resultado = await inscribirEnBase(normalizar(String(datos.get("nombre") ?? "")).slice(0, 80), null);
 

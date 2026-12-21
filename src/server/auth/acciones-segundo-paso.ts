@@ -48,7 +48,7 @@ async function nombreDispositivo(): Promise<string | null> {
 async function frecuenciaOk(usuarioId: string): Promise<boolean> {
   const ip = ipDeCabeceras(await headers());
 
-  return permitirFrecuencia(`2p:${ip}:${usuarioId}`, 8, 60_000);
+  return await permitirFrecuencia(`2p:${ip}:${usuarioId}`, 8, 60_000);
 }
 
 const escaparHtml = (texto: string) =>

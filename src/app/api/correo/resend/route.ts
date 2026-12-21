@@ -113,7 +113,7 @@ export async function POST(peticion: Request) {
 
   if (!secreto || !clave) return NextResponse.json({ error: "no_configurado" }, { status: 503 });
 
-  if (!permitirFrecuencia(`correo-resend:${ipDeCabeceras(peticion.headers)}`, 120, 60_000)) {
+  if (!(await permitirFrecuencia(`correo-resend:${ipDeCabeceras(peticion.headers)}`, 120, 60_000))) {
     return NextResponse.json({ error: "demasiadas_peticiones" }, { status: 429 });
   }
 

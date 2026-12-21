@@ -42,7 +42,7 @@ export async function POST(peticion: Request) {
 
   const ip = ipDeCabeceras(peticion.headers);
 
-  if (!permitirFrecuencia(`correo-entrante:${ip}`, 120, 60_000)) {
+  if (!(await permitirFrecuencia(`correo-entrante:${ip}`, 120, 60_000))) {
     return NextResponse.json({ error: "demasiadas_peticiones" }, { status: 429 });
   }
 

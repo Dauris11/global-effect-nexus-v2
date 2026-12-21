@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(request: Request) {
   const ip = ipDeCabeceras(request.headers);
-  if (!permitirFrecuencia(`posicion:${ip}`, LIMITE_POR_MINUTO, VENTANA_MS)) {
+  if (!(await permitirFrecuencia(`posicion:${ip}`, LIMITE_POR_MINUTO, VENTANA_MS))) {
     return NextResponse.json({ error: "demasiadas_peticiones" }, { status: 429 });
   }
 
