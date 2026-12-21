@@ -13,7 +13,7 @@ export function textosVistaRapida(
 ) {
   return {
     preview: t("rowActions.preview"),
-    idCard: t("field.idCard"),
+    code: t("field.code"),
     email: t("field.email"),
     phone: t("field.phone"),
     program: t("field.program"),

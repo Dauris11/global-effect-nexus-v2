@@ -263,9 +263,11 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           { etiqueta: "newRequestAction", href: "/solicitudes?nuevo=1", icono: Inbox, universal: true, soloBusqueda: true },
           {
             etiqueta: "recruitmentBoard",
-            href: "/estudiantes/reclutamiento",
+            // El tablero es una vista de Expedientes (20 dic 2026); la entrada queda para el buscador ⌘K.
+            href: "/estudiantes/expedientes?vista=tablero",
             icono: Users,
             permiso: "expedientes.leer",
+            soloBusqueda: true,
           },
           {
             etiqueta: "atRisk",

@@ -1,8 +1,9 @@
 
 import { consultar, consultarUna } from "@/lib/db";
+import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
 import { leerConsultaExpedientes } from "@/lib/filtros-expedientes";
 import { estudiantesEnRiesgo } from "@/server/academico/riesgo";
-import { listaExpedientes } from "@/server/expedientes/consultas";
+import { listaExpedientes, type FilaExpediente } from "@/server/expedientes/consultas";
 
 import { traducir } from "../traducir";
 import { nombreSeguro, type Documento } from "../documento";
@@ -12,22 +13,44 @@ const idx = (n: number | null | undefined) => (n === null || n === undefined ? n
 /** Lista de expedientes tal como se está viendo (mismos filtros y orden), completa y sin paginar. */
 export async function documentoListaExpedientes(p: URLSearchParams): Promise<Documento> {
   const [t, c] = [await traducir("records"), leerConsultaExpedientes(Object.fromEntries(p))];
-  const filas = await listaExpedientes({ busqueda: c.busqueda, estado: c.estado, universidad: c.universidad, situacion: c.situacion, orden: c.orden, porPagina: 5000, pagina: 1 });
+  // `estados` (uno, varios o ninguno = todos): la exportación por estado de la vista general (20 dic 2026). Con él se
+  // ignoran los filtros de pantalla y sale una tabla (y una hoja de Excel) por estado.
+  const estados = p.has("estados") ? ESTADOS_ESTUDIANTE.filter((e) => (p.get("estados") ?? "").split(",").includes(e)) : null;
+  const filas = await listaExpedientes(
+    estados
+      ? { orden: c.orden, porPagina: 5000, pagina: 1 }
+      : { busqueda: c.busqueda, estado: c.estado, universidad: c.universidad, situacion: c.situacion, orden: c.orden, porPagina: 5000, pagina: 1 },
+  );
+  const columnas = ["Nombre", "Matrícula", "Situación", "Universidad", "Programa", "Grupo", "Ingreso", "Índice", "Teléfono", "Correo"];
+  const alinear = ["l", "l", "l", "l", "l", "c", "l", "r", "l", "l"] as const;
+  const fila = (f: FilaExpediente) => [f.nombre, f.matricula, t(`status.${f.estado}` as never), f.universidad, f.programa, f.grupo, f.fecha_ingreso, idx(f.indice), f.telefono, f.email];
+
+  if (estados) {
+    const elegidos = estados.length ? estados : [...ESTADOS_ESTUDIANTE];
+    const grupos = elegidos.map((e) => ({ e, filas: filas.filter((f) => f.estado === e) })).filter((g) => g.filas.length > 0);
+    const n = grupos.reduce((a, g) => a + g.filas.length, 0);
+
+    return {
+      titulo: "Lista de estudiantes por estado",
+      subtitulo: `${n} ${n === 1 ? "estudiante" : "estudiantes"} · ${estados.length ? elegidos.map((e) => t(`status.${e}` as never)).join(", ") : "todos los estados"}`,
+      horizontal: true,
+      bloques: grupos.length
+        ? grupos.flatMap((g) => [
+            { tipo: "seccion" as const, titulo: `${t(`status.${g.e}` as never)} (${g.filas.length})` },
+            { tipo: "tabla" as const, nombreHoja: String(t(`status.${g.e}` as never)).slice(0, 31), columnas, alinear, filas: g.filas.map(fila) },
+          ])
+        : [{ tipo: "parrafo", texto: "No hay estudiantes en los estados elegidos." }],
+      nombreArchivo: "estudiantes-por-estado",
+    };
+  }
+
   const filtros = [c.estado && `situación: ${t(`status.${c.estado}` as never)}`, c.universidad && `universidad: ${c.universidad}`, c.situacion && `filtro: ${t(`filters.${c.situacion}` as never)}`, c.busqueda && `búsqueda: «${c.busqueda}»`].filter(Boolean).join(" · ");
 
   return {
     titulo: "Lista de expedientes",
     subtitulo: `${filas.length} ${filas.length === 1 ? "expediente" : "expedientes"}${filtros ? ` · ${filtros}` : ""}`,
     horizontal: true,
-    bloques: [
-      {
-        tipo: "tabla",
-        nombreHoja: "Expedientes",
-        columnas: ["Nombre", "Cédula", "Situación", "Universidad", "Programa", "Grupo", "Ingreso", "Índice", "Teléfono", "Correo"],
-        alinear: ["l", "l", "l", "l", "l", "c", "l", "r", "l", "l"],
-        filas: filas.map((f) => [f.nombre, f.cedula, t(`status.${f.estado}` as never), f.universidad, f.programa, f.grupo, f.fecha_ingreso, idx(f.indice), f.telefono, f.email]),
-      },
-    ],
+    bloques: [{ tipo: "tabla", nombreHoja: "Expedientes", columnas, alinear, filas: filas.map(fila) }],
     nombreArchivo: "expedientes",
   };
 }

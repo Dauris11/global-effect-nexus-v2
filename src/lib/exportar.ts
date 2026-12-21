@@ -11,6 +11,7 @@ const TODOS: readonly FormatoExportacion[] = ["pdf", "docx", "xlsx", "csv"];
 
 export const FORMATOS_DE = {
   ficha: ["pdf", "docx"],
+  "expediente-completo": ["pdf", "docx"],
   record: TODOS,
   avance: TODOS,
   expedientes: TODOS,

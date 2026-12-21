@@ -80,7 +80,7 @@ export async function moverEnEmbudoAction(id: string, destino: string, motivo = 
     console.error("[embudo] aviso o trazabilidad falló:", error);
   }
 
-  revalidatePath("/[locale]/estudiantes/reclutamiento", "page");
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
   revalidatePath("/[locale]/habitudes/visitas/reclutamiento", "page");
 
   return { estado: "ok" };

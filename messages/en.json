@@ -1902,11 +1902,15 @@
         "universidad": "University"
       },
       "quick": "Quick attention",
-      "optionWithCount": "{label} ({count})"
+      "optionWithCount": "{label} ({count})",
+      "sortBy": "Sort by"
     },
     "views": {
       "cards": "Cards",
-      "list": "List"
+      "list": "List",
+      "board": "Board",
+      "batch": "Move in bulk",
+      "label": "View"
     },
     "pagination": {
       "previous": "Previous page",
@@ -2026,7 +2030,8 @@
       "sponsorEmail": "Email to sponsor",
       "monthlyMeeting": "Monthly meeting",
       "warnings": "Warnings this term",
-      "pendingRequests": "Pending requests"
+      "pendingRequests": "Pending requests",
+      "code": "Student ID"
     },
     "family": {
       "add": "Add family member",
@@ -2191,7 +2196,8 @@
       "conCuenta": "Linked",
       "sinCuenta": "No account",
       "acciones": "Actions",
-      "ordenar": "Sort by {columna}"
+      "ordenar": "Sort by {columna}",
+      "exportarCompleto": "Export full record (PDF)"
     },
     "v2": {
       "group": "Group {n}",
@@ -2497,6 +2503,13 @@
         "listo": "{n} moved to {columna}.",
         "omitidos": "{n} were no longer in that stage and were left as is."
       }
+    },
+    "exportarEstados": {
+      "boton": "Export by status",
+      "titulo": "Export the student list by status",
+      "ayuda": "Pick one or more statuses; with none picked, all are included.",
+      "todos": "All statuses",
+      "resumen": "{n, plural, one {# student} other {# students}} will be included, one table per status."
     }
   },
   "academic": {
@@ -11271,7 +11284,8 @@
       "sponsorStudents": "Sponsor's students",
       "reportStudents": "Students report",
       "reportSponsors": "Sponsors report",
-      "reportOperations": "Operations report"
+      "reportOperations": "Operations report",
+      "expedienteCompleto": "Full record (file, grades and progress)"
     },
     "reporte": {
       "exportar": "Export report",

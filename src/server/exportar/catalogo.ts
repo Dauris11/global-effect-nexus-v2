@@ -2,7 +2,7 @@ import { FORMATOS_DE } from "@/lib/exportar";
 import type { Permiso } from "@/lib/rbac";
 
 import type { Documento, Formato } from "./documento";
-import { documentoAvance, documentoFicha, documentoRecord } from "./documentos/expediente";
+import { documentoAvance, documentoExpedienteCompleto, documentoFicha, documentoRecord } from "./documentos/expediente";
 import {
   documentoClase360,
   documentoEstudiantesPatrocinador,
@@ -43,6 +43,7 @@ const id = (p: URLSearchParams, clave = "id") => {
 
 export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
   ficha: { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["ficha"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoFicha(id(p)!) : null) },
+  "expediente-completo": { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["expediente-completo"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoExpedienteCompleto(id(p)!) : null) },
   record: { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["record"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoRecord(id(p)!) : null) },
   avance: { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["avance"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoAvance(id(p)!) : null) },
   expedientes: { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["expedientes"], entidad: "estudiante", construir: (p) => documentoListaExpedientes(p) },

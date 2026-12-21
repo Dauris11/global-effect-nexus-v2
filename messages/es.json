@@ -1902,11 +1902,15 @@
         "universidad": "Universidad"
       },
       "quick": "Atención rápida",
-      "optionWithCount": "{label} ({count})"
+      "optionWithCount": "{label} ({count})",
+      "sortBy": "Ordenar por"
     },
     "views": {
       "cards": "Tarjetas",
-      "list": "Lista"
+      "list": "Lista",
+      "board": "Tablero",
+      "batch": "Pasar en lote",
+      "label": "Vista"
     },
     "pagination": {
       "previous": "Página anterior",
@@ -2026,7 +2030,8 @@
       "sponsorEmail": "Correo al patrocinador",
       "monthlyMeeting": "Reunión mensual",
       "warnings": "Amonestaciones del cuatrimestre",
-      "pendingRequests": "Solicitudes pendientes"
+      "pendingRequests": "Solicitudes pendientes",
+      "code": "Matrícula"
     },
     "family": {
       "add": "Añadir familiar",
@@ -2191,7 +2196,8 @@
       "conCuenta": "Vinculada",
       "sinCuenta": "Sin cuenta",
       "acciones": "Acciones",
-      "ordenar": "Ordenar por {columna}"
+      "ordenar": "Ordenar por {columna}",
+      "exportarCompleto": "Exportar expediente completo (PDF)"
     },
     "v2": {
       "group": "Grupo {n}",
@@ -2497,6 +2503,13 @@
         "listo": "{n} pasaron a {columna}.",
         "omitidos": "{n} ya no estaban en esa etapa y se dejaron igual."
       }
+    },
+    "exportarEstados": {
+      "boton": "Exportar por estado",
+      "titulo": "Exportar la lista de estudiantes por estado",
+      "ayuda": "Elige uno o varios estados; sin elegir ninguno salen todos.",
+      "todos": "Todos los estados",
+      "resumen": "{n, plural, one {Saldrá # estudiante} other {Saldrán # estudiantes}}, una tabla por estado."
     }
   },
   "academic": {
@@ -11271,7 +11284,8 @@
       "sponsorStudents": "Estudiantes del patrocinador",
       "reportStudents": "Reporte de estudiantes",
       "reportSponsors": "Reporte de patrocinadores",
-      "reportOperations": "Reporte de operaciones"
+      "reportOperations": "Reporte de operaciones",
+      "expedienteCompleto": "Expediente completo (ficha, récord y avance)"
     },
     "reporte": {
       "exportar": "Exportar el reporte",

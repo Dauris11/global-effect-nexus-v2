@@ -22,6 +22,8 @@ export type FilaExpediente = {
   id: string;
   nombre: string;
   cedula: string | null;
+  /** El código con que la Fundación identifica al estudiante en las listas (la cédula solo se ve dentro). */
+  matricula: string | null;
   email: string | null;
   telefono: string | null;
   estado: string;
@@ -156,6 +158,7 @@ export async function listaExpedientes({
     `SELECT e.id,
             e.nombre,
             e.cedula,
+            e.matricula,
             e.email::text AS email,
             e.telefono,
             e.estado::text AS estado,

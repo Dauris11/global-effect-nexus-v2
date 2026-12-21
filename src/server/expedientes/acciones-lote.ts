@@ -142,7 +142,6 @@ export async function moverEnLoteAction(ids: string[], destino: string, academia
     console.error("[expedientes] aviso o bitácora del lote falló:", err);
   }
 
-  revalidatePath("/[locale]/estudiantes/reclutamiento", "page");
   revalidatePath("/[locale]/estudiantes/expedientes", "page");
   revalidatePath("/[locale]/habitudes/visitas/reclutamiento", "page");
 

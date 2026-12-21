@@ -27,8 +27,15 @@ export const ORDENES_EXPEDIENTE = [
 
 export type OrdenExpediente = (typeof ORDENES_EXPEDIENTE)[number];
 
-/** La tabla densa es la vista por defecto (docs/ux-rules.md); las tarjetas con foto son opcionales. */
-export const VISTAS_EXPEDIENTE = ["lista", "tarjetas"] as const;
+/**
+ * La tabla densa es la vista por defecto (docs/ux-rules.md); las tarjetas con foto son opcionales. El tablero por
+ * etapas y el paso en lote eran la pestaña «Reclutamiento» y ahora son vistas de Expedientes (20 dic 2026): son los
+ * mismos estudiantes mirados de otra forma. `lote` solo la ofrece quien puede mover (lo decide la página).
+ */
+export const VISTAS_EXPEDIENTE = ["lista", "tarjetas", "tablero", "lote"] as const;
+
+/** Las vistas del embudo no usan filtros, orden ni paginación: tienen su propio buscador y sus columnas. */
+export const esVistaEmbudo = (v: VistaExpediente) => v === "tablero" || v === "lote";
 
 export type VistaExpediente = (typeof VISTAS_EXPEDIENTE)[number];
 
@@ -60,7 +67,7 @@ export function leerConsultaExpedientes(
     universidad: crudo.universidad?.trim() || null,
     situacion: es(SITUACIONES_EXPEDIENTE, crudo.situacion) ? crudo.situacion : null,
     orden: es(ORDENES_EXPEDIENTE, crudo.orden) ? crudo.orden : "nombre",
-    vista: crudo.vista === "tarjetas" ? "tarjetas" : "lista",
+    vista: es(VISTAS_EXPEDIENTE, crudo.vista) ? crudo.vista : "lista",
     pagina: Number.isInteger(pagina) && pagina > 0 ? pagina : 1,
   };
 }

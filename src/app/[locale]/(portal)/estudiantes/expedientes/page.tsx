@@ -3,7 +3,10 @@ import { Building2, ChevronLeft, ChevronRight, HeartHandshake, ScanSearch, Users
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
+import { ExportarPorEstado } from "@/components/expedientes/exportar-por-estado";
 import { SelectorVista } from "@/components/expedientes/filtros-expedientes";
+import { SelectorOrden } from "@/components/expedientes/selector-orden";
+import { VistaEmbudo } from "@/components/expedientes/vista-embudo";
 import { EmptyState } from "@/components/app/empty-state";
 import { FilterBar } from "@/components/app/filter-bar";
 import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
@@ -20,13 +23,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requerirPermiso } from "@/lib/auth";
 import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
-import {
-  ORDENES_EXPEDIENTE,
-  SITUACIONES_EXPEDIENTE,
-  enlaceExpedientes,
-  hayFiltros,
-  leerConsultaExpedientes,
-} from "@/lib/filtros-expedientes";
+import { enlaceExpedientes, esVistaEmbudo, hayFiltros, leerConsultaExpedientes } from "@/lib/filtros-expedientes";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import {
   conteosPorEstado,
@@ -80,6 +77,20 @@ export default async function PaginaExpedientes({
   const usuario = await requerirPermiso("expedientes.leer");
   const puedeEscribir = usuarioTienePermiso(usuario, "expedientes.escribir");
   const t = await getTranslations({ locale, namespace: "records" });
+
+  // Tablero y paso en lote (antes la pestaña «Reclutamiento»): sin filtros, orden ni paginación; el lote solo para quien mueve.
+  if (esVistaEmbudo(consulta.vista)) {
+    const enLote = consulta.vista === "lote" && puedeEscribir;
+
+    return (
+      <div className="animate-entrada space-y-6">
+        <PageHeader title={t("title")} />
+        <SelectorVista consulta={{ ...consulta, vista: enLote ? "lote" : "tablero" }} puedeMover={puedeEscribir} />
+        <VistaEmbudo enLote={enLote} puedeMover={puedeEscribir} />
+      </div>
+    );
+  }
+
   const te = await getTranslations({ locale, namespace: "export" });
   const tr = await getTranslations({ locale, namespace: "risk" });
   const tNav = await getTranslations({ locale, namespace: "nav" });
@@ -94,9 +105,10 @@ export default async function PaginaExpedientes({
   const th = await getTranslations({ locale, namespace: "historialNotas" });
   // Los conteos de chips y del selector respetan los demás filtros: así se combinan
   // universidad + estado + situación y el número dice lo que saldrá al pulsar.
-  const [conteos, enRiesgo, filas, total, universidades, arbol, tc, umbral, valoresParametros] = await Promise.all([
+  const [conteos, conteosTodos, filas, total, universidades, arbol, tc, umbral, valoresParametros] = await Promise.all([
     conteosPorEstado(filtros),
-    contarExpedientes({ ...filtros, situacion: "en_riesgo" }),
+    // Para exportar por estado: cuántos hay en cada uno, sin los filtros de pantalla.
+    conteosPorEstado({}),
     listaExpedientes({
       ...filtros,
       orden: consulta.orden,
@@ -161,6 +173,7 @@ export default async function PaginaExpedientes({
                 { tipo: "riesgo", etiqueta: te("docs.riesgo") },
               ]}
             />
+            <ExportarPorEstado conteos={ESTADOS_ESTUDIANTE.map((e) => ({ estado: e, etiqueta: t(`status.${e}`), n: conteosTodos[e] ?? 0 }))} />
             {/* Lo académico de los mismos estudiantes vive en Académico: acceso directo en los dos sentidos. */}
             {puedeEscribir && (
               <Button asChild variant="outline">
@@ -194,16 +207,6 @@ export default async function PaginaExpedientes({
               enLinea: true,
               opciones: universidades.map((u) => ({ value: u.universidad, label: t("filters.optionWithCount", { label: u.universidad, count: u.n }) })),
             },
-            {
-              param: "situacion",
-              label: t("filters.situation"),
-              todos: t("filters.anySituation"),
-              opciones: SITUACIONES_EXPEDIENTE.map((x) => ({
-                value: x,
-                label: x === "en_riesgo" ? t("filters.optionWithCount", { label: t(`filters.situations.${x}`), count: enRiesgo }) : t(`filters.situations.${x}`),
-              })),
-            },
-            { param: "orden", label: t("filters.order"), todos: t(`filters.orders.nombre`), opciones: ORDENES_EXPEDIENTE.filter((o) => o !== "nombre").map((o) => ({ value: o, label: t(`filters.orders.${o}`) })) },
           ]}
         />
       </Suspense>
@@ -229,7 +232,8 @@ export default async function PaginaExpedientes({
             <p className="texto-meta">{t("count", { count: total })}</p>
 
             <div className="flex flex-wrap items-center gap-3">
-              <SelectorVista consulta={consulta} />
+              <SelectorOrden actual={consulta.orden} />
+              <SelectorVista consulta={consulta} puedeMover={puedeEscribir} />
 
               {paginacion}
             </div>

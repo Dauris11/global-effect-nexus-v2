@@ -322,6 +322,13 @@ Son los cambios «a nivel de reclutador» que se anunciaron. Ninguno está hecho
       opcional, y un botón los pasa en una sola transacción (`moverEnLoteAction`, hasta 500); quien ya cambió de etapa
       se omite; historial por persona y un aviso por profesor. Academia → activo sigue de uno en uno (pide universidad).
       Probado en la base con 120 en 0,7 s (transacción deshecha); sin probar en el navegador.
+- [x] **Expedientes: vistas, orden y exportar (20 dic 2026):** Lista · Tarjetas · Tablero · Pasar en lote son vistas de
+      Expedientes (`?vista=`); la pestaña «Reclutamiento» desaparece y su ruta redirige al tablero. «Ordenar por» va aparte
+      (`SelectorOrden`) y sale el filtro «Situación» (queda en la URL para los enlaces de En riesgo). La lista muestra la
+      matrícula en vez de la cédula (la cédula solo dentro del expediente; la exportación de la lista también). Nuevo
+      documento «Expediente completo» (ficha + récord + avance, PDF/Word) en el expediente y como acción en cada fila, y
+      «Exportar por estado» (uno, varios o todos; una tabla y una hoja por estado). **Por confirmar:** si la Fundación
+      tiene un código propio del estudiante distinto de la matrícula, hace falta un campo nuevo.
 - [x] **Entrevista solo para el reclutador** (20 dic 2026): el expediente ya no tiene la franja «Entrevista con Elly» ni
       `cerrarEntrevistaAction` (borrada); queda su historial. La entrevista vive en la ficha de reclutamiento, con la puerta
       `puertaEntrevista` (`expedientes.postular` + `ia.usar` + la misma regla que editar la ficha).

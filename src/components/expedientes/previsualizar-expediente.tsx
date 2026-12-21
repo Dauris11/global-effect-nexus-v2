@@ -53,7 +53,7 @@ export function PrevisualizarExpediente({
   variante?: "fila" | "tarjeta" | "boton" | "celda";
   textos: {
     preview: string;
-    idCard: string;
+    code: string;
     email: string;
     phone: string;
     program: string;
@@ -73,7 +73,7 @@ export function PrevisualizarExpediente({
   const [abierto, setAbierto] = useState(false);
 
   const meta =
-    [fila.cedula, fila.programa, fila.universidad]
+    [fila.matricula, fila.programa, fila.universidad]
       .filter(Boolean)
       .join(" · ") || textos.optional;
 
@@ -215,7 +215,7 @@ export function PrevisualizarExpediente({
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           <dl className="grid grid-cols-1 gap-x-4 gap-y-4 text-sm sm:grid-cols-2">
-            <Campo etiqueta={textos.idCard} valor={fila.cedula} />
+            <Campo etiqueta={textos.code} valor={fila.matricula} />
             <Campo etiqueta={textos.phone} valor={fila.telefono} icono={Phone} />
             <Campo etiqueta={textos.email} valor={fila.email} icono={Mail} ancho />
             <Campo etiqueta={textos.program} valor={fila.programa} icono={BookOpen} ancho />

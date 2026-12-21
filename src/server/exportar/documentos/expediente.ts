@@ -152,3 +152,19 @@ export async function documentoAvance(id: string): Promise<Documento | null> {
 
   return { titulo: `Avance en el plan de estudios — ${e.nombre}`, subtitulo: [catalogo.universidad?.siglas, catalogo.carrera?.nombre].filter(Boolean).join(" · "), bloques, nombreArchivo: `avance-${nombreSeguro(e.nombre)}` };
 }
+
+/**
+ * El expediente completo en un solo documento (20 dic 2026): la ficha con foto, el récord de notas y el avance en el
+ * plan, uno tras otro. Se arma con los mismos tres documentos para que nunca digan cosas distintas.
+ */
+export async function documentoExpedienteCompleto(id: string): Promise<Documento | null> {
+  const [ficha, record, avance] = await Promise.all([documentoFicha(id), documentoRecord(id), documentoAvance(id)]);
+
+  if (!ficha) return null;
+  const bloques: Bloque[] = [...ficha.bloques];
+
+  if (record) bloques.push({ tipo: "seccion", titulo: "Récord de notas" }, ...record.bloques);
+  if (avance) bloques.push({ tipo: "seccion", titulo: "Avance en el plan de estudios" }, ...avance.bloques);
+
+  return { ...ficha, titulo: ficha.titulo.replace(/^Expediente de /, "Expediente completo de "), bloques, nombreArchivo: ficha.nombreArchivo.replace(/^expediente-/, "expediente-completo-") };
+}

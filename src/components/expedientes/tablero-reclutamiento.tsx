@@ -112,7 +112,7 @@ export function TableroReclutamiento({ tarjetas, puedeMover }: { tarjetas: reado
               {t("desde", { fecha: fecha(x.desde) })}
             </p>
             {movible && siguiente && AVANZA.has(siguiente) && (
-              <Button type="button" variant="ghost" size="sm" onClick={empujar} className="-ml-2 text-marca-700">
+              <Button type="button" variant="ghost" size="sm" onClick={empujar} className="-ml-2 h-auto min-h-8 max-w-full whitespace-normal text-left text-marca-700">
                 {t("pasarA", { columna: t(`columnas.${siguiente}`) })}
                 <ArrowRight className="size-4" />
               </Button>

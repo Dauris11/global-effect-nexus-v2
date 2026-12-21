@@ -1,5 +1,5 @@
 import { LogoUniversidad } from "@/components/universidades/logo-universidad";
-import { ArrowDown, ArrowUp, ArrowUpDown, Eye, PencilLine, TriangleAlert, UserCheck, UserX } from "@/components/ui/icon";
+import { ArrowDown, ArrowUp, ArrowUpDown, Eye, FileDown, PencilLine, TriangleAlert, UserCheck, UserX } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { FotoEstudiante } from "@/components/expedientes/foto-estudiante";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { llevaCuenta } from "@/lib/expedientes";
+import { enlaceExportar } from "@/lib/exportar";
 import { enlaceExpedientes, type ConsultaExpedientes, type OrdenExpediente } from "@/lib/filtros-expedientes";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { cn } from "@/lib/utils";
@@ -93,10 +94,14 @@ export async function ListaExpedientes({
                 <Cuenta fila={fila} textos={{ con: t("lista.conCuenta"), sin: t("lista.sinCuenta") }} />
               </td>
               {/* Acciones al pasar el ratón (o con el foco): por encima del botón que cubre la fila. */}
-              <td className="relative z-10 w-24 px-2 py-1.5 text-right">
+              <td className="relative z-10 w-32 px-2 py-1.5 text-right">
                 <span className="inline-flex gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
                   <Button asChild variant="ghost" size="icon" aria-label={t("lista.verFicha")}>
                     <Link href={`/estudiantes/expedientes/${fila.id}`}><Eye /></Link>
+                  </Button>
+                  {/* El expediente completo (ficha, récord y avance) en PDF, sin entrar a la ficha. */}
+                  <Button asChild variant="ghost" size="icon" aria-label={t("lista.exportarCompleto")} title={t("lista.exportarCompleto")}>
+                    <a href={enlaceExportar("expediente-completo", { id: fila.id }, "pdf", true)} target="_blank" rel="noopener noreferrer"><FileDown /></a>
                   </Button>
                   {puedeEscribir && (
                     <Button asChild variant="ghost" size="icon" aria-label={t("lista.editar")}>

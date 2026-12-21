@@ -229,6 +229,7 @@ export default async function PaginaExpediente({
         <div className="flex items-center gap-2">
         <MenuExportar
           documentos={[
+            { tipo: "expediente-completo", etiqueta: te("docs.expedienteCompleto"), params: { id: expediente.id } },
             { tipo: "ficha", etiqueta: te("docs.ficha"), params: { id: expediente.id } },
             { tipo: "record", etiqueta: te("docs.record"), params: { id: expediente.id } },
             { tipo: "avance", etiqueta: te("docs.avance"), params: { id: expediente.id } },
