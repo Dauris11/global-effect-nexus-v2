@@ -52,7 +52,11 @@ export function PanelChofer({
   const [errorGps, setErrorGps] = useState<string | null>(null);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
   const mensajeError = (codigo?: string) =>
-    codigo === "viaje_no_encontrado" ? t("tripNotFoundError") : t("actionError");
+    codigo === "viaje_no_encontrado"
+      ? t("tripNotFoundError")
+      : codigo === "esperando_listos"
+        ? t("espera.error.esperandoListos")
+        : t("actionError");
 
   const [dialogoIncidenciaAbierto, setDialogoIncidenciaAbierto] = useState(false);
   const [dialogoPasajeroAbierto, setDialogoPasajeroAbierto] = useState(false);

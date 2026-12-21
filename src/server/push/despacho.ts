@@ -10,12 +10,13 @@ import { enviarPush, pushDisponible } from "@/server/push/envio";
  * queda de respaldo.
  *
  * Qué sale por push:
- *   1. Avisos de la campana de tipo solicitud, rendición y reunión (aprobar, decisión, convocatoria).
+ *   1. Avisos de la campana de tipo solicitud, rendición, reunión y transporte (aprobar, decisión, convocatoria;
+ *      de transporte solo los de la espera de la noche: «todos listos» al chofer y «te marcaron fuera»).
  *   2. Reunión que empieza en los próximos 15 minutos (hora de La Vega), a sus participantes con cuenta.
  *   3. Tareas que vencen hoy: un resumen por persona, una vez al día, desde las 7:00.
  */
 
-const TIPOS_URGENTES = ["solicitud", "rendicion", "reunion"];
+const TIPOS_URGENTES = ["solicitud", "rendicion", "reunion", "transporte"];
 const HOY_RD = "(now() AT TIME ZONE 'America/Santo_Domingo')";
 
 /**

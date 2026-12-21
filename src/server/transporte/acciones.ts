@@ -18,6 +18,7 @@ import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { avisarArranque, avisarProgreso } from "./avisos";
 import { obtenerPasajerosHorario } from "./consultas";
+import { estadoDelViaje, puedeArrancar, revisarLlamado } from "./espera";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -168,6 +169,11 @@ async function registrarInscripcionDiaria(
   // Solo hoy o futuro: una fecha pasada no sirve y ensucia la lista.
   const fecha = datos.fecha && datos.fecha >= hoy ? datos.fecha : hoy;
 
+  // De noche se puede inscribir uno a última hora, pero no después de que la guagua salió.
+  if (fecha === hoy && (await estadoDelViaje(datos.horarioId)) !== "pendiente") {
+    return { ok: false, mensaje: "viaje_salio" };
+  }
+
   try {
     const resultado = await enTransaccion(async (cliente) => {
       if (via === "estudiante" && autorId) {
@@ -211,6 +217,13 @@ async function registrarInscripcionDiaria(
     });
 
     if (resultado === "tope") return { ok: false, mensaje: "tope_invitados" };
+
+    // Quien se suma a última hora destraba el «todos listos»: si ya se había llamado al chofer, que espere.
+    if (fecha === hoy) {
+      await revisarLlamado(datos.horarioId).catch((error) =>
+        console.error("[transporte] no se pudo revisar el llamado", error),
+      );
+    }
 
     revalidatePath("/transporte");
     revalidatePath("/portal/chofer");
@@ -308,6 +321,16 @@ export async function iniciarViaje(datos: {
 
   if (!UUID.test(datos.horarioId)) {
     return { ok: false, mensaje: "datos_invalidos" };
+  }
+
+  // El viaje de la noche no arranca hasta que todos marcaron «Terminé» (o se marcó que se fueron). No hay
+  // salida forzada: decisión del usuario, 21 dic 2026. Retomar un viaje ya abierto no pasa por aquí.
+  const abierto = await consultarUna<{ id: string }>(
+    `SELECT id FROM transporte_viaje WHERE chofer_id = $1 AND fecha = ${SQL_HOY_RD} AND estado = 'en_curso' LIMIT 1`,
+    [usuario.id],
+  );
+  if (!abierto && !(await puedeArrancar(datos.horarioId))) {
+    return { ok: false, mensaje: "esperando_listos" };
   }
 
   try {

@@ -75,7 +75,9 @@ export function FormularioPuntual({
       ? t("sameStopError")
       : codigo === "tope_invitados"
         ? t("guestLimitError")
-        : t("enrollError");
+        : codigo === "viaje_salio"
+          ? t("espera.error.viajeSalio")
+          : t("enrollError");
 
   const manejarEnvio = (e: React.FormEvent) => {
     e.preventDefault();

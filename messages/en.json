@@ -10767,6 +10767,73 @@
       "completado": "Finished",
       "averiado": "Breakdown / Delay",
       "cancelado": "Suspended"
+    },
+    "espera": {
+      "titulo": "{viaje} trip · {hora}",
+      "regla": "At night the bus leaves once everyone taps «I'm done». If someone left without saying so, take them off the list.",
+      "enCurso": "The bus has left.",
+      "terminado": "The trip is over.",
+      "contador": "{listos} of {total} ready",
+      "listosEstudiante": "Everyone's ready! The driver has been told.",
+      "listosChofer": "Everyone's ready: you can leave.",
+      "termine": "I'm done, I'm ready",
+      "estasListo": "You're ready",
+      "deshacer": "Undo",
+      "teSacaron": "{quien} marked that you left. If you're still here, say so.",
+      "sigoAqui": "I'm still here",
+      "vacio": "Nobody is signed up for this trip today.",
+      "tu": "{nombre} (you)",
+      "seFue": "Left · marked by {quien}",
+      "listo": "Ready",
+      "falta": "Missing",
+      "marcarListo": "Mark ready",
+      "aBordo": "On board",
+      "marcarABordo": "On board",
+      "opciones": "Options for {nombre}",
+      "noListo": "Not ready yet",
+      "volverALista": "Back on the list",
+      "yaSeFue": "Already left",
+      "yaNoVoy": "I'm not going",
+      "error": {
+        "no_permitido": "You can't make that change.",
+        "invalida": "That person is no longer on the list. Reload the page.",
+        "salio_ya": "The bus has already left.",
+        "error": "Couldn't save. Try again.",
+        "esperandoListos": "Some passengers haven't tapped «I'm done» yet. The night bus leaves when everyone is ready.",
+        "viajeSalio": "That trip has already left; choose another."
+      },
+      "aviso": {
+        "listos": {
+          "titulo": "{viaje} trip: everyone's ready",
+          "mensaje": "All {n} passengers tapped «I'm done». You can leave now."
+        },
+        "espera": {
+          "titulo": "{viaje} trip: hold on",
+          "mensaje": "Someone joined or undid their «I'm done»: {faltan} still missing."
+        },
+        "teSacaron": {
+          "titulo": "You were marked off the {viaje} trip",
+          "mensaje": "{quien} marked that you left. If you're still here, open the app and tap «I'm still here»."
+        }
+      }
+    },
+    "seguimiento": {
+      "mapaAria": "Map of the bus route",
+      "tuParada": "Your stop · {parada}",
+      "tuCasa": "Your home",
+      "guaguaAqui": "The bus is here",
+      "averiado": "The bus had a problem",
+      "enCamino": "The bus is on its way",
+      "llego": "The bus has arrived",
+      "aunNoSale": "The bus hasn't left yet",
+      "viaje": "{viaje} trip · {hora}",
+      "pasosAria": "Trip status",
+      "pasoEsperando": "Waiting",
+      "pasoEnCamino": "On the way",
+      "pasoLlego": "Arrived",
+      "proxima": "Next stop: {parada}",
+      "proximaMin": "Next stop: {parada} · about {min} min",
+      "sinGps": "The driver isn't sharing their location yet; the bus will show on the map when they do."
     }
   },
   "permisosAdmin": {

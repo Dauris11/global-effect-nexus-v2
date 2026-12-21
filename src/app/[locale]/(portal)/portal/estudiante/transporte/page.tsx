@@ -7,10 +7,12 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Cabecera } from "@/components/estudiante/cabecera";
 import { Invitados } from "@/components/transporte/invitados";
 import { FormularioRecurrente } from "@/components/transporte/formulario-recurrente";
-import { MapaTransporte } from "@/components/transporte/mapa-transporte";
+import { SeguimientoViaje } from "@/components/transporte/seguimiento-viaje";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { requerirBeneficiosBeca, requerirRol } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { fechaHoyRD } from "@/lib/transporte";
+import { esperasDeHoy } from "@/server/transporte/espera";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import {
   listarHorariosTransporte,
@@ -51,10 +53,18 @@ export default async function PaginaTransporteEstudiante({
     obtenerInscripcionesRecurrentesEstudiante(estudiante.id),
     invitadosDeUsuario(usuario.id),
     viviendaEstudiante(estudiante.id),
-    mensajesCliente(["transport"]),
+    mensajesCliente(["transport", "estados"]),
   ]);
 
   const paradasRuta = rutas[0]?.paradas ?? [];
+  const esperas = await esperasDeHoy({
+    usuarioId: usuario.id,
+    estudianteId: estudiante.id ?? null,
+    esChofer: usuarioTienePermiso(usuario, "transporte.operar"),
+  });
+  // La parada donde sube hoy (si tiene viaje fijo este día), para resaltarla en el mapa.
+  const diaHoy = ((new Date(`${fechaHoyRD()}T12:00:00Z`).getUTCDay() + 6) % 7) + 1;
+  const miParada = inscripciones.find((i) => i.activo && i.dia_semana === diaHoy)?.parada_abordaje_nombre ?? null;
 
   return (
     <NextIntlClientProvider messages={mensajes}>
@@ -81,10 +91,12 @@ export default async function PaginaTransporteEstudiante({
 
         {/* Pestaña 1: Dónde viene la guagua en vivo */}
         <TabsContent value="mapa" className="space-y-4">
-          <MapaTransporte
+          <SeguimientoViaje
             viajeInicial={viajeEnVivo}
             paradas={paradasRuta}
             vivienda={vivienda}
+            miParada={miParada}
+            esperas={esperas}
           />
         </TabsContent>
 

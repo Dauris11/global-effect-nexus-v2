@@ -10767,6 +10767,73 @@
       "completado": "Finalizado",
       "averiado": "Averiado / Retraso",
       "cancelado": "Suspendido"
+    },
+    "espera": {
+      "titulo": "Viaje {viaje} · {hora}",
+      "regla": "De noche la guagua sale cuando todos marcan «Terminé». Si alguien se fue sin avisar, sácalo de la lista.",
+      "enCurso": "La guagua ya salió.",
+      "terminado": "El viaje terminó.",
+      "contador": "{listos} de {total} listos",
+      "listosEstudiante": "¡Todos listos! Ya se avisó al chofer.",
+      "listosChofer": "Todos están listos: puedes salir.",
+      "termine": "Terminé, estoy listo",
+      "estasListo": "Estás listo",
+      "deshacer": "Deshacer",
+      "teSacaron": "{quien} marcó que te fuiste. Si sigues aquí, avísalo.",
+      "sigoAqui": "Sigo aquí",
+      "vacio": "Nadie inscrito en este viaje hoy.",
+      "tu": "{nombre} (tú)",
+      "seFue": "Se fue · lo marcó {quien}",
+      "listo": "Listo",
+      "falta": "Falta",
+      "marcarListo": "Marcar listo",
+      "aBordo": "A bordo",
+      "marcarABordo": "A bordo",
+      "opciones": "Opciones de {nombre}",
+      "noListo": "Aún no está listo",
+      "volverALista": "Volver a la lista",
+      "yaSeFue": "Ya se fue",
+      "yaNoVoy": "Ya no voy",
+      "error": {
+        "no_permitido": "No puedes hacer ese cambio.",
+        "invalida": "Esa persona ya no está en la lista. Recarga la página.",
+        "salio_ya": "La guagua ya salió.",
+        "error": "No se pudo guardar. Intenta de nuevo.",
+        "esperandoListos": "Aún faltan pasajeros por marcar «Terminé». La guagua de la noche sale cuando todos estén listos.",
+        "viajeSalio": "Ese viaje ya salió; elige otro."
+      },
+      "aviso": {
+        "listos": {
+          "titulo": "Viaje {viaje}: todos listos",
+          "mensaje": "Los {n} pasajeros marcaron «Terminé». Ya puedes salir."
+        },
+        "espera": {
+          "titulo": "Viaje {viaje}: espera",
+          "mensaje": "Alguien se sumó o deshizo su «Terminé»: faltan {faltan}."
+        },
+        "teSacaron": {
+          "titulo": "Te marcaron fuera del viaje {viaje}",
+          "mensaje": "{quien} marcó que te fuiste. Si sigues aquí, entra y toca «Sigo aquí»."
+        }
+      }
+    },
+    "seguimiento": {
+      "mapaAria": "Mapa de la ruta de la guagua",
+      "tuParada": "Tu parada · {parada}",
+      "tuCasa": "Tu casa",
+      "guaguaAqui": "La guagua va aquí",
+      "averiado": "La guagua tuvo un problema",
+      "enCamino": "La guagua va en camino",
+      "llego": "La guagua llegó",
+      "aunNoSale": "La guagua aún no sale",
+      "viaje": "Viaje {viaje} · {hora}",
+      "pasosAria": "Estado del viaje",
+      "pasoEsperando": "Esperando",
+      "pasoEnCamino": "En camino",
+      "pasoLlego": "Llegó",
+      "proxima": "Próxima parada: {parada}",
+      "proximaMin": "Próxima parada: {parada} · unos {min} min",
+      "sinGps": "El chofer aún no comparte su ubicación; la guagua aparecerá en el mapa cuando lo haga."
     }
   },
   "permisosAdmin": {

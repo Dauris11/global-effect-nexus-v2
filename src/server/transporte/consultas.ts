@@ -328,7 +328,9 @@ export async function obtenerPasajerosHorario(
               'recurrente' AS tipo,
               pa.nombre AS parada_abordaje_nombre,
               pd.nombre AS parada_destino_nombre,
-              false AS presente
+              EXISTS (SELECT 1 FROM transporte_pasajero_dia s
+                       WHERE s.fecha = dia.fecha AND s.horario_id = r.horario_id
+                         AND s.clave = r.estudiante_id::text AND s.abordo_en IS NOT NULL) AS presente
          FROM transporte_inscripcion_recurrente r
          JOIN estudiante e ON e.id = r.estudiante_id
          JOIN transporte_parada pa ON pa.id = r.parada_abordaje_id
@@ -347,7 +349,10 @@ export async function obtenerPasajerosHorario(
               'diaria',
               pa.nombre,
               pd.nombre,
-              d.presente
+              d.presente OR EXISTS (SELECT 1 FROM transporte_pasajero_dia s
+                                     WHERE s.fecha = dia.fecha AND s.horario_id = d.horario_id
+                                       AND s.clave = COALESCE(d.estudiante_id::text, d.id::text)
+                                       AND s.abordo_en IS NOT NULL)
          FROM transporte_inscripcion_diaria d
          JOIN transporte_parada pa ON pa.id = d.parada_abordaje_id
          JOIN transporte_parada pd ON pd.id = d.parada_destino_id
