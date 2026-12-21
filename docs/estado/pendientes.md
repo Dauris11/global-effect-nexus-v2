@@ -322,11 +322,19 @@ Son los cambios «a nivel de reclutador» que se anunciaron. Ninguno está hecho
       opcional, y un botón los pasa en una sola transacción (`moverEnLoteAction`, hasta 500); quien ya cambió de etapa
       se omite; historial por persona y un aviso por profesor. Academia → activo sigue de uno en uno (pide universidad).
       Probado en la base con 120 en 0,7 s (transacción deshecha); sin probar en el navegador.
-- [ ] **Entrevista solo para el reclutador** (profesor de Habitudes).
+- [x] **Entrevista solo para el reclutador** (20 dic 2026): el expediente ya no tiene la franja «Entrevista con Elly» ni
+      `cerrarEntrevistaAction` (borrada); queda su historial. La entrevista vive en la ficha de reclutamiento, con la puerta
+      `puertaEntrevista` (`expedientes.postular` + `ia.usar` + la misma regla que editar la ficha).
 - [ ] **Flujo de datos entrevista → expediente:** comprobar que nombre, apellido, código y demás no se mezclen con los
       de otro estudiante (prueba de punta a punta).
-- [ ] **Guía de preguntas en la entrevista:** Elly marca en verde las preguntas y palabras clave ya captadas, para
-      entrevistas largas o desordenadas.
+- [x] **Guía de preguntas en la entrevista** (20 dic 2026): las 48 preguntas del «Formulario - Visita de Facilitadores» de la
+      Fundación, por sus secciones (`lib/guia-entrevista.ts`). Mientras Elly escucha, al lado de la transcripción: una pregunta
+      se pone en verde cuando se oyen sus palabras clave (o el reclutador la marca o desmarca) y Elly escribe debajo la
+      respuesta que va oyendo (`responderGuiaAction`, cada ~15 s con el tramo reciente). Al pausar se corroboran todas, más las
+      5 observaciones confidenciales del facilitador; al terminar, el acta corroborada va PRIMERO en lo que lee Elly (manda
+      sobre lo transcrito) y queda en el historial. **Pendiente:** probar con clave de IA (en local no hay) y en una entrevista
+      real; afinar las palabras clave con lo que se oiga en campo; las preguntas que no tienen campo en la ficha (centro, director,
+      remesa, profesión de los padres, techo, piso…) quedan en el acta pero no en una columna propia.
 - [ ] **Entregar (Fundación):** dos entrevistas reales de Arístides (una aprobada y una no) y la hoja de preguntas que
       usa, para la prueba positiva y negativa.
 - [ ] **Transporte:** optimizarlo.

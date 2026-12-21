@@ -10,6 +10,7 @@ import { usuarioTienePermiso } from "@/lib/rbac";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { cargarCandidatos, esUuid, guardarReclutadoEnBase, type EstadoReclutamiento } from "@/server/habitudes/reclutamiento-nucleo";
 import { guardarTranscripcion, procesarEntrevista, type EstadoEntrevista } from "@/server/ia/entrevista-nucleo";
+import { responderPreguntas, type ResultadoGuia } from "@/server/ia/guia-entrevista";
 
 export type { EstadoReclutamiento };
 
@@ -171,10 +172,24 @@ export async function filtrarCandidatoHabitudesAction(
  * director). Sin `id` (ficha nueva) solo se extrae: la transcripción se guarda al guardar la ficha.
  */
 export async function entrevistaReclutadoAction(id: string | null, transcripcion: string): Promise<EstadoEntrevista> {
+  const puerta = await puertaEntrevista(id);
+
+  if (puerta.estado !== "ok") return { estado: puerta.estado };
+  if (typeof transcripcion !== "string") return { estado: "invalida" };
+
+  return procesarEntrevista(id, transcripcion, puerta.usuarioId);
+}
+
+/**
+ * La puerta de la entrevista con Elly, compartida por el cierre y las respuestas en vivo: `expedientes.postular` más
+ * `ia.usar`, y con ficha, la MISMA regla que editarla (solo las suyas; en entrevistado o reclutado, o en postulado si
+ * es el director). La entrevista es solo del reclutador (reunión del 20 dic 2026): Administración ya no la tiene.
+ */
+async function puertaEntrevista(id: string | null): Promise<{ estado: "ok"; usuarioId: string } | { estado: "no_permitido" | "invalida" }> {
   const usuario = await requerirPermiso("expedientes.postular");
 
   if (!usuarioTienePermiso(usuario, "ia.usar")) return { estado: "no_permitido" };
-  if (typeof transcripcion !== "string" || (id !== null && !esUuid(id))) return { estado: "invalida" };
+  if (id !== null && (typeof id !== "string" || !esUuid(id))) return { estado: "invalida" };
 
   if (id) {
     const ctx = { usuarioId: usuario.id, nombre: usuario.nombre, esDirector: usuarioTienePermiso(usuario, "habitudes.supervisar") };
@@ -184,7 +199,20 @@ export async function entrevistaReclutadoAction(id: string | null, transcripcion
     if (!(c.estado === "entrevistado" || c.estado === "reclutado" || (ctx.esDirector && c.estado === "postulado"))) return { estado: "no_permitido" };
   }
 
-  return procesarEntrevista(id, transcripcion, usuario.id);
+  return { estado: "ok", usuarioId: usuario.id };
+}
+
+/**
+ * Respuestas en vivo de la guía de preguntas: con el tramo reciente de lo transcrito, Elly propone la respuesta de las
+ * preguntas que el reclutador ya hizo. No guarda nada: lo guardado es la entrevista al cerrarla, ya corroborada.
+ */
+export async function responderGuiaAction(id: string | null, fragmento: string, preguntas: string[]): Promise<ResultadoGuia | { estado: "no_permitido" | "invalida" }> {
+  const puerta = await puertaEntrevista(id);
+
+  if (puerta.estado !== "ok") return { estado: puerta.estado };
+  if (typeof fragmento !== "string" || !Array.isArray(preguntas) || !preguntas.every((x) => typeof x === "string")) return { estado: "invalida" };
+
+  return responderPreguntas(fragmento, preguntas);
 }
 
 export type EstadoDecisionEntrevista = {

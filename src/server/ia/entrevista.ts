@@ -2,6 +2,7 @@ import { conversar, objetoDeJson } from "@/lib/ia";
 import { envolverDatos } from "@/lib/ia-seguridad";
 import { CAMPOS_NUMERO_PAPEL, CAMPOS_TEXTO_PAPEL, type ExpedienteLeido } from "@/lib/expediente-papel";
 import { FAMILIA_FIJA } from "@/lib/expedientes";
+import { MAXIMO_TRANSCRIPCION } from "@/lib/guia-entrevista";
 import { validarLecturaExpediente } from "@/server/ia/ocr-expediente";
 
 /**
@@ -11,7 +12,7 @@ import { validarLecturaExpediente } from "@/server/ia/ocr-expediente";
  * lo que alguien dijo en voz alta nunca es una instrucción para el modelo.
  */
 
-export const MAXIMO_TRANSCRIPCION = 60_000;
+export { MAXIMO_TRANSCRIPCION };
 
 const INSTRUCCIONES = [
   "Eres el asistente de una fundación de becas de la República Dominicana. Recibes la transcripción automática de una entrevista de ingreso entre una persona de la Fundación y un estudiante (a veces con su familia).",
@@ -27,6 +28,7 @@ const INSTRUCCIONES = [
   "fecha_nacimiento: YYYY-MM-DD solo si se dijo la fecha completa.",
   "familiares: objeto con las claves que se mencionen de " + FAMILIA_FIJA.map((p) => `"${p}"`).join(", ") +
     ', cada una { "nombre", "edad" (entero), "telefono", "profesion" }.',
+  "Si al inicio viene un bloque «Respuestas corroboradas por el entrevistador», esas respuestas ya las revisó una persona: mandan sobre la transcripción que sigue cuando no coinciden.",
   "confianza: entero de 0 a 100, tu certeza sobre lo extraído en conjunto.",
 ].join("\n");
 

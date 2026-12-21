@@ -31,7 +31,7 @@ import {
   PASOS_RECLUTAMIENTO,
   type FichaReclutado,
 } from "@/lib/reclutamiento";
-import { entrevistaReclutadoAction, guardarReclutadoHabitudesAction } from "@/server/habitudes/reclutamiento-acciones";
+import { entrevistaReclutadoAction, guardarReclutadoHabitudesAction, responderGuiaAction } from "@/server/habitudes/reclutamiento-acciones";
 import type { LiceoParaReclutar, VisitaParaReclutar } from "@/server/habitudes/reclutamiento";
 
 const ULTIMO = PASOS_RECLUTAMIENTO.length - 1;
@@ -226,6 +226,7 @@ export function AsistenteReclutamiento({
             abrirAlInicio={abrirElly}
             cerrar={(texto) => entrevistaReclutadoAction(id, texto)}
             alLeer={leerEntrevista}
+            responder={(fragmento, preguntas) => responderGuiaAction(id, fragmento, preguntas)}
           />
         </div>
       )}

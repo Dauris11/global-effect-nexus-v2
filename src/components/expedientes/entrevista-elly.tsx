@@ -4,13 +4,16 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
+import { PanelGuia, RevisionGuia, useGuiaEntrevista, type ResponderGuia } from "@/components/habitudes/reclutamiento/guia-entrevista";
 import { useTranscripcion } from "@/components/ia/use-voz";
 import { AnimacionVoz } from "@/components/ia/ventana-conversacion";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Info, Mic, Pause, Sparkles, X } from "@/components/ui/icon";
 import { Textarea } from "@/components/ui/textarea";
-import { clavePapelPendiente, type ExpedienteLeido } from "@/lib/expediente-papel";
-import { cerrarEntrevistaAction, type EstadoEntrevista } from "@/server/expedientes/acciones-entrevista";
+import type { ExpedienteLeido } from "@/lib/expediente-papel";
+import { MAXIMO_TRANSCRIPCION, textoParaCerrar } from "@/lib/guia-entrevista";
+import { cn } from "@/lib/utils";
+import type { EstadoEntrevista } from "@/server/ia/entrevista-nucleo";
 
 /**
  * Entrevista de ingreso con Elly (dic 2026): Elly escucha la entrevista a un estudiante nuevo, la transcribe en vivo
@@ -18,23 +21,25 @@ import { cerrarEntrevistaAction, type EstadoEntrevista } from "@/server/expedien
  *
  * Primero un aviso: hay que decirle a la persona entrevistada que Elly está escuchando y tomando nota. Mientras
  * escucha se puede pausar; al pausar, lo transcrito se puede corregir a mano. «Terminar y llenar la ficha» guarda
- * la transcripción en el historial y abre el expediente en edición con los campos vacíos rellenados y marcados,
- * para revisarlos antes de guardar (el mismo camino que el expediente en papel). Nada se guarda solo.
+ * la transcripción en el historial y le pasa la lectura al formulario (`alLeer`), que marca los campos que llenó
+ * Elly para revisarlos antes de guardar. Nada se guarda solo.
  *
- * Desde el reclutamiento de Habitudes se pasa `cerrar` (su propia acción, con su puerta) y `alLeer`: el formulario
- * guiado recibe la lectura en el acto, sin recargar, porque la ficha puede no existir todavía.
+ * La entrevista es solo del reclutador (reunión del 20 dic 2026): vive en la ficha de reclutamiento, que pasa
+ * `cerrar` (su acción, con su puerta). Con `responder`, al lado se ve la guía de preguntas del formulario de la
+ * Fundación: en verde lo preguntado, con la respuesta que Elly va oyendo; al pausar, las respuestas se corroboran
+ * y van primero en lo que Elly lee al cerrar.
  */
 export function EntrevistaElly({
-  estudianteId,
   idioma,
   cerrar,
   alLeer,
+  responder,
   abrirAlInicio = false,
 }: {
-  estudianteId?: string;
   idioma: "es" | "en";
-  cerrar?: (transcripcion: string) => Promise<EstadoEntrevista>;
-  alLeer?: (leido: ExpedienteLeido, transcripcion: string) => void;
+  cerrar: (transcripcion: string) => Promise<EstadoEntrevista>;
+  alLeer: (leido: ExpedienteLeido, transcripcion: string) => void;
+  responder?: ResponderGuia;
   abrirAlInicio?: boolean;
 }) {
   const t = useTranslations("entrevistaElly");
@@ -43,6 +48,12 @@ export function EntrevistaElly({
   const [error, setError] = useState<EstadoEntrevista["estado"] | null>(null);
   const [cerrando, iniciarCierre] = useTransition();
   const voz = useTranscripcion(idioma);
+  const guia = useGuiaEntrevista(`${voz.texto} ${voz.parcial}`, responder);
+
+  const pausar = () => {
+    voz.pausar();
+    guia.forzar();
+  };
 
   const empezar = () => {
     setEmpezada(true);
@@ -60,23 +71,16 @@ export function EntrevistaElly({
     const texto = `${voz.texto} ${voz.parcial}`.trim();
 
     if (!texto) return setError("vacia");
+    const enviado = responder ? textoParaCerrar(guia.respuestas, texto, MAXIMO_TRANSCRIPCION) : texto;
+
     iniciarCierre(async () => {
-      const r = await (cerrar ? cerrar(texto) : estudianteId ? cerrarEntrevistaAction(estudianteId, texto) : Promise.resolve<EstadoEntrevista>({ estado: "invalida" })).catch(
-        (): EstadoEntrevista => ({ estado: "error" }),
-      );
+      const r = await cerrar(enviado).catch((): EstadoEntrevista => ({ estado: "error" }));
 
       if (r.estado !== "ok") return setError(r.estado);
-      if (alLeer) {
-        alLeer(r.leido, texto);
-        voz.setTexto("");
-        setEmpezada(false);
-        setAbierta(false);
-        return;
-      }
-      if (!estudianteId) return;
-      window.sessionStorage.setItem(clavePapelPendiente(estudianteId), JSON.stringify(r.leido));
-      // Recarga completa: el formulario aplica la lectura pendiente al montarse en modo edición.
-      window.location.assign(`${window.location.pathname}?editar=1`);
+      alLeer(r.leido, enviado);
+      voz.setTexto("");
+      setEmpezada(false);
+      setAbierta(false);
     });
   };
 
@@ -118,58 +122,72 @@ export function EntrevistaElly({
                 </Button>
               </div>
             ) : (
-              <div className="flex min-h-0 w-full max-w-3xl flex-1 flex-col items-center gap-4 pt-4">
-                <div className="scale-75">
-                  <AnimacionVoz fase={fase} />
-                </div>
-                <p aria-live="polite" className="text-section text-tinta -mt-6 font-semibold">
-                  {t(`fase.${fase}`)}
-                </p>
-
-                {voz.escuchando ? (
-                  <div className="rounded-card border-linea bg-card min-h-0 w-full flex-1 overflow-y-auto border p-4">
-                    <p className="text-body text-tinta whitespace-pre-wrap">
-                      {voz.texto || (!voz.parcial && <span className="text-tinta-3">{t("vacioEscuchando")}</span>)}
-                      {voz.parcial && <span className="text-tinta-3"> {voz.parcial}</span>}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="flex min-h-0 w-full flex-1 flex-col gap-1.5">
-                    <label htmlFor="transcripcion-entrevista" className="text-label text-tinta-2 font-medium">
-                      {t("corregir")}
-                    </label>
-                    <Textarea
-                      id="transcripcion-entrevista"
-                      value={voz.texto}
-                      onChange={(e) => voz.setTexto(e.target.value)}
-                      className="min-h-0 flex-1 resize-none"
-                    />
+              <div className={cn("flex min-h-0 w-full flex-1 flex-col gap-4 pt-4", responder ? "max-w-6xl lg:flex-row" : "max-w-3xl")}>
+                {/* En el móvil la guía va arriba: es lo que el reclutador consulta; lo transcrito es la prueba. */}
+                {responder && (
+                  <div className="order-first flex max-h-[45dvh] min-h-0 flex-col lg:order-last lg:max-h-none lg:w-[26rem] lg:shrink-0">
+                    {voz.escuchando || cerrando ? (
+                      <PanelGuia guia={guia} />
+                    ) : (
+                      <div className="min-h-0 flex-1 overflow-y-auto rounded-card border border-linea bg-card p-4">
+                        <RevisionGuia guia={guia} />
+                      </div>
+                    )}
                   </div>
                 )}
-
-                {(error || voz.error) && (
-                  <p role="alert" className="text-body bg-tinta text-background flex w-full items-start gap-2 rounded-control p-3">
-                    <AlertCircle className="mt-0.5 size-4 shrink-0" />
-                    {voz.error === "permiso" ? t("error.permiso") : t(`error.${error ?? "error"}`)}
+                <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-4">
+                  <div className="scale-75">
+                    <AnimacionVoz fase={fase} />
+                  </div>
+                  <p aria-live="polite" className="text-section text-tinta -mt-6 font-semibold">
+                    {t(`fase.${fase}`)}
                   </p>
-                )}
 
-                <div className="flex w-full flex-wrap items-center justify-center gap-3">
                   {voz.escuchando ? (
-                    <Button type="button" variant="secondary" size="lg" onClick={voz.pausar}>
-                      <Pause className="size-4" />
-                      {t("pausar")}
-                    </Button>
+                    <div className="rounded-card border-linea bg-card min-h-0 w-full flex-1 overflow-y-auto border p-4">
+                      <p className="text-body text-tinta whitespace-pre-wrap">
+                        {voz.texto || (!voz.parcial && <span className="text-tinta-3">{t("vacioEscuchando")}</span>)}
+                        {voz.parcial && <span className="text-tinta-3"> {voz.parcial}</span>}
+                      </p>
+                    </div>
                   ) : (
-                    <Button type="button" variant="secondary" size="lg" onClick={voz.iniciar} disabled={cerrando}>
-                      <Mic className="size-4" />
-                      {t("seguir")}
-                    </Button>
+                    <div className="flex min-h-0 w-full flex-1 flex-col gap-1.5">
+                      <label htmlFor="transcripcion-entrevista" className="text-label text-tinta-2 font-medium">
+                        {t("corregir")}
+                      </label>
+                      <Textarea
+                        id="transcripcion-entrevista"
+                        value={voz.texto}
+                        onChange={(e) => voz.setTexto(e.target.value)}
+                        className="min-h-0 flex-1 resize-none"
+                      />
+                    </div>
                   )}
-                  <Button type="button" size="lg" onClick={terminar} cargando={cerrando}>
-                    <Sparkles className="size-4" />
-                    {t("terminar")}
-                  </Button>
+
+                  {(error || voz.error) && (
+                    <p role="alert" className="text-body bg-tinta text-background flex w-full items-start gap-2 rounded-control p-3">
+                      <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                      {voz.error === "permiso" ? t("error.permiso") : t(`error.${error ?? "error"}`)}
+                    </p>
+                  )}
+
+                  <div className="flex w-full flex-wrap items-center justify-center gap-3">
+                    {voz.escuchando ? (
+                      <Button type="button" variant="secondary" size="lg" onClick={pausar}>
+                        <Pause className="size-4" />
+                        {t("pausar")}
+                      </Button>
+                    ) : (
+                      <Button type="button" variant="secondary" size="lg" onClick={voz.iniciar} disabled={cerrando}>
+                        <Mic className="size-4" />
+                        {t("seguir")}
+                      </Button>
+                    )}
+                    <Button type="button" size="lg" onClick={terminar} cargando={cerrando}>
+                      <Sparkles className="size-4" />
+                      {t("terminar")}
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}
