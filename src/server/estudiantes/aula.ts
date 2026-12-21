@@ -64,10 +64,12 @@ export type AsignacionDelEstudiante = {
   entrega_comentario_estudiante?: string | null;
   revisada_por_nombre?: string | null;
   revisada_en?: string | null;
+  clase_cerrada?: boolean;
 };
 
 /**
- * Asignaciones de las materias en las que el estudiante está inscrito ahora.
+ * Asignaciones de las materias en las que el estudiante está inscrito, también las de clases con la nota
+ * final cerrada (`clase_cerrada`), que se consultan pero ya no se entregan.
  *
  * Una tarea cuelga de una materia universitaria o de una de Global Effect
  * 360, exactamente de una (CHECK `asignacion_una_sola_unidad`, 0047): no hay
@@ -113,7 +115,16 @@ export async function asignacionesDelEstudiante(
             e.texto_respuesta AS entrega_texto_respuesta,
             e.comentario_estudiante AS entrega_comentario_estudiante,
             rev.nombre AS revisada_por_nombre,
-            e.revisada_en::text AS revisada_en
+            e.revisada_en::text AS revisada_en,
+            -- Nota final ya cerrada: se consulta, no se entrega (ver clasesDelEstudiante).
+            NOT (
+              a.materia_id IN (SELECT i.materia_id FROM inscripcion i
+                                WHERE i.estudiante_id = $1 AND i.estado = 'activa')
+              OR EXISTS (SELECT 1 FROM inscripcion_360 i360
+                          WHERE i360.materia_id = a.materia_360_id AND i360.estudiante_id = $1
+                            AND i360.estado IN ('cursando', 'prematriculada')
+                            AND (a.periodo_id IS NULL OR a.periodo_id = i360.periodo_id))
+            ) AS clase_cerrada
        FROM asignacion a
        LEFT JOIN materia m ON m.id = a.materia_id
        LEFT JOIN materia_360 m360 ON m360.id = a.materia_360_id
@@ -125,7 +136,7 @@ export async function asignacionesDelEstudiante(
       WHERE (
         a.materia_id IN (
           SELECT i.materia_id FROM inscripcion i
-           WHERE i.estudiante_id = $1 AND i.estado = 'activa'
+           WHERE i.estudiante_id = $1 AND i.estado IN ('activa', 'aprobada', 'reprobada')
         )
         OR
         -- Una tarea con período solo es de las inscripciones de ESE período
@@ -135,7 +146,7 @@ export async function asignacionesDelEstudiante(
           SELECT 1 FROM inscripcion_360 i360
            WHERE i360.materia_id = a.materia_360_id
              AND i360.estudiante_id = $1
-             AND i360.estado IN ('cursando', 'prematriculada')
+             AND i360.estado IN ('cursando', 'prematriculada', 'aprobada', 'reprobada')
              AND (a.periodo_id IS NULL OR a.periodo_id = i360.periodo_id)
         )
       )

@@ -37,7 +37,7 @@ export const proveedorEstudiante: Proveedor = {
     const items: ItemCrudo[] = [];
 
     for (const f of filas) {
-      if ((f.tipo !== "tarea" && f.tipo !== "examen") || f.estado_entrega !== "pendiente") continue;
+      if ((f.tipo !== "tarea" && f.tipo !== "examen") || f.estado_entrega !== "pendiente" || f.clase_cerrada) continue;
       items.push({
         id: `tarea_por_entregar:${f.id}`,
         tipo: "tarea_por_entregar",

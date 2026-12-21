@@ -33,6 +33,7 @@ import {
 } from "@/server/global360/acciones";
 import type { MateriaCatalogo, Ventana } from "@/server/global360/consultas";
 
+import { Inscritos360 } from "@/components/global360/inscritos-360";
 import { Paginado } from "@/components/app/paginado";
 /**
  * Administración de Global Effect 360: el catálogo y las ventanas.
@@ -52,11 +53,14 @@ export function Administracion360({
   ventanas,
   periodos,
   docentes,
+  periodoVigente = null,
 }: {
   materias: readonly MateriaCatalogo[];
   ventanas: readonly Ventana[];
   periodos: readonly { id: string; nombre: string }[];
   docentes: readonly { id: string; nombre: string }[];
+  /** Período de la ventana abierta (o el más reciente): el que abre el panel de estudiantes. */
+  periodoVigente?: string | null;
 }) {
   const t = useTranslations("global360");
   const [editando, setEditando] = useState<string | null>(null);
@@ -181,6 +185,15 @@ export function Administracion360({
                           .join(" · ")}
                       </p>
                     </div>
+
+                    {materia.activa && (
+                      <Inscritos360
+                        materiaId={materia.id}
+                        nombre={materia.nombre}
+                        periodos={periodos}
+                        periodoInicial={periodoVigente}
+                      />
+                    )}
 
                     <Button
                       type="button"

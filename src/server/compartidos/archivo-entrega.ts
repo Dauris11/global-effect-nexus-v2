@@ -73,3 +73,18 @@ export const INSCRITO_EN_ASIGNACION = `(
                 -- La tarea es del período de ESTA inscripción (nula = anterior a la 0069).
                 AND (a.periodo_id IS NULL OR a.periodo_id = t.periodo_id))
 )`;
+
+/**
+ * Como `INSCRITO_EN_ASIGNACION`, pero también con la nota final ya cerrada (`aprobada`/`reprobada`): para
+ * CONSULTAR una tarea o un examen de una clase terminada. Nunca para entregar.
+ */
+export const VISIBLE_EN_ASIGNACION = `(
+  EXISTS (SELECT 1 FROM public.inscripcion i
+           WHERE i.materia_id = a.materia_id
+             AND i.estudiante_id = $2 AND i.estado IN ('activa', 'aprobada', 'reprobada'))
+  OR EXISTS (SELECT 1 FROM public.inscripcion_360 t
+              WHERE t.materia_id = a.materia_360_id
+                AND t.estudiante_id = $2
+                AND t.estado IN ('prematriculada', 'cursando', 'aprobada', 'reprobada')
+                AND (a.periodo_id IS NULL OR a.periodo_id = t.periodo_id))
+)`;

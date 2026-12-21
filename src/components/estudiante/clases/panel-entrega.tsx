@@ -65,7 +65,8 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
   const calificada = tarea.estado === "calificado";
   const entregada = tarea.estado !== "pendiente";
   const cerradaPorPlazo = tarea.vencida && !tarea.tardiasPermitidas;
-  const soloLectura = calificada || cerradaPorPlazo;
+  // Con la nota final de la clase cerrada no se entrega nada (el servidor tampoco lo acepta).
+  const soloLectura = calificada || cerradaPorPlazo || tarea.claseCerrada;
   const evaluable = tarea.tipo === "tarea" || tarea.tipo === "examen";
 
   const enviar = (e: React.FormEvent) => {
@@ -176,10 +177,10 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
           </Button>
         )}
 
-        {evaluable && cerradaPorPlazo && !calificada && !tarea.conPreguntas && (
+        {evaluable && (cerradaPorPlazo || tarea.claseCerrada) && !calificada && !tarea.conPreguntas && (
           <p role="status" className="text-body flex items-start gap-2 rounded-control bg-muted p-3">
             <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {t("panel.closedLate")}
+            {tarea.claseCerrada ? t("panel.closedClass") : t("panel.closedLate")}
           </p>
         )}
 

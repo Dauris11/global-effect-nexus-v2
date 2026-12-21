@@ -7,9 +7,11 @@ import { urlDeAvatar } from "@/lib/supabase/almacen";
  * clase sin ninguna tarea todavía tiene que tener su tarjeta.
  *
  * Carrera: inscripción `activa`. Global Effect 360: `cursando` o
- * `prematriculada`, que son las mismas condiciones con las que
- * `asignacionesDelEstudiante` y `entregarTareaMoodleAction` dejan ver y entregar.
- * Si una de las tres cambia, cambian las tres.
+ * `prematriculada`. Además, las CERRADAS (`aprobada`/`reprobada`, al poner la
+ * nota final): antes desaparecían y el estudiante perdía sus tareas, comentarios
+ * y revisiones de examen. Se ven como `cerrada`, de solo lectura: entregar sigue
+ * exigiendo una inscripción abierta (`INSCRITO_EN_ASIGNACION`).
+ * Lo mismo vale para `asignacionesDelEstudiante`: si una cambia, cambian las dos.
  */
 
 export type ClaseDelEstudiante = {
@@ -25,9 +27,11 @@ export type ClaseDelEstudiante = {
   portada_url: string | null;
   /** Enlace fijo de la clase en línea (Meet, Zoom, Teams…), si el docente lo puso. */
   enlace_virtual: string | null;
+  /** Nota final cerrada: la clase se consulta pero ya no se entrega nada. */
+  cerrada: boolean;
 };
 
-const COLUMNAS_CLASE = `nombre, codigo, docente, periodo, periodo_id, horario, aula, portada_url, enlace_virtual`;
+const COLUMNAS_CLASE = `nombre, codigo, docente, periodo, periodo_id, horario, aula, portada_url, enlace_virtual, cerrada`;
 
 export async function clasesDelEstudiante(
   estudianteId: string | null,
@@ -40,21 +44,22 @@ export async function clasesDelEstudiante(
          SELECT 'universidad' AS origen, m.id, m.nombre, m.codigo,
                 m.profesor_nombre AS docente, p.nombre AS periodo,
                 p.id AS periodo_id, m.horario, m.aula, m.portada_url,
-                m.enlace_virtual, p.fecha_inicio
+                m.enlace_virtual, p.fecha_inicio, i.estado <> 'activa' AS cerrada
            FROM inscripcion i
            JOIN materia m ON m.id = i.materia_id
            JOIN periodo p ON p.id = i.periodo_id
-          WHERE i.estudiante_id = $1 AND i.estado = 'activa'
+          WHERE i.estudiante_id = $1 AND i.estado IN ('activa', 'aprobada', 'reprobada')
          UNION ALL
          SELECT 'g360', m.id, m.nombre, m.codigo,
-                d.nombre, p.nombre, p.id, NULL, NULL, m.portada_url, m.enlace_virtual, p.fecha_inicio
+                d.nombre, p.nombre, p.id, NULL, NULL, m.portada_url, m.enlace_virtual, p.fecha_inicio,
+                i.estado IN ('aprobada', 'reprobada')
            FROM inscripcion_360 i
            JOIN materia_360 m ON m.id = i.materia_id
            JOIN periodo p ON p.id = i.periodo_id
            LEFT JOIN usuario d ON d.id = m.docente_id
-          WHERE i.estudiante_id = $1 AND i.estado IN ('cursando', 'prematriculada')
+          WHERE i.estudiante_id = $1 AND i.estado IN ('cursando', 'prematriculada', 'aprobada', 'reprobada')
        ) c
-      ORDER BY (origen = 'g360') DESC, fecha_inicio DESC NULLS LAST, nombre`,
+      ORDER BY cerrada, (origen = 'g360') DESC, fecha_inicio DESC NULLS LAST, nombre`,
     [estudianteId],
   );
   return filas.map((fila) => ({
@@ -103,7 +108,7 @@ export async function asistenciaDeClase(
          JOIN sesion_360 s ON s.materia_360_id = i.materia_id AND s.periodo_id = i.periodo_id
          LEFT JOIN asistencia_360 a ON a.sesion_id = s.id AND a.inscripcion_id = i.id
         WHERE i.estudiante_id = $1 AND i.materia_id = $2 AND i.periodo_id = $3
-          AND i.estado IN ('cursando', 'prematriculada')
+          AND i.estado IN ('cursando', 'prematriculada', 'aprobada', 'reprobada')
         ORDER BY s.fecha DESC`,
       [estudianteId, clase.id, clase.periodo_id],
     );
@@ -115,7 +120,7 @@ export async function asistenciaDeClase(
        JOIN sesion_materia s ON s.materia_id = i.materia_id AND s.periodo_id = i.periodo_id
        LEFT JOIN asistencia_materia a ON a.sesion_id = s.id AND a.inscripcion_id = i.id
       WHERE i.estudiante_id = $1 AND i.materia_id = $2 AND i.periodo_id = $3
-        AND i.estado = 'activa'
+        AND i.estado IN ('activa', 'aprobada', 'reprobada')
       ORDER BY s.fecha DESC`,
     [estudianteId, clase.id, clase.periodo_id],
   );

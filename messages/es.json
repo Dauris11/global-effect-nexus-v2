@@ -2302,6 +2302,7 @@
             "invalida": "Revisa los campos seleccionados.",
             "nota_invalida": "La nota debe estar entre 0 y 100.",
             "ya_tiene_materia_en_tanda": "El estudiante ya tiene otra materia activa en esa misma tanda del período.",
+            "sin_cupo": "La materia ya llenó su cupo en ese período. Sube el cupo en el catálogo de 360 o elige otro período.",
             "error": "No se pudo guardar en Global Effect 360."
           }
         },
@@ -2679,6 +2680,7 @@
       "code": "Código",
       "description": "Descripción",
       "term": "Período",
+      "termChangeHint": "Si cambias el período, la clase empieza de cero en el nuevo: la asistencia y las tareas del anterior quedan como historial en Reportes › Materias.",
       "credits": "Créditos",
       "teacher": "Profesor",
       "status": "Estado",
@@ -3596,6 +3598,30 @@
     }
   },
   "global360": {
+    "lote": {
+      "abrir": "Estudiantes",
+      "titulo": "Estudiantes de {materia}",
+      "periodo": "Período",
+      "tanda": "Tanda",
+      "cupo": "{ocupado} de {cupo} cupos ocupados · quedan {libres}",
+      "candidatos": "Becados para inscribir",
+      "buscar": "Buscar becado",
+      "sinCandidatos": "No hay becados activos por inscribir en esta materia.",
+      "otraTanda": "Ya tiene materia en esta tanda",
+      "inscribir": "{n, plural, =0 {Inscribir} one {Inscribir a #} other {Inscribir a #}}",
+      "hecho": "{n, plural, =0 {No se inscribió a nadie.} one {Se inscribió a # becado.} other {Se inscribió a # becados.}}",
+      "sinCupo": "Sin cupo, no entraron: {nombres}.",
+      "conflicto": "No se inscribieron (ya tienen materia en la tanda, ya la cursan o la aprobaron): {nombres}.",
+      "excede": "Solo quedan {libres} cupos: entrarán los primeros de la lista.",
+      "inscritos": "Inscritos ({n})",
+      "vacio": "Nadie inscrito en este período.",
+      "cargando": "Cargando…",
+      "error": {
+        "no_permitido": "No tienes permiso para inscribir en 360.",
+        "invalida": "Marca al menos un becado.",
+        "error": "No se pudo inscribir. Intenta de nuevo."
+      }
+    },
     "name": "Global Effect 360",
     "eyebrow": "Formación de la Fundación",
     "title": "Global Effect 360",
@@ -11542,7 +11568,8 @@
       "noTasks": "Sin tareas todavía",
       "upcoming": "Próxima",
       "nextDue": "{titulo} · vence {fecha}",
-      "allDelivered": "Todo entregado"
+      "allDelivered": "Todo entregado",
+      "closed": "Clase cerrada"
     },
     "program": {
       "title": "Global Effect 360",
@@ -11607,6 +11634,7 @@
       "openSubmission": "Ver mi archivo",
       "textOnly": "Entregaste una respuesta escrita.",
       "closedLate": "El plazo venció y esta tarea no acepta entregas tardías.",
+      "closedClass": "La nota final de esta clase ya se cerró: puedes ver la tarea y sus comentarios, pero no entregar.",
       "written": "Respuesta escrita (opcional)",
       "note": "Nota para el docente (opcional)",
       "goToExam": "Ir al examen"

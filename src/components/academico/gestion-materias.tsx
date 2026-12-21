@@ -596,6 +596,8 @@ function FormularioMateria({
                   </option>
                 ))}
               </select>
+              {/* Decisión del usuario (12 dic 2026): lo cursado se queda en su período; se avisa antes de mover. */}
+              {materia?.periodo_id && <p className="text-meta">{t("subject.termChangeHint")}</p>}
             </div>
 
             <div className="space-y-1.5">

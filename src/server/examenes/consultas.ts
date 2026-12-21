@@ -20,7 +20,7 @@ import {
   type Revision,
 } from "@/lib/examenes";
 import { enlaceDeDocumento } from "@/lib/supabase/almacen";
-import { INSCRITO_EN_ASIGNACION } from "@/server/compartidos/archivo-entrega";
+import { INSCRITO_EN_ASIGNACION, VISIBLE_EN_ASIGNACION } from "@/server/compartidos/archivo-entrega";
 import { cerrarVencidos, COLUMNAS_PREGUNTA, EXAMEN_DEL_DOCENTE, preguntasDeExamen } from "@/server/examenes/motor";
 
 /**
@@ -349,12 +349,14 @@ export type ExamenEstudiante = {
 export async function examenParaEstudiante(estudianteId: string, asignacionId: string): Promise<ExamenEstudiante | null> {
   return enTransaccion(async (cliente) => {
     await cerrarVencidos(cliente, { estudianteId, asignacionId });
-    const { rows } = await cliente.query<FilaAsignacion & { total: number; ahora: string }>(
+    // Se ve también con la clase cerrada (para repasar intentos y revisiones), pero entonces ya no se toma.
+    const { rows } = await cliente.query<FilaAsignacion & { total: number; ahora: string; abierta: boolean }>(
       `SELECT ${COLUMNAS_ASIGNACION},
               (SELECT count(*) FROM public.examen_pregunta q WHERE q.asignacion_id = a.id)::int AS total,
-              now()::text AS ahora
+              now()::text AS ahora,
+              ${INSCRITO_EN_ASIGNACION} AS abierta
          ${DESDE_ASIGNACION}
-        WHERE a.id = $1 AND a.tipo = 'examen' AND ${INSCRITO_EN_ASIGNACION}`,
+        WHERE a.id = $1 AND a.tipo = 'examen' AND ${VISIBLE_EN_ASIGNACION}`,
       [asignacionId, estudianteId],
     );
     const f = rows[0];
@@ -376,7 +378,7 @@ export async function examenParaEstudiante(estudianteId: string, asignacionId: s
         ? "no_listo"
         : config.abreEn && new Date(config.abreEn) > ahora
           ? "no_abierto"
-          : cierra && cierra <= ahora
+          : !f.abierta || (cierra && cierra <= ahora)
             ? "cerrado"
             : "abierto";
     const enCurso = intentos.find((i) => i.estado === "en_curso")?.id ?? null;

@@ -134,6 +134,8 @@ export type TareaVista = {
   /** Examen con preguntas (0188): se toma en `/portal/estudiante/examenes/[id]`. */
   conPreguntas: boolean;
   tardiasPermitidas: boolean;
+  /** La clase tiene la nota final cerrada: se ve, pero ya no se entrega. */
+  claseCerrada: boolean;
   /** Archivo del docente (material o enunciado), ya firmado si estaba en el bucket. */
   archivoUrl: string | null;
   entrega: {

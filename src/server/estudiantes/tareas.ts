@@ -61,6 +61,7 @@ export async function tareasDelEstudiante(
         modoEntrega: esModoEntrega(fila.modo_entrega) ? fila.modo_entrega : "ambos",
         conPreguntas: fila.con_preguntas ?? false,
         tardiasPermitidas: fila.permite_entregas_tardias ?? true,
+        claseCerrada: fila.clase_cerrada ?? false,
         archivoUrl,
         entrega: fila.entrega_id
           ? {

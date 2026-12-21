@@ -563,7 +563,16 @@ export async function cerrarVentana(
 }
 
 export type EstadoRegistro360 = {
-  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalida" | "nota_invalida" | "ya_tiene_materia_en_tanda" | "error";
+  estado:
+    | "inicial"
+    | "ok"
+    | "no_permitido"
+    | "no_encontrado"
+    | "invalida"
+    | "nota_invalida"
+    | "ya_tiene_materia_en_tanda"
+    | "sin_cupo"
+    | "error";
 };
 
 /**
@@ -605,6 +614,19 @@ export async function registrar360Expediente(
     [estudianteId, materiaId, periodoId],
   );
   if (!existen?.ok) return { estado: "no_encontrado" };
+
+  // Ocupar un cupo (inscribir o pasar a cursando) respeta el cupo del período, como la prematrícula y el
+  // lote; calificar o retirar no ocupa uno nuevo. Quien ya ocupaba su cupo no cuenta dos veces.
+  if (estado === "prematriculada" || estado === "cursando") {
+    const lleno = await consultarUna<{ lleno: boolean }>(
+      `SELECT (SELECT count(*) FROM inscripcion_360
+                WHERE materia_id = $2 AND periodo_id = $3 AND estado IN ('prematriculada', 'cursando')
+                  AND estudiante_id <> $1)
+              >= (SELECT coalesce(cupo_maximo, 30) FROM materia_360 WHERE id = $2) AS lleno`,
+      [estudianteId, materiaId, periodoId],
+    );
+    if (lleno?.lleno) return { estado: "sin_cupo" };
+  }
 
   try {
     const row = await consultarUna<{ id: string }>(

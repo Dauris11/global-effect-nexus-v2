@@ -51,7 +51,8 @@ export async function materiasEnCursoConTareas(estudianteId: string | null): Pro
     ),
   ]);
 
-  return clases.map((clase) => {
+  // «En curso»: las cerradas ya tienen su nota en el récord.
+  return clases.filter((clase) => !clase.cerrada).map((clase) => {
     const tareas: TareaConNota[] = asignaciones
       .filter((a) => a.origen === clase.origen && a.clase_id === clase.id && (a.tipo === "tarea" || a.tipo === "examen"))
       .map((a) => ({

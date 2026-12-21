@@ -50,7 +50,11 @@ export default async function PaginaTareas({
     tareasDelEstudiante(estudiante.id, idioma),
   ]);
 
-  const evaluables = todas.filter((x) => x.tipo === "tarea" || x.tipo === "examen");
+  // Lo de una clase con la nota final cerrada se consulta en la clase; aquí solo lo que aún se puede entregar
+  // o ya se entregó.
+  const evaluables = todas.filter(
+    (x) => (x.tipo === "tarea" || x.tipo === "examen") && (!x.claseCerrada || x.grupo === "entregadas"),
+  );
   const porVencimiento = (a: (typeof evaluables)[number], b: (typeof evaluables)[number]) =>
     (a.vence ?? "9999").localeCompare(b.vence ?? "9999");
 

@@ -79,6 +79,7 @@ export default async function PaginaPrematricula({
           ventanas={lista}
           periodos={periodos}
           docentes={docentes}
+          periodoVigente={vigente?.periodo_id ?? periodos[0]?.id ?? null}
         />
       </NextIntlClientProvider>
     </PageContainer>

@@ -84,7 +84,11 @@ export async function TarjetaClase({
           </p>
         </div>
 
-        {proxima ? (
+        {clase.cerrada ? (
+          <div className="mt-auto">
+            <StatusBadge status="cerrada" label={t("classes.closed")} />
+          </div>
+        ) : proxima ? (
           <div className="mt-auto flex flex-wrap items-center gap-2">
             <StatusBadge
               status={estadoDeUrgencia(proxima.grupo)}

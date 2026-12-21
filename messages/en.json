@@ -2302,6 +2302,7 @@
             "invalida": "Check the selected fields.",
             "nota_invalida": "Grade must be between 0 and 100.",
             "ya_tiene_materia_en_tanda": "The student already has another active subject in that same session.",
+            "sin_cupo": "The subject is already full for that term. Raise the seats in the 360 catalog or choose another term.",
             "error": "Could not save Global Effect 360 entry."
           }
         },
@@ -2679,6 +2680,7 @@
       "code": "Code",
       "description": "Description",
       "term": "Term",
+      "termChangeHint": "If you change the term, the class starts fresh in the new one: the previous attendance and assignments stay as history in Reports › Subjects.",
       "credits": "Credits",
       "teacher": "Teacher",
       "status": "Status",
@@ -3596,6 +3598,30 @@
     }
   },
   "global360": {
+    "lote": {
+      "abrir": "Students",
+      "titulo": "Students in {materia}",
+      "periodo": "Term",
+      "tanda": "Round",
+      "cupo": "{ocupado} of {cupo} seats taken · {libres} left",
+      "candidatos": "Scholars to enroll",
+      "buscar": "Search scholar",
+      "sinCandidatos": "No active scholars left to enroll in this subject.",
+      "otraTanda": "Already has a subject in this round",
+      "inscribir": "{n, plural, =0 {Enroll} one {Enroll #} other {Enroll #}}",
+      "hecho": "{n, plural, =0 {Nobody was enrolled.} one {# scholar enrolled.} other {# scholars enrolled.}}",
+      "sinCupo": "No seats left, not enrolled: {nombres}.",
+      "conflicto": "Not enrolled (already have a subject in the round, are taking it or passed it): {nombres}.",
+      "excede": "Only {libres} seats left: the first ones on the list will get in.",
+      "inscritos": "Enrolled ({n})",
+      "vacio": "Nobody enrolled this term.",
+      "cargando": "Loading…",
+      "error": {
+        "no_permitido": "You don't have permission to enroll in 360.",
+        "invalida": "Select at least one scholar.",
+        "error": "Couldn't enroll. Try again."
+      }
+    },
     "name": "Global Effect 360",
     "eyebrow": "Foundation programme",
     "title": "Global Effect 360",
@@ -11542,7 +11568,8 @@
       "noTasks": "No assignments yet",
       "upcoming": "Next up",
       "nextDue": "{titulo} · due {fecha}",
-      "allDelivered": "All submitted"
+      "allDelivered": "All submitted",
+      "closed": "Class closed"
     },
     "program": {
       "title": "Global Effect 360",
@@ -11607,6 +11634,7 @@
       "openSubmission": "View my file",
       "textOnly": "You submitted a written answer.",
       "closedLate": "The deadline passed and this assignment doesn't accept late submissions.",
+      "closedClass": "This class's final grade is closed: you can see the assignment and its feedback, but not submit.",
       "written": "Written answer (optional)",
       "note": "Note for the teacher (optional)",
       "goToExam": "Go to the exam"
