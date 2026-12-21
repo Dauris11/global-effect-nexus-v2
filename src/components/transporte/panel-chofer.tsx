@@ -51,12 +51,17 @@ export function PanelChofer({
   const [paradas] = useState<TransporteParada[]>(paradasIniciales);
   const [errorGps, setErrorGps] = useState<string | null>(null);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
+  // Odómetro opcional al salir y al llegar (0211): vacío no se manda.
+  const [odometro, setOdometro] = useState("");
+  const odometroNumero = odometro.trim() ? Number(odometro) : null;
   const mensajeError = (codigo?: string) =>
     codigo === "viaje_no_encontrado"
       ? t("tripNotFoundError")
       : codigo === "esperando_listos"
         ? t("espera.error.esperandoListos")
-        : t("actionError");
+        : codigo === "odometro_invalido"
+          ? t("combustible.error.odometro_retrocede")
+          : t("actionError");
 
   const [dialogoIncidenciaAbierto, setDialogoIncidenciaAbierto] = useState(false);
   const [dialogoPasajeroAbierto, setDialogoPasajeroAbierto] = useState(false);
@@ -198,9 +203,11 @@ export function PanelChofer({
         horarioId: horarioSeleccionadoId,
         lat: posicionGps?.lat,
         lng: posicionGps?.lng,
+        odometro: odometroNumero,
       });
 
       if (res.ok && res.viajeId) {
+        setOdometro("");
         const horarioViaje = res.horarioId ?? horarioSeleccionadoId;
         const horario = horariosDisponibles.find((h) => h.id === horarioViaje);
         if (horarioViaje !== horarioSeleccionadoId) {
@@ -234,9 +241,10 @@ export function PanelChofer({
 
     setErrorAccion(null);
     iniciarTransicion(async () => {
-      const res = await finalizarViaje({ viajeId: viajeActivo.id });
+      const res = await finalizarViaje({ viajeId: viajeActivo.id, odometro: odometroNumero });
       if (res.ok || res.mensaje === "viaje_no_encontrado") {
         setViajeActivo(null);
+        setOdometro("");
       } else {
         setErrorAccion(mensajeError(res.mensaje));
       }
@@ -325,6 +333,8 @@ export function PanelChofer({
         cargando={cargando}
         alCambiarHorario={manejarCambioHorario}
         alCambiarParadaManual={manejarCambioParadaManual}
+        odometro={odometro}
+        alCambiarOdometro={setOdometro}
         alIniciarViaje={manejarIniciarViaje}
         alFinalizarViaje={manejarFinalizarViaje}
         alAbrirIncidencia={() => setDialogoIncidenciaAbierto(true)}

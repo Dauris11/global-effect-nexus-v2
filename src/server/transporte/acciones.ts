@@ -19,6 +19,8 @@ import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { avisarArranque, avisarProgreso } from "./avisos";
 import { obtenerPasajerosHorario } from "./consultas";
 import { estadoDelViaje, puedeArrancar, revisarLlamado } from "./espera";
+import { ultimoOdometro } from "./combustible";
+import { SALTO_MAXIMO_KM } from "@/lib/combustible";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -316,12 +318,15 @@ export async function iniciarViaje(datos: {
   horarioId: string;
   lat?: number;
   lng?: number;
+  /** Odómetro al salir (opcional, 0211): solo sube y sin saltos absurdos. */
+  odometro?: number | null;
 }): Promise<{ ok: boolean; viajeId?: string; horarioId?: string; mensaje?: string }> {
   const usuario = await requerirPermiso("transporte.operar");
 
   if (!UUID.test(datos.horarioId)) {
     return { ok: false, mensaje: "datos_invalidos" };
   }
+  if (!(await odometroValido(datos.odometro))) return { ok: false, mensaje: "odometro_invalido" };
 
   // El viaje de la noche no arranca hasta que todos marcaron «Terminé» (o se marcó que se fueron). No hay
   // salida forzada: decisión del usuario, 21 dic 2026. Retomar un viaje ya abierto no pasa por aquí.
@@ -346,10 +351,10 @@ export async function iniciarViaje(datos: {
 
       const res = await cliente.query<{ id: string; horario_id: string }>(
         `INSERT INTO transporte_viaje
-           (horario_id, chofer_id, fecha, estado, lat_actual, lng_actual, iniciado_en)
-         VALUES ($1, $2, ${SQL_HOY_RD}, 'en_curso', $3, $4, now())
+           (horario_id, chofer_id, fecha, estado, lat_actual, lng_actual, iniciado_en, odometro_inicio)
+         VALUES ($1, $2, ${SQL_HOY_RD}, 'en_curso', $3, $4, now(), $5)
          RETURNING id, horario_id`,
-        [datos.horarioId, usuario.id, datos.lat ?? null, datos.lng ?? null],
+        [datos.horarioId, usuario.id, datos.lat ?? null, datos.lng ?? null, datos.odometro ?? null],
       );
 
       return res.rows[0];
@@ -479,23 +484,28 @@ export async function actualizarPosicionViaje(datos: {
  */
 export async function finalizarViaje(datos: {
   viajeId: string;
+  /** Odómetro al llegar (opcional): no puede ser menor que el de salida. */
+  odometro?: number | null;
 }): Promise<{ ok: boolean; mensaje?: string }> {
   const usuario = await requerirPermiso("transporte.operar");
 
   if (!UUID.test(datos.viajeId)) {
     return { ok: false, mensaje: "datos_invalidos" };
   }
+  if (!(await odometroValido(datos.odometro))) return { ok: false, mensaje: "odometro_invalido" };
 
   try {
     const fila = await consultarUna<{ id: string }>(
       `UPDATE transporte_viaje
           SET estado = 'completado',
               finalizado_en = now(),
-              actualizado_en = now()
+              actualizado_en = now(),
+              odometro_fin = COALESCE($3::int, odometro_fin)
         WHERE id = $1 AND chofer_id = $2
           AND estado IN ('en_curso', 'averiado')
+          AND ($3::int IS NULL OR odometro_inicio IS NULL OR $3::int >= odometro_inicio)
         RETURNING id`,
-      [datos.viajeId, usuario.id],
+      [datos.viajeId, usuario.id, datos.odometro ?? null],
     );
 
     if (!fila) return { ok: false, mensaje: "viaje_no_encontrado" };
@@ -722,4 +732,13 @@ export async function alternarHorarioTransporte(
     console.error("[transporte] Error actualizando horario:", error);
     return { ok: false, mensaje: "error_interno" };
   }
+}
+
+/** El odómetro es opcional; si viene, entero, que no retroceda ni salte más de lo creíble. */
+async function odometroValido(km: number | null | undefined): Promise<boolean> {
+  if (km === null || km === undefined) return true;
+  if (!Number.isInteger(km) || km < 0 || km > 9_999_999) return false;
+  const ultimo = await ultimoOdometro();
+
+  return ultimo === null || (km >= ultimo && km - ultimo <= SALTO_MAXIMO_KM);
 }

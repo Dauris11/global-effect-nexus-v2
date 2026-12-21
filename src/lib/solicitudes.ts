@@ -34,8 +34,21 @@ import {
 } from "@/lib/rbac";
 
 /** Nuevos tipos dinámicos de solicitudes (Etapa 1, migración 0144). */
-export const SOLICITUDES_DINAMICAS = ["MATERIALES", "PASAJE", "OTRO"] as const;
+export const SOLICITUDES_DINAMICAS = ["MATERIALES", "PASAJE", "OTRO", "EVENTO", "ACTIVIDAD"] as const;
 export type TipoSolicitudDinamica = (typeof SOLICITUDES_DINAMICAS)[number];
+
+/**
+ * Qué pide cada quien (decisión del usuario, 21 dic 2026): el estudiante pide transporte (pasaje) y
+ * materiales; el personal pide eventos, actividades, materiales de oficina, otros y compras con
+ * cotización (la compra tiene su propio formulario, se ofrece en el mismo selector). El servidor vuelve a
+ * comprobarlo: esconder la opción no basta.
+ */
+export const DINAMICAS_ESTUDIANTE = ["PASAJE", "MATERIALES"] as const satisfies readonly TipoSolicitudDinamica[];
+export const DINAMICAS_PERSONAL = ["EVENTO", "ACTIVIDAD", "MATERIALES", "OTRO"] as const satisfies readonly TipoSolicitudDinamica[];
+
+export function dinamicasDelRol(rol: string): readonly TipoSolicitudDinamica[] {
+  return rol === "estudiante" ? DINAMICAS_ESTUDIANTE : DINAMICAS_PERSONAL;
+}
 
 /** Periodos permitidos en solicitudes de Pasaje. */
 export const PERIODOS_PASAJE = ["hoy", "semana", "personalizado"] as const;
@@ -207,6 +220,23 @@ export const REGLAS: Record<TipoSolicitud, ReglaTipo> = {
     estudiante: "no",
     monto: "obligatorio",
     fecha: "no",
+    direccion: NUNCA,
+  },
+  // Evento y actividad: solo aprobación (decisión del usuario): no pasan a cuentas por pagar.
+  EVENTO: {
+    crea: [],
+    revisa: "solicitudes.gestionar",
+    estudiante: "no",
+    monto: "opcional",
+    fecha: "obligatorio",
+    direccion: NUNCA,
+  },
+  ACTIVIDAD: {
+    crea: [],
+    revisa: "solicitudes.gestionar",
+    estudiante: "no",
+    monto: "opcional",
+    fecha: "obligatorio",
     direccion: NUNCA,
   },
   constancia: {

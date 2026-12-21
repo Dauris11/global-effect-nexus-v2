@@ -1,0 +1,138 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { registrar } from "@/lib/auditoria";
+import { requerirPermiso } from "@/lib/auth";
+import { SALTO_MAXIMO_KM } from "@/lib/combustible";
+import { consultarUna } from "@/lib/db";
+import { claveDia } from "@/lib/fechas";
+import { usuarioTienePermiso } from "@/lib/rbac";
+import { borrarDocumento, subirMaterial } from "@/lib/supabase/almacen";
+import { leerArchivo } from "@/server/subidas/leer";
+import { ultimoOdometro } from "./combustible";
+
+/**
+ * Cargas de combustible de la guagua (0211). Solo registro (decisión del usuario): nada de pagos, rendiciones
+ * ni asientos. Las registra quien maneja (`transporte.operar`). Nada se borra: una carga mal anotada se
+ * anula con motivo, que la saca del rendimiento y deja el rastro.
+ */
+
+export type EstadoCarga = {
+  estado:
+    | "inicial"
+    | "ok"
+    | "invalida"
+    | "galones_invalidos"
+    | "monto_invalido"
+    | "odometro_invalido"
+    | "odometro_retrocede"
+    | "fecha_invalida"
+    | "recibo_invalido"
+    | "error";
+  ultimo?: number;
+};
+
+const FORMATOS_RECIBO: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", pdf: "application/pdf" };
+
+function numero(valor: FormDataEntryValue | null): number | null {
+  const texto = String(valor ?? "").trim().replace(",", ".");
+  if (!texto) return null;
+  const n = Number(texto);
+
+  return Number.isFinite(n) ? n : null;
+}
+
+export async function registrarCarga(_previo: EstadoCarga, datos: FormData): Promise<EstadoCarga> {
+  const usuario = await requerirPermiso("transporte.operar");
+
+  const fecha = String(datos.get("fecha") ?? "").trim();
+  const galones = numero(datos.get("galones"));
+  const monto = numero(datos.get("monto"));
+  const odometro = numero(datos.get("odometro"));
+  const estacion = String(datos.get("estacion") ?? "").trim().slice(0, 120) || null;
+  const nota = String(datos.get("nota") ?? "").trim().slice(0, 500) || null;
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha > claveDia()) return { estado: "fecha_invalida" };
+  if (galones === null || galones <= 0 || galones >= 200) return { estado: "galones_invalidos" };
+  if (monto === null || monto < 0 || monto >= 1e8) return { estado: "monto_invalido" };
+  if (odometro === null || !Number.isInteger(odometro) || odometro < 0 || odometro > 9_999_999) {
+    return { estado: "odometro_invalido" };
+  }
+
+  // El odómetro solo sube; un salto enorme es un dígito de más. Se compara con lo último conocido.
+  const ultimo = await ultimoOdometro();
+  if (ultimo !== null && (odometro < ultimo || odometro - ultimo > SALTO_MAXIMO_KM)) {
+    return { estado: "odometro_retrocede", ultimo };
+  }
+
+  const leido = await leerArchivo(datos, "recibo", usuario.id);
+  if (leido.invalido) return { estado: "recibo_invalido" };
+  let ruta: string | null = null;
+  let nombre: string | null = null;
+
+  if (leido.archivo) {
+    const extension = leido.archivo.name.split(".").pop()?.toLowerCase() ?? "";
+    if (!(extension in FORMATOS_RECIBO)) return { estado: "recibo_invalido" };
+    ruta = `combustible/${crypto.randomUUID()}.${extension === "jpeg" ? "jpg" : extension}`;
+    nombre = leido.archivo.name.slice(0, 200);
+    const subida = await subirMaterial(ruta, leido.archivo, FORMATOS_RECIBO[extension]);
+    if (!subida.ok) return { estado: "error" };
+  }
+
+  try {
+    const fila = await consultarUna<{ id: string }>(
+      `INSERT INTO transporte_carga_combustible (chofer_id, fecha, galones, monto, odometro, estacion, recibo_ruta, recibo_nombre, nota)
+       VALUES ($1, $2::date, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+      [usuario.id, fecha, galones, monto, odometro, estacion, ruta, nombre, nota],
+    );
+    await registrar({
+      usuarioId: usuario.id,
+      accion: "transporte.combustible_registrado",
+      entidad: "transporte_carga_combustible",
+      entidadId: fila?.id,
+      datos: { fecha, galones, monto, odometro },
+    });
+  } catch (error) {
+    if (ruta) await borrarDocumento(ruta);
+    console.error("[transporte] no se pudo registrar la carga", error);
+    return { estado: "error" };
+  }
+
+  await leido.soltar();
+  revalidatePath("/[locale]/portal/chofer/combustible", "page");
+  revalidatePath("/[locale]/operaciones/transporte", "page");
+
+  return { estado: "ok" };
+}
+
+/** Anula una carga con motivo: la propia el chofer, cualquiera quien gestiona el transporte. */
+export async function anularCarga(id: string, motivo: string): Promise<{ ok: boolean }> {
+  const usuario = await requerirPermiso("transporte.operar");
+  const texto = motivo.trim().slice(0, 300);
+
+  if (!/^[0-9a-f-]{36}$/i.test(id) || texto.length < 3) return { ok: false };
+
+  const gestiona = usuarioTienePermiso(usuario, "transporte.gestionar");
+  const fila = await consultarUna<{ id: string }>(
+    `UPDATE transporte_carga_combustible
+        SET anulada_en = now(), anulada_por = $2, motivo_anulacion = $3
+      WHERE id = $1 AND anulada_en IS NULL AND ($4::boolean OR chofer_id = $2)
+      RETURNING id`,
+    [id, usuario.id, texto, gestiona],
+  );
+
+  if (!fila) return { ok: false };
+
+  await registrar({
+    usuarioId: usuario.id,
+    accion: "transporte.combustible_anulado",
+    entidad: "transporte_carga_combustible",
+    entidadId: id,
+    datos: { motivo: texto },
+  });
+  revalidatePath("/[locale]/portal/chofer/combustible", "page");
+  revalidatePath("/[locale]/operaciones/transporte", "page");
+
+  return { ok: true };
+}

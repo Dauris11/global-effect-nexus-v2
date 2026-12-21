@@ -26,7 +26,7 @@ import {
   MAXIMO_COTIZACION_BYTES,
   MAXIMO_TEXTO,
   PERIODOS_PASAJE,
-  SOLICITUDES_DINAMICAS,
+  DINAMICAS_ESTUDIANTE,
   type DiaSemanaPasaje,
   type PeriodoPasaje,
   type TipoSolicitudDinamica,
@@ -38,6 +38,8 @@ import type {
   TipoMaterial,
 } from "@/server/parametros/catalogos-consultas";
 import { guardarSolicitudDinamica } from "@/server/solicitudes/acciones";
+
+import { FormularioCompra } from "./formulario-compra";
 import type { FilaSolicitud } from "@/server/solicitudes/consultas";
 
 export type CatalogosSolicitud = {
@@ -64,8 +66,14 @@ export function FormularioSolicitudDinamica({
   tipoInicial,
   hrefLista,
   alGuardar,
+  tipos = DINAMICAS_ESTUDIANTE,
+  incluirCompra = false,
 }: {
   catalogos: CatalogosSolicitud;
+  /** Los tipos que ofrece el selector: los del estudiante o los del personal (`dinamicasDelRol`). */
+  tipos?: readonly TipoSolicitudDinamica[];
+  /** El personal también pide compras con cotización desde el mismo selector (su propio formulario). */
+  incluirCompra?: boolean;
   /** Cuando viene definida, el formulario edita esa solicitud abierta. */
   solicitud?: FilaSolicitud;
   tipoInicial?: TipoSolicitudDinamica;
@@ -82,9 +90,12 @@ export function FormularioSolicitudDinamica({
   const tipoDefault: TipoSolicitudDinamica =
     solicitud && esSolicitudDinamica(solicitud.tipo)
       ? solicitud.tipo
-      : tipoInicial ?? "MATERIALES";
+      : tipoInicial ?? tipos[0] ?? "MATERIALES";
 
-  const [tipo, setTipo] = useState<TipoSolicitudDinamica>(tipoDefault);
+  const [tipo, setTipo] = useState<TipoSolicitudDinamica | "compra">(tipoDefault);
+  // Al editar una vieja cuyo tipo ya no se ofrece, se muestra igual para no perderlo.
+  const opciones: readonly TipoSolicitudDinamica[] = tipos.includes(tipoDefault) ? tipos : [tipoDefault, ...tipos];
+  const [fechaRequerida, setFechaRequerida] = useState(solicitud?.fecha_requerida ?? "");
   const [tipoMaterialId, setTipoMaterialId] = useState(solicitud?.tipo_material_id ?? "");
   const [proveedorId, setProveedorId] = useState(solicitud?.proveedor_id ?? "");
   const [monto, setMonto] = useState(
@@ -180,6 +191,10 @@ export function FormularioSolicitudDinamica({
       if (periodoPasaje === "personalizado" && diasPasaje.length === 0) {
         return t("form.error.dias_requeridos");
       }
+    } else if (tipo === "EVENTO" || tipo === "ACTIVIDAD") {
+      if (propositoOtro.trim().length < 2) return t("form.error.proposito_requerido");
+      if (!fechaRequerida) return t("form.error.fecha_evento_invalida");
+      if (monto.trim() && !(Number(monto) > 0)) return t("form.error.monto_invalido");
     } else if (tipo === "OTRO") {
       if (propositoOtro.trim().length < 2) return t("form.error.proposito_requerido");
       const m = Number(monto);
@@ -241,6 +256,7 @@ export function FormularioSolicitudDinamica({
         setPeriodoPasaje("hoy");
         setDiasPasaje([]);
         setPropositoOtro("");
+        setFechaRequerida("");
         setProveedorNombre("");
         setProveedorRnc("");
         setDetalle("");
@@ -255,11 +271,8 @@ export function FormularioSolicitudDinamica({
 
   const controlAlineado = "h-9 px-3 py-0 text-sm";
 
-  return (
-    <form onSubmit={onSubmit} className="space-y-4 text-sm">
-      {solicitud?.id && <input type="hidden" name="id" value={solicitud.id} />}
-
-      {/* Selector principal de Tipo de Solicitud */}
+  /* Selector principal de Tipo de Solicitud */
+  const selector = (
       <div className="space-y-1.5">
         <Label htmlFor="sol-tipo" className="text-xs font-medium text-tinta-2">
           {td("tipoSolicitud")}
@@ -271,20 +284,37 @@ export function FormularioSolicitudDinamica({
           required
           value={tipo}
           onChange={(e) => {
-            setTipo(e.target.value as TipoSolicitudDinamica);
+            setTipo(e.target.value as TipoSolicitudDinamica | "compra");
             setError(null);
             // Cambiar de tipo desmonta el campo de cotización (y su subida): no puede dejar el envío bloqueado.
             setSubiendo(false);
           }}
           className={SELECT}
         >
-          {SOLICITUDES_DINAMICAS.map((opcion) => (
+          {opciones.map((opcion) => (
             <option key={opcion} value={opcion}>
               {t(`type.${opcion}` as never)}
             </option>
           ))}
+          {incluirCompra && !esEdicion && <option value="compra">{td("compra")}</option>}
         </select>
       </div>
+  );
+
+  // La compra tiene su propio formulario (con su acción): se muestra debajo del selector, fuera de este form.
+  if (tipo === "compra") {
+    return (
+      <div className="space-y-4 text-sm">
+        {selector}
+        <FormularioCompra />
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4 text-sm">
+      {solicitud?.id && <input type="hidden" name="id" value={solicitud.id} />}
+      {selector}
 
       {/* TIPO 1: MATERIALES */}
       {tipo === "MATERIALES" && (
@@ -524,6 +554,60 @@ export function FormularioSolicitudDinamica({
               </div>
             </fieldset>
           )}
+        </div>
+      )}
+
+      {/* EVENTO y ACTIVIDAD: solo aprobación (nombre, fecha y presupuesto orientativo) */}
+      {(tipo === "EVENTO" || tipo === "ACTIVIDAD") && (
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="sol-nombre-evento" className="text-xs font-medium text-tinta-2">
+              {td(tipo === "EVENTO" ? "nombreEvento" : "nombreActividad")}
+              <span aria-hidden className="ml-0.5 text-status-danger-fg">*</span>
+            </Label>
+            <Input
+              id="sol-nombre-evento"
+              name="proposito_otro"
+              required
+              minLength={2}
+              maxLength={300}
+              placeholder={t(`titlePlaceholder.${tipo}` as never)}
+              value={propositoOtro}
+              onChange={(e) => setPropositoOtro(e.target.value)}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="sol-fecha-evento" className="text-xs font-medium text-tinta-2">
+                {t(`dateLabel.${tipo}` as never)}
+                <span aria-hidden className="ml-0.5 text-status-danger-fg">*</span>
+              </Label>
+              <Input
+                id="sol-fecha-evento"
+                name="fecha_requerida"
+                type="date"
+                required
+                value={fechaRequerida}
+                onChange={(e) => setFechaRequerida(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="sol-presupuesto" className="text-xs font-medium text-tinta-2">
+                {td("presupuesto")}
+              </Label>
+              <Input
+                id="sol-presupuesto"
+                name="monto"
+                type="number"
+                inputMode="decimal"
+                step="0.01"
+                min="0.01"
+                value={monto}
+                onChange={(e) => setMonto(e.target.value)}
+                className="font-mono tabular-nums"
+              />
+            </div>
+          </div>
         </div>
       )}
 

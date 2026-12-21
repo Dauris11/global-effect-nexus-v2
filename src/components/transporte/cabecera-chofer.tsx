@@ -15,6 +15,7 @@ import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -39,10 +40,14 @@ export function CabeceraChofer({
   cargando,
   alCambiarHorario,
   alCambiarParadaManual,
+  odometro,
+  alCambiarOdometro,
   alIniciarViaje,
   alFinalizarViaje,
   alAbrirIncidencia,
 }: {
+  odometro: string;
+  alCambiarOdometro: (valor: string) => void;
   viajeActivo: TransporteViaje | null;
   horarioSeleccionadoId: string;
   horariosDisponibles: TransporteHorario[];
@@ -149,6 +154,21 @@ export function CabeceraChofer({
       </div>
 
       <div className="mt-6 space-y-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="chofer-odometro" className="text-xs font-medium text-tinta-2">
+            {t(viajeActivo ? "combustible.odometroLlegada" : "combustible.odometroSalida")}
+          </Label>
+          <Input
+            id="chofer-odometro"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={1}
+            value={odometro}
+            onChange={(e) => alCambiarOdometro(e.target.value)}
+            className="font-mono tabular-nums"
+          />
+        </div>
         {!viajeActivo ? (
           // En el teléfono «Iniciar viaje» queda fijo sobre la barra de pestañas (h-16),
           // a 56 px de alto: es lo primero que se toca al subir a la guagua.

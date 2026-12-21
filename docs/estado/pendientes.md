@@ -11,6 +11,12 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 (historial) o en su plan. Los temas grandes tienen plan propio en
 [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md).
 
+**Cerrado el 21 dic 2026**
+
+- [x] Solicitudes por quién pide (0210): el estudiante solo pide Transporte (pasaje) y Materiales; el personal pide Evento, Actividad (nombre, fecha y presupuesto opcional; solo aprobación, no pasan a cuentas por pagar), Materiales de oficina, Otro y Compra con cotización desde el mismo selector. El servidor rechaza el tipo que no le toca al rol (`tipo_no_permitido`); una vieja conserva su tipo al editarla.
+- [x] Combustible y odómetro del chofer (0211), solo registro; ver abajo.
+- [ ] Probar en el navegador: crear un evento como personal, ver que el estudiante no lo ofrece, registrar una carga con foto desde el teléfono del chofer.
+
 **Cerrado el 15 dic 2026**
 
 - [x] Botones con verbo primero (skill `vectorlab-ux-skills:verbs`): 61 etiquetas de acción en es y en. «Nuevo/Nueva X» pasa a «Crear X» (proyecto, tarea, solicitud, expediente…), «Agregar X» (proveedor, materia, universidad…) o «Registrar X» (recibo, asiento, factura, movimiento, promesa); las confirmaciones pierden el «Sí,» delante («Eliminar definitivamente», «Cerrar el período»); «Continuar» del examen es «Continuar examen»; el «Listo» del selector de fecha es «Cerrar»; tres etiquetas salen de Title Case. Los títulos de panel («Nuevo expediente») se quedan. `docs/ux-rules.md` regla 5 ya no pone «Nuevo expediente» de ejemplo.
@@ -237,7 +243,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [ ] **Sanciones y reunión mensual completa:** reglas de sanción (7b, sin código) y asistencia con
       PDF. Plan: [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md) (b) y
       [`plan-expediente-academico.md`](plan-expediente-academico.md).
-- [ ] **Chofer: combustible y odómetro**, sin construir (ya tiene rendición en `/portal/chofer/gastos`).
+- [x] **Chofer: combustible y odómetro** (21 dic 2026, 0211): `/portal/chofer/combustible` registra cada carga (galones, monto, odómetro, foto del recibo) y muestra km por galón por mes; odómetro opcional al iniciar y al terminar el viaje. Solo registro, sin pago ni rendición (decisión del usuario). Sin probar en navegador.
       Falta decidir cómo se paga el combustible. Plan (c).
 - [ ] **Segregación de funciones contables y «Ver como usuario»:** política sin decidir. Plan (d).
 - [ ] **Módulos contables fuera del menú:** decidir con Contabilidad qué pasa con los 11 que siguen

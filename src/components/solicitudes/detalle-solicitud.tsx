@@ -31,8 +31,7 @@ import {
   FORMATOS_COTIZACION,
   MAXIMO_COTIZACION_BYTES,
   MAXIMO_TEXTO,
-  visualDeSolicitud,
-} from "@/lib/solicitudes";
+  visualDeSolicitud, DINAMICAS_ESTUDIANTE, DINAMICAS_PERSONAL } from "@/lib/solicitudes";
 import { cn } from "@/lib/utils";
 import {
   avanzarSolicitud,
@@ -184,6 +183,23 @@ export function DetalleSolicitud({
                       </dd>
                     </div>
                   )}
+              </>
+            )}
+
+            {(solicitud.tipo === "EVENTO" || solicitud.tipo === "ACTIVIDAD") && (
+              <>
+                <div className="sm:col-span-2">
+                  <dt className="text-xs text-tinta-3">
+                    {td(solicitud.tipo === "EVENTO" ? "nombreEvento" : "nombreActividad")}
+                  </dt>
+                  <dd className="font-medium text-tinta">{solicitud.proposito_otro}</dd>
+                </div>
+                {solicitud.fecha_requerida && (
+                  <div>
+                    <dt className="text-xs text-tinta-3">{t(`dateLabel.${solicitud.tipo}` as never)}</dt>
+                    <dd className="font-medium text-tinta">{solicitud.fecha_requerida}</dd>
+                  </div>
+                )}
               </>
             )}
 
@@ -384,6 +400,8 @@ export function DetalleSolicitud({
               <FormularioSolicitudDinamica
                 catalogos={catalogos}
                 solicitud={solicitud}
+                // Quien la editó es quien la pidió: con estudiante, los tipos del estudiante; si no, los del personal.
+                tipos={solicitud.estudiante_id ? DINAMICAS_ESTUDIANTE : DINAMICAS_PERSONAL}
                 alGuardar={() => setEditando(false)}
               />
             </div>

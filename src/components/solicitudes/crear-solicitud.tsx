@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  DINAMICAS_PERSONAL,
   esSolicitudDinamica,
   type TipoSolicitud,
 } from "@/lib/solicitudes";
@@ -22,7 +23,7 @@ import {
 
 /**
  * Botón que abre el alta de solicitudes en un panel lateral.
- * Por defecto muestra el formulario dinámico de Etapa 1 (`MATERIALES`, `PASAJE`, `OTRO`);
+ * Por defecto muestra el formulario dinámico del personal (evento, actividad, materiales, otro y compra);
  * si el usuario tiene aprobaciones internas legadas (`alta_expediente`, `beca`, `gasto`),
  * las conserva en una segunda pestaña (y respeta los atajos `?tipo=`).
  */
@@ -87,6 +88,8 @@ export function CrearSolicitud({
                         tipoInicial && esSolicitudDinamica(tipoInicial) ? tipoInicial : undefined
                       }
                       hrefLista="/solicitudes"
+                      tipos={DINAMICAS_PERSONAL}
+                      incluirCompra
                       alGuardar={() => setAbierto(false)}
                     />
                   </TabsContent>
@@ -111,6 +114,8 @@ export function CrearSolicitud({
                     tipoInicial && esSolicitudDinamica(tipoInicial) ? tipoInicial : undefined
                   }
                   hrefLista="/solicitudes"
+                  tipos={DINAMICAS_PERSONAL}
+                  incluirCompra
                   alGuardar={() => setAbierto(false)}
                 />
               )

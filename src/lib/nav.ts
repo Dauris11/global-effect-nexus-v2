@@ -43,8 +43,7 @@ import {
   ScrollText,
   Users,
   Utensils,
-  Wallet,
-} from "@/components/ui/icon";
+  Wallet, Fuel } from "@/components/ui/icon";
 
 import {
   GRUPOS_CONTABLES,
@@ -991,6 +990,13 @@ const MENU_CHOFER: AreaNav[] = [
             href: "/solicitudes",
             icono: Inbox,
             universal: true,
+          },
+          // Anota cada carga de combustible con su odómetro (0211): solo registro, el pago va por rendición.
+          {
+            etiqueta: "fuel",
+            href: "/portal/chofer/combustible",
+            icono: Fuel,
+            permiso: "transporte.operar",
           },
           // Rinde el gasoil, el pinchazo o el peaje: es quien más gasta efectivo en la
           // calle y no tenía por dónde entregar la factura.

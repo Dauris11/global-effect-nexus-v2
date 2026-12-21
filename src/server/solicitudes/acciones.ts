@@ -21,6 +21,7 @@ import {
   esDiaSemanaPasaje,
   esPeriodoPasaje,
   esRncOCedulaFormatoValido,
+  dinamicasDelRol,
   esSolicitudDinamica,
   estadoTrasAccion,
   HORAS_CITA,
@@ -33,6 +34,7 @@ import {
   type TipoSolicitud,
   tiposQuePuedeCrear,
 } from "@/lib/solicitudes";
+import { claveDia } from "@/lib/fechas";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { solicitudParaFlujo } from "@/server/solicitudes/consultas";
 
@@ -73,6 +75,8 @@ export type EstadoFormularioSolicitud = {
     | "periodo_requerido"
     | "dias_requeridos"
     | "proposito_requerido"
+    | "fecha_evento_invalida"
+    | "tipo_no_permitido"
     | "rnc_requerido"
     | "rnc_invalido"
     | "error";
@@ -415,6 +419,10 @@ export async function guardarSolicitudDinamica(
 
   const tipo = String(datos.get("tipo") ?? "").trim();
   if (!esSolicitudDinamica(tipo)) return { estado: "invalido" };
+  // Cada quien pide lo suyo (estudiante: transporte y materiales; personal: eventos, actividades…). Al editar
+  // se conserva el tipo que ya tenía aunque hoy no se ofrezca, para no dejar huérfanas las viejas.
+  const tipoPermitido = (dinamicasDelRol(usuario.rol) as readonly string[]).includes(tipo);
+  if (!tipoPermitido && !id) return { estado: "tipo_no_permitido" };
 
   const detalle = String(datos.get("detalle") ?? "").trim().slice(0, MAXIMO_TEXTO) || null;
 
@@ -430,6 +438,7 @@ export async function guardarSolicitudDinamica(
   let proveedorNombre: string | null = null;
   let proveedorRnc: string | null = null;
   let monto: number | null = null;
+  let fechaRequerida: string | null = null;
 
   const parsearMontoPositivo = (valor: string): number | null => {
     const limpio = valor.trim();
@@ -480,6 +489,20 @@ export async function guardarSolicitudDinamica(
       const ordenados = DIAS_SEMANA_PASAJE.filter((d) => seleccionados.has(d));
       if (ordenados.length === 0) return { estado: "dias_requeridos" };
       diasPasaje = ordenados;
+    }
+  } else if (tipo === "EVENTO" || tipo === "ACTIVIDAD") {
+    propositoOtro = String(datos.get("proposito_otro") ?? "").trim().slice(0, 300);
+    if (propositoOtro.length < 2) return { estado: "proposito_requerido" };
+
+    const fecha = String(datos.get("fecha_requerida") ?? "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha < claveDia()) return { estado: "fecha_evento_invalida" };
+    fechaRequerida = fecha;
+
+    // El presupuesto es orientativo y opcional: evento y actividad son solo aprobación.
+    const montoTexto = String(datos.get("monto") ?? "").trim();
+    if (montoTexto) {
+      monto = parsearMontoPositivo(montoTexto);
+      if (monto === null) return { estado: "monto_invalido" };
     }
   } else if (tipo === "OTRO") {
     propositoOtro = String(datos.get("proposito_otro") ?? "").trim().slice(0, 300);
@@ -554,6 +577,7 @@ export async function guardarSolicitudDinamica(
         estado: string;
         tipo_material_id: string | null;
         lugar_pasaje_id: string | null;
+        tipo: string;
         ruta_anterior: string | null;
       } | null = null;
 
@@ -563,9 +587,10 @@ export async function guardarSolicitudDinamica(
           estado: string;
           tipo_material_id: string | null;
           lugar_pasaje_id: string | null;
+          tipo: string;
           ruta_anterior: string | null;
         }>(
-          `SELECT s.solicitante_id, s.estado, s.tipo_material_id, s.lugar_pasaje_id,
+          `SELECT s.solicitante_id, s.estado, s.tipo_material_id, s.lugar_pasaje_id, s.tipo,
                   ad.ruta AS ruta_anterior
              FROM solicitud s
              LEFT JOIN solicitud_adjunto ad ON ad.solicitud_id = s.id
@@ -575,6 +600,7 @@ export async function guardarSolicitudDinamica(
         );
         existente = resEx.rows[0] ?? null;
         if (!existente) return "invalido" as const;
+        if (!tipoPermitido && existente.tipo !== tipo) return "tipo_no_permitido" as const;
         if (
           existente.solicitante_id !== usuario.id ||
           (existente.estado !== "solicitado" && existente.estado !== "enviada" && existente.estado !== "en_revision")
@@ -623,6 +649,8 @@ export async function guardarSolicitudDinamica(
         }
       } else if (tipo === "OTRO") {
         titulo = (propositoOtro ?? "Otro").slice(0, MAXIMO_TITULO);
+      } else if (tipo === "EVENTO" || tipo === "ACTIVIDAD") {
+        titulo = `${tipo === "EVENTO" ? "Evento" : "Actividad"} · ${propositoOtro ?? ""}`.slice(0, MAXIMO_TITULO);
       }
 
       if (id) {
@@ -642,7 +670,8 @@ export async function guardarSolicitudDinamica(
                   dias_pasaje = $12::jsonb,
                   proposito_otro = $13,
                   proveedor_nombre = $14,
-                  proveedor_rnc = $15
+                  proveedor_rnc = $15,
+                  fecha_requerida = $16::date
             WHERE id = $1`,
           [
             id,
@@ -660,6 +689,7 @@ export async function guardarSolicitudDinamica(
             propositoOtro,
             proveedorNombre,
             proveedorRnc,
+            fechaRequerida,
           ],
         );
 
@@ -687,8 +717,8 @@ export async function guardarSolicitudDinamica(
              (tipo, estado, titulo, detalle, solicitante_id, estudiante_id, monto, moneda,
               requiere_direccion, tipo_material_id, proveedor_id, lugar_pasaje_id,
               lugar_pasaje_otro, motivo_pasaje, periodo_pasaje, dias_pasaje,
-              proposito_otro, proveedor_nombre, proveedor_rnc)
-           VALUES ($1, 'solicitado', $2, $3, $4, $5, $6, 'DOP', FALSE, $7, $8, $9, $10, $11, $12, $13::jsonb, $14, $15, $16)
+              proposito_otro, proveedor_nombre, proveedor_rnc, fecha_requerida)
+           VALUES ($1, 'solicitado', $2, $3, $4, $5, $6, 'DOP', FALSE, $7, $8, $9, $10, $11, $12, $13::jsonb, $14, $15, $16, $17::date)
            RETURNING id, folio::int AS folio`,
           [
             tipo,
@@ -707,6 +737,7 @@ export async function guardarSolicitudDinamica(
             propositoOtro,
             proveedorNombre,
             proveedorRnc,
+            fechaRequerida,
           ],
         );
         const creada = resIns.rows[0];

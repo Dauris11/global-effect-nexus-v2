@@ -16,7 +16,7 @@ import {
   Send,
   ShoppingCart,
   UserPlus,
-  type LucideIcon,
+  type LucideIcon, PartyPopper, CalendarDays,
 } from "@/components/ui/icon";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
@@ -47,6 +47,8 @@ const ICONO: Record<TipoSolicitud, LucideIcon> = {
   MATERIALES: Package,
   PASAJE: Bus,
   OTRO: CircleHelp,
+  EVENTO: PartyPopper,
+  ACTIVIDAD: CalendarDays,
   constancia: FileText,
   carta: Mail,
   cita_administracion: CalendarClock,
