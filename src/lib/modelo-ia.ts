@@ -1,4 +1,5 @@
 import { ErrorModelo, type ParametrosModelo, type RespuestaModelo } from "@/lib/gemini";
+import { flujoAnthropic, hayClaveAnthropic, llamarAnthropic, modeloAnthropic } from "@/lib/anthropic-cliente";
 import { flujoGemini, hayClaveGemini, llamarGemini, modeloGemini } from "@/lib/gemini-cliente";
 import { clienteGroq } from "@/lib/groq-cliente";
 import { clienteOpenAI } from "@/lib/openai-cliente";
@@ -13,14 +14,27 @@ import { conRespaldo, flujoConRespaldo } from "@/lib/respaldo";
  * (límite, sin saldo, caída, una llamada a herramienta mal formada), prueba con
  * OpenAI. Los que no tengan clave se saltan. Sin la variable, se usa el primero
  * con clave (OpenAI, Groq, Gemini).
+ *
+ * Anthropic (Claude) es el proveedor de producción, pero de pago: entra SOLO si
+ * `IA_PROVEEDOR` lo nombra (p. ej. `anthropic,groq`). Así, en desarrollo, una
+ * `ANTHROPIC_API_KEY` suelta en el `.env.local` no gasta saldo sin querer.
  */
 
-export type Proveedor = "openai" | "groq" | "gemini";
+export type Proveedor = "openai" | "groq" | "gemini" | "anthropic";
 
-const VALIDOS: readonly Proveedor[] = ["groq", "gemini", "openai"];
+const VALIDOS: readonly Proveedor[] = ["groq", "gemini", "openai", "anthropic"];
+
+/** Sin `IA_PROVEEDOR`, y como relevo para leer archivos: nunca el de pago. */
+const POR_DEFECTO: readonly Proveedor[] = ["openai", "groq", "gemini"];
 
 const hayClave = (p: Proveedor) =>
-  p === "openai" ? clienteOpenAI.hayClave() : p === "groq" ? clienteGroq.hayClave() : hayClaveGemini();
+  p === "openai"
+    ? clienteOpenAI.hayClave()
+    : p === "groq"
+      ? clienteGroq.hayClave()
+      : p === "anthropic"
+        ? hayClaveAnthropic()
+        : hayClaveGemini();
 
 /** Proveedores a probar, en orden, solo los que tienen clave. */
 export function cadenaIA(): Proveedor[] {
@@ -29,7 +43,7 @@ export function cadenaIA(): Proveedor[] {
     .map((p) => p.trim().toLowerCase())
     .filter((p): p is Proveedor => (VALIDOS as readonly string[]).includes(p));
 
-  const lista = pedidos.length > 0 ? [...new Set(pedidos)] : (["openai", "groq", "gemini"] as Proveedor[]);
+  const lista = pedidos.length > 0 ? [...new Set(pedidos)] : [...POR_DEFECTO];
 
   return lista.filter(hayClave);
 }
@@ -46,7 +60,9 @@ function modeloDe(p: Proveedor, solicitado?: string | null, opciones: { vision?:
     ? clienteOpenAI.modelo(solicitado, opciones)
     : p === "groq"
       ? clienteGroq.modelo(solicitado, opciones)
-      : modeloGemini(solicitado);
+      : p === "anthropic"
+        ? modeloAnthropic(solicitado)
+        : modeloGemini(solicitado);
 }
 
 /** Modelo del primer proveedor de la cadena. `vision`: el que lee imágenes (solo Groq lo separa). */
@@ -85,7 +101,7 @@ function candidatos(p: ParametrosModelo): Proveedor[] {
   // proveedor de la cadena que ve documentos se quedó sin saldo: se añaden al final
   // los demás con clave que sí lo leen. Pasó con OpenAI sin créditos y Groq (que no
   // lee PDF) delante, y Gemini con clave sin usarse.
-  const extra = VALIDOS.filter((pr) => !base.includes(pr) && hayClave(pr) && admite(pr, p.requiere));
+  const extra = POR_DEFECTO.filter((pr) => !base.includes(pr) && hayClave(pr) && admite(pr, p.requiere));
 
   return [...base, ...extra];
 }
@@ -101,7 +117,13 @@ export function llamarModelo(p: ParametrosModelo): Promise<RespuestaModelo> {
     async (pr) => {
       const q = paraProveedor(p, pr);
       const r =
-        pr === "openai" ? await clienteOpenAI.llamar(q) : pr === "groq" ? await clienteGroq.llamar(q) : await llamarGemini(q);
+        pr === "openai"
+          ? await clienteOpenAI.llamar(q)
+          : pr === "groq"
+            ? await clienteGroq.llamar(q)
+            : pr === "anthropic"
+              ? await llamarAnthropic(q)
+              : await llamarGemini(q);
 
       return { ...r, modelo: q.model };
     },
@@ -114,7 +136,14 @@ export function flujoModelo(p: ParametrosModelo) {
     candidatos(p),
     (pr) => {
       const q = paraProveedor(p, pr);
-      const f = pr === "openai" ? clienteOpenAI.flujo(q) : pr === "groq" ? clienteGroq.flujo(q) : flujoGemini(q);
+      const f =
+        pr === "openai"
+          ? clienteOpenAI.flujo(q)
+          : pr === "groq"
+            ? clienteGroq.flujo(q)
+            : pr === "anthropic"
+              ? flujoAnthropic(q)
+              : flujoGemini(q);
 
       return { alTexto: f.alTexto, final: () => f.final().then((r) => ({ ...r, modelo: q.model })) };
     },

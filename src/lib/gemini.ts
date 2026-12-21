@@ -23,13 +23,19 @@
 
 export type ParteGemini = Record<string, unknown>;
 
-export type BloqueTexto = { type: "text"; text: string; parte?: ParteGemini };
+/**
+ * `crudo`: los bloques tal como los devolvió Anthropic (pensamiento incluido). Su API
+ * exige reenviar el turno del asistente SIN cambios en la vuelta de una herramienta;
+ * los demás proveedores lo ignoran.
+ */
+export type BloqueTexto = { type: "text"; text: string; parte?: ParteGemini; crudo?: unknown[] };
 export type BloqueLlamada = {
   type: "tool_use";
   id: string;
   name: string;
   input: Record<string, unknown>;
   parte?: ParteGemini;
+  crudo?: unknown[];
 };
 export type BloqueResultado = {
   type: "tool_result";

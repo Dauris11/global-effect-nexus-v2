@@ -17,6 +17,7 @@ actual · **Respaldo** = qué hace el portal si falta.
 | Groq | Modelo de Elly (primero en `IA_PROVEEDOR`) | Plan gratuito con límites (verificar) | Sí | Pasa al siguiente proveedor |
 | Google Gemini | Modelo de Elly y lectura de PDF/imágenes | Gratis con uso de datos por Google; de pago sin ese uso (verificar) | Sí | Pasa al siguiente proveedor |
 | OpenAI | Modelo de Elly | **Pago** (sin saldo hoy) | Sí | Pasa al siguiente proveedor |
+| Anthropic (Claude) | Modelo de Elly en producción (solo si `IA_PROVEEDOR` lo nombra) | **Pago por token** | Falta una clave válida | Pasa al siguiente proveedor |
 | **ElevenLabs (voz de Elly)** | Leer en voz alta las respuestas de Elly (Multilingual v2) | **Pago por carácter** (plan mensual) | Pendiente de clave | Voz del navegador |
 | Resend | Correos salientes y cartas entrantes | Verificar plan | Sí | Correos en cola, sin error |
 | Web Push (VAPID) | Avisos en el teléfono y el navegador | Gratis | Sí | Sin avisos push |
@@ -49,7 +50,7 @@ no tenga clave se salta y si uno falla entra el siguiente. Sin ninguna clave, El
 sus respuestas de respaldo, sin modelo. Se mide en tokens (`ai_uso`) con su propio presupuesto
 (`asistente.presupuesto_mensual_usd`, Reportes › Uso de IA).
 
-**A los tres proveedores les llegan datos personales:** notas y materias, cédulas para OCR,
+**A todos los proveedores les llegan datos personales:** notas y materias, cédulas para OCR,
 facturas, récord del liceo, cartas de becados y expedientes completos en papel (`src/lib/ia.ts` lo advierte).
 
 - **Groq** (`src/lib/groq-cliente.ts`): plan gratuito. No lee PDF; sin `GROQ_MODEL_VISION` no lee imágenes.
@@ -58,8 +59,12 @@ facturas, récord del liceo, cartas de becados y expedientes completos en papel 
   activar la facturación. Hoy es el respaldo que lee PDF.
 - **OpenAI** (`src/lib/openai-cliente.ts`): de pago y **sin saldo** (`credit_balance_exhausted`).
   Recargar o quitarlo de `IA_PROVEEDOR` (en `por-entregar.md`).
-- **Anthropic:** `ANTHROPIC_API_KEY`/`ANTHROPIC_MODEL` siguen en `.env.local`, pero ningún código
-  las usa. Se pueden borrar.
+- **Anthropic** (`src/lib/anthropic-cliente.ts`, SDK oficial, 21 dic 2026): el proveedor de producción.
+  Entra SOLO si `IA_PROVEEDOR` lo nombra, para que una clave en `.env.local` no gaste saldo en desarrollo.
+  Modelo `claude-opus-5-5` salvo `ANTHROPIC_MODEL`; lee PDF e imágenes; reenvía intacto el turno del
+  asistente (pensamiento incluido) en las vueltas de herramientas; pide `fallbacks: "default"` para que,
+  si un filtro de seguridad rechaza, responda otro modelo de Claude. Desarrollo: `groq,gemini`;
+  producción: `anthropic,groq`.
 
 ### Voz de Elly (aparte de la IA de texto)
 

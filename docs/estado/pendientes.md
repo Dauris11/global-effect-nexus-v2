@@ -145,8 +145,11 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   pesadas de la portada fuera de `public` (`/media-fuente/`, ignorada).
 - [x] `getClaims()` en vez de `getUser()` en proxy y `auth.ts` (llaves ES256 confirmadas en el JWKS, 20 dic 2026):
   una sesión revocada en Supabase vale hasta que caduca su token (≤ 1 h); desactivar una cuenta sigue siendo inmediato.
-- [ ] **IA sin clave en local:** `.env.local` no tiene `IA_PROVEEDOR` ni claves de Groq/OpenAI/Gemini; la
-  `ANTHROPIC_API_KEY` que hay no la usa el código y Anthropic la rechaza (401). Falta saber qué tiene Vercel.
+- [x] **Anthropic como proveedor de Elly** (21 dic 2026, `src/lib/anthropic-cliente.ts`): producción con
+  `IA_PROVEEDOR=anthropic,groq`; en desarrollo los gratuitos (`groq,gemini`). Claude solo entra si la lista lo nombra.
+- [ ] **IA en local:** copiar `GROQ_API_KEY` y `GEMINI_API_KEY` de Vercel al `.env.local` con `IA_PROVEEDOR=groq,gemini`.
+  La `ANTHROPIC_API_KEY` local da 401: hace falta una válida (o `ant auth login`) antes de pasar producción a Claude.
+- [ ] **Vercel:** `IA_PROVEEDOR` está en `groq,openai` con OpenAI sin saldo; mientras tanto, `groq,gemini`.
 - [ ] Velocidad, lo que queda (por impacto): `AiOrb` arrastra `motion` (50 KB gz) a todas las páginas desde la barra inferior; dos escrituras por GET (`push_despacho`,
   `dispositivo_confiable`); `sitemap.ts` (`execFileSync`) infla las funciones;
   `contab` (135 KB) sigue en el juego base del portal (sacarlo pide tocar las pantallas de Contabilidad).
