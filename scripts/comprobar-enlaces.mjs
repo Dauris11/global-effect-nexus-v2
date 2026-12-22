@@ -7,7 +7,7 @@
  * Uso: npm run docs:check
  */
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
-import { join, dirname, resolve } from "node:path";
+import { join, dirname, resolve, parse, sep } from "node:path";
 const raiz = process.cwd();
 const md = [];
 (function rec(d) {
@@ -22,8 +22,9 @@ const md = [];
 // archivo se llame `progreso.md`. Se compara cada tramo contra el listado real.
 function existeExacto(ruta) {
   if (!existsSync(ruta)) return false;
-  const tramos = ruta.split("/").filter(Boolean);
-  let actual = "/";
+  const { root } = parse(ruta);
+  const tramos = ruta.slice(root.length).split(sep).filter(Boolean);
+  let actual = root;
   for (const t of tramos) {
     if (!readdirSync(actual).includes(t)) return false;
     actual = join(actual, t);
@@ -40,7 +41,7 @@ for (const f of md) {
     if (!destino) continue;
     if (!existeExacto(resolve(dirname(f), destino))) {
       rotos++;
-      console.log(`${f.replace(raiz + "/", "")}: ${m[1]}`);
+      console.log(`${f.replace(raiz + sep, "").replaceAll("\\", "/")}: ${m[1]}`);
     }
   }
 }

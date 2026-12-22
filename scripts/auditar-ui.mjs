@@ -87,7 +87,8 @@ for (const archivo of archivos) {
       degradados++;
       console.log(`degradado ${archivo}:${i + 1}  ${linea.trim().slice(0, 100)}`);
     }
-    if (!archivo.endsWith(".tsx") || EXCEPCIONES_HEX.includes(archivo)) return;
+    const archivoNorm = archivo.replaceAll("\\", "/");
+    if (!archivo.endsWith(".tsx") || EXCEPCIONES_HEX.includes(archivoNorm)) return;
     // Un comentario que cita un color no pinta nada.
     if (/^\s*(\*|\/\/|\/\*)/.test(linea)) return;
     for (const [valor] of linea.matchAll(HEX)) {

@@ -114,7 +114,7 @@ function archivos(dir: string, filtro: (ruta: string) => boolean, salida: string
   return salida;
 }
 
-const rel = (ruta: string) => relative(SRC, ruta);
+const rel = (ruta: string) => relative(SRC, ruta).replaceAll("\\", "/");
 
 function fuente(ruta: string) {
   return ts.createSourceFile(ruta, readFileSync(ruta, "utf8"), ts.ScriptTarget.Latest, true, ruta.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
