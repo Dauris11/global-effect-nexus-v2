@@ -172,7 +172,7 @@ export function FormularioEdicionExpediente({
       <input type="hidden" name="id" value={expediente.id} />
 
       {!puedeEditar && (
-        <div className="flex items-center gap-2 rounded-xl border border-linea bg-surface-2 p-3 text-xs font-medium text-tinta">
+        <div className="flex items-center gap-2 rounded-control border border-linea bg-surface-2 p-3 text-xs font-medium text-tinta">
           <Eye className="size-4 shrink-0" />
           {textos.notOwner}
         </div>
@@ -180,8 +180,8 @@ export function FormularioEdicionExpediente({
 
       {/* Foto: mismo bucket `avatares` que el perfil propio (formulario-perfil.tsx). La vista previa
           de la foto nueva la pinta `CampoArchivo`; el recuadro enseña la que hay guardada. */}
-      <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-linea/80 bg-muted/80 p-4 transition-colors dark:border-linea dark:bg-surface-2">
-        <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-marca-50 text-2xl font-semibold text-marca-700 shadow-card ring-4 ring-marca-500/20">
+      <div className="flex flex-wrap items-center gap-5 rounded-card border border-linea/80 bg-muted/80 p-4 transition-colors dark:border-linea dark:bg-surface-2">
+        <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-card bg-marca-50 text-2xl font-semibold text-marca-700 shadow-card ring-4 ring-marca-500/20">
           {fotoActual ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={fotoActual} alt="" className="size-full object-cover" />
@@ -266,7 +266,7 @@ export function FormularioEdicionExpediente({
         <div
           role="alert"
           className={cn(
-            "animate-in fade-in slide-in-from-top-1 flex items-center gap-2.5 rounded-xl p-3.5 text-xs font-medium duration-200",
+            "animate-in fade-in slide-in-from-top-1 flex items-center gap-2.5 rounded-control p-3.5 text-xs font-medium duration-200",
             estado.estado === "ok"
               ? "border border-marca-500/30 bg-marca-500/15 text-marca-700"
               : "border border-linea-fuerte bg-tinta text-white",

@@ -175,7 +175,7 @@ function Maqueta({ tema, barraOscura = false }: { tema: "claro" | "oscuro"; barr
       </span>
       <span className="flex flex-1 flex-col gap-1.5 p-2">
         <span className="h-2 w-1/2 rounded-full" style={{ background: c.texto }} />
-        <span className="h-6 rounded-md" style={{ background: c.trazo }} />
+        <span className="h-6 rounded-control" style={{ background: c.trazo }} />
       </span>
     </span>
   );

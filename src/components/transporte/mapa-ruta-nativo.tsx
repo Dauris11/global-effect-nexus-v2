@@ -209,7 +209,7 @@ export function MapaRutaNativo({
                   x={p.x}
                   y={p.y - 11}
                   textAnchor={p.x < ANCHO * 0.2 ? "start" : p.x > ANCHO * 0.8 ? "end" : "middle"}
-                  className={cn("fill-tinta text-[10px]", mia && "font-semibold")}
+                  className={cn("fill-tinta text-xs", mia && "font-semibold")}
                 >
                   {mia ? t("tuParada", { parada: paradas[i].nombre }) : paradas[i].nombre}
                 </text>

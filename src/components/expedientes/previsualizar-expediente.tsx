@@ -141,7 +141,7 @@ export function PrevisualizarExpediente({
                   un cuadrado de este ancho no cabía ninguno de los tres
                   entero, así que no se leía nada. Los tres siguen completos en
                   el diálogo, a un clic. */}
-              <span className="text-muted-foreground line-clamp-1 text-[10px]">
+              <span className="text-muted-foreground line-clamp-1 text-xs">
                 {fila.programa ?? textos.optional}
               </span>
             </span>
@@ -181,7 +181,7 @@ export function PrevisualizarExpediente({
                 {badges}
 
                 {fechaIngreso && (
-                  <span className="text-muted-foreground text-[10px]">
+                  <span className="text-muted-foreground text-xs">
                     {textos.since} {fechaIngreso}
                   </span>
                 )}
@@ -267,7 +267,7 @@ function Campo({
   // sola columna, y ocupar dos en una rejilla de una no significa nada.
   return (
     <div className={cn("min-w-0 space-y-1", ancho && "sm:col-span-2")}>
-      <dt className="text-muted-foreground flex items-center gap-1.5 text-[10px] font-medium">
+      <dt className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
         {Icono && <Icono className="size-4 shrink-0" />}
         {etiqueta}
       </dt>

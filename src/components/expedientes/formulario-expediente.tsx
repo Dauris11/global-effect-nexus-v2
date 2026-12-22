@@ -275,7 +275,7 @@ export function CamposExpediente({
           {FAMILIA_FIJA.map((parentesco) => (
             <fieldset
               key={parentesco}
-              className="rounded-xl border p-3"
+              className="rounded-card border p-3"
               name={`familiar_${parentesco}`}
             >
               <legend className="px-1 text-xs font-semibold">

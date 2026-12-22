@@ -66,12 +66,12 @@ export function EtiquetaQrImprimible({
       >
         <div className="flex items-center justify-between border-b border-linea pb-2 print:border-black">
           <div>
-            <p className="text-[10px] font-bold tracking-widest text-marca-600 uppercase">
+            <p className="text-xs font-bold tracking-widest text-marca-600 uppercase">
               {t("fundacion")}
             </p>
             <p className="text-xs font-semibold text-tinta-2">{t("controlPatrimonial")}</p>
           </div>
-          <span className="inline-flex items-center rounded-md bg-marca-50 px-2 py-0.5 text-xs font-bold text-marca-700 uppercase">
+          <span className="inline-flex items-center rounded-control bg-marca-50 px-2 py-0.5 text-xs font-bold text-marca-700 uppercase">
             {categoria}
           </span>
         </div>
@@ -82,10 +82,10 @@ export function EtiquetaQrImprimible({
             <img
               src={dataUrl}
               alt={codigo}
-              className="size-44 rounded-lg border border-linea/60 object-contain p-1 print:size-48"
+              className="size-44 rounded-control border border-linea/60 object-contain p-1 print:size-48"
             />
           ) : (
-            <div className="flex size-44 items-center justify-center rounded-lg border border-dashed border-linea text-tinta-2">
+            <div className="flex size-44 items-center justify-center rounded-control border border-dashed border-linea text-tinta-2">
               <QrCode className="size-12 animate-pulse" />
             </div>
           )}
@@ -95,11 +95,11 @@ export function EtiquetaQrImprimible({
           <p className="font-mono text-xl font-extrabold tracking-wider text-tinta">{codigo}</p>
           <p className="line-clamp-2 text-xs font-medium text-tinta-2">{nombre}</p>
           {numeroSerie && (
-            <p className="text-[11px] text-tinta-3">
+            <p className="text-xs text-tinta-3">
               <span className="font-semibold">S/N:</span> {numeroSerie}
             </p>
           )}
-          <p className="text-[10px] text-tinta-3">
+          <p className="text-xs text-tinta-3">
             <span className="font-semibold">{t("ubicacionCorta")}</span> {ubicacion}
           </p>
         </div>

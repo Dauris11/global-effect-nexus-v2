@@ -309,7 +309,7 @@ export function FlujoPipelineBeca({
                 {p.completado ? (
                   <CheckCircle2 className="size-4 shrink-0 text-status-success-fg" aria-hidden />
                 ) : p.activo ? (
-                  <Badge variant="marca" className="text-[10px]">{p.num}/4</Badge>
+                  <Badge variant="marca" className="text-xs">{p.num}/4</Badge>
                 ) : (
                   <Circle className="size-3.5 shrink-0 text-tinta-3" aria-hidden />
                 )}

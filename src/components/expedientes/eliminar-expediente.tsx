@@ -103,7 +103,7 @@ export function EliminarExpediente({
                 Object.entries(estado.deps).map(([clave, cantidad]) => (
                   <li
                     key={clave}
-                    className="bg-muted flex items-center justify-between rounded-lg px-3 py-1.5"
+                    className="bg-muted flex items-center justify-between rounded-control px-3 py-1.5"
                   >
                     <span>{textos.deps[clave as DepClave]}</span>
                     <span className="font-semibold">{cantidad}</span>
@@ -129,7 +129,7 @@ export function EliminarExpediente({
             </DialogHeader>
 
             {conError && (
-              <p className="mt-2 rounded-lg bg-surface-2 p-2.5 text-xs font-medium text-tinta">
+              <p className="mt-2 rounded-control bg-surface-2 p-2.5 text-xs font-medium text-tinta">
                 {textos.error}
               </p>
             )}
