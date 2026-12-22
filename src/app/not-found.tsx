@@ -1,7 +1,6 @@
-import { getTranslations } from "next-intl/server";
-
 import { PaginaNoEncontrada } from "@/components/seo/pagina-no-encontrada";
 
+import es from "../../messages/es.json";
 import "./globals.css";
 
 /**
@@ -9,17 +8,18 @@ import "./globals.css";
  * aquí, no en el layout de idioma, así que necesita su propio `<html>`. Va en
  * español, el idioma por defecto del sitio; los 404 dentro de `/en` usan
  * `[locale]/not-found`.
+ *
+ * Lee directamente `messages/es.json` (como `opengraph-image.tsx`) para no
+ * depender del contexto de petición de `next-intl` fuera de `[locale]`.
  */
-export default async function NoEncontradaGlobal() {
-  const t = await getTranslations({ locale: "es", namespace: "seo" });
-
+export default function NoEncontradaGlobal() {
   return (
     <html lang="es">
       <body>
         <PaginaNoEncontrada
-          titulo={t("notFoundTitulo")}
-          texto={t("notFoundTexto")}
-          volver={t("notFoundVolver")}
+          titulo={es.seo.notFoundTitulo}
+          texto={es.seo.notFoundTexto}
+          volver={es.seo.notFoundVolver}
           href="/"
         />
       </body>
