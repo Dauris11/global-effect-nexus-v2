@@ -196,6 +196,7 @@ export const MODULOS: Record<string, ModuloNav> = {
       p("announcements", "/configuracion/anuncios"),
       p("ia", "/configuracion/ia"),
       p("accountingSettings", "/configuracion/contabilidad"),
+      p("services", "/configuracion/servicios"),
       // Solo para `tecnico.dev_panel`: la pestaña se filtra por el permiso que declara `nav.ts` (regla 17).
       p("devTools", "/configuracion/herramientas-tecnicas"),
     ],

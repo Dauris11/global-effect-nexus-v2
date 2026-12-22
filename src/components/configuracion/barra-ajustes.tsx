@@ -3,6 +3,7 @@
 import {
   Activity,
   Cpu,
+  CreditCard,
   KeyRound,
   Landmark,
   LayoutGrid,
@@ -29,6 +30,7 @@ const ICONO: Record<ClaveAjuste, LucideIcon> = {
   landing: Megaphone,
   ia: Cpu,
   accountingSettings: Landmark,
+  services: CreditCard,
   activity: Activity,
   audit: ScrollText,
   dev: Wrench,

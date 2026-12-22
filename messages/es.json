@@ -466,7 +466,8 @@
       "teachersToday": "Profesores hoy",
       "devTools": "Herramientas técnicas",
       "ia": "IA",
-      "monthlyService": "Servicio mensual"
+      "monthlyService": "Servicio mensual",
+      "services": "Servicios y pagos"
     },
     "newFileAction": "Crear expediente",
     "newRequestAction": "Crear solicitud",
@@ -493,7 +494,8 @@
       "closing": "Cierre"
     },
     "recruitmentBoard": "Tablero de reclutamiento",
-    "saltarAlContenido": "Saltar al contenido"
+    "saltarAlContenido": "Saltar al contenido",
+    "services": "Servicios y pagos"
   },
   "landing": {
     "navMain": "Principal",
@@ -1596,7 +1598,14 @@
     "sin_estrenar": "Sin estrenar",
     "sin_uso": "Sin uso",
     "entrevistado": "Entrevistado",
-    "no_calificado": "No calificado"
+    "no_calificado": "No calificado",
+    "conectado": "Conectado",
+    "clave_puesta": "Clave puesta",
+    "falta_clave": "Falta la clave",
+    "con_fallos": "Con fallos",
+    "fuera_de_uso": "Fuera de uso",
+    "en_su_panel": "Se revisa en su panel",
+    "sin_clave": "No necesita clave"
   },
   "listas": {
     "asientos": {
@@ -4830,7 +4839,8 @@
       "activity": "Actividad",
       "audit": "Auditoría",
       "profile": "Mi perfil",
-      "appearance": "Apariencia"
+      "appearance": "Apariencia",
+      "services": "Servicios y pagos"
     }
   },
   "roles": {
@@ -11034,7 +11044,8 @@
       "transporte_gestionar": "Gestionar el transporte",
       "transporte_operar": "Operar rutas de transporte",
       "usuarios_administrar": "Administrar usuarios",
-      "beca_beneficios": "Comida, transporte y servicio mensual del becado"
+      "beca_beneficios": "Comida, transporte y servicio mensual del becado",
+      "servicios_leer": "Ver los servicios externos y lo que cuestan"
     },
     "unlocks": "Habilita: {modules}",
     "preview": {
@@ -13223,5 +13234,125 @@
     "encenderCamara": "Encender cámara",
     "compartir": "Compartir pantalla",
     "salir": "Salir"
+  },
+  "servicios": {
+    "title": "Servicios y pagos",
+    "fixed": "Estimado fijo al mes",
+    "fixedDetail": "{lista}. Solo planes con precio fijo; no incluye el consumo de IA ni el dominio.",
+    "reviewed": "Precios revisados el {fecha}, en dólares",
+    "note": "Son los precios que publica cada proveedor. El plan contratado y la factura se ven en el panel de cada servicio.",
+    "purpose": "Para qué",
+    "cost": "Costo",
+    "missing": "Si falta",
+    "open": "Abrir panel de {nombre}",
+    "groups": {
+      "pago": "Hay que pagarlos",
+      "limite": "Gratis hasta un límite",
+      "gratis": "Gratis"
+    },
+    "items": {
+      "supabase": {
+        "name": "Supabase",
+        "purpose": "Base de datos, inicio de sesión y archivos",
+        "cost": "Desde US$25 al mes. El plan gratis se pausa tras una semana sin uso",
+        "missing": "El portal no abre"
+      },
+      "vercel": {
+        "name": "Vercel",
+        "purpose": "Mantiene el portal publicado en internet",
+        "cost": "US$20 al mes por desarrollador. El plan gratis no admite uso comercial",
+        "missing": "El portal no abre"
+      },
+      "ionos": {
+        "name": "IONOS",
+        "purpose": "Dominio globaleffect.org y su DNS",
+        "cost": "Renovación anual del dominio. Un subdominio no se paga aparte",
+        "missing": "No abre la dirección ni salen los correos"
+      },
+      "elevenlabs": {
+        "name": "ElevenLabs",
+        "purpose": "La voz de Elly",
+        "cost": "US$22 al mes (plan Creator)",
+        "missing": "Elly habla con la voz del navegador"
+      },
+      "claude": {
+        "name": "Claude (Anthropic)",
+        "purpose": "Inteligencia de Elly para producción",
+        "cost": "Por uso, con saldo",
+        "missing": "Responde el siguiente proveedor"
+      },
+      "openai": {
+        "name": "OpenAI",
+        "purpose": "Inteligencia de Elly, como respaldo",
+        "cost": "Por uso, con saldo",
+        "missing": "Responde el siguiente proveedor"
+      },
+      "resend": {
+        "name": "Resend",
+        "purpose": "Correos: avisos, invitaciones y cartas",
+        "cost": "Gratis hasta 3,000 al mes y 100 al día. Después, US$20 al mes",
+        "missing": "Los correos esperan en cola"
+      },
+      "gemini": {
+        "name": "Google Gemini",
+        "purpose": "Elly: leer PDF, fotos y documentos",
+        "cost": "Gratis con límites. De pago para que Google no use los datos enviados",
+        "missing": "Responde el siguiente proveedor"
+      },
+      "groq": {
+        "name": "Groq",
+        "purpose": "Elly: respuestas de texto rápidas",
+        "cost": "Gratis con límites. Después, por uso",
+        "missing": "Responde el siguiente proveedor"
+      },
+      "turn": {
+        "name": "Servidor TURN (Cloudflare)",
+        "purpose": "Videollamadas con datos móviles",
+        "cost": "Gratis hasta 1,000 GB al mes. Después, US$0.05 por GB",
+        "missing": "Algunas videollamadas no conectan"
+      },
+      "tasareal": {
+        "name": "TasaReal",
+        "purpose": "Tasa del dólar en Bancos",
+        "cost": "Tiene plan gratis y planes de pago",
+        "missing": "La tasa se escribe a mano"
+      },
+      "google": {
+        "name": "Google",
+        "purpose": "Botón «Continuar con Google»",
+        "cost": "Gratis",
+        "missing": "Se entra con correo y contraseña"
+      },
+      "push": {
+        "name": "Notificaciones push",
+        "purpose": "Avisos en el teléfono y el navegador",
+        "cost": "Gratis",
+        "missing": "No llegan avisos al teléfono"
+      },
+      "github": {
+        "name": "GitHub",
+        "purpose": "Guarda el código del portal",
+        "cost": "Gratis",
+        "missing": "No se pueden publicar cambios"
+      },
+      "esri": {
+        "name": "Esri",
+        "purpose": "Mapas de rutas y visitas",
+        "cost": "Gratis con el uso actual",
+        "missing": "Las rutas se ven sin mapa"
+      },
+      "jitsi": {
+        "name": "Jitsi Meet",
+        "purpose": "Salas de reunión externas",
+        "cost": "Gratis",
+        "missing": "Se usa la sala del portal u otra plataforma"
+      },
+      "rnc": {
+        "name": "Consulta de RNC",
+        "purpose": "Completa los datos de un proveedor",
+        "cost": "Gratis. No es un servicio oficial",
+        "missing": "El proveedor se llena a mano"
+      }
+    }
   }
 }

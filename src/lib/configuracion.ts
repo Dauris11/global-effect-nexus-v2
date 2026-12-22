@@ -29,6 +29,7 @@ export const AJUSTES = [
     roles: ["owner", "developer"],
   },
   { clave: "accountingSettings", href: "/configuracion/contabilidad", permiso: "contabilidad.leer" },
+  { clave: "services", href: "/configuracion/servicios", permiso: "servicios.leer" },
   { clave: "activity", href: "/configuracion/actividad", permiso: "tecnico.actividad" },
   { clave: "audit", href: "/configuracion/auditoria", permiso: "tecnico.auditoria" },
   { clave: "dev", href: "/configuracion/herramientas-tecnicas", permiso: "tecnico.dev_panel" },

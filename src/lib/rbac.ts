@@ -124,6 +124,8 @@ export const PERMISOS = [
   "reuniones.agendar",
   "reuniones.gestionar",
   "reuniones.leer",
+  // Lista de servicios externos y lo que cuestan (0215): quien paga (owner) y quien los configura (developer).
+  "servicios.leer",
   "solicitudes.direccion",
   "solicitudes.gestionar",
   // Permisos TÉCNICOS (migración 0144): exclusivos del rol `developer`. El owner manda en el negocio, no en la
@@ -180,7 +182,7 @@ export const GRUPOS_PERMISOS = {
     "reuniones",
     "transporte",
   ],
-  platform: ["ia", "landing", "tecnico", "usuarios"],
+  platform: ["ia", "landing", "servicios", "tecnico", "usuarios"],
 } as const;
 
 export type GrupoPermiso = keyof typeof GRUPOS_PERMISOS;
