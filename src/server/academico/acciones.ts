@@ -88,6 +88,11 @@ export async function guardarPeriodo(
   const fin = String(datos.get("fin") ?? "").trim();
   const tipo = String(datos.get("tipo") ?? "cuatrimestre");
   const estado = String(datos.get("estado") ?? "planificado");
+  const clasesRaw = Number(datos.get("clases_requeridas") ?? 0);
+  const clasesRequeridas = Number.isFinite(clasesRaw)
+    ? Math.max(0, Math.min(20, Math.trunc(clasesRaw)))
+    : 0;
+  const noSeDara = datos.getAll("no_se_dara").includes("true");
 
   if (!nombre) return { estado: "nombre_vacio" };
   if (!inicio || !fin) return { estado: "fechas_faltan" };
@@ -117,10 +122,10 @@ export async function guardarPeriodo(
       const editado = await consultarUna<{ id: string }>(
         `UPDATE periodo
             SET nombre = $2, fecha_inicio = $3::date, fecha_fin = $4::date,
-                tipo = $5, estado = $6
+                tipo = $5, estado = $6, clases_requeridas = $7, no_se_dara = $8
           WHERE id = $1
         RETURNING id`,
-        [id, nombre, inicio, fin, tipoOk, estadoOk],
+        [id, nombre, inicio, fin, tipoOk, estadoOk, clasesRequeridas, noSeDara],
       );
 
       if (!editado) return { estado: "no_encontrado" };
@@ -131,10 +136,10 @@ export async function guardarPeriodo(
       });
     } else {
       const creado = await consultarUna<{ id: string }>(
-        `INSERT INTO periodo (nombre, fecha_inicio, fecha_fin, tipo, estado)
-         VALUES ($1, $2::date, $3::date, $4, $5)
+        `INSERT INTO periodo (nombre, fecha_inicio, fecha_fin, tipo, estado, clases_requeridas, no_se_dara)
+         VALUES ($1, $2::date, $3::date, $4, $5, $6, $7)
          RETURNING id`,
-        [nombre, inicio, fin, tipoOk, estadoOk],
+        [nombre, inicio, fin, tipoOk, estadoOk, clasesRequeridas, noSeDara],
       );
 
       if (!creado) return { estado: "error" };

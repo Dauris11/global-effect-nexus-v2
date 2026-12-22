@@ -4,16 +4,12 @@ import { asignacionesDelEstudiante, type AsignacionDelEstudiante } from "@/serve
 import { clasesDelEstudiante, type ClaseDelEstudiante } from "@/server/estudiantes/clases";
 
 /**
- * Las materias que el estudiante cursa AHORA, cada una con la nota de cada tarea,
- * la suma de lo obtenido y la nota final.
+ * Las materias del estudiante (en curso e histórico por cuatrimestre), cada una
+ * con la nota de cada tarea/examen, la suma de lo obtenido y la nota final.
  *
  * Las tareas se atan a su clase por `origen + clase_id` y no por el nombre: dos
  * materias con el mismo nombre (una de la carrera y una de 360, o la misma de 360
  * en dos tandas) mezclaban sus notas cuando se comparaba el texto.
- *
- * La nota final es la que el docente ya puso, si la puso; si no, la PROPUESTA con
- * `calcularNotaFinal`, la misma cuenta que ve el profesor al calificar. Así el
- * estudiante no ve un número distinto del que va a decidir su nota.
  */
 
 export type TareaConNota = Pick<
@@ -33,26 +29,22 @@ export type MateriaEnCurso = {
   propuesta: number | null;
 };
 
-export async function materiasEnCursoConTareas(estudianteId: string | null): Promise<MateriaEnCurso[]> {
-  if (!estudianteId) return [];
+export type CuatrimestreConMaterias = {
+  periodoId: string;
+  nombre: string;
+  estado: string;
+  fechaInicio: string;
+  clasesRequeridas: number;
+  noSeDara: boolean;
+  materias: MateriaEnCurso[];
+};
 
-  const [clases, asignaciones, notas] = await Promise.all([
-    clasesDelEstudiante(estudianteId),
-    asignacionesDelEstudiante(estudianteId),
-    consultar<{ origen: string; materia_id: string; periodo_id: string; nota: number | null }>(
-      `SELECT 'g360' AS origen, materia_id::text, periodo_id::text, nota::float8 AS nota
-         FROM inscripcion_360
-        WHERE estudiante_id = $1 AND estado IN ('cursando', 'prematriculada')
-       UNION ALL
-       SELECT 'universidad', materia_id::text, periodo_id::text, nota_final::float8
-         FROM inscripcion
-        WHERE estudiante_id = $1 AND estado = 'activa'`,
-      [estudianteId],
-    ),
-  ]);
-
-  // «En curso»: las cerradas ya tienen su nota en el récord.
-  return clases.filter((clase) => !clase.cerrada).map((clase) => {
+function armarMaterias(
+  clases: readonly ClaseDelEstudiante[],
+  asignaciones: readonly AsignacionDelEstudiante[],
+  notas: readonly { origen: string; materia_id: string; periodo_id: string; nota: number | null }[],
+): MateriaEnCurso[] {
+  return clases.map((clase) => {
     const tareas: TareaConNota[] = asignaciones
       .filter((a) => a.origen === clase.origen && a.clase_id === clase.id && (a.tipo === "tarea" || a.tipo === "examen"))
       .map((a) => ({
@@ -89,4 +81,91 @@ export async function materiasEnCursoConTareas(estudianteId: string | null): Pro
       ).propuesta,
     };
   });
+}
+
+export async function materiasEnCursoConTareas(estudianteId: string | null): Promise<MateriaEnCurso[]> {
+  if (!estudianteId) return [];
+
+  const [clases, asignaciones, notas] = await Promise.all([
+    clasesDelEstudiante(estudianteId),
+    asignacionesDelEstudiante(estudianteId),
+    consultar<{ origen: string; materia_id: string; periodo_id: string; nota: number | null }>(
+      `SELECT 'g360' AS origen, materia_id::text, periodo_id::text, nota::float8 AS nota
+         FROM inscripcion_360
+        WHERE estudiante_id = $1 AND estado IN ('cursando', 'prematriculada')
+       UNION ALL
+       SELECT 'universidad', materia_id::text, periodo_id::text, nota_final::float8
+         FROM inscripcion
+        WHERE estudiante_id = $1 AND estado = 'activa'`,
+      [estudianteId],
+    ),
+  ]);
+
+  return armarMaterias(clases.filter((c) => !c.cerrada), asignaciones, notas);
+}
+
+/**
+ * Todas las clases del estudiante (abiertas y cerradas) agrupadas por cuatrimestre,
+ * más los cuatrimestres marcados como «no se dará» o activos para mostrar su meta de clases.
+ */
+export async function materiasConTareasPorCuatrimestre(
+  estudianteId: string | null,
+): Promise<CuatrimestreConMaterias[]> {
+  if (!estudianteId) return [];
+
+  const [clases, asignaciones, notas, periodos] = await Promise.all([
+    clasesDelEstudiante(estudianteId),
+    asignacionesDelEstudiante(estudianteId),
+    consultar<{ origen: string; materia_id: string; periodo_id: string; nota: number | null }>(
+      `SELECT 'g360' AS origen, materia_id::text, periodo_id::text, nota::float8 AS nota
+         FROM inscripcion_360
+        WHERE estudiante_id = $1 AND estado IN ('cursando', 'prematriculada', 'aprobada', 'reprobada')
+       UNION ALL
+       SELECT 'universidad', materia_id::text, periodo_id::text, nota_final::float8
+         FROM inscripcion
+        WHERE estudiante_id = $1 AND estado IN ('activa', 'aprobada', 'reprobada')`,
+      [estudianteId],
+    ),
+    consultar<{
+      id: string;
+      nombre: string;
+      estado: string;
+      fecha_inicio: string;
+      clases_requeridas: number;
+      no_se_dara: boolean;
+    }>(
+      `SELECT id::text, nombre, estado, fecha_inicio::text AS fecha_inicio,
+              clases_requeridas, no_se_dara
+         FROM periodo
+        ORDER BY fecha_inicio DESC`,
+    ),
+  ]);
+
+  const materias = armarMaterias(clases, asignaciones, notas);
+  const porPeriodo = new Map<string, MateriaEnCurso[]>();
+  for (const m of materias) {
+    const pid = m.clase.periodo_id ?? "sin-periodo";
+    const lista = porPeriodo.get(pid) ?? [];
+    lista.push(m);
+    porPeriodo.set(pid, lista);
+  }
+
+  const resultado: CuatrimestreConMaterias[] = [];
+  for (const p of periodos) {
+    const lista = porPeriodo.get(p.id) ?? [];
+    // Mostrar si tiene materias, si está activo o si fue marcado como "no se dará".
+    if (lista.length > 0 || p.estado === "activo" || p.no_se_dara) {
+      resultado.push({
+        periodoId: p.id,
+        nombre: p.nombre,
+        estado: p.estado,
+        fechaInicio: p.fecha_inicio,
+        clasesRequeridas: p.clases_requeridas,
+        noSeDara: p.no_se_dara,
+        materias: lista,
+      });
+    }
+  }
+
+  return resultado;
 }

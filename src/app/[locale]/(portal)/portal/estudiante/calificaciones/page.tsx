@@ -15,7 +15,10 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirRol } from "@/lib/auth";
 import { resumenDePeriodo, unirHistorial } from "@/lib/historial-academico";
 import { indiceDelEstudiante } from "@/server/academico/indice";
-import { materiasEnCursoConTareas } from "@/server/estudiantes/calificaciones";
+import {
+  materiasConTareasPorCuatrimestre,
+  materiasEnCursoConTareas,
+} from "@/server/estudiantes/calificaciones";
 import { historial360DelEstudiante } from "@/server/estudiantes/historial-360";
 import { estudianteDeUsuario, notasDelEstudiante } from "@/server/estudiantes/portal";
 import { recordNativoDelEstudiante } from "@/server/universidades/consultas";
@@ -55,10 +58,11 @@ export default async function PaginaCalificaciones({
   const estudiante = await estudianteDeUsuario(usuario.id);
   const id = estudiante?.id ?? null;
 
-  const [t, mensajes, enCurso, legado, historial360, record, indiceNativo] = await Promise.all([
+  const [t, mensajes, enCurso, cuatrimestres, legado, historial360, record, indiceNativo] = await Promise.all([
     getTranslations({ locale, namespace: "studentPortal" }),
-    mensajesCliente(["studentPortal"]),
+    mensajesCliente(["studentPortal", "historialNotas", "estados"]),
     materiasEnCursoConTareas(id),
+    materiasConTareasPorCuatrimestre(id),
     notasDelEstudiante(id),
     id ? historial360DelEstudiante(id) : Promise.resolve({ periodos: [], promedio: null }),
     recordNativoDelEstudiante(id),
@@ -76,7 +80,9 @@ export default async function PaginaCalificaciones({
 
   const contenidoEnCurso = (
     <Seccion titulo={th("current.title")}>
-      <MateriasEnCurso materias={enCurso} />
+      <NextIntlClientProvider messages={mensajes}>
+        <MateriasEnCurso materias={enCurso} cuatrimestres={cuatrimestres} />
+      </NextIntlClientProvider>
     </Seccion>
   );
 

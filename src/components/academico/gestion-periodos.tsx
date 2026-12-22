@@ -341,6 +341,11 @@ function FilaPeriodo({
             <Users className="size-4" />
             {t("terms.counts.enrollments")}: <b>{periodo.inscripciones}</b>
           </span>
+          {periodo.clases_requeridas > 0 && (
+            <span className="inline-flex items-center gap-1 font-medium text-marca-700">
+              {t("terms.counts.requiredClasses", { count: periodo.clases_requeridas })}
+            </span>
+          )}
         </p>
 
         {(cerroTarde || abrioTarde) && (
@@ -353,18 +358,25 @@ function FilaPeriodo({
         )}
       </div>
 
-      <Badge
-        className={cn(
-          "shrink-0",
-          periodo.estado === "activo"
-            ? "bg-marca-500/15 text-marca-700"
-            : periodo.estado === "completado"
-              ? "bg-linea text-tinta-2"
-              : "bg-muted text-tinta-2",
+      <div className="flex shrink-0 items-center gap-1.5">
+        {periodo.no_se_dara && (
+          <Badge variant="outline" className="border-status-warning-bd bg-status-warning-bg text-status-warning-fg">
+            {t("term.notOfferedBadge")}
+          </Badge>
         )}
-      >
-        {t(`termStatus.${periodo.estado}` as never)}
-      </Badge>
+        <Badge
+          className={cn(
+            "shrink-0",
+            periodo.estado === "activo"
+              ? "bg-marca-500/15 text-marca-700"
+              : periodo.estado === "completado"
+                ? "bg-linea text-tinta-2"
+                : "bg-muted text-tinta-2",
+          )}
+        >
+          {t(`termStatus.${periodo.estado}` as never)}
+        </Badge>
+      </div>
 
       {puedeEscribir && (
         <AccionesFila
@@ -461,7 +473,32 @@ function FormularioPeriodo({
             ))}
           </select>
         </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor={`p-clases-${clave}`}>{t("term.requiredClasses")}</Label>
+          <Input
+            id={`p-clases-${clave}`}
+            name="clases_requeridas"
+            type="number"
+            min={0}
+            max={20}
+            defaultValue={periodo?.clases_requeridas ?? 0}
+          />
+          <p className="text-muted-foreground text-xs">{t("term.requiredClassesHint")}</p>
+        </div>
       </div>
+
+      <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-tinta">
+        <input type="hidden" name="no_se_dara" value="false" />
+        <input
+          type="checkbox"
+          name="no_se_dara"
+          value="true"
+          defaultChecked={Boolean(periodo?.no_se_dara)}
+          className="size-4 rounded border-linea-fuerte accent-marca-500"
+        />
+        <span>{t("term.notOffered")}</span>
+      </label>
 
       {estado.estado !== "inicial" && estado.estado !== "ok" && (
         <p role="alert" className={ALERTA_RIESGO.contenedor}>

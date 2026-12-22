@@ -2720,7 +2720,11 @@
       "name": "Name",
       "start": "Start date",
       "end": "End date",
-      "status": "Status"
+      "status": "Status",
+      "requiredClasses": "Classes per term",
+      "requiredClassesHint": "0 = no minimum",
+      "notOffered": "This term will not be offered",
+      "notOfferedBadge": "Not offered"
     },
     "termStatus": {
       "planificado": "Planned",
@@ -2749,7 +2753,8 @@
       "counts": {
         "subjects": "Subjects",
         "enrollments": "Enrollments",
-        "enrollments360": "360 enrolments"
+        "enrollments360": "360 enrolments",
+        "requiredClasses": "Goal: {count} classes"
       }
     },
     "newTerm": {
@@ -11866,12 +11871,6 @@
     "scholarship": {
       "title": "My scholarship",
       "status": "Scholarship status",
-      "indexNone": "You don't have an academic index yet.",
-      "indexLine": "Index {indice} · minimum {minimo}",
-      "seeGrades": "See grades",
-      "states": {
-        "activa": "In good standing",
-        "prueba_academica": "Below minimum",
         "pendiente": "Pending",
         "cumplio": "Done",
         "programada": "Scheduled"
@@ -12628,7 +12627,15 @@
       "finalProposed": "Proposed final",
       "finalPending": "No grade yet",
       "graded": "{graded} of {total} graded",
-      "sum": "Total: {got} / {max}"
+      "sum": "Total: {got} / {max}",
+      "inProgressTab": "In progress",
+      "requiredClasses": "{count} of {required} required classes",
+      "termNotOffered": "This term will not be offered",
+      "termNotOfferedHint": "Coordination marked this term as not offered.",
+      "prevPage": "Previous",
+      "nextPage": "Next",
+      "pageOf": "{page} of {total}",
+      "cardsRange": "Showing {from}–{to} of {total} subjects"
     },
     "expediente": {
       "historyTitle": "Full academic history",

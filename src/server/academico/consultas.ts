@@ -31,6 +31,8 @@ export type PeriodoGestionado = {
   fecha_inicio: string;
   fecha_fin: string;
   estado: string;
+  clases_requeridas: number;
+  no_se_dara: boolean;
   /**
    * Dónde cae HOY respecto al período. Lo calcula la base, no el navegador.
    *
@@ -68,6 +70,8 @@ export async function periodosGestionados(): Promise<PeriodoGestionado[]> {
             p.fecha_inicio::text AS fecha_inicio,
             p.fecha_fin::text    AS fecha_fin,
             p.estado,
+            p.clases_requeridas,
+            p.no_se_dara,
             ((now() AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN p.fecha_inicio AND p.fecha_fin) AS en_curso,
             ((now() AT TIME ZONE 'America/Santo_Domingo')::date >= p.fecha_inicio) AS ya_empezo,
             ((now() AT TIME ZONE 'America/Santo_Domingo')::date >  p.fecha_fin)    AS ya_termino,
@@ -86,6 +90,8 @@ export type MateriaGestionada = {
   descripcion: string | null;
   creditos: number;
   estado: string;
+  clases_requeridas: number;
+  no_se_dara: boolean;
   horario: string | null;
   aula: string | null;
   /** El nombre que se muestra: puede ser de alguien externo al sistema. */
@@ -460,6 +466,8 @@ export type MateriaDelHistorial = {
   nota_letra: string;
   gpa: number;
   estado: string;
+  clases_requeridas: number;
+  no_se_dara: boolean;
 };
 
 /**

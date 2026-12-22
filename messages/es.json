@@ -2720,7 +2720,11 @@
       "name": "Nombre",
       "start": "Fecha de inicio",
       "end": "Fecha de fin",
-      "status": "Estado"
+      "status": "Estado",
+      "requiredClasses": "Clases por cuatrimestre",
+      "requiredClassesHint": "0 = sin mínimo",
+      "notOffered": "Este cuatrimestre no se dará",
+      "notOfferedBadge": "No se dará"
     },
     "termStatus": {
       "planificado": "Planificado",
@@ -2749,7 +2753,8 @@
       "counts": {
         "subjects": "Materias",
         "enrollments": "Inscripciones",
-        "enrollments360": "Inscripciones de 360"
+        "enrollments360": "Inscripciones de 360",
+        "requiredClasses": "Meta: {count} clases"
       }
     },
     "newTerm": {
@@ -11296,10 +11301,6 @@
       "score": "Número (opcional)",
       "saveNone": "Marca al menos una nota",
       "saveCount": "{count, plural, one {Guardar 1 nota} other {Guardar # notas}}",
-      "saved": "{count, plural, one {Se guardó 1 nota.} other {Se guardaron # notas.}} El plan de estudios, el índice y las alertas ya están al día.",
-      "errors": {
-        "no_permitido": "No tienes permiso para poner notas.",
-        "no_encontrado": "No se encontró al estudiante.",
         "sin_pensum": "Primero hay que elegir la universidad, la carrera y el plan de estudios del estudiante.",
         "periodo_invalido": "El año o el cuatrimestre no son válidos.",
         "vacio": "Marca al menos una nota.",
@@ -12628,7 +12629,15 @@
       "finalProposed": "Final propuesta",
       "finalPending": "Sin nota aún",
       "graded": "{graded} de {total} calificadas",
-      "sum": "Suma: {got} / {max}"
+      "sum": "Suma: {got} / {max}",
+      "inProgressTab": "En curso",
+      "requiredClasses": "{count} de {required} clases requeridas",
+      "termNotOffered": "Este cuatrimestre no se dará",
+      "termNotOfferedHint": "La coordinación marcó este cuatrimestre como no disponible.",
+      "prevPage": "Anterior",
+      "nextPage": "Siguiente",
+      "pageOf": "{page} de {total}",
+      "cardsRange": "Mostrando {from}–{to} de {total} materias"
     },
     "expediente": {
       "historyTitle": "Historial académico completo",
