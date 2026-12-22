@@ -33,7 +33,7 @@
  * La escala `marca-*` sí es fija: el turquesa es el mismo de día y de noche.
  */
 :root {
-  /* ── Tokens de la referencia visual (docs/ui-reference.html) ─────────────────────────────────
+  /* ── Tokens de la referencia visual (docs/referencia/ui-reference.html) ─────────────────────────────────
      Escala de marca derivada de #2096BA, lienzo, superficies, tinta y línea, y los siete colores de
      estado con su fondo (-bg) y borde (-bd). Todo lo demás (--primary, --background…) se DERIVA de
      estos: cambiar un valor aquí cambia el portal entero. */
@@ -1154,7 +1154,7 @@ html:not(.dark)[data-acento="negro"][data-barra="oscura"] [data-barra-lateral] {
 }
 
 /*
- * Tablas (docs/ui-reference.html): encabezado en `surface-2` con 12/600 en ink-3, fila al pasar el ratón en
+ * Tablas (docs/referencia/ui-reference.html): encabezado en `surface-2` con 12/600 en ink-3, fila al pasar el ratón en
  * `surface-2` y cifras tabulares. En `@layer base` para que cualquier utilidad de una tabla concreta la gane.
  */
 @layer base {

@@ -1,6 +1,6 @@
 # Plan de Trabajo — Sistema Web Inteligente para la Gestión Académica y Administrativa de la Fundación Global Effect
 
-> Plan de 14 sprints (~7 meses) y próximos pasos. Detalle de las 527 subtareas en [`fuentes-datos/sprints-clickup.csv`](fuentes-datos/sprints-clickup.csv). El estado real de cada pantalla está en [`docs/estado/progreso.md`](estado/progreso.md).
+> Plan de 14 sprints (~7 meses) y próximos pasos. Detalle de las 527 subtareas en [`fuentes-datos/sprints-clickup.csv`](sprints-clickup.csv). El estado real de cada pantalla está en [`docs/estado/progreso.md`](../estado/progreso.md).
 
 ## 1. Cronograma de sprints
 

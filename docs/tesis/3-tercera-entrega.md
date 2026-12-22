@@ -4,7 +4,7 @@
 
 Universidad Católica del Cibao (UCATECI) · ISC 109 Proyecto Integrador de Conocimientos
 
-**Fuentes en el repositorio:** `docs/entregables/guia-entregas.pdf` (guía oficial de la materia),
+**Fuentes en el repositorio:** `docs/tesis/fuentes/guia-entregas.pdf` (guía oficial de la materia),
 `docs/historico/borrador-tesis-nov-2026.md` (objetivo general de la segunda entrega), `CLAUDE.md`,
 `docs/02-arquitectura-tecnica.md`, `docs/estado/bitacora-tesis.md`, `docs/estado/servicios-externos.md`,
 `src/lib/auth.ts`, `src/lib/rbac.ts`, `src/lib/segundo-paso.ts`, `src/lib/db.ts`, `src/lib/auditoria.ts`,
@@ -121,7 +121,7 @@ costo de configuración y de licencias difícil de sostener para una ONG pequeñ
 universidades dominicanas sobre sistemas de gestión para fundaciones, ONG o centros educativos, con autor, año,
 institución y aporte de cada uno.] En la propia Fundación Global Effect el antecedente inmediato es la operación
 previa al sistema: hojas de cálculo, documentos en papel y un prototipo anterior (documentado en
-`docs/prototipo-base44/`, de valor histórico y no normativo).
+`docs/historico/prototipo-base44/`, de valor histórico y no normativo).
 
 **Aporte del proyecto frente a los antecedentes.** El Portal GlobalEffect se diferencia en tres aspectos: (a) integra
 en una sola base de datos relacional el ciclo completo del becado, desde su reclutamiento en un liceo hasta su

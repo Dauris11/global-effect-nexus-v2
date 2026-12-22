@@ -4,7 +4,7 @@ Estado real del sistema al **13 de diciembre de 2026**, leído del código (ruta
 migraciones y `git log`), no de los planes. Lo abierto, con su detalle, vive en
 [`pendientes.md`](pendientes.md); lo que tiene que entregar o decidir la Fundación, en
 [`por-entregar.md`](por-entregar.md). El cronograma original está en
-[`../05-plan-de-trabajo.md`](../05-plan-de-trabajo.md) y la descripción de cada módulo en
+[`../05-plan-de-trabajo.md`](../historico/05-plan-de-trabajo.md) y la descripción de cada módulo en
 [`../03-modulos-funcionales.md`](../03-modulos-funcionales.md).
 
 ## Cifras
@@ -89,7 +89,7 @@ No se reintroducen.
 |---|---|---|---|
 | Reportes | `/reportes/*`: resumen, académico, materias, becas, estudiantes, 360, Habitudes, transporte, operaciones, servicios, clases y servicios, patrocinadores, equipo, personal, costo por estudiante, uso de IA | Hecho | — |
 | Tablas exportables | `src/components/reportes/tabla-reporte.tsx` y `exportar-tabla.tsx`, `/api/exportar-tabla`: Excel, PDF, Word y CSV de lo que se ve | Hecho | — |
-| Gráficos | Solo de apoyo y de barras horizontales, con ECharts vía `src/components/ui/grafico` ([`estandar-graficos.md`](estandar-graficos.md)) | Hecho | — |
+| Gráficos | Solo de apoyo y de barras horizontales, con ECharts vía `src/components/ui/grafico` ([`estandar-graficos.md`](../referencia/estandar-graficos.md)) | Hecho | — |
 | Elly AI | `/chat-ia`, widget en todo el portal; acciones con aprobación, límites de tokens (`0160`, `0161`), conocimiento, OCR | Hecho | — |
 | Voz de Elly | ElevenLabs con medidor por carácter (`src/server/ia/voz.ts`, `0193`–`0198`); conversación por voz con orbe y subtítulos | Parcial | Oírla dentro del portal con sesión real en distintos dispositivos |
 

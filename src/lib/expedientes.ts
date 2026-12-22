@@ -6,7 +6,7 @@
  * dos lados: el formulario para pintar los desplegables y el servidor para
  * volver a comprobar lo que llega.
  *
- * Ojo con `docs/prototipo-base44/prompt-formulario-expediente.md`: describe el formulario del prototipo, que era plano
+ * Ojo con `docs/historico/prototipo-base44/prompt-formulario-expediente.md`: describe el formulario del prototipo, que era plano
  * y tenía cuatro estados. La base tiene ocho —los cuatro primeros son el
  * pipeline de reclutamiento— y las claves de `messages` ya están escritas para
  * los ocho. Manda la base.
@@ -101,7 +101,7 @@ export const BANO = ["dentro", "fuera"] as const;
  *
  * Aquí hay una discrepancia sin resolver y conviene dejarla escrita: el
  * comentario de la columna en la migración 0005 dice "pendiente, enviado,
- * no_aplica", mientras que `docs/prototipo-base44/prompt-formulario-expediente.md` y las claves ya traducidas
+ * no_aplica", mientras que `docs/historico/prototipo-base44/prompt-formulario-expediente.md` y las claves ya traducidas
  * (`records.followUp.*`) dicen sí / no / pendiente. La columna es TEXT sin
  * CHECK, así que nada de las dos está impuesto.
  *

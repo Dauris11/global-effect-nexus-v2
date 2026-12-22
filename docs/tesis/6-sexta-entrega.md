@@ -4,7 +4,7 @@
 
 Universidad Católica del Cibao (UCATECI) · Escuela de Ingeniería en Sistemas y Computación · ISC 109 Proyecto Integrador de Conocimientos
 
-Fuentes en el repositorio: `CLAUDE.md`, `docs/entregables/guia-entregas.pdf`, `docs/estado/bitacora-tesis.md`, `docs/estado/pendientes.md` (incluido «Resumen de lo abierto»), `docs/estado/por-entregar.md`, `docs/estado/exportaciones.md`, `docs/estado/estandar-graficos.md`, `docs/tesis/5-quinta-entrega.md`, `package.json`, `db/migrations/`, `src/lib/rbac.ts`, `src/lib/segundo-paso.ts`, `src/lib/modelo-ia.ts`, `src/server/ia/` (`conocimiento.ts`, `aprobaciones.ts`, `cadena.ts`, `herramientas/tipos.ts`), `scripts/probar-seguridad.ts`, `e2e/`.
+Fuentes en el repositorio: `CLAUDE.md`, `docs/tesis/fuentes/guia-entregas.pdf`, `docs/estado/bitacora-tesis.md`, `docs/estado/pendientes.md` (incluido «Resumen de lo abierto»), `docs/estado/por-entregar.md`, `docs/referencia/exportaciones.md`, `docs/referencia/estandar-graficos.md`, `docs/tesis/5-quinta-entrega.md`, `package.json`, `db/migrations/`, `src/lib/rbac.ts`, `src/lib/segundo-paso.ts`, `src/lib/modelo-ia.ts`, `src/server/ia/` (`conocimiento.ts`, `aprobaciones.ts`, `cadena.ts`, `herramientas/tipos.ts`), `scripts/probar-seguridad.ts`, `e2e/`.
 
 ---
 
@@ -74,7 +74,7 @@ Elly AI se diseñó con una premisa: la IA propone y la persona decide. Las herr
 1. Probar en producción la lectura de expedientes en papel, la entrevista con Elly y el correo entrante, y documentar sus resultados.
 2. Realizar y documentar pruebas de aceptación con cada rol de la Fundación, con una línea base de tiempos para medir el efecto operativo.
 3. Incorporar pruebas automatizadas de las reglas de negocio de la Quinta Entrega, empezando por las de contabilidad, reclutamiento y solicitudes.
-4. Alinear las secciones de Reportes pendientes con el principio vigente y añadir los documentos exportables aún por hacer (constancia de récord, informe mensual al patrocinador, carnet del estudiante; `docs/estado/exportaciones.md`).
+4. Alinear las secciones de Reportes pendientes con el principio vigente y añadir los documentos exportables aún por hacer (constancia de récord, informe mensual al patrocinador, carnet del estudiante; `docs/referencia/exportaciones.md`).
 5. Elegir un proveedor de *embeddings* y activar la búsqueda semántica en la base de conocimiento de Elly AI, comparándola con la búsqueda léxica actual.
 6. Completar las reglas que esperan una decisión de la Fundación (índice por universidad, requisitos de la Academia, prorrateo del transporte).
 

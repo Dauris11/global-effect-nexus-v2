@@ -5,7 +5,7 @@
 > con su misma estructura (A–F) y le añade el **estado real** medido contra el
 > código de este repositorio.
 >
-> Fuente de verdad del avance: [05 · Plan de Trabajo](../05-plan-de-trabajo.md).
+> Fuente de verdad del avance: [05 · Plan de Trabajo](05-plan-de-trabajo.md).
 >
 > **Solo compara módulos, rutas y roles.** La comparación visual que este
 > documento traía se retiró junto con la documentación de estilos: el proyecto

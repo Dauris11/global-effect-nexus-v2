@@ -6,7 +6,7 @@ sueltos: el primero ya vivía en el repo como
 [`docs/referencia/modulos-por-portal.md`](../../referencia/modulos-por-portal.md), el segundo no estaba en ninguna
 parte. Aquí quedan los dos refundidos en una sola lista, y cada línea cruzada
 contra las dos cosas que deciden si está hecho: el **sprint** que lo reclama en
-[`docs/estado/plan-etapas.md`](plan-etapas.md) / [`docs/05-plan-de-trabajo.md`](../../05-plan-de-trabajo.md),
+[`docs/estado/plan-etapas.md`](plan-etapas.md) / [`docs/historico/05-plan-de-trabajo.md`](../05-plan-de-trabajo.md),
 y el **código que existe hoy** en `src/app/[locale]`.
 
 Lo que este documento añade y los otros dos no tenían: la columna de estado. Un
@@ -114,7 +114,7 @@ Dos cosas más que el inventario promete y el sistema **no tiene**:
 | Estado | Módulo del inventario | Ruta real | Sprint | Qué falta |
 |---|---|---|---|---|
 | ✅ | 2.1–2.3 Buscador, filtros y tarjetas | `/expedientes` | S5 | Búsqueda, tipo, estado e índice acumulado desde `historial_calificacion`, vista rápida en diálogo, borrado con doble confirmación que cuenta antes lo que se llevaría. |
-| ✅ | 2.7 Vista de detalle (6 pestañas) | `/expedientes/[id]` | S5 | Abre en lectura, con edición aparte. Las **seis pestañas = las seis tablas** del esquema, no el formulario plano de 70 campos que describe `docs/prototipo-base44/prompt-formulario-expediente.md`. Y son **8 estados**, no 4 (los cuatro primeros son el embudo de reclutamiento). |
+| ✅ | 2.7 Vista de detalle (6 pestañas) | `/expedientes/[id]` | S5 | Abre en lectura, con edición aparte. Las **seis pestañas = las seis tablas** del esquema, no el formulario plano de 70 campos que describe `docs/historico/prototipo-base44/prompt-formulario-expediente.md`. Y son **8 estados**, no 4 (los cuatro primeros son el embudo de reclutamiento). |
 | ✅ | 2.4 Alta «Nuevo Expediente» | `/expedientes` | S5 | Construido. Seis tablas en una transacción; los tres perfiles se insertan aunque vengan vacíos, para que no exista el estado intermedio de un expediente sin `perfil_vivienda`. Al guardar lleva a la ficha creada. |
 | ✅ | 2.5 OCR de documentos | `/expedientes` | S7 / S11 | Construido: precarga nombre, cédula y fecha de nacimiento **con su porcentaje de confianza a la vista**, y solo en el alta —en la edición, precargar encima de lo escrito no es una ayuda—. El archivo no se guarda: va al modelo y se descarta, y queda el rastro en `extraccion_ocr`. **Responder sigue bloqueado por la clave de Anthropic (401)**, y la pantalla lo distingue de un fallo pasajero. |
 | ✅ | 2.6 Subida de foto | `/perfil` y expedientes | S5 | Bucket `avatares` (público) y `documentos` (privado, con enlaces firmados de 10 minutos). No existía ninguno de los dos. |

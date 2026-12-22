@@ -143,18 +143,18 @@ lo destructivo dentro de ⋯; ver `docs/ux-rules.md`. Donde choque con las regla
 | Tarea | Documentos |
 |---|---|
 | Diseño / UI | `docs/09-sistema-visual.md` + `.claude/rules/design-system.md` |
-| Datos / migraciones | `docs/04-modelo-de-datos/` + `db/README.md` |
+| Datos / migraciones | `docs/diagramas/` + `db/README.md` |
 | Módulos y portales | `docs/03-modulos-funcionales.md` + `docs/referencia/` |
 | Convenciones | `docs/07-guia-desarrollo.md` |
 | Estado y qué falta | `docs/estado/progreso.md` + `docs/estado/pendientes.md` (arriba, «Resumen de lo abierto») |
 | Qué tiene que entregar o decidir el usuario | `docs/estado/por-entregar.md` |
-| Roles y coherencia entre módulos | `docs/estado/auditoria-roles.md` + `docs/estado/auditoria-coherencia-roles-modulos.md` + `docs/referencia/diagrama-comunicacion.html` |
+| Roles y coherencia entre módulos | `docs/estado/auditoria-roles.md` + `docs/estado/auditoria-coherencia-roles-modulos.md` + `docs/diagramas/diagrama-comunicacion.html` |
 | Asientos automáticos / códigos de transacción | `docs/referencia/codigos-de-transaccion.md` |
-| Gráficos, calendario, Gantt | `docs/estado/estandar-graficos.md`, `estandar-calendario.md`, `estandar-gantt.md` |
+| Gráficos, calendario, Gantt | `docs/referencia/estandar-graficos.md`, `estandar-calendario.md`, `estandar-gantt.md` |
 | Costo por estudiante | `docs/estado/plan-costo-por-estudiante.md` |
-| Rediseño en curso | `docs/prompts/rediseno-app-web.md` |
+| Rediseño en curso | `docs/estado/rediseno-app-web.md` |
 
-`docs/prototipo-base44/` es histórico (prototipo v1): no es normativo.
+`docs/historico/prototipo-base44/` es histórico (prototipo v1): no es normativo.
 
 ## Antes de terminar
 

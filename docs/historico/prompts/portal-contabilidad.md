@@ -397,7 +397,7 @@ Lee §3 completa.
    - super_admin no puede escribir (prueba de cada server action);
    - el esquema contabilidad no aparece en PostgREST.
 4. Usuario de prueba contabilidad@globaleffect.org con datos demo de 3 meses (recibos, facturas, pagos, una caja con un arqueo con diferencia, una nómina) para que el visor tenga algo que mostrar. Marca todo como DEMO.
-5. Actualiza docs/03-modulos-funcionales.md, docs/04-modelo-de-datos (ERD del esquema contabilidad y diccionario), docs/estado/progreso.md y docs/estado/pendientes.md (con lo que queda: layout oficial de Santa Cruz, tasas del empleador, liquidaciones, validación del catálogo con el contador).
+5. Actualiza docs/03-modulos-funcionales.md, docs/diagramas (ERD del esquema contabilidad y diccionario), docs/estado/progreso.md y docs/estado/pendientes.md (con lo que queda: layout oficial de Santa Cruz, tasas del empleador, liquidaciones, validación del catálogo con el contador).
 Commit: "Contabilidad: visor del auditor, alertas antifraude y pruebas de acceso".
 ```
 

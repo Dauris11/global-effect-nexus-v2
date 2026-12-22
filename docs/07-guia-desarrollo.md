@@ -178,5 +178,5 @@ Para cambios de BD, probar `npm run db:migrate` contra una base de prueba y veri
 | Traducciones | `messages/*.json` + `src/i18n/` |
 | Esquema / tablas | `db/migrations/` · [diccionario](tesis/anexo-diccionario-de-datos.md) |
 | Qué hace cada módulo | [03-modulos-funcionales.md](03-modulos-funcionales.md) |
-| Qué sigue | [estado/pendientes.md](estado/pendientes.md) · sprints: [05-plan-de-trabajo.md](05-plan-de-trabajo.md) |
+| Qué sigue | [estado/pendientes.md](estado/pendientes.md) · sprints: [05-plan-de-trabajo.md](historico/05-plan-de-trabajo.md) |
 | Stack y versiones | [02-arquitectura-tecnica.md](02-arquitectura-tecnica.md) |

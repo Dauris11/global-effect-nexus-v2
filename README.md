@@ -269,20 +269,20 @@ Todo está en **[`docs/`](docs/)** — un archivo por tema. Empezar por [`docs/R
 | **Arquitectura técnica y stack** | [docs/02-arquitectura-tecnica.md](docs/02-arquitectura-tecnica.md) |
 | Módulos funcionales (31) | [docs/03-modulos-funcionales.md](docs/03-modulos-funcionales.md) |
 | Modelo de datos y diccionario | [docs/tesis/4-cuarta-entrega.md](docs/tesis/4-cuarta-entrega.md) · [anexo del diccionario](docs/tesis/anexo-diccionario-de-datos.md) |
-| Plan de trabajo y sprints | [docs/05-plan-de-trabajo.md](docs/05-plan-de-trabajo.md) |
+| Plan de trabajo y sprints | [docs/historico/05-plan-de-trabajo.md](docs/historico/05-plan-de-trabajo.md) |
 | Entregas de la tesis | [docs/tesis/README.md](docs/tesis/README.md) |
 | **Guía de desarrollo (convenciones)** | [docs/07-guia-desarrollo.md](docs/07-guia-desarrollo.md) |
 | **Sistema visual (norma)** | [docs/09-sistema-visual.md](docs/09-sistema-visual.md) |
 | Estado: progreso, pendientes, plan | [docs/estado/](docs/estado/) |
-| Rediseño en curso | [docs/prompts/rediseno-app-web.md](docs/prompts/rediseno-app-web.md) |
+| Rediseño en curso | [docs/estado/rediseno-app-web.md](docs/estado/rediseno-app-web.md) |
 
-Diagramas editables: `docs/04-modelo-de-datos/*.drawio` (draw.io) y `esquema.dbml` (dbdiagram.io).
+Diagramas editables: [`docs/diagramas/Diagramas_Tesis.drawio`](docs/diagramas/README.md) (draw.io), con sus imágenes al lado.
 
 ---
 
 ## Cómo continuar
 
-El trabajo en curso es el **rediseño como app web** (estilo Airbnb, con la marca de siempre): [`docs/prompts/rediseno-app-web.md`](docs/prompts/rediseno-app-web.md), por fases y en orden. El estado de cada pantalla está en [`docs/estado/progreso.md`](docs/estado/progreso.md) y la cola de pendientes en [`docs/estado/pendientes.md`](docs/estado/pendientes.md). La fuente de verdad de las tareas sigue siendo `docs/fuentes-datos/sprints-clickup.csv`.
+El trabajo en curso es el **rediseño como app web** (estilo Airbnb, con la marca de siempre): [`docs/estado/rediseno-app-web.md`](docs/estado/rediseno-app-web.md), por fases y en orden. El estado de cada pantalla está en [`docs/estado/progreso.md`](docs/estado/progreso.md) y la cola de pendientes en [`docs/estado/pendientes.md`](docs/estado/pendientes.md). La planificación original de sprints está en `docs/historico/sprints-clickup.csv`.
 
 ## Stack
 

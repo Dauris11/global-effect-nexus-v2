@@ -79,12 +79,12 @@
 ### 1.2 Prompt (copiar y pegar)
 
 ```text
-Reorganiza la documentación del repo siguiendo la sección 1.1 de docs/prompts/rediseno-app-web.md.
+Reorganiza la documentación del repo siguiendo la sección 1.1 de docs/estado/rediseno-app-web.md.
 
 1. Crea la rama docs/reorganizacion desde la rama actual (con todo commiteado).
 2. Mueve cada archivo con `git mv` exactamente a la ruta indicada. Renombra a kebab-case sin tildes ni espacios.
 3. Convierte dependencias.txt a markdown (mismo contenido, con bloques de código) en docs/referencia/dependencias.md.
-4. Crea docs/prototipo-base44/README.md: avisa que esos documentos describen el prototipo v1 sobre Base44 (React+Vite), que NO son normativos para el código Next.js actual, y que se conservan como antecedente de la tesis.
+4. Crea docs/historico/prototipo-base44/README.md: avisa que esos documentos describen el prototipo v1 sobre Base44 (React+Vite), que NO son normativos para el código Next.js actual, y que se conservan como antecedente de la tesis.
 5. Arregla TODOS los enlaces rotos: busca con
    grep -rnE '\]\((\.\./)?(PROGRESO|PENDIENTES|PLAN-ETAPAS|INVENTARIO-VS-FASES|estilos|modulos_por_portal|descripcion_del_proyecto|invetario_sistema|otro|incio|expedientes|dependencias|contexto general)[^)]*\)' --include=*.md .
    y también en comentarios de código: grep -rn "estilos.md\|PROGRESO.md\|PENDIENTES.md" src scripts db .claude
@@ -124,7 +124,7 @@ Reorganiza la documentación del repo siguiendo la sección 1.1 de docs/prompts/
 ### 2.2 Prompt (copiar y pegar)
 
 ```text
-Define el sistema visual nuevo "app web estilo Airbnb" de Portal GlobalEffect. Lee primero docs/prompts/rediseno-app-web.md sección 2.1 y respétala al pie de la letra. NO toques pantallas todavía.
+Define el sistema visual nuevo "app web estilo Airbnb" de Portal GlobalEffect. Lee primero docs/estado/rediseno-app-web.md sección 2.1 y respétala al pie de la letra. NO toques pantallas todavía.
 
 1. src/app/globals.css
    - Añade una escala de marca como tokens Tailwind 4 en @theme: --color-marca-50 … --color-marca-900 derivada de #2096BA (500 = #2096BA, 600 = #187a99, 700 = #0a6a8a, 300 = #5FB8D4), y --color-tinta (#171A1D), --color-tinta-2 (#5B6470), --color-tinta-3 (#8A929C), --color-linea (#EBEEF1), --color-linea-fuerte (#D5DBE1).
@@ -212,7 +212,7 @@ Commit: "Armazón de app: barra lateral clara, búsqueda tipo píldora y pestañ
 ### 5.2 Prompt (copiar y pegar; repetir por oleada)
 
 ```text
-Aplica el patrón de pantalla de docs/prompts/rediseno-app-web.md §5.1 a esta oleada. Para cada pantalla: (a) reemplaza hex y clases sueltas por tokens/primitivos, (b) aplica el patrón, (c) si pasa de 300 líneas, extrae componentes a components/<dominio>/, (d) añade loading.tsx con skeleton de la misma forma, (e) no cambies consultas ni permisos.
+Aplica el patrón de pantalla de docs/estado/rediseno-app-web.md §5.1 a esta oleada. Para cada pantalla: (a) reemplaza hex y clases sueltas por tokens/primitivos, (b) aplica el patrón, (c) si pasa de 300 líneas, extrae componentes a components/<dominio>/, (d) añade loading.tsx con skeleton de la misma forma, (e) no cambies consultas ni permisos.
 
 OLEADA 1 (lo que más se ve): landing (src/app/[locale]/page.tsx + components/landing/*), login ((auth)/login + components/auth/login-form.tsx), portal/estudiante (inicio, aula-virtual, calendario, calificaciones, global-360, prematricula, chat), dashboard.
   - Landing: navbar blanca con la búsqueda-píldora como acceso ("¿A qué portal entras?"), hero con foto a sangre y esquinas rounded-hoja dentro del contenedor (no degradado), programas y eventos como tarjetas tipo anuncio en carrusel horizontal con snap en móvil, footer en columnas sobre bg-muted.
@@ -233,7 +233,7 @@ Al terminar la oleada 3: borra de paleta.ts lo marcado @deprecated y los re-expo
 ### 6.1 Prompt (copiar y pegar)
 
 ```text
-Haz que Portal GlobalEffect se sienta y rinda como app web. Sigue docs/prompts/rediseno-app-web.md §6.
+Haz que Portal GlobalEffect se sienta y rinda como app web. Sigue docs/estado/rediseno-app-web.md §6.
 
 1. Estados de ruta: añade en src/app/[locale]/(portal)/ un loading.tsx genérico (skeleton de EncabezadoPagina + 3 StatCard + lista), un error.tsx (EstadoVacio con "Reintentar" que llama a reset(), sin exponer el error) y un not-found.tsx. Igual para (auth) y para la landing. Las pantallas de la Fase 5 ya traen su loading.tsx específico.
 2. Instalable (PWA ligera): src/app/manifest.ts con name, short_name "GlobalEffect", start_url "/es/dashboard", display "standalone", background_color y theme_color #FFFFFF, iconos 192/512 y maskable generados con sharp desde el logo (script scripts/generar-iconos-app.mjs, sin dependencias nuevas). apple-touch-icon. NO añadas service worker todavía (las páginas dependen de sesión y datos frescos); deja la nota en docs/estado/pendientes.md.

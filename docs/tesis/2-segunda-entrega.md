@@ -2,7 +2,7 @@
 
 **Segunda Entrega** — ISC 109 Proyecto Integrador de Conocimientos (UCATECI)
 
-**Fuentes en el repositorio:** `docs/entregables/guia-entregas.pdf`, `docs/historico/borrador-tesis-nov-2026.md`, `docs/05-plan-de-trabajo.md`, `docs/fuentes-datos/sprints-clickup.csv`, `docs/estado/bitacora-tesis.md`, `docs/estado/progreso.md`, `docs/estado/pendientes.md`, `docs/estado/por-entregar.md`, `docs/estado/servicios-externos.md`, `CLAUDE.md`, `.env.example`, `src/lib/nav.ts`, `src/lib/modelo-ia.ts`, `src/server/ia/conocimiento.ts`, `src/server/contabilidad/dgii/formatos-txt.ts`, `db/migrations/`, `videos/portal-proximamente/` e historial de `git` (447 commits entre el 3 de octubre y el 12 de diciembre de 2026).
+**Fuentes en el repositorio:** `docs/tesis/fuentes/guia-entregas.pdf`, `docs/historico/borrador-tesis-nov-2026.md`, `docs/historico/05-plan-de-trabajo.md`, `docs/historico/sprints-clickup.csv`, `docs/estado/bitacora-tesis.md`, `docs/estado/progreso.md`, `docs/estado/pendientes.md`, `docs/estado/por-entregar.md`, `docs/estado/servicios-externos.md`, `CLAUDE.md`, `.env.example`, `src/lib/nav.ts`, `src/lib/modelo-ia.ts`, `src/server/ia/conocimiento.ts`, `src/server/contabilidad/dgii/formatos-txt.ts`, `db/migrations/`, `videos/portal-proximamente/` e historial de `git` (447 commits entre el 3 de octubre y el 12 de diciembre de 2026).
 
 > Nota de vigencia. Los borradores anteriores de esta entrega (el borrador de noviembre, hoy en `docs/historico/borrador-tesis-nov-2026.md`, y el antiguo plan de entregas, retirado) describen roles, portales y tecnologías que ya no existen o que nunca se usaron (por ejemplo, Auth.js, Zod, búsqueda vectorial y un portal para patrocinadores). Este documento los sustituye y se ajusta al código del 12 de diciembre de 2026.
 
@@ -46,7 +46,7 @@ Las limitaciones que siguen no son dificultades encontradas durante el trabajo, 
 
 ### 2.1 Plan original y ejecución real
 
-El plan inicial dividió el trabajo en **14 sprints quincenales** (del 6 de julio de 2026 al 15 de enero de 2027), con 527 subtareas registradas en ClickUp (`docs/fuentes-datos/sprints-clickup.csv`):
+El plan inicial dividió el trabajo en **14 sprints quincenales** (del 6 de julio de 2026 al 15 de enero de 2027), con 527 subtareas registradas en ClickUp (`docs/historico/sprints-clickup.csv`):
 
 | Fase planificada | Sprints | Fechas planificadas |
 |---|---|---|

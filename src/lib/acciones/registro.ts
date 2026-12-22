@@ -3,7 +3,7 @@ import type { TipoEntidad } from "@/lib/acciones/entidades";
 import type { Permiso } from "@/lib/rbac";
 
 /**
- * Registro central de acciones por entidad (ronda 4, docs/acciones-por-entidad.md). Una acción se declara UNA
+ * Registro central de acciones por entidad (ronda 4, docs/referencia/acciones-por-entidad.md). Una acción se declara UNA
  * vez y la usan la vista rápida, la barra de acciones del detalle y el menú ⋯; el formulario de cada una vive
  * en `components/acciones/formulario-accion.tsx` y llama a la server action que ya existía.
  *

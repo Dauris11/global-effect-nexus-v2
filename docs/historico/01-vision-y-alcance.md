@@ -102,4 +102,4 @@ Cada usuario ve un menú lateral distinto según su rol. Los usuarios se **invit
 - 🔄 **Expediente académico por fases** (ver [plan](../estado/plan-expediente-academico.md)): etapas con historial (`0090`, hecha); catálogo universidad → carrera → pénsum, notas por período, importaciones con OCR, servicio y reunión mensual y sanciones (pendientes).
 - 🔄 **Nuevas directrices en ampliación de alcance:** Torre de control del colaborador, gestor de tareas tipo Claude, inventario de activos con QR mobile, Global 360 Moodle-like y Habitudes colaborativo docente.
 
-Ver el [plan de trabajo](../05-plan-de-trabajo.md) y [docs/estado/pendientes.md](../estado/pendientes.md) para el detalle de tareas.
+Ver el [plan de trabajo](05-plan-de-trabajo.md) y [docs/estado/pendientes.md](../estado/pendientes.md) para el detalle de tareas.

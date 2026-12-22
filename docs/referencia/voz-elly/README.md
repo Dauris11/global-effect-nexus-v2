@@ -15,7 +15,7 @@ cuando esa no está disponible. El dictado (voz → texto) sigue siendo del nave
   Una voz de la Voice Library (comunidad) hay que agregarla primero a «My Voices» de la cuenta.
 - **Ajustes:** estabilidad 0.4, similitud 0.8 y velocidad 1.05 (`src/lib/voz.ts`).
 - **Historia:** antes fue VoxCPM2 en Modal (GPU por segundo) y una voz clonada; las
-  referencias de entonces (`referencia-elly*.mp3`, `muestras-clon/`) quedan como archivo.
+  grabaciones de entonces se borraron el 22 dic 2026 (siguen en el historial de git).
 
 ## Configuración (Vercel y `.env.local`)
 

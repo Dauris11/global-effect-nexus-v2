@@ -4,7 +4,7 @@ import { CLASES_TOKEN, esEstadoConocido, tokenDeEstado } from "@/lib/status-map"
 import { cn } from "@/lib/utils";
 
 /**
- * Pastilla de estado (docs/ux-rules.md §9 y docs/ui-reference.html §2): 22 px, un punto del color del estado,
+ * Pastilla de estado (docs/ux-rules.md §9 y docs/referencia/ui-reference.html §2): 22 px, un punto del color del estado,
  * el texto en 12/600 y el borde del tono `-bd`. El color y el nombre salen de `src/lib/status-map.ts` y de
  * `messages/*.json` → `estados.<valor>`. Una pantalla solo dice `status="aprobada"`; nunca elige color.
  *

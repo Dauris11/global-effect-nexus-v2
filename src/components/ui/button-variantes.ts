@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /**
- * UN solo botón (docs/ux-rules.md y docs/ui-reference.html §4).
+ * UN solo botón (docs/ux-rules.md y docs/referencia/ui-reference.html §4).
  *
  * Los colores salen de los tokens `--btn-*` de `globals.css`, que ya traen su valor claro y oscuro:
  * así el botón no necesita `dark:` y ninguna pantalla inventa uno propio.

@@ -2,7 +2,7 @@
 
 Proyecto de grado (UCATECI, ISC 109 Proyecto Integrador de Conocimientos). Esta carpeta reúne **el texto de la
 tesis**, una entrega por archivo, en el orden y con las secciones que pide la guía de la materia
-([`guia-entregas.pdf`](../entregables/guia-entregas.pdf)). Todo lo que se afirma aquí sale del código y de la base
+([`guia-entregas.pdf`](fuentes/guia-entregas.pdf)). Todo lo que se afirma aquí sale del código y de la base
 de datos del proyecto; cada documento indica al principio de qué archivos sale.
 
 El resto de `docs/` es documentación técnica y de trabajo (ver [`../README.md`](../README.md)): sirve de fuente
@@ -44,8 +44,8 @@ En el documento final la **Introducción** de la sexta entrega va al principio y
 |---|---|
 | [Diccionario de datos completo](anexo-diccionario-de-datos.md) | Las 125 tablas del esquema `public`, generado desde la base real. |
 | [Bitácora de decisiones](../estado/bitacora-tesis.md) | Registro cronológico: qué se pidió, qué se decidió y por qué, cómo se verificó. Es la evidencia del proceso. |
-| [Modelo de datos](../04-modelo-de-datos/README.md) | Archivos editables de los diagramas (`esquema.dbml`, `.drawio`) para exportarlos como imagen. |
-| [Fuentes de la materia](../entregables/) | Guía de entregas, plan de entregas, primera entrega aprobada y documentos previos en Word y PDF. |
+| [Diagramas](../diagramas/README.md) | Los 15 diagramas de la tesis: archivo editable (`.drawio`) e imágenes numeradas como las figuras. |
+| [Fuentes de la materia](fuentes/) | Guía de entregas, primera entrega aprobada, entregas 1 a 6 en Word y análisis institucional de la Fundación. |
 | [Histórico](../historico/README.md) | Borradores y planes anteriores: antecedente del proyecto, no describen el sistema actual. |
 
 ## Pasar la tesis a Word

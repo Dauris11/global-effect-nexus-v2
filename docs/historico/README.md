@@ -36,11 +36,30 @@ el sistema tal como es hoy, desde el código.
 Las migraciones no se editan una vez aplicadas, así que sus comentarios siguen citando la ruta anterior: esta tabla
 es la que permite seguir esas referencias.
 
-## Otros históricos que no se movieron
+## Reorganización del 22 dic 2026
 
-- [`../prototipo-base44/`](../prototipo-base44/README.md): el prototipo v1 sobre Base44. Se queda en su ruta porque
-  lo citan `CLAUDE.md`, `AGENTS.md` y `src/lib/expedientes.ts`.
-- [`../fuentes-datos/`](../fuentes-datos/): la planificación original de sprints exportada de ClickUp (CSV), fuente
-  de la planificación de la [segunda entrega](../tesis/2-segunda-entrega.md).
-- [`../entregables/`](../entregables/): la guía de entregas de la materia, la primera entrega aprobada y los
-  documentos previos en Word y PDF.
+**Se movió** (los enlaces del repositorio ya apuntan a la ruta nueva):
+
+| Antes | Ahora |
+|---|---|
+| `docs/04-modelo-de-datos/` | [`docs/diagramas/`](../diagramas/README.md) |
+| `docs/entregables/` | [`docs/tesis/fuentes/`](../tesis/fuentes/) |
+| `docs/05-plan-de-trabajo.md` | [`05-plan-de-trabajo.md`](05-plan-de-trabajo.md) |
+| `docs/fuentes-datos/sprints-clickup.csv` | [`sprints-clickup.csv`](sprints-clickup.csv), fuente de la planificación de la segunda entrega |
+| `docs/prototipo-base44/` | [`prototipo-base44/`](prototipo-base44/README.md) |
+| `docs/estado/pendientes-por-prioridad.html` | [`estado/pendientes-por-prioridad-2026-12-20.html`](estado/pendientes-por-prioridad-2026-12-20.html), foto de ese día |
+| `docs/prompts/rediseno-app-web.md` | [`docs/estado/rediseno-app-web.md`](../estado/rediseno-app-web.md) |
+| `docs/estado/estandar-*.md` y `exportaciones.md` | [`docs/referencia/`](../referencia/) |
+| `docs/acciones-por-entidad.md` y `docs/ui-reference.html` | [`docs/referencia/`](../referencia/) |
+| `docs/referencia/diagrama-comunicacion.html` | [`docs/diagramas/`](../diagramas/README.md) |
+
+**Se borró** (se recupera con `git show bbadd7874:<ruta>`):
+
+| Archivo | Por qué |
+|---|---|
+| `docs/04-modelo-de-datos/*.drawio` y `esquema.dbml` | Dibujaban tablas ya retiradas (Psicología); los sustituyen los diagramas de la tesis. |
+| `docs/entregables/Documentacion-Global-Effect-Nexus.docx` | Documentación de julio con el nombre viejo, 36 tablas y tecnología que no se usa. |
+| `docs/entregables/plan-de-entregas.pdf` | Instrucciones para generar las entregas, ya hechas. |
+| `docs/referencia/portales-por-rol.txt` | Describía `super_admin` y seis portales; lo reemplaza [`modulos-por-portal.md`](../referencia/modulos-por-portal.md). |
+| `docs/landing-login-reference.html` | Maqueta de la portada, ya construida; nadie la citaba. |
+| `docs/referencia/voz-elly/**/*.mp3` | Muestras de la voz clonada que se descartó al pasar a ElevenLabs. |
