@@ -11,6 +11,15 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 (historial) o en su plan. Los temas grandes tienen plan propio en
 [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md).
 
+**Comprobado el 22 dic 2026 (abierto)**
+
+- [ ] Correos: la `RESEND_API_KEY` local no es válida y `globaleffect.org` no está verificado en Resend (sin registros DNS); 30 correos fallidos en `correo_cola`.
+- [ ] «Continuar con Google» está desactivado en Supabase (Providers › Google).
+- [ ] `portal.globaleffect.org` no tiene DNS y las etiquetas QR del inventario lo usan.
+- [ ] `scripts/probar-academico-360.mjs` no arranca: importa `detectarUniversidadConvenio`, que `reglas-academicas.ts` ya no exporta.
+- [ ] Expedientes (vista Lista) muestra claves sin traducir (`records.exportarEstados.*`, `records.filters.*`), aunque existen en `messages/`.
+- [ ] `npm audit`: 6 avisos altos y 2 moderados en producción, ninguno crítico.
+
 **Cerrado el 22 dic 2026**
 
 - [x] Nombre de la UCATECI (0214): el catálogo decía «Universidad Católica Tecnológica del Cibao»; ahora «Universidad Católica del Cibao», también en la semilla de portales y en las entregas de `docs/tesis`.
@@ -901,7 +910,7 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
 
 - [x] Migración `0155_diferencias_caja_general.sql` aplicada: catálogo al día con el Excel (137 cuentas: 1.1.2.2 «Faltantes de Caja», 4.3.4 «Sobrantes de Caja», 5.3.3 «Otros Gastos») y códigos `CAJ_GENERAL_FALTANTE` (→ 1.1.2.2, débito) y `CAJ_GENERAL_SOBRANTE` (→ 4.3.4, crédito).
 - [x] `cuadreYCierreCajaGeneralAction` genera el asiento de la diferencia con esos códigos (regla 18) contra la cuenta de la caja: faltante 1.1.2.2 a débito y caja a crédito; sobrante caja a débito y 4.3.4 a crédito. Usa la fecha del arqueo, la referencia `AR-n` y la justificación; una caja en USD se asienta en pesos a la tasa del día; con 0.00 no hay asiento. El saldo de la caja queda en lo contado. Solo Caja General: el arqueo de caja chica sigue con `CAJ_ARQUEO_*`.
-- [ ] El nombre del banco 1.1.1.2.1 difiere del Excel (editado a mano en Configuración): ver `por-entregar.md`.
+- [x] (22 dic 2026: ya coincide con el Excel) El nombre del banco 1.1.1.2.1 difiere del Excel (editado a mano en Configuración): ver `por-entregar.md`.
 
 ## Módulo de Presupuesto (Etapa #2) y catálogo contable v3 (28 nov 2026)
 
@@ -992,7 +1001,7 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
 ## Roles owner / developer, capa de datos y seguridad (28 nov 2026), SIN PROBAR en navegador
 
 - [x] Migración `0144`: permisos `tecnico.*` solo del developer, `ia.administrar` fuera del owner, trigger `proteger_ultimo_owner`. `usuarioTienePermiso` niega lo técnico a todo rol que no sea developer. Reglas de asignación y de «Ver como» en `src/lib/roles.ts`; «Ver como usuario…» con cookie firmada (`src/lib/suplantacion.ts`) y guard de escritura en `requerirUsuario`. Pruebas: `npx tsx --test scripts/probar-roles.ts`; e2e escritos en `e2e/roles.spec.ts` (sin correr).
-- [ ] **Hoy NO hay ningún owner activo** (los dos están `activo = false`): el trigger y la regla no pueden protegerlo hasta que se active uno. Decisión de la Fundación.
+- [x] (22 dic 2026: ya hay un owner activo) **Hoy NO hay ningún owner activo** (los dos están `activo = false`): el trigger y la regla no pueden protegerlo hasta que se active uno. Decisión de la Fundación.
 - [ ] Falta (UI): `/dev` con 403 amable, selector «Ver como» con `rolesVerComo` y «Ver como usuario…», aviso de `?suplantacion_bloqueada=1`/`?suplantacion_confirmar=1`, pantalla de parámetros técnicos (`guardarParametroTecnico`), filtro «Equipo de la fundación» (`?equipo=todos`), errores de cuenta en los botones activar/reiniciar.
 - [ ] Falta (datos): fuente real para `error_produccion` e `integracion_caida` (no hay tabla de errores ni de salud de integraciones); las acciones que usan `obtenerUsuarioActual()` a pelo y los route handlers de escritura no pasan por el guard de suplantación.
 
