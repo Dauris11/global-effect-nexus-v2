@@ -2,7 +2,7 @@
 
 ## Cuarta entrega: diagrama entidad-relación, diagrama de flujo de datos y diccionario de datos
 
-Universidad Católica Tecnológica del Cibao (UCATECI) · ISC 109 Proyecto Integrador de Conocimientos
+Universidad Católica del Cibao (UCATECI) · ISC 109 Proyecto Integrador de Conocimientos
 
 **Fuentes en el repositorio:** `docs/entregables/guia-entregas.pdf`; catálogo de la base de datos real (PostgreSQL 17.6 en Supabase, consultas de solo lectura a `pg_catalog` del 12 de diciembre de 2026); `db/migrations/` (de `0001` a `0201`); `src/lib/db.ts`; `src/lib/auth.ts`; `src/server/` (procesos por dominio); `src/server/ia/`; `src/proxy.ts`; `docs/estado/servicios-externos.md`; `docs/historico/diagrama-entidad-relacion.md` y `docs/historico/diagrama-flujo-datos.md` (diagramas anteriores, que esta entrega actualiza); `docs/04-modelo-de-datos/esquema.dbml`; `CLAUDE.md`.
 

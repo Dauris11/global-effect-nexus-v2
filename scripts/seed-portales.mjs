@@ -188,7 +188,7 @@ try {
                                  fecha_ingreso, usuario_id)
          VALUES ($1, $2, 'becado', 'activo',
                  'Licenciatura en Contabilidad',
-                 'Universidad Católica Tecnológica del Cibao',
+                 'Universidad Católica del Cibao',
                  CURRENT_DATE - INTERVAL '18 months', $3)
          RETURNING id`,
         [usuario.nombre, EMAIL_ESTUDIANTE, usuario.id],

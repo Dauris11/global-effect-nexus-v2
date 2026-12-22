@@ -2,7 +2,7 @@
 
 ## Tercera entrega: objetivos específicos, marco teórico y vulnerabilidad del sistema
 
-Universidad Católica Tecnológica del Cibao (UCATECI) · ISC 109 Proyecto Integrador de Conocimientos
+Universidad Católica del Cibao (UCATECI) · ISC 109 Proyecto Integrador de Conocimientos
 
 **Fuentes en el repositorio:** `docs/entregables/guia-entregas.pdf` (guía oficial de la materia),
 `docs/historico/borrador-tesis-nov-2026.md` (objetivo general de la segunda entrega), `CLAUDE.md`,

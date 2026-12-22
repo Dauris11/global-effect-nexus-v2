@@ -2,7 +2,7 @@
 
 ## Anexo de la cuarta entrega: diccionario de datos completo del esquema `public`
 
-Universidad Católica Tecnológica del Cibao (UCATECI) · ISC 109 Proyecto Integrador de Conocimientos
+Universidad Católica del Cibao (UCATECI) · ISC 109 Proyecto Integrador de Conocimientos
 
 **Fuentes en el repositorio:** catálogo de la base de datos real (PostgreSQL 17.6 en Supabase), leído con consultas de solo lectura a `pg_catalog` (`pg_class`, `pg_attribute`, `pg_constraint`, `pg_attrdef`) el 12 de diciembre de 2026; `db/migrations/` (comentarios de la migración que crea cada tabla y cada columna); `src/lib/rbac.ts`; `CLAUDE.md`.
 

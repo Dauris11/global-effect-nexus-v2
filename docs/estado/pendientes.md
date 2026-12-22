@@ -11,6 +11,10 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 (historial) o en su plan. Los temas grandes tienen plan propio en
 [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md).
 
+**Cerrado el 22 dic 2026**
+
+- [x] Nombre de la UCATECI (0214): el catálogo decía «Universidad Católica Tecnológica del Cibao»; ahora «Universidad Católica del Cibao», también en la semilla de portales y en las entregas de `docs/tesis`.
+
 **Cerrado el 21 dic 2026**
 
 - [x] Solicitudes por quién pide (0210): el estudiante solo pide Transporte (pasaje) y Materiales; el personal pide Evento, Actividad (nombre, fecha y presupuesto opcional; solo aprobación, no pasan a cuentas por pagar), Materiales de oficina, Otro y Compra con cotización desde el mismo selector. El servidor rechaza el tipo que no le toca al rol (`tipo_no_permitido`); una vieja conserva su tipo al editarla.
