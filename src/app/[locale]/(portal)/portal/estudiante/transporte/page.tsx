@@ -74,7 +74,7 @@ export default async function PaginaTransporteEstudiante({
       />
 
       <Tabs defaultValue="mapa" className="space-y-5">
-        <TabsList className="grid w-full grid-cols-3 sm:w-[28rem]">
+        <TabsList>
           <TabsTrigger value="mapa" className="gap-2">
             <Navigation className="size-4" />
             {t("liveTrackingTab")}

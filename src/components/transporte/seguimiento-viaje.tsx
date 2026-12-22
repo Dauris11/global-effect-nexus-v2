@@ -8,7 +8,7 @@ import { AlertCircle, Bus, CheckCircle2, Clock, Flag, MapPin } from "@/component
 import type { TransporteParada, TransporteViaje } from "@/lib/transporte";
 import type { EstadoEspera } from "@/lib/transporte-espera";
 import { cn } from "@/lib/utils";
-import { MapaRutaNativo } from "./mapa-ruta-nativo";
+import { MapaRutaInteractivo } from "./mapa-ruta-interactivo";
 import { TarjetaEspera } from "./tarjeta-espera";
 
 /**
@@ -105,7 +105,7 @@ export function SeguimientoViaje({
         <TarjetaEspera key={e.horarioId} inicial={e} />
       ))}
 
-      <MapaRutaNativo paradas={paradas} guagua={guagua} enCamino={vivo} paradaDestacada={miParada} vivienda={vivienda} />
+      <MapaRutaInteractivo paradas={paradas} guagua={guagua} enCamino={vivo} paradaDestacada={miParada} vivienda={vivienda} />
       {vivo && !guagua && <p className="text-meta">{t("sinGps")}</p>}
     </div>
   );

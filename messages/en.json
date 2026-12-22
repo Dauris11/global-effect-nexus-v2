@@ -10885,7 +10885,13 @@
       "pasoLlego": "Arrived",
       "proxima": "Next stop: {parada}",
       "proximaMin": "Next stop: {parada} · about {min} min",
-      "sinGps": "The driver isn't sharing their location yet; the bus will show on the map when they do."
+      "sinGps": "The driver isn't sharing their location yet; the bus will show on the map when they do.",
+      "acercar": "Zoom in",
+      "alejar": "Zoom out",
+      "verRuta": "View full route",
+      "parada": "Stop {num}",
+      "minutos": "{min} min from start",
+      "comoLlegar": "Directions"
     },
     "combustible": {
       "titulo": "Fuel",

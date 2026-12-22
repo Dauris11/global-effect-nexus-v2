@@ -10885,7 +10885,13 @@
       "pasoLlego": "Llegó",
       "proxima": "Próxima parada: {parada}",
       "proximaMin": "Próxima parada: {parada} · unos {min} min",
-      "sinGps": "El chofer aún no comparte su ubicación; la guagua aparecerá en el mapa cuando lo haga."
+      "sinGps": "El chofer aún no comparte su ubicación; la guagua aparecerá en el mapa cuando lo haga.",
+      "acercar": "Acercar",
+      "alejar": "Alejar",
+      "verRuta": "Ver ruta completa",
+      "parada": "Parada {num}",
+      "minutos": "{min} min desde el inicio",
+      "comoLlegar": "Cómo llegar"
     },
     "combustible": {
       "titulo": "Combustible",
