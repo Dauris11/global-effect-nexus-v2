@@ -206,8 +206,8 @@ export function FormUniversidad({
             </Campo>
             <Campo id={`u-redondeo-${k}`} etiqueta={t("rules.rounding")}>
               <select id={`u-redondeo-${k}`} name="redondeo" defaultValue={universidad?.redondeo_indice ?? "truncar"} className={CLASE_SELECT}>
-                <option value="truncar">{t("rules.truncate")}</option>
-                <option value="redondear">{t("rules.round")}</option>
+                <option value="truncar">{t("rules.truncate", { n: 2 })}</option>
+                <option value="redondear">{t("rules.round", { n: 2 })}</option>
               </select>
             </Campo>
             <Campo id={`u-decimales-${k}`} etiqueta={t("rules.decimals")}>

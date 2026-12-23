@@ -184,7 +184,9 @@ export async function crearPromesaDonacion(datos: {
   }
 
   const numCuotas = Math.max(1, Math.min(60, Number(datos.cuotasCantidad || 1)));
-  const montoPorCuota = Number((datos.montoTotal / numCuotas).toFixed(2));
+  // Los céntimos que no se reparten van en la última: tres cuotas de 33.33 no suman 100.
+  const montoPorCuota = Math.floor((datos.montoTotal * 100) / numCuotas + 1e-6) / 100;
+  const ultimaCuota = Math.round((datos.montoTotal - montoPorCuota * (numCuotas - 1)) * 100) / 100;
 
   try {
     const promesaId = await enTransaccionComo<string>(await contextoDe(usuario), async (cliente) => {
@@ -217,26 +219,19 @@ export async function crearPromesaDonacion(datos: {
       const pId = promRows[0].id;
 
       // Generar calendario de cuotas
-      const fechaBase = new Date(datos.fechaInicio);
+      const mesesEntreCuotas = { unica: 0, mensual: 1, trimestral: 3, semestral: 6, anual: 12 }[datos.frecuencia];
+      const [anio, mes, dia] = datos.fechaInicio.split("-").map(Number);
       for (let i = 1; i <= numCuotas; i++) {
-        const fechaCuota = new Date(fechaBase);
-        if (datos.frecuencia === "mensual") {
-          fechaCuota.setMonth(fechaBase.getMonth() + (i - 1));
-        } else if (datos.frecuencia === "trimestral") {
-          fechaCuota.setMonth(fechaBase.getMonth() + (i - 1) * 3);
-        } else if (datos.frecuencia === "semestral") {
-          fechaCuota.setMonth(fechaBase.getMonth() + (i - 1) * 6);
-        } else if (datos.frecuencia === "anual") {
-          fechaCuota.setFullYear(fechaBase.getFullYear() + (i - 1));
-        }
-
-        const fechaIso = fechaCuota.toISOString().slice(0, 10);
+        // Un compromiso del día 31 vence el último día de los meses más cortos, no el 1 o el 3 del siguiente.
+        const meses = mes - 1 + (i - 1) * mesesEntreCuotas;
+        const ultimoDia = new Date(Date.UTC(anio, meses + 1, 0)).getUTCDate();
+        const fechaIso = new Date(Date.UTC(anio, meses, Math.min(dia, ultimoDia))).toISOString().slice(0, 10);
 
         await cliente.query(
           `INSERT INTO contabilidad.promesa_cuota (
              promesa_id, numero_cuota, fecha_vencimiento, monto, estado
            ) VALUES ($1, $2, $3, $4, 'pendiente')`,
-          [pId, i, fechaIso, montoPorCuota]
+          [pId, i, fechaIso, i === numCuotas ? ultimaCuota : montoPorCuota]
         );
       }
 

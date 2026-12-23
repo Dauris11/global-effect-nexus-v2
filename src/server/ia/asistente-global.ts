@@ -171,6 +171,48 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     puede: conPermiso("contabilidad.leer"),
   },
   {
+    identificadores: ["impuestos", "606", "607", "formatos dgii"],
+    etiqueta: "Impuestos DGII",
+    descripcion: "Formatos 606, 607, 608 y 609, liquidaciones y calendario fiscal.",
+    ruta: "/contabilidad/impuestos",
+    puede: conPermiso("contabilidad.leer"),
+  },
+  {
+    identificadores: ["retenciones", "constancia de retencion"],
+    etiqueta: "Retenciones",
+    descripcion: "Constancias de retención de ISR e ITBIS a proveedores.",
+    ruta: "/contabilidad/retenciones",
+    puede: conPermiso("contabilidad.leer"),
+  },
+  {
+    identificadores: ["activos fijos", "depreciacion"],
+    etiqueta: "Activos fijos",
+    descripcion: "Activos capitalizados y su depreciación mensual.",
+    ruta: "/contabilidad/activos-fijos",
+    puede: conPermiso("contabilidad.leer"),
+  },
+  {
+    identificadores: ["ordenes de compra", "orden de compra"],
+    etiqueta: "Órdenes de compra",
+    descripcion: "Órdenes a proveedores y su aprobación.",
+    ruta: "/contabilidad/ordenes-compra",
+    puede: conPermiso("contabilidad.leer"),
+  },
+  {
+    identificadores: ["terceros", "debida diligencia"],
+    etiqueta: "Terceros",
+    descripcion: "Personas y empresas relacionadas y su debida diligencia (Ley 155-17).",
+    ruta: "/contabilidad/terceros",
+    puede: conPermiso("contabilidad.leer"),
+  },
+  {
+    identificadores: ["donaciones", "donacion", "promesa de donacion"],
+    etiqueta: "Donaciones",
+    descripcion: "Donaciones recibidas y promesas con su calendario de cobro.",
+    ruta: "/contabilidad/donaciones",
+    puede: conPermiso("contabilidad.leer"),
+  },
+  {
     identificadores: [
       "portal contabilidad",
       "inicio contabilidad",

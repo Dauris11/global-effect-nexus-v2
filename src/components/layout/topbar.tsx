@@ -16,7 +16,6 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { BuscadorComandos } from "@/components/layout/buscador-comandos";
 import { Campana, type DatosCampana } from "@/components/layout/campana";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { AvatarPersona } from "@/components/app/avatar-persona";
 import { RolBadge } from "@/components/app/rol-badge";
@@ -220,12 +219,7 @@ export function TopBar({
             className="flex h-9 items-center gap-2 rounded-full border border-linea pr-1 pl-3 transicion-control hover:shadow-card active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Menu className="size-4 text-tinta" />
-            <Avatar className="size-7">
-              {foto && <AvatarImage src={foto} alt="" />}
-              <AvatarFallback className="bg-marca-100 text-marca-800 text-xs font-semibold">
-                {inicial(nombre)}
-              </AvatarFallback>
-            </Avatar>
+            <AvatarPersona nombre={nombre} url={foto} tamano="sm" nombreAlLado />
           </DropdownMenuTrigger>
 
           <DropdownMenuContent align="end" sideOffset={8} className="w-72 max-w-[calc(100vw-1.5rem)] rounded-card border-linea p-2 shadow-elevada">
@@ -304,8 +298,4 @@ export function TopBar({
       />
     </header>
   );
-}
-
-function inicial(nombre: string): string {
-  return nombre.trim().charAt(0).toUpperCase() || "?";
 }

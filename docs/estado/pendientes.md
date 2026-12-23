@@ -32,9 +32,9 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] Reglamento de cada universidad (0232): UCATECI (dic. 2025), UTESA (Res. 03/2026) y UNPHU (VCAC-200-REG-005) leídos del PDF oficial y cargados con artículos y enlace; la UASD sigue con la Res. 2003-084. UTESA: la D reprueba, la retirada no cuenta y el índice va a una décima. UNPHU: nueva regla de repetidas `mejor_aprobada` (`intentosDelIndice`, y en SQL `indice_estudiante`). Mínimo 2.00 en las tres. Ningún índice actual cambió.
 - [ ] UCATECI Medicina pide 2.80 y el sistema solo guarda un mínimo por universidad (2.00). Hoy no hay becados en Medicina; si entra uno, hace falta un mínimo por carrera.
 - [ ] UASD: su plan operativo de 2026 menciona un reglamento de rendimiento nuevo; revisar si sale.
-- [x] Vuelven al menú contable impuestos, retenciones, activos fijos, órdenes de compra, terceros y donaciones. Emitir o anular retenciones, crear terceros, la debida diligencia y registrar donaciones o promesas solo pedían sesión: ahora piden `contabilidad.registrar` o `aprobar` (probado con estudiante y docente).
+- [x] Vuelven al menú contable impuestos, retenciones, activos fijos, órdenes de compra, terceros y donaciones. Emitir o anular retenciones, crear terceros, la debida diligencia y registrar donaciones o promesas solo pedían sesión: ahora piden `contabilidad.registrar` o `aprobar` (probado con estudiante y docente). Guardar en las seis y aprobar: `scripts/probar-pantallas-contables-bd.ts`. Corregidas las cuotas de una promesa (sumaban céntimos de menos y el día 31 saltaba de mes).
 - [ ] Retenciones: no hay botón para anular una constancia (la acción existe y no se usa).
-- [ ] Activos fijos y donaciones en especie: sus asientos dependen de cuentas que el catálogo no tiene (ver «Catálogo contable»).
+- [ ] Activos fijos y donaciones en especie: la depreciación mensual y la donación en especie avisan que falta la cuenta y no guardan nada, hasta que el catálogo la tenga (ver «Catálogo contable»).
 - [x] Menú de la cuenta: foto, filas más altas, idioma con dos botones y el icono a su tamaño. En el teléfono, la fila de pestañas de un módulo se coloca en la abierta.
 - [x] Índice de cada universidad configurable (0231): a letras, retiradas, redondeo y mínimos se suman decimales, repetidas (última o todas) y notas de corte de 0 a 100. El mínimo es el de la universidad y, si no tiene, el general, en todas las pantallas. UNPHU cuenta todas las repetidas. La ficha rechazaba el índice máximo 100, así que la UASD no se podía editar: corregido. Prueba: `scripts/probar-indice-universidad-bd.ts`.
 - [x] La portada pública ya no la edita Contabilidad (0231).
@@ -191,10 +191,9 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
       pénsum, anotados y omitidos). **Medicina y Nutrición** son escaneos sin texto: subirlos con «Leer el pensum con
       Elly AI» cuando haya clave de IA. PUCMM salió del catálogo (migración 0207); sus 3 becados quedaron sin universidad.
 - [ ] **Pensums y reglas por investigar** (pendiente de la extensión de Chrome, decisión del usuario: se cargan como
-  propuesta sin confirmar): UTESA y PUCMM sin ninguna carrera en el catálogo; UASD con 15 carreras sin pensum (uasd.edu.do
+  propuesta sin confirmar): UASD con 15 carreras sin pensum (uasd.edu.do
   solo publica listados de oferta y su visor de planes no carga: subirlos con «Leer el pensum con Elly AI»). Reglas del
-  índice: PUCMM y UNPHU cargadas desde sus reglamentos oficiales como propuesta (migración `0204`, con artículos y
-  fuente en el resumen); UTESA no publica cómo calcula el índice. Las tres siguen sin confirmar (UCATECI y UASD sí). 12 de 13 becados sin carrera asignada.
+  índice: cargadas las cuatro de su reglamento oficial (0232, 23 dic 2026). 12 de 13 becados sin carrera asignada.
   Decidido el 23 dic 2026: el índice es el de cada universidad y todo se configura en su ficha.
 - [x] **Subida directa con progreso real (20 dic 2026, decisión del usuario):** el navegador sube a Storage con una
   URL firmada de un solo uso (bucket privado temporal `subidas`, migración 0203; `prepararSubida` firma
@@ -1243,7 +1242,7 @@ El resumen vigente está al principio del archivo («Resumen de lo abierto (13 d
       - [ ] **Sin cargar de `docs/PENSUMS`:** UNPHU · Doctor en Medicina Veterinaria (folleto de dos columnas con celdas desalineadas y prerrequisitos escritos con «/» y «,» sin aclarar si son «y» u «o») y UNPHU · Ingeniería Agronómica (el PDF repite la etiqueta «Semestre 10» en dos tablas y los períodos no cuadran con los totales). Hace falta una persona que los transcriba o confirme la notación.
       - [ ] **Faltan:** pénsum de UTESA, UASD (y PUCMM), requisitos de graduación y fórmula del promedio/índice. Se cargan con la lista pegada o con `cargar-pensum.mjs`; el OCR de PDF es la fase 4.
       - [ ] **Versión de los pénsums de UNPHU:** los PDF sin sufijo (Industrial, Gestión Aeronáutica, Psicología Organizacional y las dos de Educación/Física) se cargaron como versión `2024`, el resto como `2024-1` (viene en el nombre del archivo). Confirmar con la universidad.
-      - [ ] **Confirmar las reglas de UCATECI** (y definir las de las demás): ver arriba; la fase 3 las aplicará con `calcularIndice`.
+      - [x] **Confirmar las reglas de UCATECI** y las de las demás (0232, 23 dic 2026); la fase 3 las aplicará con `calcularIndice`.
       - [x] **Permisos propios (migración `0096`):** `catalogo.leer` y `catalogo.escribir` (admin y super_admin), en lugar de `academico.*`, que de fábrica también tienen docentes y estudiantes. La entrada «Universidades» del menú cuelga de `catalogo.leer`, así que aparece en `/configuracion/visibilidad` (se oculta o bloquea por rol, y el bloqueo alcanza a las rutas hijas) y en `/configuracion/permisos` (excepciones por persona).
       - [x] **Reglas de calificación por universidad** (`universidad.puntos_por_letra`, `letra_minima_aprobar`, `retirada_cuenta_en_divisor`, `redondeo_indice`, `reglas_confirmadas`) y `src/lib/indice-academico.ts` con 6 pruebas. La `R` es retirada. Para UCATECI el índice del reporte de validación (3,56) solo se reproduce contando los 3 créditos de la retirada en el divisor y truncando a 2 decimales (746/209 = 3,569): es una **deducción**, por eso `reglas_confirmadas` queda en falso hasta que el usuario las confirme con el reglamento.
       - [x] **Documentos de prueba de la base de conocimiento** (17, uno o más por agente, más casos de borde: vencido, inactivo, sin verificar, compartido): `db/datos/conocimiento-prueba.mjs`, `scripts/sembrar-conocimiento-prueba.mjs` y guía de preguntas en `docs/estado/pruebas-conocimiento.md`. Se borran con `--borrar`.
