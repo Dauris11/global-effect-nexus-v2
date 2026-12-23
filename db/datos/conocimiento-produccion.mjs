@@ -184,7 +184,8 @@ Si el código no es válido o ya venció, pide uno nuevo. Si hiciste demasiados 
 - dir_habitudes: el director de Habitudes.
 - chofer: el operador de la guagua.
 
-Reglas del índice: en Académico, Universidades, se entra en la universidad y se pulsa Editar. En «Cómo calcula esta universidad el índice» se ponen el valor de cada letra, la letra mínima, qué pasa con las retiradas y las repetidas, los decimales, los mínimos y, si califica de 0 a 100, con qué nota se aprueba.
+Reglas del índice: en Académico, Universidades, se entra en la universidad y se pulsa Editar. En «Cómo calcula esta universidad el índice» se ponen el valor de cada letra, la letra mínima, qué pasa con las retiradas y las repetidas, los decimales, los mínimos y, si califica de 0 a 100, con qué nota se aprueba. Las cuatro universidades tienen cargadas las reglas de su reglamento oficial, con sus artículos y el enlace.
+Pantallas de contabilidad: en el menú de Contabilidad, Órdenes de compra, Retenciones y Terceros están en «Por pagar»; Donaciones, en «Bancos y cajas»; Impuestos DGII y Activos fijos, en «Cierre e impuestos». Dirección las encuentra como pestañas dentro de Contabilidad.
 
 Anuncios de la portada: quien tiene el permiso de editar la portada (owner, developer y Administración) entra en Configuración, Anuncios. «Crear anuncio» admite una imagen, un video de hasta 20 MB o un afiche que ya trae el texto. Los anuncios activos pasan en diapositivas sobre el fondo, en el orden de la lista. «Cambiar fondo» pone otro video u otra foto, y «Volver al original» recupera el video del portal.
 

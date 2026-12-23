@@ -61,6 +61,12 @@ export type ReglamentoDeUniversidad = FilaReglas & {
   reglamento_actualizado: string | null;
 };
 
+const COMO_CUENTA_REPETIDA: Record<FilaReglas["repetidas_indice"], string> = {
+  ultima: "cuenta una vez, con su último resultado",
+  todas: "cuenta todas las veces que se cursó",
+  mejor_aprobada: "cuenta en cada intento reprobado y una sola vez entre los aprobados, con la nota más alta",
+};
+
 /**
  * Lo que dice la ficha de una universidad. Requisitos y resumen son texto libre que
  * escribe el personal: van envueltos como datos para que el modelo los lea como
@@ -69,7 +75,7 @@ export type ReglamentoDeUniversidad = FilaReglas & {
 function bloqueDeUniversidad(u: ReglamentoDeUniversidad, p: ValoresParametros): string {
   const lineas = [
     `   - ${u.siglas} (${u.nombre}), régimen por ${u.regimen}${u.reglamento_actualizado ? `, reglamento vigente desde ${u.reglamento_actualizado}` : ""}${u.reglas_confirmadas ? "" : " (reglas aún POR CONFIRMAR con el reglamento oficial)"}:`,
-    `     Letras: ${textoDePuntos(u.puntos_por_letra)}; aprueba desde ${u.letra_minima_aprobar}; la materia retirada ${u.retirada_cuenta_en_divisor ? "sí" : "no"} cuenta en el índice; el índice se ${u.redondeo_indice === "redondear" ? "redondea" : "trunca"} a ${u.decimales_indice} decimal(es)${u.indice_maximo ? ` (escala sobre ${u.indice_maximo})` : ""}; una materia repetida ${u.repetidas_indice === "todas" ? "cuenta todas las veces que se cursó" : "cuenta una vez, con su último resultado"}.${(u.indice_maximo ?? 0) > 10 ? ` Se califica de 0 a 100: aprueba con ${u.nota_aprobatoria} y ${u.nota_retirada_maxima} o menos es retirada.` : ""}`,
+    `     Letras: ${textoDePuntos(u.puntos_por_letra)}; aprueba desde ${u.letra_minima_aprobar}; la materia retirada ${u.retirada_cuenta_en_divisor ? "sí" : "no"} cuenta en el índice; el índice se ${u.redondeo_indice === "redondear" ? "redondea" : "trunca"} a ${u.decimales_indice} decimal(es)${u.indice_maximo ? ` (escala sobre ${u.indice_maximo})` : ""}; una materia repetida ${COMO_CUENTA_REPETIDA[u.repetidas_indice]}.${(u.indice_maximo ?? 0) > 10 ? ` Se califica de 0 a 100: aprueba con ${u.nota_aprobatoria} y ${u.nota_retirada_maxima} o menos es retirada.` : ""}`,
     `     Índice mínimo: acumulado ${u.indice_minimo_acumulado ?? p["becas.indice_minimo"]}, del período ${u.indice_minimo_periodo ?? u.indice_minimo_acumulado ?? p["becas.indice_minimo"]}. Tope de créditos por período: ${u.creditos_maximos_periodo ?? p["becas.creditos_maximos_cuatrimestre"]}.`,
   ];
 

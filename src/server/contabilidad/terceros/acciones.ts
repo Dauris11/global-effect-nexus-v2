@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requerirUsuario } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { cedulaValida, rncValido } from "@/lib/contabilidad/identificacion";
 import { enTransaccionComo } from "@/lib/db";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
@@ -29,6 +30,7 @@ export async function crearTercero(datos: {
   esEmpleado?: boolean;
 }): Promise<EstadoAccionTercero> {
   const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "contabilidad.registrar")) return { ok: false, error: "No tienes permiso para hacer esto" };
   const idLimpio = datos.identificacion.replace(/\D/g, "");
 
   if (datos.tipoId === "rnc") {
@@ -105,6 +107,7 @@ export async function registrarDebidaDiligencia(datos: {
   soporteUrl?: string;
 }): Promise<EstadoAccionTercero> {
   const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "contabilidad.registrar")) return { ok: false, error: "No tienes permiso para hacer esto" };
 
   if (!datos.origenFondosDeclarado.trim()) {
     return { ok: false, error: "El origen de fondos es obligatorio (Ley 155-17)" };

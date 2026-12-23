@@ -91,18 +91,15 @@ usuario» con la política y anotarlo en `auditoria-roles.md`.
 - **Formatos DGII:** 606, 607, 608 y 609 se generan como TXT con prevalidación de RNC/NCF y envío en
   cero (`src/server/contabilidad/dgii/formatos-txt.ts`), y se descargan por
   `/api/contabilidad/exportar/[tipo]` (con `contabilidad.leer`); también hay Excel del 606. La
-  pantalla `/contabilidad/impuestos` vive pero está fuera del menú (tema f).
+  pantalla `/contabilidad/impuestos` volvió al menú el 23 dic 2026.
 - **Conciliación automática:** al subir el extracto CSV se concilia sola la coincidencia exacta de
   referencia y monto (`src/server/contabilidad/bancos/acciones.ts:336`); la conciliación n-a-m está
   en la `0181`.
 - **Falta:** coincidencia aproximada (fecha o monto cercanos, sugerida y no automática), formatos de
   extracto distintos del CSV de Santa Cruz, y el envío a la DGII (hoy se descarga el TXT y se sube a
-  mano). `guardarDeclaracion` y `marcarDeclaracionPresentada`
-  (`src/server/contabilidad/dgii/acciones.ts:25`, `:85`) solo piden sesión y ninguna pantalla las usa:
-  exigir permiso o retirarlas.
+  mano). `guardarDeclaracion` y `marcarDeclaracionPresentada` ya piden permiso; ninguna pantalla las usa.
 
-**Fases.** (1) Devolver Impuestos al menú si Contabilidad lo va a usar (depende de f); (2) permiso en
-las acciones de declaración; (3) sugerencias de conciliación aproximada; (4) otros bancos, cuando
+**Fases.** (1) Impuestos al menú y (2) permiso en las acciones de declaración: hechas; (3) sugerencias de conciliación aproximada; (4) otros bancos, cuando
 haya muestra de su extracto.
 
 **Decide:** Contabilidad (si usa Impuestos en el portal, qué bancos); desarrollo.
@@ -113,18 +110,15 @@ haya muestra de su extracto.
 retirados del menú»): nómina, impuestos, retenciones, activos fijos, consumibles, calculadoras,
 centros de costo, órdenes de compra, comprobantes recibidos, terceros, fondos, donaciones, rendición
 por fondo y el `/reportes` repetido. Verificado el 13 dic 2026:
-- **Volvió:** nómina (`src/lib/contabilidad/modulos.ts`, entradas de nómina).
+- **Volvieron:** nómina y, el 23 dic 2026, impuestos, retenciones, activos fijos, órdenes de compra, terceros y donaciones.
 - **Ya no tienen ruta:** consumibles y el `/reportes` de contabilidad.
-- **Siguen vivos fuera del menú (11):** `impuestos`, `retenciones`, `activos-fijos`, `calculadoras`,
-  `centros-costo`, `ordenes-compra`, `comprobantes-recibidos`, `terceros`, `fondos`, `donaciones` y
-  `rendicion`, cada uno con su `page.tsx` bajo `contabilidad/` y su código en
-  `src/server/contabilidad/` (`dgii`, `retenciones`, `activos-fijos`, `calculadoras`, `centros-costo`,
-  `compras`, `comprobantes`, `terceros`, `fondos`, `donaciones`, `rendicion`).
+- **Siguen vivos fuera del menú (5):** `calculadoras`, `centros-costo`, `comprobantes-recibidos`, `fondos` y
+  `rendicion`, cada uno con su `page.tsx` bajo `contabilidad/` y su código en `src/server/contabilidad/`.
 - **Bandeja:** no hace falta una pantalla nueva. `/bandeja` redirige a `/inicio`, cuyo motor ya
   reúne lo que hay que aprobar (`src/server/prioridades/providers/solicitudes.ts` y `contabilidad.ts`:
   solicitudes, altas de expediente, comprobantes, asientos, CxP). Falta extenderlo con proveedores.
 
-**Fases.** (1) Por cada uno de los 11: volver al menú, fusionarlo con otro módulo o borrarlo
+**Fases.** (1) Por cada uno de los 5: volver al menú, fusionarlo con otro módulo o borrarlo
 (ruta, server y, con migración, sus tablas si no tienen datos); (2) proveedores de `/inicio` que
 faltan para aprobar: evidencias de servicio, rendiciones y órdenes de compra por aprobar.
 

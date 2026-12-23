@@ -104,7 +104,7 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
           withdrawn: universidad.retirada_cuenta_en_divisor ? t("rules.withdrawnYes") : t("rules.withdrawnNo"),
           rounding: universidad.redondeo_indice === "truncar" ? t("rules.truncate") : t("rules.round"),
           decimals: t("rules.decimalsValue", { n: universidad.decimales_indice }),
-          repeated: universidad.repetidas_indice === "todas" ? t("rules.repeatedAll") : t("rules.repeatedLast"),
+          repeated: t(`rules.repeatedRule.${universidad.repetidas_indice}`),
         })}
       </p>
 

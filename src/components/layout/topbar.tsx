@@ -18,6 +18,7 @@ import { BuscadorComandos } from "@/components/layout/buscador-comandos";
 import { Campana, type DatosCampana } from "@/components/layout/campana";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { AvatarPersona } from "@/components/app/avatar-persona";
 import { RolBadge } from "@/components/app/rol-badge";
 import {
   DropdownMenu,
@@ -27,9 +28,6 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -58,6 +56,14 @@ import { cn } from "@/lib/utils";
 
 /** El sistema operativo no cambia mientras la página está abierta. */
 const sinSuscripcion = () => () => {};
+
+/* Las filas del menú de la cuenta: más altas y redondas que las de un menú de acciones, y de 44 px con el dedo. */
+const FILA_CUENTA =
+  "min-h-10 cursor-pointer gap-3 rounded-control px-2 font-medium text-tinta pointer-coarse:min-h-11 [&_svg:not([class*='size-'])]:size-[18px] [&_svg]:text-tinta-2";
+const SEPARADOR_CUENTA = "-mx-2 my-2 bg-linea";
+/* El marcador de radio se quita: el fondo ya dice cuál está puesto. */
+const OPCION_IDIOMA =
+  "h-8 min-w-11 cursor-pointer justify-center rounded-full px-3 py-0 text-xs font-semibold text-tinta-2 pointer-coarse:h-10 data-[state=checked]:bg-marca-500 data-[state=checked]:text-primary-foreground [&>span]:hidden";
 
 export function TopBar({
   rol,
@@ -222,29 +228,32 @@ export function TopBar({
             </Avatar>
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="end" className="w-64">
+          <DropdownMenuContent align="end" sideOffset={8} className="w-72 max-w-[calc(100vw-1.5rem)] rounded-card border-linea p-2 shadow-elevada">
             {/* Quién eres y con qué rol: la insignia del rol vive aquí y no
                 en la barra, que ya no tiene sitio para lo que no se usa. */}
-            <DropdownMenuLabel className="flex flex-col gap-1.5 py-2">
-              <span className="truncate text-[15px] font-semibold text-tinta">{nombre}</span>
-              <RolBadge rol={rol} className="self-start" />
+            <DropdownMenuLabel className="flex items-center gap-3 px-2 py-2">
+              <AvatarPersona nombre={nombre} url={foto} tamano="lg" nombreAlLado />
+              <span className="flex min-w-0 flex-col items-start gap-1">
+                <span className="line-clamp-2 text-[15px] leading-tight font-semibold text-tinta">{nombre}</span>
+                <RolBadge rol={rol} />
+              </span>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className={SEPARADOR_CUENTA} />
 
-            <DropdownMenuItem asChild>
+            <DropdownMenuItem asChild className={FILA_CUENTA}>
               <Link href="/configuracion/perfil">
                 <User />
                 {t("profile")}
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem asChild>
+            <DropdownMenuItem asChild className={FILA_CUENTA}>
               <Link href="/configuracion/apariencia">
                 <Palette />
                 {t("appearance")}
               </Link>
             </DropdownMenuItem>
             {rol === "contabilidad" && (
-              <DropdownMenuItem asChild>
+              <DropdownMenuItem asChild className={FILA_CUENTA}>
                 <Link href="/contabilidad/configuracion">
                   <Settings />
                   {t("accountingSettings")}
@@ -252,7 +261,7 @@ export function TopBar({
               </DropdownMenuItem>
             )}
             {tieneConfiguracion && (
-              <DropdownMenuItem asChild>
+              <DropdownMenuItem asChild className={FILA_CUENTA}>
                 <Link href="/configuracion">
                   <Settings />
                   {t("settings")}
@@ -260,30 +269,27 @@ export function TopBar({
               </DropdownMenuItem>
             )}
 
-            <DropdownMenuSeparator />
-            {/* Sub-menú: el idioma ocupaba tres filas del menú para algo que se
-                cambia una vez. Un radio deja claro cuál está activo sin depender
-                del peso de la letra. */}
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                <Globe2 />
-                {t("languageCurrent", {
-                  actual: idioma === "es" ? t("spanish") : t("english"),
-                })}
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                <DropdownMenuRadioGroup
-                  value={idioma}
-                  onValueChange={(codigo) => router.replace(ruta, { locale: codigo })}
-                >
-                  <DropdownMenuRadioItem value="es">{t("spanish")}</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="en">{t("english")}</DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
+            {/* Los dos idiomas a la vista: un submenú lateral no cabía en el teléfono y pedía dos toques. */}
+            <DropdownMenuSeparator className={SEPARADOR_CUENTA} />
+            <div className="flex min-h-10 items-center gap-3 px-2 py-1 text-sm font-medium text-tinta">
+              <Globe2 aria-hidden className="size-[18px] shrink-0 text-tinta-2" />
+              <span id="cuenta-idioma" className="flex-1">{t("language")}</span>
+              <DropdownMenuRadioGroup
+                aria-labelledby="cuenta-idioma"
+                value={idioma}
+                onValueChange={(codigo) => router.replace(ruta, { locale: codigo })}
+                className="flex rounded-full bg-muted p-0.5"
+              >
+                {(["es", "en"] as const).map((codigo) => (
+                  <DropdownMenuRadioItem key={codigo} value={codigo} aria-label={t(codigo === "es" ? "spanish" : "english")} className={OPCION_IDIOMA}>
+                    {codigo.toUpperCase()}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </div>
 
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={onCerrarSesion} className="focus:bg-status-danger-bg focus:text-status-danger-fg [&_svg]:focus:text-status-danger-fg">
+            <DropdownMenuSeparator className={SEPARADOR_CUENTA} />
+            <DropdownMenuItem onSelect={onCerrarSesion} className={cn(FILA_CUENTA, "focus:bg-status-danger-bg focus:text-status-danger-fg [&_svg]:focus:text-status-danger-fg")}>
               <LogOut />
               {tAuth("signOut")}
             </DropdownMenuItem>

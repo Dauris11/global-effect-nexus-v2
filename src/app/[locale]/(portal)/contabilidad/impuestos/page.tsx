@@ -135,14 +135,14 @@ export default async function PaginaImpuestos({
       </form>
 
       <Tabs defaultValue="formatos" className="w-full">
-        <TabsList className="grid grid-cols-3 max-w-md bg-muted p-1 dark:bg-muted rounded-xl">
-          <TabsTrigger value="formatos" className="text-xs">
+        <TabsList>
+          <TabsTrigger value="formatos">
             {t("formatosDgii")}
           </TabsTrigger>
-          <TabsTrigger value="liquidaciones" className="text-xs">
+          <TabsTrigger value="liquidaciones">
             {t("liquidaciones")}
           </TabsTrigger>
-          <TabsTrigger value="calendario" className="text-xs">
+          <TabsTrigger value="calendario">
             {t("calendarioFiscal")}
           </TabsTrigger>
         </TabsList>

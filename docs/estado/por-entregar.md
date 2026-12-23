@@ -7,11 +7,9 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 - [ ] **Reglamento académico de cada universidad** (UCATECI, UNPHU, UTESA, UASD). Desde el 12 dic 2026 **se carga directo en el sistema**, sin pasar por el desarrollador: Académico › Universidades › (universidad) › Editar, secciones «Reglas del índice» y «Reglamento», y el PDF en «Reglamento oficial». Cuando cambie, se edita ahí. De cada uno hace falta:
   - [ ] Cómo se divide el año (cuatrimestres, semestres…) y cuántas rondas hay.
-  - [ ] Las letras y cuánto vale cada una, y la letra mínima para aprobar.
-  - [ ] Si una materia retirada cuenta o no al calcular el índice, y si se corta o se redondea.
-  - [ ] Máximo de créditos por cuatrimestre.
-  - [ ] Requisitos de graduación (créditos, servicio comunitario, idioma, tesis…).
-  - [ ] Índice mínimo para mantenerse y para la beca, del período y acumulado.
+  - [x] Letras, retiradas, repetidas, decimales y redondeo: cargados del reglamento oficial de las cuatro (23 dic 2026).
+  - [ ] Máximo de créditos por cuatrimestre: UCATECI, UNPHU y UTESA no dan una cifra, depende del pénsum de cada carrera. Confirmar si los topes puestos (24, 22 y 24) sirven.
+  - [x] Requisitos de graduación e índice mínimo del período y acumulado (23 dic 2026).
   - [ ] Calendario académico (inicio, fin, fecha para retirar materias, entrega de notas).
 - [ ] **Récord de notas del liceo** de los postulados: una muestra real (foto o PDF) para saber cómo viene.
   - Ya definido (25 nov 2026): es un promedio de las notas de bachillerato en **escala de 100**; **no se convierte** a la escala universitaria; con ese récord y otros factores la Fundación decide qué carrera puede tomar el estudiante. Mínimo para aceptar a un candidato: **89**, configurable (`Parámetros → becas.promedio_liceo_minimo`).
@@ -36,8 +34,9 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 - [x] **Filtros por los que pasa un postulado** antes de la Academia de Liderazgo: resuelto (12 dic 2026). Los requisitos se miden en persona; en el sistema solo se mueve de estado en el tablero de Estudiantes › Reclutamiento.
 - [x] **Promedio de secundaria** (23 dic 2026): se corta a dos decimales, igual que el papel (85,666 → 85,66). El récord de ejemplo da 89,29 general y 88,92 por año.
-- [ ] **Confirmar las reglas del índice de UNPHU y UTESA** en su ficha. UNPHU: si el índice va a uno o dos decimales («el valor de la décima no se altera»). UTESA: no publica cómo lo calcula.
-- [ ] **Índice mínimo propio de UCATECI y UTESA:** sin él se usa el general de Parámetros. UNPHU tiene cargado 2.00, por debajo del general.
+- [x] **Reglas del índice de UNPHU y UTESA** (23 dic 2026): leídas en sus reglamentos oficiales y confirmadas (0232).
+- [x] **Mínimo para la beca** (23 dic 2026): vale el de la universidad. UCATECI, UNPHU y UTESA piden 2.00 y la UASD, 60 de 100; el general (3.00) queda solo para quien no tiene universidad.
+- [x] **Pantallas contables** (23 dic 2026): vuelven al menú impuestos, retenciones, activos fijos, órdenes de compra, terceros y donaciones; el resto sigue oculto.
 - [ ] **Mariela Vargas y Yaritza Polanco** figuran con «PUCMM» (no es parte del programa): ¿a qué universidad pasan?
 - [ ] **Invitación por correo — hay que configurarlo para que funcione:**
   - [ ] En Supabase → Authentication → URL Configuration, agregar a «Redirect URLs» la dirección `https://TU-DOMINIO/establecer-clave` (y `http://localhost:3000/establecer-clave` para probar).

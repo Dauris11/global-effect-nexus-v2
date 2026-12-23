@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { calcularIndice, leerPuntosPorLetra, minimoParaIndice, textoIndice } from "../src/lib/indice-academico.ts";
+import { calcularIndice, intentosDelIndice, leerPuntosPorLetra, minimoParaIndice, textoIndice } from "../src/lib/indice-academico.ts";
 
 const ucateci = { puntosPorLetra: { A: 4, B: 3, C: 2, D: 1, F: 0 }, retiradaCuentaEnDivisor: true, redondeo: "truncar", decimales: 2, repetidas: "ultima", notaAprobatoria: 70, notaRetiradaMaxima: 30 };
 
@@ -104,4 +104,17 @@ test("UASD (0 a 100): un decimal, 30 o menos no pesa y las letras siguen a dos",
   assert.equal(minimoParaIndice(2.5, 3, null), 3);
   assert.equal(minimoParaIndice(62, 3, null), 70);
   assert.equal(textoIndice(78.33), "78.33");
+});
+
+test("repetidas: última, todas y la mejor aprobada", () => {
+  const intentos = [
+    { codigo: "m1", letra: "C" }, // la más reciente
+    { codigo: "M1", letra: "A" },
+    { codigo: "M1", letra: "F" },
+    { codigo: "M2", letra: "R" },
+  ];
+  const con = (repetidas) => intentosDelIndice(intentos, { ...ucateci, retiradaCuentaEnDivisor: false, letraMinima: "C", repetidas }).map((i) => i.letra).join("");
+  assert.equal(con("ultima"), "C");
+  assert.equal(con("todas"), "CAF");
+  assert.equal(con("mejor_aprobada"), "AF");
 });

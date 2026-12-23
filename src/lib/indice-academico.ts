@@ -10,13 +10,20 @@
  * de adivinar su valor.
  */
 
+/**
+ * Qué pesa de una materia repetida. `ultima`: una vez, con su último resultado. `todas`: cada intento.
+ * `mejor_aprobada`: cada reprobada y, de las aprobadas, solo la de nota más alta (UNPHU, Art. 32).
+ */
+export const REGLAS_REPETIDAS = ["ultima", "todas", "mejor_aprobada"] as const;
+export type ReglaRepetidas = (typeof REGLAS_REPETIDAS)[number];
+export const esReglaRepetidas = (v: unknown): v is ReglaRepetidas => (REGLAS_REPETIDAS as readonly unknown[]).includes(v);
+
 export type ReglasIndice = {
   puntosPorLetra: Record<string, number>;
   retiradaCuentaEnDivisor: boolean;
   redondeo: "truncar" | "redondear";
   decimales: number;
-  /** `ultima`: una materia repetida pesa una vez, con su último resultado. `todas`: pesa cada intento. */
-  repetidas: "ultima" | "todas";
+  repetidas: ReglaRepetidas;
   /** Cortes de la escala de 0 a 100; las universidades de letras no los usan. */
   notaAprobatoria: number;
   notaRetiradaMaxima: number;
@@ -28,7 +35,7 @@ export type FilaReglas = {
   retirada_cuenta_en_divisor: boolean;
   redondeo_indice: "truncar" | "redondear";
   decimales_indice: number;
-  repetidas_indice: "ultima" | "todas";
+  repetidas_indice: ReglaRepetidas;
   nota_aprobatoria: number;
   nota_retirada_maxima: number;
 };
@@ -84,6 +91,43 @@ export function notaNumerica(resultado: string): number | null {
 export const LETRAS_SIN_PUNTUACION = ["I", "IT", "P", "NP"] as const;
 const CONJUNTO_SIN_PUNTUACION = new Set<string>(LETRAS_SIN_PUNTUACION);
 
+/**
+ * Los intentos que entran en el índice acumulado, según la regla de repetidas. Recibe los resultados del más reciente
+ * al más antiguo. La misma regla está en SQL: `indice_estudiante` (migración 0232).
+ */
+export function intentosDelIndice<T extends { codigo: string; letra: string }>(
+  intentos: readonly T[],
+  reglas: ReglasIndice & { letraMinima: string },
+): T[] {
+  const puntosMinimos = reglas.puntosPorLetra[reglas.letraMinima.toUpperCase()];
+  const valorados = intentos.flatMap((intento) => {
+    const letra = intento.letra.trim().toUpperCase();
+    const nota = notaNumerica(letra);
+
+    if (letra === RETIRADA) return reglas.retiradaCuentaEnDivisor ? [{ intento, valor: 0, aprobada: false }] : [];
+    if (nota !== null) return nota > reglas.notaRetiradaMaxima ? [{ intento, valor: nota, aprobada: nota >= reglas.notaAprobatoria }] : [];
+    const valor = reglas.puntosPorLetra[letra];
+
+    return valor === undefined ? [] : [{ intento, valor, aprobada: puntosMinimos !== undefined && valor >= puntosMinimos }];
+  });
+
+  if (reglas.repetidas === "todas") return valorados.map((v) => v.intento);
+
+  // Con «mejor aprobada» compiten entre sí solo las aprobadas; con «última» gana la primera, que es la más reciente.
+  const elegida = new Map<string, (typeof valorados)[number]>();
+
+  for (const v of valorados) {
+    const codigo = v.intento.codigo.toUpperCase();
+    const actual = elegida.get(codigo);
+
+    if (reglas.repetidas === "ultima" ? !actual : v.aprobada && (!actual || v.valor > actual.valor)) elegida.set(codigo, v);
+  }
+
+  return valorados
+    .filter((v) => (reglas.repetidas === "mejor_aprobada" && !v.aprobada) || elegida.get(v.intento.codigo.toUpperCase()) === v)
+    .map((v) => v.intento);
+}
+
 export function calcularIndice(cursadas: readonly Cursada[], reglas: ReglasIndice): ResultadoIndice {
   let puntos = 0;
   let divisor = 0;
@@ -128,7 +172,7 @@ export function calcularIndice(cursadas: readonly Cursada[], reglas: ReglasIndic
 
   // Se trabaja en enteros (centésimas o décimas, según la universidad): 746/209 = 3,5694… y truncar a
   // 2 decimales con `toFixed` redondearía a 3,57; con `+ 1e-9` también evitamos que x.xx5 caiga hacia abajo por
-  // representación binaria al redondear. La misma regla está en SQL: `indice_estudiante` (migración 0231).
+  // representación binaria al redondear. La misma regla está en SQL: `indice_estudiante` (migración 0232).
   const factor = 10 ** reglas.decimales;
   const escalado = (puntos * factor) / divisor;
   const redondeado = (reglas.redondeo === "truncar" ? Math.floor(escalado + 1e-9) : Math.round(escalado + 1e-9)) / factor;

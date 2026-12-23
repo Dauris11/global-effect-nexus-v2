@@ -277,7 +277,6 @@
     "home": "Inicio",
     "classroom": "Aula",
     "more": "Más",
-    "languageCurrent": "Idioma: {actual}",
     "accountMenu": "Menú de la cuenta",
     "language": "Idioma",
     "spanish": "Español",
@@ -390,7 +389,7 @@
       "banksCash": "Bancos y cajas",
       "payables": "Por pagar",
       "budget": "Presupuesto",
-      "closing": "Cierre",
+      "closing": "Cierre e impuestos",
       "accountingSettings": "Configuración",
       "pasaje": "Pasaje",
       "recruitment": "Reclutamiento",
@@ -470,7 +469,13 @@
       "monthlyService": "Servicio mensual",
       "services": "Servicios y pagos",
       "sanctions": "Sanciones",
-      "fuel": "Combustible"
+      "fuel": "Combustible",
+      "taxes": "Impuestos DGII",
+      "withholdings": "Retenciones",
+      "fixedAssets": "Activos fijos",
+      "purchaseOrders": "Órdenes de compra",
+      "thirdParties": "Terceros",
+      "donations": "Donaciones"
     },
     "newFileAction": "Crear expediente",
     "newRequestAction": "Crear solicitud",
@@ -494,6 +499,7 @@
       "daily": "Operación diaria",
       "payments": "Pagos",
       "reports": "Presupuesto y reportes",
+      "taxes": "Impuestos y activos",
       "closing": "Cierre"
     },
     "recruitmentBoard": "Tablero de reclutamiento",
@@ -11436,8 +11442,11 @@
       "decimals": "Decimales del índice",
       "decimalsValue": "{n, plural, one {# decimal} other {# decimales}}",
       "repeated": "Si el estudiante repite una materia",
-      "repeatedLast": "Cuenta una vez, con el último resultado",
-      "repeatedAll": "Cuentan todas las veces que la cursó",
+      "repeatedRule": {
+        "ultima": "Cuenta una vez, con el último resultado",
+        "todas": "Cuentan todas las veces que la cursó",
+        "mejor_aprobada": "Cuentan las reprobadas y la mejor nota aprobada"
+      },
       "passGrade": "Nota para aprobar (solo si califica de 0 a 100)",
       "withdrawnGrade": "Hasta esta nota es retirada (solo si califica de 0 a 100)"
     },

@@ -57,19 +57,19 @@ export default async function PaginaDonaciones({
 
   return (
     <div className="space-y-6 animate-entrada">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <EncabezadoPagina
-          titulo={t("titulo")}
-        />
-        <div className="flex flex-wrap gap-2">
-          <DialogoPromesa donantes={listaDonantes} fondos={listaFondos} />
-          <DialogoDonacion
-            donantes={listaDonantes}
-            fondos={listaFondos}
-            cuentasBancarias={listaCuentas}
-          />
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo={t("titulo")}
+        acciones={
+          <>
+            <DialogoPromesa donantes={listaDonantes} fondos={listaFondos} />
+            <DialogoDonacion
+              donantes={listaDonantes}
+              fondos={listaFondos}
+              cuentasBancarias={listaCuentas}
+            />
+          </>
+        }
+      />
 
       <ListaDonaciones donaciones={donaciones} promesas={promesas} />
     </div>

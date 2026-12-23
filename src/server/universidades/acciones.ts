@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
-import { leerPuntosPorLetra } from "@/lib/indice-academico";
+import { esReglaRepetidas, leerPuntosPorLetra } from "@/lib/indice-academico";
 import { leerListaDePensum } from "@/lib/pensum";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { subirAvatar } from "@/lib/supabase/almacen";
@@ -101,7 +101,7 @@ export async function guardarUniversidad(_p: EstadoCatalogo, d: FormData): Promi
   const retirada = d.get("retirada") !== "no";
   const redondeo = texto(d, "redondeo", 12) === "redondear" ? "redondear" : "truncar";
   const decimales = d.get("decimales") === "1" ? 1 : 2;
-  const repetidas = d.get("repetidas") === "todas" ? "todas" : "ultima";
+  const repetidas = [d.get("repetidas")].find(esReglaRepetidas) ?? "ultima";
   // Cortes de la escala de 0 a 100. El 10 de abajo es el que separa las dos escalas (`esEscalaNumerica`).
   const notaAprobatoria = Number(texto(d, "nota_aprobatoria", 3) || 70);
   const notaRetirada = Number(texto(d, "nota_retirada", 3) || 30);

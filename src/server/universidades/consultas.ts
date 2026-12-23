@@ -1,6 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
 import { etiquetaPeriodo } from "@/lib/gradua";
-import { calcularIndice, calificaSobreCien, columnasReglas, notaNumerica, reglasDeFila, RETIRADA, type FilaReglas, type ReglasIndice, type ResultadoIndice } from "@/lib/indice-academico";
+import { calcularIndice, calificaSobreCien, columnasReglas, intentosDelIndice, notaNumerica, reglasDeFila, RETIRADA, type FilaReglas, type ReglasIndice, type ResultadoIndice } from "@/lib/indice-academico";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 
 /**
@@ -317,8 +317,7 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
 
   type FilaAvance = (typeof todosAvances)[number];
   const avancePorCodigo = new Map<string, FilaAvance>();
-  const paraIndice: FilaAvance[] = [];
-  const yaEnIndice = new Set<string>();
+  const paraIndice = intentosDelIndice(todosAvances, reglas);
   const retirosPorCodigo = new Map<string, number>();
 
   for (const a of todosAvances) {
@@ -327,13 +326,6 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
 
     if (!avancePorCodigo.has(cod)) avancePorCodigo.set(cod, a);
     if (l === RETIRADA) retirosPorCodigo.set(cod, (retirosPorCodigo.get(cod) ?? 0) + 1);
-
-    const cuentaEnIndice = reglas.puntosPorLetra[l] !== undefined || (notaNumerica(l) ?? 0) > reglas.notaRetiradaMaxima || (reglas.retiradaCuentaEnDivisor && l === RETIRADA);
-
-    if (cuentaEnIndice && (reglas.repetidas === "todas" || !yaEnIndice.has(cod))) {
-      yaEnIndice.add(cod);
-      paraIndice.push(a);
-    }
   }
 
   const avance = [...avancePorCodigo.values()];

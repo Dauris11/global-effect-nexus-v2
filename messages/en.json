@@ -277,7 +277,6 @@
     "home": "Home",
     "classroom": "Classroom",
     "more": "More",
-    "languageCurrent": "Language: {actual}",
     "accountMenu": "Account menu",
     "language": "Language",
     "spanish": "Español",
@@ -390,7 +389,7 @@
       "banksCash": "Banks and cash",
       "payables": "Payables",
       "budget": "Budget",
-      "closing": "Closing",
+      "closing": "Closing and taxes",
       "accountingSettings": "Settings",
       "pasaje": "Transport allowance",
       "recruitment": "Recruitment",
@@ -470,7 +469,13 @@
       "monthlyService": "Monthly service",
       "services": "Services and payments",
       "sanctions": "Sanctions",
-      "fuel": "Fuel"
+      "fuel": "Fuel",
+      "taxes": "DGII taxes",
+      "withholdings": "Withholdings",
+      "fixedAssets": "Fixed assets",
+      "purchaseOrders": "Purchase orders",
+      "thirdParties": "Third parties",
+      "donations": "Donations"
     },
     "newFileAction": "Create student file",
     "newRequestAction": "Create request",
@@ -494,6 +499,7 @@
       "daily": "Daily operations",
       "payments": "Payments",
       "reports": "Budget and reports",
+      "taxes": "Taxes and assets",
       "closing": "Closing"
     },
     "recruitmentBoard": "Recruitment board",
@@ -11436,8 +11442,11 @@
       "decimals": "Index decimals",
       "decimalsValue": "{n, plural, one {# decimal} other {# decimals}}",
       "repeated": "If the student repeats a subject",
-      "repeatedLast": "Counts once, with the latest result",
-      "repeatedAll": "Every attempt counts",
+      "repeatedRule": {
+        "ultima": "Counts once, with the latest result",
+        "todas": "Every attempt counts",
+        "mejor_aprobada": "Failed attempts count, plus the best passing grade"
+      },
       "passGrade": "Passing grade (only if graded from 0 to 100)",
       "withdrawnGrade": "Up to this grade counts as withdrawn (only if graded from 0 to 100)"
     },

@@ -38,6 +38,15 @@ await enPrueba(async (una) => {
   await caso("todas, con la retirada en el divisor", `retirada_cuenta_en_divisor = true`, repetida, 2.08);
   await caso("un decimal, cortado", `retirada_cuenta_en_divisor = false, repetidas_indice = 'ultima', redondeo_indice = 'truncar', decimales_indice = 1`, repetida, 3.5);
 
+  // UNPHU, Art. 32: F y D siempre pesan; de las aprobadas, la mejor aunque no sea la última. (0 + 12 + 6 + 4) / 13.
+  const nivelada: Fila[] = [["M1", 3, 2023, "F"], ["M1", 3, 2024, "A"], ["M1", 3, 2025, "C"], ["M2", 3, 2025, "C"], ["M2", 3, 2024, "C"], ["M3", 4, 2026, "R"], ["M4", 4, 2026, "D"]];
+
+  await caso("reprobadas y la mejor aprobada", `repetidas_indice = 'mejor_aprobada', decimales_indice = 2`, nivelada, 1.69);
+  await caso("mejor aprobada, con la retirada en el divisor", `retirada_cuenta_en_divisor = true`, nivelada, 1.29);
+  await caso("UTESA: una décima redondeada", `retirada_cuenta_en_divisor = false, repetidas_indice = 'ultima', redondeo_indice = 'redondear', decimales_indice = 1`, repetida, 3.6);
+  await caso("mejor aprobada de 0 a 100", `repetidas_indice = 'mejor_aprobada', nota_retirada_maxima = 30, nota_aprobatoria = 70`, [["M1", 2, 2024, "50"], ["M1", 2, 2025, "90"], ["M1", 2, 2026, "70"]], 70);
+  await una(`UPDATE universidad SET repetidas_indice = 'ultima' WHERE id = $1`, [uni]);
+
   const notas: Fila[] = [["M1", 4, 2026, "85"], ["M2", 3, 2026, "73"], ["M3", 3, 2026, "68"], ["M4", 5, 2026, "35"]];
 
   // 340 + 219 + 204 = 763; con la de 35 (5 créditos) = 938 entre 15.

@@ -58,12 +58,12 @@ export default async function PaginaRetenciones({
 
   return (
     <div className="space-y-6 animate-entrada">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <EncabezadoPagina
-          titulo={t("titulo")}
-        />
-        <DialogoRetencion facturasConRetencion={facturasConRet} />
-      </div>
+      <EncabezadoPagina
+        titulo={t("titulo")}
+        acciones={
+          <DialogoRetencion facturasConRetencion={facturasConRet} />
+        }
+      />
 
       <ListaRetenciones retenciones={retenciones} />
     </div>

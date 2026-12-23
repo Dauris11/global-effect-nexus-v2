@@ -29,6 +29,13 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 **Cerrado el 23 dic 2026**
 
+- [x] Reglamento de cada universidad (0232): UCATECI (dic. 2025), UTESA (Res. 03/2026) y UNPHU (VCAC-200-REG-005) leídos del PDF oficial y cargados con artículos y enlace; la UASD sigue con la Res. 2003-084. UTESA: la D reprueba, la retirada no cuenta y el índice va a una décima. UNPHU: nueva regla de repetidas `mejor_aprobada` (`intentosDelIndice`, y en SQL `indice_estudiante`). Mínimo 2.00 en las tres. Ningún índice actual cambió.
+- [ ] UCATECI Medicina pide 2.80 y el sistema solo guarda un mínimo por universidad (2.00). Hoy no hay becados en Medicina; si entra uno, hace falta un mínimo por carrera.
+- [ ] UASD: su plan operativo de 2026 menciona un reglamento de rendimiento nuevo; revisar si sale.
+- [x] Vuelven al menú contable impuestos, retenciones, activos fijos, órdenes de compra, terceros y donaciones. Emitir o anular retenciones, crear terceros, la debida diligencia y registrar donaciones o promesas solo pedían sesión: ahora piden `contabilidad.registrar` o `aprobar` (probado con estudiante y docente).
+- [ ] Retenciones: no hay botón para anular una constancia (la acción existe y no se usa).
+- [ ] Activos fijos y donaciones en especie: sus asientos dependen de cuentas que el catálogo no tiene (ver «Catálogo contable»).
+- [x] Menú de la cuenta: foto, filas más altas, idioma con dos botones y el icono a su tamaño. En el teléfono, la fila de pestañas de un módulo se coloca en la abierta.
 - [x] Índice de cada universidad configurable (0231): a letras, retiradas, redondeo y mínimos se suman decimales, repetidas (última o todas) y notas de corte de 0 a 100. El mínimo es el de la universidad y, si no tiene, el general, en todas las pantallas. UNPHU cuenta todas las repetidas. La ficha rechazaba el índice máximo 100, así que la UASD no se podía editar: corregido. Prueba: `scripts/probar-indice-universidad-bd.ts`.
 - [x] La portada pública ya no la edita Contabilidad (0231).
 - [x] Donde se califica de 0 a 100 (UASD), el expediente, los listados y Elly guardan la nota; antes solo aceptaban letras. Probado contra la base, no en pantalla: las carreras de la UASD no tienen pénsum cargado.
@@ -300,8 +307,8 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 **Depende de Dirección o del usuario** (datos y decisiones en [`por-entregar.md`](por-entregar.md))
 - [ ] **Reglamento de cada universidad** (división del año, letras, retiradas, mínimos, graduación,
-      calendario): ya se carga en el sistema desde la ficha de la universidad (`0200`); faltan los datos.
-      Hasta entonces las reglas de UCATECI siguen «por confirmar».
+      calendario): ya se carga en el sistema desde la ficha de la universidad (`0200`); falta el calendario académico y
+      confirmar el máximo de créditos.
 - [ ] **Récord del liceo:** las cuatro materias principales, los otros factores para recomendar
       carrera, el promedio pedido por carrera y si se trunca o se redondea.
 - [ ] **Prorrateo del transporte** (fase 3 del costo por estudiante): fórmula por días o cuota fija.
@@ -317,8 +324,8 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] **Chofer: combustible y odómetro** (21 dic 2026, 0211): `/portal/chofer/combustible` registra cada carga (galones, monto, odómetro, foto del recibo) y muestra km por galón por mes; odómetro opcional al iniciar y al terminar el viaje. Solo registro, sin pago ni rendición (decisión del usuario). Sin probar en navegador.
       Desde la 0227 lo registra contabilidad. Falta decidir cómo se paga. Plan (c).
 - [ ] **Segregación de funciones contables y «Ver como usuario»:** política sin decidir. Plan (d).
-- [ ] **Módulos contables fuera del menú:** decidir con Contabilidad qué pasa con los 11 que siguen
-      vivos en el código (Impuestos incluido). Plan (e) y (f).
+- [ ] **Módulos contables fuera del menú:** quedan 5 ocultos (calculadoras, centros de costo, comprobantes recibidos,
+      fondos y rendición): fusionarlos o borrarlos. Plan (f).
 - [ ] **Catálogo contable:** sin cuentas de depreciación, donaciones en especie ni pérdida cambiaria
       (`0154`). Resueltos: sobrante de caja chica a la 4.3.3; el número del banco vale el de Configuración.
 - [ ] **Chofer y tareas:** si necesita ver tareas asignadas, ¿en `/inicio` o en la campana?

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { textoDePuntos, type FilaReglas } from "@/lib/indice-academico";
+import { REGLAS_REPETIDAS, textoDePuntos, type FilaReglas } from "@/lib/indice-academico";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import {
   cargarMateriasPensum,
@@ -219,8 +219,9 @@ export function FormUniversidad({
             </Campo>
             <Campo id={`u-repetidas-${k}`} etiqueta={t("rules.repeated")}>
               <select id={`u-repetidas-${k}`} name="repetidas" defaultValue={universidad?.repetidas_indice ?? "ultima"} className={CLASE_SELECT}>
-                <option value="ultima">{t("rules.repeatedLast")}</option>
-                <option value="todas">{t("rules.repeatedAll")}</option>
+                {REGLAS_REPETIDAS.map((r) => (
+                  <option key={r} value={r}>{t(`rules.repeatedRule.${r}`)}</option>
+                ))}
               </select>
             </Campo>
             <Campo id={`u-aprobatoria-${k}`} etiqueta={t("rules.passGrade")}>

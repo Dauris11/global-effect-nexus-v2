@@ -163,12 +163,14 @@ export const MODULOS: Record<string, ModuloNav> = {
       // El módulo abre en su inicio (prioridades + 3 cifras).
       p("home", "/contabilidad", undefined, true),
       // 14 pestañas desbordaban la pantalla (revisión de UX, dic 2026): cuatro grupos con su fila secundaria.
-      ...enGrupo("daily", p("journal", "/contabilidad/asientos"), p("banks", "/contabilidad/bancos"), p("cashboxes", "/contabilidad/cajas")),
+      ...enGrupo("daily", p("journal", "/contabilidad/asientos"), p("banks", "/contabilidad/bancos"), p("cashboxes", "/contabilidad/cajas"), p("donations", "/contabilidad/donaciones")),
       ...enGrupo(
         "payments",
         p("suppliers", "/contabilidad/proveedores"),
         p("payables", "/contabilidad/cuentas-por-pagar"),
         p("requests", "/contabilidad/cuentas-por-pagar/solicitudes"),
+        p("purchaseOrders", "/contabilidad/ordenes-compra"),
+        p("thirdParties", "/contabilidad/terceros"),
         p("pasaje", "/contabilidad/pasaje"),
         p("fuel", "/contabilidad/combustible"),
         p("payroll", "/contabilidad/nomina"),
@@ -179,6 +181,7 @@ export const MODULOS: Record<string, ModuloNav> = {
         p("financialStatements", "/contabilidad/estados-financieros"),
         p("ledgers", "/contabilidad/libros"),
       ),
+      ...enGrupo("taxes", p("taxes", "/contabilidad/impuestos"), p("withholdings", "/contabilidad/retenciones"), p("fixedAssets", "/contabilidad/activos-fijos")),
       ...enGrupo("closing", p("closing", "/contabilidad/cierre"), p("activityLog", "/contabilidad/registro-de-actividad")),
     ],
   },
@@ -209,12 +212,19 @@ export const MODULOS: Record<string, ModuloNav> = {
 
   // ── contabilidad (rol) ─────────────────────────────────────────
   asientos: { id: "asientos", etiqueta: "journalEntries", icono: ScrollText, pestanas: [p("journal", "/contabilidad/asientos")] },
-  bancosCajas: { id: "bancosCajas", etiqueta: "banksCash", icono: Wallet, pestanas: [p("banks", "/contabilidad/bancos"), p("cashboxes", "/contabilidad/cajas")] },
+  bancosCajas: { id: "bancosCajas", etiqueta: "banksCash", icono: Wallet, pestanas: [p("banks", "/contabilidad/bancos"), p("cashboxes", "/contabilidad/cajas"), p("donations", "/contabilidad/donaciones")] },
   porPagar: {
     id: "porPagar",
     etiqueta: "payables",
     icono: HandCoins,
-    pestanas: [p("suppliers", "/contabilidad/proveedores"), p("payables", "/contabilidad/cuentas-por-pagar"), p("requests", "/contabilidad/cuentas-por-pagar/solicitudes")],
+    pestanas: [
+      p("suppliers", "/contabilidad/proveedores"),
+      p("payables", "/contabilidad/cuentas-por-pagar"),
+      p("requests", "/contabilidad/cuentas-por-pagar/solicitudes"),
+      p("purchaseOrders", "/contabilidad/ordenes-compra"),
+      p("withholdings", "/contabilidad/retenciones"),
+      p("thirdParties", "/contabilidad/terceros"),
+    ],
   },
   pasaje: {
     id: "pasaje",
@@ -245,7 +255,7 @@ export const MODULOS: Record<string, ModuloNav> = {
       p("activityLog", "/contabilidad/registro-de-actividad"),
     ],
   },
-  cierre: { id: "cierre", etiqueta: "closing", icono: Lock, pestanas: [p("closing", "/contabilidad/cierre")] },
+  cierre: { id: "cierre", etiqueta: "closing", icono: Lock, pestanas: [p("closing", "/contabilidad/cierre"), p("taxes", "/contabilidad/impuestos"), p("fixedAssets", "/contabilidad/activos-fijos")] },
   configConta: { id: "configConta", etiqueta: "accountingSettings", icono: Settings, pestanas: [p("accountingSettings", "/contabilidad/configuracion")] },
 
   // ── docente ────────────────────────────────────────────────────
@@ -427,5 +437,11 @@ export const ICONO_DE_PESTANA: Record<string, LucideIcon> = {
   impact: BarChart3,
   tripToday: Bus,
   expenses: Wallet,
+  taxes: Calculator,
+  withholdings: FileText,
+  fixedAssets: Building2,
+  purchaseOrders: ClipboardList,
+  thirdParties: Users,
+  donations: HeartHandshake,
 };
 export const ICONO_PESTANA_POR_DEFECTO: LucideIcon = Layers;

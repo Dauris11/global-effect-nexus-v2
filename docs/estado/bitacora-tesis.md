@@ -1075,6 +1075,16 @@ mantiene para OCR/IA.
 
 ---
 
+## 23 dic 2026 — El reglamento oficial de cada universidad
+
+La Fundación decidió que el mínimo para conservar la beca es el de la universidad de cada estudiante. Se leyeron los
+reglamentos publicados por UCATECI (diciembre de 2025), UTESA (Resolución 03/2026) y UNPHU (VCAC-200-REG-005) y se
+cargaron con sus artículos y su enlace (migración `0232`); la UASD ya estaba con la Resolución 2003-084. Las tres
+primeras piden 2.00 acumulado. La UNPHU obligó a una regla nueva: las reprobadas cuentan siempre y, de las aprobadas,
+solo la nota más alta. La función de la base y la del código se prueban juntas con cada regla.
+
+---
+
 ## Pendiente de registrar (se completará al cerrar cada etapa)
 
 - Nada por registrar de las etapas 1 a 4: todas tienen su entrada. Las pruebas contra base real y navegador siguen pendientes (ver limitaciones de cada una).

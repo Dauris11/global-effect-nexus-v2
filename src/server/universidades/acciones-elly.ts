@@ -1,6 +1,7 @@
 "use server";
 
 import { requerirUsuario } from "@/lib/auth";
+import { esReglaRepetidas, type ReglaRepetidas } from "@/lib/indice-academico";
 import { leerDocumento, MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { leerArchivo } from "@/server/subidas/leer";
@@ -100,6 +101,7 @@ nunca supongas): {"regimen": "cuatrimestre"|"trimestre"|"semestre"|null,
 "retirada_cuenta_en_divisor": true si las asignaturas retiradas cuentan en el divisor del índice, false si no,
 "redondeo": "truncar" o "redondear" según cómo se recorta el índice, "decimales_indice": 1 o 2,
 "repetidas_indice": "ultima" si al repetir una materia solo cuenta el último resultado, "todas" si cuentan todos los intentos,
+"mejor_aprobada" si las reprobadas cuentan siempre pero de las aprobadas solo la nota más alta,
 "nota_aprobatoria" y "nota_retirada_maxima": enteros, SOLO si se califica con notas de 0 a 100 y no con letras,
 "indice_maximo": número (4 o 100…), "indice_minimo_periodo": número, "indice_minimo_acumulado": número,
 "creditos_maximos_periodo": número, "reglamento_actualizado": "AAAA-MM-DD" de aprobación o vigencia,
@@ -113,7 +115,7 @@ export type ReglasPropuestas = {
   retirada: boolean | null;
   redondeo: "truncar" | "redondear" | null;
   decimales: number | null;
-  repetidas: "ultima" | "todas" | null;
+  repetidas: ReglaRepetidas | null;
   notaAprobatoria: number | null;
   notaRetirada: number | null;
   indiceMaximo: number | null;
@@ -154,7 +156,7 @@ export async function proponerReglasConElly(datos: FormData): Promise<ResultadoR
       retirada: typeof r.retirada_cuenta_en_divisor === "boolean" ? r.retirada_cuenta_en_divisor : null,
       redondeo: r.redondeo === "truncar" || r.redondeo === "redondear" ? r.redondeo : null,
       decimales: r.decimales_indice === 1 || r.decimales_indice === 2 ? r.decimales_indice : null,
-      repetidas: r.repetidas_indice === "ultima" || r.repetidas_indice === "todas" ? r.repetidas_indice : null,
+      repetidas: esReglaRepetidas(r.repetidas_indice) ? r.repetidas_indice : null,
       notaAprobatoria: numero(r.nota_aprobatoria, 11, 100),
       notaRetirada: numero(r.nota_retirada_maxima, 10, 99),
       indiceMaximo: numero(r.indice_maximo, 1, 100),

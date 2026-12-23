@@ -46,12 +46,10 @@ import type { Permiso } from "@/lib/rbac";
  * `etiqueta` es una clave del espacio `nav`; `descripcion`, una de
  * `contab.modulos`.
  *
- * Fuera de la lista desde nov 2026 (Observaciones #1 del departamento):
- * nómina, impuestos, retenciones, activos fijos, consumibles, calculadoras,
- * centros de costo, órdenes de compra, comprobantes recibidos, terceros,
- * fondos, donaciones y la rendición por fondo; y `/reportes`, que repetía
- * los estados financieros. El departamento no los usa. Sus rutas y tablas
- * siguen en pie a propósito: volver a mostrar uno es devolver su entrada.
+ * Fuera de la lista (Observaciones #1, nov 2026): consumibles, calculadoras, centros de costo, comprobantes
+ * recibidos, fondos y la rendición por fondo; y `/reportes`, que repetía los estados financieros. Sus rutas y tablas
+ * siguen en pie a propósito: volver a mostrar uno es devolver su entrada. Impuestos, retenciones, activos fijos,
+ * órdenes de compra, terceros y donaciones volvieron el 23 dic 2026 por decisión del usuario.
  */
 
 export const GRUPOS_CONTABLES = [
@@ -153,6 +151,15 @@ export const MODULOS_CONTABLES: readonly ModuloContable[] = [
     enAdministracion: true,
   },
   {
+    clave: "impuestos",
+    grupo: "general",
+    etiqueta: "taxes",
+    href: "/contabilidad/impuestos",
+    icono: FileSpreadsheet,
+    permiso: "contabilidad.leer",
+    enAdministracion: true,
+  },
+  {
     clave: "actividad",
     grupo: "general",
     etiqueta: "accountingActivity",
@@ -177,6 +184,16 @@ export const MODULOS_CONTABLES: readonly ModuloContable[] = [
     etiqueta: "boxes",
     href: "/contabilidad/cajas",
     icono: Wallet,
+    permiso: "contabilidad.leer",
+    enAdministracion: true,
+  },
+  // ── Ingresos ────────────────────────────────────────────────────────
+  {
+    clave: "donaciones",
+    grupo: "ingresos",
+    etiqueta: "donations",
+    href: "/contabilidad/donaciones",
+    icono: HandHeart,
     permiso: "contabilidad.leer",
     enAdministracion: true,
   },
@@ -205,6 +222,33 @@ export const MODULOS_CONTABLES: readonly ModuloContable[] = [
     etiqueta: "requests",
     href: "/contabilidad/cuentas-por-pagar/solicitudes",
     icono: ScrollText,
+    permiso: "contabilidad.leer",
+    enAdministracion: true,
+  },
+  {
+    clave: "ordenes-compra",
+    grupo: "gastos",
+    etiqueta: "purchaseOrders",
+    href: "/contabilidad/ordenes-compra",
+    icono: ShoppingBag,
+    permiso: "contabilidad.leer",
+    enAdministracion: true,
+  },
+  {
+    clave: "retenciones",
+    grupo: "gastos",
+    etiqueta: "withholdingCertificates",
+    href: "/contabilidad/retenciones",
+    icono: FileText,
+    permiso: "contabilidad.leer",
+    enAdministracion: true,
+  },
+  {
+    clave: "terceros",
+    grupo: "gastos",
+    etiqueta: "thirdParties",
+    href: "/contabilidad/terceros",
+    icono: UserCheck,
     permiso: "contabilidad.leer",
     enAdministracion: true,
   },
@@ -263,6 +307,15 @@ export const MODULOS_CONTABLES: readonly ModuloContable[] = [
     enAdministracion: false,
   },
   // ── Activos y Kardex ────────────────────────────────────────────────
+  {
+    clave: "activos-fijos",
+    grupo: "activos",
+    etiqueta: "fixedAssets",
+    href: "/contabilidad/activos-fijos",
+    icono: Layers,
+    permiso: "contabilidad.leer",
+    enAdministracion: true,
+  },
   {
     clave: "inventario",
     grupo: "activos",

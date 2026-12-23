@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import { ChevronRight } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
@@ -33,6 +35,17 @@ function useModuloActual() {
 export function PestanasModulo() {
   const t = useTranslations("nav");
   const { activa } = useModuloActual();
+  const lista = useRef<HTMLDivElement>(null);
+  const abierta = activa?.pestana.href;
+
+  // En el teléfono la fila se desplaza: sin esto, la pestaña abierta podía quedar fuera de la vista. Se mueve solo la
+  // fila (`scrollIntoView` movería también la página).
+  useEffect(() => {
+    const fila = lista.current;
+    const actual = fila?.querySelector<HTMLElement>("[data-state=active]");
+
+    if (fila && actual) fila.scrollLeft += actual.getBoundingClientRect().left - fila.getBoundingClientRect().left - (fila.clientWidth - actual.clientWidth) / 2;
+  }, [abierta]);
 
   if (!activa || !activa.exacta || activa.modulo.pestanasVisibles.length < 2) return null;
   // Ajustes ya tiene su propio menú lateral (`barra-ajustes`): repetirlo en pestañas era navegación doble.
@@ -59,7 +72,7 @@ export function PestanasModulo() {
   return (
     <div className="space-y-3">
       <Tabs value={activaEntrada.clave} className="gap-0">
-        <TabsList aria-label={t(`m.${activa.modulo.etiqueta}`)}>
+        <TabsList ref={lista} aria-label={t(`m.${activa.modulo.etiqueta}`)}>
           {entradas.map((e) => {
             const Icono = ICONO_DE_PESTANA[e.icono] ?? ICONO_PESTANA_POR_DEFECTO;
 

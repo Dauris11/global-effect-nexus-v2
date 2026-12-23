@@ -36,12 +36,12 @@ export default async function PaginaTerceros({
 
   return (
     <div className="space-y-6 animate-entrada">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <EncabezadoPagina
-          titulo={t("titulo")}
-        />
-        <DialogoTercero />
-      </div>
+      <EncabezadoPagina
+        titulo={t("titulo")}
+        acciones={
+          <DialogoTercero />
+        }
+      />
 
       <ListaTerceros terceros={terceros} />
     </div>

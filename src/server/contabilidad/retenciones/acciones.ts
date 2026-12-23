@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requerirUsuario } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { enTransaccionComo } from "@/lib/db";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import { contextoDe } from "@/server/contabilidad/sesion";
@@ -18,6 +19,7 @@ export async function emitirComprobanteRetencion(datos: {
   concepto?: string;
 }): Promise<EstadoAccionCR> {
   const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "contabilidad.registrar")) return { ok: false, error: "No tienes permiso para hacer esto" };
 
   try {
     const crId = await enTransaccionComo<string>(await contextoDe(usuario), async (cliente) => {
@@ -117,6 +119,7 @@ export async function emitirComprobanteRetencion(datos: {
 
 export async function anularComprobanteRetencion(id: string, motivo: string): Promise<EstadoAccionCR> {
   const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "contabilidad.aprobar")) return { ok: false, error: "No tienes permiso para hacer esto" };
   if (!motivo.trim() || motivo.trim().length < 5) {
     return { ok: false, error: "Debe indicar un motivo claro (mínimo 5 caracteres)" };
   }

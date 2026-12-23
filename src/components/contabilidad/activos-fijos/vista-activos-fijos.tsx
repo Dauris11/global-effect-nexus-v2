@@ -71,8 +71,8 @@ export function VistaActivosFijos({
       </div>
 
       <Tabs value={tabActiva} onValueChange={setTabActiva} className="w-full">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-linea pb-3 dark:border-linea">
-          <TabsList className="bg-muted dark:bg-muted">
+        <div className="flex flex-col-reverse gap-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
+          <TabsList className="min-w-0">
             <TabsTrigger value="activos" className="flex items-center gap-2">
               <Landmark className="h-4 w-4" />
               {t("tabs.activos")}
@@ -87,7 +87,7 @@ export function VistaActivosFijos({
             </TabsTrigger>
           </TabsList>
 
-          <div className="flex gap-2">
+          <div className="flex shrink-0 flex-wrap gap-2">
             <DialogoDepreciacion />
             <DialogoActivoFijo
               categorias={categorias}

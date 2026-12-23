@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { consultarUna, enTransaccion, enTransaccionComo } from "@/lib/db";
 import type { VistaAsiento } from "@/lib/contabilidad/vista-asiento";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
@@ -35,6 +36,7 @@ export async function registrarDonacion(datos: {
   notas?: string;
 }): Promise<EstadoAccionDonacion> {
   const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "contabilidad.registrar")) return { ok: false, error: "No tienes permiso para hacer esto" };
 
   if (datos.monto <= 0) {
     return { ok: false, error: "El monto debe ser mayor a cero" };
@@ -175,6 +177,7 @@ export async function crearPromesaDonacion(datos: {
   notas?: string;
 }): Promise<EstadoAccionDonacion> {
   const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "contabilidad.registrar")) return { ok: false, error: "No tienes permiso para hacer esto" };
 
   if (datos.montoTotal <= 0) {
     return { ok: false, error: "El monto total debe ser positivo" };
