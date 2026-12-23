@@ -103,6 +103,8 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     Becas 5.2.3.2 → 5.2.4.2): no reintroduzcas los códigos viejos (`1.1.01.xx`, `5.2.3.2.4`,
     `5.2.3.10`…; «Otros Gastos» es 5.3.3). La diferencia del cuadre de Caja General va a 1.1.2.2
     (faltante) o 4.3.4 (sobrante) vía `CAJ_GENERAL_*`. En contabilidad nada se borra: se anula con motivo.
+    **Quien registra no aprueba** (`debeAprobarOtro`, `src/server/contabilidad/sesion.ts`); el «Asistente del contable» es un
+    preajuste de `usuario_permiso` (`PERMISOS_QUE_NO_TIENE_EL_ASISTENTE`), no un rol: comprueba permisos, nunca `rol === "contabilidad"`.
     El costo por estudiante (`/expedientes` pestaña «Costos» y su reporte)
     nunca lo ven estudiante, docente, chofer ni Habitudes.
 14. **Gráficos, calendarios y Gantt:** solo a través de `ui/grafico/`,

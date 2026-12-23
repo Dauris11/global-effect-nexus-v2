@@ -97,6 +97,7 @@ export default async function PaginaDetalleCaja({
           personas={personas}
           hoy={hoy}
           puedeRegistrar={puedeRegistrar}
+          puedeAprobar={usuarioTienePermiso(usuario, "contabilidad.aprobar")}
           esSupervisor={esSupervisor}
           usuarioActualNombre={usuario.nombre}
         />

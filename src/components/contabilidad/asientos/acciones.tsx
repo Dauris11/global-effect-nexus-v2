@@ -200,7 +200,7 @@ export function FormularioProcesar({
         ))}
 
         <div className="flex flex-wrap items-center justify-end gap-3">
-          {estado.estado === "ok" && <AvisoOk>{t("ok")}</AvisoOk>}
+          {estado.estado === "ok" && <AvisoOk>{estado.propios ? t("okMenosPropios", { n: estado.propios }) : t("ok")}</AvisoOk>}
           {totalSel > 0 && (
             <span className="text-xs font-medium text-tinta-2 tabular-nums">
               {t("conteoSeleccionados", { n: totalSel })}

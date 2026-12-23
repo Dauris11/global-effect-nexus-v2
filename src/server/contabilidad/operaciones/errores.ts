@@ -21,6 +21,7 @@ export type ClaveErrorOperacion =
   | "stock_insuficiente"
   | "conteo_no_encontrado"
   | "conteo_no_aplicable"
+  | "conteo_mismo_usuario"
   | "depreciacion_ya_ejecutada"
   | "sin_activos_depreciables"
   | "depreciacion_misma_cuenta"

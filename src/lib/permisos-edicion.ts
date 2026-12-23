@@ -33,3 +33,25 @@ export function puedeRepartirPermiso(autor: AutorPermisos, permiso: Permiso): bo
   if (esPermisoTecnico(permiso)) return false;
   return esRolTotal(autor.rol) || usuarioTienePermiso(autor, permiso);
 }
+
+/**
+ * Asistente del contable (decisión del usuario, 23 dic 2026): el rol `contabilidad` SIN esto. Registra, concilia y
+ * consulta; aprobar, escribir asientos a mano, cerrar, configurar y la nómina siguen siendo del contable. Se guarda
+ * como cambios personales (`usuario_permiso`), no como un rol nuevo, así que cada permiso se puede devolver suelto.
+ */
+export const PERMISOS_QUE_NO_TIENE_EL_ASISTENTE = [
+  "contabilidad.aprobar",
+  "contabilidad.asiento_manual",
+  "contabilidad.cerrar_periodo",
+  "contabilidad.configurar",
+  "contabilidad.nomina",
+] as const satisfies readonly Permiso[];
+
+/** ¿Puede este autor hacer (o deshacer) asistente del contable a esa persona? */
+export function puedeHacerAsistente(autor: AutorPermisos, persona: { id: string; rol: Rol }): boolean {
+  return (
+    persona.rol === "contabilidad" &&
+    puedeTocarPersona(autor, persona) &&
+    PERMISOS_QUE_NO_TIENE_EL_ASISTENTE.every((p) => puedeRepartirPermiso(autor, p))
+  );
+}

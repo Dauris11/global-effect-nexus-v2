@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
-import { puedeRepartirPermiso, puedeTocarPersona, puedeTocarRol } from "@/lib/permisos-edicion";
+import { PERMISOS_QUE_NO_TIENE_EL_ASISTENTE, puedeHacerAsistente, puedeRepartirPermiso, puedeTocarPersona, puedeTocarRol } from "@/lib/permisos-edicion";
 import { esPermiso, esRol } from "@/lib/rbac";
 
 export type ResultadoPermiso = { ok: true } | { ok: false; error: "invalido" | "bloqueado" };
@@ -130,6 +130,44 @@ export async function guardarExcepcionPermiso(datos: {
     entidad: "usuario_permiso",
     entidadId: datos.usuarioId,
     datos: { permiso: datos.permiso, concedido: datos.concedido, motivo },
+  });
+
+  refrescarPermisos();
+  return { ok: true };
+}
+
+/** Hace a una persona de contabilidad asistente del contable, o le devuelve lo que da su rol. */
+export async function guardarAsistenteContable(usuarioId: string, asistente: boolean): Promise<ResultadoPermiso> {
+  const autor = await requerirPermiso("usuarios.administrar");
+
+  if (!UUID.test(usuarioId)) return { ok: false, error: "invalido" };
+  const persona = await consultarUna<{ id: string; rol: string }>(
+    `SELECT u.id, r.nombre AS rol FROM usuario u JOIN rol r ON r.id = u.rol_id WHERE u.id = $1`,
+    [usuarioId],
+  );
+  if (!persona || !esRol(persona.rol)) return { ok: false, error: "invalido" };
+  if (!puedeHacerAsistente(autor, { id: persona.id, rol: persona.rol })) return { ok: false, error: "bloqueado" };
+
+  await enTransaccion(async (cliente) => {
+    await cliente.query(
+      asistente
+        ? `INSERT INTO usuario_permiso (usuario_id, permiso_id, concedido, motivo, otorgado_por)
+           SELECT $1, p.id, false, 'Asistente del contable', $3 FROM permiso p WHERE p.codigo = ANY($2)
+           ON CONFLICT (usuario_id, permiso_id)
+           DO UPDATE SET concedido = false, motivo = EXCLUDED.motivo, otorgado_por = EXCLUDED.otorgado_por, creado_en = now()`
+        : `DELETE FROM usuario_permiso
+            WHERE usuario_id = $1 AND NOT concedido AND $3::uuid IS NOT NULL
+              AND permiso_id IN (SELECT id FROM permiso WHERE codigo = ANY($2))`,
+      [usuarioId, [...PERMISOS_QUE_NO_TIENE_EL_ASISTENTE], autor.id],
+    );
+  });
+
+  await registrar({
+    usuarioId: autor.id,
+    accion: asistente ? "permiso.asistente_contable" : "permiso.asistente_contable_retirado",
+    entidad: "usuario_permiso",
+    entidadId: usuarioId,
+    datos: { permisos: [...PERMISOS_QUE_NO_TIENE_EL_ASISTENTE] },
   });
 
   refrescarPermisos();

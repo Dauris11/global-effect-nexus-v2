@@ -12,10 +12,11 @@ import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import type { DesgloseDenominacion } from "@/server/contabilidad/cajas/consultas";
-import { contextoDe } from "@/server/contabilidad/sesion";
+import { contextoDe, debeAprobarOtro } from "@/server/contabilidad/sesion";
 
 export type ErrorPasaje =
   | "no_permitido"
+  | "mismo_usuario"
   | "datos_invalidos"
   | "no_encontrado"
   | "ya_entregado"
@@ -232,7 +233,7 @@ export async function solicitarFondoPasajeAction(datos: {
 
 export async function rechazarFondoPasajeAction(fondoId: string): Promise<ResultadoPasaje> {
   const usuario = await requerirUsuario();
-  if (!usuarioTienePermiso(usuario, "contabilidad.registrar")) {
+  if (!usuarioTienePermiso(usuario, "contabilidad.aprobar")) {
     return { ok: false, error: "no_permitido" };
   }
   if (!esUuid(fondoId)) return { ok: false, error: "datos_invalidos" };
@@ -282,7 +283,7 @@ export async function aprobarFondoPasajeAction(datos: {
   desglose?: { denominacion: number; cantidad: number }[];
 }): Promise<ResultadoPasaje> {
   const usuario = await requerirUsuario();
-  if (!usuarioTienePermiso(usuario, "contabilidad.registrar")) {
+  if (!usuarioTienePermiso(usuario, "contabilidad.aprobar")) {
     return { ok: false, error: "no_permitido" };
   }
   if (!esUuid(datos.fondoId)) return { ok: false, error: "datos_invalidos" };
@@ -298,10 +299,11 @@ export async function aprobarFondoPasajeAction(datos: {
         moneda: Moneda;
         monto: string;
         estado: string;
+        solicitado_por: string;
         solicitado_por_nombre: string;
       }>(
         `SELECT f.id, f.numero::int AS numero, f.origen, f.caja_id, f.cuenta_bancaria_id,
-                f.moneda, f.monto::text AS monto, f.estado, u.nombre AS solicitado_por_nombre
+                f.moneda, f.monto::text AS monto, f.estado, f.solicitado_por, u.nombre AS solicitado_por_nombre
            FROM contabilidad.fondo_pasaje f
            JOIN public.usuario u ON u.id = f.solicitado_por
           WHERE f.id = $1
@@ -310,6 +312,9 @@ export async function aprobarFondoPasajeAction(datos: {
       );
       if (!fondo || fondo.estado !== "solicitado") {
         throw new ErrorOperacionPasaje("no_encontrado");
+      }
+      if (await debeAprobarOtro(usuario.id, fondo.solicitado_por)) {
+        throw new ErrorOperacionPasaje("mismo_usuario");
       }
 
       const { rows: activos } = await cliente.query(

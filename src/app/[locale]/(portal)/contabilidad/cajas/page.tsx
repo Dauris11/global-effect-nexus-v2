@@ -69,7 +69,7 @@ export default async function PaginaCajas({
             <NextIntlClientProvider messages={mensajes}>
               <ModalSolicitudesCaja
                 solicitudes={solicitudesFondo}
-                puedeGestionar={puedeRegistrar}
+                puedeGestionar={usuarioTienePermiso(usuario, "contabilidad.aprobar")}
               />
             </NextIntlClientProvider>
             {puedeCrear && (

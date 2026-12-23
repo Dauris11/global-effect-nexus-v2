@@ -854,14 +854,14 @@ function tarifaValida(crudo: string): string | null {
 
 /**
  * Actualiza Título, No. de cuenta, Moneda (con tasas de compra/venta y tarifa si es USD),
- * Auxiliar contable y Saldo actual de una cuenta bancaria. Exclusivo del rol `contabilidad`.
+ * Auxiliar contable y Saldo actual de una cuenta bancaria. Pide `contabilidad.configurar`: por rol, un asistente del contable también podría.
  */
 export async function actualizarCuentaBancaria(
   _previo: EstadoBanco,
   datos: FormData,
 ): Promise<EstadoBanco> {
   const usuario = await requerirUsuario();
-  if (usuario.rol !== "contabilidad") return { estado: "no_permitido" };
+  if (!usuarioTienePermiso(usuario, "contabilidad.configurar")) return { estado: "no_permitido" };
 
   const cuenta = texto(datos, "cuenta", 40);
   const nombre = texto(datos, "nombre", 120);
@@ -1011,14 +1011,14 @@ export async function solicitarCambioCuentaBancaria(
 
 /**
  * Aprueba o rechaza una solicitud de cambio en cuenta bancaria.
- * Exclusivo del rol `contabilidad`.
+ * Pide `contabilidad.configurar`: por rol, un asistente del contable también podría.
  */
 export async function resolverSolicitudCambioBanco(
   _previo: EstadoBanco,
   datos: FormData,
 ): Promise<EstadoBanco> {
   const usuario = await requerirUsuario();
-  if (usuario.rol !== "contabilidad") return { estado: "no_permitido" };
+  if (!usuarioTienePermiso(usuario, "contabilidad.configurar")) return { estado: "no_permitido" };
 
   const solicitudId = texto(datos, "solicitud_id", 40);
   const decision = texto(datos, "decision", 12);

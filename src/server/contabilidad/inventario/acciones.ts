@@ -7,7 +7,7 @@ import { requerirPermiso } from "@/lib/auth";
 import type { VistaAsiento } from "@/lib/contabilidad/vista-asiento";
 import { armarVista } from "@/lib/contabilidad/vista-asiento";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
-import { contextoDe } from "@/server/contabilidad/sesion";
+import { contextoDe, debeAprobarOtro } from "@/server/contabilidad/sesion";
 import { vistaDeAsientoContabilizado, vistaDeLineasPorCodigo } from "@/server/contabilidad/asientos/vista";
 import {
   ErrorOperacion,
@@ -300,9 +300,10 @@ export async function aplicarConteoFisico(
         id: string;
         codigo: string;
         estado: string;
+        creado_por: string | null;
         fecha: string;
       }>(
-        `SELECT id, codigo, estado, to_char(fecha, 'YYYY-MM-DD') AS fecha
+        `SELECT id, codigo, estado, creado_por, to_char(fecha, 'YYYY-MM-DD') AS fecha
            FROM contabilidad.conteo_fisico
           WHERE id = $1
             FOR UPDATE`,
@@ -314,6 +315,7 @@ export async function aplicarConteoFisico(
       if (cf.estado !== "borrador") {
         throw new ErrorOperacion("conteo_no_aplicable", { estado: cf.estado });
       }
+      if (await debeAprobarOtro(usuario.id, cf.creado_por)) throw new ErrorOperacion("conteo_mismo_usuario");
 
       let impactoNeto = 0;
       const mapaAjustes = new Map(lineasAjustadas.map((l) => [l.lineaId, l.stockFisico]));

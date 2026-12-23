@@ -81,7 +81,11 @@ export function DialogoDetalleNomina({
     setProcesandoAccion(true);
     setError(null);
     try {
-      await aprobarNomina(nominaId);
+      const res = await aprobarNomina(nominaId);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
       await cargarDetalle();
       router.refresh();
     } catch (err: unknown) {

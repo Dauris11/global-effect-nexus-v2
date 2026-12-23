@@ -81,7 +81,7 @@ export default async function PaginaCuentaBanco({
   const vista: Vista = (VISTAS as readonly unknown[]).includes(crudo.vista) ? (crudo.vista as Vista) : "movimientos";
   const concilia = usuarioTienePermiso(usuario, "contabilidad.conciliar") && cuenta.estado === "activa";
   const registra = usuarioTienePermiso(usuario, "contabilidad.registrar") && cuenta.estado === "activa";
-  const esContabilidad = usuario.rol === "contabilidad";
+  const esContabilidad = usuarioTienePermiso(usuario, "contabilidad.configurar");
   const hoyIso = claveDia();
 
   const [t, tc, mensajes, formatos, auxiliares, solicitudesPendientes, opcionesTx] = await Promise.all([

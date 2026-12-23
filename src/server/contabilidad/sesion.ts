@@ -54,6 +54,14 @@ export async function otrosConPermiso(usuarioId: string, permiso: Permiso): Prom
 }
 
 /**
+ * «Quien registra no aprueba»: ¿hay que rechazar esta aprobación por ser de la misma persona? Solo si hay otra que
+ * pueda hacerla (ver `otrosConPermiso`).
+ */
+export async function debeAprobarOtro(usuarioId: string, registradoPor: string | null): Promise<boolean> {
+  return registradoPor === usuarioId && (await otrosConPermiso(usuarioId, "contabilidad.aprobar")) > 0;
+}
+
+/**
  * Traduce el error de una función de la base a un estado que la pantalla
  * sabe explicar. Las funciones de 0035/0036 lanzan con textos fijos; lo
  * que no se reconozca queda como "error" y se anota en el servidor.

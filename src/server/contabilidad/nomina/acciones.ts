@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import type { PoolClient } from "pg";
 import { enTransaccion, enTransaccionComo, consultarUna, consultar } from "@/lib/db";
@@ -26,7 +28,7 @@ import {
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { claveDia } from "@/lib/fechas";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
-import { contextoDe } from "@/server/contabilidad/sesion";
+import { contextoDe, debeAprobarOtro } from "@/server/contabilidad/sesion";
 import { despacharColaCorreo, encolarCorreo } from "@/server/compartidos/notificaciones";
 import {
   construirLineasPorCodigo,
@@ -1337,7 +1339,18 @@ export async function crearNomina(input: CrearNominaInput): Promise<{ id: string
  * Aprueba una corrida de nómina. El asiento contable nace al pagarla (ver
  * `pagarNomina`): el catálogo vigente no tiene pasivo de sueldos.
  */
-export async function aprobarNomina(nominaId: string): Promise<{ asientoId: null }> {
+export async function aprobarNomina(nominaId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  // Se devuelve el motivo: en producción Next oculta el mensaje de lo que una acción lanza.
+  try {
+    await aprobar(nominaId);
+    return { ok: true };
+  } catch (error) {
+    unstable_rethrow(error);
+    return { ok: false, error: error instanceof Error ? error.message : "" };
+  }
+}
+
+async function aprobar(nominaId: string): Promise<void> {
   const usuario = await requerirPermiso("contabilidad.aprobar");
   const ctx = await contextoDe(usuario);
 
@@ -1347,6 +1360,7 @@ export async function aprobarNomina(nominaId: string): Promise<{ asientoId: null
     const { rows: nomRows } = await cliente.query<{
       id: string;
       codigo: string;
+      creado_por: string | null;
       estado: string;
       anio: number;
       mes: number;
@@ -1362,7 +1376,7 @@ export async function aprobarNomina(nominaId: string): Promise<{ asientoId: null
       total_srl_empleador: string;
       total_infotep_empleador: string;
     }>(
-      `SELECT id, codigo, estado, anio, mes,
+      `SELECT id, codigo, estado, creado_por, anio, mes,
               to_char(fecha_corte, 'YYYY-MM-DD') AS fecha_corte,
               total_devengado::text AS total_devengado,
               total_afp_empleado::text AS total_afp_empleado,
@@ -1384,6 +1398,9 @@ export async function aprobarNomina(nominaId: string): Promise<{ asientoId: null
     if (!nom) throw new Error("Nómina no encontrada.");
     if (nom.estado !== "borrador") {
       throw new Error(`La nómina está en estado '${nom.estado}' y no puede ser aprobada.`);
+    }
+    if (await debeAprobarOtro(usuario.id, nom.creado_por)) {
+      throw new Error((await getTranslations("contab.nomina"))("mismoUsuario"));
     }
 
     // El catálogo de la Fundación no tiene «Sueldos por pagar»: no se puede
@@ -1414,7 +1431,7 @@ export async function aprobarNomina(nominaId: string): Promise<{ asientoId: null
       [nominaId, usuario.id],
     );
 
-    return { asientoId: null as null, codigo: nom.codigo };
+    return { codigo: nom.codigo };
   });
 
   // Avisa al equipo contable y dirección para proceder con el desembolso.
@@ -1439,7 +1456,6 @@ export async function aprobarNomina(nominaId: string): Promise<{ asientoId: null
   }
 
   revalidatePath("/[locale]/contabilidad/nomina", "layout");
-  return { asientoId: res.asientoId };
 }
 
 export type ResultadoPagarNomina =

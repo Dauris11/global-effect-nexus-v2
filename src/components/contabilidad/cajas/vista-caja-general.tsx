@@ -66,6 +66,7 @@ export function VistaCajaGeneral({
   personas,
   hoy,
   puedeRegistrar,
+  puedeAprobar,
   esSupervisor,
   usuarioActualNombre,
 }: {
@@ -81,6 +82,7 @@ export function VistaCajaGeneral({
   personas: UsuarioSolicitante[];
   hoy: string;
   puedeRegistrar: boolean;
+  puedeAprobar: boolean;
   esSupervisor: boolean;
   usuarioActualNombre: string;
 }) {
@@ -284,7 +286,7 @@ export function VistaCajaGeneral({
 
               <ModalSolicitudesCaja
                 solicitudes={solicitudesFondo}
-                puedeGestionar={puedeRegistrar}
+                puedeGestionar={puedeAprobar}
               />
 
               {esSupervisor && (

@@ -20,6 +20,7 @@ import { lineasDeAsiento, type LineaAsiento } from "@/server/contabilidad/asient
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import {
   contextoDe,
+  debeAprobarOtro,
   estadoDeError,
   type EstadoErrorContable,
 } from "@/server/contabilidad/sesion";
@@ -28,9 +29,8 @@ import {
  * Asientos manuales, reversos y plantillas recurrentes (§4 del plan, fase 1).
  *
  * Todo pide `contabilidad.asiento_manual`, que es el permiso de escribir
- * partida doble a mano. No hay paso de aprobación (y por eso no aplica
- * "quien registra no aprueba"), pero cada escritura queda en la bitácora con
- * su acción nombrada.
+ * partida doble a mano. Pasarlos a los libros (`procesarAsientos`) es la
+ * aprobación: pide `contabilidad.aprobar` y no la hace quien los escribió.
  *
  * Las líneas se validan aquí con la MISMA función que habilita el botón del
  * editor (`validarLineas`). La base vuelve a comprobar el cuadre al COMMIT
@@ -47,11 +47,14 @@ export type EstadoAccionAsiento = {
     | "cuenta_no_admitida"
     | "no_revertible"
     | "motivo_corto"
+    | "mismo_usuario"
     | ErrorAsiento
     | EstadoErrorContable;
   id?: string;
   /** Índice de la línea con el problema, para señalarla en el editor. */
   linea?: number;
+  /** Asientos manuales propios que se dejaron sin procesar: los procesa otra persona. */
+  propios?: number;
 };
 
 function texto(datos: FormData, campo: string, maximo: number): string {
@@ -244,7 +247,25 @@ export async function procesarAsientos(
   if (ids.length === 0) return { estado: "datos_invalidos" };
 
   try {
-    await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
+    const hayOtro = await debeAprobarOtro(usuario.id, usuario.id);
+    const propios = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
+      // Lo escrito a mano (y su reverso) no lo procesa quien lo escribió. Los automáticos sí: los arma el sistema.
+      const { rows: mios } = hayOtro
+        ? await cliente.query<{ id: string }>(
+            `SELECT e.id FROM contabilidad.asiento e
+              WHERE e.id = ANY($1::uuid[]) AND e.procesado_en IS NULL
+                AND EXISTS (SELECT 1 FROM contabilidad.asiento x
+                             WHERE (x.id = e.id
+                                    OR (x.origen_tabla = 'contabilidad.asiento' AND x.origen_id = e.id)
+                                    OR (e.origen_tabla = 'contabilidad.asiento' AND x.id = e.origen_id))
+                               AND x.creado_por = $2 AND x.procesado_en IS NULL
+                               AND (x.tipo = 'manual' OR x.origen_tabla = 'contabilidad.asiento'))`,
+            [ids, usuario.id],
+          )
+        : { rows: [] };
+      const ajenos = ids.filter((id) => !mios.some((m) => m.id === id));
+
+      if (ajenos.length === 0) throw new Rechazo("mismo_usuario");
       await fijarAccion(cliente, "aprobar");
       await cliente.query(
         `WITH elegidos AS (
@@ -266,11 +287,13 @@ export async function procesarAsientos(
          UPDATE contabilidad.asiento a
             SET procesado_en = now(), procesado_por = $2
           WHERE a.id IN (SELECT id FROM grupo) AND a.procesado_en IS NULL`,
-        [ids, usuario.id],
+        [ajenos, usuario.id],
       );
+
+      return mios.length;
     });
     refrescar();
-    return { estado: "ok" };
+    return { estado: "ok", propios };
   } catch (error) {
     return errorDe(error);
   }

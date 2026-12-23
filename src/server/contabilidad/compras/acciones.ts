@@ -1,13 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { requerirUsuario } from "@/lib/auth";
 import { enTransaccionComo } from "@/lib/db";
 import { esUuid } from "@/lib/contabilidad/formato";
 import { esPilarCosto, type PilarCosto } from "@/lib/costos";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
-import { contextoDe } from "@/server/contabilidad/sesion";
+import { contextoDe, debeAprobarOtro } from "@/server/contabilidad/sesion";
 
 export type EstadoAccionOC = {
   ok: boolean;
@@ -165,6 +166,9 @@ export async function aprobarOrdenCompra(id: string): Promise<EstadoAccionOC> {
       if (ocRows[0].estado !== "pendiente_aprobacion") {
         throw new Error("La orden de compra no está pendiente de aprobación");
       }
+      if (await debeAprobarOtro(usuario.id, ocRows[0].creado_por)) {
+        throw new Error((await getTranslations("contab.compras"))("mismoUsuario"));
+      }
 
       await cliente.query(
         `UPDATE contabilidad.orden_compra
@@ -184,6 +188,9 @@ export async function aprobarOrdenCompra(id: string): Promise<EstadoAccionOC> {
 
 export async function rechazarOrdenCompra(id: string, motivo: string): Promise<EstadoAccionOC> {
   const usuario = await requerirUsuario();
+  if (!usuarioTienePermiso(usuario, "contabilidad.aprobar")) {
+    return { ok: false, error: "No tiene permiso de aprobación contable" };
+  }
   if (!motivo.trim() || motivo.trim().length < 5) {
     return { ok: false, error: "Debe indicar un motivo de rechazo claro (mínimo 5 caracteres)" };
   }

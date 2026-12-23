@@ -5,6 +5,7 @@ import { Check, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
+import { AvisoError } from "@/components/contabilidad/comun";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { INSIGNIA_SEMAFORO } from "@/lib/paleta";
@@ -23,10 +24,12 @@ export function ListaOrdenesCompra({
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
   const [ordenRechazarId, setOrdenRechazarId] = useState<string | null>(null);
   const [motivoRechazo, setMotivoRechazo] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   async function handleAprobar(id: string) {
     setProcesandoId(id);
-    await aprobarOrdenCompra(id);
+    const res = await aprobarOrdenCompra(id);
+    setError(res.ok ? null : (res.error ?? t("noSePudo")));
     setProcesandoId(null);
   }
 
@@ -38,7 +41,8 @@ export function ListaOrdenesCompra({
   async function confirmarRechazar() {
     if (!ordenRechazarId || !motivoRechazo.trim()) return;
     setProcesandoId(ordenRechazarId);
-    await rechazarOrdenCompra(ordenRechazarId, motivoRechazo.trim());
+    const res = await rechazarOrdenCompra(ordenRechazarId, motivoRechazo.trim());
+    setError(res.ok ? null : (res.error ?? t("noSePudo")));
     setProcesandoId(null);
     setOrdenRechazarId(null);
     setMotivoRechazo("");
@@ -54,6 +58,7 @@ export function ListaOrdenesCompra({
 
   return (
     <>
+    {error && <AvisoError>{error}</AvisoError>}
     <div className="overflow-x-auto rounded-xl border border-linea bg-card shadow-xs dark:border-linea dark:bg-card">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-linea text-xs font-medium text-muted-foreground uppercase tracking-wider dark:border-linea dark:text-tinta-3">

@@ -2,7 +2,7 @@
 
 import { RolBadge } from "@/components/app/rol-badge";
 import { useState, useTransition } from "react";
-import { AlertCircle, CheckCircle2, Cpu, RotateCcw, Save, Search, UserRound } from "@/components/ui/icon";
+import { AlertCircle, CheckCircle2, Cpu, RotateCcw, Save, Search, UserCheck, UserRound } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { ListaPermisos } from "@/components/permisos/lista-permisos";
@@ -15,8 +15,8 @@ import { Progress } from "@/components/ui/progress";
 import { modulosQueHabilita } from "@/lib/nav";
 import { PERMISOS, type Permiso } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
-import { puedeRepartirPermiso, puedeTocarPersona, type AutorPermisos } from "@/lib/permisos-edicion";
-import { guardarExcepcionPermiso } from "@/server/configuracion/acciones-permisos";
+import { PERMISOS_QUE_NO_TIENE_EL_ASISTENTE, puedeHacerAsistente, puedeRepartirPermiso, puedeTocarPersona, type AutorPermisos } from "@/lib/permisos-edicion";
+import { guardarAsistenteContable, guardarExcepcionPermiso } from "@/server/configuracion/acciones-permisos";
 import { guardarCuotaUsuario, restablecerCuotaUsuario } from "@/server/ia/acciones-admin";
 import type { LimiteConsumoUsuario } from "@/server/ia/consultas-admin";
 import type {
@@ -73,6 +73,39 @@ export function PermisosPorPersona({
       p.email.toLowerCase().includes(filtro) ||
       tRoles(p.rol).toLowerCase().includes(filtro),
   );
+
+  const esAsistente = PERMISOS_QUE_NO_TIENE_EL_ASISTENTE.every((p) =>
+    persona?.excepciones.some((e) => e.permiso === p && !e.concedido),
+  );
+
+  const alternarAsistente = () => {
+    if (!persona) return;
+    setError(false);
+    const { id } = persona;
+
+    iniciar(async () => {
+      const res = await guardarAsistenteContable(id, !esAsistente);
+      if (!res.ok) {
+        setError(true);
+        return;
+      }
+      setPersonas((previo) =>
+        previo.map((p) => {
+          if (p.id !== id) return p;
+          const otras = p.excepciones.filter(
+            (e) => !(PERMISOS_QUE_NO_TIENE_EL_ASISTENTE as readonly Permiso[]).includes(e.permiso) || (esAsistente && e.concedido),
+          );
+
+          return {
+            ...p,
+            excepciones: esAsistente
+              ? otras
+              : [...otras, ...PERMISOS_QUE_NO_TIENE_EL_ASISTENTE.map((permiso) => ({ permiso, concedido: false, motivo: null }))],
+          };
+        }),
+      );
+    });
+  };
 
   const guardar = (permiso: Permiso, concedido: boolean | null) => {
     if (!persona) return;
@@ -222,6 +255,19 @@ export function PermisosPorPersona({
                 <AlertCircle className="size-5 shrink-0" />
                 {t("errorSaving")}
               </p>
+            )}
+
+            {puedeHacerAsistente(autor, persona) && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-linea bg-card p-4">
+                <div className="min-w-0 flex-1 basis-64">
+                  <p className="font-semibold text-tinta">{t("asistente.titulo")}</p>
+                  <p className="text-meta mt-1">{t(esAsistente ? "asistente.activo" : "asistente.explica")}</p>
+                </div>
+                <Button type="button" variant={esAsistente ? "outline" : "default"} cargando={pendiente} onClick={alternarAsistente}>
+                  {esAsistente ? <RotateCcw className="size-4" /> : <UserCheck className="size-4" />}
+                  {t(esAsistente ? "asistente.quitar" : "asistente.hacer")}
+                </Button>
+              </div>
             )}
 
             {!editable && <p className="texto-meta">{t("personLocked")}</p>}

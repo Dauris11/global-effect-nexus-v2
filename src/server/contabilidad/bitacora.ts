@@ -107,6 +107,21 @@ export async function registrarLectura(
   });
 }
 
+const CANONICAS = ["crear", "editar", "aprobar", "anular", "pagar", "conciliar", "cerrar_periodo", "reabrir_periodo"] as const;
+
+/**
+ * La base solo admite las acciones de `bitacora_accion_check`. Con un nombre propio («crear_orden_compra») el
+ * disparador rechazaba la escritura entera: ni órdenes de compra ni donaciones ni terceros se podían guardar.
+ */
+export function accionCanonica(accion: AccionEscritura): (typeof CANONICAS)[number] {
+  const exacta = CANONICAS.find((c) => accion === c || (c.includes("_") && accion.startsWith(c)));
+  if (exacta) return exacta;
+  const verbo = accion.split("_")[0];
+  if (["crear", "registrar", "emitir", "convertir", "ejecutar"].includes(verbo)) return "crear";
+
+  return CANONICAS.find((c) => c === verbo) ?? "editar";
+}
+
 /**
  * Da nombre a lo que la transacción está a punto de escribir.
  *
@@ -120,9 +135,12 @@ export async function fijarAccion(
   accion: AccionEscritura,
   motivo?: string,
 ): Promise<void> {
+  const canonica = accionCanonica(accion);
+
   await cliente.query(
     `SELECT set_config('app.accion', $1, true), set_config('app.motivo', $2, true)`,
-    [accion, motivo ?? ""],
+    // El nombre propio no se pierde: queda en el motivo si nadie escribió otro.
+    [canonica, motivo ?? (canonica === accion ? "" : accion)],
   );
 }
 
