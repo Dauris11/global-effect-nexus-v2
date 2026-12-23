@@ -326,7 +326,6 @@ export function GanttBase({
 
                 return (
                   <li key={estado} className={cn("flex items-center gap-1.5 font-medium", v.texto)}>
-                    <span aria-hidden className={cn("size-2 shrink-0 rounded-full", v.solido)} />
                     <Icono className="size-4 shrink-0" aria-hidden />
                     {textoEstado(estado)}
                   </li>

@@ -34,7 +34,7 @@ const csp = [
   "font-src 'self' data:",
   "media-src 'self' blob:",
   `connect-src 'self' ${supabase} ${supabaseWs} wss://api.elevenlabs.io`,
-  "frame-src https://www.google.com",
+  `frame-src https://www.google.com ${supabase}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
