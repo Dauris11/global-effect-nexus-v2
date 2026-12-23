@@ -12,7 +12,7 @@ import { SelectorFiltro } from "@/components/reportes/selector-filtro";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { periodosSimples } from "@/server/academico/consultas";
-import { clases360, entregasDeClases360, entregasPorRevisar, inscritosDeClase360 } from "@/server/profesor/consultas";
+import { clases360, entregasDeClases360, inscritosDeClase360 } from "@/server/profesor/consultas";
 import { cifrasAcademicas, promedioPorMateria360 } from "@/server/reportes/consultas";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -36,7 +36,7 @@ export default async function Reporte360({
   await requerirPermiso("academico.leer");
   const periodoId = periodo && UUID.test(periodo) ? periodo : null;
 
-  const [t, tm, td, tc, mensajes, cifras, porMateria, periodosLista, clases, entregasBrutas, todasBrutas] = await Promise.all([
+  const [t, tm, td, tc, mensajes, cifras, porMateria, periodosLista, clases, entregas] = await Promise.all([
     getTranslations({ locale, namespace: "reports" }),
     getTranslations({ locale, namespace: "reports.menu" }),
     getTranslations({ locale, namespace: "reports.academicDoc" }),
@@ -46,12 +46,11 @@ export default async function Reporte360({
     promedioPorMateria360(periodoId),
     periodosSimples(),
     clases360(null),
-    entregasPorRevisar(null, 20),
     entregasDeClases360(null),
   ]);
   const porClase = await Promise.all(clases.map(async (c) => [c.id, await inscritosDeClase360(c.id)] as const));
-  const pendientes = entregasBrutas.filter((e) => e.materia_360_id != null).length;
-  const calificadas = todasBrutas.filter((e) => (e as { estado?: string }).estado === "calificada").length;
+  const calificadas = entregas.filter((e) => e.estado === "calificado").length;
+  const pendientes = entregas.length - calificadas;
 
   return (
     <PageContainer className="space-y-6">

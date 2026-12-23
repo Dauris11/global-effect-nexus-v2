@@ -1,6 +1,6 @@
 import { FORMATOS_DE } from "@/lib/exportar";
 import type { UsuarioSesion } from "@/lib/auth";
-import type { Permiso } from "@/lib/rbac";
+import { esRolTotal, type Permiso } from "@/lib/rbac";
 import { reunionDeSala } from "@/server/reuniones/sala";
 
 import type { Documento, Formato } from "./documento";
@@ -22,6 +22,8 @@ import {
   documentoReporteOperaciones,
   documentoReportePatrocinadores,
 } from "./documentos/reportes";
+
+import { documentoReporte360, documentoReporteAcademico, documentoReporteEquipo, documentoReporteHabitudes, documentoReporteIA } from "./documentos/reportes-nuevos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -79,6 +81,12 @@ export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
         : null;
     },
   },
+  "reporte-academico": { permisos: ["academico.leer"], formatos: FORMATOS_DE["reporte-academico"], entidad: "periodo", construir: () => documentoReporteAcademico() },
+  "reporte-g360": { permisos: ["academico.leer"], formatos: FORMATOS_DE["reporte-g360"], entidad: "materia_360", construir: () => documentoReporte360() },
+  "reporte-habitudes": { permisos: ["habitudes.supervisar"], formatos: FORMATOS_DE["reporte-habitudes"], entidad: "visita", construir: () => documentoReporteHabitudes() },
+  "reporte-equipo": { permisos: ["usuarios.administrar"], formatos: FORMATOS_DE["reporte-equipo"], entidad: "usuario", construir: () => documentoReporteEquipo() },
+  // Lo que gasta cada persona en Elly: solo owner y developer, como la página.
+  "reporte-ia": { permisos: [], puede: async (usuario) => esRolTotal(usuario.rol), formatos: FORMATOS_DE["reporte-ia"], entidad: "ia", construir: () => documentoReporteIA() },
   "reporte-operaciones": { permisos: ["operaciones.leer"], formatos: FORMATOS_DE["reporte-operaciones"], entidad: "proyecto", construir: () => documentoReporteOperaciones() },
 };
 

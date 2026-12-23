@@ -1,6 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
+import { CalendarClock } from "@/components/ui/icon";
+import { Link } from "@/i18n/navigation";
 import { BarraExportarReporte } from "@/components/reportes/barra-exportar-reporte";
 
 /**
@@ -40,6 +42,10 @@ export async function EncabezadoReporte({
       />
       <div className="no-imprimir rounded-card border border-linea bg-card px-4 py-3">
         <BarraExportarReporte titulo={titulo} />
+        <Link href="/reportes/envios" className="text-label mt-2 inline-flex min-h-9 items-center gap-1.5 font-semibold text-marca-700 underline-offset-4 hover:underline pointer-coarse:min-h-11">
+          <CalendarClock aria-hidden className="size-4" />
+          {t("envios.enlace")}
+        </Link>
       </div>
     </div>
   );

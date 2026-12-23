@@ -4714,6 +4714,43 @@
       "ausente": "Absent",
       "justificada": "Excused",
       "minutosEnSala": "Minutes in room"
+    },
+    "envios": {
+      "titulo": "Email delivery",
+      "intro": "Reports that reach you on their own in the morning.",
+      "enlace": "Email it every week",
+      "nuevo": "Schedule delivery",
+      "guardar": "Save delivery",
+      "guardado": "Delivery scheduled.",
+      "quitado": "Delivery removed.",
+      "quitar": "Remove",
+      "vacio": "No scheduled deliveries",
+      "reporte": "Report",
+      "cada": "How often",
+      "formato": "Format",
+      "para": "To",
+      "ayuda": "The email goes out in the morning with that day's data. Only people allowed to see the report receive it.",
+      "frecuencia": {
+        "diario": "Every day",
+        "semanal": "Every Monday",
+        "mensual": "On the 1st of each month"
+      },
+      "formatos": {
+        "pdf": "PDF",
+        "xlsx": "Excel"
+      },
+      "proximo": "Next: {fecha}",
+      "ultimo": {
+        "enviado": "Last: {fecha}",
+        "sin_permiso": "Not sent on {fecha}: no longer allowed",
+        "error": "Failed on {fecha}; retried the next day"
+      },
+      "error": {
+        "no_permitido": "You do not have permission to schedule this.",
+        "invalido": "Check the details.",
+        "persona_sin_acceso": "That person is not allowed to see that report.",
+        "error": "Could not save. Try again."
+      }
     }
   },
   "aiChat": {

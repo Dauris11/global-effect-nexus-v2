@@ -4714,6 +4714,43 @@
       "ausente": "Ausente",
       "justificada": "Justificada",
       "minutosEnSala": "Minutos en sala"
+    },
+    "envios": {
+      "titulo": "Envíos por correo",
+      "intro": "Reportes que te llegan solos por la mañana.",
+      "enlace": "Enviar por correo cada semana",
+      "nuevo": "Programar envío",
+      "guardar": "Guardar envío",
+      "guardado": "Envío programado.",
+      "quitado": "Envío quitado.",
+      "quitar": "Quitar",
+      "vacio": "No hay envíos programados",
+      "reporte": "Reporte",
+      "cada": "Cada cuánto",
+      "formato": "Formato",
+      "para": "Para",
+      "ayuda": "El correo sale por la mañana con los datos de ese día. Solo lo recibe quien tiene permiso para ver ese reporte.",
+      "frecuencia": {
+        "diario": "Todos los días",
+        "semanal": "Cada lunes",
+        "mensual": "El día 1 de cada mes"
+      },
+      "formatos": {
+        "pdf": "PDF",
+        "xlsx": "Excel"
+      },
+      "proximo": "Próximo: {fecha}",
+      "ultimo": {
+        "enviado": "Último: {fecha}",
+        "sin_permiso": "No salió el {fecha}: ya no tiene permiso",
+        "error": "Falló el {fecha}; se repite al día siguiente"
+      },
+      "error": {
+        "no_permitido": "No tienes permiso para programar esto.",
+        "invalido": "Revisa los datos.",
+        "persona_sin_acceso": "Esa persona no tiene permiso para ver ese reporte.",
+        "error": "No se pudo guardar. Intenta de nuevo."
+      }
     }
   },
   "aiChat": {

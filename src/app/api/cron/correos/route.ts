@@ -6,6 +6,7 @@ import { vaciarColaCorreo } from "@/server/correos/cola";
 import { despacharPush } from "@/server/push/despacho";
 import { cerrarClasesOlvidadas, purgarGrabacionesViejas, purgarTranscripcionesViejas } from "@/server/reuniones/caducidad";
 import { soltarInvitados } from "@/server/reuniones/invitados";
+import { encolarReportesDeHoy } from "@/server/reportes/envios";
 import { purgarSubidasViejas } from "@/server/subidas/leer";
 
 /**
@@ -29,13 +30,18 @@ export async function GET(peticion: Request) {
     return NextResponse.json({ error: "no_autorizado" }, { status: 401 });
   }
 
+  const rapido = new URL(peticion.url).searchParams.has("rapido");
+
+  // Los reportes programados salen con el de la mañana: el de cada minuto los mandaría a medianoche.
+  if (!rapido) await encolarReportesDeHoy().catch((error) => console.error("[cron] reportes", error));
+
   const correos = await vaciarColaCorreo(50);
 
   // Respaldo del push de lo urgente (normalmente lo dispara la actividad del portal; los recordatorios dependen de esto si nadie lo tiene abierto).
   await despacharPush().catch((error) => console.error("[cron] push", error));
 
   // El de cada minuto solo manda correos y avisos; la limpieza se queda para el diario.
-  if (new URL(peticion.url).searchParams.has("rapido")) return NextResponse.json(correos);
+  if (rapido) return NextResponse.json(correos);
 
   // Lo que quedó en el bucket temporal de la subida directa (formularios abandonados). Va en este cron y no en
   // uno propio para no sumar otro trabajo programado al plan del hosting.
