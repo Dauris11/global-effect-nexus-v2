@@ -34,16 +34,16 @@ export async function mesEnCurso(): Promise<string> {
   return fila?.mes ?? "";
 }
 
-/** Fecha de la reunión y límite del servicio de un mes, o `null` si nadie las fijó. */
+/** Fecha de la reunión y límite del servicio de un mes. Sin otra fecha puesta, el servicio se entrega hasta fin de mes. */
 export async function fechasDelMes(mes: string): Promise<FechasDelMes | null> {
   return consultarUna<FechasDelMes>(
-    `SELECT mes,
+    `SELECT m.mes,
             reunion_fecha::text AS reunion_fecha,
             to_char(reunion_hora, 'HH24:MI') AS reunion_hora,
             reunion_lugar,
-            servicio_limite::text AS servicio_limite
-       FROM servicio_mensual_fecha
-      WHERE mes = $1`,
+            coalesce(servicio_limite, (to_date(m.mes, 'YYYY-MM') + interval '1 month - 1 day')::date)::text AS servicio_limite
+       FROM (SELECT $1::text AS mes) m
+       LEFT JOIN servicio_mensual_fecha f ON f.mes = m.mes`,
     [mes],
   );
 }

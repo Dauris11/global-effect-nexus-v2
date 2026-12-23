@@ -53,7 +53,7 @@ Las universidades con las que trabaja el programa son UCATECI, UNPHU, UTESA y UA
 
 Programas de la Fundación:
 - Habitudes: programa que trabaja en liceos públicos. Sus profesores (facilitadores) visitan los liceos y de ahí salen los candidatos que la Fundación recluta.
-- Academia de Liderazgo: nueve meses de entrenamiento y el último filtro antes de que un candidato pase a becado activo.
+- Academia de Liderazgo: nueve meses de entrenamiento y el último filtro antes de que un candidato pase a becado activo. Cada estudiante pertenece a un grupo, que corresponde a un ciclo de la Academia; en diciembre de 2026 va el grupo 10 y los más antiguos se van graduando. El grupo lo asigna Administración.
 - Juan Bosch: programa de la Fundación para la comunidad Juan Bosch, una comunidad vulnerable de La Vega.
 - Misiones: visitas de misioneros de Estados Unidos que vienen a servir con la Fundación.
 - Global Effect 360: la formación propia de la Fundación. La cursan todos los becados y todas sus materias son obligatorias.

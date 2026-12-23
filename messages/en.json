@@ -1383,7 +1383,7 @@
       "guardar": "Make scholar",
       "hecho": "Now an active scholar.",
       "fecha": "Start date",
-      "grupo": "Group (optional)",
+      "grupo": "Academy group (optional)",
       "error": {
         "no_permitido": "You do not have permission to open records.",
         "no_externo": "This account is no longer an external student.",
@@ -2517,7 +2517,7 @@
       "selectPensum": "Select study plan...",
       "matricula": "University student ID",
       "entryDate": "Scholarship activation date",
-      "group": "Cohort group (optional)",
+      "group": "Academy group (optional)",
       "confirmActivate": "Activate scholar",
       "confirmValidate": "Send to Academy",
       "confirmReject": "Confirm withdrawal",
@@ -9500,6 +9500,9 @@
       "becas_nota_minima_360": {
         "label": "Passing grade in Global Effect 360"
       },
+      "becas_grupo_actual": {
+        "label": "Current Leadership Academy group (raise it with each new cycle)"
+      },
       "becas_creditos_maximos_cuatrimestre": {
         "label": "Maximum credits per term · General (when the university has none)"
       },
@@ -12853,9 +12856,9 @@
     "grupos": {
       "boton": "Groups",
       "titulo": "Scholar groups",
-      "ayuda": "Type each student's group number. Blank means no group.",
+      "ayuda": "Each group is a cycle of the Leadership Academy. We are on number {n}. Empty means no group.",
       "guardar": "Save groups",
-      "error": "Could not save the groups. Check that they are numbers."
+      "error": "The groups could not be saved. Use numbers from 1 to {n}."
     },
     "yaExcusado": "You are excused from this month's service.",
     "mesEvidencia": "Service month"

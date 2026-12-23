@@ -83,6 +83,19 @@ export async function planillaDelMes(mes: string, estudianteId: string | null = 
   );
 }
 
+/**
+ * Los becados a los que Administración les pone su grupo (el ciclo de la Academia de Liderazgo en que entraron). Incluye
+ * a quienes la están cursando, que aún no salen en la planilla; los graduados conservan el suyo y ya no aparecen.
+ */
+export async function becadosConGrupo(): Promise<{ id: string; nombre: string; grupo: number | null }[]> {
+  return consultar(
+    `SELECT id, nombre, grupo::int AS grupo
+       FROM estudiante
+      WHERE tipo = 'becado' AND estado::text IN ('activo', 'academia_liderazgo', 'standby_tecnico', 'suspendido')
+      ORDER BY grupo NULLS FIRST, nombre`,
+  );
+}
+
 export type ResumenServicio = {
   total: number;
   con_servicio: number;

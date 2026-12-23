@@ -1,5 +1,6 @@
 "use server";
 
+import { parametros } from "@/server/parametros/consultas";
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
@@ -114,6 +115,8 @@ export async function guardarGrupos(_previo: EstadoExcusa, datos: FormData): Pro
   if (!usuarioTienePermiso(usuario, "expedientes.escribir")) return { estado: "no_permitido" };
 
   const cambios: { id: string; grupo: number | null }[] = [];
+  // Un grupo posterior al ciclo en curso todavía no existe: casi siempre es un dedazo (100 por 10).
+  const actual = Number((await parametros())["becas.grupo_actual"]);
 
   for (const [clave, valor] of datos.entries()) {
     if (!clave.startsWith("grupo:")) continue;
@@ -121,7 +124,7 @@ export async function guardarGrupos(_previo: EstadoExcusa, datos: FormData): Pro
     const crudo = String(valor).trim();
     const grupo = crudo === "" ? null : Number(crudo);
 
-    if (!UUID.test(id) || (grupo !== null && !(Number.isInteger(grupo) && grupo > 0 && grupo < 1000))) return { estado: "invalido" };
+    if (!UUID.test(id) || (grupo !== null && !(Number.isInteger(grupo) && grupo > 0 && grupo <= actual))) return { estado: "invalido" };
     cambios.push({ id, grupo });
   }
 

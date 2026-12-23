@@ -1383,7 +1383,7 @@
       "guardar": "Pasar a becado",
       "hecho": "Ya es becado activo.",
       "fecha": "Fecha de ingreso",
-      "grupo": "Grupo (opcional)",
+      "grupo": "Grupo de la Academia (opcional)",
       "error": {
         "no_permitido": "No tienes permiso para abrir expedientes.",
         "no_externo": "Esta cuenta ya no es de un estudiante externo.",
@@ -2517,7 +2517,7 @@
       "selectPensum": "Selecciona el plan...",
       "matricula": "Matrícula universitaria",
       "entryDate": "Fecha de ingreso como becado",
-      "group": "Grupo (cohorte, opcional)",
+      "group": "Grupo de la Academia (opcional)",
       "confirmActivate": "Activar becado",
       "confirmValidate": "Enviar a Academia",
       "confirmReject": "Confirmar retiro",
@@ -9500,6 +9500,9 @@
       "becas_nota_minima_360": {
         "label": "Nota aprobatoria en Global Effect 360"
       },
+      "becas_grupo_actual": {
+        "label": "Grupo actual de la Academia de Liderazgo (súbelo con cada ciclo nuevo)"
+      },
       "becas_creditos_maximos_cuatrimestre": {
         "label": "Créditos máximos por período · General (si la universidad no tiene el suyo)"
       },
@@ -12853,9 +12856,9 @@
     "grupos": {
       "boton": "Grupos",
       "titulo": "Grupos de becados",
-      "ayuda": "Escribe el número de grupo de cada estudiante. Vacío es sin grupo.",
+      "ayuda": "Cada grupo es un ciclo de la Academia de Liderazgo. Vamos por el {n}. Vacío es sin grupo.",
       "guardar": "Guardar grupos",
-      "error": "No se pudieron guardar los grupos. Revisa que sean números."
+      "error": "No se pudieron guardar los grupos. Revisa que sean números del 1 al {n}."
     },
     "yaExcusado": "Estás excusado del servicio de este mes.",
     "mesEvidencia": "Mes del servicio"

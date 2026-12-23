@@ -22,7 +22,8 @@ import { BotonImprimir } from "@/components/comida/boton-imprimir";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { planillaDelMes, ultimosDoceMeses } from "@/server/bienestar/consultas";
+import { becadosConGrupo, planillaDelMes, ultimosDoceMeses } from "@/server/bienestar/consultas";
+import { parametros } from "@/server/parametros/consultas";
 import { evidenciasDelMes, fechasDelMes } from "@/server/bienestar/evidencias";
 
 /** `YYYY-MM`, el formato que guarda `registro_servicio.mes`. */
@@ -54,10 +55,11 @@ export default async function PaginaServiciosMensuales({
 
   const usuario = await requerirPermiso("operaciones.leer");
   const puedeEscribir = usuarioTienePermiso(usuario, "operaciones.escribir");
+  const puedeAsignar = usuarioTienePermiso(usuario, "expedientes.escribir");
   const meses = await ultimosDoceMeses();
   const elegido = MES.test(mes ?? "") && meses.includes(mes!) ? mes! : (meses[0] ?? "");
 
-  const [t, tl, filas, mensajes, evidencias, fechas, excusas] = await Promise.all([
+  const [t, tl, filas, mensajes, evidencias, fechas, excusas, becados, ajustes] = await Promise.all([
     getTranslations({ locale, namespace: "monthlyServices" }),
     getTranslations({ locale, namespace: "servicioMensual.lista" }),
     planillaDelMes(elegido),
@@ -66,6 +68,8 @@ export default async function PaginaServiciosMensuales({
     fechasDelMes(elegido),
     // El motivo de una excusa es personal: quien solo lee la planilla ve «Excusado» y nada más.
     puedeEscribir ? excusasDelMes(elegido) : Promise.resolve([]),
+    puedeAsignar ? becadosConGrupo() : Promise.resolve([]),
+    parametros(),
   ]);
   // Solo las que esperan decisión, con el nombre que ya trae la planilla.
   const nombres = Object.fromEntries(filas.map((f) => [f.estudiante_id, f.nombre]));
@@ -104,7 +108,7 @@ export default async function PaginaServiciosMensuales({
             <NextIntlClientProvider messages={mensajes}>
               {puedeEscribir && <FechasDelMes mes={elegido} fechas={fechas} />}
               {puedeEscribir && <NuevaExcusa equipo={{ mes: elegido, estudiantes: filas.map((f) => ({ id: f.estudiante_id, nombre: f.nombre })) }} />}
-              {usuarioTienePermiso(usuario, "expedientes.escribir") && <AsignarGrupos estudiantes={filas.map((f) => ({ id: f.estudiante_id, nombre: f.nombre, grupo: f.grupo }))} />}
+              {puedeAsignar && <AsignarGrupos estudiantes={becados} actual={Number(ajustes["becas.grupo_actual"])} />}
               <BotonImprimir />
             </NextIntlClientProvider>
           </>
