@@ -11,8 +11,8 @@ import { documentoAPdf } from "@/server/exportar/pdf";
 import { documentoAXlsx } from "@/server/exportar/xlsx";
 import { usuarioSesionDe } from "@/server/prioridades/suplantar";
 
-/** Mañana, el próximo lunes o el próximo día 1, en La Vega. */
-const siguiente = (columna: string) => `CASE ${columna}
+/** Según la columna `frecuencia`: mañana, el próximo lunes o el próximo día 1, en La Vega. */
+const SQL_SIGUIENTE = `CASE frecuencia
   WHEN 'diario' THEN ${SQL_HOY_RD} + 1
   WHEN 'semanal' THEN (date_trunc('week', ${SQL_HOY_RD}) + interval '7 days')::date
   ELSE (date_trunc('month', ${SQL_HOY_RD}) + interval '1 month')::date END`;
@@ -45,7 +45,7 @@ export async function enviosProgramados(usuarioId: string | null): Promise<Envio
 export async function guardarEnvio(d: { usuarioId: string; reporte: ReporteEnviable; formato: FormatoEnvio; frecuencia: FrecuenciaEnvio; autorId: string }): Promise<string> {
   const fila = await consultarUna<{ id: string }>(
     `INSERT INTO reporte_envio (usuario_id, reporte, formato, frecuencia, proximo, creado_por)
-     VALUES ($1, $2, $3, $4::text, ${siguiente("$4::text")}, $5)
+     SELECT $1, $2, $3, frecuencia, ${SQL_SIGUIENTE}, $5 FROM (SELECT $4::text AS frecuencia) f
      ON CONFLICT (usuario_id, reporte) DO UPDATE SET formato = EXCLUDED.formato, frecuencia = EXCLUDED.frecuencia, proximo = EXCLUDED.proximo
      RETURNING id`,
     [d.usuarioId, d.reporte, d.formato, d.frecuencia, d.autorId],
@@ -91,7 +91,7 @@ export async function encolarReportesDeHoy(maximo = 40): Promise<number> {
 
   for (let i = 0; i < maximo; i++) {
     const v = await consultarUna<{ id: string; usuario_id: string; reporte: ReporteEnviable; formato: FormatoEnvio; clave: string }>(
-      `UPDATE reporte_envio SET proximo = ${siguiente("frecuencia")}
+      `UPDATE reporte_envio SET proximo = ${SQL_SIGUIENTE}
         WHERE id = (SELECT id FROM reporte_envio WHERE proximo <= ${SQL_HOY_RD} ORDER BY proximo, id LIMIT 1 FOR UPDATE SKIP LOCKED)
         RETURNING id, usuario_id, reporte, formato, 'reporte:' || id || ':' || ${SQL_HOY_RD} AS clave`,
     );

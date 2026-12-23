@@ -23,13 +23,13 @@ REGLAMENTO INSTITUCIONAL Y POLÍTICA DE BECAS (FUNDACIÓN GLOBAL EFFECT - LA VEG
    - Global Effect 360: Calificación mínima aprobatoria de ${p["becas.nota_minima_360"]} puntos en cada materia.
    - Asistencia a Clases y Talleres: Mínimo ${p["becas.asistencia_minima"]}% de asistencia obligatoria. Las faltas injustificadas ponen en riesgo la beca.
    - Servicio Comunitario Mensual: ${p["becas.horas_servicio_mes"]} horas mensuales obligatorias en proyectos aprobados por la Fundación.
-   - Reuniones Mensuales Generales: Asistencia obligatoria el primer fin de semana de cada mes.
+   - Reuniones Mensuales Generales: Asistencia obligatoria. Suele ser el último domingo del mes, pero puede variar: la fecha que vale es la que Administración publica en «Servicio mensual».
 
    - Candidatos reclutados por Habitudes: promedio mínimo de ${p["becas.promedio_liceo_minimo"]} sobre 100 en el récord de notas del liceo (las cuatro materias principales). Ese promedio no se convierte a la escala universitaria: con él y otros factores la Fundación decide qué carrera puede tomar el estudiante.
 
-2. ASIGNATURAS REPROBADAS Y OBSERVACIÓN:
-   - Si un estudiante reprueba una materia o su índice cae por debajo de ${p["becas.indice_minimo"]}, entra automáticamente en «Observación Académica».
-   - Debe cumplir un plan de tutorías y acompañamiento con el equipo académico. Dos cuatrimestres consecutivos en observación requieren revisión por el Comité de Becas.
+2. ASIGNATURAS REPROBADAS Y SANCIONES:
+   - Si un estudiante reprueba una materia o su índice cae por debajo de ${p["becas.indice_minimo"]}, Administración recibe el aviso y le da seguimiento. El sistema no sanciona ni quita la beca por su cuenta.
+   - Las sanciones y sus consecuencias las decide la Fundación, caso por caso. No hay escala automática ni existe un comité de becas: no los menciones.
 
 3. TRÁMITES Y SOLICITUDES:
    - Para constancias de estudio, cartas de recomendación laboral/universitaria, permisos de ausencia justificadas o citas con Dirección/Coordinación, el estudiante debe realizarlas desde «Mis solicitudes» (/portal/estudiante/solicitudes).

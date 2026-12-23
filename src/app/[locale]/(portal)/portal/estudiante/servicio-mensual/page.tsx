@@ -14,6 +14,7 @@ import { fechaCorta } from "@/lib/fechas";
 import { horaCorta } from "@/lib/parametros";
 import { esImagen } from "@/lib/servicio-mensual";
 import { evidenciasDelEstudiante, fechasDelMes, mesEnCurso } from "@/server/bienestar/evidencias";
+import { mesesParaSubir } from "@/server/bienestar/evidencias-nucleo";
 import { NuevaExcusa } from "@/components/bienestar/excusas";
 import { excusasDelEstudiante } from "@/server/bienestar/excusas";
 import { condicionEnLaFundacion, estudianteDeUsuario } from "@/server/estudiantes/portal";
@@ -40,7 +41,7 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
   const estudiante = await estudianteDeUsuario(usuario.id);
   const mes = await mesEnCurso();
 
-  const [t, tEstados, fechas, condicion, evidencias, excusas, mensajes] = await Promise.all([
+  const [t, tEstados, fechas, condicion, evidencias, excusas, mensajes, abiertos] = await Promise.all([
     getTranslations({ locale, namespace: "servicioMensual" }),
     getTranslations({ locale, namespace: "estados" }),
     fechasDelMes(mes),
@@ -48,9 +49,11 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
     evidenciasDelEstudiante(estudiante.id),
     excusasDelEstudiante(estudiante.id),
     mensajesCliente(["servicioMensual"]),
+    estudiante.id ? mesesParaSubir(estudiante.id) : Promise.resolve([mes]),
   ]);
 
   const delMes = condicion.find((c) => c.mes === mes);
+  const meses = abiertos.filter((m) => m !== mes || !(delMes?.hizo_servicio || delMes?.servicio_excusado));
   const delMesEvidencias = evidencias.filter((e) => e.mes === mes);
   const ultima = delMesEvidencias[0];
   // Aprobado en la planilla (a mano o por evidencia) manda sobre el estado de la última evidencia.
@@ -93,9 +96,10 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
 
       {delMes?.hizo_servicio || delMes?.servicio_excusado ? (
         <p className="text-label text-tinta-2">{t(delMes.hizo_servicio ? "yaAprobado" : "yaExcusado")}</p>
-      ) : (
+      ) : null}
+      {meses.length > 0 && (
         <NextIntlClientProvider messages={mensajes}>
-          <SubirEvidencia />
+          <SubirEvidencia meses={meses} />
         </NextIntlClientProvider>
       )}
 

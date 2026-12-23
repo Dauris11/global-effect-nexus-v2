@@ -12665,7 +12665,8 @@
       "guardadas": "Fechas guardadas.",
       "vistaPrevia": "Vista previa",
       "subida": "Subida el {fecha}",
-      "sinPermiso": "No tienes permiso para esta acción."
+      "sinPermiso": "No tienes permiso para esta acción.",
+      "reunionPropuesta": "Se propone el último domingo del mes. Cámbiala si varía."
     },
     "lista": {
       "titulo": "Asistencia a la reunión",
@@ -12743,7 +12744,8 @@
       "guardar": "Guardar grupos",
       "error": "No se pudieron guardar los grupos. Revisa que sean números."
     },
-    "yaExcusado": "Estás excusado del servicio de este mes."
+    "yaExcusado": "Estás excusado del servicio de este mes.",
+    "mesEvidencia": "Mes del servicio"
   },
   "segundoPaso": {
     "titulo": "Verificación en dos pasos",

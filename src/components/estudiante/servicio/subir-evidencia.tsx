@@ -24,7 +24,9 @@ import { subirEvidenciaServicio, type EstadoAccionServicio } from "@/server/bien
 /** Las extensiones de `TIPOS_EVIDENCIA` (jpeg, png, webp, pdf): el campo filtra por extensión, el servidor por tipo. */
 const EXTENSIONES_EVIDENCIA = ["jpg", "jpeg", "png", "webp", "pdf"];
 const MAXIMO_EVIDENCIA_MB = MAXIMO_EVIDENCIA / (1024 * 1024);
-export function SubirEvidencia() {
+
+/** `meses`: los que el servidor acepta hoy; casi siempre uno. Con dos (falta corregir el anterior) se elige. */
+export function SubirEvidencia({ meses }: { meses: readonly string[] }) {
   const t = useTranslations("servicioMensual");
   const formulario = useRef<HTMLFormElement>(null);
   const [subiendo, setSubiendo] = useState(false);
@@ -57,6 +59,20 @@ export function SubirEvidencia() {
       </div>
 
       <form ref={formulario} action={enviar} className="space-y-4">
+        {meses.length > 1 ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="evidencia-mes">{t("mesEvidencia")}</Label>
+            <select id="evidencia-mes" name="mes" className="campo w-full sm:w-auto">
+              {meses.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <input type="hidden" name="mes" value={meses[0]} />
+        )}
         <CampoArchivo
           name="archivo"
           tipo="documento"

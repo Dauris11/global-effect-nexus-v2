@@ -40,6 +40,14 @@ export type FechasDelMes = {
   servicio_limite: string | null;
 };
 
+/** La reunión suele ser el último domingo del mes: es lo que se propone, y Administración lo cambia si varía. */
+export function ultimoDomingo(mes: string): string {
+  const [a, m] = mes.split("-").map(Number);
+  const ultimo = new Date(Date.UTC(a, m, 0));
+
+  return `${mes}-${String(ultimo.getUTCDate() - ultimo.getUTCDay()).padStart(2, "0")}`;
+}
+
 export const esImagen = (tipo: string) => tipo.startsWith("image/");
 
 export const TIPOS_EXCUSA = ["servicio", "reunion"] as const;

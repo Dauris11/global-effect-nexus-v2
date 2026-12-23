@@ -8,7 +8,7 @@ import { SidePanelForm } from "@/components/app/side-panel-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { FechasDelMes as Fechas } from "@/lib/servicio-mensual";
+import { ultimoDomingo, type FechasDelMes as Fechas } from "@/lib/servicio-mensual";
 import { guardarFechasDelMes, type EstadoAccionServicio } from "@/server/bienestar/evidencias-acciones";
 
 /**
@@ -47,7 +47,8 @@ export function FechasDelMes({ mes, fechas }: { mes: string; fechas: Fechas | nu
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="reunion_fecha">{t("admin.reunionFecha")}</Label>
-            <Input id="reunion_fecha" name="reunion_fecha" type="date" defaultValue={fechas?.reunion_fecha ?? ""} />
+            <Input id="reunion_fecha" name="reunion_fecha" type="date" defaultValue={fechas?.reunion_fecha ?? ultimoDomingo(mes)} />
+            <p className="text-meta">{t("admin.reunionPropuesta")}</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="reunion_hora">{t("admin.reunionHora")}</Label>

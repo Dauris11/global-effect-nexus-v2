@@ -8,7 +8,8 @@ import { consultarUna } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_EVIDENCIA, MES_SERVICIO, TIPOS_EVIDENCIA } from "@/lib/servicio-mensual";
 import { borrarDocumento, subirEntrega } from "@/lib/supabase/almacen";
-import { revisarEvidenciaEnBase } from "@/server/bienestar/evidencias-nucleo";
+import { mesesParaSubir, revisarEvidenciaEnBase } from "@/server/bienestar/evidencias-nucleo";
+import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { leerArchivo } from "@/server/subidas/leer";
 
@@ -40,9 +41,9 @@ function refrescar() {
 }
 
 /**
- * El estudiante sube la evidencia de su servicio del MES EN CURSO.
+ * El estudiante sube la evidencia de su servicio.
  *
- * El mes no viene del formulario: lo decide la base con la hora de La Vega, así
+ * El mes del formulario solo vale si la base lo acepta hoy (`mesesParaSubir`), así
  * nadie sube en diciembre una evidencia «de octubre». El estudiante se resuelve
  * de la sesión, nunca de un campo.
  */
@@ -65,14 +66,12 @@ export async function subirEvidenciaServicio(
   if (archivo.size > MAXIMO_EVIDENCIA) return { estado: "archivo" };
   if (!(TIPOS_EVIDENCIA as readonly string[]).includes(archivo.type)) return { estado: "archivo" };
 
-  const mes = await consultarUna<{ mes: string }>(
-    `SELECT to_char((now() AT TIME ZONE 'America/Santo_Domingo')::date, 'YYYY-MM') AS mes`,
-  );
+  const mes = (await mesesParaSubir(estudiante.id)).find((m) => m === datos.get("mes"));
 
-  if (!mes) return { estado: "error" };
+  if (!mes) return { estado: "invalido" };
 
   // La ruta la arman ids y la hora, nunca el nombre que trae el archivo.
-  const ruta = `servicio/${estudiante.id}/${mes.mes}/${Date.now()}.${EXTENSION[archivo.type]}`;
+  const ruta = `servicio/${estudiante.id}/${mes}/${Date.now()}.${EXTENSION[archivo.type]}`;
   const subida = await subirEntrega(ruta, archivo, archivo.type);
 
   if (!subida.ok) return { estado: "error" };
@@ -82,7 +81,7 @@ export async function subirEvidenciaServicio(
       `INSERT INTO evidencia_servicio (estudiante_id, mes, archivo_ruta, archivo_tipo, descripcion)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING id`,
-      [estudiante.id, mes.mes, ruta, archivo.type, descripcion],
+      [estudiante.id, mes, ruta, archivo.type, descripcion],
     );
 
     await registrar({
@@ -90,7 +89,7 @@ export async function subirEvidenciaServicio(
       accion: "servicio.evidencia_subida",
       entidad: "evidencia_servicio",
       entidadId: fila?.id ?? null,
-      datos: { mes: mes.mes },
+      datos: { mes },
     });
   } catch (error) {
     console.error("[servicio] no se pudo guardar la evidencia", error);
@@ -134,6 +133,17 @@ export async function revisarEvidenciaServicio(
       entidadId: id,
       datos: { mes: revisada.mes, estudianteId: revisada.estudiante_id, motivo: motivo || undefined },
     });
+    const cuenta = await consultarUna<{ usuario_id: string | null }>(`SELECT usuario_id FROM estudiante WHERE id = $1`, [revisada.estudiante_id]);
+
+    if (cuenta?.usuario_id) {
+      await notificarUsuario({
+        usuarioId: cuenta.usuario_id,
+        titulo: decision === "aprobada" ? "Aprobaron tu servicio mensual" : "Tu evidencia del servicio no fue aprobada",
+        mensaje: decision === "aprobada" ? `Tu servicio de ${revisada.mes} queda cumplido.` : `${motivo} Puedes subir otra.`,
+        tipo: decision === "aprobada" ? "aviso" : "alerta",
+        enlace: "/portal/estudiante/servicio-mensual",
+      }).catch((error) => console.error("[servicio] no se pudo avisar de la revisión", error));
+    }
   } catch (error) {
     console.error("[servicio] no se pudo revisar la evidencia", error);
     return { estado: "error" };

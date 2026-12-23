@@ -5,6 +5,7 @@ import { ventanaVigente } from "@/server/global360/consultas";
 import { consultar } from "@/lib/db";
 import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
 import { evidenciasDelEstudiante, fechasDelMes } from "@/server/bienestar/evidencias";
+import { mesesParaSubir } from "@/server/bienestar/evidencias-nucleo";
 import { condicionEnLaFundacion, estudianteDeUsuario, reunionesEstudiante } from "@/server/estudiantes/portal";
 
 import { sancionesSinLeer } from "@/server/sanciones/consultas";
@@ -115,6 +116,21 @@ export const proveedorEstudiante: Proveedor = {
         venceEn: limite,
         responsableId: userId,
         accion: { label: rechazada ? "Corregir" : "Subir evidencia", kind: "link" },
+      });
+    }
+    // Le rechazaron la del mes pasado cuando ya había cambiado el mes: todavía puede corregirla.
+    const anterior = estudiante.id ? (await mesesParaSubir(estudiante.id)).find((m) => m !== mes) : undefined;
+    if (anterior) {
+      items.push({
+        id: `servicio_del_mes:${estudiante.id}:${anterior}`,
+        tipo: "servicio_del_mes",
+        titulo: "Corregir la evidencia de tu servicio del mes pasado",
+        contexto: evidencias.find((e) => e.mes === anterior)?.motivo ?? "Requisito de la beca",
+        modulo: "estudiante",
+        href: "/portal/estudiante/servicio-mensual",
+        venceEn: diaComoFecha(hoy),
+        responsableId: userId,
+        accion: { label: "Corregir", kind: "link" },
       });
     }
     if (estadoReunion(delMes) === "pendiente") {

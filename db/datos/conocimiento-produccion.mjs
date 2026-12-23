@@ -245,9 +245,9 @@ Qué pasa después de entrar en prueba académica (plan de acompañamiento, plaz
     verificado: null,
     texto: `Cada mes, el becado de la Fundación Global Effect cumple con el servicio mensual, la reunión mensual y, si tiene patrocinador, la carta mensual. Lo ves en tu portal, sección Servicio mensual.
 
-Servicio mensual: es el servicio comunitario del mes. Lo acreditas subiendo una evidencia (foto JPG, PNG o WebP, o un PDF, de hasta 10 MB) con una descripción. Administración la revisa y queda aprobada o rechazada; si la rechaza, verás el motivo. Las horas que pide el reglamento las fija la Fundación. El plazo para subir la evidencia de cada mes aparece en tu pantalla de Servicio mensual cuando Administración lo publica.
+Servicio mensual: es el servicio comunitario del mes. Lo acreditas subiendo una evidencia (foto JPG, PNG o WebP, o un PDF, de hasta 10 MB) con una descripción. Administración la revisa y queda aprobada o rechazada; si la rechaza, te llega un aviso con el motivo y puedes subir otra, que Administración vuelve a revisar. Las horas que pide el reglamento las fija la Fundación. El plazo para subir la evidencia de cada mes aparece en tu pantalla de Servicio mensual cuando Administración lo publica.
 
-Reunión mensual: es la reunión general de becados. La fecha, la hora y el lugar de cada mes los publica Administración y los ves en Servicio mensual. Es presencial. Para marcar tu asistencia escaneas con tu teléfono el código QR que se muestra en el salón, con tu cuenta del portal; el código cambia solo, así que una foto vieja no sirve. Si no puedes, Administración te marca en la lista desde una tableta.
+Reunión mensual: es la reunión general de becados. Suele ser el último domingo del mes, pero puede variar. La fecha, la hora y el lugar de cada mes los publica Administración y los ves en Servicio mensual. Es presencial. Para marcar tu asistencia escaneas con tu teléfono el código QR que se muestra en el salón, con tu cuenta del portal; el código cambia solo, así que una foto vieja no sirve. Si no puedes, Administración te marca en la lista desde una tableta.
 
 Excusas: si no vas a poder cumplir con el servicio o con la reunión de un mes, pide la excusa en Servicio mensual y escribe el motivo. Administración la aprueba o la rechaza. Una excusa aprobada deja ese requisito justificado, sin contarte como falta.
 

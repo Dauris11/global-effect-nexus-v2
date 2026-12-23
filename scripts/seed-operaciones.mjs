@@ -86,7 +86,7 @@ const EVENTOS = [
   ["academico", "Entrega de calificaciones del bimestre", -1, "14:00", null, "Oficina académica", "Roberto Gómez"],
   ["social", "Jornada de servicio comunitario", 2, "08:00", "13:00", "Barrio Los Ríos, La Vega", "Marisol Peña"],
   ["administrativo", "Auditoría interna de inventario", 4, "10:00", "12:00", "Almacén", "Ana Santana"],
-  ["reunion", "Comité de becas", 7, "15:00", "16:30", "Sala de juntas", "Dauris Santana"],
+  ["reunion", "Revisión de becas", 7, "15:00", "16:30", "Sala de juntas", "Dauris Santana"],
   ["academico", "Inicio de la primera tanda de Global Effect 360", 12, "08:00", null, "Laboratorio de computación", "Roberto Gómez"],
   ["social", "Encuentro con familias patrocinadas", 18, null, null, "Salón principal", "Laura Fermín"],
   ["administrativo", "Cierre contable del mes", 26, "16:00", null, null, "Ana Santana"],

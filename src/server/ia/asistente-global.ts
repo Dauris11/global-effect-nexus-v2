@@ -872,8 +872,8 @@ function responderConsultaEstudiantilFallback(
 
   if (p.includes("reprob") || p.includes("perder") || p.includes("bajo")) {
     return idioma === "en"
-      ? `If you fail a subject or your GPA drops below 3.00, your scholarship enters academic observation. You will receive tutoring and support from coordination.`
-      : `Si repruebas una materia o tu índice baja de 3.00, la beca entra en período de observación y acompañamiento académico, asignándote tutorías para recuperarte.`;
+      ? `If you fail a subject or your GPA drops below the minimum, administration is notified and follows up with you. Any consequence is decided by the Foundation, case by case.`
+      : `Si repruebas una materia o tu índice baja del mínimo, Administración recibe el aviso y te da seguimiento. Las consecuencias las decide la Fundación, caso por caso.`;
   }
 
   if (p.includes("solicitud") || p.includes("carta") || p.includes("permiso") || p.includes("cita")) {

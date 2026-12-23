@@ -63,8 +63,27 @@ try {
   assert.deepEqual(motivo, { estado: "rechazada", motivo: "La foto no se ve" });
   console.log("✓ rechazar guarda el motivo y no marca el servicio");
 
+  // Corregir: el mes pasado solo se abre si su última evidencia fue rechazada.
+  const { mesesParaSubir } = await import("../src/server/bienestar/evidencias-nucleo");
+  const { ultimoDomingo } = await import("../src/lib/servicio-mensual");
+  const m = (await consultarUna<{ actual: string; anterior: string }>(
+    `SELECT to_char(d, 'YYYY-MM') AS actual, to_char(d - interval '1 month', 'YYYY-MM') AS anterior FROM (SELECT date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo') AS d) x`,
+  ))!;
+  const enAnterior = (estado: string, motivo: string | null) =>
+    consultarUna(`INSERT INTO evidencia_servicio (estudiante_id, mes, archivo_ruta, archivo_tipo, estado, motivo) VALUES ($1, $2, 'x.jpg', 'image/jpeg', $3, $4) RETURNING id`, [est.id, m.anterior, estado, motivo]);
+
+  await consultarUna(`DELETE FROM evidencia_servicio WHERE estudiante_id = $1 AND mes = $2`, [est.id, m.anterior]);
+  await consultarUna(`DELETE FROM registro_servicio WHERE estudiante_id = $1 AND mes = $2`, [est.id, m.anterior]);
+  assert.deepEqual(await mesesParaSubir(est.id), [m.actual], "sin rechazo, solo el mes en curso");
+  await enAnterior("rechazada", "borrosa");
+  assert.deepEqual(await mesesParaSubir(est.id), [m.anterior, m.actual], "rechazada: se puede corregir");
+  await enAnterior("pendiente", null);
+  assert.deepEqual(await mesesParaSubir(est.id), [m.actual], "ya envió otra: espera la revisión");
+  assert.deepEqual(["2026-12", "2027-01", "2027-02"].map(ultimoDomingo), ["2026-12-27", "2027-01-31", "2027-02-28"]);
+  console.log("✓ una evidencia rechazada se puede volver a subir, también la del mes pasado");
+
   await assert.rejects(
-    consultarUna(`UPDATE evidencia_servicio SET estado = 'rechazada', motivo = NULL WHERE id = $1`, [primera!.id]),
+    consultarUna(`UPDATE evidencia_servicio SET estado = 'rechazada', motivo = NULL WHERE id = $1`, [otra!.id]),
     "un rechazo sin motivo debe fallar en la base",
   );
   console.log("✓ la base no acepta un rechazo sin motivo");

@@ -12665,7 +12665,8 @@
       "guardadas": "Dates saved.",
       "vistaPrevia": "Preview",
       "subida": "Uploaded on {fecha}",
-      "sinPermiso": "You do not have permission for this action."
+      "sinPermiso": "You do not have permission for this action.",
+      "reunionPropuesta": "The last Sunday of the month is suggested. Change it if it varies."
     },
     "lista": {
       "titulo": "Meeting attendance",
@@ -12743,7 +12744,8 @@
       "guardar": "Save groups",
       "error": "Could not save the groups. Check that they are numbers."
     },
-    "yaExcusado": "You are excused from this month's service."
+    "yaExcusado": "You are excused from this month's service.",
+    "mesEvidencia": "Service month"
   },
   "segundoPaso": {
     "titulo": "Two-step verification",

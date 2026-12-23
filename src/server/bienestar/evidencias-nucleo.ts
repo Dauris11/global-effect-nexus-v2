@@ -1,4 +1,4 @@
-import { enTransaccion } from "@/lib/db";
+import { consultar, enTransaccion } from "@/lib/db";
 
 /**
  * El núcleo de la revisión de una evidencia, sin sesión ni permisos: lo llama la acción de servidor
@@ -40,4 +40,23 @@ export async function revisarEvidenciaEnBase(
 
     return fila;
   });
+}
+
+/**
+ * Los meses para los que hoy se acepta evidencia: el mes en curso y el anterior SOLO si su última evidencia fue
+ * rechazada y sigue sin cumplirse. Sin eso, a quien le rechazan la foto pasado el día 30 no le queda cómo corregirla.
+ */
+export async function mesesParaSubir(estudianteId: string): Promise<string[]> {
+  const filas = await consultar<{ mes: string }>(
+    `WITH f AS (SELECT date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo') AS hoy),
+          m AS (SELECT to_char(hoy, 'YYYY-MM') AS actual, to_char(hoy - interval '1 month', 'YYYY-MM') AS anterior FROM f)
+     SELECT anterior AS mes FROM m
+      WHERE (SELECT v.estado FROM evidencia_servicio v WHERE v.estudiante_id = $1 AND v.mes = m.anterior ORDER BY v.creado_en DESC LIMIT 1) = 'rechazada'
+        AND NOT EXISTS (SELECT 1 FROM registro_servicio r WHERE r.estudiante_id = $1 AND r.mes = m.anterior AND r.hizo_servicio)
+        AND NOT EXISTS (SELECT 1 FROM excusa_mensual x WHERE x.estudiante_id = $1 AND x.mes = m.anterior AND x.tipo = 'servicio' AND x.estado = 'aprobada')
+     UNION ALL SELECT actual FROM m`,
+    [estudianteId],
+  );
+
+  return filas.map((f) => f.mes);
 }

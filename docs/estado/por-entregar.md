@@ -55,9 +55,12 @@ liceo) no se repite. Los archivos con datos personales se dejan **fuera del repo
 
 - [ ] **Promedio de la Academia de Liderazgo:** ¿media simple o ponderada por créditos?, ¿cuenta una materia repetida? Hace falta un récord real (con el nombre tachado) para definir cómo se lee.
 - [x] **Qué cuenta como sanción** (22 dic 2026): calificaciones, incumplir el servicio o romper el contrato.
-- [ ] **Escala de las sanciones** (amonestación, suspensión de beca, baja): cuántas materias reprobadas, inasistencias a reuniones o servicios incumplidos, y en qué plazo.
-- [ ] **Quién decide la sanción:** ¿la aplica el sistema o la propone y la aprueba Administración o Dirección? Ver [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md).
-- [ ] **Servicio mensual:** cuántas horas o qué tipo de servicio cuenta, plazo para subir la foto cada mes y si se puede reenviar cuando se rechaza.
+- [x] **Escala de las sanciones** (23 dic 2026): no hay escala; las decide la Fundación, caso por caso.
+- [x] **Quién decide la sanción** (23 dic 2026): la Fundación. El sistema no sanciona solo.
+- [x] **Foto del servicio rechazada** (23 dic 2026): el estudiante puede subir otra y la revisa Administración.
+- [x] **Fecha de la reunión mensual** (23 dic 2026): el último domingo del mes, pero puede variar; Administración la publica.
+- [x] **Índice mínimo de la beca** (23 dic 2026): el de cada universidad y, si no tiene, el general.
+- [ ] **Servicio mensual:** cuántas horas o qué tipo de servicio cuenta.
 - [x] **Reunión mensual** (23 dic 2026): el estudiante se marca con el QR o Administración en la tableta; las excusas las aprueba Administración.
 - [ ] **Quién edita en cada etapa:** ¿el profesor de Habitudes edita el expediente hasta que el estudiante entra a la Academia y después solo lee? ¿Qué cambia para `dir_habitudes`?
 
