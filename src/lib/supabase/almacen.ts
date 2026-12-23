@@ -51,6 +51,8 @@ async function subir(
   archivo: File,
   upsert: boolean,
   contentType?: string,
+  /** Segundos en la caché del navegador; solo para lo público que nunca cambia de ruta. */
+  cache?: number,
 ): Promise<{ ok: true; ruta: string } | { ok: false }> {
   const { url, secreto } = credenciales();
 
@@ -61,6 +63,7 @@ async function subir(
       Authorization: `Bearer ${secreto}`,
       "Content-Type": contentType || archivo.type || "application/octet-stream",
       "x-upsert": upsert ? "true" : "false",
+      ...(cache ? { "cache-control": `max-age=${cache}` } : {}),
     },
     body: await archivo.arrayBuffer(),
   });
@@ -370,6 +373,24 @@ export async function borrarSubidas(rutas: readonly string[]): Promise<void> {
   } catch (error) {
     console.error("[almacen] no se pudieron borrar subidas", error);
   }
+}
+
+/** Imágenes y videos de la portada (0229). Público: los ve cualquiera sin cuenta. */
+const PORTADA = "portada";
+
+/** Ruta nueva por archivo, nunca se pisa: por eso puede quedarse un año en la caché del visitante. */
+export async function subirPortada(ruta: string, archivo: File, mime: string): Promise<boolean> {
+  return (await subir(PORTADA, ruta, archivo, false, mime, 31_536_000)).ok;
+}
+
+export function urlDePortada(ruta: string | null): string | null {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+  return ruta && base ? `${base}/storage/v1/object/public/${PORTADA}/${ruta}` : null;
+}
+
+export async function borrarPortada(ruta: string | null): Promise<void> {
+  await borrarObjeto(PORTADA, ruta);
 }
 
 /** Grabaciones de reuniones (0219). PRIVADO: salen voces e imágenes de estudiantes, algunos menores. */

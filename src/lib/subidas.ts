@@ -16,6 +16,8 @@ export const TIPOS_SUBIDA = {
     maxMb: 25,
     extensiones: ["pdf", "jpg", "jpeg", "png", "webp", "docx", "pptx", "xlsx", "zip"],
   },
+  /** Portada pública: cada visita descarga el video, así que el tope es bajo. Exige `landing.administrar`. */
+  portada: { maxMb: 20, extensiones: ["jpg", "jpeg", "png", "webp", "mp4", "webm"] },
   datos: { maxMb: 10, extensiones: ["csv", "tsv", "txt", "json", "xlsx"] },
 } as const;
 

@@ -18,6 +18,7 @@ const supabaseWs = supabase.replace(/^https:/, "wss:");
  *   para el LCP de `/`). `'unsafe-eval'` solo en desarrollo (React lo usa para depurar).
  * - img: Supabase Storage (avatares, adjuntos), teselas de OpenStreetMap y CARTO (mapas Leaflet),
  *   `data:` y `blob:` (vistas previas de subidas, el mapa de La Vega) y la foto de cuenta de Google.
+ * - media: los videos que se suben para la portada viven en Supabase Storage.
  * - frame: el iframe de Google Maps (solo bajo demanda). Las videollamadas (Meet, Zoom, Teams…) se
  *   abren en una ventana aparte, no en un iframe: Meet y Teams no se dejan incrustar.
  * - connect: Supabase (HTTP y websocket). Groq, Gemini y OpenAI se llaman desde el servidor, no aquí. ElevenLabs
@@ -32,7 +33,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabase} https://server.arcgisonline.com https://lh3.googleusercontent.com https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com`,
   "font-src 'self' data:",
-  "media-src 'self' blob:",
+  `media-src 'self' blob: ${supabase}`,
   `connect-src 'self' ${supabase} ${supabaseWs} wss://api.elevenlabs.io`,
   `frame-src https://www.google.com ${supabase}`,
   "worker-src 'self' blob:",

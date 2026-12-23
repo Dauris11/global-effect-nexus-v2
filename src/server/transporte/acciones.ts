@@ -17,6 +17,7 @@ import {
 } from "@/lib/transporte";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
+import { abrirViaje } from "./viaje";
 import { avisarArranque, avisarProgreso } from "./avisos";
 import { obtenerPasajerosHorario } from "./consultas";
 import { estadoDelViaje, puedeArrancar, revisarLlamado } from "./espera";
@@ -340,41 +341,7 @@ export async function iniciarViaje(datos: {
   }
 
   try {
-    const viaje = await enTransaccion(async (cliente) => {
-      // Dos toques seguidos con mala señal no pueden abrir dos viajes.
-      await cliente.query(`SELECT pg_advisory_xact_lock(hashtext('viaje:' || $1))`, [usuario.id]);
-      const existente = await cliente.query<{ id: string; horario_id: string }>(
-        `SELECT id, horario_id FROM transporte_viaje
-          WHERE chofer_id = $1 AND fecha = ${SQL_HOY_RD} AND estado = 'en_curso'
-          LIMIT 1`,
-        [usuario.id],
-      );
-
-      if (existente.rows[0]?.id) return { ...existente.rows[0], nuevo: false };
-
-      // Terminado por error: se retoma el mismo viaje, sin duplicarlo ni avisar otra vez a los estudiantes.
-      const retomado = await cliente.query<{ id: string; horario_id: string }>(
-        `UPDATE transporte_viaje
-            SET estado = 'en_curso', finalizado_en = NULL, actualizado_en = now()
-          WHERE id = (SELECT id FROM transporte_viaje
-                       WHERE chofer_id = $1 AND horario_id = $2 AND fecha = ${SQL_HOY_RD} AND estado = 'completado'
-                       ORDER BY finalizado_en DESC LIMIT 1)
-          RETURNING id, horario_id`,
-        [usuario.id, datos.horarioId],
-      );
-
-      if (retomado.rows[0]) return { ...retomado.rows[0], nuevo: false };
-
-      const res = await cliente.query<{ id: string; horario_id: string }>(
-        `INSERT INTO transporte_viaje
-           (horario_id, chofer_id, fecha, estado, lat_actual, lng_actual, iniciado_en, odometro_inicio)
-         VALUES ($1, $2, ${SQL_HOY_RD}, 'en_curso', $3, $4, now(), $5)
-         RETURNING id, horario_id`,
-        [datos.horarioId, usuario.id, datos.lat ?? null, datos.lng ?? null, datos.odometro ?? null],
-      );
-
-      return { ...res.rows[0], nuevo: true };
-    });
+    const viaje = await abrirViaje(usuario.id, datos);
 
     await registrar({
       usuarioId: usuario.id,

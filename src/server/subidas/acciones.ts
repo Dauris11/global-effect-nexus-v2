@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { requerirUsuario } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { esTipoSubida, extensionDe, FORMA_RUTA, TIPOS_SUBIDA } from "@/lib/subidas";
 import { borrarSubidas, firmarSubida } from "@/lib/supabase/almacen";
 
@@ -27,6 +28,9 @@ export async function prepararSubida(datos: {
 }): Promise<ResultadoPreparar> {
   const usuario = await requerirUsuario();
   if (!esTipoSubida(datos.tipo)) return { ok: false, motivo: "formato" };
+
+  // El video pesa: solo quien edita la portada puede llenar el bucket con él.
+  if (datos.tipo === "portada" && !usuarioTienePermiso(usuario, "landing.administrar")) return { ok: false, motivo: "error" };
 
   const reglas = TIPOS_SUBIDA[datos.tipo];
   const extension = extensionDe(String(datos.nombre ?? ""));

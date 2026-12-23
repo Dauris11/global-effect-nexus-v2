@@ -184,6 +184,8 @@ Si el código no es válido o ya venció, pide uno nuevo. Si hiciste demasiados 
 - dir_habitudes: el director de Habitudes.
 - chofer: el operador de la guagua.
 
+Anuncios de la portada: quien tiene el permiso de editar la portada (owner, developer, Administración y Contabilidad) entra en Configuración, Anuncios. «Crear anuncio» admite una imagen, un video de hasta 20 MB o un afiche que ya trae el texto. Los anuncios activos pasan en diapositivas sobre el fondo, en el orden de la lista. «Cambiar fondo» pone otro video u otra foto, y «Volver al original» recupera el video del portal.
+
 Lo que una persona puede hacer es el reparto de permisos de su rol más sus excepciones personales, que ganan sobre el rol. Los permisos por rol se ajustan en Configuración › Permisos y las excepciones de cada persona en Configuración › Usuarios. Un cambio de reparto de fábrica se hace con una migración del equipo técnico. Una función fuera del rol, como que un profesor de Habitudes dé una clase de Global Effect 360, se da con un permiso (docencia.impartir), sin crear un rol nuevo.
 
 El menú lateral se deriva de los permisos de cada persona, y cada pantalla vuelve a exigir el mismo permiso en el servidor: esconder un botón no es control de acceso.

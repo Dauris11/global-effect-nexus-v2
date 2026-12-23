@@ -1,14 +1,17 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
-import {
-  usuarioTienePermiso,
-} from "@/lib/rbac";
+import { enlaceValido, medioPorBytes, type TipoMedio } from "@/lib/landing";
+import { usuarioTienePermiso } from "@/lib/rbac";
+import { TIPOS_SUBIDA } from "@/lib/subidas";
+import { borrarPortada, subirPortada } from "@/lib/supabase/almacen";
 import { TAG_LANDING } from "@/server/landing/consultas";
+import { leerArchivo } from "@/server/subidas/leer";
 
 /**
  * Anuncios del hero de la portada, desde administración.
@@ -37,21 +40,32 @@ export type EstadoAnuncio = {
     | "invalido"
     | "error";
   /** Qué campo hay que marcar en rojo cuando el estado es `invalido`. */
-  campo?: "titulo" | "imagen" | "enlace";
+  campo?: "titulo" | "medio" | "enlace" | "video" | "foto";
 };
 
 /** Topes de longitud, para que un pegado accidental no rompa el hero. */
-const LARGO = { titulo: 160, subtitulo: 80, texto: 400, cta: 40, url: 500 };
+const LARGO = { titulo: 160, texto: 400, cta: 40, url: 500 };
+
+type MedioNuevo = { ruta: string; tipo: TipoMedio };
 
 /**
- * Ruta interna o URL con TLS. Nada más.
- *
- * Sin esto, `cta_enlace` es texto libre que acaba en un `href` de la página
- * pública: `javascript:` en un enlace de la portada sería un XSS almacenado
- * servido a todo el que entra.
+ * Sube al bucket de la portada lo que venga en `campo`. `null`: no venía nada. Se mira por sus bytes: el nombre y el
+ * tipo los escribe el navegador.
  */
-function enlaceValido(valor: string): boolean {
-  return valor.startsWith("/") || valor.startsWith("https://");
+async function subirMedio(datos: FormData, campo: string, usuarioId: string, admite: readonly TipoMedio[]): Promise<MedioNuevo | "invalido" | null> {
+  const { archivo, invalido, soltar } = await leerArchivo(datos, campo, usuarioId);
+
+  if (invalido) return "invalido";
+  if (!archivo) return null;
+  const medio = medioPorBytes(new Uint8Array(await archivo.slice(0, 16).arrayBuffer()));
+
+  if (!medio || !admite.includes(medio.tipo) || archivo.size > TIPOS_SUBIDA.portada.maxMb * 1024 * 1024) return "invalido";
+  const ruta = `${randomUUID()}.${medio.extension}`;
+
+  if (!(await subirPortada(ruta, archivo, medio.mime))) return "invalido";
+  await soltar();
+
+  return { ruta, tipo: medio.tipo };
 }
 
 /** Un mismo formulario crea y edita: con `id` vacío, es un alta. */
@@ -66,60 +80,115 @@ export async function guardarAnuncio(
 
   const id = String(datos.get("id") ?? "").trim();
   const titulo = recortar(datos.get("titulo"), LARGO.titulo);
-  const subtitulo = recortar(datos.get("subtitulo"), LARGO.subtitulo);
   const texto = recortar(datos.get("texto"), LARGO.texto);
-  const imagen = recortar(datos.get("imagen"), LARGO.url);
   const ctaTexto = recortar(datos.get("cta_texto"), LARGO.cta);
   const ctaEnlace = recortar(datos.get("cta_enlace"), LARGO.url);
+  const mostrarTexto = datos.get("mostrar_texto") !== "0";
+  const quitar = datos.get("quitar_medio") === "1";
 
   if (!titulo) return { estado: "invalido", campo: "titulo" };
-  if (imagen && !enlaceValido(imagen)) {
-    return { estado: "invalido", campo: "imagen" };
-  }
-  if (ctaEnlace && !enlaceValido(ctaEnlace)) {
-    return { estado: "invalido", campo: "enlace" };
-  }
-
+  if (ctaEnlace && !enlaceValido(ctaEnlace)) return { estado: "invalido", campo: "enlace" };
+  // Un botón sin destino, o un destino sin nada que tocar, no hace nada en la portada.
+  if (mostrarTexto ? Boolean(ctaTexto) !== Boolean(ctaEnlace) : Boolean(ctaTexto) && !ctaEnlace) return { estado: "invalido", campo: "enlace" };
   if (id && !esUuid(id)) return { estado: "invalido" };
 
+  let nuevo: MedioNuevo | null = null;
+
   try {
-    if (id) {
-      const editado = await consultarUna<{ id: string }>(
-        `UPDATE landing_slide
-            SET titulo = $2, subtitulo = $3, texto = $4,
-                imagen_url = $5, cta_texto = $6, cta_enlace = $7
-          WHERE id = $1
-          RETURNING id`,
-        [id, titulo, subtitulo, texto, imagen, ctaTexto, ctaEnlace],
-      );
+    const antes = id
+      ? await consultarUna<{ medio_ruta: string | null; medio_tipo: TipoMedio | null }>("SELECT medio_ruta, medio_tipo FROM landing_slide WHERE id = $1", [id])
+      : null;
 
-      if (!editado) return { estado: "no_encontrado" };
+    if (id && !antes) return { estado: "no_encontrado" };
 
-      await anotar(usuario.id, "anuncio.editado", editado.id, { titulo });
-    } else {
-      /*
-       * Un alta entra al final y OCULTA. Publicar y que aparezca de golpe en la
-       * portada, con la imagen todavía sin poner, es justo lo que no debe pasar:
-       * se escribe, se mira la vista previa y se activa aparte.
-       *
-       * `orden` sale del máximo que haya, no del DEFAULT 0 de la tabla: con el
-       * cero, cada anuncio nuevo se colaría delante de los demás.
-       */
-      const creado = await consultarUna<{ id: string }>(
-        `INSERT INTO landing_slide
-                (titulo, subtitulo, texto, imagen_url, cta_texto, cta_enlace, orden, activo)
-         VALUES ($1, $2, $3, $4, $5, $6,
-                 coalesce((SELECT max(orden) + 1 FROM landing_slide), 0), FALSE)
-         RETURNING id`,
-        [titulo, subtitulo, texto, imagen, ctaTexto, ctaEnlace],
-      );
+    const subido = await subirMedio(datos, "medio", usuario.id, ["imagen", "video"]);
+    if (subido === "invalido") return { estado: "invalido", campo: "medio" };
+    nuevo = subido;
 
-      if (!creado) return { estado: "error" };
+    const ruta = nuevo?.ruta ?? (quitar ? null : (antes?.medio_ruta ?? null));
+    const tipo = nuevo?.tipo ?? (quitar ? null : (antes?.medio_tipo ?? null));
 
-      await anotar(usuario.id, "anuncio.creado", creado.id, { titulo });
+    if (!mostrarTexto && !ruta) return { estado: "invalido", campo: "medio" };
+
+    // Un alta entra al final. `orden` sale del máximo que haya, no del DEFAULT 0: se colaría delante de los demás.
+    const guardado = id
+      ? await consultarUna<{ id: string }>(
+          `UPDATE landing_slide
+              SET titulo = $2, texto = $3, cta_texto = $4, cta_enlace = $5, medio_ruta = $6, medio_tipo = $7, mostrar_texto = $8
+            WHERE id = $1
+            RETURNING id`,
+          [id, titulo, texto, ctaTexto, ctaEnlace, ruta, tipo, mostrarTexto],
+        )
+      : await consultarUna<{ id: string }>(
+          `INSERT INTO landing_slide (titulo, texto, cta_texto, cta_enlace, medio_ruta, medio_tipo, mostrar_texto, activo, orden)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, coalesce((SELECT max(orden) + 1 FROM landing_slide), 0))
+           RETURNING id`,
+          [titulo, texto, ctaTexto, ctaEnlace, ruta, tipo, mostrarTexto, datos.get("activo") === "1"],
+        );
+
+    if (!guardado) {
+      await borrarPortada(nuevo?.ruta ?? null);
+      return { estado: id ? "no_encontrado" : "error" };
     }
+
+    if (antes && antes.medio_ruta !== ruta) await borrarPortada(antes.medio_ruta);
+    await anotar(usuario.id, id ? "anuncio.editado" : "anuncio.creado", guardado.id, { titulo });
   } catch (error) {
     console.error("[landing] no se pudo guardar el anuncio", error);
+    await borrarPortada(nuevo?.ruta ?? null);
+    return { estado: "error" };
+  }
+
+  refrescar();
+
+  return { estado: "ok" };
+}
+
+/** El fondo que se ve debajo de los anuncios: video o foto, propios o los originales del portal. */
+export async function guardarFondo(_previo: EstadoAnuncio, datos: FormData): Promise<EstadoAnuncio> {
+  const permiso = await comprobarPermiso();
+  if (permiso) return permiso;
+
+  const usuario = await requerirUsuario();
+  const original = datos.get("original") === "1";
+  const tipo = original || datos.get("tipo") !== "foto" ? "video" : "foto";
+  const subidos: string[] = [];
+
+  try {
+    const antes = await consultarUna<{ video_ruta: string | null; foto_ruta: string | null }>("SELECT video_ruta, foto_ruta FROM landing_fondo");
+    let video = original ? null : (antes?.video_ruta ?? null);
+    let foto = original ? null : (antes?.foto_ruta ?? null);
+
+    if (!original) {
+      const nuevoVideo = await subirMedio(datos, "video", usuario.id, ["video"]);
+      if (nuevoVideo === "invalido") return { estado: "invalido", campo: "video" };
+      if (nuevoVideo) subidos.push((video = nuevoVideo.ruta));
+
+      const nuevaFoto = await subirMedio(datos, "foto", usuario.id, ["imagen"]);
+      if (nuevaFoto && nuevaFoto !== "invalido") subidos.push((foto = nuevaFoto.ruta));
+
+      // La foto se ve mientras carga el video y donde el video no se reproduce: un video propio exige la suya.
+      if (nuevaFoto === "invalido" || (video && !foto)) {
+        await Promise.all(subidos.map(borrarPortada));
+        return { estado: "invalido", campo: "foto" };
+      }
+    }
+
+    await consultarUna(
+      `INSERT INTO landing_fondo (id, tipo, video_ruta, foto_ruta, actualizado_por) VALUES (true, $1, $2, $3, $4)
+       ON CONFLICT (id) DO UPDATE
+         SET tipo = EXCLUDED.tipo, video_ruta = EXCLUDED.video_ruta, foto_ruta = EXCLUDED.foto_ruta,
+             actualizado_por = EXCLUDED.actualizado_por, actualizado_en = now()
+       RETURNING id`,
+      [tipo, video, foto, usuario.id],
+    );
+
+    if (antes?.video_ruta !== video) await borrarPortada(antes?.video_ruta ?? null);
+    if (antes?.foto_ruta !== foto) await borrarPortada(antes?.foto_ruta ?? null);
+    await registrar({ usuarioId: usuario.id, accion: original ? "portada.fondo_original" : "portada.fondo", entidad: "landing_fondo", datos: { tipo } });
+  } catch (error) {
+    console.error("[landing] no se pudo guardar el fondo", error);
+    await Promise.all(subidos.map(borrarPortada));
     return { estado: "error" };
   }
 
@@ -268,13 +337,14 @@ export async function eliminarAnuncio(
   if (!esUuid(id)) return { estado: "invalido" };
 
   try {
-    const borrado = await consultarUna<{ id: string; titulo: string }>(
-      "DELETE FROM landing_slide WHERE id = $1 RETURNING id, titulo",
+    const borrado = await consultarUna<{ id: string; titulo: string; medio_ruta: string | null }>(
+      "DELETE FROM landing_slide WHERE id = $1 RETURNING id, titulo, medio_ruta",
       [id],
     );
 
     if (!borrado) return { estado: "no_encontrado" };
 
+    await borrarPortada(borrado.medio_ruta);
     // El título va al registro porque la fila ya no existe para consultarlo.
     await anotar(usuario.id, "anuncio.eliminado", borrado.id, {
       titulo: borrado.titulo,
@@ -290,7 +360,7 @@ export async function eliminarAnuncio(
 }
 
 /**
- * La puerta común de las cuatro acciones.
+ * La puerta común de todas las acciones.
  *
  * Devuelve `null` cuando se puede pasar, para que quien llama haga
  * `if (permiso) return permiso;` y no se olvide de comprobarlo.

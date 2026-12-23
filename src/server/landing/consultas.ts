@@ -1,43 +1,79 @@
-import { consultar } from "@/lib/db";
+import { unstable_cache } from "next/cache";
 
-/**
- * Lo que queda de las consultas de la portada.
- *
- * La portada ya no lee la base para nada más que los parámetros del comedor: es
- * la puerta del portal y no muestra cifras, eventos ni noticias. Solo sobrevive
- * lo que usa la pantalla de administración de anuncios (`/configuracion/anuncios`)
- * y la etiqueta de caché que sus acciones invalidan.
- */
+import { consultar, consultarUna } from "@/lib/db";
+import { FONDO_ORIGINAL, type AnuncioPortada, type FondoPortada, type TipoMedio } from "@/lib/landing";
+import { urlDePortada } from "@/lib/supabase/almacen";
+
+/** Etiqueta de la caché pública: las acciones de `/configuracion/anuncios` la vacían al guardar. */
 export const TAG_LANDING = "landing";
 
-export type DiapositivaLanding = {
+/** La misma ficha de la portada, más lo que solo importa en el panel. */
+export type AnuncioAdmin = AnuncioPortada & { activo: boolean };
+
+type Fila = {
   id: string;
   titulo: string;
-  subtitulo: string | null;
   texto: string | null;
-  imagen_url: string | null;
+  medio_ruta: string | null;
+  medio_tipo: TipoMedio | null;
+  mostrar_texto: boolean;
   cta_texto: string | null;
   cta_enlace: string | null;
-};
-
-/** La misma fila, más lo que solo importa dentro del panel. */
-export type DiapositivaAdmin = DiapositivaLanding & {
-  orden: number;
   activo: boolean;
 };
 
-/**
- * Todos los anuncios, activos y ocultos, para el panel de administración.
- *
- * Sin caché a propósito: es la pantalla desde la que se edita, y ver ahí un
- * cambio propio con retraso es peor que consultar de más. La versión pública sí
- * va cacheada, y las acciones tiran esa caché al guardar.
- */
-export async function diapositivasParaAdmin(): Promise<DiapositivaAdmin[]> {
-  return consultar<DiapositivaAdmin>(
-    `SELECT id, titulo, subtitulo, texto, imagen_url, cta_texto, cta_enlace,
-            orden, activo
-       FROM landing_slide
-      ORDER BY activo DESC, orden, created_at`,
+const COLUMNAS = "id, titulo, texto, medio_ruta, medio_tipo, mostrar_texto, cta_texto, cta_enlace, activo";
+
+function aAnuncio(f: Fila): AnuncioAdmin {
+  const url = urlDePortada(f.medio_ruta);
+
+  return {
+    id: f.id,
+    titulo: f.titulo,
+    texto: f.texto,
+    medio: url && f.medio_tipo ? { url, tipo: f.medio_tipo } : null,
+    mostrarTexto: f.mostrar_texto,
+    boton: f.cta_texto,
+    enlace: f.cta_enlace,
+    activo: f.activo,
+  };
+}
+
+/** Todos, activos y ocultos. Sin caché: quien edita tiene que ver su cambio al momento. */
+export async function anunciosParaAdmin(): Promise<AnuncioAdmin[]> {
+  const filas = await consultar<Fila>(`SELECT ${COLUMNAS} FROM landing_slide ORDER BY activo DESC, orden, created_at`);
+
+  return filas.map(aAnuncio);
+}
+
+export async function fondoDePortada(): Promise<FondoPortada> {
+  const fila = await consultarUna<{ tipo: "video" | "foto"; video_ruta: string | null; foto_ruta: string | null }>(
+    "SELECT tipo, video_ruta, foto_ruta FROM landing_fondo",
   );
+
+  return fila ? { tipo: fila.tipo, video: urlDePortada(fila.video_ruta), foto: urlDePortada(fila.foto_ruta) } : FONDO_ORIGINAL;
+}
+
+const leerPortada = unstable_cache(
+  async () => {
+    const [fondo, filas] = await Promise.all([
+      fondoDePortada(),
+      consultar<Fila>(`SELECT ${COLUMNAS} FROM landing_slide WHERE activo ORDER BY orden, created_at`),
+    ]);
+
+    return { fondo, anuncios: filas.map(aAnuncio) as AnuncioPortada[] };
+  },
+  ["portada"],
+  { tags: [TAG_LANDING], revalidate: 300 },
+);
+
+/** Lo que ve cualquiera. Si la base falla, la portada sale como la original: es la puerta del portal. */
+export async function portada(): Promise<{ fondo: FondoPortada; anuncios: AnuncioPortada[] }> {
+  try {
+    return await leerPortada();
+  } catch (error) {
+    console.error("[landing] no se pudo leer la portada", error);
+
+    return { fondo: FONDO_ORIGINAL, anuncios: [] };
+  }
 }

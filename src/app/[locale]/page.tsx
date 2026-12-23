@@ -16,6 +16,7 @@ import {
   type TextosPerfiles,
 } from "@/components/landing/seccion-perfiles";
 
+import { portada } from "@/server/landing/consultas";
 import { jsonLdInicio } from "@/lib/seo/json-ld-inicio";
 
 // Movimiento propio de la portada; el portal no lo carga.
@@ -92,6 +93,7 @@ export default async function PaginaInicio({
   const t = await getTranslations({ locale, namespace: "landing" });
   const tSeo = await getTranslations({ locale, namespace: "seo" });
   const tComun = await getTranslations({ locale, namespace: "common" });
+  const { fondo, anuncios } = await portada();
 
   // Las anclas, en el orden de la página. La barra y el pie leen esta lista, así
   // que nunca enlazan a un ancla que no exista.
@@ -155,7 +157,7 @@ export default async function PaginaInicio({
 
       <main>
         {/* El hero lleva dentro los accesos rápidos: comedor y guagua quedan en la primera pantalla. */}
-        <Hero idioma={idioma} />
+        <Hero idioma={idioma} fondo={fondo} anuncios={anuncios} />
 
         <section id="perfiles" aria-labelledby="perfiles-titulo" className={SECCION}>
           <div className={CONTENEDOR}>

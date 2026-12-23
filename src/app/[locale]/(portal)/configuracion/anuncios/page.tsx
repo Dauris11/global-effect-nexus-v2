@@ -5,11 +5,12 @@ import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { AnunciosHero } from "@/components/configuracion/anuncios-hero";
+import { FondoHero } from "@/components/configuracion/fondo-hero";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
-import { diapositivasParaAdmin } from "@/server/landing/consultas";
+import { anunciosParaAdmin, fondoDePortada } from "@/server/landing/consultas";
 
 export async function generateMetadata({
   params,
@@ -23,16 +24,12 @@ export async function generateMetadata({
 }
 
 /**
- * Anuncios del hero de la portada.
+ * Anuncios del hero de la portada y el fondo que se ve debajo (video o foto).
  *
  * Entra quien tenga `landing.administrar`, el permiso que la migración 0015 creó
  * para esto y asignó a `admin` y `owner`. Se comprueba por permiso y no
  * por rol porque es la base la que decide quién edita la cara pública del
  * sistema, no una lista escrita aquí.
- *
- * La lista incluye los ocultos: los tres que la migración 0018 desactivó siguen
- * en la tabla precisamente para esto —tener algo que editar y reactivar cuando
- * haya un mensaje real que anunciar— y desde aquí se ven y se retocan.
  */
 export default async function PaginaAnunciosLanding({
   params,
@@ -43,9 +40,10 @@ export default async function PaginaAnunciosLanding({
 
   await requerirPermiso("landing.administrar");
 
-  const [t, anuncios, mensajes] = await Promise.all([
+  const [t, anuncios, fondo, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "announcements" }),
-    diapositivasParaAdmin(),
+    anunciosParaAdmin(),
+    fondoDePortada(),
     // `AnunciosHero` es cliente y usa `useTranslations("announcements")`, un
     // espacio que el proveedor del layout no manda al navegador: solo lleva los
     // cuatro del armazón. Sin esto la pantalla sale con las claves en crudo.
@@ -68,7 +66,10 @@ export default async function PaginaAnunciosLanding({
       />
 
       <NextIntlClientProvider messages={mensajes}>
-        <AnunciosHero anuncios={anuncios} />
+        <div className="space-y-8">
+          <AnunciosHero anuncios={anuncios} />
+          <FondoHero fondo={fondo} />
+        </div>
       </NextIntlClientProvider>
     </div>
   );

@@ -67,10 +67,11 @@ usuarios se invitan, no se registran directamente.
 Página pública de presentación de la fundación. No requiere login.
 
 Funcionalidades:
-- Hero slider rotativo (cada 6 segundos) con anuncios **configurables por el
+- Hero con fondo de video o foto (configurable; por defecto, el video original) y, por encima, diapositivas
+  que avanzan solas cada 7 segundos y se pasan con el dedo, flechas o puntos, con anuncios **configurables por el
   administrador** (tabla `landing_slide`, gestión en `/configuracion/anuncios`):
-  título, subtítulo, texto, imagen, botón (CTA), orden y activo/oculto.
-  Si no hay diapositivas, muestra una por defecto traducida. *(Implementado)*
+  título, texto, imagen o video, botón (CTA), orden y activo/oculto; un afiche se enseña entero.
+  La primera diapositiva es siempre la portada; sin anuncios activos se ve solo ella. *(Implementado, 0229)*
 - Barra de estadísticas: estudiantes activos, materias, patrocinadores.
 - Selector de portales: tarjetas con accesos directos (la de Cursos
   Técnicos se retiró con el programa, migración `0047`):
