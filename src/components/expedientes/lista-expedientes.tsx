@@ -49,7 +49,7 @@ export async function ListaExpedientes({
   const t = await getTranslations("records");
 
   return (
-    <div className="overflow-hidden rounded-card border border-linea bg-card shadow-card">
+    <div className="relative overflow-x-auto rounded-card border border-linea bg-card shadow-card">
       {/* ≥ md: tabla */}
       <table className="hidden w-full text-sm md:table">
         <thead className="border-b border-linea text-left texto-meta">

@@ -57,7 +57,7 @@ export function ListaPatrocinadores({
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-card border border-linea bg-card shadow-card">
+      <div className="relative overflow-x-auto rounded-card border border-linea bg-card shadow-card">
         <table className="hidden w-full text-sm md:table">
           <thead className="texto-meta border-b border-linea text-left">
             <tr>

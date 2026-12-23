@@ -1133,6 +1133,15 @@
       "forum": "Foro o anuncio",
       "activity": "Actividad"
     },
+    "meetingType": {
+      "coordinacion": "Coordinación Operativa",
+      "tutoria": "Tutoría Académica",
+      "seguimiento_estudiante": "Seguimiento a Estudiante",
+      "departamental": "Reunión Departamental",
+      "direccion": "Consejo de Dirección",
+      "general": "Reunión General",
+      "clase": "Clase en línea"
+    },
     "eventType": {
       "academico": "Académico",
       "administrativo": "Administrativo",
@@ -11599,6 +11608,8 @@
         "error": "No se pudo completar la operación."
       },
       "review": {
+        "empty": "Aún no se han subido calificaciones",
+        "emptyHint": "Las cargas que hagas saldrán aquí para revisarlas y confirmarlas.",
         "title": "Revisión de la carga",
         "period": "Período {year}-{round}",
         "summary": "{rows} filas · {students} estudiantes · {issues} por revisar",

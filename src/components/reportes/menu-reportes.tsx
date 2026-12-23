@@ -1,5 +1,6 @@
 "use client";
 
+import { useActivaALaVista } from "@/components/layout/usar-activa-a-la-vista";
 import { Link, usePathname } from "@/i18n/navigation";
 import { SECCIONES_REPORTES, type ClaveReporte } from "@/lib/reportes";
 import { cn } from "@/lib/utils";
@@ -11,11 +12,12 @@ import { cn } from "@/lib/utils";
  */
 export function MenuReportes({ titulo, secciones }: { titulo: string; secciones: readonly { clave: ClaveReporte; etiqueta: string }[] }) {
   const ruta = usePathname();
+  const lista = useActivaALaVista<HTMLUListElement>("[aria-current=page]", ruta);
 
   return (
     <nav aria-label={titulo} className="md:sticky md:top-20 md:self-start">
       <p className="text-meta mb-2 hidden px-2.5 font-semibold md:block">{titulo}</p>
-      <ul className="flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-col md:overflow-visible md:pb-0">
+      <ul ref={lista} className="flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-col md:overflow-visible md:pb-0">
         {secciones.map(({ clave, etiqueta }) => {
           const seccion = SECCIONES_REPORTES.find((s) => s.clave === clave)!;
           const Icono = seccion.icono;

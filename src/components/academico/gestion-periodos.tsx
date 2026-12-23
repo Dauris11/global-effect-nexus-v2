@@ -209,7 +209,7 @@ export function GestionPeriodos({
                     )}
                   >
                     <span>{chip.label}</span>
-                    <span className="tabular-nums opacity-75">{chip.count}</span>
+                    <span className="tabular-nums">{chip.count}</span>
                   </button>
                 );
               })}
@@ -347,15 +347,6 @@ function FilaPeriodo({
             </span>
           )}
         </p>
-
-        {(cerroTarde || abrioTarde) && (
-          <p className={cn(ALERTA_RIESGO.contenedor, "mt-2")}>
-            <AlertCircle className={ALERTA_RIESGO.icono} />
-            <span className={ALERTA_RIESGO.texto}>
-              {cerroTarde ? t("terms.mismatchEnded") : t("terms.mismatchStarted")}
-            </span>
-          </p>
-        )}
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
@@ -385,6 +376,15 @@ function FilaPeriodo({
           alEditar={alEditar}
           eliminar={eliminarPeriodo}
         />
+      )}
+
+      {(cerroTarde || abrioTarde) && (
+        <p className={cn(ALERTA_RIESGO.contenedor, "basis-full")}>
+          <AlertCircle className={ALERTA_RIESGO.icono} />
+          <span className={ALERTA_RIESGO.texto}>
+            {cerroTarde ? t("terms.mismatchEnded") : t("terms.mismatchStarted")}
+          </span>
+        </p>
       )}
     </div>
   );

@@ -179,7 +179,7 @@ export default async function PaginaInicio({
                 )}
               >
                 {t(`tabs.${v === "mias" ? "forMe" : v === "esperando" ? "waiting" : "team"}`)}
-                {v === "esperando" && lista.esperando.length > 0 && <span className="tabular-nums opacity-75">{lista.esperando.length}</span>}
+                {v === "esperando" && lista.esperando.length > 0 && <span className="tabular-nums">{lista.esperando.length}</span>}
               </Link>
             ))}
           </nav>

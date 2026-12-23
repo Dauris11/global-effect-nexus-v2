@@ -32,6 +32,8 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] Reglamento de cada universidad (0232): UCATECI (dic. 2025), UTESA (Res. 03/2026) y UNPHU (VCAC-200-REG-005) leídos del PDF oficial y cargados con artículos y enlace; la UASD sigue con la Res. 2003-084. UTESA: la D reprueba, la retirada no cuenta y el índice va a una décima. UNPHU: nueva regla de repetidas `mejor_aprobada` (`intentosDelIndice`, y en SQL `indice_estudiante`). Mínimo 2.00 en las tres. Ningún índice actual cambió.
 - [ ] UCATECI Medicina pide 2.80 y el sistema solo guarda un mínimo por universidad (2.00). Hoy no hay becados en Medicina; si entra uno, hace falta un mínimo por carrera.
 - [ ] UASD: su plan operativo de 2026 menciona un reglamento de rendimiento nuevo; revisar si sale.
+- [x] Barrido de las 88 pantallas del menú con seis cuentas, a 1280 y 390 px (23 dic 2026): Estados financieros no abría (dos consultas por cuenta en serie; mayor de 19 s a 0,4 s con las mismas cifras), Inventario y Expedientes se salían, menús internos de Reportes y Configuración no mostraban lo abierto, el calendario enseñaba códigos crudos, planilla de servicios en tarjetas en el teléfono, vacío en Calificaciones, contraste y nombres de listas.
+- [ ] Falta barrer: tema oscuro, formularios y fichas por dentro, y los roles developer, habitudes y dir_habitudes.
 - [x] Vuelven al menú contable impuestos, retenciones, activos fijos, órdenes de compra, terceros y donaciones. Emitir o anular retenciones, crear terceros, la debida diligencia y registrar donaciones o promesas solo pedían sesión: ahora piden `contabilidad.registrar` o `aprobar` (probado con estudiante y docente). Guardar en las seis y aprobar: `scripts/probar-pantallas-contables-bd.ts`. Corregidas las cuotas de una promesa (sumaban céntimos de menos y el día 31 saltaba de mes).
 - [ ] Retenciones: no hay botón para anular una constancia (la acción existe y no se usa).
 - [ ] Activos fijos y donaciones en especie: la depreciación mensual y la donación en especie avisan que falta la cuenta y no guardan nada, hasta que el catálogo la tenga (ver «Catálogo contable»).
@@ -325,13 +327,13 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [ ] **Segregación de funciones contables y «Ver como usuario»:** política sin decidir. Plan (d).
 - [ ] **Módulos contables fuera del menú:** quedan 5 ocultos (calculadoras, centros de costo, comprobantes recibidos,
       fondos y rendición): fusionarlos o borrarlos. Plan (f).
-- [ ] **Catálogo contable:** sin cuentas de depreciación, donaciones en especie ni pérdida cambiaria
+- [ ] **Catálogo contable (lo resuelve Roy):** sin cuentas de depreciación, donaciones en especie ni pérdida cambiaria
       (`0154`). Resueltos: sobrante de caja chica a la 4.3.3; el número del banco vale el de Configuración.
 - [ ] **Chofer y tareas:** si necesita ver tareas asignadas, ¿en `/inicio` o en la campana?
 - [ ] **Configuración de correo** de la invitación y saldo de OpenAI (ver `por-entregar.md`).
 
 **Técnico abierto**
-- [ ] **Flujo de caja proyectado con 50000 fijos** de donaciones esperadas
+- [x] **Flujo de caja proyectado con 50000 fijos** (23 dic 2026: promedio de 4.1.x en 90 días) de donaciones esperadas
       (`src/server/contabilidad/reportes/consultas.ts:1000`).
 - [x] **Chat interno con control de participante (19 dic 2026):** `mensajesDeCanal`, `detalleCanal` y
       `listarCanalesUsuario` reciben quién pide y solo devuelven canales donde participa o de SU
@@ -1179,7 +1181,7 @@ El resumen vigente está al principio del archivo («Resumen de lo abierto (13 d
 - [ ] Bandeja de aprobaciones unificada para administración, expediente por pasos y 14 módulos de contabilidad retirados que siguen vivos en el código (informe QA P1/P2).
 - [ ] Segregación de funciones contables y «Ver como persona» (informe 01 §3 y §5): política, aún sin decidir.
 - [ ] Estados vacíos de varios gráficos muestran el título; faltan mensajes propios.
-- [ ] `flujo de caja proyectado` trae 50000 fijo de donaciones esperadas.
+- [x] `flujo de caja proyectado` traía 50000 fijo de donaciones esperadas.
 
 
 - [x] **Costo por estudiante becado, fases 1, 4 y 5 (25 nov 2026, migración `0112`):** plan en [`plan-costo-por-estudiante.md`](plan-costo-por-estudiante.md). `estudiante_id` + `pilar_costo` opcionales en factura de proveedor y línea de orden de compra (selector en `FormularioFactura` y en el diálogo de OC), tablas `estudiante_material_costo` y `estudiante_transporte_costo`, vistas `v_estudiante_costo_detalle` / `v_estudiante_costo_total` (sin doble conteo factura/OC/rendición), permiso `expedientes.costos.leer` (super_admin, contabilidad, admin), pestaña «Costos» en `/expedientes/[id]` y reporte `/contabilidad/reportes/costo-estudiantes` con Excel (`/api/costos/exportar`). El estudiante, docente, chofer y Habitudes no ven estas cifras.

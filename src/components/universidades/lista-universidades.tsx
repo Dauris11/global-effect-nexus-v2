@@ -28,7 +28,7 @@ export function ListaUniversidades({ universidades }: { universidades: Universid
 
   return (
     <>
-      <div className="overflow-x-auto rounded-card border border-linea bg-card shadow-card">
+      <div className="relative overflow-x-auto rounded-card border border-linea bg-card shadow-card">
         <table className="hidden w-full text-sm md:table">
           <thead className="border-b border-linea text-left texto-meta">
             <tr>

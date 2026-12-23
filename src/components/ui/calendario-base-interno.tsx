@@ -358,7 +358,7 @@ export default function CalendarioBaseInterno({
                 {!enLista && arg.timeText && (
                   <span className="shrink-0 opacity-80">{arg.timeText}</span>
                 )}
-                {!enHoras && <span className="truncate">{arg.event.title}</span>}
+                {!enHoras && <span className={enLista ? "min-w-0 [overflow-wrap:anywhere]" : "truncate"}>{arg.event.title}</span>}
               </span>
               {enHoras && <span className="truncate">{arg.event.title}</span>}
 

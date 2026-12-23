@@ -756,9 +756,9 @@ export async function obtenerMayorAnalitico(filtros: {
 }): Promise<CuentaMayorAnalitico[]> {
   await requerirPermiso("contabilidad.leer");
 
-  const anioActual = new Date().getFullYear();
+  const anioActual = claveDia().slice(0, 4);
   const fechaDesde = filtros.fechaDesde ?? `${anioActual}-01-01`;
-  const fechaHasta = filtros.fechaHasta ?? new Date().toISOString().slice(0, 10);
+  const fechaHasta = filtros.fechaHasta ?? claveDia();
 
   // Filtro de cuentas a incluir
   let filtroCuenta = "";
@@ -770,16 +770,6 @@ export async function obtenerMayorAnalitico(filtros: {
   } else if (filtros.codigoCuenta) {
     params.push(`${filtros.codigoCuenta}%`);
     filtroCuenta = ` AND c.codigo LIKE $${params.length}`;
-  }
-
-  let filtroExtra = "";
-  if (filtros.centroCostoId) {
-    params.push(filtros.centroCostoId);
-    filtroExtra += ` AND al.centro_costo_id = $${params.length}`;
-  }
-  if (filtros.fondoId) {
-    params.push(filtros.fondoId);
-    filtroExtra += ` AND al.fondo_id = $${params.length}`;
   }
 
   // 1. Obtener las cuentas con movimiento
@@ -801,41 +791,34 @@ export async function obtenerMayorAnalitico(filtros: {
 
   const resultado: CuentaMayorAnalitico[] = [];
 
-  for (const c of cuentas) {
-    // Saldo anterior a fechaDesde
-    const saldoAntFila = await consultarUna<{ saldo_ant: string }>(
-      `SELECT
-         COALESCE(
-           SUM(
-             CASE
-               WHEN $2 IN ('activo', 'gasto') THEN (al.debe - al.haber)
-               ELSE (al.haber - al.debe)
-             END
-           ),
-           0
-         ) AS saldo_ant
+  // Dos consultas para todo el catálogo. Antes eran dos POR CUENTA, una detrás de otra, y la página no llegaba a abrir.
+  const ids = cuentas.map((c) => c.id);
+  const paramsMov: unknown[] = [ids, fechaDesde, fechaHasta];
+  let extraMov = "";
+  if (filtros.centroCostoId) {
+    paramsMov.push(filtros.centroCostoId);
+    extraMov += ` AND al.centro_costo_id = $${paramsMov.length}`;
+  }
+  if (filtros.fondoId) {
+    paramsMov.push(filtros.fondoId);
+    extraMov += ` AND al.fondo_id = $${paramsMov.length}`;
+  }
+
+  const [saldos, movimientos] = await Promise.all([
+    consultar<{ cuenta_id: string; saldo_ant: string }>(
+      `SELECT al.cuenta_id,
+              SUM(CASE WHEN c.tipo IN ('activo', 'gasto') THEN al.debe - al.haber ELSE al.haber - al.debe END) AS saldo_ant
        FROM contabilidad.asiento_linea al
        JOIN contabilidad.asiento a ON a.id = al.asiento_id
-       WHERE al.cuenta_id = $1
+       JOIN contabilidad.cuenta_contable c ON c.id = al.cuenta_id
+       WHERE al.cuenta_id = ANY($1::uuid[])
          AND a.anulado = false AND a.procesado_en IS NOT NULL
-         AND a.fecha < $3`,
-      [c.id, c.tipo, fechaDesde],
-    );
-    const saldoAnterior = Number(saldoAntFila?.saldo_ant ?? 0);
-
-    // Movimientos del rango
-    const paramsMov: unknown[] = [c.id, fechaDesde, fechaHasta];
-    let extraMov = "";
-    if (filtros.centroCostoId) {
-      paramsMov.push(filtros.centroCostoId);
-      extraMov += ` AND al.centro_costo_id = $${paramsMov.length}`;
-    }
-    if (filtros.fondoId) {
-      paramsMov.push(filtros.fondoId);
-      extraMov += ` AND al.fondo_id = $${paramsMov.length}`;
-    }
-
-    const movs = await consultar<{
+         AND a.fecha < $2
+       GROUP BY al.cuenta_id`,
+      [ids, fechaDesde],
+    ),
+    consultar<{
+      cuenta_id: string;
       asiento_id: string;
       numero: number;
       fecha: string;
@@ -849,6 +832,7 @@ export async function obtenerMayorAnalitico(filtros: {
       haber: string;
     }>(
       `SELECT
+         al.cuenta_id,
          a.id AS asiento_id,
          a.numero,
          a.fecha::text,
@@ -863,14 +847,20 @@ export async function obtenerMayorAnalitico(filtros: {
        JOIN contabilidad.asiento a ON a.id = al.asiento_id
        LEFT JOIN contabilidad.centro_costo cc ON cc.id = al.centro_costo_id
        LEFT JOIN contabilidad.fondo f ON f.id = al.fondo_id
-       WHERE al.cuenta_id = $1
+       WHERE al.cuenta_id = ANY($1::uuid[])
          AND a.anulado = false AND a.procesado_en IS NOT NULL
          AND a.fecha BETWEEN $2 AND $3
          ${extraMov}
        ORDER BY a.fecha ASC, a.numero ASC`,
       paramsMov,
-    );
+    ),
+  ]);
+  const saldoDe = new Map(saldos.map((f) => [f.cuenta_id, Number(f.saldo_ant)]));
+  const movimientosDe = Map.groupBy(movimientos, (f) => f.cuenta_id);
 
+  for (const c of cuentas) {
+    const saldoAnterior = saldoDe.get(c.id) ?? 0;
+    const movs = movimientosDe.get(c.id) ?? [];
     let saldoAcumulado = saldoAnterior;
     let totalDebe = 0;
     let totalHaber = 0;
@@ -932,7 +922,7 @@ export async function obtenerFlujoCajaProyectado(filtros?: {
   await requerirPermiso("contabilidad.leer");
 
   const mesesTotal = Math.min(Math.max(filtros?.mesesProyeccion ?? 6, 3), 12);
-  const fechaInicio = new Date().toISOString().slice(0, 10);
+  const fechaInicio = claveDia();
 
   // 1. Saldo actual disponible en cajas y bancos (1.1 y 1.2)
   const filaSaldo = await consultarUna<{ disponible: string }>(
@@ -967,49 +957,59 @@ export async function obtenerFlujoCajaProyectado(filtros?: {
   );
   const gastoFijoPromedio = Number(filaGastosFijos?.promedio_fijo ?? 0);
 
+  // 4. Donaciones: el promedio mensual de lo recibido (4.1.x) en los mismos 90 días. Antes era un monto fijo inventado.
+  const filaDonaciones = await consultarUna<{ promedio: string }>(
+    `SELECT GREATEST(COALESCE(SUM(al.haber - al.debe) / 3, 0), 0) AS promedio
+     FROM contabilidad.asiento_linea al
+     JOIN contabilidad.cuenta_contable c ON c.id = al.cuenta_id
+     JOIN contabilidad.asiento a ON a.id = al.asiento_id
+     WHERE c.codigo LIKE '4.1.%'
+       AND a.anulado = false AND a.procesado_en IS NOT NULL
+       AND a.fecha >= ((now() AT TIME ZONE 'America/Santo_Domingo')::date - INTERVAL '90 days')
+       AND a.fecha <= (now() AT TIME ZONE 'America/Santo_Domingo')::date`,
+  );
+  const ingresosDonaciones = Number(filaDonaciones?.promedio ?? 0);
+
   const nombresMeses = [
     "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
     "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
   ];
 
-  const hoy = new Date();
+  const [anioHoy, mesHoy] = fechaInicio.split("-").map(Number);
   const meses: MesProyeccionFlujo[] = [];
 
+  const primerDia = `${fechaInicio.slice(0, 7)}-01`;
+  const porMes = (tabla: "promesas" | "compras") =>
+    consultar<{ mes: string; total: string }>(
+      tabla === "promesas"
+        ? // Solo lo que falta por cobrar: una cuota puede haberse abonado en parte.
+          `SELECT to_char(fecha_vencimiento, 'YYYY-MM') AS mes, SUM(monto - monto_cobrado) AS total
+             FROM contabilidad.promesa_cuota
+            WHERE estado IN ('pendiente', 'vencida')
+              AND fecha_vencimiento >= $1::date AND fecha_vencimiento < $1::date + make_interval(months => $2::int)
+            GROUP BY 1`
+        : `SELECT to_char(fecha, 'YYYY-MM') AS mes, SUM(total) AS total
+             FROM contabilidad.orden_compra
+            WHERE estado = 'aprobada'
+              AND fecha >= $1::date AND fecha < $1::date + make_interval(months => $2::int)
+            GROUP BY 1`,
+      [primerDia, mesesTotal],
+    );
+  const [promesas, compras] = await Promise.all([porMes("promesas"), porMes("compras")]);
+  const totalDe = (filas: { mes: string; total: string }[], mes: string) => Number(filas.find((f) => f.mes === mes)?.total ?? 0);
+
   for (let i = 0; i < mesesTotal; i++) {
-    const d = new Date(hoy.getFullYear(), hoy.getMonth() + i, 1);
+    const d = new Date(anioHoy, mesHoy - 1 + i, 1);
     const anio = d.getFullYear();
     const mes = d.getMonth() + 1;
     const mesNombre = `${nombresMeses[mes - 1]} ${anio}`;
 
-    const fechaDesdeMes = `${anio}-${String(mes).padStart(2, "0")}-01`;
-    const ultimoDia = new Date(anio, mes, 0).getDate();
-    const fechaHastaMes = `${anio}-${String(mes).padStart(2, "0")}-${String(ultimoDia).padStart(2, "0")}`;
-
-    // Cuotas de promesa que vencen en el mes; se proyecta solo lo que falta
-    // por cobrar porque una cuota puede haberse abonado en parte.
-    const filaPromesas = await consultarUna<{ total_promesas: string }>(
-      `SELECT COALESCE(SUM(monto - monto_cobrado), 0) AS total_promesas
-       FROM contabilidad.promesa_cuota
-       WHERE estado IN ('pendiente', 'vencida')
-         AND fecha_vencimiento BETWEEN $1 AND $2`,
-      [fechaDesdeMes, fechaHastaMes],
-    );
-    const ingresosPromesas = Number(filaPromesas?.total_promesas ?? 0);
-
-    // Donaciones ordinarias estimadas (promedio histórico)
-    const ingresosDonaciones = 50000; // Base institucional de donantes recurrentes
+    const claveMes = `${anio}-${String(mes).padStart(2, "0")}`;
+    const ingresosPromesas = totalDe(promesas, claveMes);
     const otrosIngresos = 0;
     const totalEntradas = ingresosPromesas + ingresosDonaciones + otrosIngresos;
 
-    // Órdenes de compra aprobadas pendientes de pago programadas para este mes
-    const filaOC = await consultarUna<{ total_oc: string }>(
-      `SELECT COALESCE(SUM(total), 0) AS total_oc
-       FROM contabilidad.orden_compra
-       WHERE estado = 'aprobada'
-         AND fecha BETWEEN $1 AND $2`,
-      [fechaDesdeMes, fechaHastaMes],
-    );
-    const egresosComprasComprometidas = Number(filaOC?.total_oc ?? 0);
+    const egresosComprasComprometidas = totalDe(compras, claveMes);
 
     const egresosNomina = gastoNominaMensual;
     const egresosGastosFijos = gastoFijoPromedio;

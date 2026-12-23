@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { ChevronRight } from "@/components/ui/icon";
+import { ChevronRight, FileUp } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { FormularioCarga } from "@/components/universidades/carga-calificaciones/formulario-carga";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
@@ -61,7 +62,9 @@ export default async function PaginaSubirCalificaciones({
         }
       />
 
-      {recientes.length > 0 && (
+      {recientes.length === 0 ? (
+        <EmptyState icon={FileUp} title={t("review.empty")} description={t("review.emptyHint")} readOnly />
+      ) : (
         <section className="space-y-2">
           <h2 className="texto-titulo-seccion">{t("review.recent")}</h2>
           <ul className="divide-y divide-linea rounded-card border border-linea bg-card">

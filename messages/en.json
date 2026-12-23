@@ -1133,6 +1133,15 @@
       "forum": "Forum or announcement",
       "activity": "Activity"
     },
+    "meetingType": {
+      "coordinacion": "Operational Coordination",
+      "tutoria": "Academic Tutoring",
+      "seguimiento_estudiante": "Student Follow-up",
+      "departamental": "Departmental Meeting",
+      "direccion": "Leadership Board",
+      "general": "General Meeting",
+      "clase": "Live class"
+    },
     "eventType": {
       "academico": "Academic",
       "administrativo": "Administrative",
@@ -11599,6 +11608,8 @@
         "error": "The operation could not be completed."
       },
       "review": {
+        "empty": "No grades uploaded yet",
+        "emptyHint": "Your uploads will appear here to review and confirm.",
         "title": "Upload review",
         "period": "Term {year}-{round}",
         "summary": "{rows} rows · {students} students · {issues} to review",

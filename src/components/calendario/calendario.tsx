@@ -15,6 +15,7 @@ import {
   type OrigenCalendario,
   type VistaCalendario,
 } from "@/lib/calendario";
+import { useDetalleLegible } from "@/components/calendario/usar-detalle-legible";
 import { esEstadoConocido } from "@/lib/status-map";
 import { moverEntrada } from "@/server/calendario/acciones";
 
@@ -132,6 +133,7 @@ export function Calendario({
     [entradas],
   );
 
+  const detalleLegible = useDetalleLegible();
   const eventos = useMemo<EventoCalendario[]>(
     () =>
       visibles.map((e) => ({
@@ -144,9 +146,9 @@ export function Calendario({
         movible: e.editable,
         estado: e.estado,
         prioridad: e.prioridad ?? null,
-        etiqueta: e.detalle,
+        etiqueta: detalleLegible(e),
       })),
-    [visibles],
+    [visibles, detalleLegible],
   );
 
   async function mover(clave: string, dia: string, hora: string) {

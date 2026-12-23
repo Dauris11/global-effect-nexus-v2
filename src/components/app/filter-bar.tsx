@@ -267,7 +267,7 @@ export function FilterBar({
                   clasesEstado
                     ? cn(
                         clasesEstado.pastilla,
-                        esteActivo ? "font-semibold ring-2 ring-current/35 shadow-xs" : "opacity-85 hover:opacity-100",
+                        esteActivo ? "font-semibold ring-2 ring-current/35 shadow-xs" : "hover:ring-1 hover:ring-current/35",
                       )
                     : esteActivo
                       ? "border-primary bg-primary text-primary-foreground"
@@ -281,7 +281,7 @@ export function FilterBar({
                   />
                 )}
                 {c.label}
-                {c.count !== undefined && <span className="text-xs font-semibold tabular-nums opacity-75">{c.count}</span>}
+                {c.count !== undefined && <span className="text-xs font-semibold tabular-nums">{c.count}</span>}
               </button>
             );
           })}

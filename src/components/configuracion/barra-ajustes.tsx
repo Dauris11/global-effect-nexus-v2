@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from "@/components/ui/icon";
 
+import { useActivaALaVista } from "@/components/layout/usar-activa-a-la-vista";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { ClaveAjuste } from "@/lib/configuracion";
 import { cn } from "@/lib/utils";
@@ -54,11 +55,12 @@ export function BarraAjustes({
   ajustes: readonly { clave: ClaveAjuste; href: string; etiqueta: string }[];
 }) {
   const ruta = usePathname();
+  const lista = useActivaALaVista<HTMLUListElement>("[aria-current=page]", ruta);
 
   return (
     <nav aria-label={titulo} className="md:sticky md:top-20 md:self-start">
       <p className="texto-meta mb-2 hidden px-2.5 text-xs font-semibold md:block">{titulo}</p>
-      <ul className="flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-col md:overflow-visible md:pb-0">
+      <ul ref={lista} className="flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-col md:overflow-visible md:pb-0">
         <Paginado como="item">{ajustes.map(({ clave, href, etiqueta }) => {
           const Icono = ICONO[clave];
           const activo =

@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
 import { ChevronRight } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { usePermisos, useRol, useRutasOcultas } from "@/components/layout/proveedor-permisos";
+import { useActivaALaVista } from "@/components/layout/usar-activa-a-la-vista";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link, usePathname } from "@/i18n/navigation";
 import { accesoDeHref } from "@/lib/nav";
@@ -35,17 +34,7 @@ function useModuloActual() {
 export function PestanasModulo() {
   const t = useTranslations("nav");
   const { activa } = useModuloActual();
-  const lista = useRef<HTMLDivElement>(null);
-  const abierta = activa?.pestana.href;
-
-  // En el teléfono la fila se desplaza: sin esto, la pestaña abierta podía quedar fuera de la vista. Se mueve solo la
-  // fila (`scrollIntoView` movería también la página).
-  useEffect(() => {
-    const fila = lista.current;
-    const actual = fila?.querySelector<HTMLElement>("[data-state=active]");
-
-    if (fila && actual) fila.scrollLeft += actual.getBoundingClientRect().left - fila.getBoundingClientRect().left - (fila.clientWidth - actual.clientWidth) / 2;
-  }, [abierta]);
+  const lista = useActivaALaVista<HTMLDivElement>("[data-state=active]", activa?.pestana.href);
 
   if (!activa || !activa.exacta || activa.modulo.pestanasVisibles.length < 2) return null;
   // Ajustes ya tiene su propio menú lateral (`barra-ajustes`): repetirlo en pestañas era navegación doble.

@@ -326,7 +326,7 @@ export function HubReuniones({
           </div>
 
           <Select value={filtroEstado} onValueChange={setFiltroEstado}>
-            <SelectTrigger className="w-auto min-w-36">
+            <SelectTrigger className="w-auto min-w-36" aria-label={t("filters.status")}>
               <SelectValue placeholder={t("filters.status")} />
             </SelectTrigger>
             <SelectContent>
@@ -337,7 +337,7 @@ export function HubReuniones({
           </Select>
 
           <Select value={filtroTipo} onValueChange={setFiltroTipo}>
-            <SelectTrigger className="w-auto min-w-40">
+            <SelectTrigger className="w-auto min-w-40" aria-label={t("filters.type")}>
               <SelectValue placeholder={t("filters.type")} />
             </SelectTrigger>
             <SelectContent>

@@ -219,12 +219,12 @@ export function VistaCierre({
                     </td>
                     <td className="p-3">
                       {p.estado === "cerrado" ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-linea bg-muted px-2.5 py-0.5 text-[11px] font-medium text-foreground">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-linea bg-muted px-2.5 py-0.5 text-[11px] whitespace-nowrap font-medium text-foreground">
                           <Lock className="h-3 w-3 text-marca-700" />
                           {t("estadoCerrado")}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-linea bg-muted px-2.5 py-0.5 text-[11px] font-medium text-status-success-fg">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-linea bg-muted px-2.5 py-0.5 text-[11px] whitespace-nowrap font-medium text-status-success-fg">
                           <Unlock className="h-3 w-3 text-status-success-fg" />
                           {t("estadoAbierto")}
                         </span>

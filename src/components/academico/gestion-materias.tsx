@@ -211,7 +211,7 @@ export function GestionMaterias({
             <CardTitle>
               <Library className="size-4" />
               {t("subjects.title")}
-              <Badge className="ml-1 bg-marca-500/15 text-marca-600">
+              <Badge className="ml-1 bg-marca-500/15 text-marca-700">
                 {visibles.length}
               </Badge>
             </CardTitle>
@@ -246,7 +246,7 @@ export function GestionMaterias({
                     )}
                   >
                     <span>{chip.label}</span>
-                    <span className="tabular-nums opacity-75">{chip.count}</span>
+                    <span className="tabular-nums">{chip.count}</span>
                   </button>
                 );
               })}
@@ -312,7 +312,7 @@ export function GestionMaterias({
                           <span>{grupo.nombre}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Badge className="bg-marca-500/15 text-marca-600 tabular-nums">
+                          <Badge className="bg-marca-500/15 text-marca-700 tabular-nums">
                             {t("subjects.assignedCount", {
                               con: conDoc,
                               total: grupo.items.length,
@@ -470,7 +470,7 @@ function FilaMateria({
           className={cn(
             "shrink-0",
             activa
-              ? "bg-marca-500/15 text-marca-600"
+              ? "bg-marca-500/15 text-marca-700"
               : "bg-muted text-tinta-2",
           )}
         >

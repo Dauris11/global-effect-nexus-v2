@@ -150,7 +150,7 @@ export function GestionBecas({
               )}
             >
               <span>{chip.label}</span>
-              <span className="tabular-nums opacity-75">{chip.count}</span>
+              <span className="tabular-nums">{chip.count}</span>
             </button>
           );
         })}

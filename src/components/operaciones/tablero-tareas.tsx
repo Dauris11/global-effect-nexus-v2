@@ -139,7 +139,7 @@ export function TableroTareas({
                 )}
               >
                 {t(`board.scope${CLAVE_ALCANCE[a]}`)}
-                <span className="tabular-nums opacity-75">{conteo(a)}</span>
+                <span className="tabular-nums">{conteo(a)}</span>
               </button>
             ))}
           </div>

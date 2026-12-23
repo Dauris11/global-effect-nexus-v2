@@ -127,7 +127,7 @@ export default async function PaginaImpuestos({
       <form method="get" className="flex flex-wrap items-end gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="mes">{t("mes")}</Label>
-          <Input id="mes" name="mes" type="month" defaultValue={elegido} className="w-48" />
+          <Input id="mes" name="mes" type="month" defaultValue={elegido} className="w-56" />
         </div>
         <Button type="submit" variant="outline">
           {t("cambiarMes")}

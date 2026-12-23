@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ORIGEN_VISUAL, type Entrada } from "@/lib/calendario";
 import { visualPrioridad } from "@/lib/estados-trabajo";
+import { useDetalleLegible } from "@/components/calendario/usar-detalle-legible";
 import { cn } from "@/lib/utils";
 import { eliminarEvento, guardarEvento } from "@/server/calendario/acciones";
 
@@ -43,6 +44,7 @@ export function DialogoEntrada({
   onCerrar: () => void;
   puedeCrear: boolean;
 }) {
+  const detalleLegible = useDetalleLegible();
   const t = useTranslations("calendar");
   const [guardando, transicion] = useTransition();
   const [confirmarEliminar, setConfirmarEliminar] = useState(false);
@@ -116,7 +118,7 @@ export function DialogoEntrada({
                 <dt className="text-tinta-3 w-24 shrink-0">
                   {t("event.type")}
                 </dt>
-                <dd>{entrada.detalle}</dd>
+                <dd>{detalleLegible(entrada)}</dd>
               </div>
             )}
 

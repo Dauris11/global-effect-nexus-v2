@@ -323,7 +323,7 @@ export function VisorRegistroActividad({
       {/* Barra de filtros en vivo */}
       <Card className={TARJETA.contenido}>
         <CardContent className="pt-4 pb-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="relative lg:col-span-2">
               <Search
                 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-tinta-3"
@@ -381,7 +381,7 @@ export function VisorRegistroActividad({
               ))}
             </select>
 
-            <div className="flex items-center gap-2">
+            <div className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
               <Input
                 type="date"
                 aria-label={t("filters.from")}

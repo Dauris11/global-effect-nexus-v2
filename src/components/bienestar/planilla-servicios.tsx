@@ -87,9 +87,38 @@ export function PlanillaServicios({
         </p>
       )}
 
-      {/* La tabla se desplaza dentro de su caja y no empuja la página: con dos
-          columnas de casillas y nombres largos, a 360px no cabe de otra forma. */}
-      <div className="overflow-x-auto">
+      {/* En el teléfono, una tarjeta por estudiante: las ocho columnas se encimaban. El papel usa siempre la tabla. */}
+      <ul className="divide-y divide-linea rounded-card border border-linea bg-card md:hidden print:hidden">
+        <Paginado como="item">{filas.map((fila) => {
+          const marcas = estadoDe(fila);
+          const ocupada = guardando === fila.estudiante_id;
+          const requisitos = [
+            [t("service"), <Casilla key="s" marcada={marcas.servicio} excusada={fila.servicio_excusado} ocupada={ocupada} activa={puedeEscribir} etiqueta={`${t("service")} · ${fila.nombre}`} alPulsar={() => marcar(fila, "servicio")} />],
+            [t("meeting"), <Casilla key="r" marcada={marcas.reunion} excusada={fila.reunion_excusada} ocupada={ocupada} activa={puedeEscribir} etiqueta={`${t("meeting")} · ${fila.nombre}`} alPulsar={() => marcar(fila, "reunion")} />],
+            [t("letter"), <EstadoDeCarta key="c" estado={fila.correo} />],
+          ] as const;
+
+          return (
+            <li key={fila.estudiante_id} className="space-y-2 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-semibold text-tinta">{fila.nombre}</p>
+                  <p className="text-meta">{[fila.programa, fila.grupo ? `${t("group")} ${fila.grupo}` : null].filter(Boolean).join(" · ") || "—"}</p>
+                </div>
+                <Cumplio cumplio={cumpleElMes({ ...fila, hizo_servicio: marcas.servicio, asistio_reunion: marcas.reunion })} />
+              </div>
+              {requisitos.map(([nombre, control]) => (
+                <div key={nombre} className="flex min-h-11 items-center justify-between gap-3 text-sm text-tinta-2">
+                  {nombre}
+                  <span className="shrink-0">{control}</span>
+                </div>
+              ))}
+            </li>
+          );
+        })}</Paginado>
+      </ul>
+
+      <div className="hidden overflow-x-auto md:block print:block">
         <table className="w-full min-w-[760px] text-sm">
           <thead>
             <tr className="text-muted-foreground border-b text-left text-xs">
@@ -199,7 +228,7 @@ function Casilla({
       disabled={!activa}
       aria-pressed={marcada}
       aria-label={etiqueta}
-      className="inline-flex min-h-8 items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+      className="inline-flex min-h-8 items-center rounded-full pointer-coarse:min-h-11 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
     >
       <StatusBadge status={marcada ? "cumplio" : excusada ? "excusado" : "pendiente"} label={marcada ? t("yes") : excusada ? t("excused") : t("no")} />
     </button>
