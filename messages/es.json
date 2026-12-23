@@ -3432,7 +3432,14 @@
       "previewOf": "Entrega de {nombre}",
       "nothingAttached": "No adjuntó archivo ni texto.",
       "saveNext": "Guardar y siguiente",
-      "save": "Guardar nota"
+      "save": "Guardar nota",
+      "selectTask": "Trabajo o tarea",
+      "prevTask": "Tarea anterior",
+      "nextTask": "Siguiente tarea",
+      "studentsHeading": "Entregas de estudiantes",
+      "pendingCount": "{n} por calificar",
+      "selectCourse": "Clase o materia",
+      "allCourses": "Todas las clases"
     }
   },
   "modules": {

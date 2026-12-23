@@ -215,7 +215,12 @@ export async function enlaceDeDocumento(
     );
 
     if (!res.ok) {
-      console.error("[almacen] no se pudo firmar el enlace:", res.status);
+      // 400/404 suele ser un archivo de semilla o ya borrado del bucket: devolvemos null sin disparar el overlay de error.
+      if (res.status >= 500) {
+        console.error("[almacen] no se pudo firmar el enlace:", res.status);
+      } else {
+        console.warn("[almacen] objeto no disponible para firmar:", res.status);
+      }
       return null;
     }
 

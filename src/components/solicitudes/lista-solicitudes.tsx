@@ -78,7 +78,7 @@ export function ListaSolicitudes({
       {/* Teléfono: tarjetas que se tocan como en una app (docs/09: tabla en ≥ md, tarjetas en < md). La tabla de
           1080 px con columna fija dejaba el título en dos palabras y los botones encima del texto. */}
       <ul className="space-y-2 md:hidden">
-        <Paginado como="item">{filas.map((fila) => {
+        <Paginado como="item" porPagina={15}>{filas.map((fila) => {
           const { positiva, puedeRechazar } = accionesEnFila(fila.acciones);
           const monto = formatoMontoFila(fila);
 
@@ -172,7 +172,7 @@ export function ListaSolicitudes({
           </thead>
 
           <tbody className="divide-y divide-linea">
-            <Paginado>{filas.map((fila) => {
+            <Paginado porPagina={15}>{filas.map((fila) => {
               const { positiva, puedeRechazar } = accionesEnFila(fila.acciones);
 
               return (

@@ -65,7 +65,7 @@ export function TablaMisSolicitudes({
             </tr>
           </thead>
           <tbody className="divide-y divide-linea">
-            <Paginado>{filas.map((fila) => {
+            <Paginado porPagina={15}>{filas.map((fila) => {
               const proveedor = proveedorDe(fila);
               return (
                 <tr

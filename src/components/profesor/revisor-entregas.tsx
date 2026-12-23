@@ -5,6 +5,8 @@ import { TextoConFormato } from "@/components/ui/texto-con-formato";
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   Clock,
   Download,
@@ -18,6 +20,7 @@ import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/app/empty-state";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
@@ -51,6 +54,7 @@ export function RevisorEntregas({
   const t = useTranslations("teacherPortal.review");
   const tSub = useTranslations("teacherPortal.submissions");
 
+  const [unidadFiltro, setUnidadFiltro] = useState<string>("todas");
   const [tareaId, setTareaId] = useState(
     tareas.find((tarea) => tarea.id === tareaInicialId)?.id ?? tareas[0]?.id ?? "",
   );
@@ -61,7 +65,20 @@ export function RevisorEntregas({
     Record<string, { calificacion: number; comentario: string }>
   >({});
 
-  const tarea = tareas.find((candidata) => candidata.id === tareaId);
+  const unidades = useMemo(
+    () => Array.from(new Set(tareas.map((item) => item.unidad).filter(Boolean))),
+    [tareas],
+  );
+
+  const tareasFiltradas = useMemo(
+    () => (unidadFiltro === "todas" ? tareas : tareas.filter((item) => item.unidad === unidadFiltro)),
+    [tareas, unidadFiltro],
+  );
+
+  const tarea =
+    tareasFiltradas.find((candidata) => candidata.id === tareaId) ??
+    tareasFiltradas[0] ??
+    tareas.find((candidata) => candidata.id === tareaId);
 
   const entregas = useMemo(
     () =>
@@ -127,110 +144,206 @@ export function RevisorEntregas({
     }
   }
 
+  const indiceTarea = tareasFiltradas.findIndex((candidata) => candidata.id === tarea?.id);
+  const pendientesTareaActual = tarea ? totalPendientes(tarea) : 0;
+
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="space-y-3">
-          <div className="flex flex-wrap gap-1.5">
-            {(["pendientes", "calificadas", "todas"] as const).map((valor) => (
-              <button
-                key={valor}
-                type="button"
-                aria-pressed={filtro === valor}
-                onClick={() => setFiltro(valor)}
-                className={cn(
-                  "inline-flex h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors",
-                  filtro === valor
-                    ? "border-marca-500 bg-marca-50 text-marca-700"
-                    : "border-linea bg-card text-tinta-2 hover:bg-muted/50",
-                )}
+      <Card className="flex flex-col gap-3 p-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-end">
+          {unidades.length > 1 && (
+            <div className="min-w-0 space-y-1.5 sm:w-64">
+              <label htmlFor="selector-curso-revisor" className="text-xs font-medium text-tinta-2">
+                {t("selectCourse")}
+              </label>
+              <select
+                id="selector-curso-revisor"
+                value={unidadFiltro}
+                onChange={(e) => {
+                  const nuevaUnidad = e.target.value;
+                  setUnidadFiltro(nuevaUnidad);
+                  const primera =
+                    nuevaUnidad === "todas"
+                      ? tareas[0]
+                      : tareas.find((item) => item.unidad === nuevaUnidad);
+                  if (primera) setTareaId(primera.id);
+                  setElegidaId(null);
+                }}
+                className="campo w-full"
               >
-                {t(`filter.${valor}`)}
-              </button>
-            ))}
-          </div>
-
-          <ul className="space-y-2">
-            <Paginado como="item">{tareas.map((candidata) => {
-              const activa = candidata.id === tareaId;
-              const pendientesDeEsta = totalPendientes(candidata);
-
-              return (
-                <li key={candidata.id} className="rounded-card border border-linea bg-card">
-                  <button
-                    type="button"
-                    aria-expanded={activa}
-                    onClick={() => {
-                      setTareaId(candidata.id);
-                      setElegidaId(null);
-                    }}
-                    className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left"
-                  >
-                    <span className="min-w-0">
-                      <span className="text-body block truncate font-medium">{candidata.titulo}</span>
-                      <span className="text-meta block truncate">{candidata.unidad}</span>
-                    </span>
-                    {pendientesDeEsta > 0 ? (
-                      <StatusBadge status="pendiente" label={String(pendientesDeEsta)} />
-                    ) : (
-                      <StatusBadge status="completado" label={t("filter.done")} />
-                    )}
-                  </button>
-                  {activa && <div className="space-y-2 border-t border-linea p-2">
-          {visibles.length === 0 ? (
-              <p className="py-8 text-center text-sm text-tinta-3">{tSub("empty")}</p>
-            ) : (
-              <ul className="space-y-1.5">
-                {visibles.map((entrega) => {
-                  const activa = elegida?.id === entrega.id;
-                  const calificada = entrega.estado === "calificado";
-                  const Icono = calificada ? CheckCircle2 : entrega.estado === "tarde" ? Clock : Circle;
-  
+                <option value="todas">{t("allCourses")}</option>
+                {unidades.map((u) => {
+                  const pendCurso = tareas
+                    .filter((item) => item.unidad === u)
+                    .reduce((acc, item) => acc + totalPendientes(item), 0);
+                  const sufijo = pendCurso > 0 ? t("pendingCount", { n: pendCurso }) : t("filter.done");
                   return (
-                    <li key={entrega.id}>
-                      <button
-                        type="button"
-                        onClick={() => setElegidaId(entrega.id)}
-                        aria-current={activa ? "true" : undefined}
-                        className={cn(
-                          "flex min-h-11 w-full items-center gap-2.5 rounded-control border px-3 py-2 text-left transition-colors",
-                          activa
-                            ? "border-marca-500 bg-marca-50"
-                            : "border-linea bg-card hover:bg-muted/50",
-                        )}
-                      >
-                        <Icono
-                          className={cn(
-                            "size-4 shrink-0",
-                            calificada ? "text-status-success-fg" : "text-tinta-3",
-                          )}
-                          aria-hidden
-                        />
-                        <span className="min-w-0 flex-1 truncate text-sm font-medium text-tinta">
-                          {entrega.estudiante}
-                        </span>
-                        {calificada && entrega.calificacion !== null && (
-                          <span className="text-xs font-semibold text-tinta-2 tabular-nums">
-                            {entrega.calificacion}/{tarea?.puntajeMaximo}
-                          </span>
-                        )}
-                        {entrega.estado === "tarde" && (
-                          <Badge variant="outline" className="text-xs">
-                            {tSub("late")}
-                          </Badge>
-                        )}
-                      </button>
-                    </li>
+                    <option key={u} value={u}>
+                      {u} ({sufijo})
+                    </option>
                   );
                 })}
-              </ul>
-            )}
-  
-                  </div>}
-                </li>
-              );
-            })}</Paginado>
-          </ul>
+              </select>
+            </div>
+          )}
+
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <label htmlFor="selector-tarea-revisor" className="text-xs font-medium text-tinta-2">
+              {t("selectTask")}
+            </label>
+            <div className="flex items-center gap-2">
+              <select
+                id="selector-tarea-revisor"
+                value={tarea?.id ?? ""}
+                onChange={(e) => {
+                  setTareaId(e.target.value);
+                  setElegidaId(null);
+                }}
+                className="campo w-full max-w-xl"
+              >
+                {tareasFiltradas.map((candidata) => {
+                  const pend = totalPendientes(candidata);
+                  const sufijo = pend > 0 ? t("pendingCount", { n: pend }) : t("filter.done");
+                  return (
+                    <option key={candidata.id} value={candidata.id}>
+                      {unidadFiltro === "todas" && unidades.length > 1
+                        ? `${candidata.titulo} · ${candidata.unidad} (${sufijo})`
+                        : `${candidata.titulo} (${sufijo})`}
+                    </option>
+                  );
+                })}
+              </select>
+
+              {tareasFiltradas.length > 1 && (
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    disabled={indiceTarea <= 0}
+                    onClick={() => {
+                      const anterior = tareasFiltradas[indiceTarea - 1];
+                      if (anterior) {
+                        setTareaId(anterior.id);
+                        setElegidaId(null);
+                      }
+                    }}
+                    aria-label={t("prevTask")}
+                    title={t("prevTask")}
+                  >
+                    <ChevronLeft className="size-4" aria-hidden />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    disabled={indiceTarea < 0 || indiceTarea >= tareasFiltradas.length - 1}
+                    onClick={() => {
+                      const siguiente = tareasFiltradas[indiceTarea + 1];
+                      if (siguiente) {
+                        setTareaId(siguiente.id);
+                        setElegidaId(null);
+                      }
+                    }}
+                    aria-label={t("nextTask")}
+                    title={t("nextTask")}
+                  >
+                    <ChevronRight className="size-4" aria-hidden />
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(["pendientes", "calificadas", "todas"] as const).map((valor) => (
+            <button
+              key={valor}
+              type="button"
+              aria-pressed={filtro === valor}
+              onClick={() => setFiltro(valor)}
+              className={cn(
+                "inline-flex h-9 items-center rounded-full border px-3.5 text-xs font-medium transition-colors",
+                filtro === valor
+                  ? "border-marca-500 bg-marca-50 text-marca-700"
+                  : "border-linea bg-card text-tinta-2 hover:bg-muted/50",
+              )}
+            >
+              {t(`filter.${valor}`)}
+            </button>
+          ))}
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[310px_minmax(0,1fr)]">
+        <aside>
+          <Card className="overflow-hidden">
+            <header className="flex items-center justify-between gap-2 border-b border-linea px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-tinta">{t("studentsHeading")}</p>
+                {tarea && <p className="text-meta truncate text-tinta-2">{tarea.unidad}</p>}
+              </div>
+              {pendientesTareaActual > 0 ? (
+                <StatusBadge status="pendiente" label={String(pendientesTareaActual)} />
+              ) : (
+                <StatusBadge status="completado" label={t("filter.done")} />
+              )}
+            </header>
+
+            <div className="p-2.5">
+              {visibles.length === 0 ? (
+                <p className="py-8 text-center text-sm text-tinta-3">{tSub("empty")}</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  <Paginado como="item" porPagina={8}>
+                    {visibles.map((entrega) => {
+                      const activa = elegida?.id === entrega.id;
+                      const calificada = entrega.estado === "calificado";
+                      const Icono = calificada ? CheckCircle2 : entrega.estado === "tarde" ? Clock : Circle;
+
+                      return (
+                        <li key={entrega.id}>
+                          <button
+                            type="button"
+                            onClick={() => setElegidaId(entrega.id)}
+                            aria-current={activa ? "true" : undefined}
+                            className={cn(
+                              "flex min-h-11 w-full items-center gap-2.5 rounded-control border px-3 py-2 text-left transition-colors",
+                              activa
+                                ? "border-marca-500 bg-marca-50"
+                                : "border-linea bg-card hover:bg-muted/50",
+                            )}
+                          >
+                            <Icono
+                              className={cn(
+                                "size-4 shrink-0",
+                                calificada ? "text-status-success-fg" : "text-tinta-3",
+                              )}
+                              aria-hidden
+                            />
+                            <span className="min-w-0 flex-1 truncate text-sm font-medium text-tinta">
+                              {entrega.estudiante}
+                            </span>
+                            {calificada && entrega.calificacion !== null && (
+                              <span className="text-xs font-semibold text-tinta-2 tabular-nums">
+                                {entrega.calificacion}/{tarea?.puntajeMaximo}
+                              </span>
+                            )}
+                            {entrega.estado === "tarde" && (
+                              <Badge variant="outline" className="text-xs">
+                                {tSub("late")}
+                              </Badge>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </Paginado>
+                </ul>
+              )}
+            </div>
+          </Card>
         </aside>
 
         <section aria-live="polite" className="min-w-0">

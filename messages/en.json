@@ -3432,7 +3432,14 @@
       "previewOf": "{nombre}'s submission",
       "nothingAttached": "No file or text attached.",
       "saveNext": "Save and next",
-      "save": "Save grade"
+      "save": "Save grade",
+      "selectTask": "Assignment",
+      "prevTask": "Previous assignment",
+      "nextTask": "Next assignment",
+      "studentsHeading": "Student submissions",
+      "pendingCount": "{n} to grade",
+      "selectCourse": "Course / subject",
+      "allCourses": "All courses"
     }
   },
   "modules": {
