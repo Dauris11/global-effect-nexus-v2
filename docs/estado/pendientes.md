@@ -178,9 +178,9 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   una sesión revocada en Supabase vale hasta que caduca su token (≤ 1 h); desactivar una cuenta sigue siendo inmediato.
 - [x] **Anthropic como proveedor de Elly** (21 dic 2026, `src/lib/anthropic-cliente.ts`): producción con
   `IA_PROVEEDOR=anthropic`, sin más proveedores (decidido el 22 dic 2026); en desarrollo los gratuitos (`groq,gemini`). Claude solo entra si la lista lo nombra.
-- [ ] **IA en local:** copiar `GROQ_API_KEY` y `GEMINI_API_KEY` de Vercel al `.env.local` con `IA_PROVEEDOR=groq,gemini`.
+- [ ] **IA en local (pruebas):** `GEMINI_API_KEY` e `IA_PROVEEDOR=gemini` en `.env.local`. Para el uso final, Claude Haiku (`claude-haiku-5-5`, decidido el 22 dic 2026).
   La `ANTHROPIC_API_KEY` local da 401: hace falta una válida (o `ant auth login`) antes de pasar producción a Claude.
-- [ ] **Vercel:** al tener una clave válida de Claude, `IA_PROVEEDOR=anthropic` y quitar las claves de Groq, Gemini y OpenAI. Hasta entonces sigue `groq,openai`: cambiarlo antes deja a Elly sin responder.
+- [ ] **Vercel:** al tener una clave válida de Claude, `IA_PROVEEDOR=anthropic` y quitar las claves de Groq, Gemini y OpenAI. Mientras tanto, `gemini` para las pruebas. Si existe `ANTHROPIC_MODEL`, borrarla o ponerla en `claude-haiku-5-5`.
 - [ ] El presupuesto mensual de IA (`asistente.presupuesto_mensual_usd`) solo informa, no corta: poner el límite de gasto en la consola de Anthropic.
 - [x] Velocidad (21 dic 2026): el orbe de Elly de la barra inferior se carga aparte (`next/dynamic`, sin `motion` ni
   `thinking-orbs` en el juego base); `push_despacho` se intenta como mucho una vez por minuto POR INSTANCIA antes de

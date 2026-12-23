@@ -30,6 +30,13 @@ async function main() {
   for (const r of [undefined, "pdf", "imagen"] as const) assert.deepEqual(await pedir(r), ["api.anthropic.com"], `con ${r ?? "texto"}`);
   console.log("✓ solo Claude: texto, PDF e imagen no salen a otro proveedor");
 
+  const { construirPeticionAnthropic, modeloAnthropic } = await import("../src/lib/anthropic-cliente");
+  const cuerpo = (model: string) => construirPeticionAnthropic({ model, max_tokens: 100, system: "", messages: [] } as never);
+  delete process.env.ANTHROPIC_MODEL;
+  assert.equal(modeloAnthropic(), "claude-haiku-5-5");
+  assert.ok(!("fallbacks" in cuerpo("claude-haiku-5-5")) && "fallbacks" in cuerpo("claude-opus-5-5"));
+  console.log("✓ Haiku por defecto, sin pedirle el relevo de Anthropic que no admite");
+
   process.env.IA_PROVEEDOR = "groq";
   assert.ok((await pedir("pdf")).length > 0 && !llamados.has("api.anthropic.com"));
   console.log("✓ en desarrollo sigue el relevo entre los gratuitos, sin gastar en Claude");

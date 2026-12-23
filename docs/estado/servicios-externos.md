@@ -62,9 +62,9 @@ facturas, récord del liceo, cartas de becados y expedientes completos en papel 
   Recargar o quitarlo de `IA_PROVEEDOR` (en `por-entregar.md`).
 - **Anthropic** (`src/lib/anthropic-cliente.ts`, SDK oficial, 21 dic 2026): el proveedor de producción.
   Entra SOLO si `IA_PROVEEDOR` lo nombra, para que una clave en `.env.local` no gaste saldo en desarrollo.
-  Modelo `claude-opus-5-5` salvo `ANTHROPIC_MODEL`; lee PDF e imágenes; reenvía intacto el turno del
+  Modelo `claude-haiku-5-5` salvo `ANTHROPIC_MODEL`; lee PDF e imágenes; reenvía intacto el turno del
   asistente (pensamiento incluido) en las vueltas de herramientas; pide `fallbacks: "default"` para que,
-  si un filtro de seguridad rechaza, responda otro modelo de Claude. Desarrollo: `groq,gemini`;
+  si un filtro de seguridad rechaza, responda otro modelo de Claude. Pruebas: `gemini`;
   producción: `anthropic` a secas. Con Claude en la cadena no se añade otro proveedor como relevo, tampoco al leer PDF o fotos.
 
 ### Voz de Elly (aparte de la IA de texto)

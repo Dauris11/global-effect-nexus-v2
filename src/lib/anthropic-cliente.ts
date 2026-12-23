@@ -31,10 +31,11 @@ import {
  *     solo la herramienta pedida y se le pide en el sistema que la use.
  *   · **Respaldo del propio Anthropic**: si un filtro de seguridad rechaza la
  *     petición, la API la repite con otro modelo de Claude (`fallbacks: "default"`).
+ *     Haiku no lo tiene: con él no se pide y el rechazo llega como `refusal`.
  */
 
-/** Se cambia con `ANTHROPIC_MODEL` (p. ej. `claude-sonnet-5-5` o `claude-haiku-5-5`, más baratos). */
-export const MODELO_ANTHROPIC_POR_DEFECTO = "claude-opus-5-5";
+/** Haiku, el más económico (decisión del 22 dic 2026). Se cambia con `ANTHROPIC_MODEL` (p. ej. `claude-sonnet-5-5`). */
+export const MODELO_ANTHROPIC_POR_DEFECTO = "claude-haiku-5-5";
 
 const BETA_RESPALDO = "server-side-fallback-2026-07-01";
 
@@ -110,8 +111,7 @@ export function construirPeticionAnthropic(p: ParametrosModelo): MessageCreatePa
       : {}),
     // Respuestas cortas (JSON, cartas) piensan poco; el chat, algo más.
     output_config: { effort: p.max_tokens < 4096 ? "low" : "medium" },
-    betas: [BETA_RESPALDO],
-    fallbacks: "default",
+    ...(p.model.startsWith("claude-haiku") ? {} : { betas: [BETA_RESPALDO], fallbacks: "default" as const }),
   };
 }
 
