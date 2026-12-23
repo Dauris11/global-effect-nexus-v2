@@ -115,12 +115,16 @@ export type InvitadoInscrito = {
 
 export type PasajeroViaje = {
   id: string;
+  /** Quién es dentro del viaje: el estudiante o, si no lo es, su inscripción. Con ella se marca el abordaje. */
+  clave: string;
   nombre: string;
   matricula_o_telefono: string | null;
   tipo: "recurrente" | "diaria";
   parada_abordaje_nombre: string;
   parada_destino_nombre: string;
   presente: boolean;
+  /** Avisó que ya se fue por su cuenta (la espera de la noche). */
+  se_fue: boolean;
 };
 
 // Vive en `fecha-rd.ts` desde que lo usan también los cuatrimestres de 360.

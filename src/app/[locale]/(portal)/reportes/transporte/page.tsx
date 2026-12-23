@@ -95,6 +95,7 @@ export default async function ReporteTransporte({
         cifras={[
           { etiqueta: t("viajes"), valor: guagua.viajes },
           { etiqueta: t("pasajeros"), valor: guagua.pasajeros },
+          { etiqueta: t("subieron"), valor: guagua.subieron ?? "—" },
           { etiqueta: t("estudiantes"), valor: guagua.estudiantes },
           { etiqueta: `${t("promedio")} · ${t("maximo")}`, valor: `${numero.format(guagua.promedio)} · ${guagua.maximo}` },
         ]}
@@ -114,12 +115,12 @@ export default async function ReporteTransporte({
       <TablaReporte
         titulo={t("masLlenos")}
         vacio={t("vacio")}
-        columnas={[{ etiqueta: t("fecha") }, { etiqueta: t("horario") }, { etiqueta: t("ruta") }, { etiqueta: t("estado") }, { etiqueta: t("pasajeros"), numero: true }]}
-        filas={llenos.map((v) => [fecha(v.fecha), `${v.hora} · ${v.horario}`, v.ruta, t(`estados.${v.estado}` as never), v.pasajeros])}
+        columnas={[{ etiqueta: t("fecha") }, { etiqueta: t("horario") }, { etiqueta: t("ruta") }, { etiqueta: t("estado") }, { etiqueta: t("pasajeros"), numero: true }, { etiqueta: t("subieron"), numero: true }]}
+        filas={llenos.map((v) => [fecha(v.fecha), `${v.hora} · ${v.horario}`, v.ruta, t(`estados.${v.estado}` as never), v.pasajeros, v.subieron ?? "—"])}
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {tabla(t("porHorario"), t("horario"), horarios.map((h) => ({ nombre: h.nombre, pasajeros: h.pasajeros })), [{ clave: "pasajeros", nombre: t("pasajeros") }])}
+        {tabla(t("porHorario"), t("horario"), horarios.map((h) => ({ nombre: h.nombre, pasajeros: h.pasajeros, subieron: h.subieron ?? "—" })), [{ clave: "pasajeros", nombre: t("pasajeros") }, { clave: "subieron", nombre: t("subieron") }])}
         {tabla(t("porDia"), t("fecha"), dias.map((d) => ({ nombre: t(`dias.${d.dia}` as never), pasajeros: d.pasajeros })), [{ clave: "pasajeros", nombre: t("pasajeros") }])}
         {tabla(t("porParada"), t("ruta"), paradas.map((x) => ({ nombre: x.nombre, pasajeros: x.pasajeros })), [{ clave: "pasajeros", nombre: t("pasajeros") }])}
         {tabla(t("porLugar"), t("ruta"), lugares.map((l) => ({ nombre: l.nombre || t("sinLugar"), entregas: l.entregas })), [{ clave: "entregas", nombre: t("entregas") }])}

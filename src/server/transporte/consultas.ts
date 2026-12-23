@@ -360,8 +360,10 @@ export async function obtenerPasajerosHorario(
         WHERE d.horario_id = $1
           AND d.fecha = dia.fecha
      )
-     SELECT id, nombre, matricula_o_telefono, tipo,
-            parada_abordaje_nombre, parada_destino_nombre, presente
+     SELECT id, clave_dedup AS clave, nombre, matricula_o_telefono, tipo,
+            parada_abordaje_nombre, parada_destino_nombre, presente,
+            EXISTS (SELECT 1 FROM transporte_pasajero_dia s CROSS JOIN dia
+                     WHERE s.fecha = dia.fecha AND s.horario_id = $1 AND s.clave::text = clave_dedup AND s.salio_en IS NOT NULL) AS se_fue
        FROM (
          SELECT DISTINCT ON (clave_dedup) *
            FROM combinados

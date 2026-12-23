@@ -1,5 +1,6 @@
 "use server";
 
+import { marcarAbordajeEnBase } from "./abordaje";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
@@ -690,6 +691,26 @@ export async function cargarPasajerosHorario(
   } catch (error) {
     console.error("[transporte] Error al obtener pasajeros:", error);
     return { ok: false, pasajeros: [] };
+  }
+}
+
+/** El chofer marca quién subió (o lo deshace). Vale para todos: recurrentes y puntuales. */
+export async function marcarAbordaje(horarioId: string, clave: string, subio: boolean): Promise<{ ok: boolean }> {
+  const usuario = await requerirPermiso("transporte.operar");
+
+  if (!UUID.test(horarioId) || !UUID.test(clave) || typeof subio !== "boolean") return { ok: false };
+
+  try {
+    const nombre = await marcarAbordajeEnBase(horarioId, clave, subio, usuario.id);
+
+    if (!nombre) return { ok: false };
+    await registrar({ usuarioId: usuario.id, accion: subio ? "transporte.abordo" : "transporte.abordo_deshecho", entidad: "transporte_horario", entidadId: horarioId, datos: { clave, nombre } });
+
+    return { ok: true };
+  } catch (error) {
+    console.error("[transporte] no se pudo marcar el abordaje", error);
+
+    return { ok: false };
   }
 }
 

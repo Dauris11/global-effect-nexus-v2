@@ -4520,11 +4520,11 @@
       "rango": "From {desde} to {hasta}"
     },
     "transporte": {
-      "aviso": "“Riders” are the people signed up for each trip (that day's regulars plus one-off riders). Regulars' boarding isn't checked, so this isn't a count of who actually boarded.",
+      "aviso": "\"Signed up\" counts everyone registered for each trip. \"Boarded\" counts those the driver checked in; a dash means nobody was checked in on that trip.",
       "guagua": "Bus",
       "pasaje": "Fare money",
       "viajes": "Trips run",
-      "pasajeros": "Riders",
+      "pasajeros": "Signed up",
       "estudiantes": "Distinct students",
       "promedio": "Average per trip",
       "maximo": "Fullest trip",
@@ -4563,7 +4563,8 @@
         "completado": "Completed",
         "averiado": "Broken down"
       },
-      "viajesGuagua": "Bus trips"
+      "viajesGuagua": "Bus trips",
+      "subieron": "Boarded"
     },
     "becas": {
       "ingresos": "Joined the scholarship",
@@ -11002,7 +11003,10 @@
         "error": "The fill-up couldn't be saved. Try again.",
         "anular": "The fill-up couldn't be voided."
       }
-    }
+    },
+    "aboard": "{n} of {total} on board",
+    "getsOffAt": "Gets off at {parada}",
+    "alreadyLeft": "Already left"
   },
   "permisosAdmin": {
     "title": "Permissions",

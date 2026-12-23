@@ -4520,11 +4520,11 @@
       "rango": "Del {desde} al {hasta}"
     },
     "transporte": {
-      "aviso": "«Pasajeros» son los inscritos en cada viaje (recurrentes de ese día y puntuales). A los recurrentes no se les marca la subida, así que no es el conteo de quienes subieron.",
+      "aviso": "«Inscritos» son los apuntados a cada viaje. «Subieron» son los que el chofer marcó al abordar; un guion quiere decir que en ese viaje no se marcó a nadie.",
       "guagua": "Guagua",
       "pasaje": "Pasaje",
       "viajes": "Viajes realizados",
-      "pasajeros": "Pasajeros",
+      "pasajeros": "Inscritos",
       "estudiantes": "Estudiantes distintos",
       "promedio": "Promedio por viaje",
       "maximo": "El viaje más lleno",
@@ -4563,7 +4563,8 @@
         "completado": "Completado",
         "averiado": "Averiado"
       },
-      "viajesGuagua": "Viajes en guagua"
+      "viajesGuagua": "Viajes en guagua",
+      "subieron": "Subieron"
     },
     "becas": {
       "ingresos": "Ingresaron a la beca",
@@ -11002,7 +11003,10 @@
         "error": "No se pudo guardar la carga. Inténtalo de nuevo.",
         "anular": "No se pudo anular la carga."
       }
-    }
+    },
+    "aboard": "{n} de {total} a bordo",
+    "getsOffAt": "Baja en {parada}",
+    "alreadyLeft": "Ya se fue"
   },
   "permisosAdmin": {
     "title": "Permisos",

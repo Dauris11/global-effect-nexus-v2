@@ -1,221 +1,146 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { MapPin, Search, UserPlus, Users } from "@/components/ui/icon";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { GraficaAnillo, GraficaBarras } from "@/components/dashboard/graficas";
-import { FormularioPuntual } from "@/components/transporte/formulario-puntual";
 import { EmptyState } from "@/components/app/empty-state";
-import { Badge } from "@/components/ui/badge";
+import { FormularioPuntual } from "@/components/transporte/formulario-puntual";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Check, MapPin, Search, UserPlus, Users } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
-import { AZUL, AZUL_OSCURO } from "@/lib/paleta";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import type {
-  PasajeroViaje,
-  TransporteHorario,
-  TransporteParada,
-} from "@/lib/transporte";
-import { inscribirPasajeroAsistido } from "@/server/transporte/acciones";
+import type { PasajeroViaje, TransporteHorario, TransporteParada } from "@/lib/transporte";
+import { cn } from "@/lib/utils";
+import { inscribirPasajeroAsistido, marcarAbordaje } from "@/server/transporte/acciones";
 
-import { Paginado } from "@/components/app/paginado";
+/** Desde cuántos pasajeros vale la pena un buscador; con menos, se ven todos de un vistazo. */
+const MINIMO_PARA_BUSCAR = 12;
+
+/**
+ * La lista del chofer: por parada, en el orden de la ruta, y un toque por persona al subir. Sin páginas ni gráficas:
+ * con la guagua parada en una esquina, lo único que importa es quién falta por subir ahí.
+ */
 export function PasajerosChofer({
   pasajeros,
+  horarioId,
   hoy,
   horariosDisponibles,
   paradas,
   dialogoAbierto,
   alCambiarDialogo,
   alRecargarPasajeros,
+  alMarcar,
 }: {
   pasajeros: PasajeroViaje[];
+  horarioId: string;
   hoy: string;
   horariosDisponibles: TransporteHorario[];
   paradas: TransporteParada[];
   dialogoAbierto: boolean;
   alCambiarDialogo: (abierto: boolean) => void;
   alRecargarPasajeros: () => void;
+  alMarcar: (clave: string, subio: boolean) => void;
 }) {
   const t = useTranslations("transport");
   const [busqueda, setBusqueda] = useState("");
-  const [paradaFiltro, setParadaFiltro] = useState("todas");
+  const [guardando, setGuardando] = useState<ReadonlySet<string>>(new Set());
+  const [fallo, setFallo] = useState(false);
 
-  const paradasUnicas = useMemo(() => {
-    const mapa = new Set<string>();
-    for (const p of pasajeros) {
-      if (p.parada_abordaje_nombre) mapa.add(p.parada_abordaje_nombre);
+  const q = busqueda.trim().toLowerCase();
+  const visibles = q ? pasajeros.filter((p) => p.nombre.toLowerCase().includes(q)) : pasajeros;
+  const orden = new Map(paradas.map((p, i) => [p.nombre, i]));
+  const grupos = [...new Set(visibles.map((p) => p.parada_abordaje_nombre))].sort((a, b) => (orden.get(a) ?? 99) - (orden.get(b) ?? 99));
+  const aBordo = pasajeros.filter((p) => p.presente).length;
+
+  const alternar = async (p: PasajeroViaje) => {
+    const subio = !p.presente;
+
+    setFallo(false);
+    setGuardando((g) => new Set(g).add(p.clave));
+    // Se ve al instante: con mala señal en carretera, esperar al servidor haría tocar dos veces.
+    alMarcar(p.clave, subio);
+    const r = await marcarAbordaje(horarioId, p.clave, subio).catch(() => ({ ok: false }));
+
+    setGuardando((g) => new Set([...g].filter((x) => x !== p.clave)));
+    if (!r.ok) {
+      alMarcar(p.clave, !subio);
+      setFallo(true);
     }
-    return [...mapa];
-  }, [pasajeros]);
-
-  const visibles = useMemo(() => {
-    const q = busqueda.trim().toLowerCase();
-    return pasajeros.filter((p) => {
-      if (paradaFiltro !== "todas" && p.parada_abordaje_nombre !== paradaFiltro) return false;
-      if (q && !p.nombre.toLowerCase().includes(q)) return false;
-      return true;
-    });
-  }, [pasajeros, busqueda, paradaFiltro]);
-
-  const serieParadas = useMemo(() => {
-    const conteo = new Map<string, number>();
-    for (const p of pasajeros) {
-      const nombre = p.parada_abordaje_nombre || "—";
-      conteo.set(nombre, (conteo.get(nombre) ?? 0) + 1);
-    }
-    return [...conteo.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6)
-      .map(([nombre, valor], idx) => ({
-        nombre: nombre.length > 20 ? `${nombre.slice(0, 19)}…` : nombre,
-        valor,
-        color: idx === 0 ? AZUL_OSCURO : AZUL,
-      }));
-  }, [pasajeros]);
-
-  const recurrentesCount = pasajeros.filter((p) => p.tipo === "recurrente").length;
-  const serieTipos = [
-    { nombre: t("recurring"), valor: recurrentesCount, color: AZUL },
-    { nombre: t("singleDay"), valor: pasajeros.length - recurrentesCount, color: AZUL_OSCURO },
-  ];
+  };
 
   return (
     <>
-      {pasajeros.length > 0 && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">{t("chartStopsTitle")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <GraficaBarras datos={serieParadas} vacio={t("chartEmpty")} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">{t("chartTypesTitle")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid items-center gap-3 sm:grid-cols-2">
-                <GraficaAnillo
-                  datos={serieTipos}
-                  total={pasajeros.length}
-                  etiquetaTotal=""
-                  vacio={t("chartEmpty")}
-                />
-                <ul className="divide-y divide-linea">
-                  <Paginado como="item">{serieTipos.map((fila) => (
-                    <li key={fila.nombre} className="flex items-center gap-2 py-1.5 text-xs">
-                      <span
-                        aria-hidden
-                        className="size-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: fila.color }}
-                      />
-                      <span className="flex-1 text-tinta-2">{fila.nombre}</span>
-                      <span className="font-semibold text-tinta tabular-nums">{fila.valor}</span>
-                    </li>
-                  ))}</Paginado>
-                </ul>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      <Card className="p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-linea pb-3">
-          <h3 className="flex items-center gap-2 text-sm font-bold text-tinta">
-            <Users className="size-4 text-marca-500" />
-            {t("expectedPassengers")}
-          </h3>
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-semibold text-tinta-2">
-              {t("passengerCount", { count: visibles.length })}
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => alCambiarDialogo(true)}
-            >
-              <UserPlus className="size-4" />
-              {t("addPassenger")}
-            </Button>
+      <Card className="gap-4 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-section font-semibold">{t("expectedPassengers")}</h2>
+            <p aria-live="polite" className="text-body text-tinta-2">
+              {t("aboard", { n: aBordo, total: pasajeros.length })}
+            </p>
           </div>
+          <Button type="button" variant="outline" onClick={() => alCambiarDialogo(true)}>
+            <UserPlus aria-hidden />
+            {t("addPassenger")}
+          </Button>
         </div>
 
-        {pasajeros.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <div className="relative min-w-44 flex-1 sm:max-w-xs">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tinta-3" />
-              <Input
-                type="search"
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                placeholder={t("searchPassenger")}
-                className="pl-8 text-xs"
-              />
-            </div>
-            <select
-              aria-label={t("allStops")}
-              value={paradaFiltro}
-              onChange={(e) => setParadaFiltro(e.target.value)}
-              className="campo"
-            >
-              <option value="todas">{t("allStops")}</option>
-              {paradasUnicas.map((parada) => (
-                <option key={parada} value={parada}>
-                  {parada}
-                </option>
-              ))}
-            </select>
+        {pasajeros.length >= MINIMO_PARA_BUSCAR && (
+          <div className="relative">
+            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-tinta-3" />
+            <Input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder={t("searchPassenger")} aria-label={t("searchPassenger")} className="pl-10" />
           </div>
         )}
 
-        {pasajeros.length === 0 ? (
-          <EmptyState
-            icon={Users}
-            title={t("noPassengersEnrolled")}
-            className="mt-3 border-0 py-8"
-            action={
-              <Button type="button" variant="secondary" size="lg" onClick={() => alCambiarDialogo(true)}>
-                <UserPlus aria-hidden />
-                {t("addPassenger")}
-              </Button>
-            }
-          />
-        ) : visibles.length === 0 ? (
-          <p className="py-6 text-center text-xs text-tinta-3">
-            {t("noPassengersEnrolled")}
+        {fallo && (
+          <p role="alert" className="rounded-control bg-tinta px-3 py-2 text-sm text-background">
+            {t("actionError")}
           </p>
+        )}
+
+        {visibles.length === 0 ? (
+          <EmptyState icon={Users} title={t("noPassengersEnrolled")} className="border-0 py-8" readOnly />
         ) : (
-          <ul className="divide-y divide-linea">
-            <Paginado como="item">{visibles.map((p) => (
-              <li
-                key={p.id}
-                className="flex items-center justify-between py-2.5 text-xs"
-              >
-                <div>
-                  <p className="font-semibold text-tinta">{p.nombre}</p>
-                  <p className="text-tinta-2">
-                    <MapPin className="mr-0.5 inline size-4 text-marca-500" />
-                    {p.parada_abordaje_nombre} → {p.parada_destino_nombre}
-                  </p>
-                </div>
-                <Badge variant={p.tipo === "recurrente" ? "marca" : "neutra"}>
-                  {t(p.tipo === "recurrente" ? "recurring" : "singleDay")}
-                </Badge>
-              </li>
-            ))}</Paginado>
-          </ul>
+          grupos.map((parada) => {
+            const enParada = visibles.filter((p) => p.parada_abordaje_nombre === parada);
+
+            return (
+              <section key={parada} className="space-y-2">
+                <h3 className="text-label flex items-center gap-1.5 font-semibold">
+                  <MapPin aria-hidden className="size-4 text-marca-500" />
+                  {parada}
+                  <span className="text-tinta-3">
+                    {enParada.filter((p) => p.presente).length}/{enParada.length}
+                  </span>
+                </h3>
+                <ul className="space-y-2">
+                  {enParada.map((p) => (
+                    <li key={p.clave}>
+                      <button
+                        type="button"
+                        aria-pressed={p.presente}
+                        disabled={guardando.has(p.clave)}
+                        onClick={() => alternar(p)}
+                        className={cn(
+                          "flex min-h-14 w-full items-center gap-3 rounded-control border px-4 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          p.presente ? "border-marca-500 bg-marca-50 text-marca-700" : "border-linea bg-card text-tinta",
+                        )}
+                      >
+                        <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full border", p.presente ? "border-marca-500 bg-marca-500 text-white" : "border-linea-fuerte")}>
+                          {p.presente && <Check aria-hidden className="size-4" />}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold">{p.nombre}</span>
+                          <span className="text-meta block">{t("getsOffAt", { parada: p.parada_destino_nombre })}</span>
+                        </span>
+                        {p.se_fue && !p.presente && <span className="text-meta shrink-0">{t("alreadyLeft")}</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })
         )}
       </Card>
 
@@ -224,15 +149,7 @@ export function PasajerosChofer({
           <DialogHeader>
             <DialogTitle>{t("addPassenger")}</DialogTitle>
           </DialogHeader>
-          <FormularioPuntual
-            sinTarjeta
-            conFecha
-            hoy={hoy}
-            horarios={horariosDisponibles}
-            paradas={paradas}
-            enviar={inscribirPasajeroAsistido}
-            alTerminar={alRecargarPasajeros}
-          />
+          <FormularioPuntual sinTarjeta conFecha hoy={hoy} horarios={horariosDisponibles} paradas={paradas} enviar={inscribirPasajeroAsistido} alTerminar={alRecargarPasajeros} />
         </DialogContent>
       </Dialog>
     </>

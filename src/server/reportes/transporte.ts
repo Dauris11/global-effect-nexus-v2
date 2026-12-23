@@ -6,9 +6,9 @@ import type { Periodo } from "@/lib/periodo-reporte";
  *
  * **Guagua.** Un viaje es un `transporte_viaje` no cancelado. Sus pasajeros son los mismos que
  * ve el chofer (`obtenerPasajerosHorario`): los recurrentes de ese día de la semana más los
- * puntuales de esa fecha, sin repetir. A los recurrentes no se les marca la subida —solo a los
- * puntuales (`presente`)—, así que la cifra es de **inscritos por viaje**, no de quienes
- * subieron; la pantalla lo dice. Un recurrente cuenta desde el día en que se inscribió.
+ * puntuales de esa fecha, sin repetir. `pasajeros` son los **inscritos**; `subieron`, los que el
+ * chofer marcó al abordar (`transporte_pasajero_dia.abordo_en` o `presente`), y es NULL en un viaje
+ * sin ninguna marca: no se sabe cuántos subieron, que no es lo mismo que cero. Un recurrente cuenta desde el día en que se inscribió.
  *
  * **Pasaje.** Solicitudes `PASAJE` entregadas, por la fecha de entrega en La Vega. El
  * estudiante sale de la solicitud o, si la pidió él mismo, de su cuenta.
@@ -23,48 +23,52 @@ const PASAJEROS = `
   pasajeros AS (
     SELECT DISTINCT ON (viaje_id, clave) *
       FROM (
-        SELECT vj.id AS viaje_id, r.estudiante_id::text AS clave, r.parada_abordaje_id AS parada
+        SELECT vj.id AS viaje_id, vj.fecha, vj.horario_id, r.estudiante_id::text AS clave, r.parada_abordaje_id AS parada, false AS presente
           FROM viajes vj
           JOIN transporte_inscripcion_recurrente r
             ON r.horario_id = vj.horario_id AND r.activo
            AND r.dia_semana = EXTRACT(ISODOW FROM vj.fecha)::smallint
            AND (r.creado_en AT TIME ZONE 'America/Santo_Domingo')::date <= vj.fecha
         UNION ALL
-        SELECT vj.id, COALESCE(d.estudiante_id::text, d.id::text), d.parada_abordaje_id
+        SELECT vj.id, vj.fecha, vj.horario_id, COALESCE(d.estudiante_id::text, d.id::text), d.parada_abordaje_id, d.presente
           FROM viajes vj
           JOIN transporte_inscripcion_diaria d ON d.horario_id = vj.horario_id AND d.fecha = vj.fecha
       ) todos
+     ORDER BY viaje_id, clave, presente DESC
   ),
   por_viaje AS (
-    SELECT vj.id, vj.fecha, vj.horario_id, vj.estado, count(p.clave)::int AS pasajeros
+    SELECT vj.id, vj.fecha, vj.horario_id, vj.estado, count(p.clave)::int AS pasajeros,
+           nullif(count(p.clave) FILTER (WHERE p.presente OR s.abordo_en IS NOT NULL), 0)::int AS subieron
       FROM viajes vj LEFT JOIN pasajeros p ON p.viaje_id = vj.id
+      LEFT JOIN transporte_pasajero_dia s ON s.fecha = p.fecha AND s.horario_id = p.horario_id AND s.clave::text = p.clave
      GROUP BY vj.id, vj.fecha, vj.horario_id, vj.estado
   )`;
 
-export type ResumenGuagua = { viajes: number; pasajeros: number; estudiantes: number; promedio: number; maximo: number };
+export type ResumenGuagua = { viajes: number; pasajeros: number; subieron: number | null; estudiantes: number; promedio: number; maximo: number };
 
 export async function resumenGuagua(p: Periodo): Promise<ResumenGuagua> {
   const fila = await consultarUna<ResumenGuagua>(
     `${PASAJEROS}
      SELECT (SELECT count(*) FROM por_viaje)::int AS viajes,
             (SELECT coalesce(sum(pasajeros), 0) FROM por_viaje)::int AS pasajeros,
+            (SELECT sum(subieron) FROM por_viaje)::int AS subieron,
             (SELECT count(DISTINCT clave) FROM pasajeros)::int AS estudiantes,
             (SELECT coalesce(round(avg(pasajeros), 1), 0) FROM por_viaje)::float AS promedio,
             (SELECT coalesce(max(pasajeros), 0) FROM por_viaje)::int AS maximo`,
     [p.desde, p.hasta],
   );
 
-  return fila ?? { viajes: 0, pasajeros: 0, estudiantes: 0, promedio: 0, maximo: 0 };
+  return fila ?? { viajes: 0, pasajeros: 0, subieron: null, estudiantes: 0, promedio: 0, maximo: 0 };
 }
 
-export type ViajeLleno = { fecha: string; horario: string; hora: string; ruta: string; estado: string; pasajeros: number };
+export type ViajeLleno = { fecha: string; horario: string; hora: string; ruta: string; estado: string; pasajeros: number; subieron: number | null };
 
 /** Los viajes con más gente del período, para ver dónde hace falta otra guagua u otro horario. */
 export async function viajesMasLlenos(p: Periodo, limite = 10): Promise<ViajeLleno[]> {
   return consultar<ViajeLleno>(
     `${PASAJEROS}
      SELECT to_char(v.fecha, 'YYYY-MM-DD') AS fecha, h.nombre AS horario, to_char(h.hora_salida, 'HH24:MI') AS hora,
-            r.nombre AS ruta, v.estado, v.pasajeros
+            r.nombre AS ruta, v.estado, v.pasajeros, v.subieron
        FROM por_viaje v
        JOIN transporte_horario h ON h.id = v.horario_id
        JOIN transporte_ruta r ON r.id = h.ruta_id
@@ -74,14 +78,14 @@ export async function viajesMasLlenos(p: Periodo, limite = 10): Promise<ViajeLle
   );
 }
 
-export type FilaConteo = { nombre: string; viajes: number; pasajeros: number };
+export type FilaConteo = { nombre: string; viajes: number; pasajeros: number; subieron: number | null };
 
 /** Uso por horario (con su ruta): qué salidas se llenan y cuáles van vacías. */
 export async function usoPorHorario(p: Periodo): Promise<FilaConteo[]> {
   return consultar<FilaConteo>(
     `${PASAJEROS}
      SELECT to_char(h.hora_salida, 'HH24:MI') || ' · ' || h.nombre AS nombre,
-            count(*)::int AS viajes, sum(v.pasajeros)::int AS pasajeros
+            count(*)::int AS viajes, sum(v.pasajeros)::int AS pasajeros, sum(v.subieron)::int AS subieron
        FROM por_viaje v JOIN transporte_horario h ON h.id = v.horario_id
       GROUP BY h.id, h.nombre, h.hora_salida
       ORDER BY pasajeros DESC`,

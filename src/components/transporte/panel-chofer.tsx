@@ -343,6 +343,8 @@ export function PanelChofer({
 
         <PasajerosChofer
           pasajeros={pasajeros}
+          horarioId={horarioSeleccionadoId}
+          alMarcar={(clave, subio) => setPasajeros((lista) => lista.map((p) => (p.clave === clave ? { ...p, presente: subio } : p)))}
           hoy={hoy}
           horariosDisponibles={horariosDisponibles}
           paradas={paradas}
