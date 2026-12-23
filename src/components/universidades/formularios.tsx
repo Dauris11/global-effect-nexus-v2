@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { textoDePuntos } from "@/lib/indice-academico";
+import { textoDePuntos, type FilaReglas } from "@/lib/indice-academico";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import {
   cargarMateriasPensum,
@@ -134,11 +134,10 @@ export function FormUniversidad({
 }: {
   /** Si se pasa, el formulario se muestra abierto (dentro de un panel) y esto lo cierra al terminar. */
   alCerrar?: () => void;
-  universidad?: {
+  universidad?: FilaReglas & {
     id: string; siglas: string; nombre: string; regimen: string; activa: boolean;
     logo: string | null;
-    puntos_por_letra: Record<string, number>; letra_minima_aprobar: string;
-    retirada_cuenta_en_divisor: boolean; redondeo_indice: string; reglas_confirmadas: boolean;
+    reglas_confirmadas: boolean;
     indice_maximo: number | null; indice_minimo_periodo: number | null; indice_minimo_acumulado: number | null;
     creditos_maximos_periodo: number | null; requisitos_graduacion: string | null;
     reglamento_resumen: string | null; reglamento_actualizado: string | null;
@@ -210,6 +209,25 @@ export function FormUniversidad({
                 <option value="truncar">{t("rules.truncate")}</option>
                 <option value="redondear">{t("rules.round")}</option>
               </select>
+            </Campo>
+            <Campo id={`u-decimales-${k}`} etiqueta={t("rules.decimals")}>
+              <select id={`u-decimales-${k}`} name="decimales" defaultValue={universidad?.decimales_indice ?? 2} className={CLASE_SELECT}>
+                {[1, 2].map((n) => (
+                  <option key={n} value={n}>{t("rules.decimalsValue", { n })}</option>
+                ))}
+              </select>
+            </Campo>
+            <Campo id={`u-repetidas-${k}`} etiqueta={t("rules.repeated")}>
+              <select id={`u-repetidas-${k}`} name="repetidas" defaultValue={universidad?.repetidas_indice ?? "ultima"} className={CLASE_SELECT}>
+                <option value="ultima">{t("rules.repeatedLast")}</option>
+                <option value="todas">{t("rules.repeatedAll")}</option>
+              </select>
+            </Campo>
+            <Campo id={`u-aprobatoria-${k}`} etiqueta={t("rules.passGrade")}>
+              <Input id={`u-aprobatoria-${k}`} name="nota_aprobatoria" type="number" min={11} max={100} defaultValue={universidad?.nota_aprobatoria ?? 70} />
+            </Campo>
+            <Campo id={`u-notaretirada-${k}`} etiqueta={t("rules.withdrawnGrade")}>
+              <Input id={`u-notaretirada-${k}`} name="nota_retirada" type="number" min={10} max={99} defaultValue={universidad?.nota_retirada_maxima ?? 30} />
             </Campo>
           </div>
           <p className="text-sm font-semibold">{t("rules.alertsTitle")}</p>

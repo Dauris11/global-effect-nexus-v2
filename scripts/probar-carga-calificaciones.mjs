@@ -55,6 +55,10 @@ test("las letras son las de la universidad más R y P", () => {
   assert.equal(resolverLetra(" b ", ["A", "B", "C"]), "B");
   assert.equal(resolverLetra("R", ["A"]), "R");
   assert.equal(resolverLetra("E", ["A", "B"]), null);
+  assert.equal(resolverLetra("B", ["A", "B"], { nota: 85 }), "85", "de 0 a 100 manda la nota");
+  assert.equal(resolverLetra("72,5", ["A"], { nota: null }), "72.5");
+  assert.equal(resolverLetra("R", ["A"], { nota: 20 }), "R");
+  assert.equal(resolverLetra("B", ["A", "B"], { nota: null }), null, "una letra sola no sirve de 0 a 100");
 });
 
 test("la respuesta del modelo se valida fila por fila", () => {

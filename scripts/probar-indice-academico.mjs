@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { calcularIndice, leerPuntosPorLetra, minimoParaIndice, textoIndice } from "../src/lib/indice-academico.ts";
 
-const ucateci = { puntosPorLetra: { A: 4, B: 3, C: 2, D: 1, F: 0 }, retiradaCuentaEnDivisor: true, redondeo: "truncar" };
+const ucateci = { puntosPorLetra: { A: 4, B: 3, C: 2, D: 1, F: 0 }, retiradaCuentaEnDivisor: true, redondeo: "truncar", decimales: 2, repetidas: "ultima", notaAprobatoria: 70, notaRetiradaMaxima: 30 };
 
 test("caso real UCATECI: 746 puntos sobre 209 créditos (206 + 3 de una R) da 3,56", () => {
   // 206 créditos con 746 puntos: 182 cr en A (728) + 6 cr en C (12)… se arma con
@@ -56,6 +56,7 @@ test("lee la escala de un formulario y rechaza lo raro", () => {
 
 test("reglamento UCATECI 2025: FI=0 pesa, I/IT/P/NP/R no pesan, redondeo >= 5 sube centésima", () => {
   const ucateci2025 = {
+    ...ucateci,
     puntosPorLetra: { A: 4, B: 3, C: 2, D: 1, F: 0, FI: 0 },
     retiradaCuentaEnDivisor: false,
     redondeo: "redondear",
@@ -90,7 +91,7 @@ test("reglamento UCATECI 2025: FI=0 pesa, I/IT/P/NP/R no pesan, redondeo >= 5 su
 });
 
 test("UASD (0 a 100): un decimal, 30 o menos no pesa y las letras siguen a dos", () => {
-  const uasd = { ...ucateci, retiradaCuentaEnDivisor: false, redondeo: "redondear" };
+  const uasd = { ...ucateci, retiradaCuentaEnDivisor: false, redondeo: "redondear", decimales: 1 };
   // (85×4 + 72×3 + 68×3) / 10 = 76; con 73 en vez de 72: 76,3
   assert.equal(calcularIndice([{ creditos: 4, resultado: "85" }, { creditos: 3, resultado: "73" }, { creditos: 3, resultado: "68" }, { creditos: 5, resultado: "20" }], uasd).indice, 76.3);
   // 235 / 3 = 78,333… → 78,3 y 236 / 3 = 78,666… → 78,7
@@ -99,5 +100,8 @@ test("UASD (0 a 100): un decimal, 30 o menos no pesa y las letras siguen a dos",
   assert.equal(textoIndice(78), "78.0");
   assert.equal(textoIndice(3.5), "3.50");
   assert.equal(minimoParaIndice(62, 3, 60), 60);
-  assert.equal(minimoParaIndice(2.5, 3, 2), 3);
+  assert.equal(minimoParaIndice(2.5, 3, 2), 2, "manda el de la universidad");
+  assert.equal(minimoParaIndice(2.5, 3, null), 3);
+  assert.equal(minimoParaIndice(62, 3, null), 70);
+  assert.equal(textoIndice(78.33), "78.33");
 });

@@ -243,7 +243,7 @@ const materiasPendientes: Herramienta = {
 
     const faltan = c.materias.filter((m) => m.estado === "pendiente" || m.estado === "cursando").map((m) => ({ codigo: m.codigo, nombre: m.nombre, creditos: m.creditos, periodo: m.periodo_sugerido }));
 
-    return { ok: true, texto: JSON.stringify({ universidad: c.universidad?.siglas, letras: Object.keys(c.reglas?.puntosPorLetra ?? {}), faltan }) };
+    return { ok: true, texto: JSON.stringify({ universidad: c.universidad?.siglas, letras: c.reglas?.sobreCien ? "nota de 0 a 100 (ponla en letra), o R si la retiró" : Object.keys(c.reglas?.puntosPorLetra ?? {}), faltan }) };
   },
 };
 
@@ -285,7 +285,7 @@ const registrarEstudiante: Herramienta = {
         .map((c) => {
           const o = c as Record<string, unknown>;
 
-          return `${texto(o.codigo, 20)};${texto(o.letra, 3)};${texto(o.nota, 8)}`;
+          return `${texto(o.codigo, 20)};${texto(o.letra, 5)};${texto(o.nota, 8)}`;
         })
         .join("\n"),
     );

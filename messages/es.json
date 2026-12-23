@@ -11422,17 +11422,24 @@
       "withdrawn": "Si el estudiante retira una materia (R)",
       "withdrawnYes": "Sus créditos sí cuentan al dividir el índice",
       "withdrawnNo": "Sus créditos no cuentan",
-      "rounding": "Decimales del índice",
-      "truncate": "Se cortan a 2 decimales (3,569 pasa a 3,56)",
-      "round": "Se redondean a 2 decimales (3,569 pasa a 3,57)",
+      "rounding": "Cómo se recorta el índice",
+      "truncate": "Se corta (3,569 pasa a 3,56)",
+      "round": "Se redondea (3,569 pasa a 3,57)",
       "alertsTitle": "Escala y alertas del índice",
-      "maxIndex": "Índice máximo (escala)",
-      "minPeriod": "Mínimo del período",
-      "minOverall": "Mínimo acumulado",
+      "maxIndex": "Índice máximo (4 o 100)",
+      "minPeriod": "Mínimo del período (vacío: el acumulado)",
+      "minOverall": "Mínimo acumulado (vacío: el general)",
       "confirmed": "Ya confirmé estas reglas con el reglamento de la universidad",
       "confirmedBadge": "Reglas verificadas",
       "pendingBadge": "Reglas por confirmar",
-      "summary": "Puntos: {points} · Aprueba desde {min} · Retirada: {withdrawn} · {rounding}"
+      "summary": "Puntos: {points} · Aprueba desde {min} · Retirada: {withdrawn} · Índice: {rounding}, {decimals} · Repetida: {repeated}",
+      "decimals": "Decimales del índice",
+      "decimalsValue": "{n, plural, one {# decimal} other {# decimales}}",
+      "repeated": "Si el estudiante repite una materia",
+      "repeatedLast": "Cuenta una vez, con el último resultado",
+      "repeatedAll": "Cuentan todas las veces que la cursó",
+      "passGrade": "Nota para aprobar (solo si califica de 0 a 100)",
+      "withdrawnGrade": "Hasta esta nota es retirada (solo si califica de 0 a 100)"
     },
     "logo": {
       "label": "Logo (PNG, JPG o WebP)",
@@ -11535,7 +11542,9 @@
       "letterP": "P · Aprobado (sin crédito)",
       "letterNP": "NP · Reprobado (sin crédito)",
       "letterI": "I · Incompleto",
-      "letterIT": "IT · Incompleto transferido"
+      "letterIT": "IT · Incompleto transferido",
+      "scoreOption": "Con nota de 0 a 100",
+      "scoreRequired": "0 a 100"
     },
     "alerts": {
       "title": "Alertas académicas",

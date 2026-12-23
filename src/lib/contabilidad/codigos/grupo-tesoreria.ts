@@ -80,8 +80,8 @@ export const CODIGOS_TESORERIA: readonly DefinicionCodigo[] = [
     proceso: "arqueo_sobrante",
     nombre: { es: "Sobrante de caja en el arqueo", en: "Cash overage at the count" },
     ayuda: {
-      es: "Al aprobar un arqueo con más efectivo del que dice el sistema, la diferencia se acredita a esta cuenta y se carga la caja. El catálogo no trae una cuenta de sobrante: asígnala aquí cuando la contadora la defina.",
-      en: "When a count is approved with more cash than the system shows, the difference is credited to this account and the cash box is debited. The chart has no overage account: assign one here once the accountant defines it.",
+      es: "Al aprobar un arqueo con más efectivo del que dice el sistema, la diferencia se acredita a esta cuenta (4.3.3 Sobrantes de Caja Chica) y se carga la caja.",
+      en: "When a count is approved with more cash than the system shows, the difference is credited to this account (4.3.3 Petty cash overages) and the cash box is debited.",
     },
     naturaleza: "credito",
   },

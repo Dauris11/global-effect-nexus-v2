@@ -27,6 +27,12 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] Expedientes (vista Lista) muestra claves sin traducir (`records.exportarEstados.*`, `records.filters.*`), aunque existen en `messages/`. Corregido el 22 dic 2026 (faltaba enviar `records` al navegador); también el botón «Imprimir» de `/academico/periodos/[periodo]`.
 - [x] `npm audit`: 0 avisos (22 dic 2026): `sharp` 0.35, `zod` 4.6 y `overrides` de `exceljs` (`unzipper`, `uuid`).
 
+**Cerrado el 23 dic 2026**
+
+- [x] Índice de cada universidad configurable (0231): a letras, retiradas, redondeo y mínimos se suman decimales, repetidas (última o todas) y notas de corte de 0 a 100. El mínimo es el de la universidad y, si no tiene, el general, en todas las pantallas. UNPHU cuenta todas las repetidas. La ficha rechazaba el índice máximo 100, así que la UASD no se podía editar: corregido. Prueba: `scripts/probar-indice-universidad-bd.ts`.
+- [x] La portada pública ya no la edita Contabilidad (0231).
+- [x] Donde se califica de 0 a 100 (UASD), el expediente, los listados y Elly guardan la nota; antes solo aceptaban letras. Probado contra la base, no en pantalla: las carreras de la UASD no tienen pénsum cargado.
+
 **Cerrado el 22 dic 2026**
 
 - [x] Nombre de la UCATECI (0214): el catálogo decía «Universidad Católica Tecnológica del Cibao»; ahora «Universidad Católica del Cibao», también en la semilla de portales y en las entregas de `docs/tesis`.
@@ -182,8 +188,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   solo publica listados de oferta y su visor de planes no carga: subirlos con «Leer el pensum con Elly AI»). Reglas del
   índice: PUCMM y UNPHU cargadas desde sus reglamentos oficiales como propuesta (migración `0204`, con artículos y
   fuente en el resumen); UTESA no publica cómo calcula el índice. Las tres siguen sin confirmar (UCATECI y UASD sí). 12 de 13 becados sin carrera asignada.
-  Recordatorio (memoria del proyecto): el usuario quería explicar él mismo el cálculo del índice por universidad y
-  del récord del liceo antes de tocar índices.
+  Decidido el 23 dic 2026: el índice es el de cada universidad y todo se configura en su ficha.
 - [x] **Subida directa con progreso real (20 dic 2026, decisión del usuario):** el navegador sube a Storage con una
   URL firmada de un solo uso (bucket privado temporal `subidas`, migración 0203; `prepararSubida` firma
   `<usuario>/<uuid>.<ext>`, tope por tipo y 60 por hora); la acción lee con `leerArchivos(datos, campo, usuario.id)`,
@@ -315,8 +320,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [ ] **Módulos contables fuera del menú:** decidir con Contabilidad qué pasa con los 11 que siguen
       vivos en el código (Impuestos incluido). Plan (e) y (f).
 - [ ] **Catálogo contable:** sin cuentas de depreciación, donaciones en especie ni pérdida cambiaria
-      (`0154`); `CAJ_ARQUEO_SOBRANTE` sin cuenta asignada (4.3.3 por confirmar) y número del banco
-      1.1.1.2.1 por confirmar.
+      (`0154`). Resueltos: sobrante de caja chica a la 4.3.3; el número del banco vale el de Configuración.
 - [ ] **Chofer y tareas:** si necesita ver tareas asignadas, ¿en `/inicio` o en la campana?
 - [ ] **Configuración de correo** de la invitación y saldo de OpenAI (ver `por-entregar.md`).
 

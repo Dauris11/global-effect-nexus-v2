@@ -11422,17 +11422,24 @@
       "withdrawn": "If the student withdraws from a subject (R)",
       "withdrawnYes": "Its credits do count when dividing the index",
       "withdrawnNo": "Its credits do not count",
-      "rounding": "Index decimals",
-      "truncate": "Cut to 2 decimals (3.569 becomes 3.56)",
-      "round": "Rounded to 2 decimals (3.569 becomes 3.57)",
+      "rounding": "How the index is shortened",
+      "truncate": "It is cut (3.569 becomes 3.56)",
+      "round": "It is rounded (3.569 becomes 3.57)",
       "alertsTitle": "Index scale and alerts",
-      "maxIndex": "Maximum index (scale)",
-      "minPeriod": "Term minimum",
-      "minOverall": "Overall minimum",
+      "maxIndex": "Maximum index (4 or 100)",
+      "minPeriod": "Term minimum (empty: the overall one)",
+      "minOverall": "Overall minimum (empty: the general one)",
       "confirmed": "I already confirmed these rules with the university regulations",
       "confirmedBadge": "Rules verified",
       "pendingBadge": "Rules to be confirmed",
-      "summary": "Points: {points} · Passes from {min} · Withdrawn: {withdrawn} · {rounding}"
+      "summary": "Points: {points} · Passes from {min} · Withdrawn: {withdrawn} · Index: {rounding}, {decimals} · Repeated: {repeated}",
+      "decimals": "Index decimals",
+      "decimalsValue": "{n, plural, one {# decimal} other {# decimals}}",
+      "repeated": "If the student repeats a subject",
+      "repeatedLast": "Counts once, with the latest result",
+      "repeatedAll": "Every attempt counts",
+      "passGrade": "Passing grade (only if graded from 0 to 100)",
+      "withdrawnGrade": "Up to this grade counts as withdrawn (only if graded from 0 to 100)"
     },
     "logo": {
       "label": "Logo (PNG, JPG or WebP)",
@@ -11535,7 +11542,9 @@
       "letterP": "P · Passed (no credit)",
       "letterNP": "NP · Failed (no credit)",
       "letterI": "I · Incomplete",
-      "letterIT": "IT · Incomplete transferred"
+      "letterIT": "IT · Incomplete transferred",
+      "scoreOption": "With a grade from 0 to 100",
+      "scoreRequired": "0 to 100"
     },
     "alerts": {
       "title": "Academic alerts",

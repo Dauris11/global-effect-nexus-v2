@@ -1,6 +1,6 @@
 import { consultar } from "@/lib/db";
 import { envolverDatos } from "@/lib/ia-seguridad";
-import { textoDePuntos } from "@/lib/indice-academico";
+import { columnasReglas, textoDePuntos, type FilaReglas } from "@/lib/indice-academico";
 import { horaLegible, type ValoresParametros } from "@/lib/parametros";
 import { parametros } from "@/server/parametros/consultas";
 
@@ -18,7 +18,7 @@ export function reglamento(p: ValoresParametros, universidades: readonly Reglame
   return `
 REGLAMENTO INSTITUCIONAL Y POLÍTICA DE BECAS (FUNDACIÓN GLOBAL EFFECT - LA VEGA, RD):
 1. REQUISITOS DE PERMANENCIA EN LA BECA:
-   - Becados Universitarios: Mantener un índice académico (GPA) igual o superior a ${p["becas.indice_minimo"]} sobre 4.00.
+   - Becados Universitarios: Mantener un índice académico (GPA) igual o superior al mínimo de su universidad (ver «Reglamento de cada universidad» abajo); si esa universidad no tiene uno propio, el general de ${p["becas.indice_minimo"]} sobre 4.00.
    - Carga Académica Universitaria: Cursar al menos 2 clases obligatorias por cuatrimestre. El tope máximo de créditos por período lo fija el reglamento de la universidad del estudiante (ver «Reglamento de cada universidad» abajo); si no lo tiene, el general de ${p["becas.creditos_maximos_cuatrimestre"]} cr.
    - Global Effect 360: Calificación mínima aprobatoria de ${p["becas.nota_minima_360"]} puntos en cada materia.
    - Asistencia a Clases y Talleres: Mínimo ${p["becas.asistencia_minima"]}% de asistencia obligatoria. Las faltas injustificadas ponen en riesgo la beca.
@@ -28,7 +28,7 @@ REGLAMENTO INSTITUCIONAL Y POLÍTICA DE BECAS (FUNDACIÓN GLOBAL EFFECT - LA VEG
    - Candidatos reclutados por Habitudes: promedio mínimo de ${p["becas.promedio_liceo_minimo"]} sobre 100 en el récord de notas del liceo (las cuatro materias principales). Ese promedio no se convierte a la escala universitaria: con él y otros factores la Fundación decide qué carrera puede tomar el estudiante.
 
 2. ASIGNATURAS REPROBADAS Y SANCIONES:
-   - Si un estudiante reprueba una materia o su índice cae por debajo de ${p["becas.indice_minimo"]}, Administración recibe el aviso y le da seguimiento. El sistema no sanciona ni quita la beca por su cuenta.
+   - Si un estudiante reprueba una materia o su índice cae por debajo de ese mínimo, Administración recibe el aviso y le da seguimiento. El sistema no sanciona ni quita la beca por su cuenta.
    - Las sanciones y sus consecuencias las decide la Fundación, caso por caso. No hay escala automática ni existe un comité de becas: no los menciones.
 
 3. TRÁMITES Y SOLICITUDES:
@@ -47,14 +47,10 @@ ${universidades.map((u) => bloqueDeUniversidad(u, p)).join("\n")}` : ""}
 `;
 }
 
-export type ReglamentoDeUniversidad = {
+export type ReglamentoDeUniversidad = FilaReglas & {
   siglas: string;
   nombre: string;
   regimen: string;
-  puntos_por_letra: Record<string, number>;
-  letra_minima_aprobar: string;
-  retirada_cuenta_en_divisor: boolean;
-  redondeo_indice: string;
   reglas_confirmadas: boolean;
   indice_maximo: number | null;
   indice_minimo_periodo: number | null;
@@ -73,7 +69,7 @@ export type ReglamentoDeUniversidad = {
 function bloqueDeUniversidad(u: ReglamentoDeUniversidad, p: ValoresParametros): string {
   const lineas = [
     `   - ${u.siglas} (${u.nombre}), régimen por ${u.regimen}${u.reglamento_actualizado ? `, reglamento vigente desde ${u.reglamento_actualizado}` : ""}${u.reglas_confirmadas ? "" : " (reglas aún POR CONFIRMAR con el reglamento oficial)"}:`,
-    `     Letras: ${textoDePuntos(u.puntos_por_letra)}; aprueba desde ${u.letra_minima_aprobar}; la materia retirada ${u.retirada_cuenta_en_divisor ? "sí" : "no"} cuenta en el índice; el índice se ${u.redondeo_indice === "redondear" ? "redondea" : "trunca"} a 2 decimales${u.indice_maximo ? ` (escala sobre ${u.indice_maximo})` : ""}.`,
+    `     Letras: ${textoDePuntos(u.puntos_por_letra)}; aprueba desde ${u.letra_minima_aprobar}; la materia retirada ${u.retirada_cuenta_en_divisor ? "sí" : "no"} cuenta en el índice; el índice se ${u.redondeo_indice === "redondear" ? "redondea" : "trunca"} a ${u.decimales_indice} decimal(es)${u.indice_maximo ? ` (escala sobre ${u.indice_maximo})` : ""}; una materia repetida ${u.repetidas_indice === "todas" ? "cuenta todas las veces que se cursó" : "cuenta una vez, con su último resultado"}.${(u.indice_maximo ?? 0) > 10 ? ` Se califica de 0 a 100: aprueba con ${u.nota_aprobatoria} y ${u.nota_retirada_maxima} o menos es retirada.` : ""}`,
     `     Índice mínimo: acumulado ${u.indice_minimo_acumulado ?? p["becas.indice_minimo"]}, del período ${u.indice_minimo_periodo ?? u.indice_minimo_acumulado ?? p["becas.indice_minimo"]}. Tope de créditos por período: ${u.creditos_maximos_periodo ?? p["becas.creditos_maximos_cuatrimestre"]}.`,
   ];
 
@@ -86,8 +82,7 @@ function bloqueDeUniversidad(u: ReglamentoDeUniversidad, p: ValoresParametros): 
 /** El reglamento de cada universidad activa, tal como está en su ficha. */
 async function reglamentosDeUniversidades(): Promise<ReglamentoDeUniversidad[]> {
   return consultar<ReglamentoDeUniversidad>(
-    `SELECT siglas, nombre, regimen, puntos_por_letra, letra_minima_aprobar, retirada_cuenta_en_divisor,
-            redondeo_indice, reglas_confirmadas, indice_maximo::float8 AS indice_maximo,
+    `SELECT siglas, nombre, regimen, ${columnasReglas("universidad")}, reglas_confirmadas, indice_maximo::float8 AS indice_maximo,
             indice_minimo_periodo::float8 AS indice_minimo_periodo,
             indice_minimo_acumulado::float8 AS indice_minimo_acumulado,
             creditos_maximos_periodo::int AS creditos_maximos_periodo, requisitos_graduacion,

@@ -98,7 +98,9 @@ nunca supongas): {"regimen": "cuatrimestre"|"trimestre"|"semestre"|null,
 "puntos_por_letra": {"A": 4, ...} con TODAS las letras que cuentan en el índice y su valor,
 "letra_minima_aprobar": "letra mínima aprobatoria",
 "retirada_cuenta_en_divisor": true si las asignaturas retiradas cuentan en el divisor del índice, false si no,
-"redondeo": "truncar" o "redondear" según cómo se recorta el índice,
+"redondeo": "truncar" o "redondear" según cómo se recorta el índice, "decimales_indice": 1 o 2,
+"repetidas_indice": "ultima" si al repetir una materia solo cuenta el último resultado, "todas" si cuentan todos los intentos,
+"nota_aprobatoria" y "nota_retirada_maxima": enteros, SOLO si se califica con notas de 0 a 100 y no con letras,
 "indice_maximo": número (4 o 100…), "indice_minimo_periodo": número, "indice_minimo_acumulado": número,
 "creditos_maximos_periodo": número, "reglamento_actualizado": "AAAA-MM-DD" de aprobación o vigencia,
 "requisitos_graduacion": "texto breve", "resumen": "texto breve en español con la fórmula del índice, qué
@@ -110,6 +112,10 @@ export type ReglasPropuestas = {
   letraMinima: string | null;
   retirada: boolean | null;
   redondeo: "truncar" | "redondear" | null;
+  decimales: number | null;
+  repetidas: "ultima" | "todas" | null;
+  notaAprobatoria: number | null;
+  notaRetirada: number | null;
   indiceMaximo: number | null;
   minimoPeriodo: number | null;
   minimoAcumulado: number | null;
@@ -147,6 +153,10 @@ export async function proponerReglasConElly(datos: FormData): Promise<ResultadoR
       letraMinima: recortar(r.letra_minima_aprobar, 3) || null,
       retirada: typeof r.retirada_cuenta_en_divisor === "boolean" ? r.retirada_cuenta_en_divisor : null,
       redondeo: r.redondeo === "truncar" || r.redondeo === "redondear" ? r.redondeo : null,
+      decimales: r.decimales_indice === 1 || r.decimales_indice === 2 ? r.decimales_indice : null,
+      repetidas: r.repetidas_indice === "ultima" || r.repetidas_indice === "todas" ? r.repetidas_indice : null,
+      notaAprobatoria: numero(r.nota_aprobatoria, 11, 100),
+      notaRetirada: numero(r.nota_retirada_maxima, 10, 99),
       indiceMaximo: numero(r.indice_maximo, 1, 100),
       minimoPeriodo: numero(r.indice_minimo_periodo, 0, 100),
       minimoAcumulado: numero(r.indice_minimo_acumulado, 0, 100),

@@ -82,7 +82,7 @@ function numeroOpcional(d: FormData, campo: string, max: number): number | null 
 
   const n = Number(t);
 
-  return Number.isFinite(n) && n >= 0 && n < 100 ? Math.round(n * 100) / 100 : "invalido";
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? Math.round(n * 100) / 100 : "invalido";
 }
 
 export async function guardarUniversidad(_p: EstadoCatalogo, d: FormData): Promise<EstadoCatalogo> {
@@ -100,6 +100,11 @@ export async function guardarUniversidad(_p: EstadoCatalogo, d: FormData): Promi
   const letraMinima = texto(d, "letra_minima", 3).toUpperCase();
   const retirada = d.get("retirada") !== "no";
   const redondeo = texto(d, "redondeo", 12) === "redondear" ? "redondear" : "truncar";
+  const decimales = d.get("decimales") === "1" ? 1 : 2;
+  const repetidas = d.get("repetidas") === "todas" ? "todas" : "ultima";
+  // Cortes de la escala de 0 a 100. El 10 de abajo es el que separa las dos escalas (`esEscalaNumerica`).
+  const notaAprobatoria = Number(texto(d, "nota_aprobatoria", 3) || 70);
+  const notaRetirada = Number(texto(d, "nota_retirada", 3) || 30);
   const confirmadas = d.get("confirmadas") === "si";
   // Escala y umbrales de alerta: vacío = sin definir (se usa el umbral global).
   // Hasta 100: la UASD mide el índice de 0 a 100 (Res. 2003-084), no de 0 a 4.
@@ -114,6 +119,7 @@ export async function guardarUniversidad(_p: EstadoCatalogo, d: FormData): Promi
   const vigenteDesde = texto(d, "reglamento_actualizado", 10) || null;
 
   if (
+    !Number.isInteger(notaAprobatoria) || !Number.isInteger(notaRetirada) || notaRetirada < 10 || notaAprobatoria <= notaRetirada || notaAprobatoria > 100 ||
     (creditosMaximos !== null && !(Number.isInteger(creditosMaximos) && creditosMaximos >= 1 && creditosMaximos <= 60)) ||
     (vigenteDesde !== null && !/^\d{4}-\d{2}-\d{2}$/.test(vigenteDesde))
   ) {
@@ -151,17 +157,19 @@ export async function guardarUniversidad(_p: EstadoCatalogo, d: FormData): Promi
                   retirada_cuenta_en_divisor = $8, redondeo_indice = $9, reglas_confirmadas = $10,
                   indice_maximo = $11, indice_minimo_periodo = $12, indice_minimo_acumulado = $13,
                   creditos_maximos_periodo = $14, requisitos_graduacion = $15, reglamento_resumen = $16,
-                  reglamento_actualizado = $17::date
+                  reglamento_actualizado = $17::date, decimales_indice = $18, repetidas_indice = $19,
+                  nota_aprobatoria = $20, nota_retirada_maxima = $21
             WHERE id = $1 RETURNING id`,
-          [id, siglas, nombre, regimen, activa, JSON.stringify(puntos), letraMinima, retirada, redondeo, confirmadas, indiceMaximo, minimoPeriodo, minimoAcumulado, creditosMaximos, requisitos, resumen, vigenteDesde],
+          [id, siglas, nombre, regimen, activa, JSON.stringify(puntos), letraMinima, retirada, redondeo, confirmadas, indiceMaximo, minimoPeriodo, minimoAcumulado, creditosMaximos, requisitos, resumen, vigenteDesde, decimales, repetidas, notaAprobatoria, notaRetirada],
         )
       : await consultarUna<{ id: string }>(
           `INSERT INTO universidad (siglas, nombre, regimen, activa, puntos_por_letra, letra_minima_aprobar,
                                    retirada_cuenta_en_divisor, redondeo_indice, reglas_confirmadas,
                                    indice_maximo, indice_minimo_periodo, indice_minimo_acumulado,
-                                   creditos_maximos_periodo, requisitos_graduacion, reglamento_resumen, reglamento_actualizado)
-           VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16::date) RETURNING id`,
-          [siglas, nombre, regimen, activa, JSON.stringify(puntos), letraMinima, retirada, redondeo, confirmadas, indiceMaximo, minimoPeriodo, minimoAcumulado, creditosMaximos, requisitos, resumen, vigenteDesde],
+                                   creditos_maximos_periodo, requisitos_graduacion, reglamento_resumen, reglamento_actualizado,
+                                   decimales_indice, repetidas_indice, nota_aprobatoria, nota_retirada_maxima)
+           VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16::date, $17, $18, $19, $20) RETURNING id`,
+          [siglas, nombre, regimen, activa, JSON.stringify(puntos), letraMinima, retirada, redondeo, confirmadas, indiceMaximo, minimoPeriodo, minimoAcumulado, creditosMaximos, requisitos, resumen, vigenteDesde, decimales, repetidas, notaAprobatoria, notaRetirada],
         );
 
     if (!fila) return { estado: "no_encontrado" };
@@ -184,7 +192,7 @@ export async function guardarUniversidad(_p: EstadoCatalogo, d: FormData): Promi
       accion: id ? "universidad.editada" : "universidad.creada",
       entidad: "universidad",
       entidadId: fila.id,
-      datos: { siglas, regimen, activa, puntos, letraMinima, retirada, redondeo, confirmadas, creditosMaximos, vigenteDesde, logo: logo ? "subido" : quitarLogo ? "quitado" : "igual" },
+      datos: { siglas, regimen, activa, puntos, letraMinima, retirada, redondeo, decimales, repetidas, notaAprobatoria, notaRetirada, indiceMaximo, minimoPeriodo, minimoAcumulado, confirmadas, creditosMaximos, vigenteDesde, logo: logo ? "subido" : quitarLogo ? "quitado" : "igual" },
     });
   } catch (error) {
     if (esDuplicado(error)) return { estado: "duplicado" };

@@ -30,11 +30,14 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 - [x] **Clave de ElevenLabs para la voz de Elly** (12 dic 2026): puesta en Vercel y en `.env.local`, con la voz «Fernanda» y Flash v2.5.
 - [x] **Número del Banco Santa Cruz** (23 dic 2026): vale el que esté en Configuración; se confirma ahí.
-- [ ] **Sobrante de arqueo de caja chica:** `CAJ_ARQUEO_SOBRANTE` sigue sin cuenta; el catálogo ya trae 4.3.3 «Sobrantes de Caja Chica». Confirmar para asignarla.
+- [x] **Sobrante de arqueo de caja chica** (23 dic 2026): va a la 4.3.3 «Sobrantes de Caja Chica».
+- [x] **Quién edita la portada** (23 dic 2026): owner, developer y Administración; Contabilidad no.
+- [x] **Cómo se calcula el índice** (23 dic 2026): con las reglas de cada universidad, todas editables en su ficha.
 
 - [x] **Filtros por los que pasa un postulado** antes de la Academia de Liderazgo: resuelto (12 dic 2026). Los requisitos se miden en persona; en el sistema solo se mueve de estado en el tablero de Estudiantes › Reclutamiento.
 - [x] **Promedio de secundaria** (23 dic 2026): se corta a dos decimales, igual que el papel (85,666 → 85,66). El récord de ejemplo da 89,29 general y 88,92 por año.
-- [ ] **Confirmar las reglas del índice de UCATECI** con su reglamento (hoy están como «por confirmar»).
+- [ ] **Confirmar las reglas del índice de UNPHU y UTESA** en su ficha. UNPHU: si el índice va a uno o dos decimales («el valor de la décima no se altera»). UTESA: no publica cómo lo calcula.
+- [ ] **Índice mínimo propio de UCATECI y UTESA:** sin él se usa el general de Parámetros. UNPHU tiene cargado 2.00, por debajo del general.
 - [ ] **Mariela Vargas y Yaritza Polanco** figuran con «PUCMM» (no es parte del programa): ¿a qué universidad pasan?
 - [ ] **Invitación por correo — hay que configurarlo para que funcione:**
   - [ ] En Supabase → Authentication → URL Configuration, agregar a «Redirect URLs» la dirección `https://TU-DOMINIO/establecer-clave` (y `http://localhost:3000/establecer-clave` para probar).

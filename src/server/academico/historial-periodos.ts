@@ -1,7 +1,7 @@
 import { consultar } from "@/lib/db";
 import { leerEtiquetaPeriodo } from "@/lib/gradua";
 import { compararPeriodos, type MateriaDelHistorial } from "@/lib/historial-academico";
-import { calcularIndice } from "@/lib/indice-academico";
+import { calcularIndice, columnasReglas, reglasDeFila, type FilaReglas } from "@/lib/indice-academico";
 import { NOTA_APROBADA } from "@/lib/notas";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { fotoDeEstudiante } from "@/server/personas/foto";
@@ -70,16 +70,12 @@ export type EstudianteDelPeriodo = {
   materias: MateriaDelHistorial[];
 };
 
-type FilaNota = {
+type FilaNota = { [K in keyof FilaReglas]: FilaReglas[K] | null } & {
   id: string;
   estudiante_id: string;
   nombre_estudiante: string;
   foto: string | null;
   universidad: string | null;
-  puntos_por_letra: Record<string, number> | null;
-  letra_minima: string | null;
-  retirada_divisor: boolean | null;
-  redondeo: "truncar" | "redondear" | null;
   origen: "universidad" | "g360";
   fuente: "nativo" | "historial" | "g360";
   codigo: string | null;
@@ -120,8 +116,7 @@ export async function calificacionesDelPeriodo(clave: string): Promise<Estudiant
      )
      SELECT n.*, e.nombre AS nombre_estudiante, ${fotoDeEstudiante("e")} AS foto,
             coalesce(u.siglas, e.universidad) AS universidad,
-            u.puntos_por_letra, u.letra_minima_aprobar AS letra_minima,
-            u.retirada_cuenta_en_divisor AS retirada_divisor, u.redondeo_indice AS redondeo
+            ${columnasReglas("u")}
        FROM notas n
        JOIN estudiante e ON e.id = n.estudiante_id
        LEFT JOIN universidad u ON u.id = e.universidad_id
@@ -143,7 +138,7 @@ export async function calificacionesDelPeriodo(clave: string): Promise<Estudiant
 
     if (f.fuente === "nativo" && f.letra) {
       estado = f.puntos_por_letra
-        ? estadoDeLetra(f.letra, { puntosPorLetra: f.puntos_por_letra, letraMinima: f.letra_minima ?? "C", retiradaCuentaEnDivisor: Boolean(f.retirada_divisor), redondeo: f.redondeo ?? "redondear" })
+        ? estadoDeLetra(f.letra, reglasDeFila(f as FilaReglas))
         : "pendiente";
       e.cursadas.push({ creditos: f.creditos ?? 0, resultado: f.letra });
     } else if (f.fuente === "historial") {
@@ -157,11 +152,7 @@ export async function calificacionesDelPeriodo(clave: string): Promise<Estudiant
     ...e,
     indice:
       cursadas.length > 0 && fila.puntos_por_letra
-        ? calcularIndice(cursadas, {
-            puntosPorLetra: fila.puntos_por_letra,
-            retiradaCuentaEnDivisor: Boolean(fila.retirada_divisor),
-            redondeo: fila.redondeo ?? "redondear",
-          }).indice
+        ? calcularIndice(cursadas, reglasDeFila(fila as FilaReglas)).indice
         : null,
   }));
 }

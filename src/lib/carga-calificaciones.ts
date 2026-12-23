@@ -55,7 +55,8 @@ export function filasDeRespuesta(datos: unknown): FilaLeida[] {
       nombre: texto(o.nombre),
       codigo: texto(o.codigo, 20),
       materia: texto(o.materia),
-      letra: texto(o.letra, 3),
+      // Cinco: en una universidad de 0 a 100 la «letra» puede venir como «72.5».
+      letra: texto(o.letra, 5),
       nota,
       confianza: Number.isFinite(conf) ? Math.min(100, Math.max(0, Math.round(conf))) : null,
     };
@@ -164,9 +165,19 @@ export function resolverMateria(fila: Pick<FilaLeida, "codigo" | "materia">, pen
   return null;
 }
 
-/** La letra normalizada si la universidad la usa (más retirada «R» y seminario «P»); si no, null. */
-export function resolverLetra(letra: string | null | undefined, letrasDeLaUniversidad: readonly string[]): string | null {
-  const l = (letra ?? "").toUpperCase().replace(/\s+/g, "");
+/**
+ * La letra normalizada si la universidad la usa (más retirada «R» y seminario «P»); si no, null. Donde se
+ * califica de 0 a 100 (UASD) el resultado ES la nota: con una letra, el índice saldría sobre 4.
+ */
+export function resolverLetra(letra: string | null | undefined, letrasDeLaUniversidad: readonly string[], sobreCien?: { nota: number | null }): string | null {
+  const l = (letra ?? "").toUpperCase().replace(/\s+/g, "").replace(",", ".");
+
+  if (sobreCien && l !== RETIRADA) {
+    const nota = /^\d{1,3}(\.\d{1,2})?$/.test(l) ? Number(l) : sobreCien.nota;
+
+    if (nota !== null) return nota >= 0 && nota <= 100 ? String(Math.round(nota * 100) / 100) : null;
+    return ["P", "NP", "I", "IT"].includes(l) ? l : null;
+  }
 
   return l && [...letrasDeLaUniversidad, RETIRADA, "P"].includes(l) ? l : null;
 }

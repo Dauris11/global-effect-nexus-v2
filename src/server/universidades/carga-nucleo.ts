@@ -1,7 +1,7 @@
 import { registrar } from "@/lib/auditoria";
 import { claveCodigo, CONFIANZA_MINIMA, emparejarEstudiante, filasDeRespuesta, resolverLetra, resolverMateria, type FilaLeida, type MateriaPensum, type ProblemaFila } from "@/lib/carga-calificaciones";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
-import { calcularIndice, type ReglasIndice } from "@/lib/indice-academico";
+import { calcularIndice, calificaSobreCien, columnasReglas, reglasDeFila, type FilaReglas } from "@/lib/indice-academico";
 import { leerDocumento, MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
 import { umbralDeIndice } from "@/server/academico/indice";
 import { avisarRiesgoAcademico } from "@/server/academico/avisos";
@@ -19,14 +19,11 @@ import { avisarRiesgoAcademico } from "@/server/academico/avisos";
  *     la carga sí se aplica.
  */
 
-type UniversidadCarga = {
+type UniversidadCarga = FilaReglas & {
   id: string;
   siglas: string;
   nombre: string;
   regimen: string;
-  puntos_por_letra: Record<string, number>;
-  retirada_cuenta_en_divisor: boolean;
-  redondeo_indice: "truncar" | "redondear";
   indice_minimo_periodo: number | null;
   indice_minimo_acumulado: number | null;
   indice_maximo: number | null;
@@ -34,7 +31,7 @@ type UniversidadCarga = {
 
 export const universidadDeCarga = (id: string) =>
   consultarUna<UniversidadCarga>(
-    `SELECT id, siglas, nombre, regimen, puntos_por_letra, retirada_cuenta_en_divisor, redondeo_indice,
+    `SELECT id, siglas, nombre, regimen, ${columnasReglas("universidad")},
             indice_minimo_periodo::float8 AS indice_minimo_periodo, indice_minimo_acumulado::float8 AS indice_minimo_acumulado,
             indice_maximo::float8 AS indice_maximo
        FROM universidad WHERE id = $1 AND activa`,
@@ -87,6 +84,7 @@ type Candidato = { id: string; nombre: string; matricula: string | null; pensum_
 
 type Contexto = {
   letras: string[];
+  sobreCien: boolean;
   candidatos: Candidato[];
   pensums: Map<string, MateriaPensum[]>;
 };
@@ -107,7 +105,7 @@ async function contextoDe(u: UniversidadCarga): Promise<Contexto> {
 
   for (const m of materias) pensums.set(m.pensum_id, [...(pensums.get(m.pensum_id) ?? []), { codigo: m.codigo, nombre: m.nombre, creditos: m.creditos }]);
 
-  return { letras: Object.keys(u.puntos_por_letra), candidatos, pensums };
+  return { letras: Object.keys(u.puntos_por_letra), sobreCien: calificaSobreCien(u.indice_maximo), candidatos, pensums };
 }
 
 type FilaEvaluada = { estudianteId: string | null; por: "matricula" | "nombre" | "manual" | null; codigo: string | null; letra: string | null; problemas: ProblemaFila[] };
@@ -120,7 +118,7 @@ function evaluar(
   motivo?: "sin_candidato" | "ambiguo" | "matricula_otra_persona",
 ): FilaEvaluada {
   const problemas: ProblemaFila[] = [];
-  const letra = resolverLetra(fila.letra, ctx.letras);
+  const letra = resolverLetra(fila.letra, ctx.letras, ctx.sobreCien ? { nota: fila.nota } : undefined);
 
   if (!est) {
     problemas.push(motivo === "ambiguo" ? "ambiguo" : motivo === "matricula_otra_persona" ? "matricula_otra_persona" : "sin_estudiante");
@@ -323,7 +321,7 @@ export async function alertasDeCarga(universidadId: string, anio: number, ronda:
   if (!u) return [];
 
   const global = await umbralDeIndice();
-  const reglas: ReglasIndice = { puntosPorLetra: u.puntos_por_letra, retiradaCuentaEnDivisor: u.retirada_cuenta_en_divisor, redondeo: u.redondeo_indice };
+  const reglas = reglasDeFila(u);
   const umbralAcumulado = u.indice_minimo_acumulado ?? global;
   const umbralPeriodo = u.indice_minimo_periodo ?? umbralAcumulado;
   const filas = await consultar<{ id: string; nombre: string; creditos: number; letra: string; acumulado: number | null }>(

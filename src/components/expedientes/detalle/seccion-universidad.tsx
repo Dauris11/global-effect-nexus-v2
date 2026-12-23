@@ -390,6 +390,7 @@ export function SeccionUniversidad({
                   retiros: m.retiros,
                 }))}
                 letras={letrasOrdenadas}
+                sobreCien={catalogo.reglas?.sobreCien}
                 letraMinima={catalogo.reglas?.letraMinima ?? "C"}
                 tienePensum={Boolean(catalogo.pensum && catalogo.reglas)}
                 codigoInicial={codigoCalif}

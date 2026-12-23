@@ -1,6 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
 import { etiquetaPeriodo } from "@/lib/gradua";
-import { calcularIndice, NOTA_APROBATORIA_NUMERICA, NOTA_RETIRADA_MAXIMA, notaNumerica, RETIRADA, type ReglasIndice, type ResultadoIndice } from "@/lib/indice-academico";
+import { calcularIndice, calificaSobreCien, columnasReglas, notaNumerica, reglasDeFila, RETIRADA, type FilaReglas, type ReglasIndice, type ResultadoIndice } from "@/lib/indice-academico";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 
 /**
@@ -74,11 +74,7 @@ export async function carrerasDeUniversidad(universidadId: string): Promise<Carr
   );
 }
 
-export type ReglasUniversidad = {
-  puntos_por_letra: Record<string, number>;
-  letra_minima_aprobar: string;
-  retirada_cuenta_en_divisor: boolean;
-  redondeo_indice: "truncar" | "redondear";
+export type ReglasUniversidad = FilaReglas & {
   reglas_confirmadas: boolean;
   /** Escala del índice (UCATECI 4,00) y umbrales de alerta; null = sin definir. */
   indice_maximo: number | null;
@@ -94,8 +90,7 @@ export type ReglasUniversidad = {
 
 export async function universidadPorId(id: string) {
   const fila = await consultarUna<{ id: string; siglas: string; nombre: string; regimen: Regimen; activa: boolean; logo_ruta: string | null } & ReglasUniversidad>(
-    `SELECT id, siglas, nombre, regimen, activa, logo_ruta, puntos_por_letra, letra_minima_aprobar,
-            retirada_cuenta_en_divisor, redondeo_indice, reglas_confirmadas,
+    `SELECT id, siglas, nombre, regimen, activa, logo_ruta, ${columnasReglas("universidad")}, reglas_confirmadas,
             indice_maximo::float8 AS indice_maximo, indice_minimo_periodo::float8 AS indice_minimo_periodo,
             indice_minimo_acumulado::float8 AS indice_minimo_acumulado,
             creditos_maximos_periodo::int AS creditos_maximos_periodo, requisitos_graduacion, reglamento_resumen,
@@ -198,7 +193,7 @@ export type CatalogoDelEstudiante = {
   creditosAprobados: number;
   /** Índice según las reglas de la universidad; `null` sin resultados o sin reglas. */
   indice: ResultadoIndice | null;
-  reglas: (ReglasIndice & { letraMinima: string; confirmadas: boolean }) | null;
+  reglas: (ReglasIndice & { letraMinima: string; confirmadas: boolean; sobreCien: boolean }) | null;
   /** Lo que declara el último gradua leído, para compararlo con `indice`. */
   gradua: { indiceReportado: number | null; creditosReportados: number | null; subidoEl: string | null; fueraDelPensum: string[] } | null;
 };
@@ -218,10 +213,9 @@ export function estadoDeLetra(letra: string, reglas: ReglasIndice & { letraMinim
   if (l === "NP") return "reprobada";
   if (l === "I" || l === "IT") return "cursando";
 
-  // Escala numérica (UASD): 30 o menos es retirada; se aprueba con 70 (Arts. 12, 18 y 65).
   const nota = notaNumerica(l);
 
-  if (nota !== null) return nota <= NOTA_RETIRADA_MAXIMA ? "retirada" : nota >= NOTA_APROBATORIA_NUMERICA ? "aprobada" : "reprobada";
+  if (nota !== null) return nota <= reglas.notaRetiradaMaxima ? "retirada" : nota >= reglas.notaAprobatoria ? "aprobada" : "reprobada";
 
   const valor = reglas.puntosPorLetra[l];
   const minimo = reglas.puntosPorLetra[reglas.letraMinima.toUpperCase()];
@@ -248,26 +242,23 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
   // Una cuenta sin ficha enlazada no tiene catálogo.
   if (!estudianteId) return vacio;
 
-  const base = await consultarUna<{
+  // Sin universidad las reglas llegan todas en nulo (LEFT JOIN).
+  const base = await consultarUna<{ [K in keyof FilaReglas]: FilaReglas[K] | null } & {
     matricula: string | null;
     uni_id: string | null;
     logo_ruta: string | null;
     siglas: string | null;
     uni_nombre: string | null;
     regimen: Regimen | null;
-    puntos_por_letra: Record<string, number> | null;
-    letra_minima_aprobar: string | null;
-    retirada_cuenta_en_divisor: boolean | null;
-    redondeo_indice: "truncar" | "redondear" | null;
     reglas_confirmadas: boolean | null;
+    indice_maximo: number | null;
     carrera_id: string | null;
     carrera_nombre: string | null;
     pensum_id: string | null;
     version: string | null;
   }>(
     `SELECT e.matricula, u.id AS uni_id, u.logo_ruta, u.siglas, u.nombre AS uni_nombre, u.regimen,
-            u.puntos_por_letra, u.letra_minima_aprobar, u.retirada_cuenta_en_divisor,
-            u.redondeo_indice, u.reglas_confirmadas,
+            ${columnasReglas("u")}, u.reglas_confirmadas, u.indice_maximo::float8 AS indice_maximo,
             c.id AS carrera_id, c.nombre AS carrera_nombre,
             p.id AS pensum_id, p.version
        FROM estudiante e
@@ -279,13 +270,7 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
   );
 
   const reglas = base?.puntos_por_letra
-    ? {
-        puntosPorLetra: base.puntos_por_letra,
-        retiradaCuentaEnDivisor: base.retirada_cuenta_en_divisor ?? true,
-        redondeo: base.redondeo_indice ?? "truncar",
-        letraMinima: base.letra_minima_aprobar ?? "D",
-        confirmadas: base.reglas_confirmadas ?? false,
-      }
+    ? { ...reglasDeFila(base as FilaReglas), confirmadas: base.reglas_confirmadas ?? false, sobreCien: calificaSobreCien(base.indice_maximo) }
     : null;
 
   const resultado: CatalogoDelEstudiante = {
@@ -305,7 +290,7 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
     materiasDePensum(base.pensum_id),
     // Todos los intentos ordenados del más reciente al más antiguo: el primero
     // da el estado actual y el primero con puntuación válida alimenta el índice
-    // (sustituyendo reprobadas anteriores al volver a cursar, UCATECI Art. 37).
+    // (sustituyendo reprobadas anteriores, UCATECI Art. 37), salvo donde cuentan todos.
     consultar<{ codigo: string; detalle: string | null; nombre: string; creditos: number; puntos: number | null; anio: number; ronda: number; letra: string; fuente: string }>(
       `SELECT codigo, detalle, nombre, creditos, puntos, anio, ronda, letra, fuente
          FROM resultado_materia WHERE estudiante_id = $1
@@ -332,7 +317,8 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
 
   type FilaAvance = (typeof todosAvances)[number];
   const avancePorCodigo = new Map<string, FilaAvance>();
-  const indicePorCodigo = new Map<string, FilaAvance>();
+  const paraIndice: FilaAvance[] = [];
+  const yaEnIndice = new Set<string>();
   const retirosPorCodigo = new Map<string, number>();
 
   for (const a of todosAvances) {
@@ -342,9 +328,12 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
     if (!avancePorCodigo.has(cod)) avancePorCodigo.set(cod, a);
     if (l === RETIRADA) retirosPorCodigo.set(cod, (retirosPorCodigo.get(cod) ?? 0) + 1);
 
-    const cuentaEnIndice = reglas.puntosPorLetra[l] !== undefined || (notaNumerica(l) ?? 0) > NOTA_RETIRADA_MAXIMA || (reglas.retiradaCuentaEnDivisor && l === RETIRADA);
+    const cuentaEnIndice = reglas.puntosPorLetra[l] !== undefined || (notaNumerica(l) ?? 0) > reglas.notaRetiradaMaxima || (reglas.retiradaCuentaEnDivisor && l === RETIRADA);
 
-    if (cuentaEnIndice && !indicePorCodigo.has(cod)) indicePorCodigo.set(cod, a);
+    if (cuentaEnIndice && (reglas.repetidas === "todas" || !yaEnIndice.has(cod))) {
+      yaEnIndice.add(cod);
+      paraIndice.push(a);
+    }
   }
 
   const avance = [...avancePorCodigo.values()];
@@ -401,7 +390,7 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
   // de las materias que el gradua no cubre.
   const codigosDelPensum = new Set(materias.map((m) => m.codigo.toUpperCase()));
   const items = [
-    ...[...indicePorCodigo.values()].map((a) => ({ creditos: a.creditos, resultado: a.letra })),
+    ...paraIndice.map((a) => ({ creditos: a.creditos, resultado: a.letra })),
     // Del historial anterior solo lo que los resultados nativos no cubren.
     ...conAvance.filter((m) => m.fuente === "sistema" && m.letra && !avancePorCodigo.has(m.codigo.toUpperCase())).map((m) => ({ creditos: m.creditos, resultado: m.letra as string })),
   ];
@@ -493,8 +482,8 @@ export async function recordNativoDelEstudiante(estudianteId: string | null): Pr
          FROM resultado_materia WHERE estudiante_id = $1 ORDER BY anio DESC, ronda DESC, codigo`,
       [estudianteId],
     ),
-    consultarUna<{ puntos_por_letra: Record<string, number>; letra_minima_aprobar: string; retirada_cuenta_en_divisor: boolean; redondeo_indice: "truncar" | "redondear" }>(
-      `SELECT u.puntos_por_letra, u.letra_minima_aprobar, u.retirada_cuenta_en_divisor, u.redondeo_indice
+    consultarUna<FilaReglas>(
+      `SELECT ${columnasReglas("u")}
          FROM estudiante e JOIN universidad u ON u.id = e.universidad_id WHERE e.id = $1`,
       [estudianteId],
     ),
@@ -502,12 +491,7 @@ export async function recordNativoDelEstudiante(estudianteId: string | null): Pr
 
   if (filas.length === 0 || !uni) return null;
 
-  const reglas = {
-    puntosPorLetra: uni.puntos_por_letra,
-    retiradaCuentaEnDivisor: uni.retirada_cuenta_en_divisor,
-    redondeo: uni.redondeo_indice,
-    letraMinima: uni.letra_minima_aprobar,
-  };
+  const reglas = reglasDeFila(uni);
   // Las filas vienen del período más reciente al más antiguo: la primera de cada
   // código es su intento vigente.
   const vigentes = new Set<string>();

@@ -36,6 +36,8 @@ type FiltroMaterias = "por_dar" | "retomar" | "pendientes" | "todas";
 const LETRAS_NO_NUMERICAS = new Set<string>([RETIRADA, ...LETRAS_SIN_PUNTUACION]);
 
 const OTRO = "otro";
+/** Marca de «lleva número»; el servidor guarda la nota como resultado. */
+const CON_NUMERO = "N";
 
 /**
  * Los períodos que se ofrecen de un toque: el de hoy, los cinco anteriores y los
@@ -70,6 +72,7 @@ export function RegistrarCalificaciones({
   materias,
   letras,
   letraMinima = "C",
+  sobreCien = false,
   tienePensum = true,
   codigoInicial = "",
   periodoSugerido,
@@ -82,6 +85,8 @@ export function RegistrarCalificaciones({
   materias: MateriaPorCalificar[];
   letras: LetraDeUniversidad[];
   letraMinima?: string;
+  /** La universidad califica de 0 a 100: se pide el número y no una letra. */
+  sobreCien?: boolean;
   tienePensum?: boolean;
   codigoInicial?: string;
   alTerminar?: () => void;
@@ -146,6 +151,7 @@ export function RegistrarCalificaciones({
   }, [materias, filtro, buscar]);
 
   const puestas = Object.entries(notas).filter(([, v]) => v.letra);
+  const faltaNumero = sobreCien && puestas.some(([, v]) => v.letra === CON_NUMERO && !v.nota.trim());
   const lista = puestas
     .map(([codigo, v]) => `${codigo};${v.letra};${LETRAS_NO_NUMERICAS.has(v.letra.toUpperCase()) ? "" : v.nota}`)
     .join("\n");
@@ -263,7 +269,8 @@ export function RegistrarCalificaciones({
                     className={`${CLASE_SELECT} w-52`}
                   >
                     <option value="">{t("noGrade")}</option>
-                    {letras.map((l) => (
+                    {sobreCien && <option value={CON_NUMERO}>{t("scoreOption")}</option>}
+                    {!sobreCien && letras.map((l) => (
                       <option key={l.letra} value={l.letra}>
                         {l.puntos < puntosMinimos
                           ? t("letterFailed", { letter: l.letra, points: l.puntos })
@@ -280,7 +287,7 @@ export function RegistrarCalificaciones({
                     <Input
                       aria-label={t("scoreFor", { subject: m.nombre })}
                       inputMode="decimal"
-                      placeholder={t("score")}
+                      placeholder={t(sobreCien ? "scoreRequired" : "score")}
                       value={actual?.nota ?? ""}
                       onChange={(e) => poner(m.codigo, { nota: e.target.value })}
                       className="w-28"
@@ -307,7 +314,7 @@ export function RegistrarCalificaciones({
       )}
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={enviando || puestas.length === 0} className="w-full sm:w-auto">
+        <Button type="submit" disabled={enviando || puestas.length === 0 || faltaNumero} className="w-full sm:w-auto">
           {enviando ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
           {puestas.length === 0 ? t("saveNone") : t("saveCount", { count: puestas.length })}
         </Button>

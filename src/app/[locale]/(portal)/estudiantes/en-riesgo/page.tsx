@@ -8,6 +8,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { NuevaSancion } from "@/components/sanciones/nueva-sancion";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { textoIndice } from "@/lib/indice-academico";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ export default async function PaginaRiesgo({ params }: { params: Promise<{ local
   const puedeSancionar = usuarioTienePermiso(usuario, "expedientes.escribir");
 
   const [mensajes, t, te, filas] = await Promise.all([mensajesCliente(["sanciones"]), getTranslations({ locale, namespace: "risk" }), getTranslations({ locale, namespace: "export" }), estudiantesEnRiesgo()]);
-  const nota = (n: number | null) => (n === null ? "—" : n.toFixed(2));
+  const nota = (n: number | null) => (n === null ? "—" : textoIndice(n));
 
   const motivos = (f: EstudianteEnRiesgo) =>
     f.motivos.map((m) =>

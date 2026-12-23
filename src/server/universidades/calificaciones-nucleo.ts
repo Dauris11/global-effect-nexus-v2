@@ -4,7 +4,8 @@ import { registrar } from "@/lib/auditoria";
 import { claveCodigo } from "@/lib/carga-calificaciones";
 import type { CalificacionLeida } from "@/lib/calificaciones";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
-import { LETRAS_SIN_PUNTUACION, RETIRADA } from "@/lib/indice-academico";
+import { resolverLetra } from "@/lib/carga-calificaciones";
+import { calificaSobreCien, LETRAS_SIN_PUNTUACION, notaNumerica, RETIRADA } from "@/lib/indice-academico";
 import { avisarRiesgoDeEstudiantes } from "@/server/academico/avisos";
 import { alertasDeCarga } from "@/server/universidades/carga-nucleo";
 
@@ -33,14 +34,14 @@ export async function guardarCalificacionesDe(args: {
   items: readonly CalificacionLeida[];
   rechazadas?: readonly number[];
 }): Promise<EstadoCalificaciones> {
-  const { usuarioId, estudianteId, periodo, items } = args;
+  const { usuarioId, estudianteId, periodo } = args;
   const rechazadas = [...(args.rechazadas ?? [])];
 
   if (!periodo || periodo.anio > new Date().getFullYear() + 1) return { estado: "periodo_invalido" };
-  if (items.length === 0) return { estado: "vacio", rechazadas };
+  if (args.items.length === 0) return { estado: "vacio", rechazadas };
 
-  const est = await consultarUna<{ pensum_id: string | null; puntos: Record<string, number> | null }>(
-    `SELECT e.pensum_id, u.puntos_por_letra AS puntos
+  const est = await consultarUna<{ pensum_id: string | null; puntos: Record<string, number> | null; maximo: number | null }>(
+    `SELECT e.pensum_id, u.puntos_por_letra AS puntos, u.indice_maximo::float8 AS maximo
        FROM estudiante e LEFT JOIN universidad u ON u.id = e.universidad_id WHERE e.id = $1`,
     [estudianteId],
   );
@@ -57,8 +58,16 @@ export async function guardarCalificacionesDe(args: {
   );
   const delPensum = new Map(materias.map((m) => [claveCodigo(m.codigo), m]));
   const sinPuntuacion = new Set<string>([RETIRADA, ...LETRAS_SIN_PUNTUACION]);
+  const sobreCien = calificaSobreCien(est.maximo);
+  const items = sobreCien
+    ? args.items.map((i) => {
+        const letra = resolverLetra(i.letra, [], { nota: i.nota }) ?? i.letra;
+
+        return { ...i, letra, nota: notaNumerica(letra) };
+      })
+    : args.items;
   const letrasValidas = new Set([...Object.keys(puntosPorLetra), ...sinPuntuacion]);
-  const desconocidos = items.filter((i) => !delPensum.has(claveCodigo(i.codigo)) || !letrasValidas.has(i.letra)).map((i) => i.codigo);
+  const desconocidos = items.filter((i) => !delPensum.has(claveCodigo(i.codigo)) || !(sobreCien ? sinPuntuacion.has(i.letra) || notaNumerica(i.letra) !== null : letrasValidas.has(i.letra))).map((i) => i.codigo);
 
   // Todo o nada: con una sola línea mala no se guarda ninguna.
   if (rechazadas.length > 0 || desconocidos.length > 0) return { estado: "invalido", rechazadas, desconocidos };

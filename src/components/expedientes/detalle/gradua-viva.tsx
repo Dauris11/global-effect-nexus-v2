@@ -62,6 +62,8 @@ export async function GraduaViva({ catalogo }: { catalogo: CatalogoDelEstudiante
               min: reglas.letraMinima,
               withdrawn: reglas.retiradaCuentaEnDivisor ? t("rules.withdrawnYes") : t("rules.withdrawnNo"),
               rounding: reglas.redondeo === "truncar" ? t("rules.truncate") : t("rules.round"),
+              decimals: t("rules.decimalsValue", { n: reglas.decimales }),
+              repeated: reglas.repetidas === "todas" ? t("rules.repeatedAll") : t("rules.repeatedLast"),
             })}
           </span>
         </div>

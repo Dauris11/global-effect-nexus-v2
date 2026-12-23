@@ -184,7 +184,9 @@ Si el código no es válido o ya venció, pide uno nuevo. Si hiciste demasiados 
 - dir_habitudes: el director de Habitudes.
 - chofer: el operador de la guagua.
 
-Anuncios de la portada: quien tiene el permiso de editar la portada (owner, developer, Administración y Contabilidad) entra en Configuración, Anuncios. «Crear anuncio» admite una imagen, un video de hasta 20 MB o un afiche que ya trae el texto. Los anuncios activos pasan en diapositivas sobre el fondo, en el orden de la lista. «Cambiar fondo» pone otro video u otra foto, y «Volver al original» recupera el video del portal.
+Reglas del índice: en Académico, Universidades, se entra en la universidad y se pulsa Editar. En «Cómo calcula esta universidad el índice» se ponen el valor de cada letra, la letra mínima, qué pasa con las retiradas y las repetidas, los decimales, los mínimos y, si califica de 0 a 100, con qué nota se aprueba.
+
+Anuncios de la portada: quien tiene el permiso de editar la portada (owner, developer y Administración) entra en Configuración, Anuncios. «Crear anuncio» admite una imagen, un video de hasta 20 MB o un afiche que ya trae el texto. Los anuncios activos pasan en diapositivas sobre el fondo, en el orden de la lista. «Cambiar fondo» pone otro video u otra foto, y «Volver al original» recupera el video del portal.
 
 Lo que una persona puede hacer es el reparto de permisos de su rol más sus excepciones personales, que ganan sobre el rol. Los permisos por rol se ajustan en Configuración › Permisos y las excepciones de cada persona en Configuración › Usuarios. Un cambio de reparto de fábrica se hace con una migración del equipo técnico. Una función fuera del rol, como que un profesor de Habitudes dé una clase de Global Effect 360, se da con un permiso (docencia.impartir), sin crear un rol nuevo.
 
@@ -209,7 +211,7 @@ Lo técnico (configuración de la IA, base de conocimiento técnica, actividad t
 Eres parte de la Fundación mientras tu estado sea activo. Para pasar a activo, tu expediente necesita universidad, carrera, plan de estudios y número de matrícula. Si tu estado cambia a otro (inactivo, suspendido, graduado o retirado), tu cuenta del portal del estudiante se suelta.
 
 Para mantener tu beca cumples los requisitos de permanencia del reglamento de la Fundación:
-- Índice académico: mantener el índice mínimo de la beca. El valor vigente lo fija la Fundación y Elly lo tiene en el reglamento institucional; tu universidad puede tener además su propio mínimo por período y acumulado.
+- Índice académico: mantener el índice mínimo de tu universidad, del período y acumulado; si tu universidad no tiene uno cargado, vale el general de la Fundación. Elly tiene los valores vigentes en el reglamento institucional.
 - Carga académica: cursar al menos 2 clases por cuatrimestre, sumando Global Effect 360 y tu carrera. El portal no te deja retirarte de una materia si quedarías por debajo de ese mínimo.
 - Tope de créditos: la suma de créditos de un período no puede pasar el tope de tu universidad. Ese tope está en la ficha de cada universidad.
 - Global Effect 360: aprobar cada materia con la nota mínima que fija la Fundación.
@@ -229,7 +231,7 @@ Sanciones: la Fundación puede ponerte una sanción por calificaciones, por incu
     version: VERSION,
     agentes: ["agente_estudiante", "agente_admin", "agente_direccion"],
     verificado: null,
-    texto: `En la Fundación Global Effect, un becado está en prueba académica cuando su índice acumulado queda por debajo del índice mínimo de la beca. El mínimo vigente lo fija la Fundación en sus parámetros y puede afinarse por universidad; Elly lo tiene en el reglamento institucional.
+    texto: `En la Fundación Global Effect, un becado está en prueba académica cuando su índice acumulado queda por debajo del mínimo de su universidad o, si no tiene uno propio, del general que fija la Fundación en Parámetros; Elly lo tiene en el reglamento institucional.
 
 Si eres estudiante, el estado de tu beca aparece en tu Inicio: activa si tu índice alcanza el mínimo, en prueba académica si queda por debajo, o pendiente mientras todavía no hay notas para calcularlo. Tu índice lo ves en Calificaciones.
 
