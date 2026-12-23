@@ -17,10 +17,8 @@ El owner y el developer lo ven en el portal, con precios y estado, en **Configur
 |---|---|---|---|---|
 | Supabase | Base de datos, inicio de sesión, archivos | Pago al crecer (verificar plan) | Sí | El portal no arranca |
 | Vercel | Hosting y cron diario de correos | Hobby gratis; Pro de pago (verificar) | Sí | — |
-| Groq | Modelo de Elly (primero en `IA_PROVEEDOR`) | Plan gratuito con límites (verificar) | Sí | Pasa al siguiente proveedor |
-| Google Gemini | Modelo de Elly y lectura de PDF/imágenes | Gratis con uso de datos por Google; de pago sin ese uso (verificar) | Sí | Pasa al siguiente proveedor |
-| OpenAI | Modelo de Elly | **Pago** (sin saldo hoy) | Sí | Pasa al siguiente proveedor |
-| Anthropic (Claude) | Modelo de Elly en producción (solo si `IA_PROVEEDOR` lo nombra) | **Pago por token** | Falta una clave válida | Pasa al siguiente proveedor |
+| Groq, Gemini, OpenAI | Elly **solo en desarrollo** | Gratis con límites (OpenAI, de pago) | No hacen falta en producción | — |
+| **Anthropic (Claude)** | **Único** modelo de Elly en el uso final (`IA_PROVEEDOR=anthropic`, decisión del 22 dic 2026) | **Pago por token** | Falta una clave válida | Elly da respuestas de respaldo y no lee documentos |
 | **ElevenLabs (voz de Elly)** | Leer en voz alta las respuestas de Elly (Multilingual v2) | **Pago por carácter** (plan mensual) | Sí | Voz del navegador |
 | Resend | Correos salientes y cartas entrantes | Verificar plan | Sí | Correos en cola, sin error |
 | Web Push (VAPID) | Avisos en el teléfono y el navegador | Gratis | Sí | Sin avisos push |
@@ -67,7 +65,7 @@ facturas, récord del liceo, cartas de becados y expedientes completos en papel 
   Modelo `claude-opus-5-5` salvo `ANTHROPIC_MODEL`; lee PDF e imágenes; reenvía intacto el turno del
   asistente (pensamiento incluido) en las vueltas de herramientas; pide `fallbacks: "default"` para que,
   si un filtro de seguridad rechaza, responda otro modelo de Claude. Desarrollo: `groq,gemini`;
-  producción: `anthropic,groq`.
+  producción: `anthropic` a secas. Con Claude en la cadena no se añade otro proveedor como relevo, tampoco al leer PDF o fotos.
 
 ### Voz de Elly (aparte de la IA de texto)
 

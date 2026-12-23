@@ -34,7 +34,7 @@ TECNOLOGÍAS PRINCIPALES
 - Gráficos: ECharts, solo vía `src/components/ui/grafico/` (barras, línea/área, anillo, medidor)
 - Calendario y Gantt: FullCalendar y SVAR Gantt, solo vía `ui/calendario-base.tsx` y `ui/gantt-base.tsx`
 - Fechas: date-fns con localización en español
-- IA: Elly AI con Groq, OpenAI o Gemini (OCR, chat con herramientas, entrevista de ingreso) y voz con ElevenLabs
+- IA: Elly AI con Claude (Anthropic) en su uso final (OCR, chat con herramientas, entrevista de ingreso) y voz con ElevenLabs
 - Archivos: almacenamiento de archivos (fotos, documentos escaneados)
 - Email: Resend (notificaciones automáticas y buzón entrante)
 

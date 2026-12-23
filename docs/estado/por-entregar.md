@@ -41,7 +41,8 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
   - [ ] Definir `NEXT_PUBLIC_SITE_URL` con el dominio real (si no, se toma del servidor).
   - [ ] Confirmar que el envío de correos (`/api/cron/correos`, cola `correo_cola`) está activo y con el remitente correcto.
   - [ ] Revisar el texto del correo que recibe el estudiante (está en `crearCuentaEInvitar`, `src/server/expedientes/acciones.ts`).
-- [ ] **OpenAI sin saldo**: recargarlo o quitarlo de `IA_PROVEEDOR` (hoy la lectura de documentos pasa a Gemini).
+- [x] **OpenAI sin saldo**: ya no importa. En el uso final Elly usa solo Claude (decidido el 22 dic 2026).
+- [ ] **Clave de Claude (Anthropic)**: crear la cuenta en platform.claude.com, cargar saldo, poner un límite de gasto y poner `ANTHROPIC_API_KEY` e `IA_PROVEEDOR=anthropic` en Vercel.
 
 ## Para cerrar el expediente académico
 

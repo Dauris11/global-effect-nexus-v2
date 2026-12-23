@@ -12329,7 +12329,7 @@
     "mailLastError": "Último error",
     "noData": "Sin datos",
     "resend": "Webhook de Resend",
-    "gemini": "Gemini",
+    "anthropic": "Claude (Anthropic)",
     "noSource": "Aún no hay una fuente que lo registre.",
     "quick": "Accesos rápidos",
     "quickParams": "Parámetros técnicos"
@@ -13277,33 +13277,15 @@
       },
       "claude": {
         "name": "Claude (Anthropic)",
-        "purpose": "Inteligencia de Elly para producción",
-        "cost": "Por uso, con saldo",
-        "missing": "Responde el siguiente proveedor"
-      },
-      "openai": {
-        "name": "OpenAI",
-        "purpose": "Inteligencia de Elly, como respaldo",
-        "cost": "Por uso, con saldo",
-        "missing": "Responde el siguiente proveedor"
+        "purpose": "La inteligencia de Elly: conversar, leer documentos y revisar cartas",
+        "cost": "Por uso, con saldo prepagado",
+        "missing": "Elly solo da respuestas básicas y no lee documentos"
       },
       "resend": {
         "name": "Resend",
         "purpose": "Correos: avisos, invitaciones y cartas",
         "cost": "Gratis hasta 3,000 al mes y 100 al día. Después, US$20 al mes",
         "missing": "Los correos esperan en cola"
-      },
-      "gemini": {
-        "name": "Google Gemini",
-        "purpose": "Elly: leer PDF, fotos y documentos",
-        "cost": "Gratis con límites. De pago para que Google no use los datos enviados",
-        "missing": "Responde el siguiente proveedor"
-      },
-      "groq": {
-        "name": "Groq",
-        "purpose": "Elly: respuestas de texto rápidas",
-        "cost": "Gratis con límites. Después, por uso",
-        "missing": "Responde el siguiente proveedor"
       },
       "turn": {
         "name": "Servidor TURN (Cloudflare)",

@@ -15,8 +15,10 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 - [x] Configuración › Servicios y pagos (`/configuracion/servicios`, permiso `servicios.leer`, 0215): servicios externos con logo, función, costo, estado de la clave y qué pasa si falta. Solo owner y developer.
 - [ ] Servicios y pagos: guardar qué plan está contratado, quién lo paga y cuándo se renueva (hoy solo salen los precios publicados).
-- [ ] Subdominio del portal en `globaleffect.org` sin decidir: de él dependen Resend, `NEXT_PUBLIC_SITE_URL` y las etiquetas QR.
-- [ ] Correos: la `RESEND_API_KEY` local ya es válida (falta ponerla en Vercel), pero la cuenta de Resend no tiene ningún dominio; 30 correos fallidos en `correo_cola`.
+- [x] Subdominio decidido: `portal.globaleffect.org`, ya agregado en Resend (sin verificar).
+- [ ] Averiguar quién maneja el dominio `globaleffect.org` (DNS en IONOS): faltan los 4 registros de Resend y el de Vercel.
+- [x] Hojas para entregar: `npm run html` genera en Descargas la de servicios (mismos datos que la pantalla) y la de pendientes (desde su .txt).
+- [ ] Correos: la `RESEND_API_KEY` local ya es válida (falta ponerla en Vercel); el subdominio está en Resend sin registros DNS; 30 correos fallidos en `correo_cola`.
 - [ ] «Continuar con Google» está desactivado en Supabase (Providers › Google).
 - [ ] `portal.globaleffect.org` no tiene DNS y las etiquetas QR del inventario lo usan.
 - [ ] `scripts/probar-academico-360.mjs` no arranca: importa `detectarUniversidadConvenio`, que `reglas-academicas.ts` ya no exporta.
@@ -175,10 +177,11 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] `getClaims()` en vez de `getUser()` en proxy y `auth.ts` (llaves ES256 confirmadas en el JWKS, 20 dic 2026):
   una sesión revocada en Supabase vale hasta que caduca su token (≤ 1 h); desactivar una cuenta sigue siendo inmediato.
 - [x] **Anthropic como proveedor de Elly** (21 dic 2026, `src/lib/anthropic-cliente.ts`): producción con
-  `IA_PROVEEDOR=anthropic,groq`; en desarrollo los gratuitos (`groq,gemini`). Claude solo entra si la lista lo nombra.
+  `IA_PROVEEDOR=anthropic`, sin más proveedores (decidido el 22 dic 2026); en desarrollo los gratuitos (`groq,gemini`). Claude solo entra si la lista lo nombra.
 - [ ] **IA en local:** copiar `GROQ_API_KEY` y `GEMINI_API_KEY` de Vercel al `.env.local` con `IA_PROVEEDOR=groq,gemini`.
   La `ANTHROPIC_API_KEY` local da 401: hace falta una válida (o `ant auth login`) antes de pasar producción a Claude.
-- [ ] **Vercel:** `IA_PROVEEDOR` está en `groq,openai` con OpenAI sin saldo; mientras tanto, `groq,gemini`.
+- [ ] **Vercel:** al tener una clave válida de Claude, `IA_PROVEEDOR=anthropic` y quitar las claves de Groq, Gemini y OpenAI. Hasta entonces sigue `groq,openai`: cambiarlo antes deja a Elly sin responder.
+- [ ] El presupuesto mensual de IA (`asistente.presupuesto_mensual_usd`) solo informa, no corta: poner el límite de gasto en la consola de Anthropic.
 - [x] Velocidad (21 dic 2026): el orbe de Elly de la barra inferior se carga aparte (`next/dynamic`, sin `motion` ni
   `thinking-orbs` en el juego base); `push_despacho` se intenta como mucho una vez por minuto POR INSTANCIA antes de
   tocar la base; `dispositivo_confiable.ultimo_uso` se anota como mucho una vez por hora; las fechas del sitemap
@@ -2924,7 +2927,7 @@ El resumen vigente está al principio del archivo («Resumen de lo abierto (13 d
       (`node --test scripts/probar-openai.mjs`). **En vivo no funcionó:** la cuenta
       de OpenAI respondió `credit_balance_exhausted` (la API de OpenAI no es
       gratis; hay que cargar saldo). Mientras tanto queda activo Gemini.
-- [ ] Para usar OpenAI: cargar saldo en la cuenta, poner `IA_PROVEEDOR=openai` y
+- [x] (22 dic 2026: descartado, solo Claude) Para usar OpenAI: cargar saldo en la cuenta, poner `IA_PROVEEDOR=openai` y
       correr `npx tsx scripts/probar-modelo-vivo.ts`. Para cambiar de proveedor
       en Vercel basta cambiar esa variable y redesplegar.
 
@@ -2945,7 +2948,7 @@ El resumen vigente está al principio del archivo («Resumen de lo abierto (13 d
       (`src/lib/respaldo.ts`, probado con proveedores falsos y en vivo). En un
       flujo, si ya salió texto no se cambia a mitad. El modelo que respondió se
       guarda en el medidor de uso.
-- [ ] OpenAI sigue sin saldo: en la cadena `groq,openai` solo actúa como respaldo
+- [x] (22 dic 2026: descartado, solo Claude) OpenAI sigue sin saldo: en la cadena `groq,openai` solo actúa como respaldo
       cuando Groq falla, y fallará con `sin_clave` hasta cargar crédito.
 - [ ] Poner en Vercel las variables de `.env.vercel` (IA, secretos de cartas y las
       de Supabase), borrar ese archivo y redesplegar.

@@ -142,7 +142,7 @@ export default async function PaginaDev({
             )}
           </div>
           {/* Sin tabla ni bitácora que registre estas dos integraciones: «Sin datos» es la verdad, no un verde inventado. */}
-          {(["resend", "gemini"] as const).map((clave) => (
+          {(["resend", "anthropic"] as const).map((clave) => (
             <div key={clave} className={TARJETA}>
               <h3 className="text-label font-semibold">{t(clave)}</h3>
               <p className="mt-3 text-sm font-semibold">{t("noData")}</p>
