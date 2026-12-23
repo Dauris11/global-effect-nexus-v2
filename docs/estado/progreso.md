@@ -104,7 +104,7 @@ No se reintroducen.
 1. Prorrateo automático del transporte en el costo por estudiante (fórmula pendiente de Dirección).
 2. Proyección de flujo con donaciones reales en vez de los 50000 fijos.
 3. Combustible y odómetro del chofer.
-4. Reunión mensual por QR o tablet, lista fotografiada leída por Elly, y sanciones.
+4. Lista fotografiada de la reunión mensual leída por Elly, y escala de sanciones (el QR, la tableta y las sanciones ya están, 23 dic 2026).
 5. Chat interno: control de participante en `src/server/chat` antes de darle pantalla.
 6. Motor de prioridades: proveedores que faltan y conteos en el menú.
 7. Conciliación bancaria más allá de la coincidencia exacta y del CSV.

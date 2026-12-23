@@ -295,8 +295,8 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] **Reportes por correo (23 dic 2026, `0226`):** `/reportes/envios`, diario, semanal o mensual, en PDF o Excel; el permiso se revisa al enviar. Necesita `CRON_SECRET` y el DNS de Resend. Prueba: `scripts/probar-envios-reportes-bd.ts`.
 - [ ] **Conocimiento de Elly:** 8 documentos actualizados el 23 dic 2026; falta que la Fundación los confirme en Configuración › Conocimiento.
 - [x] `scripts/probar-push-bd.ts` dejaba correos «Zzprueba push» en la cola y llegaron a una cuenta real (8, el 22 dic 2026). Ahora se deshace todo.
-- [x] **Sanciones y reunión mensual completa:** reglas de sanción (7b, sin código) y asistencia con
-      PDF. Plan: [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md) (b) y
+- [ ] **Sanciones y reunión mensual, lo que queda:** la escala de sanciones (la decide la Fundación) y que Elly lea la foto
+      de la lista física. Plan: [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md) (b) y
       [`plan-expediente-academico.md`](plan-expediente-academico.md).
 - [x] **Chofer: combustible y odómetro** (21 dic 2026, 0211): `/portal/chofer/combustible` registra cada carga (galones, monto, odómetro, foto del recibo) y muestra km por galón por mes; odómetro opcional al iniciar y al terminar el viaje. Solo registro, sin pago ni rendición (decisión del usuario). Sin probar en navegador.
       Falta decidir cómo se paga el combustible. Plan (c).
