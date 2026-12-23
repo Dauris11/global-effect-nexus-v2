@@ -305,7 +305,8 @@ export function CampoArchivo({
   const lleno = !multiple ? false : items.filter((i) => i.estado !== "rechazado").length >= limite;
 
   return (
-    <div className={cn("space-y-3", className)}>
+    // `data-campo-archivo` y `data-archivo`: de ahí lee la revisión final los nombres (el <input> se vacía al subir).
+    <div data-campo-archivo className={cn("space-y-3", className)}>
       {etiqueta && (
         <label htmlFor={idCampo} className="text-label font-medium text-tinta">
           {etiqueta}
@@ -407,6 +408,7 @@ export function CampoArchivo({
           {items.map((item) => (
             <li
               key={item.id}
+              data-archivo={item.estado === "listo" ? item.archivo.name : undefined}
               className={cn(
                 "animate-escala-entrada flex items-center gap-3 rounded-control border bg-card p-2.5",
                 item.estado === "error" || item.estado === "rechazado" ? "border-status-danger-border" : "border-linea",

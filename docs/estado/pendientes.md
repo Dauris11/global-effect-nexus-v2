@@ -35,6 +35,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 **Cerrado el 21 dic 2026**
 
 - [x] Solicitudes por quién pide (0210): el estudiante solo pide Transporte (pasaje) y Materiales; el personal pide Evento, Actividad (nombre, fecha y presupuesto opcional; solo aprobación, no pasan a cuentas por pagar), Materiales de oficina, Otro y Compra con cotización desde el mismo selector. El servidor rechaza el tipo que no le toca al rol (`tipo_no_permitido`); una vieja conserva su tipo al editarla.
+- [x] **Formularios al centro y por pasos** (23 dic 2026): `SidePanelForm` es una ventana al centro; con más de 6 campos se reparte solo en pasos y termina en una revisión (`ui/pasos-formulario.tsx`). `FormularioGuiado` recupera el paso a paso sin interruptor. Deja sin efecto la migración pendiente al panel lateral.
 - [x] Combustible y odómetro del chofer (0211), solo registro; ver abajo.
 - [x] Entrevista: Elly escucha la respuesta entera de cada pregunta (lo dicho desde la pregunta hasta la siguiente); la pregunta en curso muestra «Escuchando la respuesta…» y su respuesta se va completando; al hacerse la siguiente o al pausar se pide una última vez. Sin probar con voz real.
 - [x] Reuniones (0212): al agendar se elige plataforma (sala del portal, Meet, Zoom, Teams, Webex, Whereby, Jitsi u otra), recordatorio (10/15/30/60 min o 1 día, push y campana, también a estudiantes), repetir (semanal, quincenal, mensual; cancelar esta y las siguientes) y agenda (visible al redactar el acta).

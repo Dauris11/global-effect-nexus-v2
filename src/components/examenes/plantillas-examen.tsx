@@ -123,7 +123,7 @@ export function UsarPlantilla({
         {t("use")}
       </Button>
       <Sheet open={abierto} onOpenChange={setAbierto}>
-        <SheetContent>
+        <SheetContent centrado>
           <div className="flex min-h-0 flex-1 flex-col">
             <header className="border-b border-linea px-6 pt-6 pb-4 pr-16">
               <SheetTitle className="text-section">{t("useTitle")}</SheetTitle>

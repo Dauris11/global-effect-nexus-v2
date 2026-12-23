@@ -66,7 +66,7 @@ export function CrearSolicitud({
       </Button>
 
       <Sheet open={abierto} onOpenChange={setAbierto}>
-        <SheetContent>
+        <SheetContent centrado>
           <div className="border-b border-linea px-6 py-5 pr-14">
             <SheetTitle className="text-section">{titulo}</SheetTitle>
             <SheetDescription className="sr-only">{titulo}</SheetDescription>

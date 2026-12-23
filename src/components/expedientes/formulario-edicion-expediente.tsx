@@ -253,7 +253,7 @@ export function FormularioEdicionExpediente({
         </div>
       )}
 
-      <FormularioGuiado>
+      <FormularioGuiado pasos={editando}>
       <CamposExpediente
         key={`${editando ? "editando" : "viendo"}-${delPapel?.version ?? 0}`}
         textos={textos}

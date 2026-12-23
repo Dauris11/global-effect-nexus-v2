@@ -164,7 +164,7 @@ escribe; si hace falta, es un aviso (§5), no un subtítulo.
 | Pestañas | Subrayadas: texto `tinta-2`, activa tinta semibold con barra de 2 px. |
 | Barra lateral | Blanca, borde derecho `linea`. Ítem `h-11 rounded-control`; activo = fondo `sidebar-accent`, texto tinta semibold, icono `marca-500`. |
 | Barra inferior (móvil) | Fija, `h-16` + área segura, 5 destinos con icono y etiqueta, activo en `marca-500`. |
-| Formulario guiado | Todo formulario de captura con ≥ 5 campos en 2+ grupos usa `FormularioGuiado` + `PasoFormulario` + `AccionesFormulario` (`ui/formulario-guiado.tsx`): la persona elige **Normal** (todo a la vista) o **Guiado** (un paso a la vez); la preferencia se guarda en el navegador y también se cambia en Mi perfil → Apariencia. Filtros, confirmaciones y formularios cortos no lo llevan. |
+| Formulario por pasos | Todo formulario de captura con más de 6 campos va un paso a la vez y termina en una revisión con «Cambiar» por sección (`ui/pasos-formulario.tsx`). En ventana, `SidePanelForm` lo reparte solo; en página o con secciones propias, `FormularioGuiado` + `PasoFormulario` + `AccionesFormulario`. Los pasos ocultos siguen montados: sus campos viajan al guardar. No hay modo Normal/Guiado. Filtros, confirmaciones y formularios cortos van enteros. |
 
 ## 4. Patrones de pantalla
 

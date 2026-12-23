@@ -12,7 +12,7 @@ donde chocan con ellos, **manda este documento** y se actualizó el otro en el m
 3. **Los gráficos viven solo en Reportes › Resumen** (el tablero ejecutivo). Los demás reportes son documentos: tablas y una barra para exportar el reporte entero (14 dic 2026, `docs/referencia/estandar-graficos.md`).
 4. **Filtros en vivo:** buscar o filtrar actualiza al instante (debounce 250 ms). Prohibido el botón "Aplicar". Única excepción: un filtro por rango de fechas (Auditoría, consumo de IA), donde un rango a medio elegir dispararía consultas inútiles.
 5. **Acción principal única** por página: un solo botón primario, arriba a la derecha, con verbo + objeto ("Crear expediente", "Registrar recibo"; nunca "Nuevo…", que no es un verbo, ni "Aceptar", "OK" o un "Sí," delante de la acción). Los títulos de panel sí pueden ser sustantivos ("Nuevo expediente"). El resto son botones secundarios o van en un menú "⋯".
-6. **Crear o editar en panel lateral (Sheet) de 480–560px**, no en modal centrado ni en página aparte, salvo formularios de más de 12 campos.
+6. **Crear o editar en una ventana al centro** (`SidePanelForm`, 640 px; en el teléfono sube desde abajo). Con más de 6 campos va **paso a paso** y termina en una **revisión** antes de guardar; el reparto es automático. El panel a la derecha queda para ver un detalle sin perder la lista. (Decisión del usuario, 23 dic 2026; antes era panel lateral.)
 7. **Formularios mínimos:** solo los campos obligatorios a la vista. Los opcionales van en "Más detalles" (colapsable). Nada de toggles Normal/Guiado ni Rápido/Completo.
 8. **Todo estado vacío tiene:** icono, una frase de qué pasa y **un botón con la acción siguiente** (o a quién pedirla, si el rol no puede).
 9. **Los estados se comunican con color semántico** usando `<StatusBadge>`. Nunca con texto plano ni con el azul de marca.
@@ -68,7 +68,7 @@ Cada estado del sistema está en `src/lib/status-map.ts` (valor → token) con s
 | `EstadoVacio` | `EmptyState` (acción obligatoria) |
 | `Badge` + `visualDeEstado` / `ESTADO_VISUAL` / `visualEstado` | `StatusBadge` |
 | Filtros con botón «Aplicar», `FilaChips`/`ChipFiltro` | `FilterBar` |
-| `Dialog` para crear/editar, `FormularioGuiado` | `SidePanelForm` con «Más detalles» |
+| `Dialog` suelto para crear/editar | `SidePanelForm` (ventana al centro, con pasos si es largo); en una página completa, `FormularioGuiado` + `PasoFormulario` |
 
 ## Botones (28 nov 2026)
 

@@ -368,7 +368,7 @@ export function SeccionUniversidad({
         <>
           {/* Panel lateral (docs/ux-rules.md §6): la lista del pénsum es larga y el expediente sigue a la vista. */}
           <Sheet open={modalCalif} onOpenChange={setModalCalif}>
-            <SheetContent className="sm:w-[640px] sm:max-w-[680px]">
+            <SheetContent centrado>
               <header className="border-b border-linea px-6 pt-6 pr-16 pb-4">
                 <SheetTitle className="text-section">{th("expediente.register")}</SheetTitle>
                 <SheetDescription className="text-meta mt-1">{tc("grades.step2")}</SheetDescription>

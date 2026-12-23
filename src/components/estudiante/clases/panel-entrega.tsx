@@ -40,7 +40,7 @@ export function PanelEntrega({
 }) {
   return (
     <Sheet open={abierto} onOpenChange={(v) => !v && onCerrar()}>
-      <SheetContent>
+      <SheetContent centrado>
         {/* `key`: cada tarea arranca con su propio formulario limpio. */}
         {tarea && <Contenido key={tarea.id} tarea={tarea} onCerrar={onCerrar} />}
       </SheetContent>

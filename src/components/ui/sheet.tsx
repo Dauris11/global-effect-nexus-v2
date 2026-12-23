@@ -24,7 +24,8 @@ const SheetDescription = SheetPrimitive.Description;
 /** Distancia (px) que hay que arrastrar el asa hacia abajo para cerrar la hoja en el teléfono. */
 const UMBRAL_CIERRE = 96;
 
-function SheetContent({ className, children, ...props }: React.ComponentProps<typeof SheetPrimitive.Content>) {
+/** `centrado`: ventana al centro en tablet y escritorio, para formularios (23 dic 2026). Sin él, panel a la derecha para ver un detalle sin perder la lista. */
+function SheetContent({ className, children, centrado = false, ...props }: React.ComponentProps<typeof SheetPrimitive.Content> & { centrado?: boolean }) {
   const t = useTranslations("appUi");
   const contenido = useRef<HTMLDivElement>(null);
   const cerrar = useRef<HTMLButtonElement>(null);
@@ -69,9 +70,12 @@ function SheetContent({ className, children, ...props }: React.ComponentProps<ty
           // Teléfono: hoja inferior.
           "fixed inset-x-0 bottom-0 z-50 flex h-[92dvh] w-full flex-col overflow-y-auto overscroll-contain rounded-t-hoja bg-background pb-[env(safe-area-inset-bottom)] shadow-elevada outline-none",
           "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
-          // Tablet y escritorio: panel a la derecha.
-          "sm:inset-x-auto sm:inset-y-0 sm:right-0 sm:h-dvh sm:w-[520px] sm:max-w-[560px] sm:rounded-none sm:rounded-l-hoja sm:pb-0",
-          "sm:data-[state=open]:slide-in-from-right sm:data-[state=closed]:slide-out-to-right sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:slide-out-to-bottom-0",
+          "sm:pb-0 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:slide-out-to-bottom-0",
+          centrado
+            ? // Al centro. `m-auto` y no `translate`: la animación de entrada ya usa la transformación.
+              "sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100%-2rem)] sm:max-w-[640px] sm:rounded-hoja sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:fade-in-0 sm:data-[state=closed]:fade-out-0"
+            : // Tablet y escritorio: panel a la derecha.
+              "sm:inset-x-auto sm:inset-y-0 sm:right-0 sm:h-dvh sm:w-[520px] sm:max-w-[560px] sm:rounded-l-hoja sm:rounded-r-none sm:data-[state=open]:slide-in-from-right sm:data-[state=closed]:slide-out-to-right",
           "duration-(--duracion-media) ease-salida",
           className,
         )}

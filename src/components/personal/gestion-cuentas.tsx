@@ -323,7 +323,7 @@ export function AccionesFilaPersonal({
 
       {/* Panel lateral de edición completa */}
       <Sheet open={sheetEditar} onOpenChange={setSheetEditar}>
-        <SheetContent className="sm:w-[580px] sm:max-w-[620px]">
+        <SheetContent centrado>
           <div className="space-y-1 border-b border-linea px-6 pt-6 pb-4 pr-16">
             <SheetTitle className="text-section">{t("edit")}</SheetTitle>
             <SheetDescription className="text-meta">{t("editHint")}</SheetDescription>

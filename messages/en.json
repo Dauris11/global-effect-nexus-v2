@@ -1493,6 +1493,21 @@
         "edit": "Edit",
         "delete": "Delete"
       }
+    },
+    "pasos": {
+      "paso": "Step {n} of {total}",
+      "pasoN": "Step {n}",
+      "irA": "Go to step {n} {titulo}",
+      "revision": "Review",
+      "revisa": "Review before saving",
+      "revisar": "Review",
+      "siguiente": "Next",
+      "atras": "Back",
+      "cambiar": "Change",
+      "vacio": "Not filled in",
+      "si": "Yes",
+      "no": "No",
+      "falta": "Complete the required fields in this step to continue."
     }
   },
   "estados": {

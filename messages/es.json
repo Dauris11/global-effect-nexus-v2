@@ -1493,6 +1493,21 @@
         "edit": "Editar",
         "delete": "Eliminar"
       }
+    },
+    "pasos": {
+      "paso": "Paso {n} de {total}",
+      "pasoN": "Paso {n}",
+      "irA": "Ir al paso {n} {titulo}",
+      "revision": "Revisión",
+      "revisa": "Revisa antes de guardar",
+      "revisar": "Revisar",
+      "siguiente": "Siguiente",
+      "atras": "Atrás",
+      "cambiar": "Cambiar",
+      "vacio": "Sin llenar",
+      "si": "Sí",
+      "no": "No",
+      "falta": "Completa lo obligatorio de este paso para seguir."
     }
   },
   "estados": {

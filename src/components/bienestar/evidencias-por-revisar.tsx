@@ -89,7 +89,7 @@ export function EvidenciasPorRevisar({ evidencias }: { evidencias: EvidenciaConN
       </ul>
 
       <Sheet open={abierta !== null} onOpenChange={(v) => !v && cerrar()}>
-        <SheetContent className="flex flex-col">
+        <SheetContent centrado>
           {abierta && (
             <>
               <header className="border-b border-linea px-6 pt-6 pr-16 pb-4">

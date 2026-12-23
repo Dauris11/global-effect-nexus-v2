@@ -86,7 +86,7 @@ export function PanelAsistencia({
 
   return (
     <Sheet open={abierto} onOpenChange={onCambio}>
-      <SheetContent>
+      <SheetContent centrado>
         <header className="space-y-1 border-b border-linea px-6 pt-6 pb-4 pr-16">
           <SheetTitle className="text-section">{t("attendance.title")}</SheetTitle>
           <SheetDescription className="text-meta">{datos.nombre}</SheetDescription>

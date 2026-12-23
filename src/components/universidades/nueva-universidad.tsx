@@ -27,7 +27,7 @@ export function NuevaUniversidad({ etiqueta }: { etiqueta?: string }) {
       </Button>
 
       <Sheet open={abierto} onOpenChange={setAbierto}>
-        <SheetContent>
+        <SheetContent centrado>
           <header className="border-b border-linea px-6 pt-6 pr-16 pb-4">
             <SheetTitle className="text-section">{tl("universidades.nuevaTitulo")}</SheetTitle>
             <SheetDescription className="sr-only">{tl("universidades.nuevaTitulo")}</SheetDescription>

@@ -121,9 +121,9 @@ migró. Botones 14/600, altura 36 (sm 32, lg 44).
 - `ui/` solo tiene primitivos. Lo de un dominio va en `components/<dominio>/`.
 - Iconos: solo `lucide-react` vía `@/components/ui/icon` (nunca emoji, nunca importar lucide directo). 16 px (`size-4`) en botones, chips y celdas, 18 en sidebar y títulos de sección, 20 (`size-5`) en encabezado de módulo y estado vacío, 24 puntual; trazo 1.75. Detalle en `docs/ux-rules.md` · Estándar de elementos.
 - Botón de guardar con el icono `Save`.
-- Formularios: por `docs/ux-rules.md` §6–7, en panel lateral (`SidePanelForm`) con lo
-  obligatorio a la vista y lo demás en «Más detalles»; **sin** modo normal/guiado. El
-  `FormularioGuiado` actual se retira pantalla por pantalla durante la migración.
+- Formularios: por `docs/ux-rules.md` §6–7, en ventana al centro (`SidePanelForm`), con lo obligatorio a la
+  vista y lo demás en «Más detalles». Con más de 6 campos va por pasos y termina en una revisión: lo reparte
+  solo `SidePanelForm`, y `FormularioGuiado` + `PasoFormulario` en las páginas. No hay interruptor de modo.
 - Componentes nuevos de página en `src/components/app/` (`PageHeader`, `StatusBadge`,
   `EmptyState`, `FilterBar`, `ActionTile`, `AttentionList`, `SidePanelForm`, `PageContainer`):
   reemplazan a `EncabezadoPagina`, `EstadoVacio`, `Badge`+`visualDeEstado` y a los filtros con «Aplicar».

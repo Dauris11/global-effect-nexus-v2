@@ -38,7 +38,7 @@ export function SubirRendicion({
       </Button>
 
       <Sheet open={abierto} onOpenChange={setAbierto}>
-        <SheetContent>
+        <SheetContent centrado>
           <div className="border-b border-linea px-6 py-5 pr-14">
             <SheetTitle className="text-section">{t("formTitle")}</SheetTitle>
             <SheetDescription className="sr-only">{t("formSubtitle")}</SheetDescription>
