@@ -29,6 +29,7 @@ type Respuesta = {
   sesion?: string;
   dueno?: string;
   ver?: string;
+  segunda?: string;
   sessionDescription?: RTCSessionDescriptionInit;
   requiresImmediateRenegotiation?: boolean;
   tracks?: { mid?: string; trackName?: string; sessionId?: string; errorCode?: string; errorDescription?: string }[];
@@ -48,7 +49,7 @@ abstract class Conexion {
   protected sesion = "";
   protected ver = "";
   private dueno = "";
-  /** El pase de una sesión ya abierta: abrir la segunda no vuelve a consultar los permisos en la base. */
+  /** El pase de un minuto que da la primera sesión: con él, la segunda no vuelve a consultar los permisos en la base. */
   private static abierta: { reunion: string; sesion: string; pase: string } | null = null;
   private cola: Promise<void> = Promise.resolve();
   private corte: ReturnType<typeof setTimeout> | undefined;
@@ -84,11 +85,11 @@ abstract class Conexion {
   /** La conexión se abre con el primer envío o la primera recepción: vacía, el servidor la cerraría a los 30 s. */
   protected async abrir(): Promise<RTCPeerConnection> {
     if (this.pc) return this.pc;
-    const { sesion, dueno, ver } = await this.pedir("sesion", Conexion.abierta?.reunion === this.reunionId ? { sesion: Conexion.abierta.sesion, pase: Conexion.abierta.pase } : {});
+    const { sesion, dueno, ver, segunda } = await this.pedir("sesion", Conexion.abierta?.reunion === this.reunionId ? { sesion: Conexion.abierta.sesion, pase: Conexion.abierta.pase } : {});
 
     if (!sesion || !dueno || !ver) throw new Error("sesion");
     Object.assign(this, { sesion, dueno, ver });
-    Conexion.abierta = { reunion: this.reunionId, sesion, pase: dueno };
+    if (segunda) Conexion.abierta = { reunion: this.reunionId, sesion, pase: segunda };
     const pc = new RTCPeerConnection({ iceServers: this.ice, bundlePolicy: "max-bundle" });
 
     this.pc = pc;

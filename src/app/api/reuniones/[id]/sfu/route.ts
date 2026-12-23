@@ -34,7 +34,9 @@ export async function POST(peticion: Request, { params }: { params: Promise<{ id
   const c = (await peticion.json().catch(() => ({}))) as Cuerpo;
 
   if (c.op === "sesion") {
-    if (!paseValido(c.pase, "dueno", id, c.sesion)) {
+    const recienEntrado = paseValido(c.pase, "segunda", id, c.sesion);
+
+    if (!recienEntrado) {
       const usuario = await usuarioVerificado();
 
       if (!usuario) return mal("noAutorizado", 401);
@@ -47,7 +49,7 @@ export async function POST(peticion: Request, { params }: { params: Promise<{ id
 
     if (r.estado !== 201 || typeof sesion !== "string") return mal("servidor_video", 502);
 
-    return NextResponse.json({ sesion, dueno: firmarPase("dueno", id, sesion), ver: firmarPase("ver", id, sesion) }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ sesion, dueno: firmarPase("dueno", id, sesion), ver: firmarPase("ver", id, sesion), ...(!recienEntrado && { segunda: firmarPase("segunda", id, sesion) }) }, { headers: { "Cache-Control": "no-store" } });
   }
 
   const { sesion, pase, sdp } = c;
