@@ -10,7 +10,7 @@ import { consultar } from "@/lib/db";
  * se desactiva para no seguir intentándolo.
  */
 
-export type Aviso = { titulo: string; cuerpo: string; url: string; etiqueta?: string };
+export type Aviso = { titulo: string; cuerpo: string; url: string; etiqueta?: string; /** Segundos que el aviso espera a un teléfono sin señal. */ vigencia?: number };
 
 let configurado: boolean | null = null;
 
@@ -29,13 +29,15 @@ function configurar(): boolean {
 export const pushDisponible = () => configurar();
 
 /** Manda un aviso a todos los dispositivos activos de una persona. Devuelve cuántos lo recibieron. */
-export async function enviarPush(usuarioId: string, aviso: Aviso): Promise<number> {
+export async function enviarPush(usuarioId: string, { vigencia = 3600, ...aviso }: Aviso): Promise<number> {
   if (!configurar()) return 0;
 
   const subs = await consultar<{ endpoint: string; p256dh: string; auth: string }>(
     `SELECT endpoint, p256dh, auth FROM usuario_push_subscription WHERE usuario_id = $1 AND activa`,
     [usuarioId],
   );
+
+  if (subs.length === 0) return 0;
   // El número de avisos sin leer viaja con el push: el service worker lo pone en el icono de la app
   // instalada, que es donde se mira en el teléfono con el portal cerrado.
   const [fila] = await consultar<{ n: number }>(
@@ -48,7 +50,7 @@ export async function enviarPush(usuarioId: string, aviso: Aviso): Promise<numbe
   await Promise.all(
     subs.map(async (s) => {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, cuerpo, { TTL: 3600, urgency: "high" });
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, cuerpo, { TTL: vigencia, urgency: "high" });
         enviados += 1;
       } catch (error) {
         const { statusCode: estado, body } = error as { statusCode?: number; body?: unknown };

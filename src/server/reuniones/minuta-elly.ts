@@ -3,6 +3,7 @@ import type { HerramientaModelo } from "@/lib/gemini";
 import { envolverDatos } from "@/lib/ia-seguridad";
 import { hayClaveIA, llamarModelo, modeloIA } from "@/lib/modelo-ia";
 
+import { invitadosDeReunion } from "./invitados";
 import { asistenciaDeReunion, transcripcionDeReunion, type ReunionSala } from "./sala";
 
 /**
@@ -77,7 +78,7 @@ export type ResultadoMinuta = { texto: string } | { error: "sin_ia" | "sin_notas
 
 export async function redactarMinuta(reunion: ReunionSala, usuario: { id: string; rol: string }, idioma: "es" | "en"): Promise<ResultadoMinuta> {
   if (!hayClaveIA()) return { error: "sin_ia" };
-  const [frases, convocados] = await Promise.all([transcripcionDeReunion(reunion.id), asistenciaDeReunion(reunion.id)]);
+  const [frases, convocados, invitados] = await Promise.all([transcripcionDeReunion(reunion.id), asistenciaDeReunion(reunion.id), invitadosDeReunion(reunion.id)]);
 
   if (frases.length === 0) return { error: "sin_notas" };
   const inicio = Date.now();
@@ -99,7 +100,7 @@ export async function redactarMinuta(reunion: ReunionSala, usuario: { id: string
             `Redacta la minuta en ${idioma === "en" ? "inglés" : "español"}.`,
             `Fecha: ${reunion.fecha}, de ${reunion.hora_inicio} a ${reunion.hora_fin}.`,
             `Título y agenda:\n${envolverDatos(`${reunion.titulo}\n${reunion.agenda ?? ""}`)}`,
-            `Estuvieron: ${envolverDatos(convocados.filter((c) => c.minutos > 0 || c.dentro).map((c) => c.nombre).join(", "))}`,
+            `Estuvieron: ${envolverDatos([...convocados.filter((c) => c.minutos > 0 || c.dentro), ...invitados].map((c) => c.nombre).join(", "))}`,
             `Transcripción:\n${envolverDatos(dicho)}`,
           ].join("\n\n"),
         },

@@ -48,6 +48,7 @@ export default async function PaginaSalaNativa({ params }: { params: Promise<{ l
         conServidor={conServidor}
         clase={reunion.clase_origen && reunion.clase_id ? `/portal/${reunion.dirige ? "profesor" : "estudiante"}/clases/${claveDeClase(reunion.clase_origen, reunion.clase_id)}` : null}
         dirige={reunion.dirige}
+        admite={reunion.admite}
         puedeGrabar={reunion.graba}
         puedeNotas={reunion.notas}
       />

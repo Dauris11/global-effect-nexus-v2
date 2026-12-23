@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RealtimeChannel } from "@supabase/supabase-js";
+import { createClient, type RealtimeChannel, type SupabaseClient } from "@supabase/supabase-js";
 
 import { LATIDO_SALA_MS, REACCIONES_SALA, type ReaccionSala } from "@/lib/reuniones";
 import { crearClienteNavegador } from "@/lib/supabase/client";
@@ -24,7 +24,7 @@ import { Publicador, Suscriptor, type Deseada, type Publicado } from "./sfu-clie
  */
 
 /** Lo que cada quien publica de sí mismo. */
-export type Presencia = { nombre: string; en: number; mic: boolean; cam: boolean; mano: number | null; pantalla: boolean; graba: boolean; notas: boolean; sfu?: Publicado; v: number };
+export type Presencia = { nombre: string; en: number; mic: boolean; cam: boolean; mano: number | null; pantalla: boolean; graba: boolean; notas: boolean; invitado?: boolean; sfu?: Publicado; v: number };
 
 export type Persona = Presencia & {
   clave: string;
@@ -52,6 +52,7 @@ type Evento =
   | { tipo: "estado"; de: string; estado: Presencia }
   | { tipo: "adios"; de: string }
   | { tipo: "silenciar"; de: string }
+  | { tipo: "sacar"; de: string; a: string }
   | { tipo: "terminar"; de: string };
 
 /** Tope de subida POR PERSONA según a cuántos se envía. Con 5, subir 720p a todos serían 7 Mbps: casi nadie los tiene. */
@@ -72,8 +73,28 @@ const UMBRAL_VOZ = 0.02;
 
 const conDispositivo = (base: MediaTrackConstraints, id?: string): MediaTrackConstraints => (id ? { ...base, deviceId: { exact: id } } : base);
 
+/**
+ * El canal de un invitado sin cuenta va con su propio cliente y un pase que da el servidor. Nunca con el del portal: ese
+ * lee la sesión de las cookies, y en un navegador compartido mezclaría a las dos personas.
+ */
+function clienteInvitado(reunionId: string): SupabaseClient {
+  let guardado: { pase: string; hasta: number } | null = null;
+
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    accessToken: async () => {
+      if (guardado && guardado.hasta > Date.now()) return guardado.pase;
+      const r = await fetch(`/api/reuniones/${reunionId}/pase`, { method: "POST" }).catch(() => null);
+      const datos = r?.ok ? ((await r.json()) as { pase: string; segundos: number }) : null;
+
+      if (datos) guardado = { pase: datos.pase, hasta: Date.now() + (datos.segundos - 300) * 1000 };
+
+      return guardado?.pase ?? null;
+    },
+  });
+}
+
 export function useSala({
-  reunionId, yo, servidoresIce, maximo, conServidor, discreto,
+  reunionId, yo, servidoresIce, maximo, conServidor, discreto, invitado,
 }: {
   reunionId: string;
   yo: { id: string; nombre: string };
@@ -83,11 +104,13 @@ export function useSala({
   conServidor: boolean;
   /** Entrar con la cámara y el micrófono apagados (los estudiantes de una clase). */
   discreto: boolean;
+  /** Entró por el enlace, sin cuenta del portal. */
+  invitado: boolean;
 }) {
   const [fase, setFase] = useState<FaseSala>("previa");
   const [local, setLocal] = useState<MediaStream | null>(null);
   const [miPantalla, setMiPantalla] = useState<MediaStream | null>(null);
-  const [mio, setMio] = useState<Presencia>({ nombre: yo.nombre, en: 0, mic: true, cam: true, mano: null, pantalla: false, graba: false, notas: false, v: 0 });
+  const [mio, setMio] = useState<Presencia>({ nombre: yo.nombre, en: 0, mic: true, cam: true, mano: null, pantalla: false, graba: false, notas: false, invitado, v: 0 });
   const [clave, setClave] = useState("");
   const [presentes, setPresentes] = useState<Record<string, Presencia>>({});
   const [pares, setPares] = useState<Record<string, Vista>>({});
@@ -112,6 +135,7 @@ export function useSala({
   const recientes = useRef(new Map<string, Presencia>());
   const ultimaPresencia = useRef(0);
   const canal = useRef<RealtimeChannel | null>(null);
+  const cliente = useRef<SupabaseClient | null>(null);
   const flujo = useRef<MediaStream | null>(null);
   const pantalla = useRef<MediaStreamTrack | null>(null);
   const miClave = useRef("");
@@ -331,7 +355,7 @@ export function useSala({
     if (canal.current) {
       emitir({ tipo: "adios", de: miClave.current });
       if (miEstado.current.en) anotar("sale");
-      void crearClienteNavegador().removeChannel(canal.current);
+      void cliente.current?.removeChannel(canal.current);
       canal.current = null;
     }
     for (const r of relojes.current) clearInterval(r);
@@ -569,7 +593,18 @@ export function useSala({
       if (!miEstado.current.mic) return;
       ponerMicrofono(false);
       setMeSilenciaron(true);
-    } else if (e.tipo === "terminar") salir("terminada");
+    } else if (e.tipo === "terminar") {
+      // Por el canal puede escribirlo cualquiera que esté dentro: solo se obedece si la base dice que terminó.
+      void fetch(`/api/reuniones/${reunionId}/pase`)
+        .then((r) => r.json())
+        .then((d: { terminada?: boolean }) => d.terminada === true && canal.current && salir("terminada"))
+        .catch(() => undefined);
+    } else if (e.tipo === "sacar" && invitado && e.a === miClave.current) {
+      // Igual aquí: se sale si el servidor ya no le da pase.
+      void fetch(`/api/reuniones/${reunionId}/pase`, { method: "POST" })
+        .then((r) => r.status === 404 && canal.current && salir("sin_acceso"))
+        .catch(() => undefined);
+    }
   };
 
   const entrar = async () => {
@@ -577,7 +612,7 @@ export function useSala({
     miClave.current = `${yo.id}:${crypto.randomUUID().slice(0, 8)}`;
     setClave(miClave.current);
     void audio.current?.resume().catch(() => undefined);
-    const supabase = crearClienteNavegador();
+    const supabase = (cliente.current ??= invitado ? clienteInvitado(reunionId) : crearClienteNavegador());
 
     // El canal privado se autoriza con la sesión de quien entra: sin esto Realtime lo trataría como anónimo.
     await supabase.realtime.setAuth();
@@ -781,6 +816,7 @@ export function useSala({
     alternarMicrofono, alternarCamara, alternarPantalla, elegir,
     alternarMano: () => cambiarMio({ mano: miEstado.current.mano ? null : Date.now() }),
     silenciarATodos: () => emitir({ tipo: "silenciar", de: miClave.current }),
+    avisarSacado: (a: string) => emitir({ tipo: "sacar", de: miClave.current, a }),
     reaccionar, escribir, decirFrase, cambiarMio,
   };
 }

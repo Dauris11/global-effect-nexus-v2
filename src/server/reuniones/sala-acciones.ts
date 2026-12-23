@@ -13,8 +13,9 @@ import { borrarGrabacion, firmarGrabacion } from "@/lib/supabase/almacen";
 import { claseDelDocente } from "@/server/profesor/clases";
 
 import { abrirClase, asistenciaAClase } from "./clase-en-linea";
+import { admitir, despedir, tokenDeEnlace } from "./invitados";
 import { redactarMinuta } from "./minuta-elly";
-import { reunionDeSala } from "./sala";
+import { reunionDeSala, salaAbierta } from "./sala";
 
 export type ErrorSala = "sin_permiso" | "sin_ia" | "sin_notas" | "fallo_ia" | "sin_espacio" | "error";
 
@@ -68,6 +69,34 @@ export async function iniciarClaseAction(origen: OrigenClase, claseId: string): 
 
     return { error: "error" };
   }
+}
+
+/** El enlace para compartir (la parte secreta; la dirección la pone el navegador). */
+export async function enlaceDeReunionAction(reunionId: string): Promise<{ token?: string; error?: ErrorSala }> {
+  const usuario = await requerirUsuario();
+  const reunion = await reunionDeSala(String(reunionId), usuario);
+
+  if (!reunion?.admite) return { error: "sin_permiso" };
+  const token = await tokenDeEnlace(reunion.id);
+
+  if (!token) return { error: "error" };
+  await registrar({ usuarioId: usuario.id, accion: "reunion.enlace_compartido", entidad: "reunion", entidadId: reunion.id });
+
+  return { token };
+}
+
+/** Admitir o no a quien espera, o sacar a un invitado que ya entró. */
+export async function atenderInvitadoAction(reunionId: string, invitadoId: string, admite: boolean): Promise<{ error?: ErrorSala }> {
+  const usuario = await requerirUsuario();
+  const reunion = await reunionDeSala(String(reunionId), usuario);
+
+  if (!reunion?.admite || !salaAbierta(reunion) || reunion.estado === "realizada") return { error: "sin_permiso" };
+  const hecho = await (admite === true ? admitir : despedir)(reunion.id, String(invitadoId), usuario.id);
+
+  if (!hecho) return { error: "error" };
+  await registrar({ usuarioId: usuario.id, accion: admite === true ? "reunion.invitado_admitido" : "reunion.invitado_rechazado", entidad: "reunion", entidadId: reunion.id, datos: { invitado: String(invitadoId) } });
+
+  return {};
 }
 
 /** Enciende o apaga las notas de Elly. Con ellas apagadas el servidor no acepta ninguna frase. */

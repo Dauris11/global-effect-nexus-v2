@@ -216,3 +216,13 @@ export async function enlaceParaEstablecerClave(email: string, destino: string):
 
   return generado?.enlace ?? null;
 }
+
+/** Borra una identidad de acceso. Que ya no exista cuenta como borrada. */
+export async function borrarIdentidad(id: string): Promise<boolean> {
+  const res = await admin<unknown>(`/users/${id}`, { method: "DELETE" });
+
+  if (res.ok || res.estado === 404) return true;
+  console.error("[auth] no se pudo borrar la identidad:", res.estado, res.mensaje);
+
+  return false;
+}

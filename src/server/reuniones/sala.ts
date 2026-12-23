@@ -29,6 +29,8 @@ export type ReunionSala = {
   clase_id: string | null;
   /** Dirige: organizador o `reuniones.gestionar`. Es quien pasa lista y termina la llamada. */
   dirige: boolean;
+  /** Puede compartir el enlace y admitir a quien espera: quien dirige y, en una reunión, el personal convocado. */
+  admite: boolean;
   /** Dirige y además tiene `reuniones.grabar` / `reuniones.notas` (con `ia.usar`). */
   graba: boolean;
   notas: boolean;
@@ -42,7 +44,7 @@ export async function reunionDeSala(id: string, usuario: UsuarioConPermisos & { 
   if (!UUID.test(id)) return null;
   const gestiona = usuarioTienePermiso(usuario, "reuniones.gestionar");
 
-  const reunion = await consultarUna<Omit<ReunionSala, "graba" | "notas">>(
+  const reunion = await consultarUna<Omit<ReunionSala, "graba" | "notas" | "admite">>(
     `SELECT r.id, r.folio, r.titulo, r.tipo, r.modalidad, r.plataforma, to_char(r.fecha, 'YYYY-MM-DD') AS fecha,
             to_char(r.hora_inicio, 'HH24:MI') AS hora_inicio, to_char(r.hora_fin, 'HH24:MI') AS hora_fin,
             r.estado, r.agenda, r.conclusiones_o_minuta, r.minuta_borrador, r.organizador_usuario_id,
@@ -66,6 +68,7 @@ export async function reunionDeSala(id: string, usuario: UsuarioConPermisos & { 
   return (
     reunion && {
       ...reunion,
+      admite: reunion.dirige || (reunion.tipo !== "clase" && usuario.rol !== "estudiante"),
       graba: reunion.dirige && usuarioTienePermiso(usuario, "reuniones.grabar"),
       notas: reunion.dirige && usuarioTienePermiso(usuario, "reuniones.notas") && usuarioTienePermiso(usuario, "ia.usar"),
     }
@@ -176,9 +179,9 @@ export type FraseReunion = {
 
 export async function transcripcionDeReunion(reunionId: string): Promise<FraseReunion[]> {
   return consultar<FraseReunion>(
-    `SELECT t.id::text AS id, u.nombre, to_char(t.dicho_en AT TIME ZONE 'America/Santo_Domingo', 'HH24:MI') AS hora, t.texto,
+    `SELECT t.id::text AS id, coalesce(u.nombre, i.nombre) AS nombre, to_char(t.dicho_en AT TIME ZONE 'America/Santo_Domingo', 'HH24:MI') AS hora, t.texto,
             to_char((t.dicho_en + make_interval(days => $2)) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS caduca
-       FROM reunion_transcripcion t JOIN usuario u ON u.id = t.usuario_id
+       FROM reunion_transcripcion t LEFT JOIN usuario u ON u.id = t.usuario_id LEFT JOIN reunion_invitado i ON i.id = t.invitado_id
       WHERE t.reunion_id = $1 AND t.dicho_en > now() - make_interval(days => $2)
       ORDER BY t.dicho_en, t.id LIMIT 5000`,
     [reunionId, DIAS_GRABACION],

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import type { PoolClient } from "pg";
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
@@ -20,6 +21,7 @@ import {
   type TipoReunion,
 } from "@/lib/reuniones";
 import { enlaceSeguro, proveedorDeEnlace } from "@/lib/enlaces-llamada";
+import { soltarInvitados } from "@/server/reuniones/invitados";
 import { cerrarAsistencia } from "@/server/reuniones/sala";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 
@@ -619,6 +621,8 @@ export async function cambiarEstadoLlamadaAction(
     });
 
     if (!actualizada) return { error: "sin_permiso_modificar" };
+    // Después de responder: si falla, el cron diario las borra igual, y con la reunión terminada ya no abren nada.
+    if (nuevoEstado === "realizada") after(() => soltarInvitados(reunionId).catch((e) => console.error("[sala] invitados", e)));
 
     await registrar({
       usuarioId: usuario.id,

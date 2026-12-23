@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { usuarioVerificado } from "@/lib/auth";
-import { puedeEntrar, reunionDeSala, salaAbierta } from "@/server/reuniones/sala";
+import { quienEstaEnSala } from "@/server/reuniones/invitados";
 import { firmarPase, llamarSfu, paseValido, sfuConfigurado, type RespuestaSfu } from "@/server/reuniones/sfu";
 
 export const maxDuration = 30;
@@ -24,7 +23,7 @@ const mal = (error: string, status = 400) => NextResponse.json({ error }, { stat
 const pasar = (r: RespuestaSfu) => NextResponse.json(r.datos, { status: r.estado >= 200 && r.estado < 300 ? 200 : r.estado, headers: { "Cache-Control": "no-store" } });
 
 /**
- * Lo único que el navegador puede pedirle al servidor de video. Abrir una sesión pide cuenta y estar convocado; lo
+ * Lo único que el navegador puede pedirle al servidor de video. Abrir una sesión pide poder entrar a esta reunión (convocado o invitado admitido); lo
  * demás va con el pase firmado de esa sesión (ver `sfu.ts`), que solo se da aquí.
  */
 export async function POST(peticion: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -36,14 +35,7 @@ export async function POST(peticion: Request, { params }: { params: Promise<{ id
   if (c.op === "sesion") {
     const recienEntrado = paseValido(c.pase, "segunda", id, c.sesion);
 
-    if (!recienEntrado) {
-      const usuario = await usuarioVerificado();
-
-      if (!usuario) return mal("noAutorizado", 401);
-      const reunion = await reunionDeSala(id, usuario);
-
-      if (!reunion || !salaAbierta(reunion) || !(await puedeEntrar(id, usuario.id))) return mal("noEncontrado", 404);
-    }
+    if (!recienEntrado && !(await quienEstaEnSala(id))) return mal("noEncontrado", 404);
     const r = await llamarSfu("POST", "sessions/new");
     const sesion = r.datos.sessionId;
 

@@ -9,17 +9,18 @@ import { AlertCircle, ArrowLeft, Mic, MicOff, Video, VideoOff } from "@/componen
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
+import { Control } from "./control";
 import type { Sala } from "./use-sala";
 
 /** Antes de entrar: verse, comprobar que el micrófono oye y elegir con qué cámara y micrófono. */
-export function Previa({ sala, titulo, horario, nombre, maximo, volver }: { sala: Sala; volver: string | null; titulo: string; horario: string; nombre: string; maximo: number }) {
+export function Previa({ sala, titulo, horario, nombre, maximo, volver, invitado }: { invitado: boolean; sala: Sala; volver: string | null; titulo: string; horario: string; nombre: string; maximo: number }) {
   const t = useTranslations("salaNativa");
   const video = useRef<HTMLVideoElement>(null);
   const { fase, permiso, local, mio, nivelPropio } = sala;
   const cerrada = fase === "llena" || fase === "sin_acceso";
   const aviso =
     fase === "llena" ? t("llena", { n: maximo })
-    : fase === "sin_acceso" ? t("sinAcceso")
+    : fase === "sin_acceso" ? t(invitado ? "teSacaron" : "sinAcceso")
     : fase === "error" ? t("error")
     : permiso === "sin_micro" ? t("sinMicro")
     : permiso === "sin_camara" ? t("sinCamara")
@@ -40,12 +41,8 @@ export function Previa({ sala, titulo, horario, nombre, maximo, volver }: { sala
             </div>
           )}
           <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
-            <Button variant={mio.mic ? "outline" : "default"} size="icon-lg" onClick={sala.alternarMicrofono} aria-pressed={!mio.mic} aria-label={mio.mic ? t("silenciar") : t("activarMicro")}>
-              {mio.mic ? <Mic /> : <MicOff />}
-            </Button>
-            <Button variant={mio.cam ? "outline" : "default"} size="icon-lg" onClick={() => void sala.alternarCamara()} aria-pressed={!mio.cam} aria-label={mio.cam ? t("apagarCamara") : t("encenderCamara")}>
-              {mio.cam ? <Video /> : <VideoOff />}
-            </Button>
+            <Control icono={mio.mic ? Mic : MicOff} texto={t("corto.micro")} accion={mio.mic ? t("silenciar") : t("activarMicro")} apagado={!mio.mic} onClick={sala.alternarMicrofono} />
+            <Control icono={mio.cam ? Video : VideoOff} texto={t("camara")} accion={mio.cam ? t("apagarCamara") : t("encenderCamara")} apagado={!mio.cam} onClick={() => void sala.alternarCamara()} />
           </div>
         </div>
         <Nivel leer={nivelPropio} etiqueta={t("nivelMicro")} />
@@ -76,12 +73,14 @@ export function Previa({ sala, titulo, horario, nombre, maximo, volver }: { sala
               {t("reintentarPermiso")}
             </Button>
           )}
+          {!invitado && (
           <Button asChild variant="outline" size="lg">
             <Link href={volver ?? "/calendario/reuniones"}>
               <ArrowLeft className="size-4" />
               {volver ? t("volverClase") : t("volver")}
             </Link>
           </Button>
+          )}
         </div>
       </div>
     </div>

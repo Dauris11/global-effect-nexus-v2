@@ -76,9 +76,10 @@ const ESPACIOS_BASE = [
  */
 const ESPACIOS_PUBLICOS = ["common", "export", "nav", "auth", "roles", "appUi", "entidades", "estados"] as const;
 
-export async function mensajesPublicos() {
+/** `extra`: lo que use además una ruta pública concreta (la sala de un invitado, por ejemplo). */
+export async function mensajesPublicos(extra: readonly string[] = []) {
   const todos = await getMessages();
-  const permitidos = new Set<string>(ESPACIOS_PUBLICOS);
+  const permitidos = new Set<string>([...ESPACIOS_PUBLICOS, ...extra]);
   return Object.fromEntries(Object.entries(todos).filter(([espacio]) => permitidos.has(espacio)));
 }
 

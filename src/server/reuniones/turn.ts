@@ -1,3 +1,5 @@
+import { clavesSfu } from "./sfu-claves";
+
 /**
  * Servidores para atravesar la red en las videollamadas. STUN (gratis, de Google) basta en casa y en la mayoría de
  * oficinas; detrás del NAT de los datos móviles hace falta un TURN. Dos formas de tenerlo:
@@ -12,8 +14,11 @@ const STUN: RTCIceServer = { urls: ["stun:stun.l.google.com:19302", "stun:stun.c
 /** Más que la reunión más larga; Cloudflare admite hasta 48 horas. */
 const VIGENCIA_SEGUNDOS = 12 * 60 * 60;
 
+/** Las `TURN_KEY_*` solo son de TURN si el servidor de video tiene las suyas (ver `sfu-claves.ts`). */
+const turnDeCloudflare = () => Boolean(process.env.TURN_KEY_ID && process.env.TURN_KEY_API_TOKEN) && !clavesSfu().prestadas;
+
 export const turnConfigurado = () =>
-  Boolean((process.env.TURN_KEY_ID && process.env.TURN_KEY_API_TOKEN) || (process.env.TURN_URL && process.env.TURN_USUARIO && process.env.TURN_CLAVE));
+  Boolean(turnDeCloudflare() || (process.env.TURN_URL && process.env.TURN_USUARIO && process.env.TURN_CLAVE));
 
 async function deCloudflare(id: string, clave: string): Promise<RTCIceServer[] | null> {
   try {
@@ -39,7 +44,7 @@ async function deCloudflare(id: string, clave: string): Promise<RTCIceServer[] |
 export async function servidoresIce(): Promise<RTCIceServer[]> {
   const { TURN_KEY_ID, TURN_KEY_API_TOKEN, TURN_URL, TURN_USUARIO, TURN_CLAVE } = process.env;
 
-  if (TURN_KEY_ID && TURN_KEY_API_TOKEN) {
+  if (turnDeCloudflare() && TURN_KEY_ID && TURN_KEY_API_TOKEN) {
     const servidores = await deCloudflare(TURN_KEY_ID.trim(), TURN_KEY_API_TOKEN.trim());
 
     if (servidores) return servidores;

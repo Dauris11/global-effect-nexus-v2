@@ -152,6 +152,13 @@ export type CandidatoParticipante = {
 
 // ── Sala nativa: asistencia, notas y grabación (0219) ─────────────────────────
 
+/** Quien pidió entrar por el enlace compartido (0223). */
+export type EstadoInvitado = "espera" | "admitido" | "rechazado" | "retirado";
+export type PersonaEnEspera = { id: string; nombre: string; con_cuenta: boolean };
+
+/** Cada cuánto pregunta la pantalla de espera si ya lo admitieron, y la sala si hay alguien esperando. */
+export const PREGUNTA_ESPERA_MS = 4_000;
+
 /** Cada cuánto dice el navegador «sigo aquí». Si se cierra de golpe, la salida es el último latido. */
 export const LATIDO_SALA_MS = 30_000;
 

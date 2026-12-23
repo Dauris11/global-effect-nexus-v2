@@ -54,6 +54,7 @@ import type {
   MetricasReuniones,
   Reunion,
 } from "@/lib/reuniones";
+import { CompartirEnlace } from "@/components/reuniones/compartir-enlace";
 import { BotonUnirseLlamada } from "@/components/reuniones/boton-unirse-llamada";
 import { FormularioAgendarReunion } from "@/components/reuniones/formulario-agendar-reunion";
 import { abrirVentanaLlamada, enlaceSeguro } from "@/lib/enlaces-llamada";
@@ -555,6 +556,8 @@ export function HubReuniones({
                               variante={r.estado === "en_curso" ? "default" : "outline"}
                             />
                           )}
+
+                          {r.plataforma === "nativa" && <CompartirEnlace reunionId={r.id} titulo={r.titulo} />}
 
                           {esAnfitrionOAdmin && r.estado === "en_curso" && (
                             <Button

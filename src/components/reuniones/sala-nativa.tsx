@@ -4,17 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import {
-  AlertCircle, ChevronLeft, ChevronRight, Circle, CircleStop, Hand, Info, Maximize, MessageSquare, Mic, MicOff, MonitorUp, NotebookPen, PhoneOff, Settings2, SmilePlus, Sparkles, Users, Video, VideoOff, WifiOff,
-} from "@/components/ui/icon";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Circle, Info, Mic, MicOff, Sparkles, WifiOff } from "@/components/ui/icon";
 import { useRouter } from "@/i18n/navigation";
-import { REACCIONES_SALA, RECUADROS_POR_PAGINA } from "@/lib/reuniones";
+import { RECUADROS_POR_PAGINA } from "@/lib/reuniones";
 import { cn } from "@/lib/utils";
 import { cambiarEstadoLlamadaAction } from "@/server/reuniones/acciones";
 import { alternarNotasAction } from "@/server/reuniones/sala-acciones";
 
-import { ICONO_REACCION, Mosaico, Voces } from "./sala/mosaico";
+import { CompartirEnlace } from "./compartir-enlace";
+import { Controles } from "./sala/controles";
+import { EnEspera } from "./sala/en-espera";
+import { Mosaico, Voces } from "./sala/mosaico";
 import { Ajustes, Chat, NotasVivas, PanelSala, Personas, type PestanaPanel } from "./sala/panel";
 import { Previa } from "./sala/previa";
 import { useGrabacion } from "./sala/use-grabacion";
@@ -29,7 +29,7 @@ import { useSala } from "./sala/use-sala";
  * el aviso sale de Presence, no de un mensaje suelto.
  */
 export function SalaNativa({
-  reunionId, titulo, horario, yo, servidoresIce, maximo, conServidor, clase, dirige, puedeGrabar, puedeNotas,
+  reunionId, titulo, horario, yo, servidoresIce, maximo, conServidor, clase, dirige, admite, puedeGrabar, puedeNotas, invitado = false,
 }: {
   reunionId: string;
   titulo: string;
@@ -41,13 +41,17 @@ export function SalaNativa({
   /** Página de la clase, si la sala es de una clase en línea: a dónde se vuelve. */
   clase: string | null;
   dirige: boolean;
+  /** Puede compartir el enlace y admitir a quien espera. */
+  admite: boolean;
+  /** Entró por el enlace sin cuenta: no tiene páginas del portal a las que volver. */
+  invitado?: boolean;
   puedeGrabar: boolean;
   puedeNotas: boolean;
 }) {
   const t = useTranslations("salaNativa");
   const idioma = useLocale() === "en" ? "en" : "es";
   const router = useRouter();
-  const sala = useSala({ reunionId, yo, servidoresIce, maximo, conServidor, discreto: Boolean(clase) && !dirige });
+  const sala = useSala({ reunionId, yo, servidoresIce, maximo, conServidor, discreto: Boolean(clase) && !dirige, invitado });
   const { fase, personas, mio } = sala;
   const dentro = fase === "dentro";
   const [panel, setPanel] = useState<PestanaPanel | null>(null);
@@ -66,11 +70,11 @@ export function SalaNativa({
 
   // Cuando la reunión termina, quien la dirige pasa directo al acta: ahí están la lista, la grabación y la minuta.
   useEffect(() => {
-    if (fase !== "terminada") return;
+    if (fase !== "terminada" || invitado) return;
     router.push(clase && !dirige ? clase : `/calendario/reuniones/acta/${reunionId}`);
     // La página de la clase ya se visitó al entrar: sin refrescarla seguiría ofreciendo la clase en vivo.
     router.refresh();
-  }, [fase, reunionId, router, clase, dirige]);
+  }, [fase, reunionId, router, clase, dirige, invitado]);
 
   // Cerrar la pestaña grabando pierde el final: el navegador lo pregunta.
   const grabando = grabacion.tipo !== null;
@@ -99,7 +103,16 @@ export function SalaNativa({
     if (dentro) mirar(clavesEnVista ? clavesEnVista.split(" ") : [], grande);
   }, [dentro, clavesEnVista, grande, mirar]);
 
-  if (!dentro) return <Previa volver={clase} sala={sala} titulo={titulo} horario={horario} nombre={yo.nombre} maximo={maximo} />;
+  if (fase === "terminada" && invitado) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-16 text-center">
+        <CheckCircle2 className="size-6 text-marca-600" aria-hidden />
+        <h1 className="text-page font-semibold text-tinta">{t("espera.termino")}</h1>
+        <p className="text-body text-tinta-2">{t("espera.gracias")}</p>
+      </div>
+    );
+  }
+  if (!dentro) return <Previa invitado={invitado} volver={clase} sala={sala} titulo={titulo} horario={horario} nombre={yo.nombre} maximo={maximo} />;
 
   const sinLeer = panel === "chat" ? 0 : sala.chat.filter((m) => !m.mio).length - leidos;
   const abrir = (cual: PestanaPanel) => {
@@ -146,6 +159,7 @@ export function SalaNativa({
           <h1 className="text-section truncate font-semibold text-tinta">{titulo}</h1>
           <p className="text-meta text-tinta-2">{t("personas", { n: total, maximo })}</p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap items-center gap-2" role="status">
           {sala.reconectando && (
             <span className="text-label flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1 font-medium text-background">
@@ -167,8 +181,11 @@ export function SalaNativa({
             </span>
           )}
         </div>
+        {admite && <CompartirEnlace reunionId={reunionId} titulo={titulo} />}
+        </div>
       </div>
 
+      {admite && <EnEspera reunionId={reunionId} />}
       {aviso && (
         <p role="alert" className="text-label flex flex-wrap items-center gap-2 rounded-control bg-tinta px-3 py-2 text-background">
           <AlertCircle className="size-4 shrink-0" />
@@ -220,7 +237,7 @@ export function SalaNativa({
         {panel && (
           <PanelSala pestana={panel} alCerrar={() => abrir(panel)}>
             {panel === "chat" && <Chat mensajes={sala.chat} escribir={sala.escribir} />}
-            {panel === "personas" && <Personas sala={sala} reunionId={reunionId} dirige={dirige} />}
+            {panel === "personas" && <Personas sala={sala} reunionId={reunionId} dirige={dirige} admite={admite} />}
             {panel === "ajustes" && <Ajustes sala={sala} />}
             {panel === "notas" && (
               <NotasVivas frases={sala.frases} activas={notasActivas}>
@@ -242,110 +259,19 @@ export function SalaNativa({
         )}
       </div>
 
-      {/* Controles abajo y centrados, de 44 px, como en cualquier app de llamadas. */}
-      <div role="toolbar" aria-label={t("controles")} className="flex flex-wrap items-center justify-center gap-2 md:px-14">
-        <Button variant={mio.mic ? "outline" : "default"} size="icon-lg" onClick={sala.alternarMicrofono} title={mio.mic ? t("silenciar") : t("activarMicro")} aria-label={mio.mic ? t("silenciar") : t("activarMicro")} aria-pressed={!mio.mic}>
-          {mio.mic ? <Mic /> : <MicOff />}
-        </Button>
-        <Button variant={mio.cam ? "outline" : "default"} size="icon-lg" onClick={() => void sala.alternarCamara()} title={mio.cam ? t("apagarCamara") : t("encenderCamara")} aria-label={mio.cam ? t("apagarCamara") : t("encenderCamara")} aria-pressed={!mio.cam}>
-          {mio.cam ? <Video /> : <VideoOff />}
-        </Button>
-        <Button variant={mio.pantalla ? "default" : "outline"} size="icon-lg" onClick={() => void sala.alternarPantalla()} title={t("compartir")} aria-label={t("compartir")} aria-pressed={mio.pantalla} className="max-md:hidden">
-          <MonitorUp />
-        </Button>
-        <Button variant={mio.mano ? "default" : "outline"} size="icon-lg" onClick={sala.alternarMano} title={mio.mano ? t("bajarMano") : t("levantarMano")} aria-label={mio.mano ? t("bajarMano") : t("levantarMano")} aria-pressed={Boolean(mio.mano)}>
-          <Hand />
-        </Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon-lg" title={t("reaccionar")} aria-label={t("reaccionar")}>
-              <SmilePlus />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="center" className="flex min-w-0 gap-1 rounded-full">
-            {REACCIONES_SALA.map((r) => {
-              const Icono = ICONO_REACCION[r];
-
-              return (
-                <DropdownMenuItem key={r} onSelect={() => sala.reaccionar(r)} aria-label={t(`reacciones.${r}`)} title={t(`reacciones.${r}`)} className="size-11 justify-center rounded-full">
-                  <Icono className="size-5" />
-                </DropdownMenuItem>
-              );
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <Button variant={panel === "chat" ? "default" : "outline"} size="icon-lg" onClick={() => abrir("chat")} title={t("panel.chat")} aria-label={sinLeer > 0 ? t("chatSinLeer", { n: sinLeer }) : t("panel.chat")} aria-pressed={panel === "chat"} className="relative">
-          <MessageSquare />
-          {sinLeer > 0 && <span className="text-meta absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-tinta px-1 font-semibold text-background">{sinLeer}</span>}
-        </Button>
-        <Button variant={panel === "personas" ? "default" : "outline"} size="icon-lg" onClick={() => abrir("personas")} title={dirige ? t("personasYLista") : t("panel.personas")} aria-label={dirige ? t("personasYLista") : t("panel.personas")} aria-pressed={panel === "personas"}>
-          <Users />
-        </Button>
-        {(notasActivas || sala.frases.length > 0) && (
-          <Button variant={panel === "notas" ? "default" : "outline"} size="icon-lg" onClick={() => abrir("notas")} title={t("panel.notas")} aria-label={t("panel.notas")} aria-pressed={panel === "notas"}>
-            <NotebookPen />
-          </Button>
-        )}
-        <Button variant={panel === "ajustes" ? "default" : "outline"} size="icon-lg" onClick={() => abrir("ajustes")} title={t("panel.ajustes")} aria-label={t("panel.ajustes")} aria-pressed={panel === "ajustes"}>
-          <Settings2 />
-        </Button>
-        <Button variant="outline" size="icon-lg" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : escenario.current?.requestFullscreen?.())} title={t("pantallaCompleta")} aria-label={t("pantallaCompleta")} className="max-md:hidden">
-          <Maximize />
-        </Button>
-
-        {dirige && puedeNotas && (
-          <Button variant={mio.notas ? "default" : "outline"} size="lg" onClick={() => void alternarNotas()} aria-pressed={mio.notas}>
-            <Sparkles className="size-4" />
-            {mio.notas ? t("notas.parar") : t("notas.empezar")}
-          </Button>
-        )}
-        {puedeGrabar &&
-          (grabando ? (
-            <Button size="lg" onClick={() => void grabacion.detener()} cargando={grabacion.ocupada}>
-              <CircleStop className="size-4" />
-              {t("grabar.parar")}
-            </Button>
-          ) : (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="lg" cargando={grabacion.ocupada} disabled={graban}>
-                  <Circle className="size-4" />
-                  {t("grabar.empezar")}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent side="top" align="center">
-                <DropdownMenuItem onSelect={() => void grabacion.iniciar("video")}>
-                  <Video />
-                  {t("grabar.video")}
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => void grabacion.iniciar("audio")}>
-                  <Mic />
-                  {t("grabar.audio")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ))}
-
-        {dirige ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="lg" cargando={cerrando} className="bg-tinta text-background hover:bg-tinta/90">
-                <PhoneOff className="size-4" />
-                {t("salir")}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="end">
-              <DropdownMenuItem onSelect={() => void colgar()}>{t("salirSolo")}</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => void terminar()}>{t("terminarParaTodos")}</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : (
-          <Button size="lg" onClick={() => void colgar()} className="bg-tinta text-background hover:bg-tinta/90">
-            <PhoneOff className="size-4" />
-            {t("salir")}
-          </Button>
-        )}
-      </div>
+      <Controles
+        sala={sala}
+        panel={panel}
+        abrir={abrir}
+        sinLeer={sinLeer}
+        dirige={dirige}
+        notas={{ puede: dirige && puedeNotas, hay: notasActivas || sala.frases.length > 0, alternar: () => void alternarNotas() }}
+        grabacion={{ puede: puedeGrabar, grabando, ocupada: grabacion.ocupada, otro: graban, iniciar: (tipo) => void grabacion.iniciar(tipo), detener: () => void grabacion.detener() }}
+        pantallaCompleta={() => void (document.fullscreenElement ? document.exitFullscreen() : escenario.current?.requestFullscreen?.())}
+        cerrando={cerrando}
+        colgar={() => void colgar()}
+        terminar={() => void terminar()}
+      />
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+import { clavesSfu as claves } from "./sfu-claves";
+
 /**
  * El servidor de video (SFU) de Cloudflare: cada persona sube su video UNA vez y él lo reparte. Con navegador a
  * navegador, en una clase de 25 cada uno tendría que subirlo 24 veces.
@@ -18,8 +20,6 @@ const API = "https://rtc.live.cloudflare.com/v1/apps";
 const VIGENCIA_MS = { dueno: 6 * 60 * 60 * 1000, ver: 6 * 60 * 60 * 1000, segunda: 60 * 1000 };
 
 type UsoPase = keyof typeof VIGENCIA_MS;
-
-const claves = () => ({ id: process.env.SFU_APP_ID?.trim() ?? "", secreto: process.env.SFU_APP_SECRET?.trim() ?? "" });
 
 export const sfuConfigurado = () => Boolean(claves().id && claves().secreto);
 

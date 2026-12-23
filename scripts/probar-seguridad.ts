@@ -54,6 +54,8 @@ const RUTAS_SIN_PUERTA: Record<string, string> = {
   "app/auth/callback/route.ts": "es el regreso del inicio de sesión con Google; la pantalla de destino aplica las puertas",
   "app/api/correo/entrante/route.ts": "webhook: secreto CORREO_ENTRANTE_SECRET comparado con timingSafeEqual",
   "app/api/correo/resend/route.ts": "webhook: firma Svix (HMAC) comparada con timingSafeEqual",
+  "app/api/reuniones/enlace/[token]/route.ts": "sala de espera del enlace compartido: pública a propósito, token de 192 bits, tope por IP y solo permite pedir entrada",
+  "app/api/reuniones/[id]/pase/route.ts": "POST pasa por quienEstaEnSala; GET solo dice si una reunión terminó, para que un «terminar» falso no eche a nadie",
   "app/api/cron/correos/route.ts": "cron: CRON_SECRET comparado con timingSafeEqual",
   "app/api/transporte/posicion/route.ts": "pública a propósito (puerta /transporte): tope por IP, id del viaje imposible de adivinar y sin ids del chofer",
 }

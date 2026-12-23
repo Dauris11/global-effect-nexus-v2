@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import type { FilaAsistencia } from "@/server/reuniones/sala";
 
+import { atenderInvitadoAction } from "@/server/reuniones/sala-acciones";
+
 import { PasarLista } from "../pasar-lista";
 import { Dispositivos } from "./previa";
 import type { FraseViva, MensajeChat, Sala } from "./use-sala";
@@ -85,7 +87,7 @@ export function Chat({ mensajes, escribir }: { mensajes: MensajeChat[]; escribir
   );
 }
 
-export function Personas({ sala, reunionId, dirige }: { sala: Sala; reunionId: string; dirige: boolean }) {
+export function Personas({ sala, reunionId, dirige, admite }: { sala: Sala; reunionId: string; dirige: boolean; admite: boolean }) {
   const t = useTranslations("salaNativa");
   const [filas, setFilas] = useState<FilaAsistencia[] | null>(null);
   const manos = sala.personas.filter((p) => p.mano).sort((a, b) => a.mano! - b.mano!);
@@ -96,6 +98,13 @@ export function Personas({ sala, reunionId, dirige }: { sala: Sala; reunionId: s
 
     if (r?.ok) setFilas(((await r.json()) as { filas: FilaAsistencia[] }).filas);
   }, [reunionId]);
+
+  // Primero se le cierra la puerta en el servidor y luego se le avisa: así no puede volver a entrar.
+  const sacar = async (clave: string) => {
+    const r = await atenderInvitadoAction(reunionId, clave.split(":")[0], false).catch(() => ({ error: "error" as const }));
+
+    if (!r.error) sala.avisarSacado(clave);
+  };
 
   // Al abrirse, cuando entra o sale alguien y cada 30 s (los minutos avanzan).
   useEffect(() => {
@@ -118,10 +127,16 @@ export function Personas({ sala, reunionId, dirige }: { sala: Sala; reunionId: s
             <span className="text-body min-w-0 flex-1 truncate text-tinta">
               {p.nombre}
               {p.yo && <span className="text-tinta-2"> ({t("tu")})</span>}
+              {p.invitado && !p.yo && <span className="text-tinta-2"> ({t("espera.invitado")})</span>}
             </span>
             {p.mano && <Hand className="size-4 text-mango-700" aria-label={t("manoArriba")} />}
             {p.mic ? <Mic className="size-4 text-tinta-2" aria-label={t("microEncendido")} /> : <MicOff className="size-4 text-tinta-3" aria-label={t("microApagado")} />}
             {p.cam ? <Video className="size-4 text-tinta-2" aria-label={t("camaraEncendida")} /> : <VideoOff className="size-4 text-tinta-3" aria-label={t("camaraApagada")} />}
+            {admite && p.invitado && !p.yo && (
+              <Button variant="danger" size="sm" onClick={() => sacar(p.clave)}>
+                {t("espera.sacar")}
+              </Button>
+            )}
           </li>
         ))}
       </ul>

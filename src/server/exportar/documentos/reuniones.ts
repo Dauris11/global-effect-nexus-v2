@@ -1,5 +1,6 @@
 import { consultarUna } from "@/lib/db";
 import { fechaLarga } from "@/lib/fechas";
+import { invitadosDeReunion } from "@/server/reuniones/invitados";
 import { asistenciaDeReunion, transcripcionDeReunion } from "@/server/reuniones/sala";
 
 import { nombreSeguro, type Documento } from "../documento";
@@ -9,7 +10,7 @@ const ROL: Record<string, string> = { anfitrion: "Organiza", participante: "Part
 
 /** El acta: datos, agenda, asistencia con sus horas, minuta y firmas. El borrador de Elly NO sale: no lo aprobó nadie. */
 export async function documentoActaReunion(id: string): Promise<Documento | null> {
-  const [r, filas] = await Promise.all([
+  const [r, filas, invitados] = await Promise.all([
     consultarUna<{ folio: number; titulo: string; fecha: string; inicio: string; fin: string; organizador: string; lugar: string | null; plataforma: string | null; agenda: string | null; minuta: string | null }>(
       `SELECT r.folio, r.titulo, to_char(r.fecha, 'YYYY-MM-DD') AS fecha, to_char(r.hora_inicio, 'HH24:MI') AS inicio, to_char(r.hora_fin, 'HH24:MI') AS fin,
               u.nombre AS organizador, r.lugar_o_enlace AS lugar, r.plataforma, r.agenda, r.conclusiones_o_minuta AS minuta
@@ -17,6 +18,7 @@ export async function documentoActaReunion(id: string): Promise<Documento | null
       [id],
     ),
     asistenciaDeReunion(id),
+    invitadosDeReunion(id),
   ]);
 
   if (!r) return null;
@@ -45,7 +47,10 @@ export async function documentoActaReunion(id: string): Promise<Documento | null
         nombreHoja: "Asistencia",
         columnas: ["Nombre", "Rol", "Asistencia", "Entró", "Salió", "Minutos"],
         alinear: ["l", "l", "l", "c", "c", "r"],
-        filas: filas.map((f) => [f.nombre, ROL[f.rol_en_reunion] ?? f.rol_en_reunion, ASISTENCIA[f.asistencia] ?? f.asistencia, f.entro, f.salio, f.minutos || null]),
+        filas: [
+          ...filas.map((f) => [f.nombre, ROL[f.rol_en_reunion] ?? f.rol_en_reunion, ASISTENCIA[f.asistencia] ?? f.asistencia, f.entro, f.salio, f.minutos || null]),
+          ...invitados.map((i) => [i.nombre, "Invitado sin cuenta", "Asistió", i.entro, i.salio, i.minutos || null]),
+        ],
       },
       { tipo: "seccion", titulo: "Minuta y acuerdos" },
       { tipo: "parrafo", texto: r.minuta ?? "Todavía no se ha escrito la minuta." },

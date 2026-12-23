@@ -13148,6 +13148,16 @@
         "sin_periodo": "La clase todavía no tiene estudiantes inscritos en un período.",
         "error": "No se pudo abrir la clase. Inténtalo otra vez."
       }
+    },
+    "compartirEnlace": {
+      "boton": "Compartir enlace",
+      "titulo": "Enlace de la reunión",
+      "ayuda": "Quien no esté convocado podrá entrar con su cuenta del portal o como invitado, cuando alguien de la reunión lo admita.",
+      "copiar": "Copiar enlace",
+      "enviar": "Enviar",
+      "copiado": "Enlace copiado",
+      "copiaAMano": "No se pudo copiar: selecciona el enlace y cópialo.",
+      "error": "No se pudo crear el enlace de esta reunión."
     }
   },
   "entrevistaElly": {
@@ -13299,7 +13309,6 @@
     "apagarCamara": "Apagar cámara",
     "encenderCamara": "Encender cámara",
     "compartir": "Compartir pantalla",
-    "salir": "Salir",
     "salirSolo": "Salir de la sala",
     "terminarParaTodos": "Terminar la reunión para todos",
     "microEncendido": "Micrófono encendido",
@@ -13386,7 +13395,51 @@
     "paginaAnterior": "Ver a los anteriores",
     "paginaSiguiente": "Ver a los siguientes",
     "habla": "Habla {nombre}",
-    "volverClase": "Volver a la clase"
+    "volverClase": "Volver a la clase",
+    "terminarReunion": "Terminar reunión",
+    "salirReunion": "Salir de la reunión",
+    "teSacaron": "Ya no estás en esta reunión: quien la dirige te sacó de la sala.",
+    "corto": {
+      "pantalla": "Pantalla",
+      "mano": "Mano",
+      "elly": "Notas",
+      "parar": "Parar",
+      "mas": "Más",
+      "grabarTipo": "Grabar {tipo}",
+      "micro": "Micro"
+    },
+    "espera": {
+      "titulo": "Esperan entrar",
+      "pideInvitado": "{nombre} quiere entrar como invitado",
+      "pideCuenta": "{nombre} quiere entrar con su cuenta del portal",
+      "admitir": "Admitir",
+      "rechazar": "Rechazar",
+      "errorAtender": "No se pudo atender la petición. Inténtalo de nuevo.",
+      "invitado": "sin cuenta",
+      "sacar": "Sacar",
+      "organiza": "Organiza {nombre}",
+      "esperando": "Ya avisamos. Espera aquí: entrarás en cuanto te admitan.",
+      "rechazado": "No te admitieron en esta reunión.",
+      "retirado": "Ya no estás en esta reunión.",
+      "yaTermino": "Esta reunión ya terminó.",
+      "conTuCuenta": "Vas a pedir entrar como {nombre}.",
+      "entrarConCuenta": "Entrar con mi cuenta del portal",
+      "oInvitado": "o entra como invitado",
+      "tuNombre": "Tu nombre",
+      "pedir": "Pedir entrar",
+      "pedirInvitado": "Pedir entrar como invitado",
+      "nota": "Alguien de la reunión tiene que admitirte. Te pedirán permiso para la cámara y el micrófono. La reunión puede grabarse o transcribirse; si pasa, verás el aviso.",
+      "termino": "La reunión terminó",
+      "gracias": "Gracias por participar. Ya puedes cerrar esta página.",
+      "enlaceNoVale": "Este enlace ya no sirve",
+      "enlaceNoValeAyuda": "La reunión terminó, se canceló o el enlace está incompleto. Pide uno nuevo a quien te invitó.",
+      "errores": {
+        "nombre": "Escribe tu nombre, con al menos dos letras.",
+        "llena": "Hay muchas personas esperando. Inténtalo en un momento.",
+        "muchos": "Demasiados intentos. Espera unos minutos.",
+        "error": "No se pudo pedir la entrada. Revisa tu conexión."
+      }
+    }
   },
   "servicios": {
     "title": "Servicios y pagos",

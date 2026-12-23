@@ -13148,6 +13148,16 @@
         "sin_periodo": "This class has no students enrolled in a term yet.",
         "error": "The class couldn't be opened. Try again."
       }
+    },
+    "compartirEnlace": {
+      "boton": "Share link",
+      "titulo": "Meeting link",
+      "ayuda": "People who were not invited can join with their portal account or as a guest, once someone in the meeting admits them.",
+      "copiar": "Copy link",
+      "enviar": "Send",
+      "copiado": "Link copied",
+      "copiaAMano": "Could not copy: select the link and copy it.",
+      "error": "The link for this meeting could not be created."
     }
   },
   "entrevistaElly": {
@@ -13299,7 +13309,6 @@
     "apagarCamara": "Turn camera off",
     "encenderCamara": "Turn camera on",
     "compartir": "Share screen",
-    "salir": "Leave",
     "salirSolo": "Leave the room",
     "terminarParaTodos": "End the meeting for everyone",
     "microEncendido": "Microphone on",
@@ -13386,7 +13395,51 @@
     "paginaAnterior": "See previous people",
     "paginaSiguiente": "See more people",
     "habla": "{nombre} is speaking",
-    "volverClase": "Back to the class"
+    "volverClase": "Back to the class",
+    "terminarReunion": "End meeting",
+    "salirReunion": "Leave meeting",
+    "teSacaron": "You are no longer in this meeting: the host removed you from the room.",
+    "corto": {
+      "pantalla": "Screen",
+      "mano": "Hand",
+      "elly": "Notes",
+      "parar": "Stop",
+      "mas": "More",
+      "grabarTipo": "Record {tipo}",
+      "micro": "Mic"
+    },
+    "espera": {
+      "titulo": "Waiting to join",
+      "pideInvitado": "{nombre} wants to join as a guest",
+      "pideCuenta": "{nombre} wants to join with a portal account",
+      "admitir": "Admit",
+      "rechazar": "Decline",
+      "errorAtender": "The request could not be handled. Try again.",
+      "invitado": "no account",
+      "sacar": "Remove",
+      "organiza": "Hosted by {nombre}",
+      "esperando": "We let them know. Wait here: you will join as soon as you are admitted.",
+      "rechazado": "You were not admitted to this meeting.",
+      "retirado": "You are no longer in this meeting.",
+      "yaTermino": "This meeting has ended.",
+      "conTuCuenta": "You will ask to join as {nombre}.",
+      "entrarConCuenta": "Join with my portal account",
+      "oInvitado": "or join as a guest",
+      "tuNombre": "Your name",
+      "pedir": "Ask to join",
+      "pedirInvitado": "Ask to join as a guest",
+      "nota": "Someone in the meeting has to admit you. You will be asked for camera and microphone access. The meeting may be recorded or transcribed; if so, you will see a notice.",
+      "termino": "The meeting has ended",
+      "gracias": "Thank you for joining. You can close this page.",
+      "enlaceNoVale": "This link no longer works",
+      "enlaceNoValeAyuda": "The meeting ended, was cancelled, or the link is incomplete. Ask whoever invited you for a new one.",
+      "errores": {
+        "nombre": "Enter your name, at least two letters.",
+        "llena": "Many people are waiting. Try again in a moment.",
+        "muchos": "Too many attempts. Wait a few minutes.",
+        "error": "The request could not be sent. Check your connection."
+      }
+    }
   },
   "servicios": {
     "title": "Services and payments",

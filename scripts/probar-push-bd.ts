@@ -1,5 +1,5 @@
-// Prueba del despacho de push de lo urgente (0178) contra la base: un aviso urgente se marca como enviado, uno
-// no urgente se descarta, un aviso nuevo sale aunque el candado de los recordatorios esté echado, y una suscripción que el
+// Prueba del despacho de push (0178) contra la base: todo aviso de la campana sale (sea del tipo que sea), lo de
+// hace más de un día se descarta, un aviso nuevo sale aunque el candado de los recordatorios esté echado, y una suscripción que el
 // servicio de push rechaza no rompe el despacho. No manda nada a teléfonos reales (endpoint inventado).
 // Uso: npx tsx scripts/probar-push-bd.ts
 import assert from "node:assert/strict";
@@ -25,19 +25,20 @@ try {
      ON CONFLICT (endpoint) DO UPDATE SET activa = true`,
     [cuenta.id, endpoint],
   );
-  for (const tipo of ["solicitud", "info"]) {
+  for (const tipo of ["solicitud", "info", "tarea", "clase"]) {
     const f = await consultarUna<{ id: string }>(
       `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo) VALUES ($1, 'Zzprueba push', 'x', $2) RETURNING id`,
       [cuenta.id, tipo],
     );
     ids.push(f!.id);
   }
-  await consultar(`UPDATE push_despacho SET ultimo = '-infinity' WHERE id = 1`);
+  // Candado echado: esta prueba no debe disparar los recordatorios reales (los cubre probar-recordatorios-bd.ts).
+  await consultar(`UPDATE push_despacho SET ultimo = now() WHERE id = 1`);
 
   await despacharPush();
   const marcadas = await consultar<{ push_enviado_en: string | null }>(`SELECT push_enviado_en FROM notificacion WHERE id = ANY($1)`, [ids]);
-  assert.ok(marcadas.every((m) => m.push_enviado_en), "urgente enviado y no urgente descartado: ninguno queda pendiente");
-  console.log("✓ el aviso urgente sale y el no urgente se descarta");
+  assert.ok(marcadas.every((m) => m.push_enviado_en), "salen todos los tipos: ninguno queda pendiente");
+  console.log("✓ salen los avisos de cualquier tipo");
 
   const sub = await consultarUna<{ activa: boolean }>(`SELECT activa FROM usuario_push_subscription WHERE endpoint = $1`, [endpoint]);
   console.log(`✓ una suscripción rechazada no rompe el despacho (queda activa: ${sub?.activa})`);
@@ -67,4 +68,4 @@ if (fallo) {
   console.error(fallo);
   process.exit(1);
 }
-console.log("\n✓ Push de lo urgente: todas las pruebas pasan");
+console.log("\n✓ Push: todas las pruebas pasan");
