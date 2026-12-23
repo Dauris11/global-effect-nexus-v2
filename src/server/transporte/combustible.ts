@@ -1,10 +1,10 @@
 import { consultar } from "@/lib/db";
-import type { CargaCombustible, RendimientoMes } from "@/lib/combustible";
+import type { CargaCombustible, OrigenCombustible, RendimientoMes } from "@/lib/combustible";
 import { enlaceDeDocumento } from "@/lib/supabase/almacen";
 
 /**
- * Lecturas del combustible de la guagua (migraciones 0211 y 0227). Solo registro: no hay pagos aquí. Lo lleva
- * contabilidad. El rendimiento solo sale si TODAS las cargas del mes traen odómetro; y se calcula con el odómetro de
+ * Lecturas del combustible de la guagua (migraciones 0211, 0227 y 0228). Lo lleva contabilidad; el pago de cada
+ * carga vive en `combustible-dinero.ts`. El rendimiento solo sale si TODAS las cargas del mes traen odómetro; y se calcula con el odómetro de
  * las cargas (de la primera a la última del mes) entre los galones cargados DESPUÉS de la primera: el tanque
  * de la primera carga se gastó antes, en kilómetros que no caen en el mes.
  */
@@ -13,10 +13,13 @@ export async function cargasRecientes(limite = 60): Promise<CargaCombustible[]> 
   const filas = await consultar<Omit<CargaCombustible, "reciboUrl"> & { recibo_ruta: string | null }>(
     `SELECT c.id, to_char(c.fecha, 'YYYY-MM-DD') AS fecha, c.galones::float AS galones, c.monto::float AS monto,
             c.odometro, c.estacion, c.nota, c.recibo_ruta, u.nombre AS chofer, r.nombre AS "registradaPor",
-            c.anulada_en IS NOT NULL AS anulada, c.motivo_anulacion AS "motivoAnulacion"
+            c.anulada_en IS NOT NULL AS anulada, c.motivo_anulacion AS "motivoAnulacion",
+            COALESCE(cj.nombre, cb.nombre) AS "pagadoCon"
        FROM transporte_carga_combustible c
        JOIN usuario u ON u.id = c.chofer_id
        LEFT JOIN usuario r ON r.id = c.registrado_por
+       LEFT JOIN contabilidad.caja cj ON cj.id = c.caja_id
+       LEFT JOIN contabilidad.cuenta_bancaria cb ON cb.id = c.cuenta_bancaria_id
       ORDER BY c.fecha DESC, c.creado_en DESC
       LIMIT $1`,
     [limite],
@@ -69,4 +72,27 @@ export async function ultimoOdometro(): Promise<number | null> {
   );
 
   return fila[0]?.km && fila[0].km > 0 ? fila[0].km : null;
+}
+
+/**
+ * De dónde puede salir el dinero, en pesos. Una caja chica sin desglose de billetes o una caja general cerrada no
+ * pueden pagar, así que no se ofrecen; la acción lo vuelve a comprobar con la fila bloqueada.
+ */
+export async function origenesCombustible(): Promise<OrigenCombustible[]> {
+  return consultar<OrigenCombustible>(
+    `SELECT c.tipo, c.id, c.nombre, c.saldo_actual::float AS saldo,
+            COALESCE((SELECT json_agg(json_build_object('denominacion', d.denominacion::float, 'tipo', d.tipo, 'cantidad', d.cantidad) ORDER BY d.denominacion DESC)
+                        FROM contabilidad.caja_desglose d WHERE d.caja_id = c.id), '[]'::json) AS desglose
+       FROM contabilidad.caja c
+      WHERE c.eliminada_en IS NULL AND c.estado = 'activa' AND c.moneda = 'DOP' AND c.desglose_configurado
+        AND (c.tipo = 'caja_chica' OR COALESCE(c.abierta, true))
+     UNION ALL
+     SELECT 'banco', cb.id, cb.nombre,
+            (cb.saldo_inicial + COALESCE((SELECT sum(m.importe) FROM contabilidad.movimiento_bancario m
+                                           WHERE m.cuenta_id = cb.id AND m.estado = 'vigente'), 0))::float,
+            '[]'::json
+       FROM contabilidad.cuenta_bancaria cb
+      WHERE cb.estado = 'activa' AND cb.moneda = 'DOP'
+      ORDER BY 1 DESC, 3`,
+  );
 }

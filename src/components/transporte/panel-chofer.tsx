@@ -1,12 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { AlertCircle } from "@/components/ui/icon";
+import { AlertCircle, ChevronDown } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
-import { CabeceraChofer } from "@/components/transporte/cabecera-chofer";
+import { BotonViaje } from "@/components/transporte/boton-viaje";
 import { DialogoIncidenciaChofer } from "@/components/transporte/dialogo-incidencia-chofer";
+import { OpcionesChofer } from "@/components/transporte/opciones-chofer";
 import { PasajerosChofer } from "@/components/transporte/pasajeros-chofer";
+import { TarjetaEspera } from "@/components/transporte/tarjeta-espera";
+import { useRouter } from "@/i18n/navigation";
+import {
+  fechaHoyRD,
+  minutosActualesRD,
+  seActivaALas,
+  siguienteHorario,
+} from "@/lib/transporte";
 import type {
   PasajeroViaje,
   TipoIncidenciaTransporte,
@@ -14,6 +23,7 @@ import type {
   TransporteParada,
   TransporteViaje,
 } from "@/lib/transporte";
+import type { EstadoEspera } from "@/lib/transporte-espera";
 import {
   actualizarParadaViaje,
   actualizarPosicionViaje,
@@ -22,31 +32,46 @@ import {
   iniciarViaje,
   reportarIncidencia,
 } from "@/server/transporte/acciones";
+import { leerEspera } from "@/server/transporte/acciones-espera";
 
+/**
+ * La pantalla del chofer (decisión del usuario, 23 dic 2026): UN botón grande, Iniciar o Terminar, con el viaje que
+ * toca ya puesto. Todo lo demás (otro viaje, pasajeros, parada, odómetro, avería) queda plegado en «Más opciones».
+ */
 export function PanelChofer({
   viajeActivoInicial,
-  horarioSugerido,
   horariosDisponibles,
   pasajerosIniciales,
   paradasIniciales = [],
   hoy,
+  minutosIniciales,
+  hechosIniciales,
+  esperas,
 }: {
   viajeActivoInicial: TransporteViaje | null;
-  horarioSugerido: TransporteHorario | null;
   horariosDisponibles: TransporteHorario[];
   pasajerosIniciales: PasajeroViaje[];
   paradasIniciales?: TransporteParada[];
   hoy: string;
+  /** La hora de La Vega al pintar en el servidor, para que el navegador arranque igual. */
+  minutosIniciales: number;
+  hechosIniciales: string[];
+  /** Viajes de la noche que esperan a que todos marquen «Terminé». */
+  esperas: EstadoEspera[];
 }) {
   const t = useTranslations("transport");
+  const router = useRouter();
 
   const [viajeActivo, setViajeActivo] = useState(viajeActivoInicial);
-  const [horarioSeleccionadoId, setHorarioSeleccionadoId] = useState<string>(
-    viajeActivoInicial?.horario_id ??
-      horarioSugerido?.id ??
-      horariosDisponibles[0]?.id ??
-      "",
-  );
+  const [hechos, setHechos] = useState(hechosIniciales);
+  const [minutos, setMinutos] = useState(minutosIniciales);
+  /** El que eligió a mano en «Más opciones»; sin él, el que toca por la hora. */
+  const [elegidoId, setElegidoId] = useState<string | null>(null);
+  const horario =
+    horariosDisponibles.find((h) => h.id === (viajeActivo?.horario_id ?? elegidoId)) ??
+    siguienteHorario(horariosDisponibles, hechos, minutos);
+  const horarioId = horario?.id ?? "";
+  const [espera, setEspera] = useState(esperas.find((e) => e.horarioId === horarioId) ?? null);
   const [pasajeros, setPasajeros] = useState<PasajeroViaje[]>(pasajerosIniciales);
   const [paradas] = useState<TransporteParada[]>(paradasIniciales);
   const [errorGps, setErrorGps] = useState<string | null>(null);
@@ -76,6 +101,60 @@ export function PanelChofer({
     rumbo: number;
     velocidad: number;
   } | null>(null);
+
+  // El teléfono se queda con la pantalla abierta todo el día: la hora avanza sola y, al cambiar de día, se recarga.
+  useEffect(() => {
+    const alDia = () => {
+      setMinutos(minutosActualesRD());
+      if (fechaHoyRD() !== hoy) router.refresh();
+    };
+    const id = setInterval(alDia, 30_000);
+
+    document.addEventListener("visibilitychange", alDia);
+
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", alDia);
+    };
+  }, [hoy, router]);
+
+  // De noche el botón se activa solo cuando el último marca «Terminé».
+  const esperaTodos = !viajeActivo && esperas.some((e) => e.horarioId === horarioId);
+
+  useEffect(() => {
+    if (!esperaTodos) return;
+    let vigente = true;
+    const leer = async () => {
+      const nueva = await leerEspera(horarioId).catch(() => null);
+
+      if (vigente && nueva) setEspera(nueva);
+    };
+    const id = setInterval(leer, 8000);
+
+    void leer();
+
+    return () => {
+      vigente = false;
+      clearInterval(id);
+    };
+  }, [esperaTodos, horarioId]);
+
+  // La lista de pasajeros es la del viaje a la vista; al pasar solo al siguiente hay que traer la suya.
+  const listaDe = useRef(horarioId);
+
+  useEffect(() => {
+    if (!horarioId || listaDe.current === horarioId) return;
+    listaDe.current = horarioId;
+    void cargarPasajerosHorario(horarioId).then((res) => {
+      if (res.ok && listaDe.current === horarioId) setPasajeros(res.pasajeros);
+    });
+  }, [horarioId]);
+
+  const recargarPasajeros = async () => {
+    const res = await cargarPasajerosHorario(horarioId);
+
+    if (res.ok) setPasajeros(res.pasajeros);
+  };
 
   const watchIdRef = useRef<number | null>(null);
   const ultimaTransmisionRef = useRef<number>(0);
@@ -184,23 +263,13 @@ export function PanelChofer({
     };
   }, [viajeActivo]);
 
-  const manejarCambioHorario = (id: string) => {
-    setHorarioSeleccionadoId(id);
-    iniciarTransicion(async () => {
-      const res = await cargarPasajerosHorario(id);
-      if (res.ok) {
-        setPasajeros(res.pasajeros);
-      }
-    });
-  };
-
   const manejarIniciarViaje = () => {
-    if (!horarioSeleccionadoId) return;
+    if (!horarioId) return;
     setErrorAccion(null);
 
     iniciarTransicion(async () => {
       const res = await iniciarViaje({
-        horarioId: horarioSeleccionadoId,
+        horarioId,
         lat: posicionGps?.lat,
         lng: posicionGps?.lng,
         odometro: odometroNumero,
@@ -208,11 +277,8 @@ export function PanelChofer({
 
       if (res.ok && res.viajeId) {
         setOdometro("");
-        const horarioViaje = res.horarioId ?? horarioSeleccionadoId;
+        const horarioViaje = res.horarioId ?? horarioId;
         const horario = horariosDisponibles.find((h) => h.id === horarioViaje);
-        if (horarioViaje !== horarioSeleccionadoId) {
-          manejarCambioHorario(horarioViaje);
-        }
         setViajeActivo({
           id: res.viajeId,
           horario_id: horarioViaje,
@@ -243,6 +309,8 @@ export function PanelChofer({
     iniciarTransicion(async () => {
       const res = await finalizarViaje({ viajeId: viajeActivo.id, odometro: odometroNumero });
       if (res.ok || res.mensaje === "viaje_no_encontrado") {
+        setHechos((previos) => [...previos, viajeActivo.horario_id]);
+        setElegidoId(null);
         setViajeActivo(null);
         setOdometro("");
       } else {
@@ -324,35 +392,55 @@ export function PanelChofer({
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-        <CabeceraChofer
-          viajeActivo={viajeActivo}
-          horarioSeleccionadoId={horarioSeleccionadoId}
-          horariosDisponibles={horariosDisponibles}
-          paradas={paradas}
-          posicionGps={posicionGps}
-          cargando={cargando}
-          alCambiarHorario={manejarCambioHorario}
-          alCambiarParadaManual={manejarCambioParadaManual}
-          odometro={odometro}
-          alCambiarOdometro={setOdometro}
-          alIniciarViaje={manejarIniciarViaje}
-          alFinalizarViaje={manejarFinalizarViaje}
-          alAbrirIncidencia={() => setDialogoIncidenciaAbierto(true)}
-        />
+      <BotonViaje
+        viaje={viajeActivo}
+        horario={horario}
+        faltan={esperaTodos && espera?.horarioId === horarioId ? espera.pasajeros.filter((p) => !p.salio && !p.listo).map((p) => p.nombre) : []}
+        // Elegido a mano ya no espera a la hora: hay días en que la guagua sale antes.
+        activaA={horario && !elegidoId ? seActivaALas(horario, minutos) : null}
+        cargando={cargando}
+        alIniciar={manejarIniciarViaje}
+        alTerminar={manejarFinalizarViaje}
+      />
 
-        <PasajerosChofer
-          pasajeros={pasajeros}
-          horarioId={horarioSeleccionadoId}
-          alMarcar={(clave, subio) => setPasajeros((lista) => lista.map((p) => (p.clave === clave ? { ...p, presente: subio } : p)))}
-          hoy={hoy}
-          horariosDisponibles={horariosDisponibles}
-          paradas={paradas}
-          dialogoAbierto={dialogoPasajeroAbierto}
-          alCambiarDialogo={setDialogoPasajeroAbierto}
-          alRecargarPasajeros={() => manejarCambioHorario(horarioSeleccionadoId)}
-        />
-      </div>
+      <details className="group rounded-card border border-linea bg-card">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-card px-4 font-semibold text-tinta-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          {t("moreOptions")}
+          <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="grid gap-6 border-t border-linea p-4 lg:grid-cols-2 lg:items-start">
+          <OpcionesChofer
+            viajeActivo={viajeActivo}
+            horarioId={horarioId}
+            horariosDisponibles={horariosDisponibles}
+            paradas={paradas}
+            cargando={cargando}
+            alCambiarHorario={setElegidoId}
+            alCambiarParadaManual={manejarCambioParadaManual}
+            odometro={odometro}
+            alCambiarOdometro={setOdometro}
+            alAbrirIncidencia={() => setDialogoIncidenciaAbierto(true)}
+          />
+
+          {horarioId && (
+            <PasajerosChofer
+              pasajeros={pasajeros}
+              horarioId={horarioId}
+              alMarcar={(clave, subio) => setPasajeros((lista) => lista.map((p) => (p.clave === clave ? { ...p, presente: subio } : p)))}
+              hoy={hoy}
+              horariosDisponibles={horariosDisponibles}
+              paradas={paradas}
+              dialogoAbierto={dialogoPasajeroAbierto}
+              alCambiarDialogo={setDialogoPasajeroAbierto}
+              alRecargarPasajeros={recargarPasajeros}
+            />
+          )}
+
+          {esperas.map((e) => (
+            <TarjetaEspera key={e.horarioId} inicial={e} chofer />
+          ))}
+        </div>
+      </details>
 
       <DialogoIncidenciaChofer
         abierto={dialogoIncidenciaAbierto}

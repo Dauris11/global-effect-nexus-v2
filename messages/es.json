@@ -5278,7 +5278,7 @@
       "tasa_requerida": "La cuenta es en dólares: escribe la tasa del día (pesos por dólar).",
       "moneda_cuenta": "La moneda del recibo tiene que ser la de la cuenta.",
       "no_es_borrador": "Solo se puede modificar un borrador.",
-      "mismo_usuario": "Registraste este recibo: lo tiene que contabilizar otra persona con permiso para aprobar.",
+      "mismo_usuario": "Lo registraste tú: lo tiene que aprobar otra persona.",
       "motivo_requerido": "Escribe el motivo (al menos 5 caracteres). Queda en la bitácora.",
       "archivo_invalido": "El archivo no se pudo leer o no es válido.",
       "archivo_vacio": "El archivo no tiene movimientos dentro del rango de fechas.",
@@ -7183,7 +7183,8 @@
         "cheque_cobrado": "El cheque ya se cobró.",
         "montos_distintos": "Los montos no coinciden.",
         "cuenta_cerrada": "Una de las cuentas está cerrada.",
-        "error": "No se pudo completar. Inténtalo de nuevo y, si sigue, avisa al equipo técnico."
+        "error": "No se pudo completar. Inténtalo de nuevo y, si sigue, avisa al equipo técnico.",
+        "mismo_usuario": "Los asientos escritos a mano los procesa otra persona, no quien los escribió."
       },
       "procesar": {
         "boton": "Procesar",
@@ -7193,7 +7194,8 @@
         "seleccionarTodos": "Seleccionar todos los pendientes",
         "seleccionarUno": "Seleccionar asiento {numero}",
         "ok": "Asientos procesados: ya están en los libros.",
-        "ayuda": "Este asiento todavía no está en el diario, el mayor ni la balanza. Revísalo y procésalo para que cuente."
+        "ayuda": "Este asiento todavía no está en el diario, el mayor ni la balanza. Revísalo y procésalo para que cuente.",
+        "okMenosPropios": "{n, plural, one {Procesados, menos 1 que escribiste tú: ese lo procesa otra persona.} other {Procesados, menos # que escribiste tú: esos los procesa otra persona.}}"
       }
     },
     "terceros": {
@@ -7362,7 +7364,9 @@
         "materiales": "Materiales y equipos",
         "transporte": "Transporte",
         "tramites": "Trámites y gastos directos"
-      }
+      },
+      "mismoUsuario": "Registraste esta orden: la tiene que aprobar otra persona.",
+      "noSePudo": "No se pudo completar. Inténtalo de nuevo."
     },
     "retenciones": {
       "antetitulo": "Contabilidad",
@@ -8129,7 +8133,8 @@
           "programa_duplicado": "Ya existe un programa con ese nombre.",
           "error": "No se pudo guardar. Inténtalo de nuevo."
         }
-      }
+      },
+      "mismoUsuario": "Creaste esta nómina: la tiene que aprobar otra persona."
     },
     "activosFijos": {
       "antetitulo": "Contabilidad",
@@ -8493,7 +8498,8 @@
           "codigo_sin_cuenta": "Estos códigos de transacción no tienen cuenta asignada: {codigos}. Asígnalos en Configuración contable > Códigos de transacción.",
           "cuenta_no_usable": "La cuenta de estos códigos está inactiva o no admite movimientos: {codigos}. Asígnales otra cuenta.",
           "asiento_descuadrado": "El asiento no cuadra. Revisa el lado de estos códigos: {codigos}."
-        }
+        },
+        "conteo_mismo_usuario": "Registraste este conteo: lo tiene que aplicar otra persona."
       },
       "avisos": {
         "inventario_sin_costo": "Elige un artículo con costo y una cantidad mayor a cero para ver el asiento.",
@@ -8607,7 +8613,8 @@
         "denominacion_insuficiente": "El desglose excede las cantidades físicas disponibles de billetes o monedas.",
         "cuenta_contable_faltante": "Falta configurar la cuenta contable requerida (1.1.2.1, 5.2.4.2.4 o cuenta de caja).",
         "periodo_cerrado": "El período contable está cerrado.",
-        "error": "No se pudo completar la operación. Inténtalo de nuevo."
+        "error": "No se pudo completar la operación. Inténtalo de nuevo.",
+        "mismo_usuario": "Pediste este fondo: lo tiene que aprobar otra persona."
       }
     }
   },
@@ -10775,7 +10782,7 @@
     "sameStopError": "El origen y el destino deben ser distintos",
     "guestLimitError": "Llegaste al máximo de invitados por día",
     "studentNotLinkedError": "Tu usuario no está enlazado a una ficha de estudiante.",
-    "tripNotFoundError": "Ese viaje ya no está abierto. Recarga la cabina.",
+    "tripNotFoundError": "Ese viaje ya no está abierto. Recarga la pantalla.",
     "actionError": "No se pudo completar la acción. Inténtalo de nuevo.",
     "enrollError": "No se pudo anotar. Intenta de nuevo",
     "addPassenger": "Anotar pasajero",
@@ -10790,18 +10797,14 @@
     "liveTrackingTitle": "Ubicación en tiempo real",
     "nextTripScheduled": "Próximo viaje programado",
     "scheduledTrip": "Viaje programado",
-    "driverCockpit": "Cabina del Chofer",
-    "driverSubtitle": "Manejo de ruta, inicio de viaje y reporte de emergencias.",
     "standby": "En espera",
     "selectTrip": "Seleccionar viaje a operar:",
     "chooseTripPlaceholder": "Elige el turno de viaje",
     "departure": "Salida",
     "approaching": "Próxima parada",
-    "startTrip": "INICIAR VIAJE",
-    "finishTrip": "Finalizar viaje",
+    "startTrip": "Iniciar viaje",
+    "finishTrip": "Terminar viaje",
     "reportBreakdownButton": "Reportar avería / problema",
-    "requestMaintenanceOrPurchase": "Reportar gasto / compra de repuesto",
-    "viewMeetings": "Mis reuniones",
     "expectedPassengers": "Pasajeros convocados",
     "passengerCount": "{count} registrados",
     "noPassengersEnrolled": "No hay pasajeros registrados para este turno todavía.",
@@ -10895,8 +10898,8 @@
       "noLiveTrip": "Sin viaje en curso"
     },
     "breakdownAlert": "Alerta del transporte en ruta",
-    "gpsErrorTitle": "Acceso a ubicación requerido",
-    "gpsErrorDesc": "El chofer debe permitir el acceso a la ubicación en el navegador para que los estudiantes puedan ver la guagua en vivo.",
+    "gpsErrorTitle": "La ubicación está apagada",
+    "gpsErrorDesc": "El viaje sigue. Enciende la ubicación del teléfono para que los estudiantes vean por dónde viene la guagua.",
     "gpsUnavailableDesc": "La señal GPS no está disponible en este momento. Se utilizarán puntos de control manuales.",
     "manualStopSelectorLabel": "Punto de control (Parada actual / próxima)",
     "selectStopPlaceholder": "Actualizar parada alcanzada",
@@ -11053,7 +11056,7 @@
       "chofer": "Chofer",
       "guardar": "Guardar carga",
       "anular": "Anular",
-      "motivo": "Motivo de la anulación",
+      "motivo": "Motivo de la anulación (mínimo 5 letras)",
       "confirmarAnular": "Anular carga",
       "cancelar": "Cancelar",
       "motivoAnulacion": "Anulada: {motivo}",
@@ -11068,16 +11071,47 @@
         "recibo_invalido": "El recibo tiene que ser una foto o un PDF.",
         "error": "No se pudo guardar la carga. Inténtalo de nuevo.",
         "anular": "No se pudo anular la carga.",
-        "chofer_invalido": "Elige el chofer."
+        "chofer_invalido": "Elige el chofer.",
+        "ncf_invalido": "El NCF no es válido: B y 10 números, o E y 12.",
+        "origen_invalido": "Elige una caja o un banco activo en pesos.",
+        "caja_cerrada": "Esa caja está cerrada. Ábrela o elige otra.",
+        "saldo_insuficiente": "No hay saldo suficiente en esa caja.",
+        "desglose_no_coincide": "Los billetes no suman el monto.",
+        "denominacion_insuficiente": "En la caja no hay tantos billetes de esa denominación.",
+        "sin_comprobante": "No quedan comprobantes B11. Escribe el NCF del recibo o registra una secuencia nueva.",
+        "codigo_sin_cuenta": "Falta la cuenta contable del combustible, de la caja o del banco. Asígnala en Configuración contable.",
+        "periodo_cerrado": "El período contable de esa fecha está cerrado.",
+        "ya_cerrada": "Ese pago ya se repuso, se cuadró o se concilió. Regístralo como ajuste.",
+        "no_encontrada": "Esa carga ya estaba anulada."
       },
       "quienManejaba": "Chofer",
       "registradaPor": "Registró",
       "sinOdometro": "Sin odómetro",
-      "odometroOpcional": "Odómetro (km, opcional)"
+      "odometroOpcional": "Odómetro (km, opcional)",
+      "pagadoCon": "Pagado con",
+      "elegirOrigen": "Elige la caja o el banco",
+      "origenConSaldo": "{tipo} · {nombre} ({saldo})",
+      "origen": {
+        "caja_chica": "Caja chica",
+        "caja": "Caja",
+        "banco": "Banco"
+      },
+      "billetes": "Billetes entregados",
+      "contar": "Contar",
+      "usarBilletes": "Usar estos billetes",
+      "ncf": "NCF del recibo (opcional)",
+      "ncfChica": "NCF del recibo (sin él se usa un B11)"
     },
     "aboard": "{n} de {total} a bordo",
     "getsOffAt": "Baja en {parada}",
-    "alreadyLeft": "Ya se fue"
+    "alreadyLeft": "Ya se fue",
+    "moreOptions": "Más opciones",
+    "noMoreTrips": "No quedan viajes por hoy",
+    "waitingFor": "{n, plural, one {Falta 1 por marcar «Terminé»} other {Faltan # por marcar «Terminé»}}: {nombres}",
+    "activatesAt": "El botón se activa a las {hora}",
+    "finishTripConfirm": "¿Ya terminaste el viaje?",
+    "finishTripYes": "Sí, terminé",
+    "finishTripNo": "No, sigo manejando"
   },
   "permisosAdmin": {
     "title": "Permisos",
@@ -11189,7 +11223,14 @@
     },
     "clearSearch": "Limpiar búsqueda",
     "adminLimits": "Puedes repartir solo los permisos que tú tienes. Tu propio rol y las cuentas owner y developer los cambia el owner.",
-    "personLocked": "Solo el owner puede cambiar los permisos de esta persona."
+    "personLocked": "Solo el owner puede cambiar los permisos de esta persona.",
+    "asistente": {
+      "titulo": "Asistente del contable",
+      "explica": "Registra, concilia y consulta. No aprueba, no escribe asientos a mano, no cierra períodos, no configura ni ve la nómina.",
+      "activo": "Esta persona registra y el contable aprueba.",
+      "hacer": "Hacer asistente",
+      "quitar": "Devolver todos los permisos"
+    }
   },
   "lineaTiempo": {
     "scale": "Escala",

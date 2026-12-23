@@ -36,7 +36,14 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 - [x] Solicitudes por quién pide (0210): el estudiante solo pide Transporte (pasaje) y Materiales; el personal pide Evento, Actividad (nombre, fecha y presupuesto opcional; solo aprobación, no pasan a cuentas por pagar), Materiales de oficina, Otro y Compra con cotización desde el mismo selector. El servidor rechaza el tipo que no le toca al rol (`tipo_no_permitido`); una vieja conserva su tipo al editarla.
 - [x] **Cuatro decisiones aplicadas** (23 dic 2026): el servicio mensual no cuenta horas (parámetro retirado; Elly lo explica); el promedio del liceo se corta; las cartas siguen con aprobación; el combustible lo registra contabilidad en `/contabilidad/combustible` (0227, odómetro opcional) y salió del menú del chofer, junto con gastos y solicitudes.
-- [ ] Combustible: decidir de dónde sale el dinero y si la carga crea su asiento. Hoy solo es registro.
+- [x] **Dinero del combustible** (23 dic 2026, 0228): cada carga elige caja chica, caja general o banco; descuenta, crea su asiento (`PAS_GASTO_COMBUSTIBLE`; en caja chica lo crea la reposición) y al anular lo devuelve. Prueba: `scripts/probar-combustible-bd.ts`.
+- [ ] Combustible: el catálogo no tiene cuenta propia, va a «Transporte de Estudiantes» (5.2.4.2.4). Se cambia en Configuración contable.
+- [ ] Las dos cajas chicas están en cero y sin billetes: hoy no pueden pagar combustible.
+- [x] **Chofer con un solo botón** (23 dic 2026): el viaje sale puesto por la hora, se activa una hora antes y de noche espera a que todos marquen «Terminé».
+- [ ] Chofer: probar iniciar y terminar en el teléfono con un viaje real (en el navegador solo se vio la pantalla; iniciar avisa a estudiantes).
+- [x] **Quien registra no aprueba** (23 dic 2026): `debeAprobarOtro` en órdenes de compra, fondo de pasaje, nómina, conteo de inventario y asientos manuales. Rechazar una orden de compra no comprobaba permiso y el fondo de pasaje pedía solo registrar: corregido. Cuentas bancarias se cambian con `contabilidad.configurar`, no por rol.
+- [x] **Asistente del contable** (23 dic 2026): botón en Configuración › Permisos › Por persona. Prueba: `scripts/probar-asistente-contable-bd.ts`.
+- [x] Bitácora contable: las acciones con nombre propio (órdenes de compra, terceros, donaciones…) chocaban con `bitacora_accion_check` y no se guardaban; `fijarAccion` las traduce.
 - [x] **Formularios al centro y por pasos** (23 dic 2026): `SidePanelForm` es una ventana al centro; con más de 6 campos se reparte solo en pasos y termina en una revisión (`ui/pasos-formulario.tsx`). `FormularioGuiado` recupera el paso a paso sin interruptor. Deja sin efecto la migración pendiente al panel lateral.
 - [x] Combustible y odómetro del chofer (0211), solo registro; ver abajo.
 - [x] Entrevista: Elly escucha la respuesta entera de cada pregunta (lo dicho desde la pregunta hasta la siguiente); la pregunta en curso muestra «Escuchando la respuesta…» y su respuesta se va completando; al hacerse la siguiente o al pausar se pide una última vez. Sin probar con voz real.

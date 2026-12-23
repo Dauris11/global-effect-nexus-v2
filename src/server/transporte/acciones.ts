@@ -341,6 +341,8 @@ export async function iniciarViaje(datos: {
 
   try {
     const viaje = await enTransaccion(async (cliente) => {
+      // Dos toques seguidos con mala señal no pueden abrir dos viajes.
+      await cliente.query(`SELECT pg_advisory_xact_lock(hashtext('viaje:' || $1))`, [usuario.id]);
       const existente = await cliente.query<{ id: string; horario_id: string }>(
         `SELECT id, horario_id FROM transporte_viaje
           WHERE chofer_id = $1 AND fecha = ${SQL_HOY_RD} AND estado = 'en_curso'
@@ -348,7 +350,20 @@ export async function iniciarViaje(datos: {
         [usuario.id],
       );
 
-      if (existente.rows[0]?.id) return existente.rows[0];
+      if (existente.rows[0]?.id) return { ...existente.rows[0], nuevo: false };
+
+      // Terminado por error: se retoma el mismo viaje, sin duplicarlo ni avisar otra vez a los estudiantes.
+      const retomado = await cliente.query<{ id: string; horario_id: string }>(
+        `UPDATE transporte_viaje
+            SET estado = 'en_curso', finalizado_en = NULL, actualizado_en = now()
+          WHERE id = (SELECT id FROM transporte_viaje
+                       WHERE chofer_id = $1 AND horario_id = $2 AND fecha = ${SQL_HOY_RD} AND estado = 'completado'
+                       ORDER BY finalizado_en DESC LIMIT 1)
+          RETURNING id, horario_id`,
+        [usuario.id, datos.horarioId],
+      );
+
+      if (retomado.rows[0]) return { ...retomado.rows[0], nuevo: false };
 
       const res = await cliente.query<{ id: string; horario_id: string }>(
         `INSERT INTO transporte_viaje
@@ -358,7 +373,7 @@ export async function iniciarViaje(datos: {
         [datos.horarioId, usuario.id, datos.lat ?? null, datos.lng ?? null, datos.odometro ?? null],
       );
 
-      return res.rows[0];
+      return { ...res.rows[0], nuevo: true };
     });
 
     await registrar({
@@ -370,9 +385,11 @@ export async function iniciarViaje(datos: {
     });
 
     // Avisar «ya arrancó» no debe tumbar el inicio del viaje si falla.
-    void avisarArranque(viaje.id).catch((error) =>
-      console.error("[transporte] no se pudo avisar el arranque:", error),
-    );
+    if (viaje.nuevo) {
+      void avisarArranque(viaje.id).catch((error) =>
+        console.error("[transporte] no se pudo avisar el arranque:", error),
+      );
+    }
 
     refrescarTransporte();
     // El horario real del viaje: si ya había uno abierto se retoma ese, que

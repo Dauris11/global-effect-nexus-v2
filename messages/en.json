@@ -5278,7 +5278,7 @@
       "tasa_requerida": "This is a US dollar account: enter today's rate (pesos per dollar).",
       "moneda_cuenta": "The receipt currency must match the account.",
       "no_es_borrador": "Only a draft can be changed.",
-      "mismo_usuario": "You recorded this receipt: someone else with approval rights has to post it.",
+      "mismo_usuario": "You recorded it: someone else has to approve it.",
       "motivo_requerido": "Write the reason (at least 5 characters). It goes to the audit log.",
       "archivo_invalido": "The file could not be read or is not valid.",
       "archivo_vacio": "The file has no transactions within the date range.",
@@ -7183,7 +7183,8 @@
         "cheque_cobrado": "The check has already been cashed.",
         "montos_distintos": "The amounts do not match.",
         "cuenta_cerrada": "One of the accounts is closed.",
-        "error": "It could not be completed. Try again and, if it persists, tell the technical team."
+        "error": "It could not be completed. Try again and, if it persists, tell the technical team.",
+        "mismo_usuario": "Manual entries are posted by someone other than the person who wrote them."
       },
       "procesar": {
         "boton": "Process",
@@ -7193,7 +7194,8 @@
         "seleccionarTodos": "Select all pending entries",
         "seleccionarUno": "Select entry {numero}",
         "ok": "Entries processed: they are now in the books.",
-        "ayuda": "This entry is not in the journal, ledger or trial balance yet. Review it and process it so it counts."
+        "ayuda": "This entry is not in the journal, ledger or trial balance yet. Review it and process it so it counts.",
+        "okMenosPropios": "{n, plural, one {Posted, except 1 you wrote: someone else posts that one.} other {Posted, except # you wrote: someone else posts those.}}"
       }
     },
     "terceros": {
@@ -7362,7 +7364,9 @@
         "materiales": "Materials and equipment",
         "transporte": "Transport",
         "tramites": "Paperwork and direct expenses"
-      }
+      },
+      "mismoUsuario": "You recorded this order: someone else has to approve it.",
+      "noSePudo": "It could not be completed. Try again."
     },
     "retenciones": {
       "antetitulo": "Accounting",
@@ -8129,7 +8133,8 @@
           "programa_duplicado": "A program with that name already exists.",
           "error": "Could not save. Please try again."
         }
-      }
+      },
+      "mismoUsuario": "You created this payroll: someone else has to approve it."
     },
     "activosFijos": {
       "antetitulo": "Accounting",
@@ -8493,7 +8498,8 @@
           "codigo_sin_cuenta": "These transaction codes have no account assigned: {codigos}. Assign them in Accounting settings > Transaction codes.",
           "cuenta_no_usable": "The account of these codes is inactive or does not accept entries: {codigos}. Assign them another account.",
           "asiento_descuadrado": "The entry does not balance. Check the side of these codes: {codigos}."
-        }
+        },
+        "conteo_mismo_usuario": "You recorded this count: someone else has to apply it."
       },
       "avisos": {
         "inventario_sin_costo": "Choose an item with a cost and a quantity greater than zero to see the entry.",
@@ -8607,7 +8613,8 @@
         "denominacion_insuficiente": "The breakdown exceeds the available bills or coins.",
         "cuenta_contable_faltante": "A required ledger account (1.1.2.1, 5.2.4.2.4, or cash box account) is missing.",
         "periodo_cerrado": "The accounting period is closed.",
-        "error": "Could not complete the operation. Please try again."
+        "error": "Could not complete the operation. Please try again.",
+        "mismo_usuario": "You requested this fund: someone else has to approve it."
       }
     }
   },
@@ -10775,7 +10782,7 @@
     "sameStopError": "Pickup and drop-off must be different",
     "guestLimitError": "You reached the daily guest limit",
     "studentNotLinkedError": "Your user is not linked to a student record.",
-    "tripNotFoundError": "That trip is no longer open. Reload the cockpit.",
+    "tripNotFoundError": "That trip is no longer open. Reload the screen.",
     "actionError": "The action could not be completed. Try again.",
     "enrollError": "Could not add. Try again",
     "addPassenger": "Add passenger",
@@ -10790,18 +10797,14 @@
     "liveTrackingTitle": "Real-Time Location",
     "nextTripScheduled": "Next scheduled trip",
     "scheduledTrip": "Scheduled trip",
-    "driverCockpit": "Driver Cockpit",
-    "driverSubtitle": "Route management, trip start and emergency reporting.",
     "standby": "Standby",
     "selectTrip": "Select trip to run:",
     "chooseTripPlaceholder": "Choose trip shift",
     "departure": "Departure",
     "approaching": "Approaching",
-    "startTrip": "START TRIP",
-    "finishTrip": "Finish trip",
+    "startTrip": "Start trip",
+    "finishTrip": "End trip",
     "reportBreakdownButton": "Report breakdown / issue",
-    "requestMaintenanceOrPurchase": "Report expense / vehicle part purchase",
-    "viewMeetings": "My meetings",
     "expectedPassengers": "Expected Passengers",
     "passengerCount": "{count} registered",
     "noPassengersEnrolled": "No passengers registered for this shift yet.",
@@ -10895,8 +10898,8 @@
       "noLiveTrip": "No trip in progress"
     },
     "breakdownAlert": "Transport Alert in Route",
-    "gpsErrorTitle": "Location access required",
-    "gpsErrorDesc": "The driver must grant browser location permission so students can track the bus live.",
+    "gpsErrorTitle": "Location is off",
+    "gpsErrorDesc": "The trip goes on. Turn on the phone location so students can see where the bus is.",
     "gpsUnavailableDesc": "GPS signal is currently unavailable. Manual checkpoints will be used.",
     "manualStopSelectorLabel": "Checkpoint (Current / Next stop)",
     "selectStopPlaceholder": "Update reached stop",
@@ -11053,7 +11056,7 @@
       "chofer": "Driver",
       "guardar": "Save fill-up",
       "anular": "Void",
-      "motivo": "Reason for voiding",
+      "motivo": "Reason for voiding (at least 5 letters)",
       "confirmarAnular": "Void fill-up",
       "cancelar": "Cancel",
       "motivoAnulacion": "Voided: {motivo}",
@@ -11068,16 +11071,47 @@
         "recibo_invalido": "The receipt must be a photo or a PDF.",
         "error": "The fill-up couldn't be saved. Try again.",
         "anular": "The fill-up couldn't be voided.",
-        "chofer_invalido": "Choose the driver."
+        "chofer_invalido": "Choose the driver.",
+        "ncf_invalido": "The NCF is not valid: B and 10 digits, or E and 12.",
+        "origen_invalido": "Choose an active cash box or bank in pesos.",
+        "caja_cerrada": "That cash box is closed. Open it or choose another.",
+        "saldo_insuficiente": "There is not enough balance in that cash box.",
+        "desglose_no_coincide": "The bills do not add up to the amount.",
+        "denominacion_insuficiente": "The cash box does not have that many bills of that denomination.",
+        "sin_comprobante": "No B11 receipts left. Enter the receipt NCF or register a new sequence.",
+        "codigo_sin_cuenta": "The ledger account for fuel, the cash box or the bank is missing. Assign it in Accounting settings.",
+        "periodo_cerrado": "The accounting period for that date is closed.",
+        "ya_cerrada": "That payment was already replenished, balanced or reconciled. Record an adjustment.",
+        "no_encontrada": "That load was already voided."
       },
       "quienManejaba": "Driver",
       "registradaPor": "Recorded by",
       "sinOdometro": "No odometer",
-      "odometroOpcional": "Odometer (km, optional)"
+      "odometroOpcional": "Odometer (km, optional)",
+      "pagadoCon": "Paid from",
+      "elegirOrigen": "Choose the cash box or bank",
+      "origenConSaldo": "{tipo} · {nombre} ({saldo})",
+      "origen": {
+        "caja_chica": "Petty cash",
+        "caja": "Cash box",
+        "banco": "Bank"
+      },
+      "billetes": "Bills handed over",
+      "contar": "Count",
+      "usarBilletes": "Use these bills",
+      "ncf": "Receipt NCF (optional)",
+      "ncfChica": "Receipt NCF (a B11 is used without it)"
     },
     "aboard": "{n} of {total} on board",
     "getsOffAt": "Gets off at {parada}",
-    "alreadyLeft": "Already left"
+    "alreadyLeft": "Already left",
+    "moreOptions": "More options",
+    "noMoreTrips": "No more trips today",
+    "waitingFor": "{n, plural, one {1 still has to tap “Done”} other {# still have to tap “Done”}}: {nombres}",
+    "activatesAt": "The button turns on at {hora}",
+    "finishTripConfirm": "Have you finished the trip?",
+    "finishTripYes": "Yes, finished",
+    "finishTripNo": "No, still driving"
   },
   "permisosAdmin": {
     "title": "Permissions",
@@ -11189,7 +11223,14 @@
     },
     "clearSearch": "Clear search",
     "adminLimits": "You can only grant permissions you hold yourself. Your own role and owner or developer accounts are changed by the owner.",
-    "personLocked": "Only the owner can change this person's permissions."
+    "personLocked": "Only the owner can change this person's permissions.",
+    "asistente": {
+      "titulo": "Accountant's assistant",
+      "explica": "Records, reconciles and looks things up. Cannot approve, write manual entries, close periods, change settings or see payroll.",
+      "activo": "This person records and the accountant approves.",
+      "hacer": "Make assistant",
+      "quitar": "Give back all permissions"
+    }
   },
   "lineaTiempo": {
     "scale": "Scale",

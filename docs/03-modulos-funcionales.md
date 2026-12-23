@@ -55,7 +55,7 @@ entran por `/inicio` (la lista de lo que a cada persona le toca):
   contabilidad   → Transacciones, reportes financieros, gastos
   habitudes      → Postulación de candidatos al expediente
   dir_habitudes  → Dirección del programa Habitudes
-  chofer         → Cabina del chofer: viajes y pasajeros de transporte
+  chofer         → Un solo botón: iniciar o terminar el viaje que toca
 
 Las funciones fuera del rol (por ejemplo dar clases de 360) se controlan
 por permiso, no por rol. La autenticación la gestiona Supabase Auth; los
@@ -670,7 +670,7 @@ Administración: `/operaciones/transporte`.
 Funcionalidades:
 - **Inscripción del estudiante:** recurrente por día de la semana o puntual por
   fecha, con parada de abordaje y destino; invitados y pasajeros asistidos.
-- **Cabina del chofer:** inicia y finaliza el viaje, pasa lista, reporta
+- **Pantalla del chofer:** un botón grande, Iniciar o Terminar viaje, con el viaje que toca ya puesto; en «Más opciones» inicia y finaliza el viaje, pasa lista, reporta
   incidencias y transmite su GPS (`watchPosition`) con la pantalla encendida.
 - **Mapa en vivo:** Leaflet sobre OpenStreetMap, ruta institucional con ETA por
   parada y marcador de la guagua; consulta pública `/api/transporte/posicion`
@@ -711,8 +711,8 @@ reúne cada portal; sus pantallas viven bajo las rutas indicadas.
   - Banco de diapositivas e imágenes compartidas para liceos.
   - Subida de evidencias fotográficas de clases en escuelas.
   - Postulación de candidatos al embudo, con entrevista de ingreso con Elly.
-- **PORTAL CHOFER** (Rutas: `/portal/chofer`, `/portal/chofer/gastos`):
-  - Cabina del viaje con GPS, lista de pasajeros y gastos del vehículo.
+- **PORTAL CHOFER** (Ruta: `/portal/chofer`):
+  - Un botón para iniciar y terminar el viaje, con GPS. Pasajeros, odómetro y averías en «Más opciones»; el combustible lo registra contabilidad.
 
 ## FLUJOS AUTOMATIZADOS PRINCIPALES
 ─────────────────────────────────────────────────────────────────

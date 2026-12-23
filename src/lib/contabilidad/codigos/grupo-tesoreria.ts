@@ -130,4 +130,15 @@ export const CODIGOS_TESORERIA: readonly DefinicionCodigo[] = [
     },
     naturaleza: "debito",
   },
+  {
+    codigo: "PAS_GASTO_COMBUSTIBLE",
+    modulo: "cajas",
+    proceso: "combustible_gasto",
+    nombre: { es: "Combustible de la guagua", en: "Bus fuel" },
+    ayuda: {
+      es: "Cuenta de gasto que se debita con cada carga de combustible. Por defecto, Transporte de Estudiantes (5.2.4.2.4).",
+      en: "Expense account debited with each fuel load. By default, Student Transport (5.2.4.2.4).",
+    },
+    naturaleza: "debito",
+  },
 ];

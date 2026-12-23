@@ -159,3 +159,28 @@ export const DIAS_SEMANA_TRANSPORTE = [
   { dia: 6, llave: "saturday" },
 ] as const;
 
+
+const minutosDe = (hora: string) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3, 5));
+
+/**
+ * El viaje que le toca al chofer: el que corresponde a la hora (los cortes quedan entre salidas: antes de las 10:00
+ * el de las 6:00, hasta las 15:00 el del mediodía, hasta las 19:15 el de la tarde, después el de la noche) y, si ese
+ * ya lo hizo, el siguiente del día. Nulo cuando no queda ninguno.
+ */
+export function siguienteHorario(horarios: readonly TransporteHorario[], hechos: readonly string[], minutos: number): TransporteHorario | null {
+  const orden = [...horarios].sort((a, b) => a.hora_salida.localeCompare(b.hora_salida));
+  const cortes: Record<string, number> = { VIAJE_06AM: 10 * 60, VIAJE_12M: 15 * 60, VIAJE_06PM: 19 * 60 + 15 };
+  const toca = orden.findIndex((h, i) => i === orden.length - 1 || minutos < (cortes[h.codigo] ?? minutosDe(h.hora_salida) + 75));
+
+  return toca < 0 ? null : (orden.slice(toca).find((h) => !hechos.includes(h.id)) ?? null);
+}
+
+/** Cuánto antes de la salida se activa el botón del chofer: un toque de más no debe avisar a los estudiantes. */
+export const MINUTOS_ANTES_DE_SALIR = 60;
+
+/** La hora («11:00») desde la que se puede iniciar, o nulo si ya se puede. */
+export function seActivaALas(horario: TransporteHorario, minutos: number): string | null {
+  const desde = minutosDe(horario.hora_salida) - MINUTOS_ANTES_DE_SALIR;
+
+  return minutos >= desde ? null : `${String(Math.floor(desde / 60)).padStart(2, "0")}:${String(desde % 60).padStart(2, "0")}`;
+}

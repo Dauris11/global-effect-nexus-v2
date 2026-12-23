@@ -6,9 +6,8 @@ import { TituloPagina } from "@/components/layout/pestanas-modulo";
 
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { PanelChofer } from "@/components/transporte/panel-chofer";
-import { TarjetaEspera } from "@/components/transporte/tarjeta-espera";
 import { requerirPermiso } from "@/lib/auth";
-import { fechaHoyRD } from "@/lib/transporte";
+import { fechaHoyRD, minutosActualesRD } from "@/lib/transporte";
 import { obtenerEstadoChofer } from "@/server/transporte/consultas";
 import { esperasDeHoy } from "@/server/transporte/espera";
 
@@ -25,6 +24,7 @@ export async function generateMetadata({
 
 export default async function PaginaPortalChofer() {
   const usuario = await requerirPermiso("transporte.operar");
+  const hoy = fechaHoyRD();
   const [estado, mensajes, esperas] = await Promise.all([
     obtenerEstadoChofer(usuario.id),
     mensajesCliente(["transport", "estados"]),
@@ -36,21 +36,17 @@ export default async function PaginaPortalChofer() {
     <div className="animate-entrada py-4 pb-24 md:pb-4">
       {/* Título de la pantalla para lectores de pantalla y para el test de UX; la estructura visual no cambia. */}
       <TituloPagina className="sr-only">{""}</TituloPagina>
-      {/* De noche, arriba de todo: quién falta por marcar «Terminé» (la guagua no arranca hasta completar). */}
-      {esperas.length > 0 && (
-        <div className="mb-6 grid gap-4 lg:grid-cols-2">
-          {esperas.map((e) => (
-            <TarjetaEspera key={e.horarioId} inicial={e} chofer />
-          ))}
-        </div>
-      )}
+      {/* Con la fecha como clave, al cambiar de día la pantalla empieza de cero. */}
       <PanelChofer
+        key={hoy}
         viajeActivoInicial={estado.viajeActivo}
-        horarioSugerido={estado.horarioSugerido}
         horariosDisponibles={estado.horariosDisponibles}
         pasajerosIniciales={estado.pasajerosHoy}
         paradasIniciales={estado.paradasDisponibles}
-        hoy={fechaHoyRD()}
+        hoy={hoy}
+        minutosIniciales={minutosActualesRD()}
+        hechosIniciales={estado.hechosHoy}
+        esperas={esperas}
       />
     </div>
     </NextIntlClientProvider>

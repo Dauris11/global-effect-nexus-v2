@@ -475,7 +475,11 @@ Reglas de control interno:
 - Rechazar exige escribir un comentario con el motivo, en cualquier nivel.
 - Cada cambio de estado deja su paso en el historial y una notificación.
 
-El combustible de la guagua lo registra Contabilidad, con su recibo, en Pasaje, pestaña Combustible. El chofer no hace ese trámite.`,
+El combustible de la guagua lo registra Contabilidad, con su recibo, en Pasaje, pestaña Combustible. En cada carga se elige de dónde sale el dinero: caja chica, caja general o una cuenta de banco. El monto se descuenta de ahí y el gasto queda en los libros; si sale de caja chica, el asiento se crea al reponer la caja. Una carga equivocada se anula con motivo y el dinero vuelve. El chofer no hace ese trámite.
+
+Quien registra no aprueba: las órdenes de compra, los fondos de pasaje, la nómina, los conteos de inventario y los asientos escritos a mano los aprueba otra persona, no quien los registró. Solo si nadie más tiene el permiso puede hacerlo la misma persona.
+
+Asistente del contable: en Configuración, Permisos, Por persona, el botón «Hacer asistente» deja a una persona de contabilidad registrando, conciliando y consultando, sin aprobar, sin escribir asientos a mano, sin cerrar períodos, sin configurar y sin ver la nómina. Se puede deshacer en el mismo sitio.`,
   },
   {
     titulo: "Patrocinadores y cartas mensuales: guía para Administración",
@@ -598,15 +602,15 @@ Todos los reportes de estudiantes cuentan solo a los becados activos.`,
     version: VERSION,
     agentes: ["agente_colaborador", "agente_admin", "agente_direccion"],
     verificado: SISTEMA,
-    texto: `Como chofer de la guagua de la Fundación Global Effect trabajas desde la Cabina del chofer, en tu portal. Allí manejas la ruta, inicias y finalizas el viaje, ves a los pasajeros y reportas problemas.
+    texto: `Como chofer de la guagua de la Fundación Global Effect trabajas desde una pantalla con un solo botón grande: Iniciar viaje y, al llegar, Terminar viaje. El viaje que toca ya sale puesto según la hora.
 
-Antes de salir: elige el turno de viaje que vas a operar. Verás los pasajeros convocados de ese turno: los que tienen ese día en su horario semanal y los que se anotaron para hoy, con su parada de abordaje. Puedes buscar un pasajero, filtrar por parada y anotar a un pasajero en el momento.
+Antes de salir: el botón se activa una hora antes de la salida. De noche se activa cuando todos marcaron «Terminé», y la pantalla dice quiénes faltan. No tienes que elegir nada. En «Más opciones» están lo demás: escoger otro viaje, los pasajeros, el odómetro (opcional) y reportar un problema. Ahí verás los pasajeros convocados de ese turno: los que tienen ese día en su horario semanal y los que se anotaron para hoy, con su parada de abordaje. Puedes buscar un pasajero, filtrar por parada y anotar a un pasajero en el momento.
 
-Durante el viaje: pulsa INICIAR VIAJE. A partir de ahí tu teléfono transmite la posición GPS y los estudiantes ven la guagua en el mapa. Mantén la pantalla encendida y el portal abierto: con el teléfono bloqueado, el navegador puede dejar de enviar la ubicación y la guagua deja de verse en vivo. Las posiciones se guardan como máximo una cada 5 segundos. Al terminar, pulsa FINALIZAR VIAJE.
+Durante el viaje: toca Iniciar viaje. A partir de ahí tu teléfono transmite la posición GPS y los estudiantes ven la guagua en el mapa. Mantén la pantalla encendida y el portal abierto: con el teléfono bloqueado, el navegador puede dejar de enviar la ubicación y la guagua deja de verse en vivo. Las posiciones se guardan como máximo una cada 5 segundos. Al llegar, toca Terminar viaje y confirma. Si lo terminaste por error, elige ese viaje en «Más opciones» y vuelve a iniciarlo: sigue el mismo, sin avisar otra vez a los estudiantes.
 
 Los pasajeros reciben avisos automáticos en la campana del portal cuando arrancas, cuando vas pasando por su zona y cuando estás llegando a su parada. No tienes que avisarles tú.
 
-Incidencias: con «Reportar avería / problema» eliges el tipo (avería mecánica, tráfico pesado, desvío de ruta, accidente o emergencia), escribes los detalles y envías el reporte, que alerta a la Fundación.
+Incidencias: en «Más opciones», con «Reportar avería / problema» eliges el tipo (avería mecánica, tráfico pesado, desvío de ruta, accidente o emergencia), escribes los detalles y envías el reporte, que alerta a la Fundación.
 
 Combustible y gastos del vehículo: no tienes que registrarlos ni hacer solicitudes en el portal. Entrega el recibo a Contabilidad, que es quien lo registra.
 

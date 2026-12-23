@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
 import { CampoArchivo } from "@/components/app/campo-archivo";
@@ -8,34 +8,41 @@ import { EmptyState } from "@/components/app/empty-state";
 import { SidePanelForm } from "@/components/app/side-panel-form";
 import { StatusBadge } from "@/components/app/status-badge";
 import { useToast } from "@/components/app/toaster";
+import { ModalDesgloseEfectivo } from "@/components/contabilidad/cajas/modal-desglose-efectivo";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, Ban, Fuel, Gauge, Plus, Receipt, Save } from "@/components/ui/icon";
+import { AlertCircle, Ban, Banknote, Fuel, Gauge, Plus, Receipt, Save } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
-import type { CargaCombustible, RendimientoMes } from "@/lib/combustible";
+import { MOTIVO_MINIMO_ANULAR, type CargaCombustible, type OrigenCombustible, type RendimientoMes } from "@/lib/combustible";
+import type { ConteoDenominacion } from "@/lib/contabilidad/cajas";
 import { formatearMonto } from "@/lib/contabilidad/formato";
 import { anularCarga, registrarCarga, type EstadoCarga } from "@/server/transporte/acciones-combustible";
 
 /**
- * Combustible de la guagua (0211 y 0227): contabilidad anota cada carga con su recibo y ve el rendimiento del mes.
- * Solo registro: no paga ni crea asientos. Anular pide motivo: nada se borra.
+ * Combustible de la guagua (0211, 0227 y 0228): contabilidad anota cada carga con su recibo, elige de qué caja o
+ * banco sale el dinero y ve el rendimiento del mes. Anular pide motivo y devuelve el dinero: nada se borra.
  */
 export function PanelCombustible({
   cargas,
   choferes,
   rendimiento,
   ultimoOdometro,
+  origenes,
   hoy,
   puedeRegistrar,
+  puedeAnular,
 }: {
   cargas: CargaCombustible[];
   choferes: { id: string; nombre: string }[];
   rendimiento: RendimientoMes[];
   ultimoOdometro: number | null;
+  origenes: OrigenCombustible[];
   hoy: string;
   /** Sin él, solo se mira. */
   puedeRegistrar: boolean;
+  /** Quien aprueba: anular devuelve dinero. */
+  puedeAnular: boolean;
 }) {
   const t = useTranslations("transport.combustible");
   const router = useRouter();
@@ -46,6 +53,19 @@ export function PanelCombustible({
   const [anulando, iniciarAnulacion] = useTransition();
   const [porAnular, setPorAnular] = useState<string | null>(null);
   const [motivo, setMotivo] = useState("");
+  const [monto, setMonto] = useState("");
+  const [origenElegido, setOrigenElegido] = useState("");
+  const [contando, setContando] = useState(false);
+  const [cantidades, setCantidades] = useState<Record<number, number>>({});
+  const [billetes, setBilletes] = useState<ConteoDenominacion[]>([]);
+  const origen = origenes.find((o) => `${o.tipo}:${o.id}` === origenElegido);
+  const enEfectivo = origen !== undefined && origen.tipo !== "banco";
+
+  // Con otro monto u otra caja, los billetes contados ya no valen.
+  function olvidarBilletes() {
+    setBilletes([]);
+    setCantidades({});
+  }
 
   // `router.refresh()` trae textos nuevos y cambia `t`: sin recordar cuál se atendió, avisaba y refrescaba en bucle.
   const atendido = useRef<EstadoCarga | null>(null);
@@ -57,6 +77,10 @@ export function PanelCombustible({
     router.refresh();
     // Cerrar el panel tras guardar es la respuesta al envío, no un estado derivado.
     setAbierto(false);
+    setMonto("");
+    setOrigenElegido("");
+    setBilletes([]);
+    setCantidades({});
   }, [estado, avisar, router, t]);
 
   const error =
@@ -74,7 +98,7 @@ export function PanelCombustible({
         setMotivo("");
         router.refresh();
       } else {
-        avisar({ titulo: t("error.anular") });
+        avisar({ titulo: t(`error.${res.error}` as never) });
       }
     });
   }
@@ -145,7 +169,7 @@ export function PanelCombustible({
                   {c.anulada ? (
                     <StatusBadge status="anulada" />
                   ) : (
-                    puedeRegistrar && porAnular !== c.id && (
+                    puedeAnular && porAnular !== c.id && (
                       <Button variant="ghost" size="sm" onClick={() => setPorAnular(c.id)}>
                         <Ban className="size-4" />
                         {t("anular")}
@@ -158,6 +182,7 @@ export function PanelCombustible({
                   <Dato etiqueta={t("monto")} valor={formatearMonto(c.monto, "DOP")} />
                   <Dato etiqueta={t("odometro")} valor={c.odometro === null ? t("sinOdometro") : String(c.odometro)} />
                   <Dato etiqueta={t("chofer")} valor={c.chofer} />
+                  {c.pagadoCon && <Dato etiqueta={t("pagadoCon")} valor={c.pagadoCon} />}
                   {c.registradaPor && <Dato etiqueta={t("registradaPor")} valor={c.registradaPor} />}
                   {c.estacion && <Dato etiqueta={t("estacion")} valor={c.estacion} />}
                 </dl>
@@ -184,7 +209,7 @@ export function PanelCombustible({
                       <Button variant="outline" onClick={() => setPorAnular(null)}>
                         {t("cancelar")}
                       </Button>
-                      <Button cargando={anulando} disabled={motivo.trim().length < 3} onClick={() => confirmarAnulacion(c.id)}>
+                      <Button cargando={anulando} disabled={motivo.trim().length < MOTIVO_MINIMO_ANULAR} onClick={() => confirmarAnulacion(c.id)}>
                         {t("confirmarAnular")}
                       </Button>
                     </div>
@@ -204,7 +229,12 @@ export function PanelCombustible({
         submitLabel={t("guardar")}
         submitIcon={<Save className="size-4" />}
         pending={enviando || subiendo}
-        action={enviar}
+        onSubmit={(e) => {
+          e.preventDefault();
+          // Sin `action`: React vaciaría el formulario también cuando la carga se rechaza (saldo, período…).
+          const datos = new FormData(e.currentTarget);
+          startTransition(() => enviar(datos));
+        }}
         moreDetails={
           <>
             <Campo id="carga-odometro" etiqueta={t("odometroOpcional")}>
@@ -246,9 +276,56 @@ export function PanelCombustible({
             <Input id="carga-galones" name="galones" type="number" inputMode="decimal" step="0.01" min="0.01" required className="font-mono tabular-nums" />
           </Campo>
           <Campo id="carga-monto" etiqueta={t("montoDop")} requerido>
-            <Input id="carga-monto" name="monto" type="number" inputMode="decimal" step="0.01" min="0" required className="font-mono tabular-nums" />
+            <Input id="carga-monto" name="monto" type="number" inputMode="decimal" step="0.01" min="0.01" required value={monto} onChange={(e) => { setMonto(e.target.value); olvidarBilletes(); }} className="font-mono tabular-nums" />
           </Campo>
         </div>
+        <Campo id="carga-origen" etiqueta={t("pagadoCon")} requerido>
+          <select
+            id="carga-origen"
+            name="origen"
+            required
+            value={origenElegido}
+            onChange={(e) => {
+              setOrigenElegido(e.target.value);
+              olvidarBilletes();
+            }}
+            className="campo w-full"
+          >
+            <option value="">{t("elegirOrigen")}</option>
+            {origenes.map((o) => (
+              <option key={o.id} value={`${o.tipo}:${o.id}`} disabled={o.tipo !== "banco" && o.saldo < Number(monto || 0)}>
+                {t("origenConSaldo", { tipo: t(`origen.${o.tipo}`), nombre: o.nombre, saldo: formatearMonto(o.saldo, "DOP") })}
+              </option>
+            ))}
+          </select>
+        </Campo>
+        {enEfectivo && (
+          <Campo id="carga-billetes" etiqueta={t("billetes")} requerido>
+            <div className="flex gap-2">
+              {/* No es `readOnly`: así el navegador exige contarlos antes de seguir. */}
+              <Input
+                id="carga-billetes"
+                required
+                inputMode="none"
+                autoComplete="off"
+                value={billetes.map((b) => `${b.cantidad} × ${b.denominacion}`).join(" · ")}
+                onChange={() => {}}
+                onClick={() => Number(monto) > 0 && setContando(true)}
+                className="font-mono tabular-nums"
+              />
+              <Button type="button" variant="outline" disabled={!(Number(monto) > 0)} onClick={() => setContando(true)}>
+                <Banknote className="size-4" />
+                {t("contar")}
+              </Button>
+            </div>
+            <input type="hidden" name="desglose" value={JSON.stringify(billetes)} />
+          </Campo>
+        )}
+        {origen && origen.tipo !== "banco" && (
+          <Campo id="carga-ncf" etiqueta={t(origen.tipo === "caja_chica" ? "ncfChica" : "ncf")}>
+            <Input id="carga-ncf" name="ncf" maxLength={13} autoComplete="off" className="font-mono uppercase" />
+          </Campo>
+        )}
         <CampoArchivo
           name="recibo"
           tipo="documento"
@@ -265,6 +342,29 @@ export function PanelCombustible({
           </p>
         )}
       </SidePanelForm>
+
+      {/* Fuera del formulario: su propio envío subiría hasta él y guardaría la carga a medias. */}
+      {origen && enEfectivo && (
+        <ModalDesgloseEfectivo
+          abierto={contando}
+          onOpenChange={setContando}
+          titulo={t("billetes")}
+          etiquetaObjetivo={t("monto")}
+          etiquetaConfirmar={t("usarBilletes")}
+          moneda="DOP"
+          montoObjetivo={Number(monto) || 0}
+          modo="egreso"
+          desgloseDisponible={origen.desglose}
+          cantidades={cantidades}
+          onCambiarCantidad={(d, n) => setCantidades((c) => ({ ...c, [d]: n }))}
+          guardando={false}
+          errorExterno={null}
+          onConfirmar={(conteos) => {
+            setBilletes(conteos);
+            setContando(false);
+          }}
+        />
+      )}
     </div>
   );
 }

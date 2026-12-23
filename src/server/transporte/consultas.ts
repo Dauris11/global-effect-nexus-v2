@@ -1,6 +1,7 @@
 import { consultar, consultarUna } from "@/lib/db";
 import {
   minutosActualesRD,
+  siguienteHorario,
   SQL_HOY_RD,
   type InvitadoInscrito,
   type PasajeroViaje,
@@ -233,30 +234,6 @@ export async function obtenerInscripcionesRecurrentesEstudiante(
 }
 
 /**
- * Turno que toca según la hora de La Vega: los cortes quedan entre salidas
- * (antes de las 10:00 → 06:00; hasta las 15:00 → 12:00; hasta las 19:15 → 18:00;
- * después → 20:00) para que el chofer vea sugerido el turno que va a salir.
- */
-function horarioSegunHora(
-  horarios: TransporteHorario[],
-  minutos: number,
-): TransporteHorario | null {
-  const turnos = [
-    { hasta: 10 * 60, codigo: "VIAJE_06AM" },
-    { hasta: 15 * 60, codigo: "VIAJE_12M" },
-    { hasta: 19 * 60 + 15, codigo: "VIAJE_06PM" },
-    { hasta: Infinity, codigo: "VIAJE_08PM" },
-  ];
-  const indice = turnos.findIndex((t) => minutos < t.hasta);
-
-  return (
-    horarios.find((h) => h.codigo === turnos[indice].codigo) ??
-    horarios[indice] ??
-    null
-  );
-}
-
-/**
  * Estado del chofer para su portal: viaje en curso, turno sugerido,
  * pasajeros y paradas del turno.
  */
@@ -266,8 +243,10 @@ export async function obtenerEstadoChofer(choferId: string): Promise<{
   horariosDisponibles: TransporteHorario[];
   pasajerosHoy: PasajeroViaje[];
   paradasDisponibles: TransporteParada[];
+  /** Horarios que este chofer ya completó hoy. */
+  hechosHoy: string[];
 }> {
-  const [viajeActivo, horariosDisponibles] = await Promise.all([
+  const [viajeActivo, horariosDisponibles, hechos] = await Promise.all([
     consultarUna<TransporteViaje>(
       `${SELECT_VIAJE}
         WHERE v.chofer_id = $1
@@ -278,7 +257,13 @@ export async function obtenerEstadoChofer(choferId: string): Promise<{
       [choferId],
     ),
     listarHorariosTransporte(),
+    consultar<{ id: string }>(
+      `SELECT DISTINCT horario_id AS id FROM transporte_viaje
+        WHERE chofer_id = $1 AND fecha = ${SQL_HOY_RD} AND estado = 'completado'`,
+      [choferId],
+    ),
   ]);
+  const hechosHoy = hechos.map((h) => h.id);
 
   if (viajeActivo) {
     viajeActivo.incidencias = await incidenciasDelViaje(viajeActivo.id);
@@ -286,7 +271,7 @@ export async function obtenerEstadoChofer(choferId: string): Promise<{
 
   const horarioSugerido = viajeActivo
     ? (horariosDisponibles.find((h) => h.id === viajeActivo.horario_id) ?? null)
-    : horarioSegunHora(horariosDisponibles, minutosActualesRD());
+    : siguienteHorario(horariosDisponibles, hechosHoy, minutosActualesRD());
 
   const horarioId = viajeActivo?.horario_id ?? horarioSugerido?.id ?? null;
 
@@ -303,6 +288,7 @@ export async function obtenerEstadoChofer(choferId: string): Promise<{
     horariosDisponibles,
     pasajerosHoy,
     paradasDisponibles,
+    hechosHoy,
   };
 }
 

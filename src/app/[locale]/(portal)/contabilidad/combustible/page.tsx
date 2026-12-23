@@ -9,7 +9,7 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { cargasRecientes, choferesActivos, rendimientoPorMes, ultimoOdometro } from "@/server/transporte/combustible";
+import { cargasRecientes, choferesActivos, origenesCombustible, rendimientoPorMes, ultimoOdometro } from "@/server/transporte/combustible";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -18,15 +18,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t("titulo") };
 }
 
-/** Combustible de la guagua: lo registra contabilidad (0227), sin pagos ni asientos. */
+/** Combustible de la guagua: lo registra contabilidad (0227) y descuenta el dinero (0228). */
 export default async function PaginaCombustible() {
   const usuario = await requerirPermiso("contabilidad.leer");
-  const [t, cargas, choferes, rendimiento, ultimo, mensajes] = await Promise.all([
+  const [t, cargas, choferes, rendimiento, ultimo, origenes, mensajes] = await Promise.all([
     getTranslations("transport.combustible"),
     cargasRecientes(),
     choferesActivos(),
     rendimientoPorMes(),
     ultimoOdometro(),
+    origenesCombustible(),
     mensajesCliente(["transport", "estados"]),
   ]);
 
@@ -39,8 +40,10 @@ export default async function PaginaCombustible() {
           choferes={choferes}
           rendimiento={rendimiento}
           ultimoOdometro={ultimo}
+          origenes={origenes}
           hoy={claveDia()}
           puedeRegistrar={usuarioTienePermiso(usuario, "contabilidad.registrar")}
+          puedeAnular={usuarioTienePermiso(usuario, "contabilidad.aprobar")}
         />
       </PageContainer>
     </NextIntlClientProvider>

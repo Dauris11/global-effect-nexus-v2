@@ -29,7 +29,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 ## Decisiones que faltan
 
 - [x] **Clave de ElevenLabs para la voz de Elly** (12 dic 2026): puesta en Vercel y en `.env.local`, con la voz «Fernanda» y Flash v2.5.
-- [ ] **Nombre del banco 1.1.1.2.1:** el Excel dice «Banco Santa Cruz DOP (11332000011197)» y en Configuración se cambió a «(1133211197)» el 29 nov. ¿Cuál es el número correcto? Se corrige el que esté mal (Excel o catálogo).
+- [x] **Número del Banco Santa Cruz** (23 dic 2026): vale el que esté en Configuración; se confirma ahí.
 - [ ] **Sobrante de arqueo de caja chica:** `CAJ_ARQUEO_SOBRANTE` sigue sin cuenta; el catálogo ya trae 4.3.3 «Sobrantes de Caja Chica». Confirmar para asignarla.
 
 - [x] **Filtros por los que pasa un postulado** antes de la Academia de Liderazgo: resuelto (12 dic 2026). Los requisitos se miden en persona; en el sistema solo se mueve de estado en el tablero de Estudiantes › Reclutamiento.
@@ -62,6 +62,9 @@ liceo) no se repite. Los archivos con datos personales se dejan **fuera del repo
 - [x] **Índice mínimo de la beca** (23 dic 2026): el de cada universidad y, si no tiene, el general.
 - [x] **Servicio mensual** (23 dic 2026): no se cuentan horas; se cumple al hacer la tarea del mes.
 - [x] **Transporte** (23 dic 2026): los viajes no se cobran ni se reparten entre estudiantes. Solo se repone el combustible y lo registra contabilidad (Contabilidad › Pasaje › Combustible); el chofer no hace trámites en el portal.
+- [x] **Dinero del combustible** (23 dic 2026): contabilidad elige en cada carga de qué caja o banco sale; se descuenta y crea su asiento.
+- [x] **Pantalla del chofer** (23 dic 2026): un solo botón, Iniciar o Terminar viaje; lo demás en «Más opciones».
+- [x] **Quién aprueba en contabilidad** (23 dic 2026): una persona registra y otra aprueba. Hay un perfil de «Asistente del contable» en Configuración › Permisos › Por persona.
 - [x] **Reunión mensual** (23 dic 2026): el estudiante se marca con el QR o Administración en la tableta; las excusas las aprueba Administración.
 - [ ] **Quién edita en cada etapa:** ¿el profesor de Habitudes edita el expediente hasta que el estudiante entra a la Academia y después solo lee? ¿Qué cambia para `dir_habitudes`?
 
