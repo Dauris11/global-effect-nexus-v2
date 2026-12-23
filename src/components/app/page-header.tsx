@@ -53,7 +53,7 @@ export function PageHeader({
           En móvil también va en fila (envuelve solo si no cabe) y el botón se compacta en vez de ocupar
           una fila propia. */}
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-3">
-        <div className="min-w-0 flex-1 basis-40">
+        <div className="min-w-0 flex-1 basis-40 max-sm:basis-auto">
           <TituloPagina className="text-page">{title}</TituloPagina>
           {subtitle && <p className="text-meta mt-1">{subtitle}</p>}
         </div>

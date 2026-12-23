@@ -11561,7 +11561,6 @@
   },
   "risk": {
     "title": "Students at risk",
-    "back": "Back to records",
     "count": "{count, plural, one {# student needs attention} other {# students need attention}}",
     "emptyTitle": "Nobody is at risk right now",
     "reason": {
@@ -11574,7 +11573,8 @@
     "email": "Send email",
     "noContact": "No phone or email",
     "noCatalog": "No university assigned",
-    "openRecord": "See their record"
+    "openRecord": "See their record",
+    "emailShort": "Email"
   },
   "executive": {
     "title": "Executive dashboard",

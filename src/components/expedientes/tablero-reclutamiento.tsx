@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { KanbanBase } from "@/components/operaciones/kanban-base";
 import { Button } from "@/components/ui/button";
@@ -25,13 +25,14 @@ const AVANZA = new Set(["postulado", "academia_liderazgo", "activo"]);
 export function TableroReclutamiento({ tarjetas, puedeMover }: { tarjetas: readonly TarjetaEmbudo[]; puedeMover: boolean }) {
   const t = useTranslations("records.embudo");
   const router = useRouter();
+  const idioma = useLocale() === "en" ? "en" : "es-DO";
   const [retiro, setRetiro] = useState<{ id: string; nombre: string } | null>(null);
   const [motivo, setMotivo] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [faltaUniversidad, setFaltaUniversidad] = useState<{ id: string; nombre: string } | null>(null);
   const resolver = useRef<((ok: boolean) => void) | null>(null);
 
-  const fecha = (f: string) => new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${f}T00:00:00Z`));
+  const fecha = (f: string) => new Intl.DateTimeFormat(idioma, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${f}T00:00:00Z`));
 
   const alMover = async (id: string, destino: string): Promise<boolean> => {
     const tarjeta = tarjetas.find((x) => x.id === id);

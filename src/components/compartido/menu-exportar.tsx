@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Download, FileSpreadsheet, FileText, Printer, Table2 } from "@/components/ui/icon";
+import { ChevronDown, Download, FileSpreadsheet, FileText, ListChecks, Printer, Table2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,16 @@ const ICONO = { pdf: FileText, docx: FileText, xlsx: FileSpreadsheet, csv: Table
  * sentido: ver e imprimir (PDF en el navegador), PDF, Word, Excel y CSV. No imprime la
  * pantalla: genera el documento ordenado, con el logo de la Fundación.
  */
-export function MenuExportar({ documentos, className }: { documentos: readonly DocumentoExportable[]; className?: string }) {
+export function MenuExportar({
+  documentos,
+  className,
+  extra,
+}: {
+  documentos: readonly DocumentoExportable[];
+  className?: string;
+  /** Una exportación que pide elegir algo antes: va al final del menú y abre su propia ventana. */
+  extra?: { etiqueta: string; alElegir: () => void };
+}) {
   const t = useTranslations("export");
 
   if (documentos.length === 0) return null;
@@ -72,6 +81,16 @@ export function MenuExportar({ documentos, className }: { documentos: readonly D
             </div>
           );
         })}
+
+        {extra && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={extra.alElegir}>
+              <ListChecks />
+              {extra.etiqueta}
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

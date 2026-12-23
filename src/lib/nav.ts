@@ -1329,12 +1329,13 @@ const PRIORIDAD_MOVIL = [
   // El profesor marca su clase y sube la evidencia desde Evidencias: va antes que Materiales.
   "/habitudes/visitas/registrar",
   "/habitudes/evidencias",
-  "/habitudes/materiales",
   "/portal/profesor/clases",
   "/portal/profesor/por-calificar",
-  "/solicitudes",
-  "/calendario",
+  // Administración vive en Estudiantes; antes le salía Materiales de Habitudes.
   "/estudiantes/expedientes",
+  "/solicitudes",
+  "/habitudes/materiales",
+  "/calendario",
   "/academico/global-effect-360",
   "/contabilidad/asientos",
   "/contabilidad/bancos",

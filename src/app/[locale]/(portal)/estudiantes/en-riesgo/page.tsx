@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { EntityLink } from "@/components/acciones/entity-link";
-import { ChevronLeft, HeartHandshake, Mail, MessageCircle, ShieldCheck } from "@/components/ui/icon";
+import { HeartHandshake, Mail, MessageCircle, ShieldCheck } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { MenuExportar } from "@/components/compartido/menu-exportar";
@@ -54,12 +54,13 @@ export default async function PaginaRiesgo({ params }: { params: Promise<{ local
     const wa = enlaceWhatsapp(f.telefono);
 
     return (
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>a]:flex-1">
         {wa && (
           <Button asChild variant="outline" size="sm">
             <a href={wa} target="_blank" rel="noreferrer">
               <MessageCircle className="size-4" />
-              {t("whatsapp")}
+              <span className="max-sm:hidden">{t("whatsapp")}</span>
+              <span className="sm:hidden">WhatsApp</span>
             </a>
           </Button>
         )}
@@ -67,7 +68,8 @@ export default async function PaginaRiesgo({ params }: { params: Promise<{ local
           <Button asChild variant="outline" size="sm">
             <a href={`mailto:${f.email}`}>
               <Mail className="size-4" />
-              {t("email")}
+              <span className="max-sm:hidden">{t("email")}</span>
+              <span className="sm:hidden">{t("emailShort")}</span>
             </a>
           </Button>
         )}
@@ -78,15 +80,6 @@ export default async function PaginaRiesgo({ params }: { params: Promise<{ local
 
   return (
     <div className="animate-entrada space-y-6">
-
-      <div>
-        <Button asChild variant="outline" size="sm" className="transition-transform hover:-translate-x-0.5">
-          <Link href="/estudiantes/expedientes">
-            <ChevronLeft className="size-4" />
-            {t("back")}
-          </Link>
-        </Button>
-      </div>
 
       <div>
         <PageHeader
@@ -127,7 +120,7 @@ export default async function PaginaRiesgo({ params }: { params: Promise<{ local
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   {contacto(f)}
-                  <Button asChild size="sm">
+                  <Button asChild size="sm" className="max-sm:w-full">
                     <Link href={`/estudiantes/expedientes/${f.id}?seccion=academic`}>{t("openRecord")}</Link>
                   </Button>
                 </div>

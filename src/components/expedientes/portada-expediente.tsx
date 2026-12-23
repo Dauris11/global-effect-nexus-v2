@@ -76,11 +76,11 @@ export async function PortadaExpediente({
 
   return (
     <section className="rounded-card border border-linea bg-card p-5 shadow-card md:p-6">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+      <div className="flex items-start gap-4 sm:items-center sm:gap-5">
         <FotoEstudiante
           nombre={expediente.nombre}
           url={foto}
-          className="size-28 rounded-full ring-4 ring-background shadow-card"
+          className="size-18 shrink-0 rounded-full sm:size-28 ring-4 ring-background shadow-card"
           aviso="punto"
           textoSinFoto={t("sinFoto")}
         />
@@ -131,13 +131,14 @@ export async function PortadaExpediente({
             {t("portada.cuenta", { email: cuenta.email })}
           </Dato>
         ) : activo ? (
-          <Dato icono={UserX}>{t("portada.sinCuenta")}</Dato>
+          <Dato icono={UserX} className="max-sm:[&>span]:whitespace-normal">{t("portada.sinCuenta")}</Dato>
         ) : (
           <Dato icono={Lock}>{t("portada.cuentaSoloActivos")}</Dato>
         )}
 
         {/* A un activo se le vincula o cambia la cuenta; a otro estado solo se
             le puede soltar la que le haya quedado de cuando estaba activo. */}
+        <div className="flex flex-wrap items-center gap-2">
         {puedeEditar && (
           <CambiarSituacion estudianteId={expediente.id} estadoActual={expediente.estado} tieneCuenta={Boolean(cuenta)} />
         )}
@@ -150,6 +151,7 @@ export async function PortadaExpediente({
             correoEstudiante={expediente.email}
           />
         )}
+        </div>
       </div>
     </section>
   );

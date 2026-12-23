@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { MenuExportar, type DocumentoExportable } from "@/components/compartido/menu-exportar";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { FileSpreadsheet, FileText, ListChecks, Printer, Table2 } from "@/components/ui/icon";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FileSpreadsheet, FileText, Printer, Table2 } from "@/components/ui/icon";
 import { enlaceExportar, type FormatoExportacion } from "@/lib/exportar";
 import { cn } from "@/lib/utils";
 
@@ -17,12 +18,13 @@ const FORMATOS: readonly { formato: FormatoExportacion; icono: typeof FileText }
 ];
 
 /**
- * Exportar la lista de estudiantes por estado (20 dic 2026): uno, varios o todos, sin depender de los filtros de la
+ * El «Exportar» de la lista: los documentos de siempre y, al final, la lista por estado (20 dic 2026): uno, varios o todos, sin depender de los filtros de la
  * pantalla. Sale una tabla por estado (una hoja por estado en Excel). Nada elegido = todos.
  */
-export function ExportarPorEstado({ conteos }: { conteos: readonly { estado: string; etiqueta: string; n: number }[] }) {
+export function ExportarExpedientes({ documentos, conteos }: { documentos: readonly DocumentoExportable[]; conteos: readonly { estado: string; etiqueta: string; n: number }[] }) {
   const t = useTranslations("records.exportarEstados");
   const te = useTranslations("export");
+  const [abierto, setAbierto] = useState(false);
   const [elegidos, setElegidos] = useState<string[]>([]);
   const todos = elegidos.length === 0;
   const total = conteos.filter((c) => todos || elegidos.includes(c.estado)).reduce((a, c) => a + c.n, 0);
@@ -30,13 +32,9 @@ export function ExportarPorEstado({ conteos }: { conteos: readonly { estado: str
   const alternar = (e: string) => setElegidos((xs) => (xs.includes(e) ? xs.filter((x) => x !== e) : [...xs, e]));
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          <ListChecks className="size-4" />
-          {t("boton")}
-        </Button>
-      </DialogTrigger>
+    <>
+    <MenuExportar documentos={documentos} extra={{ etiqueta: t("boton"), alElegir: () => setAbierto(true) }} />
+    <Dialog open={abierto} onOpenChange={setAbierto}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("titulo")}</DialogTitle>
@@ -82,5 +80,6 @@ export function ExportarPorEstado({ conteos }: { conteos: readonly { estado: str
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    </>
   );
 }

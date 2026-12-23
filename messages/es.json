@@ -11561,7 +11561,6 @@
   },
   "risk": {
     "title": "Estudiantes en riesgo",
-    "back": "Volver a expedientes",
     "count": "{count, plural, one {# estudiante necesita atención} other {# estudiantes necesitan atención}}",
     "emptyTitle": "Nadie está en riesgo ahora",
     "reason": {
@@ -11574,7 +11573,8 @@
     "email": "Enviar correo",
     "noContact": "Sin teléfono ni correo",
     "noCatalog": "Sin universidad asignada",
-    "openRecord": "Ver su récord"
+    "openRecord": "Ver su récord",
+    "emailShort": "Correo"
   },
   "executive": {
     "title": "Tablero ejecutivo",

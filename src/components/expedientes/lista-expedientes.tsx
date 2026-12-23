@@ -133,16 +133,15 @@ export async function ListaExpedientes({
               />
               <span className="min-w-0 flex-1 space-y-1">
                 <span className="block truncate font-semibold">{fila.nombre}</span>
-                {fila.matricula && <span className="texto-meta block truncate tabular-nums">{fila.matricula}</span>}
                 <span className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={fila.estado} />
-                  <Indice indice={fila.indice} umbral={minimoParaIndice(fila.indice, umbral, fila.indice_minimo)} />
+                  {fila.indice !== null && <Indice indice={fila.indice} umbral={minimoParaIndice(fila.indice, umbral, fila.indice_minimo)} />}
                   <Secundaria valor={fila.promedio_secundaria} minimo={minimoSecundaria} etiqueta={t("lista.highSchool")} />
                 </span>
-                {fila.universidad && (
+                {(fila.universidad || fila.matricula) && (
                   <span className="texto-meta flex items-center gap-1.5 truncate">
-                    {fila.universidad_logo && <LogoUniversidad siglas={fila.universidad} url={fila.universidad_logo} className="size-4" />}
-                    {fila.universidad}
+                    {fila.universidad_logo && <LogoUniversidad siglas={fila.universidad ?? ""} url={fila.universidad_logo} className="size-4" />}
+                    {[fila.universidad, fila.matricula].filter(Boolean).join(" · ")}
                   </span>
                 )}
               </span>

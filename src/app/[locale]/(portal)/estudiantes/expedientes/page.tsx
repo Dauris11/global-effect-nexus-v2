@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
-import { ExportarPorEstado } from "@/components/expedientes/exportar-por-estado";
+import { ExportarExpedientes } from "@/components/expedientes/exportar-por-estado";
 import { SelectorVista } from "@/components/expedientes/filtros-expedientes";
 import { SelectorOrden } from "@/components/expedientes/selector-orden";
 import { VistaEmbudo } from "@/components/expedientes/vista-embudo";
@@ -18,7 +18,6 @@ import { arbolCatalogo } from "@/server/universidades/consultas";
 import { NuevoExpediente } from "@/components/expedientes/nuevo-expediente";
 import { ListaExpedientes } from "@/components/expedientes/lista-expedientes";
 import { TarjetasExpedientes } from "@/components/expedientes/tarjetas-expedientes";
-import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
@@ -141,6 +140,9 @@ export default async function PaginaExpedientes({
     label: t("filters.optionWithCount", { label: t(`status.${e}`), count: conteos[e] ?? 0 }),
   }));
 
+  const enlaceNotas = consulta.universidad ? `/academico/calificaciones?universidad=${encodeURIComponent(consulta.universidad)}` : "/academico/calificaciones";
+  const textoNotas = consulta.universidad ? th("upload.forUniversity", { university: consulta.universidad }) : tNav("uploadGrades");
+
   // Arriba para cambiar de página al llegar y abajo para no tener que volver a subir tras recorrer
   // las 20 fichas (15 dic 2026).
   const paginacion =
@@ -172,25 +174,27 @@ export default async function PaginaExpedientes({
           primaryAction={nuevo}
           secondaryActions={
             <>
-              <MenuExportar
+              <ExportarExpedientes
+                conteos={ESTADOS_ESTUDIANTE.map((e) => ({ estado: e, etiqueta: t(`status.${e}`), n: conteosTodos[e] ?? 0 }))}
                 documentos={[
                   { tipo: "expedientes", etiqueta: te("docs.expedientes"), params: Object.fromEntries(new URLSearchParams(enlaceExpedientes(consulta, {}).split("?")[1] ?? "")) },
                   { tipo: "riesgo", etiqueta: te("docs.riesgo") },
                 ]}
               />
-              <ExportarPorEstado conteos={ESTADOS_ESTUDIANTE.map((e) => ({ estado: e, etiqueta: t(`status.${e}`), n: conteosTodos[e] ?? 0 }))} />
               {/* Lo académico de los mismos estudiantes vive en Académico: acceso directo en los dos sentidos. */}
               {puedeEscribir && (
-                <Button asChild variant="outline">
+                <Button asChild variant="outline" className="max-sm:hidden">
                   {/* Con una universidad filtrada, la carga masiva se abre ya con ella elegida. */}
-                  <Link href={consulta.universidad ? `/academico/calificaciones?universidad=${encodeURIComponent(consulta.universidad)}` : "/academico/calificaciones"}>
+                  <Link href={enlaceNotas}>
                     <ScanSearch className="size-4" />
-                    {consulta.universidad ? th("upload.forUniversity", { university: consulta.universidad }) : tNav("uploadGrades")}
+                    {textoNotas}
                   </Link>
                 </Button>
               )}
               <MenuMasAcciones
                 acciones={[
+                  // En el teléfono no cabe como botón: la fila de acciones se partía en tres.
+                  ...(puedeEscribir ? [{ etiqueta: textoNotas, icono: <ScanSearch />, href: enlaceNotas, soloMovil: true }] : []),
                   { etiqueta: tr("title"), icono: <HeartHandshake />, href: "/estudiantes/en-riesgo" },
                   { etiqueta: tNav("tab.universities"), icono: <Building2 />, href: "/academico/universidades" },
                 ]}
@@ -236,9 +240,12 @@ export default async function PaginaExpedientes({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="texto-meta">{t("count", { count: total })}</p>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <SelectorOrden actual={consulta.orden} />
-                <SelectorVista consulta={consulta} puedeMover={puedeEscribir} />
+              {/* En el teléfono: cuántos y la página en una línea; orden y vista en la siguiente. */}
+              <div className="flex flex-wrap items-center gap-3 max-sm:contents">
+                <div className="flex items-center gap-3 max-sm:order-1 max-sm:w-full max-sm:justify-between max-sm:gap-2">
+                  <SelectorOrden actual={consulta.orden} />
+                  <SelectorVista consulta={consulta} puedeMover={puedeEscribir} compacto />
+                </div>
 
                 {paginacion}
               </div>

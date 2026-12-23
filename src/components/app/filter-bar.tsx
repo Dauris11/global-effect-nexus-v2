@@ -143,13 +143,17 @@ export function FilterBar({
           />
         </div>
 
+        {/* En el teléfono, una rejilla de columnas iguales con el nombre encima: en línea, cada selector ocupaba su fila
+            y con un ancho distinto. «Más filtros» se queda junto al buscador y la rejilla baja debajo. */}
+        {enLineaTodos.length > 0 && (
+        <div className={cn("grid w-full gap-2 max-sm:order-1 sm:contents", enLineaTodos.length > 1 && "grid-cols-2")}>
         {enLineaTodos.map((enLinea) => (
-          <label key={enLinea.param} className="text-label inline-flex items-center gap-2">
-            <span className="text-tinta-2">{enLinea.label}:</span>
+          <label key={enLinea.param} className="text-label flex min-w-0 flex-col gap-1 sm:inline-flex sm:flex-row sm:items-center sm:gap-2">
+            <span className="text-tinta-2">{enLinea.label}<span className="max-sm:hidden">:</span></span>
             <select
               value={parametros.get(enLinea.param) ?? ""}
               onChange={(e) => escribir(enLinea.param, e.target.value)}
-              className="campo max-w-56"
+              className="campo w-full min-w-0 truncate sm:w-auto sm:max-w-56"
             >
               <option value="">{enLinea.todos}</option>
               {enLinea.opciones.map((o) => (
@@ -158,6 +162,8 @@ export function FilterBar({
             </select>
           </label>
         ))}
+        </div>
+        )}
 
         {(delPanel.length > 0 || moreFilters) && (
           <div ref={contenedor} className="relative">
@@ -201,7 +207,7 @@ export function FilterBar({
               setTexto("");
               router.replace(pathname, { scroll: false });
             }}
-            className="text-label inline-flex h-9 items-center gap-1.5 rounded-control px-2 text-marca-700 hover:underline"
+            className="text-label inline-flex h-9 items-center gap-1.5 rounded-control px-2 text-marca-700 hover:underline max-sm:order-2"
           >
             <X aria-hidden className="size-4" />
             {t("filterBar.clear")}
@@ -209,8 +215,9 @@ export function FilterBar({
         )}
       </div>
 
+      {/* En el teléfono solo las de «Más filtros»: las demás ya se leen en su selector, justo encima. */}
       {activos.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+        <div className={cn("flex flex-wrap gap-2", activos.every((x) => enLineaTodos.includes(x)) && "max-sm:hidden")}>
           {activos.map((x) => {
             const valor = parametros.get(x.param) ?? "";
             // La etiqueta de la opción y no el valor crudo de la URL («en_riesgo» → «En riesgo»).

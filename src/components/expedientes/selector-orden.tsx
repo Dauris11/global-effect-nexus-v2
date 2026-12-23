@@ -15,9 +15,9 @@ export function SelectorOrden({ actual }: { actual: OrdenExpediente }) {
   const router = useRouter();
 
   return (
-    <label className="flex w-full items-center gap-2 sm:inline-flex sm:w-auto">
+    <label className="flex min-w-0 flex-1 items-center gap-2 sm:inline-flex sm:flex-none">
       <ArrowUpDown aria-hidden className="size-4 shrink-0 text-tinta-2" />
-      <span className="text-label whitespace-nowrap text-tinta-2">{t("filters.sortBy")}</span>
+      <span className="text-label whitespace-nowrap text-tinta-2 max-sm:sr-only">{t("filters.sortBy")}</span>
       <select
         value={actual}
         onChange={(e) => {
