@@ -22,7 +22,7 @@
 >
 > **Hecho:** landing pública y login; inicio único por persona (`/inicio`); Académico y Global Effect 360 (aula virtual); Expedientes con OCR y **historial de etapas**; reclutamiento de Habitudes hasta becado activo; Contabilidad dominicana (ASFL) con nómina, caja y conciliación; costo por estudiante; Solicitudes y aprobaciones; Patrocinadores; Servicios mensuales; **Transporte** con mapa en vivo, GPS del chofer y recorrido real; Inventario con QR; Reportes con tablas exportables; y **Elly AI**.
 >
-> **Elly AI** (asistente por rol) funciona con **Groq**, **OpenAI** o **Gemini** (lista ordenada con respaldo en `IA_PROVEEDOR`), habla con voz de **ElevenLabs**, hace la entrevista de ingreso del reclutamiento y responde con el reglamento de cada universidad; tiene capas de seguridad (alcance solo de la Fundación, rechazo de código/JSON/órdenes, datos como no confiables). La base de conocimiento la edita administración. **Cartas mensuales a patrocinadores:** el agente revisa y traduce lo que los becados escriben al buzón de la Fundación, y el cumplimiento del mes se deriva solo en la planilla de servicios; lo que falta entregar está en [`docs/estado/por-entregar.md`](docs/estado/por-entregar.md).
+> **Elly AI** (asistente por rol) funciona con **Claude (Anthropic)** en su uso final (`IA_PROVEEDOR=anthropic`); Groq, Gemini y OpenAI quedan solo para desarrollo, habla con voz de **ElevenLabs**, hace la entrevista de ingreso del reclutamiento y responde con el reglamento de cada universidad; tiene capas de seguridad (alcance solo de la Fundación, rechazo de código/JSON/órdenes, datos como no confiables). La base de conocimiento la edita administración. **Cartas mensuales a patrocinadores:** el agente revisa y traduce lo que los becados escriben al buzón de la Fundación, y el cumplimiento del mes se deriva solo en la planilla de servicios; lo que falta entregar está en [`docs/estado/por-entregar.md`](docs/estado/por-entregar.md).
 >
 > **Sistema visual:** norma en [`docs/09-sistema-visual.md`](docs/09-sistema-visual.md) (turquesa `#2096BA`, Plus Jakarta Sans; si una pantalla y el documento no coinciden, gana el documento).
 >
@@ -100,6 +100,7 @@ cp .env.example .env.local
 | `RESEND_API_KEY` · `RESEND_FROM` | Envío de correos (aviso de tarea asignada) | panel de Resend |
 | `N8N_WEBHOOK_URL` | Webhook de automatizaciones (CRM/notificaciones) | instancia de n8n |
 | `IA_PROVEEDOR` | Lista ordenada de proveedores de Elly AI, p. ej. `groq,openai`: usa el primero y, si falla, el siguiente. Opciones: `groq` y `gemini` (gratuitos), `openai` (de pago) | tú eliges |
+| `ANTHROPIC_API_KEY` · `ANTHROPIC_MODEL` | Elly AI con Claude, el único proveedor del uso final (`IA_PROVEEDOR=anthropic`) | [platform.claude.com](https://platform.claude.com) |
 | `GROQ_API_KEY` · `GROQ_MODEL` · `GROQ_MODEL_VISION` | Elly AI con Groq. No lee PDF; el OCR de imágenes exige un modelo de visión en `GROQ_MODEL_VISION` | [console.groq.com/keys](https://console.groq.com/keys) |
 | `GEMINI_API_KEY` · `GEMINI_MODEL` | Elly AI con Gemini | [Google AI Studio](https://aistudio.google.com/apikey) |
 | `OPENAI_API_KEY` · `OPENAI_MODEL` | Elly AI con OpenAI (**la API no es gratis**: la cuenta necesita saldo) | [platform.openai.com](https://platform.openai.com/api-keys) |

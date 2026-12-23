@@ -11,6 +11,7 @@
     "limpiar": "node scripts/limpiar-iconos.mjs",
     "start": "next start",
     "lint": "eslint .",
+    "html": "tsx scripts/generar-html.mjs",
     "i18n:check": "node scripts/auditar-i18n.mjs",
     "docs:check": "node scripts/comprobar-enlaces.mjs",
     "tesis:word": "bash scripts/tesis-a-word.sh",

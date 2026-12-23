@@ -18,6 +18,9 @@ import { conRespaldo, flujoConRespaldo } from "@/lib/respaldo";
  * Anthropic (Claude) es el proveedor de producción, pero de pago: entra SOLO si
  * `IA_PROVEEDOR` lo nombra (p. ej. `anthropic,groq`). Así, en desarrollo, una
  * `ANTHROPIC_API_KEY` suelta en el `.env.local` no gasta saldo sin querer.
+ *
+ * Uso final (decisión del 22 dic 2026): `IA_PROVEEDOR=anthropic`, SOLO Claude. Los
+ * demás proveedores quedan para desarrollo y nunca se añaden como relevo de Claude.
  */
 
 export type Proveedor = "openai" | "groq" | "gemini" | "anthropic";
@@ -95,7 +98,9 @@ function alFallar(de: Proveedor, error: unknown, a: Proveedor) {
 function candidatos(p: ParametrosModelo): Proveedor[] {
   const base = cadenaIA().filter((pr) => admite(pr, p.requiere));
 
-  if (!p.requiere) return base;
+  // Con Claude en la cadena no se añade a nadie: lee PDF e imágenes, y los expedientes y cédulas no pueden
+  // acabar en un proveedor que `IA_PROVEEDOR` no nombra.
+  if (!p.requiere || base.includes("anthropic")) return base;
 
   // Leer un PDF o una foto (OCR) no puede quedarse sin respaldo porque el único
   // proveedor de la cadena que ve documentos se quedó sin saldo: se añaden al final

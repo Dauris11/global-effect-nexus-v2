@@ -1,0 +1,49 @@
+/**
+ * Los servicios de fuera de los que depende el portal, para Configuración › Servicios y pagos.
+ * Los textos (qué hace, cuánto cuesta, qué pasa si falta) van en `messages/*.json` → `servicios.items`.
+ * El detalle técnico está en `docs/estado/servicios-externos.md`: si entra o sale un servicio, se cambian los dos.
+ */
+export type GrupoServicio = "pago" | "limite" | "gratis";
+
+export const GRUPOS_SERVICIO: readonly GrupoServicio[] = ["pago", "limite", "gratis"];
+
+/** Día en que se miraron los precios en la página de cada proveedor. Se actualiza junto con los textos de costo. */
+export const PRECIOS_REVISADOS = "2026-12-22";
+
+type DefServicio = {
+  clave: string;
+  grupo: GrupoServicio;
+  /** Archivo en `public/servicios/`. Sin logo propio se pinta un icono. */
+  logo: string | null;
+  panel: string | null;
+  /** Solo los planes de precio fijo: es lo único que se puede sumar sin inventar un consumo. */
+  mensualUsd?: number;
+};
+
+export const SERVICIOS_EXTERNOS = [
+  { clave: "supabase", grupo: "pago", logo: "supabase.svg", panel: "https://supabase.com/dashboard", mensualUsd: 25 },
+  { clave: "vercel", grupo: "pago", logo: "vercel.svg", panel: "https://vercel.com/dashboard", mensualUsd: 20 },
+  { clave: "elevenlabs", grupo: "pago", logo: "elevenlabs.svg", panel: "https://elevenlabs.io/app", mensualUsd: 22 },
+  { clave: "ionos", grupo: "pago", logo: "ionos.svg", panel: "https://my.ionos.com" },
+  { clave: "claude", grupo: "pago", logo: "claude.svg", panel: "https://platform.claude.com" },
+  { clave: "resend", grupo: "limite", logo: "resend.svg", panel: "https://resend.com/domains" },
+  { clave: "turn", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
+  { clave: "tasareal", grupo: "limite", logo: "tasareal.png", panel: "https://tasareal.com" },
+  { clave: "google", grupo: "gratis", logo: "google.svg", panel: "https://console.cloud.google.com" },
+  { clave: "push", grupo: "gratis", logo: null, panel: null },
+  { clave: "github", grupo: "gratis", logo: "github.svg", panel: "https://github.com" },
+  { clave: "esri", grupo: "gratis", logo: "esri.svg", panel: null },
+  { clave: "jitsi", grupo: "gratis", logo: "jitsi.svg", panel: null },
+  { clave: "rnc", grupo: "gratis", logo: null, panel: null },
+] as const satisfies readonly DefServicio[];
+
+export type ClaveServicio = (typeof SERVICIOS_EXTERNOS)[number]["clave"];
+
+export type EstadoServicio =
+  | "conectado"
+  | "clave_puesta"
+  | "falta_clave"
+  | "con_fallos"
+  | "fuera_de_uso"
+  | "en_su_panel"
+  | "sin_clave";

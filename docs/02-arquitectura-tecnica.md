@@ -96,7 +96,7 @@ Versiones tomadas de `package.json` (13 dic 2026). La lista completa de dependen
 |---|---|---|
 | **Supabase** | BD, Auth, Storage | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL`, `SUPABASE_STORAGE_BUCKET`, `DATABASE_URL` / `PG*` |
 | **Resend** | Correo saliente y buzón entrante (por REST con `fetch`, sin SDK) | `RESEND_API_KEY`, `RESEND_FROM`, `RESEND_WEBHOOK_SECRET` |
-| **IA: Groq, OpenAI o Gemini** | Elly AI: chat con herramientas, OCR de expedientes, revisión y traducción de cartas. Por REST con `fetch`, sin SDK. `src/lib/modelo-ia.ts` lee `IA_PROVEEDOR` como lista ordenada (p. ej. `groq,openai`): usa el primero y, si falla, el siguiente (`src/lib/respaldo.ts`). Groq y OpenAI comparten adaptador (Chat Completions). | `IA_PROVEEDOR`, `GROQ_*`, `OPENAI_*`, `GEMINI_*` |
+| **IA: Claude (Anthropic)**; Groq, Gemini u OpenAI solo en desarrollo | Elly AI: chat con herramientas, OCR de expedientes, revisión y traducción de cartas. Por REST con `fetch`, sin SDK. `src/lib/modelo-ia.ts` lee `IA_PROVEEDOR` como lista ordenada (p. ej. `groq,openai`): usa el primero y, si falla, el siguiente (`src/lib/respaldo.ts`). Groq y OpenAI comparten adaptador (Chat Completions). | `IA_PROVEEDOR`, `GROQ_*`, `OPENAI_*`, `GEMINI_*` |
 | **ElevenLabs** | Voz de Elly (modelo Multilingual v2, migraciones `0193`–`0198`) | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOZ_ID`, `ELEVENLABS_MODELO` |
 | **n8n** | Webhooks de automatización | `N8N_WEBHOOK_URL` |
 

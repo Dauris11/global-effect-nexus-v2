@@ -466,7 +466,8 @@
       "teachersToday": "Teachers today",
       "devTools": "Technical tools",
       "ia": "AI",
-      "monthlyService": "Monthly service"
+      "monthlyService": "Monthly service",
+      "services": "Services and payments"
     },
     "newFileAction": "Create student file",
     "newRequestAction": "Create request",
@@ -493,7 +494,8 @@
       "closing": "Closing"
     },
     "recruitmentBoard": "Recruitment board",
-    "saltarAlContenido": "Skip to content"
+    "saltarAlContenido": "Skip to content",
+    "services": "Services and payments"
   },
   "landing": {
     "navMain": "Main",
@@ -1596,7 +1598,14 @@
     "sin_estrenar": "Never used",
     "sin_uso": "Idle",
     "entrevistado": "Interviewed",
-    "no_calificado": "Not qualified"
+    "no_calificado": "Not qualified",
+    "conectado": "Connected",
+    "clave_puesta": "Key set",
+    "falta_clave": "Key missing",
+    "con_fallos": "Failing",
+    "fuera_de_uso": "Not in use",
+    "en_su_panel": "Check in its panel",
+    "sin_clave": "No key needed"
   },
   "listas": {
     "asientos": {
@@ -4830,7 +4839,8 @@
       "activity": "Activity",
       "audit": "Audit",
       "profile": "My profile",
-      "appearance": "Appearance"
+      "appearance": "Appearance",
+      "services": "Services and payments"
     }
   },
   "roles": {
@@ -11034,7 +11044,8 @@
       "transporte_gestionar": "Manage transport",
       "transporte_operar": "Operate transport routes",
       "usuarios_administrar": "Manage users",
-      "beca_beneficios": "Scholar meals, transport and monthly service"
+      "beca_beneficios": "Scholar meals, transport and monthly service",
+      "servicios_leer": "View external services and their cost"
     },
     "unlocks": "Unlocks: {modules}",
     "preview": {
@@ -12165,6 +12176,9 @@
       "pending": "You have {partes}.",
       "overdue": "{n, plural, one {1 overdue item} other {# overdue items}}",
       "today": "{n, plural, one {1 for today} other {# for today}}",
+      "and": " and ",
+      "uptodate": "You're all caught up.",
+      "uptodateWeek": "You're all caught up. {n, plural, one {1 item this week} other {# items this week}}.",
       "weekOnly": "You have {n, plural, one {1 item this week} other {# items this week}}."
     },
     "tabs": {
@@ -12315,7 +12329,7 @@
     "mailLastError": "Last error",
     "noData": "No data",
     "resend": "Resend webhook",
-    "gemini": "Gemini",
+    "anthropic": "Claude (Anthropic)",
     "noSource": "No source records this yet.",
     "quick": "Quick links",
     "quickParams": "Technical parameters"
@@ -13220,5 +13234,107 @@
     "encenderCamara": "Turn camera on",
     "compartir": "Share screen",
     "salir": "Leave"
+  },
+  "servicios": {
+    "title": "Services and payments",
+    "fixed": "Estimated fixed cost per month",
+    "fixedDetail": "{lista}. Fixed-price plans only; AI usage and the domain are not included.",
+    "reviewed": "Prices checked on {fecha}, in US dollars",
+    "note": "These are the prices each provider publishes. The contracted plan and the invoice are in each service’s own panel.",
+    "purpose": "What it does",
+    "cost": "Cost",
+    "missing": "If it is missing",
+    "open": "Open {nombre} panel",
+    "groups": {
+      "pago": "Must be paid",
+      "limite": "Free up to a limit",
+      "gratis": "Free"
+    },
+    "items": {
+      "supabase": {
+        "name": "Supabase",
+        "purpose": "Database, sign-in and files",
+        "cost": "From US$25 a month. The free plan pauses after a week without use",
+        "missing": "The portal does not open"
+      },
+      "vercel": {
+        "name": "Vercel",
+        "purpose": "Keeps the portal published online",
+        "cost": "US$20 a month per developer. The free plan does not allow commercial use",
+        "missing": "The portal does not open"
+      },
+      "ionos": {
+        "name": "IONOS",
+        "purpose": "The globaleffect.org domain and its DNS",
+        "cost": "Yearly domain renewal. A subdomain has no extra cost",
+        "missing": "The address does not open and emails are not sent"
+      },
+      "elevenlabs": {
+        "name": "ElevenLabs",
+        "purpose": "Elly’s voice",
+        "cost": "US$22 a month (Creator plan)",
+        "missing": "Elly speaks with the browser voice"
+      },
+      "claude": {
+        "name": "Claude (Anthropic)",
+        "purpose": "Elly’s intelligence: chatting, reading documents and reviewing letters",
+        "cost": "Per use, prepaid balance",
+        "missing": "Elly only gives basic answers and cannot read documents"
+      },
+      "resend": {
+        "name": "Resend",
+        "purpose": "Email: notices, invitations and letters",
+        "cost": "Free up to 3,000 a month and 100 a day. Then US$20 a month",
+        "missing": "Emails wait in the queue"
+      },
+      "turn": {
+        "name": "TURN server (Cloudflare)",
+        "purpose": "Video calls over mobile data",
+        "cost": "Free up to 1,000 GB a month. Then US$0.05 per GB",
+        "missing": "Some video calls do not connect"
+      },
+      "tasareal": {
+        "name": "TasaReal",
+        "purpose": "Dollar exchange rate in Banks",
+        "cost": "Has a free plan and paid plans",
+        "missing": "The rate is typed by hand"
+      },
+      "google": {
+        "name": "Google",
+        "purpose": "“Continue with Google” button",
+        "cost": "Free",
+        "missing": "People sign in with email and password"
+      },
+      "push": {
+        "name": "Push notifications",
+        "purpose": "Alerts on the phone and browser",
+        "cost": "Free",
+        "missing": "No alerts reach the phone"
+      },
+      "github": {
+        "name": "GitHub",
+        "purpose": "Stores the portal’s code",
+        "cost": "Free",
+        "missing": "Changes cannot be published"
+      },
+      "esri": {
+        "name": "Esri",
+        "purpose": "Maps for routes and visits",
+        "cost": "Free with current use",
+        "missing": "Routes appear without a map"
+      },
+      "jitsi": {
+        "name": "Jitsi Meet",
+        "purpose": "External meeting rooms",
+        "cost": "Free",
+        "missing": "Use the portal room or another platform"
+      },
+      "rnc": {
+        "name": "RNC lookup",
+        "purpose": "Fills in a supplier’s details",
+        "cost": "Free. Not an official service",
+        "missing": "The supplier is filled in by hand"
+      }
+    }
   }
 }
