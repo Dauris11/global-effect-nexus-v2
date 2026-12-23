@@ -300,7 +300,7 @@ export function PanelChofer({
   };
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
+    <div className="space-y-6">
       {errorGps && (
         <div
           role="alert"
@@ -324,31 +324,33 @@ export function PanelChofer({
         </div>
       )}
 
-      <CabeceraChofer
-        viajeActivo={viajeActivo}
-        horarioSeleccionadoId={horarioSeleccionadoId}
-        horariosDisponibles={horariosDisponibles}
-        paradas={paradas}
-        posicionGps={posicionGps}
-        cargando={cargando}
-        alCambiarHorario={manejarCambioHorario}
-        alCambiarParadaManual={manejarCambioParadaManual}
-        odometro={odometro}
-        alCambiarOdometro={setOdometro}
-        alIniciarViaje={manejarIniciarViaje}
-        alFinalizarViaje={manejarFinalizarViaje}
-        alAbrirIncidencia={() => setDialogoIncidenciaAbierto(true)}
-      />
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <CabeceraChofer
+          viajeActivo={viajeActivo}
+          horarioSeleccionadoId={horarioSeleccionadoId}
+          horariosDisponibles={horariosDisponibles}
+          paradas={paradas}
+          posicionGps={posicionGps}
+          cargando={cargando}
+          alCambiarHorario={manejarCambioHorario}
+          alCambiarParadaManual={manejarCambioParadaManual}
+          odometro={odometro}
+          alCambiarOdometro={setOdometro}
+          alIniciarViaje={manejarIniciarViaje}
+          alFinalizarViaje={manejarFinalizarViaje}
+          alAbrirIncidencia={() => setDialogoIncidenciaAbierto(true)}
+        />
 
-      <PasajerosChofer
-        pasajeros={pasajeros}
-        hoy={hoy}
-        horariosDisponibles={horariosDisponibles}
-        paradas={paradas}
-        dialogoAbierto={dialogoPasajeroAbierto}
-        alCambiarDialogo={setDialogoPasajeroAbierto}
-        alRecargarPasajeros={() => manejarCambioHorario(horarioSeleccionadoId)}
-      />
+        <PasajerosChofer
+          pasajeros={pasajeros}
+          hoy={hoy}
+          horariosDisponibles={horariosDisponibles}
+          paradas={paradas}
+          dialogoAbierto={dialogoPasajeroAbierto}
+          alCambiarDialogo={setDialogoPasajeroAbierto}
+          alRecargarPasajeros={() => manejarCambioHorario(horarioSeleccionadoId)}
+        />
+      </div>
 
       <DialogoIncidenciaChofer
         abierto={dialogoIncidenciaAbierto}

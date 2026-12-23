@@ -38,7 +38,7 @@ export default async function PaginaPortalChofer() {
       <TituloPagina className="sr-only">{""}</TituloPagina>
       {/* De noche, arriba de todo: quién falta por marcar «Terminé» (la guagua no arranca hasta completar). */}
       {esperas.length > 0 && (
-        <div className="mx-auto mb-6 max-w-xl space-y-4">
+        <div className="mb-6 grid gap-4 lg:grid-cols-2">
           {esperas.map((e) => (
             <TarjetaEspera key={e.horarioId} inicial={e} chofer />
           ))}
