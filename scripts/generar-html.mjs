@@ -31,7 +31,7 @@ header p{margin-top:8px;color:#4d565e;max-width:65ch}h2{font-size:21px;margin:40
 .caja{margin:28px 0 8px;padding:22px 28px;border-radius:16px;background:#eef7fa}.caja h2{margin:0 0 8px}.caja ol{padding-left:22px}.caja li{padding:3px 0}
 table{width:100%;border-collapse:collapse;table-layout:fixed}thead th{font-size:13px;color:#4d565e;font-weight:600;text-align:left;padding:8px 12px;border-bottom:2px solid #d3d9df}tbody th,td{padding:12px;text-align:left;border-bottom:1px solid #e4e8eb;font-size:15px}thead th:first-child,tbody th{padding-left:0;width:26%}tbody th{font-weight:600}tr{break-inside:avoid}
 .s{display:flex;align-items:center;gap:12px}.l{flex:none;width:42px;height:42px;display:grid;place-items:center;border:1px solid #e4e8eb;border-radius:12px;background:#fff}.l img{object-fit:contain}.c{font-weight:500}
-.p{padding:0;list-style:none}.p>li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #e4e8eb;break-inside:avoid}.m{flex:none;width:20px;height:20px;margin-top:2px;border:1.75px solid #6b767e;border-radius:6px;display:grid;place-items:center;font-size:14px;line-height:1;color:#fff}.hecho .m{background:#156f8c;border-color:#156f8c}.hecho strong{color:#4d565e;font-weight:500}
+.p{padding:0;list-style:none}.p>li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #e4e8eb;break-inside:avoid}.m{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:#156f8c;cursor:pointer}.hecho strong{color:#4d565e;font-weight:500}
 .p strong{font-weight:600}.p p{color:#3c454c}.p ol,.p ul.d{margin-top:4px;padding-left:22px;color:#3c454c}.v{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#e3f1f6;color:#0f5a72;white-space:nowrap}.v.a{background:#eceff1;color:#4d565e}
 footer{margin-top:36px;font-size:14px;color:#4d565e;max-width:80ch}
 @media(max-width:760px){main{padding:28px 18px}h1{font-size:27px}.r{grid-template-columns:1fr;padding:22px}thead{display:none}table,tbody,tr,tbody th,td{display:block;width:100%!important}tr{padding:14px 0;border-bottom:1px solid #d3d9df}tbody th,td{border:0;padding:4px 0}td::before{content:attr(data-t);display:block;font-size:13px;color:#5d6870}.s{margin-bottom:6px}}
@@ -125,7 +125,7 @@ function punto(lineas) {
   const nota = titulo.match(RE_NOTA)?.[1];
   titulo = titulo.replace(RE_NOTA, "").replace(/\s+/g, " ").trim();
   const pastilla = nota ? `<span class="v${nota === "ANOTADO" ? " a" : ""}">${nota === "ANOTADO" ? "Anotado" : "Comprobado"}</span>` : "";
-  return `<li${hecho ? ' class="hecho"' : ""}><span class="m" role="img" aria-label="${hecho ? "Hecho" : "Pendiente"}">${hecho ? "✓" : ""}</span><div><strong>${esc(titulo)}</strong>${pastilla}${bloques(resto)}</div></li>`;
+  return `<li${hecho ? ' class="hecho"' : ""}><input class="m" type="checkbox"${hecho ? " checked" : ""} aria-label="${esc(titulo)}"><div><strong>${esc(titulo)}</strong>${pastilla}${bloques(resto)}</div></li>`;
 }
 
 function tabla(lineas) {
@@ -140,6 +140,15 @@ function tabla(lineas) {
   }
   return `<table><thead><tr>${cab.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${filas.map((f) => `<tr>${f.map((v, i) => (i ? `<td data-t="${esc(cab[i])}">${esc(v)}</td>` : `<th scope="row">${esc(v)}</th>`)).join("")}</tr>`).join("")}</tbody></table>`;
 }
+
+/**
+ * Marcar una casilla se recuerda en el navegador por el texto del punto, así sobrevive a volver a generar la hoja.
+ * Lo que el .txt ya da por hecho sale marcado siempre.
+ */
+const MARCAR = `(()=>{const K="pendientes-portal";let g={};try{g=JSON.parse(localStorage.getItem(K))||{}}catch{}
+const ver=()=>document.querySelectorAll("section").forEach(s=>{const n=s.querySelector("h2 span");if(n)n.textContent=s.querySelectorAll(".m:not(:checked)").length});
+document.querySelectorAll(".m").forEach(c=>{const k=c.getAttribute("aria-label"),li=c.closest("li"),p=()=>li.classList.toggle("hecho",c.checked);if(!c.defaultChecked&&g[k])c.checked=true;p();
+c.addEventListener("change",()=>{if(c.checked)g[k]=1;else delete g[k];try{localStorage.setItem(K,JSON.stringify(g))}catch{}p();ver()})});ver()})()`;
 
 function pendientes(txt) {
   const [cabeza, ...partes] = txt.split(/^={10,}\n(.+)\n={10,}\n/m);
@@ -176,7 +185,7 @@ function pendientes(txt) {
   return pagina(
     "Lo que falta en el Portal GlobalEffect",
     `Revisado ${revisado}. «Comprobado» se probó ese día; «Anotado» sale de la lista del proyecto y no se volvió a probar. Lo de Vercel hay que confirmarlo en la cuenta personal.`,
-    `${caja}\n${secciones.join("\n")}\n<footer>${esc(cierre)}</footer>`,
+    `${caja}\n${secciones.join("\n")}\n<footer>${esc(cierre)} Lo que marques aquí se guarda en este navegador.</footer>\n<script>${MARCAR}</script>`,
     "angosta",
   );
 }

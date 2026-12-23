@@ -1,4 +1,5 @@
 
+import { textoIndice } from "@/lib/indice-academico";
 import { consultar, consultarUna } from "@/lib/db";
 import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
 import { leerConsultaExpedientes } from "@/lib/filtros-expedientes";
@@ -8,7 +9,7 @@ import { listaExpedientes, type FilaExpediente } from "@/server/expedientes/cons
 import { traducir } from "../traducir";
 import { nombreSeguro, type Documento } from "../documento";
 
-const idx = (n: number | null | undefined) => (n === null || n === undefined ? null : Number(n).toFixed(2));
+const idx = (n: number | null | undefined) => (n === null || n === undefined ? null : textoIndice(Number(n)));
 
 /** Lista de expedientes tal como se está viendo (mismos filtros y orden), completa y sin paginar. */
 export async function documentoListaExpedientes(p: URLSearchParams): Promise<Documento> {

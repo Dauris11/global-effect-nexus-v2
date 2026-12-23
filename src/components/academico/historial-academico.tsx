@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { resumenDePeriodo, type MateriaDelHistorial, type PeriodoDelHistorial } from "@/lib/historial-academico";
 
 import { Paginado } from "@/components/app/paginado";
+import { textoIndice } from "@/lib/indice-academico";
 /**
  * Historial de todas las materias del estudiante, período por período, de la
  * carrera y de Global Effect 360 juntas. Lo comparten el portal del estudiante y
@@ -31,7 +32,7 @@ export function HistorialAcademico({ periodos }: { periodos: readonly PeriodoDel
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="neutra">{t("history.subjects", { count: r.materias })}</Badge>
                 <Badge variant="neutra">{t("history.passed", { count: r.aprobadas })}</Badge>
-                {p.indice !== null && <Badge variant="marca">{t("history.termIndex", { value: p.indice.toFixed(2) })}</Badge>}
+                {p.indice !== null && <Badge variant="marca">{t("history.termIndex", { value: textoIndice(p.indice) })}</Badge>}
                 {r.promedioCarrera !== null && <Badge variant="neutra">{t("history.average", { value: r.promedioCarrera.toFixed(1) })}</Badge>}
                 {r.promedio360 !== null && <Badge variant="neutra">{t("history.average360", { value: r.promedio360.toFixed(1) })}</Badge>}
               </div>

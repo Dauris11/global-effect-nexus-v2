@@ -82,7 +82,9 @@ export async function cargarTableroEjecutivo(otras: string): Promise<TableroEjec
     consultarUna<{ promedio: number | null; con_indice: number }>(
       `SELECT round(avg(i.indice)::numeric, 2)::float8 AS promedio, count(i.indice)::int AS con_indice
          FROM (SELECT indice_efectivo(e.id) AS indice
-                 FROM estudiante e WHERE e.tipo = 'becado' AND e.estado = 'activo') i`,
+                 FROM estudiante e WHERE e.tipo = 'becado' AND e.estado = 'activo') i
+        -- La escala de 0 a 100 (UASD) no se promedia con la de 4.
+        WHERE i.indice <= 10`,
     ),
     estudiantesEnRiesgo(),
     consultarUna<{ n: number }>(

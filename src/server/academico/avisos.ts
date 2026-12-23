@@ -4,6 +4,7 @@ import { claveDeClase } from "@/lib/clases";
 import { consultar, consultarUna } from "@/lib/db";
 import { estudiantesEnRiesgo } from "@/server/academico/riesgo";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
+import { textoIndice } from "@/lib/indice-academico";
 
 export type RiesgoAcademico = { estudianteId: string; nombre: string; tipo: "periodo" | "acumulado"; indice: number; umbral: number };
 
@@ -27,7 +28,7 @@ export async function avisarRiesgoAcademico(riesgos: readonly RiesgoAcademico[])
     for (const r of riesgos) {
       const enlace = `/estudiantes/expedientes/${r.estudianteId}`;
       const titulo = r.tipo === "periodo" ? "Índice del período por debajo del mínimo" : "Índice acumulado por debajo del mínimo";
-      const mensaje = `${r.nombre}: índice ${r.indice.toFixed(2)}, el mínimo es ${r.umbral.toFixed(2)}. Conviene hablar con el estudiante.`;
+      const mensaje = `${r.nombre}: índice ${textoIndice(r.indice)}, el mínimo es ${textoIndice(r.umbral)}. Conviene hablar con el estudiante.`;
 
       for (const a of admins) {
         const ya = await consultar(

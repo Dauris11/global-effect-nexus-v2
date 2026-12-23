@@ -21,6 +21,7 @@ export function textosVistaRapida(
     since: t("detail.since"),
     gpa: t("detail.gpa"),
     gpaScale: t("detail.gpaScale"),
+    gpaScale100: t("detail.gpaScale100"),
     noGpa: t("noGpa"),
     status: t(`status.${fila.estado}` as "status.activo"),
     optional: t("field.optional"),

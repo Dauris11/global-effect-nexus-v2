@@ -2060,6 +2060,7 @@
       "notFoundHint": "Puede que se haya eliminado o que el enlace esté mal.",
       "gpa": "GPA acumulado",
       "gpaScale": "sobre 4.00",
+      "gpaScale100": "sobre 100",
       "noGpa": "Todavía sin historial académico",
       "evolution": "Evolución por cuatrimestre",
       "evolutionEmpty": "Cuando se registren notas, aquí se verá cómo evoluciona.",
@@ -2929,6 +2930,7 @@
     },
     "gpaLabel": "Índice académico",
     "gpaScale": "/ 4.00",
+    "gpaScale100": "/ 100",
     "gpaEmpty": "Aún no hay cuatrimestres cerrados en tu historial.",
     "gpaHint": {
       "nota-excelente": "Estás por encima de lo que la beca exige. Sigue así.",

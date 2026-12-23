@@ -22,6 +22,7 @@ import {
 import { historial360DelEstudiante } from "@/server/estudiantes/historial-360";
 import { estudianteDeUsuario, notasDelEstudiante } from "@/server/estudiantes/portal";
 import { recordNativoDelEstudiante } from "@/server/universidades/consultas";
+import { esEscalaNumerica, textoIndice } from "@/lib/indice-academico";
 
 export async function generateMetadata({
   params,
@@ -89,7 +90,7 @@ export default async function PaginaCalificaciones({
   const contenidoHistorial = (
     <div className="space-y-8">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-        <StatCard variant="centrada" valor={indice === null ? "—" : indice.toFixed(2)} etiqueta={`${t("gradesPage.gpaShort")} ${t("gpaScale")}`} />
+        <StatCard variant="centrada" valor={indice === null ? "—" : textoIndice(indice)} etiqueta={`${t("gradesPage.gpaShort")} ${t(indice !== null && esEscalaNumerica(indice) ? "gpaScale100" : "gpaScale")}`} />
         {/* Carrera y 360 con promedio propio cada uno: son programas distintos y no se mezclan. */}
         <StatCard variant="centrada" valor={general.promedioCarrera === null ? "—" : general.promedioCarrera.toFixed(1)} etiqueta={t("stats.average")} />
         <StatCard variant="centrada" valor={general.promedio360 === null ? "—" : general.promedio360.toFixed(1)} etiqueta={t("gradesPage.average360")} />

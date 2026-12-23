@@ -23,6 +23,7 @@ import type { CambioDePlan, SeguimientoExpediente } from "@/server/expedientes/s
 import type { ArchivoAcademico, CatalogoDelEstudiante, RecordNativo } from "@/server/universidades/consultas";
 
 import { Paginado } from "@/components/app/paginado";
+import { esEscalaNumerica, textoIndice } from "@/lib/indice-academico";
 /**
  * Pestaña académica del expediente dividida en tres desplegables ordenados:
  *  1. Global Effect 360
@@ -164,8 +165,8 @@ async function RecordHistoricoLegacy({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="texto-meta">{t("detail.subjectsCount", { count: notas.length })}</p>
         <div className="text-right">
-          <p className="text-2xl leading-none font-bold">{acumulado === null ? "—" : acumulado.toFixed(2)}</p>
-          <p className="texto-meta mt-1">{t("v2.record.cumulative")} · {t("detail.gpaScale")}</p>
+          <p className="text-2xl leading-none font-bold">{acumulado === null ? "—" : textoIndice(acumulado)}</p>
+          <p className="texto-meta mt-1">{t("v2.record.cumulative")} · {t(acumulado !== null && esEscalaNumerica(acumulado) ? "detail.gpaScale100" : "detail.gpaScale")}</p>
         </div>
       </div>
 

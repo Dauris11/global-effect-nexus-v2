@@ -55,6 +55,7 @@ export function calcularIndice(cursadas: readonly Cursada[], reglas: ReglasIndic
   let puntos = 0;
   let divisor = 0;
   let cursados = 0;
+  let numerica = false;
   const sinRegla = new Set<string>();
 
   for (const c of cursadas) {
@@ -74,6 +75,7 @@ export function calcularIndice(cursadas: readonly Cursada[], reglas: ReglasIndic
     if (nota !== null) {
       // Escala numérica: 30 o menos es retirada y no pesa en el índice (UASD Art. 12).
       if (nota <= NOTA_RETIRADA_MAXIMA) continue;
+      numerica = true;
       puntos += nota * c.creditos;
       divisor += c.creditos;
       cursados += c.creditos;
@@ -94,14 +96,31 @@ export function calcularIndice(cursadas: readonly Cursada[], reglas: ReglasIndic
 
   if (divisor === 0) return { puntos, creditosDivisor: 0, creditosCursados: cursados, indice: null, sinRegla: [...sinRegla] };
 
-  // Se trabaja en centésimas enteras: 746/209 = 3,5694… y truncar a 2 decimales
-  // con `toFixed` redondearía a 3,57; con `+ 1e-9` también evitamos que x.xx5
-  // caiga hacia abajo por representación binaria al redondear.
-  const centesimas = (puntos * 100) / divisor;
-  const redondeado = (reglas.redondeo === "truncar" ? Math.floor(centesimas + 1e-9) : Math.round(centesimas + 1e-9)) / 100;
+  // Se trabaja en enteros (centésimas, o décimas en la escala numérica: UASD Art. 11): 746/209 = 3,5694… y truncar a
+  // 2 decimales con `toFixed` redondearía a 3,57; con `+ 1e-9` también evitamos que x.xx5 caiga hacia abajo por
+  // representación binaria al redondear. La misma regla está en SQL: `indice_estudiante` (migración 0218).
+  const factor = numerica ? 10 : 100;
+  const escalado = (puntos * factor) / divisor;
+  const redondeado = (reglas.redondeo === "truncar" ? Math.floor(escalado + 1e-9) : Math.round(escalado + 1e-9)) / factor;
 
   return { puntos, creditosDivisor: divisor, creditosCursados: cursados, indice: redondeado, sinRegla: [...sinRegla] };
 }
+
+/**
+ * ¿Es un índice de 0 a 100? Se sabe por el valor: el de letras no pasa de 4 (tope del formulario, 10) y uno numérico
+ * nunca baja de 30, porque las notas de 30 o menos no se computan.
+ */
+export const esEscalaNumerica = (indice: number) => indice > 10;
+
+/**
+ * Mínimo con el que se compara un índice: el general de Parámetros está sobre 4, así que a uno de 0 a 100 le toca el
+ * de su universidad. Las universidades de letras siguen con el general hasta que la Fundación decida cuál manda.
+ */
+export const minimoParaIndice = (indice: number | null, general: number, deSuUniversidad: number | null) =>
+  indice !== null && esEscalaNumerica(indice) ? (deSuUniversidad ?? NOTA_APROBATORIA_NUMERICA) : general;
+
+/** Un índice como se escribe: un decimal en la escala de 0 a 100 y dos en la de letras. */
+export const textoIndice = (indice: number) => indice.toFixed(esEscalaNumerica(indice) ? 1 : 2);
 
 /** Lee «A=4, B=3…» (texto de un formulario) como reglas; `null` si no es válido. */
 export function leerPuntosPorLetra(texto: string): Record<string, number> | null {

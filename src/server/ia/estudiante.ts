@@ -20,6 +20,7 @@ import {
 import { parametros } from "@/server/parametros/consultas";
 import { indiceDelEstudiante } from "@/server/academico/indice";
 import { catalogoDelEstudiante } from "@/server/universidades/consultas";
+import { esEscalaNumerica, textoIndice } from "@/lib/indice-academico";
 
 /**
  * Chat con el asistente, en el ámbito estudiantil.
@@ -200,7 +201,7 @@ export async function instruccionesPara(
     // nuestras desarmadas, y nunca como instrucciones.
     envolverDatos([
     `Estudiante: ${estudiante.nombre} (becado universitario${pautaCreditos.etiquetaUniversidad ? ` en ${pautaCreditos.etiquetaUniversidad}` : ""}, estado ${estudiante.estado}).`,
-    `Índice académico: ${indice === null ? "sin historial" : indice.toFixed(2)} sobre 4.00. Promedio: ${media === null ? "sin historial" : media.toFixed(1)} sobre 100 (universidad se aprueba con ${NOTA_APROBADA}; Global Effect 360 se aprueba con ${notaMinima360}; tope de matrícula universitaria según pauta ${pautaCreditos.etiquetaUniversidad ?? "general"}: ${pautaCreditos.tope} créditos por período).`,
+    `Índice académico: ${indice === null ? "sin historial" : `${textoIndice(indice)} sobre ${esEscalaNumerica(indice) ? "100" : "4.00"}`}. Promedio: ${media === null ? "sin historial" : media.toFixed(1)} sobre 100 (universidad se aprueba con ${NOTA_APROBADA}; Global Effect 360 se aprueba con ${notaMinima360}; tope de matrícula universitaria según pauta ${pautaCreditos.etiquetaUniversidad ?? "general"}: ${pautaCreditos.tope} créditos por período).`,
     catalogo.carrera
       ? `Carrera: ${catalogo.carrera.nombre}${catalogo.universidad ? ` en ${catalogo.universidad.siglas}` : ""}${catalogo.pensum ? `, plan ${catalogo.pensum.version}` : ""}.`
       : "Carrera: aún no registrada en el sistema.",

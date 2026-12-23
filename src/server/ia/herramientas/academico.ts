@@ -11,6 +11,7 @@ import { confirmarCarga, guardarBorrador, leerFilasDeArchivo, universidadDeCarga
 
 import type { Herramienta } from "./tipos";
 import { UUID_RE, frase, texto } from "./util";
+import { textoIndice } from "@/lib/indice-academico";
 
 /**
  * Herramientas de Elly para cargar calificaciones (equipo administrativo).
@@ -137,7 +138,7 @@ const confirmar: Herramienta = {
 
     if (r.estado !== "ok") return { ok: false, texto: r.estado === "no_encontrada" ? "La carga no existe o ya se cerró." : "No se pudo guardar la carga." };
 
-    const alertas = r.alertas.map((x) => `${x.nombre}: ${x.tipo === "periodo" ? "índice del período" : "índice acumulado"} ${x.indice.toFixed(2)} < ${x.umbral.toFixed(2)}`);
+    const alertas = r.alertas.map((x) => `${x.nombre}: ${x.tipo === "periodo" ? "índice del período" : "índice acumulado"} ${textoIndice(x.indice)} < ${textoIndice(x.umbral)}`);
 
     return {
       ok: true,

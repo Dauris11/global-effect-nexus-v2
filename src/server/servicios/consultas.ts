@@ -5,6 +5,7 @@ import { limpiarEnv } from "@/lib/correos-plantillas";
 import { consultarUna } from "@/lib/db";
 import { cadenaIA } from "@/lib/modelo-ia";
 import type { ClaveServicio, EstadoServicio } from "@/lib/servicios-externos";
+import { turnConfigurado } from "@/server/reuniones/turn";
 
 /** Hay fallos cuando lo último que pasó en la cola fue un error y no un envío. */
 async function correoFallando(): Promise<boolean> {
@@ -39,7 +40,7 @@ export async function estadosDeServicios(): Promise<Record<ClaveServicio, Estado
     // Con clave pero sin `anthropic` en `IA_PROVEEDOR`, Elly está respondiendo con un proveedor de desarrollo.
     claude: !hayClaveAnthropic() ? "falta_clave" : cadenaIA().includes("anthropic") ? "clave_puesta" : "fuera_de_uso",
     resend: fallando ? "con_fallos" : resend,
-    turn: puesta(process.env.TURN_URL, process.env.TURN_USUARIO, process.env.TURN_CLAVE),
+    turn: puesta(turnConfigurado() ? "sí" : undefined),
     tasareal: puesta(process.env.TASAREAL_API_KEY),
     google: "en_su_panel",
     push: puesta(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY),

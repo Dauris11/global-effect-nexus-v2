@@ -17,6 +17,7 @@ import {
 import type { ArchivoAcademico } from "@/server/universidades/consultas";
 
 import { Paginado } from "@/components/app/paginado";
+import { textoIndice } from "@/lib/indice-academico";
 const INICIAL: EstadoArchivo = { estado: "inicial" };
 
 /**
@@ -101,7 +102,7 @@ export function ArchivosAcademicos({
                 ? t("files.read", {
                     rows: estado.lectura.filas,
                     pending: estado.lectura.noCursadas,
-                    index: estado.lectura.indiceReportado != null ? ` · ${estado.lectura.indiceReportado.toFixed(2)}` : "",
+                    index: estado.lectura.indiceReportado != null ? ` · ${textoIndice(estado.lectura.indiceReportado)}` : "",
                   })
                 : t("files.done")}
             </p>

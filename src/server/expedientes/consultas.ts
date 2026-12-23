@@ -41,6 +41,8 @@ export type FilaExpediente = {
   con_cuenta: boolean;
   /** Índice acumulado del historial, o `null` si aún no tiene notas. */
   indice: number | null;
+  /** Mínimo de su universidad; en la escala de 0 a 100 el general (sobre 4) no sirve. */
+  indice_minimo: number | null;
   /** Número de evaluaciones en el historial, para saber si el índice es fiable. */
   evaluaciones: number;
   /** Promedio general del récord de secundaria (0–100), aparte del índice universitario; `null` si no hay récord confirmado. */
@@ -126,8 +128,9 @@ const ORDEN_SQL: Record<OrdenExpediente, string> = {
   // El enum va en el orden del recorrido (reclutado → postulado → academia → activo…), no alfabético.
   estado: "e.estado, e.nombre",
   universidad: "coalesce(uc.siglas, e.universidad) NULLS LAST, e.nombre",
-  indice_alto: "indice_efectivo(e.id) DESC NULLS LAST, e.nombre",
-  indice_bajo: "indice_efectivo(e.id) ASC NULLS LAST, e.nombre",
+  // En proporción a la escala de su universidad: un 78 de la UASD no está por encima de un 3.9.
+  indice_alto: "indice_efectivo(e.id) / coalesce(uc.indice_maximo, 4) DESC NULLS LAST, e.nombre",
+  indice_bajo: "indice_efectivo(e.id) / coalesce(uc.indice_maximo, 4) ASC NULLS LAST, e.nombre",
   ingreso_reciente: "e.fecha_ingreso DESC NULLS LAST, e.nombre",
 };
 
@@ -170,6 +173,7 @@ export async function listaExpedientes({
             e.foto_url,
             e.usuario_id IS NOT NULL AS con_cuenta,
             indice_efectivo(e.id)::float8 AS indice,
+            uc.indice_minimo_acumulado::float8 AS indice_minimo,
             coalesce(h.evaluaciones, 0) AS evaluaciones,
             e.promedio_secundaria::float8 AS promedio_secundaria
        ${DESDE_EXPEDIENTES}

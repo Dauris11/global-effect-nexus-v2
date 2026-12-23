@@ -7,6 +7,7 @@ import { textoDePuntos } from "@/lib/indice-academico";
 import type { CatalogoDelEstudiante, EstadoMateria } from "@/server/universidades/consultas";
 
 import { Paginado } from "@/components/app/paginado";
+import { textoIndice } from "@/lib/indice-academico";
 const ICONO: Record<EstadoMateria, typeof Circle> = {
   aprobada: CheckCircle2,
   reprobada: XCircle,
@@ -47,7 +48,7 @@ export async function GraduaViva({ catalogo }: { catalogo: CatalogoDelEstudiante
           <Progress value={pct} aria-label={t("progress.credits", { approved: ap, total: tot, percent: pct })} className="mt-2" />
         </div>
         <div className="sm:text-right">
-          <p className="text-2xl leading-none font-bold">{indice?.indice != null ? indice.indice.toFixed(2) : "—"}</p>
+          <p className="text-2xl leading-none font-bold">{indice?.indice != null ? textoIndice(indice.indice) : "—"}</p>
           <p className="texto-meta mt-1">{t("progress.generalIndex")}</p>
         </div>
       </div>
@@ -69,8 +70,8 @@ export async function GraduaViva({ catalogo }: { catalogo: CatalogoDelEstudiante
       {gradua ? (
         <p className="text-sm">
           {coincide
-            ? t("progress.graduaMatches", { date: gradua.subidoEl ?? "", index: gradua.indiceReportado?.toFixed(2) ?? "" })
-            : t("progress.graduaDiffers", { date: gradua.subidoEl ?? "", reported: gradua.indiceReportado?.toFixed(2) ?? "—", computed: indice?.indice?.toFixed(2) ?? "—" })}
+            ? t("progress.graduaMatches", { date: gradua.subidoEl ?? "", index: gradua.indiceReportado == null ? "" : textoIndice(gradua.indiceReportado) })
+            : t("progress.graduaDiffers", { date: gradua.subidoEl ?? "", reported: gradua.indiceReportado == null ? "—" : textoIndice(gradua.indiceReportado), computed: indice?.indice == null ? "—" : textoIndice(indice?.indice) })}
           {gradua.fueraDelPensum.length > 0 && ` ${t("progress.outsidePensum", { codes: gradua.fueraDelPensum.join(", ") })}`}
         </p>
       ) : (

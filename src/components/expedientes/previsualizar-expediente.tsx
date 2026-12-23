@@ -17,6 +17,7 @@ import { Link } from "@/i18n/navigation";
 import { fechaCorta } from "@/lib/fechas";
 import { cn } from "@/lib/utils";
 import type { FilaExpediente } from "@/server/expedientes/consultas";
+import { esEscalaNumerica, textoIndice } from "@/lib/indice-academico";
 
 /**
  * Vista rápida de un expediente, sin salir de la lista.
@@ -61,6 +62,7 @@ export function PrevisualizarExpediente({
     since: string;
     gpa: string;
     gpaScale: string;
+    gpaScale100: string;
     noGpa: string;
     status: string;
     optional: string;
@@ -223,7 +225,7 @@ export function PrevisualizarExpediente({
             <Campo etiqueta={textos.since} valor={fechaIngreso} />
             <Campo
               etiqueta={textos.gpa}
-              valor={fila.indice === null ? textos.noGpa : `${fila.indice.toFixed(2)} ${textos.gpaScale}`}
+              valor={fila.indice === null ? textos.noGpa : `${textoIndice(fila.indice)} ${esEscalaNumerica(fila.indice) ? textos.gpaScale100 : textos.gpaScale}`}
             />
           </dl>
         </div>

@@ -8,6 +8,7 @@ import { aprobada, promedio } from "@/lib/notas";
 import { cn } from "@/lib/utils";
 
 import { Paginado } from "@/components/app/paginado";
+import { textoIndice } from "@/lib/indice-academico";
 /**
  * Las notas de un período, en las dos formas del patrón de listado
  * (docs/09-sistema-visual.md §4.6): tabla limpia en ≥ md y tarjetas en el
@@ -42,7 +43,7 @@ export async function TablaNotas({
           </Badge>
           {conIndice && (
             <Badge variant="marca">
-              {t("gradesPage.gpaShort")} {indicePeriodo?.toFixed(2) ?? "—"}
+              {t("gradesPage.gpaShort")} {indicePeriodo == null ? "—" : textoIndice(indicePeriodo)}
             </Badge>
           )}
         </div>

@@ -16,6 +16,7 @@ import type { FilaExpediente } from "@/server/expedientes/consultas";
 import { textosVistaRapida } from "./textos-vista-rapida";
 
 import { Paginado } from "@/components/app/paginado";
+import { minimoParaIndice, textoIndice } from "@/lib/indice-academico";
 /**
  * Vista de tarjetas: la foto manda, como una ficha con retrato.
  *
@@ -47,7 +48,7 @@ export async function TarjetasExpedientes({
   return (
     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       <Paginado como="item">{filas.map((fila) => {
-        const enRiesgo = fila.indice !== null && fila.indice < umbral;
+        const enRiesgo = fila.indice !== null && fila.indice < minimoParaIndice(fila.indice, umbral, fila.indice_minimo);
 
         return (
           <li
@@ -96,7 +97,7 @@ export async function TarjetasExpedientes({
                   >
                     {fila.indice === null
                       ? t("noGpa")
-                      : `${t("column.gpa")} ${fila.indice.toFixed(2)}`}
+                      : `${t("column.gpa")} ${textoIndice(fila.indice)}`}
                   </Dato>
 
                   {fila.promedio_secundaria !== null && (

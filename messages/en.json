@@ -2060,6 +2060,7 @@
       "notFoundHint": "It may have been deleted, or the link may be wrong.",
       "gpa": "Cumulative GPA",
       "gpaScale": "out of 4.00",
+      "gpaScale100": "out of 100",
       "noGpa": "No academic history yet",
       "evolution": "Term by term",
       "evolutionEmpty": "Once grades are recorded, the trend will show up here.",
@@ -2929,6 +2930,7 @@
     },
     "gpaLabel": "Grade point average",
     "gpaScale": "/ 4.00",
+    "gpaScale100": "/ 100",
     "gpaEmpty": "No completed terms in your record yet.",
     "gpaHint": {
       "nota-excelente": "You're above what the scholarship requires. Keep it up.",

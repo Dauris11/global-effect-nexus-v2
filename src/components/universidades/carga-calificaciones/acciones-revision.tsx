@@ -14,6 +14,7 @@ import {
 } from "@/server/universidades/carga-acciones";
 
 import { Paginado } from "@/components/app/paginado";
+import { textoIndice } from "@/lib/indice-academico";
 const INICIAL: EstadoCarga = { estado: "inicial" };
 
 const CLASE_SELECT =
@@ -92,7 +93,7 @@ export function AccionesCarga({ cargaId }: { cargaId: string; hayProblemas: bool
               <li key={`${a.estudianteId}-${a.tipo}`} className={ALERTA_RIESGO.contenedor}>
                 <AlertCircle className={ALERTA_RIESGO.icono} />
                 <span className={ALERTA_RIESGO.texto}>
-                  {t(a.tipo === "periodo" ? "alertPeriod" : "alertOverall", { name: a.nombre, index: a.indice.toFixed(2), min: a.umbral.toFixed(2) })}
+                  {t(a.tipo === "periodo" ? "alertPeriod" : "alertOverall", { name: a.nombre, index: textoIndice(a.indice), min: textoIndice(a.umbral) })}
                 </span>
               </li>
             ))}</Paginado>

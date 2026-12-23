@@ -14,6 +14,7 @@ import { quitarResultado, type EstadoCalificaciones } from "@/server/universidad
 import type { RecordNativo } from "@/server/universidades/consultas";
 
 import { Paginado } from "@/components/app/paginado";
+import { textoIndice } from "@/lib/indice-academico";
 /**
  * El récord de notas por cuatrimestre, con el índice de cada uno. Puede usar
  * sus propios filtros o recibir filtros compartidos desde `SeccionUniversidad`.
@@ -94,7 +95,7 @@ export function RecordPorCuatrimestre({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold">{p.periodo}</h3>
               <Badge variant={p.indice !== null && p.indice < umbral ? "solida" : "marca"}>
-                {t("record.periodIndex")} {p.indice !== null ? p.indice.toFixed(2) : "—"}
+                {t("record.periodIndex")} {p.indice !== null ? textoIndice(p.indice) : "—"}
               </Badge>
             </div>
             <div className="overflow-x-auto">

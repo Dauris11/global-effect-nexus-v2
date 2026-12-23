@@ -7,6 +7,7 @@ import { usuarioTienePermiso } from "@/lib/rbac";
 import { puedeVerReporte, seccionReporte, type ClaveReporte } from "@/lib/reportes";
 import { estudiantesEnRiesgo } from "@/server/academico/riesgo";
 import { listaExpedientes } from "@/server/expedientes/consultas";
+import { textoIndice } from "@/lib/indice-academico";
 
 /**
  * Drill-down de Reportes (ronda 4): al tocar una cifra, barra o porción, la LISTA de lo que cuenta, en un panel
@@ -70,7 +71,7 @@ export async function desglose(clave: ClaveDesglose, valor = ""): Promise<FilaDe
         tipo: "estudiante" as const,
         id: e.id,
         nombre: e.nombre,
-        detalle: [e.universidad, e.indice === null ? null : e.indice.toFixed(2)].filter(Boolean).join(" · ") || null,
+        detalle: [e.universidad, e.indice === null ? null : textoIndice(e.indice)].filter(Boolean).join(" · ") || null,
         estado: "en_riesgo",
       }));
     case "becados.prueba":

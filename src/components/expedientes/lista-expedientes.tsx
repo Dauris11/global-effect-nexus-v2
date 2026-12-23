@@ -18,6 +18,7 @@ import type { FilaExpediente } from "@/server/expedientes/consultas";
 import { textosVistaRapida } from "./textos-vista-rapida";
 
 import { Paginado } from "@/components/app/paginado";
+import { minimoParaIndice, textoIndice } from "@/lib/indice-academico";
 /**
  * Vista de lista: tabla en pantalla ancha y filas compactas en el móvil, con
  * la foto en las dos. En una lista se compara —índice, universidad, cuenta—
@@ -87,7 +88,7 @@ export async function ListaExpedientes({
                 </span>
               </td>
               <td className="px-4 py-1.5 text-right">
-                <Indice indice={fila.indice} umbral={umbral} />
+                <Indice indice={fila.indice} umbral={minimoParaIndice(fila.indice, umbral, fila.indice_minimo)} />
                 <Secundaria valor={fila.promedio_secundaria} minimo={minimoSecundaria} etiqueta={t("lista.highSchool")} />
               </td>
               <td className="px-4 py-1.5">
@@ -135,7 +136,7 @@ export async function ListaExpedientes({
                 {fila.matricula && <span className="texto-meta block truncate tabular-nums">{fila.matricula}</span>}
                 <span className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={fila.estado} />
-                  <Indice indice={fila.indice} umbral={umbral} />
+                  <Indice indice={fila.indice} umbral={minimoParaIndice(fila.indice, umbral, fila.indice_minimo)} />
                   <Secundaria valor={fila.promedio_secundaria} minimo={minimoSecundaria} etiqueta={t("lista.highSchool")} />
                 </span>
                 {fila.universidad && (
@@ -167,7 +168,7 @@ function Indice({ indice, umbral }: { indice: number | null; umbral: number }) {
       )}
     >
       {enRiesgo && <TriangleAlert aria-hidden className="size-4" />}
-      {indice.toFixed(2)}
+      {textoIndice(indice)}
     </span>
   );
 }

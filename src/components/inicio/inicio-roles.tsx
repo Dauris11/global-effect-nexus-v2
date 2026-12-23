@@ -25,6 +25,7 @@ import { becaDelMes, clasesDelDocenteHoy, impactoDelAnio } from "@/server/priori
 import type { UsuarioSesion } from "@/lib/auth";
 
 import { Paginado } from "@/components/app/paginado";
+import { textoIndice } from "@/lib/indice-academico";
 type Props = {
   usuario: UsuarioSesion;
   /** Promesa: el motor de prioridades corre a la vez que las consultas propias de cada inicio. */
@@ -141,7 +142,7 @@ export async function InicioEstudiante({ usuario, lista: listaP, locale, mensaje
   const diaCierre = ventana ? new Intl.DateTimeFormat(idioma, { ...DIA_SEMANA[idioma], timeZone: "America/Santo_Domingo" }).format(new Date(`${ventana.cierra.slice(0, 10)}T12:00:00Z`)) : "";
   const resumen = [enSemana > 0 ? t("student.summaryTasks", { n: enSemana }) : t("student.summaryClear"), abierta ? t("student.summaryWindow", { dia: diaCierre }) : null].filter(Boolean).join(" ");
   const bloques: { clave: string; titulo: string; detalle?: string; estado: string }[] = [
-    { clave: "idx", titulo: tBeca("scholarship.status"), detalle: beca.indice === null ? t("student.indexNone") : t("student.indexLine", { indice: beca.indice.toFixed(2), minimo: beca.minimo.toFixed(2) }), estado: beca.estadoBeca },
+    { clave: "idx", titulo: tBeca("scholarship.status"), detalle: beca.indice === null ? t("student.indexNone") : t("student.indexLine", { indice: textoIndice(beca.indice), minimo: textoIndice(beca.minimo) }), estado: beca.estadoBeca },
     { clave: "srv", titulo: t("student.service"), estado: beca.servicio },
     { clave: "mtg", titulo: t("student.meeting"), estado: beca.reunion },
   ];

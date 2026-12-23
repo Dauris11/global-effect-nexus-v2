@@ -1,6 +1,7 @@
 import { consultarUna } from "@/lib/db";
 import { claveMes, diaEnRD } from "@/lib/fechas";
-import { indiceDelEstudiante, umbralDeIndice } from "@/server/academico/indice";
+import { minimoParaIndice } from "@/lib/indice-academico";
+import { indiceDelEstudiante, umbralDeIndice, umbralesDeUniversidad } from "@/server/academico/indice";
 import { clasesDelDocente, type ClaseDelDocente } from "@/server/profesor/clases";
 import { condicionEnLaFundacion, reunionesEstudiante } from "@/server/estudiantes/portal";
 
@@ -17,12 +18,14 @@ export type BecaDelMes = {
 
 export async function becaDelMes(usuarioId: string, estudianteId: string | null): Promise<BecaDelMes> {
   const mes = claveMes();
-  const [condicion, reuniones, indice, minimo] = await Promise.all([
+  const [condicion, reuniones, indice, general, propios] = await Promise.all([
     condicionEnLaFundacion(estudianteId, 3),
     reunionesEstudiante(usuarioId, estudianteId),
     indiceDelEstudiante(estudianteId),
     umbralDeIndice(),
+    estudianteId ? umbralesDeUniversidad(estudianteId) : null,
   ]);
+  const minimo = minimoParaIndice(indice, general, propios?.acumulado ?? null);
   const delMes = condicion.find((m) => m.mes === mes);
   const hayReunion = reuniones.some((r) => r.fecha.startsWith(mes));
 

@@ -21,6 +21,7 @@ import { Link } from "@/i18n/navigation";
 import { fechaCorta, fechaLarga } from "@/lib/fechas";
 import type { CambioDePlan } from "@/server/expedientes/seguimiento";
 import type { CatalogoDelEstudiante, RecordNativo } from "@/server/universidades/consultas";
+import { textoIndice } from "@/lib/indice-academico";
 
 /**
  * Tercer desplegable de la pestaña académica: Materias de la Universidad.
@@ -158,13 +159,13 @@ export function SeccionUniversidad({
               {catalogo.universidad?.siglas ?? (nombreUniversidadTexto || ta("university.noUniversity"))}
             </Badge>
             <Badge variant="marca">
-              {t("v2.record.cumulative")}: {indiceActual !== null ? indiceActual.toFixed(2) : "—"}
-              {indiceMaximo ? ` / ${indiceMaximo.toFixed(2)}` : ""}
+              {t("v2.record.cumulative")}: {indiceActual !== null ? textoIndice(indiceActual) : "—"}
+              {indiceMaximo ? ` / ${textoIndice(indiceMaximo)}` : ""}
             </Badge>
             {condicionEstado && (
               <StatusBadge
                 status={condicionEstado}
-                label={condicionEstado === "prueba_academica" ? ta("university.probationCondition", { min: umbral.toFixed(2) }) : ta("university.normalCondition")}
+                label={condicionEstado === "prueba_academica" ? ta("university.probationCondition", { min: textoIndice(umbral) }) : ta("university.normalCondition")}
               />
             )}
             {catalogo.pensum && pendientesCount > 0 && (

@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import type { EstudianteDelPeriodo } from "@/server/academico/historial-periodos";
 
 import { Paginado } from "@/components/app/paginado";
+import { textoIndice } from "@/lib/indice-academico";
 /**
  * Las notas de un período, un bloque por estudiante. En pantalla y en papel
  * es la misma hoja: la tabla se imprime siempre (también desde el móvil) y la
@@ -24,7 +25,7 @@ export function HojaNotasPeriodo({ estudiantes }: { estudiantes: readonly Estudi
             </Link>
             {e.indice !== null && (
               <span className="text-label font-semibold tabular-nums">
-                {t("columns.index")}: {e.indice.toFixed(2)}
+                {t("columns.index")}: {textoIndice(e.indice)}
               </span>
             )}
           </header>

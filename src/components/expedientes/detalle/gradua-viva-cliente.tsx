@@ -11,6 +11,7 @@ import { textoDePuntos } from "@/lib/indice-academico";
 import type { CatalogoDelEstudiante } from "@/server/universidades/consultas";
 
 import { Paginado } from "@/components/app/paginado";
+import { textoIndice } from "@/lib/indice-academico";
 /**
  * Avance del pénsum universitario con filtrado en vivo en el cliente y botón
  * rápido por materia (pendiente, retirada o reprobada) para volver a cursarla
@@ -68,7 +69,7 @@ export function GraduaVivaCliente({
           <Progress value={pct} aria-label={t("progress.credits", { approved: ap, total: tot, percent: pct })} className="mt-2" />
         </div>
         <div className="sm:text-right">
-          <p className="text-2xl leading-none font-bold tabular-nums">{indice?.indice != null ? indice.indice.toFixed(2) : "—"}</p>
+          <p className="text-2xl leading-none font-bold tabular-nums">{indice?.indice != null ? textoIndice(indice.indice) : "—"}</p>
           <p className="texto-meta mt-1">{t("progress.generalIndex")}</p>
         </div>
       </div>
@@ -90,8 +91,8 @@ export function GraduaVivaCliente({
       {gradua ? (
         <p className="text-sm">
           {coincide
-            ? t("progress.graduaMatches", { date: gradua.subidoEl ?? "", index: gradua.indiceReportado?.toFixed(2) ?? "" })
-            : t("progress.graduaDiffers", { date: gradua.subidoEl ?? "", reported: gradua.indiceReportado?.toFixed(2) ?? "—", computed: indice?.indice?.toFixed(2) ?? "—" })}
+            ? t("progress.graduaMatches", { date: gradua.subidoEl ?? "", index: gradua.indiceReportado == null ? "" : textoIndice(gradua.indiceReportado) })
+            : t("progress.graduaDiffers", { date: gradua.subidoEl ?? "", reported: gradua.indiceReportado == null ? "—" : textoIndice(gradua.indiceReportado), computed: indice?.indice == null ? "—" : textoIndice(indice?.indice) })}
           {gradua.fueraDelPensum.length > 0 && ` ${t("progress.outsidePensum", { codes: gradua.fueraDelPensum.join(", ") })}`}
         </p>
       ) : (

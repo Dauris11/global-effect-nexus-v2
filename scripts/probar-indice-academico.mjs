@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { calcularIndice, leerPuntosPorLetra } from "../src/lib/indice-academico.ts";
+import { calcularIndice, leerPuntosPorLetra, minimoParaIndice, textoIndice } from "../src/lib/indice-academico.ts";
 
 const ucateci = { puntosPorLetra: { A: 4, B: 3, C: 2, D: 1, F: 0 }, retiradaCuentaEnDivisor: true, redondeo: "truncar" };
 
@@ -87,4 +87,17 @@ test("reglamento UCATECI 2025: FI=0 pesa, I/IT/P/NP/R no pesan, redondeo >= 5 su
   );
   // (27*3 + 13*2) / 40 = (81 + 26) / 40 = 107 / 40 = 2.675 -> 2.68
   assert.equal(exacto.indice, 2.68);
+});
+
+test("UASD (0 a 100): un decimal, 30 o menos no pesa y las letras siguen a dos", () => {
+  const uasd = { ...ucateci, retiradaCuentaEnDivisor: false, redondeo: "redondear" };
+  // (85×4 + 72×3 + 68×3) / 10 = 76; con 73 en vez de 72: 76,3
+  assert.equal(calcularIndice([{ creditos: 4, resultado: "85" }, { creditos: 3, resultado: "73" }, { creditos: 3, resultado: "68" }, { creditos: 5, resultado: "20" }], uasd).indice, 76.3);
+  // 235 / 3 = 78,333… → 78,3 y 236 / 3 = 78,666… → 78,7
+  assert.equal(calcularIndice(["80", "80", "75"].map((resultado) => ({ creditos: 1, resultado })), uasd).indice, 78.3);
+  assert.equal(calcularIndice(["80", "80", "76"].map((resultado) => ({ creditos: 1, resultado })), uasd).indice, 78.7);
+  assert.equal(textoIndice(78), "78.0");
+  assert.equal(textoIndice(3.5), "3.50");
+  assert.equal(minimoParaIndice(62, 3, 60), 60);
+  assert.equal(minimoParaIndice(2.5, 3, 2), 3);
 });

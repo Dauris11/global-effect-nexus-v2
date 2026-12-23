@@ -342,7 +342,7 @@ export async function catalogoDelEstudiante(estudianteId: string | null): Promis
     if (!avancePorCodigo.has(cod)) avancePorCodigo.set(cod, a);
     if (l === RETIRADA) retirosPorCodigo.set(cod, (retirosPorCodigo.get(cod) ?? 0) + 1);
 
-    const cuentaEnIndice = reglas.puntosPorLetra[l] !== undefined || (reglas.retiradaCuentaEnDivisor && l === RETIRADA);
+    const cuentaEnIndice = reglas.puntosPorLetra[l] !== undefined || (notaNumerica(l) ?? 0) > NOTA_RETIRADA_MAXIMA || (reglas.retiradaCuentaEnDivisor && l === RETIRADA);
 
     if (cuentaEnIndice && !indicePorCodigo.has(cod)) indicePorCodigo.set(cod, a);
   }
