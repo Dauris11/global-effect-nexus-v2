@@ -28,7 +28,6 @@ import { useRouter } from "@/i18n/navigation";
 import { claveDia } from "@/lib/fechas";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import {
-  MAXIMO_SALA_NATIVA,
   PLATAFORMAS_REUNION,
   RECORDATORIOS_REUNION,
   REPETICIONES_REUNION,
@@ -55,9 +54,11 @@ export function FormularioAgendarReunion({
   onOpenChange,
   candidatos,
   usuarioActualId,
+  maximoSala,
   alAgendar,
 }: {
   open: boolean;
+  maximoSala: number;
   onOpenChange: (abierto: boolean) => void;
   candidatos: CandidatoParticipante[];
   usuarioActualId: string;
@@ -228,7 +229,7 @@ export function FormularioAgendarReunion({
                 </SelectContent>
               </Select>
               {plataforma === "nativa" && (
-                <p className="text-meta text-tinta-2">{t("dialogSchedule.nativeHint", { n: MAXIMO_SALA_NATIVA })}</p>
+                <p className="text-meta text-tinta-2">{t("dialogSchedule.nativeHint", { n: maximoSala })}</p>
               )}
             </div>
           )}

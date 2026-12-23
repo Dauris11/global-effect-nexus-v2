@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import type { Sala } from "./use-sala";
 
 /** Antes de entrar: verse, comprobar que el micrófono oye y elegir con qué cámara y micrófono. */
-export function Previa({ sala, titulo, horario, nombre, maximo }: { sala: Sala; titulo: string; horario: string; nombre: string; maximo: number }) {
+export function Previa({ sala, titulo, horario, nombre, maximo, volver }: { sala: Sala; volver: string | null; titulo: string; horario: string; nombre: string; maximo: number }) {
   const t = useTranslations("salaNativa");
   const video = useRef<HTMLVideoElement>(null);
   const { fase, permiso, local, mio, nivelPropio } = sala;
@@ -77,9 +77,9 @@ export function Previa({ sala, titulo, horario, nombre, maximo }: { sala: Sala; 
             </Button>
           )}
           <Button asChild variant="outline" size="lg">
-            <Link href="/calendario/reuniones">
+            <Link href={volver ?? "/calendario/reuniones"}>
               <ArrowLeft className="size-4" />
-              {t("volver")}
+              {volver ? t("volverClase") : t("volver")}
             </Link>
           </Button>
         </div>

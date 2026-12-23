@@ -51,6 +51,7 @@ export async function calendarioDelMes({
   usuarioId,
   rol,
   imparteDocencia,
+  verReuniones,
   atiendeCitas,
   mes,
 }: {
@@ -58,6 +59,8 @@ export async function calendarioDelMes({
   rol: Rol;
   /** `docencia.impartir`: ve sus clases aunque su rol no sea `docente`. */
   imparteDocencia: boolean;
+  /** `reuniones.ver_todas`. */
+  verReuniones: boolean;
   /** `solicitudes.gestionar`: atiende las citas de los demás. */
   atiendeCitas: boolean;
   mes: string;
@@ -131,7 +134,7 @@ export async function calendarioDelMes({
   // 2. Reuniones institucionales:
   // Administradores supervisan la agenda general.
   // Demás roles (estudiantes, docentes) ven ÚNICAMENTE donde están convocados o son anfitriones.
-  const esAdmin = esRolTotal(rol) || rol === "admin";
+  const esAdmin = verReuniones;
   const reuniones = await consultar<EntradaCalendario>(
     `SELECT 'reunion' AS origen,
             r.id,
@@ -146,7 +149,7 @@ export async function calendarioDelMes({
             (CASE WHEN r.estado = 'programada' THEN 'alta' ELSE 'media' END)::text AS prioridad,
             r.organizador_usuario_id AS organizador_id
        FROM reunion r
-      WHERE r.estado <> 'cancelada'
+      WHERE r.estado <> 'cancelada' AND r.tipo <> 'clase'
         AND r.fecha BETWEEN $2::date AND $3::date
         AND (
           $4::boolean = true
@@ -454,7 +457,7 @@ export async function mesesConAlgo(usuarioId: string): Promise<string[]> {
 
      SELECT DISTINCT to_char(r.fecha, 'YYYY-MM') AS mes
        FROM reunion r
-      WHERE r.estado <> 'cancelada'
+      WHERE r.estado <> 'cancelada' AND r.tipo <> 'clase'
         AND r.fecha BETWEEN (now() AT TIME ZONE 'America/Santo_Domingo')::date - 180 AND (now() AT TIME ZONE 'America/Santo_Domingo')::date + 180
 
       ORDER BY mes`,

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
-import { requerirPermiso, requerirRol } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { definicionDe, validarParametro } from "@/lib/parametros";
 import { parametros } from "@/server/parametros/consultas";
@@ -148,7 +148,7 @@ export async function guardarConfiguracionCorreos(
   _previo: EstadoConfiguracionCorreos,
   datos: FormData,
 ): Promise<EstadoConfiguracionCorreos> {
-  const usuario = await requerirRol(["admin", "owner"]);
+  const usuario = await requerirPermiso("configuracion.editar");
 
   const defBuzon = definicionDe("correos.buzon_recepcion");
   const defAuto = definicionDe("correos.reenvio_automatico");

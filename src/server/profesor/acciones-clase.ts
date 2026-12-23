@@ -118,7 +118,7 @@ export async function guardarAsistenciaDelDia(datos: {
            JOIN ${tabla.inscripcion} i
              ON i.id = x.id AND i.materia_id = $6 AND i.periodo_id = $7 AND i.estado <> 'retirada'
          ON CONFLICT (sesion_id, inscripcion_id)
-         DO UPDATE SET presente = EXCLUDED.presente, tarde = EXCLUDED.tarde,
+         DO UPDATE SET presente = EXCLUDED.presente, tarde = EXCLUDED.tarde, desde_sala = false,
                        marcado_por = EXCLUDED.marcado_por, marcado_en = now()`,
         [
           sesion.rows[0].id,

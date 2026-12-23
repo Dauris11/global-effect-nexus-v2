@@ -25,7 +25,7 @@ export async function agendaDeHoy(usuario: UsuarioSesion): Promise<EventoAgenda[
       `SELECT r.id, r.titulo, r.fecha::text AS fecha, to_char(r.hora_inicio, 'HH24:MI') AS hora, 'reunion' AS tipo
          FROM reunion r
         WHERE r.fecha BETWEEN $2::date AND $3::date
-          AND r.estado NOT IN ('cancelada')
+          AND r.estado NOT IN ('cancelada') AND r.tipo <> 'clase'
           AND (r.organizador_usuario_id = $1
                OR EXISTS (SELECT 1 FROM reunion_participante p WHERE p.reunion_id = r.id AND p.usuario_id = $1))
         LIMIT 10`,

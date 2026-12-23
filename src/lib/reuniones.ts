@@ -26,8 +26,12 @@ export type ModalidadReunion = (typeof MODALIDADES_REUNION)[number];
 export const PLATAFORMAS_REUNION = ["nativa", "meet", "zoom", "teams", "webex", "whereby", "jitsi", "otro"] as const;
 export type PlataformaReunion = (typeof PLATAFORMAS_REUNION)[number];
 
-/** La sala nativa es de navegador a navegador: con más gente cada uno sube su video a todos y se pone pesada. */
-export const MAXIMO_SALA_NATIVA = 6;
+/**
+ * Cuántos caben en la sala nativa. Con el servidor de video de Cloudflare (`SFU_APP_ID`), una clase entera; sin él la
+ * llamada va de navegador a navegador y cada uno sube su video a todos: con más de seis se pone pesada.
+ */
+export const MAXIMO_SALA_NATIVA = 50;
+export const MAXIMO_SIN_SERVIDOR = 6;
 
 /** Minutos antes del recordatorio (push y campana); 1440 es «un día antes». */
 export const RECORDATORIOS_REUNION = [10, 15, 30, 60, 1440] as const;
@@ -164,6 +168,14 @@ export type TipoGrabacion = (typeof TIPOS_GRABACION)[number];
 /** Duración de cada parte que se sube y tope por parte (Vercel corta el cuerpo de una petición en 4.5 MB). */
 export const PARTE_GRABACION_MS = 20_000;
 export const MAXIMO_PARTE_BYTES = 4_000_000;
+
+/** Lo que cada persona puede enviar a la sala. */
+export type TipoPista = "audio" | "video" | "pantalla";
+/** Recuadros por página en una sala con mucha gente. */
+export const RECUADROS_POR_PAGINA = 9;
+
+/** Un mes y se borran solas (`server/reuniones/caducidad.ts`). */
+export const DIAS_GRABACION = 30;
 
 /** Tope de una grabación (2 h) y del conjunto: el plan gratis de Supabase trae 1 GB para TODO el portal. */
 export const MAXIMO_PARTES = 360;

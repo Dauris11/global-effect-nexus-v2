@@ -45,10 +45,15 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] Grabación (video o solo audio) en el navegador de quien dirige, por partes al bucket privado `grabaciones`; tope de 2 h por grabación y 600 MB en total (Supabase gratis trae 1 GB para todo el portal).
 - [ ] Notas de Elly: probar con voz real (se probó con reconocimiento y respuesta de IA simulados) y en teléfono, donde el reconocimiento puede chocar con el micrófono de la llamada.
 - [ ] Grabación: comprobar que sigue bien con la pestaña detrás (al compartir pantalla) en un equipo real.
-- [ ] **Decidir (Fundación):** cuánto tiempo se guardan grabaciones y transcripciones, y el permiso de los padres para grabar a menores. Hoy no caducan: se borran a mano desde el acta.
-- [ ] **Decidir:** si la reunión mensual con todos los estudiantes se hará por la sala. El tope es 6 personas; para más hace falta un servidor de video (Cloudflare SFU), otro trabajo.
-- [ ] Sala nativa: probada con dos navegadores en la misma máquina (22 dic 2026); falta entre dos equipos reales y con datos móviles.
-- [ ] Sala nativa: `TURN_KEY_ID` y `TURN_KEY_API_TOKEN` están en `.env.local`, pero Cloudflare responde 404 «cannot find specified key» (22 dic 2026): el ID no es de una clave TURN (¿se creó una aplicación SFU?). Crear en Realtime › TURN Server, cambiar las dos y ponerlas en Vercel. Mientras tanto funciona solo con STUN.
+- [x] Grabaciones: duran 30 días y las borra el cron diario (`purgarGrabacionesViejas`); el acta dice qué día. La reunión mensual es presencial y no pasa por la sala.
+- [x] Sala para 50 personas con el servidor de video de Cloudflare (`sfu-cliente.ts`, `/api/reuniones/[id]/sfu`); sin `SFU_APP_ID` sigue la malla de 6. Probado el 22 dic 2026 contra el servicio real: 16 personas (todas se oyen a los 6 a 9 s de entrar), 8 con cámara, pantalla, recarga, cámara apagada 37 s y grabación.
+- [x] Clase en línea en la sala (0221): «Dar la clase en línea» desde la clase, estudiantes convocados con cámara y micrófono apagados, y la lista pasa a la asistencia de la clase sin pisar lo marcado a mano. Una clase olvidada abierta la cierra el cron.
+- [x] Permisos (0222): grupo «Reuniones y clases en línea» con ver todas, grabar, notas, reporte y clase en línea; además «Editar los datos y parámetros» y «Registro de actividad», que iban fijos al rol. `landing.administrar` ya basta para guardar anuncios (antes la acción pedía además ser admin u owner).
+- [ ] **Decidir (Fundación):** el permiso de los padres para grabar a menores, y si la transcripción de las notas también se borra al mes (hoy se queda).
+- [ ] Sala: poner `SFU_APP_ID` y `SFU_APP_SECRET` en `.env.local` y Vercel (son las dos claves que hoy están con el nombre `TURN_KEY_*`).
+- [ ] Sala con clases grandes: Supabase gratis reparte 100 mensajes por segundo en total; con 40 personas, tres avisos (chat, mano, micrófono) en el mismo segundo lo pasan y la sala se reconecta sola. El plan Pro sube a 2,500.
+- [ ] Sala nativa: probada con varios navegadores en la misma máquina (22 dic 2026); falta entre dos equipos reales y con datos móviles.
+- [ ] Sala: clave TURN aparte (Realtime › TURN Server) para quien esté detrás de una red cerrada o con datos móviles. Opcional; comparte los 1,000 GB gratis.
 - [ ] Supabase › Realtime › Settings: desactivar «Allow public access» para que solo funcionen canales privados.
 - [ ] Probar en el navegador: crear un evento como personal, ver que el estudiante no lo ofrece, registrar una carga con foto desde el teléfono del chofer.
 

@@ -19,7 +19,7 @@ export async function POST(peticion: Request, { params }: { params: Promise<{ id
   if (!usuario) return NextResponse.json({ error: "noAutorizado" }, { status: 401 });
   const reunion = await reunionDeSala((await params).id, usuario);
 
-  if (!reunion?.dirige || usuario.suplantando) return NextResponse.json({ error: "noEncontrado" }, { status: 404 });
+  if (!reunion?.graba || usuario.suplantando) return NextResponse.json({ error: "noEncontrado" }, { status: 404 });
   const url = new URL(peticion.url);
   const grabacionId = url.searchParams.get("grabacion") ?? "";
   const n = Number(url.searchParams.get("n"));

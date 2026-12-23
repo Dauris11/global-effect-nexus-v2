@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 /** Reportes › Reuniones: asistencia del mes, por reunión y por persona. */
 export default async function ReporteReuniones({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ mes?: string }> }) {
-  await requerirPermiso("reuniones.gestionar");
+  await requerirPermiso("reuniones.reportes");
   const [{ locale }, { mes }, meses] = await Promise.all([params, searchParams, ultimosDoceMeses()]);
   const elegido = mes && meses.includes(mes) ? mes : meses[0];
   const [t, tr, reuniones, personas] = await Promise.all([

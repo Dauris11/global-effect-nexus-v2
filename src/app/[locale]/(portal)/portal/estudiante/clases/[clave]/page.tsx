@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { EntrarAClase } from "@/components/reuniones/clase-en-vivo";
+import { ClasesDadas } from "@/components/reuniones/clases-dadas";
+import { claseEnVivo } from "@/server/reuniones/clase-en-linea";
+import { puedeEntrar } from "@/server/reuniones/sala";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -103,6 +107,10 @@ export default async function PaginaDetalleClase({
     tareas: evaluables.filter((x) => x.grupo === g).sort((a, b) => (a.vence ?? "9999").localeCompare(b.vence ?? "9999")),
   })).filter((s) => s.tareas.length > 0);
 
+  const enCurso = await claseEnVivo(clase.origen, clase.id);
+  // Solo si está convocado: quien se inscribió después de abrirla entra cuando el docente la reabra.
+  const enVivo = enCurso && (await puedeEntrar(enCurso, usuario.id)) ? enCurso : null;
+
   return (
     <div className="animate-entrada space-y-6">
       <PageHeader
@@ -110,7 +118,9 @@ export default async function PaginaDetalleClase({
         title={clase.nombre}
         subtitle={[clase.docente, clase.periodo].filter(Boolean).join(" · ") || undefined}
         primaryAction={
-          clase.enlace_virtual ? (
+          enVivo ? (
+            <EntrarAClase reunionId={enVivo} />
+          ) : clase.enlace_virtual ? (
             <BotonUnirseLlamada enlace={clase.enlace_virtual} clave={claveClase} etiqueta={tLlamadas("unirseClase")} />
           ) : undefined
         }
@@ -150,6 +160,7 @@ export default async function PaginaDetalleClase({
           </TabsContent>
         </Tabs>
       </NextIntlClientProvider>
+      <ClasesDadas origen={clase.origen} claseId={clase.id} usuarioId={usuario.id} />
     </div>
   );
 }

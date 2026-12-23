@@ -6,11 +6,15 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { LATIDO_SALA_MS, REACCIONES_SALA, type ReaccionSala } from "@/lib/reuniones";
 import { crearClienteNavegador } from "@/lib/supabase/client";
 
+import { Publicador, Suscriptor, type Deseada, type Publicado } from "./sfu-cliente";
+
 /**
- * La conexión de la sala nativa: videollamada de navegador a navegador, sin Meet ni Zoom.
+ * La conexión de la sala nativa: videollamada propia, sin Meet ni Zoom.
  *
- * - Cada par de personas tiene su `RTCPeerConnection` (malla): por eso el tope de `maximo`, cada uno sube su video a
- *   todos los demás. La calidad de lo que se sube baja según cuántos son (`CALIDAD`).
+ * - Con el servidor de video (`conServidor`, `sfu-cliente.ts`) cada quien sube su video una vez y cabe una clase entera.
+ *   Quién publica qué viaja en Presence (`sfu`), y cada navegador pide la voz de todos y el video de quien está viendo.
+ * - Sin él, cada par de personas tiene su `RTCPeerConnection` (malla): por eso el tope de seis, cada uno sube su video
+ *   a todos los demás. La calidad de lo que se sube baja según cuántos son (`CALIDAD`).
  * - La señal, el chat y las reacciones viajan por el canal PRIVADO `sala:<reunión>` de Supabase Realtime, que la base
  *   solo abre a los convocados (0213). Quién está y cómo está (micrófono, cámara, mano) lo dice Presence, así quien
  *   llega tarde también lo ve.
@@ -20,7 +24,7 @@ import { crearClienteNavegador } from "@/lib/supabase/client";
  */
 
 /** Lo que cada quien publica de sí mismo. */
-export type Presencia = { nombre: string; en: number; mic: boolean; cam: boolean; mano: number | null; pantalla: boolean; graba: boolean; notas: boolean };
+export type Presencia = { nombre: string; en: number; mic: boolean; cam: boolean; mano: number | null; pantalla: boolean; graba: boolean; notas: boolean; sfu?: Publicado; v: number };
 
 export type Persona = Presencia & {
   clave: string;
@@ -39,6 +43,7 @@ export type FraseViva = { id: string; nombre: string; texto: string };
 export type FaseSala = "previa" | "entrando" | "dentro" | "llena" | "sin_acceso" | "error" | "terminada";
 
 type Par = { pc: RTCPeerConnection; educado: boolean; ofreciendo: boolean; ignorarOferta: boolean; stream: MediaStream; estado: RTCPeerConnectionState; debil: boolean; perdidos: number; recibidos: number };
+type Vista = { stream: MediaStream | null; voz: MediaStream | null; estado: RTCPeerConnectionState; debil: boolean };
 type Senal = { de: string; para: string; descripcion?: RTCSessionDescriptionInit; candidato?: RTCIceCandidateInit };
 type Evento =
   | { tipo: "chat"; de: string; texto: string }
@@ -67,14 +72,25 @@ const UMBRAL_VOZ = 0.02;
 
 const conDispositivo = (base: MediaTrackConstraints, id?: string): MediaTrackConstraints => (id ? { ...base, deviceId: { exact: id } } : base);
 
-export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: string; yo: { id: string; nombre: string }; servidoresIce: RTCIceServer[]; maximo: number }) {
+export function useSala({
+  reunionId, yo, servidoresIce, maximo, conServidor, discreto,
+}: {
+  reunionId: string;
+  yo: { id: string; nombre: string };
+  servidoresIce: RTCIceServer[];
+  maximo: number;
+  /** Hay servidor de video: ver arriba. */
+  conServidor: boolean;
+  /** Entrar con la cámara y el micrófono apagados (los estudiantes de una clase). */
+  discreto: boolean;
+}) {
   const [fase, setFase] = useState<FaseSala>("previa");
   const [local, setLocal] = useState<MediaStream | null>(null);
   const [miPantalla, setMiPantalla] = useState<MediaStream | null>(null);
-  const [mio, setMio] = useState<Presencia>({ nombre: yo.nombre, en: 0, mic: true, cam: true, mano: null, pantalla: false, graba: false, notas: false });
+  const [mio, setMio] = useState<Presencia>({ nombre: yo.nombre, en: 0, mic: true, cam: true, mano: null, pantalla: false, graba: false, notas: false, v: 0 });
   const [clave, setClave] = useState("");
   const [presentes, setPresentes] = useState<Record<string, Presencia>>({});
-  const [pares, setPares] = useState<Record<string, { stream: MediaStream; estado: RTCPeerConnectionState; debil: boolean }>>({});
+  const [pares, setPares] = useState<Record<string, Vista>>({});
   const [hablan, setHablan] = useState<readonly string[]>([]);
   const [reconectando, setReconectando] = useState(false);
   const [dispositivos, setDispositivos] = useState<MediaDeviceInfo[]>([]);
@@ -86,6 +102,15 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
 
   // Lo vivo de la llamada va en refs: cambia en eventos de red, no en el render.
   const mapa = useRef(new Map<string, Par>());
+  const publicador = useRef<Publicador | null>(null);
+  const suscriptor = useRef<Suscriptor | null>(null);
+  /** Con servidor de video: quién está, y lo que ya se armó de cada quien (los flujos se reutilizan si la pista no cambia). */
+  const gente = useRef(new Map<string, Presencia>());
+  const vistas = useRef(new Map<string, Vista & { llega: boolean }>());
+  const visibles = useRef<{ claves: readonly string[]; grande: string | null; alta: boolean }>({ claves: [], grande: null, alta: true });
+  const esperaPresencia = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const recientes = useRef(new Map<string, Presencia>());
+  const ultimaPresencia = useRef(0);
   const canal = useRef<RealtimeChannel | null>(null);
   const flujo = useRef<MediaStream | null>(null);
   const pantalla = useRef<MediaStreamTrack | null>(null);
@@ -98,17 +123,69 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
   const medidor = useRef<AnalyserNode | null>(null);
   const oidos = useRef(new Map<string, number>());
 
-  const refrescar = () => setPares(Object.fromEntries([...mapa.current].map(([k, p]) => [k, { stream: p.stream, estado: p.estado, debil: p.debil }])));
+  const refrescar = () => {
+    if (!conServidor) return setPares(Object.fromEntries([...mapa.current].map(([k, p]) => [k, { stream: p.stream, voz: p.stream, estado: p.estado, debil: p.debil }])));
+    const s = suscriptor.current;
+    const flujoDe = (pista: MediaStreamTrack | null | undefined, antes: MediaStream | null | undefined) => (!pista ? null : antes?.getTracks()[0] === pista ? antes : new MediaStream([pista]));
+
+    for (const [k, p] of gente.current) {
+      const antes = vistas.current.get(k);
+
+      vistas.current.set(k, {
+        stream: flujoDe(s?.pistaDe(k, p.pantalla ? "pantalla" : "video"), antes?.stream),
+        voz: flujoDe(s?.pistaDe(k, "audio"), antes?.voz),
+        estado: s?.estado === "failed" || s?.estado === "disconnected" ? "disconnected" : s?.esperando(k) ? "connecting" : "connected",
+        debil: antes?.debil ?? false,
+        llega: antes?.llega ?? false,
+      });
+    }
+    setPares(Object.fromEntries(vistas.current));
+  };
+
+  /** Con servidor de video: la voz de todos y el video de quien está en pantalla. */
+  const pedirMedios = useCallback(() => {
+    const { claves, grande, alta } = visibles.current;
+    const lista: Deseada[] = [];
+
+    for (const [persona, { sfu, cam, pantalla: comparte }] of gente.current) {
+      if (!sfu) continue;
+      const { sesion, ver, pistas } = sfu;
+
+      if (pistas.audio) lista.push({ persona, tipo: "audio", sesion, ver, nombre: pistas.audio });
+      if (persona !== grande && !claves.includes(persona)) continue;
+      if (comparte && pistas.pantalla) lista.push({ persona, tipo: "pantalla", sesion, ver, nombre: pistas.pantalla });
+      else if (!comparte && cam && pistas.video) lista.push({ persona, tipo: "video", sesion, ver, nombre: pistas.video, capa: alta || persona === grande ? "a" : "b" });
+    }
+    suscriptor.current?.querer(lista);
+  }, []);
+
+  /** La pantalla dice a quién está mostrando. */
+  const mirar = useCallback(
+    (claves: readonly string[], grande: string | null) => {
+      visibles.current = { claves, grande, alta: claves.length <= 4 };
+      if (conServidor) pedirMedios();
+    },
+    [conServidor, pedirMedios],
+  );
   const publicarLocal = () => setLocal(flujo.current ? new MediaStream(flujo.current.getTracks()) : null);
 
+  const anunciar = useCallback(() => {
+    clearTimeout(esperaPresencia.current);
+    ultimaPresencia.current = Date.now();
+
+    return canal.current?.track(miEstado.current);
+  }, []);
+
   const cambiarMio = useCallback((parte: Partial<Presencia>) => {
-    miEstado.current = { ...miEstado.current, ...parte };
+    miEstado.current = { ...miEstado.current, ...parte, v: Date.now() };
     setMio(miEstado.current);
     if (!canal.current || !miEstado.current.en) return;
     // Presence tarda 2 o 3 segundos en repartirse; el mensaje directo llega al momento. Presence queda para quien entra luego.
     void canal.current.send({ type: "broadcast", event: "sala", payload: { tipo: "estado", de: miClave.current, estado: miEstado.current } satisfies Evento });
-    void canal.current.track(miEstado.current);
-  }, []);
+    // Y va espaciado: Realtime admite 5 por persona cada 30 s, y pasarse la desconecta.
+    clearTimeout(esperaPresencia.current);
+    esperaPresencia.current = setTimeout(anunciar, Math.max(400, ultimaPresencia.current + 6500 - Date.now()));
+  }, [anunciar]);
 
   const emitir = useCallback((evento: Evento) => void canal.current?.send({ type: "broadcast", event: "sala", payload: evento }), []);
   const enviar = (para: string, datos: Omit<Senal, "de" | "para">) => void canal.current?.send({ type: "broadcast", event: "senal", payload: { de: miClave.current, para, ...datos } });
@@ -151,13 +228,24 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
   };
 
   const ponerEnTodos = async (tipo: "audio" | "video", pista: MediaStreamTrack | null) => {
+    // La pantalla va en su propia pista, aparte de la cámara.
+    if (conServidor) return publicador.current?.poner(tipo === "audio" ? { audio: pista } : { video: flujo.current?.getVideoTracks()[0] ?? null, pantalla: pantalla.current });
     await Promise.all([...mapa.current.values()].map((p) => ponerPista(p.pc, tipo, pista).catch((e) => console.error("[sala] pista", e))));
     ajustarCalidad();
   };
 
   // ── Conexiones ──────────────────────────────────────────────────────────────
 
+  const conocidos = () => (conServidor ? [...gente.current.keys()].filter((k) => k !== miClave.current) : [...mapa.current.keys()]);
+
   const cerrarPar = (k: string) => {
+    if (conServidor) {
+      gente.current.delete(k);
+      vistas.current.delete(k);
+      oidos.current.delete(k);
+      pedirMedios();
+      return refrescar();
+    }
     mapa.current.get(k)?.pc.close();
     mapa.current.delete(k);
     oidos.current.delete(k);
@@ -211,7 +299,7 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
   };
 
   const recibir = async (s: Senal) => {
-    if (s.para !== miClave.current) return;
+    if (conServidor || s.para !== miClave.current) return;
     const par = mapa.current.get(s.de) ?? crearPar(s.de, false);
     const { pc } = par;
 
@@ -252,9 +340,17 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
     ausentes.current.clear();
     for (const p of mapa.current.values()) p.pc.close();
     mapa.current.clear();
+    publicador.current?.cerrar();
+    publicador.current = null;
+    suscriptor.current?.cerrar();
+    suscriptor.current = null;
+    gente.current.clear();
+    recientes.current.clear();
+    vistas.current.clear();
+    clearTimeout(esperaPresencia.current);
     pantalla.current?.stop();
     pantalla.current = null;
-    miEstado.current = { ...miEstado.current, en: 0, mano: null, pantalla: false, graba: false };
+    miEstado.current = { ...miEstado.current, en: 0, mano: null, pantalla: false, graba: false, sfu: undefined };
     if (todo) {
       for (const pista of flujo.current?.getTracks() ?? []) pista.stop();
       flujo.current = null;
@@ -316,7 +412,8 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
     let resultado: typeof permiso = "ok";
 
     try {
-      nuevo = await navigator.mediaDevices.getUserMedia({ audio: AUDIO, video: VIDEO });
+      nuevo = await navigator.mediaDevices.getUserMedia(discreto ? { audio: AUDIO } : { audio: AUDIO, video: VIDEO });
+      if (discreto) for (const pista of nuevo.getAudioTracks()) pista.enabled = false;
     } catch {
       try {
         nuevo = await navigator.mediaDevices.getUserMedia({ audio: AUDIO });
@@ -327,7 +424,7 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
     }
     for (const pista of flujo.current?.getTracks() ?? []) pista.stop();
     flujo.current = nuevo ?? new MediaStream();
-    miEstado.current = { ...miEstado.current, mic: resultado !== "sin_micro", cam: resultado === "ok" };
+    miEstado.current = { ...miEstado.current, mic: !discreto && resultado !== "sin_micro", cam: !discreto && resultado === "ok" };
     setMio(miEstado.current);
     setPermiso(resultado);
     publicarLocal();
@@ -351,7 +448,24 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
 
       setHablan((antes) => (antes.join() === ahoraHablan.join() ? antes : ahoraHablan));
     }, 250);
-    const red = setInterval(async () => {
+    const deServidor = async () => {
+      const medidas = await suscriptor.current?.medir();
+      const ahora = Date.now();
+      let cambio = false;
+
+      for (const [k, v] of vistas.current) {
+        const m = medidas?.get(k);
+
+        if ((m?.nivel ?? 0) > UMBRAL_VOZ) oidos.current.set(k, ahora);
+        v.llega = m?.llega ?? false;
+        if (m && m.debil !== v.debil) {
+          v.debil = m.debil;
+          cambio = true;
+        }
+      }
+      if (cambio) refrescar();
+    };
+    const red = conServidor ? setInterval(() => void deServidor(), 500) : setInterval(async () => {
       let cambio = false;
 
       for (const par of mapa.current.values()) {
@@ -385,7 +499,13 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
   const alCambiarPresencia = (c: RealtimeChannel) => {
     const estado = c.presenceState<Presencia>();
     const dentro = Object.entries(estado)
-      .map(([k, metas]) => ({ k, meta: metas[metas.length - 1] as Presencia }))
+      .map(([k, metas]) => {
+        const meta = metas[metas.length - 1] as Presencia;
+        const directo = recientes.current.get(k);
+
+        // El aviso directo llega antes que Presence: lo más nuevo gana, o el micrófono «volvería» a su estado anterior.
+        return { k, meta: directo && directo.v > meta.v ? directo : meta };
+      })
       .sort((a, b) => a.meta.en - b.meta.en || a.k.localeCompare(b.k));
 
     for (const p of dentro) nombres.current.set(p.k, p.meta.nombre);
@@ -393,7 +513,7 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
     if (dentro.findIndex((p) => p.k === miClave.current) >= maximo) return salir("llena");
     const caben = new Map(dentro.slice(0, maximo).map((p) => [p.k, p.meta]));
 
-    for (const k of mapa.current.keys()) {
+    for (const k of conocidos()) {
       if (caben.has(k)) {
         clearTimeout(ausentes.current.get(k));
         ausentes.current.delete(k);
@@ -406,12 +526,17 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
         };
 
         ausentes.current.set(k, setTimeout(() => {
-          if (mapa.current.get(k)?.estado !== "connected") irse();
+          if (conServidor ? !vistas.current.get(k)?.llega : mapa.current.get(k)?.estado !== "connected") irse();
           else ausentes.current.set(k, setTimeout(irse, GRACIA_MS));
-        }, 2000));
+        }, conServidor ? 5000 : 2000));
       }
     }
-    setPresentes((antes) => ({ ...Object.fromEntries(Object.entries(antes).filter(([k]) => mapa.current.has(k))), ...Object.fromEntries(caben) }));
+    setPresentes((antes) => ({ ...Object.fromEntries(Object.entries(antes).filter(([k]) => conocidos().includes(k))), ...Object.fromEntries(caben) }));
+    if (conServidor) {
+      for (const [k, meta] of caben) if (k !== miClave.current) gente.current.set(k, meta);
+      pedirMedios();
+      return refrescar();
+    }
     // Ofrece quien llegó después: el que ya estaba espera la oferta (y si chocan, la negociación lo resuelve).
     const { en } = miEstado.current;
 
@@ -428,7 +553,15 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
     if (e.tipo === "chat") setChat((c) => [...c, { id, de: e.de, nombre, texto: String(e.texto).slice(0, 1000), hora: Date.now(), mio: false }].slice(-300));
     else if (e.tipo === "frase") setFrases((f) => [...f, { id, nombre, texto: String(e.texto).slice(0, 4000) }].slice(-300));
     else if (e.tipo === "reaccion" && REACCIONES_SALA.includes(e.reaccion)) mostrarReaccion(e.de, e.reaccion);
-    else if (e.tipo === "estado") setPresentes((antes) => (antes[e.de] ? { ...antes, [e.de]: { ...antes[e.de], ...e.estado } } : antes));
+    else if (e.tipo === "estado") {
+      recientes.current.set(e.de, e.estado);
+      setPresentes((antes) => (antes[e.de] ? { ...antes, [e.de]: { ...antes[e.de], ...e.estado } } : antes));
+      if (conServidor && gente.current.has(e.de)) {
+        gente.current.set(e.de, e.estado);
+        pedirMedios();
+        refrescar();
+      }
+    }
     else if (e.tipo === "adios") {
       cerrarPar(e.de);
       setPresentes((antes) => Object.fromEntries(Object.entries(antes).filter(([k]) => k !== e.de)));
@@ -451,6 +584,10 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
     const nuevo = supabase.channel(`sala:${reunionId}`, { config: { private: true, broadcast: { self: false }, presence: { key: miClave.current } } });
 
     canal.current = nuevo;
+    if (conServidor) {
+      publicador.current = new Publicador(reunionId, servidoresIce, (sfu) => cambiarMio({ sfu }));
+      suscriptor.current = new Suscriptor(reunionId, servidoresIce, () => refrescar());
+    }
     let entro = false;
     let motivo: FaseSala = "error";
     // Un error AL ENTRAR suele ser pasajero (Realtime arrancando): la librería reintenta sola. Solo se da por fallida
@@ -466,10 +603,19 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
       if (canal.current !== nuevo) return;
       if (estado === "SUBSCRIBED") {
         clearTimeout(limite);
+        // Con servidor se publica ANTES de anunciarse: quien ya está puede pedir el video a la primera, y es un aviso menos.
+        // Si tarda, se entra igual y el video llega luego.
+        if (!entro && conServidor) {
+          await Promise.race([
+            publicador.current?.poner({ audio: flujo.current?.getAudioTracks()[0] ?? null, video: flujo.current?.getVideoTracks()[0] ?? null }),
+            new Promise((listo) => setTimeout(listo, 5000)),
+          ]);
+          if (canal.current !== nuevo) return;
+        }
         // La hora de llegada se conserva al reconectar: decide quién ofrece y quién cabe.
         miEstado.current = { ...miEstado.current, en: miEstado.current.en || Date.now() };
         setMio(miEstado.current);
-        await nuevo.track(miEstado.current);
+        await anunciar();
         setReconectando(false);
         if (entro) return;
         entro = true;
@@ -511,7 +657,7 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
       }
       flujo.current.addTrack(pista);
       if (esAudio) medir();
-      if (esAudio || !pantalla.current) await ponerEnTodos(esAudio ? "audio" : "video", pista);
+      if (esAudio || conServidor || !pantalla.current) await ponerEnTodos(esAudio ? "audio" : "video", pista);
       cambiarMio(esAudio ? { mic: true } : { cam: true });
       setPermiso((p) => (esAudio && p === "sin_micro" ? "sin_camara" : !esAudio && p === "sin_camara" ? "ok" : p));
       publicarLocal();
@@ -530,7 +676,7 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
     }
     cambiarMio({ cam: false });
     publicarLocal();
-    if (!pantalla.current) await ponerEnTodos("video", null);
+    if (conServidor || !pantalla.current) await ponerEnTodos("video", null);
   };
 
   const dejarPantalla = async () => {
@@ -553,8 +699,10 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
         if (pantalla.current === pista) void dejarPantalla();
       };
       setMiPantalla(new MediaStream([pista]));
+      // Con servidor, primero se publica: así quien la pida ya la encuentra.
+      if (conServidor) await ponerEnTodos("video", pista);
       cambiarMio({ pantalla: true });
-      await ponerEnTodos("video", pista);
+      if (!conServidor) await ponerEnTodos("video", pista);
     } catch {
       // Cancelar el selector de pantalla no es un error.
     }
@@ -624,12 +772,12 @@ export function useSala({ reunionId, yo, servidoresIce, maximo }: { reunionId: s
     ...Object.entries(presentes)
       .filter(([k]) => k !== clave)
       .sort(([, a], [, b]) => a.en - b.en)
-      .map(([k, p]) => ({ ...p, clave: k, yo: false, stream: pares[k]?.stream ?? null, voz: pares[k]?.stream ?? null, estado: pares[k]?.estado ?? ("new" as const), habla: hablan.includes(k), debil: pares[k]?.debil ?? false })),
+      .map(([k, p]) => ({ ...p, clave: k, yo: false, stream: pares[k]?.stream ?? null, voz: pares[k]?.voz ?? null, estado: pares[k]?.estado ?? ("new" as const), habla: hablan.includes(k), debil: pares[k]?.debil ?? false })),
   ];
 
   return {
     fase, permiso, local, mio, personas, dispositivos, reconectando, chat, frases, reacciones, meSilenciaron,
-    entrar, salir, terminarParaTodos, reintentarMedios: prepararMedios, nivelPropio, pistaMicro,
+    mirar, entrar, salir, terminarParaTodos, reintentarMedios: prepararMedios, nivelPropio, pistaMicro,
     alternarMicrofono, alternarCamara, alternarPantalla, elegir,
     alternarMano: () => cambiarMio({ mano: miEstado.current.mano ? null : Date.now() }),
     silenciarATodos: () => emitir({ tipo: "silenciar", de: miClave.current }),

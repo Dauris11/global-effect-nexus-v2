@@ -65,7 +65,7 @@ export const ROLES_ASIGNABLES: readonly Rol[] = ROLES.filter(
 );
 
 /**
- * Los 19 permisos de la tabla `permiso`: los que había en producción, menos
+ * Los permisos de la tabla `permiso`: los que había en producción, menos
  * `psicologia.leer` y `psicologia.escribir` (0030) y más los dos de
  * solicitudes (0031).
  */
@@ -77,6 +77,8 @@ export const PERMISOS = [
   "calificaciones.registrar",
   "catalogo.escribir",
   "catalogo.leer",
+  // Datos y parámetros de la institución (0222): antes iba fijo a admin y owner.
+  "configuracion.editar",
   // Permisos finos de contabilidad (migración 0034).
   // Los permisos finanzas.* siguen existiendo para compatibilidad
   // con el dashboard viejo; el módulo nuevo usa contabilidad.*
@@ -121,9 +123,16 @@ export const PERMISOS = [
   "proyectos.asignar_rol",
   "rendicion.enviar",
   "rendicion.revisar",
+  "reportes.actividad",
+  // Los de grabar, notas y clase se suman a dirigir ESA reunión o clase; solos no abren la de otra persona (0222).
   "reuniones.agendar",
+  "reuniones.clase_en_linea",
   "reuniones.gestionar",
+  "reuniones.grabar",
   "reuniones.leer",
+  "reuniones.notas",
+  "reuniones.reportes",
+  "reuniones.ver_todas",
   // Lista de servicios externos y lo que cuestan (0215): quien paga (owner) y quien los configura (developer).
   "servicios.leer",
   "solicitudes.direccion",
@@ -166,7 +175,7 @@ export const PORTAL_POR_ROL: Record<Rol, string> = {
 
 /**
  * Cómo se agrupan los permisos en la pantalla de permisos: por el prefijo del
- * código, en seis módulos. Vive aquí, junto al catálogo, para que un permiso
+ * código, en siete módulos. Vive aquí, junto al catálogo, para que un permiso
  * nuevo caiga en un grupo y no quede huérfano.
  */
 export const GRUPOS_PERMISOS = {
@@ -179,10 +188,10 @@ export const GRUPOS_PERMISOS = {
     "operaciones",
     "patrocinadores",
     "proyectos",
-    "reuniones",
     "transporte",
   ],
-  platform: ["ia", "landing", "servicios", "tecnico", "usuarios"],
+  meetings: ["reuniones"],
+  platform: ["configuracion", "ia", "landing", "reportes", "servicios", "tecnico", "usuarios"],
 } as const;
 
 export type GrupoPermiso = keyof typeof GRUPOS_PERMISOS;
@@ -248,6 +257,7 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "academico.leer",
     "catalogo.escribir",
     "catalogo.leer",
+    "configuracion.editar",
     "expedientes.costos.leer",
     "expedientes.escribir",
     "expedientes.leer",
@@ -269,9 +279,15 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "patrocinadores.leer",
     "rendicion.enviar",
     "rendicion.revisar",
+    "reportes.actividad",
     "reuniones.agendar",
+    "reuniones.clase_en_linea",
     "reuniones.gestionar",
+    "reuniones.grabar",
     "reuniones.leer",
+    "reuniones.notas",
+    "reuniones.reportes",
+    "reuniones.ver_todas",
     "solicitudes.gestionar",
     "transporte.gestionar",
     "transporte.operar",
@@ -285,7 +301,9 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "ia.usar",
     "rendicion.enviar",
     "reuniones.agendar",
+    "reuniones.grabar",
     "reuniones.leer",
+    "reuniones.notas",
   ],
   dir_habitudes: [
     "expedientes.postular",
@@ -300,7 +318,10 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "rendicion.enviar",
     "reuniones.agendar",
     "reuniones.gestionar",
+    "reuniones.grabar",
     "reuniones.leer",
+    "reuniones.notas",
+    "reuniones.reportes",
   ],
   docente: [
     "academico.leer",
@@ -314,7 +335,10 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "operaciones.leer",
     "rendicion.enviar",
     "reuniones.agendar",
+    "reuniones.clase_en_linea",
+    "reuniones.grabar",
     "reuniones.leer",
+    "reuniones.notas",
   ],
   estudiante: [
     "academico.leer",
@@ -350,7 +374,9 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "rendicion.enviar",
     "rendicion.revisar",
     "reuniones.agendar",
+    "reuniones.grabar",
     "reuniones.leer",
+    "reuniones.notas",
   ],
 };
 

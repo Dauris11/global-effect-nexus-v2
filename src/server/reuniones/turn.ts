@@ -8,7 +8,7 @@
  *
  * Si Cloudflare no contesta, la sala abre igual con STUN: es peor quedarse sin reunión que sin datos móviles.
  */
-const STUN: RTCIceServer = { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] };
+const STUN: RTCIceServer = { urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] };
 /** Más que la reunión más larga; Cloudflare admite hasta 48 horas. */
 const VIGENCIA_SEGUNDOS = 12 * 60 * 60;
 

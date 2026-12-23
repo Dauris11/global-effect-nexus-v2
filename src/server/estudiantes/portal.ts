@@ -419,7 +419,7 @@ export async function reunionesEstudiante(
             r.estado
        FROM reunion r
        LEFT JOIN reunion_participante rp ON rp.reunion_id = r.id
-      WHERE r.estado <> 'cancelada'
+      WHERE r.estado <> 'cancelada' AND r.tipo <> 'clase'
         AND r.fecha BETWEEN (${SQL_HOY_RD} - interval '30 days')::date
                         AND (${SQL_HOY_RD} + interval '90 days')::date
         AND (

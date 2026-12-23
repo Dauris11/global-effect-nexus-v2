@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
-import { requerirRol } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
 import { consultar } from "@/lib/db";
 import { esUuid } from "@/lib/contabilidad/formato";
 
@@ -32,7 +32,7 @@ export async function guardarTipoMaterialAction(datos: {
   id?: string;
   nombre: string;
 }): Promise<ResultadoCatalogo> {
-  const usuario = await requerirRol(["admin", "owner"]);
+  const usuario = await requerirPermiso("configuracion.editar");
   const id = datos.id?.trim() || "";
   const nombre = String(datos.nombre ?? "").trim().slice(0, 120);
 
@@ -87,7 +87,7 @@ export async function cambiarEstadoTipoMaterialAction(datos: {
   id: string;
   activo: boolean;
 }): Promise<ResultadoCatalogo> {
-  const usuario = await requerirRol(["admin", "owner"]);
+  const usuario = await requerirPermiso("configuracion.editar");
   if (!esUuid(datos.id)) return { ok: false, error: "datos_invalidos" };
 
   try {
@@ -122,7 +122,7 @@ export async function guardarLugarPasajeAction(datos: {
   monto: number;
   multiplicarPorDias?: boolean;
 }): Promise<ResultadoCatalogo> {
-  const usuario = await requerirRol(["admin", "owner"]);
+  const usuario = await requerirPermiso("configuracion.editar");
   const id = datos.id?.trim() || "";
   const nombre = String(datos.nombre ?? "").trim().slice(0, 120);
   const monto = Number(datos.monto);
@@ -189,7 +189,7 @@ export async function cambiarEstadoLugarPasajeAction(datos: {
   id: string;
   activo: boolean;
 }): Promise<ResultadoCatalogo> {
-  const usuario = await requerirRol(["admin", "owner"]);
+  const usuario = await requerirPermiso("configuracion.editar");
   if (!esUuid(datos.id)) return { ok: false, error: "datos_invalidos" };
 
   try {

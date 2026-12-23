@@ -42,8 +42,7 @@ export async function GET(peticion: NextRequest) {
       return new NextResponse("No autorizado", { status: 403 });
     }
   } else {
-    const rolOk = esRolTotal(usuario.rol) || usuario.rol === "admin";
-    if (!rolOk || !usuarioTienePermiso(usuario, "operaciones.leer")) {
+    if (!usuarioTienePermiso(usuario, "reportes.actividad")) {
       return new NextResponse("No autorizado", { status: 403 });
     }
   }

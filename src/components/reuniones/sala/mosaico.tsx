@@ -12,6 +12,23 @@ import type { Persona } from "./use-sala";
 
 export const ICONO_REACCION: Record<ReaccionSala, LucideIcon> = { me_gusta: ThumbsUp, corazon: Heart, celebrar: PartyPopper, risa: Laugh };
 
+/** Las voces, aparte de los recuadros: quien está en otra página de la cuadrícula se tiene que seguir oyendo. */
+export function Voces({ personas }: { personas: Persona[] }) {
+  return personas.filter((p) => !p.yo && p.voz).map((p) => <Voz key={p.clave} flujo={p.voz!} />);
+}
+
+function Voz({ flujo }: { flujo: MediaStream }) {
+  const audio = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    if (!audio.current) return;
+    if (audio.current.srcObject !== flujo) audio.current.srcObject = flujo;
+    void audio.current.play().catch(() => undefined);
+  }, [flujo]);
+
+  return <audio ref={audio} autoPlay />;
+}
+
 /** Un recuadro de la llamada: el video, o las iniciales si la cámara está apagada, con el estado de la persona. */
 export function Mosaico({
   persona: p,
@@ -45,7 +62,7 @@ export function Mosaico({
         ref={video}
         autoPlay
         playsInline
-        muted={p.yo}
+        muted
         className={cn("absolute inset-0 size-full", p.pantalla ? "object-contain" : "object-cover", p.yo && !p.pantalla && "-scale-x-100", !hayVideo && "invisible")}
       />
       {!hayVideo && (

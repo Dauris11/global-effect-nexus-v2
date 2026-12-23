@@ -15,7 +15,7 @@ import { variantesBoton } from "@/components/ui/button-variantes";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
-import { esRolTotal } from "@/lib/rbac";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { ultimosDoceMeses } from "@/server/bienestar/consultas";
 import {
   cartasEnviadasRecientes,
@@ -49,7 +49,7 @@ export default async function PaginaCorreos({
   const { locale } = await params;
 
   const usuario = await requerirPermiso("patrocinadores.escribir");
-  const esAdmin = usuario.rol === "admin" || esRolTotal(usuario.rol);
+  const esAdmin = usuarioTienePermiso(usuario, "configuracion.editar");
 
   const meses = await ultimosDoceMeses();
   const mes = meses[0] ?? "";

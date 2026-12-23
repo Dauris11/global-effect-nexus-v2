@@ -7,7 +7,7 @@ import { type CampoParametro } from "@/components/parametros/formulario-parametr
 import { InterruptorTecnico } from "@/components/parametros/interruptor-tecnico";
 import { PanelParametros } from "@/components/parametros/mantenimiento-catalogos";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
-import { requerirRol } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
 import { fechaConHora } from "@/lib/fechas";
 import { GRUPOS } from "@/lib/parametros";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -45,7 +45,7 @@ export default async function PaginaParametros({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const usuario = await requerirRol(["admin", "owner"]);
+  const usuario = await requerirPermiso("configuracion.editar");
 
   const verTecnicos = usuarioTienePermiso(usuario, "tecnico.parametros");
   const [t, filas, tiposMaterial, lugaresPasaje, mensajes, escritura] = await Promise.all([

@@ -217,6 +217,7 @@ export async function marcarAsistencia360(datos: {
        DO UPDATE SET presente = EXCLUDED.presente,
                      -- «Tarde» (0135) implica presente: una marca nueva de presente/ausente la borra.
                      tarde = false,
+                     desde_sala = false,
                      marcado_por = EXCLUDED.marcado_por,
                      marcado_en = now()
        RETURNING inscripcion_id`,
@@ -406,6 +407,7 @@ export async function marcarAsistenciaMateria(datos: {
        DO UPDATE SET presente = EXCLUDED.presente,
                      -- «Tarde» (0135) implica presente: una marca nueva de presente/ausente la borra.
                      tarde = false,
+                     desde_sala = false,
                      marcado_por = EXCLUDED.marcado_por,
                      marcado_en = now()
        RETURNING inscripcion_id`,

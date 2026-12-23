@@ -7,9 +7,10 @@ import { SalaNativa } from "@/components/reuniones/sala-nativa";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirUsuario } from "@/lib/auth";
 import { fechaLarga } from "@/lib/fechas";
-import { usuarioTienePermiso } from "@/lib/rbac";
-import { MAXIMO_SALA_NATIVA } from "@/lib/reuniones";
-import { puedeEntrar, reunionDeSala } from "@/server/reuniones/sala";
+import { claveDeClase } from "@/lib/clases";
+import { MAXIMO_SALA_NATIVA, MAXIMO_SIN_SERVIDOR } from "@/lib/reuniones";
+import { puedeEntrar, reunionDeSala, salaAbierta } from "@/server/reuniones/sala";
+import { sfuConfigurado } from "@/server/reuniones/sfu";
 import { servidoresIce } from "@/server/reuniones/turn";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -30,8 +31,9 @@ export default async function PaginaSalaNativa({ params }: { params: Promise<{ l
 
   const reunion = await reunionDeSala(id, usuario);
 
-  if (!reunion || reunion.plataforma !== "nativa" || reunion.estado === "cancelada" || !(await puedeEntrar(id, usuario.id))) notFound();
+  if (!reunion || !salaAbierta(reunion) || !(await puedeEntrar(id, usuario.id))) notFound();
 
+  const conServidor = sfuConfigurado();
   const [mensajes, ice] = await Promise.all([mensajesCliente(["salaNativa"]), servidoresIce()]);
 
   return (
@@ -42,9 +44,12 @@ export default async function PaginaSalaNativa({ params }: { params: Promise<{ l
         horario={`${fechaLarga(reunion.fecha, locale === "en" ? "en" : "es")} · ${reunion.hora_inicio}–${reunion.hora_fin}`}
         yo={{ id: usuario.id, nombre: usuario.nombre }}
         servidoresIce={ice}
-        maximo={MAXIMO_SALA_NATIVA}
+        maximo={conServidor ? MAXIMO_SALA_NATIVA : MAXIMO_SIN_SERVIDOR}
+        conServidor={conServidor}
+        clase={reunion.clase_origen && reunion.clase_id ? `/portal/${reunion.dirige ? "profesor" : "estudiante"}/clases/${claveDeClase(reunion.clase_origen, reunion.clase_id)}` : null}
         dirige={reunion.dirige}
-        puedeNotas={usuarioTienePermiso(usuario, "ia.usar")}
+        puedeGrabar={reunion.graba}
+        puedeNotas={reunion.notas}
       />
     </NextIntlClientProvider>
   );

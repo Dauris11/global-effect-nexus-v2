@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { MAXIMO_PARTES, PARTE_GRABACION_MS, type TipoGrabacion } from "@/lib/reuniones";
+import { MAXIMO_PARTES, PARTE_GRABACION_MS, RECUADROS_POR_PAGINA, type TipoGrabacion } from "@/lib/reuniones";
 import { iniciarGrabacionAction, terminarGrabacionAction, type ErrorSala } from "@/server/reuniones/sala-acciones";
 
 import type { Persona } from "./use-sala";
@@ -38,7 +38,9 @@ type Motor = {
 function dibujar(lienzo: HTMLCanvasElement, personas: Persona[], videos: Map<string, HTMLVideoElement>) {
   const g = lienzo.getContext("2d")!;
   const pantalla = personas.find((p) => p.pantalla);
-  const orden = pantalla ? [pantalla] : personas;
+  // Con mucha gente se dibuja a quien se está viendo, y a quien habla; las voces se graban todas.
+  const peso = (p: Persona) => (p.habla ? 2 : 0) + (p.stream && p.cam ? 1 : 0);
+  const orden = pantalla ? [pantalla] : personas.length <= RECUADROS_POR_PAGINA ? personas : [...personas].sort((a, b) => peso(b) - peso(a)).slice(0, RECUADROS_POR_PAGINA);
   const columnas = Math.ceil(Math.sqrt(orden.length));
   const filas = Math.ceil(orden.length / columnas);
   const w = ANCHO / columnas;

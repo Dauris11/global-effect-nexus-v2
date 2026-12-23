@@ -5,16 +5,16 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
-  AlertCircle, Circle, CircleStop, Hand, Info, Maximize, MessageSquare, Mic, MicOff, MonitorUp, NotebookPen, PhoneOff, Settings2, SmilePlus, Sparkles, Users, Video, VideoOff, WifiOff,
+  AlertCircle, ChevronLeft, ChevronRight, Circle, CircleStop, Hand, Info, Maximize, MessageSquare, Mic, MicOff, MonitorUp, NotebookPen, PhoneOff, Settings2, SmilePlus, Sparkles, Users, Video, VideoOff, WifiOff,
 } from "@/components/ui/icon";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useRouter } from "@/i18n/navigation";
-import { REACCIONES_SALA } from "@/lib/reuniones";
+import { REACCIONES_SALA, RECUADROS_POR_PAGINA } from "@/lib/reuniones";
 import { cn } from "@/lib/utils";
 import { cambiarEstadoLlamadaAction } from "@/server/reuniones/acciones";
 import { alternarNotasAction } from "@/server/reuniones/sala-acciones";
 
-import { ICONO_REACCION, Mosaico } from "./sala/mosaico";
+import { ICONO_REACCION, Mosaico, Voces } from "./sala/mosaico";
 import { Ajustes, Chat, NotasVivas, PanelSala, Personas, type PestanaPanel } from "./sala/panel";
 import { Previa } from "./sala/previa";
 import { useGrabacion } from "./sala/use-grabacion";
@@ -29,7 +29,7 @@ import { useSala } from "./sala/use-sala";
  * el aviso sale de Presence, no de un mensaje suelto.
  */
 export function SalaNativa({
-  reunionId, titulo, horario, yo, servidoresIce, maximo, dirige, puedeNotas,
+  reunionId, titulo, horario, yo, servidoresIce, maximo, conServidor, clase, dirige, puedeGrabar, puedeNotas,
 }: {
   reunionId: string;
   titulo: string;
@@ -37,17 +37,22 @@ export function SalaNativa({
   yo: { id: string; nombre: string };
   servidoresIce: RTCIceServer[];
   maximo: number;
+  conServidor: boolean;
+  /** Página de la clase, si la sala es de una clase en línea: a dónde se vuelve. */
+  clase: string | null;
   dirige: boolean;
+  puedeGrabar: boolean;
   puedeNotas: boolean;
 }) {
   const t = useTranslations("salaNativa");
   const idioma = useLocale() === "en" ? "en" : "es";
   const router = useRouter();
-  const sala = useSala({ reunionId, yo, servidoresIce, maximo });
+  const sala = useSala({ reunionId, yo, servidoresIce, maximo, conServidor, discreto: Boolean(clase) && !dirige });
   const { fase, personas, mio } = sala;
   const dentro = fase === "dentro";
   const [panel, setPanel] = useState<PestanaPanel | null>(null);
   const [fijada, setFijada] = useState<string | null>(null);
+  const [pagina, setPagina] = useState(0);
   const [leidos, setLeidos] = useState(0);
   const [sinMiVoz, setSinMiVoz] = useState(false);
   const [errorNotas, setErrorNotas] = useState(false);
@@ -61,8 +66,11 @@ export function SalaNativa({
 
   // Cuando la reunión termina, quien la dirige pasa directo al acta: ahí están la lista, la grabación y la minuta.
   useEffect(() => {
-    if (fase === "terminada") router.push(`/calendario/reuniones/acta/${reunionId}`);
-  }, [fase, reunionId, router]);
+    if (fase !== "terminada") return;
+    router.push(clase && !dirige ? clase : `/calendario/reuniones/acta/${reunionId}`);
+    // La página de la clase ya se visitó al entrar: sin refrescarla seguiría ofreciendo la clase en vivo.
+    router.refresh();
+  }, [fase, reunionId, router, clase, dirige]);
 
   // Cerrar la pestaña grabando pierde el final: el navegador lo pregunta.
   const grabando = grabacion.tipo !== null;
@@ -76,7 +84,22 @@ export function SalaNativa({
     return () => window.removeEventListener("beforeunload", frenar);
   }, [grabando]);
 
-  if (!dentro) return <Previa sala={sala} titulo={titulo} horario={horario} nombre={yo.nombre} maximo={maximo} />;
+  // Con mucha gente, la cuadrícula va por páginas: primero quien comparte o tiene la cámara encendida.
+  const destacada = personas.find((p) => p.clave === fijada) ?? personas.find((p) => p.pantalla && !p.yo) ?? personas.find((p) => p.pantalla) ?? null;
+  const resto = (destacada ? personas.filter((p) => p !== destacada) : personas).toSorted((a, b) => Number(b.yo) - Number(a.yo) || Number(b.cam) - Number(a.cam));
+  const paginas = Math.max(1, Math.ceil(resto.length / RECUADROS_POR_PAGINA));
+  const pag = Math.min(pagina, paginas - 1);
+  const enVista = resto.slice(pag * RECUADROS_POR_PAGINA, (pag + 1) * RECUADROS_POR_PAGINA);
+  const fuera = personas.filter((p) => p.habla && !p.yo && p !== destacada && !enVista.includes(p));
+  const { mirar } = sala;
+  const clavesEnVista = enVista.map((p) => p.clave).join(" ");
+  const grande = destacada?.clave ?? null;
+
+  useEffect(() => {
+    if (dentro) mirar(clavesEnVista ? clavesEnVista.split(" ") : [], grande);
+  }, [dentro, clavesEnVista, grande, mirar]);
+
+  if (!dentro) return <Previa volver={clase} sala={sala} titulo={titulo} horario={horario} nombre={yo.nombre} maximo={maximo} />;
 
   const sinLeer = panel === "chat" ? 0 : sala.chat.filter((m) => !m.mio).length - leidos;
   const abrir = (cual: PestanaPanel) => {
@@ -102,13 +125,12 @@ export function SalaNativa({
   const terminar = async () => {
     setCerrando(true);
     if (grabando) await grabacion.detener();
-    await sala.terminarParaTodos();
+    // Primero se cierra en la base: al avisar, los demás vuelven a su clase y ahí ya tiene que salir terminada.
     await cambiarEstadoLlamadaAction(reunionId, "realizada").catch(() => undefined);
+    await sala.terminarParaTodos();
     router.refresh();
   };
 
-  const destacada = personas.find((p) => p.clave === fijada) ?? personas.find((p) => p.pantalla && !p.yo) ?? personas.find((p) => p.pantalla) ?? null;
-  const resto = destacada ? personas.filter((p) => p !== destacada) : personas;
   const reaccionDe = (clave: string) => sala.reacciones.findLast((r) => r.de === clave)?.reaccion;
   const mosaico = (p: (typeof personas)[number], className?: string) => (
     <Mosaico key={p.clave} persona={p} reaccion={reaccionDe(p.clave)} fijada={fijada === p.clave} alFijar={() => setFijada((f) => (f === p.clave ? null : p.clave))} className={className} />
@@ -118,6 +140,7 @@ export function SalaNativa({
 
   return (
     <div className="flex h-[calc(100dvh-9rem)] min-h-[26rem] flex-col gap-3 py-2 max-md:h-[calc(100dvh-11rem)]">
+      <Voces personas={personas} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-section truncate font-semibold text-tinta">{titulo}</h1>
@@ -163,11 +186,32 @@ export function SalaNativa({
           {destacada ? (
             <>
               {mosaico(destacada, "flex-1")}
-              {resto.length > 0 && <div className="flex h-24 shrink-0 gap-2 overflow-x-auto md:h-32">{resto.map((p) => mosaico(p, "aspect-video h-full shrink-0"))}</div>}
+              {enVista.length > 0 && <div className="flex h-24 shrink-0 gap-2 overflow-x-auto md:h-32">{enVista.map((p) => mosaico(p, "aspect-video h-full shrink-0"))}</div>}
             </>
           ) : (
-            <div className={cn("grid min-h-0 flex-1 auto-rows-fr gap-2", total === 1 ? "grid-cols-1" : total === 2 ? "grid-cols-1 sm:grid-cols-2" : total <= 4 ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-3")}>
-              {personas.map((p) => mosaico(p))}
+            <div className={cn("grid min-h-0 flex-1 auto-rows-fr gap-2", enVista.length === 1 ? "grid-cols-1" : enVista.length === 2 ? "grid-cols-1 sm:grid-cols-2" : enVista.length <= 4 ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-3")}>
+              {enVista.map((p) => mosaico(p))}
+            </div>
+          )}
+          {(paginas > 1 || fuera.length > 0) && (
+            <div className="flex shrink-0 items-center justify-center gap-3">
+              {paginas > 1 && (
+                <>
+                  <Button variant="ghost" size="icon-lg" onClick={() => setPagina(pag - 1)} disabled={pag === 0} aria-label={t("paginaAnterior")}>
+                    <ChevronLeft />
+                  </Button>
+                  <span className="text-label text-tinta-2 tabular-nums">{t("pagina", { n: pag + 1, total: paginas })}</span>
+                  <Button variant="ghost" size="icon-lg" onClick={() => setPagina(pag + 1)} disabled={pag === paginas - 1} aria-label={t("paginaSiguiente")}>
+                    <ChevronRight />
+                  </Button>
+                </>
+              )}
+              {fuera.length > 0 && (
+                <span className="text-label flex min-w-0 items-center gap-1.5 font-medium text-marca-700">
+                  <Mic className="size-4 shrink-0" />
+                  <span className="truncate">{t("habla", { nombre: fuera.map((p) => p.nombre).join(", ") })}</span>
+                </span>
+              )}
             </div>
           )}
           {total === 1 && <p className="text-body text-center text-tinta-2">{t("solo")}</p>}
@@ -255,7 +299,7 @@ export function SalaNativa({
             {mio.notas ? t("notas.parar") : t("notas.empezar")}
           </Button>
         )}
-        {dirige &&
+        {puedeGrabar &&
           (grabando ? (
             <Button size="lg" onClick={() => void grabacion.detener()} cargando={grabacion.ocupada}>
               <CircleStop className="size-4" />

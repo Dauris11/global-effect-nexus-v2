@@ -69,13 +69,13 @@ export const SECCIONES_REPORTES: readonly SeccionReporte[] = [
   { clave: "materias", href: "/reportes/materias", icono: CalendarCheck, acceso: { permiso: "academico.leer" } },
   { clave: "patrocinadores", href: "/reportes/patrocinadores", icono: HandCoins, acceso: { permiso: "patrocinadores.leer" } },
   { clave: "operaciones", href: "/reportes/operaciones", icono: FolderKanban, acceso: { permiso: "operaciones.leer" } },
-  { clave: "reuniones", href: "/reportes/reuniones", icono: Video, acceso: { permiso: "reuniones.gestionar" } },
+  { clave: "reuniones", href: "/reportes/reuniones", icono: Video, acceso: { permiso: "reuniones.reportes" } },
   // Guagua y pasaje: quien gestiona el transporte. El monto del pasaje es dinero de la Fundación.
   { clave: "transporte", href: "/reportes/transporte", icono: Bus, acceso: { permiso: "transporte.gestionar" } },
   { clave: "habitudes", href: "/reportes/habitudes", icono: Sparkles, acceso: { permiso: "habitudes.supervisar" } },
   { clave: "equipo", href: "/reportes/equipo", icono: UsersRound, acceso: { permiso: "usuarios.administrar" } },
   { clave: "ia", href: "/reportes/uso-de-ia", icono: Bot, acceso: { rolTotal: true } },
-  { clave: "actividad", href: "/reportes/registro-de-actividad", icono: Activity, acceso: { permiso: "operaciones.leer", roles: ["admin", "owner"] } },
+  { clave: "actividad", href: "/reportes/registro-de-actividad", icono: Activity, acceso: { permiso: "reportes.actividad" } },
 ];
 
 /** Los permisos que abren al menos una sección: la entrada «Reportes» del menú y `/reportes` exigen alguno. */

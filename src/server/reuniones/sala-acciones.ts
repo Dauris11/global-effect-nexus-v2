@@ -4,11 +4,15 @@ import { getLocale } from "next-intl/server";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
-import { consultar, consultarUna } from "@/lib/db";
+import { claveDeClase, type OrigenClase } from "@/lib/clases";
+import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { ASISTENCIAS_LISTA, MAXIMO_GRABACIONES_BYTES, TIPOS_GRABACION, type AsistenciaLista, type TipoGrabacion } from "@/lib/reuniones";
+import { ASISTENCIAS_LISTA, DIAS_GRABACION, MAXIMO_GRABACIONES_BYTES, TIPOS_GRABACION, type AsistenciaLista, type TipoGrabacion } from "@/lib/reuniones";
 import { borrarGrabacion, firmarGrabacion } from "@/lib/supabase/almacen";
 
+import { claseDelDocente } from "@/server/profesor/clases";
+
+import { abrirClase, asistenciaAClase } from "./clase-en-linea";
 import { redactarMinuta } from "./minuta-elly";
 import { reunionDeSala } from "./sala";
 
@@ -22,11 +26,55 @@ async function quienDirige(reunionId: string) {
   return reunion?.dirige ? { usuario, reunion } : null;
 }
 
+/**
+ * El docente da la clase en el portal: la abre, convoca a los inscritos y les avisa en la campana. Misma puerta que
+ * pasar lista (`academico.escribir` sobre cualquier clase, o `docencia.impartir` y solo las suyas) más `reuniones.clase_en_linea`.
+ */
+export async function iniciarClaseAction(origen: OrigenClase, claseId: string): Promise<{ reunionId?: string; error?: "sin_permiso" | "sin_periodo" | "error" }> {
+  const usuario = await requerirUsuario();
+  const administra = usuarioTienePermiso(usuario, "academico.escribir");
+
+  if (!usuarioTienePermiso(usuario, "reuniones.clase_en_linea") || (!administra && !usuarioTienePermiso(usuario, "docencia.impartir"))) return { error: "sin_permiso" };
+  if (origen !== "g360" && origen !== "universidad") return { error: "error" };
+  const clase = await claseDelDocente(administra ? null : usuario.id, origen, String(claseId));
+
+  if (!clase) return { error: "sin_permiso" };
+  if (!clase.periodo_id) return { error: "sin_periodo" };
+  const periodoId = clase.periodo_id;
+
+  try {
+    const abierta = await enTransaccion(async (cliente) => {
+      const r = await abrirClase(cliente, { origen, id: clase.id, periodoId, nombre: clase.nombre, docenteId: usuario.id });
+
+      // Solo la primera vez del día: reabrir tras un corte no vuelve a sonarles a todos.
+      if (r.nueva) {
+        await cliente.query(
+          `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo, enlace)
+           SELECT u.id, $2, $3, 'reunion', $4 FROM reunion_participante rp
+             JOIN estudiante e ON e.id = rp.estudiante_id JOIN usuario u ON u.id = e.usuario_id AND u.activo
+            WHERE rp.reunion_id = $1`,
+          [r.id, `Clase en vivo: ${clase.nombre}`, "Tu docente abrió la clase en línea. Entra desde el portal.", `/portal/estudiante/clases/${claveDeClase(origen, clase.id)}`],
+        );
+      }
+
+      return r;
+    });
+
+    await registrar({ usuarioId: usuario.id, accion: "clase.en_linea_iniciada", entidad: "reunion", entidadId: abierta.id, datos: { origen, clase: clase.id } });
+
+    return { reunionId: abierta.id };
+  } catch (error) {
+    console.error("[clase] no se pudo abrir en línea", error);
+
+    return { error: "error" };
+  }
+}
+
 /** Enciende o apaga las notas de Elly. Con ellas apagadas el servidor no acepta ninguna frase. */
 export async function alternarNotasAction(reunionId: string, activas: boolean): Promise<{ error?: ErrorSala }> {
   const d = await quienDirige(reunionId);
 
-  if (!d || !usuarioTienePermiso(d.usuario, "ia.usar")) return { error: "sin_permiso" };
+  if (!d?.reunion.notas) return { error: "sin_permiso" };
   await consultar("UPDATE reunion SET notas_desde = CASE WHEN $2::boolean THEN coalesce(notas_desde, now()) END WHERE id = $1", [d.reunion.id, activas === true]);
   await registrar({ usuarioId: d.usuario.id, accion: activas ? "reunion.notas_activadas" : "reunion.notas_apagadas", entidad: "reunion", entidadId: d.reunion.id });
 
@@ -36,7 +84,7 @@ export async function alternarNotasAction(reunionId: string, activas: boolean): 
 export async function redactarMinutaAction(reunionId: string): Promise<{ texto?: string; error?: ErrorSala }> {
   const d = await quienDirige(reunionId);
 
-  if (!d || !usuarioTienePermiso(d.usuario, "ia.usar")) return { error: "sin_permiso" };
+  if (!d?.reunion.notas) return { error: "sin_permiso" };
 
   return redactarMinuta(d.reunion, d.usuario, (await getLocale()) === "en" ? "en" : "es");
 }
@@ -53,6 +101,8 @@ export async function marcarAsistenciaAction(reunionId: string, participanteId: 
   );
 
   if (!fila) return { error: "error" };
+  // Corregir después de terminada la clase también corrige la asistencia de la clase.
+  if (d.reunion.tipo === "clase" && d.reunion.estado === "realizada") await enTransaccion((c) => asistenciaAClase(c, d.reunion.id));
   await registrar({ usuarioId: d.usuario.id, accion: "reunion.asistencia_corregida", entidad: "reunion", entidadId: d.reunion.id, datos: { participante: fila.id, asistencia } });
 
   return {};
@@ -61,7 +111,7 @@ export async function marcarAsistenciaAction(reunionId: string, participanteId: 
 export async function iniciarGrabacionAction(reunionId: string, tipo: TipoGrabacion, mime: string): Promise<{ id?: string; error?: ErrorSala }> {
   const d = await quienDirige(reunionId);
 
-  if (!d) return { error: "sin_permiso" };
+  if (!d?.reunion.graba) return { error: "sin_permiso" };
   const limpio = String(mime).split(";")[0];
 
   if (!TIPOS_GRABACION.includes(tipo) || ![`${tipo}/webm`, `${tipo}/mp4`].includes(limpio)) return { error: "error" };
@@ -92,7 +142,7 @@ export async function abrirGrabacionAction(reunionId: string, grabacionId: strin
   const reunion = await reunionDeSala(String(reunionId), usuario);
 
   if (!reunion) return { error: "sin_permiso" };
-  const g = await consultarUna<{ id: string; partes: number }>("SELECT id, partes FROM reunion_grabacion WHERE id::text = $1 AND reunion_id = $2 AND borrada_en IS NULL AND partes > 0", [String(grabacionId), reunion.id]);
+  const g = await consultarUna<{ id: string; partes: number }>("SELECT id, partes FROM reunion_grabacion WHERE id::text = $1 AND reunion_id = $2 AND borrada_en IS NULL AND partes > 0 AND iniciada_en > now() - make_interval(days => $3)", [String(grabacionId), reunion.id, DIAS_GRABACION]);
 
   if (!g) return { error: "error" };
   const urls = await firmarGrabacion(Array.from({ length: g.partes }, (_, n) => `${reunion.id}/${g.id}/${n}`));
@@ -106,7 +156,7 @@ export async function abrirGrabacionAction(reunionId: string, grabacionId: strin
 export async function borrarGrabacionAction(reunionId: string, grabacionId: string): Promise<{ error?: ErrorSala }> {
   const d = await quienDirige(reunionId);
 
-  if (!d) return { error: "sin_permiso" };
+  if (!d?.reunion.graba) return { error: "sin_permiso" };
   const g = await consultarUna<{ id: string; partes: number }>("SELECT id, partes FROM reunion_grabacion WHERE id::text = $1 AND reunion_id = $2 AND borrada_en IS NULL", [String(grabacionId), d.reunion.id]);
 
   // Primero los archivos: si fallan, la fila sigue y se puede reintentar; al revés quedarían voces guardadas sin dueño.

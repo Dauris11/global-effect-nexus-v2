@@ -5,6 +5,9 @@ import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { EnlaceClaseEnLinea } from "@/components/profesor/clase/enlace-clase-en-linea";
+import { DarClaseEnLinea } from "@/components/reuniones/clase-en-vivo";
+import { ClasesDadas } from "@/components/reuniones/clases-dadas";
+import { claseEnVivo } from "@/server/reuniones/clase-en-linea";
 import { PestanasClase } from "@/components/profesor/clase/pestanas-clase";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirDocencia } from "@/lib/auth";
@@ -47,11 +50,12 @@ export default async function PaginaClaseDocente({
   // Antes de leer: así «prematriculada» ya pasó a «cursando» si el período empezó.
   await iniciarInscripcionesVigentes();
 
-  const [t, mensajes, datos, plantillas] = await Promise.all([
+  const [t, mensajes, datos, plantillas, enVivo] = await Promise.all([
     getTranslations({ locale, namespace: "teacherClasses" }),
     mensajesCliente(["teacherClasses"]),
     datosDeClase(docenteId, leida.origen, leida.id),
     plantillasDeTarea(usuario.id),
+    claseEnVivo(leida.origen, leida.id),
   ]);
 
   if (!datos) notFound();
@@ -61,11 +65,13 @@ export default async function PaginaClaseDocente({
       <PageHeader
         breadcrumb={[{ etiqueta: t("title"), href: "/portal/profesor/clases" }, { etiqueta: datos.nombre }]}
         title={datos.nombre}
+        primaryAction={usuarioTienePermiso(usuario, "reuniones.clase_en_linea") ? <DarClaseEnLinea origen={datos.origen} claseId={datos.id} enVivo={enVivo} /> : undefined}
         secondaryActions={<EnlaceClaseEnLinea origen={datos.origen} claseId={datos.id} enlace={datos.enlaceVirtual} />}
       />
       <NextIntlClientProvider messages={mensajes}>
         <PestanasClase datos={datos} inicial={tab} plantillas={plantillas} />
       </NextIntlClientProvider>
+      <ClasesDadas origen={datos.origen} claseId={datos.id} usuarioId={usuarioTienePermiso(usuario, "reuniones.gestionar") ? null : usuario.id} />
     </div>
   );
 }

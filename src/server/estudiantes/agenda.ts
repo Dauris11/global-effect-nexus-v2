@@ -191,7 +191,7 @@ export async function agendaDelEstudiante(
             r.estado,
             r.lugar_o_enlace AS ubicacion
        FROM reunion r
-      WHERE r.estado <> 'cancelada'
+      WHERE r.estado <> 'cancelada' AND r.tipo <> 'clase'
         AND to_char(r.fecha, 'YYYY-MM') = $2
         AND (
           r.estudiante_id = $1
@@ -269,7 +269,7 @@ export async function mesesConAgenda(
 
        SELECT to_char(fecha, 'YYYY-MM') AS mes
          FROM reunion r
-        WHERE r.estado <> 'cancelada'
+        WHERE r.estado <> 'cancelada' AND r.tipo <> 'clase'
           AND (
             r.estudiante_id = $1
             OR r.organizador_usuario_id = $2

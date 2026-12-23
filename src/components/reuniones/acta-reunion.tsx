@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { AlertCircle, CheckCircle2, Download, Mic, Play, Save, Sparkles, Trash2, Video } from "@/components/ui/icon";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
+import { fechaCorta } from "@/lib/fechas";
 import { guardarMinutaReunionAction } from "@/server/reuniones/acciones";
 import type { FilaAsistencia, FraseReunion, GrabacionReunion } from "@/server/reuniones/sala";
 import { abrirGrabacionAction, borrarGrabacionAction, redactarMinutaAction, type ErrorSala } from "@/server/reuniones/sala-acciones";
@@ -33,11 +34,12 @@ const Aviso = ({ children }: { children: React.ReactNode }) => (
 );
 
 export function ActaReunion({
-  reunionId, dirige, puedeElly, agenda, minuta, borrador, filas, frases, grabaciones,
+  reunionId, dirige, puedeElly, puedeBorrar, agenda, minuta, borrador, filas, frases, grabaciones,
 }: {
   reunionId: string;
   dirige: boolean;
   puedeElly: boolean;
+  puedeBorrar: boolean;
   agenda: string | null;
   minuta: string | null;
   borrador: string | null;
@@ -57,7 +59,7 @@ export function ActaReunion({
           <Seccion titulo={t("grabaciones")}>
             <ul className="space-y-4">
               {grabaciones.map((g) => (
-                <Grabacion key={g.id} reunionId={reunionId} g={g} dirige={dirige} />
+                <Grabacion key={g.id} reunionId={reunionId} g={g} puedeBorrar={puedeBorrar} />
               ))}
             </ul>
           </Seccion>
@@ -185,9 +187,10 @@ function Minuta({ reunionId, dirige, puedeElly, minuta, borrador }: { reunionId:
  * Una grabación. Se baja por partes desde el almacén privado (enlaces de una hora) y se arma aquí: así se puede
  * adelantar y atrasar, y el video no pasa por el servidor del portal.
  */
-function Grabacion({ reunionId, g, dirige }: { reunionId: string; g: GrabacionReunion; dirige: boolean }) {
+function Grabacion({ reunionId, g, puedeBorrar }: { reunionId: string; g: GrabacionReunion; puedeBorrar: boolean }) {
   const t = useTranslations("actaReunion");
   const router = useRouter();
+  const idioma = useLocale() === "en" ? "en" : "es";
   const [avance, setAvance] = useState<number | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState(false);
@@ -228,7 +231,7 @@ function Grabacion({ reunionId, g, dirige }: { reunionId: string; g: GrabacionRe
         <Icono className="size-5 text-tinta-2" aria-hidden />
         <p className="text-body min-w-0 flex-1 text-tinta">
           <span className="font-medium">{t(`tipo.${g.tipo}`)} · {g.hora}</span>
-          <span className="text-meta block text-tinta-2">{t("detalleGrabacion", { minutos: g.minutos, mb: g.mb, nombre: g.grabo })}</span>
+          <span className="text-meta block text-tinta-2">{t("detalleGrabacion", { minutos: g.minutos, mb: g.mb, nombre: g.grabo })} · {t("caduca", { fecha: fechaCorta(g.caduca, idioma) })}</span>
         </p>
         {!url && (
           <Button variant="outline" size="sm" onClick={() => void abrir()} cargando={avance !== null}>
@@ -244,7 +247,7 @@ function Grabacion({ reunionId, g, dirige }: { reunionId: string; g: GrabacionRe
             </a>
           </Button>
         )}
-        {dirige && !confirmar && (
+        {puedeBorrar && !confirmar && (
           <Button variant="ghost" size="icon-lg" aria-label={t("borrarGrabacion")} onClick={() => setConfirmar(true)}>
             <Trash2 />
           </Button>

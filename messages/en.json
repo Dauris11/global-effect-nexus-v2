@@ -10389,7 +10389,8 @@
       "seguimiento_estudiante": "Student Follow-up",
       "departamental": "Departmental Meeting",
       "direccion": "Leadership Board",
-      "general": "General Meeting"
+      "general": "General Meeting",
+      "clase": "Live class"
     },
     "modality": {
       "presencial": "In-person",
@@ -11022,7 +11023,8 @@
       "habitudes": "Habitudes",
       "records": "Records and requests",
       "operations": "Operations",
-      "platform": "Platform"
+      "platform": "Platform",
+      "meetings": "Meetings and live classes"
     },
     "permission": {
       "academico_escribir": "Edit the academic catalog",
@@ -11074,16 +11076,23 @@
       "proyectos_asignar_rol": "Assign project roles",
       "rendicion_enviar": "Submit expense reports",
       "rendicion_revisar": "Review expense reports",
-      "reuniones_agendar": "Schedule meetings",
-      "reuniones_gestionar": "Manage meetings",
-      "reuniones_leer": "View meetings",
+      "reuniones_agendar": "Schedule and host meetings",
+      "reuniones_gestionar": "Host and edit other people's meetings",
+      "reuniones_leer": "View own meetings",
       "solicitudes_direccion": "Approve requests as management",
       "solicitudes_gestionar": "Manage requests",
       "transporte_gestionar": "Manage transport",
       "transporte_operar": "Operate transport routes",
       "usuarios_administrar": "Manage users",
       "beca_beneficios": "Scholar meals, transport and monthly service",
-      "servicios_leer": "View external services and their cost"
+      "servicios_leer": "View external services and their cost",
+      "reuniones_ver_todas": "View everyone's meetings",
+      "reuniones_grabar": "Record the meetings and classes they host",
+      "reuniones_notas": "Use Elly AI notes in what they host",
+      "reuniones_reportes": "View the meeting attendance report",
+      "reuniones_clase_en_linea": "Teach live classes in the portal",
+      "configuracion_editar": "Edit the institution's details and parameters",
+      "reportes_actividad": "View the team's activity log"
     },
     "unlocks": "Unlocks: {modules}",
     "preview": {
@@ -13126,6 +13135,18 @@
       "invalido": "The link must start with https://",
       "error": "The link could not be saved. Try again.",
       "guardado": "Link saved"
+    },
+    "claseEnVivo": {
+      "dar": "Teach live",
+      "entrar": "Join the live class",
+      "dadas": "Past live classes",
+      "acta": "View class",
+      "grabaciones": "{n, plural, =1 {1 recording} other {# recordings}}",
+      "errores": {
+        "sin_permiso": "You don't have permission to teach this class live.",
+        "sin_periodo": "This class has no students enrolled in a term yet.",
+        "error": "The class couldn't be opened. Try again."
+      }
     }
   },
   "entrevistaElly": {
@@ -13359,7 +13380,12 @@
       "estuvo": "From {entro} to {salio} · {minutos} min",
       "noEntro": "Has not joined the room",
       "error": "The attendance could not be saved. Try again."
-    }
+    },
+    "pagina": "{n} of {total}",
+    "paginaAnterior": "See previous people",
+    "paginaSiguiente": "See more people",
+    "habla": "{nombre} is speaking",
+    "volverClase": "Back to the class"
   },
   "servicios": {
     "title": "Services and payments",
@@ -13413,10 +13439,16 @@
         "cost": "Free up to 3,000 a month and 100 a day. Then US$20 a month",
         "missing": "Emails wait in the queue"
       },
+      "sfu": {
+        "name": "Video server (Cloudflare)",
+        "purpose": "Online classes and meetings with many people",
+        "cost": "Free up to 1,000 GB a month. Then US$0.05 per GB",
+        "missing": "The room only fits 6 people"
+      },
       "turn": {
         "name": "TURN server (Cloudflare)",
         "purpose": "Video calls over mobile data",
-        "cost": "Free up to 1,000 GB a month. Then US$0.05 per GB",
+        "cost": "Free: it shares the video server’s 1,000 GB",
         "missing": "Some video calls do not connect"
       },
       "tasareal": {
@@ -13497,6 +13529,7 @@
       "fallo_ia": "Elly could not draft the minutes. Try again.",
       "sin_espacio": "There is no space left.",
       "error": "It could not be saved. Try again."
-    }
+    },
+    "caduca": "Deleted on {fecha}"
   }
 }

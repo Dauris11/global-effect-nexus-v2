@@ -1,4 +1,3 @@
-import { esRolTotal } from "@/lib/rbac";
 import { consultar, consultarUna } from "@/lib/db";
 import type {
   CandidatoParticipante,
@@ -16,10 +15,11 @@ import type { Rol } from "@/lib/rbac";
  */
 export async function metricasReuniones(filtro?: {
   usuarioId?: string;
-  rol?: Rol;
+  /** `reuniones.ver_todas`. */
+  verTodas?: boolean;
   estudianteId?: string | null;
 }): Promise<MetricasReuniones> {
-  const esAdmin = esRolTotal(filtro?.rol) || filtro?.rol === "admin";
+  const esAdmin = !filtro || filtro.verTodas === true;
   const parametros: unknown[] = [];
   let whereCond = "";
 
@@ -71,16 +71,16 @@ export async function metricasReuniones(filtro?: {
     total_participantes: string;
   }>(
     `SELECT
-       count(*)::text AS total_reuniones,
-       count(*) FILTER (WHERE r.estado = 'programada')::text AS programadas,
+       count(*) FILTER (WHERE r.tipo <> 'clase')::text AS total_reuniones,
+       count(*) FILTER (WHERE r.estado = 'programada' AND r.tipo <> 'clase')::text AS programadas,
        count(*) FILTER (
-         WHERE r.estado = 'realizada'
+         WHERE r.estado = 'realizada' AND r.tipo <> 'clase'
            AND to_char(r.fecha, 'YYYY-MM') = to_char((now() AT TIME ZONE 'America/Santo_Domingo')::date, 'YYYY-MM')
        )::text AS realizadas_mes,
        (
          SELECT count(*)::text
          FROM reunion_participante rp
-         ${whereCond ? `JOIN reunion r ON r.id = rp.reunion_id ${whereCond}` : ""}
+         JOIN reunion r ON r.id = rp.reunion_id AND r.tipo <> 'clase' ${whereCond}
        ) AS total_participantes
      FROM reunion r
      ${whereCond}`,
@@ -104,16 +104,16 @@ export async function metricasReuniones(filtro?: {
  */
 export async function listarReuniones({
   usuarioId,
-  rol,
+  verTodas,
   estudianteId,
   mes,
 }: {
   usuarioId: string;
-  rol: Rol;
+  /** `reuniones.ver_todas`: las de toda la Fundación; si no, solo donde organiza o está convocado. */
+  verTodas: boolean;
   estudianteId?: string | null;
   mes?: string;
 }): Promise<Reunion[]> {
-  const esAdmin = esRolTotal(rol) || rol === "admin";
 
   let sql = `
     SELECT
@@ -140,7 +140,8 @@ export async function listarReuniones({
     FROM reunion r
     JOIN usuario uo ON uo.id = r.organizador_usuario_id
     LEFT JOIN estudiante e ON e.id = r.estudiante_id
-    WHERE 1=1
+    -- Las clases en línea viven en su clase, no en la agenda de reuniones.
+    WHERE r.tipo <> 'clase'
   `;
 
   const parametros: unknown[] = [];
@@ -150,7 +151,7 @@ export async function listarReuniones({
     sql += ` AND to_char(r.fecha, 'YYYY-MM') = $${parametros.length}`;
   }
 
-  if (!esAdmin) {
+  if (!verTodas) {
     parametros.push(usuarioId);
     const posUsuario = parametros.length;
 

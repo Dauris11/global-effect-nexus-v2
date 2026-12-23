@@ -20,6 +20,7 @@ export async function entradasDelCalendario(usuario: UsuarioSesion, mes: string)
     usuarioId: usuario.id,
     rol: usuario.rol,
     imparteDocencia: usuarioTienePermiso(usuario, "docencia.impartir"),
+    verReuniones: usuarioTienePermiso(usuario, "reuniones.ver_todas"),
     atiendeCitas: usuarioTienePermiso(usuario, "solicitudes.gestionar"),
     mes,
   });

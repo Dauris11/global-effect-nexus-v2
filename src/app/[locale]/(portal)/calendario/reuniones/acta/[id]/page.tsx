@@ -11,7 +11,6 @@ import { ActaReunion } from "@/components/reuniones/acta-reunion";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirUsuario } from "@/lib/auth";
 import { fechaLarga } from "@/lib/fechas";
-import { usuarioTienePermiso } from "@/lib/rbac";
 import { asistenciaDeReunion, grabacionesDeReunion, reunionDeSala, transcripcionDeReunion } from "@/server/reuniones/sala";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -55,7 +54,8 @@ export default async function PaginaActa({ params }: { params: Promise<{ locale:
         <ActaReunion
           reunionId={id}
           dirige={dirige}
-          puedeElly={usuarioTienePermiso(usuario, "ia.usar")}
+          puedeElly={reunion.notas}
+          puedeBorrar={reunion.graba}
           agenda={reunion.agenda}
           minuta={reunion.conclusiones_o_minuta}
           borrador={dirige ? reunion.minuta_borrador : null}

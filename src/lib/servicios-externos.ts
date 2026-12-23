@@ -27,6 +27,7 @@ export const SERVICIOS_EXTERNOS = [
   { clave: "ionos", grupo: "pago", logo: "ionos.svg", panel: "https://my.ionos.com" },
   { clave: "claude", grupo: "pago", logo: "claude.svg", panel: "https://platform.claude.com" },
   { clave: "resend", grupo: "limite", logo: "resend.svg", panel: "https://resend.com/domains" },
+  { clave: "sfu", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
   { clave: "turn", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
   { clave: "tasareal", grupo: "limite", logo: "tasareal.png", panel: "https://tasareal.com" },
   { clave: "google", grupo: "gratis", logo: "google.svg", panel: "https://console.cloud.google.com" },

@@ -70,6 +70,7 @@ export function HubReuniones({
   usuarioActualId,
   puedeGestionar,
   puedeAgendar,
+  maximoSala,
   abrirAgendarAlCargar = false,
 }: {
   reunionesIniciales: Reunion[];
@@ -78,6 +79,7 @@ export function HubReuniones({
   usuarioActualId: string;
   puedeGestionar: boolean;
   puedeAgendar: boolean;
+  maximoSala: number;
   abrirAgendarAlCargar?: boolean;
 }) {
   const t = useTranslations("reuniones");
@@ -637,6 +639,7 @@ export function HubReuniones({
           onOpenChange={setDialogoAgendarAbierto}
           candidatos={candidatos}
           usuarioActualId={usuarioActualId}
+          maximoSala={maximoSala}
           alAgendar={setMensajeExito}
         />
       )}

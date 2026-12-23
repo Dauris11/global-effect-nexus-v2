@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { MAXIMO_SALA_NATIVA, MAXIMO_SIN_SERVIDOR } from "@/lib/reuniones";
+import { sfuConfigurado } from "@/server/reuniones/sfu";
 import {
   listarCandidatosParticipantes,
   listarReuniones,
@@ -42,13 +44,14 @@ export default async function PaginaReuniones({
 
   const usuario = await requerirPermiso("reuniones.leer");
   const puedeGestionar = usuarioTienePermiso(usuario, "reuniones.gestionar");
+  const verTodas = usuarioTienePermiso(usuario, "reuniones.ver_todas");
   const puedeAgendar = usuarioTienePermiso(usuario, "reuniones.agendar");
 
   const [t, reuniones, candidatos, metricas, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "reuniones" }),
-    listarReuniones({ usuarioId: usuario.id, rol: usuario.rol }),
+    listarReuniones({ usuarioId: usuario.id, verTodas }),
     listarCandidatosParticipantes({ usuarioId: usuario.id, rol: usuario.rol }),
-    metricasReuniones({ usuarioId: usuario.id, rol: usuario.rol }),
+    metricasReuniones({ usuarioId: usuario.id, verTodas }),
     mensajesCliente(["reuniones"]),
   ]);
 
@@ -64,6 +67,7 @@ export default async function PaginaReuniones({
           usuarioActualId={usuario.id}
           puedeGestionar={puedeGestionar}
           puedeAgendar={puedeAgendar}
+          maximoSala={sfuConfigurado() ? MAXIMO_SALA_NATIVA : MAXIMO_SIN_SERVIDOR}
           abrirAgendarAlCargar={agendar === "true" || agendar === "1"}
         />
       </NextIntlClientProvider>

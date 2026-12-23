@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { usuarioVerificado } from "@/lib/auth";
 import { consultar } from "@/lib/db";
-import { asistenciaDeReunion, reunionDeSala, SQL_MARCAR_ASISTENCIA } from "@/server/reuniones/sala";
+import { asistenciaDeReunion, puedeEntrar, reunionDeSala, SQL_MARCAR_ASISTENCIA } from "@/server/reuniones/sala";
 
 /** La lista en vivo, para quien dirige la reunión. */
 export async function GET(_p: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -27,7 +27,7 @@ export async function POST(peticion: Request, { params }: { params: Promise<{ id
   if (!usuario) return NextResponse.json({ error: "noAutorizado" }, { status: 401 });
   const reunion = await reunionDeSala((await params).id, usuario);
 
-  if (!reunion || reunion.plataforma !== "nativa" || reunion.estado === "cancelada") return NextResponse.json({ error: "noEncontrado" }, { status: 404 });
+  if (!reunion || reunion.plataforma !== "nativa" || reunion.estado === "cancelada" || !(await puedeEntrar(reunion.id, usuario.id))) return NextResponse.json({ error: "noEncontrado" }, { status: 404 });
   if (usuario.suplantando) return NextResponse.json({ ok: true });
 
   const { evento, sesion } = (await peticion.json().catch(() => ({}))) as { evento?: string; sesion?: string };

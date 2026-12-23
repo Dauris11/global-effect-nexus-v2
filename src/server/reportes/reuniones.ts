@@ -1,7 +1,7 @@
 import { consultar } from "@/lib/db";
 
-/** Reportes › Reuniones: solo las que ya pasaron, para que una reunión de mañana no cuente como ausencia. */
-const YA_PASO = `r.estado <> 'cancelada' AND to_char(r.fecha, 'YYYY-MM') = $1
+/** Reportes › Reuniones: solo las que ya pasaron, para que una reunión de mañana no cuente como ausencia. Las clases van en su propio reporte. */
+const YA_PASO = `r.tipo <> 'clase' AND r.estado <> 'cancelada' AND to_char(r.fecha, 'YYYY-MM') = $1
   AND ((r.fecha + r.hora_fin) AT TIME ZONE 'America/Santo_Domingo') < now()`;
 
 export type FilaReunionReporte = { id: string; titulo: string; fecha: string; convocados: number; asistieron: number; ausentes: number; justificados: number; sin_marcar: number; minutos: number };

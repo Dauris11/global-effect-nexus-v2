@@ -358,7 +358,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             etiqueta: "activityLog",
             href: "/reportes/registro-de-actividad",
             icono: ScrollText,
-            permiso: "operaciones.leer",
+            permiso: "reportes.actividad",
           },
         ],
       },
@@ -490,10 +490,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
     secciones: [
       {
         items: [
-          // Universal: la entrada de Configuración es por ROL
-          // (`requerirRol(["admin", "owner"])`); cada tarjeta de dentro
-          // se filtra con su permiso.
-          { etiqueta: "settings", href: "/configuracion", icono: Settings, universal: true },
+          { etiqueta: "settings", href: "/configuracion", icono: Settings, permiso: "configuracion.editar" },
           {
             etiqueta: "permissions",
             href: "/configuracion/permisos",

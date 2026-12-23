@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { VisorRegistroActividad } from "@/components/actividad/visor-registro-actividad";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
-import { requerirPermiso, requerirRol } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
 import { parsearFiltrosActividad } from "@/lib/registro-actividad";
 import { consultarRegistroActividad } from "@/server/actividad/registro";
 
@@ -29,8 +29,7 @@ export default async function PaginaRegistroActividadGeneral({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  await requerirRol(["admin", "owner"]);
-  await requerirPermiso("operaciones.leer");
+  await requerirPermiso("reportes.actividad");
 
   const sp = await searchParams;
   const filtro = parsearFiltrosActividad(sp);

@@ -10389,7 +10389,8 @@
       "seguimiento_estudiante": "Seguimiento a Estudiante",
       "departamental": "Reunión Departamental",
       "direccion": "Consejo de Dirección",
-      "general": "Reunión General"
+      "general": "Reunión General",
+      "clase": "Clase en línea"
     },
     "modality": {
       "presencial": "Presencial",
@@ -11022,7 +11023,8 @@
       "habitudes": "Habitudes",
       "records": "Expedientes y solicitudes",
       "operations": "Operaciones",
-      "platform": "Plataforma"
+      "platform": "Plataforma",
+      "meetings": "Reuniones y clases en línea"
     },
     "permission": {
       "academico_escribir": "Editar el catálogo académico",
@@ -11074,16 +11076,23 @@
       "proyectos_asignar_rol": "Asignar roles en proyectos",
       "rendicion_enviar": "Rendir gastos",
       "rendicion_revisar": "Revisar rendiciones",
-      "reuniones_agendar": "Agendar reuniones",
-      "reuniones_gestionar": "Gestionar reuniones",
-      "reuniones_leer": "Ver reuniones",
+      "reuniones_agendar": "Agendar reuniones y dirigirlas",
+      "reuniones_gestionar": "Dirigir y editar las reuniones de otros",
+      "reuniones_leer": "Ver sus reuniones",
       "solicitudes_direccion": "Aprobar solicitudes como dirección",
       "solicitudes_gestionar": "Gestionar solicitudes",
       "transporte_gestionar": "Gestionar el transporte",
       "transporte_operar": "Operar rutas de transporte",
       "usuarios_administrar": "Administrar usuarios",
       "beca_beneficios": "Comida, transporte y servicio mensual del becado",
-      "servicios_leer": "Ver los servicios externos y lo que cuestan"
+      "servicios_leer": "Ver los servicios externos y lo que cuestan",
+      "reuniones_ver_todas": "Ver las reuniones de todos",
+      "reuniones_grabar": "Grabar las reuniones y clases que dirige",
+      "reuniones_notas": "Usar las notas de Elly AI en lo que dirige",
+      "reuniones_reportes": "Ver el reporte de asistencia a reuniones",
+      "reuniones_clase_en_linea": "Dar clases en línea en el portal",
+      "configuracion_editar": "Editar los datos y parámetros de la institución",
+      "reportes_actividad": "Ver el registro de actividad del equipo"
     },
     "unlocks": "Habilita: {modules}",
     "preview": {
@@ -13126,6 +13135,18 @@
       "invalido": "El enlace debe empezar por https://",
       "error": "No se pudo guardar el enlace. Inténtalo otra vez.",
       "guardado": "Enlace guardado"
+    },
+    "claseEnVivo": {
+      "dar": "Dar la clase en línea",
+      "entrar": "Entrar a la clase en vivo",
+      "dadas": "Clases en línea anteriores",
+      "acta": "Ver clase",
+      "grabaciones": "{n, plural, =1 {1 grabación} other {# grabaciones}}",
+      "errores": {
+        "sin_permiso": "No tienes permiso para dar esta clase en línea.",
+        "sin_periodo": "La clase todavía no tiene estudiantes inscritos en un período.",
+        "error": "No se pudo abrir la clase. Inténtalo otra vez."
+      }
     }
   },
   "entrevistaElly": {
@@ -13359,7 +13380,12 @@
       "estuvo": "De {entro} a {salio} · {minutos} min",
       "noEntro": "No ha entrado a la sala",
       "error": "No se pudo guardar la asistencia. Inténtalo de nuevo."
-    }
+    },
+    "pagina": "{n} de {total}",
+    "paginaAnterior": "Ver a los anteriores",
+    "paginaSiguiente": "Ver a los siguientes",
+    "habla": "Habla {nombre}",
+    "volverClase": "Volver a la clase"
   },
   "servicios": {
     "title": "Servicios y pagos",
@@ -13413,10 +13439,16 @@
         "cost": "Gratis hasta 3,000 al mes y 100 al día. Después, US$20 al mes",
         "missing": "Los correos esperan en cola"
       },
+      "sfu": {
+        "name": "Servidor de video (Cloudflare)",
+        "purpose": "Clases y reuniones en línea con muchas personas",
+        "cost": "Gratis hasta 1,000 GB al mes. Después, US$0.05 por GB",
+        "missing": "La sala admite solo 6 personas"
+      },
       "turn": {
         "name": "Servidor TURN (Cloudflare)",
         "purpose": "Videollamadas con datos móviles",
-        "cost": "Gratis hasta 1,000 GB al mes. Después, US$0.05 por GB",
+        "cost": "Gratis: comparte los 1,000 GB del servidor de video",
         "missing": "Algunas videollamadas no conectan"
       },
       "tasareal": {
@@ -13497,6 +13529,7 @@
       "fallo_ia": "Elly no pudo redactar la minuta. Inténtalo de nuevo.",
       "sin_espacio": "No queda espacio.",
       "error": "No se pudo guardar. Inténtalo de nuevo."
-    }
+    },
+    "caduca": "Se borra el {fecha}"
   }
 }

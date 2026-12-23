@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 import { vaciarColaCorreo } from "@/server/correos/cola";
 import { despacharPush } from "@/server/push/despacho";
+import { cerrarClasesOlvidadas, purgarGrabacionesViejas } from "@/server/reuniones/caducidad";
 import { purgarSubidasViejas } from "@/server/subidas/leer";
 
 /**
@@ -34,6 +35,10 @@ export async function GET(peticion: Request) {
   // Lo que quedó en el bucket temporal de la subida directa (formularios abandonados). Va en este cron y no en
   // uno propio para no sumar otro trabajo programado al plan del hosting.
   await purgarSubidasViejas().catch((error) => console.error("[cron] subidas", error));
+
+  // Clases en línea que quedaron abiertas, y grabaciones con más de un mes.
+  await cerrarClasesOlvidadas().catch((error) => console.error("[cron] clases", error));
+  await purgarGrabacionesViejas().catch((error) => console.error("[cron] grabaciones", error));
 
   return NextResponse.json(correos);
 }

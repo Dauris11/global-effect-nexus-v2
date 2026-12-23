@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
-import { requerirRol } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
 import { enTransaccion } from "@/lib/db";
 import { aMinutos, DEFINICIONES, validarParametro } from "@/lib/parametros";
 import { parametros } from "@/server/parametros/consultas";
@@ -31,7 +31,7 @@ export async function guardarParametros(
   _previo: EstadoParametros,
   datos: FormData,
 ): Promise<EstadoParametros> {
-  const usuario = await requerirRol(["admin", "owner"]);
+  const usuario = await requerirPermiso("configuracion.editar");
 
   const vigentes = await parametros();
   const errores: NonNullable<EstadoParametros["errores"]> = {};

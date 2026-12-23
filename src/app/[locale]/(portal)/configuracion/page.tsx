@@ -11,7 +11,7 @@ import {
 } from "@/components/parametros/formulario-parametros";
 import { Card, CardContent } from "@/components/ui/card";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
-import { requerirRol } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
 import { fechaConHora, diaEnRD } from "@/lib/fechas";
 import { TARJETA } from "@/lib/paleta";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -46,7 +46,7 @@ export default async function PaginaConfiguracion({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const usuario = await requerirRol(["admin", "owner"]);
+  const usuario = await requerirPermiso("configuracion.editar");
 
   const puedeRecuperar = usuarioTienePermiso(usuario, "usuarios.administrar");
 

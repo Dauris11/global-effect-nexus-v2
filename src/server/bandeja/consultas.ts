@@ -83,7 +83,7 @@ export async function cargarBandeja(
       ? tareasDelTablero({ usuarioId: usuario.id, puedeTodo: escribirOperaciones })
       : null,
     verOperaciones ? proyectosConAvance() : null,
-    verReuniones ? listarReuniones({ usuarioId: usuario.id, rol: usuario.rol }) : null,
+    verReuniones ? listarReuniones({ usuarioId: usuario.id, verTodas: usuarioTienePermiso(usuario, "reuniones.ver_todas") }) : null,
     misNotificaciones(usuario.id, 8),
     verFinanzas ? flujoFinanciero(6) : null,
   ]);
