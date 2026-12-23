@@ -1,5 +1,7 @@
 import { FORMATOS_DE } from "@/lib/exportar";
+import type { UsuarioSesion } from "@/lib/auth";
 import type { Permiso } from "@/lib/rbac";
+import { reunionDeSala } from "@/server/reuniones/sala";
 
 import type { Documento, Formato } from "./documento";
 import { documentoAvance, documentoExpedienteCompleto, documentoFicha, documentoRecord } from "./documentos/expediente";
@@ -12,6 +14,7 @@ import {
   documentoPlanDeEstudios,
   documentoRiesgo,
 } from "./documentos/listas";
+import { documentoActaReunion } from "./documentos/reuniones";
 import {
   documentoAsistenciaMateria,
   documentoReporteEstudiantes,
@@ -29,6 +32,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  */
 export type DefinicionExportacion = {
   permisos: readonly Permiso[];
+  /** Regla propia del documento, además de los permisos: por ejemplo, ser quien organiza esa reunión. */
+  puede?: (usuario: UsuarioSesion, p: URLSearchParams) => Promise<boolean>;
   formatos: readonly Formato[];
   /** Entidad y parámetro que identifican lo exportado, para la bitácora. */
   entidad: string;
@@ -42,6 +47,8 @@ const id = (p: URLSearchParams, clave = "id") => {
 };
 
 export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
+  // Sin permiso general: la baja quien dirige ESA reunión (organizador o `reuniones.gestionar`), también un estudiante.
+  "acta-reunion": { permisos: [], puede: async (usuario, p) => Boolean((await reunionDeSala(p.get("id") ?? "", usuario))?.dirige), formatos: FORMATOS_DE["acta-reunion"], entidad: "reunion", construir: async (p) => (id(p) ? documentoActaReunion(id(p)!) : null) },
   ficha: { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["ficha"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoFicha(id(p)!) : null) },
   "expediente-completo": { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["expediente-completo"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoExpedienteCompleto(id(p)!) : null) },
   record: { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["record"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoRecord(id(p)!) : null) },

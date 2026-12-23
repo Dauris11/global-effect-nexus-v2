@@ -38,7 +38,9 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ tip
   const url = new URL(peticion.url);
   const esSuyo = (tipo === "record" || tipo === "avance") && usuario.rol === "estudiante" && (await estudianteDeUsuario(usuario.id)).id === url.searchParams.get("id");
 
-  if (!esSuyo && !usuarioTieneAlgunPermiso(usuario, [...definicion.permisos])) return new NextResponse("No encontrado", { status: 404 });
+  const puede = esSuyo || usuarioTieneAlgunPermiso(usuario, [...definicion.permisos]) || (await definicion.puede?.(usuario, url.searchParams));
+
+  if (!puede) return new NextResponse("No encontrado", { status: 404 });
   const pedido = url.searchParams.get("formato") ?? "pdf";
   const formato = (FORMATOS as readonly string[]).includes(pedido) ? (pedido as Formato) : null;
 

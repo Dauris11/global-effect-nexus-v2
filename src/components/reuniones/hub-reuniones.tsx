@@ -14,6 +14,7 @@ import {
   Video,
   X,
   CheckCircle2,
+  ClipboardCheck,
   AlertCircle,
   Ban,
   ListChecks,
@@ -577,7 +578,16 @@ export function HubReuniones({
                         </>
                       )}
 
-                    {esAnfitrionOAdmin && r.estado !== "cancelada" && (
+                    {r.estado !== "cancelada" && (r.estado === "realizada" || r.plataforma === "nativa") && (
+                      <Button asChild variant="outline">
+                        <Link href={`/calendario/reuniones/acta/${r.id}`}>
+                          <ClipboardCheck className="size-4" />
+                          {t("actions.openActa")}
+                        </Link>
+                      </Button>
+                    )}
+
+                    {esAnfitrionOAdmin && r.estado !== "cancelada" && r.plataforma !== "nativa" && (
                       <Button
                         type="button"
                         

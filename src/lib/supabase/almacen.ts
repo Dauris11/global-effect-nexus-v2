@@ -371,3 +371,45 @@ export async function borrarSubidas(rutas: readonly string[]): Promise<void> {
     console.error("[almacen] no se pudieron borrar subidas", error);
   }
 }
+
+/** Grabaciones de reuniones (0219). PRIVADO: salen voces e imágenes de estudiantes, algunos menores. */
+const GRABACIONES = "grabaciones";
+
+export async function subirParteGrabacion(ruta: string, parte: Blob, mime: string): Promise<boolean> {
+  return (await subir(GRABACIONES, ruta, new File([parte], "parte", { type: mime }), true, mime)).ok;
+}
+
+/** Enlaces firmados de las partes, en el mismo orden. Una hora: lo que tarda en bajar una grabación larga. */
+export async function firmarGrabacion(rutas: readonly string[]): Promise<string[] | null> {
+  const { url, secreto } = credenciales();
+  const res = await fetch(`${url}/storage/v1/object/sign/${GRABACIONES}`, {
+    method: "POST",
+    headers: { apikey: secreto, Authorization: `Bearer ${secreto}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ expiresIn: 3600, paths: rutas }),
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    console.error("[almacen] no se pudo firmar la grabación:", res.status, await res.text());
+    return null;
+  }
+  const firmadas = (await res.json()) as { signedURL: string | null }[];
+
+  if (firmadas.length !== rutas.length || firmadas.some((f) => !f.signedURL)) return null;
+
+  return firmadas.map((f) => `${url}/storage/v1${f.signedURL}`);
+}
+
+export async function borrarGrabacion(rutas: readonly string[]): Promise<boolean> {
+  if (rutas.length === 0) return true;
+  const { url, secreto } = credenciales();
+  const res = await fetch(`${url}/storage/v1/object/${GRABACIONES}`, {
+    method: "DELETE",
+    headers: { apikey: secreto, Authorization: `Bearer ${secreto}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ prefixes: rutas }),
+  });
+
+  if (!res.ok) console.error("[almacen] no se pudo borrar la grabación:", res.status);
+
+  return res.ok;
+}

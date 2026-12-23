@@ -145,3 +145,26 @@ export type CandidatoParticipante = {
   tipo: "personal" | "estudiante";
   detalle_rol?: string;
 };
+
+// ── Sala nativa: asistencia, notas y grabación (0219) ─────────────────────────
+
+/** Cada cuánto dice el navegador «sigo aquí». Si se cierra de golpe, la salida es el último latido. */
+export const LATIDO_SALA_MS = 30_000;
+
+/** Lo que se marca a mano al pasar lista. */
+export const ASISTENCIAS_LISTA = ["asistio", "ausente", "justificada"] as const;
+export type AsistenciaLista = (typeof ASISTENCIAS_LISTA)[number];
+
+export const REACCIONES_SALA = ["me_gusta", "corazon", "celebrar", "risa"] as const;
+export type ReaccionSala = (typeof REACCIONES_SALA)[number];
+
+export const TIPOS_GRABACION = ["video", "audio"] as const;
+export type TipoGrabacion = (typeof TIPOS_GRABACION)[number];
+
+/** Duración de cada parte que se sube y tope por parte (Vercel corta el cuerpo de una petición en 4.5 MB). */
+export const PARTE_GRABACION_MS = 20_000;
+export const MAXIMO_PARTE_BYTES = 4_000_000;
+
+/** Tope de una grabación (2 h) y del conjunto: el plan gratis de Supabase trae 1 GB para TODO el portal. */
+export const MAXIMO_PARTES = 360;
+export const MAXIMO_GRABACIONES_BYTES = 600_000_000;

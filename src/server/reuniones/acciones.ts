@@ -20,6 +20,7 @@ import {
   type TipoReunion,
 } from "@/lib/reuniones";
 import { enlaceSeguro, proveedorDeEnlace } from "@/lib/enlaces-llamada";
+import { cerrarAsistencia } from "@/server/reuniones/sala";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 
 export type CodigoErrorReunion =
@@ -355,7 +356,8 @@ export async function guardarMinutaReunionAction(
         if (["asistio", "ausente", "justificada", "confirmada"].includes(estadoAsistencia)) {
           await cliente.query(
             `UPDATE reunion_participante
-                SET asistencia = $2
+                SET asistencia_manual = asistencia_manual OR asistencia IS DISTINCT FROM $2,
+                    asistencia = $2
               WHERE id = $1 AND reunion_id = $3`,
             [partId, estadoAsistencia, reunionId]
           );
@@ -596,6 +598,12 @@ export async function cambiarEstadoLlamadaAction(
 
       const fila = rows[0];
       if (!fila) return null;
+
+      // Al terminar se cierra la lista de la sala nativa y se apagan las notas (0219).
+      if (nuevoEstado === "realizada") {
+        await cliente.query("UPDATE reunion SET notas_desde = NULL WHERE id = $1", [reunionId]);
+        await cerrarAsistencia(cliente, reunionId);
+      }
 
       if (nuevoEstado === "en_curso") {
         await avisarConvocados(

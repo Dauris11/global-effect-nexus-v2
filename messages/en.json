@@ -4467,7 +4467,8 @@
       "transporte": "Transport",
       "becas": "Intake and exits",
       "clasesServicios": "Classes and service",
-      "materias": "Subjects"
+      "materias": "Subjects",
+      "reuniones": "Meetings"
     },
     "intro": {
       "estudiantes": "How many scholars there are, where they study and how they are doing with the monthly service.",
@@ -4479,7 +4480,8 @@
       "ia": "How much Elly AI is used this month, by whom and for what.",
       "transporte": "How many use the bus and fare money, which trips are fullest and on which days, to decide schedules, routes and budget.",
       "becas": "Who joined the scholarship, who was suspended, who graduated and who left in the period.",
-      "clasesServicios": "Per student: university courses, Global Effect 360 classes with attendance, and monthly service."
+      "clasesServicios": "Per student: university courses, Global Effect 360 classes with attendance, and monthly service.",
+      "reuniones": "Who attended this month's meetings, by meeting and by person."
     },
     "students": {
       "onProbation": "On academic probation",
@@ -4676,6 +4678,29 @@
       "clase": "Class",
       "inscritos": "Enrolled",
       "entregas": "Submissions"
+    },
+    "reuniones": {
+      "mes": "Month",
+      "reuniones": "Meetings",
+      "asistencia": "Attendance %",
+      "ausencias": "Absences",
+      "justificadas": "Excused",
+      "sinMarcar": "Not marked",
+      "porReunion": "Attendance by meeting",
+      "porPersona": "Attendance by person",
+      "vacio": "There were no meetings this month.",
+      "fecha": "Date",
+      "reunion": "Meeting",
+      "convocados": "Invited",
+      "asistieron": "Attended",
+      "ausentes": "Absent",
+      "minutosPromedio": "Minutes in room (average)",
+      "persona": "Person",
+      "convocada": "Invitations",
+      "asistio": "Attended",
+      "ausente": "Absent",
+      "justificada": "Excused",
+      "minutosEnSala": "Minutes in room"
     }
   },
   "aiChat": {
@@ -8552,7 +8577,8 @@
       "agente_habitudes": "Habitudes",
       "agente_direccion": "Leadership",
       "agente_colaborador": "Transport / Driver",
-      "agente_correos": "Sponsor mail"
+      "agente_correos": "Sponsor mail",
+      "agente_minutas": "Meeting minutes"
     },
     "quotas": {
       "title": "Monthly token quotas",
@@ -10396,7 +10422,8 @@
       "confirmSchedule": "Schedule Meeting",
       "saving": "Saving...",
       "cancelling": "Cancelling...",
-      "back": "Back"
+      "back": "Back",
+      "openActa": "Record and attendance"
     },
     "dialogSchedule": {
       "title": "Schedule New Meeting",
@@ -13227,24 +13254,112 @@
   },
   "salaNativa": {
     "titulo": "Meeting room",
-    "previa": "The call happens inside the portal: you'll be asked for camera and microphone access. Up to {n} people.",
+    "previa": "The call happens inside the portal. Up to {n} people at a time. Check your camera and microphone before joining.",
     "entrar": "Join the room",
+    "entrarAOir": "Join to listen only",
+    "reintentarPermiso": "Try again",
     "volver": "Back to meetings",
-    "llena": "The room is full: {n} people are already inside.",
-    "sinAcceso": "You don't have access to this room. Only the organizer and attendees can join.",
-    "sinCamara": "The microphone couldn't be used. Check the browser permission and try again.",
-    "error": "The room couldn't be reached. Check your connection and try again.",
+    "llena": "The room is full: {n} people are already in.",
+    "sinAcceso": "You do not have access to this room. Only the organizer and invited people can join.",
+    "sinMicro": "The microphone could not be used. Check the browser permission, or join to listen only.",
+    "sinCamara": "No available camera was found. You can join with voice.",
+    "error": "Could not connect to the room. Check your connection and try again.",
     "personas": "{n} of {maximo} people",
     "tu": "You",
-    "solo": "Nobody else has joined yet. The room stays open while you're here.",
+    "solo": "Nobody else has joined yet. The room stays open while you are here.",
     "conectando": "Connecting…",
+    "reconectando": "Lost connection to the portal. Reconnecting…",
+    "reconectandoPersona": "Reconnecting…",
     "sinConexion": "No connection with this person",
+    "conexionDebil": "Weak connection",
     "silenciar": "Mute microphone",
     "activarMicro": "Unmute microphone",
     "apagarCamara": "Turn camera off",
     "encenderCamara": "Turn camera on",
     "compartir": "Share screen",
-    "salir": "Leave"
+    "salir": "Leave",
+    "salirSolo": "Leave the room",
+    "terminarParaTodos": "End the meeting for everyone",
+    "microEncendido": "Microphone on",
+    "microApagado": "Microphone off",
+    "camaraEncendida": "Camera on",
+    "camaraApagada": "Camera off",
+    "microfono": "Microphone",
+    "camara": "Camera",
+    "elegirDispositivo": "Choose…",
+    "nivelMicro": "Microphone level",
+    "levantarMano": "Raise hand",
+    "bajarMano": "Lower hand",
+    "manoArriba": "Hand raised",
+    "reaccionar": "React",
+    "reacciones": {
+      "me_gusta": "Like",
+      "corazon": "Heart",
+      "celebrar": "Celebrate",
+      "risa": "Laugh"
+    },
+    "fijarPersona": "Enlarge {nombre}",
+    "soltarPersona": "Stop enlarging {nombre}",
+    "pantallaDe": "Screen: {nombre}",
+    "pantallaCompleta": "Full screen",
+    "controles": "Call controls",
+    "silenciarATodos": "Mute everyone else",
+    "teSilenciaron": "The person running the meeting muted the microphones. You can unmute yours.",
+    "panel": {
+      "chat": "Chat",
+      "personas": "People",
+      "notas": "Elly's notes",
+      "ajustes": "Camera and microphone"
+    },
+    "personasYLista": "People and attendance",
+    "cerrarPanel": "Close panel",
+    "chatSinLeer": "Chat, {n} unread",
+    "chatVacio": "Messages here are seen by the people in the room now. They are not saved when it ends.",
+    "escribeMensaje": "Write a message",
+    "enviarMensaje": "Send message",
+    "notas": {
+      "empezar": "Take notes",
+      "parar": "Stop notes",
+      "aviso": "Elly is taking notes",
+      "error": "The notes could not be changed. Try again.",
+      "esperando": "Elly is listening. What is said will appear here.",
+      "apagadas": "Notes are off.",
+      "comoFunciona": "Your microphone is transcribed for the minutes.",
+      "enSilencio": "Your microphone is off: nothing you say is transcribed.",
+      "noOye": "This browser cannot transcribe your voice. Chrome or Edge can.",
+      "sinMiVoz": "What you say is not transcribed.",
+      "excluirme": "Do not transcribe my voice",
+      "incluirme": "Transcribe my voice"
+    },
+    "grabar": {
+      "empezar": "Record",
+      "parar": "Stop recording",
+      "video": "Video and audio",
+      "audio": "Audio only",
+      "aviso": "Recording",
+      "bajarCopia": "Download the recording to this computer",
+      "errores": {
+        "sin_permiso": "Only the person running the meeting can record.",
+        "sin_espacio": "There is no space for more recordings. Delete one from its meeting record.",
+        "no_soportada": "This browser cannot record. Use an up-to-date Chrome, Edge or Safari.",
+        "subida": "The recording stopped because it could not be saved to the portal.",
+        "error": "The recording could not start. Try again.",
+        "sin_ia": "Elly is not available.",
+        "sin_notas": "There are no notes.",
+        "fallo_ia": "Elly could not answer."
+      }
+    },
+    "lista": {
+      "titulo": "Attendance",
+      "asistio": "Attended",
+      "ausente": "Absent",
+      "justificada": "Excused",
+      "de": "Attendance of {nombre}",
+      "dentro": "In the room since {entro} · {minutos} min",
+      "estuvo": "From {entro} to {salio} · {minutos} min",
+      "noEntro": "Has not joined the room",
+      "error": "The attendance could not be saved. Try again."
+    }
   },
   "servicios": {
     "title": "Services and payments",
@@ -13346,6 +13461,42 @@
         "cost": "Free. Not an official service",
         "missing": "The supplier is filled in by hand"
       }
+    }
+  },
+  "actaReunion": {
+    "titulo": "Meeting record",
+    "documento": "Record with attendance and minutes",
+    "minuta": "Minutes and agreements",
+    "sinMinuta": "The minutes have not been published yet.",
+    "escribeMinuta": "Write the agreements, or ask Elly for a draft if it took notes.",
+    "redactarConElly": "Draft with Elly",
+    "borradorDeElly": "Elly's draft. Review and correct it: it is not saved or published until you press “Save minutes”.",
+    "guardarMinuta": "Save minutes",
+    "guardada": "Minutes saved",
+    "grabaciones": "Recordings",
+    "tipo": {
+      "video": "Video",
+      "audio": "Audio"
+    },
+    "detalleGrabacion": "{minutos} min · {mb} MB · recorded by {nombre}",
+    "reproducir": "Play",
+    "bajando": "Loading {n}%",
+    "descargar": "Download",
+    "borrarGrabacion": "Delete recording",
+    "confirmarBorrar": "The recording is deleted for everyone and cannot be recovered.",
+    "conservar": "Keep",
+    "errorGrabacion": "It could not be completed. Try again.",
+    "loQueSeDijo": "What was said",
+    "agenda": "Agenda",
+    "asistencia": "Attendance",
+    "asistieron": "{n} of {total} attended",
+    "errores": {
+      "sin_permiso": "You do not have permission to do this.",
+      "sin_ia": "Elly is not available: its service is not set up yet.",
+      "sin_notas": "Elly did not take notes in this meeting.",
+      "fallo_ia": "Elly could not draft the minutes. Try again.",
+      "sin_espacio": "There is no space left.",
+      "error": "It could not be saved. Try again."
     }
   }
 }

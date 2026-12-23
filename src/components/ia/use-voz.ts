@@ -32,7 +32,8 @@ interface Reconocimiento extends EventTarget {
   continuous: boolean;
   interimResults: boolean;
   lang: string;
-  start: () => void;
+  /** Chrome 135+ acepta la pista que tiene que oír; los demás ignoran el argumento y abren el micrófono. */
+  start: (pista?: MediaStreamTrack) => void;
   stop: () => void;
   abort: () => void;
   onresult: ((e: EventoReconocimiento) => void) | null;
@@ -55,6 +56,13 @@ function constructor(): ConstructorReconocimiento | null {
 
 // ── Transcripción continua (entrevista) ─────────────────────────────────────────
 
+function empezar(r: Reconocimiento, pista?: () => MediaStreamTrack | null) {
+  const oir = pista?.();
+
+  if (oir?.readyState === "live") r.start(oir);
+  else r.start();
+}
+
 /** Errores tras los que volver a encender el reconocimiento solo repite el fallo (y hace parpadear el micrófono). */
 const ERRORES_FATALES = new Set(["not-allowed", "service-not-allowed", "network", "audio-capture", "language-not-supported"]);
 
@@ -74,8 +82,11 @@ const TRAMO_MS = 20_000;
  * Sin el servicio del navegador («network»), la entrevista se transcribe EN VIVO con ElevenLabs Scribe v2 Realtime
  * (21 dic 2026): el texto llega mientras se habla, no cada 20 s. Solo si eso no está disponible (sin clave, sin cupo)
  * se graba en tramos de 20 s que transcribe `/api/ia/transcribir`.
+ *
+ * `pista` (sala nativa): oye el micrófono de la LLAMADA, que ya viene sin eco. Con el micrófono abierto aparte, lo que
+ * dicen los demás por el altavoz se transcribiría como dicho por esta persona.
  */
-export function useTranscripcion(idioma: "es" | "en") {
+export function useTranscripcion(idioma: "es" | "en", pista?: () => MediaStreamTrack | null) {
   const [soporta, setSoporta] = useState(false);
   const [escuchando, setEscuchando] = useState(false);
   const [texto, setTexto] = useState("");
@@ -309,7 +320,7 @@ export function useTranscripcion(idioma: "es" | "en") {
       c.desde = ahora;
       if (quiere.current && c.n < 3) {
         try {
-          r.start();
+          empezar(r, pista);
 
           return;
         } catch {
@@ -323,12 +334,12 @@ export function useTranscripcion(idioma: "es" | "en") {
     motor.current = r;
     cortesRapidos.current = { n: 0, desde: Date.now() };
     try {
-      r.start();
+      empezar(r, pista);
       setEscuchando(true);
     } catch {
       setEscuchando(false);
     }
-  }, [idioma, sinServicioDelNavegador]);
+  }, [idioma, pista, sinServicioDelNavegador]);
 
   const iniciar = useCallback(() => {
     setError(null);

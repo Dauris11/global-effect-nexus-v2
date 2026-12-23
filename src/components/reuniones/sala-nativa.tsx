@@ -1,60 +1,35 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import type { RealtimeChannel } from "@supabase/supabase-js";
+import { useLocale, useTranslations } from "next-intl";
 
-import { AvatarPersona } from "@/components/app/avatar-persona";
 import { Button } from "@/components/ui/button";
 import {
-  AlertCircle,
-  ArrowLeft,
-  Mic,
-  MicOff,
-  MonitorUp,
-  PhoneOff,
-  Video,
-  VideoOff,
+  AlertCircle, Circle, CircleStop, Hand, Info, Maximize, MessageSquare, Mic, MicOff, MonitorUp, NotebookPen, PhoneOff, Settings2, SmilePlus, Sparkles, Users, Video, VideoOff, WifiOff,
 } from "@/components/ui/icon";
-import { Link } from "@/i18n/navigation";
-import { crearClienteNavegador } from "@/lib/supabase/client";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useRouter } from "@/i18n/navigation";
+import { REACCIONES_SALA } from "@/lib/reuniones";
 import { cn } from "@/lib/utils";
+import { cambiarEstadoLlamadaAction } from "@/server/reuniones/acciones";
+import { alternarNotasAction } from "@/server/reuniones/sala-acciones";
+
+import { ICONO_REACCION, Mosaico } from "./sala/mosaico";
+import { Ajustes, Chat, NotasVivas, PanelSala, Personas, type PestanaPanel } from "./sala/panel";
+import { Previa } from "./sala/previa";
+import { useGrabacion } from "./sala/use-grabacion";
+import { useNotas } from "./sala/use-notas";
+import { useSala } from "./sala/use-sala";
 
 /**
- * Sala nativa (21 dic 2026): videollamada de navegador a navegador, sin Meet ni Zoom.
+ * Sala nativa (rehecha el 22 dic 2026): la videollamada del portal. La conexión vive en `sala/use-sala.ts`, las notas
+ * de Elly en `sala/use-notas.ts` y la grabación en `sala/use-grabacion.ts`; aquí solo se arma la pantalla.
  *
- * - Cada par de personas tiene su `RTCPeerConnection` (malla): por eso el tope de `maximo`, cada uno sube su video a
- *   todos los demás.
- * - La señal (ofertas, respuestas, candidatos) viaja por el canal PRIVADO `sala:<reunión>` de Supabase Realtime, que
- *   la base solo abre a los convocados (0213). Quién está dentro lo dice Presence.
- * - Negociación «educada» (patrón perfect negotiation): los dos lados pueden ofrecer; si chocan, cede el educado (el
- *   de clave mayor). Así no hay que decidir quién llama primero.
- * - Al salir o cerrar la página se paran cámara y micrófono y se cierran las conexiones.
+ * Grabar y tomar notas lo decide quien dirige la reunión, y TODOS lo ven mientras dura, también quien entra después:
+ * el aviso sale de Presence, no de un mensaje suelto.
  */
-
-type Par = {
-  pc: RTCPeerConnection;
-  nombre: string;
-  educado: boolean;
-  ofreciendo: boolean;
-  ignorarOferta: boolean;
-  stream: MediaStream | null;
-  estado: RTCPeerConnectionState;
-};
-
-type VistaPar = { clave: string; nombre: string; stream: MediaStream | null; estado: RTCPeerConnectionState };
-
-type Senal = { de: string; para: string; descripcion?: RTCSessionDescriptionInit; candidato?: RTCIceCandidateInit };
-
-type Fase = "previa" | "entrando" | "dentro" | "llena" | "sin_acceso" | "sin_camara" | "error";
-
 export function SalaNativa({
-  reunionId,
-  titulo,
-  horario,
-  yo,
-  servidoresIce,
-  maximo,
+  reunionId, titulo, horario, yo, servidoresIce, maximo, dirige, puedeNotas,
 }: {
   reunionId: string;
   titulo: string;
@@ -62,393 +37,283 @@ export function SalaNativa({
   yo: { id: string; nombre: string };
   servidoresIce: RTCIceServer[];
   maximo: number;
+  dirige: boolean;
+  puedeNotas: boolean;
 }) {
   const t = useTranslations("salaNativa");
-  const [fase, setFase] = useState<Fase>("previa");
-  const [vista, setVista] = useState<VistaPar[]>([]);
-  const [microfono, setMicrofono] = useState(true);
-  const [camara, setCamara] = useState(true);
-  const [compartiendo, setCompartiendo] = useState(false);
-  const [local, setLocal] = useState<MediaStream | null>(null);
-  const [tieneCamara, setTieneCamara] = useState(true);
+  const idioma = useLocale() === "en" ? "en" : "es";
+  const router = useRouter();
+  const sala = useSala({ reunionId, yo, servidoresIce, maximo });
+  const { fase, personas, mio } = sala;
+  const dentro = fase === "dentro";
+  const [panel, setPanel] = useState<PestanaPanel | null>(null);
+  const [fijada, setFijada] = useState<string | null>(null);
+  const [leidos, setLeidos] = useState(0);
+  const [sinMiVoz, setSinMiVoz] = useState(false);
+  const [errorNotas, setErrorNotas] = useState(false);
+  const [cerrando, setCerrando] = useState(false);
+  const escenario = useRef<HTMLDivElement>(null);
 
-  // Lo vivo de la llamada va en refs: cambia en eventos de red, no en el render.
-  const pares = useRef(new Map<string, Par>());
-  const canal = useRef<RealtimeChannel | null>(null);
-  const flujoLocal = useRef<MediaStream | null>(null);
-  const pantalla = useRef<MediaStreamTrack | null>(null);
-  // Una entrada = una presencia: la misma persona en dos pestañas son dos participantes distintos. Se crea al entrar.
-  const miClave = useRef("");
+  const notasActivas = dentro && personas.some((p) => p.notas);
+  const graban = dentro && personas.some((p) => p.graba);
+  const notas = useNotas({ reunionId, idioma, activas: notasActivas && !sinMiVoz, micro: mio.mic, pista: sala.pistaMicro, alDecir: sala.decirFrase });
+  const grabacion = useGrabacion({ reunionId, personas, alCambiar: (graba) => sala.cambiarMio({ graba }) });
 
-  const refrescar = () =>
-    setVista([...pares.current.entries()].map(([clave, p]) => ({ clave, nombre: p.nombre, stream: p.stream, estado: p.estado })));
-
-  const enviar = (para: string, datos: Omit<Senal, "de" | "para">) => {
-    void canal.current?.send({ type: "broadcast", event: "senal", payload: { de: miClave.current, para, ...datos } });
-  };
-
-  const cerrarPar = (clave: string) => {
-    pares.current.get(clave)?.pc.close();
-    pares.current.delete(clave);
-    refrescar();
-  };
-
-  const crearPar = (clave: string, nombre: string): Par => {
-    const pc = new RTCPeerConnection({ iceServers: servidoresIce });
-    const par: Par = { pc, nombre, educado: miClave.current > clave, ofreciendo: false, ignorarOferta: false, stream: null, estado: "new" };
-
-    pares.current.set(clave, par);
-    const flujo = flujoLocal.current;
-    if (flujo) for (const pista of flujo.getTracks()) pc.addTrack(pista, flujo);
-    // Si ya se comparte pantalla al entrar alguien nuevo, le llega la pantalla en lugar de la cámara.
-    if (pantalla.current) {
-      const emisor = pc.getSenders().find((s) => s.track?.kind === "video");
-      if (emisor) void emisor.replaceTrack(pantalla.current);
-      else if (flujo) pc.addTrack(pantalla.current, flujo);
-    }
-
-    pc.ontrack = ({ streams }) => {
-      par.stream = streams[0] ?? null;
-      refrescar();
-    };
-    pc.onicecandidate = ({ candidate }) => {
-      if (candidate) enviar(clave, { candidato: candidate.toJSON() });
-    };
-    pc.onnegotiationneeded = async () => {
-      try {
-        par.ofreciendo = true;
-        await pc.setLocalDescription();
-        if (pc.localDescription) enviar(clave, { descripcion: pc.localDescription.toJSON() });
-      } catch (error) {
-        console.error("[sala] no se pudo ofrecer", error);
-      } finally {
-        par.ofreciendo = false;
-      }
-    };
-    pc.onconnectionstatechange = () => {
-      par.estado = pc.connectionState;
-      // Un corte de red se intenta reparar antes de dar por perdida la conexión.
-      if (pc.connectionState === "failed") pc.restartIce();
-      refrescar();
-    };
-    refrescar();
-
-    return par;
-  };
-
-  const recibir = async (senal: Senal, nombres: Map<string, string>) => {
-    if (senal.para !== miClave.current) return;
-    const par = pares.current.get(senal.de) ?? crearPar(senal.de, nombres.get(senal.de) ?? "");
-    const { pc } = par;
-
-    try {
-      if (senal.descripcion) {
-        const choque = senal.descripcion.type === "offer" && (par.ofreciendo || pc.signalingState !== "stable");
-
-        par.ignorarOferta = !par.educado && choque;
-        if (par.ignorarOferta) return;
-        await pc.setRemoteDescription(senal.descripcion);
-        if (senal.descripcion.type === "offer") {
-          await pc.setLocalDescription();
-          if (pc.localDescription) enviar(senal.de, { descripcion: pc.localDescription.toJSON() });
-        }
-      } else if (senal.candidato) {
-        try {
-          await pc.addIceCandidate(senal.candidato);
-        } catch (error) {
-          if (!par.ignorarOferta) throw error;
-        }
-      }
-    } catch (error) {
-      console.error("[sala] señal no aplicada", error);
-    }
-  };
-
-  const salir = () => {
-    for (const clave of [...pares.current.keys()]) cerrarPar(clave);
-    for (const pista of flujoLocal.current?.getTracks() ?? []) pista.stop();
-    pantalla.current?.stop();
-    pantalla.current = null;
-    flujoLocal.current = null;
-    setLocal(null);
-    if (canal.current) {
-      void crearClienteNavegador().removeChannel(canal.current);
-      canal.current = null;
-    }
-  };
-
-  // Al cerrar la pestaña o navegar fuera, la cámara se apaga y los demás ven que salió.
+  // Cuando la reunión termina, quien la dirige pasa directo al acta: ahí están la lista, la grabación y la minuta.
   useEffect(() => {
-    const alCerrar = () => salir();
+    if (fase === "terminada") router.push(`/calendario/reuniones/acta/${reunionId}`);
+  }, [fase, reunionId, router]);
 
-    window.addEventListener("pagehide", alCerrar);
+  // Cerrar la pestaña grabando pierde el final: el navegador lo pregunta.
+  const grabando = grabacion.tipo !== null;
 
-    return () => {
-      window.removeEventListener("pagehide", alCerrar);
-      alCerrar();
-    };
-    // `salir` solo toca refs: no hace falta volver a suscribir.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  useEffect(() => {
+    if (!grabando) return;
+    const frenar = (e: BeforeUnloadEvent) => e.preventDefault();
 
-  const entrar = async () => {
-    setFase("entrando");
-    miClave.current = `${yo.id}:${crypto.randomUUID().slice(0, 8)}`;
-    let flujo: MediaStream;
+    window.addEventListener("beforeunload", frenar);
 
-    try {
-      flujo = await navigator.mediaDevices.getUserMedia({ audio: true, video: { width: { ideal: 640 }, height: { ideal: 480 } } });
-    } catch {
-      try {
-        // Sin cámara (o con la cámara ocupada) se entra solo con micrófono.
-        flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
-        setCamara(false);
-        setTieneCamara(false);
-      } catch {
-        setFase("sin_camara");
-        return;
-      }
-    }
-    flujoLocal.current = flujo;
-    setLocal(flujo);
+    return () => window.removeEventListener("beforeunload", frenar);
+  }, [grabando]);
 
-    const supabase = crearClienteNavegador();
+  if (!dentro) return <Previa sala={sala} titulo={titulo} horario={horario} nombre={yo.nombre} maximo={maximo} />;
 
-    // El canal privado se autoriza con la sesión de quien entra: sin esto Realtime lo trataría como anónimo.
-    await supabase.realtime.setAuth();
-    const nuevo = supabase.channel(`sala:${reunionId}`, {
-      config: { private: true, broadcast: { self: false }, presence: { key: miClave.current } },
-    });
-    canal.current = nuevo;
-    const nombres = new Map<string, string>();
+  const sinLeer = panel === "chat" ? 0 : sala.chat.filter((m) => !m.mio).length - leidos;
+  const abrir = (cual: PestanaPanel) => {
+    // Lo recibido hasta ahora queda leído tanto al abrir el chat como al cerrarlo.
+    setLeidos(sala.chat.filter((m) => !m.mio).length);
+    setPanel((p) => (p === cual ? null : cual));
+  };
+  const alternarNotas = async () => {
+    const encender = !mio.notas;
+    const r = await alternarNotasAction(reunionId, encender).catch(() => ({ error: "error" as const }));
 
-    nuevo.on("presence", { event: "sync" }, () => {
-      const estado = nuevo.presenceState<{ nombre: string; en: number }>();
-      const dentro = Object.entries(estado)
-        .map(([clave, metas]) => ({ clave, nombre: metas[0]?.nombre ?? "", en: metas[0]?.en ?? 0 }))
-        .sort((a, b) => a.en - b.en || a.clave.localeCompare(b.clave));
-
-      for (const p of dentro) nombres.set(p.clave, p.nombre);
-      // Los primeros en llegar se quedan; quien pasa del tope ve el aviso y sale.
-      if (dentro.findIndex((p) => p.clave === miClave.current) >= maximo) {
-        salir();
-        setFase("llena");
-        return;
-      }
-      const presentes = new Set(dentro.slice(0, maximo).map((p) => p.clave));
-
-      for (const clave of [...pares.current.keys()]) if (!presentes.has(clave)) cerrarPar(clave);
-      // Ofrece quien llegó después: el que ya estaba espera la oferta (y si chocan, la negociación lo resuelve).
-      const yoEn = dentro.find((p) => p.clave === miClave.current)?.en ?? 0;
-
-      for (const p of dentro) {
-        if (!presentes.has(p.clave) || p.clave === miClave.current || pares.current.has(p.clave)) continue;
-        if (p.en < yoEn || (p.en === yoEn && p.clave < miClave.current)) crearPar(p.clave, p.nombre);
-      }
-    });
-    nuevo.on("broadcast", { event: "senal" }, ({ payload }) => void recibir(payload as Senal, nombres));
-    nuevo.subscribe(async (estado) => {
-      if (estado === "SUBSCRIBED") {
-        await nuevo.track({ nombre: yo.nombre, en: Date.now() });
-        setFase("dentro");
-      } else if (estado === "CHANNEL_ERROR") {
-        salir();
-        setFase("sin_acceso");
-      } else if (estado === "TIMED_OUT") {
-        salir();
-        setFase("error");
-      }
-    });
+    setErrorNotas(Boolean(r.error));
+    if (r.error) return;
+    sala.cambiarMio({ notas: encender });
+    if (encender) setPanel("notas");
+  };
+  const colgar = async () => {
+    if (grabando) await grabacion.detener();
+    if (mio.notas) await alternarNotasAction(reunionId, false).catch(() => undefined);
+    sala.cambiarMio({ notas: false });
+    sala.salir();
+  };
+  const terminar = async () => {
+    setCerrando(true);
+    if (grabando) await grabacion.detener();
+    await sala.terminarParaTodos();
+    await cambiarEstadoLlamadaAction(reunionId, "realizada").catch(() => undefined);
+    router.refresh();
   };
 
-  const alternarMicrofono = () => {
-    const activo = !microfono;
-
-    for (const pista of flujoLocal.current?.getAudioTracks() ?? []) pista.enabled = activo;
-    setMicrofono(activo);
-  };
-
-  const alternarCamara = () => {
-    const activo = !camara;
-
-    for (const pista of flujoLocal.current?.getVideoTracks() ?? []) pista.enabled = activo;
-    setCamara(activo);
-  };
-
-  const ponerVideo = async (pista: MediaStreamTrack | null) => {
-    for (const par of pares.current.values()) {
-      const emisor = par.pc.getSenders().find((s) => s.track?.kind === "video" || (s.track === null && pista));
-
-      if (emisor) await emisor.replaceTrack(pista);
-      else if (pista && flujoLocal.current) par.pc.addTrack(pista, flujoLocal.current);
-    }
-  };
-
-  const alternarPantalla = async () => {
-    if (pantalla.current) {
-      pantalla.current.stop();
-      pantalla.current = null;
-      await ponerVideo(flujoLocal.current?.getVideoTracks()[0] ?? null);
-      setCompartiendo(false);
-      return;
-    }
-    try {
-      const captura = await navigator.mediaDevices.getDisplayMedia({ video: true });
-      const pista = captura.getVideoTracks()[0];
-
-      pantalla.current = pista;
-      // Cuando se deja de compartir desde el aviso del navegador, vuelve la cámara.
-      pista.onended = () => {
-        if (pantalla.current === pista) void alternarPantalla();
-      };
-      await ponerVideo(pista);
-      setCompartiendo(true);
-    } catch {
-      // Cancelar el selector de pantalla no es un error.
-    }
-  };
-
-  const colgar = () => {
-    salir();
-    setFase("previa");
-    setVista([]);
-  };
-
-  const volver = (
-    <Button asChild variant="outline">
-      <Link href="/calendario/reuniones">
-        <ArrowLeft className="size-4" />
-        {t("volver")}
-      </Link>
-    </Button>
+  const destacada = personas.find((p) => p.clave === fijada) ?? personas.find((p) => p.pantalla && !p.yo) ?? personas.find((p) => p.pantalla) ?? null;
+  const resto = destacada ? personas.filter((p) => p !== destacada) : personas;
+  const reaccionDe = (clave: string) => sala.reacciones.findLast((r) => r.de === clave)?.reaccion;
+  const mosaico = (p: (typeof personas)[number], className?: string) => (
+    <Mosaico key={p.clave} persona={p} reaccion={reaccionDe(p.clave)} fijada={fijada === p.clave} alFijar={() => setFijada((f) => (f === p.clave ? null : p.clave))} className={className} />
   );
-
-  if (fase !== "dentro") {
-    const aviso = fase === "llena" ? t("llena", { n: maximo }) : fase === "sin_acceso" ? t("sinAcceso") : fase === "sin_camara" ? t("sinCamara") : fase === "error" ? t("error") : null;
-
-    return (
-      <div className="mx-auto flex max-w-lg flex-col items-center gap-5 py-12 text-center">
-        <span aria-hidden className="flex size-16 items-center justify-center rounded-full bg-marca-50 text-marca-700">
-          <Video className="size-7" />
-        </span>
-        <div className="space-y-1">
-          <h1 className="text-page font-semibold text-tinta">{titulo}</h1>
-          <p className="text-body text-tinta-2">{horario}</p>
-        </div>
-        <p className="text-body text-tinta-2">{t("previa", { n: maximo })}</p>
-        {aviso && (
-          <p role="alert" className="flex items-center gap-2 rounded-control bg-tinta px-3 py-2 text-left text-sm text-background">
-            <AlertCircle className="size-4 shrink-0" />
-            {aviso}
-          </p>
-        )}
-        <div className="flex flex-wrap justify-center gap-2">
-          {volver}
-          {fase !== "llena" && fase !== "sin_acceso" && (
-            <Button size="lg" onClick={() => void entrar()} cargando={fase === "entrando"}>
-              <Video className="size-4" />
-              {t("entrar")}
-            </Button>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  const total = vista.length + 1;
+  const total = personas.length;
+  const aviso = grabacion.error ? t(`grabar.errores.${grabacion.error}`) : errorNotas ? t("notas.error") : sala.meSilenciaron ? t("teSilenciaron") : null;
 
   return (
-    <div className="flex min-h-[calc(100dvh-8rem)] flex-col gap-3 py-3">
-      <div className="flex items-center justify-between gap-3">
+    <div className="flex h-[calc(100dvh-9rem)] min-h-[26rem] flex-col gap-3 py-2 max-md:h-[calc(100dvh-11rem)]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-section truncate font-semibold text-tinta">{titulo}</h1>
           <p className="text-meta text-tinta-2">{t("personas", { n: total, maximo })}</p>
         </div>
+        <div className="flex flex-wrap items-center gap-2" role="status">
+          {sala.reconectando && (
+            <span className="text-label flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1 font-medium text-background">
+              <WifiOff className="size-4" />
+              {t("reconectando")}
+            </span>
+          )}
+          {graban && (
+            <span className="text-label flex items-center gap-1.5 rounded-full bg-tinta px-3 py-1 font-medium text-background">
+              <Circle className="size-4 fill-current motion-safe:animate-pulse" />
+              {t("grabar.aviso")}
+              {grabando && <Cronometro desde={grabacion.desde} />}
+            </span>
+          )}
+          {notasActivas && (
+            <span className="text-label flex items-center gap-1.5 rounded-full bg-marca-50 px-3 py-1 font-medium text-marca-700">
+              <Sparkles className="size-4" />
+              {t("notas.aviso")}
+            </span>
+          )}
+        </div>
       </div>
 
-      <div
-        className={cn(
-          "grid flex-1 auto-rows-fr gap-2",
-          total === 1 ? "grid-cols-1" : total <= 4 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 lg:grid-cols-3",
+      {aviso && (
+        <p role="alert" className="text-label flex flex-wrap items-center gap-2 rounded-control bg-tinta px-3 py-2 text-background">
+          <AlertCircle className="size-4 shrink-0" />
+          {aviso}
+          {grabacion.rescate && (
+            <a href={grabacion.rescate.url} download={grabacion.rescate.nombre} className="font-semibold underline">
+              {t("grabar.bajarCopia")}
+            </a>
+          )}
+        </p>
+      )}
+
+      <div className="flex min-h-0 flex-1 gap-3">
+        <div ref={escenario} className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 bg-background">
+          {destacada ? (
+            <>
+              {mosaico(destacada, "flex-1")}
+              {resto.length > 0 && <div className="flex h-24 shrink-0 gap-2 overflow-x-auto md:h-32">{resto.map((p) => mosaico(p, "aspect-video h-full shrink-0"))}</div>}
+            </>
+          ) : (
+            <div className={cn("grid min-h-0 flex-1 auto-rows-fr gap-2", total === 1 ? "grid-cols-1" : total === 2 ? "grid-cols-1 sm:grid-cols-2" : total <= 4 ? "grid-cols-2" : "grid-cols-2 lg:grid-cols-3")}>
+              {personas.map((p) => mosaico(p))}
+            </div>
+          )}
+          {total === 1 && <p className="text-body text-center text-tinta-2">{t("solo")}</p>}
+        </div>
+
+        {panel && (
+          <PanelSala pestana={panel} alCerrar={() => abrir(panel)}>
+            {panel === "chat" && <Chat mensajes={sala.chat} escribir={sala.escribir} />}
+            {panel === "personas" && <Personas sala={sala} reunionId={reunionId} dirige={dirige} />}
+            {panel === "ajustes" && <Ajustes sala={sala} />}
+            {panel === "notas" && (
+              <NotasVivas frases={sala.frases} activas={notasActivas}>
+                {notasActivas && (
+                  <>
+                    <p className="text-meta flex items-start gap-1.5 text-tinta-2">
+                      <Info className="mt-0.5 size-4 shrink-0" />
+                      {sinMiVoz ? t("notas.sinMiVoz") : !notas.soporta || notas.error ? t("notas.noOye") : !mio.mic ? t("notas.enSilencio") : notas.parcial || t("notas.comoFunciona")}
+                    </p>
+                    <Button variant="outline" size="sm" onClick={() => setSinMiVoz((v) => !v)}>
+                      {sinMiVoz ? <Mic className="size-4" /> : <MicOff className="size-4" />}
+                      {sinMiVoz ? t("notas.incluirme") : t("notas.excluirme")}
+                    </Button>
+                  </>
+                )}
+              </NotasVivas>
+            )}
+          </PanelSala>
         )}
-      >
-        <Mosaico stream={local} nombre={yo.nombre} etiqueta={t("tu")} silenciado espejo={!compartiendo} sinVideo={!camara && !compartiendo} />
-        {vista.map((p) => (
-          <Mosaico
-            key={p.clave}
-            stream={p.stream}
-            nombre={p.nombre}
-            aviso={p.estado === "failed" ? t("sinConexion") : p.estado !== "connected" ? t("conectando") : null}
-          />
-        ))}
       </div>
-
-      {vista.length === 0 && <p className="text-body text-center text-tinta-2">{t("solo")}</p>}
 
       {/* Controles abajo y centrados, de 44 px, como en cualquier app de llamadas. */}
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] flex justify-center gap-2 md:bottom-3">
-        <Button variant={microfono ? "outline" : "default"} size="icon-lg" onClick={alternarMicrofono} aria-label={microfono ? t("silenciar") : t("activarMicro")} aria-pressed={!microfono}>
-          {microfono ? <Mic /> : <MicOff />}
+      <div role="toolbar" aria-label={t("controles")} className="flex flex-wrap items-center justify-center gap-2 md:px-14">
+        <Button variant={mio.mic ? "outline" : "default"} size="icon-lg" onClick={sala.alternarMicrofono} title={mio.mic ? t("silenciar") : t("activarMicro")} aria-label={mio.mic ? t("silenciar") : t("activarMicro")} aria-pressed={!mio.mic}>
+          {mio.mic ? <Mic /> : <MicOff />}
         </Button>
-        <Button variant={camara ? "outline" : "default"} size="icon-lg" onClick={alternarCamara} aria-label={camara ? t("apagarCamara") : t("encenderCamara")} aria-pressed={!camara} disabled={!tieneCamara}>
-          {camara ? <Video /> : <VideoOff />}
+        <Button variant={mio.cam ? "outline" : "default"} size="icon-lg" onClick={() => void sala.alternarCamara()} title={mio.cam ? t("apagarCamara") : t("encenderCamara")} aria-label={mio.cam ? t("apagarCamara") : t("encenderCamara")} aria-pressed={!mio.cam}>
+          {mio.cam ? <Video /> : <VideoOff />}
         </Button>
-        <Button variant={compartiendo ? "default" : "outline"} size="icon-lg" onClick={() => void alternarPantalla()} aria-label={t("compartir")} aria-pressed={compartiendo} className="max-md:hidden">
+        <Button variant={mio.pantalla ? "default" : "outline"} size="icon-lg" onClick={() => void sala.alternarPantalla()} title={t("compartir")} aria-label={t("compartir")} aria-pressed={mio.pantalla} className="max-md:hidden">
           <MonitorUp />
         </Button>
-        <Button size="lg" onClick={colgar} className="bg-tinta text-background hover:bg-tinta/90">
-          <PhoneOff className="size-4" />
-          {t("salir")}
+        <Button variant={mio.mano ? "default" : "outline"} size="icon-lg" onClick={sala.alternarMano} title={mio.mano ? t("bajarMano") : t("levantarMano")} aria-label={mio.mano ? t("bajarMano") : t("levantarMano")} aria-pressed={Boolean(mio.mano)}>
+          <Hand />
         </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="icon-lg" title={t("reaccionar")} aria-label={t("reaccionar")}>
+              <SmilePlus />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="center" className="flex min-w-0 gap-1 rounded-full">
+            {REACCIONES_SALA.map((r) => {
+              const Icono = ICONO_REACCION[r];
+
+              return (
+                <DropdownMenuItem key={r} onSelect={() => sala.reaccionar(r)} aria-label={t(`reacciones.${r}`)} title={t(`reacciones.${r}`)} className="size-11 justify-center rounded-full">
+                  <Icono className="size-5" />
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Button variant={panel === "chat" ? "default" : "outline"} size="icon-lg" onClick={() => abrir("chat")} title={t("panel.chat")} aria-label={sinLeer > 0 ? t("chatSinLeer", { n: sinLeer }) : t("panel.chat")} aria-pressed={panel === "chat"} className="relative">
+          <MessageSquare />
+          {sinLeer > 0 && <span className="text-meta absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-tinta px-1 font-semibold text-background">{sinLeer}</span>}
+        </Button>
+        <Button variant={panel === "personas" ? "default" : "outline"} size="icon-lg" onClick={() => abrir("personas")} title={dirige ? t("personasYLista") : t("panel.personas")} aria-label={dirige ? t("personasYLista") : t("panel.personas")} aria-pressed={panel === "personas"}>
+          <Users />
+        </Button>
+        {(notasActivas || sala.frases.length > 0) && (
+          <Button variant={panel === "notas" ? "default" : "outline"} size="icon-lg" onClick={() => abrir("notas")} title={t("panel.notas")} aria-label={t("panel.notas")} aria-pressed={panel === "notas"}>
+            <NotebookPen />
+          </Button>
+        )}
+        <Button variant={panel === "ajustes" ? "default" : "outline"} size="icon-lg" onClick={() => abrir("ajustes")} title={t("panel.ajustes")} aria-label={t("panel.ajustes")} aria-pressed={panel === "ajustes"}>
+          <Settings2 />
+        </Button>
+        <Button variant="outline" size="icon-lg" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : escenario.current?.requestFullscreen?.())} title={t("pantallaCompleta")} aria-label={t("pantallaCompleta")} className="max-md:hidden">
+          <Maximize />
+        </Button>
+
+        {dirige && puedeNotas && (
+          <Button variant={mio.notas ? "default" : "outline"} size="lg" onClick={() => void alternarNotas()} aria-pressed={mio.notas}>
+            <Sparkles className="size-4" />
+            {mio.notas ? t("notas.parar") : t("notas.empezar")}
+          </Button>
+        )}
+        {dirige &&
+          (grabando ? (
+            <Button size="lg" onClick={() => void grabacion.detener()} cargando={grabacion.ocupada}>
+              <CircleStop className="size-4" />
+              {t("grabar.parar")}
+            </Button>
+          ) : (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="lg" cargando={grabacion.ocupada} disabled={graban}>
+                  <Circle className="size-4" />
+                  {t("grabar.empezar")}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="center">
+                <DropdownMenuItem onSelect={() => void grabacion.iniciar("video")}>
+                  <Video />
+                  {t("grabar.video")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void grabacion.iniciar("audio")}>
+                  <Mic />
+                  {t("grabar.audio")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ))}
+
+        {dirige ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="lg" cargando={cerrando} className="bg-tinta text-background hover:bg-tinta/90">
+                <PhoneOff className="size-4" />
+                {t("salir")}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="end">
+              <DropdownMenuItem onSelect={() => void colgar()}>{t("salirSolo")}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void terminar()}>{t("terminarParaTodos")}</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <Button size="lg" onClick={() => void colgar()} className="bg-tinta text-background hover:bg-tinta/90">
+            <PhoneOff className="size-4" />
+            {t("salir")}
+          </Button>
+        )}
       </div>
     </div>
   );
 }
 
-/** Un recuadro de la llamada: el video, o la cara de la persona si no hay video. */
-function Mosaico({
-  stream,
-  nombre,
-  etiqueta,
-  silenciado = false,
-  espejo = false,
-  sinVideo = false,
-  aviso = null,
-}: {
-  stream: MediaStream | null;
-  nombre: string;
-  etiqueta?: string;
-  silenciado?: boolean;
-  espejo?: boolean;
-  sinVideo?: boolean;
-  aviso?: string | null;
-}) {
-  const video = useRef<HTMLVideoElement>(null);
+function Cronometro({ desde }: { desde: number }) {
+  const [segundos, setSegundos] = useState(0);
 
   useEffect(() => {
-    if (video.current && video.current.srcObject !== stream) video.current.srcObject = stream;
-  }, [stream]);
+    const reloj = setInterval(() => setSegundos(Math.floor((Date.now() - desde) / 1000)), 1000);
 
-  return (
-    <div className="relative min-h-40 overflow-hidden rounded-card bg-tinta">
-      <video
-        ref={video}
-        autoPlay
-        playsInline
-        muted={silenciado}
-        className={cn("size-full object-cover", espejo && "-scale-x-100", (sinVideo || !stream) && "invisible")}
-      />
-      {(sinVideo || !stream) && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <AvatarPersona nombre={nombre} url={null} tamano="lg" />
-        </div>
-      )}
-      <span className="text-meta absolute bottom-2 left-2 rounded-full bg-tinta/70 px-2.5 py-1 font-medium text-background">
-        {etiqueta ?? nombre}
-      </span>
-      {aviso && (
-        <span className="text-meta absolute top-2 left-2 rounded-full bg-background/90 px-2.5 py-1 font-medium text-tinta">{aviso}</span>
-      )}
-    </div>
-  );
+    return () => clearInterval(reloj);
+  }, [desde]);
+
+  return <span className="font-mono tabular-nums">{`${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, "0")}`}</span>;
 }

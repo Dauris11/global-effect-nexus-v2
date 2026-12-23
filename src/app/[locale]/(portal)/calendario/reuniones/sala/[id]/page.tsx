@@ -6,11 +6,11 @@ import { getTranslations } from "next-intl/server";
 import { SalaNativa } from "@/components/reuniones/sala-nativa";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirUsuario } from "@/lib/auth";
-import { consultarUna } from "@/lib/db";
+import { fechaLarga } from "@/lib/fechas";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_SALA_NATIVA } from "@/lib/reuniones";
+import { puedeEntrar, reunionDeSala } from "@/server/reuniones/sala";
 import { servidoresIce } from "@/server/reuniones/turn";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -24,31 +24,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * organizador o convocado, también el estudiante por su cuenta. No se exige `reuniones.leer` porque el estudiante
  * convocado puede no tenerlo.
  */
-export default async function PaginaSalaNativa({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaginaSalaNativa({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const usuario = await requerirUsuario();
-  const { id } = await params;
+  const { locale, id } = await params;
 
-  if (!UUID.test(id)) notFound();
+  const reunion = await reunionDeSala(id, usuario);
 
-  const reunion = await consultarUna<{ id: string; titulo: string; fecha: string; hora_inicio: string; hora_fin: string }>(
-    `SELECT r.id, r.titulo, to_char(r.fecha, 'YYYY-MM-DD') AS fecha,
-            to_char(r.hora_inicio, 'HH24:MI') AS hora_inicio, to_char(r.hora_fin, 'HH24:MI') AS hora_fin
-       FROM reunion r
-      WHERE r.id = $1
-        AND r.plataforma = 'nativa'
-        AND r.estado <> 'cancelada'
-        AND (
-          r.organizador_usuario_id = $2
-          OR EXISTS (
-            SELECT 1 FROM reunion_participante rp
-              LEFT JOIN estudiante e ON e.id = rp.estudiante_id
-             WHERE rp.reunion_id = r.id AND coalesce(rp.usuario_id, e.usuario_id) = $2
-          )
-        )`,
-    [id, usuario.id],
-  );
-
-  if (!reunion) notFound();
+  if (!reunion || reunion.plataforma !== "nativa" || reunion.estado === "cancelada" || !(await puedeEntrar(id, usuario.id))) notFound();
 
   const [mensajes, ice] = await Promise.all([mensajesCliente(["salaNativa"]), servidoresIce()]);
 
@@ -57,10 +39,12 @@ export default async function PaginaSalaNativa({ params }: { params: Promise<{ i
       <SalaNativa
         reunionId={reunion.id}
         titulo={reunion.titulo}
-        horario={`${reunion.fecha} · ${reunion.hora_inicio}–${reunion.hora_fin}`}
+        horario={`${fechaLarga(reunion.fecha, locale === "en" ? "en" : "es")} · ${reunion.hora_inicio}–${reunion.hora_fin}`}
         yo={{ id: usuario.id, nombre: usuario.nombre }}
         servidoresIce={ice}
         maximo={MAXIMO_SALA_NATIVA}
+        dirige={reunion.dirige}
+        puedeNotas={usuarioTienePermiso(usuario, "ia.usar")}
       />
     </NextIntlClientProvider>
   );
