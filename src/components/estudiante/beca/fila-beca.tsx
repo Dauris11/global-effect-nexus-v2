@@ -28,7 +28,7 @@ export function FilaBeca({
   href?: string;
 }) {
   return (
-    <Card className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 sm:p-5">
+    <Card className="flex flex-row flex-wrap items-center gap-x-4 gap-y-3 p-4 sm:p-5">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-tinta-2">
         <Icono aria-hidden className="size-5" />
       </span>

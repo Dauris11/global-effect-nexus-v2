@@ -30,7 +30,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${esProduccion ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabase} https://server.arcgisonline.com https://lh3.googleusercontent.com`,
+  `img-src 'self' data: blob: ${supabase} https://server.arcgisonline.com https://lh3.googleusercontent.com https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com`,
   "font-src 'self' data:",
   "media-src 'self' blob:",
   `connect-src 'self' ${supabase} ${supabaseWs} wss://api.elevenlabs.io`,

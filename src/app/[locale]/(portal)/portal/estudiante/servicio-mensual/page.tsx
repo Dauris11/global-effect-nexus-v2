@@ -64,7 +64,7 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
     <div className="animate-entrada space-y-6">
       <PageHeader title={t("title")} />
 
-      <div className="space-y-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <FilaBeca
           icono={HeartHandshake}
           titulo={t("servicioTitulo")}
