@@ -1,6 +1,6 @@
 {
   "descripcion": "Transcripción SIN datos personales del récord de ejemplo (1.º a 5.º, Bachillerato Técnico en Soporte de Redes). Es la verdad que debe reproducir la lectura con IA de las dos fotos.",
-  "esperado": { "totalNotas": 51, "sumaTotal": 4554, "global": 89.29, "anual": 88.93, "sumasPorGrado": [805, 769, 771, 1101, 1108] },
+  "esperado": { "totalNotas": 51, "sumaTotal": 4554, "global": 89.29, "anual": 88.92, "sumasPorGrado": [805, 769, 771, 1101, 1108] },
   "grados": [
     { "grado": 1, "anioInicio": 2016, "centro": "Liceo Pomier", "notas": [
       ["Lengua Española", 80], ["Lenguas Extranjeras Inglés", 95], ["Lenguas Extranjeras Francés", 90], ["Matemática", 83],

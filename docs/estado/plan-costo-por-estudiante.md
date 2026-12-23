@@ -2,7 +2,7 @@
 
 **Proyecto:** Sistema Web Inteligente para la Gestión Académica y Administrativa de la Fundación Global Effect  
 **Fecha de formulación:** 18 de noviembre de 2026  
-**Estado (13 dic 2026):** implementado en su mayor parte. Fases 1, 2, 4 y 5 hechas; fase 3 parcial (falta el prorrateo automático del transporte). Ver la tabla de la §6.  
+**Estado (13 dic 2026):** implementado en su mayor parte. Fases 1, 2, 4 y 5 hechas; el prorrateo automático del transporte se descartó el 23 dic 2026: los viajes no se cobran ni se reparten. Ver la tabla de la §6.  
 **Ubicación:** `docs/estado/plan-costo-por-estudiante.md`  
 
 > **Lo construido** difiere en nombres del plan original (que se conserva abajo como diseño): la migración real es `0112_costo_por_estudiante.sql` (no `0086`), con la anulación en `0113`; la capa servidor es `src/server/costos/`; la pestaña es «Costos» del expediente (`/estudiantes/expedientes/[id]`, `src/components/expedientes/detalle/tab-costos.tsx`) y el reporte, `/reportes/costo-por-estudiante` con su registro manual en `/reportes/costo-por-estudiante/registro`. El permiso es `expedientes.costos.leer`. El gráfico es de ECharts vía `ui/grafico/`.

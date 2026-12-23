@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
-import { CombustibleChofer } from "@/components/transporte/combustible-chofer";
+import { PanelCombustible } from "@/components/transporte/panel-combustible";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { cargasRecientes, rendimientoPorMes, ultimoOdometro } from "@/server/transporte/combustible";
+import { cargasRecientes, choferesActivos, rendimientoPorMes, ultimoOdometro } from "@/server/transporte/combustible";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -17,14 +18,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t("titulo") };
 }
 
-/** Combustible y odómetro de la guagua (0211): solo registro, sin pagos. */
+/** Combustible de la guagua: lo registra contabilidad (0227), sin pagos ni asientos. */
 export default async function PaginaCombustible() {
-  const usuario = await requerirPermiso("transporte.operar");
-  // Quien gestiona el transporte ve las cargas de todos; el chofer, las suyas.
-  const gestiona = usuarioTienePermiso(usuario, "transporte.gestionar");
-  const [t, cargas, rendimiento, ultimo, mensajes] = await Promise.all([
+  const usuario = await requerirPermiso("contabilidad.leer");
+  const [t, cargas, choferes, rendimiento, ultimo, mensajes] = await Promise.all([
     getTranslations("transport.combustible"),
-    cargasRecientes(gestiona ? null : usuario.id),
+    cargasRecientes(),
+    choferesActivos(),
     rendimientoPorMes(),
     ultimoOdometro(),
     mensajesCliente(["transport", "estados"]),
@@ -32,10 +32,17 @@ export default async function PaginaCombustible() {
 
   return (
     <NextIntlClientProvider messages={mensajes}>
-      <div className="mx-auto max-w-3xl animate-entrada space-y-6 py-4 pb-24 md:pb-4">
+      <PageContainer className="animate-entrada space-y-6">
         <PageHeader title={t("titulo")} />
-        <CombustibleChofer cargas={cargas} rendimiento={rendimiento} ultimoOdometro={ultimo} hoy={claveDia()} verChofer={gestiona} />
-      </div>
+        <PanelCombustible
+          cargas={cargas}
+          choferes={choferes}
+          rendimiento={rendimiento}
+          ultimoOdometro={ultimo}
+          hoy={claveDia()}
+          puedeRegistrar={usuarioTienePermiso(usuario, "contabilidad.registrar")}
+        />
+      </PageContainer>
     </NextIntlClientProvider>
   );
 }

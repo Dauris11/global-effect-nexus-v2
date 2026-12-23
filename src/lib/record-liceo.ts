@@ -41,10 +41,8 @@ export const MAXIMO_NOTAS_POR_GRADO = 30;
 /**
  * Decimales con los que se muestra y se guarda cada promedio.
  *
- * Decisión: se REDONDEA (mitad hacia arriba), no se trunca. El lápiz del récord
- * trunca (85,666 → 85.66) y por eso su promedio por año da 88,92 donde redondeando
- * da 88,93. Está anotado en `docs/estado/por-entregar.md` por si la fundación o la
- * universidad pide el truncado.
+ * Decisión del usuario (23 dic 2026): se CORTA, no se redondea, para que dé lo mismo que el papel
+ * (85,666 → 85,66). La nota de cada materia sí se redondea a dos decimales al validarla.
  */
 export const DECIMALES_PROMEDIO = 2;
 
@@ -53,6 +51,13 @@ export function redondear(valor: number, decimales = DECIMALES_PROMEDIO): number
   const f = 10 ** decimales;
 
   return Math.round((valor + Number.EPSILON) * f) / f;
+}
+
+/** Corta a los decimales del promedio. El margen evita perder una centésima por la coma flotante (85,66 → 85,65). */
+export function cortar(valor: number, decimales = DECIMALES_PROMEDIO): number {
+  const f = 10 ** decimales;
+
+  return Math.floor(valor * f + 1e-7) / f;
 }
 
 const aCentesimas = (n: number) => Math.round(n * 100);
@@ -69,7 +74,7 @@ export type ResumenGrado = {
 export type PromediosRecord = {
   /** Suma de todas las notas entre la cantidad de notas. Es el que se usa. */
   global: number | null;
-  /** Promedio de los promedios de cada grado (cada uno sin redondear antes). */
+  /** Promedio de los promedios de cada grado (cada uno sin cortar antes). */
   anual: number | null;
   totalNotas: number;
   sumaTotal: number;
@@ -103,13 +108,13 @@ export function promediosDelRecord(grados: readonly GradoLiceo[]): PromediosReco
       centro: g.centro,
       cantidad: valores.length,
       suma: suma / 100,
-      promedio: redondear(suma / valores.length / 100),
+      promedio: cortar(suma / valores.length / 100),
     });
   }
 
   return {
-    global: total === 0 ? null : redondear(centesimasTotal / total / 100),
-    anual: porGrado.length === 0 ? null : redondear(sumaDeMedias / porGrado.length / 100),
+    global: total === 0 ? null : cortar(centesimasTotal / total / 100),
+    anual: porGrado.length === 0 ? null : cortar(sumaDeMedias / porGrado.length / 100),
     totalNotas: total,
     sumaTotal: centesimasTotal / 100,
     porGrado,

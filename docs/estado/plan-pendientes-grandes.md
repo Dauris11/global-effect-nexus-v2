@@ -5,7 +5,7 @@ decisión, más de una sesión o ambas. Para cada uno: cómo está hoy (verifica
 13 dic 2026), las fases, de qué depende y quién decide. Al cerrar una fase se marca aquí y en el
 resumen de `pendientes.md`.
 
-## (a) Prorrateo del transporte (fase 3 del costo por estudiante)
+## (a) Prorrateo del transporte — DESCARTADO (23 dic 2026: los viajes no se cobran ni se reparten)
 
 **Hoy.** El costo de transporte por estudiante existe, pero se carga a mano: tabla
 `estudiante_transporte_costo` (migraciones `0112`–`0113`), lectura en `transporteDeEstudiante`

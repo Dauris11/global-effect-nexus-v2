@@ -860,14 +860,14 @@ function responderConsultaEstudiantilFallback(
 
   if (p.includes("regla") || p.includes("requisito") || p.includes("beca")) {
     return idioma === "en"
-      ? `Hello ${nombre}. The scholarship regulations require:\n- Maintain a GPA of at least 3.00 / 4.00 (technical courses: 70+).\n- Minimum 80% class and workshop attendance.\n- 8 hours of community service per month.\n- Attendance at monthly meetings.`
-      : `Hola ${nombre}. Las normativas de la beca de la Fundación Global Effect establecen:\n- Mantener un índice académico (GPA) igual o superior a 3.00 / 4.00 (en cursos técnicos mínimo 70 puntos).\n- Mínimo 80% de asistencia obligatoria a clases y talleres.\n- Cumplir al menos 8 horas de servicio comunitario mensual.\n- Asistir a las reuniones generales mensuales de la Fundación.`;
+      ? `Hello ${nombre}. The scholarship regulations require:\n- Maintain a GPA of at least 3.00 / 4.00 (technical courses: 70+).\n- Minimum 80% class and workshop attendance.\n- Complete the monthly community service task (hours are not counted).\n- Attendance at monthly meetings.`
+      : `Hola ${nombre}. Las normativas de la beca de la Fundación Global Effect establecen:\n- Mantener un índice académico (GPA) igual o superior a 3.00 / 4.00 (en cursos técnicos mínimo 70 puntos).\n- Mínimo 80% de asistencia obligatoria a clases y talleres.\n- Cumplir la tarea de servicio comunitario del mes (no se cuentan horas).\n- Asistir a las reuniones generales mensuales de la Fundación.`;
   }
 
   if (p.includes("servicio") || p.includes("hora")) {
     return idioma === "en"
-      ? `Community service is a requirement of 8 hours per month. You can register and verify your completed hours with the operations team.`
-      : `El servicio comunitario es de 8 horas mensuales obligatorias. Puedes registrar y validar tus horas cumplidas con el equipo de operaciones.`;
+      ? `Community service means completing one task each month; hours are not counted. Upload your evidence in «Monthly service» and administration reviews it.`
+      : `El servicio comunitario es cumplir una tarea al mes; no se cuentan horas. Sube tu evidencia en «Servicio mensual» y Administración la revisa.`;
   }
 
   if (p.includes("reprob") || p.includes("perder") || p.includes("bajo")) {
@@ -884,7 +884,7 @@ function responderConsultaEstudiantilFallback(
 
   return idioma === "en"
     ? `I'm your assistant at Fundación Global Effect. You can ask me about your scholarship rules, grades, schedule, or community service.`
-    : `Soy tu asistente de la Fundación Global Effect. Puedes consultarme sobre los requisitos de tu beca, materias, calificaciones, horas de servicio comunitario o trámites de solicitudes.`;
+    : `Soy tu asistente de la Fundación Global Effect. Puedes consultarme sobre los requisitos de tu beca, materias, calificaciones, servicio comunitario o trámites de solicitudes.`;
 }
 
 /**

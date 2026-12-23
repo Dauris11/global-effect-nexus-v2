@@ -22,7 +22,7 @@ REGLAMENTO INSTITUCIONAL Y POLÍTICA DE BECAS (FUNDACIÓN GLOBAL EFFECT - LA VEG
    - Carga Académica Universitaria: Cursar al menos 2 clases obligatorias por cuatrimestre. El tope máximo de créditos por período lo fija el reglamento de la universidad del estudiante (ver «Reglamento de cada universidad» abajo); si no lo tiene, el general de ${p["becas.creditos_maximos_cuatrimestre"]} cr.
    - Global Effect 360: Calificación mínima aprobatoria de ${p["becas.nota_minima_360"]} puntos en cada materia.
    - Asistencia a Clases y Talleres: Mínimo ${p["becas.asistencia_minima"]}% de asistencia obligatoria. Las faltas injustificadas ponen en riesgo la beca.
-   - Servicio Comunitario Mensual: ${p["becas.horas_servicio_mes"]} horas mensuales obligatorias en proyectos aprobados por la Fundación.
+   - Servicio Comunitario Mensual: una tarea de servicio al mes, obligatoria. No se cuentan horas: se cumple al hacer la tarea que toca y subir la evidencia, que revisa Administración.
    - Reuniones Mensuales Generales: Asistencia obligatoria. Suele ser el último domingo del mes, pero puede variar: la fecha que vale es la que Administración publica en «Servicio mensual».
 
    - Candidatos reclutados por Habitudes: promedio mínimo de ${p["becas.promedio_liceo_minimo"]} sobre 100 en el récord de notas del liceo (las cuatro materias principales). Ese promedio no se convierte a la escala universitaria: con él y otros factores la Fundación decide qué carrera puede tomar el estudiante.

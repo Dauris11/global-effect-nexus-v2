@@ -1,6 +1,7 @@
 // Pruebas de los parámetros institucionales: validación, lectura con valores por
 // defecto, el reglamento del asistente y el horario del comedor. La acción de
 // guardar exige sesión y se prueba en pantalla.
+// Lo que toca la base va en una transacción que se deshace: la base es la misma de producción.
 // Uso: npx tsx scripts/probar-parametros.ts
 import { config } from "dotenv";
 
@@ -10,7 +11,8 @@ const P = await import("../src/lib/parametros");
 const { parametros } = await import("../src/server/parametros/consultas");
 const { reglamento } = await import("../src/server/ia/reglamento");
 const { resumenDelComedor, estadoComedor } = await import("../src/server/comida/consultas");
-const { consultar, pool } = await import("../src/lib/db");
+const { consultar } = await import("../src/lib/db");
+const { enPrueba } = await import("./base-en-transaccion");
 
 let fallos = 0;
 const prueba = (nombre: string, ok: boolean, detalle = "") => {
@@ -28,7 +30,7 @@ const idx = P.validarParametro(def("becas.indice_minimo"), "3,5");
 prueba("el número acepta coma y fija los decimales", idx.ok && idx.valor === "3.50");
 prueba("fuera de rango se rechaza", (() => { const r = P.validarParametro(def("becas.indice_minimo"), "4.5"); return !r.ok && r.error === "rango"; })());
 prueba("texto en un número se rechaza", (() => { const r = P.validarParametro(def("becas.asistencia_minima"), "mucho"); return !r.ok && r.error === "numero"; })());
-prueba("vacío no es 0", !P.validarParametro(def("becas.horas_servicio_mes"), "").ok);
+prueba("vacío no es 0", !P.validarParametro(def("becas.asistencia_minima"), "").ok);
 prueba("el entero no lleva decimales", (() => { const r = P.validarParametro(def("becas.asistencia_minima"), "85.4"); return r.ok && r.valor === "85"; })());
 prueba("correo válido, en minúsculas", (() => { const r = P.validarParametro(def("contacto.correo"), " Info@Fundacion.ORG "); return r.ok && r.valor === "info@fundacion.org"; })());
 prueba("correo inválido se rechaza", !P.validarParametro(def("contacto.correo"), "no-es-correo").ok);
@@ -40,7 +42,8 @@ prueba("las claves son únicas", new Set(P.DEFINICIONES.map((d) => d.clave)).siz
 // ── Lectura: defecto, anulación, filas inválidas ─────────────────────────────
 const claves = ["comedor.cierre", "becas.indice_minimo", "becas.asistencia_minima", "clave.inventada"];
 
-try {
+await enPrueba(async () => {
+  await consultar(`DELETE FROM public.parametro_institucional`);
   const base = await parametros();
   prueba("sin filas, vale el valor por defecto", base["comedor.cierre"] === "08:30" && base["becas.indice_minimo"] === "3");
 
@@ -59,7 +62,7 @@ try {
   prueba("el reglamento lleva el índice vigente", texto.includes("igual o superior a 3.50 sobre 4.00"));
   prueba("y el horario del comedor vigente", texto.includes("de 6:00 AM a 9:00 AM"));
   prueba("y no deja marcadores sin resolver", !texto.includes("${") && !texto.includes("undefined"));
-  prueba("con los valores normales dice lo de siempre", reglamento(P.DEFECTOS).includes("3 sobre 4.00") && reglamento(P.DEFECTOS).includes("8 horas mensuales"));
+  prueba("con los valores normales dice lo de siempre", reglamento(P.DEFECTOS).includes("3 sobre 4.00") && reglamento(P.DEFECTOS).includes("No se cuentan horas"));
 
   // ── El comedor: el horario manda sobre si está abierto ─────────────────────
   await consultar(`DELETE FROM public.parametro_institucional WHERE clave = ANY($1)`, [claves]);
@@ -70,13 +73,7 @@ try {
   await consultar(`UPDATE public.parametro_institucional SET valor = '00:00' WHERE clave = 'comedor.cierre'`);
   // apertura = cierre → ventana vacía: cerrado
   prueba("con la ventana vacía, el comedor está cerrado", (await resumenDelComedor(null)).fase !== "abierto");
-} finally {
-  await consultar(`DELETE FROM public.parametro_institucional WHERE clave = ANY($1)`, [[...claves, "comedor.apertura"]]);
-}
+});
 
-const final = await parametros();
-prueba("tras limpiar, todo vuelve a los valores por defecto", JSON.stringify(final) === JSON.stringify(P.DEFECTOS));
-
-await pool.end();
 console.log(fallos === 0 ? "\n✓ Parámetros: todas las pruebas pasan" : `\n✗ ${fallos} prueba(s) fallan`);
-process.exit(fallos === 0 ? 0 : 1);
+process.exit(fallos === 0 && !process.exitCode ? 0 : 1);

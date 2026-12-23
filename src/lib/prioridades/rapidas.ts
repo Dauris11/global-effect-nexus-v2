@@ -72,7 +72,6 @@ export const ACCESOS_RAPIDOS: Record<Rol, readonly AccesoRapido[]> = {
   ],
   chofer: [
     { clave: "myTrip", href: "/portal/chofer", icono: Bus },
-    NUEVA_SOLICITUD,
   ],
 };
 

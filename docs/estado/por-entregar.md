@@ -33,7 +33,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 - [ ] **Sobrante de arqueo de caja chica:** `CAJ_ARQUEO_SOBRANTE` sigue sin cuenta; el catálogo ya trae 4.3.3 «Sobrantes de Caja Chica». Confirmar para asignarla.
 
 - [x] **Filtros por los que pasa un postulado** antes de la Academia de Liderazgo: resuelto (12 dic 2026). Los requisitos se miden en persona; en el sistema solo se mueve de estado en el tablero de Estudiantes › Reclutamiento.
-- [ ] **Promedio de secundaria — truncar o redondear:** el sistema redondea (mitad hacia arriba, 2 decimales), así que el récord de ejemplo da 89,29 general y 88,93 por año. El lápiz del papel trunca (85,666 → 85.66) y por año daría 88,92. Confirmar cuál pide la fundación o la universidad destino; es un cambio de una constante en `src/lib/record-liceo.ts`.
+- [x] **Promedio de secundaria** (23 dic 2026): se corta a dos decimales, igual que el papel (85,666 → 85,66). El récord de ejemplo da 89,29 general y 88,92 por año.
 - [ ] **Confirmar las reglas del índice de UCATECI** con su reglamento (hoy están como «por confirmar»).
 - [ ] **Mariela Vargas y Yaritza Polanco** figuran con «PUCMM» (no es parte del programa): ¿a qué universidad pasan?
 - [ ] **Invitación por correo — hay que configurarlo para que funcione:**
@@ -60,7 +60,8 @@ liceo) no se repite. Los archivos con datos personales se dejan **fuera del repo
 - [x] **Foto del servicio rechazada** (23 dic 2026): el estudiante puede subir otra y la revisa Administración.
 - [x] **Fecha de la reunión mensual** (23 dic 2026): el último domingo del mes, pero puede variar; Administración la publica.
 - [x] **Índice mínimo de la beca** (23 dic 2026): el de cada universidad y, si no tiene, el general.
-- [ ] **Servicio mensual:** cuántas horas o qué tipo de servicio cuenta.
+- [x] **Servicio mensual** (23 dic 2026): no se cuentan horas; se cumple al hacer la tarea del mes.
+- [x] **Transporte** (23 dic 2026): los viajes no se cobran ni se reparten entre estudiantes. Solo se repone el combustible y lo registra contabilidad (Contabilidad › Pasaje › Combustible); el chofer no hace trámites en el portal.
 - [x] **Reunión mensual** (23 dic 2026): el estudiante se marca con el QR o Administración en la tableta; las excusas las aprueba Administración.
 - [ ] **Quién edita en cada etapa:** ¿el profesor de Habitudes edita el expediente hasta que el estudiante entra a la Academia y después solo lee? ¿Qué cambia para `dir_habitudes`?
 
@@ -85,7 +86,7 @@ configuración paso a paso está en [`correo-y-acceso-resend.md` §10](../refere
 - [ ] Que cada estudiante tenga en su expediente el **correo desde el que escribirá**: es lo que identifica al remitente.
 - [ ] Idioma de cada patrocinador (por defecto inglés), en `/patrocinadores`.
 - [ ] ¿«Antes del 20» incluye el 20? (hoy sí, hasta las 23:59 hora RD). ¿Una carta tardía cuenta como no cumplida? (hoy sí).
-- [ ] ¿Reenvío automático de las cartas limpias o aprobación de Administración? (hoy aprobación).
+- [x] **Cartas** (23 dic 2026): siguen saliendo solo con la aprobación de Administración.
 - [ ] ¿El patrocinador recibe solo la traducción o también el original? (hoy solo la traducción). ¿Qué hacer con fotos y adjuntos? (hoy se retiene la carta).
 
 ## Ya decidido (22 nov 2026)

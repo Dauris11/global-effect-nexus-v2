@@ -469,7 +469,8 @@
       "ia": "IA",
       "monthlyService": "Servicio mensual",
       "services": "Servicios y pagos",
-      "sanctions": "Sanciones"
+      "sanctions": "Sanciones",
+      "fuel": "Combustible"
     },
     "newFileAction": "Crear expediente",
     "newRequestAction": "Crear solicitud",
@@ -6470,7 +6471,8 @@
       "fondos": "Fondos restringidos y no restringidos con liberación",
       "rendicion": "Trazabilidad donación → fondo → gastos por donante",
       "nomina": "Configuración de la nómina: escala del ISR, tasas de la TSS y tipos de nómina.",
-      "pasaje": "Solicitudes e historial de pasajes de estudiantes y personal."
+      "pasaje": "Solicitudes e historial de pasajes de estudiantes y personal.",
+      "combustible": "Cargas de combustible de la guagua, con su recibo."
     },
     "impuestos": {
       "antetitulo": "Contabilidad",
@@ -9452,9 +9454,6 @@
       "becas_asistencia_minima": {
         "label": "Asistencia mínima (%)"
       },
-      "becas_horas_servicio_mes": {
-        "label": "Horas de servicio comunitario al mes"
-      },
       "becas_nota_minima_360": {
         "label": "Nota aprobatoria en Global Effect 360"
       },
@@ -9607,7 +9606,7 @@
     },
     "sugerencias": {
       "estudianteReglas": "¿Cuáles son las reglas de la beca?",
-      "estudianteServicio": "¿Cuántas horas de servicio debo hacer?",
+      "estudianteServicio": "¿Qué tengo que hacer en el servicio mensual?",
       "estudianteReprobar": "¿Qué pasa si repruebo una materia?",
       "estudianteSolicitud": "¿Cómo solicito una constancia de estudio?",
       "contabilidadMiDia": "Llévame a Mi día",
@@ -11068,8 +11067,13 @@
         "fecha_invalida": "La fecha no puede ser futura.",
         "recibo_invalido": "El recibo tiene que ser una foto o un PDF.",
         "error": "No se pudo guardar la carga. Inténtalo de nuevo.",
-        "anular": "No se pudo anular la carga."
-      }
+        "anular": "No se pudo anular la carga.",
+        "chofer_invalido": "Elige el chofer."
+      },
+      "quienManejaba": "Chofer",
+      "registradaPor": "Registró",
+      "sinOdometro": "Sin odómetro",
+      "odometroOpcional": "Odómetro (km, opcional)"
     },
     "aboard": "{n} de {total} a bordo",
     "getsOffAt": "Baja en {parada}",

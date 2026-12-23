@@ -469,7 +469,8 @@
       "ia": "AI",
       "monthlyService": "Monthly service",
       "services": "Services and payments",
-      "sanctions": "Sanctions"
+      "sanctions": "Sanctions",
+      "fuel": "Fuel"
     },
     "newFileAction": "Create student file",
     "newRequestAction": "Create request",
@@ -6470,7 +6471,8 @@
       "fondos": "Restricted and unrestricted funds with release",
       "rendicion": "Traceability donation → fund → expenses by donor",
       "nomina": "Payroll settings: income tax scale, social security rates and payroll types.",
-      "pasaje": "Transport allowance requests and delivery history."
+      "pasaje": "Transport allowance requests and delivery history.",
+      "combustible": "Bus fuel purchases, with their receipt."
     },
     "impuestos": {
       "antetitulo": "Accounting",
@@ -9452,9 +9454,6 @@
       "becas_asistencia_minima": {
         "label": "Minimum attendance (%)"
       },
-      "becas_horas_servicio_mes": {
-        "label": "Community service hours per month"
-      },
       "becas_nota_minima_360": {
         "label": "Passing grade in Global Effect 360"
       },
@@ -9607,7 +9606,7 @@
     },
     "sugerencias": {
       "estudianteReglas": "What are the scholarship rules?",
-      "estudianteServicio": "How many community service hours are required?",
+      "estudianteServicio": "What do I have to do for monthly service?",
       "estudianteReprobar": "What happens if I fail a subject?",
       "estudianteSolicitud": "How do I request a study certificate?",
       "contabilidadMiDia": "Take me to My day",
@@ -11068,8 +11067,13 @@
         "fecha_invalida": "The date can't be in the future.",
         "recibo_invalido": "The receipt must be a photo or a PDF.",
         "error": "The fill-up couldn't be saved. Try again.",
-        "anular": "The fill-up couldn't be voided."
-      }
+        "anular": "The fill-up couldn't be voided.",
+        "chofer_invalido": "Choose the driver."
+      },
+      "quienManejaba": "Driver",
+      "registradaPor": "Recorded by",
+      "sinOdometro": "No odometer",
+      "odometroOpcional": "Odometer (km, optional)"
     },
     "aboard": "{n} of {total} on board",
     "getsOffAt": "Gets off at {parada}",

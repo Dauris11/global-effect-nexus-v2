@@ -12,7 +12,7 @@ const grados = ejemplo.grados.map((g) => ({
   notas: g.notas.map(([materia, nota]) => ({ materia, esModulo: /^MF_/.test(materia), nota })),
 }));
 
-test("el récord de ejemplo da 51 notas, 4554 puntos, global 89,29 y por año 88,93", () => {
+test("el récord de ejemplo da 51 notas, 4554 puntos, global 89,29 y por año 88,92", () => {
   const p = promediosDelRecord(grados);
 
   assert.equal(p.totalNotas, ejemplo.esperado.totalNotas);
@@ -20,7 +20,7 @@ test("el récord de ejemplo da 51 notas, 4554 puntos, global 89,29 y por año 88
   assert.deepEqual(p.porGrado.map((g) => g.suma), ejemplo.esperado.sumasPorGrado);
   assert.equal(p.global, ejemplo.esperado.global);
   assert.equal(p.anual, ejemplo.esperado.anual);
-  assert.deepEqual(p.porGrado.map((g) => g.promedio), [89.44, 85.44, 85.67, 91.75, 92.33]);
+  assert.deepEqual(p.porGrado.map((g) => g.promedio), [89.44, 85.44, 85.66, 91.75, 92.33]);
 });
 
 test("validarRecord acepta el ejemplo y rechaza lo dudoso sin arreglarlo", () => {
@@ -77,8 +77,8 @@ test("la respuesta del modelo se lee con tolerancia y lo ilegible queda sin nota
   assert.equal(leerNumero("abc"), null);
 });
 
-test("el redondeo es mitad hacia arriba, no truncado", () => {
+test("el promedio se corta, no se redondea", () => {
   const p = promediosDelRecord([{ grado: 3, anioInicio: 2018, centro: "X", notas: [84, 81, 88, 84, 87, 77, 86, 94, 90].map((nota, i) => ({ materia: String(i), esModulo: false, nota })) }]);
 
-  assert.equal(p.global, 85.67); // 771/9 = 85,666…; el lápiz del papel trunca a 85.66
+  assert.equal(p.global, 85.66); // 771/9 = 85,666…, como en el papel
 });

@@ -990,29 +990,8 @@ const MENU_CHOFER: AreaNav[] = [
             icono: Bus,
             permiso: "transporte.operar",
           },
-          // Pedir una compra a contabilidad y ver cómo va: lo puede hacer
-          // todo rol, sin permiso de entrada.
-          {
-            etiqueta: "requests",
-            href: "/solicitudes",
-            icono: Inbox,
-            universal: true,
-          },
-          // Anota cada carga de combustible con su odómetro (0211): solo registro, el pago va por rendición.
-          {
-            etiqueta: "fuel",
-            href: "/portal/chofer/combustible",
-            icono: Fuel,
-            permiso: "transporte.operar",
-          },
-          // Rinde el gasoil, el pinchazo o el peaje: es quien más gasta efectivo en la
-          // calle y no tenía por dónde entregar la factura.
-          {
-            etiqueta: "expenseReports",
-            href: "/portal/chofer/gastos",
-            icono: Receipt,
-            permiso: "rendicion.enviar",
-          },
+          // Ni solicitudes, ni gastos, ni combustible (23 dic 2026): el chofer no hace trámites en el portal; el
+          // combustible lo registra contabilidad en `/contabilidad/combustible`.
           // Las reuniones a las que lo convocan; ya no la torre de control ni el
           // calendario corporativo, que no son de alguien al volante.
           { etiqueta: "meetings", href: "/calendario/reuniones", icono: Users, permiso: "reuniones.leer" },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
 import { CampoArchivo } from "@/components/app/campo-archivo";
@@ -18,22 +18,24 @@ import { formatearMonto } from "@/lib/contabilidad/formato";
 import { anularCarga, registrarCarga, type EstadoCarga } from "@/server/transporte/acciones-combustible";
 
 /**
- * Combustible de la guagua (0211): el chofer anota cada carga y ve el rendimiento del mes. Solo registro;
- * el pago va por otro lado (decisión del usuario). Anular pide motivo: nada se borra.
+ * Combustible de la guagua (0211 y 0227): contabilidad anota cada carga con su recibo y ve el rendimiento del mes.
+ * Solo registro: no paga ni crea asientos. Anular pide motivo: nada se borra.
  */
-export function CombustibleChofer({
+export function PanelCombustible({
   cargas,
+  choferes,
   rendimiento,
   ultimoOdometro,
   hoy,
-  verChofer,
+  puedeRegistrar,
 }: {
   cargas: CargaCombustible[];
+  choferes: { id: string; nombre: string }[];
   rendimiento: RendimientoMes[];
   ultimoOdometro: number | null;
   hoy: string;
-  /** Quien gestiona ve las cargas de todos: se muestra quién la hizo. */
-  verChofer: boolean;
+  /** Sin él, solo se mira. */
+  puedeRegistrar: boolean;
 }) {
   const t = useTranslations("transport.combustible");
   const router = useRouter();
@@ -45,12 +47,15 @@ export function CombustibleChofer({
   const [porAnular, setPorAnular] = useState<string | null>(null);
   const [motivo, setMotivo] = useState("");
 
+  // `router.refresh()` trae textos nuevos y cambia `t`: sin recordar cuál se atendió, avisaba y refrescaba en bucle.
+  const atendido = useRef<EstadoCarga | null>(null);
+
   useEffect(() => {
-    if (estado.estado !== "ok") return;
+    if (estado.estado !== "ok" || atendido.current === estado) return;
+    atendido.current = estado;
     avisar({ titulo: t("registrada") });
     router.refresh();
     // Cerrar el panel tras guardar es la respuesta al envío, no un estado derivado.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAbierto(false);
   }, [estado, avisar, router, t]);
 
@@ -74,7 +79,7 @@ export function CombustibleChofer({
     });
   }
 
-  const botonNueva = (
+  const botonNueva = puedeRegistrar && (
     <Button onClick={() => setAbierto(true)}>
       <Plus className="size-4" />
       {t("nueva")}
@@ -83,7 +88,7 @@ export function CombustibleChofer({
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">{botonNueva}</div>
+      {botonNueva && <div className="flex justify-end">{botonNueva}</div>}
 
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-section font-semibold text-tinta">
@@ -112,7 +117,7 @@ export function CombustibleChofer({
                     <td className="px-3 py-2 text-right tabular-nums">{r.cargas}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{r.galones.toFixed(2)}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{formatearMonto(r.monto, "DOP")}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{r.km}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{r.km ?? "—"}</td>
                     <td className="px-3 py-2 text-right font-semibold tabular-nums">
                       {r.kmPorGalon === null ? "—" : r.kmPorGalon.toFixed(1)}
                     </td>
@@ -130,7 +135,7 @@ export function CombustibleChofer({
           {t("historial")}
         </h2>
         {cargas.length === 0 ? (
-          <EmptyState icon={Fuel} title={t("vacio")} action={botonNueva} />
+          <EmptyState icon={Fuel} title={t("vacio")} action={botonNueva || undefined} />
         ) : (
           <ul className="space-y-2">
             {cargas.map((c) => (
@@ -140,7 +145,7 @@ export function CombustibleChofer({
                   {c.anulada ? (
                     <StatusBadge status="anulada" />
                   ) : (
-                    porAnular !== c.id && (
+                    puedeRegistrar && porAnular !== c.id && (
                       <Button variant="ghost" size="sm" onClick={() => setPorAnular(c.id)}>
                         <Ban className="size-4" />
                         {t("anular")}
@@ -151,8 +156,9 @@ export function CombustibleChofer({
                 <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
                   <Dato etiqueta={t("galones")} valor={c.galones.toFixed(2)} />
                   <Dato etiqueta={t("monto")} valor={formatearMonto(c.monto, "DOP")} />
-                  <Dato etiqueta={t("odometro")} valor={String(c.odometro)} />
-                  {verChofer && <Dato etiqueta={t("chofer")} valor={c.chofer} />}
+                  <Dato etiqueta={t("odometro")} valor={c.odometro === null ? t("sinOdometro") : String(c.odometro)} />
+                  <Dato etiqueta={t("chofer")} valor={c.chofer} />
+                  {c.registradaPor && <Dato etiqueta={t("registradaPor")} valor={c.registradaPor} />}
                   {c.estacion && <Dato etiqueta={t("estacion")} valor={c.estacion} />}
                 </dl>
                 {c.nota && <p className="mt-2 text-tinta-2">{c.nota}</p>}
@@ -201,6 +207,18 @@ export function CombustibleChofer({
         action={enviar}
         moreDetails={
           <>
+            <Campo id="carga-odometro" etiqueta={t("odometroOpcional")}>
+              <Input
+                id="carga-odometro"
+                name="odometro"
+                type="number"
+                inputMode="numeric"
+                step="1"
+                min={ultimoOdometro ?? 0}
+                placeholder={ultimoOdometro ? t("ultimo", { km: ultimoOdometro }) : undefined}
+                className="font-mono tabular-nums"
+              />
+            </Campo>
             <Campo id="carga-estacion" etiqueta={t("estacion")}>
               <Input id="carga-estacion" name="estacion" maxLength={120} />
             </Campo>
@@ -210,6 +228,16 @@ export function CombustibleChofer({
           </>
         }
       >
+        <Campo id="carga-chofer" etiqueta={t("quienManejaba")} requerido>
+          <select id="carga-chofer" name="chofer" required defaultValue={choferes.length === 1 ? choferes[0].id : ""} className="campo w-full">
+            {choferes.length !== 1 && <option value="" />}
+            {choferes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nombre}
+              </option>
+            ))}
+          </select>
+        </Campo>
         <Campo id="carga-fecha" etiqueta={t("fecha")} requerido>
           <Input id="carga-fecha" name="fecha" type="date" required max={hoy} defaultValue={hoy} />
         </Campo>
@@ -221,26 +249,12 @@ export function CombustibleChofer({
             <Input id="carga-monto" name="monto" type="number" inputMode="decimal" step="0.01" min="0" required className="font-mono tabular-nums" />
           </Campo>
         </div>
-        <Campo id="carga-odometro" etiqueta={t("odometro")} requerido>
-          <Input
-            id="carga-odometro"
-            name="odometro"
-            type="number"
-            inputMode="numeric"
-            step="1"
-            min={ultimoOdometro ?? 0}
-            required
-            placeholder={ultimoOdometro ? t("ultimo", { km: ultimoOdometro }) : undefined}
-            className="font-mono tabular-nums"
-          />
-        </Campo>
         <CampoArchivo
           name="recibo"
           tipo="documento"
           etiqueta={t("recibo")}
           extensiones={["jpg", "jpeg", "png", "webp", "pdf"]}
           maxMb={10}
-          capture="environment"
           reducirImagenes
           onSubiendoCambio={setSubiendo}
         />

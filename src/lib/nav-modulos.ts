@@ -27,6 +27,7 @@ import {
   Home,
   KeyRound,
   Landmark,
+  Fuel,
   Layers,
   Library,
   Lock,
@@ -169,6 +170,7 @@ export const MODULOS: Record<string, ModuloNav> = {
         p("payables", "/contabilidad/cuentas-por-pagar"),
         p("requests", "/contabilidad/cuentas-por-pagar/solicitudes"),
         p("pasaje", "/contabilidad/pasaje"),
+        p("fuel", "/contabilidad/combustible"),
         p("payroll", "/contabilidad/nomina"),
       ),
       ...enGrupo(
@@ -218,7 +220,7 @@ export const MODULOS: Record<string, ModuloNav> = {
     id: "pasaje",
     etiqueta: "pasaje",
     icono: Bus,
-    pestanas: [p("pasaje", "/contabilidad/pasaje")],
+    pestanas: [p("pasaje", "/contabilidad/pasaje"), p("fuel", "/contabilidad/combustible")],
   },
   nomina: {
     id: "nomina",
@@ -290,7 +292,6 @@ export const MODULOS: Record<string, ModuloNav> = {
 
   // ── chofer ─────────────────────────────────────────────────────
   viajeDeHoy: { id: "viajeDeHoy", etiqueta: "tripToday", icono: Bus, pestanas: [p("tripToday", "/portal/chofer")] },
-  gastos: { id: "gastos", etiqueta: "expenses", icono: Wallet, pestanas: [p("expenses", "/portal/chofer/gastos")] },
 };
 
 /** Los módulos del sidebar de cada rol, en orden. Máximo 9 sin contar los de `pie`. */
@@ -304,7 +305,7 @@ export const SIDEBAR_POR_ROL: Record<Rol, readonly string[]> = {
   habitudes: ["inicio", "visitas", "recursos", "evidencias", "solicitudes", "calendarioPrincipal"],
   dir_habitudes: ["inicio", "visitas", "recursos", "evidencias", "liceos", "solicitudes", "calendarioPrincipal"],
   // «Inicio» también para el chofer: `/inicio` es la entrada única de todos los roles.
-  chofer: ["inicio", "viajeDeHoy", "gastos", "solicitudes", "reuniones"],
+  chofer: ["inicio", "viajeDeHoy", "reuniones"],
 };
 
 /** Lo que `nav.ts` sabe de cada pantalla: qué permiso la protege (se busca por `href`). */
@@ -389,6 +390,7 @@ export const ICONO_DE_PESTANA: Record<string, LucideIcon> = {
   activityLog: History,
   programs: GraduationCap,
   materials: Layers,
+  fuel: Fuel,
   hub: BookOpen,
   journal: ScrollText,
   banks: Landmark,

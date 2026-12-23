@@ -5,10 +5,12 @@ export type CargaCombustible = {
   fecha: string;
   galones: number;
   monto: number;
-  odometro: number;
+  odometro: number | null;
   estacion: string | null;
   nota: string | null;
   chofer: string;
+  /** Nulo en las cargas que anotó el propio chofer, antes de la 0227. */
+  registradaPor: string | null;
   anulada: boolean;
   motivoAnulacion: string | null;
   reciboUrl: string | null;
@@ -19,8 +21,9 @@ export type RendimientoMes = {
   cargas: number;
   galones: number;
   monto: number;
-  km: number;
-  /** Nulo con una sola carga en el mes: no hay tramo que medir. */
+  /** Nulo sin dos lecturas de odómetro en el mes. */
+  km: number | null;
+  /** Nulo con una sola carga en el mes o si a alguna le falta el odómetro: no hay tramo que medir. */
   kmPorGalon: number | null;
 };
 
