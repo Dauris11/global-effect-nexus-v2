@@ -49,6 +49,7 @@ export function ActaReunion({
 }) {
   const t = useTranslations("actaReunion");
   const router = useRouter();
+  const idioma = useLocale() === "en" ? "en" : "es";
   const asistieron = filas.filter((f) => f.asistencia === "asistio").length;
 
   return (
@@ -65,7 +66,7 @@ export function ActaReunion({
           </Seccion>
         )}
         {frases.length > 0 && (
-          <Seccion titulo={t("loQueSeDijo")}>
+          <Seccion titulo={t("loQueSeDijo")} accion={<span className="text-label text-tinta-2">{t("caduca", { fecha: fechaCorta(frases[0].caduca, idioma) })}</span>}>
             <div className="max-h-96 space-y-2 overflow-y-auto" tabIndex={0} role="region" aria-label={t("loQueSeDijo")}>
               {frases.map((f) => (
                 <p key={f.id} className="text-body text-tinta">

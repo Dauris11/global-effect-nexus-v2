@@ -95,7 +95,7 @@ export type ModuloNav = {
   pestanas: readonly PestanaNav[];
   /** Distintivo numérico: vencidos de Inicio o solicitudes que me tocan. */
   insignia?: "vencidos" | "solicitudes";
-  /** Va abajo, separado y en gris (Calendario, Reportes, Configuración). */
+  /** Va abajo, separado y en gris (Calendario, Reuniones, Reportes, Configuración). */
   pie?: boolean;
 };
 
@@ -179,7 +179,9 @@ export const MODULOS: Record<string, ModuloNav> = {
       ...enGrupo("closing", p("closing", "/contabilidad/cierre"), p("activityLog", "/contabilidad/registro-de-actividad")),
     ],
   },
-  calendario: { id: "calendario", etiqueta: "calendar", icono: CalendarDays, pie: true, pestanas: [p("calendar", "/calendario"), p("meetings", "/calendario/reuniones")] },
+  calendario: { id: "calendario", etiqueta: "calendar", icono: CalendarDays, pie: true, pestanas: [p("calendar", "/calendario")] },
+  // Módulo propio y no pestaña de Calendario: ahí el personal no las encontraba (dic 2026).
+  reuniones: { id: "reuniones", etiqueta: "meetings", icono: Video, pie: true, pestanas: [p("meetings", "/calendario/reuniones")] },
   // El mismo módulo, en la lista principal (docente y Habitudes lo usan a diario; abajo y en gris es para el personal).
   calendarioPrincipal: { id: "calendarioPrincipal", etiqueta: "calendar", icono: CalendarDays, pestanas: [p("calendar", "/calendario"), p("meetings", "/calendario/reuniones")] },
   reportes: { id: "reportes", etiqueta: "reports", icono: BarChart3, pie: true, // Una sola pestaña (no se pinta): las secciones van en el menú interno de Reportes (ronda 4, `src/lib/reportes.ts`).
@@ -292,16 +294,16 @@ export const MODULOS: Record<string, ModuloNav> = {
 
 /** Los módulos del sidebar de cada rol, en orden. Máximo 9 sin contar los de `pie`. */
 export const SIDEBAR_POR_ROL: Record<Rol, readonly string[]> = {
-  owner: ["inicio", "estudiantes", "academico", "patrocinadores", "solicitudes", "proyectos", "operaciones", "habitudes", "contabilidad", "calendario", "reportes", "configuracion"],
-  developer: ["inicio", "estudiantes", "academico", "patrocinadores", "solicitudes", "proyectos", "operaciones", "habitudes", "contabilidad", "calendario", "reportes", "configuracion"],
-  admin: ["inicio", "estudiantes", "academico", "patrocinadores", "solicitudes", "proyectos", "operaciones", "habitudes", "calendario", "reportes", "configuracion"],
-  contabilidad: ["inicio", "asientos", "bancosCajas", "porPagar", "pasaje", "nomina", "presupuesto", "reportesConta", "cierre", "configConta"],
+  owner: ["inicio", "estudiantes", "academico", "patrocinadores", "solicitudes", "proyectos", "operaciones", "habitudes", "contabilidad", "calendario", "reuniones", "reportes", "configuracion"],
+  developer: ["inicio", "estudiantes", "academico", "patrocinadores", "solicitudes", "proyectos", "operaciones", "habitudes", "contabilidad", "calendario", "reuniones", "reportes", "configuracion"],
+  admin: ["inicio", "estudiantes", "academico", "patrocinadores", "solicitudes", "proyectos", "operaciones", "habitudes", "calendario", "reuniones", "reportes", "configuracion"],
+  contabilidad: ["inicio", "asientos", "bancosCajas", "porPagar", "pasaje", "nomina", "presupuesto", "reportesConta", "cierre", "configConta", "reuniones"],
   docente: ["inicio", "misClasesDocente", "porCalificar", "calendarioPrincipal", "solicitudes"],
   estudiante: ["inicio", "misClases", "calificaciones", "comidaEst", "transporteEst", "servicioMensual", "solicitudesEst", "calendarioEst"],
   habitudes: ["inicio", "visitas", "recursos", "evidencias", "solicitudes", "calendarioPrincipal"],
   dir_habitudes: ["inicio", "visitas", "recursos", "evidencias", "liceos", "solicitudes", "calendarioPrincipal"],
   // «Inicio» también para el chofer: `/inicio` es la entrada única de todos los roles.
-  chofer: ["inicio", "viajeDeHoy", "gastos", "solicitudes"],
+  chofer: ["inicio", "viajeDeHoy", "gastos", "solicitudes", "reuniones"],
 };
 
 /** Lo que `nav.ts` sabe de cada pantalla: qué permiso la protege (se busca por `href`). */

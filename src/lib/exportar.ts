@@ -28,6 +28,7 @@ export const FORMATOS_DE = {
   "reporte-materias": TODOS,
   "asistencia-materia": TODOS,
   "acta-reunion": TODOS,
+  "transcripcion-reunion": TODOS,
 } as const satisfies Record<string, readonly FormatoExportacion[]>;
 
 export type TipoExportacion = keyof typeof FORMATOS_DE;

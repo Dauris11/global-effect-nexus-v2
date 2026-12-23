@@ -50,9 +50,12 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [ ] Sala con muchas cámaras: con 7 y 10 encendidas en la misma Mac hubo videos y voces que no llegaron (la red perdía paquetes y el equipo iba cargado; no está demostrado que sea solo eso). Repetir con equipos separados.
 - [x] Clase en línea en la sala (0221): «Dar la clase en línea» desde la clase, estudiantes convocados con cámara y micrófono apagados, y la lista pasa a la asistencia de la clase sin pisar lo marcado a mano. Una clase olvidada abierta la cierra el cron.
 - [x] Permisos (0222): grupo «Reuniones y clases en línea» con ver todas, grabar, notas, reporte y clase en línea; además «Editar los datos y parámetros» y «Registro de actividad», que iban fijos al rol. `landing.administrar` ya basta para guardar anuncios (antes la acción pedía además ser admin u owner).
-- [ ] **Decidir (Fundación):** el permiso de los padres para grabar a menores, y si la transcripción de las notas también se borra al mes (hoy se queda).
+- [x] Transcripción de Elly: se exporta desde el acta (PDF, Word, Excel, CSV) y se borra a los 30 días con el borrador no guardado; la minuta guardada se queda. Sin permiso de padres: todo estudiante activo es mayor de edad (dicho por el usuario, 22 dic 2026).
+- [x] Reuniones: módulo propio en el menú de owner, developer, admin, Contabilidad y Chofer (antes, pestaña de Calendario o sin entrada).
+- [x] Push: un aviso creado segundos después de abrir una página se quedaba esperando a que alguien volviera a entrar. Ahora sale siempre; el candado de un minuto queda solo para los recordatorios. Probado en un iPhone real el 22 dic 2026.
+- [ ] Push con el portal cerrado (recordatorios de reunión y tareas): crear en Supabase › Integrations › Cron un trabajo por minuto a `/api/cron/correos?rapido=1` con `Authorization: Bearer CRON_SECRET`. Falta la dirección de producción y confirmar `CRON_SECRET` en Vercel.
 - [ ] Sala: poner `SFU_APP_ID` y `SFU_APP_SECRET` en `.env.local` y Vercel (son las dos claves que hoy están con el nombre `TURN_KEY_*`).
-- [ ] Sala con clases grandes: Supabase gratis reparte 100 mensajes por segundo en total; con 40 personas, tres avisos (chat, mano, micrófono) en el mismo segundo lo pasan y la sala se reconecta sola. El plan Pro sube a 2,500.
+- [ ] Contratar Supabase Pro (decidido el 22 dic 2026): sube de 100 a 2,500 mensajes por segundo y de 1 a 100 GB de archivos. Después, `GRABACIONES_MAX_GB=50` en Vercel (sin ella el tope de grabaciones es 0.6 GB).
 - [ ] Sala nativa: probada con varios navegadores en la misma máquina (22 dic 2026); falta entre dos equipos reales y con datos móviles.
 - [ ] Sala: clave TURN aparte (Realtime › TURN Server) para quien esté detrás de una red cerrada o con datos móviles. Opcional; comparte los 1,000 GB gratis.
 - [ ] Supabase › Realtime › Settings: desactivar «Allow public access» para que solo funcionen canales privados.

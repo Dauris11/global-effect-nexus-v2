@@ -1,5 +1,5 @@
 // Prueba del despacho de push de lo urgente (0178) contra la base: un aviso urgente se marca como enviado, uno
-// no urgente se descarta, el candado impide un segundo despacho en el mismo minuto, y una suscripción que el
+// no urgente se descarta, un aviso nuevo sale aunque el candado de los recordatorios esté echado, y una suscripción que el
 // servicio de push rechaza no rompe el despacho. No manda nada a teléfonos reales (endpoint inventado).
 // Uso: npx tsx scripts/probar-push-bd.ts
 import assert from "node:assert/strict";
@@ -11,7 +11,8 @@ config({ path: ".env.local" });
 const { consultar, consultarUna, pool } = await import("../src/lib/db");
 const { despacharPush } = await import("../src/server/push/despacho");
 
-const cuenta = await consultarUna<{ id: string }>(`SELECT id FROM usuario ORDER BY created_at LIMIT 1`);
+const cuenta = await consultarUna<{ id: string }>(`SELECT id FROM usuario u
+    WHERE NOT EXISTS (SELECT 1 FROM usuario_push_subscription s WHERE s.usuario_id = u.id AND s.activa) ORDER BY created_at LIMIT 1`);
 assert.ok(cuenta);
 const endpoint = "https://fcm.googleapis.com/fcm/send/zzprueba-inexistente";
 let fallo: unknown = null;
@@ -42,10 +43,18 @@ try {
   console.log(`✓ una suscripción rechazada no rompe el despacho (queda activa: ${sub?.activa})`);
 
   const antes = await consultarUna<{ ultimo: string }>(`SELECT ultimo::text FROM push_despacho WHERE id = 1`);
+  const tardio = await consultarUna<{ id: string }>(
+    `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo) VALUES ($1, 'Zzprueba push', 'x', 'solicitud') RETURNING id`,
+    [cuenta.id],
+  );
+  ids.push(tardio!.id);
   await despacharPush();
+  const salio = await consultarUna<{ ok: boolean }>(`SELECT push_enviado_en IS NOT NULL AS ok FROM notificacion WHERE id = $1`, [tardio!.id]);
+  assert.ok(salio?.ok, "un aviso creado segundos después de otro despacho también sale");
+  console.log("✓ un aviso nuevo sale aunque haya habido otro despacho hace segundos");
   const despues = await consultarUna<{ ultimo: string }>(`SELECT ultimo::text FROM push_despacho WHERE id = 1`);
-  assert.equal(antes?.ultimo, despues?.ultimo, "dentro del minuto no vuelve a correr");
-  console.log("✓ el candado impide otro despacho en el mismo minuto");
+  assert.equal(antes?.ultimo, despues?.ultimo, "dentro del minuto no se vuelven a mirar los recordatorios");
+  console.log("✓ el candado de los recordatorios aguanta el minuto");
 } catch (error) {
   fallo = error;
 } finally {

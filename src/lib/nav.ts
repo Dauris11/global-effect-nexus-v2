@@ -1175,7 +1175,7 @@ export function accesoDeHref(href: string): AccesoDeHref {
 }
 
 /**
- * El sidebar tal como se dibuja: un enlace por MÓDULO (≤ 9, más Calendario/Reportes/Configuración abajo, en gris),
+ * El sidebar tal como se dibuja: un enlace por MÓDULO (≤ 9, más Calendario/Reuniones/Reportes/Configuración abajo, en gris),
  * con las antiguas entradas como pestañas dentro de cada uno. El menú completo (`menuDe`) sigue siendo el
  * índice del buscador ⌘K: allí están TODAS las rutas.
  */

@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 
 import { vaciarColaCorreo } from "@/server/correos/cola";
 import { despacharPush } from "@/server/push/despacho";
-import { cerrarClasesOlvidadas, purgarGrabacionesViejas } from "@/server/reuniones/caducidad";
+import { cerrarClasesOlvidadas, purgarGrabacionesViejas, purgarTranscripcionesViejas } from "@/server/reuniones/caducidad";
 import { purgarSubidasViejas } from "@/server/subidas/leer";
 
 /**
@@ -30,15 +30,20 @@ export async function GET(peticion: Request) {
 
   const correos = await vaciarColaCorreo(50);
 
-  // Respaldo del push de lo urgente (normalmente lo dispara la actividad del portal).
+  // Respaldo del push de lo urgente (normalmente lo dispara la actividad del portal; los recordatorios dependen de esto si nadie lo tiene abierto).
   await despacharPush().catch((error) => console.error("[cron] push", error));
+
+  // El de cada minuto solo manda correos y avisos; la limpieza se queda para el diario.
+  if (new URL(peticion.url).searchParams.has("rapido")) return NextResponse.json(correos);
+
   // Lo que quedó en el bucket temporal de la subida directa (formularios abandonados). Va en este cron y no en
   // uno propio para no sumar otro trabajo programado al plan del hosting.
   await purgarSubidasViejas().catch((error) => console.error("[cron] subidas", error));
 
-  // Clases en línea que quedaron abiertas, y grabaciones con más de un mes.
+  // Clases en línea que quedaron abiertas, y grabaciones y transcripciones con más de un mes.
   await cerrarClasesOlvidadas().catch((error) => console.error("[cron] clases", error));
   await purgarGrabacionesViejas().catch((error) => console.error("[cron] grabaciones", error));
+  await purgarTranscripcionesViejas().catch((error) => console.error("[cron] transcripciones", error));
 
   return NextResponse.json(correos);
 }

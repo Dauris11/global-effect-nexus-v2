@@ -4,10 +4,10 @@ import { consultar, consultarUna } from "@/lib/db";
 import { enviarPush, pushDisponible } from "@/server/push/envio";
 
 /**
- * Despacho de lo URGENTE por push (decisión de la Fundación, dic 2026). El plan de Vercel solo permite un cron
- * diario, así que el despacho lo dispara la actividad del portal (cada página del portal lo programa con
- * `after()`), con un candado en `push_despacho` para que corra como mucho una vez por minuto. El cron diario
- * queda de respaldo.
+ * Despacho de lo URGENTE por push (decisión de la Fundación, dic 2026). Lo dispara la actividad del portal (cada
+ * página lo programa con `after()`) y, para que también salga con el portal cerrado, un cron por minuto a
+ * `/api/cron/correos?rapido=1` (Supabase › Integrations › Cron). Los recordatorios llevan un candado en
+ * `push_despacho` para que se miren como mucho una vez por minuto.
  *
  * Qué sale por push:
  *   1. Avisos de la campana de tipo solicitud, rendición, reunión y transporte (aprobar, decisión, convocatoria;
@@ -48,10 +48,13 @@ async function primeraVez(clave: string): Promise<boolean> {
   return Boolean(fila);
 }
 
-export async function despacharPush(): Promise<void> {
-  if (!pushDisponible() || !(await tomarTurno())) return;
-
-  // 1. Avisos urgentes pendientes (se marcan primero: si dos despachos se cruzan, nadie recibe dos veces).
+/**
+ * Los avisos de la campana que aún no han salido. Sin candado: un aviso creado segundos después de abrir una página se
+ * quedaba esperando a que alguien volviera a entrar, y no llegaba al teléfono. Aquí no hace falta: la propia UPDATE
+ * reparte cada aviso a un solo despacho, y cuando no hay nada pendiente es una lectura por índice.
+ */
+async function despacharAvisos(): Promise<void> {
+  if (!(await consultarUna(`SELECT 1 FROM notificacion WHERE push_enviado_en IS NULL LIMIT 1`))) return;
   const avisos = await consultar<{ id: string; usuario_id: string; titulo: string; mensaje: string; enlace: string | null; tipo: string }>(
     `UPDATE notificacion SET push_enviado_en = now()
       WHERE push_enviado_en IS NULL
@@ -60,12 +63,22 @@ export async function despacharPush(): Promise<void> {
       RETURNING id, usuario_id, titulo, mensaje, enlace, tipo`,
     [TIPOS_URGENTES],
   );
-  // Lo no urgente se descarta para que no se quede pendiente para siempre.
-  await consultar(`UPDATE notificacion SET push_enviado_en = now() WHERE push_enviado_en IS NULL AND NOT (tipo = ANY($1))`, [TIPOS_URGENTES]);
+  // Lo no urgente (y lo de hace más de un día) se descarta para que no se quede pendiente para siempre.
+  await consultar(
+    `UPDATE notificacion SET push_enviado_en = now()
+      WHERE push_enviado_en IS NULL AND (NOT (tipo = ANY($1)) OR created_at <= now() - interval '1 day')`,
+    [TIPOS_URGENTES],
+  );
 
   for (const a of avisos) {
     await enviarPush(a.usuario_id, { titulo: a.titulo, cuerpo: a.mensaje, url: a.enlace ?? "/inicio", etiqueta: `aviso-${a.id}` });
   }
+}
+
+export async function despacharPush(): Promise<void> {
+  if (!pushDisponible()) return;
+  await despacharAvisos();
+  if (!(await tomarTurno())) return;
 
   // 2. Recordatorio de reunión, a los minutos que eligió quien la agendó (0212; antes 15 fijos). Se compara fecha y
   //    hora juntas (un aviso de 60 min a las 23:30 para una de las 00:15 cruza la medianoche) y llega también a los

@@ -7,8 +7,7 @@ import { cerrarAsistencia } from "./sala";
 
 /**
  * Las grabaciones duran un mes (decisión de la Fundación, 22 dic 2026). Las corre el cron diario; mientras tanto, lo
- * vencido ya no se ve ni se abre (`grabacionesDeReunion`). La
- * transcripción y la minuta se quedan.
+ * vencido ya no se ve ni se abre (`grabacionesDeReunion`).
  */
 export async function purgarGrabacionesViejas(): Promise<number> {
   const viejas = await consultar<{ id: string; reunion_id: string; partes: number }>(
@@ -26,6 +25,24 @@ export async function purgarGrabacionesViejas(): Promise<number> {
   }
 
   return borradas;
+}
+
+/**
+ * Lo que Elly transcribió dura lo mismo, y con ello el borrador que nadie guardó. La minuta guardada se queda: ya no es
+ * de Elly, la aprobó quien dirige. Antes de borrarse se puede exportar desde el acta.
+ */
+export async function purgarTranscripcionesViejas(): Promise<void> {
+  await enTransaccion(async (cliente) => {
+    const { rows } = await cliente.query<{ reunion_id: string }>("DELETE FROM reunion_transcripcion WHERE dicho_en < now() - make_interval(days => $1) RETURNING reunion_id", [DIAS_GRABACION]);
+    const reuniones = [...new Set(rows.map((r) => r.reunion_id))];
+
+    if (reuniones.length === 0) return;
+    await cliente.query(
+      `UPDATE reunion r SET minuta_borrador = NULL
+        WHERE r.id = ANY($1::uuid[]) AND NOT EXISTS (SELECT 1 FROM reunion_transcripcion t WHERE t.reunion_id = r.id)`,
+      [reuniones],
+    );
+  });
 }
 
 /**

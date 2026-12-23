@@ -118,7 +118,9 @@ export async function iniciarGrabacionAction(reunionId: string, tipo: TipoGrabac
   const uso = await consultarUna<{ bytes: number }>("SELECT coalesce(sum(bytes), 0)::float8 AS bytes FROM reunion_grabacion WHERE borrada_en IS NULL");
 
   // Las grabaciones comparten el espacio con los documentos del portal: antes de llenarlo, se deja de grabar.
-  if ((uso?.bytes ?? 0) >= MAXIMO_GRABACIONES_BYTES) return { error: "sin_espacio" };
+  const gb = Number(process.env.GRABACIONES_MAX_GB);
+
+  if ((uso?.bytes ?? 0) >= (gb > 0 ? gb * 1e9 : MAXIMO_GRABACIONES_BYTES)) return { error: "sin_espacio" };
   const fila = await consultarUna<{ id: string }>("INSERT INTO reunion_grabacion (reunion_id, grabo_id, tipo, mime) VALUES ($1, $2, $3, $4) RETURNING id", [d.reunion.id, d.usuario.id, tipo, limpio]);
 
   if (!fila) return { error: "error" };

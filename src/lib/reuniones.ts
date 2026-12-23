@@ -174,9 +174,12 @@ export type TipoPista = "audio" | "video" | "pantalla";
 /** Recuadros por página en una sala con mucha gente. */
 export const RECUADROS_POR_PAGINA = 9;
 
-/** Un mes y se borran solas (`server/reuniones/caducidad.ts`). */
+/** Un mes y se borran solas (`server/reuniones/caducidad.ts`): las grabaciones y lo que Elly transcribió. */
 export const DIAS_GRABACION = 30;
 
-/** Tope de una grabación (2 h) y del conjunto: el plan gratis de Supabase trae 1 GB para TODO el portal. */
+/**
+ * Tope de una grabación (2 h) y del conjunto. El del conjunto es para el plan gratis de Supabase, que trae 1 GB para
+ * TODO el portal; con el Pro (100 GB) se sube con `GRABACIONES_MAX_GB`, sin tocar el código.
+ */
 export const MAXIMO_PARTES = 360;
 export const MAXIMO_GRABACIONES_BYTES = 600_000_000;

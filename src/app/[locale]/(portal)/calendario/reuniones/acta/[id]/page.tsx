@@ -47,7 +47,7 @@ export default async function PaginaActa({ params }: { params: Promise<{ locale:
           secondaryActions={
             <>
               <StatusBadge status={reunion.estado} />
-              {dirige && <MenuExportar documentos={[{ tipo: "acta-reunion", etiqueta: t("documento"), params: { id } }]} />}
+              {dirige && <MenuExportar documentos={[{ tipo: "acta-reunion", etiqueta: t("documento"), params: { id } }, ...(frases.length > 0 ? [{ tipo: "transcripcion-reunion" as const, etiqueta: t("documentoTranscripcion"), params: { id } }] : [])]} />}
             </>
           }
         />

@@ -372,6 +372,7 @@
       "habitudes": "Habitudes",
       "accounting": "Accounting",
       "calendar": "Calendar",
+      "meetings": "Meetings",
       "reports": "Reports",
       "settings": "Settings",
       "myClasses": "My classes",
@@ -13498,6 +13499,7 @@
   "actaReunion": {
     "titulo": "Meeting record",
     "documento": "Record with attendance and minutes",
+    "documentoTranscripcion": "Elly's transcript",
     "minuta": "Minutes and agreements",
     "sinMinuta": "The minutes have not been published yet.",
     "escribeMinuta": "Write the agreements, or ask Elly for a draft if it took notes.",

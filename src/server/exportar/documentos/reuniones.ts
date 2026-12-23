@@ -1,6 +1,6 @@
 import { consultarUna } from "@/lib/db";
 import { fechaLarga } from "@/lib/fechas";
-import { asistenciaDeReunion } from "@/server/reuniones/sala";
+import { asistenciaDeReunion, transcripcionDeReunion } from "@/server/reuniones/sala";
 
 import { nombreSeguro, type Documento } from "../documento";
 
@@ -49,6 +49,31 @@ export async function documentoActaReunion(id: string): Promise<Documento | null
       },
       { tipo: "seccion", titulo: "Minuta y acuerdos" },
       { tipo: "parrafo", texto: r.minuta ?? "Todavía no se ha escrito la minuta." },
+    ],
+  };
+}
+
+/** Lo que Elly transcribió, palabra por palabra. Dura un mes en el portal: este documento es la copia que se guarda. */
+export async function documentoTranscripcionReunion(id: string): Promise<Documento | null> {
+  const [r, frases] = await Promise.all([
+    consultarUna<{ folio: number; titulo: string; fecha: string; organizador: string }>(
+      `SELECT r.folio, r.titulo, to_char(r.fecha, 'YYYY-MM-DD') AS fecha, u.nombre AS organizador
+         FROM reunion r JOIN usuario u ON u.id = r.organizador_usuario_id WHERE r.id = $1`,
+      [id],
+    ),
+    transcripcionDeReunion(id),
+  ]);
+
+  if (!r || frases.length === 0) return null;
+
+  return {
+    titulo: "Transcripción de reunión",
+    subtitulo: r.titulo,
+    nombreArchivo: nombreSeguro(`transcripcion-${r.folio}-${r.titulo}`),
+    bloques: [
+      { tipo: "datos", filas: [["Folio", r.folio], ["Fecha", fechaLarga(r.fecha, "es")], ["Organiza", r.organizador]] },
+      { tipo: "parrafo", texto: "Transcripción automática de Elly AI. Puede tener errores: el documento oficial es el acta." },
+      { tipo: "tabla", nombreHoja: "Transcripción", columnas: ["Hora", "Persona", "Lo que dijo"], alinear: ["c", "l", "l"], filas: frases.map((f) => [f.hora, f.nombre, f.texto]) },
     ],
   };
 }

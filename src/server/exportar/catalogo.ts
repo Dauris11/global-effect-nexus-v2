@@ -14,7 +14,7 @@ import {
   documentoPlanDeEstudios,
   documentoRiesgo,
 } from "./documentos/listas";
-import { documentoActaReunion } from "./documentos/reuniones";
+import { documentoActaReunion, documentoTranscripcionReunion } from "./documentos/reuniones";
 import {
   documentoAsistenciaMateria,
   documentoReporteEstudiantes,
@@ -49,6 +49,7 @@ const id = (p: URLSearchParams, clave = "id") => {
 export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
   // Sin permiso general: la baja quien dirige ESA reunión (organizador o `reuniones.gestionar`), también un estudiante.
   "acta-reunion": { permisos: [], puede: async (usuario, p) => Boolean((await reunionDeSala(p.get("id") ?? "", usuario))?.dirige), formatos: FORMATOS_DE["acta-reunion"], entidad: "reunion", construir: async (p) => (id(p) ? documentoActaReunion(id(p)!) : null) },
+  "transcripcion-reunion": { permisos: [], puede: async (usuario, p) => Boolean((await reunionDeSala(p.get("id") ?? "", usuario))?.dirige), formatos: FORMATOS_DE["transcripcion-reunion"], entidad: "reunion", construir: async (p) => (id(p) ? documentoTranscripcionReunion(id(p)!) : null) },
   ficha: { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["ficha"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoFicha(id(p)!) : null) },
   "expediente-completo": { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["expediente-completo"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoExpedienteCompleto(id(p)!) : null) },
   record: { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["record"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoRecord(id(p)!) : null) },

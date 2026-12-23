@@ -372,6 +372,7 @@
       "habitudes": "Habitudes",
       "accounting": "Contabilidad",
       "calendar": "Calendario",
+      "meetings": "Reuniones",
       "reports": "Reportes",
       "settings": "Configuración",
       "myClasses": "Mis clases",
@@ -13498,6 +13499,7 @@
   "actaReunion": {
     "titulo": "Acta de la reunión",
     "documento": "Acta con asistencia y minuta",
+    "documentoTranscripcion": "Transcripción de Elly",
     "minuta": "Minuta y acuerdos",
     "sinMinuta": "Todavía no se ha publicado la minuta.",
     "escribeMinuta": "Escribe los acuerdos, o pídele a Elly un borrador si tomó notas.",

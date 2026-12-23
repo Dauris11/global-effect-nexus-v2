@@ -165,14 +165,23 @@ export async function cerrarAsistencia(cliente: PoolClient, reunionId: string): 
   await asistenciaAClase(cliente, reunionId);
 }
 
-export type FraseReunion = { id: string; nombre: string; hora: string; texto: string };
+export type FraseReunion = {
+  id: string;
+  nombre: string;
+  hora: string;
+  texto: string;
+  /** Día en que se borra sola, `YYYY-MM-DD`. */
+  caduca: string;
+};
 
 export async function transcripcionDeReunion(reunionId: string): Promise<FraseReunion[]> {
   return consultar<FraseReunion>(
-    `SELECT t.id::text AS id, u.nombre, to_char(t.dicho_en AT TIME ZONE 'America/Santo_Domingo', 'HH24:MI') AS hora, t.texto
+    `SELECT t.id::text AS id, u.nombre, to_char(t.dicho_en AT TIME ZONE 'America/Santo_Domingo', 'HH24:MI') AS hora, t.texto,
+            to_char((t.dicho_en + make_interval(days => $2)) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS caduca
        FROM reunion_transcripcion t JOIN usuario u ON u.id = t.usuario_id
-      WHERE t.reunion_id = $1 ORDER BY t.dicho_en, t.id LIMIT 5000`,
-    [reunionId],
+      WHERE t.reunion_id = $1 AND t.dicho_en > now() - make_interval(days => $2)
+      ORDER BY t.dicho_en, t.id LIMIT 5000`,
+    [reunionId, DIAS_GRABACION],
   );
 }
 
