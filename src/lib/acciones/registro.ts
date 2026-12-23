@@ -16,6 +16,7 @@ export type IdAccion =
   | "estudiante.requisitos"
   | "estudiante.situacion"
   | "estudiante.patrocinador"
+  | "estudiante.sancion"
   | "estudiante.tarea"
   | "activo.prestar"
   | "activo.devolver"
@@ -44,6 +45,7 @@ export const ACCIONES: readonly AccionEntidad[] = [
   { id: "estudiante.tarea", entidad: "estudiante", icono: "tarea", permiso: "operaciones.escribir" },
   { id: "estudiante.patrocinador", entidad: "estudiante", icono: "patrocinador", permiso: "patrocinadores.escribir", visible: (c) => c.becado === true },
   { id: "estudiante.situacion", entidad: "estudiante", icono: "situacion", permiso: "expedientes.escribir", visible: (c) => c.becado === true },
+  { id: "estudiante.sancion", entidad: "estudiante", icono: "sancion", permiso: "expedientes.escribir", visible: (c) => c.becado === true },
   { id: "activo.prestar", entidad: "activo", icono: "prestar", permiso: "inventario.escribir", visible: (c) => c.estado === "operativo" },
   { id: "activo.devolver", entidad: "activo", icono: "devolver", permiso: "inventario.escribir", visible: (c) => c.estado === "prestado" || c.estado === "mantenimiento" },
   { id: "activo.custodio", entidad: "activo", icono: "custodio", permiso: "inventario.escribir", visible: (c) => c.estado !== "baja" },
@@ -67,7 +69,7 @@ export function accionesDe(tipo: TipoEntidad, puede: (permiso: Permiso) => boole
 export function accionPrimaria(acciones: readonly AccionEntidad[], contexto: ContextoAccion): AccionEntidad | null {
   const requisitos = acciones.find((a) => a.id === "estudiante.requisitos");
 
-  if (requisitos && (contexto.servicio === false || contexto.reunion === false)) return requisitos;
+  if (requisitos && ((contexto.servicio === false && !contexto.servicioExcusado) || (contexto.reunion === false && !contexto.reunionExcusada))) return requisitos;
   if (acciones.some((a) => a.id === "activo.devolver")) return acciones.find((a) => a.id === "activo.devolver") ?? null;
 
   return null;

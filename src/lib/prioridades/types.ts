@@ -59,6 +59,7 @@ export const TIPOS_PRIORIDAD = [
   "materia_por_elegir",
   "servicio_del_mes",
   "reunion_del_mes",
+  "sancion_por_leer",
   // habitudes
   "visita_hoy",
   "visita_semana",

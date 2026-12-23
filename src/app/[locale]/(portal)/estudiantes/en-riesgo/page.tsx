@@ -3,6 +3,11 @@ import { EntityLink } from "@/components/acciones/entity-link";
 import { HeartHandshake, Mail, MessageCircle, ShieldCheck } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
+import { NextIntlClientProvider } from "next-intl";
+
+import { NuevaSancion } from "@/components/sanciones/nueva-sancion";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,9 +41,10 @@ function enlaceWhatsapp(telefono: string | null): string | null {
 export default async function PaginaRiesgo({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
 
-  await requerirPermiso("expedientes.leer");
+  const usuario = await requerirPermiso("expedientes.leer");
+  const puedeSancionar = usuarioTienePermiso(usuario, "expedientes.escribir");
 
-  const [t, te, filas] = await Promise.all([getTranslations({ locale, namespace: "risk" }), getTranslations({ locale, namespace: "export" }), estudiantesEnRiesgo()]);
+  const [mensajes, t, te, filas] = await Promise.all([mensajesCliente(["sanciones"]), getTranslations({ locale, namespace: "risk" }), getTranslations({ locale, namespace: "export" }), estudiantesEnRiesgo()]);
   const nota = (n: number | null) => (n === null ? "—" : n.toFixed(2));
 
   const motivos = (f: EstudianteEnRiesgo) =>
@@ -120,9 +126,16 @@ export default async function PaginaRiesgo({ params }: { params: Promise<{ local
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   {contacto(f)}
-                  <Button asChild size="sm" className="max-sm:w-full">
-                    <Link href={`/estudiantes/expedientes/${f.id}?seccion=academic`}>{t("openRecord")}</Link>
-                  </Button>
+                  <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
+                    {puedeSancionar && (
+                      <NextIntlClientProvider messages={mensajes}>
+                        <NuevaSancion estudiante={{ id: f.id, nombre: f.nombre, con_cuenta: f.conCuenta }} motivoInicial="calificaciones" variante="outline" tamano="sm" />
+                      </NextIntlClientProvider>
+                    )}
+                    <Button asChild size="sm">
+                      <Link href={`/estudiantes/expedientes/${f.id}?seccion=academic`}>{t("openRecord")}</Link>
+                    </Button>
+                  </div>
                 </div>
               </li>
             ))}</Paginado>

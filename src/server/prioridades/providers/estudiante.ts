@@ -1,9 +1,13 @@
+import { claveDia } from "@/lib/fechas";
 import { claveMes } from "@/lib/fechas";
+import { estadoReunion, estadoServicio } from "@/lib/servicio-mensual";
 import { ventanaVigente } from "@/server/global360/consultas";
 import { consultar } from "@/lib/db";
 import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
 import { evidenciasDelEstudiante, fechasDelMes } from "@/server/bienestar/evidencias";
 import { condicionEnLaFundacion, estudianteDeUsuario, reunionesEstudiante } from "@/server/estudiantes/portal";
+
+import { sancionesSinLeer } from "@/server/sanciones/consultas";
 
 import { diaComoFecha, type ItemCrudo, type Proveedor } from "../tipos";
 
@@ -20,7 +24,7 @@ const finDeMes = (dia: string) => {
  */
 export const proveedorEstudiante: Proveedor = {
   nombre: "estudiante",
-  tipos: ["tarea_por_entregar", "materia_por_elegir", "servicio_del_mes", "reunion_del_mes"],
+  tipos: ["tarea_por_entregar", "materia_por_elegir", "servicio_del_mes", "reunion_del_mes", "sancion_por_leer"],
   async getItems({ usuario, userId, hoy }) {
     const estudiante = await estudianteDeUsuario(usuario.id);
     if (!estudiante) return [];
@@ -76,13 +80,30 @@ export const proveedorEstudiante: Proveedor = {
     // Servicio y reunión del mes son de la beca: el externo de 360 solo ve tareas y prematrícula.
     if (estudiante.tipo !== "becado") return items;
 
+    if (estudiante.id) {
+      for (const s of await sancionesSinLeer(estudiante.id)) {
+        items.push({
+          id: `sancion_por_leer:${s.id}`,
+          tipo: "sancion_por_leer",
+          titulo: "Leer una sanción que te pusieron",
+          contexto: "Nota de administración",
+          modulo: "estudiante",
+          href: "/portal/estudiante/sanciones",
+          // Sin fecha caería en «Más adelante», plegado: una sanción se lee hoy.
+          venceEn: diaComoFecha(claveDia()),
+          responsableId: userId,
+          accion: { label: "Leer", kind: "link" },
+        });
+      }
+    }
+
     const delMes = condicion.find((m) => m.mes === mes);
     const fin = diaComoFecha(finDeMes(hoy));
     // La última evidencia del mes decide el aviso: rechazada pide corregir; pendiente ya está en
     // manos de administración y no se le recuerda nada.
     const evidencia = evidencias.find((e) => e.mes === mes);
     const limite = fechas?.servicio_limite ? diaComoFecha(fechas.servicio_limite) : fin;
-    if (!delMes?.hizo_servicio && evidencia?.estado !== "pendiente") {
+    if (estadoServicio(delMes) === "pendiente" && evidencia?.estado !== "pendiente") {
       const rechazada = evidencia?.estado === "rechazada";
       items.push({
         id: `servicio_del_mes:${estudiante.id}`,
@@ -96,7 +117,7 @@ export const proveedorEstudiante: Proveedor = {
         accion: { label: rechazada ? "Corregir" : "Subir evidencia", kind: "link" },
       });
     }
-    if (!delMes?.asistio_reunion) {
+    if (estadoReunion(delMes) === "pendiente") {
       // La fecha que fijó administración manda; si no hay, la reunión agendada que tenga este mes.
       const fijada = fechas?.reunion_fecha && fechas.reunion_fecha >= hoy ? fechas.reunion_fecha : null;
       const programada = fijada ?? reuniones.find((r) => r.fecha.startsWith(mes) && r.fecha >= hoy)?.fecha.slice(0, 10) ?? null;

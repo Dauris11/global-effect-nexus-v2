@@ -8,6 +8,9 @@ import { obtenerExpediente } from "@/server/expedientes/consultas";
 import { seguimientoDelEstudiante } from "@/server/expedientes/seguimiento";
 import { catalogoDelEstudiante, recordNativoDelEstudiante } from "@/server/universidades/consultas";
 
+import { estadoSancion } from "@/lib/sanciones";
+import { sancionesDelEstudiante } from "@/server/sanciones/consultas";
+
 import { traducir } from "../traducir";
 import { nombreSeguro, type Bloque, type Documento } from "../documento";
 
@@ -36,7 +39,7 @@ export async function documentoFicha(id: string): Promise<Documento | null> {
 
   if (!e) return null;
 
-  const [t, catalogo, seg, foto] = await Promise.all([traducir("records"), catalogoDelEstudiante(id), seguimientoDelEstudiante(id), fotoDe(e.foto_url)]);
+  const [ts, sanciones, t, catalogo, seg, foto] = await Promise.all([traducir("sanciones"), sancionesDelEstudiante(id), traducir("records"), catalogoDelEstudiante(id), seguimientoDelEstudiante(id), fotoDe(e.foto_url)]);
   const enumerado = (grupo: string, v: string | null) => (v ? (t.has(`${grupo}.${v}` as never) ? t(`${grupo}.${v}` as never) : v) : null);
   const fecha = (v: string | null) => (v ? fechaLarga(v, "es") : null);
   const direccion = [e.direccion, e.sector, e.comunidad, e.ciudad_residencia].filter(Boolean).join(", ") || null;
@@ -84,6 +87,18 @@ export async function documentoFicha(id: string): Promise<Documento | null> {
 
   if (e.amonestaciones || e.notas_adicionales) {
     bloques.push({ tipo: "seccion", titulo: t("v2.followUp.notes") }, { tipo: "datos", filas: [[t("field.warnings"), e.amonestaciones], [t("field.notes"), e.notas_adicionales]] });
+  }
+
+  if (sanciones.length > 0) {
+    bloques.push(
+      { tipo: "seccion", titulo: ts("titulo") },
+      {
+        tipo: "tabla",
+        nombreHoja: "Sanciones",
+        columnas: ["Fecha", ts("campoMotivo"), "Nota", "Estado"],
+        filas: sanciones.map((s) => [fechaLarga(s.creada_en, "es"), ts(`motivo.${s.motivo}`), s.nota, ts(`estado.${estadoSancion(s)}`)]),
+      },
+    );
   }
 
   return {

@@ -95,9 +95,9 @@ export async function clasesYServiciosPorEstudiante(p: Periodo): Promise<FilaEst
         GROUP BY 1
      ),
      servicio AS (
-       SELECT r.estudiante_id, count(*) AS meses, count(*) FILTER (WHERE r.hizo_servicio) AS con_servicio,
+       SELECT r.estudiante_id, count(*) FILTER (WHERE r.hizo_servicio OR NOT r.servicio_excusado) AS meses, count(*) FILTER (WHERE r.hizo_servicio) AS con_servicio,
               count(*) FILTER (WHERE r.asistio_reunion) AS reuniones
-         FROM registro_servicio r JOIN meses m ON m.mes = r.mes
+         FROM cumplimiento_mensual r JOIN meses m ON m.mes = r.mes
         GROUP BY 1
      )
      SELECT e.id, e.nombre, e.estado::text AS estado,

@@ -11,6 +11,8 @@ export type EstudianteEnRiesgo = {
   carrera: string | null;
   email: string | null;
   telefono: string | null;
+  /** Tiene cuenta del portal: sin ella no le llega ningún aviso. */
+  conCuenta: boolean;
   indice: number | null;
   umbralAcumulado: number;
   periodo: string | null;
@@ -38,11 +40,12 @@ export async function estudiantesEnRiesgo(ids?: readonly string[]): Promise<Estu
     carrera: string | null;
     email: string | null;
     telefono: string | null;
+    con_cuenta: boolean;
     indice: number | null;
     minimo_acumulado: number | null;
     minimo_periodo: number | null;
   }>(
-    `SELECT e.id, e.nombre, u.siglas AS universidad, c.nombre AS carrera, e.email::text AS email, e.telefono,
+    `SELECT e.id, e.nombre, u.siglas AS universidad, c.nombre AS carrera, e.email::text AS email, e.telefono, e.usuario_id IS NOT NULL AS con_cuenta,
             indice_efectivo(e.id)::float8 AS indice,
             u.indice_minimo_acumulado::float8 AS minimo_acumulado, u.indice_minimo_periodo::float8 AS minimo_periodo
        FROM estudiante e
@@ -84,6 +87,7 @@ export async function estudiantesEnRiesgo(ids?: readonly string[]): Promise<Estu
               carrera: b.carrera,
               email: b.email,
               telefono: b.telefono,
+              conCuenta: b.con_cuenta,
               indice: b.indice,
               umbralAcumulado,
               periodo: ultimo?.periodo ?? null,

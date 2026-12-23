@@ -45,6 +45,7 @@ export const MODULO_DE_TIPO: Record<TipoPrioridad, string> = {
   materia_por_elegir: "estudiante",
   servicio_del_mes: "estudiante",
   reunion_del_mes: "estudiante",
+  sancion_por_leer: "estudiante",
   visita_hoy: "habitudes",
   visita_semana: "habitudes",
   evidencia_faltante: "habitudes",

@@ -41,6 +41,7 @@ import { historial360DelEstudiante } from "@/server/estudiantes/historial-360";
 import { notasDelEstudiante } from "@/server/estudiantes/portal";
 import { costoDeEstudiante, datosRegistroCostos, gastosDeEstudiante, periodosParaCostos } from "@/server/costos/consultas";
 import { cuentaVinculada, cuentasEstudianteSinVincular, obtenerExpediente } from "@/server/expedientes/consultas";
+import { sancionesDelEstudiante } from "@/server/sanciones/consultas";
 import { cambiosDePlanDelEstudiante, seguimientoDelEstudiante } from "@/server/expedientes/seguimiento";
 
 // Leer un expediente en papel con la IA (varias páginas) puede tardar 20–40 s.
@@ -160,8 +161,8 @@ export default async function PaginaExpediente({
 
   // Todo se pide UNA vez: las pestañas son del cliente y no recargan la ficha.
   // Son las filas de UNA persona (unas decenas), no un agregado sobre la tabla.
-  const mensajes = await mensajesCliente(["records", "catalog", "recordLiceo", "costs", "estados", "historial360", "historialNotas"]);
-  const [notas, historial360, inscripciones, asignaciones, cuenta, cuentasLibres, seguimiento, catalogo, arbol, archivos, record, indice, umbrales, cambios, catalogo360, academias] = await Promise.all([
+  const mensajes = await mensajesCliente(["records", "catalog", "recordLiceo", "costs", "estados", "historial360", "historialNotas", "sanciones"]);
+  const [notas, historial360, inscripciones, asignaciones, cuenta, cuentasLibres, seguimiento, catalogo, arbol, archivos, record, indice, umbrales, cambios, catalogo360, sanciones, academias] = await Promise.all([
     notasDelEstudiante(expediente.id),
     historial360DelEstudiante(expediente.id),
     inscripcionesDelEstudiante(expediente.id),
@@ -182,6 +183,7 @@ export default async function PaginaExpediente({
           periodos: periodos.map((p) => ({ id: p.id, nombre: p.nombre })),
         }))
       : Promise.resolve(null),
+    sancionesDelEstudiante(expediente.id),
     puedeEditar && ["entrevistado", "reclutado", "postulado", "academia_liderazgo"].includes(expediente.estado)
       ? catalogoAcademias({}).then((lista) =>
           lista
@@ -369,7 +371,7 @@ export default async function PaginaExpediente({
             ),
             followUp: (
               <>
-                <TabSeguimiento e={expediente} seg={seguimiento} />
+                <TabSeguimiento e={expediente} seg={seguimiento} sanciones={sanciones} puedeEditar={puedeEditar} />
                 <TabPatrocinio seg={seguimiento} />
               </>
             ),

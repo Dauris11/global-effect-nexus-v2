@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { SidePanelForm } from "@/components/app/side-panel-form";
+import { CamposSancion } from "@/components/sanciones/campos-sancion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,6 +16,7 @@ import { cambiarSituacionExpediente } from "@/server/expedientes/acciones";
 import { operarActivo } from "@/server/inventario/acciones";
 import { crearTarea } from "@/server/operaciones/acciones";
 import { asignarBeca } from "@/server/patrocinadores/acciones";
+import { crearSancion } from "@/server/sanciones/acciones";
 import { opcionesDeAccion, type OpcionAccion, type VistaRapida } from "@/server/vista-rapida/acciones";
 
 type Resultado = { estado: string };
@@ -27,6 +29,7 @@ function serverActionDe(id: AccionEntidad["id"]): Accion {
   if (id === "estudiante.requisitos") return marcarServicio as Accion;
   if (id === "estudiante.situacion") return cambiarSituacionExpediente as Accion;
   if (id === "estudiante.patrocinador") return asignarBeca as Accion;
+  if (id === "estudiante.sancion") return crearSancion as Accion;
   if (id.endsWith(".tarea")) return crearTarea as Accion;
 
   return operarActivo as Accion;
@@ -106,7 +109,9 @@ export function FormularioAccion({
           <input type="hidden" name="estudiante" value={vista.id} />
           <input type="hidden" name="mes" value={mes} />
           <p className="text-meta">{t("form.mes", { mes })}</p>
-          {/* `marcarServicio` guarda las dos casillas juntas: llegan precargadas para no borrar la otra. */}
+          {/* Cómo estaban al abrir: `marcarServicio` escribe solo la casilla que cambió y no pisa la otra. */}
+          <input type="hidden" name="servicio_antes" value={vista.contexto.servicio === true ? "1" : "0"} />
+          <input type="hidden" name="reunion_antes" value={vista.contexto.reunion === true ? "1" : "0"} />
           <label className="flex min-h-11 items-center gap-2.5 text-sm text-tinta">
             <input type="checkbox" name="servicio" value="1" defaultChecked={vista.contexto.servicio === true} className="size-4 accent-marca-500" />
             {t("form.servicio")}
@@ -154,6 +159,13 @@ export function FormularioAccion({
             <Label htmlFor="monto">{t("form.monto")}</Label>
             <Input id="monto" name="monto" inputMode="decimal" required />
           </div>
+        </>
+      )}
+
+      {accion.id === "estudiante.sancion" && (
+        <>
+          <input type="hidden" name="estudiante" value={vista.id} />
+          <CamposSancion conCuenta={vista.contexto.conCuenta === true} />
         </>
       )}
 

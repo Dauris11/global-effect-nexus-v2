@@ -86,6 +86,8 @@ async function estudiante(id: string): Promise<VistaRapida | null> {
     mes: string;
     servicio: boolean | null;
     reunion: boolean | null;
+    servicio_excusado: boolean | null;
+    reunion_excusada: boolean | null;
     solicitudes: number;
     tareas: number;
     usuario_id: string | null;
@@ -94,7 +96,7 @@ async function estudiante(id: string): Promise<VistaRapida | null> {
     `SELECT e.nombre, e.estado::text, e.tipo::text, ${fotoDeEstudiante("e")} AS foto,
             COALESCE(u.siglas, u.nombre, e.universidad) AS universidad, COALESCE(c.nombre, e.programa) AS carrera,
             pb.id AS patrocinador_id, pb.nombre AS patrocinador,
-            ${MES_RD} AS mes, rs.hizo_servicio AS servicio, rs.asistio_reunion AS reunion,
+            ${MES_RD} AS mes, rs.hizo_servicio AS servicio, rs.asistio_reunion AS reunion, rs.servicio_excusado, rs.reunion_excusada,
             (SELECT count(*)::int FROM solicitud s WHERE s.estudiante_id = e.id
                 AND s.estado::text NOT IN ('completada', 'cancelada', 'rechazada', 'entregado')) AS solicitudes,
             (SELECT count(*)::int FROM tarea t WHERE t.entidad_tipo = 'estudiante' AND t.entidad_id = e.id
@@ -113,7 +115,7 @@ async function estudiante(id: string): Promise<VistaRapida | null> {
               SELECT p.id, p.nombre FROM asignacion_beca ab JOIN patrocinador p ON p.id = ab.patrocinador_id
                WHERE ab.estudiante_id = e.id AND ab.estado = 'activo'
                ORDER BY ab.fecha_inicio DESC LIMIT 1) pb ON true
-       LEFT JOIN registro_servicio rs ON rs.estudiante_id = e.id AND rs.mes = ${MES_RD}
+       LEFT JOIN cumplimiento_mensual rs ON rs.estudiante_id = e.id AND rs.mes = ${MES_RD}
       WHERE e.id = $1`,
     [id],
   );
@@ -138,7 +140,7 @@ async function estudiante(id: string): Promise<VistaRapida | null> {
     ],
     relaciones,
     href: rutaDeEntidad("estudiante", id),
-    contexto: { mes: f.mes, servicio: Boolean(f.servicio), reunion: Boolean(f.reunion), becado: f.tipo === "becado", activo: f.estado === "activo", estado: f.estado, conCuenta: Boolean(f.usuario_id), faltan: f.faltan },
+    contexto: { mes: f.mes, servicio: Boolean(f.servicio), reunion: Boolean(f.reunion), servicioExcusado: Boolean(f.servicio_excusado), reunionExcusada: Boolean(f.reunion_excusada), becado: f.tipo === "becado", activo: f.estado === "activo", estado: f.estado, conCuenta: Boolean(f.usuario_id), faltan: f.faltan },
   };
 }
 

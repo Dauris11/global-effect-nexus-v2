@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/app/status-badge";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
 import { ALERTA_RIESGO } from "@/lib/paleta";
+import { cumpleElMes } from "@/lib/servicio-mensual";
 import { cn } from "@/lib/utils";
 import { marcarServicio } from "@/server/bienestar/acciones";
 import type { FilaServicio } from "@/server/bienestar/consultas";
@@ -24,9 +25,9 @@ import { Paginado } from "@/components/app/paginado";
  * queda marcada tras un error es peor que una que no se deja marcar: dice que
  * el dato está guardado cuando no lo está.
  *
- * Las dos marcas viajan juntas en cada envío aunque solo cambie una. La fila de
- * la base guarda las dos y el navegador conoce las dos; mandar solo la que
- * cambió obligaría al servidor a leer la otra para no borrarla.
+ * Viaja SOLO la marca que cambió: mientras esta planilla está abierta, un
+ * estudiante puede estar marcando su asistencia con el QR, y mandar también lo
+ * que se ve aquí la borraría.
  */
 export function PlanillaServicios({
   filas,
@@ -41,34 +42,29 @@ export function PlanillaServicios({
 
   /** Lo marcado en pantalla mientras el servidor confirma. */
   const [local, setLocal] = useState<
-    Record<string, { servicio: boolean; reunion: boolean }>
+    Record<string, { servicio?: boolean; reunion?: boolean }>
   >({});
   const [guardando, setGuardando] = useState<string | null>(null);
   const [fallo, setFallo] = useState(false);
   const [, empezar] = useTransition();
 
-  const estadoDe = (fila: FilaServicio) =>
-    local[fila.estudiante_id] ?? {
-      servicio: fila.hizo_servicio,
-      reunion: fila.asistio_reunion,
-    };
+  const estadoDe = (fila: FilaServicio) => ({ servicio: fila.hizo_servicio, reunion: fila.asistio_reunion, ...local[fila.estudiante_id] });
 
   function marcar(fila: FilaServicio, campo: "servicio" | "reunion") {
     if (!puedeEscribir) return;
 
-    const previo = estadoDe(fila);
-    const siguiente = { ...previo, [campo]: !previo[campo] };
+    const previo = estadoDe(fila)[campo];
+    const poner = (valor: boolean) => setLocal((estado) => ({ ...estado, [fila.estudiante_id]: { ...estado[fila.estudiante_id], [campo]: valor } }));
 
     setFallo(false);
-    setLocal((estado) => ({ ...estado, [fila.estudiante_id]: siguiente }));
+    poner(!previo);
     setGuardando(fila.estudiante_id);
 
     empezar(async () => {
       const datos = new FormData();
       datos.set("estudiante", fila.estudiante_id);
       datos.set("mes", mes);
-      datos.set("servicio", siguiente.servicio ? "1" : "0");
-      datos.set("reunion", siguiente.reunion ? "1" : "0");
+      datos.set(campo, previo ? "0" : "1");
 
       const resultado = await marcarServicio({ estado: "inicial" }, datos);
 
@@ -76,7 +72,7 @@ export function PlanillaServicios({
 
       if (resultado.estado !== "ok") {
         // Vuelve a como estaba: una casilla marcada que no se guardó miente.
-        setLocal((estado) => ({ ...estado, [fila.estudiante_id]: previo }));
+        poner(previo);
         setFallo(true);
       }
     });
@@ -99,6 +95,7 @@ export function PlanillaServicios({
             <tr className="text-muted-foreground border-b text-left text-xs">
               <th className="w-10 py-2 font-medium">#</th>
               <th className="py-2 font-medium">{t("student")}</th>
+              <th className="w-16 py-2 font-medium">{t("group")}</th>
               <th className="py-2 font-medium">{t("program")}</th>
               <th className="w-32 py-2 text-center font-medium">
                 {t("service")}
@@ -122,6 +119,7 @@ export function PlanillaServicios({
                     {indice + 1}
                   </td>
                   <td className="py-2 font-medium">{fila.nombre}</td>
+                  <td className="py-2 tabular-nums">{fila.grupo ?? "—"}</td>
                   <td className="text-muted-foreground py-2 text-xs">
                     {fila.programa ?? "—"}
                   </td>
@@ -129,6 +127,7 @@ export function PlanillaServicios({
                   <td className="py-2 text-center">
                     <Casilla
                       marcada={marcas.servicio}
+                      excusada={fila.servicio_excusado}
                       ocupada={ocupada}
                       activa={puedeEscribir}
                       etiqueta={`${t("service")} · ${fila.nombre}`}
@@ -139,6 +138,7 @@ export function PlanillaServicios({
                   <td className="py-2 text-center">
                     <Casilla
                       marcada={marcas.reunion}
+                      excusada={fila.reunion_excusada}
                       ocupada={ocupada}
                       activa={puedeEscribir}
                       etiqueta={`${t("meeting")} · ${fila.nombre}`}
@@ -153,11 +153,7 @@ export function PlanillaServicios({
 
                   <td className="py-2 text-center">
                     <Cumplio
-                      cumplio={
-                        marcas.servicio &&
-                        marcas.reunion &&
-                        (fila.correo === "cumplio" || fila.correo === "no_aplica")
-                      }
+                      cumplio={cumpleElMes({ ...fila, hizo_servicio: marcas.servicio, asistio_reunion: marcas.reunion })}
                     />
                   </td>
                 </tr>
@@ -177,12 +173,14 @@ export function PlanillaServicios({
  */
 function Casilla({
   marcada,
+  excusada,
   ocupada,
   activa,
   etiqueta,
   alPulsar,
 }: {
   marcada: boolean;
+  excusada: boolean;
   ocupada: boolean;
   activa: boolean;
   etiqueta: string;
@@ -203,7 +201,7 @@ function Casilla({
       aria-label={etiqueta}
       className="inline-flex min-h-8 items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
     >
-      <StatusBadge status={marcada ? "cumplio" : "pendiente"} label={marcada ? t("yes") : t("no")} />
+      <StatusBadge status={marcada ? "cumplio" : excusada ? "excusado" : "pendiente"} label={marcada ? t("yes") : excusada ? t("excused") : t("no")} />
     </button>
   );
 }

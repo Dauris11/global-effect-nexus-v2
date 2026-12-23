@@ -18,10 +18,10 @@ import {
  * preguntar antes si existe. Preguntar y luego escribir serían dos viajes y una
  * rendija entre ambos: dos personas marcando a la vez podrían pisarse.
  *
- * SE MANDAN LOS DOS VALORES SIEMPRE, no solo el que cambió. La fila guarda las
- * dos marcas y el formulario conoce las dos; mandar una sola obligaría a leer
- * la otra de la base para no borrarla, que es otra vez la consulta que se
- * quería evitar.
+ * SE ESCRIBE SOLO LO QUE CAMBIÓ (0225). Antes viajaban las dos marcas juntas, y
+ * una planilla abierta desde antes de la reunión borraba, al marcar un servicio,
+ * la asistencia que el estudiante acababa de registrar con el QR. Lo que no
+ * viaja se queda como está en la base.
  *
  * Esto NO deja rastro en `audit_log` por cada clic. Marcar una casilla de
  * asistencia es trabajo rutinario de todos los meses, y un registro por
@@ -49,11 +49,21 @@ export async function marcarServicio(
 
   const estudianteId = String(datos.get("estudiante") ?? "");
   const mes = String(datos.get("mes") ?? "");
-  const servicio = datos.get("servicio") === "1";
-  const reunion = datos.get("reunion") === "1";
+  /** Un formulario con casillas manda además `<campo>_antes`: una casilla vacía no viaja, y así se sabe si la desmarcaron. */
+  const cambio = (campo: "servicio" | "reunion"): boolean | null => {
+    const antes = datos.get(`${campo}_antes`);
+    const ahora = datos.get(campo) === "1";
+
+    if (antes !== null) return (antes === "1") === ahora ? null : ahora;
+
+    return datos.has(campo) ? ahora : null;
+  };
+  const servicio = cambio("servicio");
+  const reunion = cambio("reunion");
 
   if (!esUuid(estudianteId)) return { estado: "no_encontrado" };
   if (!MES.test(mes)) return { estado: "invalido" };
+  if (servicio === null && reunion === null) return { estado: "ok" };
 
   try {
     /*
@@ -63,13 +73,15 @@ export async function marcarServicio(
      */
     const escrito = await consultarUna<{ id: string }>(
       `INSERT INTO registro_servicio
-              (estudiante_id, mes, hizo_servicio, asistio_reunion)
-       SELECT e.id, $2, $3, $4
+              (estudiante_id, mes, hizo_servicio, asistio_reunion, reunion_via, reunion_marcada_en)
+       SELECT e.id, $2, coalesce($3::boolean, FALSE), coalesce($4::boolean, FALSE), CASE WHEN $4 THEN 'lista' END, CASE WHEN $4 THEN now() END
          FROM estudiante e
         WHERE e.id = $1 AND e.estado = 'activo' AND e.tipo = 'becado'
        ON CONFLICT (estudiante_id, mes) DO UPDATE
-          SET hizo_servicio   = EXCLUDED.hizo_servicio,
-              asistio_reunion = EXCLUDED.asistio_reunion
+          SET hizo_servicio      = coalesce($3::boolean, registro_servicio.hizo_servicio),
+              asistio_reunion    = coalesce($4::boolean, registro_servicio.asistio_reunion),
+              reunion_via        = CASE WHEN $4::boolean IS NULL THEN registro_servicio.reunion_via ELSE EXCLUDED.reunion_via END,
+              reunion_marcada_en = CASE WHEN $4::boolean IS NULL THEN registro_servicio.reunion_marcada_en ELSE EXCLUDED.reunion_marcada_en END
        RETURNING id`,
       [estudianteId, mes, servicio, reunion],
     );

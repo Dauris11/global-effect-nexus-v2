@@ -11,6 +11,8 @@ export type MesSeguimiento = {
   mes: string;
   servicio: boolean;
   reunion: boolean;
+  servicioExcusado: boolean;
+  reunionExcusada: boolean;
   /** Derivado de `correo_patrocinador`: nadie lo marca a mano. */
   carta: EstadoCarta;
 };
@@ -74,6 +76,8 @@ export async function seguimientoDelEstudiante(estudianteId: string): Promise<Se
        SELECT m.mes,
               coalesce(r.hizo_servicio, false)   AS servicio,
               coalesce(r.asistio_reunion, false) AS reunion,
+              coalesce(r.servicio_excusado, false) AS "servicioExcusado",
+              coalesce(r.reunion_excusada, false)  AS "reunionExcusada",
               -- Solo escribe carta quien tenía patrocinador ESE mes: una asignación que ya terminó,
                    -- o que empezó después, no obliga a nada.
               CASE WHEN NOT EXISTS (
@@ -85,7 +89,7 @@ export async function seguimientoDelEstudiante(estudianteId: string): Promise<Se
                    ELSE 'no_envio' END AS carta
          FROM meses m
          CROSS JOIN alta
-         LEFT JOIN registro_servicio r ON r.estudiante_id = $1 AND r.mes = m.mes
+         LEFT JOIN cumplimiento_mensual r ON r.estudiante_id = $1 AND r.mes = m.mes
          LEFT JOIN LATERAL (
                 SELECT bool_or(estado = 'reenviado' AND a_tiempo)                    AS ok,
                        bool_or(estado = 'retenido'  AND a_tiempo)                    AS rev,

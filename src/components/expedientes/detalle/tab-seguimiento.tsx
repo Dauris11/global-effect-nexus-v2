@@ -8,13 +8,15 @@ import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { fechaCorta, mesLargo } from "@/lib/fechas";
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
+import { ListaSanciones } from "@/components/sanciones/lista-sanciones";
+import type { Sancion } from "@/lib/sanciones";
 import type { SeguimientoExpediente } from "@/server/expedientes/seguimiento";
 
 import { Paginado } from "@/components/app/paginado";
 const Marca = ({ si }: { si: boolean }) =>
   si ? <CheckCircle2 aria-label="sí" className="text-marca-700 mx-auto size-4" /> : <XCircle aria-label="no" className="text-tinta-3 mx-auto size-4" />;
 
-export async function TabSeguimiento({ e, seg }: { e: ExpedienteCompleto; seg: SeguimientoExpediente }) {
+export async function TabSeguimiento({ e, seg, sanciones, puedeEditar }: { e: ExpedienteCompleto; seg: SeguimientoExpediente; sanciones: readonly Sancion[]; puedeEditar: boolean }) {
   const [t, idioma] = await Promise.all([getTranslations("records"), getLocale()]);
   const lang = idioma === "en" ? "en" : "es";
 
@@ -38,8 +40,8 @@ export async function TabSeguimiento({ e, seg }: { e: ExpedienteCompleto; seg: S
                 <Paginado>{seg.meses.map((m) => (
                   <tr key={m.mes}>
                     <td className="py-2 capitalize">{mesLargo(m.mes, lang)}</td>
-                    <td className="py-2"><Marca si={m.servicio} /></td>
-                    <td className="py-2"><Marca si={m.reunion} /></td>
+                    <td className="py-2">{!m.servicio && m.servicioExcusado ? <p className="text-meta text-center">{t("v2.followUp.excused")}</p> : <Marca si={m.servicio} />}</td>
+                    <td className="py-2">{!m.reunion && m.reunionExcusada ? <p className="text-meta text-center">{t("v2.followUp.excused")}</p> : <Marca si={m.reunion} />}</td>
                     <td className="py-2 text-center"><InsigniaCarta estado={m.carta} /></td>
                   </tr>
                 ))}</Paginado>
@@ -47,6 +49,10 @@ export async function TabSeguimiento({ e, seg }: { e: ExpedienteCompleto; seg: S
             </table>
           </div>
         )}
+      </Seccion>
+
+      <Seccion titulo={t("v2.followUp.sanctions")}>
+        {sanciones.length === 0 ? <p className="text-sm text-tinta-2">{t("v2.followUp.noSanctions")}</p> : <ListaSanciones sanciones={sanciones} modo={puedeEditar ? "administrar" : "lectura"} />}
       </Seccion>
 
       <Seccion titulo={t("v2.followUp.notes")}>

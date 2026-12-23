@@ -763,6 +763,8 @@ export async function eliminarExpediente(
          + (SELECT count(*) FROM record_liceo WHERE estudiante_id = $1)) AS history,
        (SELECT count(*) FROM solicitud WHERE estudiante_id = $1) AS requests,
        ((SELECT count(*) FROM registro_servicio WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM sancion WHERE estudiante_id = $1)
+         + (SELECT count(*) FROM excusa_mensual WHERE estudiante_id = $1)
          + (SELECT count(*) FROM reunion_participante WHERE estudiante_id = $1)
          + (SELECT count(*) FROM reunion WHERE estudiante_id = $1)) AS service,
        ((SELECT count(*) FROM estudiante_material_costo WHERE estudiante_id = $1)

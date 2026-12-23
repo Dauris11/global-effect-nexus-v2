@@ -14,6 +14,8 @@ import { fechaCorta } from "@/lib/fechas";
 import { horaCorta } from "@/lib/parametros";
 import { esImagen } from "@/lib/servicio-mensual";
 import { evidenciasDelEstudiante, fechasDelMes, mesEnCurso } from "@/server/bienestar/evidencias";
+import { NuevaExcusa } from "@/components/bienestar/excusas";
+import { excusasDelEstudiante } from "@/server/bienestar/excusas";
 import { condicionEnLaFundacion, estudianteDeUsuario } from "@/server/estudiantes/portal";
 
 import { Paginado } from "@/components/app/paginado";
@@ -38,12 +40,13 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
   const estudiante = await estudianteDeUsuario(usuario.id);
   const mes = await mesEnCurso();
 
-  const [t, tEstados, fechas, condicion, evidencias, mensajes] = await Promise.all([
+  const [t, tEstados, fechas, condicion, evidencias, excusas, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "servicioMensual" }),
     getTranslations({ locale, namespace: "estados" }),
     fechasDelMes(mes),
     condicionEnLaFundacion(estudiante.id, 1),
     evidenciasDelEstudiante(estudiante.id),
+    excusasDelEstudiante(estudiante.id),
     mensajesCliente(["servicioMensual"]),
   ]);
 
@@ -51,8 +54,8 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
   const delMesEvidencias = evidencias.filter((e) => e.mes === mes);
   const ultima = delMesEvidencias[0];
   // Aprobado en la planilla (a mano o por evidencia) manda sobre el estado de la última evidencia.
-  const estadoServicio = delMes?.hizo_servicio ? "cumplio" : (ultima?.estado ?? "pendiente");
-  const estadoReunion = delMes?.asistio_reunion ? "cumplio" : fechas?.reunion_fecha ? "programada" : "pendiente";
+  const estadoServicio = delMes?.hizo_servicio ? "cumplio" : delMes?.servicio_excusado ? "excusado" : (ultima?.estado ?? "pendiente");
+  const estadoReunion = delMes?.asistio_reunion ? "cumplio" : delMes?.reunion_excusada ? "excusado" : fechas?.reunion_fecha ? "programada" : "pendiente";
 
   const cuandoReunion = fechas?.reunion_fecha
     ? [fechaCorta(fechas.reunion_fecha, idioma), fechas.reunion_hora && horaCorta(fechas.reunion_hora, idioma), fechas.reunion_lugar]
@@ -62,7 +65,14 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
 
   return (
     <div className="animate-entrada space-y-6">
-      <PageHeader title={t("title")} />
+      <PageHeader
+        title={t("title")}
+        secondaryActions={
+          <NextIntlClientProvider messages={mensajes}>
+            <NuevaExcusa />
+          </NextIntlClientProvider>
+        }
+      />
 
       <div className="grid gap-3 md:grid-cols-2">
         <FilaBeca
@@ -81,12 +91,36 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
         />
       </div>
 
-      {delMes?.hizo_servicio ? (
-        <p className="text-label text-tinta-2">{t("yaAprobado")}</p>
+      {delMes?.hizo_servicio || delMes?.servicio_excusado ? (
+        <p className="text-label text-tinta-2">{t(delMes.hizo_servicio ? "yaAprobado" : "yaExcusado")}</p>
       ) : (
         <NextIntlClientProvider messages={mensajes}>
           <SubirEvidencia />
         </NextIntlClientProvider>
+      )}
+
+      {excusas.length > 0 && (
+        <section aria-labelledby="excusas-titulo" className="space-y-3">
+          <h2 id="excusas-titulo" className="text-section font-semibold">
+            {t("excusa.tuya")}
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {excusas.map((x) => (
+              <li key={x.id}>
+                <Card className="gap-2 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-semibold">
+                      {t(`excusa.tipo.${x.tipo}`)} · {x.mes}
+                    </p>
+                    <StatusBadge status={x.estado} label={t(`excusa.estado.${x.estado}`)} />
+                  </div>
+                  <p className="text-sm">{x.motivo}</p>
+                  {x.respuesta && <p className="text-meta">{t("excusa.respuesta", { texto: x.respuesta })}</p>}
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <section aria-labelledby="historial-titulo" className="space-y-3">

@@ -164,6 +164,7 @@ export const MAPA_ESTADOS = {
   duplicado: "neutral",
   repetido: "neutral",
   cumplio: "success",
+  excusado: "info",
   tardia: "warning",
   no_envio: "danger",
   no_aplica: "neutral",

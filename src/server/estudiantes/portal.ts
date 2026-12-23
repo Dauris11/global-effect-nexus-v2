@@ -270,6 +270,8 @@ export type CondicionMes = {
   mes: string;
   hizo_servicio: boolean;
   asistio_reunion: boolean;
+  servicio_excusado: boolean;
+  reunion_excusada: boolean;
 };
 
 /**
@@ -284,8 +286,8 @@ export async function condicionEnLaFundacion(
 ): Promise<CondicionMes[]> {
   if (!estudianteId) return [];
   return consultar<CondicionMes>(
-    `SELECT mes, hizo_servicio, asistio_reunion
-       FROM registro_servicio
+    `SELECT mes, hizo_servicio, asistio_reunion, servicio_excusado, reunion_excusada
+       FROM cumplimiento_mensual
       WHERE estudiante_id = $1
       ORDER BY mes DESC
       LIMIT $2`,

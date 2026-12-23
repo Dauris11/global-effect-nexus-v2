@@ -9,6 +9,7 @@ import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { SelectorMes } from "@/components/app/selector-mes";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { cumpleElMes } from "@/lib/servicio-mensual";
 import { planillaDelMes, resumenDelMes, ultimosDoceMeses } from "@/server/bienestar/consultas";
 import { becadosPorCarrera, becadosPorUniversidad, cifrasDeBecados } from "@/server/reportes/estudiantes";
 
@@ -52,7 +53,8 @@ export default async function ReporteEstudiantes({
 
   const aplicanCarta = filas.filter((f) => f.correo !== "no_aplica").length;
   const conCarta = filas.filter((f) => f.correo === "cumplio").length;
-  const conPendientes = filas.filter((f) => !f.hizo_servicio || !f.asistio_reunion || f.correo === "no_envio" || f.correo === "tardia" || f.correo === "en_revision").length;
+  const conPendientes = filas.filter((f) => !cumpleElMes(f)).length;
+  const conExcusa = filas.filter((f) => f.servicio_excusado || f.reunion_excusada).length;
   const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 100) : 0);
 
   return (
@@ -99,6 +101,7 @@ export default async function ReporteEstudiantes({
               { etiqueta: ts("stats.letter"), valor: aplicanCarta > 0 ? `${pct(conCarta, aplicanCarta)} %` : "—" },
               { etiqueta: ts("chartUpToDate"), valor: Math.max(0, filas.length - conPendientes) },
               { etiqueta: ts("chartWithPending"), valor: conPendientes },
+              { etiqueta: ts("stats.excused"), valor: conExcusa },
             ]}
           />
         </section>

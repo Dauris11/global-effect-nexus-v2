@@ -65,6 +65,8 @@ const ESPACIOS_BASE = [
   "llamadas",
   // `CampoArchivo` (subida directa con progreso): lo usan formularios de casi todos los módulos.
   "subidas",
+  // Panel «Poner sanción»: sale de la vista rápida, que se abre desde cualquier lista.
+  "sanciones",
 ] as const;
 
 /**

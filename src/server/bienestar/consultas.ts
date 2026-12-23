@@ -26,6 +26,10 @@ export type FilaServicio = {
   tipo: string;
   hizo_servicio: boolean;
   asistio_reunion: boolean;
+  servicio_excusado: boolean;
+  reunion_excusada: boolean;
+  /** Número del grupo (cohorte); `null` = sin asignar. */
+  grupo: number | null;
   notas: string | null;
   /** Carta mensual al patrocinador, DERIVADA de `correo_patrocinador` (nadie la marca a mano). */
   correo: EstadoCarta;
@@ -46,6 +50,9 @@ export async function planillaDelMes(mes: string): Promise<FilaServicio[]> {
             e.tipo::text AS tipo,
             coalesce(r.hizo_servicio, FALSE)   AS hizo_servicio,
             coalesce(r.asistio_reunion, FALSE) AS asistio_reunion,
+            coalesce(cm.servicio_excusado, FALSE) AS servicio_excusado,
+            coalesce(cm.reunion_excusada, FALSE)  AS reunion_excusada,
+            e.grupo::int AS grupo,
             r.notas,
             CASE
               WHEN NOT EXISTS (SELECT 1 FROM asignacion_beca a
@@ -59,6 +66,8 @@ export async function planillaDelMes(mes: string): Promise<FilaServicio[]> {
        FROM estudiante e
        LEFT JOIN registro_servicio r
               ON r.estudiante_id = e.id AND r.mes = $1
+       LEFT JOIN cumplimiento_mensual cm
+              ON cm.estudiante_id = e.id AND cm.mes = $1
        LEFT JOIN LATERAL (
               SELECT bool_or(estado = 'reenviado' AND a_tiempo)               AS ok,
                      bool_or(estado = 'retenido'  AND a_tiempo)               AS rev,
@@ -66,7 +75,7 @@ export async function planillaDelMes(mes: string): Promise<FilaServicio[]> {
                 FROM correo_patrocinador
                WHERE estudiante_id = e.id AND mes = $1) c ON TRUE
       WHERE e.estado = 'activo' AND e.tipo = 'becado'
-      ORDER BY e.nombre`,
+      ORDER BY e.grupo NULLS LAST, e.nombre`,
     [mes],
   );
 }

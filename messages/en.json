@@ -468,7 +468,8 @@
       "devTools": "Technical tools",
       "ia": "AI",
       "monthlyService": "Monthly service",
-      "services": "Services and payments"
+      "services": "Services and payments",
+      "sanctions": "Sanctions"
     },
     "newFileAction": "Create student file",
     "newRequestAction": "Create request",
@@ -496,7 +497,8 @@
     },
     "recruitmentBoard": "Recruitment board",
     "saltarAlContenido": "Skip to content",
-    "services": "Services and payments"
+    "services": "Services and payments",
+    "sanctions": "Sanctions"
   },
   "landing": {
     "navMain": "Main",
@@ -1606,7 +1608,8 @@
     "con_fallos": "Failing",
     "fuera_de_uso": "Not in use",
     "en_su_panel": "Check in its panel",
-    "sin_clave": "No key needed"
+    "sin_clave": "No key needed",
+    "excusado": "Excused"
   },
   "listas": {
     "asientos": {
@@ -2275,7 +2278,10 @@
         "notes": "Follow-up notes",
         "stages": "Stage history",
         "noStages": "No stage changes recorded yet.",
-        "by": "by {name}"
+        "by": "by {name}",
+        "sanctions": "Sanctions",
+        "noSanctions": "No sanctions.",
+        "excused": "Excused"
       },
       "sponsor": {
         "none": "This student has no sponsor assigned.",
@@ -3980,7 +3986,8 @@
       "letter": "With sponsor letter",
       "called": "Called",
       "service": "Completed service",
-      "meeting": "Attended the meeting"
+      "meeting": "Attended the meeting",
+      "excused": "With approved excuse"
     },
     "empty": "No active students",
     "emptyHint": "The sheet comes from the records in active status.",
@@ -3990,7 +3997,11 @@
     "error": "Couldn't save the tick. Try again.",
     "hint": "Each tick saves straight away. There is no save button.",
     "incumplen": "Incomplete",
-    "all": "All"
+    "all": "All",
+    "group": "Group",
+    "allGroups": "All groups",
+    "noGroup": "No group",
+    "excused": "Excused"
   },
   "sponsors": {
     "eyebrow": "Sponsorship",
@@ -12197,6 +12208,7 @@
       "materia_por_elegir": "Choose pre-enrollment subjects",
       "servicio_del_mes": "Do the month's service",
       "reunion_del_mes": "Attend the month's meeting",
+      "sancion_por_leer": "Read a sanction",
       "visita_hoy": "Today's visits",
       "visita_semana": "This week's visits",
       "evidencia_faltante": "Upload missing evidence",
@@ -12598,7 +12610,84 @@
       "vistaPrevia": "Preview",
       "subida": "Uploaded on {fecha}",
       "sinPermiso": "You do not have permission for this action."
-    }
+    },
+    "lista": {
+      "titulo": "Meeting attendance",
+      "tomar": "Take attendance",
+      "cuantos": "{n} of {total}",
+      "qrAlt": "QR code to mark attendance",
+      "instruccion": "Open your phone camera, point it at the code and confirm your attendance.",
+      "ayuda": "Open the code so each student can check in with their phone. Mark anyone without a phone on the list.",
+      "abrir": "Show QR code",
+      "cerrar": "Close code",
+      "buscar": "Search student",
+      "grupo": "Group {n}",
+      "sinGrupo": "No group",
+      "excusado": "Excused",
+      "error": "Could not save. Try again.",
+      "reunionDe": "Monthly meeting · {mes}",
+      "confirmar": "Confirm my attendance",
+      "marcada": "Attendance recorded",
+      "yaMarcada": "You were already on the list",
+      "verMes": "See my monthly service",
+      "fallo": {
+        "codigo": "This code has expired. Point your camera at the one on screen again.",
+        "sin_expediente": "Your account is not linked to an active scholar. Talk to administration.",
+        "error": "Could not save. Try again."
+      }
+    },
+    "excusa": {
+      "pedir": "Request excuse",
+      "registrar": "Record excuse",
+      "enviar": "Send excuse",
+      "guardar": "Save excuse",
+      "estudiante": "Student",
+      "elegir": "Choose an option",
+      "buscar": "Search student",
+      "sinResultados": "No matches",
+      "deQue": "Excused from what?",
+      "motivo": "Reason",
+      "motivoEjemplo": "E.g.: I have a university exam that day.",
+      "pedida": "Excuse sent. We will let you know when administration replies.",
+      "registrada": "Excuse recorded.",
+      "delMes": "This month's excuses",
+      "tuya": "Your excuses",
+      "respuesta": "Reply: {texto}",
+      "aprobar": "Approve",
+      "rechazar": "Reject",
+      "quitar": "Remove excuse",
+      "rechazarTitulo": "Turn down this excuse?",
+      "rechazarMensaje": "The student is notified with your reply and the requirement counts again.",
+      "porQue": "Why?",
+      "tipo": {
+        "servicio": "Monthly service",
+        "reunion": "Monthly meeting"
+      },
+      "estado": {
+        "pendiente": "To review",
+        "aprobada": "Approved",
+        "rechazada": "Rejected"
+      },
+      "error": {
+        "no_permitido": "You do not have permission for this.",
+        "invalido": "Check the details: something is missing.",
+        "ya_existe": "There is already an excuse for that requirement this month.",
+        "error": "Could not save. Try again."
+      },
+      "aviso": {
+        "aprobada": "Your excuse was approved",
+        "rechazada": "Your excuse was not accepted",
+        "mensaje": "{tipo} ({mes})."
+      }
+    },
+    "grupos": {
+      "boton": "Groups",
+      "titulo": "Scholar groups",
+      "ayuda": "Type each student's group number. Blank means no group.",
+      "guardar": "Save groups",
+      "error": "Could not save the groups. Check that they are numbers."
+    },
+    "yaExcusado": "You are excused from this month's service."
   },
   "segundoPaso": {
     "titulo": "Two-step verification",
@@ -12777,7 +12866,8 @@
         "requisitos": "Record this month's requirements",
         "situacion": "Change status",
         "patrocinador": "Assign sponsor",
-        "tarea": "Create task"
+        "tarea": "Create task",
+        "sancion": "Issue sanction"
       },
       "activo": {
         "prestar": "Lend",
@@ -13588,5 +13678,65 @@
     "caduca": "Deleted on {fecha}",
     "invitados": "Guests without an account",
     "invitadoTiempo": "{entro} to {salio} · {n} min"
+  },
+  "sanciones": {
+    "titulo": "Sanctions",
+    "tituloEstudiante": "My sanctions",
+    "nueva": "Issue sanction",
+    "para": "For {nombre}",
+    "enviar": "Send sanction",
+    "campoEstudiante": "Student",
+    "campoMotivo": "Reason",
+    "campoNota": "Note for the student",
+    "notaEjemplo": "E.g.: you did not hand in November's service or let us know. You have until the 15th to catch up.",
+    "notaAyuda": "This is what the student will read. Say what happened and what they need to do.",
+    "elegirMotivo": "Choose a reason",
+    "elegirEstudiante": "Choose a student",
+    "buscarEstudiante": "Search student",
+    "sinResultados": "No matches",
+    "sinCuentaAviso": "This student has no portal account: the sanction stays in their record, but the notice will not reach them. Hand it over in person.",
+    "enviada": "Sanction sent. The student gets the notice.",
+    "guardadaSinAviso": "Sanction saved in the record. No notice was sent: the student has no account.",
+    "anulada": "Sanction voided.",
+    "motivo": {
+      "calificaciones": "Grades",
+      "servicio": "Missed service duties",
+      "contrato": "Breach of contract"
+    },
+    "estado": {
+      "anulada": "Voided",
+      "enterado": "Read",
+      "sin_leer": "Unread",
+      "sin_cuenta": "Not notified"
+    },
+    "por": "by {nombre}",
+    "leidaEl": "read on {fecha}",
+    "anuladaPor": "Voided: {motivo}",
+    "enterado": "I have read it",
+    "anular": "Void",
+    "anularTitulo": "Void this sanction?",
+    "anularMensaje": "It stays in the history as voided and the student is told.",
+    "anularMotivo": "Why is it being voided?",
+    "vacio": "No sanctions",
+    "vacioAyuda": "When you issue one, the student is notified in the portal and on their phone.",
+    "vacioEstudiante": "You have no sanctions",
+    "ayudaEstudiante": "If you disagree or want to explain something, request an appointment with administration in My requests.",
+    "historialAnterior": "Earlier warnings",
+    "error": {
+      "no_permitido": "You do not have permission for this.",
+      "invalido": "Choose the student and the reason, and write the note.",
+      "no_encontrado": "No longer available. Refresh the page.",
+      "error": "Could not save. Try again."
+    },
+    "aviso": {
+      "nueva": {
+        "titulo": "You have a sanction",
+        "mensaje": "Reason: {motivo}. Open it to read the note."
+      },
+      "anulada": {
+        "titulo": "A sanction was voided",
+        "mensaje": "The sanction for \"{motivo}\" no longer counts."
+      }
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { consultarUna } from "@/lib/db";
 import { claveMes, diaEnRD } from "@/lib/fechas";
+import { estadoReunion, estadoServicio } from "@/lib/servicio-mensual";
 import { minimoParaIndice } from "@/lib/indice-academico";
 import { indiceDelEstudiante, umbralDeIndice, umbralesDeUniversidad } from "@/server/academico/indice";
 import { clasesDelDocente, type ClaseDelDocente } from "@/server/profesor/clases";
@@ -12,8 +13,8 @@ export type BecaDelMes = {
   minimo: number;
   /** Estados de `status-map`: activa / prueba_academica / pendiente / cumplio / programada. */
   estadoBeca: string;
-  servicio: "cumplio" | "pendiente";
-  reunion: "cumplio" | "programada" | "pendiente";
+  servicio: "cumplio" | "excusado" | "pendiente";
+  reunion: "cumplio" | "excusado" | "programada" | "pendiente";
 };
 
 export async function becaDelMes(usuarioId: string, estudianteId: string | null): Promise<BecaDelMes> {
@@ -27,14 +28,15 @@ export async function becaDelMes(usuarioId: string, estudianteId: string | null)
   ]);
   const minimo = minimoParaIndice(indice, general, propios?.acumulado ?? null);
   const delMes = condicion.find((m) => m.mes === mes);
+  const reunion = estadoReunion(delMes);
   const hayReunion = reuniones.some((r) => r.fecha.startsWith(mes));
 
   return {
     indice,
     minimo,
     estadoBeca: indice === null ? "pendiente" : indice >= minimo ? "activa" : "prueba_academica",
-    servicio: delMes?.hizo_servicio ? "cumplio" : "pendiente",
-    reunion: delMes?.asistio_reunion ? "cumplio" : hayReunion ? "programada" : "pendiente",
+    servicio: estadoServicio(delMes),
+    reunion: reunion === "pendiente" && hayReunion ? "programada" : reunion,
   };
 }
 

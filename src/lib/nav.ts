@@ -40,6 +40,7 @@ import {
   UserPlus,
   Wrench,
   FileCheck2,
+  FileWarning,
   Receipt,
   ScrollText,
   Users,
@@ -275,6 +276,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             icono: HeartHandshake,
             permiso: "expedientes.leer",
           },
+          { etiqueta: "sanctions", href: "/estudiantes/sanciones", icono: FileWarning, permiso: "expedientes.leer" },
         ],
       },
     ],
@@ -621,6 +623,7 @@ const MENU_ESTUDIANTE: AreaNav[] = [
             icono: HeartHandshake,
             permiso: "beca.beneficios",
           },
+          { etiqueta: "sanctions", href: "/portal/estudiante/sanciones", icono: FileWarning, permiso: "beca.beneficios" },
           // Trámites con administración: constancias, cartas, citas y
           // permisos. Va en la agenda porque casi todo lo que pide tiene
           // fecha, y la cita aprobada aparece en su calendario.

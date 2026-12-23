@@ -1,3 +1,4 @@
+import { sancionesDelEstudiante } from "@/server/sanciones/consultas";
 import { consultar, consultarUna } from "@/lib/db";
 import type { TurnoIA } from "@/lib/ia";
 import {
@@ -143,7 +144,7 @@ export async function instruccionesPara(
   estudiante: EstudianteDeSesion,
   idioma: "es" | "en",
 ): Promise<string> {
-  const [materias, notas, notas360, condicion, asignaciones, valoresParametros, catalogo] =
+  const [materias, notas, notas360, condicion, asignaciones, valoresParametros, catalogo, sanciones] =
     await Promise.all([
       materiasInscritas(estudiante.id),
       notasDelEstudiante(estudiante.id),
@@ -152,6 +153,7 @@ export async function instruccionesPara(
       asignacionesDelEstudiante(estudiante.id),
       parametros(),
       catalogoDelEstudiante(estudiante.id),
+      sancionesDelEstudiante(estudiante.id),
     ]);
 
   const notaMinima360 =
@@ -260,8 +262,12 @@ export async function instruccionesPara(
       "Servicio mensual y reuniones (últimos meses):",
       condicion.map(
         (mes) =>
-          `${mes.mes}: servicio ${mes.hizo_servicio ? "cumplido" : "sin cumplir"}, reunión ${mes.asistio_reunion ? "asistida" : "sin asistir"}`,
+          `${mes.mes}: servicio ${mes.hizo_servicio ? "cumplido" : mes.servicio_excusado ? "excusado" : "sin cumplir"}, reunión ${mes.asistio_reunion ? "asistida" : mes.reunion_excusada ? "excusada" : "sin asistir"}`,
       ),
+    ),
+    lista(
+      "Sanciones vigentes (solo las explica si pregunta por ellas; para apelar, que pida una cita con administración):",
+      sanciones.filter((s) => !s.anulada_en).map((s) => `${s.creada_en.slice(0, 10)} · ${s.motivo}: ${s.nota}`),
     ),
     ].join("\n")),
   ].join("\n");

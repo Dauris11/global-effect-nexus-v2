@@ -179,13 +179,14 @@ async function deLaBeca(): Promise<Recordatorio[]> {
      SELECT e.usuario_id, d.mes, re.reunion_fecha - d.hoy AS faltan_reunion, to_char(re.reunion_hora, 'HH24:MI') AS hora, re.reunion_lugar AS lugar,
             coalesce(re.reunion_fecha + re.reunion_hora < ${AHORA}, false) AS reunion_pasada, re.reunion_fecha::text AS reunion_dia,
             coalesce(f.servicio_limite, (d.primero + interval '1 month - 1 day')::date) - d.hoy AS faltan_servicio,
-            coalesce(r.hizo_servicio, false) AS hizo, EXISTS (SELECT 1 FROM registro_servicio x WHERE x.estudiante_id = e.id AND x.mes = re.mes AND x.asistio_reunion) AS asistio,
+            coalesce(r.hizo_servicio OR r.servicio_excusado, false) AS hizo,
+            EXISTS (SELECT 1 FROM cumplimiento_mensual x WHERE x.estudiante_id = e.id AND x.mes = re.mes AND (x.asistio_reunion OR x.reunion_excusada)) AS asistio,
             (SELECT v.estado FROM evidencia_servicio v WHERE v.estudiante_id = e.id AND v.mes = d.mes ORDER BY v.creado_en DESC LIMIT 1) AS evidencia,
             d.primero + $1::int - 1 - d.hoy AS faltan_carta,
             EXISTS (SELECT 1 FROM asignacion_beca a WHERE a.estudiante_id = e.id AND a.estado = 'activo')
               AND NOT EXISTS (SELECT 1 FROM correo_patrocinador c WHERE c.estudiante_id = e.id AND c.mes = d.mes AND c.estado IN ('reenviado', 'retenido')) AS debe_carta
        FROM d CROSS JOIN estudiante e
-       LEFT JOIN registro_servicio r ON r.estudiante_id = e.id AND r.mes = d.mes
+       LEFT JOIN cumplimiento_mensual r ON r.estudiante_id = e.id AND r.mes = d.mes
        LEFT JOIN servicio_mensual_fecha f ON f.mes = d.mes
        -- Por fecha y no por mes: la víspera de una reunión del día 1 cae en el mes anterior.
        LEFT JOIN LATERAL (SELECT * FROM servicio_mensual_fecha s WHERE s.reunion_fecha BETWEEN d.hoy AND d.hoy + 1 ORDER BY s.reunion_fecha LIMIT 1) re ON true
