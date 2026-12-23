@@ -3,9 +3,9 @@
 //
 // Cada documento sale SOLO de hechos que están en el repositorio; `fuente` dice de
 // qué archivo. Lo que el repositorio no define (horarios de oficina, sanciones,
-// horas de servicio decididas, etc.) no se afirma: se remite a Administración.
+// etc.) no se afirma: se remite a Administración.
 //
-// Los NÚMEROS de la beca (índice mínimo, asistencia, horas de servicio, nota mínima
+// Los NÚMEROS de la beca (índice mínimo, asistencia, nota mínima
 // de Global Effect 360, horario del comedor, tope de créditos, promedio del liceo)
 // no se escriben aquí a propósito: `src/server/ia/reglamento.ts` se los pasa a Elly
 // en cada turno desde Parámetros y desde la ficha de cada universidad. Si se
@@ -245,7 +245,7 @@ Qué pasa después de entrar en prueba académica (plan de acompañamiento, plaz
     verificado: null,
     texto: `Cada mes, el becado de la Fundación Global Effect cumple con el servicio mensual, la reunión mensual y, si tiene patrocinador, la carta mensual. Lo ves en tu portal, sección Servicio mensual.
 
-Servicio mensual: es el servicio comunitario del mes. Lo acreditas subiendo una evidencia (foto JPG, PNG o WebP, o un PDF, de hasta 10 MB) con una descripción. Administración la revisa y queda aprobada o rechazada; si la rechaza, te llega un aviso con el motivo y puedes subir otra, que Administración vuelve a revisar. Las horas que pide el reglamento las fija la Fundación. El plazo para subir la evidencia de cada mes aparece en tu pantalla de Servicio mensual cuando Administración lo publica.
+Servicio mensual: es el servicio comunitario del mes. Lo acreditas subiendo una evidencia (foto JPG, PNG o WebP, o un PDF, de hasta 10 MB) con una descripción. Administración la revisa y queda aprobada o rechazada; si la rechaza, te llega un aviso con el motivo y puedes subir otra, que Administración vuelve a revisar. No se cuentan horas: cumples al hacer la tarea de servicio del mes. El plazo para subir la evidencia de cada mes aparece en tu pantalla de Servicio mensual cuando Administración lo publica.
 
 Reunión mensual: es la reunión general de becados. Suele ser el último domingo del mes, pero puede variar. La fecha, la hora y el lugar de cada mes los publica Administración y los ves en Servicio mensual. Es presencial. Para marcar tu asistencia escaneas con tu teléfono el código QR que se muestra en el salón, con tu cuenta del portal; el código cambia solo, así que una foto vieja no sirve. Si no puedes, Administración te marca en la lista desde una tableta.
 
@@ -475,7 +475,7 @@ Reglas de control interno:
 - Rechazar exige escribir un comentario con el motivo, en cualquier nivel.
 - Cada cambio de estado deja su paso en el historial y una notificación.
 
-Si eres chofer, tus gastos del vehículo y las compras de repuestos se reportan como rendición desde tu portal, en Gastos.`,
+El combustible de la guagua lo registra Contabilidad, con su recibo, en Pasaje, pestaña Combustible. El chofer no hace ese trámite.`,
   },
   {
     titulo: "Patrocinadores y cartas mensuales: guía para Administración",
@@ -608,7 +608,7 @@ Los pasajeros reciben avisos automáticos en la campana del portal cuando arranc
 
 Incidencias: con «Reportar avería / problema» eliges el tipo (avería mecánica, tráfico pesado, desvío de ruta, accidente o emergencia), escribes los detalles y envías el reporte, que alerta a la Fundación.
 
-Gastos del vehículo: los gastos o compras de repuestos se reportan en tu portal, en Gastos, como una rendición con su factura. Pasan a Contabilidad para revisarlos.
+Combustible y gastos del vehículo: no tienes que registrarlos ni hacer solicitudes en el portal. Entrega el recibo a Contabilidad, que es quien lo registra.
 
 La ruta de la guagua solo cubre a los estudiantes de Rincón, Jima, Ranchito, Sabana Rey (Saba Rey en el sistema) y Rancho Viejo, y termina en UCATECI y en la oficina de la Fundación. Los horarios de cada turno los define Administración.`,
   },

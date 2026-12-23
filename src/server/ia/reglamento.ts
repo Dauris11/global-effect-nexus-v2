@@ -8,7 +8,7 @@ import { parametros } from "@/server/parametros/consultas";
  * Reglas normativas y académicas institucionales de la Fundación Global Effect
  * para enriquecer lo que sabe el asistente.
  *
- * Los números (índice mínimo, asistencia, horas de servicio, nota de 360, horario
+ * Los números (índice mínimo, asistencia, nota de 360, horario
  * del comedor) NO están escritos: salen de los parámetros institucionales
  * (`/configuracion/parametros`). Si coordinación cambia una regla de la beca, el
  * asistente deja de repetir la anterior en la siguiente pregunta, sin tocar el
