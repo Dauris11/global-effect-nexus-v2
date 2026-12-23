@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Building2, ChevronLeft, ChevronRight, HeartHandshake, ScanSearch, Users } from "@/components/ui/icon";
+import { NextIntlClientProvider } from "next-intl";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
@@ -20,6 +21,7 @@ import { TarjetasExpedientes } from "@/components/expedientes/tarjetas-expedient
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import type { Locale } from "@/i18n/routing";
 import { requerirPermiso } from "@/lib/auth";
 import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
@@ -105,7 +107,7 @@ export default async function PaginaExpedientes({
   const th = await getTranslations({ locale, namespace: "historialNotas" });
   // Los conteos de chips y del selector respetan los demás filtros: así se combinan
   // universidad + estado + situación y el número dice lo que saldrá al pulsar.
-  const [conteos, conteosTodos, filas, total, universidades, arbol, tc, umbral, valoresParametros] = await Promise.all([
+  const [conteos, conteosTodos, filas, total, universidades, arbol, tc, umbral, valoresParametros, mensajes] = await Promise.all([
     conteosPorEstado(filtros),
     // Para exportar por estado: cuántos hay en cada uno, sin los filtros de pantalla.
     conteosPorEstado({}),
@@ -121,6 +123,8 @@ export default async function PaginaExpedientes({
     getTranslations({ locale, namespace: "catalog" }),
     umbralDeIndice(),
     parametros(),
+    // «Exportar por estado» y «Ordenar» son componentes cliente y leen `records`, que no viaja en el juego base.
+    mensajesCliente(["records"]),
   ]);
   const minimoSecundaria = Number(valoresParametros["becas.promedio_liceo_minimo"]) || 89;
 
@@ -161,94 +165,96 @@ export default async function PaginaExpedientes({
     ) : null;
 
   return (
-    <div className="animate-entrada space-y-6">
-      <PageHeader
-        title={t("title")}
-        primaryAction={nuevo}
-        secondaryActions={
-          <>
-            <MenuExportar
-              documentos={[
-                { tipo: "expedientes", etiqueta: te("docs.expedientes"), params: Object.fromEntries(new URLSearchParams(enlaceExpedientes(consulta, {}).split("?")[1] ?? "")) },
-                { tipo: "riesgo", etiqueta: te("docs.riesgo") },
-              ]}
-            />
-            <ExportarPorEstado conteos={ESTADOS_ESTUDIANTE.map((e) => ({ estado: e, etiqueta: t(`status.${e}`), n: conteosTodos[e] ?? 0 }))} />
-            {/* Lo académico de los mismos estudiantes vive en Académico: acceso directo en los dos sentidos. */}
-            {puedeEscribir && (
-              <Button asChild variant="outline">
-                {/* Con una universidad filtrada, la carga masiva se abre ya con ella elegida. */}
-                <Link href={consulta.universidad ? `/academico/calificaciones?universidad=${encodeURIComponent(consulta.universidad)}` : "/academico/calificaciones"}>
-                  <ScanSearch className="size-4" />
-                  {consulta.universidad ? th("upload.forUniversity", { university: consulta.universidad }) : tNav("uploadGrades")}
-                </Link>
-              </Button>
-            )}
-            <MenuMasAcciones
-              acciones={[
-                { etiqueta: tr("title"), icono: <HeartHandshake />, href: "/estudiantes/en-riesgo" },
-                { etiqueta: tNav("tab.universities"), icono: <Building2 />, href: "/academico/universidades" },
-              ]}
-            />
-          </>
-        }
-      />
-
-      <Suspense fallback={null}>
-        <FilterBar
-          mostrarActivos
-          placeholder={t("filters.searchPlaceholder")}
-          selectores={[
-            { param: "estado", label: t("filters.status"), todos: t("filters.allStatuses"), enLinea: true, opciones: opcionesEstado },
-            {
-              param: "universidad",
-              label: t("filters.university"),
-              todos: t("filters.allUniversities"),
-              enLinea: true,
-              opciones: universidades.map((u) => ({ value: u.universidad, label: t("filters.optionWithCount", { label: u.universidad, count: u.n }) })),
-            },
-          ]}
+    <NextIntlClientProvider messages={mensajes}>
+      <div className="animate-entrada space-y-6">
+        <PageHeader
+          title={t("title")}
+          primaryAction={nuevo}
+          secondaryActions={
+            <>
+              <MenuExportar
+                documentos={[
+                  { tipo: "expedientes", etiqueta: te("docs.expedientes"), params: Object.fromEntries(new URLSearchParams(enlaceExpedientes(consulta, {}).split("?")[1] ?? "")) },
+                  { tipo: "riesgo", etiqueta: te("docs.riesgo") },
+                ]}
+              />
+              <ExportarPorEstado conteos={ESTADOS_ESTUDIANTE.map((e) => ({ estado: e, etiqueta: t(`status.${e}`), n: conteosTodos[e] ?? 0 }))} />
+              {/* Lo académico de los mismos estudiantes vive en Académico: acceso directo en los dos sentidos. */}
+              {puedeEscribir && (
+                <Button asChild variant="outline">
+                  {/* Con una universidad filtrada, la carga masiva se abre ya con ella elegida. */}
+                  <Link href={consulta.universidad ? `/academico/calificaciones?universidad=${encodeURIComponent(consulta.universidad)}` : "/academico/calificaciones"}>
+                    <ScanSearch className="size-4" />
+                    {consulta.universidad ? th("upload.forUniversity", { university: consulta.universidad }) : tNav("uploadGrades")}
+                  </Link>
+                </Button>
+              )}
+              <MenuMasAcciones
+                acciones={[
+                  { etiqueta: tr("title"), icono: <HeartHandshake />, href: "/estudiantes/en-riesgo" },
+                  { etiqueta: tNav("tab.universities"), icono: <Building2 />, href: "/academico/universidades" },
+                ]}
+              />
+            </>
+          }
         />
-      </Suspense>
 
-      {filas.length === 0 ? (
-        hayFiltros(consulta) ? (
-          <EmptyState
-            icon={Users}
-            title={t("noMatches")}
-            action={<Button asChild variant="outline"><Link href="/estudiantes/expedientes">{t("filters.clear")}</Link></Button>}
+        <Suspense fallback={null}>
+          <FilterBar
+            mostrarActivos
+            placeholder={t("filters.searchPlaceholder")}
+            selectores={[
+              { param: "estado", label: t("filters.status"), todos: t("filters.allStatuses"), enLinea: true, opciones: opcionesEstado },
+              {
+                param: "universidad",
+                label: t("filters.university"),
+                todos: t("filters.allUniversities"),
+                enLinea: true,
+                opciones: universidades.map((u) => ({ value: u.universidad, label: t("filters.optionWithCount", { label: u.universidad, count: u.n }) })),
+              },
+            ]}
           />
-        ) : nuevo ? (
-          <EmptyState icon={Users} title={t("empty")} description={t("emptyHint")} action={nuevo} />
-        ) : (
-          <EmptyState readOnly icon={Users} title={t("empty")} description={t("emptyHint")} />
-        )
-      ) : (
-        <>
-          {/* Vista y paginación van arriba, no al final: es lo primero que se
-              quiere cambiar al llegar, no lo último que se ve tras desplazar
-              toda la lista. */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="texto-meta">{t("count", { count: total })}</p>
+        </Suspense>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <SelectorOrden actual={consulta.orden} />
-              <SelectorVista consulta={consulta} puedeMover={puedeEscribir} />
-
-              {paginacion}
-            </div>
-          </div>
-
-          {consulta.vista === "tarjetas" ? (
-            <TarjetasExpedientes resaltarId={resaltarId} filas={filas} idioma={idioma} puedeEscribir={puedeEscribir} umbral={umbral} minimoSecundaria={minimoSecundaria} />
+        {filas.length === 0 ? (
+          hayFiltros(consulta) ? (
+            <EmptyState
+              icon={Users}
+              title={t("noMatches")}
+              action={<Button asChild variant="outline"><Link href="/estudiantes/expedientes">{t("filters.clear")}</Link></Button>}
+            />
+          ) : nuevo ? (
+            <EmptyState icon={Users} title={t("empty")} description={t("emptyHint")} action={nuevo} />
           ) : (
-            <ListaExpedientes consulta={consulta} resaltarId={resaltarId} filas={filas} idioma={idioma} puedeEscribir={puedeEscribir} umbral={umbral} minimoSecundaria={minimoSecundaria} />
-          )}
+            <EmptyState readOnly icon={Users} title={t("empty")} description={t("emptyHint")} />
+          )
+        ) : (
+          <>
+            {/* Vista y paginación van arriba, no al final: es lo primero que se
+                quiere cambiar al llegar, no lo último que se ve tras desplazar
+                toda la lista. */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="texto-meta">{t("count", { count: total })}</p>
 
-          {paginacion && <div className="flex justify-end">{paginacion}</div>}
-        </>
-      )}
-    </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <SelectorOrden actual={consulta.orden} />
+                <SelectorVista consulta={consulta} puedeMover={puedeEscribir} />
+
+                {paginacion}
+              </div>
+            </div>
+
+            {consulta.vista === "tarjetas" ? (
+              <TarjetasExpedientes resaltarId={resaltarId} filas={filas} idioma={idioma} puedeEscribir={puedeEscribir} umbral={umbral} minimoSecundaria={minimoSecundaria} />
+            ) : (
+              <ListaExpedientes consulta={consulta} resaltarId={resaltarId} filas={filas} idioma={idioma} puedeEscribir={puedeEscribir} umbral={umbral} minimoSecundaria={minimoSecundaria} />
+            )}
+
+            {paginacion && <div className="flex justify-end">{paginacion}</div>}
+          </>
+        )}
+      </div>
+    </NextIntlClientProvider>
   );
 }
 

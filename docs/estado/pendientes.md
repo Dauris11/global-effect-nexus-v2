@@ -17,13 +17,15 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [ ] Servicios y pagos: guardar qué plan está contratado, quién lo paga y cuándo se renueva (hoy solo salen los precios publicados).
 - [x] Subdominio decidido: `portal.globaleffect.org`, ya agregado en Resend (sin verificar).
 - [ ] Averiguar quién maneja el dominio `globaleffect.org` (DNS en IONOS): faltan los 4 registros de Resend y el de Vercel.
+- [ ] Elly: probar en vivo con Gemini (falta la clave en `.env.local`) y después con Claude Haiku.
+- [ ] Tesis: Gabriela pasa a su copia los tres cambios del proveedor de IA (tabla, RNF-08, Figura 1) y se exporta otra vez el PDF.
 - [x] Hojas para entregar: `npm run html` genera en Descargas la de servicios (mismos datos que la pantalla) y la de pendientes (desde su .txt).
 - [ ] Correos: la `RESEND_API_KEY` local ya es válida (falta ponerla en Vercel); el subdominio está en Resend sin registros DNS; 30 correos fallidos en `correo_cola`.
 - [ ] «Continuar con Google» está desactivado en Supabase (Providers › Google).
 - [ ] `portal.globaleffect.org` no tiene DNS y las etiquetas QR del inventario lo usan.
-- [ ] `scripts/probar-academico-360.mjs` no arranca: importa `detectarUniversidadConvenio`, que `reglas-academicas.ts` ya no exporta.
-- [ ] Expedientes (vista Lista) muestra claves sin traducir (`records.exportarEstados.*`, `records.filters.*`), aunque existen en `messages/`.
-- [ ] `npm audit`: 6 avisos altos y 2 moderados en producción, ninguno crítico.
+- [x] `scripts/probar-academico-360.mjs` no arranca: importa `detectarUniversidadConvenio`, que `reglas-academicas.ts` ya no exporta. Corregido el 22 dic 2026: el tope vive en la ficha de cada universidad.
+- [x] Expedientes (vista Lista) muestra claves sin traducir (`records.exportarEstados.*`, `records.filters.*`), aunque existen en `messages/`. Corregido el 22 dic 2026 (faltaba enviar `records` al navegador); también el botón «Imprimir» de `/academico/periodos/[periodo]`.
+- [x] `npm audit`: 0 avisos (22 dic 2026): `sharp` 0.35, `zod` 4.6 y `overrides` de `exceljs` (`unzipper`, `uuid`).
 
 **Cerrado el 22 dic 2026**
 

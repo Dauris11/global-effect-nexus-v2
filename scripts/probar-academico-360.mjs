@@ -12,10 +12,9 @@ import {
 import { calcularNotaFinal } from "../src/lib/nota-final.ts";
 import { aprobada } from "../src/lib/notas.ts";
 import {
-  detectarUniversidadConvenio,
   esEstudianteUniversitario,
   evaluarMinimoCuatrimestral,
-  topeCreditosDeUniversidad,
+  TOPE_CREDITOS_GENERAL,
 } from "../src/lib/reglas-academicas.ts";
 
 test("esDiaValido acepta fechas reales y rechaza fechas inexistentes", () => {
@@ -226,46 +225,9 @@ test("evaluarMinimoCuatrimestral exige al menos 2 clases solo a universitarios",
   assert.equal(uniCumplido.cumplido, true);
 });
 
-test("detectarUniversidadConvenio y topeCreditosDeUniversidad aplican las pautas de UCATECI, UNPHU, UASD y UTESA", () => {
-  assert.equal(detectarUniversidadConvenio("UCATECI"), "UCATECI");
-  assert.equal(
-    detectarUniversidadConvenio("Universidad Católica del Cibao (UCATECI)"),
-    "UCATECI",
-  );
-  assert.equal(
-    detectarUniversidadConvenio("Universidad Nacional Pedro Henríquez Ureña"),
-    "UNPHU",
-  );
-  assert.equal(detectarUniversidadConvenio("UASD - Recinto La Vega"), "UASD");
-  assert.equal(detectarUniversidadConvenio("UTESA"), "UTESA");
-  assert.equal(detectarUniversidadConvenio("Otra institución"), null);
-
-  assert.deepEqual(topeCreditosDeUniversidad("UCATECI"), {
-    universidad: "UCATECI",
-    etiquetaUniversidad: "UCATECI",
-    tope: 24,
-  });
-  assert.deepEqual(topeCreditosDeUniversidad("UNPHU"), {
-    universidad: "UNPHU",
-    etiquetaUniversidad: "UNPHU",
-    tope: 22,
-  });
-  assert.deepEqual(topeCreditosDeUniversidad("UASD"), {
-    universidad: "UASD",
-    etiquetaUniversidad: "UASD",
-    tope: 20,
-  });
-  assert.deepEqual(topeCreditosDeUniversidad("UTESA"), {
-    universidad: "UTESA",
-    etiquetaUniversidad: "UTESA",
-    tope: 24,
-  });
-
-  // Respeta sobrescritura desde parámetros institucionales
-  assert.equal(
-    topeCreditosDeUniversidad("UASD", { "becas.creditos_maximos_uasd": "18" }).tope,
-    18,
-  );
+// El tope de cada universidad ya no está en el código: vive en su ficha (`topeCreditosDelEstudiante`).
+test("el tope de créditos de respaldo es 24", () => {
+  assert.equal(TOPE_CREDITOS_GENERAL, 24);
 });
 
 test("aprobada evalúa contra 70 por defecto o contra el umbral parametrizado de Global Effect 360", () => {

@@ -90,7 +90,7 @@ export default async function PaginaNotasDelPeriodo({
             <span className="hidden print:inline"> · {t("periods.printedOn", { date: fechaLarga(diaEnRD(), locale === "en" ? "en" : "es") })}</span>
           </>
         }
-        secondaryActions={visibles.length > 0 ? <BotonImprimirHoja /> : undefined}
+        secondaryActions={visibles.length > 0 ? <BotonImprimirHoja etiqueta={t("periods.print")} /> : undefined}
       />
 
       <div className="print:hidden">

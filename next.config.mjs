@@ -71,7 +71,8 @@ const nextConfig = {
     return [{ source: "/:path*", headers: cabecerasSeguridad }];
   },
   // pg y el lienzo nativo (portadas de PDF) solo corren en el servidor y no se empaquetan.
-  serverExternalPackages: ["pg", "@napi-rs/canvas"],
+  // `unzipper` (de `exceljs`) nombra un paquete opcional de Amazon S3 que aquí no se usa, y el empaquetador lo exige.
+  serverExternalPackages: ["exceljs", "pg", "@napi-rs/canvas"],
   // El tope por defecto de una Server Action es 1 MB y las subidas (entregas,
   // cotizaciones de compra) admiten 10 MB: sin esto fallan antes de llegar a
   // la validación de tamaño del servidor, con un error opaco.
