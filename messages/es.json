@@ -12734,6 +12734,9 @@
     "notFoundVolver": "Volver al inicio"
   },
   "servicioMensual": {
+    "cartaTitulo": "Tu carta al patrocinador",
+    "cartaDetalle": "Envíala a {correo} hasta el día {dia}, desde el correo de tu expediente",
+    "cartaSinBuzon": "Administración te dirá a qué correo enviarla",
     "title": "Servicio mensual",
     "reunion": "Reunión del mes",
     "limite": "Entrega del servicio hasta",

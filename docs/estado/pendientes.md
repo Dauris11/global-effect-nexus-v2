@@ -33,6 +33,8 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [ ] UCATECI Medicina pide 2.80 y el sistema solo guarda un mínimo por universidad (2.00). Hoy no hay becados en Medicina; si entra uno, hace falta un mínimo por carrera.
 - [ ] UASD: su plan operativo de 2026 menciona un reglamento de rendimiento nuevo; revisar si sale.
 - [x] Barrido de las 88 pantallas del menú con seis cuentas, a 1280 y 390 px (23 dic 2026): Estados financieros no abría (dos consultas por cuenta en serie; mayor de 19 s a 0,4 s con las mismas cifras), Inventario y Expedientes se salían, menús internos de Reportes y Configuración no mostraban lo abierto, el calendario enseñaba códigos crudos, planilla de servicios en tarjetas en el teléfono, vacío en Calificaciones, contraste y nombres de listas.
+- [x] Joven no calificado: sin informe PDF (decisión del usuario, 23 dic 2026).
+- [x] El estudiante con patrocinador ve en Servicio mensual su carta del mes: a qué buzón va (el configurado), hasta qué día y su estado. Sin recepción conectada no se le da la dirección.
 - [ ] Falta barrer: tema oscuro, formularios y fichas por dentro, y los roles developer, habitudes y dir_habitudes.
 - [x] Vuelven al menú contable impuestos, retenciones, activos fijos, órdenes de compra, terceros y donaciones. Emitir o anular retenciones, crear terceros, la debida diligencia y registrar donaciones o promesas solo pedían sesión: ahora piden `contabilidad.registrar` o `aprobar` (probado con estudiante y docente). Guardar en las seis y aprobar: `scripts/probar-pantallas-contables-bd.ts`. Corregidas las cuotas de una promesa (sumaban céntimos de menos y el día 31 saltaba de mes).
 - [ ] Retenciones: no hay botón para anular una constancia (la acción existe y no se usa).

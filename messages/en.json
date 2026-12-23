@@ -12734,6 +12734,9 @@
     "notFoundVolver": "Back to home"
   },
   "servicioMensual": {
+    "cartaTitulo": "Your letter to the sponsor",
+    "cartaDetalle": "Send it to {correo} by day {dia}, from the email in your record",
+    "cartaSinBuzon": "Administration will tell you which email to send it to",
     "title": "Monthly service",
     "reunion": "Monthly meeting",
     "limite": "Service due by",

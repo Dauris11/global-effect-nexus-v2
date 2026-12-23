@@ -179,6 +179,14 @@ export type EstadoApiCorreos = {
   eventosError: EventoErrorCorreo[];
 };
 
+/** ¿Hay alguna entrada conectada? Hasta entonces no se le da la dirección al estudiante: su carta se perdería. */
+export function recepcionDeCartasLista(): boolean {
+  return [process.env.RESEND_WEBHOOK_SECRET, process.env.CORREO_ENTRANTE_SECRET].some((s) => {
+    const valor = limpiarEnv(s);
+    return Boolean(valor && !valor.includes("["));
+  });
+}
+
 /**
  * Diagnóstico en vivo de la API de Resend y registro consolidado de fallos al
  * enviar (`correo_cola`, rebotes) o recibir (`audit_log` del webhook inbound).

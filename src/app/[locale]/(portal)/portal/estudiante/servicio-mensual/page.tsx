@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarDays, FileText, HeartHandshake } from "@/components/ui/icon";
+import { CalendarDays, FileText, HeartHandshake, Mail } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -13,10 +13,13 @@ import { requerirBeneficiosBeca } from "@/lib/auth";
 import { fechaCorta } from "@/lib/fechas";
 import { horaCorta } from "@/lib/parametros";
 import { esImagen } from "@/lib/servicio-mensual";
+import { planillaDelMes } from "@/server/bienestar/consultas";
 import { evidenciasDelEstudiante, fechasDelMes, mesEnCurso } from "@/server/bienestar/evidencias";
+import { parametros } from "@/server/parametros/consultas";
 import { mesesParaSubir } from "@/server/bienestar/evidencias-nucleo";
 import { NuevaExcusa } from "@/components/bienestar/excusas";
 import { excusasDelEstudiante } from "@/server/bienestar/excusas";
+import { recepcionDeCartasLista } from "@/server/correos/consultas";
 import { condicionEnLaFundacion, estudianteDeUsuario } from "@/server/estudiantes/portal";
 
 import { Paginado } from "@/components/app/paginado";
@@ -41,7 +44,7 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
   const estudiante = await estudianteDeUsuario(usuario.id);
   const mes = await mesEnCurso();
 
-  const [t, tEstados, fechas, condicion, evidencias, excusas, mensajes, abiertos] = await Promise.all([
+  const [t, tEstados, fechas, condicion, evidencias, excusas, mensajes, abiertos, planilla, ajustes] = await Promise.all([
     getTranslations({ locale, namespace: "servicioMensual" }),
     getTranslations({ locale, namespace: "estados" }),
     fechasDelMes(mes),
@@ -50,6 +53,8 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
     excusasDelEstudiante(estudiante.id),
     mensajesCliente(["servicioMensual"]),
     estudiante.id ? mesesParaSubir(estudiante.id) : Promise.resolve([mes]),
+    estudiante.id ? planillaDelMes(mes, estudiante.id) : Promise.resolve([]),
+    parametros(),
   ]);
 
   const delMes = condicion.find((c) => c.mes === mes);
@@ -59,6 +64,13 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
   // Aprobado en la planilla (a mano o por evidencia) manda sobre el estado de la última evidencia.
   const estadoServicio = delMes?.hizo_servicio ? "cumplio" : delMes?.servicio_excusado ? "excusado" : (ultima?.estado ?? "pendiente");
   const estadoReunion = delMes?.asistio_reunion ? "cumplio" : delMes?.reunion_excusada ? "excusado" : fechas?.reunion_fecha ? "programada" : "pendiente";
+
+  // La carta solo se pide a quien tiene patrocinador. `no_envio` aquí es «pendiente»: el mes aún no termina.
+  const carta = planilla[0]?.correo ?? "no_aplica";
+  const estadoCarta = carta === "no_envio" ? "pendiente" : carta;
+  const detalleCarta = recepcionDeCartasLista()
+    ? t("cartaDetalle", { correo: ajustes["correos.buzon_recepcion"], dia: ajustes["correos.dia_limite"] })
+    : t("cartaSinBuzon");
 
   const cuandoReunion = fechas?.reunion_fecha
     ? [fechaCorta(fechas.reunion_fecha, idioma), fechas.reunion_hora && horaCorta(fechas.reunion_hora, idioma), fechas.reunion_lugar]
@@ -92,6 +104,9 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
           estado={estadoReunion}
           etiquetaEstado={tEstados(estadoReunion)}
         />
+        {carta !== "no_aplica" && (
+          <FilaBeca icono={Mail} titulo={t("cartaTitulo")} detalle={detalleCarta} estado={estadoCarta} etiquetaEstado={tEstados(estadoCarta)} />
+        )}
       </div>
 
       {delMes?.hizo_servicio || delMes?.servicio_excusado ? (

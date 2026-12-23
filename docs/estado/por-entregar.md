@@ -87,7 +87,7 @@ liceo) no se repite. Los archivos con datos personales se dejan **fuera del repo
 El sistema ya recibe cartas por webhook (`/api/correo/resend` con Resend, o la puerta genérica `/api/correo/entrante`). La
 configuración paso a paso está en [`correo-y-acceso-resend.md` §10](../referencia/correo-y-acceso-resend.md).
 
-- [ ] **Qué buzón recibe las cartas** (recepción de Resend en un subdominio, n8n con Gmail/IMAP o reenvío de Google Workspace).
+- [x] **Qué buzón recibe las cartas:** configurable en Patrocinadores › Cartas (23 dic 2026). Falta conectarlo cuando haya DNS (recepción de Resend en un subdominio, n8n con Gmail/IMAP o reenvío de Google Workspace).
 - [ ] Que cada estudiante tenga en su expediente el **correo desde el que escribirá**: es lo que identifica al remitente.
 - [ ] Idioma de cada patrocinador (por defecto inglés), en `/patrocinadores`.
 - [ ] ¿«Antes del 20» incluye el 20? (hoy sí, hasta las 23:59 hora RD). ¿Una carta tardía cuenta como no cumplida? (hoy sí).

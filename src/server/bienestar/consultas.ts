@@ -41,8 +41,10 @@ export type FilaServicio = {
  * Salen todos y no solo los que tienen registro, porque la pantalla es una
  * lista de asistencia: lo que hay que ver es quién falta por marcar, y una
  * consulta que solo devolviera lo ya marcado enseñaría justo lo contrario.
+ *
+ * Con `estudianteId`, solo su fila: el estudiante ve el mismo estado que Administración, sin otra regla aparte.
  */
-export async function planillaDelMes(mes: string): Promise<FilaServicio[]> {
+export async function planillaDelMes(mes: string, estudianteId: string | null = null): Promise<FilaServicio[]> {
   return consultar<FilaServicio>(
     `SELECT e.id AS estudiante_id,
             e.nombre,
@@ -75,8 +77,9 @@ export async function planillaDelMes(mes: string): Promise<FilaServicio[]> {
                 FROM correo_patrocinador
                WHERE estudiante_id = e.id AND mes = $1) c ON TRUE
       WHERE e.estado = 'activo' AND e.tipo = 'becado'
+        AND ($2::uuid IS NULL OR e.id = $2::uuid)
       ORDER BY e.grupo NULLS LAST, e.nombre`,
-    [mes],
+    [mes, estudianteId],
   );
 }
 
