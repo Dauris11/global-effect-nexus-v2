@@ -6,9 +6,10 @@ import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
-import type { MarcaDeAsistencia, OrigenClase } from "@/lib/clases";
+import { claveDeClase, type MarcaDeAsistencia, type OrigenClase } from "@/lib/clases";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
+import { textoPlano } from "@/lib/markdown";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_MATERIAL, subirMaterial, TIPOS_MATERIAL } from "@/lib/supabase/almacen";
 import { leerArchivo } from "@/server/subidas/leer";
@@ -262,6 +263,21 @@ export async function publicarMaterialDeClase(datos: FormData): Promise<{ estado
         ? [titulo, descripcion, tipo, claseId, permiso.usuario.id, periodoId, ruta]
         : [titulo, descripcion, tipo, claseId, permiso.usuario.id, ruta],
     );
+
+    // A la campana (y de ahí al teléfono) de cada estudiante de la clase, igual que una tarea.
+    await consultar(
+      `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo, enlace)
+       SELECT DISTINCT u.id, $2, $3, 'info', $4
+         FROM (${
+           origen === "g360"
+             ? "SELECT estudiante_id FROM inscripcion_360 WHERE materia_id = $1 AND periodo_id = $6 AND estado IN ('prematriculada', 'cursando')"
+             : "SELECT estudiante_id FROM inscripcion WHERE materia_id = $1 AND estado = 'activa'"
+         }) i
+         JOIN estudiante e ON e.id = i.estudiante_id
+         JOIN usuario u ON u.id = e.usuario_id
+        WHERE u.activo AND u.id <> $5`,
+      [claseId, `${tipo === "anuncio" ? "Anuncio de tu clase" : "Material nuevo"}: ${titulo}`, textoPlano(descripcion).slice(0, 280) || titulo, `/portal/estudiante/clases/${claveDeClase(origen, claseId)}`, permiso.usuario.id, ...(origen === "g360" ? [periodoId] : [])],
+    ).catch((error) => console.error("[docencia] no se pudo avisar del material", error));
 
     await registrar({
       usuarioId: permiso.usuario.id,

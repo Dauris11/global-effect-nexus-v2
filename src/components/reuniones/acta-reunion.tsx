@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
 import { fechaCorta } from "@/lib/fechas";
 import { guardarMinutaReunionAction } from "@/server/reuniones/acciones";
+import type { InvitadoDelActa } from "@/server/reuniones/invitados";
 import type { FilaAsistencia, FraseReunion, GrabacionReunion } from "@/server/reuniones/sala";
 import { abrirGrabacionAction, borrarGrabacionAction, redactarMinutaAction, type ErrorSala } from "@/server/reuniones/sala-acciones";
 
@@ -34,7 +35,7 @@ const Aviso = ({ children }: { children: React.ReactNode }) => (
 );
 
 export function ActaReunion({
-  reunionId, dirige, puedeElly, puedeBorrar, agenda, minuta, borrador, filas, frases, grabaciones,
+  reunionId, dirige, puedeElly, puedeBorrar, agenda, minuta, borrador, filas, invitados, frases, grabaciones,
 }: {
   reunionId: string;
   dirige: boolean;
@@ -44,6 +45,8 @@ export function ActaReunion({
   minuta: string | null;
   borrador: string | null;
   filas: FilaAsistencia[];
+  /** Entraron por el enlace, sin cuenta: no se les pasa lista. */
+  invitados: InvitadoDelActa[];
   frases: FraseReunion[];
   grabaciones: GrabacionReunion[];
 }) {
@@ -87,6 +90,18 @@ export function ActaReunion({
         {dirige && (
           <Seccion titulo={t("asistencia")} accion={<span className="text-label text-tinta-2">{t("asistieron", { n: asistieron, total: filas.length })}</span>}>
             <PasarLista reunionId={reunionId} filas={filas} alCambiar={() => router.refresh()} compacta />
+          </Seccion>
+        )}
+        {invitados.length > 0 && (
+          <Seccion titulo={t("invitados")}>
+            <ul className="divide-y divide-linea">
+              {invitados.map((i, n) => (
+                <li key={n} className="text-body flex flex-wrap items-baseline justify-between gap-x-3 py-2 text-tinta">
+                  <span>{i.nombre}</span>
+                  <span className="text-label text-tinta-2">{t("invitadoTiempo", { entro: i.entro ?? "", salio: i.salio ?? "", n: i.minutos })}</span>
+                </li>
+              ))}
+            </ul>
           </Seccion>
         )}
       </div>

@@ -62,8 +62,8 @@ async function despacharAvisos(): Promise<void> {
             cuerpo: a.mensaje,
             url: a.enlace ?? "/inicio",
             etiqueta: `aviso-${a.id}`,
-            // Que una clase o una reunión empieza no sirve de nada al día siguiente; lo demás espera a que haya señal.
-            vigencia: a.tipo === "clase" || a.tipo === "reunion" ? 3600 : 86_400,
+            // Que una clase empieza no sirve de nada horas después; lo demás espera a que el teléfono tenga señal.
+            vigencia: a.tipo === "clase" ? 3600 : 86_400,
           }).catch((error) => console.error("[push] aviso", error)),
         ),
       );

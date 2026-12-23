@@ -13585,6 +13585,8 @@
       "sin_espacio": "No queda espacio.",
       "error": "No se pudo guardar. Inténtalo de nuevo."
     },
-    "caduca": "Se borra el {fecha}"
+    "caduca": "Se borra el {fecha}",
+    "invitados": "Invitados sin cuenta",
+    "invitadoTiempo": "{entro} a {salio} · {n} min"
   }
 }

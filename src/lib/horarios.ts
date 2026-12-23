@@ -81,6 +81,8 @@ export function horasDeHorario(horario: string | null | undefined): {
     if (ampm1 === "am" && h1 === 12) h1 = 0;
     if (ampm2 === "pm" && h2 < 12) h2 += 12;
     if (ampm2 === "am" && h2 === 12) h2 = 0;
+    // «2:00 - 4:00 PM»: el PM es de las dos. En «10:00 - 1:00 PM» no, porque empezaría después de acabar.
+    if (!ampm1 && ampm2 === "pm" && h1 < 12 && h1 + 12 < h2) h1 += 12;
 
     const inicio = `${String(h1).padStart(2, "0")}:${m1}`;
     const fin = `${String(h2).padStart(2, "0")}:${m2}`;

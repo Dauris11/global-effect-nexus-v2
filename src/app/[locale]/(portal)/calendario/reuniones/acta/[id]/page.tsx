@@ -11,6 +11,7 @@ import { ActaReunion } from "@/components/reuniones/acta-reunion";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirUsuario } from "@/lib/auth";
 import { fechaLarga } from "@/lib/fechas";
+import { invitadosDeReunion } from "@/server/reuniones/invitados";
 import { asistenciaDeReunion, grabacionesDeReunion, reunionDeSala, transcripcionDeReunion } from "@/server/reuniones/sala";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -30,12 +31,13 @@ export default async function PaginaActa({ params }: { params: Promise<{ locale:
 
   if (!reunion) notFound();
   const { dirige } = reunion;
-  const [t, mensajes, filas, frases, grabaciones] = await Promise.all([
+  const [t, mensajes, filas, frases, grabaciones, invitados] = await Promise.all([
     getTranslations({ locale, namespace: "actaReunion" }),
     mensajesCliente(["actaReunion", "salaNativa", "export"]),
     dirige ? asistenciaDeReunion(id) : [],
     dirige ? transcripcionDeReunion(id) : [],
     grabacionesDeReunion(id),
+    dirige ? invitadosDeReunion(id) : [],
   ]);
 
   return (
@@ -60,6 +62,7 @@ export default async function PaginaActa({ params }: { params: Promise<{ locale:
           minuta={reunion.conclusiones_o_minuta}
           borrador={dirige ? reunion.minuta_borrador : null}
           filas={filas}
+          invitados={invitados}
           frases={frases}
           grabaciones={grabaciones}
         />

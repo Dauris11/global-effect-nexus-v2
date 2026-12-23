@@ -13585,6 +13585,8 @@
       "sin_espacio": "There is no space left.",
       "error": "It could not be saved. Try again."
     },
-    "caduca": "Deleted on {fecha}"
+    "caduca": "Deleted on {fecha}",
+    "invitados": "Guests without an account",
+    "invitadoTiempo": "{entro} to {salio} · {n} min"
   }
 }
