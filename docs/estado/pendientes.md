@@ -13,7 +13,10 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 **Comprobado el 22 dic 2026 (abierto)**
 
-- [ ] Correos: la `RESEND_API_KEY` local no es válida y `globaleffect.org` no está verificado en Resend (sin registros DNS); 30 correos fallidos en `correo_cola`.
+- [x] Configuración › Servicios y pagos (`/configuracion/servicios`, permiso `servicios.leer`, 0215): servicios externos con logo, función, costo, estado de la clave y qué pasa si falta. Solo owner y developer.
+- [ ] Servicios y pagos: guardar qué plan está contratado, quién lo paga y cuándo se renueva (hoy solo salen los precios publicados).
+- [ ] Subdominio del portal en `globaleffect.org` sin decidir: de él dependen Resend, `NEXT_PUBLIC_SITE_URL` y las etiquetas QR.
+- [ ] Correos: la `RESEND_API_KEY` local ya es válida (falta ponerla en Vercel), pero la cuenta de Resend no tiene ningún dominio; 30 correos fallidos en `correo_cola`.
 - [ ] «Continuar con Google» está desactivado en Supabase (Providers › Google).
 - [ ] `portal.globaleffect.org` no tiene DNS y las etiquetas QR del inventario lo usan.
 - [ ] `scripts/probar-academico-360.mjs` no arranca: importa `detectarUniversidadConvenio`, que `reglas-academicas.ts` ya no exporta.

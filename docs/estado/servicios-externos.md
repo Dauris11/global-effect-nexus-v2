@@ -8,6 +8,9 @@ la página del proveedor antes de decidir. Se actualiza cada vez que entra o sal
 Leyenda: **Pago** = cuesta hoy o costará con uso real · **Gratis** = sin costo con el uso
 actual · **Respaldo** = qué hace el portal si falta.
 
+El owner y el developer lo ven en el portal, con precios y estado, en **Configuración › Servicios y pagos**
+(`src/lib/servicios-externos.ts` y `messages/*.json` → `servicios`). Si cambia un servicio, se cambian los dos.
+
 ## Resumen
 
 | Servicio | Para qué | Costo | ¿Configurado? | Si falta |
@@ -18,7 +21,7 @@ actual · **Respaldo** = qué hace el portal si falta.
 | Google Gemini | Modelo de Elly y lectura de PDF/imágenes | Gratis con uso de datos por Google; de pago sin ese uso (verificar) | Sí | Pasa al siguiente proveedor |
 | OpenAI | Modelo de Elly | **Pago** (sin saldo hoy) | Sí | Pasa al siguiente proveedor |
 | Anthropic (Claude) | Modelo de Elly en producción (solo si `IA_PROVEEDOR` lo nombra) | **Pago por token** | Falta una clave válida | Pasa al siguiente proveedor |
-| **ElevenLabs (voz de Elly)** | Leer en voz alta las respuestas de Elly (Multilingual v2) | **Pago por carácter** (plan mensual) | Pendiente de clave | Voz del navegador |
+| **ElevenLabs (voz de Elly)** | Leer en voz alta las respuestas de Elly (Multilingual v2) | **Pago por carácter** (plan mensual) | Sí | Voz del navegador |
 | Resend | Correos salientes y cartas entrantes | Verificar plan | Sí | Correos en cola, sin error |
 | Web Push (VAPID) | Avisos en el teléfono y el navegador | Gratis | Sí | Sin avisos push |
 | TasaReal | Tasa USD/DOP en Bancos | Verificar | No | Tasa a mano |
