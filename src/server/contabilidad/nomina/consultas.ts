@@ -373,7 +373,7 @@ export async function listarNominas(filtros?: {
   mes?: number;
   estado?: "borrador" | "aprobada" | "pagada" | "anulada";
 }): Promise<NominaResumen[]> {
-  await requerirPermiso("contabilidad.leer");
+  await requerirPermiso("contabilidad.nomina");
 
   const condiciones: string[] = [];
   const valores: unknown[] = [];

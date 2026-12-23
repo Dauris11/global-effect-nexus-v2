@@ -46,7 +46,8 @@ export type EstadoAnuncio = {
 /** Topes de longitud, para que un pegado accidental no rompa el hero. */
 const LARGO = { titulo: 160, texto: 400, cta: 40, url: 500 };
 
-type MedioNuevo = { ruta: string; tipo: TipoMedio };
+/** `soltar` borra la copia temporal: solo después de guardar, o un segundo intento ya no encontraría el archivo. */
+type MedioNuevo = { ruta: string; tipo: TipoMedio; soltar: () => Promise<void> };
 
 /**
  * Sube al bucket de la portada lo que venga en `campo`. `null`: no venía nada. Se mira por sus bytes: el nombre y el
@@ -63,9 +64,8 @@ async function subirMedio(datos: FormData, campo: string, usuarioId: string, adm
   const ruta = `${randomUUID()}.${medio.extension}`;
 
   if (!(await subirPortada(ruta, archivo, medio.mime))) return "invalido";
-  await soltar();
 
-  return { ruta, tipo: medio.tipo };
+  return { ruta, tipo: medio.tipo, soltar };
 }
 
 /** Un mismo formulario crea y edita: con `id` vacío, es un alta. */
@@ -108,6 +108,7 @@ export async function guardarAnuncio(
     const ruta = nuevo?.ruta ?? (quitar ? null : (antes?.medio_ruta ?? null));
     const tipo = nuevo?.tipo ?? (quitar ? null : (antes?.medio_tipo ?? null));
 
+    // No puede traer archivo nuevo: con uno, `ruta` existe.
     if (!mostrarTexto && !ruta) return { estado: "invalido", campo: "medio" };
 
     // Un alta entra al final. `orden` sale del máximo que haya, no del DEFAULT 0: se colaría delante de los demás.
@@ -131,6 +132,7 @@ export async function guardarAnuncio(
       return { estado: id ? "no_encontrado" : "error" };
     }
 
+    await nuevo?.soltar();
     if (antes && antes.medio_ruta !== ruta) await borrarPortada(antes.medio_ruta);
     await anotar(usuario.id, id ? "anuncio.editado" : "anuncio.creado", guardado.id, { titulo });
   } catch (error) {
@@ -153,6 +155,7 @@ export async function guardarFondo(_previo: EstadoAnuncio, datos: FormData): Pro
   const original = datos.get("original") === "1";
   const tipo = original || datos.get("tipo") !== "foto" ? "video" : "foto";
   const subidos: string[] = [];
+  const temporales: (() => Promise<void>)[] = [];
 
   try {
     const antes = await consultarUna<{ video_ruta: string | null; foto_ruta: string | null }>("SELECT video_ruta, foto_ruta FROM landing_fondo");
@@ -162,10 +165,16 @@ export async function guardarFondo(_previo: EstadoAnuncio, datos: FormData): Pro
     if (!original) {
       const nuevoVideo = await subirMedio(datos, "video", usuario.id, ["video"]);
       if (nuevoVideo === "invalido") return { estado: "invalido", campo: "video" };
-      if (nuevoVideo) subidos.push((video = nuevoVideo.ruta));
+      if (nuevoVideo) {
+        subidos.push((video = nuevoVideo.ruta));
+        temporales.push(nuevoVideo.soltar);
+      }
 
       const nuevaFoto = await subirMedio(datos, "foto", usuario.id, ["imagen"]);
-      if (nuevaFoto && nuevaFoto !== "invalido") subidos.push((foto = nuevaFoto.ruta));
+      if (nuevaFoto && nuevaFoto !== "invalido") {
+        subidos.push((foto = nuevaFoto.ruta));
+        temporales.push(nuevaFoto.soltar);
+      }
 
       // La foto se ve mientras carga el video y donde el video no se reproduce: un video propio exige la suya.
       if (nuevaFoto === "invalido" || (video && !foto)) {
@@ -183,6 +192,7 @@ export async function guardarFondo(_previo: EstadoAnuncio, datos: FormData): Pro
       [tipo, video, foto, usuario.id],
     );
 
+    await Promise.all(temporales.map((soltar) => soltar()));
     if (antes?.video_ruta !== video) await borrarPortada(antes?.video_ruta ?? null);
     if (antes?.foto_ruta !== foto) await borrarPortada(antes?.foto_ruta ?? null);
     await registrar({ usuarioId: usuario.id, accion: original ? "portada.fondo_original" : "portada.fondo", entidad: "landing_fondo", datos: { tipo } });

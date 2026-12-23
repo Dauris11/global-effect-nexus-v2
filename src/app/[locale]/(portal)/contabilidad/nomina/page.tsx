@@ -13,7 +13,6 @@ import { requerirPermiso } from "@/lib/auth";
 import { formatearFechaDdMmYyyy } from "@/lib/contabilidad/nomina-empleados";
 import { consultar } from "@/lib/db";
 import { claveDia } from "@/lib/fechas";
-import { usuarioTienePermiso } from "@/lib/rbac";
 import { listarProgramasNomina } from "@/server/contabilidad/nomina/configuracion/consultas";
 import {
   listarEmpleados,
@@ -29,9 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PaginaNomina() {
-  const usuario = await requerirPermiso("contabilidad.leer");
+  await requerirPermiso("contabilidad.nomina");
   const t = await getTranslations("contab.nomina");
-  const puedeVerConfig = usuarioTienePermiso(usuario, "contabilidad.nomina");
   const hoyIso = claveDia();
   const [anioStr, mesStr] = hoyIso.split("-");
   const anioActual = Number(anioStr);
@@ -108,14 +106,13 @@ export default async function PaginaNomina() {
   const nominasActivas = nominas.filter((n) => n.estado !== "pagada" && n.estado !== "anulada");
 
   const nominaInicial =
-    puedeVerConfig && nominasActivas.length > 0 ? await obtenerNomina(nominasActivas[0].id) : null;
+    nominasActivas.length > 0 ? await obtenerNomina(nominasActivas[0].id) : null;
 
   return (
     <PageContainer className="animate-entrada space-y-6">
       <PageHeader
         title={t("titulo")}
         secondaryActions={
-          puedeVerConfig ? (
             <div className="flex flex-wrap items-center gap-2">
               <Button asChild variant="outline" size="md">
                 <Link href="/contabilidad/nomina/formularios">
@@ -136,7 +133,6 @@ export default async function PaginaNomina() {
                 </Link>
               </Button>
             </div>
-          ) : undefined
         }
       />
 
@@ -151,7 +147,7 @@ export default async function PaginaNomina() {
           bancos={bancos}
           cajas={cajas}
           cuentasBanco={cuentasBanco}
-          puedeGestionarNomina={puedeVerConfig}
+          puedeGestionarNomina
           fechaHoyIso={hoyIso}
           fechaHoyDdMmYyyy={fechaHoyDdMmYyyy}
           anioActual={anioActual}

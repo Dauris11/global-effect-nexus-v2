@@ -55,6 +55,7 @@ export function FondoHero({ fondo }: { fondo: FondoPortada }) {
 function FormularioFondo({ abierto, fondo, alCerrar }: { abierto: boolean; fondo: FondoPortada; alCerrar: () => void }) {
   const t = useTranslations("announcements");
   const [tipo, setTipo] = useState(fondo.tipo);
+  const [conVideoNuevo, setConVideoNuevo] = useState(false);
   const [estado, setEstado] = useState<EstadoAnuncio>({ estado: "inicial" });
   const [guardando, iniciar] = useTransition();
 
@@ -89,8 +90,8 @@ function FormularioFondo({ abierto, fondo, alCerrar }: { abierto: boolean; fondo
           <option value="foto">{t("bgPhoto")}</option>
         </select>
       </div>
-      {tipo === "video" && <CampoArchivo name="video" tipo="portada" extensiones={EXTENSIONES_VIDEO} etiqueta={t("bgVideoFile")} />}
-      <CampoArchivo name="foto" tipo="portada" extensiones={EXTENSIONES_IMAGEN} etiqueta={t(tipo === "video" ? "bgPosterFile" : "bgPhotoFile")} reducirImagenes={FOTO_DE_PORTADA} />
+      {tipo === "video" && <CampoArchivo name="video" tipo="portada" extensiones={EXTENSIONES_VIDEO} etiqueta={t("bgVideoFile")} onCambio={(r) => setConVideoNuevo(r.length > 0)} />}
+      <CampoArchivo name="foto" tipo="portada" extensiones={EXTENSIONES_IMAGEN} etiqueta={t(tipo === "video" ? "bgPosterFile" : "bgPhotoFile")} requerido={tipo === "video" && conVideoNuevo && !fondo.foto} reducirImagenes={FOTO_DE_PORTADA} />
     </SidePanelForm>
   );
 }
