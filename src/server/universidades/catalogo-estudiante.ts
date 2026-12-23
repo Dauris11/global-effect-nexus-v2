@@ -59,3 +59,8 @@ export async function resolverCatalogo(
     carrera: f.carrera,
   };
 }
+
+/** Universidad, carrera, plan de estudios y matrícula: lo que se exige para ser activo. */
+export function datosDeActivo(catalogo: { universidadId: string | null; carreraId: string | null; pensumId: string | null }, matricula: string | null): boolean {
+  return Boolean(catalogo.universidadId && catalogo.carreraId && catalogo.pensumId && matricula);
+}

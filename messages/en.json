@@ -1356,6 +1356,21 @@
       "sin_estrenar": "Never used",
       "sin_uso": "Idle",
       "suspendido": "Suspended"
+    },
+    "becado": {
+      "boton": "Make scholar",
+      "ayuda": "Keeps the account and everything done in Global Effect 360.",
+      "guardar": "Make scholar",
+      "hecho": "Now an active scholar.",
+      "fecha": "Start date",
+      "grupo": "Group (optional)",
+      "error": {
+        "no_permitido": "You do not have permission to open records.",
+        "no_externo": "This account is no longer an external student.",
+        "faltan_datos": "University, career, study plan or student ID is missing.",
+        "expediente_repetido": "There is already a record with that email. Review it before continuing.",
+        "error": "Could not save. Try again."
+      }
     }
   },
   "recordLiceo": {

@@ -291,7 +291,11 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [ ] **Prorrateo del transporte** (fase 3 del costo por estudiante): fórmula por días o cuota fija.
       Plan: [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md) (a) y
       [`plan-costo-por-estudiante.md`](plan-costo-por-estudiante.md).
-- [ ] **Sanciones y reunión mensual completa:** reglas de sanción (7b, sin código) y asistencia con
+- [x] **Sanciones (23 dic 2026, `0224`):** nota con motivo (calificaciones, servicio o contrato) que le llega al estudiante y queda en su expediente. Sin escala automática ni cambio de estado: falta que la Fundación decida la escala.
+- [x] **Reportes por correo (23 dic 2026, `0226`):** `/reportes/envios`, diario, semanal o mensual, en PDF o Excel; el permiso se revisa al enviar. Necesita `CRON_SECRET` y el DNS de Resend. Prueba: `scripts/probar-envios-reportes-bd.ts`.
+- [ ] **Conocimiento de Elly:** 8 documentos actualizados el 23 dic 2026; falta que la Fundación los confirme en Configuración › Conocimiento.
+- [x] `scripts/probar-push-bd.ts` dejaba correos «Zzprueba push» en la cola y llegaron a una cuenta real (8, el 22 dic 2026). Ahora se deshace todo.
+- [x] **Sanciones y reunión mensual completa:** reglas de sanción (7b, sin código) y asistencia con
       PDF. Plan: [`plan-pendientes-grandes.md`](plan-pendientes-grandes.md) (b) y
       [`plan-expediente-academico.md`](plan-expediente-academico.md).
 - [x] **Chofer: combustible y odómetro** (21 dic 2026, 0211): `/portal/chofer/combustible` registra cada carga (galones, monto, odómetro, foto del recibo) y muestra km por galón por mes; odómetro opcional al iniciar y al terminar el viaje. Solo registro, sin pago ni rendición (decisión del usuario). Sin probar en navegador.
@@ -423,7 +427,7 @@ Son los cambios «a nivel de reclutador» que se anunciaron. Ninguno está hecho
       remesa, profesión de los padres, techo, piso…) quedan en el acta pero no en una columna propia.
 - [ ] **Entregar (Fundación):** dos entrevistas reales de Arístides (una aprobada y una no) y la hoja de preguntas que
       usa, para la prueba positiva y negativa.
-- [ ] **Transporte:** optimizarlo.
+- [x] **Transporte (23 dic 2026):** el chofer marca a todos los pasajeros por parada (toque para marcar o deshacer) y el reporte cuenta quiénes subieron. Prueba: `scripts/probar-abordaje-bd.ts`.
 
 ## Revisión de accesibilidad del rediseño (14 dic 2026, guía UI/UX Pro Max)
 
@@ -820,7 +824,7 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
 - [x] **Comida (3 dic, migración 0174):** inscripción hasta `comedor.cierre`; después y hasta `comedor.almuerzo` (parámetro nuevo, 12:00) lista de espera sin plato asegurado; quitarse solo desde el portal (sale tachado); la espera se aprueba en `/operaciones/comida` solo si hay cupo (retirados del cierre menos aprobados); la cifra para cocina es la del cierre. Prueba: `npx tsx scripts/probar-comida-espera-bd.ts`.
 - [ ] **Docente:** materias asignadas, lista de estudiantes con tareas faltantes y ausencias.
 - [ ] **Reuniones:** visibles en todo el sistema; para clases solo se habilitan en el horario programado; para el personal, reuniones directivas libres. Zonas horarias RD y EE. UU.
-- [ ] **Servicios mensuales (Operaciones):** aprobar evidencias; lista de activos por grupo (10 grupos) con check, excusa; asistencia a la reunión mensual por tablet o con QR de un solo uso por evento (?).
+- [x] **Servicios mensuales (23 dic 2026, `0225`):** grupos, excusas con aprobación y asistencia a la reunión por QR que rota o por tableta. Falta que Administración reparta a los becados en grupos y publique las fechas.
 - [x] **Expediente — calificaciones (3 dic):** «Registrar calificaciones del período» arriba de la pestaña Académica (`?seccion=calificar` abre el panel lateral) con selector de período (el de hoy en RD, los cinco anteriores y los del récord; «Otro período» para año y cuatrimestre), materias del pénsum y créditos; misma acción `registrarCalificaciones`. En Estudiantes, la universidad es un selector en línea con conteo, los chips de estado cuentan con los demás filtros, pastillas «Universidad: X ×» para quitar cada filtro, y «Subir calificaciones de X» abre la carga masiva (`/academico/calificaciones?universidad=`) con la universidad ya elegida.
 - [ ] **Expediente:** iconos en sus pestañas; accesos rápidos entre Académico y Estudiantes.
 - [x] **Académico — Períodos con histórico (3 dic):** debajo de la gestión, «Historial de períodos» (los de `periodo` y los que solo existen en las notas de la carrera), y `/academico/periodos/[periodo]` con cada estudiante y sus notas de la carrera y de 360, índice del período, filtros (buscador, programa) e «Imprimir» (`.hoja-imprimible` en `globals.css` deja fuera el armazón). Las notas exigen además `expedientes.leer`: el docente ve los períodos, no las notas de todos.
@@ -831,7 +835,7 @@ Dictadas por el usuario; se cierran una por una. Las marcadas con (?) esperan un
 - [ ] **Reportes:** cambiar los gráficos antiguos al estándar y reunir todos los reportes por permiso.
 - [x] **Configuración › Usuarios (3 dic, migración `0184`):** la lista incluye a TODAS las cuentas (personal, becados y externos) con foto, tipo, rol, estado y última actividad; filtros en vivo por estado, tipo, rol y búsqueda. Estados: activa / sin estrenar / sin uso (derivado: ni inicio de sesión ni acción en `audit_log` en `usuarios.dias_sin_uso` días, parámetro nuevo, 30 por defecto) / suspendida (`activo = false` con `suspendido_motivo`, `_por`, `_en`; el login responde «Tu cuenta está suspendida»; reactivar limpia). **Estudiante externo** (`estudiante.tipo = 'externo'`): se crea desde «Nueva cuenta → Estudiante externo» con su ficha mínima, se inscribe en 360 y entrega tareas, y queda fuera de expedientes, riesgo, patrocinios, costos, cartas, servicio mensual y comida; su sesión pierde sola el permiso nuevo `beca.beneficios` (Comida, Transporte y Servicio mensual del portal). Prueba: `npx tsx scripts/probar-usuarios-estados-bd.ts`.
   - [ ] Revisión de permisos: el catálogo de `rbac.ts` y la tabla `permiso` coinciden (58 con `beca.beneficios`). `rol_permiso` difiere del reparto de fábrica solo por decisiones del owner en `/configuracion/permisos` (admin sin `habitudes.*` desde el 19 nov y con `usuarios.administrar` desde el 28 nov; docente sin `habitudes.*`; contabilidad con `landing.administrar`): ¿se copian al reparto de fábrica? (?)
-  - [ ] Convertir un externo en becado (crearle expediente) todavía es a mano: cambiar `estudiante.tipo` y completar la ficha.
+  - [x] Convertir un externo en becado (23 dic 2026): botón «Pasar a becado» en la ficha de la cuenta; misma ficha y cuenta, conserva su historial de 360. Prueba: `scripts/probar-externo-a-becado-bd.ts`.
 - [ ] **Elly AI:** base de conocimiento de producción por rol (quitar la de prueba) y acciones con todos los permisos del usuario que pide.
 - [ ] **Móvil como app nativa:** auditoría módulo por módulo y formulario por formulario.
 - [ ] **Layout (?):** adaptar la distribución a la referencia «urban» que mencionó el usuario.

@@ -26,7 +26,7 @@ import { encolarCorreo, notificarUsuario } from "@/server/compartidos/notificaci
 import { estaEnLaVega } from "@/lib/la-vega-geografia";
 import { claveDia } from "@/lib/fechas";
 import { leerDocumentoDeIdentidad } from "@/server/ia/ocr";
-import { resolverCatalogo } from "@/server/universidades/catalogo-estudiante";
+import { datosDeActivo, resolverCatalogo } from "@/server/universidades/catalogo-estudiante";
 import { leerArchivo } from "@/server/subidas/leer";
 
 /**
@@ -939,11 +939,6 @@ async function avisarPatrocinioVigente(estudianteId: string, nombre: string, nue
   } catch (error) {
     console.error("[expedientes] no se pudo avisar de la beca vigente", error);
   }
-}
-
-/** Universidad, carrera, plan de estudios y matrícula: lo que se exige para ser activo. */
-function datosDeActivo(catalogo: { universidadId: string | null; carreraId: string | null; pensumId: string | null }, matricula: string | null): boolean {
-  return Boolean(catalogo.universidadId && catalogo.carreraId && catalogo.pensumId && matricula);
 }
 
 function esUuid(valor: string): boolean {

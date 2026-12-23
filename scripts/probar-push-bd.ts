@@ -4,21 +4,19 @@
 // Uso: npx tsx scripts/probar-push-bd.ts
 import assert from "node:assert/strict";
 
-import { config } from "dotenv";
+import { enPrueba } from "./base-en-transaccion";
 
-config({ path: ".env.local" });
+// Todo se deshace: insertar una notificación también encola su CORREO, y esta prueba llegó a mandárselos a una persona real.
+await enPrueba(async () => {
+  const { consultar, consultarUna } = await import("../src/lib/db");
+  const { despacharPush } = await import("../src/server/push/despacho");
 
-const { consultar, consultarUna, pool } = await import("../src/lib/db");
-const { despacharPush } = await import("../src/server/push/despacho");
+  const cuenta = await consultarUna<{ id: string }>(`SELECT id FROM usuario u
+      WHERE NOT EXISTS (SELECT 1 FROM usuario_push_subscription s WHERE s.usuario_id = u.id AND s.activa) ORDER BY created_at LIMIT 1`);
+  assert.ok(cuenta);
+  const endpoint = "https://fcm.googleapis.com/fcm/send/zzprueba-inexistente";
+  const ids: string[] = [];
 
-const cuenta = await consultarUna<{ id: string }>(`SELECT id FROM usuario u
-    WHERE NOT EXISTS (SELECT 1 FROM usuario_push_subscription s WHERE s.usuario_id = u.id AND s.activa) ORDER BY created_at LIMIT 1`);
-assert.ok(cuenta);
-const endpoint = "https://fcm.googleapis.com/fcm/send/zzprueba-inexistente";
-let fallo: unknown = null;
-const ids: string[] = [];
-
-try {
   await consultar(
     `INSERT INTO usuario_push_subscription (usuario_id, endpoint, p256dh, auth, activa)
      VALUES ($1, $2, 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM', 'tBHItJI5svbpez7KI4CCXg', true)
@@ -56,16 +54,5 @@ try {
   const despues = await consultarUna<{ ultimo: string }>(`SELECT ultimo::text FROM push_despacho WHERE id = 1`);
   assert.equal(antes?.ultimo, despues?.ultimo, "dentro del minuto no se vuelven a mirar los recordatorios");
   console.log("✓ el candado de los recordatorios aguanta el minuto");
-} catch (error) {
-  fallo = error;
-} finally {
-  await consultar(`DELETE FROM notificacion WHERE id = ANY($1)`, [ids]);
-  await consultar(`DELETE FROM usuario_push_subscription WHERE endpoint = $1`, [endpoint]);
-  await pool.end();
-}
-
-if (fallo) {
-  console.error(fallo);
-  process.exit(1);
-}
-console.log("\n✓ Push: todas las pruebas pasan");
+  console.log("\n✓ Push: todas las pruebas pasan");
+});

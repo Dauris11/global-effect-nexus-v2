@@ -53,7 +53,9 @@ Las universidades con las que trabaja el programa son UCATECI, UNPHU, UTESA y UA
 
 Programas de la Fundación:
 - Habitudes: programa que trabaja en liceos públicos. Sus profesores (facilitadores) visitan los liceos y de ahí salen los candidatos que la Fundación recluta.
-- Academia de Liderazgo: el último filtro antes de que un candidato pase a becado activo.
+- Academia de Liderazgo: nueve meses de entrenamiento y el último filtro antes de que un candidato pase a becado activo.
+- Juan Bosch: programa de la Fundación para la comunidad Juan Bosch, una comunidad vulnerable de La Vega.
+- Misiones: visitas de misioneros de Estados Unidos que vienen a servir con la Fundación.
 - Global Effect 360: la formación propia de la Fundación. La cursan todos los becados y todas sus materias son obligatorias.
 - Servicios para los becados: comedor (almuerzo con inscripción previa) y transporte en guagua, este último solo para quienes viven en ciertas comunidades.
 
@@ -69,7 +71,7 @@ El Portal GlobalEffect es el sistema donde trabaja todo esto: la parte administr
 
 Becado activo: estudiante universitario que la Fundación sostiene. Solo los becados en estado activo cuentan como parte de la Fundación en reportes, índices y becas, y solo ellos conservan su cuenta del portal del estudiante.
 
-Reclutado: joven identificado por un profesor de Habitudes en un liceo. Postulado (primer filtro): reclutado que pasó el primer filtro. Academia de Liderazgo: último filtro antes de ser becado activo. Retirado: candidato o estudiante que sale del programa; siempre con un motivo escrito.
+Reclutado: joven identificado por un profesor de Habitudes en un liceo. Postulado (primer filtro): reclutado que pasó el primer filtro. Academia de Liderazgo: nueve meses de entrenamiento, último filtro antes de ser becado activo. Retirado: candidato o estudiante que sale del programa; siempre con un motivo escrito.
 
 Habitudes: programa de la Fundación en liceos públicos. Profesor o facilitador de Habitudes: quien visita los liceos y recluta. Director de Habitudes: supervisa a los profesores, ve a todos los reclutados y audita las visitas.
 
@@ -77,7 +79,9 @@ Global Effect 360: formación propia de la Fundación, obligatoria para todos lo
 
 Índice académico: promedio ponderado de las notas universitarias, calculado con las reglas de la universidad de cada estudiante. Prueba académica: situación del becado cuyo índice queda por debajo del mínimo de la beca. Récord de notas del liceo: promedio de bachillerato en escala de 100 que se mira al reclutar; no se convierte a la escala universitaria.
 
-Servicio mensual: servicio comunitario que el becado acredita cada mes con una evidencia. Reunión mensual: reunión general de becados. Carta mensual: carta que el becado con patrocinador envía a su patrocinador cada mes.
+Servicio mensual: servicio comunitario que el becado acredita cada mes con una evidencia. Sanción: nota formal que la Fundación le pone a un becado por calificaciones, por incumplir sus responsabilidades de servicio o por romper el contrato; el becado la lee en su portal. Excusa: petición del becado para que se le justifique el servicio o la reunión de un mes; vale solo si Administración la aprueba. Grupo de servicio: grupo de becados que cumple el servicio junto.
+
+Reunión mensual: reunión general de becados, presencial. Carta mensual: carta que el becado con patrocinador envía a su patrocinador cada mes.
 
 Expediente: la ficha de cada estudiante, que lleva Administración. Solicitud: trámite o aprobación que pasa por pasos (constancias, cartas, gastos, rendiciones). Rendición: entrega de una factura de un gasto ya hecho.
 
@@ -215,7 +219,7 @@ Las reglas de tu universidad (cómo se divide el año, cuánto vale cada letra, 
 
 Tu índice se calcula con las reglas de tu universidad. En Calificaciones ves tus notas por período, tu índice y tus créditos; se actualizan oficialmente al cierre de cada cuatrimestre.
 
-Las consecuencias concretas de incumplir (amonestación, suspensión, baja) todavía las está definiendo la Fundación: para tu caso, pregúntale a Administración.`,
+Sanciones: la Fundación puede ponerte una sanción por calificaciones, por incumplir tus responsabilidades de servicio o por romper el contrato. Te llega como notificación con su motivo y la lees en tu portal, en la pantalla de Sanciones. El portal no aplica una escala automática ni cambia tu estado por una sanción: qué consecuencia tiene (amonestación, suspensión, baja) lo decide la Fundación. Para tu caso, pregúntale a Administración.`,
   },
   {
     titulo: "Prueba académica y estudiantes en riesgo",
@@ -227,11 +231,11 @@ Las consecuencias concretas de incumplir (amonestación, suspensión, baja) toda
 
 Si eres estudiante, el estado de tu beca aparece en tu Inicio: activa si tu índice alcanza el mínimo, en prueba académica si queda por debajo, o pendiente mientras todavía no hay notas para calcularlo. Tu índice lo ves en Calificaciones.
 
-Cuando un estudiante cae en riesgo académico, el sistema avisa en la campana a Administración y a los dueños de la Fundación, con enlace al expediente, para que den el seguimiento; el mismo aviso no se repite en 7 días. Lo decidió la Fundación el 22 de noviembre de 2026. No se envían correos de alerta académica al estudiante.
+Cuando un estudiante cae en riesgo académico, el sistema avisa en la campana a Administración y a los dueños de la Fundación, con enlace al expediente, para que den el seguimiento; el mismo aviso no se repite en 7 días. Lo decidió la Fundación el 22 de noviembre de 2026. No se envían correos de alerta académica al estudiante. Si la Fundación decide poner una sanción por calificaciones, esa sí le llega al estudiante como notificación en su portal.
 
 Para el personal: la pantalla Estudiantes › En riesgo reúne a los becados activos en riesgo, y Reportes › Estudiantes cuenta cuántos hay en prueba académica (índice acumulado bajo el mínimo). Los reportes solo cuentan a los becados activos.
 
-Qué pasa después de entrar en prueba académica (plan de acompañamiento, plazo para recuperarse, revisión de la beca o sanción) todavía no está definido en el sistema: lo decide la Fundación caso por caso. Si un estudiante pregunta qué le va a pasar, Elly le recomienda hablar con Administración, por ejemplo pidiendo una cita desde Mis solicitudes.`,
+Qué pasa después de entrar en prueba académica (plan de acompañamiento, plazo para recuperarse, revisión de la beca o sanción) no es automático: lo decide la Fundación caso por caso. Si un estudiante pregunta qué le va a pasar, Elly le recomienda hablar con Administración, por ejemplo pidiendo una cita desde Mis solicitudes.`,
   },
   {
     titulo: "Servicio mensual, reunión mensual y carta al patrocinador",
@@ -243,7 +247,11 @@ Qué pasa después de entrar en prueba académica (plan de acompañamiento, plaz
 
 Servicio mensual: es el servicio comunitario del mes. Lo acreditas subiendo una evidencia (foto JPG, PNG o WebP, o un PDF, de hasta 10 MB) con una descripción. Administración la revisa y queda aprobada o rechazada; si la rechaza, verás el motivo. Las horas que pide el reglamento las fija la Fundación. El plazo para subir la evidencia de cada mes aparece en tu pantalla de Servicio mensual cuando Administración lo publica.
 
-Reunión mensual: es la reunión general de becados. La fecha, la hora y el lugar de cada mes los publica Administración y los ves en Servicio mensual. Cómo se pasa lista y si hay inasistencias justificadas lo confirma Administración.
+Reunión mensual: es la reunión general de becados. La fecha, la hora y el lugar de cada mes los publica Administración y los ves en Servicio mensual. Es presencial. Para marcar tu asistencia escaneas con tu teléfono el código QR que se muestra en el salón, con tu cuenta del portal; el código cambia solo, así que una foto vieja no sirve. Si no puedes, Administración te marca en la lista desde una tableta.
+
+Excusas: si no vas a poder cumplir con el servicio o con la reunión de un mes, pide la excusa en Servicio mensual y escribe el motivo. Administración la aprueba o la rechaza. Una excusa aprobada deja ese requisito justificado, sin contarte como falta.
+
+Grupos: Administración puede repartir a los becados en grupos de servicio, y la planilla se puede ver por grupo.
 
 Carta mensual al patrocinador: solo la envía el becado que tiene patrocinador. La escribes desde el correo que está registrado en tu expediente al buzón de la Fundación. Elly la revisa y la traduce al idioma del patrocinador; la carta se retiene si pide dinero u objetos, trae datos personales o se queja de la Fundación. Solo cuenta la primera carta válida del mes. Cuenta como cumplida si llega a tiempo, hasta el día límite que fija la Fundación (hora de La Vega); si llega después, queda como tardía. El día límite exacto lo confirma Administración. Hoy, antes de enviarse al patrocinador, todas las cartas esperan la aprobación de Administración.
 
@@ -306,7 +314,7 @@ Cómo te anotas: en tu portal, sección Transporte.
 - Mi horario semanal: eliges los días y turnos fijos en que usas la guagua, con tu parada de recogida y tu parada de destino, y lo guardas. Así no tienes que anotarte cada día. Puedes copiar una ruta a todos los días o invertir las paradas para la vuelta.
 - Anotarme para hoy: para un viaje puntual.
 - Invitados: puedes anotar a otra persona, con un máximo de invitados por día.
-El origen y el destino tienen que ser distintos. El chofer tiene tu nombre en la lista de abordaje del turno.
+El origen y el destino tienen que ser distintos. El chofer tiene tu nombre en la lista de su viaje, ordenada por parada, y te marca cuando subes.
 
 El mapa: en Transporte, pestaña «Dónde viene la guagua», ves la ruta, las paradas y, cuando hay un viaje en curso con el chofer transmitiendo, la posición de la guagua. Si el chofer no está transmitiendo, el mapa no muestra la guagua en vivo.
 

@@ -1356,6 +1356,21 @@
       "sin_estrenar": "Sin estrenar",
       "sin_uso": "Sin uso",
       "suspendido": "Suspendidas"
+    },
+    "becado": {
+      "boton": "Pasar a becado",
+      "ayuda": "Conserva su cuenta y todo lo que hizo en Global Effect 360.",
+      "guardar": "Pasar a becado",
+      "hecho": "Ya es becado activo.",
+      "fecha": "Fecha de ingreso",
+      "grupo": "Grupo (opcional)",
+      "error": {
+        "no_permitido": "No tienes permiso para abrir expedientes.",
+        "no_externo": "Esta cuenta ya no es de un estudiante externo.",
+        "faltan_datos": "Faltan universidad, carrera, plan de estudios o matrícula.",
+        "expediente_repetido": "Ya hay un expediente con ese correo. Revísalo antes de continuar.",
+        "error": "No se pudo guardar. Intenta de nuevo."
+      }
     }
   },
   "recordLiceo": {

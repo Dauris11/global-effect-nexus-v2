@@ -8,15 +8,19 @@ import { PageHeader } from "@/components/app/page-header";
 import { RolBadge } from "@/components/app/rol-badge";
 import { DetallePersona as PestanasPersona } from "@/components/personal/detalle-persona";
 import { FilaCuenta } from "@/components/personal/gestion-cuentas";
+import { PasarABecado } from "@/components/personal/pasar-a-becado";
+import { textosCatalogo } from "@/components/expedientes/textos-edicion";
 import { QueAtiende } from "@/components/prioridades/que-atiende";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { consultar, consultarUna } from "@/lib/db";
 import { MODULOS, tiposDelModulo } from "@/lib/prioridades/catalogo";
 import { MARCADOR_CONFIGURADO, UNIVERSALES } from "@/lib/prioridades/defaults";
-import { esRol } from "@/lib/rbac";
+import { claveDia } from "@/lib/fechas";
+import { esRol, usuarioTienePermiso } from "@/lib/rbac";
 import { rolesAsignablesPor } from "@/lib/roles";
 import { equipo } from "@/server/personal/consultas";
+import { arbolCatalogo } from "@/server/universidades/consultas";
 import { responsabilidadesDe } from "@/server/prioridades/motor";
 
 export async function generateMetadata({
@@ -49,7 +53,8 @@ export default async function DetallePersonalConfiguracion({
   );
   if (!persona || !esRol(persona.rol)) notFound();
 
-  const [tStaff, marcados, filas, mensajes, gente] = await Promise.all([
+  const [tCatalogo, tStaff, marcados, filas, mensajes, gente] = await Promise.all([
+    getTranslations({ locale, namespace: "catalog" }),
     getTranslations({ locale, namespace: "staff" }),
     responsabilidadesDe(persona.id, persona.rol),
     consultar<{ tipo_prioridad: string }>(
@@ -61,6 +66,9 @@ export default async function DetallePersonalConfiguracion({
   ]);
 
   const fila = gente.find((p) => p.id === persona.id);
+  const catalogo = fila?.tipo === "externo" && usuarioTienePermiso(yo, "expedientes.escribir")
+    ? { arbol: await arbolCatalogo(), textos: textosCatalogo((k, v) => tCatalogo(k as never, v as never)) }
+    : null;
   const grupos = MODULOS.map((modulo) => ({
     modulo,
     tipos: tiposDelModulo(modulo).filter(
@@ -73,6 +81,13 @@ export default async function DetallePersonalConfiguracion({
       <PageHeader
         title={persona.nombre}
         subtitle={<RolBadge rol={persona.rol} />}
+        primaryAction={
+          catalogo ? (
+            <NextIntlClientProvider messages={mensajes}>
+              <PasarABecado usuarioId={persona.id} hoy={claveDia()} catalogo={catalogo} />
+            </NextIntlClientProvider>
+          ) : undefined
+        }
         breadcrumb={[
           { etiqueta: tStaff("title"), href: "/configuracion/usuarios" },
           { etiqueta: persona.nombre },
