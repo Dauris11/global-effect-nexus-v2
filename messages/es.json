@@ -10906,7 +10906,9 @@
       "verRuta": "Ver ruta completa",
       "parada": "Parada {num}",
       "minutos": "{min} min desde el inicio",
-      "comoLlegar": "Cómo llegar"
+      "comoLlegar": "Cómo llegar",
+      "vistaMapa": "Mapa",
+      "vistaSatelite": "Satélite"
     },
     "combustible": {
       "titulo": "Combustible",

@@ -4,19 +4,18 @@ import "leaflet/dist/leaflet.css";
 import "@/components/mapa/mapa.css";
 
 import * as L from "leaflet";
-import { useEffect, useRef } from "react";
-import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 
-import { ATRIBUCION, escaparHtml, TESELAS, type TemaTeselas } from "@/components/mapa/marcadores";
-import { LocateFixed, Minus, Plus } from "@/components/ui/icon";
+import { escaparHtml } from "@/components/mapa/marcadores";
+import { Layers, LocateFixed, Minus, Plus } from "@/components/ui/icon";
 import { BOUNDS_LEAFLET_LA_VEGA, CENTRO_LA_VEGA, enlaceComoLlegar } from "@/lib/la-vega-geografia";
-import { AZUL } from "@/lib/paleta";
+import { AZUL, BLANCO } from "@/lib/paleta";
 import type { TransporteParada } from "@/lib/transporte";
 
 /**
- * Mapa real interactivo (Leaflet + Esri) de la ruta de transporte: muestra las
- * paradas reales sobre las calles de La Vega, la línea de la ruta, la vivienda
- * del estudiante si está cargada y la guagua en vivo cuando el chofer transmite GPS.
+ * Mapa interactivo estilo Google Maps (teselas `mt{s}.google.com`) con calles,
+ * colores, lugares de interés y cambio entre vista Mapa y Satélite.
  */
 
 export interface PropsMapaRutaInteractivo {
@@ -27,10 +26,13 @@ export interface PropsMapaRutaInteractivo {
   vivienda?: { lat: number; lng: number; direccion: string | null } | null;
 }
 
-const esOscuro = () => document.documentElement.classList.contains("dark");
-
 const BOTON_MAPA =
   "flex size-10 items-center justify-center rounded-control border border-linea bg-card text-tinta shadow-card transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-500";
+
+const urlGoogleMaps = (satelite: boolean, locale: string) =>
+  `https://mt{s}.google.com/vt/lyrs=${satelite ? "y" : "m"}&hl=${locale}&x={x}&y={y}&z={z}`;
+
+const ATRIBUCION_GOOGLE = "&copy; Google Maps";
 
 const SVG_BUS =
   '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>';
@@ -80,6 +82,9 @@ export function MapaRutaInteractivoCliente({
   vivienda,
 }: PropsMapaRutaInteractivo) {
   const t = useTranslations("transport.seguimiento");
+  const locale = useLocale();
+  const [satelite, setSatelite] = useState(false);
+
   const contenedorRef = useRef<HTMLDivElement>(null);
   const mapaRef = useRef<L.Map | null>(null);
   const teselasRef = useRef<L.TileLayer | null>(null);
@@ -87,25 +92,24 @@ export function MapaRutaInteractivoCliente({
   const guaguaMarkerRef = useRef<L.Marker | null>(null);
   const boundsRutaRef = useRef<L.LatLngBounds | null>(null);
 
-  // Inicializar el mapa una sola vez y observar el tema claro/oscuro.
+  // Inicializar el mapa una sola vez.
   useEffect(() => {
     const el = contenedorRef.current;
     if (!el || mapaRef.current) return;
 
-    const temaInicial: TemaTeselas = esOscuro() ? "oscuro" : "claro";
     const map = L.map(el, {
       center: CENTRO_LA_VEGA,
       zoom: 13,
       minZoom: 11,
-      maxZoom: 19,
+      maxZoom: 20,
       zoomControl: false,
       maxBounds: L.latLngBounds(BOUNDS_LEAFLET_LA_VEGA).pad(0.25),
     });
 
-    const capa = L.tileLayer(TESELAS[temaInicial].url, {
-      attribution: ATRIBUCION,
-      maxNativeZoom: TESELAS[temaInicial].maxNativeZoom,
-      maxZoom: 19,
+    const capa = L.tileLayer(urlGoogleMaps(false, locale), {
+      subdomains: ["0", "1", "2", "3"],
+      attribution: ATRIBUCION_GOOGLE,
+      maxZoom: 20,
     }).addTo(map);
 
     const rutaLayer = L.layerGroup().addTo(map);
@@ -117,14 +121,7 @@ export function MapaRutaInteractivoCliente({
     const ro = new ResizeObserver(() => map.invalidateSize());
     ro.observe(el);
 
-    const mo = new MutationObserver(() => {
-      const tema: TemaTeselas = esOscuro() ? "oscuro" : "claro";
-      teselasRef.current?.setUrl(TESELAS[tema].url);
-    });
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-
     return () => {
-      mo.disconnect();
       ro.disconnect();
       map.remove();
       mapaRef.current = null;
@@ -132,9 +129,14 @@ export function MapaRutaInteractivoCliente({
       rutaLayerRef.current = null;
       guaguaMarkerRef.current = null;
     };
-  }, []);
+  }, [locale]);
 
-  // Pintar paradas, polilínea de ruta y vivienda cuando cambian.
+  // Cambiar entre vista Mapa y Satélite.
+  useEffect(() => {
+    teselasRef.current?.setUrl(urlGoogleMaps(satelite, locale));
+  }, [satelite, locale]);
+
+  // Pintar paradas, polilínea de ruta estilo Google Maps y vivienda cuando cambian.
   useEffect(() => {
     const map = mapaRef.current;
     const layer = rutaLayerRef.current;
@@ -145,7 +147,8 @@ export function MapaRutaInteractivoCliente({
 
     if (paradas.length >= 2) {
       const coords = paradas.map((p): [number, number] => [p.lat, p.lng]);
-      L.polyline(coords, { color: AZUL, weight: 4, opacity: 0.85 }).addTo(layer);
+      L.polyline(coords, { color: BLANCO, weight: 7, opacity: 0.9 }).addTo(layer);
+      L.polyline(coords, { color: AZUL, weight: 4, opacity: 0.95 }).addTo(layer);
     }
 
     paradas.forEach((p, idx) => {
@@ -218,6 +221,17 @@ export function MapaRutaInteractivoCliente({
     <div className="space-y-2.5" role="region" aria-label={t("mapaAria")}>
       <div className="relative overflow-hidden rounded-card border border-linea bg-card shadow-card">
         <div ref={contenedorRef} className="h-[min(420px,65svh)] min-h-72 w-full" />
+
+        <div className="pointer-events-none absolute top-3 left-3 z-[400]">
+          <button
+            type="button"
+            onClick={() => setSatelite((v) => !v)}
+            className="pointer-events-auto inline-flex h-9 items-center gap-1.5 rounded-control border border-linea bg-card px-3 text-xs font-medium text-tinta shadow-card transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-500"
+          >
+            <Layers className="size-4" aria-hidden />
+            {satelite ? t("vistaMapa") : t("vistaSatelite")}
+          </button>
+        </div>
 
         <div className="pointer-events-none absolute top-3 right-3 z-[400] flex flex-col gap-1.5">
           <div className="pointer-events-auto flex flex-col gap-1.5">

@@ -10906,7 +10906,9 @@
       "verRuta": "View full route",
       "parada": "Stop {num}",
       "minutos": "{min} min from start",
-      "comoLlegar": "Directions"
+      "comoLlegar": "Directions",
+      "vistaMapa": "Map",
+      "vistaSatelite": "Satellite"
     },
     "combustible": {
       "titulo": "Fuel",
