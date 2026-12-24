@@ -2,26 +2,33 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/app/status-badge";
+import { EditarPlanServicio } from "@/components/configuracion/editar-plan-servicio";
 import { Button } from "@/components/ui/button";
 import { Bell, ExternalLink, FileSearch } from "@/components/ui/icon";
-import type { EstadoServicio, SERVICIOS_EXTERNOS } from "@/lib/servicios-externos";
+import { claveDia, fechaCorta } from "@/lib/fechas";
+import { proximaRenovacion, type EstadoServicio, type PlanServicio, type SERVICIOS_EXTERNOS } from "@/lib/servicios-externos";
 
-/** Un servicio externo: logo, qué hace, cuánto cuesta y qué pasa si falta. */
+/** Un servicio externo: logo, qué hace, cuánto cuesta, qué pasa si falta y el plan que se contrató. */
 export async function FilaServicio({
   servicio,
   estado,
   locale,
+  plan,
+  editable,
 }: {
   servicio: (typeof SERVICIOS_EXTERNOS)[number];
   estado: EstadoServicio;
   locale: string;
+  plan: PlanServicio | null;
+  editable: boolean;
 }) {
   const t = await getTranslations({ locale, namespace: "servicios" });
   const nombre = t(`items.${servicio.clave}.name`);
+  const proxima = plan && proximaRenovacion(plan.renueva_en, plan.cada, claveDia());
   const Icono = servicio.clave === "push" ? Bell : FileSearch;
 
   return (
-    <li className="grid gap-x-6 gap-y-3 px-4 py-4 md:px-5 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_2.75rem] lg:items-center">
+    <li className="grid gap-x-6 gap-y-3 px-4 py-4 md:px-5 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_5.75rem] lg:items-center">
       <div className="flex items-center gap-3">
         {/* Fondo blanco también en oscuro: varios logos son negros y su color no se puede cambiar. */}
         <span className="flex size-11 shrink-0 items-center justify-center rounded-control border border-linea bg-white">
@@ -37,21 +44,39 @@ export async function FilaServicio({
         </div>
       </div>
 
-      <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+      <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 xl:grid-cols-4">
         {(["purpose", "cost", "missing"] as const).map((dato) => (
           <div key={dato} className="min-w-0">
             <dt className="text-meta">{t(dato)}</dt>
             <dd className="text-tinta">{t(`items.${servicio.clave}.${dato}`)}</dd>
           </div>
         ))}
+        {servicio.panel && (
+          <div className="min-w-0">
+            <dt className="text-meta">{t("plan.contratado")}</dt>
+            {plan ? (
+              <dd className="break-words text-tinta">
+                {plan.plan}
+                {plan.pagador && <span className="block">{t("plan.loPaga", { quien: plan.pagador })}</span>}
+                {proxima && <span className="block">{t("plan.seRenueva", { fecha: fechaCorta(proxima, locale === "en" ? "en" : "es") })}</span>}
+              </dd>
+            ) : (
+              <dd className="text-tinta-2">{t("plan.sinAnotar")}</dd>
+            )}
+          </div>
+        )}
       </dl>
 
       {servicio.panel && (
-        <Button asChild variant="ghost" size="icon" className="size-11 justify-self-start lg:justify-self-end">
-          <a href={servicio.panel} target="_blank" rel="noreferrer" aria-label={t("open", { nombre })} title={t("open", { nombre })}>
-            <ExternalLink aria-hidden className="size-4" />
-          </a>
-        </Button>
+        <div className="flex items-center gap-1 lg:justify-end">
+          {/* Con la clave en lo guardado, reabrir tras guardar parte de los datos nuevos. */}
+          {editable && <EditarPlanServicio key={JSON.stringify(plan)} clave={servicio.clave} nombre={nombre} plan={plan} />}
+          <Button asChild variant="ghost" size="icon" className="size-11">
+            <a href={servicio.panel} target="_blank" rel="noreferrer" aria-label={t("open", { nombre })} title={t("open", { nombre })}>
+              <ExternalLink aria-hidden className="size-4" />
+            </a>
+          </Button>
+        </div>
       )}
     </li>
   );

@@ -13836,11 +13836,39 @@
     "dejarDeCompartir": "Stop sharing"
   },
   "servicios": {
+    "plan": {
+      "contratado": "Current plan",
+      "contratadoEjemplo": "Pro",
+      "sinAnotar": "Not recorded",
+      "loPaga": "Paid by {quien}",
+      "seRenueva": "Renews on {fecha}",
+      "editar": "Edit the {nombre} plan",
+      "titulo": "{nombre} plan",
+      "pagador": "Who pays for it",
+      "pagadorAyuda": "The person or account. Do not write card numbers.",
+      "renovacion": "Renewal",
+      "cada": {
+        "mensual": "Every month",
+        "anual": "Every year",
+        "ninguna": "Does not renew or is pay-as-you-go"
+      },
+      "fecha": "Renewal date",
+      "guardar": "Save plan",
+      "guardado": "Plan saved.",
+      "error": {
+        "no_permitido": "Only Owner and Developer can change this.",
+        "error": "It could not be saved. Try again.",
+        "invalido": "Check the details.",
+        "falta_plan": "Write which plan was purchased.",
+        "falta_fecha": "Enter a valid renewal date.",
+        "tarjeta": "That looks like a card number. Write only who pays for it."
+      }
+    },
     "title": "Services and payments",
     "fixed": "Estimated fixed cost per month",
     "fixedDetail": "{lista}. Fixed-price plans only; AI usage and the domain are not included.",
     "reviewed": "Prices checked on {fecha}, in US dollars",
-    "note": "These are the prices each provider publishes. The contracted plan and the invoice are in each service’s own panel.",
+    "note": "These are the prices each provider publishes. Invoices are in each service’s dashboard.",
     "purpose": "What it does",
     "cost": "Cost",
     "missing": "If it is missing",

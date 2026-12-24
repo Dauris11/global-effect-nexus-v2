@@ -13836,11 +13836,39 @@
     "dejarDeCompartir": "Dejar de compartir"
   },
   "servicios": {
+    "plan": {
+      "contratado": "Plan contratado",
+      "contratadoEjemplo": "Pro",
+      "sinAnotar": "Sin anotar",
+      "loPaga": "Lo paga {quien}",
+      "seRenueva": "Se renueva el {fecha}",
+      "editar": "Editar el plan de {nombre}",
+      "titulo": "Plan de {nombre}",
+      "pagador": "Quién lo paga",
+      "pagadorAyuda": "La persona o la cuenta. No escribas números de tarjeta.",
+      "renovacion": "Renovación",
+      "cada": {
+        "mensual": "Cada mes",
+        "anual": "Cada año",
+        "ninguna": "No se renueva o se paga por uso"
+      },
+      "fecha": "Fecha de renovación",
+      "guardar": "Guardar plan",
+      "guardado": "Plan guardado.",
+      "error": {
+        "no_permitido": "Solo Propietario y Desarrollador pueden cambiarlo.",
+        "error": "No se pudo guardar. Intenta de nuevo.",
+        "invalido": "Revisa los datos.",
+        "falta_plan": "Escribe qué plan se contrató.",
+        "falta_fecha": "Pon una fecha de renovación válida.",
+        "tarjeta": "Eso parece un número de tarjeta. Escribe solo quién lo paga."
+      }
+    },
     "title": "Servicios y pagos",
     "fixed": "Estimado fijo al mes",
     "fixedDetail": "{lista}. Solo planes con precio fijo; no incluye el consumo de IA ni el dominio.",
     "reviewed": "Precios revisados el {fecha}, en dólares",
-    "note": "Son los precios que publica cada proveedor. El plan contratado y la factura se ven en el panel de cada servicio.",
+    "note": "Son los precios que publica cada proveedor. La factura se ve en el panel de cada servicio.",
     "purpose": "Para qué",
     "cost": "Costo",
     "missing": "Si falta",

@@ -14,7 +14,8 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 **Comprobado el 22 dic 2026 (abierto)**
 
 - [x] Configuración › Servicios y pagos (`/configuracion/servicios`, permiso `servicios.leer`, 0215): servicios externos con logo, función, costo, estado de la clave y qué pasa si falta. Solo owner y developer.
-- [ ] Servicios y pagos: guardar qué plan está contratado, quién lo paga y cuándo se renueva (hoy solo salen los precios publicados).
+- [x] Servicios y pagos: cada servicio guarda su plan contratado, quién lo paga y cuándo se renueva (24 dic 2026, migración `0234`, tabla `servicio_plan`). Lo editan owner y developer con el lápiz; la próxima renovación se calcula sola. Prueba: `scripts/probar-plan-servicio-bd.ts`.
+- [ ] Servicios y pagos: anotar los planes reales (la tabla empieza vacía) y guardar uno desde la pantalla con sesión.
 - [x] Subdominio decidido: `portal.globaleffect.org`, ya agregado en Resend (sin verificar).
 - [ ] Averiguar quién maneja el dominio `globaleffect.org` (DNS en IONOS): faltan los 4 registros de Resend y el de Vercel.
 - [ ] Tesis: Gabriela pasa a su copia los tres cambios del proveedor de IA (tabla, RNF-08, Figura 1) y se exporta otra vez el PDF.

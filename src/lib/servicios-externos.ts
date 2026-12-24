@@ -50,3 +50,31 @@ export type EstadoServicio =
   | "fuera_de_uso"
   | "en_su_panel"
   | "sin_clave";
+
+export const RENOVACIONES = ["mensual", "anual", "ninguna"] as const;
+export type Renovacion = (typeof RENOVACIONES)[number];
+
+/** Lo que se anotó del plan contratado. `renueva_en` (`YYYY-MM-DD`) es una renovación conocida, no la próxima. */
+export type PlanServicio = { clave: string; plan: string; pagador: string | null; cada: Renovacion; renueva_en: string | null };
+
+/**
+ * La próxima renovación desde `hoy`, contando de mes en mes o de año en año desde la anotada, para no tener que
+ * corregirla cada vez. Un día 31 cae en el último día de los meses cortos.
+ */
+export function proximaRenovacion(renuevaEn: string | null, cada: Renovacion, hoy: string): string | null {
+  if (!renuevaEn || cada === "ninguna") return null;
+  if (renuevaEn >= hoy) return renuevaEn;
+
+  const [a, m, d] = renuevaEn.split("-").map(Number);
+  const [ah, mh] = hoy.split("-").map(Number);
+  const paso = cada === "mensual" ? 1 : 12;
+  const en = (meses: number) => {
+    const ultimo = new Date(Date.UTC(a, m + meses, 0)).getUTCDate();
+
+    return new Date(Date.UTC(a, m - 1 + meses, Math.min(d, ultimo))).toISOString().slice(0, 10);
+  };
+  const saltos = Math.floor(((ah - a) * 12 + mh - m) / paso);
+  const candidata = en(saltos * paso);
+
+  return candidata >= hoy ? candidata : en((saltos + 1) * paso);
+}
