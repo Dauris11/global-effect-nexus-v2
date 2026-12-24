@@ -4,12 +4,14 @@ import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { CostoMinimo } from "@/components/configuracion/costo-minimo";
+import { CompararVoces } from "@/components/configuracion/comparar-voces";
 import { FilaServicio } from "@/components/configuracion/fila-servicio";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { esRolTotal } from "@/lib/rbac";
 import { GRUPOS_SERVICIO, PRECIOS_REVISADOS, SERVICIOS_EXTERNOS } from "@/lib/servicios-externos";
 import { estadosDeServicios } from "@/server/servicios/consultas";
+import { proveedorDeVoz, proveedoresDeVoz } from "@/server/ia/voz";
 import { planesDeServicios } from "@/server/servicios/planes";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -47,6 +49,7 @@ export default async function PaginaServicios({ params }: { params: Promise<{ lo
       <CostoMinimo locale={locale} revisado={revisado} />
 
       <NextIntlClientProvider messages={mensajes}>
+        {esRolTotal(usuario.rol) && <CompararVoces idioma={usuario.idioma} actual={proveedorDeVoz()} listos={proveedoresDeVoz()} />}
         {GRUPOS_SERVICIO.map((grupo) => (
           <section key={grupo} aria-labelledby={`servicios-${grupo}`} className="space-y-3">
             <h2 id={`servicios-${grupo}`} className="text-section">

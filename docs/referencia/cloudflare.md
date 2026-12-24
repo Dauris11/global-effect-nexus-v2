@@ -76,5 +76,20 @@ Credits Available › Manage › Top-up credits; mismo precio por uso y 5 % al r
 tiene que estar apagado. Si se pone `ANTHROPIC_API_KEY`, manda ella y paga Anthropic. Solo actúa cuando `IA_PROVEEDOR` incluye `anthropic`. El portal
 pide que no se guarde el contenido, porque Elly recibe cédulas y notas.
 
-**No conviene ahora.** Poner Cloudflare delante de Vercel (Vercel lo desaconseja). El reloj de avisos en un Worker: Supabase Cron
-hace lo mismo sin otra cuenta. R2 para respaldos: pide forma de pago; se decide junto con Supabase Pro.
+**Voz de Elly y transcripción (24 dic 2026).** Usan la misma dirección y el mismo pase de AI Gateway: Aura 2 para hablar y Whisper
+para transcribir. Se eligen con `VOZ_PROVEEDOR=cloudflare` y las voces con `CLOUDFLARE_VOZ_ES` y `CLOUDFLARE_VOZ_EN` (se oyen en
+Configuración › Servicios y pagos). Hay 10,000 «neurons» gratis al día para todo: unos 3,600 caracteres hablados o 214 minutos transcritos.
+Diferencia con ElevenLabs: en navegadores sin dictado propio, la transcripción llega cada 20 segundos y no palabra por palabra.
+
+**Automatizaciones (24 dic 2026, sin publicar).** `cloudflare/automatizaciones` es un reloj: llama a `/api/cron/correos` cada minuto y una
+vez al día. Entra en el plan gratis. Para publicarlo, con la cuenta de Cloudflare:
+
+1. `npm run automatizaciones -- login`
+2. `npm run automatizaciones -- deploy`
+3. `npm run automatizaciones -- secret put PORTAL_URL` (dirección de producción, no una de vista previa) y luego `secret put CRON_SECRET`
+   (el mismo valor que en Vercel).
+4. El mismo día, quitar `crons` de `vercel.json`: con los dos, la tarea diaria correría dos veces.
+
+**Correos: se quedan en Resend** (decisión del usuario, 24 dic 2026). El correo de Cloudflare pide el plan de US$5 y mudar el DNS del dominio.
+
+**No conviene ahora.** Poner Cloudflare delante de Vercel (Vercel lo desaconseja). R2 para respaldos: pide forma de pago; se decide junto con Supabase Pro.

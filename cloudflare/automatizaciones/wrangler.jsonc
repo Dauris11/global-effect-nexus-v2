@@ -1,0 +1,12 @@
+{
+  "name": "portal-globaleffect-automatizaciones",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-24",
+  // Sin dirección pública: solo lo despierta el reloj.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // En UTC: la diaria sale a las 8:00 de la mañana en RD.
+  "triggers": { "crons": ["* * * * *", "0 12 * * *"] }
+  // PORTAL_URL y CRON_SECRET se ponen como secretos: el repositorio es público.
+}

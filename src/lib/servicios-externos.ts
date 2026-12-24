@@ -23,7 +23,6 @@ type DefServicio = {
 export const SERVICIOS_EXTERNOS = [
   { clave: "supabase", grupo: "pago", logo: "supabase.svg", panel: "https://supabase.com/dashboard", mensualUsd: 25 },
   { clave: "vercel", grupo: "pago", logo: "vercel.svg", panel: "https://vercel.com/dashboard", mensualUsd: 20 },
-  { clave: "elevenlabs", grupo: "pago", logo: "elevenlabs.svg", panel: "https://elevenlabs.io/app", mensualUsd: 6 },
   { clave: "ionos", grupo: "pago", logo: "ionos.svg", panel: "https://my.ionos.com" },
   { clave: "claude", grupo: "pago", logo: "claude.svg", panel: "https://dash.cloudflare.com" },
   { clave: "resend", grupo: "limite", logo: "resend.svg", panel: "https://resend.com/domains" },
@@ -31,6 +30,7 @@ export const SERVICIOS_EXTERNOS = [
   { clave: "turn", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
   { clave: "turnstile", grupo: "gratis", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
   { clave: "puertaIa", grupo: "gratis", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
+  { clave: "elevenlabs", grupo: "limite", logo: "elevenlabs.svg", panel: "https://elevenlabs.io/app" },
   { clave: "tasareal", grupo: "limite", logo: "tasareal.png", panel: "https://tasareal.com" },
   { clave: "google", grupo: "gratis", logo: "google.svg", panel: "https://console.cloud.google.com" },
   { clave: "push", grupo: "gratis", logo: null, panel: null },
@@ -41,7 +41,7 @@ export const SERVICIOS_EXTERNOS = [
 ] as const satisfies readonly DefServicio[];
 
 /** Lo que hay que conectar para salir en vivo, en orden. Lo opcional (TURN, Turnstile) y lo que ya no tiene costo no entra. */
-export const PARA_SALIR_EN_VIVO = ["supabase", "vercel", "elevenlabs", "claude", "ionos", "resend", "sfu"] as const;
+export const PARA_SALIR_EN_VIVO = ["supabase", "vercel", "claude", "puertaIa", "ionos", "resend", "sfu"] as const;
 
 export type ClaveServicio = (typeof SERVICIOS_EXTERNOS)[number]["clave"];
 

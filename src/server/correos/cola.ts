@@ -19,7 +19,24 @@ const REMITENTE_RESPALDO = "Portal GlobalEffect <onboarding@resend.dev>";
 
 export type ResultadoCola = { enviados: number; fallidos: number; sinClave: boolean };
 
-export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
+/**
+ * Los atrasados, para la tarea de cada minuto. Lo recién encolado lo manda en el acto quien lo encoló: si la tarea también lo
+ * tomara mientras sale, llegaría dos veces. Va de uno en uno y para a los 40 s, antes de que empiece la siguiente vuelta; y se
+ * detiene al primer fallo, para no gastar los cinco intentos de un correo en unos segundos.
+ */
+export async function vaciarAtrasados(): Promise<ResultadoCola> {
+  const fin = Date.now() + 40_000;
+  let enviados = 0;
+
+  for (;;) {
+    const r = await vaciarColaCorreo(1, true);
+
+    enviados += r.enviados;
+    if (!r.enviados || Date.now() > fin) return { ...r, enviados };
+  }
+}
+
+export async function vaciarColaCorreo(limite = 20, soloAtrasados = false): Promise<ResultadoCola> {
   const clave = limpiarEnv(process.env.RESEND_API_KEY);
   const desde = limpiarEnv(process.env.RESEND_FROM) || REMITENTE_RESPALDO;
 
@@ -46,11 +63,13 @@ export async function vaciarColaCorreo(limite = 20): Promise<ResultadoCola> {
         SET intentos = intentos + 1
       WHERE id IN (SELECT id FROM correo_cola
                     WHERE estado = 'pendiente' AND intentos < $1
+                      -- Cada intento espera más que el anterior (2, 17, 62, 137 y 242 min): una caída de Resend no los agota.
+                      AND (NOT $3::boolean OR created_at < now() - interval '1 minute' * (2 + 15 * intentos * intentos))
                     ORDER BY created_at
                     LIMIT $2
                       FOR UPDATE SKIP LOCKED)
       RETURNING id, destinatario, asunto, tipo, cuerpo_html, cuerpo_texto, adjuntos, intentos, clave_idempotencia`,
-    [MAXIMO_INTENTOS, limite],
+    [MAXIMO_INTENTOS, limite, soloAtrasados],
   );
 
   let enviados = 0;

@@ -127,6 +127,12 @@ export const VELOCIDAD_VOZ_ELLY = 1.05;
  */
 export const MAXIMO_TROZO_VOZ = 400;
 
+/** Voces de Cloudflare (Deepgram Aura 2), una lista por idioma; la primera es la de fábrica. */
+export const VOCES_CLOUDFLARE = {
+  es: ["celeste", "selena", "estrella", "carina", "diana", "aquila", "alvaro", "javier", "nestor", "sirio"],
+  en: ["luna", "aurora", "cora", "helena", "thalia", "asteria", "apollo", "orion"],
+} as const;
+
 /** Idioma del reconocimiento de voz. `es-DO` es la variante dominicana. */
 export function idiomaDeVoz(idioma: "es" | "en"): string {
   return idioma === "en" ? "en-US" : "es-DO";

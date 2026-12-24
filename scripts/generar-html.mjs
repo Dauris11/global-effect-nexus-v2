@@ -82,7 +82,7 @@ function servicios() {
     "De qué servicios de terceros depende el portal, para qué se usa cada uno y cuáles hay que pagar.",
     `<div class="r"><div><small>Costo fijo estimado</small><b>US$${total} al mes</b><small>US$${total * 12} al año</small></div><ul>${lineas.map(([a, b]) => `<li>${esc(a)} <strong>${esc(b)}</strong></li>`).join("")}</ul></div>
 ${secciones.join("\n")}
-<footer>Precios publicados por cada proveedor, revisados el ${fecha(`${PRECIOS_REVISADOS}T12:00:00Z`)}, en dólares y sin impuestos. El costo fijo supone un desarrollador en Vercel y el plan Creator de ElevenLabs. El monto real depende del plan que se contrate y del uso. El portal usará portal.globaleffect.org; falta confirmar quién administra el dominio.</footer>`,
+<footer>Precios publicados por cada proveedor, revisados el ${fecha(`${PRECIOS_REVISADOS}T12:00:00Z`)}, en dólares y sin impuestos. El costo fijo supone un desarrollador en Vercel. El monto real depende del plan que se contrate y del uso. El portal usará portal.globaleffect.org; falta confirmar quién administra el dominio.</footer>`,
   );
 }
 

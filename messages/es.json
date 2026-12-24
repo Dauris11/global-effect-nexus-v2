@@ -13847,16 +13847,17 @@
         "claude": "Por uso",
         "ionos": "Pago anual",
         "resend": "Gratis",
-        "sfu": "Gratis"
+        "sfu": "Gratis",
+        "puertaIa": "Gratis"
       },
       "nota": {
         "supabase": "Plan Pro. El gratis se pausa tras una semana sin uso, no guarda copias y solo admite 1 GB de archivos.",
         "vercel": "Plan Pro. El gratis es solo para uso personal o no comercial: si Vercel confirma por escrito que admite a la Fundación, este costo baja a cero.",
-        "elevenlabs": "Plan Starter, 30,000 créditos al mes. Sin contratarlo, Elly habla con la voz del navegador y no cuesta nada.",
         "claude": "Se paga con saldo de Cloudflare, que cobra un 5 % al recargar. Con respuestas cortas, menos de US$1 por cada 1,000.",
         "ionos": "El dominio ya existe. El subdominio del portal no se paga aparte.",
         "resend": "Plan gratis: 3,000 correos al mes y 100 al día.",
-        "sfu": "Gratis hasta 1,000 GB al mes."
+        "sfu": "Gratis hasta 1,000 GB al mes.",
+        "puertaIa": "La voz de Elly es gratis hasta unos 3,600 caracteres al día. Usa el mismo pase de Claude."
       }
     },
     "plan": {
@@ -13920,9 +13921,9 @@
       },
       "elevenlabs": {
         "name": "ElevenLabs",
-        "purpose": "La voz de Elly",
-        "cost": "US$6 al mes (plan Starter)",
-        "missing": "Elly habla con la voz del navegador"
+        "purpose": "La otra opción para la voz de Elly",
+        "cost": "Opcional: US$6 al mes (plan Starter)",
+        "missing": "Elly habla con la voz de Cloudflare o la del navegador"
       },
       "claude": {
         "name": "Claude (Anthropic)",
@@ -13997,11 +13998,19 @@
         "missing": "Opcional. Queda solo el límite de intentos"
       },
       "puertaIa": {
-        "name": "Control de gasto de IA (Cloudflare AI Gateway)",
-        "purpose": "Tope de gasto y uso de Claude, sin guardar las conversaciones",
-        "cost": "Sin clave de Anthropic, Claude se paga con saldo de Cloudflare (5 % más al recargar)",
-        "missing": "Elly necesita entonces una clave de Anthropic"
+        "name": "Voz y control de gasto (Cloudflare)",
+        "purpose": "Voz de Elly, transcripción y tope de gasto de Claude, sin guardar el contenido",
+        "cost": "Gratis con el uso actual",
+        "missing": "Elly habla con la voz del navegador y Claude necesita otra clave"
       }
+    },
+    "voces": {
+      "titulo": "Comparar la voz de Elly",
+      "ayuda": "Toca una voz para oír la misma frase.",
+      "frase": "Hola, soy Eli. Tu índice de este cuatrimestre es tres punto cuatro. ¿Quieres que te explique cómo se calcula?",
+      "enUso": "en uso",
+      "falta": "Las voces de Cloudflare aparecen aquí cuando esté puesto el pase de Cloudflare, el mismo de Claude.",
+      "error": "No se pudo oír esa voz. Intenta de nuevo."
     }
   },
   "actaReunion": {

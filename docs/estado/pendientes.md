@@ -17,7 +17,10 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] Servicios y pagos: cada servicio guarda su plan contratado, quién lo paga y cuándo se renueva (24 dic 2026, migración `0234`, tabla `servicio_plan`). Lo editan owner y developer con el lápiz; la próxima renovación se calcula sola. Prueba: `scripts/probar-plan-servicio-bd.ts`.
 - [x] Inicio avisa de la renovación de un servicio (24 dic 2026, `renovacion_servicio`): 7 días antes si es mensual y 30 si es anual, a owner y developer; al pasar el día se va solo.
 - [x] Servicios y pagos: lista de lo mínimo para salir en vivo (24 dic 2026): US$51 fijos al mes, con ElevenLabs en Starter en vez de Creator. Detalle en `servicios-externos.md`.
-- [ ] Preguntar a Vercel si la Fundación puede usar el plan gratis, y confirmar que la voz «Fernanda» funciona por API con el plan Starter.
+- [x] Voz de Elly, transcripción y reloj de tareas por Cloudflare, en código (24 dic 2026): `VOZ_PROVEEDOR`, `src/server/ia/cloudflare.ts` y `cloudflare/automatizaciones`. Prueba: `scripts/probar-cloudflare-servicios-bd.ts`. Los correos se quedan en Resend.
+- [ ] Con el pase de Cloudflare puesto: oír las voces en Servicios y pagos, elegir, poner `VOZ_PROVEEDOR=cloudflare` y dar de baja ElevenLabs. Falta también una transcripción real con Whisper.
+- [ ] Publicar el reloj de Cloudflare y quitar `crons` de `vercel.json` el mismo día (`docs/referencia/cloudflare.md`).
+- [ ] Preguntar a Vercel si la Fundación puede usar el plan gratis.
 - [ ] Servicios y pagos: anotar los planes reales (la tabla empieza vacía) y guardar uno desde la pantalla con sesión.
 - [x] Subdominio decidido: `portal.globaleffect.org`, ya agregado en Resend (sin verificar).
 - [ ] Averiguar quién maneja el dominio `globaleffect.org` (DNS en IONOS): faltan los 4 registros de Resend y el de Vercel.

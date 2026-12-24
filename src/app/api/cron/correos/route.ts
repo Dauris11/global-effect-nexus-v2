@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 
 import { NextResponse } from "next/server";
 
-import { vaciarColaCorreo } from "@/server/correos/cola";
+import { vaciarAtrasados, vaciarColaCorreo } from "@/server/correos/cola";
 import { despacharPush } from "@/server/push/despacho";
 import { cerrarSalasOlvidadas, purgarGrabacionesViejas, purgarTranscripcionesViejas } from "@/server/reuniones/caducidad";
 import { soltarInvitados } from "@/server/reuniones/invitados";
@@ -10,8 +10,8 @@ import { encolarReportesDeHoy } from "@/server/reportes/envios";
 import { purgarSubidasViejas } from "@/server/subidas/leer";
 
 /**
- * Vacía la cola de correos salientes. Pensada para un cron cada pocos minutos
- * (el planificador del hosting o n8n): reintenta lo que falló al enviarse.
+ * Vacía la cola de correos salientes: una vez al día completa y, con `?rapido=1`, cada minuto
+ * desde Cloudflare (`cloudflare/automatizaciones`): reintenta lo que falló al enviarse.
  * Se protege con `CRON_SECRET` (`Authorization: Bearer …`).
  */
 
@@ -35,7 +35,7 @@ export async function GET(peticion: Request) {
   // Los reportes programados salen con el de la mañana: el de cada minuto los mandaría a medianoche.
   if (!rapido) await encolarReportesDeHoy().catch((error) => console.error("[cron] reportes", error));
 
-  const correos = await vaciarColaCorreo(50);
+  const correos = rapido ? await vaciarAtrasados() : await vaciarColaCorreo(50);
 
   // Respaldo del push de lo urgente (normalmente lo dispara la actividad del portal; los recordatorios dependen de esto si nadie lo tiene abierto).
   await despacharPush().catch((error) => console.error("[cron] push", error));

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { usuarioVerificado } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { resumenVozDelMes } from "@/server/ia/voz";
+import { proveedorDeVoz, resumenVozDelMes } from "@/server/ia/voz";
 
 /**
  * Pase de un solo uso para la transcripción EN VIVO de la entrevista (Scribe v2 Realtime, 21 dic 2026). El navegador
@@ -18,7 +18,8 @@ export async function POST() {
 
   const clave = process.env.ELEVENLABS_API_KEY;
 
-  if (!clave) return NextResponse.json({ error: "sin_servicio" }, { status: 503 });
+  // Con la voz en Cloudflare no hay pase en vivo: el navegador graba tramos de 20 s y los transcribe la otra ruta.
+  if (!clave || proveedorDeVoz() !== "elevenlabs") return NextResponse.json({ error: "sin_servicio" }, { status: 503 });
   if ((await resumenVozDelMes()).agotado) return NextResponse.json({ error: "sin_servicio" }, { status: 503 });
 
   try {

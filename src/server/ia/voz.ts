@@ -1,15 +1,30 @@
 import { consultar, consultarUna } from "@/lib/db";
-import { ESTABILIDAD_VOZ_ELLY, SIMILITUD_VOZ_ELLY, VELOCIDAD_VOZ_ELLY } from "@/lib/voz";
+import { ESTABILIDAD_VOZ_ELLY, SIMILITUD_VOZ_ELLY, VELOCIDAD_VOZ_ELLY, VOCES_CLOUDFLARE } from "@/lib/voz";
+import { correrModeloCloudflare, puertaDeModelos } from "@/server/ia/cloudflare";
 import { parametros } from "@/server/parametros/consultas";
 
 /**
- * Voz propia de Elly AI: ElevenLabs por API, con el modelo Multilingual v2 (una sola voz
- * que habla español e inglés) y una voz de su biblioteca (cómo se elige:
- * `docs/referencia/voz-elly/README.md`).
+ * Voz propia de Elly AI, de dos proveedores (cómo se elige: `docs/referencia/voz-elly/README.md`):
+ * ElevenLabs por API, o Cloudflare con el pase de Claude (decisión del 24 dic 2026: gratis con el uso actual).
  *
- * Sin `ELEVENLABS_API_KEY` no hay voz propia y el navegador pone la suya: el portal no
- * depende de ElevenLabs para funcionar.
+ * Sin ninguno no hay voz propia y el navegador pone la suya: el portal no depende de ellos para funcionar.
  */
+
+export type ProveedorVoz = "elevenlabs" | "cloudflare";
+
+export function proveedoresDeVoz(): ProveedorVoz[] {
+  return [...(process.env.ELEVENLABS_API_KEY?.trim() ? ["elevenlabs" as const] : []), ...(puertaDeModelos() ? ["cloudflare" as const] : [])];
+}
+
+/** El de `VOZ_PROVEEDOR` si está listo; si no, el que haya, ElevenLabs primero para no cambiar la voz sin que nadie lo decida. */
+export function proveedorDeVoz(): ProveedorVoz | null {
+  const listos = proveedoresDeVoz();
+
+  return listos.find((p) => p === process.env.VOZ_PROVEEDOR?.trim()) ?? listos[0] ?? null;
+}
+
+/** Precio publicado de Aura 2 por carácter. No descuenta la cuota gratis diaria: el medidor muestra de más, nunca de menos. */
+const PRECIO_CARACTER_CLOUDFLARE = 0.00003;
 
 type ConfigVoz = { clave: string; vozId: string; modelo: string };
 
@@ -28,7 +43,7 @@ function modeloValido(modelo: string | undefined): string {
   return modelo && /^eleven_[a-z0-9_]+$/.test(modelo) ? modelo : "eleven_multilingual_v2";
 }
 
-export function configVozElly(): ConfigVoz | null {
+function configVozElly(): ConfigVoz | null {
   const clave = process.env.ELEVENLABS_API_KEY?.trim();
 
   if (!clave) return null;
@@ -54,7 +69,7 @@ function aceptaCodigoDeIdioma(modelo: string): boolean {
  * Un trozo de texto convertido en audio MP3, o `null` si ElevenLabs falla o tarda.
  * El texto nunca se registra: son respuestas de Elly con datos de personas.
  */
-export async function sintetizarVozElly(
+async function sintetizarVozElly(
   config: ConfigVoz,
   texto: string,
   idioma: "es" | "en",
@@ -95,6 +110,32 @@ export async function sintetizarVozElly(
 
     return null;
   }
+}
+
+async function sintetizarConCloudflare(texto: string, idioma: "es" | "en", voz?: string): Promise<Response | null> {
+  const puerta = puertaDeModelos();
+
+  if (!puerta) return null;
+  const voces: readonly string[] = VOCES_CLOUDFLARE[idioma];
+  const elegida = [voz, process.env[idioma === "es" ? "CLOUDFLARE_VOZ_ES" : "CLOUDFLARE_VOZ_EN"]?.trim()].find((v) => v && voces.includes(v)) ?? voces[0];
+  const r = await correrModeloCloudflare(puerta, `@cf/deepgram/aura-2-${idioma}`, { text: texto, speaker: elegida, encoding: "mp3" }, 20_000);
+
+  // Un JSON con 200 no es audio: sin esto el navegador intentaría reproducirlo y Elly se quedaría muda.
+  if (!r?.body || r.headers.get("content-type")?.includes("json")) {
+    if (r) console.error("[voz-elly] Cloudflare no devolvió audio");
+
+    return null;
+  }
+
+  return r;
+}
+
+/** El audio de un trozo con el proveedor pedido, o `null` si falla. */
+export async function audioDeElly(proveedor: ProveedorVoz, texto: string, idioma: "es" | "en", voz?: string): Promise<Response | null> {
+  if (proveedor === "cloudflare") return sintetizarConCloudflare(texto, idioma, voz);
+  const config = configVozElly();
+
+  return config && sintetizarVozElly(config, texto, idioma);
 }
 
 const INICIO_MES_RD =
@@ -141,15 +182,16 @@ export async function resumenVozDelMes(): Promise<ResumenVozMes> {
 }
 
 /**
- * Anota una lectura con su costo estimado: ElevenLabs cobra por carácter cuando
+ * Anota una lectura con su costo estimado: los dos proveedores cobran por carácter cuando
  * devuelve audio. Una lectura fallida se anota sin costo, para ver los fallos.
  */
 export async function registrarUsoVoz(
   usuario: { id: string; rol: string },
-  datos: { caracteres: number; latenciaMs: number; ok: boolean },
+  datos: { proveedor: ProveedorVoz; caracteres: number; latenciaMs: number; ok: boolean },
 ) {
   const valores = await parametros();
-  const costo = datos.ok ? datos.caracteres * Number(valores["voz.precio_caracter_usd"]) : 0;
+  const precio = datos.proveedor === "cloudflare" ? PRECIO_CARACTER_CLOUDFLARE : Number(valores["voz.precio_caracter_usd"]);
+  const costo = datos.ok ? datos.caracteres * precio : 0;
 
   await consultar(
     `INSERT INTO public.ai_uso_voz (usuario_id, rol, caracteres, latencia_ms, ok, costo_usd)

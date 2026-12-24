@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { usuarioVerificado } from "@/lib/auth";
-import { usuarioTienePermiso } from "@/lib/rbac";
+import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_TROZO_VOZ } from "@/lib/voz";
-import { configVozElly, registrarUsoVoz, resumenVozDelMes, sintetizarVozElly } from "@/server/ia/voz";
+import { audioDeElly, proveedorDeVoz, proveedoresDeVoz, registrarUsoVoz, resumenVozDelMes } from "@/server/ia/voz";
 
 /**
  * La voz de Elly AI: recibe un trozo de su respuesta y devuelve el audio.
@@ -29,11 +29,13 @@ export async function POST(peticion: NextRequest) {
     return NextResponse.json({ error: "sinPermiso" }, { status: 403 });
   }
 
-  const config = configVozElly();
+  const cuerpo = (await peticion.json().catch(() => null)) as { texto?: unknown; proveedor?: unknown; voz?: unknown } | null;
+  // Pedir un proveedor o una voz concretos es para comparar en Servicios y pagos: solo owner y developer.
+  const compara = esRolTotal(usuario.rol) && typeof cuerpo?.proveedor === "string";
+  const proveedor = compara ? proveedoresDeVoz().find((p) => p === cuerpo?.proveedor) : proveedorDeVoz();
 
-  if (!config) return NextResponse.json({ error: "sin_voz" }, { status: 503 });
+  if (!proveedor) return NextResponse.json({ error: "sin_voz" }, { status: 503 });
 
-  const cuerpo = (await peticion.json().catch(() => null)) as { texto?: unknown } | null;
   const texto = typeof cuerpo?.texto === "string" ? cuerpo.texto.trim() : "";
 
   if (!texto || texto.length > MAXIMO_TROZO_VOZ) {
@@ -44,10 +46,10 @@ export async function POST(peticion: NextRequest) {
   if ((await resumenVozDelMes()).agotado) return NextResponse.json({ error: "sin_voz" }, { status: 503 });
 
   const inicio = Date.now();
-  const audio = await sintetizarVozElly(config, texto, usuario.idioma);
+  const audio = await audioDeElly(proveedor, texto, usuario.idioma, compara && typeof cuerpo?.voz === "string" ? cuerpo.voz : undefined);
 
   // También la fallida: sin costo, pero queda a la vista en el medidor.
-  await registrarUsoVoz(usuario, { caracteres: texto.length, latenciaMs: Date.now() - inicio, ok: Boolean(audio?.body) }).catch(
+  await registrarUsoVoz(usuario, { proveedor, caracteres: texto.length, latenciaMs: Date.now() - inicio, ok: Boolean(audio?.body) }).catch(
     (error) => console.error("[voz-elly] no se pudo anotar el uso", error instanceof Error ? error.message : ""),
   );
 

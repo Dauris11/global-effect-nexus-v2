@@ -13847,16 +13847,17 @@
         "claude": "Pay as you go",
         "ionos": "Paid yearly",
         "resend": "Free",
-        "sfu": "Free"
+        "sfu": "Free",
+        "puertaIa": "Free"
       },
       "nota": {
         "supabase": "Pro plan. The free one pauses after a week without use, keeps no backups and only allows 1 GB of files.",
         "vercel": "Pro plan. The free one is only for personal or non-commercial use: if Vercel confirms in writing that the Foundation qualifies, this cost drops to zero.",
-        "elevenlabs": "Starter plan, 30,000 credits per month. Without it, Elly uses the browser’s voice at no cost.",
         "claude": "Paid with Cloudflare credit, which adds 5% on each top-up. With short answers, less than US$1 per 1,000.",
         "ionos": "The domain already exists. The portal’s subdomain has no extra cost.",
         "resend": "Free plan: 3,000 emails per month and 100 per day.",
-        "sfu": "Free up to 1,000 GB per month."
+        "sfu": "Free up to 1,000 GB per month.",
+        "puertaIa": "Elly’s voice is free up to about 3,600 characters a day. It uses the same pass as Claude."
       }
     },
     "plan": {
@@ -13920,9 +13921,9 @@
       },
       "elevenlabs": {
         "name": "ElevenLabs",
-        "purpose": "Elly’s voice",
-        "cost": "US$6 per month (Starter plan)",
-        "missing": "Elly speaks with the browser voice"
+        "purpose": "The other option for Elly’s voice",
+        "cost": "Optional: US$6 per month (Starter plan)",
+        "missing": "Elly uses the Cloudflare voice or the browser’s"
       },
       "claude": {
         "name": "Claude (Anthropic)",
@@ -13997,11 +13998,19 @@
         "missing": "Optional. Only the attempt limit remains"
       },
       "puertaIa": {
-        "name": "AI spending control (Cloudflare AI Gateway)",
-        "purpose": "Spending cap and usage for Claude, without storing conversations",
-        "cost": "Without an Anthropic key, Claude is paid with Cloudflare credit (5% more when topping up)",
-        "missing": "Elly then needs an Anthropic key"
+        "name": "Voice and spending control (Cloudflare)",
+        "purpose": "Elly’s voice, transcription and a spending cap for Claude, without storing content",
+        "cost": "Free with current usage",
+        "missing": "Elly uses the browser’s voice and Claude needs another key"
       }
+    },
+    "voces": {
+      "titulo": "Compare Elly’s voice",
+      "ayuda": "Tap a voice to hear the same sentence.",
+      "frase": "Hi, I’m Elly. Your grade average this term is three point four. Would you like me to explain how it is calculated?",
+      "enUso": "in use",
+      "falta": "Cloudflare voices appear here once the Cloudflare pass is set, the same one Claude uses.",
+      "error": "That voice could not be played. Try again."
     }
   },
   "actaReunion": {
