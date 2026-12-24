@@ -19,6 +19,7 @@ interface FilaActivo {
   responsable_id: string | null;
   responsable_nombre: string | null;
   responsable_email: string | null;
+  fecha_devolucion: string | null;
   valor_estimado: string | number | null;
   numero_serie: string | null;
   marca_modelo: string | null;
@@ -41,6 +42,7 @@ function mapearActivo(fila: FilaActivo): ActivoInventario {
     responsableId: fila.responsable_id,
     responsableNombre: fila.responsable_nombre,
     responsableEmail: fila.responsable_email,
+    fechaDevolucion: fila.fecha_devolucion,
     valorEstimado: fila.valor_estimado !== null ? Number(fila.valor_estimado) : null,
     numeroSerie: fila.numero_serie,
     marcaModelo: fila.marca_modelo,
@@ -92,7 +94,7 @@ export async function listarActivos(filtros?: {
   const filas = await consultar<FilaActivo>(
     `SELECT a.id, a.codigo, a.nombre, a.categoria, a.ubicacion, a.estado,
             a.foto_url, a.codigo_qr, a.responsable_id, u.nombre AS responsable_nombre,
-            u.email AS responsable_email, a.valor_estimado, a.numero_serie,
+            u.email AS responsable_email, a.fecha_devolucion::text AS fecha_devolucion, a.valor_estimado, a.numero_serie,
             a.marca_modelo, a.notas, a.creado_por, a.created_at, a.updated_at
        FROM public.inventario_activo a
        LEFT JOIN public.usuario u ON u.id = a.responsable_id
@@ -111,7 +113,7 @@ export async function obtenerActivoPorId(id: string): Promise<ActivoInventario |
   const fila = await consultarUna<FilaActivo>(
     `SELECT a.id, a.codigo, a.nombre, a.categoria, a.ubicacion, a.estado,
             a.foto_url, a.codigo_qr, a.responsable_id, u.nombre AS responsable_nombre,
-            u.email AS responsable_email, a.valor_estimado, a.numero_serie,
+            u.email AS responsable_email, a.fecha_devolucion::text AS fecha_devolucion, a.valor_estimado, a.numero_serie,
             a.marca_modelo, a.notas, a.creado_por, a.created_at, a.updated_at
        FROM public.inventario_activo a
        LEFT JOIN public.usuario u ON u.id = a.responsable_id
@@ -129,7 +131,7 @@ export async function obtenerActivoPorCodigo(codigo: string): Promise<ActivoInve
   const fila = await consultarUna<FilaActivo>(
     `SELECT a.id, a.codigo, a.nombre, a.categoria, a.ubicacion, a.estado,
             a.foto_url, a.codigo_qr, a.responsable_id, u.nombre AS responsable_nombre,
-            u.email AS responsable_email, a.valor_estimado, a.numero_serie,
+            u.email AS responsable_email, a.fecha_devolucion::text AS fecha_devolucion, a.valor_estimado, a.numero_serie,
             a.marca_modelo, a.notas, a.creado_por, a.created_at, a.updated_at
        FROM public.inventario_activo a
        LEFT JOIN public.usuario u ON u.id = a.responsable_id

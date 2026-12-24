@@ -13,6 +13,7 @@ import type { ContextoServidor } from "@/server/prioridades/tipos";
 import { proveedorAcademico } from "@/server/prioridades/providers/academico";
 import { proveedorBecas } from "@/server/prioridades/providers/becas";
 import { proveedorDocencia } from "@/server/prioridades/providers/docencia";
+import { proveedorInventario } from "@/server/prioridades/providers/inventario";
 import { proveedorTransporte } from "@/server/prioridades/providers/transporte";
 import { usuarioSesionDe } from "@/server/prioridades/suplantar";
 
@@ -36,7 +37,7 @@ async function principal() {
     const ids = new Set<string>();
 
     console.log(`\n== ${rol}`);
-    for (const p of [proveedorDocencia, proveedorAcademico, proveedorBecas, proveedorTransporte]) {
+    for (const p of [proveedorDocencia, proveedorAcademico, proveedorBecas, proveedorTransporte, proveedorInventario]) {
       try {
         const crudos = (await p.getItems(ctx)).map((i) => calcular(i, hoy, diaEnRD));
 

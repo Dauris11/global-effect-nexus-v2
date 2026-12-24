@@ -17,6 +17,7 @@ import {
   CATEGORIAS_ACTIVO,
   ESTADOS_ACTIVO,
   type ActivoInventario,
+  esperaDevolucion,
   type CategoriaActivo,
   type EstadoActivo,
 } from "@/lib/inventario";
@@ -48,6 +49,7 @@ export function FormularioActivo({
   const [ubicacion, setUbicacion] = useState(activo?.ubicacion ?? "");
   const [estado, setEstado] = useState<EstadoActivo>(activo?.estado ?? "operativo");
   const [responsableId, setResponsableId] = useState(activo?.responsableId ?? "");
+  const [fechaDevolucion, setFechaDevolucion] = useState(activo?.fechaDevolucion ?? "");
   const [valorEstimado, setValorEstimado] = useState(activo?.valorEstimado ? String(activo.valorEstimado) : "");
   const [numeroSerie, setNumeroSerie] = useState(activo?.numeroSerie ?? "");
   const [marcaModelo, setMarcaModelo] = useState(activo?.marcaModelo ?? "");
@@ -81,6 +83,7 @@ export function FormularioActivo({
           ubicacion,
           estado,
           responsableId: responsableId || null,
+          fechaDevolucion: fechaDevolucion || null,
           valorEstimado: valorNumerico,
           numeroSerie: numeroSerie || null,
           marcaModelo: marcaModelo || null,
@@ -95,6 +98,7 @@ export function FormularioActivo({
           ubicacion,
           estado,
           responsableId: responsableId || null,
+          fechaDevolucion: fechaDevolucion || null,
           valorEstimado: valorNumerico,
           numeroSerie: numeroSerie || null,
           marcaModelo: marcaModelo || null,
@@ -194,6 +198,19 @@ export function FormularioActivo({
                     ))}
                   </select>
                 </div>
+
+                {esperaDevolucion(estado) && (
+                  <div>
+                    <label htmlFor="activo-devolucion" className="text-xs font-semibold text-tinta">{t("devolucionLabel")}</label>
+                    <input
+                      id="activo-devolucion"
+                      type="date"
+                      value={fechaDevolucion}
+                      onChange={(e) => setFechaDevolucion(e.target.value)}
+                      className="campo mt-1 w-full"
+                    />
+                  </div>
+                )}
 
                 {/* Ubicación Física */}
                 <div>

@@ -913,6 +913,7 @@
       "cancelado": "Cancelado"
     },
     "activoFormulario": {
+      "devolucionLabel": "Fecha de devolución (opcional)",
       "pasos": {
         "identificacion": "Identificación y ubicación",
         "control": "Custodia y valor",
@@ -944,6 +945,7 @@
       "errorGenerico": "Error al procesar la solicitud."
     },
     "inventario": {
+      "fechaDevolucion": "Fecha de devolución",
       "titulo": "Inventario de activos y códigos QR",
       "escanerMovil": "Escáner móvil QR",
       "kpiTotal": "Total de activos",
@@ -12388,7 +12390,7 @@
       "servicio_mensual_incumplido": "Dar seguimiento al servicio mensual incumplido",
       "reunion_mensual_pendiente": "Dar seguimiento a la reunión mensual pendiente",
       "activo_en_mantenimiento_vencido": "Recuperar activos en mantenimiento vencido",
-      "prestamo_vencido": "Cobrar préstamos de inventario vencidos",
+      "prestamo_vencido": "Recuperar equipos prestados que no han vuelto",
       "comprobante_por_validar": "Validar comprobantes recibidos",
       "asiento_sin_procesar": "Contabilizar asientos sin procesar",
       "cxp_vencida": "Pagar cuentas por pagar vencidas",
@@ -13046,6 +13048,7 @@
       "liceo": "Liceo"
     },
     "dato": {
+      "returnDate": "Fecha de devolución",
       "university": "Universidad",
       "career": "Carrera",
       "sponsor": "Patrocinador",
@@ -13091,6 +13094,8 @@
       }
     },
     "form": {
+      "devolucion": "Fecha de devolución (opcional)",
+      "devolucionAyuda": "Si la pones, Inicio avisa ese día si el equipo no ha vuelto.",
       "guardar": "Guardar",
       "mes": "Mes {mes}",
       "servicio": "Hizo el servicio del mes",

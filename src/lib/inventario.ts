@@ -25,6 +25,16 @@ export const ESTADOS_ACTIVO = [
 
 export type EstadoActivo = (typeof ESTADOS_ACTIVO)[number];
 
+/** Solo lo que está fuera (prestado o en mantenimiento) tiene fecha de vuelta. */
+export const esperaDevolucion = (estado: EstadoActivo) => estado === "prestado" || estado === "mantenimiento";
+
+/** Un día real en `YYYY-MM-DD`: «2027-02-31» pasa la forma, pero Postgres lo rechaza con un error que nadie entiende. */
+export function esDiaValido(dia: string): boolean {
+  const fecha = new Date(`${dia}T00:00:00Z`);
+
+  return /^\d{4}-\d{2}-\d{2}$/.test(dia) && !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(dia);
+}
+
 export interface ActivoInventario {
   id: string;
   codigo: string;
@@ -37,6 +47,8 @@ export interface ActivoInventario {
   responsableId: string | null;
   responsableNombre: string | null;
   responsableEmail: string | null;
+  /** Día en que debe volver (`YYYY-MM-DD`), si está fuera y se anotó. */
+  fechaDevolucion: string | null;
   valorEstimado: number | null;
   numeroSerie: string | null;
   marcaModelo: string | null;

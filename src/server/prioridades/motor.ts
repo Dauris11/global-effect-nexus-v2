@@ -16,6 +16,7 @@ import { proveedorDocencia } from "./providers/docencia";
 import { proveedorEstudiante } from "./providers/estudiante";
 import { proveedorExpedientes } from "./providers/expedientes";
 import { proveedorHabitudes } from "./providers/habitudes";
+import { proveedorInventario } from "./providers/inventario";
 import { proveedorProyectos } from "./providers/proyectos";
 import { proveedorSolicitudes } from "./providers/solicitudes";
 import { proveedorSeguridad } from "./providers/seguridad";
@@ -44,6 +45,7 @@ const PROVEEDORES: readonly Proveedor[] = [
   proveedorAcademico,
   proveedorBecas,
   proveedorTransporte,
+  proveedorInventario,
 ];
 
 export const etiquetaDePrioridades = (userId: string) => `prioridades:${userId}`;

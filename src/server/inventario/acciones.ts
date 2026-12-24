@@ -5,8 +5,10 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
-import type { CategoriaActivo, EstadoActivo } from "@/lib/inventario";
+import { claveDia } from "@/lib/fechas";
+import { esDiaValido, esperaDevolucion, type CategoriaActivo, type EstadoActivo } from "@/lib/inventario";
 import { obtenerActivoPorCodigo } from "@/server/inventario/consultas";
+import { aplicarOperacion, type OperacionActivo } from "@/server/inventario/operar";
 
 interface DatosCrearActivo {
   nombre: string;
@@ -15,10 +17,16 @@ interface DatosCrearActivo {
   estado?: EstadoActivo;
   fotoUrl?: string | null;
   responsableId?: string | null;
+  fechaDevolucion?: string | null;
   valorEstimado?: number | null;
   numeroSerie?: string | null;
   marcaModelo?: string | null;
   notas?: string | null;
+}
+
+/** La fecha de vuelta que se guarda desde la ficha: solo si el equipo está fuera. Puede ser pasada: ya estaba vencido. */
+function devolucionDe(estado: EstadoActivo, fecha: string | null | undefined): string | null {
+  return fecha && esperaDevolucion(estado) && esDiaValido(fecha) ? fecha : null;
 }
 
 /**
@@ -51,8 +59,8 @@ export async function crearActivoAction(datos: DatosCrearActivo) {
       `INSERT INTO public.inventario_activo (
         codigo, nombre, categoria, ubicacion, estado, foto_url,
         codigo_qr, responsable_id, valor_estimado, numero_serie,
-        marca_modelo, notas, creado_por
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+        marca_modelo, notas, creado_por, fecha_devolucion
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::date)
       RETURNING id, codigo`,
       [
         codigo,
@@ -68,6 +76,7 @@ export async function crearActivoAction(datos: DatosCrearActivo) {
         datos.marcaModelo?.trim() || null,
         datos.notas?.trim() || null,
         usuario.id,
+        devolucionDe(datos.estado ?? "operativo", datos.fechaDevolucion),
       ]
     );
 
@@ -103,6 +112,7 @@ interface DatosEditarActivo {
   estado: EstadoActivo;
   fotoUrl?: string | null;
   responsableId?: string | null;
+  fechaDevolucion?: string | null;
   valorEstimado?: number | null;
   numeroSerie?: string | null;
   marcaModelo?: string | null;
@@ -142,7 +152,8 @@ export async function editarActivoAction(datos: DatosEditarActivo) {
               valor_estimado = $7,
               numero_serie = $8,
               marca_modelo = $9,
-              notas = $10
+              notas = $10,
+              fecha_devolucion = $12::date
         WHERE id = $11`,
       [
         datos.nombre.trim(),
@@ -156,6 +167,7 @@ export async function editarActivoAction(datos: DatosEditarActivo) {
         datos.marcaModelo?.trim() || null,
         datos.notas?.trim() || null,
         datos.id,
+        devolucionDe(datos.estado, datos.fechaDevolucion),
       ]
     );
 
@@ -270,7 +282,6 @@ export async function buscarActivoPorCodigoAction(codigo: string) {
   return await obtenerActivoPorCodigo(codigo);
 }
 
-export type OperacionActivo = "prestar" | "devolver" | "mantenimiento" | "baja" | "custodio";
 export type EstadoOperacionActivo = { estado: "inicial" | "ok" | "no_permitido" | "invalido" | "no_encontrado" | "error" };
 
 /**
@@ -282,49 +293,20 @@ export async function operarActivo(_previo: EstadoOperacionActivo, datos: FormDa
   const operacion = String(datos.get("operacion") ?? "") as OperacionActivo;
   const id = String(datos.get("id") ?? "");
   const responsable = String(datos.get("responsable") ?? "").trim() || null;
+  const devolucion = String(datos.get("devolucion") ?? "").trim() || null;
   const nota = String(datos.get("nota") ?? "").trim().slice(0, 400) || null;
   const UUID = /^[0-9a-f-]{36}$/i;
 
   if (!["prestar", "devolver", "mantenimiento", "baja", "custodio"].includes(operacion) || !UUID.test(id)) return { estado: "invalido" };
   if ((operacion === "prestar" || operacion === "custodio") && (!responsable || !UUID.test(responsable))) return { estado: "invalido" };
 
+  // Un préstamo que ya nace vencido es un error al escribir la fecha.
+  if (devolucion && (!esDiaValido(devolucion) || devolucion < claveDia())) return { estado: "invalido" };
+
   const usuario = await requerirPermiso(operacion === "baja" ? "inventario.eliminar" : "inventario.escribir");
 
   try {
-    const hecho = await enTransaccion(async (cliente) => {
-      const { rows } = await cliente.query<{ estado: EstadoActivo; responsable_id: string | null; ubicacion: string }>(
-        `SELECT estado, responsable_id, ubicacion FROM public.inventario_activo WHERE id = $1 FOR UPDATE`,
-        [id],
-      );
-      const antes = rows[0];
-
-      if (!antes) return false;
-
-      const estadoNuevo: EstadoActivo =
-        operacion === "prestar" ? "prestado" : operacion === "mantenimiento" ? "mantenimiento" : operacion === "baja" ? "baja" : operacion === "devolver" ? "operativo" : antes.estado;
-      const responsableNuevo = operacion === "prestar" || operacion === "custodio" ? responsable : antes.responsable_id;
-
-      await cliente.query(`UPDATE public.inventario_activo SET estado = $2, responsable_id = $3 WHERE id = $1`, [id, estadoNuevo, responsableNuevo]);
-      await cliente.query(
-        `INSERT INTO public.inventario_historial (
-           activo_id, usuario_id, accion, ubicacion_anterior, ubicacion_nueva,
-           responsable_anterior_id, responsable_nuevo_id, estado_anterior, estado_nuevo, notas
-         ) VALUES ($1, $2, $3, $4, $4, $5, $6, $7, $8, $9)`,
-        [
-          id,
-          usuario.id,
-          operacion === "custodio" ? "cambio_custodio" : operacion === "mantenimiento" ? "mantenimiento" : "cambio_estado",
-          antes.ubicacion,
-          antes.responsable_id,
-          responsableNuevo,
-          antes.estado,
-          estadoNuevo,
-          nota,
-        ],
-      );
-
-      return true;
-    });
+    const hecho = await enTransaccion((cliente) => aplicarOperacion(cliente, { id, operacion, responsable, devolucion, nota, por: usuario.id }));
 
     if (!hecho) return { estado: "no_encontrado" };
   } catch (error) {
@@ -332,7 +314,7 @@ export async function operarActivo(_previo: EstadoOperacionActivo, datos: FormDa
     return { estado: "error" };
   }
 
-  await registrar({ usuarioId: usuario.id, accion: `inventario.${operacion}`, entidad: "inventario_activo", entidadId: id, datos: { responsable, nota } });
+  await registrar({ usuarioId: usuario.id, accion: `inventario.${operacion}`, entidad: "inventario_activo", entidadId: id, datos: { responsable, devolucion, nota } });
   revalidatePath("/operaciones/inventario");
   revalidatePath(`/operaciones/inventario/${id}`);
 

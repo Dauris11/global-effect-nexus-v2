@@ -1,5 +1,6 @@
 "use client";
 
+import { fechaDdMmYyyy } from "@/lib/fechas";
 import { useState } from "react";
 import {
   AlertCircle,
@@ -220,6 +221,7 @@ export function ListaActivos({
                   <Dato etiqueta={t("colCategoria")} valor={t(`categorias.${seleccionado.categoria}`)} />
                   <Dato etiqueta={t("colUbicacion")} valor={seleccionado.ubicacion} />
                   <Dato etiqueta={t("colCustodio")} valor={seleccionado.responsableNombre ?? t("sinCustodio")} />
+                  {seleccionado.fechaDevolucion && <Dato etiqueta={t("fechaDevolucion")} valor={fechaDdMmYyyy(seleccionado.fechaDevolucion)} />}
                   <Dato etiqueta={t("colValor")} valor={dinero(seleccionado.valorEstimado)} mono />
                   <Dato etiqueta={tl("inventario.serie")} valor={seleccionado.numeroSerie} mono />
                   <Dato etiqueta={tl("inventario.marcaModelo")} valor={seleccionado.marcaModelo} />

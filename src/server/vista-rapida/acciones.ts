@@ -3,6 +3,7 @@
 import { esTipoEntidad, rutaDeEntidad, type TipoEntidad } from "@/lib/acciones/entidades";
 import { requerirUsuario, type UsuarioSesion } from "@/lib/auth";
 import { consultar, consultarUna } from "@/lib/db";
+import { fechaDdMmYyyy } from "@/lib/fechas";
 import { usuarioTienePermiso, type Permiso } from "@/lib/rbac";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { usuariosAsignables } from "@/server/operaciones/consultas";
@@ -179,8 +180,9 @@ async function patrocinador(id: string): Promise<VistaRapida | null> {
 }
 
 async function activo(id: string): Promise<VistaRapida | null> {
-  const f = await consultarUna<{ codigo: string; nombre: string; estado: string; ubicacion: string; categoria: string; custodio_id: string | null; custodio: string | null }>(
-    `SELECT a.codigo, a.nombre, a.estado, a.ubicacion, a.categoria::text, a.responsable_id AS custodio_id, u.nombre AS custodio
+  const f = await consultarUna<{ codigo: string; nombre: string; estado: string; ubicacion: string; categoria: string; custodio_id: string | null; custodio: string | null; devolucion: string | null }>(
+    `SELECT a.codigo, a.nombre, a.estado, a.ubicacion, a.categoria::text, a.responsable_id AS custodio_id, u.nombre AS custodio,
+            a.fecha_devolucion::text AS devolucion
        FROM inventario_activo a LEFT JOIN usuario u ON u.id = a.responsable_id
       WHERE a.id = $1`,
     [id],
@@ -197,6 +199,7 @@ async function activo(id: string): Promise<VistaRapida | null> {
     datos: [
       { etiqueta: "location", valor: f.ubicacion },
       { etiqueta: "custodian", valor: f.custodio ?? "—" },
+      ...(f.devolucion ? [{ etiqueta: "returnDate", valor: fechaDdMmYyyy(f.devolucion) }] : []),
     ],
     relaciones: f.custodio_id ? [{ tipo: "persona", id: f.custodio_id, nombre: f.custodio ?? "" }] : [],
     href: rutaDeEntidad("activo", id),

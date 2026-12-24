@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ICONOS_DE_ACCION } from "@/lib/acciones/iconos-de-accion";
 import type { AccionEntidad } from "@/lib/acciones/registro";
 import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
+import { claveDia } from "@/lib/fechas";
 import { marcarServicio } from "@/server/bienestar/acciones";
 import { cambiarSituacionExpediente } from "@/server/expedientes/acciones";
 import { operarActivo } from "@/server/inventario/acciones";
@@ -196,6 +197,13 @@ export function FormularioAccion({
             <div className="space-y-1.5">
               <Label htmlFor="responsable">{t("form.persona")}</Label>
               <Lista nombre="responsable" opciones={opciones} />
+            </div>
+          )}
+          {(operacion === "prestar" || operacion === "mantenimiento") && (
+            <div className="space-y-1.5">
+              <Label htmlFor="devolucion">{t("form.devolucion")}</Label>
+              <Input id="devolucion" name="devolucion" type="date" min={claveDia()} />
+              <p className="text-meta">{t("form.devolucionAyuda")}</p>
             </div>
           )}
           {operacion === "baja" && <p className="text-sm text-tinta">{t("form.confirmarBaja", { name: vista.nombre })}</p>}

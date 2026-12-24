@@ -17,6 +17,7 @@ import {
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { StatusBadge } from "@/components/app/status-badge";
 import { BarraAccionesEntidad } from "@/components/acciones/barra-acciones";
 import { EntityLink } from "@/components/acciones/entity-link";
 
@@ -25,6 +26,7 @@ import { EtiquetaQrImprimible } from "@/components/inventario/etiqueta-qr-imprim
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
+import { claveDia, fechaDdMmYyyy } from "@/lib/fechas";
 import type { EstadoActivo } from "@/lib/inventario";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import {
@@ -197,6 +199,17 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
                   <p className="text-xs text-tinta-2">{activo.responsableEmail}</p>
                 )}
               </div>
+
+              {activo.fechaDevolucion && (
+                <div>
+                  <p className="text-meta">{t("fechaDevolucion")}</p>
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-tinta">
+                    <Clock aria-hidden className="size-4 text-marca-600" />
+                    <span>{fechaDdMmYyyy(activo.fechaDevolucion)}</span>
+                    {activo.fechaDevolucion < claveDia() && <StatusBadge status="vencida" />}
+                  </div>
+                </div>
+              )}
 
               <div>
                 <p className="text-meta">{t("valorLibros")}</p>

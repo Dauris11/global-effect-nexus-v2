@@ -913,6 +913,7 @@
       "cancelado": "Cancelled"
     },
     "activoFormulario": {
+      "devolucionLabel": "Return date (optional)",
       "pasos": {
         "identificacion": "Identification and location",
         "control": "Custody and value",
@@ -944,6 +945,7 @@
       "errorGenerico": "Error processing the request."
     },
     "inventario": {
+      "fechaDevolucion": "Return date",
       "titulo": "Asset Inventory and QR Codes",
       "escanerMovil": "Mobile QR Scanner",
       "kpiTotal": "Total Assets",
@@ -12388,7 +12390,7 @@
       "servicio_mensual_incumplido": "Follow up missed monthly service",
       "reunion_mensual_pendiente": "Follow up missed monthly meeting",
       "activo_en_mantenimiento_vencido": "Recover assets overdue from maintenance",
-      "prestamo_vencido": "Collect overdue inventory loans",
+      "prestamo_vencido": "Recover loaned equipment that is not back",
       "comprobante_por_validar": "Validate received receipts",
       "asiento_sin_procesar": "Post unposted journal entries",
       "cxp_vencida": "Pay overdue payables",
@@ -13046,6 +13048,7 @@
       "liceo": "School"
     },
     "dato": {
+      "returnDate": "Return date",
       "university": "University",
       "career": "Program",
       "sponsor": "Sponsor",
@@ -13091,6 +13094,8 @@
       }
     },
     "form": {
+      "devolucion": "Return date (optional)",
+      "devolucionAyuda": "If you set it, Home alerts you that day if the item is not back.",
       "guardar": "Save",
       "mes": "Month {mes}",
       "servicio": "Did this month's service",
