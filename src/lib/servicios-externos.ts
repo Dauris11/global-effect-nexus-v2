@@ -8,7 +8,7 @@ export type GrupoServicio = "pago" | "limite" | "gratis";
 export const GRUPOS_SERVICIO: readonly GrupoServicio[] = ["pago", "limite", "gratis"];
 
 /** Día en que se miraron los precios en la página de cada proveedor. Se actualiza junto con los textos de costo. */
-export const PRECIOS_REVISADOS = "2026-12-22";
+export const PRECIOS_REVISADOS = "2026-12-24";
 
 type DefServicio = {
   clave: string;
@@ -23,9 +23,9 @@ type DefServicio = {
 export const SERVICIOS_EXTERNOS = [
   { clave: "supabase", grupo: "pago", logo: "supabase.svg", panel: "https://supabase.com/dashboard", mensualUsd: 25 },
   { clave: "vercel", grupo: "pago", logo: "vercel.svg", panel: "https://vercel.com/dashboard", mensualUsd: 20 },
-  { clave: "elevenlabs", grupo: "pago", logo: "elevenlabs.svg", panel: "https://elevenlabs.io/app", mensualUsd: 22 },
+  { clave: "elevenlabs", grupo: "pago", logo: "elevenlabs.svg", panel: "https://elevenlabs.io/app", mensualUsd: 6 },
   { clave: "ionos", grupo: "pago", logo: "ionos.svg", panel: "https://my.ionos.com" },
-  { clave: "claude", grupo: "pago", logo: "claude.svg", panel: "https://platform.claude.com" },
+  { clave: "claude", grupo: "pago", logo: "claude.svg", panel: "https://dash.cloudflare.com" },
   { clave: "resend", grupo: "limite", logo: "resend.svg", panel: "https://resend.com/domains" },
   { clave: "sfu", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
   { clave: "turn", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
@@ -39,6 +39,9 @@ export const SERVICIOS_EXTERNOS = [
   { clave: "jitsi", grupo: "gratis", logo: "jitsi.svg", panel: null },
   { clave: "rnc", grupo: "gratis", logo: null, panel: null },
 ] as const satisfies readonly DefServicio[];
+
+/** Lo que hay que conectar para salir en vivo, en orden. Lo opcional (TURN, Turnstile) y lo que ya no tiene costo no entra. */
+export const PARA_SALIR_EN_VIVO = ["supabase", "vercel", "elevenlabs", "claude", "ionos", "resend", "sfu"] as const;
 
 export type ClaveServicio = (typeof SERVICIOS_EXTERNOS)[number]["clave"];
 

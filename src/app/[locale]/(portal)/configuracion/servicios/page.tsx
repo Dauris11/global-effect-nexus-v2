@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
+import { CostoMinimo } from "@/components/configuracion/costo-minimo";
 import { FilaServicio } from "@/components/configuracion/fila-servicio";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
@@ -34,10 +35,6 @@ export default async function PaginaServicios({ params }: { params: Promise<{ lo
     mensajesCliente(["servicios"]),
   ]);
 
-  const fijos = SERVICIOS_EXTERNOS.flatMap((s) =>
-    "mensualUsd" in s ? [{ nombre: t(`items.${s.clave}.name`), usd: s.mensualUsd }] : [],
-  );
-  const total = fijos.reduce((suma, f) => suma + f.usd, 0);
   // Mediodía UTC: con medianoche, en hora de RD saldría el día anterior.
   const revisado = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "America/Santo_Domingo" }).format(
     new Date(`${PRECIOS_REVISADOS}T12:00:00Z`),
@@ -47,16 +44,7 @@ export default async function PaginaServicios({ params }: { params: Promise<{ lo
     <div className="animate-entrada space-y-8 pb-10">
       <PageHeader title={t("title")} />
 
-      <section className="space-y-2 rounded-card border border-linea bg-card p-5 shadow-card">
-        <h2 className="text-label font-semibold">{t("fixed")}</h2>
-        <p className="text-kpi tabular-nums">{`US$${total}`}</p>
-        <p className="text-sm text-tinta-2">
-          {t("fixedDetail", { lista: fijos.map((f) => `${f.nombre} ${f.usd}`).join(" + ") })}
-        </p>
-        <p className="text-meta">
-          {t("reviewed", { fecha: revisado })}. {t("note")}
-        </p>
-      </section>
+      <CostoMinimo locale={locale} revisado={revisado} />
 
       <NextIntlClientProvider messages={mensajes}>
         {GRUPOS_SERVICIO.map((grupo) => (

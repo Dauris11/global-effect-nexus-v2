@@ -13838,6 +13838,27 @@
     "dejarDeCompartir": "Dejar de compartir"
   },
   "servicios": {
+    "minimo": {
+      "titulo": "Lo mínimo para salir en vivo",
+      "total": "US${total} fijos al mes",
+      "fuera": "Aparte van el uso de Claude y la renovación anual del dominio.",
+      "alMes": "US${usd} al mes",
+      "costo": {
+        "claude": "Por uso",
+        "ionos": "Pago anual",
+        "resend": "Gratis",
+        "sfu": "Gratis"
+      },
+      "nota": {
+        "supabase": "Plan Pro. El gratis se pausa tras una semana sin uso, no guarda copias y solo admite 1 GB de archivos.",
+        "vercel": "Plan Pro. El gratis es solo para uso personal o no comercial: si Vercel confirma por escrito que admite a la Fundación, este costo baja a cero.",
+        "elevenlabs": "Plan Starter, 30,000 créditos al mes. Sin contratarlo, Elly habla con la voz del navegador y no cuesta nada.",
+        "claude": "Se paga con saldo de Cloudflare, que cobra un 5 % al recargar. Con respuestas cortas, menos de US$1 por cada 1,000.",
+        "ionos": "El dominio ya existe. El subdominio del portal no se paga aparte.",
+        "resend": "Plan gratis: 3,000 correos al mes y 100 al día.",
+        "sfu": "Gratis hasta 1,000 GB al mes."
+      }
+    },
     "plan": {
       "contratado": "Plan contratado",
       "contratadoEjemplo": "Pro",
@@ -13867,8 +13888,6 @@
       }
     },
     "title": "Servicios y pagos",
-    "fixed": "Estimado fijo al mes",
-    "fixedDetail": "{lista}. Solo planes con precio fijo; no incluye el consumo de IA ni el dominio.",
     "reviewed": "Precios revisados el {fecha}, en dólares",
     "note": "Son los precios que publica cada proveedor. La factura se ve en el panel de cada servicio.",
     "purpose": "Para qué",
@@ -13902,13 +13921,13 @@
       "elevenlabs": {
         "name": "ElevenLabs",
         "purpose": "La voz de Elly",
-        "cost": "US$22 al mes (plan Creator)",
+        "cost": "US$6 al mes (plan Starter)",
         "missing": "Elly habla con la voz del navegador"
       },
       "claude": {
         "name": "Claude (Anthropic)",
         "purpose": "La inteligencia de Elly: conversar, leer documentos y revisar cartas",
-        "cost": "Por uso, con saldo prepagado",
+        "cost": "Por uso, con saldo de Cloudflare",
         "missing": "Elly solo da respuestas básicas y no lee documentos"
       },
       "resend": {

@@ -11,6 +11,23 @@ actual · **Respaldo** = qué hace el portal si falta.
 El owner y el developer lo ven en el portal, con precios y estado, en **Configuración › Servicios y pagos**
 (`src/lib/servicios-externos.ts` y `messages/*.json` → `servicios`). Si cambia un servicio, se cambian los dos.
 
+## Lo mínimo para salir en vivo (precios oficiales leídos el 24 dic 2026)
+
+| Servicio | Plan mínimo | Al mes | Nota |
+|---|---|---|---|
+| Supabase | Pro | US$25 | El gratis se pausa tras 7 días sin uso, sin copias de respaldo y con 1 GB de archivos |
+| Vercel | Pro | US$20 | Los términos limitan Hobby a uso «personal or non-commercial» y no mencionan fundaciones: solo baja a 0 si Vercel lo confirma |
+| ElevenLabs | Starter | US$6 | 30,000 créditos. El gratis no deja usar por API voces de la biblioteca. Falta confirmar «Fernanda» con Starter. Sin plan habla el navegador |
+| Claude | Por uso | Variable | Haiku 5.5: US$0.10 y US$0.50 por millón de tokens de entrada y salida, más 5 % al recargar en Cloudflare |
+| Dominio | Anual | — | Ya existe |
+| Resend | Gratis | 0 | 3,000 al mes, 100 al día. Pro cuesta US$20, con 50 % para fundaciones registradas que aprueben |
+| Cloudflare SFU | Gratis | 0 | 1,000 GB al mes |
+
+**Fijo: US$51.** Con la voz del navegador, US$45. Si además Vercel admite el plan gratis, US$25.
+
+Uso medido el 24 dic 2026: base 55 MB, archivos 17 MB, 31 correos en el día de más envíos, 2,945 caracteres de voz en total
+y 22 usos de IA con un promedio de 2,944 tokens de entrada y 94 de salida.
+
 ## Resumen
 
 | Servicio | Para qué | Costo | ¿Configurado? | Si falta |
