@@ -184,7 +184,7 @@ function pendientes(txt) {
   const revisado = cabeza.match(/^Revisado (.+)$/m)?.[1] ?? "";
   return pagina(
     "Lo que falta en el Portal GlobalEffect",
-    `Revisado ${revisado}. «Comprobado» se probó ese día; «Anotado» sale de la lista del proyecto y no se volvió a probar. Lo de Vercel hay que confirmarlo en la cuenta personal.`,
+    `Revisado ${revisado}. «Comprobado» se probó ese día; «Anotado» sale de la lista del proyecto y no se volvió a probar. Va por prioridad: lo de arriba, primero.`,
     `${caja}\n${secciones.join("\n")}\n<footer>${esc(cierre)} Lo que marques aquí se guarda en este navegador.</footer>\n<script>${MARCAR}</script>`,
     "angosta",
   );
