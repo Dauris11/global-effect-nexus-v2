@@ -6,6 +6,7 @@ import { cookies, headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 
 import { redirigir } from "@/i18n/navigation";
+import { ponerIdiomaDeLaCuenta } from "@/server/auth/idioma";
 import { olvidarEsteDispositivo } from "@/server/auth/segundo-paso";
 import { registrar } from "@/lib/auditoria";
 import { COOKIE_VER_COMO, obtenerUsuarioActual, usuarioVerificado } from "@/lib/auth";
@@ -94,8 +95,6 @@ export async function iniciarSesion(
     return { error: "tooManyAttempts", intento, esperaS: VENTANA_MS / 1000 };
   }
 
-  const locale = await getLocale();
-
   // Antes de crear la sesión: `crearClienteServidor` lee esta cookie al escribir las de Supabase.
   (await cookies()).set(COOKIE_RECORDAR, datos.get("recordar") === "1" ? "1" : "0", {
     httpOnly: true,
@@ -155,7 +154,7 @@ export async function iniciarSesion(
 
   // Sin `?next=` el destino lo decide el rol, no la puerta por la que se entró.
   revalidatePath("/", "layout");
-  redirigir(destino === "/inicio" ? PORTAL_POR_ROL[usuario.rol] : destino, locale);
+  redirigir(destino === "/inicio" ? PORTAL_POR_ROL[usuario.rol] : destino, await ponerIdiomaDeLaCuenta(usuario.realId));
 }
 
 /**

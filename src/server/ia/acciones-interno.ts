@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 
+import { redirigir } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
 import {
   MAXIMO_CARACTERES_PREGUNTA,
@@ -109,7 +110,7 @@ export async function preguntarAlAsistenteInterno(
 
   revalidatePath("/[locale]/chat-ia", "page");
   if (!previa) {
-    redirect(`/${usuario.idioma}/chat-ia?chat=${conversacionId}`);
+    redirigir(`/chat-ia?chat=${conversacionId}`, await getLocale());
   }
 
   return { estado: "ok" };

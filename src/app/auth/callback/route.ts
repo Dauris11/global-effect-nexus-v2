@@ -4,6 +4,7 @@ import { obtenerUsuarioActual } from "@/lib/auth";
 import { destinoSeguro } from "@/lib/destino-seguro";
 import { PORTAL_POR_ROL } from "@/lib/rbac";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { ponerIdiomaDeLaCuenta } from "@/server/auth/idioma";
 import { motivoSinAcceso } from "@/server/auth/sin-acceso";
 
 /**
@@ -46,6 +47,9 @@ export async function GET(request: NextRequest) {
   // `destinoSeguro` descarta todo lo que no sea una ruta interna (`https://otro-sitio`, `//host`):
   // sin eso el callback sería un salto abierto a cualquier dominio. Sin `next`, el portal del rol.
   const destino = destinoSeguro(destinoPedido, PORTAL_POR_ROL[usuario.rol]);
+
+  // La ruta va sin prefijo: el proxy la lleva al idioma de esta cookie.
+  await ponerIdiomaDeLaCuenta(usuario.realId);
 
   return NextResponse.redirect(`${origin}${destino}`);
 }

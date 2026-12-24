@@ -2,7 +2,6 @@
 
 import { Progress } from "@/components/ui/progress";
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   Check,
@@ -13,13 +12,16 @@ import {
   Save,
   User,
 } from "@/components/ui/icon";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { CampoArchivo } from "@/components/app/campo-archivo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { cambiarIdiomaDePantalla } from "@/i18n/cambiar-idioma";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { guardarPerfil, type EstadoPerfil } from "@/server/perfil/acciones";
 
 /** Lo mismo que impone el bucket y vuelve a comprobar el servidor. */
@@ -46,6 +48,8 @@ export function FormularioPerfil({
 }) {
   const t = useTranslations("profile");
   const router = useRouter();
+  const ruta = usePathname();
+  const enPantalla = useLocale();
   const [enviando, iniciarTransicion] = useTransition();
   const [estado, setEstado] = useState<EstadoPerfil>({ estado: "inicial" });
 
@@ -76,7 +80,9 @@ export function FormularioPerfil({
       setEstado(resultado);
       if (resultado.estado === "ok") {
         setVueltaFoto((n) => n + 1);
-        router.refresh();
+        // Cambiar el idioma aquí cambia también la pantalla, no solo los correos.
+        if (idiomaValor !== enPantalla) cambiarIdiomaDePantalla(idiomaValor as Locale, ruta);
+        else router.refresh();
       }
     });
   };

@@ -118,10 +118,10 @@ export function Navbar({
           </Link>
 
           {/* El idioma llega solo (navegador o país, ver `proxy.ts`); esto es para cambiarlo a mano.
-              `locale` en el Link guarda la elección en la cookie de next-intl y manda en adelante. */}
-          <Link
-            href="/"
-            locale={otro}
+              Es un `<a>` y no un `Link`: la carga completa hace que el proxy guarde la elección y no deja textos del
+              idioma anterior en la caché del router. */}
+          <a
+            href={`/${otro}`}
             hrefLang={otro}
             aria-label={textos.otroIdioma}
             title={textos.otroIdioma}
@@ -129,7 +129,7 @@ export function Navbar({
           >
             <Languages aria-hidden className="size-[18px]" />
             <span className="hidden sm:inline">{otro}</span>
-          </Link>
+          </a>
 
           <Link href="/login" className={variantesBoton()}>
             <span className="hidden sm:inline">{textos.acceder}</span>

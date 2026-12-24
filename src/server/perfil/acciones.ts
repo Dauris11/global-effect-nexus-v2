@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import sharp from "sharp";
 
 import { registrar } from "@/lib/auditoria";
-import { requerirUsuario } from "@/lib/auth";
+import { requerirUsuario, usuarioVerificado } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
 import { subirAvatar } from "@/lib/supabase/almacen";
 import { leerArchivo } from "@/server/subidas/leer";
@@ -43,6 +43,17 @@ const MAXIMO_FOTO = 2 * 1024 * 1024;
  */
 const LADO_AVATAR = 360;
 const MAXIMO_DESCRIPCION = 280;
+
+/**
+ * El idioma elegido en el menú de la cuenta, para que correos y avisos salgan en el mismo. Con «Ver como usuario» no se
+ * guarda: cambiaría el de la persona que se está mirando. No redirige: la pantalla cambia igual si esto falla.
+ */
+export async function guardarIdioma(idioma: string): Promise<void> {
+  const usuario = await usuarioVerificado();
+
+  if (!usuario || usuario.suplantando || (idioma !== "es" && idioma !== "en")) return;
+  await consultarUna("UPDATE usuario SET idioma = $2 WHERE id = $1 RETURNING id", [usuario.realId, idioma]);
+}
 
 export async function guardarPerfil(
   _previo: EstadoPerfil,

@@ -4,6 +4,7 @@ import { cache } from "react";
 import { getLocale } from "next-intl/server";
 
 import { redirigir } from "@/i18n/navigation";
+import { COOKIE_IDIOMA } from "@/i18n/routing";
 import { exigeSegundoPaso } from "@/lib/segundo-paso";
 import { metodoDe, sesionVerificada } from "@/server/auth/segundo-paso";
 import { consultar, consultarUna } from "@/lib/db";
@@ -49,6 +50,7 @@ export type UsuarioSesion = {
   id: string;
   email: string;
   nombre: string;
+  /** El de la PANTALLA (cookie del idioma); sin cookie, el guardado en la cuenta. */
   idioma: "es" | "en";
   /**
    * Rol EFECTIVO: el que decide menús, pantallas y permisos. Coincide con
@@ -117,7 +119,13 @@ type FilaUsuario = {
  */
 export const COOKIE_VER_COMO = "ge_ver_como";
 
-export const obtenerUsuarioActual = cache(obtenerUsuarioSinCache);
+export const obtenerUsuarioActual = cache(async (): Promise<UsuarioSesion | null> => {
+  const usuario = await obtenerUsuarioSinCache();
+  // Un solo idioma: Elly, la campana y las fechas usaban el de la cuenta mientras la pantalla iba en otro.
+  const elegido = (await cookies()).get(COOKIE_IDIOMA.name)?.value;
+
+  return usuario && (elegido === "es" || elegido === "en") ? { ...usuario, idioma: elegido } : usuario;
+});
 
 async function obtenerUsuarioSinCache(): Promise<UsuarioSesion | null> {
   const supabase = await crearClienteServidor();

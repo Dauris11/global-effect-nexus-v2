@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import Image from "next/image";
 import {
   CalendarClock,
@@ -29,12 +29,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { cambiarIdiomaDePantalla } from "@/i18n/cambiar-idioma";
+import { Link, usePathname } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { VerComo } from "@/components/layout/ver-como";
 import { usePermisos } from "@/components/layout/proveedor-permisos";
 import { menuDe } from "@/lib/nav";
 import type { Rol } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
+import { guardarIdioma } from "@/server/perfil/acciones";
 
 /**
  * Barra superior (docs/09-sistema-visual.md §3): blanca, `h-16`, y con la línea
@@ -95,8 +98,16 @@ export function TopBar({
   const tAuth = useTranslations("auth");
   const tComun = useTranslations("common");
   const ruta = usePathname();
-  const router = useRouter();
   const idioma = useLocale();
+
+  const [cambiandoIdioma, cambiarIdiomaEn] = useTransition();
+
+  // Primero se guarda en la cuenta y luego se cambia la pantalla; los filtros de la dirección se conservan.
+  const cambiarIdioma = (codigo: string) =>
+    cambiarIdiomaEn(async () => {
+      await guardarIdioma(codigo).catch(() => undefined);
+      cambiarIdiomaDePantalla(codigo as Locale, ruta);
+    });
 
   const [buscando, setBuscando] = useState(false);
   const [desplazada, setDesplazada] = useState(false);
@@ -271,11 +282,11 @@ export function TopBar({
               <DropdownMenuRadioGroup
                 aria-labelledby="cuenta-idioma"
                 value={idioma}
-                onValueChange={(codigo) => router.replace(ruta, { locale: codigo })}
+                onValueChange={cambiarIdioma}
                 className="flex rounded-full bg-muted p-0.5"
               >
                 {(["es", "en"] as const).map((codigo) => (
-                  <DropdownMenuRadioItem key={codigo} value={codigo} aria-label={t(codigo === "es" ? "spanish" : "english")} className={OPCION_IDIOMA}>
+                  <DropdownMenuRadioItem key={codigo} value={codigo} disabled={cambiandoIdioma} aria-label={t(codigo === "es" ? "spanish" : "english")} className={OPCION_IDIOMA}>
                     {codigo.toUpperCase()}
                   </DropdownMenuRadioItem>
                 ))}

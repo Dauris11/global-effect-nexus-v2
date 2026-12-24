@@ -1,8 +1,8 @@
 import createMiddleware from "next-intl/middleware";
-import { NextRequest } from "next/server";
+import { NextRequest, type NextResponse } from "next/server";
 
 import { dominioDefinitivo, ENTIDAD } from "@content/entidad";
-import { routing } from "@/i18n/routing";
+import { COOKIE_IDIOMA, routing } from "@/i18n/routing";
 import { refrescarSesion } from "@/lib/supabase/proxy";
 
 /**
@@ -40,11 +40,30 @@ function idiomaPorPais(request: NextRequest) {
   if (pais) request.headers.set("accept-language", PAISES_ESPANOL.has(pais.toUpperCase()) ? "es" : "en");
 }
 
+/**
+ * Solo una página abierta de verdad guarda el idioma. Next precarga en segundo plano los enlaces a la vista, y next-intl
+ * escribía la cookie en cada precarga: al pasar a español, las que venían en camino la devolvían a inglés.
+ */
+function sinCookieEnPrecargas(request: NextRequest, respuesta: NextResponse) {
+  const destino = request.headers.get("sec-fetch-dest");
+
+  if (!destino || destino === "document") return;
+
+  const otras = respuesta.headers.getSetCookie().filter((c) => !c.startsWith(`${COOKIE_IDIOMA.name}=`));
+
+  // Aquí la única cookie es la del idioma; `x-middleware-set-cookie` es la copia interna que Next le pasa a la página.
+  respuesta.headers.delete("set-cookie");
+  respuesta.headers.delete("x-middleware-set-cookie");
+  for (const c of otras) respuesta.headers.append("set-cookie", c);
+}
+
 export default async function proxy(original: NextRequest) {
   const request = new NextRequest(original);
 
   idiomaPorPais(request);
   const respuesta = manejarIdioma(request);
+
+  sinCookieEnPrecargas(request, respuesta);
 
   const conSesion = await refrescarSesion(request, respuesta);
 

@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 
+import { redirigir } from "@/i18n/navigation";
 import { requerirRol } from "@/lib/auth";
 import {
   MAXIMO_CARACTERES_PREGUNTA,
@@ -115,7 +116,7 @@ export async function preguntarAlAsistente(
 
   revalidatePath("/[locale]/portal/estudiante/chat", "page");
   if (!conversacionPrevia) {
-    redirect(`/${usuario.idioma}/portal/estudiante/chat?chat=${conversacionId}`);
+    redirigir(`/portal/estudiante/chat?chat=${conversacionId}`, await getLocale());
   }
 
   return { estado: "ok" };
