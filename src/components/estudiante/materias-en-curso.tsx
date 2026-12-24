@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { claveDeClase } from "@/lib/clases";
+import { cn } from "@/lib/utils";
 import type { CuatrimestreConMaterias, MateriaEnCurso } from "@/server/estudiantes/calificaciones";
 
 const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
@@ -53,11 +54,17 @@ function TarjetaMateria({ m }: { m: MateriaEnCurso }) {
       </header>
 
       {m.tareas.length === 0 ? (
-        <div className="flex min-h-[12.5rem] flex-1 items-center justify-center p-4">
+        <div className="flex flex-1 items-center lg:min-h-[12.5rem] justify-center p-4">
           <p className="text-meta text-center text-tinta-3">{t("current.noTasks")}</p>
         </div>
       ) : (
-        <ul className="min-h-[12.5rem] flex-1 divide-y divide-linea px-4">
+        <ul
+          className={cn(
+            "flex-1 divide-y divide-linea px-4",
+            // Alto fijo solo donde evita un salto: al pasar de página y en dos columnas. En el teléfono dejaba un hueco.
+            totalPaginas > 1 ? "min-h-[12.5rem]" : "lg:min-h-[12.5rem]",
+          )}
+        >
           {tareasVisibles.map((tarea) => (
             <li key={tarea.id} className="flex min-h-12 items-center justify-between gap-3 py-2 text-sm">
               <span className="min-w-0 flex-1 truncate">{tarea.titulo}</span>

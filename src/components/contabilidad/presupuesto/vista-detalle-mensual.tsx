@@ -133,14 +133,16 @@ export function VistaDetalleMensual({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <Button asChild variant="ghost" size="sm" className="-ml-3 text-tinta-2">
+        <Button asChild variant="ghost" size="sm" className="-ml-3 max-w-full text-tinta-2">
           <Link href={`/contabilidad/presupuesto/${general.id}/${categoria}`}>
             <ChevronLeft className="size-4" />
-            {t("volverArea", {
-              categoria: esGasto ? t("presupuestoGasto") : t("presupuestoIngreso"),
-              titulo: general.titulo,
-              anio: String(general.anio),
-            })}
+            <span className="truncate">
+              {t("volverArea", {
+                categoria: esGasto ? t("presupuestoGasto") : t("presupuestoIngreso"),
+                titulo: general.titulo,
+                anio: String(general.anio),
+              })}
+            </span>
           </Link>
         </Button>
 
