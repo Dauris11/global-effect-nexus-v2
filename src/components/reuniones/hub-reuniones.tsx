@@ -61,6 +61,7 @@ import { abrirVentanaLlamada, enlaceSeguro } from "@/lib/enlaces-llamada";
 import {
   cambiarEstadoLlamadaAction,
   guardarMinutaReunionAction,
+  reunirseAhoraAction,
   cancelarReunionAction,
 } from "@/server/reuniones/acciones";
 
@@ -139,6 +140,16 @@ export function HubReuniones({
     }
     return true;
   });
+
+  function reunirseAhora() {
+    setMensajeError(null);
+    startTransition(async () => {
+      const res = await reunirseAhoraAction().catch(() => ({ error: "error_iniciar" as const, reunionId: undefined }));
+
+      if (res.reunionId) router.push(`/calendario/reuniones/sala/${res.reunionId}`);
+      else setMensajeError(t(`feedback.errors.${res.error ?? "error_iniciar"}`));
+    });
+  }
 
   function abrirModalMinuta(reunion: Reunion) {
     setReunionParaMinuta(reunion);
@@ -353,6 +364,11 @@ export function HubReuniones({
         </div>
 
         {puedeAgendar && (
+        <div className="flex shrink-0 flex-wrap gap-2 max-sm:[&>button]:flex-1">
+        <Button size="lg" type="button" variant="outline" cargando={isPending} onClick={reunirseAhora} className="gap-2">
+          <Video className="size-4.5" />
+          {t("actions.meetNow")}
+        </Button>
         <Button size="lg"
           type="button"
           onClick={() => {
@@ -364,6 +380,7 @@ export function HubReuniones({
           <CalendarPlus className="size-4.5" />
           <span>{t("actions.scheduleNew")}</span>
         </Button>
+        </div>
         )}
       </div>
 

@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 
 import { vaciarColaCorreo } from "@/server/correos/cola";
 import { despacharPush } from "@/server/push/despacho";
-import { cerrarClasesOlvidadas, purgarGrabacionesViejas, purgarTranscripcionesViejas } from "@/server/reuniones/caducidad";
+import { cerrarSalasOlvidadas, purgarGrabacionesViejas, purgarTranscripcionesViejas } from "@/server/reuniones/caducidad";
 import { soltarInvitados } from "@/server/reuniones/invitados";
 import { encolarReportesDeHoy } from "@/server/reportes/envios";
 import { purgarSubidasViejas } from "@/server/subidas/leer";
@@ -47,8 +47,8 @@ export async function GET(peticion: Request) {
   // uno propio para no sumar otro trabajo programado al plan del hosting.
   await purgarSubidasViejas().catch((error) => console.error("[cron] subidas", error));
 
-  // Clases en línea que quedaron abiertas, y grabaciones y transcripciones con más de un mes.
-  await cerrarClasesOlvidadas().catch((error) => console.error("[cron] clases", error));
+  // Clases y reuniones en línea que quedaron abiertas, y grabaciones y transcripciones con más de un mes.
+  await cerrarSalasOlvidadas().catch((error) => console.error("[cron] salas", error));
   await soltarInvitados().catch((error) => console.error("[cron] invitados", error));
   await purgarGrabacionesViejas().catch((error) => console.error("[cron] grabaciones", error));
   await purgarTranscripcionesViejas().catch((error) => console.error("[cron] transcripciones", error));

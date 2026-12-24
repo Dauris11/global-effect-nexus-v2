@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 import { cookies } from "next/headers";
+import type { PoolClient } from "pg";
 
 import { usuarioVerificado, type UsuarioSesion } from "@/lib/auth";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
@@ -48,14 +49,15 @@ export async function reunionPorEnlace(token: string): Promise<ReunionEnlace | n
 }
 
 /** Lo secreto del enlace; se crea la primera vez que alguien lo comparte. */
-export async function tokenDeEnlace(reunionId: string): Promise<string | null> {
-  const fila = await consultarUna<{ enlace_token: string }>(
+export async function tokenDeEnlace(reunionId: string, cliente?: PoolClient): Promise<string | null> {
+  // Con `cliente` va en su transacción: fuera de ella la reunión recién creada todavía no existe.
+  const filas = await (cliente ? async (sql: string, valores: unknown[]) => (await cliente.query<{ enlace_token: string }>(sql, valores)).rows : consultar<{ enlace_token: string }>)(
     `UPDATE reunion SET enlace_token = coalesce(enlace_token, $2)
       WHERE id = $1 AND plataforma = 'nativa' AND estado NOT IN ('cancelada', 'realizada') RETURNING enlace_token`,
     [reunionId, randomBytes(24).toString("base64url")],
   );
 
-  return fila?.enlace_token ?? null;
+  return filas[0]?.enlace_token ?? null;
 }
 
 export type InvitadoSala = { id: string; nombre: string; estado: EstadoInvitado };

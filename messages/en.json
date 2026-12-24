@@ -10549,7 +10549,8 @@
       "saving": "Saving...",
       "cancelling": "Cancelling...",
       "back": "Back",
-      "openActa": "Record and attendance"
+      "openActa": "Record and attendance",
+      "meetNow": "Meet now"
     },
     "dialogSchedule": {
       "title": "Schedule New Meeting",
@@ -10619,7 +10620,8 @@
         "enlace_requerido": "A virtual meeting needs a Meet, Zoom, Teams or other platform link.",
         "enlace_invalido": "The link must be a full address starting with https://",
         "enlace_no_coincide": "The link isn't from the chosen platform. Change the platform or paste the right link.",
-        "repeticion_invalida": "Choose when it stops repeating: a later date that gives at least two meetings."
+        "repeticion_invalida": "Choose when it stops repeating: a later date that gives at least two meetings.",
+        "error_iniciar": "Could not open the meeting. Please try again."
       }
     },
     "liveRoom": {
@@ -13912,5 +13914,38 @@
         "mensaje": "The sanction for \"{motivo}\" no longer counts."
       }
     }
+  },
+  "avisosReunion": {
+    "tituloInstantanea": "{nombre}'s meeting",
+    "categoria": "Meeting",
+    "saludo": "Hello {nombre},",
+    "titulo": {
+      "convocada": "You're invited to: {titulo}",
+      "cancelada": "Meeting cancelled: {titulo}",
+      "en_vivo": "Started: {titulo}"
+    },
+    "intro": {
+      "convocada": "{organizador} invited you to a meeting.",
+      "cancelada": "This meeting, called by {organizador}, was cancelled.",
+      "en_vivo": "{organizador}'s meeting has started. You can join now."
+    },
+    "cuando": "{fecha}, {inicio} to {fin} (Dominican Republic time)",
+    "serie": "Repeats {repeticion}: {total} meetings, until {hasta}.",
+    "repeticion": {
+      "semanal": "every week",
+      "quincenal": "every two weeks",
+      "mensual": "every month"
+    },
+    "siguientes": "The following dates are cancelled too.",
+    "motivo": "Reason: {motivo}",
+    "modalidad": {
+      "presencial": "In person",
+      "virtual": "Virtual",
+      "hibrida": "Hybrid"
+    },
+    "salaPortal": "Portal room",
+    "agenda": "Agenda:\n{agenda}",
+    "entrar": "Join the meeting",
+    "entrarPrimera": "Join the first meeting"
   }
 }

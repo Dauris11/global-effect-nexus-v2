@@ -46,15 +46,21 @@ export async function purgarTranscripcionesViejas(): Promise<void> {
 }
 
 /**
- * Una clase que nadie terminó (el docente cerró la pestaña) seguiría «en curso» y su asistencia no llegaría a la clase.
+ * Una clase o una reunión de la sala del portal que nadie terminó (quien la abrió cerró la pestaña) seguiría «en curso»
+ * para siempre, y la asistencia no llegaría a la clase. La que cruzó la medianoche con gente dentro se deja.
  */
-export async function cerrarClasesOlvidadas(): Promise<void> {
-  const olvidadas = await consultar<{ id: string }>(`SELECT id FROM reunion WHERE tipo = 'clase' AND estado = 'en_curso' AND fecha < ${SQL_HOY_RD} LIMIT 200`);
+export async function cerrarSalasOlvidadas(): Promise<void> {
+  const olvidadas = await consultar<{ id: string }>(
+    `SELECT id FROM reunion r
+      WHERE r.plataforma = 'nativa' AND r.estado = 'en_curso' AND r.fecha < ${SQL_HOY_RD}
+        AND NOT EXISTS (SELECT 1 FROM reunion_entrada en WHERE en.reunion_id = r.id AND en.salio_en IS NULL AND en.ultimo_latido > now() - interval '90 seconds')
+      LIMIT 200`,
+  );
 
   for (const { id } of olvidadas) {
     await enTransaccion(async (cliente) => {
       await cliente.query("UPDATE reunion SET estado = 'realizada', notas_desde = NULL, actualizado_en = now() WHERE id = $1", [id]);
       await cerrarAsistencia(cliente, id);
-    }).catch((error) => console.error("[clase] no se pudo cerrar", id, error));
+    }).catch((error) => console.error("[sala] no se pudo cerrar", id, error));
   }
 }

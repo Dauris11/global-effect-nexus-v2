@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import type { PoolClient } from "pg";
+import { getLocale, getTranslations } from "next-intl/server";
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
@@ -21,9 +21,11 @@ import {
   type TipoReunion,
 } from "@/lib/reuniones";
 import { enlaceSeguro, proveedorDeEnlace } from "@/lib/enlaces-llamada";
+import { avisarConvocados } from "@/server/reuniones/avisos";
 import { soltarInvitados } from "@/server/reuniones/invitados";
 import { cerrarAsistencia } from "@/server/reuniones/sala";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
+import { programarDespachoPush } from "@/server/push/despacho";
 
 export type CodigoErrorReunion =
   | "no_permitido"
@@ -39,6 +41,7 @@ export type CodigoErrorReunion =
   | "sin_permiso_modificar"
   | "sin_permiso_cancelar"
   | "error_agendar"
+  | "error_iniciar"
   | "error_minuta"
   | "error_actualizar"
   | "error_cancelar"
@@ -54,15 +57,6 @@ export type EstadoAccionReunion = {
   error?: CodigoErrorReunion;
 };
 
-/**
- * Avisa en la campana a los convocados de una reunión, salvo a quien actúa.
- *
- * Antes la reunión solo aparecía si el convocado entraba por su cuenta a
- * `/calendario/reuniones` o al calendario: a un docente que citaba a un estudiante o a
- * contabilidad no le llegaba nada a nadie. Al estudiante se le llega por su
- * cuenta (`estudiante.usuario_id`). El enlace va a `/calendario/reuniones` si su rol
- * puede leerlas y si no al calendario, que es de todos.
- */
 /**
  * Una reunión virtual se une por la sala del portal (`nativa`, sin enlace) o por el enlace de su plataforma, que
  * tiene que ser https y de esa plataforma (un enlace de Zoom con «Meet» elegido confunde a todos). En la híbrida el
@@ -94,31 +88,6 @@ function leerPlataforma(modalidad: string, valor: FormDataEntryValue | null): Pl
   const texto = String(valor ?? "");
 
   return (PLATAFORMAS_REUNION as readonly string[]).includes(texto) ? (texto as PlataformaReunion) : null;
-}
-
-async function avisarConvocados(
-  cliente: PoolClient,
-  reunionId: string,
-  excepto: string,
-  titulo: string,
-  mensaje: string,
-) {
-  await cliente.query(
-    `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo, enlace)
-     SELECT DISTINCT u.id, $3, $4, 'reunion',
-            CASE WHEN EXISTS (
-                   SELECT 1 FROM rol_permiso rp
-                     JOIN permiso p ON p.id = rp.permiso_id
-                    WHERE rp.rol_id = u.rol_id AND p.codigo = 'reuniones.leer')
-                 THEN '/calendario/reuniones' ELSE '/calendario' END
-       FROM reunion_participante rp
-       LEFT JOIN estudiante e ON e.id = rp.estudiante_id
-       JOIN usuario u ON u.id = coalesce(rp.usuario_id, e.usuario_id)
-      WHERE rp.reunion_id = $1
-        AND u.id <> $2
-        AND u.activo`,
-    [reunionId, excepto, titulo, mensaje],
-  );
 }
 
 /**
@@ -255,16 +224,11 @@ export async function agendarReunionAction(
 
       const nuevaReunion = primera!;
 
-      await avisarConvocados(
-        cliente,
-        nuevaReunion.id,
-        usuario.id,
-        titulo,
-        // Un solo aviso por serie, no uno por fecha.
-        fechas.length > 1
-          ? `${fecha} ${horaInicio}–${horaFin} · ${fechas.length} reuniones (${repeticion}) hasta ${fechas.at(-1)}`
-          : `${fecha} ${horaInicio}–${horaFin}`,
-      );
+      // Un solo aviso (y un solo correo) por serie, no uno por fecha.
+      await avisarConvocados(cliente, nuevaReunion.id, usuario.id, {
+        clase: "convocada",
+        ...(repeticion ? { serie: { total: fechas.length, repeticion, hasta: fechas.at(-1)! } } : {}),
+      });
 
       return nuevaReunion;
     });
@@ -290,6 +254,7 @@ export async function agendarReunionAction(
     revalidatePath("/[locale]/(portal)/calendario", "page");
     revalidatePath("/[locale]/(portal)/portal/estudiante/calendario", "page");
     programarDespachoCorreo();
+    programarDespachoPush();
 
     return {
       exito: true,
@@ -299,6 +264,48 @@ export async function agendarReunionAction(
   } catch (error) {
     console.error("[reuniones] error agendando reunión", error);
     return { error: "error_agendar" };
+  }
+}
+
+/**
+ * «Reunirse ahora»: abre una sala del portal ya en curso, sin formulario. No convoca a nadie; quien la abre entra y
+ * comparte el enlace desde la sala. Fecha y hora salen de la base en hora de la Fundación, y pasadas las 11 de la noche
+ * la hora de fin se queda en ese día.
+ */
+export async function reunirseAhoraAction(): Promise<EstadoAccionReunion> {
+  const usuario = await requerirUsuario();
+
+  if (!usuarioTienePermiso(usuario, "reuniones.agendar")) return { error: "no_permitido" };
+
+  try {
+    const t = await getTranslations({ locale: await getLocale(), namespace: "avisosReunion" });
+    const titulo = t("tituloInstantanea", { nombre: usuario.nombre });
+    const reunion = await enTransaccion(async (cliente) => {
+      const { rows } = await cliente.query<{ id: string; folio: number }>(
+        `INSERT INTO reunion (titulo, tipo, modalidad, plataforma, fecha, hora_inicio, hora_fin, organizador_usuario_id, estado)
+         SELECT $1, 'general', 'virtual', 'nativa', a::date, a::time,
+                CASE WHEN a::time < '22:59' THEN a::time + interval '1 hour' ELSE '23:59:59'::time END, $2, 'en_curso'
+           FROM (SELECT date_trunc('minute', now() AT TIME ZONE 'America/Santo_Domingo') AS a) x
+         RETURNING id, folio`,
+        [titulo, usuario.id],
+      );
+
+      await cliente.query(
+        "INSERT INTO reunion_participante (reunion_id, usuario_id, rol_en_reunion, asistencia) VALUES ($1, $2, 'anfitrion', 'confirmada')",
+        [rows[0].id, usuario.id],
+      );
+
+      return rows[0];
+    });
+
+    await registrar({ usuarioId: usuario.id, accion: "reunion.iniciada", entidad: "reunion", entidadId: reunion.id, datos: { folio: reunion.folio, titulo, instantanea: true } });
+    revalidatePath("/[locale]/(portal)/calendario/reuniones", "page");
+    revalidatePath("/[locale]/(portal)/calendario", "page");
+
+    return { exito: true, folio: reunion.folio, reunionId: reunion.id };
+  } catch (error) {
+    console.error("[reuniones] error abriendo reunión instantánea", error);
+    return { error: "error_iniciar" };
   }
 }
 
@@ -533,13 +540,7 @@ export async function cancelarReunionAction(
           [reunion.serie_id, reunion.fecha],
         );
       }
-      await avisarConvocados(
-        cliente,
-        reunionId,
-        usuario.id,
-        `[CANCELADA] ${reunion.titulo}`,
-        `${conSiguientes && reunion.serie_id ? `Desde ${reunion.fecha}, también las siguientes. ` : ""}${motivo || reunion.fecha}`,
-      );
+      await avisarConvocados(cliente, reunionId, usuario.id, { clase: "cancelada", motivo, siguientes: Boolean(conSiguientes && reunion.serie_id) });
     });
 
     await registrar({
@@ -553,6 +554,7 @@ export async function cancelarReunionAction(
     revalidatePath("/[locale]/(portal)/calendario/reuniones", "page");
     revalidatePath("/[locale]/(portal)/calendario", "page");
     programarDespachoCorreo();
+    programarDespachoPush();
 
     return {
       exito: true,
@@ -608,13 +610,7 @@ export async function cambiarEstadoLlamadaAction(
       }
 
       if (nuevoEstado === "en_curso") {
-        await avisarConvocados(
-          cliente,
-          reunionId,
-          usuario.id,
-          `[EN VIVO] ${fila.titulo}`,
-          fila.lugar_o_enlace ?? "",
-        );
+        await avisarConvocados(cliente, reunionId, usuario.id, { clase: "en_vivo" });
       }
 
       return fila;
@@ -635,6 +631,7 @@ export async function cambiarEstadoLlamadaAction(
     revalidatePath("/[locale]/portal/estudiante", "page");
     revalidatePath("/[locale]/portal/profesor", "page");
     programarDespachoCorreo();
+    programarDespachoPush();
 
     return { exito: true, reunionId };
   } catch (error) {
