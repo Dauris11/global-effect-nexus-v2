@@ -10,7 +10,12 @@ import { MARCADOR_CONFIGURADO } from "@/lib/prioridades/defaults";
 import { TIPOS_PRIORIDAD } from "@/lib/prioridades/types";
 import { esAccionSolicitud } from "@/lib/solicitudes";
 import { procesarAsientos } from "@/server/contabilidad/asientos/acciones";
+import { registrar } from "@/lib/auditoria";
+import { usuarioTienePermiso } from "@/lib/rbac";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { moverTarea } from "@/server/operaciones/acciones";
+import { usuariosAsignables, type OpcionOperaciones } from "@/server/operaciones/consultas";
+import { pasarTarea } from "@/server/operaciones/reasignar";
 import { avanzarSolicitud } from "@/server/solicitudes/acciones";
 
 import { etiquetaDePrioridades } from "./motor";
@@ -82,6 +87,42 @@ export async function resolverPrioridad(
     return { ok: false, error: "error" };
   }
 
+  refrescar(usuario.id);
+
+  return { ok: true };
+}
+
+/** A quién se le puede pasar una tarea. Vacío si esta persona no reparte trabajo. */
+export async function personasParaReasignar(): Promise<OpcionOperaciones[]> {
+  const usuario = await requerirUsuario();
+
+  return usuarioTienePermiso(usuario, "operaciones.escribir") ? usuariosAsignables() : [];
+}
+
+/**
+ * «Reasignar» desde Inicio. Pide `operaciones.escribir` aunque la tarea sea mía: cambiar el reparto es de quien
+ * coordina (la misma regla de `torre-acciones.ts`).
+ */
+export async function reasignarTarea(tareaId: string, de: string, a: string): Promise<ResultadoPrioridad> {
+  const usuario = await requerirUsuario();
+
+  if (!usuarioTienePermiso(usuario, "operaciones.escribir")) return { ok: false, error: "no_permitido" };
+  if (![tareaId, de, a].every((id) => UUID.test(id))) return { ok: false, error: "invalido" };
+
+  try {
+    const resultado = await enTransaccion((cliente) => pasarTarea(cliente, { tareaId, de, a, por: usuario.realId }));
+    if (resultado !== "ok") return { ok: false, error: resultado };
+
+    await registrar({ usuarioId: usuario.id, accion: "tarea.reasignada", entidad: "tarea", entidadId: tareaId, datos: { de, a } });
+  } catch (e) {
+    console.error("[prioridades] no se pudo reasignar la tarea", e);
+    return { ok: false, error: "error" };
+  }
+
+  // La lista de los tres: quien la suelta, quien la recibe y quien la movió.
+  updateTag(etiquetaDePrioridades(de));
+  updateTag(etiquetaDePrioridades(a));
+  programarDespachoCorreo();
   refrescar(usuario.id);
 
   return { ok: true };

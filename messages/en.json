@@ -12306,6 +12306,15 @@
     }
   },
   "priorities": {
+    "reassign": {
+      "action": "Reassign",
+      "title": "Reassign task",
+      "person": "Hand over to",
+      "choose": "Choose a person",
+      "loading": "Loading…",
+      "save": "Reassign",
+      "done": "The task is now with {nombre}"
+    },
     "title": "Home",
     "heading": "What needs you today",
     "empty": "Nothing pending. Nice work.",

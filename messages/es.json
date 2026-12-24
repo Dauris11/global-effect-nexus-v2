@@ -12306,6 +12306,15 @@
     }
   },
   "priorities": {
+    "reassign": {
+      "action": "Reasignar",
+      "title": "Reasignar tarea",
+      "person": "Pasar a",
+      "choose": "Elige a una persona",
+      "loading": "Cargando…",
+      "save": "Reasignar",
+      "done": "La tarea pasó a {nombre}"
+    },
     "title": "Inicio",
     "heading": "Lo que te toca hoy",
     "empty": "No tienes nada pendiente. Buen trabajo.",

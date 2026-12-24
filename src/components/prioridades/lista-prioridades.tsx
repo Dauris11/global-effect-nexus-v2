@@ -5,7 +5,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useVistaRapida } from "@/components/acciones/vista-rapida";
+import { usePermisos } from "@/components/layout/proveedor-permisos";
 import { AccionRegistroPrioridad } from "@/components/prioridades/accion-registro-prioridad";
+import { ReasignarTarea } from "@/components/prioridades/reasignar-tarea";
 import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -252,6 +254,10 @@ function Fila({
   const t = useTranslations("priorities");
   const idioma = useLocale();
   const [motivo, setMotivo] = useState("");
+  const [reasignando, setReasignando] = useState(false);
+  const permisos = usePermisos();
+  // Solo se ofrece a quien reparte trabajo; la acción vuelve a exigir el permiso.
+  const reasignable = !soloLectura && item.tipo.startsWith("tarea_") && item.accion.action === "tarea:hecha" && Boolean(item.responsableId) && Boolean(permisos?.has("operaciones.escribir"));
   const rechazable = item.accionSecundaria?.action === "solicitud:rechazar";
   const vistaRapida = useVistaRapida();
   const avisar = useToast();
@@ -298,6 +304,7 @@ function Fila({
                 <DropdownMenuItem asChild>
                   <Link href={item.href}>{t("row.open")}</Link>
                 </DropdownMenuItem>
+                {reasignable && <DropdownMenuItem onSelect={() => setReasignando(true)}>{t("reassign.action")}</DropdownMenuItem>}
                 {!item.esperandoA && !soloLectura && (
                   <>
                     <DropdownMenuItem onSelect={() => onPosponer("manana")}>{t("postpone.label")} · {t("postpone.tomorrow")}</DropdownMenuItem>
@@ -323,6 +330,8 @@ function Fila({
             )}
           </div>
         </div>
+
+        {reasignando && <ReasignarTarea item={item} onCerrar={() => setReasignando(false)} />}
 
         {rechazando && (
           <form
