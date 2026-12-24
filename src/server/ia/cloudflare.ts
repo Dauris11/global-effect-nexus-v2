@@ -16,7 +16,8 @@ export function puertaDeModelos(): Puerta | null {
 /** Corre un modelo `@cf/…`. Devuelve `null` si falla. Nunca se registra lo enviado: lleva datos de personas. */
 export async function correrModeloCloudflare(p: Puerta, modelo: string, entrada: Record<string, unknown>, esperaMs: number): Promise<Response | null> {
   try {
-    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${p.cuenta}/ai/run`, {
+    // El modelo va en la dirección: con él en el cuerpo, la voz responde 200 con un JSON vacío y sin audio (24 dic 2026).
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${p.cuenta}/ai/run/${modelo}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${p.pase}`,
@@ -25,7 +26,7 @@ export async function correrModeloCloudflare(p: Puerta, modelo: string, entrada:
         // Igual que con Claude: allá queda el uso, no el contenido.
         "cf-aig-collect-log-payload": "false",
       },
-      body: JSON.stringify({ model: modelo, input: entrada }),
+      body: JSON.stringify(entrada),
       signal: AbortSignal.timeout(esperaMs),
       cache: "no-store",
     });

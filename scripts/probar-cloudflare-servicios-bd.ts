@@ -34,12 +34,12 @@ await enPrueba(async (una) => {
   assert.ok(await audioDeElly("cloudflare", "Hola", "es"));
   const { url, init } = pedidos.at(-1)!;
   const cabeceras = init.headers as Record<string, string>;
-  assert.equal(url, `https://api.cloudflare.com/client/v4/accounts/${CUENTA}/ai/run`);
+  assert.equal(url, `https://api.cloudflare.com/client/v4/accounts/${CUENTA}/ai/run/@cf/deepgram/aura-2-es`);
   assert.equal(cabeceras["cf-aig-gateway-id"], "elly");
   assert.equal(cabeceras["cf-aig-collect-log-payload"], "false");
-  assert.deepEqual(JSON.parse(String(init.body)), { model: "@cf/deepgram/aura-2-es", input: { text: "Hola", speaker: "celeste", encoding: "mp3" } });
+  assert.deepEqual(JSON.parse(String(init.body)), { text: "Hola", speaker: "celeste", encoding: "mp3" });
   await audioDeElly("cloudflare", "Hi", "en", "celeste");
-  assert.equal(JSON.parse(String(pedidos.at(-1)!.init.body)).input.speaker, "luna", "una voz de otro idioma no se manda");
+  assert.equal(JSON.parse(String(pedidos.at(-1)!.init.body)).speaker, "luna", "una voz de otro idioma no se manda");
   responder = () => Response.json({ success: false });
   assert.equal(await audioDeElly("cloudflare", "Hola", "es"), null, "un JSON no es audio");
   responder = () => new Response("", { status: 429 });
