@@ -7,6 +7,7 @@ import type {
   MessageCreateParamsNonStreaming,
 } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 
+import { limpiarEnv } from "@/lib/correos-plantillas";
 import {
   ErrorModelo,
   type BloqueLlamada,
@@ -44,8 +45,15 @@ const MINIMO_SALIDA = 8000;
 
 let cliente: Anthropic | null = null;
 
+/** El texto de ejemplo de la plantilla (`[ANTHROPIC_API_KEY]`) no es una clave: contaba como puesta y Elly fallaba al preguntar. */
+function claveAnthropic(): string {
+  const clave = limpiarEnv(process.env.ANTHROPIC_API_KEY);
+
+  return clave.startsWith("[") ? "" : clave;
+}
+
 function clienteAnthropic(): Anthropic {
-  const clave = process.env.ANTHROPIC_API_KEY?.trim();
+  const clave = claveAnthropic();
 
   if (!clave) throw new ErrorModelo("sin_clave", "Falta ANTHROPIC_API_KEY");
 
@@ -66,7 +74,7 @@ function clienteAnthropic(): Anthropic {
   return cliente;
 }
 
-export const hayClaveAnthropic = () => Boolean(process.env.ANTHROPIC_API_KEY?.trim());
+export const hayClaveAnthropic = () => claveAnthropic() !== "";
 
 /** Un modelo guardado de otro proveedor se ignora: daría 404 en cada pregunta. */
 export function modeloAnthropic(solicitado?: string | null): string {
