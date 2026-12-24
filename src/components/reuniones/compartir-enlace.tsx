@@ -14,7 +14,7 @@ import { enlaceDeReunionAction } from "@/server/reuniones/sala-acciones";
  * Compartir una reunión de la sala del portal. El enlace se enseña siempre, además de copiarlo: después de esperar al
  * servidor algunos navegadores ya no dejan escribir en el portapapeles.
  */
-export function CompartirEnlace({ reunionId, titulo }: { reunionId: string; titulo: string }) {
+export function CompartirEnlace({ reunionId, titulo, compacto = false }: { reunionId: string; titulo: string; /** En el teléfono, solo el icono. */ compacto?: boolean }) {
   const t = useTranslations("llamadas.compartirEnlace");
   const avisar = useToast();
   const [enlace, setEnlace] = useState<string | null>(null);
@@ -34,9 +34,9 @@ export function CompartirEnlace({ reunionId, titulo }: { reunionId: string; titu
 
   return (
     <>
-      <Button type="button" variant="outline" onClick={pedir}>
+      <Button type="button" variant="outline" size={compacto ? "lg" : "md"} onClick={pedir} className={compacto ? "max-sm:w-11 max-sm:px-0" : undefined}>
         <Share2 className="size-4" />
-        {t("boton")}
+        <span className={compacto ? "max-sm:sr-only" : undefined}>{t("boton")}</span>
       </Button>
       <Dialog open={enlace !== null} onOpenChange={(v) => !v && setEnlace(null)}>
         <DialogContent>

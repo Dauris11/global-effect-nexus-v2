@@ -13709,7 +13709,22 @@
         "muchos": "Demasiados intentos. Espera unos minutos.",
         "error": "No se pudo pedir la entrada. Revisa tu conexión."
       }
-    }
+    },
+    "mini": {
+      "titulo": "Reunión en curso: {titulo}",
+      "dentro": "{n, plural, one {# persona} other {# personas}}",
+      "volver": "Volver a la reunión",
+      "sacar": "Abrir en ventana flotante, encima de todo",
+      "seguir": "Seguir en el portal con la reunión en pequeño",
+      "verActa": "Ver el acta",
+      "seCorto": "Saliste de la reunión porque se cortó la conexión o ya no tienes acceso."
+    },
+    "otra": {
+      "titulo": "Ya estás en otra reunión",
+      "ayuda": "Sigues en «{actual}». Sal de ella desde su ventana flotante y entrarás aquí a «{nueva}»."
+    },
+    "salirCompleta": "Salir de pantalla completa",
+    "dejarDeCompartir": "Dejar de compartir"
   },
   "servicios": {
     "title": "Servicios y pagos",

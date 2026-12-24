@@ -11,6 +11,7 @@ import type { Insignias } from "@/components/layout/diferido";
 import { Sidebar } from "@/components/layout/sidebar";
 import { ActivarNotificaciones } from "@/components/layout/activar-notificaciones";
 import { ProveedorVistaRapida } from "@/components/acciones/vista-rapida";
+import { LugarDeLlamada, ProveedorLlamada } from "@/components/reuniones/llamada/proveedor";
 import { ProveedorPermisos } from "@/components/layout/proveedor-permisos";
 import { TopBar } from "@/components/layout/topbar";
 import { VerComo } from "@/components/layout/ver-como";
@@ -102,6 +103,7 @@ export function AppShell({
     <ProveedorPermisos permisos={permisos} rol={rol} ocultas={rutasOcultas}>
       {/* La vista rápida de entidades (ronda 4) necesita los permisos: va dentro de su proveedor. */}
       <ProveedorVistaRapida>
+      <ProveedorLlamada>
       <Navegacion />
       {/* WCAG 2.4.1: con teclado, el primer Tab salta la barra lateral y la superior (decenas de enlaces) y cae
           en el contenido. Invisible hasta recibir el foco. */}
@@ -162,6 +164,8 @@ export function AppShell({
           >
             <ActivarNotificaciones />
             {children}
+            {/* La reunión en curso: fuera de `children`, para que cambiar de pantalla no la corte. */}
+            <LugarDeLlamada />
           </main>
         </div>
 
@@ -176,6 +180,7 @@ export function AppShell({
           />
         </div>
       </div>
+      </ProveedorLlamada>
       </ProveedorVistaRapida>
     </ProveedorPermisos>
   );

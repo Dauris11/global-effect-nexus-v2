@@ -27,7 +27,7 @@ export function Control({
       variant={activo || apagado ? "default" : "outline"}
       title={accion ?? texto}
       aria-label={accion ? `${texto}: ${accion}` : texto}
-      className={cn("relative h-14 min-w-[4.75rem] flex-col gap-0.5 px-3 font-medium max-sm:min-w-0 max-sm:px-1", className)}
+      className={cn("relative h-14 min-w-[4.25rem] flex-col gap-0.5 px-2 font-medium max-sm:min-w-0 max-sm:px-1", className)}
       {...props}
     >
       <Icono className="size-5" />

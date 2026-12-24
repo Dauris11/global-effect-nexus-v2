@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Circle, CircleStop, Hand, Maximize, MessageSquare, Mic, MicOff, MonitorUp, MoreHorizontal, NotebookPen, PhoneOff, Settings2, SmilePlus, Sparkles, Users, Video, VideoOff } from "@/components/ui/icon";
+import { Circle, CircleStop, Hand, MessageSquare, Mic, MicOff, MonitorUp, MoreHorizontal, NotebookPen, PhoneOff, Settings2, SmilePlus, Sparkles, Users, Video, VideoOff } from "@/components/ui/icon";
 import { REACCIONES_SALA, type TipoGrabacion } from "@/lib/reuniones";
 
 import { Control } from "./control";
@@ -17,7 +17,7 @@ import type { Sala } from "./use-sala";
  * demás va en «Más»; terminar es el único rojo y el más grande, a todo el ancho en el teléfono.
  */
 export function Controles({
-  sala, panel, abrir, sinLeer, dirige, notas, grabacion, pantallaCompleta, cerrando, colgar, terminar,
+  sala, panel, abrir, sinLeer, dirige, notas, grabacion, cerrando, colgar, terminar,
 }: {
   sala: Sala;
   panel: PestanaPanel | null;
@@ -26,14 +26,13 @@ export function Controles({
   dirige: boolean;
   notas: { puede: boolean; hay: boolean; alternar: () => void };
   grabacion: { puede: boolean; grabando: boolean; ocupada: boolean; otro: boolean; iniciar: (tipo: TipoGrabacion) => void; detener: () => void };
-  pantallaCompleta: () => void;
   cerrando: boolean;
   colgar: () => void;
   terminar: () => void;
 }) {
   const t = useTranslations("salaNativa");
   const { mio } = sala;
-  const rojo = "h-14 min-w-44 px-6 text-base max-sm:col-span-5 max-sm:w-full";
+  const rojo = "h-14 px-5 max-sm:col-span-5 max-sm:w-full";
   const opcionesGrabar = (["video", "audio"] as const).map((tipo) => (
     <DropdownMenuItem key={tipo} onSelect={() => grabacion.iniciar(tipo)}>
       {tipo === "video" ? <Video /> : <Mic />}
@@ -52,7 +51,7 @@ export function Controles({
   });
 
   return (
-    <div role="toolbar" aria-label={t("controles")} className="flex flex-wrap items-center justify-center gap-1.5 max-sm:grid max-sm:grid-cols-5 md:px-14">
+    <div role="toolbar" aria-label={t("controles")} className="flex flex-wrap items-center justify-center gap-1.5 max-sm:grid max-sm:grid-cols-5">
       <Control icono={mio.mic ? Mic : MicOff} texto={t("corto.micro")} accion={mio.mic ? t("silenciar") : t("activarMicro")} apagado={!mio.mic} onClick={sala.alternarMicrofono} />
       <Control icono={mio.cam ? Video : VideoOff} texto={t("camara")} accion={mio.cam ? t("apagarCamara") : t("encenderCamara")} apagado={!mio.cam} onClick={() => void sala.alternarCamara()} />
       <Control icono={MonitorUp} texto={t("corto.pantalla")} accion={t("compartir")} activo={mio.pantalla} aria-pressed={mio.pantalla} onClick={() => void sala.alternarPantalla()} className="max-md:hidden" />
@@ -113,10 +112,6 @@ export function Controles({
           <DropdownMenuItem onSelect={() => abrir("ajustes")}>
             <Settings2 />
             {t("panel.ajustes")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={pantallaCompleta} className="max-md:hidden">
-            <Maximize />
-            {t("pantallaCompleta")}
           </DropdownMenuItem>
           <div className="sm:hidden">{reacciones}</div>
         </DropdownMenuContent>

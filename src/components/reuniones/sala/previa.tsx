@@ -7,6 +7,7 @@ import { AvatarPersona } from "@/components/app/avatar-persona";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, ArrowLeft, Mic, MicOff, Video, VideoOff } from "@/components/ui/icon";
 import { Link } from "@/i18n/navigation";
+import { clasesDeClave } from "@/lib/paleta-ampliada";
 import { cn } from "@/lib/utils";
 
 import { Control } from "./control";
@@ -33,11 +34,11 @@ export function Previa({ sala, titulo, horario, nombre, maximo, volver, invitado
   return (
     <div className="mx-auto grid max-w-4xl items-center gap-6 py-6 md:grid-cols-[3fr_2fr]">
       <div className="space-y-3">
-        <div className="relative aspect-video overflow-hidden rounded-card bg-tinta">
+        <div className="escenario-llamada dark relative aspect-video overflow-hidden rounded-hoja bg-card text-foreground">
           <video ref={video} autoPlay playsInline muted className={cn("size-full -scale-x-100 object-cover", !mio.cam && "invisible")} />
           {!mio.cam && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <AvatarPersona nombre={nombre} url={null} tamano="lg" className="scale-150" />
+            <div className={cn("absolute inset-0 flex items-center justify-center", clasesDeClave(nombre).suave)}>
+              <AvatarPersona nombre={nombre} url={null} tamano="lg" className="scale-[2]" />
             </div>
           )}
           <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">

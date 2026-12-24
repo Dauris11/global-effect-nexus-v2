@@ -13709,7 +13709,22 @@
         "muchos": "Too many attempts. Wait a few minutes.",
         "error": "The request could not be sent. Check your connection."
       }
-    }
+    },
+    "mini": {
+      "titulo": "Ongoing meeting: {titulo}",
+      "dentro": "{n, plural, one {# person} other {# people}}",
+      "volver": "Back to the meeting",
+      "sacar": "Open in a floating window, on top of everything",
+      "seguir": "Keep using the portal with the meeting minimized",
+      "verActa": "View minutes",
+      "seCorto": "You left the meeting because the connection dropped or you no longer have access."
+    },
+    "otra": {
+      "titulo": "You're already in another meeting",
+      "ayuda": "You're still in “{actual}”. Leave it from its floating window and you'll be taken here to “{nueva}”."
+    },
+    "salirCompleta": "Exit full screen",
+    "dejarDeCompartir": "Stop sharing"
   },
   "servicios": {
     "title": "Services and payments",

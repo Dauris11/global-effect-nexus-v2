@@ -231,8 +231,10 @@
 /*
  * Barra lateral oscura con la página clara: los alias de `:root` se resuelven donde se declaran,
  * así que dentro de la barra se repiten para que tomen los `--ink`, `--line`… oscuros de abajo.
+ * `.escenario-llamada` (con `dark`) es la sala de una reunión: oscura siempre, para que mande el video.
  */
-html[data-barra="oscura"]:not(.dark) [data-barra-lateral] {
+html[data-barra="oscura"]:not(.dark) [data-barra-lateral],
+.escenario-llamada {
   --background: var(--canvas);
   --foreground: var(--ink);
   --card: var(--surface);
@@ -988,7 +990,8 @@ html:not(.dark)[data-acento="negro"] {
 }
 
 /* Con la barra oscura, el acento negro no se vería sobre ella: ahí vuelve la marca. */
-html:not(.dark)[data-acento="negro"][data-barra="oscura"] [data-barra-lateral] {
+html:not(.dark)[data-acento="negro"][data-barra="oscura"] [data-barra-lateral],
+.escenario-llamada {
   --color-marca-50: var(--brand-50);
   --color-marca-100: var(--brand-100);
   --color-marca-200: var(--brand-200);

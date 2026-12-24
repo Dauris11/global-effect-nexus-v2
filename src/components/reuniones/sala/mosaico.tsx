@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { AvatarPersona } from "@/components/app/avatar-persona";
 import { Hand, Heart, Laugh, MicOff, PartyPopper, Pin, PinOff, ThumbsUp, WifiOff, type LucideIcon } from "@/components/ui/icon";
+import { clasesDeClave } from "@/lib/paleta-ampliada";
 import type { ReaccionSala } from "@/lib/reuniones";
 import { cn } from "@/lib/utils";
 
@@ -33,14 +34,15 @@ function Voz({ flujo }: { flujo: MediaStream }) {
 export function Mosaico({
   persona: p,
   reaccion,
-  fijada,
+  fijada = false,
   alFijar,
   className,
 }: {
   persona: Persona;
   reaccion?: ReaccionSala;
-  fijada: boolean;
-  alFijar: () => void;
+  fijada?: boolean;
+  /** Sin él no hay botón de fijar: la ventana flotante enseña a una sola persona. */
+  alFijar?: () => void;
   className?: string;
 }) {
   const t = useTranslations("salaNativa");
@@ -56,7 +58,7 @@ export function Mosaico({
   return (
     <div
       data-habla={p.habla || undefined}
-      className={cn("group/mosaico relative min-h-0 overflow-hidden rounded-card bg-tinta ring-inset transition-shadow duration-150", className)}
+      className={cn("group/mosaico relative min-h-0 overflow-hidden rounded-card bg-card", className)}
     >
       <video
         ref={video}
@@ -66,21 +68,21 @@ export function Mosaico({
         className={cn("absolute inset-0 size-full", p.pantalla ? "object-contain" : "object-cover", p.yo && !p.pantalla && "-scale-x-100", !hayVideo && "invisible")}
       />
       {!hayVideo && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <AvatarPersona nombre={p.nombre} url={null} tamano="lg" className="scale-150" />
+        <div className={cn("absolute inset-0 flex items-center justify-center", clasesDeClave(p.nombre).suave)}>
+          <AvatarPersona nombre={p.nombre} url={null} tamano="lg" className={cn("scale-150", alFijar && "md:scale-[2]")} />
         </div>
       )}
       {/* El borde va encima del video: por debajo no se vería. */}
       <span aria-hidden className={cn("pointer-events-none absolute inset-0 rounded-card border-[3px] transition-colors duration-150", p.habla ? "border-marca-300" : "border-transparent")} />
 
-      <span className="text-meta absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-tinta/75 px-2.5 py-1 font-medium text-background">
+      <span className="text-meta absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-background/75 px-2.5 py-1 font-medium text-tinta">
         {!p.mic && <MicOff className="size-4 shrink-0" aria-label={t("microApagado")} />}
         <span className="truncate">{p.pantalla ? t("pantallaDe", { nombre: p.yo ? t("tu") : p.nombre }) : p.yo ? t("tu") : p.nombre}</span>
       </span>
 
       <div className="absolute top-2 left-2 flex flex-wrap gap-1.5">
         {p.mano && (
-          <span className="text-meta flex items-center gap-1 rounded-full bg-mango-50 px-2.5 py-1 font-semibold text-mango-700">
+          <span className="text-meta flex items-center gap-1 rounded-full bg-mango-500 px-2.5 py-1 font-semibold text-background">
             <Hand className="size-4" />
             {t("manoArriba")}
           </span>
@@ -99,15 +101,15 @@ export function Mosaico({
         </span>
       )}
 
-      <button
+      {alFijar && <button
         type="button"
         onClick={alFijar}
         aria-pressed={fijada}
         aria-label={fijada ? t("soltarPersona", { nombre: p.nombre }) : t("fijarPersona", { nombre: p.nombre })}
-        className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-full bg-tinta/75 text-background transition-opacity focus-visible:opacity-100 md:opacity-0 md:group-hover/mosaico:opacity-100"
+        className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-full bg-background/75 text-tinta transition-opacity focus-visible:opacity-100 md:opacity-0 md:group-hover/mosaico:opacity-100"
       >
         {fijada ? <PinOff className="size-4" /> : <Pin className="size-4" />}
-      </button>
+      </button>}
     </div>
   );
 }
