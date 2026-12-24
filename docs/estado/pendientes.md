@@ -21,7 +21,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [ ] IA y gastos: Vercel no da su consumo sin otra clave; la transcripción no se anota y `ai_uso_voz` no guarda el proveedor (pide migración); lo pagado cada mes por los planes fijos no tiene histórico. Falta verla con sesión de owner, administración y contabilidad.
 - [x] Puerta `elly` de Cloudflare creada con tope de US$5 cada 30 días y pase probado en local (24 dic 2026): las 18 voces y Whisper responden. Claude contesta 402 hasta cargar saldo.
 - [x] Voz de Elly, transcripción y reloj de tareas por Cloudflare, en código (24 dic 2026): `VOZ_PROVEEDOR`, `src/server/ia/cloudflare.ts` y `cloudflare/automatizaciones`. Prueba: `scripts/probar-cloudflare-servicios-bd.ts`. Los correos se quedan en Resend.
-- [ ] Cloudflare: cargar saldo, llevar el pase a Vercel (`node scripts/guardar-pase-cloudflare.mjs`), probar Claude, elegir la voz en IA y gastos › Ajustes de Elly, poner `VOZ_PROVEEDOR=cloudflare` y dar de baja ElevenLabs.
+- [ ] Cloudflare (aplazado el 24 dic 2026 hasta tener fondos; el mínimo de recarga es US$10 más 5 %): cargar saldo, llevar el pase a Vercel (`node scripts/guardar-pase-cloudflare.mjs`), probar Claude, elegir la voz en IA y gastos › Ajustes de Elly, poner `VOZ_PROVEEDOR=cloudflare` y dar de baja ElevenLabs.
 - [ ] Publicar el reloj de Cloudflare y quitar `crons` de `vercel.json` el mismo día (`docs/referencia/cloudflare.md`).
 - [ ] Preguntar a Vercel si la Fundación puede usar el plan gratis.
 - [ ] Servicios y pagos: anotar los planes reales (la tabla empieza vacía) y guardar uno desde la pantalla con sesión.
