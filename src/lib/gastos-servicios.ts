@@ -25,18 +25,14 @@ export type MontosServicio = { costo: number | null; tope: number | null };
 /** `parametro_institucional` guarda los montos; no están en `src/lib/parametros.ts` para que administración no los vea. */
 export const claveCosto = (servicio: string) => `gasto.costo.${servicio}`;
 
-/** El tope de Claude y el de la voz ya existían como presupuesto: aquí se editan los mismos, no unos segundos. */
+/** El tope de Cloudflare es el presupuesto de Elly, que ya existía: se edita el mismo, no un segundo. */
 export const claveTope = (servicio: string) =>
-  servicio === "claude"
-    ? "asistente.presupuesto_mensual_usd"
-    : servicio === "puertaIa" || servicio === "elevenlabs"
-      ? "voz.presupuesto_mensual_usd"
-      : `gasto.tope.${servicio}`;
+  servicio === "cloudflare" ? "asistente.presupuesto_mensual_usd" : `gasto.tope.${servicio}`;
 
 /** Tope del conjunto. No es un servicio, pero se guarda igual. */
 export const TOPE_TOTAL = "total";
 
-export type ClaveMedida = "base" | "archivos" | "usuarios" | "llamadas" | "tokens" | "sinPrecio" | "lecturas" | "caracteres" | "caracteresHoy" | "correosMes" | "correosHoy" | "correosFallidos" | "minutosVideo";
+export type ClaveMedida = "gastoClaude" | "gastoVoz" | "base" | "archivos" | "usuarios" | "llamadas" | "tokens" | "sinPrecio" | "lecturas" | "caracteres" | "caracteresHoy" | "correosMes" | "correosHoy" | "correosFallidos" | "minutosVideo";
 
 /** `limite` nulo: se cuenta, pero no hay cuota con la que comparar. */
 export type Medida = { clave: ClaveMedida; valor: number; limite: number | null };
@@ -48,8 +44,6 @@ export type GastoServicio = {
   /** `medido`: lo calcula el portal por uso. `anotado`: el precio del plan que escribió una persona. */
   origen: "medido" | "anotado" | null;
   tope: number | null;
-  /** La voz deja de gastar al llegar; los demás topes solo avisan. */
-  corta: boolean;
   medidas: Medida[];
 };
 
@@ -84,7 +78,7 @@ export function cifraDeMedida(medida: AvisoGasto["medida"], valor: number, idiom
   // «es» a secas escribe 0,70 y 50.000, como en España; aquí se escribe 0.70 y 50,000.
   const locale = idioma === "es" ? "es-DO" : idioma;
 
-  if (medida === "gasto") return `US$${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(valor)}`;
+  if (medida === "gasto" || medida === "gastoClaude" || medida === "gastoVoz") return `US$${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(valor)}`;
   if (medida === "base" || medida === "archivos") {
     const [n, unidad] = valor >= 1e9 ? [valor / 1e9, "GB"] : [valor / 1e6, "MB"];
 

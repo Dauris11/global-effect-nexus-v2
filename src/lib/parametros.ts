@@ -45,8 +45,8 @@ export const DEFINICIONES = [
   { clave: "asistente.dias_sin_verificar", grupo: "asistente", tipo: "numero", defecto: 90, minimo: 7, maximo: 730, decimales: 0 },
   // El mismo monto en que corta la puerta de Cloudflare (24 dic 2026): con uno mayor, Elly se apagaría sin aviso previo.
   { clave: "asistente.presupuesto_mensual_usd", grupo: "asistente", tipo: "numero", defecto: 5, minimo: 1, maximo: 10000, decimales: 2 },
-  // Voz de Elly (aparte del de texto): por defecto, un plan Creator de ElevenLabs. Al llegar, habla el navegador.
-  { clave: "voz.presupuesto_mensual_usd", grupo: "voz", tipo: "numero", defecto: 22, minimo: 0, maximo: 10000, decimales: 2 },
+  // Voz de Elly (aparte del de texto): el mismo tope de US$5 puesto en Cloudflare. Al llegar, habla el navegador.
+  { clave: "voz.presupuesto_mensual_usd", grupo: "voz", tipo: "numero", defecto: 5, minimo: 0, maximo: 10000, decimales: 2 },
   // Precio por carácter de ElevenLabs Flash v2.5 (0,5 crédito por carácter; ≈ $0.11 por 1.000 en Creator).
   // Multilingual v2 cuesta el doble. Si se cambia de modelo o de plan, se cambia aquí o en Parámetros.
   { clave: "voz.precio_caracter_usd", grupo: "voz", tipo: "numero", defecto: 0.00011, minimo: 0, maximo: 1, decimales: 6 },

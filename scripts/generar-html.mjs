@@ -77,7 +77,7 @@ function servicios() {
   const lineas = [
     ...fijos.map((s) => [t.items[s.clave].name, `US$${s.mensualUsd}`]),
     ["Dominio globaleffect.org", "Pago anual"],
-    ["Claude, inteligencia de Elly AI", "Según el uso"],
+    ["Cloudflare, por Claude", "Según el uso"],
   ];
   return pagina(
     "Servicios externos del Portal GlobalEffect",
@@ -94,16 +94,16 @@ function voces() {
   const fila = (idioma, id, nombre, detalle) =>
     `<tr><th scope="row">${esc(nombre)}</th><td>${esc(detalle)}</td><td><audio controls preload="none" aria-label="${esc(v.oir.replace("{voz}", nombre))}" src="data:audio/mpeg;base64,${readFileSync(join(raiz, `public/voces/${idioma}-${id}.mp3`)).toString("base64")}"></audio></td></tr>`;
   const lista = (idioma) =>
-    `<section><h2>${esc(v.idioma[idioma])} <span>${VOCES_CLOUDFLARE[idioma].length + 1}</span></h2><table class="voces"><tbody>${VOCES_CLOUDFLARE[idioma]
+    `<section><h2>${esc(v.idioma[idioma])} <span>${VOCES_CLOUDFLARE[idioma].length}</span></h2><table class="voces"><tbody>${VOCES_CLOUDFLARE[idioma]
       .map((x) => fila(idioma, x.id, x.nombre, `${v.genero[x.genero]} · ${v.acento[x.acento]}`))
-      .join("")}${fila(idioma, "elevenlabs", "ElevenLabs", v.actual)}</tbody></table></section>`;
+      .join("")}</tbody></table></section>`;
   // Que no suenen dos a la vez: comparar es oír una detrás de otra.
   const una = `document.addEventListener("play",e=>document.querySelectorAll("audio").forEach(a=>a!==e.target&&a.pause()),true)`;
   return pagina(
     "Voces para Elly",
-    "Todas dicen la misma frase. Elige una para español y otra para inglés. Se guarda en el portal, en Configuración › IA y gastos › Ajustes de Elly.",
+    "Todas dicen la misma frase. La voz de cada idioma se cambia en el portal, en Configuración › IA y gastos › Ajustes de Elly.",
     `<style>.voces audio{width:100%;height:44px}.voces td:last-child{width:46%}</style>${lista("es")}${lista("en")}
-<footer>Las voces con nombre son de Cloudflare y gratis con el uso actual. Género y acento son los que publica Deepgram, su creador. ElevenLabs se paga aparte.</footer><script>${una}</script>`,
+<footer>Elegidas el 24 de diciembre de 2026: Estrella en español y Luna en inglés. Son voces de Cloudflare, gratis con el uso actual. Género y acento son los que publica Deepgram, su creador.</footer><script>${una}</script>`,
     "angosta",
   ).replace("</title>", `</title><meta name="claude:search" content="Muestras de voz para elegir cómo habla Elly, la asistente del Portal GlobalEffect. Una lista en español y otra en inglés, con género, acento y un reproductor por voz. Todas dicen la misma frase para compararlas.">`);
 }

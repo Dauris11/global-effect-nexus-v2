@@ -20,7 +20,7 @@ import { PORTAL_POR_ROL, esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
 import { verificarCadena } from "@/server/ia/cadena";
 import { panelMedicionesIA, precios } from "@/server/ia/consultas-admin";
 import { agentesGestionables } from "@/server/ia/permisos-conocimiento";
-import { eleccionDeVoz, proveedorDeVoz, proveedoresDeVoz, resumenVozDelMes } from "@/server/ia/voz";
+import { eleccionDeVoz, proveedoresDeVoz, resumenVozDelMes } from "@/server/ia/voz";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -98,7 +98,7 @@ export default async function PaginaIA({ params, searchParams }: { params: Promi
         {activa === "servicios" && <SeccionServicios locale={locale} editable={editable} />}
         {activa === "parametros" && (
           <div className="space-y-8">
-            {editable && <SeccionVoz />}
+            {editable && <ElegirVoz eleccion={await eleccionDeVoz()} lista={proveedoresDeVoz().includes("cloudflare")} />}
             <SeccionParametros idioma={usuario.idioma} locale={locale} t={t} tRoles={tRoles} nombreAgente={nombreAgente} />
           </div>
         )}
@@ -106,12 +106,6 @@ export default async function PaginaIA({ params, searchParams }: { params: Promi
       </NextIntlClientProvider>
     </div>
   );
-}
-
-async function SeccionVoz() {
-  const eleccion = await eleccionDeVoz();
-
-  return <ElegirVoz eleccion={eleccion} suena={await proveedorDeVoz(eleccion)} listos={proveedoresDeVoz()} />;
 }
 
 async function SeccionConsumo({ rango, agrupar, n, unidad }: Filtros) {

@@ -133,9 +133,9 @@ export type VozCloudflare = { id: string; nombre: string; genero: "mujer" | "hom
 /** Voces de Cloudflare (Deepgram Aura 2), una lista por idioma; la primera es la de fábrica. Género y acento, los que publica Deepgram. */
 export const VOCES_CLOUDFLARE: Record<"es" | "en", readonly VozCloudflare[]> = {
   es: [
+    { id: "estrella", nombre: "Estrella", genero: "mujer", acento: "mexicano" },
     { id: "celeste", nombre: "Celeste", genero: "mujer", acento: "colombiano" },
     { id: "selena", nombre: "Selena", genero: "mujer", acento: "latino" },
-    { id: "estrella", nombre: "Estrella", genero: "mujer", acento: "mexicano" },
     { id: "carina", nombre: "Carina", genero: "mujer", acento: "espana" },
     { id: "diana", nombre: "Diana", genero: "mujer", acento: "espana" },
     { id: "aquila", nombre: "Aquila", genero: "hombre", acento: "latino" },
@@ -158,7 +158,7 @@ export const VOCES_CLOUDFLARE: Record<"es" | "en", readonly VozCloudflare[]> = {
 
 export type ProveedorVoz = "elevenlabs" | "cloudflare";
 
-/** Lo guardado en Ajustes de Elly. ElevenLabs es UNA voz para los dos idiomas; Cloudflare, una por idioma. */
+/** Lo guardado en Ajustes de Elly: una voz de Cloudflare por idioma. */
 export type EleccionVoz = { proveedor: ProveedorVoz | null; es: string; en: string };
 
 /** Idioma del reconocimiento de voz. `es-DO` es la variante dominicana. */

@@ -14,7 +14,7 @@ const INICIO_HOY_RD = "(date_trunc('day', now() AT TIME ZONE 'America/Santo_Domi
 export async function montosDeServicios(): Promise<Record<string, MontosServicio>> {
   const filas = await consultar<{ clave: string; valor: string }>(
     `SELECT clave, valor FROM parametro_institucional WHERE clave LIKE 'gasto.%' OR clave = ANY($1)`,
-    [["asistente.presupuesto_mensual_usd", "voz.presupuesto_mensual_usd"]],
+    [["asistente.presupuesto_mensual_usd"]],
   );
   const valores: Record<string, string> = { ...DEFECTOS, ...Object.fromEntries(filas.map((f) => [f.clave, f.valor])) };
   const leer = (clave: string) => (valores[clave] === undefined || !Number.isFinite(Number(valores[clave])) ? null : Number(valores[clave]));
@@ -22,7 +22,7 @@ export async function montosDeServicios(): Promise<Record<string, MontosServicio
   return Object.fromEntries([...SERVICIOS_EXTERNOS.map((s) => s.clave), TOPE_TOTAL].map((s) => [s, { costo: leer(claveCosto(s)), tope: leer(claveTope(s)) }]));
 }
 
-/** Costo y tope del formulario. Vacío quita lo anotado (Claude y la voz vuelven a su tope de fábrica). */
+/** Costo y tope del formulario. Vacío quita lo anotado (Cloudflare vuelve a su tope de fábrica). */
 export function leerMontos(clave: string, datos: FormData): MontosServicio | "monto" {
   const def = definicionDe(claveTope(clave));
   const [minimo, maximo] = def?.tipo === "numero" ? [def.minimo, def.maximo] : [0.01, 10_000];
@@ -84,13 +84,8 @@ export async function panelDeGastos(): Promise<PanelGastos> {
   const n = (k: keyof Uso) => Number(uso?.[k] ?? 0);
   const supabase = LIMITES_PLAN.supabase[esPlanPro(planes.supabase) ? "pro" : "gratis"];
   const resend = LIMITES_PLAN.resend[esPlanPro(planes.resend) ? "pro" : "gratis"];
-  const vozMedida: Medida[] = [
-    { clave: "lecturas", valor: n("lecturas"), limite: null },
-    { clave: "caracteres", valor: n("caracteres"), limite: null },
-  ];
-
   const servicio = (clave: ClaveServicio, medidas: Medida[], medido: number | null = null): GastoServicio => {
-    // Lo anotado manda sobre lo estimado: un plan fijo de voz no cuesta más por leer más.
+    // Lo anotado manda sobre lo estimado: un plan fijo no cuesta más por usarse más.
     const anotado = costoAlMes(montos[clave].costo, planes[clave]?.cada);
 
     return {
@@ -98,7 +93,6 @@ export async function panelDeGastos(): Promise<PanelGastos> {
       gasto: anotado ?? medido,
       origen: anotado !== null ? "anotado" : medido !== null ? "medido" : null,
       tope: montos[clave].tope,
-      corta: clave === "puertaIa" || clave === "elevenlabs",
       medidas,
     };
   };
@@ -109,19 +103,21 @@ export async function panelDeGastos(): Promise<PanelGastos> {
     topeTotal: montos[TOPE_TOTAL].tope,
     servicios: [
       servicio(
-        "claude",
+        "cloudflare",
         [
+          { clave: "gastoClaude", valor: n("ia"), limite: null },
+          { clave: "gastoVoz", valor: n("voz"), limite: null },
           { clave: "llamadas", valor: n("llamadas"), limite: null },
           { clave: "tokens", valor: n("tokens"), limite: null },
           // Sin tarifa cargada, su costo saldría cero sin decirlo.
           ...(n("sin_precio") > 0 ? [{ clave: "sinPrecio" as const, valor: n("sin_precio"), limite: null }] : []),
+          { clave: "lecturas", valor: n("lecturas"), limite: null },
+          // La cuota diaria es de Cloudflare: mientras hable el proveedor anterior no hay con qué compararla.
+          { clave: "caracteresHoy", valor: n("caracteres_hoy"), limite: proveedor === "cloudflare" ? LIMITES_PLAN.vozCloudflareHoy : null },
+          { clave: "minutosVideo", valor: n("minutos"), limite: null },
         ],
-        n("ia"),
+        n("ia") + n("voz"),
       ),
-      // Una sola voz habla a la vez: se muestra la que está en uso, para no contar dos veces lo mismo.
-      proveedor === "elevenlabs"
-        ? servicio("elevenlabs", vozMedida, n("voz"))
-        : servicio("puertaIa", [...vozMedida, { clave: "caracteresHoy", valor: n("caracteres_hoy"), limite: LIMITES_PLAN.vozCloudflareHoy }], n("voz")),
       servicio("supabase", [
         { clave: "base", valor: n("base"), limite: supabase.base },
         { clave: "archivos", valor: n("archivos"), limite: supabase.archivos },
@@ -133,7 +129,6 @@ export async function panelDeGastos(): Promise<PanelGastos> {
         { clave: "correosHoy", valor: n("correos_hoy"), limite: resend.correosHoy },
         { clave: "correosFallidos", valor: n("correos_fallidos"), limite: null },
       ]),
-      servicio("sfu", [{ clave: "minutosVideo", valor: n("minutos"), limite: null }]),
       servicio("ionos", []),
     ],
   };

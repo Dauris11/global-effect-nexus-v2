@@ -86,7 +86,7 @@ export function EditarPlanServicio({ clave, nombre, plan, montos }: { clave: str
           <Label htmlFor={`${id}-tope`}>{t("tope")}</Label>
           <Input {...campo("tope")} inputMode="decimal" maxLength={8} aria-describedby={`${id}-ayuda-tope`} />
           <p id={`${id}-ayuda-tope`} className="text-meta">
-            {t(clave === "claude" ? "topeAyudaClaude" : clave === "puertaIa" || clave === "elevenlabs" ? "topeAyudaVoz" : "topeAyuda")}
+            {t(clave === "cloudflare" ? "topeAyudaCloudflare" : "topeAyuda")}
           </p>
         </div>
         {estado.estado !== "inicial" && estado.estado !== "ok" && (

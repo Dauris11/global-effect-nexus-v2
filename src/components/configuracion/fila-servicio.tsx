@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Bell, ExternalLink, FileSearch } from "@/components/ui/icon";
 import type { MontosServicio } from "@/lib/gastos-servicios";
 import { claveDia, fechaCorta } from "@/lib/fechas";
-import { proximaRenovacion, type EstadoServicio, type PlanServicio, type SERVICIOS_EXTERNOS } from "@/lib/servicios-externos";
+import { PARTES_CLOUDFLARE, proximaRenovacion, type EstadoServicio, type ParteCloudflare, type PlanServicio, type SERVICIOS_EXTERNOS } from "@/lib/servicios-externos";
 
 /** Un servicio externo: logo, qué hace, cuánto cuesta, qué pasa si falta y el plan que se contrató. */
 export async function FilaServicio({
   servicio,
   estado,
+  partes,
   locale,
   plan,
   montos,
@@ -20,6 +21,8 @@ export async function FilaServicio({
 }: {
   servicio: (typeof SERVICIOS_EXTERNOS)[number];
   estado: EstadoServicio;
+  /** Solo Cloudflare: lo que se usa de él, cada cosa con su estado. */
+  partes?: Record<ParteCloudflare, EstadoServicio>;
   locale: string;
   plan: PlanServicio | null;
   montos: MontosServicio;
@@ -69,6 +72,17 @@ export async function FilaServicio({
           </div>
         )}
       </dl>
+
+      {partes && (
+        <ul aria-label={t("partes.titulo")} className="grid gap-x-6 gap-y-2 rounded-control bg-muted px-4 py-3 text-sm sm:grid-cols-2 lg:order-last lg:col-span-full xl:grid-cols-3">
+          {PARTES_CLOUDFLARE.map((p) => (
+            <li key={p} className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-tinta">{t(`partes.${p}`)}</span>
+              <StatusBadge status={partes[p]} />
+            </li>
+          ))}
+        </ul>
+      )}
 
       {servicio.panel && (
         <div className="flex items-center gap-1 lg:justify-end">

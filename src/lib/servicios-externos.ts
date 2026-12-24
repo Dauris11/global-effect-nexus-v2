@@ -22,28 +22,24 @@ type DefServicio = {
   mensualUsd?: number;
 };
 
+/** Un proveedor, una fila: lo que da un mismo proveedor va dentro (`PARTES_CLOUDFLARE`), y no se listan dos para lo mismo. */
 export const SERVICIOS_EXTERNOS = [
   { clave: "supabase", grupo: "pago", logo: "supabase.svg", panel: "https://supabase.com/dashboard", pagos: "https://supabase.com/dashboard/org/_/billing", mensualUsd: 25 },
   { clave: "vercel", grupo: "pago", logo: "vercel.svg", panel: "https://vercel.com/dashboard", pagos: "https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fsettings%2Fbilling", mensualUsd: 20 },
+  { clave: "cloudflare", grupo: "pago", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com", pagos: "https://dash.cloudflare.com/?to=/:account/ai/ai-gateway/credits" },
   { clave: "ionos", grupo: "pago", logo: "ionos.svg", panel: "https://my.ionos.com" },
-  { clave: "claude", grupo: "pago", logo: "claude.svg", panel: "https://dash.cloudflare.com", pagos: "https://dash.cloudflare.com/?to=/:account/ai/ai-gateway/credits" },
   { clave: "resend", grupo: "limite", logo: "resend.svg", panel: "https://resend.com/domains", pagos: "https://resend.com/settings/billing" },
-  { clave: "sfu", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com", pagos: "https://dash.cloudflare.com/?to=/:account/billing" },
-  { clave: "turn", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
-  { clave: "turnstile", grupo: "gratis", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
-  { clave: "puertaIa", grupo: "gratis", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com", pagos: "https://dash.cloudflare.com/?to=/:account/ai/ai-gateway" },
-  { clave: "elevenlabs", grupo: "limite", logo: "elevenlabs.svg", panel: "https://elevenlabs.io/app", pagos: "https://elevenlabs.io/app/subscription" },
   { clave: "tasareal", grupo: "limite", logo: "tasareal.png", panel: "https://tasareal.com" },
   { clave: "google", grupo: "gratis", logo: "google.svg", panel: "https://console.cloud.google.com" },
-  { clave: "push", grupo: "gratis", logo: null, panel: null },
   { clave: "github", grupo: "gratis", logo: "github.svg", panel: "https://github.com" },
   { clave: "esri", grupo: "gratis", logo: "esri.svg", panel: null },
-  { clave: "jitsi", grupo: "gratis", logo: "jitsi.svg", panel: null },
+  { clave: "push", grupo: "gratis", logo: null, panel: null },
   { clave: "rnc", grupo: "gratis", logo: null, panel: null },
 ] as const satisfies readonly DefServicio[];
 
-/** Lo que hay que conectar para salir en vivo, en orden. Lo opcional (TURN, Turnstile) y lo que ya no tiene costo no entra. */
-export const PARA_SALIR_EN_VIVO = ["supabase", "vercel", "claude", "puertaIa", "ionos", "resend", "sfu"] as const;
+/** Lo que el portal usa de Cloudflare. Las dos últimas son opcionales: su falta no deja nada sin funcionar. */
+export const PARTES_CLOUDFLARE = ["claude", "voz", "video", "turn", "turnstile"] as const;
+export type ParteCloudflare = (typeof PARTES_CLOUDFLARE)[number];
 
 export type ClaveServicio = (typeof SERVICIOS_EXTERNOS)[number]["clave"];
 

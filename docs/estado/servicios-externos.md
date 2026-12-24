@@ -17,7 +17,7 @@ El owner y el developer lo ven en el portal, con precios y estado, en **Configur
 |---|---|---|---|
 | Supabase | Pro | US$25 | El gratis se pausa tras 7 días sin uso, sin copias de respaldo y con 1 GB de archivos |
 | Vercel | Pro | US$20 | Los términos limitan Hobby a uso «personal or non-commercial» y no mencionan fundaciones: solo baja a 0 si Vercel lo confirma |
-| Cloudflare, voz y transcripción | Gratis | 0 | Mismo pase de Claude. Unos 3,600 caracteres hablados o 214 minutos transcritos al día. ElevenLabs Starter (US$6) queda como opción |
+| Cloudflare, voz y transcripción | Gratis | 0 | Mismo pase de Claude. Unos 3,600 caracteres hablados o 214 minutos transcritos al día. Voces elegidas: Estrella (es) y Luna (en) |
 | Claude | Por uso | Variable | Haiku 5.5: US$0.10 y US$0.50 por millón de tokens de entrada y salida, más 5 % al recargar en Cloudflare |
 | Dominio | Anual | — | Ya existe |
 | Resend | Gratis | 0 | 3,000 al mes, 100 al día. Pro cuesta US$20, con 50 % para fundaciones registradas que aprueben |
@@ -37,7 +37,7 @@ y 22 usos de IA con un promedio de 2,944 tokens de entrada y 94 de salida.
 | Vercel | Hosting y cron diario de correos | Hobby gratis; Pro de pago (verificar) | Sí | — |
 | Groq, Gemini, OpenAI | Elly **solo en desarrollo** | Gratis con límites (OpenAI, de pago) | No hacen falta en producción | — |
 | **Anthropic (Claude)** | **Único** modelo de Elly en el uso final (`IA_PROVEEDOR=anthropic`, decisión del 22 dic 2026) | **Pago por token** | Falta una clave válida | Elly da respuestas de respaldo y no lee documentos |
-| **ElevenLabs (voz de Elly)** | Leer en voz alta las respuestas de Elly (Multilingual v2) | **Pago por carácter** (plan mensual) | Sí | Voz del navegador |
+| **ElevenLabs (voz de Elly)** | Leer en voz alta las respuestas de Elly (Multilingual v2) | Respaldo hasta que el pase de Cloudflare esté en Vercel; después se quita | Sí | Voz del navegador |
 | Resend | Correos salientes y cartas entrantes | Verificar plan | Sí | Correos en cola, sin error |
 | Web Push (VAPID) | Avisos en el teléfono y el navegador | Gratis | Sí | Sin avisos push |
 | TasaReal | Tasa USD/DOP en Bancos | Verificar | No | Tasa a mano |

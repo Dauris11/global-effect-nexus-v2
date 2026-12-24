@@ -17,8 +17,8 @@ for (const idioma of ["es", "en"] as const) {
   const frase = pronunciarParaVoz(JSON.parse(readFileSync(`messages/${idioma}.json`, "utf8")).servicios.voces.frase, idioma);
 
   await Promise.all(
-    [...VOCES_CLOUDFLARE[idioma].map((v) => v.id), "elevenlabs"].map(async (voz) => {
-      const audio = await audioDeElly(voz === "elevenlabs" ? "elevenlabs" : "cloudflare", frase, idioma, voz);
+    VOCES_CLOUDFLARE[idioma].map(async ({ id: voz }) => {
+      const audio = await audioDeElly("cloudflare", frase, idioma, voz);
 
       if (!audio) return void (fallos++, console.log(`✗ ${idioma} ${voz}`));
       const datos = Buffer.from(await audio.arrayBuffer());

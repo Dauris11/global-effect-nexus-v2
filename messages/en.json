@@ -13841,24 +13841,7 @@
     "minimo": {
       "titulo": "The minimum to go live",
       "total": "US${total} fixed per month",
-      "fuera": "Claude usage and the yearly domain renewal are separate.",
-      "alMes": "US${usd} per month",
-      "costo": {
-        "claude": "Pay as you go",
-        "ionos": "Paid yearly",
-        "resend": "Free",
-        "sfu": "Free",
-        "puertaIa": "Free"
-      },
-      "nota": {
-        "supabase": "Pro plan. The free one pauses after a week without use, keeps no backups and only allows 1 GB of files.",
-        "vercel": "Pro plan. The free one is only for personal or non-commercial use: if Vercel confirms in writing that the Foundation qualifies, this cost drops to zero.",
-        "claude": "Paid with Cloudflare credit, which adds 5% on each top-up. With short answers, less than US$1 per 1,000.",
-        "ionos": "The domain already exists. The portal’s subdomain has no extra cost.",
-        "resend": "Free plan: 3,000 emails per month and 100 per day.",
-        "sfu": "Free up to 1,000 GB per month.",
-        "puertaIa": "Elly’s voice is free up to about 3,600 characters a day. It uses the same pass as Claude."
-      }
+      "fuera": "Claude usage and the yearly domain renewal are separate."
     },
     "plan": {
       "contratado": "Current plan",
@@ -13894,8 +13877,7 @@
       },
       "tope": "Monthly cap (US$)",
       "topeAyuda": "Alerts on Home at 80% and 100%. It does not stop the service. Leave it empty for no cap.",
-      "topeAyudaClaude": "Alerts on Home at 80% and 100%. The cutoff is set separately, in the Cloudflare gateway settings.",
-      "topeAyudaVoz": "Once reached, Elly uses the browser’s voice until next month."
+      "topeAyudaCloudflare": "Alerts on Home at 80% and 100%. The cutoff is set separately, in the Cloudflare gateway settings."
     },
     "reviewed": "Prices checked on {fecha}, in US dollars",
     "note": "These are the prices each provider publishes. Invoices are in each service’s dashboard.",
@@ -13912,13 +13894,13 @@
       "supabase": {
         "name": "Supabase",
         "purpose": "Database, sign-in and files",
-        "cost": "From US$25 a month. The free plan pauses after a week without use",
+        "cost": "US$25 a month, Pro plan. The free one pauses after a week without use and keeps no backups",
         "missing": "The portal does not open"
       },
       "vercel": {
         "name": "Vercel",
         "purpose": "Keeps the portal published online",
-        "cost": "US$20 a month per developer. The free plan does not allow commercial use",
+        "cost": "US$20 a month, Pro plan. It drops to zero if Vercel confirms the Foundation qualifies for the free one",
         "missing": "The portal does not open"
       },
       "ionos": {
@@ -13927,35 +13909,11 @@
         "cost": "Yearly domain renewal. A subdomain has no extra cost",
         "missing": "The address does not open and emails are not sent"
       },
-      "elevenlabs": {
-        "name": "ElevenLabs",
-        "purpose": "The other option for Elly’s voice",
-        "cost": "Optional: US$6 per month (Starter plan)",
-        "missing": "Elly uses the Cloudflare voice or the browser’s"
-      },
-      "claude": {
-        "name": "Claude (Anthropic)",
-        "purpose": "Elly’s intelligence: chatting, reading documents and reviewing letters",
-        "cost": "Pay as you go, with Cloudflare credit. The minimum top-up is US$10 plus a 5% fee",
-        "missing": "Elly only gives basic answers and cannot read documents"
-      },
       "resend": {
         "name": "Resend",
         "purpose": "Email: notices, invitations and letters",
         "cost": "Free up to 3,000 a month and 100 a day. Then US$20 a month",
         "missing": "Emails wait in the queue"
-      },
-      "sfu": {
-        "name": "Video server (Cloudflare)",
-        "purpose": "Online classes and meetings with many people",
-        "cost": "Free up to 1,000 GB a month. Then US$0.05 per GB",
-        "missing": "The room only fits 6 people"
-      },
-      "turn": {
-        "name": "TURN server (Cloudflare)",
-        "purpose": "Video calls over mobile data",
-        "cost": "Free: it shares the video server’s 1,000 GB",
-        "missing": "Some video calls do not connect"
       },
       "tasareal": {
         "name": "TasaReal",
@@ -13987,29 +13945,17 @@
         "cost": "Free with current use",
         "missing": "Routes appear without a map"
       },
-      "jitsi": {
-        "name": "Jitsi Meet",
-        "purpose": "External meeting rooms",
-        "cost": "Free",
-        "missing": "Use the portal room or another platform"
-      },
       "rnc": {
         "name": "RNC lookup",
         "purpose": "Fills in a supplier’s details",
         "cost": "Free. Not an official service",
         "missing": "The supplier is filled in by hand"
       },
-      "turnstile": {
-        "name": "Robot control (Cloudflare Turnstile)",
-        "purpose": "Stops automated programs on meals, transport and password recovery",
-        "cost": "Free",
-        "missing": "Optional. Only the attempt limit remains"
-      },
-      "puertaIa": {
-        "name": "Voice and spending control (Cloudflare)",
-        "purpose": "Elly’s voice, transcription and a spending cap for Claude, without storing content",
-        "cost": "Free with current usage",
-        "missing": "Elly uses the browser’s voice and Claude needs another key"
+      "cloudflare": {
+        "name": "Cloudflare",
+        "purpose": "The portal’s intelligence, voice and video",
+        "cost": "Claude, pay as you go: less than US$1 per 1,000 short answers, with a minimum top-up of US$10 plus 5%. Everything else is free with current usage",
+        "missing": "Elly gives basic answers and rooms only fit 6 people"
       }
     },
     "voces": {
@@ -14031,14 +13977,13 @@
         "espana": "Spain",
         "americano": "United States"
       },
-      "actual": "Paid. It is the same in both languages",
       "oir": "Hear {voz}",
       "parar": "Stop {voz}",
       "usar": "Use {voz}",
       "usarCorto": "Use",
       "elegida": "Chosen",
       "guardada": "Elly will speak with {voz}.",
-      "espera": "Choice saved. This site does not have the key for that voice yet, so Elly keeps using the available one.",
+      "espera": "This site does not have the Cloudflare pass yet. Elly will use the chosen voices once it does.",
       "error": "That voice could not be played. Try again.",
       "errorGuardar": "The voice could not be saved. Try again.",
       "no_permitido": "Only Owner and Developer can change it."
@@ -14071,7 +14016,6 @@
         "ninguno": "Not entered"
       },
       "topeDe": "{nombre} cap",
-      "topeCorta": "{tope} cap. Stops when reached",
       "topeAvisa": "{tope} cap. Alerts when reached",
       "sinMedidas": "Its usage is only shown in its own dashboard.",
       "abrirPagos": "Open billing",
@@ -14090,7 +14034,9 @@
         "correosMes": "Emails this month",
         "correosHoy": "Emails today",
         "correosFallidos": "Failed emails this month",
-        "minutosVideo": "Minutes in rooms this month"
+        "minutosVideo": "Minutes in rooms this month",
+        "gastoClaude": "Claude spending",
+        "gastoVoz": "Voice spending"
       },
       "reporte": {
         "titulo": "Service spending and usage",
@@ -14107,8 +14053,16 @@
         "correos": "Emails sent",
         "grafico": "Claude and voice, last six months",
         "graficoVacio": "No measured spending yet.",
-        "nota": "Claude and voice are estimated from their rates and do not subtract the free allowance. The exact figure is on each service’s invoice."
+        "nota": "Cloudflare’s figures are estimated from its rates and do not subtract the free allowance. The exact figure is on each service’s invoice."
       }
+    },
+    "partes": {
+      "titulo": "What the portal uses",
+      "claude": "Claude Haiku, for Elly",
+      "voz": "Voice and transcription",
+      "video": "Online classes and meetings",
+      "turn": "Calls over mobile data (optional)",
+      "turnstile": "Robot control (optional)"
     }
   },
   "actaReunion": {

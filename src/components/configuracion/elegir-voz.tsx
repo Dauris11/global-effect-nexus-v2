@@ -6,21 +6,19 @@ import { useTranslations } from "next-intl";
 import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
 import { Check, Pause, Volume2 } from "@/components/ui/icon";
-import { VOCES_CLOUDFLARE, type EleccionVoz, type ProveedorVoz } from "@/lib/voz";
+import { VOCES_CLOUDFLARE, type EleccionVoz } from "@/lib/voz";
 import { elegirVozDeElly } from "@/server/ia/acciones-voz";
 
 /**
  * Oír y elegir la voz de Elly en los dos idiomas, sea cual sea el del portal: quien elige decide también por quien lo usa en el otro.
  * Se oyen muestras guardadas (`scripts/generar-muestras-voz.ts`), que no gastan y suenan aunque este servidor no tenga las claves.
  */
-export function ElegirVoz({ eleccion, suena, listos }: { eleccion: EleccionVoz; suena: ProveedorVoz | null; listos: ProveedorVoz[] }) {
+export function ElegirVoz({ eleccion, lista }: { eleccion: EleccionVoz; lista: boolean }) {
   const t = useTranslations("servicios.voces");
   const avisar = useToast();
   const [sonando, setSonando] = useState<string | null>(null);
   const [guardando, guardar] = useTransition();
   const audio = useRef<HTMLAudioElement | null>(null);
-  // Sin nada elegido se marca la que suena hoy.
-  const proveedor = eleccion.proveedor ?? suena;
 
   useEffect(() => () => audio.current?.pause(), []);
 
@@ -62,12 +60,9 @@ export function ElegirVoz({ eleccion, suena, listos }: { eleccion: EleccionVoz; 
           <div key={idioma}>
             <h3 className="text-label font-semibold">{t(`idioma.${idioma}`)}</h3>
             <ul className="divide-y divide-linea">
-              {[
-                ...VOCES_CLOUDFLARE[idioma].map((v) => ({ id: v.id, nombre: v.nombre, detalle: `${t(`genero.${v.genero}`)} · ${t(`acento.${v.acento}`)}` })),
-                { id: "elevenlabs", nombre: "ElevenLabs", detalle: t("actual") },
-              ].map((v) => {
+              {VOCES_CLOUDFLARE[idioma].map((v) => {
                 const muestra = `${idioma}-${v.id}`;
-                const elegida = v.id === "elevenlabs" ? proveedor === "elevenlabs" : proveedor === "cloudflare" && eleccion[idioma] === v.id;
+                const elegida = eleccion[idioma] === v.id;
 
                 return (
                   <li key={v.id} className="flex items-center gap-3 py-2">
@@ -82,7 +77,7 @@ export function ElegirVoz({ eleccion, suena, listos }: { eleccion: EleccionVoz; 
                     </Button>
                     <div className="min-w-0 flex-1">
                       <p className="text-body font-medium">{v.nombre}</p>
-                      <p className="text-meta text-tinta-2">{v.detalle}</p>
+                      <p className="text-meta text-tinta-2">{t(`genero.${v.genero}`)} · {t(`acento.${v.acento}`)}</p>
                     </div>
                     {elegida ? (
                       <span className="inline-flex items-center gap-1.5 px-3 text-label font-semibold text-marca-700">
@@ -101,7 +96,7 @@ export function ElegirVoz({ eleccion, suena, listos }: { eleccion: EleccionVoz; 
           </div>
         ))}
       </div>
-      {eleccion.proveedor && !listos.includes(eleccion.proveedor) && <p className="text-sm text-tinta-2">{t("espera")}</p>}
+      {!lista && <p className="text-sm text-tinta-2">{t("espera")}</p>}
     </section>
   );
 }

@@ -22,7 +22,7 @@ await enPrueba(async (una) => {
   const planes = {
     vercel: { clave: "vercel", plan: "Pro", pagador: "Ana", cada: "mensual", renueva_en: "2026-01-15" },
     ionos: { clave: "ionos", plan: "Dominio", pagador: null, cada: "anual", renueva_en: "2026-03-10" },
-    claude: { clave: "claude", plan: "Por uso", pagador: null, cada: "ninguna", renueva_en: null },
+    cloudflare: { clave: "cloudflare", plan: "Por uso", pagador: null, cada: "ninguna", renueva_en: null },
   } as const;
   const ids = (hoy: string) => renovacionesPorAvisar(planes, hoy).map((i) => i.id);
 
@@ -52,7 +52,7 @@ await enPrueba(async (una) => {
   };
 
   assert.deepEqual(leer({ clave: "inventado" }), { error: "invalido" });
-  assert.deepEqual(leer({ clave: "jitsi" }), { error: "invalido" }, "sin panel no hay plan");
+  assert.deepEqual(leer({ clave: "esri" }), { error: "invalido" }, "sin panel no hay plan");
   assert.deepEqual(leer({ plan: "", pagador: "Ana" }), { error: "falta_plan" });
   assert.deepEqual(leer({ cada: "mensual" }), { error: "falta_fecha" });
   assert.deepEqual(leer({ cada: "anual", renueva_en: "2027-02-31" }), { error: "falta_fecha" });

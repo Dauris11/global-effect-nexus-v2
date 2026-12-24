@@ -32,21 +32,21 @@ export async function eleccionDeVoz(): Promise<EleccionVoz> {
   return { proveedor: proveedor ?? null, es: voz("es", process.env.CLOUDFLARE_VOZ_ES), en: voz("en", process.env.CLOUDFLARE_VOZ_EN) };
 }
 
-/** Guarda la voz de un idioma y devuelve su proveedor, o `null` si esa voz no existe en ese idioma. */
-export async function guardarVozEn(cliente: Pick<PoolClient, "query">, idioma: "es" | "en", voz: string, por: string): Promise<ProveedorVoz | null> {
-  const deCloudflare = VOCES_CLOUDFLARE[idioma]?.some((v) => v.id === voz);
+/** Guarda la voz de un idioma; `false` si no existe en ese idioma. Solo se eligen las de Cloudflare (24 dic 2026): ElevenLabs queda de respaldo hasta que el pase esté en Vercel. */
+export async function guardarVozEn(cliente: Pick<PoolClient, "query">, idioma: "es" | "en", voz: string, por: string): Promise<boolean> {
+  if (!VOCES_CLOUDFLARE[idioma]?.some((v) => v.id === voz)) return false;
 
-  if (!deCloudflare && voz !== "elevenlabs") return null;
-  const proveedor: ProveedorVoz = deCloudflare ? "cloudflare" : "elevenlabs";
-
-  for (const [clave, valor] of [[CLAVES_VOZ.proveedor, proveedor], ...(deCloudflare ? [[CLAVES_VOZ[idioma], voz]] : [])])
+  for (const [clave, valor] of [
+    [CLAVES_VOZ.proveedor, "cloudflare"],
+    [CLAVES_VOZ[idioma], voz],
+  ])
     await cliente.query(
       `INSERT INTO public.parametro_institucional (clave, valor, actualizado_por, actualizado_en) VALUES ($1, $2, $3, now())
        ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, actualizado_por = EXCLUDED.actualizado_por, actualizado_en = now()`,
       [clave, valor, por],
     );
 
-  return proveedor;
+  return true;
 }
 
 /** El elegido si está listo aquí; si no, el que haya, ElevenLabs primero para no cambiar la voz sin que nadie lo decida. */

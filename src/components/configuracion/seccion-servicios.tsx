@@ -9,7 +9,7 @@ import { planesDeServicios } from "@/server/servicios/planes";
 
 /** De qué servicios externos depende el portal, qué pasa si falta cada uno y qué plan se contrató. */
 export async function SeccionServicios({ locale, editable }: { locale: string; editable: boolean }) {
-  const [t, estados, planes, montos] = await Promise.all([
+  const [t, { servicios, partes }, planes, montos] = await Promise.all([
     getTranslations({ locale, namespace: "servicios" }),
     estadosDeServicios(),
     planesDeServicios(),
@@ -28,7 +28,7 @@ export async function SeccionServicios({ locale, editable }: { locale: string; e
           </h2>
           <ul className="divide-y divide-linea rounded-card border border-linea bg-card shadow-card">
             {SERVICIOS_EXTERNOS.filter((s) => s.grupo === grupo).map((s) => (
-              <FilaServicio key={s.clave} servicio={s} estado={estados[s.clave]} locale={locale} plan={planes[s.clave] ?? null} montos={montos[s.clave]} editable={editable} />
+              <FilaServicio key={s.clave} servicio={s} estado={servicios[s.clave]} partes={s.clave === "cloudflare" ? partes : undefined} locale={locale} plan={planes[s.clave] ?? null} montos={montos[s.clave]} editable={editable} />
             ))}
           </ul>
         </section>

@@ -17,13 +17,13 @@ export async function elegirVozDeElly(idioma: "es" | "en", voz: string): Promise
   if (!esRolTotal(usuario.rol)) return "no_permitido";
 
   try {
-    const proveedor = await enTransaccion((c) => guardarVozEn(c, idioma, voz, usuario.realId));
+    const guardada = await enTransaccion((c) => guardarVozEn(c, idioma, voz, usuario.realId));
 
-    if (!proveedor) return "errorGuardar";
+    if (!guardada) return "errorGuardar";
     await registrar({ usuarioId: usuario.realId, accion: "voz_elly.elegida", entidad: "parametro_institucional", datos: { idioma, voz } });
     revalidatePath("/[locale]/configuracion/ia", "page");
 
-    return proveedoresDeVoz().includes(proveedor) ? "ok" : "espera";
+    return proveedoresDeVoz().includes("cloudflare") ? "ok" : "espera";
   } catch (error) {
     console.error("[voz-elly] no se pudo guardar la voz", error);
 

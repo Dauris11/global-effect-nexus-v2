@@ -13841,24 +13841,7 @@
     "minimo": {
       "titulo": "Lo mínimo para salir en vivo",
       "total": "US${total} fijos al mes",
-      "fuera": "Aparte van el uso de Claude y la renovación anual del dominio.",
-      "alMes": "US${usd} al mes",
-      "costo": {
-        "claude": "Por uso",
-        "ionos": "Pago anual",
-        "resend": "Gratis",
-        "sfu": "Gratis",
-        "puertaIa": "Gratis"
-      },
-      "nota": {
-        "supabase": "Plan Pro. El gratis se pausa tras una semana sin uso, no guarda copias y solo admite 1 GB de archivos.",
-        "vercel": "Plan Pro. El gratis es solo para uso personal o no comercial: si Vercel confirma por escrito que admite a la Fundación, este costo baja a cero.",
-        "claude": "Se paga con saldo de Cloudflare, que cobra un 5 % al recargar. Con respuestas cortas, menos de US$1 por cada 1,000.",
-        "ionos": "El dominio ya existe. El subdominio del portal no se paga aparte.",
-        "resend": "Plan gratis: 3,000 correos al mes y 100 al día.",
-        "sfu": "Gratis hasta 1,000 GB al mes.",
-        "puertaIa": "La voz de Elly es gratis hasta unos 3,600 caracteres al día. Usa el mismo pase de Claude."
-      }
+      "fuera": "Aparte van el uso de Claude y la renovación anual del dominio."
     },
     "plan": {
       "contratado": "Plan contratado",
@@ -13894,8 +13877,7 @@
       },
       "tope": "Tope mensual (US$)",
       "topeAyuda": "Avisa en Inicio al llegar al 80 % y al 100 %. No corta el servicio. Déjalo vacío si no quieres tope.",
-      "topeAyudaClaude": "Avisa en Inicio al llegar al 80 % y al 100 %. El corte se pone aparte, en los ajustes de la puerta de Cloudflare.",
-      "topeAyudaVoz": "Al llegar, Elly sigue con la voz del navegador hasta el mes siguiente."
+      "topeAyudaCloudflare": "Avisa en Inicio al llegar al 80 % y al 100 %. El corte se pone aparte, en los ajustes de la puerta de Cloudflare."
     },
     "reviewed": "Precios revisados el {fecha}, en dólares",
     "note": "Son los precios que publica cada proveedor. La factura se ve en el panel de cada servicio.",
@@ -13912,13 +13894,13 @@
       "supabase": {
         "name": "Supabase",
         "purpose": "Base de datos, inicio de sesión y archivos",
-        "cost": "Desde US$25 al mes. El plan gratis se pausa tras una semana sin uso",
+        "cost": "US$25 al mes, plan Pro. El gratis se pausa tras una semana sin uso y no guarda copias",
         "missing": "El portal no abre"
       },
       "vercel": {
         "name": "Vercel",
         "purpose": "Mantiene el portal publicado en internet",
-        "cost": "US$20 al mes por desarrollador. El plan gratis no admite uso comercial",
+        "cost": "US$20 al mes, plan Pro. Baja a cero si Vercel confirma que admite a la Fundación en el gratis",
         "missing": "El portal no abre"
       },
       "ionos": {
@@ -13927,35 +13909,11 @@
         "cost": "Renovación anual del dominio. Un subdominio no se paga aparte",
         "missing": "No abre la dirección ni salen los correos"
       },
-      "elevenlabs": {
-        "name": "ElevenLabs",
-        "purpose": "La otra opción para la voz de Elly",
-        "cost": "Opcional: US$6 al mes (plan Starter)",
-        "missing": "Elly habla con la voz de Cloudflare o la del navegador"
-      },
-      "claude": {
-        "name": "Claude (Anthropic)",
-        "purpose": "La inteligencia de Elly: conversar, leer documentos y revisar cartas",
-        "cost": "Por uso, con saldo de Cloudflare. La recarga mínima es de US$10 más un 5 %",
-        "missing": "Elly solo da respuestas básicas y no lee documentos"
-      },
       "resend": {
         "name": "Resend",
         "purpose": "Correos: avisos, invitaciones y cartas",
         "cost": "Gratis hasta 3,000 al mes y 100 al día. Después, US$20 al mes",
         "missing": "Los correos esperan en cola"
-      },
-      "sfu": {
-        "name": "Servidor de video (Cloudflare)",
-        "purpose": "Clases y reuniones en línea con muchas personas",
-        "cost": "Gratis hasta 1,000 GB al mes. Después, US$0.05 por GB",
-        "missing": "La sala admite solo 6 personas"
-      },
-      "turn": {
-        "name": "Servidor TURN (Cloudflare)",
-        "purpose": "Videollamadas con datos móviles",
-        "cost": "Gratis: comparte los 1,000 GB del servidor de video",
-        "missing": "Algunas videollamadas no conectan"
       },
       "tasareal": {
         "name": "TasaReal",
@@ -13987,29 +13945,17 @@
         "cost": "Gratis con el uso actual",
         "missing": "Las rutas se ven sin mapa"
       },
-      "jitsi": {
-        "name": "Jitsi Meet",
-        "purpose": "Salas de reunión externas",
-        "cost": "Gratis",
-        "missing": "Se usa la sala del portal u otra plataforma"
-      },
       "rnc": {
         "name": "Consulta de RNC",
         "purpose": "Completa los datos de un proveedor",
         "cost": "Gratis. No es un servicio oficial",
         "missing": "El proveedor se llena a mano"
       },
-      "turnstile": {
-        "name": "Control de robots (Cloudflare Turnstile)",
-        "purpose": "Frena programas automáticos en comida, transporte y recuperar contraseña",
-        "cost": "Gratis",
-        "missing": "Opcional. Queda solo el límite de intentos"
-      },
-      "puertaIa": {
-        "name": "Voz y control de gasto (Cloudflare)",
-        "purpose": "Voz de Elly, transcripción y tope de gasto de Claude, sin guardar el contenido",
-        "cost": "Gratis con el uso actual",
-        "missing": "Elly habla con la voz del navegador y Claude necesita otra clave"
+      "cloudflare": {
+        "name": "Cloudflare",
+        "purpose": "Inteligencia, voz y video del portal",
+        "cost": "Claude, por uso: menos de US$1 por cada 1,000 respuestas cortas, con recarga mínima de US$10 más 5 %. Lo demás, gratis con el uso actual",
+        "missing": "Elly da respuestas básicas y las salas admiten 6 personas"
       }
     },
     "voces": {
@@ -14031,14 +13977,13 @@
         "espana": "España",
         "americano": "Estados Unidos"
       },
-      "actual": "De pago. Es la misma en los dos idiomas",
       "oir": "Oír {voz}",
       "parar": "Detener {voz}",
       "usar": "Usar {voz}",
       "usarCorto": "Usar",
       "elegida": "Elegida",
       "guardada": "Elly hablará con {voz}.",
-      "espera": "Elección guardada. Este sitio todavía no tiene la clave de esa voz, así que Elly sigue con la que hay.",
+      "espera": "Este sitio todavía no tiene el pase de Cloudflare. Elly hablará con las voces elegidas cuando lo tenga.",
       "error": "No se pudo oír esa voz. Intenta de nuevo.",
       "errorGuardar": "No se pudo guardar la voz. Intenta de nuevo.",
       "no_permitido": "Solo Propietario y Desarrollador pueden cambiarla."
@@ -14071,7 +14016,6 @@
         "ninguno": "Sin anotar"
       },
       "topeDe": "Tope de {nombre}",
-      "topeCorta": "Tope de {tope}. Al llegar, se detiene",
       "topeAvisa": "Tope de {tope}. Al llegar, avisa",
       "sinMedidas": "Su consumo solo se ve en su propio panel.",
       "abrirPagos": "Abrir pagos",
@@ -14090,7 +14034,9 @@
         "correosMes": "Correos del mes",
         "correosHoy": "Correos de hoy",
         "correosFallidos": "Correos fallidos del mes",
-        "minutosVideo": "Minutos en salas este mes"
+        "minutosVideo": "Minutos en salas este mes",
+        "gastoClaude": "Gasto de Claude",
+        "gastoVoz": "Gasto de la voz"
       },
       "reporte": {
         "titulo": "Gastos y uso de los servicios",
@@ -14107,8 +14053,16 @@
         "correos": "Correos enviados",
         "grafico": "Claude y voz, últimos seis meses",
         "graficoVacio": "Todavía no hay gasto medido.",
-        "nota": "Claude y la voz son estimados con sus tarifas y no descuentan la cuota gratis. La cifra exacta es la de la factura de cada servicio."
+        "nota": "Lo de Cloudflare es estimado con sus tarifas y no descuenta la cuota gratis. La cifra exacta es la de la factura de cada servicio."
       }
+    },
+    "partes": {
+      "titulo": "Qué usa el portal",
+      "claude": "Claude Haiku, para Elly",
+      "voz": "Voz y transcripción",
+      "video": "Clases y reuniones en línea",
+      "turn": "Llamadas con datos móviles (opcional)",
+      "turnstile": "Freno de robots (opcional)"
     }
   },
   "actaReunion": {

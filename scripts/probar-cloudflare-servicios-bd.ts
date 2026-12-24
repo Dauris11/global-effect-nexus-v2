@@ -40,18 +40,17 @@ await enPrueba(async (una) => {
   // Lo elegido en Ajustes de Elly manda sobre las variables, y cada idioma tiene su voz.
   delete process.env.CLOUDFLARE_VOZ_ES;
   delete process.env.CLOUDFLARE_VOZ_EN;
-  assert.deepEqual(await eleccionDeVoz(), { proveedor: "cloudflare", es: "celeste", en: "luna" });
-  assert.equal(await elegir("es", "elevenlabs"), "elevenlabs");
-  assert.equal(await proveedorDeVoz(), "elevenlabs");
-  assert.equal(await elegir("es", "selena"), "cloudflare");
-  assert.equal(await elegir("en", "cora"), "cloudflare");
+  assert.deepEqual(await eleccionDeVoz(), { proveedor: "cloudflare", es: "estrella", en: "luna" });
+  assert.equal(await elegir("es", "elevenlabs"), false, "solo se eligen las de Cloudflare");
+  assert.equal(await elegir("es", "selena"), true);
+  assert.equal(await elegir("en", "cora"), true);
   assert.deepEqual(await eleccionDeVoz(), { proveedor: "cloudflare", es: "selena", en: "cora" });
-  assert.equal(await elegir("en", "selena"), null, "una voz española no vale para inglés");
+  assert.equal(await elegir("en", "selena"), false, "una voz española no vale para inglés");
   process.env.CLOUDFLARE_AI_GATEWAY_TOKEN = "";
   assert.equal(await proveedorDeVoz(), "elevenlabs", "elegida pero sin clave aquí: sigue la que hay");
   process.env.CLOUDFLARE_AI_GATEWAY_TOKEN = "pase";
   for (const i of ["es", "en"] as const)
-    for (const v of [...VOCES_CLOUDFLARE[i].map((x) => x.id), "elevenlabs"]) assert.ok(existsSync(`public/voces/${i}-${v}.mp3`), `falta la muestra ${i}-${v}`);
+    for (const v of VOCES_CLOUDFLARE[i].map((x) => x.id)) assert.ok(existsSync(`public/voces/${i}-${v}.mp3`), `falta la muestra ${i}-${v}`);
 
   assert.ok(await audioDeElly("cloudflare", "Hola", "es", "celeste"));
   const { url, init } = pedidos.at(-1)!;

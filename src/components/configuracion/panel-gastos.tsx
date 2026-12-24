@@ -22,7 +22,7 @@ export async function PanelGastos({ locale, editable }: { locale: string; editab
   const nombre = (clave: AvisoGasto["servicio"]) => (clave === TOPE_TOTAL ? t("gastos.total") : t(`items.${clave}.name`));
   const usd = (n: number) => cifraDeMedida("gasto", n, locale);
   const total = totalDelMes(servicios);
-  const sinAnotar = servicios.filter((s) => s.gasto === null && s.clave !== "sfu" && !(s.clave in planes));
+  const sinAnotar = servicios.filter((s) => s.gasto === null && !(s.clave in planes));
   const avisos = avisosDeGasto(servicios, topeTotal);
   const renovaciones = SERVICIOS_EXTERNOS.flatMap(({ clave }) => {
     const plan = planes[clave];
@@ -113,7 +113,7 @@ export async function PanelGastos({ locale, editable }: { locale: string; editab
                 </div>
 
                 {s.tope !== null && s.gasto !== null && (
-                  <Barra valor={s.gasto} limite={s.tope} etiqueta={t("gastos.topeDe", { nombre: nombre(s.clave) })} texto={t(s.corta ? "gastos.topeCorta" : "gastos.topeAvisa", { tope: usd(s.tope) })} />
+                  <Barra valor={s.gasto} limite={s.tope} etiqueta={t("gastos.topeDe", { nombre: nombre(s.clave) })} texto={t("gastos.topeAvisa", { tope: usd(s.tope) })} />
                 )}
 
                 <Medidas servicio={s} locale={locale} />
