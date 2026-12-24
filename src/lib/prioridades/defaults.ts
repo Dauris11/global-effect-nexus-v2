@@ -23,8 +23,8 @@ const delModulo = (m: string) => (Object.keys(MODULO_DE_TIPO) as TipoPrioridad[]
 
 export const DEFAULTS_POR_ROL: Record<Rol, readonly TipoPrioridad[]> = {
   // developer NO recibe prioridades de negocio (eso es de dirección): solo las técnicas. Para ver lo de dirección
-  // usa «Ver como Propietario».
-  developer: delModulo("tecnico"),
+  // usa «Ver como Propietario». La renovación de un servicio sí: si vence, el portal se cae.
+  developer: [...delModulo("tecnico"), "renovacion_servicio"],
   owner: [
     "solicitud_pendiente_direccion",
     "renovacion_beca",
@@ -34,6 +34,7 @@ export const DEFAULTS_POR_ROL: Record<Rol, readonly TipoPrioridad[]> = {
     "liquidez_negativa",
     // Decisión del usuario (20 dic 2026): el owner también ve las universidades con reglas del índice sin confirmar.
     "reglas_indice_sin_confirmar",
+    "renovacion_servicio",
   ],
   admin: [
     "solicitud_por_decidir",

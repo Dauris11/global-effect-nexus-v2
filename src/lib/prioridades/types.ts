@@ -68,6 +68,8 @@ export const TIPOS_PRIORIDAD = [
   "viaje_del_turno",
   // seguridad de la propia cuenta
   "activar_dos_pasos",
+  // servicios externos del portal: owner, que los paga, y developer, que los configura
+  "renovacion_servicio",
   // técnicas: SOLO las recibe el developer (módulo «tecnico»)
   "error_produccion",
   "job_fallido",

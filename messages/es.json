@@ -12431,6 +12431,7 @@
       "error": "Algo salió mal. Intenta de nuevo."
     },
     "modules": {
+      "cuentas": "Servicios externos",
       "solicitudes": "Solicitudes",
       "tareas": "Tareas",
       "proyectos": "Proyectos",
@@ -12448,6 +12449,7 @@
       "seguridad": "Seguridad"
     },
     "types": {
+      "renovacion_servicio": "Confirmar la renovación de los servicios del portal",
       "solicitud_por_decidir": "Aprobar solicitudes de cartas, constancias y permisos",
       "solicitud_pendiente_direccion": "Dar el visto bueno de dirección a solicitudes",
       "mi_solicitud_respondida": "Ver la respuesta a mis solicitudes",

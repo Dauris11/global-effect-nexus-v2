@@ -54,6 +54,9 @@ export type EstadoServicio =
 export const RENOVACIONES = ["mensual", "anual", "ninguna"] as const;
 export type Renovacion = (typeof RENOVACIONES)[number];
 
+/** Con cuántos días se avisa en Inicio: lo anual (el dominio) se olvida más y cuesta más recuperarlo. */
+export const DIAS_AVISO_RENOVACION = { mensual: 7, anual: 30 } as const;
+
 /** Lo que se anotó del plan contratado. `renueva_en` (`YYYY-MM-DD`) es una renovación conocida, no la próxima. */
 export type PlanServicio = { clave: string; plan: string; pagador: string | null; cada: Renovacion; renueva_en: string | null };
 

@@ -14,6 +14,29 @@ assert.equal(proximaRenovacion("2027-05-01", "anual", "2026-12-24"), "2027-05-01
 assert.equal(proximaRenovacion(null, "ninguna", "2026-12-24"), null);
 
 await enPrueba(async (una) => {
+  const { renovacionesPorAvisar } = await import("../src/server/prioridades/providers/servicios-externos");
+  const { filtrarVisibles } = await import("../src/lib/prioridades/visibilidad");
+  const { responsabilidadesPorDefecto } = await import("../src/lib/prioridades/defaults");
+  const { calcular } = await import("../src/lib/prioridades/score");
+  const { diaEnRD } = await import("../src/lib/fechas");
+  const planes = {
+    vercel: { clave: "vercel", plan: "Pro", pagador: "Ana", cada: "mensual", renueva_en: "2026-01-15" },
+    ionos: { clave: "ionos", plan: "Dominio", pagador: null, cada: "anual", renueva_en: "2026-03-10" },
+    claude: { clave: "claude", plan: "Por uso", pagador: null, cada: "ninguna", renueva_en: null },
+  } as const;
+  const ids = (hoy: string) => renovacionesPorAvisar(planes, hoy).map((i) => i.id);
+
+  assert.deepEqual(ids("2027-01-07"), [], "a 8 días lo mensual aún no avisa");
+  assert.deepEqual(ids("2027-01-08"), ["renovacion_servicio:2027-01-15:vercel"], "a 7 días sí");
+  assert.deepEqual(ids("2027-01-15"), ["renovacion_servicio:2027-01-15:vercel"], "y el mismo día");
+  assert.deepEqual(ids("2027-01-16"), [], "al día siguiente se va solo");
+  assert.deepEqual(ids("2027-02-07"), [], "a 31 días lo anual no avisa");
+  assert.deepEqual(ids("2027-02-08"), ["renovacion_servicio:2027-02-15:vercel", "renovacion_servicio:2027-03-10:ionos"], "a 30 días sí");
+  const [aviso] = renovacionesPorAvisar(planes, "2027-01-08").map((i) => calcular(i, "2027-01-08", diaEnRD));
+  assert.equal(aviso.contexto, "Plan Pro · Lo paga Ana");
+  for (const rol of ["owner", "developer", "admin", "contabilidad", "docente"] as const)
+    assert.equal(filtrarVisibles([aviso], { userId: "x", rol, responsabilidades: responsabilidadesPorDefecto(rol), hoy: "2027-01-08" }, diaEnRD).length, rol === "owner" || rol === "developer" ? 1 : 0, rol);
+
   const { guardarPlanEn, leerPlan, planesDeServicios } = await import("../src/server/servicios/planes");
   const { enTransaccion } = await import("../src/lib/db");
   const por = (await una("SELECT id FROM usuario LIMIT 1")).id as string;

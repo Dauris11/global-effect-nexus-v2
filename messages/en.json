@@ -12431,6 +12431,7 @@
       "error": "Something went wrong. Try again."
     },
     "modules": {
+      "cuentas": "External services",
       "solicitudes": "Requests",
       "tareas": "Tasks",
       "proyectos": "Projects",
@@ -12448,6 +12449,7 @@
       "seguridad": "Security"
     },
     "types": {
+      "renovacion_servicio": "Confirm renewals of the portal’s services",
       "solicitud_por_decidir": "Approve letter, certificate and permit requests",
       "solicitud_pendiente_direccion": "Give leadership sign-off on requests",
       "mi_solicitud_respondida": "See the answer to my requests",
