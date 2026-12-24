@@ -30,7 +30,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 **Cerrado el 23 dic 2026**
 - [x] **Reunirse ahora** (23 dic 2026): botón junto a «Agendar Reunión» que abre al momento una sala del portal en curso y entra; el enlace se comparte desde la sala. Las salas que nadie terminó se cierran en el cron diario.
 - [x] **Correo a cada convocado** (`src/server/reuniones/avisos.ts`): quién convoca, fecha, hora, lugar, agenda y botón a la sala, en el idioma de cada quien; también al cancelar y al iniciar. El estudiante sin cuenta, que antes no recibía nada, lo recibe con enlace de invitado. Prueba: `scripts/probar-reuniones-avisos-bd.ts`.
-- [ ] Los correos de reunión no llegan mientras Resend no tenga el dominio verificado (403). Ojo: `RESEND_FROM` local usa `@globaleffect.org` y en Resend se agregó `portal.globaleffect.org`; tienen que ser el mismo.
+- [ ] Los correos solo llegan al dueño de la cuenta de Resend mientras no haya dominio: `RESEND_FROM` local es `onboarding@resend.dev` (remitente de prueba). Con el dominio verificado, cambiarlo a `noreply@portal.globaleffect.org` aquí y en Vercel, y reintentar los fallidos.
 - [ ] Reunirse ahora: ver el botón y entrar a la sala en el navegador (probado solo contra la base; la sesión de Playwright caducó).
 
 - [x] Reglamento de cada universidad (0232): UCATECI (dic. 2025), UTESA (Res. 03/2026) y UNPHU (VCAC-200-REG-005) leídos del PDF oficial y cargados con artículos y enlace; la UASD sigue con la Res. 2003-084. UTESA: la D reprueba, la retirada no cuenta y el índice va a una décima. UNPHU: nueva regla de repetidas `mejor_aprobada` (`intentosDelIndice`, y en SQL `indice_estudiante`). Mínimo 2.00 en las tres. Ningún índice actual cambió.
