@@ -32,7 +32,7 @@ export default async function PaginaFondos() {
         <EncabezadoPagina
           titulo={t("titulo")}
         />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <DialogoLiberarFondo fondos={fondos} />
           <DialogoFondo donantes={donantes} />
         </div>

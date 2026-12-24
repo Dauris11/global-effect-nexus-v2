@@ -87,7 +87,7 @@ export function VistaInventario({
             </TabsTrigger>
           </TabsList>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <DialogoMovimiento
               articulos={articulos.map((a) => ({
                 id: a.id,

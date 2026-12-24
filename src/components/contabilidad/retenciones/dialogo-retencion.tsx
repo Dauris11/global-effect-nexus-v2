@@ -86,7 +86,7 @@ export function DialogoRetencion({
               <div className="space-y-1.5">
                 <Label>{t("facturaProveedor")}</Label>
                 <Select value={facturaId} onValueChange={setFacturaId}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("facturaProveedor")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -101,7 +101,7 @@ export function DialogoRetencion({
 
               <div className="space-y-1.5">
                 <Label>{t("fechaEmision")}</Label>
-                <Input
+                <Input aria-label={t("fechaEmision")}
                   type="date"
                   value={fechaEmision}
                   onChange={(e) => setFechaEmision(e.target.value)}
@@ -111,7 +111,7 @@ export function DialogoRetencion({
 
               <div className="space-y-1.5">
                 <Label>{t("conceptoConstancia")}</Label>
-                <Input
+                <Input aria-label={t("conceptoConstancia")}
                   value={concepto}
                   onChange={(e) => setConcepto(e.target.value)}
                 />

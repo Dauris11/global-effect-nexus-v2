@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { registrar } from "@/lib/auditoria";
 import { requerirBeneficiosBeca, requerirPermiso } from "@/lib/auth";
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
+import { esPersona } from "@/lib/turnstile";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { inscribirEnBase, retirarEnBase, revisarEsperaEnBase } from "@/server/comida/nucleo";
 
@@ -22,7 +23,7 @@ import { inscribirEnBase, retirarEnBase, revisarEsperaEnBase } from "@/server/co
  */
 
 export type EstadoComida = {
-  estado: "inicial" | "ok" | "espera" | "duplicado" | "fuera_de_hora" | "invalido" | "retirado" | "no_inscrito";
+  estado: "inicial" | "ok" | "espera" | "duplicado" | "fuera_de_hora" | "invalido" | "no_persona" | "retirado" | "no_inscrito";
 };
 
 const normalizar = (nombre: string) => nombre.trim().replace(/\s+/g, " ");
@@ -42,6 +43,7 @@ export async function inscribirseAComida(_previo: EstadoComida, datos: FormData)
   // Sin sesión y sin tope, un script llenaba la lista con nombres falsos y mandaba a los becados a la
   // espera. 6 por IP cada 10 min alcanza para quien apunta a su grupo desde un mismo teléfono.
   if (!(await permitirFrecuencia(`comida_publica:${ipDeCabeceras(await headers())}`, 6, 10 * 60_000))) return { estado: "invalido" };
+  if (!(await esPersona(String(datos.get("cf-turnstile-response") ?? "")))) return { estado: "no_persona" };
 
   const resultado = await inscribirEnBase(normalizar(String(datos.get("nombre") ?? "")).slice(0, 80), null);
 

@@ -230,7 +230,7 @@ export function ChatIA({
               <div
                 className={cn(
                   "max-w-[80%] min-w-0 rounded-card px-4 py-2.5",
-                  mio ? "bg-marca-600 text-white" : "bg-muted text-tinta",
+                  mio ? "bg-primary text-primary-foreground" : "bg-muted text-tinta",
                 )}
               >
                 {/* `whitespace-pre-wrap` conserva los saltos de línea que
@@ -240,7 +240,7 @@ export function ChatIA({
                   {item.contenido}
                 </p>
                 <div className="mt-1 flex items-center justify-between gap-2">
-                  <p className={cn("text-xs", mio ? "text-white/80" : "text-tinta-3")}>
+                  <p className={cn("text-xs", mio ? "text-primary-foreground" : "text-tinta-3")}>
                     {item.hora}
                   </p>
                   {!mio && voz && habla.soporta && item.contenido && (

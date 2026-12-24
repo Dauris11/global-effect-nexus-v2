@@ -141,7 +141,7 @@ export function DialogoOrdenCompra({
                 <div className="space-y-1.5">
                   <Label>{t("proveedor")}</Label>
                   <Select value={proveedorId} onValueChange={setProveedorId}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("proveedor")}>
                       <SelectValue placeholder={t("seleccioneProveedor")} />
                     </SelectTrigger>
                     <SelectContent>
@@ -155,7 +155,7 @@ export function DialogoOrdenCompra({
                 </div>
                 <div className="space-y-1.5">
                   <Label>{t("fechaEmision")}</Label>
-                  <Input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} required />
+                  <Input aria-label={t("fechaEmision")} type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} required />
                 </div>
               </div>
 
@@ -163,7 +163,7 @@ export function DialogoOrdenCompra({
                 <div className="space-y-1.5">
                   <Label>{t("moneda")}</Label>
                   <Select value={moneda} onValueChange={(v: "DOP" | "USD") => setMoneda(v)}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("moneda")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -175,7 +175,7 @@ export function DialogoOrdenCompra({
                 <div className="space-y-1.5">
                   <Label>{t("fondo")}</Label>
                   <Select value={fondoId} onValueChange={setFondoId}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("fondo")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -190,7 +190,7 @@ export function DialogoOrdenCompra({
                 <div className="space-y-1.5">
                   <Label>{t("categoriaGasto")}</Label>
                   <Select value={categoriaId} onValueChange={setCategoriaId}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("categoriaGasto")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -306,7 +306,7 @@ export function DialogoOrdenCompra({
             <PasoFormulario titulo={t("pasos.justificacion")}>
               <div className="space-y-1.5">
                 <Label>{t("justificacionCompra")}</Label>
-                <Textarea
+                <Textarea aria-label={t("justificacionCompra")}
                   value={justificacion}
                   onChange={(e) => setJustificacion(e.target.value)}
                   rows={2}

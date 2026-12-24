@@ -89,7 +89,7 @@ export function DialogoDebidaDiligencia({
             <PasoFormulario titulo={t("pasos.verificacion")}>
               <div className="space-y-1.5">
                 <Label>{t("origenFondos")}</Label>
-                <Textarea
+                <Textarea aria-label={t("origenFondos")}
                   value={origenFondos}
                   onChange={(e) => setOrigenFondos(e.target.value)}
                   required
@@ -123,7 +123,7 @@ export function DialogoDebidaDiligencia({
               <div className="space-y-1.5">
                 <Label>{t("dictamenFinal")}</Label>
                 <Select value={resultado} onValueChange={(v: "aprobado" | "observado" | "rechazado") => setResultado(v)}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("dictamenFinal")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -136,7 +136,7 @@ export function DialogoDebidaDiligencia({
 
               <div className="space-y-1.5">
                 <Label>{t("observacionesOficial")}</Label>
-                <Textarea
+                <Textarea aria-label={t("observacionesOficial")}
                   value={observaciones}
                   onChange={(e) => setObservaciones(e.target.value)}
                   rows={2}

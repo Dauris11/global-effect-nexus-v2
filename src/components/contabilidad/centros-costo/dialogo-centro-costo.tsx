@@ -84,7 +84,7 @@ export function DialogoCentroCosto() {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label>{t("codigo")}</Label>
-              <Input
+              <Input aria-label={t("codigo")}
                 placeholder="CC-BECAS"
                 value={codigo}
                 onChange={(e) => setCodigo(e.target.value.toUpperCase())}
@@ -94,7 +94,7 @@ export function DialogoCentroCosto() {
             <div className="space-y-1.5">
               <Label>{t("programa")}</Label>
               <Select value={programa} onValueChange={(v: "becas" | "formacion_360" | "comedor" | "administrativo" | "institucional" | "proyectos") => setPrograma(v)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("programa")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -111,7 +111,7 @@ export function DialogoCentroCosto() {
 
           <div className="space-y-1.5">
             <Label>{t("nombre")}</Label>
-            <Input
+            <Input aria-label={t("nombre")}
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               required
@@ -120,7 +120,7 @@ export function DialogoCentroCosto() {
 
           <div className="space-y-1.5">
             <Label>{t("descripcion")}</Label>
-            <Textarea
+            <Textarea aria-label={t("descripcion")}
               rows={3}
               value={descripcion}
               onChange={(e) => setDescripcion(e.target.value)}

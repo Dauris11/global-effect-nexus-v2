@@ -70,7 +70,7 @@ export function DialogoIncidenciaChofer({
 
           <div className="space-y-1.5">
             <Label>{t("incidentDetailsLabel")}</Label>
-            <Textarea
+            <Textarea aria-label={t("incidentDetailsLabel")}
               rows={3}
               value={descripcionIncidencia}
               onChange={(e) => alCambiarDescripcion(e.target.value)}

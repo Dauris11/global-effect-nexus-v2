@@ -46,7 +46,7 @@ export function BotonPortadaClase({
           setError(false);
           setAbierto(true);
         }}
-        className="inline-flex items-center gap-1 rounded-full bg-tinta/80 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-tinta"
+        className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-black"
       >
         {pendiente ? (
           <Loader2 className="size-4 animate-spin" />

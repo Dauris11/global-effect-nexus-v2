@@ -101,7 +101,7 @@ export function DialogoDonacion({
               <div className="space-y-1.5">
                 <Label>{t("donante")}</Label>
                 <Select value={terceroId} onValueChange={setTerceroId}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("donante")}>
                     <SelectValue placeholder={t("seleccioneDonante")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -117,12 +117,12 @@ export function DialogoDonacion({
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>{t("fecha")}</Label>
-                  <Input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} required />
+                  <Input aria-label={t("fecha")} type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} required />
                 </div>
                 <div className="space-y-1.5">
                   <Label>{t("claseDonacion")}</Label>
                   <Select value={clase} onValueChange={(v: "efectivo" | "especie") => setClase(v)}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("claseDonacion")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -139,7 +139,7 @@ export function DialogoDonacion({
                 <div className="space-y-1.5">
                   <Label>{t("tratamientoFiscal")}</Label>
                   <Select value={tratamiento} onValueChange={(v: "exento" | "gravado") => setTratamiento(v)}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("tratamientoFiscal")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -151,7 +151,7 @@ export function DialogoDonacion({
                 <div className="space-y-1.5">
                   <Label>{t("moneda")}</Label>
                   <Select value={moneda} onValueChange={(v: "DOP" | "USD") => setMoneda(v)}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("moneda")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -178,7 +178,7 @@ export function DialogoDonacion({
                 {moneda === "USD" ? (
                   <div className="space-y-1.5">
                     <Label>{t("tasaCambio")}</Label>
-                    <Input
+                    <Input aria-label={t("tasaCambio")}
                       type="number"
                       step="0.01"
                       value={tasa}
@@ -190,7 +190,7 @@ export function DialogoDonacion({
                   <div className="space-y-1.5">
                     <Label>{t("fondoDestino")}</Label>
                     <Select value={fondoId} onValueChange={setFondoId}>
-                      <SelectTrigger>
+                      <SelectTrigger aria-label={t("fondoDestino")}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -211,7 +211,7 @@ export function DialogoDonacion({
                 <div className="space-y-1.5">
                   <Label>{t("cuentaBancariaReceptora")}</Label>
                   <Select value={cuentaBancariaId} onValueChange={setCuentaBancariaId}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("cuentaBancariaReceptora")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -226,7 +226,7 @@ export function DialogoDonacion({
               ) : (
                 <div className="space-y-1.5">
                   <Label>{t("descripcionBienesEspecie")}</Label>
-                  <Textarea
+                  <Textarea aria-label={t("descripcionBienesEspecie")}
                     value={descripcionEspecie}
                     onChange={(e) => setDescripcionEspecie(e.target.value)}
                     required
@@ -237,7 +237,7 @@ export function DialogoDonacion({
 
               <div className="space-y-1.5">
                 <Label>{t("notasOpcionales")}</Label>
-                <Input value={notas} onChange={(e) => setNotas(e.target.value)} />
+                <Input aria-label={t("notasOpcionales")} value={notas} onChange={(e) => setNotas(e.target.value)} />
               </div>
             </PasoFormulario>
 

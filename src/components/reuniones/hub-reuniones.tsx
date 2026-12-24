@@ -456,7 +456,7 @@ export function HubReuniones({
                 id={`reunion-${r.id}`}
                 className={cn(
                   "scroll-mt-16 flex flex-col border-linea bg-card transition-[border-color] hover:border-linea-fuerte",
-                  r.estado === "cancelada" && "opacity-60 bg-muted/30"
+                  r.estado === "cancelada" && "bg-muted/30"
                 )}
               >
                 <CardHeader className="space-y-2 p-5 pb-3">

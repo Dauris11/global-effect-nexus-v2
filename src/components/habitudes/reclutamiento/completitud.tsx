@@ -18,7 +18,7 @@ export function IndicadorCompletitud({ llenos, total, className }: { llenos: num
         aria-valuemax={total}
         aria-valuenow={llenos}
         aria-label={t("completenessAria", { filled: llenos, total })}
-        className="h-1.5 w-16 overflow-hidden rounded-full bg-muted"
+        className="h-1.5 w-16 overflow-hidden xl:w-10 2xl:w-16 rounded-full bg-muted"
       >
         <span className="block h-full rounded-full bg-marca-500 print:bg-tinta" style={{ width: `${porcentaje}%` }} />
       </span>

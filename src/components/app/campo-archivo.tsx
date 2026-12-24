@@ -363,7 +363,7 @@ export function CampoArchivo({
             {encima ? t("soltar") : (
               <>
                 <span className="pointer-coarse:hidden">{multiple ? t("arrastraVarios") : t("arrastra")} </span>
-                <span className="text-marca-600 underline-offset-2 group-hover/zona:underline">{t("elegir")}</span>
+                <span className="text-marca-700 underline-offset-2 group-hover/zona:underline">{t("elegir")}</span>
               </>
             )}
           </span>
@@ -373,6 +373,7 @@ export function CampoArchivo({
           <input
             ref={entrada}
             id={idCampo}
+            aria-label={etiqueta ? undefined : t("elegir")}
             type="file"
             className="sr-only"
             tabIndex={-1}

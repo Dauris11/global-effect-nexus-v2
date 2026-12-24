@@ -184,7 +184,7 @@ export function FormularioAgendarReunion({
             <div className="space-y-1.5">
               <Label>{t("dialogSchedule.type")}</Label>
               <Select value={tipo} onValueChange={(v) => setTipo(v as TipoReunion)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("dialogSchedule.type")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -201,7 +201,7 @@ export function FormularioAgendarReunion({
             <div className="space-y-1.5">
               <Label>{t("dialogSchedule.modality")}</Label>
               <Select value={modalidad} onValueChange={(v) => setModalidad(v as ModalidadReunion)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("dialogSchedule.modality")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -217,7 +217,7 @@ export function FormularioAgendarReunion({
             <div className="space-y-1.5">
               <Label>{t("dialogSchedule.platform")}</Label>
               <Select value={plataforma} onValueChange={(v) => setPlataforma(v as PlataformaReunion)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("dialogSchedule.platform")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -256,7 +256,7 @@ export function FormularioAgendarReunion({
             <div className="space-y-1.5">
               <Label>{t("dialogSchedule.reminder")}</Label>
               <Select value={recordatorio} onValueChange={setRecordatorio}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("dialogSchedule.reminder")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -272,7 +272,7 @@ export function FormularioAgendarReunion({
             <div className="space-y-1.5">
               <Label>{t("dialogSchedule.repeat")}</Label>
               <Select value={repeticion} onValueChange={(v) => setRepeticion(v as RepeticionReunion | "no")}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("dialogSchedule.repeat")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

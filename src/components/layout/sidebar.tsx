@@ -450,7 +450,7 @@ function Enlace({
                 className={cn(
                   "text-meta ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 font-semibold tabular-nums",
                   soloIcono && "absolute -top-0.5 -right-0.5",
-                  insigniaRoja ? "bg-status-danger text-white" : "border border-status-warning-border bg-status-warning-bg text-status-warning-fg",
+                  insigniaRoja ? "bg-status-danger text-background" : "border border-status-warning-border bg-status-warning-bg text-status-warning-fg",
                 )}
               >
                 {insignia > 99 ? "99+" : insignia}

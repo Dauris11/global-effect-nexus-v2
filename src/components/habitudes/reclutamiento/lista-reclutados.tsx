@@ -55,8 +55,8 @@ export function ListaReclutados({ candidatos }: { candidatos: readonly Candidato
         ))}</Paginado>
       </ul>
 
-      <div className="hidden overflow-hidden rounded-card border border-linea bg-card shadow-card md:block">
-        <table className="w-full text-left">
+      <div className="relative hidden overflow-x-auto rounded-card border border-linea bg-card shadow-card md:block">
+        <table className="w-full text-left xl:[&_td]:px-2.5 xl:[&_th]:px-2.5">
           <thead className="text-meta border-b border-linea text-tinta-2">
             <tr>
               <th scope="col" className="px-4 py-3 font-medium">{t("columns.student")}</th>
@@ -76,7 +76,7 @@ export function ListaReclutados({ candidatos }: { candidatos: readonly Candidato
                     <PersonaConFoto nombre={c.nombre} url={c.foto} secundario={grado(c)} claseNombre="font-semibold" />
                   </Link>
                 </td>
-                <td className="max-w-48 truncate px-4 py-3 text-tinta-2">
+                <td className="max-w-48 truncate px-4 xl:max-w-36 2xl:max-w-48 py-3 text-tinta-2">
                   {c.liceo_id && c.liceo_nombre ? (
                     <EntityLink tipo="liceo" id={c.liceo_id}>
                       {c.liceo_nombre}

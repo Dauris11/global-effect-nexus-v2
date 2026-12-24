@@ -172,7 +172,8 @@
       "send": "Enviar enlace",
       "sent": "Si el correo está registrado, te enviamos un enlace. Revisa tu bandeja y la carpeta de spam.",
       "backToLogin": "Volver a entrar",
-      "metaTitle": "Recuperar contraseña"
+      "metaTitle": "Recuperar contraseña",
+      "notHuman": "No pudimos confirmar que eres una persona. Espera a que la casilla termine e inténtalo de nuevo."
     },
     "newPassword": {
       "title": "Crea tu contraseña nueva",
@@ -689,7 +690,8 @@
     "reviewError": "No se pudo guardar. Inténtalo de nuevo.",
     "nameLabel": "Tu nombre completo",
     "nameExample": "Ej.: Ana Pérez",
-    "waitlistShort": "Lista cerrada: entras en espera, sin plato asegurado."
+    "waitlistShort": "Lista cerrada: entras en espera, sin plato asegurado.",
+    "notHuman": "No pudimos confirmar que eres una persona. Espera a que la casilla termine e inténtalo de nuevo."
   },
   "portal": {
     "openMenu": "Abrir menú",
@@ -5452,7 +5454,8 @@
       "markObserved": "Marcar observado",
       "reject": "Rechazar",
       "approveAndValidate": "Aprobar y validar",
-      "saveError": "No se pudo guardar la revisión. Inténtalo de nuevo."
+      "saveError": "No se pudo guardar la revisión. Inténtalo de nuevo.",
+      "filterStatus": "Filtrar por estado"
     },
     "bancos": {
       "titulo": "Bancos",
@@ -7565,7 +7568,8 @@
       "pasos": {
         "datos": "Datos del fondo",
         "restriccion": "Restricción del donante"
-      }
+      },
+      "codigo": "Código"
     },
     "presupuesto": {
       "titulo": "Presupuesto",
@@ -8299,7 +8303,8 @@
         "articulo": "Artículo",
         "cuentas": "Cuentas contables"
       },
-      "colAsiento": "Asiento"
+      "colAsiento": "Asiento",
+      "centroImputacion": "Centro de imputación"
     },
     "reportesFinancieros": {
       "antetitulo": "Contabilidad",
@@ -11165,7 +11170,8 @@
     "activatesAt": "El botón se activa a las {hora}",
     "finishTripConfirm": "¿Ya terminaste el viaje?",
     "finishTripYes": "Sí, terminé",
-    "finishTripNo": "No, sigo manejando"
+    "finishTripNo": "No, sigo manejando",
+    "notHuman": "No pudimos confirmar que eres una persona. Espera a que la casilla termine e inténtalo de nuevo."
   },
   "permisosAdmin": {
     "title": "Permisos",
@@ -13840,6 +13846,18 @@
         "purpose": "Completa los datos de un proveedor",
         "cost": "Gratis. No es un servicio oficial",
         "missing": "El proveedor se llena a mano"
+      },
+      "turnstile": {
+        "name": "Control de robots (Cloudflare Turnstile)",
+        "purpose": "Frena programas automáticos en comida, transporte y recuperar contraseña",
+        "cost": "Gratis",
+        "missing": "Opcional. Queda solo el límite de intentos"
+      },
+      "puertaIa": {
+        "name": "Control de gasto de IA (Cloudflare AI Gateway)",
+        "purpose": "Tope de gasto y uso de Claude, sin guardar las conversaciones",
+        "cost": "Gratis. Claude se paga aparte",
+        "missing": "Opcional. Elly habla directo con Claude"
       }
     }
   },

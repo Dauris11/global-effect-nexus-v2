@@ -176,22 +176,22 @@ export function SuiteCalculadoras() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>{t("cantidad")}</Label>
-                  <Input type="number" value={cant1} onChange={(e) => setCant1(e.target.value)} />
+                  <Input aria-label={t("cantidad")} type="number" value={cant1} onChange={(e) => setCant1(e.target.value)} />
                 </div>
                 <div className="space-y-1.5">
                   <Label>{t("precioUnitario")}</Label>
-                  <Input type="number" value={precio1} onChange={(e) => setPrecio1(e.target.value)} />
+                  <Input aria-label={t("precioUnitario")} type="number" value={precio1} onChange={(e) => setPrecio1(e.target.value)} />
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5">
                   <Label>{t("descuentoPct")}</Label>
-                  <Input type="number" value={desc1} onChange={(e) => setDesc1(e.target.value)} />
+                  <Input aria-label={t("descuentoPct")} type="number" value={desc1} onChange={(e) => setDesc1(e.target.value)} />
                 </div>
                 <div className="space-y-1.5">
                   <Label>{t("itbis")}</Label>
                   <Select value={itbisTasa1} onValueChange={setItbisTasa1}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("itbis")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -204,7 +204,7 @@ export function SuiteCalculadoras() {
                 <div className="space-y-1.5">
                   <Label>{t("retencionIsr")}</Label>
                   <Select value={retIsrTasa1} onValueChange={setRetIsrTasa1}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("retencionIsr")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -240,7 +240,7 @@ export function SuiteCalculadoras() {
                   </div>
                   <div className="flex justify-between py-2 text-base font-bold text-tinta dark:text-tinta">
                     <span>{t("netoAPagar")}:</span>
-                    <span className="font-mono text-marca-600 dark:text-marca-400">
+                    <span className="font-mono text-marca-700">
                       RD$ {resFactura.netoAPagar.toFixed(2)}
                     </span>
                   </div>
@@ -274,7 +274,7 @@ export function SuiteCalculadoras() {
               <div className="space-y-1.5">
                 <Label>{t("modoCalculo")}</Label>
                 <Select value={tipoItbis} onValueChange={(v: "directo" | "inverso") => setTipoItbis(v)}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("modoCalculo")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -286,7 +286,7 @@ export function SuiteCalculadoras() {
               <div className="space-y-1.5">
                 <Label>{t("tasaItbis")}</Label>
                 <Select value={tasaItbis} onValueChange={setTasaItbis}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("tasaItbis")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -298,7 +298,7 @@ export function SuiteCalculadoras() {
             </div>
             <div className="space-y-1.5">
               <Label>{tipoItbis === "inverso" ? t("montoTotalConItbis") : t("montoBaseSinItbis")}</Label>
-              <Input
+              <Input aria-label={tipoItbis === "inverso" ? t("montoTotalConItbis") : t("montoBaseSinItbis")}
                 type="number"
                 step="0.01"
                 value={montoItbis}
@@ -313,7 +313,7 @@ export function SuiteCalculadoras() {
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground font-sans">{t("itbisDeterminado")}:</span>
-                <span className="font-bold text-marca-600 dark:text-marca-400">
+                <span className="font-bold text-marca-700">
                   RD$ {resItbis.impuesto.toFixed(2)}
                 </span>
               </div>
@@ -333,7 +333,7 @@ export function SuiteCalculadoras() {
               <div className="space-y-1.5">
                 <Label>{t("tipoProveedor")}</Label>
                 <Select value={tipoProv} onValueChange={(v: "fisica" | "juridica") => setTipoProv(v)}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("tipoProveedor")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -345,7 +345,7 @@ export function SuiteCalculadoras() {
               <div className="space-y-1.5">
                 <Label>{t("conceptoServicio")}</Label>
                 <Select value={conceptoServ} onValueChange={(v: "honorarios" | "alquileres" | "servicios_tecnicos" | "bienes") => setConceptoServ(v)}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("conceptoServicio")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -360,7 +360,7 @@ export function SuiteCalculadoras() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label>{t("subtotalFacturado")}</Label>
-                <Input
+                <Input aria-label={t("subtotalFacturado")}
                   type="number"
                   value={subtotalRet}
                   onChange={(e) => setSubtotalRet(e.target.value)}
@@ -368,7 +368,7 @@ export function SuiteCalculadoras() {
               </div>
               <div className="space-y-1.5">
                 <Label>{t("itbisFacturado")}</Label>
-                <Input
+                <Input aria-label={t("itbisFacturado")}
                   type="number"
                   value={itbisRet}
                   onChange={(e) => setItbisRet(e.target.value)}
@@ -395,7 +395,7 @@ export function SuiteCalculadoras() {
               </div>
               <div className="flex justify-between border-t pt-2 text-base">
                 <span className="text-tinta-2 font-sans">{t("netoAlProveedor")}:</span>
-                <span className="font-bold text-marca-600 dark:text-marca-400">
+                <span className="font-bold text-marca-700">
                   RD$ {resRetenciones.netoAPagar.toFixed(2)}
                 </span>
               </div>
@@ -409,7 +409,7 @@ export function SuiteCalculadoras() {
             <h3 className="font-semibold text-tinta dark:text-tinta">{t("calculadoraRecargosYMora")}</h3>
             <div className="space-y-1.5">
               <Label>{t("impuestoPendiente")}</Label>
-              <Input
+              <Input aria-label={t("impuestoPendiente")}
                 type="number"
                 value={montoImpuestoMora}
                 onChange={(e) => setMontoImpuestoMora(e.target.value)}
@@ -418,7 +418,7 @@ export function SuiteCalculadoras() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label>{t("fechaVencimientoLegal")}</Label>
-                <Input
+                <Input aria-label={t("fechaVencimientoLegal")}
                   type="date"
                   value={vencimientoMora}
                   onChange={(e) => setVencimientoMora(e.target.value)}
@@ -426,7 +426,7 @@ export function SuiteCalculadoras() {
               </div>
               <div className="space-y-1.5">
                 <Label>{t("fechaEfectivaPago")}</Label>
-                <Input
+                <Input aria-label={t("fechaEfectivaPago")}
                   type="date"
                   value={pagoMora}
                   onChange={(e) => setPagoMora(e.target.value)}
@@ -449,7 +449,7 @@ export function SuiteCalculadoras() {
               </div>
               <div className="flex justify-between border-t pt-2 text-base">
                 <span className="text-tinta-2 font-sans">{t("totalLiquidacionPagar")}:</span>
-                <span className="font-bold text-marca-600 dark:text-marca-400">RD$ {resMora.totalAPagar.toFixed(2)}</span>
+                <span className="font-bold text-marca-700">RD$ {resMora.totalAPagar.toFixed(2)}</span>
               </div>
             </div>
           </div>
@@ -462,22 +462,22 @@ export function SuiteCalculadoras() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label>{t("montoPrincipal")}</Label>
-                <Input type="number" value={montoPrestamo} onChange={(e) => setMontoPrestamo(e.target.value)} />
+                <Input aria-label={t("montoPrincipal")} type="number" value={montoPrestamo} onChange={(e) => setMontoPrestamo(e.target.value)} />
               </div>
               <div className="space-y-1.5">
                 <Label>{t("tasaAnualPct")}</Label>
-                <Input type="number" value={tasaAnual} onChange={(e) => setTasaAnual(e.target.value)} />
+                <Input aria-label={t("tasaAnualPct")} type="number" value={tasaAnual} onChange={(e) => setTasaAnual(e.target.value)} />
               </div>
               <div className="space-y-1.5">
                 <Label>{t("plazoMeses")}</Label>
-                <Input type="number" value={plazoMeses} onChange={(e) => setPlazoMeses(e.target.value)} />
+                <Input aria-label={t("plazoMeses")} type="number" value={plazoMeses} onChange={(e) => setPlazoMeses(e.target.value)} />
               </div>
             </div>
 
             <div className="rounded-lg bg-muted p-4 dark:bg-surface-2 space-y-2 text-sm font-mono">
               <div className="flex justify-between text-base">
                 <span className="text-tinta-2 font-sans font-bold">{t("cuotaMensualNivelada")}:</span>
-                <span className="font-bold text-marca-600 dark:text-marca-400">
+                <span className="font-bold text-marca-700">
                   RD$ {resPrestamo.cuotaMensual.toFixed(2)}
                 </span>
               </div>
@@ -499,7 +499,7 @@ export function SuiteCalculadoras() {
             <h3 className="font-semibold text-tinta dark:text-tinta">{t("calculadoraTssEIsr")}</h3>
             <div className="space-y-1.5">
               <Label>{t("salarioBrutoMensual")}</Label>
-              <Input
+              <Input aria-label={t("salarioBrutoMensual")}
                 type="number"
                 value={salarioBruto}
                 onChange={(e) => setSalarioBruto(e.target.value)}
@@ -521,7 +521,7 @@ export function SuiteCalculadoras() {
               </div>
               <div className="flex justify-between border-t pt-2 text-base">
                 <span className="text-tinta-2 font-sans font-bold">{t("salarioNetoCobrar")}:</span>
-                <span className="font-bold text-marca-600 dark:text-marca-400">
+                <span className="font-bold text-marca-700">
                   RD$ {resLaboral.salarioNeto.toFixed(2)}
                 </span>
               </div>

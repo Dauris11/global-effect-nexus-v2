@@ -18,7 +18,7 @@ export function ListaRetenciones({ retenciones, puedeAnular }: { retenciones: Co
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-linea bg-card shadow-xs dark:border-linea dark:bg-card">
+    <div className="relative overflow-x-auto rounded-xl border border-linea bg-card shadow-xs dark:border-linea dark:bg-card">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-linea text-xs font-medium text-muted-foreground uppercase tracking-wider dark:border-linea dark:text-tinta-3">
           <tr>
@@ -70,7 +70,7 @@ export function ListaRetenciones({ retenciones, puedeAnular }: { retenciones: Co
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-right font-mono font-bold text-marca-600 dark:text-marca-400">
+                <td className="px-4 py-3 text-right font-mono font-bold text-marca-700">
                   RD$ {totalRet.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                 </td>
                 <td className="px-4 py-3">

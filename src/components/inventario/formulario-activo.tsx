@@ -147,7 +147,7 @@ export function FormularioActivo({
                   <label className="text-xs font-semibold text-tinta">
                     {t("nombreLabel")} <span className="font-bold text-marca-600">*</span>
                   </label>
-                  <input
+                  <input aria-label={t("nombreLabel")}
                     type="text"
                     required
                     value={nombre}
@@ -163,6 +163,7 @@ export function FormularioActivo({
                     {t("categoriaLabel")} <span className="font-bold text-marca-600">*</span>
                   </label>
                   <select
+                    aria-label={t("categoriaLabel")}
                     value={categoria}
                     onChange={(e) => setCategoria(e.target.value as CategoriaActivo)}
                     className="campo mt-1 w-full"
@@ -181,6 +182,7 @@ export function FormularioActivo({
                     {t("estadoLabel")} <span className="font-bold text-marca-600">*</span>
                   </label>
                   <select
+                    aria-label={t("estadoLabel")}
                     value={estado}
                     onChange={(e) => setEstado(e.target.value as EstadoActivo)}
                     className="campo mt-1 w-full"
@@ -198,7 +200,7 @@ export function FormularioActivo({
                   <label className="text-xs font-semibold text-tinta">
                     {t("ubicacionLabel")} <span className="font-bold text-marca-600">*</span>
                   </label>
-                  <input
+                  <input aria-label={t("ubicacionLabel")}
                     type="text"
                     required
                     value={ubicacion}
@@ -216,6 +218,7 @@ export function FormularioActivo({
                 <div>
                   <label className="text-xs font-semibold text-tinta">{t("custodioLabel")}</label>
                   <select
+                    aria-label={t("custodioLabel")}
                     value={responsableId}
                     onChange={(e) => setResponsableId(e.target.value)}
                     className="campo mt-1 w-full"
@@ -232,7 +235,7 @@ export function FormularioActivo({
                 {/* Valor Estimado */}
                 <div>
                   <label className="text-xs font-semibold text-tinta">{t("valorLabel")}</label>
-                  <input
+                  <input aria-label={t("valorLabel")}
                     type="number"
                     step="0.01"
                     min="0"
@@ -246,7 +249,7 @@ export function FormularioActivo({
                 {/* Número de Serie */}
                 <div>
                   <label className="text-xs font-semibold text-tinta">{t("serieLabel")}</label>
-                  <input
+                  <input aria-label={t("serieLabel")}
                     type="text"
                     value={numeroSerie}
                     onChange={(e) => setNumeroSerie(e.target.value)}
@@ -258,7 +261,7 @@ export function FormularioActivo({
                 {/* Marca y Modelo */}
                 <div>
                   <label className="text-xs font-semibold text-tinta">{t("marcaLabel")}</label>
-                  <input
+                  <input aria-label={t("marcaLabel")}
                     type="text"
                     value={marcaModelo}
                     onChange={(e) => setMarcaModelo(e.target.value)}
@@ -274,7 +277,7 @@ export function FormularioActivo({
                 {/* URL de Fotografía */}
                 <div>
                   <label className="text-xs font-semibold text-tinta">{t("fotoLabel")}</label>
-                  <input
+                  <input aria-label={t("fotoLabel")}
                     type="url"
                     value={fotoUrl}
                     onChange={(e) => setFotoUrl(e.target.value)}
@@ -286,7 +289,7 @@ export function FormularioActivo({
                 {/* Notas */}
                 <div className="sm:col-span-2">
                   <label className="text-xs font-semibold text-tinta">{t("notasLabel")}</label>
-                  <Textarea
+                  <Textarea aria-label={t("notasLabel")}
                     rows={3}
                     value={notas}
                     onChange={(e) => setNotas(e.target.value)}

@@ -18,7 +18,7 @@ const variantesBadge = cva(
       variant: {
         neutra: "border-transparent bg-muted text-tinta-2",
         marca: "border-status-info-border bg-marca-50 text-marca-700",
-        solida: "border-status-neutral-border bg-status-neutral text-white",
+        solida: "border-status-neutral-border bg-status-neutral text-background",
         default: "border-transparent bg-marca-50 text-marca-700",
         secondary: "border-transparent bg-muted text-tinta-2",
         destructive: "border-status-danger-border bg-status-danger-bg text-status-danger-fg",

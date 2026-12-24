@@ -116,7 +116,7 @@ export function DialogoTercero() {
                       else setTipoId("rnc");
                     }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("tipoPersona")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -137,7 +137,7 @@ export function DialogoTercero() {
                       setTipoId(v)
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("tipoId")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -154,7 +154,7 @@ export function DialogoTercero() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>{t("identificacion")}</Label>
-                  <Input
+                  <Input aria-label={t("identificacion")}
                     value={identificacion}
                     onChange={(e) => setIdentificacion(e.target.value)}
                     required
@@ -162,7 +162,7 @@ export function DialogoTercero() {
                 </div>
                 <div className="space-y-1.5">
                   <Label>{t("nombreRazonSocial")}</Label>
-                  <Input
+                  <Input aria-label={t("nombreRazonSocial")}
                     value={nombre}
                     onChange={(e) => setNombre(e.target.value)}
                     required
@@ -175,14 +175,14 @@ export function DialogoTercero() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>{t("nombreComercial")}</Label>
-                  <Input
+                  <Input aria-label={t("nombreComercial")}
                     value={nombreComercial}
                     onChange={(e) => setNombreComercial(e.target.value)}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label>{t("contactoPrincipal")}</Label>
-                  <Input
+                  <Input aria-label={t("contactoPrincipal")}
                     value={contacto}
                     onChange={(e) => setContacto(e.target.value)}
                   />
@@ -192,14 +192,14 @@ export function DialogoTercero() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>{t("telefono")}</Label>
-                  <Input
+                  <Input aria-label={t("telefono")}
                     value={telefono}
                     onChange={(e) => setTelefono(e.target.value)}
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label>{t("email")}</Label>
-                  <Input
+                  <Input aria-label={t("email")}
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -209,7 +209,7 @@ export function DialogoTercero() {
 
               <div className="space-y-1.5">
                 <Label>{t("direccion")}</Label>
-                <Input
+                <Input aria-label={t("direccion")}
                   value={direccion}
                   onChange={(e) => setDireccion(e.target.value)}
                 />

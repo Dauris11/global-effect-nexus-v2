@@ -120,7 +120,7 @@ export default async function PaginaTransportePublico({
         {/* Grid de Formulario de Anotarse Rápido + Horarios Diarios */}
         <div className="grid gap-6 md:grid-cols-2">
           {/* Formulario rápido para hoy */}
-          <FormularioPuntual horarios={horarios} paradas={paradasRuta} enviar={inscribirPuntualDiaria} />
+          <FormularioPuntual horarios={horarios} paradas={paradasRuta} enviar={inscribirPuntualDiaria} publico />
 
           {/* Horarios fijos de la ruta */}
           <Card className="p-5">

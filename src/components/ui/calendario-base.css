@@ -72,8 +72,8 @@
 
 /* Hoy: el único sitio donde el acento ocupa una superficie, y es pequeño. */
 .calendario-base .fc .fc-day-today .fc-daygrid-day-number {
-  background: var(--color-marca-600);
-  color: white;
+  background: var(--primary);
+  color: var(--primary-foreground);
   font-weight: 600;
 }
 

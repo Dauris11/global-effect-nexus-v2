@@ -463,7 +463,7 @@ export function FormularioRecurrente({
                                 actualizarViaje(dia, idx, { horarioId })
                               }
                             >
-                              <SelectTrigger className="h-8.5 text-xs">
+                              <SelectTrigger aria-label={t("tripShift")} className="h-8.5 text-xs">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>

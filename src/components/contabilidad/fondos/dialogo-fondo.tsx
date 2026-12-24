@@ -97,15 +97,16 @@ export function DialogoFondo({ donantes }: { donantes: { id: string; nombre: str
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>{t("nombre")}</Label>
-                  <Input
+                  <Input aria-label={t("nombre")}
                     value={nombre}
                     onChange={(e) => setNombre(e.target.value)}
                     required
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Código</Label>
+                  <Label>{t("codigo")}</Label>
                   <Input
+                    aria-label={t("codigo")}
                     value={codigo}
                     onChange={(e) => setCodigo(e.target.value.toUpperCase())}
                   />
@@ -118,7 +119,7 @@ export function DialogoFondo({ donantes }: { donantes: { id: string; nombre: str
                   value={tipoRestriccion}
                   onValueChange={(v: "no_restringido" | "temporalmente_restringido" | "permanentemente_restringido") => setTipoRestriccion(v)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("tipoRestriccion")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -137,7 +138,7 @@ export function DialogoFondo({ donantes }: { donantes: { id: string; nombre: str
                 <div className="space-y-1.5">
                   <Label>{t("donante")}</Label>
                   <Select value={donanteId} onValueChange={setDonanteId}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("donante")}>
                       <SelectValue placeholder="Seleccione donante patrocinador" />
                     </SelectTrigger>
                     <SelectContent>
@@ -153,6 +154,7 @@ export function DialogoFondo({ donantes }: { donantes: { id: string; nombre: str
                 <div className="space-y-1.5">
                   <Label>{t("montoOriginal")} (RD$)</Label>
                   <Input
+                    aria-label={t("montoOriginal")}
                     type="number"
                     step="0.01"
                     value={montoOriginal}
@@ -163,7 +165,7 @@ export function DialogoFondo({ donantes }: { donantes: { id: string; nombre: str
 
                 <div className="space-y-1.5">
                   <Label>{t("proposito")}</Label>
-                  <Textarea
+                  <Textarea aria-label={t("proposito")}
                     rows={2}
                     value={proposito}
                     onChange={(e) => setProposito(e.target.value)}

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { AlertCircle, Check, Send } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { ComprobacionHumana } from "@/components/seguridad/comprobacion-humana";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -29,6 +30,7 @@ type Datos = {
   paradaAbordajeId: string;
   paradaDestinoId: string;
   fecha?: string;
+  comprobacion?: string;
 };
 
 /**
@@ -44,6 +46,7 @@ export function FormularioPuntual({
   conFecha = false,
   hoy,
   sinTarjeta = false,
+  publico = false,
   alTerminar,
 }: {
   horarios: TransporteHorario[];
@@ -54,6 +57,8 @@ export function FormularioPuntual({
   hoy?: string;
   /** Dentro de un diálogo no hace falta la tarjeta. */
   sinTarjeta?: boolean;
+  /** La puerta sin sesión: pide la comprobación de que es una persona. */
+  publico?: boolean;
   alTerminar?: () => void;
 }) {
   const t = useTranslations("transport");
@@ -67,6 +72,8 @@ export function FormularioPuntual({
   const [destinoId, setDestinoId] = useState(paradas[paradas.length - 1]?.id ?? "");
   const [hecho, setHecho] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [comprobacion, setComprobacion] = useState("");
+  const [intento, setIntento] = useState(0);
 
   const mismasParadas = origenId !== "" && origenId === destinoId;
 
@@ -77,7 +84,9 @@ export function FormularioPuntual({
         ? t("guestLimitError")
         : codigo === "viaje_salio"
           ? t("espera.error.viajeSalio")
-          : t("enrollError");
+          : codigo === "no_persona"
+            ? t("notHuman")
+            : t("enrollError");
 
   const manejarEnvio = (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,9 +101,11 @@ export function FormularioPuntual({
         paradaAbordajeId: origenId,
         paradaDestinoId: destinoId,
         fecha: conFecha ? fecha : undefined,
+        comprobacion: publico ? comprobacion : undefined,
       });
 
       if (!res.ok) {
+        setIntento((n) => n + 1);
         setError(mensajeDe(res.mensaje));
         return;
       }
@@ -215,6 +226,8 @@ export function FormularioPuntual({
             </p>
           )}
         </PasoFormulario>
+
+        {publico && <ComprobacionHumana alResponder={setComprobacion} intento={intento} />}
 
         <AccionesFormulario>
           <Button

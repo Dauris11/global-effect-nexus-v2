@@ -49,7 +49,19 @@ function clienteAnthropic(): Anthropic {
 
   if (!clave) throw new ErrorModelo("sin_clave", "Falta ANTHROPIC_API_KEY");
 
-  cliente ??= new Anthropic({ apiKey: clave });
+  // Opcional: Claude por AI Gateway de Cloudflare, que da tope de gasto y registro de uso con la misma clave. Sin las dos
+  // variables va directo. El contenido no se guarda allá: Elly recibe cédulas, notas y expedientes.
+  const puerta = process.env.CLOUDFLARE_AI_GATEWAY_URL?.trim().replace(/\/+$/, "");
+  const pase = process.env.CLOUDFLARE_AI_GATEWAY_TOKEN?.trim();
+
+  cliente ??= new Anthropic({
+    apiKey: clave,
+    ...(puerta &&
+      pase && {
+        baseURL: puerta,
+        defaultHeaders: { "cf-aig-authorization": `Bearer ${pase}`, "cf-aig-collect-log-payload": "false" },
+      }),
+  });
 
   return cliente;
 }

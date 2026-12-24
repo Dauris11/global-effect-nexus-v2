@@ -52,7 +52,7 @@ export function ListaTerceros({ terceros }: { terceros: TerceroResumen[] }) {
               <td className="px-4 py-3">
                 <div className="flex flex-wrap gap-1">
                   {ter.esDonante && (
-                    <Badge variant="outline" className="border-marca-200 bg-marca-50 text-marca-600">
+                    <Badge variant="outline" className="border-marca-200 bg-marca-50 text-marca-700">
                       {t("donante")}
                     </Badge>
                   )}

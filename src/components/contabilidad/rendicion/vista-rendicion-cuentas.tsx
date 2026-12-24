@@ -46,7 +46,7 @@ export function VistaRendicionCuentas({
             {t("seleccionarDonante")}
           </label>
           <Select value={donanteId} onValueChange={handleCambioDonante}>
-            <SelectTrigger>
+            <SelectTrigger aria-label={t("seleccionarDonante")}>
               <SelectValue placeholder={t("buscarPlaceholder")} />
             </SelectTrigger>
             <SelectContent>
@@ -98,7 +98,7 @@ export function VistaRendicionCuentas({
               </div>
               <div className="rounded-lg bg-muted p-4 dark:bg-surface-2">
                 <span className="text-xs text-muted-foreground">{t("totalEjecutado")}</span>
-                <div className="mt-1 font-mono text-xl font-bold text-marca-600 dark:text-marca-400">
+                <div className="mt-1 font-mono text-xl font-bold text-marca-700">
                   RD$ {rendicion.totales.totalEjecutadoLiberado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                 </div>
               </div>

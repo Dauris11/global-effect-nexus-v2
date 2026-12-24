@@ -269,7 +269,7 @@ export function FormularioEdicionExpediente({
             "animate-in fade-in slide-in-from-top-1 flex items-center gap-2.5 rounded-control p-3.5 text-xs font-medium duration-200",
             estado.estado === "ok"
               ? "border border-marca-500/30 bg-marca-500/15 text-marca-700"
-              : "border border-linea-fuerte bg-tinta text-white",
+              : "border border-linea-fuerte bg-tinta text-background",
           )}
         >
           {estado.estado === "ok" ? (

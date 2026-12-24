@@ -58,3 +58,21 @@ mes. Las páginas del portal son pesadas y pueden pasar de esos 10 ms; se sabrá
 - Sin caché compartida entre procesos (evita contratar R2): la portada puede tardar 5 minutos en reflejar un cambio y la lista de
   Inicio, 1 minuto.
 - Sin comprobar: todo lo que necesita sesión, las subidas, los PDF, Elly, las reuniones y la publicación misma.
+
+## Servicios de Cloudflare con el portal en Vercel (24 dic 2026)
+
+Cada uno está apagado hasta que tenga sus claves en Vercel. Para volver atrás se borran las claves y se vuelve a desplegar.
+
+**Turnstile (robots).** En el panel: Turnstile › Add widget, modo «Managed», con el dominio del preview de Vercel (y el definitivo
+cuando exista). Da dos claves: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`. Se ponen las dos y se vuelve a desplegar.
+Si nuestro servidor no alcanza a Cloudflare o la clave secreta está mal, se deja pasar (sigue el tope por IP). Si es el navegador
+de la persona el que no puede cargar la casilla, su envío se rechaza.
+**No activar el CAPTCHA en Supabase › Authentication:** la pantalla de entrar todavía no envía esa respuesta y nadie podría entrar.
+
+**AI Gateway (gasto de Claude).** AI › AI Gateway › Create gateway, con «Authenticated Gateway» encendido, y un token con permiso
+«AI Gateway: Run». `CLOUDFLARE_AI_GATEWAY_URL` = `https://gateway.ai.cloudflare.com/v1/[CUENTA]/[PUERTA]/anthropic` y
+`CLOUDFLARE_AI_GATEWAY_TOKEN`. La clave de Anthropic se queda igual. Solo actúa cuando `IA_PROVEEDOR` incluye `anthropic`. El portal
+pide que no se guarde el contenido, porque Elly recibe cédulas y notas.
+
+**No conviene ahora.** Poner Cloudflare delante de Vercel (Vercel lo desaconseja). El reloj de avisos en un Worker: Supabase Cron
+hace lo mismo sin otra cuenta. R2 para respaldos: pide forma de pago; se decide junto con Supabase Pro.

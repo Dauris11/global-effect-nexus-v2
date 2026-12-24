@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Utensils } from "@/components/ui/icon";
 
+import { ComprobacionHumana } from "@/components/seguridad/comprobacion-humana";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,6 +43,7 @@ export function FormularioComida({
     duplicado: string;
     fueraDeHora: string;
     invalido: string;
+    noPersona: string;
     cerrado: string;
   };
 }) {
@@ -66,7 +68,9 @@ export function FormularioComida({
         ? textos.fueraDeHora
         : estado.estado === "invalido"
           ? textos.invalido
-          : null;
+          : estado.estado === "no_persona"
+            ? textos.noPersona
+            : null;
 
   return (
     <form action={enviar} className="space-y-4">
@@ -80,7 +84,7 @@ export function FormularioComida({
           autoComplete="name"
           placeholder={textos.ejemploNombre}
           disabled={!abierto}
-          aria-invalid={mensaje !== null || undefined}
+          aria-invalid={(mensaje !== null && estado.estado !== "no_persona") || undefined}
         />
       </div>
 
@@ -92,6 +96,8 @@ export function FormularioComida({
       )}
 
       {enEspera && abierto && <p className="text-meta">{textos.avisoEspera}</p>}
+
+      {abierto && <ComprobacionHumana intento={estado} />}
 
       <Button type="submit" size="lg" className="w-full" disabled={enviando || !abierto}>
         {enviando ? <Loader2 className="animate-spin" /> : <Utensils />}

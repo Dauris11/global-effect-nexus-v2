@@ -96,7 +96,7 @@ export function DialogoLiberarFondo({ fondos }: { fondos: FondoItem[] }) {
               <div className="space-y-1.5">
                 <Label>{t("nombre")}</Label>
                 <Select value={fondoId} onValueChange={setFondoId}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("nombre")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -116,7 +116,7 @@ export function DialogoLiberarFondo({ fondos }: { fondos: FondoItem[] }) {
 
               <div className="space-y-1.5">
                 <Label>{t("montoALiberar")}</Label>
-                <Input
+                <Input aria-label={t("montoALiberar")}
                   type="number"
                   step="0.01"
                   max={fondoSeleccionado?.saldoRestringidoDisponible}
@@ -128,7 +128,7 @@ export function DialogoLiberarFondo({ fondos }: { fondos: FondoItem[] }) {
 
               <div className="space-y-1.5">
                 <Label>{t("soporte")}</Label>
-                <Input
+                <Input aria-label={t("soporte")}
                   value={documentoReferencia}
                   onChange={(e) => setDocumentoReferencia(e.target.value)}
                 />
@@ -136,7 +136,7 @@ export function DialogoLiberarFondo({ fondos }: { fondos: FondoItem[] }) {
 
               <div className="space-y-1.5">
                 <Label>{t("justificacion")}</Label>
-                <Textarea
+                <Textarea aria-label={t("justificacion")}
                   rows={3}
                   value={justificacion}
                   onChange={(e) => setJustificacion(e.target.value)}

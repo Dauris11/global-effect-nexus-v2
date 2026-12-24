@@ -18,6 +18,7 @@ import {
   urlLogoCorreo,
 } from "@/lib/correos-plantillas";
 import { destinoSeguro } from "@/lib/destino-seguro";
+import { esPersona } from "@/lib/turnstile";
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
 import { esRol, esRolTotal, PORTAL_POR_ROL } from "@/lib/rbac";
 import { puedeVerComo } from "@/lib/roles";
@@ -344,7 +345,10 @@ export async function confirmarEscrituraSuplantada(): Promise<{ ok: boolean }> {
 export async function solicitarRecuperacionContrasena(
   correo: string,
   localeSolicitado?: string,
-): Promise<{ ok: true }> {
+  comprobacion?: string,
+): Promise<{ ok: true } | { ok: false }> {
+  if (!(await esPersona(comprobacion))) return { ok: false };
+
   const email = correo.trim().toLowerCase();
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: true };

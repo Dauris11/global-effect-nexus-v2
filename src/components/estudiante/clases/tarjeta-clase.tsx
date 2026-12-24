@@ -43,7 +43,7 @@ export async function TarjetaClase({
           className={cn(
             "relative flex h-24 items-end overflow-hidden p-3 text-white",
             !clase.portada_url &&
-              (clase.origen === "g360" ? "bg-marca-500" : "bg-tinta"),
+              (clase.origen === "g360" ? "bg-marca-500" : "bg-tinta dark:bg-muted"),
           )}
         >
           {clase.portada_url && (
@@ -55,7 +55,7 @@ export async function TarjetaClase({
             />
           )}
           {clase.codigo && (
-            <span className="relative z-10 rounded-control bg-tinta/75 px-2 py-0.5 text-xs font-semibold text-white">
+            <span className="relative z-10 rounded-control bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">
               {clase.codigo}
             </span>
           )}

@@ -187,7 +187,7 @@ export function DialogoMovimiento({
                   </div>
                 ) : (
                   <div className="space-y-1">
-                    <Label htmlFor="mov-centro">Centro de Imputación</Label>
+                    <Label htmlFor="mov-centro">{t("centroImputacion")}</Label>
                     <Select value={centroCostoId} onValueChange={setCentroCostoId}>
                       <SelectTrigger id="mov-centro">
                         <SelectValue />

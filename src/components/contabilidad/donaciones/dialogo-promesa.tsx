@@ -89,7 +89,7 @@ export function DialogoPromesa({
               <div className="space-y-1.5">
                 <Label>{t("donante")}</Label>
                 <Select value={terceroId} onValueChange={setTerceroId}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t("donante")}>
                     <SelectValue placeholder={t("seleccioneDonante")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -105,7 +105,7 @@ export function DialogoPromesa({
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>{t("montoTotalCompromiso")}</Label>
-                  <Input
+                  <Input aria-label={t("montoTotalCompromiso")}
                     type="number"
                     step="0.01"
                     min="0.01"
@@ -118,7 +118,7 @@ export function DialogoPromesa({
                 <div className="space-y-1.5">
                   <Label>{t("moneda")}</Label>
                   <Select value={moneda} onValueChange={(v: "DOP" | "USD") => setMoneda(v)}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("moneda")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -135,7 +135,7 @@ export function DialogoPromesa({
                 <div className="space-y-1.5">
                   <Label>{t("frecuenciaCobro")}</Label>
                   <Select value={frecuencia} onValueChange={(v: "unica" | "mensual" | "trimestral" | "semestral" | "anual") => setFrecuencia(v)}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("frecuenciaCobro")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -149,7 +149,7 @@ export function DialogoPromesa({
                 </div>
                 <div className="space-y-1.5">
                   <Label>{t("numeroCuotas")}</Label>
-                  <Input
+                  <Input aria-label={t("numeroCuotas")}
                     type="number"
                     min="1"
                     max="60"
@@ -163,12 +163,12 @@ export function DialogoPromesa({
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>{t("fechaInicioCobro")}</Label>
-                  <Input type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} required />
+                  <Input aria-label={t("fechaInicioCobro")} type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} required />
                 </div>
                 <div className="space-y-1.5">
                   <Label>{t("fondoDestino")}</Label>
                   <Select value={fondoId} onValueChange={setFondoId}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("fondoDestino")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -184,7 +184,7 @@ export function DialogoPromesa({
 
               <div className="space-y-1.5">
                 <Label>{t("notasOpcionales")}</Label>
-                <Input value={notas} onChange={(e) => setNotas(e.target.value)} />
+                <Input aria-label={t("notasOpcionales")} value={notas} onChange={(e) => setNotas(e.target.value)} />
               </div>
             </PasoFormulario>
 

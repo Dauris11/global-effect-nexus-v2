@@ -133,7 +133,7 @@ export function TablaSolicitudesCxp({
 
   return (
     <>
-      <div className="overflow-x-auto rounded-card border border-linea bg-card shadow-card">
+      <div className="relative overflow-x-auto rounded-card border border-linea bg-card shadow-card">
         <table className="w-full min-w-[880px] text-sm">
           <thead className="border-b border-linea text-left text-xs font-medium uppercase tracking-wider text-tinta-2">
             <tr>

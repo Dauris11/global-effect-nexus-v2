@@ -98,6 +98,7 @@ export function PanelRevisionComprobante({
             />
           </div>
           <select
+            aria-label={t("filterStatus")}
             value={filtroEstado}
             onChange={(e) => setFiltroEstado(e.target.value)}
             className="campo"
@@ -232,6 +233,7 @@ export function PanelRevisionComprobante({
                 {t("linkProject")}
               </label>
               <select
+                aria-label={t("linkProject")}
                 value={proyectoId}
                 onChange={(e) => setProyectoId(e.target.value)}
                 className="campo w-full"
@@ -279,7 +281,7 @@ export function PanelRevisionComprobante({
               <label className="text-xs font-semibold text-tinta">
                 {t("notesLabel")}
               </label>
-              <textarea
+              <textarea aria-label={t("notesLabel")}
                 value={observacion}
                 onChange={(e) => setObservacion(e.target.value)}
                 className="campo h-auto min-h-20 w-full rounded-area py-3 pointer-coarse:h-auto"

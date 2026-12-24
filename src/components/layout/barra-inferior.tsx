@@ -121,7 +121,7 @@ export function BarraInferior({
                     data-insignia
                     className={cn(
                       "absolute -top-1.5 left-3 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-background px-1 text-[10px] leading-none font-semibold tabular-nums",
-                      esRoja(numeros) ? "bg-status-danger text-white" : "bg-tinta text-background",
+                      esRoja(numeros) ? "bg-status-danger text-background" : "bg-tinta text-background",
                     )}
                   >
                     {numero > 99 ? "99+" : numero}

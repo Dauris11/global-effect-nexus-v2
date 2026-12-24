@@ -86,7 +86,7 @@ export function GaleriaEvidencias({
           className={cn(
             "rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-95",
             liceoFiltro === "todos"
-              ? "bg-marca-600 text-white"
+              ? "bg-primary text-primary-foreground"
               : "border border-linea-fuerte bg-card text-tinta-2 hover:bg-muted/60",
           )}
         >
@@ -102,7 +102,7 @@ export function GaleriaEvidencias({
               className={cn(
                 "rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-95",
                 liceoFiltro === lic.id
-                  ? "bg-marca-600 text-white"
+                  ? "bg-primary text-primary-foreground"
                   : "border border-linea-fuerte bg-card text-tinta-2 hover:bg-muted/60",
               )}
             >
@@ -248,7 +248,7 @@ export function GaleriaEvidencias({
                           alt={`Evidencia ${idx + 1}`}
                           className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
-                        <span className="absolute bottom-1 right-1 flex size-6 items-center justify-center rounded-full bg-tinta/70 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span className="absolute bottom-1 right-1 flex size-6 items-center justify-center rounded-full bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity">
                           <Eye className="size-4" />
                         </span>
                       </button>

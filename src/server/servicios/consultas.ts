@@ -43,6 +43,8 @@ export async function estadosDeServicios(): Promise<Record<ClaveServicio, Estado
     resend: fallando ? "con_fallos" : resend,
     sfu: puesta(sfuConfigurado() ? "sí" : undefined),
     turn: puesta(turnConfigurado() ? "sí" : undefined),
+    turnstile: puesta(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY, process.env.TURNSTILE_SECRET_KEY),
+    puertaIa: puesta(process.env.CLOUDFLARE_AI_GATEWAY_URL, process.env.CLOUDFLARE_AI_GATEWAY_TOKEN),
     tasareal: puesta(process.env.TASAREAL_API_KEY),
     google: "en_su_panel",
     push: puesta(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY),

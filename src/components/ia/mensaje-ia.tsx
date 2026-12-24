@@ -60,7 +60,7 @@ export function MensajeIA({
         className={cn(
           "max-w-[86%] min-w-0 rounded-card px-3.5 py-2.5",
           mio
-            ? "bg-marca-600 text-white shadow-card"
+            ? "bg-primary text-primary-foreground shadow-card"
             : "border-linea/70 bg-muted/65 text-tinta border",
         )}
       >
@@ -121,7 +121,7 @@ export function MensajeIA({
 
         <div className="mt-1.5 flex items-center justify-between gap-2">
           {mensaje.hora ? (
-            <p className={cn("text-xs", mio ? "text-white/80" : "text-tinta-3")}>{mensaje.hora}</p>
+            <p className={cn("text-xs", mio ? "text-primary-foreground" : "text-tinta-3")}>{mensaje.hora}</p>
           ) : (
             <span />
           )}

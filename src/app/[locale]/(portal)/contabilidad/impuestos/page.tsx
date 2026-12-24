@@ -257,7 +257,7 @@ export default async function PaginaImpuestos({
                 </div>
                 <div className="flex justify-between py-1">
                   <span className="text-muted-foreground font-sans">{t("itbisRetenido")}:</span>
-                  <span className="font-bold text-marca-600 dark:text-marca-400">
+                  <span className="font-bold text-marca-700">
                     RD$ {resIt1.itbisRetenidoProveedores.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -277,7 +277,7 @@ export default async function PaginaImpuestos({
                 </div>
                 <div className="flex justify-between py-1">
                   <span className="text-muted-foreground font-sans">{t("isrRetenidoHonorarios")}:</span>
-                  <span className="font-bold text-marca-600 dark:text-marca-400">
+                  <span className="font-bold text-marca-700">
                     RD$ {resIr17.retencionHonorarios.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -307,7 +307,7 @@ export default async function PaginaImpuestos({
                 </div>
                 <div className="flex justify-between py-1 font-sans font-semibold">
                   <span>{t("superavitSocial")}:</span>
-                  <span className="font-mono text-marca-600 dark:text-marca-400">
+                  <span className="font-mono text-marca-700">
                     RD$ {resIsfl01.superavitDeficit.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                   </span>
                 </div>

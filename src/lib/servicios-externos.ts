@@ -29,6 +29,8 @@ export const SERVICIOS_EXTERNOS = [
   { clave: "resend", grupo: "limite", logo: "resend.svg", panel: "https://resend.com/domains" },
   { clave: "sfu", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
   { clave: "turn", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
+  { clave: "turnstile", grupo: "gratis", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
+  { clave: "puertaIa", grupo: "gratis", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
   { clave: "tasareal", grupo: "limite", logo: "tasareal.png", panel: "https://tasareal.com" },
   { clave: "google", grupo: "gratis", logo: "google.svg", panel: "https://console.cloud.google.com" },
   { clave: "push", grupo: "gratis", logo: null, panel: null },

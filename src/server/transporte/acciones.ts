@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
+import { esPersona } from "@/lib/turnstile";
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
 import {
   fechaHoyRD,
@@ -241,13 +242,15 @@ async function registrarInscripcionDiaria(
 
 /** Puerta pública `/transporte`: la única acción sin sesión, acotada por IP. */
 export async function inscribirPuntualDiaria(
-  datos: DatosInscripcion,
+  datos: DatosInscripcion & { comprobacion?: string },
 ): Promise<{ ok: boolean; mensaje?: string }> {
   const cabeceras = await headers();
   const ip = ipDeCabeceras(cabeceras);
   if (!(await permitirFrecuencia(`transporte_publico:${ip}`, 12, 10 * 60_000))) {
     return { ok: false, mensaje: "tope_invitados" };
   }
+  if (!(await esPersona(datos.comprobacion))) return { ok: false, mensaje: "no_persona" };
+
   return registrarInscripcionDiaria(datos, "publica", null);
 }
 

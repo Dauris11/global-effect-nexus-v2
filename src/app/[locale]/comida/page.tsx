@@ -91,6 +91,7 @@ export default async function PaginaComida({
               duplicado: t("duplicate"),
               fueraDeHora: t("outOfTime", horas),
               invalido: t("invalid"),
+              noPersona: t("notHuman"),
               cerrado: t("closed"),
             }}
           />

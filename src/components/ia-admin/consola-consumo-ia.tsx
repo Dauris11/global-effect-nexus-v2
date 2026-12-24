@@ -294,7 +294,7 @@ export function ConsolaConsumoIA({
                   className={cn(
                     "shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                     activo
-                      ? "border-marca-700 bg-marca-700 text-white"
+                      ? "border-primary bg-primary text-primary-foreground"
                       : "border-linea bg-background text-tinta-2 hover:border-marca-500 hover:text-tinta",
                   )}
                 >

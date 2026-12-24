@@ -27,15 +27,18 @@ const supabaseWs = supabase.replace(/^https:/, "wss:");
  * - `frame-ancestors 'none'`: nadie puede incrustar el portal (clickjacking).
  * Probado en `/`, `/login`, `/comida` y `/transporte` sin errores de CSP en consola.
  */
+/** Turnstile (comprobación de que es una persona) solo se permite cuando está encendido. */
+const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? " https://challenges.cloudflare.com" : "";
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${esProduccion ? "" : " 'unsafe-eval'"}`,
+  `script-src 'self' 'unsafe-inline'${turnstile}${esProduccion ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabase} https://server.arcgisonline.com https://lh3.googleusercontent.com https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com`,
   "font-src 'self' data:",
   `media-src 'self' blob: ${supabase}`,
   `connect-src 'self' ${supabase} ${supabaseWs} wss://api.elevenlabs.io`,
-  `frame-src https://www.google.com ${supabase}`,
+  `frame-src https://www.google.com ${supabase}${turnstile}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

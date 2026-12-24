@@ -172,7 +172,8 @@
       "send": "Send link",
       "sent": "If the email is registered, we sent you a link. Check your inbox and spam folder.",
       "backToLogin": "Back to sign in",
-      "metaTitle": "Recover password"
+      "metaTitle": "Recover password",
+      "notHuman": "We could not confirm you are a person. Wait for the check to finish and try again."
     },
     "newPassword": {
       "title": "Create your new password",
@@ -689,7 +690,8 @@
     "reviewError": "Could not save. Try again.",
     "nameLabel": "Your full name",
     "nameExample": "E.g. Ana Pérez",
-    "waitlistShort": "List closed: you join the waitlist, meal not guaranteed."
+    "waitlistShort": "List closed: you join the waitlist, meal not guaranteed.",
+    "notHuman": "We could not confirm you are a person. Wait for the check to finish and try again."
   },
   "portal": {
     "openMenu": "Open menu",
@@ -5452,7 +5454,8 @@
       "markObserved": "Mark as observed",
       "reject": "Reject",
       "approveAndValidate": "Approve and validate",
-      "saveError": "The review could not be saved. Try again."
+      "saveError": "The review could not be saved. Try again.",
+      "filterStatus": "Filter by status"
     },
     "bancos": {
       "titulo": "Banks",
@@ -7565,7 +7568,8 @@
       "pasos": {
         "datos": "Fund details",
         "restriccion": "Donor restriction"
-      }
+      },
+      "codigo": "Code"
     },
     "presupuesto": {
       "titulo": "Budget",
@@ -8299,7 +8303,8 @@
         "articulo": "Item",
         "cuentas": "Accounting accounts"
       },
-      "colAsiento": "Entry"
+      "colAsiento": "Entry",
+      "centroImputacion": "Cost center"
     },
     "reportesFinancieros": {
       "antetitulo": "Accounting",
@@ -11165,7 +11170,8 @@
     "activatesAt": "The button turns on at {hora}",
     "finishTripConfirm": "Have you finished the trip?",
     "finishTripYes": "Yes, finished",
-    "finishTripNo": "No, still driving"
+    "finishTripNo": "No, still driving",
+    "notHuman": "We could not confirm you are a person. Wait for the check to finish and try again."
   },
   "permisosAdmin": {
     "title": "Permissions",
@@ -13840,6 +13846,18 @@
         "purpose": "Fills in a supplier’s details",
         "cost": "Free. Not an official service",
         "missing": "The supplier is filled in by hand"
+      },
+      "turnstile": {
+        "name": "Robot control (Cloudflare Turnstile)",
+        "purpose": "Stops automated programs on meals, transport and password recovery",
+        "cost": "Free",
+        "missing": "Optional. Only the attempt limit remains"
+      },
+      "puertaIa": {
+        "name": "AI spending control (Cloudflare AI Gateway)",
+        "purpose": "Spending cap and usage for Claude, without storing conversations",
+        "cost": "Free. Claude is paid separately",
+        "missing": "Optional. Elly talks to Claude directly"
       }
     }
   },
