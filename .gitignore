@@ -73,3 +73,4 @@ docs/tesis/word/
 
 # Fuentes pesadas de la portada (video original de 130 MB): no se publican ni se versionan.
 /media-fuente/
+.vercel
