@@ -74,7 +74,7 @@ export function DialogoDepreciacion() {
           )}
 
           <div className="grid gap-4 py-4 text-sm">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label htmlFor="dep-anio">{t("anio")}</Label>
                 <Input

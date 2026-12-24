@@ -163,7 +163,7 @@ function PanelPeriodo({
           </select>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid sm:grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="periodo-desde">{t("desde")}</Label>
           <Input id="periodo-desde" name="desde" type="date" required min={hoy} defaultValue={hoy} className="text-base sm:text-sm" />

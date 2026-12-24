@@ -131,7 +131,7 @@ export function DialogoNuevaNomina() {
               </PasoFormulario>
 
               <PasoFormulario titulo={t("pasos.fechas")}>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <Label htmlFor="nom-corte">{t("fechaCorte")}</Label>
                     <Input

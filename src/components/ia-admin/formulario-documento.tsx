@@ -47,24 +47,24 @@ export function FormularioDocumento({
       <FormularioGuiado>
         <PasoFormulario titulo={t("pasos.documento")}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="doc-titulo">{t("knowledge.docTitle")}</Label>
               <Input id="doc-titulo" name="titulo" required maxLength={160} defaultValue={documento?.titulo} />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="doc-fuente">{t("knowledge.source")}</Label>
               <Input id="doc-fuente" name="fuente" required maxLength={240} placeholder={t("knowledge.sourceHint")} defaultValue={documento?.fuente} />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="doc-version">{t("knowledge.version")}</Label>
               <Input id="doc-version" name="version" maxLength={40} defaultValue={documento?.version} />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
                 <Label htmlFor="doc-verificado">{t("knowledge.verifiedOn")}</Label>
                 <Input id="doc-verificado" name="verificado_el" type="date" defaultValue={documento?.verificadoEl} />
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label htmlFor="doc-vigente">{t("knowledge.validUntil")}</Label>
                 <Input id="doc-vigente" name="vigente_hasta" type="date" defaultValue={documento?.vigenteHasta} />
               </div>
@@ -93,7 +93,7 @@ export function FormularioDocumento({
         </PasoFormulario>
 
         <PasoFormulario titulo={t("pasos.contenido")}>
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="doc-texto">{t("knowledge.text")}</Label>
             <textarea
               id="doc-texto"

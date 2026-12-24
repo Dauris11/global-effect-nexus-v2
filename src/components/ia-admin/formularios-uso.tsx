@@ -79,22 +79,22 @@ export function FormularioCuota() {
 
   return (
     <form action={accion} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
-      <div>
+      <div className="space-y-1.5">
         <Label htmlFor="cuota-alcance">{t("quotas.scope")}</Label>
         <select id="cuota-alcance" name="alcance" className={SELECT} defaultValue="rol">
           <option value="rol">{t("quotas.scopeRole")}</option>
           <option value="usuario">{t("quotas.scopeUser")}</option>
         </select>
       </div>
-      <div>
+      <div className="space-y-1.5">
         <Label htmlFor="cuota-quien">{t("quotas.who")}</Label>
         <Input id="cuota-quien" name="quien" required placeholder={t("quotas.whoHint")} />
       </div>
-      <div>
+      <div className="space-y-1.5">
         <Label htmlFor="cuota-tokens">{t("quotas.tokens")}</Label>
         <Input id="cuota-tokens" name="tokens_mes" type="number" min={1} required />
       </div>
-      <div>
+      <div className="space-y-1.5">
         <Label htmlFor="cuota-aviso">{t("quotas.warnAt")}</Label>
         <Input id="cuota-aviso" name="aviso_pct" type="number" min={1} max={100} defaultValue={80} />
       </div>
@@ -115,19 +115,19 @@ export function FormularioPrecio() {
 
   return (
     <form action={accion} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
-      <div>
+      <div className="space-y-1.5">
         <Label htmlFor="precio-modelo">{t("prices.model")}</Label>
         <Input id="precio-modelo" name="modelo" required />
       </div>
-      <div>
+      <div className="space-y-1.5">
         <Label htmlFor="precio-entrada">{t("prices.input")}</Label>
         <Input id="precio-entrada" name="entrada" inputMode="decimal" required />
       </div>
-      <div>
+      <div className="space-y-1.5">
         <Label htmlFor="precio-salida">{t("prices.output")}</Label>
         <Input id="precio-salida" name="salida" inputMode="decimal" required />
       </div>
-      <div>
+      <div className="space-y-1.5">
         <Label htmlFor="precio-cache">{t("prices.cache")}</Label>
         <Input id="precio-cache" name="cache" inputMode="decimal" defaultValue="0" />
       </div>
@@ -240,23 +240,23 @@ export function EditorAgente({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor={`ag-mod-${clave}`}>{t("agents.model")}</Label>
             <Input id={`ag-mod-${clave}`} name="modelo" defaultValue={modelo} />
           </div>
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor={`ag-max-${clave}`}>{t("agents.maxTokens")}</Label>
             <Input id={`ag-max-${clave}`} name="max_tokens" type="number" min={0} defaultValue={maxTokens ?? 0} />
           </div>
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor={`ag-lim-${clave}`}>{t("agents.hourlyLimit")}</Label>
             <Input id={`ag-lim-${clave}`} name="limite_hora" type="number" min={1} max={1000} defaultValue={limiteHora} />
           </div>
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor={`ag-pasos-${clave}`}>{t("agents.maxActionSteps")}</Label>
             <Input id={`ag-pasos-${clave}`} name="max_pasos_accion" type="number" min={1} max={20} defaultValue={maxPasosAccion} />
           </div>
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor={`ag-est-${clave}`}>{t("agents.responseStyle")}</Label>
             <select id={`ag-est-${clave}`} name="estilo_respuesta" defaultValue={estiloRespuesta} className={SELECT}>
               <option value="conciso">{t("agents.styleConcise")}</option>

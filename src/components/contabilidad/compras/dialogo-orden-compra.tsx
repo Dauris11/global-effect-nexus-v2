@@ -137,7 +137,7 @@ export function DialogoOrdenCompra({
 
           <FormularioGuiado>
             <PasoFormulario titulo={t("pasos.datos")}>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>{t("proveedor")}</Label>
                   <Select value={proveedorId} onValueChange={setProveedorId}>

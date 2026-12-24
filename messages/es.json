@@ -8842,7 +8842,7 @@
     },
     "console": {
       "statusActive": "IA Activa",
-      "statusInactive": "Sin clave IA",
+      "statusInactive": "IA sin activar",
       "btnParameters": "Editar parámetros y reglas",
       "btnBudget": "Ajustar presupuesto",
       "groupBy": "Agrupar por:",

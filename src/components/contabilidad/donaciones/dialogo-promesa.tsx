@@ -160,7 +160,7 @@ export function DialogoPromesa({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>{t("fechaInicioCobro")}</Label>
                   <Input aria-label={t("fechaInicioCobro")} type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} required />

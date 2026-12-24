@@ -114,7 +114,7 @@ export function DialogoDonacion({
                 </Select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>{t("fecha")}</Label>
                   <Input aria-label={t("fecha")} type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} required />

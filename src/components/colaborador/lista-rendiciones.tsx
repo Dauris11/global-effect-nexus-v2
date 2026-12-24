@@ -360,7 +360,7 @@ export function ListaRendiciones({ rendiciones, puedeRevisar }: ListaRendiciones
                 )}
               </div>
 
-              <div>
+              <div className="space-y-1.5">
                 <Label htmlFor="motivo">{t("rejectReasonOptional")}</Label>
                 <Textarea
                   id="motivo"

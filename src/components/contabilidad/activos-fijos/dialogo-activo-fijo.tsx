@@ -137,7 +137,7 @@ export function DialogoActivoFijo({
             </PasoFormulario>
 
             <PasoFormulario titulo={t("pasos.adquisicion")}>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <Label htmlFor="af-centro">{t("centroCosto")}</Label>
                   <Select value={centroCostoId} onValueChange={setCentroCostoId} required>

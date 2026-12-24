@@ -198,8 +198,8 @@ export default async function PaginaDev({
 function Fila({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
     <div className="flex justify-between gap-3">
-      <dt className="text-meta">{etiqueta}</dt>
-      <dd className="text-right font-medium tabular-nums">{valor}</dd>
+      <dt className="text-meta shrink-0">{etiqueta}</dt>
+      <dd className="min-w-0 text-right font-medium wrap-anywhere tabular-nums">{valor}</dd>
     </div>
   );
 }

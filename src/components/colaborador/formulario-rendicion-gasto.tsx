@@ -255,7 +255,7 @@ export function FormularioRendicionGasto({
         <form onSubmit={manejarEnvio} className="space-y-4">
           <FormularioGuiado>
           <PasoFormulario titulo={t("pasos.solicitud")}>
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="solicitud_id">{t("authorizingRequest")}</Label>
             <select
               id="solicitud_id"
@@ -322,7 +322,7 @@ export function FormularioRendicionGasto({
 
           {/* Formulario de Campos Fiscales */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="proveedor">{t("providerName")}</Label>
               <Input
                 id="proveedor"
@@ -333,7 +333,7 @@ export function FormularioRendicionGasto({
               />
             </div>
 
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="rnc">{t("providerRnc")}</Label>
               <Input
                 id="rnc"
@@ -344,7 +344,7 @@ export function FormularioRendicionGasto({
               />
             </div>
 
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="ncf">{t("ncf")}</Label>
               <Input
                 id="ncf"
@@ -355,7 +355,7 @@ export function FormularioRendicionGasto({
               />
             </div>
 
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="fecha_comprobante">{t("receiptDate")}</Label>
               <Input
                 id="fecha_comprobante"
@@ -372,7 +372,7 @@ export function FormularioRendicionGasto({
 
           <PasoFormulario titulo={t("pasos.montos")}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="monto_total">{t("totalAmount")} (RD$)</Label>
               <Input
                 id="monto_total"
@@ -387,7 +387,7 @@ export function FormularioRendicionGasto({
               />
             </div>
 
-            <div>
+            <div className="space-y-1.5">
               <Label htmlFor="monto_itbis">{t("itbisAmount")} (RD$)</Label>
               <Input
                 id="monto_itbis"
@@ -478,7 +478,7 @@ export function FormularioRendicionGasto({
             </div>
           )}
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="concepto">{t("conceptDescription")}</Label>
             <Textarea
               id="concepto"

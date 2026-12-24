@@ -311,7 +311,7 @@ export function BuzonTareaMoodle({
                 onSubiendoCambio={setSubiendo}
               />
 
-              <div>
+              <div className="space-y-1.5">
                 <Label htmlFor="respuesta-escrita">{t("answerText")}</Label>
                 <Textarea
                   id="respuesta-escrita"
@@ -323,7 +323,7 @@ export function BuzonTareaMoodle({
                 />
               </div>
 
-              <div>
+              <div className="space-y-1.5">
                 <Label htmlFor="comentarios">{t("studentNotesOptional")}</Label>
                 <Textarea
                   id="comentarios"

@@ -8842,7 +8842,7 @@
     },
     "console": {
       "statusActive": "AI Active",
-      "statusInactive": "No API Key",
+      "statusInactive": "AI not active",
       "btnParameters": "Edit parameters and rules",
       "btnBudget": "Adjust budget",
       "groupBy": "Group by:",
