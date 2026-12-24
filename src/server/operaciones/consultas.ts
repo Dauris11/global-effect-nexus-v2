@@ -71,6 +71,7 @@ export async function tareasDelTablero({
   usuarioId,
   puedeTodo,
   soloMias = false,
+  asignadasPorMi = false,
   proyectoId = null,
 }: {
   usuarioId: string;
@@ -78,6 +79,8 @@ export async function tareasDelTablero({
   puedeTodo: boolean;
   /** «Mis tareas»: solo las que tengo asignadas, sea cual sea mi permiso. */
   soloMias?: boolean;
+  /** «Las que asigné»: las que repartí a otras personas y no tengo yo. */
+  asignadasPorMi?: boolean;
   /** Solo las de un proyecto (detalle del proyecto, agrupadas por actividad). Con las mismas reglas de visibilidad. */
   proyectoId?: string | null;
 }): Promise<TareaTablero[]> {
@@ -112,7 +115,12 @@ export async function tareasDelTablero({
        LEFT JOIN proyecto p ON p.id = t.proyecto_id
        LEFT JOIN actividad a ON a.id = t.actividad_id
       WHERE t.estado IN ('por_hacer', 'pendiente', 'en_progreso', 'en_revision', 'completada')
-        AND (CASE WHEN $3::boolean
+        AND (CASE WHEN $5::boolean
+                  THEN EXISTS (SELECT 1 FROM tarea_asignado ta
+                                WHERE ta.tarea_id = t.id AND ta.asignado_por = $1)
+                       AND NOT EXISTS (SELECT 1 FROM tarea_asignado ta
+                                        WHERE ta.tarea_id = t.id AND ta.usuario_id = $1)
+                  WHEN $3::boolean
                   THEN EXISTS (SELECT 1 FROM tarea_asignado ta
                                 WHERE ta.tarea_id = t.id AND ta.usuario_id = $1)
                   ELSE ($2::boolean
@@ -130,7 +138,7 @@ export async function tareasDelTablero({
                END,
                t.fecha_limite NULLS LAST,
                t.created_at`,
-    [usuarioId, puedeTodo, soloMias, proyectoId],
+    [usuarioId, puedeTodo, soloMias, proyectoId, asignadasPorMi],
   );
   return filas.map((f) => ({ ...f, asignados_personas: conUrls(f.asignados_personas) }));
 }

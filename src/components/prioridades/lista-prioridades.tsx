@@ -257,7 +257,7 @@ function Fila({
   const [reasignando, setReasignando] = useState(false);
   const permisos = usePermisos();
   // Solo se ofrece a quien reparte trabajo; la acción vuelve a exigir el permiso.
-  const reasignable = !soloLectura && item.tipo.startsWith("tarea_") && item.accion.action === "tarea:hecha" && Boolean(item.responsableId) && Boolean(permisos?.has("operaciones.escribir"));
+  const reasignable = !soloLectura && item.tipo.startsWith("tarea_") && (item.accion.action === "tarea:hecha" || Boolean(item.esperandoA)) && Boolean(item.responsableId) && Boolean(permisos?.has("operaciones.escribir"));
   const rechazable = item.accionSecundaria?.action === "solicitud:rechazar";
   const vistaRapida = useVistaRapida();
   const avisar = useToast();

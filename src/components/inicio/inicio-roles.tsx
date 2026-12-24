@@ -51,7 +51,7 @@ export async function InicioDocente({ usuario, lista: listaP, locale, mensajes, 
   const n = entregas.reduce((s, i) => s + (i.cantidad ?? 1), 0);
   const m = new Set(entregas.map((i) => i.grupoClave)).size;
   const sinClases = clases.todas.length === 0;
-  const otros = lista.total - entregas.length;
+  const otros = lista.total - lista.esperando.length - entregas.length;
   const resumen = n > 0 ? t("teacher.summary", { n, m }) : otros > 0 ? t("teacher.summaryOther", { n: otros }) : t("teacher.upToDate");
 
   return (
@@ -75,7 +75,7 @@ export async function InicioDocente({ usuario, lista: listaP, locale, mensajes, 
             <section aria-labelledby="doc-calificar" className="space-y-3">
               <h2 id="doc-calificar" className="text-section">{t("teacher.toGrade")}</h2>
               <NextIntlClientProvider messages={mensajes}>
-                {lista.total === 0 ? <p className="text-meta">{t("teacher.upToDate")}</p> : <ListaDePrioridades lista={{ ...lista, esperando: [] }} soloLectura={soloLectura} />}
+                {lista.total === 0 ? <p className="text-meta">{t("teacher.upToDate")}</p> : <ListaDePrioridades lista={lista} soloLectura={soloLectura} />}
               </NextIntlClientProvider>
             </section>
 
@@ -168,7 +168,7 @@ export async function InicioEstudiante({ usuario, lista: listaP, locale, mensaje
           <section aria-labelledby="est-hacer" className="space-y-3">
             <h2 id="est-hacer" className="text-section">{t("student.todo")}</h2>
             <NextIntlClientProvider messages={mensajes}>
-              {lista.total === 0 ? <p className="text-meta">{t("upToDate")}</p> : <ListaDePrioridades lista={{ ...lista, esperando: [] }} soloLectura={soloLectura} />}
+              {lista.total === 0 ? <p className="text-meta">{t("upToDate")}</p> : <ListaDePrioridades lista={lista} soloLectura={soloLectura} />}
             </NextIntlClientProvider>
           </section>
 
@@ -252,7 +252,7 @@ export async function InicioHabitudes({ usuario, lista: listaP, locale, mensajes
         <section aria-labelledby="hab-hacer" className="min-w-0 space-y-3 lg:col-span-2">
           <h2 id="hab-hacer" className="text-section">{t("habitudes.todo")}</h2>
           <NextIntlClientProvider messages={mensajes}>
-            {lista.total === 0 ? <p className="text-meta">{t("upToDate")}</p> : <ListaDePrioridades lista={{ ...lista, esperando: [] }} soloLectura={soloLectura} />}
+            {lista.total === 0 ? <p className="text-meta">{t("upToDate")}</p> : <ListaDePrioridades lista={lista} soloLectura={soloLectura} />}
           </NextIntlClientProvider>
         </section>
         <LateralInicio agenda={agenda} accesos={acceso} locale={locale} />

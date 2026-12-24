@@ -779,6 +779,8 @@
       "link_role_assignments": "Assign by role"
     },
     "tasks": {
+      "mine": "Mine",
+      "assignedByMe": "Assigned by me",
       "title": "Tasks",
       "description": "Drag a card to change its status, or use the card menu.",
       "new": "Create task"

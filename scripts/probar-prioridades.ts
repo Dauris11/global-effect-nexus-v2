@@ -100,6 +100,13 @@ test("(c) owner ve los escalados (de otro, > 3 días vencido) y los demás no", 
   assert.equal(filtrarVisibles([viejo], ctx("admin", "ana"), diaDe).length, 0);
 });
 
+test("(d) lo que repartí y espera a otro lo veo yo, y a dirección no le sale como escalado", () => {
+  const delegada = item({ tipo: "tarea_vencida", venceEn: en(-9), responsableId: "luis", esperandoA: "Luis", id: "tarea_vencida:d" });
+
+  assert.equal(esVisible(delegada, ctx("admin", "ana"), diaDe), true);
+  assert.equal(filtrarVisibles([delegada], ctx("owner", "dir"), diaDe)[0].escalado, undefined);
+});
+
 test("owner ve el proyecto atrasado de todos", () => {
   const p = item({ tipo: "proyecto_atrasado", venceEn: en(-1), responsableId: "luis" });
 

@@ -18,6 +18,8 @@ export function diasVencido(item: PrioridadItem, hoy: string, diaDe: DiaDe): num
 /** Ítem de otro responsable con más de 3 días vencido: lo ve dirección aunque no sea suyo. */
 export function esEscalado(item: PrioridadItem, ctx: ContextoPrioridades, diaDe: DiaDe): boolean {
   return (
+    // Lo que yo repartí no «escala» a mí: ya sale en «Esperando a otros».
+    item.esperandoA === undefined &&
     item.severidad === "vencido" &&
     diasVencido(item, ctx.hoy, diaDe) > DIAS_PARA_ESCALAR &&
     item.responsableId !== undefined &&
@@ -30,6 +32,7 @@ export function esEscalado(item: PrioridadItem, ctx: ContextoPrioridades, diaDe:
  *   (a) `responsableId === userId`; o
  *   (b) su tipo está en MIS responsabilidades y no tiene responsable asignado; o
  *   (c) es escalado y soy owner (el developer NO: no recibe prioridades de negocio).
+ *   (d) lo pedí o lo repartí yo y espera a otra persona (`esperandoA`).
  * Más dos reglas de alcance: lo universal propio (tareas, mi solicitud respondida) y lo que
  * dirección ve de todas las personas.
  */
@@ -38,6 +41,8 @@ export function esVisible(item: PrioridadItem, ctx: ContextoPrioridades, diaDe: 
   if (TIPOS_TECNICOS.includes(item.tipo)) return ctx.rol === "developer" && ctx.responsabilidades.has(item.tipo);
 
   if (item.responsableId === ctx.userId) return true;
+  // Lo que espera a otro solo lo arma el proveedor para quien lo pidió o lo repartió.
+  if (item.esperandoA !== undefined) return true;
 
   if (ctx.rol === "owner") {
     if (DIRECCION_VE_DE_TODOS.includes(item.tipo)) return true;
