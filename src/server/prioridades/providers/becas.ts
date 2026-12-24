@@ -1,12 +1,10 @@
 import { consultar } from "@/lib/db";
+import { DIAS_PARA_RENOVAR } from "@/lib/patrocinadores";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { planillaDelMes } from "@/server/bienestar/consultas";
 import { cartasPorRevisar } from "@/server/correos/consultas";
 
 import { diaComoFecha, type ItemCrudo, type Proveedor } from "../tipos";
-
-/** Un mes da tiempo a hablar con el patrocinador antes de que la beca se quede sin aporte. */
-const DIAS_PARA_RENOVAR = 30;
 
 const mesAnterior = (hoy: string) => {
   const [a, m] = hoy.split("-").map(Number);

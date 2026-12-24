@@ -1,9 +1,11 @@
 import { becadosPorCarrera, becadosPorUniversidad, cifrasDeBecados } from "@/server/reportes/estudiantes";
-import { becadosPorPatrocinador, cifrasDePatrocinio } from "@/server/reportes/patrocinadores";
+import { becadosPorPatrocinador, cifrasDePatrocinio, coberturaPorUniversidad, patrocinadoresPorEstado, patrocinioPorTipo, patrociniosConFin, patrociniosDeNoActivos } from "@/server/reportes/patrocinadores";
+import { fechaDdMmYyyy } from "@/lib/fechas";
 import { cifrasDeOperaciones, proyectosParaReporte, proyectosPorEstado, tareasPorEstado } from "@/server/reportes/consultas";
 
 import { detalleMateriaPeriodo, materiasPorPeriodo, type OrigenReporte } from "@/server/reportes/materias";
 
+import mensajes from "../../../../messages/es.json";
 import { nombreSeguro, type Documento } from "../documento";
 
 /**
@@ -48,7 +50,16 @@ export async function documentoReporteEstudiantes(): Promise<Documento> {
 }
 
 export async function documentoReportePatrocinadores(): Promise<Documento> {
-  const [cifras, porPatrocinador] = await Promise.all([cifrasDePatrocinio(), becadosPorPatrocinador()]);
+  const [cifras, porPatrocinador, tipos, estados, universidades, conFin, fuera] = await Promise.all([
+    cifrasDePatrocinio(),
+    becadosPorPatrocinador(),
+    patrocinioPorTipo(),
+    patrocinadoresPorEstado(),
+    coberturaPorUniversidad(),
+    patrociniosConFin(),
+    patrociniosDeNoActivos(),
+  ]);
+  const textos = mensajes.reports.sponsors;
 
   return {
     titulo: "Reporte de patrocinadores",
@@ -61,10 +72,32 @@ export async function documentoReportePatrocinadores(): Promise<Documento> {
           ["Con becados", cifras.conBecados],
           ["Becados con patrocinador", cifras.becadosPatrocinados],
           ["Becados solo por la Fundación", cifras.soloFundacion],
+          [textos.coverage, pct(cifras.becadosPatrocinados, cifras.becadosPatrocinados + cifras.soloFundacion)],
+          [textos.endingSoon, conFin.filter((f) => f.situacion !== "vigente").length],
         ],
       },
       { tipo: "seccion", titulo: "Becados por patrocinador" },
       { tipo: "tabla", nombreHoja: "Por patrocinador", columnas: ["Patrocinador", "Becados"], alinear: ["l", "r"], filas: porPatrocinador.map((p) => [p.nombre, p.valor]) },
+      { tipo: "seccion", titulo: textos.byType },
+      { tipo: "tabla", nombreHoja: "Por tipo", columnas: ["Tipo", "Patrocinadores", "Con becados", "Becados"], alinear: ["l", "r", "r", "r"], filas: tipos.map((x) => [mensajes.sponsors.type[x.tipo], x.patrocinadores, x.conBecados, x.becados]) },
+      { tipo: "seccion", titulo: textos.byStatus },
+      { tipo: "tabla", nombreHoja: "Por estado", columnas: ["Estado", "Patrocinadores"], alinear: ["l", "r"], filas: estados.map((x) => [legible(mensajes.sponsors.state, x.estado), x.total]) },
+      { tipo: "seccion", titulo: textos.byUniversity },
+      {
+        tipo: "tabla",
+        nombreHoja: "Cobertura",
+        columnas: ["Universidad", "Becados", textos.sponsored, textos.foundation, textos.coverage],
+        alinear: ["l", "r", "r", "r", "r"],
+        filas: universidades.map((u) => [u.nombre || SIN_DATO, u.becados, u.conPatrocinador, u.becados - u.conPatrocinador, pct(u.conPatrocinador, u.becados)]),
+      },
+      { tipo: "seccion", titulo: textos.withEnd },
+      { tipo: "tabla", nombreHoja: "Con fecha de término", columnas: [textos.scholar, textos.sponsor, textos.ends, textos.situation], filas: conFin.map((f) => [f.estudiante, f.patrocinador, fechaDdMmYyyy(f.termina), textos.ending[f.situacion]]) },
+      ...(fuera.length > 0
+        ? ([
+            { tipo: "seccion", titulo: textos.notActive },
+            { tipo: "tabla", nombreHoja: "No activos", columnas: [textos.student, "Estado", textos.sponsor], filas: fuera.map((f) => [f.estudiante, legible(mensajes.estados as unknown as Record<string, string>, f.estado), f.patrocinador]) },
+          ] satisfies Documento["bloques"])
+        : []),
     ],
     nombreArchivo: "reporte-patrocinadores",
   };

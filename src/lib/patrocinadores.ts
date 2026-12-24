@@ -5,4 +5,7 @@
  */
 export const TIPOS_PATROCINADOR = ["persona", "empresa", "iglesia", "ong", "otro"] as const;
 
+/** Un mes da tiempo a hablar con el patrocinador antes de que la beca se quede sin aporte. Lo usan Inicio y Reportes. */
+export const DIAS_PARA_RENOVAR = 30;
+
 export type TipoPatrocinador = (typeof TIPOS_PATROCINADOR)[number];
