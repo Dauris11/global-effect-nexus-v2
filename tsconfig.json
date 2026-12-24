@@ -41,6 +41,7 @@
   "exclude": [
     "node_modules",
     "e2e",
+    "cloudflare",
     "playwright.config.ts"
   ]
 }

@@ -34,8 +34,8 @@ const PAISES_ESPANOL = new Set([
 function idiomaPorPais(request: NextRequest) {
   if (request.headers.get("accept-language")) return;
 
-  // Cabecera de geolocalización de Vercel; en local no existe y se queda el español por defecto.
-  const pais = request.headers.get("x-vercel-ip-country");
+  // Cabecera de geolocalización de Vercel o de Cloudflare; en local no existe y se queda el español por defecto.
+  const pais = request.headers.get("x-vercel-ip-country") ?? request.headers.get("cf-ipcountry");
 
   if (pais) request.headers.set("accept-language", PAISES_ESPANOL.has(pais.toUpperCase()) ? "es" : "en");
 }
@@ -67,12 +67,12 @@ export default async function proxy(original: NextRequest) {
 
   const conSesion = await refrescarSesion(request, respuesta);
 
-  // Un despliegue *.vercel.app que no es el dominio definitivo no debe indexarse: evita contenido
+  // Un despliegue *.vercel.app o *.workers.dev que no es el dominio definitivo no debe indexarse: evita contenido
   // duplicado con el dominio real y que un buscador adopte la URL de pruebas.
   const host = (request.headers.get("host") ?? "").split(":")[0];
   const hostDefinitivo = dominioDefinitivo() ? new URL(ENTIDAD.dominio!).hostname : null;
 
-  if (host.endsWith(".vercel.app") && host !== hostDefinitivo) {
+  if (/\.(vercel\.app|workers\.dev)$/.test(host) && host !== hostDefinitivo) {
     conSesion.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
 
@@ -82,7 +82,8 @@ export default async function proxy(original: NextRequest) {
 export const config = {
   /**
    * Todo menos las rutas de API, los assets internos de Next y cualquier
-   * archivo con extensión (imágenes, fuentes, favicon…).
+   * archivo con extensión (imágenes, fuentes, favicon…). `opengraph-image` no lleva extensión: sin
+   * nombrarla, el idioma la mandaba a `/es/opengraph-image` y el enlace compartido salía sin imagen.
    */
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+  matcher: ["/((?!api|_next|_vercel|opengraph-image|.*\\..*).*)"],
 };
