@@ -10550,7 +10550,8 @@
       "cancelling": "Cancelling...",
       "back": "Back",
       "openActa": "Record and attendance",
-      "meetNow": "Meet now"
+      "meetNow": "Meet now",
+      "startNow": "Start now"
     },
     "dialogSchedule": {
       "title": "Schedule New Meeting",
@@ -10657,6 +10658,9 @@
       "semanal": "Every week",
       "quincenal": "Every two weeks",
       "mensual": "Every month"
+    },
+    "dialogNow": {
+      "subject": "Title or subject (optional)"
     }
   },
   "verComo": {

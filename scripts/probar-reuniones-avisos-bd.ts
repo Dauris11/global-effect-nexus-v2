@@ -53,6 +53,8 @@ await enPrueba(async (una) => {
   assert.ok(ahora.reunionId, JSON.stringify(ahora));
   const r = texto(await una("SELECT titulo, estado, plataforma, (fecha = (now() AT TIME ZONE 'America/Santo_Domingo')::date AND hora_fin > hora_inicio)::text AS bien, (SELECT count(*) FROM reunion_participante WHERE reunion_id = r.id)::text AS n FROM reunion r WHERE id = $1", [ahora.reunionId]));
   assert.deepEqual(r, { titulo: "Reunión de Zz admin", estado: "en_curso", plataforma: "nativa", bien: "true", n: "1" });
+  const conTitulo = await acciones.reunirseAhoraAction("  Zz Presupuesto  ");
+  assert.equal(texto(await una("SELECT titulo FROM reunion WHERE id = $1", [conTitulo.reunionId])).titulo, "Zz Presupuesto");
   console.log("✓ reunirse ahora abre la sala en curso, hoy, con quien la abre dentro; sin permiso no");
 
   // 2. Agendar: correo a cada convocado, con y sin cuenta

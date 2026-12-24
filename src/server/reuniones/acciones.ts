@@ -268,18 +268,18 @@ export async function agendarReunionAction(
 }
 
 /**
- * «Reunirse ahora»: abre una sala del portal ya en curso, sin formulario. No convoca a nadie; quien la abre entra y
+ * «Reunirse ahora»: abre una sala del portal ya en curso. El título es opcional: sin él lleva el nombre de quien la abre. No convoca a nadie; quien la abre entra y
  * comparte el enlace desde la sala. Fecha y hora salen de la base en hora de la Fundación, y pasadas las 11 de la noche
  * la hora de fin se queda en ese día.
  */
-export async function reunirseAhoraAction(): Promise<EstadoAccionReunion> {
+export async function reunirseAhoraAction(tituloPedido = ""): Promise<EstadoAccionReunion> {
   const usuario = await requerirUsuario();
 
   if (!usuarioTienePermiso(usuario, "reuniones.agendar")) return { error: "no_permitido" };
 
   try {
     const t = await getTranslations({ locale: await getLocale(), namespace: "avisosReunion" });
-    const titulo = t("tituloInstantanea", { nombre: usuario.nombre });
+    const titulo = String(tituloPedido).trim().slice(0, 160) || t("tituloInstantanea", { nombre: usuario.nombre });
     const reunion = await enTransaccion(async (cliente) => {
       const { rows } = await cliente.query<{ id: string; folio: number }>(
         `INSERT INTO reunion (titulo, tipo, modalidad, plataforma, fecha, hora_inicio, hora_fin, organizador_usuario_id, estado)

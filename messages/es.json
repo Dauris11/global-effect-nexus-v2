@@ -10550,7 +10550,8 @@
       "cancelling": "Cancelando...",
       "back": "Volver",
       "openActa": "Acta y asistencia",
-      "meetNow": "Reunirse ahora"
+      "meetNow": "Reunirse ahora",
+      "startNow": "Empezar ahora"
     },
     "dialogSchedule": {
       "title": "Agendar Nueva Reunión",
@@ -10657,6 +10658,9 @@
       "semanal": "Cada semana",
       "quincenal": "Cada dos semanas",
       "mensual": "Cada mes"
+    },
+    "dialogNow": {
+      "subject": "Título o asunto (opcional)"
     }
   },
   "verComo": {

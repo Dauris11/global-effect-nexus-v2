@@ -56,6 +56,7 @@ import type {
 } from "@/lib/reuniones";
 import { CompartirEnlace } from "@/components/reuniones/compartir-enlace";
 import { BotonUnirseLlamada } from "@/components/reuniones/boton-unirse-llamada";
+import { SidePanelForm } from "@/components/app/side-panel-form";
 import { FormularioAgendarReunion } from "@/components/reuniones/formulario-agendar-reunion";
 import { abrirVentanaLlamada, enlaceSeguro } from "@/lib/enlaces-llamada";
 import {
@@ -104,6 +105,8 @@ export function HubReuniones({
   const [dialogoAgendarAbierto, setDialogoAgendarAbierto] = useState(
     abrirAgendarAlCargar && puedeAgendar,
   );
+  const [ahoraAbierto, setAhoraAbierto] = useState(false);
+  const [tituloAhora, setTituloAhora] = useState("");
   const [reunionParaMinuta, setReunionParaMinuta] = useState<Reunion | null>(null);
   const [reunionParaCancelar, setReunionParaCancelar] = useState<Reunion | null>(null);
 
@@ -141,13 +144,18 @@ export function HubReuniones({
     return true;
   });
 
-  function reunirseAhora() {
+  function reunirseAhora(e: React.FormEvent) {
+    e.preventDefault();
     setMensajeError(null);
     startTransition(async () => {
-      const res = await reunirseAhoraAction().catch(() => ({ error: "error_iniciar" as const, reunionId: undefined }));
+      const res = await reunirseAhoraAction(tituloAhora).catch(() => ({ error: "error_iniciar" as const, reunionId: undefined }));
 
       if (res.reunionId) router.push(`/calendario/reuniones/sala/${res.reunionId}`);
-      else setMensajeError(t(`feedback.errors.${res.error ?? "error_iniciar"}`));
+      else {
+        // El aviso sale en la página: con la ventana abierta quedaría tapado.
+        setAhoraAbierto(false);
+        setMensajeError(t(`feedback.errors.${res.error ?? "error_iniciar"}`));
+      }
     });
   }
 
@@ -229,6 +237,29 @@ export function HubReuniones({
 
   return (
     <div className="space-y-6">
+      <SidePanelForm
+        open={ahoraAbierto}
+        onOpenChange={setAhoraAbierto}
+        title={t("actions.meetNow")}
+        icon={Video}
+        submitLabel={t("actions.startNow")}
+        submitIcon={<Video className="size-4" />}
+        pending={isPending}
+        onSubmit={reunirseAhora}
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="reu-ahora-titulo">{t("dialogNow.subject")}</Label>
+          <Input
+            id="reu-ahora-titulo"
+            autoFocus
+            maxLength={160}
+            placeholder={t("dialogSchedule.subjectPlaceholder")}
+            value={tituloAhora}
+            onChange={(e) => setTituloAhora(e.target.value)}
+          />
+        </div>
+      </SidePanelForm>
+
       {/* Banner de mensajes de éxito o error */}
       {mensajeExito && (
         <div className="flex items-center justify-between rounded-control border border-marca-600/30 bg-marca-50/50 p-4 text-sm text-marca-900 animate-in fade-in">
@@ -365,7 +396,7 @@ export function HubReuniones({
 
         {puedeAgendar && (
         <div className="flex shrink-0 flex-wrap gap-2 max-sm:[&>button]:flex-1">
-        <Button size="lg" type="button" variant="outline" cargando={isPending} onClick={reunirseAhora} className="gap-2">
+        <Button size="lg" type="button" variant="outline" onClick={() => setAhoraAbierto(true)} className="gap-2">
           <Video className="size-4.5" />
           {t("actions.meetNow")}
         </Button>
