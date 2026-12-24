@@ -52,29 +52,44 @@ function claveAnthropic(): string {
   return clave.startsWith("[") ? "" : clave;
 }
 
+/** AI Gateway de Cloudflare: dirección y pase, los dos o ninguno. */
+function puertaCloudflare(): { url: string; pase: string } | null {
+  const url = limpiarEnv(process.env.CLOUDFLARE_AI_GATEWAY_URL).replace(/\/+$/, "");
+  const pase = limpiarEnv(process.env.CLOUDFLARE_AI_GATEWAY_TOKEN);
+
+  return url && pase ? { url, pase } : null;
+}
+
 function clienteAnthropic(): Anthropic {
   const clave = claveAnthropic();
+  const puerta = puertaCloudflare();
 
-  if (!clave) throw new ErrorModelo("sin_clave", "Falta ANTHROPIC_API_KEY");
+  if (!clave && !puerta) {
+    throw new ErrorModelo("sin_clave", "Falta ANTHROPIC_API_KEY o el AI Gateway de Cloudflare");
+  }
 
-  // Opcional: Claude por AI Gateway de Cloudflare, que da tope de gasto y registro de uso con la misma clave. Sin las dos
-  // variables va directo. El contenido no se guarda allá: Elly recibe cédulas, notas y expedientes.
-  const puerta = process.env.CLOUDFLARE_AI_GATEWAY_URL?.trim().replace(/\/+$/, "");
-  const pase = process.env.CLOUDFLARE_AI_GATEWAY_TOKEN?.trim();
-
+  // Por la puerta de Cloudflare hay tope de gasto y registro de uso. Sin clave propia, Cloudflare pone la suya y cobra de su
+  // saldo: para eso la petición no puede llevar ninguna credencial de Anthropic, y por eso las cabeceras van en `null` (el
+  // SDK exige un `apiKey`, que no sale). La clave propia va en `x-api-key`: Cloudflare no reconoce la de `Authorization`, que es
+  // donde la pone el SDK, y cobraría de su saldo. El contenido no se guarda allá: Elly recibe cédulas, notas y expedientes.
   cliente ??= new Anthropic({
-    apiKey: clave,
-    ...(puerta &&
-      pase && {
-        baseURL: puerta,
-        defaultHeaders: { "cf-aig-authorization": `Bearer ${pase}`, "cf-aig-collect-log-payload": "false" },
-      }),
+    apiKey: clave || "la-pone-cloudflare",
+    ...(puerta && {
+      baseURL: puerta.url,
+      authToken: null,
+      defaultHeaders: {
+        "cf-aig-authorization": `Bearer ${puerta.pase}`,
+        "cf-aig-collect-log-payload": "false",
+        Authorization: null,
+        "x-api-key": clave || null,
+      },
+    }),
   });
 
   return cliente;
 }
 
-export const hayClaveAnthropic = () => claveAnthropic() !== "";
+export const hayClaveAnthropic = () => claveAnthropic() !== "" || puertaCloudflare() !== null;
 
 /** Un modelo guardado de otro proveedor se ignora: daría 404 en cada pregunta. */
 export function modeloAnthropic(solicitado?: string | null): string {
@@ -174,6 +189,10 @@ export function respuestaDeMensajeAnthropic(m: BetaMessage): RespuestaModelo {
 
 function tipoDeError(error: unknown): TipoErrorModelo {
   if (error instanceof Anthropic.RateLimitError) return "limite";
+  // Sin saldo en Cloudflare: 402, o 403 con este texto. Va antes que el 403 de abajo, que es «clave mala».
+  if (error instanceof Anthropic.APIError && (error.status === 402 || /insufficient.*(balance|credits)/i.test(error.message))) {
+    return "limite";
+  }
   if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
     return "sin_clave";
   }

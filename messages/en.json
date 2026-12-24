@@ -13856,8 +13856,8 @@
       "puertaIa": {
         "name": "AI spending control (Cloudflare AI Gateway)",
         "purpose": "Spending cap and usage for Claude, without storing conversations",
-        "cost": "Free. Claude is paid separately",
-        "missing": "Optional. Elly talks to Claude directly"
+        "cost": "Without an Anthropic key, Claude is paid with Cloudflare credit (5% more when topping up)",
+        "missing": "Elly then needs an Anthropic key"
       }
     }
   },

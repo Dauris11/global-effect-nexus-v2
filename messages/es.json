@@ -13856,8 +13856,8 @@
       "puertaIa": {
         "name": "Control de gasto de IA (Cloudflare AI Gateway)",
         "purpose": "Tope de gasto y uso de Claude, sin guardar las conversaciones",
-        "cost": "Gratis. Claude se paga aparte",
-        "missing": "Opcional. Elly habla directo con Claude"
+        "cost": "Sin clave de Anthropic, Claude se paga con saldo de Cloudflare (5 % más al recargar)",
+        "missing": "Elly necesita entonces una clave de Anthropic"
       }
     }
   },
