@@ -427,7 +427,7 @@ function DetalleEntrega({
                 href={entrega.enlace}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-marca-600 hover:underline"
+                className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-marca-700 hover:underline"
               >
                 <ExternalLink className="size-4" />
                 {tProf("openAttachment")}
@@ -435,7 +435,7 @@ function DetalleEntrega({
               <a
                 href={entrega.enlace}
                 download
-                className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-marca-600 hover:underline"
+                className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-marca-700 hover:underline"
               >
                 <Download className="size-4" />
                 {t("download")}

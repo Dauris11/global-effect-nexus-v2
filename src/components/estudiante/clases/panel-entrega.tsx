@@ -129,7 +129,7 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
             href={tarea.archivoUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-label inline-flex min-h-11 items-center gap-2 text-marca-600 hover:underline"
+            className="text-label inline-flex min-h-11 items-center gap-2 text-marca-700 hover:underline"
           >
             <Paperclip aria-hidden className="size-4" />
             {t("panel.openFile")}
@@ -156,7 +156,7 @@ function Contenido({ tarea, onCerrar }: { tarea: TareaVista; onCerrar: () => voi
                 href={tarea.entrega.url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-body inline-flex min-h-11 items-center gap-2 text-marca-600 hover:underline"
+                className="text-body inline-flex min-h-11 items-center gap-2 text-marca-700 hover:underline"
               >
                 <FileText aria-hidden className="size-4" />
                 {tarea.entrega.nombre ?? t("panel.openSubmission")}

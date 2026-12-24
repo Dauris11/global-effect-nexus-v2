@@ -122,7 +122,7 @@ export default async function PaginaBancos({
                         <div className="flex items-center gap-2">
                           <Link
                             href={`/contabilidad/bancos/${cuenta.id}`}
-                            className="font-medium text-marca-600 hover:underline"
+                            className="font-medium text-marca-700 hover:underline"
                           >
                             {cuenta.nombre}
                           </Link>

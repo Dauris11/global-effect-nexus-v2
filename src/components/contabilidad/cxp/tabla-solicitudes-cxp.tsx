@@ -177,7 +177,7 @@ export function TablaSolicitudesCxp({
                       href={`/api/solicitudes/${fila.id}/cotizacion`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex max-w-[220px] items-center gap-1.5 font-medium text-marca-600 hover:underline"
+                      className="inline-flex max-w-[220px] items-center gap-1.5 font-medium text-marca-700 hover:underline"
                       title={fila.cotizacion.nombre}
                     >
                       <Paperclip aria-hidden className="size-3.5 shrink-0" />
@@ -318,7 +318,7 @@ export function TablaSolicitudesCxp({
                     href={`/api/solicitudes/${seleccionada.id}/cotizacion`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-medium text-marca-600 hover:underline"
+                    className="inline-flex items-center gap-1.5 font-medium text-marca-700 hover:underline"
                   >
                     <Paperclip aria-hidden className="size-3.5" />
                     {t("verCotizacion")}

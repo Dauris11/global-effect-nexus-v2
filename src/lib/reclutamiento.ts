@@ -1,6 +1,7 @@
 import { BookOpen, ClipboardCheck, HeartPulse, Home, School, Users, type LucideIcon } from "@/components/ui/icon";
 
 import { FAMILIA_FIJA } from "@/lib/expedientes";
+import { claveDia } from "@/lib/fechas";
 
 /**
  * La ficha del reclutado ES el futuro expediente: el profesor de Habitudes la llena en la
@@ -83,7 +84,7 @@ export function faltantes(ficha: FichaReclutado, esNuevo: boolean, campos?: read
   const exigidos = camposObligatorios(esNuevo).filter((c) => !campos || campos.includes(c));
   const malos = exigidos.filter((c) => vacio(ficha[c]));
 
-  if (!vacio(ficha.fecha_nacimiento) && !FECHA.test(ficha.fecha_nacimiento) && (!campos || campos.includes("fecha_nacimiento"))) {
+  if (!vacio(ficha.fecha_nacimiento) && (!FECHA.test(ficha.fecha_nacimiento) || ficha.fecha_nacimiento > claveDia()) && (!campos || campos.includes("fecha_nacimiento"))) {
     malos.push("fecha_nacimiento");
   }
 

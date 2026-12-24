@@ -47,7 +47,7 @@ export async function PaginaLegal({ clave, locale }: { clave: Clave; locale: str
           {t("contactoTexto")}{" "}
           <a
             href={`mailto:${ENTIDAD.correo}`}
-            className="rounded-control font-semibold text-marca-600 underline-offset-4 hover:text-marca-700 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="rounded-control font-semibold text-marca-700 underline-offset-4 hover:text-marca-700 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {ENTIDAD.correo}
           </a>

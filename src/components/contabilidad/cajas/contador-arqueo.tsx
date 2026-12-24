@@ -257,10 +257,11 @@ export function ContadorArqueo({
       </div>
 
       {/* 2. Tabla comparativa unificada (Sistema Esperado vs Conteo Físico) */}
-      <fieldset className="overflow-hidden rounded-xl border border-linea bg-background">
+      {/* `min-w-0`: un <fieldset> crece hasta el ancho de su contenido y dejaba los campos de conteo fuera del teléfono. */}
+      <fieldset className="min-w-0 overflow-hidden rounded-xl border border-linea bg-background">
         <legend className="sr-only">{t("denominaciones")}</legend>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-sm max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
             <thead>
               <tr className="border-b border-linea text-[11px] font-semibold uppercase tracking-wider">
                 <th
@@ -271,7 +272,7 @@ export function ContadorArqueo({
                 </th>
                 <th
                   colSpan={2}
-                  className="border-x border-linea bg-muted/50 px-3 py-2 text-center text-tinta-2"
+                  className="border-x border-linea bg-muted/50 px-3 max-sm:hidden py-2 text-center text-tinta-2"
                 >
                   {t("grupoSistema")}
                 </th>
@@ -289,10 +290,10 @@ export function ContadorArqueo({
                 </th>
               </tr>
               <tr className="border-b border-linea text-xs font-medium text-tinta-2">
-                <th className="whitespace-nowrap border-l border-linea bg-muted/40 px-3 py-2 text-right">
+                <th className="whitespace-nowrap border-l border-linea bg-muted/40 px-3 max-sm:hidden py-2 text-right">
                   {t("colCantEsperada")}
                 </th>
-                <th className="whitespace-nowrap border-r border-linea bg-muted/40 px-3 py-2 text-right">
+                <th className="whitespace-nowrap border-r border-linea bg-muted/40 px-3 max-sm:hidden py-2 text-right">
                   {t("colSubtotalEsperado")}
                 </th>
                 <th className="whitespace-nowrap bg-marca-50/40 px-3 py-2 text-right text-marca-800">
@@ -314,16 +315,16 @@ export function ContadorArqueo({
                       >
                         {m(f.valor)}
                       </label>
-                      <span className="rounded-full border border-linea bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-tinta-2">
+                      <span className="max-sm:sr-only rounded-full border border-linea bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-tinta-2">
                         {f.tipo === "billete" ? t("billete") : t("monedaUnidad")}
                       </span>
                     </div>
                   </td>
 
-                  <td className="whitespace-nowrap border-l border-linea bg-muted/35 px-3 py-2 text-right font-mono text-sm tabular-nums text-tinta-2">
+                  <td className="whitespace-nowrap border-l border-linea bg-muted/35 px-3 max-sm:hidden py-2 text-right font-mono text-sm tabular-nums text-tinta-2">
                     {f.cantidadEsperada}
                   </td>
-                  <td className="whitespace-nowrap border-r border-linea bg-muted/35 px-3 py-2 text-right font-mono text-sm tabular-nums text-tinta-2">
+                  <td className="whitespace-nowrap border-r border-linea bg-muted/35 px-3 max-sm:hidden py-2 text-right font-mono text-sm tabular-nums text-tinta-2">
                     {m(f.subtotalEsperado)}
                   </td>
 
@@ -349,7 +350,7 @@ export function ContadorArqueo({
                             : 0;
                           setCantidades((prev) => ({ ...prev, [f.valor]: valor }));
                         }}
-                        className="w-24 px-2.5 text-right font-mono text-sm tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                        className="w-24 px-2.5 max-sm:w-20 text-right font-mono text-sm tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
                     </div>
                   </td>
@@ -378,10 +379,10 @@ export function ContadorArqueo({
                 <td className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-tinta-2">
                   {t("totales")}
                 </td>
-                <td className="whitespace-nowrap border-l border-linea px-3 py-3 text-right font-mono tabular-nums text-tinta-2">
+                <td className="whitespace-nowrap border-l border-linea px-3 py-3 max-sm:hidden text-right font-mono tabular-nums text-tinta-2">
                   {totalCantEsperada}
                 </td>
-                <td className="whitespace-nowrap border-r border-linea px-3 py-3 text-right font-mono tabular-nums text-tinta">
+                <td className="whitespace-nowrap border-r border-linea px-3 py-3 max-sm:hidden text-right font-mono tabular-nums text-tinta">
                   {m(totalEsperadoTabla)}
                 </td>
                 <td className="whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums text-marca-700">

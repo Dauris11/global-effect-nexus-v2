@@ -363,11 +363,11 @@ export function CampoArchivo({
             {encima ? t("soltar") : (
               <>
                 <span className="pointer-coarse:hidden">{multiple ? t("arrastraVarios") : t("arrastra")} </span>
-                <span className="text-marca-700 underline-offset-2 group-hover/zona:underline">{t("elegir")}</span>
+                <span className="text-marca-700 underline-offset-2 group-hover/zona:underline pointer-coarse:inline-block pointer-coarse:first-letter:uppercase">{t("elegir")}</span>
               </>
             )}
           </span>
-          <span className="text-meta text-tinta-3">
+          <span className="text-meta text-tinta-2">
             {t("ayuda", { formatos: permitidas.map((e) => e.toUpperCase()).join(", "), maximo: tope })}
           </span>
           <input

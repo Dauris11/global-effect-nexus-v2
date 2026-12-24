@@ -98,7 +98,7 @@ export default async function PaginaCuentaBanco({
 
   return (
     <div className="space-y-6 animate-entrada">
-      <Link href="/contabilidad/bancos" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-marca-600 hover:underline">
+      <Link href="/contabilidad/bancos" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-marca-700 hover:underline">
         <ChevronLeft className="size-4" />
         {tc("bancos.titulo")}
       </Link>
@@ -292,7 +292,7 @@ async function VistaConciliadas({
                   {p.asiento_id && p.asiento_numero ? (
                     <Link
                       href={`/contabilidad/asientos/${p.asiento_id}`}
-                      className="font-medium text-marca-600 hover:underline"
+                      className="font-medium text-marca-700 hover:underline"
                     >
                       {numeroDocumento("AS", p.asiento_numero)}
                     </Link>

@@ -69,7 +69,7 @@ export default async function PaginaAsiento({
     <div className="space-y-6 animate-entrada">
       <Link
         href="/contabilidad/asientos"
-        className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-marca-600 hover:underline"
+        className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-marca-700 hover:underline"
       >
         <ChevronLeft className="size-4" />
         {t("volver")}
@@ -99,7 +99,7 @@ export default async function PaginaAsiento({
             {!claveOrigen ? (
               "—"
             ) : rutaOrigen ? (
-              <Link href={rutaOrigen} className="text-marca-600 hover:underline">
+              <Link href={rutaOrigen} className="text-marca-700 hover:underline">
                 {ta(`origen.${claveOrigen}`)}
               </Link>
             ) : (
@@ -128,7 +128,7 @@ export default async function PaginaAsiento({
         {asiento.reverso_id && asiento.reverso_numero && (
           <li>
             {t("revertidoCon")}{" "}
-            <Link href={`/contabilidad/asientos/${asiento.reverso_id}`} className="font-medium text-marca-600 hover:underline">
+            <Link href={`/contabilidad/asientos/${asiento.reverso_id}`} className="font-medium text-marca-700 hover:underline">
               {numeroDocumento("AS", asiento.reverso_numero)}
             </Link>
             {/* Sin marca en el original: su período estaba cerrado (ver revertirAsiento). */}
@@ -138,7 +138,7 @@ export default async function PaginaAsiento({
         {asiento.original_id && asiento.original_numero && (
           <li>
             {t("revierteA")}{" "}
-            <Link href={`/contabilidad/asientos/${asiento.original_id}`} className="font-medium text-marca-600 hover:underline">
+            <Link href={`/contabilidad/asientos/${asiento.original_id}`} className="font-medium text-marca-700 hover:underline">
               {numeroDocumento("AS", asiento.original_numero)}
             </Link>
           </li>

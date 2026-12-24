@@ -118,7 +118,7 @@ export async function SeccionFaq() {
             <p className="font-semibold text-tinta">{t("vacioTitulo")}</p>
             <p className="mt-1 text-sm text-tinta-2">
               {t("vacioTexto")}{" "}
-              <a href={`mailto:${ENTIDAD.correo}`} className="font-semibold text-marca-600 underline-offset-4 hover:underline">
+              <a href={`mailto:${ENTIDAD.correo}`} className="font-semibold text-marca-700 underline-offset-4 hover:underline">
                 {ENTIDAD.correo}
               </a>
             </p>

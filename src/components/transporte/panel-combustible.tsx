@@ -191,7 +191,7 @@ export function PanelCombustible({
                   <p className="mt-2 text-xs text-tinta-3">{t("motivoAnulacion", { motivo: c.motivoAnulacion })}</p>
                 )}
                 {c.reciboUrl && (
-                  <a href={c.reciboUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-marca-600 hover:underline">
+                  <a href={c.reciboUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-marca-700 hover:underline">
                     <Receipt className="size-4" />
                     {t("verRecibo")}
                   </a>

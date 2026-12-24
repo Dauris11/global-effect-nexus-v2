@@ -108,7 +108,7 @@ export async function ListaAsientos({
                         <DatoPanel etiqueta={t("detalle.origen")}>
                           {origen ? (
                             ruta ? (
-                              <Link href={ruta} className="text-marca-600 hover:underline">{origen}</Link>
+                              <Link href={ruta} className="text-marca-700 hover:underline">{origen}</Link>
                             ) : (
                               origen
                             )

@@ -109,7 +109,7 @@ export async function guardarEmpleadoAction(
   const apellidos = segundoApellido ? `${primerApellido} ${segundoApellido}` : primerApellido;
 
   const fechaNacimientoIso = parsearFechaDdMmYyyy(String(input?.fecha_nacimiento ?? ""));
-  if (!fechaNacimientoIso) return { ok: false, error: "fecha_nacimiento_invalida" };
+  if (!fechaNacimientoIso || fechaNacimientoIso > claveDia()) return { ok: false, error: "fecha_nacimiento_invalida" };
 
   const salario = parsearSalarioPositivo(input?.salario);
   if (salario === null) return { ok: false, error: "salario_invalido" };

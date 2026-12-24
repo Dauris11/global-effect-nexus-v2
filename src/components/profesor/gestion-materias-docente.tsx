@@ -603,7 +603,7 @@ function ListaPublicacionesMateria({
                     href={item.archivo_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-marca-600 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-marca-700 hover:underline"
                   >
                     <ExternalLink className="size-4" />
                     {t("openFile")}

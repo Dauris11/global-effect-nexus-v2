@@ -158,6 +158,7 @@ export function AccionesFactura({
             <div className="flex flex-wrap items-center gap-3">
               <Input
                 type="file"
+                aria-label={t("adjuntos")}
                 name="archivo"
                 required
                 accept=".pdf,.png,.jpg,.jpeg"

@@ -49,7 +49,7 @@ export async function PanelDonantes({ cuotas }: { cuotas: readonly CuotasDonante
             })}</Paginado>
           </ul>
         )}
-        <Link href="/contabilidad/donaciones" className="mt-3 inline-block text-sm font-medium text-marca-600 hover:underline">
+        <Link href="/contabilidad/donaciones" className="mt-3 inline-block text-sm font-medium text-marca-700 hover:underline">
           {t("view")}
         </Link>
       </CardContent>

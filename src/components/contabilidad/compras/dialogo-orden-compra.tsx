@@ -250,7 +250,7 @@ export function DialogoOrdenCompra({
                         value={l.itbisTasa}
                         onValueChange={(v) => actualizarLinea(idx, "itbisTasa", v)}
                       >
-                        <SelectTrigger className="w-24">
+                        <SelectTrigger aria-label={t("itbis")} className="w-24">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

@@ -89,7 +89,7 @@ export function ListaPublicaciones({
             </>
           )}
           {p.enlace && (
-            <a href={p.enlace} target="_blank" rel="noreferrer" className="text-label inline-flex min-h-11 items-center text-marca-600 hover:underline">
+            <a href={p.enlace} target="_blank" rel="noreferrer" className="text-label inline-flex min-h-11 items-center text-marca-700 hover:underline">
               {t("material.open")}
             </a>
           )}

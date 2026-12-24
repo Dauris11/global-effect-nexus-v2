@@ -136,7 +136,7 @@ function Fila({
           href={tarea.archivoUrl}
           target="_blank"
           rel="noreferrer"
-          className="text-label inline-flex min-h-11 items-center text-marca-600 hover:underline"
+          className="text-label inline-flex min-h-11 items-center text-marca-700 hover:underline"
         >
           {t("panel.openFile")}
         </a>

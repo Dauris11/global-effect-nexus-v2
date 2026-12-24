@@ -182,7 +182,7 @@ export function TablaArqueos({
                   {a.asientoId && (
                     <Link
                       href={`/contabilidad/asientos/${a.asientoId}`}
-                      className="inline-flex min-h-11 items-center text-sm font-medium text-marca-600 hover:underline"
+                      className="inline-flex min-h-11 items-center text-sm font-medium text-marca-700 hover:underline"
                     >
                       {t("verAsiento")}
                     </Link>

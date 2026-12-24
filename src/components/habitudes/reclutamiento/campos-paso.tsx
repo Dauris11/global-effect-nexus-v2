@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BANO, CASA_PROPIA, FAMILIA_FIJA, GENEROS } from "@/lib/expedientes";
+import { claveDia } from "@/lib/fechas";
 import { MUNICIPIOS_LA_VEGA } from "@/lib/la-vega-geografia";
 import { ETIQUETA_CAMPO, LARGO_CAMPO, PASOS_RECLUTAMIENTO, TIPO_CAMPO, type FichaReclutado } from "@/lib/reclutamiento";
 import { cn } from "@/lib/utils";
@@ -94,7 +95,7 @@ export function CamposPaso({
         type={tipo === "fecha" ? "date" : tipo === "numero" ? "number" : tipo === "tel" ? "tel" : tipo === "email" ? "email" : "text"}
         inputMode={tipo === "numero" ? "numeric" : tipo === "tel" ? "tel" : undefined}
         min={tipo === "numero" ? 0 : undefined}
-        max={tipo === "numero" ? 30 : undefined}
+        max={tipo === "numero" ? 30 : campo === "fecha_nacimiento" ? claveDia() : undefined}
         maxLength={LARGO_CAMPO[campo]}
         onChange={(e) => cambiar(campo, e.target.value)}
         className={CLASE_CONTROL}

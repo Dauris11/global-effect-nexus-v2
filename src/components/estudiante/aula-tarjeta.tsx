@@ -152,7 +152,7 @@ export function TarjetaAsignacion({
                 href={fila.archivo_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-control font-medium text-marca-600 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-control font-medium text-marca-700 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <ExternalLink className="size-4" aria-hidden />
                 {textos.openFile}

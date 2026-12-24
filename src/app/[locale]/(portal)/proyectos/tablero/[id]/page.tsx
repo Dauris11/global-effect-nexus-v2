@@ -153,7 +153,7 @@ export default async function PaginaDetalleProyectoGantt({
           <div className="flex items-center gap-2">
             <Link
               href={verOperaciones ? "/proyectos/tablero" : "/bandeja?tab=tareas"}
-              className="inline-flex items-center text-xs font-semibold text-marca-600 hover:underline"
+              className="inline-flex items-center text-xs font-semibold text-marca-700 hover:underline"
             >
               <ChevronLeft className="size-4 mr-1" />
               {verOperaciones ? t("projects.backToProjects") : tNav("controlTower")}

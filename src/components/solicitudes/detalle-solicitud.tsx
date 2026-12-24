@@ -255,7 +255,7 @@ export function DetalleSolicitud({
                   href={`/api/solicitudes/${solicitud.id}/cotizacion`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-marca-600 hover:underline"
+                  className="text-marca-700 hover:underline"
                   title={t("purchase.download")}
                 >
                   {solicitud.cotizacion.nombre}

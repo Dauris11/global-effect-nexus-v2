@@ -143,7 +143,7 @@ export function RespuestaVista({
     case "archivo":
       if (!archivo?.nombre) return vacio;
       return archivo.enlace ? (
-        <a href={archivo.enlace} target="_blank" rel="noreferrer" className="text-body inline-flex min-h-11 items-center gap-2 text-marca-600 hover:underline">
+        <a href={archivo.enlace} target="_blank" rel="noreferrer" className="text-body inline-flex min-h-11 items-center gap-2 text-marca-700 hover:underline">
           <FileUp aria-hidden className="size-4" />
           {archivo.nombre}
         </a>

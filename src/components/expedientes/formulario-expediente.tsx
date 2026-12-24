@@ -20,6 +20,7 @@ import {
   FAMILIA_FIJA,
   GENEROS,
 } from "@/lib/expedientes";
+import { claveDia } from "@/lib/fechas";
 import { cn } from "@/lib/utils";
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
 
@@ -149,6 +150,7 @@ export function CamposExpediente({
               nombre="fecha_nacimiento"
               etiqueta={textos.campos.birthDate}
               tipo="date"
+              maximo={claveDia()}
               valorPredeterminado={valores?.fecha_nacimiento}
               soloLectura={soloLectura}
             />
@@ -596,12 +598,15 @@ function Campo({
   tipo = "text",
   requerido = false,
   ancho = false,
+  maximo,
   valorPredeterminado,
   soloLectura = false,
 }: {
   nombre: string;
   etiqueta: string;
   tipo?: string;
+  /** Última fecha admitida (YYYY-MM-DD). */
+  maximo?: string;
   requerido?: boolean;
   /** Ocupa las dos columnas de la rejilla. */
   ancho?: boolean;
@@ -618,6 +623,7 @@ function Campo({
         id={nombre}
         name={nombre}
         type={tipo}
+        max={maximo}
         required={requerido}
         defaultValue={valorPredeterminado ?? undefined}
         disabled={soloLectura}

@@ -24,6 +24,7 @@ import {
   type EstadoEmpleadoForm,
   type SexoEmpleado,
 } from "@/lib/contabilidad/nomina-empleados";
+import { claveDia } from "@/lib/fechas";
 import { guardarEmpleadoAction } from "@/server/contabilidad/nomina/acciones";
 import type { ProgramaNomina } from "@/server/contabilidad/nomina/configuracion/consultas";
 import type {
@@ -101,7 +102,9 @@ export function PanelEmpleado({
       setError(t("empleadoForm.errores.primer_apellido_requerido"));
       return;
     }
-    if (!parsearFechaDdMmYyyy(fechaNacimiento)) {
+    const nacimiento = parsearFechaDdMmYyyy(fechaNacimiento);
+
+    if (!nacimiento || nacimiento > claveDia()) {
       setError(t("empleadoForm.errores.fecha_nacimiento_invalida"));
       return;
     }

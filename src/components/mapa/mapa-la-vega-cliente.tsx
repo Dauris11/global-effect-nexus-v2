@@ -586,7 +586,7 @@ export function MapaLaVegaCliente({
                 href={enlaceComoLlegar(punto.lat, punto.lng)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 font-medium text-marca-600 hover:underline dark:text-marca-300"
+                className="inline-flex min-h-11 items-center gap-1.5 font-medium text-marca-700 hover:underline dark:text-marca-300"
               >
                 <Navigation className="size-4" />
                 {t("comoLlegar")}

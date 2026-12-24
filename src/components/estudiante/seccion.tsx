@@ -45,7 +45,7 @@ export function EnlaceSeccion({
   return (
     <Link
       href={href}
-      className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-sm font-semibold text-marca-600 outline-none hover:text-marca-700 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+      className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-sm font-semibold text-marca-700 outline-none hover:text-marca-700 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
     >
       {texto}
       <ChevronRight className="size-4" />

@@ -296,7 +296,7 @@ export function ListaRendiciones({ rendiciones, puedeRevisar }: ListaRendiciones
                         href={`/api/rendiciones/${abierta.id}/comprobante`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-marca-600 hover:underline"
+                        className="font-medium text-marca-700 hover:underline"
                       >
                         {t("viewReceipt")}
                       </a>

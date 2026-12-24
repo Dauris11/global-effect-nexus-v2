@@ -187,7 +187,7 @@ export const ESTADO_VISUAL: Record<
     icono: PauseCircle,
   },
   activo: {
-    insignia: "bg-status-success text-white",
+    insignia: "bg-status-success text-card",
     franja: "bg-status-success",
     icono: CheckCircle2,
   },

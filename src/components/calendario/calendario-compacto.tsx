@@ -94,7 +94,7 @@ export function CalendarioCompacto({
         <div className="flex justify-end border-t border-linea pt-3">
           <Link
             href={enlaceCompleto.href}
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-marca-600 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-marca-700 hover:underline"
           >
             {enlaceCompleto.etiqueta}
           </Link>

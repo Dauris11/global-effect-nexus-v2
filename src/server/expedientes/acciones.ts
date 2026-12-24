@@ -100,6 +100,8 @@ export async function actualizarExpediente(
   if (genero && !(GENEROS as readonly string[]).includes(genero)) {
     return { estado: "invalido" };
   }
+  // El `max` del campo se salta fácil: nadie nace mañana.
+  if ((texto("fecha_nacimiento") ?? "") > claveDia()) return { estado: "invalido" };
 
   // La foto es opcional en cada guardado. Llega como referencia de la subida
   // directa (`CampoArchivo`) o como `File` de los de antes: `leerArchivo` acepta
@@ -479,6 +481,8 @@ export async function crearExpediente(
   if (genero && !(GENEROS as readonly string[]).includes(genero)) {
     return { estado: "invalido" };
   }
+  // El `max` del campo se salta fácil: nadie nace mañana.
+  if ((texto("fecha_nacimiento") ?? "") > claveDia()) return { estado: "invalido" };
 
   // La foto no se sube aquí: su ruta lleva el id del estudiante y todavía no
   // existe. Se sube desde la ficha, con la edición, que es donde ya hay id.
