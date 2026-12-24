@@ -1,8 +1,9 @@
 /**
- * Genera las dos hojas HTML que se entregan fuera del portal, en ~/Downloads (o en la carpeta que se pase):
+ * Genera las hojas HTML que se entregan fuera del portal, en ~/Downloads (o en la carpeta que se pase):
  *
  *   · Servicios_externos_Portal_GlobalEffect.html — sale de `src/lib/servicios-externos.ts` y `messages/es.json`,
  *     los mismos datos de Configuración › IA y gastos, para que la hoja y la pantalla no se contradigan.
+ *   · Voces_de_Elly.html — las muestras de `public/voces`, para oírlas sin entrar al portal.
  *   · Pendientes_Portal_GlobalEffect.html — sale del .txt del mismo nombre en esa carpeta. El .txt no está en el
  *     repositorio porque es público. Si no existe, se omite.
  *
@@ -11,6 +12,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { VOCES_CLOUDFLARE } from "../src/lib/voz.ts";
 import { GRUPOS_SERVICIO, PRECIOS_REVISADOS, SERVICIOS_EXTERNOS } from "../src/lib/servicios-externos.ts";
 
 const carpeta = process.argv[2] ?? join(homedir(), "Downloads");
@@ -84,6 +86,26 @@ function servicios() {
 ${secciones.join("\n")}
 <footer>Precios publicados por cada proveedor, revisados el ${fecha(`${PRECIOS_REVISADOS}T12:00:00Z`)}, en dólares y sin impuestos. El costo fijo supone un desarrollador en Vercel. El monto real depende del plan que se contrate y del uso. El portal usará portal.globaleffect.org; falta confirmar quién administra el dominio.</footer>`,
   );
+}
+
+// ── Voces ────────────────────────────────────────────────────────────────────
+function voces() {
+  const v = t.voces;
+  const fila = (idioma, id, nombre, detalle) =>
+    `<tr><th scope="row">${esc(nombre)}</th><td>${esc(detalle)}</td><td><audio controls preload="none" aria-label="${esc(v.oir.replace("{voz}", nombre))}" src="data:audio/mpeg;base64,${readFileSync(join(raiz, `public/voces/${idioma}-${id}.mp3`)).toString("base64")}"></audio></td></tr>`;
+  const lista = (idioma) =>
+    `<section><h2>${esc(v.idioma[idioma])} <span>${VOCES_CLOUDFLARE[idioma].length + 1}</span></h2><table class="voces"><tbody>${VOCES_CLOUDFLARE[idioma]
+      .map((x) => fila(idioma, x.id, x.nombre, `${v.genero[x.genero]} · ${v.acento[x.acento]}`))
+      .join("")}${fila(idioma, "elevenlabs", "ElevenLabs", v.actual)}</tbody></table></section>`;
+  // Que no suenen dos a la vez: comparar es oír una detrás de otra.
+  const una = `document.addEventListener("play",e=>document.querySelectorAll("audio").forEach(a=>a!==e.target&&a.pause()),true)`;
+  return pagina(
+    "Voces para Elly",
+    "Todas dicen la misma frase. Elige una para español y otra para inglés. Se guarda en el portal, en Configuración › IA y gastos › Ajustes de Elly.",
+    `<style>.voces audio{width:100%;height:44px}.voces td:last-child{width:46%}</style>${lista("es")}${lista("en")}
+<footer>Las voces con nombre son de Cloudflare y gratis con el uso actual. Género y acento son los que publica Deepgram, su creador. ElevenLabs se paga aparte.</footer><script>${una}</script>`,
+    "angosta",
+  ).replace("</title>", `</title><meta name="claude:search" content="Muestras de voz para elegir cómo habla Elly, la asistente del Portal GlobalEffect. Una lista en español y otra en inglés, con género, acento y un reproductor por voz. Todas dicen la misma frase para compararlas.">`);
 }
 
 // ── Pendientes ───────────────────────────────────────────────────────────────
@@ -195,6 +217,7 @@ const escribir = (nombre, html) => {
   console.log(`✓ ${join(carpeta, nombre)}`);
 };
 escribir("Servicios_externos_Portal_GlobalEffect.html", servicios());
+escribir("Voces_de_Elly.html", voces());
 const txt = join(carpeta, "Pendientes_Portal_GlobalEffect.txt");
 if (existsSync(txt)) escribir("Pendientes_Portal_GlobalEffect.html", pendientes(readFileSync(txt, "utf8")));
 else console.log("· Sin Pendientes_Portal_GlobalEffect.txt en la carpeta: esa hoja no se genera");

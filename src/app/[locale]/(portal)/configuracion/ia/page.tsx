@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { PestanasEnlace } from "@/components/app/pestanas-enlace";
-import { CompararVoces } from "@/components/configuracion/comparar-voces";
+import { ElegirVoz } from "@/components/configuracion/elegir-voz";
 import { PanelGastos } from "@/components/configuracion/panel-gastos";
 import { ReporteGastos } from "@/components/configuracion/reporte-gastos";
 import { SeccionServicios } from "@/components/configuracion/seccion-servicios";
@@ -20,7 +20,7 @@ import { PORTAL_POR_ROL, esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
 import { verificarCadena } from "@/server/ia/cadena";
 import { panelMedicionesIA, precios } from "@/server/ia/consultas-admin";
 import { agentesGestionables } from "@/server/ia/permisos-conocimiento";
-import { proveedorDeVoz, proveedoresDeVoz, resumenVozDelMes } from "@/server/ia/voz";
+import { eleccionDeVoz, proveedorDeVoz, proveedoresDeVoz, resumenVozDelMes } from "@/server/ia/voz";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -98,7 +98,7 @@ export default async function PaginaIA({ params, searchParams }: { params: Promi
         {activa === "servicios" && <SeccionServicios locale={locale} editable={editable} />}
         {activa === "parametros" && (
           <div className="space-y-8">
-            {editable && <CompararVoces idioma={usuario.idioma} actual={proveedorDeVoz()} listos={proveedoresDeVoz()} />}
+            {editable && <SeccionVoz />}
             <SeccionParametros idioma={usuario.idioma} locale={locale} t={t} tRoles={tRoles} nombreAgente={nombreAgente} />
           </div>
         )}
@@ -106,6 +106,12 @@ export default async function PaginaIA({ params, searchParams }: { params: Promi
       </NextIntlClientProvider>
     </div>
   );
+}
+
+async function SeccionVoz() {
+  const eleccion = await eleccionDeVoz();
+
+  return <ElegirVoz eleccion={eleccion} suena={await proveedorDeVoz(eleccion)} listos={proveedoresDeVoz()} />;
 }
 
 async function SeccionConsumo({ rango, agrupar, n, unidad }: Filtros) {

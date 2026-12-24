@@ -1,5 +1,7 @@
+import type { PoolClient } from "pg";
+
 import { consultar, consultarUna } from "@/lib/db";
-import { ESTABILIDAD_VOZ_ELLY, SIMILITUD_VOZ_ELLY, VELOCIDAD_VOZ_ELLY, VOCES_CLOUDFLARE } from "@/lib/voz";
+import { ESTABILIDAD_VOZ_ELLY, SIMILITUD_VOZ_ELLY, VELOCIDAD_VOZ_ELLY, VOCES_CLOUDFLARE, type EleccionVoz, type ProveedorVoz } from "@/lib/voz";
 import { correrModeloCloudflare, puertaDeModelos } from "@/server/ia/cloudflare";
 import { parametros } from "@/server/parametros/consultas";
 
@@ -10,17 +12,49 @@ import { parametros } from "@/server/parametros/consultas";
  * Sin ninguno no hay voz propia y el navegador pone la suya: el portal no depende de ellos para funcionar.
  */
 
-export type ProveedorVoz = "elevenlabs" | "cloudflare";
-
 export function proveedoresDeVoz(): ProveedorVoz[] {
   return [...(process.env.ELEVENLABS_API_KEY?.trim() ? ["elevenlabs" as const] : []), ...(puertaDeModelos() ? ["cloudflare" as const] : [])];
 }
 
-/** El de `VOZ_PROVEEDOR` si está listo; si no, el que haya, ElevenLabs primero para no cambiar la voz sin que nadie lo decida. */
-export function proveedorDeVoz(): ProveedorVoz | null {
-  const listos = proveedoresDeVoz();
+/** Claves en `parametro_institucional`. No están en `src/lib/parametros.ts`: se eligen oyendo, no escribiendo un valor. */
+export const CLAVES_VOZ = { proveedor: "voz.proveedor", es: "voz.cloudflare.es", en: "voz.cloudflare.en" } as const;
 
-  return listos.find((p) => p === process.env.VOZ_PROVEEDOR?.trim()) ?? listos[0] ?? null;
+/** Lo elegido en Ajustes de Elly, tal cual, sin mirar si este servidor puede usarlo. */
+export async function eleccionDeVoz(): Promise<EleccionVoz> {
+  const filas = await consultar<{ clave: string; valor: string }>(`SELECT clave, valor FROM public.parametro_institucional WHERE clave = ANY($1)`, [
+    Object.values(CLAVES_VOZ),
+  ]).catch(() => []);
+  const valor = (clave: string) => filas.find((f) => f.clave === clave)?.valor;
+  const voz = (idioma: "es" | "en", deEntorno: string | undefined) =>
+    [valor(CLAVES_VOZ[idioma]), deEntorno?.trim()].find((v) => VOCES_CLOUDFLARE[idioma].some((x) => x.id === v)) ?? VOCES_CLOUDFLARE[idioma][0].id;
+  const proveedor = [valor(CLAVES_VOZ.proveedor), process.env.VOZ_PROVEEDOR?.trim()].find((p) => p === "elevenlabs" || p === "cloudflare");
+
+  return { proveedor: proveedor ?? null, es: voz("es", process.env.CLOUDFLARE_VOZ_ES), en: voz("en", process.env.CLOUDFLARE_VOZ_EN) };
+}
+
+/** Guarda la voz de un idioma y devuelve su proveedor, o `null` si esa voz no existe en ese idioma. */
+export async function guardarVozEn(cliente: Pick<PoolClient, "query">, idioma: "es" | "en", voz: string, por: string): Promise<ProveedorVoz | null> {
+  const deCloudflare = VOCES_CLOUDFLARE[idioma]?.some((v) => v.id === voz);
+
+  if (!deCloudflare && voz !== "elevenlabs") return null;
+  const proveedor: ProveedorVoz = deCloudflare ? "cloudflare" : "elevenlabs";
+
+  for (const [clave, valor] of [[CLAVES_VOZ.proveedor, proveedor], ...(deCloudflare ? [[CLAVES_VOZ[idioma], voz]] : [])])
+    await cliente.query(
+      `INSERT INTO public.parametro_institucional (clave, valor, actualizado_por, actualizado_en) VALUES ($1, $2, $3, now())
+       ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, actualizado_por = EXCLUDED.actualizado_por, actualizado_en = now()`,
+      [clave, valor, por],
+    );
+
+  return proveedor;
+}
+
+/** El elegido si está listo aquí; si no, el que haya, ElevenLabs primero para no cambiar la voz sin que nadie lo decida. */
+export async function proveedorDeVoz(eleccion?: EleccionVoz): Promise<ProveedorVoz | null> {
+  const listos = proveedoresDeVoz();
+  const elegido = (eleccion ?? (await eleccionDeVoz())).proveedor;
+
+  return listos.find((p) => p === elegido) ?? listos[0] ?? null;
 }
 
 /** Precio publicado de Aura 2 por carácter. No descuenta la cuota gratis diaria: el medidor muestra de más, nunca de menos. */
@@ -112,12 +146,12 @@ async function sintetizarVozElly(
   }
 }
 
-async function sintetizarConCloudflare(texto: string, idioma: "es" | "en", voz?: string): Promise<Response | null> {
+async function sintetizarConCloudflare(texto: string, idioma: "es" | "en", voz: string): Promise<Response | null> {
   const puerta = puertaDeModelos();
 
   if (!puerta) return null;
-  const voces: readonly string[] = VOCES_CLOUDFLARE[idioma];
-  const elegida = [voz, process.env[idioma === "es" ? "CLOUDFLARE_VOZ_ES" : "CLOUDFLARE_VOZ_EN"]?.trim()].find((v) => v && voces.includes(v)) ?? voces[0];
+  const voces = VOCES_CLOUDFLARE[idioma];
+  const elegida = (voces.find((v) => v.id === voz) ?? voces[0]).id;
   const r = await correrModeloCloudflare(puerta, `@cf/deepgram/aura-2-${idioma}`, { text: texto, speaker: elegida, encoding: "mp3" }, 20_000);
 
   // Un JSON con 200 no es audio: sin esto el navegador intentaría reproducirlo y Elly se quedaría muda.
@@ -131,7 +165,7 @@ async function sintetizarConCloudflare(texto: string, idioma: "es" | "en", voz?:
 }
 
 /** El audio de un trozo con el proveedor pedido, o `null` si falla. */
-export async function audioDeElly(proveedor: ProveedorVoz, texto: string, idioma: "es" | "en", voz?: string): Promise<Response | null> {
+export async function audioDeElly(proveedor: ProveedorVoz, texto: string, idioma: "es" | "en", voz: string): Promise<Response | null> {
   if (proveedor === "cloudflare") return sintetizarConCloudflare(texto, idioma, voz);
   const config = configVozElly();
 

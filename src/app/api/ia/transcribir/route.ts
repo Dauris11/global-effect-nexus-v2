@@ -21,7 +21,7 @@ export async function POST(peticion: NextRequest) {
   if (!usuario) return NextResponse.json({ error: "noAutorizado" }, { status: 401 });
   if (!usuarioTienePermiso(usuario, "ia.usar")) return NextResponse.json({ error: "sinPermiso" }, { status: 403 });
 
-  const proveedor = proveedorDeVoz();
+  const proveedor = await proveedorDeVoz();
 
   if (!proveedor) return NextResponse.json({ error: "sin_servicio" }, { status: 503 });
   if ((await resumenVozDelMes()).agotado) return NextResponse.json({ error: "sin_servicio" }, { status: 503 });

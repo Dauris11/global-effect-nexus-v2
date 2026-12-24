@@ -19,8 +19,12 @@ cuando esa no está disponible. El dictado (voz → texto) sigue siendo del nave
 
 ## Alternativa: Cloudflare (24 dic 2026)
 
-Con `VOZ_PROVEEDOR=cloudflare` la voz es Aura 2 y la transcripción Whisper, con el pase de Claude y sin costo con el uso actual. Voces en
-`VOCES_CLOUDFLARE` (`src/lib/voz.ts`); se comparan en Configuración › IA y gastos. Detalle en `docs/referencia/cloudflare.md`.
+**La voz se elige en Configuración › IA y gastos › Ajustes de Elly**, una para español y otra para inglés, y queda en `parametro_institucional`
+(`voz.proveedor`, `voz.cloudflare.es`, `voz.cloudflare.en`); manda sobre las variables. Se oyen muestras fijas de `public/voces`, que se rehacen con
+`npx tsx scripts/generar-muestras-voz.ts`. Si el servidor no tiene la clave de la voz elegida, sigue la que haya.
+
+Sin nada elegido, con `VOZ_PROVEEDOR=cloudflare` la voz es Aura 2 y la transcripción Whisper, con el pase de Claude y sin costo con el uso actual. Voces en
+`VOCES_CLOUDFLARE` (`src/lib/voz.ts`). Detalle en `docs/referencia/cloudflare.md`.
 
 ## Configuración (Vercel y `.env.local`)
 

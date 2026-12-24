@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { usuarioVerificado } from "@/lib/auth";
-import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_TROZO_VOZ } from "@/lib/voz";
-import { audioDeElly, proveedorDeVoz, proveedoresDeVoz, registrarUsoVoz, resumenVozDelMes } from "@/server/ia/voz";
+import { audioDeElly, eleccionDeVoz, proveedorDeVoz, registrarUsoVoz, resumenVozDelMes } from "@/server/ia/voz";
 
 /**
  * La voz de Elly AI: recibe un trozo de su respuesta y devuelve el audio.
@@ -29,10 +29,9 @@ export async function POST(peticion: NextRequest) {
     return NextResponse.json({ error: "sinPermiso" }, { status: 403 });
   }
 
-  const cuerpo = (await peticion.json().catch(() => null)) as { texto?: unknown; proveedor?: unknown; voz?: unknown } | null;
-  // Pedir un proveedor o una voz concretos es para comparar en Ajustes de Elly: solo owner y developer.
-  const compara = esRolTotal(usuario.rol) && typeof cuerpo?.proveedor === "string";
-  const proveedor = compara ? proveedoresDeVoz().find((p) => p === cuerpo?.proveedor) : proveedorDeVoz();
+  const cuerpo = (await peticion.json().catch(() => null)) as { texto?: unknown } | null;
+  const eleccion = await eleccionDeVoz();
+  const proveedor = await proveedorDeVoz(eleccion);
 
   if (!proveedor) return NextResponse.json({ error: "sin_voz" }, { status: 503 });
 
@@ -46,7 +45,7 @@ export async function POST(peticion: NextRequest) {
   if ((await resumenVozDelMes()).agotado) return NextResponse.json({ error: "sin_voz" }, { status: 503 });
 
   const inicio = Date.now();
-  const audio = await audioDeElly(proveedor, texto, usuario.idioma, compara && typeof cuerpo?.voz === "string" ? cuerpo.voz : undefined);
+  const audio = await audioDeElly(proveedor, texto, usuario.idioma, eleccion[usuario.idioma]);
 
   // También la fallida: sin costo, pero queda a la vista en el medidor.
   await registrarUsoVoz(usuario, { proveedor, caracteres: texto.length, latenciaMs: Date.now() - inicio, ok: Boolean(audio?.body) }).catch(

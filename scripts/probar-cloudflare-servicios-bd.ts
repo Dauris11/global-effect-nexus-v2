@@ -15,23 +15,45 @@ globalThis.fetch = (async (url: string | URL, init: RequestInit = {}) => {
 }) as typeof fetch;
 
 await enPrueba(async (una) => {
-  const { audioDeElly, proveedorDeVoz, proveedoresDeVoz } = await import("../src/server/ia/voz");
+  const { audioDeElly, eleccionDeVoz, guardarVozEn, proveedorDeVoz, proveedoresDeVoz } = await import("../src/server/ia/voz");
+  const { enTransaccion } = await import("../src/lib/db");
+  const { VOCES_CLOUDFLARE } = await import("../src/lib/voz");
+  const { existsSync } = await import("node:fs");
+  const por = (await una("SELECT id FROM usuario LIMIT 1")).id as string;
+  const elegir = (idioma: "es" | "en", voz: string) => enTransaccion((c) => guardarVozEn(c, idioma, voz, por));
   const CUENTA = "a".repeat(32);
 
+  await una("DELETE FROM parametro_institucional WHERE clave LIKE 'voz.proveedor' OR clave LIKE 'voz.cloudflare.%'");
+  delete process.env.VOZ_PROVEEDOR;
   process.env.ELEVENLABS_API_KEY = "";
   process.env.CLOUDFLARE_AI_GATEWAY_URL = "";
-  assert.equal(proveedorDeVoz(), null, "sin claves habla el navegador");
+  assert.equal(await proveedorDeVoz(), null, "sin claves habla el navegador");
   process.env.CLOUDFLARE_AI_GATEWAY_URL = `https://gateway.ai.cloudflare.com/v1/${CUENTA}/elly/anthropic`;
   process.env.CLOUDFLARE_AI_GATEWAY_TOKEN = "pase";
-  assert.equal(proveedorDeVoz(), "cloudflare");
+  assert.equal(await proveedorDeVoz(), "cloudflare");
   process.env.ELEVENLABS_API_KEY = "clave";
-  assert.equal(proveedorDeVoz(), "elevenlabs", "poner el pase de Claude no cambia la voz por sorpresa");
+  assert.equal(await proveedorDeVoz(), "elevenlabs", "poner el pase de Claude no cambia la voz por sorpresa");
   process.env.VOZ_PROVEEDOR = "cloudflare";
-  assert.equal(proveedorDeVoz(), "cloudflare");
+  assert.equal(await proveedorDeVoz(), "cloudflare");
   assert.deepEqual(proveedoresDeVoz(), ["elevenlabs", "cloudflare"]);
 
+  // Lo elegido en Ajustes de Elly manda sobre las variables, y cada idioma tiene su voz.
   delete process.env.CLOUDFLARE_VOZ_ES;
-  assert.ok(await audioDeElly("cloudflare", "Hola", "es"));
+  delete process.env.CLOUDFLARE_VOZ_EN;
+  assert.deepEqual(await eleccionDeVoz(), { proveedor: "cloudflare", es: "celeste", en: "luna" });
+  assert.equal(await elegir("es", "elevenlabs"), "elevenlabs");
+  assert.equal(await proveedorDeVoz(), "elevenlabs");
+  assert.equal(await elegir("es", "selena"), "cloudflare");
+  assert.equal(await elegir("en", "cora"), "cloudflare");
+  assert.deepEqual(await eleccionDeVoz(), { proveedor: "cloudflare", es: "selena", en: "cora" });
+  assert.equal(await elegir("en", "selena"), null, "una voz española no vale para inglés");
+  process.env.CLOUDFLARE_AI_GATEWAY_TOKEN = "";
+  assert.equal(await proveedorDeVoz(), "elevenlabs", "elegida pero sin clave aquí: sigue la que hay");
+  process.env.CLOUDFLARE_AI_GATEWAY_TOKEN = "pase";
+  for (const i of ["es", "en"] as const)
+    for (const v of [...VOCES_CLOUDFLARE[i].map((x) => x.id), "elevenlabs"]) assert.ok(existsSync(`public/voces/${i}-${v}.mp3`), `falta la muestra ${i}-${v}`);
+
+  assert.ok(await audioDeElly("cloudflare", "Hola", "es", "celeste"));
   const { url, init } = pedidos.at(-1)!;
   const cabeceras = init.headers as Record<string, string>;
   assert.equal(url, `https://api.cloudflare.com/client/v4/accounts/${CUENTA}/ai/run/@cf/deepgram/aura-2-es`);
@@ -41,9 +63,9 @@ await enPrueba(async (una) => {
   await audioDeElly("cloudflare", "Hi", "en", "celeste");
   assert.equal(JSON.parse(String(pedidos.at(-1)!.init.body)).speaker, "luna", "una voz de otro idioma no se manda");
   responder = () => Response.json({ success: false });
-  assert.equal(await audioDeElly("cloudflare", "Hola", "es"), null, "un JSON no es audio");
+  assert.equal(await audioDeElly("cloudflare", "Hola", "es", "celeste"), null, "un JSON no es audio");
   responder = () => new Response("", { status: 429 });
-  assert.equal(await audioDeElly("cloudflare", "Hola", "es"), null, "sin cupo pasa al navegador");
+  assert.equal(await audioDeElly("cloudflare", "Hola", "es", "celeste"), null, "sin cupo pasa al navegador");
 
   // La cola: la tarea de cada minuto toma lo atrasado y deja quieto lo recién encolado.
   const { vaciarAtrasados } = await import("../src/server/correos/cola");

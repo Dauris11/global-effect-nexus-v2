@@ -38,7 +38,7 @@ export async function estadosDeServicios(): Promise<Record<ClaveServicio, Estado
     supabase: "conectado",
     vercel: process.env.VERCEL ? "conectado" : "en_su_panel",
     ionos: "en_su_panel",
-    elevenlabs: proveedorDeVoz() === "cloudflare" ? "fuera_de_uso" : puesta(process.env.ELEVENLABS_API_KEY),
+    elevenlabs: (await proveedorDeVoz()) === "cloudflare" ? "fuera_de_uso" : puesta(process.env.ELEVENLABS_API_KEY),
     // Con clave pero sin `anthropic` en `IA_PROVEEDOR`, Elly está respondiendo con un proveedor de desarrollo.
     claude: !hayClaveAnthropic() ? "falta_clave" : cadenaIA().includes("anthropic") ? "clave_puesta" : "fuera_de_uso",
     resend: fallando ? "con_fallos" : resend,

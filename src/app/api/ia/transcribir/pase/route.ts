@@ -19,7 +19,7 @@ export async function POST() {
   const clave = process.env.ELEVENLABS_API_KEY;
 
   // Con la voz en Cloudflare no hay pase en vivo: el navegador graba tramos de 20 s y los transcribe la otra ruta.
-  if (!clave || proveedorDeVoz() !== "elevenlabs") return NextResponse.json({ error: "sin_servicio" }, { status: 503 });
+  if (!clave || (await proveedorDeVoz()) !== "elevenlabs") return NextResponse.json({ error: "sin_servicio" }, { status: 503 });
   if ((await resumenVozDelMes()).agotado) return NextResponse.json({ error: "sin_servicio" }, { status: 503 });
 
   try {

@@ -80,9 +80,8 @@ export type PanelGastos = { servicios: GastoServicio[]; topeTotal: number | null
 
 /** Gasto y uso de este mes (hora RD) de cada servicio que se paga o que tiene una cuota que se puede llenar. */
 export async function panelDeGastos(): Promise<PanelGastos> {
-  const [uso, planes, montos] = await Promise.all([usoDelMes(), planesDeServicios(), montosDeServicios()]);
+  const [uso, planes, montos, proveedor] = await Promise.all([usoDelMes(), planesDeServicios(), montosDeServicios(), proveedorDeVoz()]);
   const n = (k: keyof Uso) => Number(uso?.[k] ?? 0);
-  const proveedor = proveedorDeVoz();
   const supabase = LIMITES_PLAN.supabase[esPlanPro(planes.supabase) ? "pro" : "gratis"];
   const resend = LIMITES_PLAN.resend[esPlanPro(planes.resend) ? "pro" : "gratis"];
   const vozMedida: Medida[] = [

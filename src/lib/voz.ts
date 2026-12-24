@@ -127,11 +127,39 @@ export const VELOCIDAD_VOZ_ELLY = 1.05;
  */
 export const MAXIMO_TROZO_VOZ = 400;
 
-/** Voces de Cloudflare (Deepgram Aura 2), una lista por idioma; la primera es la de fábrica. */
-export const VOCES_CLOUDFLARE = {
-  es: ["celeste", "selena", "estrella", "carina", "diana", "aquila", "alvaro", "javier", "nestor", "sirio"],
-  en: ["luna", "aurora", "cora", "helena", "thalia", "asteria", "apollo", "orion"],
-} as const;
+type Acento = "colombiano" | "latino" | "mexicano" | "espana" | "americano";
+export type VozCloudflare = { id: string; nombre: string; genero: "mujer" | "hombre"; acento: Acento };
+
+/** Voces de Cloudflare (Deepgram Aura 2), una lista por idioma; la primera es la de fábrica. Género y acento, los que publica Deepgram. */
+export const VOCES_CLOUDFLARE: Record<"es" | "en", readonly VozCloudflare[]> = {
+  es: [
+    { id: "celeste", nombre: "Celeste", genero: "mujer", acento: "colombiano" },
+    { id: "selena", nombre: "Selena", genero: "mujer", acento: "latino" },
+    { id: "estrella", nombre: "Estrella", genero: "mujer", acento: "mexicano" },
+    { id: "carina", nombre: "Carina", genero: "mujer", acento: "espana" },
+    { id: "diana", nombre: "Diana", genero: "mujer", acento: "espana" },
+    { id: "aquila", nombre: "Aquila", genero: "hombre", acento: "latino" },
+    { id: "alvaro", nombre: "Álvaro", genero: "hombre", acento: "espana" },
+    { id: "javier", nombre: "Javier", genero: "hombre", acento: "mexicano" },
+    { id: "nestor", nombre: "Néstor", genero: "hombre", acento: "espana" },
+    { id: "sirio", nombre: "Sirio", genero: "hombre", acento: "mexicano" },
+  ],
+  en: [
+    { id: "luna", nombre: "Luna", genero: "mujer", acento: "americano" },
+    { id: "aurora", nombre: "Aurora", genero: "mujer", acento: "americano" },
+    { id: "cora", nombre: "Cora", genero: "mujer", acento: "americano" },
+    { id: "helena", nombre: "Helena", genero: "mujer", acento: "americano" },
+    { id: "thalia", nombre: "Thalia", genero: "mujer", acento: "americano" },
+    { id: "asteria", nombre: "Asteria", genero: "mujer", acento: "americano" },
+    { id: "apollo", nombre: "Apollo", genero: "hombre", acento: "americano" },
+    { id: "orion", nombre: "Orion", genero: "hombre", acento: "americano" },
+  ],
+};
+
+export type ProveedorVoz = "elevenlabs" | "cloudflare";
+
+/** Lo guardado en Ajustes de Elly. ElevenLabs es UNA voz para los dos idiomas; Cloudflare, una por idioma. */
+export type EleccionVoz = { proveedor: ProveedorVoz | null; es: string; en: string };
 
 /** Idioma del reconocimiento de voz. `es-DO` es la variante dominicana. */
 export function idiomaDeVoz(idioma: "es" | "en"): string {

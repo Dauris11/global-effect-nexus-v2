@@ -59,7 +59,7 @@ await enPrueba(async () => {
 
   // ── El reglamento del asistente usa los parámetros, no números escritos ────
   const texto = reglamento(con);
-  prueba("el reglamento lleva el índice vigente", texto.includes("igual o superior a 3.50 sobre 4.00"));
+  prueba("el reglamento lleva el índice vigente", texto.includes("el general de 3.50 sobre 4.00"));
   prueba("y el horario del comedor vigente", texto.includes("de 6:00 AM a 9:00 AM"));
   prueba("y no deja marcadores sin resolver", !texto.includes("${") && !texto.includes("undefined"));
   prueba("con los valores normales dice lo de siempre", reglamento(P.DEFECTOS).includes("3 sobre 4.00") && reglamento(P.DEFECTOS).includes("No se cuentan horas"));

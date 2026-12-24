@@ -1,7 +1,7 @@
 # Publicar en Cloudflare
 
-**Estado (23 dic 2026): preparado y no publicado.** El sitio de verdad es Vercel y nada de esto lo cambia. El usuario decide más
-adelante dónde se queda el portal.
+**Decisión (24 dic 2026): el portal se queda en Vercel.** Vercel es solo el hosting, Supabase la base, Cloudflare la IA, la voz, el video y las
+automatizaciones, y Resend los correos. Lo de esta página para publicar el portal en Cloudflare queda como plan B, preparado y sin publicar.
 
 ## Un solo código
 
@@ -72,13 +72,13 @@ de la persona el que no puede cargar la casilla, su envío se rechaza.
 **AI Gateway (gasto de Claude).** AI › AI Gateway › Create gateway, con «Authenticated Gateway» encendido, y un token con permiso
 «AI Gateway: Run». `CLOUDFLARE_AI_GATEWAY_URL` = `https://gateway.ai.cloudflare.com/v1/[CUENTA]/[PUERTA]/anthropic` y
 `CLOUDFLARE_AI_GATEWAY_TOKEN`. **No hace falta clave de Anthropic:** sin ella, Claude se paga con el saldo de Cloudflare (AI Gateway ›
-Credits Available › Manage › Top-up credits; mismo precio por uso y 5 % al recargar; pide tarjeta). «Require provider credentials»
+Credits Available › Manage › Top-up credits; mismo precio por uso, mínimo US$10 y 5 % al recargar; pide tarjeta directa, no Apple Pay). «Require provider credentials»
 tiene que estar apagado. Si se pone `ANTHROPIC_API_KEY`, manda ella y paga Anthropic. Solo actúa cuando `IA_PROVEEDOR` incluye `anthropic`. El portal
 pide que no se guarde el contenido, porque Elly recibe cédulas y notas.
 
 **Voz de Elly y transcripción (24 dic 2026).** Usan la misma dirección y el mismo pase de AI Gateway: Aura 2 para hablar y Whisper
-para transcribir. Se eligen con `VOZ_PROVEEDOR=cloudflare` y las voces con `CLOUDFLARE_VOZ_ES` y `CLOUDFLARE_VOZ_EN` (se oyen en
-Configuración › IA y gastos). Hay 10,000 «neurons» gratis al día para todo: unos 3,600 caracteres hablados o 214 minutos transcritos.
+para transcribir. La voz se oye y se elige en Configuración › IA y gastos › Ajustes de Elly; `VOZ_PROVEEDOR`,
+`CLOUDFLARE_VOZ_ES` y `CLOUDFLARE_VOZ_EN` solo cuentan si no se ha elegido ninguna. La transcripción sigue al proveedor de la voz. Hay 10,000 «neurons» gratis al día para todo: unos 3,600 caracteres hablados o 214 minutos transcritos.
 Diferencia con ElevenLabs: en navegadores sin dictado propio, la transcripción llega cada 20 segundos y no palabra por palabra.
 
 **Automatizaciones (24 dic 2026, sin publicar).** `cloudflare/automatizaciones` es un reloj: llama a `/api/cron/correos` cada minuto y una

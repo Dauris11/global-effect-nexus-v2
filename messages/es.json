@@ -13936,7 +13936,7 @@
       "claude": {
         "name": "Claude (Anthropic)",
         "purpose": "La inteligencia de Elly: conversar, leer documentos y revisar cartas",
-        "cost": "Por uso, con saldo de Cloudflare",
+        "cost": "Por uso, con saldo de Cloudflare. La recarga mínima es de US$10 más un 5 %",
         "missing": "Elly solo da respuestas básicas y no lee documentos"
       },
       "resend": {
@@ -14013,12 +14013,35 @@
       }
     },
     "voces": {
-      "titulo": "Comparar la voz de Elly",
-      "ayuda": "Toca una voz para oír la misma frase.",
+      "titulo": "Voz de Elly",
+      "ayuda": "Oye la misma frase con cada voz y elige una para español y otra para inglés.",
       "frase": "Hola, soy Eli. Tu índice de este cuatrimestre es tres punto cuatro. ¿Quieres que te explique cómo se calcula?",
-      "enUso": "en uso",
-      "falta": "Las voces de Cloudflare aparecen aquí cuando esté puesto el pase de Cloudflare, el mismo de Claude.",
-      "error": "No se pudo oír esa voz. Intenta de nuevo."
+      "idioma": {
+        "es": "En español",
+        "en": "En inglés"
+      },
+      "genero": {
+        "mujer": "Mujer",
+        "hombre": "Hombre"
+      },
+      "acento": {
+        "colombiano": "Colombia",
+        "latino": "Latinoamérica",
+        "mexicano": "México",
+        "espana": "España",
+        "americano": "Estados Unidos"
+      },
+      "actual": "De pago. Es la misma en los dos idiomas",
+      "oir": "Oír {voz}",
+      "parar": "Detener {voz}",
+      "usar": "Usar {voz}",
+      "usarCorto": "Usar",
+      "elegida": "Elegida",
+      "guardada": "Elly hablará con {voz}.",
+      "espera": "Elección guardada. Este sitio todavía no tiene la clave de esa voz, así que Elly sigue con la que hay.",
+      "error": "No se pudo oír esa voz. Intenta de nuevo.",
+      "errorGuardar": "No se pudo guardar la voz. Intenta de nuevo.",
+      "no_permitido": "Solo Propietario y Desarrollador pueden cambiarla."
     },
     "gastos": {
       "titulo": "Gasto de {mes}",
