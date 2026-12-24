@@ -27,6 +27,11 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] Expedientes (vista Lista) muestra claves sin traducir (`records.exportarEstados.*`, `records.filters.*`), aunque existen en `messages/`. Corregido el 22 dic 2026 (faltaba enviar `records` al navegador); también el botón «Imprimir» de `/academico/periodos/[periodo]`.
 - [x] `npm audit`: 0 avisos (22 dic 2026): `sharp` 0.35, `zod` 4.6 y `overrides` de `exceljs` (`unzipper`, `uuid`).
 
+**Para el lanzamiento (decidido el 23 dic 2026: nada en vivo ni dominio hasta que el portal esté completo; se prueba en el preview de Vercel)**
+
+- [ ] Dominio: registros DNS de Resend y del portal, `RESEND_FROM` definitivo y reintentar los correos fallidos.
+- [ ] Decidir hosting: seguir en Vercel (Pro, 20 USD al mes) o pasar a Cloudflare Workers (desde 5 USD al mes, adaptador OpenNext, admite Next 16). Antes de decidir, probar en una copia: `sharp` y `@napi-rs/canvas` son nativos y no corren en Workers, 64 MiB de código y 128 MB de memoria por instancia, `pg` por Hyperdrive y `proxy.ts` con soporte experimental.
+
 **Cerrado el 23 dic 2026**
 - [x] **Reunirse ahora** (23 dic 2026): botón junto a «Agendar Reunión» que abre al momento una sala del portal en curso y entra; el enlace se comparte desde la sala. Las salas que nadie terminó se cierran en el cron diario.
 - [x] **Correo a cada convocado** (`src/server/reuniones/avisos.ts`): quién convoca, fecha, hora, lugar, agenda y botón a la sala, en el idioma de cada quien; también al cancelar y al iniciar. El estudiante sin cuenta, que antes no recibía nada, lo recibe con enlace de invitado. Prueba: `scripts/probar-reuniones-avisos-bd.ts`.
