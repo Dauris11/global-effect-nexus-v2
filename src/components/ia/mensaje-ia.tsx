@@ -5,13 +5,12 @@ import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 
 import { BotonLeer, type TextosVoz } from "@/components/ia/controles-voz";
+import { TextoElly } from "@/components/ia/texto-elly";
 import { TarjetaAccionIA, type TarjetaAccion } from "@/components/ia/tarjeta-accion";
 import { AiOrb, type EstadoOrbe } from "@/components/ui/ai-orb";
 import { cn } from "@/lib/utils";
 import type { AccionSugerida, MensajeWidget } from "@/server/ia/asistente-global";
 import { Button } from "@/components/ui/button";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 
 /** Un paso de herramienta que el agente dio mientras respondía. */
 export type PasoVisible = {
@@ -69,33 +68,7 @@ export function MensajeIA({
             {mio ? (
               <p className="whitespace-pre-wrap">{mensaje.contenido}</p>
             ) : (
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed break-words">{children}</p>,
-                  strong: ({ children }) => <strong className="font-semibold text-tinta">{children}</strong>,
-                  em: ({ children }) => <em className="italic">{children}</em>,
-                  ul: ({ children }) => <ul className="my-1.5 ml-4 list-disc space-y-1">{children}</ul>,
-                  ol: ({ children }) => <ol className="my-1.5 ml-4 list-decimal space-y-1">{children}</ol>,
-                  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
-                  h1: ({ children }) => <h3 className="font-semibold text-base mt-2 mb-1">{children}</h3>,
-                  h2: ({ children }) => <h4 className="font-semibold text-sm mt-2 mb-1">{children}</h4>,
-                  h3: ({ children }) => <h5 className="font-semibold text-xs mt-1.5 mb-1">{children}</h5>,
-                  code: ({ children }) => (
-                    <code className="rounded bg-black/10 dark:bg-white/10 px-1 py-0.5 font-mono text-xs">{children}</code>
-                  ),
-                  pre: ({ children }) => (
-                    <pre className="my-2 overflow-x-auto rounded bg-black/10 dark:bg-white/10 p-2 font-mono text-xs">{children}</pre>
-                  ),
-                  a: ({ href, children }) => (
-                    <a href={href} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-80 transition-opacity">
-                      {children}
-                    </a>
-                  ),
-                }}
-              >
-                {mensaje.contenido}
-              </ReactMarkdown>
+              <TextoElly texto={mensaje.contenido} />
             )}
           </div>
         )}

@@ -31,34 +31,37 @@ const MAXIMO_TOKENS = 4096;
 export const MAXIMO_CARACTERES_PREGUNTA = 1000;
 
 /**
- * Lo que puede responder una pregunta al asistente, en los dos chats.
- *
- * Vive aquí y no en cada archivo de acciones porque los DOS chats —el del
- * estudiante y el interno del equipo— comparten pantalla: un solo componente
- * cliente los dibuja, y para eso su `useActionState` necesita un solo tipo.
- * Con un estado por chat, el componente tendría que aceptar una unión de dos
- * uniones y traducir cada caso dos veces.
- *
- * Cada acción usa el subconjunto que le toca —`sin_expediente` solo le puede
- * pasar al estudiante— y la pantalla tiene un texto para cada uno: un estado
- * sin mensaje sale como un error genérico, que es justo lo que estos nombres
- * existen para evitar.
+ * Por qué no salió una pregunta en el chat de página completa (el del estudiante y el del equipo). La pantalla tiene
+ * un texto para cada uno: un código sin mensaje saldría como un error genérico, que es lo que estos nombres evitan.
  */
-export type EstadoChat = {
-  estado:
-    | "inicial"
-    | "ok"
-    | "vacia"
-    | "larga"
-    | "limite"
-    | "sin_expediente"
-    | "sin_permiso"
-    | "sin_clave"
-    | "rechazada"
-    // La pregunta traía código, JSON, etiquetas u órdenes para la IA.
-    | "entrada_invalida"
-    | "error";
+export type ErrorChat =
+  | "vacia"
+  | "larga"
+  | "limite"
+  | "cuota"
+  | "sin_expediente"
+  | "sin_permiso"
+  | "sin_clave"
+  | "rechazada"
+  // La pregunta traía código, JSON, etiquetas u órdenes para la IA.
+  | "entrada_invalida"
+  | "error";
+
+/** Los códigos de `/api/ia/chat` (respuesta HTTP o evento del flujo) en los de esta pantalla. */
+const ERROR_DE_RUTA: Record<string, ErrorChat> = {
+  mensajeVacio: "vacia",
+  mensajeLargo: "larga",
+  entradaInvalida: "entrada_invalida",
+  limite: "limite",
+  cuota: "cuota",
+  inactivo: "rechazada",
+  rechazada: "rechazada",
+  sin_clave: "sin_clave",
+  sinPermiso: "sin_permiso",
+  sin_expediente: "sin_expediente",
 };
+
+export const errorDeRuta = (codigo: string | undefined): ErrorChat => ERROR_DE_RUTA[codigo ?? ""] ?? "error";
 
 /** Tokens de una llamada. `cache` son los leídos de la caché de prompt. */
 export type UsoIA = {

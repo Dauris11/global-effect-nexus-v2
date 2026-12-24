@@ -1,17 +1,21 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { AlertCircle, Info, Send, Sparkles } from "@/components/ui/icon";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { BotonLeer, BotonMicrofono, InterruptorModoVoz, type TextosVoz } from "@/components/ia/controles-voz";
+import { PasosYTarjetas, type PasoVisible } from "@/components/ia/mensaje-ia";
+import { TextoElly } from "@/components/ia/texto-elly";
 import { useConversacion } from "@/components/ia/use-conversacion";
 import { useDictado, useHabla, useModoVoz } from "@/components/ia/use-voz";
 import { BotonConversar, VentanaConversacion } from "@/components/ia/ventana-conversacion";
 import { AiOrb } from "@/components/ui/ai-orb";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import type { EstadoChat } from "@/lib/ia";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import { errorDeRuta, type ErrorChat } from "@/lib/ia";
+import { leerFlujo } from "@/lib/ia-eventos";
 import { cn } from "@/lib/utils";
 
 export type MensajeVisible = {
@@ -23,29 +27,30 @@ export type MensajeVisible = {
   hora: string;
 };
 
+/** La pregunta en curso y su respuesta a medio escribir. */
+type EnVivo = {
+  /** Último mensaje guardado cuando salió: si la lista ya trae otro, esto ya está en ella y sobra. */
+  base: string | undefined;
+  pregunta: string;
+  texto: string;
+  pasos: PasoVisible[];
+  /** Se está leyendo en voz alta: al guardarse, su botón pasa al mensaje de la lista. */
+  leida: boolean;
+};
+
 /**
- * Chat con el asistente. El mismo para el estudiante y para el equipo.
+ * Chat con el asistente en página completa, el mismo para el estudiante y para el equipo.
  *
- * Empezó siendo solo el del estudiante y ahora recibe su Server Action por
- * `accion`: son dos asistentes con dos contextos y dos permisos, pero una sola
- * conversación en pantalla. Duplicar este archivo habría sido duplicar el
- * desplazamiento al último mensaje, el indicador de "pensando" y los once
- * mensajes de error —y el segundo se habría quedado atrás en el primer arreglo—.
+ * Habla con `/api/ia/chat`, la ruta de la ventanita: el agente, los permisos y los límites los decide el servidor con la
+ * sesión, y la respuesta aparece mientras se escribe. Aquí solo se consulta (`modo: "consultas"`); las acciones con su
+ * tarjeta de aprobación siguen en la ventanita.
  *
- * La lista de mensajes se renderiza aquí y no en la página porque el indicador
- * de "pensando" tiene que aparecer al final de la conversación, y el estado de
- * envío solo existe en el cliente.
- *
- * El historial que se ve es el que devolvió el servidor: al responder, la
- * Server Action revalida la ruta y la lista llega actualizada. No se pinta la
- * pregunta de forma optimista a propósito — si la llamada al modelo falla, la
- * pregunta no se guarda, y haberla mostrado ya como enviada dejaría la pantalla
- * mintiendo.
+ * El historial es el que devuelve el servidor. La pregunta se pinta mientras Elly contesta y, si falla, vuelve al campo:
+ * no se guardó, y dejarla en la lista haría creer que sí.
  */
 export function ChatIA({
   mensajes,
   maximo,
-  accion,
   conversacionId = null,
   nuevaConversacion = false,
   sugerencias = [],
@@ -56,7 +61,6 @@ export function ChatIA({
   mensajes: readonly MensajeVisible[];
   /** Tope de caracteres, calculado en el servidor. */
   maximo: number;
-  accion: (previo: EstadoChat, datos: FormData) => Promise<EstadoChat>;
   conversacionId?: string | null;
   nuevaConversacion?: boolean;
   /**
@@ -79,6 +83,7 @@ export function ChatIA({
     errorVacia: string;
     errorLarga: string;
     errorLimite: string;
+    errorCuota: string;
     errorSinFicha: string;
     errorSinPermiso: string;
     errorSinClave: string;
@@ -87,14 +92,21 @@ export function ChatIA({
     error: string;
   };
 }) {
-  const [estado, enviar, enviando] = useActionState<EstadoChat, FormData>(
-    accion,
-    { estado: "inicial" },
-  );
+  const router = useRouter();
+  const ruta = usePathname();
+  const [respondiendo, setRespondiendo] = useState(false);
+  const [actualizando, actualizar] = useTransition();
+  const [error, setError] = useState<ErrorChat | null>(null);
+  const [vivo, setVivo] = useState<EnVivo | null>(null);
+  // Hasta que la lista llega no se admite otra pregunta: en un chat nuevo aún no se sabría a cuál pertenece.
+  const enviando = respondiendo || actualizando;
+  const ocupadoRef = useRef(false);
+  const ultimoId = mensajes.at(-1)?.id;
 
   const reducido = useReducedMotion() ?? false;
   const formulario = useRef<HTMLFormElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
+  const abierta = useRef({ montado: true, conversacionId, ultimoId });
   const finalDeLista = useRef<HTMLDivElement>(null);
   const campoId = useId();
 
@@ -114,42 +126,121 @@ export function ChatIA({
     },
   });
 
-  // Conversación por voz: la pregunta dicha sale por el MISMO formulario (con su conversación) que la escrita.
+  /** Manda la pregunta y pinta la respuesta según llega. */
+  const preguntar = async (escrito: string) => {
+    const pregunta = escrito.trim();
+
+    if (ocupadoRef.current || enviando) return;
+    if (!pregunta) return setError("vacia");
+
+    ocupadoRef.current = true;
+    dictado.detener();
+    setError(null);
+    setRespondiendo(true);
+    if (campo.current) campo.current.value = "";
+
+    const enCurso: EnVivo = { base: ultimoId, pregunta, texto: "", pasos: [], leida: false };
+    const pintar = () => setVivo({ ...enCurso, pasos: [...enCurso.pasos] });
+    // Con la voz activa, Elly empieza a hablar con la primera frase y no al final.
+    let lectura: ReturnType<typeof habla.hablarEnFlujo> | null = null;
+    let fallo: ErrorChat | null = null;
+    let terminada = false;
+    let nueva: string | null = null;
+
+    pintar();
+
+    try {
+      const respuesta = await fetch("/api/ia/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contenido: pregunta, ruta: window.location.pathname, modo: "consultas", conversacionId, nuevaConversacion }),
+      });
+
+      if (!respuesta.ok) {
+        fallo = errorDeRuta(((await respuesta.json().catch(() => null)) as { error?: string } | null)?.error);
+      } else {
+        if (modoVozRef.current || conversacion.activaRef.current) {
+          lectura = habla.hablarEnFlujo();
+          enCurso.leida = true;
+          setIdLeyendo(null);
+        }
+
+        await leerFlujo(respuesta, (evento) => {
+          if (evento.t === "delta") {
+            enCurso.texto += evento.texto;
+            lectura?.agregar(enCurso.texto);
+          } else if (evento.t === "paso") {
+            const paso = { id: evento.id, herramienta: evento.herramienta, estado: evento.estado, resumen: evento.resumen };
+            const i = enCurso.pasos.findIndex((x) => x.id === evento.id);
+
+            if (i >= 0) enCurso.pasos[i] = paso;
+            else enCurso.pasos.push(paso);
+          } else if (evento.t === "fin") {
+            terminada = true;
+            enCurso.texto = evento.texto || enCurso.texto;
+            nueva = evento.conversacionId ?? null;
+          } else if (evento.t === "error") {
+            fallo = errorDeRuta(evento.codigo);
+          } else return;
+
+          pintar();
+        });
+
+        // Un flujo que se corta sin su «fin» no llegó entero, aunque haya texto.
+        if (!terminada) fallo ??= "error";
+      }
+    } catch {
+      fallo = "error";
+    }
+
+    if (fallo) {
+      if (enCurso.leida) habla.parar();
+      setVivo(null);
+      setError(fallo);
+      if (campo.current && !campo.current.value) campo.current.value = pregunta;
+    } else {
+      lectura?.cerrar(enCurso.texto);
+      // Quien se fue de la pantalla o abrió otro chat mientras tanto no se mueve de donde está.
+      const aqui = abierta.current;
+
+      if (aqui.montado) {
+        const seguia = aqui.conversacionId === conversacionId && aqui.ultimoId === enCurso.base;
+
+        actualizar(() => (nueva && seguia && nueva !== conversacionId ? router.replace(`${ruta}?chat=${nueva}`) : router.refresh()));
+      }
+    }
+
+    ocupadoRef.current = false;
+    setRespondiendo(false);
+  };
+
+  // Conversación por voz: la pregunta dicha sale por el MISMO camino (con su conversación) que la escrita.
   const conversacion = useConversacion({
     idioma,
     habla,
     ocupado: enviando,
-    enviar: (texto) => {
-      if (!formulario.current) return;
-      const datos = new FormData(formulario.current);
-
-      datos.set("pregunta", texto);
-      startTransition(() => enviar(datos));
-    },
+    enviar: (texto) => void preguntar(texto),
   });
-
-  // La respuesta llega como un mensaje nuevo al final de la lista (la acción
-  // revalida la ruta). Se lee solo si es POSTERIOR al montaje: al abrir la
-  // pantalla no se lee el historial.
-  const largoPrevio = useRef(mensajes.length);
 
   useEffect(() => {
     modoVozRef.current = modoVoz;
+    abierta.current = { montado: true, conversacionId, ultimoId };
   });
 
-  useEffect(() => {
-    const ultimo = mensajes.at(-1);
+  useEffect(
+    () => () => {
+      abierta.current.montado = false;
+    },
+    [],
+  );
 
-    if (mensajes.length > largoPrevio.current && ultimo?.rol === "assistant" && (modoVozRef.current || conversacion.activaRef.current)) {
-      habla.hablar(ultimo.contenido);
-      // Se marca el mensaje que suena: una locución automática también se corta desde su botón.
-      setIdLeyendo(ultimo.id);
-    }
+  // La lista ya trae la respuesta: la copia en vivo sobra, y el botón de lectura pasa al mensaje guardado.
+  if (vivo && !respondiendo && vivo.base !== ultimoId) {
+    if (vivo.leida && ultimoId) setIdLeyendo(ultimoId);
+    setVivo(null);
+  }
 
-    largoPrevio.current = mensajes.length;
-    // `habla.hablar` es estable por idioma; solo importa el cambio de mensajes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mensajes]);
+  const vivoVisible = vivo && vivo.base === ultimoId ? vivo : null;
 
   const alternarLectura = (item: MensajeVisible) => {
     if (habla.hablando && idLeyendo === item.id) {
@@ -177,37 +268,40 @@ export function ChatIA({
     dictado.iniciar();
   };
 
-  // Al recibir respuesta se limpia el campo. `useActionState` devuelve un objeto
-  // nuevo en cada envío, así que el efecto vuelve a dispararse aunque el estado
-  // sea "ok" dos veces seguidas.
-  useEffect(() => {
-    if (estado.estado === "ok") formulario.current?.reset();
-  }, [estado]);
-
   // La conversación crece hacia abajo: tras cada cambio se baja al último
-  // mensaje, que es lo que el estudiante acaba de pedir leer.
+  // mensaje, que es lo que la persona acaba de pedir leer.
   useEffect(() => {
     finalDeLista.current?.scrollIntoView({ block: "end" });
-  }, [mensajes.length, enviando]);
+  }, [mensajes.length, respondiendo]);
 
-  const mensaje = {
-    inicial: null,
-    ok: null,
+  // Mientras se escribe se acompaña el texto, salvo que la persona haya subido a releer algo.
+  const largoVivo = vivoVisible?.texto.length ?? 0;
+
+  useEffect(() => {
+    const final = finalDeLista.current;
+
+    if (largoVivo > 0 && final && final.getBoundingClientRect().top < window.innerHeight + 160) final.scrollIntoView({ block: "end" });
+  }, [largoVivo]);
+
+  const mensaje = error && {
     vacia: textos.errorVacia,
     larga: textos.errorLarga,
     limite: textos.errorLimite,
+    cuota: textos.errorCuota,
     sin_expediente: textos.errorSinFicha,
     sin_permiso: textos.errorSinPermiso,
     sin_clave: textos.errorSinClave,
     rechazada: textos.errorRechazada,
     entrada_invalida: textos.errorEntrada,
     error: textos.error,
-  }[estado.estado];
+  }[error];
+
+  const esLimite = error === "limite" || error === "cuota";
 
   return (
     <div className="flex flex-col gap-4">
       <div className="min-h-70 space-y-3">
-        {mensajes.length === 0 && !enviando && (
+        {mensajes.length === 0 && !vivoVisible && (
           <div className="flex flex-col items-center justify-center py-10 text-center">
             <AiOrb estado="idle" tamano="lg" continuo />
             <p className="texto-titulo-tarjeta text-tinta mt-4">{textos.vacio}</p>
@@ -233,12 +327,13 @@ export function ChatIA({
                   mio ? "bg-primary text-primary-foreground" : "bg-muted text-tinta",
                 )}
               >
-                {/* `whitespace-pre-wrap` conserva los saltos de línea que
-                    escribe el modelo sin interpretar Markdown: pintar HTML a
-                    partir de su salida sería otra decisión, y más riesgo. */}
-                <p className="text-[15px] break-words whitespace-pre-wrap">
-                  {item.contenido}
-                </p>
+                {mio ? (
+                  <p className="text-[15px] break-words whitespace-pre-wrap">{item.contenido}</p>
+                ) : (
+                  <div className="text-[15px] break-words">
+                    <TextoElly texto={item.contenido} />
+                  </div>
+                )}
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <p className={cn("text-xs", mio ? "text-primary-foreground" : "text-tinta-3")}>
                     {item.hora}
@@ -256,8 +351,27 @@ export function ChatIA({
           );
         })}
 
+        {vivoVisible && (
+          <>
+            <div className="flex justify-end">
+              <p className="max-w-[80%] min-w-0 rounded-card bg-primary px-4 py-2.5 text-[15px] break-words whitespace-pre-wrap text-primary-foreground">
+                {vivoVisible.pregunta}
+              </p>
+            </div>
+            {(vivoVisible.texto || vivoVisible.pasos.length > 0) && (
+              // `aria-busy`: el lector de pantalla espera al final en vez de leer cada trozo.
+              <div aria-live="polite" aria-busy={respondiendo} className="flex justify-start">
+                <div className="max-w-[80%] min-w-0 rounded-card bg-muted px-4 py-2.5 text-[15px] break-words text-tinta">
+                  {vivoVisible.texto && <TextoElly texto={vivoVisible.texto} />}
+                  <PasosYTarjetas pasos={vivoVisible.pasos} />
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
         <AnimatePresence>
-          {enviando && (
+          {respondiendo && !vivoVisible?.texto && (
             <motion.div
               key="pensando"
               initial={reducido ? false : { opacity: 0, y: 8 }}
@@ -284,12 +398,12 @@ export function ChatIA({
           role="alert"
           className={cn(
             "flex items-start gap-2 rounded-control px-4 py-3 text-sm font-medium",
-            estado.estado === "limite"
+            esLimite
               ? "bg-marca-50 text-marca-700"
               : "bg-tinta text-background",
           )}
         >
-          {estado.estado === "limite" ? (
+          {esLimite ? (
             <Info className="mt-0.5 size-4 shrink-0" />
           ) : (
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
@@ -298,10 +412,15 @@ export function ChatIA({
         </p>
       )}
 
-      <form ref={formulario} action={enviar} className="space-y-2">
-        <input type="hidden" name="conversacion_id" value={conversacionId ?? ""} />
-        <input type="hidden" name="nueva_conversacion" value={nuevaConversacion ? "1" : "0"} />
-        {sugerencias.length > 0 && mensajes.length === 0 && (
+      <form
+        ref={formulario}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void preguntar(campo.current?.value ?? "");
+        }}
+        className="space-y-2"
+      >
+        {sugerencias.length > 0 && mensajes.length === 0 && !vivoVisible && (
           <div className="flex flex-wrap gap-2">
             {sugerencias.map((sugerencia) => (
               <button
@@ -378,8 +497,8 @@ export function ChatIA({
           abierta={conversacion.activa}
           fase={conversacion.fase}
           oido={conversacion.oido}
-          respuesta={mensajes.findLast((m) => m.rol === "assistant")?.contenido ?? ""}
-          aviso={conversacion.error === "permiso" ? voz.permiso : conversacion.error === "sin_voz" ? voz.sinVoz : null}
+          respuesta={vivoVisible ? vivoVisible.texto : mensajes.findLast((m) => m.rol === "assistant")?.contenido ?? ""}
+          aviso={mensaje ? mensaje : conversacion.error === "permiso" ? voz.permiso : conversacion.error === "sin_voz" ? voz.sinVoz : null}
           alMicrofono={conversacion.microfono}
           alTerminar={conversacion.terminar}
         />

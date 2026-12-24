@@ -322,7 +322,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   - [ ] Probar en pantalla y en un teléfono una noche real: el contador, el aviso push al chofer y la guagua moviéndose en el mapa nuevo (hoy hay 0 posiciones GPS guardadas).
   - [x] La puerta pública `/transporte` y Operaciones › Transporte usan también `SeguimientoViaje` y el mapa nativo (21 dic 2026); se borró el mapa Leaflet del transporte con la guagua 3D (`mapa-transporte-cliente`, `cinematica-timob`, `marcador-guagua-3d`, `guagua-3d-html` y su CSS).
 - [ ] Solo owner o developer pueden verificar documentos de Elly compartidos entre agentes (`puedeGestionarAgentes`).
-- [ ] El chat de página completa (estudiante y `/chat-ia`) responde por acción de servidor, sin flujo: en conversación tarda más que el widget.
+- [x] **Chat de Elly en página completa, en vivo (24 dic 2026):** `/chat-ia` y el del estudiante usan `/api/ia/chat`, como la ventanita: la respuesta aparece mientras se escribe, con sus pasos, tablas y listas (`texto-elly.tsx`, sin imágenes externas). Solo consultas; las acciones siguen en la ventanita. Retiradas `acciones.ts` y `acciones-interno.ts`. El tope del estudiante en esa página pasa de 20 a 30 por hora, el de su agente (Configuración › IA). Probado en navegador con respuesta simulada; falta con sesión y con el modelo real.
 - [ ] Probar en el portal, con sesión, el shimmer y la conversación por voz (la sesión de pruebas `e2e/.auth/owner.json` venció: `npm run test:ux:login`).
 
 **Depende de Dirección o del usuario** (datos y decisiones en [`por-entregar.md`](por-entregar.md))

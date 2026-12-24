@@ -17,7 +17,6 @@ import {
 } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 import { miConsumo } from "@/server/ia/agente";
-import { preguntarAlAsistenteInterno } from "@/server/ia/acciones-interno";
 import {
   listarConversacionesUsuario,
   mensajesDeConversacionUsuario,
@@ -37,21 +36,15 @@ export async function generateMetadata({
 /**
  * Chat interno del equipo con el asistente.
  *
- * `ia.usar` se comprueba aquí además de en la Server Action. En el menú la
+ * `ia.usar` se comprueba aquí además de en `/api/ia/chat`. En el menú la
  * entrada ya se filtra por ese permiso, pero la URL se escribe a mano, y una
  * pantalla que se abre para luego rechazar cada pregunta es peor que una que
  * explica de entrada que no está disponible.
  *
- * El aviso de la pantalla no es decorativo, y dice las dos cosas que hay que
- * saber:
+ * Elly responde con las mismas herramientas de consulta que en la ventanita, recortadas por los permisos de quien
+ * pregunta: lo que no ve en sus pantallas tampoco se lo cuenta ella.
  *
- *   · **Qué ve el asistente**: cifras agregadas de la Fundación, recortadas por
- *     los permisos de quien pregunta. Ni un nombre, ni un expediente.
- *   · **Qué no ve, nunca**: personas. Ni nombres, ni expedientes, ni notas
- *     concretas; para eso están las pantallas, que registran quién consultó.
- *
- * Es la misma pantalla que el chat del estudiante (`@/components/ia/chat`), con
- * otra acción y otro contexto: dos asistentes, una conversación.
+ * Es la misma pantalla que el chat del estudiante (`@/components/ia/chat`): el servidor decide el agente por el rol.
  */
 export default async function PaginaChatIA({
   params,
@@ -148,7 +141,6 @@ export default async function PaginaChatIA({
               permiso: tv("permission"),
               sinVoz: tv("noSpeech"),
             }}
-            accion={preguntarAlAsistenteInterno}
             maximo={MAXIMO_CARACTERES_PREGUNTA}
             sugerencias={[
               t("prompt.balance"),
@@ -171,6 +163,7 @@ export default async function PaginaChatIA({
               errorVacia: t("errorEmpty"),
               errorLarga: t("errorTooLong"),
               errorLimite: t("errorLimit"),
+              errorCuota: tw("errorCuota"),
               // No hay caso de "sin ficha" en el chat interno —quien pregunta
               // es una cuenta del equipo, no un expediente—, pero el
               // componente es el mismo y su tipo lo pide. Se le da el error

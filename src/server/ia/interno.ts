@@ -98,29 +98,6 @@ export async function mensajesInternos(
   return filas.reverse();
 }
 
-/**
- * Preguntas que esta cuenta ha hecho en la última hora.
- *
- * Es un tope de gasto, no de abuso: cada pregunta cuesta dinero de API y un
- * bucle accidental en el navegador podría gastarlo entero en una tarde.
- */
-export async function preguntasInternasEnLaUltimaHora(
-  usuarioId: string,
-): Promise<number> {
-  const fila = await consultarUna<{ total: number }>(
-    `SELECT count(*)::int AS total
-       FROM mensaje_ia m
-       JOIN conversacion_ia c ON c.id = m.conversacion_id
-      WHERE c.usuario_id = $1
-        AND c.ambito = 'interno'
-        AND m.rol = 'user'
-        AND m.created_at >= now() - INTERVAL '1 hour'`,
-    [usuarioId],
-  );
-
-  return fila?.total ?? 0;
-}
-
 export async function guardarMensajeInterno(
   conversacionId: string,
   rol: "user" | "assistant",

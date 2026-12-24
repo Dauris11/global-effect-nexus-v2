@@ -96,30 +96,6 @@ export async function mensajesDeConversacion(
   return filas.reverse();
 }
 
-/**
- * Preguntas que el estudiante ha hecho en la última hora.
- *
- * Sirve para el límite de uso. No es una medida de abuso sino de presupuesto:
- * cada pregunta cuesta dinero de API, y un bucle accidental en el navegador
- * podría gastarlo entero en una tarde.
- */
-export async function preguntasEnLaUltimaHora(
-  usuarioId: string,
-): Promise<number> {
-  const fila = await consultarUna<{ total: number }>(
-    `SELECT count(*)::int AS total
-       FROM mensaje_ia m
-       JOIN conversacion_ia c ON c.id = m.conversacion_id
-      WHERE c.usuario_id = $1
-        AND c.ambito = 'estudiantil'
-        AND m.rol = 'user'
-        AND m.created_at >= now() - INTERVAL '1 hour'`,
-    [usuarioId],
-  );
-
-  return fila?.total ?? 0;
-}
-
 export async function guardarMensaje(
   conversacionId: string,
   rol: "user" | "assistant",

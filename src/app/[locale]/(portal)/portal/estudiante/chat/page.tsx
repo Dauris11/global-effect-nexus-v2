@@ -17,7 +17,6 @@ import {
 } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 import { miConsumo } from "@/server/ia/agente";
-import { preguntarAlAsistente } from "@/server/ia/acciones";
 import {
   listarConversacionesUsuario,
   mensajesDeConversacionUsuario,
@@ -37,7 +36,7 @@ export async function generateMetadata({
 /**
  * Chat del estudiante con el asistente de IA.
  *
- * El permiso `ia.usar` se comprueba aquí además de en la Server Action. En el
+ * El permiso `ia.usar` se comprueba aquí además de en `/api/ia/chat`. En el
  * menú la entrada ya se filtra por ese permiso, pero la URL se puede escribir a
  * mano, y una pantalla que se abre para luego rechazar cada pregunta es peor que
  * una que explica de entrada que no está disponible.
@@ -137,7 +136,6 @@ export default async function PaginaChatEstudiante({
           permiso: tv("permission"),
           sinVoz: tv("noSpeech"),
         }}
-        accion={preguntarAlAsistente}
         maximo={MAXIMO_CARACTERES_PREGUNTA}
         mensajes={mensajes.map((mensaje) => ({
           id: mensaje.id,
@@ -153,6 +151,7 @@ export default async function PaginaChatEstudiante({
           errorVacia: t("chat.errorEmpty"),
           errorLarga: t("chat.errorTooLong"),
           errorLimite: t("chat.errorLimit"),
+          errorCuota: tw("errorCuota"),
           errorSinFicha: t("noRecordHint"),
           errorSinPermiso: t("chat.forbidden"),
           errorSinClave: t("chat.errorNoKey"),
