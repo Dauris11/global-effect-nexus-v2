@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import vinext from "vinext";
 import { cloudflare } from "@cloudflare/vite-plugin";
-import { responseStoreAdapter } from "@vinext/cloudflare/cache/response-store-adapter";
 import { imagesOptimizer } from "@vinext/cloudflare/images/images-optimizer";
 
 const sustituto = (archivo: string) => fileURLToPath(new URL(`./cloudflare/${archivo}`, import.meta.url));
@@ -26,7 +25,6 @@ export default defineConfig({
       transform: (codigo, id) => (id.includes("/src/") && codigo.includes('"node:fs/promises"') ? codigo.replace('"node:fs/promises"', JSON.stringify(sustituto("archivos.ts"))) : undefined),
     },
     vinext({
-      cache: responseStoreAdapter({ mode: "self-contained" }),
       images: { optimizer: imagesOptimizer() },
     }),
     cloudflare({

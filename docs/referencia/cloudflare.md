@@ -16,6 +16,7 @@ carpeta temporal con los paquetes que pide Cloudflare y lo compila allí. Un cam
 | `pg.ts` | Conexión a la base por petición, a través de Hyperdrive |
 | `sharp.ts` | Imágenes con Cloudflare Images en vez de `sharp` |
 | `sin-canvas.ts` | Un PDF subido a Habitudes se queda sin miniatura de portada |
+| `claves.mjs` | Qué claves de `.env.local` viajan a Cloudflare |
 | `archivos.ts` | Lee los archivos de `public/`, que allí no están en disco |
 
 ## Probar en local
@@ -29,16 +30,18 @@ Conviene hacerlo después de agregar un paquete nuevo: los que traen código nat
 
 ## Publicar, cuando se decida
 
-Los pasos 1 a 3 los hace el dueño de la cuenta. Ninguno se ha ejecutado todavía.
+Los pasos 1, 2 y 5 los hace el dueño de la cuenta. Ninguno se ha ejecutado todavía.
 
-1. Entrar a la cuenta: `npx cf auth login`.
-2. Crear en el panel la conexión Hyperdrive a Supabase **con la caché apagada**: encendida, el portal enseñaría saldos y estados
-   de hace un minuto. Guardar su identificador en `HYPERDRIVE_ID`.
-3. Cargar los secretos de `.env.local` en el Worker, salvo `DATABASE_URL`, `PG*` y `VERCEL*`. Las `NEXT_PUBLIC_*` también tienen que estar
-   al compilar.
-4. `npm run cloudflare -- publicar`.
+1. En el panel de Cloudflare, crear una conexión Hyperdrive con la `DATABASE_URL` de `.env.local` y guardar su identificador en ese
+   mismo archivo: `HYPERDRIVE_ID=…`.
+2. `npm run cloudflare -- entrar` y autorizar en el navegador.
+3. `npm run cloudflare -- ensayar`: compila y revisa todo sin subir nada (probado el 23 dic 2026).
+4. `npm run cloudflare -- publicar`: apaga la caché de Hyperdrive, sube el portal y sus claves. Las que no viajan las decide
+   `cloudflare/claves.mjs`.
 5. Agregar la dirección nueva en Supabase (Auth › URL) y repasar con sesión real: entrar, subir una foto, un PDF de contabilidad,
    Elly y una reunión.
+
+Cloudflare recomienda la conexión directa de Supabase y este proyecto usa el pooler: si Hyperdrive no conecta, empezar por ahí.
 
 **La tarea programada de correos se queda en Vercel.** Los dos sitios comparten la base: si los dos la corren, alguien recibe un
 correo dos veces. Al dejar Vercel se crea en Cloudflare y se quita de `vercel.json` el mismo día.
@@ -52,4 +55,6 @@ mes. Las páginas del portal son pesadas y pueden pasar de esos 10 ms; se sabrá
 
 - Comprobado en local, con el motor de Cloudflare y la base real: portada en los dos idiomas, entrada, comida, transporte y
   privacidad sin errores; las pantallas privadas mandan a la entrada.
+- Sin caché compartida entre procesos (evita contratar R2): la portada puede tardar 5 minutos en reflejar un cambio y la lista de
+  Inicio, 1 minuto.
 - Sin comprobar: todo lo que necesita sesión, las subidas, los PDF, Elly, las reuniones y la publicación misma.
