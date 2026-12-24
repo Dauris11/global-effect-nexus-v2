@@ -6,6 +6,7 @@ import { DialogoRetencion } from "@/components/contabilidad/retenciones/dialogo-
 import { ListaRetenciones } from "@/components/contabilidad/retenciones/lista-retenciones";
 import { requerirPermiso } from "@/lib/auth";
 import { consultar } from "@/lib/db";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { listarComprobantesRetencion } from "@/server/contabilidad/retenciones/consultas";
 
 export async function generateMetadata({
@@ -24,7 +25,7 @@ export default async function PaginaRetenciones({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  await requerirPermiso("contabilidad.leer");
+  const usuario = await requerirPermiso("contabilidad.leer");
 
   const [t, retenciones, facturasConRet] = await Promise.all([
     getTranslations({ locale, namespace: "contab.retenciones" }),
@@ -65,7 +66,7 @@ export default async function PaginaRetenciones({
         }
       />
 
-      <ListaRetenciones retenciones={retenciones} />
+      <ListaRetenciones retenciones={retenciones} puedeAnular={usuarioTienePermiso(usuario, "contabilidad.aprobar")} />
     </div>
   );
 }

@@ -89,6 +89,8 @@ await enPrueba(async (una) => {
     const constancia = bien("constancia de retención", await retenciones.emitirComprobanteRetencion({ facturaId: String(factura.id), fechaEmision: hoy }));
     mal("segunda constancia de la misma factura", await retenciones.emitirComprobanteRetencion({ facturaId: String(factura.id), fechaEmision: hoy }));
     bien("anular la constancia", await retenciones.anularComprobanteRetencion(constancia, "Prueba de anulación"));
+    mal("anular dos veces la misma constancia", await retenciones.anularComprobanteRetencion(constancia, "Otro motivo"));
+    bien("constancia nueva tras anular", await retenciones.emitirComprobanteRetencion({ facturaId: String(factura.id), fechaEmision: hoy }));
   } else await una("ROLLBACK TO SAVEPOINT factura");
 
   const activo = await activos.crearActivoFijo({

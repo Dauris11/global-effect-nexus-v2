@@ -30,7 +30,6 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 **Para el lanzamiento (decidido el 23 dic 2026: nada en vivo ni dominio hasta que el portal esté completo; se prueba en el preview de Vercel)**
 
 - [ ] Dominio: registros DNS de Resend y del portal, `RESEND_FROM` definitivo y reintentar los correos fallidos.
-- [ ] Decidir hosting: seguir en Vercel (Pro, 20 USD al mes) o pasar a Cloudflare Workers (desde 5 USD al mes, adaptador OpenNext, admite Next 16). Antes de decidir, probar en una copia: `sharp` y `@napi-rs/canvas` son nativos y no corren en Workers, 64 MiB de código y 128 MB de memoria por instancia, `pg` por Hyperdrive y `proxy.ts` con soporte experimental.
 
 **Cerrado el 23 dic 2026**
 - [x] **Idioma cruzado** (23 dic 2026): elegir español dejaba el portal en inglés. Las precargas de enlaces reescribían `NEXT_LOCALE` (ahora solo la escribe una página abierta, `proxy.ts`), la cookie moría al cerrar el navegador (ahora dura un año) y el idioma de la cuenta iba aparte (ahora el menú lo guarda, Mi perfil cambia la pantalla y al entrar manda el de la cuenta). Los avisos ya guardados en la base siguen en el idioma en que se escribieron.
@@ -52,7 +51,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] Servicio mensual: se entrega hasta fin de mes si no se pone otra fecha (usuario, 23 dic 2026).
 - [ ] Falta barrer: tema oscuro, formularios y fichas por dentro, y los roles developer, habitudes y dir_habitudes.
 - [x] Vuelven al menú contable impuestos, retenciones, activos fijos, órdenes de compra, terceros y donaciones. Emitir o anular retenciones, crear terceros, la debida diligencia y registrar donaciones o promesas solo pedían sesión: ahora piden `contabilidad.registrar` o `aprobar` (probado con estudiante y docente). Guardar en las seis y aprobar: `scripts/probar-pantallas-contables-bd.ts`. Corregidas las cuotas de una promesa (sumaban céntimos de menos y el día 31 saltaba de mes).
-- [ ] Retenciones: no hay botón para anular una constancia (la acción existe y no se usa).
+- [x] Retenciones: botón para anular una constancia con su motivo (23 dic 2026, solo con `contabilidad.aprobar`); anular dos veces avisa en vez de decir que se hizo, y la factura admite una constancia nueva.
 - [ ] Activos fijos y donaciones en especie: la depreciación mensual y la donación en especie avisan que falta la cuenta y no guardan nada, hasta que el catálogo la tenga (ver «Catálogo contable»).
 - [x] Menú de la cuenta: foto, filas más altas, idioma con dos botones y el icono a su tamaño. En el teléfono, la fila de pestañas de un módulo se coloca en la abierta.
 - [x] Índice de cada universidad configurable (0231): a letras, retiradas, redondeo y mínimos se suman decimales, repetidas (última o todas) y notas de corte de 0 a 100. El mínimo es el de la universidad y, si no tiene, el general, en todas las pantallas. UNPHU cuenta todas las repetidas. La ficha rechazaba el índice máximo 100, así que la UASD no se podía editar: corregido. Prueba: `scripts/probar-indice-universidad-bd.ts`.

@@ -7427,7 +7427,16 @@
       "itbisRetenido": "ITBIS retenido",
       "isrRetenido": "ISR retenido",
       "totalRetenido": "Total retenido",
-      "estado": "Estado"
+      "estado": "Estado",
+      "sinNcf": "Sin NCF",
+      "anular": {
+        "boton": "Anular constancia",
+        "botonDe": "Anular la constancia {secuencia}",
+        "titulo": "Anular la constancia {secuencia}",
+        "aviso": "No se borra: queda en la lista como anulada, con su motivo. Después puedes emitir otra para la misma factura.",
+        "motivo": "Motivo",
+        "error": "No se pudo anular la constancia"
+      }
     },
     "calculadoras": {
       "antetitulo": "Contabilidad",

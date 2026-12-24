@@ -7427,7 +7427,16 @@
       "itbisRetenido": "Withheld ITBIS",
       "isrRetenido": "Withheld Income Tax",
       "totalRetenido": "Total withheld",
-      "estado": "Status"
+      "estado": "Status",
+      "sinNcf": "No NCF",
+      "anular": {
+        "boton": "Void certificate",
+        "botonDe": "Void certificate {secuencia}",
+        "titulo": "Void certificate {secuencia}",
+        "aviso": "It is not deleted: it stays in the list as voided, with its reason. You can then issue another one for the same invoice.",
+        "motivo": "Reason",
+        "error": "The certificate could not be voided"
+      }
     },
     "calculadoras": {
       "antetitulo": "Accounting",

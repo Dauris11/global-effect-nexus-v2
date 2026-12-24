@@ -125,16 +125,21 @@ export async function anularComprobanteRetencion(id: string, motivo: string): Pr
   }
 
   try {
-    await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
+    const anulada = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
       await fijarAccion(cliente, "anular_comprobante_retencion");
 
-      await cliente.query(
+      const { rowCount } = await cliente.query(
         `UPDATE contabilidad.comprobante_retencion
          SET estado = 'anulado', motivo_anulacion = $1, anulado_por = $2, anulado_en = now()
          WHERE id = $3 AND estado = 'emitido'`,
         [motivo.trim(), usuario.id, id]
       );
+
+      return Boolean(rowCount);
     });
+
+    // Otra persona pudo anularla con esta pantalla abierta: decir «listo» guardaría la idea de que quedó este motivo.
+    if (!anulada) return { ok: false, error: "Esta constancia ya estaba anulada. Actualiza la página" };
 
     revalidatePath("/contabilidad/retenciones");
     return { ok: true, id };

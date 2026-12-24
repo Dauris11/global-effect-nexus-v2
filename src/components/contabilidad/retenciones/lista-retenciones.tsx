@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/app/status-badge";
+import { DialogoAnularRetencion } from "@/components/contabilidad/retenciones/dialogo-anular";
 import type { ComprobanteRetencionItem } from "@/server/contabilidad/retenciones/consultas";
 
 import { Paginado } from "@/components/app/paginado";
-export function ListaRetenciones({ retenciones }: { retenciones: ComprobanteRetencionItem[] }) {
+export function ListaRetenciones({ retenciones, puedeAnular }: { retenciones: ComprobanteRetencionItem[]; puedeAnular: boolean }) {
   const t = useTranslations("contab.retenciones");
 
   if (retenciones.length === 0) {
@@ -30,6 +31,7 @@ export function ListaRetenciones({ retenciones }: { retenciones: ComprobanteRete
             <th className="px-4 py-3 text-right">{t("isrRetenido")}</th>
             <th className="px-4 py-3 text-right">{t("totalRetenido")}</th>
             <th className="px-4 py-3">{t("estado")}</th>
+            {puedeAnular && <th className="px-4 py-3"><span className="sr-only">{t("anular.boton")}</span></th>}
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -47,7 +49,7 @@ export function ListaRetenciones({ retenciones }: { retenciones: ComprobanteRete
                 </td>
                 <td className="px-4 py-3 text-xs text-tinta-2 dark:text-tinta-3">
                   <div>FP-{String(r.facturaNumero).padStart(5, "0")}</div>
-                  <div className="font-mono text-tinta-3">{r.ncfFactura || "Sin NCF"}</div>
+                  <div className="font-mono text-tinta-3">{r.ncfFactura || t("sinNcf")}</div>
                 </td>
                 <td className="px-4 py-3 text-right font-mono text-xs">
                   {r.montoFacturado.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
@@ -72,10 +74,10 @@ export function ListaRetenciones({ retenciones }: { retenciones: ComprobanteRete
                   RD$ {totalRet.toLocaleString("es-DO", { minimumFractionDigits: 2 })}
                 </td>
                 <td className="px-4 py-3">
-                  <Badge variant="outline" className="border-linea-fuerte bg-muted text-tinta">
-                    {r.estado}
-                  </Badge>
+                  <StatusBadge status={r.estado} />
+                  {r.motivoAnulacion && <div className="mt-1 max-w-56 text-xs text-muted-foreground">{r.motivoAnulacion}</div>}
                 </td>
+                {puedeAnular && <td className="px-2 py-3 text-right">{r.estado === "emitido" && <DialogoAnularRetencion id={r.id} secuencia={r.secuenciaInterna} />}</td>}
               </tr>
             );
           })}</Paginado>

@@ -23,6 +23,7 @@ export type ComprobanteRetencionItem = {
   tasaIsrRetenido: number;
   concepto: string;
   estado: "emitido" | "anulado";
+  motivoAnulacion: string | null;
   emitidoPorNombre: string;
   creadoEn: string;
 };
@@ -71,6 +72,7 @@ export async function listarComprobantesRetencion(opciones?: {
       cr.tasa_isr_retenido::float AS "tasaIsrRetenido",
       cr.concepto,
       cr.estado,
+      cr.motivo_anulacion AS "motivoAnulacion",
       u.nombre AS "emitidoPorNombre",
       cr.creado_en AS "creadoEn"
     FROM contabilidad.comprobante_retencion cr
@@ -110,6 +112,7 @@ export async function obtenerComprobanteRetencion(id: string): Promise<Comproban
       cr.tasa_isr_retenido::float AS "tasaIsrRetenido",
       cr.concepto,
       cr.estado,
+      cr.motivo_anulacion AS "motivoAnulacion",
       u.nombre AS "emitidoPorNombre",
       cr.creado_en AS "creadoEn"
     FROM contabilidad.comprobante_retencion cr
