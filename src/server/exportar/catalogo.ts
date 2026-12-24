@@ -23,6 +23,7 @@ import {
   documentoReportePatrocinadores,
 } from "./documentos/reportes";
 
+import { documentoReporteInventario, documentoReporteSolicitudes } from "./documentos/reportes-administracion";
 import { documentoReporte360, documentoReporteAcademico, documentoReporteEquipo, documentoReporteHabitudes, documentoReporteIA } from "./documentos/reportes-nuevos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -88,6 +89,8 @@ export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
   // Lo que gasta cada persona en Elly: solo owner y developer, como la página.
   "reporte-ia": { permisos: [], puede: async (usuario) => esRolTotal(usuario.rol), formatos: FORMATOS_DE["reporte-ia"], entidad: "ia", construir: () => documentoReporteIA() },
   "reporte-operaciones": { permisos: ["operaciones.leer"], formatos: FORMATOS_DE["reporte-operaciones"], entidad: "proyecto", construir: () => documentoReporteOperaciones() },
+  "reporte-solicitudes": { permisos: ["solicitudes.gestionar"], formatos: FORMATOS_DE["reporte-solicitudes"], entidad: "solicitud", construir: () => documentoReporteSolicitudes() },
+  "reporte-inventario": { permisos: ["inventario.leer"], formatos: FORMATOS_DE["reporte-inventario"], entidad: "inventario_activo", construir: () => documentoReporteInventario() },
 };
 
 export type TipoExportacion = keyof typeof EXPORTACIONES;

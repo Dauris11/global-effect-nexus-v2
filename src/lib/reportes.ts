@@ -8,8 +8,10 @@ import {
   FolderKanban,
   GraduationCap,
   HandCoins,
+  Inbox,
   LayoutDashboard,
   Library,
+  Package,
   Sparkles,
   UserRoundPlus,
   UsersRound,
@@ -40,6 +42,8 @@ export type ClaveReporte =
   | "operaciones"
   | "transporte"
   | "reuniones"
+  | "solicitudes"
+  | "inventario"
   | "habitudes"
   | "equipo"
   | "ia"
@@ -69,6 +73,8 @@ export const SECCIONES_REPORTES: readonly SeccionReporte[] = [
   { clave: "materias", href: "/reportes/materias", icono: CalendarCheck, acceso: { permiso: "academico.leer" } },
   { clave: "patrocinadores", href: "/reportes/patrocinadores", icono: HandCoins, acceso: { permiso: "patrocinadores.leer" } },
   { clave: "operaciones", href: "/reportes/operaciones", icono: FolderKanban, acceso: { permiso: "operaciones.leer" } },
+  { clave: "solicitudes", href: "/reportes/solicitudes", icono: Inbox, acceso: { permiso: "solicitudes.gestionar" } },
+  { clave: "inventario", href: "/reportes/inventario", icono: Package, acceso: { permiso: "inventario.leer" } },
   { clave: "reuniones", href: "/reportes/reuniones", icono: Video, acceso: { permiso: "reuniones.reportes" } },
   // Guagua y pasaje: quien gestiona el transporte. El monto del pasaje es dinero de la Fundación.
   { clave: "transporte", href: "/reportes/transporte", icono: Bus, acceso: { permiso: "transporte.gestionar" } },

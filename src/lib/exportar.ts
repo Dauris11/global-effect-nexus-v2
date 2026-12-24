@@ -25,6 +25,8 @@ export const FORMATOS_DE = {
   "reporte-estudiantes": TODOS,
   "reporte-patrocinadores": TODOS,
   "reporte-operaciones": TODOS,
+  "reporte-solicitudes": TODOS,
+  "reporte-inventario": TODOS,
   "reporte-materias": TODOS,
   "reporte-academico": TODOS,
   "reporte-g360": TODOS,
