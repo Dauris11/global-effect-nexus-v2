@@ -1,5 +1,6 @@
 "use client";
 
+import { Link } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import { AlertCircle, CalendarDays, PenLine, Save, Trash2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
@@ -164,6 +165,12 @@ export function DialogoEntrada({
             <Button variant="outline" size="sm" onClick={onCerrar}>
               {t("close")}
             </Button>
+
+            {entrada.href && (
+              <Button asChild size="sm">
+                <Link href={entrada.href}>{t("openClass")}</Link>
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

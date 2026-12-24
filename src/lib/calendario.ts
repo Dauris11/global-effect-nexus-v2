@@ -113,6 +113,8 @@ export type Entrada = {
   prioridad?: string | null;
   /** Si esta persona puede moverla o editarla. Lo decide el servidor. */
   editable: boolean;
+  /** Solo las clases: su página, donde está el botón para entrar si se da en línea. */
+  href?: string;
 };
 
 export const VISTAS_CALENDARIO: readonly VistaCalendario[] = [

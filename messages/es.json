@@ -1123,6 +1123,7 @@
     "dayEmpty": "Este día está libre",
     "allDay": "Todo el día",
     "overdue": "Vencida",
+    "openClass": "Ir a la clase",
     "close": "Cerrar",
     "origin": {
       "event": "Evento",
@@ -12513,8 +12514,9 @@
     },
     "teacher": {
       "summary": "Tienes {n, plural, one {1 entrega por calificar} other {# entregas por calificar}} en {m, plural, one {1 clase} other {# clases}}.",
-      "upToDate": "Estás al día: no tienes entregas por calificar.",
-      "toGrade": "Por calificar",
+      "summaryOther": "Tienes {n, plural, one {1 pendiente} other {# pendientes}} en tus clases.",
+      "upToDate": "Estás al día con tus clases.",
+      "toGrade": "Lo que tienes que hacer",
       "todayClasses": "Mis clases de hoy",
       "noClassesToday": "Hoy no tienes clases.",
       "takeAttendance": "Pasar asistencia",

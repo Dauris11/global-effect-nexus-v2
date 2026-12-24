@@ -39,7 +39,7 @@ type Props = {
 
 const todos = (lista: ListaPrioridades) => [...Object.values(lista.grupos).flat()];
 
-/** Docente: lo que espera nota (por tarea), las clases de hoy y, a un lado, agenda y accesos. */
+/** Docente: lo que espera nota (por tarea), la asistencia y las notas finales, las clases de hoy y, a un lado, agenda y accesos. */
 export async function InicioDocente({ usuario, lista: listaP, locale, mensajes, saludo, soloLectura, atras }: Props) {
   const [lista, t, clases, agenda] = await Promise.all([
     listaP,
@@ -51,10 +51,12 @@ export async function InicioDocente({ usuario, lista: listaP, locale, mensajes, 
   const n = entregas.reduce((s, i) => s + (i.cantidad ?? 1), 0);
   const m = new Set(entregas.map((i) => i.grupoClave)).size;
   const sinClases = clases.todas.length === 0;
+  const otros = lista.total - entregas.length;
+  const resumen = n > 0 ? t("teacher.summary", { n, m }) : otros > 0 ? t("teacher.summaryOther", { n: otros }) : t("teacher.upToDate");
 
   return (
     <PageContainer className="max-w-[1100px] space-y-6">
-      <BannerSaludo locale={locale} titulo={saludo} resumen={n > 0 ? t("teacher.summary", { n, m }) : t("teacher.upToDate")} acciones={atras} />
+      <BannerSaludo locale={locale} titulo={saludo} resumen={resumen} acciones={atras} />
 
       {sinClases && lista.total === 0 ? (
         <EmptyState

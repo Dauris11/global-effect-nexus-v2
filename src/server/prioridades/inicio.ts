@@ -1,11 +1,14 @@
 import { consultar } from "@/lib/db";
 import type { UsuarioSesion } from "@/lib/auth";
 import { diaEnRD } from "@/lib/fechas";
+import { clasesProyectadasDelEstudiante } from "@/server/calendario/consultas";
 import { cuentasConSaldo } from "@/server/contabilidad/bancos/consultas";
+import { ventanaVigente } from "@/server/global360/consultas";
+import { eleccionesDeLaVentana } from "@/server/global360/prematricula-admin";
 
 /** Lo que acompaña a la lista de prioridades en `/inicio`: agenda, proyectos, contexto, cifras y equipo. */
 
-export type EventoAgenda = { id: string; titulo: string; fecha: string; hora: string | null; tipo: "reunion" | "evento" };
+export type EventoAgenda = { id: string; titulo: string; fecha: string; hora: string | null; tipo: "reunion" | "evento" | "clase"; href?: string };
 export type ProyectoLiderado = { id: string; nombre: string; progreso: number; estado: string };
 export type PersonaDelEquipo = { id: string; nombre: string; rol: string; vencidas: number };
 export type CifrasContables = { saldoBancos: number; porPagar7: number; ingresosMes: number };
@@ -17,10 +20,10 @@ const hoyYManana = () => {
   return [hoy, diaEnRD(new Date(Date.now() + 86_400_000))] as const;
 };
 
-/** Reuniones donde participo u organizo y eventos del calendario, de hoy y mañana (máx. 5). */
+/** Reuniones donde participo u organizo, eventos del calendario y mis clases si soy estudiante, de hoy y mañana (máx. 5). */
 export async function agendaDeHoy(usuario: UsuarioSesion): Promise<EventoAgenda[]> {
   const [hoy, manana] = hoyYManana();
-  const [reuniones, eventos] = await Promise.all([
+  const [reuniones, eventos, clases] = await Promise.all([
     consultar<EventoAgenda>(
       `SELECT r.id, r.titulo, r.fecha::text AS fecha, to_char(r.hora_inicio, 'HH24:MI') AS hora, 'reunion' AS tipo
          FROM reunion r
@@ -38,9 +41,11 @@ export async function agendaDeHoy(usuario: UsuarioSesion): Promise<EventoAgenda[
         LIMIT 10`,
       [hoy, manana],
     ),
+    usuario.rol === "estudiante" ? clasesProyectadasDelEstudiante(usuario.id, hoy, manana) : [],
   ]);
+  const deClase = clases.map((c): EventoAgenda => ({ id: c.id, titulo: c.titulo, fecha: c.dia, hora: c.hora, tipo: "clase", href: c.href }));
 
-  return [...reuniones, ...eventos]
+  return [...reuniones, ...eventos, ...deClase]
     .sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora ?? "99").localeCompare(b.hora ?? "99"))
     .slice(0, 5);
 }
@@ -55,18 +60,19 @@ export async function proyectosQueLidero(userId: string): Promise<ProyectoLidera
   );
 }
 
-/** Lo temporal de la Fundación: máximo 2 pastillas. Hoy, la ventana de prematrícula abierta. */
+/** Lo temporal de la Fundación: máximo 2 pastillas. Hoy, la ventana de prematrícula abierta, con la cuenta de su pantalla. */
 export async function contextoInstitucional(): Promise<PastillaContexto[]> {
-  const filas = await consultar<{ cierra: string; sin_elegir: number }>(
-    `SELECT to_char(v.cierra AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS cierra,
-            (SELECT count(*)::int FROM estudiante e WHERE e.estado = 'activo'
-                AND NOT EXISTS (SELECT 1 FROM inscripcion i WHERE i.estudiante_id = e.id AND i.periodo_id = v.periodo_id)) AS sin_elegir
-       FROM ventana_prematricula v
-      WHERE v.activa AND now() BETWEEN v.abre AND v.cierra
-      ORDER BY v.cierra LIMIT 1`,
-  ).catch(() => []);
+  try {
+    const ventana = await ventanaVigente();
+    if (!ventana?.abierta) return [];
 
-  return filas.map((f) => ({ clave: "prematricula" as const, cierra: f.cierra, sinElegir: f.sin_elegir }));
+    const elecciones = await eleccionesDeLaVentana(ventana.periodo_id);
+
+    return [{ clave: "prematricula", cierra: ventana.cierra.slice(0, 10), sinElegir: elecciones.filter((e) => !e.eligio).length }];
+  } catch (e) {
+    console.error("[inicio] no se pudo leer la prematrícula", e);
+    return [];
+  }
 }
 
 /** Tres cifras de contabilidad (y nada más): saldo en bancos, por pagar a 7 días e ingresos del mes. */

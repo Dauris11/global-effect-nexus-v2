@@ -1,6 +1,7 @@
 import { esRolTotal } from "@/lib/rbac";
 import { consultar } from "@/lib/db";
-import { proyectarClasesEnRango } from "@/lib/horarios";
+import { claveDeClase, type OrigenClase } from "@/lib/clases";
+import { proyectarClasesEnRango, type EntradaClaseProyectada } from "@/lib/horarios";
 import type { Rol } from "@/lib/rbac";
 
 /**
@@ -37,7 +38,64 @@ export type EntradaCalendario = {
   prioridad: string | null;
   /** Solo en las reuniones: decide si quien mira puede moverla. */
   organizador_id?: string | null;
+  /** Solo en las clases: su página en el portal. */
+  href?: string;
 };
+
+/** Las clases inscritas del estudiante, día por día según su horario. La comparten el calendario y la agenda de Inicio. */
+export async function clasesProyectadasDelEstudiante(usuarioId: string, desde: string, hasta: string): Promise<EntradaClaseProyectada[]> {
+  const filas = await consultar<{
+    origen: OrigenClase;
+    id: string;
+    nombre: string;
+    codigo: string | null;
+    horario: string | null;
+    aula: string | null;
+    profesor: string | null;
+    fecha_inicio: string;
+    fecha_fin: string;
+  }>(
+    `SELECT 'universidad' AS origen, m.id, m.nombre, m.codigo, m.horario, m.aula, m.profesor_nombre AS profesor,
+            p.fecha_inicio::text AS fecha_inicio, p.fecha_fin::text AS fecha_fin
+       FROM inscripcion i
+       JOIN materia m ON m.id = i.materia_id
+       JOIN periodo p ON p.id = i.periodo_id
+       JOIN estudiante e ON e.id = i.estudiante_id
+      WHERE e.usuario_id = $1
+        AND i.estado = 'activa'
+        AND m.horario IS NOT NULL
+
+      UNION ALL
+
+     SELECT 'g360', m360.id, m360.nombre, m360.codigo, m360.horario, m360.aula, u.nombre AS profesor,
+            p.fecha_inicio::text AS fecha_inicio, p.fecha_fin::text AS fecha_fin
+       FROM inscripcion_360 i360
+       JOIN materia_360 m360 ON m360.id = i360.materia_id
+       JOIN periodo p ON p.id = i360.periodo_id
+       JOIN estudiante e ON e.id = i360.estudiante_id
+       LEFT JOIN usuario u ON u.id = m360.docente_id
+      WHERE e.usuario_id = $1
+        AND i360.estado IN ('cursando', 'prematriculada')
+        AND m360.horario IS NOT NULL`,
+    [usuarioId],
+  );
+
+  return proyectarClasesEnRango({
+    clases: filas.map((c) => ({
+      id: c.id,
+      nombre: c.nombre,
+      codigo: c.codigo,
+      horario: c.horario,
+      aula: c.aula,
+      profesor: c.profesor,
+      fechaInicio: c.fecha_inicio,
+      fechaFin: c.fecha_fin,
+      href: `/portal/estudiante/clases/${claveDeClase(c.origen, c.id)}`,
+    })),
+    desde,
+    hasta,
+  });
+}
 
 /**
  * Entradas de la rejilla de un mes, para un usuario concreto.
@@ -176,55 +234,7 @@ export async function calendarioDelMes({
   let clasesYAsignacionesEstudiante: EntradaCalendario[] = [];
   if (rol === "estudiante") {
     // A. Clases inscritas proyectadas en sus días de la semana durante el cuatrimestre
-    const clasesRows = await consultar<{
-      id: string;
-      nombre: string;
-      codigo: string | null;
-      horario: string | null;
-      aula: string | null;
-      profesor: string | null;
-      fecha_inicio: string;
-      fecha_fin: string;
-    }>(
-      `SELECT m.id, m.nombre, m.codigo, m.horario, m.aula, m.profesor_nombre AS profesor,
-              p.fecha_inicio::text AS fecha_inicio, p.fecha_fin::text AS fecha_fin
-         FROM inscripcion i
-         JOIN materia m ON m.id = i.materia_id
-         JOIN periodo p ON p.id = i.periodo_id
-         JOIN estudiante e ON e.id = i.estudiante_id
-        WHERE e.usuario_id = $1
-          AND i.estado = 'activa'
-          AND m.horario IS NOT NULL
-
-        UNION ALL
-
-       SELECT m360.id, m360.nombre, m360.codigo, m360.horario, m360.aula, u.nombre AS profesor,
-              p.fecha_inicio::text AS fecha_inicio, p.fecha_fin::text AS fecha_fin
-         FROM inscripcion_360 i360
-         JOIN materia_360 m360 ON m360.id = i360.materia_id
-         JOIN periodo p ON p.id = i360.periodo_id
-         JOIN estudiante e ON e.id = i360.estudiante_id
-         LEFT JOIN usuario u ON u.id = m360.docente_id
-        WHERE e.usuario_id = $1
-          AND i360.estado IN ('cursando', 'prematriculada')
-          AND m360.horario IS NOT NULL`,
-      [usuarioId],
-    );
-
-    const proyectadas = proyectarClasesEnRango({
-      clases: clasesRows.map((c) => ({
-        id: c.id,
-        nombre: c.nombre,
-        codigo: c.codigo,
-        horario: c.horario,
-        aula: c.aula,
-        profesor: c.profesor,
-        fechaInicio: c.fecha_inicio,
-        fechaFin: c.fecha_fin,
-      })),
-      desde,
-      hasta,
-    });
+    const proyectadas = await clasesProyectadasDelEstudiante(usuarioId, desde, hasta);
 
     const entradasClases: EntradaCalendario[] = proyectadas.map((cp) => ({
       origen: "clase",
@@ -236,6 +246,7 @@ export async function calendarioDelMes({
       hora_fin: cp.horaFin,
       estado: "activa",
       ubicacion: cp.ubicacion,
+      href: cp.href,
       descripcion: null,
       prioridad: "media",
     }));
@@ -284,6 +295,7 @@ export async function calendarioDelMes({
   let clasesYAsignacionesDocente: EntradaCalendario[] = [];
   if (imparteDocencia) {
     const clasesDocenteRows = await consultar<{
+      origen: OrigenClase;
       id: string;
       nombre: string;
       codigo: string | null;
@@ -292,7 +304,7 @@ export async function calendarioDelMes({
       fecha_inicio: string;
       fecha_fin: string;
     }>(
-      `SELECT m.id, m.nombre, m.codigo, m.horario, m.aula,
+      `SELECT 'universidad' AS origen, m.id, m.nombre, m.codigo, m.horario, m.aula,
               p.fecha_inicio::text AS fecha_inicio, p.fecha_fin::text AS fecha_fin
          FROM materia m
          JOIN periodo p ON p.id = m.periodo_id
@@ -302,7 +314,7 @@ export async function calendarioDelMes({
 
         UNION ALL
 
-       SELECT m360.id, m360.nombre, m360.codigo, m360.horario, m360.aula,
+       SELECT 'g360', m360.id, m360.nombre, m360.codigo, m360.horario, m360.aula,
               p.fecha_inicio::text AS fecha_inicio, p.fecha_fin::text AS fecha_fin
          FROM materia_360 m360
          JOIN periodo p ON p.estado = 'activo'
@@ -322,6 +334,7 @@ export async function calendarioDelMes({
         profesor: null,
         fechaInicio: c.fecha_inicio,
         fechaFin: c.fecha_fin,
+        href: `/portal/profesor/clases/${claveDeClase(c.origen, c.id)}`,
       })),
       desde,
       hasta,
@@ -337,6 +350,7 @@ export async function calendarioDelMes({
       hora_fin: cp.horaFin,
       estado: "activa",
       ubicacion: cp.ubicacion,
+      href: cp.href,
       descripcion: null,
       prioridad: "media",
     }));

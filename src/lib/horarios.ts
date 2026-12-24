@@ -112,6 +112,8 @@ export type ClaseParaProyeccion = {
   profesor?: string | null;
   fechaInicio: string; // YYYY-MM-DD
   fechaFin: string;    // YYYY-MM-DD
+  /** Página de la clase dentro del portal: viaja intacta a cada día proyectado. */
+  href?: string;
 };
 
 export type EntradaClaseProyectada = {
@@ -123,6 +125,7 @@ export type EntradaClaseProyectada = {
   hora: string | null;
   horaFin: string | null;
   ubicacion: string | null;
+  href?: string;
 };
 
 /**
@@ -175,6 +178,7 @@ export function proyectarClasesEnRango({
           hora: inicio,
           horaFin: fin,
           ubicacion: clase.aula ?? null,
+          href: clase.href,
         });
       }
 

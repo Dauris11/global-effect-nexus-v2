@@ -18,7 +18,7 @@ import type { EntradaAgenda } from "@/server/estudiantes/agenda";
 
 type OrigenFiltro = "todos" | EntradaAgenda["origen"];
 
-/** A dónde lleva cada origen al tocarlo: la entrada no tiene página propia. */
+/** A dónde lleva cada origen al tocarlo, si la entrada no trae su propia página (las clases sí). */
 const DESTINO: Record<EntradaAgenda["origen"], string> = {
   clase: "/portal/estudiante/clases",
   asignacion: "/portal/estudiante/tareas",
@@ -92,8 +92,8 @@ export function CalendarioMensualEstudiante({
     [entradas, claves, filtro],
   );
 
-  const origenPorClave = useMemo(
-    () => new Map(entradas.map((e, i) => [claves[i], e.origen])),
+  const destinoPorClave = useMemo(
+    () => new Map(entradas.map((e, i) => [claves[i], e.href ?? DESTINO[e.origen]])),
     [entradas, claves],
   );
 
@@ -122,8 +122,8 @@ export function CalendarioMensualEstudiante({
         vistaInicial={vista}
         etiquetaOrigen={etiquetaOrigen}
         onAbrir={(clave) => {
-          const origen = origenPorClave.get(clave);
-          if (origen) router.push(DESTINO[origen as EntradaAgenda["origen"]]);
+          const destino = destinoPorClave.get(clave);
+          if (destino) router.push(destino);
         }}
         onCambioRango={(rango) => {
           if (rango.mes === mes && rango.vista === (vista ?? "mes")) return;

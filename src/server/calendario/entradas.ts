@@ -40,6 +40,7 @@ export async function entradasDelCalendario(usuario: UsuarioSesion, mes: string)
     ubicacion: fila.ubicacion,
     estado: fila.estado,
     prioridad: fila.prioridad ?? "media",
+    href: fila.href,
     editable:
       fila.origen === "evento"
         ? puedeCrear

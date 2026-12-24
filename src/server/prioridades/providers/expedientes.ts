@@ -4,7 +4,7 @@ import type { ItemCrudo, Proveedor } from "../tipos";
 
 /**
  * Expedientes: lo que está incompleto y los becados sin patrocinador. (Las altas por revisar viven
- * en el proveedor de solicitudes; el riesgo académico y la renovación de beca quedan pendientes.)
+ * en el proveedor de solicitudes y la renovación de beca en `becas`; el riesgo académico queda pendiente.)
  */
 export const proveedorExpedientes: Proveedor = {
   nombre: "expedientes",

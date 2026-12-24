@@ -10,6 +10,7 @@ import { TIPOS_PRIORIDAD, type ListaPrioridades, type PrioridadItem, type TipoPr
 import { filtrarVisibles } from "@/lib/prioridades/visibilidad";
 
 import { proveedorAcademico } from "./providers/academico";
+import { proveedorBecas } from "./providers/becas";
 import { proveedorContabilidad } from "./providers/contabilidad";
 import { proveedorDocencia } from "./providers/docencia";
 import { proveedorEstudiante } from "./providers/estudiante";
@@ -19,6 +20,7 @@ import { proveedorProyectos } from "./providers/proyectos";
 import { proveedorSolicitudes } from "./providers/solicitudes";
 import { proveedorSeguridad } from "./providers/seguridad";
 import { proveedorTecnico } from "./providers/tecnico";
+import { proveedorTransporte } from "./providers/transporte";
 import { proveedorTareas } from "./providers/tareas";
 import { diaComoFecha, type ContextoServidor, type ItemCrudo, type Proveedor } from "./tipos";
 
@@ -40,6 +42,8 @@ const PROVEEDORES: readonly Proveedor[] = [
   proveedorSeguridad,
   proveedorTecnico,
   proveedorAcademico,
+  proveedorBecas,
+  proveedorTransporte,
 ];
 
 export const etiquetaDePrioridades = (userId: string) => `prioridades:${userId}`;

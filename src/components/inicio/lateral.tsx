@@ -49,7 +49,13 @@ export async function LateralInicio({
                   {e.fecha === hoy ? t("side.today") : t("side.tomorrow")}
                   {e.hora ? ` ${e.hora}` : ""}
                 </span>
-                <span className="text-body min-w-0 truncate">{e.titulo}</span>
+                {e.href ? (
+                  <Link href={e.href} className="text-body inline-flex min-w-0 items-center truncate font-medium hover:underline pointer-coarse:min-h-11">
+                    <span className="truncate">{e.titulo}</span>
+                  </Link>
+                ) : (
+                  <span className="text-body min-w-0 truncate">{e.titulo}</span>
+                )}
               </li>
             ))}</Paginado>
           </ul>

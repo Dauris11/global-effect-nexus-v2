@@ -1,5 +1,5 @@
 import { consultar } from "@/lib/db";
-import { proyectarClasesEnRango } from "@/lib/horarios";
+import { clasesProyectadasDelEstudiante } from "@/server/calendario/consultas";
 
 /**
  * Calendario del estudiante: qué le toca y cuándo.
@@ -32,6 +32,8 @@ export type EntradaAgenda = {
   hora: string | null;
   estado: string;
   ubicacion: string | null;
+  /** Solo las clases: su página. */
+  href?: string;
 };
 
 /**
@@ -56,56 +58,8 @@ export async function agendaDelEstudiante(
   const desde = `${mes}-01`;
   const hasta = `${mes}-${String(ultimoDia).padStart(2, "0")}`;
 
-  // 1. Clases activas inscritas proyectadas en el mes
-  const clasesRows = await consultar<{
-    id: string;
-    nombre: string;
-    codigo: string | null;
-    horario: string | null;
-    aula: string | null;
-    profesor: string | null;
-    fecha_inicio: string;
-    fecha_fin: string;
-  }>(
-    `SELECT m.id, m.nombre, m.codigo, m.horario, m.aula, m.profesor_nombre AS profesor,
-            p.fecha_inicio::text AS fecha_inicio, p.fecha_fin::text AS fecha_fin
-       FROM inscripcion i
-       JOIN materia m ON m.id = i.materia_id
-       JOIN periodo p ON p.id = i.periodo_id
-       JOIN estudiante e ON e.id = i.estudiante_id
-      WHERE (e.id = $1 OR e.usuario_id = $2)
-        AND i.estado = 'activa'
-        AND m.horario IS NOT NULL
-
-      UNION ALL
-
-     SELECT m360.id, m360.nombre, m360.codigo, m360.horario, m360.aula, u.nombre AS profesor,
-            p.fecha_inicio::text AS fecha_inicio, p.fecha_fin::text AS fecha_fin
-       FROM inscripcion_360 i360
-       JOIN materia_360 m360 ON m360.id = i360.materia_id
-       JOIN periodo p ON p.id = i360.periodo_id
-       JOIN estudiante e ON e.id = i360.estudiante_id
-       LEFT JOIN usuario u ON u.id = m360.docente_id
-      WHERE (e.id = $1 OR e.usuario_id = $2)
-        AND i360.estado IN ('cursando', 'prematriculada')
-        AND m360.horario IS NOT NULL`,
-    [idEst, idUsr],
-  );
-
-  const proyectadas = proyectarClasesEnRango({
-    clases: clasesRows.map((c) => ({
-      id: c.id,
-      nombre: c.nombre,
-      codigo: c.codigo,
-      horario: c.horario,
-      aula: c.aula,
-      profesor: c.profesor,
-      fechaInicio: c.fecha_inicio,
-      fechaFin: c.fecha_fin,
-    })),
-    desde,
-    hasta,
-  });
+  // 1. Clases inscritas proyectadas en el mes: la misma consulta que el calendario general y la agenda de Inicio
+  const proyectadas = usuarioId ? await clasesProyectadasDelEstudiante(usuarioId, desde, hasta) : [];
 
   const clasesEntradas: EntradaAgenda[] = proyectadas.map((cp) => ({
     origen: "clase",
@@ -116,6 +70,7 @@ export async function agendaDelEstudiante(
     hora: cp.hora,
     estado: "activa",
     ubicacion: cp.ubicacion,
+    href: cp.href,
   }));
 
   // 2. Entradas puntuales (eventos institucionales, tareas/exámenes, citas y reuniones)

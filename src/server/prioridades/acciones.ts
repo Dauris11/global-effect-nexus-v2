@@ -90,7 +90,8 @@ export async function resolverPrioridad(
 /** «Posponer»: el ítem sale de MI lista hasta esa fecha. No toca la entidad (otros la siguen viendo). */
 export async function posponerPrioridad(itemId: string, cuando: "manana" | "semana"): Promise<ResultadoPrioridad> {
   const usuario = await requerirUsuario();
-  if (!/^[a-z_]+:[0-9a-f-]{36}$/i.test(itemId)) return { ok: false, error: "invalido" };
+  // `tipo:id`, o `tipo:id:período` cuando el mismo aviso vuelve cada mes, día o cuatrimestre.
+  if (!/^[a-z_]+:[0-9a-f-]{7,36}(:[0-9a-f-]{7,36})?$/i.test(itemId)) return { ok: false, error: "invalido" };
 
   const dias = cuando === "manana" ? 1 : 7;
   const hasta = diaEnRD(new Date(Date.now() + dias * 86_400_000));

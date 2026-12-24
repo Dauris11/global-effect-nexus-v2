@@ -1123,6 +1123,7 @@
     "dayEmpty": "This day is free",
     "allDay": "All day",
     "overdue": "Overdue",
+    "openClass": "Go to class",
     "close": "Close",
     "origin": {
       "event": "Event",
@@ -12513,8 +12514,9 @@
     },
     "teacher": {
       "summary": "You have {n, plural, one {1 submission to grade} other {# submissions to grade}} in {m, plural, one {1 class} other {# classes}}.",
-      "upToDate": "You're all caught up: nothing to grade.",
-      "toGrade": "To grade",
+      "summaryOther": "You have {n, plural, one {1 pending item} other {# pending items}} in your classes.",
+      "upToDate": "You're all caught up with your classes.",
+      "toGrade": "What you need to do",
       "todayClasses": "My classes today",
       "noClassesToday": "No classes today.",
       "takeAttendance": "Take attendance",
