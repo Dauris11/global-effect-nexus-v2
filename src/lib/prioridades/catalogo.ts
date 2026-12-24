@@ -52,6 +52,7 @@ export const MODULO_DE_TIPO: Record<TipoPrioridad, string> = {
   viaje_del_turno: "transporte",
   activar_dos_pasos: "seguridad",
   renovacion_servicio: "cuentas",
+  gasto_servicio: "cuentas",
   error_produccion: "tecnico",
   job_fallido: "tecnico",
   integracion_caida: "tecnico",

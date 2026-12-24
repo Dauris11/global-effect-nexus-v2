@@ -228,7 +228,7 @@
     "timeline": "Timeline",
     "chatIa": "AI Chat",
     "chatIaAdmin": "AI Chat Admin",
-    "ia": "AI",
+    "ia": "AI and spending",
     "reports": "Reports",
     "settings": "Settings",
     "appearance": "Appearance & theme",
@@ -466,9 +466,8 @@
       "payrollSettings": "Settings",
       "teachersToday": "Teachers today",
       "devTools": "Technical tools",
-      "ia": "AI",
+      "ia": "AI and spending",
       "monthlyService": "Monthly service",
-      "services": "Services and payments",
       "sanctions": "Sanctions",
       "fuel": "Fuel",
       "taxes": "DGII taxes",
@@ -505,7 +504,6 @@
     },
     "recruitmentBoard": "Recruitment board",
     "saltarAlContenido": "Skip to content",
-    "services": "Services and payments",
     "sanctions": "Sanctions"
   },
   "landing": {
@@ -4430,7 +4428,7 @@
       "permissions": "What each role can do and the per-person exceptions. What they can't open, they don't see.",
       "parameters": "Scholarship rules, canteen hours, letter deadline day…",
       "landing": "Public home page announcements.",
-      "ia": "Usage, quotas, models and agents of Elly AI.",
+      "ia": "Service spending, metrics and caps, plus Elly AI settings.",
       "knowledge": "The documents Elly AI agents consult: uploaded, edited, enabled and verified here.",
       "accountingSettings": "Chart of accounts, tax receipts, DGII rules and bank formats.",
       "activity": "Recent activity: who did what and when.",
@@ -4445,7 +4443,7 @@
       "permissions": "permissions roles access exceptions visibility menus modules",
       "parameters": "parameters rules scholarship canteen letters deadline index hours",
       "landing": "landing home hero announcements",
-      "ia": "elly ai artificial intelligence agents quotas model tokens usage",
+      "ia": "elly ai artificial intelligence agents quotas model tokens usage spending services billing costs caps supabase vercel resend cloudflare claude voice",
       "knowledge": "knowledge base documents rules manuals agents ai elly upload edit",
       "accountingSettings": "accounting chart accounts tax dgii banks receipts",
       "activity": "activity log history",
@@ -5067,14 +5065,13 @@
       "permissions": "Permissions",
       "parameters": "Parameters",
       "landing": "Announcements",
-      "ia": "AI",
+      "ia": "AI and spending",
       "knowledge": "Knowledge",
       "accountingSettings": "Accounting settings",
       "activity": "Activity",
       "audit": "Audit",
       "profile": "My profile",
-      "appearance": "Appearance",
-      "services": "Services and payments"
+      "appearance": "Appearance"
     }
   },
   "roles": {
@@ -8755,7 +8752,7 @@
       "cambiarPresupuesto": "Change budget",
       "gastado": "{gastado} of {presupuesto} this month",
       "porcentaje": "{n}%",
-      "nota": "Only counts when Elly reads aloud (button or auto-read). This is an estimate: the exact figure is in the ElevenLabs dashboard.",
+      "nota": "Only counts when Elly reads aloud (button or automatic reading). It is an estimate: the exact figure is in the voice service’s dashboard.",
       "agotado": "The monthly budget has been reached: Elly keeps speaking with the browser voice until next month or until the budget is raised.",
       "lecturas": "Readings",
       "caracteres": "Characters read",
@@ -8765,14 +8762,16 @@
     "title": "Elly AI usage and settings",
     "subtitle": "How much the assistant is used, by whom, and what it did. Metadata only: conversations are not shown.",
     "hub": {
-      "title": "AI Consumption & Metrics",
+      "title": "AI and spending",
       "configTitle": "AI Settings",
-      "subtitle": "Tokens, budget and Elly AI activity.",
-      "tabsLabel": "Elly AI sections",
+      "tabsLabel": "AI and spending sections",
       "agentsHint": "Instructions, limits and style per agent.",
       "tab": {
-        "consumo": "Consumption & Metrics",
-        "parametros": "Parameters & Rules",
+        "gastos": "Spending",
+        "consumo": "AI usage",
+        "reporte": "Report",
+        "servicios": "Services",
+        "parametros": "Elly settings",
         "conocimiento": "Knowledge"
       }
     },
@@ -12497,7 +12496,8 @@
       "viaje_del_turno": "Shift trip",
       "activar_dos_pasos": "Turn on two-step verification",
       "reclutado_por_filtrar": "Recruits waiting for the first filter",
-      "reglas_indice_sin_confirmar": "Confirm how a university calculates the GPA"
+      "reglas_indice_sin_confirmar": "Confirm how a university calculates the GPA",
+      "gasto_servicio": "Review a service close to its cap or quota"
     },
     "whatTheyHandle": {
       "title": "What they handle",
@@ -13885,10 +13885,18 @@
         "invalido": "Check the details.",
         "falta_plan": "Write which plan was purchased.",
         "falta_fecha": "Enter a valid renewal date.",
-        "tarjeta": "That looks like a card number. Write only who pays for it."
-      }
+        "tarjeta": "That looks like a card number. Write only who pays for it.",
+        "monto": "Enter a valid amount, such as 25 or 12.50."
+      },
+      "costo": {
+        "mensual": "Monthly payment (US$)",
+        "anual": "Yearly payment (US$)"
+      },
+      "tope": "Monthly cap (US$)",
+      "topeAyuda": "Alerts on Home at 80% and 100%. It does not stop the service. Leave it empty for no cap.",
+      "topeAyudaClaude": "Alerts on Home at 80% and 100%. The cutoff is set separately, in the Cloudflare gateway settings.",
+      "topeAyudaVoz": "Once reached, Elly uses the browser’s voice until next month."
     },
-    "title": "Services and payments",
     "reviewed": "Prices checked on {fecha}, in US dollars",
     "note": "These are the prices each provider publishes. Invoices are in each service’s dashboard.",
     "purpose": "What it does",
@@ -14011,6 +14019,73 @@
       "enUso": "in use",
       "falta": "Cloudflare voices appear here once the Cloudflare pass is set, the same one Claude uses.",
       "error": "That voice could not be played. Try again."
+    },
+    "gastos": {
+      "titulo": "Spending in {mes}",
+      "total": "Total spending",
+      "deTope": "of a {tope} cap",
+      "sinTopeTotal": "No cap for the monthly total.",
+      "ponerTope": "Set cap",
+      "cambiarTope": "Change cap",
+      "guardarTope": "Save cap",
+      "topeMes": "Total monthly cap",
+      "topeGuardado": "Cap saved.",
+      "faltaAnotar": "Does not include {servicios}: their plan and price have not been entered.",
+      "avisos": "Alerts",
+      "sinAvisos": "No service is close to its cap or due for renewal.",
+      "nivel": {
+        "cerca": "Near the limit",
+        "alcanzado": "Limit reached"
+      },
+      "porPagar": "Renewing soon",
+      "valorDe": "{valor} of {limite}",
+      "porServicio": "By service",
+      "plan": "{plan} plan",
+      "planSinAnotar": "Plan not entered",
+      "origen": {
+        "medido": "Estimated from usage",
+        "anotado": "Entered price",
+        "ninguno": "Not entered"
+      },
+      "topeDe": "{nombre} cap",
+      "topeCorta": "{tope} cap. Stops when reached",
+      "topeAvisa": "{tope} cap. Alerts when reached",
+      "sinMedidas": "Its usage is only shown in its own dashboard.",
+      "abrirPagos": "Open billing",
+      "abrirPagosDe": "Open billing for {nombre}",
+      "medida": {
+        "gasto": "Spending",
+        "base": "Database",
+        "archivos": "Files",
+        "usuarios": "Active users this month",
+        "llamadas": "Claude requests",
+        "tokens": "Tokens",
+        "sinPrecio": "Requests with no rate loaded",
+        "lecturas": "Read-aloud replies",
+        "caracteres": "Characters read",
+        "caracteresHoy": "Characters today",
+        "correosMes": "Emails this month",
+        "correosHoy": "Emails today",
+        "correosFallidos": "Failed emails this month",
+        "minutosVideo": "Minutes in rooms this month"
+      },
+      "reporte": {
+        "titulo": "Service spending and usage",
+        "porServicio": "Spending by service this month",
+        "porMes": "Measured usage by month",
+        "servicio": "Service",
+        "gasto": "Spending",
+        "tope": "Cap",
+        "origen": "Source",
+        "uso": "Usage",
+        "mes": "Month",
+        "ia": "Claude",
+        "voz": "Voice",
+        "correos": "Emails sent",
+        "grafico": "Claude and voice, last six months",
+        "graficoVacio": "No measured spending yet.",
+        "nota": "Claude and voice are estimated from their rates and do not subtract the free allowance. The exact figure is on each service’s invoice."
+      }
     }
   },
   "actaReunion": {

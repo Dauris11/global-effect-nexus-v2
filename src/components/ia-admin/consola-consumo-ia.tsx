@@ -212,27 +212,12 @@ export function ConsolaConsumoIA({
 
   return (
     <div className="space-y-5">
-      {/* Cabecera ejecutiva superior */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-control border border-marca-500/30 bg-marca-50 text-marca-700">
-            <Cpu className="size-5" aria-hidden />
-          </div>
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="texto-titulo-pagina">{t("hub.title")}</h1>
-              <StatusBadge
-                status={datos.iaActiva ? "activo" : "inactivo"}
-                label={
-                  datos.iaActiva
-                    ? `${tc("statusActive")} (${datos.proveedorActivo})`
-                    : tc("statusInactive")
-                }
-              />
-            </div>
-            <p className="texto-meta">{t("hub.subtitle")}</p>
-          </div>
-        </div>
+      {/* El título y las pestañas los pone la página «IA y gastos». */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <StatusBadge
+          status={datos.iaActiva ? "activo" : "inactivo"}
+          label={datos.iaActiva ? `${tc("statusActive")} (${datos.proveedorActivo})` : tc("statusInactive")}
+        />
 
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm" className="gap-1.5">

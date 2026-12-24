@@ -78,7 +78,7 @@ pide que no se guarde el contenido, porque Elly recibe cédulas y notas.
 
 **Voz de Elly y transcripción (24 dic 2026).** Usan la misma dirección y el mismo pase de AI Gateway: Aura 2 para hablar y Whisper
 para transcribir. Se eligen con `VOZ_PROVEEDOR=cloudflare` y las voces con `CLOUDFLARE_VOZ_ES` y `CLOUDFLARE_VOZ_EN` (se oyen en
-Configuración › Servicios y pagos). Hay 10,000 «neurons» gratis al día para todo: unos 3,600 caracteres hablados o 214 minutos transcritos.
+Configuración › IA y gastos). Hay 10,000 «neurons» gratis al día para todo: unos 3,600 caracteres hablados o 214 minutos transcritos.
 Diferencia con ElevenLabs: en navegadores sin dictado propio, la transcripción llega cada 20 segundos y no palabra por palabra.
 
 **Automatizaciones (24 dic 2026, sin publicar).** `cloudflare/automatizaciones` es un reloj: llama a `/api/cron/correos` cada minuto y una

@@ -9,18 +9,19 @@ import { Button } from "@/components/ui/button";
 import { Pencil, Save } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { MontosServicio } from "@/lib/gastos-servicios";
 import { RENOVACIONES, type PlanServicio, type Renovacion } from "@/lib/servicios-externos";
 import { guardarPlanServicio, type EstadoPlan } from "@/server/servicios/acciones";
 
 /** El lápiz de un servicio: qué plan se contrató, quién lo paga y cuándo se renueva. Vaciarlo todo quita lo anotado. */
-export function EditarPlanServicio({ clave, nombre, plan }: { clave: string; nombre: string; plan: PlanServicio | null }) {
+export function EditarPlanServicio({ clave, nombre, plan, montos }: { clave: string; nombre: string; plan: PlanServicio | null; montos: MontosServicio }) {
   const t = useTranslations("servicios.plan");
   const avisar = useToast();
   const id = useId();
   const [abierto, setAbierto] = useState(false);
   const [cada, setCada] = useState<Renovacion>(plan?.cada ?? "ninguna");
   // Controlados: tras un error, React vacía los campos sueltos de un formulario con acción.
-  const [textos, setTextos] = useState({ plan: plan?.plan ?? "", pagador: plan?.pagador ?? "", renueva_en: plan?.renueva_en ?? "" });
+  const [textos, setTextos] = useState({ plan: plan?.plan ?? "", pagador: plan?.pagador ?? "", renueva_en: plan?.renueva_en ?? "", costo: montos.costo?.toString() ?? "", tope: montos.tope?.toString() ?? "" });
   const [estado, enviar, enviando] = useActionState<EstadoPlan, FormData>(
     async (previo, datos) => {
       const r = await guardarPlanServicio(previo, datos);
@@ -70,11 +71,24 @@ export function EditarPlanServicio({ clave, nombre, plan }: { clave: string; nom
           </select>
         </div>
         {cada !== "ninguna" && (
-          <div className="space-y-1.5">
-            <Label htmlFor={`${id}-renueva_en`}>{t("fecha")}</Label>
-            <Input {...campo("renueva_en")} type="date" required />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor={`${id}-renueva_en`}>{t("fecha")}</Label>
+              <Input {...campo("renueva_en")} type="date" required />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={`${id}-costo`}>{t(`costo.${cada}`)}</Label>
+              <Input {...campo("costo")} inputMode="decimal" maxLength={8} />
+            </div>
           </div>
         )}
+        <div className="space-y-1.5">
+          <Label htmlFor={`${id}-tope`}>{t("tope")}</Label>
+          <Input {...campo("tope")} inputMode="decimal" maxLength={8} aria-describedby={`${id}-ayuda-tope`} />
+          <p id={`${id}-ayuda-tope`} className="text-meta">
+            {t(clave === "claude" ? "topeAyudaClaude" : clave === "puertaIa" || clave === "elevenlabs" ? "topeAyudaVoz" : "topeAyuda")}
+          </p>
+        </div>
         {estado.estado !== "inicial" && estado.estado !== "ok" && (
           <p role="alert" className="text-label text-status-danger-fg">
             {t(`error.${estado.estado}`)}

@@ -5,6 +5,7 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { EditarPlanServicio } from "@/components/configuracion/editar-plan-servicio";
 import { Button } from "@/components/ui/button";
 import { Bell, ExternalLink, FileSearch } from "@/components/ui/icon";
+import type { MontosServicio } from "@/lib/gastos-servicios";
 import { claveDia, fechaCorta } from "@/lib/fechas";
 import { proximaRenovacion, type EstadoServicio, type PlanServicio, type SERVICIOS_EXTERNOS } from "@/lib/servicios-externos";
 
@@ -14,12 +15,14 @@ export async function FilaServicio({
   estado,
   locale,
   plan,
+  montos,
   editable,
 }: {
   servicio: (typeof SERVICIOS_EXTERNOS)[number];
   estado: EstadoServicio;
   locale: string;
   plan: PlanServicio | null;
+  montos: MontosServicio;
   editable: boolean;
 }) {
   const t = await getTranslations({ locale, namespace: "servicios" });
@@ -70,7 +73,7 @@ export async function FilaServicio({
       {servicio.panel && (
         <div className="flex items-center gap-1 lg:justify-end">
           {/* Con la clave en lo guardado, reabrir tras guardar parte de los datos nuevos. */}
-          {editable && <EditarPlanServicio key={JSON.stringify(plan)} clave={servicio.clave} nombre={nombre} plan={plan} />}
+          {editable && <EditarPlanServicio key={JSON.stringify([plan, montos])} clave={servicio.clave} nombre={nombre} plan={plan} montos={montos} />}
           <Button asChild variant="ghost" size="icon" className="size-11">
             <a href={servicio.panel} target="_blank" rel="noreferrer" aria-label={t("open", { nombre })} title={t("open", { nombre })}>
               <ExternalLink aria-hidden className="size-4" />

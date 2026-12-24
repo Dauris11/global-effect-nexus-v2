@@ -1,5 +1,4 @@
 import {
-  CreditCard,
   UsersRound,
   Building2,
   Images,
@@ -512,7 +511,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             etiqueta: "ia",
             href: "/configuracion/ia",
             icono: Bot,
-            algunPermiso: ["ia.administrar", "ia.conocimiento", "tecnico.ia", "contabilidad.configurar"],
+            algunPermiso: ["servicios.leer", "ia.administrar", "ia.conocimiento", "tecnico.ia", "contabilidad.configurar"],
           },
           {
             etiqueta: "accountingSettings",
@@ -520,12 +519,6 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             icono: Landmark,
             permiso: "contabilidad.leer",
             soloBusqueda: true,
-          },
-          {
-            etiqueta: "services",
-            href: "/configuracion/servicios",
-            icono: CreditCard,
-            permiso: "servicios.leer",
           },
           // Herramientas del equipo de desarrollo. No suma un módulo al sidebar: vive como pestaña dentro de
           // Configuración (que ya va en el pie) y solo la ve quien tenga el permiso, igual que la pantalla.

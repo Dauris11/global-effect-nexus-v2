@@ -228,7 +228,7 @@
     "timeline": "Línea de tiempo",
     "chatIa": "Chat IA",
     "chatIaAdmin": "Chat IA Admin",
-    "ia": "IA",
+    "ia": "IA y gastos",
     "reports": "Reportes",
     "settings": "Configuración",
     "appearance": "Apariencia y tema",
@@ -466,9 +466,8 @@
       "payrollSettings": "Configuración",
       "teachersToday": "Profesores hoy",
       "devTools": "Herramientas técnicas",
-      "ia": "IA",
+      "ia": "IA y gastos",
       "monthlyService": "Servicio mensual",
-      "services": "Servicios y pagos",
       "sanctions": "Sanciones",
       "fuel": "Combustible",
       "taxes": "Impuestos DGII",
@@ -505,7 +504,6 @@
     },
     "recruitmentBoard": "Tablero de reclutamiento",
     "saltarAlContenido": "Saltar al contenido",
-    "services": "Servicios y pagos",
     "sanctions": "Sanciones"
   },
   "landing": {
@@ -4430,7 +4428,7 @@
       "permissions": "Qué puede hacer cada rol y las excepciones por persona. Lo que no puede abrir, no lo ve.",
       "parameters": "Reglas de la beca, horario del comedor, día límite de las cartas…",
       "landing": "Anuncios de la portada pública.",
-      "ia": "Uso, cuotas, modelos y agentes de Elly AI.",
+      "ia": "Gastos, métricas y topes de los servicios, y los ajustes de Elly AI.",
       "knowledge": "Los documentos que consultan los agentes de Elly AI: se cargan, editan, activan y verifican aquí.",
       "accountingSettings": "Catálogo contable, comprobantes, impuestos y formatos bancarios.",
       "activity": "Actividad reciente: quién hizo qué y cuándo.",
@@ -4445,7 +4443,7 @@
       "permissions": "permisos roles acceso excepciones visibilidad menus modulos",
       "parameters": "parametros reglas beca comedor cartas limite indice horario",
       "landing": "portada landing hero anuncios",
-      "ia": "elly ia inteligencia artificial agentes cuotas modelo tokens consumo",
+      "ia": "elly ia inteligencia artificial agentes cuotas modelo tokens consumo gastos servicios pagos costos topes supabase vercel resend cloudflare claude voz",
       "knowledge": "base de conocimiento documentos normas manuales agentes ia elly cargar editar",
       "accountingSettings": "contabilidad catalogo cuentas ncf dgii bancos comprobantes",
       "activity": "actividad registro historial",
@@ -5067,14 +5065,13 @@
       "permissions": "Permisos",
       "parameters": "Parámetros",
       "landing": "Anuncios",
-      "ia": "IA",
+      "ia": "IA y gastos",
       "knowledge": "Conocimiento",
       "accountingSettings": "Configuración contable",
       "activity": "Actividad",
       "audit": "Auditoría",
       "profile": "Mi perfil",
-      "appearance": "Apariencia",
-      "services": "Servicios y pagos"
+      "appearance": "Apariencia"
     }
   },
   "roles": {
@@ -8755,7 +8752,7 @@
       "cambiarPresupuesto": "Cambiar presupuesto",
       "gastado": "{gastado} de {presupuesto} este mes",
       "porcentaje": "{n} %",
-      "nota": "Solo cuenta cuando Elly lee en voz alta (botón o lectura automática). Es una estimación: la cifra exacta está en el panel de ElevenLabs.",
+      "nota": "Solo cuenta cuando Elly lee en voz alta (botón o lectura automática). Es una estimación: la cifra exacta está en el panel del servicio de voz.",
       "agotado": "Se llegó al presupuesto del mes: Elly sigue hablando con la voz del navegador hasta el mes que viene o hasta subir el presupuesto.",
       "lecturas": "Lecturas",
       "caracteres": "Caracteres leídos",
@@ -8765,14 +8762,16 @@
     "title": "Uso y configuración de Elly AI",
     "subtitle": "Cuánto se usa el asistente, quién lo usa y qué hizo. Solo metadatos: las conversaciones no se muestran.",
     "hub": {
-      "title": "Consumo y Mediciones de IA",
+      "title": "IA y gastos",
       "configTitle": "Configuración de IA",
-      "subtitle": "Tokens, presupuesto y actividad de Elly AI.",
-      "tabsLabel": "Secciones de Elly AI",
+      "tabsLabel": "Secciones de IA y gastos",
       "agentsHint": "Instrucciones, límites y estilo por agente.",
       "tab": {
-        "consumo": "Consumo y Mediciones",
-        "parametros": "Parámetros y Reglas",
+        "gastos": "Gastos",
+        "consumo": "Consumo de IA",
+        "reporte": "Reporte",
+        "servicios": "Servicios",
+        "parametros": "Ajustes de Elly",
         "conocimiento": "Conocimiento"
       }
     },
@@ -12497,7 +12496,8 @@
       "viaje_del_turno": "Viaje del turno",
       "activar_dos_pasos": "Activar la verificación en dos pasos",
       "reclutado_por_filtrar": "Reclutados esperando el primer filtro",
-      "reglas_indice_sin_confirmar": "Confirmar cómo se calcula el índice de una universidad"
+      "reglas_indice_sin_confirmar": "Confirmar cómo se calcula el índice de una universidad",
+      "gasto_servicio": "Revisar un servicio cerca de su tope o de su cuota"
     },
     "whatTheyHandle": {
       "title": "Qué atiende",
@@ -13885,10 +13885,18 @@
         "invalido": "Revisa los datos.",
         "falta_plan": "Escribe qué plan se contrató.",
         "falta_fecha": "Pon una fecha de renovación válida.",
-        "tarjeta": "Eso parece un número de tarjeta. Escribe solo quién lo paga."
-      }
+        "tarjeta": "Eso parece un número de tarjeta. Escribe solo quién lo paga.",
+        "monto": "Escribe un monto válido, por ejemplo 25 o 12.50."
+      },
+      "costo": {
+        "mensual": "Pago mensual (US$)",
+        "anual": "Pago anual (US$)"
+      },
+      "tope": "Tope mensual (US$)",
+      "topeAyuda": "Avisa en Inicio al llegar al 80 % y al 100 %. No corta el servicio. Déjalo vacío si no quieres tope.",
+      "topeAyudaClaude": "Avisa en Inicio al llegar al 80 % y al 100 %. El corte se pone aparte, en los ajustes de la puerta de Cloudflare.",
+      "topeAyudaVoz": "Al llegar, Elly sigue con la voz del navegador hasta el mes siguiente."
     },
-    "title": "Servicios y pagos",
     "reviewed": "Precios revisados el {fecha}, en dólares",
     "note": "Son los precios que publica cada proveedor. La factura se ve en el panel de cada servicio.",
     "purpose": "Para qué",
@@ -14011,6 +14019,73 @@
       "enUso": "en uso",
       "falta": "Las voces de Cloudflare aparecen aquí cuando esté puesto el pase de Cloudflare, el mismo de Claude.",
       "error": "No se pudo oír esa voz. Intenta de nuevo."
+    },
+    "gastos": {
+      "titulo": "Gasto de {mes}",
+      "total": "Gasto total",
+      "deTope": "de un tope de {tope}",
+      "sinTopeTotal": "Sin tope para el total del mes.",
+      "ponerTope": "Poner tope",
+      "cambiarTope": "Cambiar tope",
+      "guardarTope": "Guardar tope",
+      "topeMes": "Tope total del mes",
+      "topeGuardado": "Tope guardado.",
+      "faltaAnotar": "No incluye {servicios}: falta anotar su plan y lo que se paga.",
+      "avisos": "Avisos",
+      "sinAvisos": "Ningún servicio está cerca de su tope ni por renovarse.",
+      "nivel": {
+        "cerca": "Cerca del límite",
+        "alcanzado": "Límite alcanzado"
+      },
+      "porPagar": "Por renovarse",
+      "valorDe": "{valor} de {limite}",
+      "porServicio": "Por servicio",
+      "plan": "Plan {plan}",
+      "planSinAnotar": "Plan sin anotar",
+      "origen": {
+        "medido": "Estimado por uso",
+        "anotado": "Precio anotado",
+        "ninguno": "Sin anotar"
+      },
+      "topeDe": "Tope de {nombre}",
+      "topeCorta": "Tope de {tope}. Al llegar, se detiene",
+      "topeAvisa": "Tope de {tope}. Al llegar, avisa",
+      "sinMedidas": "Su consumo solo se ve en su propio panel.",
+      "abrirPagos": "Abrir pagos",
+      "abrirPagosDe": "Abrir pagos de {nombre}",
+      "medida": {
+        "gasto": "Gasto",
+        "base": "Base de datos",
+        "archivos": "Archivos",
+        "usuarios": "Usuarios activos del mes",
+        "llamadas": "Consultas a Claude",
+        "tokens": "Tokens",
+        "sinPrecio": "Consultas sin tarifa cargada",
+        "lecturas": "Lecturas en voz alta",
+        "caracteres": "Caracteres leídos",
+        "caracteresHoy": "Caracteres de hoy",
+        "correosMes": "Correos del mes",
+        "correosHoy": "Correos de hoy",
+        "correosFallidos": "Correos fallidos del mes",
+        "minutosVideo": "Minutos en salas este mes"
+      },
+      "reporte": {
+        "titulo": "Gastos y uso de los servicios",
+        "porServicio": "Gasto por servicio este mes",
+        "porMes": "Uso medido por mes",
+        "servicio": "Servicio",
+        "gasto": "Gasto",
+        "tope": "Tope",
+        "origen": "De dónde sale",
+        "uso": "Uso",
+        "mes": "Mes",
+        "ia": "Claude",
+        "voz": "Voz",
+        "correos": "Correos enviados",
+        "grafico": "Claude y voz, últimos seis meses",
+        "graficoVacio": "Todavía no hay gasto medido.",
+        "nota": "Claude y la voz son estimados con sus tarifas y no descuentan la cuota gratis. La cifra exacta es la de la factura de cada servicio."
+      }
     }
   },
   "actaReunion": {

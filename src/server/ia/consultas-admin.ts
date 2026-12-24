@@ -10,7 +10,7 @@ import { parametros } from "@/server/parametros/consultas";
  * usa, no qué le preguntó cada persona al asistente.
  */
 
-const INICIO_MES_RD =
+export const INICIO_MES_RD =
   "(date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')";
 const HOY_RD = "(now() AT TIME ZONE 'America/Santo_Domingo')::date";
 
@@ -931,7 +931,7 @@ function resolverVentanaRD(args: {
   return { rango, desde, hasta, prevDesde, prevHasta, n, unidad };
 }
 
-const EXPR_COSTO = `COALESCE(
+export const EXPR_COSTO = `COALESCE(
   u.costo_usd,
   ((u.tokens_entrada * pm.usd_entrada_mtok)
    + (u.tokens_salida * pm.usd_salida_mtok)
@@ -1109,7 +1109,7 @@ export async function panelMedicionesIA(args: {
       precios(),
     ]);
 
-  const mensualUsd = Number(valsParams["asistente.presupuesto_mensual_usd"]) || 15;
+  const mensualUsd = Number(valsParams["asistente.presupuesto_mensual_usd"]);
   const gastadoMesUsd = Number(mesActual?.costo ?? 0);
   const pctConsumido = mensualUsd > 0 ? Math.min(100, (gastadoMesUsd / mensualUsd) * 100) : 0;
   const restanteUsd = Math.max(0, mensualUsd - gastadoMesUsd);

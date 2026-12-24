@@ -30,7 +30,7 @@ export async function POST(peticion: NextRequest) {
   }
 
   const cuerpo = (await peticion.json().catch(() => null)) as { texto?: unknown; proveedor?: unknown; voz?: unknown } | null;
-  // Pedir un proveedor o una voz concretos es para comparar en Servicios y pagos: solo owner y developer.
+  // Pedir un proveedor o una voz concretos es para comparar en Ajustes de Elly: solo owner y developer.
   const compara = esRolTotal(usuario.rol) && typeof cuerpo?.proveedor === "string";
   const proveedor = compara ? proveedoresDeVoz().find((p) => p === cuerpo?.proveedor) : proveedorDeVoz();
 

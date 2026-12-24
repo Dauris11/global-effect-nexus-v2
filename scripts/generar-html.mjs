@@ -2,7 +2,7 @@
  * Genera las dos hojas HTML que se entregan fuera del portal, en ~/Downloads (o en la carpeta que se pase):
  *
  *   · Servicios_externos_Portal_GlobalEffect.html — sale de `src/lib/servicios-externos.ts` y `messages/es.json`,
- *     los mismos datos de Configuración › Servicios y pagos, para que la hoja y la pantalla no se contradigan.
+ *     los mismos datos de Configuración › IA y gastos, para que la hoja y la pantalla no se contradigan.
  *   · Pendientes_Portal_GlobalEffect.html — sale del .txt del mismo nombre en esa carpeta. El .txt no está en el
  *     repositorio porque es público. Si no existe, se omite.
  *

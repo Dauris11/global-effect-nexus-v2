@@ -8,7 +8,7 @@ la página del proveedor antes de decidir. Se actualiza cada vez que entra o sal
 Leyenda: **Pago** = cuesta hoy o costará con uso real · **Gratis** = sin costo con el uso
 actual · **Respaldo** = qué hace el portal si falta.
 
-El owner y el developer lo ven en el portal, con precios y estado, en **Configuración › Servicios y pagos**
+El owner y el developer lo ven en el portal, con precios y estado, en **Configuración › IA y gastos**
 (`src/lib/servicios-externos.ts` y `messages/*.json` → `servicios`). Si cambia un servicio, se cambian los dos.
 
 ## Lo mínimo para salir en vivo (precios oficiales leídos el 24 dic 2026)

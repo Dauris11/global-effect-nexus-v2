@@ -27,7 +27,7 @@ export function TarjetaVozElly({ resumen }: { resumen: ResumenVozMes }) {
           {t("titulo")}
         </h2>
         <Link
-          href="/configuracion/parametros"
+          href="/configuracion/ia?tab=gastos"
           className="text-label text-marca-700 inline-flex min-h-11 items-center gap-1.5 font-semibold hover:underline"
         >
           <Settings className="size-4" aria-hidden />

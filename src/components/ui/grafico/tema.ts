@@ -156,7 +156,8 @@ export function formatoCompactoEje(valor: number): string {
     const k = valor / 1_000;
     return `${Number.isInteger(k) ? k : k.toFixed(1)}k`;
   }
-  return String(Math.round(valor));
+  // Por debajo de 10 los pasos pueden ser de centavos: redondeados, el eje repetía «1, 1, 1, 0, 0».
+  return String(abs < 10 ? Number(valor.toFixed(2)) : Math.round(valor));
 }
 
 export function escaparHtmlTooltip(texto: string): string {

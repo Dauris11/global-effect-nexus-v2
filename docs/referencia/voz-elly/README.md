@@ -20,7 +20,7 @@ cuando esa no está disponible. El dictado (voz → texto) sigue siendo del nave
 ## Alternativa: Cloudflare (24 dic 2026)
 
 Con `VOZ_PROVEEDOR=cloudflare` la voz es Aura 2 y la transcripción Whisper, con el pase de Claude y sin costo con el uso actual. Voces en
-`VOCES_CLOUDFLARE` (`src/lib/voz.ts`); se comparan en Configuración › Servicios y pagos. Detalle en `docs/referencia/cloudflare.md`.
+`VOCES_CLOUDFLARE` (`src/lib/voz.ts`); se comparan en Configuración › IA y gastos. Detalle en `docs/referencia/cloudflare.md`.
 
 ## Configuración (Vercel y `.env.local`)
 

@@ -43,7 +43,8 @@ export const DEFINICIONES = [
   // Cada grupo es un ciclo de la Academia de Liderazgo; este es el que va en curso (sube con cada ciclo nuevo).
   { clave: "becas.grupo_actual", grupo: "becas", tipo: "numero", defecto: 10, minimo: 1, maximo: 999, decimales: 0 },
   { clave: "asistente.dias_sin_verificar", grupo: "asistente", tipo: "numero", defecto: 90, minimo: 7, maximo: 730, decimales: 0 },
-  { clave: "asistente.presupuesto_mensual_usd", grupo: "asistente", tipo: "numero", defecto: 15, minimo: 1, maximo: 10000, decimales: 2 },
+  // El mismo monto en que corta la puerta de Cloudflare (24 dic 2026): con uno mayor, Elly se apagaría sin aviso previo.
+  { clave: "asistente.presupuesto_mensual_usd", grupo: "asistente", tipo: "numero", defecto: 5, minimo: 1, maximo: 10000, decimales: 2 },
   // Voz de Elly (aparte del de texto): por defecto, un plan Creator de ElevenLabs. Al llegar, habla el navegador.
   { clave: "voz.presupuesto_mensual_usd", grupo: "voz", tipo: "numero", defecto: 22, minimo: 0, maximo: 10000, decimales: 2 },
   // Precio por carácter de ElevenLabs Flash v2.5 (0,5 crédito por carácter; ≈ $0.11 por 1.000 en Creator).

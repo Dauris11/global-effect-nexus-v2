@@ -1,5 +1,5 @@
 /**
- * Los servicios de fuera de los que depende el portal, para Configuración › Servicios y pagos.
+ * Los servicios de fuera de los que depende el portal, para Configuración › IA y gastos.
  * Los textos (qué hace, cuánto cuesta, qué pasa si falta) van en `messages/*.json` → `servicios.items`.
  * El detalle técnico está en `docs/estado/servicios-externos.md`: si entra o sale un servicio, se cambian los dos.
  */
@@ -16,21 +16,23 @@ type DefServicio = {
   /** Archivo en `public/servicios/`. Sin logo propio se pinta un icono. */
   logo: string | null;
   panel: string | null;
+  /** Donde se ve la factura o se recarga, si es otra dirección que el panel. */
+  pagos?: string;
   /** Solo los planes de precio fijo: es lo único que se puede sumar sin inventar un consumo. */
   mensualUsd?: number;
 };
 
 export const SERVICIOS_EXTERNOS = [
-  { clave: "supabase", grupo: "pago", logo: "supabase.svg", panel: "https://supabase.com/dashboard", mensualUsd: 25 },
-  { clave: "vercel", grupo: "pago", logo: "vercel.svg", panel: "https://vercel.com/dashboard", mensualUsd: 20 },
+  { clave: "supabase", grupo: "pago", logo: "supabase.svg", panel: "https://supabase.com/dashboard", pagos: "https://supabase.com/dashboard/org/_/billing", mensualUsd: 25 },
+  { clave: "vercel", grupo: "pago", logo: "vercel.svg", panel: "https://vercel.com/dashboard", pagos: "https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fsettings%2Fbilling", mensualUsd: 20 },
   { clave: "ionos", grupo: "pago", logo: "ionos.svg", panel: "https://my.ionos.com" },
-  { clave: "claude", grupo: "pago", logo: "claude.svg", panel: "https://dash.cloudflare.com" },
-  { clave: "resend", grupo: "limite", logo: "resend.svg", panel: "https://resend.com/domains" },
-  { clave: "sfu", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
+  { clave: "claude", grupo: "pago", logo: "claude.svg", panel: "https://dash.cloudflare.com", pagos: "https://dash.cloudflare.com/?to=/:account/ai/ai-gateway/credits" },
+  { clave: "resend", grupo: "limite", logo: "resend.svg", panel: "https://resend.com/domains", pagos: "https://resend.com/settings/billing" },
+  { clave: "sfu", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com", pagos: "https://dash.cloudflare.com/?to=/:account/billing" },
   { clave: "turn", grupo: "limite", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
   { clave: "turnstile", grupo: "gratis", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
-  { clave: "puertaIa", grupo: "gratis", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com" },
-  { clave: "elevenlabs", grupo: "limite", logo: "elevenlabs.svg", panel: "https://elevenlabs.io/app" },
+  { clave: "puertaIa", grupo: "gratis", logo: "cloudflare.svg", panel: "https://dash.cloudflare.com", pagos: "https://dash.cloudflare.com/?to=/:account/ai/ai-gateway" },
+  { clave: "elevenlabs", grupo: "limite", logo: "elevenlabs.svg", panel: "https://elevenlabs.io/app", pagos: "https://elevenlabs.io/app/subscription" },
   { clave: "tasareal", grupo: "limite", logo: "tasareal.png", panel: "https://tasareal.com" },
   { clave: "google", grupo: "gratis", logo: "google.svg", panel: "https://console.cloud.google.com" },
   { clave: "push", grupo: "gratis", logo: null, panel: null },
