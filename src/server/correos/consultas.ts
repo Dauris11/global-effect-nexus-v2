@@ -1,6 +1,7 @@
 import { limpiarEnv } from "@/lib/correos-plantillas";
 import { consultar, consultarUna } from "@/lib/db";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
+import { nombreDistinguible } from "@/server/estudiantes/homonimos";
 
 export type CartaPorRevisar = {
   id: string;
@@ -132,7 +133,7 @@ export async function cartasPorPatrocinador(mes: string): Promise<FilaPatrocinad
 /** Estudiantes activos, para vincular una carta de remitente desconocido. */
 export async function estudiantesActivosParaVincular(): Promise<{ id: string; nombre: string; email: string | null }[]> {
   return consultar(
-    `SELECT id, nombre, email::text AS email FROM estudiante WHERE estado = 'activo' AND tipo = 'becado' ORDER BY nombre`,
+    `SELECT e.id, ${nombreDistinguible("e")} AS nombre, e.email::text AS email FROM estudiante e WHERE e.estado = 'activo' AND e.tipo = 'becado' ORDER BY e.nombre`,
   );
 }
 

@@ -10,6 +10,7 @@ import { consultar, consultarUna } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { topeCreditosDelEstudiante } from "@/server/universidades/reglas";
+import { nombreDistinguible } from "@/server/estudiantes/homonimos";
 
 /**
  * Inscripciones de una materia universitaria hechas por la Fundación (`academico.escribir`).
@@ -53,7 +54,7 @@ export async function cargarInscritosMateria(
 
   const [inscritos, candidatos] = await Promise.all([
     consultar<InscritoMateria>(
-      `SELECT i.id, e.id AS "estudianteId", e.nombre, i.estado, i.nota_final::float AS "notaFinal"
+      `SELECT i.id, e.id AS "estudianteId", ${nombreDistinguible("e")} AS nombre, i.estado, i.nota_final::float AS "notaFinal"
          FROM inscripcion i
          JOIN materia m ON m.id = i.materia_id AND m.periodo_id = i.periodo_id
          JOIN estudiante e ON e.id = i.estudiante_id
@@ -62,7 +63,7 @@ export async function cargarInscritosMateria(
       [materiaId],
     ),
     consultar<CandidatoMateria>(
-      `SELECT e.id, e.nombre
+      `SELECT e.id, ${nombreDistinguible("e")} AS nombre
          FROM estudiante e
         WHERE e.estado = 'activo'
           AND NOT EXISTS (

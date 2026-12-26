@@ -10,6 +10,7 @@ import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
+import { nombreDistinguible } from "@/server/estudiantes/homonimos";
 
 /**
  * Inscripción en lote de Global Effect 360 desde la materia (`academico.escribir`).
@@ -64,7 +65,7 @@ export async function cargarInscritos360(materiaId: string, periodoId: string): 
       materiaId,
     ]),
     consultar<Inscrito360>(
-      `SELECT i.id, e.nombre, i.estado, i.ronda
+      `SELECT i.id, ${nombreDistinguible("e")} AS nombre, i.estado, i.ronda
          FROM inscripcion_360 i
          JOIN estudiante e ON e.id = i.estudiante_id
         WHERE i.materia_id = $1 AND i.periodo_id = $2
@@ -73,7 +74,7 @@ export async function cargarInscritos360(materiaId: string, periodoId: string): 
     ),
     // Becados activos que no están en la materia ese período ni la tienen aprobada.
     consultar<Candidato360>(
-      `SELECT e.id, e.nombre,
+      `SELECT e.id, ${nombreDistinguible("e")} AS nombre,
               EXISTS (SELECT 1 FROM inscripcion_360 o WHERE o.estudiante_id = e.id AND o.periodo_id = $2
                          AND o.ronda = 1 AND o.estado <> 'retirada') AS tanda1,
               EXISTS (SELECT 1 FROM inscripcion_360 o WHERE o.estudiante_id = e.id AND o.periodo_id = $2

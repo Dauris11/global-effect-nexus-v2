@@ -1,4 +1,5 @@
 import { consultar } from "@/lib/db";
+import { nombreDistinguible } from "@/server/estudiantes/homonimos";
 
 export type EleccionEstudiante = {
   id: string;
@@ -15,7 +16,7 @@ export type EleccionEstudiante = {
  */
 export async function eleccionesDeLaVentana(periodoId: string): Promise<EleccionEstudiante[]> {
   return consultar<EleccionEstudiante>(
-    `SELECT e.id, e.nombre,
+    `SELECT e.id, ${nombreDistinguible("e")} AS nombre,
             (EXISTS (SELECT 1 FROM inscripcion_360 i WHERE i.estudiante_id = e.id AND i.periodo_id = $1 AND i.estado <> 'retirada')
              OR EXISTS (SELECT 1 FROM inscripcion n WHERE n.estudiante_id = e.id AND n.periodo_id = $1 AND n.estado <> 'retirada')) AS eligio,
             (e.usuario_id IS NOT NULL) AS "puedeAvisarse"

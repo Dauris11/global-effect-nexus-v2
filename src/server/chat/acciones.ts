@@ -139,11 +139,11 @@ export async function reportarGastoDesdeChat(datos: {
     );
     const comprobanteId = rowsComp[0].id;
 
-    // 3. Notificar a los administradores y contadores sobre el nuevo comprobante en vivo
+    // 3. Avisar al contable y a los dueños (solo ellos ven montos de contabilidad)
     const { rows: contadores } = await cliente.query(
       `SELECT u.id FROM public.usuario u
          JOIN public.rol r ON r.id = u.rol_id
-        WHERE r.nombre IN ('contabilidad', 'owner', 'admin') AND u.activo = true`,
+        WHERE r.nombre IN ('contabilidad', 'owner') AND u.activo = true`,
     );
 
     for (const c of contadores) {
