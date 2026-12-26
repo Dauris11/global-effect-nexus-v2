@@ -12654,7 +12654,8 @@
       "failed": "{n, plural, one {Una no se pudo hacer: algo cambió desde esta mañana} other {# no se pudieron hacer: algo cambió desde esta mañana}}",
       "undo": "Deshacer",
       "undone": "Deshecho",
-      "undoFailed": "No se pudo deshacer todo"
+      "undoFailed": "No se pudo deshacer todo",
+      "approveSimple": "Aprobar {n} de trámite"
     }
   },
   "dev": {

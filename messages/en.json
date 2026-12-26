@@ -12654,7 +12654,8 @@
       "failed": "{n, plural, one {One could not be done: something changed since this morning} other {# could not be done: something changed since this morning}}",
       "undo": "Undo",
       "undone": "Undone",
-      "undoFailed": "Not everything could be undone"
+      "undoFailed": "Not everything could be undone",
+      "approveSimple": "Approve {n} routine ones"
     }
   },
   "dev": {

@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { becadoDePrueba, enPrueba } from "./base-en-transaccion";
 
 await enPrueba(async (una) => {
-  const { laborableTras, turnoDeElly } = await import("../src/server/ia/turno-diario");
+  const { laborableTras } = await import("../src/server/ia/preparar");
+  const { turnoDeElly } = await import("../src/server/ia/turno-diario");
   const { propuestasDeElly } = await import("../src/server/ia/propuestas");
   const { buscarHerramienta } = await import("../src/server/ia/herramientas");
   const { recordarRequisito, sinRequisito } = await import("../src/server/bienestar/recordar-requisitos");
@@ -45,7 +46,7 @@ await enPrueba(async (una) => {
   const lista = (await propuestasDeElly(sesion, "es")).filter((p) => p.tipo === "tarea");
   assert.equal(lista.length, 6);
   assert.match(lista[0].titulo, /^Mover «Zz \d» al /);
-  assert.deepEqual((await propuestasDeElly((await usuarioSesionDe(chofer))!, "es")).length, 0);
+  assert.match((await propuestasDeElly((await usuarioSesionDe(chofer))!, "es"))[0].titulo, /^Pedir a coordinación mover «Zz 7»/, "quien no coordina la pide");
 
   // Una persona dice que no: no vuelve al día siguiente. Otra tarea la mueve alguien: la propuesta deja de valer.
   const fila = (n: number) => una("SELECT id, argumentos FROM ai_accion WHERE usuario_id = $1 AND herramienta = 'reprogramar_tarea' AND estado = 'propuesta' ORDER BY id OFFSET $2 LIMIT 1", [admin, n]) as unknown as Promise<{ id: string; argumentos: Record<string, string> }>;

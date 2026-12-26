@@ -11,6 +11,7 @@ import { HERRAMIENTAS_CONTABILIDAD } from "./contabilidad";
 import { HERRAMIENTAS_GENERALES } from "./generales";
 import { HERRAMIENTAS_PENDIENTES } from "./pendientes";
 import type { Herramienta } from "./tipos";
+import { HERRAMIENTAS_TRABAJO } from "./trabajo";
 
 /**
  * Catálogo de herramientas y quién las ve.
@@ -22,6 +23,7 @@ import type { Herramienta } from "./tipos";
  */
 export const HERRAMIENTAS: readonly Herramienta[] = [
   ...HERRAMIENTAS_PENDIENTES,
+  ...HERRAMIENTAS_TRABAJO,
   ...HERRAMIENTAS_GENERALES,
   ...HERRAMIENTAS_CONTABILIDAD,
   ...HERRAMIENTAS_ACADEMICAS,

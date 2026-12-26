@@ -7,12 +7,12 @@ import { Paginado } from "@/components/app/paginado";
 import { useToast } from "@/components/app/toaster";
 import { AiOrb } from "@/components/ui/ai-orb";
 import { Button } from "@/components/ui/button";
-import { CalendarDays, Check, MessageSquare, X } from "@/components/ui/icon";
+import { CalendarDays, Check, FileText, GraduationCap, Inbox, MessageSquare, Rocket, X } from "@/components/ui/icon";
 import { useRouter } from "@/i18n/navigation";
 import { deshacerPropuestasIA, resolverPropuestasIA } from "@/server/ia/aprobaciones";
 import type { PropuestaElly } from "@/server/ia/propuestas";
 
-const ICONO = { tarea: CalendarDays, mensaje: MessageSquare } as const;
+const ICONO = { tarea: CalendarDays, mensaje: MessageSquare, solicitud: Inbox, expediente: FileText, nota: GraduationCap, proyecto: Rocket } as const;
 
 export function ListaPropuestas({ propuestas }: { propuestas: PropuestaElly[] }) {
   const t = useTranslations("priorities.elly");
@@ -22,6 +22,9 @@ export function ListaPropuestas({ propuestas }: { propuestas: PropuestaElly[] })
   // Se quitan al resolverse, sin esperar a que el servidor vuelva a pintar la lista.
   const [resueltas, setResueltas] = useState<ReadonlySet<string>>(new Set());
   const visibles = propuestas.filter((p) => !resueltas.has(p.id));
+
+  // Una nota, una aprobación o una invitación por correo se miran una por una.
+  const juntas = visibles.filter((p) => !p.aparte);
 
   if (visibles.length === 0) return null;
 
@@ -53,10 +56,10 @@ export function ListaPropuestas({ propuestas }: { propuestas: PropuestaElly[] })
       <div className="flex flex-wrap items-center gap-3">
         <AiOrb estado={ocupado ? "tool-call" : "waiting-approval"} tamano="sm" />
         <h2 id="elly-listo" className="text-section min-w-0 flex-1">{t("title")}</h2>
-        {visibles.length > 1 && (
-          <Button type="button" disabled={ocupado} onClick={() => resolver(visibles.map((p) => p.id), "aprobar")}>
+        {juntas.length > 1 && (
+          <Button type="button" disabled={ocupado} onClick={() => resolver(juntas.map((p) => p.id), "aprobar")}>
             <Check aria-hidden />
-            {t("approveAll", { n: visibles.length })}
+            {t(juntas.length === visibles.length ? "approveAll" : "approveSimple", { n: juntas.length })}
           </Button>
         )}
       </div>

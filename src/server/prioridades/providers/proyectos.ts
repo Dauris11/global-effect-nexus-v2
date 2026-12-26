@@ -10,7 +10,7 @@ export const proveedorProyectos: Proveedor = {
     const filas = await consultar<{ id: string; nombre: string; fin: string; progreso: number; creado: string; responsable_id: string | null }>(
       `SELECT id, nombre, fecha_fin::text AS fin, coalesce(progreso, 0) AS progreso, created_at::text AS creado, responsable_id
          FROM proyecto
-        WHERE fecha_fin < $1::date AND coalesce(progreso, 0) < 100 AND estado <> 'completado'
+        WHERE fecha_fin < $1::date AND coalesce(progreso, 0) < 100 AND estado NOT IN ('completado', 'cancelado')
         ORDER BY fecha_fin
         LIMIT 100`,
       [hoy],

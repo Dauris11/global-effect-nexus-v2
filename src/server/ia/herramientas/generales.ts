@@ -575,6 +575,10 @@ const gestionarSolicitud: Herramienta = {
     const accion = texto(a.accion, 20);
     const comentario = texto(a.comentario, 500);
     if (!UUID_RE.test(id)) return { ok: false, texto: "Id de solicitud inválido." };
+    // Lo que Elly preparó por la mañana solo vale en el paso que vio.
+    if (typeof a.estado_vista === "string" && !(await consultarUna("SELECT 1 FROM solicitud WHERE id = $1 AND estado = $2", [id, a.estado_vista]))) {
+      return { ok: false, texto: "Alguien ya movió esa solicitud." };
+    }
 
     const res = await avanzarSolicitud(
       { estado: "inicial" },
