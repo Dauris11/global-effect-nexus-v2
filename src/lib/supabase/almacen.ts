@@ -34,6 +34,21 @@ function credenciales() {
 }
 
 /**
+ * La dirección de un objeto. Toda subida, firma, lectura y borrado pasa por aquí: `fetch` resuelve los `../` y corta en
+ * `?` o `#`, así que una ruta con esos trozos llegaría con la clave de servicio a OTRO sitio de Supabase. Se rechaza en
+ * vez de limpiarse: una ruta así nunca la compone el servidor.
+ */
+export function rutaSegura(ruta: string): string {
+  const tramos = ruta.split("/");
+
+  if (/[\\?#%\u0000-\u001f]/.test(ruta) || tramos.some((t) => t.trim() === "" || t === "." || t === "..")) {
+    throw new Error("ruta_no_valida");
+  }
+
+  return tramos.map(encodeURIComponent).join("/");
+}
+
+/**
  * El POST a Storage, uno para las tres subidas de arriba.
  *
  * Estaba escrito tres veces con la misma cabecera y el mismo manejo de error, y
@@ -56,7 +71,7 @@ async function subir(
 ): Promise<{ ok: true; ruta: string } | { ok: false }> {
   const { url, secreto } = credenciales();
 
-  const res = await fetch(`${url}/storage/v1/object/${bucket}/${ruta}`, {
+  const res = await fetch(`${url}/storage/v1/object/${bucket}/${rutaSegura(ruta)}`, {
     method: "POST",
     headers: {
       apikey: secreto,
@@ -204,7 +219,7 @@ export async function enlaceDeDocumento(
     const { url, secreto } = credenciales();
 
     const res = await fetch(
-      `${url}/storage/v1/object/sign/${DOCUMENTOS}/${ruta}`,
+      `${url}/storage/v1/object/sign/${DOCUMENTOS}/${rutaSegura(ruta)}`,
       {
         method: "POST",
         headers: {
@@ -254,7 +269,7 @@ async function borrarObjeto(bucket: string, ruta: string | null): Promise<void> 
   try {
     const { url, secreto } = credenciales();
 
-    const res = await fetch(`${url}/storage/v1/object/${bucket}/${ruta}`, {
+    const res = await fetch(`${url}/storage/v1/object/${bucket}/${rutaSegura(ruta)}`, {
       method: "DELETE",
       headers: { apikey: secreto, Authorization: `Bearer ${secreto}` },
     });
@@ -304,7 +319,7 @@ export async function subirContable(
 export async function enlaceContable(ruta: string): Promise<string | null> {
   const { url, secreto } = credenciales();
 
-  const res = await fetch(`${url}/storage/v1/object/sign/${CONTABILIDAD}/${ruta}`, {
+  const res = await fetch(`${url}/storage/v1/object/sign/${CONTABILIDAD}/${rutaSegura(ruta)}`, {
     method: "POST",
     headers: {
       apikey: secreto,
@@ -334,7 +349,7 @@ const SUBIDAS = "subidas";
 /** URL firmada de un solo uso (un segundo PUT da 409) y dos horas de vida, para subir a `subidas/<ruta>`. */
 export async function firmarSubida(ruta: string): Promise<string | null> {
   const { url, secreto } = credenciales();
-  const res = await fetch(`${url}/storage/v1/object/upload/sign/${SUBIDAS}/${ruta}`, {
+  const res = await fetch(`${url}/storage/v1/object/upload/sign/${SUBIDAS}/${rutaSegura(ruta)}`, {
     method: "POST",
     headers: { apikey: secreto, Authorization: `Bearer ${secreto}`, "Content-Type": "application/json" },
     body: "{}",
@@ -351,7 +366,7 @@ export async function firmarSubida(ruta: string): Promise<string | null> {
 /** Lo subido, en memoria. `null` si no existe (caducado, borrado o nunca terminó de subir). */
 export async function leerSubida(ruta: string): Promise<Blob | null> {
   const { url, secreto } = credenciales();
-  const res = await fetch(`${url}/storage/v1/object/${SUBIDAS}/${ruta}`, {
+  const res = await fetch(`${url}/storage/v1/object/${SUBIDAS}/${rutaSegura(ruta)}`, {
     headers: { apikey: secreto, Authorization: `Bearer ${secreto}` },
     cache: "no-store",
   });

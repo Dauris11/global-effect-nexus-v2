@@ -75,6 +75,8 @@ test("solo se acepta esta app, entera y en su versión", mac, async () => {
   const tocada = falsa(join(d, "d"), "2.0.0");
   writeFileSync(join(tocada, "Contents", "MacOS", "x"), "#!/bin/sh\necho otra\n");
   await assert.rejects(pedir(zipDe(tocada)));
+  const ajena = zipDe(falsa(join(d, "e"), "2.0.0"));
+  await assert.rejects(sacar({ zip: ajena, carpeta: join(d, "lista"), id: "do.globaleffect.portal", version: "2.0.0", certificado: "0".repeat(40) }), "bien hecha, pero firmada por otro");
 });
 
 test("cambia la app al cerrarse y, si falla, deja la de antes", mac, async () => {

@@ -16,6 +16,8 @@ import { appDe, bajar, cambiarAlCerrar, sacar, sePuedeCambiar } from "./version-
  */
 const CADA = 4 * 60 * 60_000;
 const REINTENTO = 5 * 60_000;
+/** Huella pública del certificado de la app de Mac (la misma `HUELLA` del flujo de publicación). Otra firma no se instala. */
+const CERTIFICADO = "9066c608b06715139725835df46f2e075aad0374";
 const ID = "do.globaleffect.portal";
 /** Lo usa la prueba de GitHub para aceptar sin nadie delante. */
 const solo = process.argv.includes("--actualizar-solo");
@@ -174,7 +176,7 @@ function enMac() {
       if (!fallo && sePuedeCambiar(destino)) {
         const zip = await traer("zip");
         poner({ fase: "preparando" });
-        nueva = await sacar({ zip, carpeta: join(carpeta, "lista"), id: ID, version });
+        nueva = await sacar({ zip, carpeta: join(carpeta, "lista"), id: ID, version, certificado: CERTIFICADO });
         return poner({ fase: "lista" });
       }
       dmg = await traer("dmg");

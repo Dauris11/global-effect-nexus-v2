@@ -1,4 +1,4 @@
-import { sign } from "@electron/osx-sign";
+import { signAsync } from "@electron/osx-sign";
 
 /**
  * Firma de la app de Mac. En GitHub lleva un certificado propio (secretos `MAC_FIRMA` y `MAC_FIRMA_CLAVE`): Apple no lo
@@ -6,9 +6,10 @@ import { sign } from "@electron/osx-sign";
  * misma app y no vuelve a pedir la contraseña del Llavero ni los permisos de cámara, micrófono y pantalla.
  * Sin el certificado (al compilar en otra máquina) queda la firma local de electron-builder.
  */
+// `signAsync` y no `sign`: la otra no espera, y el paquete se cerraría con la app a medio firmar.
 export default (opciones) => {
-  if (!process.env.FIRMA_MAC) return sign(opciones);
+  if (!process.env.FIRMA_MAC) return signAsync(opciones);
   // La hora sellada por Apple solo cuenta en apps notarizadas, y pedirla archivo por archivo tarda minutos.
   const optionsForFile = (archivo) => ({ ...opciones.optionsForFile?.(archivo), timestamp: "none" });
-  return sign({ ...opciones, identity: process.env.FIRMA_MAC, identityValidation: false, optionsForFile });
+  return signAsync({ ...opciones, identity: process.env.FIRMA_MAC, identityValidation: false, optionsForFile });
 };

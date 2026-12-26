@@ -38,7 +38,6 @@ export async function subirRecursoHabitudesAction(
   const descripcion = String(datos.get("descripcion") ?? "").trim().slice(0, 800);
   const categoria = String(datos.get("categoria") ?? "diapositiva");
   const formato = String(datos.get("formato") ?? "pdf").toLowerCase().trim();
-  const archivoUrl = String(datos.get("archivo_url") ?? "").trim();
   const archivoNombre = String(datos.get("archivo_nombre") ?? "").trim();
   const tamanoMb = parseFloat(String(datos.get("tamano_mb") ?? "0")) || 1.0;
 
@@ -49,6 +48,8 @@ export async function subirRecursoHabitudesAction(
     return { ok: false, mensaje: "El título debe tener al menos 5 caracteres." };
   }
   if (!archivoNombre) return { ok: false, mensaje: "Debes adjuntar un archivo válido." };
+  // La categoría forma parte de la ruta del archivo: se comprueba antes de subir nada.
+  if (!(CATEGORIAS_RECURSO as readonly string[]).includes(categoria)) return { ok: false, mensaje: "Categoría no válida." };
 
   // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivo` acepta los dos.
   const leido = await leerArchivo(datos, "archivo", usuario.id);
@@ -56,7 +57,8 @@ export async function subirRecursoHabitudesAction(
     return { ok: false, mensaje: "No se pudo subir el archivo al almacén. Inténtalo de nuevo." };
   }
   const archivo = leido.archivo;
-  let urlFinal = archivoUrl;
+  // La ruta sale solo de la subida: una que llegara del formulario se firmaría y se borraría con la clave de servicio.
+  let urlFinal = "";
   let portadaRuta: string | null = null;
   let vistazo: unknown = null;
 
@@ -157,8 +159,8 @@ const CATEGORIAS_RECURSO = [
 
 async function borrarArchivosDeRecurso(archivoUrl: string | null, portadaRuta: string | null) {
   await Promise.all([
-    archivoUrl && !archivoUrl.startsWith("http") ? borrarDocumento(archivoUrl) : Promise.resolve(),
-    portadaRuta ? borrarDocumento(portadaRuta) : Promise.resolve(),
+    archivoUrl?.startsWith("habitudes/") ? borrarDocumento(archivoUrl) : Promise.resolve(),
+    portadaRuta?.startsWith("habitudes/") ? borrarDocumento(portadaRuta) : Promise.resolve(),
   ]);
 }
 

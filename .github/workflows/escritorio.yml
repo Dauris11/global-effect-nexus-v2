@@ -20,6 +20,7 @@ jobs:
     defaults: { run: { working-directory: desktop, shell: pwsh } }
     steps:
       - uses: actions/checkout@v5
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
       - run: npm ci
@@ -89,6 +90,7 @@ jobs:
     defaults: { run: { working-directory: desktop } }
     steps:
       - uses: actions/checkout@v5
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
       - run: npm ci
@@ -108,7 +110,16 @@ jobs:
           unset MAC_FIRMA MAC_FIRMA_CLAVE
           FIRMA_MAC="Portal GlobalEffect" npm run build:mac
           security delete-keychain "$k"
-          for a in salida/mac*/*.app; do codesign -dr - "$a" 2>&1 | tee /dev/stderr | grep -q "certificate leaf = H\"$HUELLA\"" || { echo "$a no lleva la firma"; exit 1; }; done
+          # Se mira lo que la gente descarga, no la carpeta: ahí la firma puede llegar después de cerrado el paquete.
+          for z in salida/*.zip; do ditto -x -k "$z" "$RUNNER_TEMP/zip/$(basename "$z")"; done
+          for d in salida/*.dmg; do hdiutil attach "$d" -mountpoint "$RUNNER_TEMP/ver/$(basename "$d")" -nobrowse -quiet; done
+          n=0
+          for a in "$RUNNER_TEMP"/zip/*/*.app "$RUNNER_TEMP"/ver/*/*.app; do
+            codesign --verify --deep --strict -R="certificate leaf = H\"$HUELLA\"" "$a" || { echo "$a no lleva la firma"; exit 1; }; n=$((n+1))
+          done
+          [ $n = 4 ] || { echo "Se esperaban 4 paquetes y hay $n"; exit 1; }
+          echo "Los 4 paquetes llevan la firma"
+          for d in "$RUNNER_TEMP"/ver/*; do hdiutil detach "$d" -quiet; done
       - name: Montar y arrancar
         run: |
           hdiutil attach salida/*-x64.dmg -mountpoint "$RUNNER_TEMP/dmg" -nobrowse

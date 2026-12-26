@@ -326,6 +326,19 @@ for (const ruta of todos) {
   if (m) fallos.push(`variable secreta en componente de cliente: ${rel(ruta)} (${m[0]})`);
 }
 
+// Las rutas de Storage van con la clave de servicio: una con `../` o `?` llegaría a otra parte de Supabase.
+const { rutaSegura } = await import("../src/lib/supabase/almacen");
+
+for (const mala of ["../contabilidad/x.pdf", "habitudes/../../../rest/v1/usuario", "a/b?x=1", "a/b#c", "a\\b", "a/%2e%2e/b", "/a", "a//b", "a/./b", ""]) {
+  try {
+    rutaSegura(mala);
+    fallos.push(`almacen.ts: acepta la ruta «${mala}»`);
+  } catch {
+    // Es lo esperado.
+  }
+}
+if (rutaSegura("habitudes/guia/1_Año nuevo.pdf") !== "habitudes/guia/1_A%C3%B1o%20nuevo.pdf") fallos.push("almacen.ts: rompe una ruta normal");
+
 // 6. La API pública de Supabase (migración 0186): con la clave del navegador nadie lee ni escribe tablas.
 //    Solo si hay base configurada; sin `.env.local` (CI sin secretos) se salta y lo dice.
 const { config } = await import("dotenv");

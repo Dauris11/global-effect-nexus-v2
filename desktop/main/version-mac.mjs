@@ -57,13 +57,13 @@ export async function bajar({ pedir, url, archivo, sha512, avance }) {
   return archivo;
 }
 
-/** Abre el `.zip` y comprueba que dentro está esta misma app, entera, en la versión esperada. */
-export async function sacar({ zip, carpeta, id, version }) {
+/** Abre el `.zip` y comprueba que dentro está esta misma app, entera, en la versión esperada y firmada por la Fundación. */
+export async function sacar({ zip, carpeta, id, version, certificado }) {
   rmSync(carpeta, { recursive: true, force: true });
   await mkdir(carpeta, { recursive: true });
   await ejecutar("/usr/bin/ditto", ["-x", "-k", zip, carpeta]);
   const nueva = join(carpeta, "Portal GlobalEffect.app");
-  await ejecutar("/usr/bin/codesign", ["--verify", "--deep", "--strict", nueva]);
+  await ejecutar("/usr/bin/codesign", ["--verify", "--deep", "--strict", ...(certificado ? [`-R=certificate leaf = H"${certificado}"`] : []), nueva]);
   const dato = async (clave) => (await ejecutar("/usr/bin/plutil", ["-extract", clave, "raw", join(nueva, "Contents", "Info.plist")])).stdout.trim();
   if ((await dato("CFBundleIdentifier")) !== id || (await dato("CFBundleShortVersionString")) !== version) throw new Error("no_es_la_app");
   return nueva;

@@ -277,7 +277,7 @@ export async function listarRecursosHabitudes(
       const portada_url = portada_ruta ? await enlaceDeDocumento(portada_ruta) : null;
 
       if (r.archivo_url && !r.archivo_url.startsWith("http")) {
-        const firmado = await enlaceDeDocumento(r.archivo_url);
+        const firmado = r.archivo_url.startsWith("habitudes/") ? await enlaceDeDocumento(r.archivo_url) : null;
         return { ...r, archivo_url: firmado ?? r.archivo_url, portada_url };
       }
       return { ...r, portada_url };
