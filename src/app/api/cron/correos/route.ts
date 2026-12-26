@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 
 import { NextResponse } from "next/server";
 
+import { turnoDeElly } from "@/server/ia/turno-diario";
 import { vaciarAtrasados, vaciarColaCorreo } from "@/server/correos/cola";
 import { despacharPush } from "@/server/push/despacho";
 import { cerrarSalasOlvidadas, purgarGrabacionesViejas, purgarTranscripcionesViejas } from "@/server/reuniones/caducidad";
@@ -36,6 +37,9 @@ export async function GET(peticion: Request) {
   if (!rapido) await encolarReportesDeHoy().catch((error) => console.error("[cron] reportes", error));
 
   const correos = rapido ? await vaciarAtrasados() : await vaciarColaCorreo(50);
+
+  // El turno de Elly va después de los correos (no puede frenarlos) y antes del push, para que su aviso salga ya.
+  if (!rapido) await turnoDeElly().catch((error) => console.error("[cron] elly", error));
 
   // Respaldo del push de lo urgente (normalmente lo dispara la actividad del portal; los recordatorios dependen de esto si nadie lo tiene abierto).
   await despacharPush().catch((error) => console.error("[cron] push", error));

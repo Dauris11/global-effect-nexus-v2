@@ -8,6 +8,7 @@ import { BannerSaludo } from "@/components/inicio/banner-saludo";
 import { StatusBadge } from "@/components/app/status-badge";
 import { TarjetaClase } from "@/components/estudiante/clases/tarjeta-clase";
 import { LateralInicio } from "@/components/inicio/lateral";
+import { PropuestasElly } from "@/components/inicio/propuestas-elly";
 import { ListaDePrioridades } from "@/components/prioridades/lista-prioridades";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -75,6 +76,7 @@ export async function InicioDocente({ usuario, lista: listaP, locale, mensajes, 
             <section aria-labelledby="doc-calificar" className="space-y-3">
               <h2 id="doc-calificar" className="text-section">{t("teacher.toGrade")}</h2>
               <NextIntlClientProvider messages={mensajes}>
+                {!soloLectura && <PropuestasElly usuario={usuario} locale={locale} />}
                 {lista.total === 0 ? <p className="text-meta">{t("teacher.upToDate")}</p> : <ListaDePrioridades lista={lista} soloLectura={soloLectura} />}
               </NextIntlClientProvider>
             </section>
@@ -252,6 +254,7 @@ export async function InicioHabitudes({ usuario, lista: listaP, locale, mensajes
         <section aria-labelledby="hab-hacer" className="min-w-0 space-y-3 lg:col-span-2">
           <h2 id="hab-hacer" className="text-section">{t("habitudes.todo")}</h2>
           <NextIntlClientProvider messages={mensajes}>
+            {!soloLectura && <PropuestasElly usuario={usuario} locale={locale} />}
             {lista.total === 0 ? <p className="text-meta">{t("upToDate")}</p> : <ListaDePrioridades lista={lista} soloLectura={soloLectura} />}
           </NextIntlClientProvider>
         </section>

@@ -581,6 +581,7 @@ const MODULO_DE_HERRAMIENTA: Record<string, ModuloUsoIA> = {
   reasignar_tarea: "operaciones",
   marcar_requisitos_mes: "operaciones",
   mover_activo: "operaciones",
+  recordar_requisito_mes: "operaciones",
   mis_tareas: "operaciones",
   crear_tarea: "operaciones",
   crear_proyecto: "operaciones",

@@ -321,6 +321,8 @@ const reprogramar: Herramienta = {
     );
 
     if (!previa) return { ok: false, texto: "No existe esa tarea." };
+    // Lo que Elly dejó preparado por la mañana no pisa una fecha que alguien cambió después.
+    if (typeof a.fecha_vista === "string" && previa.fecha_limite?.slice(0, 10) !== a.fecha_vista) return { ok: false, texto: "Alguien ya cambió la fecha de esa tarea." };
 
     const { estado } = await reprogramarTarea(
       { estado: "inicial" },

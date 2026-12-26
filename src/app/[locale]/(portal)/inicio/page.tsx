@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { InicioDocente, InicioEstudiante, InicioHabitudes } from "@/components/inicio/inicio-roles";
 import { BannerSaludo } from "@/components/inicio/banner-saludo";
 import { LateralInicio } from "@/components/inicio/lateral";
+import { PropuestasElly } from "@/components/inicio/propuestas-elly";
 import { BotonCrear } from "@/components/prioridades/boton-crear";
 import { ListaDePrioridades } from "@/components/prioridades/lista-prioridades";
 import { variantesBoton } from "@/components/ui/button-variantes";
@@ -167,6 +168,11 @@ export default async function PaginaInicio({
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="min-w-0 space-y-4 lg:col-span-2">
+          {!ajeno && vista === "mias" && (
+            <NextIntlClientProvider messages={mensajes}>
+              <PropuestasElly usuario={usuario} locale={locale} />
+            </NextIntlClientProvider>
+          )}
           <nav aria-label={t("tabs.label")} className="flex flex-wrap gap-2">
             {(["mias", "esperando", ...(real.rol === "owner" && !ajeno ? (["equipo"] as const) : [])] as Vista[]).map((v) => (
               <Link

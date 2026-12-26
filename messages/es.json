@@ -12641,7 +12641,21 @@
       "todo": "Visitas y evidencias"
     },
     "emptyWaitingHint": "Lo que pidas a otras personas (solicitudes, tareas que asignas) aparece aquí mientras esperas su respuesta.",
-    "emptyWaitingAction": "Crear una solicitud"
+    "emptyWaitingAction": "Crear una solicitud",
+    "elly": {
+      "title": "Elly te dejó esto listo",
+      "approveAll": "Aprobar las {n}",
+      "approve": "Aprobar",
+      "approveOne": "Aprobar: {que}",
+      "discard": "Descartar",
+      "discardOne": "Descartar: {que}",
+      "done": "{n, plural, one {Hecho} other {# cosas hechas}}",
+      "discarded": "{n, plural, one {Descartada} other {# descartadas}}",
+      "failed": "{n, plural, one {Una no se pudo hacer: algo cambió desde esta mañana} other {# no se pudieron hacer: algo cambió desde esta mañana}}",
+      "undo": "Deshacer",
+      "undone": "Deshecho",
+      "undoFailed": "No se pudo deshacer todo"
+    }
   },
   "dev": {
     "title": "Herramientas técnicas",

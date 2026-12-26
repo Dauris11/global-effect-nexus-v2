@@ -1,6 +1,9 @@
+import { registrar } from "@/lib/auditoria";
 import { consultarUna } from "@/lib/db";
 import { usuariosAsignables } from "@/server/operaciones/consultas";
 import { marcarServicio } from "@/server/bienestar/acciones";
+import { esRequisito, recordarRequisito } from "@/server/bienestar/recordar-requisitos";
+import { mesLargo } from "@/lib/fechas";
 import { operarActivo } from "@/server/inventario/acciones";
 import { reasignarTarea } from "@/server/prioridades/acciones";
 import { itemsDePrioridad } from "@/server/prioridades/motor";
@@ -139,6 +142,33 @@ const marcarRequisitos: Herramienta = {
   },
 };
 
+const recordarRequisitos: Herramienta = {
+  nombre: "recordar_requisito_mes",
+  descripcion: "Propone escribir por el portal a TODOS los becados a los que les falta el servicio o la reunión de un mes y no tienen excusa. A nadie le llega dos veces.",
+  esquema: {
+    type: "object",
+    properties: { que: { type: "string", enum: ["servicio", "reunion"] }, mes: { type: "string", description: "Mes en formato AAAA-MM." } },
+    required: ["que", "mes"],
+  },
+  nivel: "confirmacion",
+  permiso: "operaciones.escribir",
+  resumir: (a, i) => {
+    const mes = mesLargo(texto(a.mes, 7), i);
+
+    return a.que === "reunion" ? frase(`Escribir a los becados que faltaron a la reunión de ${mes}`, `Write to students who missed the ${mes} meeting`, i) : frase(`Escribir a los becados sin servicio de ${mes}`, `Write to students without service for ${mes}`, i);
+  },
+  async ejecutar(usuario, a) {
+    const mes = texto(a.mes, 7);
+
+    if (!esRequisito(a.que) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) return { ok: false, texto: "Falta el requisito o el mes." };
+
+    const n = await recordarRequisito(a.que, mes);
+    await registrar({ usuarioId: usuario.id, accion: "servicio.recordado", entidad: "registro_servicio", datos: { que: a.que, mes, personas: n } });
+
+    return { ok: true, texto: n === 0 ? "No quedaba nadie por avisar." : `Mensaje enviado a ${n} ${n === 1 ? "becado" : "becados"}.` };
+  },
+};
+
 const OPERACIONES = { prestar: ["Prestar", "Lend"], devolver: ["Registrar la devolución de", "Return"], mantenimiento: ["Mandar a mantenimiento", "Send to maintenance"], custodio: ["Cambiar el responsable de", "Change custodian of"] } as const;
 
 const moverActivo: Herramienta = {
@@ -179,4 +209,4 @@ const moverActivo: Herramienta = {
   },
 };
 
-export const HERRAMIENTAS_PENDIENTES: readonly Herramienta[] = [misPendientes, buscarPersonal, reasignar, marcarRequisitos, moverActivo];
+export const HERRAMIENTAS_PENDIENTES: readonly Herramienta[] = [misPendientes, buscarPersonal, reasignar, marcarRequisitos, recordarRequisitos, moverActivo];

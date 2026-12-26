@@ -10,10 +10,10 @@ El portal no debe dar herramientas para hacer el trabajo: debe hacerlo. Elly lo 
 | Paso | Qué | Estado |
 |---|---|---|
 | 1 · Ve lo pendiente | `mis_pendientes`: la misma lista que Inicio, con ids para actuar (`herramientas/pendientes.ts`) | Hecho |
-| 2 · Lo resuelve si se lo piden | Reasignar tareas, requisitos del mes e inventario, además de lo que ya había. Siempre con visto bueno | Hecho en parte: 36 herramientas |
+| 2 · Lo resuelve si se lo piden | Reasignar tareas, requisitos del mes e inventario, además de lo que ya había. Siempre con visto bueno | Hecho en parte: 37 herramientas |
 | 3 · Cubre todos los módulos | Expediente y reclutamiento, clases y tareas del docente, cartas y patrocinadores, transporte y comida, reuniones (minuta a tareas), reportes. Contabilidad, con su equipo | Falta |
-| 4 · Trabaja sola | Un turno diario, sin que nadie escriba: prepara propuestas por persona y las deja en Inicio para aprobar en lote | Falta |
-| 5 · Autonomía por tipo de acción | Tabla con nivel por acción: preguntar, hacer y avisar, o hacer. Con tope diario, bitácora y deshacer | Falta decidir qué entra en cada nivel |
+| 4 · Trabaja sola | Turno de lunes a viernes a las 8:00 a. m. (`src/server/ia/turno-diario.ts`, en el cron diario): revisa los pendientes de cada persona del equipo, deja propuestas en Inicio («Elly te dejó esto listo», con aprobar todas y deshacer) y avisa una vez al día por la campana, sin correo. Por reglas, sin modelo: no gasta | Hecho en parte: prepara fechas de tareas vencidas y mensajes a becados sin servicio o reunión; lo demás solo lo cuenta |
+| 5 · Autonomía por tipo de acción | Aprobado por el usuario (26 dic 2026). **Lo hace y avisa:** recordatorios internos, crear y ordenar tareas, borradores, resúmenes, reportes. **Lo prepara y se aprueba:** notas, expediente, becas, inventario, mensajes a estudiantes o patrocinadores. **Nunca:** mover dinero, cambiar permisos, borrar registros, enviar a la DGII | Hecho el resumen diario; falta crear tareas, borradores y reportes sin pedir permiso |
 
 No cambia: `PROHIBIDAS`, los permisos de cada persona y que nadie aprueba lo que pidió.
 

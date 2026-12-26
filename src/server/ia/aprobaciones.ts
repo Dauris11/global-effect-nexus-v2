@@ -5,6 +5,7 @@ import { consultarUna } from "@/lib/db";
 import { miConsumo, type Consumo } from "@/server/ia/agente";
 import { actualizarAccion } from "@/server/ia/cadena";
 import { buscarHerramienta, puedeUsarHerramienta } from "@/server/ia/herramientas";
+import { refrescarMisPrioridades } from "@/server/prioridades/acciones";
 
 /**
  * Lo que la PERSONA hace con lo que el agente propone: aprobar, rechazar,
@@ -94,6 +95,34 @@ export async function aprobarAccionIA(accionId: string): Promise<ResultadoAccion
 
     return { ok: false, error: "fallo" };
   }
+}
+
+/**
+ * Aprobar o descartar de una vez lo que Elly dejó listo en Inicio. Va por el MISMO camino que una sola (permiso, dueño y
+ * estado de cada una) y en fila: si una falla, las demás siguen y se dice cuál.
+ */
+export async function resolverPropuestasIA(ids: string[], decision: "aprobar" | "descartar"): Promise<{ id: string; ok: boolean; reversible: boolean }[]> {
+  await requerirUsuario();
+  const resultados: { id: string; ok: boolean; reversible: boolean }[] = [];
+
+  for (const id of [...new Set(ids)].slice(0, 20)) {
+    const r = await (decision === "aprobar" ? aprobarAccionIA(id) : rechazarAccionIA(id));
+    resultados.push({ id, ok: r.ok, reversible: r.ok && r.reversible });
+  }
+  await refrescarMisPrioridades();
+
+  return resultados;
+}
+
+/** Devuelve cuántas se pudieron deshacer. */
+export async function deshacerPropuestasIA(ids: string[]): Promise<number> {
+  await requerirUsuario();
+  let hechas = 0;
+
+  for (const id of [...new Set(ids)].slice(0, 20)) if ((await deshacerAccionIA(id)).ok) hechas++;
+  await refrescarMisPrioridades();
+
+  return hechas;
 }
 
 export async function rechazarAccionIA(accionId: string): Promise<ResultadoAccionIA> {

@@ -12641,7 +12641,21 @@
       "todo": "Visits and evidence"
     },
     "emptyWaitingHint": "What you ask of others (requests, tasks you assign) shows up here while you wait for their answer.",
-    "emptyWaitingAction": "Create a request"
+    "emptyWaitingAction": "Create a request",
+    "elly": {
+      "title": "Elly got this ready for you",
+      "approveAll": "Approve all {n}",
+      "approve": "Approve",
+      "approveOne": "Approve: {que}",
+      "discard": "Discard",
+      "discardOne": "Discard: {que}",
+      "done": "{n, plural, one {Done} other {# things done}}",
+      "discarded": "{n, plural, one {Discarded} other {# discarded}}",
+      "failed": "{n, plural, one {One could not be done: something changed since this morning} other {# could not be done: something changed since this morning}}",
+      "undo": "Undo",
+      "undone": "Undone",
+      "undoFailed": "Not everything could be undone"
+    }
   },
   "dev": {
     "title": "Technical tools",
