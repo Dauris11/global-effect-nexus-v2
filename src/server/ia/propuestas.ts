@@ -3,6 +3,7 @@ import { consultar, consultarUna } from "@/lib/db";
 import { diaEnRD, fechaCorta } from "@/lib/fechas";
 import { mensajeDeNotas, sinNotasDe } from "@/server/academico/pedir-notas";
 import { esRequisito, mensajeDeRequisito, sinRequisito } from "@/server/bienestar/recordar-requisitos";
+import { resumenDelComedor } from "@/server/comida/consultas";
 import { buscarHerramienta, puedeUsarHerramienta } from "@/server/ia/herramientas";
 import { notasListas } from "@/server/profesor/notas-listas";
 
@@ -19,6 +20,14 @@ export const SQL_VIGENTE = `
         WHEN 'gestionar_solicitud' THEN EXISTS (SELECT 1 FROM solicitud s WHERE s.id::text = a.argumentos->>'solicitud_id' AND s.estado = a.argumentos->>'estado_vista')
         WHEN 'invitar_estudiante' THEN EXISTS (SELECT 1 FROM estudiante e WHERE e.id::text = a.argumentos->>'estudiante_id' AND e.usuario_id IS NULL AND e.estado = 'activo')
         WHEN 'poner_carrera' THEN EXISTS (SELECT 1 FROM estudiante e WHERE e.id::text = a.argumentos->>'estudiante_id' AND e.carrera_id IS NULL)
+        WHEN 'enviar_carta' THEN EXISTS (SELECT 1 FROM correo_patrocinador c WHERE c.id::text = a.argumentos->>'carta_id' AND c.estado = 'retenido' AND md5(c.traduccion) = a.argumentos->>'huella')
+        WHEN 'vincular_carta' THEN EXISTS (SELECT 1 FROM correo_patrocinador c WHERE c.id::text = a.argumentos->>'carta_id' AND c.estado = 'sin_identificar')
+        WHEN 'revisar_carta' THEN EXISTS (SELECT 1 FROM correo_patrocinador c WHERE c.id::text = a.argumentos->>'carta_id'
+                                             AND (c.estado = 'sin_patrocinador' OR (c.estado = 'retenido' AND c.traduccion IS NULL)))
+        WHEN 'escribir_patrocinador' THEN EXISTS (SELECT 1 FROM asignacion_beca b JOIN patrocinador p ON p.id = b.patrocinador_id AND p.estado = 'activo'
+                                             WHERE b.patrocinador_id::text = a.argumentos->>'patrocinador_id' AND b.estado = 'activo' AND b.fecha_fin::text = a.argumentos->>'vence')
+        WHEN 'dar_plato_libre' THEN EXISTS (SELECT 1 FROM inscripcion_comida i WHERE i.id::text = a.argumentos->>'inscripcion_id' AND i.estado = 'espera' AND i.fecha = $1::date)
+        WHEN 'cerrar_viaje' THEN EXISTS (SELECT 1 FROM transporte_viaje v WHERE v.id::text = a.argumentos->>'viaje_id' AND v.estado = 'en_curso' AND v.fecha < $1::date)
         ELSE true END`;
 
 function tareaIgual() {
@@ -27,7 +36,7 @@ function tareaIgual() {
 }
 
 /** `aparte`: es una decisión sobre una persona o sale del portal, así que «Aprobar todas» no la incluye. */
-export type PropuestaElly = { id: string; tipo: "tarea" | "mensaje" | "solicitud" | "expediente" | "nota" | "proyecto"; titulo: string; detalle: string; aparte: boolean };
+export type PropuestaElly = { id: string; tipo: "tarea" | "mensaje" | "solicitud" | "expediente" | "nota" | "proyecto" | "carta" | "comida" | "transporte"; titulo: string; detalle: string; aparte: boolean };
 
 type Descrita = Omit<PropuestaElly, "id"> | null;
 type Args = Record<string, string>;
@@ -117,6 +126,46 @@ const DESCRIBIR: Record<string, Describir> = {
       [a.estudiante_id, a.carrera_id],
     );
     return e ? { tipo: "expediente", aparte: false, titulo: en ? `Set ${e.nombre}'s degree: ${e.carrera}` : `Poner la carrera de ${e.nombre}: ${e.carrera}`, detalle: unir(e.siglas, e.programa && (en ? `file says “${e.programa}”` : `el expediente dice «${e.programa}»`)) } : null;
+  },
+  async enviar_carta(a, en) {
+    const c = await consultarUna<{ quien: string; para: string; correo: string; motivos: string[]; traduccion: string }>(
+      `SELECT e.nombre AS quien, p.nombre AS para, p.email::text AS correo, c.motivos, c.traduccion FROM correo_patrocinador c
+         JOIN estudiante e ON e.id = c.estudiante_id JOIN patrocinador p ON p.id = c.patrocinador_id WHERE c.id = $1`,
+      [a.carta_id],
+    );
+    if (!c) return null;
+    const aviso: Record<string, [string, string]> = { remitente_no_verificado: ["no se pudo comprobar que el correo sea suyo", "we could not verify the sender"], adjuntos: ["traía adjuntos, que no se envían", "it had attachments, which are not sent"] };
+    return {
+      tipo: "carta", aparte: true, titulo: en ? `Send ${c.quien}'s letter to ${c.para}` : `Enviar la carta de ${c.quien} a ${c.para}`,
+      detalle: unir(c.correo, ...c.motivos.map((m) => aviso[m]?.[en ? 1 : 0]), `«${c.traduccion}»`),
+    };
+  },
+  async vincular_carta(a, en) {
+    const c = await consultarUna<{ quien: string; remitente: string; suyo: string | null; original: string }>(
+      `SELECT e.nombre AS quien, c.remitente::text AS remitente, e.email::text AS suyo, c.texto_original AS original FROM correo_patrocinador c JOIN estudiante e ON e.id = $2 WHERE c.id = $1`,
+      [a.carta_id, a.estudiante_id],
+    );
+    return c && { tipo: "carta", aparte: true, titulo: en ? `Link a letter to ${c.quien}` : `Vincular una carta a ${c.quien}`, detalle: unir(`${en ? "From" : "Llegó de"} ${c.remitente}`, c.suyo && `${en ? "on file" : "en su expediente"}: ${c.suyo}`, `«${recortar(c.original)}»`) };
+  },
+  async revisar_carta(a, en) {
+    const c = await consultarUna<{ quien: string; mes: string; traducir: boolean }>("SELECT e.nombre AS quien, c.mes, c.estado = 'retenido' AS traducir FROM correo_patrocinador c JOIN estudiante e ON e.id = c.estudiante_id WHERE c.id = $1", [a.carta_id]);
+    return c && {
+      tipo: "carta", aparte: false, titulo: en ? `Review ${c.quien}'s letter again` : `Volver a revisar la carta de ${c.quien}`,
+      detalle: unir(c.mes, c.traducir ? (en ? "it was never translated" : "se quedó sin traducir") : en ? "the student now has a sponsor" : "ya tiene patrocinador"),
+    };
+  },
+  async escribir_patrocinador(a, en) {
+    const p = await consultarUna<{ nombre: string; correo: string }>("SELECT nombre, email::text AS correo FROM patrocinador WHERE id = $1 AND nullif(email::text, '') IS NOT NULL", [a.patrocinador_id]);
+    return p && { tipo: "carta", aparte: true, titulo: en ? `Ask ${p.nombre} about renewing` : `Preguntar a ${p.nombre} si renueva`, detalle: unir(p.correo, a.asunto, `«${a.mensaje}»`) };
+  },
+  async dar_plato_libre(a, en) {
+    const [i, r] = await Promise.all([consultarUna<{ nombre: string; hora: string }>("SELECT nombre, left(hora_inscripcion, 5) AS hora FROM inscripcion_comida WHERE id = $1", [a.inscripcion_id]), resumenDelComedor(null)]);
+    if (!i || r.cupos === 0 || r.fase === "cerrado") return null;
+    return { tipo: "comida", aparte: false, titulo: en ? `Give the free lunch to ${i.nombre}` : `Dar el plato libre a ${i.nombre}`, detalle: unir(en ? `waiting since ${i.hora}` : `espera desde las ${i.hora}`, en ? `${r.cupos} free` : `${r.cupos} ${r.cupos === 1 ? "libre" : "libres"}`) };
+  },
+  async cerrar_viaje(a, en) {
+    const v = await consultarUna<{ turno: string; fecha: string; chofer: string }>("SELECT h.nombre AS turno, v.fecha::text AS fecha, u.nombre AS chofer FROM transporte_viaje v JOIN transporte_horario h ON h.id = v.horario_id JOIN usuario u ON u.id = v.chofer_id WHERE v.id = $1", [a.viaje_id]);
+    return v && { tipo: "transporte", aparte: false, titulo: en ? `Close the ${v.turno} trip of ${dia(v.fecha, en)}` : `Cerrar el viaje ${v.turno} del ${dia(v.fecha, en)}`, detalle: unir(v.chofer, en ? "left open" : "quedó abierto") };
   },
   async poner_notas_finales(a, en) {
     const l = await notasListas(a.clase_id, a.periodo_id);

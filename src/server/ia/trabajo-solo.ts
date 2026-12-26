@@ -10,11 +10,11 @@ import { guardarRecordatorios } from "@/server/push/recordatorios";
  * al día, cerrarlas cuando ya no hacen falta, y el reporte de la semana. Nunca toca expedientes, notas ni dinero.
  */
 
-type TareaElly = { clave: string; para: string; titulo: string; descripcion: string; entidad?: { tipo: "proyecto"; id: string } };
+type TareaElly = { clave: string; para: string; titulo: string; descripcion: string; entidad?: { tipo: "proyecto"; id: string }; unaVez?: true };
 
 /** Una sola tarea por persona con toda la lista dentro: once tareas iguales no ayudan a nadie. */
 async function tareasQueHacenFalta(): Promise<TareaElly[]> {
-  const [evidencias, expedientes, proyectos] = await Promise.all([
+  const [evidencias, expedientes, proyectos, averias] = await Promise.all([
     consultar<{ usuario_id: string; n: number; lista: string }>(
       `SELECT v.facilitador_id AS usuario_id, count(*)::int AS n, string_agg('• ' || l.nombre || ' · ' || to_char(v.fecha_visita, 'DD/MM/YYYY'), E'\\n' ORDER BY v.fecha_visita) AS lista
          FROM habitudes_visita_evidencia v JOIN habitudes_liceo l ON l.id = v.liceo_id JOIN usuario u ON u.id = v.facilitador_id AND u.activo
@@ -33,12 +33,20 @@ async function tareasQueHacenFalta(): Promise<TareaElly[]> {
         WHERE p.fecha_fin < (now() AT TIME ZONE 'America/Santo_Domingo')::date AND coalesce(p.progreso, 0) < 100 AND p.estado NOT IN ('completado', 'cancelado')
           AND NOT EXISTS (SELECT 1 FROM tarea t WHERE t.proyecto_id = p.id AND t.estado NOT IN ('completada', 'cancelada') AND NOT coalesce(t.metadata, '{}'::jsonb) ? 'elly')`,
     ),
+    // Una avería no se resuelve sola en la base: la tarea la cierra quien mandó la guagua al taller.
+    consultar<{ id: string; usuario_id: string; tipo: string; descripcion: string; chofer: string; fecha: string }>(
+      `SELECT i.id, quien.id AS usuario_id, i.tipo, i.descripcion, u.nombre AS chofer, to_char(i.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY') AS fecha
+         FROM transporte_incidencia i JOIN usuario u ON u.id = i.chofer_id
+         CROSS JOIN LATERAL (SELECT a.id FROM usuario a JOIN rol r ON r.id = a.rol_id WHERE a.activo AND r.nombre = 'admin' ORDER BY a.created_at LIMIT 1) quien
+        WHERE i.tipo IN ('averia_mecanica', 'accidente') AND i.creado_en > now() - interval '7 days'`,
+    ),
   ]);
 
   return [
     ...evidencias.map((e) => ({ clave: `evidencias:${e.usuario_id}`, para: e.usuario_id, titulo: `Subir las fotos de ${e.n} ${e.n === 1 ? "visita" : "visitas"}`, descripcion: `Estas visitas no tienen fotos:\n${e.lista}` })),
     ...expedientes.map((e) => ({ clave: "expedientes", para: e.usuario_id, titulo: `Llamar a ${e.n} ${e.n === 1 ? "estudiante" : "estudiantes"} para completar su expediente`, descripcion: `Lo que falta de cada uno:\n${e.lista}` })),
     ...proyectos.map((p) => ({ clave: `proyecto:${p.id}`, para: p.usuario_id, titulo: `Definir el próximo paso de «${p.nombre}»`.slice(0, 160), descripcion: "El proyecto pasó su fecha y no tiene ninguna tarea abierta.", entidad: { tipo: "proyecto" as const, id: p.id } })),
+    ...averias.map((a) => ({ clave: `guagua:${a.id}`, para: a.usuario_id, titulo: a.tipo === "accidente" ? "Dar seguimiento al accidente de la guagua" : "Mandar a revisar la guagua", descripcion: `${a.chofer} lo reportó el ${a.fecha}: ${a.descripcion}`, unaVez: true as const })),
   ];
 }
 
@@ -62,7 +70,7 @@ export async function tareasDeElly(hoy: string, soloA?: string[]): Promise<Map<s
       continue;
     }
     // Si alguien la canceló o la dio por hecha sin resolverla, se le da una semana antes de volver a pedirla.
-    if (await consultarUna("SELECT 1 FROM tarea WHERE metadata->>'elly' = $1 AND updated_at > now() - interval '7 days'", [t.clave])) continue;
+    if (await consultarUna("SELECT 1 FROM tarea WHERE metadata->>'elly' = $1 AND ($2::boolean OR updated_at > now() - interval '7 days')", [t.clave, t.unaVez ?? false])) continue;
 
     const id = await enTransaccion(async (c) => {
       const { rows } = await c.query<{ id: string }>(
@@ -77,7 +85,7 @@ export async function tareasDeElly(hoy: string, soloA?: string[]): Promise<Map<s
     nuevas.set(t.para, (nuevas.get(t.para) ?? 0) + 1);
   }
 
-  for (const a of abiertas.filter((x) => !quiere.some((t) => t.clave === x.clave))) {
+  for (const a of abiertas.filter((x) => !x.clave.startsWith("guagua:") && !quiere.some((t) => t.clave === x.clave))) {
     await consultar("UPDATE tarea SET estado = 'completada', progreso = 100 WHERE id = $1", [a.id]);
     await registrar({ usuarioId: null, accion: "tarea.completada", entidad: "tarea", entidadId: a.id, datos: { por: "elly", clave: a.clave } });
   }
@@ -87,7 +95,7 @@ export async function tareasDeElly(hoy: string, soloA?: string[]): Promise<Map<s
 
 type Cifras = {
   desde: string; hasta: string; cerradas: number; vencidas: number; quienes: string | null; recibidas: number; resueltas: number; esperando: number; vieja: number | null;
-  expedientes: number; visitas: number; impactados: number; elly: number; sola: number; proyectos: string | null;
+  expedientes: number; visitas: number; impactados: number; elly: number; sola: number; platos: number; viajes: number; incidencias: number; cartas: number; sin_carta: number; proyectos: string | null;
 };
 
 const cifrasDeLaSemana = (hoy: string) =>
@@ -108,6 +116,12 @@ const cifrasDeLaSemana = (hoy: string) =>
        (SELECT coalesce(sum(estudiantes_impactados), 0)::int FROM habitudes_visita_evidencia WHERE estado <> 'borrador' AND fecha_visita BETWEEN s.desde AND s.hasta) AS impactados,
        (SELECT count(*)::int FROM ai_accion WHERE estado = 'ejecutada' AND aprobador_id IS NOT NULL AND updated_at >= s.ini AND updated_at < s.fin) AS elly,
        (SELECT count(*)::int FROM tarea WHERE metadata ? 'elly' AND created_at >= s.ini AND created_at < s.fin) AS sola,
+       (SELECT count(*)::int FROM inscripcion_comida WHERE estado = 'inscrito' AND fecha BETWEEN s.desde AND s.hasta) AS platos,
+       (SELECT count(*)::int FROM transporte_viaje WHERE estado = 'completado' AND fecha BETWEEN s.desde AND s.hasta) AS viajes,
+       (SELECT count(*)::int FROM transporte_incidencia WHERE creado_en >= s.ini AND creado_en < s.fin) AS incidencias,
+       (SELECT count(*)::int FROM correo_patrocinador WHERE estado = 'reenviado' AND coalesce(revisado_en, creado_en) >= s.ini AND coalesce(revisado_en, creado_en) < s.fin) AS cartas,
+       (SELECT count(DISTINCT e.id)::int FROM estudiante e JOIN asignacion_beca b ON b.estudiante_id = e.id AND b.estado = 'activo'
+         WHERE e.estado = 'activo' AND NOT EXISTS (SELECT 1 FROM correo_patrocinador c WHERE c.estudiante_id = e.id AND c.mes = to_char(s.hasta, 'YYYY-MM') AND c.estado IN ('reenviado', 'retenido'))) AS sin_carta,
        (SELECT string_agg(nombre || ' (' || coalesce(progreso, 0) || ' %)', ', ' ORDER BY fecha_fin) FROM proyecto WHERE fecha_fin < $1::date AND coalesce(progreso, 0) < 100 AND estado NOT IN ('completado', 'cancelado')) AS proyectos
      FROM s`,
     [hoy],
@@ -125,6 +139,11 @@ function redactar(c: Cifras, en: boolean): string {
     "", `**${L("Estudiantes y liceos", "Students and schools")}**`,
     `- ${L("Expedientes nuevos", "New student files")}: ${c.expedientes}`,
     `- ${L("Visitas de Habitudes", "Habitudes visits")}: ${c.visitas} (${c.impactados} ${L("estudiantes", "students")})`,
+    "", `**${L("Patrocinadores", "Sponsors")}**`,
+    `- ${L("Cartas enviadas", "Letters sent")}: ${c.cartas} · ${L("becados sin carta este mes", "students with no letter this month")}: ${c.sin_carta}`,
+    "", `**${L("Comedor y transporte", "Lunch and transport")}**`,
+    `- ${L("Almuerzos", "Lunches")}: ${c.platos}`,
+    `- ${L("Viajes", "Trips")}: ${c.viajes} · ${L("incidencias", "incidents")}: ${c.incidencias}`,
     "", `**${L("Proyectos atrasados", "Late projects")}**`, `- ${c.proyectos ?? L("Ninguno", "None")}`,
     "", `**${L("Lo que hice yo", "What I did")}**`,
     `- ${L("Con aprobación", "With approval")}: ${c.elly}`, `- ${L("Tareas que creé", "Tasks I created")}: ${c.sola}`,

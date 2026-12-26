@@ -9,6 +9,7 @@ import { buscarHerramienta, puedeUsarHerramienta } from "@/server/ia/herramienta
 import {
   esLaborable, prepararExpedientes, prepararNotas, prepararProyectos, prepararRequisitos, prepararSolicitudes, prepararTareas, type Preparada,
 } from "@/server/ia/preparar";
+import { prepararCartas, prepararRenovaciones, prepararViajes } from "@/server/ia/preparar-comunidad";
 import { SQL_VIGENTE, propuestasDeElly } from "@/server/ia/propuestas";
 import { reporteSemanal, tareasDeElly } from "@/server/ia/trabajo-solo";
 import { itemsDePrioridad } from "@/server/prioridades/motor";
@@ -51,7 +52,7 @@ async function yaPropuesta(p: Preparada): Promise<boolean> {
         WHERE herramienta = ANY($1::text[]) AND argumentos @> $2::jsonb AND argumentos ? 'turno'
           AND (estado = 'propuesta'
                OR (herramienta = $4 AND aprobador_id IS NOT NULL AND created_at > now() - make_interval(days => $3)
-                   AND (estado = 'rechazada' OR ($4 = 'pedir_fecha_tarea' AND estado = 'ejecutada'))))
+                   AND (estado = 'rechazada' OR ($4 IN ('pedir_fecha_tarea', 'escribir_patrocinador') AND estado = 'ejecutada'))))
         LIMIT 1`,
       [herramientas, JSON.stringify(p.clave), p.descanso, p.herramienta],
     ),
@@ -69,6 +70,9 @@ async function proponer({ usuario, agente, items }: Persona, hoy: string): Promi
     prepararSolicitudes(items).catch(fallo),
     prepararExpedientes(items).catch(fallo),
     prepararNotas(items).catch(fallo),
+    prepararCartas(items).catch(fallo),
+    prepararRenovaciones(items, hoy).catch(fallo),
+    prepararViajes(usuario.id, usuarioTienePermiso(usuario, "transporte.gestionar")).catch(fallo),
   ]);
 
   for (const p of grupos.flat()) {

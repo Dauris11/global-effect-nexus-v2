@@ -7,6 +7,7 @@ import {
 
 import { HERRAMIENTAS_ACADEMICAS } from "./academico";
 import { HERRAMIENTAS_ADMINISTRATIVAS } from "./administrativo";
+import { HERRAMIENTAS_COMUNIDAD } from "./comunidad";
 import { HERRAMIENTAS_CONTABILIDAD } from "./contabilidad";
 import { HERRAMIENTAS_GENERALES } from "./generales";
 import { HERRAMIENTAS_PENDIENTES } from "./pendientes";
@@ -24,6 +25,7 @@ import { HERRAMIENTAS_TRABAJO } from "./trabajo";
 export const HERRAMIENTAS: readonly Herramienta[] = [
   ...HERRAMIENTAS_PENDIENTES,
   ...HERRAMIENTAS_TRABAJO,
+  ...HERRAMIENTAS_COMUNIDAD,
   ...HERRAMIENTAS_GENERALES,
   ...HERRAMIENTAS_CONTABILIDAD,
   ...HERRAMIENTAS_ACADEMICAS,

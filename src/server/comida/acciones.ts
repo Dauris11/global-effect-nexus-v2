@@ -8,6 +8,7 @@ import { requerirBeneficiosBeca, requerirPermiso } from "@/lib/auth";
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
 import { esPersona } from "@/lib/turnstile";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
+import { proponerPlatoLibre } from "@/server/ia/plato-libre";
 import { inscribirEnBase, retirarEnBase, revisarEsperaEnBase } from "@/server/comida/nucleo";
 
 /**
@@ -33,6 +34,9 @@ function refrescar() {
   revalidatePath("/", "layout");
 }
 
+/** Que Elly no pueda proponerlo no puede impedir que alguien se apunte o se quite. */
+const ofrecerPlatoLibre = () => proponerPlatoLibre().catch((error) => console.error("[comida] plato libre", error));
+
 function aEstado(resultado: Awaited<ReturnType<typeof inscribirEnBase>>): EstadoComida {
   if (resultado === "inscrito") return { estado: "ok" };
 
@@ -46,6 +50,7 @@ export async function inscribirseAComida(_previo: EstadoComida, datos: FormData)
   if (!(await esPersona(String(datos.get("cf-turnstile-response") ?? "")))) return { estado: "no_persona" };
 
   const resultado = await inscribirEnBase(normalizar(String(datos.get("nombre") ?? "")).slice(0, 80), null);
+  if (resultado === "espera") await ofrecerPlatoLibre();
 
   if (resultado === "inscrito" || resultado === "espera") refrescar();
 
@@ -62,6 +67,7 @@ export async function inscribirmeAComida(_previo: EstadoComida, _datos: FormData
   const usuario = await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
   const resultado = await inscribirEnBase(normalizar(estudiante.nombre), estudiante.id);
+  if (resultado === "espera") await ofrecerPlatoLibre();
 
   if (resultado === "inscrito" || resultado === "espera") refrescar();
 
@@ -77,6 +83,7 @@ export async function quitarmeDeComida(_previo: EstadoComida, _datos: FormData):
 
   if (resultado !== "ok") return { estado: resultado };
 
+  await ofrecerPlatoLibre();
   refrescar();
 
   return { estado: "retirado" };

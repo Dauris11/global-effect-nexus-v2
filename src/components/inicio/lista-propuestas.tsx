@@ -7,12 +7,12 @@ import { Paginado } from "@/components/app/paginado";
 import { useToast } from "@/components/app/toaster";
 import { AiOrb } from "@/components/ui/ai-orb";
 import { Button } from "@/components/ui/button";
-import { CalendarDays, Check, FileText, GraduationCap, Inbox, MessageSquare, Rocket, X } from "@/components/ui/icon";
+import { Bus, CalendarDays, Check, FileText, GraduationCap, Inbox, Mail, MessageSquare, Rocket, Utensils, X } from "@/components/ui/icon";
 import { useRouter } from "@/i18n/navigation";
 import { deshacerPropuestasIA, resolverPropuestasIA } from "@/server/ia/aprobaciones";
 import type { PropuestaElly } from "@/server/ia/propuestas";
 
-const ICONO = { tarea: CalendarDays, mensaje: MessageSquare, solicitud: Inbox, expediente: FileText, nota: GraduationCap, proyecto: Rocket } as const;
+const ICONO = { tarea: CalendarDays, mensaje: MessageSquare, solicitud: Inbox, expediente: FileText, nota: GraduationCap, proyecto: Rocket, carta: Mail, comida: Utensils, transporte: Bus } as const;
 
 export function ListaPropuestas({ propuestas }: { propuestas: PropuestaElly[] }) {
   const t = useTranslations("priorities.elly");
@@ -73,7 +73,7 @@ export function ListaPropuestas({ propuestas }: { propuestas: PropuestaElly[] })
                 <Icono aria-hidden className="size-5 shrink-0 text-tinta-3" />
                 <div className="min-w-48 flex-1">
                   <p className="text-body font-semibold">{p.titulo}</p>
-                  <p className="text-meta">{p.detalle}</p>
+                  <p className="text-meta whitespace-pre-line">{p.detalle}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button type="button" size="sm" variant="secondary" disabled={ocupado} aria-label={t("approveOne", { que: p.titulo })} onClick={() => resolver([p.id], "aprobar")}>
