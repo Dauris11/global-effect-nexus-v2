@@ -355,7 +355,7 @@ export type EstadoRecuperacion = {
     | "ok"
     | "no_encontrada"
     | "sin_acceso"
-    | "solo_developer"
+    | ErrorAsignacionRol
     | "error";
   correo?: string;
 };
@@ -376,7 +376,7 @@ export async function enviarCorreoRecuperacion(
 
   const regla = await reglaDeAsignacion(admin.rolReal, id, { tipo: "reiniciar_acceso" });
 
-  if (regla.error === "solo_developer") return { estado: "solo_developer" };
+  if (regla.error) return { estado: regla.error };
 
   const cuenta = await consultarUna<{
     id: string;

@@ -48,6 +48,8 @@ export function RecuperacionUsuarios({
       ? t("errNoAccess")
       : estado.estado === "solo_developer"
         ? t("errDeveloper")
+        : estado.estado === "solo_contable" || estado.estado === "solo_owner"
+          ? tRaiz(estado.estado === "solo_contable" ? "staff.errAccountantOnly" : "staff.errOwnerOnly")
         : estado.estado !== "inicial" && estado.estado !== "ok"
           ? t("errGeneric")
           : null;

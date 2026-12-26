@@ -171,6 +171,12 @@ function preparar() {
   const ses = session.fromPartition("persist:portal");
   const permitidos = new Set(["media", "notifications", "fullscreen", "clipboard-sanitized-write", "geolocation", "display-capture"]);
   ses.setPermissionRequestHandler((web, permiso, responder) => responder(permitidos.has(permiso) && new URL(web.getURL()).origin === portal));
+  // Chromium tarda hasta medio minuto en escribir las cookies: si se va la luz antes, la sesión renovada se perdería.
+  let espera;
+  ses.cookies.on("changed", () => {
+    clearTimeout(espera);
+    espera = setTimeout(() => void ses.cookies.flushStore().catch(() => {}), 500);
+  });
   motor = new Motor({ base, pedir: (ruta, opciones) => pedir(ses, ruta, opciones), avisar: () => void contar(), dias: DIAS_SIN_CONEXION });
   return ses;
 }

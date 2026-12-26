@@ -18,6 +18,8 @@ const INTENTOS = 8;
 /** Qué hacer con cada negativa del portal. */
 const NEGATIVA = { sin_sesion: "sin_sesion", ver_como: "ver_como", sin_permiso: "sin_permiso", equipo_retirado: "equipo_retirado" };
 
+class RespuestaRara extends Error {}
+
 export class Motor {
   #base;
   #pedir;
@@ -125,15 +127,15 @@ export class Motor {
     this.#enCurso = this.#vuelta()
       .catch((error) => {
         // Sin red, con el portal caído o con una respuesta que no se entiende: en los tres casos se sigue trabajando aquí.
-        if (error?.name === "ErrorLocal") console.error("[sincronizar]", error);
-        this.#conexion = "sin_conexion";
+        // Contestó, pero no lo esperado: hay internet y el problema es del portal. No se le echa la culpa a la red.
+        this.#conexion = error instanceof RespuestaRara ? "sin_servicio" : "sin_conexion";
       })
       .finally(() => {
         this.#enCurso = null;
         this.#enviando.clear();
         this.#cambio();
         if (this.#apagado) return;
-        this.#reloj = setTimeout(() => void this.sincronizar(), this.#conexion === "en_linea" ? EN_LINEA : SIN_LINEA);
+        this.#reloj = setTimeout(() => void this.sincronizar(), this.#conexion === "sin_conexion" ? SIN_LINEA : EN_LINEA);
         this.#reloj.unref?.();
       });
     return this.#enCurso;
@@ -164,7 +166,7 @@ export class Motor {
 
   #negar(r) {
     const motivo = NEGATIVA[r.json?.error];
-    if (!motivo) throw new Error(`respuesta ${r.codigo}`);
+    if (!motivo) throw new RespuestaRara(`respuesta ${r.codigo}`);
     const persona = this.#persona;
     if (persona && motivo === "sin_sesion") this.#base.cerrarPersona(persona);
     if (persona && (motivo === "sin_permiso" || motivo === "equipo_retirado")) this.#base.borrarCopia(persona);

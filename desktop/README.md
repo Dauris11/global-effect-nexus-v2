@@ -6,6 +6,8 @@ El Portal GlobalEffect en una ventana propia, con la contabilidad disponible aun
 - **Con internet** todo se sincroniza solo: cada registro sube al guardarse y la copia se refresca cada 45 s.
 - **Sin internet** se siguen registrando ingresos y egresos de caja, gastos de caja chica y facturas en borrador, con número
   provisional (`P-0001`). Al volver la red suben en orden y reciben el número definitivo.
+- **La sesión:** con «Confiar en este dispositivo» sube sin hacer nada. Sin marcarlo, al cerrar y volver a abrir la app hay que
+  entrar otra vez al portal para que suba lo pendiente; mientras no haya internet se puede registrar igual.
 - **No se duplica:** cada registro lleva un identificador y el portal lo guarda en la misma transacción que el movimiento.
 - **Lo que el portal no admite** (mes cerrado, caja sin saldo…) queda en «Requiere atención» para corregirlo.
 - **Siempre en línea:** aprobar, pagar, conciliar, cerrar, anular, NCF, DGII y nómina.

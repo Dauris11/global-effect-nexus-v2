@@ -15,9 +15,9 @@ export const dinero = (v, moneda = "DOP") => new Intl.NumberFormat(idioma === "e
 const dia = (f) => new Intl.DateTimeFormat(idioma, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${f}T00:00:00Z`));
 
 function resumen(e) {
-  if (e.conexion === "en_linea" || e.conexion === "sin_conexion" || e.conexion === "comprobando") {
+  if (["en_linea", "sin_conexion", "sin_servicio", "comprobando"].includes(e.conexion)) {
     if (e.cuenta.atencion) return ["atencion", t.atencion(e.cuenta.atencion)];
-    if (e.conexion === "sin_conexion") return ["sin", [t.conexion.sin_conexion, e.cuenta.pendientes && t.porSubir(e.cuenta.pendientes)].filter(Boolean).join(" · ")];
+    if (e.conexion === "sin_conexion" || e.conexion === "sin_servicio") return ["sin", [t.conexion[e.conexion], e.cuenta.pendientes && t.porSubir(e.cuenta.pendientes)].filter(Boolean).join(" · ")];
     if (e.cuenta.pendientes) return ["subiendo", t.porSubir(e.cuenta.pendientes)];
   }
   return [e.conexion === "en_linea" ? "bien" : "sin", t.conexion[e.conexion]];

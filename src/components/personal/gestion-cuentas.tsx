@@ -802,10 +802,8 @@ export function BotonEnviarRecuperacion({
       avisar({ titulo: t("recoverySent", { email: estado.correo }) });
     } else if (estado.estado === "sin_acceso") {
       avisar({ titulo: t("recoveryErrNoAccess") });
-    } else if (estado.estado === "solo_developer") {
-      avisar({ titulo: t("errDeveloperOnly") });
     } else if (estado.estado !== "inicial" && estado.estado !== "ok") {
-      avisar({ titulo: t("errGeneric") });
+      avisar({ titulo: t(claveDeError(estado.estado) ?? "errGeneric") });
     }
   }, [estado, avisar, t]);
 

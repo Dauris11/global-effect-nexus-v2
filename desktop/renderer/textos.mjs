@@ -1,6 +1,6 @@
 const es = {
   portal: "Portal", registro: "Registrar", titulo: "Contabilidad",
-  conexion: { comprobando: "Comprobando…", en_linea: "Al día", sin_conexion: "Sin internet", sin_sesion: "Entra al portal", ver_como: "Sal de «Ver como»", sin_permiso: "Sin acceso a contabilidad", equipo_retirado: "Equipo retirado" },
+  conexion: { comprobando: "Comprobando…", en_linea: "Al día", sin_conexion: "Sin internet", sin_servicio: "El portal no responde", sin_sesion: "Entra al portal", ver_como: "Sal de «Ver como»", sin_permiso: "Sin acceso a contabilidad", equipo_retirado: "Equipo retirado" },
   subiendo: "Sincronizando…", porSubir: (n) => `${n} por subir`, atencion: (n) => (n === 1 ? "1 requiere atención" : `${n} requieren atención`),
   aviso: "No hay internet. Puedes seguir registrando; subirá solo al volver.", seguir: "Seguir registrando",
   cerrado: {
@@ -32,7 +32,7 @@ const es = {
 };
 const en = {
   portal: "Portal", registro: "Record", titulo: "Accounting",
-  conexion: { comprobando: "Checking…", en_linea: "Up to date", sin_conexion: "No internet", sin_sesion: "Sign in to the portal", ver_como: "Leave “View as”", sin_permiso: "No access to accounting", equipo_retirado: "Device removed" },
+  conexion: { comprobando: "Checking…", en_linea: "Up to date", sin_conexion: "No internet", sin_servicio: "The portal is not responding", sin_sesion: "Sign in to the portal", ver_como: "Leave “View as”", sin_permiso: "No access to accounting", equipo_retirado: "Device removed" },
   subiendo: "Syncing…", porSubir: (n) => `${n} to upload`, atencion: (n) => (n === 1 ? "1 needs attention" : `${n} need attention`),
   aviso: "There is no internet. You can keep recording; it uploads by itself when it returns.", seguir: "Keep recording",
   cerrado: {
