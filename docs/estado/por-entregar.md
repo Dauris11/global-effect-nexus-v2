@@ -44,7 +44,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
   - [ ] Confirmar que el envío de correos (`/api/cron/correos`, cola `correo_cola`) está activo y con el remitente correcto.
   - [ ] Revisar el texto del correo que recibe el estudiante (está en `crearCuentaEInvitar`, `src/server/expedientes/acciones.ts`).
 - [x] **OpenAI sin saldo**: ya no importa. En el uso final Elly usa solo Claude (decidido el 22 dic 2026).
-- [ ] **Claude por Cloudflare**: en AI Gateway, crear la puerta, cargar saldo, poner un tope de gasto y crear el pase. `CLOUDFLARE_AI_GATEWAY_URL` y `CLOUDFLARE_AI_GATEWAY_TOKEN` van en `.env.local` y en Vercel (pasos en `docs/referencia/cloudflare.md`). No hace falta cuenta de Anthropic. Pasos:
+- [ ] **Claude por Cloudflare**: la puerta, el tope y el pase ya están, también en Vercel; **solo falta cargar el saldo** (mínimo US$10 más 5 %; pasos en `docs/referencia/cloudflare.md`). No hace falta cuenta de Anthropic. Pasos:
   1. dash.cloudflare.com › AI › AI Gateway › Create Gateway, con el nombre `elly`.
   2. Credits Available › Manage › Top-up credits: un monto pequeño, con tarjeta de crédito o débito (no prepago ni PayPal), sin recarga automática.
   3. En `elly` › Policies › Add policy: Everyone, todos los modelos, «Allow until capped» y mensual; después Stage policy y Publish changes.
