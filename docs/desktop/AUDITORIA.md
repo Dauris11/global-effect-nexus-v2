@@ -3,6 +3,34 @@
 Fecha: 26 dic 2026. Responde a la Fase 0 de [`PLAN.md`](PLAN.md). Es solo lectura: no se escribió código de la app ni
 se tocó la base. Los datos salen del código, de la base compartida y de las páginas oficiales citadas al final.
 
+## Decisión del usuario (26 dic 2026)
+
+- **Matriz aprobada**, con los dos cambios de abajo. Donde choquen con el resto del documento, mandan estos.
+- **La versión de Windows queda en pausa**: probablemente no se haga. No se empieza la Fase 1 ni se escribe código de la app.
+
+**1. Contabilidad debe servir sin internet.** Pasa de «solo en línea» a «se registra sin conexión». Propuesta:
+
+| Sin internet | Al volver la conexión |
+|---|---|
+| Consultar el catálogo, los proveedores y los movimientos del período abierto | Se actualizan |
+| Registrar recibos, gastos, facturas recibidas y movimientos de caja, como **borrador con número provisional** | El servidor los valida, les da el número definitivo y hace el asiento, una sola vez |
+| Preparar solicitudes de pago | Otra persona las aprueba, en línea |
+
+Siguen pidiendo internet: aprobar, pagar, transferir, conciliar, cerrar el período, los comprobantes fiscales y todo lo de la DGII.
+La numeración, el cuadre, el cierre y la bitácora los controla la base; una copia local no puede garantizarlos. Si al volver
+el período ya está cerrado, el borrador queda en «Requiere atención» y no se pierde. La nómina no se guarda en la PC.
+Roy confirma qué registros entran.
+
+**2. Comedor: la administración inscribe o quita estudiantes de la lista de cada día, también sin internet.**
+Hoy no existe **ni en la web**: el estudiante se apunta o se quita solo, y la administración únicamente decide la lista de
+espera y marca «servido». Propuesta:
+
+- Elegir al estudiante de una lista, no escribir su nombre, y guardar quién lo hizo y a qué hora.
+- Si se quita, sale tachado y no se borra, como ahora.
+- Sin internet se guarda con su hora. Al volver, un estudiante ya apuntado no se duplica y, si no queda plato, pasa a la espera y se avisa.
+
+Falta decidir si la administración puede inscribir después del cierre y ocupar un plato, o si también pasa a la espera.
+
 ## 0. Lo que hay que decidir
 
 El plan es viable. Siete cosas del portal no son como el plan supone:
