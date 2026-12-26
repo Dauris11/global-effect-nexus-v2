@@ -13,7 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { VOCES_CLOUDFLARE } from "../src/lib/voz.ts";
-import { GRUPOS_SERVICIO, PRECIOS_REVISADOS, SERVICIOS_EXTERNOS } from "../src/lib/servicios-externos.ts";
+import { GRUPOS_SERVICIO, PARTES_CLOUDFLARE, PRECIOS_REVISADOS, SERVICIOS_EXTERNOS } from "../src/lib/servicios-externos.ts";
 
 const carpeta = process.argv[2] ?? join(homedir(), "Downloads");
 const raiz = join(import.meta.dirname, "..");
@@ -61,19 +61,54 @@ const SOLO_EN_LA_HOJA = {
   cost: "Gratis con el uso actual",
   missing: "Se usa el otro mapa y la letra del equipo",
 };
-const fila = (logo, i) =>
-  `<tr><th scope="row"><div class="s"><span class="l">${logo}</span>${esc(i.name)}</div></th><td data-t="Para qué se usa">${esc(i.purpose)}</td><td data-t="Costo" class="c">${esc(i.cost)}</td><td data-t="Si falta">${esc(i.missing)}</td></tr>`;
+/**
+ * Cómo está cada uno en el portal publicado. Se anota a mano al comprobarlo: esta hoja se genera en una Mac, que no
+ * tiene las mismas claves que Vercel. Al cambiar algo, se cambia también la fecha.
+ */
+const ESTADO_REVISADO = "2026-12-26";
+const ESTADO = {
+  supabase: "Funciona. Falta contratar el plan Pro",
+  vercel: "Funciona. Falta confirmar si sirve el plan gratis",
+  cloudflare: "Conectado. Falta el saldo para Claude",
+  ionos: "Falta saber quién lo administra y poner los registros",
+  resend: "Clave puesta. Falta verificar el dominio",
+  tasareal: "Clave puesta. Falta probarlo",
+  google: "Encendido. Falta probarlo con una cuenta",
+  github: "Funciona",
+  esri: "No necesita clave",
+  push: "Claves puestas. Falta probarlo en un teléfono",
+  rnc: "No necesita clave",
+};
+const PARTES = {
+  claude: ["Según el uso, con saldo de Cloudflare", "Falta recargar el saldo. Mientras, Elly usa los servicios de prueba"],
+  voz: ["Gratis con el uso actual", "Pase puesto en Vercel. Falta oírla en el portal publicado"],
+  video: ["Gratis hasta 1,000 GB al mes. Después, US$0.05 por GB", "Funciona"],
+  turn: ["Gratis: comparte los 1,000 GB del video", "Falta crearlo"],
+  turnstile: ["Gratis", "Falta crearlo"],
+};
+const FALTA = [
+  "Recargar US$10 en Cloudflare, unos US$10.50 con la comisión, para que Elly responda con Claude.",
+  "Oír a Estrella y a Luna en el portal publicado. Después, quitar ElevenLabs, que solo queda de respaldo, y dar de baja la cuenta.",
+  "Preguntar a Vercel si la Fundación puede usar el plan gratis. Si no, contratar Pro.",
+  "Contratar Supabase Pro.",
+  "Confirmar quién administra el dominio y poner en IONOS los registros de Vercel y de Resend.",
+];
+const fila = (logo, i, estado) =>
+  `<tr><th scope="row"><div class="s"><span class="l">${logo}</span>${esc(i.name)}</div></th><td data-t="Para qué se usa">${esc(i.purpose)}</td><td data-t="Costo" class="c">${esc(i.cost)}</td><td data-t="Si falta">${esc(i.missing)}</td><td data-t="Estado">${esc(estado)}</td></tr>`;
 
 function servicios() {
   const fijos = SERVICIOS_EXTERNOS.filter((s) => "mensualUsd" in s);
   const total = fijos.reduce((n, s) => n + s.mensualUsd, 0);
   const secciones = GRUPOS_SERVICIO.map((g) => {
     const filas = SERVICIOS_EXTERNOS.filter((s) => s.grupo === g).map((s) =>
-      fila(s.logo ? `<img src="${imagen(`servicios/${s.logo}`)}" alt="" width="24" height="24">` : ICONO[s.clave], t.items[s.clave]),
+      fila(s.logo ? `<img src="${imagen(`servicios/${s.logo}`)}" alt="" width="24" height="24">` : ICONO[s.clave], t.items[s.clave], ESTADO[s.clave]),
     );
-    if (g === "gratis") filas.push(fila(ICONO.mapas, SOLO_EN_LA_HOJA));
-    return `<section><h2>${esc(t.groups[g])} <span>${filas.length}</span></h2><table><thead><tr><th>Servicio</th><th>Para qué se usa</th><th>Costo</th><th>Si falta</th></tr></thead><tbody>${filas.join("")}</tbody></table></section>`;
+    if (g === "gratis") filas.push(fila(ICONO.mapas, SOLO_EN_LA_HOJA, "No necesita clave"));
+    return `<section><h2>${esc(t.groups[g])} <span>${filas.length}</span></h2><table><thead><tr><th>Servicio</th><th>Para qué se usa</th><th>Costo</th><th>Si falta</th><th>Estado</th></tr></thead><tbody>${filas.join("")}</tbody></table></section>`;
   });
+  const partes = PARTES_CLOUDFLARE.map((p) => `<tr><th scope="row">${esc(t.partes[p])}</th><td data-t="Costo" class="c">${esc(PARTES[p][0])}</td><td data-t="Estado">${esc(PARTES[p][1])}</td></tr>`);
+  // Tras los de pago, que es donde está la fila de Cloudflare.
+  secciones.splice(1, 0, `<section><h2>Qué se usa de Cloudflare <span>${partes.length}</span></h2><table><thead><tr><th>Parte</th><th>Costo</th><th>Estado</th></tr></thead><tbody>${partes.join("")}</tbody></table></section>`);
   const lineas = [
     ...fijos.map((s) => [t.items[s.clave].name, `US$${s.mensualUsd}`]),
     ["Dominio globaleffect.org", "Pago anual"],
@@ -81,10 +116,11 @@ function servicios() {
   ];
   return pagina(
     "Servicios externos del Portal GlobalEffect",
-    "De qué servicios de terceros depende el portal, para qué se usa cada uno y cuáles hay que pagar.",
+    "De qué servicios de terceros depende el portal, para qué se usa cada uno, cuánto cuesta y cómo está hoy.",
     `<div class="r"><div><small>Costo fijo estimado</small><b>US$${total} al mes</b><small>US$${total * 12} al año</small></div><ul>${lineas.map(([a, b]) => `<li>${esc(a)} <strong>${esc(b)}</strong></li>`).join("")}</ul></div>
+<section class="caja"><h2>Qué falta para salir en vivo</h2><ol>${FALTA.map((f) => `<li>${esc(f)}</li>`).join("")}</ol></section>
 ${secciones.join("\n")}
-<footer>Precios publicados por cada proveedor, revisados el ${fecha(`${PRECIOS_REVISADOS}T12:00:00Z`)}, en dólares y sin impuestos. El costo fijo supone un desarrollador en Vercel. El monto real depende del plan que se contrate y del uso. El portal usará portal.globaleffect.org; falta confirmar quién administra el dominio.</footer>`,
+<footer>Estado revisado el ${fecha(`${ESTADO_REVISADO}T12:00:00Z`)}. Precios publicados por cada proveedor, revisados el ${fecha(`${PRECIOS_REVISADOS}T12:00:00Z`)}, en dólares y sin impuestos. El costo fijo supone un desarrollador en Vercel. El monto real depende del plan que se contrate y del uso. El portal usará portal.globaleffect.org.</footer>`,
   );
 }
 
