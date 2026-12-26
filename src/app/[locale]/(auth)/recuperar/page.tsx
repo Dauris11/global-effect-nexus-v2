@@ -20,7 +20,7 @@ export default async function PaginaRecuperar({ params }: { params: Promise<{ lo
     <div>
       <CabeceraAcceso titulo={t("title")} subtitulo={t("subtitle")} />
 
-      <div className="mt-8">
+      <div className="mt-8 in-data-app:mt-5">
         <RecuperarForm />
       </div>
     </div>

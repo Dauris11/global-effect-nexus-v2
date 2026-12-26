@@ -18,8 +18,8 @@ export default async function PaginaEstablecerClave({ params }: { params: Promis
 
   return (
     <div className="w-full space-y-6">
-      <Image src="/logo.webp" alt="" width={180} height={39} priority className="logo-claro" />
-      <Image src="/logo-dark.webp" alt="" width={180} height={39} priority className="logo-oscuro" />
+      <Image src="/logo.webp" alt="" width={180} height={39} priority className="logo-claro in-data-app:hidden" />
+      <Image src="/logo-dark.webp" alt="" width={180} height={39} priority className="logo-oscuro in-data-app:hidden" />
       <h1 className="texto-titulo-seccion">{t("title")}</h1>
       <EstablecerClave />
     </div>

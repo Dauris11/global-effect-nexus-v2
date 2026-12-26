@@ -1,6 +1,12 @@
 const es = {
   portal: "Portal", registro: "Registrar", titulo: "Contabilidad",
   conexion: { comprobando: "Comprobando…", en_linea: "Al día", sin_conexion: "Sin internet", sin_servicio: "El portal no responde", sin_sesion: "Entra al portal", ver_como: "Sal de «Ver como»", sin_permiso: "Sin acceso a contabilidad", equipo_retirado: "Equipo retirado" },
+  version: {
+    boton: "Actualizar", titulo: { bajando: "Descargando la versión nueva", preparando: "Preparando la instalación", lista: "La actualización está lista", manual: "Falta un paso", instalando: "Instalando…", error: "No se pudo actualizar" },
+    preparando: "Comprobando los archivos.", lista: "La app se cierra y vuelve a abrir. Lo que falta por subir se conserva.", llavero: "Si macOS pide tu contraseña, pulsa «Permitir siempre».",
+    manual: "Se abrirá el instalador: arrastra la app a Aplicaciones y reemplaza esta.", instalando: "La app se abrirá sola.", error: "Revisa el internet e inténtalo de nuevo.",
+    ocultar: "Seguir trabajando", despues: "Después", instalar: "Reiniciar e instalar", abrir: "Abrir instalador", reintentar: "Reintentar",
+  },
   subiendo: "Sincronizando…", porSubir: (n) => `${n} por subir`, atencion: (n) => (n === 1 ? "1 requiere atención" : `${n} requieren atención`),
   aviso: "No hay internet. Puedes seguir registrando; subirá solo al volver.", seguir: "Seguir registrando",
   cerrado: {
@@ -33,6 +39,12 @@ const es = {
 const en = {
   portal: "Portal", registro: "Record", titulo: "Accounting",
   conexion: { comprobando: "Checking…", en_linea: "Up to date", sin_conexion: "No internet", sin_servicio: "The portal is not responding", sin_sesion: "Sign in to the portal", ver_como: "Leave “View as”", sin_permiso: "No access to accounting", equipo_retirado: "Device removed" },
+  version: {
+    boton: "Update", titulo: { bajando: "Downloading the new version", preparando: "Preparing the installation", lista: "The update is ready", manual: "One step left", instalando: "Installing…", error: "Couldn't update" },
+    preparando: "Checking the files.", lista: "The app closes and opens again. What is left to upload is kept.", llavero: "If macOS asks for your password, click “Always Allow”.",
+    manual: "The installer will open: drag the app to Applications and replace this one.", instalando: "The app will open by itself.", error: "Check the internet and try again.",
+    ocultar: "Keep working", despues: "Later", instalar: "Restart and install", abrir: "Open installer", reintentar: "Try again",
+  },
   subiendo: "Syncing…", porSubir: (n) => `${n} to upload`, atencion: (n) => (n === 1 ? "1 needs attention" : `${n} need attention`),
   aviso: "There is no internet. You can keep recording; it uploads by itself when it returns.", seguir: "Keep recording",
   cerrado: {

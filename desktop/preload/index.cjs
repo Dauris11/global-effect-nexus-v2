@@ -9,5 +9,6 @@ contextBridge.exposeInMainWorld("escritorio", {
   corregir: (id, datos) => ipcRenderer.invoke("corregir", id, datos),
   descartar: (id) => ipcRenderer.invoke("descartar", id),
   sincronizar: () => ipcRenderer.invoke("sincronizar"),
+  abrirVersion: () => ipcRenderer.invoke("abrirVersion"),
   esMac: process.platform === "darwin",
 });

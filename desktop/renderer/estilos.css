@@ -52,3 +52,13 @@ input:focus, select:focus { background-color: #fff; border-color: var(--marca); 
 .pie { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; } #pregunta .pie { margin-top: 18px; }
 .error { background: var(--tinta); color: #fff; border-radius: 12px; padding: 10px 14px; }
 @media (max-width: 560px) { .campos { grid-template-columns: 1fr; } }
+
+#nueva { height: 30px; background: var(--marca-600); color: #fff; } #nueva:hover { background: var(--marca-700); } #estado[hidden] + #nueva { margin-left: auto; }
+body#version { align-items: center; justify-content: center; gap: 10px; padding: 32px; text-align: center; -webkit-app-region: drag; user-select: none; }
+#version img { border-radius: 16px; margin-bottom: 6px; } #version h1 { font-size: 22px; line-height: 1.25; } #detalle { font-size: 14px; min-height: 42px; }
+#version .pie { width: 100%; margin-top: 16px; -webkit-app-region: no-drag; } #version .pie button { flex: 1; height: 40px; }
+progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 999px; overflow: hidden; background: var(--campo); }
+progress::-webkit-progress-bar { background: var(--linea); } progress::-webkit-progress-value { background: var(--marca); border-radius: 999px; transition: width .3s; }
+progress:not([value]) { background: var(--marca); animation: latido 1.2s ease-in-out infinite alternate; } progress:not([value])::-webkit-progress-bar { background: transparent; }
+@keyframes latido { from { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { progress:not([value]) { animation: none; } }

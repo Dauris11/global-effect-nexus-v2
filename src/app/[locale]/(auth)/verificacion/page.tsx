@@ -4,10 +4,13 @@ import { getTranslations } from "next-intl/server";
 
 import { CabeceraAcceso } from "@/components/auth/cabecera-acceso";
 import { VerificarSegundoPaso } from "@/components/auth/segundo-paso";
+import { Button } from "@/components/ui/button";
+import { LogOut } from "@/components/ui/icon";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { redirigir } from "@/i18n/navigation";
 import { obtenerUsuarioActual } from "@/lib/auth";
 import { exigeSegundoPaso, obligaSegundoPaso } from "@/lib/segundo-paso";
+import { cerrarSesion } from "@/server/auth/acciones";
 import { metodoDe, sesionVerificada } from "@/server/auth/segundo-paso";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -43,6 +46,13 @@ export default async function PaginaVerificacion({ params }: { params: Promise<{
       <NextIntlClientProvider messages={mensajes}>
         <VerificarSegundoPaso metodo={metodo} />
       </NextIntlClientProvider>
+      {/* Para entrar con otra cuenta: la app de escritorio no tiene «Volver al inicio» ni botón de atrás. */}
+      <form action={cerrarSesion}>
+        <Button type="submit" variant="ghost" className="w-full">
+          <LogOut />
+          {t("salir")}
+        </Button>
+      </form>
     </div>
   );
 }

@@ -26,10 +26,11 @@ const servidor = http.createServer(async (req, res) => {
   // «Sin red»: se corta la conexión, como la vería la app.
   if (!p.red) return req.socket.destroy();
   // Como el portal: el código solo vale con el verificador que la app guardó antes de salir al navegador.
-  if (req.url === "/auth/callback?code=de-google" && req.headers.cookie?.includes("verificador=1")) return res.writeHead(302, { location: "/", "set-cookie": galleta() }).end();
+  if (req.url === "/auth/callback?code=de-google" && req.headers.cookie?.includes("verificador=1")) return res.writeHead(302, { location: "/login", "set-cookie": galleta() }).end();
   if (req.url === "/entrar") return res.writeHead(200, { "content-type": "text/html", "set-cookie": galleta() }).end("<title>Portal</title>");
   if (!req.url.startsWith("/api/")) {
-    if (req.url === "/") vistas.push(conSesion(req));
+    assert.notEqual(req.url, "/", "la app no abre la portada");
+    if (req.url === "/login") vistas.push(conSesion(req));
     return res.writeHead(200, { "content-type": "text/html" }).end("<title>Portal</title><h1>Portal falso</h1>");
   }
   if (sinContabilidad) return res.writeHead(403, { "content-type": "application/json" }).end('{"error":"sin_permiso"}');

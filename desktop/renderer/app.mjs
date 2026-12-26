@@ -77,6 +77,8 @@ function pintar(e) {
   const [clase, texto] = resumen(e);
   Object.assign($("#estado"), { className: clase, textContent: e.sincronizando && clase === "subiendo" ? t.subiendo : texto, onclick: () => (e.conexion === "sin_sesion" ? escritorio.ver("portal") : escritorio.sincronizar()) });
 
+  Object.assign($("#nueva"), { hidden: !e.version, textContent: t.version.boton, onclick: () => escritorio.abrirVersion() });
+
   $("#aviso").hidden = !(e.vista === "portal" && e.conexion === "sin_conexion");
   $("#aviso").replaceChildren(el("span", {}, t.aviso), el("button", { type: "button", onclick: () => escritorio.ver("registro") }, t.seguir));
 

@@ -7,6 +7,8 @@ const ENLACE_APP = "globaleffect://entrar";
 /** La app lo añade a su identificación cuando sabe volver del navegador. */
 export const MARCA_APP = "PortalEscritorio/";
 
+export const esAppDeEscritorio = (agente: string | null) => Boolean(agente?.includes(MARCA_APP));
+
 /**
  * Lo que vuelve es el código de un solo uso, no la sesión: solo sirve junto al verificador que se quedó en la app (PKCE),
  * de modo que ni el navegador ni otro programa que lo viera podrían entrar con él.

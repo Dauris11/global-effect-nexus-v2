@@ -209,14 +209,17 @@
     "trustDevice": "Confiar en este dispositivo",
     "continueAs": "Continuar como",
     "otherAccount": "Usar otra cuenta",
-    "sigueEnNavegador": "Termina de entrar en tu navegador. Después vuelves aquí con la sesión iniciada.",
+    "sigueEnNavegador": "Sigue en tu navegador",
     "abrirApp": {
       "titulo": "Vuelve a la app",
       "listo": "Google confirmó tu cuenta. Falta abrir Portal GlobalEffect.",
       "fallo": "Google no terminó de confirmar tu cuenta. Vuelve a la app e inténtalo de nuevo.",
       "boton": "Abrir Portal GlobalEffect",
       "ayuda": "Si el navegador pregunta, acepta abrir la app. Luego puedes cerrar esta pestaña."
-    }
+    },
+    "volveras": "Elige tu cuenta de Google y volverás aquí.",
+    "abrirOtraVez": "Abrir otra vez",
+    "cancelar": "Cancelar"
   },
   "nav": {
     "devTools": "Herramientas técnicas",

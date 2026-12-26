@@ -8,6 +8,8 @@ El Portal GlobalEffect en una ventana propia, con la contabilidad disponible aun
   provisional (`P-0001`). Al volver la red suben en orden y reciben el número definitivo.
 - **La sesión:** con «Confiar en este dispositivo» sube sin hacer nada. Sin marcarlo, al cerrar y volver a abrir la app hay que
   entrar otra vez al portal para que suba lo pendiente; mientras no haya internet se puede registrar igual.
+- **Sin portada:** abre en `/login`, que lleva a Inicio a quien ya tiene sesión (`src/proxy.ts`), con su propio marco
+  (`src/components/auth/marco-app.tsx`).
 - **Google** no permite entrar en una ventana incrustada: se abre el navegador y se vuelve con `globaleffect://entrar`
   (`main/google.mjs`, `/abrir-app`). El código que vuelve es de un solo uso y solo sirve en la app que lo pidió.
 - **No se duplica:** cada registro lleva un identificador y el portal lo guarda en la misma transacción que el movimiento.
@@ -26,7 +28,8 @@ internet no se pide contraseña: protege la cuenta de Windows, así que cada per
 | `main/motor.mjs` | Sincronización |
 | `main/index.mjs` | Ventana y vista del portal |
 | `main/google.mjs` | Entrar con Google por el navegador |
-| `main/actualizar.mjs` | Aviso e instalación de versiones nuevas |
+| `main/actualizar.mjs` | Versiones nuevas: descarga, ventana e instalación |
+| `main/version-mac.mjs` | Descarga, comprobación y cambio de la app en Mac |
 | `renderer/` | Pantalla «Registrar», en español e inglés |
 
 ```bash
@@ -41,9 +44,12 @@ npm run test:ventana    # conduce la app contra un portal falso: corta la red, l
 - **Un cambio en `desktop/`** que llega a `main` lo compila `.github/workflows/escritorio.yml` en un Windows y un Mac de GitHub,
   que además lo instalan, lo arrancan y miran su icono. Si pasa, sale como versión `0.1.<número de ejecución>` en las
   publicaciones del repositorio. Windows sale primero; el `.dmg` se añade cuando GitHub tiene un Mac libre y mientras tanto se
-  ofrece el anterior (`mac.txt` dice cuál es). Después, un Windows con la versión anterior comprueba que se actualiza solo.
-- **Las apps instaladas** miran al abrir y cada 4 horas (`main/actualizar.mjs`). Windows baja la versión y la instala al cerrar;
-  en Mac se avisa y se abre la descarga, porque Apple solo permite lo automático con una cuenta de desarrollador de pago.
+  ofrece el anterior (`mac.json` dice cuál es). Después, un Windows con la versión anterior comprueba que se actualiza solo.
+- **Las apps instaladas** miran al abrir y cada 4 horas (`main/actualizar.mjs`), bajan la versión y enseñan su ventana con el
+  avance y «Reiniciar e instalar». Quien la cierra tiene el botón «Actualizar» en la barra; si no lo pulsa, se instala al cerrar.
+  En Mac lo hace `main/version-mac.mjs` (el mecanismo de Apple exige cuenta de pago): lee `mac.json`, comprueba huella y firma y
+  cambia la app cuando se cierra. Si está abierta desde el `.dmg` o macOS no lo permite, abre el instalador ya descargado.
+  La 0.1.7 y anteriores no lo traen: en Mac hay que descargar una última vez a mano.
 - **La portada** (`src/lib/descargas.ts`) enlaza siempre a la última: `Portal-GlobalEffect-Windows.exe`,
   `Portal-GlobalEffect-Mac-arm64.dmg` (M1 en adelante) y `Portal-GlobalEffect-Mac-x64.dmg` (Intel).
 

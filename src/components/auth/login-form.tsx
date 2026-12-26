@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Eye, EyeOff, ShieldCheck } from "@/components/ui/icon";
+import { AppWindow, Eye, EyeOff, ShieldCheck } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { GoogleLogo } from "@/components/auth/google-logo";
@@ -176,8 +176,30 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
   const invalidaClave = mostrado?.clave === "invalidCredentials";
   const invalidaCorreo = mostrado ? ["notRegistered", "inactive", "suspended", "unconfirmed"].includes(mostrado.clave) : false;
 
+  if (enNavegador) {
+    return (
+      <div role="status" className="flex flex-col items-center gap-5 py-6 text-center">
+        <span className="auth-espera flex size-16 items-center justify-center rounded-full bg-marca-50 text-marca-700">
+          <AppWindow aria-hidden className="size-6" />
+        </span>
+        <div>
+          <p className="text-section font-semibold text-tinta">{t("sigueEnNavegador")}</p>
+          <p className="mt-1 text-body text-tinta-2">{t("volveras")}</p>
+        </div>
+        <div className="flex w-full flex-col gap-2">
+          <Button type="button" variant="secondary" className="w-full" onClick={entrarConGoogle} cargando={yendoAGoogle}>
+            {t("abrirOtraVez")}
+          </Button>
+          <Button type="button" variant="ghost" className="w-full" onClick={() => setEnNavegador(false)}>
+            {t("cancelar")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="space-y-4 sm:space-y-5 in-data-app:space-y-3">
       <Button
         type="button"
         variant="secondary"
@@ -190,15 +212,13 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
         {t("continueWithGoogle")}
       </Button>
 
-      {enNavegador && <Alert>{t("sigueEnNavegador")}</Alert>}
-
       <div className="flex items-center gap-3" aria-hidden>
         <span className="h-px flex-1 bg-linea" />
         <span className="text-meta text-tinta-3">{t("orEmail")}</span>
         <span className="h-px flex-1 bg-linea" />
       </div>
 
-      <form action={enviar} onSubmit={alEnviar} className="space-y-4" noValidate>
+      <form action={enviar} onSubmit={alEnviar} className="space-y-4 in-data-app:space-y-3" noValidate>
         <input type="hidden" name="next" value={destino ?? ""} />
         <input type="hidden" name="recordar" value={confiar ? "1" : "0"} />
 

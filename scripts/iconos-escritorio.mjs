@@ -40,3 +40,6 @@ pngs.forEach((png, i) => {
   desde += png.length;
 });
 writeFileSync("desktop/recursos/icono.ico", Buffer.concat([cabecera, ...pngs]));
+
+// El globo en grande, blanco sobre transparente, para el acceso de la app (`marco-app.tsx`).
+await sharp(await globo(1100, 2)).webp({ quality: 80 }).toFile("public/media/globo-app.webp");

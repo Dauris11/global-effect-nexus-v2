@@ -20,10 +20,11 @@ win:
   icon: recursos/icono.ico
   artifactName: Portal-GlobalEffect-Windows.exe
 mac:
-  target: [{ target: dmg, arch: [arm64, x64] }]
+  # El .dmg es para instalar; el .zip, para que la app instalada se actualice sola (`main/version-mac.mjs`).
+  target: [{ target: dmg, arch: [arm64, x64] }, { target: zip, arch: [arm64, x64] }]
   icon: recursos/icon-mac.png
   category: public.app-category.finance
-  artifactName: Portal-GlobalEffect-Mac-${arch}.dmg
+  artifactName: Portal-GlobalEffect-Mac-${arch}.${ext}
   # Firma local, sin cuenta de Apple: los Mac con chip M no abren una app sin firma alguna. macOS avisará la primera vez.
   identity: "-"
   hardenedRuntime: false

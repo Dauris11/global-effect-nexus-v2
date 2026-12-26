@@ -100,8 +100,33 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
           for i in $(seq 40); do gh release view "v$VERSION" >/dev/null 2>&1 && break; sleep 15; done
+          h() { shasum -a 512 "salida/Portal-GlobalEffect-Mac-$1" | cut -d' ' -f1; }
+          printf '{"version":"%s","arm64":{"zip":"%s","dmg":"%s"},"x64":{"zip":"%s","dmg":"%s"}}' "$VERSION" "$(h arm64.zip)" "$(h arm64.dmg)" "$(h x64.zip)" "$(h x64.dmg)" > mac.json
+          cat mac.json
+          # `mac.txt` es lo que leen las apps hasta la 0.1.7. Los dos avisan de la versión: van cuando los archivos ya están.
           echo "$VERSION" > mac.txt
-          gh release upload "v$VERSION" salida/*.dmg mac.txt --clobber
+          PREVIA=$(gh release list --limit 10 --json tagName --jq '.[].tagName' | grep -vx "v$VERSION" | head -1)
+          echo "PREVIA=$PREVIA" >> "$GITHUB_ENV"
+          gh release upload "v$VERSION" salida/*.dmg salida/*.zip --clobber
+          gh release upload "v$VERSION" mac.json mac.txt --clobber
+      - name: Actualizar un Mac con la versión anterior
+        if: github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          mkdir previa && cd previa
+          # Antes de la 0.1.8 la app no sabía actualizarse sola.
+          gh release download "$PREVIA" --pattern mac.json --pattern '*-Mac-x64.zip' || { echo "La anterior no trae actualizador"; exit 0; }
+          ditto -x -k *-x64.zip /Applications
+          app="/Applications/Portal GlobalEffect.app"
+          v() { plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist"; }
+          echo "Instalada $(v); se espera $VERSION"
+          "$app/Contents/MacOS/Portal GlobalEffect" --actualizar-solo > app.log 2>&1 &
+          for i in $(seq 60); do [ "$(v 2>/dev/null)" = "$VERSION" ] && break; sleep 3; done
+          cat app.log
+          [ "$(v)" = "$VERSION" ] || { echo "Sigue en $(v)"; exit 1; }
+          codesign --verify --deep --strict "$app"
+          sleep 6; pgrep -f "$app/Contents/MacOS" >/dev/null || { echo "No se volvió a abrir"; exit 1; }
+          echo "Actualizada sola a $(v) y abierta"
   publicar:
     if: github.ref == 'refs/heads/main'
     # No espera al Mac: los de GitHub a veces no aparecen en horas. Ese trabajo añade su .dmg al terminar.
@@ -116,9 +141,9 @@ jobs:
         run: |
           ls -la
           # Hasta que salga el .dmg nuevo se ofrece el último: el botón de la portada nunca queda roto.
-          gh release download --pattern '*.dmg' --pattern mac.txt || echo "Aún no hay .dmg publicado"
+          gh release download --pattern '*.dmg' --pattern '*-Mac-*.zip' --pattern mac.txt --pattern mac.json || echo "Aún no hay .dmg publicado"
           shopt -s nullglob
-          gh release create "v$VERSION" *.exe *.blockmap latest.yml *.dmg mac*.txt --target "$GITHUB_SHA" --title "Portal GlobalEffect $VERSION" --notes "Instaladores para Windows y Mac. La guía de instalación está en la portada del portal."
+          gh release create "v$VERSION" *.exe *.blockmap latest.yml *.dmg *.zip mac*.txt mac*.json --target "$GITHUB_SHA" --title "Portal GlobalEffect $VERSION" --notes "Instaladores para Windows y Mac. La guía de instalación está en la portada del portal."
   # Una PC con la versión anterior tiene que recibir la nueva sin que nadie haga nada.
   actualizacion:
     needs: publicar

@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { app, BrowserWindow, ipcMain, Menu, safeStorage, session, shell, WebContentsView } from "electron";
 
 import { DIAS_SIN_CONEXION, MARCA, PORTAL, PROTOCOLO } from "../config.mjs";
-import { vigilarVersiones } from "./actualizar.mjs";
+import { abrirVersion, accionesVersion, versionNueva, vigilarVersiones } from "./actualizar.mjs";
 import { Base } from "./base.mjs";
 import { crearEntrada } from "./google.mjs";
 import { Motor } from "./motor.mjs";
@@ -28,6 +28,8 @@ if (!app.isPackaged && process.env.GE_DATOS) app.setPath("userData", process.env
 if (prueba) app.setPath("userData", join(app.getPath("temp"), `ge-prueba-${process.pid}`));
 app.setAppUserModelId("do.globaleffect.portal");
 
+/** La app no enseña la portada: abre en el acceso, que lleva a Inicio a quien ya tiene sesión. */
+const ENTRADA = `${portal}/login`;
 const google = crearEntrada(portal);
 
 let ventana = null;
@@ -78,7 +80,7 @@ async function contar() {
     aviso = debe;
     colocar();
   }
-  ventana.webContents.send("estado", { ...estado, vista: enPortal ? "portal" : "registro" });
+  ventana.webContents.send("estado", { ...estado, vista: enPortal ? "portal" : "registro", version: versionNueva().fase });
 }
 
 /** Lo que sale del portal se abre en el navegador; nunca dentro de la app ni con otro protocolo. */
@@ -118,13 +120,13 @@ function crearVista(ses) {
   web.on("did-finish-load", () => void motor.sincronizar());
   web.on("did-navigate-in-page", () => void motor.sincronizar());
   ventana.contentView.addChildView(vista);
-  void web.loadURL(portal).catch(() => {});
+  void web.loadURL(ENTRADA).catch(() => {});
 }
 let falloPortal = false;
 
 function recargarPortal() {
   falloPortal = false;
-  void vista.webContents.loadURL(portal).catch(() => {});
+  void vista.webContents.loadURL(ENTRADA).catch(() => {});
 }
 
 /** El navegador devolvió a la persona: se trae la ventana al frente y se termina de entrar. */
@@ -159,7 +161,6 @@ async function pedir(ses, ruta, { metodo = "GET", cabeceras = {}, cuerpo } = {})
 let base = null;
 
 function puente() {
-  const propia = pathToFileURL(join(raiz, "renderer", "index.html")).href;
   const acciones = {
     estado: () => contar(),
     ver: (cual) => {
@@ -170,10 +171,17 @@ function puente() {
     corregir: (id, datos) => motor.corregir(String(id), Object(datos)),
     descartar: (id) => motor.descartar(String(id)),
     sincronizar: () => motor.sincronizar(),
+    abrirVersion: () => abrirVersion(),
   };
+  atender("index.html", acciones);
+  atender("version.html", accionesVersion);
+}
+
+/** Cada ventana solo puede pedir lo suyo. El portal no tiene puente, y esto lo asegura aunque algún día lo tuviera. */
+function atender(pagina, acciones) {
+  const propia = pathToFileURL(join(raiz, "renderer", pagina)).href;
   for (const [nombre, hacer] of Object.entries(acciones)) {
     ipcMain.handle(nombre, (evento, ...args) => {
-      // Solo la pantalla de la app: el portal no tiene puente, y esto lo asegura aunque algún día lo tuviera.
       if (evento.senderFrame?.url !== propia) throw new Error("origen");
       return hacer(...args);
     });
@@ -224,7 +232,7 @@ async function abrir(ses) {
   crearVista(ses);
   ver("portal");
   void motor.sincronizar();
-  vigilarVersiones(() => (ventana && !ventana.isDestroyed() ? ventana : null));
+  vigilarVersiones({ raiz, avisar: () => void contar(), ventana: () => (ventana && !ventana.isDestroyed() ? ventana : null) });
 }
 
 /** Lo que corre la compilación en un Windows de verdad: cifra, guarda, relee y carga la pantalla. */

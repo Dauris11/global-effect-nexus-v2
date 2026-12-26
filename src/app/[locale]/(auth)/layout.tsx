@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { ChevronLeft } from "@/components/ui/icon";
+import { headers } from "next/headers";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 
 import "@/components/auth/auth.css";
 import { CampoParticulas } from "@/components/auth/campo-particulas";
+import { MarcoApp } from "@/components/auth/marco-app";
 import { Link } from "@/i18n/navigation";
+import { esAppDeEscritorio } from "@/lib/app-escritorio";
 
 /** Las pantallas de acceso no se indexan (GS-01: login y áreas privadas con `noindex`). */
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -21,9 +24,13 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
  *
  * «Volver al inicio» vive aquí y solo aquí, arriba a la izquierda de la columna del formulario:
  * las páginas no lo repiten. El formulario se centra en vertical dentro de su columna.
+ *
+ * La app de escritorio lleva su propio marco. Se decide en el servidor para que no asome antes el de la web.
  */
-export default function LayoutAuth({ children }: { children: React.ReactNode }) {
-  const t = useTranslations("auth");
+export default async function LayoutAuth({ children }: { children: React.ReactNode }) {
+  if (esAppDeEscritorio((await headers()).get("user-agent"))) return <MarcoApp>{children}</MarcoApp>;
+
+  const t = await getTranslations("auth");
 
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-background lg:grid-cols-2 lg:grid-rows-1">

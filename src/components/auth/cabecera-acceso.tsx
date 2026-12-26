@@ -15,14 +15,14 @@ export function CabeceraAcceso({ titulo, subtitulo }: { titulo: string; subtitul
       <Link
         href="/"
         aria-label={tComun("foundation")}
-        className="-my-1 block w-fit rounded-control py-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="in-data-app:hidden -my-1 block w-fit rounded-control py-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <Image src="/logo.webp" alt="" width={720} height={157} priority className="logo-claro h-9 w-auto" />
         <Image src="/logo-dark.webp" alt="" width={720} height={157} priority className="logo-oscuro h-9 w-auto" />
       </Link>
 
-      <h1 className="mt-4 text-[26px] sm:mt-8 sm:text-[28px] leading-tight font-semibold tracking-tight text-tinta">{titulo}</h1>
-      {subtitulo && <p className="mt-1.5 text-body text-tinta-2">{subtitulo}</p>}
+      <h1 className="mt-4 text-[26px] sm:mt-8 sm:text-[28px] in-data-app:mt-0 in-data-app:text-[24px] leading-tight font-semibold tracking-tight text-tinta">{titulo}</h1>
+      {subtitulo && <p className="mt-1.5 text-body text-tinta-2 in-data-app:[@media(max-height:640px)]:hidden">{subtitulo}</p>}
     </header>
   );
 }

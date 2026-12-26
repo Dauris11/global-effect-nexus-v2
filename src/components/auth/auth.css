@@ -49,3 +49,12 @@
 .auth-google-rojo {
   fill: #ea4335;
 }
+
+/* La app espera a que la persona termine en el navegador: un anillo que se abre, sin mover nada. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes auth-espera {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-500) 35%, transparent); }
+    100% { box-shadow: 0 0 0 16px transparent; }
+  }
+  .auth-espera { animation: auth-espera 1.8s ease-out infinite; }
+}

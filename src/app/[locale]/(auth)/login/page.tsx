@@ -52,7 +52,7 @@ export default async function PaginaLogin({
     <div>
       <CabeceraAcceso titulo={t("signInHeading")} subtitulo={t("signInSubtitle")} />
 
-      <div className="mt-8">
+      <div className="mt-8 in-data-app:mt-5">
         <LoginForm destino={destino === "/inicio" ? undefined : destino} errorInicial={errorInicial} />
       </div>
     </div>

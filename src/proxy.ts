@@ -1,8 +1,9 @@
 import createMiddleware from "next-intl/middleware";
-import { NextRequest, type NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 import { dominioDefinitivo, ENTIDAD } from "@content/entidad";
 import { COOKIE_IDIOMA, routing } from "@/i18n/routing";
+import { esAppDeEscritorio } from "@/lib/app-escritorio";
 import { refrescarSesion } from "@/lib/supabase/proxy";
 
 /**
@@ -58,6 +59,16 @@ function sinCookieEnPrecargas(request: NextRequest, respuesta: NextResponse) {
 }
 
 export default async function proxy(original: NextRequest) {
+  // La app de escritorio no enseña la portada: quien la instaló ya nos conoce. Va aquí y no en la app porque los enlaces
+  // a «/» navegan sin salir de la página y la app no los vería. `/login` manda a Inicio a quien ya tiene sesión.
+  const portada = /^\/(?:(es|en)\/?)?$/.exec(original.nextUrl.pathname);
+
+  if (portada && esAppDeEscritorio(original.headers.get("user-agent"))) {
+    const ingles = portada[1] === "en" || (!portada[1] && original.cookies.get(COOKIE_IDIOMA.name)?.value === "en");
+
+    return NextResponse.redirect(new URL(ingles ? "/en/login" : "/login", original.url));
+  }
+
   const request = new NextRequest(original);
 
   idiomaPorPais(request);

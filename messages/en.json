@@ -209,14 +209,17 @@
     "trustDevice": "Trust this device",
     "continueAs": "Continue as",
     "otherAccount": "Use another account",
-    "sigueEnNavegador": "Finish signing in in your browser. Then you come back here already signed in.",
+    "sigueEnNavegador": "Continue in your browser",
     "abrirApp": {
       "titulo": "Go back to the app",
       "listo": "Google confirmed your account. Now open Portal GlobalEffect.",
       "fallo": "Google did not finish confirming your account. Go back to the app and try again.",
       "boton": "Open Portal GlobalEffect",
       "ayuda": "If the browser asks, allow it to open the app. Then you can close this tab."
-    }
+    },
+    "volveras": "Choose your Google account and you’ll come back here.",
+    "abrirOtraVez": "Open again",
+    "cancelar": "Cancel"
   },
   "nav": {
     "devTools": "Technical tools",
