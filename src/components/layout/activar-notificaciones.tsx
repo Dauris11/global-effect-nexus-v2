@@ -6,6 +6,7 @@ import { BellRing, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { esAppDeEscritorio } from "@/lib/app-escritorio";
 
 type Estado = "cargando" | "no_soportado" | "instalar_ios" | "pedir" | "activo" | "bloqueado";
 
@@ -78,6 +79,9 @@ export function ActivarNotificaciones() {
 
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const instalada = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+    // La app de escritorio avisa por su cuenta (`desktop/main/avisos.mjs`): aquí la suscripción siempre fallaría.
+    if (esAppDeEscritorio(navigator.userAgent)) return;
 
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       setEstado(ios && !instalada ? "instalar_ios" : "no_soportado");

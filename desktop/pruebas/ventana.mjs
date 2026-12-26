@@ -19,9 +19,10 @@ let vigente = 0;
 let renovar = false;
 let recordar = true;
 let sinContabilidad = false;
-const galleta = () => `sesion=${++vigente}; HttpOnly; Path=/; SameSite=Lax${recordar ? "; Max-Age=86400" : ""}`;
-const conSesion = (req) => vigente > 0 && req.headers.cookie?.includes(`sesion=${vigente}`);
+const galleta = () => `sb-falso-auth-token=${++vigente}; HttpOnly; Path=/; SameSite=Lax${recordar ? "; Max-Age=86400" : ""}`;
+const conSesion = (req) => vigente > 0 && req.headers.cookie?.includes(`sb-falso-auth-token=${vigente}`);
 const vistas = [];
+let avisos = [];
 const servidor = http.createServer(async (req, res) => {
   // «Sin red»: se corta la conexión, como la vería la app.
   if (!p.red) return req.socket.destroy();
@@ -33,6 +34,7 @@ const servidor = http.createServer(async (req, res) => {
     if (req.url === "/login") vistas.push(conSesion(req));
     return res.writeHead(200, { "content-type": "text/html" }).end("<title>Portal</title><h1>Portal falso</h1>");
   }
+  if (req.url === "/api/escritorio/avisos") return res.writeHead(conSesion(req) ? 200 : 401, { "content-type": "application/json" }).end(JSON.stringify({ usuarioId: "ana", sinLeer: avisos.length, avisos }));
   if (sinContabilidad) return res.writeHead(403, { "content-type": "application/json" }).end('{"error":"sin_permiso"}');
   if (!conSesion(req)) return res.writeHead(401, { "content-type": "application/json" }).end('{"error":"sin_sesion"}');
   assert.match(req.headers["x-equipo"], /^[0-9a-f-]{36}$/);
@@ -50,7 +52,7 @@ const servidor = http.createServer(async (req, res) => {
 await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
 
 const abrir = async () => {
-  const app = await _electron.launch({ executablePath: createRequire(import.meta.url)("electron"), args: [raiz], env: { ...process.env, GE_PORTAL: `http://127.0.0.1:${servidor.address().port}`, GE_DATOS: datos } });
+  const app = await _electron.launch({ executablePath: createRequire(import.meta.url)("electron"), args: [raiz], env: { ...process.env, GE_SIN_SELECTOR: "1", GE_PORTAL: `http://127.0.0.1:${servidor.address().port}`, GE_DATOS: datos } });
   let pagina;
   for (let i = 0; i < 100 && !pagina; i++) {
     pagina = app.windows().find((w) => w.url().startsWith("file:"));
@@ -70,6 +72,87 @@ const foto = async ({ app }, nombre) => {
   const png = await app.evaluate(async ({ BrowserWindow }) => (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString("base64"));
   (await import("node:fs")).writeFileSync(join(capturas, `${nombre}.png`), Buffer.from(png, "base64"));
 };
+const hasta = async (que, texto) => {
+  for (let i = 0; i < 100; i++) {
+    const v = await que();
+    if (v) return v;
+    await new Promise((ok) => setTimeout(ok, 100));
+  }
+  assert.fail(texto);
+};
+/** Lo que hace de la app una app: avisos, segundo plano, ventanas, tema, búsqueda y compartir pantalla. */
+async function sistema({ app, pagina }) {
+  await app.evaluate(({ BrowserWindow, Notification, shell, desktopCapturer, nativeImage, app }) => {
+    const principal = BrowserWindow.getAllWindows()[0];
+    globalThis.g = { hayRegistrar: () => g.menu(/^(Registrar|Record)$/).visible,
+      principal, app, salidos: [], externos: [], w: () => BrowserWindow.getAllWindows(),
+      web: () => principal.contentView.children.find((v) => v.webContents).webContents,
+      menu: (texto) => { const b = (m) => m.items.flatMap((i) => [i, ...(i.submenu ? b(i.submenu) : [])]); return b(process.getBuiltinModule("module").createRequire(process.execPath)("electron").Menu.getApplicationMenu()).find((i) => texto.test(i.label)); },
+    };
+    Notification.prototype.show = function () { g.salidos.push(this); };
+    shell.openExternal = async (url) => void g.externos.push(url);
+    desktopCapturer.getSources = async () => ["Pantalla completa", "Excel <b>notas</b>", "Navegador"].map((name, i) => ({ id: `${i ? "window" : "screen"}:${i}:0`, name, thumbnail: nativeImage.createEmpty() }));
+  });
+  const enPagina = (codigo) => app.evaluate((_e, c) => g.web().executeJavaScript(c, true), codigo);
+  const url = () => app.evaluate(() => g.web().getURL());
+  const mirar = async () => { await new Promise((ok) => setTimeout(ok, 8200)); await app.evaluate(() => g.principal.emit("focus")); };
+
+  await mirar();
+  avisos = [{ id: "1", titulo: "Solicitud aprobada", mensaje: "La de laptop", enlace: "/solicitudes" }];
+  await enPagina('addEventListener("ge:aviso", () => (window.sono = true))');
+  await mirar();
+  await hasta(() => app.evaluate(() => g.salidos.length), "llega el aviso");
+  assert.equal(await app.evaluate(() => g.salidos[0].title), "Solicitud aprobada");
+  assert.equal(await enPagina("window.sono"), true, "la campana se entera");
+  await app.evaluate(() => g.salidos[0].emit("click"));
+  await hasta(async () => (await url()).endsWith("/solicitudes"), "al pulsarlo abre su página");
+  console.log("✓ un aviso del portal sale como notificación, y al pulsarla abre donde toca");
+
+  await enPagina('document.documentElement.classList.add("dark")');
+  await pagina.locator("body.oscuro").waitFor({ timeout: 5000 });
+  await foto({ app }, "6-oscuro");
+  await app.evaluate(() => g.principal.webContents.send("buscar"));
+  await pagina.locator("#buscar input").fill("falso");
+  await pagina.locator("#buscar output", { hasText: "1/1" }).waitFor({ timeout: 5000 });
+  await foto({ app }, "7-buscar");
+  await pagina.locator("#cerrarBuscar").click();
+  console.log("✓ la barra sigue el tema del portal y se busca en la página");
+
+  assert.equal(await enPagina('(() => { const w = window.open("", "_blank", "width=500"); if (!w) return false; w.document.write("<p>Comprobante"); return true; })()'), true, "las vistas para imprimir abren");
+  assert.equal(await enPagina('window.open("https://otro.example/") === null'), true);
+  await enPagina('location.href = "mailto:info@globaleffect.org"');
+  await hasta(() => app.evaluate(() => g.externos.length === 2), "lo de fuera, fuera");
+  assert.deepEqual(await app.evaluate(() => g.externos), ["https://otro.example/", "mailto:info@globaleffect.org"]);
+  await app.evaluate(() => g.w().filter((w) => w !== g.principal).forEach((w) => w.destroy()));
+  await app.evaluate(() => g.menu(/Nueva ventana|New window/).click());
+  await hasta(() => app.evaluate(() => g.w().length === 2 && g.w().some((w) => w !== g.principal && /solicitudes$/.test(w.webContents.getURL()))), "otra ventana en la misma página");
+  assert.match(await app.evaluate(() => g.w().find((w) => w !== g.principal).webContents.executeJavaScript("navigator.userAgent")), /PortalEscritorio/);
+  await app.evaluate(() => g.w().filter((w) => w !== g.principal).forEach((w) => w.destroy()));
+  console.log("✓ ventana nueva, vistas para imprimir y enlaces de fuera");
+
+  const compartir = () => app.evaluate(() => void g.web().executeJavaScript('window.r = ""; void navigator.mediaDevices.getDisplayMedia({ video: true }).then(() => (window.r = "ok"), (e) => (window.r = e.name))', true));
+  await compartir();
+  const hoja = await hasta(() => app.windows().find((w) => w.url().endsWith("pantalla.html")), "sale el selector");
+  await hoja.locator("#fuentes button").nth(1).click();
+  assert.equal(await hoja.locator("#fuentes b").count(), 0);
+  assert.equal(await hoja.locator("#compartir").isEnabled(), true);
+  if (capturas) await hoja.screenshot({ path: join(capturas, "8-compartir.png") });
+  await hoja.locator("#cancelar").click();
+  await hasta(() => enPagina("window.r"), "la página recibe respuesta");
+  assert.match(await enPagina("window.r"), /^(NotAllowed|Abort)Error$/);
+  console.log("✓ compartir pantalla: sale el selector, y cancelar no deja nada colgado");
+
+  await app.evaluate(() => g.principal.close());
+  await hasta(async () => (await url()) === "about:blank", "la página se descarga");
+  assert.equal(await app.evaluate(() => g.principal.isVisible()), false);
+  avisos = [{ id: "2", titulo: "Con la ventana cerrada", mensaje: "", enlace: null }, ...avisos];
+  await mirar();
+  await hasta(() => app.evaluate(() => g.salidos.some((n) => n.title === "Con la ventana cerrada")), "avisa con la ventana cerrada");
+  await app.evaluate(() => g.app.emit("activate"));
+  await hasta(async () => (await url()).endsWith("/login"), "al volver carga el portal");
+  assert.equal(await app.evaluate(() => g.principal.isVisible()), true);
+  console.log("✓ con la ventana cerrada sigue avisando, y al volver está el portal");
+}
 let vivo;
 try {
   const a = (vivo = await abrir());
@@ -151,11 +234,17 @@ try {
   await espera(c.pagina, /Al día|Up to date/);
   console.log("✓ sin confiar: sin red se trabaja igual, y al volver pide entrar antes de subir");
 
+  recordar = true;
+  await entrar(c);
+  await espera(c.pagina, /Al día|Up to date/);
+  await sistema(c);
+
   sinContabilidad = true;
   await c.pagina.evaluate(() => escritorio.ver("portal"));
   await c.pagina.evaluate(() => escritorio.sincronizar());
   await c.pagina.locator("#vistas").waitFor({ state: "hidden" });
   assert.equal(await c.pagina.locator("#estado").isVisible(), false);
+  assert.equal(await c.app.evaluate(() => g.hayRegistrar()), false);
   console.log("✓ quien no lleva contabilidad ve solo el portal");
   await c.app.close();
   vivo = null;

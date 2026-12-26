@@ -1,6 +1,6 @@
 // Iconos de la app de escritorio a partir del globo de la Fundación: blanco sobre turquesa. El logo original, de línea fina
 // sobre blanco, no se distinguía en la barra de tareas (16 a 32 px). Uso: node scripts/iconos-escritorio.mjs
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 import sharp from "sharp";
 
@@ -43,3 +43,10 @@ writeFileSync("desktop/recursos/icono.ico", Buffer.concat([cabecera, ...pngs]));
 
 // El globo en grande, blanco sobre transparente, para el acceso de la app (`marco-app.tsx`).
 await sharp(await globo(1100, 2)).webp({ quality: 80 }).toFile("public/media/globo-app.webp");
+
+// Cuántos avisos hay sin leer, sobre el icono de la barra de tareas de Windows (en Mac lo dibuja el sistema). 10 es «9+».
+mkdirSync("desktop/recursos/insignia", { recursive: true });
+for (let n = 1; n <= 10; n++) {
+  const texto = n > 9 ? "9+" : n;
+  await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="16" fill="#171A1D"/><text x="16" y="${n > 9 ? 22 : 23.5}" font-family="Helvetica, Arial" font-weight="700" font-size="${n > 9 ? 17 : 21}" fill="#fff" text-anchor="middle">${texto}</text></svg>`)).png().toFile(`desktop/recursos/insignia/${n}.png`);
+}

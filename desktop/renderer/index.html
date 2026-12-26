@@ -9,8 +9,16 @@
   </head>
   <body>
     <header id="barra">
+      <button id="menu" type="button" hidden></button>
       <img src="icono.png" alt="" width="22" height="22" />
       <nav id="vistas"></nav>
+      <form id="buscar" role="search" hidden>
+        <input type="search" autocomplete="off" />
+        <output></output>
+        <button id="anterior" type="button">‹</button>
+        <button id="siguiente" type="submit">›</button>
+        <button id="cerrarBuscar" type="button">✕</button>
+      </form>
       <button id="estado" type="button" aria-live="polite"></button>
       <button id="nueva" type="button" hidden></button>
     </header>

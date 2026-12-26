@@ -117,6 +117,8 @@ jobs:
           # Antes de la 0.1.8 la app no sabía actualizarse sola.
           gh release download "$PREVIA" --pattern mac.json --pattern '*-Mac-x64.zip' || { echo "La anterior no trae actualizador"; exit 0; }
           ditto -x -k *-x64.zip /Applications
+          # La prueba de arranque de la versión nueva dejó su clave en el Llavero, y la anterior esperaría a que alguien diera permiso.
+          security delete-generic-password -s "Portal GlobalEffect Safe Storage" >/dev/null 2>&1 || true
           app="/Applications/Portal GlobalEffect.app"
           v() { plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist"; }
           echo "Instalada $(v); se espera $VERSION"

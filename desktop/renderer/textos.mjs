@@ -1,6 +1,8 @@
 const es = {
   portal: "Portal", registro: "Registrar", titulo: "Contabilidad",
   conexion: { comprobando: "Comprobando…", en_linea: "Al día", sin_conexion: "Sin internet", sin_servicio: "El portal no responde", sin_sesion: "Entra al portal", ver_como: "Sal de «Ver como»", sin_permiso: "Sin acceso a contabilidad", equipo_retirado: "Equipo retirado" },
+  menu: "Menú", buscar: "Buscar en la página", anterior: "Anterior", siguiente: "Siguiente", cerrarBuscar: "Cerrar la búsqueda",
+  pantalla: { titulo: "Elige qué compartir", pantallas: "Pantallas", ventanas: "Ventanas", compartir: "Compartir" },
   version: {
     boton: "Actualizar", titulo: { bajando: "Descargando la versión nueva", preparando: "Preparando la instalación", lista: "La actualización está lista", manual: "Falta un paso", instalando: "Instalando…", error: "No se pudo actualizar" },
     preparando: "Comprobando los archivos.", lista: "La app se cierra y vuelve a abrir. Lo que falta por subir se conserva.", llavero: "Si macOS pide tu contraseña, pulsa «Permitir siempre».",
@@ -39,6 +41,8 @@ const es = {
 const en = {
   portal: "Portal", registro: "Record", titulo: "Accounting",
   conexion: { comprobando: "Checking…", en_linea: "Up to date", sin_conexion: "No internet", sin_servicio: "The portal is not responding", sin_sesion: "Sign in to the portal", ver_como: "Leave “View as”", sin_permiso: "No access to accounting", equipo_retirado: "Device removed" },
+  menu: "Menu", buscar: "Find in page", anterior: "Previous", siguiente: "Next", cerrarBuscar: "Close search",
+  pantalla: { titulo: "Choose what to share", pantallas: "Screens", ventanas: "Windows", compartir: "Share" },
   version: {
     boton: "Update", titulo: { bajando: "Downloading the new version", preparando: "Preparing the installation", lista: "The update is ready", manual: "One step left", instalando: "Installing…", error: "Couldn't update" },
     preparando: "Checking the files.", lista: "The app closes and opens again. What is left to upload is kept.", llavero: "If macOS asks for your password, click “Always Allow”.",

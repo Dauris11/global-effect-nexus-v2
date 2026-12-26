@@ -10,5 +10,9 @@ contextBridge.exposeInMainWorld("escritorio", {
   descartar: (id) => ipcRenderer.invoke("descartar", id),
   sincronizar: () => ipcRenderer.invoke("sincronizar"),
   abrirVersion: () => ipcRenderer.invoke("abrirVersion"),
+  buscar: (texto, sigue, adelante) => ipcRenderer.invoke("buscar", texto, sigue, adelante),
+  alBuscar: (hacer) => ipcRenderer.on("buscar", () => hacer()),
+  alHallar: (hacer) => ipcRenderer.on("hallado", (_e, r) => hacer(r)),
+  menu: () => ipcRenderer.invoke("menu"),
   esMac: process.platform === "darwin",
 });

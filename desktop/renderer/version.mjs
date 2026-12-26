@@ -28,4 +28,5 @@ $("#despues").onclick = () => version.cerrar();
 addEventListener("keydown", (e) => e.key === "Escape" && version.cerrar());
 version.alCambiar(pintar);
 fijo = await version.estado();
+document.body.classList.toggle("oscuro", fijo.oscuro);
 pintar(fijo);

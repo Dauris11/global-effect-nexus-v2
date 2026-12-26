@@ -70,6 +70,7 @@ function descartar(id) {
 function pintar(e) {
   ultimo = e;
   document.body.classList.toggle("mac", escritorio.esMac);
+  document.body.classList.toggle("oscuro", e.oscuro);
   $("#vistas").replaceChildren(...["portal", "registro"].map((v) => el("button", { type: "button", ariaPressed: String(e.vista === v), onclick: () => escritorio.ver(v) }, t[v])));
   // Un estudiante o un docente también puede usar la app: para quien no lleva contabilidad es solo el portal.
   const soloPortal = e.conexion === "sin_permiso" && e.vista === "portal" && !(e.cuenta.pendientes + e.cuenta.atencion);
@@ -102,6 +103,37 @@ function pintar(e) {
 
 document.documentElement.lang = idioma;
 $("#acciones").replaceChildren(...Object.entries(t.tipo).map(([tipo, nombre]) => el("button", { type: "button", className: "principal", onclick: () => abrirFormulario(ultimo, tipo) }, nombre)));
+Object.assign($("#menu"), { hidden: escritorio.esMac, ariaLabel: t.menu, title: t.menu, onclick: () => escritorio.menu() });
+$("#menu").append(...[0, 1, 2].map(() => el("i")));
+
+const campo = $("#buscar input");
+let buscado = "";
+const buscar = (adelante = true) => {
+  const texto = campo.value;
+  if (!texto) $("#buscar output").textContent = "";
+  void escritorio.buscar(texto, texto === buscado, adelante);
+  buscado = texto;
+};
+const cerrarBuscar = () => {
+  $("#buscar").hidden = true;
+  campo.value = buscado = $("#buscar output").textContent = "";
+  void escritorio.buscar("");
+};
+campo.placeholder = campo.ariaLabel = t.buscar;
+campo.oninput = () => buscar();
+campo.onkeydown = (e) => e.key === "Enter" && e.shiftKey && (e.preventDefault(), buscar(false));
+$("#buscar").onsubmit = (e) => (e.preventDefault(), buscar());
+$("#buscar").onkeydown = (e) => e.key === "Escape" && cerrarBuscar();
+$("#anterior").onclick = () => buscar(false);
+$("#cerrarBuscar").onclick = cerrarBuscar;
+for (const [id, nombre] of [["#anterior", t.anterior], ["#siguiente", t.siguiente], ["#cerrarBuscar", t.cerrarBuscar]]) $(id).ariaLabel = $(id).title = nombre;
+escritorio.alBuscar(() => {
+  $("#buscar").hidden = false;
+  campo.focus();
+  campo.select();
+});
+escritorio.alHallar(({ n, de }) => ($("#buscar output").textContent = `${n}/${de}`));
+
 escritorio.alCambiar(pintar);
 void escritorio.estado();
 // El sistema avisa antes que cualquier reloj: al volver la red se sube en el momento.

@@ -1,9 +1,10 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { app, BrowserWindow, net, shell } from "electron";
+import { app, BrowserWindow, dialog, session, shell } from "electron";
 import electronUpdater from "electron-updater";
 
 import { VERSIONES } from "../config.mjs";
+import { t } from "./textos.mjs";
 import { appDe, bajar, cambiarAlCerrar, sacar, sePuedeCambiar } from "./version-mac.mjs";
 
 /**
@@ -14,6 +15,7 @@ import { appDe, bajar, cambiarAlCerrar, sacar, sePuedeCambiar } from "./version-
  * cierra, queda el botón de la barra y se instala al cerrar la app. Lo guardado en la PC no se toca en ningún caso.
  */
 const CADA = 4 * 60 * 60_000;
+const REINTENTO = 5 * 60_000;
 const ID = "do.globaleffect.portal";
 /** Lo usa la prueba de GitHub para aceptar sin nadie delante. */
 const solo = process.argv.includes("--actualizar-solo");
@@ -30,6 +32,7 @@ function poner(cambio) {
   const antes = estado.fase;
   estado = { ...estado, ...cambio };
   if (hoja && !hoja.isDestroyed()) hoja.webContents.send("version", estado);
+  opciones.ventana()?.setProgressBar(estado.fase === "bajando" ? estado.avance / 100 : -1);
   if (estado.fase !== antes) opciones.avisar();
   if (solo && estado.fase === "lista") instalar();
 }
@@ -40,8 +43,8 @@ export function vigilarVersiones(o) {
   opciones = o;
   if (!app.isPackaged) return;
   instalador = process.platform === "darwin" ? enMac() : enWindows();
-  void mirar();
-  setInterval(() => void mirar(), CADA);
+  const vuelta = async () => setTimeout(vuelta, (await mirar()) === false ? REINTENTO : CADA);
+  void vuelta();
 }
 
 async function mirar() {
@@ -53,6 +56,7 @@ async function mirar() {
     console.error("[versión]", error?.message);
     // Sin internet y sin nada empezado no hay de qué avisar: se vuelve a mirar más tarde.
     if (estado.fase) poner({ fase: "error" });
+    return false;
   } finally {
     trabajando = false;
   }
@@ -60,9 +64,23 @@ async function mirar() {
 
 function encontrada(version) {
   poner({ fase: "bajando", version, avance: 0 });
-  // Una vez por versión y por arranque: quien la cerró ya sabe dónde está.
-  if (vista !== version) abrirVersion();
-  vista = version;
+  asomarVersion();
+}
+
+/** Una vez por versión y por arranque: quien la cerró ya sabe dónde está. Con la app en segundo plano espera a que vuelva. */
+export function asomarVersion() {
+  if (!estado.fase || vista === estado.version || !opciones.ventana()?.isVisible()) return;
+  vista = estado.version;
+  abrirVersion();
+}
+
+/** Desde el menú: aquí sí se contesta aunque no haya nada nuevo. */
+export async function buscarVersion() {
+  if (estado.fase) return abrirVersion();
+  const bien = app.isPackaged ? await mirar() : true;
+  if (estado.fase) return;
+  const w = opciones?.ventana();
+  await dialog.showMessageBox(...(w ? [w] : []), { type: "info", message: bien === false ? t.sinRed : t.alDia(app.getVersion()), buttons: [t.aceptar] });
 }
 
 /** Va en ventana propia: el portal es una vista que tapa la pantalla de la app. */
@@ -94,7 +112,7 @@ export function abrirVersion() {
 }
 
 export const accionesVersion = {
-  "version:estado": () => ({ ...estado, actual: app.getVersion(), mac: process.platform === "darwin" }),
+  "version:estado": () => ({ ...estado, oscuro: opciones.oscuro(), actual: app.getVersion(), mac: process.platform === "darwin" }),
   "version:cerrar": () => hoja?.close(),
   "version:instalar": () => instalar(),
   "version:reintentar": () => void mirar(),
@@ -124,7 +142,9 @@ function enWindows() {
 function enMac() {
   const destino = appDe(app.getPath("exe"));
   const carpeta = join(app.getPath("userData"), "version");
-  const pedir = (url) => net.fetch(url, { cache: "no-store" });
+  // Sesión en memoria, sin cookies: la normal espera al Llavero, que tras cada versión puede estar pidiendo permiso.
+  const red = session.fromPartition("version");
+  const pedir = (url, o) => red.fetch(url, { cache: "no-store", ...o });
   let nueva = null;
   let dmg = null;
   let reabrir = false;
@@ -139,7 +159,7 @@ function enMac() {
 
   return {
     async mirar() {
-      const r = await net.fetch(`${VERSIONES}/latest/download/mac.json`, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+      const r = await pedir(`${VERSIONES}/latest/download/mac.json`, { signal: AbortSignal.timeout(20_000) });
       if (!r.ok) return;
       const { version, [process.arch]: huellas } = await r.json();
       if (!/^\d+\.\d+\.\d+$/.test(version) || !huellas) return;

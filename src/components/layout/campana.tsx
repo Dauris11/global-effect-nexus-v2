@@ -113,10 +113,13 @@ function CampanaConAvisos({ avisos, sinLeer }: DatosCampana) {
 
     document.addEventListener("visibilitychange", refrescar);
     navigator.serviceWorker?.addEventListener("message", alMensaje);
+    // La app de escritorio no tiene service worker que avise: lanza este evento.
+    window.addEventListener("ge:aviso", refrescar);
 
     return () => {
       document.removeEventListener("visibilitychange", refrescar);
       navigator.serviceWorker?.removeEventListener("message", alMensaje);
+      window.removeEventListener("ge:aviso", refrescar);
     };
   }, [routerAvisos]);
 

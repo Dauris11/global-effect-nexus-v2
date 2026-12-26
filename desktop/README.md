@@ -10,6 +10,14 @@ El Portal GlobalEffect en una ventana propia, con la contabilidad disponible aun
   entrar otra vez al portal para que suba lo pendiente; mientras no haya internet se puede registrar igual.
 - **Sin portada:** abre en `/login`, que lleva a Inicio a quien ya tiene sesión (`src/proxy.ts`), con su propio marco
   (`src/components/auth/marco-app.tsx`).
+- **Avisos:** los de la campana salen como notificación del sistema y al pulsarlos abren su página. La app pregunta cada minuto
+  a `/api/escritorio/avisos` (Electron no tiene push) y recuerda los que ya enseñó. El número va en el icono. Al cerrar la
+  ventana sigue avisando (en Windows, junto al reloj) si se marcó «Confiar en este dispositivo»; se apaga en el menú. En Mac
+  hay que aceptar el permiso la primera vez, y solo funciona abierta desde Aplicaciones, no desde la terminal.
+- **Menú** (`main/menu.mjs`; en Windows, el botón de la barra): ventanas nuevas y su disposición, tamaño del texto, buscar en la
+  página, imprimir, PDF, buscar actualizaciones, abrir al iniciar sesión y probar las notificaciones. Botón derecho con copiar,
+  pegar y ortografía. La barra sigue el tema del portal y la ventana recuerda su lugar.
+- **Compartir pantalla** en reuniones: el selector de macOS 15 o el propio (`main/compartir.mjs`).
 - **Google** no permite entrar en una ventana incrustada: se abre el navegador y se vuelve con `globaleffect://entrar`
   (`main/google.mjs`, `/abrir-app`). El código que vuelve es de un solo uso y solo sirve en la app que lo pidió.
 - **No se duplica:** cada registro lleva un identificador y el portal lo guarda en la misma transacción que el movimiento.
@@ -27,6 +35,8 @@ internet no se pide contraseña: protege la cuenta de Windows, así que cada per
 | `main/reglas.mjs` | Comprobaciones antes de guardar (el servidor vuelve a validar) |
 | `main/motor.mjs` | Sincronización |
 | `main/index.mjs` | Ventana y vista del portal |
+| `main/avisos.mjs` | Notificaciones |
+| `main/web.mjs` | Reglas de las páginas: enlaces, ventanas y botón derecho |
 | `main/google.mjs` | Entrar con Google por el navegador |
 | `main/actualizar.mjs` | Versiones nuevas: descarga, ventana e instalación |
 | `main/version-mac.mjs` | Descarga, comprobación y cambio de la app en Mac |
