@@ -86,6 +86,11 @@ prueba("plantilla: «solo adelante» fuerza paso a paso", cfg.presentacion === "
 prueba("plantilla: «al cerrar» pasa a «al entregar» (no trae fecha)", cfg.revision === "al_entregar");
 prueba("plantilla: intentos fuera de rango vuelven a 1", cfg.intentosMax === 1 && cfg.duracionMin === 45);
 prueba("plantilla: basura da los valores por defecto", ex.configDePlantilla("x").navegacion === "libre" && ex.configDePlantilla(null).mostrarNota);
+const varias = ex.configDePlantilla({ navegacion: "secuencial", presentacion: "varias", porPagina: 5 });
+prueba("plantilla: «varias» vale con «solo adelante»", varias.presentacion === "varias" && varias.porPagina === 5);
+prueba("plantilla: «varias» sin número pasa a una", ex.configDePlantilla({ presentacion: "varias", porPagina: 99 }).presentacion === "una");
+prueba("tamaño de pantalla", ex.tamanoDePagina("una", 5, 12) === 1 && ex.tamanoDePagina("varias", 5, 12) === 5 && ex.tamanoDePagina("todas", null, 12) === 12);
+prueba("inicio de pantalla", [0, 4, 5, 11].map((n) => ex.inicioDePagina(n, 5)).join() === "0,0,5,10" && ex.inicioDePagina(-1, 5) === 0);
 const leidas = ex.preguntasDePlantilla([
   { tipo: "verdadero_falso", enunciado: "¿?", puntos: 2, datos: {}, clave: { valor: false }, explicacion: null },
   { tipo: "verdadero_falso", enunciado: "", puntos: 2, datos: {}, clave: { valor: false } },

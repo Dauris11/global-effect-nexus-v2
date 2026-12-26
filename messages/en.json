@@ -13376,7 +13376,7 @@
       "layout": "Questions per screen",
       "layoutOne": "One per screen",
       "layoutAll": "All on one page",
-      "layoutForced": "With \"Forward only\" the student sees one question per screen.",
+      "layoutForced": "With \"forward only\", once the student moves on they can't return to the previous screen.",
       "review": "When can they review their answers?",
       "reviewSubmit": "On submit",
       "reviewClose": "When the exam closes",
@@ -13394,7 +13394,9 @@
       "groupAttempts": "Attempts",
       "groupReview": "Review and grade",
       "attemptsHint": "With 1, the student can't retake it.",
-      "preview": "View as student"
+      "preview": "View as student",
+      "layoutSome": "Several per screen",
+      "perPage": "How many per screen?"
     },
     "results": {
       "empty": "No one has taken it yet",
@@ -13474,7 +13476,8 @@
       "canGoBack": "You can return to previous questions",
       "layout": {
         "una": "One question per screen",
-        "todas": "All questions on one page"
+        "todas": "All questions on one page",
+        "varias": "{n} questions per screen"
       },
       "counts": {
         "mejor": "Your best attempt counts",
@@ -13487,7 +13490,8 @@
       },
       "preview": "Preview: this is what the student sees. None of your answers are saved.",
       "exitPreview": "Exit preview",
-      "uploadHere": "The student uploads their file here ({formatos})"
+      "uploadHere": "The student uploads their file here ({formatos})",
+      "progressRange": "Questions {desde} to {hasta} of {total}"
     },
     "errors": {
       "enunciado": "Write the question.",
@@ -13513,7 +13517,8 @@
       "formato_no_admitido": "That file type isn't accepted here.",
       "zip_ejecutable": "The ZIP contains programs or disallowed paths.",
       "muy_grande": "The file is over 10 MB.",
-      "error": "Couldn't save. Try again."
+      "error": "Couldn't save. Try again.",
+      "por_pagina": "Questions per screen must be between 2 and 20."
     },
     "templates": {
       "save": "Save as template",

@@ -22,9 +22,28 @@ export function esTipoPregunta(v: unknown): v is TipoPregunta {
 
 export const NAVEGACIONES = ["libre", "secuencial"] as const;
 export type Navegacion = (typeof NAVEGACIONES)[number];
-/** «una» pregunta por pantalla (paso a paso) o «todas» en una página; «todas» solo con navegación libre. */
-export const PRESENTACIONES = ["una", "todas"] as const;
+/** «una» pregunta por pantalla, «varias» (`porPagina`) o «todas» en una página; «todas» solo con navegación libre. */
+export const PRESENTACIONES = ["una", "varias", "todas"] as const;
 export type Presentacion = (typeof PRESENTACIONES)[number];
+export const MINIMO_POR_PAGINA = 2;
+export const MAXIMO_POR_PAGINA = 20;
+export const POR_PAGINA_INICIAL = 5;
+
+export const esPorPagina = (n: number) => Number.isInteger(n) && n >= MINIMO_POR_PAGINA && n <= MAXIMO_POR_PAGINA;
+
+/** Cuántas preguntas caben en cada pantalla. */
+export function tamanoDePagina(presentacion: Presentacion, porPagina: number | null, total: number): number {
+  if (presentacion === "todas") return Math.max(1, total);
+  return presentacion === "varias" ? Math.max(1, porPagina ?? 1) : 1;
+}
+
+/**
+ * La primera pregunta de la pantalla donde está `posicion`. En «solo hacia adelante» marca hasta dónde se puede
+ * volver: se avanza por pantalla, así que dentro de la misma se contesta en cualquier orden.
+ */
+export function inicioDePagina(posicion: number, tamano: number): number {
+  return Math.max(0, Math.floor(posicion / tamano) * tamano);
+}
 export const REVISIONES = ["nunca", "al_entregar", "al_cerrar"] as const;
 export type Revision = (typeof REVISIONES)[number];
 export const CUENTA_INTENTO = ["mejor", "ultimo"] as const;
@@ -94,7 +113,7 @@ export function paraEstudiante(p: Pregunta): PreguntaEstudiante {
  */
 export function intentoDeVistaPrevia(
   examen: { id: string; titulo: string; preguntas: Pregunta[] },
-  vista: { navegacion: Navegacion; presentacion: Presentacion; barajarPreguntas: boolean; barajarOpciones: boolean },
+  vista: { navegacion: Navegacion; presentacion: Presentacion; porPagina: number | null; barajarPreguntas: boolean; barajarOpciones: boolean },
 ) {
   const preguntas = examen.preguntas.map(paraEstudiante).map((p) =>
     vista.barajarOpciones && p.datos.opciones ? { ...p, datos: { ...p.datos, opciones: barajar(p.datos.opciones, `vista:${p.id}`) } } : p,
@@ -109,6 +128,7 @@ export function intentoDeVistaPrevia(
     ahora: "",
     navegacion: vista.navegacion,
     presentacion: vista.presentacion,
+    porPagina: vista.porPagina,
     posicionMinima: 0,
     preguntas: vista.barajarPreguntas ? barajar(preguntas, "vista") : preguntas,
     respuestas: {},
@@ -331,6 +351,7 @@ export type ConfigPlantilla = {
   cuentaIntento: CuentaIntento;
   navegacion: Navegacion;
   presentacion: Presentacion;
+  porPagina: number | null;
   revision: Revision;
   mostrarRespuestas: boolean;
   mostrarNota: boolean;
@@ -351,12 +372,16 @@ export function configDePlantilla(v: unknown): ConfigPlantilla {
   const intentos = Number(o.intentosMax);
   const navegacion = de(NAVEGACIONES, o.navegacion, "libre");
   const revision = de(REVISIONES, o.revision, "al_entregar");
+  const porPagina = esPorPagina(Number(o.porPagina)) ? Number(o.porPagina) : null;
+  const pedida = de(PRESENTACIONES, o.presentacion, "una");
+  const imposible = (pedida === "todas" && navegacion === "secuencial") || (pedida === "varias" && porPagina === null);
   return {
     duracionMin: Number.isInteger(duracion) && duracion >= 1 && duracion <= 600 ? duracion : null,
     intentosMax: Number.isInteger(intentos) && intentos >= 1 && intentos <= MAXIMO_INTENTOS ? intentos : 1,
     cuentaIntento: de(CUENTA_INTENTO, o.cuentaIntento, "mejor"),
     navegacion,
-    presentacion: navegacion === "secuencial" ? "una" : de(PRESENTACIONES, o.presentacion, "una"),
+    presentacion: imposible ? "una" : pedida,
+    porPagina,
     revision: revision === "al_cerrar" ? "al_entregar" : revision,
     mostrarRespuestas: o.mostrarRespuestas !== false,
     mostrarNota: o.mostrarNota !== false,

@@ -36,9 +36,24 @@ await enPrueba(async (una) => {
   );
   console.log("✓ publicado sale con las reglas del docente");
 
+  // Varias por pantalla y solo hacia adelante: al recargar se vuelve al INICIO de la pantalla, no a la última contestada.
+  const { ids } = await una(
+    `WITH n AS (INSERT INTO examen_pregunta (asignacion_id, orden, tipo, enunciado, puntos, clave)
+       SELECT $1, g, 'verdadero_falso', '¿?', 1, '{"valor":true}' FROM generate_series(1, 4) g RETURNING id)
+     SELECT array_agg(id::text) AS ids FROM n`, [examen]) as unknown as { ids: string[] };
+  await una("UPDATE examen_config SET navegacion = 'secuencial', presentacion = 'varias', por_pagina = 2 WHERE asignacion_id = $1", [examen]);
+  const { id: intento } = await una(
+    "INSERT INTO examen_intento (asignacion_id, estudiante_id, numero, orden_preguntas) VALUES ($1, $2, 1, $3::uuid[]) RETURNING id", [examen, estudiante, ids]);
+  await una("INSERT INTO examen_respuesta (intento_id, pregunta_id) VALUES ($1, $2)", [intento, ids[3]]);
+  const { intentoParaEstudiante } = await import("../src/server/examenes/consultas");
+  const abierto = await intentoParaEstudiante(estudiante, intento as unknown as string);
+  assert.ok(abierto && !("cerrado" in abierto));
+  assert.deepEqual([abierto.presentacion, abierto.porPagina, abierto.posicionMinima], ["varias", 2, 2]);
+  console.log("✓ varias por pantalla con «solo hacia adelante» vuelve al inicio de la pantalla");
+
   const docente = await examenParaDocente(null, examen);
-  const vista = intentoDeVistaPrevia(docente!, { navegacion: "libre", presentacion: "una", barajarPreguntas: true, barajarOpciones: true });
+  const vista = intentoDeVistaPrevia(docente!, { navegacion: "libre", presentacion: "varias", porPagina: 2, barajarPreguntas: true, barajarOpciones: true });
   assert.ok(!JSON.stringify(vista).includes("correctas"), "la vista previa no lleva la clave");
-  assert.equal(vista.preguntas[0].datos.opciones?.length, 2);
+  assert.equal(vista.preguntas.find((p) => p.tipo === "seleccion_unica")?.datos.opciones?.length, 2);
   console.log("✓ la vista previa no enseña la respuesta correcta");
 });

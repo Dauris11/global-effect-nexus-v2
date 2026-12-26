@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { TextoConFormato } from "@/components/ui/texto-con-formato";
 import { useRouter } from "@/i18n/navigation";
-import type { PreguntaEstudiante, Respuesta } from "@/lib/examenes";
+import { inicioDePagina, tamanoDePagina, type PreguntaEstudiante, type Respuesta } from "@/lib/examenes";
 import { cn } from "@/lib/utils";
 import { entregarIntentoExamen, guardarRespuestaExamen, type ErrorExamen } from "@/server/examenes/acciones";
 import type { IntentoEnCurso } from "@/server/examenes/consultas";
@@ -32,8 +32,7 @@ function reloj(segundos: number): string {
 }
 
 /**
- * El examen, una pregunta por pantalla (paso a paso) o todas en una página, según lo elija el docente; en
- * los dos se ve cuántas son y por cuál va. Cada respuesta se guarda sola (al tocar, al dejar de escribir y al
+ * El examen, con una, varias o todas las preguntas por pantalla, según lo elija el docente; siempre se ve cuántas son y por cuál va. Cada respuesta se guarda sola (al tocar, al dejar de escribir y al
  * cambiar de pregunta), así un corte de luz o de datos no borra nada. El reloj es el del servidor: aquí solo
  * se muestra, y al llegar a cero se entrega lo que haya.
  *
@@ -43,6 +42,7 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
   const t = useTranslations("examenes");
   const router = useRouter();
   const [enviando, iniciar] = useTransition();
+  /** La primera pregunta de la pantalla actual. */
   const [indice, setIndice] = useState(intento.posicionMinima);
   const [respuestas, setRespuestas] = useState<Record<string, Respuesta | null>>(
     Object.fromEntries(Object.entries(intento.respuestas).map(([id, r]) => [id, r.respuesta])),
@@ -63,9 +63,11 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
   const respuestasRef = useRef(respuestas);
 
   const total = intento.preguntas.length;
-  const pregunta = intento.preguntas[indice];
+  const tamano = tamanoDePagina(intento.presentacion, intento.porPagina, total);
+  const fin = Math.min(indice + tamano, total);
   const secuencial = intento.navegacion === "secuencial";
-  const todas = intento.presentacion === "todas";
+  const todas = intento.presentacion === "todas" || (tamano > 1 && tamano >= total);
+  const avance = tamano > 1 ? t("take.progressRange", { desde: indice + 1, hasta: fin, total }) : t("take.progress", { n: indice + 1, total });
   const enBlanco = intento.preguntas.flatMap((p, i) => (respondida(respuestas[p.id], archivos[p.id]) ? [] : [i]));
   const contestadas = total - enBlanco.length;
 
@@ -96,7 +98,7 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
 
   const tarjeta = (p: PreguntaEstudiante, n: number) => (
     <section key={p.id} id={`pregunta-${n}`} aria-label={t("take.progress", { n, total })} className="scroll-mt-36 space-y-4 rounded-card border border-linea bg-card p-4 shadow-card sm:p-6">
-      {todas && <p className="text-label font-semibold tabular-nums text-tinta-2">{t("take.progress", { n, total })}</p>}
+      {tamano > 1 && <p className="text-label font-semibold tabular-nums text-tinta-2">{t("take.progress", { n, total })}</p>}
       <div className="flex items-start justify-between gap-3">
         <TextoConFormato texto={p.enunciado} className="text-base" />
         <span className="text-meta shrink-0 tabular-nums">{t("builder.points", { n: p.puntos })}</span>
@@ -114,27 +116,35 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
     </section>
   );
 
-  function ir(destino: number) {
-    if (destino < 0 || destino >= total || (secuencial && destino < minimo)) return;
+  const mostrar = (i: number) => document.getElementById(`pregunta-${i + 1}`)?.scrollIntoView({ block: "start" });
+
+  /** Pasa a la pantalla donde está la pregunta `objetivo`. */
+  function ir(objetivo: number) {
+    if (objetivo < 0 || objetivo >= total || (secuencial && objetivo < minimo)) return;
+    const destino = inicioDePagina(objetivo, tamano);
+    if (destino === indice) return mostrar(objetivo);
     detenerTemporizadores();
-    const actual = pregunta.id;
+    const visibles = intento.preguntas.slice(indice, fin).map((p) => p.id);
     setError(null);
     iniciar(async () => {
       // En «solo hacia adelante» se guarda aunque esté en blanco: esa marca es la que impide volver.
       // y se marca la de destino: recargar no devuelve a la anterior.
       const avanza = secuencial && destino > indice;
-      const ok = await guardar(actual, avanza, avanza ? intento.preguntas[destino].id : undefined);
-      if (!ok) return;
+      // Primero todo lo escrito en esta pantalla; la marca va al final, porque desde ella ya no se puede volver.
+      const guardadas = await Promise.all(visibles.map((id) => guardar(id)));
+      if (guardadas.includes(false)) return;
+      if (avanza && !(await guardar(visibles[0], true, intento.preguntas[destino].id))) return;
       if (secuencial) setMinimo((m) => Math.max(m, destino));
       setIndice(destino);
-      window.scrollTo({ top: 0 });
+      if (objetivo === destino) window.scrollTo({ top: 0 });
+      // La pregunta todavía no está pintada: se busca en el siguiente cuadro.
+      else requestAnimationFrame(() => requestAnimationFrame(() => mostrar(objetivo)));
     });
   }
 
   function irAEnBlanco(i: number) {
     setConfirmando(false);
-    if (todas) document.getElementById(`pregunta-${i + 1}`)?.scrollIntoView({ block: "start" });
-    else ir(i);
+    ir(i);
   }
 
   const entregar = useCallback(() => {
@@ -187,7 +197,7 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
       <div className="sticky top-[60px] z-20 -mx-4 space-y-2 border-b border-linea bg-background/95 px-4 py-3 backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           <span className="text-label font-medium tabular-nums">
-            {todas ? t("take.answered", { n: contestadas, total }) : t("take.progress", { n: indice + 1, total })}
+            {todas ? t("take.answered", { n: contestadas, total }) : avance}
           </span>
           {restante !== null && (
             <span role="timer" aria-live={restante <= 60 ? "assertive" : "off"}
@@ -198,19 +208,19 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
           )}
         </div>
         <Progress
-          value={((todas ? contestadas : indice + 1) / total) * 100}
-          aria-label={todas ? t("take.answered", { n: contestadas, total }) : t("take.progress", { n: indice + 1, total })}
+          value={((todas ? contestadas : fin) / total) * 100}
+          aria-label={todas ? t("take.answered", { n: contestadas, total }) : avance}
         />
       </div>
 
       {!secuencial && !todas && total > 1 && (
         <nav aria-label={t("take.jump")} className="flex flex-wrap gap-2">
           {intento.preguntas.map((p, i) => (
-            <button key={p.id} type="button" onClick={() => ir(i)} aria-current={i === indice ? "step" : undefined}
+            <button key={p.id} type="button" onClick={() => ir(i)} aria-current={i >= indice && i < fin ? "step" : undefined}
               aria-label={t("take.goTo", { n: i + 1 })}
               className={cn(
                 "text-label size-11 rounded-full border font-medium tabular-nums",
-                i === indice ? "border-(--btn-primary-bg) bg-(--btn-primary-bg) text-(--btn-primary-fg)" : respondida(respuestas[p.id], archivos[p.id]) ? "border-marca-300 bg-marca-50 text-marca-700" : "border-linea-fuerte",
+                i >= indice && i < fin ? "border-(--btn-primary-bg) bg-(--btn-primary-bg) text-(--btn-primary-fg)" : respondida(respuestas[p.id], archivos[p.id]) ? "border-marca-300 bg-marca-50 text-marca-700" : "border-linea-fuerte",
               )}>
               {i + 1}
             </button>
@@ -218,7 +228,7 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
         </nav>
       )}
 
-      {todas ? intento.preguntas.map((p, i) => tarjeta(p, i + 1)) : tarjeta(pregunta, indice + 1)}
+      {intento.preguntas.slice(indice, fin).map((p, i) => tarjeta(p, indice + i + 1))}
 
       {error && (
         <p role="alert" className="text-label flex items-center gap-2 rounded-control bg-tinta px-3 py-2 text-background">
@@ -256,14 +266,14 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-linea bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
         <div className="mx-auto flex max-w-2xl items-center gap-2">
           {!todas && (
-            <Button size="lg" variant="outline" onClick={() => ir(indice - 1)} disabled={indice === 0 || (secuencial && indice <= minimo) || enviando}>
+            <Button size="lg" variant="outline" onClick={() => ir(indice - tamano)} disabled={indice === 0 || (secuencial && indice <= minimo) || enviando}>
               <ChevronLeft aria-hidden />
               {t("take.prev")}
             </Button>
           )}
           <span className="flex-1" />
-          {!todas && indice < total - 1 ? (
-            <Button size="lg" onClick={() => ir(indice + 1)} cargando={enviando}>
+          {fin < total ? (
+            <Button size="lg" onClick={() => ir(fin)} cargando={enviando}>
               {t("take.next")}
               <ChevronRight aria-hidden />
             </Button>

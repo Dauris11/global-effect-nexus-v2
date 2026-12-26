@@ -13376,7 +13376,7 @@
       "layout": "Preguntas por pantalla",
       "layoutOne": "Una por pantalla",
       "layoutAll": "Todas en una página",
-      "layoutForced": "Con «Solo hacia adelante» el estudiante ve una pregunta por pantalla.",
+      "layoutForced": "Con «Solo hacia adelante», al pasar de pantalla el estudiante ya no vuelve a la anterior.",
       "review": "¿Cuándo puede revisar sus respuestas?",
       "reviewSubmit": "Al entregar",
       "reviewClose": "Al cerrar el examen",
@@ -13394,7 +13394,9 @@
       "groupAttempts": "Intentos",
       "groupReview": "Revisión y nota",
       "attemptsHint": "Con 1, el estudiante no puede repetirlo.",
-      "preview": "Ver como estudiante"
+      "preview": "Ver como estudiante",
+      "layoutSome": "Varias por pantalla",
+      "perPage": "¿Cuántas por pantalla?"
     },
     "results": {
       "empty": "Nadie lo ha tomado todavía",
@@ -13474,7 +13476,8 @@
       "canGoBack": "Puedes volver a preguntas anteriores",
       "layout": {
         "una": "Una pregunta por pantalla",
-        "todas": "Todas las preguntas en una página"
+        "todas": "Todas las preguntas en una página",
+        "varias": "{n} preguntas por pantalla"
       },
       "counts": {
         "mejor": "Cuenta tu mejor intento",
@@ -13487,7 +13490,8 @@
       },
       "preview": "Vista previa: así lo ve el estudiante. Nada de lo que contestes se guarda.",
       "exitPreview": "Salir de la vista previa",
-      "uploadHere": "Aquí el estudiante sube su archivo ({formatos})"
+      "uploadHere": "Aquí el estudiante sube su archivo ({formatos})",
+      "progressRange": "Preguntas {desde} a {hasta} de {total}"
     },
     "errors": {
       "enunciado": "Escribe la pregunta.",
@@ -13513,7 +13517,8 @@
       "formato_no_admitido": "Ese tipo de archivo no se acepta aquí.",
       "zip_ejecutable": "El ZIP trae programas o rutas no permitidas.",
       "muy_grande": "El archivo pasa de 10 MB.",
-      "error": "No se pudo guardar. Inténtalo de nuevo."
+      "error": "No se pudo guardar. Inténtalo de nuevo.",
+      "por_pagina": "Las preguntas por pantalla van de 2 a 20."
     },
     "templates": {
       "save": "Guardar como plantilla",

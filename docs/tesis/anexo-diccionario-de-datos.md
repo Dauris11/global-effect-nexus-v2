@@ -998,7 +998,8 @@ Configuración de un examen (apertura, duración, intentos, navegación, present
 | `barajar_opciones` | Barajar opciones. Por defecto: `false`. | `boolean` |  | No |  |
 | `created_at` | Fecha y hora de creación del registro. Por defecto: `now()`. | `timestamptz` |  | No |  |
 | `updated_at` | Fecha y hora de la última modificación. Por defecto: `now()`. | `timestamptz` |  | No |  |
-| `presentacion` | Presentacion. Por defecto: `'una'`. | `text` |  | No |  |
+| `presentacion` | Una, varias o todas las preguntas por pantalla. Por defecto: `'una'`. | `text` |  | No |  |
+| `por_pagina` | Preguntas por pantalla (2 a 20) cuando la presentación es «varias». | `integer` |  | Sí |  |
 
 ### `examen_pregunta`
 

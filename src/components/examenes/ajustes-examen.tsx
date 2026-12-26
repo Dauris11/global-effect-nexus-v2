@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Interruptor } from "@/components/ui/interruptor";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
-import { MAXIMO_INTENTOS, type CuentaIntento, type Navegacion, type Presentacion, type Revision } from "@/lib/examenes";
+import { esPorPagina, MAXIMO_INTENTOS, MAXIMO_POR_PAGINA, MINIMO_POR_PAGINA, POR_PAGINA_INICIAL, type CuentaIntento, type Navegacion, type Presentacion, type Revision } from "@/lib/examenes";
 import { cn } from "@/lib/utils";
 import { guardarConfigExamen, type ErrorExamen } from "@/server/examenes/acciones";
 import type { ExamenDocente } from "@/server/examenes/consultas";
@@ -61,7 +61,7 @@ function Seccion({ titulo, children }: { titulo: string; children: React.ReactNo
 }
 
 /** Lo que cambia la pantalla del estudiante: con esto se arma la vista previa, aunque no se haya guardado. */
-export type AjustesDeVista = { navegacion: Navegacion; presentacion: Presentacion; barajarPreguntas: boolean; barajarOpciones: boolean };
+export type AjustesDeVista = { navegacion: Navegacion; presentacion: Presentacion; porPagina: number | null; barajarPreguntas: boolean; barajarOpciones: boolean };
 
 /** Cómo se toma el examen. La primera vez que se guarda lo publica y avisa a los estudiantes. */
 export function AjustesExamen({ examen, onVista }: { examen: ExamenDocente; onVista: (ajustes: AjustesDeVista) => void }) {
@@ -77,11 +77,18 @@ export function AjustesExamen({ examen, onVista }: { examen: ExamenDocente; onVi
   const [cuenta, setCuenta] = useState<CuentaIntento>(c.cuentaIntento);
   const [navegacion, setNavegacion] = useState<Navegacion>(c.navegacion);
   const [presentacion, setPresentacion] = useState<Presentacion>(c.presentacion);
+  const [porPagina, setPorPagina] = useState(String(c.porPagina ?? POR_PAGINA_INICIAL));
   const [revision, setRevision] = useState<Revision>(c.revision);
   const [mostrarNota, setMostrarNota] = useState(c.mostrarNota);
   const [mostrarRespuestas, setMostrarRespuestas] = useState(c.mostrarRespuestas);
   const [barajarPreguntas, setBarajarPreguntas] = useState(c.barajarPreguntas);
   const [barajarOpciones, setBarajarOpciones] = useState(c.barajarOpciones);
+
+  function cambiarNavegacion(n: Navegacion) {
+    setNavegacion(n);
+    // «Solo hacia adelante» no admite todas a la vista: no habría «adelante».
+    if (n === "secuencial" && presentacion === "todas") setPresentacion("una");
+  }
 
   function guardar(datos: FormData) {
     setError(null);
@@ -114,19 +121,23 @@ export function AjustesExamen({ examen, onVista }: { examen: ExamenDocente; onVi
       </Seccion>
 
       <Seccion titulo={t("groupView")}>
-        <Opciones nombre="navegacion" etiqueta={t("navigation")} valor={navegacion} onCambio={setNavegacion}
+        <Opciones nombre="navegacion" etiqueta={t("navigation")} valor={navegacion} onCambio={cambiarNavegacion}
           opciones={[{ valor: "libre", texto: t("navFree") }, { valor: "secuencial", texto: t("navForward") }]} />
 
-        {/* «Solo hacia adelante» obliga al paso a paso: con todas a la vista no habría «adelante». */}
-        {navegacion === "libre" ? (
-          <Opciones nombre="presentacion" etiqueta={t("layout")} valor={presentacion} onCambio={setPresentacion}
-            opciones={[{ valor: "una", texto: t("layoutOne") }, { valor: "todas", texto: t("layoutAll") }]} />
-        ) : (
-          <>
-            <input type="hidden" name="presentacion" value="una" />
-            <p className="text-meta">{t("layoutForced")}</p>
-          </>
+        <Opciones nombre="presentacion" etiqueta={t("layout")} valor={presentacion} onCambio={setPresentacion}
+          opciones={[
+            { valor: "una", texto: t("layoutOne") },
+            { valor: "varias", texto: t("layoutSome") },
+            ...(navegacion === "libre" ? [{ valor: "todas" as const, texto: t("layoutAll") }] : []),
+          ]} />
+        {presentacion === "varias" && (
+          <div className="space-y-2">
+            <Label htmlFor="ex-por-pagina">{t("perPage")}</Label>
+            <Input id="ex-por-pagina" name="por_pagina" type="number" inputMode="numeric" className="w-28" required
+              min={MINIMO_POR_PAGINA} max={MAXIMO_POR_PAGINA} value={porPagina} onChange={(e) => setPorPagina(e.target.value)} />
+          </div>
         )}
+        {navegacion === "secuencial" && <p className="text-meta">{t("layoutForced")}</p>}
 
         <div className="divide-y divide-linea">
           <Interruptores nombre="barajar_preguntas" etiqueta={t("shuffleQuestions")} activo={barajarPreguntas} onCambio={setBarajarPreguntas} />
@@ -173,8 +184,8 @@ export function AjustesExamen({ examen, onVista }: { examen: ExamenDocente; onVi
           {examen.listo ? <Save aria-hidden /> : <Send aria-hidden />}
           {examen.listo ? t("save") : t("publish")}
         </Button>
-        <Button type="button" variant="outline" disabled={examen.preguntas.length === 0}
-          onClick={() => onVista({ navegacion, presentacion: navegacion === "secuencial" ? "una" : presentacion, barajarPreguntas, barajarOpciones })}>
+        <Button type="button" variant="outline" disabled={examen.preguntas.length === 0 || (presentacion === "varias" && !esPorPagina(Number(porPagina)))}
+          onClick={() => onVista({ navegacion, presentacion, porPagina: presentacion === "varias" ? Number(porPagina) : null, barajarPreguntas, barajarOpciones })}>
           <Eye aria-hidden />
           {t("preview")}
         </Button>

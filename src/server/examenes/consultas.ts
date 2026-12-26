@@ -7,6 +7,8 @@ import {
   configDePlantilla,
   escalarNota,
   estadoDeRespuesta,
+  inicioDePagina,
+  tamanoDePagina,
   type EstadoDeRespuesta,
   paraEstudiante,
   puedeVerRevision,
@@ -38,6 +40,7 @@ export type ConfigExamen = {
   cuentaIntento: CuentaIntento;
   navegacion: Navegacion;
   presentacion: Presentacion;
+  porPagina: number | null;
   revision: Revision;
   mostrarRespuestas: boolean;
   mostrarNota: boolean;
@@ -53,6 +56,7 @@ const CONFIG_POR_DEFECTO: ConfigExamen = {
   cuentaIntento: "mejor",
   navegacion: "libre",
   presentacion: "una",
+  porPagina: null,
   revision: "al_entregar",
   mostrarRespuestas: true,
   mostrarNota: true,
@@ -65,7 +69,7 @@ const LOCAL_RD = (col: string) => `to_char(${col} AT TIME ZONE 'America/Santo_Do
 const COLUMNAS_CONFIG = `
   c.asignacion_id IS NOT NULL AS configurado,
   c.abre_en::text AS abre_en, ${LOCAL_RD("c.abre_en")} AS abre_local, c.duracion_min, c.intentos_max,
-  c.cuenta_intento, c.navegacion, c.presentacion, c.revision, c.mostrar_respuestas, c.mostrar_nota,
+  c.cuenta_intento, c.navegacion, c.presentacion, c.por_pagina, c.revision, c.mostrar_respuestas, c.mostrar_nota,
   c.barajar_preguntas, c.barajar_opciones`;
 
 type FilaConfig = {
@@ -77,6 +81,7 @@ type FilaConfig = {
   cuenta_intento: CuentaIntento | null;
   navegacion: Navegacion | null;
   presentacion: Presentacion | null;
+  por_pagina: number | null;
   revision: Revision | null;
   mostrar_respuestas: boolean | null;
   mostrar_nota: boolean | null;
@@ -94,6 +99,7 @@ function leerConfig(f: FilaConfig): ConfigExamen {
     cuentaIntento: f.cuenta_intento ?? "mejor",
     navegacion: f.navegacion ?? "libre",
     presentacion: f.presentacion ?? "una",
+    porPagina: f.por_pagina,
     revision: f.revision ?? "al_entregar",
     mostrarRespuestas: f.mostrar_respuestas ?? true,
     mostrarNota: f.mostrar_nota ?? true,
@@ -340,6 +346,7 @@ export type ExamenEstudiante = {
   cuentaIntento: CuentaIntento;
   navegacion: Navegacion;
   presentacion: Presentacion;
+  porPagina: number | null;
   revision: Revision;
   totalPreguntas: number;
   puntajeMaximo: number;
@@ -400,6 +407,7 @@ export async function examenParaEstudiante(estudianteId: string, asignacionId: s
       cuentaIntento: config.cuentaIntento,
       navegacion: config.navegacion,
       presentacion: config.presentacion,
+      porPagina: config.porPagina,
       revision: config.revision,
       totalPreguntas: f.total,
       puntajeMaximo: f.puntaje_maximo,
@@ -431,7 +439,8 @@ export type IntentoEnCurso = {
   ahora: string;
   navegacion: Navegacion;
   presentacion: Presentacion;
-  /** Secuencial: no se puede volver antes de esta pregunta. */
+  porPagina: number | null;
+  /** Secuencial: no se puede volver antes de esta pregunta (la primera de su pantalla). */
   posicionMinima: number;
   preguntas: PreguntaEstudiante[];
   respuestas: Record<string, { respuesta: Respuesta | null; archivoNombre: string | null }>;
@@ -448,11 +457,11 @@ export async function intentoParaEstudiante(
     await cerrarVencidos(cliente, { estudianteId });
     const { rows } = await cliente.query<{
       id: string; asignacion_id: string; titulo: string; numero: number; estado: string; vence_en: string | null;
-      orden: string[]; navegacion: Navegacion | null; presentacion: Presentacion | null; barajar_opciones: boolean | null; formatos: string[]; limite_mb: number;
+      orden: string[]; navegacion: Navegacion | null; presentacion: Presentacion | null; por_pagina: number | null; barajar_opciones: boolean | null; formatos: string[]; limite_mb: number;
       ahora: string;
     }>(
       `SELECT i.id, i.asignacion_id, a.titulo, i.numero, i.estado, i.vence_en::text, i.orden_preguntas AS orden, now()::text AS ahora,
-              c.navegacion, c.presentacion, c.barajar_opciones, a.formatos_permitidos AS formatos, a.limite_mb
+              c.navegacion, c.presentacion, c.por_pagina, c.barajar_opciones, a.formatos_permitidos AS formatos, a.limite_mb
          FROM public.examen_intento i
          JOIN public.asignacion a ON a.id = i.asignacion_id
          LEFT JOIN public.examen_config c ON c.asignacion_id = a.id
@@ -465,7 +474,9 @@ export async function intentoParaEstudiante(
 
     const [preguntas, respuestas] = await Promise.all([preguntasDeExamen(cliente, f.asignacion_id), respuestasDe(cliente, f.id)]);
     const ordenadas = ordenar(preguntas, f.orden);
-    const posicionMinima = ordenadas.reduce((max, p, i) => (respuestas.has(p.id) ? i : max), 0);
+    const presentacion = f.presentacion ?? "una";
+    const masLejos = ordenadas.reduce((max, p, i) => (respuestas.has(p.id) ? i : max), 0);
+    const posicionMinima = inicioDePagina(masLejos, tamanoDePagina(presentacion, f.por_pagina, ordenadas.length));
 
     return {
       id: f.id,
@@ -475,9 +486,8 @@ export async function intentoParaEstudiante(
       venceEn: f.vence_en,
       ahora: f.ahora,
       navegacion: f.navegacion ?? "libre",
-      // «Todas en una página» con «solo hacia adelante» no existe (lo impide la base); por si acaso, manda
-      // el paso a paso.
-      presentacion: f.navegacion === "secuencial" ? "una" : (f.presentacion ?? "una"),
+      presentacion,
+      porPagina: f.por_pagina,
       posicionMinima: f.navegacion === "secuencial" ? posicionMinima : 0,
       preguntas: ordenadas.map((p) => opcionesBarajadas(paraEstudiante(p), f.barajar_opciones ? f.id : null)),
       respuestas: Object.fromEntries(

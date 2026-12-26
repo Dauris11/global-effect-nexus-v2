@@ -36,10 +36,10 @@ export async function guardarPlantillaExamen(asignacionId: string, tituloEntrada
     const r = await enTransaccion(async (cliente) => {
       const { rows } = await cliente.query<{
         duracion_min: number | null; intentos_max: number | null; cuenta_intento: string | null; navegacion: string | null;
-        presentacion: string | null; revision: string | null; mostrar_respuestas: boolean | null; mostrar_nota: boolean | null;
+        presentacion: string | null; por_pagina: number | null; revision: string | null; mostrar_respuestas: boolean | null; mostrar_nota: boolean | null;
         barajar_preguntas: boolean | null; barajar_opciones: boolean | null; origen: unknown;
       }>(
-        `SELECT c.duracion_min, c.intentos_max, c.cuenta_intento, c.navegacion, c.presentacion, c.revision,
+        `SELECT c.duracion_min, c.intentos_max, c.cuenta_intento, c.navegacion, c.presentacion, c.por_pagina, c.revision,
                 c.mostrar_respuestas, c.mostrar_nota, c.barajar_preguntas, c.barajar_opciones,
                 (SELECT o.config FROM public.examen_origen o WHERE o.asignacion_id = a.id) AS origen
            FROM public.asignacion a
@@ -57,7 +57,7 @@ export async function guardarPlantillaExamen(asignacionId: string, tituloEntrada
         ? configDePlantilla(f.origen)
         : configDePlantilla({
             duracionMin: f.duracion_min, intentosMax: f.intentos_max, cuentaIntento: f.cuenta_intento,
-            navegacion: f.navegacion, presentacion: f.presentacion, revision: f.revision,
+            navegacion: f.navegacion, presentacion: f.presentacion, porPagina: f.por_pagina, revision: f.revision,
             mostrarRespuestas: f.mostrar_respuestas, mostrarNota: f.mostrar_nota,
             barajarPreguntas: f.barajar_preguntas, barajarOpciones: f.barajar_opciones,
           });

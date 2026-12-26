@@ -10,7 +10,9 @@ import { requerirRol, requerirUsuario } from "@/lib/auth";
 import { enTransaccion } from "@/lib/db";
 import {
   barajar,
+  esPorPagina,
   esTipoPregunta,
+  inicioDePagina,
   MAXIMO_INTENTOS,
   MAXIMO_OPCIONES,
   MAXIMO_PREGUNTAS,
@@ -18,12 +20,14 @@ import {
   PRESENTACIONES,
   parsearFrase,
   REVISIONES,
+  tamanoDePagina,
   CUENTA_INTENTO,
   validarPregunta,
   type ClavePregunta,
   type DatosPregunta,
   type ErrorPregunta,
   type Pregunta,
+  type Presentacion,
   type Respuesta,
   type TipoPregunta,
 } from "@/lib/examenes";
@@ -57,6 +61,7 @@ export type ErrorExamen =
   | "con_intentos"
   | "sin_preguntas"
   | "sin_cierre"
+  | "por_pagina"
   | "demasiadas"
   | "no_abierto"
   | "cerrado"
@@ -306,8 +311,10 @@ export async function guardarConfigExamen(asignacionId: string, datos: FormData)
   const intentosMax = Number(datos.get("intentos_max") || 1);
   const cuenta = String(datos.get("cuenta_intento") ?? "mejor");
   const navegacion = String(datos.get("navegacion") ?? "libre");
+  const pedida = String(datos.get("presentacion") ?? "una");
   // Con «solo hacia adelante» no hay «todas en una página»: se ven de a una aunque llegue otra cosa.
-  const presentacion = navegacion === "secuencial" ? "una" : String(datos.get("presentacion") ?? "una");
+  const presentacion = navegacion === "secuencial" && pedida === "todas" ? "una" : pedida;
+  const porPagina = presentacion === "varias" ? Number(datos.get("por_pagina")) : null;
   const revision = String(datos.get("revision") ?? "al_entregar");
   const si = (campo: string) => datos.get(campo) === "on" || datos.get(campo) === "true";
 
@@ -317,6 +324,7 @@ export async function guardarConfigExamen(asignacionId: string, datos: FormData)
   if (!(CUENTA_INTENTO as readonly string[]).includes(cuenta)) return falla("invalido");
   if (!(NAVEGACIONES as readonly string[]).includes(navegacion)) return falla("invalido");
   if (!(PRESENTACIONES as readonly string[]).includes(presentacion)) return falla("invalido");
+  if (porPagina !== null && !esPorPagina(porPagina)) return falla("por_pagina");
   if (!(REVISIONES as readonly string[]).includes(revision)) return falla("invalido");
   // «Al cerrar» sin fecha de cierre sería «nunca» sin decirlo.
   if (revision === "al_cerrar" && !cierra) return falla("sin_cierre");
@@ -337,18 +345,18 @@ export async function guardarConfigExamen(asignacionId: string, datos: FormData)
       const { rows } = await cliente.query<{ nuevo: boolean }>(
         `INSERT INTO public.examen_config (
            asignacion_id, abre_en, duracion_min, intentos_max, cuenta_intento, navegacion, revision,
-           mostrar_respuestas, mostrar_nota, barajar_preguntas, barajar_opciones, presentacion
+           mostrar_respuestas, mostrar_nota, barajar_preguntas, barajar_opciones, presentacion, por_pagina
          ) VALUES ($1, NULLIF($2, '')::timestamp AT TIME ZONE 'America/Santo_Domingo', NULLIF($3, '')::int,
-                   $4, $5, $6, $7, $8, $9, $10, $11, $12)
+                   $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
          ON CONFLICT (asignacion_id) DO UPDATE SET
            abre_en = EXCLUDED.abre_en, duracion_min = EXCLUDED.duracion_min, intentos_max = EXCLUDED.intentos_max,
            cuenta_intento = EXCLUDED.cuenta_intento, navegacion = EXCLUDED.navegacion, revision = EXCLUDED.revision,
            mostrar_respuestas = EXCLUDED.mostrar_respuestas, mostrar_nota = EXCLUDED.mostrar_nota,
            barajar_preguntas = EXCLUDED.barajar_preguntas, barajar_opciones = EXCLUDED.barajar_opciones,
-           presentacion = EXCLUDED.presentacion
+           presentacion = EXCLUDED.presentacion, por_pagina = EXCLUDED.por_pagina
          RETURNING (xmax = 0) AS nuevo`,
         [asignacionId, abre, duracion, intentosMax, cuenta, navegacion, revision,
-         si("mostrar_respuestas"), si("mostrar_nota"), si("barajar_preguntas"), si("barajar_opciones"), presentacion],
+         si("mostrar_respuestas"), si("mostrar_nota"), si("barajar_preguntas"), si("barajar_opciones"), presentacion, porPagina],
       );
       // Cambiar «el mejor» por «el último» cambia la nota de quien ya lo tomó.
       if (examen.intentos > 0) await recalificarExamen(cliente, asignacionId);
@@ -502,6 +510,8 @@ type IntentoAbierto = {
   id: string;
   asignacion_id: string;
   navegacion: string | null;
+  presentacion: Presentacion | null;
+  por_pagina: number | null;
   orden: string[];
   vencido: boolean;
   formatos: string[];
@@ -515,7 +525,7 @@ async function intentoAbierto(
   estudianteId: string,
 ): Promise<IntentoAbierto | ErrorExamen> {
   const { rows } = await cliente.query<IntentoAbierto>(
-    `SELECT i.id, i.asignacion_id, c.navegacion, i.orden_preguntas::text[] AS orden,
+    `SELECT i.id, i.asignacion_id, c.navegacion, c.presentacion, c.por_pagina, i.orden_preguntas::text[] AS orden,
             (i.vence_en IS NOT NULL AND i.vence_en + make_interval(secs => $3) < now()) AS vencido,
             a.formatos_permitidos AS formatos, a.limite_mb
        FROM public.examen_intento i
@@ -534,7 +544,7 @@ async function intentoAbierto(
   return f;
 }
 
-/** En «solo hacia adelante», no se guarda en una pregunta anterior a la última que se pasó. */
+/** En «solo hacia adelante», no se guarda en una pantalla anterior a la última a la que se llegó. */
 async function puedeTocar(
   cliente: Parameters<Parameters<typeof enTransaccion>[0]>[0],
   intento: IntentoAbierto,
@@ -548,7 +558,7 @@ async function puedeTocar(
     [intento.id],
   );
   const masLejos = rows.reduce((max, r) => Math.max(max, intento.orden.indexOf(r.pregunta_id)), -1);
-  return posicion >= masLejos;
+  return posicion >= inicioDePagina(masLejos, tamanoDePagina(intento.presentacion ?? "una", intento.por_pagina, intento.orden.length));
 }
 
 /** Limpia la respuesta según el tipo: solo lo que ese tipo admite, con topes. null = en blanco. */

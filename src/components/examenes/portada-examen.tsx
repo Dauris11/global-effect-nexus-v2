@@ -48,7 +48,7 @@ export function PortadaExamen({ examen, idioma }: { examen: ExamenEstudiante; id
         <Dato icono={RotateCcw}>{t("attemptsLeft", { n: Math.max(0, quedan), total: examen.intentosMax })}</Dato>
         {examen.cierraEn && <Dato icono={CalendarClock}>{t("closesAt", { fecha: fechaRD(examen.cierraEn, idioma) })}</Dato>}
         {examen.intentosMax > 1 && <Dato icono={Trophy}>{t(`counts.${examen.cuentaIntento}`)}</Dato>}
-        <Dato icono={Layers}>{t(`layout.${examen.presentacion}`)}</Dato>
+        <Dato icono={Layers}>{t(`layout.${examen.presentacion}`, { n: examen.porPagina ?? 1 })}</Dato>
         {examen.navegacion === "secuencial" ? <Dato icono={Lock}>{t("forwardOnly")}</Dato> : <Dato icono={Undo2}>{t("canGoBack")}</Dato>}
         <Dato icono={examen.revision === "nunca" ? EyeOff : Eye}>{t(`reviewWhen.${examen.revision}`)}</Dato>
       </div>
