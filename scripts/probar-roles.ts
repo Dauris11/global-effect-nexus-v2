@@ -9,6 +9,7 @@ import type { ContextoPrioridades, PrioridadItem } from "../src/lib/prioridades/
 import { esVisible } from "../src/lib/prioridades/visibilidad";
 import { puedeHacerAsistente, puedeRepartirPermiso } from "../src/lib/permisos-edicion";
 import { SECCIONES_REPORTES, puedeVerReporte } from "../src/lib/reportes";
+import { ACCESO_BASICO, ACCESOS_DEL_EQUIPO, esContablePleno, validarAccesos } from "../src/lib/equipo-contable";
 import { obligaSegundoPaso } from "../src/lib/segundo-paso";
 import {
   esPermisoContable,
@@ -222,16 +223,44 @@ test("el costo por estudiante no lo abre el rol total del developer", () => {
   assert.equal(puedeVerReporte({ rol: "admin" }, costos), false);
 });
 
-test("lo contable solo lo reparte el owner y solo a contabilidad", () => {
+test("lo contable lo reparten owner y developer, y solo a contabilidad", () => {
   const o = { ...owner, id: "o" };
   const d = { ...developer, id: "d" };
   assert.equal(puedeRepartirPermiso(o, "contabilidad.aprobar", "contabilidad"), true);
   assert.equal(puedeRepartirPermiso(o, "contabilidad.leer", "admin"), false);
-  assert.equal(puedeRepartirPermiso(d, "contabilidad.leer", "contabilidad"), false);
+  assert.equal(puedeRepartirPermiso(d, "contabilidad.leer", "contabilidad"), true, "puede ajustar al contable que crea");
+  assert.equal(puedeRepartirPermiso(d, "contabilidad.leer", "owner"), false);
   assert.equal(puedeHacerAsistente(o, { id: "c", rol: "contabilidad" }), true);
-  assert.equal(puedeHacerAsistente(d, { id: "c", rol: "contabilidad" }), false);
+  assert.equal(puedeHacerAsistente(d, { id: "c", rol: "contabilidad" }), true);
+  assert.equal(puedeHacerAsistente({ rol: "admin", id: "a" }, { id: "c", rol: "contabilidad" }), false);
 });
 
 test("el segundo paso es obligatorio solo para el contable", () => {
   for (const rol of ROLES) assert.equal(obligaSegundoPaso(rol), rol === "contabilidad", rol);
+});
+
+test("un admin no crea ni toca cuentas de contable ni de dueño", () => {
+  assert.ok(!rolesAsignablesPor("admin").includes("contabilidad"));
+  for (const actor of ["owner", "developer"] as const) assert.ok(rolesAsignablesPor(actor).includes("contabilidad"));
+  const base = { objetivoActivo: true, propietariosActivos: 2 };
+  for (const tipo of ["editar", "reiniciar_acceso", "desactivar", "activar", "borrar"] as const) {
+    assert.equal(validarCambioDeCuenta({ ...base, actorRol: "admin", objetivoRol: "contabilidad", cambio: { tipo } }), "solo_contable", tipo);
+    assert.equal(validarCambioDeCuenta({ ...base, actorRol: "admin", objetivoRol: "owner", cambio: { tipo } }), "solo_owner", tipo);
+    assert.equal(validarCambioDeCuenta({ ...base, actorRol: "admin", objetivoRol: "docente", cambio: { tipo } }), null, tipo);
+    for (const actorRol of ["owner", "developer"]) assert.equal(validarCambioDeCuenta({ ...base, actorRol, objetivoRol: "contabilidad", cambio: { tipo } }), null, tipo);
+  }
+  assert.equal(validarCambioDeCuenta({ ...base, actorRol: "admin", objetivoRol: "docente", cambio: { tipo: "rol", nuevoRol: "contabilidad" } }), "solo_contable");
+});
+
+test("el contable pleno crea ayudantes, nunca con más de lo suyo ni con todo", () => {
+  const pleno = { rol: "contabilidad" as const, permisosRol: PERMISOS_POR_ROL.contabilidad };
+  const ayudante = { ...pleno, excepciones: [{ permiso: "contabilidad.nomina" as const, concedido: false }] };
+  assert.equal(esContablePleno(pleno), true);
+  assert.equal(esContablePleno(ayudante), false);
+  assert.equal(esContablePleno({ rol: "owner", permisosRol: PERMISOS }), false);
+  assert.ok(ACCESOS_DEL_EQUIPO.includes(ACCESO_BASICO));
+  assert.equal(validarAccesos(pleno, ["contabilidad.leer", "contabilidad.aprobar"]), null);
+  assert.equal(validarAccesos(ayudante, ["contabilidad.leer", "contabilidad.nomina"]), "accesos_ajenos");
+  assert.equal(validarAccesos(pleno, ["usuarios.administrar"]), "accesos_ajenos");
+  assert.equal(validarAccesos(pleno, PERMISOS_POR_ROL.contabilidad.filter((p) => ACCESOS_DEL_EQUIPO.includes(p))), "accesos_plenos");
 });

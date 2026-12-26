@@ -32,11 +32,14 @@ export function puedeTocarPersona(autor: AutorPermisos, persona: { id: string; r
 
 /**
  * Nadie reparte lo técnico; un admin solo reparte (o retira) lo que él mismo tiene. Lo contable solo lo reparte
- * quien lo ejerce (el owner) y solo a contabilidad: dárselo a otro rol no tendría efecto (`usuarioTienePermiso`).
+ * quien lo ejerce (el owner) y solo a contabilidad: dárselo a otro rol no tendría efecto (`usuarioTienePermiso`). El
+ * developer también ajusta a un contable, porque puede crear la cuenta; él sigue sin ver los datos.
  */
 export function puedeRepartirPermiso(autor: AutorPermisos, permiso: Permiso, destino: Rol): boolean {
   if (esPermisoTecnico(permiso)) return false;
-  if (esPermisoContable(permiso)) return ROLES_CONTABLES.includes(destino) && usuarioTienePermiso(autor, permiso);
+  if (esPermisoContable(permiso)) {
+    return ROLES_CONTABLES.includes(destino) && (usuarioTienePermiso(autor, permiso) || (destino === "contabilidad" && esRolTotal(autor.rol)));
+  }
   return esRolTotal(autor.rol) || usuarioTienePermiso(autor, permiso);
 }
 

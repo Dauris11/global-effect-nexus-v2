@@ -338,6 +338,15 @@ export const MODULOS_CONTABLES: readonly ModuloContable[] = [
     enAdministracion: false,
   },
   {
+    clave: "equipo",
+    grupo: "departamento",
+    etiqueta: "accountingTeam",
+    href: "/contabilidad/equipo",
+    icono: Users,
+    permiso: "contabilidad.configurar",
+    enAdministracion: false,
+  },
+  {
     clave: "configuracion",
     grupo: "departamento",
     etiqueta: "accountingSettings",

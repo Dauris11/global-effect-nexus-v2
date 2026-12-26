@@ -398,7 +398,8 @@
       "materials": "Materials",
       "meals": "Meals",
       "monthlyService": "Monthly service",
-      "transport": "Transport"
+      "transport": "Transport",
+      "accountingTeam": "Accounting team"
     },
     "tab": {
       "home": "Home",
@@ -475,7 +476,8 @@
       "fixedAssets": "Fixed assets",
       "purchaseOrders": "Purchase orders",
       "thirdParties": "Third parties",
-      "donations": "Donations"
+      "donations": "Donations",
+      "accountingTeam": "Accounting team"
     },
     "newFileAction": "Create student file",
     "newRequestAction": "Create request",
@@ -504,7 +506,8 @@
     },
     "recruitmentBoard": "Recruitment board",
     "saltarAlContenido": "Skip to content",
-    "sanctions": "Sanctions"
+    "sanctions": "Sanctions",
+    "accountingTeam": "Accounting team"
   },
   "landing": {
     "navMain": "Main",
@@ -1416,7 +1419,8 @@
         "expediente_repetido": "There is already a record with that email. Review it before continuing.",
         "error": "Could not save. Try again."
       }
-    }
+    },
+    "errAccountantOnly": "Only an owner or a developer can create or change an accountant's account."
   },
   "recordLiceo": {
     "remove": {
@@ -6612,7 +6616,8 @@
       "rendicion": "Traceability donation → fund → expenses by donor",
       "nomina": "Payroll settings: income tax scale, social security rates and payroll types.",
       "pasaje": "Transport allowance requests and delivery history.",
-      "combustible": "Bus fuel purchases, with their receipt."
+      "combustible": "Bus fuel purchases, with their receipt.",
+      "equipo": "Who works in accounting and what each person can do"
     },
     "impuestos": {
       "antetitulo": "Accounting",
@@ -14310,6 +14315,37 @@
       "codigos_con_cuenta": "Every transaction code has an account",
       "periodo_abierto": "The current month is open",
       "contable_dos_pasos": "The accountant has two-step verification turned on"
+    }
+  },
+  "equipoContable": {
+    "titulo": "Accounting team",
+    "crear": "Create accountant",
+    "creado": "Account created. Give them the temporary password.",
+    "guardado": "Access saved",
+    "suspendida": "Account suspended",
+    "reactivada": "Account reactivated",
+    "pleno": "Full access",
+    "limitado": "{n, plural, one {# permission} other {# permissions}}",
+    "accesos": "Access",
+    "accesosDe": "Access for {nombre}",
+    "suspender": "Suspend",
+    "suspenderA": "Suspend {nombre}",
+    "reactivar": "Reactivate",
+    "guardar": "Save",
+    "nombre": "Full name",
+    "correo": "Email",
+    "puede": "What they can do",
+    "motivo": "Reason",
+    "error": {
+      "accesos_ajenos": "You can't give access you don't have.",
+      "accesos_plenos": "Leave at least one of these off: approve, manual entries, close periods, settings and payroll. An owner creates another accountant with full access.",
+      "no_permitido": "Only the main accountant can do this, and only for limited accounts.",
+      "no_encontrada": "We couldn't find that account.",
+      "nombre_vacio": "Enter the name.",
+      "correo_invalido": "Check the email.",
+      "correo_repetido": "An account with that email already exists.",
+      "motivo_vacio": "Enter the reason.",
+      "error": "It couldn't be saved. Try again."
     }
   }
 }

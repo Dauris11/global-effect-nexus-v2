@@ -86,6 +86,10 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     tampoco con «Ver como»: por eso `usuarioTienePermiso` mira `rolReal`. `requerirRol(["owner"])` deja pasar al developer:
     una cifra de dinero se protege con el permiso, no con el rol. Una acción contable lleva `requerirPermiso`, nunca
     `requerirUsuario` a secas. Pruebas: `probar-roles.ts` y `probar-acceso-contable-bd.ts`.
+    **Cuentas de contable** (26 dic 2026): solo owner y developer dan el rol `contabilidad` o tocan una cuenta contable
+    (`solo_contable` en `validarCambioDeCuenta`); administración no. El contable PLENO (`esContablePleno`) crea y maneja en
+    `/contabilidad/equipo` a otros contables limitados, eligiendo sus accesos uno a uno: nunca uno que él no tenga ni todos
+    (`src/lib/equipo-contable.ts`). Un limitado no maneja a nadie. Pruebas: `probar-roles.ts` y `probar-equipo-contable-bd.ts`.
     Lo TÉCNICO (`tecnico.ia|conocimiento|contabilidad|actividad|auditoria|parametros|dev_panel`, migración `0144`) es solo del
     `developer`: `usuarioTienePermiso` se lo niega a todo otro rol, owner incluido. Etiquetas, colores y «Ver como» de
     los roles salen de `src/lib/roles.ts`; las reglas de asignación (solo owner o developer tocan developer, siempre un owner

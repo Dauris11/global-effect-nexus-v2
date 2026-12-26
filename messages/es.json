@@ -398,7 +398,8 @@
       "materials": "Materiales",
       "meals": "Comida",
       "monthlyService": "Servicio mensual",
-      "transport": "Transporte"
+      "transport": "Transporte",
+      "accountingTeam": "Equipo contable"
     },
     "tab": {
       "home": "Inicio",
@@ -475,7 +476,8 @@
       "fixedAssets": "Activos fijos",
       "purchaseOrders": "Órdenes de compra",
       "thirdParties": "Terceros",
-      "donations": "Donaciones"
+      "donations": "Donaciones",
+      "accountingTeam": "Equipo contable"
     },
     "newFileAction": "Crear expediente",
     "newRequestAction": "Crear solicitud",
@@ -504,7 +506,8 @@
     },
     "recruitmentBoard": "Tablero de reclutamiento",
     "saltarAlContenido": "Saltar al contenido",
-    "sanctions": "Sanciones"
+    "sanctions": "Sanciones",
+    "accountingTeam": "Equipo contable"
   },
   "landing": {
     "navMain": "Principal",
@@ -1416,7 +1419,8 @@
         "expediente_repetido": "Ya hay un expediente con ese correo. Revísalo antes de continuar.",
         "error": "No se pudo guardar. Intenta de nuevo."
       }
-    }
+    },
+    "errAccountantOnly": "Solo un dueño o un desarrollador puede crear o cambiar la cuenta de un contable."
   },
   "recordLiceo": {
     "remove": {
@@ -6612,7 +6616,8 @@
       "rendicion": "Trazabilidad donación → fondo → gastos por donante",
       "nomina": "Configuración de la nómina: escala del ISR, tasas de la TSS y tipos de nómina.",
       "pasaje": "Solicitudes e historial de pasajes de estudiantes y personal.",
-      "combustible": "Cargas de combustible de la guagua, con su recibo."
+      "combustible": "Cargas de combustible de la guagua, con su recibo.",
+      "equipo": "Quién trabaja en contabilidad y qué puede hacer cada uno"
     },
     "impuestos": {
       "antetitulo": "Contabilidad",
@@ -14310,6 +14315,37 @@
       "codigos_con_cuenta": "Todos los códigos de transacción tienen cuenta",
       "periodo_abierto": "El mes en curso está abierto",
       "contable_dos_pasos": "El contable tiene activa la verificación en dos pasos"
+    }
+  },
+  "equipoContable": {
+    "titulo": "Equipo contable",
+    "crear": "Crear contable",
+    "creado": "Cuenta creada. Dale su contraseña temporal.",
+    "guardado": "Accesos guardados",
+    "suspendida": "Cuenta suspendida",
+    "reactivada": "Cuenta reactivada",
+    "pleno": "Acceso completo",
+    "limitado": "{n, plural, one {# acceso} other {# accesos}}",
+    "accesos": "Accesos",
+    "accesosDe": "Accesos de {nombre}",
+    "suspender": "Suspender",
+    "suspenderA": "Suspender a {nombre}",
+    "reactivar": "Reactivar",
+    "guardar": "Guardar",
+    "nombre": "Nombre completo",
+    "correo": "Correo",
+    "puede": "Qué puede hacer",
+    "motivo": "Motivo",
+    "error": {
+      "accesos_ajenos": "No puedes dar un acceso que tú no tienes.",
+      "accesos_plenos": "Deja al menos uno sin marcar entre aprobar, asientos manuales, cerrar períodos, configurar y nómina. Otro contable con todo lo crea un dueño.",
+      "no_permitido": "Solo el contable principal puede hacer esto, y solo con cuentas limitadas.",
+      "no_encontrada": "No encontramos esa cuenta.",
+      "nombre_vacio": "Escribe el nombre.",
+      "correo_invalido": "Revisa el correo.",
+      "correo_repetido": "Ya hay una cuenta con ese correo.",
+      "motivo_vacio": "Escribe el motivo.",
+      "error": "No se pudo guardar. Inténtalo otra vez."
     }
   }
 }

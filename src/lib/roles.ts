@@ -90,18 +90,21 @@ export function rolesAsignablesPor(actorRolReal: Rol | string | undefined): read
   return ROLES_ASIGNABLES.filter((rol) => {
     // Owner también (dic 2026): si solo un developer pudiera dar el rol, nadie podría crear el primero.
     if (rol === "developer") return actorRolReal === "developer" || actorRolReal === "owner";
-    if (rol === "owner") return actorRolReal === "owner" || actorRolReal === "developer";
+    // Contabilidad también (26 dic 2026): quien crea la cuenta recibe su clave temporal, y con ella vería los libros.
+    if (rol === "owner" || rol === "contabilidad") return actorRolReal === "owner" || actorRolReal === "developer";
     return true;
   });
 }
 
-export type ErrorAsignacionRol = "solo_developer" | "solo_owner" | "ultimo_owner";
+export type ErrorAsignacionRol = "solo_developer" | "solo_owner" | "solo_contable" | "ultimo_owner";
 
 export type CambioDeCuenta =
   | { tipo: "rol"; nuevoRol: Rol }
   | { tipo: "desactivar" }
   | { tipo: "borrar" }
   | { tipo: "activar" }
+  /** Nombre, correo o idioma. El correo basta para quedarse con la cuenta: se cuida como el acceso. */
+  | { tipo: "editar" }
   | { tipo: "reiniciar_acceso" };
 
 /**
@@ -110,7 +113,9 @@ export type CambioDeCuenta =
  *   · Solo un developer o un owner tocan a un developer: darle el rol, quitárselo, desactivarlo o reiniciarle el
  *     acceso. Antes era solo developer, pero sin ningún developer en la base nadie podía crear el primero; los
  *     owners son los dueños y la Fundación decidió (dic 2026) que ellos también lo asignen.
- *   · Solo owner o developer dan el rol owner.
+ *   · Solo owner o developer dan el rol owner o tocan la cuenta de un owner.
+ *   · Solo owner o developer dan el rol contabilidad o tocan esa cuenta: un admin que le reiniciara la clave entraría
+ *     a los libros. (El contable maneja a sus ayudantes aparte: `src/server/contabilidad/equipo`.)
  *   · Siempre queda al menos un owner ACTIVO: quitarle el rol, desactivar o borrar al último se rechaza.
  *
  * `propietariosActivos` cuenta los owner activos ANTES del cambio (incluido el objetivo si lo es).
@@ -125,14 +130,13 @@ export function validarCambioDeCuenta(datos: {
   const { actorRol, objetivoRol, objetivoActivo, cambio, propietariosActivos } = datos;
   const nuevoRol = cambio.tipo === "rol" ? cambio.nuevoRol : null;
 
-  const tocaDeveloper = actorRol === "developer" || actorRol === "owner";
+  const esPropietario = actorRol === "developer" || actorRol === "owner";
 
-  if (objetivoRol === "developer" && !tocaDeveloper) return "solo_developer";
-  if (nuevoRol === "developer" && !tocaDeveloper) return "solo_developer";
+  if (objetivoRol === "developer" && !esPropietario) return "solo_developer";
+  if (nuevoRol === "developer" && !esPropietario) return "solo_developer";
 
-  if (nuevoRol === "owner" && objetivoRol !== "owner" && actorRol !== "owner" && actorRol !== "developer") {
-    return "solo_owner";
-  }
+  if ((nuevoRol === "owner" || objetivoRol === "owner") && !esPropietario) return "solo_owner";
+  if ((nuevoRol === "contabilidad" || objetivoRol === "contabilidad") && !esPropietario) return "solo_contable";
 
   const dejaDeSerOwnerActivo =
     cambio.tipo === "desactivar" || cambio.tipo === "borrar" || (cambio.tipo === "rol" && cambio.nuevoRol !== "owner");

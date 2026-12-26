@@ -255,7 +255,7 @@ export const MODULOS: Record<string, ModuloNav> = {
     ],
   },
   cierre: { id: "cierre", etiqueta: "closing", icono: Lock, pestanas: [p("closing", "/contabilidad/cierre"), p("taxes", "/contabilidad/impuestos"), p("fixedAssets", "/contabilidad/activos-fijos")] },
-  configConta: { id: "configConta", etiqueta: "accountingSettings", icono: Settings, pestanas: [p("accountingSettings", "/contabilidad/configuracion")] },
+  configConta: { id: "configConta", etiqueta: "accountingSettings", icono: Settings, pestanas: [p("accountingSettings", "/contabilidad/configuracion"), p("accountingTeam", "/contabilidad/equipo")] },
 
   // ── docente ────────────────────────────────────────────────────
   misClasesDocente: { id: "misClasesDocente", etiqueta: "myClasses", icono: BookOpen, pestanas: [p("myClasses", "/portal/profesor/clases")] },
