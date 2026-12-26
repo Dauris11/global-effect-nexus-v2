@@ -1,5 +1,5 @@
 import { getImageProps } from "next/image";
-import { ChevronDown, ChevronRight } from "@/components/ui/icon";
+import { ChevronDown, ChevronRight, Download } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { HeroCarrusel } from "@/components/landing/hero-carrusel";
@@ -87,6 +87,19 @@ export async function Hero({ idioma, fondo, anuncios }: { idioma: "es" | "en"; f
           })}
         >
           {t("heroFaqCta")}
+        </a>
+
+        {/* En el teléfono no se instala: allí no ocupa sitio. */}
+        <a
+          href="#descargar"
+          className={variantesBoton({
+            variant: "secondary",
+            size: "lg",
+            className: "boton-barrido boton-barrido-claro boton-cristal backdrop-blur-md max-md:hidden",
+          })}
+        >
+          <Download aria-hidden />
+          {t("heroDescargar")}
         </a>
       </div>
     </div>

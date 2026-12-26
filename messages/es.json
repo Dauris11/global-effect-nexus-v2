@@ -631,7 +631,32 @@
     "heroAnuncios": "Anuncios",
     "heroAnterior": "Anuncio anterior",
     "heroSiguiente": "Anuncio siguiente",
-    "heroIrA": "Diapositiva {n} de {total}"
+    "heroIrA": "Diapositiva {n} de {total}",
+    "navDescargar": "Descargar",
+    "heroDescargar": "Descargar la app"
+  },
+  "landingDescarga": {
+    "titulo": "Descarga la app para tu computadora",
+    "alcance": "Es el mismo portal en su propia ventana, con la misma cuenta. Si falla el internet, el equipo de contabilidad puede seguir registrando y todo sube al volver la conexión.",
+    "telefono": "La app se instala en una computadora. En el teléfono, entra al portal desde el navegador.",
+    "windowsRequisito": "Windows 10 u 11, de 64 bits",
+    "windowsBoton": "Descargar para Windows",
+    "macRequisito": "macOS 13 o más reciente",
+    "macBotonM": "Mac con chip M",
+    "macBotonIntel": "Mac con Intel",
+    "macCual": "¿Cuál es el tuyo? Menú Apple › Acerca de este Mac. Si dice «Chip», es M; si dice «Procesador», es Intel.",
+    "guia": "Cómo instalarla en {sistema}",
+    "windows_1": "Abre el archivo descargado. Si el navegador lo retiene, abre el menú de la descarga (⋯) y elige «Conservar».",
+    "windows_2": "Si sale «Windows protegió su PC», pulsa «Más información».",
+    "windows_3": "Pulsa «Ejecutar de todas formas». Se instala sola y no pide permiso de administrador.",
+    "windows_4": "Se abre al terminar. Después la encuentras en el escritorio y en el menú Inicio.",
+    "mac_1": "Abre el archivo descargado y arrastra Portal GlobalEffect a la carpeta Aplicaciones.",
+    "mac_2": "Ábrela desde Aplicaciones. Mac avisará de que no pudo verificarla: pulsa «Listo», no «Mover a la papelera».",
+    "mac_3": "Ve a Ajustes del Sistema › Privacidad y seguridad, baja hasta el aviso y pulsa «Abrir igualmente».",
+    "mac_4": "Confirma con la contraseña de tu Mac. Solo se hace una vez. Si el Llavero pide permiso, elige «Permitir siempre».",
+    "aviso": "El aviso sale porque la app todavía no tiene un certificado de editor. Descárgala solo desde esta página.",
+    "entrar": "Entra con tu correo y contraseña: el botón de Google no funciona dentro de la app. Si no tienes contraseña, créala en «¿La olvidaste?».",
+    "alDia": "El portal siempre está al día. Cuando hay una versión nueva de la app, Windows la instala sola y Mac te avisa para descargarla."
   },
   "comida": {
     "title": "Inscripción de comida",

@@ -206,10 +206,10 @@ export function SeccionPerfiles({ textos }: { textos: TextosPerfiles }) {
                 {textos.perfiles[perfil].acciones.map((accion, i) => (
                   <li
                     key={accion.titulo}
-                    className={cn("flex items-center gap-3.5 border-b border-linea py-3.5", cambiado && "perfil-fila")}
+                    className={cn("flex items-center gap-3.5 border-b border-brand-200 py-3.5 last:border-b-0", cambiado && "perfil-fila")}
                     style={{ "--paso": i } as React.CSSProperties}
                   >
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-marca-50 text-[13px] font-bold text-marca-700">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-card text-[13px] font-bold text-marca-700">
                       {i + 1}
                     </span>
                     <b className="font-semibold text-tinta">{accion.titulo}</b>

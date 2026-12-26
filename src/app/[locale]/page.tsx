@@ -6,7 +6,8 @@ import { ENTIDAD, urlLocalizada, urlSitio, type Idioma } from "@content/entidad"
 import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
 import { Navbar } from "@/components/landing/navbar";
-import { CabeceraPregunta, CONTENEDOR, SECCION } from "@/components/landing/piezas";
+import { BANDA, CabeceraPregunta, CONTENEDOR, SECCION } from "@/components/landing/piezas";
+import { SeccionDescarga } from "@/components/landing/seccion-descarga";
 import { SeccionFaq } from "@/components/landing/seccion-faq";
 import { SeccionMapa } from "@/components/landing/seccion-mapa";
 import { SeccionPasos } from "@/components/landing/seccion-pasos";
@@ -17,6 +18,7 @@ import {
 } from "@/components/landing/seccion-perfiles";
 
 import { portada } from "@/server/landing/consultas";
+import { cn } from "@/lib/utils";
 import { jsonLdInicio } from "@/lib/seo/json-ld-inicio";
 
 // Movimiento propio de la portada; el portal no lo carga.
@@ -100,6 +102,7 @@ export default async function PaginaInicio({
   const secciones = [
     { ancla: "accesos", texto: t("navAccesos") },
     { ancla: "perfiles", texto: t("navPerfiles") },
+    { ancla: "descargar", texto: t("navDescargar") },
     { ancla: "preguntas", texto: t("navFaq") },
     { ancla: "ubicacion", texto: t("navUbicacion") },
   ];
@@ -159,7 +162,7 @@ export default async function PaginaInicio({
         {/* El hero lleva dentro los accesos rápidos: comedor y guagua quedan en la primera pantalla. */}
         <Hero idioma={idioma} fondo={fondo} anuncios={anuncios} />
 
-        <section id="perfiles" aria-labelledby="perfiles-titulo" className={SECCION}>
+        <section id="perfiles" aria-labelledby="perfiles-titulo" className={cn(SECCION, BANDA.tinte)}>
           <div className={CONTENEDOR}>
             <CabeceraPregunta
               id="perfiles-titulo"
@@ -172,6 +175,8 @@ export default async function PaginaInicio({
         </section>
 
         <SeccionPasos />
+
+        <SeccionDescarga />
 
         <SeccionFaq />
 

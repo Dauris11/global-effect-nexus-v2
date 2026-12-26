@@ -66,7 +66,7 @@ export function Navbar({
         bajado ? "border-linea bg-surface/88 backdrop-blur-[10px]" : "border-transparent text-white",
       )}
     >
-      <div className={cn(CONTENEDOR, "flex h-[68px] items-center gap-2.5 md:gap-6")}>
+      <div className={cn(CONTENEDOR, "flex h-[68px] items-center gap-2.5 md:gap-6 lg:gap-3 xl:gap-6")}>
         <Link
           href="/"
           className="flex shrink-0 items-center rounded-control focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -82,13 +82,13 @@ export function Navbar({
           )}
         </Link>
 
-        <nav aria-label={textos.principal} className="ml-auto hidden gap-1 md:flex">
+        <nav aria-label={textos.principal} className="ml-auto hidden lg:flex xl:gap-1">
           {enlaces.map((enlace) => (
             <a
               key={enlace.ancla}
               href={`#${enlace.ancla}`}
               className={cn(
-                "rounded-[8px] px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                "rounded-[8px] px-1.5 py-2 whitespace-nowrap xl:px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 bajado ? "text-tinta-2 hover:bg-surface-2 hover:text-tinta" : "text-white/85 hover:bg-white/10 hover:text-white",
               )}
             >
@@ -97,7 +97,7 @@ export function Navbar({
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 md:ml-0">
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
           {/* Accesos directos a Comida y Transporte en la barra */}
           <Link
             href="/comida"

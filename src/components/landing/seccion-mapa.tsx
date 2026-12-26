@@ -12,6 +12,7 @@ import {
 } from "@/components/landing/mapa-cliente";
 import {
   CONTENEDOR,
+  BANDA,
   SECCION,
   TITULO_SECCION,
 } from "@/components/landing/piezas";
@@ -115,7 +116,7 @@ export async function SeccionMapa() {
     <section
       id="ubicacion"
       aria-labelledby="ubicacion-titulo"
-      className={SECCION}
+      className={`${SECCION} ${BANDA.tinte}`}
     >
       <div className={CONTENEDOR}>
         <div className="rv max-w-2xl">

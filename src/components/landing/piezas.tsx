@@ -16,16 +16,23 @@ import { cn } from "@/lib/utils";
 export const CONTENEDOR = "mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-8";
 
 /**
- * Separación entre secciones: aire y una línea fina, no bandas de color
- * (docs/09 §1.3). `scroll-mt` deja sitio a la barra pegajosa, que en móvil
- * mide dos filas (logo y búsqueda).
- *
- * 64 / 112 px y no 48 / 64: con el aire de antes cada sección pegaba con la
- * siguiente y la página se leía como una lista, sin pausas que marcaran dónde
- * empieza otra cosa.
+ * Aire de cada sección. `scroll-mt` deja sitio a la barra fija. La división la hace el fondo (`BANDA`), no el hueco: por
+ * eso basta con 64 / 96 px.
  */
-export const SECCION =
-  "scroll-mt-36 border-t border-linea py-16 md:scroll-mt-24 md:py-28";
+export const SECCION = "scroll-mt-16 py-16 md:py-24";
+
+/**
+ * Fondo de cada sección, de borde a borde. Antes todas compartían el lienzo gris con una línea casi del mismo tono y la
+ * portada se leía como un solo bloque. Nunca van dos iguales seguidas; colores planos, sin degradado.
+ */
+export const BANDA = {
+  /** Contenido sin tarjetas: la lista y los pasos se leen mejor sobre blanco. */
+  blanca: "bg-card",
+  /** Contenido en tarjetas blancas: el tinte de marca las despega del fondo. */
+  tinte: "bg-brand-100/70 dark:bg-brand-50",
+  /** El tono del hero y del pie, para lo que se quiere destacar en medio. */
+  oscura: "bg-brand-950 text-white",
+} as const;
 
 /**
  * Titular de sección de la landing. Más grande que `texto-titulo-seccion`
@@ -63,7 +70,7 @@ export function CabeceraSeccion({
  */
 export function Etiqueta({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-marca-100 bg-marca-50 px-3 py-1 text-[13px] font-semibold text-marca-700">
+    <span className="inline-flex items-center gap-2 rounded-full border border-marca-200 bg-card px-3 py-1 text-[13px] font-semibold text-marca-700">
       {children}
     </span>
   );

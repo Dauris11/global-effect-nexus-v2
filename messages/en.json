@@ -631,7 +631,32 @@
     "heroAnuncios": "Announcements",
     "heroAnterior": "Previous announcement",
     "heroSiguiente": "Next announcement",
-    "heroIrA": "Slide {n} of {total}"
+    "heroIrA": "Slide {n} of {total}",
+    "navDescargar": "Download",
+    "heroDescargar": "Download the app"
+  },
+  "landingDescarga": {
+    "titulo": "Download the app for your computer",
+    "alcance": "It is the same portal in its own window, with the same account. If the internet goes down, the accounting team can keep recording and everything uploads when the connection returns.",
+    "telefono": "The app installs on a computer. On your phone, open the portal in the browser.",
+    "windowsRequisito": "Windows 10 or 11, 64-bit",
+    "windowsBoton": "Download for Windows",
+    "macRequisito": "macOS 13 or later",
+    "macBotonM": "Mac with M chip",
+    "macBotonIntel": "Mac with Intel",
+    "macCual": "Which one do you have? Apple menu › About This Mac. If it says “Chip”, it is M; if it says “Processor”, it is Intel.",
+    "guia": "How to install it on {sistema}",
+    "windows_1": "Open the downloaded file. If the browser holds it back, open the download menu (⋯) and choose “Keep”.",
+    "windows_2": "If “Windows protected your PC” appears, click “More info”.",
+    "windows_3": "Click “Run anyway”. It installs by itself and does not ask for administrator permission.",
+    "windows_4": "It opens when it finishes. Later you will find it on the desktop and in the Start menu.",
+    "mac_1": "Open the downloaded file and drag Portal GlobalEffect to the Applications folder.",
+    "mac_2": "Open it from Applications. Mac will say it could not verify it: click “Done”, not “Move to Trash”.",
+    "mac_3": "Go to System Settings › Privacy & Security, scroll down to the notice and click “Open Anyway”.",
+    "mac_4": "Confirm with your Mac password. You only do this once. If Keychain asks for permission, choose “Always Allow”.",
+    "aviso": "The warning appears because the app does not have a publisher certificate yet. Download it only from this page.",
+    "entrar": "Sign in with your email and password: the Google button does not work inside the app. If you have no password, create one with “Forgot it?”.",
+    "alDia": "The portal is always up to date. When there is a new version of the app, Windows installs it by itself and Mac tells you to download it."
   },
   "comida": {
     "title": "Meal sign-up",

@@ -24,7 +24,8 @@ en forma de prompt para reconstruirlo. Esto ya no es un prompt: es la regla.
    lo demás es tinta y grises. Un módulo no tiene color propio salvo el del estándar de §2.3b; un rol tampoco.
 3. **Se separa con espacio y con línea, no con cajas.** El fondo es blanco; las
    secciones se distinguen por aire y por una línea fina `linea`, no por
-   rectángulos grises.
+   rectángulos grises. La portada es la excepción (dic 2026): divide sus
+   secciones por fondo, de borde a borde y sin degradado (`BANDA`).
 4. **El significado lo lleva el peso, no el matiz.** Cuanto más oscuro, más
    importa. Un error no es rojo: es tinta con su icono. La única excepción es
    `SEMAFORO` (§2.3) y los colores de estado de §2.3b.

@@ -5,7 +5,7 @@ import { ENTIDAD, type Idioma } from "@content/entidad";
 import { CATEGORIAS_FAQ, FAQ_PORTAL } from "@content/faq-portal";
 
 import { AcordeonFaq, FiltroFaq } from "@/components/landing/faq-cliente";
-import { CONTENEDOR, SECCION, TITULO_SECCION } from "@/components/landing/piezas";
+import { BANDA, CONTENEDOR, SECCION, TITULO_SECCION } from "@/components/landing/piezas";
 
 /**
  * Preguntas frecuentes del portal.
@@ -41,7 +41,7 @@ export async function SeccionFaq() {
   }).replace(/</g, "\\u003c");
 
   return (
-    <section id="preguntas" aria-labelledby="faq-titulo" className={SECCION}>
+    <section id="preguntas" aria-labelledby="faq-titulo" className={`${SECCION} ${BANDA.blanca}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <AcordeonFaq />
 
@@ -63,7 +63,7 @@ export async function SeccionFaq() {
         </div>
 
         <div className="rv lg:col-span-8">
-          <div id="faq-lista" className="border-t border-linea">
+          <div id="faq-lista" className="border-t border-linea-fuerte">
             {preguntas.map((p, i) => (
               <div
                 key={p.id}
@@ -74,7 +74,7 @@ export async function SeccionFaq() {
                 // Texto ya junto para que el filtro no recorra el DOM de cada respuesta.
                 data-texto={`${p.pregunta} ${p.respuesta}`}
                 // Borde de marca a la izquierda = la pregunta abierta.
-                className="group scroll-mt-28 border-b border-l-2 border-b-linea border-l-transparent pl-4 transition-colors duration-[250ms] data-[abierta=true]:border-l-marca-500 data-resaltada:bg-marca-50 motion-reduce:transition-none"
+                className="group scroll-mt-28 border-b border-l-2 border-b-linea-fuerte border-l-transparent pl-4 transition-colors duration-[250ms] data-[abierta=true]:border-l-marca-500 data-resaltada:bg-marca-50 motion-reduce:transition-none"
               >
                 <h3>
                   <button
@@ -89,7 +89,7 @@ export async function SeccionFaq() {
                     {/* El «+» gira 45° y se vuelve «×». */}
                     <span
                       aria-hidden
-                      className="ml-auto flex size-9 shrink-0 items-center justify-center rounded-full border border-linea text-tinta-2 transition-[rotate,background-color,border-color,color] duration-[250ms] ease-[var(--landing-ease)] group-data-[abierta=true]:rotate-45 group-data-[abierta=true]:border-tinta group-data-[abierta=true]:bg-tinta group-data-[abierta=true]:text-background motion-reduce:transition-none"
+                      className="ml-auto flex size-9 shrink-0 items-center justify-center rounded-full border border-linea-fuerte text-tinta-2 transition-[rotate,background-color,border-color,color] duration-[250ms] ease-[var(--landing-ease)] group-data-[abierta=true]:rotate-45 group-data-[abierta=true]:border-marca-600 group-data-[abierta=true]:bg-primary group-data-[abierta=true]:text-primary-foreground motion-reduce:transition-none"
                     >
                       <Plus className="size-4" />
                     </span>

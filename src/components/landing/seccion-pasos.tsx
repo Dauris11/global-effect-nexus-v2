@@ -7,16 +7,21 @@ import {
 import { getTranslations } from "next-intl/server";
 
 import {
+  BANDA,
   CabeceraPregunta,
   CONTENEDOR,
   SECCION,
 } from "@/components/landing/piezas";
+import { CLASES_TONO, type Tono } from "@/lib/paleta-ampliada";
+import { cn } from "@/lib/utils";
 
 const ICONOS: Record<1 | 2 | 3, LucideIcon> = {
   1: MailOpen,
   2: KeyRound,
   3: LayoutDashboard,
 };
+
+const TONO: Record<1 | 2 | 3, Tono> = { 1: "coral", 2: "mango", 3: "menta" };
 
 /**
  * «¿Cómo entro por primera vez?»: tres pasos sobre una línea que los une.
@@ -33,7 +38,7 @@ export async function SeccionPasos() {
     <section
       id="primer-acceso"
       aria-labelledby="pasos-titulo"
-      className={SECCION}
+      className={cn(SECCION, BANDA.blanca)}
     >
       <div className={CONTENEDOR}>
         <CabeceraPregunta id="pasos-titulo" titulo={t("stepsTitle")} />
@@ -68,8 +73,11 @@ export async function SeccionPasos() {
                   style={{ "--paso-i": n - 1 } as React.CSSProperties}
                   className="paso group flex items-center gap-5 md:flex-col md:gap-5 md:text-center"
                 >
-                  <span className="paso-circulo relative flex size-12 shrink-0 items-center justify-center rounded-full border border-marca-500 bg-background text-marca-600 transition-transform duration-300 group-hover:-translate-y-1 dark:text-marca-300">
-                    <Icono aria-hidden className="size-5" />
+                  {/* `bg-card` tapa la línea; el tono va encima porque en oscuro es translúcido. */}
+                  <span className="paso-circulo relative shrink-0 rounded-full bg-card transition-transform duration-300 group-hover:-translate-y-1">
+                    <span className={cn("flex size-12 items-center justify-center rounded-full", CLASES_TONO[TONO[n]].suave, CLASES_TONO[TONO[n]].texto)}>
+                      <Icono aria-hidden className="size-5" />
+                    </span>
                   </span>
                   <span className="flex flex-col gap-1 md:items-center">
                     <span className="font-mono text-meta text-tinta-3">
