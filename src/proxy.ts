@@ -84,6 +84,7 @@ export const config = {
    * Todo menos las rutas de API, los assets internos de Next y cualquier
    * archivo con extensión (imágenes, fuentes, favicon…). `opengraph-image` no lleva extensión: sin
    * nombrarla, el idioma la mandaba a `/es/opengraph-image` y el enlace compartido salía sin imagen.
+   * `auth/callback` vive fuera de `[locale]`: con el idioma delante daba 404 y nadie podía entrar con Google.
    */
-  matcher: ["/((?!api|_next|_vercel|opengraph-image|.*\\..*).*)"],
+  matcher: ["/((?!api|auth/callback|_next|_vercel|opengraph-image|.*\\..*).*)"],
 };

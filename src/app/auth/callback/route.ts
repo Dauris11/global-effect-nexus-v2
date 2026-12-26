@@ -22,6 +22,15 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const destinoPedido = searchParams.get("next");
 
+  // Se entró desde la app de escritorio: el código se canjea allí, donde quedó su verificador, y no en este navegador.
+  if (searchParams.get("app") === "1") {
+    const vuelta = new URLSearchParams();
+    if (code) vuelta.set("code", code);
+    if (code && destinoPedido) vuelta.set("next", destinoPedido);
+
+    return NextResponse.redirect(`${origin}/abrir-app?${vuelta}`);
+  }
+
   if (!code) {
     return NextResponse.redirect(`${origin}/login?error=oauth`);
   }

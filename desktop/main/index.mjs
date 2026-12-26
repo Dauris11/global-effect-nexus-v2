@@ -4,9 +4,10 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { app, BrowserWindow, ipcMain, Menu, safeStorage, session, shell, WebContentsView } from "electron";
 
-import { DIAS_SIN_CONEXION, PORTAL } from "../config.mjs";
+import { DIAS_SIN_CONEXION, MARCA, PORTAL, PROTOCOLO } from "../config.mjs";
 import { vigilarVersiones } from "./actualizar.mjs";
 import { Base } from "./base.mjs";
+import { crearEntrada } from "./google.mjs";
 import { Motor } from "./motor.mjs";
 
 /**
@@ -26,6 +27,8 @@ const prueba = process.argv.includes("--prueba-arranque");
 if (!app.isPackaged && process.env.GE_DATOS) app.setPath("userData", process.env.GE_DATOS);
 if (prueba) app.setPath("userData", join(app.getPath("temp"), `ge-prueba-${process.pid}`));
 app.setAppUserModelId("do.globaleffect.portal");
+
+const google = crearEntrada(portal);
 
 let ventana = null;
 let vista = null;
@@ -86,6 +89,7 @@ function fuera(url) {
 function crearVista(ses) {
   vista = new WebContentsView({ webPreferences: { session: ses, contextIsolation: true, sandbox: true, nodeIntegration: false } });
   const web = vista.webContents;
+  web.setUserAgent(`${web.getUserAgent()} ${MARCA}`);
   const esPortal = (url) => {
     try {
       return new URL(url).origin === portal;
@@ -96,7 +100,7 @@ function crearVista(ses) {
   web.on("will-navigate", (evento) => {
     if (esPortal(evento.url)) return;
     evento.preventDefault();
-    fuera(evento.url);
+    fuera(google.salida(evento.url) ?? evento.url);
   });
   web.setWindowOpenHandler(({ url }) => {
     if (esPortal(url)) void web.loadURL(url);
@@ -121,6 +125,16 @@ let falloPortal = false;
 function recargarPortal() {
   falloPortal = false;
   void vista.webContents.loadURL(portal).catch(() => {});
+}
+
+/** El navegador devolvió a la persona: se trae la ventana al frente y se termina de entrar. */
+function volverDeGoogle(enlace) {
+  if (ventana?.isMinimized()) ventana.restore();
+  ventana?.focus();
+  const destino = vista && google.vuelta(enlace);
+  if (!destino) return;
+  ver("portal");
+  void vista.webContents.loadURL(destino).catch(() => {});
 }
 
 async function pedir(ses, ruta, { metodo = "GET", cabeceras = {}, cuerpo } = {}) {
@@ -239,9 +253,13 @@ async function probarArranque() {
 if (prueba) void app.whenReady().then(probarArranque);
 else if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on("second-instance", () => {
-    if (ventana?.isMinimized()) ventana.restore();
-    ventana?.focus();
+  // En desarrollo no se registra: dejaría el enlace apuntando a Electron en vez de a la app instalada.
+  if (app.isPackaged) app.setAsDefaultProtocolClient(PROTOCOLO);
+  // Windows entrega el enlace abriendo la app otra vez; Mac, con su propio aviso.
+  app.on("second-instance", (_e, argumentos) => volverDeGoogle(argumentos.find((a) => a.startsWith(`${PROTOCOLO}:`)) ?? ""));
+  app.on("open-url", (evento, url) => {
+    evento.preventDefault();
+    volverDeGoogle(url);
   });
   app.on("window-all-closed", () => app.quit());
   // Al cerrar no hay que esperar a la red: lo pendiente ya está en disco y sube la próxima vez.

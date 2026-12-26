@@ -35,6 +35,18 @@ jobs:
           if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "No termino en 60 s" }
           Get-Content $salida
           if ($p.ExitCode -ne 0) { throw "La prueba de arranque fallo" }
+          # Entrar con Google vuelve del navegador por un enlace propio: Windows tiene que saber que es de esta app.
+          $abierta = Start-Process $app -PassThru
+          $clave = "HKCU:\Software\Classes\globaleffect\shell\open\command"
+          for ($i = 0; $i -lt 20 -and -not (Test-Path $clave); $i++) { Start-Sleep 1 }
+          $orden = (Get-ItemProperty $clave).'(default)'
+          "Enlace globaleffect: -> $orden"
+          if ($orden -notlike "*$app*%1*") { throw "El enlace no abre la app" }
+          Start-Process "globaleffect://entrar"; Start-Sleep 5
+          if ($abierta.HasExited) { throw "La app se cerro al volver del navegador" }
+          $ventanas = @(Get-Process "Portal GlobalEffect" | Where-Object { $_.MainWindowHandle -ne 0 })
+          if ($ventanas.Count -ne 1) { throw "Hay $($ventanas.Count) ventanas" }
+          Get-Process "Portal GlobalEffect" | Stop-Process -Force
           # El icono que Windows enseña en el instalador, la app y sus accesos directos: el nuestro, no el de Electron.
           Add-Type -AssemblyName System.Drawing
           New-Item -ItemType Directory iconos | Out-Null

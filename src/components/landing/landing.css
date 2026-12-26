@@ -469,3 +469,18 @@
     transition: none;
   }
 }
+
+/* ---- Instalador guiado: el botón que hay que pulsar late, y el icono enseña el gesto de arrastrar ---- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes landing-late {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-300) 70%, transparent); }
+    60% { box-shadow: 0 0 0 9px transparent; }
+  }
+  .instalador-late { animation: landing-late 1.8s ease-out infinite; }
+  @keyframes landing-arrastra {
+    0%, 15% { transform: none; }
+    60%, 80% { transform: translateX(56px); }
+    100% { transform: none; }
+  }
+  .arrastra { animation: landing-arrastra 2.8s var(--landing-ease) infinite; }
+}

@@ -25,6 +25,8 @@ const vistas = [];
 const servidor = http.createServer(async (req, res) => {
   // «Sin red»: se corta la conexión, como la vería la app.
   if (!p.red) return req.socket.destroy();
+  // Como el portal: el código solo vale con el verificador que la app guardó antes de salir al navegador.
+  if (req.url === "/auth/callback?code=de-google" && req.headers.cookie?.includes("verificador=1")) return res.writeHead(302, { location: "/", "set-cookie": galleta() }).end();
   if (req.url === "/entrar") return res.writeHead(200, { "content-type": "text/html", "set-cookie": galleta() }).end("<title>Portal</title>");
   if (!req.url.startsWith("/api/")) {
     if (req.url === "/") vistas.push(conSesion(req));
@@ -72,7 +74,16 @@ try {
   const a = (vivo = await abrir());
   const espera = (pg, texto) => pg.locator("#estado", { hasText: texto }).waitFor({ timeout: 15000 });
   await espera(a.pagina, /Entra al portal|Sign in/);
-  await entrar(a);
+  // Google: sale al navegador (aquí se anota en vez de abrirlo) y vuelve por el enlace propio.
+  await a.app.evaluate(({ BrowserWindow, shell }) => {
+    shell.openExternal = async (url) => void (globalThis.abierto = url);
+    const web = BrowserWindow.getAllWindows()[0].contentView.children.find((v) => v.webContents && !v.webContents.getURL().startsWith("file:")).webContents;
+    return web.executeJavaScript(`document.cookie = "verificador=1; path=/"; location.href = "https://abc.supabase.co/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.origin + "/auth/callback"); navigator.userAgent`);
+  }).then((agente) => assert.match(agente, /PortalEscritorio\/1/));
+  let abierto;
+  for (let i = 0; i < 50 && !(abierto = await a.app.evaluate(() => globalThis.abierto)); i++) await new Promise((ok) => setTimeout(ok, 100));
+  assert.match(new URL(abierto).searchParams.get("redirect_to"), /\/auth\/callback\?app=1$/);
+  await a.app.evaluate(({ app }) => app.emit("open-url", { preventDefault() {} }, "globaleffect://entrar?code=de-google"));
   await espera(a.pagina, /Al día|Up to date/);
   renovar = true;
   await a.pagina.evaluate(() => escritorio.sincronizar());
@@ -80,7 +91,7 @@ try {
   await a.pagina.evaluate(() => escritorio.sincronizar());
   await espera(a.pagina, /Al día|Up to date/);
   console.log("✓ guarda la sesión que renueva la API y sigue dentro");
-  console.log("✓ entra con la sesión del portal, sin pedir otra clave");
+  console.log("✓ entra con Google por el navegador y vuelve con la sesión, que también usa la contabilidad");
   await a.pagina.locator("#vistas button").nth(1).click();
   await a.pagina.locator("#cajas article").first().waitFor();
   assert.match(await a.pagina.locator("#contenido h1").innerText(), /Contabilidad|Accounting/);

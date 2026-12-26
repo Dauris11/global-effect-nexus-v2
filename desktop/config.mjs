@@ -9,3 +9,7 @@ export const DIAS_SIN_CONEXION = 14;
 
 /** Repositorio público de donde se bajan las versiones nuevas. Sin credenciales. */
 export const DESCARGAS = "Dauris11/global-effect-nexus-v2";
+
+/** Enlace con el que el navegador devuelve a la app tras entrar con Google. Lo usa `src/lib/app-escritorio.ts`. */
+export const PROTOCOLO = "globaleffect";
+export const MARCA = "PortalEscritorio/1";

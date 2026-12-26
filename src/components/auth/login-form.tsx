@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
+import { MARCA_APP } from "@/lib/app-escritorio";
 import { mailtoSoporte } from "@/lib/contacto-soporte";
 import { iniciarSesion, type EstadoLogin, type ErrorLogin } from "@/server/auth/acciones";
 
@@ -71,6 +72,7 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
   const [verClave, setVerClave] = useState(false);
   const [mayusActivadas, setMayusActivadas] = useState(false);
   const [yendoAGoogle, setYendoAGoogle] = useState(false);
+  const [enNavegador, setEnNavegador] = useState(false);
   const [errorLocal, setErrorLocal] = useState<ErrorMostrado | null>(
     errorInicial ? { clave: errorInicial, intento: 0 } : null,
   );
@@ -164,6 +166,10 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
     if (error) {
       setErrorLocal({ clave: "oauth", intento: Date.now() });
       setYendoAGoogle(false);
+    } else if (navigator.userAgent.includes(MARCA_APP)) {
+      // En la app de escritorio Google se abre en el navegador y esta pantalla se queda: hay que decir dónde seguir.
+      setYendoAGoogle(false);
+      setEnNavegador(true);
     }
   }
 
@@ -183,6 +189,8 @@ export function LoginForm({ destino, errorInicial }: { destino?: string; errorIn
         <GoogleLogo className="size-[18px]" />
         {t("continueWithGoogle")}
       </Button>
+
+      {enNavegador && <Alert>{t("sigueEnNavegador")}</Alert>}
 
       <div className="flex items-center gap-3" aria-hidden>
         <span className="h-px flex-1 bg-linea" />

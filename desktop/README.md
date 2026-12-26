@@ -8,6 +8,8 @@ El Portal GlobalEffect en una ventana propia, con la contabilidad disponible aun
   provisional (`P-0001`). Al volver la red suben en orden y reciben el número definitivo.
 - **La sesión:** con «Confiar en este dispositivo» sube sin hacer nada. Sin marcarlo, al cerrar y volver a abrir la app hay que
   entrar otra vez al portal para que suba lo pendiente; mientras no haya internet se puede registrar igual.
+- **Google** no permite entrar en una ventana incrustada: se abre el navegador y se vuelve con `globaleffect://entrar`
+  (`main/google.mjs`, `/abrir-app`). El código que vuelve es de un solo uso y solo sirve en la app que lo pidió.
 - **No se duplica:** cada registro lleva un identificador y el portal lo guarda en la misma transacción que el movimiento.
 - **Lo que el portal no admite** (mes cerrado, caja sin saldo…) queda en «Requiere atención» para corregirlo.
 - **Siempre en línea:** aprobar, pagar, conciliar, cerrar, anular, NCF, DGII y nómina.
@@ -23,6 +25,7 @@ internet no se pide contraseña: protege la cuenta de Windows, así que cada per
 | `main/reglas.mjs` | Comprobaciones antes de guardar (el servidor vuelve a validar) |
 | `main/motor.mjs` | Sincronización |
 | `main/index.mjs` | Ventana y vista del portal |
+| `main/google.mjs` | Entrar con Google por el navegador |
 | `main/actualizar.mjs` | Aviso e instalación de versiones nuevas |
 | `renderer/` | Pantalla «Registrar», en español e inglés |
 

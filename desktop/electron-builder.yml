@@ -3,6 +3,7 @@ productName: Portal GlobalEffect
 directories: { output: salida, buildResources: recursos }
 files: ["main/**", "preload/**", "renderer/**", "recursos/icon.png", "config.mjs", "package.json"]
 asar: true
+protocols: { name: Portal GlobalEffect, schemes: [globaleffect] }
 # De aquí baja la app las versiones nuevas. Solo la dirección: el repositorio es público y no hace falta clave.
 publish: { provider: github, owner: Dauris11, repo: global-effect-nexus-v2 }
 electronLanguages: [es, en-US]
