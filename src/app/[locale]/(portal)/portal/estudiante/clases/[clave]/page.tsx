@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
+import { AgendaClase } from "@/components/estudiante/clases/agenda-clase";
 import { EntrarAClase } from "@/components/reuniones/clase-en-vivo";
 import { ClasesDadas } from "@/components/reuniones/clases-dadas";
-import { claseEnVivo } from "@/server/reuniones/clase-en-linea";
-import { puedeEntrar } from "@/server/reuniones/sala";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -24,6 +23,7 @@ import {
   claveDeClase,
 } from "@/lib/clases";
 import { diaEnRD } from "@/lib/fechas";
+import { agendaDeClase } from "@/server/estudiantes/agenda-clase";
 import { asistenciaDeClase, claseDelEstudiante } from "@/server/estudiantes/clases";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { tareasDelEstudiante } from "@/server/estudiantes/tareas";
@@ -68,12 +68,13 @@ export default async function PaginaDetalleClase({
   const clase = await claseDelEstudiante(estudiante.id, leida.origen, leida.id);
   if (!clase || !estudiante.id) notFound();
 
-  const [t, tLlamadas, mensajes, todas, sesiones] = await Promise.all([
+  const [t, tLlamadas, mensajes, todas, sesiones, agenda] = await Promise.all([
     getTranslations({ locale, namespace: "studentClasses" }),
     getTranslations({ locale, namespace: "llamadas" }),
     mensajesCliente(["studentClasses", "moodle"]),
     tareasDelEstudiante(estudiante.id, idioma),
     asistenciaDeClase(estudiante.id, clase),
+    agendaDeClase(clase, estudiante.id, usuario.id),
   ]);
 
   const claveClase = claveDeClase(clase.origen, clase.id);
@@ -107,9 +108,6 @@ export default async function PaginaDetalleClase({
     tareas: evaluables.filter((x) => x.grupo === g).sort((a, b) => (a.vence ?? "9999").localeCompare(b.vence ?? "9999")),
   })).filter((s) => s.tareas.length > 0);
 
-  const enCurso = await claseEnVivo(clase.origen, clase.id);
-  // Solo si está convocado: quien se inscribió después de abrirla entra cuando el docente la reabra.
-  const enVivo = enCurso && (await puedeEntrar(enCurso, usuario.id)) ? enCurso : null;
 
   return (
     <div className="animate-entrada space-y-6">
@@ -118,13 +116,15 @@ export default async function PaginaDetalleClase({
         title={clase.nombre}
         subtitle={[clase.docente, clase.periodo].filter(Boolean).join(" · ") || undefined}
         primaryAction={
-          enVivo ? (
-            <EntrarAClase reunionId={enVivo} />
+          agenda.enVivo ? (
+            <EntrarAClase reunionId={agenda.enVivo} />
           ) : clase.enlace_virtual ? (
             <BotonUnirseLlamada enlace={clase.enlace_virtual} clave={claveClase} etiqueta={tLlamadas("unirseClase")} />
           ) : undefined
         }
       />
+
+      {!clase.cerrada && <AgendaClase agenda={agenda} horario={clase.horario} idioma={idioma} />}
 
       <NextIntlClientProvider messages={mensajes}>
         <Tabs defaultValue="content">

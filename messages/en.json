@@ -12240,6 +12240,16 @@
       "transportOut": "Not signed up",
       "transportAction": "Sign me up",
       "transportManage": "See my trips"
+    },
+    "agenda": {
+      "title": "Schedule",
+      "today": "Today",
+      "class": "Class",
+      "online": "Online",
+      "live": "Live",
+      "join": "Join",
+      "empty": "No more classes or meetings scheduled.",
+      "noSchedule": "Your teacher has not set the schedule yet."
     }
   },
   "teacherClasses": {

@@ -51,7 +51,7 @@ export async function clasesDelEstudiante(
           WHERE i.estudiante_id = $1 AND i.estado IN ('activa', 'aprobada', 'reprobada')
          UNION ALL
          SELECT 'g360', m.id, m.nombre, m.codigo,
-                d.nombre, p.nombre, p.id, NULL, NULL, m.portada_url, m.enlace_virtual, p.fecha_inicio,
+                d.nombre, p.nombre, p.id, m.horario, m.aula, m.portada_url, m.enlace_virtual, p.fecha_inicio,
                 i.estado IN ('aprobada', 'reprobada')
            FROM inscripcion_360 i
            JOIN materia_360 m ON m.id = i.materia_id

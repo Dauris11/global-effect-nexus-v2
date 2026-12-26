@@ -12240,6 +12240,16 @@
       "transportOut": "Sin inscribir",
       "transportAction": "Inscribirme",
       "transportManage": "Ver mis viajes"
+    },
+    "agenda": {
+      "title": "Agenda",
+      "today": "Hoy",
+      "class": "Clase",
+      "online": "En línea",
+      "live": "En vivo",
+      "join": "Entrar",
+      "empty": "No quedan clases ni reuniones programadas.",
+      "noSchedule": "Tu docente todavía no ha puesto el horario."
     }
   },
   "teacherClasses": {
