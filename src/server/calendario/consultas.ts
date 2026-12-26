@@ -317,11 +317,14 @@ export async function calendarioDelMes({
        SELECT 'g360', m360.id, m360.nombre, m360.codigo, m360.horario, m360.aula,
               p.fecha_inicio::text AS fecha_inicio, p.fecha_fin::text AS fecha_fin
          FROM materia_360 m360
-         JOIN periodo p ON p.estado = 'activo'
+         -- Por fechas y no por \`estado\`, que se cambia a mano: al empezar un período sin tocarlo, el docente se quedaba sin clases.
+         JOIN periodo p ON p.fecha_inicio <= $3::date AND p.fecha_fin >= $2::date AND NOT coalesce(p.no_se_dara, false)
         WHERE m360.docente_id = $1
           AND m360.activa = true
-          AND m360.horario IS NOT NULL`,
-      [usuarioId],
+          AND m360.horario IS NOT NULL
+          AND EXISTS (SELECT 1 FROM inscripcion_360 i
+                       WHERE i.materia_id = m360.id AND i.periodo_id = p.id AND i.estado <> 'retirada')`,
+      [usuarioId, desde, hasta],
     );
 
     const proyectadasDoc = proyectarClasesEnRango({

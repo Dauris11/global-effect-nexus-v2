@@ -20,6 +20,9 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [x] **IA y gastos** (24 dic 2026, `/configuracion/ia`): Servicios y pagos y la consola de IA son un solo apartado con Gastos, Consumo, Reporte, Servicios, Ajustes de Elly y Conocimiento. `/configuracion/servicios` redirige. Mide Claude, voz, Supabase, Resend y minutos en salas; topes y pagos en `parametro_institucional` (`gasto.*`); aviso `gasto_servicio` en Inicio al 80 % y al 100 %. Código en `src/lib/gastos-servicios.ts` y `src/server/servicios/gastos.ts`. Prueba: `scripts/probar-gastos-servicios-bd.ts`.
 - [x] **Un proveedor, una fila** (24 dic 2026): Servicios y Gastos muestran Cloudflare una sola vez, con Claude, voz y video dentro (`PARTES_CLOUDFLARE`). ElevenLabs y Jitsi salen de la lista; ElevenLabs sigue solo de respaldo en el código.
 - [x] Pase de Cloudflare puesto en Vercel y portal publicado con él (24 dic 2026).
+- [x] Período por fechas (26 dic 2026): el calendario del docente de 360, su recordatorio de clase, el tramo del Gantt y la lista de períodos para abrir prematrícula dependían del `estado` que se cambia a mano; al empezar un cuatrimestre sin tocarlo, el docente se quedaba sin clases. Ahora mandan las fechas. Prueba: `scripts/probar-periodo-por-fechas-bd.ts`.
+- [ ] Situación del expediente (26 dic 2026): `cambiarSituacionExpediente` deja saltar de cualquier estado a cualquier otro (p. ej. graduado → reclutado) y solo pide motivo para cuatro. Falta decidir los pasos permitidos.
+- [ ] Contabilidad (Roy): la retención de honorarios y la de alquileres están en 15 % desde el 3 dic 2026, cambiadas en Parámetros legales; el código interno sigue terminando en `_10`. Confirmar que 15 % es la tasa correcta.
 - [ ] Cuando la voz de Cloudflare suene en el portal publicado: quitar del código ElevenLabs (voz, Scribe y pase en vivo) y sus claves de Vercel, y dar de baja la cuenta. Cuando Claude responda con saldo: quitar las claves de Groq, Gemini y OpenAI de Vercel.
 - [ ] IA y gastos: Vercel no da su consumo sin otra clave; la transcripción no se anota y `ai_uso_voz` no guarda el proveedor (pide migración); lo pagado cada mes por los planes fijos no tiene histórico. Falta verla con sesión de owner, administración y contabilidad.
 - [x] Puerta `elly` de Cloudflare creada con tope de US$5 cada 30 días y pase probado en local (24 dic 2026): las 18 voces y Whisper responden. Claude contesta 402 hasta cargar saldo.
@@ -2042,7 +2045,7 @@ El resumen vigente está al principio del archivo («Resumen de lo abierto (13 d
       Los parámetros fiscales siguen en `/contabilidad/configuracion`, con su
       vigencia y su fuente legal. La Configuración quedó agrupada por tema.
 
-- [ ] El componente `EnConstruccion` (`src/components/layout/en-construccion.tsx`)
+- [x] El componente `EnConstruccion` (`src/components/layout/en-construccion.tsx`) **Ya no existe en el código (26 dic 2026).**
       se quedó **sin un solo uso** al construirse los siete esqueletos, y sus
       dos claves de i18n (`common.buildingTag`, `common.buildingTitle`) siguen
       en los dos diccionarios. Decidir si se borra —con las claves— o si se
@@ -2088,7 +2091,7 @@ El resumen vigente está al principio del archivo («Resumen de lo abierto (13 d
       tarea propia (posiblemente con `/design` o un barrido módulo por
       módulo), no colarlo dentro de otro pedido.
 
-- [ ] Los dos períodos que hay en la base están desfasados y la pantalla nueva
+- [x] Los dos períodos que hay en la base están desfasados y la pantalla nueva **Superado: el período vigente sale de sus fechas (26 dic 2026).**
       los señala: `2026-I` sigue marcado `activo` pero terminó el 28 de abril, y
       `2026-II` sigue `planificado` aunque empezó el 5 de mayo. Mientras estén
       así, cada nota que se registre cae en el cuatrimestre equivocado. Son
@@ -2137,7 +2140,7 @@ El resumen vigente está al principio del archivo («Resumen de lo abierto (13 d
       pantalla, pero si una materia puede empezar más tarde que su
       cuatrimestre, hace falta la columna.
 
-- [ ] Las notificaciones **se escriben pero no se leen**: crear una tarea deja
+- [x] Las notificaciones **se escriben pero no se leen**: crear una tarea deja **Hay campana desde hace meses: superado (26 dic 2026).**
       un aviso por asignado en `notificacion`, y no hay campana ni bandeja en
       el armazón donde verlos. Mientras no la haya, el aviso existe solo en la
       base. Es pantalla propia, pequeña, y encaja en el armazón (`app-shell`).
@@ -3153,8 +3156,8 @@ Fuente: `auditoria-coherencia-roles-modulos.md`. Contrastada con el código.
 
 - [x] Todos los procesos que generan asientos usan códigos y tienen la opción «Asiento»; el selector del catálogo es un buscador. Guía en [`docs/referencia/codigos-de-transaccion.md`](../referencia/codigos-de-transaccion.md).
 - [ ] **La contadora debe crear cuentas de detalle en el catálogo y asignarles códigos** (sin esto los procesos se detienen con «código sin cuenta» y «Asiento» lo muestra): cuentas por pagar de proveedores (`PROV_CXP_FACTURA`, `PROV_PAGO_CXP`), ISR e ITBIS retenidos por pagar (`PROV_*_RETENIDO_X_PAGAR`, `NOM_ISR_X_PAGAR`, `CALC_FACTURA_*`), existencias y consumo de inventario (`INV_*`), depreciación gasto y acumulada (`AF_*`), sobrante de caja (`CAJ_ARQUEO_SOBRANTE`) y donaciones en especie (`DON_ESPECIE_*`). Hay que decidir si `CALC_FACTURA_*` y `PROV_*` van a las mismas cuentas.
-- [ ] `registrarDonacion` solo exige sesión (la regla 4 pide permiso).
-- [ ] `revertir_asiento` usa `CURRENT_DATE` (regla 12): corregir en una migración aparte.
+- [x] `registrarDonacion` solo exige sesión (la regla 4 pide permiso). **Ya pide `contabilidad.registrar`: comprobado en el código (26 dic 2026).**
+- [x] `revertir_asiento` usa `CURRENT_DATE` (regla 12): corregir en una migración aparte. **Ninguna función de la base usa ya `CURRENT_DATE`: comprobado (26 dic 2026).**
 - [ ] Decidir si compras, donaciones y ajustes de inventario y el alta y baja de activos fijos generan asiento (hoy no). Falta el botón para aplicar una toma física (`aplicarConteoFisico`).
 - [ ] Decidir si el cierre anual debe pasar por «resultado del ejercicio» (3.1.1) antes de acumulados. Comisiones e intereses bancarios no generan asiento hoy.
 - [ ] Columnas sin uso que se pueden retirar: `articulo.cuenta_inventario_id`/`cuenta_gasto_id` y `activo_categoria.cuenta_*_depreciacion_*`.

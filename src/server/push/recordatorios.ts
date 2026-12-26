@@ -90,7 +90,7 @@ async function deClases(hoy: string, minutoDelDia: number): Promise<Recordatorio
       WHERE m.profesor_usuario_id IS NOT NULL AND m.estado = 'activa' AND m.horario IS NOT NULL AND NOT coalesce(p.no_se_dara, false) AND ${HOY} BETWEEN p.fecha_inicio AND p.fecha_fin
      UNION ALL
      SELECT m.id, 'g360', m.docente_id, true, m.nombre, m.horario, m.aula, p.fecha_inicio::text, p.fecha_fin::text
-       FROM materia_360 m JOIN periodo p ON p.estado = 'activo'
+       FROM materia_360 m CROSS JOIN periodo p
       WHERE m.docente_id IS NOT NULL AND m.activa AND m.horario IS NOT NULL AND NOT coalesce(p.no_se_dara, false) AND ${HOY} BETWEEN p.fecha_inicio AND p.fecha_fin
         AND EXISTS (SELECT 1 FROM inscripcion_360 i WHERE i.materia_id = m.id AND i.periodo_id = p.id AND i.estado IN ('cursando', 'prematriculada'))`,
   );

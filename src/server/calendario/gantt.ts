@@ -98,7 +98,8 @@ export async function ventanaDelGantt(
        FROM periodo p
       WHERE $1::uuid IS NULL OR p.id = $1
       ORDER BY (p.id = $1::uuid) DESC NULLS LAST,
-               (p.estado = 'activo') DESC,
+               ((now() AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN p.fecha_inicio AND p.fecha_fin) DESC,
+               (p.fecha_inicio > (now() AT TIME ZONE 'America/Santo_Domingo')::date),
                p.fecha_inicio DESC
       LIMIT 1`,
     [periodoId],

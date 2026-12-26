@@ -235,7 +235,7 @@ export async function periodosDisponibles(): Promise<
 > {
   return consultar<{ id: string; nombre: string }>(
     `SELECT id, nombre FROM periodo
-      WHERE estado <> 'completado'
+      WHERE estado <> 'completado' AND fecha_fin >= (now() AT TIME ZONE 'America/Santo_Domingo')::date
       ORDER BY fecha_inicio DESC`,
   );
 }

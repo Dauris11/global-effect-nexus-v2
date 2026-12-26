@@ -24,7 +24,9 @@ prueba("hay retenciones de ISR e ITBIS", catalogo.some((r) => r.impuesto === "is
 prueba("la carga inicial trae las 23 del folleto DGII", catalogo.length >= 23, String(catalogo.length));
 prueba("códigos únicos", new Set(codigos).size === codigos.length);
 prueba("tasas entre 0 y 1", catalogo.every((r) => r.tasa > 0 && r.tasa <= 1));
-prueba("ISR 10% honorarios sobre 10,000 = 1000.00", calcularMontoRetencion(catalogo, "10000", "isr_servicios_profesionales_10") === "1000.00");
+// La tasa se cambia en Parámetros legales (Contabilidad la pasó a 15 % el 3 dic 2026): se comprueba el cálculo, no la cifra.
+const honorarios = catalogo.find((r) => r.codigo === "isr_servicios_profesionales_10")!;
+prueba("ISR de honorarios sobre 10,000 con su tasa vigente", calcularMontoRetencion(catalogo, "10000", honorarios.codigo) === (10000 * honorarios.tasa).toFixed(2));
 prueba("ISR 2% servicios técnicos sobre 15,500.50 = 310.01", calcularMontoRetencion(catalogo, "15500.50", "isr_servicios_tecnicos_2") === "310.01");
 prueba("ITBIS 30% (5.4%) sociedades sobre 10,000 = 540.00", calcularMontoRetencion(catalogo, "10000", "itbis_sociedades_profesionales_30") === "540.00");
 prueba("ITBIS 100% (18%) persona física sobre 5,000 = 900.00", calcularMontoRetencion(catalogo, "5000", "itbis_pf_servicios_100") === "900.00");

@@ -157,7 +157,7 @@ const item = (tipo: PrioridadItem["tipo"]): PrioridadItem => ({
 
 test("developer solo recibe prioridades técnicas; owner no las recibe", () => {
   const dev = responsabilidadesPorDefecto("developer");
-  assert.deepEqual([...dev].sort(), ["error_produccion", "integracion_caida", "job_fallido"]);
+  assert.deepEqual([...dev].sort(), ["error_produccion", "gasto_servicio", "integracion_caida", "job_fallido", "renovacion_servicio"]);
   assert.equal(esVisible(item("job_fallido"), ctx("developer"), diaDe), true);
   assert.equal(esVisible(item("liquidez_negativa"), ctx("developer"), diaDe), false);
   assert.equal(esVisible(item("solicitud_pendiente_direccion"), ctx("developer"), diaDe), false);
