@@ -37,7 +37,8 @@ npm run test:ventana    # conduce la app contra un portal falso: corta la red, l
 - **Un cambio en el portal** no necesita nada: la app lo abre en vivo y lo muestra en cuanto Vercel lo publica.
 - **Un cambio en `desktop/`** que llega a `main` lo compila `.github/workflows/escritorio.yml` en un Windows y un Mac de GitHub,
   que además lo instalan, lo arrancan y miran su icono. Si pasa, sale como versión `0.1.<número de ejecución>` en las
-  publicaciones del repositorio. Después, un Windows con la versión anterior comprueba que se actualiza solo.
+  publicaciones del repositorio. Windows sale primero; el `.dmg` se añade cuando GitHub tiene un Mac libre y mientras tanto se
+  ofrece el anterior (`mac.txt` dice cuál es). Después, un Windows con la versión anterior comprueba que se actualiza solo.
 - **Las apps instaladas** miran al abrir y cada 4 horas (`main/actualizar.mjs`). Windows baja la versión y la instala al cerrar;
   en Mac se avisa y se abre la descarga, porque Apple solo permite lo automático con una cuenta de desarrollador de pago.
 - **La portada** (`src/lib/descargas.ts`) enlaza siempre a la última: `Portal-GlobalEffect-Windows.exe`,

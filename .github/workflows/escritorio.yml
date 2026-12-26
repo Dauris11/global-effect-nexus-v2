@@ -64,6 +64,7 @@ jobs:
     # Intel: compila los dos .dmg. Los Mac con chip M de GitHub pueden tardar horas en estar libres.
     runs-on: macos-15-intel
     timeout-minutes: 20
+    permissions: { contents: write }
     defaults: { run: { working-directory: desktop } }
     steps:
       - uses: actions/checkout@v5
@@ -82,19 +83,30 @@ jobs:
           cat "$RUNNER_TEMP/prueba.json"
       - uses: actions/upload-artifact@v5
         with: { name: instalador-mac, path: desktop/salida/*.dmg, retention-days: 14, if-no-files-found: error }
+      - name: Añadir a la publicación
+        if: github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          for i in $(seq 40); do gh release view "v$VERSION" >/dev/null 2>&1 && break; sleep 15; done
+          echo "$VERSION" > mac.txt
+          gh release upload "v$VERSION" salida/*.dmg mac.txt --clobber
   publicar:
     if: github.ref == 'refs/heads/main'
-    needs: [windows, mac]
+    # No espera al Mac: los de GitHub a veces no aparecen en horas. Ese trabajo añade su .dmg al terminar.
+    needs: windows
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v5
-        with: { pattern: instalador-*, merge-multiple: true }
+        with: { name: instalador-windows }
       - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         # Sin `--latest`: GitHub toma la de versión más alta, aunque dos publicaciones terminen en otro orden.
         run: |
           ls -la
-          gh release create "v$VERSION" *.exe *.blockmap latest.yml *.dmg --target "$GITHUB_SHA" --title "Portal GlobalEffect $VERSION" --notes "Instaladores para Windows y Mac. La guía de instalación está en la portada del portal."
+          # Hasta que salga el .dmg nuevo se ofrece el último: el botón de la portada nunca queda roto.
+          gh release download --pattern '*.dmg' --pattern mac.txt || echo "Aún no hay .dmg publicado"
+          shopt -s nullglob
+          gh release create "v$VERSION" *.exe *.blockmap latest.yml *.dmg mac*.txt --target "$GITHUB_SHA" --title "Portal GlobalEffect $VERSION" --notes "Instaladores para Windows y Mac. La guía de instalación está en la portada del portal."
   # Una PC con la versión anterior tiene que recibir la nueva sin que nadie haga nada.
   actualizacion:
     needs: publicar

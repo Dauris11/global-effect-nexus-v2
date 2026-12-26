@@ -53,9 +53,11 @@ function enMac(ventana) {
     ? [`Hay una versión nueva (${v})`, "Descárgala y arrástrala a Aplicaciones para reemplazar esta. Lo que tengas por subir se conserva.", "Descargar", "Después"]
     : [`A new version is available (${v})`, "Download it and drag it to Applications to replace this one. Anything waiting to upload is kept.", "Download", "Later"]);
   return async () => {
-    const r = await net.fetch(`https://api.github.com/repos/${DESCARGAS}/releases/latest`, { signal: AbortSignal.timeout(20_000) });
+    // El .dmg puede salir más tarde que el de Windows: la versión de Mac se lee aparte y no de la publicación.
+    const r = await net.fetch(`https://github.com/${DESCARGAS}/releases/latest/download/mac.txt`, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
     if (!r.ok) return;
-    const version = String((await r.json()).tag_name).replace(/^v/, "");
+    const version = (await r.text()).trim();
+    if (!/^\d+\.\d+\.\d+$/.test(version)) return;
     if (!esMayor(version, app.getVersion())) return;
     const archivo = `Portal-GlobalEffect-Mac-${process.arch}.dmg`;
     if (await preguntar(version)) await shell.openExternal(`https://github.com/${DESCARGAS}/releases/latest/download/${archivo}`);
