@@ -112,6 +112,7 @@ jobs:
           security delete-keychain "$k"
           # Se mira lo que la gente descarga, no la carpeta: ahí la firma puede llegar después de cerrado el paquete.
           for z in salida/*.zip; do ditto -x -k "$z" "$RUNNER_TEMP/zip/$(basename "$z")"; done
+          mkdir -p "$RUNNER_TEMP/ver"
           for d in salida/*.dmg; do hdiutil attach "$d" -mountpoint "$RUNNER_TEMP/ver/$(basename "$d")" -nobrowse -quiet; done
           n=0
           for a in "$RUNNER_TEMP"/zip/*/*.app "$RUNNER_TEMP"/ver/*/*.app; do
