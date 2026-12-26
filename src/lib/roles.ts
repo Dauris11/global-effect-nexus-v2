@@ -67,10 +67,11 @@ export const ROLES_VER_COMO_ORDEN: readonly Rol[] = [
 
 /**
  * Roles que puede mirar alguien con ese rol REAL. Solo owner y developer usan «Ver como»; el owner no se ve como
- * owner (ya lo es), el developer sí, para ver el sistema como lo ve dirección.
+ * owner (ya lo es), el developer sí, para ver el sistema como lo ve dirección (sin lo contable). Como contabilidad
+ * el developer no: esa vista son solo datos contables, y para él está el mapa de `/contabilidad`.
  */
 export function rolesVerComo(rolReal: Rol | string | undefined): readonly Rol[] {
-  if (rolReal === "developer") return ROLES_VER_COMO_ORDEN;
+  if (rolReal === "developer") return ROLES_VER_COMO_ORDEN.filter((r) => r !== "contabilidad");
   if (rolReal === "owner") return ROLES_VER_COMO_ORDEN.filter((r) => r !== "owner");
   return [];
 }

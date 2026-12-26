@@ -4992,7 +4992,7 @@
       "to": "Hasta"
     },
     "unknownActor": "cuenta eliminada",
-    "reserved": "Detalle reservado: contenido clínico",
+    "reserved": "Detalle reservado",
     "previous": "Anterior",
     "next": "Siguiente",
     "page": "Página {current} de {last}",
@@ -11375,7 +11375,8 @@
       "reuniones_reportes": "Ver el reporte de asistencia a reuniones",
       "reuniones_clase_en_linea": "Dar clases en línea en el portal",
       "configuracion_editar": "Editar los datos y parámetros de la institución",
-      "reportes_actividad": "Ver el registro de actividad del equipo"
+      "reportes_actividad": "Ver el registro de actividad del equipo",
+      "tecnico_contabilidad": "Ver Contabilidad desde arriba, sin datos"
     },
     "unlocks": "Habilita: {modules}",
     "preview": {
@@ -13068,7 +13069,9 @@
       "activar": "Activar"
     },
     "avisoActivar": "Activa la verificación en dos pasos para proteger tu cuenta.",
-    "descartarAviso": "Descartar aviso"
+    "descartarAviso": "Descartar aviso",
+    "configurarObligatorio": "Tu cuenta ve la contabilidad de la Fundación: para entrar tienes que activar la verificación en dos pasos. Te recomendamos la app de autenticación.",
+    "salir": "Cerrar sesión"
   },
   "materialesUnificados": {
     "titulo": "Materiales",
@@ -14292,5 +14295,20 @@
     "agenda": "Agenda:\n{agenda}",
     "entrar": "Entrar a la reunión",
     "entrarPrimera": "Entrar a la primera reunión"
+  },
+  "contabGeneral": {
+    "aviso": "Vista general para el equipo de desarrollo. Aquí no se muestran montos, nombres ni documentos: los datos de contabilidad solo los ven el contable y los dueños de la Fundación.",
+    "comprobaciones": "Estado del módulo",
+    "mapa": "Qué incluye",
+    "bien": "Correcto",
+    "revisar": "Revisar",
+    "sinComprobar": "Sin comprobar",
+    "prueba": {
+      "asientos_cuadrados": "Todos los asientos cuadran",
+      "bitacora_integra": "La bitácora de los últimos 90 días está íntegra",
+      "codigos_con_cuenta": "Todos los códigos de transacción tienen cuenta",
+      "periodo_abierto": "El mes en curso está abierto",
+      "contable_dos_pasos": "El contable tiene activa la verificación en dos pasos"
+    }
   }
 }

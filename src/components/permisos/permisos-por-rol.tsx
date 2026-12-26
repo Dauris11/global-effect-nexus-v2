@@ -118,7 +118,7 @@ export function PermisosPorRol({ roles, autor }: { roles: PermisosDeRol[]; autor
         habilitaDe={(permiso) =>
           modulosQueHabilita(seleccionado, permiso).map((item) => item.etiqueta)
         }
-        estadoDe={(permiso) => ({ activo: actuales.has(permiso), bloqueado: !puedeRepartirPermiso(autor, permiso) })}
+        estadoDe={(permiso) => ({ activo: actuales.has(permiso), bloqueado: !puedeRepartirPermiso(autor, permiso, seleccionado) })}
         onCambio={cambiar}
       />
     </div>

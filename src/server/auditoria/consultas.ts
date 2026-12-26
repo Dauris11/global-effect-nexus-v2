@@ -1,3 +1,4 @@
+import { ENTIDADES_RESERVADAS } from "@/lib/auditoria-reservada";
 import { consultar, consultarUna } from "@/lib/db";
 
 /**
@@ -17,21 +18,13 @@ import { consultar, consultarUna } from "@/lib/db";
  * visor que lo enseñara devolvería, por la puerta de atrás, justo lo que se
  * decidió borrar.
  *
+ * Desde el 26 dic 2026 se tapa igual lo contable (`auditoria-reservada.ts`): este visor es del developer.
+ *
  * Así que las filas de esas entidades **se devuelven sin `datos` y sin
  * `entidad_id`**, y el recorte lo hace el `CASE` del SELECT: el dato no sale de
  * la base. Queda lo que la rendición de cuentas necesita: qué acción se hizo,
  * quién la hizo y cuándo.
  */
-
-/**
- * Entidades cuyo detalle no se enseña nunca en el visor: las del antiguo
- * módulo clínico, que ya no existen como tablas (0030).
- *
- * `estudiante` NO está en la lista, y es a propósito: `owner` tiene
- * `expedientes.leer`, así que ver "consultó el expediente de X" no le dice nada
- * que no pueda abrir él mismo.
- */
-const CLINICAS = ["cita_psicologia", "nota_psicologica", "perfil_psicologico"];
 
 /** Filas por página. Con más, la pantalla deja de ser legible. */
 const POR_PAGINA = 50;
@@ -46,7 +39,7 @@ export type EventoAuditoria = {
   usuario_id: string | null;
   actor: string | null;
   actor_email: string | null;
-  /** `true` cuando el detalle se tapó por ser clínico. */
+  /** `true` cuando el detalle se tapó (clínico o contable). */
   reservado: boolean;
 };
 
@@ -107,7 +100,7 @@ export async function eventosDeAuditoria(
     `SELECT a.id,
             a.accion,
             a.entidad,
-            -- El detalle de lo clínico no sale de la base. Ver la cabecera.
+            -- El detalle de lo clínico y lo contable no sale de la base. Ver auditoria-reservada.ts.
             CASE WHEN a.entidad = ANY($7) THEN NULL ELSE a.entidad_id END AS entidad_id,
             CASE WHEN a.entidad = ANY($7) THEN NULL ELSE a.datos END AS datos,
             (a.entidad = ANY($7)) AS reservado,
@@ -122,7 +115,7 @@ export async function eventosDeAuditoria(
       LIMIT $8 OFFSET $9`,
     [
       ...parametros(filtro),
-      CLINICAS,
+      ENTIDADES_RESERVADAS,
       POR_PAGINA,
       (pagina - 1) * POR_PAGINA,
     ],

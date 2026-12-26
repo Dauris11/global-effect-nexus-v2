@@ -19,7 +19,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "@/components/ui/icon";
-import { esRolTotal, usuarioTieneAlgunPermiso, usuarioTienePermiso, type Permiso, type Rol, type UsuarioConPermisos } from "@/lib/rbac";
+import { esPermisoContable, esRolTotal, usuarioTieneAlgunPermiso, usuarioTienePermiso, type Permiso, type Rol, type UsuarioConPermisos } from "@/lib/rbac";
 
 /**
  * Las secciones de Reportes (ronda 4, R3): UN solo nivel de navegación, el menú lateral interno, como Ajustes.
@@ -90,6 +90,8 @@ export const PERMISOS_DE_REPORTES: readonly Permiso[] = [
 ];
 
 export function puedeVerReporte(usuario: UsuarioConPermisos & { rol: Rol }, seccion: SeccionReporte): boolean {
+  // Lo contable no lo abre el rol total: el developer no ve el costo por estudiante.
+  if ("permiso" in seccion.acceso && esPermisoContable(seccion.acceso.permiso)) return usuarioTienePermiso(usuario, seccion.acceso.permiso);
   if (esRolTotal(usuario.rol)) return true;
   if ("rolTotal" in seccion.acceso) return false;
   if (seccion.acceso.roles && !seccion.acceso.roles.includes(usuario.rol)) return false;

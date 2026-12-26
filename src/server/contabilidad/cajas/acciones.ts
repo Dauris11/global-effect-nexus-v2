@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import type { PoolClient } from "pg";
 
-import { requerirPermiso, requerirUsuario } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
 import { enTransaccionComo } from "@/lib/db";
 import {
   JUSTIFICACION_MINIMA,
@@ -377,7 +377,7 @@ export async function actualizarCajaAction(datos: {
   fondo: number;
   cuentaBancariaId?: string | null;
 }): Promise<ResultadoCaja> {
-  const usuario = await requerirUsuario();
+  const usuario = await requerirPermiso("contabilidad.registrar");
   const numeroLimpio = datos.numero.trim().toUpperCase().slice(0, 30);
 
   if (
@@ -522,7 +522,7 @@ export async function guardarDesgloseCajaAction(datos: {
   fondo?: number;
   conteos: { denominacion: number; cantidad: number }[];
 }): Promise<ResultadoCaja> {
-  const usuario = await requerirUsuario();
+  const usuario = await requerirPermiso("contabilidad.registrar");
   if (!esUuid(datos.cajaId) || !Array.isArray(datos.conteos)) {
     return { exito: false, error: "datos_invalidos" };
   }
@@ -1333,7 +1333,7 @@ export async function reponerCajaDesdeBancoAction(datos: {
  * estén exactamente en 0.00.
  */
 export async function eliminarCajaAction(cajaId: string): Promise<ResultadoCaja> {
-  const usuario = await requerirUsuario();
+  const usuario = await requerirPermiso("contabilidad.registrar");
   if (!esUuid(cajaId)) return { exito: false, error: "datos_invalidos" };
 
   try {
@@ -1405,7 +1405,7 @@ export async function abrirCajaGeneralAction(datos: {
   conteos?: { denominacion: number; cantidad: number }[];
   actualizarDesglose?: boolean;
 }): Promise<ResultadoCaja> {
-  const usuario = await requerirUsuario();
+  const usuario = await requerirPermiso("contabilidad.registrar");
   if (!esUuid(datos.cajaId)) return { exito: false, error: "datos_invalidos" };
 
   try {
@@ -1760,7 +1760,7 @@ export async function cuadreYCierreCajaGeneralAction(datos: {
   conteos: { denominacion: number; cantidad: number }[];
   justificacion?: string;
 }): Promise<ResultadoCaja> {
-  const usuario = await requerirUsuario();
+  const usuario = await requerirPermiso("contabilidad.registrar");
   if (!esUuid(datos.cajaId) || !esFechaIso(datos.fecha) || !Array.isArray(datos.conteos)) {
     return { exito: false, error: "datos_invalidos" };
   }

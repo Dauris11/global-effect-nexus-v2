@@ -142,6 +142,8 @@ export const PERMISOS = [
   // ni el panel /dev. Ver `esPermisoTecnico` y `usuarioTienePermiso`.
   "tecnico.actividad",
   "tecnico.auditoria",
+  // Contabilidad «desde arriba» (0236): el mapa del módulo y sus comprobaciones, sin una sola cifra, nombre ni documento.
+  "tecnico.contabilidad",
   "tecnico.conocimiento",
   "tecnico.dev_panel",
   "tecnico.ia",
@@ -157,6 +159,16 @@ export type Permiso = (typeof PERMISOS)[number];
 export const PERMISOS_TECNICOS: readonly Permiso[] = PERMISOS.filter((p) => p.startsWith("tecnico."));
 
 export const esPermisoTecnico = (permiso: string): boolean => permiso.startsWith("tecnico.");
+
+/**
+ * Lo CONTABLE (decisión del usuario, 26 dic 2026): el módulo de contabilidad, las cifras financieras y el costo por
+ * estudiante. Solo lo ejercen el contable y el owner; ni una excepción personal ni un reparto editado en
+ * `rol_permiso` se lo dan a otro rol, y el developer tampoco: él tiene la vista sin datos (`tecnico.contabilidad`).
+ */
+export const esPermisoContable = (permiso: string): boolean =>
+  permiso.startsWith("contabilidad.") || permiso.startsWith("finanzas.") || permiso === "expedientes.costos.leer";
+
+export const ROLES_CONTABLES: readonly Rol[] = ["contabilidad", "owner"];
 
 /** Portal al que se envía a cada rol tras iniciar sesión. */
 export const PORTAL_POR_ROL: Record<Rol, string> = {
@@ -245,20 +257,19 @@ export function esRol(valor: unknown): valor is Rol {
  */
 export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
   // owner: TODO el negocio (decisión de nov 2026: los dueños de la Fundación ven y hacen todo en todos los portales;
-  // antes `owner` no operaba contabilidad ni daba el segundo visto bueno). developer: todo, y además lo técnico
-  // (`tecnico.*`), que es solo suyo. La separación de funciones entre personas sigue en las acciones: nadie aprueba
+  // antes `owner` no operaba contabilidad ni daba el segundo visto bueno). developer: todo menos lo contable
+  // (`esPermisoContable`, dic 2026), y además lo técnico (`tecnico.*`), que es solo suyo. La separación de funciones entre personas sigue en las acciones: nadie aprueba
   // lo que él mismo pidió.
   // owner: todo el NEGOCIO, no lo técnico (`tecnico.*` es del developer).
   // (`ia.administrar` ya no es del owner: la 0144 lo retiró; sus pantallas piden `tecnico.ia`).
   owner: PERMISOS.filter((p) => !p.startsWith("tecnico.") && p !== "ia.administrar"),
-  developer: PERMISOS,
+  developer: PERMISOS.filter((p) => !esPermisoContable(p)),
   admin: [
     "academico.escribir",
     "academico.leer",
     "catalogo.escribir",
     "catalogo.leer",
     "configuracion.editar",
-    "expedientes.costos.leer",
     "expedientes.escribir",
     "expedientes.leer",
     "habitudes.evidencias.auditar",
@@ -410,6 +421,8 @@ export type UsuarioConPermisos = {
   rol: Rol;
   /** La sesión siempre las trae; un usuario parcial (scripts) no tiene. */
   excepciones?: readonly ExcepcionPermiso[];
+  /** El rol verdadero de la cuenta: un developer que «ve como» owner sigue sin ver datos contables. */
+  rolReal?: Rol;
   /** Lo que `rol_permiso` concede al rol; sin él se usa el reparto de fábrica. */
   permisosRol?: readonly Permiso[];
 };
@@ -421,6 +434,8 @@ export function usuarioTienePermiso(
   // Lo técnico es EXCLUSIVO del developer: ni una excepción personal ni un reparto editado en `rol_permiso`
   // se lo dan a otro rol, y el owner (que pasa `requerirRol` por `esRolTotal`) tampoco lo hereda.
   if (esPermisoTecnico(permiso) && usuario.rol !== "developer") return false;
+  // Lo contable, al revés: solo contable y owner, y nunca un developer aunque esté mirando como uno de ellos.
+  if (esPermisoContable(permiso) && (!ROLES_CONTABLES.includes(usuario.rol) || usuario.rolReal === "developer")) return false;
 
   const excepcion = usuario.excepciones?.find((e) => e.permiso === permiso);
   if (excepcion !== undefined) return excepcion.concedido;

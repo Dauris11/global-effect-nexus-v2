@@ -5,7 +5,7 @@ import { getLocale } from "next-intl/server";
 
 import { redirigir } from "@/i18n/navigation";
 import { COOKIE_IDIOMA } from "@/i18n/routing";
-import { exigeSegundoPaso } from "@/lib/segundo-paso";
+import { exigeSegundoPaso, obligaSegundoPaso } from "@/lib/segundo-paso";
 import { metodoDe, sesionVerificada } from "@/server/auth/segundo-paso";
 import { consultar, consultarUna } from "@/lib/db";
 import {
@@ -180,11 +180,13 @@ async function obtenerUsuarioSinCache(): Promise<UsuarioSesion | null> {
   // «Ver como usuario…»: developer u owner REAL, con la cookie firmada para ESTA cuenta y a una persona activa
   // que no sea otro developer. Gana sobre «Ver como rol»: la sesión es la de la persona, con su rol y permisos.
   if (rolReal === "developer" || rolReal === "owner") {
-    const suplantada = await sesionSuplantada(fila.id);
+    const suplantada = await sesionSuplantada(fila.id, rolReal);
 
     if (suplantada) {
       return {
         ...suplantada,
+        // Con el rol de quien MIRA: un developer suplantando a un owner no hereda lo contable.
+        permisos: permisosEfectivos({ ...suplantada, rolReal }),
         rolReal,
         realId: fila.id,
         realNombre: fila.nombre,
@@ -233,6 +235,7 @@ async function obtenerUsuarioSinCache(): Promise<UsuarioSesion | null> {
     permisosRol: permisosRolValidos,
     permisos: permisosEfectivos({
       rol,
+      rolReal,
       excepciones: excepcionesValidas,
       permisosRol: permisosRolValidos,
     }),
@@ -240,7 +243,7 @@ async function obtenerUsuarioSinCache(): Promise<UsuarioSesion | null> {
 }
 
 /** La persona a la que el developer `realId` está suplantando, o `null` si no hay cookie válida. */
-async function sesionSuplantada(realId: string): Promise<UsuarioSesion | null> {
+async function sesionSuplantada(realId: string, rolReal: Rol): Promise<UsuarioSesion | null> {
   let carga;
 
   try {
@@ -256,6 +259,8 @@ async function sesionSuplantada(realId: string): Promise<UsuarioSesion | null> {
 
   // Suplantar a otro developer sería escalar a sus permisos técnicos sin ser él.
   if (!objetivo || objetivo.rol === "developer") return null;
+  // Ni al contable, si quien mira es developer: toda su pantalla son datos que no puede ver.
+  if (rolReal === "developer" && objetivo.rol === "contabilidad") return null;
 
   return objetivo;
 }
@@ -301,7 +306,7 @@ export async function requerirUsuario(): Promise<UsuarioSesion> {
  *
  * `obtenerUsuarioActual()` a pelo se saltaba la verificación en dos pasos: con la contraseña robada de alguien
  * de contabilidad se descargaban sus exportaciones sin el código. Aquí, si la cuenta tiene método activado y la
- * sesión no está verificada, devuelve `null` como si no hubiera sesión; la ruta responde 401. No redirige porque
+ * sesión no está verificada (o es del contable y aún no la activó), devuelve `null` como si no hubiera sesión; la ruta responde 401. No redirige porque
  * quien llama es un `fetch` o una descarga, no una pantalla. El permiso lo sigue comprobando cada ruta.
  */
 export async function usuarioVerificado(): Promise<UsuarioSesion | null> {
@@ -311,6 +316,7 @@ export async function usuarioVerificado(): Promise<UsuarioSesion | null> {
   if (exigeSegundoPaso(usuario.rolReal)) {
     const metodo = await metodoDe(usuario.realId);
 
+    if (!metodo && obligaSegundoPaso(usuario.rolReal)) return null;
     if (metodo && !(await sesionVerificada(usuario.realId))) return null;
   }
 
@@ -328,9 +334,11 @@ export async function usuarioVerificado(): Promise<UsuarioSesion | null> {
 async function exigirSegundoPaso(usuario: UsuarioSesion): Promise<void> {
   if (!exigeSegundoPaso(usuario.rolReal)) return;
 
-  // Activarla es VOLUNTARIO (decisión de la Fundación): sin método configurado no se bloquea nada, solo se
-  // avisa (layout del portal) para que la active en Mi perfil. Una vez activada, sí se exige el código.
+  // Para owner y developer activarla es VOLUNTARIO: sin método solo se avisa para que la activen en Mi perfil.
+  // Para el contable es OBLIGATORIO (26 dic 2026): sin método no pasa de la pantalla de activarla.
   const metodo = await metodoDe(usuario.realId);
+
+  if (!metodo && obligaSegundoPaso(usuario.rolReal)) redirigir("/verificacion/configurar", await getLocale());
 
   if (!metodo || (await sesionVerificada(usuario.realId))) return;
 

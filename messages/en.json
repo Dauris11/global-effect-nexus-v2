@@ -4992,7 +4992,7 @@
       "to": "To"
     },
     "unknownActor": "deleted account",
-    "reserved": "Detail withheld: clinical content",
+    "reserved": "Restricted details",
     "previous": "Previous",
     "next": "Next",
     "page": "Page {current} of {last}",
@@ -11375,7 +11375,8 @@
       "reuniones_reportes": "View the meeting attendance report",
       "reuniones_clase_en_linea": "Teach live classes in the portal",
       "configuracion_editar": "Edit the institution's details and parameters",
-      "reportes_actividad": "View the team's activity log"
+      "reportes_actividad": "View the team's activity log",
+      "tecnico_contabilidad": "See Accounting from above, without data"
     },
     "unlocks": "Unlocks: {modules}",
     "preview": {
@@ -13068,7 +13069,9 @@
       "activar": "Turn on"
     },
     "avisoActivar": "Turn on two-step verification to protect your account.",
-    "descartarAviso": "Dismiss notice"
+    "descartarAviso": "Dismiss notice",
+    "configurarObligatorio": "Your account can see the Foundation's accounting, so you need to turn on two-step verification to get in. We recommend the authenticator app.",
+    "salir": "Sign out"
   },
   "materialesUnificados": {
     "titulo": "Materials",
@@ -14292,5 +14295,20 @@
     "agenda": "Agenda:\n{agenda}",
     "entrar": "Join the meeting",
     "entrarPrimera": "Join the first meeting"
+  },
+  "contabGeneral": {
+    "aviso": "Overview for the development team. No amounts, names or documents are shown here: only the accountant and the Foundation's owners can see accounting data.",
+    "comprobaciones": "Module status",
+    "mapa": "What it includes",
+    "bien": "OK",
+    "revisar": "Needs review",
+    "sinComprobar": "Not checked",
+    "prueba": {
+      "asientos_cuadrados": "All journal entries balance",
+      "bitacora_integra": "The activity log for the last 90 days is intact",
+      "codigos_con_cuenta": "Every transaction code has an account",
+      "periodo_abierto": "The current month is open",
+      "contable_dos_pasos": "The accountant has two-step verification turned on"
+    }
   }
 }

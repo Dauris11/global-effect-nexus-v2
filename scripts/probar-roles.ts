@@ -7,7 +7,11 @@ import { responsabilidadesPorDefecto } from "../src/lib/prioridades/defaults";
 import { TIPOS_TECNICOS } from "../src/lib/prioridades/catalogo";
 import type { ContextoPrioridades, PrioridadItem } from "../src/lib/prioridades/types";
 import { esVisible } from "../src/lib/prioridades/visibilidad";
+import { puedeHacerAsistente, puedeRepartirPermiso } from "../src/lib/permisos-edicion";
+import { SECCIONES_REPORTES, puedeVerReporte } from "../src/lib/reportes";
+import { obligaSegundoPaso } from "../src/lib/segundo-paso";
 import {
+  esPermisoContable,
   esPermisoTecnico,
   esRolTotal,
   PERMISOS,
@@ -41,8 +45,8 @@ test("owner y developer son roles totales (pasan requerirRol)", () => {
   assert.equal(esRolTotal("admin"), false);
 });
 
-test("los seis permisos tecnico.* existen y son solo del developer de fábrica", () => {
-  assert.equal(PERMISOS_TECNICOS.length, 6);
+test("los siete permisos tecnico.* existen y son solo del developer de fábrica", () => {
+  assert.equal(PERMISOS_TECNICOS.length, 7);
   for (const p of PERMISOS_TECNICOS) {
     assert.ok(esPermisoTecnico(p));
     assert.ok(PERMISOS_POR_ROL.developer.includes(p), `developer tiene ${p}`);
@@ -62,8 +66,8 @@ test("owner pasa el negocio pero NO los permisos técnicos, aunque se los pongan
   for (const p of PERMISOS_TECNICOS) assert.equal(usuarioTienePermiso(forzado, p), false, p);
 });
 
-test("developer tiene todo, técnico incluido; con «ver como» otro rol deja de tenerlo", () => {
-  for (const p of PERMISOS) assert.equal(usuarioTienePermiso(developer, p), true, p);
+test("developer tiene todo menos lo contable, técnico incluido; con «ver como» otro rol deja de tenerlo", () => {
+  for (const p of PERMISOS) assert.equal(usuarioTienePermiso(developer, p), !esPermisoContable(p), p);
 
   const comoOwner = { rol: "owner" as const, permisosRol: PERMISOS_POR_ROL.owner };
   assert.equal(usuarioTienePermiso(comoOwner, "tecnico.dev_panel"), false);
@@ -128,7 +132,7 @@ test("orden de «Ver como»", () => {
 });
 
 test("el developer puede ver como Propietario; el owner no, pero sí como los demás; nadie como developer", () => {
-  assert.deepEqual([...rolesVerComo("developer")], [...ROLES_VER_COMO_ORDEN]);
+  assert.deepEqual([...rolesVerComo("developer")], ROLES_VER_COMO_ORDEN.filter((r) => r !== "contabilidad"));
   assert.ok(puedeVerComo("developer", "owner"));
   assert.ok(!puedeVerComo("owner", "owner"));
   assert.deepEqual([...rolesVerComo("owner")], ROLES_VER_COMO_ORDEN.filter((r) => r !== "owner"));
@@ -184,4 +188,50 @@ test("cookie de suplantación: firma, manipulación y vencimiento", () => {
   assert.equal(leerSuplantacion(valor, "secreto", ahora + 3601 * 1000), null);
   assert.equal(leerSuplantacion(undefined, "secreto"), null);
   assert.equal(leerSuplantacion(A, "secreto"), null);
+});
+
+// ── Contabilidad: solo el contable y el owner (26 dic 2026) ─────────────────────────────────────
+const CONTABLES = PERMISOS.filter(esPermisoContable);
+
+test("ningún otro rol ve contabilidad, ni con el reparto completo ni con una excepción personal", () => {
+  assert.ok(CONTABLES.includes("contabilidad.leer") && CONTABLES.includes("finanzas.leer") && CONTABLES.includes("expedientes.costos.leer"));
+  for (const rol of ROLES) {
+    const puede = rol === "contabilidad" || rol === "owner";
+    for (const p of CONTABLES) {
+      const forzado = { rol, rolReal: rol, permisosRol: PERMISOS, excepciones: [{ permiso: p, concedido: true }] };
+      assert.equal(usuarioTienePermiso(forzado, p), puede, `${rol} · ${p}`);
+      if (!puede) assert.ok(!PERMISOS_POR_ROL[rol].includes(p), `${rol} no trae ${p} de fábrica`);
+    }
+  }
+});
+
+test("un developer no ve contabilidad aunque mire como owner o contable", () => {
+  for (const rol of ["owner", "contabilidad"] as const) {
+    for (const p of CONTABLES) assert.equal(usuarioTienePermiso({ rol, rolReal: "developer", permisosRol: PERMISOS }, p), false, `${rol} · ${p}`);
+  }
+  assert.equal(puedeVerComo("developer", "contabilidad"), false);
+  assert.equal(puedeVerComo("owner", "contabilidad"), true);
+  assert.equal(usuarioTienePermiso(developer, "tecnico.contabilidad"), true);
+});
+
+test("el costo por estudiante no lo abre el rol total del developer", () => {
+  const costos = SECCIONES_REPORTES.find((s) => s.clave === "costos")!;
+  assert.equal(puedeVerReporte(developer, costos), false);
+  assert.equal(puedeVerReporte({ ...owner, rolReal: "developer" }, costos), false);
+  assert.equal(puedeVerReporte(owner, costos), true);
+  assert.equal(puedeVerReporte({ rol: "admin" }, costos), false);
+});
+
+test("lo contable solo lo reparte el owner y solo a contabilidad", () => {
+  const o = { ...owner, id: "o" };
+  const d = { ...developer, id: "d" };
+  assert.equal(puedeRepartirPermiso(o, "contabilidad.aprobar", "contabilidad"), true);
+  assert.equal(puedeRepartirPermiso(o, "contabilidad.leer", "admin"), false);
+  assert.equal(puedeRepartirPermiso(d, "contabilidad.leer", "contabilidad"), false);
+  assert.equal(puedeHacerAsistente(o, { id: "c", rol: "contabilidad" }), true);
+  assert.equal(puedeHacerAsistente(d, { id: "c", rol: "contabilidad" }), false);
+});
+
+test("el segundo paso es obligatorio solo para el contable", () => {
+  for (const rol of ROLES) assert.equal(obligaSegundoPaso(rol), rol === "contabilidad", rol);
 });

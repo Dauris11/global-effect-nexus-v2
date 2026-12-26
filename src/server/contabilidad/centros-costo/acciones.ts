@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requerirUsuario } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
 import { enTransaccionComo } from "@/lib/db";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import { contextoDe } from "@/server/contabilidad/sesion";
@@ -19,7 +19,7 @@ export async function crearCentroCosto(datos: {
   descripcion?: string;
   responsableId?: string;
 }): Promise<EstadoAccionCentroCosto> {
-  const usuario = await requerirUsuario();
+  const usuario = await requerirPermiso("contabilidad.configurar");
 
   const cod = datos.codigo.trim().toUpperCase();
   const nom = datos.nombre.trim();
@@ -70,7 +70,7 @@ export async function actualizarCentroCosto(datos: {
   responsableId?: string;
   activo: boolean;
 }): Promise<EstadoAccionCentroCosto> {
-  const usuario = await requerirUsuario();
+  const usuario = await requerirPermiso("contabilidad.configurar");
   const nom = datos.nombre.trim();
 
   if (!nom || nom.length < 3) {

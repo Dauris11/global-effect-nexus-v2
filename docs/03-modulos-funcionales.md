@@ -27,7 +27,7 @@ TECNOLOGÍAS PRINCIPALES
 - Enrutamiento: App Router de Next.js (rutas por archivos)
 - Estado/Datos: Server Components y Server Actions con `revalidatePath`
 - Base de datos: PostgreSQL 17 (Supabase) con pg (node-postgres) y SQL parametrizado
-- Autenticación: Supabase Auth (email + contraseña o Google) con RBAC propio sobre la tabla `usuario` y verificación en dos pasos para owner, developer y contabilidad
+- Autenticación: Supabase Auth (email + contraseña o Google) con RBAC propio sobre la tabla `usuario` y verificación en dos pasos para owner, developer y contabilidad (obligatoria para contabilidad)
 - Internacionalización: next-intl (español / inglés)
 - Validación: a mano en cada Server Action (sin Zod ni React Hook Form)
 - Iconos: Lucide React vía `@/components/ui/icon`

@@ -1,4 +1,4 @@
-import { esRolTotal } from "@/lib/rbac";
+import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
 import type { Metadata } from "next";
 import { CalendarDays, CheckCircle2, ChevronRight, Hourglass } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
@@ -65,7 +65,7 @@ export default async function PaginaInicio({
   const [real, t0] = await Promise.all([requerirUsuario(), getTranslations({ locale, namespace: "priorities" })]);
 
   const esDireccion = esRolTotal(real.rolReal);
-  const ajeno = esDireccion && persona && UUID.test(persona) ? await usuarioSesionDe(persona) : null;
+  const ajeno = esDireccion && persona && UUID.test(persona) ? await usuarioSesionDe(persona, { observador: real.rolReal }) : null;
   const usuario = ajeno ?? real;
   const vista: Vista = vistaPedida === "esperando" ? "esperando" : vistaPedida === "equipo" && real.rol === "owner" && !ajeno ? "equipo" : "mias";
 
@@ -94,7 +94,7 @@ export default async function PaginaInicio({
     agendaDeHoy(usuario),
     proyectosQueLidero(usuario.id),
     rol === "admin" || rol === "owner" ? contextoInstitucional() : Promise.resolve([]),
-    rol === "contabilidad" ? cifrasContables() : Promise.resolve(null),
+    rol === "contabilidad" && usuarioTienePermiso(usuario, "contabilidad.leer") ? cifrasContables() : Promise.resolve(null),
     vista === "equipo" ? equipoConVencidas() : Promise.resolve([]),
   ]);
 

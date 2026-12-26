@@ -1,6 +1,8 @@
 import {
+  esPermisoContable,
   esPermisoTecnico,
   esRolTotal,
+  ROLES_CONTABLES,
   usuarioTienePermiso,
   type Permiso,
   type Rol,
@@ -28,9 +30,13 @@ export function puedeTocarPersona(autor: AutorPermisos, persona: { id: string; r
   return persona.id !== autor.id && !esRolTotal(persona.rol);
 }
 
-/** Nadie reparte lo técnico; un admin solo reparte (o retira) lo que él mismo tiene. */
-export function puedeRepartirPermiso(autor: AutorPermisos, permiso: Permiso): boolean {
+/**
+ * Nadie reparte lo técnico; un admin solo reparte (o retira) lo que él mismo tiene. Lo contable solo lo reparte
+ * quien lo ejerce (el owner) y solo a contabilidad: dárselo a otro rol no tendría efecto (`usuarioTienePermiso`).
+ */
+export function puedeRepartirPermiso(autor: AutorPermisos, permiso: Permiso, destino: Rol): boolean {
   if (esPermisoTecnico(permiso)) return false;
+  if (esPermisoContable(permiso)) return ROLES_CONTABLES.includes(destino) && usuarioTienePermiso(autor, permiso);
   return esRolTotal(autor.rol) || usuarioTienePermiso(autor, permiso);
 }
 
@@ -52,6 +58,6 @@ export function puedeHacerAsistente(autor: AutorPermisos, persona: { id: string;
   return (
     persona.rol === "contabilidad" &&
     puedeTocarPersona(autor, persona) &&
-    PERMISOS_QUE_NO_TIENE_EL_ASISTENTE.every((p) => puedeRepartirPermiso(autor, p))
+    PERMISOS_QUE_NO_TIENE_EL_ASISTENTE.every((p) => puedeRepartirPermiso(autor, p, persona.rol))
   );
 }

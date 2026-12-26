@@ -4,10 +4,13 @@ import { getTranslations } from "next-intl/server";
 
 import { CabeceraAcceso } from "@/components/auth/cabecera-acceso";
 import { ConfigurarSegundoPaso } from "@/components/auth/segundo-paso";
+import { Button } from "@/components/ui/button";
+import { LogOut } from "@/components/ui/icon";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { redirigir } from "@/i18n/navigation";
 import { obtenerUsuarioActual } from "@/lib/auth";
-import { exigeSegundoPaso } from "@/lib/segundo-paso";
+import { exigeSegundoPaso, obligaSegundoPaso } from "@/lib/segundo-paso";
+import { cerrarSesion } from "@/server/auth/acciones";
 import { metodoDe } from "@/server/auth/segundo-paso";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -30,10 +33,17 @@ export default async function PaginaConfigurarSegundoPaso({ params }: { params: 
 
   return (
     <div className="space-y-6">
-      <CabeceraAcceso titulo={t("configurarTitulo")} subtitulo={t("configurarSubtitulo")} />
+      <CabeceraAcceso titulo={t("configurarTitulo")} subtitulo={t(obligaSegundoPaso(usuario.rolReal) ? "configurarObligatorio" : "configurarSubtitulo")} />
       <NextIntlClientProvider messages={mensajes}>
         <ConfigurarSegundoPaso />
       </NextIntlClientProvider>
+      {/* Quien está obligado no puede pasar de aquí: sin esta salida quedaría atrapado con la sesión abierta. */}
+      <form action={cerrarSesion}>
+        <Button type="submit" variant="ghost" className="w-full">
+          <LogOut />
+          {t("salir")}
+        </Button>
+      </form>
     </div>
   );
 }

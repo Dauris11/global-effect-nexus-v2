@@ -16,7 +16,7 @@ export async function GET(peticion: Request) {
   if (!quien || !esRolTotal(quien.rolReal)) return new NextResponse("No autorizado", { status: 403 });
 
   const as = new URL(peticion.url).searchParams.get("as");
-  const usuario = as ? await usuarioSesionDe(as) : quien;
+  const usuario = as ? await usuarioSesionDe(as, { observador: quien.rolReal }) : quien;
   if (!usuario) return NextResponse.json({ error: "usuario no encontrado" }, { status: 404 });
 
   const items = await itemsDePrioridad(usuario, { sinCache: true });

@@ -261,7 +261,7 @@ export async function verComoUsuario(objetivoId: string) {
     `SELECT u.id, u.nombre, r.nombre AS rol
        FROM usuario u JOIN rol r ON r.id = u.rol_id
       WHERE u.id = $1 AND u.activo
-        AND (${esOwner ? "r.nombre NOT IN ('developer', 'owner')" : "r.nombre <> 'developer'"})`,
+        AND (${esOwner ? "r.nombre NOT IN ('developer', 'owner')" : "r.nombre NOT IN ('developer', 'contabilidad')"})`,
     [objetivoId],
   ).catch(() => null);
 

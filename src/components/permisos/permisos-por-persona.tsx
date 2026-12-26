@@ -406,7 +406,7 @@ export function PermisosPorPersona({
                 const excepcion = persona.excepciones.find(
                   (e) => e.permiso === permiso,
                 );
-                const bloqueado = !editable || !puedeRepartirPermiso(autor, permiso);
+                const bloqueado = !editable || !puedeRepartirPermiso(autor, permiso, persona.rol);
                 if (!excepcion)
                   return { activo: delRol.has(permiso), origen: "rol", bloqueado };
                 return {

@@ -401,7 +401,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
     ],
   },
   {
-    // Reservado a contabilidad y owner.
+    // Reservado a contabilidad y owner; al developer solo le queda la entrada del módulo, sin datos (0236).
     clave: "finanzas",
     etiqueta: "finances",
     icono: DollarSign,
@@ -424,7 +424,8 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             etiqueta: "accountingHome",
             href: "/contabilidad",
             icono: Home,
-            permiso: "contabilidad.leer",
+            // El developer entra a la misma dirección y ve solo el mapa del módulo, sin datos.
+            algunPermiso: ["contabilidad.leer", "tecnico.contabilidad"],
           },
           ...MODULOS_CONTABLES.filter((modulo) => modulo.enAdministracion).map(itemDeModulo),
         ],

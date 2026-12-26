@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
-import { requerirPermiso, requerirUsuario } from "@/lib/auth";
+import { requerirPermiso } from "@/lib/auth";
 import { consultarUna, enTransaccion, enTransaccionComo } from "@/lib/db";
 import { diaEnRD } from "@/lib/fechas";
 import { armarVista, type VistaAsiento } from "@/lib/contabilidad/vista-asiento";
@@ -30,7 +30,7 @@ export async function crearFondo(datos: {
   fechaInicio?: string;
   fechaVencimientoRestriccion?: string;
 }): Promise<EstadoAccionFondo> {
-  const usuario = await requerirUsuario();
+  const usuario = await requerirPermiso("contabilidad.registrar");
 
   const nombre = datos.nombre.trim();
   if (!nombre || nombre.length < 3) {
@@ -87,7 +87,7 @@ export async function liberarFondoRestringido(datos: {
   documentoReferencia?: string;
   justificacion: string;
 }): Promise<EstadoAccionFondo> {
-  const usuario = await requerirUsuario();
+  const usuario = await requerirPermiso("contabilidad.registrar");
 
   const monto = Number(datos.monto);
   if (isNaN(monto) || monto <= 0) {

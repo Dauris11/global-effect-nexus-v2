@@ -983,6 +983,7 @@ export async function actualizarNominaAction(datos: {
 export async function obtenerNominaDetalladaAction(
   nominaId: string,
 ): Promise<NominaDetallada | null> {
+  await requerirPermiso("contabilidad.nomina");
   return obtenerNomina(nominaId);
 }
 
@@ -1709,11 +1710,13 @@ export async function anularNomina(nominaId: string, motivo: string): Promise<vo
 }
 
 export async function obtenerDetalleNominaAccion(nominaId: string) {
+  await requerirPermiso("contabilidad.nomina");
   const { obtenerNomina } = await import("./consultas");
   return obtenerNomina(nominaId);
 }
 
 export async function generarTxtTssAccion(nominaId: string) {
+  await requerirPermiso("contabilidad.nomina");
   const { generarTxtTssSuirPlus } = await import("./consultas");
   return generarTxtTssSuirPlus(nominaId);
 }

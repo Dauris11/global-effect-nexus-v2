@@ -4,12 +4,21 @@ import type { Rol } from "@/lib/rbac";
  * Verificación en dos pasos: valores compartidos (servidor y cliente).
  *
  * Roles que la exigen (decisión de la Fundación, dic 2026): owner y contabilidad por lo sensible de lo que
- * tocan, y developer porque tiene los mismos permisos que owner más lo técnico. Se mira el rol REAL de la
+ * tocan, y developer por lo técnico. Se mira el rol REAL de la
  * cuenta: «Ver como» no la salta.
  */
 export const ROLES_SEGUNDO_PASO: readonly Rol[] = ["owner", "developer", "contabilidad"];
 
 export const exigeSegundoPaso = (rolReal: Rol | string): boolean => (ROLES_SEGUNDO_PASO as readonly string[]).includes(rolReal);
+
+/**
+ * Roles que no pueden trabajar sin el segundo paso (decisión del usuario, 26 dic 2026): sin método activado, el
+ * contable solo ve la pantalla de activarlo. Para owner y developer sigue siendo voluntario activarlo.
+ */
+export const ROLES_SEGUNDO_PASO_OBLIGATORIO: readonly Rol[] = ["contabilidad"];
+
+export const obligaSegundoPaso = (rolReal: Rol | string): boolean =>
+  (ROLES_SEGUNDO_PASO_OBLIGATORIO as readonly string[]).includes(rolReal);
 
 export type MetodoSegundoPaso = "totp" | "correo";
 

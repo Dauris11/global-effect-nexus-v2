@@ -34,7 +34,7 @@ export async function guardarPermisoRol(datos: {
   if (!esRol(datos.rol) || !esPermiso(datos.permiso)) {
     return { ok: false, error: "invalido" };
   }
-  if (!puedeTocarRol(autor, datos.rol) || !puedeRepartirPermiso(autor, datos.permiso)) {
+  if (!puedeTocarRol(autor, datos.rol) || !puedeRepartirPermiso(autor, datos.permiso, datos.rol)) {
     return { ok: false, error: "bloqueado" };
   }
 
@@ -87,14 +87,12 @@ export async function guardarExcepcionPermiso(datos: {
   if (!UUID.test(datos.usuarioId) || !esPermiso(datos.permiso)) {
     return { ok: false, error: "invalido" };
   }
-  if (!puedeRepartirPermiso(autor, datos.permiso)) return { ok: false, error: "bloqueado" };
-
   const persona = await consultarUna<{ id: string; rol: string }>(
     `SELECT u.id, r.nombre AS rol FROM usuario u JOIN rol r ON r.id = u.rol_id WHERE u.id = $1`,
     [datos.usuarioId],
   );
   if (!persona || !esRol(persona.rol)) return { ok: false, error: "invalido" };
-  if (!puedeTocarPersona(autor, { id: persona.id, rol: persona.rol })) {
+  if (!puedeTocarPersona(autor, { id: persona.id, rol: persona.rol }) || !puedeRepartirPermiso(autor, datos.permiso, persona.rol)) {
     return { ok: false, error: "bloqueado" };
   }
 

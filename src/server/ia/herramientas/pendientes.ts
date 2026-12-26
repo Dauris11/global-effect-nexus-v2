@@ -32,7 +32,7 @@ const misPendientes: Herramienta = {
     if (!sesion) return { ok: false, texto: "No se encontró la cuenta." };
 
     // El rol y los permisos son los de la sesión (puede ser «Ver como»), no los de la ficha.
-    const items = await itemsDePrioridad({ ...sesion, rol: usuario.rol, excepciones: [...(usuario.excepciones ?? [])], permisosRol: usuario.permisosRol ? [...usuario.permisosRol] : sesion.permisosRol }, { sinCache: true });
+    const items = await itemsDePrioridad({ ...sesion, rol: usuario.rol, rolReal: usuario.rolReal ?? sesion.rolReal, excepciones: [...(usuario.excepciones ?? [])], permisosRol: usuario.permisosRol ? [...usuario.permisosRol] : sesion.permisosRol }, { sinCache: true });
 
     if (items.length === 0) return { ok: true, texto: "No tiene nada pendiente." };
 

@@ -42,7 +42,7 @@ export default async function PaginaPermisos({
   // muestra (ni se le consulta) una tarjeta cuyo «Guardar» rebotaría.
   const gestionaCuotasIA =
     esRolTotal(usuario.rol) || usuarioTienePermiso(usuario, "tecnico.ia") || usuarioTienePermiso(usuario, "ia.administrar");
-  const autor = { id: usuario.id, rol: usuario.rol, excepciones: usuario.excepciones, permisosRol: usuario.permisosRol };
+  const autor = { id: usuario.id, rol: usuario.rol, rolReal: usuario.rolReal, excepciones: usuario.excepciones, permisosRol: usuario.permisosRol };
 
   const [t, roles, personas, limitesIA, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "permisosAdmin" }),

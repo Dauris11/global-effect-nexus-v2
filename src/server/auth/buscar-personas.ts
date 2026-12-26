@@ -36,7 +36,7 @@ export async function buscarPersonasVerComo(texto: string): Promise<PersonaVerCo
     `SELECT u.id, u.nombre, u.email::text AS email, r.nombre AS rol
        FROM usuario u JOIN rol r ON r.id = u.rol_id
       WHERE u.activo
-        AND (${esOwner ? "r.nombre NOT IN ('developer', 'owner')" : "r.nombre <> 'developer'"})
+        AND (${esOwner ? "r.nombre NOT IN ('developer', 'owner')" : "r.nombre NOT IN ('developer', 'contabilidad')"})
         AND u.id <> $1
         AND ($2 = '' OR u.nombre ILIKE '%' || $2 || '%' OR u.email::text ILIKE '%' || $2 || '%')
       ORDER BY u.nombre

@@ -12,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { requerirRol } from "@/lib/auth";
 import { formatearMonto } from "@/lib/contabilidad/formato";
 import { montoUsd } from "@/lib/finanzas";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { cargarTableroEjecutivo } from "@/server/ejecutivo/consultas";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -35,11 +36,13 @@ const ENLACE = "block rounded-card outline-offset-2 focus-visible:outline-2 focu
 export default async function PaginaResumenEjecutivo({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
 
-  await requerirRol(["owner"]);
+  const usuario = await requerirRol(["owner"]);
+  // `requerirRol` deja pasar al developer: ve el resumen, pero no el dinero.
+  const conDinero = usuarioTienePermiso(usuario, "contabilidad.leer");
 
   const t = await getTranslations({ locale, namespace: "executive" });
   // El consumo de IA salió a su propia sección (Reportes › Uso de IA): aquí estaba repetido.
-  const d = await cargarTableroEjecutivo(t("charts.others"));
+  const d = await cargarTableroEjecutivo(t("charts.others"), conDinero);
   const sinDato = (nombre: string) => (nombre === "" ? t("charts.unassigned") : nombre);
 
   const universidades = d.porUniversidad.map((u) => ({ nombre: sinDato(u.nombre), valor: u.valor }));
@@ -77,19 +80,23 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
         </Link>
       </section>
 
-      {/* Los montos van en tarjetas de ancho completo en el móvil: a media columna «RD$1,234,567.89» se partiría. */}
-      <h2 className="text-section font-semibold text-tinta">{t("sections.money")}</h2>
-      <section aria-label={t("sections.money")} className="-mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 md:-mt-5 md:gap-4">
-        <Link href="/contabilidad/bancos" className={ENLACE}>
-          <StatCard etiqueta={t("kpi.bankDop")} valor={formatearMonto(saldo("DOP")?.saldo ?? 0, "DOP")} icono={Landmark} />
-        </Link>
-        <Link href="/contabilidad/bancos" className={ENLACE}>
-          <StatCard etiqueta={t("kpi.bankUsd")} valor={formatearMonto(saldo("USD")?.saldo ?? 0, "USD")} icono={Landmark} />
-        </Link>
-        <Link href="/patrocinadores" className={ENLACE}>
-          <StatCard etiqueta={t("kpi.monthlyPledge")} valor={montoUsd(d.aporteMensualUsd)} icono={HandCoins} />
-        </Link>
-      </section>
+      {conDinero && (
+        <>
+          {/* Los montos van en tarjetas de ancho completo en el móvil: a media columna «RD$1,234,567.89» se partiría. */}
+          <h2 className="text-section font-semibold text-tinta">{t("sections.money")}</h2>
+          <section aria-label={t("sections.money")} className="-mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 md:-mt-5 md:gap-4">
+            <Link href="/contabilidad/bancos" className={ENLACE}>
+              <StatCard etiqueta={t("kpi.bankDop")} valor={formatearMonto(saldo("DOP")?.saldo ?? 0, "DOP")} icono={Landmark} />
+            </Link>
+            <Link href="/contabilidad/bancos" className={ENLACE}>
+              <StatCard etiqueta={t("kpi.bankUsd")} valor={formatearMonto(saldo("USD")?.saldo ?? 0, "USD")} icono={Landmark} />
+            </Link>
+            <Link href="/patrocinadores" className={ENLACE}>
+              <StatCard etiqueta={t("kpi.monthlyPledge")} valor={montoUsd(d.aporteMensualUsd)} icono={HandCoins} />
+            </Link>
+          </section>
+        </>
+      )}
 
       {/* Tablas y no gráficas (dic 2026): son los datos que se leen, comparan y exportan. */}
       <h2 className="text-section font-semibold text-tinta">{t("sections.charts")}</h2>
@@ -118,7 +125,7 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
         />
       </div>
 
-      <PanelDonantes cuotas={d.cuotas} />
+      {conDinero && <PanelDonantes cuotas={d.cuotas} />}
 
     </PageContainer>
   );

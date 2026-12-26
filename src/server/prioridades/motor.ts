@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import { consultar } from "@/lib/db";
 import type { UsuarioSesion } from "@/lib/auth";
 import { diaEnRD } from "@/lib/fechas";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { MARCADOR_CONFIGURADO, UNIVERSALES, responsabilidadesPorDefecto } from "@/lib/prioridades/defaults";
 import { agrupar, calcular } from "@/lib/prioridades/score";
 import { TIPOS_PRIORIDAD, type ListaPrioridades, type PrioridadItem, type TipoPrioridad } from "@/lib/prioridades/types";
@@ -79,7 +80,8 @@ const crudosCacheados = (ctx: ContextoServidor, proveedores: readonly Proveedor[
 
       return listas.flat().map((i) => ({ ...i, venceEn: i.venceEn?.toISOString(), creadoEn: i.creadoEn?.toISOString() }));
     },
-    ["prioridades", ctx.userId, ctx.rol],
+    // Y si ve lo contable: un developer «viendo como» un owner no puede recibir la lista que guardó el owner.
+    ["prioridades", ctx.userId, ctx.rol, usuarioTienePermiso(ctx.usuario, "contabilidad.leer") ? "conta" : "sin-conta"],
     { revalidate: 60, tags: [etiquetaDePrioridades(ctx.userId)] },
   )();
 

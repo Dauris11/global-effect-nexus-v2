@@ -7,7 +7,7 @@ import { VerificarSegundoPaso } from "@/components/auth/segundo-paso";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { redirigir } from "@/i18n/navigation";
 import { obtenerUsuarioActual } from "@/lib/auth";
-import { exigeSegundoPaso } from "@/lib/segundo-paso";
+import { exigeSegundoPaso, obligaSegundoPaso } from "@/lib/segundo-paso";
 import { metodoDe, sesionVerificada } from "@/server/auth/segundo-paso";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -27,12 +27,13 @@ export default async function PaginaVerificacion({ params }: { params: Promise<{
   const usuario = await obtenerUsuarioActual();
 
   if (!usuario) redirigir("/login", locale);
-  if (!exigeSegundoPaso(usuario.rolReal) || (await sesionVerificada(usuario.realId))) redirigir("/inicio", locale);
+  if (!exigeSegundoPaso(usuario.rolReal)) redirigir("/inicio", locale);
 
   const metodo = await metodoDe(usuario.realId);
 
-  // Sin método no hay nada que verificar: activarlo es voluntario y se hace desde Mi perfil.
-  if (!metodo) redirigir("/inicio", locale);
+  // Sin método no hay nada que verificar: el contable tiene que activarlo ya; para el resto es voluntario (Mi perfil).
+  if (!metodo) redirigir(obligaSegundoPaso(usuario.rolReal) ? "/verificacion/configurar" : "/inicio", locale);
+  if (await sesionVerificada(usuario.realId)) redirigir("/inicio", locale);
 
   const [t, mensajes] = await Promise.all([getTranslations({ locale, namespace: "segundoPaso" }), mensajesCliente(["segundoPaso"])]);
 

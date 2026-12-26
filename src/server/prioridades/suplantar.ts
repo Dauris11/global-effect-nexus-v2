@@ -1,14 +1,17 @@
 import type { UsuarioSesion } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
-import { esPermiso, esRol, excepcionesSegunTipo, permisosEfectivos } from "@/lib/rbac";
+import { esPermiso, esPermisoContable, esRol, excepcionesSegunTipo, permisosEfectivos, type Rol } from "@/lib/rbac";
 
 /**
  * La sesión de OTRA persona, armada igual que `obtenerUsuarioActual` pero desde su id. Es de LECTURA:
  * sirve para que dirección vea las prioridades de alguien del equipo (pestaña «Equipo») y para el
  * endpoint de depuración. Quien la llama comprueba que la sesión real sea owner; nunca se usa
  * para ejecutar acciones en nombre de otra persona.
+ *
+ * `observador` es el rol REAL de quien mira: si es developer, la sesión sale sin permisos contables (y `rolReal`
+ * sigue siendo el de la persona, porque de él dependen avisos suyos como el del segundo paso).
  */
-export async function usuarioSesionDe(userId: string, opciones: { soloActivo?: boolean } = {}): Promise<UsuarioSesion | null> {
+export async function usuarioSesionDe(userId: string, opciones: { soloActivo?: boolean; observador?: Rol } = {}): Promise<UsuarioSesion | null> {
   const f = await consultarUna<{
     id: string; email: string; nombre: string; idioma: string; activo: boolean; foto_url: string | null;
     rol_nombre: string; auth_user_id: string | null;
@@ -27,11 +30,12 @@ export async function usuarioSesionDe(userId: string, opciones: { soloActivo?: b
   // «Ver como usuario…» no entra a cuentas desactivadas; la vista de equipo de dirección sí las lee.
   if (opciones.soloActivo && !f.activo) return null;
 
+  const oculto = (p: string) => opciones.observador === "developer" && esPermisoContable(p);
   const excepciones = excepcionesSegunTipo(
-    f.excepciones.flatMap((e) => (esPermiso(e.permiso) ? [{ permiso: e.permiso, concedido: e.concedido }] : [])),
+    f.excepciones.flatMap((e) => (esPermiso(e.permiso) && !oculto(e.permiso) ? [{ permiso: e.permiso, concedido: e.concedido }] : [])),
     f.externo,
   );
-  const permisosRol = f.permisos_rol.filter(esPermiso);
+  const permisosRol = f.permisos_rol.filter(esPermiso).filter((p) => !oculto(p));
 
   return {
     id: f.id, email: f.email, nombre: f.nombre, idioma: f.idioma === "en" ? "en" : "es",

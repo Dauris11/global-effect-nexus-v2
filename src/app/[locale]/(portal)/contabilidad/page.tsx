@@ -7,13 +7,15 @@ import { EmptyState } from "@/components/app/empty-state";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { PanelGraficosContabilidad } from "@/components/contabilidad/reportes/panel-graficos-contabilidad";
+import { VistaGeneralContabilidad } from "@/components/contabilidad/vista-general";
 import { ListaDePrioridades } from "@/components/prioridades/lista-prioridades";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { formatearMonto } from "@/lib/contabilidad/formato";
 import type { ListaPrioridades } from "@/lib/prioridades/types";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 import { obtenerPanelGraficoContable } from "@/server/contabilidad/reportes/consultas";
 import { cifrasContables } from "@/server/prioridades/inicio";
@@ -35,6 +37,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  */
 export default async function PaginaContabilidad({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  // Antes de pedir una sola cifra: al developer le toca la vista sin datos.
+  if (usuarioTienePermiso(await requerirUsuario(), "tecnico.contabilidad")) return <VistaGeneralContabilidad locale={locale} />;
+
   const usuario = await requerirPermiso("contabilidad.leer");
 
   const [t, tn, completa, cifras, panelGraficos, mensajes] = await Promise.all([

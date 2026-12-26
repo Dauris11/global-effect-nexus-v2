@@ -59,7 +59,8 @@ export type TableroEjecutivo = {
 /** Las carreras menos frecuentes se agrupan para que la gráfica se lea. */
 const MAX_CARRERAS = 6;
 
-export async function cargarTableroEjecutivo(otras: string): Promise<TableroEjecutivo> {
+/** `conDinero`: saldos, aporte y cuotas. Sin el permiso contable no se piden (el developer abre Resumen sin cifras de dinero). */
+export async function cargarTableroEjecutivo(otras: string, conDinero: boolean): Promise<TableroEjecutivo> {
   const [
     activos,
     porUniversidad,
@@ -97,7 +98,7 @@ export async function cargarTableroEjecutivo(otras: string): Promise<TableroEjec
       `SELECT count(*)::int AS n FROM solicitud WHERE estado = 'pendiente_direccion'`,
     ),
     // Saldo = saldo_inicial + movimientos vigentes, igual que en Bancos.
-    consultar<SaldoBancos>(
+    !conDinero ? [] : consultar<SaldoBancos>(
       `SELECT cb.moneda AS moneda,
               coalesce(sum(cb.saldo_inicial + coalesce(s.suma, 0)), 0)::float8 AS saldo,
               count(*)::int AS cuentas
@@ -110,10 +111,11 @@ export async function cargarTableroEjecutivo(otras: string): Promise<TableroEjec
         GROUP BY cb.moneda ORDER BY cb.moneda`,
     ),
     consultarUna<{ activos: number; aporte: number }>(
-      `SELECT count(*)::int AS activos, coalesce(sum(monto_mensual), 0)::float8 AS aporte
+      `SELECT count(*)::int AS activos, CASE WHEN $1 THEN coalesce(sum(monto_mensual), 0) ELSE 0 END::float8 AS aporte
          FROM patrocinador WHERE estado = 'activo'`,
+      [conDinero],
     ),
-    consultar<CuotasDonantes>(
+    !conDinero ? [] : consultar<CuotasDonantes>(
       `SELECT p.moneda AS moneda,
               coalesce(sum(c.monto) FILTER (WHERE c.estado <> 'cancelada'), 0)::float8 AS comprometido,
               coalesce(sum(c.monto_cobrado) FILTER (WHERE c.estado <> 'cancelada'), 0)::float8 AS cobrado,

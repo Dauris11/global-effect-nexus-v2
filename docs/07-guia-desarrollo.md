@@ -88,7 +88,7 @@ export async function crearEstudiante(formData: FormData) {
 - **Puertas** (`src/lib/auth.ts`): `requerirUsuario()`, `requerirRol([...])` y `requerirPermiso("codigo.permiso")` en cada pantalla y cada acción. Un route handler (o una acción que no puede redirigir) usa `usuarioVerificado()` (sesión + segundo paso, devuelve `null`), nunca `obtenerUsuarioActual()` a pelo.
 - **Qué puede una persona:** `usuarioTienePermiso(usuario, …)` (rol + excepciones de `usuario_permiso`). `tienePermiso(rol, …)` es solo el reparto de fábrica. Las funciones fuera del rol (p. ej. dar clases de 360) se controlan por permiso (`docencia.impartir`), no por `rol ===`.
 - **Owner y developer** pasan cualquier `requerirRol` (`esRolTotal`). Lo técnico (`tecnico.*`, migración `0144`) es solo del developer, owner incluido fuera.
-- **Verificación en dos pasos** (migración `0176`): owner, developer y contabilidad pasan por `exigirSegundoPaso` dentro de `requerirUsuario` si la activaron en Mi perfil.
+- **Verificación en dos pasos** (migración `0176`): owner, developer y contabilidad pasan por `exigirSegundoPaso` dentro de `requerirUsuario` si la activaron en Mi perfil; para contabilidad es obligatoria y sin activarla no se entra.
 - La protección por rutas vive en `src/proxy.ts`: i18n + refresco de sesión + guard del área `(portal)`. La autorización fina, en cada pantalla y acción.
 
 Permisos reales: tabla `rol_permiso` (base de datos); `src/lib/rbac.ts` es el reparto de fábrica y puede diferir. Un cambio de permisos va en migración. La visibilidad del menú se deriva del permiso que declara cada entrada de `src/lib/nav.ts` (`npx tsx scripts/probar-menu-por-permisos.ts`).

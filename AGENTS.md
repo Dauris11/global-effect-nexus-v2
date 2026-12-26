@@ -74,19 +74,25 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
 9. Los cursos técnicos ya no existen (migración `0047`, oct 2026): no
    reintroducirlos. Solo hay becados y Global Effect 360.
 10. Roles (migraciones `0065` y `0138`): `owner` (los dueños de la Fundación: TODOS los permisos y «Ver como»;
-    antes `super_admin`), `developer` (equipo de desarrollo, mismos permisos que owner; no es dueño de nada),
+    antes `super_admin`), `developer` (equipo de desarrollo, lo de owner menos los datos de contabilidad; no es dueño de nada),
     `admin`, `docente`, `estudiante`, `contabilidad`, `habitudes`, `dir_habitudes` y `chofer`. `colaborador` ya no
     existe: no lo reintroduzcas, y `super_admin` tampoco. Owner y developer pasan cualquier `requerirRol` (`esRolTotal`
     en `src/lib/rbac.ts`). Para decidir qué puede una PERSONA usa `usuarioTienePermiso(usuario, …)`, nunca
     `tienePermiso(rol, …)`, que es solo el reparto de fábrica. Las funciones fuera del rol (p. ej. dar clases de 360)
     se controlan por permiso (`docencia.impartir`), no por `rol ===`.
-    Lo TÉCNICO (`tecnico.ia|conocimiento|actividad|auditoria|parametros|dev_panel`, migración `0144`) es solo del
+    **Contabilidad solo la ven el contable y el owner** (migración `0236`, 26 dic 2026): `contabilidad.*`, `finanzas.*` y
+    `expedientes.costos.leer` (`esPermisoContable`) se niegan a todo otro rol, aunque tenga una excepción personal. El
+    developer entra a `/contabilidad` y ve solo el mapa y comprobaciones de sí o no (`tecnico.contabilidad`), nunca datos,
+    tampoco con «Ver como»: por eso `usuarioTienePermiso` mira `rolReal`. `requerirRol(["owner"])` deja pasar al developer:
+    una cifra de dinero se protege con el permiso, no con el rol. Una acción contable lleva `requerirPermiso`, nunca
+    `requerirUsuario` a secas. Pruebas: `probar-roles.ts` y `probar-acceso-contable-bd.ts`.
+    Lo TÉCNICO (`tecnico.ia|conocimiento|contabilidad|actividad|auditoria|parametros|dev_panel`, migración `0144`) es solo del
     `developer`: `usuarioTienePermiso` se lo niega a todo otro rol, owner incluido. Etiquetas, colores y «Ver como» de
     los roles salen de `src/lib/roles.ts`; las reglas de asignación (solo owner o developer tocan developer, siempre un owner
     activo) de `validarCambioDeCuenta`.
     **Verificación en dos pasos** (migración `0176`): owner, developer y contabilidad (rol REAL) pasan por
     `exigirSegundoPaso` dentro de `requerirUsuario` (app de autenticación con el MFA de Supabase, o código por
-    correo). Activarla es VOLUNTARIO desde Mi perfil (sin método solo hay un aviso, nunca bloqueo); activada, se exige. Las pantallas `/verificacion*` usan `obtenerUsuarioActual()` para no hacer bucle. «Confiar en este
+    correo). Para el contable es OBLIGATORIA (`obligaSegundoPaso`): sin método solo ve `/verificacion/configurar`. Para owner y developer activarla es voluntario desde Mi perfil (solo un aviso); activada, se exige. Las pantallas `/verificacion*` usan `obtenerUsuarioActual()` para no hacer bucle. «Confiar en este
     dispositivo» vale hasta cerrar sesión. Un route handler (o una acción que no puede redirigir) usa
     `usuarioVerificado()` (sesión + segundo paso, devuelve `null`), nunca `obtenerUsuarioActual()` a pelo: lo
     vigila `npm run audit:seguridad`.
@@ -106,7 +112,7 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     **Quien registra no aprueba** (`debeAprobarOtro`, `src/server/contabilidad/sesion.ts`); el «Asistente del contable» es un
     preajuste de `usuario_permiso` (`PERMISOS_QUE_NO_TIENE_EL_ASISTENTE`), no un rol: comprueba permisos, nunca `rol === "contabilidad"`.
     El costo por estudiante (`/expedientes` pestaña «Costos» y su reporte)
-    nunca lo ven estudiante, docente, chofer ni Habitudes.
+    es dato contable: solo contable y owner (tampoco administración ni developer).
 14. **Gráficos, calendarios y Gantt:** solo a través de `ui/grafico/`,
     `ui/calendario-base.tsx` y `ui/gantt-base.tsx`. No importes `echarts`,
     `@fullcalendar/*` ni `@svar-ui/*` en otro sitio.

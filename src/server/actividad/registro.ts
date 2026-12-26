@@ -1,3 +1,4 @@
+import { ENTIDADES_RESERVADAS } from "@/lib/auditoria-reservada";
 import { consultar, consultarUna } from "@/lib/db";
 import {
   formatearDetalleEvento,
@@ -7,7 +8,6 @@ import {
 } from "@/lib/registro-actividad";
 
 const ZONA = "America/Santo_Domingo";
-const CLINICAS = ["cita_psicologia", "nota_psicologica", "perfil_psicologico"];
 export const POR_PAGINA_REGISTRO = 40;
 
 export type FiltroRegistroActividad = {
@@ -80,6 +80,8 @@ export type RespuestaRegistroActividad = {
   filtros: OpcionesFiltroActividad;
 };
 
+// Sin la bitácora contable (26 dic 2026): este registro lo abre administración, y aquella lleva el antes y el después
+// de cada cifra. Tiene su propio registro dentro de Contabilidad.
 const FUENTE_GENERAL = `
   SELECT a.id::text AS id,
          a.created_at AS cuando,
@@ -105,23 +107,6 @@ const FUENTE_GENERAL = `
     FROM public.audit_log a
     LEFT JOIN public.usuario u ON u.id = a.usuario_id
     LEFT JOIN public.rol ro ON ro.id = u.rol_id
-  UNION ALL
-  SELECT b.id::text AS id,
-         b.ocurrido_en AS cuando,
-         b.usuario_id,
-         b.usuario_nombre::text AS actor_nombre,
-         b.usuario_email::text AS actor_email,
-         b.usuario_rol::text AS actor_rol,
-         ('contabilidad.' || b.accion)::text AS accion,
-         replace(b.tabla, 'contabilidad.', '')::text AS entidad,
-         NULL::jsonb AS datos,
-         b.antes,
-         b.despues,
-         b.campos_cambiados,
-         b.motivo,
-         false AS reservado,
-         'panel'::text AS canal
-    FROM contabilidad.bitacora b
   UNION ALL
   SELECT x.id::text AS id,
          x.created_at AS cuando,
@@ -350,7 +335,7 @@ async function obtenerResumen(modo: ModoRegistroActividad): Promise<ResumenRegis
               count(*) FILTER (WHERE canal = 'portales' AND cuando >= (((now() AT TIME ZONE '${ZONA}')::date - 6) AT TIME ZONE '${ZONA}'))::int AS b2_7d,
               count(*) FILTER (WHERE canal = 'portales')::int AS b2_total
          FROM e`,
-      [CLINICAS],
+      [ENTIDADES_RESERVADAS],
     );
     return {
       b1_24h: fila?.b1_24h ?? 0,
@@ -400,7 +385,7 @@ async function obtenerResumen(modo: ModoRegistroActividad): Promise<ResumenRegis
 
 async function obtenerOpcionesFiltro(modo: ModoRegistroActividad): Promise<OpcionesFiltroActividad> {
   const fuente = modo === "general" ? FUENTE_GENERAL : FUENTE_CONTABILIDAD;
-  const baseParams = modo === "general" ? [CLINICAS] : [];
+  const baseParams = modo === "general" ? [ENTIDADES_RESERVADAS] : [];
 
   const [usuarios, acciones, entidades] = await Promise.all([
     consultar<{ id: string; nombre: string; email: string }>(
@@ -455,7 +440,7 @@ async function obtenerConectados(
          FROM public.usuario u
          JOIN public.rol ro ON ro.id = u.rol_id
          LEFT JOIN contabilidad.bitacora b ON b.usuario_id = u.id AND b.ocurrido_en >= ${inicio}
-        WHERE u.activo AND ro.nombre IN ('contabilidad', 'owner', 'developer')
+        WHERE u.activo AND ro.nombre IN ('contabilidad', 'owner')
         GROUP BY u.id, u.nombre, u.email, ro.nombre, u.ultimo_acceso, u.created_at
         ORDER BY coalesce(u.ultimo_acceso, u.created_at) DESC
         LIMIT 25`,
@@ -492,7 +477,7 @@ async function obtenerConectados(
       GROUP BY u.id, u.nombre, u.email, ro.nombre, u.ultimo_acceso
       ORDER BY u.ultimo_acceso DESC
       LIMIT 25`,
-    [CLINICAS],
+    [ENTIDADES_RESERVADAS],
   );
   return filas.map((f) => ({
     id: f.id,
@@ -510,7 +495,7 @@ async function obtenerGraficos(
   filtro: FiltroRegistroActividad,
 ): Promise<DatosGraficosActividad> {
   const fuente = modo === "general" ? FUENTE_GENERAL : FUENTE_CONTABILIDAD;
-  const baseParams = modo === "general" ? [CLINICAS] : [];
+  const baseParams = modo === "general" ? [ENTIDADES_RESERVADAS] : [];
   const { whereSql, params } = construirCondiciones(modo, { ...filtro, pestana: "acciones" }, baseParams.length);
   const allParams = [...baseParams, ...params];
   const diasSerie = filtro.periodo === "hoy" ? 1 : filtro.periodo === "7d" ? 7 : 30;
@@ -576,7 +561,7 @@ export async function consultarRegistroActividad(
   filtro: FiltroRegistroActividad,
 ): Promise<RespuestaRegistroActividad> {
   const fuente = modo === "general" ? FUENTE_GENERAL : FUENTE_CONTABILIDAD;
-  const baseParams = modo === "general" ? [CLINICAS] : [];
+  const baseParams = modo === "general" ? [ENTIDADES_RESERVADAS] : [];
   const { whereSql, params } = construirCondiciones(modo, filtro, baseParams.length);
   const allParams = [...baseParams, ...params];
   const pagina = Math.max(1, Math.trunc(filtro.pagina ?? 1));
@@ -628,7 +613,7 @@ export async function eventosParaExportar(
   limite = 10_000,
 ): Promise<EventoRegistroActividad[]> {
   const fuente = modo === "general" ? FUENTE_GENERAL : FUENTE_CONTABILIDAD;
-  const baseParams = modo === "general" ? [CLINICAS] : [];
+  const baseParams = modo === "general" ? [ENTIDADES_RESERVADAS] : [];
   const { whereSql, params } = construirCondiciones(modo, filtro, baseParams.length);
   const allParams = [...baseParams, ...params];
   const pLimit = `$${allParams.length + 1}`;
