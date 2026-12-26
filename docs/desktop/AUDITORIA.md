@@ -22,14 +22,14 @@ el período ya está cerrado, el borrador queda en «Requiere atención» y no s
 Roy confirma qué registros entran.
 
 **2. Comedor: la administración inscribe o quita estudiantes de la lista de cada día, también sin internet.**
-Hoy no existe **ni en la web**: el estudiante se apunta o se quita solo, y la administración únicamente decide la lista de
-espera y marca «servido». Propuesta:
+**Hecho en la web el 26 dic 2026**; falta solo la parte sin internet. Antes, el estudiante se apuntaba o se quitaba solo, y la administración únicamente decidía la lista de
+espera y marcaba «servido». Propuesta:
 
 - Elegir al estudiante de una lista, no escribir su nombre, y guardar quién lo hizo y a qué hora.
 - Si se quita, sale tachado y no se borra, como ahora.
 - Sin internet se guarda con su hora. Al volver, un estudiante ya apuntado no se duplica y, si no queda plato, pasa a la espera y se avisa.
 
-Falta decidir si la administración puede inscribir después del cierre y ocupar un plato, o si también pasa a la espera.
+Decidido: después del cierre, quien inscribe la administración también pasa a la espera.
 
 ## 0. Lo que hay que decidir
 

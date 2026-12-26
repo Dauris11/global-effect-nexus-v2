@@ -573,6 +573,9 @@ Funcionalidades:
 - **Vista de administración imprimible** (`/operaciones/comida`, requiere
   `operaciones.leer`): lista por fecha con navegación entre días, indicador
   **Cerrado/Abierto** (tras las 8:30) y botón **Imprimir** (limpio, sin sidebar).
+- **Administración agrega o quita becados de la lista de hoy** (26 dic 2026, `operaciones.escribir`): elige al
+  estudiante de los que faltan; antes del cierre entra a la lista y después a la espera. Quien se quita sale
+  tachado. Queda en la auditoría quién lo hizo. Elly también lo propone (`cambiar_lista_comedor`).
 - Notificación de cierre a administradores (`notificarListaComida`), pensada
   para dispararse por tarea programada (n8n / pg_cron) tras las 8:30 AM.
 - Vista pública: contador de inscritos de hoy (sin nombres visibles).

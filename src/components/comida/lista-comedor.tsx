@@ -1,12 +1,16 @@
 "use client";
 
-import { Check, Loader2, X } from "@/components/ui/icon";
+import { Check, Loader2, UserMinus, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
+import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
+import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
+import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
+import type { FaseComedor } from "@/lib/comedor";
 import { cn } from "@/lib/utils";
-import { revisarEspera } from "@/server/comida/acciones";
+import { quitarDeLaLista, revisarEspera } from "@/server/comida/acciones";
 import { marcarServido } from "@/server/comida/acciones-lista";
 import type { ComensalDelDia } from "@/server/comida/consultas";
 
@@ -26,17 +30,24 @@ export function ListaComedor({
   puedeMarcar,
   esHoy,
   cupos,
+  fase,
 }: {
   comensales: readonly ComensalDelDia[];
   puedeMarcar: boolean;
   esHoy: boolean;
   cupos: number;
+  /** Fase de hoy: solo se puede quitar a alguien mientras la lista se mueve. */
+  fase: FaseComedor;
 }) {
   const t = useTranslations("comida");
   const [local, setLocal] = useState<Record<string, boolean>>({});
   const [aviso, setAviso] = useState<string | null>(null);
   const [revisando, setRevisando] = useState<string | null>(null);
+  const [porQuitar, setPorQuitar] = useState<ComensalDelDia | null>(null);
+  const [quitando, iniciarBaja] = useTransition();
+  const avisar = useToast();
   const [, iniciar] = useTransition();
+  const puedeQuitar = puedeMarcar && esHoy && (fase === "abierto" || fase === "espera");
 
   const servido = (c: ComensalDelDia) => local[c.id] ?? c.servido;
   const alternar = (c: ComensalDelDia) => {
@@ -60,9 +71,22 @@ export function ListaComedor({
     });
   };
 
-  // De la espera aprobada pasa a la lista; la espera pendiente y la rechazada quedan abajo.
-  const lista = comensales.filter((c) => c.a_tiempo || c.estado === "inscrito");
-  const espera = comensales.filter((c) => !c.a_tiempo && c.estado !== "inscrito");
+  const quitar = (c: ComensalDelDia) =>
+    iniciarBaja(async () => {
+      const { estado } = await quitarDeLaLista(c.id).catch(() => ({ estado: "error" as const }));
+
+      setPorQuitar(null);
+      if (estado === "retirado") {
+        setAviso(null);
+        avisar({ titulo: t("removed", { nombre: c.nombre }) });
+      } else setAviso(t(estado === "no_inscrito" ? "cannotRemove" : estado === "fuera_de_hora" ? "listLocked" : "reviewError"));
+    });
+
+  // De la espera aprobada pasa a la lista. Quien se quitó y volvió a pedir plato está en la espera, aunque
+  // conserve su hora de antes del cierre.
+  const enLista = (c: ComensalDelDia) => c.estado === "inscrito" || (c.a_tiempo && c.estado === "retirado");
+  const lista = comensales.filter(enLista);
+  const espera = comensales.filter((c) => !enLista(c));
 
   const etiqueta = (c: ComensalDelDia) =>
     c.estado === "retirado"
@@ -121,6 +145,12 @@ export function ListaComedor({
             </Button>
           </span>
         )}
+
+        {puedeQuitar && (c.estado === "inscrito" || c.estado === "espera") && !servido(c) && (
+          <span className="shrink-0 print:hidden">
+            <MenuMasAcciones compacto acciones={[{ etiqueta: t("removeFromList"), icono: <UserMinus aria-hidden />, peligro: true, onClick: () => setPorQuitar(c) }]} />
+          </span>
+        )}
       </li>
     );
   };
@@ -148,6 +178,19 @@ export function ListaComedor({
           <ol className="divide-y divide-linea rounded-card border border-linea bg-card print:border-0">{espera.map(fila)}</ol>
         </section>
       )}
+
+      <DialogoConfirmacion
+        abierto={porQuitar !== null}
+        alCambiar={(abierto) => !abierto && setPorQuitar(null)}
+        titulo={t("removeTitle", { nombre: porQuitar?.nombre ?? "" })}
+        mensaje={t(fase === "espera" ? "removeAfterClose" : "removeBeforeClose")}
+        etiquetaConfirmar={t("removeFromList")}
+        destructivo
+        cargando={quitando}
+        alConfirmar={() => {
+          if (porQuitar) quitar(porQuitar);
+        }}
+      />
     </div>
   );
 }

@@ -4,8 +4,9 @@ import { registrar } from "@/lib/auditoria";
 import { consultar, consultarUna } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { revisarEspera } from "@/server/comida/acciones";
+import { inscribirEstudiante, quitarDeLaLista, revisarEspera } from "@/server/comida/acciones";
 import { comensalesDelDia, resumenDelComedor } from "@/server/comida/consultas";
+import { inscripcionDeHoy } from "@/server/comida/nucleo";
 import { reprocesarCarta, vincularCarta } from "@/server/correos/acciones";
 import { vaciarColaCorreo } from "@/server/correos/cola";
 import { cartasPorRevisar } from "@/server/correos/consultas";
@@ -165,6 +166,30 @@ const darPlato: Herramienta = {
   },
 };
 
+const cambiarListaComedor: Herramienta = {
+  nombre: "cambiar_lista_comedor",
+  descripcion: "Propone apuntar o quitar a un becado del almuerzo de HOY. Antes del cierre entra a la lista; después, a la espera. El estudiante_id sale de la búsqueda de estudiantes.",
+  esquema: { type: "object", properties: { estudiante_id: { type: "string" }, accion: { type: "string", enum: ["apuntar", "quitar"] } }, required: ["estudiante_id", "accion"] },
+  nivel: "confirmacion",
+  permiso: "operaciones.escribir",
+  resumir: (a, i) => (a.accion === "quitar" ? frase("Quitar del almuerzo de hoy", "Remove from today's lunch", i) : frase("Apuntar al almuerzo de hoy", "Add to today's lunch", i)),
+  async ejecutar(_usuario, a) {
+    const [id, accion] = [texto(a.estudiante_id, 40), texto(a.accion, 10)];
+    if (!UUID_RE.test(id) || (accion !== "apuntar" && accion !== "quitar")) return { ok: false, texto: "Falta el estudiante o qué hacer." };
+
+    const fila = accion === "quitar" ? await inscripcionDeHoy(id) : null;
+    if (accion === "quitar" && !fila) return { ok: false, texto: "No está en la lista de hoy." };
+
+    const { estado } = fila ? await quitarDeLaLista(fila) : await inscribirEstudiante(id);
+    const hecho: Record<string, string> = { ok: "Está en la lista de hoy.", espera: "La lista ya cerró: quedó en la lista de espera.", retirado: "Ya no está en la lista de hoy." };
+    if (hecho[estado]) return { ok: true, texto: hecho[estado], entidad: { tipo: "estudiante", id } };
+
+    const motivo: Record<string, string> = { duplicado: "Ya está en la lista de hoy.", fuera_de_hora: "A esta hora la lista de hoy ya no se puede cambiar.", no_inscrito: "Ya se le sirvió o ya se había quitado." };
+
+    return { ok: false, texto: motivo[estado] ?? "Ese estudiante no es un becado activo." };
+  },
+};
+
 const transporteHoy: Herramienta = {
   nombre: "transporte_hoy",
   descripcion: "Turnos de la guagua hoy: hora, pasajeros, chofer y estado del viaje, y las últimas incidencias.",
@@ -215,7 +240,7 @@ const cerrarViaje: Herramienta = {
   },
 };
 
-export const HERRAMIENTAS_COMUNIDAD: readonly Herramienta[] = [cartasPendientes, enviarCarta, vincular, revisarOtraVez, escribirPatrocinador, comedorHoy, darPlato, transporteHoy, cerrarViaje];
+export const HERRAMIENTAS_COMUNIDAD: readonly Herramienta[] = [cartasPendientes, enviarCarta, vincular, revisarOtraVez, escribirPatrocinador, comedorHoy, darPlato, cambiarListaComedor, transporteHoy, cerrarViaje];
 
 /** Los viajes de días anteriores que siguen «en curso» y le tocan a esta persona: el suyo, o el de un chofer que ya no está. */
 export const viajesAbiertos = (usuarioId: string, gestiona: boolean) =>

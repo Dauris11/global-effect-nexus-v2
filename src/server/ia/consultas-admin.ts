@@ -591,6 +591,7 @@ const MODULO_DE_HERRAMIENTA: Record<string, ModuloUsoIA> = {
   escribir_patrocinador: "expedientes",
   comedor_hoy: "operaciones",
   dar_plato_libre: "operaciones",
+  cambiar_lista_comedor: "operaciones",
   transporte_hoy: "operaciones",
   cerrar_viaje: "operaciones",
   invitar_estudiante: "expedientes",

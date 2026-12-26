@@ -9,7 +9,7 @@ import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
 import { esPersona } from "@/lib/turnstile";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { proponerPlatoLibre } from "@/server/ia/plato-libre";
-import { inscribirEnBase, retirarEnBase, revisarEsperaEnBase } from "@/server/comida/nucleo";
+import { inscribirEnBase, inscribirEstudianteEnBase, retirarEnBase, retirarPorIdEnBase, revisarEsperaEnBase } from "@/server/comida/nucleo";
 
 /**
  * Inscripción al almuerzo del día, quitarse de la lista y revisar la lista de espera.
@@ -89,6 +89,38 @@ export async function quitarmeDeComida(_previo: EstadoComida, _datos: FormData):
   return { estado: "retirado" };
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Administración apunta a un becado en la lista de hoy (o en la espera, si ya cerró). Queda quién lo hizo en la auditoría. */
+export async function inscribirEstudiante(estudianteId: string): Promise<EstadoComida> {
+  const usuario = await requerirPermiso("operaciones.escribir");
+  if (!UUID.test(estudianteId)) return { estado: "invalido" };
+
+  const resultado = await inscribirEstudianteEnBase(estudianteId);
+  if (resultado !== "inscrito" && resultado !== "espera") return { estado: resultado };
+
+  await registrar({ usuarioId: usuario.id, accion: "comida.inscrito_por_administracion", entidad: "estudiante", entidadId: estudianteId, datos: { estado: resultado } });
+  if (resultado === "espera") await ofrecerPlatoLibre();
+  refrescar();
+
+  return aEstado(resultado);
+}
+
+/** Administración quita a alguien de la lista o de la espera de hoy. No se borra: sale tachado. */
+export async function quitarDeLaLista(id: string): Promise<EstadoComida> {
+  const usuario = await requerirPermiso("operaciones.escribir");
+  if (!UUID.test(id)) return { estado: "invalido" };
+
+  const resultado = await retirarPorIdEnBase(id);
+  if (resultado !== "ok") return { estado: resultado };
+
+  await registrar({ usuarioId: usuario.id, accion: "comida.quitado_por_administracion", entidad: "inscripcion_comida", entidadId: id });
+  await ofrecerPlatoLibre();
+  refrescar();
+
+  return { estado: "retirado" };
+}
+
 /**
  * Administración aprueba o rechaza a alguien de la lista de espera. Aprobar solo si un inscrito del
  * cierre dejó su plato libre (lo comprueba el núcleo con las filas bloqueadas).
@@ -99,7 +131,7 @@ export async function revisarEspera(
 ): Promise<{ ok: boolean; motivo?: "sin_cupo" | "ya_revisada" | "invalido" }> {
   const usuario = await requerirPermiso("operaciones.escribir");
 
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return { ok: false, motivo: "invalido" };
+  if (!UUID.test(id)) return { ok: false, motivo: "invalido" };
   if (decision !== "inscrito" && decision !== "rechazado") return { ok: false, motivo: "invalido" };
 
   const resultado = await revisarEsperaEnBase(id, decision, usuario.id);

@@ -93,13 +93,13 @@ export async function comensalesDelDia(
 }
 
 export type ResumenComedor = {
-  /** Lo que se mandó a cocina: inscritos antes del cierre, se quitaran o no después. */
+  /** Lo que se mandó a cocina: inscritos antes del cierre, se quitaran (y volvieran a la espera) o no después. */
   para_cocina: number;
   /** Los que comen ahora (estado `inscrito`). */
   comen: number;
   retirados: number;
   en_espera: number;
-  /** Platos que dejaron los retirados de la lista del cierre y aún no se dieron a la espera. */
+  /** Platos mandados a cocina que hoy no come nadie: los que dejó la lista del cierre y aún no se dieron a la espera. */
   cupos: number;
   /** Fase de HOY (si la fecha consultada es otra, da igual: la pantalla no ofrece acciones). */
   fase: FaseComedor;
@@ -118,13 +118,12 @@ export async function resumenDelComedor(fecha: string | null): Promise<ResumenCo
   const [fase, fila] = await Promise.all([
     faseComedor(),
     consultarUna<Omit<ResumenComedor, "fase">>(
-      `SELECT count(*) FILTER (WHERE hora_inscripcion::time < $2::time
-                                 AND estado IN ('inscrito', 'retirado'))::int AS para_cocina,
+      `SELECT count(*) FILTER (WHERE hora_inscripcion::time < $2::time)::int AS para_cocina,
               count(*) FILTER (WHERE estado = 'inscrito')::int AS comen,
               count(*) FILTER (WHERE estado = 'retirado')::int AS retirados,
               count(*) FILTER (WHERE estado = 'espera')::int AS en_espera,
               greatest(0,
-                count(*) FILTER (WHERE estado = 'retirado' AND hora_inscripcion::time < $2::time)
+                count(*) FILTER (WHERE estado <> 'inscrito' AND hora_inscripcion::time < $2::time)
               - count(*) FILTER (WHERE estado = 'inscrito' AND hora_inscripcion::time >= $2::time))::int AS cupos,
               (SELECT ${SQL_HOY_RD}::text) AS hoy
          FROM inscripcion_comida

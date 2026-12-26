@@ -9,6 +9,7 @@ import { FilterBar } from "@/components/app/filter-bar";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
+import { AgregarEstudiante } from "@/components/comida/agregar-estudiante";
 import { BotonImprimir } from "@/components/comida/boton-imprimir";
 import { CompartirEnlace } from "@/components/comida/compartir-enlace";
 import { ListaComedor } from "@/components/comida/lista-comedor";
@@ -20,6 +21,7 @@ import { requerirPermiso } from "@/lib/auth";
 import { fechaLarga } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { comensalesDelDia, resumenDelComedor } from "@/server/comida/consultas";
+import { estudiantesSinInscribir } from "@/server/comida/nucleo";
 
 /** `YYYY-MM-DD`, que es lo que la URL puede traer y `date` acepta. */
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
@@ -56,6 +58,10 @@ export default async function PaginaListaComida({
     mensajesCliente(["comida"]),
   ]);
   const dia = pedida ?? resumen.hoy;
+  const puedeEscribir = usuarioTienePermiso(usuario, "operaciones.escribir");
+  // Se apunta gente solo hoy y mientras la lista se mueve, con las mismas horas que los estudiantes.
+  const puedeAgregar = puedeEscribir && dia === resumen.hoy && (resumen.fase === "abierto" || resumen.fase === "espera");
+  const sinInscribir = puedeAgregar ? await estudiantesSinInscribir() : [];
   const mover = (dias: number) => {
     const base = new Date(`${dia}T12:00:00Z`);
     base.setUTCDate(base.getUTCDate() + dias);
@@ -74,6 +80,13 @@ export default async function PaginaListaComida({
       <PageHeader
         title={t("adminTitle")}
         subtitle={fechaLarga(dia, idioma)}
+        primaryAction={
+          puedeAgregar && (
+            <NextIntlClientProvider messages={mensajes}>
+              <AgregarEstudiante estudiantes={sinInscribir} enEspera={resumen.fase === "espera"} />
+            </NextIntlClientProvider>
+          )
+        }
         secondaryActions={
           <>
             {dia === resumen.hoy && <StatusBadge status={resumen.fase === "abierto" ? "activo" : "inactivo"} label={resumen.fase === "abierto" ? t("open") : t("closed")} />}
@@ -146,9 +159,10 @@ export default async function PaginaListaComida({
         <NextIntlClientProvider messages={mensajes}>
           <ListaComedor
             comensales={visibles}
-            puedeMarcar={usuarioTienePermiso(usuario, "operaciones.escribir")}
+            puedeMarcar={puedeEscribir}
             esHoy={dia === resumen.hoy}
             cupos={resumen.cupos}
+            fase={resumen.fase}
           />
         </NextIntlClientProvider>
       )}
