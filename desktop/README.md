@@ -1,4 +1,4 @@
-# App de Windows
+# App de escritorio (Windows y Mac)
 
 El Portal GlobalEffect en una ventana propia, con la contabilidad disponible aunque falle el internet. Una sola base
 (Supabase): la PC guarda una copia de trabajo y una cola de lo que falta por subir.
@@ -31,5 +31,12 @@ npm test                # motor, cola y cifrado
 npm run test:ventana    # conduce la app contra un portal falso: corta la red, la mata y reconecta
 ```
 
-El instalador lo compila `.github/workflows/escritorio.yml` en un Windows de GitHub, que además lo instala y lo arranca.
-Queda como adjunto de la ejecución; no se publica. Aún no está firmado: Windows avisará de «editor desconocido».
+Los instaladores los compila `.github/workflows/escritorio.yml` en un Windows y un Mac de GitHub, que además los instalan y
+arrancan. Quedan como adjuntos de la ejecución (14 días); no se publican.
+
+- **Windows:** `Portal-GlobalEffect-<versión>.exe`.
+- **Mac:** `-arm64.dmg` para chip M (M1 en adelante) y `-x64.dmg` para Intel. Se arrastra a Aplicaciones.
+
+Aún no están firmados con cuenta de editor: Windows avisa «editor desconocido» y macOS bloquea la primera apertura (Ajustes ›
+Privacidad y seguridad › «Abrir igualmente»). Quitarlo cuesta un certificado de Windows y la cuenta de desarrollador de Apple.
+En Mac la clave la guarda el Llavero, que puede pedir permiso otra vez al instalar una versión nueva.

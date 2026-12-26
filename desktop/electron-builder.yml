@@ -16,6 +16,17 @@ win:
   target: nsis
   icon: recursos/icon.png
   artifactName: Portal-GlobalEffect-${version}.exe
+mac:
+  target: [{ target: dmg, arch: [arm64, x64] }]
+  icon: recursos/icon.png
+  category: public.app-category.finance
+  artifactName: Portal-GlobalEffect-${version}-${arch}.dmg
+  # Firma local, sin cuenta de Apple: los Mac con chip M no abren una app sin firma alguna. macOS avisará la primera vez.
+  identity: "-"
+  hardenedRuntime: false
+  extendInfo:
+    NSCameraUsageDescription: Para las reuniones y clases virtuales del portal.
+    NSMicrophoneUsageDescription: Para las reuniones y clases virtuales del portal.
 nsis:
   # Por usuario: no pide administrador, y la clave de cada quien vive en su cuenta de Windows.
   oneClick: true

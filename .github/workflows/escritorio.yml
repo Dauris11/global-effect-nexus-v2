@@ -1,6 +1,6 @@
-# Compila la app de Windows y la prueba instalada en un Windows de verdad. Deja el instalador como adjunto de la
-# ejecución; no publica nada.
-name: App de Windows
+# Compila la app de escritorio y la prueba instalada en un Windows y un Mac de verdad. Deja los instaladores como
+# adjuntos de la ejecución; no publica nada.
+name: App de escritorio
 on:
   push:
     branches: [main]
@@ -33,3 +33,23 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "La prueba de arranque fallo" }
       - uses: actions/upload-artifact@v5
         with: { name: instalador-windows, path: desktop/salida/*.exe, retention-days: 14, if-no-files-found: error }
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:mac
+      - name: Montar y arrancar
+        run: |
+          hdiutil attach salida/*-arm64.dmg -mountpoint "$RUNNER_TEMP/dmg" -nobrowse
+          cp -R "$RUNNER_TEMP/dmg/Portal GlobalEffect.app" "$RUNNER_TEMP/"
+          codesign --verify --deep --strict "$RUNNER_TEMP/Portal GlobalEffect.app"
+          perl -e 'alarm 60; exec @ARGV' "$RUNNER_TEMP/Portal GlobalEffect.app/Contents/MacOS/Portal GlobalEffect" --prueba-arranque --salida="$RUNNER_TEMP/prueba.json" || { cat "$RUNNER_TEMP/prueba.json"; exit 1; }
+          cat "$RUNNER_TEMP/prueba.json"
+      - uses: actions/upload-artifact@v5
+        with: { name: instalador-mac, path: desktop/salida/*.dmg, retention-days: 14, if-no-files-found: error }

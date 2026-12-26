@@ -12,7 +12,8 @@
     "test": "node --test pruebas/*.test.mjs",
     "test:app": "electron . --prueba-arranque",
     "test:ventana": "node pruebas/ventana.mjs",
-    "build": "electron-builder --win --x64 --publish never"
+    "build": "electron-builder --win --x64 --publish never",
+    "build:mac": "electron-builder --mac --publish never"
   },
   "devDependencies": {
     "electron": "^45.8.2",
