@@ -53,7 +53,14 @@ jobs:
           $accesos = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs", "$env:USERPROFILE\Desktop" -Recurse -Filter "Portal GlobalEffect.lnk"
           if ($accesos.Count -lt 2) { throw "Faltan accesos directos" }
           $sh = New-Object -ComObject WScript.Shell
-          $rutas = @($exe.FullName, $app) + ($accesos | ForEach-Object { ($sh.CreateShortcut($_.FullName).IconLocation -replace ',\d+$', '') })
+          $rutas = @($exe.FullName, $app) + ($accesos | ForEach-Object {
+            $l = $sh.CreateShortcut($_.FullName)
+            "$($_.FullName) => $($l.TargetPath) | icono '$($l.IconLocation)'" | Out-Host
+            if ($l.TargetPath -ne $app) { throw "Ese acceso directo no abre la app" }
+            # Sin icono propio (así queda el del menú Inicio tras la primera notificación), Windows enseña el del programa.
+            $icono = $l.IconLocation -replace ',-?\d+$', ''
+            if ($icono) { $icono } else { $l.TargetPath }
+          })
           $i = 0
           foreach ($r in $rutas) {
             $m = [System.Drawing.Icon]::ExtractAssociatedIcon($r).ToBitmap(); $m.Save("$PWD\iconos\$i.png"); $i++
