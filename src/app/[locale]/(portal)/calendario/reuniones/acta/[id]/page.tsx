@@ -10,9 +10,11 @@ import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { ActaReunion } from "@/components/reuniones/acta-reunion";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirUsuario } from "@/lib/auth";
-import { fechaLarga } from "@/lib/fechas";
+import { claveDia, fechaLarga } from "@/lib/fechas";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { invitadosDeReunion } from "@/server/reuniones/invitados";
 import { asistenciaDeReunion, grabacionesDeReunion, reunionDeSala, transcripcionDeReunion } from "@/server/reuniones/sala";
+import { tareasDeLaMinuta } from "@/server/reuniones/tareas-minuta";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -31,13 +33,14 @@ export default async function PaginaActa({ params }: { params: Promise<{ locale:
 
   if (!reunion) notFound();
   const { dirige } = reunion;
-  const [t, mensajes, filas, frases, grabaciones, invitados] = await Promise.all([
+  const [t, mensajes, filas, frases, grabaciones, invitados, { tareas, personas }] = await Promise.all([
     getTranslations({ locale, namespace: "actaReunion" }),
     mensajesCliente(["actaReunion", "salaNativa", "export"]),
     dirige ? asistenciaDeReunion(id) : [],
     dirige ? transcripcionDeReunion(id) : [],
     grabacionesDeReunion(id),
     dirige ? invitadosDeReunion(id) : [],
+    dirige ? tareasDeLaMinuta(id, usuario.id) : { tareas: [], personas: [] },
   ]);
 
   return (
@@ -65,6 +68,10 @@ export default async function PaginaActa({ params }: { params: Promise<{ locale:
           invitados={invitados}
           frases={frases}
           grabaciones={grabaciones}
+          tareas={tareas}
+          personas={personas}
+          creaTareas={usuarioTienePermiso(usuario, "operaciones.escribir")}
+          hoy={claveDia()}
         />
       </NextIntlClientProvider>
     </PageContainer>

@@ -13,7 +13,10 @@ import type { InvitadoDelActa } from "@/server/reuniones/invitados";
 import type { FilaAsistencia, FraseReunion, GrabacionReunion } from "@/server/reuniones/sala";
 import { abrirGrabacionAction, borrarGrabacionAction, redactarMinutaAction, type ErrorSala } from "@/server/reuniones/sala-acciones";
 
+import type { PersonaReunion, TareaMinuta } from "@/server/reuniones/tareas-minuta";
+
 import { PasarLista } from "./pasar-lista";
+import { TareasMinuta } from "./tareas-minuta";
 
 function Seccion({ titulo, accion, children }: { titulo: string; accion?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -35,7 +38,7 @@ const Aviso = ({ children }: { children: React.ReactNode }) => (
 );
 
 export function ActaReunion({
-  reunionId, dirige, puedeElly, puedeBorrar, agenda, minuta, borrador, filas, invitados, frases, grabaciones,
+  reunionId, dirige, puedeElly, puedeBorrar, agenda, minuta, borrador, filas, invitados, frases, grabaciones, tareas, personas, creaTareas, hoy,
 }: {
   reunionId: string;
   dirige: boolean;
@@ -49,6 +52,11 @@ export function ActaReunion({
   invitados: InvitadoDelActa[];
   frases: FraseReunion[];
   grabaciones: GrabacionReunion[];
+  /** Las de la minuta guardada; vacío para quien no dirige. */
+  tareas: TareaMinuta[];
+  personas: PersonaReunion[];
+  creaTareas: boolean;
+  hoy: string;
 }) {
   const t = useTranslations("actaReunion");
   const router = useRouter();
@@ -59,6 +67,11 @@ export function ActaReunion({
     <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
       <div className="space-y-5">
         <Minuta reunionId={reunionId} dirige={dirige} puedeElly={puedeElly && frases.length > 0} minuta={minuta} borrador={borrador} />
+        {tareas.length > 0 && (
+          <Seccion titulo={t("tareas.titulo")}>
+            <TareasMinuta reunionId={reunionId} tareas={tareas} personas={personas} crea={creaTareas} hoy={hoy} />
+          </Seccion>
+        )}
         {grabaciones.length > 0 && (
           <Seccion titulo={t("grabaciones")}>
             <ul className="space-y-4">
@@ -170,6 +183,7 @@ function Minuta({ reunionId, dirige, puedeElly, minuta, borrador }: { reunionId:
         aria-label={t("minuta")}
         placeholder={t("escribeMinuta")}
       />
+      <p className="text-meta whitespace-pre-line">{t("tareas.comoEscribir")}</p>
       <div className="flex items-center justify-end gap-3">
         {guardada && <span role="status" className="text-label flex items-center gap-1.5 text-tinta-2"><CheckCircle2 className="size-4 text-marca-600" />{t("guardada")}</span>}
         <Button

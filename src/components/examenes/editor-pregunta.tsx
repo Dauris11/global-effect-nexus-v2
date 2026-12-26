@@ -98,6 +98,12 @@ export function EditorPregunta({
     setCorrectas((c) => (multiple ? (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]) : [id]));
   }
 
+  /** Lo ya escrito se queda. De «varias correctas» a «una» sobran marcas, y con dos el servidor no la guarda. */
+  function cambiarTipo(nuevo: TipoPregunta) {
+    setTipo(nuevo);
+    if (nuevo === "seleccion_unica") setCorrectas((c) => c.slice(0, 1));
+  }
+
   function guardar(siguiente: boolean) {
     setError(null);
     const numeroLimpio = numero.trim().replace(",", ".");
@@ -145,7 +151,8 @@ export function EditorPregunta({
       <div className="space-y-5">
       <fieldset className="space-y-2" disabled={formaFija}>
         <legend className="text-label mb-2 font-medium">{t("editor.type")}</legend>
-        <SelectorTipo valor={tipo} onElegir={setTipo} />
+        <SelectorTipo valor={tipo} onElegir={cambiarTipo} />
+        {!formaFija && <p className="text-meta">{t("editor.typeNote")}</p>}
         {formaFija && <p className="text-meta">{t("editor.lockedShape")}</p>}
       </fieldset>
 

@@ -1,11 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import { claveDeClase, type OrigenClase } from "@/lib/clases";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
+import { MAXIMO_TAREAS_MINUTA } from "@/lib/minuta-tareas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { ASISTENCIAS_LISTA, DIAS_GRABACION, MAXIMO_GRABACIONES_BYTES, TIPOS_GRABACION, type AsistenciaLista, type TipoGrabacion } from "@/lib/reuniones";
 import { borrarGrabacion, firmarGrabacion } from "@/lib/supabase/almacen";
@@ -16,6 +18,7 @@ import { abrirClase, asistenciaAClase } from "./clase-en-linea";
 import { admitir, despedir, tokenDeEnlace } from "./invitados";
 import { redactarMinuta } from "./minuta-elly";
 import { reunionDeSala, salaAbierta } from "./sala";
+import { resolverTareasDeMinuta, type EntradaTarea } from "./tareas-minuta";
 
 export type ErrorSala = "sin_permiso" | "sin_ia" | "sin_notas" | "fallo_ia" | "sin_espacio" | "error";
 
@@ -116,6 +119,20 @@ export async function redactarMinutaAction(reunionId: string): Promise<{ texto?:
   if (!d?.reunion.notas) return { error: "sin_permiso" };
 
   return redactarMinuta(d.reunion, d.usuario, (await getLocale()) === "en" ? "en" : "es");
+}
+
+/** Crea las tareas de la minuta o, si quien dirige no puede, se las pide a coordinación. */
+export async function enviarTareasMinutaAction(reunionId: string, entradas: EntradaTarea[]): Promise<{ n?: number; error?: ErrorSala | "sin_coordinacion" }> {
+  const d = await quienDirige(reunionId);
+
+  if (!d) return { error: "sin_permiso" };
+  const limpias = (Array.isArray(entradas) ? entradas : []).slice(0, MAXIMO_TAREAS_MINUTA).map((e) => ({ clave: String(e?.clave ?? ""), personaId: String(e?.personaId ?? ""), fecha: e?.fecha ? String(e.fecha) : null }));
+  const n = await resolverTareasDeMinuta(d.usuario, d.reunion.id, limpias);
+
+  if (n === null) return { error: "sin_coordinacion" };
+  revalidatePath("/[locale]/(portal)", "layout");
+
+  return { n };
 }
 
 /** Pasar lista a mano. Queda marcado como manual: la sala ya no lo cambia sola. */

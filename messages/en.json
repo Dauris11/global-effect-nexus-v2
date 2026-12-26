@@ -2743,7 +2743,7 @@
       "cancel": "Cancel",
       "reviewOpen": "Review submissions",
       "createExam": "Create exam and add questions",
-      "examFirst": "Which question type do you want to start with?",
+      "examFirst": "Which type is the first question? The others can be a different type.",
       "examQuestions": "Edit questions"
     },
     "termKind": {
@@ -12345,7 +12345,7 @@
       "templateFile": "It brings its file; if you attach another, yours is used.",
       "createExamNext": "Create exam and add questions",
       "examCreated": "Exam created. Add its questions.",
-      "examFirst": "Which question type do you want to start with?"
+      "examFirst": "Which type is the first question? The others can be a different type."
     },
     "material": {
       "new": "Upload material",
@@ -13358,7 +13358,8 @@
       "saveAndFinish": "Save and finish",
       "model": "Expected answer (optional)",
       "modelHint": "What the student should answer. It guides you when grading.",
-      "writtenNote": "The student writes the answer and you grade it when reviewing."
+      "writtenNote": "The student writes the answer and you grade it when reviewing.",
+      "typeNote": "Each question can be a different type: change it here."
     },
     "settings": {
       "opens": "Opens on",
@@ -14163,7 +14164,22 @@
     },
     "caduca": "Deleted on {fecha}",
     "invitados": "Guests without an account",
-    "invitadoTiempo": "{entro} to {salio} · {n} min"
+    "invitadoTiempo": "{entro} to {salio} · {n} min",
+    "tareas": {
+      "titulo": "Meeting tasks",
+      "comoEscribir": "To get tasks out of the minutes, end them like this:\nTasks\n- Buy the chairs (owner: Ana Pérez; due: 15/01/2027)",
+      "responsable": "Owner of “{que}”",
+      "sinResponsable": "Choose an owner",
+      "fecha": "Due date of “{que}”",
+      "faltan": "{n, plural, one {# has no owner and won't be created} other {# have no owner and won't be created}}",
+      "crear": "{n, plural, =0 {Create tasks} one {Create # task} other {Create # tasks}}",
+      "pedir": "{n, plural, =0 {Ask coordination} one {Ask coordination for # task} other {Ask coordination for # tasks}}",
+      "creadas": "{n, plural, =0 {They were already created.} one {Task created and its owner notified.} other {# tasks created and their owners notified.}}",
+      "enviadas": "{n, plural, =0 {Coordination already had them.} one {Sent to coordination for approval.} other {# sent to coordination for approval.}}",
+      "pedida": "With coordination",
+      "sinCoordinacion": "There is no one in coordination who can create them.",
+      "error": "They could not be created. Try again."
+    }
   },
   "sanciones": {
     "titulo": "Sanctions",

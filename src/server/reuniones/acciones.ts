@@ -24,6 +24,7 @@ import { enlaceSeguro, proveedorDeEnlace } from "@/lib/enlaces-llamada";
 import { avisarConvocados } from "@/server/reuniones/avisos";
 import { soltarInvitados } from "@/server/reuniones/invitados";
 import { cerrarAsistencia } from "@/server/reuniones/sala";
+import { prepararTareasDeMinuta } from "@/server/reuniones/tareas-minuta";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { programarDespachoPush } from "@/server/push/despacho";
 
@@ -54,6 +55,8 @@ export type EstadoAccionReunion = {
   exito?: boolean;
   folio?: number;
   reunionId?: string;
+  /** Las que salen de la minuta y todavía no se han creado. */
+  tareas?: number;
   error?: CodigoErrorReunion;
 };
 
@@ -389,9 +392,13 @@ export async function guardarMinutaReunionAction(
     revalidatePath("/[locale]/(portal)/calendario", "page");
     programarDespachoCorreo();
 
+    // La minuta ya está guardada: si preparar las tareas falla, siguen en el acta para crearlas a mano.
+    const tareas = await prepararTareasDeMinuta(usuario, reunionId).catch((error) => (console.error("[reuniones] tareas de la minuta", error), 0));
+
     return {
       exito: true,
       reunionId,
+      tareas,
     };
   } catch (error) {
     console.error("[reuniones] error guardando minuta", error);

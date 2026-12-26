@@ -2743,7 +2743,7 @@
       "cancel": "Cancelar",
       "reviewOpen": "Revisar entregas",
       "createExam": "Crear examen y agregar preguntas",
-      "examFirst": "¿Con qué tipo de pregunta empiezas?",
+      "examFirst": "¿De qué tipo es la primera pregunta? Las demás pueden ser de otro tipo.",
       "examQuestions": "Editar preguntas"
     },
     "termKind": {
@@ -12345,7 +12345,7 @@
       "templateFile": "Trae su archivo; si adjuntas otro, se usa el tuyo.",
       "createExamNext": "Crear examen y agregar preguntas",
       "examCreated": "Examen creado. Agrega sus preguntas.",
-      "examFirst": "¿Con qué tipo de pregunta empiezas?"
+      "examFirst": "¿De qué tipo es la primera pregunta? Las demás pueden ser de otro tipo."
     },
     "material": {
       "new": "Subir material",
@@ -13358,7 +13358,8 @@
       "saveAndFinish": "Guardar y terminar",
       "model": "Respuesta esperada (opcional)",
       "modelHint": "Lo que debería contestar el estudiante. Te sirve de guía al calificar.",
-      "writtenNote": "El estudiante escribe su respuesta y tú la calificas al revisar."
+      "writtenNote": "El estudiante escribe su respuesta y tú la calificas al revisar.",
+      "typeNote": "Cada pregunta puede ser de un tipo distinto: cámbialo aquí."
     },
     "settings": {
       "opens": "Abre el",
@@ -14163,7 +14164,22 @@
     },
     "caduca": "Se borra el {fecha}",
     "invitados": "Invitados sin cuenta",
-    "invitadoTiempo": "{entro} a {salio} · {n} min"
+    "invitadoTiempo": "{entro} a {salio} · {n} min",
+    "tareas": {
+      "titulo": "Tareas de la reunión",
+      "comoEscribir": "Para que salgan tareas, termina la minuta así:\nTareas\n- Comprar las sillas (responsable: Ana Pérez; fecha: 15/01/2027)",
+      "responsable": "Responsable de «{que}»",
+      "sinResponsable": "Elige responsable",
+      "fecha": "Fecha límite de «{que}»",
+      "faltan": "{n, plural, one {# sin responsable: no se crea} other {# sin responsable: no se crean}}",
+      "crear": "{n, plural, =0 {Crear tareas} one {Crear # tarea} other {Crear # tareas}}",
+      "pedir": "{n, plural, =0 {Pedir a coordinación} one {Pedir # tarea a coordinación} other {Pedir # tareas a coordinación}}",
+      "creadas": "{n, plural, =0 {Ya estaban creadas.} one {Tarea creada y avisada a su responsable.} other {# tareas creadas y avisadas a sus responsables.}}",
+      "enviadas": "{n, plural, =0 {Coordinación ya las tenía.} one {Enviada a coordinación para que la apruebe.} other {# enviadas a coordinación para que las apruebe.}}",
+      "pedida": "En coordinación",
+      "sinCoordinacion": "No hay nadie de coordinación que pueda crearlas.",
+      "error": "No se pudieron crear. Inténtalo de nuevo."
+    }
   },
   "sanciones": {
     "titulo": "Sanciones",

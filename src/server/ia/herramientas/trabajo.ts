@@ -1,5 +1,5 @@
 import { registrar } from "@/lib/auditoria";
-import { consultar, consultarUna } from "@/lib/db";
+import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { diaEnRD } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { pedirNotas } from "@/server/academico/pedir-notas";
@@ -10,9 +10,12 @@ import { usuarioSesionDe } from "@/server/prioridades/suplantar";
 import { calificarInscripcion360, calificarInscripcionMateria, revisarEntrega } from "@/server/profesor/acciones";
 import { entregasDelDocente } from "@/server/profesor/consultas";
 import { notasListas } from "@/server/profesor/notas-listas";
+import { retirarTarea } from "@/server/operaciones/insertar-tarea";
 import { guardarRecordatorios } from "@/server/push/recordatorios";
+import { crearTareasDeMinuta } from "@/server/reuniones/tareas-minuta";
 
 import type { Herramienta } from "./tipos";
+import { llano } from "@/lib/minuta-tareas";
 import { FECHA, UUID_RE, formulario, frase, texto } from "./util";
 
 /**
@@ -243,6 +246,32 @@ const calificarEntrega: Herramienta = {
   },
 };
 
+const crearTareaReunion: Herramienta = {
+  nombre: "crear_tarea_reunion",
+  descripcion: "Propone crear la tarea que dice UNA línea de la sección «Tareas» de la minuta guardada de una reunión, para alguien del equipo que estuvo convocado. No crea dos veces la misma.",
+  esquema: {
+    type: "object",
+    properties: { reunion_id: { type: "string", description: "UUID de la reunión." }, linea: { type: "string", description: "La tarea tal como está en la minuta, sin responsable ni fecha." }, persona_id: { type: "string", description: "UUID de quien la hará." }, limite: FECHA },
+    required: ["reunion_id", "linea", "persona_id"],
+  },
+  nivel: "confirmacion",
+  permiso: "operaciones.escribir",
+  resumir: (a, i) => frase(`Crear la tarea de la reunión «${texto(a.que ?? a.linea, 100)}»`, `Create the meeting task “${texto(a.que ?? a.linea, 100)}”`, i),
+  async ejecutar(usuario, a) {
+    const [reunion, persona] = [texto(a.reunion_id, 40), texto(a.persona_id, 40)];
+    if (!UUID_RE.test(reunion) || !UUID_RE.test(persona)) return { ok: false, texto: "Falta la reunión o la persona." };
+    const [id] = await crearTareasDeMinuta(usuario, reunion, [{ clave: llano(texto(a.linea, 600)).slice(0, 200), personaId: persona, fecha: texto(a.limite, 10) || null }]);
+
+    return id ? { ok: true, texto: "Tarea creada.", entidad: { tipo: "tarea", id } } : { ok: false, texto: "No se creó: ya existe, la minuta cambió o esa persona no estaba convocada." };
+  },
+  async deshacer(_usuario, { entidad_id }) {
+    if (!entidad_id) return false;
+    await enTransaccion((cliente) => retirarTarea(cliente, entidad_id));
+
+    return true;
+  },
+};
+
 export const HERRAMIENTAS_TRABAJO: readonly Herramienta[] = [
-  reprogramarProyecto, pedirFecha, invitarEstudiante, ponerCarrera, pedirNotasUniversidad, ponerNotasFinales, entregasSinCorregir, calificarEntrega,
+  crearTareaReunion, reprogramarProyecto, pedirFecha, invitarEstudiante, ponerCarrera, pedirNotasUniversidad, ponerNotasFinales, entregasSinCorregir, calificarEntrega,
 ];

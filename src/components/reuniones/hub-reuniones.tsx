@@ -187,6 +187,8 @@ export function HubReuniones({
       if (res.error) {
         setMensajeError(t(`feedback.errors.${res.error}`));
       } else {
+        // Con tareas dentro, el paso que sigue es repartirlas, y eso está en el acta.
+        if (res.tareas) router.push(`/calendario/reuniones/acta/${reunionParaMinuta.id}`);
         setMensajeExito(t("feedback.minutesSaved"));
         setReuniones((prev) =>
           prev.map((r) =>

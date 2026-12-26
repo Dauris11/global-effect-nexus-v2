@@ -28,6 +28,8 @@ export const SQL_VIGENTE = `
                                              WHERE b.patrocinador_id::text = a.argumentos->>'patrocinador_id' AND b.estado = 'activo' AND b.fecha_fin::text = a.argumentos->>'vence')
         WHEN 'dar_plato_libre' THEN EXISTS (SELECT 1 FROM inscripcion_comida i WHERE i.id::text = a.argumentos->>'inscripcion_id' AND i.estado = 'espera' AND i.fecha = $1::date)
         WHEN 'cerrar_viaje' THEN EXISTS (SELECT 1 FROM transporte_viaje v WHERE v.id::text = a.argumentos->>'viaje_id' AND v.estado = 'en_curso' AND v.fecha < $1::date)
+        WHEN 'crear_tarea_reunion' THEN EXISTS (SELECT 1 FROM reunion r WHERE r.id::text = a.argumentos->>'reunion_id' AND r.estado <> 'cancelada' AND md5(r.conclusiones_o_minuta) = a.argumentos->>'huella')
+             AND NOT EXISTS (SELECT 1 FROM tarea t WHERE t.metadata->>'reunion' = a.argumentos->>'reunion_id' AND t.metadata->>'linea' = a.argumentos->>'linea')
         ELSE true END`;
 
 function tareaIgual() {
@@ -74,6 +76,13 @@ const DESCRIBIR: Record<string, Describir> = {
     if (!t) return null;
     const fecha = dia(a.nueva_fecha, en);
     return { tipo: "tarea", aparte: false, titulo: en ? `Ask to move “${t.titulo}” to ${fecha}` : `Pedir a coordinación mover «${t.titulo}» al ${fecha}`, detalle: `${en ? "Was due" : "Venció el"} ${dia(a.fecha_vista, en)}` };
+  },
+  async crear_tarea_reunion(a, en) {
+    const r = await consultarUna<{ reunion: string; persona: string }>("SELECT r.titulo AS reunion, u.nombre AS persona FROM reunion r JOIN usuario u ON u.id = $2 AND u.activo WHERE r.id = $1", [a.reunion_id, a.persona_id]);
+    return r && {
+      tipo: "tarea", aparte: false, titulo: en ? `Create a task for ${r.persona}: “${recortar(a.que)}”` : `Crear una tarea para ${r.persona}: «${recortar(a.que)}»`,
+      detalle: unir(a.limite ? `${en ? "Due" : "Para el"} ${dia(a.limite, en)}` : en ? "No due date" : "Sin fecha límite", `${en ? "Meeting" : "Reunión"}: ${r.reunion}`, a.pedida_por && `${en ? "Requested by" : "Lo pide"} ${a.pedida_por}`),
+    };
   },
   async reprogramar_proyecto(a, en) {
     const p = await consultarUna<{ nombre: string; progreso: number; abiertas: number }>(

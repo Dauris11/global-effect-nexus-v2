@@ -7,6 +7,7 @@ import {
   guardarProyecto,
   reprogramarTarea,
 } from "@/server/operaciones/acciones";
+import { retirarTarea } from "@/server/operaciones/insertar-tarea";
 import { agendarReunionAction, cancelarReunionAction } from "@/server/reuniones/acciones";
 import { avanzarSolicitud } from "@/server/solicitudes/acciones";
 
@@ -218,11 +219,8 @@ const crearTareaHerramienta: Herramienta = {
     if (!accion.entidad_id) return false;
 
     // Solo se retira lo que el agente creó: el id sale de `ai_accion`, nunca del modelo.
-    await enTransaccion(async (cliente) => {
-      await cliente.query("DELETE FROM evento WHERE tarea_id = $1", [accion.entidad_id]);
-      await cliente.query("DELETE FROM tarea_asignado WHERE tarea_id = $1", [accion.entidad_id]);
-      await cliente.query("DELETE FROM tarea WHERE id = $1", [accion.entidad_id]);
-    });
+    const { entidad_id } = accion;
+    await enTransaccion((cliente) => retirarTarea(cliente, entidad_id));
 
     return true;
   },

@@ -10,6 +10,7 @@ import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
+import { insertarTarea } from "@/server/operaciones/insertar-tarea";
 
 /**
  * Operaciones: crear tareas, moverlas por el tablero y gestionar proyectos.
@@ -115,59 +116,9 @@ export async function crearTarea(
     : "asignados";
 
   try {
-    const creada = await enTransaccion(async (cliente) => {
-      const { rows } = await cliente.query<{ id: string }>(
-        `INSERT INTO tarea
-                (titulo, descripcion, proyecto_id, actividad_id, visibilidad, prioridad, fecha_limite, estado, entidad_tipo, entidad_id)
-         VALUES ($1, NULLIF($2, ''), NULLIF($3, '')::uuid, NULLIF($7, '')::uuid, $4, $5,
-                 NULLIF($6, '')::date, 'por_hacer', $8, $9::uuid)
-         RETURNING id`,
-        [titulo, descripcion, proyectoId, visibilidadOk, prioridadOk, limite, actividadId, vinculo?.tipo ?? null, vinculo?.id ?? null],
-      );
-
-      const tareaId = rows[0]?.id;
-
-      if (!tareaId) throw new Error("la tarea no devolvió id");
-
-      if (asignados.length > 0) {
-        /*
-         * `SELECT ... FROM usuario WHERE id = ANY($2) AND activo` en vez de un
-         * INSERT con la lista tal cual: así un id que no existe, o el de una
-         * cuenta desactivada, simplemente no produce fila. Sin esto, un
-         * formulario manipulado dejaría asignaciones apuntando a nadie.
-         */
-        await cliente.query(
-          `INSERT INTO tarea_asignado (tarea_id, usuario_id, asignado_por)
-           SELECT $1, u.id, $3 FROM usuario u
-            WHERE u.id = ANY($2::uuid[]) AND u.activo
-           ON CONFLICT DO NOTHING`,
-          [tareaId, asignados, usuario.realId],
-        );
-
-        // Un aviso por persona. Lleva a la torre y no al tablero: el tablero
-        // pide `operaciones.leer`, y a Habitudes, contabilidad o el chofer el
-        // aviso los devolvía a su portal sin ver la tarea. La torre es de todos.
-        await cliente.query(
-          `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo, enlace)
-           SELECT u.id, $2, $3, 'tarea', '/bandeja?tab=tareas'
-             FROM usuario u
-            WHERE u.id = ANY($1::uuid[]) AND u.activo`,
-          [asignados, titulo, descripcion || titulo],
-        );
-      }
-
-      // El evento solo si hay fecha: `evento.fecha` es NOT NULL y una tarea sin
-      // fecha límite no tiene día en el calendario.
-      if (limite) {
-        await cliente.query(
-          `INSERT INTO evento (titulo, descripcion, tipo, fecha, estado, tarea_id, audiencia)
-           VALUES ($1, NULLIF($2, ''), 'administrativo', $3::date, 'programado', $4, 'personal')`,
-          [titulo, descripcion, limite, tareaId],
-        );
-      }
-
-      return tareaId;
-    });
+    const creada = await enTransaccion((cliente) =>
+      insertarTarea(cliente, { titulo, descripcion, proyectoId, actividadId, visibilidad: visibilidadOk, prioridad: prioridadOk, limite, vinculo, asignados, asignadoPor: usuario.realId }),
+    );
 
     await registrar({
       usuarioId: usuario.id,
