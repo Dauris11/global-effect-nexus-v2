@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AlertCircle, Save, Send } from "@/components/ui/icon";
+import { AlertCircle, Eye, Save, Send } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { useToast } from "@/components/app/toaster";
@@ -51,8 +51,20 @@ function Interruptores({ nombre, etiqueta, activo, onCambio }: { nombre: string;
   );
 }
 
+function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-5 rounded-card border border-linea bg-card p-4 shadow-card sm:p-6">
+      <h2 className="text-section">{titulo}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Lo que cambia la pantalla del estudiante: con esto se arma la vista previa, aunque no se haya guardado. */
+export type AjustesDeVista = { navegacion: Navegacion; presentacion: Presentacion; barajarPreguntas: boolean; barajarOpciones: boolean };
+
 /** Cómo se toma el examen. La primera vez que se guarda lo publica y avisa a los estudiantes. */
-export function AjustesExamen({ examen }: { examen: ExamenDocente }) {
+export function AjustesExamen({ examen, onVista }: { examen: ExamenDocente; onVista: (ajustes: AjustesDeVista) => void }) {
   const t = useTranslations("examenes.settings");
   const te = useTranslations("examenes.errors");
   const router = useRouter();
@@ -82,61 +94,72 @@ export function AjustesExamen({ examen }: { examen: ExamenDocente }) {
   }
 
   return (
-    <form action={guardar} className="max-w-2xl space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="ex-abre">{t("opens")}</Label>
-          <Input id="ex-abre" name="abre" type="datetime-local" defaultValue={c.abreLocal} />
-          <p className="text-meta">{t("opensHint")}</p>
+    <form action={guardar} className="max-w-2xl space-y-4">
+      <Seccion titulo={t("groupTime")}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="ex-abre">{t("opens")}</Label>
+            <Input id="ex-abre" name="abre" type="datetime-local" defaultValue={c.abreLocal} />
+            <p className="text-meta">{t("opensHint")}</p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="ex-cierra">{t("closes")}</Label>
+            <Input id="ex-cierra" name="cierra" type="datetime-local" defaultValue={examen.cierraLocal} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="ex-duracion">{t("duration")}</Label>
+            <Input id="ex-duracion" name="duracion" type="number" inputMode="numeric" min={1} max={600} defaultValue={c.duracionMin ?? ""} placeholder={t("durationNone")} />
+          </div>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="ex-cierra">{t("closes")}</Label>
-          <Input id="ex-cierra" name="cierra" type="datetime-local" defaultValue={examen.cierraLocal} />
+      </Seccion>
+
+      <Seccion titulo={t("groupView")}>
+        <Opciones nombre="navegacion" etiqueta={t("navigation")} valor={navegacion} onCambio={setNavegacion}
+          opciones={[{ valor: "libre", texto: t("navFree") }, { valor: "secuencial", texto: t("navForward") }]} />
+
+        {/* «Solo hacia adelante» obliga al paso a paso: con todas a la vista no habría «adelante». */}
+        {navegacion === "libre" ? (
+          <Opciones nombre="presentacion" etiqueta={t("layout")} valor={presentacion} onCambio={setPresentacion}
+            opciones={[{ valor: "una", texto: t("layoutOne") }, { valor: "todas", texto: t("layoutAll") }]} />
+        ) : (
+          <>
+            <input type="hidden" name="presentacion" value="una" />
+            <p className="text-meta">{t("layoutForced")}</p>
+          </>
+        )}
+
+        <div className="divide-y divide-linea">
+          <Interruptores nombre="barajar_preguntas" etiqueta={t("shuffleQuestions")} activo={barajarPreguntas} onCambio={setBarajarPreguntas} />
+          <Interruptores nombre="barajar_opciones" etiqueta={t("shuffleOptions")} activo={barajarOpciones} onCambio={setBarajarOpciones} />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="ex-duracion">{t("duration")}</Label>
-          <Input id="ex-duracion" name="duracion" type="number" inputMode="numeric" min={1} max={600} defaultValue={c.duracionMin ?? ""} placeholder={t("durationNone")} />
-        </div>
+      </Seccion>
+
+      <Seccion titulo={t("groupAttempts")}>
         <div className="space-y-2">
           <Label htmlFor="ex-intentos">{t("attempts")}</Label>
-          <Input id="ex-intentos" name="intentos_max" type="number" inputMode="numeric" min={1} max={MAXIMO_INTENTOS} value={intentos} onChange={(e) => setIntentos(e.target.value)} />
+          <Input id="ex-intentos" name="intentos_max" type="number" inputMode="numeric" className="w-28" min={1} max={MAXIMO_INTENTOS} value={intentos} onChange={(e) => setIntentos(e.target.value)} />
+          <p className="text-meta">{t("attemptsHint")}</p>
         </div>
-      </div>
+        {Number(intentos) > 1 ? (
+          <Opciones nombre="cuenta_intento" etiqueta={t("counts")} valor={cuenta} onCambio={setCuenta}
+            opciones={[{ valor: "mejor", texto: t("countsBest") }, { valor: "ultimo", texto: t("countsLast") }]} />
+        ) : (
+          <input type="hidden" name="cuenta_intento" value={cuenta} />
+        )}
+      </Seccion>
 
-      {Number(intentos) > 1 ? (
-        <Opciones nombre="cuenta_intento" etiqueta={t("counts")} valor={cuenta} onCambio={setCuenta}
-          opciones={[{ valor: "mejor", texto: t("countsBest") }, { valor: "ultimo", texto: t("countsLast") }]} />
-      ) : (
-        <input type="hidden" name="cuenta_intento" value={cuenta} />
-      )}
-
-      <Opciones nombre="navegacion" etiqueta={t("navigation")} valor={navegacion} onCambio={setNavegacion}
-        opciones={[{ valor: "libre", texto: t("navFree") }, { valor: "secuencial", texto: t("navForward") }]} />
-
-      {/* «Solo hacia adelante» obliga al paso a paso: con todas a la vista no habría «adelante». */}
-      {navegacion === "libre" ? (
-        <Opciones nombre="presentacion" etiqueta={t("layout")} valor={presentacion} onCambio={setPresentacion}
-          opciones={[{ valor: "una", texto: t("layoutOne") }, { valor: "todas", texto: t("layoutAll") }]} />
-      ) : (
-        <>
-          <input type="hidden" name="presentacion" value="una" />
-          <p className="text-meta">{t("layoutForced")}</p>
-        </>
-      )}
-
-      <Opciones nombre="revision" etiqueta={t("review")} valor={revision} onCambio={setRevision}
-        opciones={[
-          { valor: "al_entregar", texto: t("reviewSubmit") },
-          { valor: "al_cerrar", texto: t("reviewClose") },
-          { valor: "nunca", texto: t("reviewNever") },
-        ]} />
-
-      <div className="divide-y divide-linea rounded-card border border-linea px-4">
-        <Interruptores nombre="mostrar_nota" etiqueta={t("showScore")} activo={mostrarNota} onCambio={setMostrarNota} />
-        <Interruptores nombre="mostrar_respuestas" etiqueta={t("showAnswers")} activo={mostrarRespuestas} onCambio={setMostrarRespuestas} />
-        <Interruptores nombre="barajar_preguntas" etiqueta={t("shuffleQuestions")} activo={barajarPreguntas} onCambio={setBarajarPreguntas} />
-        <Interruptores nombre="barajar_opciones" etiqueta={t("shuffleOptions")} activo={barajarOpciones} onCambio={setBarajarOpciones} />
-      </div>
+      <Seccion titulo={t("groupReview")}>
+        <Opciones nombre="revision" etiqueta={t("review")} valor={revision} onCambio={setRevision}
+          opciones={[
+            { valor: "al_entregar", texto: t("reviewSubmit") },
+            { valor: "al_cerrar", texto: t("reviewClose") },
+            { valor: "nunca", texto: t("reviewNever") },
+          ]} />
+        <div className="divide-y divide-linea">
+          <Interruptores nombre="mostrar_nota" etiqueta={t("showScore")} activo={mostrarNota} onCambio={setMostrarNota} />
+          <Interruptores nombre="mostrar_respuestas" etiqueta={t("showAnswers")} activo={mostrarRespuestas} onCambio={setMostrarRespuestas} />
+        </div>
+      </Seccion>
 
       {error && (
         <p role="alert" className="text-label flex items-center gap-2 rounded-control bg-tinta px-3 py-2 text-background">
@@ -145,10 +168,17 @@ export function AjustesExamen({ examen }: { examen: ExamenDocente }) {
         </p>
       )}
 
-      <Button type="submit" cargando={pendiente}>
-        {examen.listo ? <Save aria-hidden /> : <Send aria-hidden />}
-        {examen.listo ? t("save") : t("publish")}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" cargando={pendiente}>
+          {examen.listo ? <Save aria-hidden /> : <Send aria-hidden />}
+          {examen.listo ? t("save") : t("publish")}
+        </Button>
+        <Button type="button" variant="outline" disabled={examen.preguntas.length === 0}
+          onClick={() => onVista({ navegacion, presentacion: navegacion === "secuencial" ? "una" : presentacion, barajarPreguntas, barajarOpciones })}>
+          <Eye aria-hidden />
+          {t("preview")}
+        </Button>
+      </div>
     </form>
   );
 }

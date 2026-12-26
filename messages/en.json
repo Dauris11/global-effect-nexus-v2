@@ -2741,7 +2741,10 @@
       "taskRubric": "Submission instructions and rubric",
       "taskAllowLate": "Allow late submissions (they're flagged as late)",
       "cancel": "Cancel",
-      "reviewOpen": "Review submissions"
+      "reviewOpen": "Review submissions",
+      "createExam": "Create exam and add questions",
+      "examFirst": "Which question type do you want to start with?",
+      "examQuestions": "Edit questions"
     },
     "termKind": {
       "label": "Length",
@@ -12321,7 +12324,7 @@
       "instructions": "Instructions",
       "examInstructions": "Exam instructions",
       "examCloses": "Closes on",
-      "examNext": "After creating it you'll build the questions, schedule, attempts and review.",
+      "examNext": "Later you can mix all types and set attempts, time, going back and review. Students don't see it until you publish it.",
       "examQuestions": "Edit questions",
       "attachment": "Task file (optional)",
       "edit": "Edit",
@@ -12339,7 +12342,10 @@
       "removeAttachment": "Remove the current file",
       "fromTemplate": "Start from a template",
       "noTemplate": "None (new task)",
-      "templateFile": "It brings its file; if you attach another, yours is used."
+      "templateFile": "It brings its file; if you attach another, yours is used.",
+      "createExamNext": "Create exam and add questions",
+      "examCreated": "Exam created. Add its questions.",
+      "examFirst": "Which question type do you want to start with?"
     },
     "material": {
       "new": "Upload material",
@@ -13278,15 +13284,16 @@
   "examenes": {
     "types": {
       "verdadero_falso": "True or false",
-      "seleccion_unica": "Single choice",
-      "seleccion_multiple": "Multiple choice",
-      "respuesta_escrita": "Written answer",
+      "seleccion_unica": "Multiple choice (one correct)",
+      "seleccion_multiple": "Multiple choice (several correct)",
+      "respuesta_escrita": "Open question",
       "completar": "Short answer",
       "llenar_frase": "Fill in the blanks",
-      "ejercicio": "Exercise",
+      "ejercicio": "Exercise or problem",
       "archivo": "File upload",
       "true": "True",
-      "false": "False"
+      "false": "False",
+      "label": "Question type"
     },
     "formats": {
       "pdf": "PDF",
@@ -13314,8 +13321,8 @@
       "deleteTitle": "Delete this question?",
       "added": "Question {n} added to the exam",
       "fromTemplate": "Questions and Settings come from a template. Check them and save the Settings to publish.",
-      "emptyNote": "Create the questions one by one, or bring them from an exam you saved as a template.",
-      "addFirst": "Create the first question"
+      "emptyNote": "Choose the question type to start with. You can mix as many as you like.",
+      "toPublish": "Review settings and publish"
     },
     "editor": {
       "newTitle": "Question {n}",
@@ -13363,14 +13370,14 @@
       "counts": "Which attempt counts",
       "countsBest": "The best",
       "countsLast": "The last",
-      "navigation": "How students move",
-      "navFree": "Can go back",
-      "navForward": "Forward only",
-      "layout": "How the student sees the questions",
-      "layoutOne": "One per screen (step by step)",
+      "navigation": "Can they return to a previous question?",
+      "navFree": "Yes, they can go back",
+      "navForward": "No, forward only",
+      "layout": "Questions per screen",
+      "layoutOne": "One per screen",
       "layoutAll": "All on one page",
       "layoutForced": "With \"Forward only\" the student sees one question per screen.",
-      "review": "Question-by-question review",
+      "review": "When can they review their answers?",
       "reviewSubmit": "On submit",
       "reviewClose": "When the exam closes",
       "reviewNever": "Never",
@@ -13381,7 +13388,13 @@
       "publish": "Publish exam",
       "save": "Save settings",
       "published": "Exam published: students were notified",
-      "saved": "Settings saved"
+      "saved": "Settings saved",
+      "groupTime": "Dates and time",
+      "groupView": "How the student sees it",
+      "groupAttempts": "Attempts",
+      "groupReview": "Review and grade",
+      "attemptsHint": "With 1, the student can't retake it.",
+      "preview": "View as student"
     },
     "results": {
       "empty": "No one has taken it yet",
@@ -13457,14 +13470,31 @@
       "submitNow": "Submit now",
       "keepGoing": "Keep reviewing",
       "writeHint": "Write your answer",
-      "answered": "{n} of {total} answered"
+      "answered": "{n} of {total} answered",
+      "canGoBack": "You can return to previous questions",
+      "layout": {
+        "una": "One question per screen",
+        "todas": "All questions on one page"
+      },
+      "counts": {
+        "mejor": "Your best attempt counts",
+        "ultimo": "Your last attempt counts"
+      },
+      "reviewWhen": {
+        "al_entregar": "You see the review when you submit",
+        "al_cerrar": "You see the review when the exam closes",
+        "nunca": "No answer review"
+      },
+      "preview": "Preview: this is what the student sees. None of your answers are saved.",
+      "exitPreview": "Exit preview",
+      "uploadHere": "The student uploads their file here ({formatos})"
     },
     "errors": {
       "enunciado": "Write the question.",
       "puntos": "Points must be above 0 and not exceed the maximum.",
       "opciones": "At least 2 options are needed, all with text.",
       "sin_correcta": "Mark the correct answer.",
-      "una_correcta": "In single choice mark only one correct answer.",
+      "una_correcta": "For multiple choice with one correct answer, mark only one.",
       "sin_aceptadas": "Write at least one accepted answer.",
       "sin_huecos": "Put at least one blank in brackets.",
       "numero": "The result and margin must be numbers.",

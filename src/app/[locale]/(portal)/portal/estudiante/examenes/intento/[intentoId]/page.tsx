@@ -9,7 +9,7 @@ import { TomarExamen } from "@/components/examenes/tomar-examen";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirRol } from "@/lib/auth";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
-import { intentoParaEstudiante, revisionParaEstudiante } from "@/server/examenes/consultas";
+import { examenParaEstudiante, intentoParaEstudiante, revisionParaEstudiante } from "@/server/examenes/consultas";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -37,6 +37,7 @@ export default async function PaginaIntentoEstudiante({ params }: { params: Prom
   if ("cerrado" in intento) {
     const revision = await revisionParaEstudiante(estudiante.id, intentoId);
     if (!revision) notFound();
+    const examen = await examenParaEstudiante(estudiante.id, revision.asignacionId);
     return (
       <div className="animate-entrada space-y-6">
         <PageHeader
@@ -44,7 +45,7 @@ export default async function PaginaIntentoEstudiante({ params }: { params: Prom
           title={revision.titulo}
         />
         <NextIntlClientProvider messages={mensajes}>
-          <RevisionEstudianteVista revision={revision} />
+          <RevisionEstudianteVista revision={revision} puedeOtro={examen?.puedeEmpezar ?? false} />
         </NextIntlClientProvider>
       </div>
     );

@@ -337,7 +337,10 @@ export type ExamenEstudiante = {
   cierraEn: string | null;
   duracionMin: number | null;
   intentosMax: number;
+  cuentaIntento: CuentaIntento;
   navegacion: Navegacion;
+  presentacion: Presentacion;
+  revision: Revision;
   totalPreguntas: number;
   puntajeMaximo: number;
   mostrarNota: boolean;
@@ -394,7 +397,10 @@ export async function examenParaEstudiante(estudianteId: string, asignacionId: s
       cierraEn: f.cierra_en,
       duracionMin: config.duracionMin,
       intentosMax: config.intentosMax,
+      cuentaIntento: config.cuentaIntento,
       navegacion: config.navegacion,
+      presentacion: config.presentacion,
+      revision: config.revision,
       totalPreguntas: f.total,
       puntajeMaximo: f.puntaje_maximo,
       mostrarNota: config.mostrarNota,

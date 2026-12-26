@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { AlertCircle, ChevronLeft, ChevronRight, Send, Timer } from "@/components/ui/icon";
+import { AlertCircle, ChevronLeft, ChevronRight, Eye, Send, Timer, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { CampoPregunta } from "@/components/examenes/campo-pregunta";
@@ -36,8 +36,10 @@ function reloj(segundos: number): string {
  * los dos se ve cuántas son y por cuál va. Cada respuesta se guarda sola (al tocar, al dejar de escribir y al
  * cambiar de pregunta), así un corte de luz o de datos no borra nada. El reloj es el del servidor: aquí solo
  * se muestra, y al llegar a cero se entrega lo que haya.
+ *
+ * Con `alSalir` es la vista previa del docente: la misma pantalla, sin guardar ni entregar nada.
  */
-export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
+export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alSalir?: () => void }) {
   const t = useTranslations("examenes");
   const router = useRouter();
   const [enviando, iniciar] = useTransition();
@@ -64,10 +66,12 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
   const pregunta = intento.preguntas[indice];
   const secuencial = intento.navegacion === "secuencial";
   const todas = intento.presentacion === "todas";
-  const contestadas = intento.preguntas.filter((p) => respondida(respuestas[p.id], archivos[p.id])).length;
+  const enBlanco = intento.preguntas.flatMap((p, i) => (respondida(respuestas[p.id], archivos[p.id]) ? [] : [i]));
+  const contestadas = total - enBlanco.length;
 
   /** Guarda lo pendiente de una pregunta. Si el intento ya cerró (tiempo), la página pasa al resultado. */
   const guardar = useCallback(async (preguntaId: string, forzar = false, destino?: string) => {
+    if (alSalir) return true;
     if (!forzar && !sucias.current.has(preguntaId)) return true;
     sucias.current.delete(preguntaId);
     const r = await guardarRespuestaExamen(intento.id, preguntaId, respuestasRef.current[preguntaId] ?? null, destino);
@@ -75,7 +79,7 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
     if (r.error === "vencido" || r.error === "cerrado") router.refresh();
     else setError(r.error);
     return false;
-  }, [intento.id, router]);
+  }, [alSalir, intento.id, router]);
 
   function cambiar(id: string, r: Respuesta | null, escribiendo: boolean) {
     respuestasRef.current = { ...respuestasRef.current, [id]: r };
@@ -91,7 +95,7 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
   }
 
   const tarjeta = (p: PreguntaEstudiante, n: number) => (
-    <section key={p.id} aria-label={t("take.progress", { n, total })} className="space-y-4 rounded-card border border-linea bg-card p-4 shadow-card sm:p-6">
+    <section key={p.id} id={`pregunta-${n}`} aria-label={t("take.progress", { n, total })} className="scroll-mt-36 space-y-4 rounded-card border border-linea bg-card p-4 shadow-card sm:p-6">
       {todas && <p className="text-label font-semibold tabular-nums text-tinta-2">{t("take.progress", { n, total })}</p>}
       <div className="flex items-start justify-between gap-3">
         <TextoConFormato texto={p.enunciado} className="text-base" />
@@ -104,6 +108,7 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
         intentoId={intento.id}
         archivoNombre={archivos[p.id] ?? null}
         formatosPorDefecto={intento.formatosArchivo}
+        soloVista={!!alSalir}
         onArchivo={(nombre) => setArchivos((a) => ({ ...a, [p.id]: nombre }))}
       />
     </section>
@@ -126,16 +131,23 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
     });
   }
 
+  function irAEnBlanco(i: number) {
+    setConfirmando(false);
+    if (todas) document.getElementById(`pregunta-${i + 1}`)?.scrollIntoView({ block: "start" });
+    else ir(i);
+  }
+
   const entregar = useCallback(() => {
     for (const id of temporizadores.current.values()) clearTimeout(id);
     temporizadores.current.clear();
+    if (alSalir) return alSalir();
     iniciar(async () => {
       await Promise.all([...sucias.current].map((id) => guardar(id)));
       const r = await entregarIntentoExamen(intento.id);
       if (!r.ok && r.error !== "cerrado") return setError(r.error);
       router.refresh();
     });
-  }, [guardar, intento.id, router]);
+  }, [alSalir, guardar, intento.id, router]);
 
   useEffect(() => {
     if (!intento.venceEn) return;
@@ -162,6 +174,16 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5 pb-28">
+      {alSalir && (
+        <div className="flex flex-wrap items-center gap-3 rounded-card bg-marca-50 px-4 py-3 text-marca-700">
+          <Eye aria-hidden className="size-4 shrink-0" />
+          <p className="text-label min-w-0 flex-1">{t("take.preview")}</p>
+          <Button type="button" size="sm" variant="outline" onClick={alSalir}>
+            <X aria-hidden />
+            {t("take.exitPreview")}
+          </Button>
+        </div>
+      )}
       <div className="sticky top-[60px] z-20 -mx-4 space-y-2 border-b border-linea bg-background/95 px-4 py-3 backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           <span className="text-label font-medium tabular-nums">
@@ -208,6 +230,17 @@ export function TomarExamen({ intento }: { intento: IntentoEnCurso }) {
       {confirmando && (
         <div className="space-y-3 rounded-card border border-linea p-4">
           <p className="text-body">{contestadas < total ? t("take.confirmBlank", { n: total - contestadas }) : t("take.confirmAll")}</p>
+          {/* Saltar a lo que falta; en «solo hacia adelante» no hay a dónde volver. */}
+          {!secuencial && enBlanco.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {enBlanco.map((i) => (
+                <button key={i} type="button" aria-label={t("take.goTo", { n: i + 1 })} onClick={() => irAEnBlanco(i)}
+                  className="text-label size-11 rounded-full border border-linea-fuerte font-medium tabular-nums hover:bg-muted">
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button size="lg" onClick={entregar} cargando={enviando}>
               <Send aria-hidden />

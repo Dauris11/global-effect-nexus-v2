@@ -1,5 +1,6 @@
 import { claveDeClase, type OrigenClase } from "@/lib/clases";
 import { consultar } from "@/lib/db";
+import { EXAMEN_PUBLICADO } from "@/server/compartidos/archivo-entrega";
 import { proyectarClasesEnRango } from "@/lib/horarios";
 import { parametros } from "@/server/parametros/consultas";
 
@@ -130,7 +131,7 @@ async function deEntregas(): Promise<Recordatorio[]> {
               EXISTS (SELECT 1 FROM inscripcion i WHERE i.materia_id = a.materia_id AND i.estudiante_id = e.id AND i.estado = 'activa')
               OR EXISTS (SELECT 1 FROM inscripcion_360 i WHERE i.materia_id = a.materia_360_id AND i.estudiante_id = e.id
                             AND i.estado IN ('cursando', 'prematriculada') AND (a.periodo_id IS NULL OR a.periodo_id = i.periodo_id)))
-      WHERE a.tipo::text IN ('tarea', 'examen') AND a.fecha_vencimiento > now() AND a.fecha_vencimiento <= now() + interval '24 hours'
+      WHERE a.tipo::text IN ('tarea', 'examen') AND ${EXAMEN_PUBLICADO} AND a.fecha_vencimiento > now() AND a.fecha_vencimiento <= now() + interval '24 hours'
         AND (a.fecha_publicacion IS NULL OR a.fecha_publicacion <= now())
         AND NOT EXISTS (SELECT 1 FROM entrega_estudiante x WHERE x.asignacion_id = a.id AND x.estudiante_id = e.id AND x.estado::text <> 'pendiente')`,
   );

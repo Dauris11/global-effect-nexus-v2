@@ -105,7 +105,7 @@ export default async function PaginaClases360({
     asistenciaDeClases360(docenteId),
     periodosParaTareas360(docenteId),
     asignacionesDeClases360(docenteId),
-    mensajesCliente(["academic"]),
+    mensajesCliente(["academic", "examenes"]),
     parametros(),
   ]);
 

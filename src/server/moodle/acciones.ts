@@ -8,7 +8,7 @@ import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { subirEntrega } from "@/lib/supabase/almacen";
 import { MAXIMO_TEXTO_ENTREGA } from "@/lib/tareas-entrega";
-import { INSCRITO_EN_ASIGNACION, revisarArchivoEntrega } from "@/server/compartidos/archivo-entrega";
+import { EXAMEN_PUBLICADO, INSCRITO_EN_ASIGNACION, revisarArchivoEntrega } from "@/server/compartidos/archivo-entrega";
 import { leerArchivo } from "@/server/subidas/leer";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
@@ -96,6 +96,7 @@ export async function entregarTareaMoodleAction(
          LEFT JOIN public.materia m ON m.id = a.materia_id
          LEFT JOIN public.materia_360 m360 ON m360.id = a.materia_360_id
         WHERE a.id = $1
+          AND ${EXAMEN_PUBLICADO}
           AND ${INSCRITO_EN_ASIGNACION}`,
       [asignacionId, estudiante.id],
     );

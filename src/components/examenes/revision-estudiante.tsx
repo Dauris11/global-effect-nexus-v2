@@ -1,17 +1,19 @@
 "use client";
 
-import { Hourglass, Info, Lightbulb, MessageSquare } from "@/components/ui/icon";
+import { Hourglass, Info, Lightbulb, MessageSquare, RotateCcw } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { EstadoRespuesta, RespuestaVista } from "@/components/examenes/respuesta-vista";
+import { Button } from "@/components/ui/button";
 import { TextoConFormato } from "@/components/ui/texto-con-formato";
+import { Link } from "@/i18n/navigation";
 import type { RevisionEstudiante } from "@/server/examenes/consultas";
 
 /**
  * Lo que el estudiante ve al entregar: la nota (si el docente la deja ver) y, si la revisión está abierta,
  * pregunta por pregunta. La clave y la explicación llegan solo si el docente activó «mostrar respuestas».
  */
-export function RevisionEstudianteVista({ revision }: { revision: RevisionEstudiante }) {
+export function RevisionEstudianteVista({ revision, puedeOtro }: { revision: RevisionEstudiante; /** Le quedan intentos y el examen sigue abierto. */ puedeOtro: boolean }) {
   const t = useTranslations("examenes");
 
   return (
@@ -30,6 +32,14 @@ export function RevisionEstudianteVista({ revision }: { revision: RevisionEstudi
           </>
         ) : (
           <p className="text-section">{t("revision.submitted")}</p>
+        )}
+        {puedeOtro && (
+          <Button asChild variant="outline">
+            <Link href={`/portal/estudiante/examenes/${revision.asignacionId}`}>
+              <RotateCcw aria-hidden />
+              {t("take.startAgain")}
+            </Link>
+          </Button>
         )}
       </section>
 

@@ -2741,7 +2741,10 @@
       "taskRubric": "Instrucciones de entrega y rúbrica",
       "taskAllowLate": "Permitir entregas tardías (quedan marcadas con aviso de retraso)",
       "cancel": "Cancelar",
-      "reviewOpen": "Revisar entregas"
+      "reviewOpen": "Revisar entregas",
+      "createExam": "Crear examen y agregar preguntas",
+      "examFirst": "¿Con qué tipo de pregunta empiezas?",
+      "examQuestions": "Editar preguntas"
     },
     "termKind": {
       "label": "Duración",
@@ -12321,7 +12324,7 @@
       "instructions": "Instrucciones",
       "examInstructions": "Instrucciones del examen",
       "examCloses": "Cierra el",
-      "examNext": "Después de crearlo armarás las preguntas, el horario, los intentos y la revisión.",
+      "examNext": "Después puedes mezclar todos los tipos y decidir intentos, tiempo, si se puede volver atrás y la revisión. Los estudiantes no lo ven hasta que lo publiques.",
       "examQuestions": "Editar preguntas",
       "attachment": "Archivo de la tarea (opcional)",
       "edit": "Editar",
@@ -12339,7 +12342,10 @@
       "removeAttachment": "Quitar el archivo actual",
       "fromTemplate": "Empezar desde una plantilla",
       "noTemplate": "Ninguna (tarea nueva)",
-      "templateFile": "Trae su archivo; si adjuntas otro, se usa el tuyo."
+      "templateFile": "Trae su archivo; si adjuntas otro, se usa el tuyo.",
+      "createExamNext": "Crear examen y agregar preguntas",
+      "examCreated": "Examen creado. Agrega sus preguntas.",
+      "examFirst": "¿Con qué tipo de pregunta empiezas?"
     },
     "material": {
       "new": "Subir material",
@@ -13278,15 +13284,16 @@
   "examenes": {
     "types": {
       "verdadero_falso": "Verdadero o falso",
-      "seleccion_unica": "Selección única",
-      "seleccion_multiple": "Selección múltiple",
-      "respuesta_escrita": "Respuesta escrita",
-      "completar": "Completa",
-      "llenar_frase": "Llena la frase",
-      "ejercicio": "Ejercicio",
+      "seleccion_unica": "Opción múltiple (una correcta)",
+      "seleccion_multiple": "Opción múltiple (varias correctas)",
+      "respuesta_escrita": "Pregunta abierta",
+      "completar": "Respuesta corta",
+      "llenar_frase": "Llenar los espacios",
+      "ejercicio": "Ejercicio o problema",
       "archivo": "Subir archivo",
       "true": "Verdadero",
-      "false": "Falso"
+      "false": "Falso",
+      "label": "Tipo de pregunta"
     },
     "formats": {
       "pdf": "PDF",
@@ -13314,8 +13321,8 @@
       "deleteTitle": "¿Eliminar esta pregunta?",
       "added": "Pregunta {n} agregada al examen",
       "fromTemplate": "Las preguntas y los Ajustes vienen de una plantilla. Revísalos y guarda los Ajustes para publicar.",
-      "emptyNote": "Crea las preguntas una por una o trae las de un examen que guardaste como plantilla.",
-      "addFirst": "Crear la primera pregunta"
+      "emptyNote": "Elige con qué tipo de pregunta empiezas. Puedes mezclar todos los que quieras.",
+      "toPublish": "Revisar ajustes y publicar"
     },
     "editor": {
       "newTitle": "Pregunta {n}",
@@ -13363,14 +13370,14 @@
       "counts": "Qué intento cuenta",
       "countsBest": "El mejor",
       "countsLast": "El último",
-      "navigation": "Cómo se avanza",
-      "navFree": "Puede volver atrás",
-      "navForward": "Solo hacia adelante",
-      "layout": "Cómo ve las preguntas el estudiante",
-      "layoutOne": "Una por pantalla (paso a paso)",
+      "navigation": "¿Puede volver a una pregunta anterior?",
+      "navFree": "Sí, puede volver atrás",
+      "navForward": "No, solo hacia adelante",
+      "layout": "Preguntas por pantalla",
+      "layoutOne": "Una por pantalla",
       "layoutAll": "Todas en una página",
       "layoutForced": "Con «Solo hacia adelante» el estudiante ve una pregunta por pantalla.",
-      "review": "Revisión de cada pregunta",
+      "review": "¿Cuándo puede revisar sus respuestas?",
       "reviewSubmit": "Al entregar",
       "reviewClose": "Al cerrar el examen",
       "reviewNever": "Nunca",
@@ -13381,7 +13388,13 @@
       "publish": "Publicar examen",
       "save": "Guardar ajustes",
       "published": "Examen publicado: se avisó a los estudiantes",
-      "saved": "Ajustes guardados"
+      "saved": "Ajustes guardados",
+      "groupTime": "Fechas y tiempo",
+      "groupView": "Cómo lo ve el estudiante",
+      "groupAttempts": "Intentos",
+      "groupReview": "Revisión y nota",
+      "attemptsHint": "Con 1, el estudiante no puede repetirlo.",
+      "preview": "Ver como estudiante"
     },
     "results": {
       "empty": "Nadie lo ha tomado todavía",
@@ -13457,14 +13470,31 @@
       "submitNow": "Entregar ahora",
       "keepGoing": "Seguir revisando",
       "writeHint": "Escribe tu respuesta",
-      "answered": "{n} de {total} respondidas"
+      "answered": "{n} de {total} respondidas",
+      "canGoBack": "Puedes volver a preguntas anteriores",
+      "layout": {
+        "una": "Una pregunta por pantalla",
+        "todas": "Todas las preguntas en una página"
+      },
+      "counts": {
+        "mejor": "Cuenta tu mejor intento",
+        "ultimo": "Cuenta tu último intento"
+      },
+      "reviewWhen": {
+        "al_entregar": "Ves la revisión al entregar",
+        "al_cerrar": "Ves la revisión cuando cierre el examen",
+        "nunca": "Sin revisión de respuestas"
+      },
+      "preview": "Vista previa: así lo ve el estudiante. Nada de lo que contestes se guarda.",
+      "exitPreview": "Salir de la vista previa",
+      "uploadHere": "Aquí el estudiante sube su archivo ({formatos})"
     },
     "errors": {
       "enunciado": "Escribe la pregunta.",
       "puntos": "Los puntos tienen que ser mayores que 0 y no pasar del máximo.",
       "opciones": "Hacen falta al menos 2 opciones, todas con texto.",
       "sin_correcta": "Marca la respuesta correcta.",
-      "una_correcta": "En selección única marca solo una correcta.",
+      "una_correcta": "En opción múltiple de una correcta, marca solo una.",
       "sin_aceptadas": "Escribe al menos una respuesta que valga.",
       "sin_huecos": "Pon al menos un hueco entre corchetes.",
       "numero": "El resultado y el margen tienen que ser números.",

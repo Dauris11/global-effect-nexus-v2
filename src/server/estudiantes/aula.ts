@@ -1,4 +1,5 @@
 import { consultar } from "@/lib/db";
+import { EXAMEN_PUBLICADO } from "@/server/compartidos/archivo-entrega";
 
 /**
  * Aula virtual del estudiante (tablas `asignacion` y `entrega_estudiante` de la
@@ -150,6 +151,7 @@ export async function asignacionesDelEstudiante(
              AND (a.periodo_id IS NULL OR a.periodo_id = i360.periodo_id)
         )
       )
+        AND ${EXAMEN_PUBLICADO}
       ORDER BY a.fecha_vencimiento ASC NULLS LAST, a.fecha_publicacion DESC`,
     [estudianteId],
   );

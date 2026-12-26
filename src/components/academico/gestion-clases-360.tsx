@@ -7,6 +7,7 @@ import {
   FileText,
   GraduationCap,
   Info,
+  ListChecks,
   Loader2,
   Plus,
   Save,
@@ -28,11 +29,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EditorMarkdown } from "@/components/ui/editor-markdown";
+import { SelectorTipo } from "@/components/examenes/selector-tipo";
 import { OpcionesEntrega } from "@/components/tareas/opciones-entrega";
 import { MAXIMO_DESCRIPCION_TAREA, MAXIMO_MB_ENTREGA } from "@/lib/tareas-entrega";
 import { NOTA_APROBADA } from "@/lib/notas";
 import { AZUL, AZUL_OSCURO, CUADRO } from "@/lib/paleta";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
+import { claveDeClase } from "@/lib/clases";
+import type { TipoPregunta } from "@/lib/examenes";
 import { cn } from "@/lib/utils";
 import {
   borrarAsignacion360,
@@ -339,6 +343,7 @@ export function GestionClases360({
 
                   {publicacionesEn === clase.id && (
                     <ListaAsignacionesClase360
+                      materiaId={clase.id}
                       filas={asignacionesPorClase[clase.id] ?? []}
                       entregasPorAsignacion={entregasPorAsignacion}
                     />
@@ -428,6 +433,8 @@ function TablaInscritos({
  * Publicar una tarea o examen en una clase de 360, en panel lateral (docs/ux-rules.md §6–7).
  * A la vista solo lo que `publicarTarea` rechaza vacío: el título y el período. Lo demás tiene
  * un valor por defecto que sirve y va en «Más detalles», que plegado se oculta pero se envía.
+ * El tipo va primero: un examen no se entrega como una tarea, así que esconde esas opciones, enseña los tipos de
+ * pregunta y, al crearse, lleva a armarlas.
  */
 function FormularioTarea({
   materiaId,
@@ -441,10 +448,19 @@ function FormularioTarea({
   alTerminar: () => void;
 }) {
   const t = useTranslations("academic.classes360");
+  const router = useRouter();
+  const [tipo, setTipo] = useState<AsignacionDeClase360["tipo"]>("tarea");
+  const [tipoPregunta, setTipoPregunta] = useState<TipoPregunta>("seleccion_unica");
+  const esExamen = tipo === "examen";
   const [estado, enviar, enviando] = useActionState<EstadoAcademico, FormData>(
     async (previo, datos) => {
       const resultado = await publicarTarea(previo, datos);
-      if (resultado.estado === "ok") alTerminar();
+      if (resultado.estado === "ok") {
+        alTerminar();
+        if (resultado.examenId) {
+          router.push(`/portal/profesor/clases/${claveDeClase("g360", materiaId)}/examen/${resultado.examenId}?pregunta=${tipoPregunta}`);
+        }
+      }
       return resultado;
     },
     { estado: "inicial" },
@@ -452,21 +468,9 @@ function FormularioTarea({
 
   const detalles = (
     <>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor={`t-tipo-${materiaId}`}>{t("taskType")}</Label>
-          <select id={`t-tipo-${materiaId}`} name="tipo" className={SELECTOR}>
-            <option value="tarea">{t("taskTypeTask")}</option>
-            <option value="examen">{t("taskTypeExam")}</option>
-            <option value="material">{t("taskTypeMaterial")}</option>
-            <option value="anuncio">{t("taskTypeAnnouncement")}</option>
-          </select>
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor={`t-vence-${materiaId}`}>{t("taskDue")}</Label>
-          <Input id={`t-vence-${materiaId}`} name="vence" type="datetime-local" />
-        </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`t-vence-${materiaId}`}>{t("taskDue")}</Label>
+        <Input id={`t-vence-${materiaId}`} name="vence" type="datetime-local" />
       </div>
 
       <div className="space-y-1.5">
@@ -474,6 +478,7 @@ function FormularioTarea({
         <EditorMarkdown id={`t-desc-${materiaId}`} name="descripcion" maxLength={MAXIMO_DESCRIPCION_TAREA} rows={4} />
       </div>
 
+      {!esExamen && (
       <div className="space-y-1.5">
         <Label htmlFor={`t-url-${materiaId}`}>{t("taskResourceUrl")}</Label>
         <Input
@@ -484,6 +489,7 @@ function FormularioTarea({
           maxLength={500}
         />
       </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
@@ -512,6 +518,8 @@ function FormularioTarea({
         </div>
       </div>
 
+      {!esExamen && (
+        <>
       <OpcionesEntrega modoInicial="ambos" />
 
       <div className="space-y-1.5 sm:max-w-48">
@@ -547,6 +555,8 @@ function FormularioTarea({
         />
         <span className="text-tinta-2 text-xs">{t("taskAllowLate")}</span>
       </label>
+        </>
+      )}
     </>
   );
 
@@ -557,13 +567,39 @@ function FormularioTarea({
       title={t("newTask")}
       description={nombreClase}
       icon={FileText}
-      submitLabel={t("newTask")}
+      submitLabel={esExamen ? t("createExam") : t("newTask")}
       submitIcon={<Save className="size-4" />}
       pending={enviando}
       action={enviar}
       moreDetails={detalles}
     >
       <input type="hidden" name="materia" value={materiaId} />
+      <input type="hidden" name="tipo" value={tipo} />
+
+      <div role="radiogroup" aria-label={t("taskType")} className="grid grid-cols-2 gap-2">
+        {(
+          [
+            ["tarea", t("taskTypeTask")],
+            ["examen", t("taskTypeExam")],
+            ["material", t("taskTypeMaterial")],
+            ["anuncio", t("taskTypeAnnouncement")],
+          ] as const
+        ).map(([valor, texto]) => (
+          <button
+            key={valor}
+            type="button"
+            role="radio"
+            aria-checked={tipo === valor}
+            onClick={() => setTipo(valor)}
+            className={cn(
+              "text-label min-h-11 rounded-control border px-3 text-left font-medium transition-colors",
+              tipo === valor ? "border-marca-500 bg-marca-50 text-marca-700" : "border-linea-fuerte text-tinta hover:bg-muted",
+            )}
+          >
+            {texto}
+          </button>
+        ))}
+      </div>
 
       <div className="space-y-1.5">
         <Label htmlFor={`t-titulo-${materiaId}`}>{t("taskTitle")}</Label>
@@ -587,6 +623,13 @@ function FormularioTarea({
         </select>
       </div>
 
+      {esExamen && (
+        <div className="space-y-2">
+          <p className="text-label font-medium">{t("examFirst")}</p>
+          <SelectorTipo valor={tipoPregunta} onElegir={setTipoPregunta} />
+        </div>
+      )}
+
       {estado.estado !== "inicial" && estado.estado !== "ok" && (
         <p role="alert" className="text-destructive text-xs">
           {estado.estado === "nombre_vacio"
@@ -605,9 +648,11 @@ function FormularioTarea({
  * de 360, con su conteo de entregas, enlace de recurso y botón de eliminar.
  */
 function ListaAsignacionesClase360({
+  materiaId,
   filas,
   entregasPorAsignacion = {},
 }: {
+  materiaId: string;
   filas: readonly AsignacionDeClase360[];
   entregasPorAsignacion?: Record<
     string,
@@ -699,6 +744,15 @@ function ListaAsignacionesClase360({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
+                  {fila.tipo === "examen" && (
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`/portal/profesor/clases/${claveDeClase("g360", materiaId)}/examen/${fila.id}`}>
+                        <ListChecks aria-hidden className="size-4" />
+                        {t("examQuestions")}
+                      </Link>
+                    </Button>
+                  )}
+
                   {evaluable && entregasDeTarea.length > 0 && (
                     <Link
                       href={`/portal/profesor/por-calificar?tarea=${fila.id}`}

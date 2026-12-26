@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarCheck, ClipboardCheck, FileUp, GraduationCap, Plus, Users } from "@/components/ui/icon";
+import { CalendarCheck, ClipboardCheck, FileQuestion, FileUp, GraduationCap, Plus, Users } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -36,6 +36,12 @@ export function PestanasClase({
   const t = useTranslations("teacherClasses");
   const [pestana, setPestana] = useState<Pestana>(PESTANAS.find((p) => p === inicial) ?? "students");
   const [panel, setPanel] = useState<"tarea" | "material" | "asistencia" | null>(null);
+  // Con qué abre «Crear»: el examen tiene su propio botón, porque dentro de «Crear tarea» no se encontraba.
+  const [tipoNuevo, setTipoNuevo] = useState<"tarea" | "examen">("tarea");
+  const crear = (tipo: "tarea" | "examen") => {
+    setTipoNuevo(tipo);
+    setPanel("tarea");
+  };
   const cerrar = (abierto: boolean) => !abierto && setPanel(null);
 
   const accion =
@@ -62,10 +68,18 @@ export function PestanasClase({
             ))}
           </TabsList>
           {accion && (
-            <Button type="button" onClick={() => setPanel(accion.clave)}>
-              {accion.icono}
-              {accion.texto}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {pestana === "tasks" && (
+                <Button type="button" variant="outline" onClick={() => crear("examen")}>
+                  <FileQuestion aria-hidden />
+                  {t("tasks.createExam")}
+                </Button>
+              )}
+              <Button type="button" onClick={() => (accion.clave === "tarea" ? crear("tarea") : setPanel(accion.clave))}>
+                {accion.icono}
+                {accion.texto}
+              </Button>
+            </div>
           )}
         </div>
 
@@ -81,7 +95,7 @@ export function PestanasClase({
             <EmptyState
               icon={ClipboardCheck}
               title={t("tasks.emptyTitle")}
-              action={<Button onClick={() => setPanel("tarea")}>{t("tasks.create")}</Button>}
+              action={<Button onClick={() => crear("tarea")}>{t("tasks.create")}</Button>}
             />
           ) : (
             <ListaPublicaciones publicaciones={datos.publicaciones} evaluables claseClave={claveDeClase(datos.origen, datos.id)} origen={datos.origen} />
@@ -118,7 +132,7 @@ export function PestanasClase({
         </TabsContent>
       </Tabs>
 
-      <PanelTarea datos={datos} plantillas={plantillas} abierto={panel === "tarea"} onCambio={cerrar} />
+      <PanelTarea key={tipoNuevo} tipoInicial={tipoNuevo} datos={datos} plantillas={plantillas} abierto={panel === "tarea"} onCambio={cerrar} />
       <PanelMaterial datos={datos} abierto={panel === "material"} onCambio={cerrar} />
       <PanelAsistencia key={datos.roster.map((r) => r.marcaHoy ?? "-").join("")} datos={datos} abierto={panel === "asistencia"} onCambio={cerrar} />
     </>

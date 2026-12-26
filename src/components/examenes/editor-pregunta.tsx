@@ -5,13 +5,13 @@ import { AlertCircle, Check, Plus, Save, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { SidePanelForm } from "@/components/app/side-panel-form";
-import { ICONO_TIPO } from "@/components/examenes/respuesta-vista";
+import { SelectorTipo } from "@/components/examenes/selector-tipo";
 import { Button } from "@/components/ui/button";
 import { EditorMarkdown } from "@/components/ui/editor-markdown";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { fraseConHuecos, MAXIMO_OPCIONES, parsearFrase, TIPOS_PREGUNTA, type Pregunta, type TipoPregunta } from "@/lib/examenes";
+import { fraseConHuecos, MAXIMO_OPCIONES, parsearFrase, type Pregunta, type TipoPregunta } from "@/lib/examenes";
 import { GRUPOS_FORMATO, GRUPOS_POR_DEFECTO, type GrupoFormato } from "@/lib/tareas-entrega";
 import { cn } from "@/lib/utils";
 import { guardarPreguntaExamen, type ErrorExamen, type PreguntaEntrada } from "@/server/examenes/acciones";
@@ -41,6 +41,9 @@ function gruposDe(formatos: readonly string[] | undefined): GrupoFormato[] {
  * Una pregunta NUEVA se arma en serie: «Guardar y agregar otra» la agrega al examen y deja el panel
  * abierto con la siguiente en blanco (del mismo tipo y con los mismos puntos), hasta que el docente
  * decide terminar. Quien la monta cambia la `key` para vaciar el formulario.
+ *
+ * Todo va en UN bloque a propósito: `SidePanelForm` reparte en pasos los formularios largos, y cada opción
+ * cuenta como un campo. Con cinco opciones las escondía en otro paso, y con ellas «Guardar y agregar otra».
  */
 export function EditorPregunta({
   asignacionId,
@@ -138,26 +141,11 @@ export function EditorPregunta({
         e.preventDefault();
         guardar(!pregunta);
       }}
-      moreDetails={
-        <div className="space-y-2">
-          <Label htmlFor="p-explicacion">{t("editor.explanation")}</Label>
-          <Textarea id="p-explicacion" rows={3} maxLength={2000} value={explicacion} onChange={(e) => setExplicacion(e.target.value)} placeholder={t("editor.explanationHint")} />
-        </div>
-      }
     >
+      <div className="space-y-5">
       <fieldset className="space-y-2" disabled={formaFija}>
         <legend className="text-label mb-2 font-medium">{t("editor.type")}</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {TIPOS_PREGUNTA.map((k) => {
-            const Icono = ICONO_TIPO[k];
-            return (
-              <button key={k} type="button" role="radio" aria-checked={tipo === k} onClick={() => setTipo(k)} className={cn(BOTON_ELECCION, elegido(tipo === k), "disabled:opacity-60")}>
-                <Icono aria-hidden className="size-4 shrink-0" />
-                {t(`types.${k}`)}
-              </button>
-            );
-          })}
-        </div>
+        <SelectorTipo valor={tipo} onElegir={setTipo} />
         {formaFija && <p className="text-meta">{t("editor.lockedShape")}</p>}
       </fieldset>
 
@@ -276,12 +264,18 @@ export function EditorPregunta({
         <Input id="p-puntos" inputMode="decimal" className="w-28" value={puntos} onChange={(e) => setPuntos(e.target.value)} />
       </div>
 
+      <div className="space-y-2">
+        <Label htmlFor="p-explicacion">{t("editor.explanation")}</Label>
+        <Textarea id="p-explicacion" rows={2} maxLength={2000} value={explicacion} onChange={(e) => setExplicacion(e.target.value)} placeholder={t("editor.explanationHint")} />
+      </div>
+
       {error && (
         <p role="alert" className="text-label flex items-center gap-2 rounded-control bg-tinta px-3 py-2 text-background">
           <AlertCircle aria-hidden className="size-4 shrink-0" />
           {t(`errors.${error}`)}
         </p>
       )}
+      </div>
     </SidePanelForm>
   );
 }

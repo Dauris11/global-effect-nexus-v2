@@ -1,4 +1,5 @@
 import { consultar } from "@/lib/db";
+import { EXAMEN_PUBLICADO } from "@/server/compartidos/archivo-entrega";
 import { clasesProyectadasDelEstudiante } from "@/server/calendario/consultas";
 
 /**
@@ -107,6 +108,7 @@ export async function agendaDelEstudiante(
         AND ee.estudiante_id = e.id
       WHERE a.fecha_vencimiento IS NOT NULL
         AND to_char(a.fecha_vencimiento, 'YYYY-MM') = $2
+        AND ${EXAMEN_PUBLICADO}
         AND (
           a.materia_id IN (SELECT i.materia_id FROM inscripcion i WHERE i.estudiante_id = e.id AND i.estado = 'activa')
           OR
@@ -200,6 +202,7 @@ export async function mesesConAgenda(
          FROM asignacion a
          JOIN estudiante e ON (e.id = $1 OR e.usuario_id = $2)
         WHERE a.fecha_vencimiento IS NOT NULL
+          AND ${EXAMEN_PUBLICADO}
           AND (
             a.materia_id IN (SELECT i.materia_id FROM inscripcion i WHERE i.estudiante_id = e.id AND i.estado = 'activa')
             OR

@@ -75,6 +75,17 @@ export const INSCRITO_EN_ASIGNACION = `(
 )`;
 
 /**
+ * Un examen sin publicar (el docente aún arma sus preguntas) no existe para el estudiante: sin esto lo veía en
+ * sus tareas con el formulario de subir un archivo. Publicar ES guardar su `examen_config`. Los exámenes de
+ * antes de la 0188 no la tienen, pero sí entregas: esos se siguen viendo. Espera `a` = asignacion.
+ */
+export const EXAMEN_PUBLICADO = `(
+  a.tipo <> 'examen'
+  OR EXISTS (SELECT 1 FROM public.examen_config xc WHERE xc.asignacion_id = a.id)
+  OR EXISTS (SELECT 1 FROM public.entrega_estudiante xe WHERE xe.asignacion_id = a.id)
+)`;
+
+/**
  * Como `INSCRITO_EN_ASIGNACION`, pero también con la nota final ya cerrada (`aprobada`/`reprobada`): para
  * CONSULTAR una tarea o un examen de una clase terminada. Nunca para entregar.
  */

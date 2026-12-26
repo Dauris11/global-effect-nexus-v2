@@ -28,6 +28,7 @@ export function CampoPregunta({
   archivoNombre,
   formatosPorDefecto,
   onArchivo,
+  soloVista = false,
 }: {
   pregunta: PreguntaEstudiante;
   respuesta: Respuesta | null;
@@ -36,6 +37,8 @@ export function CampoPregunta({
   archivoNombre: string | null;
   formatosPorDefecto: string[];
   onArchivo: (nombre: string) => void;
+  /** Vista previa del docente: el archivo no se sube a ningún sitio. */
+  soloVista?: boolean;
 }) {
   const t = useTranslations("examenes");
   const [guardando, iniciar] = useTransition();
@@ -122,6 +125,14 @@ export function CampoPregunta({
       );
     case "archivo": {
       const formatos = pregunta.datos.formatos?.length ? pregunta.datos.formatos : formatosPorDefecto;
+      if (soloVista) {
+        return (
+          <p className="text-label flex items-center gap-2 rounded-card border border-dashed border-linea-fuerte px-4 py-6 text-tinta-2">
+            <FileUp aria-hidden className="size-4 shrink-0" />
+            {t("take.uploadHere", { formatos: formatos.join(", ").toUpperCase() })}
+          </p>
+        );
+      }
       return (
         <div className="space-y-3">
           {/* El archivo sube directo a Storage con su barra; al terminar, la respuesta se guarda con su referencia.

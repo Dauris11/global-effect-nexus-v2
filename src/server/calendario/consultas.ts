@@ -1,5 +1,6 @@
 import { esRolTotal } from "@/lib/rbac";
 import { consultar } from "@/lib/db";
+import { EXAMEN_PUBLICADO } from "@/server/compartidos/archivo-entrega";
 import { claveDeClase, type OrigenClase } from "@/lib/clases";
 import { proyectarClasesEnRango, type EntradaClaseProyectada } from "@/lib/horarios";
 import type { Rol } from "@/lib/rbac";
@@ -273,6 +274,7 @@ export async function calendarioDelMes({
           AND ee.estudiante_id = e.id
         WHERE a.fecha_vencimiento IS NOT NULL
           AND a.fecha_vencimiento::date BETWEEN $2::date AND $3::date
+          AND ${EXAMEN_PUBLICADO}
           AND (
             a.materia_id IN (SELECT i.materia_id FROM inscripcion i WHERE i.estudiante_id = e.id AND i.estado = 'activa')
             OR

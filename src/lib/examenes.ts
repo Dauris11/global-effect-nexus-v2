@@ -88,6 +88,35 @@ export function paraEstudiante(p: Pregunta): PreguntaEstudiante {
   return { id: p.id, tipo: p.tipo, enunciado: p.enunciado, puntos: p.puntos, datos: p.datos };
 }
 
+/**
+ * El examen como lo vería un estudiante, para la vista previa del docente. Pasa por `paraEstudiante`, igual que
+ * el de verdad, y no crea ningún intento.
+ */
+export function intentoDeVistaPrevia(
+  examen: { id: string; titulo: string; preguntas: Pregunta[] },
+  vista: { navegacion: Navegacion; presentacion: Presentacion; barajarPreguntas: boolean; barajarOpciones: boolean },
+) {
+  const preguntas = examen.preguntas.map(paraEstudiante).map((p) =>
+    vista.barajarOpciones && p.datos.opciones ? { ...p, datos: { ...p.datos, opciones: barajar(p.datos.opciones, `vista:${p.id}`) } } : p,
+  );
+  return {
+    id: "vista-previa",
+    asignacionId: examen.id,
+    titulo: examen.titulo,
+    numero: 1,
+    // Sin reloj: la vista previa no se acaba sola.
+    venceEn: null,
+    ahora: "",
+    navegacion: vista.navegacion,
+    presentacion: vista.presentacion,
+    posicionMinima: 0,
+    preguntas: vista.barajarPreguntas ? barajar(preguntas, "vista") : preguntas,
+    respuestas: {},
+    formatosArchivo: ["pdf", "jpg", "png"],
+    limiteMb: 10,
+  };
+}
+
 /** Las preguntas que el sistema no puede calificar solo. */
 export function esManual(p: Pick<Pregunta, "tipo" | "clave">): boolean {
   if (p.tipo === "archivo" || p.tipo === "respuesta_escrita") return true;

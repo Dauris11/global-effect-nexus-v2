@@ -52,7 +52,7 @@ export default async function PaginaClaseDocente({
 
   const [t, mensajes, datos, plantillas, enVivo] = await Promise.all([
     getTranslations({ locale, namespace: "teacherClasses" }),
-    mensajesCliente(["teacherClasses"]),
+    mensajesCliente(["teacherClasses", "examenes"]),
     datosDeClase(docenteId, leida.origen, leida.id),
     plantillasDeTarea(usuario.id),
     claseEnVivo(leida.origen, leida.id),

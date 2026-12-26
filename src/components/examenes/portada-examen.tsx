@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AlertCircle, CalendarClock, ListChecks, Lock, Play, RotateCcw, Timer } from "@/components/ui/icon";
+import { AlertCircle, CalendarClock, Eye, EyeOff, Layers, ListChecks, Lock, Play, RotateCcw, Timer, Trophy, Undo2 } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -16,7 +16,8 @@ const fechaRD = (iso: string, idioma: string) =>
   new Intl.DateTimeFormat(idioma, { dateStyle: "medium", timeStyle: "short", timeZone: "America/Santo_Domingo" }).format(new Date(iso));
 
 /**
- * Antes de empezar: qué es, cuánto dura, cuántos intentos quedan y las notas de los anteriores. Empezar
+ * Antes de empezar: qué es, cuánto dura, cuántos intentos quedan, las reglas que puso el docente (volver atrás,
+ * preguntas por pantalla, qué intento cuenta, cuándo se revisa) y las notas de los anteriores. Empezar
  * pide confirmación cuando hay tiempo, porque el reloj corre en el servidor desde ese clic.
  */
 export function PortadaExamen({ examen, idioma }: { examen: ExamenEstudiante; idioma: string }) {
@@ -46,7 +47,10 @@ export function PortadaExamen({ examen, idioma }: { examen: ExamenEstudiante; id
         <Dato icono={Timer}>{examen.duracionMin ? t("minutes", { n: examen.duracionMin }) : t("noLimit")}</Dato>
         <Dato icono={RotateCcw}>{t("attemptsLeft", { n: Math.max(0, quedan), total: examen.intentosMax })}</Dato>
         {examen.cierraEn && <Dato icono={CalendarClock}>{t("closesAt", { fecha: fechaRD(examen.cierraEn, idioma) })}</Dato>}
-        {examen.navegacion === "secuencial" && <Dato icono={Lock}>{t("forwardOnly")}</Dato>}
+        {examen.intentosMax > 1 && <Dato icono={Trophy}>{t(`counts.${examen.cuentaIntento}`)}</Dato>}
+        <Dato icono={Layers}>{t(`layout.${examen.presentacion}`)}</Dato>
+        {examen.navegacion === "secuencial" ? <Dato icono={Lock}>{t("forwardOnly")}</Dato> : <Dato icono={Undo2}>{t("canGoBack")}</Dato>}
+        <Dato icono={examen.revision === "nunca" ? EyeOff : Eye}>{t(`reviewWhen.${examen.revision}`)}</Dato>
       </div>
 
       {examen.acceso === "no_listo" && <StatusBadge status="borrador" label={t("notReady")} />}

@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 
 import { CampoArchivo } from "@/components/app/campo-archivo";
 import { SidePanelForm } from "@/components/app/side-panel-form";
+import { SelectorTipo } from "@/components/examenes/selector-tipo";
 import { OpcionesEntrega } from "@/components/tareas/opciones-entrega";
 import { EditorMarkdown } from "@/components/ui/editor-markdown";
 import { ClipboardList, FileQuestion, Info } from "@/components/ui/icon";
@@ -15,6 +16,7 @@ import { useToast } from "@/components/app/toaster";
 import { claveDeClase } from "@/lib/clases";
 import { useRouter } from "@/i18n/navigation";
 import type { DatosDeClase, PlantillaDeTarea } from "@/lib/clase-docente";
+import type { TipoPregunta } from "@/lib/examenes";
 import { esModoEntrega, MAXIMO_DESCRIPCION_TAREA } from "@/lib/tareas-entrega";
 import { cn } from "@/lib/utils";
 import { publicarMaterialDeClase } from "@/server/profesor/acciones-clase";
@@ -30,18 +32,21 @@ import { publicarTarea, publicarTareaMateria, type EstadoAcademico } from "@/ser
 export function PanelTarea({
   datos,
   plantillas = [],
+  tipoInicial = "tarea",
   abierto,
   onCambio,
 }: {
   datos: DatosDeClase;
   plantillas?: readonly PlantillaDeTarea[];
+  tipoInicial?: "tarea" | "examen";
   abierto: boolean;
   onCambio: (abierto: boolean) => void;
 }) {
   const t = useTranslations("teacherClasses");
   const router = useRouter();
   const avisar = useToast();
-  const [tipo, setTipo] = useState<"tarea" | "examen">("tarea");
+  const [tipo, setTipo] = useState<"tarea" | "examen">(tipoInicial);
+  const [tipoPregunta, setTipoPregunta] = useState<TipoPregunta>("seleccion_unica");
   const [subiendo, setSubiendo] = useState(false);
   // Elegir una plantilla rellena el formulario: la `key` lo vuelve a montar con sus valores.
   const [plantillaId, setPlantillaId] = useState("");
@@ -53,10 +58,10 @@ export function PanelTarea({
   // Un `useEffect` por resultado: cerrar el panel y avisar solo cuando llega «ok».
   useEffect(() => {
     if (estado.estado === "ok") {
-      avisar({ titulo: t("tasks.created") });
+      avisar({ titulo: estado.examenId ? t("tasks.examCreated") : t("tasks.created") });
       onCambio(false);
       // Un examen recién creado está vacío: el siguiente paso es armar sus preguntas.
-      if (estado.examenId) router.push(`/portal/profesor/clases/${claveDeClase(datos.origen, datos.id)}/examen/${estado.examenId}`);
+      if (estado.examenId) router.push(`/portal/profesor/clases/${claveDeClase(datos.origen, datos.id)}/examen/${estado.examenId}?pregunta=${tipoPregunta}`);
       else router.refresh();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reaccionar solo al cambio de `estado`
@@ -66,9 +71,9 @@ export function PanelTarea({
     <SidePanelForm
       open={abierto}
       onOpenChange={onCambio}
-      title={t("tasks.new")}
+      title={tipo === "examen" ? t("tasks.createExam") : t("tasks.new")}
       description={datos.nombre}
-      submitLabel={tipo === "examen" ? t("tasks.createExam") : t("tasks.create")}
+      submitLabel={tipo === "examen" ? t("tasks.createExamNext") : t("tasks.create")}
       // Mientras el adjunto sube no se publica: la tarea saldría sin su archivo.
       pending={pendiente || subiendo}
       action={enviar}
@@ -135,6 +140,13 @@ export function PanelTarea({
         <Label htmlFor="t-titulo">{t("tasks.name")}</Label>
         <Input id="t-titulo" name="titulo" required maxLength={160} autoFocus defaultValue={plantilla?.titulo} />
       </div>
+      {/* Antes que las instrucciones: es lo que el docente viene a buscar, y más abajo quedaba fuera de la vista. */}
+      {tipo === "examen" && (
+        <div className="space-y-2">
+          <p className="text-label font-medium">{t("tasks.examFirst")}</p>
+          <SelectorTipo valor={tipoPregunta} onElegir={setTipoPregunta} />
+        </div>
+      )}
       <div className="space-y-2">
         <Label htmlFor="t-desc">{tipo === "examen" ? t("tasks.examInstructions") : t("tasks.instructions")}</Label>
         <EditorMarkdown id="t-desc" name="descripcion" rows={5} maxLength={MAXIMO_DESCRIPCION_TAREA} defaultValue={plantilla?.descripcion ?? ""} />
