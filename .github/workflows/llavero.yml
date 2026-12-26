@@ -1,0 +1,20 @@
+# Diagnóstico temporal: qué pide macOS al pasar de una versión firmada a otra. No publica nada.
+name: Diagnóstico del Llavero
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  ver:
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - run: |
+          for v in 0.1.14 0.1.15; do (mkdir $v; cd $v; gh release download v$v --pattern '*-Mac-x64.zip'; ditto -x -k *.zip .; codesign -dvvv *.app 2>&1 | grep -E "^CDHash=|Identifier") & done; wait
+          correr() { perl -e 'alarm 25; exec @ARGV' "$1/Portal GlobalEffect.app/Contents/MacOS/Portal GlobalEffect" --prueba-arranque --salida="$PWD/$3.json" >/dev/null 2>&1 & p=$!; sleep 12; [ -f "$3.json" ] || screencapture -x "$2" || true; wait $p; echo "$1 -> sale $?"; cat "$3.json" 2>/dev/null || echo "sin respuesta"; }
+          acl() { security dump-keychain -a 2>/dev/null | awk '/^keychain:/{b=""} {b=b"\n"$0} /Safe Storage/{v=1} /^keychain:/{if(v&&0)print} END{}' ; security dump-keychain -a 2>/dev/null | awk 'BEGIN{RS="keychain: "} /Safe Storage/' | grep -vE '^ +"(cdat|mdat)"' | head -70; }
+          echo "== primera vez"; correr 0.1.15 a.png uno; acl
+          echo "== misma version otra vez"; correr 0.1.15 b.png dos
+          echo "== otra version, misma firma"; correr 0.1.14 c.png tres; acl | grep -a "description: 3c" | sed 's/.*description: //' | xxd -r -p || true
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: capturas, path: "*.png", retention-days: 1, if-no-files-found: ignore }
