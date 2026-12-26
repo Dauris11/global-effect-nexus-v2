@@ -18,6 +18,7 @@ const datos = mkdtempSync(join(tmpdir(), "ge-app-"));
 let vigente = 0;
 let renovar = false;
 let recordar = true;
+let sinContabilidad = false;
 const galleta = () => `sesion=${++vigente}; HttpOnly; Path=/; SameSite=Lax${recordar ? "; Max-Age=86400" : ""}`;
 const conSesion = (req) => vigente > 0 && req.headers.cookie?.includes(`sesion=${vigente}`);
 const vistas = [];
@@ -29,6 +30,7 @@ const servidor = http.createServer(async (req, res) => {
     if (req.url === "/") vistas.push(conSesion(req));
     return res.writeHead(200, { "content-type": "text/html" }).end("<title>Portal</title><h1>Portal falso</h1>");
   }
+  if (sinContabilidad) return res.writeHead(403, { "content-type": "application/json" }).end('{"error":"sin_permiso"}');
   if (!conSesion(req)) return res.writeHead(401, { "content-type": "application/json" }).end('{"error":"sin_sesion"}');
   assert.match(req.headers["x-equipo"], /^[0-9a-f-]{36}$/);
   let cuerpo = "";
@@ -136,6 +138,13 @@ try {
   await entrar(c);
   await espera(c.pagina, /Al día|Up to date/);
   console.log("✓ sin confiar: sin red se trabaja igual, y al volver pide entrar antes de subir");
+
+  sinContabilidad = true;
+  await c.pagina.evaluate(() => escritorio.ver("portal"));
+  await c.pagina.evaluate(() => escritorio.sincronizar());
+  await c.pagina.locator("#vistas").waitFor({ state: "hidden" });
+  assert.equal(await c.pagina.locator("#estado").isVisible(), false);
+  console.log("✓ quien no lleva contabilidad ve solo el portal");
   await c.app.close();
   vivo = null;
 } finally {

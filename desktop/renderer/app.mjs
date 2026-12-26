@@ -71,6 +71,9 @@ function pintar(e) {
   ultimo = e;
   document.body.classList.toggle("mac", escritorio.esMac);
   $("#vistas").replaceChildren(...["portal", "registro"].map((v) => el("button", { type: "button", ariaPressed: String(e.vista === v), onclick: () => escritorio.ver(v) }, t[v])));
+  // Un estudiante o un docente también puede usar la app: para quien no lleva contabilidad es solo el portal.
+  const soloPortal = e.conexion === "sin_permiso" && e.vista === "portal" && !(e.cuenta.pendientes + e.cuenta.atencion);
+  $("#vistas").hidden = $("#estado").hidden = soloPortal;
   const [clase, texto] = resumen(e);
   Object.assign($("#estado"), { className: clase, textContent: e.sincronizando && clase === "subiendo" ? t.subiendo : texto, onclick: () => (e.conexion === "sin_sesion" ? escritorio.ver("portal") : escritorio.sincronizar()) });
 

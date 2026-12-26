@@ -23,6 +23,7 @@ internet no se pide contraseña: protege la cuenta de Windows, así que cada per
 | `main/reglas.mjs` | Comprobaciones antes de guardar (el servidor vuelve a validar) |
 | `main/motor.mjs` | Sincronización |
 | `main/index.mjs` | Ventana y vista del portal |
+| `main/actualizar.mjs` | Aviso e instalación de versiones nuevas |
 | `renderer/` | Pantalla «Registrar», en español e inglés |
 
 ```bash
@@ -31,12 +32,22 @@ npm test                # motor, cola y cifrado
 npm run test:ventana    # conduce la app contra un portal falso: corta la red, la mata y reconecta
 ```
 
-Los instaladores los compila `.github/workflows/escritorio.yml` en un Windows y un Mac de GitHub, que además los instalan y
-arrancan. Quedan como adjuntos de la ejecución (14 días); no se publican.
+## Versiones nuevas
 
-- **Windows:** `Portal-GlobalEffect-<versión>.exe`.
-- **Mac:** `-arm64.dmg` para chip M (M1 en adelante) y `-x64.dmg` para Intel. Se arrastra a Aplicaciones.
+- **Un cambio en el portal** no necesita nada: la app lo abre en vivo y lo muestra en cuanto Vercel lo publica.
+- **Un cambio en `desktop/`** que llega a `main` lo compila `.github/workflows/escritorio.yml` en un Windows y un Mac de GitHub,
+  que además lo instalan, lo arrancan y miran su icono. Si pasa, sale como versión `0.1.<número de ejecución>` en las
+  publicaciones del repositorio. Después, un Windows con la versión anterior comprueba que se actualiza solo.
+- **Las apps instaladas** miran al abrir y cada 4 horas (`main/actualizar.mjs`). Windows baja la versión y la instala al cerrar;
+  en Mac se avisa y se abre la descarga, porque Apple solo permite lo automático con una cuenta de desarrollador de pago.
+- **La portada** (`src/lib/descargas.ts`) enlaza siempre a la última: `Portal-GlobalEffect-Windows.exe`,
+  `Portal-GlobalEffect-Mac-arm64.dmg` (M1 en adelante) y `Portal-GlobalEffect-Mac-x64.dmg` (Intel).
 
-Aún no están firmados con cuenta de editor: Windows avisa «editor desconocido» y macOS bloquea la primera apertura (Ajustes ›
-Privacidad y seguridad › «Abrir igualmente»). Quitarlo cuesta un certificado de Windows y la cuenta de desarrollador de Apple.
-En Mac la clave la guarda el Llavero, que puede pedir permiso otra vez al instalar una versión nueva.
+Quien pueda subir a `main` puede cambiar la app de todos los equipos: esa cuenta de GitHub debe tener verificación en dos pasos.
+Si el repositorio pasa a privado, las descargas y las actualizaciones dejan de funcionar y hay que mover los archivos.
+
+Aún no están firmados con cuenta de editor: Windows avisa «editor desconocido» y macOS bloquea la primera apertura; la portada
+explica cómo seguir. Quitarlo cuesta un certificado de Windows y la cuenta de desarrollador de Apple. En Mac la clave la guarda
+el Llavero, que puede pedir permiso otra vez al instalar una versión nueva.
+
+Los iconos salen de `node scripts/iconos-escritorio.mjs` (en la raíz).

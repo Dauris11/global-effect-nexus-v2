@@ -1,5 +1,6 @@
-# Compila la app de escritorio y la prueba instalada en un Windows y un Mac de verdad. Deja los instaladores como
-# adjuntos de la ejecución; no publica nada.
+# La app de escritorio se publica sola: cada cambio en `desktop/` que llega a `main` se compila, se instala y se arranca en
+# un Windows y un Mac de verdad y, si pasa, sale como versión nueva. La portada enlaza siempre a la última y las apps ya
+# instaladas la reciben. Los cambios del portal no necesitan esto: la app lo abre en vivo.
 name: App de escritorio
 on:
   push:
@@ -8,6 +9,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  VERSION: 0.1.${{ github.run_number }}
 jobs:
   windows:
     runs-on: windows-latest
@@ -19,6 +22,7 @@ jobs:
         with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
       - run: npm ci
       - run: npm test
+      - run: npm version $env:VERSION --no-git-tag-version
       - run: npm run build
       - name: Instalar y arrancar
         run: |
@@ -31,10 +35,34 @@ jobs:
           if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "No termino en 60 s" }
           Get-Content $salida
           if ($p.ExitCode -ne 0) { throw "La prueba de arranque fallo" }
+          # El icono que Windows enseña en el instalador, la app y sus accesos directos: el nuestro, no el de Electron.
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory iconos | Out-Null
+          $accesos = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs", "$env:USERPROFILE\Desktop" -Recurse -Filter "Portal GlobalEffect.lnk"
+          if ($accesos.Count -lt 2) { throw "Faltan accesos directos" }
+          $sh = New-Object -ComObject WScript.Shell
+          $rutas = @($exe.FullName, $app) + ($accesos | ForEach-Object { ($sh.CreateShortcut($_.FullName).IconLocation -replace ',\d+$', '') })
+          $i = 0
+          foreach ($r in $rutas) {
+            $m = [System.Drawing.Icon]::ExtractAssociatedIcon($r).ToBitmap(); $m.Save("$PWD\iconos\$i.png"); $i++
+            $c = $m.GetPixel(16, 3)
+            "$r -> $c"
+            if ([Math]::Abs($c.R - 23) + [Math]::Abs($c.G - 122) + [Math]::Abs($c.B - 153) -gt 60) { throw "Ese icono no es el del portal" }
+          }
       - uses: actions/upload-artifact@v5
-        with: { name: instalador-windows, path: desktop/salida/*.exe, retention-days: 14, if-no-files-found: error }
+        with: { name: iconos-windows, path: desktop/iconos, retention-days: 14 }
+      - uses: actions/upload-artifact@v5
+        with:
+          name: instalador-windows
+          path: |
+            desktop/salida/*.exe
+            desktop/salida/*.exe.blockmap
+            desktop/salida/latest.yml
+          retention-days: 14
+          if-no-files-found: error
   mac:
-    runs-on: macos-latest
+    # Intel: compila los dos .dmg. Los Mac con chip M de GitHub pueden tardar horas en estar libres.
+    runs-on: macos-15-intel
     timeout-minutes: 20
     defaults: { run: { working-directory: desktop } }
     steps:
@@ -43,13 +71,68 @@ jobs:
         with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
       - run: npm ci
       - run: npm test
+      - run: npm version "$VERSION" --no-git-tag-version
       - run: npm run build:mac
       - name: Montar y arrancar
         run: |
-          hdiutil attach salida/*-arm64.dmg -mountpoint "$RUNNER_TEMP/dmg" -nobrowse
+          hdiutil attach salida/*-x64.dmg -mountpoint "$RUNNER_TEMP/dmg" -nobrowse
           cp -R "$RUNNER_TEMP/dmg/Portal GlobalEffect.app" "$RUNNER_TEMP/"
           codesign --verify --deep --strict "$RUNNER_TEMP/Portal GlobalEffect.app"
           perl -e 'alarm 60; exec @ARGV' "$RUNNER_TEMP/Portal GlobalEffect.app/Contents/MacOS/Portal GlobalEffect" --prueba-arranque --salida="$RUNNER_TEMP/prueba.json" || { cat "$RUNNER_TEMP/prueba.json"; exit 1; }
           cat "$RUNNER_TEMP/prueba.json"
       - uses: actions/upload-artifact@v5
         with: { name: instalador-mac, path: desktop/salida/*.dmg, retention-days: 14, if-no-files-found: error }
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v5
+        with: { pattern: instalador-*, merge-multiple: true }
+      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        # Sin `--latest`: GitHub toma la de versión más alta, aunque dos publicaciones terminen en otro orden.
+        run: |
+          ls -la
+          gh release create "v$VERSION" *.exe *.blockmap latest.yml *.dmg --target "$GITHUB_SHA" --title "Portal GlobalEffect $VERSION" --notes "Instaladores para Windows y Mac. La guía de instalación está en la portada del portal."
+  # Una PC con la versión anterior tiene que recibir la nueva sin que nadie haga nada.
+  actualizacion:
+    needs: publicar
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          $previa = gh release list --limit 10 --json tagName --jq '.[].tagName' | Where-Object { $_ -ne "v$env:VERSION" } | Select-Object -First 1
+          if (-not $previa) { "Es la primera version: no hay desde donde actualizar"; exit 0 }
+          gh release download $previa --pattern "*.exe"
+          Start-Process (Get-ChildItem *.exe).FullName -ArgumentList "/S" -Wait
+          $app = "$env:LOCALAPPDATA\Programs\portal-globaleffect-escritorio\Portal GlobalEffect.exe"
+          "Instalada $((Get-Item $app).VersionInfo.ProductVersion); se espera $env:VERSION"
+          $p = Start-Process $app -PassThru
+          $lista = "$env:LOCALAPPDATA\portal-globaleffect-escritorio-updater\pending\update-info.json"
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $lista); $i++) { Start-Sleep 3 }
+          if (-not (Test-Path $lista)) { throw "No bajo la version nueva" }
+          Start-Sleep 5
+          # Cerrar como lo haría una persona: la primera orden cierra el aviso y la segunda la ventana.
+          for ($i = 0; $i -lt 10 -and -not $p.HasExited; $i++) { taskkill /PID $p.Id | Out-Null; Start-Sleep 2 }
+          for ($i = 0; $i -lt 40; $i++) {
+            $v = if (Test-Path $app) { (Get-Item $app).VersionInfo.ProductVersion }
+            if ($v -like "$env:VERSION*") { "Actualizada sola a $v"; exit 0 }
+            Start-Sleep 3
+          }
+          throw "Sigue en $v"
+  # Aparte y sin frenar nada: dice si el .dmg de chip M arranca, cuando haya una máquina libre.
+  mac-chip-m:
+    needs: mac
+    runs-on: macos-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v5
+        with: { name: instalador-mac }
+      - run: |
+          hdiutil attach *-arm64.dmg -mountpoint "$RUNNER_TEMP/dmg" -nobrowse
+          perl -e 'alarm 60; exec @ARGV' "$RUNNER_TEMP/dmg/Portal GlobalEffect.app/Contents/MacOS/Portal GlobalEffect" --prueba-arranque --salida="$RUNNER_TEMP/prueba.json" || { cat "$RUNNER_TEMP/prueba.json"; exit 1; }
+          cat "$RUNNER_TEMP/prueba.json"

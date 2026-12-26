@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { app, BrowserWindow, ipcMain, Menu, safeStorage, session, shell, WebContentsView } from "electron";
 
 import { DIAS_SIN_CONEXION, PORTAL } from "../config.mjs";
+import { vigilarVersiones } from "./actualizar.mjs";
 import { Base } from "./base.mjs";
 import { Motor } from "./motor.mjs";
 
@@ -183,6 +184,8 @@ function preparar() {
 
 async function abrir(ses) {
   Menu.setApplicationMenu(process.platform === "darwin" ? Menu.buildFromTemplate([{ role: "appMenu" }, { role: "editMenu" }]) : null);
+  // Empaquetada el icono va dentro del programa; en desarrollo, el Dock mostraría el de Electron.
+  if (!app.isPackaged) app.dock?.setIcon(join(raiz, "recursos", "icon-mac.png"));
   ventana = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -207,6 +210,7 @@ async function abrir(ses) {
   crearVista(ses);
   ver("portal");
   void motor.sincronizar();
+  vigilarVersiones(() => (ventana && !ventana.isDestroyed() ? ventana : null));
 }
 
 /** Lo que corre la compilación en un Windows de verdad: cifra, guarda, relee y carga la pantalla. */

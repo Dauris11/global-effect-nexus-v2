@@ -6,3 +6,6 @@ export const PORTAL = "https://global-effect-nexus-v2.vercel.app";
 
 /** Días que la copia de la PC se puede ver sin haber hablado con el portal. */
 export const DIAS_SIN_CONEXION = 14;
+
+/** Repositorio público de donde se bajan las versiones nuevas. Sin credenciales. */
+export const DESCARGAS = "Dauris11/global-effect-nexus-v2";

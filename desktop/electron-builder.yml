@@ -3,6 +3,8 @@ productName: Portal GlobalEffect
 directories: { output: salida, buildResources: recursos }
 files: ["main/**", "preload/**", "renderer/**", "recursos/icon.png", "config.mjs", "package.json"]
 asar: true
+# De aquí baja la app las versiones nuevas. Solo la dirección: el repositorio es público y no hace falta clave.
+publish: { provider: github, owner: Dauris11, repo: global-effect-nexus-v2 }
 electronLanguages: [es, en-US]
 # Sin esto, cualquiera con acceso a la PC podría arrancar la app como un Node corriente y leer la base cifrada.
 electronFuses:
@@ -14,13 +16,13 @@ electronFuses:
   enableCookieEncryption: true
 win:
   target: nsis
-  icon: recursos/icon.png
-  artifactName: Portal-GlobalEffect-${version}.exe
+  icon: recursos/icono.ico
+  artifactName: Portal-GlobalEffect-Windows.exe
 mac:
   target: [{ target: dmg, arch: [arm64, x64] }]
-  icon: recursos/icon.png
+  icon: recursos/icon-mac.png
   category: public.app-category.finance
-  artifactName: Portal-GlobalEffect-${version}-${arch}.dmg
+  artifactName: Portal-GlobalEffect-Mac-${arch}.dmg
   # Firma local, sin cuenta de Apple: los Mac con chip M no abren una app sin firma alguna. macOS avisará la primera vez.
   identity: "-"
   hardenedRuntime: false
@@ -30,5 +32,8 @@ mac:
 nsis:
   # Por usuario: no pide administrador, y la clave de cada quien vive en su cuenta de Windows.
   oneClick: true
+  createDesktopShortcut: always
+  installerIcon: recursos/icono.ico
+  uninstallerIcon: recursos/icono.ico
   perMachine: false
   deleteAppDataOnUninstall: false
