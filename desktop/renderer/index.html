@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'" />
+    <title>Portal GlobalEffect</title>
+    <link rel="stylesheet" href="estilos.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <header id="barra">
+      <img src="icono.png" alt="" width="22" height="22" />
+      <nav id="vistas"></nav>
+      <button id="estado" type="button" aria-live="polite"></button>
+    </header>
+    <div id="aviso" role="status" hidden></div>
+    <main>
+      <div id="cerrado" hidden></div>
+      <div id="contenido">
+        <div class="titulo"><h1></h1></div>
+        <section id="cajas"></section>
+        <section id="acciones"></section>
+        <div id="filtros" role="tablist"></div>
+        <ul id="lista"></ul>
+      </div>
+    </main>
+    <dialog id="formulario"></dialog>
+    <dialog id="pregunta"></dialog>
+  </body>
+</html>

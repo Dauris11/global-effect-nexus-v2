@@ -1,0 +1,23 @@
+appId: do.globaleffect.portal
+productName: Portal GlobalEffect
+directories: { output: salida, buildResources: recursos }
+files: ["main/**", "preload/**", "renderer/**", "recursos/icon.png", "config.mjs", "package.json"]
+asar: true
+electronLanguages: [es, en-US]
+# Sin esto, cualquiera con acceso a la PC podría arrancar la app como un Node corriente y leer la base cifrada.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  enableCookieEncryption: true
+win:
+  target: nsis
+  icon: recursos/icon.png
+  artifactName: Portal-GlobalEffect-${version}.exe
+nsis:
+  # Por usuario: no pide administrador, y la clave de cada quien vive en su cuenta de Windows.
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: false

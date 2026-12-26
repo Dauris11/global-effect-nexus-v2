@@ -1,0 +1,35 @@
+# Compila la app de Windows y la prueba instalada en un Windows de verdad. Deja el instalador como adjunto de la
+# ejecución; no publica nada.
+name: App de Windows
+on:
+  push:
+    branches: [main]
+    paths: ["desktop/**", ".github/workflows/escritorio.yml", "src/lib/contabilidad/cajas.ts"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: desktop, shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Instalar y arrancar
+        run: |
+          $exe = Get-ChildItem salida/*.exe | Select-Object -First 1
+          Start-Process $exe.FullName -ArgumentList "/S" -Wait
+          $app = "$env:LOCALAPPDATA\Programs\portal-globaleffect-escritorio\Portal GlobalEffect.exe"
+          if (-not (Test-Path $app)) { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 1; throw "No quedo instalada" }
+          $salida = "$env:RUNNER_TEMP\prueba.json"
+          $p = Start-Process $app -ArgumentList "--prueba-arranque", "--salida=$salida" -PassThru
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "No termino en 60 s" }
+          Get-Content $salida
+          if ($p.ExitCode -ne 0) { throw "La prueba de arranque fallo" }
+      - uses: actions/upload-artifact@v5
+        with: { name: instalador-windows, path: desktop/salida/*.exe, retention-days: 14, if-no-files-found: error }

@@ -6,7 +6,7 @@ se tocó la base. Los datos salen del código, de la base compartida y de las p�
 ## Decisión del usuario (26 dic 2026)
 
 - **Matriz aprobada**, con los dos cambios de abajo. Donde choquen con el resto del documento, mandan estos.
-- **La versión de Windows queda en pausa**: probablemente no se haga. No se empieza la Fase 1 ni se escribe código de la app.
+- **La versión de Windows se construye** (26 dic 2026; ese mismo día había quedado en pausa y el usuario la retomó): siempre sincronizada y, si falla el internet, la contabilidad no se detiene. Código y alcance en [`desktop/README.md`](../../desktop/README.md).
 
 **1. Contabilidad debe servir sin internet.** Pasa de «solo en línea» a «se registra sin conexión». Propuesta:
 

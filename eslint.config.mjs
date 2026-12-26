@@ -7,7 +7,7 @@ import coreWebVitals from "eslint-config-next/core-web-vitals";
 const config = [
   ...coreWebVitals,
   {
-    ignores: [".next/**", "node_modules/**", "scripts/**", ".claude/**", "videos/**"],
+    ignores: [".next/**", "node_modules/**", "scripts/**", ".claude/**", "videos/**", "desktop/**"],
   },
   {
     // Los iconos entran SOLO por `ui/icon.tsx` (tamaño y trazo únicos, docs/ux-rules.md · Iconos).

@@ -1,0 +1,21 @@
+{
+  "name": "portal-globaleffect-escritorio",
+  "productName": "Portal GlobalEffect",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App de Windows del Portal GlobalEffect: el portal, y la contabilidad aunque falle el internet.",
+  "author": "Fundación Global Effect",
+  "type": "module",
+  "main": "main/index.mjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test pruebas/*.test.mjs",
+    "test:app": "electron . --prueba-arranque",
+    "test:ventana": "node pruebas/ventana.mjs",
+    "build": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
