@@ -3,17 +3,19 @@ import { SQL_HORA_RD, SQL_HOY_RD } from "@/lib/fecha-rd";
 import type { FaseComedor } from "@/lib/comedor";
 import { parametros } from "@/server/parametros/consultas";
 import { faseComedor } from "@/server/comida/consultas";
+import { nombreComparable, nombreDistinguible } from "@/server/estudiantes/homonimos";
 
 /**
  * Las reglas del comedor, sin sesión ni permisos: las llaman las acciones de servidor (que sí los
  * comprueban) y la prueba contra la base (`scripts/probar-comida-espera-bd.ts`).
  *
- * El duplicado lo decide `UNIQUE (nombre, fecha)`, no un SELECT previo: entre comprobar y escribir
- * cabe otra petición con el mismo nombre. Fecha y hora explícitas en hora de La Vega: los valores
- * por defecto de la tabla usan la zona de la sesión (UTC).
+ * Quién es quién lo dice el expediente (`estudiante_id`), no el nombre: dos becados que se llaman igual son dos platos
+ * (0237). Solo quien se apunta en la página pública sin ser un becado reconocible se identifica por el nombre. La última
+ * palabra la tienen los índices únicos, no el SELECT previo: entre mirar y escribir cabe otra petición. Fecha y hora
+ * explícitas en hora de La Vega: los valores por defecto de la tabla usan la zona de la sesión (UTC).
  */
 
-export type ResultadoInscripcion = "inscrito" | "espera" | "duplicado" | "fuera_de_hora" | "invalido";
+export type ResultadoInscripcion = "inscrito" | "espera" | "duplicado" | "homonimo" | "fuera_de_hora" | "invalido";
 
 export async function inscribirEnBase(
   nombre: string,
@@ -37,35 +39,58 @@ export async function inscribirEnBase(
    * inscrito o en espera, no se toca nada: es un duplicado.
    */
   const fila = await consultarUna<{ estado: string }>(
-    `INSERT INTO inscripcion_comida (nombre, fecha, hora_inscripcion, estado, estudiante_id)
-     VALUES ($1, ${SQL_HOY_RD}, to_char(${SQL_HORA_RD}, 'HH24:MI:SS'), $2, $3)
-     ON CONFLICT (nombre, fecha) DO UPDATE
-        SET estado = EXCLUDED.estado,
-            retirado_en = NULL,
-            revisado_por = NULL,
-            revisado_en = NULL,
-            estudiante_id = coalesce(inscripcion_comida.estudiante_id, EXCLUDED.estudiante_id)
-      WHERE inscripcion_comida.estado IN ('retirado', 'rechazado')
-     RETURNING estado`,
+    `WITH suya AS (
+       SELECT i.id, i.estado, i.estudiante_id FROM inscripcion_comida i
+        WHERE i.fecha = ${SQL_HOY_RD}
+          AND (i.estudiante_id = $3::uuid OR (i.estudiante_id IS NULL AND ${nombreComparable("i.nombre")} = ${nombreComparable("$1")}))
+     ), vuelve AS (
+       UPDATE inscripcion_comida SET estado = $2, retirado_en = NULL, revisado_por = NULL, revisado_en = NULL,
+              estudiante_id = coalesce(estudiante_id, $3::uuid)
+        WHERE id = (SELECT id FROM suya ORDER BY estudiante_id IS NULL LIMIT 1)
+          AND estado IN ('retirado', 'rechazado')
+          AND NOT EXISTS (SELECT 1 FROM suya WHERE estado IN ('inscrito', 'espera'))
+       RETURNING estado
+     ), nueva AS (
+       INSERT INTO inscripcion_comida (nombre, fecha, hora_inscripcion, estado, estudiante_id)
+       SELECT $1, ${SQL_HOY_RD}, to_char(${SQL_HORA_RD}, 'HH24:MI:SS'), $2, $3::uuid
+        WHERE NOT EXISTS (SELECT 1 FROM suya)
+       ON CONFLICT DO NOTHING
+       RETURNING estado
+     )
+     SELECT estado FROM vuelve UNION ALL SELECT estado FROM nueva`,
     [nombre, estado, estudianteId],
   );
 
   return fila ? (fila.estado as "inscrito" | "espera") : "duplicado";
 }
 
+/**
+ * La página pública solo tiene un nombre escrito. Si es el de UN becado activo, el plato queda a su expediente; si es el
+ * de varios, no se adivina: se le pide que entre a su portal. Si no es de ninguno, es un visitante y va por el nombre.
+ */
+export async function inscribirPorNombreEnBase(nombre: string, faseForzada?: FaseComedor): Promise<ResultadoInscripcion> {
+  const suyos = await consultar<{ id: string; nombre: string }>(
+    `SELECT e.id, e.nombre FROM estudiante e WHERE ${SQL_CON_ALMUERZO} AND ${nombreComparable("e.nombre")} = ${nombreComparable("$1")} LIMIT 2`,
+    [nombre],
+  );
+  if (suyos.length > 1) return "homonimo";
+
+  return inscribirEnBase(nombre, suyos[0]?.id ?? null, faseForzada);
+}
+
 /** Quién puede comer: los becados activos, los mismos que se apuntan solos desde su portal (`requerirBeneficiosBeca`). */
 const SQL_CON_ALMUERZO = "e.tipo = 'becado' AND e.estado = 'activo'";
 
 /** La fila de una persona: por su expediente o, si se apuntó en la página pública (sin expediente), por el nombre. */
-const SQL_ES_SUYA = `(i.estudiante_id = e.id
-   OR (i.estudiante_id IS NULL AND lower(regexp_replace(btrim(i.nombre), '\\s+', ' ', 'g')) = lower(regexp_replace(btrim(e.nombre), '\\s+', ' ', 'g'))))`;
+export const SQL_ES_SUYA = `(i.estudiante_id = e.id
+   OR (i.estudiante_id IS NULL AND ${nombreComparable("i.nombre")} = ${nombreComparable("e.nombre")}))`;
 
 export type EstudianteParaComer = { id: string; nombre: string };
 
 /** Los becados que hoy todavía no están ni en la lista ni en la espera, para que administración los apunte. */
 export function estudiantesSinInscribir(): Promise<EstudianteParaComer[]> {
   return consultar<EstudianteParaComer>(
-    `SELECT e.id, e.nombre
+    `SELECT e.id, ${nombreDistinguible("e")} AS nombre
        FROM estudiante e
       WHERE ${SQL_CON_ALMUERZO}
         AND NOT EXISTS (SELECT 1 FROM inscripcion_comida i
@@ -90,27 +115,16 @@ export async function inscripcionDeHoy(estudianteId: string): Promise<string | n
  * después a la espera.
  */
 export async function inscribirEstudianteEnBase(estudianteId: string, faseForzada?: FaseComedor): Promise<ResultadoInscripcion> {
-  const estudiante = await consultarUna<{ nombre: string; fila: string | null; ajena: boolean }>(
-    `SELECT e.nombre,
-            (SELECT i.nombre FROM inscripcion_comida i WHERE i.fecha = ${SQL_HOY_RD} AND ${SQL_ES_SUYA}
-              ORDER BY i.estado IN ('inscrito', 'espera') DESC LIMIT 1) AS fila,
-            EXISTS (SELECT 1 FROM inscripcion_comida i
-                     WHERE i.fecha = ${SQL_HOY_RD} AND i.nombre = regexp_replace(btrim(e.nombre), '\\s+', ' ', 'g')
-                       AND i.estudiante_id <> e.id) AS ajena
-       FROM estudiante e
-      WHERE e.id = $1 AND ${SQL_CON_ALMUERZO}`,
-    [estudianteId],
-  );
+  const estudiante = await consultarUna<{ nombre: string }>(`SELECT e.nombre FROM estudiante e WHERE e.id = $1 AND ${SQL_CON_ALMUERZO}`, [estudianteId]);
 
-  if (!estudiante) return "invalido";
-  // Dos personas con el mismo nombre comparten `UNIQUE (nombre, fecha)`: apuntar a una no puede revivir la fila de la otra.
-  if (estudiante.ajena && !estudiante.fila) return "duplicado";
-
-  // Con el nombre de su fila, si ya tuvo una: escrito distinto en la página pública abriría una segunda.
-  return inscribirEnBase(estudiante.fila ?? estudiante.nombre.trim().replace(/\s+/g, " "), estudianteId, faseForzada);
+  return estudiante ? inscribirEnBase(estudiante.nombre.trim().replace(/\s+/g, " "), estudianteId, faseForzada) : "invalido";
 }
 
-/** Administración quita a alguien de la lista o de la espera de HOY. Sale tachado; a quien ya comió no se le quita. */
+/**
+ * Quitar a alguien de la lista o de la espera de HOY: él mismo desde su portal (con `inscripcionDeHoy`) o administración.
+ * Se puede hasta la hora del almuerzo. No se borra: en la lista impresa sale tachado, porque la cocina ya contó ese
+ * plato. A quien ya comió no se le quita.
+ */
 export async function retirarPorIdEnBase(id: string, faseForzada?: FaseComedor): Promise<"ok" | "no_inscrito" | "fuera_de_hora"> {
   const fase = faseForzada ?? (await faseComedor());
 
@@ -122,31 +136,6 @@ export async function retirarPorIdEnBase(id: string, faseForzada?: FaseComedor):
       WHERE id = $1 AND fecha = ${SQL_HOY_RD} AND estado IN ('inscrito', 'espera') AND NOT servido
       RETURNING id`,
     [id],
-  );
-
-  return fila ? "ok" : "no_inscrito";
-}
-
-/**
- * Quitarse de la lista (o de la espera) de HOY. Se puede hasta la hora del almuerzo. No se borra:
- * en la lista impresa sale tachado, porque la cocina ya contó ese plato.
- */
-export async function retirarEnBase(
-  nombre: string,
-  faseForzada?: FaseComedor,
-): Promise<"ok" | "no_inscrito" | "fuera_de_hora"> {
-  const fase = faseForzada ?? (await faseComedor());
-
-  if (fase === "antes" || fase === "cerrado") return "fuera_de_hora";
-
-  const fila = await consultarUna<{ id: string }>(
-    `UPDATE inscripcion_comida
-        SET estado = 'retirado', retirado_en = now()
-      WHERE fecha = ${SQL_HOY_RD}
-        AND lower(btrim(nombre)) = lower(btrim($1))
-        AND estado IN ('inscrito', 'espera')
-      RETURNING id`,
-    [nombre],
   );
 
   return fila ? "ok" : "no_inscrito";

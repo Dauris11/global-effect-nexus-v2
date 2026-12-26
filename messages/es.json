@@ -701,14 +701,15 @@
     "addAfterClose": "La lista ya cerró: entra en la lista de espera.",
     "addedToList": "{nombre} está en la lista de hoy.",
     "addedToWaitlist": "{nombre} quedó en la lista de espera.",
-    "alreadyOnList": "Ya hay alguien con ese nombre en la lista de hoy.",
+    "alreadyOnList": "Ya está en la lista de hoy.",
     "listLocked": "La lista de hoy ya no se puede cambiar a esta hora.",
     "removeFromList": "Quitar de la lista",
     "removeTitle": "¿Quitar a {nombre}?",
     "removeBeforeClose": "Sale tachado en la lista de hoy. Puedes volver a agregarlo antes del cierre.",
     "removeAfterClose": "Su plato queda libre para la lista de espera. Si vuelve, entra en espera.",
     "removed": "{nombre} ya no está en la lista de hoy.",
-    "cannotRemove": "Ya se había quitado o ya se le sirvió."
+    "cannotRemove": "Ya se había quitado o ya se le sirvió.",
+    "sameName": "Hay más de un estudiante con ese nombre. Apúntate desde tu portal o pide en administración que te apunten."
   },
   "portal": {
     "openMenu": "Abrir menú",

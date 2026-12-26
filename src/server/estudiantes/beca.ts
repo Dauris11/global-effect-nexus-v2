@@ -2,6 +2,7 @@ import { consultar, consultarUna } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import type { FaseComedor } from "@/lib/comedor";
 import { faseComedor, type EstadoInscripcion } from "@/server/comida/consultas";
+import { SQL_ES_SUYA } from "@/server/comida/nucleo";
 
 /**
  * Lo de «Mi beca» que no tenía consulta propia: el almuerzo de hoy y si el
@@ -49,19 +50,15 @@ export type ComidaDeHoy = {
   estado: EstadoInscripcion | null;
 };
 
-/**
- * El comedor se inscribe por NOMBRE (`inscripcion_comida` no exige estudiante), así que su fila es
- * la que coincide con el nombre sin importar mayúsculas ni espacios.
- */
-export async function comidaDeHoy(nombre: string): Promise<ComidaDeHoy> {
+/** Su fila de hoy por su expediente (o por el nombre si se apuntó en la página pública): nunca la de otro que se llame igual. */
+export async function comidaDeHoy(estudianteId: string | null): Promise<ComidaDeHoy> {
   const [fase, fila] = await Promise.all([
     faseComedor(),
     consultarUna<{ estado: EstadoInscripcion }>(
-      `SELECT estado FROM inscripcion_comida
-        WHERE fecha = ${SQL_HOY_RD}
-          AND lower(btrim(nombre)) = lower(btrim($1))
-        LIMIT 1`,
-      [nombre],
+      `SELECT i.estado FROM estudiante e JOIN inscripcion_comida i ON ${SQL_ES_SUYA}
+        WHERE e.id = $1 AND i.fecha = ${SQL_HOY_RD}
+        ORDER BY i.estado IN ('inscrito', 'espera') DESC, i.estudiante_id IS NULL LIMIT 1`,
+      [estudianteId],
     ),
   ]);
 

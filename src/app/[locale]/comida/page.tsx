@@ -89,6 +89,7 @@ export default async function PaginaComida({
               enviar: t("submit"),
               ok: t("success"),
               duplicado: t("duplicate"),
+              homonimo: t("sameName"),
               fueraDeHora: t("outOfTime", horas),
               invalido: t("invalid"),
               noPersona: t("notHuman"),

@@ -9,7 +9,7 @@ import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
 import { esPersona } from "@/lib/turnstile";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { proponerPlatoLibre } from "@/server/ia/plato-libre";
-import { inscribirEnBase, inscribirEstudianteEnBase, retirarEnBase, retirarPorIdEnBase, revisarEsperaEnBase } from "@/server/comida/nucleo";
+import { inscribirEnBase, inscribirEstudianteEnBase, inscribirPorNombreEnBase, inscripcionDeHoy, retirarPorIdEnBase, revisarEsperaEnBase } from "@/server/comida/nucleo";
 
 /**
  * Inscripción al almuerzo del día, quitarse de la lista y revisar la lista de espera.
@@ -24,7 +24,7 @@ import { inscribirEnBase, inscribirEstudianteEnBase, retirarEnBase, retirarPorId
  */
 
 export type EstadoComida = {
-  estado: "inicial" | "ok" | "espera" | "duplicado" | "fuera_de_hora" | "invalido" | "no_persona" | "retirado" | "no_inscrito";
+  estado: "inicial" | "ok" | "espera" | "duplicado" | "homonimo" | "fuera_de_hora" | "invalido" | "no_persona" | "retirado" | "no_inscrito";
 };
 
 const normalizar = (nombre: string) => nombre.trim().replace(/\s+/g, " ");
@@ -49,7 +49,7 @@ export async function inscribirseAComida(_previo: EstadoComida, datos: FormData)
   if (!(await permitirFrecuencia(`comida_publica:${ipDeCabeceras(await headers())}`, 6, 10 * 60_000))) return { estado: "invalido" };
   if (!(await esPersona(String(datos.get("cf-turnstile-response") ?? "")))) return { estado: "no_persona" };
 
-  const resultado = await inscribirEnBase(normalizar(String(datos.get("nombre") ?? "")).slice(0, 80), null);
+  const resultado = await inscribirPorNombreEnBase(normalizar(String(datos.get("nombre") ?? "")).slice(0, 80));
   if (resultado === "espera") await ofrecerPlatoLibre();
 
   if (resultado === "inscrito" || resultado === "espera") refrescar();
@@ -59,13 +59,15 @@ export async function inscribirseAComida(_previo: EstadoComida, datos: FormData)
 
 /**
  * Inscripción desde el portal del estudiante. El nombre sale del expediente de la sesión, NUNCA del
- * formulario: así nadie apunta a otro, y como es el mismo `nombre` de la puerta pública, `UNIQUE
- * (nombre, fecha)` sigue evitando el doble plato.
+ * formulario: así nadie apunta a otro. El doble plato se evita por su expediente, también si antes se
+ * apuntó en la puerta pública.
  */
 export async function inscribirmeAComida(_previo: EstadoComida, _datos: FormData): Promise<EstadoComida> {
   void _datos;
   const usuario = await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
+  // Sin expediente no hay a quién apuntar (y solo con el nombre podría ser otro).
+  if (!estudiante.id) return { estado: "invalido" };
   const resultado = await inscribirEnBase(normalizar(estudiante.nombre), estudiante.id);
   if (resultado === "espera") await ofrecerPlatoLibre();
 
@@ -79,7 +81,8 @@ export async function quitarmeDeComida(_previo: EstadoComida, _datos: FormData):
   void _datos;
   const usuario = await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
-  const resultado = await retirarEnBase(normalizar(estudiante.nombre));
+  const fila = estudiante.id ? await inscripcionDeHoy(estudiante.id) : null;
+  const resultado = fila ? await retirarPorIdEnBase(fila) : "no_inscrito";
 
   if (resultado !== "ok") return { estado: resultado };
 

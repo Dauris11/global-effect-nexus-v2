@@ -701,14 +701,15 @@
     "addAfterClose": "The list has closed: they go on the waitlist.",
     "addedToList": "{nombre} is on today's list.",
     "addedToWaitlist": "{nombre} is on the waitlist.",
-    "alreadyOnList": "Someone with that name is already on today's list.",
+    "alreadyOnList": "Already on today's list.",
     "listLocked": "Today's list can't be changed at this time.",
     "removeFromList": "Remove from the list",
     "removeTitle": "Remove {nombre}?",
     "removeBeforeClose": "They appear crossed out on today's list. You can add them again before it closes.",
     "removeAfterClose": "Their meal becomes free for the waitlist. If they come back, they go on the waitlist.",
     "removed": "{nombre} is no longer on today's list.",
-    "cannotRemove": "They had already left the list or were already served."
+    "cannotRemove": "They had already left the list or were already served.",
+    "sameName": "More than one student has that name. Sign up from your portal or ask the office to add you."
   },
   "portal": {
     "openMenu": "Open menu",

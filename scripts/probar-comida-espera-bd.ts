@@ -9,7 +9,7 @@ import { config } from "dotenv";
 config({ path: ".env.local" });
 
 const { consultar, consultarUna, pool } = await import("../src/lib/db");
-const { inscribirEnBase, retirarEnBase, revisarEsperaEnBase } = await import("../src/server/comida/nucleo");
+const { inscribirEnBase, retirarPorIdEnBase, revisarEsperaEnBase } = await import("../src/server/comida/nucleo");
 const { resumenDelComedor } = await import("../src/server/comida/consultas");
 
 const revisor = await consultarUna<{ id: string }>(`SELECT id FROM usuario ORDER BY created_at LIMIT 1`);
@@ -50,9 +50,9 @@ try {
   assert.equal(await revisarEsperaEnBase(await id(C), "inscrito", revisor.id), "sin_cupo");
   console.log("✓ sin nadie retirado no hay cupo para la espera");
 
-  assert.equal(await retirarEnBase(A, "espera"), "ok");
-  assert.equal(await retirarEnBase(A, "espera"), "no_inscrito");
-  assert.equal(await retirarEnBase(B, "cerrado"), "fuera_de_hora");
+  assert.equal(await retirarPorIdEnBase(await id(A), "espera"), "ok");
+  assert.equal(await retirarPorIdEnBase(await id(A), "espera"), "no_inscrito");
+  assert.equal(await retirarPorIdEnBase(await id(B), "cerrado"), "fuera_de_hora");
   console.log("✓ quitarse funciona una vez y no después del almuerzo");
 
   let r = await resumenDelComedor(null);

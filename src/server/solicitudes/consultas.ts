@@ -13,6 +13,7 @@ import {
   REGLAS,
   TIPOS_SOLICITUD,
 } from "@/lib/solicitudes";
+import { nombreDistinguible } from "@/server/estudiantes/homonimos";
 
 /**
  * Lectura de solicitudes (migración 0031).
@@ -464,11 +465,11 @@ export async function estudiantesParaSolicitud(
   soloEmbudo: boolean,
 ): Promise<EstudianteOpcion[]> {
   return consultar<EstudianteOpcion>(
-    `SELECT id, nombre, estado::text AS estado
+    `SELECT id, ${nombreDistinguible("estudiante")} AS nombre, estado::text AS estado
        FROM estudiante
       WHERE NOT $1
          OR estado IN ('reclutado', 'postulado', 'academia_liderazgo')
-      ORDER BY nombre
+      ORDER BY estudiante.nombre
       LIMIT 1000`,
     [soloEmbudo],
   );

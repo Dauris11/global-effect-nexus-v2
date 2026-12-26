@@ -38,18 +38,17 @@ await enPrueba(async (una) => {
   assert.equal(await filas("Zzadmin Beto"), 1);
   console.log("✓ quien se apuntó en la página pública con otras mayúsculas no come dos veces");
 
-  // Dos becados con el mismo nombre: no se puede revivir la fila del otro.
+  // Dos becados con el mismo nombre (el resto, en `probar-homonimos-bd.ts`).
   const otraAna = await becadoDePrueba(una, "Zzadmin Ana", false);
   const filaAna = (await inscripcionDeHoy(ana.estudiante))!;
   await hora(filaAna, "07:00:00");
   await hora((await inscripcionDeHoy(beto.estudiante))!, "07:05:00");
   assert.equal(await inscripcionDeHoy(otraAna.estudiante), null);
-  assert.equal(await inscribirEstudianteEnBase(otraAna.estudiante, "abierto"), "duplicado");
 
   assert.equal(await retirarPorIdEnBase(filaAna, "cerrado"), "fuera_de_hora");
   assert.equal(await retirarPorIdEnBase(filaAna, "espera"), "ok");
   assert.equal(await retirarPorIdEnBase(filaAna, "espera"), "no_inscrito");
-  assert.equal(await inscribirEstudianteEnBase(otraAna.estudiante, "abierto"), "duplicado", "no revive la fila de su tocaya");
+  assert.equal(await inscripcionDeHoy(otraAna.estudiante), null, "la fila de su tocaya no es suya");
   let r = await resumenDelComedor(null);
   assert.deepEqual([r.para_cocina, r.comen, r.cupos], [2, 1, 1]);
   console.log("✓ quitar deja la fila tachada y el plato libre, y no confunde a dos con el mismo nombre");

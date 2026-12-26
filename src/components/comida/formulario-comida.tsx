@@ -41,6 +41,7 @@ export function FormularioComida({
     enviar: string;
     ok: string;
     duplicado: string;
+    homonimo: string;
     fueraDeHora: string;
     invalido: string;
     noPersona: string;
@@ -64,13 +65,15 @@ export function FormularioComida({
   const mensaje =
     estado.estado === "duplicado"
       ? textos.duplicado
-      : estado.estado === "fuera_de_hora"
-        ? textos.fueraDeHora
-        : estado.estado === "invalido"
-          ? textos.invalido
-          : estado.estado === "no_persona"
-            ? textos.noPersona
-            : null;
+      : estado.estado === "homonimo"
+        ? textos.homonimo
+        : estado.estado === "fuera_de_hora"
+          ? textos.fueraDeHora
+          : estado.estado === "invalido"
+            ? textos.invalido
+            : estado.estado === "no_persona"
+              ? textos.noPersona
+              : null;
 
   return (
     <form action={enviar} className="space-y-4">

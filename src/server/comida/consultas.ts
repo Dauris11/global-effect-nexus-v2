@@ -1,6 +1,7 @@
 import { consultar, consultarUna } from "@/lib/db";
 import { SQL_HORA_RD, SQL_HOY_RD } from "@/lib/fecha-rd";
 import type { FaseComedor } from "@/lib/comedor";
+import { nombreDistinguible } from "@/server/estudiantes/homonimos";
 import { parametros } from "@/server/parametros/consultas";
 
 /**
@@ -79,15 +80,15 @@ export async function comensalesDelDia(
   const p = await parametros();
 
   return consultar<ComensalDelDia>(
-    `SELECT id,
-            nombre,
-            hora_inscripcion,
-            estado,
-            servido,
-            (hora_inscripcion::time < $2::time) AS a_tiempo
-       FROM inscripcion_comida
-      WHERE fecha = coalesce($1::date, ${SQL_HOY_RD})
-      ORDER BY hora_inscripcion, nombre`,
+    `SELECT i.id,
+            ${nombreDistinguible("e", "i.nombre")} AS nombre,
+            i.hora_inscripcion,
+            i.estado,
+            i.servido,
+            (i.hora_inscripcion::time < $2::time) AS a_tiempo
+       FROM inscripcion_comida i LEFT JOIN estudiante e ON e.id = i.estudiante_id
+      WHERE i.fecha = coalesce($1::date, ${SQL_HOY_RD})
+      ORDER BY i.hora_inscripcion, i.nombre`,
     [fecha, p["comedor.cierre"]],
   );
 }

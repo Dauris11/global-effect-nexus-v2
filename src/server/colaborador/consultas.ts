@@ -8,6 +8,7 @@ import type {
   RolAsignableProyecto,
   TareaColaborador,
 } from "@/lib/torre-control";
+import { nombreDistinguible } from "@/server/estudiantes/homonimos";
 
 /** La ruta del bucket se vuelve URL aquí: el cliente no puede llamar a `urlDeAvatar`. */
 const conFotoEmpleado = (filas: RendicionGastoItem[]) =>
@@ -317,10 +318,10 @@ export async function becadosParaRendicion(): Promise<
   { id: string; nombre: string }[]
 > {
   return consultar<{ id: string; nombre: string }>(
-    `SELECT id, nombre
+    `SELECT id, ${nombreDistinguible("estudiante")} AS nombre
        FROM public.estudiante
       WHERE tipo = 'becado'
-      ORDER BY nombre
+      ORDER BY estudiante.nombre
       LIMIT 1000`,
   );
 }

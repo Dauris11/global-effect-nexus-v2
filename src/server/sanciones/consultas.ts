@@ -1,5 +1,6 @@
 import { consultar } from "@/lib/db";
 import type { Sancion } from "@/lib/sanciones";
+import { nombreDistinguible } from "@/server/estudiantes/homonimos";
 
 const SELECCION = `
   SELECT s.id, s.estudiante_id, e.nombre AS estudiante, s.motivo, s.nota, s.creada_en::text AS creada_en, u.nombre AS creada_por,
@@ -27,7 +28,7 @@ export async function sancionesSinLeer(estudianteId: string): Promise<{ id: stri
 /** Becados a los que se les puede poner una sanción: los que están dentro del programa. */
 export async function becadosParaSancionar(): Promise<{ id: string; nombre: string; con_cuenta: boolean }[]> {
   return consultar(
-    `SELECT id, nombre, usuario_id IS NOT NULL AS con_cuenta FROM estudiante
-      WHERE tipo = 'becado' AND estado IN ('activo', 'suspendido', 'standby_tecnico') ORDER BY nombre`,
+    `SELECT id, ${nombreDistinguible("estudiante")} AS nombre, usuario_id IS NOT NULL AS con_cuenta FROM estudiante
+      WHERE tipo = 'becado' AND estado IN ('activo', 'suspendido', 'standby_tecnico') ORDER BY estudiante.nombre`,
   );
 }

@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * Comida dentro del portal: el estudiante se apunta al almuerzo de hoy con un toque,
  * sin salir del armazón (la puerta pública `/comida` no tiene menú).
  *
- * Mismas reglas que la puerta pública (horario, un plato por nombre y día, lista de
+ * Mismas reglas que la puerta pública (horario, un plato por persona y día, lista de
  * espera después del cierre) y, solo aquí, quitarse de la lista hasta la hora del almuerzo.
  */
 export default async function PaginaComidaEstudiante({ params }: { params: Promise<{ locale: string }> }) {
@@ -37,7 +37,7 @@ export default async function PaginaComidaEstudiante({ params }: { params: Promi
   const [t, tEstados, comida, comedor, p] = await Promise.all([
     getTranslations({ locale, namespace: "comida" }),
     getTranslations({ locale, namespace: "estados" }),
-    comidaDeHoy(estudiante.nombre),
+    comidaDeHoy(estudiante.id),
     estadoComedor(),
     parametros(),
   ]);

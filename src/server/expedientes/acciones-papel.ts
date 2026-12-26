@@ -6,6 +6,7 @@ import type { ExpedienteLeido } from "@/lib/expediente-papel";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { leerExpedienteEnPapel } from "@/server/ia/ocr-expediente";
 import { leerArchivos } from "@/server/subidas/leer";
+import { buscarDuplicado } from "@/server/expedientes/duplicado";
 
 /**
  * Lectura de un expediente en papel para meterlo al portal. Como la vieja lectura de ficha escaneada,
@@ -42,32 +43,10 @@ export async function leerExpedienteEnPapelAction(datos: FormData): Promise<Esta
   await leidos.soltar();
 
   // En el alta, antes de crear nada: ¿ese estudiante ya está en el portal? Primero por cédula
-  // (sin guiones), después por el nombre exacto sin importar mayúsculas ni espacios.
+  // (sin guiones), después por el nombre, salvo que las cédulas digan que son dos personas distintas.
   const duplicado = estudianteId
     ? null
     : await buscarDuplicado(r.leido.valores.cedula as string | null, r.leido.valores.nombre as string | null);
 
   return { estado: "ok", leido: r.leido, duplicado };
-}
-
-async function buscarDuplicado(cedula: string | null, nombre: string | null) {
-  const digitos = cedula?.replace(/\D/g, "") ?? "";
-
-  if (digitos.length >= 7) {
-    const fila = await consultarUna<{ id: string; nombre: string }>(
-      `SELECT id, nombre FROM estudiante WHERE regexp_replace(coalesce(cedula, ''), '\\D', '', 'g') = $1 LIMIT 1`,
-      [digitos],
-    );
-
-    if (fila) return fila;
-  }
-
-  if (!nombre) return null;
-
-  return consultarUna<{ id: string; nombre: string }>(
-    `SELECT id, nombre FROM estudiante
-      WHERE lower(regexp_replace(trim(nombre), '\\s+', ' ', 'g')) = lower(regexp_replace(trim($1), '\\s+', ' ', 'g'))
-      LIMIT 1`,
-    [nombre],
-  );
 }

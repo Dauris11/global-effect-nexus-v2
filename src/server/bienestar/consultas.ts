@@ -1,5 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
+import { nombreDistinguible } from "@/server/estudiantes/homonimos";
 
 /**
  * Servicio comunitario y reunión mensual: la planilla del mes.
@@ -89,10 +90,10 @@ export async function planillaDelMes(mes: string, estudianteId: string | null = 
  */
 export async function becadosConGrupo(): Promise<{ id: string; nombre: string; grupo: number | null }[]> {
   return consultar(
-    `SELECT id, nombre, grupo::int AS grupo
+    `SELECT id, ${nombreDistinguible("estudiante")} AS nombre, grupo::int AS grupo
        FROM estudiante
       WHERE tipo = 'becado' AND estado::text IN ('activo', 'academia_liderazgo', 'standby_tecnico', 'suspendido')
-      ORDER BY grupo NULLS FIRST, nombre`,
+      ORDER BY estudiante.grupo NULLS FIRST, estudiante.nombre`,
   );
 }
 
