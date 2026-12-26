@@ -1,7 +1,6 @@
 "use server";
 
 import { requerirUsuario } from "@/lib/auth";
-import { consultarUna } from "@/lib/db";
 import type { ExpedienteLeido } from "@/lib/expediente-papel";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { leerExpedienteEnPapel } from "@/server/ia/ocr-expediente";
