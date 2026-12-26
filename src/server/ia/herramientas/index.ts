@@ -9,6 +9,7 @@ import { HERRAMIENTAS_ACADEMICAS } from "./academico";
 import { HERRAMIENTAS_ADMINISTRATIVAS } from "./administrativo";
 import { HERRAMIENTAS_CONTABILIDAD } from "./contabilidad";
 import { HERRAMIENTAS_GENERALES } from "./generales";
+import { HERRAMIENTAS_PENDIENTES } from "./pendientes";
 import type { Herramienta } from "./tipos";
 
 /**
@@ -20,6 +21,7 @@ import type { Herramienta } from "./tipos";
  * facultades y acciones permitidas para ese usuario.
  */
 export const HERRAMIENTAS: readonly Herramienta[] = [
+  ...HERRAMIENTAS_PENDIENTES,
   ...HERRAMIENTAS_GENERALES,
   ...HERRAMIENTAS_CONTABILIDAD,
   ...HERRAMIENTAS_ACADEMICAS,

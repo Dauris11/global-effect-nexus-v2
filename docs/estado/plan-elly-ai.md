@@ -3,6 +3,20 @@
 Respuesta al «Primer paso» de [`../historico/prompts/agente-ia-y-automatizacion.md`](../historico/prompts/agente-ia-y-automatizacion.md).
 Plan aprobado el 24 oct 2026; estado de la implementación justo debajo.
 
+## Elly como centro del sistema (decisión del usuario, 26 dic 2026)
+
+El portal no debe dar herramientas para hacer el trabajo: debe hacerlo. Elly lo hace; las personas deciden y corrigen.
+
+| Paso | Qué | Estado |
+|---|---|---|
+| 1 · Ve lo pendiente | `mis_pendientes`: la misma lista que Inicio, con ids para actuar (`herramientas/pendientes.ts`) | Hecho |
+| 2 · Lo resuelve si se lo piden | Reasignar tareas, requisitos del mes e inventario, además de lo que ya había. Siempre con visto bueno | Hecho en parte: 36 herramientas |
+| 3 · Cubre todos los módulos | Expediente y reclutamiento, clases y tareas del docente, cartas y patrocinadores, transporte y comida, reuniones (minuta a tareas), reportes. Contabilidad, con su equipo | Falta |
+| 4 · Trabaja sola | Un turno diario, sin que nadie escriba: prepara propuestas por persona y las deja en Inicio para aprobar en lote | Falta |
+| 5 · Autonomía por tipo de acción | Tabla con nivel por acción: preguntar, hacer y avisar, o hacer. Con tope diario, bitácora y deshacer | Falta decidir qué entra en cada nivel |
+
+No cambia: `PROHIBIDAS`, los permisos de cada persona y que nadie aprueba lo que pidió.
+
 ## Estado al 13 dic 2026
 
 | Pieza | Estado | Dónde |
