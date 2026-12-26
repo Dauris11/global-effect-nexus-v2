@@ -25,8 +25,10 @@ mac:
   icon: recursos/icon-mac.png
   category: public.app-category.finance
   artifactName: Portal-GlobalEffect-Mac-${arch}.${ext}
-  # Firma local, sin cuenta de Apple: los Mac con chip M no abren una app sin firma alguna. macOS avisará la primera vez.
+  # Sin cuenta de Apple: macOS avisará la primera vez.
   identity: "-"
+  # Con el certificado propio de la Fundación, si está (`firmar.mjs`).
+  sign: firmar.mjs
   hardenedRuntime: false
   extendInfo:
     NSCameraUsageDescription: Para las reuniones y clases virtuales del portal.

@@ -11,6 +11,8 @@ permissions:
   contents: read
 env:
   VERSION: 0.1.${{ github.run_number }}
+  # Huella pública del certificado con que se firma la app de Mac.
+  HUELLA: 9066c608b06715139725835df46f2e075aad0374
 jobs:
   windows:
     runs-on: windows-latest
@@ -92,7 +94,21 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm version "$VERSION" --no-git-tag-version
-      - run: npm run build:mac
+      - name: Compilar y firmar
+        env: { MAC_FIRMA: "${{ secrets.MAC_FIRMA }}", MAC_FIRMA_CLAVE: "${{ secrets.MAC_FIRMA_CLAVE }}" }
+        run: |
+          # Siempre el mismo certificado: si faltara, macOS volvería a pedir contraseña y permisos a todos. Mejor no publicar.
+          [ -n "$MAC_FIRMA" ] || { echo "Falta el secreto MAC_FIRMA"; exit 1; }
+          k="$RUNNER_TEMP/firma.keychain-db"; p="$RUNNER_TEMP/firma.p12"; x=$(openssl rand -hex 16)
+          security create-keychain -p "$x" "$k"; security set-keychain-settings "$k"; security unlock-keychain -p "$x" "$k"
+          printf %s "$MAC_FIRMA" | base64 -d > "$p"
+          security import "$p" -k "$k" -P "$MAC_FIRMA_CLAVE" -T /usr/bin/codesign >/dev/null; rm "$p"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$x" "$k" >/dev/null
+          security list-keychains -d user -s "$k" "$HOME/Library/Keychains/login.keychain-db"
+          unset MAC_FIRMA MAC_FIRMA_CLAVE
+          FIRMA_MAC="Portal GlobalEffect" npm run build:mac
+          security delete-keychain "$k"
+          for a in salida/mac*/*.app; do codesign -dr - "$a" 2>&1 | tee /dev/stderr | grep -q "certificate leaf = H\"$HUELLA\"" || { echo "$a no lleva la firma"; exit 1; }; done
       - name: Montar y arrancar
         run: |
           hdiutil attach salida/*-x64.dmg -mountpoint "$RUNNER_TEMP/dmg" -nobrowse
@@ -125,7 +141,13 @@ jobs:
           gh release download "$PREVIA" --pattern mac.json --pattern '*-Mac-x64.zip' || { echo "La anterior no trae actualizador"; exit 0; }
           ditto -x -k *-x64.zip /Applications
           # La prueba de arranque de la versión nueva dejó su clave en el Llavero, y la anterior esperaría a que alguien diera permiso.
-          security delete-generic-password -s "Portal GlobalEffect Safe Storage" >/dev/null 2>&1 || true
+          # Con el mismo certificado no hace falta: que la anterior lea esa clave sin preguntar es justo lo que se comprueba.
+          if codesign -dr - "/Applications/Portal GlobalEffect.app" 2>&1 | grep -q "$HUELLA"; then
+            perl -e 'alarm 60; exec @ARGV' "/Applications/Portal GlobalEffect.app/Contents/MacOS/Portal GlobalEffect" --prueba-arranque --salida="$RUNNER_TEMP/llavero.json" || { echo "El Llavero pidio permiso"; exit 1; }
+            echo "Otra version lee el Llavero sin preguntar"
+          else
+            security delete-generic-password -s "Portal GlobalEffect Safe Storage" >/dev/null 2>&1 || true
+          fi
           app="/Applications/Portal GlobalEffect.app"
           v() { plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist"; }
           echo "Instalada $(v); se espera $VERSION"

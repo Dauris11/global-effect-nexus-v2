@@ -68,6 +68,8 @@ Si el repositorio pasa a privado, las descargas y las actualizaciones dejan de f
 
 Aún no están firmados con cuenta de editor: Windows avisa «editor desconocido» y macOS bloquea la primera apertura; la portada
 explica cómo seguir. Quitarlo cuesta un certificado de Windows y la cuenta de desarrollador de Apple. En Mac la clave la guarda
-el Llavero, que puede pedir permiso otra vez al instalar una versión nueva.
+el Llavero. Todas las versiones van firmadas con el mismo certificado propio (`firmar.mjs`; secretos `MAC_FIRMA` y
+`MAC_FIRMA_CLAVE` del repositorio, vence en 2051), así que macOS las reconoce y no repite la contraseña ni los permisos. No hay
+otra copia: si se pierde, se crea uno nuevo, se cambia `HUELLA` en el flujo y cada Mac vuelve a pedir permiso una vez.
 
 Los iconos salen de `node scripts/iconos-escritorio.mjs` (en la raíz).
