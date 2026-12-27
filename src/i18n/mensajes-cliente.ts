@@ -67,6 +67,8 @@ const ESPACIOS_BASE = [
   "subidas",
   // Panel «Poner sanción»: sale de la vista rápida, que se abre desde cualquier lista.
   "sanciones",
+  // Aviso y tarjeta del recorrido guiado: viven en el armazón. Los pasos los manda el servidor ya escritos.
+  "recorridoUi",
 ] as const;
 
 /**

@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
+import { LoQuePuedes } from "@/components/ayuda/lo-que-puedes";
 import { ListaTareas } from "@/components/ayuda/lista-tareas";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
+import { BotonRecorrido } from "@/components/recorrido/boton-recorrido";
 import { Alert } from "@/components/ui/alert";
 import { requerirUsuario } from "@/lib/auth";
 import { GRUPOS_MANUAL, PARTES_MANUAL } from "@/lib/manual/tipos";
 import { manualDe } from "@/server/manual/consultas";
+import { recorridoListo } from "@/server/recorrido/consultas";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -24,16 +27,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function PaginaAyuda({ params }: Props) {
   const { locale } = await params;
-  const [usuario, t] = await Promise.all([requerirUsuario(), getTranslations({ locale, namespace: "ayuda" })]);
-  const tareas = await manualDe(usuario, locale === "en" ? "en" : "es");
+  const idioma = locale === "en" ? "en" : "es";
+  const [usuario, t, tRecorrido] = await Promise.all([
+    requerirUsuario(),
+    getTranslations({ locale, namespace: "ayuda" }),
+    getTranslations({ locale, namespace: "recorrido" }),
+  ]);
+  const [tareas, pasos] = await Promise.all([manualDe(usuario, idioma), recorridoListo(usuario, idioma)]);
   const partes = PARTES_MANUAL.filter((p) => tareas.some((x) => x.parte === p));
 
   return (
     <div className="animate-entrada space-y-6 pb-10">
       <PageHeader
         title={t("titulo")}
+        primaryAction={<BotonRecorrido texto={t("recorrido")} />}
         secondaryActions={<MenuExportar documentos={partes.map((parte) => ({ tipo: "manual", etiqueta: t(`manual.${parte}`), params: { parte } }))} />}
       />
+
+      <LoQuePuedes titulo={tRecorrido("ayudaTitulo")} abrir={t("abrir")} pasos={pasos} />
 
       {locale === "en" && <Alert>{t("soloEspanol")}</Alert>}
 

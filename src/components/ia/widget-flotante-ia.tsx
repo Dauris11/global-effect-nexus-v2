@@ -653,6 +653,7 @@ export function WidgetFlotanteIA({
         onClick={toggleAbierto}
         aria-label={t("botonFlotante")}
         aria-expanded={abierto}
+        data-recorrido="elly"
         animate={
           escondido
             ? { y: 96, opacity: 0 }

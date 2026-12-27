@@ -196,6 +196,7 @@ export function BarraInferior({
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent("abrir-widget-ia"))}
                 aria-label={tIA("botonFlotante")}
+                data-recorrido="elly"
                 className="-mt-4 flex size-14 items-center justify-center rounded-full border border-linea bg-card shadow-elevada transicion-control outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-90"
               >
                 <AiOrb estado="idle" tamano="md" continuo />

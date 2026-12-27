@@ -228,6 +228,7 @@ export function TopBar({
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label={t("accountMenu")}
+            data-recorrido="cuenta"
             className="flex h-9 items-center gap-2 rounded-full border border-linea pr-1 pl-3 transicion-control hover:shadow-card active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Menu className="size-4 text-tinta" />

@@ -13,10 +13,12 @@ import { ActivarNotificaciones } from "@/components/layout/activar-notificacione
 import { ProveedorVistaRapida } from "@/components/acciones/vista-rapida";
 import { LugarDeLlamada, ProveedorLlamada } from "@/components/reuniones/llamada/proveedor";
 import { ProveedorPermisos } from "@/components/layout/proveedor-permisos";
+import { AvisoRecorrido } from "@/components/recorrido/aviso-recorrido";
 import { TopBar } from "@/components/layout/topbar";
 import { VerComo } from "@/components/layout/ver-como";
 import { usePathname } from "@/i18n/navigation";
 import type { Permiso, Rol } from "@/lib/rbac";
+import type { AvisoRecorrido as DatosAvisoRecorrido } from "@/server/recorrido/consultas";
 
 /**
  * Armazón de las pantallas internas: barra lateral + barra superior + contenido.
@@ -43,6 +45,7 @@ export function AppShell({
   campana,
   permisos,
   insignias,
+  recorrido,
   rutasOcultas,
   cerrarSesion,
   conAsistente = false,
@@ -69,6 +72,8 @@ export function AppShell({
   permisos: readonly Permiso[];
   /** Números de los distintivos del menú (vencidos de Inicio, solicitudes que me tocan), cuando lleguen. */
   insignias?: Promise<Insignias>;
+  /** Si toca ofrecer el recorrido guiado y cuál; llega después del armazón. */
+  recorrido?: Promise<DatosAvisoRecorrido | null>;
   /** Rutas del menú que hoy no aplican (p. ej. la prematrícula fuera de su ventana). */
   rutasOcultas?: readonly string[];
   /** Server Action; cierra la sesión de Supabase y redirige al login. */
@@ -170,6 +175,7 @@ export function AppShell({
         </div>
 
         <DialogoEnviarAviso />
+        <AvisoRecorrido datos={recorrido} onMenu={setAbiertaEnMovil} />
         <div className="contents print:hidden">
           <BarraInferior
             rol={rol}

@@ -3,6 +3,9 @@
 Pedido el 26 dic 2026. **Hechas las partes 1 (común) y 2 (contabilidad)**, a la espera de que el usuario las revise antes de seguir
 con las demás. Faltan las partes 3 a 8, las capturas del portal (solo están las de la app) y el inglés.
 
+El **recorrido guiado** (27 dic 2026) cubre todos los roles en breve: qué puede hacer cada persona en cada módulo, enmarcado en
+amarillo (`src/lib/recorrido-acciones.ts`, español e inglés). No sustituye a las partes 3 a 8, que son los pasos detallados.
+
 ## Dónde está
 
 | Pieza | Archivo |

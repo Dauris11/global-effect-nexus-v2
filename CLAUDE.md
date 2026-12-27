@@ -138,6 +138,11 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
 18. **Asientos automáticos:** se arman con códigos de transacción
     (`src/lib/contabilidad/codigos-transaccion.ts`), no con códigos de cuenta
     literales. Ver `docs/referencia/codigos-de-transaccion.md`.
+19. **Recorrido guiado** (27 dic 2026): cada pantalla del menú y cada permiso tienen su acción en
+    `src/lib/recorrido-acciones.ts` y su texto en `recorrido.accion.*` (es y en). De ahí salen el recorrido, «Lo que puedes
+    hacer» de `/ayuda` y lo que Elly dice de dónde se hace algo. Al añadir una pantalla, una función o un permiso, añade su
+    acción: a cada persona que pueda usarla le sale sola como nueva. Lo visto se guarda en `usuario.metadata.recorrido`.
+    El amarillo `resalte` es solo de ese marco y su aviso. Prueba: `npx tsx scripts/probar-recorrido.ts`.
 
 ## UX (26 nov 2026)
 

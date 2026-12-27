@@ -21,6 +21,7 @@ import { misNotificaciones } from "@/server/notificaciones/consultas";
 import { configDelAgente } from "@/server/ia/agente";
 import { impersonationWriteActivo } from "@/server/parametros/tecnicos";
 import { prioridadesDe } from "@/server/prioridades/motor";
+import { avisoRecorrido } from "@/server/recorrido/consultas";
 import { cuantasPorAtender } from "@/server/solicitudes/consultas";
 
 /** Todo el portal exige sesión: nada de esto debe aparecer en un buscador. */
@@ -80,6 +81,9 @@ export default async function LayoutPortal({
       sinLeer: filas[0]?.sin_leer ?? 0,
     }))
     .catch(() => ({ avisos: [], sinLeer: 0 }));
+
+  // «Eres nuevo: mira el recorrido», o «tienes algo nuevo» si le dieron un permiso. Tampoco frena el armazón.
+  const recorrido = avisoRecorrido(usuario).catch(() => null);
 
   // Esto sí se espera, y A LA VEZ: decide cómo sale el armazón en el primer pintado (pestañas del menú, aviso
   // de la cabecera, franja de suplantación, textos), y pintarlo después haría saltar la pantalla.
@@ -145,6 +149,7 @@ export default async function LayoutPortal({
         campana={campana}
         permisos={usuario.permisos}
         insignias={insignias}
+        recorrido={recorrido}
         rutasOcultas={rutasOcultas}
         cerrarSesion={cerrarSesion}
         conAsistente={asistenteVisible}

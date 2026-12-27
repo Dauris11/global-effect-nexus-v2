@@ -72,6 +72,7 @@ Decisión del usuario: el portal se parecía demasiado a Asana. Nueve tonos cál
 tarjetas, avatares, etiquetas, icono del encabezado de un formulario y la barra de cada sección.
 Botones, enlaces y navegación siguen en marca; los estados siguen en `status-*`. Los matices de
 Tailwind de la lista de arriba siguen prohibidos.
+El amarillo `resalte` no es de la paleta: es solo el marco del recorrido guiado y el icono de su aviso.
 
 **Estilo cálido:** botones en píldora (`rounded-full`), campos de 40 px también en píldora
 (`rounded-campo`; `Textarea` en `rounded-area`, 20 px, porque crece en alto). Un `<input>` o `<select>`

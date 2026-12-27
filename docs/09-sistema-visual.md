@@ -84,6 +84,8 @@ gráficas, y no se inventan colores por pantalla.
 
 Única salvedad en gráficas (ronda 4, dic 2026): una gráfica cuyas categorías SON estados (de proyecto, tarea, solicitud…) pinta cada estado con su token `status-*` vía `tokenDeEstado` (`src/lib/status-map.ts`) y lleva leyenda; nunca negro para un estado. Las gráficas de categorías usan la rampa `SERIE` (`paleta.ts`: la marca y siete tonos de la paleta ampliada, ocho colores en un orden validado para daltonismo; la novena serie va a gris).
 
+El amarillo `resalte` (27 dic 2026) es solo el marco del recorrido guiado, siempre sobre el velo oscuro, y el icono de su aviso.
+
 ### 2.4 Tipografía
 
 Inter, única familia. Cuerpo **15 px** en el portal y 16 px en la landing.

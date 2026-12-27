@@ -398,6 +398,7 @@ function Enlace({
   return (
     <Link
       href={item.href}
+      data-recorrido={item.href}
       prefetch={precargar ? true : undefined}
       onMouseEnter={() => setPrecargar(true)}
       onFocus={() => setPrecargar(true)}

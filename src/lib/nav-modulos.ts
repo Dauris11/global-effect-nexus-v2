@@ -349,7 +349,12 @@ export type ModuloVisible = ModuloNav & { href: string; pestanasVisibles: Pestan
 
 /** Los módulos del rol que la persona puede abrir, con su enlace (la primera pestaña permitida). */
 export function modulosVisibles(rol: Rol, ctx: Contexto): ModuloVisible[] {
-  return SIDEBAR_POR_ROL[rol].flatMap((id) => {
+  const propios = SIDEBAR_POR_ROL[rol];
+  // Dar clases de 360 sin ser docente es un permiso personal: sin esto la pantalla solo se hallaba con el buscador.
+  // Quien coordina lo académico ya las tiene dentro de su módulo.
+  const docencia = ctx.puede("docencia.impartir") && !propios.includes("academico") ? ["misClasesDocente", "porCalificar"].filter((id) => !propios.includes(id)) : [];
+
+  return [...propios, ...docencia].flatMap((id) => {
     const m = MODULOS[id];
     const visibles = m.pestanas.filter((pest) => pestanaVisible(pest, ctx));
 

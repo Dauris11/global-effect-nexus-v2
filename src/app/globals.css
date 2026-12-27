@@ -194,6 +194,8 @@
   --coral-100: #fcdcd5;
   --coral-500: #ef6a55;
   --coral-700: #b23f2c;
+  /* Marco amarillo del recorrido guiado: solo ahí, y siempre sobre el velo oscuro (el amarillo no se ve sobre blanco). */
+  --resalte: #ffd21f;
   --mango-50: #fef6e7;
   --mango-100: #fde6bf;
   --mango-500: #f2a02e;
@@ -1426,6 +1428,7 @@ input[data-campo-fecha]::-webkit-inner-spin-button {
   --color-coral-100: var(--coral-100);
   --color-coral-500: var(--coral-500);
   --color-coral-700: var(--coral-700);
+  --color-resalte: var(--resalte);
   --color-mango-50: var(--mango-50);
   --color-mango-100: var(--mango-100);
   --color-mango-500: var(--mango-500);
