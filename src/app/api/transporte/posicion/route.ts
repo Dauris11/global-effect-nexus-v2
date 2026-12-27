@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
+import { viajeParaElPublico } from "@/lib/viaje-publico";
 import { obtenerViajePorId } from "@/server/transporte/consultas";
 
 const UUID =
@@ -36,11 +37,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "no_encontrado" }, { status: 404 });
     }
 
-    return NextResponse.json({
-      ...viaje,
-      chofer_id: "",
-      incidencias: viaje.incidencias?.map((i) => ({ ...i, chofer_id: "" })),
-    });
+    return NextResponse.json(viajeParaElPublico(viaje));
   } catch (error) {
     console.error("[api/transporte/posicion] Error:", error);
     return NextResponse.json({ error: "error_servidor" }, { status: 500 });

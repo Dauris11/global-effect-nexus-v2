@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Link, useRouter } from "@/i18n/navigation";
 import { fortalezaDeClave, LARGO_MINIMO_CLAVE, requisitosDeClave } from "@/lib/fortaleza-clave";
 import { crearClienteNavegador } from "@/lib/supabase/client";
+import { cerrarOtrosAccesos } from "@/server/auth/acciones-segundo-paso";
 
 type EstadoEnlace = "comprobando" | "valido" | "codigo" | "invalido";
 
@@ -110,6 +111,8 @@ export function ClaveNueva() {
       return;
     }
 
+    // La clave ya está guardada: si esto fallara por la red, no se le dice que no se guardó.
+    await cerrarOtrosAccesos().catch(() => null);
     avisar({ titulo: t("saved") });
     // La sesión del enlace ya vale como acceso: va directo a `/inicio`, que vuelve a comprobar el rol.
     router.push("/inicio");

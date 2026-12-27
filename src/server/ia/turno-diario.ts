@@ -92,6 +92,30 @@ const cerrarNotasViejas = (a: Record<string, string>) =>
     [JSON.stringify({ clase_id: a.clase_id, periodo_id: a.periodo_id }), a.huella],
   );
 
+/**
+ * Una propuesta abierta frena que se le proponga lo mismo a otra persona. Si quien la tenía ya no está o ya no puede
+ * aprobarla, se cierra (sin aprobador, como toda caducidad) para que le llegue a alguien que sí.
+ */
+async function soltarSinDueno(soloA?: string[]): Promise<void> {
+  const abiertas = await consultar<{ id: string; usuario_id: string; herramienta: string }>(
+    `SELECT id, usuario_id, herramienta FROM ai_accion
+      WHERE estado = 'propuesta' AND argumentos ? 'turno' AND ($1::uuid[] IS NULL OR usuario_id = ANY($1::uuid[]))`,
+    [soloA ?? null],
+  );
+  const sueltas: string[] = [];
+
+  for (const dueno of new Set(abiertas.map((a) => a.usuario_id))) {
+    const usuario = await usuarioSesionDe(dueno, { soloActivo: true });
+
+    for (const a of abiertas.filter((x) => x.usuario_id === dueno)) {
+      const herramienta = buscarHerramienta(a.herramienta);
+      if (!usuario || !herramienta || !puedeUsarHerramienta(usuario, herramienta, "acciones")) sueltas.push(a.id);
+    }
+  }
+  if (sueltas.length === 0) return;
+  await consultar(`UPDATE ai_accion SET estado = 'rechazada', resultado = '{"texto":"Caducada"}'::jsonb WHERE id = ANY($1::uuid[]) AND estado = 'propuesta'`, [sueltas]);
+}
+
 /** Un solo aviso por persona y día, a la campana y al teléfono; el tipo «recordatorio» no manda correo. */
 async function avisar({ usuario, items }: Persona, hoy: string, nuevas: number): Promise<number> {
   const en = usuario.idioma === "en";
@@ -128,6 +152,7 @@ export async function turnoDeElly({ hoy = diaEnRD(), soloA }: { hoy?: string; so
         AND NOT (${SQL_VIGENTE})`,
     [hoy, soloA ?? null],
   );
+  await soltarSinDueno(soloA).catch(fallo);
   // Primero sus tareas: así ya cuentan en la lista de cada persona.
   const nuevas = (await tareasDeElly(hoy, soloA).catch(fallo)) ?? new Map<string, number>();
 

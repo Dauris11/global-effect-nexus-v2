@@ -71,7 +71,7 @@ export default async function PaginaClaseDocente({
       <NextIntlClientProvider messages={mensajes}>
         <PestanasClase datos={datos} inicial={tab} plantillas={plantillas} />
       </NextIntlClientProvider>
-      <ClasesDadas origen={datos.origen} claseId={datos.id} usuarioId={usuarioTienePermiso(usuario, "reuniones.gestionar") ? null : usuario.id} />
+      <ClasesDadas origen={datos.origen} claseId={datos.id} usuarioId={usuarioTienePermiso(usuario, "reuniones.gestionar") && usuarioTienePermiso(usuario, "reuniones.ver_todas") ? null : usuario.id} />
     </div>
   );
 }

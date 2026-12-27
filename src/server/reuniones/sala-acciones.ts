@@ -22,7 +22,7 @@ import { resolverTareasDeMinuta, type EntradaTarea } from "./tareas-minuta";
 
 export type ErrorSala = "sin_permiso" | "sin_ia" | "sin_notas" | "fallo_ia" | "sin_espacio" | "error";
 
-/** Quien dirige la reunión (organizador o `reuniones.gestionar`); para los demás, `null`. */
+/** Quien dirige la reunión (ver `reunionDeSala`); para los demás, `null`. */
 async function quienDirige(reunionId: string) {
   const usuario = await requerirUsuario();
   const reunion = await reunionDeSala(String(reunionId), usuario);

@@ -48,12 +48,14 @@ export default async function PaginaOrdenesCompra({
       <EncabezadoPagina
         titulo={t("titulo")}
         acciones={
-          <DialogoOrdenCompra
-            proveedores={proveedores}
-            fondos={fondos}
-            categorias={categorias}
-            estudiantes={estudiantes}
-          />
+          usuarioTienePermiso(usuario, "contabilidad.registrar") && (
+            <DialogoOrdenCompra
+              proveedores={proveedores}
+              fondos={fondos}
+              categorias={categorias}
+              estudiantes={estudiantes}
+            />
+          )
         }
       />
 

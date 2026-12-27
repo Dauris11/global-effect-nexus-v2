@@ -1,4 +1,5 @@
 import { consultar, consultarUna } from "@/lib/db";
+import { usuarioTienePermiso, type UsuarioConPermisos } from "@/lib/rbac";
 
 /**
  * Gestión multi-hilo del historial de conversaciones con Elly AI.
@@ -232,4 +233,27 @@ export async function eliminarConversacionUsuario(
   );
 
   return Boolean(fila);
+}
+
+/**
+ * Los mensajes que se le reenvían al modelo como contexto. Una conversación que tuvo la persona cuando llevaba la
+ * contabilidad puede citar cifras: si ya no la lleva, la sigue viendo en su pantalla, pero no vuelve al modelo. El rol
+ * de entonces está en `ai_uso`.
+ */
+export async function historialParaModelo(
+  usuario: UsuarioConPermisos & { id: string },
+  ambito: AmbitoIA,
+  conversacionId: string,
+  limite = 15,
+): Promise<MensajeConversacion[]> {
+  if (!UUID.test(conversacionId)) return [];
+
+  if (
+    !usuarioTienePermiso(usuario, "contabilidad.leer") &&
+    (await consultarUna(`SELECT 1 FROM ai_uso WHERE conversacion_id = $1 AND usuario_id = $2 AND rol IN ('contabilidad', 'owner') LIMIT 1`, [conversacionId, usuario.id]))
+  ) {
+    return [];
+  }
+
+  return mensajesDeConversacionUsuario(usuario.id, ambito, conversacionId, limite);
 }

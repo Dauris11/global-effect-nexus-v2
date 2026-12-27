@@ -34,7 +34,7 @@ function reloj(segundos: number): string {
 /**
  * El examen, con una, varias o todas las preguntas por pantalla, según lo elija el docente; siempre se ve cuántas son y por cuál va. Cada respuesta se guarda sola (al tocar, al dejar de escribir y al
  * cambiar de pregunta), así un corte de luz o de datos no borra nada. El reloj es el del servidor: aquí solo
- * se muestra, y al llegar a cero se entrega lo que haya.
+ * se muestra, y al llegar a cero se entrega lo que haya, salvo que el docente haya alargado el plazo mientras tanto.
  *
  * Con `alSalir` es la vista previa del docente: la misma pantalla, sin guardar ni entregar nada.
  */
@@ -55,8 +55,8 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
   const [error, setError] = useState<ErrorExamen | null>(null);
   const [restante, setRestante] = useState<number | null>(null);
   const sucias = useRef(new Set<string>());
-  const [ahoraInicial] = useState(() => Date.now());
-  const cargadoEn = useRef(ahoraInicial);
+  /** Lo que se aparta el reloj del teléfono del del servidor, medido cada vez que llega su hora. */
+  const desfase = useRef<{ ahora: string; ms: number } | null>(null);
   // Un temporizador por pregunta: con todas a la vista, pasar a otra no puede cancelar el guardado de la anterior.
   const temporizadores = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   // Lo último escrito, para que un guardado diferido mande el texto completo y no el de hace 1,2 s.
@@ -147,13 +147,14 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
     ir(i);
   }
 
-  const entregar = useCallback(() => {
+  const entregar = useCallback((porTiempo = false) => {
     for (const id of temporizadores.current.values()) clearTimeout(id);
     temporizadores.current.clear();
     if (alSalir) return alSalir();
     iniciar(async () => {
       await Promise.all([...sucias.current].map((id) => guardar(id)));
-      const r = await entregarIntentoExamen(intento.id);
+      const r = await entregarIntentoExamen(intento.id, porTiempo);
+      // Con `sigue`, la recarga trae el plazo nuevo y el reloj continúa.
       if (!r.ok && r.error !== "cerrado") return setError(r.error);
       router.refresh();
     });
@@ -164,14 +165,15 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
     const fin = new Date(intento.venceEn).getTime();
     // El reloj del teléfono puede ir adelantado: se corrige con la hora del servidor al cargar, para no
     // entregar antes de tiempo.
-    const desfase = new Date(intento.ahora).getTime() - cargadoEn.current;
+    if (desfase.current?.ahora !== intento.ahora) desfase.current = { ahora: intento.ahora, ms: new Date(intento.ahora).getTime() - Date.now() };
+    const { ms } = desfase.current;
     let id: ReturnType<typeof setInterval> | undefined;
     const tic = () => {
-      const s = Math.round((fin - (Date.now() + desfase)) / 1000);
+      const s = Math.round((fin - (Date.now() + ms)) / 1000);
       setRestante(s);
       if (s <= 0) {
         if (id) clearInterval(id);
-        entregar();
+        entregar(true);
         return true;
       }
       return false;
@@ -199,7 +201,7 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
           <span className="text-label font-medium tabular-nums">
             {todas ? t("take.answered", { n: contestadas, total }) : avance}
           </span>
-          {restante !== null && (
+          {intento.venceEn && restante !== null && (
             <span role="timer" aria-live={restante <= 60 ? "assertive" : "off"}
               className={cn("text-label inline-flex items-center gap-1.5 font-semibold tabular-nums", restante <= 60 ? "text-tinta" : "text-tinta-2")}>
               <Timer aria-hidden className="size-4" />
@@ -252,7 +254,7 @@ export function TomarExamen({ intento, alSalir }: { intento: IntentoEnCurso; alS
             </div>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button size="lg" onClick={entregar} cargando={enviando}>
+            <Button size="lg" onClick={() => entregar()} cargando={enviando}>
               <Send aria-hidden />
               {t("take.submitNow")}
             </Button>

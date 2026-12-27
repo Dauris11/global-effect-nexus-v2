@@ -1,4 +1,5 @@
 import { consultar, consultarUna } from "@/lib/db";
+import { TAREA_VISIBLE, type QuienMiraTareas } from "@/server/operaciones/gantt-consultas";
 
 /**
  * Diagrama de Gantt: lo que dura cada cosa, sobre una misma línea de tiempo.
@@ -176,8 +177,8 @@ export async function familiaTareas(
             a.tipo::text AS clase,
             a.titulo,
             coalesce(mu.nombre, m3.nombre) AS grupo,
-            a.fecha_publicacion::date::text AS inicio,
-            a.fecha_vencimiento::date::text AS fin,
+            (a.fecha_publicacion AT TIME ZONE 'America/Santo_Domingo')::date::text AS inicio,
+            (a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo')::date::text AS fin,
             a.tipo::text AS estado,
             (SELECT count(*) FILTER (WHERE d.estado IN ('entregado','tarde','calificado'))::text
                     || '/' || count(*)::text
@@ -188,8 +189,8 @@ export async function familiaTareas(
        LEFT JOIN materia_360 m3 ON m3.id = a.materia_360_id
       WHERE a.tipo IN ('tarea', 'examen')
         AND a.fecha_vencimiento IS NOT NULL
-        AND a.fecha_vencimiento::date >= $1::date
-        AND a.fecha_publicacion::date <= $2::date
+        AND (a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo')::date >= $1::date
+        AND (a.fecha_publicacion AT TIME ZONE 'America/Santo_Domingo')::date <= $2::date
         AND ($3::uuid IS NULL OR coalesce(a.periodo_id, mu.periodo_id) = $3)
       ORDER BY a.fecha_vencimiento`,
     [desde, hasta, periodoId],
@@ -208,16 +209,21 @@ export async function familiaTareas(
   return { barras, sinFechas: sinFecha?.n ?? 0 };
 }
 
+const NADIE: QuienMiraTareas = { usuarioId: "00000000-0000-0000-0000-000000000000", puedeTodo: false };
+
 /**
  * Familia 3 — proyectos y las tareas administrativas que cuelgan de ellos.
  *
  * Una tarea empieza en su `fecha_inicio` y, si no la tiene, cuando se creó:
  * `created_at` es la marca real de cuándo entró en la lista de alguien. Es una aproximación y se dice; lo que no se hace es fingir
  * que la tarea empieza el día que vence.
+ *
+ * Las tareas siguen la regla del tablero (`TAREA_VISIBLE`). Sin decir quién mira salen solo las de todos.
  */
 export async function familiaOperaciones(
   desde: string,
   hasta: string,
+  quien: QuienMiraTareas = NADIE,
 ): Promise<Familia_Resultado> {
   const barras = await consultar<Barra>(
     `SELECT p.id::text AS id,
@@ -232,7 +238,7 @@ export async function familiaOperaciones(
        FROM proyecto p
       WHERE p.fecha_inicio IS NOT NULL
         AND p.fecha_fin IS NOT NULL
-        AND p.fecha_fin >= $1::date AND p.fecha_inicio <= $2::date
+        AND p.fecha_fin >= $3::date AND p.fecha_inicio <= $4::date
 
       UNION ALL
 
@@ -248,21 +254,24 @@ export async function familiaOperaciones(
               SELECT td.tarea_origen_id::text
                 FROM tarea_dependencia td
                WHERE td.tarea_destino_id = t.id
+                 AND td.tarea_origen_id IN (SELECT t.id FROM tarea t WHERE ${TAREA_VISIBLE})
             ) AS dependencias_ids
        FROM tarea t
        LEFT JOIN proyecto pr ON pr.id = t.proyecto_id
       WHERE t.fecha_limite IS NOT NULL
-        AND t.fecha_limite >= $1::date
-        AND coalesce(t.fecha_inicio, t.created_at::date) <= $2::date
+        AND t.fecha_limite >= $3::date
+        AND coalesce(t.fecha_inicio, t.created_at::date) <= $4::date
+        AND ${TAREA_VISIBLE}
 
       ORDER BY 4 NULLS FIRST, 6`,
-    [desde, hasta],
+    [quien.puedeTodo, quien.usuarioId, desde, hasta],
   );
 
   const sinFecha = await consultarUna<{ n: number }>(
     `SELECT (SELECT count(*)::int FROM proyecto
               WHERE fecha_inicio IS NULL OR fecha_fin IS NULL)
-          + (SELECT count(*)::int FROM tarea WHERE fecha_limite IS NULL) AS n`,
+          + (SELECT count(*)::int FROM tarea t WHERE t.fecha_limite IS NULL AND ${TAREA_VISIBLE}) AS n`,
+    [quien.puedeTodo, quien.usuarioId],
   );
 
   return { barras, sinFechas: sinFecha?.n ?? 0 };

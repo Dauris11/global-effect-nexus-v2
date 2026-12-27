@@ -99,7 +99,7 @@ jobs:
       - name: Compilar y firmar
         env: { MAC_FIRMA: "${{ secrets.MAC_FIRMA }}", MAC_FIRMA_CLAVE: "${{ secrets.MAC_FIRMA_CLAVE }}" }
         run: |
-          # Siempre el mismo certificado: si faltara, macOS volvería a pedir contraseña y permisos a todos. Mejor no publicar.
+          # Siempre el mismo certificado: si faltara, las apps instaladas no aceptarían la versión. Mejor no publicar.
           [ -n "$MAC_FIRMA" ] || { echo "Falta el secreto MAC_FIRMA"; exit 1; }
           k="$RUNNER_TEMP/firma.keychain-db"; p="$RUNNER_TEMP/firma.p12"; x=$(openssl rand -hex 16)
           security create-keychain -p "$x" "$k"; security set-keychain-settings "$k"; security unlock-keychain -p "$x" "$k"
@@ -152,14 +152,9 @@ jobs:
           # Antes de la 0.1.8 la app no sabía actualizarse sola.
           gh release download "$PREVIA" --pattern mac.json --pattern '*-Mac-x64.zip' || { echo "La anterior no trae actualizador"; exit 0; }
           ditto -x -k *-x64.zip /Applications
-          # La prueba de arranque de la versión nueva dejó su clave en el Llavero, y la anterior esperaría a que alguien diera permiso.
-          # Con el mismo certificado no hace falta: que la anterior lea esa clave sin preguntar es justo lo que se comprueba.
-          if codesign -dr - "/Applications/Portal GlobalEffect.app" 2>&1 | grep -q "$HUELLA"; then
-            perl -e 'alarm 60; exec @ARGV' "/Applications/Portal GlobalEffect.app/Contents/MacOS/Portal GlobalEffect" --prueba-arranque --salida="$RUNNER_TEMP/llavero.json" || { echo "El Llavero pidio permiso"; exit 1; }
-            echo "Otra version lee el Llavero sin preguntar"
-          else
-            security delete-generic-password -s "Portal GlobalEffect Safe Storage" >/dev/null 2>&1 || true
-          fi
+          # La prueba de arranque de la versión nueva dejó su clave en el Llavero, y macOS la ata a esa compilación exacta: la
+          # anterior esperaría a que alguien diera permiso.
+          security delete-generic-password -s "Portal GlobalEffect Safe Storage" >/dev/null 2>&1 || true
           app="/Applications/Portal GlobalEffect.app"
           v() { plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist"; }
           echo "Instalada $(v); se espera $VERSION"

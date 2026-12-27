@@ -1,5 +1,7 @@
 import { consultar, consultarUna } from "@/lib/db";
 
+import { SQL_SIGUE_VIAJANDO } from "./reglas";
+
 /**
  * Avisos a los pasajeros según lo que hace la guagua, como el seguimiento de un
  * pedido: «ya arrancó», «viene por Rincón» y «está llegando a tu parada».
@@ -37,7 +39,7 @@ async function pasajerosDelViaje(viajeId: string): Promise<Pasajero[]> {
        FROM transporte_viaje v
        JOIN transporte_inscripcion_recurrente r
          ON r.horario_id = v.horario_id AND r.activo AND r.dia_semana = ${SQL_DOW_RD}
-       JOIN estudiante e ON e.id = r.estudiante_id AND e.usuario_id IS NOT NULL
+       JOIN estudiante e ON e.id = r.estudiante_id AND e.usuario_id IS NOT NULL AND ${SQL_SIGUE_VIAJANDO}
        JOIN transporte_parada pa ON pa.id = r.parada_abordaje_id
       WHERE v.id = $1
      UNION

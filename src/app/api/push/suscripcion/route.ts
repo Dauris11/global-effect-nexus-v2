@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { usuarioVerificado } from "@/lib/auth";
+import { esServicioDePush } from "@/lib/push-servicios";
 import { desactivarSuscripcionPush, registrarSuscripcionPush } from "@/server/compartidos/notificaciones";
+import { recortarSuscripciones } from "@/server/push/suscripciones";
 
 /**
  * Guarda (POST) o quita (DELETE) la suscripción de Web Push del navegador de quien tiene sesión. Solo toca
@@ -15,7 +17,7 @@ export async function POST(peticion: Request) {
   const datos = (await peticion.json().catch(() => null)) as { endpoint?: string; keys?: { p256dh?: string; auth?: string } } | null;
   const endpoint = datos?.endpoint ?? "";
 
-  if (!endpoint.startsWith("https://") || !datos?.keys?.p256dh || !datos.keys.auth || endpoint.length > 1000) {
+  if (!esServicioDePush(endpoint) || !datos?.keys?.p256dh || !datos.keys.auth || endpoint.length > 1000) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
 
@@ -26,6 +28,7 @@ export async function POST(peticion: Request) {
     auth: datos.keys.auth,
     userAgent: peticion.headers.get("user-agent")?.slice(0, 300) ?? undefined,
   });
+  await recortarSuscripciones(usuario.realId);
 
   return NextResponse.json({ ok: true });
 }

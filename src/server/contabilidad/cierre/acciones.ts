@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { enTransaccion, enTransaccionComo } from "@/lib/db";
 import { requerirPermiso } from "@/lib/auth";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import { contextoDe } from "@/server/contabilidad/sesion";
 import { obtenerResumenPreCierreAnual } from "./consultas";
+import { esDeEjercicioCerrado } from "./ejercicio";
 import { textoDeErrorCodigos } from "@/server/contabilidad/patrimonio/errores";
 import { armarAsientoCierre, conceptoDeCierre } from "./asiento";
 import { construirLineasPorCodigo } from "@/server/contabilidad/codigos-transaccion/asiento";
@@ -35,6 +37,9 @@ export async function reabrirPeriodoMensual(periodoId: string, motivo: string): 
   }
 
   return enTransaccionComo(ctx, async (cliente) => {
+    if (await esDeEjercicioCerrado(cliente, periodoId)) {
+      throw new Error((await getTranslations("contab.config.error"))("ejercicio_cerrado"));
+    }
     await fijarAccion(cliente, "reabrir_periodo_mensual");
 
     await cliente.query(`SELECT contabilidad.reabrir_periodo($1, $2)`, [periodoId, motivo.trim()]);

@@ -4,6 +4,8 @@ import { enlaceDeDocumento } from "@/lib/supabase/almacen";
 import { esModoEntrega } from "@/lib/tareas-entrega";
 import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
 
+export type TareaDelEstudiante = TareaVista & { periodo_id: string | null };
+
 /**
  * Las tareas, materiales y anuncios del estudiante listos para pintar.
  *
@@ -14,7 +16,7 @@ import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
 export async function tareasDelEstudiante(
   estudianteId: string | null,
   idioma: "es" | "en",
-): Promise<TareaVista[]> {
+): Promise<TareaDelEstudiante[]> {
   const filas = await asignacionesDelEstudiante(estudianteId);
   const hoy = diaEnRD();
 
@@ -24,7 +26,7 @@ export async function tareasDelEstudiante(
       : Promise.resolve(ruta ?? null);
 
   return Promise.all(
-    filas.map(async (fila): Promise<TareaVista> => {
+    filas.map(async (fila): Promise<TareaDelEstudiante> => {
       const [archivoUrl, entregaUrl] = await Promise.all([
         firmar(fila.archivo_url),
         firmar(fila.entrega_archivo_url),
@@ -44,6 +46,7 @@ export async function tareasDelEstudiante(
         materia: fila.materia,
         origen: fila.origen,
         claveClase: claveDeClase(fila.origen, fila.clase_id),
+        periodo_id: fila.periodo_id,
         vence: fila.fecha_vencimiento?.toISOString() ?? null,
         venceTexto: fila.fecha_vencimiento
           ? textoDeVencimiento(fila.fecha_vencimiento, idioma)

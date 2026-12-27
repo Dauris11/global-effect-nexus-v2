@@ -24,6 +24,7 @@ import {
 } from "@/lib/clases";
 import { diaEnRD } from "@/lib/fechas";
 import { agendaDeClase } from "@/server/estudiantes/agenda-clase";
+import { esDelPeriodo } from "@/server/estudiantes/aula";
 import { asistenciaDeClase, claseDelEstudiante } from "@/server/estudiantes/clases";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { tareasDelEstudiante } from "@/server/estudiantes/tareas";
@@ -78,7 +79,7 @@ export default async function PaginaDetalleClase({
   ]);
 
   const claveClase = claveDeClase(clase.origen, clase.id);
-  const deLaClase = todas.filter((x) => x.claveClase === claveClase);
+  const deLaClase = todas.filter((x) => x.claveClase === claveClase && esDelPeriodo(x, clase.periodo_id));
   const evaluables = deLaClase.filter((x) => x.tipo === "tarea" || x.tipo === "examen");
 
   // Contenido: semanas de la más reciente a la más antigua.

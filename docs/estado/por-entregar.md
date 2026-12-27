@@ -26,6 +26,11 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 ## Decisiones que faltan
 
+- [ ] **Roy, arqueo n.º 6 de Caja General:** faltante de RD$ 100 sin asiento. Cómo se registra (26 dic 2026).
+- [ ] **Roy, apertura de Caja General:** si al abrirla se puede declarar un monto distinto al del último cierre o tiene que pasar por el cuadre, con su asiento (26 dic 2026).
+- [ ] **Administración y los aportes:** si debe seguir viendo el aporte y el monto de beca de cada patrocinador, también por Elly (26 dic 2026; hoy sí).
+- [ ] **Dueños y la verificación en dos pasos:** si también se les obliga (26 dic 2026; hoy es voluntaria).
+- [ ] **Elly y las aprobaciones:** si un dueño puede aprobar gastos por chat (26 dic 2026; hoy sí, con su confirmación).
 - [x] **Clave de ElevenLabs para la voz de Elly** (12 dic 2026): puesta en Vercel y en `.env.local`, con la voz «Fernanda» y Flash v2.5.
 - [x] **Número del Banco Santa Cruz** (23 dic 2026): vale el que esté en Configuración; se confirma ahí.
 - [x] **Sobrante de arqueo de caja chica** (23 dic 2026): va a la 4.3.3 «Sobrantes de Caja Chica».

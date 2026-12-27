@@ -5,6 +5,7 @@ import {
   TIPOS_DOCUMENTO_OCR,
   type LecturaDocumento,
 } from "@/lib/ia";
+import { registrarUsoSuelto } from "@/server/ia/agente";
 
 /**
  * OCR de documentos: lo que se le pide al modelo y qué se hace con su respuesta.
@@ -87,6 +88,8 @@ export async function leerDocumentoDeIdentidad(
     INSTRUCCIONES,
     PETICION,
   );
+
+  await registrarUsoSuelto(usuarioId, "uso" in lectura ? lectura.uso : undefined);
 
   if (lectura.estado === "sin_clave") return { estado: "sin_clave" };
   if (lectura.estado === "ilegible") return { estado: "ilegible" };
@@ -280,6 +283,8 @@ export async function leerComprobanteFiscal(
     INSTRUCCIONES_COMPROBANTE,
     PETICION,
   );
+
+  await registrarUsoSuelto(usuarioId, "uso" in lectura ? lectura.uso : undefined);
 
   if (lectura.estado === "sin_clave") return { estado: "sin_clave" };
   if (lectura.estado === "ilegible") return { estado: "ilegible" };

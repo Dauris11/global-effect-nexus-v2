@@ -1,4 +1,4 @@
-import { ENTIDADES_RESERVADAS } from "@/lib/auditoria-reservada";
+import { CLAVES_DE_DINERO, detalleSinDinero, ENTIDADES_RESERVADAS } from "@/lib/auditoria-reservada";
 import { consultar, consultarUna } from "@/lib/db";
 import {
   formatearDetalleEvento,
@@ -82,6 +82,9 @@ export type RespuestaRegistroActividad = {
 
 // Sin la bitácora contable (26 dic 2026): este registro lo abre administración, y aquella lleva el antes y el después
 // de cada cifra. Tiene su propio registro dentro de Contabilidad.
+/** Los dos primeros parámetros de toda consulta sobre `FUENTE_GENERAL`. */
+const PARAMS_GENERAL: unknown[] = [ENTIDADES_RESERVADAS, CLAVES_DE_DINERO];
+
 const FUENTE_GENERAL = `
   SELECT a.id::text AS id,
          a.created_at AS cuando,
@@ -91,7 +94,7 @@ const FUENTE_GENERAL = `
          ro.nombre::text AS actor_rol,
          a.accion::text AS accion,
          a.entidad::text AS entidad,
-         CASE WHEN a.entidad = ANY($1::text[]) THEN NULL ELSE a.datos END AS datos,
+         CASE WHEN a.entidad = ANY($1::text[]) THEN NULL ELSE ${detalleSinDinero("a.datos", "$2")} END AS datos,
          NULL::jsonb AS antes,
          NULL::jsonb AS despues,
          NULL::text[] AS campos_cambiados,
@@ -335,7 +338,7 @@ async function obtenerResumen(modo: ModoRegistroActividad): Promise<ResumenRegis
               count(*) FILTER (WHERE canal = 'portales' AND cuando >= (((now() AT TIME ZONE '${ZONA}')::date - 6) AT TIME ZONE '${ZONA}'))::int AS b2_7d,
               count(*) FILTER (WHERE canal = 'portales')::int AS b2_total
          FROM e`,
-      [ENTIDADES_RESERVADAS],
+      PARAMS_GENERAL,
     );
     return {
       b1_24h: fila?.b1_24h ?? 0,
@@ -385,7 +388,7 @@ async function obtenerResumen(modo: ModoRegistroActividad): Promise<ResumenRegis
 
 async function obtenerOpcionesFiltro(modo: ModoRegistroActividad): Promise<OpcionesFiltroActividad> {
   const fuente = modo === "general" ? FUENTE_GENERAL : FUENTE_CONTABILIDAD;
-  const baseParams = modo === "general" ? [ENTIDADES_RESERVADAS] : [];
+  const baseParams = modo === "general" ? PARAMS_GENERAL : [];
 
   const [usuarios, acciones, entidades] = await Promise.all([
     consultar<{ id: string; nombre: string; email: string }>(
@@ -477,7 +480,7 @@ async function obtenerConectados(
       GROUP BY u.id, u.nombre, u.email, ro.nombre, u.ultimo_acceso
       ORDER BY u.ultimo_acceso DESC
       LIMIT 25`,
-    [ENTIDADES_RESERVADAS],
+    PARAMS_GENERAL,
   );
   return filas.map((f) => ({
     id: f.id,
@@ -495,7 +498,7 @@ async function obtenerGraficos(
   filtro: FiltroRegistroActividad,
 ): Promise<DatosGraficosActividad> {
   const fuente = modo === "general" ? FUENTE_GENERAL : FUENTE_CONTABILIDAD;
-  const baseParams = modo === "general" ? [ENTIDADES_RESERVADAS] : [];
+  const baseParams = modo === "general" ? PARAMS_GENERAL : [];
   const { whereSql, params } = construirCondiciones(modo, { ...filtro, pestana: "acciones" }, baseParams.length);
   const allParams = [...baseParams, ...params];
   const diasSerie = filtro.periodo === "hoy" ? 1 : filtro.periodo === "7d" ? 7 : 30;
@@ -561,7 +564,7 @@ export async function consultarRegistroActividad(
   filtro: FiltroRegistroActividad,
 ): Promise<RespuestaRegistroActividad> {
   const fuente = modo === "general" ? FUENTE_GENERAL : FUENTE_CONTABILIDAD;
-  const baseParams = modo === "general" ? [ENTIDADES_RESERVADAS] : [];
+  const baseParams = modo === "general" ? PARAMS_GENERAL : [];
   const { whereSql, params } = construirCondiciones(modo, filtro, baseParams.length);
   const allParams = [...baseParams, ...params];
   const pagina = Math.max(1, Math.trunc(filtro.pagina ?? 1));
@@ -613,7 +616,7 @@ export async function eventosParaExportar(
   limite = 10_000,
 ): Promise<EventoRegistroActividad[]> {
   const fuente = modo === "general" ? FUENTE_GENERAL : FUENTE_CONTABILIDAD;
-  const baseParams = modo === "general" ? [ENTIDADES_RESERVADAS] : [];
+  const baseParams = modo === "general" ? PARAMS_GENERAL : [];
   const { whereSql, params } = construirCondiciones(modo, filtro, baseParams.length);
   const allParams = [...baseParams, ...params];
   const pLimit = `$${allParams.length + 1}`;

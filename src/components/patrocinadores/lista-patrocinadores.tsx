@@ -28,11 +28,14 @@ import { Paginado } from "@/components/app/paginado";
 export function ListaPatrocinadores({
   patrocinadores,
   puedeEscribir,
+  conMontos,
   hayMas,
   hayFiltro,
 }: {
   patrocinadores: readonly PatrocinadorFila[];
   puedeEscribir: boolean;
+  /** Si quien mira ve cuánto aporta cada uno (`veDineroPatrocinio`). */
+  conMontos: boolean;
   hayMas: boolean;
   hayFiltro: boolean;
 }) {
@@ -49,7 +52,7 @@ export function ListaPatrocinadores({
     }
 
     return puedeEscribir ? (
-      <EmptyState icon={HandCoins} title={t("empty")} description={t("emptyHint")} action={<BotonNuevoPatrocinador />} />
+      <EmptyState icon={HandCoins} title={t("empty")} description={t("emptyHint")} action={<BotonNuevoPatrocinador conMontos={conMontos} />} />
     ) : (
       <EmptyState readOnly icon={HandCoins} title={t("empty")} description={t("emptyHint")} />
     );
@@ -64,7 +67,7 @@ export function ListaPatrocinadores({
               <th className="px-4 py-3 font-medium">{t("field.name")}</th>
               <th className="px-4 py-3 font-medium">{t("field.type")}</th>
               <th className="px-4 py-3 font-medium">{t("field.country")}</th>
-              <th className="px-4 py-3 text-right font-medium">{tl("patrocinadores.aporte")}</th>
+              {conMontos && <th className="px-4 py-3 text-right font-medium">{tl("patrocinadores.aporte")}</th>}
               <th className="px-4 py-3 text-right font-medium">{t("grants.stats.scholars")}</th>
               <th className="px-4 py-3 font-medium">{t("field.state")}</th>
               <th className="px-4 py-3">
@@ -88,7 +91,7 @@ export function ListaPatrocinadores({
                 </td>
                 <td className="text-meta px-4 py-1.5">{t(`type.${fila.tipo}` as never)}</td>
                 <td className="text-meta px-4 py-1.5">{fila.pais ?? "—"}</td>
-                <td className="px-4 py-1.5 text-right font-semibold tabular-nums">{formatoUsd(fila.monto_mensual)}</td>
+                {conMontos && <td className="px-4 py-1.5 text-right font-semibold tabular-nums">{formatoUsd(fila.monto_mensual ?? 0)}</td>}
                 <td className="px-4 py-1.5 text-right tabular-nums">{fila.becados}</td>
                 <td className="px-4 py-1.5">
                   <StatusBadge status={fila.estado} />
@@ -125,7 +128,7 @@ export function ListaPatrocinadores({
                   <StatusBadge status={fila.estado} />
                 </span>
                 <span className="text-right">
-                  <span className="block font-semibold tabular-nums">{formatoUsd(fila.monto_mensual)}</span>
+                  {conMontos && <span className="block font-semibold tabular-nums">{formatoUsd(fila.monto_mensual ?? 0)}</span>}
                   <span className="text-meta block tabular-nums">{t("scholars", { count: fila.becados })}</span>
                 </span>
               </button>
@@ -152,7 +155,7 @@ export function ListaPatrocinadores({
                 <dl className="grid grid-cols-1 gap-x-4 gap-y-4 text-sm sm:grid-cols-2">
                   <Campo etiqueta={t("field.type")} valor={t(`type.${detalle.tipo}` as never)} />
                   <Campo etiqueta={t("field.country")} valor={detalle.pais} />
-                  <Campo etiqueta={tl("patrocinadores.aporte")} valor={formatoUsd(detalle.monto_mensual)} />
+                  {conMontos && <Campo etiqueta={tl("patrocinadores.aporte")} valor={formatoUsd(detalle.monto_mensual ?? 0)} />}
                   <Campo etiqueta={t("grants.stats.scholars")} valor={t("scholars", { count: detalle.becados })} />
                   <Campo etiqueta={t("field.email")} valor={detalle.email} icono={<Mail aria-hidden className="size-4 text-tinta-3" />} ancho />
                   <Campo etiqueta={t("field.phone")} valor={detalle.telefono} icono={<Phone aria-hidden className="size-4 text-tinta-3" />} />
@@ -188,6 +191,7 @@ export function ListaPatrocinadores({
 
       {puedeEscribir && edicion && (
         <PanelPatrocinador
+          conMontos={conMontos}
           key={edicion.id}
           patrocinador={edicion}
           abierto

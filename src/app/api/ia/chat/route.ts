@@ -12,6 +12,7 @@ import {
   type EstiloRespuestaAgente,
 } from "@/server/ia/agente";
 import { guardarAdjunto } from "@/server/ia/adjuntos";
+import { guardarMensajeEnConversacion } from "@/server/ia/conversaciones";
 import { prepararTurno } from "@/server/ia/contexto";
 import type { EventoFlujo } from "@/lib/ia-eventos";
 import { ejecutarTurno, proveedorModelo } from "@/server/ia/motor";
@@ -57,6 +58,8 @@ export async function POST(peticion: NextRequest) {
   const usuario = await usuarioVerificado();
 
   if (!usuario) return new NextResponse("No autorizado", { status: 401 });
+  // «Ver como usuario» es para mirar: la conversación, las propuestas y el consumo serían de la otra persona.
+  if (usuario.suplantando) return NextResponse.json({ error: "sinPermiso" }, { status: 409 });
   if (!usuarioTienePermiso(usuario, "ia.usar")) {
     return NextResponse.json({ error: "sinPermiso" }, { status: 403 });
   }
@@ -177,13 +180,34 @@ export async function POST(peticion: NextRequest) {
   if ("error" in turno) return NextResponse.json({ error: turno.error }, { status: 409 });
 
   const codificador = new TextEncoder();
+  // La pregunta ya está guardada: sin esta nota, el chat quedaría con una pregunta que nadie contestó.
+  const guardarFallo = async (conversacion: { id: string } | null) => {
+    if (!conversacion) return;
+    await guardarMensajeEnConversacion(
+      conversacion.id,
+      "assistant",
+      usuario.idioma === "en" ? "I could not finish this answer. Please ask me again." : "No pude terminar esta respuesta. Vuelve a preguntármelo.",
+    ).catch((e) => console.error("[ia] no se pudo anotar el fallo", e));
+  };
 
   const flujo = new ReadableStream({
     async start(controlador) {
-      const emitir = (evento: EventoFlujo) =>
-        controlador.enqueue(codificador.encode(`${JSON.stringify(evento)}\n`));
+      // Quien cierra la pestaña corta el flujo, no el trabajo: la respuesta se guarda y el gasto se anota igual.
+      const emitir = (evento: EventoFlujo) => {
+        try {
+          controlador.enqueue(codificador.encode(`${JSON.stringify(evento)}\n`));
+        } catch {
+          /* ya no hay nadie escuchando */
+        }
+      };
+      let guardada: { id: string; titulo: string } | null = null;
 
       try {
+        guardada = await turno.guardarPregunta();
+        const conversacionId = guardada?.id ?? null;
+
+        if (conversacionId) emitir({ t: "guardada", conversacionId });
+
         const reglaModo =
           modoEfectivo === "acciones"
             ? "\n\nMODO ACTIVO: ACCIONES. Puedes ejecutar consultas y proponer todas las acciones habilitadas para los permisos de esta persona."
@@ -194,7 +218,7 @@ export async function POST(peticion: NextRequest) {
           usuario,
           idioma: usuario.idioma,
           agente: config.clave,
-          conversacionId: turno.conversacionId,
+          conversacionId,
           sistema: ensamblarSistema(
             `${turno.sistema}${pantallaActual(ruta)}${REGLA_ESTILO[config.estiloRespuesta]}${reglaModo}`,
             config.instrucciones,
@@ -209,18 +233,17 @@ export async function POST(peticion: NextRequest) {
           emitir,
         });
 
-        if ("error" in resultado) {
-          emitir({ t: "error", codigo: resultado.error });
-        } else {
-          const guardada = await turno.guardar(
-            resultado.texto || "—",
-            resultado.uso.salida,
-          );
-          const conversacionId = guardada?.id ?? null;
-
+        if (resultado.uso.entrada + resultado.uso.salida > 0) {
           await registrarUso(usuario, config.clave, conversacionId, resultado.uso).catch((e) =>
             console.error("[ia] no se pudo registrar el uso", e),
           );
+        }
+
+        if ("error" in resultado) {
+          await guardarFallo(guardada);
+          emitir({ t: "error", codigo: resultado.error });
+        } else {
+          if (guardada) await guardarMensajeEnConversacion(guardada.id, "assistant", resultado.texto, resultado.uso.salida);
 
           const consumo = await miConsumo(usuario);
 
@@ -243,9 +266,14 @@ export async function POST(peticion: NextRequest) {
         }
       } catch (error) {
         console.error("[ia] fallo en el turno", error);
+        await guardarFallo(guardada);
         emitir({ t: "error", codigo: "fallo" });
       } finally {
-        controlador.close();
+        try {
+          controlador.close();
+        } catch {
+          /* ya lo cerró quien se fue */
+        }
       }
     },
   });

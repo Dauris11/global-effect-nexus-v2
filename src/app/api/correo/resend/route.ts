@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { registrar } from "@/lib/auditoria";
-import { autenticacionDe, direccionDe } from "@/lib/correos-patrocinador";
+import { autenticacionRecibida, direccionDe } from "@/lib/correos-patrocinador";
 import { limpiarEnv } from "@/lib/correos-plantillas";
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
 import { recibirCorreo, registrarEstadoEntregaResend } from "@/server/correos/procesar";
@@ -92,19 +92,14 @@ function resolverBuzonDestino(
 }
 
 /** Las cabeceras llegan como objeto o como lista según la versión de la API. */
-function cabecera(headers: CorreoRecibido["headers"], nombre: string): string | null {
-  if (!headers) return null;
+function cabecerasDe(headers: CorreoRecibido["headers"], nombre: string): string[] {
+  if (!headers) return [];
 
-  if (Array.isArray(headers)) {
-    const fila = headers.find((h) => h.name?.toLowerCase() === nombre);
+  const valores: unknown[] = Array.isArray(headers)
+    ? headers.filter((h) => h.name?.toLowerCase() === nombre).map((h) => h.value)
+    : Object.keys(headers).filter((k) => k.toLowerCase() === nombre).flatMap((k) => headers[k]);
 
-    return typeof fila?.value === "string" ? fila.value : null;
-  }
-
-  const clave = Object.keys(headers).find((k) => k.toLowerCase() === nombre);
-  const valor = clave ? headers[clave] : null;
-
-  return typeof valor === "string" ? valor : Array.isArray(valor) ? valor.join(" ") : null;
+  return valores.filter((v): v is string => typeof v === "string");
 }
 
 export async function POST(peticion: Request) {
@@ -216,7 +211,7 @@ export async function POST(peticion: Request) {
     const estado = await recibirCorreo({
       // El Message-ID del remitente es estable entre reintentos; el id de Resend
       // se guarda aparte y además sirve de respaldo si el correo no trae Message-ID.
-      messageId: (correo.message_id ?? cabecera(correo.headers, "message-id") ?? `resend:${emailId}`).slice(0, 300),
+      messageId: (correo.message_id ?? cabecerasDe(correo.headers, "message-id")[0] ?? `resend:${emailId}`).slice(0, 300),
       resendEmailId: emailId,
       remitente: remitente.slice(0, 320),
       buzonDestino,
@@ -225,8 +220,8 @@ export async function POST(peticion: Request) {
       html: correo.html?.slice(0, MAXIMO_BYTES) ?? null,
       // Sin fecha válida se usa la de llegada: nunca se confía en una futura.
       recibidoEn: Number.isNaN(recibido.getTime()) || recibido.getTime() > Date.now() ? new Date() : recibido,
-      // Sin la cabecera la carta queda «desconocida» y se retiene: es la salida segura.
-      autenticacion: autenticacionDe(cabecera(correo.headers, "authentication-results")),
+      // Sin la cabecera del servidor que recibe, la carta queda «desconocida» y se retiene: es la salida segura.
+      autenticacion: autenticacionRecibida(cabecerasDe(correo.headers, "authentication-results"), limpiarEnv(process.env.CORREO_AUTHSERV_ID)),
       adjuntos,
     });
 

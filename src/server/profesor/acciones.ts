@@ -848,6 +848,8 @@ export async function calificarInscripcionMateria(
   if (nota !== null && (!Number.isFinite(nota) || nota < 0 || nota > 100)) {
     return { estado: "nota_invalida" };
   }
+  // Cerrar una materia es ponerle nota; solo dejarla abierta puede ir sin ella.
+  if (nota === null && decision !== "activa") return { estado: "nota_invalida" };
 
   try {
     const actualizada = await consultarUna<{

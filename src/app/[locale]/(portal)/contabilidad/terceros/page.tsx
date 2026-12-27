@@ -5,6 +5,7 @@ import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { DialogoTercero } from "@/components/contabilidad/terceros/dialogo-tercero";
 import { ListaTerceros } from "@/components/contabilidad/terceros/lista-terceros";
 import { requerirPermiso } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { listarTerceros } from "@/server/contabilidad/terceros/consultas";
 
 export async function generateMetadata({
@@ -27,7 +28,8 @@ export default async function PaginaTerceros({
   const { locale } = await params;
   const { filtro, q } = await searchParams;
 
-  await requerirPermiso("contabilidad.leer");
+  const usuario = await requerirPermiso("contabilidad.leer");
+  const puedeRegistrar = usuarioTienePermiso(usuario, "contabilidad.registrar");
 
   const [t, terceros] = await Promise.all([
     getTranslations({ locale, namespace: "contab.terceros" }),
@@ -38,12 +40,10 @@ export default async function PaginaTerceros({
     <div className="space-y-6 animate-entrada">
       <EncabezadoPagina
         titulo={t("titulo")}
-        acciones={
-          <DialogoTercero />
-        }
+        acciones={puedeRegistrar && <DialogoTercero />}
       />
 
-      <ListaTerceros terceros={terceros} />
+      <ListaTerceros terceros={terceros} puedeRegistrar={puedeRegistrar} />
     </div>
   );
 }

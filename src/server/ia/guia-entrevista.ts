@@ -2,6 +2,7 @@ import "server-only";
 
 import { conversar, objetoDeJson } from "@/lib/ia";
 import { envolverDatos } from "@/lib/ia-seguridad";
+import { registrarUsoSuelto } from "@/server/ia/agente";
 import { MAXIMO_RESPUESTA, PREGUNTAS_GUIA, type TramoRespuesta } from "@/lib/guia-entrevista";
 
 /** Lo que se manda por llamada, sumando los tramos: no toda la entrevista (gasta menos y responde antes). */
@@ -30,7 +31,7 @@ export type ResultadoGuia = { estado: "ok"; respuestas: Record<string, string> }
  * cada pregunta ya hecha lo que respondió el estudiante. Es una PROPUESTA: el reclutador la corrobora al final, y
  * con lo corroborado se llena la ficha. Solo se aceptan id de la guía y textos acotados.
  */
-export async function responderPreguntas(tramos: readonly TramoRespuesta[]): Promise<ResultadoGuia> {
+export async function responderPreguntas(tramos: readonly TramoRespuesta[], usuarioId?: string): Promise<ResultadoGuia> {
   const validos = tramos
     .filter((t) => PREGUNTAS_GUIA.some((q) => q.id === t.id) && t.texto.trim().length >= 15)
     .slice(0, MAXIMO_PREGUNTAS);
@@ -48,6 +49,8 @@ export async function responderPreguntas(tramos: readonly TramoRespuesta[]): Pro
     [{ rol: "user", contenido: `${bloques.join("\n\n")}\n\nDevuelve el JSON con la respuesta de cada una.` }],
     { maximoTokens: 1200 },
   );
+
+  if (usuarioId) await registrarUsoSuelto(usuarioId, "uso" in r ? r.uso : undefined);
 
   if (r.estado === "sin_clave") return { estado: "sin_clave" };
   if (r.estado !== "ok") return { estado: "error" };

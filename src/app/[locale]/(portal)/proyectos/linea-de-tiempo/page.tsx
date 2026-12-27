@@ -159,7 +159,7 @@ export default async function PaginaGantt({
   const [academico, tareas, operaciones, clases360] = await Promise.all([
     familias.includes("academico") ? familiaAcademico(desde, hasta) : vacio,
     familias.includes("tareas") ? familiaTareas(desde, hasta, periodoEfectivo) : vacio,
-    familias.includes("operaciones") ? familiaOperaciones(desde, hasta) : vacio,
+    familias.includes("operaciones") ? familiaOperaciones(desde, hasta, { usuarioId: usuario.id, puedeTodo: mueveOperaciones }) : vacio,
     familias.includes("clases360") ? familiaClases360(desde, hasta) : vacio,
   ]);
 

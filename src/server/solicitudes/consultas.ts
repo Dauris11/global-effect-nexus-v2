@@ -1,5 +1,7 @@
+import type { PoolClient } from "pg";
 import { cache } from "react";
 
+import { obtenerUsuarioActual } from "@/lib/auth";
 import { consultar, consultarUna } from "@/lib/db";
 import { usuarioTienePermiso, type UsuarioConPermisos } from "@/lib/rbac";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
@@ -14,6 +16,7 @@ import {
   TIPOS_SOLICITUD,
 } from "@/lib/solicitudes";
 import { nombreDistinguible } from "@/server/estudiantes/homonimos";
+import { SQL_CANDIDATO_VISIBLE } from "@/server/habitudes/reclutamiento-nucleo";
 
 /**
  * Lectura de solicitudes (migración 0031).
@@ -459,18 +462,57 @@ export type EstudianteOpcion = { id: string; nombre: string; estado: string };
  * `soloEmbudo` es para quien no tiene `expedientes.leer` —Habitudes—: ese rol
  * solo conoce a sus candidatos, y la lista viaja entera al HTML aunque el
  * formulario la filtre después. Filtrar en el navegador no es control de
- * acceso; el recorte va aquí.
+ * acceso; el recorte va aquí. «Sus candidatos» es la misma regla de Reclutamiento:
+ * cada facilitador los suyos, la dirección todos.
  */
 export async function estudiantesParaSolicitud(
   soloEmbudo: boolean,
+  quien?: QuienPostula,
 ): Promise<EstudianteOpcion[]> {
+  const persona = soloEmbudo ? (quien ?? (await obtenerUsuarioActual())) : null;
+
+  if (soloEmbudo && !persona) return [];
+
   return consultar<EstudianteOpcion>(
-    `SELECT id, ${nombreDistinguible("estudiante")} AS nombre, estado::text AS estado
-       FROM estudiante
+    `SELECT e.id, ${nombreDistinguible("e")} AS nombre, e.estado::text AS estado
+       FROM estudiante e
       WHERE NOT $1
-         OR estado IN ('reclutado', 'postulado', 'academia_liderazgo')
-      ORDER BY estudiante.nombre
+         OR (e.estado IN ('reclutado', 'postulado', 'academia_liderazgo') AND ${SQL_CANDIDATO_VISIBLE})
+      ORDER BY e.nombre
       LIMIT 1000`,
-    [soloEmbudo],
+    [soloEmbudo, persona ? usuarioTienePermiso(persona, "habitudes.supervisar") : true, persona?.id ?? null, persona?.nombre ?? null],
   );
+}
+
+export type QuienPostula = UsuarioConPermisos & { id: string; nombre: string };
+
+/** ¿Puede esta persona nombrar a ese estudiante en una solicitud? La misma regla de la lista de arriba. */
+export async function puedeNombrarEstudiante(cliente: PoolClient, estudianteId: string, quien: QuienPostula): Promise<boolean> {
+  const { rowCount } = await cliente.query(
+    `SELECT 1 FROM estudiante e
+      WHERE e.id = $1
+        AND ($5::boolean
+             OR (e.estado IN ('reclutado', 'postulado', 'academia_liderazgo') AND ${SQL_CANDIDATO_VISIBLE}))`,
+    [estudianteId, usuarioTienePermiso(quien, "habitudes.supervisar"), quien.id, quien.nombre, usuarioTienePermiso(quien, "expedientes.leer")],
+  );
+
+  return Boolean(rowCount);
+}
+
+/** Ficha mínima de un candidato que todavía no existe, a nombre de quien lo trae: cada uno responde por sus fichas. */
+export async function crearCandidatoMinimo(cliente: PoolClient, nombre: string, quien: QuienPostula): Promise<string> {
+  const { rows } = await cliente.query<{ id: string }>(
+    `INSERT INTO estudiante (nombre, estado, reclutado_por)
+     VALUES ($1, 'postulado'::estado_estudiante, $2)
+     RETURNING id`,
+    [nombre, usuarioTienePermiso(quien, "expedientes.leer") ? null : quien.id],
+  );
+  const id = rows[0].id;
+
+  // Sus tres perfiles vacíos, por la misma razón que en `crearExpediente`. El resto lo completa administración.
+  await cliente.query(`INSERT INTO perfil_vivienda (estudiante_id) VALUES ($1)`, [id]);
+  await cliente.query(`INSERT INTO perfil_salud (estudiante_id) VALUES ($1)`, [id]);
+  await cliente.query(`INSERT INTO perfil_socioeconomico (estudiante_id) VALUES ($1)`, [id]);
+
+  return id;
 }

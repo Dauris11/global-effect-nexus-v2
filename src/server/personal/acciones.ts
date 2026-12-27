@@ -22,6 +22,7 @@ import {
   reiniciarContrasena,
 } from "@/lib/supabase/admin";
 import { borrarAvatar } from "@/lib/supabase/almacen";
+import { cerrarAccesosDe } from "@/server/auth/segundo-paso";
 import { encolarCorreo } from "@/server/compartidos/notificaciones";
 import { contrasenaTemporal, CORREO, darDeAlta } from "@/server/personal/alta";
 
@@ -170,6 +171,8 @@ export async function cambiarRol(
   const regla = await reglaDeAsignacion(admin.rolReal, id, { tipo: "rol", nuevoRol: rol });
 
   if (regla.error) return { estado: regla.error };
+  // La cuenta de un estudiante va atada a su expediente: su rol no se cambia desde Usuarios.
+  if (regla.objetivo?.rol === "estudiante") return { estado: "rol_invalido" };
 
   try {
     const cambiado = await consultarUna<{ id: string; antes: string }>(
@@ -303,6 +306,15 @@ export async function reiniciarAcceso(
     return { estado: "error" };
   }
 
+  // La clave ya cambió: si esto falla se avisa en el registro, pero la contraseña temporal tiene que llegar a pantalla.
+  const accesosCerrados = await cerrarAccesosDe(id, cuenta.auth_user_id).then(
+    () => true,
+    (error) => {
+      console.error("[personal] no se pudieron cerrar los accesos abiertos", error);
+      return false;
+    },
+  );
+
   try {
     const cabeceras = await headers();
     const origen = origenDelSitio(cabeceras);
@@ -341,7 +353,7 @@ export async function reiniciarAcceso(
     accion: "cuenta.acceso_reiniciado",
     entidad: "usuario",
     entidadId: id,
-    datos: { email: cuenta.email },
+    datos: { email: cuenta.email, accesos_cerrados: accesosCerrados },
   });
 
   refrescar();
@@ -500,7 +512,8 @@ export async function editarCuenta(
 
   if (nuevoRol !== actual.rol) {
     if (id === admin.id) return { estado: "no_permitido" };
-    if (!esRol(nuevoRol) || !ROLES_ASIGNABLES.includes(nuevoRol)) {
+    // La cuenta de un estudiante va atada a su expediente: su rol no se cambia desde Usuarios.
+    if (actual.rol === "estudiante" || !esRol(nuevoRol) || !ROLES_ASIGNABLES.includes(nuevoRol)) {
       return { estado: "rol_invalido" };
     }
     const reglaRol = await reglaDeAsignacion(admin.rolReal, id, { tipo: "rol", nuevoRol });

@@ -12,6 +12,7 @@ import { BotonNuevoPatrocinador } from "@/components/patrocinadores/panel-patroc
 import { TIPOS_PATROCINADOR } from "@/lib/patrocinadores";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
+import { veDineroPatrocinio } from "@/lib/dinero-patrocinio";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import {
   conteosPatrocinadoresPorEstado,
@@ -60,6 +61,8 @@ export default async function PaginaPatrocinadores({
   const usuario = await requerirPermiso("patrocinadores.leer");
   const puedeEscribir = usuarioTienePermiso(usuario, "patrocinadores.escribir");
 
+  const conMontos = veDineroPatrocinio(usuario);
+
   const busqueda = (q ?? "").trim().slice(0, 80);
   // Los parámetros se pueden manipular en la URL: lo que no esté en la lista se
   // ignora en vez de llegar al SQL.
@@ -91,7 +94,7 @@ export default async function PaginaPatrocinadores({
         title={t("title")}
         primaryAction={puedeEscribir ? (
           <NextIntlClientProvider messages={mensajes}>
-            <BotonNuevoPatrocinador />
+            <BotonNuevoPatrocinador conMontos={conMontos} />
           </NextIntlClientProvider>
         ) : undefined}
         secondaryActions={
@@ -125,6 +128,7 @@ export default async function PaginaPatrocinadores({
 
       <NextIntlClientProvider messages={mensajes}>
         <ListaPatrocinadores
+          conMontos={conMontos}
           patrocinadores={recortarPatrocinadores(filas)}
           puedeEscribir={puedeEscribir}
           hayMas={hayMasPatrocinadores(filas)}

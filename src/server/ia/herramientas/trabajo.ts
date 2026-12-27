@@ -14,6 +14,7 @@ import { retirarTarea } from "@/server/operaciones/insertar-tarea";
 import { guardarRecordatorios } from "@/server/push/recordatorios";
 import { crearTareasDeMinuta } from "@/server/reuniones/tareas-minuta";
 
+import { deCarrera, deEntrega, deInvitado, deMiTarea, deNotasFinales, deProyecto, deTareaDeReunion, deUniversidad } from "./sujetos";
 import type { Herramienta } from "./tipos";
 import { llano } from "@/lib/minuta-tareas";
 import { FECHA, UUID_RE, formulario, frase, texto } from "./util";
@@ -31,6 +32,7 @@ const reprogramarProyecto: Herramienta = {
   nivel: "confirmacion",
   permiso: "operaciones.escribir",
   resumir: (a, i) => frase(`Mover el cierre del proyecto al ${texto(a.nueva_fecha, 10)}`, `Move the project end to ${texto(a.nueva_fecha, 10)}`, i),
+  sujeto: deProyecto,
   async ejecutar(usuario, a) {
     const [id, fecha, vista] = [texto(a.proyecto_id, 40), texto(a.nueva_fecha, 10), texto(a.fecha_vista, 10)];
     if (!UUID_RE.test(id) || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return { ok: false, texto: "Falta el proyecto o la fecha." };
@@ -82,6 +84,7 @@ const pedirFecha: Herramienta = {
   nivel: "confirmacion",
   soloPersonal: true,
   resumir: (a, i) => frase(`Pedir el ${texto(a.nueva_fecha, 10)} como nueva fecha de la tarea`, `Ask to move the task to ${texto(a.nueva_fecha, 10)}`, i),
+  sujeto: deMiTarea,
   async ejecutar(usuario, a) {
     const [id, fecha] = [texto(a.tarea_id, 40), texto(a.nueva_fecha, 10)];
     const hoy = diaEnRD();
@@ -114,10 +117,11 @@ const pedirFecha: Herramienta = {
 const invitarEstudiante: Herramienta = {
   nombre: "invitar_estudiante",
   descripcion: "Propone crear la cuenta de un estudiante activo e invitarlo por correo. Necesita que su expediente tenga correo.",
-  esquema: { type: "object", properties: { estudiante_id: { type: "string", description: "UUID del estudiante." }, estudiante_nombre: { type: "string" } }, required: ["estudiante_id"] },
+  esquema: { type: "object", properties: { estudiante_id: { type: "string", description: "UUID del estudiante." } }, required: ["estudiante_id"] },
   nivel: "confirmacion",
   permiso: "usuarios.administrar",
-  resumir: (a, i) => frase(`Crear la cuenta de ${texto(a.estudiante_nombre, 60) || "un estudiante"} y enviarle la invitación`, `Create an account for ${texto(a.estudiante_nombre, 60) || "a student"} and invite them by email`, i),
+  resumir: (_a, i) => frase("Crear la cuenta de un estudiante y enviarle la invitación", "Create a student account and send the invitation by email", i),
+  sujeto: deInvitado,
   async ejecutar(_usuario, a) {
     const id = texto(a.estudiante_id, 40);
     const { estado, correo } = await crearCuentaEInvitar({ estado: "inicial" }, formulario({ estudiante: id }));
@@ -133,6 +137,7 @@ const ponerCarrera: Herramienta = {
   nivel: "confirmacion",
   permiso: "expedientes.escribir",
   resumir: (_a, i) => frase("Completar la carrera del expediente", "Fill in the student's degree", i),
+  sujeto: deCarrera,
   async ejecutar(usuario, a) {
     const [id, carrera] = [texto(a.estudiante_id, 40), texto(a.carrera_id, 40)];
     if (!UUID_RE.test(id) || !UUID_RE.test(carrera)) return { ok: false, texto: "Falta el estudiante o la carrera." };
@@ -164,6 +169,7 @@ const pedirNotasUniversidad: Herramienta = {
   nivel: "confirmacion",
   permiso: "expedientes.escribir",
   resumir: (a, i) => frase(`Pedir sus notas de ${texto(a.periodo, 20)} a los becados`, `Ask students for their ${texto(a.periodo, 20)} grades`, i),
+  sujeto: deUniversidad,
   async ejecutar(usuario, a) {
     const [id, periodo] = [texto(a.universidad_id, 40), texto(a.periodo, 20)];
     if (!UUID_RE.test(id) || !periodo) return { ok: false, texto: "Falta la universidad o el período." };
@@ -181,6 +187,7 @@ const ponerNotasFinales: Herramienta = {
   nivel: "confirmacion",
   algunPermiso: ["docencia.impartir", "calificaciones.registrar"],
   resumir: (_a, i) => frase("Poner las notas finales de la clase", "Set the class final grades", i),
+  sujeto: deNotasFinales,
   async ejecutar(_usuario, a) {
     const [clase, periodo] = [texto(a.clase_id, 40), texto(a.periodo_id, 40)];
     if (!UUID_RE.test(clase) || !UUID_RE.test(periodo)) return { ok: false, texto: "Falta la clase o el período." };
@@ -231,12 +238,13 @@ const calificarEntrega: Herramienta = {
   descripcion: "Propone la nota y el comentario de UNA entrega (entregas_por_calificar). El docente la aprueba.",
   esquema: {
     type: "object",
-    properties: { entrega_id: { type: "string" }, estudiante: { type: "string" }, nota: { type: "number", description: "De 0 al máximo de la tarea." }, comentario: { type: "string", description: "Devolución breve y amable para el estudiante." } },
-    required: ["entrega_id", "estudiante", "nota", "comentario"],
+    properties: { entrega_id: { type: "string" }, nota: { type: "number", description: "De 0 al máximo de la tarea." }, comentario: { type: "string", description: "Devolución breve y amable para el estudiante." } },
+    required: ["entrega_id", "nota", "comentario"],
   },
   nivel: "confirmacion",
   algunPermiso: ["docencia.impartir", "calificaciones.registrar"],
-  resumir: (a, i) => frase(`Calificar a ${texto(a.estudiante, 60)} con ${Number(a.nota)}: «${texto(a.comentario, 300)}»`, `Grade ${texto(a.estudiante, 60)} ${Number(a.nota)}: “${texto(a.comentario, 300)}”`, i),
+  resumir: (a, i) => frase(`Calificar con ${Number(a.nota)}: «${texto(a.comentario, 900)}»`, `Grade ${Number(a.nota)}: “${texto(a.comentario, 900)}”`, i),
+  sujeto: deEntrega,
   async ejecutar(_usuario, a) {
     const id = texto(a.entrega_id, 40);
     if (typeof a.nota !== "number") return { ok: false, texto: "Falta la nota." };
@@ -257,6 +265,7 @@ const crearTareaReunion: Herramienta = {
   nivel: "confirmacion",
   permiso: "operaciones.escribir",
   resumir: (a, i) => frase(`Crear la tarea de la reunión «${texto(a.que ?? a.linea, 100)}»`, `Create the meeting task “${texto(a.que ?? a.linea, 100)}”`, i),
+  sujeto: deTareaDeReunion,
   async ejecutar(usuario, a) {
     const [reunion, persona] = [texto(a.reunion_id, 40), texto(a.persona_id, 40)];
     if (!UUID_RE.test(reunion) || !UUID_RE.test(persona)) return { ok: false, texto: "Falta la reunión o la persona." };

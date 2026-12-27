@@ -152,6 +152,12 @@ export async function errorDeFactura(
   const mensaje = error instanceof Error ? error.message : "";
   if (mensaje.includes("falta el NCF")) return { estado: "ncf_requerido" };
   if (mensaje.includes("factura_proveedor_proveedor_id_ncf_key")) {
+    // Si la que choca está anulada no es un posible doble cobro: solo se avisa a quien la teclea, sin alerta al auditor.
+    const vigente = await consultarUna(
+      `SELECT 1 FROM contabilidad.factura_proveedor WHERE proveedor_id = $1 AND ncf = $2 AND estado <> 'anulada'`,
+      [factura.proveedorId, factura.ncf],
+    );
+    if (!vigente) return { estado: "factura_duplicada" };
     // Transacción aparte: la de la factura ya se deshizo.
     await enTransaccionComo(contexto, (cliente) =>
       cliente.query(

@@ -12,6 +12,7 @@ import { borrarIdentidad, crearIdentidad } from "@/lib/supabase/admin";
 import { programarDespachoPush } from "@/server/push/despacho";
 
 import { puedeEntrar, reunionDeSala, salaAbierta, type ReunionSala } from "./sala";
+import { cerrarSesion } from "./sfu";
 
 /**
  * El enlace compartido y la sala de espera (0223).
@@ -24,6 +25,8 @@ import { puedeEntrar, reunionDeSala, salaAbierta, type ReunionSala } from "./sal
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TOKEN = /^[\w-]{24,64}$/;
 const MAXIMO_EN_ESPERA = 20;
+/** `undefined_column` de Postgres. */
+const COLUMNA_INEXISTENTE = "42703";
 
 const huella = (texto: string) => createHash("sha256").update(texto).digest("hex");
 const nombreCookie = (reunionId: string) => `ge_sala_${reunionId}`;
@@ -237,15 +240,30 @@ export async function admitir(reunionId: string, invitadoId: string, quien: stri
   return hecho;
 }
 
-/** Rechazar a quien espera, o sacar a un invitado que ya estaba dentro. */
+/**
+ * Apunta la sesión de video de un invitado, para poder cerrarla si lo sacan. `false`: ya no está admitido. Mientras la
+ * base no tenga la columna no hay dónde apuntarla, y eso no lo deja fuera de la llamada.
+ */
+export async function anotarSesion(invitadoId: string, sesion: string): Promise<boolean> {
+  try {
+    return Boolean(await consultarUna("UPDATE reunion_invitado SET sfu_sesiones = array_append(sfu_sesiones, $2) WHERE id = $1 AND estado = 'admitido' RETURNING id", [invitadoId, sesion]));
+  } catch (error) {
+    if ((error as { code?: string }).code === COLUMNA_INEXISTENTE) return true;
+    throw error;
+  }
+}
+
+/** Rechazar a quien espera, o sacar a un invitado que ya estaba dentro: pierde el canal y se le corta el video. */
 export async function despedir(reunionId: string, invitadoId: string, quien: string): Promise<boolean> {
-  const fila = await consultarUna<{ auth_user_id: string | null }>(
-    `UPDATE reunion_invitado SET estado = CASE WHEN estado = 'espera' THEN 'rechazado' ELSE 'retirado' END,
+  // Por `to_jsonb`: sin la columna sale `null` en vez de fallar.
+  const fila = await consultarUna<{ auth_user_id: string | null; sesiones: string[] | null }>(
+    `UPDATE reunion_invitado i SET estado = CASE WHEN estado = 'espera' THEN 'rechazado' ELSE 'retirado' END,
             atendido_por = $3, atendido_en = now(), salio_en = CASE WHEN entro_en IS NOT NULL THEN now() END
-      WHERE id::text = $1 AND reunion_id = $2 AND (estado = 'espera' OR (estado = 'admitido' AND usuario_id IS NULL)) RETURNING auth_user_id`,
+      WHERE id::text = $1 AND reunion_id = $2 AND (estado = 'espera' OR (estado = 'admitido' AND usuario_id IS NULL)) RETURNING auth_user_id, to_jsonb(i)->'sfu_sesiones' AS sesiones`,
     [invitadoId, reunionId, quien],
   );
 
+  await Promise.all((fila?.sesiones ?? []).map((s) => cerrarSesion(s).catch((error) => console.error("[sala] video del invitado", error))));
   if (fila?.auth_user_id && (await borrarIdentidad(fila.auth_user_id))) await consultar("UPDATE reunion_invitado SET auth_user_id = NULL WHERE auth_user_id = $1", [fila.auth_user_id]);
 
   return Boolean(fila);

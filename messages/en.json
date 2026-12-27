@@ -2515,7 +2515,8 @@
         "invalido": "Elige la situación y escribe el motivo.",
         "faltan_datos_universidad": "Faltan la universidad, la carrera, el plan de estudios o la matrícula. Llénalos en «Editar» y vuelve a intentarlo.",
         "error": "No se pudo guardar. Inténtalo de nuevo."
-      }
+      },
+      "accountStillSuspended": "Active again, but the portal account is still suspended. Reactivate it in Users."
     },
     "quickCreate": {
       "title": "How do you want to register them?",
@@ -7166,7 +7167,8 @@
         "cuenta_cerrada": "The account is closed.",
         "error": "It could not be completed. Try again and, if it persists, tell the technical team.",
         "cuenta_con_movimientos": "The account or its sub-accounts already have entries: code, type and whether it accepts entries can't change. The name can.",
-        "cuenta_con_hijas": "The account has sub-accounts: it can't accept entries."
+        "cuenta_con_hijas": "The account has sub-accounts: it can't accept entries.",
+        "ejercicio_cerrado": "That year already has its annual closing, so its months cannot be reopened."
       },
       "codigos": {
         "vacioTitulo": "No transaction codes are defined",
@@ -8339,7 +8341,8 @@
           "error": "Could not save. Please try again."
         }
       },
-      "mismoUsuario": "You created this payroll: someone else has to approve it."
+      "mismoUsuario": "You created this payroll: someone else has to approve it.",
+      "netoConCentavos": "The net pay includes cents and cannot be paid in cash. Choose a bank account."
     },
     "activosFijos": {
       "antetitulo": "Accounting",
@@ -10292,7 +10295,8 @@
       "savedTitle": "Visit to {school} logged",
       "savedHint": "Did you meet a student for the Academy? Recruit from this visit and their file will be linked to it.",
       "recruitFromVisit": "Recruit a student from this visit",
-      "logAnother": "Log another visit"
+      "logAnother": "Log another visit",
+      "addPhotos": "Add photos to the visit"
     },
     "schools": {
       "school": "School",
@@ -10794,7 +10798,8 @@
         "enlace_invalido": "The link must be a full address starting with https://",
         "enlace_no_coincide": "The link isn't from the chosen platform. Change the platform or paste the right link.",
         "repeticion_invalida": "Choose when it stops repeating: a later date that gives at least two meetings.",
-        "error_iniciar": "Could not open the meeting. Please try again."
+        "error_iniciar": "Could not open the meeting. Please try again.",
+        "ya_cambio": "This meeting's status changed and it no longer allows that action. Reload the page."
       }
     },
     "liveRoom": {
@@ -11329,7 +11334,12 @@
     "finishTripConfirm": "Have you finished the trip?",
     "finishTripYes": "Yes, finished",
     "finishTripNo": "No, still driving",
-    "notHuman": "We could not confirm you are a person. Wait for the check to finish and try again."
+    "notHuman": "We could not confirm you are a person. Wait for the check to finish and try again.",
+    "otherStop": "Asked for {sube} → {baja} on the public form",
+    "unclosed": {
+      "title": "Trips from other days left open",
+      "close": "Close trip"
+    }
   },
   "permisosAdmin": {
     "title": "Permissions",
@@ -12394,7 +12404,10 @@
         "formato_no_admitido": "That file is not accepted: use PDF, image (JPG or PNG), Word or ZIP.",
         "zip_ejecutable": "The ZIP contains programs or paths that are not allowed.",
         "muy_grande": "The file is larger than 10 MB.",
-        "subida": "The file could not be uploaded and the task was not created. Try again."
+        "subida": "The file could not be uploaded and the task was not created. Try again.",
+        "sin_cierre": "This exam shows its review once it closes, so it needs a closing date.",
+        "cierre_antes_de_abrir": "The closing date must be later than the date the exam opens.",
+        "puntaje_con_notas": "Some submissions are already graded with the current points, so they can't be changed. Everything else can."
       },
       "createExam": "Create exam",
       "instructions": "Instructions",
@@ -14326,12 +14339,14 @@
     "titulo": {
       "convocada": "You're invited to: {titulo}",
       "cancelada": "Meeting cancelled: {titulo}",
-      "en_vivo": "Started: {titulo}"
+      "en_vivo": "Started: {titulo}",
+      "reprogramada": "New date: {titulo}"
     },
     "intro": {
       "convocada": "{organizador} invited you to a meeting.",
       "cancelada": "This meeting, called by {organizador}, was cancelled.",
-      "en_vivo": "{organizador}'s meeting has started. You can join now."
+      "en_vivo": "{organizador}'s meeting has started. You can join now.",
+      "reprogramada": "{organizador}'s meeting has a new date or time:"
     },
     "cuando": "{fecha}, {inicio} to {fin} (Dominican Republic time)",
     "serie": "Repeats {repeticion}: {total} meetings, until {hasta}.",

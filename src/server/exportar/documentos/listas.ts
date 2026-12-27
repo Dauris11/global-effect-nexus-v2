@@ -5,6 +5,7 @@ import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
 import { leerConsultaExpedientes } from "@/lib/filtros-expedientes";
 import { estudiantesEnRiesgo } from "@/server/academico/riesgo";
 import { listaExpedientes, type FilaExpediente } from "@/server/expedientes/consultas";
+import { verMontos } from "@/server/patrocinadores/montos";
 
 import { traducir } from "../traducir";
 import { nombreSeguro, type Documento } from "../documento";
@@ -155,19 +156,20 @@ export async function documentoEstudiantesPatrocinador(id: string): Promise<Docu
 
   if (!p) return null;
 
-  const filas = await consultar<{ nombre: string; universidad: string | null; carrera: string | null; indice: number | null; monto: number; desde: string; hasta: string | null; activa: boolean }>(
-    `SELECT e.nombre, u.siglas AS universidad, c.nombre AS carrera, indice_efectivo(e.id)::float8 AS indice, a.monto::float8 AS monto,
+  const conMontos = await verMontos();
+  const filas = await consultar<{ nombre: string; universidad: string | null; carrera: string | null; indice: number | null; monto: number | null; desde: string; hasta: string | null; activa: boolean }>(
+    `SELECT e.nombre, u.siglas AS universidad, c.nombre AS carrera, indice_efectivo(e.id)::float8 AS indice, CASE WHEN $2::boolean THEN a.monto::float8 END AS monto,
             a.fecha_inicio::text AS desde, a.fecha_fin::text AS hasta, (a.estado = 'activo') AS activa
        FROM asignacion_beca a JOIN estudiante e ON e.id = a.estudiante_id LEFT JOIN universidad u ON u.id = e.universidad_id LEFT JOIN carrera c ON c.id = e.carrera_id
       WHERE a.patrocinador_id = $1 ORDER BY (a.estado = 'activo') DESC, e.nombre`,
-    [id],
+    [id, conMontos],
   );
 
   return {
     titulo: `Estudiantes de ${p.nombre}`,
     subtitulo: `${p.pais ? `${p.pais} · ` : ""}${filas.filter((f) => f.activa).length} activos de ${filas.length}`,
     horizontal: true,
-    bloques: [{ tipo: "tabla", nombreHoja: "Estudiantes", columnas: ["Estudiante", "Universidad", "Carrera", "Índice", "Aporte", "Desde", "Hasta", "Beca"], alinear: ["l", "l", "l", "r", "r", "l", "l", "l"], filas: filas.map((f) => [f.nombre, f.universidad, f.carrera, idx(f.indice), f.monto.toFixed(2), f.desde, f.hasta, f.activa ? "Vigente" : "Finalizada"]) }],
+    bloques: [{ tipo: "tabla", nombreHoja: "Estudiantes", columnas: ["Estudiante", "Universidad", "Carrera", "Índice", ...(conMontos ? ["Aporte"] : []), "Desde", "Hasta", "Beca"], alinear: ["l", "l", "l", "r", ...(conMontos ? (["r"] as const) : []), "l", "l", "l"], filas: filas.map((f) => [f.nombre, f.universidad, f.carrera, idx(f.indice), ...(conMontos ? [(f.monto ?? 0).toFixed(2)] : []), f.desde, f.hasta, f.activa ? "Vigente" : "Finalizada"]) }],
     nombreArchivo: `estudiantes-${nombreSeguro(p.nombre)}`,
   };
 }

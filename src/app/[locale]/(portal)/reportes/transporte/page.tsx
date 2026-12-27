@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
 import { clavesDelPeriodo, leerPeriodo } from "@/lib/periodo-reporte";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import {
   pasajePorLugar,
   quienesMasUsan,
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 /**
  * Reportes › Transporte: guagua y pasaje en un período (día, semana, mes o año). Pide
- * `transporte.gestionar`, lo mismo que la pantalla de transporte de Operaciones.
+ * `transporte.gestionar`, lo mismo que la pantalla de transporte de Operaciones. Lo que se pagó de pasaje solo lo ve quien ve contabilidad.
  */
 export default async function ReporteTransporte({
   params,
@@ -43,7 +44,8 @@ export default async function ReporteTransporte({
 }) {
   const [{ locale }, filtros] = await Promise.all([params, searchParams]);
 
-  await requerirPermiso("transporte.gestionar");
+  const usuario = await requerirPermiso("transporte.gestionar");
+  const conDinero = usuarioTienePermiso(usuario, "contabilidad.leer");
 
   const hoy = claveDia();
   const p = leerPeriodo(filtros, hoy);
@@ -52,13 +54,13 @@ export default async function ReporteTransporte({
     getTranslations({ locale, namespace: "reports.menu" }),
     getTranslations({ locale, namespace: "reports.intro" }),
     resumenGuagua(p),
-    resumenPasaje(p),
+    resumenPasaje(p, conDinero),
     viajesMasLlenos(p),
     usoPorHorario(p),
     usoPorDiaSemana(p),
     usoPorParada(p),
     pasajePorLugar(p),
-    quienesMasUsan(p),
+    quienesMasUsan(p, conDinero),
     tendenciaTransporte(p),
   ]);
   // «RD$», como lo escribe la Fundación; el formato de moneda de Intl pondría «DOP».
@@ -106,7 +108,7 @@ export default async function ReporteTransporte({
         cifras={[
           { etiqueta: t("entregas"), valor: pasaje.entregas },
           { etiqueta: t("estudiantesPasaje"), valor: pasaje.estudiantes },
-          { etiqueta: t("monto"), valor: dinero.format(pasaje.monto) },
+          ...(pasaje.monto === null ? [] : [{ etiqueta: t("monto"), valor: dinero.format(pasaje.monto) }]),
         ]}
       />
 
@@ -129,16 +131,16 @@ export default async function ReporteTransporte({
       <TablaReporte
         titulo={t("quienes")}
         vacio={t("vacio")}
-        columnas={[{ etiqueta: t("estudiante") }, { etiqueta: t("viajesGuagua"), numero: true }, { etiqueta: t("entregas"), numero: true }, { etiqueta: t("monto"), numero: true }]}
+        columnas={[{ etiqueta: t("estudiante") }, { etiqueta: t("viajesGuagua"), numero: true }, { etiqueta: t("entregas"), numero: true }, ...(conDinero ? [{ etiqueta: t("monto"), numero: true }] : [])]}
         filas={quienes.map((q) => [
           <Link key={q.id} href={`/estudiantes/expedientes/${q.id}`} className="font-medium text-marca-700 hover:underline">
             {q.nombre}
           </Link>,
           q.viajes,
           q.pasajes,
-          q.monto > 0 ? dinero.format(q.monto) : "—",
+          ...(conDinero ? [q.monto ? dinero.format(q.monto) : "—"] : []),
         ])}
-        exportar={quienes.map((q) => [q.nombre, q.viajes, q.pasajes, q.monto])}
+        exportar={quienes.map((q) => [q.nombre, q.viajes, q.pasajes, ...(conDinero ? [q.monto ?? 0] : [])])}
       />
     </PageContainer>
   );

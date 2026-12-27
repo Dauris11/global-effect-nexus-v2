@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { VistaActivosFijos } from "@/components/contabilidad/activos-fijos/vista-activos-fijos";
 import { requerirPermiso } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import {
   listarActivosFijos,
   listarDepreciacionesMensuales,
@@ -18,7 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PaginaActivosFijos() {
-  await requerirPermiso("contabilidad.leer");
+  const usuario = await requerirPermiso("contabilidad.leer");
+  const puedeRegistrar = usuarioTienePermiso(usuario, "contabilidad.registrar");
   const t = await getTranslations("contab.activosFijos");
 
   const [activos, depreciaciones, categorias, centrosCosto, activosFisicos] = await Promise.all([
@@ -49,6 +51,8 @@ export default async function PaginaActivosFijos() {
         categorias={categorias}
         centrosCosto={centrosFormateados}
         activosFisicos={activosFisicos}
+        puedeRegistrar={puedeRegistrar}
+        puedeAprobar={usuarioTienePermiso(usuario, "contabilidad.aprobar")}
       />
     </div>
   );

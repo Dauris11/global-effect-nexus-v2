@@ -425,6 +425,10 @@ export function WidgetFlotanteIA({
           else pasos.push(paso);
         } else if (evento.t === "aprobacion") {
           tarjetas.push({ accionId: evento.accionId, resumen: evento.resumen });
+        } else if (evento.t === "guardada") {
+          // Desde ya, por si la conexión se corta: reintentar sigue en este chat y no abre otro.
+          conversacionRespuestaId = evento.conversacionId;
+          setConversacionId(evento.conversacionId);
         } else if (evento.t === "fin") {
           if (evento.conversacionId) conversacionRespuestaId = evento.conversacionId;
         } else if (evento.t === "consumo") {

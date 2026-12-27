@@ -41,6 +41,7 @@ const ACCIONES_PUBLICAS: Record<string, string> = {
   "server/auth/acciones-segundo-paso.ts::prepararTotp": "segundo paso: sesión sin verificar a propósito; con método activo exige sesión verificada",
   "server/auth/acciones-segundo-paso.ts::enviarCodigoCorreo": "segundo paso: sesión sin verificar a propósito; no envía si el método es la app",
   "server/auth/acciones-segundo-paso.ts::cambiarMetodoSegundoPaso": "exige sesionVerificada dentro",
+  "server/auth/acciones-segundo-paso.ts::cerrarOtrosAccesos": "sesión sin verificar a propósito (acaba de elegir su clave); solo toca la cuenta propia",
   "server/auth/acciones-segundo-paso.ts::olvidarDispositivos": "con método activo exige sesionVerificada dentro",
   "server/comida/acciones.ts::inscribirseAComida": "puerta pública del comedor (/comida), con tope por IP",
   "server/transporte/acciones.ts::inscribirPuntualDiaria": "puerta pública de transporte, con tope por IP",

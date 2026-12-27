@@ -5,22 +5,22 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
-import { requerirPermiso, requerirUsuario } from "@/lib/auth";
+import { requerirBeneficiosBeca, requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
 import { esPersona } from "@/lib/turnstile";
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import {
   fechaHoyRD,
   SQL_HOY_RD,
-  type PasajeroViaje,
   type TipoIncidenciaTransporte,
   type ViaInscripcion,
 } from "@/lib/transporte";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
-import { abrirViaje } from "./viaje";
+import { abrirViaje, cerrarViajeViejo, guardarIncidencia, guardarPosicion, marcarParada, viajesViejosAbiertos, type ViajeSinCerrar } from "./viaje";
 import { avisarArranque, avisarProgreso } from "./avisos";
-import { obtenerPasajerosHorario } from "./consultas";
+import { obtenerPasajerosHorario, type PasajeroEnLista } from "./consultas";
 import { estadoDelViaje, puedeArrancar, revisarLlamado } from "./espera";
 import { ultimoOdometro } from "./combustible";
 import { SALTO_MAXIMO_KM } from "@/lib/combustible";
@@ -56,7 +56,8 @@ export async function guardarInscripcionRecurrente(
     paradaDestinoId: string;
   }[],
 ): Promise<{ ok: boolean; mensaje?: string }> {
-  const usuario = await requerirUsuario();
+  // La guagua es de la beca: la misma puerta que su pantalla.
+  const usuario = await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
 
   if (!estudiante.id) {
@@ -372,8 +373,8 @@ export async function iniciarViaje(datos: {
 }
 
 /**
- * Posición GPS que transmite el dispositivo del chofer. Solo actualiza viajes
- * propios: el `chofer_id` en el WHERE impide mover la guagua de otro.
+ * Posición GPS que transmite el dispositivo del chofer. Solo mueve viajes
+ * propios, de hoy y abiertos (`guardarPosicion`).
  */
 export async function actualizarPosicionViaje(datos: {
   viajeId: string;
@@ -398,26 +399,7 @@ export async function actualizarPosicionViaje(datos: {
   }
 
   try {
-    const fila = await consultarUna<{ id: string }>(
-      `UPDATE transporte_viaje
-          SET lat_actual = $2,
-              lng_actual = $3,
-              rumbo = COALESCE($4, rumbo),
-              velocidad_kmh = COALESCE($5, velocidad_kmh),
-              parada_actual_id = COALESCE($6, parada_actual_id),
-              actualizado_en = now()
-        WHERE id = $1 AND chofer_id = $7
-        RETURNING id`,
-      [
-        datos.viajeId,
-        datos.lat,
-        datos.lng,
-        datos.rumbo ?? 0,
-        datos.velocidadKmh ?? 0,
-        datos.paradaActualId ?? null,
-        usuario.id,
-      ],
-    );
+    const fila = await guardarPosicion(usuario.id, datos);
 
     if (fila) {
       // El tope de 5 s se aplica aquí y no en el cliente: así un dispositivo
@@ -537,73 +519,7 @@ export async function reportarIncidencia(datos: {
   }
 
   try {
-    const registrada = await enTransaccion(async (cliente) => {
-      const viaje = await cliente.query<{ horario_id: string }>(
-        `SELECT horario_id FROM transporte_viaje WHERE id = $1 AND chofer_id = $2`,
-        [datos.viajeId, usuario.id],
-      );
-      const horarioId = viaje.rows[0]?.horario_id;
-      if (!horarioId) return false;
-
-      await cliente.query(
-        `INSERT INTO transporte_incidencia
-           (viaje_id, chofer_id, tipo, descripcion, lat, lng)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [
-          datos.viajeId,
-          usuario.id,
-          datos.tipo,
-          descripcion,
-          datos.lat ?? null,
-          datos.lng ?? null,
-        ],
-      );
-
-      if (datos.tipo === "averia_mecanica") {
-        await cliente.query(
-          `UPDATE transporte_viaje
-              SET estado = 'averiado', actualizado_en = now()
-            WHERE id = $1`,
-          [datos.viajeId],
-        );
-      }
-
-      const titulo =
-        datos.tipo === "averia_mecanica"
-          ? "Aviso de transporte: avería técnica"
-          : "Aviso de transporte: incidencia en ruta";
-
-      await cliente.query(
-        `INSERT INTO notificacion (usuario_id, titulo, mensaje, tipo, enlace)
-         SELECT DISTINCT convocados.usuario_id, $1, $2, 'alerta', '/portal/estudiante/transporte'
-           FROM (
-             SELECT e.usuario_id
-               FROM transporte_inscripcion_recurrente r
-               JOIN estudiante e ON e.id = r.estudiante_id
-              WHERE r.horario_id = $3
-                AND r.activo = true
-                AND r.dia_semana = EXTRACT(ISODOW FROM ${SQL_HOY_RD})::smallint
-             -- Los anotados solo para hoy también van en la guagua: antes la
-             -- alerta llegaba únicamente a los de horario semanal.
-             UNION
-             SELECT e.usuario_id
-               FROM transporte_inscripcion_diaria d
-               JOIN estudiante e ON e.id = d.estudiante_id
-              WHERE d.horario_id = $3
-                AND d.fecha = ${SQL_HOY_RD}
-             UNION
-             SELECT d.inscrito_por
-               FROM transporte_inscripcion_diaria d
-              WHERE d.horario_id = $3
-                AND d.fecha = ${SQL_HOY_RD}
-                AND d.via = 'estudiante'
-           ) convocados
-          WHERE convocados.usuario_id IS NOT NULL`,
-        [titulo, descripcion, horarioId],
-      );
-
-      return true;
-    });
+    const registrada = await enTransaccion((cliente) => guardarIncidencia(cliente, usuario.id, { ...datos, descripcion }));
 
     if (!registrada) return { ok: false, mensaje: "viaje_no_encontrado" };
 
@@ -638,21 +554,9 @@ export async function actualizarParadaViaje(datos: {
   }
 
   try {
-    const fila = await consultarUna<{ id: string }>(
-      `UPDATE transporte_viaje v
-          SET parada_actual_id = p.id,
-              lat_actual = COALESCE(v.lat_actual, p.lat),
-              lng_actual = COALESCE(v.lng_actual, p.lng),
-              actualizado_en = now()
-         FROM transporte_parada p
-        WHERE v.id = $1
-          AND v.chofer_id = $2
-          AND p.id = $3
-        RETURNING v.id`,
-      [datos.viajeId, usuario.id, datos.paradaId],
-    );
+    const marcada = await marcarParada(usuario.id, datos.viajeId, datos.paradaId);
 
-    if (!fila) return { ok: false, mensaje: "viaje_no_encontrado" };
+    if (!marcada) return { ok: false, mensaje: "viaje_no_encontrado" };
 
     refrescarTransporte();
     return { ok: true };
@@ -662,12 +566,44 @@ export async function actualizarParadaViaje(datos: {
   }
 }
 
+/** Viajes de días pasados que quedaron abiertos: el chofer ve los suyos; quien gestiona el transporte, todos. */
+export async function leerViajesSinCerrar(): Promise<ViajeSinCerrar[]> {
+  const usuario = await requerirUsuario();
+  const gestiona = usuarioTienePermiso(usuario, "transporte.gestionar");
+
+  if (!gestiona && !usuarioTienePermiso(usuario, "transporte.operar")) return [];
+
+  return viajesViejosAbiertos(gestiona ? null : usuario.id);
+}
+
+/** Cierra un viaje de un día pasado, sin avisar a nadie. El de hoy se termina con `finalizarViaje`. */
+export async function cerrarViajeSinCerrar(viajeId: string): Promise<{ ok: boolean }> {
+  const usuario = await requerirUsuario();
+  const gestiona = usuarioTienePermiso(usuario, "transporte.gestionar");
+
+  if (!UUID.test(viajeId) || (!gestiona && !usuarioTienePermiso(usuario, "transporte.operar"))) return { ok: false };
+
+  try {
+    const cerrado = await cerrarViajeViejo(viajeId, usuario.id, gestiona);
+
+    if (!cerrado) return { ok: false };
+    await registrar({ usuarioId: usuario.id, accion: "transporte.viaje_cerrado", entidad: "transporte_viaje", entidadId: viajeId });
+    refrescarTransporte();
+
+    return { ok: true };
+  } catch (error) {
+    console.error("[transporte] no se pudo cerrar el viaje pendiente", error);
+
+    return { ok: false };
+  }
+}
+
 /**
  * Pasajeros de un turno para el chofer cuando cambia de horario en pantalla.
  */
 export async function cargarPasajerosHorario(
   horarioId: string,
-): Promise<{ ok: boolean; pasajeros: PasajeroViaje[] }> {
+): Promise<{ ok: boolean; pasajeros: PasajeroEnLista[] }> {
   await requerirPermiso("transporte.operar");
 
   if (!UUID.test(horarioId)) return { ok: false, pasajeros: [] };

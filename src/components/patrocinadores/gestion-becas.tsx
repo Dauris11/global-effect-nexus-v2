@@ -38,7 +38,7 @@ type PatrocinadorOpcion = {
   id: string;
   nombre: string;
   pais: string | null;
-  monto_mensual: number;
+  monto_mensual: number | null;
 };
 
 /**
@@ -352,7 +352,7 @@ function FormularioVinculo({
             {patrocinadores.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.nombre}
-                {p.pais ? ` · ${p.pais}` : ""} · {formatoUsd(p.monto_mensual)}
+                {p.pais ? ` · ${p.pais}` : ""}{p.monto_mensual === null ? "" : ` · ${formatoUsd(p.monto_mensual)}`}
               </option>
             ))}
           </select>

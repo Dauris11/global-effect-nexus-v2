@@ -53,8 +53,11 @@ async function tareasQueHacenFalta(): Promise<TareaElly[]> {
 /** Crea las que faltan, actualiza la lista de las que siguen y cierra las que ya se resolvieron. Devuelve cuántas nuevas por persona. */
 export async function tareasDeElly(hoy: string, soloA?: string[]): Promise<Map<string, number>> {
   const quiere = (await tareasQueHacenFalta()).filter((t) => !soloA || soloA.includes(t.para));
-  const abiertas = await consultar<{ id: string; clave: string; titulo: string; descripcion: string | null }>(
-    `SELECT t.id, t.metadata->>'elly' AS clave, t.titulo, t.descripcion FROM tarea t
+  const abiertas = await consultar<{ id: string; clave: string; titulo: string; descripcion: string | null; para: string | null; asignados: string[]; activos: string[] }>(
+    `SELECT t.id, t.metadata->>'elly' AS clave, t.titulo, t.descripcion, t.metadata->>'para' AS para,
+            ARRAY(SELECT ta.usuario_id::text FROM tarea_asignado ta WHERE ta.tarea_id = t.id) AS asignados,
+            ARRAY(SELECT ta.usuario_id::text FROM tarea_asignado ta JOIN usuario u ON u.id = ta.usuario_id WHERE ta.tarea_id = t.id AND u.activo) AS activos
+       FROM tarea t
       WHERE t.metadata ? 'elly' AND t.estado NOT IN ('completada', 'cancelada')
         AND ($1::uuid[] IS NULL OR EXISTS (SELECT 1 FROM tarea_asignado ta WHERE ta.tarea_id = t.id AND ta.usuario_id = ANY($1::uuid[])))`,
     [soloA ?? null],
@@ -67,6 +70,17 @@ export async function tareasDeElly(hoy: string, soloA?: string[]): Promise<Map<s
 
     if (ya) {
       if (ya.titulo !== t.titulo || ya.descripcion !== descripcion) await consultar("UPDATE tarea SET titulo = $2, descripcion = $3 WHERE id = $1", [ya.id, t.titulo, descripcion]);
+      // Pasa a otra persona si quien la tenía ya no está, o si ahora le toca a otra y sigue en manos de la de antes.
+      // Si alguien del equipo la reasignó a mano, se respeta.
+      if (ya.activos.length === 0 || (ya.para !== null && ya.para !== t.para && ya.activos.includes(ya.para))) {
+        await enTransaccion(async (c) => {
+          await c.query("DELETE FROM tarea_asignado WHERE tarea_id = $1 AND (usuario_id = $2 OR usuario_id IN (SELECT id FROM usuario WHERE NOT activo))", [ya.id, ya.para]);
+          await c.query("INSERT INTO tarea_asignado (tarea_id, usuario_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", [ya.id, t.para]);
+          await c.query("UPDATE tarea SET metadata = metadata || jsonb_build_object('para', $2::text) WHERE id = $1", [ya.id, t.para]);
+        });
+        await registrar({ usuarioId: null, accion: "tarea.reasignada", entidad: "tarea", entidadId: ya.id, datos: { por: "elly", clave: t.clave, a: t.para } });
+        if (!ya.asignados.includes(t.para)) nuevas.set(t.para, (nuevas.get(t.para) ?? 0) + 1);
+      }
       continue;
     }
     // Si alguien la canceló o la dio por hecha sin resolverla, se le da una semana antes de volver a pedirla.
@@ -75,8 +89,8 @@ export async function tareasDeElly(hoy: string, soloA?: string[]): Promise<Map<s
     const id = await enTransaccion(async (c) => {
       const { rows } = await c.query<{ id: string }>(
         `INSERT INTO tarea (titulo, descripcion, visibilidad, prioridad, fecha_limite, estado, entidad_tipo, entidad_id, metadata)
-         VALUES ($1, $2, 'asignados', 'media', $3::date, 'por_hacer', $4, $5::uuid, jsonb_build_object('elly', $6::text)) RETURNING id`,
-        [t.titulo, descripcion, laborableTras(hoy, 3), t.entidad?.tipo ?? null, t.entidad?.id ?? null, t.clave],
+         VALUES ($1, $2, 'asignados', 'media', $3::date, 'por_hacer', $4, $5::uuid, jsonb_build_object('elly', $6::text, 'para', $7::text)) RETURNING id`,
+        [t.titulo, descripcion, laborableTras(hoy, 3), t.entidad?.tipo ?? null, t.entidad?.id ?? null, t.clave, t.para],
       );
       await c.query("INSERT INTO tarea_asignado (tarea_id, usuario_id) VALUES ($1, $2)", [rows[0].id, t.para]);
       return rows[0].id;

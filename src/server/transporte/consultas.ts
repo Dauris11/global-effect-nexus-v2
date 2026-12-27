@@ -13,6 +13,11 @@ import {
   type TransporteViaje,
 } from "@/lib/transporte";
 
+import { ORDEN_RECURRENTE, SQL_ORDEN_PUNTUAL, SQL_SIGUE_VIAJANDO } from "./reglas";
+
+/** Un pasajero en la lista del chofer. Si por el formulario público se pidió otra parada, viaja aparte para enseñar las dos. */
+export type PasajeroEnLista = PasajeroViaje & { otra_abordaje: string | null; otra_destino: string | null };
+
 /**
  * Columnas del viaje con su horario, chofer y parada actual. Una sola fuente:
  * antes el mismo SELECT estaba copiado cinco veces y se desalineaba.
@@ -241,7 +246,7 @@ export async function obtenerEstadoChofer(choferId: string): Promise<{
   viajeActivo: TransporteViaje | null;
   horarioSugerido: TransporteHorario | null;
   horariosDisponibles: TransporteHorario[];
-  pasajerosHoy: PasajeroViaje[];
+  pasajerosHoy: PasajeroEnLista[];
   paradasDisponibles: TransporteParada[];
   /** Horarios que este chofer ya completó hoy. */
   hechosHoy: string[];
@@ -295,14 +300,15 @@ export async function obtenerEstadoChofer(choferId: string): Promise<{
 /**
  * Pasajeros convocados a un horario en una fecha (hoy por defecto): los
  * recurrentes del día de la semana más los puntuales de ese día, sin repetir
- * a quien está en ambas listas.
+ * a quien está en ambas listas (`reglas.ts` dice cuál manda). A un estudiante se
+ * le nombra siempre como en su expediente.
  */
 export async function obtenerPasajerosHorario(
   horarioId: string,
   fecha?: string,
-): Promise<PasajeroViaje[]> {
+): Promise<PasajeroEnLista[]> {
   // $2 nulo = hoy en La Vega; así la fecha viaja siempre como parámetro.
-  return consultar<PasajeroViaje>(
+  return consultar<PasajeroEnLista>(
     `WITH dia AS (
        SELECT COALESCE($2::date, ${SQL_HOY_RD}) AS fecha
      ),
@@ -312,6 +318,8 @@ export async function obtenerPasajerosHorario(
               e.nombre,
               COALESCE(e.cedula, e.telefono) AS matricula_o_telefono,
               'recurrente' AS tipo,
+              ${ORDEN_RECURRENTE} AS orden_fila,
+              false AS publica,
               pa.nombre AS parada_abordaje_nombre,
               pd.nombre AS parada_destino_nombre,
               EXISTS (SELECT 1 FROM transporte_pasajero_dia s
@@ -324,15 +332,18 @@ export async function obtenerPasajerosHorario(
          CROSS JOIN dia
         WHERE r.horario_id = $1
           AND r.activo = true
+          AND ${SQL_SIGUE_VIAJANDO}
           AND r.dia_semana = EXTRACT(ISODOW FROM dia.fecha)::smallint
 
        UNION ALL
 
        SELECT d.id::text,
               COALESCE(d.estudiante_id::text, d.id::text),
-              d.nombre_beneficiario,
-              d.matricula_o_telefono,
+              COALESCE(e.nombre, d.nombre_beneficiario),
+              COALESCE(e.cedula, e.telefono, d.matricula_o_telefono),
               'diaria',
+              ${SQL_ORDEN_PUNTUAL},
+              d.via = 'publica',
               pa.nombre,
               pd.nombre,
               d.presente OR EXISTS (SELECT 1 FROM transporte_pasajero_dia s
@@ -340,6 +351,7 @@ export async function obtenerPasajerosHorario(
                                        AND s.clave = COALESCE(d.estudiante_id::text, d.id::text)
                                        AND s.abordo_en IS NOT NULL)
          FROM transporte_inscripcion_diaria d
+         LEFT JOIN estudiante e ON e.id = d.estudiante_id
          JOIN transporte_parada pa ON pa.id = d.parada_abordaje_id
          JOIN transporte_parada pd ON pd.id = d.parada_destino_id
          CROSS JOIN dia
@@ -348,13 +360,23 @@ export async function obtenerPasajerosHorario(
      )
      SELECT id, clave_dedup AS clave, nombre, matricula_o_telefono, tipo,
             parada_abordaje_nombre, parada_destino_nombre, presente,
+            otra.abordaje AS otra_abordaje, otra.destino AS otra_destino,
             EXISTS (SELECT 1 FROM transporte_pasajero_dia s CROSS JOIN dia
                      WHERE s.fecha = dia.fecha AND s.horario_id = $1 AND s.clave::text = clave_dedup AND s.salio_en IS NOT NULL) AS se_fue
        FROM (
          SELECT DISTINCT ON (clave_dedup) *
            FROM combinados
-          ORDER BY clave_dedup, tipo ASC
+          ORDER BY clave_dedup, orden_fila, id
        ) sin_repetidos
+       LEFT JOIN LATERAL (
+         SELECT c.parada_abordaje_nombre AS abordaje, c.parada_destino_nombre AS destino
+           FROM combinados c
+          WHERE c.publica AND c.clave_dedup = sin_repetidos.clave_dedup
+            AND (c.parada_abordaje_nombre, c.parada_destino_nombre)
+                IS DISTINCT FROM (sin_repetidos.parada_abordaje_nombre, sin_repetidos.parada_destino_nombre)
+          ORDER BY c.id
+          LIMIT 1
+       ) otra ON true
       ORDER BY nombre ASC`,
     [horarioId, fecha ?? null],
   );
@@ -426,7 +448,7 @@ export type IncidenciaAdminTransporte = TransporteIncidencia & {
  */
 export async function obtenerResumenAdminTransporte(): Promise<{
   turnos: TurnoConConteoAdmin[];
-  pasajerosPorHorario: Record<string, PasajeroViaje[]>;
+  pasajerosPorHorario: Record<string, PasajeroEnLista[]>;
   incidenciasRecientes: IncidenciaAdminTransporte[];
 }> {
   const [horarios, viajesHoy, incidenciasRecientes] = await Promise.all([

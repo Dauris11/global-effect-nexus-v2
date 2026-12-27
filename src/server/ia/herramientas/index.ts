@@ -11,7 +11,7 @@ import { HERRAMIENTAS_COMUNIDAD } from "./comunidad";
 import { HERRAMIENTAS_CONTABILIDAD } from "./contabilidad";
 import { HERRAMIENTAS_GENERALES } from "./generales";
 import { HERRAMIENTAS_PENDIENTES } from "./pendientes";
-import type { Herramienta } from "./tipos";
+import { PROHIBIDAS, type Herramienta, type UsuarioHerramienta } from "./tipos";
 import { HERRAMIENTAS_TRABAJO } from "./trabajo";
 
 /**
@@ -37,6 +37,7 @@ export function puedeUsarHerramienta(
   herramienta: Herramienta,
   modo: "consultas" | "acciones" = "acciones",
 ): boolean {
+  if ((PROHIBIDAS as readonly string[]).includes(herramienta.nombre)) return false;
   if (herramienta.soloPersonal && usuario.rol === "estudiante") return false;
   if (
     herramienta.roles &&
@@ -72,6 +73,33 @@ export function herramientasVisibles(
 
 export function buscarHerramienta(nombre: string): Herramienta | undefined {
   return HERRAMIENTAS.find((h) => h.nombre === nombre);
+}
+
+/** Lo que cabe en una lista de `ai_accion` (`sanitizar` la corta ahí). */
+const MAXIMO_LISTA = 20;
+
+/** Por qué no se puede usar con esos argumentos, dicho al modelo para que lo corrija, o `null`. */
+export function argumentosInvalidos(herramienta: Herramienta, argumentos: Record<string, unknown>): string | null {
+  for (const [clave, valor] of Object.entries(argumentos)) {
+    const opciones = (herramienta.esquema.properties?.[clave] as { enum?: readonly string[] } | undefined)?.enum;
+
+    if (opciones && valor !== null && valor !== undefined && valor !== "" && !opciones.includes(String(valor))) {
+      return `Valor no admitido en «${clave}». Usa uno de: ${opciones.join(", ")}.`;
+    }
+    // Una propuesta se guarda tal cual se aprueba: si no cabe entera, se parte en vez de perder el final.
+    if (herramienta.nivel === "confirmacion" && Array.isArray(valor) && valor.length > MAXIMO_LISTA) {
+      return `«${clave}» trae ${valor.length} elementos y el máximo por propuesta es ${MAXIMO_LISTA}: divídelo en varias propuestas.`;
+    }
+  }
+
+  return null;
+}
+
+/** El texto de la tarjeta de aprobación: qué se va a hacer y sobre quién. `null` si no hay a quién. */
+export async function textoDePropuesta(herramienta: Herramienta, usuario: UsuarioHerramienta, argumentos: Record<string, unknown>, idioma: "es" | "en"): Promise<string | null> {
+  const sujeto = herramienta.sujeto ? await herramienta.sujeto(usuario, argumentos) : "";
+
+  return sujeto === null ? null : [herramienta.resumir(argumentos, idioma), sujeto].filter(Boolean).join(" · ");
 }
 
 export function definiciones(lista: readonly Herramienta[]): HerramientaModelo[] {

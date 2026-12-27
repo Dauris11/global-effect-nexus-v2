@@ -4,11 +4,15 @@ import { consultar } from "@/lib/db";
 const YA_PASO = `r.tipo <> 'clase' AND r.estado <> 'cancelada' AND to_char(r.fecha, 'YYYY-MM') = $1
   AND ((r.fecha + r.hora_fin) AT TIME ZONE 'America/Santo_Domingo') < now()`;
 
-export type FilaReunionReporte = { id: string; titulo: string; fecha: string; convocados: number; asistieron: number; ausentes: number; justificados: number; sin_marcar: number; minutos: number };
+export type FilaReunionReporte = { id: string; titulo: string; fecha: string; convocados: number; asistieron: number; ausentes: number; justificados: number; sin_marcar: number; minutos: number; abre: boolean };
 
-export async function asistenciaPorReunion(mes: string): Promise<FilaReunionReporte[]> {
+/** `abre`: si esta persona puede abrir el acta, con la regla de `reunionDeSala`. `gestionaTodas` = `reuniones.gestionar` y `reuniones.ver_todas`. */
+export async function asistenciaPorReunion(mes: string, usuarioId: string, gestionaTodas: boolean): Promise<FilaReunionReporte[]> {
   return consultar<FilaReunionReporte>(
     `SELECT r.id, r.titulo, to_char(r.fecha, 'YYYY-MM-DD') AS fecha, count(rp.id)::int AS convocados,
+            ($3::boolean OR r.organizador_usuario_id = $2 OR EXISTS (
+              SELECT 1 FROM reunion_participante x LEFT JOIN estudiante xe ON xe.id = x.estudiante_id
+               WHERE x.reunion_id = r.id AND coalesce(x.usuario_id, xe.usuario_id) = $2)) AS abre,
             count(*) FILTER (WHERE rp.asistencia = 'asistio')::int AS asistieron,
             count(*) FILTER (WHERE rp.asistencia = 'ausente')::int AS ausentes,
             count(*) FILTER (WHERE rp.asistencia = 'justificada')::int AS justificados,
@@ -17,7 +21,7 @@ export async function asistenciaPorReunion(mes: string): Promise<FilaReunionRepo
        FROM reunion r LEFT JOIN reunion_participante rp ON rp.reunion_id = r.id
       WHERE ${YA_PASO}
       GROUP BY r.id ORDER BY r.fecha DESC, r.hora_inicio DESC`,
-    [mes],
+    [mes, usuarioId, gestionaTodas],
   );
 }
 

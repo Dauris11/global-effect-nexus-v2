@@ -1,12 +1,14 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirRol, requerirUsuario } from "@/lib/auth";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { subirEntrega } from "@/lib/supabase/almacen";
+import { borrarDocumento, subirEntrega } from "@/lib/supabase/almacen";
 import { MAXIMO_TEXTO_ENTREGA } from "@/lib/tareas-entrega";
 import { EXAMEN_PUBLICADO, INSCRITO_EN_ASIGNACION, revisarArchivoEntrega } from "@/server/compartidos/archivo-entrega";
 import { leerArchivo } from "@/server/subidas/leer";
@@ -35,7 +37,9 @@ export type ResultadoMoodle = {
  *   · La tarea tiene que ser de una clase donde está inscrito (carrera o 360):
  *     con el id de una tarea ajena no se puede entregar. Si no encaja, se
  *     responde igual que si no existiera.
- *   · El archivo SE SUBE AQUÍ, a Storage, con una ruta hecha de ids. Antes el
+ *   · El archivo SE SUBE AQUÍ, a Storage, con una ruta hecha de ids y distinta
+ *     en cada entrega: el que ya estaba no se toca hasta que la nueva queda
+ *     guardada, y entonces se borra. Antes el
  *     navegador mandaba una URL inventada y el docente nunca podía abrirla.
  *   · Tamaño, formato y plazo se comprueban contra el archivo real y contra
  *     lo que la tarea permite, no contra lo que declare el cliente.
@@ -114,6 +118,14 @@ export async function entregarTareaMoodleAction(
       return { ok: false, mensaje: "sin_contenido" };
     }
 
+    const vencida = asignacion.fecha_vencimiento
+      ? new Date(asignacion.fecha_vencimiento) < new Date()
+      : false;
+
+    if (vencida && !asignacion.permite_entregas_tardias) {
+      return { ok: false, mensaje: "plazo_vencido" };
+    }
+
     let ruta: string | null = null;
     let nombre: string | null = null;
     let formato: string | null = null;
@@ -125,7 +137,7 @@ export async function entregarTareaMoodleAction(
 
       // Ruta con ids de la base, nunca con el nombre que eligió el estudiante.
       const subida = await subirEntrega(
-        `entregas/${asignacionId}/${estudiante.id}.${revisado.extension}`,
+        `entregas/${asignacionId}/${estudiante.id}-${randomUUID()}.${revisado.extension}`,
         archivo,
         revisado.tipo,
       );
@@ -137,17 +149,14 @@ export async function entregarTareaMoodleAction(
       tamanoMb = revisado.tamanoMb;
     }
 
-    const vencida = asignacion.fecha_vencimiento
-      ? new Date(asignacion.fecha_vencimiento) < new Date()
-      : false;
-
-    if (vencida && !asignacion.permite_entregas_tardias) {
-      return { ok: false, mensaje: "plazo_vencido" };
-    }
-
     const estadoFinal = vencida ? "tarde" : "entregado";
 
-    await enTransaccion(async (cliente) => {
+    const reemplazado = await enTransaccion(async (cliente) => {
+      const { rows: previas } = await cliente.query<{ archivo_url: string | null }>(
+        "SELECT archivo_url FROM public.entrega_estudiante WHERE asignacion_id = $1 AND estudiante_id = $2 FOR UPDATE",
+        [asignacionId, estudiante.id],
+      );
+
       await cliente.query(
         `INSERT INTO public.entrega_estudiante (
            asignacion_id, estudiante_id, estado, archivo_url, archivo_nombre,
@@ -192,17 +201,29 @@ export async function entregarTareaMoodleAction(
           .join(" — ");
         await cliente.query(
           `INSERT INTO public.notificacion (usuario_id, titulo, mensaje, tipo, enlace)
-           SELECT u.id, $2, $3, 'tarea', '/academico/global-effect-360'
+           SELECT u.id, $2, $3, 'tarea', '/portal/profesor/por-calificar?tarea=' || $4::text
              FROM public.usuario u
             WHERE u.id = $1 AND u.activo`,
           [
             asignacion.docente_usuario_id,
             `${asignacion.materia} · ${asignacion.titulo}`,
             detalleEntrega,
+            asignacionId,
           ],
         );
       }
+
+      return ruta ? (previas[0]?.archivo_url ?? null) : null;
+    }).catch(async (error) => {
+      // Sin fila que lo nombre, el archivo recién subido se quedaría huérfano.
+      await borrarDocumento(ruta);
+      throw error;
     });
+
+    // Ya guardada la nueva: si esto falla sobra un archivo, no se pierde ninguno. Solo lo que esta acción subió.
+    if (reemplazado?.startsWith(`entregas/${asignacionId}/${estudiante.id}`)) {
+      await borrarDocumento(reemplazado);
+    }
 
     await registrar({
       usuarioId: usuario.id,

@@ -11,6 +11,7 @@ import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
 import { ListaSanciones } from "@/components/sanciones/lista-sanciones";
 import type { Sancion } from "@/lib/sanciones";
 import type { SeguimientoExpediente } from "@/server/expedientes/seguimiento";
+import { verMontos } from "@/server/patrocinadores/montos";
 
 import { Paginado } from "@/components/app/paginado";
 const Marca = ({ si }: { si: boolean }) =>
@@ -92,7 +93,7 @@ export async function TabSeguimiento({ e, seg, sanciones, puedeEditar }: { e: Ex
 }
 
 export async function TabPatrocinio({ seg }: { seg: SeguimientoExpediente }) {
-  const [t, idioma] = await Promise.all([getTranslations("records"), getLocale()]);
+  const [t, idioma, conMontos] = await Promise.all([getTranslations("records"), getLocale(), verMontos()]);
   const lang = idioma === "en" ? "en" : "es";
   const dinero = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-DO", { style: "currency", currency: "USD" });
 
@@ -110,7 +111,7 @@ export async function TabPatrocinio({ seg }: { seg: SeguimientoExpediente }) {
               <Badge variant={a.activa ? "marca" : "neutra"}>{a.activa ? t("v2.sponsor.active") : t("v2.sponsor.ended")}</Badge>
             </div>
             <p className="texto-meta">
-              {dinero.format(a.monto)} · {t("v2.sponsor.since", { date: fechaCorta(a.desde, lang) })}
+              {conMontos && `${dinero.format(a.monto)} · `}{t("v2.sponsor.since", { date: fechaCorta(a.desde, lang) })}
               {a.hasta ? ` · ${t("v2.sponsor.until", { date: fechaCorta(a.hasta, lang) })}` : ""}
               {a.pais ? ` · ${a.pais}` : ""}
             </p>

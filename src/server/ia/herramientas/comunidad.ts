@@ -15,6 +15,7 @@ import { encolarCorreoAPatrocinador } from "@/server/patrocinadores/renovacion";
 import { guardarRecordatorios } from "@/server/push/recordatorios";
 import { obtenerResumenAdminTransporte } from "@/server/transporte/consultas";
 
+import { deCarta, deCartaYBecado, deEstudiante, deInscripcionComida, dePatrocinador, deViaje } from "./sujetos";
 import type { Herramienta } from "./tipos";
 import { UUID_RE, formulario, frase, texto } from "./util";
 
@@ -53,6 +54,7 @@ const enviarCarta: Herramienta = {
   nivel: "confirmacion",
   permiso: "patrocinadores.escribir",
   resumir: (_a, i) => frase("Enviar la carta a su patrocinador", "Send the letter to the sponsor", i),
+  sujeto: deCarta,
   async ejecutar(usuario, a) {
     const [id, huella] = [texto(a.carta_id, 40), texto(a.huella, 40)];
     if (!UUID_RE.test(id)) return { ok: false, texto: "Falta la carta." };
@@ -73,6 +75,7 @@ const vincular: Herramienta = {
   nivel: "confirmacion",
   permiso: "patrocinadores.escribir",
   resumir: (_a, i) => frase("Vincular la carta al becado", "Link the letter to the student", i),
+  sujeto: deCartaYBecado,
   async ejecutar(_usuario, a) {
     const [id, estudiante] = [texto(a.carta_id, 40), texto(a.estudiante_id, 40)];
     await vincularCarta(formulario({ carta: id, estudiante }));
@@ -89,6 +92,7 @@ const revisarOtraVez: Herramienta = {
   nivel: "confirmacion",
   permiso: "patrocinadores.escribir",
   resumir: (_a, i) => frase("Volver a revisar la carta", "Review the letter again", i),
+  sujeto: deCarta,
   async ejecutar(_usuario, a) {
     const id = texto(a.carta_id, 40);
     if (!UUID_RE.test(id) || !["retenido", "sin_patrocinador"].includes((await estadoDeCarta(id)) ?? "")) return { ok: false, texto: "Esa carta ya se resolvió." };
@@ -110,6 +114,7 @@ const escribirPatrocinador: Herramienta = {
   permiso: "patrocinadores.escribir",
   // Entero: quien aprueba tiene que leer lo que va a salir.
   resumir: (a, i) => `${frase("Escribir al patrocinador", "Email the sponsor", i)} · «${texto(a.asunto, 120)}»: ${texto(a.mensaje, 900)}`,
+  sujeto: dePatrocinador,
   async ejecutar(usuario, a) {
     const [id, asunto, mensaje, vence] = [texto(a.patrocinador_id, 40), texto(a.asunto, 120), texto(a.mensaje, 900), texto(a.vence, 10)];
     if (!UUID_RE.test(id) || !asunto || !mensaje) return { ok: false, texto: "Falta el patrocinador, el asunto o el mensaje." };
@@ -145,6 +150,7 @@ const darPlato: Herramienta = {
   nivel: "confirmacion",
   permiso: "operaciones.escribir",
   resumir: (_a, i) => frase("Dar el plato libre a quien espera", "Give the free lunch to the next in line", i),
+  sujeto: deInscripcionComida,
   async ejecutar(_usuario, a) {
     const id = texto(a.inscripcion_id, 40);
     const r = await revisarEspera(id, "inscrito");
@@ -173,6 +179,7 @@ const cambiarListaComedor: Herramienta = {
   nivel: "confirmacion",
   permiso: "operaciones.escribir",
   resumir: (a, i) => (a.accion === "quitar" ? frase("Quitar del almuerzo de hoy", "Remove from today's lunch", i) : frase("Apuntar al almuerzo de hoy", "Add to today's lunch", i)),
+  sujeto: deEstudiante,
   async ejecutar(_usuario, a) {
     const [id, accion] = [texto(a.estudiante_id, 40), texto(a.accion, 10)];
     if (!UUID_RE.test(id) || (accion !== "apuntar" && accion !== "quitar")) return { ok: false, texto: "Falta el estudiante o qué hacer." };
@@ -217,6 +224,7 @@ const cerrarViaje: Herramienta = {
   nivel: "confirmacion",
   algunPermiso: ["transporte.gestionar", "transporte.operar"],
   resumir: (_a, i) => frase("Cerrar el viaje que quedó abierto", "Close the trip left open", i),
+  sujeto: deViaje,
   async ejecutar(usuario, a) {
     const id = texto(a.viaje_id, 40);
     if (!UUID_RE.test(id)) return { ok: false, texto: "Falta el viaje." };

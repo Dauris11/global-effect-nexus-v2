@@ -22,12 +22,16 @@ export function VistaActivosFijos({
   categorias,
   centrosCosto,
   activosFisicos,
+  puedeRegistrar,
+  puedeAprobar,
 }: {
   activos: ActivoFijoContable[];
   depreciaciones: DepreciacionMensualResumen[];
   categorias: CategoriaActivo[];
   centrosCosto: Array<{ id: string; codigo: string; nombre: string }>;
   activosFisicos: Array<{ id: string; codigo: string; nombre: string }>;
+  puedeRegistrar: boolean;
+  puedeAprobar: boolean;
 }) {
   const t = useTranslations("contab.activosFijos");
   const [tabActiva, setTabActiva] = useState("activos");
@@ -88,12 +92,14 @@ export function VistaActivosFijos({
           </TabsList>
 
           <div className="flex shrink-0 flex-wrap gap-2">
-            <DialogoDepreciacion />
-            <DialogoActivoFijo
-              categorias={categorias}
-              centrosCosto={centrosCosto}
-              activosFisicos={activosFisicos}
-            />
+            {puedeAprobar && <DialogoDepreciacion />}
+            {puedeRegistrar && (
+              <DialogoActivoFijo
+                categorias={categorias}
+                centrosCosto={centrosCosto}
+                activosFisicos={activosFisicos}
+              />
+            )}
           </div>
         </div>
 

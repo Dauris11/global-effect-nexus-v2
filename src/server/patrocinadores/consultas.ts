@@ -1,4 +1,5 @@
 import { consultar, consultarUna } from "@/lib/db";
+import { verMontos } from "@/server/patrocinadores/montos";
 
 /**
  * Patrocinadores: quién sostiene la Fundación y con cuánto.
@@ -10,6 +11,8 @@ import { consultar, consultarUna } from "@/lib/db";
  * este número. Si algún día se factura desde aquí, el cálculo tiene que
  * quedarse en la base (`sum(monto_mensual)` en SQL, como está) y nunca
  * recomponerse en JavaScript.
+ *
+ * Todo monto sale en NULL para quien no ve dinero de patrocinio (`verMontos`).
  */
 
 /** Tope de filas del directorio. */
@@ -25,7 +28,8 @@ export type PatrocinadorFila = {
   /** Idioma al que se traducen las cartas de sus becados. */
   idioma: "es" | "en";
   estado: string;
-  monto_mensual: number;
+  /** NULL si quien mira no ve montos. */
+  monto_mensual: number | null;
   notas: string | null;
   /** Becados enlazados a este patrocinador, para saber si se puede retirar. */
   becados: number;
@@ -60,7 +64,7 @@ export async function directorioPatrocinadores({
             p.pais,
             p.idioma,
             p.estado,
-            coalesce(p.monto_mensual, 0)::float8 AS monto_mensual,
+            CASE WHEN $6::boolean THEN coalesce(p.monto_mensual, 0)::float8 END AS monto_mensual,
             p.notas,
             (SELECT count(*)::int FROM asignacion_beca a
               WHERE a.patrocinador_id = p.id AND a.estado = 'activo') AS becados
@@ -73,7 +77,7 @@ export async function directorioPatrocinadores({
         AND ($5::text IS NULL OR p.pais = $5)
       ORDER BY p.estado, p.nombre
       LIMIT $4`,
-    [busqueda?.trim() || null, tipo || null, estado || null, TOPE + 1, pais || null],
+    [busqueda?.trim() || null, tipo || null, estado || null, TOPE + 1, pais || null, await verMontos()],
   );
 }
 
@@ -81,7 +85,7 @@ export type ResumenPatrocinio = {
   total: number;
   activos: number;
   paises: number;
-  aporte: number;
+  aporte: number | null;
 };
 
 /**
@@ -104,17 +108,17 @@ export async function resumenDePatrocinio({
     `SELECT count(*)::int AS total,
             count(*) FILTER (WHERE p.estado = 'activo')::int AS activos,
             count(DISTINCT p.pais) FILTER (WHERE p.pais IS NOT NULL)::int AS paises,
-            coalesce(sum(p.monto_mensual) FILTER (WHERE p.estado = 'activo'), 0)::float8 AS aporte
+            CASE WHEN $4::boolean THEN coalesce(sum(p.monto_mensual) FILTER (WHERE p.estado = 'activo'), 0)::float8 END AS aporte
        FROM patrocinador p
       WHERE ($1::text IS NULL
              OR p.nombre ILIKE '%' || $1 || '%'
              OR p.pais   ILIKE '%' || $1 || '%')
         AND ($2::text IS NULL OR p.tipo::text = $2)
         AND ($3::text IS NULL OR p.estado = $3)`,
-    [busqueda?.trim() || null, tipo || null, estado || null],
+    [busqueda?.trim() || null, tipo || null, estado || null, await verMontos()],
   );
 
-  return fila ?? { total: 0, activos: 0, paises: 0, aporte: 0 };
+  return fila ?? { total: 0, activos: 0, paises: 0, aporte: null };
 }
 
 /**
@@ -227,7 +231,7 @@ export async function becadosConPatrocinio(
             a.patrocinador_id,
             p.nombre AS patrocinador,
             p.pais,
-            a.monto::float8 AS monto,
+            CASE WHEN $2::boolean THEN a.monto::float8 END AS monto,
             a.fecha_inicio::text AS desde,
             (SELECT count(*)::int FROM asignacion_beca h
               WHERE h.estudiante_id = e.id AND h.estado <> 'activo') AS anteriores
@@ -249,7 +253,7 @@ export async function becadosConPatrocinio(
              OR coalesce(c.nombre, e.programa) ILIKE '%' || $1 || '%'
              OR p.nombre     ILIKE '%' || $1 || '%')
       ORDER BY (a.id IS NULL) DESC, e.nombre`,
-    [busqueda?.trim() || null],
+    [busqueda?.trim() || null, await verMontos()],
   );
 }
 
@@ -257,7 +261,7 @@ export type ResumenBecas = {
   becados: number;
   asignados: number;
   sin_asignar: number;
-  comprometido: number;
+  comprometido: number | null;
 };
 
 /**
@@ -274,7 +278,7 @@ export async function resumenDeBecas(): Promise<ResumenBecas> {
     `SELECT count(*)::int AS becados,
             count(a.id)::int AS asignados,
             (count(*) - count(a.id))::int AS sin_asignar,
-            coalesce(sum(a.monto), 0)::float8 AS comprometido
+            CASE WHEN $1::boolean THEN coalesce(sum(a.monto), 0)::float8 END AS comprometido
        FROM estudiante e
        LEFT JOIN LATERAL (
               SELECT x.id, x.monto FROM asignacion_beca x
@@ -282,24 +286,26 @@ export async function resumenDeBecas(): Promise<ResumenBecas> {
                ORDER BY x.fecha_inicio DESC, x.created_at DESC
                LIMIT 1) a ON true
       WHERE e.tipo = 'becado' AND e.estado NOT IN ('inactivo', 'suspendido', 'graduado', 'retirado')`,
+    [await verMontos()],
   );
 
-  return fila ?? { becados: 0, asignados: 0, sin_asignar: 0, comprometido: 0 };
+  return fila ?? { becados: 0, asignados: 0, sin_asignar: 0, comprometido: null };
 }
 
 /** Los patrocinadores activos, para el selector de vinculación. */
 export async function patrocinadoresActivos(): Promise<
-  { id: string; nombre: string; pais: string | null; monto_mensual: number }[]
+  { id: string; nombre: string; pais: string | null; monto_mensual: number | null }[]
 > {
   return consultar<{
     id: string;
     nombre: string;
     pais: string | null;
-    monto_mensual: number;
+    monto_mensual: number | null;
   }>(
-    `SELECT id, nombre, pais, coalesce(monto_mensual, 0)::float8 AS monto_mensual
+    `SELECT id, nombre, pais, CASE WHEN $1::boolean THEN coalesce(monto_mensual, 0)::float8 END AS monto_mensual
        FROM patrocinador
       WHERE estado = 'activo'
       ORDER BY nombre`,
+    [await verMontos()],
   );
 }

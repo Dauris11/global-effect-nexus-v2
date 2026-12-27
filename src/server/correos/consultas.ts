@@ -191,6 +191,9 @@ export function recepcionDeCartasLista(): boolean {
 /**
  * Diagnóstico en vivo de la API de Resend y registro consolidado de fallos al
  * enviar (`correo_cola`, rebotes) o recibir (`audit_log` del webhook inbound).
+ *
+ * Solo los correos a patrocinadores (`tipo = 'patrocinador'`): la pantalla es la de cartas. El resto de la cola lo sigue
+ * el equipo técnico desde Inicio y su panel.
  */
 export async function estadoApiCorreos(): Promise<EstadoApiCorreos> {
   const clave = limpiarEnv(process.env.RESEND_API_KEY);
@@ -248,9 +251,9 @@ export async function estadoApiCorreos(): Promise<EstadoApiCorreos> {
       rebotados: number;
     }>(
       `SELECT
-         (SELECT count(*)::int FROM public.correo_cola WHERE estado = 'pendiente') AS pendientes,
+         (SELECT count(*)::int FROM public.correo_cola WHERE tipo = 'patrocinador' AND estado = 'pendiente') AS pendientes,
          (SELECT count(*)::int FROM public.correo_cola WHERE estado = 'enviado' AND (tipo = 'patrocinador' OR clave_idempotencia LIKE 'carta:%')) AS enviados_cartas,
-         (SELECT count(*)::int FROM public.correo_cola WHERE estado = 'fallido' OR (estado = 'pendiente' AND ultimo_error IS NOT NULL)) AS fallidos,
+         (SELECT count(*)::int FROM public.correo_cola WHERE tipo = 'patrocinador' AND (estado = 'fallido' OR (estado = 'pendiente' AND ultimo_error IS NOT NULL))) AS fallidos,
          (SELECT count(*)::int FROM public.correo_patrocinador WHERE estado_entrega = 'rebotado') AS rebotados`,
     ),
     consultar<FalloColaCorreo>(
@@ -263,7 +266,7 @@ export async function estadoApiCorreos(): Promise<EstadoApiCorreos> {
               ultimo_error,
               created_at::text AS creado_en
          FROM public.correo_cola
-        WHERE estado = 'fallido' OR ultimo_error IS NOT NULL
+        WHERE tipo = 'patrocinador' AND (estado = 'fallido' OR ultimo_error IS NOT NULL)
         ORDER BY created_at DESC
         LIMIT 12`,
     ),
@@ -290,7 +293,10 @@ export async function estadoApiCorreos(): Promise<EstadoApiCorreos> {
     }>(
       `SELECT id, accion, datos, created_at::text AS created_at
          FROM public.audit_log
-        WHERE accion IN ('correo.envio_error', 'correo.recepcion_error', 'correo.rebote')
+        WHERE accion = 'correo.recepcion_error'
+           OR (accion = 'correo.envio_error' AND datos->>'tipo' = 'patrocinador')
+           OR (accion = 'correo.rebote' AND EXISTS (
+                 SELECT 1 FROM public.correo_cola q WHERE q.resend_id = datos->>'resendId' AND q.tipo = 'patrocinador'))
         ORDER BY created_at DESC
         LIMIT 15`,
     ),

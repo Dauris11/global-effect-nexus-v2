@@ -161,7 +161,8 @@ export async function enviarCodigoCorreo(_previo: EstadoSegundoPaso, _datos: For
   // Texto sencillo y sin enlaces: un código no se pulsa, se copia (y así no hay enlace que suplantar).
   await encolarCorreo({
     destinatario: usuario.email,
-    asunto: `Tu código del Portal GlobalEffect: ${codigo}`,
+    // El código va solo en el cuerpo: el asunto se ve en listas de envíos y en la pantalla bloqueada del teléfono.
+    asunto: "Tu código del Portal GlobalEffect",
     cuerpoHtml: `<p>Hola ${escaparHtml(usuario.nombre)}:</p><p>Tu código para entrar al Portal GlobalEffect es</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${codigo}</p><p>Vence en ${MINUTOS_CODIGO_CORREO} minutos. Si no fuiste tú, cambia tu contraseña y avísale a la Fundación.</p>`,
     cuerpoTexto: `Tu código para entrar al Portal GlobalEffect es ${codigo}. Vence en ${MINUTOS_CODIGO_CORREO} minutos.`,
     tipo: "segundo_paso",
@@ -229,6 +230,25 @@ export async function cambiarMetodoSegundoPaso(): Promise<void> {
   await registrar({ usuarioId: usuario.realId, accion: "seguridad.dos_pasos_reiniciado", entidad: "usuario", entidadId: usuario.realId });
 
   redirigir("/verificacion/configurar", await getLocale());
+}
+
+/**
+ * Tras elegir una contraseña nueva: se olvidan los dispositivos de confianza y se cierran las demás sesiones de la cuenta,
+ * para que solo quede abierta la de quien acaba de cambiarla. Vale para cualquier rol y solo toca la cuenta propia.
+ */
+export async function cerrarOtrosAccesos(): Promise<{ ok: boolean }> {
+  const usuario = await obtenerUsuarioActual();
+
+  if (!usuario) return { ok: false };
+
+  await revocarDispositivos(usuario.realId);
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.auth.signOut({ scope: "others" });
+
+  if (error) console.error("[auth] no se pudieron cerrar las otras sesiones", error.message);
+  await registrar({ usuarioId: usuario.realId, accion: "seguridad.clave_cambiada", entidad: "usuario", entidadId: usuario.realId, datos: { otras_sesiones_cerradas: !error } });
+
+  return { ok: !error };
 }
 
 /** Olvida todos los dispositivos de confianza (Mi perfil): en el próximo acceso se pedirá el código. */

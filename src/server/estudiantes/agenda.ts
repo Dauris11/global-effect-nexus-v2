@@ -95,8 +95,8 @@ export async function agendaDelEstudiante(
             a.id,
             a.titulo,
             coalesce(m.nombre, m360.nombre, 'Asignatura') AS detalle,
-            to_char(a.fecha_vencimiento, 'YYYY-MM-DD') AS dia,
-            to_char(a.fecha_vencimiento, 'HH24:MI') AS hora,
+            to_char(a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS dia,
+            to_char(a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo', 'HH24:MI') AS hora,
             coalesce(ee.estado::text, 'pendiente') AS estado,
             NULL AS ubicacion
        FROM asignacion a
@@ -107,7 +107,7 @@ export async function agendaDelEstudiante(
          ON ee.asignacion_id = a.id
         AND ee.estudiante_id = e.id
       WHERE a.fecha_vencimiento IS NOT NULL
-        AND to_char(a.fecha_vencimiento, 'YYYY-MM') = $2
+        AND to_char(a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM') = $2
         AND ${EXAMEN_PUBLICADO}
         AND (
           a.materia_id IN (SELECT i.materia_id FROM inscripcion i WHERE i.estudiante_id = e.id AND i.estado = 'activa')
@@ -198,7 +198,7 @@ export async function mesesConAgenda(
 
        UNION ALL
 
-       SELECT to_char(a.fecha_vencimiento, 'YYYY-MM') AS mes
+       SELECT to_char(a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM') AS mes
          FROM asignacion a
          JOIN estudiante e ON (e.id = $1 OR e.usuario_id = $2)
         WHERE a.fecha_vencimiento IS NOT NULL

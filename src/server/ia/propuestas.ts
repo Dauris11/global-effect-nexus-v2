@@ -4,7 +4,7 @@ import { diaEnRD, fechaCorta } from "@/lib/fechas";
 import { mensajeDeNotas, sinNotasDe } from "@/server/academico/pedir-notas";
 import { esRequisito, mensajeDeRequisito, sinRequisito } from "@/server/bienestar/recordar-requisitos";
 import { resumenDelComedor } from "@/server/comida/consultas";
-import { buscarHerramienta, puedeUsarHerramienta } from "@/server/ia/herramientas";
+import { buscarHerramienta, puedeUsarHerramienta, textoDePropuesta } from "@/server/ia/herramientas";
 import { notasListas } from "@/server/profesor/notas-listas";
 
 /** Una propuesta del turno solo vale mientras lo que vio siga igual: si alguien ya movió o cerró la cosa, se cae. */
@@ -211,4 +211,25 @@ export async function propuestasDeElly(usuario: UsuarioSesion, idioma: "es" | "e
   );
 
   return propuestas.filter((p) => p !== null);
+}
+
+/** Las tarjetas que quedaron sin decidir en un chat, para volver a enseñarlas al abrirlo. Pasada una semana ya no se ofrecen. */
+export async function propuestasDeConversacion(usuario: UsuarioSesion, conversacionId: string): Promise<{ accionId: string; resumen: string }[]> {
+  const filas = await consultar<{ id: string; herramienta: string; argumentos: Record<string, unknown> | null }>(
+    `SELECT id, herramienta, argumentos FROM ai_accion
+      WHERE usuario_id = $1 AND conversacion_id = $2 AND estado = 'propuesta' AND created_at > now() - interval '7 days'
+      ORDER BY created_at LIMIT 10`,
+    [usuario.id, conversacionId],
+  );
+  const tarjetas = await Promise.all(
+    filas.map(async ({ id, herramienta: nombre, argumentos }) => {
+      const herramienta = buscarHerramienta(nombre);
+      if (!herramienta || !puedeUsarHerramienta(usuario, herramienta, "acciones")) return null;
+      const resumen = await textoDePropuesta(herramienta, usuario, argumentos ?? {}, usuario.idioma);
+
+      return resumen && { accionId: id, resumen };
+    }),
+  );
+
+  return tarjetas.filter((t) => t !== null && t !== "");
 }

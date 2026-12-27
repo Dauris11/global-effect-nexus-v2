@@ -2515,7 +2515,8 @@
         "invalido": "Elige la situación y escribe el motivo.",
         "faltan_datos_universidad": "Faltan la universidad, la carrera, el plan de estudios o la matrícula. Llénalos en «Editar» y vuelve a intentarlo.",
         "error": "No se pudo guardar. Inténtalo de nuevo."
-      }
+      },
+      "accountStillSuspended": "Volvió a activo, pero su cuenta del portal sigue suspendida. Se reactiva en Usuarios."
     },
     "quickCreate": {
       "title": "¿Cómo quieres registrarlo?",
@@ -7166,7 +7167,8 @@
         "cuenta_cerrada": "La cuenta está cerrada.",
         "error": "No se pudo completar. Inténtalo de nuevo y, si sigue, avisa al equipo técnico.",
         "cuenta_con_movimientos": "La cuenta o sus subcuentas ya tienen asientos: no se puede cambiar su código, tipo ni si recibe asientos. El nombre sí.",
-        "cuenta_con_hijas": "La cuenta tiene subcuentas: no puede recibir asientos."
+        "cuenta_con_hijas": "La cuenta tiene subcuentas: no puede recibir asientos.",
+        "ejercicio_cerrado": "Ese año ya tiene su cierre anual: sus meses no se reabren."
       },
       "codigos": {
         "vacioTitulo": "No hay códigos de transacción definidos",
@@ -8339,7 +8341,8 @@
           "error": "No se pudo guardar. Inténtalo de nuevo."
         }
       },
-      "mismoUsuario": "Creaste esta nómina: la tiene que aprobar otra persona."
+      "mismoUsuario": "Creaste esta nómina: la tiene que aprobar otra persona.",
+      "netoConCentavos": "El neto lleva centavos y no se puede pagar en efectivo. Elige una cuenta de banco."
     },
     "activosFijos": {
       "antetitulo": "Contabilidad",
@@ -10292,7 +10295,8 @@
       "savedTitle": "Visita a {school} registrada",
       "savedHint": "¿Conociste a un estudiante para la Academia? Recluta desde esta visita y su ficha quedará enlazada a ella.",
       "recruitFromVisit": "Reclutar estudiante de esta visita",
-      "logAnother": "Registrar otra visita"
+      "logAnother": "Registrar otra visita",
+      "addPhotos": "Añadir fotos a la visita"
     },
     "schools": {
       "school": "Liceo",
@@ -10794,7 +10798,8 @@
         "enlace_invalido": "El enlace debe ser una dirección completa que empiece por https://",
         "enlace_no_coincide": "El enlace no es de la plataforma elegida. Cambia la plataforma o pega el enlace correcto.",
         "repeticion_invalida": "Elige hasta cuándo se repite: una fecha posterior que dé al menos dos reuniones.",
-        "error_iniciar": "No se pudo abrir la reunión. Inténtalo de nuevo."
+        "error_iniciar": "No se pudo abrir la reunión. Inténtalo de nuevo.",
+        "ya_cambio": "Esta reunión cambió de estado y ya no admite esa acción. Recarga la página."
       }
     },
     "liveRoom": {
@@ -11329,7 +11334,12 @@
     "finishTripConfirm": "¿Ya terminaste el viaje?",
     "finishTripYes": "Sí, terminé",
     "finishTripNo": "No, sigo manejando",
-    "notHuman": "No pudimos confirmar que eres una persona. Espera a que la casilla termine e inténtalo de nuevo."
+    "notHuman": "No pudimos confirmar que eres una persona. Espera a que la casilla termine e inténtalo de nuevo.",
+    "otherStop": "En el formulario público pidió {sube} → {baja}",
+    "unclosed": {
+      "title": "Viajes de otros días sin cerrar",
+      "close": "Cerrar viaje"
+    }
   },
   "permisosAdmin": {
     "title": "Permisos",
@@ -12394,7 +12404,10 @@
         "formato_no_admitido": "Ese archivo no se acepta: usa PDF, imagen (JPG o PNG), Word o ZIP.",
         "zip_ejecutable": "El ZIP trae programas o rutas no permitidas.",
         "muy_grande": "El archivo pasa de 10 MB.",
-        "subida": "No se pudo subir el archivo y la tarea no se creó. Intenta de nuevo."
+        "subida": "No se pudo subir el archivo y la tarea no se creó. Intenta de nuevo.",
+        "sin_cierre": "Este examen muestra la revisión al cerrar: necesita fecha de cierre.",
+        "cierre_antes_de_abrir": "El cierre tiene que ser posterior a la fecha en que abre el examen.",
+        "puntaje_con_notas": "Ya hay entregas calificadas con el puntaje actual, así que no se puede cambiar. Lo demás sí."
       },
       "createExam": "Crear examen",
       "instructions": "Instrucciones",
@@ -14326,12 +14339,14 @@
     "titulo": {
       "convocada": "Te convocaron a: {titulo}",
       "cancelada": "Reunión cancelada: {titulo}",
-      "en_vivo": "Ya empezó: {titulo}"
+      "en_vivo": "Ya empezó: {titulo}",
+      "reprogramada": "Cambió de fecha: {titulo}"
     },
     "intro": {
       "convocada": "{organizador} te convocó a una reunión.",
       "cancelada": "Se canceló esta reunión, convocada por {organizador}.",
-      "en_vivo": "La reunión de {organizador} ya empezó. Puedes entrar ahora."
+      "en_vivo": "La reunión de {organizador} ya empezó. Puedes entrar ahora.",
+      "reprogramada": "La reunión de {organizador} cambió de fecha u hora. Esta es la nueva:"
     },
     "cuando": "{fecha}, de {inicio} a {fin} (hora de República Dominicana)",
     "serie": "Se repite {repeticion}: {total} reuniones, hasta el {hasta}.",

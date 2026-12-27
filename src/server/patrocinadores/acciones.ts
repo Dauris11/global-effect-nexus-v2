@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
+import { veDineroPatrocinio } from "@/lib/dinero-patrocinio";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
@@ -77,6 +78,9 @@ export async function guardarPatrocinador(
     return { estado: "monto_invalido" };
   }
 
+  // Sin monto en el envío, o si quien guarda no lo ve, al editar se queda el que había, no un cero.
+  const conMonto = datos.has("monto") && veDineroPatrocinio(usuario);
+
   const tipoOk = TIPOS.includes(tipo) ? tipo : "persona";
   const estadoOk = ESTADOS.includes(estado) ? estado : "activo";
 
@@ -87,10 +91,10 @@ export async function guardarPatrocinador(
               SET nombre = $2, tipo = $3::tipo_patrocinador,
                   email = NULLIF($4, '')::citext, telefono = NULLIF($5, ''),
                   pais = NULLIF($6, ''), estado = $7,
-                  monto_mensual = $8, notas = NULLIF($9, ''), idioma = $10
+                  monto_mensual = CASE WHEN $11::boolean THEN $8 ELSE monto_mensual END, notas = NULLIF($9, ''), idioma = $10
             WHERE id = $1
           RETURNING id`,
-          [id, nombre, tipoOk, email, telefono, pais, estadoOk, monto, notas, idioma],
+          [id, nombre, tipoOk, email, telefono, pais, estadoOk, monto, notas, idioma, conMonto],
         )
       : await consultarUna<{ id: string }>(
           `INSERT INTO patrocinador
@@ -98,7 +102,7 @@ export async function guardarPatrocinador(
            VALUES ($1, $2::tipo_patrocinador, NULLIF($3, '')::citext, NULLIF($4, ''),
                    NULLIF($5, ''), $6, $7, NULLIF($8, ''), $9)
            RETURNING id`,
-          [nombre, tipoOk, email, telefono, pais, estadoOk, monto, notas, idioma],
+          [nombre, tipoOk, email, telefono, pais, estadoOk, conMonto ? monto : 0, notas, idioma],
         );
 
     if (!guardado) return { estado: "no_encontrado" };
@@ -110,7 +114,7 @@ export async function guardarPatrocinador(
       entidadId: guardado.id,
       // El monto sí, las notas no: las notas son de la relación con una
       // persona y duplicarlas multiplica desde dónde se pueden filtrar.
-      datos: { nombre, estado: estadoOk, monto },
+      datos: { nombre, estado: estadoOk, ...(conMonto ? { monto } : {}) },
     });
   } catch (error) {
     console.error("[patrocinadores] no se pudo guardar", error);
@@ -124,30 +128,25 @@ export async function guardarPatrocinador(
   return { estado: "ok" };
 }
 
+/** Ni ese becado ni ese patrocinador activo: se lanza para que la transacción deshaga el cierre de la beca anterior. */
+class SinDestino extends Error {}
+
 /**
  * Vincula a un becado con un patrocinador.
  *
  * TRES ESCRITURAS Y UNA SOLA COSA, así que van en `enTransaccion()`:
  *
- *   1. Se ABRE la nueva asignación. Va primero, y el orden importa: ver abajo.
- *   2. Se CIERRAN las anteriores que siguieran activas (`finalizado`, con
- *      `fecha_fin` de hoy). Cambiar de patrocinador no borra de quién venía
- *      antes: esa etapa se cierra y queda. Es justo lo que
- *      `estudiante.patrocinador_id` a solas no puede guardar, y la razón de
- *      que la verdad viva en `asignacion_beca`.
+ *   1. Se CIERRA la que siguiera activa (`finalizado`, con `fecha_fin` de hoy).
+ *      Cambiar de patrocinador no borra de quién venía antes: esa etapa se
+ *      cierra y queda. Es justo lo que `estudiante.patrocinador_id` a solas no
+ *      puede guardar, y la razón de que la verdad viva en `asignacion_beca`.
+ *   2. Se ABRE la nueva. La base solo admite una activa por becado (0192), así
+ *      que abrir antes de cerrar fallaba en todo cambio de patrocinador.
  *   3. Se pone al día el espejo `estudiante.patrocinador_id`.
  *
- * EL ORDEN NO ES UN DETALLE, y la transacción NO protege de equivocarlo. La
- * primera versión cerraba antes de abrir, y con un patrocinador inactivo el
- * INSERT no casaba ninguna fila —que es lo que debe pasar— pero el cierre ya
- * se había ejecutado: el becado se quedaba SIN patrocinador por un intento
- * fallido. No hay `ROLLBACK` que lo evite, porque desde el punto de vista de
- * PostgreSQL las tres sentencias fueron bien; simplemente una afectó a cero
- * filas. Se detectó probándolo contra la base, no compilando.
- *
- * Abriendo primero, si el INSERT no encuentra fila se sale sin haber tocado
- * nada. Y las dos activas coexisten solo dentro de la transacción, entre la
- * línea 1 y la 2, que es donde nadie las ve.
+ * SI NO SE PUEDE ABRIR, SE DESHACE EL CIERRE. Con un patrocinador inactivo el
+ * INSERT no casa ninguna fila y para PostgreSQL eso no es un error: sin lanzar
+ * `SinDestino`, el becado se quedaría SIN patrocinador por un intento fallido.
  *
  * El monto no se copia del patrocinador. Alguien puede aportar 250 al mes y
  * repartirlo entre dos becados: lo que se compromete con ESTA beca se escribe
@@ -175,8 +174,19 @@ export async function asignarBeca(
 
   if (!Number.isFinite(monto) || monto < 0) return { estado: "monto_invalido" };
 
+  // Si no se dijo el monto (Elly lo deja opcional) o quien asigna no lo ve, la beca nueva hereda el de la que reemplaza.
+  const conMonto = datos.has("monto") && veDineroPatrocinio(usuario);
+
   try {
     const asignada = await enTransaccion(async (cliente) => {
+      const { rows: cerradas } = await cliente.query<{ monto: string }>(
+        `UPDATE asignacion_beca
+            SET estado = 'finalizado', fecha_fin = (now() AT TIME ZONE 'America/Santo_Domingo')::date
+          WHERE estudiante_id = $1 AND estado = 'activo'
+        RETURNING monto::text AS monto`,
+        [estudianteId],
+      );
+
       /*
        * El INSERT selecciona de las dos tablas con sus condiciones puestas: el
        * estudiante tiene que ser becado y el patrocinador estar activo. Con
@@ -191,20 +201,10 @@ export async function asignarBeca(
           WHERE e.id = $1 AND e.tipo = 'becado'
             AND p.id = $2 AND p.estado = 'activo'
          RETURNING id`,
-        [estudianteId, patrocinadorId, monto],
+        [estudianteId, patrocinadorId, conMonto ? monto : (cerradas[0]?.monto ?? 0)],
       );
 
-      // Sin fila no se ha escrito nada todavía: se sale y el becado conserva
-      // el patrocinador que tuviera.
-      if (rows.length === 0) return null;
-
-      // `id <> $2` para no cerrar la que se acaba de abrir.
-      await cliente.query(
-        `UPDATE asignacion_beca
-            SET estado = 'finalizado', fecha_fin = (now() AT TIME ZONE 'America/Santo_Domingo')::date
-          WHERE estudiante_id = $1 AND estado = 'activo' AND id <> $2`,
-        [estudianteId, rows[0].id],
-      );
+      if (rows.length === 0) throw new SinDestino();
 
       await cliente.query(
         `UPDATE estudiante SET patrocinador_id = $2 WHERE id = $1`,
@@ -214,16 +214,15 @@ export async function asignarBeca(
       return rows[0].id;
     });
 
-    if (!asignada) return { estado: "no_encontrado" };
-
     await registrar({
       usuarioId: usuario.id,
       accion: "beca.asignada",
       entidad: "asignacion_beca",
       entidadId: asignada,
-      datos: { estudiante: estudianteId, patrocinador: patrocinadorId, monto },
+      datos: { estudiante: estudianteId, patrocinador: patrocinadorId, ...(conMonto ? { monto } : {}) },
     });
   } catch (error) {
+    if (error instanceof SinDestino) return { estado: "no_encontrado" };
     console.error("[patrocinadores] no se pudo asignar la beca", error);
     return { estado: "error" };
   }

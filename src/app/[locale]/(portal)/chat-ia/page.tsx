@@ -83,7 +83,8 @@ export default async function PaginaChatIA({
 
   const esNuevo = nuevo === "1";
   const [conversaciones, consumo] = await Promise.all([
-    listarConversacionesUsuario(usuario.id, "interno", 20),
+    // En «Ver como usuario» el historial es de la otra persona: no se lee.
+    usuario.suplantando ? [] : listarConversacionesUsuario(usuario.id, "interno", 20),
     miConsumo({ id: usuario.id, rol: usuario.rol }),
   ]);
   const conversacion = esNuevo

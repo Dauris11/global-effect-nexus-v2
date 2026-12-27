@@ -4,6 +4,7 @@ import {
   MAXIMO_DOCUMENTO_OCR,
   TIPOS_DOCUMENTO_OCR,
 } from "@/lib/ia";
+import { registrarUsoSuelto } from "@/server/ia/agente";
 
 /**
  * OCR inteligente de facturas y comprobantes fiscales (DGII) dominicanos.
@@ -86,6 +87,8 @@ export async function leerFacturaOcr(
     INSTRUCCIONES_FACTURA,
     PETICION_FACTURA,
   );
+
+  await registrarUsoSuelto(usuarioId, "uso" in lectura ? lectura.uso : undefined);
 
   if (lectura.estado === "sin_clave") return { estado: "sin_clave" };
   if (lectura.estado === "ilegible") return { estado: "ilegible" };

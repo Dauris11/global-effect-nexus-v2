@@ -25,9 +25,11 @@ import {
   type EstadoEmpleadoForm,
   type SexoEmpleado,
 } from "@/lib/contabilidad/nomina-empleados";
+import { esUuid } from "@/lib/contabilidad/formato";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { claveDia } from "@/lib/fechas";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
+import { Rechazo } from "@/server/contabilidad/cajas/registro";
 import { contextoDe, debeAprobarOtro } from "@/server/contabilidad/sesion";
 import { despacharColaCorreo, encolarCorreo } from "@/server/compartidos/notificaciones";
 import {
@@ -36,6 +38,13 @@ import {
   previsualizarLineasPorCodigo,
 } from "@/server/contabilidad/codigos-transaccion/asiento";
 import { descripcionDesembolso, partidasDeNomina } from "@/server/contabilidad/nomina/asiento";
+import {
+  FaltaDesglose,
+  NetoConCentavos,
+  registrarSalidaDeCaja,
+  revisarSalidaDeCaja,
+  type DesglosePedido,
+} from "@/server/contabilidad/nomina/desembolso";
 import { vistaDeLineasPorCodigo } from "@/server/contabilidad/asientos/vista";
 import type { VistaAsiento } from "@/lib/contabilidad/vista-asiento";
 
@@ -1461,7 +1470,8 @@ async function aprobar(nominaId: string): Promise<void> {
 
 export type ResultadoPagarNomina =
   | { ok: true; asientoPagoId: string }
-  | { ok: false; error: string };
+  /** Con `desglose`, la cuenta elegida es una caja y falta decir con qué billetes se paga. */
+  | { ok: false; error: string; desglose?: DesglosePedido };
 
 /**
  * Paga una nómina aprobada: genera el asiento contable automático (sueldos por
@@ -1472,12 +1482,13 @@ export type ResultadoPagarNomina =
 export async function pagarNomina(
   nominaId: string,
   cuentaBancoId: string,
+  desglose: { denominacion: number; cantidad: number }[] = [],
 ): Promise<ResultadoPagarNomina> {
   const usuario = await requerirUsuario();
   if (!usuarioTienePermiso(usuario, "contabilidad.aprobar") && !usuarioTienePermiso(usuario, "contabilidad.nomina")) {
     return { ok: false, error: "No tienes permiso para confirmar el pago de la nómina." };
   }
-  if (!cuentaBancoId) {
+  if (!esUuid(cuentaBancoId) || !Array.isArray(desglose)) {
     return { ok: false, error: "Selecciona el banco o caja de desembolso." };
   }
 
@@ -1530,14 +1541,7 @@ export async function pagarNomina(
         { cuenta_id: cuentaBancoId, debe: 0, haber: neto, descripcion: descripcionDesembolso(nom.codigo) },
       ]);
 
-      // 1) Asiento contable automático ligado a la nómina
-      const { rows: asRows } = await cliente.query<{ id: string }>(
-        `SELECT contabilidad.crear_asiento($1::date, $2, 'automatico', 'contabilidad.nomina', $3, $4::jsonb) AS id`,
-        [fechaDesembolso, `Nómina ${nom.codigo}: gastos, TSS por pagar y desembolso`, nominaId, JSON.stringify(lineas)],
-      );
-      const asientoPagoId = asRows[0].id;
-
-      // 2) Transacción en el libro del banco (o caja) correspondiente a la cuenta elegida
+      // De dónde sale el dinero, antes de escribir nada: sin banco ni caja que lo pague no hay asiento.
       const { rows: [banco] } = await cliente.query<{
         id: string;
         moneda: "DOP" | "USD";
@@ -1550,6 +1554,17 @@ export async function pagarNomina(
         [cuentaBancoId],
       );
 
+      const salida =
+        !banco && neto > 0 ? await revisarSalidaDeCaja(cliente, cuentaBancoId, neto, desglose) : null;
+
+      // 1) Asiento contable automático ligado a la nómina
+      const { rows: asRows } = await cliente.query<{ id: string }>(
+        `SELECT contabilidad.crear_asiento($1::date, $2, 'automatico', 'contabilidad.nomina', $3, $4::jsonb) AS id`,
+        [fechaDesembolso, `Nómina ${nom.codigo}: gastos, TSS por pagar y desembolso`, nominaId, JSON.stringify(lineas)],
+      );
+      const asientoPagoId = asRows[0].id;
+
+      // 2) Transacción en el libro del banco o de la caja
       if (banco && neto > 0) {
         let tasa: number | null = null;
         let montoBanco = neto;
@@ -1588,36 +1603,12 @@ export async function pagarNomina(
             usuario.id,
           ],
         );
-      } else if (neto > 0) {
-        // Si el desembolso se hizo desde una Caja General, registrar el egreso en libro de caja
-        const { rows: [caja] } = await cliente.query<{ id: string }>(
-          `SELECT id
-             FROM contabilidad.caja
-            WHERE cuenta_contable_id = $1::uuid
-              AND estado = 'activa'
-              AND tipo <> 'caja_chica'
-            LIMIT 1
-            FOR UPDATE`,
-          [cuentaBancoId],
-        );
-        if (caja) {
-          await cliente.query(
-            `INSERT INTO contabilidad.caja_movimiento
-               (numero, caja_id, fecha, periodo_id, tipo, monto, concepto, estado, creado_por, factura_con_comprobante)
-             VALUES (
-               contabilidad.siguiente_numero('CM'),
-               $1::uuid, $2::date, contabilidad.periodo_para($2::date), 'egreso',
-               $3::numeric, $4, 'completado', $5::uuid, false
-             )`,
-            [caja.id, fechaDesembolso, neto.toFixed(2), `Pago nómina ${nom.codigo}`, usuario.id],
-          );
-          await cliente.query(
-            `UPDATE contabilidad.caja
-                SET saldo_actual = saldo_actual - $2::numeric
-              WHERE id = $1::uuid`,
-            [caja.id, neto.toFixed(2)],
-          );
-        }
+      } else if (salida) {
+        await registrarSalidaDeCaja(cliente, salida, {
+          fecha: fechaDesembolso,
+          concepto: `Pago nómina ${nom.codigo}`,
+          usuarioId: usuario.id,
+        });
       }
 
       // 3) Pasar la nómina a pagada (Histórico)
@@ -1648,6 +1639,15 @@ export async function pagarNomina(
     revalidatePath("/[locale]/contabilidad/libros", "layout");
     return { ok: true, asientoPagoId: res.asientoPagoId };
   } catch (err) {
+    if (err instanceof FaltaDesglose || err instanceof Rechazo) {
+      const t = await getTranslations("contab.cajas.errores");
+      return err instanceof FaltaDesglose
+        ? { ok: false, error: t("desglose_requerido"), desglose: err.pedido }
+        : { ok: false, error: t(err.clave) };
+    }
+    if (err instanceof NetoConCentavos) {
+      return { ok: false, error: (await getTranslations("contab.nomina"))("netoConCentavos") };
+    }
     console.error("[nomina/pagarNomina]", err);
     return {
       ok: false,
@@ -1661,10 +1661,13 @@ export async function pagarNomina(
  */
 export async function anularNomina(nominaId: string, motivo: string): Promise<void> {
   const usuario = await requerirPermiso("contabilidad.aprobar");
+  const razon = String(motivo ?? "").trim().slice(0, 500);
+  // En contabilidad nada se anula sin decir por qué; el mínimo es el de las demás anulaciones.
+  if (razon.length < 5) throw new Error((await getTranslations("contab.error"))("motivo_requerido"));
   const ctx = await contextoDe(usuario);
 
   await enTransaccionComo(ctx, async (cliente) => {
-    await fijarAccion(cliente, "anular", motivo.trim() || "Anular nómina");
+    await fijarAccion(cliente, "anular", razon);
 
     const { rows } = await cliente.query<{ estado: string }>(
       `SELECT estado FROM contabilidad.nomina WHERE id = $1 FOR UPDATE`,
@@ -1682,7 +1685,7 @@ export async function anularNomina(nominaId: string, motivo: string): Promise<vo
               notas = COALESCE(notas || ' | ', '') || 'Anulada: ' || $2,
               actualizado_en = now()
         WHERE id = $1`,
-      [nominaId, motivo.trim()],
+      [nominaId, razon],
     );
 
     // Si la nómina tenía formularios de vacaciones o tardanzas aplicados, vuelven a 'pendiente_aplicar'

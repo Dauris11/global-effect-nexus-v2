@@ -28,6 +28,7 @@ export async function emitirComprobanteRetencion(datos: {
       // Consultar la factura y sus retenciones
       const { rows: facRows } = await cliente.query<{
         id: string;
+        estado: string;
         proveedor_id: string;
         subtotal: string;
         itbis: string;
@@ -36,16 +37,21 @@ export async function emitirComprobanteRetencion(datos: {
         concepto: string;
         periodo_codigo: string;
       }>(
-        `SELECT fp.id, fp.proveedor_id, fp.subtotal, fp.itbis, fp.retencion_isr,
+        `SELECT fp.id, fp.estado, fp.proveedor_id, fp.subtotal, fp.itbis, fp.retencion_isr,
                 fp.retencion_itbis, fp.concepto, to_char(make_date(pc.anio, pc.mes, 1), 'YYYY-MM') AS periodo_codigo
          FROM contabilidad.factura_proveedor fp
          JOIN contabilidad.periodo_contable pc ON pc.id = fp.periodo_id
-         WHERE fp.id = $1`,
+         WHERE fp.id = $1
+           FOR UPDATE OF fp`,
         [datos.facturaId]
       );
 
       if (facRows.length === 0) throw new Error("Factura no encontrada");
       const fac = facRows[0];
+      // Un borrador todavía puede cambiar y una anulada ya no retiene nada. El bloqueo evita dos comprobantes a la vez.
+      if (fac.estado !== "aprobada") {
+        throw new Error("Solo se emite el comprobante de una factura aprobada");
+      }
 
       const retIsr = Number(fac.retencion_isr);
       const retItbis = Number(fac.retencion_itbis);

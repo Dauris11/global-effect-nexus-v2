@@ -1,4 +1,4 @@
-import { ENTIDADES_RESERVADAS } from "@/lib/auditoria-reservada";
+import { CLAVES_DE_DINERO, detalleSinDinero, ENTIDADES_RESERVADAS } from "@/lib/auditoria-reservada";
 import { consultar, consultarUna } from "@/lib/db";
 
 /**
@@ -70,6 +70,8 @@ const CONDICION = `($1::text IS NULL
                AND ($5::text IS NULL OR a.created_at >= $5::date)
                AND ($6::text IS NULL OR a.created_at < $6::date + 1)`;
 
+const DETALLE = detalleSinDinero("a.datos", "$10");
+
 function parametros(filtro: FiltroAuditoria): unknown[] {
   return [
     filtro.busqueda?.trim() || null,
@@ -102,7 +104,7 @@ export async function eventosDeAuditoria(
             a.entidad,
             -- El detalle de lo clínico y lo contable no sale de la base. Ver auditoria-reservada.ts.
             CASE WHEN a.entidad = ANY($7) THEN NULL ELSE a.entidad_id END AS entidad_id,
-            CASE WHEN a.entidad = ANY($7) THEN NULL ELSE a.datos END AS datos,
+            CASE WHEN a.entidad = ANY($7) THEN NULL ELSE ${DETALLE} END AS datos,
             (a.entidad = ANY($7)) AS reservado,
             a.created_at,
             a.usuario_id,
@@ -118,6 +120,7 @@ export async function eventosDeAuditoria(
       ENTIDADES_RESERVADAS,
       POR_PAGINA,
       (pagina - 1) * POR_PAGINA,
+      CLAVES_DE_DINERO,
     ],
   );
 }

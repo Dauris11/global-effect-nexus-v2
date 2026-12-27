@@ -13,6 +13,8 @@ export type EventoTurno =
       estado: "ejecutando" | "ok" | "error";
       resumen: string;
     }
+  /** La pregunta ya está en el historial, aunque la respuesta falle después. */
+  | { t: "guardada"; conversacionId: string }
   | { t: "aprobacion"; accionId: string; herramienta: string; resumen: string }
   | {
       t: "fin";

@@ -89,9 +89,10 @@ export async function verificarAcceso(
 ): Promise<Acceso> {
   if (!config.activo) return "inactivo";
 
+  // Solo preguntas a un agente: una entrevista en vivo hace decenas de lecturas y dejaría a la persona sin chat.
   const hora = await consultarUna<{ n: string }>(
     `SELECT count(*) AS n FROM ai_uso
-      WHERE usuario_id = $1 AND created_at > now() - interval '1 hour'`,
+      WHERE usuario_id = $1 AND agente_clave IS NOT NULL AND created_at > now() - interval '1 hour'`,
     [usuario.id],
   ).catch(() => null);
 
@@ -140,7 +141,7 @@ export async function conversarComo(
     },
   );
 
-  if (respuesta.estado === "ok") {
+  if ("uso" in respuesta && respuesta.uso) {
     // Un fallo al medir no puede tirar una respuesta que ya se pagó.
     await registrarUso(usuario, config.clave, conversacionId, respuesta.uso).catch(
       (error) => console.error("[ia] no se pudo registrar el uso", error),
@@ -240,8 +241,8 @@ export async function miConsumo(usuario: UsuarioIA): Promise<Consumo> {
  * momento: si el precio cambia después, el histórico no se reescribe.
  */
 export async function registrarUso(
-  usuario: UsuarioIA,
-  agente: string,
+  usuario: { id: string; rol: string },
+  agente: string | null,
   conversacionId: string | null,
   uso: UsoIA,
 ) {
@@ -264,4 +265,20 @@ export async function registrarUso(
       uso.latenciaMs,
     ],
   );
+}
+
+/**
+ * El gasto que no es de un chat: leer un documento o escuchar una entrevista. Va sin agente, cuenta para el tope mensual
+ * de la persona y nunca tira la lectura, que ya está hecha y pagada.
+ */
+export async function registrarUsoSuelto(usuarioId: string, uso: UsoIA | undefined): Promise<void> {
+  if (!uso) return;
+
+  try {
+    const persona = await consultarUna<{ rol: string }>("SELECT r.nombre AS rol FROM usuario u JOIN rol r ON r.id = u.rol_id WHERE u.id = $1", [usuarioId]);
+
+    if (persona) await registrarUso({ id: usuarioId, rol: persona.rol }, null, null, uso);
+  } catch (error) {
+    console.error("[ia] no se pudo registrar el uso", error);
+  }
 }

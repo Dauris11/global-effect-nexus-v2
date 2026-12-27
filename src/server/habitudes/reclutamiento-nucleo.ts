@@ -57,9 +57,9 @@ const texto = (v: unknown): string => (v === null || v === undefined ? "" : Stri
 /**
  * El profesor ve SOLO a quien él reclutó (la Fundación lo pidió así: cada uno responde por sus
  * fichas). `facilitador_habitudes = nombre` cubre las fichas viejas sin `reclutado_por`. El
- * director (`habitudes.supervisar`) ve todas.
+ * director (`habitudes.supervisar`) ve todas. Quien la use pone `estudiante e` y, en `$2`, `$3` y `$4`, si dirige, su id y su nombre.
  */
-const VISIBLE = `($2::boolean = true
+export const SQL_CANDIDATO_VISIBLE = `($2::boolean = true
             OR e.reclutado_por = $3::uuid
             OR (e.reclutado_por IS NULL AND e.facilitador_habitudes = $4))`;
 
@@ -107,9 +107,9 @@ export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Pr
        LEFT JOIN public.usuario ua ON ua.id = e.validado_admin_por
        LEFT JOIN public.habitudes_visita_evidencia vi ON vi.id = e.visita_reclutamiento_id
       WHERE e.estado::text = ANY($1::text[])
-        AND ${VISIBLE}
-        -- De los activos, solo los que llegaron por el reclutamiento de Habitudes: el director no ve a todos los becados.
-        AND (e.estado <> 'activo'::estado_estudiante OR e.reclutado_por IS NOT NULL OR e.visita_reclutamiento_id IS NOT NULL)
+        AND ${SQL_CANDIDATO_VISIBLE}
+        -- De los activos y los retirados, solo los que llegaron por el reclutamiento de Habitudes: el director no ve a todos los becados.
+        AND (e.estado::text NOT IN ('activo', 'retirado') OR e.reclutado_por IS NOT NULL OR e.visita_reclutamiento_id IS NOT NULL)
         AND ($5::uuid IS NULL OR e.id = $5::uuid)
       ORDER BY CASE e.estado::text WHEN 'entrevistado' THEN 0 WHEN 'reclutado' THEN 1 WHEN 'postulado' THEN 2 WHEN 'academia_liderazgo' THEN 3 WHEN 'activo' THEN 4 ELSE 5 END,
                e.created_at DESC`,

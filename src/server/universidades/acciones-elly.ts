@@ -4,6 +4,7 @@ import { requerirUsuario } from "@/lib/auth";
 import { esReglaRepetidas, type ReglaRepetidas } from "@/lib/indice-academico";
 import { leerDocumento, MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { registrarUsoSuelto } from "@/server/ia/agente";
 import { leerArchivo } from "@/server/subidas/leer";
 
 /*
@@ -36,7 +37,7 @@ async function archivoParaElly(datos: FormData) {
   const base64 = Buffer.from(await archivo.arrayBuffer()).toString("base64");
   // Leído a memoria: el temporal ya no hace falta, salga bien o mal la lectura.
   await leido.soltar();
-  return { mime: archivo.type, base64 };
+  return { mime: archivo.type, base64, usuarioId: usuario.id };
 }
 
 const recortar = (v: unknown, largo: number) => (typeof v === "string" ? v.trim().slice(0, largo) : "");
@@ -64,6 +65,7 @@ export async function leerPensumConElly(datos: FormData): Promise<ResultadoPensu
     const lectura = await leerDocumento(preparado, INSTRUCCIONES_PENSUM, "Lee este pensum y devuelve el JSON con todas las materias.", {
       maxTokens: 8000,
     });
+    await registrarUsoSuelto(preparado.usuarioId, "uso" in lectura ? lectura.uso : undefined);
     if (lectura.estado === "sin_clave") return { ok: false, motivo: "sin_clave" };
     if (lectura.estado !== "ok") return { ok: false, motivo: "ilegible" };
 
@@ -137,6 +139,7 @@ export async function proponerReglasConElly(datos: FormData): Promise<ResultadoR
     const lectura = await leerDocumento(preparado, INSTRUCCIONES_REGLAS, "Lee este reglamento y devuelve el JSON de las reglas del índice.", {
       maxTokens: 3000,
     });
+    await registrarUsoSuelto(preparado.usuarioId, "uso" in lectura ? lectura.uso : undefined);
     if (lectura.estado === "sin_clave") return { ok: false, motivo: "sin_clave" };
     if (lectura.estado !== "ok") return { ok: false, motivo: "ilegible" };
 

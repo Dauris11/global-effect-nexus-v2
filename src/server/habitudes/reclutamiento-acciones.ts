@@ -215,7 +215,7 @@ export async function responderGuiaAction(id: string | null, tramos: TramoRespue
     return { estado: "invalida" };
   }
 
-  return responderPreguntas(tramos.map((t) => ({ id: t.id, texto: t.texto })));
+  return responderPreguntas(tramos.map((t) => ({ id: t.id, texto: t.texto })), puerta.usuarioId);
 }
 
 export type EstadoDecisionEntrevista = {

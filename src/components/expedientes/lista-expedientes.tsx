@@ -4,8 +4,8 @@ import { getTranslations } from "next-intl/server";
 
 import { FotoEstudiante } from "@/components/expedientes/foto-estudiante";
 import { PrevisualizarExpediente } from "@/components/expedientes/previsualizar-expediente";
+import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
 import { StatusBadge } from "@/components/app/status-badge";
-import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { llevaCuenta } from "@/lib/expedientes";
@@ -94,22 +94,16 @@ export async function ListaExpedientes({
               <td className="px-4 py-1.5">
                 <Cuenta fila={fila} textos={{ con: t("lista.conCuenta"), sin: t("lista.sinCuenta") }} />
               </td>
-              {/* Acciones al pasar el ratón (o con el foco): por encima del botón que cubre la fila. */}
-              <td className="relative z-10 w-32 px-2 py-1.5 text-right">
-                <span className="inline-flex gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-                  <Button asChild variant="ghost" size="icon" aria-label={t("lista.verFicha")}>
-                    <Link href={`/estudiantes/expedientes/${fila.id}`}><Eye /></Link>
-                  </Button>
-                  {/* El expediente completo (ficha, récord y avance) en PDF, sin entrar a la ficha. */}
-                  <Button asChild variant="ghost" size="icon" aria-label={t("lista.exportarCompleto")} title={t("lista.exportarCompleto")}>
-                    <a href={enlaceExportar("expediente-completo", { id: fila.id }, "pdf", true)} target="_blank" rel="noopener noreferrer"><FileDown /></a>
-                  </Button>
-                  {puedeEscribir && (
-                    <Button asChild variant="ghost" size="icon" aria-label={t("lista.editar")}>
-                      <Link href={`/estudiantes/expedientes/${fila.id}?editar=1`}><PencilLine /></Link>
-                    </Button>
-                  )}
-                </span>
+              {/* Siempre a la vista (al pasar el ratón no existe en táctil) y por encima del botón que cubre la fila. */}
+              <td className="relative z-10 w-14 px-2 py-1.5 text-right">
+                <MenuMasAcciones
+                  compacto
+                  acciones={[
+                    { etiqueta: t("lista.verFicha"), icono: <Eye aria-hidden />, href: `/estudiantes/expedientes/${fila.id}` },
+                    { etiqueta: t("lista.exportarCompleto"), icono: <FileDown aria-hidden />, archivo: enlaceExportar("expediente-completo", { id: fila.id }, "pdf", true) },
+                    ...(puedeEscribir ? [{ etiqueta: t("lista.editar"), icono: <PencilLine aria-hidden />, href: `/estudiantes/expedientes/${fila.id}?editar=1` }] : []),
+                  ]}
+                />
               </td>
             </tr>
           ))}</Paginado>
@@ -185,7 +179,7 @@ function Cuenta({
   const Icono = fila.con_cuenta ? UserCheck : UserX;
 
   return (
-    <span className={cn("inline-flex items-center gap-1.5", !fila.con_cuenta && "text-tinta-2")}>
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap", !fila.con_cuenta && "text-tinta-2")}>
       <Icono aria-hidden className="size-4 text-tinta-3" />
       {fila.con_cuenta ? textos.con : textos.sin}
     </span>

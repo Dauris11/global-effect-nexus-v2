@@ -70,7 +70,7 @@ export async function vistaRapida(tipo: string, id: string): Promise<VistaRapida
     case "solicitud":
       return solicitud(id, usuario);
     case "liceo":
-      return liceo(id);
+      return liceo(id, usuario);
   }
 }
 
@@ -291,7 +291,7 @@ async function solicitud(id: string, quien: UsuarioSesion): Promise<VistaRapida 
   };
 }
 
-async function liceo(id: string): Promise<VistaRapida | null> {
+async function liceo(id: string, quien: UsuarioSesion): Promise<VistaRapida | null> {
   const f = await consultarUna<{ nombre: string; activo: boolean; municipio: string | null; director: string | null; telefono: string | null; becados: number }>(
     `SELECT l.nombre, l.activo, l.municipio, l.director_nombre AS director, l.telefono,
             (SELECT count(*)::int FROM estudiante e WHERE e.liceo_id = l.id) AS becados
@@ -314,7 +314,8 @@ async function liceo(id: string): Promise<VistaRapida | null> {
       { etiqueta: "students", valor: String(f.becados) },
     ],
     relaciones: [],
-    href: rutaDeEntidad("liceo", id),
+    // La pantalla de liceos es de quien supervisa: a los demás no se les ofrece un enlace que los devuelve a su inicio.
+    href: usuarioTienePermiso(quien, "habitudes.supervisar") ? rutaDeEntidad("liceo", id) : "",
     contexto: {},
   };
 }

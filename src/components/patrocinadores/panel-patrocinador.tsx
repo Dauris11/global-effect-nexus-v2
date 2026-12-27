@@ -31,10 +31,13 @@ const SELECT =
  */
 export function PanelPatrocinador({
   patrocinador,
+  conMontos,
   abierto,
   alCambiar,
 }: {
   patrocinador?: PatrocinadorFila;
+  /** Sin él no hay campo de aporte: el servidor conserva el que haya. */
+  conMontos: boolean;
   abierto: boolean;
   alCambiar: (abierto: boolean) => void;
 }) {
@@ -130,10 +133,12 @@ export function PanelPatrocinador({
         </div>
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor={`p-monto-${clave}`}>{t("field.monthly")}</Label>
-        <Input id={`p-monto-${clave}`} name="monto" type="number" min={0} step="0.01" defaultValue={patrocinador?.monto_mensual ?? 0} />
-      </div>
+      {conMontos && (
+        <div className="space-y-1.5">
+          <Label htmlFor={`p-monto-${clave}`}>{t("field.monthly")}</Label>
+          <Input id={`p-monto-${clave}`} name="monto" type="number" min={0} step="0.01" defaultValue={patrocinador?.monto_mensual ?? 0} />
+        </div>
+      )}
 
       {estado.estado !== "inicial" && estado.estado !== "ok" && (
         <p role="alert" className={ALERTA_RIESGO.contenedor}>
@@ -146,7 +151,7 @@ export function PanelPatrocinador({
 }
 
 /** La única acción primaria de la página: abre el panel de alta. */
-export function BotonNuevoPatrocinador() {
+export function BotonNuevoPatrocinador({ conMontos }: { conMontos: boolean }) {
   const t = useTranslations("sponsors");
   const [abierto, setAbierto] = useState(false);
   // Cada apertura monta un panel nuevo para no arrastrar el error de la anterior.
@@ -164,7 +169,7 @@ export function BotonNuevoPatrocinador() {
         <Plus />
         {t("new")}
       </Button>
-      {abierto && <PanelPatrocinador key={vez} abierto={abierto} alCambiar={setAbierto} />}
+      {abierto && <PanelPatrocinador key={vez} conMontos={conMontos} abierto={abierto} alCambiar={setAbierto} />}
     </>
   );
 }

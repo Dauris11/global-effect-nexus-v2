@@ -58,10 +58,21 @@ export type ProyectoDetalleGantt = {
   tareas: TareaGantt[];
 };
 
+/** Quién mira las tareas de un diagrama: su cuenta y si tiene `operaciones.escribir`. */
+export type QuienMiraTareas = { usuarioId: string; puedeTodo: boolean };
+
+/**
+ * La regla de visibilidad del tablero (ver `consultas.ts`), para que un diagrama enseñe las mismas tareas que su lista:
+ * las de todos, las que uno tiene asignadas y, con `operaciones.escribir`, el conjunto. Espera `t` = tarea, `$1` =
+ * `puedeTodo` y `$2` = `usuarioId`.
+ */
+export const TAREA_VISIBLE = `($1::boolean OR t.visibilidad = 'todos'
+  OR EXISTS (SELECT 1 FROM public.tarea_asignado tv WHERE tv.tarea_id = t.id AND tv.usuario_id = $2::uuid))`;
+
 /**
  * Obtiene el detalle completo de un proyecto estructurado para Gantt.
  */
-export async function proyectoParaGantt(proyectoId: string): Promise<ProyectoDetalleGantt | null> {
+export async function proyectoParaGantt(proyectoId: string, quien: QuienMiraTareas): Promise<ProyectoDetalleGantt | null> {
   const proyecto = await consultarUna<{
     id: string;
     nombre: string;
@@ -145,10 +156,11 @@ export async function proyectoParaGantt(proyectoId: string): Promise<ProyectoDet
               ) AS asignados
          FROM public.tarea t
          LEFT JOIN public.proyecto_fase pf ON pf.id = t.fase_id
-        WHERE t.proyecto_id = $1
+        WHERE t.proyecto_id = $3
           AND t.estado <> 'cancelada'
+          AND ${TAREA_VISIBLE}
         ORDER BY pf.orden ASC NULLS LAST, t.fecha_inicio ASC NULLS LAST, t.created_at ASC`,
-      [proyectoId],
+      [quien.puedeTodo, quien.usuarioId, proyectoId],
     ),
     consultar<{ tarea_destino_id: string; tarea_origen_id: string }>(
       `SELECT td.tarea_destino_id, td.tarea_origen_id
@@ -160,8 +172,10 @@ export async function proyectoParaGantt(proyectoId: string): Promise<ProyectoDet
   ]);
 
   // Mapear dependencias a cada tarea
+  const visibles = new Set(tareas.map((t) => t.id));
   const depMap = new Map<string, string[]>();
   for (const dep of dependencias) {
+    if (!visibles.has(dep.tarea_origen_id)) continue;
     const arr = depMap.get(dep.tarea_destino_id) ?? [];
     arr.push(dep.tarea_origen_id);
     depMap.set(dep.tarea_destino_id, arr);

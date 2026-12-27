@@ -29,6 +29,8 @@ import { leerDocumentoDeIdentidad } from "@/server/ia/ocr";
 import { datosDeActivo, resolverCatalogo } from "@/server/universidades/catalogo-estudiante";
 import { leerArchivo } from "@/server/subidas/leer";
 
+import { desactivarCuentaDelEstudiante, recuperarCuentaDelEstudiante } from "./cuenta-estudiante";
+
 /**
  * Guardado del expediente: la escritura de S5, alta y edición.
  *
@@ -881,41 +883,6 @@ export async function eliminarExpediente(
   redirigir("/estudiantes/expedientes", await getLocale());
 }
 
-type ClienteSql = { query: (texto: string, valores?: unknown[]) => Promise<{ rows: Record<string, unknown>[]; rowCount: number | null }> };
-
-/**
- * Soltar el vínculo no basta: la persona seguiría pudiendo entrar con su cuenta. Al salir de
- * «activo» se desactiva también la cuenta del portal, pero SOLO si es de rol estudiante (una
- * cuenta de personal vinculada por error no se toca). Va ANTES de limpiar `usuario_id`.
- */
-async function desactivarCuentaDelEstudiante(cliente: ClienteSql, estudianteId: string): Promise<void> {
-  await cliente.query(
-    `UPDATE usuario SET activo = FALSE
-      WHERE id = (SELECT usuario_id FROM estudiante WHERE id = $1)
-        AND rol_id = (SELECT id FROM rol WHERE nombre = 'estudiante')`,
-    [estudianteId],
-  );
-}
-
-/**
- * Al volver a «activo» se recupera la cuenta que tuvo: la de rol estudiante con el mismo
- * correo que no esté ligada a otro expediente. Así no hay que crear otra ni cambiar de
- * contraseña; si no existe, el botón «Crear cuenta e invitar» sigue siendo el camino.
- */
-async function recuperarCuentaDelEstudiante(cliente: ClienteSql, estudianteId: string): Promise<void> {
-  await cliente.query(
-    `WITH cuenta AS (
-       UPDATE usuario u SET activo = TRUE
-         FROM estudiante e
-        WHERE e.id = $1 AND e.usuario_id IS NULL AND e.email IS NOT NULL AND u.email = e.email
-          AND u.rol_id = (SELECT id FROM rol WHERE nombre = 'estudiante')
-          AND NOT EXISTS (SELECT 1 FROM estudiante o WHERE o.usuario_id = u.id)
-        RETURNING u.id)
-     UPDATE estudiante SET usuario_id = (SELECT id FROM cuenta) WHERE id = $1 AND EXISTS (SELECT 1 FROM cuenta)`,
-    [estudianteId],
-  );
-}
-
 /** Administración debe saber que un estudiante que sale del programa aún tiene beca vigente. */
 async function avisarPatrocinioVigente(estudianteId: string, nombre: string, nuevo: string): Promise<void> {
   try {
@@ -1077,6 +1044,8 @@ export async function vincularCuenta(
 
 export type EstadoSituacion = {
   estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "faltan_datos_universidad" | "error";
+  /** Volvió a activo, pero su cuenta del portal sigue suspendida desde Usuarios: la pantalla lo avisa. */
+  cuentaSuspendida?: boolean;
 };
 
 /** Estados que exigen explicar por qué: salen de la vida activa de la Fundación. */
@@ -1104,6 +1073,8 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
   if (!esUuid(id) || !esEstadoEstudiante(nuevo)) return { estado: "invalido" };
   if (SITUACIONES_CON_MOTIVO.includes(nuevo) && !motivo) return { estado: "invalido" };
 
+  let cuentaSuspendida = false;
+
   try {
     const r = await enTransaccion(async (cliente) => {
       const fila = await cliente.query<{ estado: string; universidad_id: string | null; carrera_id: string | null; pensum_id: string | null; matricula: string | null }>(
@@ -1123,7 +1094,7 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
         [id, nuevo, llevaCuenta(nuevo)],
       );
 
-      if (nuevo === "activo") await recuperarCuentaDelEstudiante(cliente, id);
+      if (nuevo === "activo") ({ suspendida: cuentaSuspendida } = await recuperarCuentaDelEstudiante(cliente, id));
       await cliente.query(
         `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
          VALUES ($1, $2::estado_estudiante, $3::estado_estudiante, $4, $5, $6::date)`,
@@ -1150,7 +1121,7 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
   revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
   revalidatePath("/[locale]/estudiantes/expedientes", "page");
 
-  return { estado: "ok" };
+  return cuentaSuspendida ? { estado: "ok", cuentaSuspendida } : { estado: "ok" };
 }
 
 export type EstadoPipelineAdmin = {

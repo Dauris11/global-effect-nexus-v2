@@ -204,6 +204,22 @@ export async function cerrarVencidos(cliente: Cliente, filtro: { estudianteId?: 
   for (const { id } of rows) await cerrarIntento(cliente, id);
 }
 
+/**
+ * Tras cambiar el cierre o la duración: el plazo de quien ya está dentro se rehace con los valores vigentes (`least`
+ * ignora los nulos: sin cierre ni duración no vence). Quien cambia las fechas llama antes a `cerrarVencidos`: un intento
+ * cuyo tiempo ya había pasado no se reabre porque el plazo se alargue.
+ */
+export async function reajustarPlazos(cliente: Cliente, asignacionId: string) {
+  await cliente.query(
+    `UPDATE public.examen_intento i
+        SET vence_en = least(i.iniciado_en + make_interval(mins => c.duracion_min), a.fecha_vencimiento)
+       FROM public.asignacion a
+       LEFT JOIN public.examen_config c ON c.asignacion_id = a.id
+      WHERE a.id = $1 AND i.asignacion_id = a.id AND i.estado = 'en_curso'`,
+    [asignacionId],
+  );
+}
+
 /** Después de corregir una clave o los puntos: recalifica lo automático y rehace las notas. */
 export async function recalificarExamen(cliente: Cliente, asignacionId: string) {
   const preguntas = await preguntasDeExamen(cliente, asignacionId);

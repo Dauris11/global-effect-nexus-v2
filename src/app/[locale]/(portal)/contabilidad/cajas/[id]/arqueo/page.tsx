@@ -35,7 +35,8 @@ export default async function PaginaRealizarArqueo({
     getTranslations({ locale, namespace: "contab.cajas" }),
     obtenerCaja(id),
   ]);
-  if (!caja) notFound();
+  // La Caja General se cuenta con «Cuadre y cierre», en su propia pantalla.
+  if (!caja || caja.tipo === "caja") notFound();
 
   return (
     <div className="space-y-6 animate-entrada">

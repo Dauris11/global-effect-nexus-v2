@@ -7,7 +7,7 @@ import { responsabilidadesPorDefecto } from "../src/lib/prioridades/defaults";
 import { TIPOS_TECNICOS } from "../src/lib/prioridades/catalogo";
 import type { ContextoPrioridades, PrioridadItem } from "../src/lib/prioridades/types";
 import { esVisible } from "../src/lib/prioridades/visibilidad";
-import { puedeHacerAsistente, puedeRepartirPermiso } from "../src/lib/permisos-edicion";
+import { puedeHacerAsistente, puedeRepartirPermiso, puedeTocarPersona, puedeTocarRol } from "../src/lib/permisos-edicion";
 import { SECCIONES_REPORTES, puedeVerReporte } from "../src/lib/reportes";
 import { ACCESO_BASICO, ACCESOS_DEL_EQUIPO, esContablePleno, validarAccesos } from "../src/lib/equipo-contable";
 import { obligaSegundoPaso } from "../src/lib/segundo-paso";
@@ -233,6 +233,18 @@ test("lo contable lo reparten owner y developer, y solo a contabilidad", () => {
   assert.equal(puedeHacerAsistente(o, { id: "c", rol: "contabilidad" }), true);
   assert.equal(puedeHacerAsistente(d, { id: "c", rol: "contabilidad" }), true);
   assert.equal(puedeHacerAsistente({ rol: "admin", id: "a" }, { id: "c", rol: "contabilidad" }), false);
+});
+
+test("los permisos de contabilidad solo los ajustan owner y developer", () => {
+  const admin = { rol: "admin" as const, id: "a", permisosRol: PERMISOS_POR_ROL.admin };
+  assert.equal(puedeTocarRol(admin, "contabilidad"), false);
+  assert.equal(puedeTocarPersona(admin, { id: "c", rol: "contabilidad" }), false);
+  assert.equal(puedeTocarRol(admin, "docente"), true);
+  assert.equal(puedeTocarPersona(admin, { id: "p", rol: "docente" }), true);
+  for (const total of [{ ...owner, id: "o" }, { ...developer, id: "d" }]) {
+    assert.equal(puedeTocarRol(total, "contabilidad"), true);
+    assert.equal(puedeTocarPersona(total, { id: "c", rol: "contabilidad" }), true);
+  }
 });
 
 test("el segundo paso es obligatorio solo para el contable", () => {

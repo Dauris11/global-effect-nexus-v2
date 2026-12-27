@@ -472,6 +472,18 @@ export async function actualizarCajaAction(datos: {
 }
 
 /**
+ * Con la Caja General ya abierta, el desglose solo cambia de denominaciones: el saldo se mueve con ingresos, egresos o el
+ * cuadre, que dejan su asiento.
+ */
+function conservaElSaldo(
+  caja: { tipo: string; abierta: boolean; desglose_configurado: boolean; saldo_actual: string },
+  total: number,
+): void {
+  if (caja.tipo !== "caja" || !caja.abierta || !caja.desglose_configurado) return;
+  if (Math.abs(total - redondear(Number(caja.saldo_actual))) > 0.005) throw new Rechazo("desglose_no_coincide");
+}
+
+/**
  * Guarda el desglose inicial/actual de efectivo de la caja por denominación.
  * Exclusivo del usuario configurado como supervisor; al guardarse habilita el
  * acceso a «Movimientos de caja».
@@ -493,9 +505,13 @@ export async function guardarDesgloseCajaAction(datos: {
         tipo: "caja_chica" | "caja";
         moneda: "DOP" | "USD";
         fondo_fijo: string;
+        saldo_actual: string;
+        abierta: boolean;
+        desglose_configurado: boolean;
         supervisor_id: string | null;
       }>(
-        `SELECT id, tipo, moneda, fondo_fijo, supervisor_id
+        `SELECT id, tipo, moneda, fondo_fijo, saldo_actual, COALESCE(abierta, true) AS abierta,
+                desglose_configurado, supervisor_id
            FROM contabilidad.caja
           WHERE id = $1 AND eliminada_en IS NULL
           FOR UPDATE`,
@@ -523,6 +539,8 @@ export async function guardarDesgloseCajaAction(datos: {
       if (caja.tipo !== "caja" && (!(total > 0) || Math.abs(total - objetivo) > 0.005)) {
         throw new Rechazo("desglose_no_coincide");
       }
+
+      conservaElSaldo(caja, total);
 
       await fijarAccion(cliente, "editar");
       await cliente.query(`DELETE FROM contabilidad.caja_desglose WHERE caja_id = $1`, [datos.cajaId]);
@@ -736,6 +754,8 @@ export async function realizarArqueoAction(datos: {
   try {
     const id = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
       const caja = await bloquearCaja(cliente, datos.cajaId);
+      // La Caja General se cuenta con «Cuadre y cierre», que ajusta y asienta en el acto: este conteo quedaría por aprobar.
+      if (caja.tipo === "caja") throw new Rechazo("datos_invalidos");
 
       const { rows: abiertos } = await cliente.query(
         `SELECT 1 FROM contabilidad.arqueo
@@ -863,6 +883,8 @@ export async function aprobarArqueoAction(arqueoId: string): Promise<ResultadoCa
       }
 
       const caja = await bloquearCaja(cliente, arqueo.caja_id);
+      // El cierre de Caja General ya aplicó su diferencia y su asiento al contarse: aprobarlo los repetiría.
+      if (caja.tipo === "caja") throw new Rechazo("ya_aprobado");
       const diferencia = Number(arqueo.diferencia);
 
       if (diferencia !== 0) {
@@ -1240,6 +1262,7 @@ export async function abrirCajaGeneralAction(datos: {
       if (esSupervisor && datos.actualizarDesglose && Array.isArray(datos.conteos)) {
         const desgloseLimpio = normalizarDesglose(caja.moneda, datos.conteos);
         const total = redondear(totalContado(desgloseLimpio));
+        conservaElSaldo(caja, total);
 
         await cliente.query(`DELETE FROM contabilidad.caja_desglose WHERE caja_id = $1`, [
           datos.cajaId,
@@ -1383,6 +1406,7 @@ export async function cuadreYCierreCajaGeneralAction(datos: {
         throw new Rechazo("falta_justificacion");
       }
 
+      // Nace aprobado: la diferencia se asienta aquí mismo y no queda nada por revisar.
       await fijarAccion(cliente, "crear", "Cuadre y cierre de caja general");
       const { rows: [arq] } = await cliente.query<{ id: string; numero: number }>(
         `INSERT INTO contabilidad.arqueo
@@ -1392,7 +1416,7 @@ export async function cuadreYCierreCajaGeneralAction(datos: {
            contabilidad.siguiente_numero('AR'),
            $1, $2::date, contabilidad.periodo_para($2::date),
            $3::numeric, $4::numeric,
-           'cerrado', $5, $6, now(), $6
+           'aprobado', $5, $6, now(), $6
          )
          RETURNING id, numero::int AS numero`,
         [

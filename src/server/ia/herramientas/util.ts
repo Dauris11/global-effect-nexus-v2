@@ -1,4 +1,5 @@
 import { consultarUna } from "@/lib/db";
+import type { UsuarioConPermisos } from "@/lib/rbac";
 
 export const FECHA = {
   type: "string",
@@ -33,3 +34,6 @@ export async function ahoraBD(): Promise<string> {
 
   return fila!.t;
 }
+
+/** Aportes y becas en dinero: el developer no los ve, tampoco mirando como otro rol. */
+export const veMontosDePatrocinio = (usuario: UsuarioConPermisos): boolean => (usuario.rolReal ?? usuario.rol) !== "developer";

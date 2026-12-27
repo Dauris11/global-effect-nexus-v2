@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { VistaInventario } from "@/components/contabilidad/inventario/vista-inventario";
 import { requerirPermiso } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import {
   listarArticulos,
   listarConteosFisicos,
@@ -18,7 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PaginaInventario() {
-  await requerirPermiso("contabilidad.leer");
+  const usuario = await requerirPermiso("contabilidad.leer");
+  const puedeRegistrar = usuarioTienePermiso(usuario, "contabilidad.registrar");
   const t = await getTranslations("contab.inventarioContable");
 
   // Las cuentas de existencias y de consumo ya no se eligen por artículo: son
@@ -95,6 +97,7 @@ export default async function PaginaInventario() {
         movimientosRecientes={movimientosFormateados}
         conteos={conteos}
         centrosCosto={centrosFormateados}
+        puedeRegistrar={puedeRegistrar}
       />
     </div>
   );

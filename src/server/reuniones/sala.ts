@@ -27,7 +27,7 @@ export type ReunionSala = {
   notas_activas: boolean;
   clase_origen: OrigenClase | null;
   clase_id: string | null;
-  /** Dirige: organizador o `reuniones.gestionar`. Es quien pasa lista y termina la llamada. */
+  /** Dirige: quien la organiza o la gestiona (ver `reunionDeSala`). Es quien pasa lista, escribe el acta, la mueve, la termina o la cancela. */
   dirige: boolean;
   /** Puede compartir el enlace y admitir a quien espera: quien dirige y, en una reunión, el personal convocado. */
   admite: boolean;
@@ -38,31 +38,34 @@ export type ReunionSala = {
 
 /**
  * La puerta de todo lo de una reunión: la devuelve solo a quien la organiza, está convocado (también el estudiante
- * por su cuenta) o gestiona las reuniones. `null` = para esta persona no existe.
+ * por su cuenta) o gestiona las de toda la Fundación. `null` = para esta persona no existe.
+ *
+ * `reuniones.gestionar` da el mando, no la vista: alcanza a las reuniones que la persona ya ve, o sea a todas con
+ * `reuniones.ver_todas` (0222) y, sin él, solo a aquellas donde está convocada. Toda acción que cambie una reunión
+ * pregunta aquí por `dirige`, para que la regla sea una sola.
  */
 export async function reunionDeSala(id: string, usuario: UsuarioConPermisos & { id: string }): Promise<ReunionSala | null> {
   if (!UUID.test(id)) return null;
   const gestiona = usuarioTienePermiso(usuario, "reuniones.gestionar");
+  const gestionaTodas = gestiona && usuarioTienePermiso(usuario, "reuniones.ver_todas");
 
   const reunion = await consultarUna<Omit<ReunionSala, "graba" | "notas" | "admite">>(
     `SELECT r.id, r.folio, r.titulo, r.tipo, r.modalidad, r.plataforma, to_char(r.fecha, 'YYYY-MM-DD') AS fecha,
             to_char(r.hora_inicio, 'HH24:MI') AS hora_inicio, to_char(r.hora_fin, 'HH24:MI') AS hora_fin,
             r.estado, r.agenda, r.conclusiones_o_minuta, r.minuta_borrador, r.organizador_usuario_id,
             uo.nombre AS organizador_nombre, r.clase_origen, r.clase_id, r.notas_desde IS NOT NULL AS notas_activas,
-            ($3::boolean OR r.organizador_usuario_id = $2) AS dirige
+            ($3::boolean OR r.organizador_usuario_id = $2 OR ($4::boolean AND c.convocado)) AS dirige
        FROM reunion r
        JOIN usuario uo ON uo.id = r.organizador_usuario_id
-      WHERE r.id = $1
-        AND (
-          $3::boolean
-          OR r.organizador_usuario_id = $2
-          OR EXISTS (
-            SELECT 1 FROM reunion_participante rp
-              LEFT JOIN estudiante e ON e.id = rp.estudiante_id
-             WHERE rp.reunion_id = r.id AND coalesce(rp.usuario_id, e.usuario_id) = $2
-          )
-        )`,
-    [id, usuario.id, gestiona],
+       CROSS JOIN LATERAL (
+         SELECT EXISTS (
+           SELECT 1 FROM reunion_participante rp
+             LEFT JOIN estudiante e ON e.id = rp.estudiante_id
+            WHERE rp.reunion_id = r.id AND coalesce(rp.usuario_id, e.usuario_id) = $2
+         ) AS convocado
+       ) c
+      WHERE r.id = $1 AND ($3::boolean OR r.organizador_usuario_id = $2 OR c.convocado)`,
+    [id, usuario.id, gestionaTodas, gestiona],
   );
 
   return (

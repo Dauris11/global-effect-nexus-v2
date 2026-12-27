@@ -358,14 +358,15 @@ async function exigirSegundoPaso(usuario: UsuarioSesion): Promise<void> {
  * ella se devuelve con `?suplantacion_confirmar=1`. Cada bloqueo queda en `audit_log` a nombre del developer REAL.
  *
  * Cómo adoptarlo: toda acción nueva que escriba debe empezar por `requerirUsuario/requerirPermiso/requerirRol`
- * (ya lo hace). Las que usan `obtenerUsuarioActual()` a pelo o los route handlers POST/PUT/DELETE NO pasan por
- * aquí: deben llamar `await exigirSinSuplantacion(usuario)` a mano.
+ * (ya lo hace). Un route handler que escribe NO puede usar esta función, porque no recibe esa cabecera: comprueba
+ * `usuario.suplantando` él mismo y responde 409.
  */
 export async function exigirSinSuplantacion(usuario: UsuarioSesion): Promise<void> {
   if (!usuario.suplantando) return;
 
   const cabeceras = await headers();
 
+  // Las pantallas son GET sin esta cabecera y solo leen. Una ruta que escribe no pasa por aquí (ver arriba).
   if (!cabeceras.get("next-action")) return;
 
   const escrituraPermitida = await impersonationWriteActivo();

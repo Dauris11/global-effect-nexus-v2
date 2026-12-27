@@ -20,7 +20,7 @@ export async function procesarEntrevista(estudianteId: string | null, transcripc
 
   if (!texto) return { estado: "vacia" };
 
-  const r = await extraerDeEntrevista(texto);
+  const r = await extraerDeEntrevista(texto, usuarioId);
 
   if (estudianteId) await guardarTranscripcion(estudianteId, texto, r.estado === "ok" ? r.leido : null, usuarioId);
 

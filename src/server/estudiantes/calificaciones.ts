@@ -1,6 +1,6 @@
 import { consultar } from "@/lib/db";
 import { calcularNotaFinal } from "@/lib/nota-final";
-import { asignacionesDelEstudiante, type AsignacionDelEstudiante } from "@/server/estudiantes/aula";
+import { asignacionesDelEstudiante, esDelPeriodo, type AsignacionDelEstudiante } from "@/server/estudiantes/aula";
 import { clasesDelEstudiante, type ClaseDelEstudiante } from "@/server/estudiantes/clases";
 
 /**
@@ -9,7 +9,8 @@ import { clasesDelEstudiante, type ClaseDelEstudiante } from "@/server/estudiant
  *
  * Las tareas se atan a su clase por `origen + clase_id` y no por el nombre: dos
  * materias con el mismo nombre (una de la carrera y una de 360, o la misma de 360
- * en dos tandas) mezclaban sus notas cuando se comparaba el texto.
+ * en dos tandas) mezclaban sus notas cuando se comparaba el texto. Y por su
+ * período, porque quien repite una materia de 360 tiene la misma clase dos veces.
  */
 
 export type TareaConNota = Pick<
@@ -46,7 +47,7 @@ function armarMaterias(
 ): MateriaEnCurso[] {
   return clases.map((clase) => {
     const tareas: TareaConNota[] = asignaciones
-      .filter((a) => a.origen === clase.origen && a.clase_id === clase.id && (a.tipo === "tarea" || a.tipo === "examen"))
+      .filter((a) => a.origen === clase.origen && a.clase_id === clase.id && esDelPeriodo(a, clase.periodo_id) && (a.tipo === "tarea" || a.tipo === "examen"))
       .map((a) => ({
         id: a.id,
         titulo: a.titulo,

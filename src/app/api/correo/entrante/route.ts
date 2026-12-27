@@ -2,7 +2,8 @@ import { createHash, timingSafeEqual } from "node:crypto";
 
 import { NextResponse } from "next/server";
 
-import { autenticacionDe } from "@/lib/correos-patrocinador";
+import { autenticacionRecibida } from "@/lib/correos-patrocinador";
+import { limpiarEnv } from "@/lib/correos-plantillas";
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
 import { recibirCorreo } from "@/server/correos/procesar";
 
@@ -90,7 +91,7 @@ export async function POST(peticion: Request) {
       autenticacion:
         autenticacion === "pass" || autenticacion === "fail" || autenticacion === "desconocida"
           ? autenticacion
-          : autenticacionDe(typeof autenticacion === "string" ? autenticacion : null),
+          : autenticacionRecibida(typeof autenticacion === "string" ? [autenticacion] : [], limpiarEnv(process.env.CORREO_AUTHSERV_ID)),
       adjuntos: Number.isFinite(Number(cuerpo.attachments)) ? Math.max(0, Number(cuerpo.attachments)) : 0,
     });
 

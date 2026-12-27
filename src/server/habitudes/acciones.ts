@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
@@ -13,6 +13,8 @@ import {
 import { borrarDocumento, MAXIMO_MATERIAL, subirMaterial } from "@/lib/supabase/almacen";
 import { leerArchivo, leerArchivos } from "@/server/subidas/leer";
 import { vistaPreviaDeArchivo } from "@/server/habitudes/vista-previa";
+import { guardarVisitaPropia, MAXIMO_FOTOS_VISITA, visitaPropiaAbierta, type DatosVisita } from "@/server/habitudes/visita-propia";
+import { etiquetaDePrioridades } from "@/server/prioridades/motor";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { fechaHoyRD } from "@/lib/transporte";
 
@@ -282,7 +284,30 @@ export async function limpiarRecursosHabitudesAction(
 
 // Lo que admite el bucket `documentos` para imágenes (ver TIPOS_MATERIAL).
 const TIPOS_FOTO_VISITA = ["image/jpeg", "image/png"];
-const MAXIMO_FOTOS_VISITA = 8;
+
+/** Comprueba y guarda las fotos de una visita en el almacén privado. Si una falla, no deja las anteriores sueltas. */
+async function subirFotosDeVisita(fotos: File[], usuarioId: string): Promise<{ rutas: string[] } | { mensaje: string }> {
+  if (fotos.length > MAXIMO_FOTOS_VISITA) {
+    return { mensaje: `Puedes adjuntar hasta ${MAXIMO_FOTOS_VISITA} fotos por visita.` };
+  }
+  for (const foto of fotos) {
+    if (!TIPOS_FOTO_VISITA.includes(foto.type)) return { mensaje: "Las evidencias deben ser fotos JPG o PNG." };
+    if (foto.size > MAXIMO_MATERIAL) return { mensaje: "Una de las fotos supera el tamaño máximo de 20 MB." };
+  }
+  const lote = Date.now();
+  const rutas: string[] = [];
+  for (const [indice, foto] of fotos.entries()) {
+    const extension = foto.type === "image/png" ? "png" : "jpg";
+    const subida = await subirMaterial(`habitudes/evidencias/${usuarioId}/${lote}_${indice + 1}.${extension}`, foto);
+    if (!subida.ok) {
+      await Promise.all(rutas.map((ruta) => borrarDocumento(ruta)));
+      return { mensaje: "No se pudieron subir las fotos de evidencia. Inténtalo de nuevo." };
+    }
+    rutas.push(subida.ruta);
+  }
+
+  return { rutas };
+}
 
 /**
  * Registra una visita presencial a un liceo con fotografías de evidencia.
@@ -328,29 +353,9 @@ export async function registrarVisitaLiceoAction(
     return { ok: false, mensaje: "No se pudieron subir las fotos de evidencia. Inténtalo de nuevo." };
   }
   const fotos = leidas.archivos;
-  if (fotos.length > MAXIMO_FOTOS_VISITA) {
-    return { ok: false, mensaje: `Puedes adjuntar hasta ${MAXIMO_FOTOS_VISITA} fotos por visita.` };
-  }
-  for (const foto of fotos) {
-    if (!TIPOS_FOTO_VISITA.includes(foto.type)) {
-      return { ok: false, mensaje: "Las evidencias deben ser fotos JPG o PNG." };
-    }
-    if (foto.size > MAXIMO_MATERIAL) {
-      return { ok: false, mensaje: "Una de las fotos supera el tamaño máximo de 20 MB." };
-    }
-  }
-  const lote = Date.now();
-  for (const [indice, foto] of fotos.entries()) {
-    const extension = foto.type === "image/png" ? "png" : "jpg";
-    const subida = await subirMaterial(
-      `habitudes/evidencias/${usuario.id}/${lote}_${indice + 1}.${extension}`,
-      foto,
-    );
-    if (!subida.ok) {
-      return { ok: false, mensaje: "No se pudieron subir las fotos de evidencia. Inténtalo de nuevo." };
-    }
-    fotosUrls.push(subida.ruta);
-  }
+  const subidas = await subirFotosDeVisita(fotos, usuario.id);
+  if ("mensaje" in subidas) return { ok: false, mensaje: subidas.mensaje };
+  fotosUrls.push(...subidas.rutas);
 
   try {
     const res = await consultarUna<{ id: string }>(
@@ -382,6 +387,81 @@ export async function registrarVisitaLiceoAction(
     console.error("[habitudes] Error al registrar visita:", err);
     return { ok: false, mensaje: "Error de servidor al guardar la visita." };
   }
+}
+
+/**
+ * Termina un borrador propio o añade fotos a una visita propia ya registrada, mientras no se haya auditado. Usa el mismo
+ * formulario y las mismas reglas de fotos que registrar una nueva.
+ */
+export async function completarVisitaLiceoAction(datos: FormData): Promise<AccionHabitudesResultado> {
+  const usuario = await requerirUsuario();
+
+  if (!usuarioTienePermiso(usuario, "habitudes.evidencias.subir")) {
+    return { ok: false, mensaje: "No tienes permiso para registrar visitas a liceos." };
+  }
+
+  const id = String(datos.get("visita_id") ?? "");
+  const noDisponible = { ok: false, mensaje: "Esta visita ya no se puede cambiar." };
+  const visita = /^[0-9a-f-]{36}$/i.test(id) ? await visitaPropiaAbierta(id, usuario.id) : null;
+
+  if (!visita) return noDisponible;
+
+  const coordenada = (campo: string) => {
+    const valor = parseFloat(String(datos.get(campo) ?? ""));
+    return Number.isFinite(valor) ? valor : null;
+  };
+  const cambios: DatosVisita | null =
+    visita.estado === "borrador"
+      ? {
+          liceoId: String(datos.get("liceo_id") ?? "").trim(),
+          fecha: String(datos.get("fecha_visita") ?? "").trim() || visita.fecha,
+          tema: String(datos.get("tema_impartido") ?? "").trim().slice(0, 180) || "Habitudes",
+          tanda: String(datos.get("tanda") ?? visita.tanda),
+          estudiantes: parseInt(String(datos.get("estudiantes_impactados") ?? "0"), 10) || 0,
+          observaciones: String(datos.get("observaciones") ?? "").trim().slice(0, 1200),
+          latitud: coordenada("latitud"),
+          longitud: coordenada("longitud"),
+        }
+      : null;
+
+  if (cambios && !cambios.liceoId) return { ok: false, mensaje: "Debes seleccionar el centro educativo visitado." };
+  if (cambios && cambios.estudiantes <= 0) return { ok: false, mensaje: "Indica la cantidad estimada de estudiantes asistentes." };
+
+  const leidas = await leerArchivos(datos, "fotos", usuario.id);
+  if (leidas.invalido) {
+    return { ok: false, mensaje: "No se pudieron subir las fotos de evidencia. Inténtalo de nuevo." };
+  }
+  if (!cambios && leidas.archivos.length === 0) return { ok: false, mensaje: "Añade al menos una foto." };
+  if (visita.fotos + leidas.archivos.length > MAXIMO_FOTOS_VISITA) {
+    return { ok: false, mensaje: `Puedes adjuntar hasta ${MAXIMO_FOTOS_VISITA} fotos por visita.` };
+  }
+  const subidas = await subirFotosDeVisita(leidas.archivos, usuario.id);
+  if ("mensaje" in subidas) return { ok: false, mensaje: subidas.mensaje };
+
+  try {
+    if (!(await guardarVisitaPropia(id, usuario.id, subidas.rutas, cambios))) {
+      await Promise.all(subidas.rutas.map((ruta) => borrarDocumento(ruta)));
+      return noDisponible;
+    }
+  } catch (err) {
+    console.error("[habitudes] Error al completar la visita:", err);
+    await Promise.all(subidas.rutas.map((ruta) => borrarDocumento(ruta)));
+    return { ok: false, mensaje: "Error de servidor al guardar la visita." };
+  }
+
+  await registrar({
+    usuarioId: usuario.id,
+    accion: cambios ? "habitudes.visita.completada" : "habitudes.visita.fotos_agregadas",
+    entidad: "habitudes_visita_evidencia",
+    entidadId: id,
+    datos: { fotos: subidas.rutas.length },
+  });
+  revalidatePath("/habitudes");
+  // La tarjeta de Inicio que trajo hasta aquí ya está resuelta.
+  updateTag(etiquetaDePrioridades(usuario.id));
+  await leidas.soltar();
+
+  return { ok: true, id };
 }
 
 /**

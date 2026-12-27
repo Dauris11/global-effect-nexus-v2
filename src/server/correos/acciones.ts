@@ -214,22 +214,23 @@ export async function guardarConfiguracionCorreos(
   return { estado: "ok" };
 }
 
-/** Reintenta un correo fallido o atascado en `correo_cola` y dispara `vaciarColaCorreo`. */
+/** Reintenta un correo a patrocinador fallido o atascado en `correo_cola` (los que enseña esta pantalla) y dispara `vaciarColaCorreo`. */
 export async function reintentarColaCorreo(datos: FormData): Promise<void> {
   const usuario = await requerirPermiso("patrocinadores.escribir");
   const colaId = idDe(datos, "cola");
 
   if (!colaId) return;
 
-  await consultarUna(
+  const reintentado = await consultarUna(
     `UPDATE public.correo_cola
         SET estado = 'pendiente',
             intentos = 0,
             ultimo_error = NULL
-      WHERE id = $1
+      WHERE id = $1 AND tipo = 'patrocinador'
       RETURNING id`,
     [colaId],
   );
+  if (!reintentado) return;
 
   await vaciarColaCorreo(5);
 

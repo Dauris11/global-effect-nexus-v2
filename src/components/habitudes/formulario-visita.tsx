@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { AlertCircle, Check, CheckCircle2, Images, LocateFixed, RotateCcw, UserPlus } from "@/components/ui/icon";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { CampoArchivo } from "@/components/app/campo-archivo";
 import { useToast } from "@/components/app/toaster";
@@ -12,9 +12,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 import type { HabitudesLiceo } from "@/lib/habitudes";
+import { fechaLarga } from "@/lib/fechas";
 import { distanciaMetros } from "@/lib/la-vega-geografia";
 import { cn } from "@/lib/utils";
-import { registrarVisitaLiceoAction } from "@/server/habitudes/acciones";
+import { completarVisitaLiceoAction, registrarVisitaLiceoAction } from "@/server/habitudes/acciones";
+import type { VisitaPropia } from "@/server/habitudes/visita-propia";
 
 /** Tope de `registrarVisitaLiceoAction` (`MAXIMO_FOTOS_VISITA`) y los formatos que admite (`TIPOS_FOTO_VISITA`). */
 const MAXIMO_FOTOS = 8;
@@ -26,11 +28,22 @@ const EXTENSIONES_FOTO = ["jpg", "jpeg", "png"];
  * celular: controles de 44 px, teclado numérico y la cámara directa
  * (`capture="environment"`) además de la galería.
  */
-export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; hoy: string }) {
+export function FormularioVisita({
+  liceos,
+  hoy,
+  visita = null,
+}: {
+  liceos: HabitudesLiceo[];
+  hoy: string;
+  /** Una visita propia que se retoma: el borrador llega relleno; a la registrada solo se le añaden fotos. */
+  visita?: VisitaPropia | null;
+}) {
   const t = useTranslations("habitudes.visitForm");
   const avisar = useToast();
+  const idioma = useLocale() === "en" ? "en" : "es";
+  const soloFotos = visita?.estado === "completada";
 
-  const [liceoId, setLiceoId] = useState(liceos[0]?.id ?? "");
+  const [liceoId, setLiceoId] = useState(visita?.liceo_id ?? liceos[0]?.id ?? "");
   const [coordenadas, setCoordenadas] = useState<{ lat: number; lng: number } | null>(null);
   const [detectando, setDetectando] = useState(false);
   // Las fotos suben directo a Storage al elegirlas (`CampoArchivo`): el envío ya no tiene el tope del cuerpo
@@ -78,7 +91,8 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
     if (!liceoId) return setError(t("errSchool"));
     const datos = new FormData(e.currentTarget);
 
-    if (Number(datos.get("estudiantes_impactados")) <= 0) return setError(t("errStudents"));
+    if (visita) datos.set("visita_id", visita.id);
+    if (!soloFotos && Number(datos.get("estudiantes_impactados")) <= 0) return setError(t("errStudents"));
     datos.set("liceo_id", liceoId);
     if (coordenadas) {
       datos.set("latitud", String(coordenadas.lat));
@@ -86,7 +100,7 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
     }
 
     iniciar(async () => {
-      const res = await registrarVisitaLiceoAction(datos);
+      const res = await (visita ? completarVisitaLiceoAction : registrarVisitaLiceoAction)(datos);
 
       if (res.ok && res.id) {
         avisar({ titulo: t("saved") });
@@ -116,10 +130,19 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
               {t("recruitFromVisit")}
             </Link>
           </Button>
-          <Button type="button" size="lg" variant="outline" onClick={() => setGuardada(null)}>
-            <RotateCcw aria-hidden />
-            {t("logAnother")}
-          </Button>
+          {visita ? (
+            <Button asChild size="lg" variant="outline">
+              <Link href="/habitudes/visitas/registrar">
+                <RotateCcw aria-hidden />
+                {t("logAnother")}
+              </Link>
+            </Button>
+          ) : (
+            <Button type="button" size="lg" variant="outline" onClick={() => setGuardada(null)}>
+              <RotateCcw aria-hidden />
+              {t("logAnother")}
+            </Button>
+          )}
           <Button asChild size="lg" variant="ghost">
             <Link href="/habitudes/evidencias">
               <Images aria-hidden />
@@ -133,47 +156,56 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
 
   return (
     <form onSubmit={enviar} className="space-y-6 pb-24 md:pb-0">
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="liceo">{t("school")}</Label>
-          <Button type="button" variant="ghost" size="sm" onClick={detectar} cargando={detectando}>
-            <LocateFixed aria-hidden />
-            {t("detect")}
-          </Button>
-        </div>
-        <select
-          id="liceo"
-          value={liceoId}
-          onChange={(e) => setLiceoId(e.target.value)}
-          className="campo w-full"
-        >
-          {liceos.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.nombre}
-            </option>
-          ))}
-        </select>
-      </div>
+      {soloFotos && visita ? (
+        <p className="text-body font-semibold">
+          {visita.liceo} · {fechaLarga(visita.fecha, idioma)}
+        </p>
+      ) : (
+        <>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="liceo">{t("school")}</Label>
+              <Button type="button" variant="ghost" size="sm" onClick={detectar} cargando={detectando}>
+                <LocateFixed aria-hidden />
+                {t("detect")}
+              </Button>
+            </div>
+            <select
+              id="liceo"
+              value={liceoId}
+              onChange={(e) => setLiceoId(e.target.value)}
+              className="campo w-full"
+            >
+              {liceos.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="fecha">{t("date")}</Label>
-          <Input id="fecha" name="fecha_visita" type="date" defaultValue={hoy} max={hoy} required className="text-base sm:text-sm" />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="n">{t("students")}</Label>
-          <Input
-            id="n"
-            name="estudiantes_impactados"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={2000}
-            required
-            className="text-base sm:text-sm"
-          />
-        </div>
-      </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="fecha">{t("date")}</Label>
+              <Input id="fecha" name="fecha_visita" type="date" defaultValue={visita?.fecha ?? hoy} max={hoy} required className="text-base sm:text-sm" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="n">{t("students")}</Label>
+              <Input
+                id="n"
+                name="estudiantes_impactados"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={2000}
+                defaultValue={visita?.estudiantes || undefined}
+                required
+                className="text-base sm:text-sm"
+              />
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Sin `capture`: en el celular el selector ofrece la cámara y la galería a la vez. */}
       <CampoArchivo
@@ -185,39 +217,41 @@ export function FormularioVisita({ liceos, hoy }: { liceos: HabitudesLiceo[]; ho
         etiqueta={t("photos")}
         extensiones={EXTENSIONES_FOTO}
         multiple
-        maxArchivos={MAXIMO_FOTOS}
+        maxArchivos={MAXIMO_FOTOS - (visita?.fotos ?? 0)}
         onSubiendoCambio={setSubiendo}
       />
 
-      <div className="border-t border-linea pt-4">
-        <button
-          type="button"
-          aria-expanded={masDetalles}
-          onClick={() => setMasDetalles((v) => !v)}
-          className="text-label flex min-h-11 w-full items-center justify-between text-tinta-2"
-        >
-          {t("moreDetails")}
-        </button>
-        <div className={cn("mt-3 space-y-4", !masDetalles && "hidden")}>
-          <div className="space-y-2">
-            <Label htmlFor="tema">{t("topic")}</Label>
-            <Input id="tema" name="tema_impartido" maxLength={180} className="text-base sm:text-sm" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="tanda">{t("shift")}</Label>
-            <select id="tanda" name="tanda" defaultValue="matutina" className="campo w-full">
-              <option value="matutina">{t("shifts.matutina")}</option>
-              <option value="vespertina">{t("shifts.vespertina")}</option>
-              <option value="jornada_extendida">{t("shifts.jornada_extendida")}</option>
-              <option value="nocturna">{t("shifts.nocturna")}</option>
-            </select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="obs">{t("notes")}</Label>
-            <Textarea id="obs" name="observaciones" rows={3} maxLength={1200} />
+      {!soloFotos && (
+        <div className="border-t border-linea pt-4">
+          <button
+            type="button"
+            aria-expanded={masDetalles}
+            onClick={() => setMasDetalles((v) => !v)}
+            className="text-label flex min-h-11 w-full items-center justify-between text-tinta-2"
+          >
+            {t("moreDetails")}
+          </button>
+          <div className={cn("mt-3 space-y-4", !masDetalles && "hidden")}>
+            <div className="space-y-2">
+              <Label htmlFor="tema">{t("topic")}</Label>
+              <Input id="tema" name="tema_impartido" defaultValue={visita?.tema} maxLength={180} className="text-base sm:text-sm" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="tanda">{t("shift")}</Label>
+              <select id="tanda" name="tanda" defaultValue={visita?.tanda ?? "matutina"} className="campo w-full">
+                <option value="matutina">{t("shifts.matutina")}</option>
+                <option value="vespertina">{t("shifts.vespertina")}</option>
+                <option value="jornada_extendida">{t("shifts.jornada_extendida")}</option>
+                <option value="nocturna">{t("shifts.nocturna")}</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="obs">{t("notes")}</Label>
+              <Textarea id="obs" name="observaciones" defaultValue={visita?.observaciones ?? undefined} rows={3} maxLength={1200} />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {error && (
         <p role="alert" className="text-body flex items-start gap-2 rounded-control bg-tinta p-3 text-background">

@@ -17,22 +17,24 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Dato, FilaDatos } from "@/components/ui/dato";
 import { EmptyState } from "@/components/app/empty-state";
-import type { PasajeroViaje } from "@/lib/transporte";
 import { cn } from "@/lib/utils";
 import { alternarHorarioTransporte } from "@/server/transporte/acciones";
 import type {
   IncidenciaAdminTransporte,
+  PasajeroEnLista,
   TurnoConConteoAdmin,
 } from "@/server/transporte/consultas";
 
 import { Paginado } from "@/components/app/paginado";
+import { ViajesSinCerrar } from "@/components/transporte/viajes-sin-cerrar";
+
 export function PanelAdminTransporte({
   turnosIniciales,
   pasajerosPorHorario,
   incidencias,
 }: {
   turnosIniciales: readonly TurnoConConteoAdmin[];
-  pasajerosPorHorario: Record<string, PasajeroViaje[]>;
+  pasajerosPorHorario: Record<string, PasajeroEnLista[]>;
   incidencias: readonly IncidenciaAdminTransporte[];
 }) {
   const t = useTranslations("transport");
@@ -72,6 +74,8 @@ export function PanelAdminTransporte({
 
   return (
     <div className="space-y-6">
+      <ViajesSinCerrar conChofer />
+
       <div className="grid gap-6 lg:grid-cols-2">
         {/* 1. Turnos oficiales y viajes de hoy */}
         <Card>
@@ -190,6 +194,11 @@ export function PanelAdminTransporte({
                           {p.parada_abordaje_nombre} → {p.parada_destino_nombre}
                         </Dato>
                       </FilaDatos>
+                      {p.otra_abordaje && p.otra_destino && (
+                        <p className="mt-0.5 text-tinta-2">
+                          {t("otherStop", { sube: p.otra_abordaje, baja: p.otra_destino })}
+                        </p>
+                      )}
                     </div>
                     <Badge variant="outline" className="text-xs">
                       {p.tipo === "recurrente"

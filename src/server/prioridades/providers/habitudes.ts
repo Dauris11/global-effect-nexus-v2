@@ -6,7 +6,7 @@ import { diaComoFecha, type ItemCrudo, type Proveedor } from "../tipos";
  * Habitudes (facilitadores y dirección):
  *   · visita_hoy: visitas que dejé en borrador y hay que cerrar.
  *   · visita_semana: liceos que tengo asignados y aún no visité esta semana (vence el viernes).
- *   · evidencia_faltante: visitas registradas sin fotos. Dirección ve las de todo el equipo.
+ *   · evidencia_faltante: visitas registradas sin fotos y aún sin auditar (una auditada ya no admite cambios). Dirección ve las de todo el equipo.
  */
 export const proveedorHabitudes: Proveedor = {
   nombre: "habitudes",
@@ -36,7 +36,7 @@ export const proveedorHabitudes: Proveedor = {
         `SELECT v.id, l.nombre AS liceo, u.nombre AS facilitador, v.facilitador_id, v.fecha_visita::text AS fecha, v.creado_en::text AS creado
            FROM habitudes_visita_evidencia v
            JOIN habitudes_liceo l ON l.id = v.liceo_id JOIN usuario u ON u.id = v.facilitador_id
-          WHERE v.estado <> 'borrador' AND coalesce(array_length(v.fotos_urls, 1), 0) = 0
+          WHERE v.estado = 'completada' AND coalesce(array_length(v.fotos_urls, 1), 0) = 0
             AND ($2 OR v.facilitador_id = $1)
           ORDER BY v.fecha_visita LIMIT 30`,
         [userId, dirige],
@@ -47,7 +47,7 @@ export const proveedorHabitudes: Proveedor = {
     for (const b of borradores) {
       items.push({
         id: `visita_hoy:${b.id}`, tipo: "visita_hoy", titulo: `Terminar la visita a ${b.liceo}`, contexto: "Visita en borrador",
-        modulo: "habitudes", href: "/habitudes/visitas/registrar", venceEn: diaComoFecha(hoy), creadoEn: new Date(b.creado),
+        modulo: "habitudes", href: `/habitudes/visitas/registrar?visita=${b.id}`, venceEn: diaComoFecha(hoy), creadoEn: new Date(b.creado),
         responsableId: userId, accion: { label: "Registrar visita", kind: "link" },
       });
     }
@@ -64,7 +64,7 @@ export const proveedorHabitudes: Proveedor = {
         id: `evidencia_faltante:${v.id}`, tipo: "evidencia_faltante",
         titulo: mia ? `Subir fotos de la visita a ${v.liceo}` : `Pedir fotos de la visita a ${v.liceo}`,
         contexto: mia ? `Visita del ${v.fecha}` : `${v.facilitador} · visita del ${v.fecha}`,
-        modulo: "habitudes", href: "/habitudes/evidencias", creadoEn: new Date(v.creado), bloquea: !mia,
+        modulo: "habitudes", href: mia ? `/habitudes/visitas/registrar?visita=${v.id}` : "/habitudes/evidencias", creadoEn: new Date(v.creado), bloquea: !mia,
         // Lo mío es mío; lo del equipo lo atiende quien dirige (sin responsable, rige la casilla).
         responsableId: mia ? userId : undefined,
         accion: { label: mia ? "Subir fotos" : "Revisar", kind: "link" },

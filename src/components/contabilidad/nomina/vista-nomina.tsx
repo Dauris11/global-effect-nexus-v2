@@ -59,6 +59,7 @@ export function VistaNomina({
   cajas,
   cuentasBanco,
   puedeGestionarNomina,
+  puedeAprobar,
   fechaHoyIso,
   fechaHoyDdMmYyyy,
   anioActual,
@@ -74,6 +75,7 @@ export function VistaNomina({
   cajas: CajaOrigenNomina[];
   cuentasBanco: Array<{ id: string; codigo: string; nombre: string }>;
   puedeGestionarNomina: boolean;
+  puedeAprobar: boolean;
   fechaHoyIso: string;
   fechaHoyDdMmYyyy: string;
   anioActual: number;
@@ -226,6 +228,7 @@ export function VistaNomina({
             cajas={cajas}
             cuentasBanco={cuentasBanco}
             puedeGestionarNomina={puedeGestionarNomina}
+            puedeAprobar={puedeAprobar}
             cargandoDetalle={cargandoDetalle}
             actualizando={actualizandoNomina}
             aviso={avisoNomina}

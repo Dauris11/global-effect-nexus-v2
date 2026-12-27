@@ -105,7 +105,7 @@ export async function liberarFondoRestringido(datos: {
     const id = await enTransaccionComo<string>(await contextoDe(usuario), async (cliente) => {
       await fijarAccion(cliente, "liberar_fondo_restringido");
 
-      // Consultar el fondo y su saldo restringido
+      // Consultar el fondo y su saldo restringido, con la fila bloqueada: dos liberaciones a la vez no gastan el mismo saldo.
       const { rows: fRows } = await cliente.query<{
         id: string;
         nombre: string;
@@ -115,7 +115,8 @@ export async function liberarFondoRestringido(datos: {
       }>(
         `SELECT id, nombre, tipo_restriccion, monto_restringido_original, monto_liberado_acumulado
            FROM contabilidad.fondo
-          WHERE id = $1`,
+          WHERE id = $1
+            FOR UPDATE`,
         [datos.fondoId]
       );
 

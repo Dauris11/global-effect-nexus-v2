@@ -80,6 +80,10 @@ export async function reportarGastoDesdeChat(datos: {
   if (!datos.concepto) {
     return { ok: false, error: "El concepto o descripción es obligatorio" };
   }
+  // Contabilidad lo abre como enlace: solo una dirección web de verdad.
+  if (datos.archivoUrl && !/^https:\/\/[^\s]+$/i.test(datos.archivoUrl)) {
+    return { ok: false, error: "El enlace del comprobante no es válido" };
+  }
   // El comprobante entra a la bandeja de Contabilidad a nombre de quien lo manda: solo desde un
   // canal donde esa persona está, para que nadie lo cuelgue en una conversación ajena.
   if (!datos.canalId || !(await puedeAccederCanal(usuario.id, datos.canalId))) {

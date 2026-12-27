@@ -35,12 +35,11 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string; locale: string }>;
 }): Promise<Metadata> {
-  const { id, locale } = await params;
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "admin" });
-  const proyecto = await proyectoParaGantt(id);
-  if (!proyecto) return { title: t("projects.notFound") };
 
-  return { title: `Gantt: ${proyecto.nombre} · Portal GlobalEffect` };
+  // Genérico: el título se arma antes de saber si quien mira puede ver este proyecto.
+  return { title: t("projects.title") };
 }
 
 export default async function PaginaDetalleProyectoGantt({
@@ -63,7 +62,7 @@ export default async function PaginaDetalleProyectoGantt({
       : await requerirPermiso("operaciones.leer");
   const puedeEditar = usuarioTienePermiso(usuario, "operaciones.escribir");
 
-  const proyecto = await proyectoParaGantt(id);
+  const proyecto = await proyectoParaGantt(id, { usuarioId: usuario.id, puedeTodo: puedeEditar });
   if (!proyecto) notFound();
 
   // El equipo solo lo ve y lo toca coordinación: es reparto de trabajo.

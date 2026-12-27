@@ -142,6 +142,9 @@ export async function calendarioDelMes({
        FROM evento e
       WHERE e.estado <> 'cancelado'
         AND e.fecha BETWEEN $2::date AND $3::date
+        -- El evento que acompaña a una tarea no se repite aquí: la tarea ya sale abajo, y solo a quien la tiene.
+        AND e.tarea_id IS NULL
+        AND (NOT $4::boolean OR e.audiencia IN ('todos', 'estudiantes'))
 
       UNION ALL
 
@@ -187,7 +190,7 @@ export async function calendarioDelMes({
         AND COALESCE(a.fecha_fin, a.fecha_inicio) BETWEEN $2::date AND $3::date
 
       ORDER BY dia, hora NULLS FIRST`,
-    [usuarioId, desde, hasta],
+    [usuarioId, desde, hasta, rol === "estudiante"],
   );
 
   // 2. Reuniones institucionales:
@@ -258,8 +261,8 @@ export async function calendarioDelMes({
               a.id,
               a.titulo,
               coalesce(m.nombre, m360.nombre, 'Asignatura') AS detalle,
-              to_char(a.fecha_vencimiento, 'YYYY-MM-DD') AS dia,
-              to_char(a.fecha_vencimiento, 'HH24:MI') AS hora,
+              to_char(a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS dia,
+              to_char(a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo', 'HH24:MI') AS hora,
               coalesce(ee.estado::text, 'pendiente') AS estado,
               NULL AS ubicacion,
               NULL AS hora_fin,
@@ -273,7 +276,7 @@ export async function calendarioDelMes({
            ON ee.asignacion_id = a.id
           AND ee.estudiante_id = e.id
         WHERE a.fecha_vencimiento IS NOT NULL
-          AND a.fecha_vencimiento::date BETWEEN $2::date AND $3::date
+          AND (a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN $2::date AND $3::date
           AND ${EXAMEN_PUBLICADO}
           AND (
             a.materia_id IN (SELECT i.materia_id FROM inscripcion i WHERE i.estudiante_id = e.id AND i.estado = 'activa')
@@ -365,8 +368,8 @@ export async function calendarioDelMes({
               a.id,
               a.titulo,
               coalesce(mu.nombre, m3.nombre) AS detalle,
-              to_char(a.fecha_vencimiento, 'YYYY-MM-DD') AS dia,
-              to_char(a.fecha_vencimiento, 'HH24:MI') AS hora,
+              to_char(a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS dia,
+              to_char(a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo', 'HH24:MI') AS hora,
               a.tipo::text AS estado,
               NULL AS ubicacion,
               NULL AS hora_fin,
@@ -376,7 +379,7 @@ export async function calendarioDelMes({
          LEFT JOIN materia     mu ON mu.id = a.materia_id
          LEFT JOIN materia_360 m3 ON m3.id = a.materia_360_id
         WHERE a.fecha_vencimiento IS NOT NULL
-          AND a.fecha_vencimiento::date BETWEEN $2::date AND $3::date
+          AND (a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN $2::date AND $3::date
           AND (mu.profesor_usuario_id = $1
                OR m3.docente_id = $1)
         ORDER BY a.fecha_vencimiento`,

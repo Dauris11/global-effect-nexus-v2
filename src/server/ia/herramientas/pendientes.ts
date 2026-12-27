@@ -9,6 +9,7 @@ import { reasignarTarea } from "@/server/prioridades/acciones";
 import { itemsDePrioridad } from "@/server/prioridades/motor";
 import { usuarioSesionDe } from "@/server/prioridades/suplantar";
 
+import { deActivo, deEstudiante, deReasignacion } from "./sujetos";
 import type { Herramienta } from "./tipos";
 import { FECHA, UUID_RE, formulario, frase, texto } from "./util";
 
@@ -82,20 +83,19 @@ const reasignar: Herramienta = {
       tarea_id: { type: "string", description: "UUID de la tarea." },
       de: { type: "string", description: "UUID de quien la tiene. Opcional." },
       a: { type: "string", description: "UUID de quien la recibe (buscar_personal)." },
-      a_nombre: { type: "string", description: "Nombre de quien la recibe, para la tarjeta." },
     },
-    required: ["tarea_id", "a", "a_nombre"],
+    required: ["tarea_id", "a"],
   },
   nivel: "confirmacion",
   permiso: "operaciones.escribir",
-  resumir: (a, i) => frase(`Pasar la tarea a ${texto(a.a_nombre, 60)}`, `Hand the task to ${texto(a.a_nombre, 60)}`, i),
+  resumir: (_a, i) => frase("Pasar la tarea", "Hand over the task", i),
+  sujeto: deReasignacion,
   async ejecutar(usuario, a) {
     const [tarea, de, para] = [texto(a.tarea_id, 40), texto(a.de, 40) || usuario.id, texto(a.a, 40)];
     const r = await reasignarTarea(tarea, de, para);
 
     if (!r.ok) return { ok: false, texto: `No se pudo pasar la tarea (${r.error}).` };
 
-    // El nombre sale de la base: el de la tarjeta lo escribió el modelo.
     const quien = await consultarUna<{ nombre: string }>("SELECT nombre FROM usuario WHERE id = $1", [para]);
 
     return { ok: true, texto: `La tarea la tiene ahora ${quien?.nombre ?? "la persona elegida"}.`, entidad: { tipo: "tarea", id: tarea }, deshacer: { de: para, a: de } };
@@ -114,12 +114,11 @@ const marcarRequisitos: Herramienta = {
     type: "object",
     properties: {
       estudiante_id: { type: "string", description: "UUID del estudiante (buscar_estudiantes)." },
-      estudiante_nombre: { type: "string" },
       mes: { type: "string", description: "Mes en formato AAAA-MM." },
       servicio: { type: "boolean", description: "Hizo el servicio. Omitir si no se habló de eso." },
       reunion: { type: "boolean", description: "Asistió a la reunión. Omitir si no se habló de eso." },
     },
-    required: ["estudiante_id", "estudiante_nombre", "mes"],
+    required: ["estudiante_id", "mes"],
   },
   nivel: "confirmacion",
   permiso: "operaciones.escribir",
@@ -127,8 +126,9 @@ const marcarRequisitos: Herramienta = {
     const parte = (v: unknown, es: string, en: string) => (typeof v === "boolean" ? [frase(`${es}: ${v ? "sí" : "no"}`, `${en}: ${v ? "yes" : "no"}`, i)] : []);
     const que = [...parte(a.servicio, "servicio", "service"), ...parte(a.reunion, "reunión", "meeting")].join(", ");
 
-    return `${texto(a.estudiante_nombre, 60)} · ${texto(a.mes, 7)} · ${que}`;
+    return `${texto(a.mes, 7)} · ${que}`;
   },
+  sujeto: deEstudiante,
   async ejecutar(_usuario, a) {
     if (typeof a.servicio !== "boolean" && typeof a.reunion !== "boolean") return { ok: false, texto: "Falta decir si es el servicio, la reunión o los dos." };
 
@@ -179,21 +179,21 @@ const moverActivo: Herramienta = {
     type: "object",
     properties: {
       activo_id: { type: "string", description: "UUID del activo (consultar_inventario)." },
-      activo_nombre: { type: "string" },
       operacion: { type: "string", enum: Object.keys(OPERACIONES) },
       responsable_id: { type: "string", description: "UUID de quien lo recibe (buscar_personal). Obligatorio al prestar o cambiar responsable." },
       devolucion: { ...FECHA, description: "Fecha de devolución AAAA-MM-DD. Opcional, al prestar o mandar a mantenimiento." },
       nota: { type: "string" },
     },
-    required: ["activo_id", "activo_nombre", "operacion"],
+    required: ["activo_id", "operacion"],
   },
   nivel: "confirmacion",
   permiso: "inventario.escribir",
   resumir: (a, i) => {
     const [es, en] = OPERACIONES[a.operacion as keyof typeof OPERACIONES] ?? ["Mover", "Move"];
 
-    return `${frase(es, en, i)} «${texto(a.activo_nombre, 60)}»`;
+    return frase(es, en, i);
   },
+  sujeto: deActivo,
   async ejecutar(_usuario, a) {
     const operacion = texto(a.operacion, 20);
     const id = texto(a.activo_id, 40);

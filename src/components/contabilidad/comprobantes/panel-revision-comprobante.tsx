@@ -300,7 +300,7 @@ export function PanelRevisionComprobante({
             )}
 
             {/* Botones de acción */}
-            {puedeValidar && (
+            {puedeValidar && (seleccionado.estado === "recibido" || seleccionado.estado === "observado") && (
             <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-linea">
               <Button
                 variant="outline"

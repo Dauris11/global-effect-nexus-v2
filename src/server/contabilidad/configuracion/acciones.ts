@@ -15,6 +15,7 @@ import {
 } from "@/lib/contabilidad/impuestos-cargos";
 import { usuarioTienePermiso, type Permiso } from "@/lib/rbac";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
+import { esDeEjercicioCerrado } from "@/server/contabilidad/cierre/ejercicio";
 import { FORMA_PARAMETRO_SQL } from "@/server/contabilidad/configuracion/consultas";
 import { contextoDe, estadoDeError, type EstadoErrorContable } from "@/server/contabilidad/sesion";
 
@@ -49,6 +50,7 @@ export type EstadoConfig = {
     | "periodo_con_borradores"
     | "periodo_no_abierto"
     | "periodo_no_cerrado"
+    | "ejercicio_cerrado"
     | "motivo_requerido"
     | "codigo_invalido"
     | "codigo_repetido"
@@ -80,6 +82,7 @@ const ERRORES_SQL = [
   "periodo_con_borradores",
   "periodo_no_abierto",
   "periodo_no_cerrado",
+  "ejercicio_cerrado",
   "motivo_requerido",
 ] as const;
 
@@ -291,6 +294,7 @@ export async function reabrirPeriodo(_previo: EstadoConfig, datos: FormData): Pr
   if (motivo.length < 10) return { estado: "motivo_requerido" };
 
   return ejecutar(usuario, async (cliente) => {
+    if (await esDeEjercicioCerrado(cliente, id)) throw new Rechazo("ejercicio_cerrado");
     await fijarAccion(cliente, "reabrir_periodo", motivo);
     await cliente.query(`SELECT contabilidad.reabrir_periodo($1, $2)`, [id, motivo]);
   });

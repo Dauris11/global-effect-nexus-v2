@@ -15,9 +15,11 @@ import {
 } from "@/lib/rbac";
 import { actualizarAccion, registrarAccion } from "@/server/ia/cadena";
 import {
+  argumentosInvalidos,
   definiciones,
   herramientasVisibles,
   puedeUsarHerramienta,
+  textoDePropuesta,
 } from "@/server/ia/herramientas";
 import type { Herramienta, UsuarioHerramienta } from "@/server/ia/herramientas/tipos";
 
@@ -60,6 +62,17 @@ export type ResultadoTurno = {
   propuestas: number;
 };
 
+/** `uso` va también con error: lo que se gastó antes de fallar se anota y cuenta para los límites. */
+export type FalloTurno = { error: "rechazada" | "fallo" | "limite" | "sin_clave"; uso: UsoIA };
+
+/** Lo que se añade cuando la respuesta no llegó entera: sin esto, una frase cortada parece la respuesta completa. */
+const INCOMPLETA = {
+  corte: ["La respuesta quedó cortada por su largo. Pídeme que siga.", "This answer was cut off because of its length. Ask me to continue."],
+  pasos: ["No llegué a terminar: hacía falta dar más pasos. Pídeme que siga, o divídelo en partes.", "I did not get to finish: it needed more steps. Ask me to continue, or split it into parts."],
+  propuesta: ["Te lo dejé preparado en la tarjeta para que lo decidas.", "I left it ready in the card for you to decide."],
+  vacia: ["No me salió una respuesta. Pregúntamelo de otra forma.", "I could not come up with an answer. Try asking in another way."],
+} as const;
+
 export async function ejecutarTurno({
   proveedor,
   usuario,
@@ -89,7 +102,7 @@ export async function ejecutarTurno({
   modo?: "consultas" | "acciones";
   maxPasos?: number;
   emitir: (evento: EventoTurno) => void;
-}): Promise<ResultadoTurno | { error: "rechazada" | "fallo" | "limite" | "sin_clave" }> {
+}): Promise<ResultadoTurno | FalloTurno> {
   const visibles = herramientasVisibles(usuario, modo);
   const mensajes: MensajeModelo[] = turnos.map((t, i) => ({
     role: t.rol,
@@ -108,6 +121,10 @@ export async function ejecutarTurno({
   // Con respaldo entre proveedores, el que respondió puede no ser el primero.
   let modeloReal = modelo;
   const topePasos = Math.min(Math.max(maxPasos, 1), 20);
+
+  const uso = (): UsoIA => ({ modelo: modeloReal, entrada, salida, cache, latenciaMs: Date.now() - inicio });
+  // Si nadie corta el bucle antes, es que se acabaron los pasos.
+  let final: "bien" | "corte" | "pasos" = "pasos";
 
   for (let paso = 0; paso < topePasos; paso++) {
     emitir({ t: "fase", fase: paso === 0 ? "pensando" : "razonando" });
@@ -133,10 +150,12 @@ export async function ejecutarTurno({
       respuesta = await flujo.final();
     } catch (error) {
       // 429 de la capa gratuita: se distingue para decírselo a la persona.
-      if (error instanceof ErrorModelo && error.tipo === "limite") return { error: "limite" };
-      if (error instanceof ErrorModelo && error.tipo === "sin_clave") return { error: "sin_clave" };
+      if (error instanceof ErrorModelo && error.tipo === "limite") return { error: "limite", uso: uso() };
+      if (error instanceof ErrorModelo && error.tipo === "sin_clave") return { error: "sin_clave", uso: uso() };
 
-      throw error;
+      console.error("[ia] fallo del modelo a mitad del turno", error);
+
+      return { error: "fallo", uso: uso() };
     }
 
     modeloReal = respuesta.modelo ?? modeloReal;
@@ -144,8 +163,11 @@ export async function ejecutarTurno({
     salida += respuesta.usage.output_tokens;
     cache += respuesta.usage.cache_read_input_tokens ?? 0;
 
-    if (respuesta.stop_reason === "refusal") return { error: "rechazada" };
-    if (respuesta.stop_reason !== "tool_use") break;
+    if (respuesta.stop_reason === "refusal") return { error: "rechazada", uso: uso() };
+    if (respuesta.stop_reason !== "tool_use") {
+      final = respuesta.stop_reason === "max_tokens" ? "corte" : "bien";
+      break;
+    }
 
     mensajes.push({ role: "assistant", content: respuesta.content });
 
@@ -163,6 +185,10 @@ export async function ejecutarTurno({
         conversacionId,
         modo,
         emitir,
+      }).catch((error) => {
+        console.error("[ia] no se pudo atender la herramienta", bloque.name, error);
+
+        return { texto: "La herramienta falló.", error: true, propuesta: false };
       });
 
       if (resultado.propuesta) propuestas++;
@@ -181,11 +207,16 @@ export async function ejecutarTurno({
     mensajes.push({ role: "user", content: resultados });
   }
 
-  return {
-    texto: texto.trim(),
-    propuestas,
-    uso: { modelo: modeloReal, entrada, salida, cache, latenciaMs: Date.now() - inicio },
-  };
+  const falta = final !== "bien" ? final : texto.trim() ? null : propuestas > 0 ? "propuesta" : "vacia";
+
+  if (falta) {
+    const aviso = `${texto.trim() ? "\n\n" : ""}${INCOMPLETA[falta][idioma === "en" ? 1 : 0]}`;
+
+    texto += aviso;
+    emitir({ t: "delta", texto: aviso });
+  }
+
+  return { texto: texto.trim(), propuestas, uso: uso() };
 }
 
 async function atender({
@@ -228,9 +259,15 @@ async function atender({
     return { texto: "Herramienta no disponible para este rol o modo.", error: true, propuesta: false };
   }
 
-  const resumen = herramienta.resumir(argumentos, idioma);
+  const invalido = argumentosInvalidos(herramienta, argumentos);
+
+  if (invalido) return { texto: invalido, error: true, propuesta: false };
 
   if (herramienta.nivel === "confirmacion") {
+    const resumen = await textoDePropuesta(herramienta, usuario, argumentos, idioma);
+
+    if (resumen === null) return { texto: "No se propuso: ese id no existe, no es de esta persona o ya no admite ese paso. Búscalo otra vez con tus herramientas.", error: true, propuesta: false };
+
     emitir({ t: "paso", id: bloque.id, herramienta: herramienta.nombre, estado: "ok", resumen });
 
     const accionId = await registrarAccion({
@@ -252,6 +289,8 @@ async function atender({
       propuesta: true,
     };
   }
+
+  const resumen = herramienta.resumir(argumentos, idioma);
 
   emitir({ t: "paso", id: bloque.id, herramienta: herramienta.nombre, estado: "ejecutando", resumen });
 

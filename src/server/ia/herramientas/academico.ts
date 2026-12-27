@@ -9,6 +9,7 @@ import { catalogoDelEstudiante } from "@/server/universidades/consultas";
 import { guardarCalificacionesDe } from "@/server/universidades/calificaciones-nucleo";
 import { confirmarCarga, guardarBorrador, leerFilasDeArchivo, universidadDeCarga } from "@/server/universidades/carga-nucleo";
 
+import { deCarga, deEstudiante } from "./sujetos";
 import type { Herramienta } from "./tipos";
 import { UUID_RE, frase, texto } from "./util";
 import { textoIndice } from "@/lib/indice-academico";
@@ -88,7 +89,7 @@ const preparar: Herramienta = {
 
       if (!adjunto) return { ok: false, texto: "El adjunto ya no está disponible (se guardan una hora). Pide que lo vuelvan a adjuntar." };
 
-      const lectura = await leerFilasDeArchivo({ mime: adjunto.mime, base64: adjunto.bytes.toString("base64"), bytes: adjunto.bytes.length }, universidad);
+      const lectura = await leerFilasDeArchivo({ mime: adjunto.mime, base64: adjunto.bytes.toString("base64"), bytes: adjunto.bytes.length }, universidad, usuario.id);
 
       if (lectura.estado !== "ok") {
         return { ok: false, texto: lectura.estado === "sin_filas" ? "No se encontró ninguna calificación en el documento." : lectura.estado === "sin_clave" ? "La lectura con IA no está configurada." : "No se pudo leer el documento; sugiere una imagen más nítida o pegar la lista." };
@@ -128,7 +129,8 @@ const confirmar: Herramienta = {
   nivel: "confirmacion",
   soloPersonal: true,
   permiso: "expedientes.escribir",
-  resumir: (a, i) => frase(`Guardar las calificaciones de la carga ${texto(a.carga_id, 8)}…`, `Save the grades of upload ${texto(a.carga_id, 8)}…`, i),
+  resumir: (_a, i) => frase("Guardar las calificaciones de la carga", "Save the grades of the upload", i),
+  sujeto: deCarga,
   async ejecutar(usuario, a) {
     const id = texto(a.carga_id, 40);
 
@@ -250,12 +252,11 @@ const materiasPendientes: Herramienta = {
 const registrarEstudiante: Herramienta = {
   nombre: "registrar_calificaciones_estudiante",
   descripcion:
-    "Propone poner las notas de UN estudiante en un período. Solo se guarda cuando la persona aprueba. Usa los códigos de materias_pendientes_estudiante y las letras de su universidad (R = retirada). Si algo no corresponde a su plan de estudios, no se guarda nada.",
+    "Propone poner las notas de UN estudiante en un período (hasta 20 por propuesta). Solo se guarda cuando la persona aprueba. Usa los códigos de materias_pendientes_estudiante y las letras de su universidad (R = retirada). Si algo no corresponde a su plan de estudios, no se guarda nada.",
   esquema: {
     type: "object",
     properties: {
       estudiante_id: { type: "string" },
-      estudiante_nombre: { type: "string", description: "Nombre, para mostrarlo en la tarjeta de aprobación." },
       periodo: { type: "string", description: "Año y cuatrimestre, p. ej. 2026-2." },
       calificaciones: {
         type: "array",
@@ -269,10 +270,10 @@ const registrarEstudiante: Herramienta = {
   permiso: "expedientes.escribir",
   resumir: (a, i) => {
     const n = Array.isArray(a.calificaciones) ? a.calificaciones.length : 0;
-    const quien = texto(a.estudiante_nombre, 60) || "el estudiante";
 
-    return frase(`Guardar ${n} nota(s) de ${texto(a.periodo, 10)} a ${quien}`, `Save ${n} grade(s) for ${texto(a.periodo, 10)} to ${quien}`, i);
+    return frase(`Guardar ${n} nota(s) de ${texto(a.periodo, 10)}`, `Save ${n} grade(s) for ${texto(a.periodo, 10)}`, i);
   },
+  sujeto: deEstudiante,
   async ejecutar(usuario, a) {
     const id = texto(a.estudiante_id, 40);
     const periodo = leerEtiquetaPeriodo(texto(a.periodo, 10));

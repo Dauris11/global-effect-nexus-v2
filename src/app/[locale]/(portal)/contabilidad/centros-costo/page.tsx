@@ -5,6 +5,7 @@ import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { DialogoCentroCosto } from "@/components/contabilidad/centros-costo/dialogo-centro-costo";
 import { ListaCentrosCosto } from "@/components/contabilidad/centros-costo/lista-centros-costo";
 import { requerirPermiso } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { listarCentrosCosto } from "@/server/contabilidad/centros-costo/consultas";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,7 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PaginaCentrosCosto() {
-  await requerirPermiso("contabilidad.leer");
+  const usuario = await requerirPermiso("contabilidad.leer");
+  const puedeConfigurar = usuarioTienePermiso(usuario, "contabilidad.configurar");
   const t = await getTranslations("contab.centrosCosto");
   const centros = await listarCentrosCosto();
 
@@ -23,7 +25,7 @@ export default async function PaginaCentrosCosto() {
         <EncabezadoPagina
           titulo={t("titulo")}
         />
-        <DialogoCentroCosto />
+        {puedeConfigurar && <DialogoCentroCosto />}
       </div>
 
       <ListaCentrosCosto centros={centros} />

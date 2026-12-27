@@ -25,11 +25,13 @@ export function VistaInventario({
   movimientosRecientes,
   conteos,
   centrosCosto,
+  puedeRegistrar,
 }: {
   articulos: ArticuloInventario[];
   movimientosRecientes: MovimientoKardex[];
   conteos: ConteoFisicoResumen[];
   centrosCosto: Array<{ id: string; codigo: string; nombre: string }>;
+  puedeRegistrar: boolean;
 }) {
   const t = useTranslations("contab.inventarioContable");
   const [tabActiva, setTabActiva] = useState("catalogo");
@@ -87,20 +89,22 @@ export function VistaInventario({
             </TabsTrigger>
           </TabsList>
 
-          <div className="flex flex-wrap gap-2">
-            <DialogoMovimiento
-              articulos={articulos.map((a) => ({
-                id: a.id,
-                codigo: a.codigo,
-                nombre: a.nombre,
-                stock_actual: a.stock_actual,
-                unidad_medida: a.unidad_medida,
-              }))}
-              centrosCosto={centrosCosto}
-            />
-            <DialogoConteoFisico />
-            <DialogoArticulo centrosCosto={centrosCosto} />
-          </div>
+          {puedeRegistrar && (
+            <div className="flex flex-wrap gap-2">
+              <DialogoMovimiento
+                articulos={articulos.map((a) => ({
+                  id: a.id,
+                  codigo: a.codigo,
+                  nombre: a.nombre,
+                  stock_actual: a.stock_actual,
+                  unidad_medida: a.unidad_medida,
+                }))}
+                centrosCosto={centrosCosto}
+              />
+              <DialogoConteoFisico />
+              <DialogoArticulo centrosCosto={centrosCosto} />
+            </div>
+          )}
         </div>
 
         {/* 1. Catálogo de Consumibles */}

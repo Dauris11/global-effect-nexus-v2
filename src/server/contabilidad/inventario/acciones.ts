@@ -329,7 +329,8 @@ export async function aplicarConteoFisico(
         `SELECT cfl.id, cfl.articulo_id, cfl.stock_sistema::text AS stock_sistema,
                 cfl.costo_unitario::text AS costo_unitario
            FROM contabilidad.conteo_fisico_linea cfl
-          WHERE cfl.conteo_id = $1`,
+          WHERE cfl.conteo_id = $1
+          ORDER BY cfl.articulo_id`,
         [conteoId],
       );
 
@@ -353,6 +354,23 @@ export async function aplicarConteoFisico(
         if (dif !== 0) {
           impactoNeto += impacto;
 
+          // Lo contado se compara con la existencia del día del conteo, pero el ajuste se suma a la de AHORA: entre el
+          // conteo y la aprobación pudo entrar o salir mercancía, y reemplazarla borraría ese movimiento.
+          const { rows: [art] } = await cliente.query<{ nombre: string; stock_actual: string }>(
+            `SELECT nombre, stock_actual::text AS stock_actual
+               FROM contabilidad.articulo WHERE id = $1 FOR UPDATE`,
+            [l.articulo_id],
+          );
+          const stockAntes = Number(art.stock_actual);
+          const stockDespues = Math.round((stockAntes + dif) * 100) / 100;
+          if (stockDespues < 0) {
+            throw new ErrorOperacion("stock_insuficiente", {
+              nombre: art.nombre,
+              disponible: stockAntes,
+              solicitado: Math.abs(dif),
+            });
+          }
+
           // Actualizar stock en artículo
           await cliente.query(
             `UPDATE contabilidad.articulo
@@ -360,7 +378,7 @@ export async function aplicarConteoFisico(
                     valor_total  = ROUND($2 * costo_promedio, 2),
                     actualizado_en = now()
               WHERE id = $1`,
-            [l.articulo_id, stockFis],
+            [l.articulo_id, stockDespues],
           );
 
           // Movimiento de ajuste en Kardex
@@ -378,8 +396,8 @@ export async function aplicarConteoFisico(
               Math.abs(dif),
               costo,
               Math.abs(impacto),
-              stockSis,
-              stockFis,
+              stockAntes,
+              stockDespues,
               costo,
               `Ajuste por conteo físico ${cf.codigo}`,
               usuario.id,

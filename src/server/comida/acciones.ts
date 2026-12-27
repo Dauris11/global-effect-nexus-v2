@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirBeneficiosBeca, requerirPermiso } from "@/lib/auth";
+import { consultarUna } from "@/lib/db";
 import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
 import { esPersona } from "@/lib/turnstile";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
@@ -68,7 +69,10 @@ export async function inscribirmeAComida(_previo: EstadoComida, _datos: FormData
   const estudiante = await estudianteDeUsuario(usuario.id);
   // Sin expediente no hay a quién apuntar (y solo con el nombre podría ser otro).
   if (!estudiante.id) return { estado: "invalido" };
-  const resultado = await inscribirEnBase(normalizar(estudiante.nombre), estudiante.id);
+  // El de la sesión es el de Mi perfil, que cada quien cambia a su gusto; en el comedor se sirve por el del expediente.
+  const expediente = await consultarUna<{ nombre: string }>("SELECT nombre FROM estudiante WHERE id = $1", [estudiante.id]);
+  if (!expediente) return { estado: "invalido" };
+  const resultado = await inscribirEnBase(normalizar(expediente.nombre), estudiante.id);
   if (resultado === "espera") await ofrecerPlatoLibre();
 
   if (resultado === "inscrito" || resultado === "espera") refrescar();

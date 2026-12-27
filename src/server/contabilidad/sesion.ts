@@ -35,20 +35,23 @@ export async function contextoDe(usuario: UsuarioSesion): Promise<ContextoTransa
  * que pueda aprobar, la acción se rechaza; si la cuenta es la única con el
  * permiso, se permite y queda dicho en la bitácora. Sin esa salida, una
  * Fundación con una sola contable no podría contabilizar nada.
+ *
+ * `excluidos` deja fuera a quienes tampoco servirían (p. ej. también tocaron el documento).
  */
-export async function otrosConPermiso(usuarioId: string, permiso: Permiso): Promise<number> {
+export async function otrosConPermiso(usuarioId: string, permiso: Permiso, excluidos: readonly string[] = []): Promise<number> {
   const fila = await consultarUna<{ n: number }>(
     `SELECT count(*)::int AS n
        FROM usuario u
        JOIN permiso p ON p.codigo = $2
       WHERE u.activo
         AND u.id <> $1
+        AND u.id <> ALL($3::uuid[])
         AND coalesce(
               (SELECT up.concedido FROM usuario_permiso up
                 WHERE up.usuario_id = u.id AND up.permiso_id = p.id),
               EXISTS (SELECT 1 FROM rol_permiso rp
                        WHERE rp.rol_id = u.rol_id AND rp.permiso_id = p.id))`,
-    [usuarioId, permiso],
+    [usuarioId, permiso, excluidos],
   );
   return fila?.n ?? 0;
 }

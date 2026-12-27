@@ -2,8 +2,9 @@ import { signAsync } from "@electron/osx-sign";
 
 /**
  * Firma de la app de Mac. En GitHub lleva un certificado propio (secretos `MAC_FIRMA` y `MAC_FIRMA_CLAVE`): Apple no lo
- * avala, así que el aviso de la primera apertura sigue, pero al ser siempre el mismo macOS reconoce la versión nueva como la
- * misma app y no vuelve a pedir la contraseña del Llavero ni los permisos de cámara, micrófono y pantalla.
+ * avala, así que el aviso de la primera apertura sigue, pero la app instalada solo acepta actualizaciones con esa firma y los
+ * permisos de cámara, micrófono y pantalla se guardan para el certificado, no para cada versión. La contraseña del Llavero
+ * sí se pide una vez por versión: macOS ata esa clave a cada compilación si no hay cuenta de Apple de pago.
  * Sin el certificado (al compilar en otra máquina) queda la firma local de electron-builder.
  */
 // `signAsync` y no `sign`: la otra no espera, y el paquete se cerraría con la app a medio firmar.

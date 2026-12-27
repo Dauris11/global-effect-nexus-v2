@@ -62,7 +62,7 @@ export default async function PaginaRetenciones({
       <EncabezadoPagina
         titulo={t("titulo")}
         acciones={
-          <DialogoRetencion facturasConRetencion={facturasConRet} />
+          usuarioTienePermiso(usuario, "contabilidad.registrar") && <DialogoRetencion facturasConRetencion={facturasConRet} />
         }
       />
 

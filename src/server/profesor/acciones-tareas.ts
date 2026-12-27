@@ -7,7 +7,7 @@ import { requerirUsuario, type UsuarioSesion } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
 import { MAXIMO_DESCRIPCION_TAREA, esModoEntrega, formatosDeGrupos } from "@/lib/tareas-entrega";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { recalificarExamen } from "@/server/examenes/motor";
+import { cerrarVencidos, reajustarPlazos, recalificarExamen } from "@/server/examenes/motor";
 import { revisarAdjunto, subirArchivoDeTarea, type ErrorAdjunto } from "@/server/profesor/adjunto-tarea";
 
 /**
@@ -23,6 +23,11 @@ export type EstadoTarea =
   | "no_encontrado"
   | "nombre_vacio"
   | "invalido"
+  /** El examen se revisa «al cerrar» y se quedaría sin fecha de cierre. */
+  | "sin_cierre"
+  | "cierre_antes_de_abrir"
+  /** Ya hay notas sobre el puntaje actual. */
+  | "puntaje_con_notas"
   | "subida"
   | "error"
   | ErrorAdjunto;
@@ -73,11 +78,24 @@ export async function editarTareaClase(datos: FormData): Promise<{ estado: Estad
 
   try {
     // Suya ANTES de subir nada al bucket.
-    const previa = await consultarUna<{ tipo: string }>(
-      `SELECT a.tipo::text AS tipo FROM asignacion a WHERE a.id = $1 AND a.tipo IN ('tarea', 'examen') AND ${TAREA_DEL_DOCENTE}`,
-      [id, docenteId],
+    const previa = await consultarUna<{ tipo: string; sin_cierre: boolean; cierra_antes: boolean; con_notas: boolean }>(
+      `SELECT a.tipo::text AS tipo,
+              -- Las dos reglas de fechas de \`guardarConfigExamen\`: aquí también se cambia el cierre.
+              coalesce(c.revision = 'al_cerrar' AND $3 = '', false) AS sin_cierre,
+              coalesce(c.abre_en >= NULLIF($3, '')::timestamp AT TIME ZONE 'America/Santo_Domingo', false) AS cierra_antes,
+              -- La nota de un examen con preguntas se rehace sola; las puestas a mano quedarían en otra escala.
+              (a.puntaje_maximo <> $4::numeric
+               AND NOT EXISTS (SELECT 1 FROM examen_pregunta q WHERE q.asignacion_id = a.id)
+               AND EXISTS (SELECT 1 FROM entrega_estudiante e WHERE e.asignacion_id = a.id AND e.calificacion IS NOT NULL)) AS con_notas
+         FROM asignacion a
+         LEFT JOIN examen_config c ON c.asignacion_id = a.id
+        WHERE a.id = $1 AND a.tipo IN ('tarea', 'examen') AND ${TAREA_DEL_DOCENTE}`,
+      [id, docenteId, vence, puntaje],
     );
     if (!previa) return { estado: "no_encontrado" };
+    if (previa.sin_cierre) return { estado: "sin_cierre" };
+    if (previa.cierra_antes) return { estado: "cierre_antes_de_abrir" };
+    if (previa.con_notas) return { estado: "puntaje_con_notas" };
 
     let ruta: string | null = null;
     if (adjunto) {
@@ -86,6 +104,7 @@ export async function editarTareaClase(datos: FormData): Promise<{ estado: Estad
     }
 
     const r = await enTransaccion(async (cliente) => {
+      if (previa.tipo === "examen") await cerrarVencidos(cliente, { asignacionId: id });
       const { rows } = await cliente.query<{ puntaje_cambio: boolean }>(
         `UPDATE asignacion a
             SET titulo = $3,
@@ -102,6 +121,7 @@ export async function editarTareaClase(datos: FormData): Promise<{ estado: Estad
         [id, docenteId, titulo, descripcion, vence, puntaje, modo, formatos, ruta, quitarArchivo],
       );
       if (!rows[0]) return false;
+      if (previa.tipo === "examen") await reajustarPlazos(cliente, id);
       // La nota de un examen con preguntas se escala al puntaje de la tarea: cambiarlo cambia las notas.
       if (previa.tipo === "examen" && rows[0].puntaje_cambio) await recalificarExamen(cliente, id);
       return true;

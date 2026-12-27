@@ -12,6 +12,7 @@ import { esAccionSolicitud } from "@/lib/solicitudes";
 import { procesarAsientos } from "@/server/contabilidad/asientos/acciones";
 import { registrar } from "@/lib/auditoria";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { validarCambioDeCuenta } from "@/lib/roles";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { moverTarea } from "@/server/operaciones/acciones";
 import { usuariosAsignables, type OpcionOperaciones } from "@/server/operaciones/consultas";
@@ -156,19 +157,31 @@ export async function deshacerPosponer(itemId: string): Promise<ResultadoPriorid
   return { ok: true };
 }
 
+/** La persona y lo que atiende hoy (`null` = el reparto de su rol), para aplicar la regla de cuentas y auditar el cambio. */
+async function personaConResponsabilidades(userId: string): Promise<{ rol: string; antes: string[] | null } | null> {
+  return consultarUna<{ rol: string; antes: string[] | null }>(
+    `SELECT r.nombre AS rol,
+            (SELECT array_agg(rp.tipo_prioridad ORDER BY rp.tipo_prioridad) FROM responsabilidades_personal rp WHERE rp.user_id = u.id) AS antes
+       FROM usuario u JOIN rol r ON r.id = u.rol_id WHERE u.id = $1`,
+    [userId],
+  );
+}
+
+/** Lo que atiende una persona se cuida como su cuenta: quien no puede editarla tampoco le quita pendientes. */
+const puedeEditarCuenta = (actorRol: string, objetivoRol: string): boolean =>
+  validarCambioDeCuenta({ actorRol, objetivoRol, objetivoActivo: true, cambio: { tipo: "editar" }, propietariosActivos: 1 }) === null;
+
 /**
  * «Qué atiende»: guarda los tipos de pendiente de una persona. Solo quien administra al personal
  * (`usuarios.administrar`). La fila marcador permite desmarcarlo todo sin volver al reparto del rol.
  */
 export async function guardarResponsabilidades(userId: string, tipos: string[]): Promise<ResultadoPrioridad> {
-  await requerirPermiso("usuarios.administrar");
+  const autor = await requerirPermiso("usuarios.administrar");
   if (!UUID.test(userId)) return { ok: false, error: "invalido" };
 
-  const persona = await consultarUna<{ rol: string }>(
-    `SELECT r.nombre AS rol FROM usuario u JOIN rol r ON r.id = u.rol_id WHERE u.id = $1`,
-    [userId],
-  );
+  const persona = await personaConResponsabilidades(userId);
   if (!persona) return { ok: false, error: "invalido" };
+  if (!puedeEditarCuenta(autor.rolReal, persona.rol)) return { ok: false, error: "no_permitido" };
 
   // Los tipos técnicos solo se le pueden marcar a un developer.
   const validos = [...new Set(tipos)].filter(
@@ -184,6 +197,13 @@ export async function guardarResponsabilidades(userId: string, tipos: string[]):
       [userId, [MARCADOR_CONFIGURADO, ...validos]],
     );
   });
+  await registrar({
+    usuarioId: autor.realId,
+    accion: "cuenta.responsabilidades_cambiadas",
+    entidad: "usuario",
+    entidadId: userId,
+    datos: { antes: persona.antes?.filter((t) => t !== MARCADOR_CONFIGURADO) ?? null, despues: validos },
+  });
   updateTag(etiquetaDePrioridades(userId));
 
   return { ok: true };
@@ -191,10 +211,21 @@ export async function guardarResponsabilidades(userId: string, tipos: string[]):
 
 /** Quita la personalización: la persona vuelve al reparto de fábrica de su rol. */
 export async function restablecerResponsabilidades(userId: string): Promise<ResultadoPrioridad> {
-  await requerirPermiso("usuarios.administrar");
+  const autor = await requerirPermiso("usuarios.administrar");
   if (!UUID.test(userId)) return { ok: false, error: "invalido" };
 
+  const persona = await personaConResponsabilidades(userId);
+  if (!persona) return { ok: false, error: "invalido" };
+  if (!puedeEditarCuenta(autor.rolReal, persona.rol)) return { ok: false, error: "no_permitido" };
+
   await consultar(`DELETE FROM responsabilidades_personal WHERE user_id = $1`, [userId]);
+  await registrar({
+    usuarioId: autor.realId,
+    accion: "cuenta.responsabilidades_cambiadas",
+    entidad: "usuario",
+    entidadId: userId,
+    datos: { antes: persona.antes?.filter((t) => t !== MARCADOR_CONFIGURADO) ?? null, despues: null },
+  });
   updateTag(etiquetaDePrioridades(userId));
 
   return { ok: true };

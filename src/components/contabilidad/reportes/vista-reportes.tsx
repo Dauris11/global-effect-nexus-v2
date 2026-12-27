@@ -40,6 +40,7 @@ interface Props {
   proyeccionInicial: FlujoCajaProyectado;
   snapshotsInicial: SnapshotFinanciero[];
   panelGraficos: PanelGraficoContable;
+  puedeRegistrar: boolean;
 }
 
 type TabActivo = "graficos" | "balance" | "actividades" | "flujo" | "patrimonio" | "mayor" | "proyeccion" | "snapshots";
@@ -53,6 +54,7 @@ export function VistaReportes({
   proyeccionInicial,
   snapshotsInicial,
   panelGraficos,
+  puedeRegistrar,
 }: Props) {
   const t = useTranslations("contab.reportesFinancieros");
   const [tab, setTab] = useState<TabActivo>("graficos");
@@ -121,14 +123,16 @@ export function VistaReportes({
             {t("acciones.imprimir")}
           </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setDialogoSnapshotAbierto(true)}
-          >
-            <Camera className="mr-2 h-4 w-4" />
-            {t("acciones.guardarSnapshot")}
-          </Button>
+          {puedeRegistrar && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setDialogoSnapshotAbierto(true)}
+            >
+              <Camera className="mr-2 h-4 w-4" />
+              {t("acciones.guardarSnapshot")}
+            </Button>
+          )}
         </div>
       </div>
       <PestanasModulo />

@@ -132,6 +132,16 @@ export async function revocarDispositivos(usuarioId: string): Promise<void> {
   await consultar(`UPDATE dispositivo_confiable SET revocado_en = now() WHERE usuario_id = $1 AND revocado_en IS NULL`, [usuarioId]);
 }
 
+/**
+ * Al reiniciar el acceso de una cuenta: fuera los dispositivos de confianza y todas sus sesiones de Supabase. La API de
+ * administración de Auth no cierra las sesiones de otra persona por su id, así que se borran en su tabla (los refrescos
+ * caen en cascada). El token de acceso ya emitido sigue valiendo hasta que vence.
+ */
+export async function cerrarAccesosDe(usuarioId: string, authUserId: string): Promise<void> {
+  await revocarDispositivos(usuarioId);
+  await consultar(`DELETE FROM auth.sessions WHERE user_id = $1`, [authUserId]);
+}
+
 /** Crea un código de 6 dígitos para el correo; devuelve el código en claro solo para enviarlo. */
 export async function nuevoCodigoCorreo(usuarioId: string): Promise<string | "espera"> {
   // Uno por minuto: evita llenar el buzón (y la cola) a fuerza de pulsar «Enviar».

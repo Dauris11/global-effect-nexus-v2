@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
-import { consultarUna, enTransaccion } from "@/lib/db";
+import { enTransaccion } from "@/lib/db";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
@@ -14,7 +14,6 @@ import {
   RECORDATORIOS_REUNION,
   REPETICIONES_REUNION,
   fechasDeSerie,
-  type EstadoReunion,
   type ModalidadReunion,
   type PlataformaReunion,
   type RepeticionReunion,
@@ -23,7 +22,7 @@ import {
 import { enlaceSeguro, proveedorDeEnlace } from "@/lib/enlaces-llamada";
 import { avisarConvocados } from "@/server/reuniones/avisos";
 import { soltarInvitados } from "@/server/reuniones/invitados";
-import { cerrarAsistencia } from "@/server/reuniones/sala";
+import { cerrarAsistencia, reunionDeSala } from "@/server/reuniones/sala";
 import { prepararTareasDeMinuta } from "@/server/reuniones/tareas-minuta";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { programarDespachoPush } from "@/server/push/despacho";
@@ -41,6 +40,8 @@ export type CodigoErrorReunion =
   | "sin_permiso_minuta"
   | "sin_permiso_modificar"
   | "sin_permiso_cancelar"
+  /** Mientras la persona miraba la pantalla, la reunión pasó a un estado que ya no admite lo que pidió. */
+  | "ya_cambio"
   | "error_agendar"
   | "error_iniciar"
   | "error_minuta"
@@ -328,22 +329,10 @@ export async function guardarMinutaReunionAction(
   if (!reunionId) return { error: "falta_id" };
   if (!minuta) return { error: "falta_minuta" };
 
-  const reunion = await consultarUna<{
-    id: string;
-    organizador_usuario_id: string;
-    titulo: string;
-  }>("SELECT id, organizador_usuario_id, titulo FROM reunion WHERE id = $1", [reunionId]);
+  const reunion = await reunionDeSala(reunionId, usuario);
 
   if (!reunion) return { error: "no_encontrada" };
-
-  // Comprobar permiso: gestor general, admin, o el propio anfitrión organizador
-  const puedeGestionar =
-    usuarioTienePermiso(usuario, "reuniones.gestionar") ||
-    reunion.organizador_usuario_id === usuario.id;
-
-  if (!puedeGestionar) {
-    return { error: "sin_permiso_minuta" };
-  }
+  if (!reunion.dirige) return { error: "sin_permiso_minuta" };
 
   let asistenciasMap: Record<string, string> = {};
   try {
@@ -353,15 +342,18 @@ export async function guardarMinutaReunionAction(
   }
 
   try {
-    await enTransaccion(async (cliente) => {
-      await cliente.query(
+    const guardada = await enTransaccion(async (cliente) => {
+      // Una cancelada no tuvo acuerdos; en las demás el acta se escribe y se corrige.
+      const { rowCount } = await cliente.query(
         `UPDATE reunion
             SET conclusiones_o_minuta = $2,
                 estado = CASE WHEN $3 THEN 'realizada' ELSE estado END,
                 actualizado_en = now()
-          WHERE id = $1`,
+          WHERE id = $1 AND estado <> 'cancelada'`,
         [reunionId, minuta, marcarRealizada]
       );
+
+      if (!rowCount) return false;
 
       // Actualizar asistencia de participantes si se envió
       for (const [partId, estadoAsistencia] of Object.entries(asistenciasMap)) {
@@ -375,7 +367,11 @@ export async function guardarMinutaReunionAction(
           );
         }
       }
+
+      return true;
     });
+
+    if (!guardada) return { error: "ya_cambio" };
 
     await registrar({
       usuarioId: usuario.id,
@@ -407,81 +403,6 @@ export async function guardarMinutaReunionAction(
 }
 
 /**
- * Modifica fecha, horario o sala de una reunión programada.
- */
-export async function actualizarReunionAction(
-  _previo: EstadoAccionReunion,
-  formData: FormData
-): Promise<EstadoAccionReunion> {
-  const usuario = await requerirUsuario();
-  const reunionId = String(formData.get("reunion_id") ?? "").trim();
-  const fecha = String(formData.get("fecha") ?? "").trim();
-  const horaInicio = String(formData.get("hora_inicio") ?? "").trim();
-  const horaFin = String(formData.get("hora_fin") ?? "").trim();
-  const lugarOEnlace = String(formData.get("lugar_o_enlace") ?? "").trim();
-  const estado = String(formData.get("estado") ?? "programada") as EstadoReunion;
-
-  if (!reunionId) return { error: "falta_id" };
-
-  const reunion = await consultarUna<{
-    id: string;
-    organizador_usuario_id: string;
-    modalidad: string;
-    plataforma: PlataformaReunion | null;
-  }>("SELECT id, organizador_usuario_id, modalidad, plataforma FROM reunion WHERE id = $1", [reunionId]);
-
-  if (!reunion) return { error: "no_encontrada" };
-  if (lugarOEnlace) {
-    const errorEnlace = validarLugarOEnlace(reunion.modalidad, lugarOEnlace, reunion.plataforma);
-    if (errorEnlace) return { error: errorEnlace };
-  }
-
-  const puedeGestionar =
-    usuarioTienePermiso(usuario, "reuniones.gestionar") ||
-    reunion.organizador_usuario_id === usuario.id;
-
-  if (!puedeGestionar) {
-    return { error: "sin_permiso_modificar" };
-  }
-
-  try {
-    await enTransaccion(async (cliente) => {
-      await cliente.query(
-        `UPDATE reunion
-            SET fecha = COALESCE(NULLIF($2, '')::date, fecha),
-                hora_inicio = COALESCE(NULLIF($3, '')::time, hora_inicio),
-                hora_fin = COALESCE(NULLIF($4, '')::time, hora_fin),
-                lugar_o_enlace = COALESCE(NULLIF($5, ''), lugar_o_enlace),
-                estado = $6,
-                actualizado_en = now()
-          WHERE id = $1`,
-        [reunionId, fecha, horaInicio, horaFin, lugarOEnlace, estado]
-      );
-    });
-
-    await registrar({
-      usuarioId: usuario.id,
-      accion: "reunion.actualizada",
-      entidad: "reunion",
-      entidadId: reunionId,
-      datos: { fecha, horaInicio, estado },
-    });
-
-    revalidatePath("/[locale]/(portal)/calendario/reuniones", "page");
-    revalidatePath("/[locale]/(portal)/calendario", "page");
-    programarDespachoCorreo();
-
-    return {
-      exito: true,
-      reunionId,
-    };
-  } catch (error) {
-    console.error("[reuniones] error actualizando reunión", error);
-    return { error: "error_actualizar" };
-  }
-}
-
-/**
  * Cancela una reunión con motivo.
  */
 export async function cancelarReunionAction(
@@ -496,59 +417,42 @@ export async function cancelarReunionAction(
 
   if (!reunionId) return { error: "falta_id" };
 
-  const reunion = await consultarUna<{
-    id: string;
-    organizador_usuario_id: string;
-    descripcion: string | null;
-    titulo: string;
-    fecha: string;
-    serie_id: string | null;
-  }>(
-    `SELECT id, organizador_usuario_id, descripcion, titulo,
-            to_char(fecha, 'YYYY-MM-DD') AS fecha, serie_id
-       FROM reunion WHERE id = $1`,
-    [reunionId],
-  );
+  const reunion = await reunionDeSala(reunionId, usuario);
 
   if (!reunion) return { error: "no_encontrada" };
-
-  const puedeGestionar =
-    usuarioTienePermiso(usuario, "reuniones.gestionar") ||
-    reunion.organizador_usuario_id === usuario.id;
-
-  if (!puedeGestionar) {
-    return { error: "sin_permiso_cancelar" };
-  }
-
-  const descActualizada = [
-    reunion.descripcion,
-    motivo ? `[CANCELACIÓN]: ${motivo}` : "[CANCELADA POR ORGANIZADOR]",
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+  if (!reunion.dirige) return { error: "sin_permiso_cancelar" };
 
   try {
     // La cancelación y el aviso van juntos: un convocado que no se entera de
     // que se canceló se presenta a una reunión que no existe.
-    await enTransaccion(async (cliente) => {
-      await cliente.query(
+    const hecha = await enTransaccion(async (cliente) => {
+      // Se cancela lo que está por hacerse: una en curso se termina, y una hecha ya tiene acta y asistencia.
+      const { rows } = await cliente.query<{ fecha: string; serie_id: string | null }>(
         `UPDATE reunion
             SET estado = 'cancelada',
-                descripcion = $2,
+                descripcion = concat_ws(E'\\n\\n', NULLIF(descripcion, ''), $2::text),
                 actualizado_en = now()
-          WHERE id = $1`,
-        [reunionId, descActualizada]
+          WHERE id = $1 AND estado IN ('programada', 'reprogramada')
+          RETURNING to_char(fecha, 'YYYY-MM-DD') AS fecha, serie_id`,
+        [reunionId, motivo ? `[CANCELACIÓN]: ${motivo}` : "[CANCELADA POR ORGANIZADOR]"]
       );
-      if (conSiguientes && reunion.serie_id) {
+      const cancelada = rows[0];
+
+      if (!cancelada) return false;
+      if (conSiguientes && cancelada.serie_id) {
         await cliente.query(
           `UPDATE reunion
               SET estado = 'cancelada', actualizado_en = now()
             WHERE serie_id = $1 AND fecha > $2::date AND estado IN ('programada', 'reprogramada')`,
-          [reunion.serie_id, reunion.fecha],
+          [cancelada.serie_id, cancelada.fecha],
         );
       }
-      await avisarConvocados(cliente, reunionId, usuario.id, { clase: "cancelada", motivo, siguientes: Boolean(conSiguientes && reunion.serie_id) });
+      await avisarConvocados(cliente, reunionId, usuario.id, { clase: "cancelada", motivo, siguientes: Boolean(conSiguientes && cancelada.serie_id) });
+
+      return true;
     });
+
+    if (!hecha) return { error: "ya_cambio" };
 
     await registrar({
       usuarioId: usuario.id,
@@ -575,14 +479,16 @@ export async function cancelarReunionAction(
 
 /**
  * Cambia el estado de una llamada virtual/híbrida a `en_curso` (en vivo) o
- * `realizada` (finalizada). Solo el organizador o quien tenga `reuniones.gestionar`.
+ * `realizada` (finalizada). Solo quien la dirige (ver `reunionDeSala`).
+ *
+ * Se inicia lo que está por hacerse. Se termina también sin haberla iniciado: a la sala del portal se puede entrar
+ * antes de que alguien pulse «Iniciar».
  */
 export async function cambiarEstadoLlamadaAction(
   reunionId: string,
   nuevoEstado: "en_curso" | "realizada",
 ): Promise<EstadoAccionReunion> {
   const usuario = await requerirUsuario();
-  const gestiona = usuarioTienePermiso(usuario, "reuniones.gestionar");
 
   if (!reunionId) return { error: "no_encontrada" };
   if (nuevoEstado !== "en_curso" && nuevoEstado !== "realizada") {
@@ -590,25 +496,21 @@ export async function cambiarEstadoLlamadaAction(
   }
 
   try {
+    const reunion = await reunionDeSala(reunionId, usuario);
+
+    if (!reunion?.dirige) return { error: "sin_permiso_modificar" };
+    // Un doble clic no es un error, ni vuelve a avisar a nadie.
+    if (reunion.estado === nuevoEstado) return { exito: true, reunionId };
     const actualizada = await enTransaccion(async (cliente) => {
-      const { rows } = await cliente.query<{
-        id: string;
-        titulo: string;
-        modalidad: string;
-        lugar_o_enlace: string | null;
-      }>(
+      const { rowCount } = await cliente.query(
         `UPDATE reunion
             SET estado = $2,
                 actualizado_en = now()
-          WHERE id = $1
-            AND estado <> 'cancelada'
-            AND ($3::boolean OR organizador_usuario_id = $4)
-          RETURNING id, titulo, modalidad, lugar_o_enlace`,
-        [reunionId, nuevoEstado, gestiona, usuario.id],
+          WHERE id = $1 AND estado = ANY($3::text[])`,
+        [reunionId, nuevoEstado, nuevoEstado === "en_curso" ? ["programada", "reprogramada"] : ["programada", "reprogramada", "en_curso"]],
       );
 
-      const fila = rows[0];
-      if (!fila) return null;
+      if (!rowCount) return false;
 
       // Al terminar se cierra la lista de la sala nativa y se apagan las notas (0219).
       if (nuevoEstado === "realizada") {
@@ -620,10 +522,10 @@ export async function cambiarEstadoLlamadaAction(
         await avisarConvocados(cliente, reunionId, usuario.id, { clase: "en_vivo" });
       }
 
-      return fila;
+      return true;
     });
 
-    if (!actualizada) return { error: "sin_permiso_modificar" };
+    if (!actualizada) return { error: "ya_cambio" };
     // Después de responder: si falla, el cron diario las borra igual, y con la reunión terminada ya no abren nada.
     if (nuevoEstado === "realizada") after(() => soltarInvitados(reunionId).catch((e) => console.error("[sala] invitados", e)));
 

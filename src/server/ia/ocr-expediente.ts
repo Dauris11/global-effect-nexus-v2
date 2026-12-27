@@ -7,6 +7,7 @@ import {
   type FamiliarLeido,
 } from "@/lib/expediente-papel";
 import { FAMILIA_FIJA } from "@/lib/expedientes";
+import { registrarUsoSuelto } from "@/server/ia/agente";
 import { anotarExtraccion, entero, esFechaIso, texto } from "@/server/ia/ocr";
 
 /**
@@ -67,6 +68,8 @@ export async function leerExpedienteEnPapel(
       }),
     ),
   );
+
+  for (const l of lecturas) await registrarUsoSuelto(usuarioId, "uso" in l ? l.uso : undefined);
 
   const buenas = lecturas.flatMap((l) => (l.estado === "ok" ? [l] : []));
 

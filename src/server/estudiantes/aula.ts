@@ -37,6 +37,8 @@ export type AsignacionDelEstudiante = {
   origen: "g360" | "universidad";
   /** Id de la materia (de la carrera o de 360): con `origen` identifica la clase. */
   clase_id: string;
+  /** Período de la tarea; `null` en las anteriores a la 0069, que valen para todos. */
+  periodo_id: string | null;
   docente_nombre?: string | null;
   /** `null` cuando el docente aún no ha abierto una fila de entrega. */
   estado_entrega: "pendiente" | "entregado" | "calificado" | "tarde" | null;
@@ -69,6 +71,13 @@ export type AsignacionDelEstudiante = {
 };
 
 /**
+ * ¿La tarea es de este intento de la materia? La misma clase de 360 se repite en otro período con el mismo id. Una
+ * materia de la carrera no: tiene la suya propia en cada período, y ahí no hay nada que separar.
+ */
+export const esDelPeriodo = (a: { origen: string; periodo_id: string | null }, periodoId: string | null) =>
+  a.origen !== "g360" || a.periodo_id === null || a.periodo_id === periodoId;
+
+/**
  * Asignaciones de las materias en las que el estudiante está inscrito, también las de clases con la nota
  * final cerrada (`clase_cerrada`), que se consultan pero ya no se entregan.
  *
@@ -92,6 +101,7 @@ export async function asignacionesDelEstudiante(
             coalesce(m.codigo, m360.codigo) AS materia_codigo,
             CASE WHEN a.materia_360_id IS NOT NULL THEN 'g360' ELSE 'universidad' END AS origen,
             coalesce(a.materia_id, a.materia_360_id) AS clase_id,
+            a.periodo_id,
             doc.nombre AS docente_nombre,
             coalesce(e.estado::text, 'pendiente') AS estado_entrega,
             e.fecha_entrega,

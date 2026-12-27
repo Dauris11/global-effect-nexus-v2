@@ -10,9 +10,10 @@ import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Check, MapPin, Search, UserPlus, Users } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
-import type { PasajeroViaje, TransporteHorario, TransporteParada } from "@/lib/transporte";
+import type { TransporteHorario, TransporteParada } from "@/lib/transporte";
 import { cn } from "@/lib/utils";
 import { inscribirPasajeroAsistido, marcarAbordaje } from "@/server/transporte/acciones";
+import type { PasajeroEnLista } from "@/server/transporte/consultas";
 
 /** Desde cuántos pasajeros vale la pena un buscador; con menos, se ven todos de un vistazo. */
 const MINIMO_PARA_BUSCAR = 12;
@@ -32,7 +33,7 @@ export function PasajerosChofer({
   alRecargarPasajeros,
   alMarcar,
 }: {
-  pasajeros: PasajeroViaje[];
+  pasajeros: PasajeroEnLista[];
   horarioId: string;
   hoy: string;
   horariosDisponibles: TransporteHorario[];
@@ -53,7 +54,7 @@ export function PasajerosChofer({
   const grupos = [...new Set(visibles.map((p) => p.parada_abordaje_nombre))].sort((a, b) => (orden.get(a) ?? 99) - (orden.get(b) ?? 99));
   const aBordo = pasajeros.filter((p) => p.presente).length;
 
-  const alternar = async (p: PasajeroViaje) => {
+  const alternar = async (p: PasajeroEnLista) => {
     const subio = !p.presente;
 
     setFallo(false);
@@ -132,6 +133,9 @@ export function PasajerosChofer({
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold">{p.nombre}</span>
                           <span className="text-meta block">{t("getsOffAt", { parada: p.parada_destino_nombre })}</span>
+                          {p.otra_abordaje && p.otra_destino && (
+                            <span className="text-meta block">{t("otherStop", { sube: p.otra_abordaje, baja: p.otra_destino })}</span>
+                          )}
                         </span>
                         {p.se_fue && !p.presente && <span className="text-meta shrink-0">{t("alreadyLeft")}</span>}
                       </button>

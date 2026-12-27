@@ -95,7 +95,7 @@ export async function crearCargaCalificaciones(_p: EstadoCarga, d: FormData): Pr
 
     const mime = archivo.type;
     const bytes = Buffer.from(await archivo.arrayBuffer());
-    const lectura = await leerFilasDeArchivo({ mime, base64: bytes.toString("base64"), bytes: bytes.length }, universidad);
+    const lectura = await leerFilasDeArchivo({ mime, base64: bytes.toString("base64"), bytes: bytes.length }, universidad, usuario.id);
 
     if (lectura.estado !== "ok") return { estado: lectura.estado };
 

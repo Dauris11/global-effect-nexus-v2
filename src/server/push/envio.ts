@@ -1,6 +1,7 @@
 import webpush from "web-push";
 
 import { consultar } from "@/lib/db";
+import { esServicioDePush } from "@/lib/push-servicios";
 
 /**
  * Envío de Web Push con las claves VAPID (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`).
@@ -32,10 +33,12 @@ export const pushDisponible = () => configurar();
 export async function enviarPush(usuarioId: string, { vigencia = 3600, ...aviso }: Aviso): Promise<number> {
   if (!configurar()) return 0;
 
-  const subs = await consultar<{ endpoint: string; p256dh: string; auth: string }>(
-    `SELECT endpoint, p256dh, auth FROM usuario_push_subscription WHERE usuario_id = $1 AND activa`,
-    [usuarioId],
-  );
+  const subs = (
+    await consultar<{ endpoint: string; p256dh: string; auth: string }>(
+      `SELECT endpoint, p256dh, auth FROM usuario_push_subscription WHERE usuario_id = $1 AND activa`,
+      [usuarioId],
+    )
+  ).filter((s) => esServicioDePush(s.endpoint));
 
   if (subs.length === 0) return 0;
   // El número de avisos sin leer viaja con el push: el service worker lo pone en el icono de la app

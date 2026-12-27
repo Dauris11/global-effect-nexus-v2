@@ -125,6 +125,24 @@ export function autenticacionDe(
 }
 
 /**
+ * Lo mismo, pero leyendo solo la cabecera que puso el servidor que recibe el correo: por el camino, cualquier servidor puede
+ * añadir la suya. `servidor` es su identificador (lo primero de la cabecera, antes del `;`; se configura en
+ * `CORREO_AUTHSERV_ID`). Sin él, sin su cabecera o con más de una a su nombre, `desconocida`: la carta espera a una persona.
+ */
+export function autenticacionRecibida(
+  cabeceras: readonly string[],
+  servidor: string | null | undefined,
+): "pass" | "fail" | "desconocida" {
+  const esperado = servidor?.trim().toLowerCase();
+
+  if (!esperado) return "desconocida";
+
+  const suyas = cabeceras.filter((c) => c.split(";")[0].trim().split(/\s+/)[0].toLowerCase() === esperado);
+
+  return suyas.length === 1 ? autenticacionDe(suyas[0]) : "desconocida";
+}
+
+/**
  * Valida lo que devolvió el clasificador. Estricto a propósito: cualquier forma
  * distinta de la esperada es `null` y la carta se retiene. Una carta marcada
  * «limpia» pero con motivos se trata como «revisar»: la contradicción es mala señal.

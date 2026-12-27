@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { quienEstaEnSala } from "@/server/reuniones/invitados";
+import { anotarSesion, invitadoDeCookie, quienEstaEnSala } from "@/server/reuniones/invitados";
 import { firmarPase, llamarSfu, paseValido, sfuConfigurado, type RespuestaSfu } from "@/server/reuniones/sfu";
 
 export const maxDuration = 30;
@@ -24,7 +24,7 @@ const pasar = (r: RespuestaSfu) => NextResponse.json(r.datos, { status: r.estado
 
 /**
  * Lo único que el navegador puede pedirle al servidor de video. Abrir una sesión pide poder entrar a esta reunión (convocado o invitado admitido); lo
- * demás va con el pase firmado de esa sesión (ver `sfu.ts`), que solo se da aquí.
+ * demás va con el pase firmado de esa sesión (ver `sfu.ts`), que solo se da aquí; el de un invitado vale mientras siga admitido.
  */
 export async function POST(peticion: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -35,18 +35,22 @@ export async function POST(peticion: Request, { params }: { params: Promise<{ id
   if (c.op === "sesion") {
     const recienEntrado = paseValido(c.pase, "segunda", id, c.sesion);
 
-    if (!recienEntrado && !(await quienEstaEnSala(id))) return mal("noEncontrado", 404);
+    const quien = recienEntrado ? null : await quienEstaEnSala(id);
+
+    if (!recienEntrado && !quien) return mal("noEncontrado", 404);
+    const invitado = quien?.tipo === "invitado" ? quien.invitado : null;
     const r = await llamarSfu("POST", "sessions/new");
     const sesion = r.datos.sessionId;
 
     if (r.estado !== 201 || typeof sesion !== "string") return mal("servidor_video", 502);
+    if (invitado && !(await anotarSesion(invitado.id, sesion))) return mal("noEncontrado", 404);
 
-    return NextResponse.json({ sesion, dueno: firmarPase("dueno", id, sesion), ver: firmarPase("ver", id, sesion), ...(!recienEntrado && { segunda: firmarPase("segunda", id, sesion) }) }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ sesion, dueno: firmarPase(invitado ? "invitado" : "dueno", id, sesion), ver: firmarPase("ver", id, sesion), ...(!recienEntrado && !invitado && { segunda: firmarPase("segunda", id, sesion) }) }, { headers: { "Cache-Control": "no-store" } });
   }
 
   const { sesion, pase, sdp } = c;
 
-  if (!paseValido(pase, "dueno", id, sesion)) return mal("pase", 403);
+  if (!paseValido(pase, "dueno", id, sesion) && !(paseValido(pase, "invitado", id, sesion) && (await invitadoDeCookie(id))?.estado === "admitido")) return mal("pase", 403);
   const pistas = Array.isArray(c.pistas) ? c.pistas : [];
   const conSdp = typeof sdp === "string" && sdp.length > 0 && sdp.length < LARGO_SDP;
 

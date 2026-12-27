@@ -3,6 +3,7 @@ import { envolverDatos } from "@/lib/ia-seguridad";
 import { CAMPOS_NUMERO_PAPEL, CAMPOS_TEXTO_PAPEL, type ExpedienteLeido } from "@/lib/expediente-papel";
 import { FAMILIA_FIJA } from "@/lib/expedientes";
 import { MAXIMO_TRANSCRIPCION } from "@/lib/guia-entrevista";
+import { registrarUsoSuelto } from "@/server/ia/agente";
 import { validarLecturaExpediente } from "@/server/ia/ocr-expediente";
 
 /**
@@ -36,7 +37,7 @@ export type ResultadoEntrevista =
   | { estado: "ok"; leido: ExpedienteLeido }
   | { estado: "sin_clave" | "vacia" | "error" };
 
-export async function extraerDeEntrevista(transcripcion: string): Promise<ResultadoEntrevista> {
+export async function extraerDeEntrevista(transcripcion: string, usuarioId: string): Promise<ResultadoEntrevista> {
   const texto = transcripcion.trim().slice(0, MAXIMO_TRANSCRIPCION);
 
   if (texto.length < 20) return { estado: "vacia" };
@@ -46,6 +47,8 @@ export async function extraerDeEntrevista(transcripcion: string): Promise<Result
     [{ rol: "user", contenido: `${envolverDatos(texto)}\n\nExtrae los datos de la ficha al JSON indicado.` }],
     { maximoTokens: 3000 },
   );
+
+  await registrarUsoSuelto(usuarioId, "uso" in r ? r.uso : undefined);
 
   if (r.estado === "sin_clave") return { estado: "sin_clave" };
   if (r.estado !== "ok") return { estado: "error" };

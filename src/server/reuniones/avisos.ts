@@ -12,6 +12,8 @@ import { tokenDeEnlace } from "./invitados";
 export type AvisoReunion =
   | { clase: "convocada"; serie?: { total: number; repeticion: RepeticionReunion; hasta: string } }
   | { clase: "cancelada"; motivo: string; siguientes: boolean }
+  /** Cambió de día o de hora: la fecha que se dice es la que ya quedó guardada. */
+  | { clase: "reprogramada" }
   | { clase: "en_vivo" };
 
 type DatosReunion = {

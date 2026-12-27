@@ -45,8 +45,8 @@ type EnVivo = {
  * sesión, y la respuesta aparece mientras se escribe. Aquí solo se consulta (`modo: "consultas"`); las acciones con su
  * tarjeta de aprobación siguen en la ventanita.
  *
- * El historial es el que devuelve el servidor. La pregunta se pinta mientras Elly contesta y, si falla, vuelve al campo:
- * no se guardó, y dejarla en la lista haría creer que sí.
+ * El historial es el que devuelve el servidor. La pregunta se pinta mientras Elly contesta y, si falla antes de guardarse
+ * (evento `guardada`), vuelve al campo: dejarla en la lista haría creer que sí.
  */
 export function ChatIA({
   mensajes,
@@ -146,6 +146,8 @@ export function ChatIA({
     let fallo: ErrorChat | null = null;
     let terminada = false;
     let nueva: string | null = null;
+    // La pregunta se guarda antes de contestar: si falla después, está en la lista y no vuelve al campo.
+    let enHistorial = false;
 
     pintar();
 
@@ -178,7 +180,10 @@ export function ChatIA({
           } else if (evento.t === "fin") {
             terminada = true;
             enCurso.texto = evento.texto || enCurso.texto;
-            nueva = evento.conversacionId ?? null;
+            nueva = evento.conversacionId ?? nueva;
+          } else if (evento.t === "guardada") {
+            nueva = evento.conversacionId;
+            enHistorial = true;
           } else if (evento.t === "error") {
             fallo = errorDeRuta(evento.codigo);
           } else return;
@@ -195,11 +200,16 @@ export function ChatIA({
 
     if (fallo) {
       if (enCurso.leida) habla.parar();
-      setVivo(null);
       setError(fallo);
-      if (campo.current && !campo.current.value) campo.current.value = pregunta;
+      if (!enHistorial) {
+        setVivo(null);
+        if (campo.current && !campo.current.value) campo.current.value = pregunta;
+      }
     } else {
       lectura?.cerrar(enCurso.texto);
+    }
+
+    if (!fallo || enHistorial) {
       // Quien se fue de la pantalla o abrió otro chat mientras tanto no se mueve de donde está.
       const aqui = abierta.current;
 

@@ -9,10 +9,15 @@ import {
 } from "@/server/operaciones/acciones";
 import { retirarTarea } from "@/server/operaciones/insertar-tarea";
 import { agendarReunionAction, cancelarReunionAction } from "@/server/reuniones/acciones";
+import { MODALIDADES_REUNION, TIPOS_REUNION } from "@/lib/reuniones";
+import { usuarioTienePermiso } from "@/lib/rbac";
+import { ESTADOS_SOLICITUD, esEstadoSolicitud } from "@/lib/solicitudes";
 import { avanzarSolicitud } from "@/server/solicitudes/acciones";
+import { solicitudesPorAtender, solicitudesRevisionPorEstado } from "@/server/solicitudes/consultas";
 
+import { ACCIONES_DE_ELLY, deEvento, deProyectoOpcional, deSolicitud, deTarea, pasoSolicitud } from "./sujetos";
 import type { Herramienta } from "./tipos";
-import { FECHA, UUID_RE, ahoraBD, formulario, frase, texto } from "./util";
+import { FECHA, UUID_RE, ahoraBD, formulario, frase, texto, veMontosDePatrocinio } from "./util";
 
 /**
  * Herramientas de uso general y coordinación. Las de escritura delegan a las
@@ -179,6 +184,7 @@ const crearTareaHerramienta: Herramienta = {
       `Create task "${texto(a.titulo, 80)}"${a.limite ? ` due ${texto(a.limite, 10)}` : ""}`,
       i,
     ),
+  sujeto: deProyectoOpcional,
   async ejecutar(usuario, a) {
     const titulo = texto(a.titulo, 160);
     const limite = texto(a.limite, 10);
@@ -307,6 +313,7 @@ const reprogramar: Herramienta = {
       `Move the task to ${texto(a.nueva_fecha, 10)}`,
       i,
     ),
+  sujeto: deTarea,
   async ejecutar(_usuario, a) {
     const id = texto(a.tarea_id, 40);
     const fecha = texto(a.nueva_fecha, 10);
@@ -431,6 +438,7 @@ const cancelarEvento: Herramienta = {
   nivel: "confirmacion",
   permiso: "operaciones.escribir",
   resumir: (_a, i) => frase("Cancelar el evento", "Cancel the event", i),
+  sujeto: deEvento,
   async ejecutar(_usuario, a) {
     const id = texto(a.evento_id, 40);
 
@@ -470,13 +478,15 @@ const completarTarea: Herramienta = {
     required: ["tarea_id", "estado"],
   },
   nivel: "confirmacion",
-  permiso: "operaciones.escribir",
+  // Cada quien mueve la suya, como en su pantalla de tareas: la acción comprueba de quién es.
+  soloPersonal: true,
   resumir: (a, i) =>
     frase(
       `Actualizar tarea a «${texto(a.estado, 20)}»`,
       `Update task to "${texto(a.estado, 20)}"`,
       i,
     ),
+  sujeto: deTarea,
   async ejecutar(_usuario, a) {
     const id = texto(a.tarea_id, 40);
     const nuevoEstado = texto(a.estado, 20);
@@ -507,42 +517,39 @@ const completarTarea: Herramienta = {
 const listarSolicitudes: Herramienta = {
   nombre: "listar_solicitudes",
   descripcion:
-    "Lista las solicitudes institucionales abiertas o recientes (hasta 20) con folio, tipo, título, monto y estado.",
+    "Lista las solicitudes que le toca revisar a la persona (hasta 20). Sin estado: las que esperan algo de ella, «pendientes» incluidas. Con estado: las de su ámbito en ese paso.",
   esquema: {
     type: "object",
     properties: {
       estado: {
         type: "string",
-        enum: ["pendiente", "en_revision", "esperando_direccion", "aprobada", "rechazada", "completada"],
+        enum: [...ESTADOS_SOLICITUD],
       },
     },
   },
   nivel: "automatica",
-  algunPermiso: ["solicitudes.gestionar", "solicitudes.direccion", "contabilidad.leer"],
+  algunPermiso: ["solicitudes.gestionar", "solicitudes.direccion", "contabilidad.aprobar"],
   resumir: (_a, i) => frase("Consultar solicitudes", "Check requests", i),
-  async ejecutar(_usuario, a) {
+  async ejecutar(usuario, a) {
     const estado = texto(a.estado, 30);
-    const filas = await consultar<{
-      id: string;
-      folio: number;
-      tipo: string;
-      titulo: string;
-      estado: string;
-      monto: string | null;
-      moneda: string | null;
-      requiere_direccion: boolean;
-    }>(
-      `SELECT id, folio, tipo, titulo, estado, monto::text, moneda, requiere_direccion
-         FROM public.solicitud
-        WHERE ($1 = '' OR estado = $1)
-          AND estado NOT IN ('cancelada')
-        ORDER BY updated_at DESC
-        LIMIT 20`,
-      [estado],
-    );
+    // Las consultas de la bandeja: aquí no hay otra definición de lo que le toca ver a cada quien.
+    const filas = (estado === "" ? await solicitudesPorAtender(usuario) : esEstadoSolicitud(estado) ? await solicitudesRevisionPorEstado(usuario, estado, 20) : []).slice(0, 20);
 
-    if (filas.length === 0) return { ok: true, texto: "No hay solicitudes con ese filtro." };
-    return { ok: true, texto: JSON.stringify(filas) };
+    if (filas.length === 0) return { ok: true, texto: "No tiene solicitudes que revisar con ese filtro." };
+    // El monto de gastos y compras es dato contable; el de una beca, de patrocinios.
+    const veMonto = (tipo: string) =>
+      tipo === "gasto" || tipo === "compra" ? usuarioTienePermiso(usuario, "contabilidad.leer") : tipo !== "beca" || veMontosDePatrocinio(usuario);
+
+    return {
+      ok: true,
+      texto: JSON.stringify(
+        filas.map((s) => ({
+          id: s.id, folio: s.folio, tipo: s.tipo, titulo: s.titulo, estado: s.estado, solicitante: s.estudiante ?? s.solicitante, requiere_direccion: s.requiere_direccion,
+          ...(s.monto !== null && veMonto(s.tipo) ? { monto: s.monto, moneda: s.moneda } : {}),
+          acciones: s.acciones,
+        })),
+      ),
+    };
   },
 };
 
@@ -555,19 +562,15 @@ const gestionarSolicitud: Herramienta = {
     type: "object",
     properties: {
       solicitud_id: { type: "string" },
-      accion: { type: "string", enum: ["tomar", "aprobar", "rechazar", "completar"] },
+      accion: { type: "string", enum: ACCIONES_DE_ELLY, description: "aprobar_direccion solo cuando está en pendiente_direccion." },
       comentario: { type: "string" },
     },
     required: ["solicitud_id", "accion"],
   },
   nivel: "confirmacion",
   algunPermiso: ["solicitudes.gestionar", "solicitudes.direccion"],
-  resumir: (a, i) =>
-    frase(
-      `${texto(a.accion, 20)} solicitud ${texto(a.solicitud_id, 8)}…`,
-      `${texto(a.accion, 20)} request ${texto(a.solicitud_id, 8)}…`,
-      i,
-    ),
+  resumir: (a, i) => frase(`${pasoSolicitud(a.accion, i)} la solicitud`, `${pasoSolicitud(a.accion, i)} the request`, i),
+  sujeto: deSolicitud,
   async ejecutar(_usuario, a) {
     const id = texto(a.solicitud_id, 40);
     const accion = texto(a.accion, 20);
@@ -599,9 +602,9 @@ const agendarReunion: Herramienta = {
       descripcion: { type: "string" },
       tipo: {
         type: "string",
-        enum: ["coordinacion", "tutoria", "academica", "padres", "junta", "otra"],
+        enum: [...TIPOS_REUNION],
       },
-      modalidad: { type: "string", enum: ["presencial", "virtual", "hibrida"] },
+      modalidad: { type: "string", enum: [...MODALIDADES_REUNION] },
       lugar_o_enlace: { type: "string" },
       fecha: FECHA,
       hora_inicio: { type: "string", description: "HH:MM (24h)." },
@@ -640,8 +643,8 @@ const agendarReunion: Herramienta = {
     if (res.error) return { ok: false, texto: `No se pudo agendar la reunión (${res.error}).` };
 
     const creada = await consultarUna<{ id: string }>(
-      `SELECT id FROM public.reunion WHERE titulo = $1 AND created_at >= $2::timestamptz
-        ORDER BY created_at DESC LIMIT 1`,
+      `SELECT id FROM public.reunion WHERE titulo = $1 AND creado_en >= $2::timestamptz
+        ORDER BY creado_en DESC LIMIT 1`,
       [titulo, desde],
     );
     return {

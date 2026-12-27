@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { formatearFechaDdMmYyyy } from "@/lib/contabilidad/nomina-empleados";
 import { consultar } from "@/lib/db";
 import { claveDia } from "@/lib/fechas";
@@ -28,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PaginaNomina() {
-  await requerirPermiso("contabilidad.nomina");
+  const usuario = await requerirPermiso("contabilidad.nomina");
   const t = await getTranslations("contab.nomina");
   const hoyIso = claveDia();
   const [anioStr, mesStr] = hoyIso.split("-");
@@ -148,6 +149,7 @@ export default async function PaginaNomina() {
           cajas={cajas}
           cuentasBanco={cuentasBanco}
           puedeGestionarNomina
+          puedeAprobar={usuarioTienePermiso(usuario, "contabilidad.aprobar")}
           fechaHoyIso={hoyIso}
           fechaHoyDdMmYyyy={fechaHoyDdMmYyyy}
           anioActual={anioActual}

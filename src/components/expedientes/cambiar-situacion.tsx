@@ -4,12 +4,14 @@ import { useActionState, useState } from "react";
 import { AlertCircle, ArrowRightLeft, Loader2, Save } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
+import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
+import { claveDia } from "@/lib/fechas";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import { cambiarSituacionExpediente, type EstadoSituacion } from "@/server/expedientes/acciones";
 
@@ -19,6 +21,7 @@ const CLASE_SELECT =
 /** Cambiar la situación de un estudiante: a cuál pasa, por qué y desde cuándo. */
 export function CambiarSituacion({ estudianteId, estadoActual }: { estudianteId: string; estadoActual: string; tieneCuenta: boolean }) {
   const t = useTranslations("records.situation");
+  const avisar = useToast();
   const te = useTranslations("records.status");
   const [abierto, setAbierto] = useState(false);
   const [nuevo, setNuevo] = useState("");
@@ -26,6 +29,7 @@ export function CambiarSituacion({ estudianteId, estadoActual }: { estudianteId:
     const r = await cambiarSituacionExpediente(previo, datos);
 
     if (r.estado === "ok") setAbierto(false);
+    if (r.cuentaSuspendida) avisar({ titulo: t("accountStillSuspended") });
 
     return r;
   }, { estado: "inicial" });
@@ -63,7 +67,7 @@ export function CambiarSituacion({ estudianteId, estadoActual }: { estudianteId:
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sit-fecha">{t("date")}</Label>
-            <Input id="sit-fecha" name="fecha" type="date" defaultValue={new Date().toISOString().slice(0, 10)} />
+            <Input id="sit-fecha" name="fecha" type="date" defaultValue={claveDia()} />
           </div>
 
           {estado.estado !== "inicial" && estado.estado !== "ok" && (

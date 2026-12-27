@@ -5,6 +5,7 @@ import { calcularIndice, calificaSobreCien, columnasReglas, reglasDeFila, type F
 import { leerDocumento, MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
 import { umbralDeIndice } from "@/server/academico/indice";
 import { avisarRiesgoAcademico } from "@/server/academico/avisos";
+import { registrarUsoSuelto } from "@/server/ia/agente";
 
 /**
  * Carga guiada de calificaciones: leer el listado, emparejar cada fila con su
@@ -60,7 +61,7 @@ export type LecturaFilas =
   | { estado: "tipo_no_admitido" | "demasiado_grande" | "sin_clave" | "ilegible" | "sin_filas" | "error" };
 
 /** PDF o foto → filas, con las mismas comprobaciones previas que el OCR de identidad. */
-export async function leerFilasDeArchivo(archivo: { mime: string; base64: string; bytes: number }, u: UniversidadCarga): Promise<LecturaFilas> {
+export async function leerFilasDeArchivo(archivo: { mime: string; base64: string; bytes: number }, u: UniversidadCarga, usuarioId?: string): Promise<LecturaFilas> {
   if (!(TIPOS_DOCUMENTO_OCR as readonly string[]).includes(archivo.mime)) return { estado: "tipo_no_admitido" };
   if (archivo.bytes > MAXIMO_DOCUMENTO_OCR) return { estado: "demasiado_grande" };
 
@@ -70,6 +71,8 @@ export async function leerFilasDeArchivo(archivo: { mime: string; base64: string
     "Lee este listado y devuelve el JSON con todas las filas.",
     { maxTokens: 8000 },
   );
+
+  if (usuarioId) await registrarUsoSuelto(usuarioId, "uso" in lectura ? lectura.uso : undefined);
 
   if (lectura.estado === "sin_clave") return { estado: "sin_clave" };
   if (lectura.estado === "ilegible" || lectura.estado === "rechazada") return { estado: "ilegible" };

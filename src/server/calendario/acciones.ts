@@ -9,6 +9,9 @@ import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
+import { programarDespachoPush } from "@/server/push/despacho";
+import { avisarConvocados } from "@/server/reuniones/avisos";
+import { reunionDeSala } from "@/server/reuniones/sala";
 
 /**
  * Escrituras del calendario.
@@ -312,43 +315,45 @@ export async function moverEntrada(
         datos: { dia, hora: horaValida || null },
       });
     } else if (origen === "reunion") {
-      const reunion = await consultarUna<{
-        id: string;
-        organizador_usuario_id: string;
-      }>("SELECT id, organizador_usuario_id FROM reunion WHERE id = $1", [id]);
+      const reunion = await reunionDeSala(id, usuario);
 
       if (!reunion) return { estado: "no_encontrado" };
+      if (!reunion.dirige) return { estado: "no_permitido" };
+      // Soltarla donde estaba no cambia nada, y no hay nada que avisar.
+      if (reunion.fecha === dia && (!horaValida || reunion.hora_inicio === horaValida)) return { estado: "ok" };
 
-      const puedeMover =
-        usuarioTienePermiso(usuario, "reuniones.gestionar") ||
-        reunion.organizador_usuario_id === usuario.id;
+      // El cambio y el aviso van juntos: un convocado que no se entera se presenta a la hora vieja.
+      const movida = await enTransaccion(async (cliente) => {
+        // Solo lo que está por hacerse: en una ya hecha, la fecha es la de su acta y su asistencia.
+        const { rowCount } = await cliente.query(
+          `UPDATE reunion
+              SET fecha = $2::date,
+                  hora_inicio = COALESCE(NULLIF($3, '')::time, hora_inicio),
+                  hora_fin = CASE
+                    WHEN NULLIF($3, '') IS NULL THEN hora_fin
+                    ELSE (NULLIF($3, '')::time + (hora_fin - hora_inicio))
+                  END,
+                  actualizado_en = now()
+            WHERE id = $1 AND estado IN ('programada', 'reprogramada')`,
+          [id, dia, horaValida],
+        );
 
-      if (!puedeMover) return { estado: "no_permitido" };
+        if (!rowCount) return false;
+        await avisarConvocados(cliente, id, usuario.id, { clase: "reprogramada" });
 
-      const movida = await consultarUna<{ id: string }>(
-        `UPDATE reunion
-            SET fecha = $2::date,
-                hora_inicio = COALESCE(NULLIF($3, '')::time, hora_inicio),
-                hora_fin = CASE
-                  WHEN NULLIF($3, '') IS NULL THEN hora_fin
-                  WHEN hora_inicio IS NULL OR hora_fin IS NULL THEN hora_fin
-                  ELSE ($3::time + (hora_fin - hora_inicio))
-                END,
-                actualizado_en = now()
-          WHERE id = $1
-        RETURNING id`,
-        [id, dia, horaValida],
-      );
+        return true;
+      });
 
-      if (!movida) return { estado: "no_encontrado" };
+      if (!movida) return { estado: "solo_lectura" };
 
       await registrar({
         usuarioId: usuario.id,
         accion: "reunion.movida",
         entidad: "reunion",
-        entidadId: movida.id,
+        entidadId: id,
         datos: { dia, hora: horaValida || null },
       });
+      programarDespachoPush();
     } else {
       return { estado: "solo_lectura" };
     }

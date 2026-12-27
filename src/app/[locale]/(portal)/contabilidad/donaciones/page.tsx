@@ -6,6 +6,7 @@ import { DialogoDonacion } from "@/components/contabilidad/donaciones/dialogo-do
 import { DialogoPromesa } from "@/components/contabilidad/donaciones/dialogo-promesa";
 import { ListaDonaciones } from "@/components/contabilidad/donaciones/lista-donaciones";
 import { requerirPermiso } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { consultar } from "@/lib/db";
 import { cuentasConSaldo } from "@/server/contabilidad/bancos/consultas";
 import { listarDonaciones, listarPromesas } from "@/server/contabilidad/donaciones/consultas";
@@ -27,7 +28,8 @@ export default async function PaginaDonaciones({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  await requerirPermiso("contabilidad.leer");
+  const usuario = await requerirPermiso("contabilidad.leer");
+  const puedeRegistrar = usuarioTienePermiso(usuario, "contabilidad.registrar");
 
   const [t, donaciones, promesas, terceros, fondos, cuentas] = await Promise.all([
     getTranslations({ locale, namespace: "contab.donaciones" }),
@@ -59,7 +61,7 @@ export default async function PaginaDonaciones({
     <div className="space-y-6 animate-entrada">
       <EncabezadoPagina
         titulo={t("titulo")}
-        acciones={
+        acciones={puedeRegistrar && (
           <>
             <DialogoPromesa donantes={listaDonantes} fondos={listaFondos} />
             <DialogoDonacion
@@ -68,7 +70,7 @@ export default async function PaginaDonaciones({
               cuentasBancarias={listaCuentas}
             />
           </>
-        }
+        )}
       />
 
       <ListaDonaciones donaciones={donaciones} promesas={promesas} />

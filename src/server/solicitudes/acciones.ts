@@ -36,7 +36,7 @@ import {
 } from "@/lib/solicitudes";
 import { claveDia } from "@/lib/fechas";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
-import { solicitudParaFlujo } from "@/server/solicitudes/consultas";
+import { crearCandidatoMinimo, puedeNombrarEstudiante, solicitudParaFlujo } from "@/server/solicitudes/consultas";
 
 /**
  * Escritura de solicitudes (migración 0031).
@@ -147,10 +147,6 @@ export async function crearSolicitudInterna(
     return { estado: "invalido" };
   }
 
-  // Quien no lee expedientes solo puede nombrar candidatos del embudo, la
-  // misma lista que `estudiantesParaSolicitud` le enseña.
-  const soloEmbudo = !usuarioTienePermiso(usuario, "expedientes.leer");
-
   let nuevaId: string | undefined;
   try {
     const resultado = await enTransaccion(async (cliente) => {
@@ -158,30 +154,10 @@ export async function crearSolicitudInterna(
         regla.estudiante !== "no" && esUuid(estudianteElegido) ? estudianteElegido : null;
 
       if (estudianteId) {
-        const existe = await cliente.query(
-          `SELECT 1 FROM estudiante
-            WHERE id = $1
-              AND (NOT $2 OR estado IN ('reclutado', 'postulado', 'academia_liderazgo'))`,
-          [estudianteId, soloEmbudo],
-        );
-        if (!existe.rowCount) return "invalido" as const;
+        // Quien no lee expedientes solo puede nombrar a los suyos, la misma lista que `estudiantesParaSolicitud` le enseña.
+        if (!(await puedeNombrarEstudiante(cliente, estudianteId, usuario))) return "invalido" as const;
       } else if (candidatoNuevo) {
-        // Ficha mínima en el embudo, con sus tres perfiles vacíos por la misma
-        // razón que en `crearExpediente`. El resto lo completa administración
-        // al revisar la postulación.
-        const nuevo = await cliente.query<{ id: string }>(
-          `INSERT INTO estudiante (nombre, estado)
-           VALUES ($1, 'postulado'::estado_estudiante)
-           RETURNING id`,
-          [candidatoNuevo],
-        );
-        estudianteId = nuevo.rows[0].id;
-        await cliente.query(`INSERT INTO perfil_vivienda (estudiante_id) VALUES ($1)`, [estudianteId]);
-        await cliente.query(`INSERT INTO perfil_salud (estudiante_id) VALUES ($1)`, [estudianteId]);
-        await cliente.query(
-          `INSERT INTO perfil_socioeconomico (estudiante_id) VALUES ($1)`,
-          [estudianteId],
-        );
+        estudianteId = await crearCandidatoMinimo(cliente, candidatoNuevo, usuario);
       }
 
       nuevaId = await insertarSolicitud(cliente, {

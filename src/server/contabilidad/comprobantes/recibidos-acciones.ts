@@ -1,9 +1,50 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { PoolClient } from "pg";
+
 import { requerirPermiso } from "@/lib/auth";
-import { consultarUna, enTransaccion } from "@/lib/db";
+import { enTransaccionComo, type ContextoTransaccion } from "@/lib/db";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
+import { contextoDe } from "@/server/contabilidad/sesion";
+
+const ACCION_DE_REVISION = { validado: "aprobar", observado: "editar", rechazado: "anular" } as const;
+
+/**
+ * El antes y el después de la revisión, en la bitácora contable. Esta tabla no tiene disparador porque la llena el chat,
+ * sin sesión contable; la revisión sí es contable y se anota a mano, en la misma transacción.
+ */
+async function registrarRevision(
+  cliente: PoolClient,
+  contexto: ContextoTransaccion,
+  id: string,
+  antes: Record<string, unknown>,
+  accion: string,
+): Promise<void> {
+  // `hash` lo pone el disparador que encadena la bitácora.
+  await cliente.query(
+    `INSERT INTO contabilidad.bitacora
+       (usuario_id, usuario_nombre, usuario_email, usuario_rol, ip, agente, sesion_id,
+        accion, tabla, registro_id, antes, despues, campos_cambiados, hash)
+     SELECT u.id, u.nombre, u.email::text, r.nombre, $2, $3, $4,
+            $5, 'comprobante_recibido', cr.id, $7::jsonb, to_jsonb(cr),
+            (SELECT array_agg(d.key ORDER BY d.key) FROM jsonb_each(to_jsonb(cr)) d
+              WHERE d.value IS DISTINCT FROM $7::jsonb -> d.key), ''
+       FROM public.usuario u
+       JOIN public.rol r ON r.id = u.rol_id
+       JOIN contabilidad.comprobante_recibido cr ON cr.id = $6::uuid
+      WHERE u.id = $1::uuid`,
+    [
+      contexto.usuarioId,
+      contexto.ip ?? null,
+      contexto.agente ?? null,
+      contexto.sesionId ?? null,
+      accion,
+      id,
+      JSON.stringify(antes),
+    ],
+  );
+}
 
 /**
  * Valida, clasifica y actualiza un comprobante recibido.
@@ -27,9 +68,11 @@ export async function validarComprobanteRecibido(datos: {
   // Sin esto, cualquier cuenta —un estudiante incluido— podía cambiar montos y NCF.
   const usuario = await requerirPermiso("contabilidad.registrar");
 
-  return enTransaccion(async (cliente) => {
+  const contexto = await contextoDe(usuario);
+
+  return enTransaccionComo(contexto, async (cliente) => {
     const { rows: compRows } = await cliente.query(
-      `SELECT cr.id, cr.remitente_id, cr.mensaje_id, cr.concepto
+      `SELECT cr.id, cr.remitente_id, cr.mensaje_id, cr.concepto, cr.estado, to_jsonb(cr) AS fila
          FROM contabilidad.comprobante_recibido cr
         WHERE cr.id = $1
         FOR UPDATE`,
@@ -40,6 +83,11 @@ export async function validarComprobanteRecibido(datos: {
       return { ok: false, error: "Comprobante no encontrado" };
     }
     const comp = compRows[0];
+
+    // Validado, contabilizado o rechazado ya es una decisión tomada: no se reescribe por detrás.
+    if (comp.estado !== "recibido" && comp.estado !== "observado") {
+      return { ok: false, error: "Este comprobante ya fue revisado" };
+    }
 
     // Actualizar datos del comprobante recibido
     await cliente.query(
@@ -77,6 +125,7 @@ export async function validarComprobanteRecibido(datos: {
         datos.id,
       ],
     );
+    await registrarRevision(cliente, contexto, datos.id, comp.fila, ACCION_DE_REVISION[datos.estado]);
 
     // Si tiene un mensaje de chat vinculado, responder o actualizar el estado en el hilo
     if (comp.mensaje_id) {

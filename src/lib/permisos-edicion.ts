@@ -18,16 +18,19 @@ import {
 
 export type AutorPermisos = UsuarioConPermisos & { id: string };
 
-/** Un rol total no se edita nunca; un admin tampoco edita el suyo. */
+/** Contabilidad se maneja como la cuenta misma (`validarCambioDeCuenta`): solo owner y developer. */
+const soloLoTocaUnRolTotal = (rol: Rol): boolean => esRolTotal(rol) || rol === "contabilidad";
+
+/** Un rol total no se edita nunca; un admin tampoco edita el suyo ni el de contabilidad. */
 export function puedeTocarRol(autor: AutorPermisos, rol: Rol): boolean {
   if (esRolTotal(rol)) return false;
-  return esRolTotal(autor.rol) || rol !== autor.rol;
+  return esRolTotal(autor.rol) || (rol !== autor.rol && !soloLoTocaUnRolTotal(rol));
 }
 
-/** Un admin no se cambia a sí mismo ni toca cuentas owner o developer. */
+/** Un admin no se cambia a sí mismo ni toca cuentas owner, developer o de contabilidad. */
 export function puedeTocarPersona(autor: AutorPermisos, persona: { id: string; rol: Rol }): boolean {
   if (esRolTotal(autor.rol)) return true;
-  return persona.id !== autor.id && !esRolTotal(persona.rol);
+  return persona.id !== autor.id && !soloLoTocaUnRolTotal(persona.rol);
 }
 
 /**

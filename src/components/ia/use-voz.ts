@@ -585,7 +585,7 @@ async function pedirAudio(texto: string, senal: AbortSignal): Promise<string> {
     signal: senal,
   });
 
-  if ([401, 403, 503].includes(respuesta.status)) throw new SinVozPropia();
+  if ([401, 403, 409, 503].includes(respuesta.status)) throw new SinVozPropia();
   if (!respuesta.ok) throw new Error(`voz ${respuesta.status}`);
 
   return URL.createObjectURL(await respuesta.blob());

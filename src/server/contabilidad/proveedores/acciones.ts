@@ -33,12 +33,12 @@ import { subirContable } from "@/lib/supabase/almacen";
 import type { VistaAsiento } from "@/lib/contabilidad/vista-asiento";
 import { vistaDeAsientoContabilizado } from "@/server/contabilidad/asientos/vista";
 import { errorDeCodigoSql, vistaPreviaDeFactura } from "@/server/contabilidad/proveedores/asiento";
+import { revisarAprobacionDeFactura } from "@/server/contabilidad/proveedores/aprobacion";
 import { errorDeFactura, insertarFactura, prepararFactura } from "@/server/contabilidad/proveedores/factura-borrador";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import {
   contextoDe,
   estadoDeError,
-  otrosConPermiso,
   type EstadoErrorContable,
 } from "@/server/contabilidad/sesion";
 import {
@@ -308,14 +308,13 @@ export async function guardarFactura(
     return { estado: "no_permitido" };
   }
   const facturaExistente = id
-    ? await consultarUna<{ estado: string; solicitud_id: string | null; creado_por: string }>(
-        `SELECT estado, solicitud_id, creado_por FROM contabilidad.factura_proveedor WHERE id = $1`,
+    ? await consultarUna<{ id: string }>(
+        `SELECT id FROM contabilidad.factura_proveedor WHERE id = $1`,
         [id],
       )
     : null;
   if (id && !facturaExistente) return { estado: "no_encontrado" };
 
-  const vinculadaASolicitud = Boolean(solicitudId || facturaExistente?.solicitud_id);
   const factura = await prepararFactura(datos);
   if (factura.estado !== "ok") return { estado: factura.estado };
   const { valores, proveedorId } = factura;
@@ -404,25 +403,10 @@ export async function guardarFactura(
       if (!facturaId) return { tipo: "no_es_borrador" as const };
 
       if (aprobarDespues) {
-        const creadorId = facturaExistente?.creado_por ?? usuario.id;
-        if (creadorId === usuario.id) {
-          if (vinculadaASolicitud) {
-            await fijarAccion(
-              cliente,
-              "aprobar",
-              "Aprobada tras completar NCF/e-CF de solicitud de materiales.",
-            );
-          } else {
-            if ((await otrosConPermiso(usuario.id, "contabilidad.aprobar")) > 0) {
-              return { tipo: "mismo_usuario" as const };
-            }
-            await fijarAccion(
-              cliente,
-              "aprobar",
-              "Aprobada por quien la registró: es la única cuenta con contabilidad.aprobar.",
-            );
-          }
-        }
+        // Después de guardar: si este mismo envío cambió los datos, ya cuenta como haberla registrado.
+        const revision = await revisarAprobacionDeFactura(cliente, facturaId, usuario.id);
+        if (!revision.puede) return { tipo: "mismo_usuario" as const };
+        if (revision.motivo) await fijarAccion(cliente, "aprobar", revision.motivo);
         await cliente.query(`SELECT contabilidad.aprobar_factura($1)`, [facturaId]);
       }
 
@@ -449,35 +433,25 @@ export async function aprobarFactura(
   if (!esUuid(id)) return { estado: "no_encontrado" };
   const factura = await consultarUna<{
     estado: string;
-    creado_por: string;
     ncf: string | null;
-    solicitud_id: string | null;
   }>(
-    `SELECT estado, creado_por, ncf, solicitud_id FROM contabilidad.factura_proveedor WHERE id = $1`,
+    `SELECT estado, ncf FROM contabilidad.factura_proveedor WHERE id = $1`,
     [id],
   );
   if (!factura) return { estado: "no_encontrado" };
   if (factura.estado !== "borrador") return { estado: "no_es_borrador" };
   if (factura.ncf && !ncfValido(factura.ncf)) return { estado: "ncf_invalido" };
 
-  // Quien registra no aprueba (§2.2), salvo facturas vinculadas a solicitudes de
-  // materiales (que siguen un flujo en dos pasos: borrador inicial → completar NCF y aprobar)
-  // o cuando es la única cuenta con contabilidad.aprobar.
-  let motivo: string | undefined;
-  if (factura.creado_por === usuario.id) {
-    if (factura.solicitud_id) {
-      motivo = "Aprobada tras completar NCF/e-CF de solicitud de materiales.";
-    } else {
-      if ((await otrosConPermiso(usuario.id, "contabilidad.aprobar")) > 0) return { estado: "mismo_usuario" };
-      motivo = "Aprobada por quien la registró: es la única cuenta con contabilidad.aprobar.";
-    }
-  }
-
   try {
-    await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
-      if (motivo) await fijarAccion(cliente, "aprobar", motivo);
+    const aprobada = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
+      // Quien registra no aprueba (§2.2).
+      const revision = await revisarAprobacionDeFactura(cliente, id, usuario.id);
+      if (!revision.puede) return false;
+      if (revision.motivo) await fijarAccion(cliente, "aprobar", revision.motivo);
       await cliente.query(`SELECT contabilidad.aprobar_factura($1)`, [id]);
+      return true;
     });
+    if (!aprobada) return { estado: "mismo_usuario" };
     refrescar();
     return { estado: "ok", id };
   } catch (error) {

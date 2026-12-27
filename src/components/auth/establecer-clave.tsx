@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import { crearClienteNavegador } from "@/lib/supabase/client";
+import { cerrarOtrosAccesos } from "@/server/auth/acciones-segundo-paso";
 
 /**
  * Elegir la contraseña la primera vez. El enlace del correo trae la sesión temporal en
@@ -87,6 +88,8 @@ export function EstablecerClave() {
       return setError(t("error"));
     }
 
+    // Antes de salir, que después ya no hay sesión con la que saber de quién son los dispositivos.
+    await cerrarOtrosAccesos().catch(() => null);
     // Se cierra la sesión temporal: entra con su contraseña nueva, como siempre.
     await supabase.auth.signOut();
     router.push("/login");

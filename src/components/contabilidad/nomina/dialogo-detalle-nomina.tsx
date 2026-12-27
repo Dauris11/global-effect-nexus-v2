@@ -14,8 +14,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useRouter } from "@/i18n/navigation";
+import { ModalDesgloseEfectivo } from "@/components/contabilidad/cajas/modal-desglose-efectivo";
 import { AsientoPrevio } from "./asiento-previo";
 import type { NominaDetallada } from "@/server/contabilidad/nomina/consultas";
+import type { DesglosePedido } from "@/server/contabilidad/nomina/desembolso";
 import {
   aprobarNomina,
   pagarNomina,
@@ -29,13 +31,16 @@ export function DialogoDetalleNomina({
   codigo,
   cuentasBanco,
   cuentaOrigenInicialId,
+  puedeAprobar,
 }: {
   nominaId: string;
   codigo: string;
   cuentasBanco: Array<{ id: string; codigo: string; nombre: string }>;
   cuentaOrigenInicialId?: string | null;
+  puedeAprobar: boolean;
 }) {
   const t = useTranslations("contab.nomina");
+  const tc = useTranslations("contab.cxp");
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [cargando, setCargando] = useState(false);
@@ -45,6 +50,9 @@ export function DialogoDetalleNomina({
     cuentaOrigenInicialId || cuentasBanco[0]?.id || "",
   );
   const [error, setError] = useState<string | null>(null);
+  // Pagar desde una caja: el servidor pide con qué billetes sale y la ventana los cuenta.
+  const [pedido, setPedido] = useState<DesglosePedido | null>(null);
+  const [cantidades, setCantidades] = useState<Record<number, number>>({});
   const [avisoVolantes, setAvisoVolantes] = useState<string | null>(null);
 
   const cargarDetalle = async () => {
@@ -95,7 +103,7 @@ export function DialogoDetalleNomina({
     }
   };
 
-  const handlePagar = async () => {
+  const handlePagar = async (conteos: { denominacion: number; cantidad: number }[] = []) => {
     const cuentaElegida = cuentaBancoSeleccionada || cuentasBanco[0]?.id || "";
     if (!cuentaElegida) {
       setError("Selecciona una cuenta bancaria o caja para el desembolso.");
@@ -105,11 +113,17 @@ export function DialogoDetalleNomina({
     setError(null);
     setAvisoVolantes(null);
     try {
-      const res = await pagarNomina(nominaId, cuentaElegida);
+      const res = await pagarNomina(nominaId, cuentaElegida, conteos);
       if (!res.ok) {
-        setError(res.error);
+        if (res.desglose) {
+          setCantidades({});
+          setPedido(res.desglose);
+        } else {
+          setError(res.error);
+        }
         return;
       }
+      setPedido(null);
       setAbierto(false);
       router.push("/contabilidad/nomina/historico");
       router.refresh();
@@ -372,7 +386,7 @@ export function DialogoDetalleNomina({
                   </select>
                   <Button
                     type="button"
-                    onClick={handlePagar}
+                    onClick={() => handlePagar()}
                     disabled={procesandoAccion}
                     size="sm"
                   >
@@ -388,6 +402,25 @@ export function DialogoDetalleNomina({
             )}
           </div>
         ) : null}
+
+        {pedido && (
+          <ModalDesgloseEfectivo
+            abierto
+            onOpenChange={(v) => !v && !procesandoAccion && setPedido(null)}
+            titulo={tc("tituloDesglosePago", { caja: pedido.caja })}
+            etiquetaObjetivo={tc("montoAPagar")}
+            etiquetaConfirmar={t("confirmarPago")}
+            moneda="DOP"
+            montoObjetivo={pedido.monto}
+            modo="egreso"
+            desgloseDisponible={pedido.disponible}
+            cantidades={cantidades}
+            onCambiarCantidad={(denominacion, cantidad) => setCantidades((c) => ({ ...c, [denominacion]: cantidad }))}
+            guardando={procesandoAccion}
+            errorExterno={error}
+            onConfirmar={handlePagar}
+          />
+        )}
 
         <DialogFooter className="flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-center">
           <Button
@@ -418,7 +451,7 @@ export function DialogoDetalleNomina({
                 {t("enviarVolantes")}
               </Button>
             )}
-            {nomina?.estado === "borrador" && (
+            {nomina?.estado === "borrador" && puedeAprobar && (
               <Button
                 type="button"
                 onClick={handleAprobar}

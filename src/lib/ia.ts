@@ -1,4 +1,4 @@
-import { ErrorModelo } from "@/lib/gemini";
+import { ErrorModelo, type RespuestaModelo } from "@/lib/gemini";
 import { capacidadesIA, hayClaveIA, llamarModelo, modeloIA } from "@/lib/modelo-ia";
 
 /**
@@ -75,6 +75,14 @@ export type UsoIA = {
 /** Ajustes por llamada; lo que no se da, sale de las constantes de arriba. */
 export type OpcionesIA = { modelo?: string; maximoTokens?: number };
 
+const usoDe = (r: RespuestaModelo, modelo: string, inicio: number): UsoIA => ({
+  modelo: r.modelo ?? modelo,
+  entrada: r.usage.input_tokens,
+  salida: r.usage.output_tokens,
+  cache: r.usage.cache_read_input_tokens ?? 0,
+  latenciaMs: Date.now() - inicio,
+});
+
 /** Mensajes que se le pasan al modelo, ya en su formato. */
 export type TurnoIA = { rol: "user" | "assistant"; contenido: string };
 
@@ -87,10 +95,11 @@ export type RespuestaIA =
       uso: UsoIA;
     }
   | { estado: "sin_clave" }
-  | { estado: "rechazada" }
+  // `uso` va también aquí cuando el modelo contestó y la respuesta no sirvió: se gastó igual.
+  | { estado: "rechazada"; uso?: UsoIA }
   // El proveedor limitó la frecuencia (429): común en la capa gratuita.
   | { estado: "limite" }
-  | { estado: "fallo" };
+  | { estado: "fallo"; uso?: UsoIA };
 
 /**
  * Una vuelta de conversación con el asistente.
@@ -123,29 +132,25 @@ export async function conversar(
       messages: turnos.map((turno) => ({ role: turno.rol, content: turno.contenido })),
     });
 
+    const uso = usoDe(respuesta, modelo, inicio);
+
     // `stop_reason` se mira ANTES del contenido: en un bloqueo `content` viene
     // vacío, y leer `content[0]` a ciegas rompería la acción. Un bloqueo se le
     // explica a la persona y ahí acaba; no se reintenta con otro modelo.
-    if (respuesta.stop_reason === "refusal") return { estado: "rechazada" };
+    if (respuesta.stop_reason === "refusal") return { estado: "rechazada", uso };
 
     const texto = respuesta.content
       .flatMap((bloque) => (bloque.type === "text" ? [bloque.text] : []))
       .join("\n")
       .trim();
 
-    if (!texto) return { estado: "fallo" };
+    if (!texto) return { estado: "fallo", uso };
 
     return {
       estado: "ok",
       texto,
       tokens: respuesta.usage.output_tokens,
-      uso: {
-        modelo: respuesta.modelo ?? modelo,
-        entrada: respuesta.usage.input_tokens,
-        salida: respuesta.usage.output_tokens,
-        cache: respuesta.usage.cache_read_input_tokens ?? 0,
-        latenciaMs: Date.now() - inicio,
-      },
+      uso,
     };
   } catch (error) {
     // Se registra en el servidor y a la persona se le da un mensaje corto: el
@@ -199,10 +204,11 @@ export const TIPOS_DOCUMENTO_OCR = [
 export const MAXIMO_DOCUMENTO_OCR = 5 * 1024 * 1024;
 
 export type LecturaDocumento =
-  | { estado: "ok"; datos: Record<string, unknown>; modelo: string }
+  // Quien llama anota `uso` con `registrarUsoSuelto`; llega también si la lectura no sirvió, porque se cobró.
+  | { estado: "ok"; datos: Record<string, unknown>; modelo: string; uso: UsoIA }
   | { estado: "sin_clave" }
-  | { estado: "rechazada" }
-  | { estado: "ilegible" }
+  | { estado: "rechazada"; uso?: UsoIA }
+  | { estado: "ilegible"; uso?: UsoIA }
   | { estado: "fallo" };
 
 /**
@@ -228,6 +234,7 @@ export async function leerDocumento(
   if (archivo.mime === "application/pdf" ? !lee.pdf : !lee.imagen) return { estado: "ilegible" };
 
   const modelo = modeloIA(undefined, { vision: true });
+  const inicio = Date.now();
 
   try {
     const respuesta = await llamarModelo({
@@ -248,7 +255,9 @@ export async function leerDocumento(
       ],
     });
 
-    if (respuesta.stop_reason === "refusal") return { estado: "rechazada" };
+    const uso = usoDe(respuesta, modelo, inicio);
+
+    if (respuesta.stop_reason === "refusal") return { estado: "rechazada", uso };
 
     const texto = respuesta.content
       .flatMap((bloque) => (bloque.type === "text" ? [bloque.text] : []))
@@ -260,9 +269,9 @@ export async function leerDocumento(
     // El modelo contestó algo que no es un objeto JSON. No es un fallo de red
     // ni de clave: es que del documento no salió nada aprovechable, y la
     // pantalla lo dice de otra manera («búscalo a mano»).
-    if (!datos) return { estado: "ilegible" };
+    if (!datos) return { estado: "ilegible", uso };
 
-    return { estado: "ok", datos, modelo: respuesta.modelo ?? modelo };
+    return { estado: "ok", datos, modelo: respuesta.modelo ?? modelo, uso };
   } catch (error) {
     console.error("[ia] fallo al leer el documento", error);
 

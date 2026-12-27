@@ -12,7 +12,8 @@ import { calendarioDelMes } from "@/server/calendario/consultas";
  * Qué puede mover cada quien:
  *   · un evento, si tiene `operaciones.escribir`
  *   · una cita con administración, si tiene `solicitudes.gestionar`
- *   · una reunión, si la organizó o tiene `reuniones.gestionar` (la misma regla que `moverEntrada`)
+ *   · una reunión que está por hacerse, si la organizó o tiene `reuniones.gestionar`. Aquí basta ese permiso porque la
+ *     consulta ya trae solo las que esta persona puede ver; `moverEntrada` lo comprueba con `reunionDeSala`
  *   · una tarea, nunca: su fecha límite la fija quien la asignó
  */
 export async function entradasDelCalendario(usuario: UsuarioSesion, mes: string): Promise<Entrada[]> {
@@ -47,7 +48,7 @@ export async function entradasDelCalendario(usuario: UsuarioSesion, mes: string)
         : fila.origen === "cita"
           ? puedeMoverCitas
           : fila.origen === "reunion"
-            ? gestionaReuniones || fila.organizador_id === usuario.id
+            ? (gestionaReuniones || fila.organizador_id === usuario.id) && (fila.estado === "programada" || fila.estado === "reprogramada")
             : false,
   }));
 }

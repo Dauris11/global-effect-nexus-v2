@@ -190,7 +190,8 @@ export type ResumenVozMes = {
 export async function resumenVozDelMes(): Promise<ResumenVozMes> {
   const [fila, valores] = await Promise.all([
     consultarUna<{ lecturas: string; caracteres: string; personas: string; costo: string }>(
-      `SELECT count(*) FILTER (WHERE ok) AS lecturas,
+      // Las transcripciones van con cero caracteres: suman costo, no lecturas.
+      `SELECT count(*) FILTER (WHERE ok AND caracteres > 0) AS lecturas,
               COALESCE(SUM(caracteres) FILTER (WHERE ok), 0) AS caracteres,
               count(DISTINCT usuario_id) AS personas,
               COALESCE(SUM(costo_usd), 0) AS costo
@@ -221,15 +222,46 @@ export async function resumenVozDelMes(): Promise<ResumenVozMes> {
  */
 export async function registrarUsoVoz(
   usuario: { id: string; rol: string },
-  datos: { proveedor: ProveedorVoz; caracteres: number; latenciaMs: number; ok: boolean },
+  datos: { proveedor: ProveedorVoz; caracteres: number; latenciaMs: number; ok: boolean; /** Transcribir: se cobra por tiempo de audio. */ segundos?: number; enVivo?: boolean },
 ) {
   const valores = await parametros();
   const precio = datos.proveedor === "cloudflare" ? PRECIO_CARACTER_CLOUDFLARE : Number(valores["voz.precio_caracter_usd"]);
-  const costo = datos.ok ? datos.caracteres * precio : 0;
+  const porSegundo = PRECIO_HORA_TRANSCRIBIR[datos.enVivo ? "en_vivo" : datos.proveedor] / 3600;
+  const costo = datos.ok ? datos.caracteres * precio + (datos.segundos ?? 0) * porSegundo : 0;
 
   await consultar(
     `INSERT INTO public.ai_uso_voz (usuario_id, rol, caracteres, latencia_ms, ok, costo_usd)
      VALUES ($1, $2, $3, $4, $5, round($6::numeric, 6))`,
     [usuario.id, usuario.rol, datos.caracteres, datos.latenciaMs, datos.ok, costo],
   );
+}
+
+/** USD por hora de audio, tarifas publicadas (dic 2026): Scribe por lotes, Scribe en vivo y Whisper turbo. */
+const PRECIO_HORA_TRANSCRIBIR = { elevenlabs: 0.2, en_vivo: 0.22, cloudflare: 0.0308 } as const;
+
+/**
+ * Un pase abre una conexión que ya no pasa por aquí y no se sabe lo que dura. Lo pide igual el micrófono del chat que una
+ * entrevista (y cada reconexión), así que se anota un dictado medio: una entrevista larga queda por debajo de lo real.
+ */
+export const SEGUNDOS_POR_PASE = 5 * 60;
+
+/** Lo que dura un audio según quien lo transcribió o, si no lo dice, según su peso (voz comprimida a 32 kbps). */
+export const segundosDeAudio = (dichos: unknown, bytes: number): number => (typeof dichos === "number" && dichos > 0 ? dichos : bytes / 4000);
+
+/** Parte del presupuesto del mes que puede gastar una sola persona en un día: que nadie deje sin voz a los demás. */
+export const PARTE_DIARIA_VOZ = 0.2;
+
+/** ¿Le queda voz a esta persona? Mira el presupuesto del mes y lo que ella lleva gastado hoy (día de RD). */
+export async function hayVozPara(usuarioId: string): Promise<boolean> {
+  const [mes, hoy] = await Promise.all([
+    resumenVozDelMes(),
+    consultarUna<{ costo: string }>(
+      `SELECT COALESCE(SUM(costo_usd), 0) AS costo FROM public.ai_uso_voz
+        WHERE usuario_id = $1
+          AND created_at >= (date_trunc('day', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo')`,
+      [usuarioId],
+    ).catch(() => null),
+  ]);
+
+  return !mes.agotado && Number(hoy?.costo ?? 0) < mes.presupuestoUsd * PARTE_DIARIA_VOZ;
 }

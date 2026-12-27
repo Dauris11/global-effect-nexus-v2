@@ -13,6 +13,12 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 **Comprobado el 22 dic 2026 (abierto)**
 
+- [x] **Auditoría por tipo de usuario, de Elly y de seguridad** (26 dic 2026): seis repasos del código (gestión, contabilidad, aula, campo, Elly y seguridad) y sus arreglos. Pruebas nuevas: `scripts/probar-{aula-reglas,reuniones-reglas,controles-contables,cuenta-suspendida,cuentas-acciones,transporte-reglas,habitudes-alcance,accesos-abiertos,elly-roles,elly-relevo}-bd.ts`, `probar-elly-limites.ts` y `probar-entradas-externas.ts`.
+- [ ] Auditoría: falta recorrer las pantallas cambiadas con una sesión de cada rol; se probó el código, no el navegador. En particular la cámara y el video de una reunión real, el cambio de clave con dos equipos abiertos y pagar una nómina en efectivo.
+- [ ] Auditoría: tres migraciones preparadas y sin aplicar (reuniones, contabilidad y alta de cuentas). Hasta entonces no se puede volver a registrar una nómina o una factura anulada con su mismo código.
+- [ ] Cartas por Resend: poner `CORREO_AUTHSERV_ID` en Vercel, copiado de una carta recibida de verdad. Sin él, toda carta que entra espera a una persona.
+- [ ] Costos y reporte de transporte (`src/server/costos/consultas.ts`, `src/server/reportes/transporte.ts`): revisar si deben dejar fuera a los inactivos, como ya hace la lista del chofer.
+- [x] Expedientes, vista Lista (26 dic 2026): ver, exportar y editar van en un menú «⋯» siempre a la vista; antes solo salían al pasar el ratón y se cortaban en el borde.
 - [x] Configuración › Servicios y pagos (`/configuracion/servicios`, permiso `servicios.leer`, 0215): servicios externos con logo, función, costo, estado de la clave y qué pasa si falta. Solo owner y developer.
 - [x] Servicios y pagos: cada servicio guarda su plan contratado, quién lo paga y cuándo se renueva (24 dic 2026, migración `0234`, tabla `servicio_plan`). Lo editan owner y developer con el lápiz; la próxima renovación se calcula sola. Prueba: `scripts/probar-plan-servicio-bd.ts`.
 - [x] Inicio avisa de la renovación de un servicio (24 dic 2026, `renovacion_servicio`): 7 días antes si es mensual y 30 si es anual, a owner y developer; al pasar el día se va solo.

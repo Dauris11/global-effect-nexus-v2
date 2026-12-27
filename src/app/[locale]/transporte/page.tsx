@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
+import { viajeParaElPublico } from "@/lib/viaje-publico";
 import { inscribirPuntualDiaria } from "@/server/transporte/acciones";
 import {
   listarHorariosTransporte,
@@ -114,7 +115,7 @@ export default async function PaginaTransportePublico({
             </span>
           </div>
 
-          <SeguimientoViaje viajeInicial={viajeEnVivo} paradas={paradasRuta} vivienda={null} miParada={null} esperas={[]} />
+          <SeguimientoViaje viajeInicial={viajeEnVivo && viajeParaElPublico(viajeEnVivo)} paradas={paradasRuta} vivienda={null} miParada={null} esperas={[]} />
         </div>
 
         {/* Grid de Formulario de Anotarse Rápido + Horarios Diarios */}

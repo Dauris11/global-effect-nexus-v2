@@ -9,6 +9,7 @@ import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { ultimosDoceMeses } from "@/server/bienestar/consultas";
 import { asistenciaPorPersona, asistenciaPorReunion } from "@/server/reportes/reuniones";
 
@@ -20,13 +21,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 /** Reportes › Reuniones: asistencia del mes, por reunión y por persona. */
 export default async function ReporteReuniones({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ mes?: string }> }) {
-  await requerirPermiso("reuniones.reportes");
+  const usuario = await requerirPermiso("reuniones.reportes");
   const [{ locale }, { mes }, meses] = await Promise.all([params, searchParams, ultimosDoceMeses()]);
   const elegido = mes && meses.includes(mes) ? mes : meses[0];
   const [t, tr, reuniones, personas] = await Promise.all([
     getTranslations({ locale, namespace: "reports.reuniones" }),
     getTranslations({ locale, namespace: "reports" }),
-    asistenciaPorReunion(elegido),
+    asistenciaPorReunion(elegido, usuario.id, usuarioTienePermiso(usuario, "reuniones.gestionar") && usuarioTienePermiso(usuario, "reuniones.ver_todas")),
     asistenciaPorPersona(elegido),
   ]);
   const suma = (k: "asistieron" | "ausentes" | "justificados" | "sin_marcar") => reuniones.reduce((s, r) => s + r[k], 0);
@@ -56,7 +57,7 @@ export default async function ReporteReuniones({ params, searchParams }: { param
         columnas={[{ etiqueta: t("fecha") }, { etiqueta: t("reunion") }, ...["convocados", "asistieron", "ausentes", "justificadas", "sinMarcar", "asistencia", "minutosPromedio"].map((c) => ({ etiqueta: t(c), numero: true }))]}
         filas={reuniones.map((r) => [
           r.fecha,
-          <Link key={r.id} href={`/calendario/reuniones/acta/${r.id}`} className="font-medium text-marca-700 hover:underline">{r.titulo}</Link>,
+          r.abre ? <Link key={r.id} href={`/calendario/reuniones/acta/${r.id}`} className="font-medium text-marca-700 hover:underline">{r.titulo}</Link> : r.titulo,
           r.convocados, r.asistieron, r.ausentes, r.justificados, r.sin_marcar, pct(r.asistieron, r.ausentes), r.minutos || "—",
         ])}
         exportar={reuniones.map((r) => [r.fecha, r.titulo, r.convocados, r.asistieron, r.ausentes, r.justificados, r.sin_marcar, pct(r.asistieron, r.ausentes), r.minutos || null])}

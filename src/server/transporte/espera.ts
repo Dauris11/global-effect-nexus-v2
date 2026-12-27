@@ -5,6 +5,8 @@ import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import type { EstadoEspera, PasajeroEspera } from "@/lib/transporte-espera";
 import { programarDespachoPush } from "@/server/push/despacho";
 
+import { ORDEN_RECURRENTE, SQL_ORDEN_PUNTUAL, SQL_SIGUE_VIAJANDO } from "./reglas";
+
 /**
  * Espera del viaje de la noche (migración 0209, decisión del usuario del 21 dic 2026).
  *
@@ -37,21 +39,21 @@ export async function listaDelViaje(horarioId: string): Promise<FilaLista[]> {
   return consultar<FilaLista>(
     `WITH lista AS (
        SELECT r.estudiante_id::text AS clave, e.nombre, e.usuario_id, NULL::uuid AS inscrito_por,
-              pa.nombre AS parada, pa.orden AS parada_orden, 'recurrente' AS tipo
+              pa.nombre AS parada, pa.orden AS parada_orden, ${ORDEN_RECURRENTE} AS orden_fila, r.id
          FROM transporte_inscripcion_recurrente r
          JOIN estudiante e ON e.id = r.estudiante_id
          JOIN transporte_parada pa ON pa.id = r.parada_abordaje_id
-        WHERE r.horario_id = $1 AND r.activo AND r.dia_semana = ${SQL_DOW_RD}
+        WHERE r.horario_id = $1 AND r.activo AND r.dia_semana = ${SQL_DOW_RD} AND ${SQL_SIGUE_VIAJANDO}
        UNION ALL
        SELECT COALESCE(d.estudiante_id::text, d.id::text), COALESCE(e.nombre, d.nombre_beneficiario), e.usuario_id,
-              d.inscrito_por, pa.nombre, pa.orden, 'diaria'
+              d.inscrito_por, pa.nombre, pa.orden, ${SQL_ORDEN_PUNTUAL}, d.id
          FROM transporte_inscripcion_diaria d
          LEFT JOIN estudiante e ON e.id = d.estudiante_id
          JOIN transporte_parada pa ON pa.id = d.parada_abordaje_id
         WHERE d.horario_id = $1 AND d.fecha = ${SQL_HOY_RD}
      ), unica AS (
-       -- La puntual primero: trae quién invitó, que la recurrente no tiene.
-       SELECT DISTINCT ON (clave) * FROM lista ORDER BY clave, tipo
+       -- La puntual de alguien con sesión primero: trae quién invitó, que la recurrente no tiene.
+       SELECT DISTINCT ON (clave) * FROM lista ORDER BY clave, orden_fila, id
      )
      SELECT l.clave, l.nombre, l.usuario_id, l.inscrito_por, l.parada, l.parada_orden,
             s.listo_en IS NOT NULL AS listo, s.salio_en IS NOT NULL AS salio, s.abordo_en IS NOT NULL AS abordo,

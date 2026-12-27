@@ -128,7 +128,7 @@ export function HubReuniones({
   const reunionesFiltradas = reuniones.filter((r) => {
     if (filtroTipo !== "todos" && r.tipo !== filtroTipo) return false;
     if (filtroEstado !== "todas") {
-      if (filtroEstado === "programadas" && r.estado !== "programada") return false;
+      if (filtroEstado === "programadas" && r.estado !== "programada" && r.estado !== "reprogramada") return false;
       if (filtroEstado === "realizadas" && r.estado !== "realizada") return false;
     }
     if (busqueda.trim()) {
@@ -447,6 +447,7 @@ export function HubReuniones({
           {reunionesFiltradas.map((r) => {
             const esAnfitrionOAdmin =
               puedeGestionar || r.organizador_usuario_id === usuarioActualId;
+            const porHacerse = r.estado === "programada" || r.estado === "reprogramada";
             const tieneMinuta = Boolean(r.conclusiones_o_minuta);
             const hayAcciones =
               (r.modalidad !== "presencial" && r.estado !== "cancelada" && r.estado !== "realizada") ||
@@ -565,7 +566,7 @@ export function HubReuniones({
                       r.estado !== "cancelada" &&
                       r.estado !== "realizada" && (
                         <>
-                          {esAnfitrionOAdmin && r.estado === "programada" && (
+                          {esAnfitrionOAdmin && porHacerse && (
                             <Button
                               type="button"
                               
@@ -582,6 +583,7 @@ export function HubReuniones({
                                   // La sala nativa es una página del portal: se entra a ella al iniciar.
                                   if (res.exito && r.plataforma === "nativa") router.push(`/calendario/reuniones/sala/${r.id}`);
                                   else if (res.exito) router.refresh();
+                                  else if (res.error) setMensajeError(t(`feedback.errors.${res.error}`));
                                 });
                               }}
                               className="gap-1.5"
@@ -617,10 +619,11 @@ export function HubReuniones({
                               cargando={isPending}
                               onClick={() => {
                                 startTransition(async () => {
-                                  await cambiarEstadoLlamadaAction(
+                                  const res = await cambiarEstadoLlamadaAction(
                                     r.id,
                                     "realizada",
                                   );
+                                  if (res.error) setMensajeError(t(`feedback.errors.${res.error}`));
                                   router.refresh();
                                 });
                               }}
@@ -660,7 +663,7 @@ export function HubReuniones({
                       </Button>
                     )}
 
-                    {esAnfitrionOAdmin && r.estado === "programada" && (
+                    {esAnfitrionOAdmin && porHacerse && (
                       <Button
                         type="button"
                         

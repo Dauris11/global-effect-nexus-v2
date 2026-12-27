@@ -4,7 +4,7 @@ import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import {
   asegurarConversacionUsuario,
   guardarMensajeEnConversacion,
-  mensajesDeConversacionUsuario,
+  historialParaModelo,
   obtenerConversacionUsuario,
   tituloDePregunta,
   ultimaConversacionUsuario,
@@ -30,9 +30,8 @@ import { reglamentoActual } from "@/server/ia/reglamento";
 export type TurnoPreparado = {
   sistema: string;
   turnos: TurnoIA[];
-  conversacionId: string | null;
-  /** Guarda pregunta y respuesta; devuelve id y título de la conversación. */
-  guardar: (respuesta: string, tokens: number) => Promise<{ id: string; titulo: string } | null>;
+  /** Se llama ANTES del modelo: si el turno falla, la pregunta sigue ahí y las propuestas tienen a qué chat volver. */
+  guardarPregunta: () => Promise<{ id: string; titulo: string } | null>;
 };
 
 const REGLAS_AGENTE = `
@@ -83,7 +82,7 @@ export async function prepararTurno(
   const historialDe = async () => {
     const previa = await buscarPrevia();
 
-    return { previa, historial: previa ? await mensajesDeConversacionUsuario(usuario.id, ambito, previa, 15) : [] };
+    return { previa, historial: previa ? await historialParaModelo(usuario, ambito, previa) : [] };
   };
   const instrucciones = () =>
     usuario.rol === "estudiante"
@@ -92,48 +91,25 @@ export async function prepararTurno(
 
   const [reglas, { previa, historial }, base] = await Promise.all([reglamentoActual(), historialDe(), instrucciones()]);
 
-  if (usuario.rol === "estudiante") {
+  const guardarPregunta = async () => {
+    const res = await asegurarConversacionUsuario(usuario.id, ambito, previa, tituloDePregunta(texto));
 
+    if (res) await guardarMensajeEnConversacion(res.id, "user", texto);
+
+    return res;
+  };
+
+  if (usuario.rol === "estudiante") {
     return {
       sistema: `${REGLAS_AGENTE}\n\n${base}\n\n${reglas}`,
       turnos: [...turnosDe(historial), { rol: "user", contenido: texto }],
-      conversacionId: previa,
-      async guardar(respuesta, tokens) {
-        const res = await asegurarConversacionUsuario(
-          usuario.id,
-          ambito,
-          previa,
-          tituloDePregunta(texto),
-        );
-
-        if (res) {
-          await guardarMensajeEnConversacion(res.id, "user", texto);
-          await guardarMensajeEnConversacion(res.id, "assistant", respuesta, tokens);
-        }
-
-        return res;
-      },
+      guardarPregunta,
     };
   }
 
   return {
     sistema: `${REGLAS_AGENTE}\n\n${REGLAS_ADJUNTOS}\n\n${REGLAS_PENDIENTES}\n\n${REGLAS_NOTAS}\n\n${base}\n\n${reglas}`,
     turnos: [...turnosInternos(historial), { rol: "user", contenido: texto }],
-    conversacionId: previa,
-    async guardar(respuesta, tokens) {
-      const res = await asegurarConversacionUsuario(
-        usuario.id,
-        ambito,
-        previa,
-        tituloDePregunta(texto),
-      );
-
-      if (res) {
-        await guardarMensajeEnConversacion(res.id, "user", texto);
-        await guardarMensajeEnConversacion(res.id, "assistant", respuesta, tokens);
-      }
-
-      return res;
-    },
+    guardarPregunta,
   };
 }

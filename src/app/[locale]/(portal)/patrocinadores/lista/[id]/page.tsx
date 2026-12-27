@@ -147,10 +147,12 @@ export default async function PaginaPatrocinador({
             {patrocinador.telefono && <Dato icono={Phone}>{patrocinador.telefono}</Dato>}
           </FilaDatos>
 
-          <p className="text-2xl font-bold">
-            {dinero.format(patrocinador.monto_mensual)}{" "}
-            <span className="texto-meta font-normal">{t("detail.perMonth")}</span>
-          </p>
+          {patrocinador.monto_mensual !== null && (
+            <p className="text-2xl font-bold">
+              {dinero.format(patrocinador.monto_mensual)}{" "}
+              <span className="texto-meta font-normal">{t("detail.perMonth")}</span>
+            </p>
+          )}
 
           {patrocinador.notas && <p className="texto-meta whitespace-pre-wrap">{patrocinador.notas}</p>}
         </CardContent>
@@ -197,7 +199,7 @@ export default async function PaginaPatrocinador({
                         {b.grupo ? ` · ${t("detail.group", { n: b.grupo })}` : ""}
                       </p>
                       <p className="texto-meta">
-                        {dinero.format(b.monto)} · {t("detail.since", { date: fechaCorta(b.desde, idioma) })}
+                        {b.monto !== null && `${dinero.format(b.monto)} · `}{t("detail.since", { date: fechaCorta(b.desde, idioma) })}
                         {b.hasta ? ` · ${t("detail.until", { date: fechaCorta(b.hasta, idioma) })}` : ""}
                       </p>
                     </div>

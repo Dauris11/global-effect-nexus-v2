@@ -1,9 +1,12 @@
 import { consultar, consultarUna } from "@/lib/db";
+import type { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
+import { ESTADOS_ACTIVO } from "@/lib/inventario";
 import { cambiarSituacionExpediente } from "@/server/expedientes/acciones";
 import { asignarBeca, desvincularBeca } from "@/server/patrocinadores/acciones";
 
+import { deBeca, deEstudiante } from "./sujetos";
 import type { Herramienta } from "./tipos";
-import { FECHA, UUID_RE, formulario, frase, texto } from "./util";
+import { FECHA, UUID_RE, formulario, frase, texto, veMontosDePatrocinio } from "./util";
 
 /**
  * Herramientas administrativas y de dirección: patrocinadores/becas,
@@ -14,7 +17,7 @@ import { FECHA, UUID_RE, formulario, frase, texto } from "./util";
 const consultarPatrocinadores: Herramienta = {
   nombre: "consultar_patrocinadores",
   descripcion:
-    "Lista los patrocinadores activos o busca por nombre (hasta 15), mostrando id, tipo, país y aporte mensual.",
+    "Lista los patrocinadores activos o busca por nombre (hasta 15), con id, tipo y estado, y el aporte mensual si la persona puede verlo.",
   esquema: {
     type: "object",
     properties: {
@@ -24,16 +27,16 @@ const consultarPatrocinadores: Herramienta = {
   nivel: "automatica",
   permiso: "patrocinadores.leer",
   resumir: (_a, i) => frase("Consultar patrocinadores", "Check sponsors", i),
-  async ejecutar(_usuario, a) {
+  async ejecutar(usuario, a) {
     const q = texto(a.texto, 60);
     const filas = await consultar<{
       id: string;
       nombre: string;
       tipo: string;
       estado: string;
-      monto_mensual: string | null;
+      monto_mensual?: string | null;
     }>(
-      `SELECT id, nombre, tipo, estado, monto_mensual::text
+      `SELECT id, nombre, tipo, estado${veMontosDePatrocinio(usuario) ? ", monto_mensual::text" : ""}
          FROM public.patrocinador
         WHERE ($1 = '' OR nombre ILIKE '%' || $1 || '%')
         ORDER BY estado = 'activo' DESC, nombre ASC
@@ -65,6 +68,7 @@ const asignarBecaPatrocinador: Herramienta = {
   permiso: "patrocinadores.escribir",
   resumir: (_a, i) =>
     frase("Asignar patrocinador a becado", "Assign sponsor to scholarship student", i),
+  sujeto: deBeca,
   async ejecutar(_usuario, a) {
     const estudianteId = texto(a.estudiante_id, 40);
     const patrocinadorId = texto(a.patrocinador_id, 40);
@@ -74,6 +78,11 @@ const asignarBecaPatrocinador: Herramienta = {
       return { ok: false, texto: "Identificadores inválidos." };
     }
 
+    // La beca que esta reemplaza: sin apuntarla, «Deshacer» dejaría al becado sin patrocinador.
+    const anterior = await consultarUna<{ id: string }>(
+      "SELECT id FROM public.asignacion_beca WHERE estudiante_id = $1 AND estado = 'activo'",
+      [estudianteId],
+    );
     const res = await asignarBeca(
       { estado: "inicial" },
       formulario({
@@ -91,10 +100,27 @@ const asignarBecaPatrocinador: Herramienta = {
       ok: true,
       texto: "Beca y patrocinador asignados correctamente.",
       entidad: { tipo: "estudiante", id: estudianteId },
+      ...(anterior && { deshacer: { beca_anterior: anterior.id } }),
     };
   },
   async deshacer(_usuario, accion) {
     if (!accion.entidad_id) return false;
+
+    const anterior = texto(accion.deshacer?.beca_anterior, 40);
+
+    if (anterior) {
+      // El monto se lee de la beca y no se guarda en la acción de Elly, que ve más gente que el dinero.
+      const beca = await consultarUna<{ patrocinador_id: string; monto: string }>(
+        "SELECT patrocinador_id, monto::text AS monto FROM public.asignacion_beca WHERE id::text = $1 AND estudiante_id::text = $2",
+        [anterior, accion.entidad_id],
+      );
+      if (!beca) return false;
+      const vuelta = await asignarBeca(
+        { estado: "inicial" },
+        formulario({ estudiante: accion.entidad_id, patrocinador: beca.patrocinador_id, monto: beca.monto }),
+      );
+      return vuelta.estado === "ok";
+    }
 
     const res = await desvincularBeca(
       { estado: "inicial" },
@@ -112,7 +138,7 @@ const consultarInventario: Herramienta = {
     type: "object",
     properties: {
       texto: { type: "string", description: "Código o parte del nombre. Opcional." },
-      estado: { type: "string", description: "Estado opcional (ej. activo, mantenimiento, baja)." },
+      estado: { type: "string", enum: [...ESTADOS_ACTIVO], description: "Opcional." },
     },
   },
   nivel: "automatica",
@@ -150,10 +176,12 @@ const consultarInventario: Herramienta = {
   },
 };
 
+const SITUACIONES = ["activo", "inactivo", "graduado", "retirado"] as const satisfies readonly (typeof ESTADOS_ESTUDIANTE)[number][];
+
 const actualizarSituacionExpediente: Herramienta = {
   nombre: "actualizar_situacion_expediente",
   descripcion:
-    "Propone cambiar el estado/situación de un expediente estudiantil (ej. activo, pausado, egresado, retirado). " +
+    "Propone cambiar el estado/situación de un expediente estudiantil (activo, inactivo, graduado, retirado). " +
     "Exige motivo si sale de activo.",
   esquema: {
     type: "object",
@@ -161,7 +189,7 @@ const actualizarSituacionExpediente: Herramienta = {
       estudiante_id: { type: "string", description: "UUID del estudiante." },
       nuevo_estado: {
         type: "string",
-        enum: ["activo", "pausado", "egresado", "retirado"],
+        enum: [...SITUACIONES],
       },
       motivo: { type: "string", description: "Razón del cambio." },
       fecha: FECHA,
@@ -176,6 +204,7 @@ const actualizarSituacionExpediente: Herramienta = {
       `Update student status to "${texto(a.nuevo_estado, 20)}"`,
       i,
     ),
+  sujeto: deEstudiante,
   async ejecutar(_usuario, a) {
     const estudianteId = texto(a.estudiante_id, 40);
     const nuevoEstado = texto(a.nuevo_estado, 20);

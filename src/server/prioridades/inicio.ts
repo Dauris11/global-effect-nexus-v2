@@ -30,7 +30,9 @@ export async function agendaDeHoy(usuario: UsuarioSesion): Promise<EventoAgenda[
         WHERE r.fecha BETWEEN $2::date AND $3::date
           AND r.estado NOT IN ('cancelada') AND r.tipo <> 'clase'
           AND (r.organizador_usuario_id = $1
-               OR EXISTS (SELECT 1 FROM reunion_participante p WHERE p.reunion_id = r.id AND p.usuario_id = $1))
+               -- Al estudiante se le convoca por su expediente, no por su cuenta.
+               OR EXISTS (SELECT 1 FROM reunion_participante p LEFT JOIN estudiante e ON e.id = p.estudiante_id
+                           WHERE p.reunion_id = r.id AND coalesce(p.usuario_id, e.usuario_id) = $1))
         LIMIT 10`,
       [usuario.id, hoy, manana],
     ),
@@ -38,8 +40,9 @@ export async function agendaDeHoy(usuario: UsuarioSesion): Promise<EventoAgenda[
       `SELECT e.id, e.titulo, e.fecha::text AS fecha, e.hora_inicio AS hora, 'evento' AS tipo
          FROM evento e
         WHERE e.fecha BETWEEN $1::date AND $2::date AND e.estado <> 'cancelado' AND e.tarea_id IS NULL
+          AND (NOT $3::boolean OR e.audiencia IN ('todos', 'estudiantes'))
         LIMIT 10`,
-      [hoy, manana],
+      [hoy, manana, usuario.rol === "estudiante"],
     ),
     usuario.rol === "estudiante" ? clasesProyectadasDelEstudiante(usuario.id, hoy, manana) : [],
   ]);

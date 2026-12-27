@@ -62,6 +62,7 @@ export function TablaNominaGenerada({
   cajas,
   cuentasBanco,
   puedeGestionarNomina,
+  puedeAprobar,
   cargandoDetalle,
   actualizando,
   aviso,
@@ -75,6 +76,7 @@ export function TablaNominaGenerada({
   cajas: CajaOrigenNomina[];
   cuentasBanco: Array<{ id: string; codigo: string; nombre: string }>;
   puedeGestionarNomina: boolean;
+  puedeAprobar: boolean;
   cargandoDetalle: boolean;
   actualizando: boolean;
   aviso: { tipo: "ok" | "error"; texto: string } | null;
@@ -305,6 +307,7 @@ export function TablaNominaGenerada({
               codigo={nominaActiva.codigo}
               cuentasBanco={cuentasBanco}
               cuentaOrigenInicialId={cuentaOrigenContableId}
+              puedeAprobar={puedeAprobar}
             />
           </div>
         )}

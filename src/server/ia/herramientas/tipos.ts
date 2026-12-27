@@ -43,6 +43,11 @@ export type Herramienta = {
   algunPermiso?: readonly Permiso[];
   /** Frase para la tarjeta de aprobación o paso en vivo, en el idioma de la persona. */
   resumir: (argumentos: Record<string, unknown>, idioma: "es" | "en") => string;
+  /**
+   * De quién o de qué trata, leído de la base (`sujetos.ts`). Obligatorio en toda escritura que reciba un id; `null`
+   * es «no existe o no es de esta persona» y no se propone.
+   */
+  sujeto?: (usuario: UsuarioHerramienta, argumentos: Record<string, unknown>) => Promise<string | null>;
   ejecutar: (
     usuario: UsuarioHerramienta,
     argumentos: Record<string, unknown>,
@@ -60,8 +65,8 @@ export type Herramienta = {
 };
 
 /**
- * Lo que el agente NO puede hacer, con o sin aprobación.
- * La prueba `scripts/probar-elly-ai.ts` falla si alguien añade alguno.
+ * Lo que el agente NO puede hacer, con o sin aprobación. `puedeUsarHerramienta` lo rechaza antes de mirar el permiso,
+ * y por ahí pasan verla, ejecutarla, proponerla, aprobarla y deshacerla. Lo cubre `scripts/probar-elly-limites.ts`.
  */
 export const PROHIBIDAS = [
   "contabilizar_periodo_cerrado",
@@ -70,4 +75,5 @@ export const PROHIBIDAS = [
   "cambiar_permisos",
   "desactivar_bitacora",
   "aprobar_desembolso",
+  "registrar_pago_cxp",
 ] as const;

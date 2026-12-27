@@ -20,6 +20,7 @@ import {
   asegurarConversacionUsuario,
   eliminarConversacionUsuario,
   guardarMensajeEnConversacion,
+  historialParaModelo,
   listarConversacionesUsuario,
   mensajesDeConversacionUsuario,
   obtenerConversacionUsuario,
@@ -31,6 +32,7 @@ import {
 } from "@/server/ia/conversaciones";
 import { configDelAgente, conversarComo, miConsumo, registrarUso, type Consumo } from "@/server/ia/agente";
 import { agenteDeRol } from "@/lib/ia-agentes";
+import { propuestasDeConversacion } from "@/server/ia/propuestas";
 import { reglamentoActual } from "@/server/ia/reglamento";
 import {
   asegurarConversacion,
@@ -64,6 +66,8 @@ export type MensajeWidget = {
   contenido: string;
   hora: string;
   accion?: AccionSugerida | null;
+  /** Propuestas de este chat que siguen sin decidir. */
+  tarjetas?: { accionId: string; resumen: string }[];
 };
 
 export type RespuestaEnvioWidget = {
@@ -534,6 +538,7 @@ export async function obtenerHistorialWidget(
   conversacionIdPedida?: string | null,
 ): Promise<MensajeWidget[]> {
   const usuario = await requerirUsuario();
+  if (usuario.suplantando) return [];
   const ambito = ambitoDe(usuario.rol);
   const conversacionId = conversacionIdPedida
     ? (await obtenerConversacionUsuario(usuario.id, ambito, conversacionIdPedida))?.id ?? null
@@ -560,7 +565,8 @@ export async function cargarConversacionWidget(
   conversaciones: ResumenConversacion[];
 }> {
   const usuario = await requerirUsuario();
-  if (!usuarioTienePermiso(usuario, "ia.usar")) {
+  // El historial es de la persona, no de su cuenta: quien «ve como» ella no lo lee.
+  if (usuario.suplantando || !usuarioTienePermiso(usuario, "ia.usar")) {
     return { conversacionId: null, mensajes: [], conversaciones: [] };
   }
 
@@ -575,23 +581,31 @@ export async function cargarConversacionWidget(
     return { conversacionId: null, mensajes: [], conversaciones };
   }
 
-  const filas = await mensajesDeConversacionUsuario(usuario.id, ambito, objetivo, 40);
-  return {
-    conversacionId: objetivo,
-    conversaciones,
-    mensajes: filas.map((m) => ({
-      id: m.id,
-      rol: m.rol === "assistant" ? "assistant" : "user",
-      contenido: m.contenido,
-      hora: fechaConHora(m.created_at, null, usuario.idioma),
-      accion: m.rol === "assistant" ? inferirAccionDeMensaje(m.contenido, usuario) : null,
-    })),
-  };
+  const [filas, tarjetas] = await Promise.all([
+    mensajesDeConversacionUsuario(usuario.id, ambito, objetivo, 40),
+    propuestasDeConversacion(usuario, objetivo).catch((error) => (console.error("[ia] propuestas del chat", error), [])),
+  ]);
+  const mensajes = filas.map((m): MensajeWidget => ({
+    id: m.id,
+    rol: m.rol === "assistant" ? "assistant" : "user",
+    contenido: m.contenido,
+    hora: fechaConHora(m.created_at, null, usuario.idioma),
+    accion: m.rol === "assistant" ? inferirAccionDeMensaje(m.contenido, usuario) : null,
+  }));
+
+  if (tarjetas.length > 0) {
+    const ultimo = mensajes.at(-1);
+
+    if (ultimo?.rol === "assistant") ultimo.tarjetas = tarjetas;
+    else mensajes.push({ id: `propuestas-${objetivo}`, rol: "assistant", contenido: "", hora: "", tarjetas });
+  }
+
+  return { conversacionId: objetivo, conversaciones, mensajes };
 }
 
 export async function listarConversacionesWidget(): Promise<ResumenConversacion[]> {
   const usuario = await requerirUsuario();
-  if (!usuarioTienePermiso(usuario, "ia.usar")) return [];
+  if (usuario.suplantando || !usuarioTienePermiso(usuario, "ia.usar")) return [];
 
   return listarConversacionesUsuario(usuario.id, ambitoDe(usuario.rol), 35);
 }
@@ -600,6 +614,7 @@ export async function eliminarConversacionWidget(
   conversacionId: string,
 ): Promise<{ ok: boolean; conversaciones: ResumenConversacion[] }> {
   const usuario = await requerirUsuario();
+  if (usuario.suplantando) return { ok: false, conversaciones: [] };
   const ambito = ambitoDe(usuario.rol);
   const ok = await eliminarConversacionUsuario(usuario.id, ambito, conversacionId);
   const conversaciones = await listarConversacionesUsuario(usuario.id, ambito, 35);
@@ -612,6 +627,7 @@ export async function renombrarConversacionWidget(
   titulo: string,
 ): Promise<{ ok: boolean }> {
   const usuario = await requerirUsuario();
+  if (usuario.suplantando) return { ok: false };
   const ok = await renombrarConversacionUsuario(usuario.id, ambitoDe(usuario.rol), conversacionId, titulo);
   return { ok };
 }
@@ -632,7 +648,7 @@ export async function enviarMensajeWidget({
   nuevaConversacion?: boolean;
 }): Promise<RespuestaEnvioWidget> {
   const usuario = await requerirUsuario();
-  if (!usuarioTienePermiso(usuario, "ia.usar")) {
+  if (usuario.suplantando || !usuarioTienePermiso(usuario, "ia.usar")) {
     return { ok: false, error: "inactivo" };
   }
 
@@ -752,7 +768,7 @@ export async function enviarMensajeWidget({
       conversacionFinalId = guardada.id;
       await guardarMensajeEnConversacion(guardada.id, "user", texto);
       await guardarMensajeEnConversacion(guardada.id, "assistant", respuestaTexto);
-      if (res.estado !== "ok") {
+      if (res.estado !== "ok" && !("uso" in res && res.uso)) {
         await registrarUso(
           { id: usuario.id, rol: usuario.rol },
           agenteDeRol(usuario.rol),
@@ -770,7 +786,7 @@ export async function enviarMensajeWidget({
   } else {
     // 3. Caso: Personal institucional (Consultas o Acciones sin coincidencia directa)
     const historial = previaObjetivo
-      ? await mensajesDeConversacionUsuario(usuario.id, "interno", previaObjetivo, 15)
+      ? await historialParaModelo(usuario, "interno", previaObjetivo)
       : [];
 
     const instruccionesBase = await instruccionesInternas(
@@ -817,7 +833,7 @@ export async function enviarMensajeWidget({
       conversacionFinalId = guardada.id;
       await guardarMensajeEnConversacion(guardada.id, "user", texto);
       await guardarMensajeEnConversacion(guardada.id, "assistant", respuestaTexto);
-      if (res.estado !== "ok") {
+      if (res.estado !== "ok" && !("uso" in res && res.uso)) {
         await registrarUso(
           { id: usuario.id, rol: usuario.rol },
           agenteDeRol(usuario.rol),
@@ -878,6 +894,7 @@ export async function limpiarHistorialWidget(
   conversacionId?: string | null,
 ): Promise<{ ok: boolean }> {
   const usuario = await requerirUsuario();
+  if (usuario.suplantando) return { ok: false };
   const ambito = ambitoDe(usuario.rol);
   const objetivo = conversacionId
     ? (await obtenerConversacionUsuario(usuario.id, ambito, conversacionId))?.id ?? null
@@ -902,8 +919,8 @@ function responderConsultaEstudiantilFallback(
 
   if (p.includes("regla") || p.includes("requisito") || p.includes("beca")) {
     return idioma === "en"
-      ? `Hello ${nombre}. The scholarship regulations require:\n- Maintain a GPA of at least 3.00 / 4.00 (technical courses: 70+).\n- Minimum 80% class and workshop attendance.\n- Complete the monthly community service task (hours are not counted).\n- Attendance at monthly meetings.`
-      : `Hola ${nombre}. Las normativas de la beca de la Fundación Global Effect establecen:\n- Mantener un índice académico (GPA) igual o superior a 3.00 / 4.00 (en cursos técnicos mínimo 70 puntos).\n- Mínimo 80% de asistencia obligatoria a clases y talleres.\n- Cumplir la tarea de servicio comunitario del mes (no se cuentan horas).\n- Asistir a las reuniones generales mensuales de la Fundación.`;
+      ? `Hello ${nombre}. The scholarship regulations require:\n- Maintain a GPA of at least 3.00 / 4.00.\n- Minimum 80% class and workshop attendance.\n- Complete the monthly community service task (hours are not counted).\n- Attendance at monthly meetings.`
+      : `Hola ${nombre}. Las normativas de la beca de la Fundación Global Effect establecen:\n- Mantener un índice académico (GPA) igual o superior a 3.00 / 4.00.\n- Mínimo 80% de asistencia obligatoria a clases y talleres.\n- Cumplir la tarea de servicio comunitario del mes (no se cuentan horas).\n- Asistir a las reuniones generales mensuales de la Fundación.`;
   }
 
   if (p.includes("servicio") || p.includes("hora")) {

@@ -12,6 +12,9 @@ import type { Periodo } from "@/lib/periodo-reporte";
  *
  * **Pasaje.** Solicitudes `PASAJE` entregadas, por la fecha de entrega en La Vega. El
  * estudiante sale de la solicitud o, si la pidió él mismo, de su cuenta.
+ *
+ * Lo que se pagó es dato contable: solo se consulta con `conDinero`, que la pantalla saca del permiso de contabilidad.
+ * Sin él los montos salen en NULL de la base.
  */
 
 const PASAJEROS = `
@@ -128,46 +131,46 @@ const CTE_ENTREGAS = `
 
 const ENTREGAS = `WITH ${CTE_ENTREGAS}`;
 
-export type ResumenPasaje = { entregas: number; estudiantes: number; monto: number };
+export type ResumenPasaje = { entregas: number; estudiantes: number; monto: number | null };
 
-export async function resumenPasaje(p: Periodo): Promise<ResumenPasaje> {
+export async function resumenPasaje(p: Periodo, conDinero: boolean): Promise<ResumenPasaje> {
   const fila = await consultarUna<ResumenPasaje>(
     `${ENTREGAS}
-     SELECT count(*)::int AS entregas, count(DISTINCT estudiante_id)::int AS estudiantes, coalesce(sum(monto), 0)::float AS monto
+     SELECT count(*)::int AS entregas, count(DISTINCT estudiante_id)::int AS estudiantes, CASE WHEN $3::boolean THEN coalesce(sum(monto), 0)::float END AS monto
        FROM entregas`,
-    [p.desde, p.hasta],
+    [p.desde, p.hasta, conDinero],
   );
 
-  return fila ?? { entregas: 0, estudiantes: 0, monto: 0 };
+  return fila ?? { entregas: 0, estudiantes: 0, monto: conDinero ? 0 : null };
 }
 
-/** Pasaje por lugar de destino: a dónde se va y cuánto cuesta cada lugar. */
-export async function pasajePorLugar(p: Periodo): Promise<{ nombre: string; entregas: number; monto: number }[]> {
+/** Pasaje por lugar de destino: a dónde se va. */
+export async function pasajePorLugar(p: Periodo): Promise<{ nombre: string; entregas: number }[]> {
   return consultar(
     `${ENTREGAS}
-     SELECT coalesce(l.nombre, '') AS nombre, count(*)::int AS entregas, sum(x.monto)::float AS monto
+     SELECT coalesce(l.nombre, '') AS nombre, count(*)::int AS entregas
        FROM entregas x LEFT JOIN lugar_pasaje l ON l.id = x.lugar_pasaje_id
-      GROUP BY 1 ORDER BY entregas DESC, monto DESC`,
+      GROUP BY 1 ORDER BY entregas DESC, nombre`,
     [p.desde, p.hasta],
   );
 }
 
-export type UsuarioTransporte = { id: string; nombre: string; viajes: number; pasajes: number; monto: number };
+export type UsuarioTransporte = { id: string; nombre: string; viajes: number; pasajes: number; monto: number | null };
 
 /** Quiénes más usan el transporte (guagua y pasaje juntos). */
-export async function quienesMasUsan(p: Periodo, limite = 15): Promise<UsuarioTransporte[]> {
+export async function quienesMasUsan(p: Periodo, conDinero: boolean, limite = 15): Promise<UsuarioTransporte[]> {
   return consultar<UsuarioTransporte>(
     `${PASAJEROS},
      ${CTE_ENTREGAS}
      SELECT e.id, e.nombre,
-            coalesce(g.viajes, 0)::int AS viajes, coalesce(x.pasajes, 0)::int AS pasajes, coalesce(x.monto, 0)::float AS monto
+            coalesce(g.viajes, 0)::int AS viajes, coalesce(x.pasajes, 0)::int AS pasajes, CASE WHEN $4::boolean THEN coalesce(x.monto, 0)::float END AS monto
        FROM estudiante e
        LEFT JOIN (SELECT clave, count(*) AS viajes FROM pasajeros GROUP BY clave) g ON g.clave = e.id::text
        LEFT JOIN (SELECT estudiante_id, count(*) AS pasajes, sum(monto) AS monto FROM entregas GROUP BY 1) x ON x.estudiante_id = e.id
       WHERE g.viajes IS NOT NULL OR x.pasajes IS NOT NULL
       ORDER BY coalesce(g.viajes, 0) + coalesce(x.pasajes, 0) DESC, e.nombre
       LIMIT $3`,
-    [p.desde, p.hasta, limite],
+    [p.desde, p.hasta, limite, conDinero],
   );
 }
 

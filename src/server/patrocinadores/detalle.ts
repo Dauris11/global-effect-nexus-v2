@@ -1,5 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
+import { verMontos } from "@/server/patrocinadores/montos";
 
 /**
  * Un patrocinador y los estudiantes a los que patrocina: el eslabón que unía la
@@ -16,16 +17,17 @@ export type PatrocinadorDetalle = {
   pais: string | null;
   idioma: "es" | "en";
   estado: string;
-  monto_mensual: number;
+  /** NULL si quien mira no ve montos (`verMontos`), aquí y en cada becado. */
+  monto_mensual: number | null;
   notas: string | null;
 };
 
 export async function patrocinadorPorId(id: string): Promise<PatrocinadorDetalle | null> {
   return consultarUna<PatrocinadorDetalle>(
     `SELECT id, nombre, tipo::text AS tipo, email::text AS email, telefono, pais, idioma, estado,
-            coalesce(monto_mensual, 0)::float8 AS monto_mensual, notas
+            CASE WHEN $2::boolean THEN coalesce(monto_mensual, 0)::float8 END AS monto_mensual, notas
        FROM patrocinador WHERE id = $1`,
-    [id],
+    [id, await verMontos()],
   );
 }
 
@@ -37,7 +39,7 @@ export type BecadoDePatrocinador = {
   universidad: string | null;
   grupo: number | null;
   foto_url: string | null;
-  monto: number;
+  monto: number | null;
   desde: string;
   hasta: string | null;
   activa: boolean;
@@ -50,7 +52,7 @@ export async function becadosDelPatrocinador(patrocinadorId: string, mes: string
   return consultar<BecadoDePatrocinador>(
     `SELECT e.id AS estudiante_id, e.nombre, e.estado::text AS estado_estudiante, coalesce((SELECT ca.nombre FROM carrera ca WHERE ca.id = e.carrera_id), e.programa) AS programa, e.universidad,
             e.grupo::int AS grupo, e.foto_url,
-            a.monto::float8 AS monto, a.fecha_inicio::text AS desde, a.fecha_fin::text AS hasta,
+            CASE WHEN $3::boolean THEN a.monto::float8 END AS monto, a.fecha_inicio::text AS desde, a.fecha_fin::text AS hasta,
             (a.estado = 'activo') AS activa,
             CASE WHEN a.estado <> 'activo' THEN 'no_aplica'
                  WHEN c.ok THEN 'cumplio' WHEN c.rev THEN 'en_revision' WHEN c.tarde THEN 'tardia'
@@ -65,6 +67,6 @@ export async function becadosDelPatrocinador(patrocinadorId: string, mes: string
                WHERE estudiante_id = e.id AND mes = $2) c ON TRUE
       WHERE a.patrocinador_id = $1
       ORDER BY (a.estado = 'activo') DESC, e.nombre`,
-    [patrocinadorId, mes],
+    [patrocinadorId, mes, await verMontos()],
   );
 }

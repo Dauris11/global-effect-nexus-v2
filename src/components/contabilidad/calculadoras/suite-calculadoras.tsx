@@ -33,7 +33,7 @@ import {
 } from "@/server/contabilidad/calculadoras/acciones";
 import { calcularRecargosYMora } from "@/server/contabilidad/dgii/recargos-mora";
 
-export function SuiteCalculadoras() {
+export function SuiteCalculadoras({ puedeRegistrar }: { puedeRegistrar: boolean }) {
   const t = useTranslations("contab.calculadoras");
 
   // Estado pestaña activa
@@ -253,14 +253,16 @@ export function SuiteCalculadoras() {
                   className="sm:flex-1"
                   cargar={() => asientoDeCalculoFactura(entradaFactura)}
                 />
-                <Button
-                  onClick={handleConvertirEnAsientoFactura}
-                  disabled={creandoAsiento}
-                  className="sm:flex-1"
-                >
-                  <FileCheck className="mr-2 size-4" />
-                  {creandoAsiento ? t("generando") : t("convertirEnAsientoBorrador")}
-                </Button>
+                {puedeRegistrar && (
+                  <Button
+                    onClick={handleConvertirEnAsientoFactura}
+                    disabled={creandoAsiento}
+                    className="sm:flex-1"
+                  >
+                    <FileCheck className="mr-2 size-4" />
+                    {creandoAsiento ? t("generando") : t("convertirEnAsientoBorrador")}
+                  </Button>
+                )}
               </div>
             </div>
           </div>

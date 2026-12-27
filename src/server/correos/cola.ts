@@ -15,6 +15,8 @@ import { parametros } from "@/server/parametros/consultas";
  */
 
 const MAXIMO_INTENTOS = 5;
+/** Correos que llevan un código, un enlace de entrada o una clave: enviados, su cuerpo ya no hace falta y no se conserva. */
+const TIPOS_DE_ACCESO = ["segundo_paso", "recuperacion", "reinicio_acceso", "bienvenida"];
 const REMITENTE_RESPALDO = "Portal GlobalEffect <onboarding@resend.dev>";
 
 export type ResultadoCola = { enviados: number; fallidos: number; sinClave: boolean };
@@ -113,9 +115,11 @@ export async function vaciarColaCorreo(limite = 20, soloAtrasados = false): Prom
               SET estado = 'enviado',
                   enviado_en = now(),
                   ultimo_error = NULL,
-                  resend_id = COALESCE($2, resend_id)
+                  resend_id = COALESCE($2, resend_id),
+                  cuerpo_html = CASE WHEN tipo = ANY($3::text[]) THEN '' ELSE cuerpo_html END,
+                  cuerpo_texto = CASE WHEN tipo = ANY($3::text[]) THEN NULL ELSE cuerpo_texto END
             WHERE id = $1 RETURNING id`,
-          [fila.id, resendId],
+          [fila.id, resendId, TIPOS_DE_ACCESO],
         );
         enviados++;
         continue;

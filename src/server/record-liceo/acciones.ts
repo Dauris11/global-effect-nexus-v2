@@ -128,7 +128,7 @@ export async function leerRecordLiceo(_p: EstadoRecordLiceo, d: FormData): Promi
   // Cada imagen se lee por separado y luego se une por grado + año + centro: el
   // frente y el reverso del récord son dos lecturas de un mismo récord.
   const lecturas = await Promise.all(
-    preparados.map((p) => leerRecordDeArchivo({ mime: p.mime, base64: Buffer.from(p.bytes).toString("base64"), bytes: p.bytes.length })),
+    preparados.map((p) => leerRecordDeArchivo({ mime: p.mime, base64: Buffer.from(p.bytes).toString("base64"), bytes: p.bytes.length }, usuario.id)),
   );
   const buenas = lecturas.flatMap((l, i) => (l.estado === "ok" ? [{ l, p: preparados[i] }] : []));
 

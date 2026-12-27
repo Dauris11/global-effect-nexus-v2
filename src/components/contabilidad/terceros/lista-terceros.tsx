@@ -8,7 +8,7 @@ import { DialogoDebidaDiligencia } from "@/components/contabilidad/terceros/dial
 import type { TerceroResumen } from "@/server/contabilidad/terceros/consultas";
 
 import { Paginado } from "@/components/app/paginado";
-export function ListaTerceros({ terceros }: { terceros: TerceroResumen[] }) {
+export function ListaTerceros({ terceros, puedeRegistrar }: { terceros: TerceroResumen[]; puedeRegistrar: boolean }) {
   const t = useTranslations("contab.terceros");
 
   if (terceros.length === 0) {
@@ -93,7 +93,7 @@ export function ListaTerceros({ terceros }: { terceros: TerceroResumen[] }) {
                 )}
               </td>
               <td className="px-4 py-3 text-right">
-                <DialogoDebidaDiligencia terceroId={ter.id} nombreTercero={ter.nombreRazonSocial} />
+                {puedeRegistrar && <DialogoDebidaDiligencia terceroId={ter.id} nombreTercero={ter.nombreRazonSocial} />}
               </td>
             </tr>
           ))}</Paginado>

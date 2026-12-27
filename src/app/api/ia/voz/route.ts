@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { usuarioVerificado } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_TROZO_VOZ } from "@/lib/voz";
-import { audioDeElly, eleccionDeVoz, proveedorDeVoz, registrarUsoVoz, resumenVozDelMes } from "@/server/ia/voz";
+import { audioDeElly, eleccionDeVoz, proveedorDeVoz, hayVozPara, registrarUsoVoz } from "@/server/ia/voz";
 
 /**
  * La voz de Elly AI: recibe un trozo de su respuesta y devuelve el audio.
@@ -25,6 +25,7 @@ export async function POST(peticion: NextRequest) {
   const usuario = await usuarioVerificado();
 
   if (!usuario) return NextResponse.json({ error: "noAutorizado" }, { status: 401 });
+  if (usuario.suplantando) return NextResponse.json({ error: "sinPermiso" }, { status: 409 });
   if (!usuarioTienePermiso(usuario, "ia.usar")) {
     return NextResponse.json({ error: "sinPermiso" }, { status: 403 });
   }
@@ -41,8 +42,8 @@ export async function POST(peticion: NextRequest) {
     return NextResponse.json({ error: "texto" }, { status: 400 });
   }
 
-  // Presupuesto de la voz (aparte del de texto): al llegar, se habla con la voz del navegador.
-  if ((await resumenVozDelMes()).agotado) return NextResponse.json({ error: "sin_voz" }, { status: 503 });
+  // Presupuesto de la voz (aparte del de texto) y tope diario de la persona: al llegar, se habla con la voz del navegador.
+  if (!(await hayVozPara(usuario.id))) return NextResponse.json({ error: "sin_voz" }, { status: 503 });
 
   const inicio = Date.now();
   const audio = await audioDeElly(proveedor, texto, usuario.idioma, eleccion[usuario.idioma]);

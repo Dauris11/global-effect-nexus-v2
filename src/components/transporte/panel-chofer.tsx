@@ -9,6 +9,7 @@ import { DialogoIncidenciaChofer } from "@/components/transporte/dialogo-inciden
 import { OpcionesChofer } from "@/components/transporte/opciones-chofer";
 import { PasajerosChofer } from "@/components/transporte/pasajeros-chofer";
 import { TarjetaEspera } from "@/components/transporte/tarjeta-espera";
+import { ViajesSinCerrar } from "@/components/transporte/viajes-sin-cerrar";
 import { useRouter } from "@/i18n/navigation";
 import {
   fechaHoyRD,
@@ -17,7 +18,6 @@ import {
   siguienteHorario,
 } from "@/lib/transporte";
 import type {
-  PasajeroViaje,
   TipoIncidenciaTransporte,
   TransporteHorario,
   TransporteParada,
@@ -33,6 +33,7 @@ import {
   reportarIncidencia,
 } from "@/server/transporte/acciones";
 import { leerEspera } from "@/server/transporte/acciones-espera";
+import type { PasajeroEnLista } from "@/server/transporte/consultas";
 
 /**
  * La pantalla del chofer (decisión del usuario, 23 dic 2026): UN botón grande, Iniciar o Terminar, con el viaje que
@@ -50,7 +51,7 @@ export function PanelChofer({
 }: {
   viajeActivoInicial: TransporteViaje | null;
   horariosDisponibles: TransporteHorario[];
-  pasajerosIniciales: PasajeroViaje[];
+  pasajerosIniciales: PasajeroEnLista[];
   paradasIniciales?: TransporteParada[];
   hoy: string;
   /** La hora de La Vega al pintar en el servidor, para que el navegador arranque igual. */
@@ -72,7 +73,7 @@ export function PanelChofer({
     siguienteHorario(horariosDisponibles, hechos, minutos);
   const horarioId = horario?.id ?? "";
   const [espera, setEspera] = useState(esperas.find((e) => e.horarioId === horarioId) ?? null);
-  const [pasajeros, setPasajeros] = useState<PasajeroViaje[]>(pasajerosIniciales);
+  const [pasajeros, setPasajeros] = useState<PasajeroEnLista[]>(pasajerosIniciales);
   const [paradas] = useState<TransporteParada[]>(paradasIniciales);
   const [errorGps, setErrorGps] = useState<string | null>(null);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
@@ -402,6 +403,8 @@ export function PanelChofer({
         alIniciar={manejarIniciarViaje}
         alTerminar={manejarFinalizarViaje}
       />
+
+      <ViajesSinCerrar />
 
       <details className="group rounded-card border border-linea bg-card">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-card px-4 font-semibold text-tinta-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">

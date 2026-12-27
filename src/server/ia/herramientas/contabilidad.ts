@@ -3,7 +3,6 @@ import {
   anomalias,
   comprobantesPorRevisar,
 } from "@/server/contabilidad/automatizacion/consultas";
-import { pagarCxp } from "@/server/contabilidad/cxp/acciones";
 import { cuentasPorPagar, type FiltroEstadoCxp } from "@/server/contabilidad/cxp/consultas";
 import { guardarProveedor } from "@/server/contabilidad/proveedores/acciones";
 import { opcionesContables } from "@/server/contabilidad/opciones";
@@ -11,13 +10,13 @@ import { obtenerPanelGraficoContable } from "@/server/contabilidad/reportes/cons
 import { cifrasContables } from "@/server/prioridades/inicio";
 
 import type { Herramienta } from "./tipos";
-import { FECHA, formulario, frase, texto } from "./util";
+import { formulario, frase, texto } from "./util";
 
 /**
  * Herramientas de Contabilidad habilitadas dinámicamente según permisos RBAC
- * (`contabilidad.leer`, `contabilidad.registrar`, `contabilidad.aprobar`).
+ * (`contabilidad.leer`, `contabilidad.registrar`).
  * Las de escritura se proponen para aprobación humana y delegan a las mismas
- * Server Actions del módulo. Operaciones prohibidas (`PROHIBIDAS`) siguen fuera.
+ * Server Actions del módulo. Mover o registrar dinero no es de Elly (`PROHIBIDAS`).
  */
 
 const comprobantesPendientes: Herramienta = {
@@ -218,52 +217,6 @@ const resumenFinancieroContable: Herramienta = {
   },
 };
 
-const registrarPagoCxp: Herramienta = {
-  nombre: "registrar_pago_cxp",
-  descripcion:
-    "Propone ejecutar un pago por transferencia bancaria sobre una cuenta por pagar abierta.",
-  esquema: {
-    type: "object",
-    properties: {
-      cxp_id: { type: "string" },
-      cuenta_id: { type: "string" },
-      fecha: FECHA,
-      forma_pago: { type: "string", enum: ["transferencia"] },
-      monto: { type: "string" },
-      moneda: { type: "string", enum: ["DOP", "USD"] },
-      tasa: { type: "string" },
-      referencia: { type: "string" },
-    },
-    required: ["cxp_id", "cuenta_id", "fecha", "forma_pago", "monto", "moneda"],
-  },
-  nivel: "confirmacion",
-  permiso: "contabilidad.aprobar",
-  resumir: (a, i) =>
-    frase(
-      `Registrar pago CxP por ${texto(a.moneda, 3)} ${texto(a.monto, 20)}`,
-      `Record payable payment of ${texto(a.moneda, 3)} ${texto(a.monto, 20)}`,
-      i,
-    ),
-  async ejecutar(_usuario, a) {
-    const id = texto(a.cxp_id, 40);
-    const res = await pagarCxp(
-      { estado: "inicial" },
-      formulario({
-        id,
-        cuenta: texto(a.cuenta_id, 40),
-        fecha: texto(a.fecha, 10),
-        forma_pago: texto(a.forma_pago, 20),
-        monto: texto(a.monto, 20),
-        moneda: texto(a.moneda, 3),
-        tasa: texto(a.tasa, 20) || undefined,
-        referencia: texto(a.referencia, 120) || undefined,
-      }),
-    );
-    if (res.estado !== "ok") return { ok: false, texto: `No se pudo registrar el pago (${res.estado}).` };
-    return { ok: true, texto: "Pago registrado correctamente.", entidad: { tipo: "cxp", id } };
-  },
-};
-
 const registrarProveedor: Herramienta = {
   nombre: "registrar_proveedor",
   descripcion: "Propone registrar un proveedor nuevo en contabilidad (valida RNC/cédula).",
@@ -318,6 +271,5 @@ export const HERRAMIENTAS_CONTABILIDAD: readonly Herramienta[] = [
   catalogosContables,
   consultarCxp,
   resumenFinancieroContable,
-  registrarPagoCxp,
   registrarProveedor,
 ];

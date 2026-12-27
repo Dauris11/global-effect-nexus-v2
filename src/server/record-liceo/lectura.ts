@@ -1,5 +1,6 @@
 import { gradosDeRespuesta, type GradoLiceo } from "@/lib/record-liceo";
 import { leerDocumento, MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
+import { registrarUsoSuelto } from "@/server/ia/agente";
 
 /**
  * Leer una foto o PDF del récord de notas de secundaria y devolver grados BORRADOR.
@@ -30,7 +31,7 @@ export type LecturaRecord =
   | { estado: "ok"; grados: GradoLiceo[]; estudiante: string | null }
   | { estado: "tipo_no_admitido" | "demasiado_grande" | "sin_clave" | "ilegible" | "sin_filas" | "error" };
 
-export async function leerRecordDeArchivo(archivo: { mime: string; base64: string; bytes: number }): Promise<LecturaRecord> {
+export async function leerRecordDeArchivo(archivo: { mime: string; base64: string; bytes: number }, usuarioId?: string): Promise<LecturaRecord> {
   if (!(TIPOS_DOCUMENTO_OCR as readonly string[]).includes(archivo.mime)) return { estado: "tipo_no_admitido" };
   if (archivo.bytes > MAXIMO_DOCUMENTO_OCR) return { estado: "demasiado_grande" };
 
@@ -40,6 +41,8 @@ export async function leerRecordDeArchivo(archivo: { mime: string; base64: strin
     "Lee este récord de notas y devuelve el JSON con todos los grados visibles.",
     { maxTokens: 8000 },
   );
+
+  if (usuarioId) await registrarUsoSuelto(usuarioId, "uso" in lectura ? lectura.uso : undefined);
 
   if (lectura.estado === "sin_clave") return { estado: "sin_clave" };
   if (lectura.estado === "ilegible" || lectura.estado === "rechazada") return { estado: "ilegible" };

@@ -22,7 +22,7 @@ import { asignarBeca, desvincularBeca, type EstadoPatrocinador } from "@/server/
 import type { BecadoConPatrocinio } from "@/server/patrocinadores/consultas";
 
 import { Paginado } from "@/components/app/paginado";
-type PatrocinadorOpcion = { id: string; nombre: string; pais: string | null; monto_mensual: number };
+type PatrocinadorOpcion = { id: string; nombre: string; pais: string | null; monto_mensual: number | null };
 
 const SELECT =
   "campo w-full";
@@ -317,16 +317,19 @@ function PanelVinculo({
         <select id="b-pat" name="patrocinador" required defaultValue={becado.patrocinador_id ?? undefined} className={SELECT}>
           {patrocinadores.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.nombre}{p.pais ? ` · ${p.pais}` : ""} · {formatoUsd(p.monto_mensual)}
+              {p.nombre}{p.pais ? ` · ${p.pais}` : ""}{p.monto_mensual === null ? "" : ` · ${formatoUsd(p.monto_mensual)}`}
             </option>
           ))}
         </select>
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="b-monto">{t("grants.form.amount")}</Label>
-        <Input id="b-monto" name="monto" type="number" min={0} step="0.01" defaultValue={becado.monto ?? 0} />
-      </div>
+      {/* Los aportes llegan en NULL a quien no ve montos: entonces tampoco los fija, y el servidor conserva el vigente. */}
+      {patrocinadores.some((p) => p.monto_mensual !== null) && (
+        <div className="space-y-1.5">
+          <Label htmlFor="b-monto">{t("grants.form.amount")}</Label>
+          <Input id="b-monto" name="monto" type="number" min={0} step="0.01" defaultValue={becado.monto ?? 0} />
+        </div>
+      )}
 
       {estado.estado !== "inicial" && estado.estado !== "ok" && (
         <p role="alert" className={ALERTA_RIESGO.contenedor}>

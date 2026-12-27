@@ -93,10 +93,11 @@ export async function marcarDeclaracionPresentada(datos: {
   }
 
   try {
-    await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
+    const marcada = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
       await fijarAccion(cliente, "marcar_declaracion_presentada");
 
-      await cliente.query(
+      // Una vez presentada, su número y su fecha son los que recibió la DGII: no se vuelven a escribir.
+      const { rowCount } = await cliente.query(
         `UPDATE contabilidad.declaracion
          SET estado = 'presentada',
              numero_autorizacion_dgii = $1,
@@ -104,7 +105,7 @@ export async function marcarDeclaracionPresentada(datos: {
              presentado_por = $3,
              notas = COALESCE($4, notas),
              actualizado_en = now()
-         WHERE id = $5`,
+         WHERE id = $5 AND estado <> 'presentada'`,
         [
           datos.numeroAutorizacionDgii.trim(),
           datos.fechaPresentacion,
@@ -113,7 +114,9 @@ export async function marcarDeclaracionPresentada(datos: {
           datos.id,
         ]
       );
+      return rowCount === 1;
     });
+    if (!marcada) return { ok: false, error: "La declaración no existe o ya consta como presentada" };
 
     revalidatePath("/contabilidad/impuestos");
     return { ok: true, id: datos.id };

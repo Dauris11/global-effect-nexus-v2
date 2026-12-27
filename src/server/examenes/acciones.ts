@@ -38,10 +38,12 @@ import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { leerArchivo } from "@/server/subidas/leer";
 import {
   cerrarIntento,
+  cerrarVencidos,
   docenteDe,
   EXAMEN_DEL_DOCENTE,
   GRACIA_SEGUNDOS,
   preguntasDeExamen,
+  reajustarPlazos,
   recalificarExamen,
   trasCalificarAMano,
 } from "@/server/examenes/motor";
@@ -73,7 +75,7 @@ export type ErrorExamen =
   | "muy_grande"
   | "error";
 
-export type ResultadoExamen = { ok: true; id?: string } | { ok: false; error: ErrorExamen };
+export type ResultadoExamen = { ok: true; id?: string; sigue?: true } | { ok: false; error: ErrorExamen };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ID_OPCION = /^[a-z0-9]{1,12}$/i;
@@ -336,6 +338,7 @@ export async function guardarConfigExamen(asignacionId: string, datos: FormData)
       if (!examen) return { r: falla("no_encontrado"), nuevo: false };
       if (examen.preguntas === 0) return { r: falla("sin_preguntas"), nuevo: false };
 
+      await cerrarVencidos(cliente, { asignacionId });
       await cliente.query(
         `UPDATE public.asignacion
             SET fecha_vencimiento = NULLIF($2, '')::timestamp AT TIME ZONE 'America/Santo_Domingo'
@@ -358,6 +361,7 @@ export async function guardarConfigExamen(asignacionId: string, datos: FormData)
         [asignacionId, abre, duracion, intentosMax, cuenta, navegacion, revision,
          si("mostrar_respuestas"), si("mostrar_nota"), si("barajar_preguntas"), si("barajar_opciones"), presentacion, porPagina],
       );
+      await reajustarPlazos(cliente, asignacionId);
       // Cambiar «el mejor» por «el último» cambia la nota de quien ya lo tomó.
       if (examen.intentos > 0) await recalificarExamen(cliente, asignacionId);
       return { r: { ok: true } as ResultadoExamen, nuevo: rows[0]?.nuevo ?? false };
@@ -703,7 +707,11 @@ export async function subirArchivoExamen(datos: FormData): Promise<ResultadoExam
   }
 }
 
-export async function entregarIntentoExamen(intentoId: string): Promise<ResultadoExamen> {
+/**
+ * `porTiempo`: no la pide el estudiante sino el reloj de su pantalla al llegar a cero. Si el docente alargó el plazo, esa
+ * pantalla aún no lo sabe: no se entrega y se le dice que siga.
+ */
+export async function entregarIntentoExamen(intentoId: string, porTiempo = false): Promise<ResultadoExamen> {
   const estudianteId = await estudianteDeSesion();
   if (!estudianteId || !UUID.test(intentoId)) return falla("no_encontrado");
 
@@ -713,6 +721,9 @@ export async function entregarIntentoExamen(intentoId: string): Promise<Resultad
       // Si ya se cerró por tiempo, para el estudiante es lo mismo: está entregado.
       if (intento === "vencido") return { ok: true, id: intentoId } as const;
       if (typeof intento === "string") return falla(intento);
+      // Cinco segundos de margen: el reloj de la pantalla redondea y puede adelantarse un poco.
+      const { rows } = await cliente.query<{ sigue: boolean }>("SELECT coalesce(vence_en > now() + interval '5 seconds', true) AS sigue FROM public.examen_intento WHERE id = $1", [intentoId]);
+      if (porTiempo === true && rows[0].sigue) return { ok: true, id: intentoId, sigue: true } as const;
       await cerrarIntento(cliente, intentoId);
       return { ok: true, id: intentoId } as const;
     });
