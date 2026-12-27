@@ -10586,6 +10586,8 @@
       "nivel": {
         "etiqueta": "Nivel",
         "seccion": "Nivel de la entrevista",
+        "nombre": "{critico, select, si {{nivel} · el más crítico} other {{nivel}}}",
+        "guia": "Por ejemplo, {nivel}: los padres ganan RD$14,000 al mes o menos, vive en una casa de zinc o de madera, o vive con sus abuelos.",
         "titulo": "Nivel {nivel}",
         "sin": "Sin nivel",
         "elige": "Nivel",

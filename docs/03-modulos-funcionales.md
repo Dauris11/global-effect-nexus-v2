@@ -647,7 +647,7 @@ Funcionalidades:
   - Antes de entrevistar, el profesor anota a los estudiantes de sus liceos y sube su récord (foto o PDF). La IA propone las notas, él las corrige y el sistema calcula el promedio y lo compara con el mínimo de la Fundación.
   - Aprobado, se abre la entrevista de reclutamiento con sus datos y sus notas. No aprobado, se borran sus datos y sus archivos.
 - **Nivel de la entrevista (B1, B2 o B3):**
-  - Lo elige una persona al aprobar la entrevista, con su motivo, viendo dónde vive, el tipo y la tenencia de la casa, el ingreso de los padres y en qué trabajan. Es reservado: no aparece en listas, impresos ni en el portal del estudiante.
+  - Representa lo extremas que son las condiciones de vida: el 1 es el más crítico. Lo elige una persona al aprobar la entrevista, con su motivo, viendo dónde vive, el tipo y la tenencia de la casa, el ingreso de los padres y en qué trabajan. Es reservado: no aparece en listas, impresos ni en el portal del estudiante.
 - **Canal de Coordinación Docente:**
   - Muro de avisos internos y coordinación entre profesores del programa para sincronizar temas y cronogramas de visitas escolares.
 

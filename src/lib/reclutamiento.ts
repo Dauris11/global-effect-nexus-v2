@@ -21,9 +21,20 @@ export const CAMPOS_FAMILIA = FAMILIA_FIJA.flatMap((p) => PARTES_FAMILIAR.map((p
 /** Los rangos de la guía de entrevista de la Fundación, en miles de RD$ al mes. */
 export const INGRESOS_PADRES = ["menos_5", "5_10", "10_20", "20_30", "30_40", "mas_40"] as const;
 
-/** Nivel de quien pasa la entrevista, según sus condiciones de vida. Lo elige una persona: el portal no lo propone. */
+/**
+ * Nivel de quien pasa la entrevista, según lo extremas que sean sus condiciones de vida: el 1 es el más crítico. Lo elige
+ * una persona: el portal no lo propone. Estas son las claves guardadas; lo que se lee sale de `nombreNivel`.
+ */
 export const NIVELES_ENTREVISTA = ["B1", "B2", "B3"] as const;
 export type NivelEntrevista = (typeof NIVELES_ENTREVISTA)[number];
+
+/** La letra con que se nombran: el único sitio que cambia si la Fundación los llama de otra forma. */
+const LETRA_NIVEL = "B";
+
+/** Lo que espera `habitudes.recruitment.nivel.nombre`: cómo se llama y si es el más crítico. */
+export function nombreNivel(n: NivelEntrevista): { nivel: string; critico: "si" | "no" } {
+  return { nivel: `${LETRA_NIVEL}${n.slice(1)}`, critico: n === NIVELES_ENTREVISTA[0] ? "si" : "no" };
+}
 
 /** Desde que pasa la entrevista hasta que es becado se puede corregir el nivel. */
 export const ESTADOS_CON_NIVEL: readonly string[] = ["reclutado", "postulado", "academia_liderazgo"];

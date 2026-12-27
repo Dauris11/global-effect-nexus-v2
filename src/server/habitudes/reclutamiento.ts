@@ -79,7 +79,7 @@ const SQL_NIVEL = `SELECT o.nivel, o.nivel_motivo AS motivo, o.ingreso_padres AS
        FROM perfil_socioeconomico o LEFT JOIN usuario u ON u.id = o.nivel_por
       WHERE o.estudiante_id = $1 AND o.nivel IS NOT NULL`;
 
-/** El nivel B1/B2/B3, aparte de la ficha: así ninguna lista lo arrastra. Lo ve quien ve la ficha de reclutamiento. */
+/** El nivel, aparte de la ficha: así ninguna lista lo arrastra. Lo ve quien ve la ficha de reclutamiento. */
 export async function nivelDelReclutado(id: string): Promise<NivelDeReclutado | null> {
   return (await candidatoReclutamiento(id)).candidato ? consultarUna<NivelDeReclutado>(SQL_NIVEL, [id]) : null;
 }

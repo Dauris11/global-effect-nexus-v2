@@ -10586,6 +10586,8 @@
       "nivel": {
         "etiqueta": "Level",
         "seccion": "Interview level",
+        "nombre": "{critico, select, si {{nivel} · the most critical} other {{nivel}}}",
+        "guia": "For example, {nivel}: the parents earn RD$14,000 a month or less, the home is made of zinc or wood, or the student lives with grandparents.",
         "titulo": "Level {nivel}",
         "sin": "No level",
         "elige": "Level",

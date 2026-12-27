@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Filas, Seccion } from "@/components/expedientes/detalle/ficha";
 import { FAMILIA_FIJA } from "@/lib/expedientes";
 import { fechaLarga } from "@/lib/fechas";
+import { nombreNivel } from "@/lib/reclutamiento";
 import { nivelEnExpediente } from "@/server/habitudes/reclutamiento";
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
 
@@ -68,7 +69,7 @@ export async function FichaInformacion({ e, tiempo }: { e: ExpedienteCompleto; t
   );
 }
 
-/** El nivel B1/B2/B3 y el ingreso de los padres, de la entrevista. Se piden aparte: el expediente que se exporta no los lleva. */
+/** El nivel y el ingreso de los padres, de la entrevista. Se piden aparte: el expediente que se exporta no los lleva. */
 export async function FichaNivel({ estudianteId }: { estudianteId: string }) {
   const [{ t }, datos, tn] = await Promise.all([contexto(), nivelEnExpediente(estudianteId), getTranslations("habitudes.recruitment")]);
 
@@ -78,7 +79,7 @@ export async function FichaNivel({ estudianteId }: { estudianteId: string }) {
     <Seccion titulo={tn("nivel.seccion")}>
       <Filas
         filas={[
-          { etiqueta: tn("nivel.etiqueta"), valor: datos.nivel },
+          { etiqueta: tn("nivel.etiqueta"), valor: datos.nivel ? tn("nivel.nombre", nombreNivel(datos.nivel)) : null },
           { etiqueta: tn("fields.parentsIncome"), valor: datos.ingreso ? tn(`ingresos.${datos.ingreso}` as never) : null },
           { etiqueta: tn("nivel.porque"), valor: datos.motivo, largo: true },
           { etiqueta: t("v2.byWhom"), valor: [datos.por, datos.fecha].filter(Boolean).join(" · ") || null },

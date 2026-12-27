@@ -10,12 +10,15 @@ import { Home, Pencil, Save } from "@/components/ui/icon";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
-import { NIVELES_ENTREVISTA, type NivelEntrevista } from "@/lib/reclutamiento";
+import { NIVELES_ENTREVISTA, nombreNivel, type NivelEntrevista } from "@/lib/reclutamiento";
 import { cn } from "@/lib/utils";
 import { cambiarNivelAction } from "@/server/habitudes/reclutamiento-acciones";
 import type { NivelDeReclutado } from "@/server/habitudes/reclutamiento";
 
-/** B1, B2 o B3 y por qué. Sin nada marcado de antemano: lo decide quien entrevistó. */
+/**
+ * El nivel y por qué. Sin nada marcado de antemano: lo decide quien entrevistó. Solo el más crítico lleva ejemplos,
+ * que son los que dio la Fundación; los otros dos no tienen criterio todavía y aquí no se inventa.
+ */
 export function CamposNivel({
   nivel,
   alCambiarNivel,
@@ -33,9 +36,9 @@ export function CamposNivel({
 
   return (
     <div className="space-y-4">
-      <fieldset>
+      <fieldset aria-describedby="nivel-guia">
         <legend className="text-label mb-1.5 font-medium text-tinta">{t("elige")}</legend>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {NIVELES_ENTREVISTA.map((n) => (
             <label
               key={n}
@@ -45,10 +48,11 @@ export function CamposNivel({
               )}
             >
               <input type="radio" name="nivel" value={n} checked={nivel === n} onChange={() => alCambiarNivel(n)} className="sr-only" />
-              {n}
+              {t("nombre", nombreNivel(n))}
             </label>
           ))}
         </div>
+        <p id="nivel-guia" className="text-meta mt-2">{t("guia", { nivel: nombreNivel(NIVELES_ENTREVISTA[0]).nivel })}</p>
       </fieldset>
       <div className="space-y-1.5">
         <Label htmlFor="nivel-motivo">{t("porque")}</Label>
@@ -76,7 +80,7 @@ export function NivelReclutado({ id, valor, editable }: { id: string; valor: Niv
     <section className="flex flex-wrap items-start gap-3 rounded-card border border-linea bg-card p-4 shadow-card print:hidden sm:p-5">
       <Home aria-hidden className="mt-0.5 size-5 shrink-0 text-tinta-2" />
       <div className="min-w-0 flex-1 basis-56">
-        <h2 className="text-label font-semibold">{valor ? t("nivel.titulo", { nivel: valor.nivel }) : t("nivel.sin")}</h2>
+        <h2 className="text-label font-semibold">{valor ? t("nivel.titulo", { nivel: t("nivel.nombre", nombreNivel(valor.nivel)) }) : t("nivel.sin")}</h2>
         {valor && <p className="text-body mt-1 whitespace-pre-wrap">{valor.motivo}</p>}
         {valor && <p className="text-meta mt-1">{[valor.por, valor.fecha].filter(Boolean).join(" · ")}</p>}
       </div>

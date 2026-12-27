@@ -26,8 +26,9 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 ## Decisiones que faltan
 
-- [ ] **Niveles B1, B2 y B3 de la entrevista:** qué significa cada uno. Hoy los elige una persona y escribe por qué; el portal no propone ninguno (27 dic 2026).
-- [ ] **Quién aprueba la precalificación:** hoy, el mismo profesor; el director de Habitudes ve y puede decidir todas (27 dic 2026).
+- [ ] **Niveles de la entrevista:** el 1 es el más crítico (padres con RD$14,000 o menos, casa de zinc o madera, vive con sus abuelos). Falta el criterio del 2 y del 3, y confirmar si la letra es B u otra (`LETRA_NIVEL` en `src/lib/reclutamiento.ts`). Los elige una persona; el portal no propone ninguno (27 dic 2026).
+- [ ] **Rangos de ingreso de los padres:** «RD$10,000 a 20,000» no distingue el tope de RD$14,000 del nivel 1. Si se parte ese rango, lleva una migración (27 dic 2026).
+- [x] **Quién aprueba la precalificación** (27 dic 2026): el mismo profesor; el director de Habitudes ve y puede decidir todas. El promedio es el mismo del récord del expediente.
 
 - [ ] **Roy, arqueo n.º 6 de Caja General:** faltante de RD$ 100 sin asiento. Cómo se registra (26 dic 2026).
 - [ ] **Roy, apertura de Caja General:** si al abrirla se puede declarar un monto distinto al del último cierre o tiene que pasar por el cuadre, con su asiento (26 dic 2026).
