@@ -805,6 +805,7 @@ const ENTRADAS_HABITUDES: ItemNav[] = [
     icono: Camera,
     permiso: "habitudes.evidencias.subir",
   },
+  { etiqueta: "prequalification", href: "/habitudes/visitas/precalificacion", icono: FileScan, permiso: "expedientes.postular" },
   {
     etiqueta: "recruitment",
     href: "/habitudes/visitas/reclutamiento",

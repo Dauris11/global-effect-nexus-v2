@@ -1,7 +1,8 @@
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { FAMILIA_FIJA, GENEROS } from "@/lib/expedientes";
 import { claveDia } from "@/lib/fechas";
-import { faltantes, fichaDeFormData, type FichaReclutado } from "@/lib/reclutamiento";
+import { faltantes, fichaDeFormData, INGRESOS_PADRES, type FichaReclutado } from "@/lib/reclutamiento";
+import { tomarAprobada, traspasarAlExpediente } from "@/server/habitudes/precalificacion";
 
 /**
  * Lecturas y escrituras del reclutamiento de Habitudes sin Next (sin sesión, sin caché ni
@@ -12,7 +13,7 @@ import { faltantes, fichaDeFormData, type FichaReclutado } from "@/lib/reclutami
 export type ContextoReclutador = { usuarioId: string; nombre: string; esDirector: boolean };
 
 export type EstadoReclutamiento = {
-  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "motivo_requerido" | "error";
+  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "motivo_requerido" | "sin_precalificacion" | "error";
   id?: string;
   /** Obligatorios que faltan: la pantalla salta al paso del primero. */
   faltan?: string[];
@@ -42,6 +43,8 @@ export type FilaCandidato = {
   descalificacion_nota: string | null;
   visita_id: string | null;
   visita_fecha: string | null;
+  /** Del récord del liceo ya confirmado: el antecedente con el que llegó a la entrevista. */
+  promedio_liceo: number | null;
   ficha: FichaReclutado;
 };
 
@@ -85,13 +88,14 @@ export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Pr
               ORDER BY et.creado_en DESC LIMIT 1) AS motivo_decision,
             e.descalificacion_motivo,
             e.descalificacion_nota,
+            e.promedio_secundaria::float8 AS promedio_liceo,
             e.visita_reclutamiento_id::text AS visita_id,
             to_char(vi.fecha_visita, 'YYYY-MM-DD') AS visita_fecha,
             -- Ficha: mismas claves que el FormData del formulario guiado.
             e.cedula, e.email::text AS email, e.telefono, e.fecha_nacimiento::text AS fecha_nacimiento,
             e.lugar_nacimiento, e.nacionalidad, e.genero::text AS genero, e.sexo_documento, e.religion,
             e.programa, e.notas_adicionales, e.breve_historia_habitudes,
-            o.historia_de_vida, o.situacion_familiar, o.situacion_economica, o.motivo_beca, o.metas_academicas,
+            o.historia_de_vida, o.situacion_familiar, o.situacion_economica, o.ingreso_padres, o.motivo_beca, o.metas_academicas,
             v.con_quien_vive, v.por_que_vive_con_esa_persona, v.hermanos_cantidad, v.casa_propia, v.tipo_casa,
             v.bano_dentro, v.habitaciones, v.camas, v.quienes_duermen_cama, v.direccion, v.municipio, v.sector,
             v.comunidad, v.ciudad_residencia, v.pais_residencia,
@@ -148,7 +152,7 @@ export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Pr
     for (const clave of [
       "cedula", "email", "telefono", "fecha_nacimiento", "lugar_nacimiento", "nacionalidad", "genero", "sexo_documento",
       "religion", "programa", "notas_adicionales", "breve_historia_habitudes", "historia_de_vida", "situacion_familiar",
-      "situacion_economica", "motivo_beca", "metas_academicas", "con_quien_vive", "por_que_vive_con_esa_persona",
+      "situacion_economica", "ingreso_padres", "motivo_beca", "metas_academicas", "con_quien_vive", "por_que_vive_con_esa_persona",
       "hermanos_cantidad", "casa_propia", "tipo_casa", "bano_dentro", "habitaciones", "camas", "quienes_duermen_cama",
       "direccion", "municipio", "sector", "comunidad", "ciudad_residencia", "pais_residencia", "enfermedades", "alergias",
       "contacto_emergencia_nombre", "contacto_emergencia_telefono",
@@ -178,6 +182,7 @@ export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Pr
       descalificacion_nota: f.descalificacion_nota,
       visita_id: f.visita_id,
       visita_fecha: f.visita_fecha,
+      promedio_liceo: f.promedio_liceo,
       ficha,
     };
   });
@@ -221,6 +226,9 @@ const num = (d: FormData, k: string): number | null => {
  * Crea o actualiza la ficha del reclutado. Valida igual que el formulario guiado
  * (`faltantes`), porque el cliente se puede saltar. Devuelve `esNuevo` y el nombre para que la
  * acción avise al director solo la primera vez.
+ *
+ * Una ficha NUEVA sale siempre de una precalificación aprobada (0246), que manda en el liceo y en quién reclutó, y deja
+ * su récord en el expediente. Las que ya existían se siguen editando igual.
  */
 export async function guardarReclutadoEnBase(
   ctx: ContextoReclutador,
@@ -230,7 +238,7 @@ export async function guardarReclutadoEnBase(
   const esNuevo = !id;
   const nombre = String(datos.get("nombre") ?? "").trim().slice(0, 160);
   let liceoId = String(datos.get("liceo_id") ?? "").trim();
-  const visitaId = String(datos.get("visita_id") ?? "").trim();
+  const precalificacionId = String(datos.get("precalificacion_id") ?? "").trim();
   const genero = txt(datos, "genero", 30);
 
   if (id && !esUuid(id)) return { estado: "no_encontrado" };
@@ -240,15 +248,10 @@ export async function guardarReclutadoEnBase(
   if (faltan.length > 0) return { estado: "invalido", faltan };
   if (genero && !(GENEROS as readonly string[]).includes(genero)) return { estado: "invalido", faltan: ["genero"] };
 
-  // La visita decide el liceo: se reclutó ahí. Y solo vale la visita propia (o el director).
-  let visita: { id: string; liceo_id: string } | null = null;
+  if (!esNuevo && !esUuid(liceoId)) return { estado: "invalido", faltan: ["liceo_id"] };
+  const ingreso = txt(datos, "ingreso_padres", 20);
 
-  if (visitaId) {
-    visita = await visitaDelReclutador(ctx, visitaId);
-    if (!visita) return { estado: "no_permitido" };
-    liceoId = visita.liceo_id;
-  }
-  if (!esUuid(liceoId)) return { estado: "invalido", faltan: ["liceo_id"] };
+  if (ingreso && !(INGRESOS_PADRES as readonly string[]).includes(ingreso)) return { estado: "invalido", faltan: ["ingreso_padres"] };
 
   const fechaRaw = txt(datos, "fecha_nacimiento", 20);
   const fechaNac = fechaRaw && /^\d{4}-\d{2}-\d{2}$/.test(fechaRaw) ? fechaRaw : null;
@@ -256,6 +259,12 @@ export async function guardarReclutadoEnBase(
   let estudianteId = id;
 
   const r = await enTransaccion(async (c) => {
+    const previa = esNuevo ? await tomarAprobada(c, ctx, precalificacionId) : null;
+
+    if (esNuevo && !previa) return "sin_precalificacion" as const;
+    if (previa) liceoId = previa.liceo_id;
+    // Si entrevista el director, la ficha sigue siendo del profesor que la trajo: si no, dejaría de verla.
+    const reclutador = previa ? { id: previa.profesor_id, nombre: previa.profesor } : { id: ctx.usuarioId, nombre: ctx.nombre };
     const liceo = (
       await c.query<{ id: string; nombre: string; director_nombre: string | null; municipio: string | null; sector: string | null }>(
         `SELECT id, nombre, director_nombre, municipio, sector FROM public.habitudes_liceo WHERE id = $1 AND activo = true`,
@@ -269,7 +278,7 @@ export async function guardarReclutadoEnBase(
       nombre, txt(datos, "cedula", 40), txt(datos, "email", 160), txt(datos, "telefono", 40), fechaNac,
       txt(datos, "lugar_nacimiento", 120), txt(datos, "nacionalidad", 80), genero, txt(datos, "sexo_documento", 30),
       txt(datos, "religion", 80), txt(datos, "programa", 160), liceo.nombre, txt(datos, "notas_adicionales", 2000),
-      liceo.id, liceo.nombre, liceo.director_nombre, ctx.nombre, historia, ctx.usuarioId, visita?.id ?? null,
+      liceo.id, liceo.nombre, liceo.director_nombre, reclutador.nombre, historia, reclutador.id, previa?.visita_id ?? null,
     ];
 
     if (esNuevo) {
@@ -397,15 +406,15 @@ export async function guardarReclutadoEnBase(
     );
 
     await c.query(
-      `INSERT INTO public.perfil_socioeconomico (estudiante_id, historia_de_vida, situacion_familiar, situacion_economica, motivo_beca, metas_academicas)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO public.perfil_socioeconomico (estudiante_id, historia_de_vida, situacion_familiar, situacion_economica, motivo_beca, metas_academicas, ingreso_padres)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        ON CONFLICT (estudiante_id) DO UPDATE SET
          historia_de_vida = EXCLUDED.historia_de_vida, situacion_familiar = EXCLUDED.situacion_familiar,
          situacion_economica = EXCLUDED.situacion_economica, motivo_beca = EXCLUDED.motivo_beca,
-         metas_academicas = EXCLUDED.metas_academicas`,
+         metas_academicas = EXCLUDED.metas_academicas, ingreso_padres = EXCLUDED.ingreso_padres`,
       [
         estudianteId, txt(datos, "historia_de_vida", 4000), txt(datos, "situacion_familiar", 2000),
-        txt(datos, "situacion_economica", 2000), txt(datos, "motivo_beca", 1000), txt(datos, "metas_academicas", 1000),
+        txt(datos, "situacion_economica", 2000), txt(datos, "motivo_beca", 1000), txt(datos, "metas_academicas", 1000), ingreso,
       ],
     );
 
@@ -427,6 +436,8 @@ export async function guardarReclutadoEnBase(
         ],
       );
     }
+
+    if (previa) await traspasarAlExpediente(c, previa, estudianteId, ctx.usuarioId);
 
     return "ok" as const;
   });

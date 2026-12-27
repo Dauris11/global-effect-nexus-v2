@@ -3,6 +3,7 @@ import { envolverDatos } from "@/lib/ia-seguridad";
 import { CAMPOS_NUMERO_PAPEL, CAMPOS_TEXTO_PAPEL, type ExpedienteLeido } from "@/lib/expediente-papel";
 import { FAMILIA_FIJA } from "@/lib/expedientes";
 import { MAXIMO_TRANSCRIPCION } from "@/lib/guia-entrevista";
+import { INGRESOS_PADRES } from "@/lib/reclutamiento";
 import { registrarUsoSuelto } from "@/server/ia/agente";
 import { validarLecturaExpediente } from "@/server/ia/ocr-expediente";
 
@@ -26,6 +27,7 @@ const INSTRUCCIONES = [
   "  notas_adicionales: lo importante que no cabe en otro campo (máximo 4 oraciones).",
   "Campos numéricos (entero o null): " + CAMPOS_NUMERO_PAPEL.join(", ") + ".",
   'genero: "masculino", "femenino" u "otro" solo si se dijo. casa_propia: "si", "no", "alquilada" o "prestada". bano_dentro: "dentro" o "fuera".',
+  "ingreso_padres: lo que ganan al mes los padres o quien sostiene la casa, en RD$, solo si se dijo la cantidad: " + INGRESOS_PADRES.map((i) => `"${i}"`).join(", ") + " (en miles).",
   "fecha_nacimiento: YYYY-MM-DD solo si se dijo la fecha completa.",
   "familiares: objeto con las claves que se mencionen de " + FAMILIA_FIJA.map((p) => `"${p}"`).join(", ") +
     ', cada una { "nombre", "edad" (entero), "telefono", "profesion" }.',
@@ -57,5 +59,11 @@ export async function extraerDeEntrevista(transcripcion: string, usuarioId: stri
 
   if (!bruto) return { estado: "error" };
 
-  return { estado: "ok", leido: validarLecturaExpediente(bruto) };
+  const leido = validarLecturaExpediente(bruto);
+  // Solo de la entrevista: la ficha en papel de la Fundación no trae este dato.
+  const ingreso = INGRESOS_PADRES.find((i) => i === bruto.ingreso_padres);
+
+  if (ingreso) leido.valores.ingreso_padres = ingreso;
+
+  return { estado: "ok", leido };
 }

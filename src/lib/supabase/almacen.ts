@@ -263,8 +263,9 @@ export async function enlaceDeDocumento(
  * error dejaría al usuario creyendo que el material sigue ahí; se anota en el
  * servidor y se sigue.
  */
-async function borrarObjeto(bucket: string, ruta: string | null): Promise<void> {
-  if (!ruta) return;
+/** `true` si el objeto ya no está, también cuando no existía: así se puede reintentar un borrado a medias. */
+async function borrarObjeto(bucket: string, ruta: string | null): Promise<boolean> {
+  if (!ruta) return true;
 
   try {
     const { url, secreto } = credenciales();
@@ -274,16 +275,20 @@ async function borrarObjeto(bucket: string, ruta: string | null): Promise<void> 
       headers: { apikey: secreto, Authorization: `Bearer ${secreto}` },
     });
 
-    if (!res.ok) {
-      console.error(`[almacen] no se pudo borrar en ${bucket}:`, res.status);
-    }
+    if (res.ok) return true;
+    // Storage contesta 400 con «statusCode: "404"» en el cuerpo cuando el objeto no existe.
+    if (res.status === 404 || /"statusCode"\s*:\s*"?404/.test(await res.text())) return true;
+    console.error(`[almacen] no se pudo borrar en ${bucket}:`, res.status);
   } catch (error) {
     console.error(`[almacen] no se pudo borrar en ${bucket}`, error);
   }
+
+  return false;
 }
 
-export async function borrarDocumento(ruta: string | null): Promise<void> {
-  await borrarObjeto(DOCUMENTOS, ruta);
+/** Devuelve si quedó borrado; quien promete «se borró» tiene que mirarlo. */
+export async function borrarDocumento(ruta: string | null): Promise<boolean> {
+  return borrarObjeto(DOCUMENTOS, ruta);
 }
 
 /** Elimina la foto de perfil del bucket público `avatares` cuando se borra una cuenta sin historial. */

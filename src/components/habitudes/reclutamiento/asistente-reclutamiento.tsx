@@ -32,7 +32,7 @@ import {
   type FichaReclutado,
 } from "@/lib/reclutamiento";
 import { entrevistaReclutadoAction, guardarReclutadoHabitudesAction, responderGuiaAction } from "@/server/habitudes/reclutamiento-acciones";
-import type { LiceoParaReclutar, VisitaParaReclutar } from "@/server/habitudes/reclutamiento";
+import type { LiceoParaReclutar } from "@/server/habitudes/reclutamiento";
 
 const ULTIMO = PASOS_RECLUTAMIENTO.length - 1;
 const RETARDO_BORRADOR_MS = 600;
@@ -44,7 +44,7 @@ export function AsistenteReclutamiento({
   id,
   fichaInicial,
   liceos,
-  visita,
+  precalificacion,
   idioma,
   conElly = false,
   abrirElly = false,
@@ -59,13 +59,14 @@ export function AsistenteReclutamiento({
   id: string | null;
   fichaInicial: FichaReclutado;
   liceos: readonly LiceoParaReclutar[];
-  visita: VisitaParaReclutar | null;
+  /** De dónde sale una ficha nueva (0246): fija el liceo y trae su récord. `null` al editar. */
+  precalificacion: { id: string; liceo_id: string; liceo: string } | null;
 }) {
   const t = useTranslations("habitudes.recruitment");
   const router = useRouter();
   const avisar = useToast();
   const esNuevo = id === null;
-  const clave = claveBorrador(usuarioId, id, visita?.id ?? null);
+  const clave = claveBorrador(usuarioId, id, precalificacion?.id ?? null);
   const obligatorios = camposObligatorios(esNuevo);
 
   const [ficha, setFicha] = useState<FichaReclutado>(fichaInicial);
@@ -95,7 +96,7 @@ export function AsistenteReclutamiento({
         const b = JSON.parse(guardado) as Borrador;
 
         // eslint-disable-next-line react-hooks/set-state-in-effect -- se lee del navegador al montar
-        setFicha({ ...fichaInicial, ...b.ficha, ...(visita ? { liceo_id: visita.liceo_id } : {}) });
+        setFicha({ ...fichaInicial, ...b.ficha, ...(precalificacion ? { liceo_id: precalificacion.liceo_id } : {}) });
         setPaso(Math.min(Math.max(0, b.paso), ULTIMO));
         setAlcanzado((a) => Math.max(a, Math.min(b.paso, ULTIMO)));
         setRecuperado(true);
@@ -179,7 +180,7 @@ export function AsistenteReclutamiento({
 
     for (const [campo, valor] of Object.entries(ficha)) datos.set(campo, valor);
     if (id) datos.set("id", id);
-    if (visita) datos.set("visita_id", visita.id);
+    if (precalificacion) datos.set("precalificacion_id", precalificacion.id);
     if (esNuevo && transcripcion) datos.set("entrevista", transcripcion);
 
     iniciar(async () => {
@@ -210,7 +211,7 @@ export function AsistenteReclutamiento({
   // Los familiares se nombran juntos («Familia»): enumerar madre_nombre, madre_edad… no le dice nada a nadie.
   const etiquetasElly = [...new Set(deElly.map((c) => (ETIQUETA_CAMPO[c] ? t(`fields.${ETIQUETA_CAMPO[c]}` as never) : t("keyFamily"))))];
 
-  const liceoNombre = visita?.liceo_nombre ?? liceos.find((l) => l.id === ficha.liceo_id)?.nombre ?? null;
+  const liceoNombre = precalificacion?.liceo ?? liceos.find((l) => l.id === ficha.liceo_id)?.nombre ?? null;
   const actual = PASOS_RECLUTAMIENTO[paso];
 
   return (
@@ -224,9 +225,9 @@ export function AsistenteReclutamiento({
           <EntrevistaElly
             idioma={idioma}
             abrirAlInicio={abrirElly}
-            cerrar={(texto) => entrevistaReclutadoAction(id, texto)}
+            cerrar={(texto) => entrevistaReclutadoAction(id, texto, precalificacion?.id)}
             alLeer={leerEntrevista}
-            responder={(tramos) => responderGuiaAction(id, tramos)}
+            responder={(tramos) => responderGuiaAction(id, tramos, precalificacion?.id)}
           />
         </div>
       )}
@@ -268,7 +269,7 @@ export function AsistenteReclutamiento({
             errores={errores}
             obligatorios={obligatorios}
             liceos={liceos}
-            liceoFijo={visita?.liceo_nombre ?? null}
+            liceoFijo={precalificacion?.liceo ?? null}
           />
         )}
       </section>

@@ -106,6 +106,8 @@ export const MAPA_ESTADOS = {
   borrador: "neutral",
   // Expedientes en papel a medio pasar (0244).
   sin_expediente: "info",
+  // Anotado en precalificación, sin récord todavía (0246).
+  sin_record: "neutral",
   por_leer: "info",
   leyendo: "progress",
   por_revisar: "warning",

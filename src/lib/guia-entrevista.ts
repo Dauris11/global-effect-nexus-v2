@@ -71,7 +71,7 @@ export const GUIA_ENTREVISTA: readonly SeccionGuia[] = [
         "casados", "divorciados", "separados", "viudo", "viuda", "union libre",
       ]),
       p("ingreso_mensual", "¿Con qué cantidad de dinero cuentan al mes para los gastos de la casa? (5 a 10 mil, 10 a 20 mil, 20 a 30 mil, 30 a 40 mil, 40 mil o más)", [
-        "situacion_economica",
+        "ingreso_padres", "situacion_economica",
       ], ["al mes", "gastos de la casa", "cuanto dinero", "mil pesos", "cuanto ganan"]),
       p("disfruta_casa", "¿Qué es lo que más disfruta hacer en su casa?", ["historia_de_vida"], ["hacer en tu casa", "hacer en su casa", "en la casa te gusta"]),
       p("adicional", "¿Alguna información adicional que desea que el facilitador considere?", ["notas_adicionales"], [

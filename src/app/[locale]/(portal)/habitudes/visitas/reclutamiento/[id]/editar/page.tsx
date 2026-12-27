@@ -63,7 +63,7 @@ export default async function PaginaEditarReclutado({
           idioma={usuario.idioma}
           conElly={conElly}
           abrirElly={conElly && elly === "1"}
-          id={candidato.id} fichaInicial={candidato.ficha} liceos={liceos} visita={null} />
+          id={candidato.id} fichaInicial={candidato.ficha} liceos={liceos} precalificacion={null} />
       </NextIntlClientProvider>
     </PageContainer>
   );

@@ -70,6 +70,7 @@ export const TIPOS_PRIORIDAD = [
   "visita_hoy",
   "visita_semana",
   "evidencia_faltante",
+  "precalificacion_pendiente",
   // transporte
   "viaje_del_turno",
   // seguridad de la propia cuenta

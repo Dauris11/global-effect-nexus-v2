@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { BANO, CASA_PROPIA, FAMILIA_FIJA, GENEROS } from "@/lib/expedientes";
 import { claveDia } from "@/lib/fechas";
 import { MUNICIPIOS_LA_VEGA } from "@/lib/la-vega-geografia";
-import { ETIQUETA_CAMPO, LARGO_CAMPO, PASOS_RECLUTAMIENTO, TIPO_CAMPO, type FichaReclutado } from "@/lib/reclutamiento";
+import { ETIQUETA_CAMPO, INGRESOS_PADRES, LARGO_CAMPO, PASOS_RECLUTAMIENTO, TIPO_CAMPO, type FichaReclutado } from "@/lib/reclutamiento";
 import { cn } from "@/lib/utils";
 import type { LiceoParaReclutar } from "@/server/habitudes/reclutamiento";
 
@@ -32,7 +32,7 @@ export function CamposPaso({
   errores: readonly string[];
   obligatorios: readonly string[];
   liceos: readonly LiceoParaReclutar[];
-  /** Nombre del liceo cuando viene de una visita: ahí se reclutó y no se cambia. */
+  /** Nombre del liceo cuando viene de la precalificación: ahí se reclutó y no se cambia. */
   liceoFijo: string | null;
 }) {
   const t = useTranslations("habitudes.recruitment");
@@ -46,6 +46,7 @@ export function CamposPaso({
     }
     if (campo === "genero") return GENEROS.map((g) => ({ value: g, label: tr(`gender.${g}`) }));
     if (campo === "casa_propia") return CASA_PROPIA.map((v) => ({ value: v, label: tr(`house.${v}`) }));
+    if (campo === "ingreso_padres") return INGRESOS_PADRES.map((v) => ({ value: v, label: t(`ingresos.${v}`) }));
     if (campo === "bano_dentro") return BANO.map((v) => ({ value: v, label: tr(`bathroom.${v}`) }));
 
     return MUNICIPIOS_LA_VEGA.map((m) => ({ value: m.nombre, label: m.nombre }));

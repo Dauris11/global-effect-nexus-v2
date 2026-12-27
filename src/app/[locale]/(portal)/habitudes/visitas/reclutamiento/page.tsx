@@ -17,7 +17,7 @@ import { coincideNombre } from "@/lib/coincide-nombre";
 import { datosReclutamientoHabitudes } from "@/server/habitudes/reclutamiento";
 
 const ESTADOS = ["entrevistado", "reclutado", "postulado", "academia_liderazgo", "activo", "retirado", "no_calificado"] as const;
-const NUEVO = "/habitudes/visitas/reclutamiento/nuevo";
+const PRECALIFICAR = "/habitudes/visitas/precalificacion";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -45,7 +45,7 @@ export default async function PaginaReclutamientoHabitudes({
   await requerirPermiso("expedientes.postular");
   // Enlaces viejos (avisos ya enviados) abrían el diálogo con `?nuevo=1`: hoy es una página.
   if (filtros.nuevo === "1") {
-    redirect({ href: filtros.liceo ? `${NUEVO}?liceo=${encodeURIComponent(filtros.liceo)}` : NUEVO, locale });
+    redirect({ href: filtros.liceo ? `${PRECALIFICAR}?liceo=${encodeURIComponent(filtros.liceo)}` : PRECALIFICAR, locale });
   }
 
   const [t, te, datos, mensajes] = await Promise.all([
@@ -79,9 +79,9 @@ export default async function PaginaReclutamientoHabitudes({
         title={t("title")}
         subtitle={esDirector ? t("subtitleDirector") : t("subtitleTeacher")}
         primaryAction={
-          <Link href={NUEVO} className={variantesBoton({ size: "sm" })}>
+          <Link href={PRECALIFICAR} className={variantesBoton({ size: "sm" })}>
             <UserPlus aria-hidden />
-            {t("newBtn")}
+            {t("prequalifyBtn")}
           </Link>
         }
       />
@@ -107,9 +107,9 @@ export default async function PaginaReclutamientoHabitudes({
             title={t("emptyTitle")}
             description={t("emptyDesc")}
             action={
-              <Link href={NUEVO} className={variantesBoton({ size: "sm" })}>
+              <Link href={PRECALIFICAR} className={variantesBoton({ size: "sm" })}>
                 <UserPlus aria-hidden />
-                {t("newBtn")}
+                {t("prequalifyBtn")}
               </Link>
             }
           />

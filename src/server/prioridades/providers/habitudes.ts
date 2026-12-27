@@ -7,13 +7,14 @@ import { diaComoFecha, type ItemCrudo, type Proveedor } from "../tipos";
  *   · visita_hoy: visitas que dejé en borrador y hay que cerrar.
  *   · visita_semana: liceos que tengo asignados y aún no visité esta semana (vence el viernes).
  *   · evidencia_faltante: visitas registradas sin fotos y aún sin auditar (una auditada ya no admite cambios). Dirección ve las de todo el equipo.
+ *   · precalificacion_pendiente: mis récords por revisar y mis aprobados sin entrevistar. Sin nombres: son menores.
  */
 export const proveedorHabitudes: Proveedor = {
   nombre: "habitudes",
-  tipos: ["visita_hoy", "visita_semana", "evidencia_faltante"],
+  tipos: ["visita_hoy", "visita_semana", "evidencia_faltante", "precalificacion_pendiente"],
   async getItems({ userId, rol, hoy }) {
     const dirige = rol === "dir_habitudes" || rol === "owner";
-    const [borradores, sinVisitar, sinFotos] = await Promise.all([
+    const [borradores, sinVisitar, sinFotos, precalificacion] = await Promise.all([
       consultar<{ id: string; liceo: string; creado: string }>(
         `SELECT v.id, l.nombre AS liceo, v.creado_en::text AS creado
            FROM habitudes_visita_evidencia v JOIN habitudes_liceo l ON l.id = v.liceo_id
@@ -40,6 +41,11 @@ export const proveedorHabitudes: Proveedor = {
             AND ($2 OR v.facilitador_id = $1)
           ORDER BY v.fecha_visita LIMIT 30`,
         [userId, dirige],
+      ),
+      consultar<{ estado: "por_revisar" | "aprobado"; n: number; creado: string }>(
+        `SELECT estado, count(*)::int AS n, min(coalesce(decidido_en, creado_en))::text AS creado FROM precalificacion
+          WHERE profesor_id = $1 AND (estado = 'aprobado' OR (estado = 'por_revisar' AND archivos <> '[]'::jsonb)) GROUP BY estado`,
+        [userId],
       ),
     ]);
 
@@ -68,6 +74,17 @@ export const proveedorHabitudes: Proveedor = {
         // Lo mío es mío; lo del equipo lo atiende quien dirige (sin responsable, rige la casilla).
         responsableId: mia ? userId : undefined,
         accion: { label: mia ? "Subir fotos" : "Revisar", kind: "link" },
+      });
+    }
+
+    for (const p of precalificacion) {
+      const aprobado = p.estado === "aprobado";
+      items.push({
+        id: `precalificacion_pendiente:${p.estado}`, tipo: "precalificacion_pendiente",
+        titulo: aprobado ? (p.n === 1 ? "Entrevistar a 1 estudiante precalificado" : `Entrevistar a ${p.n} estudiantes precalificados`) : p.n === 1 ? "Revisar 1 récord de notas" : `Revisar ${p.n} récords de notas`,
+        contexto: aprobado ? "Aprobados y sin entrevista" : "Subidos y sin decidir",
+        modulo: "habitudes", href: `/habitudes/visitas/precalificacion?estado=${p.estado}`, creadoEn: new Date(p.creado),
+        responsableId: userId, accion: { label: aprobado ? "Entrevistar" : "Revisar", kind: "link" },
       });
     }
 

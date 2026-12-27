@@ -9,6 +9,8 @@ import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { CamposNivel } from "@/components/habitudes/reclutamiento/nivel-reclutado";
+import type { NivelEntrevista } from "@/lib/reclutamiento";
 import { decidirEntrevistaAction, filtrarCandidatoHabitudesAction } from "@/server/habitudes/reclutamiento-acciones";
 
 /** Imprimir la ficha para llevarla a la entrevista: el armazón y los botones no salen en papel. */
@@ -103,16 +105,19 @@ type Motivo = (typeof MOTIVOS)[number];
 
 /**
  * Resultado de la entrevista, del reclutador (reunión del 20 dic 2026; la acción vuelve a comprobar que la ficha
- * sea suya). «Aprobar» la pasa sola a Reclutado y a Administración; «Descalificar» pide el motivo (índice académico
+ * sea suya). «Aprobar» pide el nivel (B1, B2 o B3) con su porqué y la pasa sola a Reclutado y a Administración; «Descalificar» pide el motivo (índice académico
  * o condición de vida) y una nota, que salen en el informe que se le entrega al joven.
  */
-export function DecisionEntrevista({ id, nombre }: { id: string; nombre: string }) {
+export function DecisionEntrevista({ id, nombre, condiciones }: { id: string; nombre: string; /** Lo recogido de su casa y su familia, a la vista al elegir el nivel. */ condiciones: React.ReactNode }) {
   const t = useTranslations("habitudes.recruitment");
   const router = useRouter();
   const avisar = useToast();
   const [dialogo, setDialogo] = useState<"aprobar" | "descalificar" | null>(null);
   const [motivo, setMotivo] = useState<Motivo | null>(null);
   const [nota, setNota] = useState("");
+  const [nivel, setNivel] = useState<NivelEntrevista | null>(null);
+  const [porque, setPorque] = useState("");
+  const [faltaNivel, setFaltaNivel] = useState(false);
   const [faltaMotivo, setFaltaMotivo] = useState(false);
   const [enviando, iniciar] = useTransition();
 
@@ -121,6 +126,9 @@ export function DecisionEntrevista({ id, nombre }: { id: string; nombre: string 
     setMotivo(null);
     setNota("");
     setFaltaMotivo(false);
+    setNivel(null);
+    setPorque("");
+    setFaltaNivel(false);
   };
 
   const decidir = (decision: "aprobar" | "descalificar") => {
@@ -128,8 +136,12 @@ export function DecisionEntrevista({ id, nombre }: { id: string; nombre: string 
       setFaltaMotivo(true);
       return;
     }
+    if (decision === "aprobar" && (!nivel || !porque.trim())) {
+      setFaltaNivel(true);
+      return;
+    }
     iniciar(async () => {
-      const r = await decidirEntrevistaAction(id, decision, motivo, nota);
+      const r = await decidirEntrevistaAction(id, decision, motivo, nota, nivel && { nivel, motivo: porque });
 
       if (r.estado === "ok") {
         cerrar();
@@ -164,7 +176,10 @@ export function DecisionEntrevista({ id, nombre }: { id: string; nombre: string 
         etiquetaCancelar={t("cancelBtn")}
         cargando={enviando}
         alConfirmar={() => decidir("aprobar")}
-      />
+      >
+        {condiciones}
+        <CamposNivel nivel={nivel} alCambiarNivel={setNivel} motivo={porque} alCambiarMotivo={setPorque} falta={faltaNivel} />
+      </DialogoConfirmacion>
       <DialogoConfirmacion
         abierto={dialogo === "descalificar"}
         alCambiar={(o) => !o && cerrar()}

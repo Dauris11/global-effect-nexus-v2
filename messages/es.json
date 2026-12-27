@@ -412,7 +412,8 @@
       "meals": "Comida",
       "monthlyService": "Servicio mensual",
       "transport": "Transporte",
-      "accountingTeam": "Equipo contable"
+      "accountingTeam": "Equipo contable",
+      "prequalification": "Precalificación"
     },
     "tab": {
       "home": "Inicio",
@@ -493,7 +494,8 @@
       "accountingTeam": "Equipo contable",
       "monthlyMeeting": "Reunión mensual",
       "paperRecords": "En papel",
-      "groupSignup": "Registro"
+      "groupSignup": "Registro",
+      "prequalification": "Precalificación"
     },
     "newFileAction": "Crear expediente",
     "newRequestAction": "Crear solicitud",
@@ -526,7 +528,8 @@
     "accountingTeam": "Equipo contable",
     "monthlyMeeting": "Reunión mensual",
     "paperRecords": "Expedientes en papel",
-    "groupSignup": "Registro por grupo"
+    "groupSignup": "Registro por grupo",
+    "prequalification": "Precalificación"
   },
   "landing": {
     "navMain": "Principal",
@@ -1765,7 +1768,8 @@
     "por_leer": "Por leer",
     "leyendo": "Leyendo",
     "por_revisar": "Por revisar",
-    "sin_expediente": "Sin expediente"
+    "sin_expediente": "Sin expediente",
+    "sin_record": "Sin récord"
   },
   "listas": {
     "asientos": {
@@ -2510,7 +2514,8 @@
           "probationCondition": "Prueba académica (< {min})",
           "retakeCount": "{count} por retomar o pendientes"
         }
-      }
+      },
+      "byWhom": "Lo puso"
     },
     "sinFoto": "Sin foto",
     "quick": {
@@ -10393,7 +10398,6 @@
       "title": "Reclutamiento",
       "subtitleTeacher": "Las fichas de los estudiantes que reclutaste en tus visitas. Son su futuro expediente.",
       "subtitleDirector": "Las fichas de los estudiantes reclutados. Administración decide quién pasa a entrevista.",
-      "newBtn": "Reclutar estudiante",
       "editBtn": "Editar ficha",
       "viewBtn": "Ver ficha",
       "searchPlaceholder": "Buscar por estudiante, liceo o profesor",
@@ -10431,6 +10435,7 @@
         "whyLivesWith": "Motivo de convivencia",
         "siblings": "Cantidad de hermanos",
         "economicSituation": "Situación económica (ingresos, sustento, gastos)",
+        "parentsIncome": "Ingreso mensual de los padres",
         "ownHouse": "Tenencia de vivienda",
         "houseType": "Material / tipo de vivienda",
         "bathroom": "Ubicación del baño",
@@ -10459,10 +10464,12 @@
         "motivo_requerido": "Debes indicar el motivo para no aprobar al candidato.",
         "error": "Ocurrió un error al guardar. Intenta de nuevo.",
         "motivo_invalido": "Elige el motivo de la descalificación",
-        "nota_requerida": "Escribe una nota con la razón"
+        "nota_requerida": "Escribe una nota con la razón",
+        "sin_precalificacion": "Este estudiante ya no está aprobado en Precalificación. Vuelve a la lista.",
+        "nivel_requerido": "Elige el nivel y escribe por qué"
       },
       "viewFileOf": "Ver la ficha de {name}",
-      "newTitle": "Reclutar estudiante",
+      "newTitle": "Entrevista de reclutamiento",
       "newSubtitle": "Llena la ficha en seis pasos: es el futuro expediente del estudiante.",
       "editTitle": "Editar ficha de {name}",
       "breadcrumb": "Reclutamiento",
@@ -10479,7 +10486,7 @@
       "familyHint": "Escribe al menos a la persona que vive con el estudiante. Lo que no sepas, déjalo vacío.",
       "ageYears": "{age} años",
       "emptyTitle": "Todavía no hay reclutados",
-      "emptyDesc": "Registra una visita y recluta desde ella, o empieza una ficha ahora.",
+      "emptyDesc": "La entrevista empieza con un estudiante aprobado en Precalificación.",
       "emptyFiltered": "Ningún reclutado coincide con estos filtros.",
       "filters": {
         "school": "Liceo",
@@ -10561,7 +10568,7 @@
       "interviewApprove": "Aprobar entrevista",
       "interviewDisqualify": "Descalificar",
       "interviewApproveTitle": "¿Aprobar la entrevista?",
-      "interviewApproveDesc": "{name} pasa a Reclutado y le llega a Administración para el primer filtro.",
+      "interviewApproveDesc": "{name} pasa a Reclutado y le llega a Administración para el primer filtro. Elige su nivel según sus condiciones.",
       "interviewApprovedOk": "Entrevista aprobada: ya es Reclutado",
       "disqualifyTitle": "Descalificar en la entrevista",
       "disqualifyDesc": "{name} queda como No calificado. El motivo y la nota salen en el informe que se le entrega.",
@@ -10574,7 +10581,34 @@
         "condicion_vida": "Condición de vida"
       },
       "disqualifiedTitle": "No calificó en la entrevista",
-      "cancelBtn": "Cancelar"
+      "cancelBtn": "Cancelar",
+      "prequalifyBtn": "Precalificar estudiantes",
+      "nivel": {
+        "etiqueta": "Nivel",
+        "seccion": "Nivel de la entrevista",
+        "titulo": "Nivel {nivel}",
+        "sin": "Sin nivel",
+        "elige": "Nivel",
+        "porque": "Por qué este nivel",
+        "falta": "Elige el nivel y escribe por qué",
+        "poner": "Poner nivel",
+        "cambiar": "Cambiar nivel",
+        "guardar": "Guardar nivel",
+        "guardado": "Nivel guardado"
+      },
+      "condiciones": {
+        "vive": "Dónde vive",
+        "trabajo": "En qué trabajan sus padres",
+        "falta": "Sin anotar"
+      },
+      "ingresos": {
+        "menos_5": "Menos de RD$5,000",
+        "5_10": "RD$5,000 a 10,000",
+        "10_20": "RD$10,000 a 20,000",
+        "20_30": "RD$20,000 a 30,000",
+        "30_40": "RD$30,000 a 40,000",
+        "mas_40": "Más de RD$40,000"
+      }
     },
     "horario": {
       "galeria": "Galería de evidencias",
@@ -12657,7 +12691,8 @@
       "reglas_indice_sin_confirmar": "Confirmar cómo se calcula el índice de una universidad",
       "gasto_servicio": "Revisar un servicio cerca de su tope o de su cuota",
       "papel_por_revisar": "Expedientes en papel por revisar",
-      "registro_por_aprobar": "Registros de estudiantes por aprobar"
+      "registro_por_aprobar": "Registros de estudiantes por aprobar",
+      "precalificacion_pendiente": "Precalificación: récords por revisar y entrevistas por hacer"
     },
     "whatTheyHandle": {
       "title": "Qué atiende",
@@ -14898,6 +14933,116 @@
         "cedula_repetida": "Ya hay un expediente con esa cédula: elígelo.",
         "error": "No se pudo guardar. Inténtalo de nuevo."
       }
+    }
+  },
+  "precalificacion": {
+    "titulo": "Precalificación",
+    "subtitulo": "Tus estudiantes del liceo y su récord de notas, antes de la entrevista.",
+    "subtituloDirector": "Los estudiantes que cada profesor precalifica antes de la entrevista.",
+    "desdeVisita": "Desde la visita a {liceo} del {fecha}",
+    "buscar": "Buscar por nombre o liceo",
+    "profesor": "Profesor",
+    "todosProfesores": "Todos los profesores",
+    "todosLiceos": "Todos los liceos",
+    "soloPruebas": "La lectura está en modo de prueba: usa récords inventados, no los de estudiantes reales. Las notas también se pueden escribir a mano.",
+    "sinIA": "La lectura automática no está disponible ahora. Las notas se pueden escribir a mano.",
+    "vacio": "Todavía no hay estudiantes en precalificación",
+    "vacioAyuda": "Sube sus récords de notas o anota primero la lista de la clase.",
+    "vacioFiltro": "Ningún estudiante coincide con el filtro",
+    "sinLiceos": "No tienes liceos asignados",
+    "sinLiceosAyuda": "Pide a la dirección de Habitudes que te asigne el liceo donde das clase.",
+    "sinNombre": "Sin nombre",
+    "revisar": "Revisar",
+    "ponerRecord": "Poner récord",
+    "verRecord": "Ver récord",
+    "entrevistar": "Entrevistar",
+    "leer": "Leer ahora",
+    "noSeLeyo": "No se pudo leer",
+    "clase": {
+      "liceo": "Liceo",
+      "elige": "Elige el liceo",
+      "grado": "Grado",
+      "seccion": "Sección"
+    },
+    "anotar": {
+      "abrir": "Anotar estudiantes",
+      "titulo": "Anotar estudiantes",
+      "guardar": "Guardar lista",
+      "nombres": "Nombres",
+      "ayuda": "Un nombre completo por línea. Puedes pegar la lista.",
+      "hecho": "{n, plural, =0 {Nadie nuevo en la lista.} one {# estudiante anotado.} other {# estudiantes anotados.}}",
+      "repetidos": "{n, plural, one {# ya estaba anotado.} other {# ya estaban anotados.}}"
+    },
+    "subir": {
+      "abrir": "Subir récords",
+      "titulo": "Subir récords de notas",
+      "guardar": "Subir",
+      "seguir": "Subir y seguir",
+      "archivos": "Récords (foto o PDF)",
+      "regla": "Cada PDF es un estudiante. Las fotos que elijas juntas son de uno solo.",
+      "seCrean": "{n, plural, one {Se agrega # estudiante} other {Se agregan # estudiantes}}",
+      "hecho": "{n, plural, one {# récord subido} other {# récords subidos}}",
+      "fallaron": "{n, plural, one {# no se subió} other {# no se subieron}}: {motivo}"
+    },
+    "promedio": {
+      "titulo": "Promedio general",
+      "cumple": "cumple el mínimo de {minimo}",
+      "debajo": "por debajo del mínimo de {minimo}",
+      "vacio": "Sin notas todavía"
+    },
+    "motivo": {
+      "sin_clave": "Sin leer: escribe las notas a mano",
+      "ilegible": "No se entendió el récord",
+      "parcial": "Faltaron páginas por leer",
+      "error": "La lectura falló",
+      "nombre_distinto": "El nombre del récord es otro"
+    },
+    "revision": {
+      "titulo": "Revisar récord",
+      "leyendo": "Elly está leyendo el récord. Puedes seguir con otro estudiante.",
+      "noEsta": "Este estudiante ya no está en precalificación",
+      "volver": "Volver a la lista",
+      "releer": "Leer otra vez",
+      "nombre": "Nombre completo",
+      "notas": "Notas del récord",
+      "aMano": "Escribir las notas",
+      "otroGrado": "Agregar grado",
+      "subir": "Récord de notas (foto o PDF)",
+      "masPaginas": "Agregar más páginas",
+      "leer": "Leer con Elly",
+      "guardarArchivo": "Guardar archivo",
+      "guardar": "Guardar",
+      "guardado": "Cambios guardados",
+      "aprobar": "Aprobar",
+      "aprobado": "Aprobado: ya se puede entrevistar",
+      "confirmarTitulo": "¿Aprobar a {nombre}?",
+      "confirmar": "Su promedio es {promedio} y el mínimo es {minimo}. Pasa a la entrevista con estas notas.",
+      "confirmarDebajo": "Su promedio es {promedio}, por debajo del mínimo de {minimo}. Si lo apruebas, pasa igual a la entrevista."
+    },
+    "noAprobar": {
+      "accion": "No aprobar y borrar",
+      "titulo": "¿No aprobar a {nombre}?",
+      "mensaje": "Se borran sus datos, sus notas y los archivos de su récord. No se puede deshacer.",
+      "confirmar": "Borrar",
+      "resultado": {
+        "ok": "Borrado de la precalificación",
+        "no_encontrado": "Ya no estaba en la lista",
+        "ocupado": "Se está leyendo su récord. Prueba en un momento.",
+        "archivos": "No se borró: falló al eliminar los archivos. Inténtalo otra vez.",
+        "error": "No se pudo borrar"
+      }
+    },
+    "errores": {
+      "no_permitido": "No puedes trabajar con ese liceo o ese estudiante",
+      "invalido": "Revisa los datos",
+      "sin_nombres": "Escribe al menos un nombre",
+      "sin_nombre": "Falta el nombre del estudiante",
+      "cambio": "Alguien lo cambió mientras tanto. Recarga la página.",
+      "sin_archivo": "Elige el récord",
+      "demasiados_archivos": "Son demasiadas páginas: máximo 4 por estudiante",
+      "tipo_no_admitido": "Solo se aceptan fotos y PDF",
+      "demasiado_grande": "Un archivo pasa de 5 MB",
+      "error": "No se pudo guardar. Inténtalo otra vez."
     }
   }
 }

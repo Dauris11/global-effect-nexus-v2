@@ -412,7 +412,8 @@
       "meals": "Meals",
       "monthlyService": "Monthly service",
       "transport": "Transport",
-      "accountingTeam": "Accounting team"
+      "accountingTeam": "Accounting team",
+      "prequalification": "Prequalification"
     },
     "tab": {
       "home": "Home",
@@ -493,7 +494,8 @@
       "accountingTeam": "Accounting team",
       "monthlyMeeting": "Monthly meeting",
       "paperRecords": "On paper",
-      "groupSignup": "Sign-up"
+      "groupSignup": "Sign-up",
+      "prequalification": "Prequalification"
     },
     "newFileAction": "Create student file",
     "newRequestAction": "Create request",
@@ -526,7 +528,8 @@
     "accountingTeam": "Accounting team",
     "monthlyMeeting": "Monthly meeting",
     "paperRecords": "Paper records",
-    "groupSignup": "Group sign-up"
+    "groupSignup": "Group sign-up",
+    "prequalification": "Prequalification"
   },
   "landing": {
     "navMain": "Main",
@@ -1765,7 +1768,8 @@
     "por_leer": "To read",
     "leyendo": "Reading",
     "por_revisar": "To review",
-    "sin_expediente": "No record"
+    "sin_expediente": "No record",
+    "sin_record": "No transcript"
   },
   "listas": {
     "asientos": {
@@ -2510,7 +2514,8 @@
           "probationCondition": "Academic probation (< {min})",
           "retakeCount": "{count} pending or to retake"
         }
-      }
+      },
+      "byWhom": "Set by"
     },
     "sinFoto": "No photo",
     "quick": {
@@ -10393,7 +10398,6 @@
       "title": "Recruitment",
       "subtitleTeacher": "The files of the students you recruited on your visits. They are their future record.",
       "subtitleDirector": "Files of the recruited students. Administration decides who moves on to the interview.",
-      "newBtn": "Recruit student",
       "editBtn": "Edit file",
       "viewBtn": "View file",
       "searchPlaceholder": "Search by student, school or teacher",
@@ -10431,6 +10435,7 @@
         "whyLivesWith": "Living reason",
         "siblings": "Number of siblings",
         "economicSituation": "Economic situation (income, breadwinner, expenses)",
+        "parentsIncome": "Parents' monthly income",
         "ownHouse": "Housing tenure",
         "houseType": "Housing material / type",
         "bathroom": "Bathroom location",
@@ -10459,10 +10464,12 @@
         "motivo_requerido": "A reason is required to reject the candidate.",
         "error": "Could not save. Please try again.",
         "motivo_invalido": "Choose the reason for the disqualification",
-        "nota_requerida": "Write a note with the reason"
+        "nota_requerida": "Write a note with the reason",
+        "sin_precalificacion": "This student is no longer approved in Prequalification. Go back to the list.",
+        "nivel_requerido": "Choose the level and write why"
       },
       "viewFileOf": "View {name}'s file",
-      "newTitle": "Recruit a student",
+      "newTitle": "Recruitment interview",
       "newSubtitle": "Fill in the file in six steps: it is the student's future record.",
       "editTitle": "Edit {name}'s file",
       "breadcrumb": "Recruitment",
@@ -10479,7 +10486,7 @@
       "familyHint": "Write at least the person the student lives with. Leave blank what you don't know.",
       "ageYears": "{age} years old",
       "emptyTitle": "No recruits yet",
-      "emptyDesc": "Log a visit and recruit from it, or start a file now.",
+      "emptyDesc": "The interview starts with a student approved in Prequalification.",
       "emptyFiltered": "No recruits match these filters.",
       "filters": {
         "school": "School",
@@ -10561,7 +10568,7 @@
       "interviewApprove": "Approve interview",
       "interviewDisqualify": "Disqualify",
       "interviewApproveTitle": "Approve the interview?",
-      "interviewApproveDesc": "{name} becomes Recruited and goes to Administration for the first filter.",
+      "interviewApproveDesc": "{name} moves to Recruited and goes to Administration for the first screening. Choose the level according to their circumstances.",
       "interviewApprovedOk": "Interview approved: now Recruited",
       "disqualifyTitle": "Disqualify at the interview",
       "disqualifyDesc": "{name} will be Not qualified. The reason and note appear in the report given to them.",
@@ -10574,7 +10581,34 @@
         "condicion_vida": "Living conditions"
       },
       "disqualifiedTitle": "Did not qualify at the interview",
-      "cancelBtn": "Cancel"
+      "cancelBtn": "Cancel",
+      "prequalifyBtn": "Prequalify students",
+      "nivel": {
+        "etiqueta": "Level",
+        "seccion": "Interview level",
+        "titulo": "Level {nivel}",
+        "sin": "No level",
+        "elige": "Level",
+        "porque": "Why this level",
+        "falta": "Choose the level and write why",
+        "poner": "Set level",
+        "cambiar": "Change level",
+        "guardar": "Save level",
+        "guardado": "Level saved"
+      },
+      "condiciones": {
+        "vive": "Where they live",
+        "trabajo": "What their parents do",
+        "falta": "Not recorded"
+      },
+      "ingresos": {
+        "menos_5": "Less than RD$5,000",
+        "5_10": "RD$5,000 to 10,000",
+        "10_20": "RD$10,000 to 20,000",
+        "20_30": "RD$20,000 to 30,000",
+        "30_40": "RD$30,000 to 40,000",
+        "mas_40": "More than RD$40,000"
+      }
     },
     "horario": {
       "galeria": "Evidence gallery",
@@ -12657,7 +12691,8 @@
       "reglas_indice_sin_confirmar": "Confirm how a university calculates the GPA",
       "gasto_servicio": "Review a service close to its cap or quota",
       "papel_por_revisar": "Paper records to review",
-      "registro_por_aprobar": "Student sign-ups to approve"
+      "registro_por_aprobar": "Student sign-ups to approve",
+      "precalificacion_pendiente": "Prequalification: transcripts to review and interviews to hold"
     },
     "whatTheyHandle": {
       "title": "What they handle",
@@ -14898,6 +14933,116 @@
         "cedula_repetida": "There is already a record with that ID number: choose it.",
         "error": "It could not be saved. Try again."
       }
+    }
+  },
+  "precalificacion": {
+    "titulo": "Prequalification",
+    "subtitulo": "Your school students and their transcripts, before the interview.",
+    "subtituloDirector": "The students each teacher prequalifies before the interview.",
+    "desdeVisita": "From the visit to {liceo} on {fecha}",
+    "buscar": "Search by name or school",
+    "profesor": "Teacher",
+    "todosProfesores": "All teachers",
+    "todosLiceos": "All schools",
+    "soloPruebas": "Reading is in test mode: use made-up transcripts, not real students'. Grades can also be typed in.",
+    "sinIA": "Automatic reading is not available right now. Grades can be typed in.",
+    "vacio": "No students in prequalification yet",
+    "vacioAyuda": "Upload their transcripts or write down the class list first.",
+    "vacioFiltro": "No students match the filter",
+    "sinLiceos": "You have no assigned schools",
+    "sinLiceosAyuda": "Ask the Habitudes director to assign you the school where you teach.",
+    "sinNombre": "No name",
+    "revisar": "Review",
+    "ponerRecord": "Add transcript",
+    "verRecord": "View transcript",
+    "entrevistar": "Interview",
+    "leer": "Read now",
+    "noSeLeyo": "Could not be read",
+    "clase": {
+      "liceo": "School",
+      "elige": "Choose the school",
+      "grado": "Grade",
+      "seccion": "Section"
+    },
+    "anotar": {
+      "abrir": "List students",
+      "titulo": "List students",
+      "guardar": "Save list",
+      "nombres": "Names",
+      "ayuda": "One full name per line. You can paste the list.",
+      "hecho": "{n, plural, =0 {No one new on the list.} one {# student listed.} other {# students listed.}}",
+      "repetidos": "{n, plural, one {# was already listed.} other {# were already listed.}}"
+    },
+    "subir": {
+      "abrir": "Upload transcripts",
+      "titulo": "Upload transcripts",
+      "guardar": "Upload",
+      "seguir": "Upload and continue",
+      "archivos": "Transcripts (photo or PDF)",
+      "regla": "Each PDF is one student. Photos chosen together belong to one student.",
+      "seCrean": "{n, plural, one {# student will be added} other {# students will be added}}",
+      "hecho": "{n, plural, one {# transcript uploaded} other {# transcripts uploaded}}",
+      "fallaron": "{n, plural, one {# was not uploaded} other {# were not uploaded}}: {motivo}"
+    },
+    "promedio": {
+      "titulo": "Overall average",
+      "cumple": "meets the minimum of {minimo}",
+      "debajo": "below the minimum of {minimo}",
+      "vacio": "No grades yet"
+    },
+    "motivo": {
+      "sin_clave": "Not read: type the grades in",
+      "ilegible": "The transcript could not be understood",
+      "parcial": "Some pages were not read",
+      "error": "Reading failed",
+      "nombre_distinto": "The name on the transcript is different"
+    },
+    "revision": {
+      "titulo": "Review transcript",
+      "leyendo": "Elly is reading the transcript. You can go on with another student.",
+      "noEsta": "This student is no longer in prequalification",
+      "volver": "Back to the list",
+      "releer": "Read again",
+      "nombre": "Full name",
+      "notas": "Transcript grades",
+      "aMano": "Type the grades",
+      "otroGrado": "Add grade",
+      "subir": "Transcript (photo or PDF)",
+      "masPaginas": "Add more pages",
+      "leer": "Read with Elly",
+      "guardarArchivo": "Save file",
+      "guardar": "Save",
+      "guardado": "Changes saved",
+      "aprobar": "Approve",
+      "aprobado": "Approved: ready to interview",
+      "confirmarTitulo": "Approve {nombre}?",
+      "confirmar": "The average is {promedio} and the minimum is {minimo}. They move on to the interview with these grades.",
+      "confirmarDebajo": "The average is {promedio}, below the minimum of {minimo}. If you approve, they still move on to the interview."
+    },
+    "noAprobar": {
+      "accion": "Reject and delete",
+      "titulo": "Reject {nombre}?",
+      "mensaje": "Their details, grades and transcript files are deleted. This cannot be undone.",
+      "confirmar": "Delete",
+      "resultado": {
+        "ok": "Deleted from prequalification",
+        "no_encontrado": "No longer on the list",
+        "ocupado": "The transcript is being read. Try again in a moment.",
+        "archivos": "Not deleted: the files could not be removed. Try again.",
+        "error": "Could not be deleted"
+      }
+    },
+    "errores": {
+      "no_permitido": "You cannot work with that school or student",
+      "invalido": "Check the details",
+      "sin_nombres": "Write at least one name",
+      "sin_nombre": "The student's name is missing",
+      "cambio": "Someone changed it in the meantime. Reload the page.",
+      "sin_archivo": "Choose the transcript",
+      "demasiados_archivos": "Too many pages: 4 per student at most",
+      "tipo_no_admitido": "Only photos and PDF are accepted",
+      "demasiado_grande": "A file is larger than 5 MB",
+      "error": "Could not be saved. Try again."
     }
   }
 }

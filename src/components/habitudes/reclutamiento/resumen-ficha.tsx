@@ -42,6 +42,7 @@ export function ResumenFicha({
     if (campo === "liceo_id") return liceoNombre ?? "";
     if (campo === "genero") return tr(`gender.${v}`);
     if (campo === "casa_propia") return tr(`house.${v}`);
+    if (campo === "ingreso_padres") return t(`ingresos.${v}` as never);
     if (campo === "bano_dentro") return tr(`bathroom.${v}`);
 
     return v;

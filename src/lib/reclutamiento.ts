@@ -18,6 +18,16 @@ const PARTES_FAMILIAR = ["nombre", "edad", "telefono", "profesion"] as const;
 
 export const CAMPOS_FAMILIA = FAMILIA_FIJA.flatMap((p) => PARTES_FAMILIAR.map((parte) => `${p}_${parte}`));
 
+/** Los rangos de la guía de entrevista de la Fundación, en miles de RD$ al mes. */
+export const INGRESOS_PADRES = ["menos_5", "5_10", "10_20", "20_30", "30_40", "mas_40"] as const;
+
+/** Nivel de quien pasa la entrevista, según sus condiciones de vida. Lo elige una persona: el portal no lo propone. */
+export const NIVELES_ENTREVISTA = ["B1", "B2", "B3"] as const;
+export type NivelEntrevista = (typeof NIVELES_ENTREVISTA)[number];
+
+/** Desde que pasa la entrevista hasta que es becado se puede corregir el nivel. */
+export const ESTADOS_CON_NIVEL: readonly string[] = ["reclutado", "postulado", "academia_liderazgo"];
+
 export type ClavePaso = "personal" | "story" | "family" | "housing" | "health" | "review";
 
 /** Los pasos copian las secciones del expediente, en su mismo orden. */
@@ -40,7 +50,7 @@ export const PASOS_RECLUTAMIENTO: readonly { clave: ClavePaso; icono: LucideIcon
     clave: "housing",
     icono: Home,
     campos: [
-      "situacion_economica", "casa_propia", "tipo_casa", "bano_dentro", "habitaciones", "camas", "quienes_duermen_cama",
+      "ingreso_padres", "situacion_economica", "casa_propia", "tipo_casa", "bano_dentro", "habitaciones", "camas", "quienes_duermen_cama",
       "municipio", "sector", "comunidad", "ciudad_residencia", "pais_residencia", "direccion",
     ],
   },
@@ -143,8 +153,9 @@ export function esCampoClave(campo: string): boolean {
  * Borrador local por persona y por ficha: si se cae la señal en la casa del estudiante, lo
  * escrito no se pierde. Por persona porque el celular del liceo a veces se presta.
  */
-export function claveBorrador(usuarioId: string, fichaId: string | null, visitaId: string | null): string {
-  return `ge:reclutamiento:${usuarioId}:${fichaId ?? `nuevo${visitaId ? `:${visitaId}` : ""}`}`;
+export function claveBorrador(usuarioId: string, fichaId: string | null, precalificacionId: string | null): string {
+  // Con la precalificación en la clave: el borrador de un estudiante no aparece en la entrevista de otro.
+  return `ge:reclutamiento:${usuarioId}:${fichaId ?? `nuevo:${precalificacionId ?? ""}`}`;
 }
 
 /** La ficha a partir de un FormData (en el servidor): solo las claves conocidas y de texto. */
@@ -185,6 +196,7 @@ export const ETIQUETA_CAMPO: Record<string, string> = {
   por_que_vive_con_esa_persona: "whyLivesWith",
   hermanos_cantidad: "siblings",
   situacion_economica: "economicSituation",
+  ingreso_padres: "parentsIncome",
   casa_propia: "ownHouse",
   tipo_casa: "houseType",
   bano_dentro: "bathroom",
@@ -210,6 +222,7 @@ export type TipoCampo = "texto" | "area" | "fecha" | "numero" | "tel" | "email" 
 export const TIPO_CAMPO: Record<string, TipoCampo> = {
   liceo_id: "opciones",
   genero: "opciones",
+  ingreso_padres: "opciones",
   casa_propia: "opciones",
   bano_dentro: "opciones",
   municipio: "opciones",

@@ -140,7 +140,8 @@ export function planoDeLeido(leido: ExpedienteLeido): Plano {
     if (!vacio(valor)) plano[campo] = String(valor);
   };
 
-  for (const [campo, valor] of Object.entries(leido.valores)) poner(campo, valor);
+  // El ingreso de los padres solo existe en la entrevista de reclutamiento: el formulario del papel no lo tiene.
+  for (const [campo, valor] of Object.entries(leido.valores)) if (campo !== "ingreso_padres") poner(campo, valor);
   poner("fecha_nacimiento", leido.fecha_nacimiento);
   for (const [p, f] of Object.entries(leido.familiares)) for (const [dato, valor] of Object.entries(f ?? {})) poner(`${p}_${dato}`, valor);
 

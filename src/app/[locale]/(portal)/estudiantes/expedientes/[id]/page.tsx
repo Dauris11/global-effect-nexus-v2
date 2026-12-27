@@ -3,7 +3,7 @@ import { ChevronLeft, FileQuestion } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { FichaFamilia, FichaInformacion, FichaPerfil, FichaSalud } from "@/components/expedientes/detalle/fichas";
+import { FichaFamilia, FichaInformacion, FichaNivel, FichaPerfil, FichaSalud } from "@/components/expedientes/detalle/fichas";
 import { FichaCompleta } from "@/components/expedientes/ficha-completa";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { AlertasAcademicas } from "@/components/expedientes/alertas-academicas";
@@ -352,6 +352,8 @@ export default async function PaginaExpediente({
               <>
                 <FichaInformacion e={expediente} tiempo={tiempo} />
                 <FichaPerfil e={expediente} />
+                {/* Solo para quien decide el primer filtro; el estudiante no lo ve en su portal. */}
+                {puedeEditar && <FichaNivel estudianteId={expediente.id} />}
               </>
             ),
             family: (

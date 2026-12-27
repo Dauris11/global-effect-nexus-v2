@@ -9,9 +9,11 @@ import { requerirUsuario } from "@/lib/auth";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { nombresParecidos } from "@/lib/gradua";
 import { MAXIMO_DOCUMENTO_OCR } from "@/lib/ia";
-import { borradorDeEntrada, fusionarGrados, pendientesDeRevisar, promediosDelRecord, validarRecord, type ErrorRecord, type GradoLiceo } from "@/lib/record-liceo";
+import { borradorDeEntrada, fusionarGrados, pendientesDeRevisar, validarRecord, type ErrorRecord, type GradoLiceo, type PromediosRecord } from "@/lib/record-liceo";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { borrarDocumento, subirMaterial } from "@/lib/supabase/almacen";
+import { tipoPorFirma } from "@/lib/tipo-por-firma";
+import { escribirRecordConfirmado } from "@/server/record-liceo/guardar";
 import { leerRecordDeArchivo } from "@/server/record-liceo/lectura";
 import { leerArchivos } from "@/server/subidas/leer";
 
@@ -67,16 +69,6 @@ async function usuarioConPermiso() {
   const usuario = await requerirUsuario();
 
   return usuarioTienePermiso(usuario, "expedientes.escribir") ? usuario : null;
-}
-
-/** El tipo real sale de los primeros bytes, no del que declare el navegador. */
-function tipoPorFirma(b: Uint8Array): { mime: string; ext: string } | null {
-  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { mime: "image/jpeg", ext: "jpg" };
-  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return { mime: "image/png", ext: "png" };
-  if (String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return { mime: "image/webp", ext: "webp" };
-  if (String.fromCharCode(...b.slice(0, 5)) === "%PDF-") return { mime: "application/pdf", ext: "pdf" };
-
-  return null;
 }
 
 function jsonDe(d: FormData, clave: string): unknown {
@@ -217,46 +209,17 @@ export async function confirmarRecordLiceo(_p: EstadoRecordLiceo, d: FormData): 
 
   if (!existe) return { estado: "no_encontrado" };
 
-  // Los promedios SIEMPRE se recalculan aquí, de las notas ya validadas.
-  const promedios = promediosDelRecord(v.grados);
+  let promedios: PromediosRecord;
 
   try {
-    const recordId = await enTransaccion(async (c) => {
-      const r = await c.query<{ id: string }>(
-        `INSERT INTO record_liceo (estudiante_id, creado_por, confirmado_por, confirmado_at, borrador)
-         VALUES ($1, $2, $2, now(), NULL)
-         ON CONFLICT (estudiante_id) DO UPDATE SET confirmado_por = $2, confirmado_at = now(), borrador = NULL, updated_at = now()
-         RETURNING id`,
-        [estudianteId, usuario.id],
-      );
-      const id = r.rows[0].id;
+    const guardado = await enTransaccion((c) => escribirRecordConfirmado(c, estudianteId, usuario.id, v.grados));
 
-      // Se reemplaza lo confirmado por lo revisado: agregar el 6.º más adelante es
-      // editar el récord y volver a confirmar, y los dos promedios se recalculan.
-      await c.query(`DELETE FROM record_liceo_grado WHERE record_id = $1`, [id]);
-
-      for (const g of v.grados) {
-        const rg = await c.query<{ id: string }>(
-          `INSERT INTO record_liceo_grado (record_id, grado, anio_inicio, anio_fin, centro) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-          [id, g.grado, g.anioInicio, g.anioInicio + 1, g.centro],
-        );
-
-        for (const [i, n] of g.notas.entries()) {
-          await c.query(`INSERT INTO record_liceo_nota (grado_id, orden, materia, es_modulo, nota) VALUES ($1, $2, $3, $4, $5)`, [rg.rows[0].id, i + 1, n.materia, n.esModulo, n.nota]);
-        }
-      }
-
-      await c.query(`UPDATE archivo_academico SET pendiente = false WHERE record_liceo_id = $1`, [id]);
-      await c.query(`UPDATE estudiante SET promedio_secundaria = $2, promedio_secundaria_anual = $3 WHERE id = $1`, [estudianteId, promedios.global, promedios.anual]);
-
-      return id;
-    });
-
+    promedios = guardado.promedios;
     await registrar({
       usuarioId: usuario.id,
       accion: "record_liceo.confirmado",
       entidad: "record_liceo",
-      entidadId: recordId,
+      entidadId: guardado.id,
       datos: { grados: v.grados.length, notas: promedios.totalNotas, global: promedios.global, anual: promedios.anual },
     });
   } catch (error) {

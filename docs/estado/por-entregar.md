@@ -26,6 +26,9 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 ## Decisiones que faltan
 
+- [ ] **Niveles B1, B2 y B3 de la entrevista:** qué significa cada uno. Hoy los elige una persona y escribe por qué; el portal no propone ninguno (27 dic 2026).
+- [ ] **Quién aprueba la precalificación:** hoy, el mismo profesor; el director de Habitudes ve y puede decidir todas (27 dic 2026).
+
 - [ ] **Roy, arqueo n.º 6 de Caja General:** faltante de RD$ 100 sin asiento. Cómo se registra (26 dic 2026).
 - [ ] **Roy, apertura de Caja General:** si al abrirla se puede declarar un monto distinto al del último cierre o tiene que pasar por el cuadre, con su asiento (26 dic 2026).
 - [ ] **Administración y los aportes:** si debe seguir viendo el aporte y el monto de beca de cada patrocinador, también por Elly (26 dic 2026; hoy sí).

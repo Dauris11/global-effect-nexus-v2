@@ -12,14 +12,18 @@ import { HistorialEntrevistas } from "@/components/expedientes/historial-entrevi
 import { CaminoReclutado } from "@/components/habitudes/reclutamiento/camino-reclutado";
 import { IndicadorCompletitud } from "@/components/habitudes/reclutamiento/completitud";
 import { BotonImprimir, DecisionEntrevista, DecisionReclutado } from "@/components/habitudes/reclutamiento/decision-reclutado";
+import { CondicionesDeVida } from "@/components/habitudes/reclutamiento/condiciones-vida";
+import { NivelReclutado } from "@/components/habitudes/reclutamiento/nivel-reclutado";
 import { ResumenFicha } from "@/components/habitudes/reclutamiento/resumen-ficha";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link } from "@/i18n/navigation";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { completitud, ETIQUETA_CAMPO } from "@/lib/reclutamiento";
-import { candidatoReclutamiento, seguimientoDelReclutado } from "@/server/habitudes/reclutamiento";
+import { completitud, ESTADOS_CON_NIVEL, ETIQUETA_CAMPO } from "@/lib/reclutamiento";
+import { PromedioMinimo } from "@/components/habitudes/precalificacion/promedio-minimo";
+import { parametros } from "@/server/parametros/consultas";
+import { candidatoReclutamiento, nivelDelReclutado, seguimientoDelReclutado } from "@/server/habitudes/reclutamiento";
 
 const RUTA = "/habitudes/visitas/reclutamiento";
 
@@ -44,11 +48,13 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
   const usuario = await requerirPermiso("expedientes.postular");
   // El primer filtro es de Administración: el Director de Habitudes ve la ficha, pero no decide.
   const decide = usuarioTienePermiso(usuario, "expedientes.escribir");
-  const [t, { candidato: c, esDirector }, mensajes, seguimiento] = await Promise.all([
+  const [t, { candidato: c, esDirector }, mensajes, seguimiento, nivel, valores] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     candidatoReclutamiento(id),
     mensajesCliente(["habitudes", "records", "appUi"]),
     seguimientoDelReclutado(id),
+    nivelDelReclutado(id),
+    parametros(),
   ]);
 
   if (!c || !seguimiento) notFound();
@@ -106,6 +112,7 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
                 </span>
               )}
             </div>
+            {c.promedio_liceo !== null && <PromedioMinimo promedio={c.promedio_liceo} minimo={Number(valores["becas.promedio_liceo_minimo"]) || 89} />}
             {c.reclutado_por_nombre && (
               <PersonaConFoto nombre={c.reclutado_por_nombre} url={c.reclutador_foto} tamano="sm" secundario={t("recruiterRole")} />
             )}
@@ -160,7 +167,13 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
       {/* La entrevista la decide quien la hizo: la lista ya solo le trae sus fichas (o todas, al director). */}
       {c.estado === "entrevistado" && (
         <NextIntlClientProvider messages={mensajes}>
-          <DecisionEntrevista id={c.id} nombre={c.nombre} />
+          <DecisionEntrevista id={c.id} nombre={c.nombre} condiciones={<CondicionesDeVida ficha={c.ficha} />} />
+        </NextIntlClientProvider>
+      )}
+
+      {(nivel || ESTADOS_CON_NIVEL.includes(c.estado)) && (
+        <NextIntlClientProvider messages={mensajes}>
+          <NivelReclutado id={c.id} valor={nivel} editable={ESTADOS_CON_NIVEL.includes(c.estado)} />
         </NextIntlClientProvider>
       )}
 

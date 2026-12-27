@@ -288,7 +288,7 @@ export const MODULOS: Record<string, ModuloNav> = {
     id: "visitas",
     etiqueta: "visits",
     icono: Camera,
-    pestanas: [p("logVisit", "/habitudes/visitas/registrar"), p("recruitment", "/habitudes/visitas/reclutamiento")],
+    pestanas: [p("logVisit", "/habitudes/visitas/registrar"), p("prequalification", "/habitudes/visitas/precalificacion"), p("recruitment", "/habitudes/visitas/reclutamiento")],
   },
   recursos: { id: "recursos", etiqueta: "materials", icono: Library, pestanas: [p("materials", "/habitudes/materiales")] },
   evidencias: { id: "evidencias", etiqueta: "evidences", icono: FileText, pestanas: [p("evidences", "/habitudes/evidencias")] },

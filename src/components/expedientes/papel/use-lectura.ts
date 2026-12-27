@@ -7,8 +7,9 @@ const LECTURAS_A_LA_VEZ = 2;
 /**
  * Lee con la IA, de dos en dos, los expedientes en papel pendientes mientras haya una pantalla del papel abierta: la cola
  * o la revisión de otro. Si se cierran, siguen en la cola y se retoman al volver.
+ * `base` es la ruta de otra cola que se lea igual (la precalificación de Habitudes).
  */
-export function useLectura(pendientes: readonly string[], alTerminar?: () => void) {
+export function useLectura(pendientes: readonly string[], alTerminar?: () => void, base = "/api/expedientes/papel") {
   const [leyendo, setLeyendo] = useState<ReadonlySet<string>>(new Set());
   const [fallidos, setFallidos] = useState<ReadonlySet<string>>(new Set());
   // Lo ya pedido en esta visita: un fallo no se reintenta en bucle (cada intento cuesta).
@@ -18,7 +19,7 @@ export function useLectura(pendientes: readonly string[], alTerminar?: () => voi
     pedidos.current.add(id);
     setLeyendo((s) => new Set(s).add(id));
     setFallidos((s) => new Set([...s].filter((x) => x !== id)));
-    const bien = await fetch(`/api/expedientes/papel/${id}/leer`, { method: "POST" })
+    const bien = await fetch(`${base}/${id}/leer`, { method: "POST" })
       .then((r) => r.ok)
       .catch(() => false);
 

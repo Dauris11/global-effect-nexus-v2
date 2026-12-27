@@ -1,18 +1,18 @@
-// Prueba del reclutamiento desde una visita contra la base: la ficha queda enlazada a la visita y
-// en el liceo de la visita; otro profesor no puede usar esa visita ni ver o editar la ficha; los
-// obligatorios se exigen en el servidor; y la completitud («x/12») sale de la ficha cargada.
-// Crea un liceo, una visita y un estudiante TEMPORALES y los borra al final (CASCADE se lleva lo demás).
+// Prueba del reclutamiento desde una visita contra la base: la ficha hereda la visita y el liceo de la precalificación;
+// otro profesor no la ve ni la edita; los obligatorios se exigen en el servidor; y la completitud («x/12») sale de la
+// ficha cargada. Todo ocurre en una transacción que se deshace.
 // Uso: npx tsx scripts/probar-reclutamiento-visita-bd.ts
 import assert from "node:assert/strict";
 
-import { config } from "dotenv";
+import "./dobles-de-acciones";
+import { aplicarMigracion, enPrueba } from "./base-en-transaccion";
 
-config({ path: ".env.local" });
-
-const { consultar, consultarUna, pool } = await import("../src/lib/db");
+const { consultar, consultarUna } = await import("../src/lib/db");
 const { cargarCandidatos, guardarReclutadoEnBase } = await import("../src/server/habitudes/reclutamiento-nucleo");
 const { completitud } = await import("../src/lib/reclutamiento");
 
+await enPrueba(async (una) => {
+await aplicarMigracion(una, "0246_precalificacion_y_nivel.sql", "precalificacion");
 const usuarios = await consultar<{ id: string; nombre: string }>(`SELECT id, nombre FROM usuario ORDER BY created_at LIMIT 2`);
 assert.equal(usuarios.length, 2, "hacen falta dos usuarios");
 const profesorA = { usuarioId: usuarios[0].id, nombre: usuarios[0].nombre, esDirector: false };
@@ -33,10 +33,16 @@ const visita = await consultarUna<{ id: string }>(
 );
 assert.ok(visita);
 
+const previa = await consultarUna<{ id: string }>(
+  `INSERT INTO precalificacion (profesor_id, liceo_id, visita_id, nombre, estado) VALUES ($1, $2, $3, 'Zzprueba Reclutado Temporal', 'aprobado') RETURNING id`,
+  [profesorA.usuarioId, liceo.id, visita.id],
+);
+assert.ok(previa);
+
 const ficha = (extra: Record<string, string> = {}) => {
   const d = new FormData();
   const base: Record<string, string> = {
-    // Otro liceo a propósito: la visita manda y lo tiene que corregir.
+    // Otro liceo a propósito: la precalificación manda y lo tiene que corregir.
     liceo_id: otroLiceo.id,
     nombre: "Zzprueba Reclutado Temporal",
     fecha_nacimiento: "2009-05-10",
@@ -55,19 +61,16 @@ const ficha = (extra: Record<string, string> = {}) => {
 };
 
 let estudianteId: string | undefined;
-let fallo: unknown = null;
-
-try {
   const sinDatos = await guardarReclutadoEnBase(profesorA, ficha({ historia_de_vida: "", telefono: "" }));
   assert.equal(sinDatos.estado, "invalido");
   assert.deepEqual(sinDatos.faltan, ["telefono", "historia_de_vida"]);
   console.log("✓ el servidor exige los obligatorios del reclutamiento y dice cuáles faltan");
 
-  const ajena = await guardarReclutadoEnBase(profesorB, ficha({ visita_id: visita.id }));
-  assert.equal(ajena.estado, "no_permitido", "otro profesor no recluta desde una visita ajena");
-  console.log("✓ un profesor no puede reclutar desde la visita de otro");
+  const ajena = await guardarReclutadoEnBase(profesorB, ficha({ precalificacion_id: previa.id }));
+  assert.equal(ajena.estado, "sin_precalificacion", "otro profesor no entrevista al precalificado de otro");
+  console.log("✓ un profesor no puede entrevistar al precalificado de otro");
 
-  const r = await guardarReclutadoEnBase(profesorA, ficha({ visita_id: visita.id }));
+  const r = await guardarReclutadoEnBase(profesorA, ficha({ precalificacion_id: previa.id }));
   assert.equal(r.estado, "ok");
   assert.equal(r.esNuevo, true);
   assert.ok(r.id);
@@ -78,8 +81,8 @@ try {
     `SELECT visita_reclutamiento_id::text, liceo_id::text, estado::text, reclutado_por::text FROM estudiante WHERE id = $1`,
     [estudianteId],
   );
-  assert.deepEqual(fila, { visita_reclutamiento_id: visita.id, liceo_id: liceo.id, estado: "reclutado", reclutado_por: profesorA.usuarioId });
-  console.log("✓ la ficha queda enlazada a la visita, en el liceo de la visita y en «reclutado»");
+  assert.deepEqual(fila, { visita_reclutamiento_id: visita.id, liceo_id: liceo.id, estado: "entrevistado", reclutado_por: profesorA.usuarioId });
+  console.log("✓ la ficha queda enlazada a la visita, en el liceo de la visita y en «entrevistado»");
 
   const [propia] = await cargarCandidatos(profesorA, estudianteId);
   assert.ok(propia, "el profesor ve su ficha");
@@ -109,17 +112,5 @@ try {
   assert.equal(editada.visita_id, visita.id, "editar no borra el enlace a la visita");
   assert.equal(completitud(editada.ficha).llenos, 6, "−teléfono −historia +motivo +género");
   console.log("✓ editar conserva la visita, solo el dueño edita y la completitud se recalcula");
-} catch (error) {
-  fallo = error;
-} finally {
-  if (estudianteId) await consultarUna(`DELETE FROM estudiante WHERE id = $1`, [estudianteId]);
-  await consultarUna(`DELETE FROM habitudes_visita_evidencia WHERE id = $1`, [visita.id]);
-  await consultarUna(`DELETE FROM habitudes_liceo WHERE id = ANY($1::uuid[])`, [[liceo.id, otroLiceo.id]]);
-  await pool.end();
-}
-
-if (fallo) {
-  console.error(fallo);
-  process.exit(1);
-}
 console.log("\n✓ Reclutamiento desde la visita: todas las pruebas pasan");
+});

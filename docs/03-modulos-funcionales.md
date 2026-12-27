@@ -633,7 +633,7 @@ Funcionalidades:
   - Al cierre de la tanda el docente pone la nota final de la inscripción, que la deja aprobada o reprobada.
 
 ## MÓDULO 29: PROGRAMA HABITUDES Y HUB COLABORATIVO DOCENTE
-*Rutas: /habitudes/hoy, /habitudes/liceos, /habitudes/materiales, /habitudes/evidencias, /habitudes/visitas/registrar, /habitudes/visitas/reclutamiento, /habitudes/reportes (`/habitudes` a secas redirige a `/inicio`)*
+*Rutas: /habitudes/hoy, /habitudes/liceos, /habitudes/materiales, /habitudes/evidencias, /habitudes/visitas/registrar, /habitudes/visitas/precalificacion, /habitudes/visitas/reclutamiento, /habitudes/reportes (`/habitudes` a secas redirige a `/inicio`)*
 
 Espacio de trabajo y colaboración para el cuerpo docente y facilitadores del programa Habitudes, quienes asisten semanalmente a liceos de la comunidad a impartir clases.
 
@@ -643,6 +643,11 @@ Funcionalidades:
   - Soporte especializado para presentaciones (diapositivas PowerPoint/PDF) e imágenes didácticas, que son los recursos prioritarios utilizados en los liceos.
 - **Registro de Evidencias de Clases en Liceos:**
   - Módulo móvil para que los facilitadores suban fotografías de las sesiones impartidas, listas de asistencia y reportes breves de avance curricular directamente desde el terreno.
+- **Precalificación por récord de notas (migración `0246`):**
+  - Antes de entrevistar, el profesor anota a los estudiantes de sus liceos y sube su récord (foto o PDF). La IA propone las notas, él las corrige y el sistema calcula el promedio y lo compara con el mínimo de la Fundación.
+  - Aprobado, se abre la entrevista de reclutamiento con sus datos y sus notas. No aprobado, se borran sus datos y sus archivos.
+- **Nivel de la entrevista (B1, B2 o B3):**
+  - Lo elige una persona al aprobar la entrevista, con su motivo, viendo dónde vive, el tipo y la tenencia de la casa, el ingreso de los padres y en qué trabajan. Es reservado: no aparece en listas, impresos ni en el portal del estudiante.
 - **Canal de Coordinación Docente:**
   - Muro de avisos internos y coordinación entre profesores del programa para sincronizar temas y cronogramas de visitas escolares.
 

@@ -12,16 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
 import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
-import { codificarReferencia, extensionDe, type ReferenciaSubida } from "@/lib/subidas";
+import { codificarReferencia, repartirPorPersona, type ReferenciaSubida } from "@/lib/subidas";
 import { subirExpedienteEnPapel, type ResultadoSubir } from "@/server/expedientes/acciones-borradores";
-
-/** Cada PDF es un expediente; las fotos elegidas juntas son las páginas de uno solo. */
-function repartir(archivos: readonly ReferenciaSubida[]): ReferenciaSubida[][] {
-  const esPdf = (a: ReferenciaSubida) => extensionDe(a.nombre) === "pdf";
-  const fotos = archivos.filter((a) => !esPdf(a));
-
-  return [...archivos.filter(esPdf).map((a) => [a]), ...(fotos.length > 0 ? [fotos] : [])];
-}
 
 /**
  * Subir expedientes en papel, varios seguidos. Grupo y situación se eligen una vez para toda la tanda y se conservan al
@@ -40,7 +32,7 @@ export function SubirPapel({ grupoActual }: { grupoActual: number }) {
   const [vuelta, setVuelta] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [guardando, guardar] = useTransition();
-  const expedientes = repartir(archivos);
+  const expedientes = repartirPorPersona(archivos);
 
   const agregar = (seguir: boolean) => {
     if (!situacion) return setError(t("faltaSituacion"));

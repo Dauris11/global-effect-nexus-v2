@@ -299,9 +299,9 @@ export function HubRecursos({
             )}
             {puedePostular && (
               <Button asChild variant="secondary" size="sm">
-                <Link href="/habitudes/visitas/reclutamiento/nuevo">
+                <Link href="/habitudes/visitas/precalificacion">
                   <UserPlus className="size-4" aria-hidden />
-                  {t("recruitment.newBtn")}
+                  {t("recruitment.prequalifyBtn")}
                 </Link>
               </Button>
             )}

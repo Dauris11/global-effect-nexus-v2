@@ -2,15 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 
+import type { PoolClient } from "pg";
+
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
 import { consultar, enTransaccion } from "@/lib/db";
 import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
+import { precalificacionAprobada } from "@/server/habitudes/precalificacion";
 import { cargarCandidatos, esUuid, guardarReclutadoEnBase, type EstadoReclutamiento } from "@/server/habitudes/reclutamiento-nucleo";
 import { guardarTranscripcion, procesarEntrevista, type EstadoEntrevista } from "@/server/ia/entrevista-nucleo";
 import { responderPreguntas, type ResultadoGuia } from "@/server/ia/guia-entrevista";
+import { ESTADOS_CON_NIVEL, NIVELES_ENTREVISTA, type NivelEntrevista } from "@/lib/reclutamiento";
 import type { TramoRespuesta } from "@/lib/guia-entrevista";
 
 export type { EstadoReclutamiento };
@@ -20,6 +24,7 @@ const RUTA = "/habitudes/visitas/reclutamiento";
 
 function revalidarReclutamiento(id?: string) {
   revalidatePath(`/[locale]${RUTA}`, "page");
+  revalidatePath("/[locale]/habitudes/visitas/precalificacion", "page");
   if (id) revalidatePath(`/[locale]${RUTA}/${id}`, "page");
   revalidatePath("/[locale]/habitudes/liceos", "page");
   revalidatePath("/[locale]/estudiantes/expedientes", "page");
@@ -63,7 +68,7 @@ export async function guardarReclutadoHabitudesAction(
       accion: r.esNuevo ? "habitudes.candidato_reclutado" : "habitudes.candidato_actualizado",
       entidad: "estudiante",
       entidadId: r.id,
-      datos: { nombre: r.nombre, visitaId: String(datos.get("visita_id") ?? "") || null },
+      datos: { nombre: r.nombre, precalificacionId: r.esNuevo ? String(datos.get("precalificacion_id") ?? "") : null },
     });
   } catch (err) {
     // La ficha ya quedó guardada: un aviso que falla no debe hacer creer que se perdió.
@@ -170,10 +175,10 @@ export async function filtrarCandidatoHabitudesAction(
  * Entrevista con Elly desde el reclutamiento (dic 2026): el profesor de Habitudes entrevista al joven en su casa o
  * en el liceo y Elly propone los datos de la ficha. Puerta propia, no la del expediente: `expedientes.postular`
  * más `ia.usar`, y la MISMA regla que editar la ficha (solo las suyas; en `reclutado`, o en `postulado` si es el
- * director). Sin `id` (ficha nueva) solo se extrae: la transcripción se guarda al guardar la ficha.
+ * director). Sin `id` (ficha nueva) hace falta la precalificación aprobada (0246) y solo se extrae: la transcripción se guarda al guardar la ficha.
  */
-export async function entrevistaReclutadoAction(id: string | null, transcripcion: string): Promise<EstadoEntrevista> {
-  const puerta = await puertaEntrevista(id);
+export async function entrevistaReclutadoAction(id: string | null, transcripcion: string, precalificacionId: string | null = null): Promise<EstadoEntrevista> {
+  const puerta = await puertaEntrevista(id, precalificacionId);
 
   if (puerta.estado !== "ok") return { estado: puerta.estado };
   if (typeof transcripcion !== "string") return { estado: "invalida" };
@@ -186,14 +191,16 @@ export async function entrevistaReclutadoAction(id: string | null, transcripcion
  * `ia.usar`, y con ficha, la MISMA regla que editarla (solo las suyas; en entrevistado o reclutado, o en postulado si
  * es el director). La entrevista es solo del reclutador (reunión del 20 dic 2026): Administración ya no la tiene.
  */
-async function puertaEntrevista(id: string | null): Promise<{ estado: "ok"; usuarioId: string } | { estado: "no_permitido" | "invalida" }> {
+async function puertaEntrevista(id: string | null, precalificacionId: string | null): Promise<{ estado: "ok"; usuarioId: string } | { estado: "no_permitido" | "invalida" }> {
   const usuario = await requerirPermiso("expedientes.postular");
 
   if (!usuarioTienePermiso(usuario, "ia.usar")) return { estado: "no_permitido" };
   if (id !== null && (typeof id !== "string" || !esUuid(id))) return { estado: "invalida" };
 
+  const ctx = { usuarioId: usuario.id, nombre: usuario.nombre, esDirector: usuarioTienePermiso(usuario, "habitudes.supervisar") };
+
+  if (!id && !(typeof precalificacionId === "string" && (await precalificacionAprobada(ctx, precalificacionId)))) return { estado: "no_permitido" };
   if (id) {
-    const ctx = { usuarioId: usuario.id, nombre: usuario.nombre, esDirector: usuarioTienePermiso(usuario, "habitudes.supervisar") };
     const [c] = await cargarCandidatos(ctx, id);
 
     if (!c) return { estado: "invalida" };
@@ -207,8 +214,8 @@ async function puertaEntrevista(id: string | null): Promise<{ estado: "ok"; usua
  * Respuestas en vivo de la guía de preguntas: con el tramo reciente de lo transcrito, Elly propone la respuesta de las
  * preguntas que el reclutador ya hizo. No guarda nada: lo guardado es la entrevista al cerrarla, ya corroborada.
  */
-export async function responderGuiaAction(id: string | null, tramos: TramoRespuesta[]): Promise<ResultadoGuia | { estado: "no_permitido" | "invalida" }> {
-  const puerta = await puertaEntrevista(id);
+export async function responderGuiaAction(id: string | null, tramos: TramoRespuesta[], precalificacionId: string | null = null): Promise<ResultadoGuia | { estado: "no_permitido" | "invalida" }> {
+  const puerta = await puertaEntrevista(id, precalificacionId);
 
   if (puerta.estado !== "ok") return { estado: puerta.estado };
   if (!Array.isArray(tramos) || !tramos.every((t) => t && typeof t.id === "string" && typeof t.texto === "string")) {
@@ -218,8 +225,50 @@ export async function responderGuiaAction(id: string | null, tramos: TramoRespue
   return responderPreguntas(tramos.map((t) => ({ id: t.id, texto: t.texto })), puerta.usuarioId);
 }
 
+type NivelElegido = { nivel: NivelEntrevista; motivo: string };
+
+function nivelValido(n: { nivel: string; motivo: string } | null): NivelElegido | null {
+  const nivel = NIVELES_ENTREVISTA.find((x) => x === n?.nivel);
+  const motivo = String(n?.motivo ?? "").trim().slice(0, 1000);
+
+  return nivel && motivo ? { nivel, motivo } : null;
+}
+
+const escribirNivel = (c: PoolClient, estudianteId: string, n: NivelElegido, usuarioId: string) =>
+  c.query(
+    `INSERT INTO public.perfil_socioeconomico (estudiante_id, nivel, nivel_motivo, nivel_por, nivel_en) VALUES ($1, $2, $3, $4, now())
+     ON CONFLICT (estudiante_id) DO UPDATE SET nivel = EXCLUDED.nivel, nivel_motivo = EXCLUDED.nivel_motivo, nivel_por = EXCLUDED.nivel_por, nivel_en = now()`,
+    [estudianteId, n.nivel, n.motivo, usuarioId],
+  );
+
+/** Corregir el nivel después de la entrevista, o ponérselo a quien pasó antes de que existiera. */
+export async function cambiarNivelAction(id: string, nivel: string, motivo: string): Promise<EstadoDecisionEntrevista> {
+  const usuario = await requerirPermiso("expedientes.postular");
+  const elegido = nivelValido({ nivel, motivo });
+
+  if (!elegido) return { estado: "nivel_requerido" };
+  const ctx = { usuarioId: usuario.id, nombre: usuario.nombre, esDirector: usuarioTienePermiso(usuario, "habitudes.supervisar") };
+  const [candidato] = await cargarCandidatos(ctx, id);
+
+  if (!candidato) return { estado: "no_encontrado" };
+  if (!ESTADOS_CON_NIVEL.includes(candidato.estado)) return { estado: "invalido" };
+
+  try {
+    await enTransaccion((c) => escribirNivel(c, id, elegido, usuario.id));
+    // Qué nivel tiene se ve en su ficha, no en la bitácora, que la lee más gente.
+    await registrar({ usuarioId: usuario.id, accion: "habitudes.nivel_cambiado", entidad: "estudiante", entidadId: id, datos: {} });
+  } catch (err) {
+    console.error("[habitudes] Error al cambiar el nivel:", err);
+
+    return { estado: "error" };
+  }
+  revalidarReclutamiento(id);
+
+  return { estado: "ok" };
+}
+
 export type EstadoDecisionEntrevista = {
-  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "motivo_invalido" | "nota_requerida" | "error";
+  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "motivo_invalido" | "nota_requerida" | "nivel_requerido" | "error";
 };
 
 const MOTIVOS_DESCALIFICACION = { indice_academico: "Índice académico", condicion_vida: "Condición de vida" } as const;
@@ -228,6 +277,7 @@ const MOTIVOS_DESCALIFICACION = { indice_academico: "Índice académico", condic
  * Resultado de la entrevista (reunión del 20 dic 2026). Lo decide el MISMO reclutador que entrevistó (o el director,
  * que ve todas las fichas): es quien estuvo con el joven. Sin cambiar estados a mano:
  * - `aprobar`: `entrevistado` → `reclutado`, y le llega a Administración para el primer filtro.
+ *   Lleva el nivel (B1, B2 o B3) con su porqué: lo elige esa persona, y no va ni al camino ni al aviso.
  * - `descalificar`: `entrevistado` → `no_calificado`, con motivo cerrado (índice académico o condición de vida) y una
  *   nota obligatoria, porque al joven se le entrega un informe con la razón.
  */
@@ -236,6 +286,7 @@ export async function decidirEntrevistaAction(
   decision: "aprobar" | "descalificar",
   motivo: string | null = null,
   nota = "",
+  nivel: { nivel: string; motivo: string } | null = null,
 ): Promise<EstadoDecisionEntrevista> {
   const usuario = await requerirPermiso("expedientes.postular");
 
@@ -248,6 +299,10 @@ export async function decidirEntrevistaAction(
     if (clave !== "indice_academico" && clave !== "condicion_vida") return { estado: "motivo_invalido" };
     if (!texto) return { estado: "nota_requerida" };
   }
+
+  const elegido = decision === "aprobar" ? nivelValido(nivel) : null;
+
+  if (decision === "aprobar" && !elegido) return { estado: "nivel_requerido" };
 
   // La misma visibilidad que la lista: el profesor solo decide sobre las fichas que él reclutó.
   const ctx = { usuarioId: usuario.id, nombre: usuario.nombre, esDirector: usuarioTienePermiso(usuario, "habitudes.supervisar") };
@@ -282,6 +337,8 @@ export async function decidirEntrevistaAction(
          VALUES ($1, 'entrevistado'::estado_estudiante, $2::estado_estudiante, $3, $4, $5::date)`,
         [id, nuevoEstado, usuario.id, motivoEtapa, claveDia()],
       );
+
+      if (elegido) await escribirNivel(c, id, elegido, usuario.id);
 
       return "ok" as const;
     });

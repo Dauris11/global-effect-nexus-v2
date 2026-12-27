@@ -82,3 +82,11 @@ export function revisarAntesDeSubir(
 
 /** `usuario/uuid.ext`: la única forma de ruta que el servidor firma y acepta de vuelta. */
 export const FORMA_RUTA = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]{1,5}$/;
+
+/** Una tanda de papeles, repartida: cada PDF es una persona y las fotos elegidas juntas son las páginas de una sola. */
+export function repartirPorPersona(archivos: readonly ReferenciaSubida[]): ReferenciaSubida[][] {
+  const esPdf = (a: ReferenciaSubida) => extensionDe(a.nombre) === "pdf";
+  const fotos = archivos.filter((a) => !esPdf(a));
+
+  return [...archivos.filter(esPdf).map((a) => [a]), ...(fotos.length > 0 ? [fotos] : [])];
+}

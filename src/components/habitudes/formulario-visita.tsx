@@ -125,7 +125,7 @@ export function FormularioVisita({
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <Button asChild size="lg">
-            <Link href={`/habitudes/visitas/reclutamiento/nuevo?visita=${guardada.id}`}>
+            <Link href={`/habitudes/visitas/precalificacion?visita=${guardada.id}`}>
               <UserPlus aria-hidden />
               {t("recruitFromVisit")}
             </Link>

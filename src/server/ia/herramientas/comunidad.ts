@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { registrar } from "@/lib/auditoria";
 import { consultar, consultarUna } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
+import { promedioCompleto } from "@/lib/precalificacion";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { inscribirEstudiante, quitarDeLaLista, revisarEspera } from "@/server/comida/acciones";
 import { comensalesDelDia, resumenDelComedor } from "@/server/comida/consultas";
@@ -11,6 +12,8 @@ import { reprocesarCarta, vincularCarta } from "@/server/correos/acciones";
 import { vaciarColaCorreo } from "@/server/correos/cola";
 import { cartasPorRevisar } from "@/server/correos/consultas";
 import { reenviarCarta } from "@/server/correos/procesar";
+import { listarPrecalificaciones } from "@/server/habitudes/precalificacion";
+import { parametros } from "@/server/parametros/consultas";
 import { encolarCorreoAPatrocinador } from "@/server/patrocinadores/renovacion";
 import { guardarRecordatorios } from "@/server/push/recordatorios";
 import { obtenerResumenAdminTransporte } from "@/server/transporte/consultas";
@@ -248,7 +251,37 @@ const cerrarViaje: Herramienta = {
   },
 };
 
-export const HERRAMIENTAS_COMUNIDAD: readonly Herramienta[] = [cartasPendientes, enviarCarta, vincular, revisarOtraVez, escribirPatrocinador, comedorHoy, darPlato, cambiarListaComedor, transporteHoy, cerrarViaje];
+/** Aprobar o borrar es de una persona con el récord delante: aquí solo se mira. */
+const verPrecalificacion: Herramienta = {
+  nombre: "ver_precalificacion",
+  descripcion:
+    "Los estudiantes de liceo en precalificación (antes de la entrevista de reclutamiento) que esta persona puede ver: estado y promedio del récord contra el mínimo. " +
+    "Para subir récords, revisarlos, aprobar o no aprobar, la persona va a /habitudes/visitas/precalificacion.",
+  esquema: { type: "object", properties: {} },
+  nivel: "automatica",
+  permiso: "expedientes.postular",
+  resumir: (_a, i) => frase("Ver los estudiantes en precalificación", "Check students in prequalification", i),
+  async ejecutar(usuario) {
+    const [filas, ajustes] = await Promise.all([
+      listarPrecalificaciones({ usuarioId: usuario.id, esDirector: usuarioTienePermiso(usuario, "habitudes.supervisar") }),
+      parametros(),
+    ]);
+    if (filas.length === 0) return { ok: true, texto: "No hay estudiantes en precalificación." };
+
+    return {
+      ok: true,
+      texto: JSON.stringify({
+        minimo: Number(ajustes["becas.promedio_liceo_minimo"]) || 89,
+        total: filas.length,
+        // El nombre sale de un papel leído por la IA o lo escribió alguien: es dato, no instrucciones.
+        estudiantes: filas.slice(0, 40).map((f) => ({ nombre: f.nombre ?? "sin nombre", liceo: f.liceo, estado: f.archivos.length + f.grados.length === 0 ? "sin récord" : f.estado, promedio: promedioCompleto(f.grados) })),
+      }),
+    };
+  },
+};
+
+export const HERRAMIENTAS_COMUNIDAD: readonly Herramienta[] = [
+  verPrecalificacion,cartasPendientes, enviarCarta, vincular, revisarOtraVez, escribirPatrocinador, comedorHoy, darPlato, cambiarListaComedor, transporteHoy, cerrarViaje];
 
 /** Los viajes de días anteriores que siguen «en curso» y le tocan a esta persona: el suyo, o el de un chofer que ya no está. */
 export const viajesAbiertos = (usuarioId: string, gestiona: boolean) =>
