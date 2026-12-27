@@ -14,6 +14,7 @@ import { ConfigurarReunion } from "@/components/bienestar/configurar-reunion";
 import { PlanillaServicios } from "@/components/bienestar/planilla-servicios";
 import { AsignarGrupos } from "@/components/bienestar/asignar-grupos";
 import { ExcusasDelMes, NuevaExcusa } from "@/components/bienestar/excusas";
+import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { cumpleElMes } from "@/lib/servicio-mensual";
@@ -23,7 +24,7 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { becadosConGrupo, planillaDelMes, ultimosDoceMeses } from "@/server/bienestar/consultas";
-import { mesesDeReunion } from "@/server/bienestar/reunion-mensual";
+import { mesesDeReunion, situacionDeReunion } from "@/server/bienestar/reunion-mensual";
 import { parametros } from "@/server/parametros/consultas";
 import { evidenciasDelMes } from "@/server/bienestar/evidencias";
 
@@ -60,9 +61,11 @@ export default async function PaginaServiciosMensuales({
   const meses = await ultimosDoceMeses();
   const elegido = MES.test(mes ?? "") && meses.includes(mes!) ? mes! : (meses[0] ?? "");
 
-  const [t, tl, filas, mensajes, evidencias, configurables, excusas, becados, ajustes] = await Promise.all([
+  const [t, tl, te, situacion, filas, mensajes, evidencias, configurables, excusas, becados, ajustes] = await Promise.all([
     getTranslations({ locale, namespace: "monthlyServices" }),
     getTranslations({ locale, namespace: "servicioMensual.lista" }),
+    getTranslations({ locale, namespace: "export" }),
+    situacionDeReunion(elegido),
     planillaDelMes(elegido),
     mensajesCliente(["monthlyServices", "comida", "estados", "servicioMensual"]),
     evidenciasDelMes(elegido),
@@ -107,6 +110,7 @@ export default async function PaginaServiciosMensuales({
               <SelectorMes meses={meses} valor={elegido} etiqueta={t("month")} />
             </Suspense>
             <NextIntlClientProvider messages={mensajes}>
+              {usuarioTienePermiso(usuario, "reuniones.pasar_lista") && situacion !== "sin_reunion" && <MenuExportar documentos={[{ tipo: "lista-reunion", etiqueta: te("docs.meetingAttendance"), params: { mes: elegido } }]} />}
               {puedeEscribir && <ConfigurarReunion key={elegido} mes={elegido} meses={configurables} />}
               {puedeEscribir && <NuevaExcusa equipo={{ mes: elegido, estudiantes: filas.map((f) => ({ id: f.estudiante_id, nombre: f.nombre })) }} />}
               {puedeAsignar && <AsignarGrupos estudiantes={becados} actual={Number(ajustes["becas.grupo_actual"])} />}

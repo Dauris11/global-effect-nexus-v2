@@ -1,3 +1,4 @@
+import { sqlEstadoEnFecha } from "@/server/expedientes/estado-en-fecha";
 import { randomBytes } from "node:crypto";
 
 import { consultar, consultarUna } from "@/lib/db";
@@ -15,6 +16,18 @@ const HOY = `(now() AT TIME ZONE 'America/Santo_Domingo')::date`;
 
 /** A quiénes les toca asistir: becados activos y quienes cursan la Academia (aún sin cuenta). Los demás, si quieren. */
 export const CONVOCADO = `e.tipo = 'becado' AND e.estado::text IN ('activo', 'academia_liderazgo')`;
+
+/** El día al que cuenta la reunión de un mes; sin fecha guardada (antes de la 0243), el último del mes. */
+const DIA_DE_REUNION = `(SELECT coalesce(public.fecha_reunion_mensual(m.mes), (to_date(m.mes, 'YYYY-MM') + interval '1 month - 1 day')::date) AS dia FROM (SELECT $1::text AS mes) m)`;
+
+/**
+ * Convocado a la reunión `d.dia`: en una ya celebrada manda la situación de ESE día, para que quien se graduó después no
+ * desaparezca de la lista y quien entró después no salga como ausente.
+ */
+const CONVOCADO_ESE_DIA = `CASE WHEN d.dia < ${HOY}
+  THEN e.tipo = 'becado' AND ${sqlEstadoEnFecha("e.id", "d.dia")} IN ('activo', 'academia_liderazgo')
+       AND coalesce(e.fecha_ingreso, (e.created_at AT TIME ZONE 'America/Santo_Domingo')::date) <= d.dia
+  ELSE ${CONVOCADO} END`;
 
 type Fila = Omit<ReunionMensual, "flyer"> & { flyer_ruta: string | null };
 
@@ -97,10 +110,11 @@ export async function listaDeReunion(mes: string): Promise<Convocado[]> {
             to_char(r.reunion_marcada_en AT TIME ZONE 'America/Santo_Domingo', 'HH24:MI') AS hora, u.nombre AS por,
             coalesce(c.reunion_excusada, false) AS excusado
        FROM estudiante e
+      CROSS JOIN ${DIA_DE_REUNION} d
        LEFT JOIN registro_servicio r ON r.estudiante_id = e.id AND r.mes = $1
        LEFT JOIN cumplimiento_mensual c ON c.estudiante_id = e.id AND c.mes = $1
        LEFT JOIN usuario u ON u.id = r.reunion_marcada_por
-      WHERE ${CONVOCADO}
+      WHERE (${CONVOCADO_ESE_DIA}) OR coalesce(r.asistio_reunion, false)
       ORDER BY e.grupo NULLS LAST, e.nombre`,
     [mes],
   );
@@ -139,12 +153,12 @@ type Marca = { estado: "ok" | "ya"; hora: string } | { estado: "no_convocado" };
 async function anotar(estudianteId: string, mes: string, via: "qr" | "lista", autorId: string): Promise<Marca> {
   const nueva = await consultarUna<{ hora: string }>(
     `INSERT INTO registro_servicio (estudiante_id, mes, asistio_reunion, reunion_via, reunion_marcada_en, reunion_marcada_por)
-     SELECT e.id, $2, TRUE, $3, now(), $4 FROM estudiante e WHERE e.id = $1 AND ${CONVOCADO}
+     SELECT e.id, $1, TRUE, $3, now(), $4 FROM estudiante e CROSS JOIN ${DIA_DE_REUNION} d WHERE e.id = $2 AND (${CONVOCADO_ESE_DIA})
      ON CONFLICT (estudiante_id, mes) DO UPDATE
         SET asistio_reunion = TRUE, reunion_via = EXCLUDED.reunion_via, reunion_marcada_en = EXCLUDED.reunion_marcada_en, reunion_marcada_por = EXCLUDED.reunion_marcada_por
       WHERE NOT registro_servicio.asistio_reunion
      RETURNING ${HORA_LLEGADA}`,
-    [estudianteId, mes, via, autorId],
+    [mes, estudianteId, via, autorId],
   );
 
   if (nueva) return { estado: "ok", hora: nueva.hora };

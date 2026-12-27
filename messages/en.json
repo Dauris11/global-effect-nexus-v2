@@ -11949,7 +11949,8 @@
       "reportStudents": "Students report",
       "reportSponsors": "Sponsors report",
       "reportOperations": "Operations report",
-      "expedienteCompleto": "Full record (file, grades and progress)"
+      "expedienteCompleto": "Full record (file, grades and progress)",
+      "meetingAttendance": "Monthly meeting attendance"
     },
     "reporte": {
       "exportar": "Export report",

@@ -260,7 +260,8 @@ export const MANUAL_COMUN: readonly TareaManual[] = [
       "Pulsa «{servicioMensual.lista.escanear}» y permite la cámara.",
       "Apunta al código que el estudiante enseña en su teléfono. Sale su nombre y puedes seguir con el próximo.",
       "A quien no traiga el código, búscalo en la lista y tócalo.",
-      "Si te equivocaste, tócalo otra vez para quitar la marca.",
+      "Si te equivocaste, tócalo otra vez para quitar la marca. También se puede corregir después de la reunión.",
+      "Para descargar la lista, pulsa «{export.button}» y elige PDF, Word, Excel o CSV.",
     ],
     despues: "Queda la hora y quién lo recibió. Quien envió una excusa aparece «{servicioMensual.lista.excusado}» y no cuenta como falta.",
     errores: [

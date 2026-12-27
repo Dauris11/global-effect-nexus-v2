@@ -15,6 +15,7 @@ import {
   documentoRiesgo,
 } from "./documentos/listas";
 import { documentoManual } from "./documentos/manual";
+import { documentoListaReunion } from "./documentos/reunion-mensual";
 import { documentoActaReunion, documentoTranscripcionReunion } from "./documentos/reuniones";
 import {
   documentoAsistenciaMateria,
@@ -55,6 +56,8 @@ export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
   // Sin permiso general: la baja quien dirige ESA reunión (organizador o `reuniones.gestionar`), también un estudiante.
   "acta-reunion": { permisos: [], puede: async (usuario, p) => Boolean((await reunionDeSala(p.get("id") ?? "", usuario))?.dirige), formatos: FORMATOS_DE["acta-reunion"], entidad: "reunion", construir: async (p) => (id(p) ? documentoActaReunion(id(p)!) : null) },
   "transcripcion-reunion": { permisos: [], puede: async (usuario, p) => Boolean((await reunionDeSala(p.get("id") ?? "", usuario))?.dirige), formatos: FORMATOS_DE["transcripcion-reunion"], entidad: "reunion", construir: async (p) => (id(p) ? documentoTranscripcionReunion(id(p)!) : null) },
+  // La misma puerta que la pantalla de pasar lista.
+  "lista-reunion": { permisos: ["reuniones.pasar_lista"], formatos: FORMATOS_DE["lista-reunion"], entidad: "servicio_mensual_fecha", construir: (p) => documentoListaReunion(p.get("mes") ?? "") },
   // Cada quien baja solo las tareas que su cuenta puede hacer: sin ninguna, no hay documento.
   manual: { permisos: [], puede: async () => true, formatos: FORMATOS_DE["manual"], entidad: "manual", construir: async (p, usuario) => documentoManual(p.get("parte"), usuario) },
   ficha: { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["ficha"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoFicha(id(p)!) : null) },

@@ -11949,7 +11949,8 @@
       "reportStudents": "Reporte de estudiantes",
       "reportSponsors": "Reporte de patrocinadores",
       "reportOperations": "Reporte de operaciones",
-      "expedienteCompleto": "Expediente completo (ficha, récord y avance)"
+      "expedienteCompleto": "Expediente completo (ficha, récord y avance)",
+      "meetingAttendance": "Lista de la reunión mensual"
     },
     "reporte": {
       "exportar": "Exportar el reporte",

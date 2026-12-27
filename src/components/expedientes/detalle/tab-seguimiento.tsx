@@ -10,12 +10,20 @@ import { fechaCorta, mesLargo } from "@/lib/fechas";
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
 import { ListaSanciones } from "@/components/sanciones/lista-sanciones";
 import type { Sancion } from "@/lib/sanciones";
-import type { SeguimientoExpediente } from "@/server/expedientes/seguimiento";
+import type { MesSeguimiento, SeguimientoExpediente } from "@/server/expedientes/seguimiento";
 import { verMontos } from "@/server/patrocinadores/montos";
 
 import { Paginado } from "@/components/app/paginado";
 const Marca = ({ si }: { si: boolean }) =>
   si ? <CheckCircle2 aria-label="sí" className="text-marca-700 mx-auto size-4" /> : <XCircle aria-label="no" className="text-tinta-3 mx-auto size-4" />;
+
+/** Asistió, excusa o falta; un guion si ese mes no hubo reunión o todavía no se celebra. */
+function Reunion({ m, excusado }: { m: MesSeguimiento; excusado: string }) {
+  if (m.reunion) return <Marca si />;
+  if (m.reunionExcusada) return <p className="text-meta">{excusado}</p>;
+
+  return m.reunionSituacion === "celebrada" ? <Marca si={false} /> : <p className="text-meta">—</p>;
+}
 
 export async function TabSeguimiento({ e, seg, sanciones, puedeEditar }: { e: ExpedienteCompleto; seg: SeguimientoExpediente; sanciones: readonly Sancion[]; puedeEditar: boolean }) {
   const [t, idioma] = await Promise.all([getTranslations("records"), getLocale()]);
@@ -28,12 +36,12 @@ export async function TabSeguimiento({ e, seg, sanciones, puedeEditar }: { e: Ex
           <p className="text-sm text-tinta-2">{t("v2.followUp.noMonths")}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[460px] text-sm">
+            <table className="w-full min-w-[540px] text-sm">
               <thead>
                 <tr className="text-tinta-3 border-b border-linea text-left text-xs">
                   <th className="py-2 font-medium">{t("v2.followUp.month")}</th>
                   <th className="w-24 py-2 text-center font-medium">{t("v2.followUp.service")}</th>
-                  <th className="w-24 py-2 text-center font-medium">{t("v2.followUp.meeting")}</th>
+                  <th className="w-44 py-2 text-center font-medium">{t("v2.followUp.meeting")}</th>
                   <th className="w-44 py-2 text-center font-medium">{t("v2.followUp.letter")}</th>
                 </tr>
               </thead>
@@ -42,7 +50,11 @@ export async function TabSeguimiento({ e, seg, sanciones, puedeEditar }: { e: Ex
                   <tr key={m.mes}>
                     <td className="py-2 capitalize">{mesLargo(m.mes, lang)}</td>
                     <td className="py-2">{!m.servicio && m.servicioExcusado ? <p className="text-meta text-center">{t("v2.followUp.excused")}</p> : <Marca si={m.servicio} />}</td>
-                    <td className="py-2">{!m.reunion && m.reunionSituacion !== "celebrada" && !m.reunionExcusada ? <p className="text-meta text-center">—</p> : !m.reunion && m.reunionExcusada ? <p className="text-meta text-center">{t("v2.followUp.excused")}</p> : <Marca si={m.reunion} />}</td>
+                    <td className="py-2 text-center">
+                      <Reunion m={m} excusado={t("v2.followUp.excused")} />
+                      {m.reunionFecha && <p className="text-meta">{[fechaCorta(m.reunionFecha, lang), m.reunionHora].filter(Boolean).join(" · ")}</p>}
+                      {m.reunionPor && <p className="text-meta">{t("v2.followUp.by", { name: m.reunionPor })}</p>}
+                    </td>
                     <td className="py-2 text-center"><InsigniaCarta estado={m.carta} /></td>
                   </tr>
                 ))}</Paginado>

@@ -34,6 +34,7 @@ export const FORMATOS_DE = {
   "reporte-equipo": TODOS,
   "reporte-ia": TODOS,
   "asistencia-materia": TODOS,
+  "lista-reunion": TODOS,
   "acta-reunion": TODOS,
   "transcripcion-reunion": TODOS,
   manual: ["pdf", "docx"],

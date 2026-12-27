@@ -15,6 +15,10 @@ export type MesSeguimiento = {
   servicioExcusado: boolean;
   reunionExcusada: boolean;
   reunionSituacion: SituacionReunion;
+  /** Cuándo fue la reunión de ese mes y, si asistió, a qué hora llegó y quién lo registró. */
+  reunionFecha: string | null;
+  reunionHora: string | null;
+  reunionPor: string | null;
   /** Derivado de `correo_patrocinador`: nadie lo marca a mano. */
   carta: EstadoCarta;
 };
@@ -73,7 +77,10 @@ export async function seguimientoDelEstudiante(estudianteId: string): Promise<Se
     consultar<MesSeguimiento>(
       `WITH rd AS (SELECT date_trunc('month', now() AT TIME ZONE 'America/Santo_Domingo')::date AS mes0),
             meses AS (SELECT to_char(d, 'YYYY-MM') AS mes
-                        FROM rd, generate_series(rd.mes0 - interval '11 months', rd.mes0, interval '1 month') d),
+                        FROM rd, generate_series(
+                               -- Un año, o desde su primera marca: la asistencia de antes también es suya.
+                               least(rd.mes0 - interval '11 months', (SELECT to_date(min(r0.mes), 'YYYY-MM') FROM registro_servicio r0 WHERE r0.estudiante_id = $1)),
+                               rd.mes0, interval '1 month') d),
             alta AS (SELECT to_char(fecha_ingreso, 'YYYY-MM') AS desde FROM estudiante e WHERE e.id = $1)
        SELECT m.mes,
               coalesce(r.hizo_servicio, false)   AS servicio,
@@ -81,6 +88,9 @@ export async function seguimientoDelEstudiante(estudianteId: string): Promise<Se
               coalesce(r.servicio_excusado, false) AS "servicioExcusado",
               coalesce(r.reunion_excusada, false)  AS "reunionExcusada",
               public.situacion_reunion_mensual(m.mes) AS "reunionSituacion",
+              public.fecha_reunion_mensual(m.mes)::text AS "reunionFecha",
+              to_char(rs.reunion_marcada_en AT TIME ZONE 'America/Santo_Domingo', 'HH24:MI') AS "reunionHora",
+              ru.nombre AS "reunionPor",
               -- Solo escribe carta quien tenía patrocinador ESE mes: una asignación que ya terminó,
                    -- o que empezó después, no obliga a nada.
               CASE WHEN NOT EXISTS (
@@ -93,6 +103,8 @@ export async function seguimientoDelEstudiante(estudianteId: string): Promise<Se
          FROM meses m
          CROSS JOIN alta
          LEFT JOIN cumplimiento_mensual r ON r.estudiante_id = $1 AND r.mes = m.mes
+         LEFT JOIN registro_servicio rs ON rs.estudiante_id = $1 AND rs.mes = m.mes AND rs.asistio_reunion
+         LEFT JOIN usuario ru ON ru.id = rs.reunion_marcada_por
          LEFT JOIN LATERAL (
                 SELECT bool_or(estado = 'reenviado' AND a_tiempo)                    AS ok,
                        bool_or(estado = 'retenido'  AND a_tiempo)                    AS rev,
@@ -100,7 +112,7 @@ export async function seguimientoDelEstudiante(estudianteId: string): Promise<Se
                   FROM correo_patrocinador
                  WHERE estudiante_id = $1 AND mes = m.mes) c ON TRUE
         -- Antes del ingreso no hay nada que seguir.
-        WHERE alta.desde IS NULL OR m.mes >= alta.desde
+        WHERE alta.desde IS NULL OR m.mes >= alta.desde OR rs.id IS NOT NULL
         ORDER BY m.mes DESC`,
       [estudianteId],
     ),

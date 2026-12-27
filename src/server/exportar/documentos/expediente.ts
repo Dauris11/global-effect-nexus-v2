@@ -1,7 +1,7 @@
 import sharp from "sharp";
 
 import { FAMILIA_FIJA } from "@/lib/expedientes";
-import { fechaLarga } from "@/lib/fechas";
+import { fechaLarga, mesLargo } from "@/lib/fechas";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { indiceDelEstudiante } from "@/server/academico/indice";
 import { obtenerExpediente } from "@/server/expedientes/consultas";
@@ -173,13 +173,28 @@ export async function documentoAvance(id: string): Promise<Documento | null> {
  * plan, uno tras otro. Se arma con los mismos tres documentos para que nunca digan cosas distintas.
  */
 export async function documentoExpedienteCompleto(id: string): Promise<Documento | null> {
-  const [ficha, record, avance] = await Promise.all([documentoFicha(id), documentoRecord(id), documentoAvance(id)]);
+  const [ficha, record, avance, seg] = await Promise.all([documentoFicha(id), documentoRecord(id), documentoAvance(id), seguimientoDelEstudiante(id)]);
 
   if (!ficha) return null;
   const bloques: Bloque[] = [...ficha.bloques];
 
   if (record) bloques.push({ tipo: "seccion", titulo: "Récord de notas" }, ...record.bloques);
   if (avance) bloques.push({ tipo: "seccion", titulo: "Avance en el plan de estudios" }, ...avance.bloques);
+
+  // Solo las reuniones que hubo: un mes cancelado o por celebrar no es ni asistencia ni falta.
+  const reuniones = seg.meses.filter((m) => m.reunion || m.reunionSituacion === "celebrada");
+
+  if (reuniones.length)
+    bloques.push(
+      { tipo: "seccion", titulo: "Reuniones mensuales" },
+      {
+        tipo: "tabla",
+        nombreHoja: "Reuniones mensuales",
+        columnas: ["Mes", "Fecha", "Asistencia", "Llegada", "Registró"],
+        alinear: ["l", "l", "l", "c", "l"],
+        filas: reuniones.map((m) => [mesLargo(m.mes, "es"), m.reunionFecha && fechaLarga(m.reunionFecha, "es"), m.reunion ? "Presente" : m.reunionExcusada ? "Con excusa" : "Ausente", m.reunionHora, m.reunionPor]),
+      },
+    );
 
   return { ...ficha, titulo: ficha.titulo.replace(/^Expediente de /, "Expediente completo de "), bloques, nombreArchivo: ficha.nombreArchivo.replace(/^expediente-/, "expediente-completo-") };
 }

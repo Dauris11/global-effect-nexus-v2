@@ -95,6 +95,8 @@ await enPrueba(async (una) => {
   assert.equal(await r.marcarEnLista(yo.estudiante, "2030-07", true, docente), "aun_no", "nadie marca antes de tiempo");
   console.log("✓ pase único, doble lectura, a mano, y nada antes del día");
 
+  await una("UPDATE estudiante SET fecha_ingreso = $2::date WHERE id = ANY($1)", [[yo.estudiante, otro.estudiante, academia], mas(-60)]);
+
   // 5 · Falta sin excusa; con excusa, no, desde que se envía.
   const deLista = async (id: string) => (await r.listaDeReunion(MES)).find((c) => c.id === id)!;
   assert.equal(await r.situacionDeReunion(MES), "por_celebrar", "hoy todavía no es una falta");
@@ -107,6 +109,42 @@ await enPrueba(async (una) => {
   assert.equal(await r.marcarEnLista(otro.estudiante, MES, true, docente), "ok", "excusado que llega queda presente");
   assert.equal((await deLista(academia)).asistio, true);
   console.log("✓ 5 · falta sin excusa; con excusa consta desde que se envía");
+
+  // La lista de una reunión pasada es la de ese día: quien se gradúa después sigue; quien entró después no aparece.
+  const nuevo = await becadoDePrueba(una, "Zz Nuevo");
+  assert.equal(await deLista(nuevo.estudiante), undefined, "entró hoy, la reunión fue ayer");
+  const falto = await becadoDePrueba(una, "Zz Falto");
+  await una("UPDATE estudiante SET fecha_ingreso = $2::date, estado = 'graduado' WHERE id = $1", [falto.estudiante, mas(-60)]);
+  await una("DELETE FROM estudiante_etapa WHERE estudiante_id = $1", [falto.estudiante]);
+  await una("INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, fecha_efectiva) VALUES ($1, 'activo', 'graduado', $2::date)", [falto.estudiante, hoy]);
+  assert.equal((await deLista(falto.estudiante)).asistio, false, "se graduó hoy: ayer estaba convocado y faltó");
+  assert.equal(await r.marcarEnLista(falto.estudiante, MES, true, docente), "ok", "y su marca se puede corregir");
+  assert.equal(await r.marcarEnLista(falto.estudiante, MES, false, docente), "ok");
+
+  // Descargar: los mismos datos en los cuatro formatos, sin el motivo de la excusa.
+  const { EXPORTACIONES } = await import("../src/server/exportar/catalogo");
+  const [{ documentoAPdf }, { documentoADocx }, { documentoAXlsx }, { documentoACsv }] = await Promise.all([import("../src/server/exportar/pdf"), import("../src/server/exportar/docx"), import("../src/server/exportar/xlsx"), import("../src/server/exportar/csv")]);
+  const bajar = (mes: string) => EXPORTACIONES["lista-reunion"].construir(new URLSearchParams({ mes }), {} as never);
+  await crearExcusa({ estudianteId: falto.estudiante, mes: MES, tipo: "reunion", motivo: "Zz motivo privado", autorId: docente, aprobada: true }).catch(() => null);
+  const doc = (await bajar(MES))!;
+  const csv = String(documentoACsv(doc));
+  assert.match(csv, /Zz Ana.*Presente.*Zz Docente/);
+  assert.ok(!csv.includes("motivo privado"));
+  for (const pesa of [(await documentoAPdf(doc, "hoy")).length, (await documentoADocx(doc, "hoy")).length, (await documentoAXlsx(doc)).length]) assert.ok(pesa > 1000);
+  assert.equal(await bajar("2031-04"), null, "mes sin reunión");
+  assert.equal(await bajar("2031-13"), null);
+  assert.deepEqual(EXPORTACIONES["lista-reunion"].permisos, ["reuniones.pasar_lista"]);
+  console.log("✓ la lista se descarga en PDF, Word, Excel y CSV, y la de una reunión pasada no pierde a nadie");
+
+  // En la ficha del estudiante, también sin cuenta del portal.
+  const { seguimientoDelEstudiante } = await import("../src/server/expedientes/seguimiento");
+  const suyo = (await seguimientoDelEstudiante(academia)).meses.find((m) => m.mes === MES);
+  if (MES <= hoy.slice(0, 7)) assert.deepEqual([suyo?.reunion, suyo?.reunionFecha, suyo?.reunionPor], [true, mas(-1), "Zz Docente"]);
+  const viejo = "2020-02";
+  await una("INSERT INTO registro_servicio (estudiante_id, mes, asistio_reunion, reunion_marcada_en, reunion_marcada_por) VALUES ($1, $2, true, now(), $3)", [academia, viejo, docente]);
+  const antigua = (await seguimientoDelEstudiante(academia)).meses.find((m) => m.mes === viejo)!;
+  assert.deepEqual([antigua.reunion, antigua.reunionPor, /^\d{2}:\d{2}$/.test(antigua.reunionHora!)], [true, "Zz Docente", true], "también la de hace años");
+  console.log("✓ la asistencia queda en la ficha del estudiante, con hora y quién la registró");
 
   // 6 · El personal la ve como opcional y nunca está en la lista.
   assert.equal((await calendario("2031-03"))[0].detalle, "opcional");

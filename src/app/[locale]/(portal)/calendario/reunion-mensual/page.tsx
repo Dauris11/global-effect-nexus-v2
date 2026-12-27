@@ -10,6 +10,7 @@ import { SelectorMes } from "@/components/app/selector-mes";
 import { ConfigurarReunion } from "@/components/bienestar/configurar-reunion";
 import { NuevaExcusa } from "@/components/bienestar/excusas";
 import { ListaReunion } from "@/components/bienestar/lista-reunion";
+import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { CalendarDays } from "@/components/ui/icon";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
@@ -38,8 +39,9 @@ export default async function PaginaReunionMensual({ params, searchParams }: { p
   const configura = usuarioTienePermiso(usuario, "operaciones.escribir");
   const hoy = diaEnRD();
 
-  const [t, foco, cercanas, meses, mensajes] = await Promise.all([
+  const [t, te, foco, cercanas, meses, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "servicioMensual.reunionMensual" }),
+    getTranslations({ locale, namespace: "export" }),
     reunionEnFoco(hoy),
     reunionesEntre(masDias(hoy, -190), masDias(hoy, 70)),
     mesesDeReunion(),
@@ -61,6 +63,7 @@ export default async function PaginaReunionMensual({ params, searchParams }: { p
             <Suspense fallback={null}>
               <SelectorMes meses={[...new Set([...cercanas.map((r) => r.mes), mes])].sort().reverse()} valor={mes} etiqueta={t("mes")} />
             </Suspense>
+            {situacion !== "sin_reunion" && <MenuExportar documentos={[{ tipo: "lista-reunion", etiqueta: te("docs.meetingAttendance"), params: { mes } }]} />}
             {configura && (
               <NextIntlClientProvider messages={mensajes}>
                 <NuevaExcusa equipo={{ mes, estudiantes: lista.map((c) => ({ id: c.id, nombre: c.nombre })) }} />
