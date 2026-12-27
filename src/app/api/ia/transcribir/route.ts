@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
 import { usuarioVerificado } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -22,12 +22,11 @@ export async function POST(peticion: NextRequest) {
   if (usuario.suplantando) return NextResponse.json({ error: "sinPermiso" }, { status: 409 });
   if (!usuarioTienePermiso(usuario, "ia.usar")) return NextResponse.json({ error: "sinPermiso" }, { status: 403 });
 
-  const proveedor = await proveedorDeVoz();
+  const [proveedor, leQuedaVoz, datos] = await Promise.all([proveedorDeVoz(), hayVozPara(usuario.id), peticion.formData().catch(() => null)]);
 
   if (!proveedor) return NextResponse.json({ error: "sin_servicio" }, { status: 503 });
-  if (!(await hayVozPara(usuario.id))) return NextResponse.json({ error: "sin_servicio" }, { status: 503 });
+  if (!leQuedaVoz) return NextResponse.json({ error: "sin_servicio" }, { status: 503 });
 
-  const datos = await peticion.formData().catch(() => null);
   const audio = datos?.get("audio");
 
   if (!(audio instanceof File) || audio.size === 0 || audio.size > MAXIMO_AUDIO || !audio.type.startsWith("audio/")) {
@@ -38,10 +37,12 @@ export async function POST(peticion: NextRequest) {
     NextResponse.json({ texto: (texto ?? "").trim().slice(0, 4000) }, { headers: { "Cache-Control": "private, no-store" } });
 
   const inicio = Date.now();
-  const anotar = (ok: boolean, dichos?: unknown) =>
-    registrarUsoVoz(usuario, { proveedor, caracteres: 0, segundos: segundosDeAudio(dichos, audio.size), latenciaMs: Date.now() - inicio, ok }).catch((error) =>
-      console.error("[dictado] no se pudo anotar el uso", error instanceof Error ? error.message : ""),
-    );
+  // Se anota después de contestar: quien habla está esperando ver su texto.
+  const anotar = (ok: boolean, dichos?: unknown) => {
+    const uso = { proveedor, caracteres: 0, segundos: segundosDeAudio(dichos, audio.size), latenciaMs: Date.now() - inicio, ok };
+
+    after(() => registrarUsoVoz(usuario, uso).catch((error) => console.error("[dictado] no se pudo anotar el uso", error instanceof Error ? error.message : "")));
+  };
 
   if (proveedor === "cloudflare") {
     const r = await correrModeloCloudflare(
@@ -53,7 +54,7 @@ export async function POST(peticion: NextRequest) {
     );
     const d = (await r?.json().catch(() => null)) as { result?: { text?: string; transcription_info?: { duration?: number } } } | null;
 
-    await anotar(typeof d?.result?.text === "string", d?.result?.transcription_info?.duration);
+    anotar(typeof d?.result?.text === "string", d?.result?.transcription_info?.duration);
 
     return typeof d?.result?.text === "string" ? respondeTexto(d.result.text) : NextResponse.json({ error: "fallo" }, { status: 502 });
   }
@@ -73,7 +74,7 @@ export async function POST(peticion: NextRequest) {
     });
 
     if (!respuesta.ok) {
-      await anotar(false);
+      anotar(false);
       console.error("[dictado] ElevenLabs respondió", respuesta.status);
 
       return NextResponse.json({ error: "fallo" }, { status: 502 });
@@ -81,7 +82,7 @@ export async function POST(peticion: NextRequest) {
 
     const { text, words } = (await respuesta.json()) as { text?: string; words?: { end?: number }[] };
 
-    await anotar(true, words?.at(-1)?.end);
+    anotar(true, words?.at(-1)?.end);
 
     return respondeTexto(text);
   } catch (error) {

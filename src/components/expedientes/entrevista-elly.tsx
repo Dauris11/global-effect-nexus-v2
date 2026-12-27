@@ -20,7 +20,8 @@ import type { EstadoEntrevista } from "@/server/ia/entrevista-nucleo";
  * y, al terminar, propone los datos de la ficha. A pantalla completa, como la conversación por voz.
  *
  * Primero un aviso: hay que decirle a la persona entrevistada que Elly está escuchando y tomando nota. Mientras
- * escucha se puede pausar; al pausar, lo transcrito se puede corregir a mano. «Terminar y llenar la ficha» guarda
+ * escucha se puede pausar; al pausar, lo transcrito se puede corregir a mano. Terminar pasa SIEMPRE por esa revisión
+ * (27 dic 2026: antes se la saltaba y perdía la última frase); «Confirmar y llenar la ficha» guarda
  * la transcripción en el historial y le pasa la lectura al formulario (`alLeer`), que marca los campos que llenó
  * Elly para revisarlos antes de guardar. Nada se guarda solo.
  *
@@ -50,19 +51,28 @@ export function EntrevistaElly({
   const propio = dictado ? td : t;
   const [abierta, setAbierta] = useState(abrirAlInicio);
   const [empezada, setEmpezada] = useState(false);
+  const [pausada, setPausada] = useState(false);
   const [error, setError] = useState<EstadoEntrevista["estado"] | null>(null);
   const [cerrando, iniciarCierre] = useTransition();
   const voz = useTranscripcion(idioma);
-  const guia = useGuiaEntrevista(`${voz.texto} ${voz.parcial}`, responder);
+  const guia = useGuiaEntrevista(voz.texto, voz.parcial, responder);
 
   const pausar = () => {
+    setPausada(true);
     voz.pausar();
     guia.forzar();
   };
 
   const empezar = () => {
+    setPausada(false);
     setEmpezada(true);
     setError(null);
+    voz.iniciar();
+  };
+
+  const seguir = () => {
+    setPausada(false);
+    guia.seguir();
     voz.iniciar();
   };
 
@@ -72,11 +82,10 @@ export function EntrevistaElly({
   };
 
   const terminar = () => {
-    voz.pausar();
-    const texto = `${voz.texto} ${voz.parcial}`.trim();
+    const texto = voz.texto.trim();
 
     if (!texto) return setError("vacia");
-    const enviado = responder ? textoParaCerrar(guia.respuestas, texto, MAXIMO_TRANSCRIPCION) : texto;
+    const enviado = responder ? textoParaCerrar(guia.paraCerrar(), texto, MAXIMO_TRANSCRIPCION) : texto;
 
     iniciarCierre(async () => {
       const r = await cerrar(enviado).catch((): EstadoEntrevista => ({ estado: "error" }));
@@ -89,6 +98,8 @@ export function EntrevistaElly({
     });
   };
 
+  // Mientras se abre el micrófono tampoco se escucha, y eso no es estar revisando.
+  const revisando = !voz.escuchando && !cerrando && (pausada || Boolean(voz.error));
   const fase = cerrando ? "pensando" : voz.escuchando ? "escuchando" : "espera";
 
   return (
@@ -130,8 +141,14 @@ export function EntrevistaElly({
               <div className={cn("flex min-h-0 w-full flex-1 flex-col gap-4 pt-4", responder ? "max-w-6xl lg:flex-row" : "max-w-3xl")}>
                 {/* En el móvil la guía va arriba: es lo que el reclutador consulta; lo transcrito es la prueba. */}
                 {responder && (
-                  <div className="order-first flex max-h-[45dvh] min-h-0 flex-col lg:order-last lg:max-h-none lg:w-[26rem] lg:shrink-0">
-                    {voz.escuchando || cerrando ? (
+                  <div
+                    className={cn(
+                      "order-first flex min-h-0 flex-col lg:order-last lg:max-h-none",
+                      // Al revisar, las respuestas son lo principal y ocupan el sitio grande.
+                      revisando ? "flex-1" : "max-h-[45dvh] lg:w-[26rem] lg:shrink-0",
+                    )}
+                  >
+                    {!revisando ? (
                       <PanelGuia guia={guia} escuchando={voz.escuchando} />
                     ) : (
                       <div className="min-h-0 flex-1 overflow-y-auto rounded-card border border-linea bg-card p-4">
@@ -140,15 +157,15 @@ export function EntrevistaElly({
                     )}
                   </div>
                 )}
-                <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-4">
-                  <div className={cn("scale-75", responder && "max-lg:hidden")}>
+                <div className={cn("flex min-h-0 w-full flex-col items-center gap-4", revisando && responder ? "shrink-0 lg:w-[24rem]" : "flex-1")}>
+                  <div className={cn("scale-75", responder && "max-lg:hidden", revisando && "hidden")}>
                     <AnimacionVoz fase={fase} />
                   </div>
-                  <p aria-live="polite" className={cn("text-section text-tinta font-semibold", responder ? "lg:-mt-6" : "-mt-6")}>
-                    {propio(`fase.${fase}`)}
+                  <p aria-live="polite" className={cn("text-section text-tinta font-semibold", !revisando && (responder ? "lg:-mt-6" : "-mt-6"))}>
+                    {revisando && voz.transcribiendo ? t("ultimaFrase") : revisando ? t("revisar") : fase === "espera" ? t("abriendo") : propio(`fase.${fase}`)}
                   </p>
 
-                  {voz.escuchando ? (
+                  {!revisando ? (
                     <div className="rounded-card border-linea bg-card min-h-0 w-full flex-1 overflow-y-auto border p-4">
                       <p className="text-body text-tinta whitespace-pre-wrap">
                         {voz.texto || (!voz.parcial && <span className="text-tinta-3">{t("vacioEscuchando")}</span>)}
@@ -156,7 +173,7 @@ export function EntrevistaElly({
                       </p>
                     </div>
                   ) : (
-                    <div className="flex min-h-0 w-full flex-1 flex-col gap-1.5">
+                    <div className={cn("flex min-h-0 w-full flex-1 flex-col gap-1.5", responder && "max-lg:h-28 max-lg:flex-none")}>
                       <label htmlFor="transcripcion-entrevista" className="text-label text-tinta-2 font-medium">
                         {t("corregir")}
                       </label>
@@ -177,21 +194,27 @@ export function EntrevistaElly({
                   )}
 
                   <div className="flex w-full flex-wrap items-center justify-center gap-3">
-                    {voz.escuchando ? (
+                    {!revisando && !cerrando ? (
                       <Button type="button" variant="secondary" size="lg" onClick={pausar}>
                         <Pause className="size-4" />
                         {t("pausar")}
                       </Button>
                     ) : (
-                      <Button type="button" variant="secondary" size="lg" onClick={voz.iniciar} disabled={cerrando}>
+                      <Button type="button" variant="secondary" size="lg" onClick={seguir} disabled={cerrando}>
                         <Mic className="size-4" />
                         {t("seguir")}
                       </Button>
                     )}
-                    <Button type="button" size="lg" onClick={terminar} cargando={cerrando}>
-                      <Sparkles className="size-4" />
-                      {propio("terminar")}
-                    </Button>
+                    {revisando || cerrando ? (
+                      <Button type="button" size="lg" onClick={terminar} cargando={cerrando} disabled={voz.transcribiendo}>
+                        <Sparkles className="size-4" />
+                        {propio("terminar")}
+                      </Button>
+                    ) : (
+                      <Button type="button" size="lg" onClick={pausar}>
+                        {t("terminarYRevisar")}
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>

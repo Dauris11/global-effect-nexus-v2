@@ -53,6 +53,9 @@ tope, habla el navegador. Detalle en `docs/estado/servicios-externos.md`.
   6 s o falla, esa lectura termina con la voz del navegador.
 - Se oye con el botón de leer de cada respuesta o con el interruptor «Leer las respuestas en
   voz alta». El modo conversación (manos libres) se retiró y volvió el mismo 12 dic 2026 con diseño nuevo: botón «Conversar» del widget, ventana propia a pantalla completa con animación grande y subtítulos (`ventana-conversacion.tsx` + `use-conversacion.ts`), también en el chat de pantalla completa; al callar se envía, Elly contesta con esta voz y el micrófono se reabre.
+- **Ritmo:** `RITMO_VOZ` (`src/lib/voz.ts`), 1.12 en español y 1 en inglés desde el 27 dic 2026 (antes 1 en los dos). Se aplica al reproducir, sin cambiar el tono.
+- El audio suena mientras llega (`audio-en-flujo.ts`); en iPhone se espera el archivo entero.
+- Sin el dictado del navegador (app instalada, Vivaldi, Brave, Firefox) se graba con `grabar-frases.ts`, que corta en las pausas (`src/lib/deteccion-voz.ts`): la conversación se manda sola al callar.
 - `pronunciarParaVoz` (`src/lib/voz.ts`): «Elly» → «Eli» en español y «Global Effect 360» →
   «three sixty» en inglés.
 - Safari solo deja sonar audio después de un toque: el primer toque en la página

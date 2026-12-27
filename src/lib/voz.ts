@@ -122,6 +122,12 @@ export const SIMILITUD_VOZ_ELLY = 0.8;
 export const VELOCIDAD_VOZ_ELLY = 1.05;
 
 /**
+ * Ritmo al reproducir, sin cambiar el tono (27 dic 2026: en español sonaba lenta y robótica). Se hace en el navegador
+ * porque la voz de Cloudflare ignora la velocidad que se le pide. Antes era 1 en los dos idiomas.
+ */
+export const RITMO_VOZ: Record<"es" | "en", number> = { es: 1.12, en: 1 };
+
+/**
  * Lo más largo que el servidor acepta por petición. `trocearParaVoz` corta a 180;
  * el margen cubre la reescritura de pronunciación sin abrir la puerta a textos largos.
  */

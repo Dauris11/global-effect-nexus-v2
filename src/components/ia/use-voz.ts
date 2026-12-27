@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeConnection } from "@elevenlabs/client";
 
-import { elegirVoz, idiomaDeVoz, limpiarParaVoz, primerTrozoCorto, pronunciarParaVoz, trocearParaVoz } from "@/lib/voz";
+import { urlDeAudio } from "@/components/ia/audio-en-flujo";
+import { grabarFrases, transcribirAudio, type FrasesGrabadas } from "@/components/ia/grabar-frases";
+import { colaEnOrden } from "@/lib/deteccion-voz";
+import { RITMO_VOZ, elegirVoz, idiomaDeVoz, limpiarParaVoz, primerTrozoCorto, pronunciarParaVoz, trocearParaVoz } from "@/lib/voz";
 
 /**
  * Voz de Elly AI en el navegador: dictar (voz → texto) y hablar (texto → voz).
@@ -66,8 +69,16 @@ function empezar(r: Reconocimiento, pista?: () => MediaStreamTrack | null) {
 /** Errores tras los que volver a encender el reconocimiento solo repite el fallo (y hace parpadear el micrófono). */
 const ERRORES_FATALES = new Set(["not-allowed", "service-not-allowed", "network", "audio-capture", "language-not-supported"]);
 
-/** Cada tramo de grabación del respaldo: corto para que el texto vaya llegando, largo para no partir tanto las frases. */
-const TRAMO_MS = 20_000;
+/** Entrevista: una pausa corta cierra la frase, y una muy larga se corta para que el texto no se haga esperar. */
+const FRASE_ENTREVISTA = { silencioMs: 600, maximoMs: 10_000, vacioMs: 4_000 };
+
+/** Dictar o conversar: más paciencia, porque callar un segundo MANDA lo dicho. */
+const FRASE_DICTADO = { silencioMs: 1_100, maximoMs: 60_000, vacioMs: 8_000 };
+
+const AUDIO_MICROFONO = { echoCancellation: true, noiseSuppression: true, autoGainControl: true } as const;
+
+/** El servidor ya dijo que no hay transcripción en vivo: no se vuelve a preguntar en la visita (cada pregunta retrasa el micrófono). */
+let sinPaseEnVivo = false;
 
 /**
  * Escucha larga para la entrevista de ingreso: modo continuo y, como Chrome corta solo tras un silencio o un
@@ -81,7 +92,7 @@ const TRAMO_MS = 20_000;
  *
  * Sin el servicio del navegador («network»), la entrevista se transcribe EN VIVO con ElevenLabs Scribe v2 Realtime
  * (21 dic 2026): el texto llega mientras se habla, no cada 20 s. Solo si eso no está disponible (sin clave, sin cupo)
- * se graba en tramos de 20 s que transcribe `/api/ia/transcribir`.
+ * se graba frase a frase (se corta en las pausas) y las transcribe `/api/ia/transcribir`.
  *
  * `pista` (sala nativa): oye el micrófono de la LLAMADA, que ya viene sin eco. Con el micrófono abierto aparte, lo que
  * dicen los demás por el altavoz se transcribiría como dicho por esta persona.
@@ -99,9 +110,11 @@ export function useTranscripcion(idioma: "es" | "en", pista?: () => MediaStreamT
   // Respaldo por grabación: el flujo del micrófono se pide UNA vez y se graba en tramos sobre él.
   const porGrabacion = useRef(false);
   const flujo = useRef<MediaStream | null>(null);
-  const grabadora = useRef<MediaRecorder | null>(null);
-  const reloj = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendientes = useRef(0);
+  const grabadora = useRef<FrasesGrabadas | null>(null);
+  /** El dictado del navegador entrega su última frase un instante después de pararlo. */
+  const [cerrando, setCerrando] = useState(false);
+  /** Frases dichas que aún se están transcribiendo: hasta que llegue a 0, al texto le falta el final. */
+  const [pendientes, setPendientes] = useState(0);
   const conexion = useRef<RealtimeConnection | null>(null);
   const reconexiones = useRef(0);
 
@@ -110,12 +123,13 @@ export function useTranscripcion(idioma: "es" | "en", pista?: () => MediaStreamT
 
     conexion.current = null;
     c?.close();
-    if (reloj.current) clearTimeout(reloj.current);
-    reloj.current = null;
-    if (grabadora.current?.state === "recording") grabadora.current.stop();
+    const g = grabadora.current;
+    const abierto = flujo.current;
+
     grabadora.current = null;
-    flujo.current?.getTracks().forEach((pista) => pista.stop());
     flujo.current = null;
+    // El micrófono se apaga después de cerrar la última frase, o se perdería su final.
+    void (g?.parar() ?? Promise.resolve()).finally(() => abierto?.getTracks().forEach((p) => p.stop()));
   }, []);
 
   useEffect(() => {
@@ -131,54 +145,51 @@ export function useTranscripcion(idioma: "es" | "en", pista?: () => MediaStreamT
     };
   }, [soltarMicrofono]);
 
-  const transcribirTramo = useCallback(
-    async (audio: Blob) => {
-      if (audio.size < 2000) return;
-      pendientes.current += 1;
-      setParcial("…");
-      const datos = new FormData();
+  const grabarPorFrases = useCallback(
+    (abierto: MediaStream) => {
+      const cola = colaEnOrden((frase) => setTexto((t) => (t ? `${t} ${frase}` : frase)));
+      let turnoParcial = 0;
+      let enCurso = false;
 
-      datos.set("audio", new File([audio], "entrevista.webm", { type: audio.type || "audio/webm" }));
-      datos.set("idioma", idioma);
-      try {
-        const respuesta = await fetch("/api/ia/transcribir", { method: "POST", body: datos });
-        const { texto: oido } = (await respuesta.json().catch(() => ({}))) as { texto?: string };
+      grabadora.current = grabarFrases(
+        abierto,
+        FRASE_ENTREVISTA,
+        async (audio) => {
+          const turno = cola.turno();
 
-        if (!respuesta.ok) setError("otro");
-        else if (oido?.trim()) setTexto((t) => (t ? `${t} ${oido.trim()}` : oido.trim()));
-      } catch {
-        setError("otro");
-      } finally {
-        pendientes.current -= 1;
-        if (pendientes.current === 0) setParcial("");
-      }
+          // Lo que se iba viendo de esta frase deja de valer cuando llega la definitiva.
+          turnoParcial += 1;
+          setPendientes((n) => n + 1);
+          // Un segundo intento: una frase perdida en una entrevista no se puede volver a pedir.
+          const oido = (await transcribirAudio(audio, idioma)) ?? (await transcribirAudio(audio, idioma));
+
+          if (oido === null) setError("otro");
+          cola.poner(turno, oido ?? "");
+          setPendientes((n) => n - 1);
+          setParcial("");
+        },
+        {
+          alParcial: async (audio) => {
+            if (enCurso) return;
+            enCurso = true;
+            const mio = turnoParcial;
+            const oido = await transcribirAudio(audio, idioma);
+
+            enCurso = false;
+            if (oido && mio === turnoParcial) setParcial(oido);
+          },
+        },
+      );
     },
     [idioma],
   );
 
-  // Un tramo = una grabación completa (con su cabecera), para que cada trozo se pueda transcribir solo.
-  const grabarTramo = useCallback(() => {
-    const tramo = () => {
-      if (!flujo.current || !quiere.current) return;
-      const trozos: Blob[] = [];
-      const g = new MediaRecorder(flujo.current);
-
-      g.ondataavailable = (e) => e.data.size && trozos.push(e.data);
-      g.onstop = () => void transcribirTramo(new Blob(trozos, { type: g.mimeType || "audio/webm" }));
-      grabadora.current = g;
-      g.start();
-      reloj.current = setTimeout(() => {
-        if (g.state === "recording") g.stop();
-        tramo();
-      }, TRAMO_MS);
-    };
-
-    tramo();
-  }, [transcribirTramo]);
-
   const grabar = useCallback(async () => {
     try {
-      flujo.current ??= await navigator.mediaDevices.getUserMedia({ audio: true });
+      const deLlamada = pista?.();
+
+      // De la llamada se oye una copia: al pausar se apaga la copia y no el micrófono de la reunión.
+      flujo.current ??= deLlamada?.readyState === "live" ? new MediaStream([deLlamada.clone()]) : await navigator.mediaDevices.getUserMedia({ audio: AUDIO_MICROFONO });
     } catch (e) {
       // NotAllowedError: lo negó el navegador o macOS (Ajustes del Sistema › Privacidad y seguridad › Micrófono).
       quiere.current = false;
@@ -189,15 +200,18 @@ export function useTranscripcion(idioma: "es" | "en", pista?: () => MediaStreamT
     }
     if (!quiere.current) return soltarMicrofono();
     setEscuchando(true);
-    grabarTramo();
-  }, [grabarTramo, soltarMicrofono]);
+    grabarPorFrases(flujo.current);
+  }, [grabarPorFrases, pista, soltarMicrofono]);
 
   // Para reabrir desde el propio `onclose` de la conexión sin que la función se cite a sí misma.
   const enVivoRef = useRef<() => Promise<boolean>>(async () => false);
 
   /** En vivo con ElevenLabs: devuelve `false` si no se pudo abrir (y entonces se graba por tramos). */
   const enVivo = useCallback(async (): Promise<boolean> => {
+    if (sinPaseEnVivo) return false;
     const r = await fetch("/api/ia/transcribir/pase", { method: "POST" }).catch(() => null);
+
+    if (r?.status === 503) sinPaseEnVivo = true;
     const { token } = ((await r?.json().catch(() => ({}))) ?? {}) as { token?: string };
 
     if (!r?.ok || !token || !quiere.current) return false;
@@ -313,6 +327,7 @@ export function useTranscripcion(idioma: "es" | "en", pista?: () => MediaStreamT
     };
     r.onend = () => {
       setParcial("");
+      setCerrando(false);
       const c = cortesRapidos.current;
       const ahora = Date.now();
 
@@ -354,6 +369,11 @@ export function useTranscripcion(idioma: "es" | "en", pista?: () => MediaStreamT
   }, [arrancar]);
 
   const pausar = useCallback(() => {
+    if (quiere.current && motor.current && !conexion.current && !grabadora.current) {
+      setCerrando(true);
+      // Si el navegador ya lo había cortado, su aviso de fin no llega: no se espera más que esto.
+      setTimeout(() => setCerrando(false), 2_000);
+    }
     quiere.current = false;
     motor.current?.stop();
     // En vivo, lo que se estaba oyendo al pausar se queda en el texto: si no, la última frase se perdería.
@@ -371,7 +391,7 @@ export function useTranscripcion(idioma: "es" | "en", pista?: () => MediaStreamT
     setEscuchando(false);
   }, [soltarMicrofono]);
 
-  return { soporta, escuchando, texto, parcial, error, iniciar, pausar, setTexto };
+  return { soporta, escuchando, texto, parcial, /** Falta texto por llegar de lo ya dicho. */ transcribiendo: cerrando || pendientes > 0, error, iniciar, pausar, setTexto };
 }
 
 // ── Dictado ───────────────────────────────────────────────────────────────────
@@ -395,8 +415,7 @@ export function useDictado({
   const motor = useRef<Reconocimiento | null>(null);
   // Respaldo con grabación: ver `/api/ia/transcribir`. Se queda elegido para la sesión una vez que el dictado del
   // navegador falló por red, para no hacer fallar a la persona en cada intento.
-  const grabadora = useRef<MediaRecorder | null>(null);
-  const corte = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const grabadora = useRef<{ parar: () => void; soltar: () => void } | null>(null);
   const porGrabacion = useRef(false);
 
   // Las funciones de quien usa el hook cambian en cada render; el motor guarda
@@ -415,7 +434,7 @@ export function useDictado({
 
     return () => {
       motor.current?.abort();
-      grabadora.current?.stop();
+      grabadora.current?.soltar();
     };
   }, []);
 
@@ -424,7 +443,7 @@ export function useDictado({
     let flujo: MediaStream;
 
     try {
-      flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
+      flujo = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_MICROFONO });
     } catch (e) {
       // NotAllowedError: lo negó el navegador o macOS (Ajustes del Sistema › Privacidad › Micrófono).
       setError(e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "permiso" : "otro");
@@ -432,43 +451,57 @@ export function useDictado({
       return;
     }
 
-    const trozos: Blob[] = [];
-    const grabacion = new MediaRecorder(flujo);
-
-    grabacion.ondataavailable = (e) => e.data.size && trozos.push(e.data);
-    grabacion.onstop = async () => {
-      flujo.getTracks().forEach((pista) => pista.stop());
-      if (corte.current) clearTimeout(corte.current);
-      setEscuchando(false);
+    // Se manda solo al callar, como el dictado del navegador: antes había que pulsar el botón o esperar un minuto.
+    let terminado = false;
+    let oido = false;
+    let mostrando = false;
+    let frases: FrasesGrabadas | null = null;
+    const terminar = async () => {
+      if (terminado) return;
+      terminado = true;
       grabadora.current = null;
+      setEscuchando(false);
+      await frases?.parar();
+      flujo.getTracks().forEach((pista) => pista.stop());
+      if (!oido) setError("sin_voz");
+    };
 
-      const audio = new Blob(trozos, { type: grabacion.mimeType || "audio/webm" });
+    frases = grabarFrases(
+      flujo,
+      FRASE_DICTADO,
+      async (audio) => {
+        // Una sola frase: al parar puede quedar el comienzo de otra, que no se manda.
+        if (oido) return;
+        oido = true;
+        void terminar();
+        const texto = await transcribirAudio(audio, idioma);
 
-      if (audio.size < 2000) return setError("sin_voz");
-
-      funciones.current.alParcial?.("…");
-      const datos = new FormData();
-      datos.set("audio", new File([audio], "dictado.webm", { type: audio.type }));
-      datos.set("idioma", idioma);
-
-      try {
-        const respuesta = await fetch("/api/ia/transcribir", { method: "POST", body: datos });
-        const { texto } = (await respuesta.json()) as { texto?: string };
-
-        if (!respuesta.ok) return setError("otro");
+        if (texto === null) return setError("otro");
         if (!texto) return setError("sin_voz");
         funciones.current.alParcial?.(texto);
         funciones.current.alFinal(texto);
-      } catch {
-        setError("otro");
-      }
-    };
+      },
+      {
+        alParcial: async (audio) => {
+          if (mostrando) return;
+          mostrando = true;
+          const texto = await transcribirAudio(audio, idioma);
 
-    grabadora.current = grabacion;
-    grabacion.start();
+          mostrando = false;
+          if (texto && !oido) funciones.current.alParcial?.(texto);
+        },
+        alVacio: () => void terminar(),
+      },
+    );
+    grabadora.current = {
+      parar: () => void terminar(),
+      // Al salir de la pantalla no queda a quién darle el texto: se corta sin mandarlo.
+      soltar: () => {
+        oido = true;
+        void terminar();
+      },
+    };
     setEscuchando(true);
-    // Un dictado es una frase o dos: a los 60 s se corta solo (y el audio cabe en el límite de la ruta).
-    corte.current = setTimeout(() => grabacion.state === "recording" && grabacion.stop(), 60_000);
   }, [idioma]);
 
   const iniciar = useCallback(() => {
@@ -542,7 +575,7 @@ export function useDictado({
 
   const detener = useCallback(() => {
     // Con grabación, parar es lo que manda el audio a transcribir.
-    if (grabadora.current?.state === "recording") return grabadora.current.stop();
+    if (grabadora.current) return grabadora.current.parar();
     motor.current?.stop();
     setEscuchando(false);
   }, []);
@@ -588,7 +621,7 @@ async function pedirAudio(texto: string, senal: AbortSignal): Promise<string> {
   if ([401, 403, 409, 503].includes(respuesta.status)) throw new SinVozPropia();
   if (!respuesta.ok) throw new Error(`voz ${respuesta.status}`);
 
-  return URL.createObjectURL(await respuesta.blob());
+  return urlDeAudio(respuesta);
 }
 
 /**
@@ -689,7 +722,7 @@ export function useHabla(idioma: "es" | "en") {
 
         locucion.lang = voz.current?.lang ?? idiomaDeVoz(idioma);
         if (voz.current) locucion.voice = voz.current;
-        locucion.rate = 1;
+        locucion.rate = RITMO_VOZ[idioma];
 
         if (i === trozos.length - 1) {
           const fin = () => {
@@ -733,12 +766,15 @@ export function useHabla(idioma: "es" | "en") {
           rechazar(new Error("audio"));
         };
         a.src = url;
+        // Después de `src`, que lo devuelve a 1. El tono no cambia: solo va más ligera.
+        a.preservesPitch = true;
+        a.playbackRate = RITMO_VOZ[idioma];
         a.play().catch((e: unknown) => {
           limpiar();
           rechazar(e);
         });
       }),
-    [],
+    [idioma],
   );
 
   const parar = useCallback(() => {
@@ -764,9 +800,13 @@ export function useHabla(idioma: "es" | "en") {
     let arrancado = false;
 
     const preparar = (texto: string) => pronunciarParaVoz(limpiarParaVoz(texto), idioma);
+    /** El trozo que suena ahora, para pedir el siguiente en cuanto exista y no al acabar este. */
+    let sonando = -1;
+    let adelantar: (i: number) => void = () => {};
     const empujar = (nuevos: string[]) => {
       if (nuevos.length === 0) return;
       cola.trozos.push(...nuevos);
+      if (sonando >= 0) adelantar(sonando + 1);
       cola.avisar?.();
     };
 
@@ -803,6 +843,10 @@ export function useHabla(idioma: "es" | "en") {
         promesas.set(i, promesa);
 
         return { promesa, control };
+      };
+
+      adelantar = (i) => {
+        if (turno.current === mio && i < cola.trozos.length && !promesas.has(i)) pedir(i);
       };
 
       for (let i = 0; ; i++) {
@@ -859,7 +903,8 @@ export function useHabla(idioma: "es" | "en") {
 
         vozPropia.current = true;
         // El siguiente trozo se pide mientras suena el actual: sin silencios entre frases.
-        if (i + 1 < cola.trozos.length && !promesas.has(i + 1)) pedir(i + 1);
+        sonando = i;
+        adelantar(i + 1);
 
         try {
           await reproducir(url);

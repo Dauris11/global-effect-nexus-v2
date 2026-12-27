@@ -79,7 +79,7 @@ pide que no se guarde el contenido, porque Elly recibe cédulas y notas.
 **Voz de Elly y transcripción (24 dic 2026).** Usan la misma dirección y el mismo pase de AI Gateway: Aura 2 para hablar y Whisper
 para transcribir. La voz se oye y se elige en Configuración › IA y gastos › Ajustes de Elly; `VOZ_PROVEEDOR`,
 `CLOUDFLARE_VOZ_ES` y `CLOUDFLARE_VOZ_EN` solo cuentan si no se ha elegido ninguna. La transcripción sigue al proveedor de la voz. Hay 10,000 «neurons» gratis al día para todo: unos 3,600 caracteres hablados o 214 minutos transcritos.
-Diferencia con ElevenLabs: en navegadores sin dictado propio, la transcripción llega cada 20 segundos y no palabra por palabra.
+Diferencia con ElevenLabs: en navegadores sin dictado propio, la transcripción llega frase a frase, al hacer una pausa (antes, cada 20 segundos), y no palabra por palabra. Palabra por palabra lo da Nova-3 (`@cf/deepgram/nova-3` por WebSocket, probado el 27 dic 2026: unos 0.2 s de retraso), pero gasta 836 neurons por minuto: unos 12 minutos gratis al día, compartidos con la voz, y después US$0.0092 por minuto con el plan de pago. La voz ignora el parámetro de velocidad: el ritmo se pone al reproducir (`RITMO_VOZ`).
 
 **Automatizaciones (24 dic 2026, sin publicar).** `cloudflare/automatizaciones` es un reloj: llama a `/api/cron/correos` cada minuto y una
 vez al día. Entra en el plan gratis. Para publicarlo, con la cuenta de Cloudflare:

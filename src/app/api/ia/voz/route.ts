@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
 import { usuarioVerificado } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -31,7 +31,8 @@ export async function POST(peticion: NextRequest) {
   }
 
   const cuerpo = (await peticion.json().catch(() => null)) as { texto?: unknown } | null;
-  const eleccion = await eleccionDeVoz();
+  // A la vez: cada consulta en fila se oye como silencio antes de que Elly hable.
+  const [eleccion, leQuedaVoz] = await Promise.all([eleccionDeVoz(), hayVozPara(usuario.id)]);
   const proveedor = await proveedorDeVoz(eleccion);
 
   if (!proveedor) return NextResponse.json({ error: "sin_voz" }, { status: 503 });
@@ -43,15 +44,15 @@ export async function POST(peticion: NextRequest) {
   }
 
   // Presupuesto de la voz (aparte del de texto) y tope diario de la persona: al llegar, se habla con la voz del navegador.
-  if (!(await hayVozPara(usuario.id))) return NextResponse.json({ error: "sin_voz" }, { status: 503 });
+  if (!leQuedaVoz) return NextResponse.json({ error: "sin_voz" }, { status: 503 });
 
   const inicio = Date.now();
   const audio = await audioDeElly(proveedor, texto, usuario.idioma, eleccion[usuario.idioma]);
 
   // También la fallida: sin costo, pero queda a la vista en el medidor.
-  await registrarUsoVoz(usuario, { proveedor, caracteres: texto.length, latenciaMs: Date.now() - inicio, ok: Boolean(audio?.body) }).catch(
-    (error) => console.error("[voz-elly] no se pudo anotar el uso", error instanceof Error ? error.message : ""),
-  );
+  const uso = { proveedor, caracteres: texto.length, latenciaMs: Date.now() - inicio, ok: Boolean(audio?.body) };
+
+  after(() => registrarUsoVoz(usuario, uso).catch((error) => console.error("[voz-elly] no se pudo anotar el uso", error instanceof Error ? error.message : "")));
 
   if (!audio?.body) return NextResponse.json({ error: "fallo" }, { status: 502 });
 

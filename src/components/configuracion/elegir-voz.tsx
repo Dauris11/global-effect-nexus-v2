@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
 import { Check, Pause, Volume2 } from "@/components/ui/icon";
-import { VOCES_CLOUDFLARE, type EleccionVoz } from "@/lib/voz";
+import { RITMO_VOZ, VOCES_CLOUDFLARE, type EleccionVoz } from "@/lib/voz";
 import { elegirVozDeElly } from "@/server/ia/acciones-voz";
 
 /**
@@ -22,13 +22,15 @@ export function ElegirVoz({ eleccion, lista }: { eleccion: EleccionVoz; lista: b
 
   useEffect(() => () => audio.current?.pause(), []);
 
-  async function oir(muestra: string) {
+  async function oir(idioma: "es" | "en", muestra: string) {
     const sonido = (audio.current ??= new Audio());
 
     sonido.pause();
     if (sonando === muestra) return setSonando(null);
     sonido.onended = () => setSonando(null);
     sonido.src = `/voces/${muestra}.mp3`;
+    // Al mismo ritmo con que hablará: si no, se elige una voz que luego suena distinta.
+    sonido.playbackRate = RITMO_VOZ[idioma];
     setSonando(muestra);
     try {
       await sonido.play();
@@ -71,7 +73,7 @@ export function ElegirVoz({ eleccion, lista }: { eleccion: EleccionVoz; lista: b
                       variant="outline"
                       size="icon"
                       aria-label={t(sonando === muestra ? "parar" : "oir", { voz: v.nombre })}
-                      onClick={() => void oir(muestra)}
+                      onClick={() => void oir(idioma, muestra)}
                     >
                       {sonando === muestra ? <Pause aria-hidden className="size-4" /> : <Volume2 aria-hidden className="size-4" />}
                     </Button>

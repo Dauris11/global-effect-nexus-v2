@@ -26,6 +26,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 ## Decisiones que faltan
 
+- [ ] **Transcripción palabra por palabra (Nova-3 de Cloudflare):** unos US$0.28 por entrevista de 30 minutos después de 12 minutos gratis al día, y necesita el plan de pago de Cloudflare (US$5 al mes). Falta decidir si se activa (27 dic 2026).
 - [ ] **Niveles V1, V2 y V3 de la entrevista:** el V1 es el más crítico (padres con RD$14,000 o menos, casa de zinc o madera, vive con sus abuelos). Los elige el profesor de Habitudes; el portal no propone ninguno. Falta, si se quiere, un ejemplo para V2 y V3 (27 dic 2026).
 - [ ] **Promedio por debajo del mínimo en la precalificación:** hoy avisa y deja aprobar; falta decidir si lo impide (27 dic 2026).
 - [ ] **Administración y las pantallas de Habitudes:** ve a los profesores y a sus estudiantes, pero en la base no tiene permiso para abrir Precalificación, Reclutamiento, Liceos ni Profesores hoy. Falta decidir si se le da (27 dic 2026).

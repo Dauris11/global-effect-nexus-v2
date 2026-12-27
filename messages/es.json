@@ -13833,7 +13833,7 @@
     "empezar": "Empezar a escuchar",
     "pausar": "Pausar",
     "seguir": "Seguir escuchando",
-    "terminar": "Terminar y llenar la ficha",
+    "terminar": "Confirmar y llenar la ficha",
     "corregir": "Transcripción (puedes corregirla antes de terminar)",
     "vacioEscuchando": "Elly está escuchando. Lo que se diga aparecerá aquí.",
     "fase": {
@@ -13861,13 +13861,17 @@
       "titulo": "Dictar el expediente",
       "salir": "Salir del dictado",
       "aviso": "Lee en voz alta lo que no se entendió, diciendo qué dato es: «la cédula es…», «el teléfono de la madre es…». Elly llena los campos y tú los revisas.",
-      "terminar": "Terminar y llenar los campos",
+      "terminar": "Confirmar y llenar los campos",
       "fase": {
         "escuchando": "Escuchando el dictado",
         "espera": "En pausa",
         "pensando": "Llenando los campos…"
       }
-    }
+    },
+    "terminarYRevisar": "Terminar y revisar",
+    "revisar": "Revisa antes de llenar la ficha",
+    "ultimaFrase": "Transcribiendo lo último que se dijo…",
+    "abriendo": "Abriendo el micrófono…"
   },
   "subidas": {
     "arrastra": "Arrastra un archivo aquí o",
@@ -13958,7 +13962,8 @@
       "obs_entorno": "Observación del facilitador: ¿existen cerca negocios de bebidas alcohólicas u otros que conducen a males sociales?",
       "obs_otra": "Observación del facilitador: alguna otra observación importante"
     },
-    "escuchandoRespuesta": "Escuchando la respuesta…"
+    "escuchandoRespuesta": "Escuchando la respuesta…",
+    "escribiendo": "Elly está anotando lo último…"
   },
   "salaNativa": {
     "titulo": "Sala de la reunión",

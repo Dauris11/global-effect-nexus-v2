@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Textarea } from "@/components/ui/textarea";
 import { CheckCircle2, Circle, Lock, Sparkles } from "@/components/ui/icon";
-import { GUIA_ENTREVISTA, MAXIMO_RESPUESTA, PREGUNTAS_GUIA, posicionesPreguntas, type TramoRespuesta } from "@/lib/guia-entrevista";
+import { GUIA_ENTREVISTA, MAXIMO_RESPUESTA, PREGUNTAS_GUIA, RESPUESTA_BORRADA, esPregunta, posicionesPreguntas, type TramoRespuesta } from "@/lib/guia-entrevista";
 import { cn } from "@/lib/utils";
 
 export type ResponderGuia = (tramos: TramoRespuesta[]) => Promise<{ estado: string; respuestas?: Record<string, string> }>;
@@ -14,8 +14,10 @@ export type ResponderGuia = (tramos: TramoRespuesta[]) => Promise<{ estado: stri
 const CON_RESPUESTA_HABLADA = new Set(PREGUNTAS_GUIA.filter((q) => q.claves.length > 0 && q.id !== "aviso_lectura").map((q) => q.id));
 
 /** Cada cuánto, como mínimo, se le pide a Elly que escriba respuestas, y cuánto tiene que haber crecido una respuesta. */
-const ESPERA_MS = 10_000;
-const CRECIMIENTO = 60;
+const ESPERA_MS = 3_000;
+const CRECIMIENTO = 40;
+/** Si Elly falla (p. ej. por límite de uso), cada intento espera el doble que el anterior, hasta esto. */
+const ESPERA_MAXIMA_MS = 30_000;
 /** Menos que esto después de la pregunta es la pregunta misma: aún no hay respuesta que leer. */
 const MINIMO_TRAMO = 25;
 
@@ -30,8 +32,11 @@ type Envio = { largo: number; cerrada: boolean };
  * llega la siguiente, la pregunta está «escuchando» y Elly va completando su respuesta a medida que el joven habla;
  * al hacerse la siguiente (o al pausar) se le pide una última vez y queda cerrada. Lo que el reclutador escribió o
  * corrigió no se vuelve a tocar.
+ *
+ * `parcial` es lo que se está oyendo y aún puede cambiar: marca la pregunta al momento, pero la respuesta se pide solo
+ * con texto definitivo (un parcial mal oído cerraría una pregunta antes de tiempo).
  */
-export function useGuiaEntrevista(texto: string, responder: ResponderGuia | undefined) {
+export function useGuiaEntrevista(texto: string, parcial: string, responder: ResponderGuia | undefined) {
   const [marcadas, setMarcadas] = useState<Record<string, boolean>>({});
   // Al marcar a mano, la pregunta se hizo «ahora»: su respuesta es lo que se diga desde este punto.
   const [manuales, setManuales] = useState<Record<string, number>>({});
@@ -39,23 +44,37 @@ export function useGuiaEntrevista(texto: string, responder: ResponderGuia | unde
   const [sinClave, setSinClave] = useState(false);
   const editadas = useRef(new Set<string>());
   const enviados = useRef(new Map<string, Envio>());
-  const ultima = useRef({ en: 0, enCurso: false });
+  const ultima = useRef({ en: 0, enCurso: false, espera: ESPERA_MS });
+  // Se terminó de escuchar: se pide todo lo que falte, también lo que se transcriba después de parar.
+  const cerrando = useRef(false);
+  const [escribiendo, setEscribiendo] = useState(false);
 
   const posiciones = useMemo(() => posicionesPreguntas(texto), [texto]);
-  const hecha = (id: string) => marcadas[id] ?? posiciones.has(id);
+  const oidas = useMemo(() => (parcial ? posicionesPreguntas(`${texto} ${parcial}`) : posiciones), [texto, parcial, posiciones]);
+  const hecha = (id: string) => marcadas[id] ?? oidas.has(id);
   const hechas = PREGUNTAS_GUIA.filter((q) => hecha(q.id)).map((q) => q.id);
 
   // Dónde empieza y dónde acaba lo dicho tras cada pregunta hecha.
   const inicios = hechas
-    .map((id) => ({ id, en: manuales[id] ?? posiciones.get(id) ?? -1 }))
+    .map((id) => {
+      const en = manuales[id] ?? posiciones.get(id) ?? -1;
+
+      return { id, en, corta: id in manuales || esPregunta(texto, en) };
+    })
     .filter((x) => x.en >= 0)
     .sort((a, b) => a.en - b.en);
-  const tramos = inicios.map((x, i) => ({
-    id: x.id,
-    texto: texto.slice(x.en, inicios[i + 1]?.en ?? texto.length),
-    cerrada: i < inicios.length - 1,
-  }));
-  const abierta = tramos.at(-1)?.id ?? null;
+  // Un tema mencionado al responder tiene su propio tramo, pero no corta la respuesta que se está dando.
+  const tramos = inicios.map((x) => {
+    const siguiente = inicios.find((y) => y.corta && y.en > x.en);
+
+    return { id: x.id, texto: texto.slice(x.en, siguiente?.en ?? texto.length), cerrada: siguiente !== undefined };
+  });
+  // La última que se oyó, aunque su pregunta todavía no sea texto definitivo.
+  const abierta =
+    hechas
+      .map((id) => ({ id, en: manuales[id] ?? oidas.get(id) ?? -1 }))
+      .sort((a, b) => a.en - b.en)
+      .at(-1)?.id ?? null;
 
   // Qué falta por pedir: una respuesta que creció lo bastante, o una pregunta recién cerrada que no se pidió cerrada.
   const porPedir = (forzado: boolean) =>
@@ -73,9 +92,9 @@ export function useGuiaEntrevista(texto: string, responder: ResponderGuia | unde
   // Cambia cuando una pregunta se cierra o su respuesta crece un escalón: entonces se revisa si toca pedir.
   const firma = tramos.map((tr) => `${tr.id}:${tr.cerrada ? "c" : Math.floor(tr.texto.length / CRECIMIENTO)}`).join(",");
 
-  // Sin `forzado` espera tiempo entre llamadas; forzado (al pausar) no, para que lo último no se quede en blanco.
-  const pedir = (forzado: boolean) => {
+  const pedir = () => {
     const u = ultima.current;
+    const forzado = cerrando.current;
 
     if (!responder || sinClave || u.enCurso) return;
     // Primero las que se acaban de cerrar: su respuesta ya no va a crecer.
@@ -84,14 +103,26 @@ export function useGuiaEntrevista(texto: string, responder: ResponderGuia | unde
       .slice(0, 12);
 
     if (lote.length === 0) return;
-    if (!forzado && Date.now() - u.en < ESPERA_MS && lote.every((tr) => !tr.cerrada)) return;
+    const fallando = u.espera > ESPERA_MS;
+
+    // Una pregunta recién cerrada no espera; el texto que sigue creciendo, sí. Tras un fallo esperan todas.
+    if (Date.now() - u.en < u.espera && (fallando || lote.every((tr) => !tr.cerrada))) return;
     u.enCurso = true;
+    setEscribiendo(true);
     u.en = Date.now();
     for (const tr of lote) enviados.current.set(tr.id, { largo: tr.texto.length, cerrada: tr.cerrada });
+    // Sin esto, un fallo al cerrar una pregunta la dejaba en blanco para siempre.
+    const repetir = () => {
+      for (const tr of lote) enviados.current.delete(tr.id);
+      u.espera = Math.min(ESPERA_MAXIMA_MS, u.espera * 2);
+    };
+
     responder(lote.map((tr) => ({ id: tr.id, texto: tr.texto })))
       .then((r) => {
-        if (r.estado === "sin_clave") setSinClave(true);
-        if (r.estado !== "ok" || !r.respuestas) return;
+        if (r.estado === "sin_clave") return setSinClave(true);
+        if (r.estado === "vacia") return;
+        if (r.estado !== "ok" || !r.respuestas) return repetir();
+        u.espera = ESPERA_MS;
         setRespuestas((antes) => {
           const nuevas = { ...antes };
 
@@ -100,12 +131,10 @@ export function useGuiaEntrevista(texto: string, responder: ResponderGuia | unde
           return nuevas;
         });
       })
-      .catch(() => {
-        // Si la llamada falla, se vuelve a pedir en la próxima vuelta.
-        for (const tr of lote) enviados.current.delete(tr.id);
-      })
+      .catch(repetir)
       .finally(() => {
         u.enCurso = false;
+        setEscribiendo(false);
       });
   };
   const pedirRef = useRef(pedir);
@@ -113,10 +142,10 @@ export function useGuiaEntrevista(texto: string, responder: ResponderGuia | unde
   useEffect(() => {
     pedirRef.current = pedir;
   });
-  useEffect(() => pedirRef.current(false), [firma]);
+  useEffect(() => pedirRef.current(), [firma]);
   // La espera mínima entre llamadas puede dejar una respuesta a medias si el joven calla: se revisa cada tanto.
   useEffect(() => {
-    const vuelta = setInterval(() => pedirRef.current(false), ESPERA_MS);
+    const vuelta = setInterval(() => pedirRef.current(), 1_000);
 
     return () => clearInterval(vuelta);
   }, []);
@@ -128,9 +157,19 @@ export function useGuiaEntrevista(texto: string, responder: ResponderGuia | unde
     sinClave,
     /** La pregunta cuya respuesta se está oyendo: la última hecha, mientras no se haga otra. */
     escuchando: (id: string) => id === abierta && CON_RESPUESTA_HABLADA.has(id),
-    forzar: () => pedir(true),
+    /** Elly está anotando respuestas ahora mismo. */
+    escribiendo,
+    forzar: () => {
+      cerrando.current = true;
+      pedir();
+    },
+    seguir: () => {
+      cerrando.current = false;
+    },
+    /** Las respuestas para llenar la ficha, con las que el entrevistador vació dichas como vacías. */
+    paraCerrar: () => ({ ...respuestas, ...Object.fromEntries([...editadas.current].filter((id) => !respuestas[id]?.trim()).map((id) => [id, RESPUESTA_BORRADA])) }),
     alternar: (id: string) => {
-      const ahora = !(marcadas[id] ?? posiciones.has(id));
+      const ahora = !hecha(id);
 
       setMarcadas((m) => ({ ...m, [id]: ahora }));
       if (ahora && !posiciones.has(id)) setManuales((m) => ({ ...m, [id]: texto.length }));
@@ -236,6 +275,14 @@ export function RevisionGuia({ guia }: { guia: GuiaEntrevista }) {
       <div className="space-y-1">
         <h3 className="text-section font-semibold text-tinta">{t("revisarTitulo")}</h3>
         <p className="text-body text-tinta-2">{t("revisarAyuda")}</p>
+        <p aria-live="polite" className="text-meta flex min-h-5 items-center gap-1.5 text-marca-700">
+          {guia.escribiendo && (
+            <>
+              <Sparkles aria-hidden className="size-4" />
+              {t("escribiendo")}
+            </>
+          )}
+        </p>
       </div>
       {hechas.length > 0 && <div className="space-y-4">{hechas.map((q) => campo(q.id))}</div>}
       <div className="space-y-4 rounded-card border border-linea p-4">

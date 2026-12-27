@@ -186,13 +186,18 @@ export function posicionesPreguntas(transcripcion: string): Map<string, number> 
   const posiciones = new Map<string, number>();
 
   for (const q of PREGUNTAS_GUIA) {
-    let primera = -1;
+    const donde: number[] = [];
 
     for (const clave of q.claves) {
-      const j = normal.indexOf(normalizarHabla(clave));
-      if (j >= 0 && (primera < 0 || j < primera)) primera = j;
+      const buscada = normalizarHabla(clave);
+
+      for (let j = normal.indexOf(buscada); j >= 0; j = normal.indexOf(buscada, j + 1)) donde.push(j);
     }
-    if (primera >= 0) posiciones.set(q.id, inicioDeFrase(transcripcion, origen[primera]));
+    if (donde.length === 0) continue;
+    const frases = donde.sort((a, b) => a - b).map((j) => inicioDeFrase(transcripcion, origen[j]));
+
+    // Preguntada manda sobre mencionada: «mis dos hermanos» en una respuesta no es la pregunta de los hermanos.
+    posiciones.set(q.id, frases.find((en) => esPregunta(transcripcion, en)) ?? frases[0]);
   }
 
   return posiciones;
@@ -211,6 +216,13 @@ function inicioDeFrase(texto: string, en: number): number {
   return en;
 }
 
+/** ¿La frase que empieza ahí es una pregunta? Sin signos (el dictado de Chrome no los pone) no se puede saber: se da por buena. */
+export function esPregunta(texto: string, en: number): boolean {
+  if (!/[¿?]/.test(texto)) return true;
+  // La respuesta puede venir sin punto y pegada a la pregunta siguiente: el «¿» también la termina.
+  return /^\s*(¿|[^.?!\n¿]*\?)/.test(texto.slice(en));
+}
+
 /** Las preguntas cuyas claves ya aparecen en lo transcrito. */
 export function preguntasDetectadas(transcripcion: string): Set<string> {
   return new Set(posicionesPreguntas(transcripcion).keys());
@@ -224,6 +236,9 @@ export const MAXIMO_TRANSCRIPCION = 60_000;
 
 /** Máximo por respuesta: una respuesta de entrevista larga se resume, no se copia entera. */
 export const MAXIMO_RESPUESTA = 1500;
+
+/** Lo que se le dice a Elly de una respuesta que el entrevistador borró: sin esto la volvería a sacar de lo transcrito. */
+export const RESPUESTA_BORRADA = "El entrevistador borró lo anotado: deja este dato vacío.";
 
 /**
  * Lo que se manda a Elly al cerrar: el acta con las respuestas que el reclutador corroboró y, después, la

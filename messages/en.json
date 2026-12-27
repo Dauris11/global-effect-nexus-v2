@@ -13833,7 +13833,7 @@
     "empezar": "Start listening",
     "pausar": "Pause",
     "seguir": "Keep listening",
-    "terminar": "Finish and fill the record",
+    "terminar": "Confirm and fill the record",
     "corregir": "Transcript (you can correct it before finishing)",
     "vacioEscuchando": "Elly is listening. What's said will appear here.",
     "fase": {
@@ -13861,13 +13861,17 @@
       "titulo": "Dictate the record",
       "salir": "Leave dictation",
       "aviso": "Read aloud what was not understood, saying which field it is: “the ID number is…”, “the mother's phone is…”. Elly fills in the fields and you check them.",
-      "terminar": "Finish and fill in the fields",
+      "terminar": "Confirm and fill in the fields",
       "fase": {
         "escuchando": "Listening to the dictation",
         "espera": "Paused",
         "pensando": "Filling in the fields…"
       }
-    }
+    },
+    "terminarYRevisar": "Finish and review",
+    "revisar": "Review before filling the record",
+    "ultimaFrase": "Transcribing the last thing said…",
+    "abriendo": "Opening the microphone…"
   },
   "subidas": {
     "arrastra": "Drag a file here or",
@@ -13958,7 +13962,8 @@
       "obs_entorno": "Facilitator's note: are there liquor stores or other businesses nearby that lead to social ills?",
       "obs_otra": "Facilitator's note: any other important observation"
     },
-    "escuchandoRespuesta": "Listening to the answer…"
+    "escuchandoRespuesta": "Listening to the answer…",
+    "escribiendo": "Elly is writing down the last answers…"
   },
   "salaNativa": {
     "titulo": "Meeting room",
