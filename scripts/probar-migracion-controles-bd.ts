@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { claveDia } from "../src/lib/fechas";
 import { enPrueba } from "./base-en-transaccion";
 
-const sql = readFileSync(process.argv[2] ?? "db/migrations/0239_controles_contables.sql", "utf8");
+const sql = readFileSync(process.argv[2] ?? "db/migrations/0241_controles_contables.sql", "utf8");
 
 await enPrueba(async (una) => {
   const { pool } = await import("../src/lib/db");
