@@ -448,6 +448,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             icono: Users,
             permiso: "reuniones.leer",
           },
+          { etiqueta: "monthlyMeeting", href: "/calendario/reunion-mensual", icono: ClipboardCheck, permiso: "reuniones.pasar_lista" },
           // La línea de tiempo cierra su propia puerta (junta datos
           // académicos y de operaciones), pero se ofrece solo a quien
           // lleva operaciones: es el que la va a usar de verdad.
@@ -742,6 +743,7 @@ const MENU_DOCENTE: AreaNav[] = [
             icono: Users,
             permiso: "reuniones.leer",
           },
+          { etiqueta: "monthlyMeeting", href: "/calendario/reunion-mensual", icono: ClipboardCheck, permiso: "reuniones.pasar_lista" },
           // La línea de tiempo cierra su propia puerta (junta datos
           // académicos y de operaciones), pero se ofrece solo a quien
           // lleva operaciones: es el que la va a usar de verdad.
@@ -831,6 +833,7 @@ const ENTRADAS_AGENDA_HABITUDES = (soloBusquedaAgenda: boolean): ItemNav[] => [
   { etiqueta: "calendar", href: "/calendario", icono: CalendarDays, universal: true, soloBusqueda: soloBusquedaAgenda },
   // Una reunión a la que los convocan se encuentra aquí y no escribiendo la dirección.
   { etiqueta: "meetings", href: "/calendario/reuniones", icono: Users, permiso: "reuniones.leer" },
+  { etiqueta: "monthlyMeeting", href: "/calendario/reunion-mensual", icono: ClipboardCheck, permiso: "reuniones.pasar_lista" },
 ];
 
 const MENU_HABITUDES: AreaNav[] = [
@@ -950,6 +953,7 @@ const MENU_CONTABILIDAD: AreaNav[] = [
           ...modulosDeGrupo("departamento").map(itemDeModulo),
           { etiqueta: "calendar", href: "/calendario", icono: CalendarDays, universal: true },
           { etiqueta: "meetings", href: "/calendario/reuniones", icono: Users, permiso: "reuniones.leer" },
+          { etiqueta: "monthlyMeeting", href: "/calendario/reunion-mensual", icono: ClipboardCheck, permiso: "reuniones.pasar_lista" },
           { etiqueta: "chatIaAdmin", href: "/chat-ia", icono: Bot, permiso: "ia.usar" },
         ],
       },
@@ -989,6 +993,7 @@ const MENU_CHOFER: AreaNav[] = [
           // Las reuniones a las que lo convocan; ya no la torre de control ni el
           // calendario corporativo, que no son de alguien al volante.
           { etiqueta: "meetings", href: "/calendario/reuniones", icono: Users, permiso: "reuniones.leer" },
+          { etiqueta: "monthlyMeeting", href: "/calendario/reunion-mensual", icono: ClipboardCheck, permiso: "reuniones.pasar_lista" },
         ],
       },
     ],

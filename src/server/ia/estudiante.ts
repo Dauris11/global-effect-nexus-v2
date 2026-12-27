@@ -7,6 +7,7 @@ import {
   mensajesDeConversacionUsuario,
   ultimaConversacionUsuario,
 } from "@/server/ia/conversaciones";
+import { estadoReunion } from "@/lib/servicio-mensual";
 import { envolverDatos } from "@/lib/ia-seguridad";
 import { NOTA_APROBADA, promedio } from "@/lib/notas";
 import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
@@ -238,7 +239,7 @@ export async function instruccionesPara(
       "Servicio mensual y reuniones (últimos meses):",
       condicion.map(
         (mes) =>
-          `${mes.mes}: servicio ${mes.hizo_servicio ? "cumplido" : mes.servicio_excusado ? "excusado" : "sin cumplir"}, reunión ${mes.asistio_reunion ? "asistida" : mes.reunion_excusada ? "excusada" : "sin asistir"}`,
+          `${mes.mes}: servicio ${mes.hizo_servicio ? "cumplido" : mes.servicio_excusado ? "excusado" : "sin cumplir"}, reunión ${{ cumplio: "asistida", excusado: "excusada", pendiente: "sin asistir", programada: "todavía no se celebra", no_aplica: "no hubo" }[estadoReunion(mes, mes.reunion_situacion)]}`,
       ),
     ),
     lista(

@@ -23,6 +23,7 @@ const DESTINO: Record<EntradaAgenda["origen"], string> = {
   clase: "/portal/estudiante/clases",
   asignacion: "/portal/estudiante/tareas",
   reunion: "/calendario/reuniones",
+  reunion_mensual: "/portal/estudiante/calendario",
   evento: "/portal/estudiante",
   solicitud: "/portal/estudiante/solicitudes",
 };
@@ -35,6 +36,7 @@ const FILTROS: readonly {
   { id: "clase", llave: "filterClasses" },
   { id: "asignacion", llave: "filterTasks" },
   { id: "reunion", llave: "filterMeetings" },
+  { id: "reunion_mensual", llave: "filterMonthlyMeeting" },
   { id: "evento", llave: "filterEvents" },
   { id: "solicitud", llave: "filterRequests" },
 ];
@@ -80,16 +82,16 @@ export function CalendarioMensualEstudiante({
               {
                 clave: claves[i],
                 origen: e.origen,
-                titulo: e.titulo,
+                titulo: e.origen === "reunion_mensual" ? tBase("origin.monthlyMeeting") : e.titulo,
                 dia: e.dia,
                 hora: e.hora,
                 estado: e.estado,
-                etiqueta: e.detalle,
+                etiqueta: e.origen === "reunion_mensual" ? tBase(`monthlyMeeting.${e.detalle as "obligatoria"}`) : e.detalle,
               },
             ]
           : [],
       ),
-    [entradas, claves, filtro],
+    [entradas, claves, filtro, tBase],
   );
 
   const destinoPorClave = useMemo(

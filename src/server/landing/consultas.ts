@@ -2,6 +2,9 @@ import { unstable_cache } from "next/cache";
 
 import { consultar, consultarUna } from "@/lib/db";
 import { FONDO_ORIGINAL, type AnuncioPortada, type FondoPortada, type TipoMedio } from "@/lib/landing";
+import { diaEnRD } from "@/lib/fechas";
+import type { ReunionMensual } from "@/lib/servicio-mensual";
+import { masDias, proximaReunion } from "@/server/bienestar/reunion-mensual";
 import { urlDePortada } from "@/lib/supabase/almacen";
 
 /** Etiqueta de la caché pública: las acciones de `/configuracion/anuncios` la vacían al guardar. */
@@ -66,6 +69,23 @@ const leerPortada = unstable_cache(
   ["portada"],
   { tags: [TAG_LANDING], revalidate: 300 },
 );
+
+/** El día entra en la clave: la reunión de ayer desaparece a medianoche sin que nadie toque nada. */
+const leerReunion = unstable_cache((hoy: string) => proximaReunion(hoy), ["portada-reunion"], { tags: [TAG_LANDING], revalidate: 300 });
+
+/** La próxima reunión mensual, si la hay en los próximos 31 días: antes, la portada anunciaría algo que aún puede cambiar. */
+export async function reunionDePortada(): Promise<ReunionMensual | null> {
+  try {
+    const hoy = diaEnRD();
+    const r = await leerReunion(hoy);
+
+    return r && r.fecha <= masDias(hoy, 31) ? r : null;
+  } catch (error) {
+    console.error("[landing] no se pudo leer la reunión mensual", error);
+
+    return null;
+  }
+}
 
 /** Lo que ve cualquiera. Si la base falla, la portada sale como la original: es la puerta del portal. */
 export async function portada(): Promise<{ fondo: FondoPortada; anuncios: AnuncioPortada[] }> {

@@ -97,7 +97,9 @@ async function estudiante(id: string): Promise<VistaRapida | null> {
     `SELECT e.nombre, e.estado::text, e.tipo::text, ${fotoDeEstudiante("e")} AS foto,
             COALESCE(u.siglas, u.nombre, e.universidad) AS universidad, COALESCE(c.nombre, e.programa) AS carrera,
             pb.id AS patrocinador_id, pb.nombre AS patrocinador,
-            ${MES_RD} AS mes, rs.hizo_servicio AS servicio, rs.asistio_reunion AS reunion, rs.servicio_excusado, rs.reunion_excusada,
+            ${MES_RD} AS mes, rs.hizo_servicio AS servicio, rs.asistio_reunion AS reunion, rs.servicio_excusado,
+            -- Antes de celebrarse, o si no la hay, tampoco es algo que falte por registrar.
+            (coalesce(rs.reunion_excusada, false) OR public.situacion_reunion_mensual(${MES_RD}) <> 'celebrada') AS reunion_excusada,
             (SELECT count(*)::int FROM solicitud s WHERE s.estudiante_id = e.id
                 AND s.estado::text NOT IN ('completada', 'cancelada', 'rechazada', 'entregado')) AS solicitudes,
             (SELECT count(*)::int FROM tarea t WHERE t.entidad_tipo = 'estudiante' AND t.entidad_id = e.id

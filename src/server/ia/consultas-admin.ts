@@ -582,6 +582,7 @@ const MODULO_DE_HERRAMIENTA: Record<string, ModuloUsoIA> = {
   marcar_requisitos_mes: "operaciones",
   mover_activo: "operaciones",
   recordar_requisito_mes: "operaciones",
+  configurar_reunion_mensual: "operaciones",
   reprogramar_proyecto: "operaciones",
   pedir_fecha_tarea: "operaciones",
   cartas_pendientes: "expedientes",

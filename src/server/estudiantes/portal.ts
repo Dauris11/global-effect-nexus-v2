@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import type { SituacionReunion } from "@/lib/servicio-mensual";
 import { consultar, consultarUna } from "@/lib/db";
 import type { TipoEstudiante } from "@/lib/expedientes";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
@@ -272,6 +273,7 @@ export type CondicionMes = {
   asistio_reunion: boolean;
   servicio_excusado: boolean;
   reunion_excusada: boolean;
+  reunion_situacion: SituacionReunion;
 };
 
 /**
@@ -286,7 +288,7 @@ export async function condicionEnLaFundacion(
 ): Promise<CondicionMes[]> {
   if (!estudianteId) return [];
   return consultar<CondicionMes>(
-    `SELECT mes, hizo_servicio, asistio_reunion, servicio_excusado, reunion_excusada
+    `SELECT mes, hizo_servicio, asistio_reunion, servicio_excusado, reunion_excusada, public.situacion_reunion_mensual(mes) AS reunion_situacion
        FROM cumplimiento_mensual
       WHERE estudiante_id = $1
       ORDER BY mes DESC
@@ -394,42 +396,4 @@ export async function cumplimientoCuatrimestralEstudiante(
       clasesCarrera: conteos?.clases_carrera ?? 0,
     }),
   };
-}
-
-export type ReunionEstudiante = {
-  id: string;
-  titulo: string;
-  tipo: string;
-  modalidad: string;
-  fecha: string;
-  hora_inicio: string;
-  estado: string;
-};
-
-/** Reuniones del estudiante en una ventana amplia alrededor de hoy para su calendario. */
-export async function reunionesEstudiante(
-  usuarioId: string,
-  estudianteId: string | null,
-): Promise<ReunionEstudiante[]> {
-  return consultar<ReunionEstudiante>(
-    `SELECT DISTINCT r.id,
-            r.titulo,
-            r.tipo,
-            r.modalidad,
-            to_char(r.fecha, 'YYYY-MM-DD') AS fecha,
-            to_char(r.hora_inicio, 'HH24:MI') AS hora_inicio,
-            r.estado
-       FROM reunion r
-       LEFT JOIN reunion_participante rp ON rp.reunion_id = r.id
-      WHERE r.estado <> 'cancelada' AND r.tipo <> 'clase'
-        AND r.fecha BETWEEN (${SQL_HOY_RD} - interval '30 days')::date
-                        AND (${SQL_HOY_RD} + interval '90 days')::date
-        AND (
-          r.organizador_usuario_id = $1
-          OR rp.usuario_id = $1
-          OR ($2::uuid IS NOT NULL AND (r.estudiante_id = $2 OR rp.estudiante_id = $2))
-        )
-      ORDER BY fecha, hora_inicio`,
-    [usuarioId, estudianteId],
-  );
 }

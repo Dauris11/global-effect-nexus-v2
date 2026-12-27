@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarDays, FileText, HeartHandshake, Mail } from "@/components/ui/icon";
+import { FileText, HeartHandshake, Mail } from "@/components/ui/icon";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -10,13 +10,15 @@ import { SubirEvidencia } from "@/components/estudiante/servicio/subir-evidencia
 import { Card } from "@/components/ui/card";
 import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirBeneficiosBeca } from "@/lib/auth";
-import { fechaCorta } from "@/lib/fechas";
+import { diaEnRD, fechaCorta } from "@/lib/fechas";
 import { horaCorta } from "@/lib/parametros";
-import { esImagen } from "@/lib/servicio-mensual";
+import { esImagen, estadoReunion } from "@/lib/servicio-mensual";
 import { planillaDelMes } from "@/server/bienestar/consultas";
 import { evidenciasDelEstudiante, fechasDelMes, mesEnCurso } from "@/server/bienestar/evidencias";
 import { parametros } from "@/server/parametros/consultas";
 import { mesesParaSubir } from "@/server/bienestar/evidencias-nucleo";
+import { PaseReunion } from "@/components/estudiante/servicio/pase-reunion";
+import { paseDe, reunionEnFoco } from "@/server/bienestar/reunion-mensual";
 import { NuevaExcusa } from "@/components/bienestar/excusas";
 import { excusasDelEstudiante } from "@/server/bienestar/excusas";
 import { recepcionDeCartasLista } from "@/server/correos/consultas";
@@ -43,12 +45,14 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
   const usuario = await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
   const mes = await mesEnCurso();
+  const hoy = diaEnRD();
 
-  const [t, tEstados, fechas, condicion, evidencias, excusas, mensajes, abiertos, planilla, ajustes] = await Promise.all([
+  const [t, tEstados, fechas, reunion, condicion, evidencias, excusas, mensajes, abiertos, planilla, ajustes] = await Promise.all([
     getTranslations({ locale, namespace: "servicioMensual" }),
     getTranslations({ locale, namespace: "estados" }),
     fechasDelMes(mes),
-    condicionEnLaFundacion(estudiante.id, 1),
+    reunionEnFoco(hoy),
+    condicionEnLaFundacion(estudiante.id, 3),
     evidenciasDelEstudiante(estudiante.id),
     excusasDelEstudiante(estudiante.id),
     mensajesCliente(["servicioMensual"]),
@@ -63,7 +67,9 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
   const ultima = delMesEvidencias[0];
   // Aprobado en la planilla (a mano o por evidencia) manda sobre el estado de la última evidencia.
   const estadoServicio = delMes?.hizo_servicio ? "cumplio" : delMes?.servicio_excusado ? "excusado" : (ultima?.estado ?? "pendiente");
-  const estadoReunion = delMes?.asistio_reunion ? "cumplio" : delMes?.reunion_excusada ? "excusado" : fechas?.reunion_fecha ? "programada" : "pendiente";
+  // Con la reunión de hoy todavía se está a tiempo: es una falta al día siguiente.
+  const asistencia = reunion ? estadoReunion(condicion.find((c) => c.mes === reunion.mes), reunion.fecha < hoy ? "celebrada" : "por_celebrar") : "no_aplica";
+  const codigo = reunion && estudiante.id && reunion.fecha >= hoy && asistencia !== "cumplio" ? await paseDe(estudiante.id, reunion.mes) : null;
 
   // La carta solo se pide a quien tiene patrocinador. `no_envio` aquí es «pendiente»: el mes aún no termina.
   const carta = planilla[0]?.correo ?? "no_aplica";
@@ -72,11 +78,7 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
     ? t("cartaDetalle", { correo: ajustes["correos.buzon_recepcion"], dia: ajustes["correos.dia_limite"] })
     : t("cartaSinBuzon");
 
-  const cuandoReunion = fechas?.reunion_fecha
-    ? [fechaCorta(fechas.reunion_fecha, idioma), fechas.reunion_hora && horaCorta(fechas.reunion_hora, idioma), fechas.reunion_lugar]
-        .filter(Boolean)
-        .join(" · ")
-    : t("sinFijar");
+  const cuando = reunion ? [fechaCorta(reunion.fecha, idioma), reunion.hora && horaCorta(reunion.hora, idioma), reunion.lugar].filter(Boolean).join(" · ") : "";
 
   return (
     <div className="animate-entrada space-y-6">
@@ -89,6 +91,12 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
         }
       />
 
+      {reunion ? (
+        <PaseReunion reunion={reunion} cuando={cuando} estado={asistencia} etiquetaEstado={tEstados(asistencia)} codigo={codigo} />
+      ) : (
+        <p className="text-label text-tinta-2">{t("pase.sinReunion")}</p>
+      )}
+
       <div className="grid gap-3 md:grid-cols-2">
         <FilaBeca
           icono={HeartHandshake}
@@ -96,13 +104,6 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
           detalle={`${t("limite")}: ${fechas?.servicio_limite ? fechaCorta(fechas.servicio_limite, idioma) : t("sinFijar")}`}
           estado={estadoServicio}
           etiquetaEstado={tEstados(estadoServicio)}
-        />
-        <FilaBeca
-          icono={CalendarDays}
-          titulo={t("reunionTitulo")}
-          detalle={`${t("reunion")}: ${cuandoReunion}`}
-          estado={estadoReunion}
-          etiquetaEstado={tEstados(estadoReunion)}
         />
         {carta !== "no_aplica" && (
           <FilaBeca icono={Mail} titulo={t("cartaTitulo")} detalle={detalleCarta} estado={estadoCarta} etiquetaEstado={tEstados(estadoCarta)} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Plus, Search, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -29,6 +29,7 @@ const ORIGENES: readonly Entrada["origen"][] = [
   "asignacion",
   "cita",
   "reunion",
+  "reunion_mensual",
   "clase",
 ];
 
@@ -56,6 +57,7 @@ export function Calendario({
   vista,
   hoy,
   puedeCrear,
+  configurarReunion,
 }: {
   entradas: readonly Entrada[];
   /** `YYYY-MM` que se está mirando. */
@@ -65,6 +67,8 @@ export function Calendario({
   hoy: string;
   /** Si tiene `operaciones.escribir`: dibuja el botón de crear. */
   puedeCrear: boolean;
+  /** Botón para configurar la reunión mensual, si puede. */
+  configurarReunion?: ReactNode;
 }) {
   const t = useTranslations("calendar");
   const tEstados = useTranslations("estados");
@@ -139,7 +143,7 @@ export function Calendario({
       visibles.map((e) => ({
         clave: `${e.origen}:${e.id}`,
         origen: e.origen,
-        titulo: e.titulo,
+        titulo: e.origen === "reunion_mensual" ? t("origin.monthlyMeeting") : e.titulo,
         dia: e.dia,
         hora: e.hora,
         horaFin: e.horaFin,
@@ -148,7 +152,7 @@ export function Calendario({
         prioridad: e.prioridad ?? null,
         etiqueta: detalleLegible(e),
       })),
-    [visibles, detalleLegible],
+    [visibles, detalleLegible, t],
   );
 
   async function mover(clave: string, dia: string, hora: string) {
@@ -313,10 +317,13 @@ export function Calendario({
         onCambioRango={alCambiarRango}
         acciones={
           puedeCrear ? (
-            <Button onClick={() => setCreando(hoy.startsWith(mes) ? hoy : `${mes}-01`)}>
-              <Plus className="size-4" />
-              {t("newEvent.action")}
-            </Button>
+            <>
+              {configurarReunion}
+              <Button onClick={() => setCreando(hoy.startsWith(mes) ? hoy : `${mes}-01`)}>
+                <Plus className="size-4" />
+                {t("newEvent.action")}
+              </Button>
+            </>
           ) : undefined
         }
       />

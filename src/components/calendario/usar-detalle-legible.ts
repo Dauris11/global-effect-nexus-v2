@@ -7,7 +7,7 @@ import type { Entrada } from "@/lib/calendario";
 import { esEstadoConocido } from "@/lib/status-map";
 
 /**
- * `detalle` es un código en eventos, reuniones y citas (`academico`, `en_revision`…) y un nombre en lo demás (proyecto,
+ * `detalle` es un código en eventos, reuniones y citas (`academico`, `en_revision`, `obligatoria`…) y un nombre en lo demás (proyecto,
  * materia). Aquí se traduce lo que es código, para que no llegue crudo a la pantalla.
  */
 export function useDetalleLegible() {
@@ -19,7 +19,7 @@ export function useDetalleLegible() {
       if (!detalle) return null;
       if (origen === "cita") return esEstadoConocido(detalle) ? tEstados(detalle) : detalle.replace(/_/g, " ");
 
-      const clave = origen === "evento" ? `eventType.${detalle}` : origen === "reunion" ? `meetingType.${detalle}` : null;
+      const clave = origen === "evento" ? `eventType.${detalle}` : origen === "reunion" ? `meetingType.${detalle}` : origen === "reunion_mensual" ? `monthlyMeeting.${detalle}` : null;
 
       return clave && t.has(clave as never) ? t(clave as never) : detalle;
     },

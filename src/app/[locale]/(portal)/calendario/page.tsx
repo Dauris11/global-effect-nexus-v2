@@ -11,6 +11,8 @@ import { claveDia, claveMes } from "@/lib/fechas";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { ConfigurarReunion } from "@/components/bienestar/configurar-reunion";
+import { mesesDeReunion } from "@/server/bienestar/reunion-mensual";
 import { entradasDelCalendario } from "@/server/calendario/entradas";
 
 export async function generateMetadata({
@@ -56,10 +58,11 @@ export default async function PaginaCalendario({
   const mes = /^\d{4}-\d{2}$/.test(mesPedido ?? "") ? mesPedido! : claveMes();
   const vista = esVistaCalendario(vistaPedida) ? vistaPedida : undefined;
 
-  const [t, entradas, mensajes] = await Promise.all([
+  const [t, entradas, meses, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "calendar" }),
     entradasDelCalendario(usuario, mes),
-    mensajesCliente(["calendar"]),
+    mesesDeReunion(),
+    mensajesCliente(["calendar", "servicioMensual"]),
   ]);
 
   const puedeCrear = usuarioTienePermiso(usuario, "operaciones.escribir");
@@ -75,6 +78,7 @@ export default async function PaginaCalendario({
           vista={vista}
           hoy={claveDia()}
           puedeCrear={puedeCrear}
+          configurarReunion={puedeCrear ? <ConfigurarReunion key={mes} mes={meses.includes(mes) ? mes : claveMes()} meses={meses} /> : undefined}
         />
       </NextIntlClientProvider>
     </div>

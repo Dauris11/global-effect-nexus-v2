@@ -1,4 +1,5 @@
 import { esRolTotal } from "@/lib/rbac";
+import { entradaDeReunionMensual, esConvocado, reunionesEntre } from "@/server/bienestar/reunion-mensual";
 import { consultar } from "@/lib/db";
 import { EXAMEN_PUBLICADO } from "@/server/compartidos/archivo-entrega";
 import { claveDeClase, type OrigenClase } from "@/lib/clases";
@@ -17,6 +18,7 @@ import type { Rol } from "@/lib/rbac";
  *   · `asignacion` — tareas y exámenes que vencen en sus materias.
  *   · `clase`      — clases regulares proyectadas en sus días de semana según horario.
  *   · `cita`       — citas agendadas por ese usuario (o atendidas por el personal).
+ *   · `reunion_mensual` — la de toda la Fundación: la ven todos, obligatoria solo para los estudiantes convocados.
  *   · `reunion`    — reuniones donde el usuario es organizador o participante convocado.
  *
  * El día lo compone la base con `to_char`, no Node: así el mes que se pinta no
@@ -24,7 +26,7 @@ import type { Rol } from "@/lib/rbac";
  */
 
 export type EntradaCalendario = {
-  origen: "evento" | "tarea" | "actividad" | "asignacion" | "cita" | "reunion" | "clase";
+  origen: "evento" | "tarea" | "actividad" | "asignacion" | "cita" | "reunion" | "reunion_mensual" | "clase";
   id: string;
   titulo: string;
   /** Tipo del evento, proyecto de la tarea o estado de la cita. */
@@ -41,6 +43,8 @@ export type EntradaCalendario = {
   organizador_id?: string | null;
   /** Solo en las clases: su página en el portal. */
   href?: string;
+  /** Solo en la reunión mensual. */
+  flyer?: { url: string; alt: string | null } | null;
 };
 
 /** Las clases inscritas del estudiante, día por día según su horario. La comparten el calendario y la agenda de Inicio. */
@@ -438,7 +442,19 @@ export async function calendarioDelMes({
     );
   }
 
+  const [mensuales, obligatoria] = await Promise.all([reunionesEntre(desde, hasta), esConvocado(usuarioId)]);
+  const reunionesMensuales = mensuales.map(
+    (r): EntradaCalendario => ({
+      ...entradaDeReunionMensual(r, obligatoria),
+      hora_fin: null,
+      descripcion: r.descripcion,
+      prioridad: "media",
+      flyer: r.flyer ? { url: r.flyer, alt: r.flyer_alt } : null,
+    }),
+  );
+
   return ordenar([
+    ...reunionesMensuales,
     ...baseConReuniones,
     ...clasesYAsignacionesEstudiante,
     ...clasesYAsignacionesDocente,

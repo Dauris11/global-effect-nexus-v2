@@ -1,3 +1,5 @@
+import { usuarioTienePermiso } from "@/lib/rbac";
+import { esConvocado, reunionesEntre } from "@/server/bienestar/reunion-mensual";
 import { consultar } from "@/lib/db";
 import type { UsuarioSesion } from "@/lib/auth";
 import { diaEnRD } from "@/lib/fechas";
@@ -8,7 +10,7 @@ import { eleccionesDeLaVentana } from "@/server/global360/prematricula-admin";
 
 /** Lo que acompaña a la lista de prioridades en `/inicio`: agenda, proyectos, contexto, cifras y equipo. */
 
-export type EventoAgenda = { id: string; titulo: string; fecha: string; hora: string | null; tipo: "reunion" | "evento" | "clase"; href?: string };
+export type EventoAgenda = { id: string; titulo: string; fecha: string; hora: string | null; tipo: "reunion" | "reunion_mensual" | "evento" | "clase"; href?: string };
 export type ProyectoLiderado = { id: string; nombre: string; progreso: number; estado: string };
 export type PersonaDelEquipo = { id: string; nombre: string; rol: string; vencidas: number };
 export type CifrasContables = { saldoBancos: number; porPagar7: number; ingresosMes: number };
@@ -23,7 +25,7 @@ const hoyYManana = () => {
 /** Reuniones donde participo u organizo, eventos del calendario y mis clases si soy estudiante, de hoy y mañana (máx. 5). */
 export async function agendaDeHoy(usuario: UsuarioSesion): Promise<EventoAgenda[]> {
   const [hoy, manana] = hoyYManana();
-  const [reuniones, eventos, clases] = await Promise.all([
+  const [reuniones, eventos, clases, mensuales, convocado] = await Promise.all([
     consultar<EventoAgenda>(
       `SELECT r.id, r.titulo, r.fecha::text AS fecha, to_char(r.hora_inicio, 'HH24:MI') AS hora, 'reunion' AS tipo
          FROM reunion r
@@ -45,10 +47,15 @@ export async function agendaDeHoy(usuario: UsuarioSesion): Promise<EventoAgenda[
       [hoy, manana, usuario.rol === "estudiante"],
     ),
     usuario.rol === "estudiante" ? clasesProyectadasDelEstudiante(usuario.id, hoy, manana) : [],
+    reunionesEntre(hoy, manana),
+    usuario.rol === "estudiante" ? esConvocado(usuario.id) : false,
   ]);
   const deClase = clases.map((c): EventoAgenda => ({ id: c.id, titulo: c.titulo, fecha: c.dia, hora: c.hora, tipo: "clase", href: c.href }));
 
-  return [...reuniones, ...eventos, ...deClase]
+  const destino = convocado ? () => "/portal/estudiante/servicio-mensual" : usuarioTienePermiso(usuario, "reuniones.pasar_lista") ? (mes: string) => `/calendario/reunion-mensual?mes=${mes}` : () => undefined;
+  const mensual = mensuales.map((r): EventoAgenda => ({ id: r.mes, titulo: "Reunión mensual", fecha: r.fecha, hora: r.hora, tipo: "reunion_mensual", href: destino(r.mes) }));
+
+  return [...reuniones, ...eventos, ...deClase, ...mensual]
     .sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora ?? "99").localeCompare(b.hora ?? "99"))
     .slice(0, 5);
 }

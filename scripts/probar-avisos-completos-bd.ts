@@ -19,7 +19,7 @@ const { recordatoriosDeAhora } = await import("../src/server/push/recordatorios"
 
 // Cada clave usada en el código existe en los dos idiomas y se arma con los datos que le mandan.
 const codigo = readdirSync("src/server", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".ts")).map((f) => readFileSync(`src/server/${f}`, "utf8")).join("\n");
-const VALORES = { estudiante: "Ana", mes: "2026-12", periodo: "2026-3", titulo: "T", fecha: "1", materia: "M", detalle: "d", activo: "A", numero: "OC-1", liceo: "L" };
+const VALORES = { estudiante: "Ana", mes: "2026-12", cuando: "Zz", periodo: "2026-3", titulo: "T", fecha: "1", materia: "M", detalle: "d", activo: "A", numero: "OC-1", liceo: "L" };
 for (const idioma of ["es", "en"]) {
   const mensajes = JSON.parse(readFileSync(`messages/${idioma}.json`, "utf8"));
   const t = createTranslator({ locale: idioma, messages: mensajes, namespace: "avisosPortal", onError: (e) => { throw e; } }) as unknown as (k: string, v: object) => string;

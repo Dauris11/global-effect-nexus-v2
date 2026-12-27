@@ -17,7 +17,7 @@ export async function enPrueba(trabajo: (una: (sql: string, v?: unknown[]) => Pr
     await consulta("BEGIN");
     real.query = consulta as unknown as typeof real.query;
     real.connect = (async () => prestado) as unknown as typeof real.connect;
-    await trabajo(async (sql, v = []) => (await consulta(sql, v)).rows[0]);
+    await trabajo(async (sql, v = []) => (await consulta(sql, v.length ? v : undefined)).rows?.[0]);
   } catch (error) {
     console.error(error);
     process.exitCode = 1;
@@ -26,6 +26,14 @@ export async function enPrueba(trabajo: (una: (sql: string, v?: unknown[]) => Pr
     cliente.release();
     await real.end();
   }
+}
+
+/** Una migración que aún no está en la base se prueba igual: si la tabla que crea falta, se aplica aquí dentro. */
+export async function aplicarMigracion(una: (sql: string, v?: unknown[]) => Promise<Record<string, never>>, archivo = "0243_reunion_mensual_configurable.sql", tabla = "pase_reunion") {
+  if ((await una("SELECT to_regclass($1) IS NOT NULL AS esta", [`public.${tabla}`])).esta) return;
+  const { readFileSync } = await import("node:fs");
+
+  await una(readFileSync(`db/migrations/${archivo}`, "utf8"));
 }
 
 /** Una cuenta con su expediente de becado activo, dentro de la transacción. */

@@ -14,6 +14,7 @@ import { calendarioDelMes } from "@/server/calendario/consultas";
  *   · una cita con administración, si tiene `solicitudes.gestionar`
  *   · una reunión que está por hacerse, si la organizó o tiene `reuniones.gestionar`. Aquí basta ese permiso porque la
  *     consulta ya trae solo las que esta persona puede ver; `moverEntrada` lo comprueba con `reunionDeSala`
+ *   · la reunión mensual, nunca arrastrando: se configura en su formulario, que avisa a todos
  *   · una tarea, nunca: su fecha límite la fija quien la asignó
  */
 export async function entradasDelCalendario(usuario: UsuarioSesion, mes: string): Promise<Entrada[]> {
@@ -41,7 +42,8 @@ export async function entradasDelCalendario(usuario: UsuarioSesion, mes: string)
     ubicacion: fila.ubicacion,
     estado: fila.estado,
     prioridad: fila.prioridad ?? "media",
-    href: fila.href,
+    href: fila.origen === "reunion_mensual" && usuarioTienePermiso(usuario, "reuniones.pasar_lista") ? `/calendario/reunion-mensual?mes=${fila.id}` : fila.href,
+    flyer: fila.flyer,
     editable:
       fila.origen === "evento"
         ? puedeCrear

@@ -1,5 +1,5 @@
 import { consultar, consultarUna } from "@/lib/db";
-import { enlaceDeDocumento } from "@/lib/supabase/almacen";
+import { enlaceDeDocumento, urlDePortada } from "@/lib/supabase/almacen";
 import type { EstadoEvidencia, EvidenciaServicio, FechasDelMes } from "@/lib/servicio-mensual";
 
 /**
@@ -34,11 +34,13 @@ export async function mesEnCurso(): Promise<string> {
   return fila?.mes ?? "";
 }
 
-/** Fecha de la reunión y límite del servicio de un mes. Sin otra fecha puesta, el servicio se entrega hasta fin de mes. */
+/** Lo configurado para un mes, con la fecha de la reunión ya resuelta. Sin otra puesta, el servicio se entrega hasta fin de mes. */
 export async function fechasDelMes(mes: string): Promise<FechasDelMes | null> {
-  return consultarUna<FechasDelMes>(
+  const fila = await consultarUna<Omit<FechasDelMes, "flyer"> & { flyer_ruta: string | null }>(
     `SELECT m.mes,
-            reunion_fecha::text AS reunion_fecha,
+            public.fecha_reunion_mensual(m.mes)::text AS reunion_fecha,
+            coalesce(f.sin_reunion, false) AS sin_reunion,
+            reunion_descripcion AS descripcion, flyer_ruta, flyer_alt,
             to_char(reunion_hora, 'HH24:MI') AS reunion_hora,
             reunion_lugar,
             coalesce(servicio_limite, (to_date(m.mes, 'YYYY-MM') + interval '1 month - 1 day')::date)::text AS servicio_limite
@@ -46,6 +48,11 @@ export async function fechasDelMes(mes: string): Promise<FechasDelMes | null> {
        LEFT JOIN servicio_mensual_fecha f ON f.mes = m.mes`,
     [mes],
   );
+
+  if (!fila) return null;
+  const { flyer_ruta, ...fechas } = fila;
+
+  return { ...fechas, flyer: urlDePortada(flyer_ruta) };
 }
 
 /** Las evidencias de un estudiante, la más reciente primero (seis meses bastan para su historia). */

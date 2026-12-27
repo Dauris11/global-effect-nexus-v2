@@ -489,7 +489,8 @@
       "purchaseOrders": "Purchase orders",
       "thirdParties": "Third parties",
       "donations": "Donations",
-      "accountingTeam": "Accounting team"
+      "accountingTeam": "Accounting team",
+      "monthlyMeeting": "Monthly meeting"
     },
     "newFileAction": "Create student file",
     "newRequestAction": "Create request",
@@ -519,7 +520,8 @@
     "recruitmentBoard": "Recruitment board",
     "saltarAlContenido": "Skip to content",
     "sanctions": "Sanctions",
-    "accountingTeam": "Accounting team"
+    "accountingTeam": "Accounting team",
+    "monthlyMeeting": "Monthly meeting"
   },
   "landing": {
     "navMain": "Main",
@@ -645,7 +647,13 @@
     "heroSiguiente": "Next announcement",
     "heroIrA": "Slide {n} of {total}",
     "navDescargar": "Download",
-    "heroDescargar": "Download the app"
+    "heroDescargar": "Download the app",
+    "meetingTitle": "When is the next monthly meeting?",
+    "meetingDate": "Date",
+    "meetingTime": "Time",
+    "meetingPlace": "Place",
+    "meetingTbc": "To be confirmed",
+    "meetingFlyer": "Monthly meeting flyer"
   },
   "landingDescarga": {
     "titulo": "Download the app for your computer",
@@ -1210,7 +1218,8 @@
       "class": "Class",
       "request": "Request",
       "forum": "Forum or announcement",
-      "activity": "Activity"
+      "activity": "Activity",
+      "monthlyMeeting": "Monthly meeting"
     },
     "meetingType": {
       "coordinacion": "Operational Coordination",
@@ -1309,7 +1318,13 @@
     "filterAgendaAppointments": "Appointments",
     "filterAgendaEvents": "Events",
     "due": "Due",
-    "scheduled": "Date"
+    "scheduled": "Date",
+    "monthlyMeeting": {
+      "obligatoria": "Required",
+      "opcional": "Optional",
+      "flyer": "Monthly meeting flyer"
+    },
+    "openMonthlyMeeting": "Take attendance"
   },
   "staff": {
     "teamFoundation": "Foundation team",
@@ -3396,7 +3411,8 @@
         "reunion": "Meeting",
         "evento": "Event",
         "solicitud": "Request"
-      }
+      },
+      "filterMonthlyMeeting": "Monthly meeting"
     },
     "plan": {
       "title": "My study plan",
@@ -4152,7 +4168,9 @@
     "group": "Group",
     "allGroups": "All groups",
     "noGroup": "No group",
-    "excused": "Excused"
+    "excused": "Excused",
+    "scheduled": "Upcoming",
+    "noMeeting": "None held"
   },
   "sponsors": {
     "eyebrow": "Sponsorship",
@@ -11454,6 +11472,7 @@
       "reuniones_ver_todas": "View everyone's meetings",
       "reuniones_grabar": "Record the meetings and classes they host",
       "reuniones_notas": "Use Elly AI notes in what they host",
+      "reuniones_pasar_lista": "Take attendance at the monthly meeting",
       "reuniones_reportes": "View the meeting attendance report",
       "reuniones_clase_en_linea": "Teach live classes in the portal",
       "configuracion_editar": "Edit the institution's details and parameters",
@@ -12324,7 +12343,9 @@
         "prueba_academica": "Below minimum",
         "pendiente": "Pending",
         "cumplio": "Done",
-        "programada": "Scheduled"
+        "programada": "Scheduled",
+        "excusado": "Excused",
+        "no_aplica": "No meeting"
       },
       "service": "Service this month",
       "serviceHint": "Administration records it when your service is verified.",
@@ -12690,7 +12711,8 @@
       "tomorrow": "Tomorrow",
       "quick": "Quick create",
       "projects": "My projects",
-      "projectsEmpty": "You don't lead any project."
+      "projectsEmpty": "You don't lead any project.",
+      "monthlyMeeting": "Monthly meeting"
     },
     "figures": {
       "bank": "Bank balance",
@@ -12995,12 +13017,10 @@
     "cartaDetalle": "Send it to {correo} by day {dia}, from the email in your record",
     "cartaSinBuzon": "Administration will tell you which email to send it to",
     "title": "Monthly service",
-    "reunion": "Monthly meeting",
     "limite": "Service due by",
     "sinFijar": "To be confirmed",
     "lugar": "Place",
     "servicioTitulo": "Your service this month",
-    "reunionTitulo": "Your meeting attendance",
     "subirTitulo": "Upload proof",
     "subirAyuda": "A photo or PDF of what you did, up to 10 MB.",
     "archivo": "File",
@@ -13025,42 +13045,35 @@
       "motivoRechazo": "What should they fix?",
       "confirmarRechazo": "Reject proof",
       "yaRevisada": "Someone else already reviewed this proof.",
-      "fechas": "Month dates",
-      "fechasTitulo": "Dates for {mes}",
-      "reunionFecha": "Meeting date",
-      "reunionHora": "Meeting time",
-      "reunionLugar": "Meeting place",
-      "servicioLimite": "Service deadline",
-      "guardar": "Save",
-      "guardadas": "Dates saved.",
       "vistaPrevia": "Preview",
       "subida": "Uploaded on {fecha}",
-      "sinPermiso": "You do not have permission for this action.",
-      "reunionPropuesta": "The last Sunday of the month is suggested. Change it if it varies."
+      "sinPermiso": "You do not have permission for this action."
     },
     "lista": {
-      "titulo": "Meeting attendance",
       "tomar": "Take attendance",
       "cuantos": "{n} of {total}",
-      "qrAlt": "QR code to mark attendance",
-      "instruccion": "Open your phone camera, point it at the code and confirm your attendance.",
-      "ayuda": "Open the code so each student can check in with their phone. Mark anyone without a phone on the list.",
-      "abrir": "Show QR code",
-      "cerrar": "Close code",
+      "excusados": "{n, plural, one {# excused} other {# excused}}",
       "buscar": "Search student",
+      "nadie": "No student matches.",
       "grupo": "Group {n}",
       "sinGrupo": "No group",
       "excusado": "Excused",
       "error": "Could not save. Try again.",
-      "reunionDe": "Monthly meeting · {mes}",
-      "confirmar": "Confirm my attendance",
-      "marcada": "Attendance recorded",
-      "yaMarcada": "You were already on the list",
-      "verMes": "See my monthly service",
+      "antes": "Attendance opens on the day of the meeting.",
+      "despues": "The meeting is over. You can still correct the list by hand.",
+      "escanear": "Scan passes",
+      "cerrarCamara": "Close camera",
+      "sinCamara": "The camera could not be opened. Allow it in the browser or mark people on the list.",
+      "llego": "Arrived at {hora}",
+      "yaEstaba": "Already on the list ({hora})",
       "fallo": {
-        "codigo": "This code has expired. Point your camera at the one on screen again.",
-        "sin_expediente": "Your account is not linked to an active scholar. Talk to administration.",
-        "error": "Could not save. Try again."
+        "desconocido": "That code is not a meeting pass.",
+        "no_convocado": "This person is not among those called to the meeting.",
+        "sin_reunion": "The meeting for that pass was cancelled.",
+        "otro_dia": "That pass is for another meeting.",
+        "no_permitido": "You do not have permission for this.",
+        "aun_no": "You cannot mark yet: the meeting has not taken place.",
+        "error": "No connection, or saving failed. Bring the code closer again."
       }
     },
     "excusa": {
@@ -13099,7 +13112,8 @@
         "no_permitido": "You do not have permission for this.",
         "invalido": "Check the details: something is missing.",
         "ya_existe": "There is already an excuse for that requirement this month.",
-        "error": "Could not save. Try again."
+        "error": "Could not save. Try again.",
+        "sin_reunion": "There is no upcoming meeting to be excused from."
       },
       "aviso": {
         "aprobada": "Your excuse was approved",
@@ -13115,7 +13129,45 @@
       "error": "The groups could not be saved. Use numbers from 1 to {n}."
     },
     "yaExcusado": "You are excused from this month's service.",
-    "mesEvidencia": "Service month"
+    "mesEvidencia": "Service month",
+    "pase": {
+      "titulo": "Monthly meeting",
+      "muestra": "Show this code when you arrive: a staff member will scan it. It is yours and only works for this meeting.",
+      "asististe": "Your attendance was recorded.",
+      "excusado": "You are excused from this meeting.",
+      "faltaste": "We have no record of your attendance. If you were there, talk to administration.",
+      "alt": "Your QR code for the monthly meeting",
+      "sinReunion": "There is no monthly meeting scheduled."
+    },
+    "reunionMensual": {
+      "titulo": "Monthly meeting",
+      "configurar": "Set up meeting",
+      "guardar": "Save",
+      "guardada": "Meeting saved",
+      "mes": "Month",
+      "cargando": "Loading…",
+      "sinReunion": "No meeting this month",
+      "fecha": "Date",
+      "fechaAyuda": "Unless you change it, it is the last Sunday. It can fall early in the following month.",
+      "hora": "Time",
+      "lugar": "Place",
+      "descripcion": "Description",
+      "flyer": "Flyer for the home page",
+      "cambiarFlyer": "Change flyer",
+      "quitarFlyer": "Remove flyer",
+      "flyerAlt": "What the flyer says, for people who cannot see it",
+      "limite": "Deadline for the monthly service",
+      "noHay": "There is no meeting this month",
+      "noHayConfigura": "To set a date, use “Set up meeting”.",
+      "noHayPide": "Administration sets the date.",
+      "error": {
+        "no_permitido": "You do not have permission for this.",
+        "invalido": "Check the time and the service deadline.",
+        "fecha": "The date must be in that month or the next one.",
+        "flyer": "The flyer must be a JPG, PNG or WebP image up to 10 MB.",
+        "error": "Something went wrong. Try again."
+      }
+    }
   },
   "segundoPaso": {
     "titulo": "Two-step verification",
@@ -14443,8 +14495,8 @@
       "mensaje": "{estudiante} uploaded the evidence for {mes}."
     },
     "fechasDelMes": {
-      "titulo": "Dates for {mes}",
-      "mensaje": "The meeting and service deadline are set. Check them in the portal."
+      "titulo": "Service deadline for {mes}",
+      "mensaje": "It has been set. Check it in the portal."
     },
     "comidaInscrito": {
       "titulo": "You have lunch today",
@@ -14549,6 +14601,18 @@
     "liceoQuitado": {
       "titulo": "You no longer teach at {liceo}",
       "mensaje": "The director changed your assignment."
+    },
+    "reunionMensual": {
+      "titulo": "{mes} monthly meeting",
+      "mensaje": "{cuando}"
+    },
+    "reunionMensualMovida": {
+      "titulo": "The {mes} meeting date changed",
+      "mensaje": "It is now: {cuando}"
+    },
+    "reunionMensualCancelada": {
+      "titulo": "There will be no {mes} monthly meeting",
+      "mensaje": "It was cancelled. There is nothing you need to do."
     }
   },
   "ayuda": {

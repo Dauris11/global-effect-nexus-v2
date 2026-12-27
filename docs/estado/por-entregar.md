@@ -78,7 +78,7 @@ liceo) no se repite. Los archivos con datos personales se dejan **fuera del repo
 - [x] **Dinero del combustible** (23 dic 2026): contabilidad elige en cada carga de qué caja o banco sale; se descuenta y crea su asiento.
 - [x] **Pantalla del chofer** (23 dic 2026): un solo botón, Iniciar o Terminar viaje; lo demás en «Más opciones».
 - [x] **Quién aprueba en contabilidad** (23 dic 2026): una persona registra y otra aprueba. Hay un perfil de «Asistente del contable» en Configuración › Permisos › Por persona.
-- [x] **Reunión mensual** (23 dic 2026): el estudiante se marca con el QR o Administración en la tableta; las excusas las aprueba Administración.
+- [x] **Reunión mensual** (27 dic 2026): presencial y obligatoria para los estudiantes, salvo excusa; el equipo escanea el pase QR de cada uno.
 - [ ] **Quién edita en cada etapa:** ¿el profesor de Habitudes edita el expediente hasta que el estudiante entra a la Academia y después solo lee? ¿Qué cambia para `dir_habitudes`?
 
 ### Decisiones por confirmar

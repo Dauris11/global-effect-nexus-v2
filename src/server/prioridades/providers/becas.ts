@@ -2,6 +2,7 @@ import { consultar } from "@/lib/db";
 import { DIAS_PARA_RENOVAR } from "@/lib/patrocinadores";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { planillaDelMes } from "@/server/bienestar/consultas";
+import { faltasDeLaUltima } from "@/server/bienestar/reunion-mensual";
 import { cartasPorRevisar } from "@/server/correos/consultas";
 
 import { diaComoFecha, type ItemCrudo, type Proveedor } from "../tipos";
@@ -52,12 +53,13 @@ async function porVencer(hoy: string): Promise<ItemCrudo[]> {
   ]);
 }
 
-/** Quiénes no cumplieron el mes que ya cerró. El mes en curso no cuenta: todavía están a tiempo. */
+/** Quiénes no hicieron el servicio del mes que ya cerró (en el mes en curso están a tiempo) y quiénes faltaron a la última reunión. */
 async function mesIncumplido(hoy: string): Promise<ItemCrudo[]> {
   const mes = mesAnterior(hoy);
   const filas = await planillaDelMes(mes);
   const servicio = filas.filter((f) => !f.hizo_servicio && !f.servicio_excusado).length;
-  const reunion = filas.filter((f) => !f.asistio_reunion && !f.reunion_excusada).length;
+  // La reunión no se mira por mes cerrado sino por su fecha: la de diciembre puede ser en enero.
+  const ultima = await faltasDeLaUltima(hoy);
   const base = { modulo: "servicios", href: `/operaciones/servicios-mensuales?mes=${mes}`, creadoEn: diaComoFecha(`${hoy.slice(0, 7)}-01`), accion: { label: "Ver quiénes", kind: "link" } } as const;
   const becados = (n: number) => `${n} ${n === 1 ? "becado" : "becados"}`;
 
@@ -65,8 +67,8 @@ async function mesIncumplido(hoy: string): Promise<ItemCrudo[]> {
     ...(servicio > 0
       ? [{ ...base, id: `servicio_mensual_incumplido:${mes}`, tipo: "servicio_mensual_incumplido" as const, titulo: `Dar seguimiento a ${becados(servicio)} sin servicio`, contexto: `Servicio de ${mes}`, cantidad: servicio }]
       : []),
-    ...(reunion > 0
-      ? [{ ...base, id: `reunion_mensual_pendiente:${mes}`, tipo: "reunion_mensual_pendiente" as const, titulo: `Dar seguimiento a ${becados(reunion)} que faltaron a la reunión`, contexto: `Reunión de ${mes}`, cantidad: reunion }]
+    ...(ultima && ultima.faltas > 0
+      ? [{ ...base, href: `/calendario/reunion-mensual?mes=${ultima.mes}`, creadoEn: diaComoFecha(ultima.fecha), id: `reunion_mensual_pendiente:${ultima.mes}`, tipo: "reunion_mensual_pendiente" as const, titulo: `Dar seguimiento a ${becados(ultima.faltas)} que faltaron a la reunión`, contexto: `Reunión de ${ultima.mes}`, cantidad: ultima.faltas }]
       : []),
   ];
 }

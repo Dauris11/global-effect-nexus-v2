@@ -1,5 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
+import type { SituacionReunion } from "@/lib/servicio-mensual";
 
 /**
  * Lo que se sigue del estudiante mes a mes y lo que lo ata a su patrocinador.
@@ -13,6 +14,7 @@ export type MesSeguimiento = {
   reunion: boolean;
   servicioExcusado: boolean;
   reunionExcusada: boolean;
+  reunionSituacion: SituacionReunion;
   /** Derivado de `correo_patrocinador`: nadie lo marca a mano. */
   carta: EstadoCarta;
 };
@@ -78,6 +80,7 @@ export async function seguimientoDelEstudiante(estudianteId: string): Promise<Se
               coalesce(r.asistio_reunion, false) AS reunion,
               coalesce(r.servicio_excusado, false) AS "servicioExcusado",
               coalesce(r.reunion_excusada, false)  AS "reunionExcusada",
+              public.situacion_reunion_mensual(m.mes) AS "reunionSituacion",
               -- Solo escribe carta quien tenía patrocinador ESE mes: una asignación que ya terminó,
                    -- o que empezó después, no obliga a nada.
               CASE WHEN NOT EXISTS (

@@ -1,6 +1,7 @@
 import { mesLargo } from "@/lib/fechas";
 import { consultar } from "@/lib/db";
 import { planillaDelMes } from "@/server/bienestar/consultas";
+import { listaDeReunion, situacionDeReunion } from "@/server/bienestar/reunion-mensual";
 import { guardarRecordatorios } from "@/server/push/recordatorios";
 
 /** Escribir a los becados a los que les falta el servicio o la reunión de un mes. Lo propone Elly y lo aprueba una persona. */
@@ -27,7 +28,13 @@ export function mensajeDeRequisito(que: Requisito, mes: string, idioma: "es" | "
 
 /** Quiénes no cumplieron, no tienen excusa, tienen cuenta activa y no han recibido ya este mensaje. */
 export async function sinRequisito(que: Requisito, mes: string): Promise<{ usuario_id: string; idioma: "es" | "en" }[]> {
-  const faltan = (await planillaDelMes(mes)).filter((f) => (que === "servicio" ? !f.hizo_servicio && !f.servicio_excusado : !f.asistio_reunion && !f.reunion_excusada));
+  // A nadie se le dice que faltó a una reunión que no se ha celebrado o que no hubo.
+  const faltan =
+    que === "servicio"
+      ? (await planillaDelMes(mes)).filter((f) => !f.hizo_servicio && !f.servicio_excusado).map((f) => f.estudiante_id)
+      : (await situacionDeReunion(mes)) === "celebrada"
+        ? (await listaDeReunion(mes)).filter((c) => !c.asistio && !c.excusado).map((c) => c.id)
+        : [];
 
   if (faltan.length === 0) return [];
 
@@ -36,7 +43,7 @@ export async function sinRequisito(que: Requisito, mes: string): Promise<{ usuar
        FROM estudiante e JOIN usuario u ON u.id = e.usuario_id AND u.activo
       WHERE e.id = ANY($1::uuid[])
         AND NOT EXISTS (SELECT 1 FROM push_recordatorio r WHERE r.clave = $2 || u.id::text)`,
-    [faltan.map((f) => f.estudiante_id), clave(que, mes, "")],
+    [faltan, clave(que, mes, "")],
   );
 }
 

@@ -5,8 +5,9 @@ import { ventanaVigente } from "@/server/global360/consultas";
 import { consultar } from "@/lib/db";
 import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
 import { evidenciasDelEstudiante, fechasDelMes } from "@/server/bienestar/evidencias";
+import { proximaReunion } from "@/server/bienestar/reunion-mensual";
 import { mesesParaSubir } from "@/server/bienestar/evidencias-nucleo";
-import { condicionEnLaFundacion, estudianteDeUsuario, reunionesEstudiante } from "@/server/estudiantes/portal";
+import { condicionEnLaFundacion, estudianteDeUsuario } from "@/server/estudiantes/portal";
 
 import { sancionesSinLeer } from "@/server/sanciones/consultas";
 
@@ -31,10 +32,9 @@ export const proveedorEstudiante: Proveedor = {
     if (!estudiante) return [];
 
     const mes = claveMes();
-    const [filas, condicion, reuniones, ventana, fechas, evidencias] = await Promise.all([
+    const [filas, condicion, ventana, fechas, evidencias] = await Promise.all([
       asignacionesDelEstudiante(estudiante.id),
       condicionEnLaFundacion(estudiante.id, 3),
-      reunionesEstudiante(usuario.id, estudiante.id),
       ventanaVigente(),
       fechasDelMes(mes),
       evidenciasDelEstudiante(estudiante.id),
@@ -133,20 +133,19 @@ export const proveedorEstudiante: Proveedor = {
         accion: { label: "Corregir", kind: "link" },
       });
     }
-    if (estadoReunion(delMes) === "pendiente") {
-      // La fecha que fijó administración manda; si no hay, la reunión agendada que tenga este mes.
-      const fijada = fechas?.reunion_fecha && fechas.reunion_fecha >= hoy ? fechas.reunion_fecha : null;
-      const programada = fijada ?? reuniones.find((r) => r.fecha.startsWith(mes) && r.fecha >= hoy)?.fecha.slice(0, 10) ?? null;
+    // Solo la que viene: una falta ya no la puede resolver él desde su lista. La de diciembre puede ser en enero.
+    const reunion = await proximaReunion(hoy);
+    if (reunion && estadoReunion(condicion.find((m) => m.mes === reunion.mes), "por_celebrar") === "programada") {
       items.push({
         id: `reunion_del_mes:${estudiante.id}`,
         tipo: "reunion_del_mes",
-        titulo: programada ? "Asistir a la reunión del mes" : "Reunión del mes sin programar",
-        contexto: fechas?.reunion_lugar ?? "Requisito de la beca",
+        titulo: "Asistir a la reunión mensual",
+        contexto: [reunion.hora, reunion.lugar].filter(Boolean).join(" · ") || "Requisito de la beca",
         modulo: "estudiante",
         href: "/portal/estudiante/servicio-mensual",
-        venceEn: programada ? diaComoFecha(programada) : fin,
+        venceEn: diaComoFecha(reunion.fecha),
         responsableId: userId,
-        accion: { label: "Ver detalles", kind: "link" },
+        accion: { label: "Ver mi pase", kind: "link" },
       });
     }
 

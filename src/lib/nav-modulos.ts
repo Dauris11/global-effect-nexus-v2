@@ -187,9 +187,9 @@ export const MODULOS: Record<string, ModuloNav> = {
   },
   calendario: { id: "calendario", etiqueta: "calendar", icono: CalendarDays, pie: true, pestanas: [p("calendar", "/calendario")] },
   // Módulo propio y no pestaña de Calendario: ahí el personal no las encontraba (dic 2026).
-  reuniones: { id: "reuniones", etiqueta: "meetings", icono: Video, pie: true, pestanas: [p("meetings", "/calendario/reuniones")] },
+  reuniones: { id: "reuniones", etiqueta: "meetings", icono: Video, pie: true, pestanas: [p("meetings", "/calendario/reuniones"), p("monthlyMeeting", "/calendario/reunion-mensual")] },
   // El mismo módulo, en la lista principal (docente y Habitudes lo usan a diario; abajo y en gris es para el personal).
-  calendarioPrincipal: { id: "calendarioPrincipal", etiqueta: "calendar", icono: CalendarDays, pestanas: [p("calendar", "/calendario"), p("meetings", "/calendario/reuniones")] },
+  calendarioPrincipal: { id: "calendarioPrincipal", etiqueta: "calendar", icono: CalendarDays, pestanas: [p("calendar", "/calendario"), p("meetings", "/calendario/reuniones"), p("monthlyMeeting", "/calendario/reunion-mensual")] },
   reportes: { id: "reportes", etiqueta: "reports", icono: BarChart3, pie: true, // Una sola pestaña (no se pinta): las secciones van en el menú interno de Reportes (ronda 4, `src/lib/reportes.ts`).
     pestanas: [p("reports", "/reportes")] },
   configuracion: {

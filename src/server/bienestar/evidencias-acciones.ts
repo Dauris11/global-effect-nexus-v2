@@ -6,14 +6,13 @@ import { registrar } from "@/lib/auditoria";
 import { requerirBeneficiosBeca, requerirUsuario } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { MAXIMO_EVIDENCIA, MES_SERVICIO, TIPOS_EVIDENCIA } from "@/lib/servicio-mensual";
+import { MAXIMO_EVIDENCIA, TIPOS_EVIDENCIA } from "@/lib/servicio-mensual";
 import { borrarDocumento, subirEntrega } from "@/lib/supabase/almacen";
 import { mesesParaSubir, revisarEvidenciaEnBase } from "@/server/bienestar/evidencias-nucleo";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { leerArchivo } from "@/server/subidas/leer";
-import { claveDia } from "@/lib/fechas";
-import { avisar, cuentasDeBecados, quienesPueden } from "@/server/compartidos/avisar";
+import { avisar, quienesPueden } from "@/server/compartidos/avisar";
 
 /**
  * Escrituras del servicio mensual con evidencia.
@@ -149,81 +148,6 @@ export async function revisarEvidenciaServicio(
     }
   } catch (error) {
     console.error("[servicio] no se pudo revisar la evidencia", error);
-    return { estado: "error" };
-  }
-
-  refrescar();
-
-  return { estado: "ok" };
-}
-
-const FECHA = /^\d{4}-\d{2}-\d{2}$/;
-const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-/**
- * Administración fija la reunión del mes y el límite del servicio.
- *
- * Los campos vacíos se guardan como `NULL` («sin fijar»), no se rechazan: es
- * normal conocer la fecha de la reunión antes que el lugar.
- */
-export async function guardarFechasDelMes(
-  _previo: EstadoAccionServicio,
-  datos: FormData,
-): Promise<EstadoAccionServicio> {
-  const usuario = await requerirUsuario();
-
-  if (!usuarioTienePermiso(usuario, "operaciones.escribir")) return { estado: "no_permitido" };
-
-  const mes = String(datos.get("mes") ?? "");
-  const opcional = (campo: string, formato: RegExp) => {
-    const valor = String(datos.get(campo) ?? "").trim();
-
-    if (!valor) return null;
-
-    return formato.test(valor) ? valor : undefined;
-  };
-  const reunionFecha = opcional("reunion_fecha", FECHA);
-  const reunionHora = opcional("reunion_hora", HORA);
-  const servicioLimite = opcional("servicio_limite", FECHA);
-  const lugar = String(datos.get("reunion_lugar") ?? "").trim().slice(0, 200) || null;
-
-  if (!MES_SERVICIO.test(mes) || [reunionFecha, reunionHora, servicioLimite].includes(undefined)) {
-    return { estado: "invalido" };
-  }
-
-  try {
-    const antes = await consultarUna<{ fechas: string }>(
-      `SELECT concat_ws('|', reunion_fecha, to_char(reunion_hora, 'HH24:MI'), reunion_lugar, servicio_limite) AS fechas FROM servicio_mensual_fecha WHERE mes = $1`,
-      [mes],
-    );
-    const fechas = [reunionFecha, reunionHora, lugar, servicioLimite].filter(Boolean).join("|");
-
-    await consultarUna(
-      `INSERT INTO servicio_mensual_fecha
-              (mes, reunion_fecha, reunion_hora, reunion_lugar, servicio_limite, actualizado_por, actualizado_en)
-       VALUES ($1, $2, $3, $4, $5, $6, now())
-       ON CONFLICT (mes) DO UPDATE
-          SET reunion_fecha = EXCLUDED.reunion_fecha,
-              reunion_hora = EXCLUDED.reunion_hora,
-              reunion_lugar = EXCLUDED.reunion_lugar,
-              servicio_limite = EXCLUDED.servicio_limite,
-              actualizado_por = EXCLUDED.actualizado_por,
-              actualizado_en = now()`,
-      [mes, reunionFecha, reunionHora, lugar, servicioLimite, usuario.id],
-    );
-
-    await registrar({
-      usuarioId: usuario.id,
-      accion: "servicio.fechas_guardadas",
-      entidad: "servicio_mensual_fecha",
-      datos: { mes, reunionFecha, reunionHora, servicioLimite },
-    });
-    // Guardar sin cambiar nada, o corregir un mes que ya pasó, no es noticia.
-    if (fechas && fechas !== (antes?.fechas ?? "") && mes >= claveDia().slice(0, 7)) {
-      await avisar(await cuentasDeBecados(), { clave: "fechasDelMes", valores: { mes }, tipo: "servicio", enlace: "/portal/estudiante/servicio-mensual", excepto: usuario.id });
-    }
-  } catch (error) {
-    console.error("[servicio] no se pudieron guardar las fechas", error);
     return { estado: "error" };
   }
 

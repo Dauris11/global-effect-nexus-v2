@@ -80,7 +80,7 @@ export function DialogoEntrada({
       <Dialog open onOpenChange={(abierto) => !abierto && onCerrar()}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{entrada.titulo}</DialogTitle>
+            <DialogTitle>{entrada.origen === "reunion_mensual" ? t("origin.monthlyMeeting") : entrada.titulo}</DialogTitle>
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
               <Badge variant="neutra" className="gap-1">
                 <IconoOrigen className="size-3" aria-hidden />
@@ -101,6 +101,11 @@ export function DialogoEntrada({
               )}
             </div>
           </DialogHeader>
+
+          {entrada.flyer && (
+            // eslint-disable-next-line @next/next/no-img-element -- imagen pública de Storage, ya reducida al subirla
+            <img src={entrada.flyer.url} alt={entrada.flyer.alt ?? t("monthlyMeeting.flyer")} className="mx-auto max-h-80 rounded-control" />
+          )}
 
           <dl className="space-y-2 text-sm">
             <div className="flex gap-2">
@@ -168,7 +173,7 @@ export function DialogoEntrada({
 
             {entrada.href && (
               <Button asChild size="sm">
-                <Link href={entrada.href}>{t("openClass")}</Link>
+                <Link href={entrada.href}>{t(entrada.origen === "reunion_mensual" ? "openMonthlyMeeting" : "openClass")}</Link>
               </Button>
             )}
           </DialogFooter>

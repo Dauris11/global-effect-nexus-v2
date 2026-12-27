@@ -30,6 +30,7 @@ export async function LateralInicio({
 }) {
   const t = await getTranslations({ locale, namespace: "priorities" });
   const hoy = diaEnRD();
+  const tituloDe = (e: EventoAgenda) => (e.tipo === "reunion_mensual" ? t("side.monthlyMeeting") : e.titulo);
 
   return (
     <aside className="space-y-5 md:grid md:grid-cols-2 md:gap-5 md:space-y-0 lg:block lg:space-y-5">
@@ -51,10 +52,10 @@ export async function LateralInicio({
                 </span>
                 {e.href ? (
                   <Link href={e.href} className="text-body inline-flex min-w-0 items-center truncate font-medium hover:underline pointer-coarse:min-h-11">
-                    <span className="truncate">{e.titulo}</span>
+                    <span className="truncate">{tituloDe(e)}</span>
                   </Link>
                 ) : (
-                  <span className="text-body min-w-0 truncate">{e.titulo}</span>
+                  <span className="text-body min-w-0 truncate">{tituloDe(e)}</span>
                 )}
               </li>
             ))}</Paginado>

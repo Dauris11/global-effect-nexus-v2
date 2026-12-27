@@ -1,5 +1,6 @@
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { cambiarEstadoEvento, guardarEvento } from "@/server/calendario/acciones";
+import { reunionesEntre } from "@/server/bienestar/reunion-mensual";
 import { cambiarEstadoTareaColaboradorAction } from "@/server/colaborador/acciones";
 import { buscarConocimiento } from "@/server/ia/conocimiento";
 import {
@@ -109,7 +110,7 @@ const misTareas: Herramienta = {
 
 const consultarCalendario: Herramienta = {
   nombre: "consultar_calendario",
-  descripcion: "Lista los eventos del calendario institucional entre dos fechas (máximo 30).",
+  descripcion: "Lista los eventos del calendario institucional y las reuniones mensuales entre dos fechas (máximo 30).",
   esquema: {
     type: "object",
     properties: { desde: FECHA, hasta: FECHA },
@@ -146,11 +147,13 @@ const consultarCalendario: Herramienta = {
       [desde, hasta],
     );
 
-    if (rows.length === 0) return { ok: true, texto: "No hay eventos en ese rango." };
+    const mensuales = (await reunionesEntre(desde, hasta)).map((r) => ({ id: `mes ${r.mes}`, titulo: "Reunión mensual de la Fundación", fecha: r.fecha, hora_inicio: r.hora, ubicacion: r.lugar }));
+
+    if (rows.length + mensuales.length === 0) return { ok: true, texto: "No hay eventos en ese rango." };
 
     return {
       ok: true,
-      texto: rows
+      texto: [...mensuales, ...rows]
         .map(
           (e) =>
             `${e.id} · ${e.fecha}${e.hora_inicio ? ` ${e.hora_inicio}` : ""} · ${e.titulo}` +

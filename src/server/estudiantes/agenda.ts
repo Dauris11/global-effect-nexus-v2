@@ -1,5 +1,6 @@
 import { consultar } from "@/lib/db";
 import { EXAMEN_PUBLICADO } from "@/server/compartidos/archivo-entrega";
+import { entradaDeReunionMensual, esConvocado, reunionesEntre } from "@/server/bienestar/reunion-mensual";
 import { clasesProyectadasDelEstudiante } from "@/server/calendario/consultas";
 
 /**
@@ -13,6 +14,7 @@ import { clasesProyectadasDelEstudiante } from "@/server/calendario/consultas";
  *                     días y horas de cursada durante el período académico.
  *   · `asignacion`  — vencimiento de tareas y exámenes de sus materias activas.
  *   · `reunion`     — citas y reuniones institucionales convocadas con él.
+ *   · `reunion_mensual` — la de toda la Fundación.
  *   · `evento`      — actos institucionales abiertos a la comunidad.
  *   · `solicitud`   — sus propios trámites que tienen fecha: la cita con
  *                     administración y permisos aprobados/en trámite.
@@ -23,7 +25,7 @@ import { clasesProyectadasDelEstudiante } from "@/server/calendario/consultas";
  */
 
 export type EntradaAgenda = {
-  origen: "evento" | "asignacion" | "solicitud" | "reunion" | "clase";
+  origen: "evento" | "asignacion" | "solicitud" | "reunion" | "reunion_mensual" | "clase";
   id: string;
   titulo: string;
   /** Tipo de evento, materia de la asignación o tipo de trámite, según el origen. */
@@ -33,7 +35,7 @@ export type EntradaAgenda = {
   hora: string | null;
   estado: string;
   ubicacion: string | null;
-  /** Solo las clases: su página. */
+  /** Las clases, su página; la reunión mensual, donde está el pase. */
   href?: string;
 };
 
@@ -161,7 +163,10 @@ export async function agendaDelEstudiante(
     [idEst, mes, idUsr],
   );
 
-  const todas = [...filasDb, ...clasesEntradas];
+  const [mensuales, obligatoria] = await Promise.all([reunionesEntre(desde, hasta), usuarioId ? esConvocado(usuarioId) : false]);
+  const reunionesMensuales = mensuales.map((r): EntradaAgenda => ({ ...entradaDeReunionMensual(r, obligatoria), href: obligatoria ? "/portal/estudiante/servicio-mensual" : undefined }));
+
+  const todas = [...filasDb, ...clasesEntradas, ...reunionesMensuales];
   todas.sort((a, b) => {
     const cmpDia = a.dia.localeCompare(b.dia);
     if (cmpDia !== 0) return cmpDia;

@@ -134,6 +134,8 @@ const nextConfig = {
     // Rutas anteriores reordenadas para que cada URL coincida con el nombre de su módulo y submódulo.
     const reubicadas = [
       ["/expedientes/riesgo", "/estudiantes/en-riesgo"],
+      // Pasar lista de la reunión mensual es de todo el equipo, no de Operaciones.
+      ["/operaciones/servicios-mensuales/asistencia", "/calendario/reunion-mensual"],
       ["/expedientes", "/estudiantes/expedientes"],
       ["/expedientes/:id", "/estudiantes/expedientes/:id"],
       ["/academico/universidades/calificaciones", "/academico/calificaciones"],

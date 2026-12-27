@@ -168,6 +168,13 @@
   --fc-event-text-color: var(--color-lavanda-700);
 }
 
+/* La reunión de toda la Fundación, en su propio tono: no es una reunión de trabajo más. */
+.fc-origen-reunion_mensual {
+  --fc-event-bg-color: var(--color-mango-50);
+  --fc-event-border-color: var(--color-mango-100);
+  --fc-event-text-color: var(--color-mango-700);
+}
+
 .fc-origen-cita {
   --fc-event-bg-color: var(--color-coral-50);
   --fc-event-border-color: var(--color-coral-100);

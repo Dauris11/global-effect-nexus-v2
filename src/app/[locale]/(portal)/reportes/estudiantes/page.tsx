@@ -97,7 +97,7 @@ export default async function ReporteEstudiantes({
             cifras={[
               { etiqueta: ts("stats.called"), valor: resumen.total },
               { etiqueta: ts("stats.service"), valor: resumen.total > 0 ? `${pct(resumen.con_servicio, resumen.total)} %` : "—" },
-              { etiqueta: ts("stats.meeting"), valor: resumen.total > 0 ? `${pct(resumen.con_reunion, resumen.total)} %` : "—" },
+              { etiqueta: ts("stats.meeting"), valor: resumen.total > 0 && filas[0]?.reunion_situacion === "celebrada" ? `${pct(resumen.con_reunion, resumen.total)} %` : "—" },
               { etiqueta: ts("stats.letter"), valor: aplicanCarta > 0 ? `${pct(conCarta, aplicanCarta)} %` : "—" },
               { etiqueta: ts("chartUpToDate"), valor: Math.max(0, filas.length - conPendientes) },
               { etiqueta: ts("chartWithPending"), valor: conPendientes },

@@ -50,7 +50,8 @@ export type TableroEjecutivo = {
     mes: string | null;
     total: number;
     servicio: number;
-    reunion: number;
+    /** `null`: ese mes no hubo reunión. */
+    reunion: number | null;
   };
 };
 
@@ -131,12 +132,13 @@ export async function cargarTableroEjecutivo(otras: string, conDinero: boolean):
     ),
     // El último mes CERRADO con registros: el mes en curso siempre se ve a medias
     // (servicio en cero hasta que el equipo lo carga) y daría un cumplimiento falso.
-    consultarUna<{ mes: string | null; total: number; servicio: number; reunion: number }>(
+    consultarUna<{ mes: string | null; total: number; servicio: number; reunion: number | null }>(
       `WITH m AS (SELECT max(mes) AS mes FROM registro_servicio WHERE mes < to_char(now() AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM'))
        SELECT m.mes,
               count(r.id)::int AS total,
               count(r.id) FILTER (WHERE r.hizo_servicio)::int AS servicio,
-              count(r.id) FILTER (WHERE r.asistio_reunion)::int AS reunion
+              -- Sin reunión ese mes no hay cifra: un 0 se leería como que faltaron todos.
+              CASE WHEN public.situacion_reunion_mensual(m.mes) = 'celebrada' THEN count(r.id) FILTER (WHERE r.asistio_reunion)::int END AS reunion
          FROM m
          LEFT JOIN registro_servicio r ON r.mes = m.mes
          LEFT JOIN estudiante e ON e.id = r.estudiante_id AND e.tipo = 'becado' AND e.estado = 'activo'

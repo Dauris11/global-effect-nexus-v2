@@ -22,7 +22,7 @@ export type Aviso = {
 };
 export type TextosDeAviso = (idioma: "es" | "en", aviso: Aviso) => Promise<{ titulo: string; mensaje: string }>;
 
-const textosDelPortal: TextosDeAviso = async (idioma, { clave, valores }) => {
+export const textosDelPortal: TextosDeAviso = async (idioma, { clave, valores }) => {
   const t = await getTranslations({ locale: idioma, namespace: "avisosPortal" });
 
   return { titulo: t(`${clave}.titulo` as never, valores as never), mensaje: t(`${clave}.mensaje` as never, valores as never) };
@@ -53,6 +53,15 @@ export async function avisar(para: readonly (string | null | undefined)[], aviso
 
     return 0;
   }
+}
+
+/** Todas las cuentas activas: solo para lo que es de toda la Fundación, como la reunión mensual. */
+export async function todasLasCuentas(): Promise<{ estudiantes: string[]; equipo: string[] }> {
+  const filas = await consultar<{ id: string; estudiante: boolean }>(`SELECT u.id, r.nombre = 'estudiante' AS estudiante FROM usuario u JOIN rol r ON r.id = u.rol_id WHERE u.activo`).catch(
+    (error) => (console.error("[avisos] destinatarios", error), []),
+  );
+
+  return { estudiantes: filas.filter((f) => f.estudiante).map((f) => f.id), equipo: filas.filter((f) => !f.estudiante).map((f) => f.id) };
 }
 
 /** Las cuentas activas con ese permiso. Uno contable solo cuenta para contable y dueño, como en `usuarioTienePermiso`. */

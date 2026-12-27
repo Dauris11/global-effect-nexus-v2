@@ -4,6 +4,8 @@ import { usuariosAsignables } from "@/server/operaciones/consultas";
 import { marcarServicio } from "@/server/bienestar/acciones";
 import { esRequisito, recordarRequisito } from "@/server/bienestar/recordar-requisitos";
 import { mesLargo } from "@/lib/fechas";
+import { MAXIMO_REUNION, MES_SERVICIO } from "@/lib/servicio-mensual";
+import { configuracionDelMes, guardarReunionMensual } from "@/server/bienestar/reunion-mensual-acciones";
 import { operarActivo } from "@/server/inventario/acciones";
 import { reasignarTarea } from "@/server/prioridades/acciones";
 import { itemsDePrioridad } from "@/server/prioridades/motor";
@@ -142,6 +144,61 @@ const marcarRequisitos: Herramienta = {
   },
 };
 
+const configurarReunionMensual: Herramienta = {
+  nombre: "configurar_reunion_mensual",
+  descripcion:
+    "Propone fijar, mover o cancelar la reunión mensual de TODA la Fundación de un mes. Lo que no se indique se queda como está. " +
+    "Al moverla o cancelarla se avisa a todas las cuentas. El flyer se sube desde el Calendario, no por aquí.",
+  esquema: {
+    type: "object",
+    properties: {
+      mes: { type: "string", description: "El mes al que cuenta, AAAA-MM. La de diciembre sigue siendo de diciembre aunque se celebre en enero." },
+      cancelar: { type: "boolean", description: "true: ese mes no hay reunión." },
+      fecha: { ...FECHA, description: "Día en que se celebra, AAAA-MM-DD: en ese mes o en el siguiente." },
+      hora: { type: "string", description: "HH:MM en 24 horas." },
+      lugar: { type: "string" },
+      descripcion: { type: "string" },
+    },
+    required: ["mes"],
+  },
+  nivel: "confirmacion",
+  permiso: "operaciones.escribir",
+  resumir: (a, i) => {
+    const mes = mesLargo(texto(a.mes, 7), i);
+
+    if (a.cancelar === true) return frase(`Cancelar la reunión mensual de ${mes} y avisar a todos`, `Cancel the ${mes} monthly meeting and notify everyone`, i);
+    const datos = [texto(a.fecha, 10), texto(a.hora, 5), texto(a.lugar, 80), texto(a.descripcion, 80)].filter(Boolean).join(" · ");
+
+    return frase(`Reunión mensual de ${mes}: ${datos}. Si cambia el día, la hora o el lugar, se avisa a todos`, `${mes} monthly meeting: ${datos}. Everyone is notified if the day, time or place changes`, i);
+  },
+  async ejecutar(_usuario, a) {
+    const mes = texto(a.mes, 7);
+
+    if (!MES_SERVICIO.test(mes)) return { ok: false, texto: "Falta el mes en formato AAAA-MM." };
+    const actual = await configuracionDelMes(mes);
+
+    if (!actual) return { ok: false, texto: "No tienes permiso para configurar la reunión mensual." };
+    const o = (nuevo: string, antes: string | null) => nuevo || antes || "";
+    const { estado } = await guardarReunionMensual(
+      { estado: "inicial" },
+      formulario({
+        mes,
+        sin_reunion: a.cancelar === true || (actual.sin_reunion && !texto(a.fecha, 10)) ? "1" : "",
+        reunion_fecha: o(texto(a.fecha, 10), actual.reunion_fecha),
+        reunion_hora: o(texto(a.hora, 5), actual.reunion_hora),
+        reunion_lugar: o(texto(a.lugar, MAXIMO_REUNION.lugar), actual.reunion_lugar),
+        descripcion: o(texto(a.descripcion, MAXIMO_REUNION.descripcion), actual.descripcion),
+        flyer_alt: actual.flyer_alt ?? "",
+        servicio_limite: actual.servicio_limite ?? "",
+      }),
+    );
+
+    if (estado === "fecha") return { ok: false, texto: "Esa fecha no vale: tiene que ser de ese mes o del siguiente." };
+
+    return estado === "ok" ? { ok: true, texto: a.cancelar === true ? "Reunión cancelada; se avisó a todos si estaba por celebrarse." : "Reunión mensual guardada." } : { ok: false, texto: `No se pudo guardar (${estado}).` };
+  },
+};
+
 const recordarRequisitos: Herramienta = {
   nombre: "recordar_requisito_mes",
   descripcion: "Propone escribir por el portal a TODOS los becados a los que les falta el servicio o la reunión de un mes y no tienen excusa. A nadie le llega dos veces.",
@@ -209,4 +266,4 @@ const moverActivo: Herramienta = {
   },
 };
 
-export const HERRAMIENTAS_PENDIENTES: readonly Herramienta[] = [misPendientes, buscarPersonal, reasignar, marcarRequisitos, recordarRequisitos, moverActivo];
+export const HERRAMIENTAS_PENDIENTES: readonly Herramienta[] = [misPendientes, buscarPersonal, reasignar, marcarRequisitos, configurarReunionMensual, recordarRequisitos, moverActivo];

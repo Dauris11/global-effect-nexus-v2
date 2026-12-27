@@ -10,6 +10,7 @@ import { BANDA, CabeceraPregunta, CONTENEDOR, SECCION } from "@/components/landi
 import { SeccionDescarga } from "@/components/landing/seccion-descarga";
 import { SeccionFaq } from "@/components/landing/seccion-faq";
 import { SeccionMapa } from "@/components/landing/seccion-mapa";
+import { SeccionReunion } from "@/components/landing/seccion-reunion";
 import { SeccionPasos } from "@/components/landing/seccion-pasos";
 import {
   SeccionPerfiles,
@@ -17,7 +18,7 @@ import {
   type TextosPerfiles,
 } from "@/components/landing/seccion-perfiles";
 
-import { portada } from "@/server/landing/consultas";
+import { portada, reunionDePortada } from "@/server/landing/consultas";
 import { cn } from "@/lib/utils";
 import { jsonLdInicio } from "@/lib/seo/json-ld-inicio";
 
@@ -95,7 +96,7 @@ export default async function PaginaInicio({
   const t = await getTranslations({ locale, namespace: "landing" });
   const tSeo = await getTranslations({ locale, namespace: "seo" });
   const tComun = await getTranslations({ locale, namespace: "common" });
-  const { fondo, anuncios } = await portada();
+  const [{ fondo, anuncios }, reunion] = await Promise.all([portada(), reunionDePortada()]);
 
   // Las anclas, en el orden de la página. La barra y el pie leen esta lista, así
   // que nunca enlazan a un ancla que no exista.
@@ -161,6 +162,8 @@ export default async function PaginaInicio({
       <main>
         {/* El hero lleva dentro los accesos rápidos: comedor y guagua quedan en la primera pantalla. */}
         <Hero idioma={idioma} fondo={fondo} anuncios={anuncios} />
+
+        {reunion && <SeccionReunion reunion={reunion} idioma={idioma} />}
 
         <section id="perfiles" aria-labelledby="perfiles-titulo" className={cn(SECCION, BANDA.tinte)}>
           <div className={CONTENEDOR}>

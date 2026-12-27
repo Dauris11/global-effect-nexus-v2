@@ -3,6 +3,7 @@ import {
   CalendarCheck2,
   CalendarClock,
   FolderKanban,
+  HeartHandshake,
   ClipboardList,
   Inbox,
   ListTodo,
@@ -31,6 +32,7 @@ export type OrigenCalendario =
   | "asignacion"
   | "cita"
   | "reunion"
+  | "reunion_mensual"
   | "clase"
   | "solicitud"
   | "foro";
@@ -46,6 +48,7 @@ export const ORIGEN_VISUAL: Record<
   asignacion: { icono: ClipboardList, llave: "assignment" },
   cita: { icono: CalendarClock, llave: "appointment" },
   reunion: { icono: Users, llave: "meeting" },
+  reunion_mensual: { icono: HeartHandshake, llave: "monthlyMeeting" },
   clase: { icono: BookOpen, llave: "class" },
   solicitud: { icono: Inbox, llave: "request" },
   foro: { icono: MessageSquareText, llave: "forum" },
@@ -98,7 +101,7 @@ export type VistaCalendario = "mes" | "semana" | "dia" | "lista";
  * lo que hace falta para el diálogo de detalle y la edición.
  */
 export type Entrada = {
-  origen: "evento" | "tarea" | "actividad" | "asignacion" | "cita" | "reunion" | "clase";
+  origen: "evento" | "tarea" | "actividad" | "asignacion" | "cita" | "reunion" | "reunion_mensual" | "clase";
   id: string;
   titulo: string;
   detalle: string | null;
@@ -113,8 +116,10 @@ export type Entrada = {
   prioridad?: string | null;
   /** Si esta persona puede moverla o editarla. Lo decide el servidor. */
   editable: boolean;
-  /** Solo las clases: su página, donde está el botón para entrar si se da en línea. */
+  /** La página de una clase (con el botón para entrar si se da en línea) o la lista de la reunión mensual. */
   href?: string;
+  /** Solo la reunión mensual. */
+  flyer?: { url: string; alt: string | null } | null;
 };
 
 export const VISTAS_CALENDARIO: readonly VistaCalendario[] = [

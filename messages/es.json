@@ -489,7 +489,8 @@
       "purchaseOrders": "Órdenes de compra",
       "thirdParties": "Terceros",
       "donations": "Donaciones",
-      "accountingTeam": "Equipo contable"
+      "accountingTeam": "Equipo contable",
+      "monthlyMeeting": "Reunión mensual"
     },
     "newFileAction": "Crear expediente",
     "newRequestAction": "Crear solicitud",
@@ -519,7 +520,8 @@
     "recruitmentBoard": "Tablero de reclutamiento",
     "saltarAlContenido": "Saltar al contenido",
     "sanctions": "Sanciones",
-    "accountingTeam": "Equipo contable"
+    "accountingTeam": "Equipo contable",
+    "monthlyMeeting": "Reunión mensual"
   },
   "landing": {
     "navMain": "Principal",
@@ -645,7 +647,13 @@
     "heroSiguiente": "Anuncio siguiente",
     "heroIrA": "Diapositiva {n} de {total}",
     "navDescargar": "Descargar",
-    "heroDescargar": "Descargar la app"
+    "heroDescargar": "Descargar la app",
+    "meetingTitle": "¿Cuándo es la próxima reunión mensual?",
+    "meetingDate": "Fecha",
+    "meetingTime": "Hora",
+    "meetingPlace": "Lugar",
+    "meetingTbc": "Por confirmar",
+    "meetingFlyer": "Flyer de la reunión mensual"
   },
   "landingDescarga": {
     "titulo": "Descarga la app para tu computadora",
@@ -1210,7 +1218,8 @@
       "class": "Clase",
       "request": "Trámite",
       "forum": "Foro o anuncio",
-      "activity": "Actividad"
+      "activity": "Actividad",
+      "monthlyMeeting": "Reunión mensual"
     },
     "meetingType": {
       "coordinacion": "Coordinación Operativa",
@@ -1309,7 +1318,13 @@
     "filterAgendaAppointments": "Citas",
     "filterAgendaEvents": "Eventos",
     "due": "Vence",
-    "scheduled": "Fecha"
+    "scheduled": "Fecha",
+    "monthlyMeeting": {
+      "obligatoria": "Obligatoria",
+      "opcional": "Opcional",
+      "flyer": "Flyer de la reunión mensual"
+    },
+    "openMonthlyMeeting": "Pasar lista"
   },
   "staff": {
     "teamFoundation": "Equipo de la fundación",
@@ -3396,7 +3411,8 @@
         "reunion": "Reunión",
         "evento": "Evento",
         "solicitud": "Trámite"
-      }
+      },
+      "filterMonthlyMeeting": "Reunión mensual"
     },
     "plan": {
       "title": "Mi plan de estudios",
@@ -4152,7 +4168,9 @@
     "group": "Grupo",
     "allGroups": "Todos los grupos",
     "noGroup": "Sin grupo",
-    "excused": "Excusado"
+    "excused": "Excusado",
+    "scheduled": "Por celebrar",
+    "noMeeting": "No hubo"
   },
   "sponsors": {
     "eyebrow": "Patrocinio",
@@ -11454,6 +11472,7 @@
       "reuniones_ver_todas": "Ver las reuniones de todos",
       "reuniones_grabar": "Grabar las reuniones y clases que dirige",
       "reuniones_notas": "Usar las notas de Elly AI en lo que dirige",
+      "reuniones_pasar_lista": "Pasar lista en la reunión mensual",
       "reuniones_reportes": "Ver el reporte de asistencia a reuniones",
       "reuniones_clase_en_linea": "Dar clases en línea en el portal",
       "configuracion_editar": "Editar los datos y parámetros de la institución",
@@ -12324,7 +12343,9 @@
         "prueba_academica": "Bajo el mínimo",
         "pendiente": "Pendiente",
         "cumplio": "Cumplido",
-        "programada": "Programada"
+        "programada": "Programada",
+        "excusado": "Excusado",
+        "no_aplica": "No hay reunión"
       },
       "service": "Servicio del mes",
       "serviceHint": "Lo registra administración al verificar tu servicio.",
@@ -12690,7 +12711,8 @@
       "tomorrow": "Mañana",
       "quick": "Crear rápido",
       "projects": "Mis proyectos",
-      "projectsEmpty": "No lideras ningún proyecto."
+      "projectsEmpty": "No lideras ningún proyecto.",
+      "monthlyMeeting": "Reunión mensual"
     },
     "figures": {
       "bank": "Saldo en bancos",
@@ -12995,12 +13017,10 @@
     "cartaDetalle": "Envíala a {correo} hasta el día {dia}, desde el correo de tu expediente",
     "cartaSinBuzon": "Administración te dirá a qué correo enviarla",
     "title": "Servicio mensual",
-    "reunion": "Reunión del mes",
     "limite": "Entrega del servicio hasta",
     "sinFijar": "Por confirmar",
     "lugar": "Lugar",
     "servicioTitulo": "Tu servicio del mes",
-    "reunionTitulo": "Tu asistencia a la reunión",
     "subirTitulo": "Subir evidencia",
     "subirAyuda": "Una foto o un PDF de lo que hiciste, de hasta 10 MB.",
     "archivo": "Archivo",
@@ -13025,42 +13045,35 @@
       "motivoRechazo": "¿Qué debe corregir?",
       "confirmarRechazo": "Rechazar evidencia",
       "yaRevisada": "Otra persona ya revisó esta evidencia.",
-      "fechas": "Fechas del mes",
-      "fechasTitulo": "Fechas de {mes}",
-      "reunionFecha": "Fecha de la reunión",
-      "reunionHora": "Hora de la reunión",
-      "reunionLugar": "Lugar de la reunión",
-      "servicioLimite": "Límite para el servicio",
-      "guardar": "Guardar",
-      "guardadas": "Fechas guardadas.",
       "vistaPrevia": "Vista previa",
       "subida": "Subida el {fecha}",
-      "sinPermiso": "No tienes permiso para esta acción.",
-      "reunionPropuesta": "Se propone el último domingo del mes. Cámbiala si varía."
+      "sinPermiso": "No tienes permiso para esta acción."
     },
     "lista": {
-      "titulo": "Asistencia a la reunión",
       "tomar": "Pasar lista",
       "cuantos": "{n} de {total}",
-      "qrAlt": "Código QR para marcar la asistencia",
-      "instruccion": "Abre la cámara del teléfono, apunta al código y confirma tu asistencia.",
-      "ayuda": "Abre el código para que cada estudiante se marque con su teléfono. A quien no lo traiga, márcalo en la lista.",
-      "abrir": "Mostrar código QR",
-      "cerrar": "Cerrar código",
+      "excusados": "{n, plural, one {# con excusa} other {# con excusa}}",
       "buscar": "Buscar estudiante",
+      "nadie": "Ningún estudiante coincide.",
       "grupo": "Grupo {n}",
       "sinGrupo": "Sin grupo",
-      "excusado": "Excusado",
+      "excusado": "Con excusa",
       "error": "No se pudo guardar. Intenta de nuevo.",
-      "reunionDe": "Reunión mensual · {mes}",
-      "confirmar": "Confirmar mi asistencia",
-      "marcada": "Asistencia registrada",
-      "yaMarcada": "Ya estabas en la lista",
-      "verMes": "Ver mi servicio mensual",
+      "antes": "La lista se abre el día de la reunión.",
+      "despues": "La reunión ya pasó. Puedes corregir la lista a mano.",
+      "escanear": "Escanear pases",
+      "cerrarCamara": "Cerrar cámara",
+      "sinCamara": "No se pudo abrir la cámara. Permítela en el navegador o marca en la lista.",
+      "llego": "Llegó a las {hora}",
+      "yaEstaba": "Ya estaba en la lista ({hora})",
       "fallo": {
-        "codigo": "Este código ya venció. Vuelve a apuntar la cámara al que está en pantalla.",
-        "sin_expediente": "Tu cuenta no está enlazada a un becado activo. Habla con administración.",
-        "error": "No se pudo guardar. Intenta de nuevo."
+        "desconocido": "Ese código no es un pase de la reunión.",
+        "no_convocado": "Esta persona no está entre los convocados.",
+        "sin_reunion": "La reunión de ese pase se canceló.",
+        "otro_dia": "Ese pase es de otra reunión.",
+        "no_permitido": "No tienes permiso para esto.",
+        "aun_no": "Todavía no se puede marcar: la reunión no ha llegado.",
+        "error": "Sin conexión o falló el guardado. Acerca el código otra vez."
       }
     },
     "excusa": {
@@ -13075,7 +13088,7 @@
       "deQue": "¿De qué se excusa?",
       "motivo": "Motivo",
       "motivoEjemplo": "Ej.: tengo un examen en la universidad ese día.",
-      "pedida": "Excusa enviada. Te avisamos cuando administración responda.",
+      "pedida": "Excusa enviada. Te avisamos si administración responde.",
       "registrada": "Excusa registrada.",
       "delMes": "Excusas del mes",
       "tuya": "Tus excusas",
@@ -13099,7 +13112,8 @@
         "no_permitido": "No tienes permiso para esto.",
         "invalido": "Revisa los datos: falta elegir o escribir algo.",
         "ya_existe": "Ya hay una excusa para ese requisito este mes.",
-        "error": "No se pudo guardar. Intenta de nuevo."
+        "error": "No se pudo guardar. Intenta de nuevo.",
+        "sin_reunion": "No hay una reunión próxima de la que excusarte."
       },
       "aviso": {
         "aprobada": "Tu excusa fue aprobada",
@@ -13115,7 +13129,45 @@
       "error": "No se pudieron guardar los grupos. Revisa que sean números del 1 al {n}."
     },
     "yaExcusado": "Estás excusado del servicio de este mes.",
-    "mesEvidencia": "Mes del servicio"
+    "mesEvidencia": "Mes del servicio",
+    "pase": {
+      "titulo": "Reunión mensual",
+      "muestra": "Muestra este código al llegar: alguien del equipo lo escanea. Es tuyo y solo vale para esta reunión.",
+      "asististe": "Tu asistencia quedó registrada.",
+      "excusado": "Estás excusado de esta reunión.",
+      "faltaste": "No consta tu asistencia. Si estuviste, habla con administración.",
+      "alt": "Tu código QR para la reunión mensual",
+      "sinReunion": "No hay una reunión mensual programada."
+    },
+    "reunionMensual": {
+      "titulo": "Reunión mensual",
+      "configurar": "Configurar reunión",
+      "guardar": "Guardar",
+      "guardada": "Reunión guardada",
+      "mes": "Mes",
+      "cargando": "Cargando…",
+      "sinReunion": "Este mes no hay reunión",
+      "fecha": "Fecha",
+      "fechaAyuda": "Si no la cambias, es el último domingo. Puede caer a principios del mes siguiente.",
+      "hora": "Hora",
+      "lugar": "Lugar",
+      "descripcion": "Descripción",
+      "flyer": "Flyer para la portada",
+      "cambiarFlyer": "Cambiar flyer",
+      "quitarFlyer": "Quitar flyer",
+      "flyerAlt": "Qué dice el flyer, para quien no puede verlo",
+      "limite": "Límite para el servicio del mes",
+      "noHay": "Este mes no hay reunión",
+      "noHayConfigura": "Para ponerle fecha, usa «Configurar reunión».",
+      "noHayPide": "La fecha la pone administración.",
+      "error": {
+        "no_permitido": "No tienes permiso para esto.",
+        "invalido": "Revisa la hora y el límite del servicio.",
+        "fecha": "La fecha tiene que ser de ese mes o del siguiente.",
+        "flyer": "El flyer tiene que ser una imagen JPG, PNG o WebP de hasta 10 MB.",
+        "error": "No se pudo completar. Intenta de nuevo."
+      }
+    }
   },
   "segundoPaso": {
     "titulo": "Verificación en dos pasos",
@@ -14443,8 +14495,8 @@
       "mensaje": "{estudiante} subió la evidencia de {mes}."
     },
     "fechasDelMes": {
-      "titulo": "Fechas del mes {mes}",
-      "mensaje": "Ya están la reunión y la fecha límite del servicio. Míralas en el portal."
+      "titulo": "Fecha límite del servicio de {mes}",
+      "mensaje": "Ya está puesta. Mírala en el portal."
     },
     "comidaInscrito": {
       "titulo": "Tienes almuerzo hoy",
@@ -14549,6 +14601,18 @@
     "liceoQuitado": {
       "titulo": "Ya no das clases en {liceo}",
       "mensaje": "La dirección cambió tu asignación."
+    },
+    "reunionMensual": {
+      "titulo": "Reunión mensual de {mes}",
+      "mensaje": "{cuando}"
+    },
+    "reunionMensualMovida": {
+      "titulo": "Cambió la fecha de la reunión de {mes}",
+      "mensaje": "Ahora es: {cuando}"
+    },
+    "reunionMensualCancelada": {
+      "titulo": "No habrá reunión mensual de {mes}",
+      "mensaje": "Se canceló. No tienes que hacer nada."
     }
   },
   "ayuda": {

@@ -190,7 +190,12 @@ async function deLaBeca(): Promise<Recordatorio[]> {
        LEFT JOIN cumplimiento_mensual r ON r.estudiante_id = e.id AND r.mes = d.mes
        LEFT JOIN servicio_mensual_fecha f ON f.mes = d.mes
        -- Por fecha y no por mes: la víspera de una reunión del día 1 cae en el mes anterior.
-       LEFT JOIN LATERAL (SELECT * FROM servicio_mensual_fecha s WHERE s.reunion_fecha BETWEEN d.hoy AND d.hoy + 1 ORDER BY s.reunion_fecha LIMIT 1) re ON true
+       LEFT JOIN LATERAL (
+              SELECT m.mes, public.fecha_reunion_mensual(m.mes) AS reunion_fecha, s.reunion_hora, s.reunion_lugar
+                FROM (SELECT to_char(d.primero + n * interval '1 month', 'YYYY-MM') AS mes FROM generate_series(-1, 1) n) m
+                LEFT JOIN servicio_mensual_fecha s ON s.mes = m.mes
+               WHERE public.fecha_reunion_mensual(m.mes) BETWEEN d.hoy AND d.hoy + 1
+               ORDER BY 2 LIMIT 1) re ON true
       WHERE e.estado = 'activo' AND e.tipo = 'becado' AND e.usuario_id IS NOT NULL`,
     [limiteCarta],
   );

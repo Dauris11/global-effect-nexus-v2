@@ -1,5 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
+import type { SituacionReunion } from "@/lib/servicio-mensual";
 import { nombreDistinguible } from "@/server/estudiantes/homonimos";
 
 /**
@@ -29,6 +30,8 @@ export type FilaServicio = {
   asistio_reunion: boolean;
   servicio_excusado: boolean;
   reunion_excusada: boolean;
+  /** La misma en toda la planilla: dice si la reunión del mes ya se celebró. */
+  reunion_situacion: SituacionReunion;
   /** Número del grupo (cohorte); `null` = sin asignar. */
   grupo: number | null;
   notas: string | null;
@@ -55,6 +58,7 @@ export async function planillaDelMes(mes: string, estudianteId: string | null = 
             coalesce(r.asistio_reunion, FALSE) AS asistio_reunion,
             coalesce(cm.servicio_excusado, FALSE) AS servicio_excusado,
             coalesce(cm.reunion_excusada, FALSE)  AS reunion_excusada,
+            s.reunion_situacion,
             e.grupo::int AS grupo,
             r.notas,
             CASE
@@ -67,6 +71,7 @@ export async function planillaDelMes(mes: string, estudianteId: string | null = 
               ELSE 'no_envio'
             END AS correo
        FROM estudiante e
+      CROSS JOIN (SELECT public.situacion_reunion_mensual($1) AS reunion_situacion OFFSET 0) s
        LEFT JOIN registro_servicio r
               ON r.estudiante_id = e.id AND r.mes = $1
        LEFT JOIN cumplimiento_mensual cm

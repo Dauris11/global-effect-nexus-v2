@@ -118,7 +118,7 @@ export default async function PaginaResumenEjecutivo({ params }: { params: Promi
           columnas={[{ etiqueta: t("charts.item") }, { etiqueta: t("charts.scholars"), numero: true }]}
           filas={[
             [t("charts.service"), cumplimiento.servicio],
-            [t("charts.meeting"), cumplimiento.reunion],
+            [t("charts.meeting"), cumplimiento.reunion ?? "—"],
             [t("charts.registered"), cumplimiento.total],
           ]}
           vacio={t("charts.empty")}

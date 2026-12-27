@@ -10,7 +10,7 @@ import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { SelectorMes } from "@/components/app/selector-mes";
 import { EvidenciasPorRevisar } from "@/components/bienestar/evidencias-por-revisar";
-import { FechasDelMes } from "@/components/bienestar/fechas-del-mes";
+import { ConfigurarReunion } from "@/components/bienestar/configurar-reunion";
 import { PlanillaServicios } from "@/components/bienestar/planilla-servicios";
 import { AsignarGrupos } from "@/components/bienestar/asignar-grupos";
 import { ExcusasDelMes, NuevaExcusa } from "@/components/bienestar/excusas";
@@ -23,8 +23,9 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { becadosConGrupo, planillaDelMes, ultimosDoceMeses } from "@/server/bienestar/consultas";
+import { mesesDeReunion } from "@/server/bienestar/reunion-mensual";
 import { parametros } from "@/server/parametros/consultas";
-import { evidenciasDelMes, fechasDelMes } from "@/server/bienestar/evidencias";
+import { evidenciasDelMes } from "@/server/bienestar/evidencias";
 
 /** `YYYY-MM`, el formato que guarda `registro_servicio.mes`. */
 const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -59,13 +60,13 @@ export default async function PaginaServiciosMensuales({
   const meses = await ultimosDoceMeses();
   const elegido = MES.test(mes ?? "") && meses.includes(mes!) ? mes! : (meses[0] ?? "");
 
-  const [t, tl, filas, mensajes, evidencias, fechas, excusas, becados, ajustes] = await Promise.all([
+  const [t, tl, filas, mensajes, evidencias, configurables, excusas, becados, ajustes] = await Promise.all([
     getTranslations({ locale, namespace: "monthlyServices" }),
     getTranslations({ locale, namespace: "servicioMensual.lista" }),
     planillaDelMes(elegido),
     mensajesCliente(["monthlyServices", "comida", "estados", "servicioMensual"]),
     evidenciasDelMes(elegido),
-    fechasDelMes(elegido),
+    mesesDeReunion(),
     // El motivo de una excusa es personal: quien solo lee la planilla ve «Excusado» y nada más.
     puedeEscribir ? excusasDelMes(elegido) : Promise.resolve([]),
     puedeAsignar ? becadosConGrupo() : Promise.resolve([]),
@@ -93,7 +94,7 @@ export default async function PaginaServiciosMensuales({
         primaryAction={
           puedeEscribir ? (
             <Button asChild>
-              <Link href={`/operaciones/servicios-mensuales/asistencia?mes=${elegido}`}>
+              <Link href={`/calendario/reunion-mensual?mes=${elegido}`}>
                 <ClipboardCheck aria-hidden />
                 {tl("tomar")}
               </Link>
@@ -106,7 +107,7 @@ export default async function PaginaServiciosMensuales({
               <SelectorMes meses={meses} valor={elegido} etiqueta={t("month")} />
             </Suspense>
             <NextIntlClientProvider messages={mensajes}>
-              {puedeEscribir && <FechasDelMes mes={elegido} fechas={fechas} />}
+              {puedeEscribir && <ConfigurarReunion key={elegido} mes={elegido} meses={configurables} />}
               {puedeEscribir && <NuevaExcusa equipo={{ mes: elegido, estudiantes: filas.map((f) => ({ id: f.estudiante_id, nombre: f.nombre })) }} />}
               {puedeAsignar && <AsignarGrupos estudiantes={becados} actual={Number(ajustes["becas.grupo_actual"])} />}
               <BotonImprimir />

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import type { ExcusaMensual, TipoExcusa } from "@/lib/servicio-mensual";
+import { CONVOCADO } from "@/server/bienestar/reunion-mensual";
 
 const SELECCION = `
   SELECT x.id, x.estudiante_id, e.nombre AS estudiante, x.mes, x.tipo, x.motivo, x.estado, x.respuesta, x.creada_en::text AS creada_en
@@ -18,12 +19,12 @@ export async function excusasDelEstudiante(estudianteId: string | null, limite =
   return consultar<ExcusaMensual>(`${SELECCION} WHERE x.estudiante_id = $1 ORDER BY x.creada_en DESC LIMIT $2`, [estudianteId, limite]);
 }
 
-/** `null`: no es un becado activo o ya tiene una viva para ese requisito y mes. */
+/** `null`: no le toca (la reunión incluye a quien cursa la Academia) o ya tiene una viva para ese requisito y mes. */
 export async function crearExcusa(d: { estudianteId: string; mes: string; tipo: TipoExcusa; motivo: string; autorId: string; aprobada: boolean }): Promise<string | null> {
   const fila = await consultarUna<{ id: string }>(
     `INSERT INTO excusa_mensual (estudiante_id, mes, tipo, motivo, creada_por, estado, decidida_por, decidida_en)
      SELECT id, $2, $3, $4, $5, CASE WHEN $6 THEN 'aprobada' ELSE 'pendiente' END, CASE WHEN $6 THEN $5::uuid END, CASE WHEN $6 THEN now() END
-       FROM estudiante WHERE id = $1 AND estado = 'activo' AND tipo = 'becado'
+       FROM estudiante e WHERE e.id = $1 AND ${CONVOCADO} AND ($3::text = 'reunion' OR e.estado = 'activo')
      ON CONFLICT (estudiante_id, mes, tipo) WHERE estado <> 'rechazada'
      -- Si administración la registra y el estudiante ya la había pedido, queda aprobada esa misma.
      DO UPDATE SET estado = 'aprobada', decidida_por = $5::uuid, decidida_en = now() WHERE $6 AND excusa_mensual.estado = 'pendiente'

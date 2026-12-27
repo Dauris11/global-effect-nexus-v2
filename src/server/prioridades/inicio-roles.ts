@@ -1,10 +1,11 @@
 import { consultarUna } from "@/lib/db";
 import { claveMes, diaEnRD } from "@/lib/fechas";
-import { estadoReunion, estadoServicio } from "@/lib/servicio-mensual";
+import { estadoReunion, estadoServicio, type EstadoReunion } from "@/lib/servicio-mensual";
 import { minimoParaIndice } from "@/lib/indice-academico";
 import { indiceDelEstudiante, umbralDeIndice, umbralesDeUniversidad } from "@/server/academico/indice";
 import { clasesDelDocente, type ClaseDelDocente } from "@/server/profesor/clases";
-import { condicionEnLaFundacion, reunionesEstudiante } from "@/server/estudiantes/portal";
+import { condicionEnLaFundacion } from "@/server/estudiantes/portal";
+import { reunionEnFoco } from "@/server/bienestar/reunion-mensual";
 
 /** Datos propios de cada inicio por rol (los comunes están en `inicio.ts`). */
 
@@ -14,29 +15,28 @@ export type BecaDelMes = {
   /** Estados de `status-map`: activa / prueba_academica / pendiente / cumplio / programada. */
   estadoBeca: string;
   servicio: "cumplio" | "excusado" | "pendiente";
-  reunion: "cumplio" | "excusado" | "programada" | "pendiente";
+  reunion: EstadoReunion;
 };
 
 export async function becaDelMes(usuarioId: string, estudianteId: string | null): Promise<BecaDelMes> {
   const mes = claveMes();
-  const [condicion, reuniones, indice, general, propios] = await Promise.all([
+  const [condicion, suya, indice, general, propios] = await Promise.all([
     condicionEnLaFundacion(estudianteId, 3),
-    reunionesEstudiante(usuarioId, estudianteId),
+    reunionEnFoco(diaEnRD()),
     indiceDelEstudiante(estudianteId),
     umbralDeIndice(),
     estudianteId ? umbralesDeUniversidad(estudianteId) : null,
   ]);
   const minimo = minimoParaIndice(indice, general, propios?.acumulado ?? null);
   const delMes = condicion.find((m) => m.mes === mes);
-  const reunion = estadoReunion(delMes);
-  const hayReunion = reuniones.some((r) => r.fecha.startsWith(mes));
+  const reunion = suya ? estadoReunion(condicion.find((m) => m.mes === suya.mes), suya.fecha < diaEnRD() ? "celebrada" : "por_celebrar") : "no_aplica";
 
   return {
     indice,
     minimo,
     estadoBeca: indice === null ? "pendiente" : indice >= minimo ? "activa" : "prueba_academica",
     servicio: estadoServicio(delMes),
-    reunion: reunion === "pendiente" && hayReunion ? "programada" : reunion,
+    reunion,
   };
 }
 

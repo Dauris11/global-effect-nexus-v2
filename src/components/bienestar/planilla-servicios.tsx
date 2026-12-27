@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/app/status-badge";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
 import { ALERTA_RIESGO } from "@/lib/paleta";
-import { cumpleElMes } from "@/lib/servicio-mensual";
+import { cumpleElMes, type SituacionReunion } from "@/lib/servicio-mensual";
 import { cn } from "@/lib/utils";
 import { marcarServicio } from "@/server/bienestar/acciones";
 import type { FilaServicio } from "@/server/bienestar/consultas";
@@ -25,8 +25,8 @@ import { Paginado } from "@/components/app/paginado";
  * queda marcada tras un error es peor que una que no se deja marcar: dice que
  * el dato está guardado cuando no lo está.
  *
- * Viaja SOLO la marca que cambió: mientras esta planilla está abierta, un
- * estudiante puede estar marcando su asistencia con el QR, y mandar también lo
+ * Viaja SOLO la marca que cambió: mientras esta planilla está abierta, alguien
+ * puede estar escaneando los pases de la reunión, y mandar también lo
  * que se ve aquí la borraría.
  */
 export function PlanillaServicios({
@@ -94,7 +94,7 @@ export function PlanillaServicios({
           const ocupada = guardando === fila.estudiante_id;
           const requisitos = [
             [t("service"), <Casilla key="s" marcada={marcas.servicio} excusada={fila.servicio_excusado} ocupada={ocupada} activa={puedeEscribir} etiqueta={`${t("service")} · ${fila.nombre}`} alPulsar={() => marcar(fila, "servicio")} />],
-            [t("meeting"), <Casilla key="r" marcada={marcas.reunion} excusada={fila.reunion_excusada} ocupada={ocupada} activa={puedeEscribir} etiqueta={`${t("meeting")} · ${fila.nombre}`} alPulsar={() => marcar(fila, "reunion")} />],
+            [t("meeting"), <Casilla key="r" marcada={marcas.reunion} excusada={fila.reunion_excusada} situacion={fila.reunion_situacion} ocupada={ocupada} activa={puedeEscribir} etiqueta={`${t("meeting")} · ${fila.nombre}`} alPulsar={() => marcar(fila, "reunion")} />],
             [t("letter"), <EstadoDeCarta key="c" estado={fila.correo} />],
           ] as const;
 
@@ -168,6 +168,7 @@ export function PlanillaServicios({
                     <Casilla
                       marcada={marcas.reunion}
                       excusada={fila.reunion_excusada}
+                      situacion={fila.reunion_situacion}
                       ocupada={ocupada}
                       activa={puedeEscribir}
                       etiqueta={`${t("meeting")} · ${fila.nombre}`}
@@ -203,6 +204,7 @@ export function PlanillaServicios({
 function Casilla({
   marcada,
   excusada,
+  situacion = "celebrada",
   ocupada,
   activa,
   etiqueta,
@@ -210,6 +212,8 @@ function Casilla({
 }: {
   marcada: boolean;
   excusada: boolean;
+  /** Solo en la reunión: si aún no se celebra, o no la hay, no hay falta que mostrar. */
+  situacion?: SituacionReunion;
   ocupada: boolean;
   activa: boolean;
   etiqueta: string;
@@ -221,6 +225,9 @@ function Casilla({
     return <Loader2 aria-hidden className="mx-auto size-4 animate-spin text-tinta-2" />;
   }
 
+  const estado = marcada ? "cumplio" : situacion === "sin_reunion" ? "no_aplica" : excusada ? "excusado" : situacion === "por_celebrar" ? "programada" : "pendiente";
+  const nombre = { cumplio: t("yes"), excusado: t("excused"), pendiente: t("no"), programada: t("scheduled"), no_aplica: t("noMeeting") }[estado];
+
   return (
     <button
       type="button"
@@ -230,7 +237,7 @@ function Casilla({
       aria-label={etiqueta}
       className="inline-flex min-h-8 items-center rounded-full pointer-coarse:min-h-11 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
     >
-      <StatusBadge status={marcada ? "cumplio" : excusada ? "excusado" : "pendiente"} label={marcada ? t("yes") : excusada ? t("excused") : t("no")} />
+      <StatusBadge status={estado} label={nombre} />
     </button>
   );
 }

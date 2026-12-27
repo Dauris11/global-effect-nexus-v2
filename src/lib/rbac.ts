@@ -131,6 +131,7 @@ export const PERMISOS = [
   "reuniones.grabar",
   "reuniones.leer",
   "reuniones.notas",
+  "reuniones.pasar_lista",
   "reuniones.reportes",
   "reuniones.ver_todas",
   // Lista de servicios externos y lo que cuestan (0215): quien paga (owner) y quien los configura (developer).
@@ -297,6 +298,7 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "reuniones.grabar",
     "reuniones.leer",
     "reuniones.notas",
+    "reuniones.pasar_lista",
     "reuniones.reportes",
     "reuniones.ver_todas",
     "solicitudes.gestionar",
@@ -315,6 +317,7 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "reuniones.grabar",
     "reuniones.leer",
     "reuniones.notas",
+    "reuniones.pasar_lista",
   ],
   dir_habitudes: [
     "expedientes.postular",
@@ -332,6 +335,7 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "reuniones.grabar",
     "reuniones.leer",
     "reuniones.notas",
+    "reuniones.pasar_lista",
     "reuniones.reportes",
   ],
   docente: [
@@ -350,6 +354,7 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "reuniones.grabar",
     "reuniones.leer",
     "reuniones.notas",
+    "reuniones.pasar_lista",
   ],
   estudiante: [
     "academico.leer",
@@ -362,6 +367,7 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "ia.usar",
     "rendicion.enviar",
     "reuniones.leer",
+    "reuniones.pasar_lista",
     "transporte.operar",
   ],
   // contabilidad: todos los permisos del módulo menos auditar.
@@ -388,6 +394,7 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "reuniones.grabar",
     "reuniones.leer",
     "reuniones.notas",
+    "reuniones.pasar_lista",
   ],
 };
 
