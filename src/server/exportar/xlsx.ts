@@ -54,6 +54,10 @@ export async function documentoAXlsx(doc: Documento): Promise<Buffer> {
           f.getCell(1).font = { color: { argb: "FF667075" } };
           f.getCell(2).alignment = { wrapText: true, vertical: "top" };
         }
+      } else if (b.tipo === "pasos") {
+        b.items.forEach((x, i) => {
+          hoja.addRow([i + 1, x]).getCell(2).alignment = { wrapText: true, vertical: "top" };
+        });
       } else if (b.tipo === "parrafo") {
         const f = hoja.addRow([b.texto]);
 

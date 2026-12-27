@@ -289,6 +289,7 @@
     "home": "Inicio",
     "classroom": "Aula",
     "more": "Más",
+    "help": "Ayuda",
     "accountMenu": "Menú de la cuenta",
     "language": "Idioma",
     "spanish": "Español",
@@ -8651,7 +8652,7 @@
       "resultadoNeto": "Resultado neto a trasladar al patrimonio",
       "superavit": "Superávit neto",
       "deficit": "Déficit neto",
-      "cuentaDestino": "Cuenta destino: 3.1.01.02 Resultados Acumulados",
+      "cuentaDestino": "Cuenta destino: 3.1.1 Beneficios (Pérdidas) de Ejercicios Anteriores",
       "notas": "Notas o memoria explicativa del cierre",
       "ejecutarCierre": "Confirmar y ejecutar cierre anual",
       "ejecutando": "Cerrando ejercicio...",
@@ -14548,6 +14549,37 @@
     "liceoQuitado": {
       "titulo": "Ya no das clases en {liceo}",
       "mensaje": "La dirección cambió tu asignación."
+    }
+  },
+  "ayuda": {
+    "titulo": "Ayuda",
+    "buscar": "¿Qué quieres hacer?",
+    "soloEspanol": "El manual está en español por ahora. Los nombres de los botones aparecen como los ves en pantalla.",
+    "sinResultados": "No encontramos esa tarea",
+    "sinResultadosAyuda": "Prueba con otras palabras o pregúntale a Elly.",
+    "verTodo": "Ver todas las tareas",
+    "abrir": "Abrir",
+    "quien": "Quién puede",
+    "despues": "Qué pasa después",
+    "errores": "Si algo falla",
+    "manual": {
+      "comun": "Manual de uso común",
+      "contabilidad": "Manual de contabilidad"
+    },
+    "grupo": {
+      "entrar": "Tu cuenta",
+      "diaADia": "Día a día",
+      "reuniones": "Reuniones",
+      "elly": "Elly",
+      "cajas": "Cajas",
+      "proveedores": "Proveedores, facturas y pagos",
+      "bancos": "Bancos",
+      "ingresos": "Donaciones",
+      "nomina": "Nómina",
+      "libros": "Libros, presupuesto y cierre",
+      "impuestos": "Impuestos",
+      "control": "Operación y control",
+      "sinInternet": "App de Windows y Mac"
     }
   }
 }

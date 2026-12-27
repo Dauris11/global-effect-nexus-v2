@@ -133,7 +133,7 @@ export async function documentoAPdf(doc: Documento, fechaTexto: string): Promise
 
   for (const b of doc.bloques) {
     if (b.tipo === "seccion") {
-      espacio(c, 40);
+      espacio(c, b.reserva ?? 40);
       c.y -= 6;
       dibujarLineas(c, [seguro(negrita, b.titulo)], MARGEN, 12, negrita, MARCA);
       c.pagina.drawLine({ start: { x: MARGEN, y: c.y + 2 }, end: { x: ancho - MARGEN, y: c.y + 2 }, thickness: 0.5, color: LINEA });
@@ -146,6 +146,27 @@ export async function documentoAPdf(doc: Documento, fechaTexto: string): Promise
         dibujarLineas(c, lineas.slice(i, i + 40), MARGEN, 10, normal);
       }
       c.y -= 6;
+    } else if (b.tipo === "pasos") {
+      b.items.forEach((item, i) => {
+        const lineas = envolver(normal, item, 10, util - 20);
+
+        espacio(c, lineas.length * 13 + 4);
+        c.pagina.drawText(`${i + 1}.`, { x: MARGEN, y: c.y - 10, size: 10, font: negrita, color: MARCA });
+        dibujarLineas(c, lineas, MARGEN + 20, 10, normal);
+        c.y -= 3;
+      });
+      c.y -= 4;
+    } else if (b.tipo === "imagen") {
+      const imagen = await pdf.embedJpg(b.datos);
+      const w = Math.min(util, 400);
+      const h = (b.alto / b.ancho) * w;
+
+      espacio(c, h + 24);
+      c.pagina.drawImage(imagen, { x: MARGEN, y: c.y - h, width: w, height: h });
+      c.pagina.drawRectangle({ x: MARGEN, y: c.y - h, width: w, height: h, borderColor: LINEA, borderWidth: 0.7 });
+      c.y -= h + 4;
+      dibujarLineas(c, envolver(normal, b.texto, 8, util), MARGEN, 8, normal, GRIS);
+      c.y -= 8;
     } else if (b.tipo === "datos") {
       const colAncho = (util - 20) / 2;
       let i = 0;

@@ -10,6 +10,7 @@ import { HERRAMIENTAS_ADMINISTRATIVAS } from "./administrativo";
 import { HERRAMIENTAS_COMUNIDAD } from "./comunidad";
 import { HERRAMIENTAS_CONTABILIDAD } from "./contabilidad";
 import { HERRAMIENTAS_GENERALES } from "./generales";
+import { HERRAMIENTAS_MANUAL } from "./manual";
 import { HERRAMIENTAS_PENDIENTES } from "./pendientes";
 import { PROHIBIDAS, type Herramienta, type UsuarioHerramienta } from "./tipos";
 import { HERRAMIENTAS_TRABAJO } from "./trabajo";
@@ -23,6 +24,7 @@ import { HERRAMIENTAS_TRABAJO } from "./trabajo";
  * facultades y acciones permitidas para ese usuario.
  */
 export const HERRAMIENTAS: readonly Herramienta[] = [
+  ...HERRAMIENTAS_MANUAL,
   ...HERRAMIENTAS_PENDIENTES,
   ...HERRAMIENTAS_TRABAJO,
   ...HERRAMIENTAS_COMUNIDAD,

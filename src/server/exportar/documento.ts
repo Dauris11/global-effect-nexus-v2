@@ -12,11 +12,16 @@ export type Formato = (typeof FORMATOS)[number];
 export type Celda = string | number | null | undefined;
 
 export type Bloque =
-  | { tipo: "seccion"; titulo: string }
+  /** `reserva`: puntos que deben caber en la hoja del PDF; si no, la sección empieza en la siguiente. */
+  | { tipo: "seccion"; titulo: string; reserva?: number }
   /** Pares etiqueta/valor. Un valor largo o con saltos de línea ocupa todo el ancho. */
   | { tipo: "datos"; filas: readonly (readonly [string, Celda])[] }
   | { tipo: "tabla"; columnas: readonly string[]; filas: readonly (readonly Celda[])[]; /** Nombre de la hoja en Excel. */ nombreHoja?: string; /** `r` = número alineado a la derecha, `c` = centrado. */ alinear?: readonly ("l" | "r" | "c")[]; /** Anchos relativos; si falta se reparte según el contenido. */ anchos?: readonly number[]; /** Líneas entre columnas y filas altas: para hojas que se llenan a mano (asistencia). */ cuadricula?: boolean }
-  | { tipo: "parrafo"; texto: string };
+  | { tipo: "parrafo"; texto: string }
+  /** Lista numerada. */
+  | { tipo: "pasos"; items: readonly string[] }
+  /** Imagen JPEG a lo ancho, con su pie. */
+  | { tipo: "imagen"; datos: Buffer; ancho: number; alto: number; texto: string };
 
 export type Documento = {
   titulo: string;

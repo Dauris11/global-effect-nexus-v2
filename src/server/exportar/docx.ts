@@ -95,6 +95,12 @@ export async function documentoADocx(doc: Documento, fechaTexto: string): Promis
       );
     } else if (b.tipo === "parrafo") {
       hijos.push(parrafo(b.texto));
+    } else if (b.tipo === "pasos") {
+      b.items.forEach((item, i) =>
+        hijos.push(new Paragraph({ indent: { left: 400, hanging: 400 }, spacing: { after: 60 }, tabStops: [{ type: "left", position: 400 }], children: [new TextRun({ text: `${i + 1}.\t`, bold: true, size: 20, color: MARCA }), new TextRun({ text: item, size: 20 })] })),
+      );
+    } else if (b.tipo === "imagen") {
+      hijos.push(new Paragraph({ children: [new ImageRun({ type: "jpg", data: b.datos, transformation: { width: 540, height: Math.round((b.alto / b.ancho) * 540) } })] }), parrafo(b.texto, { tamano: 16, color: GRIS, espacio: 120 }));
     } else if (b.tipo === "datos") {
       const mitad = Math.floor(anchoUtil / 2);
       const filas: TableRow[] = [];

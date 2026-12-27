@@ -47,7 +47,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ tip
   if (!formato || !definicion.formatos.includes(formato)) return new NextResponse("Formato no disponible para este documento", { status: 400 });
 
   try {
-    const doc = await definicion.construir(url.searchParams);
+    const doc = await definicion.construir(url.searchParams, usuario);
 
     if (!doc) return new NextResponse("No encontrado", { status: 404 });
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CornerDownLeft, FileText, FolderKanban, HandCoins, Inbox, Package, Search, Users } from "@/components/ui/icon";
+import { CircleHelp, CornerDownLeft, FileText, FolderKanban, HandCoins, Inbox, Package, Search, Users } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { usePermisos } from "@/components/layout/proveedor-permisos";
@@ -61,9 +61,11 @@ export function BuscadorComandos({
   }
 
   const permisos = usePermisos();
-  const todos = menuDe(rol, permisos).flatMap((area) =>
-    itemsDeArea(area).map((item) => ({ ...item, area: area.etiqueta })),
-  );
+  const todos = [
+    ...menuDe(rol, permisos).flatMap((area) => itemsDeArea(area).map((item) => ({ ...item, area: area.etiqueta }))),
+    // El manual es de toda cuenta y vive en el menú del avatar: no ocupa sitio en el lateral.
+    { etiqueta: "help", href: "/ayuda", icono: CircleHelp, area: "tools" },
+  ];
   const buscado = normalizar(termino);
   const resultados = todos.filter(
     (item, indice) =>

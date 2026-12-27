@@ -14,6 +14,7 @@ import {
   documentoPlanDeEstudios,
   documentoRiesgo,
 } from "./documentos/listas";
+import { documentoManual } from "./documentos/manual";
 import { documentoActaReunion, documentoTranscripcionReunion } from "./documentos/reuniones";
 import {
   documentoAsistenciaMateria,
@@ -40,7 +41,8 @@ export type DefinicionExportacion = {
   formatos: readonly Formato[];
   /** Entidad y parámetro que identifican lo exportado, para la bitácora. */
   entidad: string;
-  construir: (p: URLSearchParams) => Promise<Documento | null>;
+  /** Recibe a quien lo pide por si el documento cambia según sus permisos, como el manual. */
+  construir: (p: URLSearchParams, usuario: UsuarioSesion) => Promise<Documento | null>;
 };
 
 const id = (p: URLSearchParams, clave = "id") => {
@@ -53,6 +55,8 @@ export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
   // Sin permiso general: la baja quien dirige ESA reunión (organizador o `reuniones.gestionar`), también un estudiante.
   "acta-reunion": { permisos: [], puede: async (usuario, p) => Boolean((await reunionDeSala(p.get("id") ?? "", usuario))?.dirige), formatos: FORMATOS_DE["acta-reunion"], entidad: "reunion", construir: async (p) => (id(p) ? documentoActaReunion(id(p)!) : null) },
   "transcripcion-reunion": { permisos: [], puede: async (usuario, p) => Boolean((await reunionDeSala(p.get("id") ?? "", usuario))?.dirige), formatos: FORMATOS_DE["transcripcion-reunion"], entidad: "reunion", construir: async (p) => (id(p) ? documentoTranscripcionReunion(id(p)!) : null) },
+  // Cada quien baja solo las tareas que su cuenta puede hacer: sin ninguna, no hay documento.
+  manual: { permisos: [], puede: async () => true, formatos: FORMATOS_DE["manual"], entidad: "manual", construir: async (p, usuario) => documentoManual(p.get("parte"), usuario) },
   ficha: { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["ficha"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoFicha(id(p)!) : null) },
   "expediente-completo": { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["expediente-completo"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoExpedienteCompleto(id(p)!) : null) },
   record: { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["record"], entidad: "estudiante", construir: async (p) => (id(p) ? documentoRecord(id(p)!) : null) },

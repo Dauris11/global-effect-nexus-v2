@@ -6,32 +6,13 @@ import { ChevronRight, Lock, Search } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
+import { aciertos, palabrasDe, terminosDe } from "@/lib/busqueda";
 import type { EntradaIndice } from "@/server/mapa-sitio/indice";
 
 /**
  * «¿Dónde está…?». Busca en el índice derivado de los menús reales y dice cómo
  * llegar (el camino por el menú) y si la cuenta puede abrirlo.
- *
- * La búsqueda no exige que cada palabra coincida: «dónde veo la base de
- * conocimientos del agente ia» no es una frase que aparezca en ninguna etiqueta.
- * Se quitan las palabras vacías, se ignoran tildes y plurales y se ordena por
- * cuántas palabras acierta cada pantalla.
  */
-
-const VACIAS = new Set([
-  "de", "del", "la", "el", "los", "las", "un", "una", "y", "o", "en", "a", "al", "que", "por", "para",
-  "donde", "dónde", "esta", "está", "ver", "veo", "puedo", "como", "cómo", "se", "mi", "mis", "hay",
-  "where", "is", "the", "of", "to", "see", "find", "how", "do", "i", "can", "my", "a", "an", "and",
-]);
-
-const limpiar = (t: string) =>
-  t
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
-
-/** «conocimientos» → «conocimiento»: un plural simple no debe impedir el acierto. */
-const raiz = (p: string) => (p.length > 4 && p.endsWith("s") ? p.slice(0, -1) : p);
 
 type Textos = {
   placeholder: string;
@@ -50,26 +31,20 @@ export function BuscadorMapa({ entradas, textos }: { entradas: readonly EntradaI
     () =>
       entradas.map((e) => ({
         e,
-        palabras: limpiar(`${e.etiqueta} ${e.descripcion ?? ""} ${e.camino} ${e.claves} ${e.href} ${e.permiso ?? ""}`)
-          .split(/[^a-z0-9]+/)
-          .filter(Boolean)
-          .map(raiz),
+        palabras: palabrasDe(`${e.etiqueta} ${e.descripcion ?? ""} ${e.camino} ${e.claves} ${e.href} ${e.permiso ?? ""}`),
       })),
     [entradas],
   );
 
   const resultados = useMemo(() => {
-    const tokens = limpiar(consulta)
-      .split(/[^a-z0-9]+/)
-      .filter((t) => t && !VACIAS.has(t))
-      .map(raiz);
+    const tokens = terminosDe(consulta);
 
     if (tokens.length === 0) return [];
 
     return indexadas
       .map(({ e, palabras }) => ({
         e,
-        puntos: tokens.filter((t) => palabras.some((p) => p.startsWith(t))).length,
+        puntos: aciertos(tokens, palabras),
       }))
       .filter((r) => r.puntos > 0)
       .sort((a, b) => b.puntos - a.puntos || Number(b.e.puedo) - Number(a.e.puedo) || a.e.etiqueta.localeCompare(b.e.etiqueta))

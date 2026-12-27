@@ -58,7 +58,7 @@ async function encolar(envio: { usuario_id: string; reporte: ReporteEnviable; fo
   const usuario = await usuarioSesionDe(envio.usuario_id, { soloActivo: true });
 
   if (!usuario || !(await puedeRecibir(usuario, envio.reporte))) return "sin_permiso";
-  const doc = await definicion(envio.reporte).construir(new URLSearchParams());
+  const doc = await definicion(envio.reporte).construir(new URLSearchParams(), usuario);
 
   if (!doc) throw new Error(`el reporte ${envio.reporte} no se pudo armar`);
   const fecha = fechaLarga(new Date().toISOString(), "es");

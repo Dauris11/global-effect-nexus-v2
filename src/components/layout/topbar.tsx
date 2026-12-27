@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore, useTransition } from "react"
 import Image from "next/image";
 import {
   CalendarClock,
+  CircleHelp,
   Globe2,
   LogOut,
   Menu,
@@ -273,6 +274,13 @@ export function TopBar({
                 </Link>
               </DropdownMenuItem>
             )}
+
+            <DropdownMenuItem asChild className={FILA_CUENTA}>
+              <Link href="/ayuda">
+                <CircleHelp />
+                {t("help")}
+              </Link>
+            </DropdownMenuItem>
 
             {/* Los dos idiomas a la vista: un submenú lateral no cabía en el teléfono y pedía dos toques. */}
             <DropdownMenuSeparator className={SEPARADOR_CUENTA} />

@@ -1,6 +1,22 @@
 # Plan del manual de usuario por rol
 
-Pedido el 26 dic 2026, para empezar cuando la app de Windows esté probada. Es una propuesta: nada de esto está hecho.
+Pedido el 26 dic 2026. **Hechas las partes 1 (común) y 2 (contabilidad)**, a la espera de que el usuario las revise antes de seguir
+con las demás. Faltan las partes 3 a 8, las capturas del portal (solo están las de la app) y el inglés.
+
+## Dónde está
+
+| Pieza | Archivo |
+|---|---|
+| Texto de las tareas | `src/lib/manual/comun.ts` y `contabilidad.ts` (forma en `tipos.ts`) |
+| Nombres de botones | Se citan por clave, `«{contab.cxp.pagar}»`, y salen de `messages/`; los de la app, `{app:guardar}`, de `etiquetas-app.ts` |
+| Quién ve qué | `tareasDe` en `src/lib/manual/index.ts`, por permiso y en el servidor |
+| Página | `/ayuda` (menú de la cuenta y buscador) |
+| PDF y Word | `/api/exportar/manual?parte=contabilidad&formato=pdf`, solo con lo que puede quien lo pide |
+| Elly | Herramienta `como_se_hace` |
+| Comprobación | `npx tsx scripts/probar-manual.ts`: falla si un botón citado ya no existe o una pantalla nueva queda sin tarea |
+
+Al escribir otra parte: crear su archivo, sumarlo a `TAREAS_MANUAL`, añadir la parte y sus temas en `tipos.ts` y en `ayuda.*` de
+`messages/`, y quitar sus rutas de `SIN_ESCRIBIR` en la comprobación.
 
 ## Qué será
 

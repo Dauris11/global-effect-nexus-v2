@@ -16,6 +16,8 @@ export function documentoACsv(doc: Documento): string {
   for (const b of doc.bloques) {
     if (b.tipo === "seccion") partes.push(aCsv([b.titulo], []).trim());
     else if (b.tipo === "parrafo") partes.push(aCsv([b.texto], []).trim());
+    else if (b.tipo === "pasos") partes.push(aCsv(["Paso", "Qué hacer"], b.items.map((x, i) => [i + 1, x])).trim());
+    else if (b.tipo === "imagen") continue;
     else if (b.tipo === "datos") partes.push(aCsv(["Campo", "Valor"], b.filas.map(([e, v]) => [e, texto(v)])).trim());
     else partes.push(aCsv(b.columnas, b.filas).trim());
   }

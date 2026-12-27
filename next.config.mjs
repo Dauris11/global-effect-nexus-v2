@@ -74,6 +74,8 @@ const nextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: cabecerasSeguridad }];
   },
+  // El PDF del manual lee sus capturas del disco: sin esto no viajan con la función.
+  outputFileTracingIncludes: { "/api/exportar/[tipo]": ["./public/manual/*.jpg"] },
   // pg y el lienzo nativo (portadas de PDF) solo corren en el servidor y no se empaquetan.
   // `unzipper` (de `exceljs`) nombra un paquete opcional de Amazon S3 que aquí no se usa, y el empaquetador lo exige.
   serverExternalPackages: ["exceljs", "pg", "@napi-rs/canvas"],

@@ -289,6 +289,7 @@
     "home": "Home",
     "classroom": "Classroom",
     "more": "More",
+    "help": "Help",
     "accountMenu": "Account menu",
     "language": "Language",
     "spanish": "Español",
@@ -8651,7 +8652,7 @@
       "resultadoNeto": "Net surplus/deficit to transfer to net assets",
       "superavit": "Net surplus",
       "deficit": "Net deficit",
-      "cuentaDestino": "Target account: 3.1.01.02 Accumulated Results",
+      "cuentaDestino": "Target account: 3.1.1 Prior Years' Profits (Losses)",
       "notas": "Closing memo / explanatory notes",
       "ejecutarCierre": "Confirm and execute annual close",
       "ejecutando": "Closing year...",
@@ -14548,6 +14549,37 @@
     "liceoQuitado": {
       "titulo": "You no longer teach at {liceo}",
       "mensaje": "The director changed your assignment."
+    }
+  },
+  "ayuda": {
+    "titulo": "Help",
+    "buscar": "What do you want to do?",
+    "soloEspanol": "The manual is only in Spanish for now. Button names appear as you see them on screen.",
+    "sinResultados": "We couldn't find that task",
+    "sinResultadosAyuda": "Try other words or ask Elly.",
+    "verTodo": "See all tasks",
+    "abrir": "Open",
+    "quien": "Who can do it",
+    "despues": "What happens next",
+    "errores": "If something goes wrong",
+    "manual": {
+      "comun": "General manual",
+      "contabilidad": "Accounting manual"
+    },
+    "grupo": {
+      "entrar": "Your account",
+      "diaADia": "Day to day",
+      "reuniones": "Meetings",
+      "elly": "Elly",
+      "cajas": "Cash boxes",
+      "proveedores": "Suppliers, invoices and payments",
+      "bancos": "Banks",
+      "ingresos": "Donations",
+      "nomina": "Payroll",
+      "libros": "Ledgers, budget and closing",
+      "impuestos": "Taxes",
+      "control": "Operations and control",
+      "sinInternet": "Windows and Mac app"
     }
   }
 }
