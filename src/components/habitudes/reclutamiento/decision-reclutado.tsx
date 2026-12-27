@@ -105,7 +105,7 @@ type Motivo = (typeof MOTIVOS)[number];
 
 /**
  * Resultado de la entrevista, del reclutador (reunión del 20 dic 2026; la acción vuelve a comprobar que la ficha
- * sea suya). «Aprobar» pide el nivel (B1, B2 o B3) con su porqué y la pasa sola a Reclutado y a Administración; «Descalificar» pide el motivo (índice académico
+ * sea suya). «Aprobar» pide el nivel con su porqué y la pasa sola a Reclutado y a Administración; «Descalificar» pide el motivo (índice académico
  * o condición de vida) y una nota, que salen en el informe que se le entrega al joven.
  */
 export function DecisionEntrevista({ id, nombre, condiciones }: { id: string; nombre: string; /** Lo recogido de su casa y su familia, a la vista al elegir el nivel. */ condiciones: React.ReactNode }) {

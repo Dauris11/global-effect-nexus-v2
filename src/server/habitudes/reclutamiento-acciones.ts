@@ -279,7 +279,7 @@ const MOTIVOS_DESCALIFICACION = { indice_academico: "Índice académico", condic
  * Resultado de la entrevista (reunión del 20 dic 2026). Lo decide el MISMO reclutador que entrevistó (o el director,
  * que ve todas las fichas): es quien estuvo con el joven. Sin cambiar estados a mano:
  * - `aprobar`: `entrevistado` → `reclutado`, y le llega a Administración para el primer filtro.
- *   Lleva el nivel (B1, B2 o B3) con su porqué: lo elige esa persona, y no va ni al camino ni al aviso.
+ *   Lleva el nivel con su porqué: lo elige esa persona, y no va ni al camino ni al aviso.
  * - `descalificar`: `entrevistado` → `no_calificado`, con motivo cerrado (índice académico o condición de vida) y una
  *   nota obligatoria, porque al joven se le entrega un informe con la razón.
  */

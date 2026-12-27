@@ -4,6 +4,7 @@ import { registrar } from "@/lib/auditoria";
 import { consultar, consultarUna } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import { promedioCompleto } from "@/lib/precalificacion";
+import { PERMISOS_SEGUIR_PROFESORES } from "@/lib/profesores-habitudes";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { inscribirEstudiante, quitarDeLaLista, revisarEspera } from "@/server/comida/acciones";
 import { comensalesDelDia, resumenDelComedor } from "@/server/comida/consultas";
@@ -13,6 +14,7 @@ import { vaciarColaCorreo } from "@/server/correos/cola";
 import { cartasPorRevisar } from "@/server/correos/consultas";
 import { reenviarCarta } from "@/server/correos/procesar";
 import { listarPrecalificaciones } from "@/server/habitudes/precalificacion";
+import { estudiantesDeProfesor, profesoresHabitudes } from "@/server/habitudes/profesores";
 import { parametros } from "@/server/parametros/consultas";
 import { encolarCorreoAPatrocinador } from "@/server/patrocinadores/renovacion";
 import { guardarRecordatorios } from "@/server/push/recordatorios";
@@ -280,8 +282,38 @@ const verPrecalificacion: Herramienta = {
   },
 };
 
+/** Sin niveles: son reservados y se ven en la ficha, no en una conversación. */
+const profesoresDeHabitudes: Herramienta = {
+  nombre: "ver_profesores_habitudes",
+  descripcion:
+    "Los profesores de Habitudes: sus liceos, cuántos estudiantes tienen en precalificación, por entrevistar, en proceso y becados, y su última visita. Con profesor_id, además los estudiantes que trajo y su situación. " +
+    "La pantalla es /habitudes/profesores.",
+  esquema: { type: "object", properties: { profesor_id: { type: "string", description: "Id del profesor, de esta misma herramienta." } } },
+  nivel: "automatica",
+  algunPermiso: PERMISOS_SEGUIR_PROFESORES,
+  resumir: (_a, i) => frase("Ver los profesores de Habitudes", "Check Habitudes teachers", i),
+  async ejecutar(_usuario, a) {
+    const id = texto(a.profesor_id, 40) || null;
+    const profesores = await profesoresHabitudes(id);
+
+    if (profesores.length === 0) return { ok: true, texto: "No hay profesores de Habitudes que coincidan." };
+    const estudiantes = id ? await estudiantesDeProfesor(id) : null;
+
+    return {
+      ok: true,
+      texto: JSON.stringify({
+        profesores: profesores.slice(0, 30).map((p) => ({
+          profesor_id: p.id, nombre: p.nombre, activo: p.activo, liceos: p.liceos.map((l) => l.nombre), en_precalificacion: p.precalificacion,
+          por_entrevistar: p.por_entrevistar, estudiantes: p.estudiantes, en_proceso: p.en_proceso, becados: p.becados, ultima_visita: p.ultima_visita,
+        })),
+        ...(estudiantes && { total_estudiantes: estudiantes.length, estudiantes: estudiantes.slice(0, 40).map((e) => ({ nombre: e.nombre, liceo: e.liceo, situacion: e.estado })) }),
+      }),
+    };
+  },
+};
+
 export const HERRAMIENTAS_COMUNIDAD: readonly Herramienta[] = [
-  verPrecalificacion,cartasPendientes, enviarCarta, vincular, revisarOtraVez, escribirPatrocinador, comedorHoy, darPlato, cambiarListaComedor, transporteHoy, cerrarViaje];
+  profesoresDeHabitudes, verPrecalificacion, cartasPendientes, enviarCarta, vincular, revisarOtraVez, escribirPatrocinador, comedorHoy, darPlato, cambiarListaComedor, transporteHoy, cerrarViaje];
 
 /** Los viajes de días anteriores que siguen «en curso» y le tocan a esta persona: el suyo, o el de un chofer que ya no está. */
 export const viajesAbiertos = (usuarioId: string, gestiona: boolean) =>

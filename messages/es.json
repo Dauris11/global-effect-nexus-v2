@@ -495,6 +495,7 @@
       "monthlyMeeting": "Reunión mensual",
       "paperRecords": "En papel",
       "groupSignup": "Registro",
+      "programTeachers": "Profesores",
       "prequalification": "Precalificación"
     },
     "newFileAction": "Crear expediente",
@@ -529,6 +530,7 @@
     "monthlyMeeting": "Reunión mensual",
     "paperRecords": "Expedientes en papel",
     "groupSignup": "Registro por grupo",
+    "programTeachers": "Profesores",
     "prequalification": "Precalificación"
   },
   "landing": {
@@ -2055,6 +2057,11 @@
       "clear": "Quitar filtros",
       "allStatuses": "Todos",
       "university": "Universidad",
+      "teacher": "Profesor que lo trajo",
+      "allTeachers": "Todos los profesores",
+      "noTeacher": "Sin profesor",
+      "school": "Liceo",
+      "allSchools": "Todos los liceos",
       "allUniversities": "Todas las universidades",
       "situation": "Situación",
       "anySituation": "Cualquier situación",
@@ -15046,5 +15053,42 @@
       "demasiado_grande": "Un archivo pasa de 5 MB",
       "error": "No se pudo guardar. Inténtalo otra vez."
     }
+  },
+  "profesoresHabitudes": {
+    "titulo": "Profesores de Habitudes",
+    "profesor": "Profesor",
+    "buscar": "Buscar profesor",
+    "liceo": "Liceo",
+    "liceos": "Liceos",
+    "todosLiceos": "Todos los liceos",
+    "sinLiceo": "Sin liceo asignado",
+    "ultimaVisita": "Última visita",
+    "ver": "Ver",
+    "verDe": "Ver a {nombre}",
+    "vacio": "Todavía no hay profesores de Habitudes",
+    "vacioFiltro": "Ningún profesor coincide",
+    "cifras": {
+      "precalificacion": "En precalificación",
+      "porEntrevistar": "Por entrevistar",
+      "estudiantes": "Estudiantes",
+      "enProceso": "En proceso",
+      "becados": "Becados activos"
+    },
+    "verPrecalificacion": "Ver su precalificación",
+    "cambiarHorario": "Ver su día y horario",
+    "susEstudiantes": "Estudiantes que trajo",
+    "buscarEstudiante": "Buscar estudiante o liceo",
+    "sinEstudiantes": "Todavía no ha traído estudiantes",
+    "sinCoincidencias": "Ningún estudiante coincide",
+    "estudiante": "Estudiante",
+    "fecha": "Registrado",
+    "situacion": "Situación",
+    "nivel": "Nivel",
+    "nivelDe": "Nivel {nivel}",
+    "visitas": "Últimas visitas",
+    "sinVisitas": "Sin visitas registradas",
+    "alumnos": "{n, plural, one {# estudiante} other {# estudiantes}}",
+    "horario": "Horario semanal",
+    "sinHorario": "Sin clases en el horario"
   }
 }

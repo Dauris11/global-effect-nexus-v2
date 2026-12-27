@@ -23,13 +23,13 @@ export const INGRESOS_PADRES = ["menos_5", "5_10", "10_20", "20_30", "30_40", "m
 
 /**
  * Nivel de quien pasa la entrevista, según lo extremas que sean sus condiciones de vida: el 1 es el más crítico. Lo elige
- * una persona: el portal no lo propone. Estas son las claves guardadas; lo que se lee sale de `nombreNivel`.
+ * una persona: el portal no lo propone. Son las claves guardadas en la base; en pantalla se leen V1, V2 y V3 (`nombreNivel`).
  */
 export const NIVELES_ENTREVISTA = ["B1", "B2", "B3"] as const;
 export type NivelEntrevista = (typeof NIVELES_ENTREVISTA)[number];
 
 /** La letra con que se nombran: el único sitio que cambia si la Fundación los llama de otra forma. */
-const LETRA_NIVEL = "B";
+const LETRA_NIVEL = "V";
 
 /** Lo que espera `habitudes.recruitment.nivel.nombre`: cómo se llama y si es el más crítico. */
 export function nombreNivel(n: NivelEntrevista): { nivel: string; critico: "si" | "no" } {

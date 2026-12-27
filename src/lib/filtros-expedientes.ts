@@ -44,10 +44,20 @@ export type ConsultaExpedientes = {
   estado: EstadoEstudiante | null;
   universidad: string | null;
   situacion: SituacionExpediente | null;
+  /** Id de quien lo trajo, o `SIN_PROFESOR`. */
+  profesor: string | null;
+  liceo: string | null;
   orden: OrdenExpediente;
   vista: VistaExpediente;
   pagina: number;
 };
+
+/** El valor de `?profesor=` para los expedientes que nadie registró como suyos. */
+export const SIN_PROFESOR = "sin";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Un id mal escrito en la URL se ignora: si llegara a la consulta, Postgres daría un error y no una lista.
+const idValido = (v: string | undefined): string | null => (v && UUID.test(v) ? v : null);
 
 const es = <T extends string>(lista: readonly T[], valor: unknown): valor is T =>
   typeof valor === "string" && (lista as readonly string[]).includes(valor);
@@ -66,6 +76,8 @@ export function leerConsultaExpedientes(
     estado: esEstadoEstudiante(crudo.estado) ? crudo.estado : null,
     universidad: crudo.universidad?.trim() || null,
     situacion: es(SITUACIONES_EXPEDIENTE, crudo.situacion) ? crudo.situacion : null,
+    profesor: crudo.profesor === SIN_PROFESOR ? SIN_PROFESOR : idValido(crudo.profesor),
+    liceo: idValido(crudo.liceo),
     orden: es(ORDENES_EXPEDIENTE, crudo.orden) ? crudo.orden : "nombre",
     vista: es(VISTAS_EXPEDIENTE, crudo.vista) ? crudo.vista : "lista",
     pagina: Number.isInteger(pagina) && pagina > 0 ? pagina : 1,
@@ -89,6 +101,8 @@ export function enlaceExpedientes(
   if (final.estado) parametros.set("estado", final.estado);
   if (final.universidad) parametros.set("universidad", final.universidad);
   if (final.situacion) parametros.set("situacion", final.situacion);
+  if (final.profesor) parametros.set("profesor", final.profesor);
+  if (final.liceo) parametros.set("liceo", final.liceo);
   if (final.orden !== "nombre") parametros.set("orden", final.orden);
   if (final.vista !== "lista") parametros.set("vista", final.vista);
   if (final.pagina > 1) parametros.set("pagina", String(final.pagina));
@@ -101,6 +115,6 @@ export function enlaceExpedientes(
 /** Si hay algún filtro puesto (el orden y la vista no cuentan). */
 export function hayFiltros(consulta: ConsultaExpedientes): boolean {
   return Boolean(
-    consulta.busqueda || consulta.estado || consulta.universidad || consulta.situacion,
+    consulta.busqueda || consulta.estado || consulta.universidad || consulta.situacion || consulta.profesor || consulta.liceo,
   );
 }

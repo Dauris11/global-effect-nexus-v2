@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ExportarExpedientes } from "@/components/expedientes/exportar-por-estado";
 import { SelectorVista } from "@/components/expedientes/filtros-expedientes";
+import { PaginaBoton } from "@/components/expedientes/pagina-boton";
 import { SelectorOrden } from "@/components/expedientes/selector-orden";
 import { VistaEmbudo } from "@/components/expedientes/vista-embudo";
 import { EmptyState } from "@/components/app/empty-state";
@@ -24,8 +25,9 @@ import { mensajesCliente } from "@/i18n/mensajes-cliente";
 import type { Locale } from "@/i18n/routing";
 import { requerirPermiso } from "@/lib/auth";
 import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
-import { enlaceExpedientes, esVistaEmbudo, hayFiltros, leerConsultaExpedientes } from "@/lib/filtros-expedientes";
+import { enlaceExpedientes, esVistaEmbudo, hayFiltros, leerConsultaExpedientes, SIN_PROFESOR } from "@/lib/filtros-expedientes";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { origenesDeExpedientes } from "@/server/habitudes/profesores";
 import {
   conteosPorEstado,
   contarExpedientes,
@@ -101,12 +103,14 @@ export default async function PaginaExpedientes({
     estado: consulta.estado,
     universidad: consulta.universidad,
     situacion: consulta.situacion,
+    profesor: consulta.profesor,
+    liceo: consulta.liceo,
   };
 
   const th = await getTranslations({ locale, namespace: "historialNotas" });
   // Los conteos de chips y del selector respetan los demás filtros: así se combinan
   // universidad + estado + situación y el número dice lo que saldrá al pulsar.
-  const [conteos, conteosTodos, filas, total, universidades, arbol, tc, umbral, valoresParametros, mensajes] = await Promise.all([
+  const [conteos, conteosTodos, filas, total, universidades, arbol, tc, umbral, valoresParametros, mensajes, origenes] = await Promise.all([
     conteosPorEstado(filtros),
     // Para exportar por estado: cuántos hay en cada uno, sin los filtros de pantalla.
     conteosPorEstado({}),
@@ -124,6 +128,7 @@ export default async function PaginaExpedientes({
     parametros(),
     // «Exportar por estado» y «Ordenar» son componentes cliente y leen `records`, que no viaja en el juego base.
     mensajesCliente(["records"]),
+    origenesDeExpedientes(),
   ]);
   const minimoSecundaria = Number(valoresParametros["becas.promedio_liceo_minimo"]) || 89;
 
@@ -216,6 +221,13 @@ export default async function PaginaExpedientes({
                 enLinea: true,
                 opciones: universidades.map((u) => ({ value: u.universidad, label: t("filters.optionWithCount", { label: u.universidad, count: u.n }) })),
               },
+              {
+                param: "profesor",
+                label: t("filters.teacher"),
+                todos: t("filters.allTeachers"),
+                opciones: [...origenes.profesores, { value: SIN_PROFESOR, label: t("filters.noTeacher") }],
+              },
+              { param: "liceo", label: t("filters.school"), todos: t("filters.allSchools"), opciones: origenes.liceos },
             ]}
           />
         </Suspense>
@@ -262,37 +274,5 @@ export default async function PaginaExpedientes({
         )}
       </div>
     </NextIntlClientProvider>
-  );
-}
-
-/** Flecha de paginación. Sin JavaScript: si está deshabilitada, ni siquiera es un enlace. */
-function PaginaBoton({
-  href,
-  deshabilitado,
-  icono: Icono,
-  etiqueta,
-}: {
-  href: string;
-  deshabilitado: boolean;
-  icono: React.ComponentType<{ className?: string }>;
-  etiqueta: string;
-}) {
-  if (deshabilitado) {
-    return (
-      <span className="flex size-11 items-center justify-center rounded-full border border-linea text-tinta-3/50">
-        <Icono className="size-4" />
-        <span className="sr-only">{etiqueta}</span>
-      </span>
-    );
-  }
-
-  return (
-    <Link
-      href={href}
-      aria-label={etiqueta}
-      className="flex size-11 items-center justify-center rounded-full border border-linea transition-colors hover:bg-muted"
-    >
-      <Icono className="size-4" />
-    </Link>
   );
 }

@@ -1,8 +1,9 @@
 import { consultar, consultarUna } from "@/lib/db";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { FAMILIA_FIJA, type EstadoEstudiante } from "@/lib/expedientes";
-import type { OrdenExpediente, SituacionExpediente } from "@/lib/filtros-expedientes";
+import { SIN_PROFESOR, type OrdenExpediente, type SituacionExpediente } from "@/lib/filtros-expedientes";
 import { umbralDeIndice } from "@/server/academico/indice";
+import { SQL_LICEO_DE_ESTUDIANTE } from "@/server/habitudes/profesores";
 
 /**
  * Lista de expedientes para el módulo del equipo.
@@ -59,6 +60,9 @@ export type FiltrosExpedientes = {
   estado?: EstadoEstudiante | null;
   universidad?: string | null;
   situacion?: SituacionExpediente | null;
+  /** Id de quien lo trajo, o `SIN_PROFESOR`. */
+  profesor?: string | null;
+  liceo?: string | null;
 };
 
 /*
@@ -106,7 +110,10 @@ const DONDE_EXPEDIENTES = `
              OR ($4 = 'sin_notas'  AND indice_efectivo(e.id) IS NULL)
              OR ($4 = 'sin_cuenta' AND e.estado = 'activo' AND e.usuario_id IS NULL)
              OR ($4 = 'sin_catalogo' AND (e.universidad_id IS NULL OR e.carrera_id IS NULL OR e.pensum_id IS NULL OR e.matricula IS NULL))
-             OR ($4 = 'sin_foto'   AND e.foto_url IS NULL))`;
+             OR ($4 = 'sin_foto'   AND e.foto_url IS NULL))
+        AND ($6::uuid IS NULL OR e.reclutado_por = $6)
+        AND (NOT $7::boolean OR e.reclutado_por IS NULL)
+        AND ($8::uuid IS NULL OR ${SQL_LICEO_DE_ESTUDIANTE} = $8)`;
 
 function parametrosFiltro(filtros: FiltrosExpedientes, umbral: number) {
   return [
@@ -115,6 +122,9 @@ function parametrosFiltro(filtros: FiltrosExpedientes, umbral: number) {
     filtros.universidad ?? null,
     filtros.situacion ?? null,
     umbral,
+    filtros.profesor && filtros.profesor !== SIN_PROFESOR ? filtros.profesor : null,
+    filtros.profesor === SIN_PROFESOR,
+    filtros.liceo ?? null,
   ];
 }
 
@@ -179,7 +189,7 @@ export async function listaExpedientes({
        ${DESDE_EXPEDIENTES}
        ${DONDE_EXPEDIENTES}
       ORDER BY ${ORDEN_SQL[orden]}
-      LIMIT $6 OFFSET $7`,
+      LIMIT $9 OFFSET $10`,
     [...parametrosFiltro(filtros, umbral), porPagina, salto],
   );
 

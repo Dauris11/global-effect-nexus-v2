@@ -26,7 +26,9 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 ## Decisiones que faltan
 
-- [ ] **Niveles de la entrevista:** el 1 es el más crítico (padres con RD$14,000 o menos, casa de zinc o madera, vive con sus abuelos). Falta el criterio del 2 y del 3, y confirmar si la letra es B u otra (`LETRA_NIVEL` en `src/lib/reclutamiento.ts`). Los elige una persona; el portal no propone ninguno (27 dic 2026).
+- [ ] **Niveles V1, V2 y V3 de la entrevista:** el V1 es el más crítico (padres con RD$14,000 o menos, casa de zinc o madera, vive con sus abuelos). Los elige el profesor de Habitudes; el portal no propone ninguno. Falta, si se quiere, un ejemplo para V2 y V3 (27 dic 2026).
+- [ ] **Promedio por debajo del mínimo en la precalificación:** hoy avisa y deja aprobar; falta decidir si lo impide (27 dic 2026).
+- [ ] **Administración y las pantallas de Habitudes:** ve a los profesores y a sus estudiantes, pero en la base no tiene permiso para abrir Precalificación, Reclutamiento, Liceos ni Profesores hoy. Falta decidir si se le da (27 dic 2026).
 - [ ] **Rangos de ingreso de los padres:** «RD$10,000 a 20,000» no distingue el tope de RD$14,000 del nivel 1. Si se parte ese rango, lleva una migración (27 dic 2026).
 - [x] **Quién aprueba la precalificación** (27 dic 2026): el mismo profesor; el director de Habitudes ve y puede decidir todas. El promedio es el mismo del récord del expediente.
 

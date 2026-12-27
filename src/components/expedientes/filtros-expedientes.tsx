@@ -33,7 +33,7 @@ export async function SelectorVista({
         const activa = consulta.vista === vista;
         const embudo = vista === "tablero" || vista === "lote";
         const href = embudo
-          ? enlaceExpedientes({ ...consulta, busqueda: null, estado: null, universidad: null, situacion: null, orden: "nombre" }, { vista })
+          ? enlaceExpedientes({ ...consulta, busqueda: null, estado: null, universidad: null, situacion: null, profesor: null, liceo: null, orden: "nombre" }, { vista })
           : enlaceExpedientes(consulta, { vista, pagina: consulta.pagina });
 
         return (

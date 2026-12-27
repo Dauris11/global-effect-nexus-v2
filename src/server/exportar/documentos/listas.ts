@@ -2,7 +2,7 @@
 import { textoIndice } from "@/lib/indice-academico";
 import { consultar, consultarUna } from "@/lib/db";
 import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
-import { leerConsultaExpedientes } from "@/lib/filtros-expedientes";
+import { leerConsultaExpedientes, SIN_PROFESOR } from "@/lib/filtros-expedientes";
 import { estudiantesEnRiesgo } from "@/server/academico/riesgo";
 import { listaExpedientes, type FilaExpediente } from "@/server/expedientes/consultas";
 import { verMontos } from "@/server/patrocinadores/montos";
@@ -21,7 +21,7 @@ export async function documentoListaExpedientes(p: URLSearchParams): Promise<Doc
   const filas = await listaExpedientes(
     estados
       ? { orden: c.orden, porPagina: 5000, pagina: 1 }
-      : { busqueda: c.busqueda, estado: c.estado, universidad: c.universidad, situacion: c.situacion, orden: c.orden, porPagina: 5000, pagina: 1 },
+      : { busqueda: c.busqueda, estado: c.estado, universidad: c.universidad, situacion: c.situacion, profesor: c.profesor, liceo: c.liceo, orden: c.orden, porPagina: 5000, pagina: 1 },
   );
   const columnas = ["Nombre", "Matrícula", "Situación", "Universidad", "Programa", "Grupo", "Ingreso", "Índice", "Teléfono", "Correo"];
   const alinear = ["l", "l", "l", "l", "l", "c", "l", "r", "l", "l"] as const;
@@ -46,7 +46,12 @@ export async function documentoListaExpedientes(p: URLSearchParams): Promise<Doc
     };
   }
 
-  const filtros = [c.estado && `situación: ${t(`status.${c.estado}` as never)}`, c.universidad && `universidad: ${c.universidad}`, c.situacion && `filtro: ${t(`filters.${c.situacion}` as never)}`, c.busqueda && `búsqueda: «${c.busqueda}»`].filter(Boolean).join(" · ");
+  // El nombre y no el id: el papel dice de quién es la lista.
+  const [profesor, liceo] = await Promise.all([
+    c.profesor && c.profesor !== SIN_PROFESOR ? consultarUna<{ nombre: string }>("SELECT nombre FROM usuario WHERE id = $1", [c.profesor]) : null,
+    c.liceo ? consultarUna<{ nombre: string }>("SELECT nombre FROM habitudes_liceo WHERE id = $1", [c.liceo]) : null,
+  ]);
+  const filtros = [c.estado && `situación: ${t(`status.${c.estado}` as never)}`, c.universidad && `universidad: ${c.universidad}`, c.situacion && `filtro: ${t(`filters.${c.situacion}` as never)}`, c.profesor === SIN_PROFESOR ? "sin profesor" : profesor && `profesor: ${profesor.nombre}`, liceo && `liceo: ${liceo.nombre}`, c.busqueda && `búsqueda: «${c.busqueda}»`].filter(Boolean).join(" · ");
 
   return {
     titulo: "Lista de expedientes",

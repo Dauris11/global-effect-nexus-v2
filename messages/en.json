@@ -495,6 +495,7 @@
       "monthlyMeeting": "Monthly meeting",
       "paperRecords": "On paper",
       "groupSignup": "Sign-up",
+      "programTeachers": "Teachers",
       "prequalification": "Prequalification"
     },
     "newFileAction": "Create student file",
@@ -529,6 +530,7 @@
     "monthlyMeeting": "Monthly meeting",
     "paperRecords": "Paper records",
     "groupSignup": "Group sign-up",
+    "programTeachers": "Teachers",
     "prequalification": "Prequalification"
   },
   "landing": {
@@ -2055,6 +2057,11 @@
       "clear": "Clear filters",
       "allStatuses": "All",
       "university": "University",
+      "teacher": "Teacher who brought them",
+      "allTeachers": "All teachers",
+      "noTeacher": "No teacher",
+      "school": "High school",
+      "allSchools": "All high schools",
       "allUniversities": "All universities",
       "situation": "Situation",
       "anySituation": "Any situation",
@@ -15046,5 +15053,42 @@
       "demasiado_grande": "A file is larger than 5 MB",
       "error": "Could not be saved. Try again."
     }
+  },
+  "profesoresHabitudes": {
+    "titulo": "Habitudes teachers",
+    "profesor": "Teacher",
+    "buscar": "Search teacher",
+    "liceo": "High school",
+    "liceos": "High schools",
+    "todosLiceos": "All high schools",
+    "sinLiceo": "No high school assigned",
+    "ultimaVisita": "Last visit",
+    "ver": "View",
+    "verDe": "View {nombre}",
+    "vacio": "There are no Habitudes teachers yet",
+    "vacioFiltro": "No teacher matches",
+    "cifras": {
+      "precalificacion": "In prequalification",
+      "porEntrevistar": "To interview",
+      "estudiantes": "Students",
+      "enProceso": "In process",
+      "becados": "Active scholars"
+    },
+    "verPrecalificacion": "View their prequalification",
+    "cambiarHorario": "View their day and schedule",
+    "susEstudiantes": "Students they brought",
+    "buscarEstudiante": "Search student or high school",
+    "sinEstudiantes": "They have not brought any students yet",
+    "sinCoincidencias": "No student matches",
+    "estudiante": "Student",
+    "fecha": "Registered",
+    "situacion": "Status",
+    "nivel": "Level",
+    "nivelDe": "Level {nivel}",
+    "visitas": "Latest visits",
+    "sinVisitas": "No visits recorded",
+    "alumnos": "{n, plural, one {# student} other {# students}}",
+    "horario": "Weekly schedule",
+    "sinHorario": "No classes scheduled"
   }
 }

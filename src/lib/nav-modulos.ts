@@ -152,7 +152,15 @@ export const MODULOS: Record<string, ModuloNav> = {
     id: "habitudes",
     etiqueta: "habitudes",
     icono: BookOpen,
-    pestanas: [p("materials", "/habitudes/materiales")],
+    // Quien no tenga el permiso de una pestaña no la ve: Administración ve Profesores y Materiales.
+    pestanas: [
+      p("programTeachers", "/habitudes/profesores"),
+      p("prequalification", "/habitudes/visitas/precalificacion"),
+      p("recruitment", "/habitudes/visitas/reclutamiento"),
+      p("schoolsTab", "/habitudes/liceos"),
+      p("teachersToday", "/habitudes/hoy"),
+      p("materials", "/habitudes/materiales"),
+    ],
   },
   // Solo dirección: todas las pantallas de contabilidad como pestañas (los demás roles de contabilidad usan sus módulos).
   contabilidad: {
@@ -296,7 +304,7 @@ export const MODULOS: Record<string, ModuloNav> = {
     id: "liceos",
     etiqueta: "schools",
     icono: School,
-    pestanas: [p("schoolsTab", "/habitudes/liceos"), p("teachersToday", "/habitudes/hoy"), p("impact", "/habitudes/reportes")],
+    pestanas: [p("schoolsTab", "/habitudes/liceos"), p("programTeachers", "/habitudes/profesores"), p("teachersToday", "/habitudes/hoy"), p("impact", "/habitudes/reportes")],
   },
 
   // ── chofer ─────────────────────────────────────────────────────
