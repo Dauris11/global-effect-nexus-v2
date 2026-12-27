@@ -1,0 +1,24 @@
+# Temporal: comprueba si dos versiones distintas de la app leen la misma clave del Llavero sin que nadie dé permiso.
+name: Diagnóstico del Llavero
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  llavero:
+    runs-on: macos-15-intel
+    timeout-minutes: 8
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - run: |
+          S="Portal GlobalEffect Safe Storage"
+          for v in 0.1.14 0.1.15; do gh release download v$v --pattern '*-Mac-x64.zip' -O $v.zip; mkdir $v; ditto -x -k $v.zip $v; done
+          probar() { perl -e 'alarm 45; exec @ARGV' "$PWD/$1/Portal GlobalEffect.app/Contents/MacOS/Portal GlobalEffect" --prueba-arranque --salida="$RUNNER_TEMP/$2.json" >/dev/null 2>&1 && echo "$2: abre sin preguntar" || echo "$2: SE QUEDA ESPERANDO"; pkill -f "Portal GlobalEffect" || true; }
+          echo "== Como hoy"; probar 0.1.14 hoy-vieja
+          security find-generic-password -s "$S" 2>&1 | grep -E 'acct|svce|keychain'
+          probar 0.1.15 hoy-nueva
+          echo "== Clave creada por la herramienta de macOS, abierta a cualquier programa de esta cuenta"
+          A=$(security find-generic-password -s "$S" 2>/dev/null | sed -n 's/.*"acct"<blob>="\(.*\)"/\1/p')
+          security delete-generic-password -s "$S" >/dev/null
+          security add-generic-password -s "$S" -a "$A" -w "$(openssl rand -base64 16)" -A
+          probar 0.1.14 libre-vieja; probar 0.1.15 libre-nueva; probar 0.1.14 libre-vieja-2
+          echo "== La lee la herramienta"; perl -e 'alarm 10; exec @ARGV' security find-generic-password -s "$S" -w >/dev/null && echo si || echo no
+          security find-generic-password -s "$S" 2>&1 | grep -c acct
