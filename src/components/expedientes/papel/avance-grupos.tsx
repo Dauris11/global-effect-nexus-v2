@@ -35,10 +35,10 @@ export function AvanceGrupos({ grupos, puedeEscribir }: { grupos: readonly Avanc
 
   return (
     <div className="overflow-x-auto rounded-card border border-linea bg-card">
-      <table className="text-body w-full min-w-[640px]">
+      <table className="text-body w-full min-w-[760px]">
         <thead className="bg-marca-50 text-marca-700">
           <tr className="text-left text-xs font-semibold uppercase">
-            {(["grupo", "total", "enPortal", "porRevisar", "faltan", "progreso"] as const).map((c) => (
+            {(["grupo", "total", "enPortal", "porRevisar", "conCuenta", "faltan", "progreso"] as const).map((c) => (
               <th key={c} scope="col" className="px-4 py-2.5">{t(c)}</th>
             ))}
           </tr>
@@ -68,6 +68,7 @@ export function AvanceGrupos({ grupos, puedeEscribir }: { grupos: readonly Avanc
               </td>
               <td className="px-4 py-2 tabular-nums">{g.enPortal}{g.delPapel > 0 && <span className="text-meta"> ({t("delPapel", { n: g.delPapel })})</span>}</td>
               <td className="px-4 py-2 tabular-nums">{g.porRevisar + g.porLeer}</td>
+              <td className="px-4 py-2 tabular-nums">{g.conCuenta}{g.porAprobar > 0 && <span className="text-meta"> ({t("porAprobar", { n: g.porAprobar })})</span>}</td>
               <td className="px-4 py-2 font-semibold tabular-nums">{g.faltan ?? "—"}</td>
               <td className="min-w-32 px-4 py-2">
                 {g.total ? <Progress value={(g.enPortal / g.total) * 100} aria-label={t("progresoDe", { n: g.grupo ?? 0, hechos: g.enPortal, total: g.total })} /> : <span className="text-meta">{g.grupo ? t("sinTotal") : "—"}</span>}

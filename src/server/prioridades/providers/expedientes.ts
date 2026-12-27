@@ -8,9 +8,9 @@ import type { ItemCrudo, Proveedor } from "../tipos";
  */
 export const proveedorExpedientes: Proveedor = {
   nombre: "expedientes",
-  tipos: ["reclutado_por_filtrar", "expediente_incompleto", "becado_sin_patrocinador", "papel_por_revisar"],
+  tipos: ["reclutado_por_filtrar", "expediente_incompleto", "becado_sin_patrocinador", "papel_por_revisar", "registro_por_aprobar"],
   async getItems() {
-    const [porFiltrar, incompletos, sinPatrocinador, papel] = await Promise.all([
+    const [porFiltrar, incompletos, sinPatrocinador, papel, registros] = await Promise.all([
       consultar<{ id: string; nombre: string; creado: string; liceo: string | null }>(
         `SELECT id, nombre, created_at::text AS creado, centro_educativo AS liceo
            FROM estudiante
@@ -43,9 +43,22 @@ export const proveedorExpedientes: Proveedor = {
         `SELECT count(*)::int AS n, min(creado_en)::text AS creado FROM expediente_borrador
           WHERE estado IN ('por_leer', 'por_revisar') HAVING count(*) > 0`,
       ),
+      consultar<{ n: number; creado: string }>(
+        `SELECT count(*)::int AS n, min(creado_en)::text AS creado FROM registro_solicitud WHERE estado = 'pendiente' HAVING count(*) > 0`,
+      ),
     ]);
 
     return [
+      ...registros.map((f): ItemCrudo => ({
+        id: "registro_por_aprobar",
+        tipo: "registro_por_aprobar",
+        titulo: f.n === 1 ? "Aprobar 1 registro de estudiante" : `Aprobar ${f.n} registros de estudiantes`,
+        contexto: "Sin acceso hasta que se aprueben",
+        modulo: "expedientes",
+        href: "/estudiantes/expedientes/registro",
+        creadoEn: new Date(f.creado),
+        accion: { label: "Aprobar", kind: "link" },
+      })),
       ...papel.map((f): ItemCrudo => ({
         id: "papel_por_revisar",
         tipo: "papel_por_revisar",

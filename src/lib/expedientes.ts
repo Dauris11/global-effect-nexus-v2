@@ -58,14 +58,14 @@ export const ESTADOS_ESTUDIANTE = [
 ] as const;
 
 /**
- * El único estado con cuenta del portal vinculada al expediente. Quien está
- * postulado todavía no es becado, y a quien está suspendido se le corta el
- * acceso: ninguno de los dos entra al portal del estudiante.
+ * Quién tiene cuenta del portal vinculada al expediente: los becados activos y, desde el registro por grupo (0245), los de
+ * la Academia de Liderazgo, que también van a la reunión mensual. Quien está postulado todavía no es de la Fundación, y a
+ * quien está suspendido se le corta el acceso: ninguno de los dos entra. El almuerzo y el servicio mensual siguen siendo solo de activos (`becadoActivo`).
  */
-export const ESTADO_CON_CUENTA = "activo" satisfies (typeof ESTADOS_ESTUDIANTE)[number];
+export const ESTADOS_CON_CUENTA = ["activo", "academia_liderazgo"] as const satisfies readonly (typeof ESTADOS_ESTUDIANTE)[number][];
 
 export function llevaCuenta(estado: string): boolean {
-  return estado === ESTADO_CON_CUENTA;
+  return (ESTADOS_CON_CUENTA as readonly string[]).includes(estado);
 }
 
 export const GENEROS = ["masculino", "femenino", "otro"] as const;

@@ -13,6 +13,7 @@ import { requerirUsuario } from "@/lib/auth";
 import {
   esEstadoEstudiante,
   FAMILIA_FIJA,
+  ESTADOS_CON_CUENTA,
   llevaCuenta,
   GENEROS,
 } from "@/lib/expedientes";
@@ -229,7 +230,7 @@ export async function actualizarExpediente(
 
       if (actualizado.rowCount === 0) throw new Error("NO_EXISTE");
 
-      if (estado === "activo" && previo.rows[0]?.estado !== "activo") await recuperarCuentaDelEstudiante(cliente, id);
+      if (llevaCuenta(estado) && previo.rows[0]?.estado !== estado) await recuperarCuentaDelEstudiante(cliente, id);
 
       // Cambio de universidad, carrera o plan de quien ya tenía uno: queda en su historial.
       const antes = previo.rows[0];
@@ -756,7 +757,7 @@ export type EstadoVinculoCuenta = {
  * se comprueba DENTRO del UPDATE —rol `estudiante` y libre— y no antes en un
  * `if`: entre leer y escribir otra persona podría haberla vinculado, y el
  * UNIQUE de `usuario_id` lo convertiría en un error de base sin explicación.
- * Solo un expediente ACTIVO lleva cuenta (`ESTADO_CON_CUENTA`): postulados y
+ * Solo un expediente activo o en la Academia lleva cuenta (`ESTADOS_CON_CUENTA`): postulados y
  * suspendidos no entran al portal. Soltar sí se permite en cualquier estado,
  * para poder corregir un vínculo que quedó de cuando estaba activo.
  *
@@ -802,13 +803,13 @@ export async function vincularCuenta(
             WHERE e.id = $1
               AND u.id = $2
               AND r.nombre = 'estudiante'
-              AND e.estado = 'activo'
+              AND e.estado::text = ANY($3)
               AND NOT EXISTS (
                 SELECT 1 FROM estudiante otro
                  WHERE otro.usuario_id = $2 AND otro.id <> $1
               )
           RETURNING e.id`,
-      cuentaId === "" ? [estudianteId] : [estudianteId, cuentaId],
+      cuentaId === "" ? [estudianteId] : [estudianteId, cuentaId, [...ESTADOS_CON_CUENTA]],
     );
 
     if (!fila) return { estado: cuentaId === "" ? "invalido" : "ocupada" };
@@ -882,7 +883,7 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
         [id, nuevo, llevaCuenta(nuevo)],
       );
 
-      if (nuevo === "activo") ({ suspendida: cuentaSuspendida } = await recuperarCuentaDelEstudiante(cliente, id));
+      if (llevaCuenta(nuevo)) ({ suspendida: cuentaSuspendida } = await recuperarCuentaDelEstudiante(cliente, id));
       await cliente.query(
         `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
          VALUES ($1, $2::estado_estudiante, $3::estado_estudiante, $4, $5, $6::date)`,
@@ -1060,7 +1061,9 @@ export async function activarDesdeAcademiaAction(
       if (actual.estado !== "academia_liderazgo") return "invalido" as const;
 
       if (decision === "rechazar") {
-        await cliente.query(`UPDATE estudiante SET estado = 'retirado'::estado_estudiante WHERE id = $1`, [id]);
+        // En la Academia ya puede tener cuenta (0245): al salir se le corta, como en cualquier otra salida.
+        await desactivarCuentaDelEstudiante(cliente, id);
+        await cliente.query(`UPDATE estudiante SET estado = 'retirado'::estado_estudiante, usuario_id = NULL WHERE id = $1`, [id]);
         await cliente.query(
           `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
            VALUES ($1, 'academia_liderazgo'::estado_estudiante, 'retirado'::estado_estudiante, $2, $3, $4::date)`,

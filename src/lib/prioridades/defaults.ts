@@ -44,6 +44,7 @@ export const DEFAULTS_POR_ROL: Record<Rol, readonly TipoPrioridad[]> = {
     "reclutado_por_filtrar",
     "expediente_incompleto",
     "papel_por_revisar",
+    "registro_por_aprobar",
     "becado_sin_patrocinador",
     "carta_mensual_pendiente",
     "calificaciones_por_subir",

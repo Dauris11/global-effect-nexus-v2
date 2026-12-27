@@ -219,7 +219,8 @@
     },
     "volveras": "Elige tu cuenta de Google y volverás aquí.",
     "abrirOtraVez": "Abrir otra vez",
-    "cancelar": "Cancelar"
+    "cancelar": "Cancelar",
+    "pendingApproval": "Tu registro todavía no está aprobado. La Fundación te avisará cuando puedas entrar."
   },
   "nav": {
     "devTools": "Herramientas técnicas",
@@ -491,7 +492,8 @@
       "donations": "Donaciones",
       "accountingTeam": "Equipo contable",
       "monthlyMeeting": "Reunión mensual",
-      "paperRecords": "En papel"
+      "paperRecords": "En papel",
+      "groupSignup": "Registro"
     },
     "newFileAction": "Crear expediente",
     "newRequestAction": "Crear solicitud",
@@ -523,7 +525,8 @@
     "sanctions": "Sanciones",
     "accountingTeam": "Equipo contable",
     "monthlyMeeting": "Reunión mensual",
-    "paperRecords": "Expedientes en papel"
+    "paperRecords": "Expedientes en papel",
+    "groupSignup": "Registro por grupo"
   },
   "landing": {
     "navMain": "Principal",
@@ -773,7 +776,9 @@
     "removeAfterClose": "Su plato queda libre para la lista de espera. Si vuelve, entra en espera.",
     "removed": "{nombre} ya no está en la lista de hoy.",
     "cannotRemove": "Ya se había quitado o ya se le sirvió.",
-    "sameName": "Hay más de un estudiante con ese nombre. Apúntate desde tu portal o pide en administración que te apunten."
+    "sameName": "Hay más de un estudiante con ese nombre. Apúntate desde tu portal o pide en administración que te apunten.",
+    "soloActivos": "El almuerzo es para becados activos.",
+    "sinExpediente": "Tu cuenta todavía no está enlazada a tu expediente. La Fundación lo hará pronto."
   },
   "portal": {
     "openMenu": "Abrir menú",
@@ -1759,7 +1764,8 @@
     "excusado": "Excusado",
     "por_leer": "Por leer",
     "leyendo": "Leyendo",
-    "por_revisar": "Por revisar"
+    "por_revisar": "Por revisar",
+    "sin_expediente": "Sin expediente"
   },
   "listas": {
     "asientos": {
@@ -2338,15 +2344,15 @@
       },
       "nota": "Nota: {nota} de {maximo}",
       "masTareas": "{n, plural, one {Y # tarea más en su aula virtual} other {Y # tareas más en su aula virtual}}",
-      "cuentaSoloActivos": "Solo los estudiantes activos tienen cuenta del portal",
-      "noActivoDesvincular": "Este expediente ya no está activo: puedes desvincular la cuenta que le quedó.",
+      "cuentaSoloActivos": "Solo tienen cuenta los estudiantes activos y los de la Academia de Liderazgo.",
+      "noActivoDesvincular": "Este expediente ya no lleva cuenta: puedes desvincular la que le quedó.",
       "invitarTitulo": "Crear su cuenta e invitarlo por correo",
       "invitarSinCorreo": "Para invitarlo, primero escribe su correo en «Editar».",
       "invitarBoton": "Crear cuenta e invitar",
       "invitarErrores": {
         "no_permitido": "No tienes permiso para crear cuentas.",
         "invalido": "No se encontró el expediente.",
-        "no_activo": "Solo los estudiantes activos tienen cuenta del portal.",
+        "no_activo": "Solo tienen cuenta los estudiantes activos y los de la Academia de Liderazgo.",
         "sin_correo": "El expediente no tiene un correo válido. Escríbelo en «Editar».",
         "ya_tiene_cuenta": "Este estudiante ya tiene una cuenta.",
         "correo_repetido": "Ya existe una cuenta con ese correo. Elige esa cuenta en la lista de abajo.",
@@ -12650,7 +12656,8 @@
       "reclutado_por_filtrar": "Reclutados esperando el primer filtro",
       "reglas_indice_sin_confirmar": "Confirmar cómo se calcula el índice de una universidad",
       "gasto_servicio": "Revisar un servicio cerca de su tope o de su cuota",
-      "papel_por_revisar": "Expedientes en papel por revisar"
+      "papel_por_revisar": "Expedientes en papel por revisar",
+      "registro_por_aprobar": "Registros de estudiantes por aprobar"
     },
     "whatTheyHandle": {
       "title": "Qué atiende",
@@ -13174,7 +13181,8 @@
         "flyer": "El flyer tiene que ser una imagen JPG, PNG o WebP de hasta 10 MB.",
         "error": "No se pudo completar. Intenta de nuevo."
       }
-    }
+    },
+    "sinExpediente": "Tu cuenta todavía no está enlazada a tu expediente. La Fundación lo hará pronto."
   },
   "segundoPaso": {
     "titulo": "Verificación en dos pasos",
@@ -14737,7 +14745,9 @@
       "guardado": "Total del grupo {n} guardado",
       "noGuardado": "No se pudo guardar",
       "otroGrupo": "Otro grupo",
-      "agregarGrupo": "Agregar"
+      "agregarGrupo": "Agregar",
+      "conCuenta": "Con cuenta",
+      "porAprobar": "{n} por aprobar"
     },
     "visor": {
       "titulo": "Expediente en papel",
@@ -14795,6 +14805,99 @@
         "error": "No se pudo guardar. Inténtalo de nuevo."
       },
       "esElla": "Es la misma persona: completar"
+    }
+  },
+  "registroGrupo": {
+    "titulo": "Registro de estudiantes",
+    "tituloGrupo": "Registro del grupo {n}",
+    "subtitulo": "Entra con tu cuenta de Google. Será la que uses siempre en el portal.",
+    "google": "Continuar con Google",
+    "datosTexto": "Escribe tu nombre completo y tu cédula, como aparecen en ella.",
+    "rechazado": "Tu registro no se aprobó. Revisa tus datos y vuelve a enviarlo, o habla con la Fundación.",
+    "nombre": "Nombre completo",
+    "cedula": "Cédula o pasaporte",
+    "grupoEtiqueta": "Grupo",
+    "enviar": "Enviar registro",
+    "entrasteCon": "Entraste con {correo}.",
+    "otraCuenta": "Usar otra cuenta",
+    "enviadoTitulo": "Registro enviado",
+    "enviadoTexto": "La Fundación tiene que aprobarlo. Cuando te avisen, entra al portal con esta misma cuenta de Google.",
+    "porAprobar": "Por aprobar",
+    "corregir": "Corregir mis datos",
+    "noValidoTitulo": "Este enlace no está disponible",
+    "noValidoTexto": "Pide a la Fundación el enlace de registro de tu grupo.",
+    "errores": {
+      "enlace": "Este enlace ya no está disponible. Pide uno nuevo a la Fundación.",
+      "sesion": "Tu sesión de Google terminó. Recarga la página y vuelve a entrar.",
+      "nombre": "Escribe tu nombre y tus apellidos.",
+      "cedula": "Revisa la cédula: son 11 números. Si usas pasaporte, escríbelo sin espacios.",
+      "cambio": "Tu registro ya fue aprobado. Entra al portal con esta cuenta.",
+      "error": "No se pudo completar. Inténtalo de nuevo."
+    },
+    "equipo": {
+      "titulo": "Registro por grupo",
+      "abrir": "Abrir registro",
+      "abrirTitulo": "Abrir el registro de un grupo",
+      "grupo": "Grupo",
+      "situacion": "Situación del grupo",
+      "elige": "Elige una",
+      "situacionAyuda": "Con ella nace el expediente de quien no tenga uno.",
+      "crearEnlace": "Crear enlace",
+      "enlaceListo": "Enlace del grupo {n} listo",
+      "enlaces": "Enlaces abiertos",
+      "grupoN": "Grupo {n}",
+      "copiar": "Copiar",
+      "copiado": "Enlace copiado",
+      "noCopiado": "No se pudo copiar. Usa el código QR.",
+      "verQr": "Ver el QR del grupo {n}",
+      "qrTitulo": "Registro del grupo {n}",
+      "qrAlt": "Código QR del registro del grupo {n}",
+      "renovar": "Cambiar el enlace",
+      "renovarTitulo": "¿Cambiar el enlace del grupo {n}?",
+      "renovarMensaje": "El enlace y el QR que ya repartiste dejan de servir. Los registros enviados se conservan.",
+      "cerrar": "Cerrar registro",
+      "cerrarTitulo": "¿Cerrar el registro del grupo {n}?",
+      "cerrarMensaje": "Nadie más podrá registrarse con ese enlace. Los registros enviados se conservan.",
+      "cerrado": "Registro del grupo {n} cerrado",
+      "solicitudes": "Por aprobar",
+      "vacia": "No hay registros por aprobar",
+      "vaciaConEnlace": "Cuando un estudiante se registre con el enlace de su grupo, saldrá aquí.",
+      "vaciaSinEnlace": "Abre el registro de un grupo y comparte su enlace.",
+      "avance": "Avance por grupo",
+      "repetida": "Hay otro registro con esta misma cédula",
+      "revisar": "Revisar",
+      "elegirExpediente": "Elegir expediente",
+      "rechazar": "Rechazar",
+      "aprobar": "Aprobar",
+      "vincular": "Vincular",
+      "cualEs": "¿Cuál es su expediente?",
+      "sinCedula": "sin cédula",
+      "mismaCedula": "Misma cédula",
+      "nombreParecido": "Nombre parecido",
+      "impide": {
+        "tiene_cuenta": "Ya tiene otra cuenta del portal",
+        "situacion": "Su situación no permite tener cuenta: cámbiala en su expediente"
+      },
+      "nuevo": "Crear su expediente",
+      "nuevoAyuda": "Nace incompleto, con su nombre, cédula, correo y grupo.",
+      "nuevoNo": "Ya hay un expediente con esta cédula.",
+      "ninguno": "Aprobar sin expediente por ahora",
+      "ningunoAyuda": "Entra al portal y se queda en esta lista hasta elegir su expediente.",
+      "cedulaDistinta": "Es la misma persona, aunque escribió {suya} y su expediente dice {expediente}. La del expediente no cambia.",
+      "aprobada": "{nombre} ya puede entrar al portal",
+      "rechazarTitulo": "¿Rechazar el registro de {nombre}?",
+      "rechazarMensaje": "No podrá entrar al portal. Puede corregir sus datos y volver a enviarlo.",
+      "rechazada": "Registro rechazado",
+      "errores": {
+        "elige": "Elige una opción.",
+        "no_permitido": "No tienes permiso para dar acceso.",
+        "cambio": "Otra persona ya lo atendió. Recarga la página.",
+        "correo_en_uso": "Ese correo ya tiene una cuenta del portal. Búscala en Usuarios.",
+        "no_disponible": "Ese expediente ya no se puede elegir. Recarga la página.",
+        "cedula_distinta": "La cédula no coincide: confirma que es la misma persona.",
+        "cedula_repetida": "Ya hay un expediente con esa cédula: elígelo.",
+        "error": "No se pudo guardar. Inténtalo de nuevo."
+      }
     }
   }
 }

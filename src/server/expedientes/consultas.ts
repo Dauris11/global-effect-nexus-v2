@@ -84,7 +84,7 @@ const DESDE_EXPEDIENTES = `
  * concatenado. La situación se compara con literales fijos; el umbral de
  * "en riesgo" es el índice por debajo del parámetro becas.indice_minimo. "Sin
  * cuenta" solo mira a los activos: son los únicos que deben tenerla
- * (`ESTADO_CON_CUENTA`), así que en ellos falta y en los demás no.
+ * (`ESTADOS_CON_CUENTA`), así que en ellos falta y en los demás no.
  */
 const DONDE_EXPEDIENTES = `
       -- Los externos de 360 (0184) no son becados ni tienen expediente: se ven en Configuración › Usuarios.

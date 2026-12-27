@@ -43,6 +43,8 @@ const ACCIONES_PUBLICAS: Record<string, string> = {
   "server/auth/acciones-segundo-paso.ts::cambiarMetodoSegundoPaso": "exige sesionVerificada dentro",
   "server/auth/acciones-segundo-paso.ts::cerrarOtrosAccesos": "sesión sin verificar a propósito (acaba de elegir su clave); solo toca la cuenta propia",
   "server/auth/acciones-segundo-paso.ts::olvidarDispositivos": "con método activo exige sesionVerificada dentro",
+  "server/registro/acciones.ts::enviarRegistro": "registro por grupo: todavía no es usuario; exige el enlace vigente (192 bits) y una identidad de Google verificada, y solo escribe su propia solicitud",
+  "server/registro/acciones.ts::usarOtraCuenta": "cerrar la sesión propia no necesita permiso",
   "server/comida/acciones.ts::inscribirseAComida": "puerta pública del comedor (/comida), con tope por IP",
   "server/transporte/acciones.ts::inscribirPuntualDiaria": "puerta pública de transporte, con tope por IP",
 }

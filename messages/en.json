@@ -219,7 +219,8 @@
     },
     "volveras": "Choose your Google account and you’ll come back here.",
     "abrirOtraVez": "Open again",
-    "cancelar": "Cancel"
+    "cancelar": "Cancel",
+    "pendingApproval": "Your sign-up has not been approved yet. The Foundation will let you know when you can sign in."
   },
   "nav": {
     "devTools": "Technical tools",
@@ -491,7 +492,8 @@
       "donations": "Donations",
       "accountingTeam": "Accounting team",
       "monthlyMeeting": "Monthly meeting",
-      "paperRecords": "On paper"
+      "paperRecords": "On paper",
+      "groupSignup": "Sign-up"
     },
     "newFileAction": "Create student file",
     "newRequestAction": "Create request",
@@ -523,7 +525,8 @@
     "sanctions": "Sanctions",
     "accountingTeam": "Accounting team",
     "monthlyMeeting": "Monthly meeting",
-    "paperRecords": "Paper records"
+    "paperRecords": "Paper records",
+    "groupSignup": "Group sign-up"
   },
   "landing": {
     "navMain": "Main",
@@ -773,7 +776,9 @@
     "removeAfterClose": "Their meal becomes free for the waitlist. If they come back, they go on the waitlist.",
     "removed": "{nombre} is no longer on today's list.",
     "cannotRemove": "They had already left the list or were already served.",
-    "sameName": "More than one student has that name. Sign up from your portal or ask the office to add you."
+    "sameName": "More than one student has that name. Sign up from your portal or ask the office to add you.",
+    "soloActivos": "Lunch is for active scholarship students.",
+    "sinExpediente": "Your account is not linked to your record yet. The Foundation will do it soon."
   },
   "portal": {
     "openMenu": "Open menu",
@@ -1759,7 +1764,8 @@
     "excusado": "Excused",
     "por_leer": "To read",
     "leyendo": "Reading",
-    "por_revisar": "To review"
+    "por_revisar": "To review",
+    "sin_expediente": "No record"
   },
   "listas": {
     "asientos": {
@@ -2338,15 +2344,15 @@
       },
       "nota": "Grade: {nota} of {maximo}",
       "masTareas": "{n, plural, one {And # more assignment in their classroom} other {And # more assignments in their classroom}}",
-      "cuentaSoloActivos": "Only active students have a portal account",
-      "noActivoDesvincular": "This record is no longer active: you can unlink the account it kept.",
+      "cuentaSoloActivos": "Only active students and those in the Leadership Academy have a portal account.",
+      "noActivoDesvincular": "This record no longer has portal access: you can unlink the account it kept.",
       "invitarTitulo": "Create their account and invite them by email",
       "invitarSinCorreo": "To invite them, first write their email under “Edit”.",
       "invitarBoton": "Create account and invite",
       "invitarErrores": {
         "no_permitido": "You do not have permission to create accounts.",
         "invalido": "The record was not found.",
-        "no_activo": "Only active students have a portal account.",
+        "no_activo": "Only active students and those in the Leadership Academy have a portal account.",
         "sin_correo": "The record has no valid email. Write it under “Edit”.",
         "ya_tiene_cuenta": "This student already has an account.",
         "correo_repetido": "An account with that email already exists. Choose it from the list below.",
@@ -12650,7 +12656,8 @@
       "reclutado_por_filtrar": "Recruits waiting for the first filter",
       "reglas_indice_sin_confirmar": "Confirm how a university calculates the GPA",
       "gasto_servicio": "Review a service close to its cap or quota",
-      "papel_por_revisar": "Paper records to review"
+      "papel_por_revisar": "Paper records to review",
+      "registro_por_aprobar": "Student sign-ups to approve"
     },
     "whatTheyHandle": {
       "title": "What they handle",
@@ -13174,7 +13181,8 @@
         "flyer": "The flyer must be a JPG, PNG or WebP image up to 10 MB.",
         "error": "Something went wrong. Try again."
       }
-    }
+    },
+    "sinExpediente": "Your account is not linked to your record yet. The Foundation will do it soon."
   },
   "segundoPaso": {
     "titulo": "Two-step verification",
@@ -14737,7 +14745,9 @@
       "guardado": "Total for group {n} saved",
       "noGuardado": "It could not be saved",
       "otroGrupo": "Another group",
-      "agregarGrupo": "Add"
+      "agregarGrupo": "Add",
+      "conCuenta": "With account",
+      "porAprobar": "{n} to approve"
     },
     "visor": {
       "titulo": "Paper record",
@@ -14795,6 +14805,99 @@
         "error": "It could not be saved. Try again."
       },
       "esElla": "Same person: complete theirs"
+    }
+  },
+  "registroGrupo": {
+    "titulo": "Student sign-up",
+    "tituloGrupo": "Group {n} sign-up",
+    "subtitulo": "Sign in with your Google account. You will always use it in the portal.",
+    "google": "Continue with Google",
+    "datosTexto": "Enter your full name and ID number, as shown on your ID.",
+    "rechazado": "Your sign-up was not approved. Check your details and send it again, or talk to the Foundation.",
+    "nombre": "Full name",
+    "cedula": "ID number or passport",
+    "grupoEtiqueta": "Group",
+    "enviar": "Send sign-up",
+    "entrasteCon": "Signed in as {correo}.",
+    "otraCuenta": "Use another account",
+    "enviadoTitulo": "Sign-up sent",
+    "enviadoTexto": "The Foundation has to approve it. When they let you know, sign in to the portal with this same Google account.",
+    "porAprobar": "Awaiting approval",
+    "corregir": "Correct my details",
+    "noValidoTitulo": "This link is not available",
+    "noValidoTexto": "Ask the Foundation for your group's sign-up link.",
+    "errores": {
+      "enlace": "This link is no longer available. Ask the Foundation for a new one.",
+      "sesion": "Your Google session ended. Reload the page and sign in again.",
+      "nombre": "Enter your first and last names.",
+      "cedula": "Check the ID number: it has 11 digits. For a passport, enter it without spaces.",
+      "cambio": "Your sign-up was already approved. Sign in to the portal with this account.",
+      "error": "It could not be completed. Try again."
+    },
+    "equipo": {
+      "titulo": "Group sign-up",
+      "abrir": "Open sign-up",
+      "abrirTitulo": "Open sign-up for a group",
+      "grupo": "Group",
+      "situacion": "Group status",
+      "elige": "Choose one",
+      "situacionAyuda": "New records for people without one start with it.",
+      "crearEnlace": "Create link",
+      "enlaceListo": "Link for group {n} is ready",
+      "enlaces": "Open links",
+      "grupoN": "Group {n}",
+      "copiar": "Copy",
+      "copiado": "Link copied",
+      "noCopiado": "It could not be copied. Use the QR code.",
+      "verQr": "Show the QR for group {n}",
+      "qrTitulo": "Group {n} sign-up",
+      "qrAlt": "QR code for group {n} sign-up",
+      "renovar": "Change the link",
+      "renovarTitulo": "Change the link for group {n}?",
+      "renovarMensaje": "The link and QR you already shared stop working. Sign-ups already sent are kept.",
+      "cerrar": "Close sign-up",
+      "cerrarTitulo": "Close sign-up for group {n}?",
+      "cerrarMensaje": "No one else can sign up with that link. Sign-ups already sent are kept.",
+      "cerrado": "Sign-up for group {n} closed",
+      "solicitudes": "To approve",
+      "vacia": "No sign-ups to approve",
+      "vaciaConEnlace": "When a student signs up with their group's link, they will appear here.",
+      "vaciaSinEnlace": "Open sign-up for a group and share its link.",
+      "avance": "Progress by group",
+      "repetida": "Another sign-up has this same ID number",
+      "revisar": "Review",
+      "elegirExpediente": "Choose record",
+      "rechazar": "Reject",
+      "aprobar": "Approve",
+      "vincular": "Link",
+      "cualEs": "Which record is theirs?",
+      "sinCedula": "no ID number",
+      "mismaCedula": "Same ID number",
+      "nombreParecido": "Similar name",
+      "impide": {
+        "tiene_cuenta": "Already has another portal account",
+        "situacion": "Their status does not allow an account: change it in their record"
+      },
+      "nuevo": "Create their record",
+      "nuevoAyuda": "It starts incomplete, with their name, ID number, email and group.",
+      "nuevoNo": "There is already a record with this ID number.",
+      "ninguno": "Approve without a record for now",
+      "ningunoAyuda": "They can use the portal and stay on this list until you choose their record.",
+      "cedulaDistinta": "It is the same person, although they entered {suya} and their record says {expediente}. The record keeps its own.",
+      "aprobada": "{nombre} can now use the portal",
+      "rechazarTitulo": "Reject the sign-up from {nombre}?",
+      "rechazarMensaje": "They will not be able to use the portal. They can correct their details and send it again.",
+      "rechazada": "Sign-up rejected",
+      "errores": {
+        "elige": "Choose an option.",
+        "no_permitido": "You are not allowed to grant access.",
+        "cambio": "Someone else already handled it. Reload the page.",
+        "correo_en_uso": "That email already has a portal account. Look for it in Users.",
+        "no_disponible": "That record can no longer be chosen. Reload the page.",
+        "cedula_distinta": "The ID number does not match: confirm it is the same person.",
+        "cedula_repetida": "There is already a record with that ID number: choose it.",
+        "error": "It could not be saved. Try again."
+      }
     }
   }
 }

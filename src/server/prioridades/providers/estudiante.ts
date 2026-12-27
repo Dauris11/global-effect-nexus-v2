@@ -104,7 +104,7 @@ export const proveedorEstudiante: Proveedor = {
     // manos de administración y no se le recuerda nada.
     const evidencia = evidencias.find((e) => e.mes === mes);
     const limite = fechas?.servicio_limite ? diaComoFecha(fechas.servicio_limite) : fin;
-    if (estadoServicio(delMes) === "pendiente" && evidencia?.estado !== "pendiente") {
+    if (estudiante.becadoActivo && estadoServicio(delMes) === "pendiente" && evidencia?.estado !== "pendiente") {
       const rechazada = evidencia?.estado === "rechazada";
       items.push({
         id: `servicio_del_mes:${estudiante.id}`,
@@ -119,7 +119,7 @@ export const proveedorEstudiante: Proveedor = {
       });
     }
     // Le rechazaron la del mes pasado cuando ya había cambiado el mes: todavía puede corregirla.
-    const anterior = estudiante.id ? (await mesesParaSubir(estudiante.id)).find((m) => m !== mes) : undefined;
+    const anterior = estudiante.id && estudiante.becadoActivo ? (await mesesParaSubir(estudiante.id)).find((m) => m !== mes) : undefined;
     if (anterior) {
       items.push({
         id: `servicio_del_mes:${estudiante.id}:${anterior}`,
@@ -133,9 +133,10 @@ export const proveedorEstudiante: Proveedor = {
         accion: { label: "Corregir", kind: "link" },
       });
     }
-    // Solo la que viene: una falta ya no la puede resolver él desde su lista. La de diciembre puede ser en enero.
+    // Solo la que viene: una falta ya no la puede resolver él desde su lista. La de diciembre puede ser en enero. Sin
+    // expediente todavía no hay pase que enseñar.
     const reunion = await proximaReunion(hoy);
-    if (reunion && estadoReunion(condicion.find((m) => m.mes === reunion.mes), "por_celebrar") === "programada") {
+    if (reunion && estudiante.id && estadoReunion(condicion.find((m) => m.mes === reunion.mes), "por_celebrar") === "programada") {
       items.push({
         id: `reunion_del_mes:${estudiante.id}`,
         tipo: "reunion_del_mes",

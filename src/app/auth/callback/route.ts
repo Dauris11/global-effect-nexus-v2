@@ -3,9 +3,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { obtenerUsuarioActual } from "@/lib/auth";
 import { destinoSeguro } from "@/lib/destino-seguro";
 import { PORTAL_POR_ROL } from "@/lib/rbac";
+import { tokenDeRuta } from "@/lib/registro-grupo";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { ponerIdiomaDeLaCuenta } from "@/server/auth/idioma";
 import { motivoSinAcceso } from "@/server/auth/sin-acceso";
+import { grupoDelEnlace } from "@/server/registro/consultas";
 
 /**
  * Vuelta de OAuth: canjea el código por una sesión.
@@ -49,13 +51,22 @@ export async function GET(request: NextRequest) {
     const { data } = await supabase.auth.getUser();
     const motivo = data.user ? await motivoSinAcceso(data.user.id) : "notRegistered";
 
+    // Se está registrando con el enlace de su grupo (0245): conserva la sesión, que sin fila en `usuario` no abre nada, y
+    // vuelve a la página a dar su nombre y su cédula, o a ver que falta la aprobación.
+    const token = motivo === "notRegistered" || motivo === "pendingApproval" ? tokenDeRuta(destinoPedido) : null;
+
+    if (token && (await grupoDelEnlace(token))) return NextResponse.redirect(`${origin}/registro/${token}`);
+
     await supabase.auth.signOut();
     return NextResponse.redirect(`${origin}/login?error=${motivo}`);
   }
 
+  // Ya tiene cuenta: el enlace de registro no es para esta persona.
+  const pedido = tokenDeRuta(destinoPedido) ? null : destinoPedido;
+
   // `destinoSeguro` descarta todo lo que no sea una ruta interna (`https://otro-sitio`, `//host`):
   // sin eso el callback sería un salto abierto a cualquier dominio. Sin `next`, el portal del rol.
-  const destino = destinoSeguro(destinoPedido, PORTAL_POR_ROL[usuario.rol]);
+  const destino = destinoSeguro(pedido, PORTAL_POR_ROL[usuario.rol]);
 
   // La ruta va sin prefijo: el proxy la lleva al idioma de esta cookie.
   await ponerIdiomaDeLaCuenta(usuario.realId);

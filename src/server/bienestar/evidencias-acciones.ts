@@ -56,6 +56,8 @@ export async function subirEvidenciaServicio(
   const estudiante = await estudianteDeUsuario(usuario.id);
 
   if (!estudiante.id) return { estado: "sin_expediente" };
+  // El servicio es de los becados activos: la planilla no lleva a la Academia.
+  if (!estudiante.becadoActivo) return { estado: "invalido" };
 
   // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivo` acepta los dos.
   const leido = await leerArchivo(datos, "archivo", usuario.id);

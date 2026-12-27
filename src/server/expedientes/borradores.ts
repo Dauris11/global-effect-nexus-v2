@@ -53,6 +53,10 @@ export type AvanceGrupo = {
   total: number | null;
   enPortal: number;
   delPapel: number;
+  /** Ya entran al portal con su cuenta. */
+  conCuenta: number;
+  /** Se registraron con el enlace del grupo y esperan que se les apruebe. */
+  porAprobar: number;
   porRevisar: number;
   porLeer: number;
   /** `null` sin total: no se inventa cuántos faltan. */
@@ -62,19 +66,23 @@ export type AvanceGrupo = {
 export async function avancePorGrupo(): Promise<AvanceGrupo[]> {
   const filas = await consultar<Omit<AvanceGrupo, "faltan">>(
     `WITH est AS (
-       SELECT e.grupo, count(*)::int AS en_portal,
+       SELECT e.grupo, count(*)::int AS en_portal, count(e.usuario_id)::int AS con_cuenta,
               count(*) FILTER (WHERE EXISTS (SELECT 1 FROM expediente_original o WHERE o.estudiante_id = e.id))::int AS del_papel
          FROM estudiante e WHERE e.tipo = 'becado' GROUP BY e.grupo
      ), bor AS (
        SELECT grupo, count(*) FILTER (WHERE estado = 'por_revisar')::int AS por_revisar,
               count(*) FILTER (WHERE estado IN ('por_leer', 'leyendo'))::int AS por_leer
          FROM expediente_borrador WHERE estado IN ('por_leer', 'leyendo', 'por_revisar') GROUP BY grupo
-     ), g AS (SELECT grupo FROM est UNION SELECT grupo FROM bor UNION SELECT grupo FROM grupo_becados)
+     ), sol AS (
+       SELECT grupo, count(*)::int AS n FROM registro_solicitud WHERE estado = 'pendiente' GROUP BY grupo
+     ), g AS (SELECT grupo FROM est UNION SELECT grupo FROM bor UNION SELECT grupo FROM sol UNION SELECT grupo FROM grupo_becados)
      SELECT g.grupo, gb.total, coalesce(est.en_portal, 0) AS "enPortal", coalesce(est.del_papel, 0) AS "delPapel",
+            coalesce(est.con_cuenta, 0) AS "conCuenta", coalesce(sol.n, 0) AS "porAprobar",
             coalesce(bor.por_revisar, 0) AS "porRevisar", coalesce(bor.por_leer, 0) AS "porLeer"
        FROM g
        LEFT JOIN est ON est.grupo IS NOT DISTINCT FROM g.grupo
        LEFT JOIN bor ON bor.grupo IS NOT DISTINCT FROM g.grupo
+       LEFT JOIN sol ON sol.grupo = g.grupo
        LEFT JOIN grupo_becados gb ON gb.grupo = g.grupo
       ORDER BY g.grupo DESC NULLS LAST`,
   );

@@ -6,17 +6,20 @@ import { consultarUna } from "@/lib/db";
  * Solo se llama DESPUÉS de autenticar bien (contraseña o Google correctos): antes
  * decir «no registrada» o «desactivada» le contaría a un desconocido qué correos
  * existen. `inactive` = hay fila pero `activo = false`; `notRegistered` = no hay fila
- * (o su rol no se reconoce).
+ * (o su rol no se reconoce). `pendingApproval` = se registró con el enlace de su grupo y falta que la aprueben.
  */
 export async function motivoSinAcceso(
   authUserId: string,
-): Promise<"notRegistered" | "inactive" | "suspended"> {
+): Promise<"notRegistered" | "pendingApproval" | "inactive" | "suspended"> {
   const fila = await consultarUna<{ activo: boolean; suspendida: boolean }>(
     "SELECT activo, (suspendido_en IS NOT NULL) AS suspendida FROM usuario WHERE auth_user_id = $1",
     [authUserId],
   ).catch(() => null);
 
-  return motivoDeFila(fila);
+  if (fila) return motivoDeFila(fila);
+  const pendiente = await consultarUna("SELECT 1 FROM registro_solicitud WHERE auth_user_id = $1 AND estado = 'pendiente'", [authUserId]).catch(() => null);
+
+  return pendiente ? "pendingApproval" : "notRegistered";
 }
 
 /**

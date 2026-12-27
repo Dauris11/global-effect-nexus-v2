@@ -260,8 +260,8 @@ const actualizarSituacionExpediente: Herramienta = {
 const avanceExpedientesPapel: Herramienta = {
   nombre: "avance_expedientes_papel",
   descripcion:
-    "Dice, por grupo de becados, cuántos expedientes en papel ya están en el portal, cuántos esperan revisión y cuántos faltan. " +
-    "Para subirlos o revisarlos la persona va a /estudiantes/expedientes/papel.",
+    "Dice, por grupo de becados, cuántos expedientes en papel ya están en el portal, cuántos esperan revisión, cuántos faltan, quiénes tienen cuenta y cuántos registros esperan aprobación. " +
+    "Para subirlos o revisarlos la persona va a /estudiantes/expedientes/papel; para aprobar registros, a /estudiantes/expedientes/registro.",
   esquema: { type: "object", properties: {} },
   nivel: "automatica",
   permiso: "expedientes.escribir",
@@ -280,6 +280,8 @@ const avanceExpedientesPapel: Herramienta = {
           en_el_portal: g.enPortal,
           por_revisar: g.porRevisar,
           por_leer: g.porLeer,
+          con_cuenta: g.conCuenta,
+          registros_por_aprobar: g.porAprobar,
           faltan: g.faltan ?? "no se sabe: falta indicar cuántos son",
         })),
       ),

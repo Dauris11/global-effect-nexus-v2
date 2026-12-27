@@ -56,7 +56,7 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
     evidenciasDelEstudiante(estudiante.id),
     excusasDelEstudiante(estudiante.id),
     mensajesCliente(["servicioMensual"]),
-    estudiante.id ? mesesParaSubir(estudiante.id) : Promise.resolve([mes]),
+    estudiante.id && estudiante.becadoActivo ? mesesParaSubir(estudiante.id) : Promise.resolve([]),
     estudiante.id ? planillaDelMes(mes, estudiante.id) : Promise.resolve([]),
     parametros(),
   ]);
@@ -86,25 +86,27 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
         title={t("title")}
         secondaryActions={
           <NextIntlClientProvider messages={mensajes}>
-            <NuevaExcusa />
+            {estudiante.id && <NuevaExcusa />}
           </NextIntlClientProvider>
         }
       />
 
-      {reunion ? (
+      {!estudiante.id ? (
+        <p className="text-label text-tinta-2">{t("sinExpediente")}</p>
+      ) : reunion ? (
         <PaseReunion reunion={reunion} cuando={cuando} estado={asistencia} etiquetaEstado={tEstados(asistencia)} codigo={codigo} />
       ) : (
         <p className="text-label text-tinta-2">{t("pase.sinReunion")}</p>
       )}
 
       <div className="grid gap-3 md:grid-cols-2">
-        <FilaBeca
+        {estudiante.becadoActivo && <FilaBeca
           icono={HeartHandshake}
           titulo={t("servicioTitulo")}
           detalle={`${t("limite")}: ${fechas?.servicio_limite ? fechaCorta(fechas.servicio_limite, idioma) : t("sinFijar")}`}
           estado={estadoServicio}
           etiquetaEstado={tEstados(estadoServicio)}
-        />
+        />}
         {carta !== "no_aplica" && (
           <FilaBeca icono={Mail} titulo={t("cartaTitulo")} detalle={detalleCarta} estado={estadoCarta} etiquetaEstado={tEstados(estadoCarta)} />
         )}
@@ -143,7 +145,7 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
         </section>
       )}
 
-      <section aria-labelledby="historial-titulo" className="space-y-3">
+      {(estudiante.becadoActivo || evidencias.length > 0) && <section aria-labelledby="historial-titulo" className="space-y-3">
         <h2 id="historial-titulo" className="text-section font-semibold">
           {t("historial")}
         </h2>
@@ -190,7 +192,7 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
             ))}</Paginado>
           </ul>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

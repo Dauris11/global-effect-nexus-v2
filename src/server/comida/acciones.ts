@@ -72,8 +72,8 @@ export async function inscribirmeAComida(_previo: EstadoComida, _datos: FormData
   void _datos;
   const usuario = await requerirBeneficiosBeca();
   const estudiante = await estudianteDeUsuario(usuario.id);
-  // Sin expediente no hay a quién apuntar (y solo con el nombre podría ser otro).
-  if (!estudiante.id) return { estado: "invalido" };
+  // Sin expediente no hay a quién apuntar (y solo con el nombre podría ser otro). La Academia tiene cuenta, pero no almuerzo.
+  if (!estudiante.id || !estudiante.becadoActivo) return { estado: "invalido" };
   // El de la sesión es el de Mi perfil, que cada quien cambia a su gusto; en el comedor se sirve por el del expediente.
   const expediente = await consultarUna<{ nombre: string }>("SELECT nombre FROM estudiante WHERE id = $1", [estudiante.id]);
   if (!expediente) return { estado: "invalido" };

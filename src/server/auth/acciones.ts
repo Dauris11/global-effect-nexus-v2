@@ -38,6 +38,7 @@ import { impersonationWriteActivo } from "@/server/parametros/tecnicos";
 
 /** Claves de `messages.auth` que puede devolver el login. */
 export type ErrorLogin =
+  | "pendingApproval"
   | "required"
   | "invalidCredentials"
   | "notRegistered"

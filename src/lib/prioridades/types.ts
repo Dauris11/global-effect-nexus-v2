@@ -24,6 +24,7 @@ export const TIPOS_PRIORIDAD = [
   "reclutado_por_filtrar",
   "expediente_incompleto",
   "papel_por_revisar",
+  "registro_por_aprobar",
   "estudiante_en_riesgo_nuevo",
   "becado_sin_patrocinador",
   "renovacion_beca",

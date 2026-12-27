@@ -37,6 +37,8 @@ export type EstudianteDeSesion = {
   universidad: string | null;
   esUniversitario: boolean;
   tieneExpediente: boolean;
+  /** Becado activo, con expediente: solo a esta persona le tocan el almuerzo y el servicio del mes. A la Academia, no. */
+  becadoActivo: boolean;
 };
 
 /**
@@ -78,6 +80,7 @@ export const estudianteDeUsuario = cache(async function estudianteDeUsuario(
       universidad: null,
       esUniversitario: false,
       tieneExpediente: false,
+      becadoActivo: false,
     };
   }
 
@@ -89,6 +92,7 @@ export const estudianteDeUsuario = cache(async function estudianteDeUsuario(
     universidad: fila.universidad,
     esUniversitario: esEstudianteUniversitario(fila.universidad),
     tieneExpediente: fila.id !== null,
+    becadoActivo: fila.id !== null && fila.tipo === "becado" && fila.estado === "activo",
   };
 });
 

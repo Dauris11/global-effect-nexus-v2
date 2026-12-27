@@ -70,7 +70,7 @@ export default async function PaginaComidaEstudiante({ params }: { params: Promi
           {t("portalWindow", horas)}
         </p>
 
-        <InscribirmeComida
+        {estudiante.becadoActivo ? <InscribirmeComida
           fase={comida.fase}
           estadoInicial={comida.estado}
           textos={{
@@ -86,7 +86,7 @@ export default async function PaginaComidaEstudiante({ params }: { params: Promi
             cerrado: t("closed"),
             error: t("portalError"),
           }}
-        />
+        /> : <p className="text-body text-tinta">{t(estudiante.id ? "soloActivos" : "sinExpediente")}</p>}
 
         <p className="border-t border-linea pt-4 text-meta">
           {t("enrolledToday")}: <strong className="text-tinta">{comedor.inscritos}</strong>

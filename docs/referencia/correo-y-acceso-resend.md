@@ -23,8 +23,10 @@ login con «no registrado».
 > **La brecha que hay que cuidar:** por defecto, Supabase Auth crea un usuario
 > nuevo la primera vez que alguien entra con Google. El portal igual lo rechaza
 > (sin fila en `usuario` se cierra la sesión), pero queda una identidad
-> huérfana en Supabase. Por eso se cierra por dos lados (§7.4): registro
-> desactivado en Supabase **y** comprobación en `/auth/callback`.
+> huérfana en Supabase. Desde el registro por grupo (migración `0245`, 27 dic 2026)
+> el alta de Supabase **se queda encendida**: el estudiante entra con Google desde el
+> enlace de su grupo y espera la aprobación. Quien decide es la comprobación en
+> `/auth/callback` y la fila en `usuario`, que solo nace al aprobar.
 
 ---
 
@@ -280,12 +282,13 @@ Client secret. Confirma que las **Redirect URLs** de §3 están cargadas.
 4. Una cuenta de Google que no esté en `usuario` (o esté inactiva) vuelve al
    login con el aviso «no registrado» y se le cierra la sesión.
 
-### 7.4 Cerrar el autoregistro
+### 7.4 Quién puede entrar con Google
 
-1. **Supabase → Authentication → Sign In / Providers → desactivar «Allow new
-   users to sign up».** Sin esto, cualquier Gmail crea una identidad en
-   Supabase al pulsar el botón de Google. Con esto apagado, Supabase solo deja
-   entrar a identidades que **ya existen** (creadas por la invitación).
+1. **«Allow new users to sign up» se queda encendido** (Supabase → Authentication →
+   Sign In / Providers): de él depende el registro por grupo (`/registro/<llave>`,
+   migración `0245`). Cualquier Gmail puede crear una identidad en Supabase, pero sin
+   fila en `usuario` no abre nada, y las tablas del registro están cerradas para ella.
+   Lo que sí se puede apagar es el alta con correo y contraseña.
 2. **Al invitar, crear el usuario de Supabase con el mismo correo** que tendrá
    en Google. Supabase vincula la identidad de Google con esa cuenta por correo
    verificado, así que la persona puede usar luego tanto Google como su
@@ -296,8 +299,8 @@ Client secret. Confirma que las **Redirect URLs** de §3 están cargadas.
 4. Dar de baja = `usuario.activo = false`. Se rechaza en la siguiente petición,
    con cualquiera de las dos vías.
 5. Prueba obligatoria antes de abrirlo: entrar con un Gmail **no registrado** y
-   comprobar que (a) no entra y (b) no aparece una identidad nueva en
-   Supabase → Authentication → Users.
+   comprobar que no entra y vuelve al login con «no registrado». La identidad que
+   queda en Supabase → Authentication → Users no da acceso a nada.
 
 ## 8. Entrar con correo y contraseña (estudiantes y el resto)
 
@@ -432,7 +435,7 @@ Variables que se usan (en `.env.local` y en Vercel):
 
 ### 10.2 Supabase
 
-- [ ] **Authentication → Sign In / Providers → desactivar «Allow new users to sign up»** (cierra el autoregistro; es la brecha a cuidar).
+- [x] **Authentication → Sign In / Providers → «Allow new users to sign up» encendido** (lo usa el registro por grupo, §7.4).
 - [ ] **Providers → Google → Enable:** pegar Client ID y Client secret (paso 3).
 - [ ] **Project Settings → Authentication → SMTP → Custom SMTP:** host `smtp.resend.com`, puerto `465`, usuario `resend`, contraseña = `RESEND_API_KEY`, remitente `noreply@mail.globaleffect.org`.
 - [ ] **URL Configuration:** Site URL = URL de producción. Redirect URLs: `…/auth/callback` y `…/establecer-clave` (producción y `http://localhost:3000`).
