@@ -11,6 +11,8 @@ import { docentesAsignables } from "@/server/academico/consultas";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { claveDeClase } from "@/lib/clases";
+import { avisar, cuentasDeEstudiantes } from "@/server/compartidos/avisar";
 
 /**
  * Alta, edición y baja del catálogo académico: períodos y materias.
@@ -297,11 +299,16 @@ export async function guardarMateria(
 
   let materiaId = id;
   let docenteAnterior: string | null = null;
+  let cambioHorario = false;
 
   try {
     if (id) {
-      docenteAnterior =
-        (await consultarUna<{ p: string | null }>(`SELECT profesor_usuario_id AS p FROM materia WHERE id = $1`, [id]))?.p ?? null;
+      const previa = await consultarUna<{ p: string | null; h: string; a: string }>(
+        `SELECT profesor_usuario_id AS p, coalesce(horario, '') AS h, coalesce(aula, '') AS a FROM materia WHERE id = $1`,
+        [id],
+      );
+      docenteAnterior = previa?.p ?? null;
+      cambioHorario = estadoOk === "activa" && Boolean(previa) && (previa!.h !== horario || previa!.a !== aula);
 
       const editado = await consultarUna<{ id: string }>(
         `UPDATE materia
@@ -347,6 +354,15 @@ export async function guardarMateria(
 
   if (profesorUsuarioId && profesorUsuarioId !== docenteAnterior) {
     await avisarDocenteAsignado(materiaId, profesorUsuarioId, nombre);
+  }
+
+  if (cambioHorario) {
+    const inscritos = await consultar<{ id: string }>(`SELECT estudiante_id AS id FROM inscripcion WHERE materia_id = $1 AND estado = 'activa'`, [materiaId]).catch(() => []);
+    const aviso = { clave: "horarioDeClase", valores: { materia: nombre, detalle: [horario, aula].filter(Boolean).join(" · ") || "—" }, tipo: "academico", excepto: usuario.id };
+
+    await avisar(await cuentasDeEstudiantes(inscritos.map((i) => i.id)), { ...aviso, enlace: `/portal/estudiante/clases/${claveDeClase("universidad", materiaId)}` });
+    // Al recién asignado ya le llega su propio aviso.
+    if (profesorUsuarioId === docenteAnterior) await avisar([profesorUsuarioId], { ...aviso, enlace: `/portal/profesor/clases/${claveDeClase("universidad", materiaId)}` });
   }
 
   refrescar();

@@ -17,6 +17,7 @@ import { guardarVisitaPropia, MAXIMO_FOTOS_VISITA, visitaPropiaAbierta, type Dat
 import { etiquetaDePrioridades } from "@/server/prioridades/motor";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { fechaHoyRD } from "@/lib/transporte";
+import { avisar } from "@/server/compartidos/avisar";
 
 export type AccionHabitudesResultado = {
   ok: boolean;
@@ -551,6 +552,8 @@ export async function asignarProfesorLiceoAction({
       datos: { liceoId, profesorId, tanda },
     });
 
+    const liceo = await consultarUna<{ nombre: string }>(`SELECT nombre FROM public.habitudes_liceo WHERE id = $1`, [liceoId]);
+    await avisar([profesorId], { clave: "liceoAsignado", valores: { liceo: liceo?.nombre ?? "" }, tipo: "habitudes", enlace: "/inicio", excepto: usuario.id });
     revalidatePath("/habitudes");
     return { ok: true, mensaje: "Profesor asignado al liceo exitosamente.", id: res.id };
   } catch (err) {

@@ -6,6 +6,7 @@ import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
 import { consultar, consultarUna } from "@/lib/db";
 import { buscarMunicipio } from "@/lib/la-vega-geografia";
+import { avisar } from "@/server/compartidos/avisar";
 
 /**
  * Alta y edición de liceos desde `/habitudes/liceos`. Antes solo los creaba el script
@@ -133,6 +134,8 @@ export async function quitarProfesorLiceoAction(liceoId: string, profesorId: str
     entidad: "habitudes_liceo_profesor",
     datos: { liceoId, profesorId },
   });
+  const liceo = await consultar<{ nombre: string }>(`SELECT nombre FROM public.habitudes_liceo WHERE id = $1`, [liceoId]);
+  await avisar([profesorId], { clave: "liceoQuitado", valores: { liceo: liceo[0]?.nombre ?? "" }, tipo: "habitudes", enlace: "/inicio", excepto: usuario.id });
   refrescar();
 
   return { estado: "ok" };

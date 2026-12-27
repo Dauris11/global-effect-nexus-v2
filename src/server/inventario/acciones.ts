@@ -9,6 +9,7 @@ import { claveDia } from "@/lib/fechas";
 import { esDiaValido, esperaDevolucion, type CategoriaActivo, type EstadoActivo } from "@/lib/inventario";
 import { obtenerActivoPorCodigo } from "@/server/inventario/consultas";
 import { aplicarOperacion, type OperacionActivo } from "@/server/inventario/operar";
+import { avisar } from "@/server/compartidos/avisar";
 
 interface DatosCrearActivo {
   nombre: string;
@@ -315,6 +316,15 @@ export async function operarActivo(_previo: EstadoOperacionActivo, datos: FormDa
   }
 
   await registrar({ usuarioId: usuario.id, accion: `inventario.${operacion}`, entidad: "inventario_activo", entidadId: id, datos: { responsable, devolucion, nota } });
+  if (operacion === "prestar" || operacion === "custodio") {
+    const activo = await consultarUna<{ nombre: string }>(`SELECT nombre FROM public.inventario_activo WHERE id = $1`, [id]).catch(() => null);
+
+    await avisar([responsable], {
+      clave: operacion === "custodio" ? "activoCargo" : devolucion ? "activoPrestadoHasta" : "activoPrestado",
+      valores: { activo: activo?.nombre ?? "", fecha: devolucion ? devolucion.split("-").reverse().join("/") : "" },
+      tipo: "inventario", enlace: "/inicio", excepto: usuario.id,
+    });
+  }
   revalidatePath("/operaciones/inventario");
   revalidatePath(`/operaciones/inventario/${id}`);
 

@@ -6,6 +6,7 @@ import { leerDocumento, MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/
 import { umbralDeIndice } from "@/server/academico/indice";
 import { avisarRiesgoAcademico } from "@/server/academico/avisos";
 import { registrarUsoSuelto } from "@/server/ia/agente";
+import { avisar, cuentasDeEstudiantes } from "@/server/compartidos/avisar";
 
 /**
  * Carga guiada de calificaciones: leer el listado, emparejar cada fila con su
@@ -306,6 +307,7 @@ export async function confirmarCarga(cargaId: string, usuarioId: string): Promis
 
     // Administración se entera sin abrir cada expediente.
     await avisarRiesgoAcademico(alertas);
+    await avisar(await cuentasDeEstudiantes(escribibles.map(([id]) => id)), { clave: "notasNuevas", valores: { periodo: `${carga.anio}-${carga.ronda}` }, tipo: "calificacion", enlace: "/portal/estudiante/calificaciones", excepto: usuarioId });
 
     return { estado: "ok", estudiantesEscritos: escribibles.length, notasEscritas: notas, estudiantesOmitidos: omitidos, filasSinEstudiante: sinEstudiante, alertas };
   } catch (error) {

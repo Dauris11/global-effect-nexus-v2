@@ -4,11 +4,13 @@ import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario, type UsuarioSesion } from "@/lib/auth";
-import { consultarUna, enTransaccion } from "@/lib/db";
+import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { MAXIMO_DESCRIPCION_TAREA, esModoEntrega, formatosDeGrupos } from "@/lib/tareas-entrega";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { cerrarVencidos, reajustarPlazos, recalificarExamen } from "@/server/examenes/motor";
 import { revisarAdjunto, subirArchivoDeTarea, type ErrorAdjunto } from "@/server/profesor/adjunto-tarea";
+import { EXAMEN_PUBLICADO } from "@/server/compartidos/archivo-entrega";
+import { avisar } from "@/server/compartidos/avisar";
 
 /**
  * Corregir una tarea ya publicada y guardarla como plantilla. Igual que al publicar: con
@@ -51,6 +53,28 @@ function alcance(usuario: UsuarioSesion): string | null | false {
 function refrescar() {
   revalidatePath("/[locale]/portal/profesor", "layout");
   revalidatePath("/[locale]/portal/estudiante", "layout");
+}
+
+/** A quienes la tienen y aún no la entregan. Un examen que no está listo o una tarea sin publicar todavía no existen para ellos. */
+async function avisarCambioDeFecha(id: string, titulo: string, vence: string, examen: boolean, excepto: string): Promise<void> {
+  const alumnos = await consultar<{ id: string }>(
+    `SELECT DISTINCT e.usuario_id AS id
+       FROM asignacion a
+       JOIN estudiante e ON e.estado = 'activo' AND e.usuario_id IS NOT NULL AND (
+              EXISTS (SELECT 1 FROM inscripcion i WHERE i.materia_id = a.materia_id AND i.estudiante_id = e.id AND i.estado = 'activa')
+              OR EXISTS (SELECT 1 FROM inscripcion_360 i WHERE i.materia_id = a.materia_360_id AND i.estudiante_id = e.id
+                            AND i.estado IN ('cursando', 'prematriculada') AND (a.periodo_id IS NULL OR a.periodo_id = i.periodo_id)))
+      WHERE a.id = $1 AND ${EXAMEN_PUBLICADO} AND (a.fecha_publicacion IS NULL OR a.fecha_publicacion <= now())
+        AND NOT EXISTS (SELECT 1 FROM entrega_estudiante x WHERE x.asignacion_id = a.id AND x.estudiante_id = e.id AND x.estado::text <> 'pendiente')`,
+    [id],
+  ).catch((error) => (console.error("[tareas] a quién avisar", error), []));
+  const [dia, hora] = vence.split("T");
+
+  await avisar(alumnos.map((a) => a.id), {
+    clave: vence ? "tareaNuevaFecha" : "tareaSinFecha",
+    valores: { titulo, fecha: vence ? `${dia.split("-").reverse().join("/")} ${hora.slice(0, 5)}` : "" },
+    tipo: "tarea", enlace: examen ? "/portal/estudiante/examenes" : "/portal/estudiante/tareas", excepto,
+  });
 }
 
 export async function editarTareaClase(datos: FormData): Promise<{ estado: EstadoTarea }> {
@@ -105,7 +129,7 @@ export async function editarTareaClase(datos: FormData): Promise<{ estado: Estad
 
     const r = await enTransaccion(async (cliente) => {
       if (previa.tipo === "examen") await cerrarVencidos(cliente, { asignacionId: id });
-      const { rows } = await cliente.query<{ puntaje_cambio: boolean }>(
+      const { rows } = await cliente.query<{ puntaje_cambio: boolean; fecha_cambio: boolean }>(
         `UPDATE asignacion a
             SET titulo = $3,
                 descripcion = NULLIF($4, ''),
@@ -115,19 +139,20 @@ export async function editarTareaClase(datos: FormData): Promise<{ estado: Estad
                 modo_entrega = CASE WHEN a.tipo = 'tarea' THEN $7 ELSE a.modo_entrega END,
                 formatos_permitidos = CASE WHEN a.tipo = 'tarea' AND cardinality($8::text[]) > 0 THEN $8 ELSE a.formatos_permitidos END,
                 archivo_url = CASE WHEN $9::text IS NOT NULL THEN $9 WHEN $10 THEN NULL ELSE a.archivo_url END
-           FROM (SELECT puntaje_maximo AS antes FROM asignacion WHERE id = $1) v
+           FROM (SELECT puntaje_maximo AS antes, fecha_vencimiento AS vencia FROM asignacion WHERE id = $1) v
           WHERE a.id = $1 AND ${TAREA_DEL_DOCENTE}
-          RETURNING a.puntaje_maximo <> v.antes AS puntaje_cambio`,
+          RETURNING a.puntaje_maximo <> v.antes AS puntaje_cambio, a.fecha_vencimiento IS DISTINCT FROM v.vencia AS fecha_cambio`,
         [id, docenteId, titulo, descripcion, vence, puntaje, modo, formatos, ruta, quitarArchivo],
       );
-      if (!rows[0]) return false;
+      if (!rows[0]) return null;
       if (previa.tipo === "examen") await reajustarPlazos(cliente, id);
       // La nota de un examen con preguntas se escala al puntaje de la tarea: cambiarlo cambia las notas.
       if (previa.tipo === "examen" && rows[0].puntaje_cambio) await recalificarExamen(cliente, id);
-      return true;
+      return { fechaCambio: rows[0].fecha_cambio };
     });
     if (!r) return { estado: "no_encontrado" };
 
+    if (r.fechaCambio) await avisarCambioDeFecha(id, titulo, vence, previa.tipo === "examen", usuario.id);
     await adjunto?.soltar();
     await registrar({ usuarioId: usuario.id, accion: "tarea.editada", entidad: "asignacion", entidadId: id, datos: { titulo, archivo: ruta ? "nuevo" : quitarArchivo ? "quitado" : "igual" } });
   } catch (error) {

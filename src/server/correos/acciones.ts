@@ -10,6 +10,7 @@ import { parametros } from "@/server/parametros/consultas";
 
 import { vaciarColaCorreo } from "./cola";
 import { continuarCarta, reenviarCarta } from "./procesar";
+import { avisar, cuentasDeEstudiantes } from "@/server/compartidos/avisar";
 
 /**
  * Decisiones de administración sobre las cartas retenidas.
@@ -26,6 +27,13 @@ function idDe(datos: FormData, campo = "carta"): string | null {
   const id = String(datos.get(campo) ?? "");
 
   return UUID.test(id) ? id : null;
+}
+
+/** Sin estudiante identificado (un correo cualquiera al buzón) no hay a quién avisar. */
+async function avisarCarta(id: string, clave: string, excepto: string): Promise<void> {
+  const carta = await consultarUna<{ e: string | null; mes: string | null }>(`SELECT estudiante_id AS e, mes FROM correo_patrocinador WHERE id = $1`, [id]).catch(() => null);
+
+  if (carta?.e) await avisar(await cuentasDeEstudiantes([carta.e]), { clave, valores: { mes: carta.mes ?? "" }, tipo: "beca", enlace: "/portal/estudiante/servicio-mensual", excepto });
 }
 
 export async function aprobarCarta(datos: FormData): Promise<void> {
@@ -46,6 +54,7 @@ export async function aprobarCarta(datos: FormData): Promise<void> {
     datos: traduccionEditada ? { traduccionEditada: true } : undefined,
   });
 
+  if (hecho) await avisarCarta(id, "cartaEnviada", usuario.id);
   revalidatePath(REFRESCAR, "page");
   revalidatePath("/[locale]/operaciones/servicios-mensuales", "page");
 }
@@ -65,6 +74,7 @@ export async function rechazarCarta(datos: FormData): Promise<void> {
   );
 
   if (fila) {
+    await avisarCarta(id, "cartaRechazada", usuario.id);
     await registrar({
       usuarioId: usuario.id,
       accion: "correo.rechazado",

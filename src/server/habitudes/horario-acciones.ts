@@ -11,6 +11,7 @@ import { borrarDocumento, MAXIMO_MATERIAL, subirMaterial } from "@/lib/supabase/
 import { liceosAsignadosA } from "@/server/habitudes/horario";
 import { leerArchivos } from "@/server/subidas/leer";
 import { guardarBloqueEnBase, registrarClaseEnBase, type CodigoHorario } from "@/server/habitudes/horario-nucleo";
+import { avisar } from "@/server/compartidos/avisar";
 
 /**
  * Acciones del horario de clases de Habitudes. El profesor (`habitudes.evidencias.subir`)
@@ -102,6 +103,7 @@ export async function guardarBloqueHorarioAction(_previo: EstadoHorario, datos: 
     entidadId: res.id,
     datos: { profesorId, liceoId, dia, inicio, fin },
   });
+  await avisar([profesorId], { clave: "horarioHabitudes", valores: { liceo: asignados.find((l) => l.id === liceoId)?.nombre ?? "" }, tipo: "habitudes", enlace: "/inicio", excepto: usuario.id });
   refrescar();
 
   return { estado: "ok" };

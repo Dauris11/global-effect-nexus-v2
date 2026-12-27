@@ -8,6 +8,7 @@ import { resolverLetra } from "@/lib/carga-calificaciones";
 import { calificaSobreCien, LETRAS_SIN_PUNTUACION, notaNumerica, RETIRADA } from "@/lib/indice-academico";
 import { avisarRiesgoDeEstudiantes } from "@/server/academico/avisos";
 import { alertasDeCarga } from "@/server/universidades/carga-nucleo";
+import { avisar, cuentasDeEstudiantes } from "@/server/compartidos/avisar";
 
 /**
  * Escribir las calificaciones de un cuatrimestre de UN estudiante. Lo comparten la
@@ -106,6 +107,7 @@ export async function guardarCalificacionesDe(args: {
 
   // Si con estas notas el estudiante queda bajo los mínimos de su universidad, se avisa a administración.
   await avisarRiesgoDeEstudiantes([estudianteId]);
+  await avisar(await cuentasDeEstudiantes([estudianteId]), { clave: "notasNuevas", valores: { periodo: `${periodo.anio}-${periodo.ronda}` }, tipo: "calificacion", enlace: "/portal/estudiante/calificaciones", excepto: usuarioId });
 
   try {
     revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");

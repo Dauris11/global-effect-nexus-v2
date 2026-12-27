@@ -11,6 +11,7 @@ import { esPersona } from "@/lib/turnstile";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { proponerPlatoLibre } from "@/server/ia/plato-libre";
 import { inscribirEnBase, inscribirEstudianteEnBase, inscribirPorNombreEnBase, inscripcionDeHoy, retirarPorIdEnBase, revisarEsperaEnBase } from "@/server/comida/nucleo";
+import { avisar, cuentasDeEstudiantes } from "@/server/compartidos/avisar";
 
 /**
  * Inscripción al almuerzo del día, quitarse de la lista y revisar la lista de espera.
@@ -36,6 +37,10 @@ function refrescar() {
 }
 
 /** Que Elly no pueda proponerlo no puede impedir que alguien se apunte o se quite. */
+const avisarComida = async (estudianteId: string | null | undefined, clave: string, excepto: string) =>
+  avisar(await cuentasDeEstudiantes(estudianteId ? [estudianteId] : []), { clave, tipo: "comida", enlace: "/portal/estudiante/comida", excepto });
+/** De quién es una línea de la lista; los invitados no tienen expediente. */
+const estudianteDeLinea = async (id: string) => (await consultarUna<{ e: string | null }>(`SELECT estudiante_id AS e FROM inscripcion_comida WHERE id = $1`, [id]).catch(() => null))?.e;
 const ofrecerPlatoLibre = () => proponerPlatoLibre().catch((error) => console.error("[comida] plato libre", error));
 
 function aEstado(resultado: Awaited<ReturnType<typeof inscribirEnBase>>): EstadoComida {
@@ -108,6 +113,7 @@ export async function inscribirEstudiante(estudianteId: string): Promise<EstadoC
 
   await registrar({ usuarioId: usuario.id, accion: "comida.inscrito_por_administracion", entidad: "estudiante", entidadId: estudianteId, datos: { estado: resultado } });
   if (resultado === "espera") await ofrecerPlatoLibre();
+  await avisarComida(estudianteId, resultado === "espera" ? "comidaEspera" : "comidaInscrito", usuario.id);
   refrescar();
 
   return aEstado(resultado);
@@ -123,6 +129,7 @@ export async function quitarDeLaLista(id: string): Promise<EstadoComida> {
 
   await registrar({ usuarioId: usuario.id, accion: "comida.quitado_por_administracion", entidad: "inscripcion_comida", entidadId: id });
   await ofrecerPlatoLibre();
+  await avisarComida(await estudianteDeLinea(id), "comidaQuitado", usuario.id);
   refrescar();
 
   return { estado: "retirado" };
@@ -151,6 +158,7 @@ export async function revisarEspera(
     entidad: "inscripcion_comida",
     entidadId: id,
   });
+  await avisarComida(await estudianteDeLinea(id), decision === "inscrito" ? "comidaPlato" : "comidaSinPlato", usuario.id);
   refrescar();
 
   return { ok: true };

@@ -13,6 +13,7 @@ import { programarDespachoPush } from "@/server/push/despacho";
 
 import { mesEnCurso } from "./evidencias";
 import { crearExcusa, decidirExcusa } from "./excusas";
+import { avisar, quienesPueden } from "@/server/compartidos/avisar";
 
 export type EstadoExcusa = { estado: "inicial" | "ok" | "no_permitido" | "invalido" | "ya_existe" | "error" };
 
@@ -45,6 +46,8 @@ export async function pedirExcusa(_previo: EstadoExcusa, datos: FormData): Promi
 
     if (!id) return { estado: "ya_existe" };
     await registrar({ usuarioId: usuario.id, accion: "servicio.excusa_pedida", entidad: "excusa_mensual", entidadId: id, datos: { mes, tipo: campos.tipo } });
+    // El motivo es personal: en el aviso solo va que hay una por revisar.
+    await avisar(await quienesPueden("operaciones.escribir"), { clave: "excusaPedida", valores: { estudiante: usuario.nombre }, tipo: "servicio", enlace: "/operaciones/servicios-mensuales", excepto: usuario.id });
     refrescar();
 
     return { estado: "ok" };

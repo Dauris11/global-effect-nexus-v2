@@ -5016,7 +5016,22 @@
       "proyecto": "Project",
       "reunion": "Meeting",
       "sistema": "System",
-      "nomina": "Payroll"
+      "nomina": "Payroll",
+      "servicio": "Monthly service",
+      "comida": "Dining hall",
+      "beca": "Scholarship",
+      "inventario": "Inventory",
+      "cuenta": "Your account",
+      "contabilidad": "Accounting",
+      "habitudes": "Habitudes",
+      "academico": "Academic",
+      "calificacion": "Grade",
+      "recordatorio": "Reminder",
+      "aviso": "Notice",
+      "transporte": "Transport",
+      "clase": "Class",
+      "sancion": "Sanction",
+      "rendicion": "Expense report"
     },
     "markAll": "Mark all",
     "empty": "No notifications"
@@ -14411,6 +14426,124 @@
       "correo_repetido": "An account with that email already exists.",
       "motivo_vacio": "Enter the reason.",
       "error": "It couldn't be saved. Try again."
+    }
+  },
+  "avisosPortal": {
+    "excusaPedida": {
+      "titulo": "Excuse to review",
+      "mensaje": "{estudiante} asked to be excused from a monthly requirement."
+    },
+    "evidenciaSubida": {
+      "titulo": "Service evidence to review",
+      "mensaje": "{estudiante} uploaded the evidence for {mes}."
+    },
+    "fechasDelMes": {
+      "titulo": "Dates for {mes}",
+      "mensaje": "The meeting and service deadline are set. Check them in the portal."
+    },
+    "comidaInscrito": {
+      "titulo": "You have lunch today",
+      "mensaje": "The office added you to the list."
+    },
+    "comidaEspera": {
+      "titulo": "You're on the lunch waitlist",
+      "mensaje": "The office added you. We'll let you know if a meal opens up."
+    },
+    "comidaQuitado": {
+      "titulo": "You're no longer on the lunch list",
+      "mensaje": "The office removed you from today's list. If it's a mistake, tell them."
+    },
+    "comidaPlato": {
+      "titulo": "There's a meal for you",
+      "mensaje": "You moved from the waitlist to today's lunch list."
+    },
+    "comidaSinPlato": {
+      "titulo": "No meal for you today",
+      "mensaje": "We couldn't give you a spot from the waitlist."
+    },
+    "cartaEnviada": {
+      "titulo": "Your letter is on its way",
+      "mensaje": "Your {mes} letter was sent to your sponsor."
+    },
+    "cartaRechazada": {
+      "titulo": "Your letter wasn't sent",
+      "mensaje": "Your {mes} letter wasn't approved. Ask the office what to correct."
+    },
+    "becaAsignada": {
+      "titulo": "You have a sponsor",
+      "mensaje": "A sponsor was added to your scholarship."
+    },
+    "becaTerminada": {
+      "titulo": "Your sponsorship changed",
+      "mensaje": "That sponsor is no longer on your scholarship. If you have questions, talk to the office."
+    },
+    "notasNuevas": {
+      "titulo": "You have new grades",
+      "mensaje": "The grades for term {periodo} are in."
+    },
+    "tareaNuevaFecha": {
+      "titulo": "New date: {titulo}",
+      "mensaje": "It's now due {fecha}."
+    },
+    "tareaSinFecha": {
+      "titulo": "No due date: {titulo}",
+      "mensaje": "Your teacher removed the due date."
+    },
+    "horarioDeClase": {
+      "titulo": "{materia} has a new schedule",
+      "mensaje": "Now: {detalle}"
+    },
+    "activoPrestado": {
+      "titulo": "Lent to you: {activo}",
+      "mensaje": "It's under your name until you return it."
+    },
+    "activoPrestadoHasta": {
+      "titulo": "Lent to you: {activo}",
+      "mensaje": "Return it by {fecha}."
+    },
+    "activoCargo": {
+      "titulo": "Now in your care: {activo}",
+      "mensaje": "You're now responsible for this item."
+    },
+    "rolCambiado": {
+      "titulo": "Your role in the portal changed",
+      "mensaje": "Your menu may look different. If you didn't expect this, tell the office."
+    },
+    "permisosCambiados": {
+      "titulo": "Your permissions changed",
+      "mensaje": "What you can see or do in the portal changed. If you didn't expect this, tell the office."
+    },
+    "ordenPorAprobar": {
+      "titulo": "Purchase order to approve",
+      "mensaje": "A new order is waiting for your approval."
+    },
+    "ordenAprobada": {
+      "titulo": "Order {numero} was approved",
+      "mensaje": "You can go ahead with the purchase."
+    },
+    "ordenRechazada": {
+      "titulo": "Order {numero} was rejected",
+      "mensaje": "Open it to see the reason."
+    },
+    "arqueoPorAprobar": {
+      "titulo": "Cash count to approve",
+      "mensaje": "A cash box was counted and needs your approval."
+    },
+    "arqueoAprobado": {
+      "titulo": "Your cash count was approved",
+      "mensaje": "The cash box count is closed."
+    },
+    "horarioHabitudes": {
+      "titulo": "Your Habitudes schedule changed",
+      "mensaje": "The director updated your classes at {liceo}."
+    },
+    "liceoAsignado": {
+      "titulo": "You were assigned a school",
+      "mensaje": "You now teach at {liceo}."
+    },
+    "liceoQuitado": {
+      "titulo": "You no longer teach at {liceo}",
+      "mensaje": "The director changed your assignment."
     }
   }
 }

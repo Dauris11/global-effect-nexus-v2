@@ -8,6 +8,7 @@ import { consultarUna, enTransaccion } from "@/lib/db";
 import { aplicarAsistente } from "@/server/configuracion/asistente-contable";
 import { PERMISOS_QUE_NO_TIENE_EL_ASISTENTE, puedeHacerAsistente, puedeRepartirPermiso, puedeTocarPersona, puedeTocarRol } from "@/lib/permisos-edicion";
 import { esPermiso, esRol } from "@/lib/rbac";
+import { avisar } from "@/server/compartidos/avisar";
 
 export type ResultadoPermiso = { ok: true } | { ok: false; error: "invalido" | "bloqueado" };
 
@@ -131,6 +132,7 @@ export async function guardarExcepcionPermiso(datos: {
     datos: { permiso: datos.permiso, concedido: datos.concedido, motivo },
   });
 
+  await avisar([datos.usuarioId], { clave: "permisosCambiados", tipo: "cuenta", enlace: "/inicio", excepto: autor.id });
   refrescarPermisos();
   return { ok: true };
 }
@@ -157,6 +159,7 @@ export async function guardarAsistenteContable(usuarioId: string, asistente: boo
     datos: { permisos: [...PERMISOS_QUE_NO_TIENE_EL_ASISTENTE] },
   });
 
+  await avisar([usuarioId], { clave: "permisosCambiados", tipo: "cuenta", enlace: "/inicio", excepto: autor.id });
   refrescarPermisos();
   return { ok: true };
 }

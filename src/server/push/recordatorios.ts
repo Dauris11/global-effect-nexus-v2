@@ -253,6 +253,34 @@ async function dePrematricula(): Promise<Recordatorio[]> {
   }));
 }
 
+/** La prematrícula acaba de abrir: se avisa el día que abre, no el que se programó. */
+async function deAperturaDePrematricula(): Promise<Recordatorio[]> {
+  const filas = await consultar<{ id: string; usuario_id: string; periodo: string; cierra: string }>(
+    `SELECT v.id, e.usuario_id, p.nombre AS periodo, to_char(v.cierra AT TIME ZONE 'America/Santo_Domingo', 'DD/MM a las HH24:MI') AS cierra
+       FROM ventana_prematricula v JOIN periodo p ON p.id = v.periodo_id
+       JOIN estudiante e ON e.estado = 'activo' AND e.usuario_id IS NOT NULL
+      WHERE v.activa AND v.abre BETWEEN now() - interval '1 day' AND now() AND v.cierra > now() + interval '2 days'`,
+  );
+
+  return filas.map((f) => ({
+    clave: `prematricula-abre:${f.id}:${f.usuario_id}`, usuario_id: f.usuario_id, titulo: `Abrió la prematrícula de ${f.periodo}`,
+    mensaje: `Elige tus materias antes del ${f.cierra}.`, tipo: "recordatorio", enlace: "/portal/estudiante/prematricula",
+  }));
+}
+
+/** Lo prestado con fecha de vuelta: la víspera y el mismo día. */
+async function deDevoluciones(): Promise<Recordatorio[]> {
+  const filas = await consultar<{ id: string; usuario_id: string; nombre: string; fecha: string; faltan: number }>(
+    `SELECT id, responsable_id AS usuario_id, nombre, fecha_devolucion::text AS fecha, fecha_devolucion - ${HOY} AS faltan
+       FROM inventario_activo WHERE estado = 'prestado' AND responsable_id IS NOT NULL AND fecha_devolucion BETWEEN ${HOY} AND ${HOY} + 1`,
+  );
+
+  return filas.map((f) => ({
+    clave: `devolucion:${f.id}:${f.fecha}:${f.faltan}:${f.usuario_id}`, usuario_id: f.usuario_id, titulo: `Te toca devolver: ${f.nombre}`,
+    mensaje: `La fecha de devolución es ${cuando(f.faltan)}.`, tipo: "recordatorio", enlace: "/inicio",
+  }));
+}
+
 /** Todo lo que toca recordar en este momento, se haya mandado ya o no. `minutoFijo`: solo para las pruebas, que no pueden esperar a la hora. */
 export async function recordatoriosDeAhora(minutoFijo?: number): Promise<Recordatorio[]> {
   const [reloj] = await consultar<{ hoy: string; minuto: number }>(`SELECT ${HOY}::text AS hoy, (extract(hour FROM ${AHORA}) * 60 + extract(minute FROM ${AHORA}))::int AS minuto`);
@@ -262,7 +290,7 @@ export async function recordatoriosDeAhora(minutoFijo?: number): Promise<Recorda
   const fuentes: [string, () => Promise<Recordatorio[]>][] = [
     ["reuniones", deReuniones],
     ["clases", () => deClases(reloj.hoy, minuto)],
-    ...(deDia ? ([["entregas", deEntregas], ["tareas", deTareasDeTrabajo], ["beca", deLaBeca], ["prematrícula", dePrematricula]] as [string, () => Promise<Recordatorio[]>][]) : []),
+    ...(deDia ? ([["entregas", deEntregas], ["tareas", deTareasDeTrabajo], ["beca", deLaBeca], ["prematrícula", dePrematricula], ["apertura de prematrícula", deAperturaDePrematricula], ["devoluciones", deDevoluciones]] as [string, () => Promise<Recordatorio[]>][]) : []),
   ];
   // Que falle una fuente no puede dejar sin aviso a las demás.
   const listas = await Promise.all(fuentes.map(([nombre, leer]) => leer().catch((error) => (console.error(`[recordatorios] ${nombre}`, error), []))));

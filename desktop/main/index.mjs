@@ -97,6 +97,9 @@ function ver(cual) {
   void contar();
 }
 
+/** Registros sin internet que el portal devolvió, según la última cuenta; -1 mientras arranca, que no son noticia. */
+let rechazados = -1;
+
 async function contar() {
   if (!ventana || ventana.isDestroyed() || !motor) return;
   const estado = await motor.estado().catch((error) => {
@@ -104,6 +107,14 @@ async function contar() {
     return null;
   });
   if (!estado || ventana.isDestroyed()) return;
+  // Lo que el portal no aceptó no sube solo: si nadie mira esa pestaña, se quedaría ahí.
+  if (estado.cuenta.atencion > rechazados && rechazados >= 0 && (enPortal || !ventana.isFocused())) {
+    notificar(t.rechazado(estado.cuenta.atencion), () => {
+      mostrar();
+      ver("registro");
+    });
+  }
+  if (estado.conexion !== "comprobando") rechazados = estado.cuenta.atencion;
   // Quien no lleva contabilidad usa la app solo como portal: en su menú tampoco sale «Contabilidad sin internet».
   const registrar = Menu.getApplicationMenu()?.getMenuItemById("registrar");
   if (registrar) registrar.visible = registrar.enabled = estado.conexion !== "sin_permiso";

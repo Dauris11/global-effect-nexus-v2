@@ -42,6 +42,7 @@ import {
   type DatosIngreso,
 } from "./registro";
 import { contextoDe, otrosConPermiso } from "../sesion";
+import { avisar, quienesPueden } from "@/server/compartidos/avisar";
 
 /**
  * Acciones del cuadre de caja chica de fondo fijo (imprest).
@@ -841,6 +842,7 @@ export async function realizarArqueoAction(datos: {
       return arqueoId;
     });
 
+    await avisar(await quienesPueden("contabilidad.aprobar"), { clave: "arqueoPorAprobar", tipo: "contabilidad", enlace: `/contabilidad/cajas/${datos.cajaId}/arqueo`, excepto: usuario.id });
     refrescar();
     return { exito: true, id };
   } catch (error) {
@@ -859,6 +861,7 @@ export async function aprobarArqueoAction(arqueoId: string): Promise<ResultadoCa
   if (!esUuid(arqueoId)) return { exito: false, error: "datos_invalidos" };
 
   try {
+    let autor: string | null = null;
     const id = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
       const { rows } = await cliente.query<{
         caja_id: string;
@@ -882,6 +885,7 @@ export async function aprobarArqueoAction(arqueoId: string): Promise<ResultadoCa
         throw new Rechazo("mismo_usuario");
       }
 
+      autor = arqueo.creado_por;
       const caja = await bloquearCaja(cliente, arqueo.caja_id);
       // El cierre de Caja General ya aplicó su diferencia y su asiento al contarse: aprobarlo los repetiría.
       if (caja.tipo === "caja") throw new Rechazo("ya_aprobado");
@@ -920,6 +924,7 @@ export async function aprobarArqueoAction(arqueoId: string): Promise<ResultadoCa
       return arqueoId;
     });
 
+    await avisar([autor], { clave: "arqueoAprobado", tipo: "contabilidad", enlace: "/contabilidad/cajas", excepto: usuario.id });
     refrescar();
     return { exito: true, id };
   } catch (error) {

@@ -12,6 +12,8 @@ import { mesesParaSubir, revisarEvidenciaEnBase } from "@/server/bienestar/evide
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { leerArchivo } from "@/server/subidas/leer";
+import { claveDia } from "@/lib/fechas";
+import { avisar, cuentasDeBecados, quienesPueden } from "@/server/compartidos/avisar";
 
 /**
  * Escrituras del servicio mensual con evidencia.
@@ -98,6 +100,7 @@ export async function subirEvidenciaServicio(
     return { estado: "error" };
   }
 
+  await avisar(await quienesPueden("operaciones.escribir"), { clave: "evidenciaSubida", valores: { estudiante: usuario.nombre, mes }, tipo: "servicio", enlace: "/operaciones/servicios-mensuales", excepto: usuario.id });
   refrescar();
 
   await leido.soltar();
@@ -189,6 +192,12 @@ export async function guardarFechasDelMes(
   }
 
   try {
+    const antes = await consultarUna<{ fechas: string }>(
+      `SELECT concat_ws('|', reunion_fecha, to_char(reunion_hora, 'HH24:MI'), reunion_lugar, servicio_limite) AS fechas FROM servicio_mensual_fecha WHERE mes = $1`,
+      [mes],
+    );
+    const fechas = [reunionFecha, reunionHora, lugar, servicioLimite].filter(Boolean).join("|");
+
     await consultarUna(
       `INSERT INTO servicio_mensual_fecha
               (mes, reunion_fecha, reunion_hora, reunion_lugar, servicio_limite, actualizado_por, actualizado_en)
@@ -209,6 +218,10 @@ export async function guardarFechasDelMes(
       entidad: "servicio_mensual_fecha",
       datos: { mes, reunionFecha, reunionHora, servicioLimite },
     });
+    // Guardar sin cambiar nada, o corregir un mes que ya pasó, no es noticia.
+    if (fechas && fechas !== (antes?.fechas ?? "") && mes >= claveDia().slice(0, 7)) {
+      await avisar(await cuentasDeBecados(), { clave: "fechasDelMes", valores: { mes }, tipo: "servicio", enlace: "/portal/estudiante/servicio-mensual", excepto: usuario.id });
+    }
   } catch (error) {
     console.error("[servicio] no se pudieron guardar las fechas", error);
     return { estado: "error" };

@@ -9,6 +9,7 @@ import { veDineroPatrocinio } from "@/lib/dinero-patrocinio";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { avisar, cuentasDeEstudiantes } from "@/server/compartidos/avisar";
 
 /**
  * Alta y edición de patrocinadores.
@@ -179,11 +180,11 @@ export async function asignarBeca(
 
   try {
     const asignada = await enTransaccion(async (cliente) => {
-      const { rows: cerradas } = await cliente.query<{ monto: string }>(
+      const { rows: cerradas } = await cliente.query<{ monto: string; patrocinador_id: string }>(
         `UPDATE asignacion_beca
             SET estado = 'finalizado', fecha_fin = (now() AT TIME ZONE 'America/Santo_Domingo')::date
           WHERE estudiante_id = $1 AND estado = 'activo'
-        RETURNING monto::text AS monto`,
+        RETURNING monto::text AS monto, patrocinador_id`,
         [estudianteId],
       );
 
@@ -211,16 +212,18 @@ export async function asignarBeca(
         [estudianteId, patrocinadorId],
       );
 
-      return rows[0].id;
+      return { id: rows[0].id, cambia: cerradas[0]?.patrocinador_id !== patrocinadorId };
     });
 
     await registrar({
       usuarioId: usuario.id,
       accion: "beca.asignada",
       entidad: "asignacion_beca",
-      entidadId: asignada,
+      entidadId: asignada.id,
       datos: { estudiante: estudianteId, patrocinador: patrocinadorId, ...(conMonto ? { monto } : {}) },
     });
+    // Ajustar solo el monto no es noticia para el estudiante, que no lo ve.
+    if (asignada.cambia) await avisar(await cuentasDeEstudiantes([estudianteId]), { clave: "becaAsignada", tipo: "beca", enlace: "/inicio", excepto: usuario.id });
   } catch (error) {
     if (error instanceof SinDestino) return { estado: "no_encontrado" };
     console.error("[patrocinadores] no se pudo asignar la beca", error);
@@ -282,6 +285,7 @@ export async function desvincularBeca(
       entidadId: cerrada,
       datos: { estudiante: estudianteId },
     });
+    await avisar(await cuentasDeEstudiantes([estudianteId]), { clave: "becaTerminada", tipo: "beca", enlace: "/inicio", excepto: usuario.id });
   } catch (error) {
     console.error("[patrocinadores] no se pudo desvincular", error);
     return { estado: "error" };

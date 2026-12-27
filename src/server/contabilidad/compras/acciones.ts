@@ -3,18 +3,25 @@
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { requerirUsuario } from "@/lib/auth";
-import { enTransaccionComo } from "@/lib/db";
+import { consultarUna, enTransaccionComo } from "@/lib/db";
 import { esUuid } from "@/lib/contabilidad/formato";
 import { esPilarCosto, type PilarCosto } from "@/lib/costos";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import { contextoDe, debeAprobarOtro } from "@/server/contabilidad/sesion";
+import { avisar, quienesPueden } from "@/server/compartidos/avisar";
 
 export type EstadoAccionOC = {
   ok: boolean;
   error?: string;
   id?: string;
 };
+
+async function avisarAutorDeOrden(id: string, clave: string, excepto: string): Promise<void> {
+  const orden = await consultarUna<{ creado_por: string | null; numero: string }>(`SELECT creado_por, numero::text AS numero FROM contabilidad.orden_compra WHERE id = $1`, [id]).catch(() => null);
+
+  if (orden) await avisar([orden.creado_por], { clave, valores: { numero: `OC-${orden.numero}` }, tipo: "contabilidad", enlace: "/contabilidad/ordenes-compra", excepto });
+}
 
 export async function crearOrdenCompra(datos: {
   proveedorId: string;
@@ -136,6 +143,7 @@ export async function crearOrdenCompra(datos: {
       return id;
     });
 
+    await avisar(await quienesPueden("contabilidad.aprobar"), { clave: "ordenPorAprobar", tipo: "contabilidad", enlace: "/contabilidad/ordenes-compra", excepto: usuario.id });
     revalidatePath("/contabilidad/ordenes-compra");
     return { ok: true, id: ocId };
   } catch (err: unknown) {
@@ -178,6 +186,7 @@ export async function aprobarOrdenCompra(id: string): Promise<EstadoAccionOC> {
       );
     });
 
+    await avisarAutorDeOrden(id, "ordenAprobada", usuario.id);
     revalidatePath("/contabilidad/ordenes-compra");
     return { ok: true, id };
   } catch (err: unknown) {
@@ -196,17 +205,19 @@ export async function rechazarOrdenCompra(id: string, motivo: string): Promise<E
   }
 
   try {
-    await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
+    const rechazada = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
       await fijarAccion(cliente, "rechazar_orden_compra");
 
-      await cliente.query(
+      const { rowCount } = await cliente.query(
         `UPDATE contabilidad.orden_compra
          SET estado = 'rechazada', motivo_rechazo = $1
          WHERE id = $2 AND estado = 'pendiente_aprobacion'`,
         [motivo.trim(), id]
       );
+      return Boolean(rowCount);
     });
 
+    if (rechazada) await avisarAutorDeOrden(id, "ordenRechazada", usuario.id);
     revalidatePath("/contabilidad/ordenes-compra");
     return { ok: true, id };
   } catch {

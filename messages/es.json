@@ -5016,7 +5016,22 @@
       "proyecto": "Proyecto",
       "reunion": "Reunión",
       "sistema": "Sistema",
-      "nomina": "Nómina"
+      "nomina": "Nómina",
+      "servicio": "Servicio mensual",
+      "comida": "Comedor",
+      "beca": "Beca",
+      "inventario": "Inventario",
+      "cuenta": "Tu cuenta",
+      "contabilidad": "Contabilidad",
+      "habitudes": "Habitudes",
+      "academico": "Académico",
+      "calificacion": "Calificación",
+      "recordatorio": "Recordatorio",
+      "aviso": "Aviso",
+      "transporte": "Transporte",
+      "clase": "Clase",
+      "sancion": "Sanción",
+      "rendicion": "Rendición"
     },
     "markAll": "Marcar todos",
     "empty": "No tienes avisos"
@@ -14411,6 +14426,124 @@
       "correo_repetido": "Ya hay una cuenta con ese correo.",
       "motivo_vacio": "Escribe el motivo.",
       "error": "No se pudo guardar. Inténtalo otra vez."
+    }
+  },
+  "avisosPortal": {
+    "excusaPedida": {
+      "titulo": "Excusa por revisar",
+      "mensaje": "{estudiante} pidió que se le excuse un requisito del mes."
+    },
+    "evidenciaSubida": {
+      "titulo": "Evidencia de servicio por revisar",
+      "mensaje": "{estudiante} subió la evidencia de {mes}."
+    },
+    "fechasDelMes": {
+      "titulo": "Fechas del mes {mes}",
+      "mensaje": "Ya están la reunión y la fecha límite del servicio. Míralas en el portal."
+    },
+    "comidaInscrito": {
+      "titulo": "Tienes almuerzo hoy",
+      "mensaje": "Administración te apuntó en la lista."
+    },
+    "comidaEspera": {
+      "titulo": "Estás en la espera del almuerzo",
+      "mensaje": "Administración te apuntó. Te avisamos si se libera un plato."
+    },
+    "comidaQuitado": {
+      "titulo": "Ya no estás en la lista del almuerzo",
+      "mensaje": "Administración te quitó de la lista de hoy. Si es un error, avísales."
+    },
+    "comidaPlato": {
+      "titulo": "Hay un plato para ti",
+      "mensaje": "Pasaste de la espera a la lista del almuerzo de hoy."
+    },
+    "comidaSinPlato": {
+      "titulo": "Hoy no habrá plato para ti",
+      "mensaje": "No se pudo darte un lugar desde la lista de espera."
+    },
+    "cartaEnviada": {
+      "titulo": "Tu carta va en camino",
+      "mensaje": "Se le envió a tu patrocinador la carta de {mes}."
+    },
+    "cartaRechazada": {
+      "titulo": "Tu carta no se envió",
+      "mensaje": "La carta de {mes} no fue aprobada. Pregunta en administración qué debes corregir."
+    },
+    "becaAsignada": {
+      "titulo": "Tienes patrocinador asignado",
+      "mensaje": "Se registró un patrocinador en tu beca."
+    },
+    "becaTerminada": {
+      "titulo": "Cambió tu patrocinio",
+      "mensaje": "Tu beca ya no tiene ese patrocinador. Si tienes dudas, habla con administración."
+    },
+    "notasNuevas": {
+      "titulo": "Tienes calificaciones nuevas",
+      "mensaje": "Ya están registradas las del período {periodo}."
+    },
+    "tareaNuevaFecha": {
+      "titulo": "Nueva fecha: {titulo}",
+      "mensaje": "Ahora vence el {fecha}."
+    },
+    "tareaSinFecha": {
+      "titulo": "Sin fecha límite: {titulo}",
+      "mensaje": "Tu docente quitó la fecha de entrega."
+    },
+    "horarioDeClase": {
+      "titulo": "Cambió el horario de {materia}",
+      "mensaje": "Ahora: {detalle}"
+    },
+    "activoPrestado": {
+      "titulo": "Te prestaron: {activo}",
+      "mensaje": "Queda a tu nombre hasta que lo devuelvas."
+    },
+    "activoPrestadoHasta": {
+      "titulo": "Te prestaron: {activo}",
+      "mensaje": "Devuélvelo a más tardar el {fecha}."
+    },
+    "activoCargo": {
+      "titulo": "Quedó a tu cargo: {activo}",
+      "mensaje": "Ahora eres responsable de este equipo."
+    },
+    "rolCambiado": {
+      "titulo": "Cambió tu función en el portal",
+      "mensaje": "Tu menú puede verse distinto. Si no lo esperabas, avisa a administración."
+    },
+    "permisosCambiados": {
+      "titulo": "Cambiaron tus permisos",
+      "mensaje": "Lo que puedes ver o hacer en el portal cambió. Si no lo esperabas, avisa a administración."
+    },
+    "ordenPorAprobar": {
+      "titulo": "Orden de compra por aprobar",
+      "mensaje": "Hay una orden nueva esperando tu aprobación."
+    },
+    "ordenAprobada": {
+      "titulo": "Aprobaron la orden {numero}",
+      "mensaje": "Ya puedes seguir con la compra."
+    },
+    "ordenRechazada": {
+      "titulo": "Rechazaron la orden {numero}",
+      "mensaje": "Ábrela para ver el motivo."
+    },
+    "arqueoPorAprobar": {
+      "titulo": "Arqueo por aprobar",
+      "mensaje": "Se contó una caja y falta tu aprobación."
+    },
+    "arqueoAprobado": {
+      "titulo": "Aprobaron tu arqueo",
+      "mensaje": "El conteo de la caja quedó cerrado."
+    },
+    "horarioHabitudes": {
+      "titulo": "Cambió tu horario de Habitudes",
+      "mensaje": "La dirección actualizó tus clases en {liceo}."
+    },
+    "liceoAsignado": {
+      "titulo": "Te asignaron un liceo",
+      "mensaje": "Ahora das clases en {liceo}."
+    },
+    "liceoQuitado": {
+      "titulo": "Ya no das clases en {liceo}",
+      "mensaje": "La dirección cambió tu asignación."
     }
   }
 }

@@ -25,6 +25,7 @@ import { borrarAvatar } from "@/lib/supabase/almacen";
 import { cerrarAccesosDe } from "@/server/auth/segundo-paso";
 import { encolarCorreo } from "@/server/compartidos/notificaciones";
 import { contrasenaTemporal, CORREO, darDeAlta } from "@/server/personal/alta";
+import { avisar } from "@/server/compartidos/avisar";
 
 /**
  * Gestión de cuentas del equipo. Solo `usuarios.administrar`, que en la base lo
@@ -196,6 +197,7 @@ export async function cambiarRol(
       // Quién (usuario_id), cuándo (created_at), valor anterior y nuevo.
       datos: { antes: cambiado.antes, despues: rol, email: regla.objetivo?.email },
     });
+    await avisar([id], { clave: "rolCambiado", tipo: "cuenta", enlace: "/inicio", excepto: admin.id });
   } catch (error) {
     if (esUltimoOwner(error)) return { estado: "ultimo_owner" };
     console.error("[personal] no se pudo cambiar el rol", error);
