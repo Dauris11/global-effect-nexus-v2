@@ -15,6 +15,9 @@ import { alertasAcademicas, indiceDelEstudiante, umbralesDeUniversidad } from "@
 import { archivosAcademicos, arbolCatalogo, catalogoDelEstudiante, recordNativoDelEstudiante } from "@/server/universidades/consultas";
 import { TabAcademica } from "@/components/expedientes/detalle/tab-academica";
 import { FlujoPipelineBeca } from "@/components/expedientes/detalle/flujo-pipeline-beca";
+import { OriginalesPapel } from "@/components/expedientes/papel/originales-papel";
+import { leidoDePlano } from "@/lib/expediente-papel";
+import { borradorPorId, originalesDeEstudiante } from "@/server/expedientes/borradores";
 import { HistorialEntrevistas } from "@/components/expedientes/historial-entrevistas";
 import { periodosGestionados } from "@/server/academico/consultas";
 import { catalogoAcademias } from "@/server/academias/consultas";
@@ -64,6 +67,8 @@ const PESTANA_ANTIGUA: Record<string, (typeof PESTANAS)[number]> = {
   financiero: "costs",
 };
 
+const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function generateMetadata({
   params,
 }: {
@@ -90,10 +95,10 @@ export default async function PaginaExpediente({
   searchParams,
 }: {
   params: Promise<{ locale: string; id: string }>;
-  searchParams: Promise<{ editar?: string; seccion?: string }>;
+  searchParams: Promise<{ editar?: string; seccion?: string; borrador?: string }>;
 }) {
   const { locale, id } = await params;
-  const { editar, seccion } = await searchParams;
+  const { editar, seccion, borrador: borradorId } = await searchParams;
 
   const usuario = await requerirPermiso("expedientes.leer");
   const [t, tc, te, idiomaCrudo] = await Promise.all([getTranslations({ locale, namespace: "records" }), getTranslations({ locale, namespace: "catalog" }), getTranslations({ locale, namespace: "export" }), getLocale()]);
@@ -153,7 +158,12 @@ export default async function PaginaExpediente({
   });
 
   const puedeEditar = usuarioTienePermiso(usuario, "expedientes.escribir");
-  const entrevistas = await entrevistasDelEstudiante(id);
+  const [entrevistas, originales, borrador] = await Promise.all([
+    entrevistasDelEstudiante(id),
+    originalesDeEstudiante(id),
+    // «Completar su expediente», desde la revisión de un papel que resultó ser de alguien que ya está.
+    puedeEditar && editar === "1" && ES_UUID.test(borradorId ?? "") ? borradorPorId(borradorId!) : null,
+  ]);
   const puedeEliminar = usuarioTienePermiso(usuario, "expedientes.eliminar");
   // El costo de un becado es de la Junta y de contabilidad: sin el permiso la
   // pestaña no existe y las cifras ni se consultan.
@@ -276,6 +286,7 @@ export default async function PaginaExpediente({
 
       {/* La entrevista con Elly es solo del reclutador (reunión del 20 dic 2026); aquí queda su historial. */}
       <HistorialEntrevistas locale={locale} entrevistas={entrevistas} />
+      <OriginalesPapel locale={locale} originales={originales} />
 
       <FlujoPipelineBeca
         expediente={expediente}
@@ -326,6 +337,7 @@ export default async function PaginaExpediente({
             fotoActual={foto}
             puedeEditar={puedeEditar}
             editarInicial={true}
+            papel={borrador?.estado === "por_revisar" ? { borradorId: borrador.id, leido: leidoDePlano(borrador.valores, borrador.confianza ?? 0, borrador.dudosos) } : undefined}
             textos={textosEdicion(t)}
             catalogo={arbol ? { arbol, textos: textosCatalogo((k, v) => tc(k as never, v as never)) } : undefined}
           />

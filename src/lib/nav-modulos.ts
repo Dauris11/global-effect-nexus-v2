@@ -110,7 +110,7 @@ export const MODULOS: Record<string, ModuloNav> = {
     id: "estudiantes",
     etiqueta: "students",
     icono: Users,
-    pestanas: [p("files", "/estudiantes/expedientes"), p("atRisk", "/estudiantes/en-riesgo"), p("sanctions", "/estudiantes/sanciones"), p("scholarships", "/estudiantes/becas")],
+    pestanas: [p("files", "/estudiantes/expedientes"), p("paperRecords", "/estudiantes/expedientes/papel"), p("atRisk", "/estudiantes/en-riesgo"), p("sanctions", "/estudiantes/sanciones"), p("scholarships", "/estudiantes/becas")],
   },
   academico: {
     id: "academico",

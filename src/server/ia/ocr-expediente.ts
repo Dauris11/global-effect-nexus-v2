@@ -1,8 +1,10 @@
 import { leerDocumento, MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
 import {
+  CAMPOS_LEIBLES,
   CAMPOS_NUMERO_PAPEL,
   CAMPOS_OPCION_PAPEL,
   CAMPOS_TEXTO_PAPEL,
+  esTextoLargo,
   type ExpedienteLeido,
   type FamiliarLeido,
 } from "@/lib/expediente-papel";
@@ -33,6 +35,7 @@ const INSTRUCCIONES = [
   'familiares: objeto con las claves que aparezcan de ' + FAMILIA_FIJA.map((p) => `"${p}"`).join(", ") +
     ', cada una { "nombre", "edad" (entero), "telefono", "profesion" }.',
   "confianza: entero de 0 a 100, tu certeza sobre la lectura en conjunto (baja si la letra es difícil).",
+  'dudosos: lista con los nombres de los campos que leíste sin seguridad (letra difícil, tachones, borroso). Los de un familiar van como "madre_telefono". Lista vacía si todo se lee bien.',
   "Si no es una ficha o un documento de un estudiante, devuelve todo en null y confianza 0.",
 ].join("\n");
 
@@ -97,13 +100,97 @@ export async function leerExpedienteEnPapel(
   return leido.leidos === 0 ? { estado: "ilegible" } : { estado: "ok", leido };
 }
 
+/** Páginas de un PDF por lectura: más, y la respuesta de una ficha con historias largas se corta. */
+const PAGINAS_POR_LECTURA = 4;
+/** Lecturas a la vez de UN expediente, y tope de lecturas: una carpeta de 80 páginas subida por error no se paga entera. */
+const LECTURAS_A_LA_VEZ = 4;
+const MAXIMO_LECTURAS = 20;
+
+export type LecturaCarpeta =
+  /** `sinLeer`: páginas o tramos que no se pudieron leer; se dice, para que nadie crea que se leyó todo. */
+  | { estado: "ok"; leido: ExpedienteLeido; sinLeer: number }
+  | { estado: "sin_clave" | "ilegible" | "error" };
+
+/**
+ * Un expediente entero para la migración (0244): sin el tope de cinco archivos, con los PDF largos partidos en tramos.
+ * El rastro en `extraccion_ocr` va SIN los datos: el borrador ya los guarda, y al cerrarlo se borran.
+ */
+export async function leerCarpetaEnPapel(archivos: File[], usuarioId: string, leer: typeof leerDocumento = leerDocumento): Promise<LecturaCarpeta> {
+  const partes = (await Promise.all(archivos.map(partesDeArchivo))).flat();
+  const legibles = partes.filter((p) => p.bytes.byteLength <= MAXIMO_DOCUMENTO_OCR).slice(0, MAXIMO_LECTURAS);
+  const buenas: { datos: Record<string, unknown>; modelo: string }[] = [];
+  let ilegibles = 0;
+
+  for (let i = 0; i < legibles.length; i += LECTURAS_A_LA_VEZ) {
+    const lote = await Promise.all(
+      legibles.slice(i, i + LECTURAS_A_LA_VEZ).map((p) =>
+        leer({ mime: p.mime, base64: Buffer.from(p.bytes).toString("base64") }, INSTRUCCIONES, PETICION, { maxTokens: 4000 }),
+      ),
+    );
+
+    for (const l of lote) {
+      await registrarUsoSuelto(usuarioId, "uso" in l ? l.uso : undefined);
+      // Sin clave no hay nada más que intentar.
+      if (l.estado === "sin_clave") return { estado: "sin_clave" };
+      if (l.estado === "ok") buenas.push(l);
+      else if (l.estado === "ilegible") ilegibles++;
+    }
+  }
+
+  const leido = buenas.length > 0 ? juntar(buenas.map((l) => validarLecturaExpediente(l.datos))) : null;
+
+  await anotarExtraccion({
+    usuarioId,
+    estudianteId: null,
+    estado: leido ? "completado" : "error",
+    modelo: buenas[0]?.modelo ?? null,
+    datos: null,
+    confianza: leido?.confianza ?? null,
+    mensaje: leido ? null : "papel",
+  });
+  if (!leido) return { estado: ilegibles === legibles.length ? "ilegible" : "error" };
+
+  return leido.leidos === 0 ? { estado: "ilegible" } : { estado: "ok", leido, sinLeer: partes.length - buenas.length };
+}
+
+async function partesDeArchivo(archivo: File): Promise<{ mime: string; bytes: Uint8Array }[]> {
+  const bytes = new Uint8Array(await archivo.arrayBuffer());
+
+  if (archivo.type !== "application/pdf") return [{ mime: archivo.type, bytes }];
+
+  try {
+    const { PDFDocument } = await import("pdf-lib");
+    const original = await PDFDocument.load(bytes);
+    const total = original.getPageCount();
+
+    if (total <= PAGINAS_POR_LECTURA && bytes.byteLength <= MAXIMO_DOCUMENTO_OCR) return [{ mime: archivo.type, bytes }];
+    // Un escaneo pesado se parte página a página: cuatro juntas pasarían del tope del modelo.
+    const porTramo = (bytes.byteLength / total) * PAGINAS_POR_LECTURA > MAXIMO_DOCUMENTO_OCR ? 1 : PAGINAS_POR_LECTURA;
+    const partes: { mime: string; bytes: Uint8Array }[] = [];
+
+    for (let i = 0; i < total; i += porTramo) {
+      const tramo = await PDFDocument.create();
+      const indices = Array.from({ length: Math.min(porTramo, total - i) }, (_, n) => i + n);
+
+      for (const pagina of await tramo.copyPages(original, indices)) tramo.addPage(pagina);
+      partes.push({ mime: archivo.type, bytes: await tramo.save() });
+    }
+
+    return partes;
+  } catch {
+    // PDF protegido o dañado para pdf-lib: se manda entero; si el modelo tampoco puede, sale «ilegible».
+    return [{ mime: archivo.type, bytes }];
+  }
+}
+
 /** Valida campo por campo lo que devolvió el modelo; lo usa también la entrevista de ingreso (`entrevista.ts`). */
 export function validarLecturaExpediente(bruto: Record<string, unknown>): ExpedienteLeido {
   const valores: ExpedienteLeido["valores"] = {};
+  const dudosos = new Set<string>(Array.isArray(bruto.dudosos) ? bruto.dudosos.filter((d) => CAMPOS_LEIBLES.includes(d)) : []);
 
   for (const campo of CAMPOS_TEXTO_PAPEL) {
     // Historias y situaciones pueden ser largas; el resto, una línea.
-    valores[campo] = texto(bruto[campo], /historia|situacion|motivo|metas|notas/.test(campo) ? 4000 : 200);
+    valores[campo] = texto(bruto[campo], esTextoLargo(campo) ? 4000 : 200);
   }
 
   const cedula = valores.cedula;
@@ -140,7 +227,14 @@ export function validarLecturaExpediente(bruto: Record<string, unknown>): Expedi
     if (Object.values(familiar).some((v) => v !== null)) familiares[parentesco] = familiar;
   }
 
-  return completarConteo({ valores, fecha_nacimiento: fecha && esFechaIso(fecha) ? fecha : null, familiares, confianza: entero(bruto.confianza), leidos: 0 });
+  // En el papel había algo y no pasó la validación: queda vacío, pero señalado, para que alguien lo mire.
+  for (const campo of Object.keys(valores)) if (valores[campo] === null && texto(String(bruto[campo] ?? ""), 200)) dudosos.add(campo);
+
+  const fechaBuena = fecha && esFechaIso(fecha) ? fecha : null;
+
+  if (fecha && !fechaBuena) dudosos.add("fecha_nacimiento");
+
+  return completarConteo({ valores, fecha_nacimiento: fechaBuena, familiares, confianza: entero(bruto.confianza), leidos: 0, dudosos: [...dudosos] });
 }
 
 /** Entero de 0 a `maximo`, o null: una «edad» de 300 es una mala lectura, no un dato. */
@@ -150,18 +244,36 @@ function cantidad(valor: unknown, maximo: number): number | null {
   return Number.isInteger(n) && n >= 0 && n <= maximo ? n : null;
 }
 
-/** Varias lecturas (una por foto) en una: gana el primer valor encontrado; la confianza, la menor. */
+/**
+ * Varias lecturas (una por página) en una: gana el primer valor encontrado y, si otra página dice otra cosa, el campo queda
+ * dudoso. Un texto largo que sigue en la página siguiente se une. La confianza, la menor.
+ */
 function juntar(lecturas: ExpedienteLeido[]): ExpedienteLeido {
   const [primera, ...resto] = lecturas;
   const r: ExpedienteLeido = structuredClone(primera);
+  const dudosos = new Set(lecturas.flatMap((l) => l.dudosos ?? []));
 
   for (const l of resto) {
-    for (const [k, v] of Object.entries(l.valores)) if (r.valores[k] == null && v != null) r.valores[k] = v;
+    for (const [k, v] of Object.entries(l.valores)) {
+      const previo = r.valores[k];
+
+      if (previo == null) r.valores[k] = v;
+      else if (v != null && !mismoDato(previo, v)) {
+        if (typeof previo === "string" && typeof v === "string" && esTextoLargo(k)) r.valores[k] = `${previo}\n${v}`.slice(0, 8000);
+        else dudosos.add(k);
+      }
+    }
+    if (r.fecha_nacimiento && l.fecha_nacimiento && r.fecha_nacimiento !== l.fecha_nacimiento) dudosos.add("fecha_nacimiento");
     r.fecha_nacimiento ??= l.fecha_nacimiento;
 
     for (const [p, f] of Object.entries(l.familiares) as [keyof ExpedienteLeido["familiares"], FamiliarLeido][]) {
       const previo = r.familiares[p];
 
+      for (const [dato, valor] of Object.entries(f)) {
+        const antes = previo?.[dato as keyof FamiliarLeido];
+
+        if (antes != null && valor != null && !mismoDato(antes, valor)) dudosos.add(`${p}_${dato}`);
+      }
       r.familiares[p] = previo
         ? { nombre: previo.nombre ?? f.nombre, edad: previo.edad ?? f.edad, telefono: previo.telefono ?? f.telefono, profesion: previo.profesion ?? f.profesion }
         : f;
@@ -169,7 +281,14 @@ function juntar(lecturas: ExpedienteLeido[]): ExpedienteLeido {
     r.confianza = Math.min(r.confianza, l.confianza);
   }
 
-  return completarConteo(r);
+  return completarConteo({ ...r, dudosos: [...dudosos] });
+}
+
+/** «809-555-0000» y «809 555 0000», o «Pérez» y «PEREZ», son el mismo dato en dos páginas. */
+function mismoDato(a: string | number, b: string | number): boolean {
+  const llano = (v: string | number) => String(v).normalize("NFD").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+
+  return llano(a) === llano(b);
 }
 
 function completarConteo(l: ExpedienteLeido): ExpedienteLeido {

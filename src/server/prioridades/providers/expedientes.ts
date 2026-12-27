@@ -8,9 +8,9 @@ import type { ItemCrudo, Proveedor } from "../tipos";
  */
 export const proveedorExpedientes: Proveedor = {
   nombre: "expedientes",
-  tipos: ["reclutado_por_filtrar", "expediente_incompleto", "becado_sin_patrocinador"],
+  tipos: ["reclutado_por_filtrar", "expediente_incompleto", "becado_sin_patrocinador", "papel_por_revisar"],
   async getItems() {
-    const [porFiltrar, incompletos, sinPatrocinador] = await Promise.all([
+    const [porFiltrar, incompletos, sinPatrocinador, papel] = await Promise.all([
       consultar<{ id: string; nombre: string; creado: string; liceo: string | null }>(
         `SELECT id, nombre, created_at::text AS creado, centro_educativo AS liceo
            FROM estudiante
@@ -38,9 +38,24 @@ export const proveedorExpedientes: Proveedor = {
           ORDER BY created_at
           LIMIT 50`,
       ),
+      // Uno solo para toda la cola: con cien papeles por pasar, cien avisos taparían lo demás.
+      consultar<{ n: number; creado: string }>(
+        `SELECT count(*)::int AS n, min(creado_en)::text AS creado FROM expediente_borrador
+          WHERE estado IN ('por_leer', 'por_revisar') HAVING count(*) > 0`,
+      ),
     ]);
 
     return [
+      ...papel.map((f): ItemCrudo => ({
+        id: "papel_por_revisar",
+        tipo: "papel_por_revisar",
+        titulo: f.n === 1 ? "Revisar 1 expediente en papel" : `Revisar ${f.n} expedientes en papel`,
+        contexto: "Subidos y sin confirmar",
+        modulo: "expedientes",
+        href: "/estudiantes/expedientes/papel",
+        creadoEn: new Date(f.creado),
+        accion: { label: "Revisar", kind: "link" },
+      })),
       ...porFiltrar.map((f): ItemCrudo => ({
         id: `reclutado_por_filtrar:${f.id}`,
         tipo: "reclutado_por_filtrar",

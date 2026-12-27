@@ -35,14 +35,19 @@ export function EntrevistaElly({
   alLeer,
   responder,
   abrirAlInicio = false,
+  dictado = false,
 }: {
   idioma: "es" | "en";
   cerrar: (transcripcion: string) => Promise<EstadoEntrevista>;
   alLeer: (leido: ExpedienteLeido, transcripcion: string) => void;
   responder?: ResponderGuia;
   abrirAlInicio?: boolean;
+  /** Una persona dicta un expediente que tiene delante: no hay entrevistado a quien avisar ni se guarda lo dicho. */
+  dictado?: boolean;
 }) {
   const t = useTranslations("entrevistaElly");
+  const td = useTranslations("entrevistaElly.dictado");
+  const propio = dictado ? td : t;
   const [abierta, setAbierta] = useState(abrirAlInicio);
   const [empezada, setEmpezada] = useState(false);
   const [error, setError] = useState<EstadoEntrevista["estado"] | null>(null);
@@ -90,7 +95,7 @@ export function EntrevistaElly({
     <>
       <Button type="button" variant="outline" size="sm" onClick={() => setAbierta(true)} disabled={!voz.soporta} title={voz.soporta ? undefined : t("sinSoporte")}>
         <Mic className="size-4" />
-        {t("abrir")}
+        {propio("abrir")}
       </Button>
 
       <DialogPrimitive.Root open={abierta} onOpenChange={(v) => (v ? setAbierta(true) : salir())}>
@@ -101,9 +106,9 @@ export function EntrevistaElly({
           >
             <div className="flex w-full max-w-3xl items-center gap-2">
               <Sparkles className="text-marca-500 size-5" />
-              <DialogPrimitive.Title className="text-section text-tinta flex-1 font-semibold">{t("titulo")}</DialogPrimitive.Title>
+              <DialogPrimitive.Title className="text-section text-tinta flex-1 font-semibold">{propio("titulo")}</DialogPrimitive.Title>
               <DialogPrimitive.Close asChild>
-                <Button type="button" variant="ghost" size="icon" aria-label={t("salir")}>
+                <Button type="button" variant="ghost" size="icon" aria-label={propio("salir")}>
                   <X className="size-5" />
                 </Button>
               </DialogPrimitive.Close>
@@ -114,7 +119,7 @@ export function EntrevistaElly({
                 <AnimacionVoz fase="espera" />
                 <p className="text-body text-tinta-2 flex items-start gap-2 rounded-card bg-marca-50 p-4 text-left text-marca-700">
                   <Info className="mt-0.5 size-4 shrink-0" />
-                  {t("aviso")}
+                  {propio("aviso")}
                 </p>
                 <Button type="button" size="lg" onClick={empezar}>
                   <Mic className="size-4" />
@@ -140,7 +145,7 @@ export function EntrevistaElly({
                     <AnimacionVoz fase={fase} />
                   </div>
                   <p aria-live="polite" className={cn("text-section text-tinta font-semibold", responder ? "lg:-mt-6" : "-mt-6")}>
-                    {t(`fase.${fase}`)}
+                    {propio(`fase.${fase}`)}
                   </p>
 
                   {voz.escuchando ? (
@@ -185,7 +190,7 @@ export function EntrevistaElly({
                     )}
                     <Button type="button" size="lg" onClick={terminar} cargando={cerrando}>
                       <Sparkles className="size-4" />
-                      {t("terminar")}
+                      {propio("terminar")}
                     </Button>
                   </div>
                 </div>

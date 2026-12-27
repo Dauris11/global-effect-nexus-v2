@@ -2,6 +2,7 @@ import { consultar, consultarUna } from "@/lib/db";
 import type { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
 import { ESTADOS_ACTIVO } from "@/lib/inventario";
 import { cambiarSituacionExpediente } from "@/server/expedientes/acciones";
+import { avancePorGrupo } from "@/server/expedientes/borradores";
 import { asignarBeca, desvincularBeca } from "@/server/patrocinadores/acciones";
 
 import { deBeca, deEstudiante } from "./sujetos";
@@ -255,8 +256,40 @@ const actualizarSituacionExpediente: Herramienta = {
   },
 };
 
+/** Solo cuenta: subir, revisar y confirmar un expediente es de una persona con el papel delante. */
+const avanceExpedientesPapel: Herramienta = {
+  nombre: "avance_expedientes_papel",
+  descripcion:
+    "Dice, por grupo de becados, cuántos expedientes en papel ya están en el portal, cuántos esperan revisión y cuántos faltan. " +
+    "Para subirlos o revisarlos la persona va a /estudiantes/expedientes/papel.",
+  esquema: { type: "object", properties: {} },
+  nivel: "automatica",
+  permiso: "expedientes.escribir",
+  resumir: (_a, i) => frase("Ver el avance de los expedientes en papel", "Check paper records progress", i),
+  async ejecutar() {
+    const grupos = await avancePorGrupo();
+
+    if (grupos.length === 0) return { ok: true, texto: "Todavía no hay grupos ni expedientes." };
+
+    return {
+      ok: true,
+      texto: JSON.stringify(
+        grupos.map((g) => ({
+          grupo: g.grupo ?? "sin grupo",
+          son: g.total ?? "sin indicar",
+          en_el_portal: g.enPortal,
+          por_revisar: g.porRevisar,
+          por_leer: g.porLeer,
+          faltan: g.faltan ?? "no se sabe: falta indicar cuántos son",
+        })),
+      ),
+    };
+  },
+};
+
 export const HERRAMIENTAS_ADMINISTRATIVAS: readonly Herramienta[] = [
   consultarPatrocinadores,
+  avanceExpedientesPapel,
   asignarBecaPatrocinador,
   consultarInventario,
   actualizarSituacionExpediente,

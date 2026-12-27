@@ -1358,6 +1358,12 @@ html:not(.dark)[data-acento="negro"][data-barra="oscura"] [data-barra-lateral],
   background-color: var(--color-marca-50);
 }
 
+/* Campos que hay que mirar contra el papel al revisar un expediente migrado (`papel/revisar-papel.tsx`). */
+[data-dudoso] {
+  border-color: var(--color-status-warning);
+  background-color: var(--color-status-warning-bg);
+}
+
 /*
  * El selector de fecha/hora del portal (`ui/campo-fecha.tsx`) pone su propio botón: se esconde el del navegador
  * para que no haya dos iconos. Teclear la fecha sigue funcionando.

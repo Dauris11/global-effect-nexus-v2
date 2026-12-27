@@ -43,6 +43,7 @@ export const DEFAULTS_POR_ROL: Record<Rol, readonly TipoPrioridad[]> = {
     // El primer filtro de los reclutados es de Administración (dic 2026), no del Director de Habitudes.
     "reclutado_por_filtrar",
     "expediente_incompleto",
+    "papel_por_revisar",
     "becado_sin_patrocinador",
     "carta_mensual_pendiente",
     "calificaciones_por_subir",

@@ -4,6 +4,8 @@
 import { registerHooks } from "node:module";
 
 const DOBLES: Record<string, string> = {
+  // Next lo resuelve por su cuenta; fuera de Next no existe.
+  "server-only": "export {};",
   "next/server": "export const after = () => {}; export const NextResponse = Response;",
   "next/cache": "export const revalidatePath = () => {}; export const revalidateTag = () => {}; export const updateTag = () => {}; export const refresh = () => {}; export const unstable_cache = (f) => f;",
   "next/headers": "export const headers = async () => new Headers(); export const cookies = async () => ({ get: (n) => globalThis.__galletas?.[n] && { value: globalThis.__galletas[n] }, set: () => {} });",

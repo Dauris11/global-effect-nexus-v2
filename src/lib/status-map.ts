@@ -104,6 +104,10 @@ export const MAPA_ESTADOS = {
   cursando: "progress",
   reprobada: "danger",
   borrador: "neutral",
+  // Expedientes en papel a medio pasar (0244).
+  por_leer: "info",
+  leyendo: "progress",
+  por_revisar: "warning",
   confirmada: "success",
   descartada: "neutral",
   sin_asignar: "neutral",

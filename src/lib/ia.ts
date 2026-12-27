@@ -178,7 +178,9 @@ export async function conversar(
  *
  * Tres decisiones que valen para las dos pantallas que lo usan:
  *
- *   1. **El archivo NO se guarda.** Va al modelo y se descarta. Guardar
+ *   1. **El archivo NO se guarda aquí.** Va al modelo y se descarta. La única
+ *      pantalla que conserva los originales es la migración de expedientes en papel
+ *      (0244, decisión del usuario del 27 dic 2026), y lo hace ella, no este módulo. Guardar
  *      escaneos de documentos de identidad de menores es una decisión de
  *      política de datos, no un detalle técnico, y no se toma de paso mientras
  *      se construye un OCR. El bucket privado existe si algún día se decide

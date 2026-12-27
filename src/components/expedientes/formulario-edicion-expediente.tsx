@@ -64,6 +64,7 @@ export function FormularioEdicionExpediente({
   editarInicial = false,
   textos,
   catalogo,
+  papel,
 }: {
   expediente: ExpedienteCompleto;
   /** URL pública de la foto actual, o `null` para dibujar la inicial. */
@@ -74,6 +75,8 @@ export function FormularioEdicionExpediente({
   textos: TextosEdicion;
   /** Opciones del catálogo para los desplegables; sin él, el texto antiguo en solo lectura. */
   catalogo?: CatalogoDelFormulario;
+  /** Un expediente en papel de la cola (0244) que completa esta ficha: al guardar, sus páginas quedan aquí. */
+  papel?: { borradorId: string; leido: ExpedienteLeido };
 }) {
   // Tras guardar, la foto ya subida se borra del bucket temporal: el campo se vuelve a montar vacío para que
   // un segundo guardado no mande una referencia que ya no existe.
@@ -134,6 +137,7 @@ export function FormularioEdicionExpediente({
     if (!editando) return;
 
     const temporizador = window.setTimeout(() => {
+      if (papel) return aplicarPapel(papel.leido);
       const clave = clavePapelPendiente(expediente.id);
       const guardado = window.sessionStorage.getItem(clave);
 
@@ -157,9 +161,9 @@ export function FormularioEdicionExpediente({
 
     if (!raiz || !delPapel) return;
     for (const nombre of delPapel.rellenados) {
-      raiz.querySelectorAll<HTMLElement>(`[name="${CSS.escape(nombre)}"]`).forEach((el) => el.setAttribute("data-del-papel", ""));
+      raiz.querySelectorAll<HTMLElement>(`[name="${CSS.escape(nombre)}"]`).forEach((el) => el.setAttribute(papel?.leido.dudosos?.includes(nombre) ? "data-dudoso" : "data-del-papel", ""));
     }
-  }, [delPapel]);
+  }, [delPapel, papel]);
 
   const salirDeEdicion = () => {
     setEditando(false);
@@ -170,6 +174,7 @@ export function FormularioEdicionExpediente({
   return (
     <form ref={formulario} onSubmit={enviar} className="space-y-4">
       <input type="hidden" name="id" value={expediente.id} />
+      {papel && <input type="hidden" name="borrador_id" value={papel.borradorId} />}
 
       {!puedeEditar && (
         <div className="flex items-center gap-2 rounded-control border border-linea bg-surface-2 p-3 text-xs font-medium text-tinta">

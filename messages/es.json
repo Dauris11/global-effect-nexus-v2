@@ -490,7 +490,8 @@
       "thirdParties": "Terceros",
       "donations": "Donaciones",
       "accountingTeam": "Equipo contable",
-      "monthlyMeeting": "Reunión mensual"
+      "monthlyMeeting": "Reunión mensual",
+      "paperRecords": "En papel"
     },
     "newFileAction": "Crear expediente",
     "newRequestAction": "Crear solicitud",
@@ -521,7 +522,8 @@
     "saltarAlContenido": "Saltar al contenido",
     "sanctions": "Sanciones",
     "accountingTeam": "Equipo contable",
-    "monthlyMeeting": "Reunión mensual"
+    "monthlyMeeting": "Reunión mensual",
+    "paperRecords": "Expedientes en papel"
   },
   "landing": {
     "navMain": "Principal",
@@ -1754,7 +1756,10 @@
     "fuera_de_uso": "Fuera de uso",
     "en_su_panel": "Se revisa en su panel",
     "sin_clave": "No necesita clave",
-    "excusado": "Excusado"
+    "excusado": "Excusado",
+    "por_leer": "Por leer",
+    "leyendo": "Leyendo",
+    "por_revisar": "Por revisar"
   },
   "listas": {
     "asientos": {
@@ -12644,7 +12649,8 @@
       "activar_dos_pasos": "Activar la verificación en dos pasos",
       "reclutado_por_filtrar": "Reclutados esperando el primer filtro",
       "reglas_indice_sin_confirmar": "Confirmar cómo se calcula el índice de una universidad",
-      "gasto_servicio": "Revisar un servicio cerca de su tope o de su cuota"
+      "gasto_servicio": "Revisar un servicio cerca de su tope o de su cuota",
+      "papel_por_revisar": "Expedientes en papel por revisar"
     },
     "whatTheyHandle": {
       "title": "Qué atiende",
@@ -13797,6 +13803,18 @@
       "datos": "{n, plural, one {# dato propuesto} other {# datos propuestos}}",
       "ver": "Ver transcripción",
       "ocultar": "Ocultar"
+    },
+    "dictado": {
+      "abrir": "Dictar a Elly",
+      "titulo": "Dictar el expediente",
+      "salir": "Salir del dictado",
+      "aviso": "Lee en voz alta lo que no se entendió, diciendo qué dato es: «la cédula es…», «el teléfono de la madre es…». Elly llena los campos y tú los revisas.",
+      "terminar": "Terminar y llenar los campos",
+      "fase": {
+        "escuchando": "Escuchando el dictado",
+        "espera": "En pausa",
+        "pensando": "Llenando los campos…"
+      }
     }
   },
   "subidas": {
@@ -14645,6 +14663,138 @@
       "impuestos": "Impuestos",
       "control": "Operación y control",
       "sinInternet": "App de Windows y Mac"
+    }
+  },
+  "expedientesPapel": {
+    "titulo": "Expedientes en papel",
+    "sinIA": "La lectura con IA no está configurada. Puedes subir los expedientes y llenarlos a mano o por dictado.",
+    "soloPruebas": "Prueba solo con fichas inventadas. La lectura usa todavía un servicio de pruebas; los expedientes reales esperan a que se active Claude.",
+    "subir": {
+      "abrir": "Subir expedientes",
+      "titulo": "Subir expedientes en papel",
+      "grupo": "Grupo",
+      "situacion": "Situación de estos estudiantes",
+      "elige": "Elige una",
+      "archivos": "PDF o fotos de las páginas",
+      "regla": "Cada PDF es un expediente. Las fotos que elijas juntas son las páginas de uno solo.",
+      "seCrean": "{n, plural, one {Se agregará # expediente} other {Se agregarán # expedientes}}",
+      "agregar": "Agregar a la cola",
+      "agregarYSeguir": "Agregar y subir otro",
+      "agregados": "{n, plural, one {# expediente en la cola} other {# expedientes en la cola}}",
+      "faltaSituacion": "Elige la situación de estos estudiantes.",
+      "fallaron": "{n, plural, one {No se agregó # expediente.} other {No se agregaron # expedientes.}} {motivo}",
+      "errores": {
+        "no_permitido": "No tienes permiso para crear expedientes.",
+        "invalido": "Revisa el grupo: va del 1 al 999.",
+        "sin_archivo": "Elige al menos un archivo.",
+        "tipo_no_admitido": "Usa PDF, JPG, PNG o WEBP.",
+        "demasiado_grande": "Hasta 20 páginas por expediente y 10 MB por archivo.",
+        "error": "No se pudo guardar. Vuelve a subirlo."
+      }
+    },
+    "cola": {
+      "titulo": "Por revisar",
+      "todos": "Todos",
+      "grupo": "Grupo {n}",
+      "paginas": "{n, plural, one {# archivo} other {# archivos}}",
+      "sinNombre": "Sin nombre",
+      "revisar": "Revisar",
+      "leer": "Leer ahora",
+      "noSeLeyo": "No se pudo leer",
+      "dudosos": "{n, plural, one {# dato dudoso} other {# datos dudosos}}",
+      "motivo": {
+        "sin_clave": "Sin leer: llénalo a mano",
+        "ilegible": "No se entendió la letra",
+        "parcial": "Faltaron páginas por leer",
+        "error": "La lectura falló"
+      },
+      "descartar": "Descartar",
+      "descartarTitulo": "¿Descartar {nombre}?",
+      "descartarMensaje": "Se borran sus páginas y lo que se leyó. No se puede deshacer. Ningún estudiante cambia.",
+      "descartado": {
+        "ok": "Expediente descartado",
+        "no_permitido": "No tienes permiso para descartarlo",
+        "cambio": "Ya no está en la cola",
+        "error": "No se pudo descartar"
+      },
+      "vacia": "No hay expedientes por revisar",
+      "vaciaAyuda": "Sube los que están en papel: se leen solos y tú confirmas cada uno."
+    },
+    "avance": {
+      "titulo": "Avance por grupo",
+      "grupo": "Grupo",
+      "total": "Son",
+      "enPortal": "En el portal",
+      "porRevisar": "En la cola",
+      "faltan": "Faltan",
+      "progreso": "Avance",
+      "numero": "Grupo {n}",
+      "sinGrupo": "Sin grupo",
+      "delPapel": "{n} del papel",
+      "totalDe": "Cuántos son en el grupo {n}",
+      "progresoDe": "Grupo {n}: {hechos} de {total}",
+      "sinTotal": "Escribe cuántos son",
+      "guardado": "Total del grupo {n} guardado",
+      "noGuardado": "No se pudo guardar",
+      "otroGrupo": "Otro grupo",
+      "agregarGrupo": "Agregar"
+    },
+    "visor": {
+      "titulo": "Expediente en papel",
+      "anterior": "Página anterior",
+      "siguiente": "Página siguiente",
+      "de": "{n} de {total}",
+      "ampliar": "Ampliar",
+      "reducir": "Reducir",
+      "otraPestana": "Abrir en otra pestaña",
+      "pagina": "Página {n} del expediente en papel",
+      "noDisponible": "Esta página no está disponible."
+    },
+    "originales": {
+      "titulo": "Expediente en papel",
+      "pagina": "Archivo {n}"
+    },
+    "revisar": {
+      "titulo": "Revisar expediente",
+      "mirar": "Qué mirar",
+      "leyendo": "Este expediente se está leyendo",
+      "cerrado": "Este expediente ya no está en la cola",
+      "verExpediente": "Ver el expediente",
+      "volver": "Volver a la cola",
+      "dudosos": "{n, plural, one {# dato dudoso: compáralo con el papel} other {# datos dudosos: compáralos con el papel}}",
+      "faltan": "{n, plural, one {Falta # dato} other {Faltan # datos}}",
+      "nadaSenalado": "Nada señalado. Compara los datos con el papel antes de crear el expediente.",
+      "motivo": {
+        "sin_clave": "No se leyó: la IA no está configurada. Llénalo a mano o por dictado.",
+        "ilegible": "No se entendió la letra. Llénalo a mano o por dictado.",
+        "parcial": "Algunas páginas no se pudieron leer. Revisa el papel completo.",
+        "error": "La lectura falló. Vuelve a intentarlo o llénalo a mano."
+      },
+      "releer": "Volver a leer",
+      "dictado": "{n, plural, =0 {El dictado no trajo datos nuevos} one {Se llenó # dato con el dictado} other {Se llenaron # datos con el dictado}}",
+      "mismaCedula": "{nombre} ya está en el portal con esta cédula. No se crea otro expediente: completa el suyo con este papel.",
+      "completarSuyo": "Completar su expediente",
+      "otroBorrador": "Hay otro expediente en la cola con esta misma cédula.",
+      "verOtro": "Verlo",
+      "parecidos": "Ya hay alguien con un nombre parecido:",
+      "sinCedula": "sin cédula",
+      "otraPersona": "Es otra persona. Comparé la cédula con el papel.",
+      "revisado": "Comparé con el papel los datos dudosos.",
+      "guardarLuego": "Guardar y seguir luego",
+      "guardado": "Guardado en la cola",
+      "crear": "Crear expediente",
+      "creado": "Expediente creado",
+      "ver": "Ver",
+      "errores": {
+        "no_permitido": "No tienes permiso para crear expedientes.",
+        "invalido": "Revisa el nombre, la situación y la fecha de nacimiento.",
+        "cambio": "Otra persona cambió o cerró este expediente. Recarga la página.",
+        "falta_revisar": "Compara los datos dudosos con el papel y márcalo.",
+        "repetido": "Puede que ya esté en el portal. Míralo antes de crearlo.",
+        "catalogo_invalido": "La universidad, la carrera y el plan no corresponden entre sí.",
+        "error": "No se pudo guardar. Inténtalo de nuevo."
+      },
+      "esElla": "Es la misma persona: completar"
     }
   }
 }

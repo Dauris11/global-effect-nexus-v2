@@ -490,7 +490,8 @@
       "thirdParties": "Third parties",
       "donations": "Donations",
       "accountingTeam": "Accounting team",
-      "monthlyMeeting": "Monthly meeting"
+      "monthlyMeeting": "Monthly meeting",
+      "paperRecords": "On paper"
     },
     "newFileAction": "Create student file",
     "newRequestAction": "Create request",
@@ -521,7 +522,8 @@
     "saltarAlContenido": "Skip to content",
     "sanctions": "Sanctions",
     "accountingTeam": "Accounting team",
-    "monthlyMeeting": "Monthly meeting"
+    "monthlyMeeting": "Monthly meeting",
+    "paperRecords": "Paper records"
   },
   "landing": {
     "navMain": "Main",
@@ -1754,7 +1756,10 @@
     "fuera_de_uso": "Not in use",
     "en_su_panel": "Check in its panel",
     "sin_clave": "No key needed",
-    "excusado": "Excused"
+    "excusado": "Excused",
+    "por_leer": "To read",
+    "leyendo": "Reading",
+    "por_revisar": "To review"
   },
   "listas": {
     "asientos": {
@@ -12644,7 +12649,8 @@
       "activar_dos_pasos": "Turn on two-step verification",
       "reclutado_por_filtrar": "Recruits waiting for the first filter",
       "reglas_indice_sin_confirmar": "Confirm how a university calculates the GPA",
-      "gasto_servicio": "Review a service close to its cap or quota"
+      "gasto_servicio": "Review a service close to its cap or quota",
+      "papel_por_revisar": "Paper records to review"
     },
     "whatTheyHandle": {
       "title": "What they handle",
@@ -13797,6 +13803,18 @@
       "datos": "{n, plural, one {# proposed field} other {# proposed fields}}",
       "ver": "Show transcript",
       "ocultar": "Hide"
+    },
+    "dictado": {
+      "abrir": "Dictate to Elly",
+      "titulo": "Dictate the record",
+      "salir": "Leave dictation",
+      "aviso": "Read aloud what was not understood, saying which field it is: “the ID number is…”, “the mother's phone is…”. Elly fills in the fields and you check them.",
+      "terminar": "Finish and fill in the fields",
+      "fase": {
+        "escuchando": "Listening to the dictation",
+        "espera": "Paused",
+        "pensando": "Filling in the fields…"
+      }
     }
   },
   "subidas": {
@@ -14645,6 +14663,138 @@
       "impuestos": "Taxes",
       "control": "Operations and control",
       "sinInternet": "Windows and Mac app"
+    }
+  },
+  "expedientesPapel": {
+    "titulo": "Paper records",
+    "sinIA": "AI reading is not set up. You can upload the records and fill them in by hand or by dictation.",
+    "soloPruebas": "Test with made-up records only. Reading still uses a test service; real records must wait until Claude is enabled.",
+    "subir": {
+      "abrir": "Upload records",
+      "titulo": "Upload paper records",
+      "grupo": "Group",
+      "situacion": "Status of these students",
+      "elige": "Choose one",
+      "archivos": "PDF or photos of the pages",
+      "regla": "Each PDF is one record. Photos chosen together are the pages of a single one.",
+      "seCrean": "{n, plural, one {# record will be added} other {# records will be added}}",
+      "agregar": "Add to queue",
+      "agregarYSeguir": "Add and upload another",
+      "agregados": "{n, plural, one {# record in the queue} other {# records in the queue}}",
+      "faltaSituacion": "Choose the status of these students.",
+      "fallaron": "{n, plural, one {# record was not added.} other {# records were not added.}} {motivo}",
+      "errores": {
+        "no_permitido": "You are not allowed to create records.",
+        "invalido": "Check the group: it goes from 1 to 999.",
+        "sin_archivo": "Choose at least one file.",
+        "tipo_no_admitido": "Use PDF, JPG, PNG or WEBP.",
+        "demasiado_grande": "Up to 20 pages per record and 10 MB per file.",
+        "error": "It could not be saved. Upload it again."
+      }
+    },
+    "cola": {
+      "titulo": "To review",
+      "todos": "All",
+      "grupo": "Group {n}",
+      "paginas": "{n, plural, one {# file} other {# files}}",
+      "sinNombre": "No name",
+      "revisar": "Review",
+      "leer": "Read now",
+      "noSeLeyo": "Could not be read",
+      "dudosos": "{n, plural, one {# doubtful field} other {# doubtful fields}}",
+      "motivo": {
+        "sin_clave": "Not read: fill it in by hand",
+        "ilegible": "The handwriting was unclear",
+        "parcial": "Some pages were not read",
+        "error": "Reading failed"
+      },
+      "descartar": "Discard",
+      "descartarTitulo": "Discard {nombre}?",
+      "descartarMensaje": "Its pages and everything read from them are deleted. This cannot be undone. No student changes.",
+      "descartado": {
+        "ok": "Record discarded",
+        "no_permitido": "You are not allowed to discard it",
+        "cambio": "It is no longer in the queue",
+        "error": "It could not be discarded"
+      },
+      "vacia": "No records to review",
+      "vaciaAyuda": "Upload the paper ones: they are read automatically and you confirm each one."
+    },
+    "avance": {
+      "titulo": "Progress by group",
+      "grupo": "Group",
+      "total": "Total",
+      "enPortal": "In the portal",
+      "porRevisar": "In the queue",
+      "faltan": "Missing",
+      "progreso": "Progress",
+      "numero": "Group {n}",
+      "sinGrupo": "No group",
+      "delPapel": "{n} from paper",
+      "totalDe": "How many are in group {n}",
+      "progresoDe": "Group {n}: {hechos} of {total}",
+      "sinTotal": "Enter the total",
+      "guardado": "Total for group {n} saved",
+      "noGuardado": "It could not be saved",
+      "otroGrupo": "Another group",
+      "agregarGrupo": "Add"
+    },
+    "visor": {
+      "titulo": "Paper record",
+      "anterior": "Previous page",
+      "siguiente": "Next page",
+      "de": "{n} of {total}",
+      "ampliar": "Zoom in",
+      "reducir": "Zoom out",
+      "otraPestana": "Open in another tab",
+      "pagina": "Page {n} of the paper record",
+      "noDisponible": "This page is not available."
+    },
+    "originales": {
+      "titulo": "Paper record",
+      "pagina": "File {n}"
+    },
+    "revisar": {
+      "titulo": "Review record",
+      "mirar": "What to check",
+      "leyendo": "This record is being read",
+      "cerrado": "This record is no longer in the queue",
+      "verExpediente": "View the record",
+      "volver": "Back to the queue",
+      "dudosos": "{n, plural, one {# doubtful field: compare it with the paper} other {# doubtful fields: compare them with the paper}}",
+      "faltan": "{n, plural, one {# field missing} other {# fields missing}}",
+      "nadaSenalado": "Nothing flagged. Compare the data with the paper before creating the record.",
+      "motivo": {
+        "sin_clave": "Not read: AI is not set up. Fill it in by hand or by dictation.",
+        "ilegible": "The handwriting was unclear. Fill it in by hand or by dictation.",
+        "parcial": "Some pages could not be read. Check the whole paper record.",
+        "error": "Reading failed. Try again or fill it in by hand."
+      },
+      "releer": "Read again",
+      "dictado": "{n, plural, =0 {The dictation had no new data} one {# field filled in from the dictation} other {# fields filled in from the dictation}}",
+      "mismaCedula": "{nombre} is already in the portal with this ID number. No second record is created: complete theirs with this paper.",
+      "completarSuyo": "Complete their record",
+      "otroBorrador": "Another record in the queue has this same ID number.",
+      "verOtro": "View it",
+      "parecidos": "Someone with a similar name already exists:",
+      "sinCedula": "no ID number",
+      "otraPersona": "This is someone else. I compared the ID number with the paper.",
+      "revisado": "I compared the doubtful fields with the paper.",
+      "guardarLuego": "Save and continue later",
+      "guardado": "Saved in the queue",
+      "crear": "Create record",
+      "creado": "Record created",
+      "ver": "View",
+      "errores": {
+        "no_permitido": "You are not allowed to create records.",
+        "invalido": "Check the name, the status and the date of birth.",
+        "cambio": "Someone else changed or closed this record. Reload the page.",
+        "falta_revisar": "Compare the doubtful fields with the paper and tick the box.",
+        "repetido": "They may already be in the portal. Check before creating the record.",
+        "catalogo_invalido": "The university, degree and plan do not match each other.",
+        "error": "It could not be saved. Try again."
+      },
+      "esElla": "Same person: complete theirs"
     }
   }
 }

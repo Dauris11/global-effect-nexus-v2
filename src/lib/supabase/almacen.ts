@@ -319,6 +319,22 @@ export async function subirDesdeApp(bucket: "contabilidad" | "documentos", ruta:
   return subir(bucket === "contabilidad" ? CONTABILIDAD : DOCUMENTOS, ruta, archivo, true);
 }
 
+/** Página de un expediente en papel (0244). Sin upsert: cada una estrena ruta. */
+export async function subirOriginal(ruta: string, archivo: File): Promise<{ ok: true; ruta: string } | { ok: false }> {
+  return subir(DOCUMENTOS, ruta, archivo, false);
+}
+
+/** Un objeto de `documentos` en memoria, para volver a leerlo en el servidor. `null` si ya no está. */
+export async function leerDocumentoGuardado(ruta: string): Promise<Blob | null> {
+  const { url, secreto } = credenciales();
+  const res = await fetch(`${url}/storage/v1/object/${DOCUMENTOS}/${rutaSegura(ruta)}`, {
+    headers: { apikey: secreto, Authorization: `Bearer ${secreto}` },
+    cache: "no-store",
+  });
+
+  return res.ok ? res.blob() : null;
+}
+
 /**
  * Enlace firmado de CINCO minutos (§4.11), la mitad que el de `documentos`:
  * el enlace se pide al pulsar "descargar", no al pintar la pantalla, así

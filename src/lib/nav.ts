@@ -12,6 +12,7 @@ import {
   GanttChartSquare,
   ClipboardList,
   DollarSign,
+  FileScan,
   FolderKanban,
   GraduationCap,
   HeartHandshake,
@@ -258,6 +259,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             icono: Users,
             permiso: "expedientes.leer",
           },
+          { etiqueta: "paperRecords", href: "/estudiantes/expedientes/papel", icono: FileScan, permiso: "expedientes.escribir" },
           // Acciones del buscador ⌘K: no son pantallas del menú, son «hacer X» (docs/ux-rules.md).
           { etiqueta: "newFileAction", href: "/estudiantes/expedientes?accion=nuevo", icono: Users, permiso: "expedientes.escribir", soloBusqueda: true },
           { etiqueta: "newRequestAction", href: "/solicitudes?nuevo=1", icono: Inbox, universal: true, soloBusqueda: true },
