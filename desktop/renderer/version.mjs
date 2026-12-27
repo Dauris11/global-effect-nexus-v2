@@ -8,7 +8,7 @@ function pintar(e) {
   const { fase, avance } = e;
   const bajando = fase === "bajando" || fase === "preparando";
   $("h1").textContent = v.titulo[fase] ?? v.titulo.bajando;
-  $("#detalle").textContent = fase === "bajando" ? `${e.version} · ${avance} %` : fase === "lista" ? [v.lista, fijo.mac && v.llavero].filter(Boolean).join(" ") : (v[fase] ?? "");
+  $("#detalle").textContent = fase === "bajando" ? `${e.version} · ${avance} %` : (v[fase] ?? "");
   const barra = $("progress");
   barra.hidden = !bajando && fase !== "instalando";
   barra.setAttribute("aria-label", v.titulo.bajando);

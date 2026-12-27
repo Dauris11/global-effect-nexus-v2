@@ -54,6 +54,7 @@ export class Base {
     if (this.#claves.has(persona)) return this.#claves.get(persona);
     const fila = this.#db.prepare("SELECT clave FROM persona WHERE id = ?").get(persona);
     const clave = fila ? Buffer.from(await this.#llavero.descifrar(Buffer.from(fila.clave)), "base64") : randomBytes(32);
+    if (fila && this.#llavero.esVieja?.(fila.clave)) this.#db.prepare("UPDATE persona SET clave = ? WHERE id = ?").run(await this.#llavero.cifrar(clave.toString("base64")), persona);
     if (!fila) this.#db.prepare("INSERT INTO persona (id, clave) VALUES (?, ?)").run(persona, await this.#llavero.cifrar(clave.toString("base64")));
     this.#claves.set(persona, clave);
     return clave;
@@ -109,6 +110,18 @@ export class Base {
   /** Equipo retirado o sin permiso: se borra lo descargado. Lo que faltaba por subir se conserva cifrado. */
   borrarCopia(persona) {
     this.#db.prepare("UPDATE persona SET copia = NULL, version = NULL, cerrada = 1 WHERE id = ?").run(persona);
+  }
+
+  /**
+   * Leer una clave que cifró Chromium pide permiso en Mac. A quien no le queda nada por subir no se le pide: se quita su copia
+   * y se vuelve a bajar al entrar.
+   */
+  soltarViejas(esVieja) {
+    for (const { id, clave } of this.#db.prepare("SELECT id, clave FROM persona WHERE id NOT IN (SELECT persona FROM cola WHERE estado <> 'subida')").all()) {
+      if (!esVieja(clave)) continue;
+      this.#db.prepare("DELETE FROM cola WHERE persona = ?").run(id);
+      this.#db.prepare("DELETE FROM persona WHERE id = ?").run(id);
+    }
   }
 
   // --- cola

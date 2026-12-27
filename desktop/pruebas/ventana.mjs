@@ -52,7 +52,7 @@ const servidor = http.createServer(async (req, res) => {
 await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
 
 const abrir = async () => {
-  const app = await _electron.launch({ executablePath: createRequire(import.meta.url)("electron"), args: [raiz], env: { ...process.env, GE_SIN_SELECTOR: "1", GE_PORTAL: `http://127.0.0.1:${servidor.address().port}`, GE_DATOS: datos } });
+  const app = await _electron.launch({ executablePath: createRequire(import.meta.url)("electron"), args: [raiz], env: { ...process.env, GE_SIN_SELECTOR: "1", GE_PORTAL: `http://127.0.0.1:${servidor.address().port}`, GE_DATOS: datos, GE_CLAVE: Buffer.alloc(32, 7).toString("base64") } });
   let pagina;
   for (let i = 0; i < 100 && !pagina; i++) {
     pagina = app.windows().find((w) => w.url().startsWith("file:"));
@@ -84,7 +84,7 @@ const hasta = async (que, texto) => {
 async function sistema({ app, pagina }) {
   await app.evaluate(({ BrowserWindow, Notification, shell, desktopCapturer, nativeImage, app }) => {
     const principal = BrowserWindow.getAllWindows()[0];
-    globalThis.g = { hayRegistrar: () => g.menu(/^(Registrar|Record)$/).visible,
+    globalThis.g = { hayRegistrar: () => g.menu(/^(Contabilidad sin internet|Offline accounting)$/).visible,
       principal, app, salidos: [], externos: [], w: () => BrowserWindow.getAllWindows(),
       web: () => principal.contentView.children.find((v) => v.webContents).webContents,
       menu: (texto) => { const b = (m) => m.items.flatMap((i) => [i, ...(i.submenu ? b(i.submenu) : [])]); return b(process.getBuiltinModule("module").createRequire(process.execPath)("electron").Menu.getApplicationMenu()).find((i) => texto.test(i.label)); },

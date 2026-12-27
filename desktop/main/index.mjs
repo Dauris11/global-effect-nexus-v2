@@ -5,13 +5,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, Notification, powerMonitor, safeStorage, session, shell, Tray, WebContentsView } from "electron";
 
 import { DIAS_SIN_CONEXION, PORTAL, PROTOCOLO } from "../config.mjs";
-import { abrirVersion, accionesVersion, asomarVersion, buscarVersion, versionNueva, vigilarVersiones } from "./actualizar.mjs";
+import { abrirVersion, accionesVersion, alVolver, asomarVersion, buscarVersion, versionNueva, vigilarVersiones } from "./actualizar.mjs";
 import { Avisos } from "./avisos.mjs";
 import { Base } from "./base.mjs";
 import { accionesPantalla, prepararCompartir } from "./compartir.mjs";
 import { crearEntrada } from "./google.mjs";
+import { crearLlavero } from "./llavero-mac.mjs";
 import { colocarVentana, crearMenu, lugarGuardado } from "./menu.mjs";
 import { Motor } from "./motor.mjs";
+import { Sesion } from "./sesion-mac.mjs";
 import { elegirIdioma, t } from "./textos.mjs";
 import { abrirVentana, fuera, prepararWeb } from "./web.mjs";
 
@@ -63,7 +65,12 @@ let sesionDura = false;
 let enPortal = true;
 let aviso = false;
 
-const llavero = {
+/** Una clave fija solo sirve para las pruebas: así no tocan el Llavero de quien las corre. */
+const fija = (!app.isPackaged && process.env.GE_CLAVE && Buffer.from(process.env.GE_CLAVE, "base64")) || null;
+if (mac) app.commandLine.appendSwitch("use-mock-keychain");
+let sesion = null;
+
+const llavero = mac ? crearLlavero({ fija }) : {
   async cifrar(texto) {
     if (!(await (safeStorage.isAsyncEncryptionAvailable?.() ?? safeStorage.isEncryptionAvailable()))) throw new Error("sin_llavero");
     return safeStorage.encryptStringAsync ? safeStorage.encryptStringAsync(texto) : safeStorage.encryptString(texto);
@@ -97,7 +104,7 @@ async function contar() {
     return null;
   });
   if (!estado || ventana.isDestroyed()) return;
-  // Quien no lleva contabilidad usa la app solo como portal: en su menú tampoco sale «Registrar».
+  // Quien no lleva contabilidad usa la app solo como portal: en su menú tampoco sale «Contabilidad sin internet».
   const registrar = Menu.getApplicationMenu()?.getMenuItemById("registrar");
   if (registrar) registrar.visible = registrar.enabled = estado.conexion !== "sin_permiso";
   // Volvió la red: el portal se carga detrás, sin sacar a nadie de lo que está registrando.
@@ -185,6 +192,7 @@ function puente() {
     corregir: (id, datos) => motor.corregir(String(id), Object(datos)),
     descartar: (id) => motor.descartar(String(id)),
     sincronizar: () => motor.sincronizar(),
+    completa: () => irA("/contabilidad"),
     abrirVersion: () => abrirVersion(),
     buscar: (texto, sigue, adelante) => (texto ? void vista.webContents.findInPage(String(texto), { forward: adelante !== false, findNext: !sigue }) : vista.webContents.stopFindInPage("clearSelection")),
     menu: () => Menu.getApplicationMenu()?.popup({ window: ventana, x: 8, y: BARRA }),
@@ -205,16 +213,24 @@ function atender(pagina, acciones) {
   }
 }
 
-function preparar() {
+async function preparar() {
   mkdirSync(app.getPath("userData"), { recursive: true });
   base = new Base(join(app.getPath("userData"), "escritorio.db"), llavero);
+  if (mac) base.soltarViejas(llavero.esVieja);
   ses = session.fromPartition("persist:portal");
   const permitidos = new Set(["media", "notifications", "fullscreen", "clipboard-sanitized-write", "geolocation", "display-capture"]);
   ses.setPermissionRequestHandler((web, permiso, responder) => responder(permitidos.has(permiso) && new URL(web.getURL()).origin === portal));
   // Chromium tarda hasta medio minuto en escribir las cookies: si se va la luz antes, la sesión renovada se perdería.
   let espera;
+  if (mac) {
+    sesion = new Sesion({ cookies: ses.cookies, portal, archivo: join(app.getPath("userData"), "sesion.bin"), llavero });
+    await sesion.restaurar();
+    setInterval(() => sesion.caducar(), 60_000).unref();
+    powerMonitor.on("resume", () => sesion.caducar());
+  }
   ses.cookies.on("changed", () => {
     void mirarSesion();
+    if (mac) return;
     clearTimeout(espera);
     espera = setTimeout(() => void ses.cookies.flushStore().catch(() => {}), 500);
   });
@@ -223,6 +239,7 @@ function preparar() {
 }
 
 async function mirarSesion() {
+  if (sesion) return void (sesionDura = sesion.dura());
   const galletas = await ses.cookies.get({ url: portal }).catch(() => []);
   sesionDura = galletas.some((c) => /^sb-.+-auth-token/.test(c.name) && !c.session);
 }
@@ -350,12 +367,14 @@ function delante() {
   return { w: ventana, web: enPortal ? vista?.webContents : ventana?.webContents };
 }
 
+function irA(ruta) {
+  mostrar();
+  ver("portal");
+  void vista.webContents.loadURL(portal + ruta).catch(() => {});
+}
+
 function ponerMenu() {
-  const ir = (ruta) => () => {
-    mostrar();
-    ver("portal");
-    void vista.webContents.loadURL(portal + ruta).catch(() => {});
-  };
+  const ir = (ruta) => () => irA(ruta);
   // Con la ventana cerrada (en Mac el menú sigue arriba) las órdenes sobre la página no tienen a quién ir.
   const enPagina = (hacer) => () => {
     const d = delante();
@@ -419,7 +438,7 @@ function descargado(ruta) {
 }
 
 async function abrir() {
-  preparar();
+  await preparar();
   await mirarSesion();
   oscuro = base.ajuste("oscuro") === "si";
   const { maximizada, ...lugar } = lugarGuardado(base.ajuste("ventana"));
@@ -447,6 +466,7 @@ async function abrir() {
     if (!mac) ventana.flashFrame(false);
     void motor.sincronizar();
     void avisos.mirar();
+    alVolver();
   });
   ventana.on("close", alCerrar);
   ventana.on("closed", () => (ventana = null));
@@ -475,6 +495,7 @@ async function abrir() {
   powerMonitor.on("resume", () => {
     void motor.sincronizar();
     void avisos.mirar();
+    alVolver();
   });
   vigilarVersiones({ raiz, oscuro: () => oscuro, avisar: () => void contar(), ventana: () => (ventana && !ventana.isDestroyed() ? ventana : null) });
 }
@@ -484,7 +505,7 @@ async function probarArranque() {
   const salida = process.argv.find((a) => a.startsWith("--salida="))?.slice(9) ?? join(app.getPath("temp"), "ge-prueba.json");
   const r = { version: app.getVersion(), sistema: `${process.platform} ${process.getSystemVersion()}` };
   try {
-    preparar();
+    await preparar();
     const persona = "00000000-0000-4000-8000-000000000000";
     await base.guardarCopia({ usuario: { id: persona }, secreto: "ñandú" }, "v", Date.now());
     base.cerrar();

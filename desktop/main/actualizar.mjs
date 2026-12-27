@@ -14,8 +14,10 @@ import { appDe, bajar, cambiarAlCerrar, sacar, sePuedeCambiar } from "./version-
  * Al encontrar una versión se baja y sale la ventana con el avance. Nunca se reinicia sin que la persona lo pida: si la
  * cierra, queda el botón de la barra y se instala al cerrar la app. Lo guardado en la PC no se toca en ningún caso.
  */
-const CADA = 4 * 60 * 60_000;
+const CADA = 30 * 60_000;
 const REINTENTO = 5 * 60_000;
+/** Al volver a la app se mira también, pero no en cada cambio de ventana. */
+const DESCANSO = 10 * 60_000;
 /** Huella pública del certificado de la app de Mac (la misma `HUELLA` del flujo de publicación). Otra firma no se instala. */
 const CERTIFICADO = "9066c608b06715139725835df46f2e075aad0374";
 const ID = "do.globaleffect.portal";
@@ -29,6 +31,7 @@ let hoja = null;
 let vista = null;
 let instalador = null;
 let trabajando = false;
+let ultima = 0;
 
 function poner(cambio) {
   const antes = estado.fase;
@@ -49,9 +52,15 @@ export function vigilarVersiones(o) {
   void vuelta();
 }
 
+/** Quien vuelve a la app, o despierta el equipo, no espera a la próxima vuelta del reloj. */
+export function alVolver() {
+  if (instalador && Date.now() - ultima > DESCANSO) void mirar();
+}
+
 async function mirar() {
   if (trabajando || ["lista", "manual", "instalando"].includes(estado.fase)) return;
   trabajando = true;
+  ultima = Date.now();
   try {
     await instalador.mirar();
   } catch (error) {
@@ -114,7 +123,7 @@ export function abrirVersion() {
 }
 
 export const accionesVersion = {
-  "version:estado": () => ({ ...estado, oscuro: opciones.oscuro(), actual: app.getVersion(), mac: process.platform === "darwin" }),
+  "version:estado": () => ({ ...estado, oscuro: opciones.oscuro(), actual: app.getVersion() }),
   "version:cerrar": () => hoja?.close(),
   "version:instalar": () => instalar(),
   "version:reintentar": () => void mirar(),
@@ -144,7 +153,7 @@ function enWindows() {
 function enMac() {
   const destino = appDe(app.getPath("exe"));
   const carpeta = join(app.getPath("userData"), "version");
-  // Sesión en memoria, sin cookies: la normal espera al Llavero, que tras cada versión puede estar pidiendo permiso.
+  // Sesión en memoria: las cookies del portal no pintan nada al hablar con GitHub.
   const red = session.fromPartition("version");
   const pedir = (url, o) => red.fetch(url, { cache: "no-store", ...o });
   let nueva = null;

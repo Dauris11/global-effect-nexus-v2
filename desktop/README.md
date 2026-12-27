@@ -40,7 +40,7 @@ internet no se pide contraseña: protege la cuenta de Windows, así que cada per
 | `main/google.mjs` | Entrar con Google por el navegador |
 | `main/actualizar.mjs` | Versiones nuevas: descarga, ventana e instalación |
 | `main/version-mac.mjs` | Descarga, comprobación y cambio de la app en Mac |
-| `renderer/` | Pantalla «Registrar», en español e inglés |
+| `renderer/` | Pantalla «Contabilidad sin internet», en español e inglés |
 
 ```bash
 npm ci && npm start     # abrir en desarrollo
@@ -68,10 +68,10 @@ Si el repositorio pasa a privado, las descargas y las actualizaciones dejan de f
 
 Aún no están firmados con cuenta de editor: Windows avisa «editor desconocido» y macOS bloquea la primera apertura; la portada
 explica cómo seguir. Quitarlo cuesta un certificado de Windows y la cuenta de desarrollador de Apple. En Mac la clave la guarda
-el Llavero. Todas las versiones van firmadas con el mismo certificado propio (`firmar.mjs`; secretos `MAC_FIRMA` y
+el Llavero a través de la herramienta del sistema (`main/llavero-mac.mjs`): si la guardara Chromium, macOS pediría la contraseña en
+cada versión. La sesión del portal se guarda aparte, cifrada con esa clave (`main/sesion-mac.mjs`). Todas las versiones van firmadas con el mismo certificado propio (`firmar.mjs`; secretos `MAC_FIRMA` y
 `MAC_FIRMA_CLAVE` del repositorio, vence en 2051), así que la app instalada rechaza una
-actualización firmada por otro. El Llavero sí pide la contraseña una vez por versión (macOS ata la clave a cada compilación;
-solo lo evita una cuenta de Apple de pago): «Permitir siempre». No hay
+actualización firmada por otro. No hay
 otra copia: si se pierde, se crea uno nuevo, se cambia `HUELLA` en el flujo y cada Mac vuelve a pedir permiso una vez.
 
 Los iconos salen de `node scripts/iconos-escritorio.mjs` (en la raíz).

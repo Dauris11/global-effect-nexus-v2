@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld("escritorio", {
   corregir: (id, datos) => ipcRenderer.invoke("corregir", id, datos),
   descartar: (id) => ipcRenderer.invoke("descartar", id),
   sincronizar: () => ipcRenderer.invoke("sincronizar"),
+  completa: () => ipcRenderer.invoke("completa"),
   abrirVersion: () => ipcRenderer.invoke("abrirVersion"),
   buscar: (texto, sigue, adelante) => ipcRenderer.invoke("buscar", texto, sigue, adelante),
   alBuscar: (hacer) => ipcRenderer.on("buscar", () => hacer()),

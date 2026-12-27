@@ -94,6 +94,7 @@ function pintar(e) {
   }
 
   $("#contenido h1").textContent = t.titulo;
+  Object.assign($("#completa"), { textContent: t.completa, hidden: e.conexion !== "en_linea", onclick: () => escritorio.completa() });
   $("#cajas").replaceChildren(...e.copia.cajas.map((c) => el("article", {}, el("p", { className: "meta" }, c.nombre), el("strong", {}, dinero(c.saldo, c.moneda)), c.tipo === "caja" && !c.abierta && el("span", { className: "pastilla" }, t.cajaCerrada))));
   $("#acciones").hidden = !e.copia.usuario.puedeRegistrar;
   $("#filtros").replaceChildren(...Object.entries(t.filtro).map(([clave, nombre]) => el("button", { type: "button", role: "tab", ariaSelected: String(filtro === clave), onclick: () => { filtro = clave; pintar(ultimo); } }, clave === "cola" && e.cuenta.pendientes + e.cuenta.atencion ? `${nombre} (${e.cuenta.pendientes + e.cuenta.atencion})` : nombre)));
