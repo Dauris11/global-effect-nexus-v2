@@ -18,13 +18,14 @@ const SEGUIMIENTO_MS = 500;
 const AIRE = 5;
 const esMovil = () => window.matchMedia("(max-width: 767px)").matches;
 
-/** El elemento de ese paso que de verdad se ve: Elly tiene un botón de escritorio y otro en la barra del teléfono. */
+/** El elemento de ese paso que de verdad se ve: Elly tiene un botón de escritorio (que a ratos se aparta) y otro en la barra del teléfono. */
 function buscar(objetivo: string): HTMLElement | null {
   return (
     [...document.querySelectorAll<HTMLElement>("[data-recorrido]")].find((e) => {
       const r = e.getBoundingClientRect();
+      const estilo = getComputedStyle(e);
 
-      return e.dataset.recorrido === objetivo && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden";
+      return e.dataset.recorrido === objetivo && r.width > 0 && r.height > 0 && estilo.visibility !== "hidden" && Number(estilo.opacity) > 0.5;
     }) ?? null
   );
 }
@@ -68,6 +69,8 @@ export function RecorridoGuiado({ pasos, onMenu, onCerrar }: { pasos: PasoListo[
   useEffect(() => {
     // En el teléfono el menú es la hoja de «Más»: se abre para los módulos y se baja para Elly y la cuenta.
     if (esMovil()) onMenu(enMenu);
+    // El botón de Elly se aparta al bajar por la página y vuelve al subir un poco: sin esto no habría qué enmarcar.
+    if (objetivo === "elly") window.scrollBy({ top: -8, behavior: "instant" });
 
     let vivo = true;
     let centrado = false;
@@ -157,7 +160,7 @@ export function RecorridoGuiado({ pasos, onMenu, onCerrar }: { pasos: PasoListo[
             </DialogPrimitive.Close>
           </div>
 
-          <div key={paso.id} tabIndex={-1} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-3 outline-none">
+          <div key={paso.id} tabIndex={0} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
             {paso.pantallas.map((p, i) => (
               <div key={i}>
                 {p.nombre && <h3 className="text-label font-semibold text-tinta">{p.nombre}</h3>}

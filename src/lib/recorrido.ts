@@ -1,4 +1,4 @@
-import { accesoDeHref, itemsDeTodoElMenu } from "@/lib/nav";
+import { accesoDeHref, itemsDeArea, itemsDeTodoElMenu, menuDe } from "@/lib/nav";
 import { modulosVisibles } from "@/lib/nav-modulos";
 import { permisosEfectivos, ROLES, type Permiso, type UsuarioConPermisos } from "@/lib/rbac";
 import { ACCIONES_POR_PANTALLA } from "@/lib/recorrido-acciones";
@@ -69,8 +69,10 @@ export function pasosDe(usuario: UsuarioConPermisos, { ocultas, vistas }: { ocul
   };
 
   const enMenu = new Set(modulos.flatMap((m) => m.pestanasVisibles.map((p) => p.href)));
-  // Un permiso dado a título personal puede abrir una pantalla que el menú de su rol no trae: se dice dónde está en vez
-  // de callarlo. Lo que el ROL trae sin menú (el docente lee operaciones) no se anuncia: no es una función suya.
+  // Pantallas sin sitio en el lateral, que se ofrecen con «Abrir pantalla»: las que el rol tiene en su buscador (el
+  // inventario de Contabilidad, las rendiciones de quien da clases) y las que abre un permiso dado a título personal. Lo
+  // demás no se anuncia. Quien coordina llega a todo desde sus módulos: repetirlo suelto solo alarga el recorrido.
+  const enBuscador = new Set(modulos.some((m) => m.id === "academico") ? [] : menuDe(usuario.rol, permisos).flatMap(itemsDeArea).map((i) => i.href));
   const personales = new Set((usuario.excepciones ?? []).filter((e) => e.concedido && puede(e.permiso)).map((e) => e.permiso));
   const sueltas = Object.keys(ACCIONES_POR_PANTALLA).filter((href) => {
     const a = accesoDeHref(href);
@@ -83,7 +85,7 @@ export function pasosDe(usuario: UsuarioConPermisos, { ocultas, vistas }: { ocul
     ...modulos.flatMap((m) =>
       paso(m.id, `m.${m.etiqueta}`, m.href, null, m.pestanasVisibles.map((p) => ({ href: p.href, etiqueta: m.pestanasVisibles.length > 1 ? `tab.${p.etiqueta}` : null, acciones: accionesDe(p.href) }))),
     ),
-    ...sueltas.flatMap((href) => paso(href, etiquetaDe(href), null, href, [{ href, etiqueta: null, acciones: accionesDe(href, (n) => Boolean(n?.some((p) => personales.has(p)))) }])),
+    ...sueltas.flatMap((href) => paso(href, etiquetaDe(href), null, href, [{ href, etiqueta: null, acciones: enBuscador.has(href) ? accionesDe(href) : accionesDe(href, (n) => Boolean(n?.some((p) => personales.has(p)))) }])),
     ...paso("elly", null, "elly", null, [{ href: "elly", etiqueta: null, acciones: accionesDe("elly") }]),
     ...paso("cuenta", null, "cuenta", null, [{ href: "cuenta", etiqueta: null, acciones: accionesDe("cuenta") }]),
   ];

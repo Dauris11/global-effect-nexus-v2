@@ -80,6 +80,30 @@ for (const rol of ROLES) {
   }
 }
 
+// Lo que el rol trae y no se le enseña, con su porqué: un permiso nuevo en un rol sin sitio donde usarlo hace fallar.
+const COORDINA = ["beca.beneficios", "calificaciones.registrar", "docencia.impartir", "habitudes.evidencias.auditar", "habitudes.evidencias.subir", "rendicion.enviar", "reuniones.clase_en_linea", "transporte.operar"];
+const NO_SE_ENSENA: Partial<Record<(typeof ROLES)[number], readonly string[]>> = {
+  // Son el trabajo de otros roles: lo pueden hacer, pero no es lo suyo ni está en su menú.
+  owner: COORDINA,
+  developer: COORDINA,
+  admin: COORDINA,
+  // Leer lo académico y las operaciones solo le sirve al docente y al estudiante dentro de sus propias pantallas.
+  docente: ["academico.leer", "habitudes.evidencias.subir", "habitudes.recursos.subir", "habitudes.recursos.leer"],
+  estudiante: ["academico.leer"],
+  // Ni patrocinadores ni rendiciones están en el menú de Contabilidad: los usa desde sus propios módulos.
+  contabilidad: ["patrocinadores.leer", "rendicion.enviar"],
+  // Reportes no está en el menú de la dirección de Habitudes; su reporte es «Reportes de impacto».
+  dir_habitudes: ["operaciones.leer", "reuniones.reportes"],
+  // El chofer no hace trámites (decisión de la Fundación).
+  chofer: ["rendicion.enviar"],
+};
+for (const rol of ROLES) {
+  const vistas = new Set(claves({ rol }).flatMap(de));
+
+  prueba(`${rol}: todo permiso de su rol se enseña o tiene su porqué`, permisosEfectivos({ rol }).filter((p) => !vistas.has(p) && !SIN_ACCION[p] && !NO_SE_ENSENA[rol]?.includes(p)));
+}
+prueba("contabilidad: su inventario, que solo está en el buscador, también sale", pasosDe({ rol: "contabilidad" }).some((p) => p.enlace === "/operaciones/inventario") ? [] : ["no sale"]);
+
 // ── Casos que se rompen solos ──
 const dev: Usuario = { rol: "developer" };
 prueba("developer: nada contable, solo el mapa", [...claves(dev).filter((c) => de(c).some(esPermisoContable)), ...(claves(dev).includes("contaMapa") ? [] : ["falta el mapa"])]);
