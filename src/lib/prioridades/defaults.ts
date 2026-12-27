@@ -51,6 +51,7 @@ export const DEFAULTS_POR_ROL: Record<Rol, readonly TipoPrioridad[]> = {
     "reglas_indice_sin_confirmar",
     "clase_sin_docente",
     "servicio_mensual_incumplido",
+    "evidencia_servicio_por_revisar",
     "activo_en_mantenimiento_vencido",
     "prestamo_vencido",
   ],

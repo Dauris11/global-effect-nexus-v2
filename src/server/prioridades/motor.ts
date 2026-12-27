@@ -11,6 +11,7 @@ import { TIPOS_PRIORIDAD, type ListaPrioridades, type PrioridadItem, type TipoPr
 import { filtrarVisibles } from "@/lib/prioridades/visibilidad";
 
 import { proveedorAcademico } from "./providers/academico";
+import { proveedorAprobaciones } from "./providers/aprobaciones";
 import { proveedorBecas } from "./providers/becas";
 import { proveedorContabilidad } from "./providers/contabilidad";
 import { proveedorDocencia } from "./providers/docencia";
@@ -42,6 +43,7 @@ const PROVEEDORES: readonly Proveedor[] = [
   proveedorEstudiante,
   proveedorHabitudes,
   proveedorContabilidad,
+  proveedorAprobaciones,
   proveedorSeguridad,
   proveedorTecnico,
   proveedorAcademico,

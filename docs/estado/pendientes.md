@@ -17,7 +17,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [ ] Auditoría: falta recorrer las pantallas cambiadas con una sesión de cada rol; se probó el código, no el navegador. En particular la cámara y el video de una reunión real, el cambio de clave con dos equipos abiertos y pagar una nómina en efectivo.
 - [ ] Auditoría: tres migraciones preparadas y sin aplicar (reuniones, contabilidad y alta de cuentas). Hasta entonces no se puede volver a registrar una nómina o una factura anulada con su mismo código.
 - [ ] Cartas por Resend: poner `CORREO_AUTHSERV_ID` en Vercel, copiado de una carta recibida de verdad. Sin él, toda carta que entra espera a una persona.
-- [ ] Costos y reporte de transporte (`src/server/costos/consultas.ts`, `src/server/reportes/transporte.ts`): revisar si deben dejar fuera a los inactivos, como ya hace la lista del chofer.
+- [x] Reporte de transporte (26 dic 2026): quien salió de la Fundación cuenta en los viajes de cuando seguía y no en los de después, por la fecha de su cambio de situación (`sqlSeguiaViajando`). En Costos los inactivos y graduados se quedan: es dinero ya gastado. Prueba: `scripts/probar-inicio-aprobaciones-bd.ts`.
 - [x] Expedientes, vista Lista (26 dic 2026): ver, exportar y editar van en un menú «⋯» siempre a la vista; antes solo salían al pasar el ratón y se cortaban en el borde.
 - [x] Configuración › Servicios y pagos (`/configuracion/servicios`, permiso `servicios.leer`, 0215): servicios externos con logo, función, costo, estado de la clave y qué pasa si falta. Solo owner y developer.
 - [x] Servicios y pagos: cada servicio guarda su plan contratado, quién lo paga y cuándo se renueva (24 dic 2026, migración `0234`, tabla `servicio_plan`). Lo editan owner y developer con el lápiz; la próxima renovación se calcula sola. Prueba: `scripts/probar-plan-servicio-bd.ts`.
@@ -402,9 +402,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
       (`dgii/formatos-txt.ts`, `/api/contabilidad/exportar/[tipo]`) y la conciliación automática con
       coincidencia exacta existe (`bancos/acciones.ts:336`, n-a-m en la `0181`, solo extractos CSV).
       Falta coincidencia aproximada, otros formatos de extracto y el envío a la DGII. Plan (e).
-- [ ] **Bandeja de aprobaciones:** ya es el motor de `/inicio`; faltan proveedores (evidencias de
-      servicio, rendiciones, órdenes de compra, `servicio_mensual_incumplido`,
-      `reunion_mensual_pendiente`). Plan (f).
+- [x] **Bandeja de aprobaciones** (26 dic 2026): Inicio trae también facturas y órdenes de compra por aprobar, gastos rendidos y evidencias del servicio por revisar, cajas chicas bajas, conciliaciones abiertas y meses sin cerrar, cada una con el permiso de su acción (`providers/aprobaciones.ts`). Quien tenga «Qué atiende» personalizado tiene que marcar los tipos nuevos.
 - [ ] **Guards por rol que no son permiso:** `/sitemap` y `/configuracion` usan
       `requerirRol(["admin", "owner"])` y 11 archivos de `/portal/estudiante` usan `requerirRol`;
       `/chat-ia` solo pide sesión. Decidir si pasan a permiso.

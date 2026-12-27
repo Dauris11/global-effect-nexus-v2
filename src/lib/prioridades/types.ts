@@ -37,11 +37,15 @@ export const TIPOS_PRIORIDAD = [
   // servicios
   "servicio_mensual_incumplido",
   "reunion_mensual_pendiente",
+  "evidencia_servicio_por_revisar",
   // inventario
   "activo_en_mantenimiento_vencido",
   "prestamo_vencido",
   // contabilidad
   "comprobante_por_validar",
+  "factura_por_aprobar",
+  "orden_compra_por_aprobar",
+  "rendicion_por_revisar",
   "asiento_sin_procesar",
   "cxp_vencida",
   "cxp_por_vencer",

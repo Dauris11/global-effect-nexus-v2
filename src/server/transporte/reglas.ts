@@ -6,7 +6,18 @@ import { SQL_HOY_RD } from "@/lib/fecha-rd";
  */
 
 /** La inscripción semanal vale mientras el estudiante (`e`) siga en la Fundación; al salir, deja de contar sin borrarse. */
-export const SQL_SIGUE_VIAJANDO = `e.estado::text NOT IN ('inactivo', 'graduado', 'suspendido', 'retirado')`;
+const FUERA = `('inactivo', 'graduado', 'suspendido', 'retirado')`;
+export const SQL_SIGUE_VIAJANDO = `e.estado::text NOT IN ${FUERA}`;
+
+/**
+ * Lo mismo, pero el día de un viaje ya hecho: quien viajó y salió después sigue contando en los viajes de entonces. La
+ * situación de ese día es la del último cambio hasta la fecha; si todos fueron después, la que tenía antes del primero; y sin
+ * historial, la de hoy. `estudiante` y `fecha` son columnas de la consulta, no valores.
+ */
+export const sqlSeguiaViajando = (estudiante: string, fecha: string) => `coalesce(
+  (SELECT h.estado_nuevo FROM estudiante_etapa h WHERE h.estudiante_id = ${estudiante} AND h.fecha_efectiva <= ${fecha} ORDER BY h.fecha_efectiva DESC, h.id DESC LIMIT 1),
+  (SELECT h.estado_anterior FROM estudiante_etapa h WHERE h.estudiante_id = ${estudiante} AND h.fecha_efectiva > ${fecha} ORDER BY h.fecha_efectiva, h.id LIMIT 1),
+  (SELECT e.estado FROM estudiante e WHERE e.id = ${estudiante}))::text NOT IN ${FUERA}`;
 
 /** Lo que el chofer hace en ruta (posición, parada, avería) es siempre sobre un viaje de hoy que sigue abierto. */
 export const SQL_VIAJE_DE_HOY_ABIERTO = `v.fecha = ${SQL_HOY_RD} AND v.estado IN ('en_curso', 'averiado')`;

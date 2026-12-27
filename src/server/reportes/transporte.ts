@@ -1,5 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
 import type { Periodo } from "@/lib/periodo-reporte";
+import { sqlSeguiaViajando } from "@/server/transporte/reglas";
 
 /**
  * Reporte de transporte: guagua y pasaje, en un período (`desde` incluido, `hasta` excluido).
@@ -8,7 +9,8 @@ import type { Periodo } from "@/lib/periodo-reporte";
  * ve el chofer (`obtenerPasajerosHorario`): los recurrentes de ese día de la semana más los
  * puntuales de esa fecha, sin repetir. `pasajeros` son los **inscritos**; `subieron`, los que el
  * chofer marcó al abordar (`transporte_pasajero_dia.abordo_en` o `presente`), y es NULL en un viaje
- * sin ninguna marca: no se sabe cuántos subieron, que no es lo mismo que cero. Un recurrente cuenta desde el día en que se inscribió.
+ * sin ninguna marca: no se sabe cuántos subieron, que no es lo mismo que cero. Un recurrente cuenta desde el día en que se inscribió
+ * y mientras seguía en la Fundación ese día (`sqlSeguiaViajando`).
  *
  * **Pasaje.** Solicitudes `PASAJE` entregadas, por la fecha de entrega en La Vega. El
  * estudiante sale de la solicitud o, si la pidió él mismo, de su cuenta.
@@ -32,6 +34,7 @@ const PASAJEROS = `
             ON r.horario_id = vj.horario_id AND r.activo
            AND r.dia_semana = EXTRACT(ISODOW FROM vj.fecha)::smallint
            AND (r.creado_en AT TIME ZONE 'America/Santo_Domingo')::date <= vj.fecha
+           AND ${sqlSeguiaViajando("r.estudiante_id", "vj.fecha")}
         UNION ALL
         SELECT vj.id, vj.fecha, vj.horario_id, COALESCE(d.estudiante_id::text, d.id::text), d.parada_abordaje_id, d.presente
           FROM viajes vj

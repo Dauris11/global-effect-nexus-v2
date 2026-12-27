@@ -8,8 +8,7 @@ const TASA_USD_APROX = 60; // Solo para comparar contra el umbral de dirección;
 
 /**
  * Contabilidad: comprobantes por validar, asientos sin procesar, cuentas por pagar (vencidas y por
- * vencer a 7 días) y compras aprobadas por pagar. Pendientes: caja chica, conciliación, cierre de
- * mes y liquidez negativa (faltan sus fuentes de datos).
+ * vencer a 7 días) y compras aprobadas por pagar. Lo que espera un sí y el trabajo de cada mes: `aprobaciones.ts`.
  */
 export const proveedorContabilidad: Proveedor = {
   nombre: "contabilidad",
