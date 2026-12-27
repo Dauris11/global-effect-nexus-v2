@@ -89,6 +89,31 @@ export async function liceosParaPrecalificar(q: QuienPrecalifica): Promise<Liceo
   );
 }
 
+/** Mismas palabras sin tildes ni mayúsculas, en cualquier orden: los récords suelen poner primero los apellidos. */
+const claveNombre = (nombre: string) => nombre.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^\p{L}]+/u).filter(Boolean).sort().join(" ");
+
+export const mismoNombre = (a: string | null, b: string | null) => Boolean(a && b) && claveNombre(a!) === claveNombre(b!);
+
+/**
+ * El récord subido en una tanda y el nombre anotado antes en la lista son la misma persona: al ponerle nombre al récord,
+ * la fila anotada y vacía sobra. Solo si hay UNA: con dos iguales pueden ser homónimos y no se toca ninguna.
+ */
+export async function absorberAnotado(c: PoolClient, id: string, nombre: string): Promise<{ grado: string | null; seccion: string | null } | null> {
+  const { rows } = await c.query<{ id: string; nombre: string | null; grado: string | null; seccion: string | null }>(
+    `SELECT o.id, o.nombre, o.grado, o.seccion
+       FROM precalificacion p JOIN precalificacion o ON o.profesor_id = p.profesor_id AND o.liceo_id = p.liceo_id AND o.id <> p.id
+      WHERE p.id = $1 AND o.estado = 'por_revisar' AND o.archivos = '[]'::jsonb AND o.grados = '[]'::jsonb
+      FOR UPDATE OF o`,
+    [id],
+  );
+  const iguales = rows.filter((r) => mismoNombre(r.nombre, nombre));
+
+  if (iguales.length !== 1) return null;
+  await c.query(`DELETE FROM precalificacion WHERE id = $1`, [iguales[0].id]);
+
+  return iguales[0];
+}
+
 /** Lee los archivos que faltan de UN estudiante. Se reclama con un UPDATE para que dos pestañas no lo paguen dos veces. */
 export async function leerPrecalificacion(
   q: QuienPrecalifica,
@@ -145,12 +170,15 @@ export async function leerPrecalificacion(
         ? primera === "sin_clave" ? "sin_clave" : primera === "ilegible" || primera === "sin_filas" ? "ilegible" : "error"
         : distinto ? "nombre_distinto" : buenas.length < lecturas.length ? "parcial" : null;
 
+    const anotado = !fila.nombre && nombreLeido ? await absorberAnotado(c, id, nombreLeido) : null;
+
     await c.query(
-      `UPDATE precalificacion SET estado = 'por_revisar', leyendo_desde = NULL, motivo = $2, nombre = coalesce(nombre, $3), grados = $4::jsonb, archivos = $5::jsonb, version = version + 1 WHERE id = $1`,
+      `UPDATE precalificacion SET estado = 'por_revisar', leyendo_desde = NULL, motivo = $2, nombre = coalesce(nombre, $3), grado = coalesce(grado, $6), seccion = coalesce(seccion, $7), grados = $4::jsonb, archivos = $5::jsonb, version = version + 1 WHERE id = $1`,
       [
         id, motivo, nombreLeido,
         JSON.stringify(buenas.reduce<GradoLiceo[]>((a, l) => fusionarGrados(a, l.grados), fila.grados)),
         JSON.stringify(fila.archivos.map((a) => (leidos.has(a.id) ? { ...a, leido: true } : a))),
+        anotado?.grado ?? null, anotado?.seccion ?? null,
       ],
     );
 

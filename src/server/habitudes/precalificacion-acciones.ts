@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
-import { consultar, consultarUna } from "@/lib/db";
+import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { MAXIMO_ARCHIVOS_RECORD, MAXIMO_MB_RECORD, nombresDeLista } from "@/lib/precalificacion";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { borradorDeEntrada, validarRecord, type ErrorRecord } from "@/lib/record-liceo";
@@ -15,7 +15,7 @@ import { tipoPorFirma } from "@/lib/tipo-por-firma";
 import { visitaDelReclutador } from "@/server/habitudes/reclutamiento-nucleo";
 import { leerArchivos } from "@/server/subidas/leer";
 
-import { eliminarPrecalificacion, liceosParaPrecalificar, precalificacionPorId, type ArchivoRecord } from "./precalificacion";
+import { absorberAnotado, eliminarPrecalificacion, liceosParaPrecalificar, mismoNombre, precalificacionPorId, type ArchivoRecord } from "./precalificacion";
 
 /** Precalificar por el récord de notas (0246). Todo pide `expedientes.postular` y trabaja solo sobre lo que esa persona ve. */
 
@@ -133,9 +133,10 @@ export async function subirRecord(datos: FormData): Promise<{ estado: "ok"; id: 
 
   // Sin permiso para usar la IA no espera una lectura que no va a llegar: las notas se escriben a mano.
   const estado = q.leeConIA ? "por_leer" : "por_revisar";
+  let fila: { id: string } | null;
 
   try {
-    const fila = actual
+    fila = actual
       ? await consultarUna<{ id: string }>(
           `UPDATE precalificacion SET archivos = archivos || $3::jsonb, estado = $4, motivo = NULL, version = version + 1 WHERE id = $1 AND version = $2 AND estado = 'por_revisar' RETURNING id`,
           [id, actual.version, JSON.stringify(r.archivos), estado],
@@ -144,23 +145,28 @@ export async function subirRecord(datos: FormData): Promise<{ estado: "ok"; id: 
           `INSERT INTO precalificacion (profesor_id, liceo_id, visita_id, grado, seccion, archivos, estado) VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7) RETURNING id`,
           [q.usuarioId, donde!.liceoId, donde!.visitaId, linea(datos.get("grado"), 40), linea(datos.get("seccion"), 20), JSON.stringify(r.archivos), estado],
         );
-
-    if (!fila) {
-      await Promise.all(r.archivos.map((a) => borrarDocumento(a.ruta)));
-
-      return { estado: "cambio" };
-    }
-    await r.soltar();
-    await registrar({ usuarioId: q.usuarioId, accion: "precalificacion.record_subido", entidad: "precalificacion", entidadId: fila.id, datos: { archivos: r.archivos.length } });
-    refrescar();
-
-    return { estado: "ok", id: fila.id };
   } catch (error) {
     console.error("[precalificacion] no se pudo guardar el récord", error);
     await Promise.all(r.archivos.map((a) => borrarDocumento(a.ruta)));
 
     return { estado: "error" };
   }
+  if (!fila) {
+    await Promise.all(r.archivos.map((a) => borrarDocumento(a.ruta)));
+
+    return { estado: "cambio" };
+  }
+
+  // La fila ya apunta a estos archivos: lo que falle desde aquí no puede borrarlos.
+  try {
+    await r.soltar();
+    await registrar({ usuarioId: q.usuarioId, accion: "precalificacion.record_subido", entidad: "precalificacion", entidadId: fila.id, datos: { archivos: r.archivos.length } });
+  } catch (error) {
+    console.error("[precalificacion] el récord se guardó, pero falló lo de después", error);
+  }
+  refrescar();
+
+  return { estado: "ok", id: fila.id };
 }
 
 export type CambiosPrecalificacion = { nombre: string; grado: string; seccion: string; grados: unknown };
@@ -174,7 +180,9 @@ export async function revisarPrecalificacion(id: string, version: number, cambio
   const q = await quien();
   const nombre = linea(cambios?.nombre, 160);
 
-  if (!Number.isInteger(version) || !(await precalificacionPorId(q, id))) return { estado: "no_permitido" };
+  const actual = Number.isInteger(version) ? await precalificacionPorId(q, id) : null;
+
+  if (!actual) return { estado: "no_permitido" };
   if (aprobar && !nombre) return { estado: "sin_nombre" };
 
   const validado = aprobar ? validarRecord(cambios.grados) : null;
@@ -183,14 +191,21 @@ export async function revisarPrecalificacion(id: string, version: number, cambio
   const grados = validado?.ok ? validado.grados : borradorDeEntrada(cambios?.grados);
 
   try {
-    const fila = await consultarUna<{ version: number }>(
-      `UPDATE precalificacion
+    const fila = await enTransaccion(async (c) => {
+      const { rows } = await c.query<{ version: number }>(
+        `UPDATE precalificacion
           SET nombre = $3, grado = $4, seccion = $5, grados = $6::jsonb, version = version + 1, motivo = CASE WHEN $7 THEN NULL ELSE motivo END,
               estado = CASE WHEN $7 THEN 'aprobado' ELSE estado END,
               decidido_por = CASE WHEN $7 THEN $8::uuid ELSE decidido_por END, decidido_en = CASE WHEN $7 THEN now() ELSE decidido_en END
         WHERE id = $1 AND version = $2 AND estado = 'por_revisar' RETURNING version`,
-      [id, version, nombre, linea(cambios.grado, 40), linea(cambios.seccion, 20), JSON.stringify(grados), aprobar, q.usuarioId],
-    );
+        [id, version, nombre, linea(cambios.grado, 40), linea(cambios.seccion, 20), JSON.stringify(grados), aprobar, q.usuarioId],
+      );
+
+      // Solo al ponerle o cambiarle el nombre: después, otra fila igual ya es otra persona.
+      if (rows[0] && nombre && (actual.archivos.length > 0 || grados.length > 0) && !mismoNombre(actual.nombre, nombre)) await absorberAnotado(c, id, nombre);
+
+      return rows[0];
+    });
 
     if (!fila) return { estado: "cambio" };
     if (aprobar) await registrar({ usuarioId: q.usuarioId, accion: "precalificacion.aprobada", entidad: "precalificacion", entidadId: id, datos: {} });

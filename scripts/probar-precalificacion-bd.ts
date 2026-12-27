@@ -94,6 +94,36 @@ await enPrueba(async (una) => {
     alPedir(() => ({}));
   });
 
+  await regla("el récord de una tanda se junta con el nombre anotado; con dos iguales no se toca ninguno", async () => {
+    const lectura = (estudiante: string) => async () => ({ estado: "ok" as const, estudiante, grados: [grado(5, [95])] });
+    const lista = await crear("por_revisar", [], [], "Zz José Peña");
+    const record = await crear("por_leer", [], ARCHIVOS, null);
+
+    await una("UPDATE precalificacion SET seccion = 'B' WHERE id = $1", [lista]);
+    alPedir(() => new Response("x"));
+    await leerPrecalificacion(qAna, record, false, lectura("PENA JOSE ZZ"));
+    assert.deepEqual([await quedan(lista), await quedan(record)], [0, 1]);
+    assert.equal((await precalificacionPorId(qAna, record))!.seccion, "B");
+
+    const [h1, h2] = [await crear("por_revisar", [], [], "Zz Homonimo"), await crear("por_revisar", [], [], "Zz Homonimo")];
+    const suyo = await crear("por_leer", [], ARCHIVOS, null);
+
+    await leerPrecalificacion(qAna, suyo, false, lectura("Zz Homonimo"));
+    assert.deepEqual([await quedan(h1), await quedan(h2)], [1, 1]);
+
+    const aMano = await crear("por_revisar", [], [], "Zz A Mano");
+    const sinLeer = await crear("por_revisar", [], ARCHIVOS, null);
+
+    comoAna();
+    assert.equal((await revisarPrecalificacion(sinLeer, 0, cambios([grado(5, [95])], "zz a mano"))).estado, "ok");
+    assert.equal(await quedan(aMano), 0);
+    const otro = await crear("por_revisar", [], [], "Zz A Mano");
+
+    assert.equal((await revisarPrecalificacion(sinLeer, 1, cambios([grado(5, [95])], "zz a mano"))).estado, "ok");
+    assert.equal(await quedan(otro), 1, "guardar otra vez no se lleva a un homónimo anotado después");
+    alPedir(() => ({}));
+  });
+
   await regla("sin saldo de IA queda por revisar a mano y se puede volver a intentar", async () => {
     const pre = await crear("por_leer", [], ARCHIVOS);
 

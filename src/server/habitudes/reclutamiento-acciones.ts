@@ -75,7 +75,9 @@ export async function guardarReclutadoHabitudesAction(
     console.error("[habitudes] Aviso o auditoría del reclutado falló:", err);
   }
 
-  revalidarReclutamiento(r.id);
+  // Con una ficha nueva no se revalida: Next repintaría `/nuevo`, cuya precalificación acaba de borrarse, y mandaría a
+  // la lista antes de que el asistente limpie el borrador y abra la ficha. El asistente refresca después de navegar.
+  if (!r.esNuevo) revalidarReclutamiento(r.id);
 
   return { estado: "ok", id: r.id };
 }

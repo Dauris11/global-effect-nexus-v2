@@ -14971,7 +14971,7 @@
       "nombres": "Nombres",
       "ayuda": "Un nombre completo por línea. Puedes pegar la lista.",
       "hecho": "{n, plural, =0 {Nadie nuevo en la lista.} one {# estudiante anotado.} other {# estudiantes anotados.}}",
-      "repetidos": "{n, plural, one {# ya estaba anotado.} other {# ya estaban anotados.}}"
+      "repetidos": "{n, plural, one {# ya estaba anotado.} other {# ya estaban anotados.}} Si es otra persona con el mismo nombre, sube su récord aparte."
     },
     "subir": {
       "abrir": "Subir récords",

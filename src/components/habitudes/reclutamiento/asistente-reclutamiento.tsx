@@ -190,7 +190,10 @@ export function AsistenteReclutamiento({
         guardadaRef.current = true;
         borrarBorrador();
         avisar({ titulo: t("savedOk") });
-        router.push(`/habitudes/visitas/reclutamiento/${r.id}`);
+        // Nueva: «atrás» no puede volver a un formulario cuya precalificación ya no existe.
+        router[esNuevo ? "replace" : "push"](`/habitudes/visitas/reclutamiento/${r.id}`);
+        // Las listas visitadas hace menos de 30 s siguen en la caché del navegador, y la acción no las revalida.
+        if (esNuevo) router.refresh();
       } else if (r.estado === "invalido" && r.faltan?.length) {
         marcar(r.faltan);
       } else {

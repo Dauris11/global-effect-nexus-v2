@@ -14971,7 +14971,7 @@
       "nombres": "Names",
       "ayuda": "One full name per line. You can paste the list.",
       "hecho": "{n, plural, =0 {No one new on the list.} one {# student listed.} other {# students listed.}}",
-      "repetidos": "{n, plural, one {# was already listed.} other {# were already listed.}}"
+      "repetidos": "{n, plural, one {# was already listed.} other {# were already listed.}} If it is a different person with the same name, upload their transcript separately."
     },
     "subir": {
       "abrir": "Upload transcripts",
