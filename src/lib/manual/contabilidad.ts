@@ -252,12 +252,12 @@ export const MANUAL_CONTABILIDAD: readonly TareaManual[] = [
     rutas: ["/contabilidad/cuentas-por-pagar"],
     permiso: "contabilidad.aprobar",
     pasos: [
-      "Haz la transferencia en el banco: el portal anota el pago, no mueve el dinero.",
+      "Si pagas por banco, haz antes la transferencia: el portal anota el pago, no mueve el dinero.",
       "Abre la cuenta por pagar y pulsa «{contab.cxp.pagar}».",
       "Elige la «{contab.cxp.formaPago}» y de qué cuenta o caja sale.",
       "Revisa la fecha y el monto. Si pagas una parte, escribe solo esa parte.",
-      "En efectivo, indica los billetes entregados.",
       "Pulsa «{contab.cxp.confirmarPago}».",
+      "Si es en efectivo, indica los billetes entregados y pulsa «{contab.cxp.confirmarPagoEfectivo}».",
     ],
     despues: "Baja el saldo de la cuenta y el del banco o la caja. Lo que falte sigue pendiente.",
     errores: [
@@ -692,6 +692,7 @@ export const MANUAL_CONTABILIDAD: readonly TareaManual[] = [
       "Dentro, crea el presupuesto de gasto o el de ingreso.",
       "Abre cada área y escribe el monto de cada mes.",
       "Revisa bien y pulsa «{contab.presupuesto.guardarMensual}».",
+      "Confirma con «{contab.presupuesto.confirmarYBloquear}» solo si está correcto: después no se puede cambiar.",
     ],
     despues: "Lo presupuestado queda bloqueado y lo ejecutado se llena solo con los asientos.",
     errores: [
