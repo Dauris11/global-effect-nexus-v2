@@ -71,6 +71,11 @@ function prepararMapa(
       /<desc id="d">[^<]*<\/desc>/,
       `<desc id="mapa-d">${descripcion}</desc>`,
     )
+    // Las otras dos ciudades iban en gris fino y sin halo: sobre las líneas de las provincias no se leían.
+    .replaceAll(
+      'font-size="14"',
+      'font-size="15" font-weight="600" style="fill:var(--tinta-2)" stroke="var(--map-pin-borde)" stroke-width="4" stroke-linejoin="round" paint-order="stroke"',
+    )
     .replace(">Santo Domingo<", `>${nombres.santoDomingo}<`)
     .replace(">Santiago<", `>${nombres.santiago}<`)
     .replace(
@@ -127,13 +132,13 @@ export async function SeccionMapa() {
 
         <div className="mt-10 grid gap-6 lg:grid-cols-12">
           {/* `mapa-host` + `rv`: cuando `useReveal` revela el mapa, el pin cae y empieza a pulsar (landing.css). */}
-          <div className="rv mapa-host rounded-card border border-linea bg-card p-4 shadow-card md:p-6 lg:col-span-7">
-            <div dangerouslySetInnerHTML={{ __html: svg }} />
+          <div className="rv mapa-host flex items-center rounded-card border border-linea bg-card p-4 shadow-card md:p-6 lg:col-span-7">
+            <div className="w-full" dangerouslySetInnerHTML={{ __html: svg }} />
           </div>
 
           <div
             style={{ "--rv-i": 1 } as React.CSSProperties}
-            className="rv flex flex-col gap-5 self-start rounded-card border border-linea bg-card p-6 shadow-card lg:col-span-5"
+            className="rv flex flex-col gap-5 rounded-card border border-linea bg-card p-5 md:p-6 shadow-card lg:col-span-5"
           >
             <h3 className="text-section font-semibold text-tinta">
               {ENTIDAD.nombre}
@@ -191,13 +196,14 @@ export async function SeccionMapa() {
               </a>
             </Fila>
 
-            {/* Cómo llegar: una app por botón, con su marca, para que cada quien abra la que usa. */}
-            <div className="border-t border-linea pt-5">
+            {/* Cómo llegar: una app por botón, con su marca, para que cada quien abra la que usa. En fila solo en tableta:
+                al lado del mapa van en lista, que además iguala el alto de las dos tarjetas cuando aún faltan datos. */}
+            <div className="mt-auto border-t border-linea pt-5">
               <p className="flex items-center gap-2 text-meta font-semibold text-tinta-3">
                 <Navigation aria-hidden className="size-4 text-marca-600" />
                 {t("comoLlegar")}
               </p>
-              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:max-lg:grid-cols-3">
                 {[
                   {
                     href: `https://www.google.com/maps/dir/?api=1&destination=${coordenadas}`,
@@ -221,10 +227,10 @@ export async function SeccionMapa() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={t("abrirEn", { app: nombre })}
-                    className="group flex min-h-11 items-center gap-2.5 rounded-control sm:flex-col sm:justify-center sm:gap-1.5 sm:py-3 sm:text-center border border-linea bg-background px-3 py-2 text-body font-semibold text-tinta transition-colors hover:border-marca-500 hover:text-marca-700 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="group flex min-h-11 items-center gap-2.5 rounded-control border border-linea-fuerte bg-card px-3 py-2 text-body font-semibold text-tinta transition-colors hover:border-marca-500 hover:bg-marca-50 hover:text-marca-700 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:max-lg:flex-col sm:max-lg:justify-center sm:max-lg:gap-1.5 sm:max-lg:py-3 sm:max-lg:text-center"
                   >
                     <Icono className="size-5 shrink-0 text-tinta-2 transition-colors group-hover:text-marca-600" />
-                    <span className="text-label sm:leading-tight">
+                    <span className="text-label sm:max-lg:leading-tight">
                       {nombre}
                     </span>
                   </a>

@@ -44,10 +44,11 @@ export async function SeccionPasos() {
         <CabeceraPregunta id="pasos-titulo" titulo={t("stepsTitle")} />
 
         <div className="rv pasos-host relative">
-          {/* Línea de la secuencia: horizontal desde md, vertical en el móvil. */}
+          {/* Línea de la secuencia: horizontal desde md, vertical en el móvil. Va del centro del primer círculo al del
+              tercero, que con las columnas alineadas al titular cae a 1/3 del ancho menos 40 px (medio círculo y su hueco). */}
           <span
             aria-hidden
-            className="absolute top-6 right-[16.66%] left-[16.66%] hidden h-px bg-linea-fuerte md:block"
+            className="absolute top-6 right-[calc(33.333%-40px)] left-6 hidden h-px bg-linea-fuerte md:block"
           />
           <span
             aria-hidden
@@ -56,7 +57,7 @@ export async function SeccionPasos() {
           {/* El avance en turquesa recorre la línea gris y va «encendiendo» cada paso al llegar. */}
           <span
             aria-hidden
-            className="pasos-linea absolute top-6 right-[16.66%] left-[16.66%] hidden h-0.5 -translate-y-px bg-marca-500 md:block"
+            className="pasos-linea absolute top-6 right-[calc(33.333%-40px)] left-6 hidden h-0.5 -translate-y-px bg-marca-500 md:block"
           />
           <span
             aria-hidden
@@ -71,7 +72,7 @@ export async function SeccionPasos() {
                 <li
                   key={n}
                   style={{ "--paso-i": n - 1 } as React.CSSProperties}
-                  className="paso group flex items-center gap-5 md:flex-col md:gap-5 md:text-center"
+                  className="paso group flex items-center gap-5 md:flex-col md:items-start md:gap-5"
                 >
                   {/* `bg-card` tapa la línea; el tono va encima porque en oscuro es translúcido. */}
                   <span className="paso-circulo relative shrink-0 rounded-full bg-card transition-transform duration-300 group-hover:-translate-y-1">
@@ -79,7 +80,7 @@ export async function SeccionPasos() {
                       <Icono aria-hidden className="size-5" />
                     </span>
                   </span>
-                  <span className="flex flex-col gap-1 md:items-center">
+                  <span className="flex flex-col gap-1">
                     <span className="font-mono text-meta text-tinta-3">
                       0{n}
                     </span>

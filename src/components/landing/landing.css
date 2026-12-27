@@ -368,6 +368,13 @@
   }
 }
 
+/* El mapa se encoge con la pantalla y sus letras con él: en el teléfono quedaban en 7 px. */
+@media (max-width: 639px) {
+  .mapa-host svg text {
+    font-size: 23px;
+  }
+}
+
 /*
  * Capa oscura del hero: un color plano, sin degradado. Oscurece todo el fotograma por igual para que
  * el blanco del titular y de los accesos (que están abajo) se lea >= 4,5:1 sobre cualquier cuadro.

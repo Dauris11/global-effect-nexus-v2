@@ -88,10 +88,10 @@ export function FiltroFaq({
               aria-pressed={activa}
               onClick={() => setCategoria(c.id)}
               className={cn(
-                "inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                "inline-flex h-9 cursor-pointer items-center rounded-full border px-3.5 text-sm font-medium pointer-coarse:h-11 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 activa
                   ? "border-primary bg-primary text-primary-foreground"
-                  : "border-linea text-tinta-2 hover:border-linea-fuerte hover:text-tinta",
+                  : "border-linea-fuerte text-tinta-2 hover:border-tinta-3 hover:text-tinta",
               )}
             >
               {c.etiqueta}

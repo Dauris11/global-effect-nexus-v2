@@ -30,8 +30,14 @@ export const BANDA = {
   blanca: "bg-card",
   /** Contenido en tarjetas blancas: el tinte de marca las despega del fondo. */
   tinte: "bg-brand-100/70 dark:bg-brand-50",
-  /** El tono del hero y del pie, para lo que se quiere destacar en medio. */
+  /** El tono del hero, para lo que se quiere destacar en medio. */
   oscura: "bg-brand-950 text-white",
+  /**
+   * Solo el pie: negro, para que cierre la página sin confundirse con la banda oscura de la descarga. Sale de `--gray-950`
+   * y no de `tinta`, que en oscuro se invierte a claro. La línea de arriba lo separa cuando la sección anterior también es
+   * oscura (tema oscuro).
+   */
+  negra: "border-t border-white/15 bg-(--gray-950) text-white",
 } as const;
 
 /**

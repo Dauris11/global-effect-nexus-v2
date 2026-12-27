@@ -17,6 +17,9 @@ import { parametros } from "@/server/parametros/consultas";
  * Al señalar, la tarjeta se llena de blanco (`.acceso`, landing.css) y el texto pasa a tinta: el
  * cambio de color es la respuesta, sin que nada cambie de sitio.
  *
+ * Tres columnas solo desde `lg`: en tableta cada tarjeta quedaba en 230 px, el título en tres líneas y la
+ * hora del comedor cortada («Cerra…»), que es justo el dato que se viene a buscar. Por eso tampoco se trunca.
+ *
  * El estado del comedor es texto con un punto de color y no una pastilla: sobre el video una pastilla
  * clara se ve como una etiqueta pegada encima. Los parámetros son `comedor.apertura` y
  * `comedor.cierre`; la hora es la de La Vega (`horaEnRD`), y la página se revalida cada 60 s.
@@ -47,20 +50,20 @@ export async function SeccionAcceso({ idioma }: { idioma: "es" | "en" }) {
         {t("quickTitle")}
       </h2>
 
-      <ul aria-label={t("quickLabel")} className="grid gap-2.5 md:grid-cols-3 md:gap-4">
+      <ul aria-label={t("quickLabel")} className="grid gap-2.5 lg:grid-cols-3 lg:gap-4">
         {tarjetas.map((tarjeta) => (
           <li key={tarjeta.clave}>
             <Link
               href={tarjeta.href}
-              className="acceso group flex h-full items-center gap-4 rounded-card border border-white/20 bg-white/10 p-3.5 text-white backdrop-blur-xl focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none md:p-5"
+              className="acceso group flex h-full items-center gap-3 rounded-card border border-white/20 bg-white/10 p-3.5 text-white backdrop-blur-xl focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none sm:gap-4 lg:p-5"
             >
-              <span className="acceso-icono flex size-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 md:size-12">
+              <span className="acceso-icono flex size-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 lg:size-12">
                 <tarjeta.icono aria-hidden className="size-5" />
               </span>
 
               <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <b className="text-[15px] leading-tight font-bold md:text-[17px]">{t(`quick_${tarjeta.clave}_title`)}</b>
-                <span className="acceso-detalle flex items-center gap-2 text-sm text-white/75">
+                <b className="text-[15px] leading-tight font-bold lg:text-[17px]">{t(`quick_${tarjeta.clave}_title`)}</b>
+                <span className="acceso-detalle flex items-center gap-2 text-sm text-white/80">
                   {tarjeta.clave === "meals" ? (
                     <>
                       <span
@@ -70,7 +73,7 @@ export async function SeccionAcceso({ idioma }: { idioma: "es" | "en" }) {
                           abierto ? "landing-vivo bg-status-success text-status-success" : "bg-status-warning",
                         )}
                       />
-                      <span className="truncate">{textoComida}</span>
+                      <span>{textoComida}</span>
                     </>
                   ) : (
                     t(`quick_${tarjeta.clave}_go`)
@@ -80,7 +83,7 @@ export async function SeccionAcceso({ idioma }: { idioma: "es" | "en" }) {
 
               <span
                 aria-hidden
-                className="acceso-flecha flex size-9 shrink-0 items-center justify-center rounded-full border border-white/25"
+                className="acceso-flecha flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-full border border-white/25"
               >
                 <ArrowUpRight className="size-[18px]" />
               </span>

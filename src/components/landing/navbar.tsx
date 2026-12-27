@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  * Encabezado fijo de la portada, 68 px, por encima del video del hero.
  *
  * Arriba es TRANSPARENTE: logo blanco, enlaces blancos y botones de cristal, porque debajo está el
- * video con su capa oscura. Al bajar más de 12 px pasa a superficie al 88 % con desenfoque, línea
+ * video con su capa oscura. Al bajar más de 12 px pasa a superficie al 95 % con desenfoque, línea
  * inferior y el logo de cada tema; sin fondo, el texto de las secciones pasaría por debajo.
  *
  * Es `fixed` y no `sticky`: el hero ocupa toda la pantalla desde arriba y la barra flota encima, sin
@@ -63,22 +63,22 @@ export function Navbar({
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-[250ms] ease-[var(--landing-ease)] motion-reduce:transition-none",
-        bajado ? "border-linea bg-surface/88 backdrop-blur-[10px]" : "border-transparent text-white",
+        bajado ? "border-linea bg-surface/95 backdrop-blur-[10px]" : "border-transparent text-white",
       )}
     >
-      <div className={cn(CONTENEDOR, "flex h-[68px] items-center gap-2.5 md:gap-6 lg:gap-3 xl:gap-6")}>
+      <div className={cn(CONTENEDOR, "flex h-[68px] items-center gap-2 sm:gap-2.5 md:gap-6 lg:gap-3 xl:gap-6")}>
         <Link
           href="/"
-          className="flex shrink-0 items-center rounded-control focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+          className={cn("flex shrink-0 items-center rounded-control focus-visible:ring-2 focus-visible:outline-none", bajado ? "focus-visible:ring-ring" : "focus-visible:ring-white")}
         >
           {/* Sobre el video, el logo blanco; al bajar, una versión por tema (texto oscuro y texto claro). */}
           {bajado ? (
             <>
-              <Image src="/logo.webp" alt={textos.logo} width={720} height={157} priority className="logo-claro h-8 w-auto sm:h-9 md:h-10" />
-              <Image src="/logo-dark.webp" alt={textos.logo} width={720} height={157} priority className="logo-oscuro h-8 w-auto sm:h-9 md:h-10" />
+              <Image src="/logo.webp" alt={textos.logo} width={720} height={157} priority className="logo-claro h-7 w-auto sm:h-9 md:h-10" />
+              <Image src="/logo-dark.webp" alt={textos.logo} width={720} height={157} priority className="logo-oscuro h-7 w-auto sm:h-9 md:h-10" />
             </>
           ) : (
-            <Image src="/logo-white.webp" alt={textos.logo} width={720} height={157} priority className="h-8 w-auto sm:h-9 md:h-10" />
+            <Image src="/logo-white.webp" alt={textos.logo} width={720} height={157} priority className="h-7 w-auto sm:h-9 md:h-10" />
           )}
         </Link>
 
@@ -88,8 +88,8 @@ export function Navbar({
               key={enlace.ancla}
               href={`#${enlace.ancla}`}
               className={cn(
-                "rounded-[8px] px-1.5 py-2 whitespace-nowrap xl:px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                bajado ? "text-tinta-2 hover:bg-surface-2 hover:text-tinta" : "text-white/85 hover:bg-white/10 hover:text-white",
+                "rounded-full px-1.5 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-none xl:px-3",
+                bajado ? "text-tinta-2 hover:bg-surface-2 hover:text-tinta focus-visible:ring-ring" : "text-white/85 hover:bg-white/10 hover:text-white focus-visible:ring-white",
               )}
             >
               {enlace.texto}
@@ -97,13 +97,14 @@ export function Navbar({
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          {/* Accesos directos a Comida y Transporte en la barra */}
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-0">
+          {/* Accesos directos a Comida y Transporte. Por debajo de 360 px no caben junto a «Entrar», que es lo que no puede
+              cortarse; allí siguen en las tarjetas del hero. */}
           <Link
             href="/comida"
             aria-label={textos.comida ?? "Inscripción de comida"}
             title={textos.comida ?? "Comida"}
-            className={cn(ICONO, bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
+            className={cn(ICONO, "max-[359px]:hidden", bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
           >
             <Utensils className="size-[18px]" />
           </Link>
@@ -112,7 +113,7 @@ export function Navbar({
             href="/transporte"
             aria-label={textos.transporte ?? "Transporte en vivo"}
             title={textos.transporte ?? "Transporte"}
-            className={cn(ICONO, bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
+            className={cn(ICONO, "max-[359px]:hidden", bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
           >
             <Bus className="size-[18px]" />
           </Link>
@@ -125,13 +126,13 @@ export function Navbar({
             hrefLang={otro}
             aria-label={textos.otroIdioma}
             title={textos.otroIdioma}
-            className={cn(ICONO, "w-auto gap-1.5 px-2.5 text-xs font-semibold uppercase", bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
+            className={cn(ICONO, "w-auto min-w-9 gap-1.5 px-2 text-xs font-semibold uppercase sm:px-3", bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
           >
             <Languages aria-hidden className="size-[18px]" />
             <span className="hidden sm:inline">{otro}</span>
           </a>
 
-          <Link href="/login" className={variantesBoton()}>
+          <Link href="/login" className={variantesBoton({ className: "boton-barrido max-sm:px-3" })}>
             <span className="hidden sm:inline">{textos.acceder}</span>
             <span className="sm:hidden">{textos.accederCorto}</span>
           </Link>
@@ -142,8 +143,8 @@ export function Navbar({
   );
 }
 
-/** Botón de icono de la barra (comida, transporte): 36 px, y 44 de objetivo con su margen. */
+/** Botón de icono de la barra (comida, transporte): 36 px, en círculo como el resto de botones. */
 const ICONO =
-  "flex size-9 items-center justify-center rounded-[8px] border transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
-const ICONO_SOLIDO = "border-linea-fuerte bg-surface text-tinta hover:bg-surface-2";
-const ICONO_CRISTAL = "border-white/25 bg-white/10 text-white backdrop-blur-md hover:bg-white/20";
+  "flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:outline-none";
+const ICONO_SOLIDO = "border-linea-fuerte bg-surface text-tinta hover:bg-surface-2 focus-visible:ring-ring";
+const ICONO_CRISTAL = "border-white/25 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 focus-visible:ring-white";

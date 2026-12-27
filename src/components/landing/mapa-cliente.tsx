@@ -63,7 +63,7 @@ export function MapaInteractivo({
 
   if (!cargado) {
     return (
-      <Button type="button" variant="secondary" size="sm" onClick={() => setCargado(true)}>
+      <Button type="button" variant="secondary" onClick={() => setCargado(true)}>
         <IconoMapa />
         {etiqueta}
       </Button>

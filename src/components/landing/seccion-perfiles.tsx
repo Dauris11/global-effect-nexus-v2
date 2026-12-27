@@ -121,7 +121,7 @@ export function SeccionPerfiles({ textos }: { textos: TextosPerfiles }) {
     return (
       <div
         key={perfil}
-        className={cn("rounded-[20px] border border-linea bg-card p-4 shadow-elevada dark:shadow-none md:p-[18px]", clase)}
+        className={cn("rounded-hoja border border-linea bg-card p-4 shadow-elevada md:p-5 dark:shadow-none", clase)}
       >
         <div className="mb-3.5 flex items-center gap-1.5">
           <i className="size-2.5 rounded-full bg-linea-fuerte" />
@@ -139,10 +139,10 @@ export function SeccionPerfiles({ textos }: { textos: TextosPerfiles }) {
           return (
             <div
               key={fila.titulo}
-              className="mb-2 flex items-center gap-3 rounded-[12px] border border-linea bg-surface-2 p-3 last:mb-0"
+              className="mb-2 flex items-center gap-3 rounded-control border border-linea bg-surface-2 p-3 last:mb-0"
             >
               <Icono className="size-4 shrink-0 text-tinta-2" />
-              <b className="min-w-0 flex-1 truncate text-sm font-semibold text-tinta">{fila.titulo}</b>
+              <b className="min-w-0 flex-1 text-sm leading-snug font-semibold text-tinta">{fila.titulo}</b>
               <StatusBadge status={estado} label={fila.estado} />
             </div>
           );
@@ -158,7 +158,7 @@ export function SeccionPerfiles({ textos }: { textos: TextosPerfiles }) {
         <div
           role="tablist"
           aria-label={textos.pestanas}
-          className="relative mb-7 inline-flex max-w-full gap-1 rounded-[12px] border border-linea bg-card p-1"
+          className="sin-barra relative mb-8 inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-linea bg-card p-1"
         >
           {PERFILES.map((perfil, indice) => (
             <button
@@ -175,7 +175,7 @@ export function SeccionPerfiles({ textos }: { textos: TextosPerfiles }) {
               onClick={() => elegir(perfil)}
               onKeyDown={(evento) => alTeclear(evento, indice)}
               className={cn(
-                "relative isolate rounded-[9px] px-3 py-2.5 text-sm font-semibold transition-colors duration-[160ms] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-4",
+                "relative isolate min-h-10 shrink-0 rounded-full px-2.5 text-[13px] font-semibold whitespace-nowrap transition-colors duration-[160ms] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-5 sm:text-sm pointer-coarse:min-h-11",
                 activo === perfil ? "text-primary-foreground" : "text-tinta-2 hover:text-tinta",
               )}
             >
@@ -184,7 +184,7 @@ export function SeccionPerfiles({ textos }: { textos: TextosPerfiles }) {
                   layoutId="perfil-pastilla"
                   aria-hidden
                   className="absolute inset-0 -z-10 bg-primary"
-                  style={{ borderRadius: 9 }}
+                  style={{ borderRadius: 9999 }}
                   transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
                 />
               )}
@@ -209,7 +209,7 @@ export function SeccionPerfiles({ textos }: { textos: TextosPerfiles }) {
                     className={cn("flex items-center gap-3.5 border-b border-brand-200 py-3.5 last:border-b-0", cambiado && "perfil-fila")}
                     style={{ "--paso": i } as React.CSSProperties}
                   >
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-card text-[13px] font-bold text-marca-700">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-[13px] font-bold text-marca-700">
                       {i + 1}
                     </span>
                     <b className="font-semibold text-tinta">{accion.titulo}</b>
