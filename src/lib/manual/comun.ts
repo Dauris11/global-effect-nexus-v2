@@ -285,7 +285,7 @@ export const MANUAL_COMUN: readonly TareaManual[] = [
       "Sube el flyer y escribe qué dice, para quien no puede verlo.",
       "Revisa y pulsa «{servicioMensual.reunionMensual.guardar}».",
     ],
-    despues: "Sale en la agenda de todos y, desde 31 días antes, en la portada pública. Si cambias el día, la hora o el lugar, o la cancelas, se avisa a todas las cuentas.",
+    despues: "Sale en la agenda de todos y en la portada pública cuando es la próxima. Si cambias el día, la hora o el lugar, o la cancelas, se avisa a todas las cuentas.",
     errores: [
       { pasa: "{servicioMensual.reunionMensual.error.fecha}", hacer: "Revisa que elegiste el mes al que cuenta la reunión." },
       { pasa: "{servicioMensual.reunionMensual.error.flyer}", hacer: "Guarda el flyer como imagen y súbelo otra vez." },

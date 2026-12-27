@@ -73,13 +73,13 @@ const leerPortada = unstable_cache(
 /** El día entra en la clave: la reunión de ayer desaparece a medianoche sin que nadie toque nada. */
 const leerReunion = unstable_cache((hoy: string) => proximaReunion(hoy), ["portada-reunion"], { tags: [TAG_LANDING], revalidate: 300 });
 
-/** La próxima reunión mensual, si la hay en los próximos 31 días: antes, la portada anunciaría algo que aún puede cambiar. */
+/** La próxima reunión mensual. La que alguien configuró sale enseguida; la fecha automática, solo desde 31 días antes. */
 export async function reunionDePortada(): Promise<ReunionMensual | null> {
   try {
     const hoy = diaEnRD();
     const r = await leerReunion(hoy);
 
-    return r && r.fecha <= masDias(hoy, 31) ? r : null;
+    return r && (r.flyer || r.hora || r.lugar || r.fecha <= masDias(hoy, 31)) ? r : null;
   } catch (error) {
     console.error("[landing] no se pudo leer la reunión mensual", error);
 

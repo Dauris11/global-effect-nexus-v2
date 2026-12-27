@@ -2,7 +2,7 @@
 // Uso: npx tsx scripts/probar-reunion-acciones-bd.ts
 import assert from "node:assert/strict";
 
-import { entrar, formulario } from "./dobles-de-acciones";
+import { alPedir, entrar, formulario, red } from "./dobles-de-acciones";
 import { aplicarMigracion, becadoDePrueba, enPrueba } from "./base-en-transaccion";
 
 await enPrueba(async (una) => {
@@ -54,7 +54,30 @@ await enPrueba(async (una) => {
   assert.deepEqual([await avisos(yo.usuario), await avisos(chofer), await avisos(admin)], [1, 1, 0], "a todos menos a quien la guardó");
   assert.equal((await futura({ reunion_fecha: manana, reunion_hora: "09:00", reunion_lugar: "Zz salón", descripcion: "Zz" })).estado, "ok");
   assert.equal(await avisos(yo.usuario), 1, "cambiar la descripción no avisa");
+  // El flyer sube como archivo, se conserva al editar otra cosa, sale en la portada y se puede quitar.
+  const { reunionDePortada } = await import("../src/server/landing/consultas");
+  const conFlyer = (campos: Record<string, string>, bytes?: number[]) => {
+    const f = formulario({ mes: mesDe, reunion_fecha: manana, reunion_hora: "09:00", reunion_lugar: "Zz salón", flyer_alt: "Zz flyer", ...campos });
+
+    if (bytes) f.set("flyer", new File([new Uint8Array(bytes)], "flyer.png", { type: "image/png" }));
+
+    return guardarReunionMensual({ estado: "inicial" }, f);
+  };
+  alPedir(() => ({ Key: "zz", Id: "zz" }));
+  assert.equal((await conFlyer({}, [60, 115, 118, 103, 62, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])).estado, "flyer", "lo que no es imagen no sube, aunque diga png");
+  assert.equal((await conFlyer({}, [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82])).estado, "ok");
+  const conFoto = (await reunionDePortada())!;
+  assert.ok(conFoto.flyer?.endsWith(".png") && conFoto.flyer_alt === "Zz flyer" && conFoto.lugar === "Zz salón");
+  assert.equal((await conFlyer({ descripcion: "Zz otra" })).estado, "ok");
+  assert.equal((await reunionDePortada())!.flyer, conFoto.flyer);
+  assert.equal((await conFlyer({ quitar_flyer: "1" })).estado, "ok");
+  assert.equal((await reunionDePortada())!.flyer, null);
+  assert.equal(await avisos(yo.usuario), 1, "el flyer no avisa");
+  assert.ok(red.every((p) => p.url.includes("/storage/")), "solo Storage: ningún correo");
+  console.log("✓ el flyer sube, se conserva, sale en la portada y se quita; no se envía ningún correo");
+
   assert.equal((await futura({ sin_reunion: "1", reunion_fecha: manana })).estado, "ok");
+  assert.notEqual((await reunionDePortada())?.mes, mesDe, "cancelada, sale de la portada");
   assert.equal(await avisos(yo.usuario), 2, "cancelarla sí");
   assert.equal((await una("SELECT enlace FROM notificacion WHERE usuario_id = $1 LIMIT 1", [yo.usuario])).enlace, "/portal/estudiante/calendario");
   console.log("✓ administración configura; mover o cancelar avisa a todas las cuentas");

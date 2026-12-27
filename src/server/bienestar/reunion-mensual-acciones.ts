@@ -149,6 +149,8 @@ export async function guardarReunionMensual(_previo: EstadoReunionMensual, datos
     );
 
     await subido?.soltar();
+    // Ya guardado: si algo falla después, el flyer nuevo no se borra.
+    subido = null;
     await borrarPortada(flyerViejo);
     const ahora = (await fechasDelMes(mes))!;
 
