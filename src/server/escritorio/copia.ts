@@ -5,10 +5,12 @@ import { consultar } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { retencionesFactura } from "@/server/contabilidad/configuracion/consultas";
 import { tiposGastoFactura } from "@/server/contabilidad/proveedores/consultas";
+import { puedeOperar, TIPOS_OPERACION } from "@/server/escritorio/operaciones";
+import { choferesActivos } from "@/server/transporte/combustible";
 
 /**
- * Lo que la app guarda en la PC para seguir trabajando sin internet: lo justo para registrar caja y facturas. Nunca
- * nómina, costo por estudiante, cuentas bancarias de proveedores ni la contraseña de nadie. Se reemplaza entera cada vez:
+ * Lo que la app guarda en la PC para seguir trabajando sin internet: lo justo para registrar y consultar.
+ * Nunca nómina, costo por estudiante, saldos de banco, cuentas bancarias de nadie ni contraseñas. Se reemplaza entera cada vez:
  * con este volumen, llevar la cuenta de qué cambió sería más código y más formas de quedar desfasado.
  */
 
@@ -24,7 +26,7 @@ const cuentasCon = (columna: "agregar_a_caja_ingreso" | "agregar_a_caja_egreso" 
   );
 
 export async function copiaDeTrabajo(usuario: UsuarioSesion) {
-  const [cajas, ingreso, egreso, gastoCaja, gastoFactura, retenciones, proveedores, mesesCerrados, movimientos, facturas] = await Promise.all([
+  const [cajas, ingreso, egreso, gastoCaja, gastoFactura, retenciones, proveedores, mesesCerrados, movimientos, facturas, catalogo, bancos, donantes, fondos, choferes] = await Promise.all([
     consultar(
       `SELECT c.id, c.nombre, c.tipo, c.moneda, c.saldo_actual::float8 AS saldo,
               coalesce(c.abierta, true) AS abierta, c.desglose_configurado AS "desgloseListo",
@@ -40,7 +42,8 @@ export async function copiaDeTrabajo(usuario: UsuarioSesion) {
     tiposGastoFactura(),
     retencionesFactura(true),
     consultar(
-      `SELECT id, coalesce(nullif(nombre_comercial, ''), nombre) AS nombre, identificacion, condiciones_pago_dias::int AS dias
+      `SELECT id, coalesce(nullif(nombre_comercial, ''), nombre) AS nombre, identificacion, condiciones_pago_dias::int AS dias,
+              tipo, contacto, telefono, email, direccion, actividad_economica AS actividad
          FROM contabilidad.proveedor WHERE estado = 'activo' ORDER BY 2`,
     ),
     // Para avisar antes de guardar, no para decidir: quien decide es la base al subir.
@@ -61,11 +64,19 @@ export async function copiaDeTrabajo(usuario: UsuarioSesion) {
         WHERE f.fecha_emision >= date_trunc('month', (now() AT TIME ZONE 'America/Santo_Domingo') - interval '1 month')::date
         ORDER BY f.fecha_emision DESC, f.numero DESC LIMIT 500`,
     ),
+    // El catálogo entero, para consultarlo; `usable` dice cuáles admite un asiento.
+    consultar(`SELECT id, codigo, nombre, (admite_movimiento AND activa) AS usable FROM contabilidad.cuenta_contable WHERE activa ORDER BY string_to_array(codigo, '.')::int[]`),
+    // Solo el nombre: ni número de cuenta ni saldo salen del portal.
+    consultar(`SELECT id, nombre, moneda FROM contabilidad.cuenta_bancaria WHERE estado = 'activa' ORDER BY nombre`),
+    consultar(`SELECT id, nombre_razon_social AS nombre FROM contabilidad.tercero WHERE es_donante AND activo ORDER BY 2`),
+    consultar(`SELECT id, nombre FROM contabilidad.fondo ORDER BY nombre`),
+    choferesActivos(),
   ]);
 
   const copia = {
+    // Sigue en 1 al añadir campos: una app instalada con la versión anterior rechazaría otro número y se quedaría sin copia.
     formato: 1,
-    usuario: { id: usuario.id, nombre: usuario.nombre, puedeRegistrar: usuarioTienePermiso(usuario, "contabilidad.registrar") },
+    usuario: { id: usuario.id, nombre: usuario.nombre, puedeRegistrar: usuarioTienePermiso(usuario, "contabilidad.registrar"), puede: TIPOS_OPERACION.filter((tipo) => puedeOperar(usuario, tipo)) },
     cajas,
     cuentas: { ingreso, egreso, gastoCaja, gastoFactura },
     retenciones,
@@ -73,6 +84,11 @@ export async function copiaDeTrabajo(usuario: UsuarioSesion) {
     mesesCerrados: mesesCerrados.map((m) => m.mes),
     movimientos,
     facturas,
+    catalogo,
+    bancos,
+    donantes,
+    fondos,
+    choferes,
   };
   return { copia, version: `"${createHash("sha256").update(JSON.stringify(copia)).digest("base64url").slice(0, 32)}"` };
 }

@@ -171,7 +171,7 @@ function volverDeGoogle(enlace) {
   void vista.webContents.loadURL(destino).catch(() => {});
 }
 
-async function pedir(ses, ruta, { metodo = "GET", cabeceras = {}, cuerpo } = {}) {
+async function pedir(ses, ruta, { metodo = "GET", cabeceras = {}, cuerpo, bytes } = {}) {
   const r = await ses.fetch(portal + ruta, {
     method: metodo,
     credentials: "include",
@@ -184,9 +184,9 @@ async function pedir(ses, ruta, { metodo = "GET", cabeceras = {}, cuerpo } = {})
       "x-equipo": base.equipo(),
       "x-equipo-nombre": encodeURIComponent(hostname().slice(0, 80)),
       "x-equipo-version": app.getVersion(),
-      ...(cuerpo && { "content-type": "application/json" }),
+      ...((cuerpo || bytes) && { "content-type": bytes ? "application/octet-stream" : "application/json" }),
     },
-    body: cuerpo && JSON.stringify(cuerpo),
+    body: bytes ?? (cuerpo && JSON.stringify(cuerpo)),
   });
   return { codigo: r.status, cabeceras: r.headers, json: r.status === 204 ? null : await r.json().catch(() => null) };
 }
@@ -199,8 +199,8 @@ function puente() {
       if (cual === "portal" && falloPortal) recargarPortal();
       ver(cual === "portal" ? "portal" : "registro");
     },
-    registrar: (op) => motor.registrar({ tipo: String(op?.tipo), datos: Object(op?.datos) }),
-    corregir: (id, datos) => motor.corregir(String(id), Object(datos)),
+    registrar: (op) => motor.registrar({ tipo: String(op?.tipo), datos: Object(op?.datos), foto: op?.foto }),
+    corregir: (id, datos, foto) => motor.corregir(String(id), Object(datos), foto),
     descartar: (id) => motor.descartar(String(id)),
     sincronizar: () => motor.sincronizar(),
     completa: () => irA("/contabilidad"),

@@ -38,10 +38,12 @@ const servidor = http.createServer(async (req, res) => {
   if (sinContabilidad) return res.writeHead(403, { "content-type": "application/json" }).end('{"error":"sin_permiso"}');
   if (!conSesion(req)) return res.writeHead(401, { "content-type": "application/json" }).end('{"error":"sin_sesion"}');
   assert.match(req.headers["x-equipo"], /^[0-9a-f-]{36}$/);
-  let cuerpo = "";
-  for await (const parte of req) cuerpo += parte;
+  const partes = [];
+  for await (const parte of req) partes.push(parte);
+  const bytes = Buffer.concat(partes);
+  const cuerpo = req.headers["content-type"]?.includes("json") ? bytes.toString() : "";
   try {
-    const r = await p.pedir(req.url, { metodo: req.method, cabeceras: req.headers, cuerpo: cuerpo && JSON.parse(cuerpo) });
+    const r = await p.pedir(req.url, { metodo: req.method, cabeceras: req.headers, cuerpo: cuerpo && JSON.parse(cuerpo), bytes });
     const nueva = renovar && { "set-cookie": galleta() };
     renovar = false;
     res.writeHead(r.codigo, { ...nueva, "content-type": "application/json", ...Object.fromEntries(r.cabeceras) }).end(r.json ? JSON.stringify(r.json) : undefined);
@@ -153,10 +155,91 @@ async function sistema({ app, pagina }) {
   assert.equal(await app.evaluate(() => g.principal.isVisible()), true);
   console.log("✓ con la ventana cerrada sigue avisando, y al volver está el portal");
 }
+/** Los registros que no son de caja, con sus formularios de verdad. */
+async function registros(b) {
+  const { pagina } = b;
+  const abrirForm = async (texto) => {
+    await pagina.locator("#acciones button", { hasText: texto }).click();
+    await pagina.locator("#formulario[open]").waitFor();
+  };
+  // De uno en uno: el teclado es uno solo, y a la vez se mezclan los campos.
+  const poner = async (campos) => {
+    for (const [n, v] of Object.entries(campos)) await pagina.locator(`#formulario [name=${n}]`).fill(v);
+  };
+  const elegir = (n, label) => pagina.locator(`#formulario [name=${n}]`).selectOption({ label });
+  const guardar = async () => {
+    await pagina.locator("#formulario .principal").click();
+    await pagina.locator("#formulario[open]").waitFor({ state: "hidden", timeout: 5000 }).catch(async () => assert.fail(await pagina.evaluate(() => `no se guardó: ${document.querySelector("#formulario .error").textContent} ${[...document.querySelectorAll("#formulario :invalid")].map((c) => `${c.name}: ${c.validationMessage}`).join("; ")}`)));
+  };
+  const png = await b.app.evaluate(({ nativeImage }) => nativeImage.createFromBitmap(Buffer.alloc(3000 * 300 * 4, 200), { width: 3000, height: 300 }).toPNG().toString("base64"));
+  p.red = false;
+
+  await abrirForm(/^(Proveedor|Supplier)$/);
+  await poner({ identificacion: "131-00000-1", nombre: "Zeta", actividad_economica: "Venta", direccion: "La Vega" });
+  await pagina.locator("[name=proposito]").selectOption("gasto");
+  await foto(b, "10-proveedor");
+  await guardar();
+
+  await abrirForm(/^(Factura|Invoice)$/);
+  await elegir("proveedor", "Zeta");
+  await elegir("cuenta_gasto_id", "Materiales");
+  await poner({ subtotal: "100", concepto: "Con proveedor nuevo" });
+  await guardar();
+
+  await abrirForm(/^(Combustible|Fuel)$/);
+  await elegir("chofer", "Pedro");
+  await poner({ galones: "10", estacion: "Texaco" });
+  await elegir("origen", "Caja chica");
+  assert.equal(await pagina.locator("#formulario [name=monto]").isVisible(), false, "de caja, el monto sale del conteo");
+  await pagina.locator("[data-valor='500']").fill("1");
+  await pagina.locator("#formulario input[type=file]").setInputFiles({ name: "recibo.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  await foto(b, "11-combustible");
+  await guardar();
+
+  await abrirForm(/^(Donación|Donation)$/);
+  await elegir("tercero", "Iglesia Amiga");
+  await elegir("bancoId", "Banco en pesos");
+  await poner({ monto: "5000" });
+  await foto(b, "12-donacion");
+  await guardar();
+
+  await abrirForm(/^(Solicitud de pago|Payment request)$/);
+  await poner({ titulo: "Reparar el aire", monto: "250" });
+  await guardar();
+
+  await abrirForm(/^(Asiento|Journal entry)$/);
+  await poner({ concepto: "Ajuste de prueba" });
+  const linea = (i) => pagina.locator(".lineas > div").nth(i);
+  await linea(0).locator("select").selectOption("52");
+  await linea(0).locator(".debe").fill("75.50");
+  await linea(1).locator("select").selectOption("11");
+  await pagina.locator("#formulario .principal").click();
+  await pagina.locator("#formulario .error:not([hidden])").waitFor();
+  await linea(1).locator(".haber").fill("75.50");
+  await foto(b, "13-asiento");
+  await guardar();
+  assert.equal(await pagina.locator("#lista .pendiente").count(), 6);
+  await foto(b, "14-por-subir");
+
+  await pagina.locator("#filtros button", { hasText: /Catálogo|Chart/ }).click();
+  await pagina.locator("#filtrar").fill("BÉCAS");
+  assert.equal(await pagina.locator("#lista li").count(), 1);
+  await foto(b, "15-catalogo");
+  await pagina.locator("#filtros button").first().click();
+
+  p.red = true;
+  await hasta(async () => p.recibidas.length >= 7, "sube todo");
+  await espera(pagina, /Al día|Up to date/);
+  assert.deepEqual(p.recibidas.slice(1).map((o) => o.tipo).sort(), ["asiento_borrador", "combustible", "donacion", "factura_borrador", "proveedor", "solicitud_pago"]);
+  const [cargada] = p.recibidas.filter((o) => o.tipo === "combustible");
+  assert.equal(cargada.datos.adjunto.mime, "image/jpeg");
+  assert.equal(p.fotos.size, 1);
+  console.log("✓ proveedor, factura con él, combustible con foto, donación, solicitud y asiento: sin internet se anotan y al volver suben");
+}
+const espera = (pg, texto) => pg.locator("#estado", { hasText: texto }).waitFor({ timeout: 15000 });
 let vivo;
 try {
   const a = (vivo = await abrir());
-  const espera = (pg, texto) => pg.locator("#estado", { hasText: texto }).waitFor({ timeout: 15000 });
   await espera(a.pagina, /Entra al portal|Sign in/);
   // Google: sale al navegador (aquí se anota en vez de abrirlo) y vuelve por el enlace propio.
   await a.app.evaluate(({ BrowserWindow, shell }) => {
@@ -217,6 +300,8 @@ try {
   await b.pagina.locator("#acciones button").nth(3).click();
   await foto(b, "5-factura");
   console.log("✓ el formulario de factura abre");
+  await b.pagina.locator("#formulario .pie .suave").click();
+  await registros(b);
   assert.equal(vistas.at(-1), true, "el portal se vuelve a cargar con la sesión renovada");
   console.log("✓ con «confiar en este dispositivo» no hay que entrar otra vez");
 

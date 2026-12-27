@@ -6,7 +6,7 @@ contextBridge.exposeInMainWorld("escritorio", {
   estado: () => ipcRenderer.invoke("estado"),
   ver: (cual) => ipcRenderer.invoke("ver", cual),
   registrar: (operacion) => ipcRenderer.invoke("registrar", operacion),
-  corregir: (id, datos) => ipcRenderer.invoke("corregir", id, datos),
+  corregir: (id, datos, foto) => ipcRenderer.invoke("corregir", id, datos, foto),
   descartar: (id) => ipcRenderer.invoke("descartar", id),
   sincronizar: () => ipcRenderer.invoke("sincronizar"),
   completa: () => ipcRenderer.invoke("completa"),

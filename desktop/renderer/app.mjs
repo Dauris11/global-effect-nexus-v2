@@ -31,23 +31,44 @@ function fila({ icono, titulo, detalle, nota, monto, estado, acciones }) {
     acciones && el("div", { className: "botones" }, ...acciones));
 }
 
+const PREFIJO = { caja_ingreso: "CJ-", caja_egreso: "CJ-", caja_chica_gasto: "CJ-", factura_borrador: "FP-", solicitud_pago: "#", donacion: "DON-", asiento_borrador: "AS-" };
+const SALE = ["caja_egreso", "caja_chica_gasto", "factura_borrador", "solicitud_pago", "combustible"];
+
+const plano = (v) => String(v ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** ¿Alguno de esos datos lleva lo que se escribió? Sin tildes ni mayúsculas. */
+const casa = (...valores) => plano(valores.join(" ")).includes(plano($("#filtrar").value.trim()));
+
 function filas(e) {
   const caja = new Map(e.copia.cajas.map((c) => [c.id, c]));
   if (filtro === "movimientos") {
-    return e.copia.movimientos.map((m) => fila({ icono: m.tipo === "ingreso" ? "" : "sale", titulo: m.concepto, detalle: [`CJ-${m.numero}`, dia(m.fecha), t.mov[m.tipo] ?? m.tipo, caja.get(m.cajaId)?.nombre].filter(Boolean).join(" · "), monto: dinero(m.monto, caja.get(m.cajaId)?.moneda) }));
+    return e.copia.movimientos.filter((m) => casa(m.concepto, m.numero, m.entregadoA)).map((m) => fila({ icono: m.tipo === "ingreso" ? "" : "sale", titulo: m.concepto, detalle: [`CJ-${m.numero}`, dia(m.fecha), t.mov[m.tipo] ?? m.tipo, caja.get(m.cajaId)?.nombre].filter(Boolean).join(" · "), monto: dinero(m.monto, caja.get(m.cajaId)?.moneda) }));
   }
   if (filtro === "facturas") {
-    return e.copia.facturas.map((f) => fila({ titulo: f.proveedor, detalle: [`FP-${f.numero}`, dia(f.fecha), f.ncf, f.concepto].filter(Boolean).join(" · "), monto: dinero(f.total, f.moneda) }));
+    return e.copia.facturas.filter((f) => casa(f.proveedor, f.concepto, f.ncf, f.numero)).map((f) => fila({ titulo: f.proveedor, detalle: [`FP-${f.numero}`, dia(f.fecha), f.ncf, f.concepto].filter(Boolean).join(" · "), monto: dinero(f.total, f.moneda) }));
+  }
+  if (filtro === "catalogo") return (e.copia.catalogo ?? []).filter((c) => casa(c.codigo, c.nombre)).map((c) => fila({ titulo: `${c.codigo} · ${c.nombre}`, detalle: c.usable ? "" : t.deGrupo, monto: "" }));
+  if (filtro === "proveedores") {
+    return e.copia.proveedores.filter((p) => casa(p.nombre, p.identificacion, p.contacto)).map((p) => fila({ titulo: p.nombre, detalle: [p.identificacion, p.contacto, p.telefono, p.email, p.direccion].filter(Boolean).join(" · "), monto: p.dias ? t.credito(p.dias) : t.contado }));
   }
   return [...e.cola].reverse().map((o) => {
-    const factura = o.tipo === "factura_borrador";
-    const numero = o.resultado ? `${factura ? "FP" : "CJ"}-${o.resultado.numero}` : o.provisional;
+    const d = o.datos;
+    const numero = o.resultado?.numero ? `${PREFIJO[o.tipo]}${o.resultado.numero}` : o.provisional;
+    const nombre = (lista, id) => (lista ?? []).find((x) => x.id === id)?.nombre;
+    const cajaOBanco = caja.get(d.cajaId)?.nombre ?? nombre(e.copia.bancos, d.bancoId);
+    const [titulo, con, monto] = {
+      factura_borrador: () => [d.concepto, nombre(e.copia.proveedores, d.proveedor), dinero(Number(d.subtotal), d.moneda)],
+      solicitud_pago: () => [d.titulo, d.detalle, dinero(Number(d.monto), "USD")],
+      donacion: () => [nombre(e.copia.donantes, d.tercero) ?? t.tipo.donacion, d.descripcion || cajaOBanco, dinero(Number(d.monto), d.moneda)],
+      combustible: () => [[t.tipo.combustible, d.estacion].filter(Boolean).join(" · "), [nombre(e.copia.choferes, d.chofer), cajaOBanco].filter(Boolean).join(" · "), dinero(Number(d.monto))],
+      proveedor: () => [d.nombre, d.identificacion, ""],
+      asiento_borrador: () => [d.concepto, "", dinero(d.lineas.reduce((s, l) => s + Number(l.debe || 0), 0))],
+    }[o.tipo]?.() ?? [d.concepto, cajaOBanco, dinero(d.monto, caja.get(d.cajaId)?.moneda)];
     return fila({
-      icono: o.tipo === "caja_ingreso" ? "" : "sale",
-      titulo: o.datos.concepto,
-      detalle: [numero, dia(o.datos.fecha ?? o.datos.fecha_emision), t.tipo[o.tipo], factura ? e.copia.proveedores.find((p) => p.id === o.datos.proveedor)?.nombre : caja.get(o.datos.cajaId)?.nombre].filter(Boolean).join(" · "),
+      icono: SALE.includes(o.tipo) ? "sale" : "",
+      titulo,
+      detalle: [numero, (d.fecha || d.fecha_emision) && dia(d.fecha || d.fecha_emision), t.tipo[o.tipo], con, d.adjunto && t.conFoto].filter(Boolean).join(" · "),
       nota: o.distinta ? t.distinta : o.error && (t.error[o.error] ?? t.error.error),
-      monto: factura ? dinero(Number(o.datos.subtotal), o.datos.moneda) : dinero(o.datos.monto, caja.get(o.datos.cajaId)?.moneda),
+      monto,
       estado: o.estado,
       acciones: o.estado !== "subida" && [
         el("button", { type: "button", className: "suave", onclick: () => abrirFormulario(ultimo, o.tipo, o) }, t.corregir),
@@ -59,11 +80,17 @@ function filas(e) {
 
 function descartar(id) {
   const d = $("#pregunta");
+  const error = el("p", { className: "error", role: "alert", hidden: true });
+  const hacer = async () => {
+    const r = await escritorio.descartar(id).catch(() => ({ ok: false, error: "error" }));
+    if (r.ok) return d.close();
+    [error.textContent, error.hidden] = [t.error[r.error] ?? t.error.error, false];
+  };
   d.replaceChildren(
-    el("p", {}, t.descartarPregunta),
+    el("p", {}, t.descartarPregunta), error,
     el("div", { className: "pie" },
       el("button", { type: "button", className: "suave", onclick: () => d.close() }, t.cancelar),
-      el("button", { type: "button", className: "peligro", onclick: () => void escritorio.descartar(id).finally(() => d.close()) }, t.descartar)));
+      el("button", { type: "button", className: "peligro", onclick: () => void hacer() }, t.descartar)));
   d.showModal();
 }
 
@@ -96,14 +123,23 @@ function pintar(e) {
   $("#contenido h1").textContent = t.titulo;
   Object.assign($("#completa"), { textContent: t.completa, hidden: e.conexion !== "en_linea", onclick: () => escritorio.completa() });
   $("#cajas").replaceChildren(...e.copia.cajas.map((c) => el("article", {}, el("p", { className: "meta" }, c.nombre), el("strong", {}, dinero(c.saldo, c.moneda)), c.tipo === "caja" && !c.abierta && el("span", { className: "pastilla" }, t.cajaCerrada))));
-  $("#acciones").hidden = !e.copia.usuario.puedeRegistrar;
-  $("#filtros").replaceChildren(...Object.entries(t.filtro).map(([clave, nombre]) => el("button", { type: "button", role: "tab", ariaSelected: String(filtro === clave), onclick: () => { filtro = clave; pintar(ultimo); } }, clave === "cola" && e.cuenta.pendientes + e.cuenta.atencion ? `${nombre} (${e.cuenta.pendientes + e.cuenta.atencion})` : nombre)));
+  // Una copia guardada por la versión anterior no trae la lista: valen las cuatro de siempre.
+  const puede = e.copia.usuario.puede ?? (e.copia.usuario.puedeRegistrar ? ["caja_ingreso", "caja_egreso", "caja_chica_gasto", "factura_borrador"] : []);
+  $("#acciones").hidden = !puede.length;
+  for (const b of $("#acciones").children) b.hidden = !puede.includes(b.dataset.tipo);
+  $("#filtrar").hidden = filtro === "cola";
+  $("#filtros").replaceChildren(...Object.entries(t.filtro).map(([clave, nombre]) => el("button", { type: "button", role: "tab", ariaSelected: String(filtro === clave), onclick: () => { filtro = clave; $("#filtrar").value = ""; pintar(ultimo); } }, clave === "cola" && e.cuenta.pendientes + e.cuenta.atencion ? `${nombre} (${e.cuenta.pendientes + e.cuenta.atencion})` : nombre)));
   const lista = filas(e);
-  $("#lista").replaceChildren(...(lista.length ? lista : [el("li", { className: "vacio" }, t.vacio[filtro])]));
+  $("#lista").replaceChildren(...(lista.length ? lista : [el("li", { className: "vacio" }, $("#filtrar").value ? t.sinResultados : t.vacio[filtro])]));
 }
 
 document.documentElement.lang = idioma;
-$("#acciones").replaceChildren(...Object.entries(t.tipo).map(([tipo, nombre]) => el("button", { type: "button", className: "principal", onclick: () => abrirFormulario(ultimo, tipo) }, nombre)));
+$("#acciones").replaceChildren(...Object.entries(t.tipo).map(([tipo, nombre]) => {
+  const b = el("button", { type: "button", className: "suave", onclick: () => abrirFormulario(ultimo, tipo) }, nombre);
+  b.dataset.tipo = tipo;
+  return b;
+}));
+Object.assign($("#filtrar"), { placeholder: t.filtrar, ariaLabel: t.filtrar, oninput: () => pintar(ultimo) });
 Object.assign($("#menu"), { hidden: escritorio.esMac, ariaLabel: t.menu, title: t.menu, onclick: () => escritorio.menu() });
 $("#menu").append(...[0, 1, 2].map(() => el("i")));
 

@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 
 import { usuarioVerificado } from "@/lib/auth";
+import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { contextoDe } from "@/server/contabilidad/sesion";
 import { accesoEscritorio, respuestaDeAcceso } from "@/server/escritorio/acceso";
 import { aplicarOperacion, type RespuestaOperacion } from "@/server/escritorio/operaciones";
@@ -23,7 +24,10 @@ export async function POST(peticion: Request) {
   for (const operacion of cuerpo.operaciones) respuestas.push(await aplicarOperacion(acceso.usuario, contexto, acceso.dispositivoId, operacion));
 
   if (respuestas.some((r) => r.estado === "aplicada")) {
-    for (const ruta of ["cajas", "proveedores", "asientos"]) revalidatePath(`/[locale]/contabilidad/${ruta}`, "layout");
+    for (const ruta of ["cajas", "proveedores", "asientos", "donaciones", "combustible"]) revalidatePath(`/[locale]/contabilidad/${ruta}`, "layout");
+    revalidatePath("/[locale]/solicitudes", "page");
+    // Una solicitud de pago deja avisos para quien la aprueba: que salgan ya, no con el cron.
+    programarDespachoCorreo();
   }
   return Response.json({ respuestas }, { headers: { "Cache-Control": "no-store" } });
 }

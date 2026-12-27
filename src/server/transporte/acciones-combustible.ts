@@ -4,15 +4,13 @@ import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
-import { MOTIVO_MINIMO_ANULAR, SALTO_MAXIMO_KM, type ErrorPagoCombustible, type OrigenCombustible } from "@/lib/combustible";
-import { ncfValido } from "@/lib/contabilidad/identificacion";
+import { MOTIVO_MINIMO_ANULAR, type ErrorPagoCombustible, type OrigenCombustible } from "@/lib/combustible";
 import { enTransaccionComo } from "@/lib/db";
-import { claveDia } from "@/lib/fechas";
 import { borrarDocumento, subirMaterial } from "@/lib/supabase/almacen";
 import { contextoDe } from "@/server/contabilidad/sesion";
 import { leerArchivo } from "@/server/subidas/leer";
-import { choferesActivos, ultimoOdometro } from "./combustible";
-import { anularPago, clavePago, pagarCarga } from "./combustible-dinero";
+import { anularPago, clavePago } from "./combustible-dinero";
+import { insertarCarga, revisarCarga, type ErrorCarga } from "./combustible-registro";
 
 /**
  * Cargas de combustible de la guagua (0211). Las registra contabilidad (0227): el chofer no usa el portal para
@@ -25,14 +23,8 @@ export type EstadoCarga = {
     | "inicial"
     | "ok"
     | "invalida"
-    | "galones_invalidos"
-    | "monto_invalido"
-    | "odometro_invalido"
-    | "odometro_retrocede"
-    | "fecha_invalida"
     | "recibo_invalido"
-    | "chofer_invalido"
-    | "ncf_invalido"
+    | ErrorCarga
     | ErrorPagoCombustible
     | "error";
   ultimo?: number;
@@ -72,35 +64,26 @@ function refrescar() {
 export async function registrarCarga(_previo: EstadoCarga, datos: FormData): Promise<EstadoCarga> {
   const usuario = await requerirPermiso("contabilidad.registrar");
 
-  const chofer = String(datos.get("chofer") ?? "");
-  const fecha = String(datos.get("fecha") ?? "").trim();
-  const galones = numero(datos.get("galones"));
-  const monto = numero(datos.get("monto"));
+  const origen = origenDe(datos.get("origen"));
   const odometroEscrito = String(datos.get("odometro") ?? "").trim() !== "";
   const odometro = numero(datos.get("odometro"));
-  const estacion = String(datos.get("estacion") ?? "").trim().slice(0, 120) || null;
-  const nota = String(datos.get("nota") ?? "").trim().slice(0, 500) || null;
-
-  const origen = origenDe(datos.get("origen"));
-  const ncf = String(datos.get("ncf") ?? "").trim().toUpperCase() || null;
-
-  const quien = (await choferesActivos()).find((c) => c.id === chofer);
-  if (!quien) return { estado: "chofer_invalido" };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha > claveDia()) return { estado: "fecha_invalida" };
-  if (galones === null || galones <= 0 || galones >= 200) return { estado: "galones_invalidos" };
-  if (monto === null || monto <= 0 || monto >= 1e8) return { estado: "monto_invalido" };
-  if (!origen) return { estado: "origen_invalido" };
-  if (ncf && !ncfValido(ncf)) return { estado: "ncf_invalido" };
   // Opcional, pero si se escribió algo tiene que ser un número: no se descarta en silencio.
-  if (odometroEscrito && (odometro === null || !Number.isInteger(odometro) || odometro < 0 || odometro > 9_999_999)) {
-    return { estado: "odometro_invalido" };
-  }
+  if (odometroEscrito && odometro === null) return { estado: "odometro_invalido" };
 
-  // El odómetro solo sube; un salto enorme es un dígito de más. Se compara con lo último conocido.
-  const ultimo = odometro === null ? null : await ultimoOdometro();
-  if (odometro !== null && ultimo !== null && (odometro < ultimo || odometro - ultimo > SALTO_MAXIMO_KM)) {
-    return { estado: "odometro_retrocede", ultimo };
-  }
+  const revisada = await revisarCarga({
+    chofer: String(datos.get("chofer") ?? ""),
+    fecha: String(datos.get("fecha") ?? "").trim(),
+    galones: numero(datos.get("galones")),
+    monto: numero(datos.get("monto")),
+    odometro,
+    estacion: String(datos.get("estacion") ?? ""),
+    nota: String(datos.get("nota") ?? ""),
+    ncf: String(datos.get("ncf") ?? ""),
+    origen,
+    desglose: desgloseDe(datos.get("desglose")),
+  });
+  if ("error" in revisada) return { estado: revisada.error, ultimo: revisada.ultimo };
+  const { fecha, galones, monto } = revisada;
 
   const leido = await leerArchivo(datos, "recibo", usuario.id);
   if (leido.invalido) return { estado: "recibo_invalido" };
@@ -118,33 +101,13 @@ export async function registrarCarga(_previo: EstadoCarga, datos: FormData): Pro
 
   try {
     // Una sola transacción: o quedan la carga y su pago, o no queda nada.
-    const id = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
-      const { rows } = await cliente.query<{ id: string }>(
-        `INSERT INTO transporte_carga_combustible (chofer_id, fecha, galones, monto, odometro, estacion, recibo_ruta, recibo_nombre, nota, registrado_por)
-         VALUES ($1, $2::date, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
-        [chofer, fecha, galones, monto, odometro, estacion, ruta, nombre, nota, usuario.id],
-      );
-
-      await pagarCarga(cliente, {
-        cargaId: rows[0].id,
-        usuarioId: usuario.id,
-        origen,
-        fecha,
-        monto,
-        concepto: ["Combustible de la guagua", estacion].filter(Boolean).join(" · ").slice(0, 200),
-        entregadoA: quien.nombre,
-        ncf,
-        desglose: desgloseDe(datos.get("desglose")),
-      });
-
-      return rows[0].id;
-    });
+    const id = await enTransaccionComo(await contextoDe(usuario), (cliente) => insertarCarga(cliente, usuario.id, revisada, ruta ? { ruta, nombre } : null));
     await registrar({
       usuarioId: usuario.id,
       accion: "transporte.combustible_registrado",
       entidad: "transporte_carga_combustible",
       entidadId: id,
-      datos: { fecha, galones, monto, odometro, origen: origen.tipo },
+      datos: { fecha, galones, monto, odometro, origen: revisada.origen.tipo },
     });
   } catch (error) {
     if (ruta) await borrarDocumento(ruta);

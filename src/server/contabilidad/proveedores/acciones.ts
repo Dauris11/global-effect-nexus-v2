@@ -34,6 +34,7 @@ import type { VistaAsiento } from "@/lib/contabilidad/vista-asiento";
 import { vistaDeAsientoContabilizado } from "@/server/contabilidad/asientos/vista";
 import { errorDeCodigoSql, vistaPreviaDeFactura } from "@/server/contabilidad/proveedores/asiento";
 import { revisarAprobacionDeFactura } from "@/server/contabilidad/proveedores/aprobacion";
+import { insertarProveedor, leerProveedor } from "@/server/contabilidad/proveedores/registro";
 import { errorDeFactura, insertarFactura, prepararFactura } from "@/server/contabilidad/proveedores/factura-borrador";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import {
@@ -177,42 +178,10 @@ export async function guardarProveedor(
   if (!usuarioTienePermiso(usuario, "contabilidad.registrar")) return { estado: "no_permitido" };
 
   const id = texto(datos, "id", 40);
-  const tipo = texto(datos, "tipo", 10);
-  const propositoCrudo = texto(datos, "proposito", 20);
-  const proposito = propositoCrudo === "gasto" || propositoCrudo === "estudiantes" ? propositoCrudo : "";
-  const identificacion = limpiarIdentificacion(texto(datos, "identificacion", 20));
-  const nombre = texto(datos, "nombre", 160);
-  const actividadEconomica = texto(datos, "actividad_economica", 300);
-  const direccion = texto(datos, "direccion", 300);
-  const condicionesTexto = texto(datos, "condiciones", 3);
-  const dias = condicionesTexto === "" ? Number.NaN : Number(condicionesTexto);
-  const estadoCrudo = texto(datos, "estado", 10);
-  const estado = estadoCrudo === "activo" || estadoCrudo === "inactivo" ? estadoCrudo : "";
-
   if (id && !esUuid(id)) return { estado: "no_encontrado" };
-  if (
-    (tipo !== "fisica" && tipo !== "juridica") ||
-    !proposito ||
-    !nombre ||
-    !actividadEconomica ||
-    !direccion ||
-    !estado ||
-    !Number.isInteger(dias) ||
-    dias < 0 ||
-    dias > 365
-  ) {
-    return { estado: "datos_invalidos" };
-  }
-  if (!rncOCedulaValida(identificacion)) return { estado: "identificacion_invalida" };
-
-  const valores = [
-    tipo, proposito, identificacion, nombre, texto(datos, "nombre_comercial", 160) || null,
-    actividadEconomica,
-    texto(datos, "administracion_local", 160) || null,
-    texto(datos, "contacto", 120) || null, texto(datos, "telefono", 40) || null,
-    texto(datos, "email", 120) || null, direccion,
-    dias, idOpcional(datos, "categoria"), estado,
-  ];
+  const ficha = leerProveedor(datos);
+  if (ficha.estado !== "ok") return ficha;
+  const { valores } = ficha;
 
   try {
     const guardado = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
@@ -226,14 +195,7 @@ export async function guardarProveedor(
               WHERE id = $1 RETURNING id`,
             [id, ...valores],
           )
-        : await cliente.query<{ id: string }>(
-            `INSERT INTO contabilidad.proveedor
-               (tipo, proposito, identificacion, nombre, nombre_comercial, actividad_economica,
-                administracion_local, contacto, telefono, email, direccion,
-                condiciones_pago_dias, categoria_id, estado, creado_por)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) RETURNING id`,
-            [...valores, usuario.id],
-          );
+        : { rows: [{ id: await insertarProveedor(cliente, valores, usuario.id) }] };
       return rows[0]?.id ?? null;
     });
     if (!guardado) return { estado: "no_encontrado" };

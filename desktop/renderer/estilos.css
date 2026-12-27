@@ -33,7 +33,7 @@ main { flex: 1; overflow: auto; } #contenido { max-width: 1040px; margin: 0 auto
 #cajas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 #cajas article { border: 1px solid var(--linea); border-radius: 16px; padding: 14px 16px; display: grid; gap: 4px; justify-items: start; } #cajas strong { font-size: 20px; font-variant-numeric: tabular-nums; }
 #acciones { display: flex; flex-wrap: wrap; gap: 8px; }
-#filtros { display: flex; gap: 6px; } #filtros button { height: 30px; border: 1px solid var(--linea); } #filtros [aria-selected="true"] { background: var(--velo); border-color: var(--marca); color: var(--marca-700); }
+#filtros { display: flex; flex-wrap: wrap; gap: 6px; } #filtrar { width: 260px; } #filtros button { height: 30px; border: 1px solid var(--linea); } #filtros [aria-selected="true"] { background: var(--velo); border-color: var(--marca); color: var(--marca-700); }
 #lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--linea); border-radius: 16px; }
 #lista li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; } #lista li + li { border-top: 1px solid var(--linea); }
 .cuerpo { flex: 1 1 260px; min-width: 0; } .nombre { font-weight: 600; overflow-wrap: anywhere; } .nota { color: var(--mal); font-size: 13px; margin-top: 2px; }
@@ -54,6 +54,9 @@ input:focus, select:focus { background-color: var(--fondo); border-color: var(--
 .billetes legend { font-weight: 600; padding: 0 6px; } .billetes small { color: var(--tinta-2); font-weight: 400; } .billetes output { grid-column: 1 / -1; font-weight: 700; font-size: 16px; }
 .pie { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; } #pregunta .pie { margin-top: 18px; }
 .error { background: var(--tinta); color: var(--fondo); border-radius: 12px; padding: 10px 14px; }
+#acciones .suave { border-color: var(--linea-campo); }
+.foto, .resumen { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .foto .meta { overflow-wrap: anywhere; } .asiento, .lineas { display: grid; gap: 10px; }
+.lineas > div { display: grid; grid-template-columns: minmax(0, 1fr) 110px 110px 40px; gap: 8px; } .lineas button { padding: 0; height: 40px; } .resumen { justify-content: space-between; } .resumen output { font-weight: 700; font-variant-numeric: tabular-nums; } .resumen .sale { color: var(--mal); }
 @media (max-width: 560px) { .campos { grid-template-columns: 1fr; } }
 
 #nueva { height: 30px; background: var(--marca-600); color: #fff; } #nueva:hover { background: var(--marca-700); } #estado[hidden] + #nueva { margin-left: auto; }

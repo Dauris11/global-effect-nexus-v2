@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
-import { cajasAlMomento, revisar } from "./reglas.mjs";
+import { createHash, randomUUID } from "node:crypto";
+import { cajasAlMomento, proveedoresAlMomento, revisar } from "./reglas.mjs";
 
 /**
  * La sincronización: siempre al día mientras hay internet, y sin parar el trabajo cuando falla.
@@ -30,6 +30,8 @@ export class Motor {
   #enCurso = null;
   #siguiente = null;
   #enviando = new Set();
+  /** Fotos que el portal ya confirmó en esta sesión: no se vuelven a mandar en cada intento. */
+  #fotos = new Set();
   #reloj = null;
   #apagado = false;
 
@@ -69,7 +71,7 @@ export class Motor {
     const comun = { conexion: this.#conexion, sincronizando: Boolean(this.#enCurso), acceso, cuenta };
     if (!acceso.abierto) return comun;
     const copia = await this.#base.copia(this.#persona);
-    return { ...comun, copia: { ...copia, cajas: cajasAlMomento(copia, cola) }, cola };
+    return { ...comun, copia: { ...copia, cajas: cajasAlMomento(copia, cola), proveedores: proveedoresAlMomento(copia, cola) }, cola };
   }
 
   #cambio() {
@@ -81,34 +83,48 @@ export class Motor {
     return this.#persona;
   }
 
-  async registrar({ tipo, datos }) {
+  /** `foto`: `{ bytes, mime, nombre }`. Sus bytes se guardan aparte; con el registro solo viaja su huella. */
+  #conFoto(datos, foto) {
+    const { adjunto, ...resto } = datos;
+    if (foto === undefined) return { datos: adjunto ? datos : resto };
+    if (foto === null) return { datos: resto, bytes: null };
+    const bytes = Buffer.from(foto.bytes);
+    return { bytes, datos: { ...resto, adjunto: { sha256: createHash("sha256").update(bytes).digest("hex"), mime: String(foto.mime), nombre: String(foto.nombre).slice(0, 200) } } };
+  }
+
+  async registrar({ tipo, datos: crudos, foto }) {
     const persona = this.#exigirAbierto();
+    const { datos, bytes } = this.#conFoto(crudos, foto ?? null);
     const [copia, cola] = [await this.#base.copia(persona), await this.#base.cola(persona)];
     const error = revisar({ tipo, datos }, copia, cola);
     if (error) return { ok: false, error };
     const operacion = { id: randomUUID(), tipo, datos, registradaEn: new Date(this.#ahora()).toISOString(), provisional: this.#base.siguienteProvisional(), intentos: 0 };
-    await this.#base.agregar(persona, operacion, this.#ahora());
+    await this.#base.agregar(persona, operacion, this.#ahora(), bytes);
     this.#cambio();
     void this.sincronizar();
     return { ok: true, provisional: operacion.provisional };
   }
 
-  async corregir(id, datos) {
+  async corregir(id, crudos, foto) {
     const persona = this.#exigirAbierto();
     const [copia, cola] = [await this.#base.copia(persona), await this.#base.cola(persona)];
     const actual = cola.find((o) => o.id === id);
     if (!actual || actual.estado === "subida" || this.#enviando.has(id)) return { ok: false, error: "ya_subio" };
+    // La huella de la foto que ya había la pone la app, no el formulario.
+    const { datos, bytes } = this.#conFoto({ ...crudos, adjunto: actual.datos.adjunto }, foto);
     const error = revisar({ tipo: actual.tipo, datos }, copia, cola, id);
     if (error) return { ok: false, error };
     const { estado: _e, incluida: _i, error: _x, ...resto } = actual;
-    await this.#base.cambiar(persona, { ...resto, datos, intentos: 0 }, "pendiente", this.#ahora());
+    await this.#base.cambiar(persona, { ...resto, datos, intentos: 0 }, "pendiente", this.#ahora(), bytes);
     this.#cambio();
     void this.sincronizar();
     return { ok: true, provisional: actual.provisional };
   }
 
-  descartar(id) {
+  async descartar(id) {
     const persona = this.#exigirAbierto();
+    // Una factura anotada con ese proveedor se quedaría sin nadie a quien señalar.
+    if ((await this.#base.cola(persona)).some((o) => o.tipo === "factura_borrador" && o.datos.proveedor === id && o.estado !== "subida")) return { ok: false, error: "proveedor_en_uso" };
     if (this.#enviando.has(id) || !this.#base.quitar(persona, id)) return { ok: false, error: "ya_subio" };
     this.#cambio();
     return { ok: true };
@@ -177,8 +193,12 @@ export class Motor {
   /** Sube lo pendiente en orden. Devuelve si algo entró. */
   async #subir() {
     const persona = this.#persona;
-    const pendientes = (await this.#base.cola(persona)).filter((o) => o.estado === "pendiente");
+    const cola = await this.#base.cola(persona);
+    // La factura de un proveedor anotado aquí espera a que él entre: antes, el portal no lo conocería.
+    const sinSubir = new Set(cola.filter((o) => o.tipo === "proveedor" && o.estado !== "subida").map((o) => o.id));
+    const pendientes = cola.filter((o) => o.estado === "pendiente" && !sinSubir.has(o.datos.proveedor));
     let entro = false;
+    let proveedor = false;
     for (let i = 0; i < pendientes.length; i += LOTE) {
       // Se vuelve a leer: mientras subía el lote anterior alguien pudo corregir o descartar algo de este.
       const ids = new Set(pendientes.slice(i, i + LOTE).map((o) => o.id));
@@ -187,9 +207,20 @@ export class Motor {
       if (!lote.length) continue;
       for (const o of lote) this.#enviando.add(o.id);
       this.#cambio();
+      const listas = [];
+      for (const o of lote) {
+        const foto = await this.#subirFoto(persona, o);
+        if (foto.negada) return this.#negar(foto.negada);
+        if (foto.error) {
+          const { estado: _e, incluida: _i, ...op } = o;
+          await this.#base.cambiar(persona, { ...op, error: foto.error }, "atencion", this.#ahora());
+          this.#enviando.delete(o.id);
+        } else listas.push(o);
+      }
+      if (!listas.length) continue;
       const r = await this.#pedir("/api/escritorio/operaciones", {
         metodo: "POST",
-        cuerpo: { usuarioId: persona, operaciones: lote.map(({ id, tipo, datos, registradaEn }) => ({ id, tipo, datos, registradaEn })) },
+        cuerpo: { usuarioId: persona, operaciones: listas.map(({ id, tipo, datos, registradaEn }) => ({ id, tipo, datos, registradaEn })) },
       });
       // Entró otra persona entre la descarga y la subida: la próxima vuelta usará su copia y su cola.
       if (r.json?.error === "otra_persona") return false;
@@ -201,7 +232,9 @@ export class Motor {
         if (respuesta.estado === "aplicada") {
           await this.#base.cambiar(persona, { ...op, error: undefined, resultado: respuesta.resultado, distinta: respuesta.distinta }, "subida", this.#ahora());
           entro = true;
+          proveedor ||= op.tipo === "proveedor";
         } else if (respuesta.estado === "rechazada") {
+          this.#fotos.delete(op.datos.adjunto?.sha256);
           await this.#base.cambiar(persona, { ...op, error: respuesta.error }, "atencion", this.#ahora());
         } else {
           const intentos = (op.intentos ?? 0) + 1;
@@ -211,6 +244,20 @@ export class Motor {
       }
       this.#cambio();
     }
+    if (proveedor) await this.#subir();
     return entro;
+  }
+
+  /** La foto va antes que su registro y sola. Si se corta, la vuelta siguiente la repite: el portal pisa los mismos bytes. */
+  async #subirFoto(persona, { id, tipo, datos: { adjunto } }) {
+    if (!adjunto || this.#fotos.has(adjunto.sha256)) return {};
+    const bytes = await this.#base.adjunto(persona, id);
+    if (!bytes) return { error: "foto_perdida" };
+    const r = await this.#pedir("/api/escritorio/adjunto", { metodo: "POST", cabeceras: { "x-operacion": id, "x-operacion-tipo": tipo }, bytes });
+    if (r.codigo === 200 && r.json?.sha256 === adjunto.sha256) {
+      this.#fotos.add(adjunto.sha256);
+      return {};
+    }
+    return r.codigo === 422 ? { error: r.json?.error ?? "foto_invalida" } : { negada: r };
   }
 }

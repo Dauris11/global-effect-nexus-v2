@@ -312,6 +312,14 @@ export async function subirContable(
 }
 
 /**
+ * La foto de un registro hecho en la app sin internet (`server/escritorio/adjuntos.ts`). Reemplaza porque la ruta lleva la
+ * huella del contenido: si la respuesta se perdió, el segundo intento escribe los mismos bytes en vez de fallar.
+ */
+export async function subirDesdeApp(bucket: "contabilidad" | "documentos", ruta: string, archivo: File): Promise<{ ok: true; ruta: string } | { ok: false }> {
+  return subir(bucket === "contabilidad" ? CONTABILIDAD : DOCUMENTOS, ruta, archivo, true);
+}
+
+/**
  * Enlace firmado de CINCO minutos (§4.11), la mitad que el de `documentos`:
  * el enlace se pide al pulsar "descargar", no al pintar la pantalla, así
  * que no hace falta más.

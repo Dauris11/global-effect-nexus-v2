@@ -17,6 +17,7 @@ import { esFechaIso, esUuid, numeroDocumento } from "@/lib/contabilidad/formato"
 import { enTransaccionComo } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { lineasDeAsiento, type LineaAsiento } from "@/server/contabilidad/asientos/consultas";
+import { crearAsientoManual } from "@/server/contabilidad/asientos/registro";
 import { fijarAccion } from "@/server/contabilidad/bitacora";
 import {
   contextoDe,
@@ -72,16 +73,6 @@ function lineasDe(datos: FormData) {
  * pero el formulario se puede manipular y un movimiento en una cuenta de
  * grupo no aparece en ningún mayor.
  */
-async function cuentasAdmitidas(cliente: PoolClient, lineas: LineaNormalizada[]): Promise<boolean> {
-  const ids = [...new Set(lineas.map((l) => l.cuenta_id))];
-  const { rows } = await cliente.query<{ n: number }>(
-    `SELECT count(*)::int AS n FROM contabilidad.cuenta_contable
-      WHERE id = ANY($1::uuid[]) AND admite_movimiento AND activa`,
-    [ids],
-  );
-  return rows[0]?.n === ids.length;
-}
-
 class Rechazo extends Error {
   constructor(readonly estado: EstadoAccionAsiento["estado"]) {
     super(estado);
@@ -119,13 +110,9 @@ export async function crearAsiento(
     // disparador _fn_contabilidad_proteger rechaza el INSERT del asiento y
     // estadoDeError lo traduce a "periodo_cerrado".
     const id = await enTransaccionComo(await contextoDe(usuario), async (cliente) => {
-      if (!(await cuentasAdmitidas(cliente, lineas))) throw new Rechazo("cuenta_no_admitida");
-      await fijarAccion(cliente, "crear");
-      const { rows } = await cliente.query<{ id: string }>(
-        `SELECT contabilidad.crear_asiento($1, $2, 'manual', NULL, NULL, $3::jsonb) AS id`,
-        [fecha, concepto, JSON.stringify(lineas)],
-      );
-      return rows[0].id;
+      const creado = await crearAsientoManual(cliente, fecha, concepto, lineas);
+      if (!creado) throw new Rechazo("cuenta_no_admitida");
+      return creado;
     });
     refrescar();
     return { estado: "ok", id };

@@ -10,6 +10,7 @@ import { contextoDe } from "@/server/contabilidad/sesion";
 import { construirLineasPorCodigo } from "@/server/contabilidad/codigos-transaccion/asiento";
 import { vistaDeAsientoContabilizado, vistaDeLineasPorCodigo } from "@/server/contabilidad/asientos/vista";
 import { armarAsientoDonacion } from "@/server/contabilidad/donaciones/asiento";
+import { registrarDonacionEn, type DatosDonacion } from "@/server/contabilidad/donaciones/registro";
 import { textoDeErrorCodigos } from "@/server/contabilidad/patrimonio/errores";
 
 export type EstadoAccionDonacion = {
@@ -18,23 +19,7 @@ export type EstadoAccionDonacion = {
   id?: string;
 };
 
-export async function registrarDonacion(datos: {
-  terceroId: string;
-  fecha: string;
-  clase: "efectivo" | "especie";
-  tratamiento: "exento" | "gravado";
-  moneda: "DOP" | "USD";
-  tasa?: number;
-  monto: number;
-  descripcionEspecie?: string;
-  valorEstimadoTasacion?: number;
-  fondoId: string;
-  proyectoId?: string;
-  cuentaBancariaId?: string;
-  cuentaDestinoEspecieId?: string;
-  comprobanteExternoNumero?: string;
-  notas?: string;
-}): Promise<EstadoAccionDonacion> {
+export async function registrarDonacion(datos: Omit<DatosDonacion, "tasa"> & { tasa?: number }): Promise<EstadoAccionDonacion> {
   const usuario = await requerirUsuario();
   if (!usuarioTienePermiso(usuario, "contabilidad.registrar")) return { ok: false, error: "No tienes permiso para hacer esto" };
 
@@ -52,105 +37,10 @@ export async function registrarDonacion(datos: {
 
   const montoFinal = Number(datos.monto);
   const tasaFinal = datos.moneda === "USD" ? Number(datos.tasa ?? 60.0) : 1.0;
-  const montoDop = datos.moneda === "USD" ? montoFinal * tasaFinal : montoFinal;
 
   try {
     const donacionId = await enTransaccionComo<string>(await contextoDe(usuario), async (cliente) => {
-      await fijarAccion(cliente, "registrar_donacion");
-
-      // `periodo_para` crea el período si aún no existe; el estado se mira
-      // aparte porque un mes cerrado no debe recibir donaciones nuevas.
-      const { rows: perRows } = await cliente.query<{ id: string }>(
-        `SELECT contabilidad.periodo_para($1::date) AS id`,
-        [datos.fecha]
-      );
-      const periodoId = perRows[0].id;
-      const { rows: estRows } = await cliente.query<{ estado: string }>(
-        `SELECT estado FROM contabilidad.periodo_contable WHERE id = $1`,
-        [periodoId]
-      );
-      if (estRows[0]?.estado !== "abierto") {
-        throw new Error("No hay un período contable abierto para la fecha indicada");
-      }
-
-      // Obtener siguiente número
-      const { rows: secRows } = await cliente.query<{ num: string }>(
-        `SELECT contabilidad.siguiente_numero('DON')::text AS num`
-      );
-      const numero = Number(secRows[0].num);
-
-      const glosa = datos.clase === "efectivo"
-        ? `Ingreso por donación en efectivo #${numero}`
-        : `Recepción de donación en especie #${numero}: ${datos.descripcionEspecie}`;
-
-      // El asiento se lleva en pesos (`monto_dop`): la moneda original queda
-      // en la donación, porque `asiento` no tiene moneda ni tasa. Las cuentas
-      // de ingreso salen de los códigos de transacción (Configuración
-      // contable); el banco es la elección de quien registra.
-      let cuentaBancoContableId: string | null = null;
-      if (datos.clase === "efectivo") {
-        const { rows: bcoRows } = await cliente.query<{ cuenta_contable_id: string }>(
-          `SELECT cuenta_contable_id FROM contabilidad.cuenta_bancaria WHERE id = $1`,
-          [datos.cuentaBancariaId]
-        );
-        cuentaBancoContableId = bcoRows[0]?.cuenta_contable_id ?? null;
-        if (!cuentaBancoContableId) {
-          throw new Error("La cuenta bancaria elegida no tiene cuenta contable asignada");
-        }
-      }
-      const { partidas, lineasExtra } = armarAsientoDonacion({
-        clase: datos.clase,
-        moneda: datos.moneda,
-        montoDop,
-        cuentaBancoContableId,
-        cuentaDestinoEspecieId: datos.cuentaDestinoEspecieId,
-      });
-      const lineas = await construirLineasPorCodigo(
-        cliente,
-        partidas,
-        lineasExtra.map((l) => ({ ...l, cuenta_id: l.cuenta_id as string })),
-      );
-
-      const { rows: asientoRows } = await cliente.query<{ id: string }>(
-        `SELECT contabilidad.crear_asiento($1::date, $2, 'manual', NULL, NULL, $3::jsonb) AS id`,
-        [datos.fecha, glosa, JSON.stringify(lineas)]
-      );
-      const asientoId = asientoRows[0].id;
-
-      // Insertar registro de donación
-      const { rows: donRows } = await cliente.query<{ id: string }>(
-        `INSERT INTO contabilidad.donacion (
-           numero, tercero_id, fecha, periodo_id, clase, tratamiento,
-           moneda, tasa, monto, monto_dop, descripcion_especie,
-           valor_estimado_tasacion, fondo_id, proyecto_id,
-           cuenta_bancaria_id, asiento_id, comprobante_externo_numero,
-           notas, estado, creado_por, confirmado_por, confirmado_en
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, 'confirmada', $19, $19, now())
-         RETURNING id`,
-        [
-          numero,
-          datos.terceroId,
-          datos.fecha,
-          periodoId,
-          datos.clase,
-          datos.tratamiento,
-          datos.moneda,
-          tasaFinal,
-          montoFinal,
-          montoDop,
-          datos.descripcionEspecie?.trim() || null,
-          datos.valorEstimadoTasacion || null,
-          datos.fondoId,
-          datos.proyectoId || null,
-          datos.cuentaBancariaId || null,
-          asientoId,
-          datos.comprobanteExternoNumero?.trim() || null,
-          datos.notas?.trim() || null,
-          usuario.id,
-        ]
-      );
-
-      return donRows[0].id;
+      return registrarDonacionEn(cliente, usuario.id, { ...datos, monto: montoFinal, tasa: tasaFinal });
     });
 
     revalidatePath("/contabilidad/donaciones");

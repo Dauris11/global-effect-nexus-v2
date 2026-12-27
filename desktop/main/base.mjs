@@ -29,7 +29,8 @@ export class Base {
       CREATE TABLE IF NOT EXISTS cola (
         orden INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, persona TEXT NOT NULL,
         estado TEXT NOT NULL CHECK (estado IN ('pendiente', 'atencion', 'subida')),
-        incluida INTEGER NOT NULL DEFAULT 0, cambiada INTEGER NOT NULL, contenido BLOB NOT NULL);`);
+        incluida INTEGER NOT NULL DEFAULT 0, cambiada INTEGER NOT NULL, contenido BLOB NOT NULL);
+      CREATE TABLE IF NOT EXISTS adjunto (id TEXT PRIMARY KEY, contenido BLOB NOT NULL);`);
   }
 
   cerrar() {
@@ -62,17 +63,25 @@ export class Base {
 
   // La etiqueta ata cada contenido a su fila: no se puede mover el de una operación a otra.
   async #cifrar(persona, etiqueta, valor) {
+    return this.#cifrarBytes(persona, etiqueta, JSON.stringify(valor));
+  }
+
+  async #cifrarBytes(persona, etiqueta, datos) {
     const iv = randomBytes(12);
     const c = createCipheriv("aes-256-gcm", await this.#clave(persona), iv).setAAD(Buffer.from(etiqueta));
-    const cuerpo = Buffer.concat([c.update(JSON.stringify(valor), "utf8"), c.final()]);
+    const cuerpo = Buffer.concat([c.update(datos), c.final()]);
     return Buffer.concat([iv, c.getAuthTag(), cuerpo]);
   }
 
   async #descifrar(persona, etiqueta, datos) {
+    return JSON.parse((await this.#descifrarBytes(persona, etiqueta, datos)).toString("utf8"));
+  }
+
+  async #descifrarBytes(persona, etiqueta, datos) {
     const b = Buffer.from(datos);
     const d = createDecipheriv("aes-256-gcm", await this.#clave(persona), b.subarray(0, 12)).setAAD(Buffer.from(etiqueta));
     d.setAuthTag(b.subarray(12, 28));
-    return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString("utf8"));
+    return Buffer.concat([d.update(b.subarray(28)), d.final()]);
   }
 
   // --- copia de trabajo
@@ -126,18 +135,49 @@ export class Base {
 
   // --- cola
 
-  async agregar(persona, operacion, ahora) {
+  async agregar(persona, operacion, ahora, foto) {
     const contenido = await this.#cifrar(persona, `cola:${operacion.id}`, operacion);
-    this.#db.prepare("INSERT INTO cola (id, persona, estado, cambiada, contenido) VALUES (?, ?, 'pendiente', ?, ?)").run(operacion.id, persona, ahora, contenido);
+    const cifrada = foto && (await this.#cifrarBytes(persona, `adjunto:${operacion.id}`, foto));
+    this.#juntos(() => {
+      this.#db.prepare("INSERT INTO cola (id, persona, estado, cambiada, contenido) VALUES (?, ?, 'pendiente', ?, ?)").run(operacion.id, persona, ahora, contenido);
+      if (cifrada) this.#db.prepare("INSERT INTO adjunto VALUES (?, ?)").run(operacion.id, cifrada);
+    });
   }
 
-  async cambiar(persona, operacion, estado, ahora) {
+  /** `foto`: bytes para reemplazarla, `null` para quitarla; sin ella, la que hubiera se queda. */
+  async cambiar(persona, operacion, estado, ahora, foto) {
     const contenido = await this.#cifrar(persona, `cola:${operacion.id}`, operacion);
-    this.#db.prepare("UPDATE cola SET estado = ?, incluida = 0, cambiada = ?, contenido = ? WHERE id = ? AND persona = ?").run(estado, ahora, contenido, operacion.id, persona);
+    const cifrada = foto && (await this.#cifrarBytes(persona, `adjunto:${operacion.id}`, foto));
+    this.#juntos(() => {
+      this.#db.prepare("UPDATE cola SET estado = ?, incluida = 0, cambiada = ?, contenido = ? WHERE id = ? AND persona = ?").run(estado, ahora, contenido, operacion.id, persona);
+      // Ya subida, la foto está en el portal: guardarla también aquí solo ocuparía disco.
+      if (foto === null || estado === "subida") this.#db.prepare("DELETE FROM adjunto WHERE id = ?").run(operacion.id);
+      if (cifrada) this.#db.prepare("INSERT INTO adjunto VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET contenido = excluded.contenido").run(operacion.id, cifrada);
+    });
   }
 
   quitar(persona, id) {
-    return this.#db.prepare("DELETE FROM cola WHERE id = ? AND persona = ? AND estado <> 'subida'").run(id, persona).changes > 0;
+    const quitada = this.#db.prepare("DELETE FROM cola WHERE id = ? AND persona = ? AND estado <> 'subida'").run(id, persona).changes > 0;
+    if (quitada) this.#db.prepare("DELETE FROM adjunto WHERE id = ?").run(id);
+    return quitada;
+  }
+
+  /** La foto de una operación. Va aparte de la cola porque la cola se lee entera en cada cambio de pantalla. */
+  async adjunto(persona, id) {
+    const f = this.#db.prepare("SELECT contenido FROM adjunto WHERE id = ?").get(id);
+    return f ? this.#descifrarBytes(persona, `adjunto:${id}`, f.contenido) : null;
+  }
+
+  /** El registro y su foto se guardan los dos o ninguno. */
+  #juntos(hacer) {
+    this.#db.exec("BEGIN");
+    try {
+      hacer();
+      this.#db.exec("COMMIT");
+    } catch (error) {
+      this.#db.exec("ROLLBACK");
+      throw error;
+    }
   }
 
   async cola(persona) {
