@@ -27,7 +27,7 @@ export async function recordarPrematricula(estudianteId: string): Promise<{ ok: 
 
   await notificarUsuario({
     usuarioId: fila.usuario_id,
-    titulo: "Elige tus materias",
+    titulo: "Elige tu clase de Global Effect 360",
     mensaje: `La prematrícula cierra el ${fila.cierra} y aún no has elegido.`,
     tipo: "aviso",
     enlace: "/portal/estudiante/prematricula",

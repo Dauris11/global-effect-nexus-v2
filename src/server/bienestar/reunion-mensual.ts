@@ -1,3 +1,4 @@
+import { sqlEntradaAcademia } from "@/server/expedientes/entrada-academia";
 import { sqlEstadoEnFecha } from "@/server/expedientes/estado-en-fecha";
 import { randomBytes } from "node:crypto";
 
@@ -26,7 +27,8 @@ const DIA_DE_REUNION = `(SELECT coalesce(public.fecha_reunion_mensual(m.mes), (t
  */
 const CONVOCADO_ESE_DIA = `CASE WHEN d.dia < ${HOY}
   THEN e.tipo = 'becado' AND ${sqlEstadoEnFecha("e.id", "d.dia")} IN ('activo', 'academia_liderazgo')
-       AND coalesce(e.fecha_ingreso, (e.created_at AT TIME ZONE 'America/Santo_Domingo')::date) <= d.dia
+       -- fecha_ingreso es la de la universidad en cuanto se activa: a la Academia pudo entrar meses antes.
+       AND least(coalesce(e.fecha_ingreso, (e.created_at AT TIME ZONE 'America/Santo_Domingo')::date), ${sqlEntradaAcademia("e.id")}) <= d.dia
   ELSE ${CONVOCADO} END`;
 
 type Fila = Omit<ReunionMensual, "flyer"> & { flyer_ruta: string | null };

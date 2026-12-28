@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AvisoOrigen } from "@/components/expedientes/aviso-origen";
 import { Building2, ChevronLeft, ChevronRight, HeartHandshake, ScanSearch, Users } from "@/components/ui/icon";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
@@ -110,7 +111,7 @@ export default async function PaginaExpedientes({
   const th = await getTranslations({ locale, namespace: "historialNotas" });
   // Los conteos de chips y del selector respetan los demás filtros: así se combinan
   // universidad + estado + situación y el número dice lo que saldrá al pulsar.
-  const [conteos, conteosTodos, filas, total, universidades, arbol, tc, umbral, valoresParametros, mensajes, origenes] = await Promise.all([
+  const [conteos, conteosTodos, filas, total, universidades, arbol, tc, umbral, valoresParametros, mensajes, origenes, porConfirmar] = await Promise.all([
     conteosPorEstado(filtros),
     // Para exportar por estado: cuántos hay en cada uno, sin los filtros de pantalla.
     conteosPorEstado({}),
@@ -129,6 +130,7 @@ export default async function PaginaExpedientes({
     // «Exportar por estado» y «Ordenar» son componentes cliente y leen `records`, que no viaja en el juego base.
     mensajesExtra(["records"]),
     origenesDeExpedientes(),
+    puedeEscribir ? contarExpedientes({ situacion: "origen_por_confirmar" }) : Promise.resolve(0),
   ]);
   const minimoSecundaria = Number(valoresParametros["becas.promedio_liceo_minimo"]) || 89;
 
@@ -227,6 +229,8 @@ export default async function PaginaExpedientes({
             ]}
           />
         </Suspense>
+
+        <AvisoOrigen cuantos={porConfirmar} viendo={consulta.situacion === "origen_por_confirmar"} />
 
         {filas.length === 0 ? (
           hayFiltros(consulta) ? (

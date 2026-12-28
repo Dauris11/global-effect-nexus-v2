@@ -94,6 +94,7 @@ export function CamposExpediente({
   soloLectura = false,
   campoFoto,
   catalogo,
+  origen,
   soloBasico = false,
 }: {
   textos: TextosFormulario;
@@ -102,6 +103,8 @@ export function CamposExpediente({
   campoFoto?: React.ReactNode;
   /** Universidades, carreras y pénsums elegibles; sin él, el texto antiguo en solo lectura. */
   catalogo?: CatalogoDelFormulario;
+  /** Los desplegables de liceo y profesor (`CamposOrigen`); sin ellos (revisión de un papel), el texto. */
+  origen?: React.ReactNode;
   /** Alta rápida: solo identidad y universidad; familia, vivienda, salud y entorno se completan después. */
   soloBasico?: boolean;
 }) {
@@ -241,22 +244,26 @@ export function CamposExpediente({
               valorPredeterminado={valores?.grupo != null ? String(valores.grupo) : undefined}
               soloLectura={soloLectura}
             />
-            <Campo
-              nombre="centro_educativo"
-              etiqueta={textos.campos.school}
-              valorPredeterminado={valores?.centro_educativo}
-              soloLectura={soloLectura}
-            />
+            {origen ?? (
+              <>
+                <Campo
+                  nombre="centro_educativo"
+                  etiqueta={textos.campos.school}
+                  valorPredeterminado={valores?.centro_educativo}
+                  soloLectura={soloLectura}
+                />
+                <Campo
+                  nombre="facilitador_habitudes"
+                  etiqueta={textos.campos.facilitator}
+                  valorPredeterminado={valores?.facilitador_habitudes}
+                  soloLectura={soloLectura}
+                />
+              </>
+            )}
             <Campo
               nombre="director_centro"
               etiqueta={textos.campos.schoolDirector}
               valorPredeterminado={valores?.director_centro}
-              soloLectura={soloLectura}
-            />
-            <Campo
-              nombre="facilitador_habitudes"
-              etiqueta={textos.campos.facilitator}
-              valorPredeterminado={valores?.facilitador_habitudes}
               soloLectura={soloLectura}
             />
             <Area

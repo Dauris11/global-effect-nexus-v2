@@ -1,5 +1,6 @@
 import { consultar } from "@/lib/db";
 import type { Periodo } from "@/lib/periodo-reporte";
+import { sqlEstadoEnFecha } from "@/server/expedientes/estado-en-fecha";
 
 /**
  * Movimientos de la beca en un período: quién entró, quién fue suspendido, quién se graduó y
@@ -66,7 +67,7 @@ export type FilaEstudiante = {
 /**
  * Por estudiante, en el período: materias de la universidad de los períodos que lo tocan,
  * clases de Global Effect 360 (y su asistencia en las sesiones del período) y el servicio
- * mensual de los meses que lo tocan. Solo becados con algo que contar o activos.
+ * mensual de los meses que lo tocan (los de la Academia no piden servicio y no cuentan como falta). Solo becados con algo que contar o activos.
  */
 export async function clasesYServiciosPorEstudiante(p: Periodo): Promise<FilaEstudiante[]> {
   return consultar<FilaEstudiante>(
@@ -95,7 +96,8 @@ export async function clasesYServiciosPorEstudiante(p: Periodo): Promise<FilaEst
         GROUP BY 1
      ),
      servicio AS (
-       SELECT r.estudiante_id, count(*) FILTER (WHERE r.hizo_servicio OR NOT r.servicio_excusado) AS meses, count(*) FILTER (WHERE r.hizo_servicio) AS con_servicio,
+       SELECT r.estudiante_id, count(*) FILTER (WHERE r.hizo_servicio OR (NOT r.servicio_excusado
+                AND ${sqlEstadoEnFecha("r.estudiante_id", "(to_date(r.mes, 'YYYY-MM') + interval '1 month - 1 day')::date")} <> 'academia_liderazgo')) AS meses, count(*) FILTER (WHERE r.hizo_servicio) AS con_servicio,
               count(*) FILTER (WHERE r.asistio_reunion) AS reuniones
          FROM cumplimiento_mensual r JOIN meses m ON m.mes = r.mes
         GROUP BY 1

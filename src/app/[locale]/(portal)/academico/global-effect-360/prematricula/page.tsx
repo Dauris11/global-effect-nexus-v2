@@ -17,7 +17,9 @@ import {
   ventanaVigente,
   ventanas,
 } from "@/server/global360/consultas";
+import { becadosBajoMinimo360, periodoDelMinimo } from "@/server/global360/minimo";
 import { eleccionesDeLaVentana } from "@/server/global360/prematricula-admin";
+import { BajoMinimo } from "@/components/global360/bajo-minimo";
 
 export async function generateMetadata({
   params,
@@ -61,7 +63,9 @@ export default async function PaginaPrematricula({
     mensajesExtra(["global360", "estados"]),
     ventanaVigente(),
   ]);
-  const elecciones = vigente ? await eleccionesDeLaVentana(vigente.periodo_id) : [];
+  const elecciones = vigente ? await eleccionesDeLaVentana(vigente) : [];
+  const periodoMinimo = await periodoDelMinimo();
+  const bajoMinimo = periodoMinimo ? await becadosBajoMinimo360(periodoMinimo.id) : [];
 
   return (
     <PageContainer className="space-y-6">
@@ -74,6 +78,7 @@ export default async function PaginaPrematricula({
           ventana={vigente ? { id: vigente.id, periodo: vigente.periodo, ronda: vigente.ronda, abre: vigente.abre, cierra: vigente.cierra, abierta: vigente.abierta } : null}
           elecciones={elecciones}
         />
+        {periodoMinimo && <BajoMinimo periodo={periodoMinimo.nombre} becados={bajoMinimo} />}
         <Administracion360
           materias={materias}
           ventanas={lista}

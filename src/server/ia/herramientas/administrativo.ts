@@ -195,6 +195,7 @@ const actualizarSituacionExpediente: Herramienta = {
       },
       motivo: { type: "string", description: "Razón del cambio." },
       fecha: FECHA,
+      cerrar_patrocinio: { type: "boolean", description: "Al salir de la Fundación: true cierra también su patrocinio. Pregúntaselo SIEMPRE a la persona; si no lo dijo, omítelo: queda abierto y se avisa a Administración." },
     },
     required: ["estudiante_id", "nuevo_estado"],
   },
@@ -202,8 +203,8 @@ const actualizarSituacionExpediente: Herramienta = {
   permiso: "expedientes.escribir",
   resumir: (a, i) =>
     frase(
-      `Cambiar situación del expediente a «${texto(a.nuevo_estado, 20)}»`,
-      `Update student status to "${texto(a.nuevo_estado, 20)}"`,
+      `Cambiar situación del expediente a «${texto(a.nuevo_estado, 20)}»${a.cerrar_patrocinio === true ? " y cerrar su patrocinio" : ""}`,
+      `Update student status to "${texto(a.nuevo_estado, 20)}"${a.cerrar_patrocinio === true ? " and end the sponsorship" : ""}`,
       i,
     ),
   sujeto: deEstudiante,
@@ -227,6 +228,7 @@ const actualizarSituacionExpediente: Herramienta = {
         nuevo_estado: nuevoEstado,
         motivo: motivo || undefined,
         fecha: fecha || undefined,
+        patrocinio: a.cerrar_patrocinio === true ? "cerrar" : undefined,
       }),
     );
 
@@ -238,7 +240,8 @@ const actualizarSituacionExpediente: Herramienta = {
       ok: true,
       texto: `Situación del expediente actualizada a ${nuevoEstado}.`,
       entidad: { tipo: "estudiante", id: estudianteId },
-      deshacer: previo ? { estado_anterior: previo.estado } : undefined,
+      // Con el patrocinio cerrado no se ofrece deshacer: volver a activo no lo reabriría.
+      deshacer: previo && a.cerrar_patrocinio !== true ? { estado_anterior: previo.estado } : undefined,
     };
   },
   async deshacer(_usuario, accion) {

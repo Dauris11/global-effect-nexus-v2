@@ -15,6 +15,7 @@ export async function FichaCompleta({ e, puedeEditar }: { e: ExpedienteCompleto;
   const t = await getTranslations("records");
   const { porcentaje, incompletas } = completitudFicha({
     ...e,
+    centro_educativo: e.liceo_nombre ?? e.centro_educativo,
     familiares_con_nombre: Object.values(e.familiares).filter((f) => f?.nombre?.trim()).length,
   });
 

@@ -572,6 +572,7 @@ const MODULO_DE_HERRAMIENTA: Record<string, ModuloUsoIA> = {
   materias_pendientes_estudiante: "academico",
   registrar_calificaciones_estudiante: "academico",
   estudiantes_en_riesgo: "academico",
+  becados_sin_clases_360: "academico",
   buscar_estudiantes: "expedientes",
   consultar_patrocinadores: "expedientes",
   asignar_beca_patrocinador: "expedientes",

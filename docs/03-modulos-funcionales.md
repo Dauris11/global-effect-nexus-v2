@@ -266,6 +266,8 @@ Funcionalidades:
 - Inscribir estudiantes en materias seleccionando de dropdowns.
 - Estadísticas: total inscritos, pendientes (nota=0), activos (nota>0).
 - Lista de todas las inscripciones registradas con su estado.
+- Becados que no llegan a sus 2 clases de 360 del cuatrimestre. Son clases de
+  la Fundación: las materias de la universidad no cuentan aquí.
 
 ## MÓDULO 9: PERÍODOS / CUATRIMESTRES
 *Ruta: /academico/periodos*

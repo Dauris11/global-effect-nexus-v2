@@ -59,7 +59,7 @@ async function prematriculaSinElegir(): Promise<ItemCrudo[]> {
   const ventana = await ventanaVigente();
   if (!ventana?.abierta) return [];
 
-  const faltan = (await eleccionesDeLaVentana(ventana.periodo_id)).filter((e) => !e.eligio).length;
+  const faltan = (await eleccionesDeLaVentana(ventana)).filter((e) => !e.eligio).length;
   if (faltan === 0) return [];
 
   return [
@@ -67,7 +67,7 @@ async function prematriculaSinElegir(): Promise<ItemCrudo[]> {
       id: `prematricula_sin_elegir:${ventana.id}`,
       tipo: "prematricula_sin_elegir",
       titulo: `Recordar la prematrícula a ${faltan} ${faltan === 1 ? "estudiante" : "estudiantes"}`,
-      contexto: `Sin elegir materia de ${ventana.periodo}`,
+      contexto: `Sin elegir su clase de Global Effect 360 · ${ventana.periodo}, tanda ${ventana.ronda}`,
       modulo: "academico",
       href: "/academico/global-effect-360/prematricula",
       venceEn: diaComoFecha(ventana.cierra.slice(0, 10)),

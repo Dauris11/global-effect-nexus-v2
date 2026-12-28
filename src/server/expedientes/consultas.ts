@@ -1,8 +1,10 @@
+import { sqlEntradaAcademia } from "@/server/expedientes/entrada-academia";
 import { consultar, consultarUna } from "@/lib/db";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { FAMILIA_FIJA, type EstadoEstudiante } from "@/lib/expedientes";
 import { SIN_PROFESOR, type OrdenExpediente, type SituacionExpediente } from "@/lib/filtros-expedientes";
 import { umbralDeIndice } from "@/server/academico/indice";
+import { nombreComparable } from "@/server/estudiantes/homonimos";
 import { SQL_LICEO_DE_ESTUDIANTE } from "@/server/habitudes/profesores";
 
 /**
@@ -110,6 +112,10 @@ const DONDE_EXPEDIENTES = `
              OR ($4 = 'sin_notas'  AND indice_efectivo(e.id) IS NULL)
              OR ($4 = 'sin_cuenta' AND e.estado = 'activo' AND e.usuario_id IS NULL)
              OR ($4 = 'sin_catalogo' AND (e.universidad_id IS NULL OR e.carrera_id IS NULL OR e.pensum_id IS NULL OR e.matricula IS NULL))
+             OR ($4 = 'origen_por_confirmar' AND ((btrim(coalesce(e.centro_educativo, '')) <> '' AND NOT EXISTS (
+                       SELECT 1 FROM habitudes_liceo li WHERE li.id = ${SQL_LICEO_DE_ESTUDIANTE} AND ${nombreComparable("li.nombre")} = ${nombreComparable("e.centro_educativo")}))
+                   OR (btrim(coalesce(e.facilitador_habitudes, '')) <> '' AND NOT EXISTS (
+                       SELECT 1 FROM usuario pr WHERE pr.id = e.reclutado_por AND ${nombreComparable("pr.nombre")} = ${nombreComparable("e.facilitador_habitudes")}))))
              OR ($4 = 'sin_foto'   AND e.foto_url IS NULL))
         AND ($6::uuid IS NULL OR e.reclutado_por = $6)
         AND (NOT $7::boolean OR e.reclutado_por IS NULL)
@@ -341,7 +347,10 @@ export type ExpedienteCompleto = {
   carrera_id: string | null;
   pensum_id: string | null;
   matricula: string | null;
+  /** Cuándo empezó de becado en la universidad; hasta que se activa, su ingreso a la Fundación. */
   fecha_ingreso: string | null;
+  /** Cuándo entró a la Academia de Liderazgo, si pasó por ella con fecha. */
+  fecha_academia: string | null;
   /** Número del grupo (cohorte); `null` = sin asignar. */
   grupo: number | null;
   centro_educativo: string | null;
@@ -382,7 +391,10 @@ export type ExpedienteCompleto = {
   amonestaciones: string | null;
   solicitudes_pendientes: string | null;
   notas_adicionales: string | null;
+  /** El liceo y el profesor elegidos de la lista; `centro_educativo` y `facilitador_habitudes` son lo escrito a mano. */
   liceo_id: string | null;
+  liceo_nombre: string | null;
+  reclutado_por: string | null;
   reclutado_por_nombre: string | null;
   filtro_habitudes_por_nombre: string | null;
   filtro_habitudes_en: string | null;
@@ -428,6 +440,7 @@ export async function obtenerExpediente(
             e.pensum_id::text AS pensum_id,
             e.matricula,
             e.fecha_ingreso::text AS fecha_ingreso,
+            ${sqlEntradaAcademia("e.id")}::text AS fecha_academia,
             e.grupo::int AS grupo,
             e.centro_educativo,
             e.director_centro,
@@ -467,7 +480,9 @@ export async function obtenerExpediente(
             e.amonestaciones,
             e.solicitudes_pendientes,
             e.notas_adicionales,
-            e.liceo_id::text AS liceo_id,
+            ${SQL_LICEO_DE_ESTUDIANTE}::text AS liceo_id,
+            (SELECT li.nombre FROM habitudes_liceo li WHERE li.id = ${SQL_LICEO_DE_ESTUDIANTE}) AS liceo_nombre,
+            e.reclutado_por::text AS reclutado_por,
             ur.nombre AS reclutado_por_nombre,
             uf.nombre AS filtro_habitudes_por_nombre,
             to_char(e.filtro_habitudes_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS filtro_habitudes_en,

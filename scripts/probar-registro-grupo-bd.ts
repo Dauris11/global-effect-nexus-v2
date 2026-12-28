@@ -15,10 +15,11 @@ const { guardarSolicitud } = await import("../src/server/registro/nucleo");
 const { activarDesdeAcademiaAction, cambiarSituacionExpediente } = await import("../src/server/expedientes/acciones");
 const { avancePorGrupo } = await import("../src/server/expedientes/borradores");
 const { motivoSinAcceso } = await import("../src/server/auth/sin-acceso");
-const { cumplimientoCuatrimestralEstudiante, condicionEnLaFundacion, estudianteDeUsuario, notasDelEstudiante } = await import("../src/server/estudiantes/portal");
+const { condicionEnLaFundacion, estudianteDeUsuario, notasDelEstudiante } = await import("../src/server/estudiantes/portal");
 const { agendaDelEstudiante } = await import("../src/server/estudiantes/agenda");
 const { clasesDelEstudiante } = await import("../src/server/estudiantes/clases");
 const { tareasDelEstudiante } = await import("../src/server/estudiantes/tareas");
+const { cumplimiento360 } = await import("../src/server/global360/minimo");
 const { avanceEn360 } = await import("../src/server/global360/consultas");
 const { recordNativoDelEstudiante } = await import("../src/server/universidades/consultas");
 const { indiceDelEstudiante } = await import("../src/server/academico/indice");
@@ -251,7 +252,7 @@ await enPrueba(async (una) => {
       await obtenerInscripcionesRecurrentesEstudiante(e.id);
       await catalogoMatricula360(e.id);
       await topeCreditosDelEstudiante(e.id);
-      await cumplimientoCuatrimestralEstudiante(e.id, e.esUniversitario, null as never);
+      await cumplimiento360(e.id, e.esUniversitario);
       const usuario = { id: u.id, rol: "estudiante", rolReal: "estudiante", excepciones: [] };
 
       await solicitudesDe(usuario as never);

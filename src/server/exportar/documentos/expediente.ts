@@ -1,3 +1,4 @@
+import { origenDe } from "@/lib/origen-expediente";
 import sharp from "sharp";
 
 import { FAMILIA_FIJA } from "@/lib/expedientes";
@@ -45,6 +46,7 @@ export async function documentoFicha(id: string): Promise<Documento | null> {
   const direccion = [e.direccion, e.sector, e.comunidad, e.ciudad_residencia].filter(Boolean).join(", ") || null;
   const patrocinador = seg.asignaciones.find((a) => a.activa);
 
+  const o = origenDe(e);
   const bloques: Bloque[] = [
     { tipo: "seccion", titulo: t("v2.sections.personal") },
     { tipo: "datos", filas: [[t("field.name"), e.nombre], [t("field.idCard"), e.cedula], [t("field.birthDate"), fecha(e.fecha_nacimiento)], [t("field.birthPlace"), e.lugar_nacimiento], [t("field.nationality"), e.nacionalidad], [t("field.gender"), enumerado("gender", e.genero)], [t("field.religion"), e.religion]] },
@@ -60,6 +62,7 @@ export async function documentoFicha(id: string): Promise<Documento | null> {
         ["Plan de estudios", catalogo.pensum ? `versión ${catalogo.pensum.version}` : null],
         ["Matrícula", catalogo.matricula],
         [t("field.entryDate"), fecha(e.fecha_ingreso)],
+        ...(e.fecha_academia ? [[t("field.academyDate"), fecha(e.fecha_academia)] as [string, string | null]] : []),
         [t("field.group"), e.grupo ? String(e.grupo) : null],
         ["Patrocinador", patrocinador?.patrocinador ?? null],
       ],
@@ -67,7 +70,7 @@ export async function documentoFicha(id: string): Promise<Documento | null> {
     { tipo: "seccion", titulo: t("v2.sections.story") },
     { tipo: "datos", filas: [[t("field.lifeStory"), e.historia_de_vida], [t("field.familySituation"), e.situacion_familiar], [t("field.economicSituation"), e.situacion_economica], [t("field.scholarshipReason"), e.motivo_beca], [t("field.academicGoals"), e.metas_academicas]] },
     { tipo: "seccion", titulo: t("v2.sections.habitudes") },
-    { tipo: "datos", filas: [[t("field.school"), e.centro_educativo], [t("field.schoolDirector"), e.director_centro], [t("field.facilitator"), e.facilitador_habitudes], [t("field.habitudesStory"), e.breve_historia_habitudes]] },
+    { tipo: "datos", filas: [[t("field.school"), o.liceo], ...(e.liceo_nombre && o.liceoEscrito ? [[t("origen.liceoEscrito"), o.liceoEscrito] as [string, string]] : []), [t("field.schoolDirector"), e.director_centro], [t("field.facilitator"), o.profesor], ...(e.reclutado_por_nombre && o.profesorEscrito ? [[t("origen.profesorEscrito"), o.profesorEscrito] as [string, string]] : []), [t("field.habitudesStory"), e.breve_historia_habitudes]] },
     { tipo: "seccion", titulo: t("v2.sections.family") },
     {
       tipo: "tabla",

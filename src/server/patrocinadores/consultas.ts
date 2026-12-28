@@ -246,8 +246,9 @@ export async function becadosConPatrocinio(
                LIMIT 1) a ON true
        LEFT JOIN patrocinador p ON p.id = a.patrocinador_id
       WHERE e.tipo = 'becado'
-        -- Quien ya no es parte de la Fundación no espera patrocinio: no cuenta como «sin asignar».
-        AND e.estado NOT IN ('inactivo', 'suspendido', 'graduado', 'retirado')
+        -- Quien ya no es parte de la Fundación no espera patrocinio: no cuenta como «sin asignar». Pero si salió y su beca
+        -- sigue abierta, sale con su situación: su patrocinador la cuenta y desde aquí se cierra.
+        AND (e.estado NOT IN ('inactivo', 'suspendido', 'graduado', 'retirado') OR a.id IS NOT NULL)
         AND ($1::text IS NULL
              OR e.nombre     ILIKE '%' || $1 || '%'
              OR coalesce(c.nombre, e.programa) ILIKE '%' || $1 || '%'

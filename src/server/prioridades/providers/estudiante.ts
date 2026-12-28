@@ -2,6 +2,7 @@ import { claveDia } from "@/lib/fechas";
 import { claveMes } from "@/lib/fechas";
 import { estadoReunion, estadoServicio } from "@/lib/servicio-mensual";
 import { ventanaVigente } from "@/server/global360/consultas";
+import { sqlFaltaElegirTanda } from "@/server/global360/minimo";
 import { consultar } from "@/lib/db";
 import { asignacionesDelEstudiante } from "@/server/estudiantes/aula";
 import { evidenciasDelEstudiante, fechasDelMes } from "@/server/bienestar/evidencias";
@@ -56,18 +57,17 @@ export const proveedorEstudiante: Proveedor = {
       });
     }
 
-    // La prematrícula está abierta y todavía no tiene materia en ese período.
+    // La prematrícula está abierta y todavía no tiene clase de 360 en esa tanda.
     if (ventana?.abierta) {
-      const [ya] = await consultar<{ n: number }>(
-        `SELECT (SELECT count(*) FROM inscripcion_360 WHERE estudiante_id = $1 AND periodo_id = $2 AND estado <> 'retirada')::int
-              + (SELECT count(*) FROM inscripcion WHERE estudiante_id = $1 AND periodo_id = $2 AND estado <> 'retirada')::int AS n`,
-        [estudiante.id, ventana.periodo_id],
+      const [fila] = await consultar<{ falta: boolean }>(
+        `SELECT ${sqlFaltaElegirTanda("$1::uuid", "$2::uuid", "$3::int")} AS falta`,
+        [estudiante.id, ventana.periodo_id, ventana.ronda],
       );
-      if ((ya?.n ?? 0) === 0) {
+      if (estudiante.id && fila?.falta) {
         items.push({
           id: `materia_por_elegir:${ventana.id}`,
           tipo: "materia_por_elegir",
-          titulo: `Elegir tus materias de ${ventana.periodo}`,
+          titulo: `Elegir tu clase de Global Effect 360 de ${ventana.periodo}`,
           contexto: "Prematrícula abierta",
           modulo: "estudiante",
           href: "/portal/estudiante/prematricula",

@@ -49,7 +49,7 @@ export async function TabSeguimiento({ e, seg, sanciones, puedeEditar }: { e: Ex
                 <Paginado>{seg.meses.map((m) => (
                   <tr key={m.mes}>
                     <td className="py-2 capitalize">{mesLargo(m.mes, lang)}</td>
-                    <td className="py-2">{!m.servicio && m.servicioExcusado ? <p className="text-meta text-center">{t("v2.followUp.excused")}</p> : <Marca si={m.servicio} />}</td>
+                    <td className="py-2">{!m.servicio && !m.servicioAplica ? <p className="text-meta text-center">—</p> : !m.servicio && m.servicioExcusado ? <p className="text-meta text-center">{t("v2.followUp.excused")}</p> : <Marca si={m.servicio} />}</td>
                     <td className="py-2 text-center">
                       <Reunion m={m} excusado={t("v2.followUp.excused")} />
                       {m.reunionFecha && <p className="text-meta">{[fechaCorta(m.reunionFecha, lang), m.reunionHora].filter(Boolean).join(" · ")}</p>}

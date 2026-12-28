@@ -1,14 +1,15 @@
 /**
  * Reglas académicas compartidas entre servidor y cliente.
  *
- * 1. Mínimo cuatrimestral: cada estudiante universitario debe cursar al menos 2
- *    clases obligatorias por cuatrimestre.
+ * 1. Mínimo de Global Effect 360: cada becado universitario cursa al menos 2 clases
+ *    por cuatrimestre, una por tanda. Son clases de la Fundación, no de la
+ *    universidad: las materias de la carrera no cuentan para este mínimo.
  * 2. Tope de créditos universitarios: lo fija el reglamento de la universidad del
  *    becado, editable en su ficha (`topeCreditosDelEstudiante`,
  *    `src/server/universidades/reglas.ts`), con el general de Parámetros de respaldo.
  */
 
-export const MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE = 2;
+export const MINIMO_CLASES_360 = 2;
 
 /**
  * Tope de créditos por período cuando no hay otro: el de cada universidad vive en su
@@ -16,15 +17,7 @@ export const MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE = 2;
  */
 export const TOPE_CREDITOS_GENERAL = 24;
 
-export type EvaluacionMinimoCuatrimestral = {
-  aplica: boolean;
-  minimo: number;
-  clases360: number;
-  clasesCarrera: number;
-  tomadas: number;
-  faltantes: number;
-  cumplido: boolean;
-};
+export type EvaluacionMinimo360 = { aplica: boolean; minimo: number; tomadas: number; faltantes: number; cumplido: boolean };
 
 /** Un estudiante es universitario cuando tiene una universidad registrada. */
 export function esEstudianteUniversitario(
@@ -34,42 +27,12 @@ export function esEstudianteUniversitario(
 }
 
 /**
- * Evalúa el cumplimiento del mínimo obligatorio de 2 clases por cuatrimestre.
- * Para estudiantes no universitarios, la regla no aplica (`cumplido: true`).
+ * Cómo va con el mínimo de clases de 360. `elegibles` son las que aún podría tomar: a quien solo le queda una del
+ * programa se le pide una, y a quien ya lo aprobó entero, ninguna.
  */
-export function evaluarMinimoCuatrimestral({
-  esUniversitario,
-  clases360,
-  clasesCarrera,
-}: {
-  esUniversitario: boolean;
-  clases360: number;
-  clasesCarrera: number;
-}): EvaluacionMinimoCuatrimestral {
-  const tomadas = Math.max(0, clases360) + Math.max(0, clasesCarrera);
+export function evaluarMinimo360({ esUniversitario, tomadas, elegibles }: { esUniversitario: boolean; tomadas: number; elegibles: number }): EvaluacionMinimo360 {
+  const minimo = esUniversitario ? Math.min(MINIMO_CLASES_360, tomadas + elegibles) : 0;
+  const faltantes = Math.max(0, minimo - tomadas);
 
-  if (!esUniversitario) {
-    return {
-      aplica: false,
-      minimo: 0,
-      clases360: Math.max(0, clases360),
-      clasesCarrera: Math.max(0, clasesCarrera),
-      tomadas,
-      faltantes: 0,
-      cumplido: true,
-    };
-  }
-
-  const faltantes = Math.max(0, MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE - tomadas);
-
-  return {
-    aplica: true,
-    minimo: MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE,
-    clases360: Math.max(0, clases360),
-    clasesCarrera: Math.max(0, clasesCarrera),
-    tomadas,
-    faltantes,
-    cumplido: faltantes === 0,
-  };
+  return { aplica: minimo > 0, minimo, tomadas, faltantes, cumplido: faltantes === 0 };
 }
-

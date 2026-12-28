@@ -275,9 +275,7 @@ function BotonMatricula({ id, elegida }: { id: string; elegida: boolean }) {
               ? t("subjectsPage.enrol.errRepeated")
               : estado.estado === "tope_creditos"
                 ? t("subjectsPage.enrol.errCreditCap")
-                : estado.estado === "minimo_clases"
-                  ? t("subjectsPage.enrol.errMinClasses")
-                  : estado.estado === "sin_ficha"
+                : estado.estado === "sin_ficha"
                     ? t("subjectsPage.enrol.errNoRecord")
                     : estado.estado === "bloqueada"
                       ? t("subjectsPage.enrol.errLocked")

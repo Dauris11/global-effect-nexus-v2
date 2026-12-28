@@ -9,6 +9,8 @@ import { veDineroPatrocinio } from "@/lib/dinero-patrocinio";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
+import { cerrarPatrocinio } from "@/server/expedientes/patrocinio-al-salir";
+import { claveDia } from "@/lib/fechas";
 import { avisar, cuentasDeEstudiantes } from "@/server/compartidos/avisar";
 
 /**
@@ -257,24 +259,7 @@ export async function desvincularBeca(
   if (!esUuid(estudianteId)) return { estado: "no_encontrado" };
 
   try {
-    const cerrada = await enTransaccion(async (cliente) => {
-      const { rows } = await cliente.query<{ id: string }>(
-        `UPDATE asignacion_beca
-            SET estado = 'finalizado', fecha_fin = (now() AT TIME ZONE 'America/Santo_Domingo')::date
-          WHERE estudiante_id = $1 AND estado = 'activo'
-        RETURNING id`,
-        [estudianteId],
-      );
-
-      if (rows.length === 0) return null;
-
-      await cliente.query(
-        `UPDATE estudiante SET patrocinador_id = NULL WHERE id = $1`,
-        [estudianteId],
-      );
-
-      return rows[0].id;
-    });
+    const cerrada = await enTransaccion((cliente) => cerrarPatrocinio(cliente, estudianteId, claveDia()));
 
     if (!cerrada) return { estado: "no_encontrado" };
 

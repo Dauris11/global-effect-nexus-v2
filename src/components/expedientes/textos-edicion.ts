@@ -33,6 +33,7 @@ export function textosEdicion(t: Traductor) {
     verExpediente: t("rowActions.view"),
     editarExpediente: t("rowActions.edit"),
     readOnlyNote: t("form.readOnlyNote"),
+    origenInvalido: t("origen.invalido"),
     photoInvalid: t("form.photoInvalid"),
     photoTooLarge: t("form.photoTooLarge"),
     error: t("form.error"),

@@ -30,7 +30,7 @@ export type ProfesorHabitudes = {
 };
 
 /** El rol, o quien lo ejerce sin tenerlo: con un liceo asignado o con estudiantes suyos. Los inactivos también: sus estudiantes siguen. */
-const SQL_ES_PROFESOR = `(r.nombre = 'habitudes'
+export const SQL_ES_PROFESOR = `(r.nombre = 'habitudes'
         OR EXISTS (SELECT 1 FROM habitudes_liceo_profesor lp WHERE lp.profesor_id = u.id AND lp.activo)
         OR EXISTS (SELECT 1 FROM estudiante e WHERE e.reclutado_por = u.id AND e.tipo = 'becado'))`;
 
@@ -102,6 +102,24 @@ export async function visitasDeProfesor(id: string): Promise<VisitaDeProfesor[]>
 
 export async function profesorHabitudes(id: string): Promise<ProfesorHabitudes | null> {
   return UUID.test(id) ? ((await profesoresHabitudes(id))[0] ?? null) : null;
+}
+
+/** Para el formulario del expediente: los liceos y profesores activos, más el que ya tenga aunque hoy esté inactivo. */
+export async function opcionesDeOrigen(estudianteId: string): Promise<{ liceos: { value: string; label: string }[]; profesores: { value: string; label: string }[] }> {
+  const [liceos, profesores] = await Promise.all([
+    consultar<{ value: string; label: string }>(
+      `SELECT l.id::text AS value, l.nombre AS label FROM habitudes_liceo l
+        WHERE l.activo OR l.id = (SELECT ${SQL_LICEO_DE_ESTUDIANTE} FROM estudiante e WHERE e.id = $1) ORDER BY l.nombre`,
+      [estudianteId],
+    ),
+    consultar<{ value: string; label: string }>(
+      `SELECT u.id::text AS value, u.nombre AS label FROM usuario u JOIN rol r ON r.id = u.rol_id
+        WHERE (u.activo AND ${SQL_ES_PROFESOR}) OR u.id = (SELECT reclutado_por FROM estudiante WHERE id = $1) ORDER BY u.nombre`,
+      [estudianteId],
+    ),
+  ]);
+
+  return { liceos, profesores };
 }
 
 /** Para los filtros de Expedientes: quien trajo a alguien, aunque ya no dé clases, y los liceos de donde vinieron. */

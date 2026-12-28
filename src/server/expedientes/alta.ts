@@ -1,5 +1,5 @@
 import { claveDia } from "@/lib/fechas";
-import { esEstadoEstudiante, FAMILIA_FIJA, GENEROS } from "@/lib/expedientes";
+import { esEstadoEstudiante, FAMILIA_FIJA, GENEROS, llevaCuenta } from "@/lib/expedientes";
 import { estaEnLaVega } from "@/lib/la-vega-geografia";
 import { datosDeActivo, resolverCatalogo } from "@/server/universidades/catalogo-estudiante";
 
@@ -158,9 +158,10 @@ export async function insertarExpediente(
   if (!id) throw new Error("el expediente no devolvió id");
 
   await cliente.query(
-    `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id)
-     VALUES ($1, NULL, $2::estado_estudiante, $3)`,
-    [id, estado, usuarioId],
+    `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, fecha_efectiva)
+     VALUES ($1, NULL, $2::estado_estudiante, $3, $4::date)`,
+    // Quien ya estudia lo hace desde su ingreso, no desde el día en que se pasó su ficha.
+    [id, estado, usuarioId, (llevaCuenta(estado) && texto("fecha_ingreso")) || claveDia()],
   );
 
   const rawLat = datos.get("latitud");

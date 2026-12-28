@@ -2074,7 +2074,8 @@
         "sin_notas": "Sin notas todavía",
         "sin_cuenta": "Activos sin cuenta del portal",
         "sin_foto": "Sin foto",
-        "sin_catalogo": "Sin universidad, carrera o matrícula"
+        "sin_catalogo": "Sin universidad, carrera o matrícula",
+        "origen_por_confirmar": "Liceo o profesor por confirmar"
       },
       "order": "Ordenar por",
       "orders": {
@@ -2216,7 +2217,8 @@
       "monthlyMeeting": "Reunión mensual",
       "warnings": "Amonestaciones del cuatrimestre",
       "pendingRequests": "Solicitudes pendientes",
-      "code": "Matrícula"
+      "code": "Matrícula",
+      "academyDate": "Entrada a la Academia de Liderazgo"
     },
     "family": {
       "add": "Añadir familiar",
@@ -2702,6 +2704,17 @@
       "ayuda": "Elige uno o varios estados; sin elegir ninguno salen todos.",
       "todos": "Todos los estados",
       "resumen": "{n, plural, one {Saldrá # estudiante} other {Saldrán # estudiantes}}, una tabla por estado."
+    },
+    "origen": {
+      "sinElegir": "Sin elegir",
+      "escrito": "Escrito a mano: «{texto}»",
+      "confirmar": "El de la lista es el correcto",
+      "liceoEscrito": "Centro escrito a mano (no coincide)",
+      "profesorEscrito": "Facilitador escrito a mano (no coincide)",
+      "invalido": "El liceo o el profesor elegido ya no está disponible. Elige otro de la lista.",
+      "aviso": "{n, plural, one {# expediente tiene} other {# expedientes tienen}} el liceo o el profesor por confirmar.",
+      "revisar": "Revisar",
+      "verTodos": "Ver todos"
     }
   },
   "academic": {
@@ -3211,7 +3224,6 @@
         "errClosed": "La prematrícula ya no está abierta.",
         "errRepeated": "Ya estás inscrito en esa materia.",
         "errCreditCap": "Con esta materia superarías el tope de créditos permitido por las pautas de tu universidad.",
-        "errMinClasses": "Como estudiante universitario debes mantener al menos 2 clases inscritas en el cuatrimestre (inscribe otra materia antes de quitar esta).",
         "errNoRecord": "Tu ficha todavía no está enlazada. Habla con coordinación.",
         "errLocked": "Esa materia ya no se puede quitar desde aquí.",
         "errGeneric": "No se pudo completar. Inténtalo otra vez."
@@ -3363,12 +3375,9 @@
     },
     "quarterlyRequirement": {
       "currentTerm": "cuatrimestre vigente",
-      "onlyUniversityTitle": "Requisito exclusivo para estudiantes universitarios",
-      "metTitle": "Requisito universitario cumplido: llevas {taken} de {min} clases obligatorias en {term}.",
-      "metDetail": "Incluye {c360} clase(s) de Global Effect 360 y {career} materia(s) de carrera.",
-      "pendingTitle": "Requisito obligatorio universitario: llevas {taken} de {min} clases en {term} (te falta(n) {missing}).",
-      "go360": "Ir a Global Effect 360",
-      "goEnrollment": "Ir a Prematrícula"
+      "metTitle": "Llevas {taken} de {min} clases de Global Effect 360 en {term}. Requisito cumplido.",
+      "pendingTitle": "Llevas {taken} de {min} clases de Global Effect 360 en {term}: te {missing, plural, one {falta #} other {faltan #}}.",
+      "notCareer": "Son clases de la Fundación: las materias de tu universidad no cuentan."
     },
     "dashboard": {
       "gpaHint": "Índice acumulado · ver historial",
@@ -3935,7 +3944,7 @@
     "errAlreadyPassed": "Ya aprobaste esta materia.",
     "errTandaTaken": "Ya tienes una materia en esta tanda. Quítala primero si quieres cambiarla.",
     "errNoCapacity": "Esta materia ya no tiene cupo.",
-    "errMinClasses": "El período ya inició y como universitario debes mantener al menos 2 clases inscritas.",
+    "errMinClasses": "El período ya inició y debes mantener tus 2 clases de Global Effect 360.",
     "fieldTanda": "Tanda",
     "fieldTandaPlaceholder": "Elige la tanda",
     "errTanda": "Elige la tanda 1 o la 2.",
@@ -3943,7 +3952,7 @@
     "openWindow": "Abrir ventana",
     "noActiveWindow": "No hay ninguna ventana de prematrícula abierta.",
     "studentCol": "Estudiante",
-    "choiceCol": "Elección",
+    "choiceCol": "Elección de la tanda",
     "chose": "Eligió",
     "notChosen": "Sin elegir",
     "remind": "Recordar",
@@ -3951,8 +3960,14 @@
     "reminded": "Recordatorio enviado a {nombre}",
     "noAccount": "Esta persona no tiene cuenta de acceso.",
     "closeWindowBtn": "Cerrar ventana",
-    "electionProgress": "{n} de {total} estudiantes eligieron",
-    "editSubject": "Editar materia"
+    "electionProgress": "{n} de {total} estudiantes eligieron su clase de 360",
+    "editSubject": "Editar materia",
+    "bajoMinimo": {
+      "titulo": "Becados sin sus 2 clases de 360 en {periodo}",
+      "lleva": "{n} de {min} clases",
+      "vacio": "Todos los becados universitarios tienen sus clases de {periodo}.",
+      "ayuda": "Solo cuentan las clases de Global Effect 360, que son de la Fundación."
+    }
   },
   "bandeja": {
     "title": "Pendientes",
@@ -12368,12 +12383,12 @@
       "notOpenYet": "Aún no abre",
       "opensLater": "Se abre más adelante",
       "notOpenHint": "La prematrícula todavía no está abierta. Vuelve cuando abra para elegir tus materias.",
-      "chooseFor360": "Materia de Global Effect 360 para la tanda {n}",
+      "chooseFor360": "Clase de Global Effect 360 (de la Fundación) para la tanda {n}",
       "locked360": "Esta materia ya está en curso: solo coordinación puede cambiarla.",
       "noSchedule": "Horario por confirmar",
       "full": "Sin cupo",
       "seats": "{libres} cupos",
-      "chooseCareer": "Materias de tu carrera",
+      "chooseCareer": "Materias de tu carrera (de tu universidad)",
       "credits": "{n} cr.",
       "creditsTotal": "{actual} de {tope} créditos",
       "overCap": "supera el máximo del período",
@@ -12395,7 +12410,7 @@
         "ya_aprobada": "ya la aprobaste.",
         "ya_tiene_materia_en_tanda": "ya tienes otra materia en esta tanda.",
         "sin_cupo": "no quedan cupos.",
-        "minimo_clases": "no puedes bajar del mínimo de clases del cuatrimestre.",
+        "minimo_clases": "no puedes bajar de 2 clases de Global Effect 360 en el cuatrimestre.",
         "tope_creditos": "supera el máximo de créditos del período.",
         "bloqueada": "esta materia no se puede cambiar desde aquí.",
         "invalida": "no se pudo procesar la materia.",
@@ -13461,7 +13476,13 @@
       "nota": "Nota (opcional)",
       "elegir": "Elige una opción",
       "confirmarBaja": "¿Dar de baja {name}? Queda en la bitácora y deja de contarse en el inventario.",
-      "sobre": "Sobre {name}"
+      "sobre": "Sobre {name}",
+      "patrocinio": {
+        "pregunta": "Tiene el patrocinio de {patrocinador}. ¿Se cierra?",
+        "cerrar": "Sí, cerrar el patrocinio desde esa fecha",
+        "mantener": "No, dejarlo abierto y avisar a Administración",
+        "avisa": "Sigue con el patrocinio de {patrocinador}: se avisará a Administración para que decida."
+      }
     },
     "resultado": {
       "ok": "Listo.",
@@ -15281,7 +15302,8 @@
       "cuentaAyuda": "Abre «Ayuda» para ver el manual o repetir este recorrido.",
       "precalificacionVer": "Mira los récords que suben los profesores y quién pasó a la entrevista.",
       "reclutamientoVer": "Mira a los candidatos, su entrevista y en qué paso van.",
-      "liceosVer": "Mira los liceos, su ubicación y sus profesores."
+      "liceosVer": "Mira los liceos, su ubicación y sus profesores.",
+      "g360Faltan": "Mira a qué becados les faltan sus dos clases de 360 del cuatrimestre."
     }
   },
   "recorridoUi": {

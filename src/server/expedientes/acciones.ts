@@ -14,6 +14,7 @@ import {
   esEstadoEstudiante,
   FAMILIA_FIJA,
   ESTADOS_CON_CUENTA,
+  esSalida,
   llevaCuenta,
   GENEROS,
 } from "@/lib/expedientes";
@@ -33,6 +34,9 @@ import { leerArchivo } from "@/server/subidas/leer";
 import { insertarExpediente, lectorDeNumero, lectorDeTexto, validarAlta } from "./alta";
 import { cerrarBorrador, rutasDeOriginales } from "./borradores";
 import { desactivarCuentaDelEstudiante, recuperarCuentaDelEstudiante } from "./cuenta-estudiante";
+import { conservarEntradaAcademia } from "./entrada-academia";
+import { guardarOrigen } from "./origen";
+import { avisarPatrocinioVigente, cerrarPatrocinio } from "./patrocinio-al-salir";
 
 /**
  * Guardado del expediente: la escritura de S5, alta y edición.
@@ -62,6 +66,7 @@ export type EstadoExpediente = {
     | "foto_invalida"
     | "foto_grande"
     | "catalogo_invalido"
+    | "origen_invalido"
     | "faltan_datos_universidad"
     | "error";
   /** Solo con `sin_redirigir`: el expediente recién creado, para avisar y resaltarlo en la lista. */
@@ -131,6 +136,9 @@ export async function actualizarExpediente(
     rutaFoto = subida.ruta;
   }
 
+  let origen: Awaited<ReturnType<typeof guardarOrigen>> = {};
+  let cambioSituacion = false;
+
   try {
     await enTransaccion(async (cliente) => {
       // Se lee antes del UPDATE (y se bloquea la fila) para registrar el paso
@@ -151,6 +159,7 @@ export async function actualizarExpediente(
       }
 
       if (!llevaCuenta(estado)) await desactivarCuentaDelEstudiante(cliente, id);
+      if (previo.rows[0]?.estado === "academia_liderazgo" && estado !== "academia_liderazgo") await conservarEntradaAcademia(cliente, id);
 
       const actualizado = await cliente.query(
         `UPDATE estudiante
@@ -172,9 +181,10 @@ export async function actualizarExpediente(
                 donde_estudia = $14,
                 universidad = CASE WHEN $15::text IS NOT NULL THEN $15 WHEN universidad_id IS NOT NULL THEN NULL ELSE universidad END,
                 fecha_ingreso = $16::date,
-                centro_educativo = $17,
+                -- El texto a mano viaja oculto en el formulario; si un envío no lo trae, se conserva.
+                centro_educativo = CASE WHEN $33 THEN $17 ELSE centro_educativo END,
                 director_centro = $18,
-                facilitador_habitudes = $19,
+                facilitador_habitudes = CASE WHEN $34 THEN $19 ELSE facilitador_habitudes END,
                 breve_historia_habitudes = $20,
                 amonestaciones = $21,
                 solicitudes_pendientes = $22,
@@ -225,10 +235,13 @@ export async function actualizarExpediente(
           catalogo.carreraId,
           catalogo.pensumId,
           texto("matricula"),
+          datos.has("centro_educativo"),
+          datos.has("facilitador_habitudes"),
         ],
       );
 
       if (actualizado.rowCount === 0) throw new Error("NO_EXISTE");
+      origen = await guardarOrigen(cliente, id, datos);
 
       if (llevaCuenta(estado) && previo.rows[0]?.estado !== estado) await recuperarCuentaDelEstudiante(cliente, id);
 
@@ -263,10 +276,11 @@ export async function actualizarExpediente(
       if (previo.rows[0]?.estado !== estado) {
         await cliente.query(
           `INSERT INTO estudiante_etapa
-             (estudiante_id, estado_anterior, estado_nuevo, usuario_id)
-           VALUES ($1, $2::estado_estudiante, $3::estado_estudiante, $4)`,
-          [id, previo.rows[0]?.estado ?? null, estado, usuario.id],
+             (estudiante_id, estado_anterior, estado_nuevo, usuario_id, fecha_efectiva)
+           VALUES ($1, $2::estado_estudiante, $3::estado_estudiante, $4, $5::date)`,
+          [id, previo.rows[0]?.estado ?? null, estado, usuario.id, claveDia()],
         );
+        cambioSituacion = true;
       }
 
       const rawLat = datos.get("latitud");
@@ -410,6 +424,9 @@ export async function actualizarExpediente(
     if (error instanceof Error && error.message === "NO_EXISTE") {
       return { estado: "no_encontrado" };
     }
+    if (error instanceof Error && error.message === "ORIGEN_INVALIDO") {
+      return { estado: "origen_invalido" };
+    }
     if (error instanceof Error && error.message === "CATALOGO_INVALIDO") {
       return { estado: "catalogo_invalido" };
     }
@@ -425,7 +442,10 @@ export async function actualizarExpediente(
     accion: "expediente.editado",
     entidad: "estudiante",
     entidadId: id,
+    // El profesor decide quién ve la ficha en Habitudes: si cambió, queda de quién a quién.
+    datos: Object.keys(origen).length > 0 ? { origen } : undefined,
   });
+  if (cambioSituacion) await avisarPatrocinioVigente(id, estado);
 
   revalidatePath("/[locale]/estudiantes/expedientes", "page");
   revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
@@ -433,7 +453,6 @@ export async function actualizarExpediente(
   await leida.soltar();
   return { estado: "ok" };
 }
-
 
 /**
  * Alta de un expediente completo.
@@ -704,35 +723,6 @@ export async function eliminarExpediente(
   redirigir("/estudiantes/expedientes", await getLocale());
 }
 
-/** Administración debe saber que un estudiante que sale del programa aún tiene beca vigente. */
-async function avisarPatrocinioVigente(estudianteId: string, nombre: string, nuevo: string): Promise<void> {
-  try {
-    const beca = await consultar<{ patrocinador: string }>(
-      `SELECT p.nombre AS patrocinador FROM asignacion_beca a JOIN patrocinador p ON p.id = a.patrocinador_id
-        WHERE a.estudiante_id = $1 AND a.estado = 'activo'`,
-      [estudianteId],
-    );
-
-    if (beca.length === 0) return;
-
-    const admins = await consultar<{ id: string }>(
-      `SELECT u.id FROM usuario u JOIN rol r ON r.id = u.rol_id WHERE u.activo AND r.nombre IN ('admin', 'owner')`,
-    );
-
-    for (const a of admins) {
-      await notificarUsuario({
-        usuarioId: a.id,
-        titulo: "Estudiante fuera del programa con beca vigente",
-        mensaje: `${nombre} pasó a «${nuevo}» y todavía tiene la beca de ${beca.map((b) => b.patrocinador).join(", ")}. Revisa si hay que terminarla.`,
-        tipo: "alerta",
-        enlace: `/estudiantes/expedientes/${estudianteId}?seccion=followUp`,
-      });
-    }
-  } catch (error) {
-    console.error("[expedientes] no se pudo avisar de la beca vigente", error);
-  }
-}
-
 function esUuid(valor: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
     valor,
@@ -837,9 +827,6 @@ export type EstadoSituacion = {
   cuentaSuspendida?: boolean;
 };
 
-/** Estados que exigen explicar por qué: salen de la vida activa de la Fundación. */
-const SITUACIONES_CON_MOTIVO = ["inactivo", "graduado", "suspendido", "retirado"];
-
 /**
  * Cambiar la situación de un estudiante con su motivo y su fecha. Es el camino guiado
  * para pasar de etapa: queda en el historial de etapas con quién, por qué y desde cuándo.
@@ -860,8 +847,11 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
   const fecha = /^\d{4}-\d{2}-\d{2}$/.test(fechaTexto) ? fechaTexto : claveDia();
 
   if (!esUuid(id) || !esEstadoEstudiante(nuevo)) return { estado: "invalido" };
-  if (SITUACIONES_CON_MOTIVO.includes(nuevo) && !motivo) return { estado: "invalido" };
+  if (esSalida(nuevo) && !motivo) return { estado: "invalido" };
 
+  // Solo si quien lo cambia lo pidió y puede: el patrocinio nunca se cierra solo.
+  const cerrarBeca = esSalida(nuevo) && datos.get("patrocinio") === "cerrar" && usuarioTienePermiso(usuario, "patrocinadores.escribir");
+  let becaCerrada: string | null = null;
   let cuentaSuspendida = false;
 
   try {
@@ -877,6 +867,8 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
       if (nuevo === "activo" && !(actual.universidad_id && actual.carrera_id && actual.pensum_id && actual.matricula)) return "faltan_datos_universidad" as const;
 
       if (!llevaCuenta(nuevo)) await desactivarCuentaDelEstudiante(cliente, id);
+      if (actual.estado === "academia_liderazgo") await conservarEntradaAcademia(cliente, id);
+      if (cerrarBeca) becaCerrada = await cerrarPatrocinio(cliente, id, fecha);
 
       await cliente.query(
         `UPDATE estudiante SET estado = $2::estado_estudiante, usuario_id = CASE WHEN $3 THEN usuario_id ELSE NULL END WHERE id = $1`,
@@ -895,11 +887,8 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
 
     if (r !== "ok") return { estado: r };
 
-    if (nuevo !== "activo") {
-      const e = await consultarUna<{ nombre: string }>(`SELECT nombre FROM estudiante WHERE id = $1`, [id]);
-
-      await avisarPatrocinioVigente(id, e?.nombre ?? "", nuevo);
-    }
+    if (becaCerrada) await registrar({ usuarioId: usuario.id, accion: "beca.desvinculada", entidad: "asignacion_beca", entidadId: becaCerrada, datos: { estudiante: id, porSituacion: nuevo } });
+    await avisarPatrocinioVigente(id, nuevo);
   } catch (error) {
     console.error("[expedientes] no se pudo cambiar la situación", error);
 
@@ -991,6 +980,8 @@ export async function validarPostuladoAdminAction(
 
     if (res === "no_encontrado" || res === "invalido") return { estado: res };
 
+    await avisarPatrocinioVigente(id, nuevo);
+
     if (res.reclutado_por) {
       await notificarUsuario({
         usuarioId: res.reclutado_por,
@@ -1077,6 +1068,8 @@ export async function activarDesdeAcademiaAction(
 
       if (!catalogo || !datosDeActivo(catalogo, matricula)) return "faltan_datos_universidad" as const;
 
+      // `fecha_ingreso` pasa a ser la de la universidad: la de la Academia queda en su historial.
+      await conservarEntradaAcademia(cliente, id);
       await cliente.query(
         `UPDATE estudiante
             SET estado = 'activo'::estado_estudiante,
@@ -1106,6 +1099,8 @@ export async function activarDesdeAcademiaAction(
     if (res === "no_encontrado" || res === "invalido" || res === "faltan_datos_universidad") {
       return { estado: res };
     }
+
+    if (decision === "rechazar") await avisarPatrocinioVigente(id, "retirado");
 
     // El profesor de Habitudes que lo reclutó sigue su camino hasta el final (dic 2026).
     if (res.reclutado_por) {

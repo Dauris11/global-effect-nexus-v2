@@ -76,7 +76,7 @@ export async function contextoInstitucional(): Promise<PastillaContexto[]> {
     const ventana = await ventanaVigente();
     if (!ventana?.abierta) return [];
 
-    const elecciones = await eleccionesDeLaVentana(ventana.periodo_id);
+    const elecciones = await eleccionesDeLaVentana(ventana);
 
     return [{ clave: "prematricula", cierra: ventana.cierra.slice(0, 10), sinElegir: elecciones.filter((e) => !e.eligio).length }];
   } catch (e) {

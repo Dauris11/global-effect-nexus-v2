@@ -7,7 +7,7 @@ import { requerirPermiso, requerirRol } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import { aDia, esDiaValido } from "@/lib/periodos";
-import { MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE } from "@/lib/reglas-academicas";
+import { MINIMO_CLASES_360 } from "@/lib/reglas-academicas";
 import { docentesAsignables } from "@/server/academico/consultas";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 
@@ -224,7 +224,7 @@ export async function retirarPrematricula(
 
   // Solo lo prematriculado, nunca lo que ya está cursando o aprobado: eso no lo
   // deshace el estudiante desde su portal. Si ya inició el período y el
-  // estudiante es universitario, no puede bajar del mínimo obligatorio de 2 clases.
+  // estudiante es universitario, no puede bajar del mínimo de 2 clases de 360.
   const borrada = await consultarUna<{ id: string }>(
     `DELETE FROM inscripcion_360 i
       USING ventana_prematricula v, periodo p
@@ -241,14 +241,8 @@ export async function retirarPrematricula(
           NOT $3::boolean
           OR ${SQL_HOY_RD} < p.fecha_inicio
           OR (
-            SELECT (SELECT count(*)::int FROM inscripcion ic
-                     WHERE ic.estudiante_id = $1
-                       AND ic.periodo_id = i.periodo_id
-                       AND ic.estado <> 'retirada')
-                 + (SELECT count(*)::int FROM inscripcion_360 i3
-                     WHERE i3.estudiante_id = $1
-                       AND i3.periodo_id = i.periodo_id
-                       AND i3.estado <> 'retirada')
+            SELECT count(*)::int FROM inscripcion_360 i3
+             WHERE i3.estudiante_id = $1 AND i3.periodo_id = i.periodo_id AND i3.estado <> 'retirada'
           ) > $4
         )
     RETURNING i.id`,
@@ -256,7 +250,7 @@ export async function retirarPrematricula(
       estudiante.id,
       materiaId,
       estudiante.esUniversitario,
-      MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE,
+      MINIMO_CLASES_360,
     ],
   );
 
@@ -266,11 +260,6 @@ export async function retirarPrematricula(
         `SELECT (
                   ${SQL_HOY_RD} >= p.fecha_inicio
                   AND (
-                    (SELECT count(*)::int FROM inscripcion ic
-                      WHERE ic.estudiante_id = $1
-                        AND ic.periodo_id = i.periodo_id
-                        AND ic.estado <> 'retirada')
-                    +
                     (SELECT count(*)::int FROM inscripcion_360 i3
                       WHERE i3.estudiante_id = $1
                         AND i3.periodo_id = i.periodo_id
@@ -288,7 +277,7 @@ export async function retirarPrematricula(
           WHERE i.estudiante_id = $1
             AND i.materia_id = $2
             AND i.estado = 'prematriculada'`,
-        [estudiante.id, materiaId, MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE],
+        [estudiante.id, materiaId, MINIMO_CLASES_360],
       );
       if (bloqueadaPorMinimo?.bloqueada) {
         return { estado: "minimo_clases" };

@@ -1,3 +1,4 @@
+import { SQL_LICEO_DE_ESTUDIANTE } from "@/server/habitudes/profesores";
 import { consultar } from "@/lib/db";
 
 import type { ItemCrudo, Proveedor } from "../tipos";
@@ -12,10 +13,10 @@ export const proveedorExpedientes: Proveedor = {
   async getItems() {
     const [porFiltrar, incompletos, sinPatrocinador, papel, registros] = await Promise.all([
       consultar<{ id: string; nombre: string; creado: string; liceo: string | null }>(
-        `SELECT id, nombre, created_at::text AS creado, centro_educativo AS liceo
-           FROM estudiante
-          WHERE estado = 'reclutado'
-          ORDER BY created_at
+        `SELECT e.id, e.nombre, e.created_at::text AS creado, coalesce((SELECT l.nombre FROM habitudes_liceo l WHERE l.id = ${SQL_LICEO_DE_ESTUDIANTE}), e.centro_educativo) AS liceo
+           FROM estudiante e
+          WHERE e.estado = 'reclutado'
+          ORDER BY e.created_at
           LIMIT 50`,
       ),
       consultar<{ id: string; nombre: string; creado: string; falta: string }>(

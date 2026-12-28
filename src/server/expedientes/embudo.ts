@@ -1,3 +1,4 @@
+import { SQL_LICEO_DE_ESTUDIANTE } from "@/server/habitudes/profesores";
 import "server-only";
 
 import { requerirPermiso } from "@/lib/auth";
@@ -34,7 +35,7 @@ export async function tableroEmbudo(): Promise<TarjetaEmbudo[]> {
                              (e.created_at AT TIME ZONE 'America/Santo_Domingo')::date), 'YYYY-MM-DD') AS desde,
             (e.universidad_id IS NOT NULL AND e.carrera_id IS NOT NULL AND e.pensum_id IS NOT NULL AND e.matricula IS NOT NULL) AS "tieneUniversidad"
        FROM estudiante e
-       LEFT JOIN habitudes_liceo l ON l.id = e.liceo_id
+       LEFT JOIN habitudes_liceo l ON l.id = ${SQL_LICEO_DE_ESTUDIANTE}
        LEFT JOIN usuario ur ON ur.id = e.reclutado_por
       WHERE e.estado::text = ANY($1::text[])
         AND (e.estado::text IN ('reclutado', 'postulado', 'academia_liderazgo')

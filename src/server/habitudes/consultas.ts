@@ -1,3 +1,4 @@
+import { SQL_LICEO_DE_ESTUDIANTE } from "@/server/habitudes/profesores";
 import { consultar, consultarUna } from "@/lib/db";
 import { enlaceDeDocumento } from "@/lib/supabase/almacen";
 import type {
@@ -362,8 +363,8 @@ export async function listarDocentesYEstudiantesParaAsignacion(): Promise<{
   );
 
   const estudiantes = await consultar<{ id: string; nombre: string; matricula: string | null }>(
-    `SELECT id, nombre, coalesce(cedula, centro_educativo) AS matricula
-       FROM public.estudiante
+    `SELECT e.id, e.nombre, coalesce(e.cedula, (SELECT l.nombre FROM habitudes_liceo l WHERE l.id = ${SQL_LICEO_DE_ESTUDIANTE}), e.centro_educativo) AS matricula
+       FROM public.estudiante e
       WHERE estado = 'activo'
       ORDER BY nombre ASC
       LIMIT 200`,

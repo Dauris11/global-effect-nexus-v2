@@ -1,6 +1,8 @@
 import { consultar, consultarUna } from "@/lib/db";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
 import type { SituacionReunion } from "@/lib/servicio-mensual";
+import { sqlEntradaAcademia } from "@/server/expedientes/entrada-academia";
+import { sqlEstadoEnFecha } from "@/server/expedientes/estado-en-fecha";
 import { CASOS_CARTA, unirCartaDelMes } from "@/server/correos/carta-del-mes";
 
 /**
@@ -12,6 +14,8 @@ import { CASOS_CARTA, unirCartaDelMes } from "@/server/correos/carta-del-mes";
 export type MesSeguimiento = {
   mes: string;
   servicio: boolean;
+  /** En la Academia de Liderazgo no se pide servicio: ese mes no es una falta. */
+  servicioAplica: boolean;
   reunion: boolean;
   servicioExcusado: boolean;
   reunionExcusada: boolean;
@@ -82,9 +86,10 @@ export async function seguimientoDelEstudiante(estudianteId: string): Promise<Se
                                -- Un año, o desde su primera marca: la asistencia de antes también es suya.
                                least(rd.mes0 - interval '11 months', (SELECT to_date(min(r0.mes), 'YYYY-MM') FROM registro_servicio r0 WHERE r0.estudiante_id = $1)),
                                rd.mes0, interval '1 month') d),
-            alta AS (SELECT to_char(fecha_ingreso, 'YYYY-MM') AS desde FROM estudiante e WHERE e.id = $1)
+            alta AS (SELECT to_char(least(e.fecha_ingreso, ${sqlEntradaAcademia("e.id")}), 'YYYY-MM') AS desde FROM estudiante e WHERE e.id = $1)
        SELECT m.mes,
               coalesce(r.hizo_servicio, false)   AS servicio,
+              ${sqlEstadoEnFecha("$1::uuid", "(to_date(m.mes, 'YYYY-MM') + interval '1 month - 1 day')::date")} <> 'academia_liderazgo' AS "servicioAplica",
               coalesce(r.asistio_reunion, false) AS reunion,
               coalesce(r.servicio_excusado, false) AS "servicioExcusado",
               coalesce(r.reunion_excusada, false)  AS "reunionExcusada",

@@ -10,6 +10,7 @@ export const SITUACIONES_EXPEDIENTE = [
   "sin_notas",
   "sin_cuenta",
   "sin_catalogo",
+  "origen_por_confirmar",
   "sin_foto",
 ] as const;
 

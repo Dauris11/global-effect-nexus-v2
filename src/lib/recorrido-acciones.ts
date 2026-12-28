@@ -53,6 +53,7 @@ export const ACCIONES_POR_PANTALLA: Readonly<Record<string, Readonly<Record<stri
   },
   "/academico/global-effect-360": {
     g360Gestionar: "academico.escribir",
+    g360Faltan: "academico.escribir",
   },
   "/patrocinadores/lista": {
     patrocinadoresVer: "patrocinadores.leer",

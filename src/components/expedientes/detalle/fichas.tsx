@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Filas, Seccion } from "@/components/expedientes/detalle/ficha";
 import { FAMILIA_FIJA } from "@/lib/expedientes";
 import { fechaLarga } from "@/lib/fechas";
+import { origenDe } from "@/lib/origen-expediente";
 import { nombreNivel } from "@/lib/reclutamiento";
 import { nivelEnExpediente } from "@/server/habitudes/reclutamiento";
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
@@ -59,6 +60,7 @@ export async function FichaInformacion({ e, tiempo }: { e: ExpedienteCompleto; t
         <Filas
           filas={[
             { etiqueta: t("field.entryDate"), valor: e.fecha_ingreso ? fechaLarga(e.fecha_ingreso, idioma) : null },
+            ...(e.fecha_academia ? [{ etiqueta: t("field.academyDate"), valor: fechaLarga(e.fecha_academia, idioma) }] : []),
             { etiqueta: t("v2.tenureLabel"), valor: tiempo },
             { etiqueta: t("field.group"), valor: e.grupo ? String(e.grupo) : t("v2.noGroup") },
             { etiqueta: t("field.notes"), valor: e.notas_adicionales, largo: true },
@@ -91,6 +93,7 @@ export async function FichaNivel({ estudianteId }: { estudianteId: string }) {
 
 export async function FichaPerfil({ e }: { e: ExpedienteCompleto }) {
   const { t } = await contexto();
+  const o = origenDe(e);
 
   return (
     <>
@@ -109,9 +112,11 @@ export async function FichaPerfil({ e }: { e: ExpedienteCompleto }) {
       <Seccion titulo={t("v2.sections.habitudes")}>
         <Filas
           filas={[
-            { etiqueta: t("field.school"), valor: e.centro_educativo },
+            { etiqueta: t("field.school"), valor: o.liceo },
+            ...(e.liceo_nombre && o.liceoEscrito ? [{ etiqueta: t("origen.liceoEscrito"), valor: o.liceoEscrito }] : []),
             { etiqueta: t("field.schoolDirector"), valor: e.director_centro },
-            { etiqueta: t("field.facilitator"), valor: e.facilitador_habitudes },
+            { etiqueta: t("field.facilitator"), valor: o.profesor },
+            ...(e.reclutado_por_nombre && o.profesorEscrito ? [{ etiqueta: t("origen.profesorEscrito"), valor: o.profesorEscrito }] : []),
             { etiqueta: t("field.habitudesStory"), valor: e.breve_historia_habitudes, largo: true },
           ]}
         />

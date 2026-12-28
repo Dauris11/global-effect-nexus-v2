@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
-import { AvisoMinimoCuatrimestral } from "@/components/estudiante/aviso-minimo-cuatrimestral";
+import { AvisoMinimo360 } from "@/components/estudiante/aviso-minimo-360";
 import { PrematriculaPasos } from "@/components/estudiante/prematricula/pasos";
 import { Button } from "@/components/ui/button";
 import { mensajesExtra } from "@/i18n/mensajes-cliente";
@@ -13,8 +13,9 @@ import { Link } from "@/i18n/navigation";
 import { requerirRol } from "@/lib/auth";
 import { textoDeFechaLocal } from "@/lib/clases";
 import { materiasOfertadas } from "@/server/estudiantes/academico";
-import { cumplimientoCuatrimestralEstudiante, estudianteDeUsuario } from "@/server/estudiantes/portal";
+import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { iniciarInscripcionesVigentes, tandasDelEstudiante, ventanaVigente } from "@/server/global360/consultas";
+import { cumplimiento360 } from "@/server/global360/minimo";
 import { catalogoMatricula360 } from "@/server/moodle/consultas";
 import { topeCreditosDelEstudiante } from "@/server/universidades/reglas";
 
@@ -79,7 +80,7 @@ export default async function PaginaPrematricula({
     materiasOfertadas({ periodoId: ventana.periodo_id, estudianteId: estudiante.id }),
     catalogoMatricula360(estudiante.id),
     tandasDelEstudiante(estudiante.id, ventana.periodo_id),
-    cumplimientoCuatrimestralEstudiante(estudiante.id, estudiante.esUniversitario, ventana.periodo_id),
+    cumplimiento360(estudiante.id, estudiante.esUniversitario, ventana.periodo_id),
     mensajesExtra(["studentClasses"]),
   ]);
 
@@ -103,7 +104,7 @@ export default async function PaginaPrematricula({
         </div>
       </div>
 
-      <AvisoMinimoCuatrimestral cumplimiento={cumplimiento} />
+      <AvisoMinimo360 cumplimiento={cumplimiento} />
 
       <TextosDePantalla messages={mensajes}>
         <PrematriculaPasos

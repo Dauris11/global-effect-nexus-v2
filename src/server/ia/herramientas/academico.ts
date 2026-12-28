@@ -3,6 +3,7 @@ import { consultar, consultarUna } from "@/lib/db";
 import { leerCalificaciones } from "@/lib/calificaciones";
 import { leerEtiquetaPeriodo, rondasDelRegimen } from "@/lib/gradua";
 import { estudiantesEnRiesgo } from "@/server/academico/riesgo";
+import { becadosBajoMinimo360, periodoDelMinimo } from "@/server/global360/minimo";
 import { borrarAdjunto, obtenerAdjunto } from "@/server/ia/adjuntos";
 import { leerComprobanteFiscal, leerDocumentoDeIdentidad } from "@/server/ia/ocr";
 import { catalogoDelEstudiante } from "@/server/universidades/consultas";
@@ -328,4 +329,24 @@ const enRiesgo: Herramienta = {
   },
 };
 
-export const HERRAMIENTAS_ACADEMICAS: readonly Herramienta[] = [preparar, confirmar, leerAdjunto, buscarEstudiantes, enRiesgo, materiasPendientes, registrarEstudiante];
+const sinMinimo360: Herramienta = {
+  nombre: "becados_sin_clases_360",
+  descripcion:
+    "Lista los becados universitarios que no llegan a sus 2 clases de Global Effect 360 en el cuatrimestre. 360 son clases de la Fundación, NO de la universidad: las materias de la carrera no cuentan. Es la misma lista de Global Effect 360 › Prematrícula.",
+  esquema: { type: "object", properties: {} },
+  nivel: "automatica",
+  soloPersonal: true,
+  permiso: "academico.escribir",
+  resumir: (_a, i) => frase("Ver a quién le faltan clases de 360", "See who is short of 360 classes", i),
+  async ejecutar() {
+    const periodo = await periodoDelMinimo();
+
+    if (!periodo) return { ok: true, texto: "No hay un cuatrimestre en curso ni prematrícula anunciada." };
+
+    const lista = await becadosBajoMinimo360(periodo.id);
+
+    return { ok: true, texto: JSON.stringify({ periodo: periodo.nombre, total: lista.length, becados: lista.slice(0, 40) }) };
+  },
+};
+
+export const HERRAMIENTAS_ACADEMICAS: readonly Herramienta[] = [preparar, confirmar, leerAdjunto, buscarEstudiantes, enRiesgo, sinMinimo360, materiasPendientes, registrarEstudiante];

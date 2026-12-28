@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { esSalida } from "@/lib/expedientes";
 import { fechaCorta } from "@/lib/fechas";
 import { formatoUsd } from "@/lib/moneda";
 import { ALERTA_RIESGO } from "@/lib/paleta";
@@ -134,13 +135,16 @@ export function ListaBecas({
                   </td>
                 )}
                 <td className="px-4 py-1.5">
-                  <StatusBadge status={estadoDe(fila)} />
+                  <span className="flex flex-wrap gap-1">
+                    <StatusBadge status={estadoDe(fila)} />
+                    {esSalida(fila.estado_estudiante) && <StatusBadge status={fila.estado_estudiante} />}
+                  </span>
                 </td>
                 <CeldaAcciones>
                   <Button asChild size="sm" variant="secondary">
                     <Link href={`/estudiantes/expedientes/${fila.estudiante_id}`}>{ta("menu.row.view")}</Link>
                   </Button>
-                  {puedeVincular && (
+                  {puedeVincular && !esSalida(fila.estado_estudiante) && (
                     <MenuMasAcciones
                       compacto
                       acciones={[

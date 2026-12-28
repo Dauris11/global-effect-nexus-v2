@@ -24,6 +24,7 @@ import { actualizarExpediente, type EstadoExpediente } from "@/server/expediente
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
 import { clavePapelPendiente, completarVacios, type ExpedienteLeido } from "@/lib/expediente-papel";
 import { CamposExpediente, type TextosFormulario } from "./formulario-expediente";
+import { CamposOrigen, type OpcionesDeOrigen } from "./campos-origen";
 import { LectorPapel } from "./lector-papel";
 
 /**
@@ -51,6 +52,7 @@ type TextosEdicion = TextosFormulario & {
   notOwner: string;
   readOnlyNote: string;
   photoInvalid: string;
+  origenInvalido: string;
   photoTooLarge: string;
   error: string;
   verExpediente: string;
@@ -64,6 +66,7 @@ export function FormularioEdicionExpediente({
   editarInicial = false,
   textos,
   catalogo,
+  origen,
   papel,
 }: {
   expediente: ExpedienteCompleto;
@@ -75,6 +78,8 @@ export function FormularioEdicionExpediente({
   textos: TextosEdicion;
   /** Opciones del catálogo para los desplegables; sin él, el texto antiguo en solo lectura. */
   catalogo?: CatalogoDelFormulario;
+  /** Liceos y profesores de la lista. */
+  origen?: OpcionesDeOrigen;
   /** Un expediente en papel de la cola (0244) que completa esta ficha: al guardar, sus páginas quedan aquí. */
   papel?: { borradorId: string; leido: ExpedienteLeido };
 }) {
@@ -265,6 +270,16 @@ export function FormularioEdicionExpediente({
         valores={delPapel?.valores ?? expediente}
         soloLectura={soloLectura}
         catalogo={catalogo}
+        origen={
+          origen && (
+            <CamposOrigen
+              valores={delPapel?.valores ?? expediente}
+              opciones={origen}
+              soloLectura={soloLectura}
+              etiquetas={{ liceo: textos.campos.school, profesor: textos.campos.facilitator }}
+            />
+          )
+        }
       />
 
       {estado.estado !== "inicial" && (
@@ -291,6 +306,8 @@ export function FormularioEdicionExpediente({
                 ? catalogo.textos.incompleteActive
                 : estado.estado === "catalogo_invalido" && catalogo
                 ? catalogo.textos.invalid
+                : estado.estado === "origen_invalido"
+                ? textos.origenInvalido
                 : estado.estado === "foto_invalida"
                 ? textos.photoInvalid
                 : estado.estado === "foto_grande"

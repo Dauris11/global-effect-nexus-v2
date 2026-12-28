@@ -2074,7 +2074,8 @@
         "sin_notas": "No grades yet",
         "sin_cuenta": "Active without portal account",
         "sin_foto": "No photo",
-        "sin_catalogo": "Missing university, degree or student ID"
+        "sin_catalogo": "Missing university, degree or student ID",
+        "origen_por_confirmar": "School or teacher to confirm"
       },
       "order": "Sort by",
       "orders": {
@@ -2216,7 +2217,8 @@
       "monthlyMeeting": "Monthly meeting",
       "warnings": "Warnings this term",
       "pendingRequests": "Pending requests",
-      "code": "Student ID"
+      "code": "Student ID",
+      "academyDate": "Joined the Leadership Academy"
     },
     "family": {
       "add": "Add family member",
@@ -2702,6 +2704,17 @@
       "ayuda": "Pick one or more statuses; with none picked, all are included.",
       "todos": "All statuses",
       "resumen": "{n, plural, one {# student} other {# students}} will be included, one table per status."
+    },
+    "origen": {
+      "sinElegir": "Not chosen",
+      "escrito": "Typed by hand: “{texto}”",
+      "confirmar": "The one from the list is right",
+      "liceoEscrito": "School typed by hand (does not match)",
+      "profesorEscrito": "Facilitator typed by hand (does not match)",
+      "invalido": "The chosen school or teacher is no longer available. Choose another from the list.",
+      "aviso": "{n, plural, one {# record has} other {# records have}} a school or teacher to confirm.",
+      "revisar": "Review",
+      "verTodos": "View all"
     }
   },
   "academic": {
@@ -3211,7 +3224,6 @@
         "errClosed": "Pre-enrolment is no longer open.",
         "errRepeated": "You are already enrolled in that subject.",
         "errCreditCap": "Adding this subject would exceed the credit limit allowed by your university’s guidelines.",
-        "errMinClasses": "As a university student you must keep at least 2 enrolled classes in the term (enrol in another subject before removing this one).",
         "errNoRecord": "Your record isn't linked yet. Talk to coordination.",
         "errLocked": "That subject can no longer be removed from here.",
         "errGeneric": "Couldn't complete. Try again."
@@ -3363,12 +3375,9 @@
     },
     "quarterlyRequirement": {
       "currentTerm": "current term",
-      "onlyUniversityTitle": "Requirement exclusive to university students",
-      "metTitle": "University requirement met: you have {taken} of {min} mandatory classes in {term}.",
-      "metDetail": "Includes {c360} Global Effect 360 class(es) and {career} degree subject(s).",
-      "pendingTitle": "Mandatory university requirement: you have {taken} of {min} classes in {term} ({missing} remaining).",
-      "go360": "Go to Global Effect 360",
-      "goEnrollment": "Go to Enrollment"
+      "metTitle": "You have {taken} of {min} Global Effect 360 classes in {term}. Requirement met.",
+      "pendingTitle": "You have {taken} of {min} Global Effect 360 classes in {term}: {missing} to go.",
+      "notCareer": "These are Foundation classes: your university subjects do not count."
     },
     "dashboard": {
       "gpaHint": "Cumulative GPA · view history",
@@ -3935,7 +3944,7 @@
     "errAlreadyPassed": "You have already passed this subject.",
     "errTandaTaken": "You already have a subject in this block. Remove it first if you want to change it.",
     "errNoCapacity": "This subject has no seats left.",
-    "errMinClasses": "The term has already started and as a university student you must keep at least 2 enrolled classes.",
+    "errMinClasses": "The term has started and you must keep your 2 Global Effect 360 classes.",
     "fieldTanda": "Block",
     "fieldTandaPlaceholder": "Choose the block",
     "errTanda": "Choose block 1 or 2.",
@@ -3943,7 +3952,7 @@
     "openWindow": "Open window",
     "noActiveWindow": "No pre-enrollment window is open.",
     "studentCol": "Student",
-    "choiceCol": "Choice",
+    "choiceCol": "Block choice",
     "chose": "Chose",
     "notChosen": "Not chosen",
     "remind": "Remind",
@@ -3951,8 +3960,14 @@
     "reminded": "Reminder sent to {nombre}",
     "noAccount": "This person has no sign-in account.",
     "closeWindowBtn": "Close window",
-    "electionProgress": "{n} of {total} students have chosen",
-    "editSubject": "Edit subject"
+    "electionProgress": "{n} of {total} students chose their 360 class",
+    "editSubject": "Edit subject",
+    "bajoMinimo": {
+      "titulo": "Scholars without their 2 360 classes in {periodo}",
+      "lleva": "{n} of {min} classes",
+      "vacio": "Every university scholar has their classes for {periodo}.",
+      "ayuda": "Only Global Effect 360 classes count; they belong to the Foundation."
+    }
   },
   "bandeja": {
     "title": "To-do",
@@ -12368,12 +12383,12 @@
       "notOpenYet": "Not open yet",
       "opensLater": "Opens later",
       "notOpenHint": "Pre-enrollment isn't open yet. Come back when it opens to choose your subjects.",
-      "chooseFor360": "Global Effect 360 subject for block {n}",
+      "chooseFor360": "Global Effect 360 class (from the Foundation) for block {n}",
       "locked360": "This subject is already in progress: only coordination can change it.",
       "noSchedule": "Schedule to be confirmed",
       "full": "Full",
       "seats": "{libres} seats",
-      "chooseCareer": "Your degree subjects",
+      "chooseCareer": "Subjects of your degree (from your university)",
       "credits": "{n} cr.",
       "creditsTotal": "{actual} of {tope} credits",
       "overCap": "over the term maximum",
@@ -12395,7 +12410,7 @@
         "ya_aprobada": "you already passed it.",
         "ya_tiene_materia_en_tanda": "you already have another subject in this block.",
         "sin_cupo": "no seats left.",
-        "minimo_clases": "you can't go below the term's minimum number of classes.",
+        "minimo_clases": "you cannot go below 2 Global Effect 360 classes in the term.",
         "tope_creditos": "it exceeds the term's credit maximum.",
         "bloqueada": "this subject can't be changed from here.",
         "invalida": "the subject couldn't be processed.",
@@ -13461,7 +13476,13 @@
       "nota": "Note (optional)",
       "elegir": "Choose an option",
       "confirmarBaja": "Retire {name}? It stays in the log and stops counting in the inventory.",
-      "sobre": "About {name}"
+      "sobre": "About {name}",
+      "patrocinio": {
+        "pregunta": "Sponsored by {patrocinador}. End the sponsorship?",
+        "cerrar": "Yes, end it from that date",
+        "mantener": "No, keep it open and notify Administration",
+        "avisa": "Still sponsored by {patrocinador}: Administration will be notified to decide."
+      }
     },
     "resultado": {
       "ok": "Done.",
@@ -15281,7 +15302,8 @@
       "cuentaAyuda": "Open “Help” to read the manual or repeat this tour.",
       "precalificacionVer": "See the transcripts teachers upload and who moved on to the interview.",
       "reclutamientoVer": "See the candidates, their interview and which step they are on.",
-      "liceosVer": "See the schools, their location and their teachers."
+      "liceosVer": "See the schools, their location and their teachers.",
+      "g360Faltan": "See which scholars are short of their two 360 classes this term."
     }
   },
   "recorridoUi": {

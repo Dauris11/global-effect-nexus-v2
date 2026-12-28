@@ -76,6 +76,9 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
 8. Psicología ya no existe (migración `0030`, oct 2026): no reintroducirla.
 9. Los cursos técnicos ya no existen (migración `0047`, oct 2026): no
    reintroducirlos. Solo hay becados y Global Effect 360.
+   Las clases de Global Effect 360 (religión, Excel, lo que sea) son de la **Fundación**, no de la universidad, aunque
+   las tomen becados universitarios: no cuentan como materias de la carrera, ni en créditos ni en índice, y las de la
+   carrera no cuentan para el mínimo de 2 de 360 por cuatrimestre (`src/server/global360/minimo.ts`, la única cuenta).
 10. Roles (migraciones `0065` y `0138`): `owner` (los dueños de la Fundación: TODOS los permisos y «Ver como»;
     antes `super_admin`), `developer` (equipo de desarrollo, lo de owner menos los datos de contabilidad; no es dueño de nada),
     `admin`, `docente`, `estudiante`, `contabilidad`, `habitudes`, `dir_habitudes` y `chofer`. `colaborador` ya no

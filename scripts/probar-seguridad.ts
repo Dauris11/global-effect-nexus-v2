@@ -270,7 +270,7 @@ for (const ruta of rutas) {
 
 // 4. SQL interpolado
 /** Funciones que devuelven SQL fijo a partir de un alias literal (`fotoDeUsuario("u")`). */
-const AYUDANTES_SQL = new Set(["fotoDeUsuario", "fotoDeEstudiante", "fotoPorNombre", "columnasReglas", "nombreComparable", "nombreDistinguible", "unirCartaDelMes"]);
+const AYUDANTES_SQL = new Set(["fotoDeUsuario", "fotoDeEstudiante", "fotoPorNombre", "columnasReglas", "nombreComparable", "nombreDistinguible", "unirCartaDelMes", "sqlEligioTanda", "sqlFaltaElegirTanda", "tomadas", "elegibles", "sqlEntradaAcademia", "sqlEstadoEnFecha"]);
 
 /**
  * Un fragmento que no puede traer datos de nadie: una constante del módulo en MAYÚSCULAS (`SQL_HOY_RD`,

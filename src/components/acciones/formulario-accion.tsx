@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { SidePanelForm } from "@/components/app/side-panel-form";
+import { PreguntaPatrocinio } from "@/components/expedientes/pregunta-patrocinio";
 import { CamposSancion } from "@/components/sanciones/campos-sancion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -72,6 +73,7 @@ export function FormularioAccion({
   const tEstados = useTranslations("estados");
   const [estado, enviar, enviando] = useActionState(serverActionDe(accion.id), { estado: "inicial" });
   const [opciones, setOpciones] = useState<OpcionAccion[]>([]);
+  const [situacion, setSituacion] = useState(String(vista.contexto.estado ?? ""));
   const operacion = accion.id.startsWith("activo.") && !accion.id.endsWith(".tarea") ? accion.id.split(".")[1] : null;
   const necesitaPersonas = accion.id.endsWith(".tarea") || operacion === "prestar" || operacion === "custodio";
   const necesitaPatrocinadores = accion.id === "estudiante.patrocinador";
@@ -129,7 +131,7 @@ export function FormularioAccion({
           <input type="hidden" name="estudiante" value={vista.id} />
           <div className="space-y-1.5">
             <Label htmlFor="nuevo_estado">{t("form.situacion")}</Label>
-            <select id="nuevo_estado" name="nuevo_estado" required defaultValue={String(vista.contexto.estado ?? "")} className={SELECT}>
+            <select id="nuevo_estado" name="nuevo_estado" required value={situacion} onChange={(e) => setSituacion(e.target.value)} className={SELECT}>
               {ESTADOS_ESTUDIANTE.map((e) => (
                 <option key={e} value={e}>
                   {tEstados(e)}
@@ -146,6 +148,7 @@ export function FormularioAccion({
             <Label htmlFor="fecha">{t("form.fecha")}</Label>
             <Input id="fecha" name="fecha" type="date" />
           </div>
+          <PreguntaPatrocinio estudianteId={vista.id} nuevo={situacion} />
         </>
       )}
 

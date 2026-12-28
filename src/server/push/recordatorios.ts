@@ -2,6 +2,7 @@ import { claveDeClase, type OrigenClase } from "@/lib/clases";
 import { consultar } from "@/lib/db";
 import { EXAMEN_PUBLICADO } from "@/server/compartidos/archivo-entrega";
 import { proyectarClasesEnRango } from "@/lib/horarios";
+import { sqlFaltaElegirTanda } from "@/server/global360/minimo";
 import { parametros } from "@/server/parametros/consultas";
 
 /**
@@ -237,22 +238,21 @@ async function deLaBeca(): Promise<Recordatorio[]> {
   });
 }
 
-/** Prematrícula a punto de cerrar, para quien todavía no eligió nada en ese período. */
+/** Prematrícula a punto de cerrar, para quien todavía no eligió su clase de 360 en esa tanda. */
 async function dePrematricula(): Promise<Recordatorio[]> {
   const filas = await consultar<{ id: string; usuario_id: string; periodo: string; cierra: string }>(
     `SELECT v.id, e.usuario_id, p.nombre AS periodo, to_char(v.cierra AT TIME ZONE 'America/Santo_Domingo', 'DD/MM a las HH24:MI') AS cierra
        FROM ventana_prematricula v JOIN periodo p ON p.id = v.periodo_id
        JOIN estudiante e ON e.estado = 'activo' AND e.usuario_id IS NOT NULL
       WHERE v.activa AND v.abre <= now() AND v.cierra > now() AND v.cierra <= now() + interval '2 days'
-        AND NOT EXISTS (SELECT 1 FROM inscripcion_360 i WHERE i.estudiante_id = e.id AND i.periodo_id = v.periodo_id AND i.estado <> 'retirada')
-        AND NOT EXISTS (SELECT 1 FROM inscripcion i WHERE i.estudiante_id = e.id AND i.periodo_id = v.periodo_id AND i.estado <> 'retirada')`,
+        AND ${sqlFaltaElegirTanda("e.id", "v.periodo_id", "v.ronda")}`,
   );
 
   return filas.map((f) => ({
     clave: `prematricula:${f.id}:${f.cierra}:${f.usuario_id}`,
     usuario_id: f.usuario_id,
     titulo: "La prematrícula está por cerrar",
-    mensaje: `Elige tus materias de ${f.periodo} antes del ${f.cierra}.`,
+    mensaje: `Elige tu clase de Global Effect 360 de ${f.periodo} antes del ${f.cierra}.`,
     tipo: "recordatorio",
     enlace: "/portal/estudiante/prematricula",
   }));
@@ -269,7 +269,7 @@ async function deAperturaDePrematricula(): Promise<Recordatorio[]> {
 
   return filas.map((f) => ({
     clave: `prematricula-abre:${f.id}:${f.usuario_id}`, usuario_id: f.usuario_id, titulo: `Abrió la prematrícula de ${f.periodo}`,
-    mensaje: `Elige tus materias antes del ${f.cierra}.`, tipo: "recordatorio", enlace: "/portal/estudiante/prematricula",
+    mensaje: `Elige tu clase de Global Effect 360 y tus materias de la universidad antes del ${f.cierra}.`, tipo: "recordatorio", enlace: "/portal/estudiante/prematricula",
   }));
 }
 

@@ -5,8 +5,6 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirRol } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
-import { SQL_HOY_RD } from "@/lib/fecha-rd";
-import { MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE } from "@/lib/reglas-academicas";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { topeCreditosDelEstudiante } from "@/server/universidades/reglas";
 
@@ -40,13 +38,11 @@ import { topeCreditosDelEstudiante } from "@/server/universidades/reglas";
  * programas con la misma ventana de prematrícula, y si uno la comprobara de
  * otra manera, tarde o temprano uno de los dos la comprobaría mal.
  *
- * 4. TOPE DE CRÉDITOS POR UNIVERSIDAD Y MÍNIMO CUATRIMESTRAL. El máximo de
- *    créditos por período se rige por las pautas de la universidad en la que
- *    estudia el becado (UCATECI, UNPHU, UASD o UTESA), parametrizable en
- *    `/configuracion/parametros`, y se comprueba dentro del propio INSERT. Al
- *    retirarse, si el estudiante es universitario se impide en servidor bajar
- *    del mínimo obligatorio de 2 clases (`MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE`)
- *    una vez alcanzado el mínimo o iniciado el período.
+ * 4. TOPE DE CRÉDITOS POR UNIVERSIDAD. El máximo de créditos por período se rige
+ *    por las pautas de la universidad del becado, y se comprueba dentro del propio
+ *    INSERT. El mínimo de 2 clases por cuatrimestre NO se mira aquí: es de Global
+ *    Effect 360, que son clases de la Fundación, y quitarse de una materia de la
+ *    carrera no lo toca.
  */
 
 export type EstadoMatricula = {
@@ -57,7 +53,6 @@ export type EstadoMatricula = {
     | "sin_ficha"
     | "repetida"
     | "tope_creditos"
-    | "minimo_clases"
     | "bloqueada"
     | "invalida"
     | "error";
@@ -196,102 +191,26 @@ export async function quitarseDeMateria(
 
   const borrada = await consultarUna<{ id: string }>(
     `DELETE FROM inscripcion i
-      USING ventana_prematricula v, periodo p
+      USING ventana_prematricula v
       WHERE i.estudiante_id = $1
         AND i.materia_id = $2
         AND i.estado = 'activa'
         AND v.periodo_id = i.periodo_id
-        AND p.id = i.periodo_id
         AND v.activa
         AND now() >= v.abre
         AND now() <  v.cierra
-        AND (
-          NOT $3::boolean
-          OR (
-            (
-              SELECT (SELECT count(*)::int FROM inscripcion ic
-                       WHERE ic.estudiante_id = $1
-                         AND ic.periodo_id = i.periodo_id
-                         AND ic.estado <> 'retirada')
-                   + (SELECT count(*)::int FROM inscripcion_360 i3
-                       WHERE i3.estudiante_id = $1
-                         AND i3.periodo_id = i.periodo_id
-                         AND i3.estado <> 'retirada')
-            ) > $4
-          )
-          OR (
-            ${SQL_HOY_RD} < p.fecha_inicio
-            AND (
-              SELECT (SELECT count(*)::int FROM inscripcion ic
-                       WHERE ic.estudiante_id = $1
-                         AND ic.periodo_id = i.periodo_id
-                         AND ic.estado <> 'retirada')
-                   + (SELECT count(*)::int FROM inscripcion_360 i3
-                       WHERE i3.estudiante_id = $1
-                         AND i3.periodo_id = i.periodo_id
-                         AND i3.estado <> 'retirada')
-            ) < $4
-          )
-        )
     RETURNING i.id`,
-    [
-      estudiante.id,
-      materiaId,
-      estudiante.esUniversitario,
-      MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE,
-    ],
+    [estudiante.id, materiaId],
   );
 
   if (!borrada) {
-    // Tres causas posibles: la materia ya no está activa, el estudiante
-    // universitario bajaría del mínimo de 2 clases, o la ventana cerró.
-    const situacion = await consultarUna<{
-      estado: string;
-      ventana_abierta: boolean;
-      total_clases: number;
-      periodo_iniciado: boolean;
-    }>(
-      `SELECT i.estado,
-              EXISTS (
-                SELECT 1
-                  FROM ventana_prematricula v
-                 WHERE v.periodo_id = i.periodo_id
-                   AND v.activa
-                   AND now() >= v.abre
-                   AND now() <  v.cierra
-              ) AS ventana_abierta,
-              (
-                (SELECT count(*)::int FROM inscripcion ic
-                  WHERE ic.estudiante_id = $1
-                    AND ic.periodo_id = i.periodo_id
-                    AND ic.estado <> 'retirada')
-                +
-                (SELECT count(*)::int FROM inscripcion_360 i3
-                  WHERE i3.estudiante_id = $1
-                    AND i3.periodo_id = i.periodo_id
-                    AND i3.estado <> 'retirada')
-              ) AS total_clases,
-              (${SQL_HOY_RD} >= p.fecha_inicio) AS periodo_iniciado
-         FROM inscripcion i
-         JOIN periodo p ON p.id = i.periodo_id
-        WHERE i.estudiante_id = $1
-          AND i.materia_id = $2`,
+    // Dos causas posibles: la materia ya no está activa, o la ventana cerró.
+    const situacion = await consultarUna<{ estado: string }>(
+      `SELECT estado FROM inscripcion WHERE estudiante_id = $1 AND materia_id = $2`,
       [estudiante.id, materiaId],
     );
 
-    if (situacion && situacion.estado !== "activa") {
-      return { estado: "bloqueada" };
-    }
-    if (
-      situacion &&
-      situacion.ventana_abierta &&
-      estudiante.esUniversitario &&
-      situacion.total_clases <= MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE &&
-      (situacion.periodo_iniciado ||
-        situacion.total_clases >= MINIMO_CLASES_UNIVERSITARIO_CUATRIMESTRE)
-    ) {
-      return { estado: "minimo_clases" };
-    }
+    if (situacion && situacion.estado !== "activa") return { estado: "bloqueada" };
 
     return { estado: "cerrada" };
   }

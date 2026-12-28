@@ -13,6 +13,12 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 **Comprobado el 22 dic 2026 (abierto)**
 
+- [x] **Cuatro reglas que se contradecían** (27 dic 2026, sin migración; prueba: `scripts/probar-coherencia-fundacion-bd.ts`):
+  (1) las clases de 360 son de la Fundación: el mínimo de 2 por cuatrimestre, el recordatorio y «quién eligió» cuentan solo 360 y por tanda (`src/server/global360/minimo.ts`), con la lista de becados a los que les faltan en Global Effect 360 › Prematrícula y en Elly (`becados_sin_clases_360`);
+  (2) al activar a alguien de la Academia se conserva su fecha de entrada en el historial (`entrada-academia.ts`): sus faltas a la reunión no desaparecen y esos meses no piden servicio;
+  (3) el liceo y el profesor se eligen de la lista en el expediente (`origen.ts`); lo escrito a mano que no coincide se enseña y no se borra solo (aviso en Expedientes con las fichas por confirmar);
+  (4) toda salida de la Fundación avisa si queda un patrocinio abierto, y «Cambiar situación» pregunta si se cierra (`patrocinio-al-salir.ts`).
+- [ ] Coherencia: falta recorrer con sesión la prematrícula de 360, el formulario del expediente y «Cambiar situación»; se probó el código contra la base, no el navegador.
 - [x] **Decisiones del 27 dic 2026, parte sin base de datos:** dos pasos obligatorios para los dueños; montos de patrocinio solo para contable y dueños (también en Elly y en las solicitudes de beca); la carta tardía cumple; sin envío automático de cartas; Habitudes edita hasta la Academia; Administración ve Precalificación, Reclutamiento, Liceos y Profesores hoy sin tocar nada; guagua con copia de 3 s y tope 600; topes públicos de 60 con Turnstile; dirección real a Supabase con `SUPABASE_IP_REAL`.
 - [ ] Decisiones del 27 dic 2026, falta probar con sesión: la activación de los dos pasos de un dueño y las pantallas de Habitudes entrando como Administración.
 - [x] **Decisiones del 27 dic 2026, parte que cambia la base** (migración `0249`): cuarto período del año solo en universidades por trimestres (`rondasDelRegimen`); índice del liceo al entrar a la Academia, fijado una sola vez (`estudiante.promedio_ingreso`) y aparte del final; la carta sale directa al patrocinador o a la Fundación con él en copia; las fotos de la carta se guardan en privado, sin los datos ocultos del teléfono, y salen solo las marcadas. Una carta de más de 2500 letras ya no se envía cortada. Prueba: `scripts/probar-cartas-fotos-y-liceo-bd.ts`.

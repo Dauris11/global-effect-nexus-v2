@@ -80,6 +80,7 @@ export function FlujoPipelineBeca({
     | "academia_id"
     | "academia_nombre"
     | "centro_educativo"
+    | "liceo_nombre"
   >;
   puedeEditar: boolean;
   arbol: ArbolCatalogo | null;
@@ -178,7 +179,7 @@ export function FlujoPipelineBeca({
       titulo: t("step1"),
       subtitulo: expediente.reclutado_por_nombre
         ? t("recruitedBy", { name: expediente.reclutado_por_nombre })
-        : expediente.centro_educativo ?? t("step1Sub"),
+        : expediente.liceo_nombre ?? expediente.centro_educativo ?? t("step1Sub"),
       completado: pasoActual > 1 || Boolean(expediente.reclutado_por_nombre),
       activo: pasoActual === 1,
     },

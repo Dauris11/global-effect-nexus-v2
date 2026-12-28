@@ -1,3 +1,4 @@
+import { opcionesDeOrigen } from "@/server/habitudes/profesores";
 import type { Metadata } from "next";
 import { ChevronLeft, FileQuestion } from "@/components/ui/icon";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -219,11 +220,14 @@ export default async function PaginaExpediente({
   const ultimo = record?.periodos[0];
   const alertas = alertasAcademicas(catalogo, indice, umbrales.acumulado, ultimo ? { periodo: ultimo.periodo, indice: ultimo.indice, umbral: umbrales.periodo } : null);
 
-  const tiempo = textoAntiguedad(expediente.fecha_ingreso, (k, v) => t(k as never, v as never), idioma);
+  const esEdicion = puedeEditar && (editar === "1" || seccion === "edit");
+  const origen = esEdicion ? await opcionesDeOrigen(expediente.id) : undefined;
+  // En la Fundación está desde que entró a la Academia, aunque la universidad empezara después.
+  const desde = [expediente.fecha_ingreso, expediente.fecha_academia].filter(Boolean).sort()[0] ?? null;
+  const tiempo = textoAntiguedad(desde, (k, v) => t(k as never, v as never), idioma);
   const foto = urlDeAvatar(expediente.foto_url);
 
   const visibles = PESTANAS.filter((p) => p !== "costs" || (puedeVerCostos && costo));
-  const esEdicion = puedeEditar && (editar === "1" || seccion === "edit");
   const pedida = PESTANA_ANTIGUA[seccion ?? ""] ?? seccion ?? "info";
   const inicial = (visibles as readonly string[]).includes(pedida) ? pedida : "info";
 
@@ -339,6 +343,7 @@ export default async function PaginaExpediente({
             editarInicial={true}
             papel={borrador?.estado === "por_revisar" ? { borradorId: borrador.id, leido: leidoDePlano(borrador.valores, borrador.confianza ?? 0, borrador.dudosos) } : undefined}
             textos={textosEdicion(t)}
+            origen={origen}
             catalogo={arbol ? { arbol, textos: textosCatalogo((k, v) => tc(k as never, v as never)) } : undefined}
           />
         </div>
