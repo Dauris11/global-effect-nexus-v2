@@ -21,14 +21,14 @@ export type PreguntaGuia = {
 };
 
 /**
- * No todas las preguntas pesan igual ni todas son obligatorias (pedido del 27 dic 2026). OBLIGATORIA: sin ella no se
- * localiza al joven o no se puede elegir su nivel (con quién vive, de qué viven, cómo es la casa). OPCIONAL: ayuda a
+ * No todas las preguntas pesan igual ni todas son obligatorias (pedido del 27 dic 2026). OBLIGATORIA: solo lo
+ * básico (decisión de la Fundación, 27 dic 2026): el aviso, quién es, cómo localizarlo y con quién vive. OPCIONAL: ayuda a
  * conocerlo y se deja si no hay tiempo. Lo que no está en ninguna de las dos listas es IMPORTANTE.
  */
 export type PesoPregunta = "obligatoria" | "importante" | "opcional";
 
 const OBLIGATORIAS: readonly string[] = [
-  "aviso_lectura", "nombre", "telefono", "contacto_emergencia", "nacimiento", "procedencia", "personas_casa", "trabajan", "ingreso_mensual", "por_que_tu", "construccion", "techo",
+  "aviso_lectura", "nombre", "telefono", "contacto_emergencia", "nacimiento", "procedencia", "personas_casa",
 ];
 const OPCIONALES: readonly string[] = [
   "centro", "curso", "padres_profesionales", "profesional_familia", "disfruta_casa", "adicional", "academia", "habilidades", "materia_favorita",

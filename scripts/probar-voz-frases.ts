@@ -66,7 +66,7 @@ console.log("✓ una respuesta que el profesor vació no se vuelve a sacar de lo
 
 const nada = () => false;
 const obligatorias = PREGUNTAS_OBLIGATORIAS.map((q) => q.id);
-assert.equal(obligatorias.length, 12, "un id mal escrito en la lista dejaría de ser obligatorio en silencio");
+assert.equal(obligatorias.length, 7, "un id mal escrito en la lista dejaría de ser obligatorio en silencio");
 assert.equal(PREGUNTAS_GUIA.filter((q) => pesoDe(q.id) === "opcional").length, 17);
 assert.deepEqual(obligatoriasSinRespuesta({}, nada, {}), obligatorias);
 assert.ok(!obligatoriasSinRespuesta({}, nada, { nombre: "Zz" }).includes("nombre"), "lo que ya está en la ficha no se reclama");

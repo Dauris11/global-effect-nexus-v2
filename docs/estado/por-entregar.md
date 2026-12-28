@@ -29,7 +29,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 - [ ] **Transcripción palabra por palabra (Nova-3 de Cloudflare):** unos US$0.28 por entrevista de 30 minutos después de 12 minutos gratis al día, y necesita el plan de pago de Cloudflare (US$5 al mes). Falta decidir si se activa (27 dic 2026).
 - [ ] **Niveles V1, V2 y V3 de la entrevista:** el V1 es el más crítico (padres con RD$14,000 o menos, casa de zinc o madera, vive con sus abuelos). Los elige el profesor de Habitudes; el portal no propone ninguno. Falta, si se quiere, un ejemplo para V2 y V3 (27 dic 2026).
 - [x] **Promedio por debajo del mínimo en la precalificación** (27 dic 2026): solo avisa; aprueba el profesor.
-- [ ] **Qué preguntas de la entrevista son obligatorias:** propuesta puesta en `src/lib/guia-entrevista.ts` (12 obligatorias, 20 importantes y 17 opcionales; el contacto de emergencia se añadió porque la ficha lo exige); falta que la Fundación la confirme (27 dic 2026).
+- [x] **Qué preguntas de la entrevista son obligatorias** (27 dic 2026): las básicas. Son 7: aviso, nombre, teléfono, contacto de emergencia, nacimiento, procedencia y con quién vive. Ingreso, trabajo, vivienda y «por qué tú» pasan a importantes (25) y siguen 17 opcionales.
 - [ ] **Administración y las pantallas de Habitudes:** ve a los profesores y a sus estudiantes, pero en la base no tiene permiso para abrir Precalificación, Reclutamiento, Liceos ni Profesores hoy. Falta decidir si se le da (27 dic 2026).
 - [ ] **Rangos de ingreso de los padres:** «RD$10,000 a 20,000» no distingue el tope de RD$14,000 del nivel 1. Si se parte ese rango, lleva una migración (27 dic 2026).
 - [x] **Quién aprueba la precalificación** (27 dic 2026): el mismo profesor; el director de Habitudes ve y puede decidir todas. El promedio es el mismo del récord del expediente.
@@ -50,7 +50,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 - [x] **Reglas del índice de UNPHU y UTESA** (23 dic 2026): leídas en sus reglamentos oficiales y confirmadas (0232).
 - [x] **Mínimo para la beca** (23 dic 2026): vale el de la universidad. UCATECI, UNPHU y UTESA piden 2.00 y la UASD, 60 de 100; el general (3.00) queda solo para quien no tiene universidad.
 - [x] **Pantallas contables** (23 dic 2026): vuelven al menú impuestos, retenciones, activos fijos, órdenes de compra, terceros y donaciones; el resto sigue oculto.
-- [ ] **Mariela Vargas y Yaritza Polanco** figuran con «PUCMM» (no es parte del programa): ¿a qué universidad pasan?
+- [x] **Mariela Vargas y Yaritza Polanco**, con «PUCMM»: son estudiantes de ejemplo de los scripts de prueba; no hay nada que decidir (27 dic 2026).
 - [ ] **Invitación por correo — hay que configurarlo para que funcione:**
   - [ ] En Supabase → Authentication → URL Configuration, agregar a «Redirect URLs» la dirección `https://TU-DOMINIO/establecer-clave` (y `http://localhost:3000/establecer-clave` para probar).
   - [ ] Definir `NEXT_PUBLIC_SITE_URL` con el dominio real (si no, se toma del servidor).
