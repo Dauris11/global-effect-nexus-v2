@@ -221,9 +221,11 @@ export async function catalogo(): Promise<MateriaCatalogo[]> {
     `SELECT m.id, m.nombre, m.codigo, m.creditos, m.horas,
             m.activa, m.orden, m.docente_id, m.horario, m.aula, m.cupo_maximo,
             (SELECT count(*)::int
-               FROM inscripcion_360 i
+               FROM inscripcion_360 i JOIN periodo p ON p.id = i.periodo_id
               WHERE i.materia_id = m.id
-                AND i.estado IN ('prematriculada', 'cursando')) AS inscritos
+                AND i.estado IN ('prematriculada', 'cursando')
+                -- Una lista sin cerrar de un período ya terminado no es gente que la lleva ahora.
+                AND p.estado <> 'completado' AND p.fecha_fin >= (now() AT TIME ZONE 'America/Santo_Domingo')::date) AS inscritos
        FROM materia_360 m
       ORDER BY m.activa DESC, m.orden, m.nombre`,
   );

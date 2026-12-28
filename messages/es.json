@@ -1500,7 +1500,8 @@
         "no_externo": "Esta cuenta ya no es de un estudiante externo.",
         "faltan_datos": "Faltan universidad, carrera, plan de estudios o matrícula.",
         "expediente_repetido": "Ya hay un expediente con ese correo. Revísalo antes de continuar.",
-        "error": "No se pudo guardar. Intenta de nuevo."
+        "error": "No se pudo guardar. Intenta de nuevo.",
+        "grupo_invalido": "Ese grupo todavía no existe. El grupo en curso se cambia en Configuración › Parámetros."
       }
     },
     "errAccountantOnly": "Solo un dueño o un desarrollador puede crear o cambiar la cuenta de un contable."
@@ -2002,7 +2003,9 @@
         "foto_grande": "La foto pesa demasiado.",
         "catalogo_invalido": "La universidad elegida no es válida.",
         "faltan_datos_universidad": "Un expediente activo necesita universidad y matrícula: elige «Postulado» o completa esos datos en la ficha.",
-        "error": "No se pudo guardar el expediente. Inténtalo otra vez."
+        "error": "No se pudo guardar el expediente. Inténtalo otra vez.",
+        "cedula_repetida": "Ya hay un expediente con ese documento. Búscalo en Expedientes antes de seguir.",
+        "grupo_invalido": "Ese grupo todavía no existe. El grupo en curso se cambia en Configuración › Parámetros."
       },
       "papel": {
         "boton": "Llenar desde papel",
@@ -2163,7 +2166,11 @@
       "readOnlyNote": "Vista de solo lectura.",
       "photoInvalid": "La foto debe ser JPG, PNG o WEBP.",
       "photoTooLarge": "La foto pesa más de 2 MB.",
-      "faltaNombreSeccion": "Falta el nombre del joven, en la sección de identidad."
+      "faltaNombreSeccion": "Falta el nombre del joven, en la sección de identidad.",
+      "cedulaRepetida": "Ya hay un expediente con ese documento. Búscalo en Expedientes antes de seguir.",
+      "cambio": "Otra persona guardó cambios en este expediente mientras lo editabas. Copia lo que escribiste, recarga la página y vuelve a guardarlo.",
+      "grupoInvalido": "Ese grupo todavía no existe. El grupo en curso se cambia en Configuración › Parámetros.",
+      "correoDeAcceso": "Con su cuenta sigue entrando con el correo de antes: si también debe cambiar, cámbialo en Usuarios."
     },
     "tab": {
       "identity": "Identidad",
@@ -2308,7 +2315,8 @@
         "history": "Historial académico",
         "service": "Servicio y reuniones",
         "requests": "Solicitudes",
-        "costs": "Costos y pagos"
+        "costs": "Costos y pagos",
+        "sponsorships": "Patrocinios"
       },
       "more": "Más acciones"
     },
@@ -2578,7 +2586,8 @@
         "invalido": "Elige la situación nueva.",
         "faltan_datos_universidad": "Faltan la universidad, la carrera, el plan de estudios o la matrícula. Llénalos en «Editar» y vuelve a intentarlo.",
         "error": "No se pudo guardar. Inténtalo de nuevo.",
-        "motivo_requerido": "Escribe el motivo: hace falta al salir de la Fundación o al volver a una etapa anterior."
+        "motivo_requerido": "Escribe el motivo: hace falta al salir de la Fundación o al volver a una etapa anterior.",
+        "grupo_invalido": "Ese grupo todavía no existe. El grupo en curso se cambia en Configuración › Parámetros."
       },
       "accountStillSuspended": "Volvió a activo, pero su cuenta del portal sigue suspendida. Se reactiva en Usuarios.",
       "reasonRequired": "¿Por qué? (obligatorio)"
@@ -2675,7 +2684,8 @@
         "invalido": "La transición o los datos seleccionados no son válidos.",
         "motivo_requerido": "Debes escribir un motivo para retirar al candidato.",
         "faltan_datos_universidad": "Para activar como becado debes elegir universidad, carrera, pénsum y escribir la matrícula.",
-        "error": "No se pudo completar el cambio de etapa."
+        "error": "No se pudo completar el cambio de etapa.",
+        "grupo_invalido": "Ese grupo todavía no existe. El grupo en curso se cambia en Configuración › Parámetros."
       },
       "filterApproveBtn": "Aprobar primer filtro → Postulado"
     },
@@ -4711,21 +4721,29 @@
       "inventario": "Inventario",
       "label": "Reportes",
       "resumen": "Resumen",
-      "estudiantes": "Estudiantes",
+      "estudiantes": "Becados",
       "costos": "Costo por estudiante",
-      "academico": "Académico",
+      "academico": "Notas por período",
       "g360": "Global Effect 360",
       "patrocinadores": "Patrocinadores",
-      "operaciones": "Operaciones",
+      "operaciones": "Proyectos y tareas",
       "habitudes": "Habitudes",
-      "equipo": "Equipo",
+      "equipo": "Cuentas del equipo",
       "ia": "Uso de IA",
-      "actividad": "Actividad",
+      "actividad": "Registro de actividad",
       "transporte": "Transporte",
-      "becas": "Ingresos y salidas",
+      "becas": "Entradas y salidas de la beca",
       "clasesServicios": "Clases y servicios",
       "materias": "Materias",
-      "reuniones": "Reuniones"
+      "reuniones": "Reuniones",
+      "grupo": {
+        "resumen": "Resumen",
+        "estudiantes": "Estudiantes",
+        "clases": "Clases y notas",
+        "fundacion": "Patrocinio y Habitudes",
+        "equipo": "Equipo y trabajo",
+        "sistema": "Uso del portal"
+      }
     },
     "intro": {
       "solicitudes": "Cuántas solicitudes llegan, de qué tipo, cuánto tardan en resolverse y cuáles siguen esperando.",
@@ -10510,7 +10528,9 @@
         "motivo_invalido": "Elige el motivo de la descalificación",
         "nota_requerida": "Escribe una nota con la razón",
         "sin_precalificacion": "Este estudiante ya no está aprobado en Precalificación. Vuelve a la lista.",
-        "nivel_requerido": "Elige el nivel y escribe por qué"
+        "nivel_requerido": "Elige el nivel y escribe por qué",
+        "cedula_repetida": "Ya hay un expediente con ese documento. Avisa a Administración para revisarlo.",
+        "cambio": "Otra persona guardó cambios en esta ficha mientras la editabas. Copia lo que escribiste, recarga la página y descarta el borrador."
       },
       "viewFileOf": "Ver la ficha de {name}",
       "newTitle": "Entrevista de reclutamiento",
@@ -14944,7 +14964,9 @@
         "falta_revisar": "Compara los datos dudosos con el papel y márcalo.",
         "repetido": "Puede que ya esté en el portal. Míralo antes de crearlo.",
         "catalogo_invalido": "La universidad, la carrera y el plan no corresponden entre sí.",
-        "error": "No se pudo guardar. Inténtalo de nuevo."
+        "error": "No se pudo guardar. Inténtalo de nuevo.",
+        "cedula_repetida": "Ya hay un expediente con ese documento. Búscalo en Expedientes antes de seguir.",
+        "grupo_invalido": "Ese grupo todavía no existe. El grupo en curso se cambia en Configuración › Parámetros."
       },
       "esElla": "Es la misma persona: completar"
     }
@@ -14974,7 +14996,8 @@
       "nombre": "Escribe tu nombre y tus apellidos.",
       "cedula": "Revisa la cédula: son 11 números. Si usas pasaporte, escríbelo sin espacios.",
       "cambio": "Tu registro ya fue aprobado. Entra al portal con esta cuenta.",
-      "error": "No se pudo completar. Inténtalo de nuevo."
+      "error": "No se pudo completar. Inténtalo de nuevo.",
+      "grupo_invalido": "Ese grupo todavía no existe. El grupo en curso se cambia en Configuración › Parámetros."
     },
     "equipo": {
       "titulo": "Registro por grupo",
@@ -15038,7 +15061,8 @@
         "no_disponible": "Ese expediente ya no se puede elegir. Recarga la página.",
         "cedula_distinta": "La cédula no coincide: confirma que es la misma persona.",
         "cedula_repetida": "Ya hay un expediente con esa cédula: elígelo.",
-        "error": "No se pudo guardar. Inténtalo de nuevo."
+        "error": "No se pudo guardar. Inténtalo de nuevo.",
+        "grupo_invalido": "Ese grupo todavía no existe. El grupo en curso se cambia en Configuración › Parámetros."
       }
     }
   },

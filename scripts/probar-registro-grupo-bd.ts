@@ -68,6 +68,12 @@ await enPrueba(async (una) => {
     for (const mala of [`/registro/${token}/x`, `//sitio.com/registro/${token}`, `https://x.com/registro/${token}`, null]) assert.equal(tokenDeRuta(mala), null);
   });
 
+  // Los grupos de esta prueba son de mentira y altos: el ciclo en curso se sube solo dentro de la transacción.
+  await una("INSERT INTO parametro_institucional (clave, valor) VALUES ('becas.grupo_actual', '991') ON CONFLICT (clave) DO UPDATE SET valor = '991'");
+  await regla("un grupo que todavía no existe no se abre", async () => {
+    assert.equal(await abrirEnlace(992, "activo"), "grupo_invalido");
+  });
+  await una("UPDATE parametro_institucional SET valor = '999' WHERE clave = 'becas.grupo_actual'");
   await regla("el enlace se abre, se cambia y se cierra; el viejo deja de servir", async () => {
     const token = async () => (await una("SELECT token FROM registro_enlace WHERE grupo = 992")).token as unknown as string;
 

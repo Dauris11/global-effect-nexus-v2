@@ -98,7 +98,6 @@ export async function becadosConGrupo(): Promise<{ id: string; nombre: string; g
 export type ResumenServicio = {
   total: number;
   con_servicio: number;
-  con_reunion: number;
   /** El mes actual según la BASE, en `YYYY-MM`. */
   mes_actual: string;
 };
@@ -114,7 +113,6 @@ export async function resumenDelMes(mes: string): Promise<ResumenServicio> {
   const fila = await consultarUna<ResumenServicio>(
     `SELECT count(*)::int AS total,
             count(*) FILTER (WHERE coalesce(r.hizo_servicio, FALSE))::int   AS con_servicio,
-            count(*) FILTER (WHERE coalesce(r.asistio_reunion, FALSE))::int AS con_reunion,
             (SELECT to_char((now() AT TIME ZONE 'America/Santo_Domingo')::date, 'YYYY-MM')) AS mes_actual
        FROM estudiante e
        LEFT JOIN registro_servicio r
@@ -123,7 +121,7 @@ export async function resumenDelMes(mes: string): Promise<ResumenServicio> {
     [mes],
   );
 
-  return fila ?? { total: 0, con_servicio: 0, con_reunion: 0, mes_actual: "" };
+  return fila ?? { total: 0, con_servicio: 0, mes_actual: "" };
 }
 
 /**

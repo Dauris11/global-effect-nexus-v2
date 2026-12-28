@@ -14,7 +14,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  ASISTIO_REUNION,
   BANO,
   CASA_PROPIA,
   ESTADOS_ESTUDIANTE,
@@ -523,27 +522,14 @@ export function CamposExpediente({
             />
 
             {/* La carta mensual al patrocinador ya no se marca a mano: el sistema la deriva de los correos recibidos. */}
-            <Selector
-              nombre="asistio_reunion_mensual"
-              etiqueta={textos.campos.monthlyMeeting}
-              predeterminado={valores?.asistio_reunion_mensual ?? "no"}
-              opciones={ASISTIO_REUNION.map((v) => ({ valor: v, texto: textos.seguimiento[v] ?? v }))}
-              disabled={soloLectura}
-            />
-            <Area
-              nombre="amonestaciones"
-              etiqueta={textos.campos.warnings}
-              filas={2}
-              valorPredeterminado={valores?.amonestaciones}
-              soloLectura={soloLectura}
-            />
-            <Area
-              nombre="solicitudes_pendientes"
-              etiqueta={textos.campos.pendingRequests}
-              filas={2}
-              valorPredeterminado={valores?.solicitudes_pendientes}
-              soloLectura={soloLectura}
-            />
+            {/* La reunión, las sanciones y las solicitudes tienen su propio módulo. Lo que se escribió aquí antes sigue a la vista
+                y se puede corregir; vacío, ya no se ofrece. */}
+            {valores?.amonestaciones && (
+              <Area nombre="amonestaciones" etiqueta={textos.campos.warnings} filas={2} valorPredeterminado={valores.amonestaciones} soloLectura={soloLectura} />
+            )}
+            {valores?.solicitudes_pendientes && (
+              <Area nombre="solicitudes_pendientes" etiqueta={textos.campos.pendingRequests} filas={2} valorPredeterminado={valores.solicitudes_pendientes} soloLectura={soloLectura} />
+            )}
             <Area
               nombre="notas_adicionales"
               etiqueta={textos.campos.notes}

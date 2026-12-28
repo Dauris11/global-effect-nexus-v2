@@ -5,7 +5,7 @@ import { FAMILIA_FIJA, type EstadoEstudiante } from "@/lib/expedientes";
 import { SIN_PROFESOR, type OrdenExpediente, type SituacionExpediente } from "@/lib/filtros-expedientes";
 import { umbralDeIndice } from "@/server/academico/indice";
 import { nombreComparable } from "@/server/estudiantes/homonimos";
-import { SQL_LICEO_DE_ESTUDIANTE } from "@/server/habitudes/profesores";
+import { SQL_EN_PROCESO, SQL_LICEO_DE_ESTUDIANTE } from "@/server/habitudes/profesores";
 
 /**
  * Lista de expedientes para el módulo del equipo.
@@ -247,7 +247,7 @@ export type CifrasExpedientes = {
 /**
  * Las cuatro cifras de la cabecera.
  *
- * "En proceso" son los cuatro estados del embudo de reclutamiento: quien todavía
+ * "En proceso" son los cuatro estados del embudo de reclutamiento (`SQL_EN_PROCESO`): quien todavía
  * no está cursando. Es la cifra que dice cuánta gente hay esperando entrar, y no
  * se puede sacar de "total menos activos" porque ahí caerían también los
  * graduados y los suspendidos.
@@ -259,8 +259,7 @@ export async function cifrasExpedientes(): Promise<CifrasExpedientes> {
   const fila = await consultarUna<CifrasExpedientes>(
     `SELECT count(*)::int AS total,
             count(*) FILTER (WHERE estado = 'activo')::int AS activos,
-            count(*) FILTER (WHERE estado IN ('reclutado', 'postulado',
-                                              'academia_liderazgo'))::int AS en_proceso,
+            count(*) FILTER (WHERE estado IN ${SQL_EN_PROCESO})::int AS en_proceso,
             count(*) FILTER (WHERE estado = 'graduado')::int AS graduados
        FROM estudiante
       WHERE tipo = 'becado'`,
@@ -391,6 +390,8 @@ export type ExpedienteCompleto = {
   amonestaciones: string | null;
   solicitudes_pendientes: string | null;
   notas_adicionales: string | null;
+  /** `updated_at` tal cual: al guardar dice si otra persona cambió la ficha entre medias. */
+  version: string;
   /** El liceo y el profesor elegidos de la lista; `centro_educativo` y `facilitador_habitudes` son lo escrito a mano. */
   liceo_id: string | null;
   liceo_nombre: string | null;
@@ -480,6 +481,7 @@ export async function obtenerExpediente(
             e.amonestaciones,
             e.solicitudes_pendientes,
             e.notas_adicionales,
+            e.updated_at::text AS version,
             ${SQL_LICEO_DE_ESTUDIANTE}::text AS liceo_id,
             (SELECT li.nombre FROM habitudes_liceo li WHERE li.id = ${SQL_LICEO_DE_ESTUDIANTE}) AS liceo_nombre,
             e.reclutado_por::text AS reclutado_por,

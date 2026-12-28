@@ -27,7 +27,7 @@ export function AbrirRegistro({ grupoActual }: { grupoActual: number }) {
   const avisar = useToast();
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"error" | "grupo_invalido" | null>(null);
   const [guardando, guardar] = useTransition();
 
   return (
@@ -50,7 +50,7 @@ export function AbrirRegistro({ grupoActual }: { grupoActual: number }) {
           guardar(async () => {
             const r = await abrirEnlace(Number(datos.get("grupo")), String(datos.get("situacion"))).catch(() => "error");
 
-            setError(r !== "ok");
+            setError(r === "ok" ? null : r === "grupo_invalido" ? r : "error");
             if (r !== "ok") return;
             setAbierto(false);
             avisar({ titulo: t("enlaceListo", { n: String(datos.get("grupo")) }) });
@@ -71,7 +71,7 @@ export function AbrirRegistro({ grupoActual }: { grupoActual: number }) {
           </select>
           <p className="text-meta">{t("situacionAyuda")}</p>
         </div>
-        {error && <p role="alert" className="text-label rounded-control bg-tinta px-3 py-2 text-background">{t("errores.error")}</p>}
+        {error && <p role="alert" className="text-label rounded-control bg-tinta px-3 py-2 text-background">{t(`errores.${error}`)}</p>}
       </SidePanelForm>
     </>
   );

@@ -246,9 +246,9 @@ export async function becadosConPatrocinio(
                LIMIT 1) a ON true
        LEFT JOIN patrocinador p ON p.id = a.patrocinador_id
       WHERE e.tipo = 'becado'
-        -- Quien ya no es parte de la Fundación no espera patrocinio: no cuenta como «sin asignar». Pero si salió y su beca
-        -- sigue abierta, sale con su situación: su patrocinador la cuenta y desde aquí se cierra.
-        AND (e.estado NOT IN ('inactivo', 'suspendido', 'graduado', 'retirado') OR a.id IS NOT NULL)
+        -- Solo el activo espera patrocinio: quien aún está en el embudo o ya salió no cuenta como «sin asignar», igual que en
+        -- la cifra de arriba y en Inicio. Pero con una beca abierta sale con su situación, y desde aquí se cierra.
+        AND (e.estado = 'activo' OR a.id IS NOT NULL)
         AND ($1::text IS NULL
              OR e.nombre     ILIKE '%' || $1 || '%'
              OR coalesce(c.nombre, e.programa) ILIKE '%' || $1 || '%'
@@ -279,14 +279,16 @@ export async function resumenDeBecas(): Promise<ResumenBecas> {
     `SELECT count(*)::int AS becados,
             count(a.id)::int AS asignados,
             (count(*) - count(a.id))::int AS sin_asignar,
-            CASE WHEN $1::boolean THEN coalesce(sum(a.monto), 0)::float8 END AS comprometido
+            -- Todo lo comprometido, también el patrocinio de quien salió y espera decisión: es el mismo total que suman
+            -- las fichas de los patrocinadores.
+            CASE WHEN $1::boolean THEN (SELECT coalesce(sum(x.monto), 0)::float8 FROM asignacion_beca x WHERE x.estado = 'activo') END AS comprometido
        FROM estudiante e
        LEFT JOIN LATERAL (
-              SELECT x.id, x.monto FROM asignacion_beca x
+              SELECT x.id FROM asignacion_beca x
                WHERE x.estudiante_id = e.id AND x.estado = 'activo'
                ORDER BY x.fecha_inicio DESC, x.created_at DESC
                LIMIT 1) a ON true
-      WHERE e.tipo = 'becado' AND e.estado NOT IN ('inactivo', 'suspendido', 'graduado', 'retirado')`,
+      WHERE e.tipo = 'becado' AND e.estado = 'activo'`,
     [await verMontos()],
   );
 

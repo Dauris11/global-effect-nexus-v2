@@ -54,6 +54,10 @@ type TextosEdicion = TextosFormulario & {
   photoInvalid: string;
   origenInvalido: string;
   motivoSituacion: string;
+  cedulaRepetida: string;
+  cambio: string;
+  grupoInvalido: string;
+  correoDeAcceso: string;
   photoTooLarge: string;
   error: string;
   verExpediente: string;
@@ -180,6 +184,7 @@ export function FormularioEdicionExpediente({
   return (
     <form ref={formulario} onSubmit={enviar} className="space-y-4">
       <input type="hidden" name="id" value={expediente.id} />
+      <input type="hidden" name="version" value={expediente.version} />
       {papel && <input type="hidden" name="borrador_id" value={papel.borradorId} />}
 
       {!puedeEditar && (
@@ -300,13 +305,19 @@ export function FormularioEdicionExpediente({
           )}
           <span>
             {estado.estado === "ok"
-              ? textos.savedEdit
+              ? `${textos.savedEdit}${estado.correoDeAcceso ? ` ${textos.correoDeAcceso}` : ""}`
               : estado.estado === "invalido"
                 ? textos.faltaNombre
                 : estado.estado === "faltan_datos_universidad" && catalogo
                 ? catalogo.textos.incompleteActive
                 : estado.estado === "motivo_requerido"
                 ? textos.motivoSituacion
+                : estado.estado === "cedula_repetida"
+                ? textos.cedulaRepetida
+                : estado.estado === "cambio"
+                ? textos.cambio
+                : estado.estado === "grupo_invalido"
+                ? textos.grupoInvalido
                 : estado.estado === "catalogo_invalido" && catalogo
                 ? catalogo.textos.invalid
                 : estado.estado === "origen_invalido"

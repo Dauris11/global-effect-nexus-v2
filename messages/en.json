@@ -1500,7 +1500,8 @@
         "no_externo": "This account is no longer an external student.",
         "faltan_datos": "University, career, study plan or student ID is missing.",
         "expediente_repetido": "There is already a record with that email. Review it before continuing.",
-        "error": "Could not save. Try again."
+        "error": "Could not save. Try again.",
+        "grupo_invalido": "That group does not exist yet. The current group is changed in Settings › Parameters."
       }
     },
     "errAccountantOnly": "Only an owner or a developer can create or change an accountant's account."
@@ -2002,7 +2003,9 @@
         "foto_grande": "The photo is too large.",
         "catalogo_invalido": "The chosen university is not valid.",
         "faltan_datos_universidad": "An active record needs a university and student ID: choose «Applied» or complete that data in the file.",
-        "error": "The record could not be saved. Please try again."
+        "error": "The record could not be saved. Please try again.",
+        "cedula_repetida": "There is already a file with that ID document. Look for it in Student files before going on.",
+        "grupo_invalido": "That group does not exist yet. The current group is changed in Settings › Parameters."
       },
       "papel": {
         "boton": "Fill from paper",
@@ -2163,7 +2166,11 @@
       "readOnlyNote": "Read-only view.",
       "photoInvalid": "The photo must be JPG, PNG or WEBP.",
       "photoTooLarge": "The photo is over 2 MB.",
-      "faltaNombreSeccion": "The student's name is missing, in the identity section."
+      "faltaNombreSeccion": "The student's name is missing, in the identity section.",
+      "cedulaRepetida": "There is already a file with that ID document. Look for it in Student files before going on.",
+      "cambio": "Someone else saved changes to this file while you were editing it. Copy what you wrote, reload the page and save it again.",
+      "grupoInvalido": "That group does not exist yet. The current group is changed in Settings › Parameters.",
+      "correoDeAcceso": "Their account still signs in with the previous email: if it should change too, change it in Users."
     },
     "tab": {
       "identity": "Identity",
@@ -2308,7 +2315,8 @@
         "history": "Academic history",
         "service": "Service and meetings",
         "requests": "Requests",
-        "costs": "Costs and payments"
+        "costs": "Costs and payments",
+        "sponsorships": "Sponsorships"
       },
       "more": "More actions"
     },
@@ -2578,7 +2586,8 @@
         "invalido": "Choose the new status.",
         "faltan_datos_universidad": "Faltan la universidad, la carrera, el plan de estudios o la matrícula. Llénalos en «Editar» y vuelve a intentarlo.",
         "error": "No se pudo guardar. Inténtalo de nuevo.",
-        "motivo_requerido": "Write the reason: it is needed when leaving the Foundation or going back to an earlier stage."
+        "motivo_requerido": "Write the reason: it is needed when leaving the Foundation or going back to an earlier stage.",
+        "grupo_invalido": "That group does not exist yet. The current group is changed in Settings › Parameters."
       },
       "accountStillSuspended": "Active again, but the portal account is still suspended. Reactivate it in Users.",
       "reasonRequired": "Why? (required)"
@@ -2675,7 +2684,8 @@
         "invalido": "Invalid stage transition or fields.",
         "motivo_requerido": "You must provide a reason to withdraw the candidate.",
         "faltan_datos_universidad": "To activate as scholar you must choose university, degree, study plan and enter student ID.",
-        "error": "Could not complete stage transition."
+        "error": "Could not complete stage transition.",
+        "grupo_invalido": "That group does not exist yet. The current group is changed in Settings › Parameters."
       },
       "filterApproveBtn": "Approve first filter → Applicant"
     },
@@ -4711,21 +4721,29 @@
       "inventario": "Inventory",
       "label": "Reports",
       "resumen": "Overview",
-      "estudiantes": "Students",
+      "estudiantes": "Scholars",
       "costos": "Cost per student",
-      "academico": "Academic",
+      "academico": "Grades by term",
       "g360": "Global Effect 360",
       "patrocinadores": "Sponsors",
-      "operaciones": "Operations",
+      "operaciones": "Projects and tasks",
       "habitudes": "Habitudes",
-      "equipo": "Team",
+      "equipo": "Team accounts",
       "ia": "AI usage",
-      "actividad": "Activity",
+      "actividad": "Activity log",
       "transporte": "Transport",
-      "becas": "Intake and exits",
+      "becas": "Scholarship entries and exits",
       "clasesServicios": "Classes and service",
       "materias": "Subjects",
-      "reuniones": "Meetings"
+      "reuniones": "Meetings",
+      "grupo": {
+        "resumen": "Overview",
+        "estudiantes": "Students",
+        "clases": "Classes and grades",
+        "fundacion": "Sponsorship and Habitudes",
+        "equipo": "Team and work",
+        "sistema": "Portal usage"
+      }
     },
     "intro": {
       "solicitudes": "How many requests come in, of what type, how long they take and which ones are still waiting.",
@@ -10510,7 +10528,9 @@
         "motivo_invalido": "Choose the reason for the disqualification",
         "nota_requerida": "Write a note with the reason",
         "sin_precalificacion": "This student is no longer approved in Prequalification. Go back to the list.",
-        "nivel_requerido": "Choose the level and write why"
+        "nivel_requerido": "Choose the level and write why",
+        "cedula_repetida": "There is already a file with that ID document. Ask Administration to check it.",
+        "cambio": "Someone else saved changes to this file while you were editing it. Copy what you wrote, reload the page and discard the draft."
       },
       "viewFileOf": "View {name}'s file",
       "newTitle": "Recruitment interview",
@@ -14944,7 +14964,9 @@
         "falta_revisar": "Compare the doubtful fields with the paper and tick the box.",
         "repetido": "They may already be in the portal. Check before creating the record.",
         "catalogo_invalido": "The university, degree and plan do not match each other.",
-        "error": "It could not be saved. Try again."
+        "error": "It could not be saved. Try again.",
+        "cedula_repetida": "There is already a file with that ID document. Look for it in Student files before going on.",
+        "grupo_invalido": "That group does not exist yet. The current group is changed in Settings › Parameters."
       },
       "esElla": "Same person: complete theirs"
     }
@@ -14974,7 +14996,8 @@
       "nombre": "Enter your first and last names.",
       "cedula": "Check the ID number: it has 11 digits. For a passport, enter it without spaces.",
       "cambio": "Your sign-up was already approved. Sign in to the portal with this account.",
-      "error": "It could not be completed. Try again."
+      "error": "It could not be completed. Try again.",
+      "grupo_invalido": "That group does not exist yet. The current group is changed in Settings › Parameters."
     },
     "equipo": {
       "titulo": "Group sign-up",
@@ -15038,7 +15061,8 @@
         "no_disponible": "That record can no longer be chosen. Reload the page.",
         "cedula_distinta": "The ID number does not match: confirm it is the same person.",
         "cedula_repetida": "There is already a record with that ID number: choose it.",
-        "error": "It could not be saved. Try again."
+        "error": "It could not be saved. Try again.",
+        "grupo_invalido": "That group does not exist yet. The current group is changed in Settings › Parameters."
       }
     }
   },

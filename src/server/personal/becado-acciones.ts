@@ -8,9 +8,11 @@ import { enTransaccion } from "@/lib/db";
 import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 
+import { grupoPermitido } from "@/server/expedientes/grupo";
+
 import { pasarABecadoEnBase } from "./pasar-a-becado";
 
-export type EstadoBecado = { estado: "inicial" | "ok" | "no_permitido" | "no_externo" | "faltan_datos" | "expediente_repetido" | "error"; estudianteId?: string };
+export type EstadoBecado = { estado: "inicial" | "ok" | "no_permitido" | "no_externo" | "faltan_datos" | "expediente_repetido" | "grupo_invalido" | "error"; estudianteId?: string };
 
 /** Hacen falta los dos permisos: cambia una cuenta y abre un expediente. */
 export async function pasarABecado(_previo: EstadoBecado, datos: FormData): Promise<EstadoBecado> {
@@ -19,9 +21,10 @@ export async function pasarABecado(_previo: EstadoBecado, datos: FormData): Prom
   if (!usuarioTienePermiso(usuario, "expedientes.escribir")) return { estado: "no_permitido" };
   const usuarioId = String(datos.get("usuario") ?? "");
   const fecha = String(datos.get("fecha_ingreso") ?? "");
-  const grupo = Number(datos.get("grupo") || 0);
+  const grupo = Number(datos.get("grupo") || 0) || null;
 
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(usuarioId)) return { estado: "no_externo" };
+  if (!(await grupoPermitido(grupo))) return { estado: "grupo_invalido" };
 
   try {
     const r = await enTransaccion((cliente) =>
@@ -29,7 +32,7 @@ export async function pasarABecado(_previo: EstadoBecado, datos: FormData): Prom
         usuarioId,
         autorId: usuario.id,
         fecha: /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha : claveDia(),
-        grupo: Number.isInteger(grupo) && grupo > 0 && grupo < 1000 ? grupo : null,
+        grupo,
         datos,
       }),
     );

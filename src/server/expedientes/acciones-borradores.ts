@@ -16,6 +16,7 @@ import { procesarEntrevista, type EstadoEntrevista } from "@/server/ia/entrevist
 import { leerArchivos } from "@/server/subidas/leer";
 
 import { insertarExpediente, validarAlta } from "./alta";
+import { grupoPermitido } from "./grupo";
 import { buscarCoincidencias, cerrarBorrador, type Coincidencias } from "./borradores";
 
 /**
@@ -142,7 +143,7 @@ export async function guardarBorrador(id: string, version: number, datos: FormDa
 export type ResultadoConfirmar =
   | { estado: "ok"; estudianteId: string }
   | { estado: "repetido"; coincidencias: Coincidencias }
-  | { estado: "no_permitido" | "invalido" | "cambio" | "falta_revisar" | "catalogo_invalido" | "error" };
+  | { estado: "no_permitido" | "invalido" | "cambio" | "falta_revisar" | "catalogo_invalido" | "cedula_repetida" | "grupo_invalido" | "error" };
 
 /**
  * El borrador pasa a ser un expediente. En una sola transacción y de uno en uno: dos personas confirmando a la vez el mismo
@@ -166,6 +167,7 @@ export async function confirmarBorrador(
   const alta = plano.estado ? validarAlta(envio) : null;
 
   if (!alta) return { estado: "invalido" };
+  if (!(await grupoPermitido(alta.grupo))) return { estado: "grupo_invalido" };
 
   let r: ResultadoConfirmar;
 
@@ -190,6 +192,7 @@ export async function confirmarBorrador(
     });
   } catch (error) {
     if (error instanceof Error && error.message === "CATALOGO_INVALIDO") return { estado: "catalogo_invalido" };
+    if (error instanceof Error && error.message === "CEDULA_REPETIDA") return { estado: "cedula_repetida" };
     console.error("[expedientes] no se pudo confirmar el expediente en papel", error);
 
     return { estado: "error" };

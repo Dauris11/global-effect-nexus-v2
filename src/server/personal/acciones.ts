@@ -552,31 +552,36 @@ export async function editarCuenta(
   }
 
   try {
-    await consultarUna(
-      `UPDATE usuario
-          SET nombre = $2,
-              email = $3,
-              idioma = $4,
-              descripcion = $5,
-              rol_id = (SELECT id FROM rol WHERE nombre = $6),
-              activo = $7,
-              -- Reactivar vacía la suspensión; suspender desde aquí deja constancia de quién y cuándo.
-              suspendido_motivo = CASE WHEN $7 THEN NULL WHEN activo THEN $8 ELSE suspendido_motivo END,
-              suspendido_por    = CASE WHEN $7 THEN NULL WHEN activo THEN $9::uuid ELSE suspendido_por END,
-              suspendido_en     = CASE WHEN $7 THEN NULL WHEN activo THEN now() ELSE suspendido_en END
-        WHERE id = $1
-      RETURNING id`,
-      [id, nombre, email, idioma, descripcion, nuevoRol, nuevoActivo, motivoSuspension, admin.realId],
-    );
+    await enTransaccion(async (cliente) => {
+      await cliente.query(
+        `UPDATE usuario
+            SET nombre = $2,
+                email = $3,
+                idioma = $4,
+                descripcion = $5,
+                rol_id = (SELECT id FROM rol WHERE nombre = $6),
+                activo = $7,
+                -- Reactivar vacía la suspensión; suspender desde aquí deja constancia de quién y cuándo.
+                suspendido_motivo = CASE WHEN $7 THEN NULL WHEN activo THEN $8 ELSE suspendido_motivo END,
+                suspendido_por    = CASE WHEN $7 THEN NULL WHEN activo THEN $9::uuid ELSE suspendido_por END,
+                suspendido_en     = CASE WHEN $7 THEN NULL WHEN activo THEN now() ELSE suspendido_en END
+          WHERE id = $1
+        RETURNING id`,
+        [id, nombre, email, idioma, descripcion, nuevoRol, nuevoActivo, motivoSuspension, admin.realId],
+      );
 
-    // La ficha de un externo es solo su nombre y correo: se mantiene igual que la cuenta. La de un becado
-    // es el expediente y la edita administración allí.
-    await consultarUna(
-      `UPDATE estudiante SET nombre = $2, email = $3
-        WHERE usuario_id = $1 AND tipo::text = 'externo'
-      RETURNING id`,
-      [id, nombre, email],
-    );
+      // Su expediente, en la misma escritura: con dos correos, la carta de un becado llegaba «sin identificar» y al volver de
+      // una suspensión no recuperaba su cuenta. Solo lo que cambió, para no pisar un dato que ya era distinto por otra razón.
+      if (nombre !== actual.nombre || email !== actual.email.toLowerCase()) {
+        await cliente.query(
+          `UPDATE estudiante
+              SET nombre = CASE WHEN $4 THEN $2 ELSE nombre END,
+                  email = CASE WHEN $5 THEN $3 ELSE email END
+            WHERE usuario_id = $1`,
+          [id, nombre, email, nombre !== actual.nombre, email !== actual.email.toLowerCase()],
+        );
+      }
+    });
 
     await registrar({
       usuarioId: admin.id,

@@ -7,6 +7,7 @@ import { getLocale } from "next-intl/server";
 
 import { redirigir } from "@/i18n/navigation";
 import { registrar } from "@/lib/auditoria";
+import { grupoPermitido } from "@/server/expedientes/grupo";
 import { requerirUsuario } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -65,11 +66,12 @@ async function quienAprueba(): Promise<string | null> {
 }
 
 /** Abre el registro de un grupo, o le cambia el enlace: el anterior deja de servir. */
-export async function abrirEnlace(grupo: number, situacion: string): Promise<"ok" | "no_permitido" | "invalido"> {
+export async function abrirEnlace(grupo: number, situacion: string): Promise<"ok" | "no_permitido" | "invalido" | "grupo_invalido"> {
   const porId = await quienAprueba();
 
   if (!porId) return "no_permitido";
-  if (!Number.isInteger(grupo) || grupo < 1 || grupo > 999 || !["academia_liderazgo", "activo"].includes(situacion)) return "invalido";
+  if (!(await grupoPermitido(grupo))) return "grupo_invalido";
+  if ( !["academia_liderazgo", "activo"].includes(situacion)) return "invalido";
   await consultarUna(
     `INSERT INTO registro_enlace (grupo, token, situacion, creado_por) VALUES ($1, $2, $3::estado_estudiante, $4)
      ON CONFLICT (grupo) DO UPDATE SET token = excluded.token, situacion = excluded.situacion, activo = TRUE, creado_por = excluded.creado_por, creado_en = now()

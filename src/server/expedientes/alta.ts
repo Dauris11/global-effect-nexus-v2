@@ -4,6 +4,7 @@ import { estaEnLaVega } from "@/lib/la-vega-geografia";
 import { datosDeActivo, resolverCatalogo } from "@/server/universidades/catalogo-estudiante";
 
 import type { ClienteSql } from "./cuenta-estudiante";
+import { cedulaRepetida } from "./duplicado";
 
 /**
  * El alta de un expediente, sin sesión ni pantalla: la usan `crearExpediente` y la confirmación de un expediente en
@@ -48,10 +49,8 @@ export type Alta = { nombre: string; estado: string; genero: string | null; grup
 export function validarAlta(datos: FormData): Alta | null {
   const texto = lectorDeTexto(datos);
   const numero = lectorDeNumero(datos);
-  // Grupo (cohorte): entero positivo o vacío. Se valida aquí: un `input number`
-  // del navegador se puede manipular.
-  const grupoLeido = numero("grupo");
-  const grupo = grupoLeido !== null && Number.isInteger(grupoLeido) && grupoLeido > 0 && grupoLeido < 1000 ? grupoLeido : null;
+  // Se comprueba contra el ciclo en curso al guardar (`grupoPermitido`), para poder decirlo en vez de perderlo en silencio.
+  const grupo = numero("grupo");
 
   const nombre = String(datos.get("nombre") ?? "").trim();
 
@@ -91,6 +90,7 @@ export async function insertarExpediente(
   const catalogo = await resolverCatalogo(cliente, datos);
 
   if (!catalogo) throw new Error("CATALOGO_INVALIDO");
+  if (await cedulaRepetida(cliente, texto("cedula"))) throw new Error("CEDULA_REPETIDA");
 
   if (estado === "activo" && !yaEstabaEnPapel && !datosDeActivo(catalogo, texto("matricula"))) throw new Error("FALTAN_DATOS_UNIVERSIDAD");
 

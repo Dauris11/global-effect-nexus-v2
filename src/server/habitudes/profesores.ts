@@ -10,6 +10,9 @@ import { urlDeAvatar } from "@/lib/supabase/almacen";
 /** El liceo de `estudiante e`: el de su ficha o, en las anteriores, aquel donde estaba inscrito. Subconsulta y no JOIN: no repite filas. */
 export const SQL_LICEO_DE_ESTUDIANTE = `coalesce(e.liceo_id, (SELECT le.liceo_id FROM habitudes_liceo_estudiante le WHERE le.estudiante_id = e.id AND le.activo LIMIT 1))`;
 
+/** «En proceso»: quien está entrando y todavía no es becado. La misma cuenta en Expedientes, Resumen y Profesores. */
+export const SQL_EN_PROCESO = `('entrevistado', 'reclutado', 'postulado', 'academia_liderazgo')`;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type ProfesorHabitudes = {
@@ -49,7 +52,7 @@ export async function profesoresHabitudes(id: string | null = null): Promise<Pro
        CROSS JOIN LATERAL (SELECT count(*) FILTER (WHERE estado <> 'aprobado')::int AS precalificacion, count(*) FILTER (WHERE estado = 'aprobado')::int AS por_entrevistar
                              FROM precalificacion WHERE profesor_id = u.id) p
        CROSS JOIN LATERAL (SELECT count(*)::int AS estudiantes,
-                                  count(*) FILTER (WHERE estado IN ('entrevistado', 'reclutado', 'postulado', 'academia_liderazgo'))::int AS en_proceso,
+                                  count(*) FILTER (WHERE estado IN ${SQL_EN_PROCESO})::int AS en_proceso,
                                   count(*) FILTER (WHERE estado = 'activo')::int AS becados
                              FROM estudiante WHERE reclutado_por = u.id AND tipo = 'becado') s
        CROSS JOIN LATERAL (SELECT count(*) FILTER (WHERE date_trunc('month', fecha_visita) = date_trunc('month', (now() AT TIME ZONE 'America/Santo_Domingo')::date))::int AS visitas_mes,

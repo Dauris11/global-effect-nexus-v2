@@ -12,6 +12,7 @@ import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { cumpleElMes } from "@/lib/servicio-mensual";
 import { planillaDelMes, resumenDelMes, ultimosDoceMeses } from "@/server/bienestar/consultas";
+import { listaDeReunion, situacionDeReunion } from "@/server/bienestar/reunion-mensual";
 import { becadosPorCarrera, becadosPorUniversidad, cifrasDeBecados } from "@/server/reportes/estudiantes";
 
 const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -50,6 +51,9 @@ export default async function ReporteEstudiantes({
   ]);
   const elegido = MES.test(mes ?? "") && meses.includes(mes!) ? mes! : (meses[0] ?? "");
   const [filas, resumen] = verServicio && elegido ? await Promise.all([planillaDelMes(elegido), resumenDelMes(elegido)]) : [[], null];
+  // La reunión convoca a más gente que el servicio (también a la Academia): su porcentaje sale de su propia lista.
+  const [situacionReunion, lista] = verServicio && elegido ? await Promise.all([situacionDeReunion(elegido), listaDeReunion(elegido)]) : ["sin_reunion", []];
+  const convocados = lista.filter((c) => c.asistio || !c.excusado);
   const sinDato = (nombre: string) => (nombre === "" ? te("charts.unassigned") : nombre);
 
   const aplicanCarta = filas.filter((f) => f.correo !== "no_aplica").length;
@@ -98,7 +102,7 @@ export default async function ReporteEstudiantes({
             cifras={[
               { etiqueta: ts("stats.called"), valor: resumen.total },
               { etiqueta: ts("stats.service"), valor: resumen.total > 0 ? `${pct(resumen.con_servicio, resumen.total)} %` : "—" },
-              { etiqueta: ts("stats.meeting"), valor: resumen.total > 0 && filas[0]?.reunion_situacion === "celebrada" ? `${pct(resumen.con_reunion, resumen.total)} %` : "—" },
+              { etiqueta: ts("stats.meeting"), valor: situacionReunion === "celebrada" && convocados.length > 0 ? `${pct(convocados.filter((c) => c.asistio).length, convocados.length)} %` : "—" },
               { etiqueta: ts("stats.letter"), valor: aplicanCarta > 0 ? `${pct(conCarta, aplicanCarta)} %` : "—" },
               { etiqueta: ts("chartUpToDate"), valor: Math.max(0, filas.length - conPendientes) },
               { etiqueta: ts("chartWithPending"), valor: conPendientes },

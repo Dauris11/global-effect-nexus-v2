@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 
-import { enPrueba } from "./base-en-transaccion";
+import { becadoDePrueba, enPrueba } from "./base-en-transaccion";
 import { entrar, formulario } from "./dobles-de-acciones";
 
 registerHooks({
@@ -14,7 +14,7 @@ registerHooks({
 });
 
 const { guardarResponsabilidades, restablecerResponsabilidades } = await import("../src/server/prioridades/acciones");
-const { cambiarRol } = await import("../src/server/personal/acciones");
+const { cambiarRol, editarCuenta } = await import("../src/server/personal/acciones");
 
 await enPrueba(async (una) => {
   const cuenta = async (rol: string) => String((await una("INSERT INTO usuario (email, nombre, rol_id) SELECT 'zz-' || gen_random_uuid() || '@prueba.invalid', 'Zz', id FROM rol WHERE nombre = $1 RETURNING id", [rol])).id);
@@ -40,4 +40,11 @@ await enPrueba(async (una) => {
   assert.equal(await rolDe(estudiante), "estudiante");
   assert.equal((await cambiarRol({ estado: "inicial" } as never, formulario({ id: docente, rol: "habitudes" }))).estado, "ok");
   console.log("✓ el rol de la cuenta de un estudiante no se cambia desde Usuarios");
+
+  const { estudiante: becado, usuario } = await becadoDePrueba(una, "Zz Becado");
+  await una("UPDATE usuario SET auth_user_id = NULL WHERE id = $1", [usuario]);
+  const nuevo = `zz-${crypto.randomUUID()}@prueba.invalid`;
+  assert.equal((await editarCuenta({ estado: "inicial" } as never, formulario({ id: usuario, nombre: "Zz Becado Dos", email: nuevo, idioma: "es" }))).estado, "ok");
+  assert.deepEqual(await una("SELECT nombre, email::text AS email FROM estudiante WHERE id = $1", [becado]), { nombre: "Zz Becado Dos", email: nuevo });
+  console.log("✓ el correo y el nombre corregidos en Usuarios quedan también en el expediente");
 });

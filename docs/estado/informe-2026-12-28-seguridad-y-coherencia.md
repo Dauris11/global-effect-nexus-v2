@@ -63,3 +63,40 @@ Pruebas: `probar-situacion-y-patrocinio-bd.ts` (nueva), `probar-coherencia-funda
 - El reparto de fábrica del código no coincidía con el de la base en dos roles; se igualó a lo que ya mandaba la base, así que nadie gana ni pierde nada.
 
 Prueba: `probar-nota-y-funciones-bd.ts` (nueva). Además, las pruebas de acciones ahora comprueban de verdad el permiso de cada puerta; antes lo daban por bueno. Y `probar-menu-por-permisos.ts` exige que cada función dada a una persona se vea en su menú y que su Inicio no ofrezca lo que no puede abrir.
+
+## 5. Incoherencias entre pantallas
+
+- **Documento repetido.** La misma cédula escrita con otros guiones ya no abre un segundo expediente, ni al crear, ni al editar, ni desde Habitudes. No dice de quién es.
+- **Dos personas editando la misma ficha.** La segunda recibe un aviso; antes borraba sin saberlo lo que guardó la primera.
+- **Candidatos de cada profesor de Habitudes.** Los decide su cuenta, no el nombre escrito: dos profesores con el mismo nombre ya no ven lo del otro. Una ficha vieja sin profesor asignado la ve la dirección, y Administración se lo pone desde el expediente.
+- **Patrocinio e historial.** Un expediente que tuvo patrocinio no se puede borrar, aunque esté cerrado.
+- **Becas.** «Sin asignar» cuenta lo mismo en la cifra, en la lista y en Inicio: solo becados activos. Lo comprometido suma todos los patrocinios abiertos, también los que esperan la decisión del dueño.
+- **Reunión mensual.** Su porcentaje sale de su propia lista (también convoca a la Academia) y no de la del servicio; quien tiene excusa no baja el porcentaje.
+- **«En proceso», liceos y clases de 360** cuentan igual en cada pantalla. Una clase no suma a los de un período ya terminado.
+- **Inicio** dejó de pedir universidad y cuenta a quien todavía no es becado.
+- **Nombre y correo.** Lo que se corrige en Usuarios llega al expediente, y el nombre del expediente a su cuenta. Cambiar el correo en el expediente no cambia el de entrada: lo avisa. Una carta escrita desde cualquiera de los dos se reconoce.
+- **Grupo.** El mismo límite en todas partes (el grupo en curso, en Configuración); uno que no existe se avisa, antes se perdía en silencio.
+- **Formulario del expediente.** Fuera «asistió a la reunión», «amonestaciones» y «solicitudes pendientes», que ya llevan Reuniones, Sanciones y Solicitudes. Lo escrito antes se conserva y se puede corregir.
+
+Pruebas: `probar-expediente-choques-bd.ts`, `probar-cifras-iguales-bd.ts`, y ampliadas `probar-cuentas-acciones-bd.ts` y `probar-registro-grupo-bd.ts`.
+
+## 6. Reportes agrupados por tipo
+
+El submenú tenía 18 entradas seguidas. Ahora tiene seis grupos y cada grupo reúne sus reportes en pestañas:
+
+| Grupo | Reportes |
+|---|---|
+| Resumen | Resumen |
+| Estudiantes | Becados · Costo por estudiante · Entradas y salidas de la beca · Clases y servicios · Transporte |
+| Clases y notas | Notas por período · Global Effect 360 · Materias |
+| Patrocinio y Habitudes | Patrocinadores · Habitudes |
+| Equipo y trabajo | Proyectos y tareas · Solicitudes · Reuniones · Cuentas del equipo · Inventario |
+| Uso del portal | Uso de IA · Registro de actividad |
+
+- **Quién ve cada reporte no cambió.** El costo por estudiante sigue siendo solo del contable y los dueños; a los demás no les sale ni la pestaña. Un grupo aparece si la persona abre alguno de sus reportes.
+- **Los enlaces de siempre siguen abriendo**: ninguna dirección cambió.
+- «Ingresos y salidas» eran personas, no dinero: ahora se llama «Entradas y salidas de la beca».
+
+**Del ejemplo pedido, todavía no existe como reporte:** el gasto por mes (de todos o de un estudiante), el gasto de transporte por estudiante, y la entrada y salida de dinero por estudiante. Lo que sí hay hoy: el costo acumulado por carrera, el costo de cada becado en el archivo «Exportar estudiantes», el detalle en la pestaña Costos de su expediente y el total del pasaje en Transporte.
+
+Prueba: `probar-roles.ts` comprueba que cada reporte conserva su dirección, su permiso y su nombre en los dos idiomas.

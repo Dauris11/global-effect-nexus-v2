@@ -37,6 +37,8 @@ import { insertarExpediente, lectorDeNumero, lectorDeTexto, validarAlta } from "
 import { cerrarBorrador, rutasDeOriginales } from "./borradores";
 import { desactivarCuentaDelEstudiante, recuperarCuentaDelEstudiante } from "./cuenta-estudiante";
 import { conservarEntradaAcademia } from "./entrada-academia";
+import { cambioDesde, cedulaRepetida } from "./duplicado";
+import { grupoPermitido } from "./grupo";
 import { guardarOrigen } from "./origen";
 import { anunciarSalida, type Salida } from "./salida";
 import { cambiarSituacion } from "./situacion";
@@ -72,7 +74,12 @@ export type EstadoExpediente = {
     | "origen_invalido"
     | "faltan_datos_universidad"
     | "motivo_requerido"
+    | "cedula_repetida"
+    | "cambio"
+    | "grupo_invalido"
     | "error";
+  /** El correo con el que entra al portal, si es distinto del que se acaba de guardar en la ficha. */
+  correoDeAcceso?: string;
   /** Solo con `sin_redirigir`: el expediente recién creado, para avisar y resaltarlo en la lista. */
   id?: string;
 };
@@ -98,10 +105,7 @@ export async function actualizarExpediente(
 
   const texto = lectorDeTexto(datos);
   const numero = lectorDeNumero(datos);
-  // Grupo (cohorte): entero positivo o vacío. Se valida aquí: un `input number`
-  // del navegador se puede manipular.
-  const grupoLeido = numero("grupo");
-  const grupo = grupoLeido !== null && Number.isInteger(grupoLeido) && grupoLeido > 0 && grupoLeido < 1000 ? grupoLeido : null;
+  const grupo = numero("grupo");
 
   // Los desplegables se vuelven a comprobar aquí: un `select` del navegador
   // se puede manipular.
@@ -143,16 +147,23 @@ export async function actualizarExpediente(
   }
 
   let origen: Awaited<ReturnType<typeof guardarOrigen>> = {};
+  let correoDeAcceso: string | null = null;
   let salida: Salida | null = null;
 
   try {
     await enTransaccion(async (cliente) => {
       // Se lee antes del UPDATE (y se bloquea la fila) para registrar el paso
       // de etapa solo si el estado cambió de verdad.
-      const previo = await cliente.query<{ estado: EstadoEstudiante; universidad_id: string | null; carrera_id: string | null; pensum_id: string | null }>(
-        `SELECT estado, universidad_id, carrera_id, pensum_id FROM estudiante WHERE id = $1 FOR UPDATE`,
+      const previo = await cliente.query<{ estado: EstadoEstudiante; universidad_id: string | null; carrera_id: string | null; pensum_id: string | null; version: string; grupo: number | null; usuario_id: string | null; nombre: string }>(
+        `SELECT estado, universidad_id, carrera_id, pensum_id, updated_at::text AS version, grupo::int AS grupo, usuario_id, nombre
+           FROM estudiante WHERE id = $1 FOR UPDATE`,
         [id],
       );
+
+      // Dos personas con la ficha abierta: la segunda pisaría entera lo que guardó la primera.
+      if (cambioDesde(datos, previo.rows[0]?.version)) throw new Error("CAMBIO");
+      if (await cedulaRepetida(cliente, texto("cedula"), id)) throw new Error("CEDULA_REPETIDA");
+      if (!(await grupoPermitido(grupo, previo.rows[0]?.grupo ?? null))) throw new Error("GRUPO_INVALIDO");
 
       // Universidad, carrera y pénsum del catálogo (ya no son texto libre).
       const catalogo = await resolverCatalogo(cliente, datos);
@@ -191,8 +202,9 @@ export async function actualizarExpediente(
                 director_centro = $17,
                 facilitador_habitudes = CASE WHEN $32 THEN $18 ELSE facilitador_habitudes END,
                 breve_historia_habitudes = $19,
-                amonestaciones = $20,
-                solicitudes_pendientes = $21,
+                -- Notas de antes de que hubiera Sanciones y Solicitudes: el formulario solo las trae si tenían algo escrito.
+                amonestaciones = CASE WHEN $33 THEN $20 ELSE amonestaciones END,
+                solicitudes_pendientes = CASE WHEN $34 THEN $21 ELSE solicitudes_pendientes END,
                 envio_correo_patrocinador = coalesce($22, envio_correo_patrocinador),
                 asistio_reunion_mensual = coalesce($23, asistio_reunion_mensual),
                 notas_adicionales = $24,
@@ -237,10 +249,26 @@ export async function actualizarExpediente(
           texto("matricula"),
           datos.has("centro_educativo"),
           datos.has("facilitador_habitudes"),
+          datos.has("amonestaciones"),
+          datos.has("solicitudes_pendientes"),
         ],
       );
 
       if (actualizado.rowCount === 0) throw new Error("NO_EXISTE");
+
+      // El nombre lo manda el expediente: su cuenta lo sigue, para que no salga con dos nombres según la pantalla. El
+      // correo de entrada no se toca desde aquí (cambiarlo es administrar cuentas): si quedó distinto, se avisa.
+      const cuenta = previo.rows[0]?.usuario_id;
+
+      if (cuenta) {
+        const { rows } = await cliente.query<{ email: string }>(
+          `UPDATE usuario u SET nombre = $2 FROM rol r WHERE u.id = $1 AND r.id = u.rol_id AND r.nombre = 'estudiante' RETURNING u.email::text AS email`,
+          [cuenta, nombre],
+        );
+        const correo = texto("email");
+
+        correoDeAcceso = rows[0] && correo && rows[0].email.toLowerCase() !== correo.toLowerCase() ? rows[0].email : null;
+      }
       origen = await guardarOrigen(cliente, id, datos);
 
       // Cambio de universidad, carrera o plan de quien ya tenía uno: queda en su historial.
@@ -431,6 +459,9 @@ export async function actualizarExpediente(
     if (error instanceof Error && error.message === "MOTIVO_REQUERIDO") {
       return { estado: "motivo_requerido" };
     }
+    if (error instanceof Error && error.message === "CAMBIO") return { estado: "cambio" };
+    if (error instanceof Error && error.message === "GRUPO_INVALIDO") return { estado: "grupo_invalido" };
+    if (error instanceof Error && error.message === "CEDULA_REPETIDA") return { estado: "cedula_repetida" };
     console.error("[expedientes] no se pudo guardar la edición:", error);
     return { estado: "error" };
   }
@@ -449,7 +480,7 @@ export async function actualizarExpediente(
   revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
 
   await leida.soltar();
-  return { estado: "ok" };
+  return correoDeAcceso ? { estado: "ok", correoDeAcceso } : { estado: "ok" };
 }
 
 /**
@@ -490,6 +521,8 @@ export async function crearExpediente(
 
   if (!alta) return { estado: "invalido" };
 
+  if (!(await grupoPermitido(alta.grupo))) return { estado: "grupo_invalido" };
+
   const { nombre, estado } = alta;
 
   // La foto no se sube aquí: su ruta lleva el id del estudiante y todavía no
@@ -507,6 +540,7 @@ export async function crearExpediente(
     if (error instanceof Error && error.message === "FALTAN_DATOS_UNIVERSIDAD") {
       return { estado: "faltan_datos_universidad" };
     }
+    if (error instanceof Error && error.message === "CEDULA_REPETIDA") return { estado: "cedula_repetida" };
     console.error("[expedientes] no se pudo crear el expediente:", error);
     return { estado: "error" };
   }
@@ -542,6 +576,7 @@ const DEP_CLAVES = [
   "requests",
   "service",
   "costs",
+  "sponsorships",
 ] as const;
 
 export type DepClave = (typeof DEP_CLAVES)[number];
@@ -614,7 +649,9 @@ export async function eliminarExpediente(
          + (SELECT count(*) FROM estudiante_transporte_costo WHERE estudiante_id = $1)
          + (SELECT count(*) FROM contabilidad.factura_proveedor WHERE estudiante_id = $1)
          + (SELECT count(*) FROM contabilidad.orden_compra_linea WHERE estudiante_id = $1)
-         + (SELECT count(*) FROM public.rendicion_gasto WHERE estudiante_id = $1)) AS costs`,
+         + (SELECT count(*) FROM public.rendicion_gasto WHERE estudiante_id = $1)) AS costs,
+       -- También los cerrados: dicen a quién apoyó un patrocinador y desde cuándo.
+       (SELECT count(*) FROM asignacion_beca WHERE estudiante_id = $1) AS sponsorships`,
     [id],
   );
 
@@ -867,7 +904,7 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
 }
 
 export type EstadoPipelineAdmin = {
-  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "motivo_requerido" | "faltan_datos_universidad" | "error";
+  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "motivo_requerido" | "faltan_datos_universidad" | "grupo_invalido" | "error";
 };
 
 /**
@@ -993,11 +1030,11 @@ export async function activarDesdeAcademiaAction(
   const fechaTexto = String(datos.get("fecha_ingreso") ?? "").trim();
   const fecha = /^\d{4}-\d{2}-\d{2}$/.test(fechaTexto) ? fechaTexto : claveDia();
   const grupoRaw = String(datos.get("grupo") ?? "").trim();
-  const grupoNum = grupoRaw ? Number(grupoRaw) : null;
-  const grupo = grupoNum !== null && Number.isInteger(grupoNum) && grupoNum > 0 && grupoNum < 1000 ? grupoNum : null;
+  const grupo = grupoRaw ? Number(grupoRaw) : null;
 
   if (!esUuid(id) || (decision !== "aprobar" && decision !== "rechazar")) return { estado: "invalido" };
   if (decision === "rechazar" && !motivo) return { estado: "motivo_requerido" };
+  if (decision === "aprobar" && !(await grupoPermitido(grupo))) return { estado: "grupo_invalido" };
 
   let salida: Salida | null = null;
 

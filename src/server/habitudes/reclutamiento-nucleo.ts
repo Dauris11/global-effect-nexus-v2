@@ -2,6 +2,7 @@ import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { FAMILIA_FIJA, GENEROS } from "@/lib/expedientes";
 import { claveDia } from "@/lib/fechas";
 import { ESTADOS_EDITABLES, faltantes, fichaDeFormData, INGRESOS_PADRES, type FichaReclutado } from "@/lib/reclutamiento";
+import { cambioDesde, cedulaRepetida } from "@/server/expedientes/duplicado";
 import { tomarAprobada, traspasarAlExpediente } from "@/server/habitudes/precalificacion";
 
 /**
@@ -13,7 +14,7 @@ import { tomarAprobada, traspasarAlExpediente } from "@/server/habitudes/precali
 export type ContextoReclutador = { usuarioId: string; nombre: string; esDirector: boolean };
 
 export type EstadoReclutamiento = {
-  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "motivo_requerido" | "sin_precalificacion" | "error";
+  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "motivo_requerido" | "sin_precalificacion" | "cedula_repetida" | "cambio" | "error";
   id?: string;
   /** Obligatorios que faltan: la pantalla salta al paso del primero. */
   faltan?: string[];
@@ -59,12 +60,12 @@ const texto = (v: unknown): string => (v === null || v === undefined ? "" : Stri
 
 /**
  * El profesor ve SOLO a quien él reclutó (la Fundación lo pidió así: cada uno responde por sus
- * fichas). `facilitador_habitudes = nombre` cubre las fichas viejas sin `reclutado_por`. El
- * director (`habitudes.supervisar`) ve todas. Quien la use pone `estudiante e` y, en `$2`, `$3` y `$4`, si dirige, su id y su nombre.
+ * fichas), por su cuenta y nunca por el nombre escrito: dos profesores pueden llamarse igual. Una ficha vieja sin
+ * `reclutado_por` la ve el director (`habitudes.supervisar`, ve todas) hasta que Administración le ponga su profesor.
+ * Quien la use pone `estudiante e` y, en `$2` y `$3`, si dirige y su id.
  */
 export const SQL_CANDIDATO_VISIBLE = `($2::boolean = true
-            OR e.reclutado_por = $3::uuid
-            OR (e.reclutado_por IS NULL AND e.facilitador_habitudes = $4))`;
+            OR e.reclutado_por = $3::uuid)`;
 
 export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Promise<FilaCandidato[]> {
   if (id && !esUuid(id)) return [];
@@ -75,6 +76,7 @@ export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Pr
             coalesce(e.liceo_id, le.liceo_id)::text AS liceo_id,
             coalesce(l.nombre, nullif(e.centro_educativo, '')) AS liceo_nombre,
             le.grado, le.seccion,
+            e.updated_at::text AS version,
             e.foto_url AS foto_ruta,
             e.reclutado_por::text AS reclutado_por,
             coalesce(ur.nombre, e.facilitador_habitudes) AS reclutado_por_nombre,
@@ -115,10 +117,10 @@ export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Pr
         AND ${SQL_CANDIDATO_VISIBLE}
         -- De los activos y los retirados, solo los que llegaron por el reclutamiento de Habitudes: el director no ve a todos los becados.
         AND (e.estado::text NOT IN ('activo', 'retirado') OR e.reclutado_por IS NOT NULL OR e.visita_reclutamiento_id IS NOT NULL)
-        AND ($5::uuid IS NULL OR e.id = $5::uuid)
+        AND ($4::uuid IS NULL OR e.id = $4::uuid)
       ORDER BY CASE e.estado::text WHEN 'entrevistado' THEN 0 WHEN 'reclutado' THEN 1 WHEN 'postulado' THEN 2 WHEN 'academia_liderazgo' THEN 3 WHEN 'activo' THEN 4 ELSE 5 END,
                e.created_at DESC`,
-    [ESTADOS_EMBUDO, ctx.esDirector, ctx.usuarioId, ctx.nombre, id ?? null],
+    [ESTADOS_EMBUDO, ctx.esDirector, ctx.usuarioId, id ?? null],
   );
 
   if (filas.length === 0) return [];
@@ -147,6 +149,8 @@ export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Pr
       grado: texto(f.grado),
       seccion: texto(f.seccion),
       nombre: f.nombre,
+      // Viaja con la ficha y con su borrador: al guardar se sabe si otra persona la cambió entre medias.
+      version: texto(f.version),
       ...familiaPorId.get(f.id),
     };
 
@@ -283,6 +287,7 @@ export async function guardarReclutadoEnBase(
     ];
 
     if (esNuevo) {
+      if (await cedulaRepetida(c, txt(datos, "cedula", 40))) return "cedula_repetida" as const;
       const ins = await c.query<{ id: string }>(
         `INSERT INTO public.estudiante (
            nombre, cedula, email, telefono, fecha_nacimiento, lugar_nacimiento,
@@ -307,8 +312,8 @@ export async function guardarReclutadoEnBase(
       );
     } else {
       const actual = (
-        await c.query<{ estado: string; reclutado_por: string | null; facilitador_habitudes: string | null }>(
-          `SELECT estado::text AS estado, reclutado_por::text AS reclutado_por, facilitador_habitudes
+        await c.query<{ estado: string; reclutado_por: string | null; version: string }>(
+          `SELECT estado::text AS estado, reclutado_por::text AS reclutado_por, updated_at::text AS version
              FROM public.estudiante WHERE id = $1 FOR UPDATE`,
           [estudianteId],
         )
@@ -317,10 +322,9 @@ export async function guardarReclutadoEnBase(
       if (!actual) return "no_encontrado" as const;
       if (!ESTADOS_EDITABLES.includes(actual.estado)) return "no_permitido" as const;
       // Misma regla que la lista: el profesor solo toca las fichas que él reclutó.
-      const esSuya =
-        actual.reclutado_por === ctx.usuarioId || (actual.reclutado_por === null && actual.facilitador_habitudes === ctx.nombre);
-
-      if (!ctx.esDirector && !esSuya) return "no_permitido" as const;
+      if (!ctx.esDirector && actual.reclutado_por !== ctx.usuarioId) return "no_permitido" as const;
+      if (cambioDesde(datos, actual.version)) return "cambio" as const;
+      if (await cedulaRepetida(c, txt(datos, "cedula", 40), estudianteId)) return "cedula_repetida" as const;
 
       await c.query(
         `UPDATE public.estudiante

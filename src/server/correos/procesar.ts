@@ -99,8 +99,10 @@ export async function recibirCorreo(mensaje: MensajeEntrante): Promise<EstadoRec
 
   if (!direccion) return "sin_identificar";
 
+  // También con el correo con el que entra al portal: muchos escriben desde ese.
   const estudiantes = await consultar<{ id: string }>(
-    `SELECT id FROM estudiante WHERE email = $1::citext AND estado = 'activo' AND tipo = 'becado'`,
+    `SELECT e.id FROM estudiante e LEFT JOIN usuario u ON u.id = e.usuario_id
+      WHERE (e.email = $1::citext OR u.email = $1::citext) AND e.estado = 'activo' AND e.tipo = 'becado'`,
     [direccion],
   );
 

@@ -21,6 +21,8 @@ const NO = { revisado: false, otraPersona: false };
 const SI = { revisado: true, otraPersona: true };
 
 await enPrueba(async (una) => {
+  // El grupo 990 es de mentira: el grupo en curso se sube solo dentro de la transacción.
+  await una("INSERT INTO parametro_institucional (clave, valor) VALUES ('becas.grupo_actual', '990') ON CONFLICT (clave) DO UPDATE SET valor = '990'");
   await aplicarMigracion(una, "0244_expedientes_en_papel.sql", "expediente_borrador");
   const regla = reglas(una);
   const admin = (await una("INSERT INTO usuario (email, nombre, rol_id) SELECT 'zz-' || gen_random_uuid() || '@prueba.invalid', 'Zz Admin', id FROM rol WHERE nombre = 'admin' RETURNING id")).id as unknown as string;

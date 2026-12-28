@@ -39,7 +39,7 @@ export async function clasesDelDocente(docenteId: string | null): Promise<ClaseD
               pv.nombre AS periodo, pv.id AS periodo_id, m.horario, m.aula,
               m.portada_url, m.enlace_virtual,
               (SELECT count(*)::int FROM inscripcion_360 i
-                WHERE i.materia_id = m.id AND i.estado IN ('prematriculada', 'cursando')) AS estudiantes,
+                WHERE i.materia_id = m.id AND i.periodo_id = pv.id AND i.estado IN ('prematriculada', 'cursando')) AS estudiantes,
               (SELECT count(*)::int FROM entrega_estudiante d
                  JOIN asignacion a ON a.id = d.asignacion_id
                 WHERE a.materia_360_id = m.id AND d.estado IN ('entregado', 'tarde') AND ${sqlEntregaViva("d", "a")}) AS sin_calificar,

@@ -7,6 +7,7 @@ import { fechaDdMmYyyy } from "@/lib/fechas";
 import { usuarioTienePermiso, type Permiso } from "@/lib/rbac";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { usuariosAsignables } from "@/server/operaciones/consultas";
+import { SQL_LICEO_DE_ESTUDIANTE } from "@/server/habitudes/profesores";
 import { fotoDeEstudiante, fotoDeUsuario } from "@/server/personas/foto";
 
 /**
@@ -296,7 +297,7 @@ async function solicitud(id: string, quien: UsuarioSesion): Promise<VistaRapida 
 async function liceo(id: string, quien: UsuarioSesion): Promise<VistaRapida | null> {
   const f = await consultarUna<{ nombre: string; activo: boolean; municipio: string | null; director: string | null; telefono: string | null; becados: number }>(
     `SELECT l.nombre, l.activo, l.municipio, l.director_nombre AS director, l.telefono,
-            (SELECT count(*)::int FROM estudiante e WHERE e.liceo_id = l.id) AS becados
+            (SELECT count(*)::int FROM estudiante e WHERE ${SQL_LICEO_DE_ESTUDIANTE} = l.id) AS becados
        FROM habitudes_liceo l WHERE l.id = $1`,
     [id],
   );

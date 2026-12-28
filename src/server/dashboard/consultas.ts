@@ -1,3 +1,4 @@
+import { SQL_EN_PROCESO } from "@/server/habitudes/profesores";
 import { consultar, consultarUna } from "@/lib/db";
 import { flujoMensual, type MesFinanciero } from "@/server/finanzas/consultas";
 
@@ -50,11 +51,10 @@ export async function cifrasPanel(): Promise<CifrasPanel> {
               WHERE estado = ANY($1))                               AS tareas,
             (SELECT count(*)::int FROM patrocinador
               WHERE estado = 'activo')                              AS patrocinadores,
-            -- Los tres primeros estados de estudiante son el embudo de
+            -- Los primeros estados de estudiante son el embudo de
             -- reclutamiento, no gente que ya estudia: cuentan aparte.
             (SELECT count(*)::int FROM estudiante
-              WHERE estado IN ('reclutado', 'postulado',
-                               'academia_liderazgo')) AS reclutamiento`,
+              WHERE estado IN ${SQL_EN_PROCESO}) AS reclutamiento`,
     [ABIERTAS],
   );
 

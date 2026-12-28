@@ -271,6 +271,7 @@ export default async function PaginaExpediente({
                 requests: t("rowActions.deps.requests"),
                 service: t("rowActions.deps.service"),
                 costs: t("rowActions.deps.costs"),
+                sponsorships: t("rowActions.deps.sponsorships"),
               },
             }}
           />

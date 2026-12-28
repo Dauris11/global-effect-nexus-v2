@@ -74,7 +74,7 @@ export async function listarLiceosHabitudes({ incluirInactivos = false }: { incl
             l.calle,
             l.latitud::float AS latitud,
             l.longitud::float AS longitud,
-            (SELECT count(*)::int FROM public.habitudes_liceo_estudiante le WHERE le.liceo_id = l.id AND le.activo = true) AS total_estudiantes,
+            (SELECT count(*)::int FROM public.estudiante e WHERE ${SQL_LICEO_DE_ESTUDIANTE} = l.id) AS total_estudiantes,
             (SELECT to_char(max(v.fecha_visita), 'YYYY-MM-DD')
                FROM public.habitudes_visita_evidencia v
               WHERE v.liceo_id = l.id AND v.estado <> 'borrador') AS ultima_visita,

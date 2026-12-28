@@ -26,7 +26,8 @@ export const proveedorExpedientes: Proveedor = {
                   CASE WHEN carrera_id IS NULL THEN 'carrera' END,
                   CASE WHEN usuario_id IS NULL THEN 'cuenta' END) AS falta
            FROM estudiante
-          WHERE estado IN ('activo', 'postulado', 'academia_liderazgo')
+          -- Solo el activo: en el embudo todavía no tiene universidad ni cuenta, y pedírselas llenaba Inicio de avisos falsos.
+          WHERE estado = 'activo'
             AND (universidad_id IS NULL OR carrera_id IS NULL OR usuario_id IS NULL)
           ORDER BY created_at
           LIMIT 50`,

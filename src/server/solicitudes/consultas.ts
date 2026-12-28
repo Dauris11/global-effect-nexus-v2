@@ -485,7 +485,7 @@ export async function estudiantesParaSolicitud(
          OR (e.estado IN ('reclutado', 'postulado', 'academia_liderazgo') AND ${SQL_CANDIDATO_VISIBLE})
       ORDER BY e.nombre
       LIMIT 1000`,
-    [soloEmbudo, persona ? usuarioTienePermiso(persona, "habitudes.supervisar") : true, persona?.id ?? null, persona?.nombre ?? null],
+    [soloEmbudo, persona ? usuarioTienePermiso(persona, "habitudes.supervisar") : true, persona?.id ?? null],
   );
 }
 
@@ -496,9 +496,9 @@ export async function puedeNombrarEstudiante(cliente: PoolClient, estudianteId: 
   const { rowCount } = await cliente.query(
     `SELECT 1 FROM estudiante e
       WHERE e.id = $1
-        AND ($5::boolean
+        AND ($4::boolean
              OR (e.estado IN ('reclutado', 'postulado', 'academia_liderazgo') AND ${SQL_CANDIDATO_VISIBLE}))`,
-    [estudianteId, usuarioTienePermiso(quien, "habitudes.supervisar"), quien.id, quien.nombre, usuarioTienePermiso(quien, "expedientes.leer")],
+    [estudianteId, usuarioTienePermiso(quien, "habitudes.supervisar"), quien.id, usuarioTienePermiso(quien, "expedientes.leer")],
   );
 
   return Boolean(rowCount);
