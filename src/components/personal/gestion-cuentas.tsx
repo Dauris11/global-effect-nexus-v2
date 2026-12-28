@@ -215,6 +215,16 @@ export function AccionesFilaPersonal({
   const rolEditable =
     (roles as readonly string[]).includes(persona.rol) || persona.rol === "estudiante";
 
+  // Suspender no reparte el trabajo de nadie: se dice qué queda sin quien lo atienda antes de confirmar.
+  const aCargo = (
+    [
+      ["work", persona.prioridades_abiertas],
+      ["classes", persona.clases_360],
+      ["schools", persona.liceos],
+      ["items", persona.articulos],
+    ] as const
+  ).filter(([, n]) => n > 0);
+
   const [sheetEditar, setSheetEditar] = useState(false);
   const [dialogEstado, setDialogEstado] = useState(false);
   const [dialogReinicio, setDialogReinicio] = useState(false);
@@ -356,6 +366,16 @@ export function AccionesFilaPersonal({
                 ? t("confirmDeactivateBody", { name: persona.nombre })
                 : t("confirmActivateBody", { name: persona.nombre })}
             </p>
+            {persona.activo && aCargo.length > 0 && (
+              <Alert variant="info">
+                <p className="font-semibold">{t("handover.title")}</p>
+                <ul className="mt-1 list-disc pl-4">
+                  {aCargo.map(([clave, n]) => (
+                    <li key={clave}>{t(`handover.${clave}`, { n })}</li>
+                  ))}
+                </ul>
+              </Alert>
+            )}
             {errorEstado && <Alert variant="danger">{t(errorEstado)}</Alert>}
           </div>
           <form action={enviarEstado} className="space-y-4">

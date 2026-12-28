@@ -1497,7 +1497,14 @@
         "grupo_invalido": "Ese grupo todavía no existe. El grupo en curso se cambia en Configuración › Parámetros."
       }
     },
-    "errAccountantOnly": "Solo un dueño o un desarrollador puede crear o cambiar la cuenta de un contable."
+    "errAccountantOnly": "Solo un dueño o un desarrollador puede crear o cambiar la cuenta de un contable.",
+    "handover": {
+      "title": "Queda a su nombre y hay que pasarlo a otra persona:",
+      "work": "{n, plural, one {# tarea o solicitud abierta} other {# tareas y solicitudes abiertas}}",
+      "classes": "{n, plural, one {# clase de Global Effect 360} other {# clases de Global Effect 360}}",
+      "schools": "{n, plural, one {# liceo de Habitudes} other {# liceos de Habitudes}}",
+      "items": "{n, plural, one {# artículo del inventario} other {# artículos del inventario}}"
+    }
   },
   "recordLiceo": {
     "remove": {

@@ -1,3 +1,4 @@
+import { ESTADOS_ABIERTOS } from "@/lib/solicitudes";
 import { consultar, consultarUna } from "@/lib/db";
 import { identidadesPorCorreo } from "@/lib/supabase/admin";
 import { fotoDeUsuario } from "@/server/personas/foto";
@@ -33,6 +34,10 @@ export type PersonaDelEquipo = {
   tareas_abiertas: number;
   /** Cosas abiertas a su cargo: tareas por hacer + solicitudes que tiene tomadas. */
   prioridades_abiertas: number;
+  /** Clases de 360 activas, liceos y artículos a su nombre: no se mueven solos si la cuenta se suspende. */
+  clases_360: number;
+  liceos: number;
+  articulos: number;
   /** ISO, o `null` si nunca ha entrado. Viene de Supabase Auth. */
   ultimo_acceso: string | null;
   /** Lo más reciente entre el último inicio de sesión y su última acción registrada en `audit_log`. */
@@ -116,7 +121,11 @@ export async function equipo(opciones: OpcionesEquipo = {}): Promise<PersonaDelE
                  AND t.estado IN ('por_hacer', 'en_progreso', 'en_revision'))
              + (SELECT count(*)::int FROM solicitud s
                  WHERE s.responsable_id = u.id
-                   AND s.estado IN ('enviada', 'en_revision', 'pendiente_direccion', 'aprobada'))) AS prioridades_abiertas
+                   AND s.estado::text = ANY($3::text[]))) AS prioridades_abiertas,
+            (SELECT count(*)::int FROM materia_360 m WHERE m.docente_id = u.id AND m.activa) AS clases_360,
+            (SELECT count(*)::int FROM habitudes_liceo_profesor lp JOIN habitudes_liceo l ON l.id = lp.liceo_id AND l.activo
+              WHERE lp.profesor_id = u.id AND lp.activo) AS liceos,
+            (SELECT count(*)::int FROM inventario_activo ia WHERE ia.responsable_id = u.id) AS articulos
        FROM usuario u
        JOIN rol r ON r.id = u.rol_id
        LEFT JOIN estudiante e ON e.usuario_id = u.id
@@ -124,7 +133,7 @@ export async function equipo(opciones: OpcionesEquipo = {}): Promise<PersonaDelE
       WHERE ($2::boolean OR r.nombre <> 'estudiante')
         AND ($1::boolean OR r.nombre <> 'developer')
       ORDER BY u.activo DESC, r.nombre, u.nombre`,
-    [opciones.incluirDesarrolladores === true, opciones.incluirEstudiantes === true],
+    [opciones.incluirDesarrolladores === true, opciones.incluirEstudiantes === true, ESTADOS_ABIERTOS],
   );
 
   const [identidades, valores] = await Promise.all([identidadesPorCorreo(), parametros()]);

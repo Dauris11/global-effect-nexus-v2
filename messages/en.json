@@ -1497,7 +1497,14 @@
         "grupo_invalido": "That group does not exist yet. The current group is changed in Settings › Parameters."
       }
     },
-    "errAccountantOnly": "Only an owner or a developer can create or change an accountant's account."
+    "errAccountantOnly": "Only an owner or a developer can create or change an accountant's account.",
+    "handover": {
+      "title": "Still in their name, to be handed to someone else:",
+      "work": "{n, plural, one {# open task or request} other {# open tasks and requests}}",
+      "classes": "{n, plural, one {# Global Effect 360 class} other {# Global Effect 360 classes}}",
+      "schools": "{n, plural, one {# Habitudes school} other {# Habitudes schools}}",
+      "items": "{n, plural, one {# inventory item} other {# inventory items}}"
+    }
   },
   "recordLiceo": {
     "remove": {

@@ -98,7 +98,7 @@ liceo) no se repite. Los archivos con datos personales se dejan **fuera del repo
 
 ### Reglas que decides tú (sin ellas el sistema usa valores por defecto configurables)
 
-- Certificado raíz de Supabase (panel › Database › SSL): ponerlo en `DATABASE_CA` en Vercel para que el portal verifique que habla con su base. Sin él la conexión va cifrada, pero sin esa comprobación.
+- Certificado raíz de Supabase (panel › Database › SSL): ponerlo en `DATABASE_CA` en Vercel.
 - [x] **Promedio de la Academia de Liderazgo** (27 dic 2026): no hay. La Academia no pone notas: mira las cualidades del estudiante y el índice del liceo.
 - [x] **Dos índices del liceo** (27 dic 2026): el que manda el profesor de Habitudes (el estudiante aún no termina 6.º) y el final, ya terminado 6.º y antes de acabar la Academia. Se guardan por separado (migración `0249`): el de entrada se fija al pasar a la Academia y no cambia después.
 - [x] **Qué cuenta como sanción** (22 dic 2026): calificaciones, incumplir el servicio o romper el contrato.

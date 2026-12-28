@@ -15,6 +15,7 @@ registerHooks({
 
 const { guardarResponsabilidades, restablecerResponsabilidades } = await import("../src/server/prioridades/acciones");
 const { cambiarRol, editarCuenta } = await import("../src/server/personal/acciones");
+const { equipo } = await import("../src/server/personal/consultas");
 
 await enPrueba(async (una) => {
   const cuenta = async (rol: string) => String((await una("INSERT INTO usuario (email, nombre, rol_id) SELECT 'zz-' || gen_random_uuid() || '@prueba.invalid', 'Zz', id FROM rol WHERE nombre = $1 RETURNING id", [rol])).id);
@@ -47,4 +48,20 @@ await enPrueba(async (una) => {
   assert.equal((await editarCuenta({ estado: "inicial" } as never, formulario({ id: usuario, nombre: "Zz Becado Dos", email: nuevo, idioma: "es" }))).estado, "ok");
   assert.deepEqual(await una("SELECT nombre, email::text AS email FROM estudiante WHERE id = $1", [becado]), { nombre: "Zz Becado Dos", email: nuevo });
   console.log("✓ el correo y el nombre corregidos en Usuarios quedan también en el expediente");
+
+  // La lista del equipo cruza con Supabase Auth: aquí, sin nadie.
+  globalThis.fetch = async () => Response.json({ users: [] });
+  const carga = async () => {
+    const p = (await equipo()).find((x) => x.id === docente);
+    return [p?.prioridades_abiertas, p?.clases_360, p?.liceos, p?.articulos];
+  };
+  assert.deepEqual(await carga(), [0, 0, 0, 0]);
+  const tarea = String((await una("INSERT INTO tarea (titulo) VALUES ('Zz') RETURNING id")).id);
+  await una("INSERT INTO tarea_asignado (tarea_id, usuario_id) VALUES ($1, $2) RETURNING tarea_id", [tarea, docente]);
+  const clase = String((await una("SELECT id FROM materia_360 WHERE activa LIMIT 1")).id);
+  await una("UPDATE materia_360 SET docente_id = $2 WHERE id = $1 RETURNING id", [clase, docente]);
+  assert.deepEqual(await carga(), [1, 1, 0, 0]);
+  await una("UPDATE materia_360 SET activa = false WHERE id = $1 RETURNING id", [clase]);
+  assert.deepEqual(await carga(), [1, 0, 0, 0]);
+  console.log("✓ antes de suspender se sabe qué queda a nombre de la persona");
 });

@@ -20,7 +20,6 @@ Se revisaron las acciones, las rutas, las páginas, la base y el almacenamiento.
 - **Código sin uso** con acceso al servidor: borrado.
 - **Lecturas con IA.** Cada persona tiene un tope de documentos por día (Configuración › Parámetros), para que una cuenta tomada no gaste el presupuesto de todos.
 - **Bitácora contable.** Con «Ver como», queda el nombre de quien miró de verdad.
-- **Conexión con la base.** Va cifrada; para que además verifique el certificado falta poner el de Supabase en la variable `DATABASE_CA` (el código ya lo usa).
 
 Pruebas: `probar-alcance-bd.ts` (nueva), `probar-segundo-paso-bd.ts` (ampliada) y la verificación completa.
 
@@ -56,6 +55,8 @@ Prueba: `probar-nota-y-funciones-bd.ts` (nueva). Además, las pruebas de accione
 - **Nombre y correo.** Lo que se corrige en Usuarios llega al expediente, y el nombre del expediente a su cuenta. Cambiar el correo en el expediente no cambia el de entrada: lo avisa. Una carta escrita desde cualquiera de los dos se reconoce.
 - **Grupo.** El mismo límite en todas partes (el grupo en curso, en Configuración); uno que no existe se avisa, antes se perdía en silencio.
 - **Formulario del expediente.** Fuera «asistió a la reunión», «amonestaciones» y «solicitudes pendientes», que ya llevan Reuniones, Sanciones y Solicitudes. Lo escrito antes se conserva y se puede corregir.
+
+- **Suspender una cuenta.** Antes de confirmar se ve lo que queda a su nombre (tareas, solicitudes, clases de 360, liceos y artículos), para pasarlo a otra persona. Y la carga de cada persona cuenta todas sus solicitudes abiertas: faltaban dos estados.
 
 Pruebas: `probar-expediente-choques-bd.ts`, `probar-cifras-iguales-bd.ts`, y ampliadas `probar-cuentas-acciones-bd.ts` y `probar-registro-grupo-bd.ts`.
 
@@ -99,24 +100,15 @@ Prueba: `probar-accesos-aprobados-bd.ts`. Queda por decidir si hay siempre una a
 - **La sección de descargas no se tocó.**
 - La portada siempre se ve clara, también con el teléfono en oscuro: es una regla anterior de las páginas públicas y se mantuvo.
 
-Revisada en teléfono y computadora, en español e inglés y desde 320 px de ancho.
+Revisada en teléfono y computadora, en español e inglés y desde 320 px de ancho. **No carga más lento:** con la misma red y equipo simulados, siete cargas de cada versión, lo principal aparece en 1032 ms (antes 1052) en teléfono y 1088 (antes 1096) en computadora, con el mismo peso de código.
 
 ## 9. Otros retoques de diseño
 
 Los períodos, las materias, las ventanas y el catálogo de 360, el horario del profesor de Habitudes y el revisor de entregas mostraban una frase gris suelta cuando no había nada. Ahora usan el estado vacío del portal, con su icono.
 
-## 10. Limpieza del historial del repositorio (preparada, sin hacer)
+## 10. Historial del repositorio
 
-Limpiar las versiones anteriores reescribe la historia y no se puede deshacer en las copias de los demás. Los pasos serían:
-
-1. Avisar a quienes tienen copia y que suban lo pendiente.
-2. Hacer una copia completa del repositorio y guardarla fuera de GitHub.
-3. Reescribir la historia sobre esa copia y comprobar que el proyecto compila igual.
-4. Reemplazar `main` y las etiquetas. Los instaladores publicados se conservan.
-5. Cada persona borra su copia y vuelve a descargar.
-6. Pedir a GitHub que elimine las versiones viejas que guarda en su caché.
-
-Las copias que alguien haya descargado antes no se pueden borrar: lo que estuvo público se trata como ya visto. En el historial no se encontró ninguna clave ni token de servicio.
+El plan se entregó aparte. No se ha tocado y espera su decisión.
 
 ## 11. Qué se probó y qué no
 
@@ -124,7 +116,7 @@ Las copias que alguien haya descargado antes no se pueden borrar: lo que estuvo 
 
 **Sin probar:** las pantallas con sesión iniciada, el GPS y la cámara en un teléfono real, iPhone y Safari, la verificación en dos pasos de un dueño, el envío real de correos y las lecturas con IA (no hay saldo).
 
-**No se tocó:** ningún dato de la base, las cuentas de prueba ni sus claves, la historia ni la visibilidad del repositorio, y nada que cueste dinero. Las dos migraciones de la noche (`0250` y `0251`) solo añaden.
+**No se tocó:** ningún dato de la base, las cuentas de prueba ni sus claves, la historia ni la visibilidad del repositorio, y nada que cueste dinero. Las dos migraciones de la noche (`0250` y `0251`) no borran ni cambian datos existentes: añaden una tabla y permisos, y la primera además cierra tres funciones internas al acceso directo.
 
 ## 12. Qué toca decidir
 
