@@ -97,7 +97,10 @@ await enPrueba(async (una) => {
     await una("UPDATE estudiante SET estado = 'academia_liderazgo' WHERE id = $1", [id]);
     assert.equal(await leer(), 91.25);
     await una("UPDATE estudiante SET promedio_secundaria = 94 WHERE id = $1", [id]);
-    await una("INSERT INTO record_liceo (estudiante_id, confirmado_at) VALUES ($1, now() + interval '1 day')", [id]);
+    const record = (await una("INSERT INTO record_liceo (estudiante_id, confirmado_at) VALUES ($1, now() + interval '1 day') RETURNING id", [id])).id;
+    await una("INSERT INTO record_liceo_grado (record_id, grado, anio_inicio, anio_fin, centro) VALUES ($1, 5, 2025, 2026, 'Zz')", [record]);
+    assert.equal((await recordLiceoDe(id)).esFinal, false);
+    await una("INSERT INTO record_liceo_grado (record_id, grado, anio_inicio, anio_fin, centro) VALUES ($1, 6, 2026, 2027, 'Zz')", [record]);
     assert.deepEqual([(await recordLiceoDe(id)).promedioIngreso, (await recordLiceoDe(id)).promedioGlobal, (await recordLiceoDe(id)).esFinal], [91.25, 94, true]);
     await una("UPDATE estudiante SET promedio_secundaria = NULL WHERE id = $1", [id]);
     await una("UPDATE estudiante SET estado = 'postulado' WHERE id = $1", [id]);
@@ -147,6 +150,10 @@ await enPrueba(async (una) => {
     assert.deepEqual([f.estado, f.destinatario, f.copia, f.fotos.map((x) => x.aprobada)], ["reenviado", "zz-dona@prueba.invalid", null, [false, true]]);
     assert.deepEqual([correo.to, correo.cc, correo.attachments.length, correo.attachments[0].filename], [["zz-dona@prueba.invalid"], undefined, 1, "foto-1.jpg"]);
     assert.ok(!JSON.stringify(correo).includes("zz-becado@"));
+    const { cartasEnviadasRecientes, cartasPorRevisar } = await import("../src/server/correos/consultas");
+    const enviada = (await cartasEnviadasRecientes("")).find((x) => x.id === c.id);
+    assert.deepEqual([enviada?.fotos, enviada?.modo_envio], [1, "directo"]);
+    assert.ok(!(await cartasPorRevisar()).some((x) => x.id === c.id));
   });
 
   await regla("copia: va a la Fundación con el patrocinador en copia, y nunca enseña el correo del becado", async () => {

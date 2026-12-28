@@ -24,7 +24,7 @@ export type RecordLiceoDelEstudiante = {
   promedioIngreso: number | null;
   /** Pasó o está en la Academia: ahí tiene sentido decir que falta el índice de entrada. */
   pasoPorAcademia: boolean;
-  /** El récord se confirmó después de entrar, así que el promedio actual es el del final del liceo. */
+  /** El récord confirmado después de entrar ya trae 6.º: su promedio es el del final. Corregir un dato antes de eso no lo es. */
   esFinal: boolean;
 };
 
@@ -35,7 +35,8 @@ export async function recordLiceoDe(estudianteId: string): Promise<RecordLiceoDe
   const cabecera = await consultarUna<{ id: string; borrador: GradoLiceo[] | null; confirmado_at: string | null; confirmado_por: string | null; global: number | null; anual: number | null; ingreso: number | null; academia: boolean; final: boolean | null }>(
     `SELECT r.id, r.borrador, r.confirmado_at::text AS confirmado_at, u.nombre AS confirmado_por,
             e.promedio_secundaria::float8 AS global, e.promedio_secundaria_anual::float8 AS anual,
-            e.promedio_ingreso::float8 AS ingreso, r.confirmado_at > e.promedio_ingreso_en AS final,
+            e.promedio_ingreso::float8 AS ingreso, r.confirmado_at > e.promedio_ingreso_en
+              AND EXISTS (SELECT 1 FROM record_liceo_grado g WHERE g.record_id = r.id AND g.grado = 6) AS final,
             e.estado = 'academia_liderazgo' OR EXISTS (SELECT 1 FROM estudiante_etapa et WHERE et.estudiante_id = e.id AND et.estado_nuevo = 'academia_liderazgo') AS academia
        FROM estudiante e
        LEFT JOIN record_liceo r ON r.estudiante_id = e.id
