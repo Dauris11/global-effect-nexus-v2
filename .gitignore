@@ -74,3 +74,21 @@ docs/tesis/word/
 # Fuentes pesadas de la portada (video original de 130 MB): no se publican ni se versionan.
 /media-fuente/
 .vercel
+
+# Datos de la Fundación: extractos del banco, listas de cuentas y exportes con personas. El repositorio es público.
+# Con «/» al inicio solo mira la raíz, donde se sueltan los archivos: el código con nombres parecidos sí se versiona.
+[Tt]ransactions-export*
+*[Ee]stado*de*[Cc]uenta*.*
+/*[Ee]xtracto*.*
+/*.csv
+/*.xls
+/*.xlsx
+/*.ofx
+/*.qif
+/*usuarios*.txt
+/*cuentas*.txt
+/*contrase*.txt
+/*credencial*
+/credenciales/
+/*.dump
+/*.backup
