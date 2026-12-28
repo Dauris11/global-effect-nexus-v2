@@ -75,9 +75,10 @@ prueba("ninguna tarea pasa de una página", TAREAS_MANUAL.filter((t) => t.pasos.
 const conTarea = new Set(TAREAS_MANUAL.flatMap((t) => t.rutas));
 const SIN_ESCRIBIR = /^\/(estudiantes|academico|patrocinadores|proyectos|operaciones|reportes|habitudes|configuracion|portal|personal|auditoria|sitemap|calendario\/linea-de-tiempo|administrativo|finanzas)(\/|$)/;
 const REDIRIGE = ["/contabilidad/mi-dia"];
+// Las áreas que se suman por una función personal (clases, visitas, cartas) no son de contabilidad.
 prueba(
   "toda pantalla de contabilidad tiene su tarea",
-  [...MODULOS_CONTABLES.map((m) => m.href), ...itemsDeTodoElMenu("contabilidad").filter((i) => !i.href.startsWith("/portal/profesor")).map((i) => i.href)].filter((h) => !conTarea.has(h) && !REDIRIGE.includes(h)),
+  [...MODULOS_CONTABLES.map((m) => m.href), ...itemsDeTodoElMenu("contabilidad").filter((i) => !/^\/(portal\/profesor|habitudes|patrocinadores)\//.test(i.href)).map((i) => i.href)].filter((h) => !conTarea.has(h) && !REDIRIGE.includes(h)),
 );
 prueba(
   "toda pantalla de los demás menús tiene tarea o espera su parte",

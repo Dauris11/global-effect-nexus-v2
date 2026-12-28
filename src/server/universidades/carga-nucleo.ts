@@ -2,7 +2,8 @@ import { registrar } from "@/lib/auditoria";
 import { claveCodigo, CONFIANZA_MINIMA, emparejarEstudiante, filasDeRespuesta, resolverLetra, resolverMateria, type FilaLeida, type MateriaPensum, type ProblemaFila } from "@/lib/carga-calificaciones";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { calcularIndice, calificaSobreCien, columnasReglas, reglasDeFila, type FilaReglas } from "@/lib/indice-academico";
-import { leerDocumento, MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
+import { MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
+import { leerDocumentoConTope } from "@/server/ia/tope-lecturas";
 import { umbralDeIndice } from "@/server/academico/indice";
 import { avisarRiesgoAcademico } from "@/server/academico/avisos";
 import { registrarUsoSuelto } from "@/server/ia/agente";
@@ -66,11 +67,11 @@ export async function leerFilasDeArchivo(archivo: { mime: string; base64: string
   if (!(TIPOS_DOCUMENTO_OCR as readonly string[]).includes(archivo.mime)) return { estado: "tipo_no_admitido" };
   if (archivo.bytes > MAXIMO_DOCUMENTO_OCR) return { estado: "demasiado_grande" };
 
-  const lectura = await leerDocumento(
+  const lectura = await leerDocumentoConTope(
     { mime: archivo.mime, base64: archivo.base64 },
     instrucciones(u),
     "Lee este listado y devuelve el JSON con todas las filas.",
-    { maxTokens: 8000 },
+    { maxTokens: 8000, usuarioId },
   );
 
   if (usuarioId) await registrarUsoSuelto(usuarioId, "uso" in lectura ? lectura.uso : undefined);

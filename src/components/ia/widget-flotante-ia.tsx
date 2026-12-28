@@ -592,7 +592,7 @@ export function WidgetFlotanteIA({
         : [t("sugerencias.generalTareas"), t("sugerencias.generalAgenda")];
     }
 
-    if (usuario.rol === "habitudes" || usuario.rol === "dir_habitudes") {
+    if (usuario.rol === "habitudes" || usuario.rol === "dir_habitudes" || (usuario.rol === "docente" && usuario.permisos?.includes("docencia.impartir") === false)) {
       return modo === "acciones"
         ? [t("sugerencias.generalCrearTarea"), t("sugerencias.generalSolicitudes")]
         : [t("sugerencias.generalTareas"), t("sugerencias.generalAgenda")];

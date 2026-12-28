@@ -415,7 +415,8 @@
       "monthlyService": "Monthly service",
       "transport": "Transport",
       "accountingTeam": "Accounting team",
-      "prequalification": "Prequalification"
+      "prequalification": "Prequalification",
+      "sponsorLetters": "Letters"
     },
     "tab": {
       "home": "Home",
@@ -9780,6 +9781,9 @@
       },
       "patrocinio_inactivo": {
         "label": "If inactive"
+      },
+      "asistente_lecturas_por_dia": {
+        "label": "Documents one person can have Elly read in a day"
       }
     },
     "normal": "Default: {valor}",

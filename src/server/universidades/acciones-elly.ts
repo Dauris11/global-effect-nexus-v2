@@ -2,7 +2,8 @@
 
 import { requerirUsuario } from "@/lib/auth";
 import { esReglaRepetidas, type ReglaRepetidas } from "@/lib/indice-academico";
-import { leerDocumento, MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
+import { MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
+import { leerDocumentoConTope } from "@/server/ia/tope-lecturas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { registrarUsoSuelto } from "@/server/ia/agente";
 import { leerArchivo } from "@/server/subidas/leer";
@@ -62,8 +63,9 @@ export async function leerPensumConElly(datos: FormData): Promise<ResultadoPensu
   if ("fallo" in preparado) return preparado.fallo as Fallo;
 
   try {
-    const lectura = await leerDocumento(preparado, INSTRUCCIONES_PENSUM, "Lee este pensum y devuelve el JSON con todas las materias.", {
+    const lectura = await leerDocumentoConTope(preparado, INSTRUCCIONES_PENSUM, "Lee este pensum y devuelve el JSON con todas las materias.", {
       maxTokens: 8000,
+      usuarioId: preparado.usuarioId,
     });
     await registrarUsoSuelto(preparado.usuarioId, "uso" in lectura ? lectura.uso : undefined);
     if (lectura.estado === "sin_clave") return { ok: false, motivo: "sin_clave" };
@@ -136,8 +138,9 @@ export async function proponerReglasConElly(datos: FormData): Promise<ResultadoR
   if ("fallo" in preparado) return preparado.fallo as Fallo;
 
   try {
-    const lectura = await leerDocumento(preparado, INSTRUCCIONES_REGLAS, "Lee este reglamento y devuelve el JSON de las reglas del índice.", {
+    const lectura = await leerDocumentoConTope(preparado, INSTRUCCIONES_REGLAS, "Lee este reglamento y devuelve el JSON de las reglas del índice.", {
       maxTokens: 3000,
+      usuarioId: preparado.usuarioId,
     });
     await registrarUsoSuelto(preparado.usuarioId, "uso" in lectura ? lectura.uso : undefined);
     if (lectura.estado === "sin_clave") return { ok: false, motivo: "sin_clave" };

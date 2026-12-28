@@ -1079,6 +1079,11 @@ const MENU_SUPER_ADMIN: AreaNav[] = [
 
 const AREAS_POR_CAPACIDAD: readonly { permiso: Permiso; area: AreaNav }[] = [
   { permiso: "docencia.impartir", area: AREA_DOCENCIA },
+  { permiso: "habitudes.evidencias.subir", area: { clave: "visitasHabitudes", etiqueta: "habitudes", icono: Sparkles, secciones: [{ items: ENTRADAS_HABITUDES }] } },
+  {
+    permiso: "cartas.leer",
+    area: { clave: "cartas", etiqueta: "sponsorLetters", icono: Mail, secciones: [{ items: [{ etiqueta: "sponsorLetters", href: "/patrocinadores/cartas", icono: Mail, permiso: "cartas.leer" }] }] },
+  },
 ];
 
 const MENU_POR_ROL: Record<Rol, AreaNav[]> = {
@@ -1115,7 +1120,8 @@ export function menuDe(
     ({ permiso, area }) =>
       permisos?.has(permiso) &&
       area.secciones.flatMap((s) => s.items).some((i) => !hrefsBase.has(i.href)),
-  ).map(({ area }) => area);
+    // Solo lo que su menú no trae ya: si no, la misma pantalla saldría dos veces en el buscador.
+  ).map(({ area }) => ({ ...area, secciones: area.secciones.map((s) => ({ ...s, items: s.items.filter((i) => !hrefsBase.has(i.href)) })) }));
 
   // `/inicio` es la única entrada de inicio de TODOS los roles: las áreas heredadas traen cada una
   // su propia «Inicio», así que se queda la primera y las demás se descartan. Un rol sin ninguna

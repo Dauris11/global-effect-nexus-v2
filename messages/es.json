@@ -415,7 +415,8 @@
       "monthlyService": "Servicio mensual",
       "transport": "Transporte",
       "accountingTeam": "Equipo contable",
-      "prequalification": "Precalificación"
+      "prequalification": "Precalificación",
+      "sponsorLetters": "Cartas"
     },
     "tab": {
       "home": "Inicio",
@@ -9780,6 +9781,9 @@
       },
       "patrocinio_inactivo": {
         "label": "Si queda inactivo"
+      },
+      "asistente_lecturas_por_dia": {
+        "label": "Documentos que una persona puede mandar a leer a Elly en un día"
       }
     },
     "normal": "Normal: {valor}",

@@ -48,6 +48,25 @@ prueba(
     menuDe("habitudes", habilitada).flatMap(itemsDeArea).some((i) => i.href === "/portal/profesor/clases"),
 );
 
+// Cada función que se da a una persona tiene que verse en su menú, no solo en el buscador.
+{
+  const { FUNCIONES_POR_PERSONA } = await import("../src/lib/permisos-edicion");
+  const { menuVisibleDe } = await import("../src/lib/nav");
+  const { accesosDe } = await import("../src/lib/prioridades/rapidas");
+  const PANTALLA = { clases360: "/portal/profesor/clases", profesorHabitudes: "/habitudes/visitas/registrar", cartas: "/patrocinadores/cartas" } as const;
+  for (const rol of ["docente", "habitudes", "dir_habitudes", "chofer"] as const) {
+    for (const [funcion, href] of Object.entries(PANTALLA) as [keyof typeof PANTALLA, string][]) {
+      const suyos = new Set([...PERMISOS_POR_ROL[rol], ...FUNCIONES_POR_PERSONA[funcion]]);
+      const visibles = menuVisibleDe(rol, suyos).flatMap(itemsDeArea).map((i) => i.href);
+      const buscador = menuDe(rol, suyos).flatMap(itemsDeArea).map((i) => i.href);
+      prueba(`${rol} con «${funcion}»: sale en su menú y en el buscador, sin repetir`, visibles.includes(href) && buscador.filter((h) => h === href).length === 1);
+    }
+  }
+  const soloCartas = { rol: "habitudes" as const, permisosRol: [...FUNCIONES_POR_PERSONA.cartas, "ia.usar" as const, "reuniones.leer" as const] };
+  const accesos = accesosDe(soloCartas).map((a) => a.href).join();
+  prueba("una cuenta solo de cartas: su Inicio no ofrece lo que no puede abrir", accesos === "/patrocinadores/cartas", accesos);
+}
+
 // Las pestañas del móvil salen del mismo menú filtrado.
 const pestanas = pestanasMoviles("estudiante");
 prueba("estudiante: pestañas del móvil con Más al final", pestanas.length >= 2 && pestanas.at(-1)?.tipo === "mas");

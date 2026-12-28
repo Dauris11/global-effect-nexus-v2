@@ -1,4 +1,5 @@
-import { leerDocumento, MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
+import { MAXIMO_DOCUMENTO_OCR, TIPOS_DOCUMENTO_OCR } from "@/lib/ia";
+import { leerDocumentoConTope } from "@/server/ia/tope-lecturas";
 import {
   CAMPOS_LEIBLES,
   CAMPOS_NUMERO_PAPEL,
@@ -65,9 +66,10 @@ export async function leerExpedienteEnPapel(
 
   const lecturas = await Promise.all(
     archivos.map(async (a) =>
-      leerDocumento({ mime: a.type, base64: Buffer.from(await a.arrayBuffer()).toString("base64") }, INSTRUCCIONES, PETICION, {
+      leerDocumentoConTope({ mime: a.type, base64: Buffer.from(await a.arrayBuffer()).toString("base64") }, INSTRUCCIONES, PETICION, {
         // Una ficha entera con sus textos largos: 600 tokens la cortarían a la mitad.
         maxTokens: 3000,
+        usuarioId,
       }),
     ),
   );
@@ -115,7 +117,7 @@ export type LecturaCarpeta =
  * Un expediente entero para la migración (0244): sin el tope de cinco archivos, con los PDF largos partidos en tramos.
  * El rastro en `extraccion_ocr` va SIN los datos: el borrador ya los guarda, y al cerrarlo se borran.
  */
-export async function leerCarpetaEnPapel(archivos: File[], usuarioId: string, leer: typeof leerDocumento = leerDocumento): Promise<LecturaCarpeta> {
+export async function leerCarpetaEnPapel(archivos: File[], usuarioId: string, leer: typeof leerDocumentoConTope = leerDocumentoConTope): Promise<LecturaCarpeta> {
   const partes = (await Promise.all(archivos.map(partesDeArchivo))).flat();
   const legibles = partes.filter((p) => p.bytes.byteLength <= MAXIMO_DOCUMENTO_OCR).slice(0, MAXIMO_LECTURAS);
   const buenas: { datos: Record<string, unknown>; modelo: string }[] = [];
@@ -124,7 +126,7 @@ export async function leerCarpetaEnPapel(archivos: File[], usuarioId: string, le
   for (let i = 0; i < legibles.length; i += LECTURAS_A_LA_VEZ) {
     const lote = await Promise.all(
       legibles.slice(i, i + LECTURAS_A_LA_VEZ).map((p) =>
-        leer({ mime: p.mime, base64: Buffer.from(p.bytes).toString("base64") }, INSTRUCCIONES, PETICION, { maxTokens: 4000 }),
+        leer({ mime: p.mime, base64: Buffer.from(p.bytes).toString("base64") }, INSTRUCCIONES, PETICION, { maxTokens: 4000, usuarioId }),
       ),
     );
 

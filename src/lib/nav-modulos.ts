@@ -307,6 +307,9 @@ export const MODULOS: Record<string, ModuloNav> = {
     pestanas: [p("schoolsTab", "/habitudes/liceos"), p("programTeachers", "/habitudes/profesores"), p("teachersToday", "/habitudes/hoy"), p("impact", "/habitudes/reportes")],
   },
 
+  // Quien lleva las cartas sin llevar a los patrocinadores (permisos `cartas.*` a título personal, 0251).
+  cartas: { id: "cartas", etiqueta: "sponsorLetters", icono: Mail, pestanas: [p("letters", "/patrocinadores/cartas")] },
+
   // ── chofer ─────────────────────────────────────────────────────
   viajeDeHoy: { id: "viajeDeHoy", etiqueta: "tripToday", icono: Bus, pestanas: [p("tripToday", "/portal/chofer")] },
 };
@@ -354,7 +357,11 @@ export function modulosVisibles(rol: Rol, ctx: Contexto): ModuloVisible[] {
   // Quien coordina lo académico ya las tiene dentro de su módulo.
   const docencia = ctx.puede("docencia.impartir") && !propios.includes("academico") ? ["misClasesDocente", "porCalificar"].filter((id) => !propios.includes(id)) : [];
 
-  return [...propios, ...docencia].flatMap((id) => {
+  // Igual con las otras funciones que se dan a una persona: ser profesor de Habitudes y llevar las cartas.
+  const visitas = ctx.puede("habitudes.evidencias.subir") && !propios.includes("habitudes") ? ["visitas", "recursos", "evidencias"].filter((id) => !propios.includes(id)) : [];
+  const cartas = ctx.puede("cartas.leer") && !propios.includes("patrocinadores") ? ["cartas"] : [];
+
+  return [...propios, ...docencia, ...visitas, ...cartas].flatMap((id) => {
     const m = MODULOS[id];
     const visibles = m.pestanas.filter((pest) => pestanaVisible(pest, ctx));
 

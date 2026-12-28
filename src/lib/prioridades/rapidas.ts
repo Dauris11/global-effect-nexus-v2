@@ -1,4 +1,5 @@
-import { esRolTotal } from "@/lib/rbac";
+import { accesoDeHref } from "@/lib/nav";
+import { esRolTotal, usuarioTienePermiso, type UsuarioConPermisos } from "@/lib/rbac";
 import {
   BarChart3,
   BookOpen,
@@ -28,7 +29,7 @@ export type AccesoRapido = { clave: string; href: string; icono: LucideIcon };
 const NUEVA_SOLICITUD: AccesoRapido = { clave: "newRequest", href: "/solicitudes?nuevo=1", icono: ClipboardList };
 
 /** Tres accesos por rol (los de la maqueta). Cada ruta la protege su propia pantalla. */
-export const ACCESOS_RAPIDOS: Record<Rol, readonly AccesoRapido[]> = {
+const ACCESOS_RAPIDOS: Record<Rol, readonly AccesoRapido[]> = {
   developer: [
     // «Nueva solicitud» ya es el botón primario de la cabecera: aquí van otras tres acciones.
     { clave: "newProject", href: "/proyectos/tablero?accion=nuevo", icono: FolderPlus },
@@ -74,6 +75,30 @@ export const ACCESOS_RAPIDOS: Record<Rol, readonly AccesoRapido[]> = {
     { clave: "myTrip", href: "/portal/chofer", icono: Bus },
   ],
 };
+
+/** Los de quien tiene una función que no es de su rol. */
+const POR_FUNCION: readonly AccesoRapido[] = [
+  { clave: "sponsorLetter", href: "/patrocinadores/cartas", icono: Mail },
+  { clave: "logVisit", href: "/habitudes/visitas/registrar", icono: Camera },
+  { clave: "toGrade", href: "/portal/profesor/por-calificar", icono: GraduationCap },
+];
+
+/** Los accesos que esta persona puede abrir: a su rol se le puede haber quitado algo, o dado una función más. */
+export function accesosDe(usuario: UsuarioConPermisos & { rol: Rol }): AccesoRapido[] {
+  const puede = (a: AccesoRapido, siNoSeSabe: boolean) => {
+    const acceso = accesoDeHref(a.href.split("?")[0]);
+
+    if (!acceso) return siNoSeSabe;
+    if (acceso.universal) return true;
+
+    return acceso.permiso ? usuarioTienePermiso(usuario, acceso.permiso) : (acceso.algunPermiso ?? []).some((p) => usuarioTienePermiso(usuario, p));
+  };
+  const suyos = ACCESOS_RAPIDOS[usuario.rol].filter((a) => puede(a, true));
+  // Dirección y administración ya llegan a todo desde su menú.
+  const extra = esRolTotal(usuario.rol) || usuario.rol === "admin" ? [] : POR_FUNCION.filter((a) => puede(a, false) && !suyos.some((s) => s.href === a.href));
+
+  return [...suyos, ...extra];
+}
 
 /** El botón primario de la cabecera: un menú «Nueva solicitud ▾» / «Registrar ▾», o un solo enlace. */
 export type BotonPrimario =

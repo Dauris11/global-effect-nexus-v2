@@ -16,7 +16,7 @@ import { Link } from "@/i18n/navigation";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { claveDeClase } from "@/lib/clases";
 import { fechaCorta } from "@/lib/fechas";
-import { ACCESOS_RAPIDOS } from "@/lib/prioridades/rapidas";
+import { accesosDe } from "@/lib/prioridades/rapidas";
 import type { ListaPrioridades } from "@/lib/prioridades/types";
 import { clasesDelEstudiante } from "@/server/estudiantes/clases";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
@@ -117,7 +117,7 @@ export async function InicioDocente({ usuario, lista: listaP, locale, mensajes, 
               )}
             </section>
           </div>
-          <LateralInicio agenda={agenda} accesos={ACCESOS_RAPIDOS.docente} locale={locale} />
+          <LateralInicio agenda={agenda} accesos={accesosDe(usuario)} locale={locale} />
         </div>
       )}
     </PageContainer>
@@ -218,7 +218,7 @@ export async function InicioEstudiante({ usuario, lista: listaP, locale, mensaje
               </Button>
             </Card>
           </section>
-          <LateralInicio agenda={agenda} accesos={ACCESOS_RAPIDOS.estudiante} locale={locale} />
+          <LateralInicio agenda={agenda} accesos={accesosDe(usuario)} locale={locale} />
         </div>
       </div>
     </PageContainer>
@@ -236,7 +236,6 @@ export async function InicioHabitudes({ usuario, lista: listaP, locale, mensajes
   const items = todos(lista);
   const visitas = items.filter((i) => i.tipo === "visita_hoy" || i.tipo === "visita_semana").length;
   const evidencias = items.filter((i) => i.tipo === "evidencia_faltante").length;
-  const acceso = ACCESOS_RAPIDOS[usuario.rol === "dir_habitudes" ? "dir_habitudes" : "habitudes"];
   const subtituloHabitudes =
     visitas === 0 && evidencias === 0
       ? t("habitudes.summaryClear")
@@ -259,7 +258,7 @@ export async function InicioHabitudes({ usuario, lista: listaP, locale, mensajes
             {lista.total === 0 ? <p className="text-meta">{t("upToDate")}</p> : <ListaDePrioridades lista={lista} soloLectura={soloLectura} />}
           </TextosDePantalla>
         </section>
-        <LateralInicio agenda={agenda} accesos={acceso} locale={locale} />
+        <LateralInicio agenda={agenda} accesos={accesosDe(usuario)} locale={locale} />
       </div>
     </PageContainer>
   );

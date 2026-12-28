@@ -20,7 +20,8 @@ export async function contextoDe(usuario: UsuarioSesion): Promise<ContextoTransa
     undefined;
 
   return {
-    usuarioId: usuario.id,
+    // Con «Ver como», la bitácora dice quién miró de verdad y no a nombre de quién.
+    usuarioId: usuario.realId,
     ip,
     agente: cabeceras.get("user-agent")?.slice(0, 300) ?? undefined,
     sesionId: usuario.authUserId,

@@ -1,9 +1,9 @@
 import { consultarUna } from "@/lib/db";
 import {
-  leerDocumento,
   MAXIMO_DOCUMENTO_OCR,
   TIPOS_DOCUMENTO_OCR,
 } from "@/lib/ia";
+import { leerDocumentoConTope } from "@/server/ia/tope-lecturas";
 import { registrarUsoSuelto } from "@/server/ia/agente";
 
 /**
@@ -82,10 +82,11 @@ export async function leerFacturaOcr(
 
   const base64 = Buffer.from(await archivo.arrayBuffer()).toString("base64");
 
-  const lectura = await leerDocumento(
+  const lectura = await leerDocumentoConTope(
     { mime: archivo.type, base64 },
     INSTRUCCIONES_FACTURA,
     PETICION_FACTURA,
+    { usuarioId },
   );
 
   await registrarUsoSuelto(usuarioId, "uso" in lectura ? lectura.uso : undefined);

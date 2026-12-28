@@ -36,11 +36,13 @@ function crearPool(): Pool {
 
   return new Pool({
     connectionString,
-    // Supavisor exige TLS pero presenta un certificado que Node no encadena
-    // hasta una CA conocida; en local y serverless se acepta sin verificar la cadena.
+    // Supavisor exige TLS y firma con la CA propia de Supabase, que Node no conoce. Con esa CA en `DATABASE_CA` (el texto
+    // del certificado, del panel de Supabase) se verifica la cadena; sin ella la conexión va cifrada pero sin verificar.
     ssl: connectionString.includes("localhost")
       ? undefined
-      : { rejectUnauthorized: false },
+      : process.env.DATABASE_CA
+        ? { ca: process.env.DATABASE_CA.replace(/\\n/g, "\n"), rejectUnauthorized: true }
+        : { rejectUnauthorized: false },
     // Medición del 20 dic 2026: un `/inicio` lanza 15–20 consultas entre layout y página; con 2 conexiones se
     // encolaban, y cerrarlas a los 5 s obligaba a abrir TLS de nuevo en casi cada clic. En modo transacción
     // (6543) Supavisor reparte las conexiones reales, así que unas pocas más por instancia no agotan nada.

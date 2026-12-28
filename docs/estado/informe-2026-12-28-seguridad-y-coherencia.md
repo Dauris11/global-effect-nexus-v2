@@ -39,6 +39,9 @@ Se revisaron las acciones, las rutas, las páginas, la base y el almacenamiento.
 - **«Ver como».** Tampoco escribe con un formulario ni gasta IA a nombre de otro, y las descargas quedan a nombre de quien las hizo.
 - **Lo público.** El seguimiento de la guagua no dice quién maneja ni lo que escribió; las fotos de estudiantes se vuelven a dibujar y salen sin los datos del teléfono.
 - **Código sin uso** con acceso al servidor: borrado.
+- **Lecturas con IA.** Cada persona tiene un tope de documentos por día (Configuración › Parámetros), para que una cuenta tomada no gaste el presupuesto de todos.
+- **Bitácora contable.** Con «Ver como», queda el nombre de quien miró de verdad.
+- **Conexión con la base.** Va cifrada; para que además verifique el certificado falta poner el de Supabase en la variable `DATABASE_CA` (el código ya lo usa).
 
 Pruebas: `probar-alcance-bd.ts` (nueva), `probar-segundo-paso-bd.ts` (ampliada) y la verificación completa.
 
@@ -59,4 +62,4 @@ Pruebas: `probar-situacion-y-patrocinio-bd.ts` (nueva), `probar-coherencia-funda
 - **Sin cambios:** Administración no se toca a sí misma, ni a dueños, developer o contables; lo contable y lo técnico siguen cerrados.
 - El reparto de fábrica del código no coincidía con el de la base en dos roles; se igualó a lo que ya mandaba la base, así que nadie gana ni pierde nada.
 
-Prueba: `probar-nota-y-funciones-bd.ts` (nueva). Además, las pruebas de acciones ahora comprueban de verdad el permiso de cada puerta; antes lo daban por bueno.
+Prueba: `probar-nota-y-funciones-bd.ts` (nueva). Además, las pruebas de acciones ahora comprueban de verdad el permiso de cada puerta; antes lo daban por bueno. Y `probar-menu-por-permisos.ts` exige que cada función dada a una persona se vea en su menú y que su Inicio no ofrezca lo que no puede abrir.

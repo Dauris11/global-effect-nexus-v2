@@ -1,4 +1,4 @@
-import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
+import { esRolTotal, usuarioTienePermiso, usuarioTieneAlgunPermiso } from "@/lib/rbac";
 import type { Metadata } from "next";
 import { CalendarDays, CheckCircle2, ChevronRight, Hourglass } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
@@ -19,7 +19,7 @@ import { Link } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
 import { formatearMonto } from "@/lib/contabilidad/formato";
 import { fechaCorta, franjaDelDia } from "@/lib/fechas";
-import { ACCESOS_RAPIDOS, botonPrimarioDe } from "@/lib/prioridades/rapidas";
+import { accesosDe, botonPrimarioDe } from "@/lib/prioridades/rapidas";
 import { soloLoMio } from "@/lib/prioridades/types";
 import { cn } from "@/lib/utils";
 import {
@@ -80,7 +80,11 @@ export default async function PaginaInicio({
   // Docente, estudiante y Habitudes tienen su propia composición. Se desvían ANTES de pedir agenda,
   // proyectos o cifras (que no usan o piden ellos mismos) y reciben la lista como promesa: así sus
   // consultas corren a la vez que el motor de prioridades, en lugar de esperar a que termine.
-  if (rol === "docente" || rol === "estudiante" || rol === "habitudes" || rol === "dir_habitudes") {
+  // Una cuenta «solo cartas» conserva su rol, pero ya no da clases ni visita liceos: le toca el inicio general.
+  const daClases = rol === "docente" && usuarioTienePermiso(usuario, "docencia.impartir");
+  const deHabitudes = (rol === "habitudes" || rol === "dir_habitudes") && usuarioTieneAlgunPermiso(usuario, ["habitudes.evidencias.subir", "habitudes.supervisar", "expedientes.postular"]);
+
+  if (daClases || rol === "estudiante" || deHabitudes) {
     const propsRol = { usuario, lista: prioridadesDe(usuario).then(soloLoMio), locale, mensajes: await mensajesP, saludo: saludoTexto, soloLectura: Boolean(ajeno), atras };
     if (rol === "docente") return <InicioDocente {...propsRol} />;
     if (rol === "estudiante") return <InicioEstudiante {...propsRol} />;
@@ -110,7 +114,7 @@ export default async function PaginaInicio({
       : t("summary.uptodate");
 
   const primario = ajeno ? null : botonPrimarioDe(rol);
-  const accesos = ACCESOS_RAPIDOS[rol];
+  const accesos = accesosDe(usuario);
   const aVista = (v: Vista) => `/inicio?${new URLSearchParams({ ...(v === "mias" ? {} : { vista: v }), ...(ajeno ? { persona: ajeno.id } : {}) })}`.replace(/\?$/, "");
 
   return (
