@@ -154,17 +154,16 @@ export async function iniciarSesion(
     }),
   );
 
-  // Sin `?next=` el destino lo decide el rol, no la puerta por la que se entró.
-  revalidatePath("/", "layout");
+  // Sin `?next=` el destino lo decide el rol, no la puerta por la que se entró. Sin `revalidatePath("/", "layout")`: vaciaba
+  // la caché del servidor de TODAS las personas en cada entrada. La del navegador se limpia sola al cambiar las cookies.
   redirigir(destino === "/inicio" ? PORTAL_POR_ROL[usuario.rol] : destino, await ponerIdiomaDeLaCuenta(usuario.realId));
 }
 
 /**
  * Cierra la sesión y devuelve al login.
  *
- * `revalidatePath("/", "layout")` limpia la caché del router: sin ella, volver
- * atrás en el navegador mostraría las páginas del usuario anterior tomadas de
- * la caché de cliente, aunque la sesión ya no valga.
+ * Borrar las cookies en la acción ya limpia la caché del navegador, así que volver atrás no enseña las páginas del
+ * usuario anterior. No se usa `revalidatePath("/", "layout")` porque vacía la caché del servidor de todo el mundo.
  */
 export async function cerrarSesion() {
   const locale = await getLocale();
@@ -184,7 +183,6 @@ export async function cerrarSesion() {
   almacenSalida.delete(COOKIE_VER_COMO_USUARIO);
   almacenSalida.delete(COOKIE_SUPLANTACION_CONFIRMADA);
 
-  revalidatePath("/", "layout");
   redirigir("/login", locale);
 }
 

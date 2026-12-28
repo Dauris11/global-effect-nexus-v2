@@ -144,7 +144,13 @@ export async function asignacionesDelEstudiante(
          ON e.asignacion_id = a.id
         AND e.estudiante_id = $1
        LEFT JOIN usuario rev ON rev.id = e.revisada_por_id
-      WHERE (
+      WHERE a.id = ANY (ARRAY(
+        -- Primero solo las tareas de SUS clases, por índice: el OR de abajo obligaba a recorrer las de todo el portal.
+        SELECT x.id FROM inscripcion i JOIN asignacion x ON x.materia_id = i.materia_id WHERE i.estudiante_id = $1
+        UNION
+        SELECT x.id FROM inscripcion_360 i JOIN asignacion x ON x.materia_360_id = i.materia_id WHERE i.estudiante_id = $1
+      ))
+        AND (
         a.materia_id IN (
           SELECT i.materia_id FROM inscripcion i
            WHERE i.estudiante_id = $1 AND i.estado IN ('activa', 'aprobada', 'reprobada')

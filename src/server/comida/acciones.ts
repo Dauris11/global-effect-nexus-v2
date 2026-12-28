@@ -32,8 +32,8 @@ export type EstadoComida = {
 const normalizar = (nombre: string) => nombre.trim().replace(/\s+/g, " ");
 
 function refrescar() {
-  // El contador de la portada, `/comida`, la lista del comedor y la página del estudiante.
-  revalidatePath("/", "layout");
+  // Solo las pantallas de la comida: con `("/", "layout")` cada plato apuntado vaciaba la caché de todo el portal.
+  for (const ruta of ["/comida", "/operaciones/comida", "/portal/estudiante/comida"]) revalidatePath(`/[locale]${ruta}`, "page");
 }
 
 /** Que Elly no pueda proponerlo no puede impedir que alguien se apunte o se quite. */

@@ -65,6 +65,24 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
   5. Pegar la dirección (`https://gateway.ai.cloudflare.com/v1/[ID_DE_CUENTA]/elly/anthropic`) y el pase en las dos variables, aquí y en Vercel (Production y Preview).
   6. Avisar para hacer la pregunta de prueba; si sale bien, se cambian el proveedor y el modelo en Vercel.
 
+### Para aguantar miles de usuarios (27 dic 2026, propuesta; nada cambiado)
+
+1. **Topes por conexión.** Todos los que comparten la WiFi de la Fundación cuentan como uno.
+   - Guagua en vivo: 60 consultas por minuto y cada persona hace 15, así que la quinta queda fuera. Propuesta: guardar la
+     posición 2–3 segundos para todos (es la misma respuesta) y subir el tope a 600.
+   - Comida pública (6 cada 10 minutos) y transporte público (12): subir a 60 cuando Turnstile esté activo; sin sus claves
+     `esPersona` deja pasar a todos y el tope es la única barrera.
+2. **Muchos entrando a la vez.** El portal entra por su servidor, y Supabase admite 150 entradas y renovaciones cada 5
+   minutos por IP, con ráfagas de 30. Dos salidas: subir ese tope en Authentication › Rate Limits, o reenviar la IP real
+   con `Sb-Forwarded-For`. La segunda es mejor, pero pide una clave secreta `sb_secret…` en el servidor y activar la opción;
+   el riesgo es mandar una IP falsificable, así que solo valdría la que pone Vercel, y la clave no puede llegar al navegador.
+   En la misma WiFi seguiría contando como una sola IP: hay que subir también el tope.
+   Fuentes: supabase.com/docs/guides/auth/rate-limits y …/rate-limits/ip-forwarding.
+3. **Al pasar a Pro.** Supabase Pro (desde US$25 al mes) incluye el tamaño Micro: 60 conexiones directas y 200 por el
+   repartidor; Small (~US$15 de cómputo, US$10 los cubre el crédito) da 90 y 400; Medium (~US$60), 120 y 600. Con 6 por
+   proceso (`src/lib/db.ts`), 200 alcanzan para unos 33 procesos a la vez. Propuesta: empezar en Small, dejar el 6 y medir;
+   subir a Medium en días de mucha entrada. Vercel Pro: US$20 al mes con US$20 de uso incluido.
+
 ## Para cerrar el expediente académico
 
 Antes vivía aparte en `entregables-expediente.md` (fusionado aquí el 13 dic 2026). Son las entradas de las fases
