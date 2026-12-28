@@ -47,7 +47,7 @@ export default async function PaginaCajas({
       puedeCrear ? cuentasAuxiliaresDeActivo() : Promise.resolve([]),
       cuentasConSaldo(),
       listarSolicitudesFondoPendientes(),
-      mensajesExtra(["contab", "common"]),
+      mensajesExtra(["common"]),
     ]);
 
   const cuentasBancarias = cuentasBancoRaw

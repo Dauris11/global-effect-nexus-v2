@@ -68,7 +68,7 @@ export default async function PaginaFormulariosNomina({
     listarFormulariosTardanzas(),
     listarTiposNominaDisponibles(),
     obtenerTasasTssVigentes(hoyIso),
-    mensajesExtra(["contab", "estados", "common", "appUi"]),
+    mensajesExtra(["estados", "common", "appUi"]),
   ]);
 
   const tipoNormal = tiposNomina.find((x) => x.codigo === "normal");

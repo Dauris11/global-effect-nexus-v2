@@ -85,7 +85,7 @@ export default async function PaginaSolicitudesCxp({
         WHERE estado::text IN ('activo', 'standby_tecnico', 'academia_liderazgo', 'suspendido')
         ORDER BY nombre`,
     ),
-    mensajesExtra(["contab", "requests", "estados"]),
+    mensajesExtra(["requests", "estados"]),
     retencionesFactura(),
   ]);
 

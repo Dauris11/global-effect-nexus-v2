@@ -87,7 +87,7 @@ export default async function PaginaCuentaBanco({
   const [t, tc, mensajes, formatos, auxiliares, solicitudesPendientes, opcionesTx] = await Promise.all([
     getTranslations({ locale, namespace: "contab.conciliacion" }),
     getTranslations({ locale, namespace: "contab" }),
-    mensajesExtra(["contab", "common"]),
+    mensajesExtra(["common"]),
     concilia ? formatosEstadoBanco(true) : Promise.resolve([]),
     cuentasAuxiliaresDeActivo(),
     solicitudesCambioBanco(cuenta.id, esContabilidad ? undefined : usuario.id),

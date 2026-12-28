@@ -39,7 +39,7 @@ export default async function PaginaHistoricoNomina({
     getTranslations({ locale, namespace: "contab.nomina.historico" }),
     getTranslations({ locale, namespace: "contab.nomina" }),
     listarNominas({ estado: "pagada" }),
-    mensajesExtra(["contab", "estados", "common", "appUi"]),
+    mensajesExtra(["estados", "common", "appUi"]),
   ]);
 
   return (

@@ -52,7 +52,7 @@ export default async function PaginaReclutamientoHabitudes({
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     getTranslations({ locale, namespace: "estados" }),
     datosReclutamientoHabitudes(),
-    mensajesExtra(["habitudes", "records", "estados", "appUi"]),
+    mensajesExtra(["records", "estados", "appUi"]),
   ]);
   const { candidatos, esDirector } = datos;
 

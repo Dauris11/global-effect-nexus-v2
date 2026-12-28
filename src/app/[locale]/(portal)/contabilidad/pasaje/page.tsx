@@ -41,7 +41,7 @@ export default async function PaginaPasajeContabilidad({
     listarSolicitudesPasaje(),
     listarFondosPasaje(),
     opcionesOrigenFondoPasaje(),
-    mensajesExtra(["contab", "requests", "estados", "common"]),
+    mensajesExtra(["requests", "estados", "common"]),
   ]);
 
   const puedeRegistrar = usuarioTienePermiso(usuario, "contabilidad.registrar");

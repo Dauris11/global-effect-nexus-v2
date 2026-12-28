@@ -51,7 +51,7 @@ export default async function PaginaAsiento({
     getTranslations({ locale, namespace: "contab.asientos.detalle" }),
     getTranslations({ locale, namespace: "contab.asientos" }),
     lineasDeAsiento(id),
-    mensajesExtra(["contab"]),
+    mensajesExtra([]),
   ]);
 
   const numero = numeroDocumento("AS", asiento.numero);

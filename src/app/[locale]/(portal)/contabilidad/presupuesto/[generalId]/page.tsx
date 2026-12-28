@@ -38,7 +38,7 @@ export default async function PaginaPresupuestoGeneral({
   const [general, graficosPresupuesto, mensajes] = await Promise.all([
     obtenerPresupuestoGeneral(generalId),
     obtenerPresupuestosGraficoContable(undefined, generalId),
-    mensajesExtra(["contab", "estados", "common"]),
+    mensajesExtra(["estados", "common"]),
   ]);
   if (!general) notFound();
 

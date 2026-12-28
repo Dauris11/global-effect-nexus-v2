@@ -53,7 +53,7 @@ export default async function PaginaBancos({
     cuentasConSaldo(),
     tasaVigente(),
     tasasActualizadasHoy(),
-    mensajesExtra(["contab"]),
+    mensajesExtra([]),
   ]);
   const activas = cuentas.filter((c) => c.estado === "activa");
   const hoy = claveDia();

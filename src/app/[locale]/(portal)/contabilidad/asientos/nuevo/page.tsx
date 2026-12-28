@@ -32,7 +32,7 @@ export default async function PaginaNuevoAsiento({
     getTranslations({ locale, namespace: "contab.asientos.formulario" }),
     getTranslations({ locale, namespace: "contab" }),
     cuentasDeMovimiento(),
-    mensajesExtra(["contab"]),
+    mensajesExtra([]),
   ]);
 
   return (

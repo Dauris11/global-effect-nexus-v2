@@ -61,7 +61,7 @@ export default async function PaginaAsientos({
     asientos(filtro),
     conteosAsientos(filtro),
     periodos(),
-    mensajesExtra(["contab", "estados", "listas", "appUi", "common"]),
+    mensajesExtra(["estados", "listas", "appUi", "common"]),
   ]);
   const escribe = usuarioTienePermiso(usuario, "contabilidad.asiento_manual");
   const puedeProcesar = usuarioTienePermiso(usuario, "contabilidad.aprobar");

@@ -39,7 +39,7 @@ export default async function PaginaPresupuestoAreas({
 
   const [resumen, mensajes] = await Promise.all([
     obtenerResumenPresupuesto(generalId, categoria),
-    mensajesExtra(["contab", "estados", "common"]),
+    mensajesExtra(["estados", "common"]),
   ]);
   if (!resumen) notFound();
 

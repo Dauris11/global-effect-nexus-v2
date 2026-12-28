@@ -46,7 +46,7 @@ export default async function PaginaDetalleMensual({
 
   const [detalle, mensajes] = await Promise.all([
     obtenerDetalleMensualArea(generalId, tipoId, categoria),
-    mensajesExtra(["contab", "estados", "common"]),
+    mensajesExtra(["estados", "common"]),
   ]);
   if (!detalle) notFound();
 

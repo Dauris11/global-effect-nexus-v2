@@ -47,7 +47,7 @@ export default async function PaginaNuevoReclutado({
   const [t, valores, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     parametros(),
-    mensajesExtra(["habitudes", "records", "appUi", "entrevistaElly", "guiaEntrevista"]),
+    mensajesExtra(["records", "appUi", "entrevistaElly", "guiaEntrevista"]),
   ]);
   const promedio = promedioCompleto(previa.grados);
   // Lo que casi siempre es igual va ya puesto: el profesor solo lo cambia si no aplica.

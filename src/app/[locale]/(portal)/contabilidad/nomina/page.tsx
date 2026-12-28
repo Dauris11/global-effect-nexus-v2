@@ -87,7 +87,7 @@ export default async function PaginaNomina() {
             AND cc.activa = true
           ORDER BY cj.nombre ASC`,
       ),
-      mensajesExtra(["contab", "estados", "common", "appUi"]),
+      mensajesExtra(["estados", "common", "appUi"]),
     ]);
 
   const cuentasBanco = [

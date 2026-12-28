@@ -79,7 +79,7 @@ export default async function PaginaDetalleCaja({
         cuentasTipoEgresoCaja(),
         listarSolicitudesFondoPendientes(id),
         listarUsuariosSolicitantes(),
-        mensajesExtra(["contab", "common"]),
+        mensajesExtra(["common"]),
       ]);
 
     return (

@@ -42,7 +42,7 @@ export default async function ComprobantesRecibidosPage({
       limite: 100,
     }),
     programasParaRendicion(),
-    mensajesExtra(["contab"]),
+    mensajesExtra([]),
   ]);
 
   const conteoPorEstado = {

@@ -41,7 +41,7 @@ export default async function PaginaRegistrarVisita({
   const [t, liceos, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes" }),
     listarLiceosHabitudes(),
-    mensajesExtra(["habitudes"]),
+    mensajesExtra([]),
   ]);
 
   return (

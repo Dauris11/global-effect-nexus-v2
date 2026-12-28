@@ -30,7 +30,7 @@ export default async function PaginaPresupuesto() {
   const [generales, graficosPresupuesto, mensajes] = await Promise.all([
     listarPresupuestosGenerales(),
     obtenerPresupuestosGraficoContable(anioActual),
-    mensajesExtra(["contab", "estados", "common"]),
+    mensajesExtra(["estados", "common"]),
   ]);
 
   return (

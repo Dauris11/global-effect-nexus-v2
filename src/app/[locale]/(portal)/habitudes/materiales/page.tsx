@@ -51,7 +51,7 @@ export default async function PaginaMateriales({
   const selector = <SelectorMateriales actual={actual} secciones={secciones} />;
 
   if (actual === "habitudes") {
-    const [recursos, mensajes] = await Promise.all([listarRecursosHabitudes(), mensajesExtra(["habitudes", "appUi", "nav"])]);
+    const [recursos, mensajes] = await Promise.all([listarRecursosHabitudes(), mensajesExtra(["appUi", "nav"])]);
 
     return (
       <TextosDePantalla messages={mensajes}>

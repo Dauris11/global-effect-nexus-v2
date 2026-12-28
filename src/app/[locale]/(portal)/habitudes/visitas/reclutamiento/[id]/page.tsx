@@ -51,7 +51,7 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
   const [t, { candidato: c, esDirector }, mensajes, seguimiento, nivel, valores] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     candidatoReclutamiento(id),
-    mensajesExtra(["habitudes", "records", "appUi"]),
+    mensajesExtra(["records", "appUi"]),
     seguimientoDelReclutado(id),
     nivelDelReclutado(id),
     parametros(),

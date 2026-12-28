@@ -52,7 +52,7 @@ export default async function PaginaConfiguracionNomina({
     getTranslations({ locale, namespace: "contab.nomina.config" }),
     getTranslations({ locale, namespace: "contab.nomina" }),
     configuracionNomina(),
-    mensajesExtra(["contab", "estados", "common"]),
+    mensajesExtra(["estados", "common"]),
   ]);
 
   return (

@@ -48,7 +48,7 @@ export default async function PaginaContabilidad({ params }: { params: Promise<{
     prioridadesDe(usuario),
     cifrasContables(),
     obtenerPanelGraficoContable(),
-    mensajesExtra(["priorities", "estados", "contab"]),
+    mensajesExtra(["priorities", "estados"]),
   ]);
 
   const tipos = new Set<string>(proveedorContabilidad.tipos);

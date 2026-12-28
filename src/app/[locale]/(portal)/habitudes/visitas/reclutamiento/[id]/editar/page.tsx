@@ -39,7 +39,7 @@ export default async function PaginaEditarReclutado({
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     candidatoReclutamiento(id),
     liceosParaReclutar(),
-    mensajesExtra(["habitudes", "records", "appUi", "entrevistaElly", "guiaEntrevista"]),
+    mensajesExtra(["records", "appUi", "entrevistaElly", "guiaEntrevista"]),
   ]);
 
   if (!candidato) notFound();
