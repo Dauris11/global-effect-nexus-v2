@@ -60,7 +60,10 @@ export const ACCIONES_POR_PANTALLA: Readonly<Record<string, Readonly<Record<stri
     patrocinadoresEditar: "patrocinadores.escribir",
   },
   "/patrocinadores/cartas": {
-    cartasDecidir: "patrocinadores.escribir",
+    cartasVer: "cartas.leer",
+    cartasCorregir: "cartas.editar",
+    cartasRevisar: "cartas.revisar",
+    cartasDecidir: "cartas.aprobar",
   },
   "/patrocinadores/por-decidir": {
     patrocinioDecidir: "patrocinios.decidir",

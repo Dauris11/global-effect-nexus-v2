@@ -47,6 +47,57 @@ export function puedeRepartirPermiso(autor: AutorPermisos, permiso: Permiso, des
 }
 
 /**
+ * Lo que un admin puede dar a UNA persona aunque él no lo tenga (28 dic 2026): dar clases de 360 y ser profesor de Habitudes son
+ * trabajos que asigna Administración, no poderes suyos. Solo a quien ya es del equipo de aulas o de apoyo, y nunca a un rol entero.
+ */
+const DELEGABLES: readonly Permiso[] = [
+  "docencia.impartir",
+  "calificaciones.registrar",
+  "expedientes.postular",
+  "habitudes.evidencias.subir",
+  "habitudes.recursos.leer",
+  "habitudes.recursos.subir",
+];
+const PUEDE_RECIBIRLO: readonly Rol[] = ["docente", "habitudes", "dir_habitudes", "chofer"];
+
+export function puedeDarAPersona(autor: AutorPermisos, permiso: Permiso, persona: { id: string; rol: Rol }): boolean {
+  return (
+    puedeTocarPersona(autor, persona) &&
+    (puedeRepartirPermiso(autor, permiso, persona.rol) || (autor.rol === "admin" && DELEGABLES.includes(permiso) && PUEDE_RECIBIRLO.includes(persona.rol)))
+  );
+}
+
+/** Funciones que se dan de una vez, con un botón. Por debajo son cambios personales, como los de la lista. */
+export const FUNCIONES_POR_PERSONA = {
+  clases360: ["docencia.impartir", "calificaciones.registrar", "reuniones.clase_en_linea"],
+  profesorHabitudes: ["expedientes.postular", "habitudes.evidencias.subir", "habitudes.recursos.leer", "habitudes.recursos.subir"],
+  cartas: ["cartas.leer", "cartas.editar", "cartas.revisar", "cartas.aprobar"],
+} as const satisfies Record<string, readonly Permiso[]>;
+export type FuncionPersona = keyof typeof FUNCIONES_POR_PERSONA;
+/** `solo`: además se le retira lo demás de su rol, para una cuenta que hace únicamente eso. */
+export type ModoFuncion = "dar" | "quitar" | "solo";
+
+/** Con «solo» conserva lo de cualquiera del equipo: sus reuniones y preguntarle a Elly. */
+const BASICOS: readonly Permiso[] = ["ia.usar", "reuniones.leer"];
+
+export function permisosQueCambia(funcion: FuncionPersona, modo: ModoFuncion, delRol: readonly Permiso[]): { dar: Permiso[]; retirar: Permiso[] } {
+  const suyos: readonly Permiso[] = FUNCIONES_POR_PERSONA[funcion];
+
+  return {
+    dar: modo === "quitar" ? [] : suyos.filter((p) => !delRol.includes(p)),
+    retirar: modo === "solo" ? delRol.filter((p) => !suyos.includes(p) && !BASICOS.includes(p)) : [],
+  };
+}
+
+/** Una cuenta de estudiante o una contable no se convierte en esto. */
+export function puedeDarFuncion(autor: AutorPermisos, persona: { id: string; rol: Rol }, funcion: FuncionPersona, modo: ModoFuncion, delRol: readonly Permiso[]): boolean {
+  if (!PUEDE_RECIBIRLO.includes(persona.rol)) return false;
+  const { dar, retirar } = permisosQueCambia(funcion, modo, delRol);
+
+  return [...FUNCIONES_POR_PERSONA[funcion], ...dar, ...retirar].every((p) => puedeDarAPersona(autor, p, persona));
+}
+
+/**
  * Asistente del contable (decisión del usuario, 23 dic 2026): el rol `contabilidad` SIN esto. Registra, concilia y
  * consulta; aprobar, escribir asientos a mano, cerrar, configurar y la nómina siguen siendo del contable. Se guarda
  * como cambios personales (`usuario_permiso`), no como un rol nuevo, así que cada permiso se puede devolver suelto.

@@ -4,6 +4,7 @@ import {
   Inbox,
   Link2,
   RefreshCw,
+  Save,
   Send,
   ShieldAlert,
   UserCheck,
@@ -14,11 +15,13 @@ import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
 import { TARJETA } from "@/lib/paleta";
 import { CLASES_TOKEN } from "@/lib/status-map";
 import { cn } from "@/lib/utils";
 import {
   aprobarCarta,
+  corregirCarta,
   rechazarCarta,
   reprocesarCarta,
   vincularCarta,
@@ -43,11 +46,14 @@ export async function ListaCartas({
   estudiantes,
   buzonConfigurado,
   correoFundacion,
+  puede,
 }: {
   cartas: readonly CartaPorRevisar[];
   estudiantes: readonly { id: string; nombre: string; email: string | null }[];
   buzonConfigurado: string;
   correoFundacion: string;
+  /** Permisos propios de las cartas: cada botón sale solo a quien puede usarlo. */
+  puede: { editar: boolean; revisar: boolean; aprobar: boolean };
 }) {
   const t = await getTranslations("sponsorMail");
 
@@ -55,7 +61,7 @@ export async function ListaCartas({
     <div className="space-y-3">
       {cartas.map((carta) => {
         const formularioAprobar = `aprobar-${carta.id}`;
-        const seAprueba = carta.estado === "retenido" && Boolean(carta.traduccion && carta.estudiante);
+        const seAprueba = puede.aprobar && carta.estado === "retenido" && Boolean(carta.traduccion && carta.estudiante);
         const sinIdentificar = carta.estado === "sin_identificar" || !carta.estudiante;
 
         return (
@@ -154,16 +160,24 @@ export async function ListaCartas({
               {carta.traduccion && (
                 <details className="rounded-control border border-linea px-3 py-2">
                   <summary className="cursor-pointer text-sm font-medium">
-                    {t("editTranslation")}
+                    {t(puede.editar ? "editTranslation" : "translation")}
                   </summary>
-                  <p className="mt-2 text-xs text-tinta-2">{t("editTranslationHint")}</p>
-                  <textarea
-                    name="traduccion"
-                    form={formularioAprobar}
-                    rows={6}
-                    defaultValue={carta.traduccion}
-                    className="mt-2 w-full rounded-control border border-linea-fuerte bg-background p-3 text-sm text-tinta"
-                  />
+                  {puede.editar ? (
+                    <form action={corregirCarta} id={`corregir-${carta.id}`} className="mt-2 space-y-2">
+                      <input type="hidden" name="carta" value={carta.id} />
+                      {seAprueba && <p className="text-xs text-tinta-2">{t("editTranslationHint")}</p>}
+                      {/* Quien también aprueba envía lo que está escrito; quien solo corrige, lo guarda. */}
+                      <Textarea name="traduccion" form={seAprueba ? formularioAprobar : undefined} aria-label={t("editTranslation")} rows={6} defaultValue={carta.traduccion} />
+                      {!seAprueba && carta.estado === "retenido" && (
+                        <Button type="submit" variant="outline" size="sm">
+                          <Save className="size-4" />
+                          {t("saveTranslation")}
+                        </Button>
+                      )}
+                    </form>
+                  ) : (
+                    <p className="mt-2 text-sm whitespace-pre-wrap break-words">{carta.traduccion}</p>
+                  )}
                 </details>
               )}
 
@@ -191,7 +205,7 @@ export async function ListaCartas({
                     </Button>
                   </form>
                 )}
-                {carta.estado !== "sin_identificar" && (
+                {puede.revisar && carta.estado !== "sin_identificar" && (
                   <Accion
                     accion={reprocesarCarta}
                     id={carta.id}
@@ -199,15 +213,15 @@ export async function ListaCartas({
                     texto={t("reprocess")}
                   />
                 )}
-                <Accion
+                {puede.revisar && <Accion
                   accion={rechazarCarta}
                   id={carta.id}
                   icono={<X className="size-4" />}
                   texto={t("reject")}
-                />
+                />}
               </div>
 
-              {carta.estado === "sin_identificar" && (
+              {puede.editar && carta.estado === "sin_identificar" && (
                 <form action={vincularCarta} className="flex flex-wrap items-center gap-2">
                   <input type="hidden" name="carta" value={carta.id} />
                   <label htmlFor={`est-${carta.id}`} className="sr-only">

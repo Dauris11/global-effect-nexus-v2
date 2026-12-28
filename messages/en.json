@@ -2460,7 +2460,14 @@
         "by": "by {name}",
         "sanctions": "Sanctions",
         "noSanctions": "No sanctions.",
-        "excused": "Excused"
+        "excused": "Excused",
+        "classes360": "Attendance at Global Effect 360 classes",
+        "class": "Class",
+        "result": "Result",
+        "attended": "Attended",
+        "late": "Late",
+        "absent": "Absent",
+        "noAnswer": "No answer"
       },
       "sponsor": {
         "none": "This student has no sponsor assigned.",
@@ -2500,8 +2507,12 @@
             "nota_invalida": "Grade must be between 0 and 100.",
             "ya_tiene_materia_en_tanda": "The student already has another active subject in that same session.",
             "sin_cupo": "The subject is already full for that term. Raise the seats in the 360 catalog or choose another term.",
-            "error": "Could not save Global Effect 360 entry."
-          }
+            "error": "Could not save Global Effect 360 entry.",
+            "motivo_requerido": "This grade is already closed: write why it changes.",
+            "nota_baja": "It cannot be marked as passed with that grade: it is below the minimum."
+          },
+          "reason": "Why does the grade change? (required)",
+          "reasonHint": "The teacher will get a notice with this reason."
         },
         "liceo": {
           "title": "2. High school record & index",
@@ -2885,7 +2896,10 @@
       "reviewOpen": "Review submissions",
       "createExam": "Create exam and add questions",
       "examFirst": "Which type is the first question? The others can be a different type.",
-      "examQuestions": "Edit questions"
+      "examQuestions": "Edit questions",
+      "reason": "Why does the grade change? (required)",
+      "errReason": "This grade is already closed: write why it changes.",
+      "errLow": "It cannot be marked as passed with that grade: it is below the minimum."
     },
     "termKind": {
       "label": "Length",
@@ -4004,7 +4018,7 @@
     "onTime": "On time",
     "late": "Late",
     "unverified": "Unverified sender",
-    "translation": "Translation",
+    "translation": "Read the translation",
     "original": "Original text",
     "approve": "Approve and send",
     "reject": "Reject",
@@ -4128,7 +4142,8 @@
       "missing": "Could not be loaded",
       "send": "Send photo {n}",
       "sent": "{n, plural, =1 {# photo} other {# photos}}"
-    }
+    },
+    "saveTranslation": "Save correction"
   },
   "monthlyServices": {
     "eyebrow": "Student life",
@@ -11554,7 +11569,11 @@
       "configuracion_editar": "Edit the institution's details and parameters",
       "reportes_actividad": "View the team's activity log",
       "tecnico_contabilidad": "See Accounting from above, without data",
-      "patrocinios_decidir": "Decide the sponsorships of those who leave"
+      "patrocinios_decidir": "Decide the sponsorships of those who leave",
+      "cartas_leer": "View letters to sponsors",
+      "cartas_editar": "Correct letters",
+      "cartas_revisar": "Retranslate or reject letters",
+      "cartas_aprobar": "Approve and send letters"
     },
     "unlocks": "Unlocks: {modules}",
     "preview": {
@@ -11571,6 +11590,24 @@
       "activo": "This person records and the accountant approves.",
       "hacer": "Make assistant",
       "quitar": "Give back all permissions"
+    },
+    "funciones": {
+      "titulo": "Other roles",
+      "dar": "Enable",
+      "quitar": "Remove",
+      "solo": "Leave only this",
+      "clases360": {
+        "titulo": "Teach Global Effect 360 classes",
+        "explica": "Runs their classes, takes attendance and grades their students."
+      },
+      "profesorHabitudes": {
+        "titulo": "Habitudes teacher",
+        "explica": "Visits high schools, uploads evidence and follows the students they bring."
+      },
+      "cartas": {
+        "titulo": "Letters to sponsors",
+        "explica": "Views, corrects, reviews and sends letters, without access to the rest of Sponsors."
+      }
     }
   },
   "lineaTiempo": {
@@ -12604,7 +12641,10 @@
       "approve": "Pass",
       "fail": "Fail",
       "saved": "{nombre}'s grade saved.",
-      "error": "Couldn't save the grade."
+      "error": "Couldn't save the grade.",
+      "reason": "Why does the grade change? (required)",
+      "motivo_requerido": "This grade is already closed: write why it changes.",
+      "nota_baja": "It cannot be marked as passed with that grade: it is below the minimum."
     }
   },
   "priorities": {
@@ -14733,6 +14773,10 @@
     "reunionMensualCancelada": {
       "titulo": "There will be no {mes} monthly meeting",
       "mensaje": "It was cancelled. There is nothing you need to do."
+    },
+    "nota360Cambiada": {
+      "titulo": "A grade in your class was changed",
+      "mensaje": "{estudiante} in {clase}. Reason: {motivo}"
     }
   },
   "ayuda": {
@@ -15170,7 +15214,7 @@
       "g360Gestionar": "Organize courses, teachers, enrollments and pre-enrollment.",
       "patrocinadoresVer": "Open a sponsor's page and see whom they support.",
       "patrocinadoresEditar": "Add sponsors and assign scholars to them.",
-      "cartasDecidir": "Review the scholars' letters and decide which are sent and with which photos.",
+      "cartasDecidir": "Approve the letters that go out and choose their photos.",
       "solicitudesPedir": "Request what you need and follow the answer.",
       "solicitudesGestionar": "Handle requests: approve, reject or ask for more information.",
       "solicitudesDireccion": "Give final approval to those that need management.",
@@ -15302,7 +15346,10 @@
       "reclutamientoVer": "See the candidates, their interview and which step they are on.",
       "liceosVer": "See the schools, their location and their teachers.",
       "g360Faltan": "See which scholars are short of their two 360 classes this term.",
-      "patrocinioDecidir": "Decide whether to keep or end the sponsorship of someone who left."
+      "patrocinioDecidir": "Decide whether to keep or end the sponsorship of someone who left.",
+      "cartasVer": "Read the students’ letters and see which were delivered.",
+      "cartasCorregir": "Correct a letter’s translation or say which student it belongs to.",
+      "cartasRevisar": "Retranslate a letter or reject it."
     }
   },
   "recorridoUi": {

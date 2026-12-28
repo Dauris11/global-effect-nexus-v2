@@ -319,7 +319,7 @@ export default async function PaginaExpediente({
           return a ? { id: a.patrocinador_id, nombre: a.patrocinador } : null;
         })()}
         puedeVerPatrocinadores={usuarioTienePermiso(usuario, "patrocinadores.leer")}
-        puedeEscribirPatrocinadores={usuarioTienePermiso(usuario, "patrocinadores.escribir")}
+        puedeCartas={usuarioTienePermiso(usuario, "cartas.leer")}
         puedeVerPlanilla={usuarioTienePermiso(usuario, "operaciones.leer")}
         puedeCrearSolicitud={usuario.rol !== "estudiante"}
         puedeRegistrarCostos={puedeRegistrarCostos}
@@ -390,7 +390,7 @@ export default async function PaginaExpediente({
             ),
             followUp: (
               <>
-                <TabSeguimiento e={expediente} seg={seguimiento} sanciones={sanciones} puedeEditar={puedeEditar} />
+                <TabSeguimiento e={expediente} seg={seguimiento} historial360={historial360} sanciones={sanciones} puedeEditar={puedeEditar} />
                 <TabPatrocinio seg={seguimiento} />
               </>
             ),

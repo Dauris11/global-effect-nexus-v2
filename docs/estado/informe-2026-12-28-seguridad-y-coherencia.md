@@ -49,3 +49,14 @@ Antes había siete sitios que cambiaban la situación, cada uno a su manera. Aho
 El patrocinio de un suspendido espera al dueño en Patrocinadores › Por decidir, con la explicación de qué pasa en cada caso. También están ahí los que quedaron abiertos de antes; ninguno se cerró. La regla se cambia por situación en Configuración › Parámetros, y solo la ve un dueño.
 
 Pruebas: `probar-situacion-y-patrocinio-bd.ts` (nueva), `probar-coherencia-fundacion-bd.ts` y `probar-registro-grupo-bd.ts`.
+
+## 4. Notas de 360, funciones por persona y cartas
+
+- **Nota final ya cerrada de Global Effect 360.** Administración la cambia solo con un motivo, que queda en la auditoría, y el docente de la clase recibe un aviso. El docente corrige la suya sin motivo. Fuera de la clase no se puede aprobar por debajo de la nota mínima configurada.
+- **Asistencia a las clases de 360** en el seguimiento del estudiante: fue, llegó tarde, faltó o no respondió al pasar lista. Una clase en la que nadie pasó lista no cuenta para nadie.
+- **Otras funciones**, en los permisos de cada persona: un botón habilita a un profesor de Habitudes para dar 360, a un docente como profesor de Habitudes, o a alguien para las cartas. «Dejar solo esto» deja la cuenta únicamente con las cartas, sus reuniones y Elly.
+- **Cartas a patrocinadores** con cuatro permisos propios (ver, corregir, revisar, aprobar). Quien ya podía llevarlas las sigue llevando (migración `0251`, solo añade).
+- **Sin cambios:** Administración no se toca a sí misma, ni a dueños, developer o contables; lo contable y lo técnico siguen cerrados.
+- El reparto de fábrica del código no coincidía con el de la base en dos roles; se igualó a lo que ya mandaba la base, así que nadie gana ni pierde nada.
+
+Prueba: `probar-nota-y-funciones-bd.ts` (nueva). Además, las pruebas de acciones ahora comprueban de verdad el permiso de cada puerta; antes lo daban por bueno.

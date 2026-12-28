@@ -6,6 +6,7 @@ import { AlertCircle, CheckCircle2, Cpu, RotateCcw, Save, Search, UserCheck, Use
 import { useTranslations } from "next-intl";
 
 import { ListaPermisos } from "@/components/permisos/lista-permisos";
+import { FuncionesPersona } from "@/components/permisos/funciones-persona";
 import { VistaModulos } from "@/components/permisos/vista-modulos";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,7 +16,7 @@ import { Progress } from "@/components/ui/progress";
 import { modulosQueHabilita } from "@/lib/nav";
 import { PERMISOS, type Permiso } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
-import { PERMISOS_QUE_NO_TIENE_EL_ASISTENTE, puedeHacerAsistente, puedeRepartirPermiso, puedeTocarPersona, type AutorPermisos } from "@/lib/permisos-edicion";
+import { PERMISOS_QUE_NO_TIENE_EL_ASISTENTE, puedeDarAPersona, puedeHacerAsistente, puedeTocarPersona, type AutorPermisos } from "@/lib/permisos-edicion";
 import { guardarAsistenteContable, guardarExcepcionPermiso } from "@/server/configuracion/acciones-permisos";
 import { guardarCuotaUsuario, restablecerCuotaUsuario } from "@/server/ia/acciones-admin";
 import type { LimiteConsumoUsuario } from "@/server/ia/consultas-admin";
@@ -270,6 +271,14 @@ export function PermisosPorPersona({
               </div>
             )}
 
+            <FuncionesPersona
+              key={`funciones-${persona.id}`}
+              autor={autor}
+              persona={persona}
+              delRol={[...delRol]}
+              alCambiar={(excepciones) => setPersonas((previo) => previo.map((p) => (p.id === persona.id ? { ...p, excepciones } : p)))}
+            />
+
             {!editable && <p className="texto-meta">{t("personLocked")}</p>}
 
             <VistaModulos rol={persona.rol} permisos={efectivos} compacto />
@@ -406,7 +415,7 @@ export function PermisosPorPersona({
                 const excepcion = persona.excepciones.find(
                   (e) => e.permiso === permiso,
                 );
-                const bloqueado = !editable || !puedeRepartirPermiso(autor, permiso, persona.rol);
+                const bloqueado = !editable || !puedeDarAPersona(autor, permiso, persona);
                 if (!excepcion)
                   return { activo: delRol.has(permiso), origen: "rol", bloqueado };
                 return {

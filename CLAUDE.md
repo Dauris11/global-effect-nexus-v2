@@ -98,6 +98,10 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     (`solo_contable` en `validarCambioDeCuenta`); administración no. El contable PLENO (`esContablePleno`) crea y maneja en
     `/contabilidad/equipo` a otros contables limitados, eligiendo sus accesos uno a uno: nunca uno que él no tenga ni todos
     (`src/lib/equipo-contable.ts`). Un limitado no maneja a nadie. Pruebas: `probar-roles.ts` y `probar-equipo-contable-bd.ts`.
+    **Funciones por persona** (migración `0251`, 28 dic 2026): `src/lib/permisos-edicion.ts` (`FUNCIONES_POR_PERSONA`, `puedeDarAPersona`). Un admin puede
+    dar a una persona de aulas o de apoyo lo de dar 360 o ser profesor de Habitudes aunque él no lo tenga; nunca a un rol entero, ni a sí mismo, ni a owner,
+    developer o contable. Las cartas a patrocinadores van por `cartas.leer|editar|revisar|aprobar`, no por `patrocinadores.escribir`.
+    Prueba: `probar-nota-y-funciones-bd.ts`.
     Lo TÉCNICO (`tecnico.ia|conocimiento|contabilidad|actividad|auditoria|parametros|dev_panel`, migración `0144`) es solo del
     `developer`: `usuarioTienePermiso` se lo niega a todo otro rol, owner incluido. Etiquetas, colores y «Ver como» de
     los roles salen de `src/lib/roles.ts`; las reglas de asignación (solo owner o developer tocan developer, siempre un owner

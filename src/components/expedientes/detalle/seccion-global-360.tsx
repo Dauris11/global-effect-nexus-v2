@@ -14,6 +14,7 @@ import { Dato, FilaDatos } from "@/components/ui/dato";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { fechaCorta } from "@/lib/fechas";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import type { Historial360 } from "@/server/estudiantes/historial-360";
@@ -63,6 +64,8 @@ export function SeccionGlobal360({
   const [rondaSel, setRondaSel] = useState<1 | 2>(1);
   const [estadoSel, setEstadoSel] = useState<string>("cursando");
   const [notaSel, setNotaSel] = useState("");
+  // Cambiar una nota ya cerrada pide el motivo; si es su propio docente, el servidor no lo exige pero tampoco estorba.
+  const cerrada = datos.periodos.find((p) => p.id === periodoSel)?.materias.some((m) => m.materia === catalogo?.materias.find((x) => x.id === materiaSel)?.nombre && (m.estado === "aprobada" || m.estado === "reprobada")) ?? false;
 
   const [resultado, enviar, enviando] = useActionState<EstadoRegistro360, FormData>(async (prev, fd) => {
     const r = await registrar360Expediente(prev, fd);
@@ -304,6 +307,14 @@ export function SeccionGlobal360({
                   </div>
                 )}
               </div>
+
+              {(cerrada || resultado.estado === "motivo_requerido") && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="g360-motivo">{ta("g360.reason")}</Label>
+                  <Textarea id="g360-motivo" name="motivo" rows={2} maxLength={500} required />
+                  <p className="text-meta">{ta("g360.reasonHint")}</p>
+                </div>
+              )}
 
               {resultado.estado !== "inicial" && resultado.estado !== "ok" && (
                 <p role="alert" className={ALERTA_RIESGO.contenedor}>

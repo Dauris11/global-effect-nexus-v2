@@ -330,7 +330,7 @@ const CATALOGO_ACCIONES: DefinicionAccion[] = [
     etiqueta: "Cartas a patrocinadores",
     descripcion: "Cartas mensuales de los becados a sus patrocinadores: revisión, traducción y envío.",
     ruta: "/patrocinadores/cartas",
-    puede: conPermiso("patrocinadores.escribir"),
+    puede: conPermiso("cartas.leer"),
   },
   {
     identificadores: ["servicios mensuales", "planilla", "servicio comunitario", "reunion mensual"],

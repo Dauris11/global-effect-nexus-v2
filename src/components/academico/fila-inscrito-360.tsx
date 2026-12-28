@@ -154,6 +154,10 @@ export function FilaInscrito({
             ))}
           </div>
 
+          {estado.estado === "motivo_requerido" && (
+            <Input name="motivo" required autoFocus maxLength={500} aria-label={t("reason")} placeholder={t("reason")} className="w-full text-xs sm:w-56" />
+          )}
+
           <Button
             type="submit"
             size="icon"
@@ -185,6 +189,10 @@ export function FilaInscrito({
             ? t("errGrade")
             : estado.estado === "decision_invalida"
               ? t("errDecision")
+              : estado.estado === "motivo_requerido"
+                ? t("errReason")
+              : estado.estado === "nota_baja"
+                ? t("errLow")
               : estado.estado === "no_encontrado"
                 ? t("errOwner")
                 : t("errGeneric")}

@@ -29,7 +29,11 @@ export type MateriaDe360 = {
   decidida_en: string | null;
   /** Sesiones del período con marca para este estudiante: las únicas que cuentan. */
   marcadas: number;
+  /** Los que llegaron tarde también están aquí. */
   presentes: number;
+  tardes: number;
+  /** Clases en las que se pasó lista y él no tiene marca: no respondió. */
+  sin_respuesta: number;
 };
 
 export type PeriodoDe360 = {
@@ -68,19 +72,25 @@ export async function historial360DelEstudiante(
             p.id::text AS periodo_id,
             p.nombre AS periodo,
             coalesce(asis.marcadas, 0)::int AS marcadas,
-            coalesce(asis.presentes, 0)::int AS presentes
+            coalesce(asis.presentes, 0)::int AS presentes,
+            coalesce(asis.tardes, 0)::int AS tardes,
+            coalesce(asis.sin_respuesta, 0)::int AS sin_respuesta
        FROM inscripcion_360 i
        JOIN materia_360 m ON m.id = i.materia_id
        JOIN periodo p ON p.id = i.periodo_id
        LEFT JOIN usuario u ON u.id = i.decidida_por
        LEFT JOIN LATERAL (
-              SELECT count(*) AS marcadas,
-                     count(*) FILTER (WHERE a.presente IS TRUE) AS presentes
+              SELECT count(a.sesion_id) AS marcadas,
+                     count(*) FILTER (WHERE a.presente) AS presentes,
+                     count(*) FILTER (WHERE a.tarde) AS tardes,
+                     count(*) FILTER (WHERE a.sesion_id IS NULL
+                                        AND s.fecha >= (i.created_at AT TIME ZONE 'America/Santo_Domingo')::date
+                                        AND i.estado <> 'retirada'
+                                        AND EXISTS (SELECT 1 FROM asistencia_360 otra WHERE otra.sesion_id = s.id)) AS sin_respuesta
                 FROM sesion_360 s
-                JOIN asistencia_360 a ON a.sesion_id = s.id
+                LEFT JOIN asistencia_360 a ON a.sesion_id = s.id AND a.inscripcion_id = i.id
                WHERE s.materia_360_id = i.materia_id
                  AND s.periodo_id = i.periodo_id
-                 AND a.inscripcion_id = i.id
             ) asis ON TRUE
       WHERE i.estudiante_id = $1
       ORDER BY p.fecha_inicio DESC NULLS LAST, p.nombre DESC, m.nombre`,

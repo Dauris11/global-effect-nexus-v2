@@ -5,8 +5,9 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
+import { aplicarFuncion } from "@/server/configuracion/funciones";
 import { aplicarAsistente } from "@/server/configuracion/asistente-contable";
-import { PERMISOS_QUE_NO_TIENE_EL_ASISTENTE, puedeHacerAsistente, puedeRepartirPermiso, puedeTocarPersona, puedeTocarRol } from "@/lib/permisos-edicion";
+import { PERMISOS_QUE_NO_TIENE_EL_ASISTENTE, FUNCIONES_POR_PERSONA, puedeDarAPersona, puedeDarFuncion, puedeHacerAsistente, puedeRepartirPermiso, puedeTocarRol, type FuncionPersona, type ModoFuncion } from "@/lib/permisos-edicion";
 import { esPermiso, esRol } from "@/lib/rbac";
 import { avisar } from "@/server/compartidos/avisar";
 
@@ -93,7 +94,7 @@ export async function guardarExcepcionPermiso(datos: {
     [datos.usuarioId],
   );
   if (!persona || !esRol(persona.rol)) return { ok: false, error: "invalido" };
-  if (!puedeTocarPersona(autor, { id: persona.id, rol: persona.rol }) || !puedeRepartirPermiso(autor, datos.permiso, persona.rol)) {
+  if (!puedeDarAPersona(autor, datos.permiso, { id: persona.id, rol: persona.rol })) {
     return { ok: false, error: "bloqueado" };
   }
 
@@ -159,6 +160,35 @@ export async function guardarAsistenteContable(usuarioId: string, asistente: boo
     datos: { permisos: [...PERMISOS_QUE_NO_TIENE_EL_ASISTENTE] },
   });
 
+  await avisar([usuarioId], { clave: "permisosCambiados", tipo: "cuenta", enlace: "/inicio", excepto: autor.id });
+  refrescarPermisos();
+  return { ok: true };
+}
+
+/** Da o quita de una vez una función (clases de 360, profesor de Habitudes, cartas), o deja la cuenta solo con ella. */
+export async function guardarFuncionPersona(usuarioId: string, funcion: FuncionPersona, modo: ModoFuncion): Promise<ResultadoPermiso> {
+  const autor = await requerirPermiso("usuarios.administrar");
+
+  if (!UUID.test(usuarioId) || !Object.hasOwn(FUNCIONES_POR_PERSONA, funcion) || !["dar", "quitar", "solo"].includes(modo)) return { ok: false, error: "invalido" };
+  const persona = await consultarUna<{ id: string; rol: string; permisos: string[] }>(
+    `SELECT u.id, r.nombre AS rol,
+            ARRAY(SELECT p.codigo FROM rol_permiso rp JOIN permiso p ON p.id = rp.permiso_id WHERE rp.rol_id = u.rol_id) AS permisos
+       FROM usuario u JOIN rol r ON r.id = u.rol_id WHERE u.id = $1`,
+    [usuarioId],
+  );
+  if (!persona || !esRol(persona.rol)) return { ok: false, error: "invalido" };
+  const delRol = persona.permisos.filter(esPermiso);
+
+  if (!puedeDarFuncion(autor, { id: persona.id, rol: persona.rol }, funcion, modo, delRol)) return { ok: false, error: "bloqueado" };
+
+  await aplicarFuncion(usuarioId, funcion, modo, delRol, autor.id);
+  await registrar({
+    usuarioId: autor.id,
+    accion: modo === "quitar" ? "permiso.funcion_retirada" : "permiso.funcion_dada",
+    entidad: "usuario_permiso",
+    entidadId: usuarioId,
+    datos: { funcion, solo: modo === "solo" },
+  });
   await avisar([usuarioId], { clave: "permisosCambiados", tipo: "cuenta", enlace: "/inicio", excepto: autor.id });
   refrescarPermisos();
   return { ok: true };

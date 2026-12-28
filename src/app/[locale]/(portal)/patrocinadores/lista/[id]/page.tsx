@@ -78,7 +78,8 @@ export default async function PaginaPatrocinador({
   const becados = await becadosDelPatrocinador(patrocinador.id, mes);
   const vigentes = becados.filter((b) => b.activa);
   const dinero = new Intl.NumberFormat(idioma === "en" ? "en-US" : "es-DO", { style: "currency", currency: "USD" });
-  const puedeCartas = usuarioTienePermiso(usuario, "patrocinadores.escribir");
+  const puedeAsignar = usuarioTienePermiso(usuario, "patrocinadores.escribir");
+  const puedeCartas = usuarioTienePermiso(usuario, "cartas.leer");
   const puedeDonaciones = usuarioTienePermiso(usuario, "contabilidad.leer");
   const puedeExpedientes = usuarioTienePermiso(usuario, "expedientes.leer");
 
@@ -87,8 +88,7 @@ export default async function PaginaPatrocinador({
       <div className="flex flex-wrap items-center justify-between gap-3">
         {volver}
         <div className="flex flex-wrap items-center gap-2">
-          {puedeCartas && (
-            <>
+          {puedeAsignar && (
               <Link
                 href="/estudiantes/becas"
                 className={variantesBoton({ variant: "outline", size: "sm" })}
@@ -96,6 +96,8 @@ export default async function PaginaPatrocinador({
                 <HandCoins className="size-4" />
                 {t("detail.assignGrant")}
               </Link>
+          )}
+          {puedeCartas && (
               <Link
                 href="/patrocinadores/cartas"
                 className={variantesBoton({ variant: "outline", size: "sm" })}
@@ -103,7 +105,6 @@ export default async function PaginaPatrocinador({
                 <Mail className="size-4" />
                 {t("detail.letters")}
               </Link>
-            </>
           )}
           {puedeDonaciones && (
             <Link
@@ -162,7 +163,7 @@ export default async function PaginaPatrocinador({
         <p className="texto-titulo-seccion">{t("detail.students", { count: vigentes.length })}</p>
 
         {becados.length === 0 ? (
-          puedeCartas ? (
+          puedeAsignar ? (
             <EmptyState
               icon={FileQuestion}
               title={t("detail.noStudents")}

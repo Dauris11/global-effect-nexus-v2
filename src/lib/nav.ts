@@ -321,7 +321,7 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             etiqueta: "sponsorLetters",
             href: "/patrocinadores/cartas",
             icono: Mail,
-            permiso: "patrocinadores.escribir",
+            permiso: "cartas.leer",
           },
           {
             etiqueta: "sponsorshipsToDecide",

@@ -4,12 +4,15 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Filas, Seccion, Vacio } from "@/components/expedientes/detalle/ficha";
 import { InsigniaCarta } from "@/components/expedientes/detalle/insignia-carta";
+import { StatusBadge } from "@/components/app/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { fechaCorta, mesLargo } from "@/lib/fechas";
+import { cn } from "@/lib/utils";
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
 import { ListaSanciones } from "@/components/sanciones/lista-sanciones";
 import type { Sancion } from "@/lib/sanciones";
+import type { Historial360 } from "@/server/estudiantes/historial-360";
 import type { MesSeguimiento, SeguimientoExpediente } from "@/server/expedientes/seguimiento";
 import { verMontos } from "@/server/patrocinadores/montos";
 
@@ -25,9 +28,10 @@ function Reunion({ m, excusado }: { m: MesSeguimiento; excusado: string }) {
   return m.reunionSituacion === "celebrada" ? <Marca si={false} /> : <p className="text-meta">—</p>;
 }
 
-export async function TabSeguimiento({ e, seg, sanciones, puedeEditar }: { e: ExpedienteCompleto; seg: SeguimientoExpediente; sanciones: readonly Sancion[]; puedeEditar: boolean }) {
+export async function TabSeguimiento({ e, seg, historial360, sanciones, puedeEditar }: { e: ExpedienteCompleto; seg: SeguimientoExpediente; historial360: Historial360; sanciones: readonly Sancion[]; puedeEditar: boolean }) {
   const [t, idioma] = await Promise.all([getTranslations("records"), getLocale()]);
   const lang = idioma === "en" ? "en" : "es";
+  const clases = historial360.periodos.flatMap((p) => p.materias.map((m) => ({ ...m, periodo: p.nombre })));
 
   return (
     <>
@@ -56,6 +60,40 @@ export async function TabSeguimiento({ e, seg, sanciones, puedeEditar }: { e: Ex
                       {m.reunionPor && <p className="text-meta">{t("v2.followUp.by", { name: m.reunionPor })}</p>}
                     </td>
                     <td className="py-2 text-center"><InsigniaCarta estado={m.carta} /></td>
+                  </tr>
+                ))}</Paginado>
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Seccion>
+
+      <Seccion titulo={t("v2.followUp.classes360")}>
+        {clases.length === 0 ? (
+          <p className="text-sm text-tinta-2">{t("v2.empty360")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[620px] text-sm">
+              <thead>
+                <tr className="text-tinta-3 border-b border-linea text-left text-xs">
+                  <th className="py-2 font-medium">{t("v2.followUp.class")}</th>
+                  <th className="py-2 font-medium">{t("v2.followUp.result")}</th>
+                  {(["attended", "late", "absent", "noAnswer"] as const).map((k) => (
+                    <th key={k} className="w-24 py-2 text-center font-medium">{t(`v2.followUp.${k}`)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-linea">
+                <Paginado>{clases.map((c) => (
+                  <tr key={c.id}>
+                    <td className="py-2">
+                      <p className="font-medium">{c.materia}</p>
+                      <p className="text-meta">{c.periodo}</p>
+                    </td>
+                    <td className="py-2"><StatusBadge status={c.estado} /></td>
+                    {[c.presentes, c.tardes, c.marcadas - c.presentes, c.sin_respuesta].map((n, i) => (
+                      <td key={i} className={cn("py-2 text-center tabular-nums", n === 0 ? "text-tinta-3" : i > 1 && "font-semibold")}>{n}</td>
+                    ))}
                   </tr>
                 ))}</Paginado>
               </tbody>
@@ -95,6 +133,7 @@ export async function TabSeguimiento({ e, seg, sanciones, puedeEditar }: { e: Ex
                   <Badge variant="marca">{t(`status.${et.estado_nuevo}`)}</Badge>
                 </span>
                 {et.por && <span className="texto-meta">{t("v2.followUp.by", { name: et.por })}</span>}
+                {et.motivo && <p className="text-meta w-full sm:pl-31">{et.motivo}</p>}
               </li>
             ))}
           </ol>

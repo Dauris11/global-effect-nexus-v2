@@ -9,6 +9,7 @@ import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import { aDia, esDiaValido } from "@/lib/periodos";
 import { MINIMO_CLASES_360 } from "@/lib/reglas-academicas";
 import { docentesAsignables } from "@/server/academico/consultas";
+import { apruebaBajoElMinimo, avisarCambioDeNota, cambiaNotaAjena, leerNota } from "@/server/global360/nota-cerrada";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 
 /**
@@ -561,13 +562,16 @@ export type EstadoRegistro360 = {
     | "nota_invalida"
     | "ya_tiene_materia_en_tanda"
     | "sin_cupo"
+    | "motivo_requerido"
+    | "nota_baja"
     | "error";
 };
 
 /**
  * Inscripción o calificación rápida de Global Effect 360 desde el expediente
  * del estudiante (`expedientes.escribir`), en una sola acción. Si ya existe
- * inscripción en ese período para esa materia, se actualiza con la nueva nota/estado.
+ * inscripción en ese período para esa materia, se actualiza con la nueva nota/estado. Una nota ya cerrada
+ * solo cambia con motivo, y su docente recibe un aviso.
  */
 export async function registrar360Expediente(
   _previo: EstadoRegistro360,
@@ -594,6 +598,7 @@ export async function registrar360Expediente(
   }
 
   const notaFinal = estado === "retirada" ? null : notaNum;
+  const motivo = String(datos.get("motivo") ?? "").trim().slice(0, 500);
   const esDecision = estado === "aprobada" || estado === "reprobada" || notaFinal !== null;
 
   const existen = await consultarUna<{ ok: boolean }>(
@@ -618,28 +623,46 @@ export async function registrar360Expediente(
   }
 
   try {
-    const row = await consultarUna<{ id: string }>(
-      `INSERT INTO inscripcion_360 (estudiante_id, materia_id, periodo_id, ronda, estado, nota, decidida_por, decidida_en)
-       VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7::boolean THEN $8::uuid ELSE NULL END, CASE WHEN $7::boolean THEN now() ELSE NULL END)
-       ON CONFLICT (estudiante_id, materia_id, periodo_id)
-       DO UPDATE SET ronda = EXCLUDED.ronda,
-                     estado = EXCLUDED.estado,
-                     nota = EXCLUDED.nota,
-                     decidida_por = CASE WHEN $7::boolean THEN $8::uuid ELSE NULL END,
-                     decidida_en = CASE WHEN $7::boolean THEN now() ELSE NULL END
-       RETURNING id`,
-      [estudianteId, materiaId, periodoId, ronda, estado, notaFinal, esDecision, usuario.id],
-    );
+    const hecho = await enTransaccion(async (cliente) => {
+      const previa = await leerNota(cliente, { estudianteId, materiaId, periodoId });
+      const ajena = cambiaNotaAjena(previa, { estado, nota: notaFinal }, usuario.id);
 
-    if (row) {
-      await registrar({
-        usuarioId: usuario.id,
-        accion: "360.expediente_actualizada",
-        entidad: "inscripcion_360",
-        entidadId: row.id,
-        datos: { estudianteId, materiaId, periodoId, ronda, estado, nota: notaFinal },
-      });
-    }
+      if (ajena && !motivo) return "motivo_requerido" as const;
+      if (await apruebaBajoElMinimo(cliente, { estado, nota: notaFinal })) return "nota_baja" as const;
+
+      const { rows } = await cliente.query<{ id: string }>(
+        `INSERT INTO inscripcion_360 (estudiante_id, materia_id, periodo_id, ronda, estado, nota, decidida_por, decidida_en)
+         VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7::boolean THEN $8::uuid ELSE NULL END, CASE WHEN $7::boolean THEN now() ELSE NULL END)
+         ON CONFLICT (estudiante_id, materia_id, periodo_id)
+         DO UPDATE SET ronda = EXCLUDED.ronda,
+                       estado = EXCLUDED.estado,
+                       nota = EXCLUDED.nota,
+                       decidida_por = CASE WHEN $7::boolean THEN $8::uuid ELSE NULL END,
+                       decidida_en = CASE WHEN $7::boolean THEN now() ELSE NULL END
+         RETURNING id`,
+        [estudianteId, materiaId, periodoId, ronda, estado, notaFinal, esDecision, usuario.id],
+      );
+
+      return { id: rows[0].id, previa: ajena ? previa : null };
+    });
+
+    if (typeof hecho === "string") return { estado: hecho };
+    await registrar({
+      usuarioId: usuario.id,
+      accion: "360.expediente_actualizada",
+      entidad: "inscripcion_360",
+      entidadId: hecho.id,
+      datos: {
+        estudianteId,
+        materiaId,
+        periodoId,
+        ronda,
+        estado,
+        nota: notaFinal,
+        ...(hecho.previa && { motivo, antes: { estado: hecho.previa.estado, nota: hecho.previa.nota } }),
+      },
+    });
+    if (hecho.previa) await avisarCambioDeNota(hecho.previa, motivo, usuario.id);
   } catch (error) {
     if (esViolacionUnica(error) && error.constraint === INDICE_UNA_POR_TANDA) {
       return { estado: "ya_tiene_materia_en_tanda" };

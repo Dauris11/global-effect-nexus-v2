@@ -61,7 +61,7 @@ await enPrueba(async (una) => {
     assert.ok((await transporte.pasajePorLugar(p)).every((l) => !("monto" in l)));
   });
 
-  await regla("C3 · el developer no ve aportes, tampoco con «Ver como», y al guardar no los borra", async () => {
+  await regla("C3 · ni el developer ni administración ven aportes, tampoco con «Ver como», y al guardar no los borra", async () => {
     const patrocinador = await id("INSERT INTO patrocinador (nombre, tipo, estado, monto_mensual) VALUES ('Zz Patrocinador', 'persona', 'activo', 250) RETURNING id");
     const otro = await id("INSERT INTO patrocinador (nombre, tipo, estado, monto_mensual) VALUES ('Zz Otro', 'persona', 'activo', 90) RETURNING id");
     const becado = await id("INSERT INTO estudiante (nombre, tipo, estado) VALUES ('Zz Becado', 'becado', 'activo') RETURNING id");
@@ -75,13 +75,14 @@ await enPrueba(async (una) => {
     ];
     const exporta = async () => JSON.stringify(await documentoEstudiantesPatrocinador(patrocinador));
 
-    for (const rol of ["owner", "contabilidad", "admin"]) {
+    for (const rol of ["owner", "contabilidad"]) {
       entrar(owner, rol);
       assert.deepEqual(await vistos(), [250, 175, 250, 250, 175], rol);
       assert.ok((await exporta()).includes("175.00"));
     }
     const verComo = () => Object.assign(globalThis, { __sesion: { id: owner, realId: dev, rol: "owner", rolReal: "developer" } });
-    for (const sesion of [() => entrar(dev, "developer"), verComo]) {
+    // Administración lleva a los patrocinadores sin cifras desde el 27 dic 2026.
+    for (const sesion of [() => entrar(dev, "developer"), verComo, () => entrar(owner, "admin")]) {
       sesion();
       assert.deepEqual(await vistos(), [null, null, null, null, null]);
       assert.ok(!/175|Aporte/.test(await exporta()));

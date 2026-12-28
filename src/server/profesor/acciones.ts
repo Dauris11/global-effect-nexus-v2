@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
-import { consultar, consultarUna } from "@/lib/db";
+import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
@@ -15,6 +15,7 @@ import { esModoEntrega, formatosDeGrupos, MAXIMO_DESCRIPCION_TAREA, MAXIMO_MB_EN
 import { propuestaDeInscripcion } from "@/server/profesor/consultas";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { archivoDePlantilla, revisarAdjunto, subirArchivoDeTarea, type Adjunto } from "@/server/profesor/adjunto-tarea";
+import { apruebaBajoElMinimo, avisarCambioDeNota, cambiaNotaAjena, leerNota } from "@/server/global360/nota-cerrada";
 import { leerArchivo } from "@/server/subidas/leer";
 
 /**
@@ -44,6 +45,9 @@ export type EstadoAcademico = {
     | "nombre_vacio"
     | "nota_invalida"
     | "decision_invalida"
+    /** Es una nota cerrada por otra persona: falta decir por qué se cambia. */
+    | "motivo_requerido"
+    | "nota_baja"
     | "invalido"
     | "formato_no_admitido"
     | "zip_ejecutable"
@@ -95,7 +99,6 @@ export async function guardarPortadaClase(
 
   const esAdminAcademico = usuarioTienePermiso(usuario, "academico.escribir");
   const puedeDocente =
-    usuario.rol === "docente" ||
     usuarioTienePermiso(usuario, "docencia.impartir");
   // El docente solo lleva clases de 360; las materias de la carrera, quien administra lo académico.
   if (!esAdminAcademico && (!puedeDocente || origen === "universidad")) {
@@ -161,7 +164,7 @@ export async function guardarEnlaceClase(datos: FormData): Promise<EstadoAcademi
   if (crudo && !enlace) return { estado: "invalido" };
 
   const esAdminAcademico = usuarioTienePermiso(usuario, "academico.escribir");
-  const puedeDocente = usuario.rol === "docente" || usuarioTienePermiso(usuario, "docencia.impartir");
+  const puedeDocente = usuarioTienePermiso(usuario, "docencia.impartir");
   if (!esAdminAcademico && (!puedeDocente || origen === "universidad")) return { estado: "no_permitido" };
 
   const tabla = origen === "g360" ? "materia_360" : "materia";
@@ -468,7 +471,8 @@ export async function revisarEntrega(
  * programa pero no pone notas, y eso está así en `rbac.ts` a propósito. Quien
  * da una clase por permiso (un profesor de Habitudes) la cierra igual que un
  * docente: sin esto podía poner tareas y revisarlas pero nunca la nota final.
- * Fuera de `academico.escribir`, siempre solo en sus clases.
+ * Fuera de `academico.escribir`, siempre solo en sus clases. Quien no es el docente de la clase cambia una nota
+ * ya cerrada solo con un motivo, y el docente recibe un aviso.
  */
 export async function calificarInscripcion360(
   _previo: EstadoAcademico,
@@ -510,27 +514,40 @@ export async function calificarInscripcion360(
     const propuesta = await propuestaDeInscripcion(id);
 
     // Una inscripción retirada no se califica: el estudiante no terminó la clase.
-    const calificada = await consultarUna<{
-      id: string;
-      materia: string;
-      estudiante_usuario_id: string | null;
-    }>(
-      `UPDATE inscripcion_360 i
-          SET nota = $2::numeric, estado = $3,
-              decidida_por = CASE WHEN $2::numeric IS NULL THEN NULL ELSE $5::uuid END,
-              decidida_en  = CASE WHEN $2::numeric IS NULL THEN NULL ELSE now() END
-         FROM materia_360 m, estudiante e
-        WHERE i.id = $1
-          AND m.id = i.materia_id
-          AND e.id = i.estudiante_id
-          AND i.estado <> 'retirada'
-          AND ($4::uuid IS NULL OR m.docente_id = $4)
-      RETURNING i.id, m.nombre AS materia, e.usuario_id AS estudiante_usuario_id`,
-      // Sin filtro solo quien administra lo académico. Antes dependía de tener
-      // `docencia.impartir`: quitárselo a una persona la dejaba calificando
-      // cualquier clase en vez de ninguna.
-      [id, valor, estado, usuarioTienePermiso(usuario, "academico.escribir") ? null : usuario.id, usuario.id],
-    );
+    const motivo = String(datos.get("motivo") ?? "").trim().slice(0, 500);
+    const hecho = await enTransaccion(async (cliente) => {
+      const previa = await leerNota(cliente, { id });
+      const nuevo = { estado, nota: valor };
+      const ajena = cambiaNotaAjena(previa, nuevo, usuario.id);
+
+      if (ajena && usuarioTienePermiso(usuario, "academico.escribir")) {
+        if (!motivo) return "motivo_requerido" as const;
+        if (await apruebaBajoElMinimo(cliente, nuevo)) return "nota_baja" as const;
+      }
+
+      const { rows } = await cliente.query<{ id: string; materia: string; estudiante_usuario_id: string | null }>(
+        `UPDATE inscripcion_360 i
+            SET nota = $2::numeric, estado = $3,
+                decidida_por = CASE WHEN $2::numeric IS NULL THEN NULL ELSE $5::uuid END,
+                decidida_en  = CASE WHEN $2::numeric IS NULL THEN NULL ELSE now() END
+           FROM materia_360 m, estudiante e
+          WHERE i.id = $1
+            AND m.id = i.materia_id
+            AND e.id = i.estudiante_id
+            AND i.estado <> 'retirada'
+            AND ($4::uuid IS NULL OR m.docente_id = $4)
+        RETURNING i.id, m.nombre AS materia, e.usuario_id AS estudiante_usuario_id`,
+        // Sin filtro solo quien administra lo académico. Antes dependía de tener
+        // `docencia.impartir`: quitárselo a una persona la dejaba calificando
+        // cualquier clase en vez de ninguna.
+        [id, valor, estado, usuarioTienePermiso(usuario, "academico.escribir") ? null : usuario.id, usuario.id],
+      );
+
+      return { calificada: rows[0], previa: ajena ? previa : null };
+    });
+
+    if (typeof hecho === "string") return { estado: hecho };
+    const { calificada, previa } = hecho;
 
     if (!calificada) return { estado: "no_encontrado" };
 
@@ -561,9 +578,10 @@ export async function calificarInscripcion360(
       // Si la nota no es la propuesta, queda constancia de que se anuló.
       datos:
         valor !== null && (propuesta === null || Math.abs(valor - propuesta) > 0.005)
-          ? { nota: valor, estado, propuesta }
-          : { nota: valor, estado },
+          ? { nota: valor, estado, propuesta, ...(previa && { motivo }) }
+          : { nota: valor, estado, ...(previa && { motivo }) },
     });
+    if (previa) await avisarCambioDeNota(previa, motivo, usuario.id);
   } catch (error) {
     console.error("[academico] no se pudo calificar la inscripción de 360", error);
     return { estado: "error" };

@@ -29,8 +29,9 @@ export type ProfesorHabitudes = {
   ultima_visita: string | null;
 };
 
-/** El rol, o quien lo ejerce sin tenerlo: con un liceo asignado o con estudiantes suyos. Los inactivos también: sus estudiantes siguen. */
+/** El rol, o quien lo ejerce sin tenerlo: con el permiso a título personal, un liceo asignado o estudiantes suyos. Los inactivos también: sus estudiantes siguen. */
 export const SQL_ES_PROFESOR = `(r.nombre = 'habitudes'
+        OR EXISTS (SELECT 1 FROM usuario_permiso up JOIN permiso pe ON pe.id = up.permiso_id WHERE up.usuario_id = u.id AND up.concedido AND pe.codigo = 'expedientes.postular')
         OR EXISTS (SELECT 1 FROM habitudes_liceo_profesor lp WHERE lp.profesor_id = u.id AND lp.activo)
         OR EXISTS (SELECT 1 FROM estudiante e WHERE e.reclutado_por = u.id AND e.tipo = 'becado'))`;
 

@@ -85,10 +85,13 @@ await enPrueba(async (una) => {
   });
   await regla("Decide el dueño: ni el equipo técnico ni Administración", async () => {
     const e = await patrocinado("suspendido");
+    // La puerta puede rechazar (sin permiso) o contestar que no: las dos valen, y el patrocinio no cambia.
+    const negado = () => decidir(e, "cerrar").catch(() => "no_permitido");
     entrar(tecnico, "developer");
-    assert.equal(await decidir(e, "cerrar"), "no_permitido");
+    assert.equal(await negado(), "no_permitido");
     comoAdmin();
-    assert.equal(await decidir(e, "cerrar"), "no_permitido");
+    assert.equal(await negado(), "no_permitido");
+    assert.equal((await beca(e)).estado, "activo");
     entrar(dueño, "owner");
     assert.equal(await decidir(e, "mantener"), "ok");
     assert.deepEqual([(await beca(e)).estado, await pendiente(e), await decidir(e, "cerrar")], ["activo", false, "ya_decidido"]);

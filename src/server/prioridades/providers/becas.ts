@@ -113,7 +113,7 @@ export const proveedorBecas: Proveedor = {
         usuarioTienePermiso(usuario, "patrocinadores.leer") ? porVencer(hoy) : [],
         usuarioTienePermiso(usuario, "patrocinios.decidir") ? porDecidir() : [],
         usuarioTienePermiso(usuario, "operaciones.leer") ? mesIncumplido(hoy) : [],
-        usuarioTienePermiso(usuario, "patrocinadores.escribir") ? cartasRetenidas() : [],
+        usuarioTienePermiso(usuario, "cartas.leer") ? cartasRetenidas() : [],
       ])
     ).flat();
   },

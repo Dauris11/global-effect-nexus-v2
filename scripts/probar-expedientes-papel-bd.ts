@@ -200,8 +200,9 @@ await enPrueba(async (una) => {
 
   await regla("ningún campo del formulario se pierde al guardar y seguir luego", async () => {
     const fuente = ["formulario-expediente", "campos-catalogo"].map((f) => readFileSync(`src/components/expedientes/${f}.tsx`, "utf8")).join("");
-    // `programa` y `universidad` son el texto antiguo: solo salen sin catálogo y en solo lectura.
-    const nombres = [...fuente.matchAll(/(?:name|nombre)="([a-z_]+)"/g)].map((m) => m[1]).filter((n) => !["programa", "universidad"].includes(n));
+    // `programa` y `universidad` son el texto antiguo: solo salen sin catálogo y en solo lectura. `motivo_situacion` se pide al
+    // cambiar la situación de un expediente que ya existe, y un borrador todavía no lo es.
+    const nombres = [...fuente.matchAll(/(?:name|nombre)="([a-z_]+)"/g)].map((m) => m[1]).filter((n) => !["programa", "universidad", "motivo_situacion"].includes(n));
     const familia = FAMILIA_FIJA.flatMap((p) => ["nombre", "edad", "telefono", "profesion"].map((d) => `${p}_${d}`));
     const todos = [...new Set([...nombres, ...familia])];
 

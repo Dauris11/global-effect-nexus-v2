@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { modoDeEnvio } from "@/lib/correos-patrocinador";
 import { definicionDe, validarParametro } from "@/lib/parametros";
 import { parametros } from "@/server/parametros/consultas";
@@ -16,9 +17,8 @@ import { avisar, cuentasDeEstudiantes } from "@/server/compartidos/avisar";
 /**
  * Decisiones de administración sobre las cartas retenidas.
  *
- * Una sola puerta: `patrocinadores.escribir`. Aprobar es la única forma de que
- * una carta con motivos de revisión llegue a un patrocinador, y queda anotado
- * quién lo hizo.
+ * Permisos propios (`cartas.*`, 0251), aparte de Patrocinadores: ver, corregir, revisar y aprobar. Aprobar es la única forma de
+ * que una carta con motivos de revisión llegue a un patrocinador, y queda anotado quién lo hizo.
  */
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -38,13 +38,14 @@ async function avisarCarta(id: string, clave: string, excepto: string): Promise<
 }
 
 export async function aprobarCarta(datos: FormData): Promise<void> {
-  const usuario = await requerirPermiso("patrocinadores.escribir");
+  const usuario = await requerirPermiso("cartas.aprobar");
   const id = idDe(datos);
 
   if (!id) return;
 
   const crudo = datos.get("traduccion");
-  const traduccionEditada = typeof crudo === "string" && crudo.trim() ? crudo.trim() : null;
+  // Aprobar no es corregir: sin `cartas.editar` sale la traducción guardada.
+  const traduccionEditada = usuarioTienePermiso(usuario, "cartas.editar") && typeof crudo === "string" && crudo.trim() ? crudo.trim() : null;
   const modo = modoDeEnvio(datos.get("modo"));
   const fotos = datos.getAll("foto").map(String);
   const hecho = await reenviarCarta(id, usuario.id, { traduccion: traduccionEditada, modo, fotos });
@@ -62,8 +63,21 @@ export async function aprobarCarta(datos: FormData): Promise<void> {
   revalidatePath("/[locale]/operaciones/servicios-mensuales", "page");
 }
 
+/** Guarda la traducción corregida sin enviarla: la aprueba quien tenga ese permiso. */
+export async function corregirCarta(datos: FormData): Promise<void> {
+  const usuario = await requerirPermiso("cartas.editar");
+  const id = idDe(datos);
+  const texto = String(datos.get("traduccion") ?? "").trim().slice(0, 20_000);
+
+  if (!id || !texto) return;
+  const fila = await consultarUna(`UPDATE correo_patrocinador SET traduccion = $2 WHERE id = $1 AND estado = 'retenido' AND traduccion IS DISTINCT FROM $2 RETURNING id`, [id, texto]);
+
+  if (fila) await registrar({ usuarioId: usuario.id, accion: "correo.corregido", entidad: "correo_patrocinador", entidadId: id });
+  revalidatePath(REFRESCAR, "page");
+}
+
 export async function rechazarCarta(datos: FormData): Promise<void> {
-  const usuario = await requerirPermiso("patrocinadores.escribir");
+  const usuario = await requerirPermiso("cartas.revisar");
   const id = idDe(datos);
 
   if (!id) return;
@@ -92,7 +106,7 @@ export async function rechazarCarta(datos: FormData): Promise<void> {
 
 /** Asigna una carta de remitente desconocido a un estudiante y la vuelve a procesar. */
 export async function vincularCarta(datos: FormData): Promise<void> {
-  const usuario = await requerirPermiso("patrocinadores.escribir");
+  const usuario = await requerirPermiso("cartas.editar");
   const id = idDe(datos);
   const estudianteId = idDe(datos, "estudiante");
 
@@ -126,7 +140,7 @@ export async function vincularCarta(datos: FormData): Promise<void> {
 
 /** Vuelve a revisar una carta retenida (por ejemplo, por falta de clave de IA o de patrocinador). */
 export async function reprocesarCarta(datos: FormData): Promise<void> {
-  const usuario = await requerirPermiso("patrocinadores.escribir");
+  const usuario = await requerirPermiso("cartas.revisar");
   const id = idDe(datos);
 
   if (!id) return;
@@ -222,7 +236,7 @@ export async function guardarConfiguracionCorreos(
 
 /** Reintenta un correo a patrocinador fallido o atascado en `correo_cola` (los que enseña esta pantalla) y dispara `vaciarColaCorreo`. */
 export async function reintentarColaCorreo(datos: FormData): Promise<void> {
-  const usuario = await requerirPermiso("patrocinadores.escribir");
+  const usuario = await requerirPermiso("cartas.aprobar");
   const colaId = idDe(datos, "cola");
 
   if (!colaId) return;
@@ -252,7 +266,7 @@ export async function reintentarColaCorreo(datos: FormData): Promise<void> {
 
 /** Fuerza el vaciado inmediato de los correos pendientes en cola y refresca el diagnóstico API. */
 export async function procesarColaCorreosAhora(): Promise<void> {
-  await requerirPermiso("patrocinadores.escribir");
+  await requerirPermiso("cartas.aprobar");
   await vaciarColaCorreo(20);
   revalidatePath(REFRESCAR, "page");
 }

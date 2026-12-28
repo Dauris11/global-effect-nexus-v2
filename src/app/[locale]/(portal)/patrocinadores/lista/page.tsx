@@ -98,7 +98,7 @@ export default async function PaginaPatrocinadores({
           </TextosDePantalla>
         ) : undefined}
         secondaryActions={
-          puedeEscribir ? (
+          usuarioTienePermiso(usuario, "cartas.leer") ? (
             <MenuMasAcciones acciones={[{ etiqueta: tCartas("viewMail"), icono: <Mail />, href: "/patrocinadores/cartas" }]} />
           ) : undefined
         }

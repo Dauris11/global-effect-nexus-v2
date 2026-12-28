@@ -35,7 +35,7 @@ const cartasPendientes: Herramienta = {
   descripcion: "Cartas de becados a sus patrocinadores que esperan a una persona: de quién, por qué se retuvo, la traducción y su huella (hace falta para enviar_carta).",
   esquema: { type: "object", properties: {} },
   nivel: "automatica",
-  permiso: "patrocinadores.escribir",
+  permiso: "cartas.leer",
   resumir: (_a, i) => frase("Ver las cartas por revisar", "Check letters to review", i),
   async ejecutar() {
     const cartas = (await cartasPorRevisar()).slice(0, 10);
@@ -59,7 +59,7 @@ const enviarCarta: Herramienta = {
   descripcion: "Propone enviar una carta retenida, tal como está traducida: directa al patrocinador, o a la Fundación con el patrocinador en copia si la persona lo pide. La huella sale de cartas_pendientes; las que traen fotos no la tienen, porque hay que verlas en Patrocinadores › Cartas.",
   esquema: { type: "object", properties: { carta_id: { type: "string" }, huella: { type: "string" }, modo: { type: "string", enum: [...MODOS_ENVIO] } }, required: ["carta_id", "huella"] },
   nivel: "confirmacion",
-  permiso: "patrocinadores.escribir",
+  permiso: "cartas.aprobar",
   resumir: (_a, i) => frase("Enviar la carta a su patrocinador", "Send the letter to the sponsor", i),
   sujeto: deCarta,
   async ejecutar(usuario, a) {
@@ -81,7 +81,7 @@ const vincular: Herramienta = {
   descripcion: "Propone decir de qué becado es una carta sin identificar. No la envía: después se revisa como las demás.",
   esquema: { type: "object", properties: { carta_id: { type: "string" }, estudiante_id: { type: "string" } }, required: ["carta_id", "estudiante_id"] },
   nivel: "confirmacion",
-  permiso: "patrocinadores.escribir",
+  permiso: "cartas.editar",
   resumir: (_a, i) => frase("Vincular la carta al becado", "Link the letter to the student", i),
   sujeto: deCartaYBecado,
   async ejecutar(_usuario, a) {
@@ -98,7 +98,7 @@ const revisarOtraVez: Herramienta = {
   descripcion: "Propone volver a leer y traducir una carta que se quedó sin traducción o sin patrocinador.",
   esquema: { type: "object", properties: { carta_id: { type: "string" } }, required: ["carta_id"] },
   nivel: "confirmacion",
-  permiso: "patrocinadores.escribir",
+  permiso: "cartas.revisar",
   resumir: (_a, i) => frase("Volver a revisar la carta", "Review the letter again", i),
   sujeto: deCarta,
   async ejecutar(_usuario, a) {

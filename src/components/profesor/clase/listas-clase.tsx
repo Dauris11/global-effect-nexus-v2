@@ -143,13 +143,16 @@ function FilaNota({ origen, e }: { origen: OrigenClase; e: EstudianteDeClase }) 
   const router = useRouter();
   const avisar = useToast();
   const [nota, setNota] = useState(e.nota !== null ? String(e.nota) : e.propuesta !== null ? String(e.propuesta) : "");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"error" | "motivo_requerido" | "nota_baja" | null>(null);
+  const [motivo, setMotivo] = useState("");
   const [pendiente, iniciar] = useTransition();
   const cerrada = e.estado === "aprobada" || e.estado === "reprobada";
 
   const guardar = (decision: "aprobada" | "reprobada") => {
-    setError(false);
+    setError(null);
     const datos = new FormData();
+
+    datos.set("motivo", motivo);
 
     datos.set(origen === "g360" ? "id" : "inscripcion", e.inscripcionId);
     datos.set("nota", nota);
@@ -161,7 +164,7 @@ function FilaNota({ origen, e }: { origen: OrigenClase; e: EstudianteDeClase }) 
         avisar({ titulo: t("finals.saved", { nombre: e.nombre }) });
         router.refresh();
       } else {
-        setError(true);
+        setError(res.estado === "motivo_requerido" || res.estado === "nota_baja" ? res.estado : "error");
       }
     });
   };
@@ -195,7 +198,10 @@ function FilaNota({ origen, e }: { origen: OrigenClase; e: EstudianteDeClase }) 
         <X aria-hidden />
         {t("finals.fail")}
       </Button>
-      {error && <p role="alert" className="text-meta w-full">{t("finals.error")}</p>}
+      {(error === "motivo_requerido" || motivo) && (
+        <Input aria-label={t("finals.reason")} placeholder={t("finals.reason")} maxLength={500} value={motivo} onChange={(ev) => setMotivo(ev.target.value)} />
+      )}
+      {error && <p role="alert" className="text-meta w-full">{t(`finals.${error}`)}</p>}
     </li>
   );
 }

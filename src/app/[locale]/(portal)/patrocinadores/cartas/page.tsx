@@ -48,8 +48,13 @@ export default async function PaginaCorreos({
 }) {
   const { locale } = await params;
 
-  const usuario = await requerirPermiso("patrocinadores.escribir");
+  const usuario = await requerirPermiso("cartas.leer");
   const esAdmin = usuarioTienePermiso(usuario, "configuracion.editar");
+  const puede = {
+    editar: usuarioTienePermiso(usuario, "cartas.editar"),
+    revisar: usuarioTienePermiso(usuario, "cartas.revisar"),
+    aprobar: usuarioTienePermiso(usuario, "cartas.aprobar"),
+  };
 
   const meses = await ultimosDoceMeses();
   const mes = meses[0] ?? "";
@@ -61,7 +66,8 @@ export default async function PaginaCorreos({
     estadoApiCorreos(),
     cartasPorRevisar(),
     cartasEnviadasRecientes(mes),
-    estudiantesActivosParaVincular(),
+    // La lista de becados solo hace falta para decir de quién es una carta.
+    puede.editar ? estudiantesActivosParaVincular() : [],
     cartasPorPatrocinador(mes),
   ]);
 
@@ -71,7 +77,7 @@ export default async function PaginaCorreos({
     <PageContainer className="space-y-8 pb-10">
       <PageHeader
         title={t("title")}
-        secondaryActions={
+        secondaryActions={usuarioTienePermiso(usuario, "patrocinadores.leer") && (
           <div className="flex flex-wrap items-center gap-2">
             <Link href="/patrocinadores" className={variantesBoton({ variant: "outline", size: "sm" })}>
               {t("links.directory")}
@@ -80,7 +86,7 @@ export default async function PaginaCorreos({
               {t("links.grants")}
             </Link>
           </div>
-        }
+        )}
       />
 
       <TextosDePantalla messages={mensajes}>
@@ -88,7 +94,7 @@ export default async function PaginaCorreos({
           esAdmin={esAdmin}
           buzonRecepcion={buzonConfigurado}
         />
-        <EstadoApiCorreos datos={apiCorreos} />
+        {puede.aprobar && <EstadoApiCorreos datos={apiCorreos} />}
       </TextosDePantalla>
 
       <section className="space-y-3">
@@ -99,6 +105,7 @@ export default async function PaginaCorreos({
           <ListaCartas
             cartas={cartas}
             estudiantes={estudiantes}
+            puede={puede}
             buzonConfigurado={buzonConfigurado}
             correoFundacion={ajustes["contacto.correo"]}
           />

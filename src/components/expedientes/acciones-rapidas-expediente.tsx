@@ -35,7 +35,7 @@ export async function AccionesRapidasExpediente({
   puedeVerCatalogo,
   patrocinador,
   puedeVerPatrocinadores,
-  puedeEscribirPatrocinadores,
+  puedeCartas,
   puedeVerPlanilla,
   puedeCrearSolicitud = false,
   puedeRegistrarCostos = false,
@@ -50,7 +50,7 @@ export async function AccionesRapidasExpediente({
   /** Patrocinador con la beca vigente, si lo hay. */
   patrocinador: { id: string; nombre: string } | null;
   puedeVerPatrocinadores: boolean;
-  puedeEscribirPatrocinadores: boolean;
+  puedeCartas: boolean;
   puedeVerPlanilla: boolean;
   puedeCrearSolicitud?: boolean;
   puedeRegistrarCostos?: boolean;
@@ -78,7 +78,7 @@ export async function AccionesRapidasExpediente({
     ...(puedeVerPatrocinadores && patrocinador
       ? [{ href: `/patrocinadores/${patrocinador.id}`, texto: t("sponsor", { name: patrocinador.nombre }), icono: HandCoins }]
       : []),
-    ...(puedeEscribirPatrocinadores && patrocinador
+    ...(puedeCartas && patrocinador
       ? [{ href: "/patrocinadores/cartas", texto: t("letters"), icono: Mail }]
       : []),
     ...(puedeRegistrarCostos
