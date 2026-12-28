@@ -2,6 +2,7 @@ import { consultar } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import type { OrigenClase } from "@/lib/clases";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
+import { sqlEntregaViva } from "@/server/profesor/entrega-viva";
 
 /**
  * Las clases del docente en una sola lista: las de Global Effect 360 y las
@@ -43,7 +44,7 @@ export async function clasesDelDocente(docenteId: string | null): Promise<ClaseD
                 WHERE i.materia_id = m.id AND i.estado IN ('prematriculada', 'cursando')) AS estudiantes,
               (SELECT count(*)::int FROM entrega_estudiante d
                  JOIN asignacion a ON a.id = d.asignacion_id
-                WHERE a.materia_360_id = m.id AND d.estado IN ('entregado', 'tarde')) AS sin_calificar,
+                WHERE a.materia_360_id = m.id AND d.estado IN ('entregado', 'tarde') AND ${sqlEntregaViva("d", "a")}) AS sin_calificar,
               (SELECT to_char(min(s.fecha), 'YYYY-MM-DD') FROM sesion_360 s
                 WHERE s.materia_360_id = m.id AND s.fecha >= ${SQL_HOY_RD}) AS proxima_sesion,
               m.activa AS vigente, 0 AS orden
@@ -65,7 +66,7 @@ export async function clasesDelDocente(docenteId: string | null): Promise<ClaseD
                 WHERE i.materia_id = m.id AND i.estado <> 'retirada'),
               (SELECT count(*)::int FROM entrega_estudiante d
                  JOIN asignacion a ON a.id = d.asignacion_id
-                WHERE a.materia_id = m.id AND d.estado IN ('entregado', 'tarde')),
+                WHERE a.materia_id = m.id AND d.estado IN ('entregado', 'tarde') AND ${sqlEntregaViva("d", "a")}),
               (SELECT to_char(min(s.fecha), 'YYYY-MM-DD') FROM sesion_materia s
                 WHERE s.materia_id = m.id AND s.fecha >= ${SQL_HOY_RD}),
               (m.estado = 'activa'), 1
@@ -167,7 +168,7 @@ export async function pendientesPorTarea(clase: ClaseDelDocente): Promise<Record
        FROM entrega_estudiante d
        JOIN asignacion a ON a.id = d.asignacion_id
       WHERE a.${clase.origen === "g360" ? "materia_360_id" : "materia_id"} = $1
-        AND d.estado IN ('entregado', 'tarde')
+        AND d.estado IN ('entregado', 'tarde') AND ${sqlEntregaViva("d", "a")}
       GROUP BY d.asignacion_id`,
     [clase.id],
   );

@@ -16,6 +16,7 @@ import { guardarTranscripcion, procesarEntrevista, type EstadoEntrevista } from 
 import { responderPreguntas, type ResultadoGuia } from "@/server/ia/guia-entrevista";
 import { ESTADOS_CON_NIVEL, ESTADOS_EDITABLES, NIVELES_ENTREVISTA, type NivelEntrevista } from "@/lib/reclutamiento";
 import type { TramoRespuesta } from "@/lib/guia-entrevista";
+import { anunciarSalida, aplicarSalida, type Salida } from "@/server/expedientes/salida";
 
 export type { EstadoReclutamiento };
 
@@ -104,6 +105,7 @@ export async function filtrarCandidatoHabitudesAction(
   if (decision === "rechazar" && !motivo) return { estado: "motivo_requerido" };
 
   const nuevoEstado = decision === "aprobar" ? "postulado" : "retirado";
+  let salida: Salida | null = null;
 
   try {
     const meta = await enTransaccion(async (c) => {
@@ -132,10 +134,13 @@ export async function filtrarCandidatoHabitudesAction(
         [id, nuevoEstado, usuario.id, motivo || "Aprobado en primer filtro de Administración", claveDia()],
       );
 
+      salida = await aplicarSalida(c, id, actual.estado, nuevoEstado, claveDia());
+
       return actual;
     });
 
     if (meta === "no_encontrado" || meta === "invalido") return { estado: meta };
+    await anunciarSalida(salida, usuario.id, id, nuevoEstado);
 
     // Quien decide ya es Administración: el aviso va al profesor que lo reclutó, en los dos sentidos.
     if (decision === "aprobar" && meta.reclutado_por) {

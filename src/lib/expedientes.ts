@@ -68,7 +68,7 @@ export function llevaCuenta(estado: string): boolean {
   return (ESTADOS_CON_CUENTA as readonly string[]).includes(estado);
 }
 
-/** Los estados de quien ya no es parte de la Fundación: piden un motivo y obligan a decidir qué pasa con su patrocinio. */
+/** Los estados de quien ya no es parte de la Fundación: piden un motivo, cierran su patrocinio y liberan sus clases (`server/expedientes/salida.ts`). */
 export const ESTADOS_DE_SALIDA = ["inactivo", "graduado", "suspendido", "retirado"] as const satisfies readonly (typeof ESTADOS_ESTUDIANTE)[number][];
 
 export const esSalida = (estado: string): boolean => (ESTADOS_DE_SALIDA as readonly string[]).includes(estado);

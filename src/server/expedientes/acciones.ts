@@ -36,7 +36,7 @@ import { cerrarBorrador, rutasDeOriginales } from "./borradores";
 import { desactivarCuentaDelEstudiante, recuperarCuentaDelEstudiante } from "./cuenta-estudiante";
 import { conservarEntradaAcademia } from "./entrada-academia";
 import { guardarOrigen } from "./origen";
-import { avisarPatrocinioVigente, cerrarPatrocinio } from "./patrocinio-al-salir";
+import { anunciarSalida, aplicarSalida, type Salida } from "./salida";
 
 /**
  * Guardado del expediente: la escritura de S5, alta y edición.
@@ -137,7 +137,7 @@ export async function actualizarExpediente(
   }
 
   let origen: Awaited<ReturnType<typeof guardarOrigen>> = {};
-  let cambioSituacion = false;
+  let salida: Salida | null = null;
 
   try {
     await enTransaccion(async (cliente) => {
@@ -280,7 +280,7 @@ export async function actualizarExpediente(
            VALUES ($1, $2::estado_estudiante, $3::estado_estudiante, $4, $5::date)`,
           [id, previo.rows[0]?.estado ?? null, estado, usuario.id, claveDia()],
         );
-        cambioSituacion = true;
+        salida = await aplicarSalida(cliente, id, previo.rows[0]?.estado ?? "", estado, claveDia());
       }
 
       const rawLat = datos.get("latitud");
@@ -445,7 +445,7 @@ export async function actualizarExpediente(
     // El profesor decide quién ve la ficha en Habitudes: si cambió, queda de quién a quién.
     datos: Object.keys(origen).length > 0 ? { origen } : undefined,
   });
-  if (cambioSituacion) await avisarPatrocinioVigente(id, estado);
+  await anunciarSalida(salida, usuario.id, id, estado);
 
   revalidatePath("/[locale]/estudiantes/expedientes", "page");
   revalidatePath("/[locale]/estudiantes/expedientes/[id]", "page");
@@ -849,9 +849,7 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
   if (!esUuid(id) || !esEstadoEstudiante(nuevo)) return { estado: "invalido" };
   if (esSalida(nuevo) && !motivo) return { estado: "invalido" };
 
-  // Solo si quien lo cambia lo pidió y puede: el patrocinio nunca se cierra solo.
-  const cerrarBeca = esSalida(nuevo) && datos.get("patrocinio") === "cerrar" && usuarioTienePermiso(usuario, "patrocinadores.escribir");
-  let becaCerrada: string | null = null;
+  let salida: Salida | null = null;
   let cuentaSuspendida = false;
 
   try {
@@ -868,7 +866,7 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
 
       if (!llevaCuenta(nuevo)) await desactivarCuentaDelEstudiante(cliente, id);
       if (actual.estado === "academia_liderazgo") await conservarEntradaAcademia(cliente, id, fecha);
-      if (cerrarBeca) becaCerrada = await cerrarPatrocinio(cliente, id, fecha);
+      salida = await aplicarSalida(cliente, id, actual.estado, nuevo, fecha);
 
       await cliente.query(
         `UPDATE estudiante SET estado = $2::estado_estudiante, usuario_id = CASE WHEN $3 THEN usuario_id ELSE NULL END WHERE id = $1`,
@@ -887,8 +885,7 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
 
     if (r !== "ok") return { estado: r };
 
-    if (becaCerrada) await registrar({ usuarioId: usuario.id, accion: "beca.desvinculada", entidad: "asignacion_beca", entidadId: becaCerrada, datos: { estudiante: id, porSituacion: nuevo } });
-    await avisarPatrocinioVigente(id, nuevo);
+    await anunciarSalida(salida, usuario.id, id, nuevo);
   } catch (error) {
     console.error("[expedientes] no se pudo cambiar la situación", error);
 
@@ -930,6 +927,8 @@ export async function validarPostuladoAdminAction(
   if (decision === "rechazar" && !motivo) return { estado: "motivo_requerido" };
 
   const nuevo = decision === "validar" ? "academia_liderazgo" : "retirado";
+
+  let salida: Salida | null = null;
 
   try {
     const res = await enTransaccion(async (cliente) => {
@@ -975,12 +974,14 @@ export async function validarPostuladoAdminAction(
         ],
       );
 
+      salida = await aplicarSalida(cliente, id, actual.estado, nuevo, fecha);
+
       return actual;
     });
 
     if (res === "no_encontrado" || res === "invalido") return { estado: res };
 
-    await avisarPatrocinioVigente(id, nuevo);
+    await anunciarSalida(salida, usuario.id, id, nuevo);
 
     if (res.reclutado_por) {
       await notificarUsuario({
@@ -1040,6 +1041,8 @@ export async function activarDesdeAcademiaAction(
   if (!esUuid(id) || (decision !== "aprobar" && decision !== "rechazar")) return { estado: "invalido" };
   if (decision === "rechazar" && !motivo) return { estado: "motivo_requerido" };
 
+  let salida: Salida | null = null;
+
   try {
     const res = await enTransaccion(async (cliente) => {
       const fila = await cliente.query<{ estado: string; nombre: string; reclutado_por: string | null }>(
@@ -1060,6 +1063,7 @@ export async function activarDesdeAcademiaAction(
            VALUES ($1, 'academia_liderazgo'::estado_estudiante, 'retirado'::estado_estudiante, $2, $3, $4::date)`,
           [id, usuario.id, motivo, fecha],
         );
+        salida = await aplicarSalida(cliente, id, actual.estado, "retirado", fecha);
 
         return actual;
       }
@@ -1100,7 +1104,7 @@ export async function activarDesdeAcademiaAction(
       return { estado: res };
     }
 
-    if (decision === "rechazar") await avisarPatrocinioVigente(id, "retirado");
+    await anunciarSalida(salida, usuario.id, id, "retirado");
 
     // El profesor de Habitudes que lo reclutó sigue su camino hasta el final (dic 2026).
     if (res.reclutado_por) {

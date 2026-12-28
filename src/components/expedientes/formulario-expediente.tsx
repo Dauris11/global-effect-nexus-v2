@@ -1,5 +1,6 @@
 "use client";
 
+import { AvisoSalida } from "@/components/expedientes/aviso-salida";
 import { CamposCatalogo, type CatalogoDelFormulario } from "@/components/expedientes/campos-catalogo";
 import { useEffect, useRef, useState } from "react";
 import { MapPin } from "@/components/ui/icon";
@@ -113,6 +114,7 @@ export function CamposExpediente({
   const [latitud, setLatitud] = useState<number | null>(valores?.latitud ?? null);
   const [longitud, setLongitud] = useState<number | null>(valores?.longitud ?? null);
   const [municipio, setMunicipio] = useState<string>(valores?.municipio ?? "Concepción de La Vega");
+  const [situacion, setSituacion] = useState<string>(valores?.estado ?? "activo");
   const tMapa = useTranslations("common.mapa.vivienda");
 
   return (
@@ -199,9 +201,11 @@ export function CamposExpediente({
               nombre="estado"
               etiqueta={textos.campos.status}
               predeterminado={valores?.estado ?? "activo"}
+              alCambiar={setSituacion}
               opciones={ESTADOS_ESTUDIANTE.map((v) => ({ valor: v, texto: textos.estados[v] }))}
               disabled={soloLectura}
             />
+            {valores?.id && !soloLectura && <AvisoSalida estudianteId={valores.id} actual={valores.estado} nuevo={situacion} />}
             {/* Con catálogo, universidad, carrera y pénsum son desplegables; sin él
                 (vista previa de solo lectura) se enseña el texto antiguo. */}
             {catalogo ? (
@@ -682,6 +686,7 @@ function Selector({
   vacio,
   predeterminado,
   disabled = false,
+  alCambiar,
 }: {
   nombre: string;
   etiqueta: string;
@@ -690,6 +695,7 @@ function Selector({
   vacio?: string;
   predeterminado?: string;
   disabled?: boolean;
+  alCambiar?: (valor: string) => void;
 }) {
   return (
     <div className="space-y-1.5">
@@ -700,6 +706,7 @@ function Selector({
         id={nombre}
         name={nombre}
         defaultValue={predeterminado ?? ""}
+        onChange={alCambiar && ((e) => alCambiar(e.target.value))}
         disabled={disabled}
         className="campo w-full"
       >

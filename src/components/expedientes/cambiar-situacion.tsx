@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { AlertCircle, ArrowRightLeft, Loader2, Save } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
-import { PreguntaPatrocinio } from "@/components/expedientes/pregunta-patrocinio";
+import { AvisoSalida } from "@/components/expedientes/aviso-salida";
 import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -71,7 +71,7 @@ export function CambiarSituacion({ estudianteId, estadoActual }: { estudianteId:
             <Input id="sit-fecha" name="fecha" type="date" defaultValue={claveDia()} />
           </div>
 
-          <PreguntaPatrocinio estudianteId={estudianteId} nuevo={nuevo} />
+          <AvisoSalida estudianteId={estudianteId} actual={estadoActual} nuevo={nuevo} />
 
           {estado.estado !== "inicial" && estado.estado !== "ok" && (
             <p role="alert" className={ALERTA_RIESGO.contenedor}>

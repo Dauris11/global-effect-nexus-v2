@@ -9,7 +9,8 @@ import { veDineroPatrocinio } from "@/lib/dinero-patrocinio";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
-import { cerrarPatrocinio } from "@/server/expedientes/patrocinio-al-salir";
+import { ESTADOS_DE_SALIDA } from "@/lib/expedientes";
+import { cerrarPatrocinio } from "@/server/expedientes/salida";
 import { claveDia } from "@/lib/fechas";
 import { avisar, cuentasDeEstudiantes } from "@/server/compartidos/avisar";
 
@@ -192,7 +193,7 @@ export async function asignarBeca(
 
       /*
        * El INSERT selecciona de las dos tablas con sus condiciones puestas: el
-       * estudiante tiene que ser becado y el patrocinador estar activo. Con
+       * estudiante tiene que ser becado y no haber salido, y el patrocinador estar activo. Con
        * ids que no cumplan, no hay fila que seleccionar y no se escribe nada.
        * Comprobarlo antes con dos consultas dejaría una rendija entre la
        * comprobación y la escritura.
@@ -201,10 +202,10 @@ export async function asignarBeca(
         `INSERT INTO asignacion_beca (estudiante_id, patrocinador_id, monto)
          SELECT e.id, p.id, $3
            FROM estudiante e, patrocinador p
-          WHERE e.id = $1 AND e.tipo = 'becado'
+          WHERE e.id = $1 AND e.tipo = 'becado' AND e.estado::text <> ALL ($4::text[])
             AND p.id = $2 AND p.estado = 'activo'
          RETURNING id`,
-        [estudianteId, patrocinadorId, conMonto ? monto : (cerradas[0]?.monto ?? 0)],
+        [estudianteId, patrocinadorId, conMonto ? monto : (cerradas[0]?.monto ?? 0), [...ESTADOS_DE_SALIDA]],
       );
 
       if (rows.length === 0) throw new SinDestino();
@@ -259,7 +260,7 @@ export async function desvincularBeca(
   if (!esUuid(estudianteId)) return { estado: "no_encontrado" };
 
   try {
-    const cerrada = await enTransaccion((cliente) => cerrarPatrocinio(cliente, estudianteId, claveDia()));
+    const [cerrada] = await enTransaccion((cliente) => cerrarPatrocinio(cliente, estudianteId, claveDia()));
 
     if (!cerrada) return { estado: "no_encontrado" };
 
@@ -267,7 +268,7 @@ export async function desvincularBeca(
       usuarioId: usuario.id,
       accion: "beca.desvinculada",
       entidad: "asignacion_beca",
-      entidadId: cerrada,
+      entidadId: cerrada.id,
       datos: { estudiante: estudianteId },
     });
     await avisar(await cuentasDeEstudiantes([estudianteId]), { clave: "becaTerminada", tipo: "beca", enlace: "/inicio", excepto: usuario.id });

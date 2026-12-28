@@ -1,6 +1,6 @@
 import { consultar, consultarUna } from "@/lib/db";
 import { veDineroPatrocinio } from "@/lib/dinero-patrocinio";
-import type { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
+import { esSalida, type ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
 import { ESTADOS_ACTIVO } from "@/lib/inventario";
 import { cambiarSituacionExpediente } from "@/server/expedientes/acciones";
 import { avancePorGrupo } from "@/server/expedientes/borradores";
@@ -184,7 +184,7 @@ const actualizarSituacionExpediente: Herramienta = {
   nombre: "actualizar_situacion_expediente",
   descripcion:
     "Propone cambiar el estado/situación de un expediente estudiantil (activo, inactivo, graduado, retirado). " +
-    "Exige motivo si sale de activo.",
+    "Exige motivo si sale de activo. Al salir de la Fundación se cierra SOLO su patrocinio, se liberan sus clases de Global Effect 360 y deja de salir en las listas de sus docentes: díselo a la persona antes de confirmar. Volver a activo no lo recupera.",
   esquema: {
     type: "object",
     properties: {
@@ -195,7 +195,6 @@ const actualizarSituacionExpediente: Herramienta = {
       },
       motivo: { type: "string", description: "Razón del cambio." },
       fecha: FECHA,
-      cerrar_patrocinio: { type: "boolean", description: "Al salir de la Fundación: true cierra también su patrocinio. Pregúntaselo SIEMPRE a la persona; si no lo dijo, omítelo: queda abierto y se avisa a Administración." },
     },
     required: ["estudiante_id", "nuevo_estado"],
   },
@@ -203,8 +202,8 @@ const actualizarSituacionExpediente: Herramienta = {
   permiso: "expedientes.escribir",
   resumir: (a, i) =>
     frase(
-      `Cambiar situación del expediente a «${texto(a.nuevo_estado, 20)}»${a.cerrar_patrocinio === true ? " y cerrar su patrocinio" : ""}`,
-      `Update student status to "${texto(a.nuevo_estado, 20)}"${a.cerrar_patrocinio === true ? " and end the sponsorship" : ""}`,
+      `Cambiar situación del expediente a «${texto(a.nuevo_estado, 20)}»${esSalida(texto(a.nuevo_estado, 20)) ? " (cierra su patrocinio y libera sus clases)" : ""}`,
+      `Update student status to "${texto(a.nuevo_estado, 20)}"${esSalida(texto(a.nuevo_estado, 20)) ? " (ends the sponsorship and frees the classes)" : ""}`,
       i,
     ),
   sujeto: deEstudiante,
@@ -228,7 +227,6 @@ const actualizarSituacionExpediente: Herramienta = {
         nuevo_estado: nuevoEstado,
         motivo: motivo || undefined,
         fecha: fecha || undefined,
-        patrocinio: a.cerrar_patrocinio === true ? "cerrar" : undefined,
       }),
     );
 
@@ -240,8 +238,8 @@ const actualizarSituacionExpediente: Herramienta = {
       ok: true,
       texto: `Situación del expediente actualizada a ${nuevoEstado}.`,
       entidad: { tipo: "estudiante", id: estudianteId },
-      // Con el patrocinio cerrado no se ofrece deshacer: volver a activo no lo reabriría.
-      deshacer: previo && a.cerrar_patrocinio !== true ? { estado_anterior: previo.estado } : undefined,
+      // Una salida no se ofrece deshacer: volver a activo no reabre el patrocinio ni devuelve el cupo.
+      deshacer: previo && !esSalida(nuevoEstado) ? { estado_anterior: previo.estado } : undefined,
     };
   },
   async deshacer(_usuario, accion) {

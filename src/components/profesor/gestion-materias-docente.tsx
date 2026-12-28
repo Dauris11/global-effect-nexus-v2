@@ -742,7 +742,7 @@ function FilaInscritoMateria({ est }: { est: InscritoEnMateria }) {
             type="number"
             min={0}
             max={100}
-            step="0.5"
+            step="0.01"
             value={nota}
             onChange={(e) => {
               setNota(e.target.value);

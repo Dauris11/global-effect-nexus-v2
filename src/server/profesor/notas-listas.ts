@@ -4,6 +4,7 @@ import { consultarUna } from "@/lib/db";
 import { diaEnRD } from "@/lib/fechas";
 import { aprobada } from "@/lib/notas";
 import { inscritosDeClase360, inscritosDeMateria } from "@/server/profesor/consultas";
+import { sqlEntregaViva } from "@/server/profesor/entrega-viva";
 
 export type NotasListas = {
   origen: "g360" | "universidad";
@@ -24,7 +25,7 @@ export async function notasListas(claseId: string, periodoId: string): Promise<N
     `SELECT coalesce(m3.nombre, mu.nombre) AS clase, m3.id IS NOT NULL AS es360, p.nombre AS periodo, p.fecha_fin < $3::date AS cerro,
             (SELECT count(*)::int FROM entrega_estudiante d JOIN asignacion a ON a.id = d.asignacion_id
               WHERE (a.materia_360_id = $1 OR a.materia_id = $1) AND (a.periodo_id IS NULL OR a.periodo_id = p.id)
-                AND d.estado IN ('entregado', 'tarde')) AS sin_corregir
+                AND d.estado IN ('entregado', 'tarde') AND ${sqlEntregaViva("d", "a")}) AS sin_corregir
        FROM periodo p LEFT JOIN materia_360 m3 ON m3.id = $1 LEFT JOIN materia mu ON mu.id = $1
       WHERE p.id = $2 AND (m3.id IS NOT NULL OR mu.id IS NOT NULL)`,
     [claseId, periodoId, diaEnRD()],

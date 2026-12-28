@@ -4,6 +4,7 @@ import { fotoDeEstudiante } from "@/server/personas/foto";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import { calcularNotaFinal } from "@/lib/nota-final";
 import type { PlantillaDeTarea } from "@/lib/clase-docente";
+import { sqlEntregaViva } from "@/server/profesor/entrega-viva";
 
 /**
  * Gestión académica: las clases de Global Effect 360 y las materias del docente.
@@ -209,7 +210,7 @@ export async function inscritosDeClase360(
          JOIN estudiante e ON e.id = i.estudiante_id
          LEFT JOIN periodo p ON p.id = i.periodo_id
          LEFT JOIN usuario u ON u.id = i.decidida_por
-        WHERE i.materia_id = $1
+        WHERE i.materia_id = $1 AND i.estado <> 'retirada'
         ORDER BY p.fecha_inicio DESC NULLS LAST, i.ronda, e.nombre`,
       [materiaId],
     ),
@@ -552,7 +553,7 @@ export async function entregasDeMaterias(
        JOIN asignacion a ON a.id = d.asignacion_id
        JOIN estudiante e ON e.id = d.estudiante_id
        JOIN materia m ON m.id = a.materia_id
-      WHERE d.estado IN ('entregado', 'tarde', 'calificado')
+      WHERE d.estado IN ('entregado', 'tarde', 'calificado') AND ${sqlEntregaViva("d", "a")}
         AND ($1::uuid IS NULL OR m.profesor_usuario_id = $1)
       ORDER BY d.fecha_entrega DESC NULLS LAST, e.nombre`,
     [docenteId],
@@ -607,7 +608,7 @@ export async function entregasDeClases360(
        JOIN asignacion  a  ON a.id = d.asignacion_id
        JOIN estudiante  e  ON e.id = d.estudiante_id
        JOIN materia_360 m3 ON m3.id = a.materia_360_id
-      WHERE d.estado IN ('entregado', 'tarde', 'calificado')
+      WHERE d.estado IN ('entregado', 'tarde', 'calificado') AND ${sqlEntregaViva("d", "a")}
         AND ($1::uuid IS NULL OR m3.docente_id = $1)
       ORDER BY d.fecha_entrega DESC NULLS LAST, e.nombre`,
     [docenteId],
@@ -645,7 +646,7 @@ export async function entregasPorRevisar(
        JOIN estudiante  e  ON e.id = d.estudiante_id
        LEFT JOIN materia     mu ON mu.id = a.materia_id
        LEFT JOIN materia_360 m3 ON m3.id = a.materia_360_id
-      WHERE d.estado IN ('entregado', 'tarde')
+      WHERE d.estado IN ('entregado', 'tarde') AND ${sqlEntregaViva("d", "a")}
         AND ($1::uuid IS NULL
              OR mu.profesor_usuario_id = $1
              OR m3.docente_id          = $1)
@@ -685,7 +686,7 @@ export async function entregasDelDocente(
        JOIN estudiante  e  ON e.id = d.estudiante_id
        LEFT JOIN materia     mu ON mu.id = a.materia_id
        LEFT JOIN materia_360 m3 ON m3.id = a.materia_360_id
-      WHERE d.estado IN ('entregado', 'tarde', 'calificado')
+      WHERE d.estado IN ('entregado', 'tarde', 'calificado') AND ${sqlEntregaViva("d", "a")}
         AND ($1::uuid IS NULL
              OR mu.profesor_usuario_id = $1
              OR m3.docente_id          = $1)
@@ -728,7 +729,7 @@ export async function cifrasDocente(
                JOIN asignacion a ON a.id = d.asignacion_id
                LEFT JOIN materia     mu ON mu.id = a.materia_id
                        LEFT JOIN materia_360 m3 ON m3.id = a.materia_360_id
-              WHERE d.estado IN ('entregado', 'tarde')
+              WHERE d.estado IN ('entregado', 'tarde') AND ${sqlEntregaViva("d", "a")}
                 AND ($1::uuid IS NULL
                      OR mu.profesor_usuario_id = $1
                              OR m3.docente_id          = $1)) AS por_revisar`,

@@ -182,7 +182,7 @@ function FilaNota({ origen, e }: { origen: OrigenClase; e: EstudianteDeClase }) 
         type="number"
         min={0}
         max={100}
-        step="0.5"
+        step="0.01"
         value={nota}
         onChange={(ev) => setNota(ev.target.value)}
         className="w-24"

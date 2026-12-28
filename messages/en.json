@@ -2823,8 +2823,8 @@
         "reprobada": "Failed",
         "retirada": "Withdrawn"
       },
-      "proposedGrade": "Proposed",
-      "useProposal": "Use proposal",
+      "proposedGrade": "Running grade",
+      "useProposal": "Use running grade",
       "decision": "Decision",
       "decisionApproved": "Passed",
       "decisionFailed": "Failed",
@@ -12602,7 +12602,7 @@
       "date": "Class day"
     },
     "finals": {
-      "suggested": "Assignment average: {n}",
+      "suggested": "Running grade: {n}",
       "noSuggestion": "No graded assignments",
       "grade": "Final grade for {nombre}",
       "approve": "Pass",
@@ -13349,7 +13349,7 @@
       "empty": "You have no subjects in progress right now.",
       "noTasks": "There are no graded tasks in this subject yet.",
       "finalByTeacher": "Teacher grade (provisional)",
-      "finalProposed": "Proposed final",
+      "finalProposed": "Running grade",
       "finalPending": "No grade yet",
       "graded": "{graded} of {total} graded",
       "sum": "Total: {got} / {max}",
@@ -13477,11 +13477,9 @@
       "elegir": "Choose an option",
       "confirmarBaja": "Retire {name}? It stays in the log and stops counting in the inventory.",
       "sobre": "About {name}",
-      "patrocinio": {
-        "pregunta": "Sponsored by {patrocinador}. End the sponsorship?",
-        "cerrar": "Yes, end it from that date",
-        "mantener": "No, keep it open and notify Administration",
-        "avisa": "Still sponsored by {patrocinador}: Administration will be notified to decide."
+      "salida": {
+        "patrocinio": "Saving ends the sponsorship from {patrocinador} and notifies Administration.",
+        "clases": "Saving frees {n, plural, one {their open class} other {their # open classes}} and removes them from their teachers' lists."
       }
     },
     "resultado": {

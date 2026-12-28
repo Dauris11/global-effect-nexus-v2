@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { SidePanelForm } from "@/components/app/side-panel-form";
-import { PreguntaPatrocinio } from "@/components/expedientes/pregunta-patrocinio";
+import { AvisoSalida } from "@/components/expedientes/aviso-salida";
 import { CamposSancion } from "@/components/sanciones/campos-sancion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -148,7 +148,7 @@ export function FormularioAccion({
             <Label htmlFor="fecha">{t("form.fecha")}</Label>
             <Input id="fecha" name="fecha" type="date" />
           </div>
-          <PreguntaPatrocinio estudianteId={vista.id} nuevo={situacion} />
+          <AvisoSalida estudianteId={vista.id} nuevo={situacion} />
         </>
       )}
 

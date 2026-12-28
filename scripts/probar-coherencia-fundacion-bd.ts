@@ -1,5 +1,5 @@
 // Cuatro reglas que se contradecían (27 dic 2026): 360 es de la Fundación, la Academia conserva sus fechas, el liceo y el
-// profesor son uno solo, y nadie sale con el patrocinio olvidado. En una transacción que se deshace.
+// profesor son uno solo, y quien sale pierde patrocinio, cupo de 360 y listas. En una transacción que se deshace.
 // Uso: npx tsx --env-file=.env.local scripts/probar-coherencia-fundacion-bd.ts
 import assert from "node:assert/strict";
 
@@ -20,7 +20,7 @@ await enPrueba(async (una) => {
   const { seguimientoDelEstudiante } = await import("../src/server/expedientes/seguimiento");
   const { listaDeReunion } = await import("../src/server/bienestar/reunion-mensual");
   const { becadosConPatrocinio } = await import("../src/server/patrocinadores/consultas");
-  const { patrocinioAbierto } = await import("../src/server/expedientes/patrocinio-acciones");
+  const { loQuePierdeAlSalir } = await import("../src/server/expedientes/salida-acciones");
 
   const id = async (sql: string, v: unknown[] = []) => String((await una(sql, v)).id);
   const mas = (n: number) => diaEnRD(new Date(Date.now() + n * 86_400_000));
@@ -30,7 +30,7 @@ await enPrueba(async (una) => {
   const TODO = ["expedientes.leer", "expedientes.escribir", "patrocinadores.leer", "patrocinadores.escribir"];
   const comoAdmin = (permisos = TODO) => entrar(admin, "admin", permisos);
   const avisos = async (estudiante: string) =>
-    (await consultar<{ n: number }>("SELECT count(*)::int AS n FROM notificacion WHERE usuario_id = $1 AND enlace LIKE '%' || $2 || '%' AND titulo LIKE 'Estudiante fuera%'", [admin, estudiante]))[0].n;
+    (await consultar<{ n: number }>("SELECT count(*)::int AS n FROM notificacion WHERE usuario_id = $1 AND enlace LIKE '%' || $2 || '%' AND titulo LIKE 'Patrocinio cerrado%'", [admin, estudiante]))[0].n;
 
   // ── 1 · Global Effect 360 ───────────────────────────────────────────────
   await una("UPDATE ventana_prematricula SET activa = false");
@@ -179,39 +179,100 @@ await enPrueba(async (una) => {
   const beca = (e: string) => una("SELECT a.estado::text AS estado, a.fecha_fin::text AS fin, e.patrocinador_id FROM asignacion_beca a JOIN estudiante e ON e.id = a.estudiante_id WHERE e.id = $1", [e]) as Promise<Record<string, unknown>>;
   const salir = (e: string, extra: Record<string, string> = {}) => expedientes.cambiarSituacionExpediente(inicial, formulario({ estudiante: e, nuevo_estado: "graduado", motivo: "Zz", ...extra }));
 
-  await regla("4 · sin responder, el patrocinio queda abierto, se avisa y sale en Becas", async () => {
-    comoAdmin();
-    const e = await patrocinado();
-    assert.equal((await patrocinioAbierto(e))?.puedeCerrar, true);
-    assert.equal((await salir(e)).estado, "ok");
-    assert.equal((await beca(e)).estado, "activo");
-    assert.equal(await avisos(e), 1);
-    assert.equal((await becadosConPatrocinio("Zz Patrocinado")).find((b) => b.estudiante_id === e)?.estado_estudiante, "graduado");
-  });
-  await regla("4 · si se pide cerrar, termina en esa fecha (nunca antes de empezar) y no hay alerta", async () => {
-    comoAdmin();
-    const e = await patrocinado();
-    assert.equal((await salir(e, { patrocinio: "cerrar", fecha: mas(-60) })).estado, "ok");
-    assert.deepEqual(await beca(e), { estado: "finalizado", fin: mas(-30), patrocinador_id: null });
-    assert.equal(await avisos(e), 0);
-    assert.equal((await becadosConPatrocinio("Zz Patrocinado")).some((b) => b.estudiante_id === e), false);
-  });
-  await regla("4 · quien no puede editar patrocinadores no lo cierra: se avisa", async () => {
+  const enClase = async (e: string, clase: string, ronda: number, estado: string, nota: number | null = null) =>
+    id("INSERT INTO inscripcion_360 (estudiante_id, materia_id, periodo_id, ronda, estado, nota) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id", [e, clase, periodo, ronda, estado, nota]);
+  const clases = async (e: string) => (await consultar<{ s: string }>("SELECT estado || ':' || coalesce(nota::int::text, '-') AS s FROM inscripcion_360 WHERE estudiante_id = $1 ORDER BY ronda", [e])).map((f) => f.s);
+
+  await regla("4 · al salir se cierra el patrocinio, se liberan sus clases abiertas y se avisa una vez, solo a Administración", async () => {
     comoAdmin(["expedientes.leer", "expedientes.escribir"]);
     const e = await patrocinado();
-    assert.equal((await patrocinioAbierto(e))?.puedeCerrar, false);
-    assert.equal((await salir(e, { patrocinio: "cerrar" })).estado, "ok");
-    assert.equal((await beca(e)).estado, "activo");
+    await enClase(e, c1, 1, "aprobada", 90);
+    await enClase(e, c2, 2, "cursando");
+    await una("INSERT INTO inscripcion (estudiante_id, materia_id, periodo_id, estado) VALUES ($1, $2, $3, 'activa')", [e, deCarrera[0], periodo]);
+    const total = async () => (await consultar<{ n: number }>("SELECT count(*)::int AS n FROM notificacion n JOIN usuario u ON u.id = n.usuario_id JOIN rol r ON r.id = u.rol_id WHERE r.nombre NOT IN ('admin', 'owner')", []))[0].n;
+    const antes = await total();
+    assert.deepEqual(await loQuePierdeAlSalir(e), { patrocinador: "Zz Patro", clases: 2 });
+    assert.equal((await salir(e, { fecha: mas(-60) })).estado, "ok");
+    assert.deepEqual(await beca(e), { estado: "finalizado", fin: mas(-30), patrocinador_id: null });
+    assert.deepEqual(await clases(e), ["aprobada:90", "retirada:-"]);
+    assert.equal((await una("SELECT estado FROM inscripcion WHERE estudiante_id = $1", [e])).estado, "retirada");
     assert.equal(await avisos(e), 1);
+    assert.equal(await total(), antes, "nadie fuera de Administración");
+    assert.equal((await becadosConPatrocinio("Zz Patrocinado")).some((b) => b.estudiante_id === e), false);
   });
-  await regla("4 · también avisa si sale desde el formulario o al no aprobar la Academia", async () => {
+  await regla("4 · igual desde el formulario y al no aprobar la Academia; volver a guardar a quien ya salió no toca nada", async () => {
     comoAdmin();
     const e = await patrocinado();
-    assert.equal((await guardar(e, { nombre: "Zz Patrocinado", estado: "inactivo" })).estado, "ok");
-    assert.equal(await avisos(e), 1);
+    await enClase(e, c1, 1, "prematriculada");
+    assert.equal((await guardar(e, { nombre: "Zz Patrocinado", estado: "suspendido" })).estado, "ok");
+    assert.deepEqual([(await beca(e)).estado, await clases(e), await avisos(e)], ["finalizado", ["retirada:-"], 1]);
     const a = await patrocinado();
     await una("UPDATE estudiante SET estado = 'academia_liderazgo' WHERE id = $1", [a]);
     assert.equal((await expedientes.activarDesdeAcademiaAction(inicial, formulario({ estudiante: a, decision: "rechazar", motivo: "Zz" }))).estado, "ok");
-    assert.equal(await avisos(a), 1);
+    assert.deepEqual([(await beca(a)).estado, await avisos(a)], ["finalizado", 1]);
+    const viejo = await patrocinado();
+    await una("UPDATE estudiante SET estado = 'retirado' WHERE id = $1", [viejo]);
+    assert.equal((await guardar(viejo, { nombre: "Zz Patrocinado", estado: "retirado" })).estado, "ok");
+    assert.equal((await guardar(viejo, { nombre: "Zz Patrocinado", estado: "inactivo" })).estado, "ok");
+    assert.deepEqual([(await beca(viejo)).estado, await avisos(viejo)], ["activo", 0]);
+  });
+  await regla("4 · a quien salió no se le asigna otra beca", async () => {
+    comoAdmin();
+    const { asignarBeca } = await import("../src/server/patrocinadores/acciones");
+    const e = await patrocinado();
+    const p = (await beca(e)).patrocinador_id as string;
+    await salir(e);
+    assert.equal((await asignarBeca(inicial, formulario({ estudiante: e, patrocinador: p }))).estado, "no_encontrado");
+  });
+
+  // ── 5 · Docente: listas y nota final ────────────────────────────────────
+  const docente = await persona("docente", "Zz Docente");
+  const conTarea = async () => {
+    await una("UPDATE materia_360 SET docente_id = $2, cupo_maximo = 1 WHERE id = $1", [c1, docente]);
+    const { estudiante } = await becadoDePrueba(una, "Zz Alumno");
+    const ins = await enClase(estudiante, c1, 1, "cursando");
+    const tarea = await id("INSERT INTO asignacion (titulo, tipo, materia_360_id, periodo_id, puntaje_maximo, peso) VALUES ('Zz Tarea', 'tarea', $1, $2, 100, 1) RETURNING id", [c1, periodo]);
+    const entrega = await id("INSERT INTO entrega_estudiante (asignacion_id, estudiante_id, estado, fecha_entrega) VALUES ($1, $2, 'entregado', now()) RETURNING id", [tarea, estudiante]);
+    return { estudiante, ins, entrega };
+  };
+  const { inscritosDeClase360, entregasPorRevisar, entregasDelDocente } = await import("../src/server/profesor/consultas");
+  const { clasesDelDocente, estudiantesParaAsistencia } = await import("../src/server/profesor/clases");
+
+  await regla("5 · quien sale deja la lista, la asistencia y «Por calificar» del docente, y su cupo queda libre", async () => {
+    const { estudiante } = await conTarea();
+    const ve = async () => {
+      const clase = (await clasesDelDocente(docente)).find((c) => c.id === c1)!;
+      return [(await inscritosDeClase360(c1)).length, (await estudiantesParaAsistencia(clase)).length, (await entregasPorRevisar(docente)).length, (await entregasDelDocente(docente)).length, clase.estudiantes, clase.sin_calificar];
+    };
+    assert.deepEqual(await ve(), [1, 1, 1, 1, 1, 1]);
+    comoAdmin();
+    assert.equal((await salir(estudiante, { nuevo_estado: "suspendido" })).estado, "ok");
+    assert.deepEqual(await ve(), [0, 0, 0, 0, 0, 0]);
+    const otro = await becadoDePrueba(una, "Zz Siguiente");
+    entrar(admin, "admin", ["academico.escribir"]);
+    const { inscribirLote360 } = await import("../src/server/global360/inscripcion-lote");
+    await inscribirLote360(c1, periodo, 1, [otro.estudiante]);
+    assert.deepEqual(await clases(otro.estudiante), ["cursando:-"], "ocupa el único cupo, que quedó libre");
+  });
+  await regla("5 · la nota final la pone el docente y no cambia con el acumulado, ni al revés", async () => {
+    const { ins, entrega } = await conTarea();
+    const { calificarInscripcion360, revisarEntrega } = await import("../src/server/profesor/acciones");
+    const corregir = (n: string) => revisarEntrega(inicial, formulario({ id: entrega, calificacion: n, nota: n }));
+    const lee = async () => { const f = (await inscritosDeClase360(c1)).find((i) => i.id === ins)!; return [f.notaPropuesta, f.nota]; };
+    entrar(docente, "docente", ["docencia.impartir", "calificaciones.registrar"]);
+    assert.equal((await corregir("70")).estado, "ok");
+    assert.deepEqual(await lee(), [70, null]);
+    assert.equal((await calificarInscripcion360(inicial, formulario({ id: ins, nota: "83.33", decision: "aprobada" }))).estado, "ok");
+    assert.deepEqual(await lee(), [70, 83.33]);
+    assert.equal((await corregir("60")).estado, "ok");
+    assert.deepEqual(await lee(), [60, 83.33]);
+  });
+
+  // ── 6 · Externos de 360 ─────────────────────────────────────────────────
+  await regla("6 · a un externo no se le exige el mínimo", async () => {
+    const x = await id("INSERT INTO estudiante (nombre, tipo, estado) VALUES ('Zz Externo', 'externo', 'activo') RETURNING id");
+    await enClase(x, c1, 1, "prematriculada");
+    assert.equal((await becadosBajoMinimo360(periodo)).some((b) => b.id === x), false);
+    assert.equal((await cumplimiento360(x, false)).aplica, false);
   });
 });

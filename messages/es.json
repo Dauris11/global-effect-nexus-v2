@@ -2823,8 +2823,8 @@
         "reprobada": "Reprobada",
         "retirada": "Retirada"
       },
-      "proposedGrade": "Propuesta",
-      "useProposal": "Usar propuesta",
+      "proposedGrade": "Acumulado",
+      "useProposal": "Usar el acumulado",
       "decision": "Decisión",
       "decisionApproved": "Aprobada",
       "decisionFailed": "Reprobada",
@@ -12602,7 +12602,7 @@
       "date": "Día de la clase"
     },
     "finals": {
-      "suggested": "Promedio de tareas: {n}",
+      "suggested": "Acumulado de tareas: {n}",
       "noSuggestion": "Sin tareas calificadas",
       "grade": "Nota final de {nombre}",
       "approve": "Aprobar",
@@ -13349,7 +13349,7 @@
       "empty": "No tienes materias en curso ahora mismo.",
       "noTasks": "Todavía no hay tareas calificables en esta materia.",
       "finalByTeacher": "Nota del docente (provisional)",
-      "finalProposed": "Final propuesta",
+      "finalProposed": "Acumulado",
       "finalPending": "Sin nota aún",
       "graded": "{graded} de {total} calificadas",
       "sum": "Suma: {got} / {max}",
@@ -13477,11 +13477,9 @@
       "elegir": "Elige una opción",
       "confirmarBaja": "¿Dar de baja {name}? Queda en la bitácora y deja de contarse en el inventario.",
       "sobre": "Sobre {name}",
-      "patrocinio": {
-        "pregunta": "Tiene el patrocinio de {patrocinador}. ¿Se cierra?",
-        "cerrar": "Sí, cerrar el patrocinio desde esa fecha",
-        "mantener": "No, dejarlo abierto y avisar a Administración",
-        "avisa": "Sigue con el patrocinio de {patrocinador}: se avisará a Administración para que decida."
+      "salida": {
+        "patrocinio": "Al guardar se cierra el patrocinio de {patrocinador} y se avisa a Administración.",
+        "clases": "Al guardar {n, plural, one {se libera su clase abierta} other {se liberan sus # clases abiertas}} y sale de las listas de sus docentes."
       }
     },
     "resultado": {

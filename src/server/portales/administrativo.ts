@@ -1,4 +1,5 @@
 import { consultarUna } from "@/lib/db";
+import { sqlEntregaViva } from "@/server/profesor/entrega-viva";
 
 /**
  * Lo que espera una decisión en toda la Fundación, para la bandeja.
@@ -44,8 +45,8 @@ export async function pendientesDeLaFundacion(): Promise<PendientesFundacion> {
               WHERE estado IN ('por_hacer', 'pendiente', 'en_progreso', 'en_revision')
                 AND fecha_limite IS NOT NULL
                 AND fecha_limite < (now() AT TIME ZONE 'America/Santo_Domingo')::date) AS tareas_vencidas,
-            (SELECT count(*)::int FROM entrega_estudiante
-              WHERE estado IN ('entregado', 'tarde')) AS entregas_por_revisar,
+            (SELECT count(*)::int FROM entrega_estudiante d JOIN asignacion a ON a.id = d.asignacion_id
+              WHERE d.estado IN ('entregado', 'tarde') AND ${sqlEntregaViva("d", "a")}) AS entregas_por_revisar,
             (SELECT count(*)::int FROM estudiante e
               WHERE e.tipo = 'becado' AND e.estado = 'activo'
                 AND NOT EXISTS (SELECT 1 FROM asignacion_beca a
