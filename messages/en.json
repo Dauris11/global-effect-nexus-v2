@@ -77,7 +77,9 @@
       },
       "vivienda": {
         "titulo": "Home location"
-      }
+      },
+      "comprobacion": "Map of the school and the teacher's location",
+      "radio": "The circle marks the {m} m that count as “at the school”"
     },
     "formularioGuiado": {
       "modo": "How do you want to fill in this form",
@@ -1775,7 +1777,8 @@
     "leyendo": "Reading",
     "por_revisar": "To review",
     "sin_expediente": "No record",
-    "sin_record": "No transcript"
+    "sin_record": "No transcript",
+    "ubicacion_sin_comprobar": "Location not verified"
   },
   "listas": {
     "asientos": {
@@ -10380,7 +10383,8 @@
       "savedHint": "Did you meet a student for the Academy? Recruit from this visit and their file will be linked to it.",
       "recruitFromVisit": "Recruit a student from this visit",
       "logAnother": "Log another visit",
-      "addPhotos": "Add photos to the visit"
+      "addPhotos": "Add photos to the visit",
+      "locationOnlyToday": "Location is only verified for visits made today."
     },
     "schools": {
       "school": "School",
@@ -10418,7 +10422,19 @@
       "viewBars": "Bars",
       "viewTrend": "Trend",
       "school": "School",
-      "month": "Month"
+      "month": "Month",
+      "open": "Report",
+      "byTeacher": "Evidence by teacher (last 6 months)",
+      "evidenceList": "Visits and classes (last 6 months)",
+      "teacher": "Teacher",
+      "withPhotos": "With photos",
+      "atSchool": "At the school",
+      "away": "Away from school",
+      "unverified": "Not verified",
+      "date": "Date",
+      "photos": "Photos",
+      "location": "Location",
+      "meters": "Meters"
     },
     "type_pptx": "PPTX",
     "type_pdf": "PDF",
@@ -10652,7 +10668,7 @@
       "miHorario": "My schedule",
       "periodos": "No-class periods",
       "hoyVacio": "You have no classes today",
-      "hoyVacioDesc": "If you teach today, add the block in «My schedule».",
+      "hoyVacioDesc": "If you are teaching today, upload the evidence here. To have your classes show up every week, add them in “My schedule”.",
       "marcadaA": "Checked in at {hora} · {fotos} photos",
       "aMetros": "{m} m away",
       "agregarFotos": "Add photos",
@@ -10730,7 +10746,11 @@
       },
       "buscarProfesor": "Search teacher",
       "equipoVacio": "No teacher matches",
-      "equipoVacioDesc": "Change the filter or search. Teachers are added in Users."
+      "equipoVacioDesc": "Change the filter or search. Teachers are added in Users.",
+      "actualizarUbicacion": "Refresh",
+      "verEnMapa": "View on map",
+      "mapaTitulo": "{profesor} · {liceo}",
+      "subirSinHorario": "Upload evidence of a class"
     },
     "liceosGestion": {
       "subtitulo": "Create the schools, assign each teacher and set the exact location on the map.",
@@ -15140,7 +15160,8 @@
     "sinVisitas": "No visits recorded",
     "alumnos": "{n, plural, one {# student} other {# students}}",
     "horario": "Weekly schedule",
-    "sinHorario": "No classes scheduled"
+    "sinHorario": "No classes scheduled",
+    "fotos": "{n, plural, =0 {No photos} one {# photo} other {# photos}}"
   },
   "recorrido": {
     "elly": "Elly",
@@ -15198,10 +15219,10 @@
       "profesoresHoy": "See where each teacher should be today and whether they arrived.",
       "materialesVer": "Open and download class materials.",
       "materialesSubir": "Upload materials for the other teachers.",
-      "evidenciasVer": "Browse the evidence from classes.",
+      "evidenciasVer": "See the photos of each visit and where the teacher was on the map.",
       "evidenciasSubir": "Mark today's class and upload its evidence.",
       "evidenciasAuditar": "Review each piece of evidence and say whether it is correct.",
-      "impactoVer": "See the impact by month and by school, and export it.",
+      "impactoVer": "See the impact and the evidence by teacher, and export it.",
       "contaMapa": "See the module map and its checks, without figures.",
       "contaInicio": "See what is due or awaiting approval.",
       "asientosVer": "Browse journal entries and where each came from.",

@@ -1,3 +1,4 @@
+import { estadoDeUbicacion } from "@/lib/habitudes-horario";
 import { BANDAS, UMBRAL_BANDA } from "@/lib/notas";
 import { ETIQUETA_ROL_ES } from "@/server/exportar/etiquetas";
 import { materiasGestionadas, periodosGestionados, resumenDeNotas } from "@/server/academico/consultas";
@@ -58,7 +59,8 @@ export async function documentoReporte360(): Promise<Documento> {
 }
 
 export async function documentoReporteHabitudes(): Promise<Documento> {
-  const { porMes, porLiceo } = await reporteImpactoHabitudes();
+  const { porMes, porLiceo, porProfesor, evidencias } = await reporteImpactoHabitudes();
+  const ubicacion = { en_liceo: "En el liceo", fuera_del_liceo: "Fuera del liceo", ubicacion_sin_comprobar: "Sin comprobar" };
   const suma = (campo: "visitas" | "estudiantes") => porLiceo.reduce((n, l) => n + l[campo], 0);
 
   return {
@@ -68,6 +70,8 @@ export async function documentoReporteHabitudes(): Promise<Documento> {
       { tipo: "datos", filas: [["Visitas realizadas", suma("visitas")], ["Estudiantes impactados", suma("estudiantes")], ["Liceos con visitas", porLiceo.filter((l) => l.visitas > 0).length]] },
       ...tabla("Impacto por mes", ["Mes", "Visitas", "Estudiantes"], porMes.map((m) => [m.mes, m.visitas, m.estudiantes])),
       ...tabla("Impacto por liceo", ["Liceo", "Visitas", "Estudiantes"], porLiceo.map((l) => [l.liceo, l.visitas, l.estudiantes])),
+      ...tabla("Evidencia por profesor (últimos 6 meses)", ["Profesor", "Visitas", "Con fotos", "En el liceo", "Fuera del liceo", "Sin comprobar", "Estudiantes"], porProfesor.map((p) => [p.profesor, p.visitas, p.conFotos, p.enLiceo, p.fuera, p.sinComprobar, p.estudiantes])),
+      ...tabla("Visitas y clases (últimos 6 meses)", ["Fecha", "Profesor", "Liceo", "Estudiantes", "Fotos", "Ubicación", "Metros"], evidencias.map((e) => [e.fecha, e.profesor, e.liceo, e.estudiantes, e.fotos, ubicacion[estadoDeUbicacion(e)], e.distancia_m ?? ""])),
     ],
   };
 }

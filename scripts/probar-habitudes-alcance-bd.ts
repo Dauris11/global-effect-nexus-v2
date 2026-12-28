@@ -2,13 +2,20 @@
 // Uso: npx tsx scripts/probar-habitudes-alcance-bd.ts
 import assert from "node:assert/strict";
 
+import type { Permiso, Rol } from "../src/lib/rbac";
 import { enPrueba } from "./base-en-transaccion";
 
 const { enTransaccion } = await import("../src/lib/db");
 const { cargarCandidatos } = await import("../src/server/habitudes/reclutamiento-nucleo");
 const { crearCandidatoMinimo, estudiantesParaSolicitud, puedeNombrarEstudiante } = await import("../src/server/solicitudes/consultas");
-const { guardarVisitaPropia, visitaPropiaAbierta } = await import("../src/server/habitudes/visita-propia");
+const { crearVisitaPropia, guardarVisitaPropia, visitaPropiaAbierta } = await import("../src/server/habitudes/visita-propia");
 const { proveedorHabitudes } = await import("../src/server/prioridades/providers/habitudes");
+const { listarVisitasEvidenciasHabitudes, reporteImpactoHabitudes } = await import("../src/server/habitudes/consultas");
+const { estadoDeUbicacion, posicionDe } = await import("../src/lib/habitudes-horario");
+const { puedeSeguirProfesores, puedeVerEvidencias } = await import("../src/lib/profesores-habitudes");
+const { reportesDeUsuario } = await import("../src/lib/reportes");
+const { menuDe, itemsDeArea, pestanasMoviles } = await import("../src/lib/nav");
+const { usuarioTienePermiso } = await import("../src/lib/rbac");
 
 await enPrueba(async (una) => {
   const persona = async (rol: "habitudes" | "dir_habitudes" | "admin", nombre: string) => ({
@@ -49,7 +56,7 @@ await enPrueba(async (una) => {
   const borrador = await visita("borrador");
   const hecha = await visita("completada");
   const auditada = await visita("auditada");
-  const cambios = { liceoId: liceo, fecha: "2026-12-02", tema: "Zz tema", tanda: "matutina", estudiantes: 9, observaciones: "", latitud: null, longitud: null };
+  const cambios = { liceoId: liceo, fecha: "2026-12-02", tema: "Zz tema", tanda: "matutina", estudiantes: 9, observaciones: "", posicion: null };
 
   const tarjetas = await proveedorHabitudes.getItems({ userId: ana.id, rol: "habitudes", hoy: "2026-12-03" } as never);
   const destino = (id: string) => tarjetas.find((t) => t.id.endsWith(id))?.href;
@@ -71,4 +78,58 @@ await enPrueba(async (una) => {
   assert.equal(await guardarVisitaPropia(hecha, ana.id, ["zz/9"], null), false);
   assert.equal(await guardarVisitaPropia(auditada, ana.id, ["zz/1"], null), false);
   console.log("✓ el borrador se termina, la registrada solo gana fotos (hasta 8) y la auditada no se toca");
+
+  // Ubicación: solo se afirma algo de la visita de hoy y con la posición del profesor.
+  const P = { lat: 19.2221, lng: -70.5296 };
+  const ubicado = String((await una("INSERT INTO habitudes_liceo (nombre, latitud, longitud) VALUES ('Zz Ubicado', $1, $2) RETURNING id", [P.lat, P.lng])).id);
+  const [hoy, ayer] = (await una("SELECT ARRAY[d::text, (d - 1)::text] AS f FROM (SELECT (now() AT TIME ZONE 'America/Santo_Domingo')::date AS d) x")).f as unknown as string[];
+  const lejos = { lat: P.lat + 0.3, lng: P.lng };
+  const guardada = async (id: string | null) => {
+    const f = await una("SELECT en_liceo, distancia_m, latitud::float8 AS lat FROM habitudes_visita_evidencia WHERE id = $1", [id]) as unknown as { en_liceo: boolean | null; distancia_m: number | null; lat: number | null };
+    return { estado: estadoDeUbicacion(f), en_liceo: f.en_liceo, conPunto: f.lat !== null };
+  };
+  const nueva = (mas: object) => crearVisitaPropia(ana.id, ["zz/1"], { ...cambios, liceoId: ubicado, fecha: hoy, ...mas });
+  const cercaHoy = await nueva({ posicion: P });
+  assert.deepEqual(await guardada(cercaHoy), { estado: "en_liceo", en_liceo: true, conPunto: true });
+  assert.deepEqual(await guardada(await nueva({ posicion: lejos })), { estado: "fuera_del_liceo", en_liceo: false, conPunto: true });
+  assert.deepEqual(await guardada(await nueva({ posicion: null })), { estado: "ubicacion_sin_comprobar", en_liceo: null, conPunto: false });
+  assert.deepEqual(await guardada(await nueva({ posicion: P, fecha: ayer })), { estado: "ubicacion_sin_comprobar", en_liceo: null, conPunto: false });
+  assert.deepEqual(await guardada(await nueva({ posicion: P, liceoId: liceo })), { estado: "ubicacion_sin_comprobar", en_liceo: null, conPunto: true });
+  const cambia = await visita("borrador");
+  assert.equal(await guardarVisitaPropia(cambia, ana.id, [], { ...cambios, liceoId: ubicado, fecha: hoy, posicion: P }), true);
+  assert.equal((await guardada(cambia)).estado, "en_liceo", "se compara con el liceo que quedó, no con el del borrador");
+  const datos = (lat: string, lng: string) => { const d = new FormData(); d.set("latitud", lat); d.set("longitud", lng); return posicionDe(d); };
+  assert.deepEqual([datos("19.2", "-70.5"), datos("hola", "-70.5"), datos("", ""), datos("95", "-70")], [{ lat: 19.2, lng: -70.5 }, null, null, null]);
+  console.log("✓ visita de hoy: en el liceo o fuera; sin GPS, de otro día o en un liceo sin punto no se afirma nada");
+
+  const suelta = await visita("borrador");
+  const ve = async (q: typeof ana, veTodo: boolean) => new Map((await listarVisitasEvidenciasHabitudes({ usuarioId: q.id, veTodo })).map((x) => [x.id, x]));
+  const [comoAna, comoBeto, comoAdmin] = [await ve(ana, false), await ve(beto, false), await ve(admin, true)];
+  assert.deepEqual([comoAna, comoBeto, comoAdmin].map((m) => m.get(cercaHoy!)?.latitud ?? null), [P.lat, null, P.lat]);
+  assert.equal(comoBeto.get(cercaHoy!)?.longitud ?? null, null);
+  assert.equal(comoAdmin.has(suelta), false);
+  console.log("✓ el punto del mapa lo ven el propio profesor y quien sigue el programa, no sus compañeros; el borrador aún no es evidencia");
+
+  const { porProfesor, evidencias } = await reporteImpactoHabitudes();
+  const fila = porProfesor.find((x) => x.id === ana.id)!;
+  assert.equal(fila.visitas, evidencias.filter((e) => e.profesor_id === ana.id).length);
+  assert.deepEqual([fila.enLiceo, fila.fuera, fila.enLiceo + fila.fuera + fila.sinComprobar], [2, 1, fila.visitas]);
+  console.log("✓ el reporte cuenta por profesor lo mismo que lista");
+
+  // Con los permisos que hay en la base, no con el reparto de fábrica.
+  const real = async (rol: "admin" | "dir_habitudes" | "habitudes") => ({
+    rol,
+    permisosRol: (await una("SELECT array_agg(p.codigo) AS c FROM rol_permiso rp JOIN rol r ON r.id = rp.rol_id JOIN permiso p ON p.id = rp.permiso_id WHERE r.nombre = $1", [rol])).c as unknown as Permiso[],
+  });
+  const [uAdmin, uDirige, uProfe] = [await real("admin"), await real("dir_habitudes"), await real("habitudes")];
+  const abre = (u: { rol: Rol; permisosRol: Permiso[] }) => [puedeVerEvidencias(u), puedeSeguirProfesores(u), reportesDeUsuario(u).some((x) => x.clave === "habitudes"), usuarioTienePermiso(u, "habitudes.evidencias.auditar")];
+  assert.deepEqual(abre(uAdmin), [true, true, true, false]);
+  assert.deepEqual(abre(uDirige), [true, true, true, true]);
+  assert.deepEqual(abre(uProfe), [true, false, false, false]);
+  const menu = (u: { rol: Rol; permisosRol: Permiso[] }) => new Set(menuDe(u.rol, new Set(u.permisosRol)).flatMap(itemsDeArea).map((i) => i.href));
+  for (const u of [uAdmin, uDirige]) assert.ok(menu(u).has("/habitudes/evidencias") && menu(u).has("/habitudes/reportes"));
+  assert.ok(menu(uProfe).has("/habitudes/evidencias") && !menu(uProfe).has("/habitudes/reportes"));
+  const abajo = (u: { rol: Rol; permisosRol: Permiso[] }) => pestanasMoviles(u.rol, new Set(u.permisosRol)).some((x) => "href" in x && x.href === "/habitudes/evidencias");
+  assert.deepEqual([abajo(uAdmin), abajo(uProfe)], [false, true]);
+  console.log("✓ Administración y la dirección abren evidencias y reporte; el profesor, solo evidencias; auditar sigue siendo de la dirección");
 });

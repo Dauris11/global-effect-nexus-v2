@@ -1,3 +1,4 @@
+import { PERMISOS_SEGUIR_PROFESORES } from "@/lib/profesores-habitudes";
 import { FORMATOS_DE } from "@/lib/exportar";
 import type { UsuarioSesion } from "@/lib/auth";
 import { esRolTotal, type Permiso } from "@/lib/rbac";
@@ -91,7 +92,7 @@ export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
   },
   "reporte-academico": { permisos: ["academico.leer"], formatos: FORMATOS_DE["reporte-academico"], entidad: "periodo", construir: () => documentoReporteAcademico() },
   "reporte-g360": { permisos: ["academico.leer"], formatos: FORMATOS_DE["reporte-g360"], entidad: "materia_360", construir: () => documentoReporte360() },
-  "reporte-habitudes": { permisos: ["habitudes.supervisar"], formatos: FORMATOS_DE["reporte-habitudes"], entidad: "visita", construir: () => documentoReporteHabitudes() },
+  "reporte-habitudes": { permisos: PERMISOS_SEGUIR_PROFESORES, formatos: FORMATOS_DE["reporte-habitudes"], entidad: "visita", construir: () => documentoReporteHabitudes() },
   "reporte-equipo": { permisos: ["usuarios.administrar"], formatos: FORMATOS_DE["reporte-equipo"], entidad: "usuario", construir: () => documentoReporteEquipo() },
   // Lo que gasta cada persona en Elly: solo owner y developer, como la página.
   "reporte-ia": { permisos: [], puede: async (usuario) => esRolTotal(usuario.rol), formatos: FORMATOS_DE["reporte-ia"], entidad: "ia", construir: () => documentoReporteIA() },

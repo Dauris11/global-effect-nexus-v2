@@ -27,6 +27,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 ## Decisiones que faltan
 
 - [ ] **Liceos escritos a mano** (27 dic 2026): de 16 expedientes, 6 tienen el liceo solo en texto y 6 un texto distinto del liceo elegido. Se revisan uno a uno desde el aviso que sale en Expedientes.
+- [ ] **Evidencias de Habitudes** (27 dic 2026): si Administración también puede auditarlas (hoy solo las ve), si el director puede auditar las suyas propias (hoy puede) y si se quiere un aviso por cada evidencia nueva (hoy se ven en Evidencias y en el reporte, sin aviso).
 - [ ] **Un patrocinio abierto de alguien que ya salió** (27 dic 2026): salió antes de que el portal los cerrara solo, así que no se tocó. Se ve en Estudiantes › Becas. Decidir si se cierra.
 - [x] **Transcripción palabra por palabra (Nova-3 de Cloudflare)** (27 dic 2026): por ahora no se activa.
 - [ ] **Niveles V1, V2 y V3 de la entrevista:** el V1 es el más crítico (padres con RD$14,000 o menos, casa de zinc o madera, vive con sus abuelos). Los elige el profesor de Habitudes; el portal no propone ninguno. Falta, si se quiere, un ejemplo para V2 y V3 (27 dic 2026).

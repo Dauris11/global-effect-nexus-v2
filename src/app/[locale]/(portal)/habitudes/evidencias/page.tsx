@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Camera, UserPlus } from "@/components/ui/icon";
+import { BarChart3, Camera, UserPlus } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
@@ -10,7 +10,8 @@ import { MiHorario } from "@/components/habitudes/horario/mi-horario";
 import { PeriodosSinClases } from "@/components/habitudes/horario/periodos-sin-clases";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link } from "@/i18n/navigation";
-import { requerirPermiso, type UsuarioSesion } from "@/lib/auth";
+import { requerirPermiso, requerirUsuario, type UsuarioSesion } from "@/lib/auth";
+import { puedeSeguirProfesores, puedeVerEvidencias } from "@/lib/profesores-habitudes";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { listarLiceosHabitudes, listarVisitasEvidenciasHabitudes } from "@/server/habitudes/consultas";
 import { bloquesDelDia, horarioDe, liceosAsignadosA, momentoRD, periodosSinClases } from "@/server/habitudes/horario";
@@ -37,10 +38,13 @@ export default async function PaginaEvidenciasHabitudes({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const usuario = await requerirPermiso("habitudes.recursos.leer");
+  const usuario = await requerirUsuario();
+
+  // Administración las revisa sin ser de Habitudes: entra por seguir a los profesores, igual que en «Profesores hoy».
+  if (!puedeVerEvidencias(usuario)) await requerirPermiso("habitudes.recursos.leer");
   const [t, visitas, liceos] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes" }),
-    listarVisitasEvidenciasHabitudes(),
+    listarVisitasEvidenciasHabitudes({ usuarioId: usuario.id, veTodo: puedeSeguirProfesores(usuario) }),
     listarLiceosHabitudes(),
   ]);
 
@@ -54,6 +58,12 @@ export default async function PaginaEvidenciasHabitudes({
               <Link href="/habitudes/visitas/registrar" className={variantesBoton({ variant: "outline", size: "sm" })}>
                 <Camera className="size-4" aria-hidden />
                 {t("tabLogVisitShort")}
+              </Link>
+            )}
+            {puedeSeguirProfesores(usuario) && (
+              <Link href="/habitudes/reportes" className={variantesBoton({ variant: "outline", size: "sm" })}>
+                <BarChart3 className="size-4" aria-hidden />
+                {t("reports.open")}
               </Link>
             )}
             {usuarioTienePermiso(usuario, "expedientes.postular") && (
@@ -98,14 +108,12 @@ async function SeccionesProfesor({ usuario, locale }: { usuario: UsuarioSesion; 
   const esDirector = usuarioTienePermiso(usuario, "habitudes.supervisar");
   if (esDirector && horario.length === 0 && asignados.length === 0) return null;
 
-  const coordenadas = Object.fromEntries(asignados.map((l) => [l.id, { lat: l.latitud, lng: l.longitud }]));
-
   return (
     <>
       {/* `habitudes` y `estados` ya viajan con los mensajes base del armazón: no hace falta otro proveedor. */}
       <section className="space-y-3">
         <h2 className="text-section">{t("miClase")}</h2>
-        <ClasesDeHoy bloques={hoy} ahora={momento.hora} coordenadas={coordenadas} />
+        <ClasesDeHoy bloques={hoy} ahora={momento.hora} />
       </section>
 
       <section className="space-y-3">

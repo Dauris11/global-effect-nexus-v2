@@ -6,6 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { CampoArchivo } from "@/components/app/campo-archivo";
 import { useToast } from "@/components/app/toaster";
+import { TuUbicacion } from "@/components/habitudes/ubicacion/tu-ubicacion";
+import { useUbicacion } from "@/components/habitudes/ubicacion/use-ubicacion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,8 +46,11 @@ export function FormularioVisita({
   const soloFotos = visita?.estado === "completada";
 
   const [liceoId, setLiceoId] = useState(visita?.liceo_id ?? liceos[0]?.id ?? "");
-  const [coordenadas, setCoordenadas] = useState<{ lat: number; lng: number } | null>(null);
-  const [detectando, setDetectando] = useState(false);
+  // A una visita ya registrada solo se le añaden fotos: su ubicación no cambia y no hay por qué pedirla.
+  const { ubicacion, reintentar } = useUbicacion(!soloFotos);
+  const [fecha, setFecha] = useState(visita?.fecha ?? hoy);
+  // Dónde está ahora solo prueba algo de la visita de hoy; el servidor aplica la misma regla.
+  const esDeHoy = fecha === hoy;
   // Las fotos suben directo a Storage al elegirlas (`CampoArchivo`): el envío ya no tiene el tope del cuerpo
   // de la acción, así que no hace falta reducirlas antes. Tras guardar, el campo se vuelve a montar vacío.
   const [subiendo, setSubiendo] = useState(false);
@@ -57,33 +62,17 @@ export function FormularioVisita({
   // es lo que la Fundación pidió (la ficha queda enlazada a la visita).
   const [guardada, setGuardada] = useState<{ id: string; liceo: string } | null>(null);
 
-  const detectar = () => {
-    if (!("geolocation" in navigator)) return;
-    setDetectando(true);
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        const pos = { lat: coords.latitude, lng: coords.longitude };
-        let mejor: HabitudesLiceo | null = null;
-        let menor = Infinity;
+  /** Solo cambia el liceo quien lo pide: la posición se lee sola, pero no elige por el profesor. */
+  const elegirElMasCercano = () => {
+    if (ubicacion.estado !== "lista") return;
+    const cercania = (l: HabitudesLiceo) =>
+      l.latitud != null && l.longitud != null ? distanciaMetros(ubicacion, { lat: l.latitud, lng: l.longitud }) : Infinity;
+    const mejor = liceos.reduce<HabitudesLiceo | null>((m, l) => (cercania(l) < (m ? cercania(m) : Infinity) ? l : m), null);
 
-        for (const l of liceos) {
-          if (l.latitud != null && l.longitud != null) {
-            const d = distanciaMetros(pos, { lat: l.latitud, lng: l.longitud });
-
-            if (d < menor) {
-              menor = d;
-              mejor = l;
-            }
-          }
-        }
-        setCoordenadas(pos);
-        if (mejor) setLiceoId(mejor.id);
-        setDetectando(false);
-      },
-      () => setDetectando(false),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
-    );
+    if (mejor) setLiceoId(mejor.id);
   };
+
+  const liceo = liceos.find((l) => l.id === liceoId);
 
   const enviar = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -94,9 +83,9 @@ export function FormularioVisita({
     if (visita) datos.set("visita_id", visita.id);
     if (!soloFotos && Number(datos.get("estudiantes_impactados")) <= 0) return setError(t("errStudents"));
     datos.set("liceo_id", liceoId);
-    if (coordenadas) {
-      datos.set("latitud", String(coordenadas.lat));
-      datos.set("longitud", String(coordenadas.lng));
+    if (esDeHoy && ubicacion.estado === "lista") {
+      datos.set("latitud", String(ubicacion.lat));
+      datos.set("longitud", String(ubicacion.lng));
     }
 
     iniciar(async () => {
@@ -104,7 +93,7 @@ export function FormularioVisita({
 
       if (res.ok && res.id) {
         avisar({ titulo: t("saved") });
-        setGuardada({ id: res.id, liceo: liceos.find((l) => l.id === liceoId)?.nombre ?? "" });
+        setGuardada({ id: res.id, liceo: liceo?.nombre ?? "" });
         setVueltaFotos((n) => n + 1);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
@@ -165,10 +154,12 @@ export function FormularioVisita({
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor="liceo">{t("school")}</Label>
-              <Button type="button" variant="ghost" size="sm" onClick={detectar} cargando={detectando}>
-                <LocateFixed aria-hidden />
-                {t("detect")}
-              </Button>
+              {esDeHoy && (
+                <Button type="button" variant="ghost" size="sm" onClick={elegirElMasCercano} disabled={ubicacion.estado !== "lista"}>
+                  <LocateFixed aria-hidden />
+                  {t("detect")}
+                </Button>
+              )}
             </div>
             <select
               id="liceo"
@@ -187,7 +178,7 @@ export function FormularioVisita({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="fecha">{t("date")}</Label>
-              <Input id="fecha" name="fecha_visita" type="date" defaultValue={visita?.fecha ?? hoy} max={hoy} required className="text-base sm:text-sm" />
+              <Input id="fecha" name="fecha_visita" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} max={hoy} required className="text-base sm:text-sm" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="n">{t("students")}</Label>
@@ -204,6 +195,17 @@ export function FormularioVisita({
               />
             </div>
           </div>
+
+          {esDeHoy ? (
+            <TuUbicacion
+              ubicacion={ubicacion}
+              reintentar={reintentar}
+              liceo={{ lat: liceo?.latitud ?? null, lng: liceo?.longitud ?? null }}
+              nombreLiceo={liceo?.nombre ?? ""}
+            />
+          ) : (
+            <p className="text-meta">{t("locationOnlyToday")}</p>
+          )}
         </>
       )}
 

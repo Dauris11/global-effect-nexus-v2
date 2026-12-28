@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario, type UsuarioSesion } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
-import { HORA_VALIDA } from "@/lib/habitudes-horario";
+import { HORA_VALIDA, posicionDe } from "@/lib/habitudes-horario";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { borrarDocumento, MAXIMO_MATERIAL, subirMaterial } from "@/lib/supabase/almacen";
 import { liceosAsignadosA } from "@/server/habitudes/horario";
@@ -188,15 +188,6 @@ export async function quitarPeriodoSinClasesAction(id: string): Promise<EstadoHo
   return { estado: "ok" };
 }
 
-/** Lee una coordenada del formulario; lo que no sea un número dentro del rango del planeta es `null`. */
-function coordenada(d: FormData, campo: string, limite: number): number | null {
-  const valor = d.get(campo);
-  if (valor === null || valor === "") return null;
-  const n = Number(valor);
-
-  return Number.isFinite(n) && Math.abs(n) <= limite ? n : null;
-}
-
 /**
  * Marca la clase de un bloque de hoy con sus fotos. Solo el propio profesor: la marca dice
  * dónde estaba ÉL, así que la dirección no marca por nadie.
@@ -207,9 +198,7 @@ export async function registrarClaseAction(datos: FormData): Promise<ResultadoCl
 
   const horarioId = texto(datos, "horario_id");
   if (!UUID.test(horarioId)) return { ok: false, codigo: "invalido" };
-  const lat = coordenada(datos, "latitud", 90);
-  const lng = coordenada(datos, "longitud", 180);
-  const posicion = lat !== null && lng !== null ? { lat, lng } : null;
+  const posicion = posicionDe(datos);
 
   // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivos` acepta los dos.
   const leidas = await leerArchivos(datos, "fotos", usuario.id);

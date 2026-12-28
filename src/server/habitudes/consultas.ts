@@ -1,7 +1,10 @@
 import { SQL_LICEO_DE_ESTUDIANTE } from "@/server/habitudes/profesores";
 import { consultar, consultarUna } from "@/lib/db";
 import { enlaceDeDocumento } from "@/lib/supabase/almacen";
+import { evidenciaPorProfesor } from "@/lib/habitudes";
 import type {
+  EvidenciaDeReporte,
+  EvidenciaPorProfesor,
   ImpactoMensual,
   ImpactoPorLiceo,
   HabitudesLiceo,
@@ -287,19 +290,10 @@ export async function listarRecursosHabitudes(
 }
 
 /**
- * Visitas de campo a liceos con registro fotográfico de evidencias.
+ * Visitas y clases ya registradas, con sus fotos. Los borradores no son evidencia todavía: su dueño los termina desde Inicio.
+ * El punto exacto donde estaba cada profesor solo lo reciben él y quien sigue el programa (`veTodo`), no sus compañeros.
  */
-export async function listarVisitasEvidenciasHabitudes(
-  liceoId?: string,
-): Promise<HabitudesVisitaEvidencia[]> {
-  const params: unknown[] = [];
-  let where = "WHERE 1=1";
-
-  if (liceoId && liceoId !== "todos") {
-    params.push(liceoId);
-    where += ` AND v.liceo_id = $${params.length}`;
-  }
-
+export async function listarVisitasEvidenciasHabitudes({ usuarioId, veTodo }: { usuarioId: string; veTodo: boolean }): Promise<HabitudesVisitaEvidencia[]> {
   const query = `
     SELECT v.id,
            v.liceo_id,
@@ -316,8 +310,10 @@ export async function listarVisitasEvidenciasHabitudes(
            v.fotos_urls,
            v.estado,
            v.creado_en::text AS creado_en,
-           v.latitud::float8 AS latitud,
-           v.longitud::float8 AS longitud,
+           CASE WHEN $2::boolean OR v.facilitador_id = $1 THEN v.latitud::float8 END AS latitud,
+           CASE WHEN $2::boolean OR v.facilitador_id = $1 THEN v.longitud::float8 END AS longitud,
+           l.latitud::float8 AS liceo_latitud,
+           l.longitud::float8 AS liceo_longitud,
            v.horario_id,
            to_char(h.hora_inicio, 'HH24:MI') AS hora_clase,
            v.en_liceo,
@@ -326,11 +322,11 @@ export async function listarVisitasEvidenciasHabitudes(
       JOIN public.habitudes_liceo l ON l.id = v.liceo_id
       JOIN public.usuario u ON u.id = v.facilitador_id
       LEFT JOIN public.habitudes_horario h ON h.id = v.horario_id
-     ${where}
+     WHERE v.estado <> 'borrador'
      ORDER BY v.fecha_visita DESC, v.creado_en DESC
   `;
 
-  const filas = await consultar<HabitudesVisitaEvidencia>(query, params);
+  const filas = await consultar<HabitudesVisitaEvidencia>(query, [usuarioId, veTodo]);
   // Las fotos guardan la ruta del bucket privado; se firman al leer, igual que
   // los recursos. Las que no se pueden firmar se omiten: mejor eso que una
   // miniatura rota.
@@ -382,8 +378,10 @@ export async function listarDocentesYEstudiantesParaAsignacion(): Promise<{
 export async function reporteImpactoHabitudes(): Promise<{
   porMes: ImpactoMensual[];
   porLiceo: ImpactoPorLiceo[];
+  porProfesor: EvidenciaPorProfesor[];
+  evidencias: EvidenciaDeReporte[];
 }> {
-  const [porMes, porLiceo] = await Promise.all([
+  const [porMes, porLiceo, evidencias] = await Promise.all([
     consultar<ImpactoMensual>(
       `SELECT to_char(m.mes, 'YYYY-MM') AS mes,
               count(v.id)::int AS visitas,
@@ -407,7 +405,18 @@ export async function reporteImpactoHabitudes(): Promise<{
         ORDER BY visitas DESC, estudiantes DESC
         LIMIT 10`,
     ),
+    // Los mismos 6 meses que la tabla por mes, para que las cuentas cuadren entre sí.
+    consultar<EvidenciaDeReporte>(
+      `SELECT v.id, v.facilitador_id AS profesor_id, u.nombre AS profesor, l.nombre AS liceo, v.fecha_visita::text AS fecha,
+              v.estudiantes_impactados AS estudiantes, coalesce(cardinality(v.fotos_urls), 0)::int AS fotos, v.en_liceo, v.distancia_m
+         FROM public.habitudes_visita_evidencia v
+         JOIN public.habitudes_liceo l ON l.id = v.liceo_id
+         JOIN public.usuario u ON u.id = v.facilitador_id
+        WHERE v.estado <> 'borrador'
+          AND v.fecha_visita >= date_trunc('month', (now() AT TIME ZONE 'America/Santo_Domingo')::date) - interval '5 months'
+        ORDER BY v.fecha_visita DESC, v.creado_en DESC`,
+    ),
   ]);
 
-  return { porMes, porLiceo };
+  return { porMes, porLiceo, porProfesor: evidenciaPorProfesor(evidencias), evidencias };
 }

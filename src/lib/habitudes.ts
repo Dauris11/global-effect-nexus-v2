@@ -1,3 +1,5 @@
+import { estadoDeUbicacion } from "@/lib/habitudes-horario";
+
 export type CategoriaHabitudes =
   | "diapositiva"
   | "guia_facilitador"
@@ -131,11 +133,13 @@ export interface HabitudesVisitaEvidencia {
   creado_en: string;
   latitud?: number | null;
   longitud?: number | null;
+  liceo_latitud?: number | null;
+  liceo_longitud?: number | null;
   /** Solo en la evidencia de una clase del horario (migración 0179). */
   horario_id?: string | null;
   /** `HH:MM` de inicio del bloque de esa clase. */
   hora_clase?: string | null;
-  /** Calculado en el servidor; `null` si el liceo no tenía ubicación. */
+  /** Calculado en el servidor; `null` si no se pudo comprobar. Se lee con `estadoDeUbicacion`. */
   en_liceo?: boolean | null;
   distancia_m?: number | null;
 }
@@ -152,6 +156,49 @@ export interface ImpactoMensual {
   mes: string;
   visitas: number;
   estudiantes: number;
+}
+
+/** Una visita o clase del reporte, con lo que prueba: sus fotos y dónde estaba el profesor. */
+export interface EvidenciaDeReporte {
+  id: string;
+  profesor_id: string;
+  profesor: string;
+  liceo: string;
+  fecha: string;
+  estudiantes: number;
+  fotos: number;
+  en_liceo: boolean | null;
+  distancia_m: number | null;
+}
+
+export interface EvidenciaPorProfesor {
+  id: string;
+  profesor: string;
+  visitas: number;
+  estudiantes: number;
+  conFotos: number;
+  enLiceo: number;
+  fuera: number;
+  sinComprobar: number;
+}
+
+export function evidenciaPorProfesor(evidencias: readonly EvidenciaDeReporte[]): EvidenciaPorProfesor[] {
+  const filas = new Map<string, EvidenciaPorProfesor>();
+
+  for (const e of evidencias) {
+    const f = filas.get(e.profesor_id) ?? { id: e.profesor_id, profesor: e.profesor, visitas: 0, estudiantes: 0, conFotos: 0, enLiceo: 0, fuera: 0, sinComprobar: 0 };
+    const estado = estadoDeUbicacion(e);
+
+    f.visitas += 1;
+    f.estudiantes += e.estudiantes;
+    if (e.fotos > 0) f.conFotos += 1;
+    if (estado === "en_liceo") f.enLiceo += 1;
+    else if (estado === "fuera_del_liceo") f.fuera += 1;
+    else f.sinComprobar += 1;
+    filas.set(e.profesor_id, f);
+  }
+
+  return [...filas.values()].sort((a, b) => b.visitas - a.visitas || a.profesor.localeCompare(b.profesor));
 }
 
 export interface ImpactoPorLiceo {

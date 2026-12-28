@@ -2,6 +2,7 @@ import { CalendarCheck, ChevronDown, Clock, MapPin } from "@/components/ui/icon"
 import { getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/app/status-badge";
+import { VerEnMapa } from "@/components/habitudes/ubicacion/ver-en-mapa";
 import { MiHorario } from "@/components/habitudes/horario/mi-horario";
 import { fechaCorta } from "@/lib/fechas";
 import type { ProfesorMonitoreoItem } from "@/lib/habitudes";
@@ -65,6 +66,7 @@ export async function TarjetaProfesorHoy({
                   {b.distancia_m != null && ` · ${t("aMetros", { m: b.distancia_m })}`}
                 </span>
               )}
+              <VerEnMapa evidencia={{ ...b, liceo: b.liceo_nombre, profesor: b.profesor_nombre }} />
               {b.sin_clases && b.motivo_sin_clases && <span className="text-meta w-full">{b.motivo_sin_clases}</span>}
             </li>
           ))}</Paginado>

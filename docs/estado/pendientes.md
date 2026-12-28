@@ -13,6 +13,10 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 **Comprobado el 22 dic 2026 (abierto)**
 
+- [x] **Mapa y evidencia en las visitas de Habitudes** (27 dic 2026, sin migración ni cambio de permisos; pruebas: `probar-habitudes-alcance-bd.ts` y `probar-habitudes-horario-bd.ts`):
+  mapa del liceo y del profesor al registrar una visita, al marcar una clase, en la galería y en «Profesores hoy»; la visita también guarda distancia y «en el liceo» (`visita-propia.ts`);
+  Administración abre Evidencias y el reporte de Habitudes (antes no entraba a ninguna), que ahora trae la evidencia por profesor. Los borradores ya no salen en la galería como «Completada».
+- [ ] Habitudes, mapa: falta verlo con sesión en un teléfono real (permiso de ubicación, fotos con la cámara) y revisar que los 7 liceos estén bien puestos en el mapa: de ese punto depende «en el liceo».
 - [x] **Cuatro reglas que se contradecían** (27 dic 2026, sin migración; prueba: `scripts/probar-coherencia-fundacion-bd.ts`):
   (1) las clases de 360 son de la Fundación: el mínimo de 2 por cuatrimestre, el recordatorio y «quién eligió» cuentan solo 360 y por tanda (`src/server/global360/minimo.ts`), con la lista de becados a los que les faltan en Global Effect 360 › Prematrícula y en Elly (`becados_sin_clases_360`);
   (2) al activar a alguien de la Academia se conserva su fecha de entrada en el historial (`entrada-academia.ts`): sus faltas a la reunión no desaparecen y esos meses no piden servicio;

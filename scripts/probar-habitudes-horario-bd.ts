@@ -1,15 +1,13 @@
 // Prueba del horario de Habitudes contra la base: crear un bloque (y que un solape se rechace),
 // que un período sin clases apague el bloque esperado ese día, y que la distancia al liceo la
 // calcule el servidor (en el liceo → true; lejos → false; liceo sin ubicación → null).
-// Crea un profesor y dos liceos TEMPORALES y los borra al final.
+// Todo dentro de una transacción que se deshace: no deja nada en la base compartida.
 // Uso: npx tsx scripts/probar-habitudes-horario-bd.ts
 import assert from "node:assert/strict";
 
-import { config } from "dotenv";
+import { enPrueba } from "./base-en-transaccion";
 
-config({ path: ".env.local" });
-
-const { consultar, consultarUna, pool } = await import("../src/lib/db");
+const { consultarUna } = await import("../src/lib/db");
 const { bloquesDelDia } = await import("../src/server/habitudes/horario");
 const { guardarBloqueEnBase, registrarClaseEnBase } = await import("../src/server/habitudes/horario-nucleo");
 const { estadoDeBloque, RADIO_EN_LICEO_M } = await import("../src/lib/habitudes-horario");
@@ -20,6 +18,7 @@ const MARTES = "2026-12-08";
 // Liceo de prueba en el centro de La Vega (dentro de los límites de la provincia).
 const LICEO = { lat: 19.2221, lng: -70.5296 };
 
+await enPrueba(async () => {
 const rol = await consultarUna<{ id: string }>(`SELECT id FROM rol WHERE nombre = 'habitudes'`);
 assert.ok(rol, "no existe el rol habitudes");
 const profesor = await consultarUna<{ id: string }>(
@@ -36,9 +35,6 @@ const liceoSinPunto = await consultarUna<{ id: string }>(
 );
 assert.ok(liceo && liceoSinPunto);
 
-let fallo: unknown = null;
-
-try {
   const base = { id: null, profesorId: profesor.id, creadoPor: profesor.id };
   const lunes = await guardarBloqueEnBase({ ...base, liceoId: liceo.id, dia: 1, inicio: "08:00", fin: "10:00" });
   assert.ok(lunes.ok, "se crea el bloque del lunes");
@@ -127,18 +123,9 @@ try {
   });
   assert.deepEqual(ajena, { ok: false, codigo: "ajeno" });
   console.log("✓ nadie marca la clase de otro profesor");
-} catch (error) {
-  fallo = error;
-} finally {
-  await consultar(`DELETE FROM habitudes_visita_evidencia WHERE facilitador_id = $1`, [profesor.id]);
-  await consultar(`DELETE FROM habitudes_horario WHERE profesor_id = $1`, [profesor.id]);
-  await consultar(`DELETE FROM habitudes_liceo WHERE id = ANY($1::uuid[])`, [[liceo.id, liceoSinPunto.id]]);
-  await consultar(`DELETE FROM usuario WHERE id = $1`, [profesor.id]);
-  await pool.end();
-}
 
-if (fallo) {
-  console.error(fallo);
-  process.exit(1);
-}
-console.log("Todo bien.");
+  const sinGps = await marca(lunes.id, null);
+  assert.ok(sinGps.ok);
+  assert.equal(estadoDeBloque({ sin_clases: false, evidencia_id: "x", en_liceo: false, distancia_m: null, hora_inicio: "08:00" }, "09:00"), "ubicacion_sin_comprobar");
+  console.log("✓ quien no compartió su ubicación queda «sin comprobar», no «fuera del liceo»");
+});

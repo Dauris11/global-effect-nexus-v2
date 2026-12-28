@@ -88,11 +88,12 @@ export async function estudiantesDeProfesor(id: string): Promise<EstudianteDePro
   return filas.map((f) => ({ ...f, foto: urlDeAvatar(f.foto) }));
 }
 
-export type VisitaDeProfesor = { id: string; fecha: string; liceo: string; tema: string; estudiantes: number };
+export type VisitaDeProfesor = { id: string; fecha: string; liceo: string; tema: string; estudiantes: number; fotos: number; en_liceo: boolean | null; distancia_m: number | null };
 
 export async function visitasDeProfesor(id: string): Promise<VisitaDeProfesor[]> {
   return consultar<VisitaDeProfesor>(
-    `SELECT v.id, v.fecha_visita::text AS fecha, l.nombre AS liceo, v.tema_impartido AS tema, v.estudiantes_impactados AS estudiantes
+    `SELECT v.id, v.fecha_visita::text AS fecha, l.nombre AS liceo, v.tema_impartido AS tema, v.estudiantes_impactados AS estudiantes,
+            coalesce(cardinality(v.fotos_urls), 0)::int AS fotos, v.en_liceo, v.distancia_m
        FROM habitudes_visita_evidencia v JOIN habitudes_liceo l ON l.id = v.liceo_id
       WHERE v.facilitador_id = $1 AND v.estado <> 'borrador'
       ORDER BY v.fecha_visita DESC, v.creado_en DESC LIMIT 8`,

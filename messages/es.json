@@ -77,7 +77,9 @@
       },
       "vivienda": {
         "titulo": "Ubicación de la vivienda"
-      }
+      },
+      "comprobacion": "Mapa del liceo y de la ubicación del profesor",
+      "radio": "El círculo marca los {m} m que cuentan como «en el liceo»"
     },
     "formularioGuiado": {
       "modo": "Cómo quieres llenar este formulario",
@@ -1775,7 +1777,8 @@
     "leyendo": "Leyendo",
     "por_revisar": "Por revisar",
     "sin_expediente": "Sin expediente",
-    "sin_record": "Sin récord"
+    "sin_record": "Sin récord",
+    "ubicacion_sin_comprobar": "Ubicación sin comprobar"
   },
   "listas": {
     "asientos": {
@@ -10380,7 +10383,8 @@
       "savedHint": "¿Conociste a un estudiante para la Academia? Recluta desde esta visita y su ficha quedará enlazada a ella.",
       "recruitFromVisit": "Reclutar estudiante de esta visita",
       "logAnother": "Registrar otra visita",
-      "addPhotos": "Añadir fotos a la visita"
+      "addPhotos": "Añadir fotos a la visita",
+      "locationOnlyToday": "La ubicación solo se comprueba en las visitas de hoy."
     },
     "schools": {
       "school": "Liceo",
@@ -10418,7 +10422,19 @@
       "viewBars": "Barras",
       "viewTrend": "Tendencia",
       "school": "Liceo",
-      "month": "Mes"
+      "month": "Mes",
+      "open": "Reporte",
+      "byTeacher": "Evidencia por profesor (últimos 6 meses)",
+      "evidenceList": "Visitas y clases (últimos 6 meses)",
+      "teacher": "Profesor",
+      "withPhotos": "Con fotos",
+      "atSchool": "En el liceo",
+      "away": "Fuera del liceo",
+      "unverified": "Sin comprobar",
+      "date": "Fecha",
+      "photos": "Fotos",
+      "location": "Ubicación",
+      "meters": "Metros"
     },
     "type_pptx": "PPTX",
     "type_pdf": "PDF",
@@ -10652,7 +10668,7 @@
       "miHorario": "Mi horario",
       "periodos": "Períodos sin clases",
       "hoyVacio": "Hoy no tienes clases en tu horario",
-      "hoyVacioDesc": "Si das clases hoy, agrega el bloque en «Mi horario».",
+      "hoyVacioDesc": "Si das clases hoy, sube la evidencia aquí. Para que tus clases salgan solas cada semana, agrégalas en «Mi horario».",
       "marcadaA": "Marcada a las {hora} · {fotos} fotos",
       "aMetros": "a {m} m",
       "agregarFotos": "Agregar fotos",
@@ -10730,7 +10746,11 @@
       },
       "buscarProfesor": "Buscar profesor",
       "equipoVacio": "Ningún profesor coincide",
-      "equipoVacioDesc": "Cambia el filtro o la búsqueda. Los profesores se dan de alta en Usuarios."
+      "equipoVacioDesc": "Cambia el filtro o la búsqueda. Los profesores se dan de alta en Usuarios.",
+      "actualizarUbicacion": "Actualizar",
+      "verEnMapa": "Ver en el mapa",
+      "mapaTitulo": "{profesor} · {liceo}",
+      "subirSinHorario": "Subir evidencia de una clase"
     },
     "liceosGestion": {
       "subtitulo": "Crea los liceos, asigna a cada profesor y fija su ubicación exacta en el mapa.",
@@ -15140,7 +15160,8 @@
     "sinVisitas": "Sin visitas registradas",
     "alumnos": "{n, plural, one {# estudiante} other {# estudiantes}}",
     "horario": "Horario semanal",
-    "sinHorario": "Sin clases en el horario"
+    "sinHorario": "Sin clases en el horario",
+    "fotos": "{n, plural, =0 {Sin fotos} one {# foto} other {# fotos}}"
   },
   "recorrido": {
     "elly": "Elly",
@@ -15198,10 +15219,10 @@
       "profesoresHoy": "Mira dónde debe estar cada profesor hoy y si llegó.",
       "materialesVer": "Abre y descarga los materiales de clase.",
       "materialesSubir": "Sube materiales para los demás profesores.",
-      "evidenciasVer": "Consulta las evidencias de las clases.",
+      "evidenciasVer": "Mira las fotos de cada visita y dónde estaba el profesor en el mapa.",
       "evidenciasSubir": "Marca tu clase de hoy y sube su evidencia.",
       "evidenciasAuditar": "Revisa cada evidencia y di si es correcta.",
-      "impactoVer": "Mira el impacto por mes y por liceo, y expórtalo.",
+      "impactoVer": "Mira el impacto y la evidencia por profesor, y expórtalo.",
       "contaMapa": "Mira el mapa del módulo y sus comprobaciones, sin cifras.",
       "contaInicio": "Mira lo que vence o espera aprobación.",
       "asientosVer": "Consulta los asientos y de dónde salió cada uno.",

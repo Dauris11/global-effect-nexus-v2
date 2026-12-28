@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
-import { Building2, UserPlus, UsersRound } from "@/components/ui/icon";
+import { Building2, Images, UserPlus, UsersRound } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
+import { StatusBadge } from "@/components/app/status-badge";
 import { PageContainer } from "@/components/app/page-container";
 import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link } from "@/i18n/navigation";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirPermiso, requerirUsuario } from "@/lib/auth";
+import { fechaCorta } from "@/lib/fechas";
+import { estadoDeUbicacion } from "@/lib/habitudes-horario";
+import { puedeSeguirProfesores } from "@/lib/profesores-habitudes";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { reporteImpactoHabitudes } from "@/server/habitudes/consultas";
 
@@ -33,11 +37,15 @@ export default async function PaginaReportesHabitudes({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const usuario = await requerirPermiso("habitudes.supervisar");
-  const [t, tr, th, reporte] = await Promise.all([
+  const usuario = await requerirUsuario();
+
+  if (!puedeSeguirProfesores(usuario)) await requerirPermiso("habitudes.supervisar");
+  const idioma = locale === "en" ? "en" : "es";
+  const [t, tr, th, te, reporte] = await Promise.all([
     getTranslations({ locale, namespace: "nav" }),
     getTranslations({ locale, namespace: "habitudes.reports" }),
     getTranslations({ locale, namespace: "habitudes" }),
+    getTranslations({ locale, namespace: "estados" }),
     reporteImpactoHabitudes(),
   ]);
 
@@ -55,6 +63,10 @@ export default async function PaginaReportesHabitudes({
         intro={th("pageSubtitle")}
         secondaryActions={
           <div className="no-imprimir flex flex-wrap items-center gap-2">
+            <Link href="/habitudes/evidencias" className={variantesBoton({ variant: "outline", size: "sm" })}>
+              <Images className="size-4" aria-hidden />
+              {t("evidences")}
+            </Link>
             <Link href="/habitudes/liceos" className={variantesBoton({ variant: "outline", size: "sm" })}>
               <Building2 className="size-4" aria-hidden />
               {t("schools")}
@@ -94,6 +106,34 @@ export default async function PaginaReportesHabitudes({
         vacio={tr("empty")}
         columnas={[{ etiqueta: tr("school") }, { etiqueta: tr("visits"), numero: true }, { etiqueta: tr("students"), numero: true }]}
         filas={reporte.porLiceo.map((l) => [l.liceo, l.visitas, l.estudiantes])}
+      />
+
+      <TablaReporte
+        titulo={tr("byTeacher")}
+        vacio={tr("empty")}
+        columnas={[
+          { etiqueta: tr("teacher") },
+          ...["visits", "withPhotos", "atSchool", "away", "unverified", "students"].map((c) => ({ etiqueta: tr(c), numero: true })),
+        ]}
+        filas={reporte.porProfesor.map((p) => [p.profesor, p.visitas, p.conFotos, p.enLiceo, p.fuera, p.sinComprobar, p.estudiantes])}
+      />
+
+      <TablaReporte
+        titulo={tr("evidenceList")}
+        vacio={tr("empty")}
+        columnas={[
+          { etiqueta: tr("date") },
+          { etiqueta: tr("teacher") },
+          { etiqueta: tr("school") },
+          { etiqueta: tr("students"), numero: true },
+          { etiqueta: tr("photos"), numero: true },
+          { etiqueta: tr("location") },
+          { etiqueta: tr("meters"), numero: true },
+        ]}
+        filas={reporte.evidencias.map((e) => [
+          fechaCorta(e.fecha, idioma), e.profesor, e.liceo, e.estudiantes, e.fotos, <StatusBadge key={e.id} status={estadoDeUbicacion(e)} />, e.distancia_m ?? "—",
+        ])}
+        exportar={reporte.evidencias.map((e) => [e.fecha, e.profesor, e.liceo, e.estudiantes, e.fotos, te(estadoDeUbicacion(e)), e.distancia_m])}
       />
     </PageContainer>
   );

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { AlertCircle, Camera, Clock, LocateFixed, MapPin } from "@/components/ui/icon";
+import { useState, useTransition } from "react";
+import { AlertCircle, Camera, Clock, MapPin } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { CampoArchivo } from "@/components/app/campo-archivo";
@@ -10,20 +10,20 @@ import { Paginado } from "@/components/app/paginado";
 import { SidePanelForm } from "@/components/app/side-panel-form";
 import { StatusBadge } from "@/components/app/status-badge";
 import { useToast } from "@/components/app/toaster";
+import { TuUbicacion } from "@/components/habitudes/ubicacion/tu-ubicacion";
+import { useUbicacion } from "@/components/habitudes/ubicacion/use-ubicacion";
 import { Button } from "@/components/ui/button";
+import { variantesBoton } from "@/components/ui/button-variantes";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useRouter } from "@/i18n/navigation";
-import { estadoDeBloque, evaluarUbicacion, sePuedeMarcar, type BloqueDelDia } from "@/lib/habitudes-horario";
+import { Link, useRouter } from "@/i18n/navigation";
+import { estadoDeBloque, sePuedeMarcar, type BloqueDelDia } from "@/lib/habitudes-horario";
 import { registrarClaseAction } from "@/server/habitudes/horario-acciones";
 
 /** Tope de `registrarClaseAction` (`MAXIMO_FOTOS`) y los formatos que admite (`TIPOS_FOTO`). */
 const MAXIMO_FOTOS = 8;
 const EXTENSIONES_FOTO = ["jpg", "jpeg", "png"];
-
-type Coordenadas = Record<string, { lat: number | null; lng: number | null }>;
-type Ubicacion = { estado: "buscando" } | { estado: "lista"; lat: number; lng: number } | { estado: "sin_permiso" };
 
 /**
  * «Mi clase de ahora y las próximas de hoy» del profesor. Cada bloque muestra su estado y, si
@@ -31,12 +31,25 @@ type Ubicacion = { estado: "buscando" } | { estado: "lista"; lat: number; lng: n
  * abrirse y enseña una estimación de la distancia al liceo; la que vale es la que recalcula el
  * servidor con las coordenadas guardadas del liceo.
  */
-export function ClasesDeHoy({ bloques, ahora, coordenadas }: { bloques: BloqueDelDia[]; ahora: string; coordenadas: Coordenadas }) {
+export function ClasesDeHoy({ bloques, ahora }: { bloques: BloqueDelDia[]; ahora: string }) {
   const t = useTranslations("habitudes.horario");
   const [bloqueAbierto, setBloqueAbierto] = useState<BloqueDelDia | null>(null);
 
   if (bloques.length === 0) {
-    return <EmptyState icon={Clock} title={t("hoyVacio")} description={t("hoyVacioDesc")} readOnly />;
+    // Sin horario puesto también se da clase: la visita se registra igual, con sus fotos y su ubicación.
+    return (
+      <EmptyState
+        icon={Clock}
+        title={t("hoyVacio")}
+        description={t("hoyVacioDesc")}
+        action={
+          <Link href="/habitudes/visitas/registrar" className={variantesBoton({ size: "lg" })}>
+            <Camera aria-hidden />
+            {t("subirSinHorario")}
+          </Link>
+        }
+      />
+    );
   }
 
   // La «de ahora» es la primera que ya se puede marcar y sigue sin marca; si no, la próxima.
@@ -93,7 +106,6 @@ export function ClasesDeHoy({ bloques, ahora, coordenadas }: { bloques: BloqueDe
         <PanelMarcarClase
           key={bloqueAbierto.id}
           bloque={bloqueAbierto}
-          liceo={coordenadas[bloqueAbierto.liceo_id] ?? { lat: null, lng: null }}
           alCerrar={() => setBloqueAbierto(null)}
         />
       )}
@@ -103,46 +115,21 @@ export function ClasesDeHoy({ bloques, ahora, coordenadas }: { bloques: BloqueDe
 
 function PanelMarcarClase({
   bloque,
-  liceo,
   alCerrar,
 }: {
   bloque: BloqueDelDia;
-  liceo: { lat: number | null; lng: number | null };
   alCerrar: () => void;
 }) {
   const t = useTranslations("habitudes.horario");
   const router = useRouter();
   const avisar = useToast();
-  const [ubicacion, setUbicacion] = useState<Ubicacion>({ estado: "buscando" });
+  const { ubicacion, reintentar } = useUbicacion();
   // Las fotos suben directo a Storage al elegirlas (`CampoArchivo`): sin el tope del cuerpo de la acción ya no
   // hace falta reducirlas antes. Aquí solo se cuentan, para el aviso de «sin fotos».
   const [cuantasFotos, setCuantasFotos] = useState(0);
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, iniciar] = useTransition();
-
-  const pedir = () =>
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => setUbicacion({ estado: "lista", lat: coords.latitude, lng: coords.longitude }),
-      () => setUbicacion({ estado: "sin_permiso" }),
-      // Sin caché: una posición de hace un rato es justo lo que no sirve para decir dónde está ahora.
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-    );
-
-  const leerUbicacion = () => {
-    if (!("geolocation" in navigator)) return setUbicacion({ estado: "sin_permiso" });
-    setUbicacion({ estado: "buscando" });
-    pedir();
-  };
-
-  // La ubicación se pide sola al abrir el panel: el profesor no tiene que acordarse.
-  useEffect(() => {
-    if ("geolocation" in navigator) pedir();
-    else queueMicrotask(() => setUbicacion({ estado: "sin_permiso" }));
-  }, []);
-
-  const estimada =
-    ubicacion.estado === "lista" ? evaluarUbicacion(liceo, { lat: ubicacion.lat, lng: ubicacion.lng }) : null;
 
   const enviar = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -163,7 +150,7 @@ function PanelMarcarClase({
       if (!res.ok) return setError(t(`errores.${res.codigo}`));
       avisar({
         titulo:
-          res.en_liceo === true ? t("guardadaEnLiceo") : res.en_liceo === false ? t("guardadaFuera") : t("guardada"),
+          res.en_liceo === true ? t("guardadaEnLiceo") : res.en_liceo === false && res.distancia_m != null ? t("guardadaFuera") : t("guardada"),
       });
       alCerrar();
       router.refresh();
@@ -193,24 +180,7 @@ function PanelMarcarClase({
         </>
       }
     >
-      <div className="flex items-start gap-3 rounded-control border border-linea p-3" aria-live="polite">
-        <LocateFixed aria-hidden className="mt-0.5 size-5 shrink-0 text-tinta-2" />
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-label">{t("tuUbicacion")}</p>
-          <p className="text-meta">
-            {ubicacion.estado === "buscando" && t("buscandoUbicacion")}
-            {ubicacion.estado === "sin_permiso" && t("sinUbicacion")}
-            {estimada && estimada.distancia_m == null && t("liceoSinUbicacion")}
-            {estimada && estimada.distancia_m != null && t("aMetrosDelLiceo", { m: estimada.distancia_m })}
-          </p>
-        </div>
-        {estimada?.en_liceo != null && <StatusBadge status={estimada.en_liceo ? "en_liceo" : "fuera_del_liceo"} />}
-        {ubicacion.estado === "sin_permiso" && (
-          <Button type="button" variant="ghost" size="sm" onClick={leerUbicacion}>
-            {t("reintentar")}
-          </Button>
-        )}
-      </div>
+      <TuUbicacion ubicacion={ubicacion} reintentar={reintentar} liceo={{ lat: bloque.liceo_latitud, lng: bloque.liceo_longitud }} nombreLiceo={bloque.liceo_nombre} />
 
       {/* Sin `capture`: en el celular el selector ofrece la cámara y la galería a la vez. */}
       <CampoArchivo

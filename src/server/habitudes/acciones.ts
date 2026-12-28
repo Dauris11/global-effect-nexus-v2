@@ -6,6 +6,7 @@ import { registrar } from "@/lib/auditoria";
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { consultar, consultarUna } from "@/lib/db";
 import { estaEnLaVega } from "@/lib/la-vega-geografia";
+import { posicionDe } from "@/lib/habitudes-horario";
 import {
   esRolTotal,
   usuarioTienePermiso,
@@ -13,7 +14,7 @@ import {
 import { borrarDocumento, MAXIMO_MATERIAL, subirMaterial } from "@/lib/supabase/almacen";
 import { leerArchivo, leerArchivos } from "@/server/subidas/leer";
 import { vistaPreviaDeArchivo } from "@/server/habitudes/vista-previa";
-import { guardarVisitaPropia, MAXIMO_FOTOS_VISITA, visitaPropiaAbierta, type DatosVisita } from "@/server/habitudes/visita-propia";
+import { crearVisitaPropia, guardarVisitaPropia, MAXIMO_FOTOS_VISITA, visitaPropiaAbierta, type DatosVisita } from "@/server/habitudes/visita-propia";
 import { etiquetaDePrioridades } from "@/server/prioridades/motor";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { fechaHoyRD } from "@/lib/transporte";
@@ -334,10 +335,6 @@ export async function registrarVisitaLiceoAction(
   const estudiantes = parseInt(String(datos.get("estudiantes_impactados") ?? "0"), 10) || 0;
   const observaciones = String(datos.get("observaciones") ?? "").trim().slice(0, 1200);
   const fotosRaw = String(datos.get("fotos_urls") ?? "").trim();
-  const latitudRaw = datos.get("latitud");
-  const longitudRaw = datos.get("longitud");
-  const latitud = latitudRaw ? parseFloat(String(latitudRaw)) : null;
-  const longitud = longitudRaw ? parseFloat(String(longitudRaw)) : null;
 
   if (!liceoId) return { ok: false, mensaje: "Debes seleccionar el centro educativo visitado." };
   if (estudiantes <= 0) return { ok: false, mensaje: "Indica la cantidad estimada de estudiantes asistentes." };
@@ -359,21 +356,17 @@ export async function registrarVisitaLiceoAction(
   fotosUrls.push(...subidas.rutas);
 
   try {
-    const res = await consultarUna<{ id: string }>(
-      `INSERT INTO public.habitudes_visita_evidencia (
-         liceo_id, facilitador_id, fecha_visita, tema_impartido, tanda, estudiantes_impactados, observaciones, fotos_urls, estado, latitud, longitud
-       ) VALUES ($1, $2, $3::date, $4, $5, $6, NULLIF($7, ''), $8, 'completada', $9, $10)
-       RETURNING id`,
-      [liceoId, usuario.id, fechaVisita, temaImpartido, tanda, estudiantes, observaciones, fotosUrls, latitud, longitud],
-    );
+    const id = await crearVisitaPropia(usuario.id, fotosUrls, {
+      liceoId, fecha: fechaVisita, tema: temaImpartido, tanda, estudiantes, observaciones, posicion: posicionDe(datos),
+    });
 
-    if (!res) return { ok: false, mensaje: "No se pudo registrar la visita." };
+    if (!id) return { ok: false, mensaje: "No se pudo registrar la visita." };
 
     await registrar({
       usuarioId: usuario.id,
       accion: "habitudes.visita.creada",
       entidad: "habitudes_visita_evidencia",
-      entidadId: res.id,
+      entidadId: id,
       datos: { liceoId, estudiantes, temaImpartido },
     });
 
@@ -382,7 +375,7 @@ export async function registrarVisitaLiceoAction(
     return {
       ok: true,
       mensaje: "Visita y evidencias registradas exitosamente.",
-      id: res.id,
+      id,
     };
   } catch (err) {
     console.error("[habitudes] Error al registrar visita:", err);
@@ -407,10 +400,6 @@ export async function completarVisitaLiceoAction(datos: FormData): Promise<Accio
 
   if (!visita) return noDisponible;
 
-  const coordenada = (campo: string) => {
-    const valor = parseFloat(String(datos.get(campo) ?? ""));
-    return Number.isFinite(valor) ? valor : null;
-  };
   const cambios: DatosVisita | null =
     visita.estado === "borrador"
       ? {
@@ -420,8 +409,7 @@ export async function completarVisitaLiceoAction(datos: FormData): Promise<Accio
           tanda: String(datos.get("tanda") ?? visita.tanda),
           estudiantes: parseInt(String(datos.get("estudiantes_impactados") ?? "0"), 10) || 0,
           observaciones: String(datos.get("observaciones") ?? "").trim().slice(0, 1200),
-          latitud: coordenada("latitud"),
-          longitud: coordenada("longitud"),
+          posicion: posicionDe(datos),
         }
       : null;
 

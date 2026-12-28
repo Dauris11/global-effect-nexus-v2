@@ -6,6 +6,11 @@ import { usuarioTienePermiso, type Permiso, type UsuarioConPermisos } from "@/li
  */
 export const PERMISOS_SEGUIR_PROFESORES = ["habitudes.supervisar", "expedientes.leer"] as const satisfies readonly Permiso[];
 
+/** Quién abre la galería de evidencias: el equipo de Habitudes y, para revisar, quien sigue a los profesores. */
+export const PERMISOS_VER_EVIDENCIAS = ["habitudes.recursos.leer", ...PERMISOS_SEGUIR_PROFESORES] as const satisfies readonly Permiso[];
+
+export const puedeVerEvidencias = (usuario: UsuarioConPermisos): boolean => PERMISOS_VER_EVIDENCIAS.some((p) => usuarioTienePermiso(usuario, p));
+
 /**
  * Quién abre la precalificación y el reclutamiento: quien recluta y, solo para ver, quien ya lee todos los expedientes
  * (Administración, decisión del 27 dic 2026). Escribir sigue pidiendo `expedientes.postular` en cada acción.

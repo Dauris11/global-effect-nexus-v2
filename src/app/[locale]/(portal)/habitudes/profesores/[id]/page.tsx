@@ -19,6 +19,7 @@ import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { coincideNombre } from "@/lib/coincide-nombre";
 import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
 import { fechaCorta } from "@/lib/fechas";
+import { estadoDeUbicacion } from "@/lib/habitudes-horario";
 import { puedeSeguirProfesores, puedeVerReclutamiento } from "@/lib/profesores-habitudes";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { horarioDe } from "@/server/habitudes/horario";
@@ -136,6 +137,10 @@ export default async function PaginaProfesorHabitudes({
                   <span className="min-w-0">
                     <span className="text-body block font-medium break-words">{v.tema}</span>
                     <span className="text-meta block">{v.liceo} · {t("alumnos", { n: v.estudiantes })}</span>
+                    <span className="text-meta mt-1 flex flex-wrap items-center gap-2 tabular-nums">
+                      <StatusBadge status={estadoDeUbicacion(v)} />
+                      {t("fotos", { n: v.fotos })}
+                    </span>
                   </span>
                   <span className="text-meta shrink-0 whitespace-nowrap">{fechaCorta(v.fecha, idioma)}</span>
                 </li>

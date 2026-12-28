@@ -72,6 +72,8 @@ export async function bloquesDelDia({
             v.id AS evidencia_id,
             v.en_liceo,
             v.distancia_m,
+            v.latitud::float8 AS latitud, v.longitud::float8 AS longitud,
+            l.latitud::float8 AS liceo_latitud, l.longitud::float8 AS liceo_longitud,
             to_char(v.hora_registro AT TIME ZONE 'America/Santo_Domingo', 'HH24:MI') AS hora_marca,
             coalesce(cardinality(v.fotos_urls), 0)::int AS fotos
        FROM m

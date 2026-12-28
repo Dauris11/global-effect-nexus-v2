@@ -184,6 +184,7 @@ export const MAPA_ESTADOS = {
   en_liceo: "success",
   fuera_del_liceo: "danger",
   marcada_sin_ubicacion: "info",
+  ubicacion_sin_comprobar: "neutral",
   sin_marcar: "warning",
   sin_clases: "neutral",
   proxima: "info",

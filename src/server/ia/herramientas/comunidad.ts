@@ -15,7 +15,8 @@ import { MODOS_ENVIO, modoDeEnvio } from "@/lib/correos-patrocinador";
 import { cartasPorRevisar } from "@/server/correos/consultas";
 import { reenviarCarta } from "@/server/correos/procesar";
 import { listarPrecalificaciones } from "@/server/habitudes/precalificacion";
-import { estudiantesDeProfesor, profesoresHabitudes } from "@/server/habitudes/profesores";
+import { estadoDeUbicacion } from "@/lib/habitudes-horario";
+import { estudiantesDeProfesor, profesoresHabitudes, visitasDeProfesor } from "@/server/habitudes/profesores";
 import { parametros } from "@/server/parametros/consultas";
 import { encolarCorreoAPatrocinador } from "@/server/patrocinadores/renovacion";
 import { guardarRecordatorios } from "@/server/push/recordatorios";
@@ -288,8 +289,8 @@ const verPrecalificacion: Herramienta = {
 const profesoresDeHabitudes: Herramienta = {
   nombre: "ver_profesores_habitudes",
   descripcion:
-    "Los profesores de Habitudes: sus liceos, cuántos estudiantes tienen en precalificación, por entrevistar, en proceso y becados, y su última visita. Con profesor_id, además los estudiantes que trajo y su situación. " +
-    "La pantalla es /habitudes/profesores.",
+    "Los profesores de Habitudes: sus liceos, cuántos estudiantes tienen en precalificación, por entrevistar, en proceso y becados, y su última visita. Con profesor_id, además los estudiantes que trajo y su situación, y sus últimas visitas con cuántas fotos subió y si estaba en el liceo. " +
+    "La pantalla es /habitudes/profesores; las fotos y el mapa están en /habitudes/evidencias, y el reporte en /habitudes/reportes.",
   esquema: { type: "object", properties: { profesor_id: { type: "string", description: "Id del profesor, de esta misma herramienta." } } },
   nivel: "automatica",
   algunPermiso: PERMISOS_SEGUIR_PROFESORES,
@@ -299,7 +300,7 @@ const profesoresDeHabitudes: Herramienta = {
     const profesores = await profesoresHabitudes(id);
 
     if (profesores.length === 0) return { ok: true, texto: "No hay profesores de Habitudes que coincidan." };
-    const estudiantes = id ? await estudiantesDeProfesor(id) : null;
+    const [estudiantes, visitas] = id ? await Promise.all([estudiantesDeProfesor(id), visitasDeProfesor(id)]) : [null, null];
 
     return {
       ok: true,
@@ -309,6 +310,7 @@ const profesoresDeHabitudes: Herramienta = {
           por_entrevistar: p.por_entrevistar, estudiantes: p.estudiantes, en_proceso: p.en_proceso, becados: p.becados, ultima_visita: p.ultima_visita,
         })),
         ...(estudiantes && { total_estudiantes: estudiantes.length, estudiantes: estudiantes.slice(0, 40).map((e) => ({ nombre: e.nombre, liceo: e.liceo, situacion: e.estado })) }),
+        ...(visitas && { visitas: visitas.map((v) => ({ fecha: v.fecha, liceo: v.liceo, estudiantes: v.estudiantes, fotos: v.fotos, ubicacion: estadoDeUbicacion(v), metros: v.distancia_m })) }),
       }),
     };
   },

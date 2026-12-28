@@ -55,7 +55,7 @@ import {
 } from "@/lib/contabilidad/modulos";
 import { modulosVisibles, type AccesoDeHref } from "@/lib/nav-modulos";
 import { PERMISOS_DE_REPORTES } from "@/lib/reportes";
-import { PERMISOS_SEGUIR_PROFESORES, PERMISOS_VER_RECLUTAMIENTO } from "@/lib/profesores-habitudes";
+import { PERMISOS_SEGUIR_PROFESORES, PERMISOS_VER_RECLUTAMIENTO, PERMISOS_VER_EVIDENCIAS } from "@/lib/profesores-habitudes";
 import type { Permiso, Rol } from "@/lib/rbac";
 import { tienePermiso } from "@/lib/rbac";
 
@@ -240,6 +240,8 @@ const MENU_ADMINISTRACION: AreaNav[] = [
           { etiqueta: "recruitment", href: "/habitudes/visitas/reclutamiento", icono: UserPlus, algunPermiso: PERMISOS_VER_RECLUTAMIENTO },
           { etiqueta: "schools", href: "/habitudes/liceos", icono: Building2, algunPermiso: PERMISOS_SEGUIR_PROFESORES },
           { etiqueta: "teachersToday", href: "/habitudes/hoy", icono: UsersRound, algunPermiso: PERMISOS_SEGUIR_PROFESORES },
+          { etiqueta: "evidences", href: "/habitudes/evidencias", icono: Images, algunPermiso: PERMISOS_VER_EVIDENCIAS },
+          { etiqueta: "impactReports", href: "/habitudes/reportes", icono: BarChart3, algunPermiso: PERMISOS_SEGUIR_PROFESORES },
         ],
       },
       {
@@ -823,7 +825,7 @@ const ENTRADAS_HABITUDES: ItemNav[] = [
     icono: UserPlus,
     algunPermiso: PERMISOS_VER_RECLUTAMIENTO,
   },
-  { etiqueta: "evidences", href: "/habitudes/evidencias", icono: Images, permiso: "habitudes.recursos.leer" },
+  { etiqueta: "evidences", href: "/habitudes/evidencias", icono: Images, algunPermiso: PERMISOS_VER_EVIDENCIAS },
 ];
 
 const ENTRADAS_AGENDA_HABITUDES = (soloBusquedaAgenda: boolean): ItemNav[] => [
@@ -881,7 +883,7 @@ const MENU_DIR_HABITUDES: AreaNav[] = [
             etiqueta: "impactReports",
             href: "/habitudes/reportes",
             icono: BarChart3,
-            permiso: "habitudes.supervisar",
+            algunPermiso: PERMISOS_SEGUIR_PROFESORES,
           },
           ...ENTRADAS_AGENDA_HABITUDES(true),
         ],
@@ -1396,7 +1398,9 @@ export function pestanasMoviles(
     ];
   }
 
-  const elegidas = PRIORIDAD_MOVIL.filter((href) => porHref[href]);
+  // Evidencias es pestaña de quien las sube; quien solo las revisa (Administración) conserva las suyas y la abre en «Más».
+  const subeEvidencias = Boolean(porHref["/habitudes/visitas/registrar"]);
+  const elegidas = PRIORIDAD_MOVIL.filter((href) => porHref[href] && (href !== "/habitudes/evidencias" || subeEvidencias));
   for (const item of items) {
     if (elegidas.length >= 4) break;
     if (!elegidas.includes(item.href)) elegidas.push(item.href);

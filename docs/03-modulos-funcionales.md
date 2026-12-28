@@ -647,6 +647,11 @@ Funcionalidades:
 - **Banco Compartido de Materiales Pedagógicos:**
   - Repositorio unificado donde los profesores de Habitudes suben, consultan y descargan recursos de apoyo compartidos entre todo el equipo.
   - Soporte especializado para presentaciones (diapositivas PowerPoint/PDF) e imágenes didácticas, que son los recursos prioritarios utilizados en los liceos.
+- **Mapa y comprobación de ubicación:** al marcar una clase o registrar una visita de hoy, el profesor ve en el mapa el liceo, el
+  círculo de 300 m que cuenta como «en el liceo» y su propia posición. El servidor calcula la distancia. Sin GPS, en una visita de otro día o
+  en un liceo sin punto en el mapa dice «Ubicación sin comprobar», nunca «fuera». Administración, dueños y la dirección abren `/habitudes/evidencias`
+  («Ver en el mapa») y `/habitudes/reportes` (evidencia por profesor y lista de los últimos 6 meses, exportable); auditar sigue siendo de la
+  dirección. Un profesor no recibe la posición de sus compañeros.
 - **Registro de Evidencias de Clases en Liceos:**
   - Módulo móvil para que los facilitadores suban fotografías de las sesiones impartidas, listas de asistencia y reportes breves de avance curricular directamente desde el terreno.
 - **Precalificación por récord de notas (migración `0246`):**

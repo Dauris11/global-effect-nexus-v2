@@ -50,6 +50,7 @@ export type EstadoBloque =
   | "en_liceo"
   | "fuera_del_liceo"
   | "marcada_sin_ubicacion"
+  | "ubicacion_sin_comprobar"
   | "sin_marcar"
   | "sin_clases"
   | "proxima";
@@ -62,6 +63,11 @@ export interface BloqueDelDia extends BloqueHorario {
   evidencia_id: string | null;
   en_liceo: boolean | null;
   distancia_m: number | null;
+  /** Dónde estaba el profesor al marcar y dónde está el liceo, para el mapa. */
+  latitud: number | null;
+  longitud: number | null;
+  liceo_latitud: number | null;
+  liceo_longitud: number | null;
   /** `HH:MM` en hora de La Vega de la marca. */
   hora_marca: string | null;
   fotos: number;
@@ -72,15 +78,12 @@ export interface BloqueDelDia extends BloqueHorario {
  * porque siempre llevan dos dígitos.
  */
 export function estadoDeBloque(
-  b: Pick<BloqueDelDia, "sin_clases" | "evidencia_id" | "en_liceo" | "hora_inicio">,
+  b: Pick<BloqueDelDia, "sin_clases" | "evidencia_id" | "en_liceo" | "distancia_m" | "hora_inicio">,
   ahora: string,
 ): EstadoBloque {
   if (b.sin_clases) return "sin_clases";
   if (b.evidencia_id) {
-    if (b.en_liceo === true) return "en_liceo";
-    if (b.en_liceo === false) return "fuera_del_liceo";
-
-    return "marcada_sin_ubicacion";
+    return b.en_liceo === null ? "marcada_sin_ubicacion" : estadoDeUbicacion(b);
   }
 
   return ahora < b.hora_inicio ? "proxima" : "sin_marcar";
@@ -124,6 +127,32 @@ export function evaluarUbicacion(
   const distancia = Math.round(distanciaMetros(profesor, { lat: liceo.lat, lng: liceo.lng }));
 
   return { distancia_m: distancia, en_liceo: distancia <= RADIO_EN_LICEO_M };
+}
+
+/**
+ * Lo que se puede afirmar de una evidencia ya guardada. «Fuera» solo con una distancia medida: quien no compartió su
+ * ubicación, registró otro día o visitó un liceo sin punto en el mapa no estaba fuera, simplemente no se sabe.
+ */
+export type EstadoUbicacion = "en_liceo" | "fuera_del_liceo" | "ubicacion_sin_comprobar";
+
+export function estadoDeUbicacion(e: { en_liceo?: boolean | null; distancia_m?: number | null }): EstadoUbicacion {
+  if (e.en_liceo === true) return "en_liceo";
+
+  return e.en_liceo === false && e.distancia_m != null ? "fuera_del_liceo" : "ubicacion_sin_comprobar";
+}
+
+/** La posición que manda un formulario. Las dos coordenadas o ninguna: con una sola no hay punto. */
+export function posicionDe(datos: FormData): { lat: number; lng: number } | null {
+  const leer = (campo: string, limite: number) => {
+    const valor = String(datos.get(campo) ?? "").trim();
+    const n = Number(valor);
+
+    return valor && Number.isFinite(n) && Math.abs(n) <= limite ? n : null;
+  };
+  const lat = leer("latitud", 90);
+  const lng = leer("longitud", 180);
+
+  return lat !== null && lng !== null ? { lat, lng } : null;
 }
 
 /** `HH:MM` válido de 00:00 a 23:59. */

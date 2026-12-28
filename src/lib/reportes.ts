@@ -1,3 +1,4 @@
+import { PERMISOS_SEGUIR_PROFESORES } from "@/lib/profesores-habitudes";
 import {
   Activity,
   BookOpenCheck,
@@ -49,7 +50,7 @@ export type ClaveReporte =
   | "ia"
   | "actividad";
 
-export type AccesoReporte = { rolTotal: true } | { permiso: Permiso; roles?: readonly Rol[] };
+export type AccesoReporte = { rolTotal: true } | { permiso: Permiso; roles?: readonly Rol[] } | { algunPermiso: readonly Permiso[] };
 
 export type SeccionReporte = {
   clave: ClaveReporte;
@@ -78,7 +79,7 @@ export const SECCIONES_REPORTES: readonly SeccionReporte[] = [
   { clave: "reuniones", href: "/reportes/reuniones", icono: Video, acceso: { permiso: "reuniones.reportes" } },
   // Guagua y pasaje: quien gestiona el transporte. El monto del pasaje es dinero de la Fundación.
   { clave: "transporte", href: "/reportes/transporte", icono: Bus, acceso: { permiso: "transporte.gestionar" } },
-  { clave: "habitudes", href: "/reportes/habitudes", icono: Sparkles, acceso: { permiso: "habitudes.supervisar" } },
+  { clave: "habitudes", href: "/reportes/habitudes", icono: Sparkles, acceso: { algunPermiso: PERMISOS_SEGUIR_PROFESORES } },
   { clave: "equipo", href: "/reportes/equipo", icono: UsersRound, acceso: { permiso: "usuarios.administrar" } },
   { clave: "ia", href: "/reportes/uso-de-ia", icono: Bot, acceso: { rolTotal: true } },
   { clave: "actividad", href: "/reportes/registro-de-actividad", icono: Activity, acceso: { permiso: "reportes.actividad" } },
@@ -86,7 +87,7 @@ export const SECCIONES_REPORTES: readonly SeccionReporte[] = [
 
 /** Los permisos que abren al menos una sección: la entrada «Reportes» del menú y `/reportes` exigen alguno. */
 export const PERMISOS_DE_REPORTES: readonly Permiso[] = [
-  ...new Set(SECCIONES_REPORTES.flatMap((s) => ("permiso" in s.acceso ? [s.acceso.permiso] : []))),
+  ...new Set(SECCIONES_REPORTES.flatMap((s) => ("permiso" in s.acceso ? [s.acceso.permiso] : "algunPermiso" in s.acceso ? s.acceso.algunPermiso : []))),
 ];
 
 export function puedeVerReporte(usuario: UsuarioConPermisos & { rol: Rol }, seccion: SeccionReporte): boolean {
@@ -94,6 +95,7 @@ export function puedeVerReporte(usuario: UsuarioConPermisos & { rol: Rol }, secc
   if ("permiso" in seccion.acceso && esPermisoContable(seccion.acceso.permiso)) return usuarioTienePermiso(usuario, seccion.acceso.permiso);
   if (esRolTotal(usuario.rol)) return true;
   if ("rolTotal" in seccion.acceso) return false;
+  if ("algunPermiso" in seccion.acceso) return usuarioTieneAlgunPermiso(usuario, seccion.acceso.algunPermiso);
   if (seccion.acceso.roles && !seccion.acceso.roles.includes(usuario.rol)) return false;
 
   return usuarioTienePermiso(usuario, seccion.acceso.permiso);

@@ -125,12 +125,12 @@ export const ACCIONES_POR_PANTALLA: Readonly<Record<string, Readonly<Record<stri
     materialesSubir: "habitudes.recursos.subir",
   },
   "/habitudes/evidencias": {
-    evidenciasVer: "habitudes.recursos.leer",
+    evidenciasVer: ["habitudes.recursos.leer", "habitudes.supervisar", "expedientes.leer"],
     evidenciasSubir: "habitudes.evidencias.subir",
     evidenciasAuditar: "habitudes.evidencias.auditar",
   },
   "/habitudes/reportes": {
-    impactoVer: "habitudes.supervisar",
+    impactoVer: ["habitudes.supervisar", "expedientes.leer"],
   },
   "/contabilidad": {
     contaMapa: "tecnico.contabilidad",
