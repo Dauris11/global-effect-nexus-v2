@@ -10,6 +10,7 @@ import {
   reprogramarTarea,
 } from "@/server/operaciones/acciones";
 import { retirarTarea } from "@/server/operaciones/insertar-tarea";
+import { enviarASoporte } from "@/server/soporte/envio";
 import { agendarReunionAction, cancelarReunionAction } from "@/server/reuniones/acciones";
 import { MODALIDADES_REUNION, TIPOS_REUNION } from "@/lib/reuniones";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -667,7 +668,33 @@ const agendarReunion: Herramienta = {
   },
 };
 
+const reportarPortal: Herramienta = {
+  nombre: "reportar_portal",
+  descripcion: "Envía al equipo del portal un error que la persona encontró o un cambio que sugiere. Solo sale cuando ella aprueba.",
+  esquema: {
+    type: "object",
+    properties: {
+      tipo: { type: "string", enum: ["error", "sugerencia"] },
+      mensaje: { type: "string", description: "Qué pasó o qué cambiaría, con sus palabras." },
+    },
+    required: ["tipo", "mensaje"],
+  },
+  nivel: "confirmacion",
+  // El estudiante solo consulta con Elly: para esto tiene el botón de la barra superior.
+  soloPersonal: true,
+  resumir: (a, i) =>
+    a.tipo === "error"
+      ? frase(`Reportar un error: «${texto(a.mensaje, 300)}»`, `Report a problem: “${texto(a.mensaje, 300)}”`, i)
+      : frase(`Enviar una sugerencia: «${texto(a.mensaje, 300)}»`, `Send a suggestion: “${texto(a.mensaje, 300)}”`, i),
+  async ejecutar(usuario, a) {
+    const r = await enviarASoporte({ ...usuario, realId: usuario.id }, { tipo: a.tipo === "error" ? "error" : "sugerencia", mensaje: texto(a.mensaje, 3000), destino: "principal", pantalla: "" });
+
+    return r === "ok" ? { ok: true, texto: "Enviado al equipo del portal." } : { ok: false, texto: `No se pudo enviar (${r}).` };
+  },
+};
+
 export const HERRAMIENTAS_GENERALES: readonly Herramienta[] = [
+  reportarPortal,
   buscarConocimientoHerramienta,
   misTareas,
   consultarCalendario,

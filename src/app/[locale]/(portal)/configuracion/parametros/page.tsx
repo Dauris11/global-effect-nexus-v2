@@ -65,6 +65,7 @@ export default async function PaginaParametros({
         clave: f.def.clave,
         grupo,
         tipo: f.def.tipo,
+        opcional: "opcional" in f.def && f.def.opcional,
         valor: f.valor,
         porDefecto: f.porDefecto,
         minimo: f.def.tipo === "numero" ? f.def.minimo : undefined,

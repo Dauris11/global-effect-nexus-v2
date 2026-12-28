@@ -34,6 +34,8 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 - [ ] Reportes de dinero por estudiante que no existen: gasto por mes (de todos o de uno), transporte por estudiante, y entrada y salida de dinero por estudiante. Serían solo para el contable y los dueños.
 - [ ] Que Elly responda «¿cómo va mi estudiante?» a Habitudes con la misma regla que la ficha (`academicoDelReclutado`).
 - [x] **Portada pulida (28 dic 2026):** comida y transporte como enlaces sobre una línea en vez de tres tarjetas, secciones claras en hojas redondeadas (`HOJA`), pie ordenado en tres listas y entradas más breves. La sección de descargas no se tocó.
+- [x] **Reportar o sugerir (28 dic 2026):** botón en la barra superior (en el teléfono, en el menú de la cuenta), «Escribir al equipo» en Ayuda y la herramienta `reportar_portal` de Elly. Llega por correo y a la campana; las direcciones se ponen en Configuración › Parámetros › Soporte del portal y no van en el repositorio. Prueba: `probar-soporte-bd.ts`.
+- [ ] Soporte: faltan las direcciones del segundo y el tercer contacto; hasta verificar el dominio, Resend solo entrega al principal. Verlo con sesión iniciada en teléfono y computadora.
 - [ ] Reportes agrupados y avisos de choque al editar un expediente: falta verlos con sesión.
 - [ ] ¿Una academia por grupo? Hoy se pueden abrir varias; decide el usuario.
 - [ ] Funciones por persona y cartas: falta verlo con sesión (dar la función, entrar con esa cuenta y revisar su menú y su Inicio).

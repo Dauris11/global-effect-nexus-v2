@@ -8,6 +8,7 @@ import {
   Globe2,
   LogOut,
   Menu,
+  MessageSquare,
   Palette,
   Search,
   Settings,
@@ -30,6 +31,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { FormularioSoporte } from "@/components/soporte/formulario-soporte";
 import { cambiarIdiomaDePantalla } from "@/i18n/cambiar-idioma";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -98,6 +100,7 @@ export function TopBar({
   const t = useTranslations("nav");
   const tAuth = useTranslations("auth");
   const tComun = useTranslations("common");
+  const tSoporte = useTranslations("soporte");
   const ruta = usePathname();
   const idioma = useLocale();
 
@@ -111,6 +114,7 @@ export function TopBar({
     });
 
   const [buscando, setBuscando] = useState(false);
+  const [reportando, setReportando] = useState(false);
   const [desplazada, setDesplazada] = useState(false);
   // El atajo se rotula según el teclado de quien mira: ⌘K a un usuario de
   // Windows no le dice nada (Observaciones #1). Arranca en "Ctrl K", que es
@@ -223,6 +227,11 @@ export function TopBar({
           </>
         )}
 
+        {/* En el teléfono no cabe otro icono: va en el menú de la cuenta. */}
+        <Button type="button" variant="ghost" size="icon" onClick={() => setReportando(true)} aria-label={tSoporte("reportar")} title={tSoporte("reportar")} className="text-tinta enabled:hover:bg-muted max-md:hidden">
+          <MessageSquare className="size-4" />
+        </Button>
+
         <Campana datos={campana} />
 
         <DropdownMenu>
@@ -283,6 +292,11 @@ export function TopBar({
               </Link>
             </DropdownMenuItem>
 
+            <DropdownMenuItem onSelect={() => setReportando(true)} className={cn(FILA_CUENTA, "md:hidden")}>
+              <MessageSquare />
+              {tSoporte("reportar")}
+            </DropdownMenuItem>
+
             {/* Los dos idiomas a la vista: un submenú lateral no cabía en el teléfono y pedía dos toques. */}
             <DropdownMenuSeparator className={SEPARADOR_CUENTA} />
             <div className="flex min-h-10 items-center gap-3 px-2 py-1 text-sm font-medium text-tinta">
@@ -310,6 +324,8 @@ export function TopBar({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      <FormularioSoporte abierto={reportando} alCambiar={setReportando} />
 
       <BuscadorComandos
         abierto={buscando}

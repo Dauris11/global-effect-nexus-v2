@@ -339,5 +339,6 @@ export const ACCIONES_POR_PANTALLA: Readonly<Record<string, Readonly<Record<stri
   "cuenta": {
     cuentaPerfil: "*",
     cuentaAyuda: "*",
+    cuentaReportar: "*",
   },
 };

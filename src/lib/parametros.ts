@@ -9,7 +9,7 @@
  * estarlo, se quita de aquí.
  */
 
-export type GrupoParametro = "comedor" | "becas" | "asistente" | "voz" | "correos" | "contacto" | "usuarios" | "patrocinio";
+export type GrupoParametro = "comedor" | "becas" | "asistente" | "voz" | "correos" | "contacto" | "soporte" | "usuarios" | "patrocinio";
 
 export type DefinicionParametro =
   | { clave: string; grupo: GrupoParametro; tipo: "hora"; defecto: string }
@@ -23,14 +23,15 @@ export type DefinicionParametro =
       /** Decimales admitidos: 0 = entero. */
       decimales: number;
     }
-  | { clave: string; grupo: GrupoParametro; tipo: "correo"; defecto: string }
+  /** `opcional`: puede quedarse vacío, y entonces lo que dependa de él no se ofrece. */
+  | { clave: string; grupo: GrupoParametro; tipo: "correo"; defecto: string; opcional?: boolean }
   /** Una de varias. `soloOwner`: solo los dueños la ven y la cambian. */
   | { clave: string; grupo: GrupoParametro; tipo: "opcion"; defecto: string; opciones: readonly string[]; soloOwner?: boolean };
 
 /** Qué se hace con el patrocinio de quien pasa a cada situación de salida: cerrarlo solo o que lo decida el owner. */
 const AL_SALIR = { grupo: "patrocinio", tipo: "opcion", opciones: ["cerrar", "decidir"], soloOwner: true } as const;
 
-export const GRUPOS: readonly GrupoParametro[] = ["comedor", "becas", "asistente", "voz", "correos", "contacto", "usuarios", "patrocinio"];
+export const GRUPOS: readonly GrupoParametro[] = ["comedor", "becas", "asistente", "voz", "correos", "contacto", "soporte", "usuarios", "patrocinio"];
 
 export const DEFINICIONES = [
   { clave: "comedor.apertura", grupo: "comedor", tipo: "hora", defecto: "06:00" },
@@ -63,6 +64,10 @@ export const DEFINICIONES = [
   // Buzón configurado en Resend Inbound al que escriben los estudiantes sus cartas.
   { clave: "correos.buzon_recepcion", grupo: "correos", tipo: "correo", defecto: "cartas@globaleffect.org" },
   { clave: "contacto.correo", grupo: "contacto", tipo: "correo", defecto: "info@globaleffect.org" },
+  // A quién llegan los reportes del portal (el principal) y a quién se escribe desde Ayuda. Vacíos aquí: el repositorio es público.
+  { clave: "soporte.principal", grupo: "soporte", tipo: "correo", defecto: "", opcional: true },
+  { clave: "soporte.segundo", grupo: "soporte", tipo: "correo", defecto: "", opcional: true },
+  { clave: "soporte.tercero", grupo: "soporte", tipo: "correo", defecto: "", opcional: true },
   // Días sin entrar ni actuar para que Configuración › Usuarios marque una cuenta «sin uso».
   { clave: "usuarios.dias_sin_uso", grupo: "usuarios", tipo: "numero", defecto: 30, minimo: 7, maximo: 365, decimales: 0 },
   { clave: "patrocinio.suspendido", defecto: "decidir", ...AL_SALIR },
@@ -107,6 +112,8 @@ export function validarParametro(def: DefinicionParametro, crudo: string): Valid
     }
 
     case "correo":
+      if (texto === "" && def.opcional) return { ok: true, valor: "" };
+
       return CORREO.test(texto) && texto.length <= 120
         ? { ok: true, valor: texto.toLowerCase() }
         : { ok: false, error: "correo" };

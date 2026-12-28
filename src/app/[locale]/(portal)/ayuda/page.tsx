@@ -6,11 +6,13 @@ import { LoQuePuedes } from "@/components/ayuda/lo-que-puedes";
 import { ListaTareas } from "@/components/ayuda/lista-tareas";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { BotonRecorrido } from "@/components/recorrido/boton-recorrido";
+import { BotonContacto } from "@/components/soporte/boton-contacto";
 import { Alert } from "@/components/ui/alert";
 import { requerirUsuario } from "@/lib/auth";
 import { GRUPOS_MANUAL, PARTES_MANUAL } from "@/lib/manual/tipos";
 import { manualDe } from "@/server/manual/consultas";
 import { recorridoListo } from "@/server/recorrido/consultas";
+import { destinosDeSoporte } from "@/server/soporte/envio";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -33,7 +35,7 @@ export default async function PaginaAyuda({ params }: Props) {
     getTranslations({ locale, namespace: "ayuda" }),
     getTranslations({ locale, namespace: "recorrido" }),
   ]);
-  const [tareas, pasos] = await Promise.all([manualDe(usuario, idioma), recorridoListo(usuario, idioma)]);
+  const [tareas, pasos, destinos] = await Promise.all([manualDe(usuario, idioma), recorridoListo(usuario, idioma), destinosDeSoporte()]);
   const partes = PARTES_MANUAL.filter((p) => tareas.some((x) => x.parte === p));
 
   return (
@@ -41,7 +43,12 @@ export default async function PaginaAyuda({ params }: Props) {
       <PageHeader
         title={t("titulo")}
         primaryAction={<BotonRecorrido texto={t("recorrido")} />}
-        secondaryActions={<MenuExportar documentos={partes.map((parte) => ({ tipo: "manual", etiqueta: t(`manual.${parte}`), params: { parte } }))} />}
+        secondaryActions={
+          <>
+            {destinos.length > 0 && <BotonContacto destinos={destinos} />}
+            <MenuExportar documentos={partes.map((parte) => ({ tipo: "manual", etiqueta: t(`manual.${parte}`), params: { parte } }))} />
+          </>
+        }
       />
 
       <LoQuePuedes titulo={tRecorrido("ayudaTitulo")} abrir={t("abrir")} pasos={pasos} />

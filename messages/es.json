@@ -9734,6 +9734,10 @@
       "patrocinio": {
         "title": "Patrocinio al salir",
         "hint": "Cuando un estudiante deja de estar activo, su patrocinio puede cerrarse solo o esperar a que lo decidas en «Patrocinios por decidir». Elige qué pasa en cada caso."
+      },
+      "soporte": {
+        "title": "Soporte del portal",
+        "hint": "Quién recibe los reportes y a quién se escribe desde Ayuda."
       }
     },
     "items": {
@@ -9802,6 +9806,15 @@
       },
       "asistente_lecturas_por_dia": {
         "label": "Documentos que una persona puede mandar a leer a Elly en un día"
+      },
+      "soporte_principal": {
+        "label": "Correo que recibe los reportes"
+      },
+      "soporte_segundo": {
+        "label": "Segundo contacto en Ayuda"
+      },
+      "soporte_tercero": {
+        "label": "Tercer contacto en Ayuda"
       }
     },
     "normal": "Normal: {valor}",
@@ -9828,7 +9841,8 @@
         "cerrar": "Se cierra solo",
         "decidir": "Lo decide el dueño"
       }
-    }
+    },
+    "optional": "Opcional"
   },
   "voice": {
     "start": "Hablar",
@@ -14819,6 +14833,18 @@
     "nota360Cambiada": {
       "titulo": "Cambiaron una nota de tu clase",
       "mensaje": "{estudiante} en {clase}. Motivo: {motivo}"
+    },
+    "soporte_error": {
+      "titulo": "Error reportado por {persona}",
+      "mensaje": "{mensaje}"
+    },
+    "soporte_sugerencia": {
+      "titulo": "Sugerencia de {persona}",
+      "mensaje": "{mensaje}"
+    },
+    "soporte_consulta": {
+      "titulo": "Mensaje de {persona}",
+      "mensaje": "{mensaje}"
     }
   },
   "ayuda": {
@@ -15395,7 +15421,8 @@
       "patrocinioDecidir": "Decide si se mantiene o se cierra el patrocinio de quien salió.",
       "cartasVer": "Lee las cartas de los becados y mira cuáles se entregaron.",
       "cartasCorregir": "Corrige la traducción de una carta o di de qué becado es.",
-      "cartasRevisar": "Vuelve a traducir una carta o recházala."
+      "cartasRevisar": "Vuelve a traducir una carta o recházala.",
+      "cuentaReportar": "Reporta un error o sugiere un cambio con «Reportar o sugerir»."
     }
   },
   "recorridoUi": {
@@ -15443,6 +15470,34 @@
       "invalido": "Actualiza la página e inténtalo otra vez.",
       "ya_decidido": "Ya no estaba pendiente: alguien lo decidió o el estudiante volvió.",
       "error": "No se pudo guardar. Inténtalo otra vez."
+    }
+  },
+  "soporte": {
+    "reportar": "Reportar o sugerir",
+    "contactar": "Escribir al equipo",
+    "para": "Para",
+    "tipo": "Qué quieres enviar",
+    "tipos": {
+      "error": "Un error",
+      "sugerencia": "Una sugerencia",
+      "consulta": "Una consulta"
+    },
+    "destino": {
+      "principal": "Equipo del portal",
+      "segundo": "Segundo contacto",
+      "tercero": "Tercer contacto"
+    },
+    "mensaje": "Cuéntanos",
+    "ejemplo": "Qué hacías y qué pasó, o qué cambiarías",
+    "cuidado": "Llega por correo con tu nombre. No escribas claves ni datos de estudiantes.",
+    "enviar": "Enviar",
+    "enviado": "Enviado. Gracias por avisar.",
+    "errores": {
+      "vacio": "Escribe un poco más.",
+      "invalido": "Revisa lo que escribiste.",
+      "tope": "Ya enviaste varios en la última hora. Prueba más tarde.",
+      "sin_destino": "Todavía no hay un correo puesto para recibirlo.",
+      "error": "No se pudo enviar. Inténtalo otra vez."
     }
   }
 }

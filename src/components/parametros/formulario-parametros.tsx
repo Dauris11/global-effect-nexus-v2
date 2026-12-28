@@ -20,6 +20,7 @@ export type CampoParametro = {
   clave: string;
   grupo: string;
   tipo: "hora" | "numero" | "correo" | "opcion";
+  opcional?: boolean;
   valor: string;
   porDefecto: string;
   minimo?: number;
@@ -88,7 +89,7 @@ export function FormularioParametros({
                       step={campo.tipo === "hora" ? 60 : campo.tipo === "numero" ? 1 / 10 ** (campo.decimales ?? 0) : undefined}
                       min={campo.minimo}
                       max={campo.maximo}
-                      required
+                      required={!campo.opcional}
                       value={valores[campo.clave]}
                       onChange={(e) => setValores((v) => ({ ...v, [campo.clave]: e.target.value }))}
                       aria-invalid={Boolean(error)}
@@ -97,7 +98,7 @@ export function FormularioParametros({
                     )}
 
                     <div className="flex items-center justify-between gap-2">
-                      <span className="texto-meta">{t("normal", { valor: campo.opciones ? t(`options.${grupo.clave}.${campo.porDefecto}`) : campo.porDefecto })}</span>
+                      <span className="texto-meta">{campo.opcional ? t("optional") : t("normal", { valor: campo.opciones ? t(`options.${grupo.clave}.${campo.porDefecto}`) : campo.porDefecto })}</span>
                       {cambiado && (
                         <Button
                           type="button"

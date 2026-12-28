@@ -62,6 +62,8 @@ const ESPACIOS_BASE = [
   "sanciones",
   // Aviso y tarjeta del recorrido guiado: viven en el armazón. Los pasos los manda el servidor ya escritos.
   "recorridoUi",
+  // «Reportar o sugerir» de la barra superior.
+  "soporte",
 ] as const;
 
 /**

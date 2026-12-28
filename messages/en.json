@@ -9734,6 +9734,10 @@
       "patrocinio": {
         "title": "Sponsorship when leaving",
         "hint": "When a student is no longer active, the sponsorship can end on its own or wait for you to decide in “Sponsorships to decide”. Choose what happens in each case."
+      },
+      "soporte": {
+        "title": "Portal support",
+        "hint": "Who receives reports and who can be contacted from Help."
       }
     },
     "items": {
@@ -9802,6 +9806,15 @@
       },
       "asistente_lecturas_por_dia": {
         "label": "Documents one person can have Elly read in a day"
+      },
+      "soporte_principal": {
+        "label": "Email that receives reports"
+      },
+      "soporte_segundo": {
+        "label": "Second contact in Help"
+      },
+      "soporte_tercero": {
+        "label": "Third contact in Help"
       }
     },
     "normal": "Default: {valor}",
@@ -9828,7 +9841,8 @@
         "cerrar": "Ends on its own",
         "decidir": "The owner decides"
       }
-    }
+    },
+    "optional": "Optional"
   },
   "voice": {
     "start": "Speak",
@@ -14819,6 +14833,18 @@
     "nota360Cambiada": {
       "titulo": "A grade in your class was changed",
       "mensaje": "{estudiante} in {clase}. Reason: {motivo}"
+    },
+    "soporte_error": {
+      "titulo": "Problem reported by {persona}",
+      "mensaje": "{mensaje}"
+    },
+    "soporte_sugerencia": {
+      "titulo": "Suggestion from {persona}",
+      "mensaje": "{mensaje}"
+    },
+    "soporte_consulta": {
+      "titulo": "Message from {persona}",
+      "mensaje": "{mensaje}"
     }
   },
   "ayuda": {
@@ -15395,7 +15421,8 @@
       "patrocinioDecidir": "Decide whether to keep or end the sponsorship of someone who left.",
       "cartasVer": "Read the students’ letters and see which were delivered.",
       "cartasCorregir": "Correct a letter’s translation or say which student it belongs to.",
-      "cartasRevisar": "Retranslate a letter or reject it."
+      "cartasRevisar": "Retranslate a letter or reject it.",
+      "cuentaReportar": "Report a problem or suggest a change with “Report or suggest”."
     }
   },
   "recorridoUi": {
@@ -15443,6 +15470,34 @@
       "invalido": "Refresh the page and try again.",
       "ya_decidido": "It was no longer pending: someone decided it or the student came back.",
       "error": "It could not be saved. Try again."
+    }
+  },
+  "soporte": {
+    "reportar": "Report or suggest",
+    "contactar": "Write to the team",
+    "para": "To",
+    "tipo": "What do you want to send",
+    "tipos": {
+      "error": "A problem",
+      "sugerencia": "A suggestion",
+      "consulta": "A question"
+    },
+    "destino": {
+      "principal": "Portal team",
+      "segundo": "Second contact",
+      "tercero": "Third contact"
+    },
+    "mensaje": "Tell us",
+    "ejemplo": "What you were doing and what happened, or what you would change",
+    "cuidado": "Sent by email with your name. Don't include passwords or student data.",
+    "enviar": "Send",
+    "enviado": "Sent. Thanks for letting us know.",
+    "errores": {
+      "vacio": "Write a little more.",
+      "invalido": "Check what you wrote.",
+      "tope": "You have sent several in the last hour. Try again later.",
+      "sin_destino": "No email has been set to receive this yet.",
+      "error": "It couldn't be sent. Try again."
     }
   }
 }
