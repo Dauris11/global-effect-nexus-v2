@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/app/empty-state";
 import { useActionState, useState } from "react";
 import {
   AlertCircle,
@@ -232,12 +233,7 @@ export function GestionPeriodos({
           )}
 
           {visibles.length === 0 ? (
-            <div className={VACIO.contenedor}>
-              <span className={VACIO.icono}>
-                <CalendarDays className="size-6" />
-              </span>
-              <p className={VACIO.titulo}>{t("terms.empty")}</p>
-            </div>
+            <EmptyState readOnly icon={CalendarDays} title={t("terms.empty")} className="mt-4" />
           ) : (
             <ul className="mt-3 divide-y">
               <Paginado como="item">{visibles.map((periodo) => (

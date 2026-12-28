@@ -13,8 +13,7 @@ import {
   ExternalLink,
   FileCheck2,
   Loader2,
-  Save,
-} from "@/components/ui/icon";
+  Save, ClipboardCheck } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -293,7 +292,7 @@ export function RevisorEntregas({
 
             <div className="p-2.5">
               {visibles.length === 0 ? (
-                <p className="py-8 text-center text-sm text-tinta-3">{tSub("empty")}</p>
+                <EmptyState readOnly icon={ClipboardCheck} title={tSub("empty")} className="border-0 py-8" />
               ) : (
                 <ul className="space-y-1.5">
                   <Paginado como="item" porPagina={8}>

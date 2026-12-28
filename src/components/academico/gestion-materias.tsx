@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/app/empty-state";
 import { useActionState, useState, useTransition } from "react";
 import {
   AlertCircle,
@@ -272,14 +273,7 @@ export function GestionMaterias({
           )}
 
           {visibles.length === 0 ? (
-            <div className={VACIO.contenedor}>
-              <span className={VACIO.icono}>
-                <Library className="size-6" />
-              </span>
-              <p className={VACIO.titulo}>
-                {hayFiltro || filtroDocente !== "todas" ? t("noMatches") : t("subjects.empty")}
-              </p>
-            </div>
+            <EmptyState readOnly icon={Library} title={hayFiltro || filtroDocente !== "todas" ? t("noMatches") : t("subjects.empty")} className="mt-4" />
           ) : (
             <div className="mt-4 space-y-4">
               {(() => {

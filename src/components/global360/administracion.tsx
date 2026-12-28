@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/app/empty-state";
 import { useActionState, useState } from "react";
 import {
   AlertCircle,
@@ -12,8 +13,7 @@ import {
   Pencil,
   Plus,
   Save,
-  X,
-} from "@/components/ui/icon";
+  X, Library } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
@@ -90,9 +90,7 @@ export function Administracion360({
             />
           )}
           {ventanas.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
-              {t("windowsEmpty")}
-            </p>
+            <EmptyState readOnly icon={CalendarClock} title={t("windowsEmpty")} className="mt-3" />
           ) : (
             <ul className="mt-3 space-y-2">
               <Paginado como="item">{ventanas.map((ventana) => (
@@ -154,9 +152,7 @@ export function Administracion360({
           </div>
 
           {materias.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
-              {t("catalogEmpty")}
-            </p>
+            <EmptyState readOnly icon={Library} title={t("catalogEmpty")} className="mt-3" />
           ) : (
             <ul className="mt-3 divide-y">
               <Paginado como="item">{materias.map((materia) => (

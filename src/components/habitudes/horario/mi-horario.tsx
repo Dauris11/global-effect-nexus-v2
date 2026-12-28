@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { CalendarPlus, MapPin, Pencil, Save, School, Trash2 } from "@/components/ui/icon";
+import { CalendarPlus, MapPin, Pencil, Save, School, Trash2, CalendarClock } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
@@ -59,7 +59,7 @@ export function MiHorario({
   return (
     <div className="space-y-3">
       {dias.length === 0 ? (
-        <p className="text-meta">{t("horarioVacio")}</p>
+        <EmptyState readOnly icon={CalendarClock} title={t("horarioVacio")} />
       ) : (
         <ul className="divide-y divide-linea rounded-card border border-linea bg-card">
           <Paginado como="item">{dias.map((d) => (

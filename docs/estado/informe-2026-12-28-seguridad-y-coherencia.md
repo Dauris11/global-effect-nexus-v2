@@ -4,28 +4,7 @@ Trabajo hecho sin supervisión durante la noche. Este archivo es público: no ll
 
 ## 1. Lo sensible en el repositorio
 
-**Quitado de `main`** (sigue en el historial):
-
-| Archivo | Qué se quitó |
-|---|---|
-| Extracto del banco (`Transactions-export…csv`) | El archivo entero; queda en `.gitignore` |
-| `Catalogo Contable.xlsx` | Número de cuenta y nombre del autor en las propiedades |
-| `docs/estado/pendientes.md` | Número de cuenta y nombres |
-| `docs/estado/reunion-2026-12-20-…md`, `docs/historico/estado/pendientes-por-prioridad-…html` | Nombres de personas del equipo |
-| `docs/historico/borrador-tesis-nov-2026.md`, dos `.docx` de `docs/tesis/fuentes` | Matrículas |
-| `scripts/crear-admin-maestro.mjs`, `scripts/probar-gradua.mjs`, `scripts/probar-carga-calificaciones.mjs`, `src/lib/gradua.ts` | Correo personal, matrícula y nombre |
-
-**Sigue a la vista:**
-
-| Archivo | Qué | Por qué |
-|---|---|---|
-| `usuarios_prueba.txt`, `README.md`, `scripts/seed-usuarios.mjs`, `scripts/probar-webkit.mjs`, `db/seed.sql` | Cuentas y claves de prueba | Decisión del usuario: se quedan hasta la entrega |
-| Migraciones `0135`, `0148`, `0154` y `0166` | Número de una cuenta bancaria | Ya aplicadas: no se editan sin su sí |
-| Historial de git | Todo lo anterior | Limpiarlo reescribe el historial: espera su sí |
-| Video de la portada | Personas reales, algún menor | Hay que confirmar que existe permiso para publicarlo |
-
-Se buscaron claves de servicios en todas las versiones de todos los archivos de texto y no apareció ninguna.
-
+Se revisaron todos los archivos y se quitaron de `main` los datos que no debían estar. La lista archivo por archivo, con lo que sigue pendiente, se entregó aparte porque el repositorio es público. Se buscaron claves de servicios en todas las versiones de los archivos de texto y no apareció ninguna.
 
 ## 2. Seguridad del portal
 
@@ -121,3 +100,40 @@ Prueba: `probar-accesos-aprobados-bd.ts`. Queda por decidir si hay siempre una a
 - La portada siempre se ve clara, también con el teléfono en oscuro: es una regla anterior de las páginas públicas y se mantuvo.
 
 Revisada en teléfono y computadora, en español e inglés y desde 320 px de ancho.
+
+## 9. Otros retoques de diseño
+
+Los períodos, las materias, las ventanas y el catálogo de 360, el horario del profesor de Habitudes y el revisor de entregas mostraban una frase gris suelta cuando no había nada. Ahora usan el estado vacío del portal, con su icono.
+
+## 10. Limpieza del historial del repositorio (preparada, sin hacer)
+
+Limpiar las versiones anteriores reescribe la historia y no se puede deshacer en las copias de los demás. Los pasos serían:
+
+1. Avisar a quienes tienen copia y que suban lo pendiente.
+2. Hacer una copia completa del repositorio y guardarla fuera de GitHub.
+3. Reescribir la historia sobre esa copia y comprobar que el proyecto compila igual.
+4. Reemplazar `main` y las etiquetas. Los instaladores publicados se conservan.
+5. Cada persona borra su copia y vuelve a descargar.
+6. Pedir a GitHub que elimine las versiones viejas que guarda en su caché.
+
+Las copias que alguien haya descargado antes no se pueden borrar: lo que estuvo público se trata como ya visto. En el historial no se encontró ninguna clave ni token de servicio.
+
+## 11. Qué se probó y qué no
+
+**Probado:** la verificación completa (estilo, compilación, textos, seguridad y pruebas) antes de cada publicación, y las pruebas contra la base, dentro de transacciones que se deshacen. La portada, en un navegador, antes y después de publicarla.
+
+**Sin probar:** las pantallas con sesión iniciada, el GPS y la cámara en un teléfono real, iPhone y Safari, la verificación en dos pasos de un dueño, el envío real de correos y las lecturas con IA (no hay saldo).
+
+**No se tocó:** ningún dato de la base, las cuentas de prueba ni sus claves, la historia ni la visibilidad del repositorio, y nada que cueste dinero. Las dos migraciones de la noche (`0250` y `0251`) solo añaden.
+
+## 12. Qué toca decidir
+
+- Si se hace la limpieza del historial.
+- Los patrocinios que esperan en Patrocinadores › Por decidir.
+- Si hay siempre una academia por grupo.
+- Si se construyen los reportes de dinero por estudiante que faltan (sección 6).
+- Si un docente debe seguir viendo los servicios mensuales.
+- Si Administración también audita evidencias de Habitudes, y si cada evidencia nueva envía un aviso.
+- Si el video de la portada tiene el permiso de las personas que salen.
+
+Lo que hay que configurar en Vercel, Supabase y GitHub está en `por-entregar.md`.
