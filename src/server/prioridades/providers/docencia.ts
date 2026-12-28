@@ -17,10 +17,6 @@ const sinNotaFinal = (docenteId: string, hoy: string) =>
          SELECT 'g360' AS origen, m.id, m.nombre, i.periodo_id
            FROM inscripcion_360 i JOIN materia_360 m ON m.id = i.materia_id
           WHERE m.docente_id = $1 AND i.estado = 'cursando' AND i.nota IS NULL
-         UNION ALL
-         SELECT 'universidad', m.id, m.nombre, i.periodo_id
-           FROM inscripcion i JOIN materia m ON m.id = i.materia_id
-          WHERE m.profesor_usuario_id = $1 AND i.estado = 'activa' AND i.nota_final IS NULL
        ) c
        JOIN periodo p ON p.id = c.periodo_id
       WHERE NOT p.no_se_dara AND p.fecha_fin <= $2::date + ${DIAS_ANTES_DEL_CIERRE}
@@ -38,14 +34,6 @@ const sinAsistenciaHoy = (docenteId: string, hoy: string) =>
        JOIN inscripcion_360 i ON i.materia_id = m.id AND i.periodo_id = s.periodo_id AND i.estado <> 'retirada'
        LEFT JOIN asistencia_360 a ON a.sesion_id = s.id AND a.inscripcion_id = i.id
       WHERE m.docente_id = $1 AND s.fecha = $2::date AND a.sesion_id IS NULL
-      GROUP BY m.id, m.nombre, s.periodo_id, s.fecha
-     UNION ALL
-     SELECT 'universidad', m.id, m.nombre, s.periodo_id, '', s.fecha::text, count(*)::int
-       FROM sesion_materia s
-       JOIN materia m ON m.id = s.materia_id
-       JOIN inscripcion i ON i.materia_id = m.id AND i.periodo_id = s.periodo_id AND i.estado <> 'retirada'
-       LEFT JOIN asistencia_materia a ON a.sesion_id = s.id AND a.inscripcion_id = i.id
-      WHERE m.profesor_usuario_id = $1 AND s.fecha = $2::date AND a.sesion_id IS NULL
       GROUP BY m.id, m.nombre, s.periodo_id, s.fecha
       ORDER BY 3`,
     [docenteId, hoy],

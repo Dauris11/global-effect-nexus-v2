@@ -86,7 +86,7 @@ export async function entregarTareaMoodleAction(
     }>(
       `SELECT a.id, a.titulo,
               coalesce(m.nombre, m360.nombre, 'Asignatura') AS materia,
-              coalesce(m360.docente_id, m.profesor_usuario_id, a.creada_por_id) AS docente_usuario_id,
+              CASE WHEN a.materia_id IS NULL THEN coalesce(m360.docente_id, a.creada_por_id) END AS docente_usuario_id,
               coalesce(a.limite_mb, 10)::int AS limite_mb,
               coalesce(a.formatos_permitidos, ARRAY['pdf', 'docx'])::text[] AS formatos_permitidos,
               a.fecha_vencimiento::text,
@@ -310,7 +310,7 @@ export async function calificarEntregaMoodleAction(
             -- Solo se califica lo que el estudiante entregó.
             AND e.estado IN ('entregado', 'tarde', 'calificado')
             -- Y solo de la propia clase, salvo quien administra lo académico.
-            AND ($5::uuid IS NULL OR mu.profesor_usuario_id = $5 OR m3.docente_id = $5)
+            AND ($5::uuid IS NULL OR m3.docente_id = $5)
             -- Un examen con preguntas se califica en su pantalla (server/examenes).
             AND NOT EXISTS (SELECT 1 FROM public.examen_pregunta q WHERE q.asignacion_id = a.id)
        ), escrita AS (

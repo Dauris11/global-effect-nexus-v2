@@ -6,8 +6,6 @@ import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import { consultar, consultarUna } from "@/lib/db";
 import { validarPeriodo, type PeriodoExistente } from "@/lib/periodos";
-import { avisarDocenteAsignado } from "@/server/academico/avisos";
-import { docentesAsignables } from "@/server/academico/consultas";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
@@ -223,16 +221,9 @@ export async function eliminarPeriodo(
 /**
  * Alta y edición de una materia universitaria.
  *
- * El profesor llega en UN campo, `profesor`, con dos formas posibles: el id de
- * un usuario, o `externo` acompañado de `profesor_externo` con el nombre
- * escrito a mano. Van juntos y no en dos campos independientes porque son
- * excluyentes: con dos campos, un formulario manipulado podría mandar los dos y
- * dejar la fila diciendo que la materia es de un usuario y de otra persona a la
- * vez.
- *
- * En los dos casos se guarda `profesor_nombre` —es lo que se muestra— y solo en
- * el primero se rellena `profesor_usuario_id`, que es lo que decide de quién es
- * la materia en el portal del docente (migración 0019).
+ * El profesor es solo un nombre (`profesor_nombre`): la materia la da la universidad, no una cuenta del portal, y el
+ * rol docente solo lleva clases de Global Effect 360. `profesor_usuario_id` (0019) queda como historial: no se escribe
+ * ni abre nada, y editar la materia no lo borra.
  */
 export async function guardarMateria(
   _previo: EstadoCatalogo,
@@ -253,10 +244,7 @@ export async function guardarMateria(
   const estado = String(datos.get("estado") ?? "activa");
   const creditos = Number(datos.get("creditos") ?? 3);
   const periodoId = String(datos.get("periodo") ?? "").trim();
-  const profesor = String(datos.get("profesor") ?? "").trim();
-  const profesorExterno = String(datos.get("profesor_externo") ?? "")
-    .trim()
-    .slice(0, 120);
+  const profesorNombre = String(datos.get("profesor") ?? "").trim().slice(0, 120) || null;
 
   if (!nombre) return { estado: "nombre_vacio" };
   if (id && !esUuid(id)) return { estado: "no_encontrado" };
@@ -266,48 +254,15 @@ export async function guardarMateria(
   const creditosOk =
     Number.isFinite(creditos) && creditos >= 0 ? Math.min(creditos, 20) : 0;
 
-  // Las tres formas del campo de profesor: un usuario, alguien externo, o nadie.
-  let profesorUsuarioId: string | null = null;
-  let profesorNombre: string | null = null;
-
-  if (profesor === "externo") {
-    profesorNombre = profesorExterno || null;
-  } else if (profesor) {
-    if (!esUuid(profesor)) return { estado: "invalido" };
-
-    // El nombre se copia del usuario y no llega del formulario: si viniera del
-    // navegador, la fila podría acabar con el id de una persona y el nombre de
-    // otra, y entonces la columna de texto dejaría de servir como registro
-    // histórico, que es justo para lo que la 0019 la conservó.
-    // Y sale de la misma lista que ofrece el formulario (activo y con docencia por rol o por permiso
-    // personal), como en 360: un id manipulado no deja la materia a cargo de quien no puede darla.
-    // El que ya la tiene se conserva aunque hoy no esté en la lista (asignado antes de este filtro).
-    const elegido =
-      (await docentesAsignables()).find((d) => d.id === profesor) ??
-      (id
-        ? await consultarUna<{ nombre: string }>(
-            `SELECT u.nombre FROM materia m JOIN usuario u ON u.id = m.profesor_usuario_id WHERE m.id = $1 AND u.id = $2`,
-            [id, profesor],
-          )
-        : null);
-
-    if (!elegido) return { estado: "invalido" };
-
-    profesorUsuarioId = profesor;
-    profesorNombre = elegido.nombre;
-  }
-
   let materiaId = id;
-  let docenteAnterior: string | null = null;
   let cambioHorario = false;
 
   try {
     if (id) {
-      const previa = await consultarUna<{ p: string | null; h: string; a: string }>(
-        `SELECT profesor_usuario_id AS p, coalesce(horario, '') AS h, coalesce(aula, '') AS a FROM materia WHERE id = $1`,
+      const previa = await consultarUna<{ h: string; a: string }>(
+        `SELECT coalesce(horario, '') AS h, coalesce(aula, '') AS a FROM materia WHERE id = $1`,
         [id],
       );
-      docenteAnterior = previa?.p ?? null;
       cambioHorario = estadoOk === "activa" && Boolean(previa) && (previa!.h !== horario || previa!.a !== aula);
 
       const editado = await consultarUna<{ id: string }>(
@@ -315,11 +270,11 @@ export async function guardarMateria(
             SET nombre = $2, codigo = NULLIF($3, ''), descripcion = NULLIF($4, ''),
                 horario = NULLIF($5, ''), aula = NULLIF($6, ''), estado = $7,
                 creditos = $8, periodo_id = NULLIF($9, '')::uuid,
-                profesor_nombre = $10, profesor_usuario_id = $11
+                profesor_nombre = $10
           WHERE id = $1
         RETURNING id`,
         [id, nombre, codigo, descripcion, horario, aula, estadoOk, creditosOk,
-         periodoId, profesorNombre, profesorUsuarioId],
+         periodoId, profesorNombre],
       );
 
       if (!editado) return { estado: "no_encontrado" };
@@ -332,12 +287,12 @@ export async function guardarMateria(
       const creada = await consultarUna<{ id: string }>(
         `INSERT INTO materia
                 (nombre, codigo, descripcion, horario, aula, estado, creditos,
-                 periodo_id, profesor_nombre, profesor_usuario_id)
+                 periodo_id, profesor_nombre)
          VALUES ($1, NULLIF($2, ''), NULLIF($3, ''), NULLIF($4, ''), NULLIF($5, ''),
-                 $6, $7, NULLIF($8, '')::uuid, $9, $10)
+                 $6, $7, NULLIF($8, '')::uuid, $9)
          RETURNING id`,
         [nombre, codigo, descripcion, horario, aula, estadoOk, creditosOk,
-         periodoId, profesorNombre, profesorUsuarioId],
+         periodoId, profesorNombre],
       );
 
       if (!creada) return { estado: "error" };
@@ -352,17 +307,11 @@ export async function guardarMateria(
     return { estado: "error" };
   }
 
-  if (profesorUsuarioId && profesorUsuarioId !== docenteAnterior) {
-    await avisarDocenteAsignado(materiaId, profesorUsuarioId, nombre);
-  }
-
   if (cambioHorario) {
     const inscritos = await consultar<{ id: string }>(`SELECT estudiante_id AS id FROM inscripcion WHERE materia_id = $1 AND estado = 'activa'`, [materiaId]).catch(() => []);
     const aviso = { clave: "horarioDeClase", valores: { materia: nombre, detalle: [horario, aula].filter(Boolean).join(" · ") || "—" }, tipo: "academico", excepto: usuario.id };
 
     await avisar(await cuentasDeEstudiantes(inscritos.map((i) => i.id)), { ...aviso, enlace: `/portal/estudiante/clases/${claveDeClase("universidad", materiaId)}` });
-    // Al recién asignado ya le llega su propio aviso.
-    if (profesorUsuarioId === docenteAnterior) await avisar([profesorUsuarioId], { ...aviso, enlace: `/portal/profesor/clases/${claveDeClase("universidad", materiaId)}` });
   }
 
   refrescar();
@@ -465,53 +414,6 @@ function refrescar() {
   revalidatePath("/[locale]/portal/estudiante/prematricula", "page");
   revalidatePath("/[locale]/portal/profesor", "page");
   revalidatePath("/[locale]/portal/profesor/materias", "page");
-}
-
-/**
- * Asignación rápida de docente a una materia universitaria desde la vista
- * agrupada por período, sin tener que editar todo el formulario.
- */
-export async function asignarDocenteMateria(
-  materiaId: string,
-  profesorUsuarioId: string | null,
-): Promise<{ ok: boolean }> {
-  const usuario = await requerirUsuario();
-  if (!usuarioTienePermiso(usuario, "academico.escribir")) {
-    return { ok: false };
-  }
-  if (!esUuid(materiaId)) return { ok: false };
-  if (profesorUsuarioId && !esUuid(profesorUsuarioId)) return { ok: false };
-
-  let profesorNombre: string | null = null;
-  if (profesorUsuarioId) {
-    const fila = (await docentesAsignables()).find((d) => d.id === profesorUsuarioId);
-    if (!fila) return { ok: false };
-    profesorNombre = fila.nombre;
-  }
-
-  try {
-    const antes = await consultarUna<{ p: string | null }>(`SELECT profesor_usuario_id AS p FROM materia WHERE id = $1`, [materiaId]);
-    const actualizada = await consultarUna<{ id: string; nombre: string }>(
-      `UPDATE public.materia
-          SET profesor_usuario_id = $2,
-              profesor_nombre = $3
-        WHERE id = $1
-        RETURNING id, nombre`,
-      [materiaId, profesorUsuarioId || null, profesorNombre],
-    );
-    if (!actualizada) return { ok: false };
-
-    await anotar(usuario.id, "materia", "asignar_docente", materiaId, {
-      profesor_usuario_id: profesorUsuarioId || null,
-    });
-    if (profesorUsuarioId && profesorUsuarioId !== antes?.p) {
-      await avisarDocenteAsignado(materiaId, profesorUsuarioId, actualizada.nombre);
-    }
-    refrescar();
-    return { ok: true };
-  } catch {
-    return { ok: false };
-  }
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

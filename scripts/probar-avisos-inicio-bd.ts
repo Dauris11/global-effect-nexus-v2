@@ -24,8 +24,7 @@ async function principal() {
     `SELECT DISTINCT ON (r.nombre, coalesce(d.id, u.id)) u.id, r.nombre AS rol
        FROM usuario u JOIN rol r ON r.id = u.rol_id
        LEFT JOIN materia_360 d ON d.docente_id = u.id
-      WHERE u.activo AND (r.nombre IN ('owner', 'developer', 'admin', 'chofer') OR d.id IS NOT NULL
-            OR EXISTS (SELECT 1 FROM materia m WHERE m.profesor_usuario_id = u.id))`,
+      WHERE u.activo AND (r.nombre IN ('owner', 'developer', 'admin', 'chofer') OR d.id IS NOT NULL)`,
   );
   let fallos = 0;
   const vistos = new Set<string>();

@@ -5,14 +5,12 @@ import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { sqlEntregaViva } from "@/server/profesor/entrega-viva";
 
 /**
- * Las clases del docente en una sola lista: las de Global Effect 360 y las
- * materias de la carrera que coordinación le asignó. Lo que cambia respecto a
- * `clases360` y `materiasDelDocente` es que aquí vienen JUNTAS y con lo que el
- * docente necesita ver en la tarjeta: cuántas entregas esperan nota y cuándo es
- * la próxima sesión.
+ * Las clases en una sola lista, con lo que hace falta ver en la tarjeta: cuántas entregas esperan nota y cuándo es la
+ * próxima sesión. El docente solo tiene las suyas de Global Effect 360; las materias de la carrera salen del pénsum y
+ * de la universidad, y aquí solo las ve quien administra lo académico.
  *
  * `docenteId = null` es TODO (quien tiene `academico.escribir`); con un id, solo
- * lo suyo. Es la misma frontera de `consultas.ts` y se decide en quien llama.
+ * sus clases de 360. Es la misma frontera de `consultas.ts` y se decide en quien llama.
  */
 
 export type ClaseDelDocente = {
@@ -72,7 +70,7 @@ export async function clasesDelDocente(docenteId: string | null): Promise<ClaseD
               (m.estado = 'activa'), 1
          FROM materia m
          LEFT JOIN periodo p ON p.id = m.periodo_id
-        WHERE ($1::uuid IS NULL OR m.profesor_usuario_id = $1)
+        WHERE $1::uuid IS NULL
      ) c
      ORDER BY vigente DESC, sin_calificar DESC, orden, nombre`,
     [docenteId],

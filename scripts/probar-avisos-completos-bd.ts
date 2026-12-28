@@ -56,20 +56,20 @@ await enPrueba(async (una) => {
     for (const monto of ["10", "20"]) assert.equal((await asignarBeca({ estado: "inicial" } as never, formulario({ estudiante, patrocinador: p, monto }))).estado, "ok");
     assert.equal(await recibio(usuario, "becaAsignada"), 1);
   });
-  await regla("cambiar el horario avisa a inscritos y docente; guardar sin cambios, no", async () => {
+  await regla("cambiar el horario de una materia de la carrera avisa a los inscritos, no al docente; guardar sin cambios, no", async () => {
     const hoy = "(now() AT TIME ZONE 'America/Santo_Domingo')::date";
     const periodo = String((await una(`INSERT INTO periodo (nombre, fecha_inicio, fecha_fin, estado) VALUES ('Zz', ${hoy} - 5, ${hoy} + 60, 'planificado') RETURNING id`)).id);
     const materia = String((await una("INSERT INTO materia (nombre, periodo_id, horario, estado, profesor_usuario_id) VALUES ('Zz', $1, 'Lunes 10:00 - 12:00', 'activa', $2) RETURNING id", [periodo, docente])).id);
     await una("INSERT INTO inscripcion (estudiante_id, materia_id, periodo_id, estado) VALUES ($1, $2, $3, 'activa')", [estudiante, materia, periodo]);
-    const guardar = (horario: string) => guardarMateria({ estado: "inicial" } as never, formulario({ id: materia, nombre: "Zz", horario, periodo, profesor: docente, estado: "activa", creditos: "3" }));
+    const guardar = (horario: string) => guardarMateria({ estado: "inicial" } as never, formulario({ id: materia, nombre: "Zz", horario, periodo, profesor: "Zz", estado: "activa", creditos: "3" }));
     assert.equal((await guardar("Lunes 10:00 - 12:00")).estado, "ok");
     assert.equal(await recibio(usuario, "horarioDeClase"), 0);
     assert.equal((await guardar("Martes 10:00 - 12:00")).estado, "ok");
     assert.equal(await recibio(usuario, "horarioDeClase"), 1);
-    assert.equal(await recibio(docente, "horarioDeClase"), 1);
+    assert.equal(await recibio(docente, "horarioDeClase"), 0);
 
     const tarea = String((await una("INSERT INTO asignacion (materia_id, titulo, tipo, fecha_vencimiento) VALUES ($1, 'Zz tarea', 'tarea', now() + interval '9 days') RETURNING id", [materia])).id);
-    entrar(docente, "docente");
+    entrar(docente, "admin", ["academico.escribir"]);
     const editar = (vence: string) => editarTareaClase(formulario({ id: tarea, titulo: "Zz tarea", vence, puntaje_maximo: "100", modo_entrega: "ambos" }));
     assert.equal((await editar("2027-05-01T10:00")).estado, "ok");
     assert.equal((await editar("2027-05-01T10:00")).estado, "ok");

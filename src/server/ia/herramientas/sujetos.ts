@@ -135,7 +135,7 @@ export const deEntrega: Sujeto = (u, a) =>
     `SELECT concat_ws(' · ', e.nombre, nullif(e.matricula, ''), a.titulo, coalesce(mu.nombre, m3.nombre)) AS s FROM entrega_estudiante d
        JOIN asignacion a ON a.id = d.asignacion_id JOIN estudiante e ON e.id = d.estudiante_id
        LEFT JOIN materia mu ON mu.id = a.materia_id LEFT JOIN materia_360 m3 ON m3.id = a.materia_360_id
-      WHERE d.id = $1 AND ($3::boolean OR mu.profesor_usuario_id = $2 OR m3.docente_id = $2)`,
+      WHERE d.id = $1 AND ($3::boolean OR m3.docente_id = $2)`,
     [a.entrega_id],
     u.id,
     usuarioTienePermiso(u, "academico.escribir"),
@@ -143,7 +143,7 @@ export const deEntrega: Sujeto = (u, a) =>
 
 export const deNotasFinales: Sujeto = async (u, a) => {
   const suya = await uno(
-    `SELECT 'si' AS s WHERE $3::boolean OR EXISTS (SELECT 1 FROM materia_360 WHERE id = $1 AND docente_id = $2) OR EXISTS (SELECT 1 FROM materia WHERE id = $1 AND profesor_usuario_id = $2)`,
+    `SELECT 'si' AS s WHERE $3::boolean OR EXISTS (SELECT 1 FROM materia_360 WHERE id = $1 AND docente_id = $2)`,
     [a.clase_id],
     u.id,
     usuarioTienePermiso(u, "academico.escribir"),

@@ -118,8 +118,8 @@ export default async function ReporteAcademico({
           { etiqueta: tg("subjects.stats.total"), valor: materias.length },
           { etiqueta: tg("subjects.stats.active"), valor: activas.length },
           { etiqueta: tg("subjects.stats.credits"), valor: activas.reduce((n, m) => n + m.creditos, 0) },
-          { etiqueta: tg("subjects.chartWithTeacher"), valor: activas.filter((m) => Boolean(m.profesor_usuario_id || m.profesor_nombre)).length },
-          { etiqueta: tg("subjects.chartNoTeacher"), valor: activas.filter((m) => !m.profesor_usuario_id && !m.profesor_nombre).length },
+          { etiqueta: tg("subjects.chartWithTeacher"), valor: activas.filter((m) => Boolean(m.profesor_nombre)).length },
+          { etiqueta: tg("subjects.chartNoTeacher"), valor: activas.filter((m) => !m.profesor_nombre).length },
           { etiqueta: tg("subjects.chartInactive"), valor: materias.length - activas.length },
         ]}
       />

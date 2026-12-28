@@ -24,9 +24,8 @@ export async function generateMetadata({
 }
 
 /**
- * Mis clases del docente: las de Global Effect 360 y las materias de la carrera
- * en UNA lista (antes «Clases de 360» y «Asignación de materias»). Coordinación
- * ve todas; el docente, solo las suyas (`docenteId`).
+ * Mis clases del docente: las suyas de Global Effect 360 (`docenteId`). Quien
+ * administra lo académico ve todas, también las materias de la carrera.
  */
 export default async function PaginaClasesDocente({
   params,

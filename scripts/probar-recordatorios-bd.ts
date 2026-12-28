@@ -41,15 +41,19 @@ try {
   await materia("Zz ya empezó", `${DIAS[dia]} 09:50 - 12:00`);
   await materia("Zz otro día", `${DIAS[(dia + 1) % 7]} 10:20 - 12:00`);
 
+  // El docente solo da clases de 360: la materia de la carrera no le avisa aunque quedara a su nombre.
+  const c360 = (await una("INSERT INTO materia_360 (nombre, docente_id, horario, aula) VALUES ('Zz 360', $1, $2, 'Aula 4') RETURNING id", [profe, `${DIAS[dia]} 10:20 - 12:00`])).id;
+  await cliente.query("INSERT INTO inscripcion_360 (materia_id, estudiante_id, periodo_id, estado) VALUES ($1, $2, $3, 'cursando')", [c360, est, periodo]);
+
   const mios = async (minuto = DIEZ) => (await recordatoriosDeAhora(minuto)).filter((r) => r.usuario_id === yo || r.usuario_id === profe);
   const de = (lista: Awaited<ReturnType<typeof mios>>, prefijo: string) => lista.filter((r) => r.clave.startsWith(`${prefijo}:`));
 
   let lista = await mios();
   const clases = de(lista, "clase");
-  assert.deepEqual(clases.map((c) => c.usuario_id).sort(), [yo, profe].sort());
-  assert.ok(clases.every((c) => c.titulo === "Clase a las 10:20: Zz pronto" && c.mensaje === "Aula 4"));
+  assert.deepEqual(clases.map((c) => c.usuario_id).sort(), [yo, yo, profe].sort());
+  assert.ok(clases.every((c) => /^Clase a las 10:20: Zz (pronto|360)$/.test(c.titulo) && c.mensaje === "Aula 4"));
   assert.ok(clases.find((c) => c.usuario_id === yo)!.enlace.startsWith("/portal/estudiante/clases/"));
-  console.log("✓ la clase avisa media hora antes a estudiante y docente; ni la de más tarde, ni la empezada, ni la de otro día");
+  console.log("✓ la clase avisa media hora antes al estudiante, y al docente solo la de 360; ni la de más tarde, ni la empezada, ni la de otro día");
 
   const tarea = (await una("INSERT INTO asignacion (materia_id, titulo, tipo, fecha_vencimiento) VALUES ($1, 'Zz ensayo', 'tarea', now() + interval '20 hours') RETURNING id", [pronto])).id;
   assert.equal(de(await mios(), "entrega").length, 1);

@@ -30,7 +30,6 @@ export const GRACIA_SEGUNDOS = 30;
 export const EXAMEN_DEL_DOCENTE = `(
   $2::uuid IS NULL
   OR EXISTS (SELECT 1 FROM public.materia_360 m3 WHERE m3.id = a.materia_360_id AND m3.docente_id = $2)
-  OR EXISTS (SELECT 1 FROM public.materia m WHERE m.id = a.materia_id AND m.profesor_usuario_id = $2)
 )`;
 
 /** `null` = puede con todos (academico.escribir); el id = solo los suyos; `false` = ninguno. */

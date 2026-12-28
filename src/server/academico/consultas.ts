@@ -97,7 +97,6 @@ export type MateriaGestionada = {
   /** El nombre que se muestra: puede ser de alguien externo al sistema. */
   profesor_nombre: string | null;
   /** Quién es, cuando es usuario. Manda para "de quién es"; el texto, para qué se muestra. */
-  profesor_usuario_id: string | null;
   periodo_id: string | null;
   periodo: string | null;
   periodo_tipo: string | null;
@@ -135,7 +134,6 @@ export async function materiasGestionadas({
             m.horario,
             m.aula,
             m.profesor_nombre,
-            m.profesor_usuario_id,
             m.periodo_id,
             p.nombre AS periodo,
             p.tipo   AS periodo_tipo,
@@ -168,17 +166,8 @@ export async function periodosSimples(): Promise<PeriodoSimple[]> {
 export type DocenteAsignable = { id: string; nombre: string };
 
 /**
- * Quién puede figurar como profesor de una materia.
- *
- * Solo cuentas activas, y solo los roles que dan clase o coordinan. Que la
- * lista sea corta no es cosmético: elegir de un desplegable es lo que enlaza la
- * materia con una identidad real (`profesor_usuario_id`), y esa columna es la
- * que decide qué ve cada docente en su portal. El nombre suelto no vale para
- * eso —dos homónimos son una sola cadena— y por eso la 0019 añadió la FK.
- *
- * Para quien no es usuario del sistema —un profesor invitado— el formulario
- * deja escribir el nombre a mano, que se guarda en `profesor_nombre` con la FK
- * en NULL.
+ * Quién puede dar una clase de Global Effect 360: cuentas activas que dan clase o coordinan. Elegir de una lista es lo
+ * que enlaza la clase con una identidad (`materia_360.docente_id`), que decide qué ve cada docente en su portal.
  */
 export async function docentesAsignables(): Promise<DocenteAsignable[]> {
   return consultar<DocenteAsignable>(

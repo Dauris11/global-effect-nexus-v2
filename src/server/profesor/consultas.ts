@@ -324,69 +324,6 @@ export async function asignacionesDeClases360(
   return resultado;
 }
 
-export type MateriaDelDocente = {
-  id: string;
-  nombre: string;
-  codigo: string | null;
-  creditos: number;
-  estado: string;
-  horario: string | null;
-  aula: string | null;
-  periodo_id: string | null;
-  periodo: string | null;
-  periodo_inicio: string | null;
-  periodo_fin: string | null;
-  /** Matriculados activos en la materia y tareas que tiene puestas. */
-  inscritos: number;
-  tareas: number;
-  /** Inscritos con nota final registrada y promedio de la materia. */
-  con_nota: number;
-  promedio: number | null;
-};
-
-/**
- * Las materias asignadas a nombre del docente por administración.
- *
- * Filtra por `profesor_usuario_id` y NUNCA por `profesor_nombre`.
- */
-export async function materiasDelDocente(
-  docenteId: string | null,
-): Promise<MateriaDelDocente[]> {
-  return consultar<MateriaDelDocente>(
-    `SELECT m.id,
-            m.nombre,
-            m.codigo,
-            coalesce(m.creditos, 0) AS creditos,
-            m.estado,
-            m.horario,
-            m.aula,
-            m.periodo_id,
-            p.nombre AS periodo,
-            to_char(p.fecha_inicio, 'YYYY-MM-DD') AS periodo_inicio,
-            to_char(p.fecha_fin, 'YYYY-MM-DD') AS periodo_fin,
-            (SELECT count(*)::int
-               FROM inscripcion i
-              WHERE i.materia_id = m.id
-                AND i.estado <> 'retirada') AS inscritos,
-            (SELECT count(*)::int FROM asignacion a WHERE a.materia_id = m.id
-                                                      AND a.tipo IN ('tarea', 'examen')) AS tareas,
-            (SELECT count(*)::int
-               FROM inscripcion i
-              WHERE i.materia_id = m.id
-                AND i.estado <> 'retirada'
-                AND i.nota_final IS NOT NULL) AS con_nota,
-            (SELECT round(avg(i.nota_final), 2)::float8
-               FROM inscripcion i
-              WHERE i.materia_id = m.id
-                AND i.estado <> 'retirada') AS promedio
-       FROM materia m
-       LEFT JOIN periodo p ON p.id = m.periodo_id
-      WHERE ($1::uuid IS NULL OR m.profesor_usuario_id = $1)
-      ORDER BY m.estado, p.fecha_inicio DESC NULLS LAST, m.nombre`,
-    [docenteId],
-  );
-}
-
 export type InscritoEnMateria = {
   id: string;
   estudiante_id: string;
@@ -517,7 +454,7 @@ export async function asignacionesDeMaterias(
        FROM asignacion a
        JOIN materia m ON m.id = a.materia_id
        LEFT JOIN periodo p ON p.id = a.periodo_id
-      WHERE ($1::uuid IS NULL OR m.profesor_usuario_id = $1)
+      WHERE $1::uuid IS NULL
       ORDER BY a.fecha_publicacion DESC`,
     [docenteId],
   );
@@ -528,36 +465,6 @@ export async function asignacionesDeMaterias(
   }
 
   return resultado;
-}
-
-/** Entregas de tareas en las materias universitarias del docente. */
-export async function entregasDeMaterias(
-  docenteId: string | null,
-): Promise<(EntregaPorRevisar & { asignacion_id: string })[]> {
-  return consultar<EntregaPorRevisar & { asignacion_id: string }>(
-    `SELECT d.id,
-            d.asignacion_id,
-            a.materia_id,
-            a.materia_360_id,
-            a.titulo AS asignacion,
-            m.nombre AS unidad,
-            e.nombre AS estudiante,
-            d.estado::text AS estado,
-            d.fecha_entrega,
-            d.archivo_url,
-            d.texto_respuesta,
-            d.calificacion::float8 AS calificacion,
-            coalesce(a.puntaje_maximo, 100)::float8 AS puntaje_maximo,
-            d.comentario_profesor
-       FROM entrega_estudiante d
-       JOIN asignacion a ON a.id = d.asignacion_id
-       JOIN estudiante e ON e.id = d.estudiante_id
-       JOIN materia m ON m.id = a.materia_id
-      WHERE d.estado IN ('entregado', 'tarde', 'calificado') AND ${sqlEntregaViva("d", "a")}
-        AND ($1::uuid IS NULL OR m.profesor_usuario_id = $1)
-      ORDER BY d.fecha_entrega DESC NULLS LAST, e.nombre`,
-    [docenteId],
-  );
 }
 
 export type EntregaPorRevisar = {
@@ -648,7 +555,6 @@ export async function entregasPorRevisar(
        LEFT JOIN materia_360 m3 ON m3.id = a.materia_360_id
       WHERE d.estado IN ('entregado', 'tarde') AND ${sqlEntregaViva("d", "a")}
         AND ($1::uuid IS NULL
-             OR mu.profesor_usuario_id = $1
              OR m3.docente_id          = $1)
       ORDER BY d.fecha_entrega DESC NULLS LAST
       LIMIT $2`,
@@ -688,7 +594,6 @@ export async function entregasDelDocente(
        LEFT JOIN materia_360 m3 ON m3.id = a.materia_360_id
       WHERE d.estado IN ('entregado', 'tarde', 'calificado') AND ${sqlEntregaViva("d", "a")}
         AND ($1::uuid IS NULL
-             OR mu.profesor_usuario_id = $1
              OR m3.docente_id          = $1)
       ORDER BY a.titulo, e.nombre
       LIMIT $2`,
@@ -722,7 +627,7 @@ export async function cifrasDocente(
                    FROM inscripcion ic
                    JOIN materia mu ON mu.id = ic.materia_id
                   WHERE ic.estado <> 'retirada'
-                    AND ($1::uuid IS NULL OR mu.profesor_usuario_id = $1)
+                    AND $1::uuid IS NULL
                ) t) AS estudiantes,
             (SELECT count(*)::int
                FROM entrega_estudiante d
@@ -731,7 +636,6 @@ export async function cifrasDocente(
                        LEFT JOIN materia_360 m3 ON m3.id = a.materia_360_id
               WHERE d.estado IN ('entregado', 'tarde') AND ${sqlEntregaViva("d", "a")}
                 AND ($1::uuid IS NULL
-                     OR mu.profesor_usuario_id = $1
                              OR m3.docente_id          = $1)) AS por_revisar`,
     [docenteId],
   );
@@ -751,7 +655,6 @@ export async function entregasCalificadasDocente(
        LEFT JOIN materia_360 m3 ON m3.id = a.materia_360_id
       WHERE d.estado = 'calificado'
         AND ($1::uuid IS NULL
-             OR mu.profesor_usuario_id = $1
              OR m3.docente_id = $1)`,
     [docenteId],
   );
@@ -800,7 +703,6 @@ export async function agendaDocente(
           AND a.fecha_vencimiento BETWEEN (now() - interval '30 days')
                                       AND (now() + interval '90 days')
           AND ($1::uuid IS NULL
-               OR mu.profesor_usuario_id = $1
                OR m3.docente_id = $1)
         ORDER BY a.fecha_vencimiento`,
       [docenteId],

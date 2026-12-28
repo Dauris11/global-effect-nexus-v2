@@ -96,7 +96,7 @@ export async function guardarAsistenciaDelDia(datos: {
               WHERE m.id = $1 AND p.id = $2 AND ($3::uuid IS NULL OR m.docente_id = $3)`
           : `SELECT (${dia} BETWEEN p.fecha_inicio AND p.fecha_fin) AS dentro, ${dia} > ${SQL_HOY_RD} AS futura
                FROM materia m, periodo p
-              WHERE m.id = $1 AND p.id = $2 AND ($3::uuid IS NULL OR m.profesor_usuario_id = $3)`,
+              WHERE m.id = $1 AND p.id = $2 AND $3::uuid IS NULL`,
         [claseId, periodoId, permiso.docenteId, fecha],
       );
 
@@ -178,7 +178,7 @@ export async function marcasDelDia(datos: {
           WHERE s.materia_360_id = $1 AND s.periodo_id = $2 AND s.fecha = $3::date AND ($4::uuid IS NULL OR m.docente_id = $4)`
       : `SELECT a.inscripcion_id, a.presente, a.tarde
            FROM sesion_materia s JOIN materia m ON m.id = s.materia_id JOIN asistencia_materia a ON a.sesion_id = s.id
-          WHERE s.materia_id = $1 AND s.periodo_id = $2 AND s.fecha = $3::date AND ($4::uuid IS NULL OR m.profesor_usuario_id = $4)`,
+          WHERE s.materia_id = $1 AND s.periodo_id = $2 AND s.fecha = $3::date AND $4::uuid IS NULL`,
     [datos.claseId, datos.periodoId, datos.fecha, permiso.docenteId],
   );
 
@@ -240,7 +240,7 @@ export async function publicarMaterialDeClase(datos: FormData): Promise<{ estado
               AND EXISTS (SELECT 1 FROM inscripcion_360 i
                            WHERE i.materia_id = m.id AND i.periodo_id = $3 AND i.estado <> 'retirada')`
         : `SELECT m.id FROM materia m
-            WHERE m.id = $1 AND ($2::uuid IS NULL OR m.profesor_usuario_id = $2)`,
+            WHERE m.id = $1 AND $2::uuid IS NULL`,
       origen === "g360" ? [claseId, permiso.docenteId, periodoId] : [claseId, permiso.docenteId],
     );
 

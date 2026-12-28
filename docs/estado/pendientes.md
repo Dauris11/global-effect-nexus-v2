@@ -13,6 +13,9 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
 
 **Comprobado el 22 dic 2026 (abierto)**
 
+- [x] **El docente solo da clases de 360** (27 dic 2026, sin migración; prueba: regla A9 de `probar-aula-reglas-bd.ts`): las materias de la carrera ya no le salen ni las toca
+  (clases, tareas, exámenes, asistencia, notas, calendario, avisos, reportes y Elly); las lleva quien tiene `academico.escribir`. El profesor de una materia es solo un nombre.
+- [ ] Materias de la carrera guardadas por esa vía, sin tocar: decidir qué se hace (ver `por-entregar.md`).
 - [x] **Mapa y evidencia en las visitas de Habitudes** (27 dic 2026, sin migración ni cambio de permisos; pruebas: `probar-habitudes-alcance-bd.ts` y `probar-habitudes-horario-bd.ts`):
   mapa del liceo y del profesor al registrar una visita, al marcar una clase, en la galería y en «Profesores hoy»; la visita también guarda distancia y «en el liceo» (`visita-propia.ts`);
   Administración abre Evidencias y el reporte de Habitudes (antes no entraba a ninguna), que ahora trae la evidencia por profesor. Los borradores ya no salen en la galería como «Completada».

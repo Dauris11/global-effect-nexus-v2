@@ -632,7 +632,7 @@ Funcionalidades:
   - Asignación de horarios, aulas y profesores designados.
 - **Aula Virtual y Entregas Estilo Moodle:**
   - Diseñada para facilitar el uso y la curva de aprendizaje tanto a estudiantes como a docentes.
-  - Creación de tareas por parte del docente con: título, descripción/asignación, materia asociada (universitaria o de 360), fecha y hora de vencimiento.
+  - Creación de tareas por parte del docente con: título, descripción/asignación, clase de Global Effect 360 (las materias de la carrera no son del docente: solo quien administra lo académico publica en ellas), fecha y hora de vencimiento.
   - **Restricciones y Controles de Entrega:** el profesor define el límite de espacio permitido (en MB) y las extensiones o tipos de archivo aceptados (ej. `.pdf`, `.docx`, `.xlsx`, `.zip`, imágenes).
   - **Vista Previa de Estudiante para el Docente:** el profesor puede alternar a la "Vista de Estudiante" para verificar con exactitud cómo se visualiza la tarea, las instrucciones y el área de carga antes o durante la asignación.
   - Buzón de entregas, calificación docente y espacio de retroalimentación cualitativa.

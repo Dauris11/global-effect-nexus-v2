@@ -39,8 +39,8 @@ export function docenteDelReporte(usuario: UsuarioConPermisos & { id: string }):
 
 // Las dos familias de clases con las mismas columnas. `prematriculada` en 360 aún no es estar en la clase.
 const BASE = `
-  SELECT 'universidad'::text AS origen, m.id AS materia_id, m.nombre AS materia, m.profesor_usuario_id AS docente_id,
-         coalesce(u.nombre, m.profesor_nombre) AS docente, i.periodo_id, i.id AS inscripcion_id, e.nombre AS estudiante,
+  SELECT 'universidad'::text AS origen, m.id AS materia_id, m.nombre AS materia, NULL::uuid AS docente_id,
+         coalesce(m.profesor_nombre, u.nombre) AS docente, i.periodo_id, i.id AS inscripcion_id, e.nombre AS estudiante,
          i.estado, i.nota_final AS nota
     FROM inscripcion i JOIN materia m ON m.id = i.materia_id JOIN estudiante e ON e.id = i.estudiante_id
     LEFT JOIN usuario u ON u.id = m.profesor_usuario_id
@@ -130,9 +130,9 @@ export async function detalleMateriaPeriodo(
       ? `SELECT m.nombre AS materia, u.nombre AS docente, p.nombre AS periodo
            FROM materia_360 m JOIN periodo p ON p.id = $2 LEFT JOIN usuario u ON u.id = m.docente_id
           WHERE m.id = $1 AND ($3::uuid IS NULL OR m.docente_id = $3)`
-      : `SELECT m.nombre AS materia, coalesce(u.nombre, m.profesor_nombre) AS docente, p.nombre AS periodo
+      : `SELECT m.nombre AS materia, coalesce(m.profesor_nombre, u.nombre) AS docente, p.nombre AS periodo
            FROM materia m JOIN periodo p ON p.id = $2 LEFT JOIN usuario u ON u.id = m.profesor_usuario_id
-          WHERE m.id = $1 AND ($3::uuid IS NULL OR m.profesor_usuario_id = $3)`,
+          WHERE m.id = $1 AND $3::uuid IS NULL`,
     [materiaId, periodoId, docenteId],
   );
 

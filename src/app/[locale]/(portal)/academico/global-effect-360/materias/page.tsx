@@ -15,7 +15,6 @@ import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
 import {
-  docentesAsignables,
   hayMasQueElTope,
   materiasGestionadas,
   periodosSimples,
@@ -67,11 +66,10 @@ export default async function PaginaAcademicoMaterias({
   const busqueda = (q ?? "").trim().slice(0, 80);
   const periodoId = UUID.test(periodo ?? "") ? periodo! : null;
 
-  const [t, filas, periodos, docentes, mensajes] = await Promise.all([
+  const [t, filas, periodos, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "academic" }),
     materiasGestionadas({ periodoId, busqueda }),
     periodosSimples(),
-    docentesAsignables(),
     mensajesExtra(["academic"]),
   ]);
 
@@ -101,7 +99,6 @@ export default async function PaginaAcademicoMaterias({
         <GestionMaterias
           materias={recortarAlTope(filas)}
           periodos={periodos}
-          docentes={docentes}
           puedeEscribir={usuarioTienePermiso(usuario, "academico.escribir")}
           hayMas={hayMasQueElTope(filas)}
           hayFiltro={hayFiltro}

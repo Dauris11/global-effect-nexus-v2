@@ -300,7 +300,7 @@ export async function calendarioDelMes({
     clasesYAsignacionesEstudiante = [...entradasClases, ...asignacionesEstudiante];
   }
 
-  // 4. Clases y asignaciones del Docente
+  // 4. Clases y asignaciones del docente: solo Global Effect 360 (las materias de la carrera no son suyas)
   let clasesYAsignacionesDocente: EntradaCalendario[] = [];
   if (imparteDocencia) {
     const clasesDocenteRows = await consultar<{
@@ -313,17 +313,7 @@ export async function calendarioDelMes({
       fecha_inicio: string;
       fecha_fin: string;
     }>(
-      `SELECT 'universidad' AS origen, m.id, m.nombre, m.codigo, m.horario, m.aula,
-              p.fecha_inicio::text AS fecha_inicio, p.fecha_fin::text AS fecha_fin
-         FROM materia m
-         JOIN periodo p ON p.id = m.periodo_id
-        WHERE m.profesor_usuario_id = $1
-          AND m.estado = 'activa'
-          AND m.horario IS NOT NULL
-
-        UNION ALL
-
-       SELECT 'g360', m360.id, m360.nombre, m360.codigo, m360.horario, m360.aula,
+      `SELECT 'g360' AS origen, m360.id, m360.nombre, m360.codigo, m360.horario, m360.aula,
               p.fecha_inicio::text AS fecha_inicio, p.fecha_fin::text AS fecha_fin
          FROM materia_360 m360
          -- Por fechas y no por \`estado\`, que se cambia a mano: al empezar un período sin tocarlo, el docente se quedaba sin clases.
@@ -384,8 +374,7 @@ export async function calendarioDelMes({
          LEFT JOIN materia_360 m3 ON m3.id = a.materia_360_id
         WHERE a.fecha_vencimiento IS NOT NULL
           AND (a.fecha_vencimiento AT TIME ZONE 'America/Santo_Domingo')::date BETWEEN $2::date AND $3::date
-          AND (mu.profesor_usuario_id = $1
-               OR m3.docente_id = $1)
+          AND m3.docente_id = $1
         ORDER BY a.fecha_vencimiento`,
       [usuarioId, desde, hasta],
     );

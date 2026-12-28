@@ -97,12 +97,13 @@ export async function guardarPortadaClase(
   const puedeDocente =
     usuario.rol === "docente" ||
     usuarioTienePermiso(usuario, "docencia.impartir");
-  if (!esAdminAcademico && !puedeDocente) {
+  // El docente solo lleva clases de 360; las materias de la carrera, quien administra lo académico.
+  if (!esAdminAcademico && (!puedeDocente || origen === "universidad")) {
     return { estado: "no_permitido" };
   }
 
   const tabla = origen === "g360" ? "materia_360" : "materia";
-  const campoDocente = origen === "g360" ? "docente_id" : "profesor_usuario_id";
+  const campoDocente = origen === "g360" ? "docente_id" : "NULL::uuid";
 
   const clase = await consultarUna<{ id: string }>(
     `SELECT id
@@ -161,10 +162,10 @@ export async function guardarEnlaceClase(datos: FormData): Promise<EstadoAcademi
 
   const esAdminAcademico = usuarioTienePermiso(usuario, "academico.escribir");
   const puedeDocente = usuario.rol === "docente" || usuarioTienePermiso(usuario, "docencia.impartir");
-  if (!esAdminAcademico && !puedeDocente) return { estado: "no_permitido" };
+  if (!esAdminAcademico && (!puedeDocente || origen === "universidad")) return { estado: "no_permitido" };
 
   const tabla = origen === "g360" ? "materia_360" : "materia";
-  const campoDocente = origen === "g360" ? "docente_id" : "profesor_usuario_id";
+  const campoDocente = origen === "g360" ? "docente_id" : "NULL::uuid";
 
   const fila = await consultarUna<{ id: string }>(
     `UPDATE ${tabla}
@@ -387,7 +388,6 @@ export async function revisarEntrega(
            LEFT JOIN materia_360 m3 ON m3.id = a.materia_360_id
           WHERE d.id = $1
             AND ($5::uuid IS NULL
-                 OR mu.profesor_usuario_id = $5
                  OR m3.docente_id          = $5)
             -- Un examen con preguntas se califica en su pantalla (server/examenes): una nota puesta aquí
             -- contradiría la del intento y la próxima recalificación la borraría sin avisar.
@@ -643,15 +643,14 @@ function refrescar() {
   revalidatePath("/[locale]/portal/estudiante", "page");
 }
 
-/** Publica una tarea, examen, material o anuncio en una materia asignada al docente. */
+/** Publica una tarea, examen, material o anuncio en una materia de la carrera. */
 export async function publicarTareaMateria(
   _previo: EstadoAcademico,
   datos: FormData,
 ): Promise<EstadoAcademico> {
   const usuario = await requerirUsuario();
-  const puedeTodo = usuarioTienePermiso(usuario, "academico.escribir");
-
-  if (!puedeTodo && !usuarioTienePermiso(usuario, "docencia.impartir")) {
+  // Las materias de la carrera no son del docente: salen del pénsum y sus notas las sube Administración.
+  if (!usuarioTienePermiso(usuario, "academico.escribir")) {
     return { estado: "no_permitido" };
   }
 
@@ -707,11 +706,10 @@ export async function publicarTareaMateria(
        )
        SELECT $1, NULLIF($2, ''), $3::tipo_asignacion, m.id,
               NULLIF($4, '')::timestamp AT TIME ZONE 'America/Santo_Domingo', $5,
-              $8, $9, $10, $11, NULLIF($12, ''),
-              m.periodo_id, $13, NULLIF($14, ''), $15
+              $7, $8, $9, $10, NULLIF($11, ''),
+              m.periodo_id, $12, NULLIF($13, ''), $14
          FROM materia m
         WHERE m.id = $6
-          AND ($7::uuid IS NULL OR m.profesor_usuario_id = $7)
           AND EXISTS (SELECT 1 FROM inscripcion i
                        WHERE i.materia_id = m.id
                          AND i.estado <> 'retirada')
@@ -723,7 +721,6 @@ export async function publicarTareaMateria(
         vence,
         usuario.id,
         materiaId,
-        puedeTodo ? null : usuario.id,
         limiteMb,
         formatosPermitidos.length > 0 ? formatosPermitidos : ["pdf", "docx", "jpg", "png"],
         puntajeMaximo,
@@ -770,14 +767,13 @@ export async function publicarTareaMateria(
 
 
 
-/** Elimina una asignación publicada en una materia asignada al docente. */
+/** Elimina una asignación publicada en una materia de la carrera. */
 export async function borrarAsignacionMateria(
   id: string,
 ): Promise<EstadoAcademico> {
   const usuario = await requerirUsuario();
-  const puedeTodo = usuarioTienePermiso(usuario, "academico.escribir");
-
-  if (!puedeTodo && !usuarioTienePermiso(usuario, "docencia.impartir")) {
+  // Las materias de la carrera no son del docente: salen del pénsum y sus notas las sube Administración.
+  if (!usuarioTienePermiso(usuario, "academico.escribir")) {
     return { estado: "no_permitido" };
   }
 
@@ -793,9 +789,8 @@ export async function borrarAsignacionMateria(
         USING materia m
         WHERE a.id = $1
           AND m.id = a.materia_id
-          AND ($2::uuid IS NULL OR m.profesor_usuario_id = $2)
         RETURNING a.id, a.titulo, a.materia_id`,
-      [id, puedeTodo ? null : usuario.id],
+      [id],
     );
 
     if (!borrada) return { estado: "no_encontrado" };
@@ -822,16 +817,15 @@ export async function borrarAsignacionMateria(
 
 /**
  * Cierra o actualiza la nota final (`nota_final`) y el estado (`aprobada`,
- * `reprobada` o `activa`) de un estudiante en una materia asignada al docente.
+ * `reprobada` o `activa`) de un estudiante en una materia de la carrera.
  */
 export async function calificarInscripcionMateria(
   _previo: EstadoAcademico,
   datos: FormData,
 ): Promise<EstadoAcademico> {
   const usuario = await requerirUsuario();
-  const puedeTodo = usuarioTienePermiso(usuario, "academico.escribir");
-
-  if (!puedeTodo && !usuarioTienePermiso(usuario, "docencia.impartir")) {
+  // Las materias de la carrera no son del docente: salen del pénsum y sus notas las sube Administración.
+  if (!usuarioTienePermiso(usuario, "academico.escribir")) {
     return { estado: "no_permitido" };
   }
 
@@ -866,9 +860,8 @@ export async function calificarInscripcionMateria(
           AND m.id = i.materia_id
           AND e.id = i.estudiante_id
           AND i.estado <> 'retirada'
-          AND ($4::uuid IS NULL OR m.profesor_usuario_id = $4)
       RETURNING i.id, m.nombre AS materia, e.usuario_id AS estudiante_usuario_id`,
-      [inscripcionId, nota, decision, puedeTodo ? null : usuario.id],
+      [inscripcionId, nota, decision],
     );
 
     if (!actualizada) return { estado: "no_encontrado" };

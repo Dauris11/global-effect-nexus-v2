@@ -27,6 +27,9 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 ## Decisiones que faltan
 
 - [ ] **Liceos escritos a mano** (27 dic 2026): de 16 expedientes, 6 tienen el liceo solo en texto y 6 un texto distinto del liceo elegido. Se revisan uno a uno desde el aviso que sale en Expedientes.
+- [ ] **Lo que los docentes guardaron en materias de la carrera** (27 dic 2026): 4 materias de 2 docentes («Introducción al Liderazgo», «Ética y Responsabilidad Social», «Inglés» básico e intermedio), 22 publicaciones
+  (14 tareas, 5 exámenes, 2 materiales y 1 anuncio), 59 entregas (25 calificadas, 24 por calificar, 10 pendientes), 1 sesión sin asistencia y 2 clases en línea; ninguna nota final. Decidir si se quedan como historial, se
+  pasan a Global Effect 360 o se cierran. Mientras tanto los estudiantes las siguen viendo y Administración puede calificarlas.
 - [ ] **Evidencias de Habitudes** (27 dic 2026): si Administración también puede auditarlas (hoy solo las ve), si el director puede auditar las suyas propias (hoy puede) y si se quiere un aviso por cada evidencia nueva (hoy se ven en Evidencias y en el reporte, sin aviso).
 - [ ] **Un patrocinio abierto de alguien que ya salió** (27 dic 2026): salió antes de que el portal los cerrara solo, así que no se tocó. Se ve en Estudiantes › Becas. Decidir si se cierra.
 - [x] **Transcripción palabra por palabra (Nova-3 de Cloudflare)** (27 dic 2026): por ahora no se activa.

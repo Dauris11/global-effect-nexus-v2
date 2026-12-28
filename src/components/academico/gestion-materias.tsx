@@ -41,13 +41,11 @@ import { Link } from "@/i18n/navigation";
 import { claveDeClase } from "@/lib/clases";
 import { cn } from "@/lib/utils";
 import {
-  asignarDocenteMateria,
   eliminarMateria,
   guardarMateria,
   type EstadoCatalogo,
 } from "@/server/academico/acciones";
 import type {
-  DocenteAsignable,
   MateriaGestionada,
   PeriodoSimple,
 } from "@/server/academico/consultas";
@@ -83,13 +81,11 @@ export function GestionMaterias({
   modo = "gestion",
   materias,
   periodos,
-  docentes,
   puedeEscribir,
   hayFiltro,
 }: {
   materias: readonly MateriaGestionada[];
   periodos: readonly PeriodoSimple[];
-  docentes: readonly DocenteAsignable[];
   puedeEscribir: boolean;
   /** `reporte`: solo las cifras y gráficas (viven en /reportes/academico); `gestion`: la pantalla de trabajo, sin ellas. */
   modo?: "gestion" | "reporte";
@@ -105,8 +101,8 @@ export function GestionMaterias({
   const activas = materias.filter((m) => m.estado === "activa");
   const creditos = activas.reduce((suma, m) => suma + m.creditos, 0);
 
-  const conDocente = activas.filter((m) => Boolean(m.profesor_usuario_id || m.profesor_nombre)).length;
-  const sinDocente = activas.filter((m) => !m.profesor_usuario_id && !m.profesor_nombre).length;
+  const conDocente = activas.filter((m) => Boolean(m.profesor_nombre)).length;
+  const sinDocente = activas.filter((m) => !m.profesor_nombre).length;
   const inactivas = materias.length - activas.length;
 
   const serieCobertura = [
@@ -130,7 +126,7 @@ export function GestionMaterias({
     }));
 
   const visibles = materias.filter((m) => {
-    const tieneDocente = Boolean(m.profesor_usuario_id || m.profesor_nombre);
+    const tieneDocente = Boolean(m.profesor_nombre);
     if (filtroDocente === "con") return tieneDocente;
     if (filtroDocente === "sin") return !tieneDocente;
     return true;
@@ -223,12 +219,12 @@ export function GestionMaterias({
                   {
                     id: "con",
                     label: t("subjects.filterWithTeacher"),
-                    count: materias.filter((m) => Boolean(m.profesor_usuario_id || m.profesor_nombre)).length,
+                    count: materias.filter((m) => Boolean(m.profesor_nombre)).length,
                   },
                   {
                     id: "sin",
                     label: t("subjects.filterNoTeacher"),
-                    count: materias.filter((m) => !m.profesor_usuario_id && !m.profesor_nombre).length,
+                    count: materias.filter((m) => !m.profesor_nombre).length,
                   },
                 ] as const
               ).map((chip) => {
@@ -271,7 +267,6 @@ export function GestionMaterias({
               key={editando}
               materia={editando === "nueva" ? undefined : materias.find((m) => m.id === editando)}
               periodos={periodos}
-              docentes={docentes}
               alTerminar={() => setEditando(null)}
             />
           )}
@@ -298,7 +293,7 @@ export function GestionMaterias({
                 }
                 return [...grupos.entries()].map(([clave, grupo]) => {
                   const conDoc = grupo.items.filter(
-                    (m) => Boolean(m.profesor_usuario_id || m.profesor_nombre),
+                    (m) => Boolean(m.profesor_nombre),
                   ).length;
                   return (
                     <details
@@ -327,7 +322,6 @@ export function GestionMaterias({
                           <li key={materia.id} className="group py-3">
                             <FilaMateria
                               materia={materia}
-                              docentes={docentes}
                               puedeEscribir={puedeEscribir}
                               alEditar={() => setEditando(materia.id)}
                             />
@@ -346,37 +340,18 @@ export function GestionMaterias({
   );
 }
 
-/** Una materia: nombre, código, asignación rápida de docente, horario y matrícula. */
+/** Una materia: nombre, código, profesor, horario y matrícula. */
 function FilaMateria({
   materia,
-  docentes,
   puedeEscribir,
   alEditar,
 }: {
   materia: MateriaGestionada;
-  docentes: readonly DocenteAsignable[];
   puedeEscribir: boolean;
   alEditar: () => void;
 }) {
   const t = useTranslations("academic");
-  const [docenteActual, setDocenteActual] = useState(materia.profesor_usuario_id ?? "");
-  const [guardando, iniciar] = useTransition();
-  const [errorAsig, setErrorAsig] = useState(false);
-
   const activa = materia.estado === "activa";
-
-  function cambiarDocente(nuevoId: string) {
-    const previo = docenteActual;
-    setDocenteActual(nuevoId);
-    setErrorAsig(false);
-    iniciar(async () => {
-      const res = await asignarDocenteMateria(materia.id, nuevoId || null);
-      if (!res.ok) {
-        setDocenteActual(previo);
-        setErrorAsig(true);
-      }
-    });
-  }
 
   return (
     <div className="flex flex-wrap items-start gap-3">
@@ -441,31 +416,6 @@ function FilaMateria({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {puedeEscribir && (
-          <div className="flex items-center gap-1.5">
-            <select
-              aria-label={t("subjects.assignTeacherLabel")}
-              value={docenteActual}
-              disabled={guardando}
-              onChange={(e) => cambiarDocente(e.target.value)}
-              className="campo max-w-44"
-            >
-              <option value="">{t("subjects.unassignedTeacher")}</option>
-              {docentes.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.nombre}
-                </option>
-              ))}
-            </select>
-            {guardando && <Loader2 className="size-4 animate-spin text-marca-500" />}
-            {errorAsig && (
-              <span className="text-xs font-medium text-tinta">
-                {t("subjects.assignError")}
-              </span>
-            )}
-          </div>
-        )}
-
         <Badge
           className={cn(
             "shrink-0",
@@ -505,12 +455,10 @@ function FilaMateria({
 function FormularioMateria({
   materia,
   periodos,
-  docentes,
   alTerminar,
 }: {
   materia?: MateriaGestionada;
   periodos: readonly PeriodoSimple[];
-  docentes: readonly DocenteAsignable[];
   alTerminar: () => void;
 }) {
   const t = useTranslations("academic");
@@ -522,21 +470,6 @@ function FormularioMateria({
     },
     { estado: "inicial" },
   );
-
-  /*
-   * El profesor, en un solo campo con tres formas: nadie, un usuario, o alguien
-   * externo. La materia que ya tenía un nombre pero ninguna cuenta enlazada
-   * abre en «externa», que es lo que de verdad es: alguien que da la clase y no
-   * entra al sistema. Si abriera en «sin asignar», guardar sin tocar nada le
-   * borraría el nombre a quien la imparte.
-   */
-  const inicial = materia?.profesor_usuario_id
-    ? materia.profesor_usuario_id
-    : materia?.profesor_nombre
-      ? "externo"
-      : "";
-
-  const [profesor, setProfesor] = useState(inicial);
 
   const clave = materia?.id ?? "nueva";
 
@@ -631,38 +564,14 @@ function FormularioMateria({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor={`m-profesor-${clave}`}>{t("subject.teacher")}</Label>
-              <select
+              <Input
                 id={`m-profesor-${clave}`}
                 name="profesor"
-                value={profesor}
-                onChange={(evento) => setProfesor(evento.target.value)}
-                className={SELECT}
-              >
-                <option value="">{t("teacherPicker.unassigned")}</option>
-                {docentes.map((docente) => (
-                  <option key={docente.id} value={docente.id}>
-                    {docente.nombre}
-                  </option>
-                ))}
-                <option value="externo">{t("teacherPicker.external")}</option>
-              </select>
+                defaultValue={materia?.profesor_nombre ?? ""}
+                placeholder={t("teacherPicker.externalName")}
+                maxLength={120}
+              />
             </div>
-
-            {profesor === "externo" && (
-              <div className="space-y-1.5">
-                <Label htmlFor={`m-externo-${clave}`}>
-                  {t("teacherPicker.externalName")}
-                </Label>
-                <Input
-                  id={`m-externo-${clave}`}
-                  name="profesor_externo"
-                  defaultValue={
-                    materia?.profesor_usuario_id ? "" : (materia?.profesor_nombre ?? "")
-                  }
-                  maxLength={120}
-                />
-              </div>
-            )}
 
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor={`m-horario-${clave}`}>{t("subject.schedule")}</Label>

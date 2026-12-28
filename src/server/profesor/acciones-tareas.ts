@@ -41,7 +41,6 @@ const FECHA_LOCAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
 const TAREA_DEL_DOCENTE = `(
   $2::uuid IS NULL
   OR EXISTS (SELECT 1 FROM materia_360 m3 WHERE m3.id = a.materia_360_id AND m3.docente_id = $2)
-  OR EXISTS (SELECT 1 FROM materia m WHERE m.id = a.materia_id AND m.profesor_usuario_id = $2)
 )`;
 
 function alcance(usuario: UsuarioSesion): string | null | false {

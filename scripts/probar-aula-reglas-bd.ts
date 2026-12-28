@@ -13,7 +13,14 @@ await enPrueba(async (una) => {
 
   const { entregarTareaMoodleAction } = await import("../src/server/moodle/acciones");
   const { editarTareaClase } = await import("../src/server/profesor/acciones-tareas");
-  const { calificarInscripcionMateria } = await import("../src/server/profesor/acciones");
+  const { borrarAsignacionMateria, calificarInscripcionMateria, guardarEnlaceClase, publicarTareaMateria, revisarEntrega } = await import("../src/server/profesor/acciones");
+  const { guardarAsistenciaDelDia, publicarMaterialDeClase } = await import("../src/server/profesor/acciones-clase");
+  const { clasesDelDocente } = await import("../src/server/profesor/clases");
+  const { datosDeClase } = await import("../src/server/profesor/detalle-clase");
+  const { entregasDelDocente } = await import("../src/server/profesor/consultas");
+  const { detalleMateriaPeriodo, materiasPorPeriodo } = await import("../src/server/reportes/materias");
+  const { deEntrega } = await import("../src/server/ia/herramientas/sujetos");
+  const { guardarMateria } = await import("../src/server/academico/acciones");
   const { entregarIntentoExamen, guardarConfigExamen, iniciarIntentoExamen } = await import("../src/server/examenes/acciones");
   const { agendaDelEstudiante, mesesConAgenda } = await import("../src/server/estudiantes/agenda");
   const { calendarioDelMes } = await import("../src/server/calendario/consultas");
@@ -178,13 +185,59 @@ await enPrueba(async (una) => {
     assert.equal((await fila("SELECT nombre FROM inscripcion_comida WHERE estudiante_id = $1", [alumno.estudiante])).nombre, "Zz Alumno");
   });
 
-  await regla("A9 · aprobar o reprobar una materia lleva su nota", async () => {
-    alDocente();
-    const materia = await id("INSERT INTO materia (nombre, periodo_id, profesor_usuario_id) VALUES ('Zz Materia', $1, $2) RETURNING id", [nuevo, docente]);
+  await regla("A9 · las materias de la carrera no son del docente; Administración sí las lleva", async () => {
+    const PERMISOS = ["docencia.impartir", "calificaciones.registrar", "academico.leer", "reuniones.clase_en_linea"];
+    const alProfe = () => entrar(docente, "docente", PERMISOS);
+    const alAdmin = () => entrar(alumno.usuario, "admin", ["academico.escribir", "academico.leer", "expedientes.leer"]);
+    const materia = await id("INSERT INTO materia (nombre, periodo_id, profesor_usuario_id, profesor_nombre, horario) VALUES ('Zz Materia', $1, $2, 'Zz Docente', 'Lunes 10:00 - 12:00') RETURNING id", [nuevo, docente]);
     const i = await id("INSERT INTO inscripcion (materia_id, estudiante_id, periodo_id, estado) VALUES ($1, $2, $3, 'activa') RETURNING id", [materia, alumno.estudiante, nuevo]);
+    const a = await id("INSERT INTO asignacion (titulo, tipo, materia_id, periodo_id, puntaje_maximo, creada_por_id, fecha_vencimiento) VALUES ('Zz de carrera', 'tarea', $1, $2, 100, $3, '2031-06-10T12:00:00Z') RETURNING id", [materia, nuevo, docente]);
+    const e = String((await fila("INSERT INTO entrega_estudiante (asignacion_id, estudiante_id, estado, texto_respuesta, fecha_entrega) VALUES ($1, $2, 'entregado', 'Zz', now()) RETURNING id", [a, alumno.estudiante])).id);
     const cerrar = async (decision: string, n: string) => (await calificarInscripcionMateria({ estado: "inicial" }, formulario({ inscripcion: i, decision, nota: n }))).estado;
+    const publicar = async () => (await publicarTareaMateria({ estado: "inicial" }, formulario({ materia, titulo: "Zz otra", tipo: "anuncio" }))).estado;
+    const lista = async (origen: "g360" | "universidad", claseId: string, inscripcionId: string) =>
+      (await guardarAsistenciaDelDia({ origen, claseId, periodoId: nuevo, marcas: [{ inscripcionId, marca: "presente" }], fecha: "2031-05-05" })).estado;
+
+    alProfe();
+    assert.equal(await cerrar("aprobada", "85"), "no_permitido");
+    assert.equal(await publicar(), "no_permitido");
+    assert.equal((await borrarAsignacionMateria(a)).estado, "no_permitido");
+    assert.equal((await guardarEnlaceClase(formulario({ origen: "universidad", clase_id: materia, enlace: "https://meet.google.com/zz" }))).estado, "no_permitido");
+    assert.equal((await publicarMaterialDeClase(formulario({ origen: "universidad", clase: materia, periodo: nuevo, titulo: "Zz", tipo: "anuncio" }))).estado, "no_encontrado");
+    assert.equal(await lista("universidad", materia, i), "no_encontrado");
+    assert.equal((await editarTareaClase(formulario({ id: a, titulo: "Zz cambiada", puntaje_maximo: "100", modo_entrega: "ambos" }))).estado, "no_encontrado");
+    assert.equal((await revisarEntrega({ estado: "inicial" }, formulario({ id: e, nota: "90" }))).estado, "no_encontrado");
+    assert.deepEqual((await clasesDelDocente(docente)).map((c) => c.id), [clase], "solo la de 360");
+    assert.equal(await datosDeClase(docente, "universidad", materia), null);
+    assert.ok(!(await entregasDelDocente(docente)).some((x) => x.id === e));
+    assert.ok((await materiasPorPeriodo({ periodoId: null, docenteId: docente })).every((m) => m.origen === "g360"));
+    assert.equal(await detalleMateriaPeriodo("universidad", materia, nuevo, docente), null);
+    const sesion = { id: docente, rol: "docente", rolReal: "docente", permisosRol: PERMISOS } as never;
+    assert.equal(await deEntrega(sesion, { entrega_id: e }), null, "Elly tampoco");
+    const mes = JSON.stringify(await calendarioDelMes({ usuarioId: docente, rol: "docente", imparteDocencia: true, verReuniones: false, atiendeCitas: false, mes: "2031-06" }));
+    assert.ok(!mes.includes("Zz de carrera") && !mes.includes("Zz Materia"), "ni en su calendario");
+    assert.deepEqual(await fila("SELECT nota_final, estado FROM inscripcion WHERE id = $1", [i]), { nota_final: null, estado: "activa" });
+    assert.equal((await fila("SELECT titulo FROM asignacion WHERE id = $1", [a])).titulo, "Zz de carrera");
+
+    // Lo suyo de 360 sigue igual.
+    const suya = await asignacion({ titulo: "Zz suya" });
+    await nota(suya, null);
+    const e360 = String((await fila("SELECT id FROM entrega_estudiante WHERE asignacion_id = $1", [suya])).id);
+    assert.equal((await revisarEntrega({ estado: "inicial" }, formulario({ id: e360, nota: "90" }))).estado, "ok");
+    assert.equal((await guardarEnlaceClase(formulario({ origen: "g360", clase_id: clase, enlace: "https://meet.google.com/zz" }))).estado, "ok");
+    assert.equal((await editarTareaClase(formulario({ id: suya, titulo: "Zz suya 2", puntaje_maximo: "100", modo_entrega: "ambos" }))).estado, "ok");
+
+    // Administración sí: la materia con su nota (y sin ella no se cierra), y lo que quedó por calificar.
+    alAdmin();
     assert.equal(await cerrar("reprobada", ""), "nota_invalida");
     assert.equal(await cerrar("aprobada", "85"), "ok");
     assert.equal(await cerrar("activa", ""), "ok", "reabrirla no pide nota");
+    assert.equal(await publicar(), "ok");
+    assert.ok((await clasesDelDocente(null)).some((c) => c.id === materia));
+    assert.ok((await entregasDelDocente(null, 100000)).some((x) => x.id === e));
+    assert.equal((await revisarEntrega({ estado: "inicial" }, formulario({ id: e, nota: "90" }))).estado, "ok");
+    // Editarla no borra a quién estaba asignada: es historial hasta que se decida.
+    assert.equal((await guardarMateria({ estado: "inicial" }, formulario({ id: materia, nombre: "Zz Materia", periodo: nuevo, estado: "activa", profesor: "Zz Otra" }))).estado, "ok");
+    assert.deepEqual(await fila("SELECT profesor_usuario_id AS u, profesor_nombre AS n FROM materia WHERE id = $1", [materia]), { u: docente, n: "Zz Otra" });
   });
 });
