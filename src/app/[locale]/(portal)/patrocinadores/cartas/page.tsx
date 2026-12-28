@@ -66,7 +66,6 @@ export default async function PaginaCorreos({
   ]);
 
   const buzonConfigurado = ajustes["correos.buzon_recepcion"];
-  const reenvioAutomatico = ajustes["correos.reenvio_automatico"] === "1";
 
   return (
     <PageContainer className="space-y-8 pb-10">
@@ -88,7 +87,6 @@ export default async function PaginaCorreos({
         <ConfiguracionCorreos
           esAdmin={esAdmin}
           buzonRecepcion={buzonConfigurado}
-          reenvioAutomatico={reenvioAutomatico}
         />
         <EstadoApiCorreos datos={apiCorreos} />
       </TextosDePantalla>

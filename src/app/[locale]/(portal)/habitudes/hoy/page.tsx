@@ -9,7 +9,9 @@ import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { PeriodosSinClases } from "@/components/habitudes/horario/periodos-sin-clases";
 import { TarjetaProfesorHoy } from "@/components/habitudes/hoy-profesores";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirPermiso, requerirUsuario } from "@/lib/auth";
+import { puedeSeguirProfesores } from "@/lib/profesores-habitudes";
+import { usuarioTienePermiso } from "@/lib/rbac";
 import { estadoDeBloque, type EstadoBloque } from "@/lib/habitudes-horario";
 import { monitoreoProfesoresHabitudes } from "@/server/habitudes/consultas";
 import { bloquesDelDia, horarioDe, momentoRD, periodosSinClases } from "@/server/habitudes/horario";
@@ -38,7 +40,10 @@ export default async function PaginaProfesoresHoy({
   searchParams: Promise<{ estado?: string; q?: string }>;
 }) {
   const [{ locale }, { estado, q }] = await Promise.all([params, searchParams]);
-  const usuario = await requerirPermiso("habitudes.supervisar");
+  const usuario = await requerirUsuario();
+
+  if (!puedeSeguirProfesores(usuario)) await requerirPermiso("habitudes.supervisar");
+  const gestiona = usuarioTienePermiso(usuario, "habitudes.supervisar");
   const idioma = locale === "en" ? "en" : "es";
 
   const [t, th, momento, profesores, bloques, horario, periodos] = await Promise.all([
@@ -95,7 +100,8 @@ export default async function PaginaProfesoresHoy({
           periodos={periodos}
           usuarioId={usuario.id}
           hoy={momento.fecha}
-          profesores={profesores.map((p) => ({ id: p.id, nombre: p.nombre }))}
+          profesores={gestiona ? profesores.map((p) => ({ id: p.id, nombre: p.nombre })) : undefined}
+          soloLectura={!gestiona}
         />
       </section>
     </PageContainer>

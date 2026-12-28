@@ -136,12 +136,6 @@ export async function ListaCartas({
                 </div>
               </div>
 
-              {sinIdentificar && (
-                <p className={cn("rounded-control border px-3 py-2 text-xs", CLASES_TOKEN.warning.pastilla)}>
-                  {t("route.autoBlockedUnidentified")}
-                </p>
-              )}
-
               {carta.motivos.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {carta.motivos.map((m) => (

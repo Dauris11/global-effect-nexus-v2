@@ -4071,8 +4071,7 @@
       "goingTo": "Destination sponsor",
       "studentCode": "Student ID",
       "configuredFallback": "Configured mailbox (header missing)",
-      "noSponsorEmail": "No sponsor email",
-      "autoBlockedUnidentified": "Automatic sending is disabled while the sender remains unidentified."
+      "noSponsorEmail": "No sponsor email"
     },
     "editTranslation": "Translation (editable before approval)",
     "editTranslationHint": "You can refine the draft translated by Elly AI before clicking «Approve and send».",
@@ -4087,13 +4086,8 @@
       "modeManualSimple": "Manually approved"
     },
     "config": {
-      "title": "Sending mode & receiving mailbox",
-      "description": "Elly AI reviews and translates each incoming letter from Resend. Configure the receiving mailbox and manual or automatic delivery.",
-      "modeLabel": "Processing mode",
-      "modeManualTitle": "Manual (human approval)",
-      "modeManualDesc": "Every letter is held until a reviewer checks it and clicks «Approve and send».",
-      "modeAutoTitle": "Automatic (Elly AI + Resend)",
-      "modeAutoDesc": "Auto-sends only if AI marks clean, SPF/DKIM/DMARC passes, and there are no attachments or alerts.",
+      "title": "Letters mailbox",
+      "description": "Student letters arrive here. Elly AI translates them and you approve each one before it goes out.",
       "mailboxLabel": "Configured receiving mailbox (Inbound)",
       "mailboxPlaceholder": "cartas@globaleffect.org",
       "save": "Save settings",
@@ -4102,7 +4096,7 @@
       "noChanges": "No changes to save.",
       "invalidMailbox": "Enter a valid email address for the receiving mailbox.",
       "error": "Could not save settings.",
-      "adminOnlyNote": "Only administrator roles can modify the automatic mode or receiving mailbox."
+      "adminOnlyNote": "Only people who can edit settings can change the mailbox."
     },
     "links": {
       "directory": "Sponsors",
@@ -9744,9 +9738,6 @@
       "correos_dia_limite": {
         "label": "Letter deadline day"
       },
-      "correos_reenvio_automatico": {
-        "label": "Forward clean letters automatically"
-      },
       "correos_buzon_recepcion": {
         "label": "Letters receiving mailbox (Inbound)"
       },
@@ -13270,7 +13261,7 @@
     },
     "avisoActivar": "Turn on two-step verification to protect your account.",
     "descartarAviso": "Dismiss notice",
-    "configurarObligatorio": "Your account can see the Foundation's accounting, so you need to turn on two-step verification to get in. We recommend the authenticator app.",
+    "configurarObligatorio": "Your account sees the Foundation's money: to get in you must turn on two-step verification. We recommend the authenticator app.",
     "salir": "Sign out"
   },
   "materialesUnificados": {
@@ -15263,7 +15254,10 @@
       "ellyPreguntar": "Ask her how to do something or for a fact, by typing or speaking.",
       "ellyAcciones": "Ask her to prepare work; you review and approve it.",
       "cuentaPerfil": "Change your photo, your language and the portal's appearance.",
-      "cuentaAyuda": "Open “Help” to read the manual or repeat this tour."
+      "cuentaAyuda": "Open “Help” to read the manual or repeat this tour.",
+      "precalificacionVer": "See the transcripts teachers upload and who moved on to the interview.",
+      "reclutamientoVer": "See the candidates, their interview and which step they are on.",
+      "liceosVer": "See the schools, their location and their teachers."
     }
   },
   "recorridoUi": {

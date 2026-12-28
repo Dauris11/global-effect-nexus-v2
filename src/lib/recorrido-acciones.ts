@@ -106,15 +106,18 @@ export const ACCIONES_POR_PANTALLA: Readonly<Record<string, Readonly<Record<stri
   },
   "/habitudes/visitas/precalificacion": {
     precalificar: "expedientes.postular",
+    precalificacionVer: "expedientes.leer",
   },
   "/habitudes/visitas/reclutamiento": {
     reclutar: "expedientes.postular",
+    reclutamientoVer: "expedientes.leer",
   },
   "/habitudes/liceos": {
     liceosGestionar: "habitudes.supervisar",
+    liceosVer: "expedientes.leer",
   },
   "/habitudes/hoy": {
-    profesoresHoy: "habitudes.supervisar",
+    profesoresHoy: ["habitudes.supervisar", "expedientes.leer"],
   },
   "/habitudes/materiales": {
     materialesVer: ["habitudes.recursos.leer", "academico.leer"],

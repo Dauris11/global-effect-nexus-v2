@@ -14,7 +14,7 @@ import { precalificacionAprobada } from "@/server/habitudes/precalificacion";
 import { cargarCandidatos, esUuid, guardarReclutadoEnBase, type EstadoReclutamiento } from "@/server/habitudes/reclutamiento-nucleo";
 import { guardarTranscripcion, procesarEntrevista, type EstadoEntrevista } from "@/server/ia/entrevista-nucleo";
 import { responderPreguntas, type ResultadoGuia } from "@/server/ia/guia-entrevista";
-import { ESTADOS_CON_NIVEL, NIVELES_ENTREVISTA, type NivelEntrevista } from "@/lib/reclutamiento";
+import { ESTADOS_CON_NIVEL, ESTADOS_EDITABLES, NIVELES_ENTREVISTA, type NivelEntrevista } from "@/lib/reclutamiento";
 import type { TramoRespuesta } from "@/lib/guia-entrevista";
 
 export type { EstadoReclutamiento };
@@ -176,8 +176,7 @@ export async function filtrarCandidatoHabitudesAction(
 /**
  * Entrevista con Elly desde el reclutamiento (dic 2026): el profesor de Habitudes entrevista al joven en su casa o
  * en el liceo y Elly propone los datos de la ficha. Puerta propia, no la del expediente: `expedientes.postular`
- * más `ia.usar`, y la MISMA regla que editar la ficha (solo las suyas; en `reclutado`, o en `postulado` si es el
- * director). Sin `id` (ficha nueva) hace falta la precalificación aprobada (0246) y solo se extrae: la transcripción se guarda al guardar la ficha.
+ * más `ia.usar`, y la MISMA regla que editar la ficha (solo las suyas y hasta que entra a la Academia). Sin `id` (ficha nueva) hace falta la precalificación aprobada (0246) y solo se extrae: la transcripción se guarda al guardar la ficha.
  */
 export async function entrevistaReclutadoAction(id: string | null, transcripcion: string, precalificacionId: string | null = null): Promise<EstadoEntrevista> {
   const puerta = await puertaEntrevista(id, precalificacionId);
@@ -190,8 +189,7 @@ export async function entrevistaReclutadoAction(id: string | null, transcripcion
 
 /**
  * La puerta de la entrevista con Elly, compartida por el cierre y las respuestas en vivo: `expedientes.postular` más
- * `ia.usar`, y con ficha, la MISMA regla que editarla (solo las suyas; en entrevistado o reclutado, o en postulado si
- * es el director). La entrevista es solo del reclutador (reunión del 20 dic 2026): Administración ya no la tiene.
+ * `ia.usar`, y con ficha, la MISMA regla que editarla (solo las suyas y hasta que entra a la Academia). La entrevista es solo del reclutador (reunión del 20 dic 2026): Administración ya no la tiene.
  */
 async function puertaEntrevista(id: string | null, precalificacionId: string | null): Promise<{ estado: "ok"; usuarioId: string } | { estado: "no_permitido" | "invalida" }> {
   const usuario = await requerirPermiso("expedientes.postular");
@@ -206,7 +204,7 @@ async function puertaEntrevista(id: string | null, precalificacionId: string | n
     const [c] = await cargarCandidatos(ctx, id);
 
     if (!c) return { estado: "invalida" };
-    if (!(c.estado === "entrevistado" || c.estado === "reclutado" || (ctx.esDirector && c.estado === "postulado"))) return { estado: "no_permitido" };
+    if (!ESTADOS_EDITABLES.includes(c.estado)) return { estado: "no_permitido" };
   }
 
   return { estado: "ok", usuarioId: usuario.id };

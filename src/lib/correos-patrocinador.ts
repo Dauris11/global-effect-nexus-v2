@@ -232,3 +232,6 @@ export function armarCartaParaPatrocinador({
 
 /** Estado del mes de un estudiante, derivado de sus cartas (ver `planillaDelMes`). */
 export type EstadoCarta = "cumplio" | "en_revision" | "tardia" | "no_envio" | "no_aplica";
+
+/** La que llega después del día límite se marca, pero vale (decisión de la Fundación, 27 dic 2026). */
+export const cartaCumplida = (estado: string): boolean => estado === "cumplio" || estado === "tardia";

@@ -306,7 +306,7 @@ export async function requerirUsuario(): Promise<UsuarioSesion> {
  *
  * `obtenerUsuarioActual()` a pelo se saltaba la verificación en dos pasos: con la contraseña robada de alguien
  * de contabilidad se descargaban sus exportaciones sin el código. Aquí, si la cuenta tiene método activado y la
- * sesión no está verificada (o es del contable y aún no la activó), devuelve `null` como si no hubiera sesión; la ruta responde 401. No redirige porque
+ * sesión no está verificada (o es del contable o de un dueño y aún no la activó), devuelve `null` como si no hubiera sesión; la ruta responde 401. No redirige porque
  * quien llama es un `fetch` o una descarga, no una pantalla. El permiso lo sigue comprobando cada ruta.
  */
 export async function usuarioVerificado(): Promise<UsuarioSesion | null> {
@@ -334,8 +334,8 @@ export async function usuarioVerificado(): Promise<UsuarioSesion | null> {
 async function exigirSegundoPaso(usuario: UsuarioSesion): Promise<void> {
   if (!exigeSegundoPaso(usuario.rolReal)) return;
 
-  // Para owner y developer activarla es VOLUNTARIO: sin método solo se avisa para que la activen en Mi perfil.
-  // Para el contable es OBLIGATORIO (26 dic 2026): sin método no pasa de la pantalla de activarla.
+  // Para el developer activarla es VOLUNTARIO: sin método solo se avisa para que la active en Mi perfil.
+  // Para el contable y los dueños es OBLIGATORIO: sin método no pasan de la pantalla de activarla.
   const metodo = await metodoDe(usuario.realId);
 
   if (!metodo && obligaSegundoPaso(usuario.rolReal)) redirigir("/verificacion/configurar", await getLocale());

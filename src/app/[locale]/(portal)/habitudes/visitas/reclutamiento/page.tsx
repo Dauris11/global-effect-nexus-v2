@@ -12,7 +12,8 @@ import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link, redirect } from "@/i18n/navigation";
 import { mensajesExtra } from "@/i18n/mensajes-cliente";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirPermiso, requerirUsuario } from "@/lib/auth";
+import { puedeVerReclutamiento } from "@/lib/profesores-habitudes";
 import { coincideNombre } from "@/lib/coincide-nombre";
 import { datosReclutamientoHabitudes } from "@/server/habitudes/reclutamiento";
 
@@ -42,7 +43,7 @@ export default async function PaginaReclutamientoHabitudes({
   const { locale } = await params;
   const filtros = await searchParams;
 
-  await requerirPermiso("expedientes.postular");
+  if (!puedeVerReclutamiento(await requerirUsuario())) await requerirPermiso("expedientes.postular");
   // Enlaces viejos (avisos ya enviados) abrían el diálogo con `?nuevo=1`: hoy es una página.
   if (filtros.nuevo === "1") {
     redirect({ href: filtros.liceo ? `${PRECALIFICAR}?liceo=${encodeURIComponent(filtros.liceo)}` : PRECALIFICAR, locale });
@@ -54,7 +55,7 @@ export default async function PaginaReclutamientoHabitudes({
     datosReclutamientoHabitudes(),
     mensajesExtra(["records", "estados", "appUi"]),
   ]);
-  const { candidatos, esDirector } = datos;
+  const { candidatos, esDirector, soloLectura } = datos;
 
   const liceos = [...new Map(candidatos.filter((c) => c.liceo_id).map((c) => [c.liceo_id!, c.liceo_nombre ?? ""])).entries()]
     .sort((a, b) => a[1].localeCompare(b[1]))
@@ -79,10 +80,12 @@ export default async function PaginaReclutamientoHabitudes({
         title={t("title")}
         subtitle={esDirector ? t("subtitleDirector") : t("subtitleTeacher")}
         primaryAction={
-          <Link href={PRECALIFICAR} className={variantesBoton({ size: "sm" })}>
-            <UserPlus aria-hidden />
-            {t("prequalifyBtn")}
-          </Link>
+          soloLectura ? undefined : (
+            <Link href={PRECALIFICAR} className={variantesBoton({ size: "sm" })}>
+              <UserPlus aria-hidden />
+              {t("prequalifyBtn")}
+            </Link>
+          )
         }
       />
       <TextosDePantalla messages={mensajes}>
@@ -99,8 +102,8 @@ export default async function PaginaReclutamientoHabitudes({
         </Suspense>
         {visibles.length > 0 ? (
           <ListaReclutados candidatos={visibles} />
-        ) : candidatos.length > 0 ? (
-          <EmptyState icon={UserPlus} title={t("emptyFiltered")} readOnly />
+        ) : candidatos.length > 0 || soloLectura ? (
+          <EmptyState icon={UserPlus} title={t(candidatos.length > 0 ? "emptyFiltered" : "emptyTitle")} readOnly />
         ) : (
           <EmptyState
             icon={UserPlus}

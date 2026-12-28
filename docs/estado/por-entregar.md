@@ -26,19 +26,19 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 ## Decisiones que faltan
 
-- [ ] **Transcripción palabra por palabra (Nova-3 de Cloudflare):** unos US$0.28 por entrevista de 30 minutos después de 12 minutos gratis al día, y necesita el plan de pago de Cloudflare (US$5 al mes). Falta decidir si se activa (27 dic 2026).
+- [x] **Transcripción palabra por palabra (Nova-3 de Cloudflare)** (27 dic 2026): por ahora no se activa.
 - [ ] **Niveles V1, V2 y V3 de la entrevista:** el V1 es el más crítico (padres con RD$14,000 o menos, casa de zinc o madera, vive con sus abuelos). Los elige el profesor de Habitudes; el portal no propone ninguno. Falta, si se quiere, un ejemplo para V2 y V3 (27 dic 2026).
 - [x] **Promedio por debajo del mínimo en la precalificación** (27 dic 2026): solo avisa; aprueba el profesor.
 - [x] **Qué preguntas de la entrevista son obligatorias** (27 dic 2026): las básicas. Son 7: aviso, nombre, teléfono, contacto de emergencia, nacimiento, procedencia y con quién vive. Ingreso, trabajo, vivienda y «por qué tú» pasan a importantes (25) y siguen 17 opcionales.
-- [ ] **Administración y las pantallas de Habitudes:** ve a los profesores y a sus estudiantes, pero en la base no tiene permiso para abrir Precalificación, Reclutamiento, Liceos ni Profesores hoy. Falta decidir si se le da (27 dic 2026).
-- [ ] **Rangos de ingreso de los padres:** «RD$10,000 a 20,000» no distingue el tope de RD$14,000 del nivel 1. Si se parte ese rango, lleva una migración (27 dic 2026).
+- [x] **Administración y las pantallas de Habitudes** (27 dic 2026): ve Precalificación, Reclutamiento, Liceos y Profesores hoy, sin cambiar nada.
+- [x] **Rangos de ingreso de los padres** (27 dic 2026): se quedan como están.
 - [x] **Quién aprueba la precalificación** (27 dic 2026): el mismo profesor; el director de Habitudes ve y puede decidir todas. El promedio es el mismo del récord del expediente.
 
 - [ ] **Roy, arqueo n.º 6 de Caja General:** faltante de RD$ 100 sin asiento. Cómo se registra (26 dic 2026).
 - [ ] **Roy, apertura de Caja General:** si al abrirla se puede declarar un monto distinto al del último cierre o tiene que pasar por el cuadre, con su asiento (26 dic 2026).
-- [ ] **Administración y los aportes:** si debe seguir viendo el aporte y el monto de beca de cada patrocinador, también por Elly (26 dic 2026; hoy sí).
-- [ ] **Dueños y la verificación en dos pasos:** si también se les obliga (26 dic 2026; hoy es voluntaria).
-- [ ] **Elly y las aprobaciones:** si un dueño puede aprobar gastos por chat (26 dic 2026; hoy sí, con su confirmación).
+- [x] **Administración y los aportes** (27 dic 2026): ya no ve el aporte ni el monto de beca, tampoco por Elly. Solo los ven el contable y los dueños. El monto lo ponen los dueños: el contable lo ve, pero no tiene permiso para editar patrocinadores.
+- [x] **Dueños y la verificación en dos pasos** (27 dic 2026): obligatoria. Al entrar, el portal lleva a activarla.
+- [x] **Elly y las aprobaciones** (27 dic 2026): un dueño puede aprobar gastos por chat, con su confirmación.
 - [x] **Clave de ElevenLabs para la voz de Elly** (12 dic 2026): puesta en Vercel y en `.env.local`, con la voz «Fernanda» y Flash v2.5.
 - [x] **Número del Banco Santa Cruz** (23 dic 2026): vale el que esté en Configuración; se confirma ahí.
 - [x] **Sobrante de arqueo de caja chica** (23 dic 2026): va a la 4.3.3 «Sobrantes de Caja Chica».
@@ -65,18 +65,17 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
   5. Pegar la dirección (`https://gateway.ai.cloudflare.com/v1/[ID_DE_CUENTA]/elly/anthropic`) y el pase en las dos variables, aquí y en Vercel (Production y Preview).
   6. Avisar para hacer la pregunta de prueba; si sale bien, se cambian el proveedor y el modelo en Vercel.
 
-### Para aguantar miles de usuarios (27 dic 2026, propuesta; nada cambiado)
+### Para aguantar miles de usuarios (27 dic 2026)
 
-1. **Topes por conexión.** Todos los que comparten la WiFi de la Fundación cuentan como uno.
-   - Guagua en vivo: 60 consultas por minuto y cada persona hace 15, así que la quinta queda fuera. Propuesta: guardar la
-     posición 2–3 segundos para todos (es la misma respuesta) y subir el tope a 600.
-   - Comida pública (6 cada 10 minutos) y transporte público (12): subir a 60 cuando Turnstile esté activo; sin sus claves
-     `esPersona` deja pasar a todos y el tope es la única barrera.
+1. **Topes por conexión.** Hecho. La posición de la guagua se guarda 3 segundos para todos y el tope sube a 600 por minuto.
+   Comida y transporte públicos aceptan 60 por conexión cada 10 minutos cuando Turnstile comprueba que es una persona; sin
+   él siguen en 6 y 12.
+   - [ ] **Crear Turnstile** (gratis, Cloudflare) y poner sus dos claves en Vercel: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`.
 2. **Muchos entrando a la vez.** El portal entra por su servidor, y Supabase admite 150 entradas y renovaciones cada 5
-   minutos por IP, con ráfagas de 30. Dos salidas: subir ese tope en Authentication › Rate Limits, o reenviar la IP real
-   con `Sb-Forwarded-For`. La segunda es mejor, pero pide una clave secreta `sb_secret…` en el servidor y activar la opción;
-   el riesgo es mandar una IP falsificable, así que solo valdría la que pone Vercel, y la clave no puede llegar al navegador.
-   En la misma WiFi seguiría contando como una sola IP: hay que subir también el tope.
+   minutos por IP, con ráfagas de 30. El código ya sabe mandar la dirección real; está apagado hasta que hagas esto:
+   - [ ] En Supabase › Authentication › Rate Limits, subir el tope de inicios de sesión y activar «Enable IP address forwarding».
+   - [ ] En Vercel, poner `SUPABASE_IP_REAL` en `1`. No hace falta una clave nueva si `SUPABASE_SECRET_KEY` empieza por `sb_secret_`.
+   En la misma WiFi seguiría contando como una sola IP: por eso hacen falta las dos cosas.
    Fuentes: supabase.com/docs/guides/auth/rate-limits y …/rate-limits/ip-forwarding.
 3. **Al pasar a Pro.** Supabase Pro (desde US$25 al mes) incluye el tamaño Micro: 60 conexiones directas y 200 por el
    repartidor; Small (~US$15 de cómputo, US$10 los cubre el crédito) da 90 y 400; Medium (~US$60), 120 y 600. Con 6 por
@@ -92,7 +91,8 @@ liceo) no se repite. Los archivos con datos personales se dejan **fuera del repo
 
 ### Reglas que decides tú (sin ellas el sistema usa valores por defecto configurables)
 
-- [ ] **Promedio de la Academia de Liderazgo:** ¿media simple o ponderada por créditos?, ¿cuenta una materia repetida? Hace falta un récord real (con el nombre tachado) para definir cómo se lee.
+- [x] **Promedio de la Academia de Liderazgo** (27 dic 2026): no hay. La Academia no pone notas: mira las cualidades del estudiante y el índice del liceo.
+- [ ] **Dos índices del liceo** (27 dic 2026): el que manda el profesor de Habitudes (el estudiante aún no termina 6.º) y el final, ya terminado 6.º y antes de acabar la Academia. Falta guardarlos por separado: hoy el segundo borra el primero (lleva migración).
 - [x] **Qué cuenta como sanción** (22 dic 2026): calificaciones, incumplir el servicio o romper el contrato.
 - [x] **Escala de las sanciones** (23 dic 2026): no hay escala; las decide la Fundación, caso por caso.
 - [x] **Quién decide la sanción** (23 dic 2026): la Fundación. El sistema no sanciona solo.
@@ -105,11 +105,11 @@ liceo) no se repite. Los archivos con datos personales se dejan **fuera del repo
 - [x] **Pantalla del chofer** (23 dic 2026): un solo botón, Iniciar o Terminar viaje; lo demás en «Más opciones».
 - [x] **Quién aprueba en contabilidad** (23 dic 2026): una persona registra y otra aprueba. Hay un perfil de «Asistente del contable» en Configuración › Permisos › Por persona.
 - [x] **Reunión mensual** (27 dic 2026): presencial y obligatoria para los estudiantes, salvo excusa; el equipo escanea el pase QR de cada uno.
-- [ ] **Quién edita en cada etapa:** ¿el profesor de Habitudes edita el expediente hasta que el estudiante entra a la Academia y después solo lee? ¿Qué cambia para `dir_habitudes`?
+- [x] **Quién edita en cada etapa** (27 dic 2026): el profesor de Habitudes y su director editan la ficha y el nivel hasta que el estudiante entra a la Academia; después solo leen.
 
 ### Decisiones por confirmar
 
-- [ ] **Universidades del programa:** confirmar que son UCATECI, UNPHU, UTESA y UASD.
+- [ ] **Universidades del programa** (27 dic 2026): UCATECI, UNPHU, UTESA, UASD y dos nuevas, **UAPA e INTEC**. Los reglamentos de las dos ya se leyeron; falta cargarlas y confirmar cómo cuentan las materias repetidas.
 - [x] **Descartados:** pasan a «retirado» con motivo y fecha (decidido el 22 nov 2026, ver abajo).
 - [x] **Correos automáticos:** solo la carta mensual del estudiante con patrocinador (decidido el 22 nov 2026).
 
@@ -127,9 +127,10 @@ configuración paso a paso está en [`correo-y-acceso-resend.md` §10](../refere
 - [x] **Qué buzón recibe las cartas:** configurable en Patrocinadores › Cartas (23 dic 2026). Falta conectarlo cuando haya DNS (recepción de Resend en un subdominio, n8n con Gmail/IMAP o reenvío de Google Workspace).
 - [ ] Que cada estudiante tenga en su expediente el **correo desde el que escribirá**: es lo que identifica al remitente.
 - [ ] Idioma de cada patrocinador (por defecto inglés), en `/patrocinadores`.
-- [ ] ¿«Antes del 20» incluye el 20? (hoy sí, hasta las 23:59 hora RD). ¿Una carta tardía cuenta como no cumplida? (hoy sí).
+- [x] **Carta tardía** (27 dic 2026): cuenta como cumplida y queda marcada como tardía. El 20 entra en el plazo, hasta las 23:59.
 - [x] **Cartas** (23 dic 2026): siguen saliendo solo con la aprobación de Administración.
-- [ ] ¿El patrocinador recibe solo la traducción o también el original? (hoy solo la traducción). ¿Qué hacer con fotos y adjuntos? (hoy se retiene la carta).
+- [x] **Qué recibe el patrocinador** (27 dic 2026): solo la traducción aprobada, con el nombre del estudiante. El envío automático se quitó.
+- [ ] **Patrocinador en copia y fotos** (27 dic 2026): poder elegir entre enviarle la carta o ponerlo en copia, y que las fotos salgan si Administración las aprueba. Llevan migración.
 
 ## Ya decidido (22 nov 2026)
 

@@ -1,6 +1,7 @@
 import { consultar, consultarUna } from "@/lib/db";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
 import type { SituacionReunion } from "@/lib/servicio-mensual";
+import { CASOS_CARTA, unirCartaDelMes } from "@/server/correos/carta-del-mes";
 
 /**
  * Lo que se sigue del estudiante mes a mes y lo que lo ata a su patrocinador.
@@ -98,19 +99,13 @@ export async function seguimientoDelEstudiante(estudianteId: string): Promise<Se
                            WHERE a.estudiante_id = $1
                              AND a.fecha_inicio < (to_date(m.mes, 'YYYY-MM') + interval '1 month')
                              AND (a.fecha_fin IS NULL OR a.fecha_fin >= to_date(m.mes, 'YYYY-MM'))) THEN 'no_aplica'
-                   WHEN c.ok THEN 'cumplio' WHEN c.rev THEN 'en_revision' WHEN c.tarde THEN 'tardia'
-                   ELSE 'no_envio' END AS carta
+                   ${CASOS_CARTA} END AS carta
          FROM meses m
          CROSS JOIN alta
          LEFT JOIN cumplimiento_mensual r ON r.estudiante_id = $1 AND r.mes = m.mes
          LEFT JOIN registro_servicio rs ON rs.estudiante_id = $1 AND rs.mes = m.mes AND rs.asistio_reunion
          LEFT JOIN usuario ru ON ru.id = rs.reunion_marcada_por
-         LEFT JOIN LATERAL (
-                SELECT bool_or(estado = 'reenviado' AND a_tiempo)                    AS ok,
-                       bool_or(estado = 'retenido'  AND a_tiempo)                    AS rev,
-                       bool_or(estado IN ('reenviado', 'retenido') AND NOT a_tiempo) AS tarde
-                  FROM correo_patrocinador
-                 WHERE estudiante_id = $1 AND mes = m.mes) c ON TRUE
+         ${unirCartaDelMes("$1", "m.mes")}
         -- Antes del ingreso no hay nada que seguir.
         WHERE alta.desde IS NULL OR m.mes >= alta.desde OR rs.id IS NOT NULL
         ORDER BY m.mes DESC`,

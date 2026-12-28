@@ -1,7 +1,7 @@
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
 import { FAMILIA_FIJA, GENEROS } from "@/lib/expedientes";
 import { claveDia } from "@/lib/fechas";
-import { faltantes, fichaDeFormData, INGRESOS_PADRES, type FichaReclutado } from "@/lib/reclutamiento";
+import { ESTADOS_EDITABLES, faltantes, fichaDeFormData, INGRESOS_PADRES, type FichaReclutado } from "@/lib/reclutamiento";
 import { tomarAprobada, traspasarAlExpediente } from "@/server/habitudes/precalificacion";
 
 /**
@@ -314,8 +314,7 @@ export async function guardarReclutadoEnBase(
       ).rows[0];
 
       if (!actual) return "no_encontrado" as const;
-      if (!["entrevistado", "reclutado", "postulado"].includes(actual.estado)) return "no_permitido" as const;
-      if (actual.estado === "postulado" && !ctx.esDirector) return "no_permitido" as const;
+      if (!ESTADOS_EDITABLES.includes(actual.estado)) return "no_permitido" as const;
       // Misma regla que la lista: el profesor solo toca las fichas que él reclutó.
       const esSuya =
         actual.reclutado_por === ctx.usuarioId || (actual.reclutado_por === null && actual.facilitador_habitudes === ctx.nombre);

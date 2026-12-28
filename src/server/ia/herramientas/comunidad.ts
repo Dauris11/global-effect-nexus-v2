@@ -107,7 +107,7 @@ const revisarOtraVez: Herramienta = {
     if (f?.estado === "sin_patrocinador") return { ok: false, texto: "El becado sigue sin un patrocinador activo con correo." };
     if (f?.estado === "retenido" && !f.traducida) return { ok: false, texto: "No se pudo traducir: la IA no respondió." };
 
-    return { ok: true, texto: f?.estado === "reenviado" ? "Carta revisada y enviada." : "Carta revisada; queda lista para decidir.", entidad: { tipo: "correo_patrocinador", id } };
+    return { ok: true, texto: "Carta revisada; queda lista para decidir.", entidad: { tipo: "correo_patrocinador", id } };
   },
 };
 

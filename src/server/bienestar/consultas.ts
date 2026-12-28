@@ -2,6 +2,7 @@ import { consultar, consultarUna } from "@/lib/db";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
 import type { SituacionReunion } from "@/lib/servicio-mensual";
 import { nombreDistinguible } from "@/server/estudiantes/homonimos";
+import { CASOS_CARTA, unirCartaDelMes } from "@/server/correos/carta-del-mes";
 
 /**
  * Servicio comunitario y reunión mensual: la planilla del mes.
@@ -65,10 +66,7 @@ export async function planillaDelMes(mes: string, estudianteId: string | null = 
               WHEN NOT EXISTS (SELECT 1 FROM asignacion_beca a
                                 WHERE a.estudiante_id = e.id AND a.estado = 'activo')
                 THEN 'no_aplica'
-              WHEN c.ok   THEN 'cumplio'
-              WHEN c.rev  THEN 'en_revision'
-              WHEN c.tarde THEN 'tardia'
-              ELSE 'no_envio'
+              ${CASOS_CARTA}
             END AS correo
        FROM estudiante e
       CROSS JOIN (SELECT public.situacion_reunion_mensual($1) AS reunion_situacion OFFSET 0) s
@@ -76,12 +74,7 @@ export async function planillaDelMes(mes: string, estudianteId: string | null = 
               ON r.estudiante_id = e.id AND r.mes = $1
        LEFT JOIN cumplimiento_mensual cm
               ON cm.estudiante_id = e.id AND cm.mes = $1
-       LEFT JOIN LATERAL (
-              SELECT bool_or(estado = 'reenviado' AND a_tiempo)               AS ok,
-                     bool_or(estado = 'retenido'  AND a_tiempo)               AS rev,
-                     bool_or(estado IN ('reenviado', 'retenido') AND NOT a_tiempo) AS tarde
-                FROM correo_patrocinador
-               WHERE estudiante_id = e.id AND mes = $1) c ON TRUE
+       ${unirCartaDelMes("e.id", "$1")}
       WHERE e.estado = 'activo' AND e.tipo = 'becado'
         AND ($2::uuid IS NULL OR e.id = $2::uuid)
       ORDER BY e.grupo NULLS LAST, e.nombre`,

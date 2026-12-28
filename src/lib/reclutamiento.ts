@@ -36,8 +36,14 @@ export function nombreNivel(n: NivelEntrevista): { nivel: string; critico: "si" 
   return { nivel: `${LETRA_NIVEL}${n.slice(1)}`, critico: n === NIVELES_ENTREVISTA[0] ? "si" : "no" };
 }
 
-/** Desde que pasa la entrevista hasta que es becado se puede corregir el nivel. */
-export const ESTADOS_CON_NIVEL: readonly string[] = ["reclutado", "postulado", "academia_liderazgo"];
+/**
+ * Habitudes edita la ficha mientras recluta. Al entrar a la Academia de Liderazgo el expediente es de Administración y el
+ * profesor, igual que su director, solo lo lee (decisión de la Fundación, 27 dic 2026).
+ */
+export const ESTADOS_EDITABLES: readonly string[] = ["entrevistado", "reclutado", "postulado"];
+
+/** El nivel lo elige quien entrevista: se puede corregir desde que pasa la entrevista y mientras la ficha siga siendo suya. */
+export const ESTADOS_CON_NIVEL: readonly string[] = ["reclutado", "postulado"];
 
 export type ClavePaso = "personal" | "story" | "family" | "housing" | "health" | "review";
 

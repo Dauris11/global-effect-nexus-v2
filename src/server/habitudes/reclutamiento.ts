@@ -1,7 +1,8 @@
-import { requerirPermiso } from "@/lib/auth";
+import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { consultar, consultarUna } from "@/lib/db";
 import { entrevistasDelEstudiante, type EntrevistaGuardada } from "@/server/ia/entrevista-nucleo";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { alcanceReclutamiento, puedeVerReclutamiento } from "@/lib/profesores-habitudes";
 import { completitud, type NivelEntrevista } from "@/lib/reclutamiento";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import {
@@ -29,6 +30,16 @@ async function contexto(): Promise<ContextoReclutador> {
   return { usuarioId: usuario.id, nombre: usuario.nombre, esDirector: usuarioTienePermiso(usuario, "habitudes.supervisar") };
 }
 
+/** Para mirar: también entra quien solo lee. `esDirector` aquí es «ve todas»; lo que se puede tocar lo dice `soloLectura`. */
+async function contextoLectura(): Promise<ContextoReclutador & { soloLectura: boolean }> {
+  const usuario = await requerirUsuario();
+
+  if (!puedeVerReclutamiento(usuario)) await requerirPermiso("expedientes.postular");
+  const { veTodo, soloLectura } = alcanceReclutamiento(usuario);
+
+  return { usuarioId: usuario.id, nombre: usuario.nombre, esDirector: veTodo, soloLectura };
+}
+
 function conFotos(f: FilaCandidato): CandidatoReclutamiento {
   const { foto_ruta, reclutador_foto_ruta, ...resto } = f;
   const { llenos, total } = completitud(f.ficha);
@@ -36,19 +47,19 @@ function conFotos(f: FilaCandidato): CandidatoReclutamiento {
   return { ...resto, foto: urlDeAvatar(foto_ruta), reclutador_foto: urlDeAvatar(reclutador_foto_ruta), llenos, total };
 }
 
-export async function datosReclutamientoHabitudes(): Promise<{ esDirector: boolean; candidatos: CandidatoReclutamiento[] }> {
-  const ctx = await contexto();
+export async function datosReclutamientoHabitudes(): Promise<{ esDirector: boolean; soloLectura: boolean; candidatos: CandidatoReclutamiento[] }> {
+  const ctx = await contextoLectura();
   const filas = await cargarCandidatos(ctx);
 
-  return { esDirector: ctx.esDirector, candidatos: filas.map(conFotos) };
+  return { esDirector: ctx.esDirector, soloLectura: ctx.soloLectura, candidatos: filas.map(conFotos) };
 }
 
 /** Una ficha, con la MISMA regla de visibilidad que la lista: adivinar la URL no da acceso. */
-export async function candidatoReclutamiento(id: string): Promise<{ esDirector: boolean; usuarioId: string; candidato: CandidatoReclutamiento | null }> {
-  const ctx = await contexto();
+export async function candidatoReclutamiento(id: string): Promise<{ soloLectura: boolean; usuarioId: string; candidato: CandidatoReclutamiento | null }> {
+  const ctx = await contextoLectura();
   const [fila] = await cargarCandidatos(ctx, id);
 
-  return { esDirector: ctx.esDirector, usuarioId: ctx.usuarioId, candidato: fila ? conFotos(fila) : null };
+  return { soloLectura: ctx.soloLectura, usuarioId: ctx.usuarioId, candidato: fila ? conFotos(fila) : null };
 }
 
 /** Liceos activos, primero los asignados a quien recluta. */
@@ -106,7 +117,7 @@ export type EtapaDelCamino = { estado: string; fecha: string; por: string | null
  * Nada académico ni de costos (regla 13): solo cuándo pasó cada etapa, quién la decidió y el motivo.
  */
 export async function seguimientoDelReclutado(id: string): Promise<{ etapas: EtapaDelCamino[]; entrevistas: EntrevistaGuardada[] } | null> {
-  const ctx = await contexto();
+  const ctx = await contextoLectura();
   const [c] = await cargarCandidatos(ctx, id);
 
   if (!c) return null;

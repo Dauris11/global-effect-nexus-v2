@@ -552,8 +552,9 @@ Funcionalidades:
      filtro «solo los que no cumplieron», que se imprime a PDF.
   8. Administración decide las retenidas en `/patrocinadores/cartas`: aprobar y
      enviar, rechazar, volver a revisar o vincular un remitente desconocido.
-  El reenvío automático de las cartas limpias está **apagado** por defecto
-  (`correos.reenvio_automatico`): durante el piloto todas esperan aprobación.
+  No hay envío automático (27 dic 2026): toda carta la aprueba una persona y sale
+  solo la traducción, con el nombre del estudiante. Una carta tardía también
+  cuenta como cumplida; queda marcada como tardía.
 
 ## MÓDULO 25: INSCRIPCIÓN DE COMIDA
 *Ruta: /comida (pública, sin login) | /operaciones/comida (administración; antes /inscripcion-comida) | /portal/estudiante/comida*

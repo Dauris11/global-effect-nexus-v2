@@ -245,7 +245,7 @@ function Casilla({
 const ESTADO_DE_CARTA: Record<EstadoCarta, string> = {
   cumplio: "cumplio",
   en_revision: "en_revision",
-  tardia: "pendiente",
+  tardia: "tardia",
   no_envio: "vencida",
   no_aplica: "inactivo",
 };

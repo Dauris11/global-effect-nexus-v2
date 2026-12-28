@@ -10,6 +10,7 @@ import { mensajesExtra } from "@/i18n/mensajes-cliente";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { ESTADOS_EDITABLES } from "@/lib/reclutamiento";
 import { candidatoReclutamiento, liceosParaReclutar } from "@/server/habitudes/reclutamiento";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -35,7 +36,7 @@ export default async function PaginaEditarReclutado({
 
   const usuario = await requerirPermiso("expedientes.postular");
   const conElly = usuarioTienePermiso(usuario, "ia.usar");
-  const [t, { candidato, esDirector, usuarioId }, liceos, mensajes] = await Promise.all([
+  const [t, { candidato, usuarioId }, liceos, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     candidatoReclutamiento(id),
     liceosParaReclutar(),
@@ -43,9 +44,7 @@ export default async function PaginaEditarReclutado({
   ]);
 
   if (!candidato) notFound();
-  const editable = candidato.estado === "entrevistado" || candidato.estado === "reclutado" || (esDirector && candidato.estado === "postulado");
-
-  if (!editable) redirect({ href: `/habitudes/visitas/reclutamiento/${id}`, locale });
+  if (!ESTADOS_EDITABLES.includes(candidato.estado)) redirect({ href: `/habitudes/visitas/reclutamiento/${id}`, locale });
 
   return (
     <PageContainer className="max-w-3xl space-y-6">

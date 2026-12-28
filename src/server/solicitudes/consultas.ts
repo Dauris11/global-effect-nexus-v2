@@ -3,6 +3,7 @@ import { cache } from "react";
 
 import { obtenerUsuarioActual } from "@/lib/auth";
 import { consultar, consultarUna } from "@/lib/db";
+import { veDineroPatrocinio } from "@/lib/dinero-patrocinio";
 import { usuarioTienePermiso, type UsuarioConPermisos } from "@/lib/rbac";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
 import { fotoDeEstudiante, fotoDeUsuario } from "@/server/personas/foto";
@@ -211,8 +212,12 @@ async function conPasos(
     [filas.map((fila) => fila.id)],
   );
 
+  const conCifras = veDineroPatrocinio(usuario);
+
   return filas.map(({ cotizacion_nombre, cotizacion_formato, ...fila }) => ({
     ...fila,
+    // De cuánto es una beca es dinero de patrocinio: sin verlo, solo sabe la cifra quien la escribió.
+    monto: fila.tipo === "beca" && !conCifras && fila.solicitante_id !== usuario.id ? null : fila.monto,
     dias_pasaje: Array.isArray(fila.dias_pasaje) ? fila.dias_pasaje : null,
     solicitante_foto: urlDeAvatar(fila.solicitante_foto),
     estudiante_foto: urlDeAvatar(fila.estudiante_foto),

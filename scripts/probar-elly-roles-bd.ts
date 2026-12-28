@@ -34,7 +34,8 @@ await enPrueba(async (una) => {
 
   // C3 · aportes de patrocinadores.
   await una("INSERT INTO patrocinador (nombre, tipo, estado, monto_mensual) VALUES ('Zz Aporte', (enum_range(NULL::tipo_patrocinador))[1], 'activo', 43210)");
-  assert.match(await pedir(admin, "consultar_patrocinadores", { texto: "Zz Aporte" }), /43210/);
+  assert.doesNotMatch(await pedir(admin, "consultar_patrocinadores", { texto: "Zz Aporte" }), /43210|monto/, "administración ya no los ve (27 dic 2026)");
+  assert.match(await pedir({ ...admin, rol: "owner", rolReal: "owner" }, "consultar_patrocinadores", { texto: "Zz Aporte" }), /43210/, "los dueños sí");
   assert.doesNotMatch(await pedir(developer, "consultar_patrocinadores", { texto: "Zz Aporte" }), /43210|monto/);
   assert.doesNotMatch(await pedir({ ...developer, rol: "admin" }, "consultar_patrocinadores", { texto: "Zz Aporte" }), /43210|monto/, "tampoco mirando como otro rol");
 

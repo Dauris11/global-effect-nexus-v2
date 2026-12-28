@@ -42,11 +42,14 @@ export function ListaBecas({
   patrocinadores,
   puedeEscribir,
   hayFiltro,
+  conMontos,
 }: {
   becados: readonly BecadoConPatrocinio[];
   patrocinadores: readonly PatrocinadorOpcion[];
   puedeEscribir: boolean;
   hayFiltro: boolean;
+  /** Si quien mira ve de cuánto es cada beca (`veDineroPatrocinio`). */
+  conMontos: boolean;
 }) {
   const t = useTranslations("sponsors");
   const tl = useTranslations("listas");
@@ -92,7 +95,7 @@ export function ListaBecas({
               <th className="px-4 py-3 font-medium">{tl("becas.becado")}</th>
               <th className="px-4 py-3 font-medium">{tl("becas.universidad")}</th>
               <th className="px-4 py-3 font-medium">{t("grants.form.sponsor")}</th>
-              <th className="px-4 py-3 text-right font-medium">{tl("becas.monto")}</th>
+              {conMontos && <th className="px-4 py-3 text-right font-medium">{tl("becas.monto")}</th>}
               <th className="px-4 py-3 font-medium">{tl("becas.estado")}</th>
               <th className="px-4 py-3">
                 <span className="sr-only">{tl("becas.acciones")}</span>
@@ -125,9 +128,11 @@ export function ListaBecas({
                     "—"
                   )}
                 </td>
-                <td className="px-4 py-1.5 text-right font-semibold tabular-nums">
-                  {fila.monto !== null ? formatoUsd(fila.monto) : "—"}
-                </td>
+                {conMontos && (
+                  <td className="px-4 py-1.5 text-right font-semibold tabular-nums">
+                    {fila.monto !== null ? formatoUsd(fila.monto) : "—"}
+                  </td>
+                )}
                 <td className="px-4 py-1.5">
                   <StatusBadge status={estadoDe(fila)} />
                 </td>
@@ -200,7 +205,7 @@ export function ListaBecas({
                     enlace={detalle.patrocinador_id ? `/patrocinadores/${detalle.patrocinador_id}` : undefined}
                   />
                   <Campo etiqueta={t("field.country")} valor={detalle.pais} />
-                  <Campo etiqueta={tl("becas.monto")} valor={detalle.monto !== null ? formatoUsd(detalle.monto) : null} />
+                  {conMontos && <Campo etiqueta={tl("becas.monto")} valor={detalle.monto !== null ? formatoUsd(detalle.monto) : null} />}
                   <Campo etiqueta={tl("becas.desde")} valor={desde(detalle)} />
                   {detalle.anteriores > 0 && (
                     <Campo etiqueta={tl("becas.historial")} valor={t("grants.previous", { count: detalle.anteriores })} ancho />

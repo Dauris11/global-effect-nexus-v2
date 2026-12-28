@@ -7,8 +7,8 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirBeneficiosBeca, requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
-import { esPersona } from "@/lib/turnstile";
-import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
+import { pasaPuertaPublica } from "@/lib/tope-publico";
+import { ipDeCabeceras } from "@/lib/frecuencia";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import {
   fechaHoyRD,
@@ -247,10 +247,9 @@ export async function inscribirPuntualDiaria(
 ): Promise<{ ok: boolean; mensaje?: string }> {
   const cabeceras = await headers();
   const ip = ipDeCabeceras(cabeceras);
-  if (!(await permitirFrecuencia(`transporte_publico:${ip}`, 12, 10 * 60_000))) {
-    return { ok: false, mensaje: "tope_invitados" };
-  }
-  if (!(await esPersona(datos.comprobacion))) return { ok: false, mensaje: "no_persona" };
+  const puerta = await pasaPuertaPublica(`transporte_publico:${ip}`, 12, datos.comprobacion);
+
+  if (puerta !== "pasa") return { ok: false, mensaje: puerta === "tope" ? "tope_invitados" : "no_persona" };
 
   return registrarInscripcionDiaria(datos, "publica", null);
 }

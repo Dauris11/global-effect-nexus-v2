@@ -99,7 +99,7 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     activo) de `validarCambioDeCuenta`.
     **Verificación en dos pasos** (migración `0176`): owner, developer y contabilidad (rol REAL) pasan por
     `exigirSegundoPaso` dentro de `requerirUsuario` (app de autenticación con el MFA de Supabase, o código por
-    correo). Para el contable es OBLIGATORIA (`obligaSegundoPaso`): sin método solo ve `/verificacion/configurar`. Para owner y developer activarla es voluntario desde Mi perfil (solo un aviso); activada, se exige. Las pantallas `/verificacion*` usan `obtenerUsuarioActual()` para no hacer bucle. «Confiar en este
+    correo). Para el contable y los dueños es OBLIGATORIA (`obligaSegundoPaso`): sin método solo ven `/verificacion/configurar`. Para el developer activarla es voluntario desde Mi perfil (solo un aviso); activada, se exige. Las pantallas `/verificacion*` usan `obtenerUsuarioActual()` para no hacer bucle. «Confiar en este
     dispositivo» vale hasta cerrar sesión. Un route handler (o una acción que no puede redirigir) usa
     `usuarioVerificado()` (sesión + segundo paso, devuelve `null`), nunca `obtenerUsuarioActual()` a pelo: lo
     vigila `npm run audit:seguridad`.

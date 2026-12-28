@@ -6,8 +6,8 @@ import { headers } from "next/headers";
 import { registrar } from "@/lib/auditoria";
 import { requerirBeneficiosBeca, requerirPermiso } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
-import { ipDeCabeceras, permitirFrecuencia } from "@/lib/frecuencia";
-import { esPersona } from "@/lib/turnstile";
+import { ipDeCabeceras } from "@/lib/frecuencia";
+import { pasaPuertaPublica } from "@/lib/tope-publico";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { proponerPlatoLibre } from "@/server/ia/plato-libre";
 import { inscribirEnBase, inscribirEstudianteEnBase, inscribirPorNombreEnBase, inscripcionDeHoy, retirarPorIdEnBase, revisarEsperaEnBase } from "@/server/comida/nucleo";
@@ -51,9 +51,10 @@ function aEstado(resultado: Awaited<ReturnType<typeof inscribirEnBase>>): Estado
 
 export async function inscribirseAComida(_previo: EstadoComida, datos: FormData): Promise<EstadoComida> {
   // Sin sesión y sin tope, un script llenaba la lista con nombres falsos y mandaba a los becados a la
-  // espera. 6 por IP cada 10 min alcanza para quien apunta a su grupo desde un mismo teléfono.
-  if (!(await permitirFrecuencia(`comida_publica:${ipDeCabeceras(await headers())}`, 6, 10 * 60_000))) return { estado: "invalido" };
-  if (!(await esPersona(String(datos.get("cf-turnstile-response") ?? "")))) return { estado: "no_persona" };
+  // espera. 6 por IP cada 10 min alcanza para quien apunta a su grupo desde un mismo teléfono; con Turnstile puesto son 60.
+  const puerta = await pasaPuertaPublica(`comida_publica:${ipDeCabeceras(await headers())}`, 6, String(datos.get("cf-turnstile-response") ?? ""));
+
+  if (puerta !== "pasa") return { estado: puerta === "tope" ? "invalido" : "no_persona" };
 
   const resultado = await inscribirPorNombreEnBase(normalizar(String(datos.get("nombre") ?? "")).slice(0, 80));
   if (resultado === "espera") await ofrecerPlatoLibre();

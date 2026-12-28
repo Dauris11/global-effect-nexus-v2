@@ -18,9 +18,10 @@ import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link } from "@/i18n/navigation";
 import { mensajesExtra } from "@/i18n/mensajes-cliente";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirPermiso, requerirUsuario } from "@/lib/auth";
+import { puedeVerReclutamiento } from "@/lib/profesores-habitudes";
 import { usuarioTienePermiso } from "@/lib/rbac";
-import { completitud, ESTADOS_CON_NIVEL, ETIQUETA_CAMPO } from "@/lib/reclutamiento";
+import { completitud, ESTADOS_CON_NIVEL, ESTADOS_EDITABLES, ETIQUETA_CAMPO } from "@/lib/reclutamiento";
 import { PromedioMinimo } from "@/components/habitudes/precalificacion/promedio-minimo";
 import { parametros } from "@/server/parametros/consultas";
 import { candidatoReclutamiento, nivelDelReclutado, seguimientoDelReclutado } from "@/server/habitudes/reclutamiento";
@@ -45,10 +46,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function PaginaFichaReclutado({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
 
-  const usuario = await requerirPermiso("expedientes.postular");
-  // El primer filtro es de Administración: el Director de Habitudes ve la ficha, pero no decide.
-  const decide = usuarioTienePermiso(usuario, "expedientes.escribir");
-  const [t, { candidato: c, esDirector }, mensajes, seguimiento, nivel, valores] = await Promise.all([
+  const usuario = await requerirUsuario();
+
+  if (!puedeVerReclutamiento(usuario)) await requerirPermiso("expedientes.postular");
+  const [t, { candidato: c, soloLectura }, mensajes, seguimiento, nivel, valores] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     candidatoReclutamiento(id),
     mensajesExtra(["records", "appUi"]),
@@ -59,8 +60,9 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
 
   if (!c || !seguimiento) notFound();
   const { faltan } = completitud(c.ficha);
-  // «entrevistado» (0206): el reclutador sigue completando la ficha hasta decidir la entrevista.
-  const editable = c.estado === "entrevistado" || c.estado === "reclutado" || (esDirector && c.estado === "postulado");
+  const editable = !soloLectura && ESTADOS_EDITABLES.includes(c.estado);
+  // El primer filtro es de Administración, que lo decide en el expediente; aquí solo lo ve quien además recluta (los dueños).
+  const decide = !soloLectura && usuarioTienePermiso(usuario, "expedientes.escribir");
 
   return (
     <PageContainer className="max-w-4xl space-y-6">
@@ -165,7 +167,7 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
       )}
 
       {/* La entrevista la decide quien la hizo: la lista ya solo le trae sus fichas (o todas, al director). */}
-      {c.estado === "entrevistado" && (
+      {!soloLectura && c.estado === "entrevistado" && (
         <TextosDePantalla messages={mensajes}>
           <DecisionEntrevista id={c.id} nombre={c.nombre} condiciones={<CondicionesDeVida ficha={c.ficha} />} />
         </TextosDePantalla>
@@ -173,7 +175,7 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
 
       {(nivel || ESTADOS_CON_NIVEL.includes(c.estado)) && (
         <TextosDePantalla messages={mensajes}>
-          <NivelReclutado id={c.id} valor={nivel} editable={ESTADOS_CON_NIVEL.includes(c.estado)} />
+          <NivelReclutado id={c.id} valor={nivel} editable={!soloLectura && ESTADOS_CON_NIVEL.includes(c.estado)} />
         </TextosDePantalla>
       )}
 

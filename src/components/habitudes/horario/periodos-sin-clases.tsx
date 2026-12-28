@@ -31,12 +31,14 @@ export function PeriodosSinClases({
   usuarioId,
   hoy,
   profesores,
+  soloLectura = false,
 }: {
   periodos: Periodo[];
   usuarioId: string;
   hoy: string;
   /** Solo para la dirección: a quién puede aplicar el período. */
   profesores?: { id: string; nombre: string }[];
+  soloLectura?: boolean;
 }) {
   const t = useTranslations("habitudes.horario");
   const router = useRouter();
@@ -52,7 +54,7 @@ export function PeriodosSinClases({
       ) : (
         <ul className="divide-y divide-linea rounded-card border border-linea bg-card">
           <Paginado como="item">{periodos.map((p) => {
-            const puedeQuitar = esDirector || p.profesor_id === usuarioId;
+            const puedeQuitar = !soloLectura && (esDirector || p.profesor_id === usuarioId);
 
             return (
               <li key={p.id} className="flex items-center gap-3 p-4">
@@ -85,10 +87,12 @@ export function PeriodosSinClases({
         </ul>
       )}
 
-      <Button type="button" variant="secondary" onClick={() => setAbierto(true)}>
-        <CalendarOff aria-hidden />
-        {t("agregarPeriodo")}
-      </Button>
+      {!soloLectura && (
+        <Button type="button" variant="secondary" onClick={() => setAbierto(true)}>
+          <CalendarOff aria-hidden />
+          {t("agregarPeriodo")}
+        </Button>
+      )}
 
       {abierto && <PanelPeriodo hoy={hoy} profesores={profesores} alCerrar={() => setAbierto(false)} />}
 

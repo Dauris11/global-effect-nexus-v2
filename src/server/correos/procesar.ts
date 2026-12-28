@@ -22,8 +22,7 @@ import { vaciarColaCorreo } from "./cola";
  *     falsificar: sin SPF/DKIM/DMARC en `pass`, la carta se retiene.
  *   · El destinatario sale SIEMPRE de la base (asignación activa → correo del
  *     patrocinador), nunca de la carta.
- *   · Cualquier duda —sin clave, sin respuesta válida, texto saliente con
- *     enlaces o cifras— termina en `retenido`. Nunca se envía por defecto.
+ *   · Toda carta con patrocinador termina en `retenido` y espera a una persona. Los motivos le dicen qué mirar.
  */
 
 export type MensajeEntrante = {
@@ -169,8 +168,6 @@ export async function continuarCarta(id: string): Promise<EstadoRecepcion> {
   if (fila.adjuntos > 0) motivos.add("adjuntos");
   if (veredicto) revisarTraduccion(veredicto.traduccion).forEach((m) => motivos.add(m));
 
-  const limpia = veredicto?.veredicto === "limpio" && motivos.size === 0;
-
   try {
     await consultar(
       `UPDATE correo_patrocinador
@@ -198,21 +195,16 @@ export async function continuarCarta(id: string): Promise<EstadoRecepcion> {
     throw error;
   }
 
-  if (limpia && (await parametros())["correos.reenvio_automatico"] === "1") {
-    return (await reenviarCarta(id, null)) ? "reenviado" : "retenido";
-  }
-
   return "retenido";
 }
 
 /**
- * Entrega la carta retenida a su patrocinador. `revisorId` es la persona que la
- * aprueba; `null` es el reenvío automático, que además exige que la traducción
- * pase otra vez las comprobaciones propias.
+ * Entrega la carta retenida a su patrocinador. Siempre la aprueba una persona (decisión de la Fundación, 27 dic 2026): el
+ * reenvío automático que había se quitó, y sale solo la traducción, nunca el texto original.
  */
 export async function reenviarCarta(
   id: string,
-  revisorId: string | null,
+  revisorId: string,
   traduccionEditada?: string | null,
 ): Promise<boolean> {
   const hecho = await enTransaccion(async (cliente) => {
@@ -232,11 +224,10 @@ export async function reenviarCarta(
     );
 
     const carta = rows[0];
-    const editada = revisorId !== null ? traduccionEditada?.trim() : "";
+    const editada = traduccionEditada?.trim();
     const traduccionFinal = editada || carta?.traduccion || "";
 
     if (!carta || !traduccionFinal || !carta.correo) return false;
-    if (revisorId === null && revisarTraduccion(traduccionFinal).length > 0) return false;
 
     const correo = armarCartaParaPatrocinador({
       idioma: carta.idioma,
@@ -263,7 +254,7 @@ export async function reenviarCarta(
               estado_entrega = 'enviado',
               correo_cola_id = $2,
               revisado_por = $3,
-              revisado_en = CASE WHEN $3::uuid IS NULL THEN NULL ELSE now() END
+              revisado_en = now()
         WHERE id = $1`,
       [id, colaId || null, revisorId, traduccionFinal, carta.correo],
     );

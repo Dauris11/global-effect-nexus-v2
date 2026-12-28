@@ -147,12 +147,12 @@ export async function reprocesarCarta(datos: FormData): Promise<void> {
 
 export type EstadoConfiguracionCorreos = {
   estado: "inicial" | "ok" | "sin_cambios" | "invalido" | "error";
-  campo?: "buzonRecepcion" | "reenvioAutomatico";
+  campo?: "buzonRecepcion";
 };
 
 /**
- * Cambia el modo de envío (manual o automático con Elly AI) y el buzón receptor
- * configurado para las cartas de los estudiantes. Solo roles administradores.
+ * Cambia el buzón receptor de las cartas de los estudiantes. El modo automático ya no existe: toda carta la aprueba una
+ * persona.
  */
 export async function guardarConfiguracionCorreos(
   _previo: EstadoConfiguracionCorreos,
@@ -161,22 +161,16 @@ export async function guardarConfiguracionCorreos(
   const usuario = await requerirPermiso("configuracion.editar");
 
   const defBuzon = definicionDe("correos.buzon_recepcion");
-  const defAuto = definicionDe("correos.reenvio_automatico");
 
-  if (!defBuzon || !defAuto) return { estado: "error" };
+  if (!defBuzon) return { estado: "error" };
 
   const valBuzon = validarParametro(defBuzon, String(datos.get("buzonRecepcion") ?? ""));
 
   if (!valBuzon.ok) return { estado: "invalido", campo: "buzonRecepcion" };
 
-  const valAuto = validarParametro(defAuto, String(datos.get("reenvioAutomatico") ?? ""));
-
-  if (!valAuto.ok) return { estado: "invalido", campo: "reenvioAutomatico" };
-
   const vigentes = await parametros();
   const actualizaciones = [
     { def: defBuzon, antes: vigentes["correos.buzon_recepcion"], despues: valBuzon.valor },
-    { def: defAuto, antes: vigentes["correos.reenvio_automatico"], despues: valAuto.valor },
   ].filter((c) => c.despues !== c.antes);
 
   if (actualizaciones.length === 0) return { estado: "sin_cambios" };

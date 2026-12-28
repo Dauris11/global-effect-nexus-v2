@@ -1,4 +1,5 @@
 import { consultarUna } from "@/lib/db";
+import { veDineroPatrocinio } from "@/lib/dinero-patrocinio";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { accionesPermitidas, type AccionSolicitud } from "@/lib/solicitudes";
 import { notasListas } from "@/server/profesor/notas-listas";
@@ -104,7 +105,8 @@ export const deCarrera: Sujeto = async (_u, a) => juntos(" → ", await estudian
 
 export const deUniversidad: Sujeto = (_u, a) => uno("SELECT siglas AS s FROM universidad WHERE id = $1", [a.universidad_id]);
 
-export const deBeca: Sujeto = async (_u, a) => juntos(" ← ", await estudiante(a.estudiante_id), await patrocinador(a.patrocinador_id), texto(a.monto, 20));
+// El monto solo si quien aprueba lo ve: a los demás el servidor no se lo guarda, y la tarjeta prometería algo que no pasa.
+export const deBeca: Sujeto = async (u, a) => juntos(" ← ", await estudiante(a.estudiante_id), await patrocinador(a.patrocinador_id), veDineroPatrocinio(u) ? texto(a.monto, 20) : "");
 
 export const deCartaYBecado: Sujeto = async (_u, a) =>
   juntos(" → ", await uno("SELECT concat_ws(' · ', remitente::text, mes) AS s FROM correo_patrocinador WHERE id = $1", [a.carta_id]), await estudiante(a.estudiante_id));

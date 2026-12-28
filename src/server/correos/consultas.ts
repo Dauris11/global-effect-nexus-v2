@@ -2,6 +2,7 @@ import { limpiarEnv } from "@/lib/correos-plantillas";
 import { consultar, consultarUna } from "@/lib/db";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
 import { nombreDistinguible } from "@/server/estudiantes/homonimos";
+import { CASOS_CARTA, unirCartaDelMes } from "@/server/correos/carta-del-mes";
 
 export type CartaPorRevisar = {
   id: string;
@@ -110,20 +111,12 @@ export async function cartasPorPatrocinador(mes: string): Promise<FilaPatrocinad
     `SELECT p.id AS patrocinador_id, p.nombre AS patrocinador, p.idioma,
             e.id AS estudiante_id, e.nombre AS estudiante,
             CASE
-              WHEN c.ok    THEN 'cumplio'
-              WHEN c.rev   THEN 'en_revision'
-              WHEN c.tarde THEN 'tardia'
-              ELSE 'no_envio'
+              ${CASOS_CARTA}
             END AS correo
        FROM asignacion_beca a
        JOIN patrocinador p ON p.id = a.patrocinador_id
        JOIN estudiante   e ON e.id = a.estudiante_id AND e.estado = 'activo'
-       LEFT JOIN LATERAL (
-              SELECT bool_or(estado = 'reenviado' AND a_tiempo)                    AS ok,
-                     bool_or(estado = 'retenido'  AND a_tiempo)                    AS rev,
-                     bool_or(estado IN ('reenviado', 'retenido') AND NOT a_tiempo) AS tarde
-                FROM correo_patrocinador
-               WHERE estudiante_id = e.id AND mes = $1) c ON TRUE
+       ${unirCartaDelMes("e.id", "$1")}
       WHERE a.estado = 'activo' AND p.estado = 'activo'
       ORDER BY p.nombre, e.nombre`,
     [mes],

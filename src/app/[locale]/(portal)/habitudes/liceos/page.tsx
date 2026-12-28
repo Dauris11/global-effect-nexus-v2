@@ -9,7 +9,8 @@ import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link } from "@/i18n/navigation";
 import { mensajesExtra } from "@/i18n/mensajes-cliente";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirPermiso, requerirUsuario } from "@/lib/auth";
+import { puedeSeguirProfesores } from "@/lib/profesores-habitudes";
 import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { listarDocentesYEstudiantesParaAsignacion, listarLiceosHabitudes } from "@/server/habitudes/consultas";
@@ -36,12 +37,16 @@ export default async function PaginaLiceosHabitudes({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const usuario = await requerirPermiso("habitudes.supervisar");
+  const usuario = await requerirUsuario();
+
+  if (!puedeSeguirProfesores(usuario)) await requerirPermiso("habitudes.supervisar");
+  // Administración los ve; crearlos, ubicarlos y asignar profesores es de la dirección del programa.
+  const gestiona = usuarioTienePermiso(usuario, "habitudes.supervisar");
   const [t, th, liceos, asignacion, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "nav" }),
     getTranslations({ locale, namespace: "habitudes" }),
     listarLiceosHabitudes({ incluirInactivos: true }),
-    listarDocentesYEstudiantesParaAsignacion(),
+    gestiona ? listarDocentesYEstudiantesParaAsignacion() : { docentes: [], estudiantes: [] },
     // El mapa usa `common.mapa`, que no viaja con los mensajes base.
     mensajesExtra(["common"]),
   ]);
@@ -50,7 +55,7 @@ export default async function PaginaLiceosHabitudes({
     <PageContainer className="space-y-6">
       <PageHeader
         title={t("schools")}
-        subtitle={th("liceosGestion.subtitulo")}
+        subtitle={gestiona ? th("liceosGestion.subtitulo") : undefined}
         secondaryActions={
           <div className="flex flex-wrap items-center gap-2">
             {usuarioTienePermiso(usuario, "habitudes.evidencias.subir") && (
@@ -65,16 +70,18 @@ export default async function PaginaLiceosHabitudes({
                 {th("recruitment.prequalifyBtn")}
               </Link>
             )}
-            <Link href="/habitudes/evidencias" className={variantesBoton({ variant: "outline", size: "sm" })}>
-              <Images className="size-4" aria-hidden />
-              {th("tabEvidencesShort")}
-            </Link>
+            {usuarioTienePermiso(usuario, "habitudes.recursos.leer") && (
+              <Link href="/habitudes/evidencias" className={variantesBoton({ variant: "outline", size: "sm" })}>
+                <Images className="size-4" aria-hidden />
+                {th("tabEvidencesShort")}
+              </Link>
+            )}
           </div>
         }
       />
 
       <TextosDePantalla messages={mensajes}>
-        <GestionLiceos liceos={liceos} docentes={asignacion.docentes} estudiantes={asignacion.estudiantes} hoy={claveDia()} />
+        <GestionLiceos liceos={liceos} docentes={asignacion.docentes} estudiantes={asignacion.estudiantes} hoy={claveDia()} soloLectura={!gestiona} />
       </TextosDePantalla>
     </PageContainer>
   );

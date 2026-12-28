@@ -277,7 +277,6 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "habitudes.evidencias.subir",
     "habitudes.recursos.leer",
     "habitudes.recursos.subir",
-    "habitudes.supervisar",
     "ia.acciones",
     "ia.conocimiento",
     "ia.usar",

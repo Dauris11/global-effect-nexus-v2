@@ -4,6 +4,7 @@
  * Viven aquí y no en `src/server/bienestar` porque los formularios del cliente los
  * necesitan (regla 6: un componente cliente solo importa TIPOS de `consultas`).
  */
+import { cartaCumplida } from "@/lib/correos-patrocinador";
 
 /** `YYYY-MM`, el formato de `registro_servicio.mes` y de las tablas de 0173. */
 export const MES_SERVICIO = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -118,4 +119,4 @@ export const estadoReunion = (m: Marcas | null | undefined, situacion: Situacion
 
 /** Servicio, reunión y carta (quien no tiene patrocinador no debe carta). */
 export const cumpleElMes = (f: Marcas & { correo: string; reunion_situacion: SituacionReunion }): boolean =>
-  estadoServicio(f) !== "pendiente" && estadoReunion(f, f.reunion_situacion) !== "pendiente" && (f.correo === "cumplio" || f.correo === "no_aplica");
+  estadoServicio(f) !== "pendiente" && estadoReunion(f, f.reunion_situacion) !== "pendiente" && (cartaCumplida(f.correo) || f.correo === "no_aplica");

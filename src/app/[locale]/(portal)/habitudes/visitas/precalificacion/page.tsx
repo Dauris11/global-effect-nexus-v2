@@ -12,10 +12,11 @@ import { SubirRecords } from "@/components/habitudes/precalificacion/subir-recor
 import { Camera, FileScan, Info, School } from "@/components/ui/icon";
 import { mensajesExtra } from "@/i18n/mensajes-cliente";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { coincideNombre } from "@/lib/coincide-nombre";
 import { hayClaveIA, proveedorActivo } from "@/lib/modelo-ia";
 import { promedioCompleto } from "@/lib/precalificacion";
+import { alcanceReclutamiento, puedeVerReclutamiento } from "@/lib/profesores-habitudes";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { listarPrecalificaciones, liceosParaPrecalificar } from "@/server/habitudes/precalificacion";
 import { visitaParaReclutar } from "@/server/habitudes/reclutamiento";
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 /**
  * Precalificación (0246): los estudiantes de los liceos del profesor, con su récord de notas, antes de entrevistarlos.
- * Quien se aprueba pasa a la entrevista; quien no, se borra. El profesor ve los suyos; el director de Habitudes, todos.
+ * Quien se aprueba pasa a la entrevista; quien no, se borra. El profesor ve los suyos; el director de Habitudes y Administración (solo para ver), todos.
  */
 export default async function PaginaPrecalificacion({
   params,
@@ -45,15 +46,18 @@ export default async function PaginaPrecalificacion({
   searchParams: Promise<{ visita?: string; estado?: string; liceo?: string; profesor?: string; q?: string }>;
 }) {
   const [{ locale }, filtros] = await Promise.all([params, searchParams]);
-  const usuario = await requerirPermiso("expedientes.postular");
-  const quien = { usuarioId: usuario.id, esDirector: usuarioTienePermiso(usuario, "habitudes.supervisar") };
-  const leeConIA = usuarioTienePermiso(usuario, "ia.usar");
+  const usuario = await requerirUsuario();
+
+  if (!puedeVerReclutamiento(usuario)) await requerirPermiso("expedientes.postular");
+  const { veTodo, soloLectura } = alcanceReclutamiento(usuario);
+  const quien = { usuarioId: usuario.id, esDirector: veTodo };
+  const leeConIA = !soloLectura && usuarioTienePermiso(usuario, "ia.usar");
   const [t, te, todas, liceos, visita, ajustes, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "precalificacion" }),
     getTranslations({ locale, namespace: "estados" }),
     listarPrecalificaciones(quien),
-    liceosParaPrecalificar(quien),
-    visitaParaReclutar(filtros.visita),
+    soloLectura ? [] : liceosParaPrecalificar(quien),
+    soloLectura ? null : visitaParaReclutar(filtros.visita),
     parametros(),
     mensajesExtra(["precalificacion", "estados", "appUi"]),
   ]);
@@ -126,11 +130,11 @@ export default async function PaginaPrecalificacion({
         )}
 
         {lista.length > 0 ? (
-          <ListaPrecalificacion filas={lista} minimo={Number(ajustes["becas.promedio_liceo_minimo"]) || 89} pendientes={leeConIA ? filas.filter((f) => f.estado === "por_leer").map((f) => f.id) : []} />
+          <ListaPrecalificacion filas={lista} minimo={Number(ajustes["becas.promedio_liceo_minimo"]) || 89} soloLectura={soloLectura} pendientes={leeConIA ? filas.filter((f) => f.estado === "por_leer").map((f) => f.id) : []} />
         ) : filas.length > 0 ? (
           <EmptyState icon={FileScan} title={t("vacioFiltro")} readOnly />
-        ) : puedeAnotar ? (
-          <EmptyState icon={FileScan} title={t("vacio")} description={t("vacioAyuda")} readOnly />
+        ) : puedeAnotar || soloLectura ? (
+          <EmptyState icon={FileScan} title={t("vacio")} description={soloLectura ? undefined : t("vacioAyuda")} readOnly />
         ) : (
           <EmptyState icon={School} title={t("sinLiceos")} description={t("sinLiceosAyuda")} readOnly />
         )}

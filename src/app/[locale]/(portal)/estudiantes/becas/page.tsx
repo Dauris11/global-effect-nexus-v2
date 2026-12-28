@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { mensajesExtra } from "@/i18n/mensajes-cliente";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
+import { veDineroPatrocinio } from "@/lib/dinero-patrocinio";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { becadosConPatrocinio, patrocinadoresActivos } from "@/server/patrocinadores/consultas";
 
@@ -119,6 +120,7 @@ export default async function PaginaBecas({
           becados={visibles}
           patrocinadores={patrocinadores}
           puedeEscribir={puedeEscribir}
+          conMontos={veDineroPatrocinio(usuario)}
           hayFiltro={Boolean(busqueda || patrocinioOk || universidadOk || paisOk)}
         />
       </TextosDePantalla>

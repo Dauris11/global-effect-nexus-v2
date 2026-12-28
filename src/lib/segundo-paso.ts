@@ -12,10 +12,10 @@ export const ROLES_SEGUNDO_PASO: readonly Rol[] = ["owner", "developer", "contab
 export const exigeSegundoPaso = (rolReal: Rol | string): boolean => (ROLES_SEGUNDO_PASO as readonly string[]).includes(rolReal);
 
 /**
- * Roles que no pueden trabajar sin el segundo paso (decisión del usuario, 26 dic 2026): sin método activado, el
- * contable solo ve la pantalla de activarlo. Para owner y developer sigue siendo voluntario activarlo.
+ * Roles que no pueden trabajar sin el segundo paso (decisión del usuario; los dueños desde el 27 dic 2026): sin método
+ * activado solo ven la pantalla de activarlo. Para el developer sigue siendo voluntario.
  */
-export const ROLES_SEGUNDO_PASO_OBLIGATORIO: readonly Rol[] = ["contabilidad"];
+export const ROLES_SEGUNDO_PASO_OBLIGATORIO: readonly Rol[] = ["contabilidad", "owner"];
 
 export const obligaSegundoPaso = (rolReal: Rol | string): boolean =>
   (ROLES_SEGUNDO_PASO_OBLIGATORIO as readonly string[]).includes(rolReal);

@@ -7,6 +7,7 @@ import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { SelectorMes } from "@/components/app/selector-mes";
+import { cartaCumplida } from "@/lib/correos-patrocinador";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { cumpleElMes } from "@/lib/servicio-mensual";
@@ -52,7 +53,7 @@ export default async function ReporteEstudiantes({
   const sinDato = (nombre: string) => (nombre === "" ? te("charts.unassigned") : nombre);
 
   const aplicanCarta = filas.filter((f) => f.correo !== "no_aplica").length;
-  const conCarta = filas.filter((f) => f.correo === "cumplio").length;
+  const conCarta = filas.filter((f) => cartaCumplida(f.correo)).length;
   const conPendientes = filas.filter((f) => !cumpleElMes(f)).length;
   const conExcusa = filas.filter((f) => f.servicio_excusado || f.reunion_excusada).length;
   const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 100) : 0);

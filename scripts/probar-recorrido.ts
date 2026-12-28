@@ -111,7 +111,10 @@ prueba("developer mirando como contable: nada contable", claves({ rol: "contabil
 prueba("owner: nada técnico", claves({ rol: "owner" }).filter((c) => { const n = de(c); return n.length > 0 && n.every(esPermisoTecnico); }));
 const limitado = claves({ rol: "contabilidad", permisosRol: ["contabilidad.leer", "contabilidad.registrar"] });
 prueba("contable limitado: ni aprueba ni cierra ni ve la nómina", ["cajasAprobar", "cierreMes", "nominaGenerar", "equipoContable"].filter((c) => limitado.includes(c)));
-prueba("administración: sin precalificación ni entrevistas", ["precalificar", "reclutar"].filter((c) => claves({ rol: "admin" }).includes(c)));
+prueba("administración: Habitudes solo para ver", [
+  ...["precalificar", "reclutar", "liceosGestionar"].filter((c) => claves({ rol: "admin" }).includes(c)),
+  ...["precalificacionVer", "reclutamientoVer", "liceosVer", "profesoresHoy"].filter((c) => !claves({ rol: "admin" }).includes(c)).map((c) => `falta ${c}`),
+]);
 const externo = claves({ rol: "estudiante", permisosRol: PERMISOS_POR_ROL.estudiante.filter((p) => p !== "beca.beneficios") });
 prueba("estudiante sin beca: ni comida ni transporte", ["miComida", "miTransporte", "miServicio"].filter((c) => externo.includes(c)));
 prueba("prematrícula cerrada: no se enseña", clavesDe(pasosDe({ rol: "estudiante" }, { ocultas: new Set(["/portal/estudiante/prematricula"]) })).filter((c) => c === "prematricula"));

@@ -6,4 +6,19 @@ import { usuarioTienePermiso, type Permiso, type UsuarioConPermisos } from "@/li
  */
 export const PERMISOS_SEGUIR_PROFESORES = ["habitudes.supervisar", "expedientes.leer"] as const satisfies readonly Permiso[];
 
+/**
+ * Quién abre la precalificación y el reclutamiento: quien recluta y, solo para ver, quien ya lee todos los expedientes
+ * (Administración, decisión del 27 dic 2026). Escribir sigue pidiendo `expedientes.postular` en cada acción.
+ */
+export const PERMISOS_VER_RECLUTAMIENTO = ["expedientes.postular", "expedientes.leer"] as const satisfies readonly Permiso[];
+
+export const puedeVerReclutamiento = (usuario: UsuarioConPermisos): boolean => PERMISOS_VER_RECLUTAMIENTO.some((p) => usuarioTienePermiso(usuario, p));
+
+/** Qué ve y si puede tocar: `veTodo` no da permiso de nada, solo quita el filtro de «los suyos». */
+export function alcanceReclutamiento(usuario: UsuarioConPermisos): { veTodo: boolean; soloLectura: boolean } {
+  const soloLectura = !usuarioTienePermiso(usuario, "expedientes.postular");
+
+  return { soloLectura, veTodo: usuarioTienePermiso(usuario, "habitudes.supervisar") || (soloLectura && usuarioTienePermiso(usuario, "expedientes.leer")) };
+}
+
 export const puedeSeguirProfesores = (usuario: UsuarioConPermisos): boolean => PERMISOS_SEGUIR_PROFESORES.some((p) => usuarioTienePermiso(usuario, p));

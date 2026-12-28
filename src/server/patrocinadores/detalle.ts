@@ -1,6 +1,7 @@
 import { consultar, consultarUna } from "@/lib/db";
 import type { EstadoCarta } from "@/lib/correos-patrocinador";
 import { verMontos } from "@/server/patrocinadores/montos";
+import { CASOS_CARTA, unirCartaDelMes } from "@/server/correos/carta-del-mes";
 
 /**
  * Un patrocinador y los estudiantes a los que patrocina: el eslabón que unía la
@@ -55,16 +56,10 @@ export async function becadosDelPatrocinador(patrocinadorId: string, mes: string
             CASE WHEN $3::boolean THEN a.monto::float8 END AS monto, a.fecha_inicio::text AS desde, a.fecha_fin::text AS hasta,
             (a.estado = 'activo') AS activa,
             CASE WHEN a.estado <> 'activo' THEN 'no_aplica'
-                 WHEN c.ok THEN 'cumplio' WHEN c.rev THEN 'en_revision' WHEN c.tarde THEN 'tardia'
-                 ELSE 'no_envio' END AS carta
+                 ${CASOS_CARTA} END AS carta
        FROM asignacion_beca a
        JOIN estudiante e ON e.id = a.estudiante_id
-       LEFT JOIN LATERAL (
-              SELECT bool_or(estado = 'reenviado' AND a_tiempo)                    AS ok,
-                     bool_or(estado = 'retenido'  AND a_tiempo)                    AS rev,
-                     bool_or(estado IN ('reenviado', 'retenido') AND NOT a_tiempo) AS tarde
-                FROM correo_patrocinador
-               WHERE estudiante_id = e.id AND mes = $2) c ON TRUE
+       ${unirCartaDelMes("e.id", "$2")}
       WHERE a.patrocinador_id = $1
       ORDER BY (a.estado = 'activo') DESC, e.nombre`,
     [patrocinadorId, mes, await verMontos()],

@@ -6,7 +6,7 @@ import { enPrueba } from "./base-en-transaccion";
 import { reglas } from "./dobles-de-acciones";
 
 const { consultar } = await import("../src/lib/db");
-const { puedeSeguirProfesores } = await import("../src/lib/profesores-habitudes");
+const { alcanceReclutamiento, puedeSeguirProfesores, puedeVerReclutamiento } = await import("../src/lib/profesores-habitudes");
 const { leerConsultaExpedientes, enlaceExpedientes, hayFiltros, SIN_PROFESOR } = await import("../src/lib/filtros-expedientes");
 const { listaExpedientes, contarExpedientes, conteosPorEstado, universidadesConConteo } = await import("../src/server/expedientes/consultas");
 const { estudiantesDeProfesor, origenesDeExpedientes, profesorHabitudes, profesoresHabitudes, visitasDeProfesor } = await import("../src/server/habitudes/profesores");
@@ -44,6 +44,12 @@ await enPrueba(async (una) => {
     const entran = filas.filter((f) => puedeSeguirProfesores({ rol: f.rol, rolReal: f.rol, permisosRol: f.permisos } as never)).map((f) => f.rol).sort();
 
     assert.deepEqual(entran, ["admin", "developer", "dir_habitudes", "owner"]);
+
+    const de = (rol: string) => ({ rol, rolReal: rol, permisosRol: filas.find((f) => f.rol === rol)?.permisos ?? [] }) as never;
+    assert.deepEqual(filas.map((f) => f.rol).filter((r) => puedeVerReclutamiento(de(r))).sort(), ["admin", "developer", "dir_habitudes", "habitudes", "owner"]);
+    assert.deepEqual(alcanceReclutamiento(de("admin")), { veTodo: true, soloLectura: true }, "administración mira todo y no toca nada");
+    assert.deepEqual(alcanceReclutamiento(de("habitudes")), { veTodo: false, soloLectura: false }, "el profesor, solo los suyos");
+    assert.deepEqual(alcanceReclutamiento(de("dir_habitudes")), { veTodo: true, soloLectura: false });
   });
 
   await regla("cada profesor con sus cifras; el inactivo con estudiantes y el nuevo sin nada también salen", async () => {

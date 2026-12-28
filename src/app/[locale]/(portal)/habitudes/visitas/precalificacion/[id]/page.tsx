@@ -15,8 +15,9 @@ import { mensajesExtra } from "@/i18n/mensajes-cliente";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { registrar } from "@/lib/auditoria";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { promedioCompleto } from "@/lib/precalificacion";
+import { alcanceReclutamiento, puedeVerReclutamiento } from "@/lib/profesores-habitudes";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { anioEscolar, promediosDelRecord } from "@/lib/record-liceo";
 import { archivosConEnlace, precalificacionPorId } from "@/server/habitudes/precalificacion";
@@ -36,8 +37,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /** Un estudiante en precalificación: el récord al lado de lo leído, para corregirlo y decidir. */
 export default async function PaginaRevisarPrecalificacion({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
-  const usuario = await requerirPermiso("expedientes.postular");
-  const quien = { usuarioId: usuario.id, esDirector: usuarioTienePermiso(usuario, "habitudes.supervisar") };
+  const usuario = await requerirUsuario();
+
+  if (!puedeVerReclutamiento(usuario)) await requerirPermiso("expedientes.postular");
+  const { veTodo, soloLectura } = alcanceReclutamiento(usuario);
+  const quien = { usuarioId: usuario.id, esDirector: veTodo };
   const [t, tr, p] = await Promise.all([
     getTranslations({ locale, namespace: "precalificacion" }),
     getTranslations({ locale, namespace: "recordLiceo" }),
@@ -72,7 +76,7 @@ export default async function PaginaRevisarPrecalificacion({ params }: { params:
           subtitle={[p.liceo, p.grado, p.seccion].filter(Boolean).join(" · ")}
           breadcrumb={migas}
           primaryAction={
-            p.estado === "aprobado" ? (
+            p.estado === "aprobado" && !soloLectura ? (
               <Button asChild>
                 <Link href={`/habitudes/visitas/reclutamiento/nuevo?precalificacion=${p.id}`}>
                   <Mic aria-hidden />
@@ -88,9 +92,9 @@ export default async function PaginaRevisarPrecalificacion({ params }: { params:
               <VisorOriginales paginas={originales} />
             </div>
           )}
-          {p.estado === "aprobado" ? (
+          {p.estado === "aprobado" || (soloLectura && p.estado === "por_revisar") ? (
             <section className="space-y-4 rounded-card border border-linea bg-card p-4 sm:p-5">
-              <StatusBadge status="aprobado" />
+              <StatusBadge status={p.estado === "por_revisar" && p.archivos.length === 0 && p.grados.length === 0 ? "sin_record" : p.estado} />
               {promedio !== null && <PromedioMinimo promedio={promedio} minimo={minimo} />}
               {p.grados.map((g, i) => (
                 <div key={i} className="border-t border-linea pt-3">
@@ -117,7 +121,7 @@ export default async function PaginaRevisarPrecalificacion({ params }: { params:
               conIA={usuarioTienePermiso(usuario, "ia.usar")}
             />
           ) : (
-            <LeyendoRecord id={p.id} enCola={p.estado === "por_leer"} />
+            <LeyendoRecord id={p.id} enCola={p.estado === "por_leer" && !soloLectura} />
           )}
         </div>
       </TextosDePantalla>

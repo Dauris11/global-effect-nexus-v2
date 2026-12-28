@@ -16,6 +16,7 @@ import { useRouter } from "@/i18n/navigation";
 import type { HabitudesLiceo } from "@/lib/habitudes";
 import { estadoDeLiceo } from "@/lib/habitudes-estado";
 import { buscarMunicipio } from "@/lib/la-vega-geografia";
+import { cn } from "@/lib/utils";
 import { cambiarActivoLiceoAction, quitarProfesorLiceoAction } from "@/server/habitudes/liceos-acciones";
 
 import { Paginado } from "@/components/app/paginado";
@@ -38,11 +39,14 @@ export function GestionLiceos({
   docentes,
   estudiantes,
   hoy,
+  soloLectura,
 }: {
   liceos: HabitudesLiceo[];
   docentes: { id: string; nombre: string; email: string }[];
   estudiantes: { id: string; nombre: string; matricula: string | null }[];
   hoy: string;
+  /** Administración: la misma red y el mapa, sin ninguna acción. */
+  soloLectura: boolean;
 }) {
   const t = useTranslations("habitudes.liceosGestion");
   const tMapa = useTranslations("common.mapa");
@@ -95,14 +99,18 @@ export function GestionLiceos({
 
   return (
     <div className="space-y-8">
-      <div className="flex justify-end">
-        <Button type="button" onClick={() => setPanel({ tipo: "liceo", liceo: null })}>
-          <Plus aria-hidden />
-          {t("nuevo")}
-        </Button>
-      </div>
+      {!soloLectura && (
+        <div className="flex justify-end">
+          <Button type="button" onClick={() => setPanel({ tipo: "liceo", liceo: null })}>
+            <Plus aria-hidden />
+            {t("nuevo")}
+          </Button>
+        </div>
+      )}
 
-      {activos.length === 0 ? (
+      {activos.length === 0 && soloLectura ? (
+        <EmptyState icon={Building2} title={t("vacio")} readOnly />
+      ) : activos.length === 0 ? (
         <EmptyState
           icon={Building2}
           title={t("vacio")}
@@ -133,7 +141,7 @@ export function GestionLiceos({
                     </p>
                   </div>
                   <StatusBadge status={estado} label={tEstados(estado)} />
-                  <MenuMasAcciones
+                  {!soloLectura && <MenuMasAcciones
                     compacto
                     acciones={[
                       { etiqueta: t("editar"), icono: <Pencil />, onClick: () => setPanel({ tipo: "liceo", liceo: l }) },
@@ -141,7 +149,7 @@ export function GestionLiceos({
                       { etiqueta: t("vincularEstudiante"), icono: <UserPlus />, onClick: () => setPanel({ tipo: "estudiante", liceo: l }) },
                       { etiqueta: t("desactivar"), icono: <Power />, peligro: true, onClick: () => setConfirmar({ tipo: "desactivar", liceo: l }) },
                     ]}
-                  />
+                  />}
                 </div>
 
                 <div className="space-y-2">
@@ -151,9 +159,9 @@ export function GestionLiceos({
                   ) : (
                     <ul className="flex flex-wrap gap-2">
                       {profesores.map((p) => (
-                        <li key={p.profesorId} className="flex items-center gap-1 rounded-full border border-linea py-0.5 pr-0.5 pl-3 text-label">
-                          <span className="max-w-48 truncate">{p.profesorNombre}</span>
-                          <Button
+                        <li key={p.profesorId} className="flex items-center gap-1 min-h-8 rounded-full border border-linea py-0.5 pr-0.5 pl-3 text-label">
+                          <span className={cn("max-w-48 truncate", soloLectura && "pr-3")}>{p.profesorNombre}</span>
+                          {!soloLectura && <Button
                             type="button"
                             variant="ghost"
                             size="icon-sm"
@@ -162,15 +170,15 @@ export function GestionLiceos({
                             onClick={() => setConfirmar({ tipo: "quitar", liceo: l, profesorId: p.profesorId, profesorNombre: p.profesorNombre })}
                           >
                             <X aria-hidden />
-                          </Button>
+                          </Button>}
                         </li>
                       ))}
                     </ul>
                   )}
-                  <Button type="button" variant="secondary" size="sm" onClick={() => setPanel({ tipo: "profesor", liceo: l })} disabled={docentes.length === 0}>
+                  {!soloLectura && <Button type="button" variant="secondary" size="sm" onClick={() => setPanel({ tipo: "profesor", liceo: l })} disabled={docentes.length === 0}>
                     <UserPlus aria-hidden />
                     {t("asignarProfesor")}
-                  </Button>
+                  </Button>}
                 </div>
               </li>
             );
@@ -187,7 +195,7 @@ export function GestionLiceos({
             </span>
           </div>
           <MapaLaVega modo="liceos" liceos={paraMapa} altura="460px" etiqueta={tMapa("redLiceos.etiqueta")} />
-          <UbicarLiceo liceos={activos} liceoId={ubicarId} alCambiarLiceo={setUbicarId} />
+          {!soloLectura && <UbicarLiceo liceos={activos} liceoId={ubicarId} alCambiarLiceo={setUbicarId} />}
         </section>
       )}
 
@@ -198,7 +206,7 @@ export function GestionLiceos({
             <Paginado como="item">{inactivos.map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-2 py-2">
                 <span className="text-body min-w-0 truncate">{l.nombre}</span>
-                <Button
+                {!soloLectura && <Button
                   type="button"
                   variant="secondary"
                   size="sm"
@@ -212,7 +220,7 @@ export function GestionLiceos({
                 >
                   <Power aria-hidden />
                   {t("reactivar")}
-                </Button>
+                </Button>}
               </li>
             ))}</Paginado>
           </ul>

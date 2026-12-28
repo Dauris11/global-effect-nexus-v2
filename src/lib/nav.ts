@@ -55,7 +55,7 @@ import {
 } from "@/lib/contabilidad/modulos";
 import { modulosVisibles, type AccesoDeHref } from "@/lib/nav-modulos";
 import { PERMISOS_DE_REPORTES } from "@/lib/reportes";
-import { PERMISOS_SEGUIR_PROFESORES } from "@/lib/profesores-habitudes";
+import { PERMISOS_SEGUIR_PROFESORES, PERMISOS_VER_RECLUTAMIENTO } from "@/lib/profesores-habitudes";
 import type { Permiso, Rol } from "@/lib/rbac";
 import { tienePermiso } from "@/lib/rbac";
 
@@ -236,10 +236,10 @@ const MENU_ADMINISTRACION: AreaNav[] = [
         etiqueta: "habitudes",
         items: [
           { etiqueta: "programTeachers", href: "/habitudes/profesores", icono: UsersRound, algunPermiso: PERMISOS_SEGUIR_PROFESORES },
-          { etiqueta: "prequalification", href: "/habitudes/visitas/precalificacion", icono: FileScan, permiso: "expedientes.postular" },
-          { etiqueta: "recruitment", href: "/habitudes/visitas/reclutamiento", icono: UserPlus, permiso: "expedientes.postular" },
-          { etiqueta: "schools", href: "/habitudes/liceos", icono: Building2, permiso: "habitudes.supervisar" },
-          { etiqueta: "teachersToday", href: "/habitudes/hoy", icono: UsersRound, permiso: "habitudes.supervisar" },
+          { etiqueta: "prequalification", href: "/habitudes/visitas/precalificacion", icono: FileScan, algunPermiso: PERMISOS_VER_RECLUTAMIENTO },
+          { etiqueta: "recruitment", href: "/habitudes/visitas/reclutamiento", icono: UserPlus, algunPermiso: PERMISOS_VER_RECLUTAMIENTO },
+          { etiqueta: "schools", href: "/habitudes/liceos", icono: Building2, algunPermiso: PERMISOS_SEGUIR_PROFESORES },
+          { etiqueta: "teachersToday", href: "/habitudes/hoy", icono: UsersRound, algunPermiso: PERMISOS_SEGUIR_PROFESORES },
         ],
       },
       {
@@ -816,7 +816,7 @@ const ENTRADAS_HABITUDES: ItemNav[] = [
     icono: Camera,
     permiso: "habitudes.evidencias.subir",
   },
-  { etiqueta: "prequalification", href: "/habitudes/visitas/precalificacion", icono: FileScan, permiso: "expedientes.postular" },
+  { etiqueta: "prequalification", href: "/habitudes/visitas/precalificacion", icono: FileScan, algunPermiso: PERMISOS_VER_RECLUTAMIENTO },
   {
     etiqueta: "recruitment",
     href: "/habitudes/visitas/reclutamiento",
@@ -874,9 +874,9 @@ const MENU_DIR_HABITUDES: AreaNav[] = [
       {
         items: [
           ...ENTRADAS_HABITUDES,
-          { etiqueta: "schools", href: "/habitudes/liceos", icono: Building2, permiso: "habitudes.supervisar" },
+          { etiqueta: "schools", href: "/habitudes/liceos", icono: Building2, algunPermiso: PERMISOS_SEGUIR_PROFESORES },
           { etiqueta: "programTeachers", href: "/habitudes/profesores", icono: UsersRound, algunPermiso: PERMISOS_SEGUIR_PROFESORES },
-          { etiqueta: "teachersToday", href: "/habitudes/hoy", icono: UsersRound, permiso: "habitudes.supervisar" },
+          { etiqueta: "teachersToday", href: "/habitudes/hoy", icono: UsersRound, algunPermiso: PERMISOS_SEGUIR_PROFESORES },
           {
             etiqueta: "impactReports",
             href: "/habitudes/reportes",

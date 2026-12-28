@@ -1,4 +1,5 @@
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
+import { veDineroPatrocinio } from "@/lib/dinero-patrocinio";
 import { cambiarEstadoEvento, guardarEvento } from "@/server/calendario/acciones";
 import { reunionesEntre } from "@/server/bienestar/reunion-mensual";
 import { cambiarEstadoTareaColaboradorAction } from "@/server/colaborador/acciones";
@@ -18,7 +19,7 @@ import { solicitudesPorAtender, solicitudesRevisionPorEstado } from "@/server/so
 
 import { ACCIONES_DE_ELLY, deEvento, deProyectoOpcional, deSolicitud, deTarea, pasoSolicitud } from "./sujetos";
 import type { Herramienta } from "./tipos";
-import { FECHA, UUID_RE, ahoraBD, formulario, frase, texto, veMontosDePatrocinio } from "./util";
+import { FECHA, UUID_RE, ahoraBD, formulario, frase, texto } from "./util";
 
 /**
  * Herramientas de uso general y coordinación. Las de escritura delegan a las
@@ -541,7 +542,7 @@ const listarSolicitudes: Herramienta = {
     if (filas.length === 0) return { ok: true, texto: "No tiene solicitudes que revisar con ese filtro." };
     // El monto de gastos y compras es dato contable; el de una beca, de patrocinios.
     const veMonto = (tipo: string) =>
-      tipo === "gasto" || tipo === "compra" ? usuarioTienePermiso(usuario, "contabilidad.leer") : tipo !== "beca" || veMontosDePatrocinio(usuario);
+      tipo === "gasto" || tipo === "compra" ? usuarioTienePermiso(usuario, "contabilidad.leer") : tipo !== "beca" || veDineroPatrocinio(usuario);
 
     return {
       ok: true,

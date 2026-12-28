@@ -26,7 +26,7 @@ export type FilaPrecalificacion = {
 export const RUTA_PRECALIFICACION = "/habitudes/visitas/precalificacion";
 
 /** Los estudiantes en precalificación. Los récords que faltan se leen solos mientras la pantalla está abierta. */
-export function ListaPrecalificacion({ filas, pendientes, minimo }: { filas: readonly FilaPrecalificacion[]; pendientes: readonly string[]; minimo: number }) {
+export function ListaPrecalificacion({ filas, pendientes, minimo, soloLectura }: { filas: readonly FilaPrecalificacion[]; pendientes: readonly string[]; minimo: number; soloLectura: boolean }) {
   const t = useTranslations("precalificacion");
   const router = useRouter();
   const [aBorrar, setABorrar] = useState<{ id: string; nombre: string } | null>(null);
@@ -63,7 +63,16 @@ export function ListaPrecalificacion({ filas, pendientes, minimo }: { filas: rea
               {fallidos.has(f.id) && <p role="alert" className="text-meta text-tinta-2">{t("noSeLeyo")}</p>}
               <StatusBadge status={estado} />
               <div className="flex items-center gap-1">
-                {estado === "aprobado" ? (
+                {soloLectura ? (
+                  (estado === "aprobado" || estado === "por_revisar") && (
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`${RUTA_PRECALIFICACION}/${f.id}`}>
+                        <FileScan aria-hidden />
+                        {t("verRecord")}
+                      </Link>
+                    </Button>
+                  )
+                ) : estado === "aprobado" ? (
                   <Button asChild size="sm" variant="outline">
                     <Link href={`/habitudes/visitas/reclutamiento/nuevo?precalificacion=${f.id}`}>
                       <Mic aria-hidden />
@@ -82,7 +91,7 @@ export function ListaPrecalificacion({ filas, pendientes, minimo }: { filas: rea
                     </Button>
                   )
                 )}
-                {estado !== "leyendo" && (
+                {estado !== "leyendo" && !soloLectura && (
                   <MenuMasAcciones
                     compacto
                     acciones={[

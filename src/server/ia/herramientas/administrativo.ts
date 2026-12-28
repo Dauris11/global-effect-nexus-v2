@@ -1,4 +1,5 @@
 import { consultar, consultarUna } from "@/lib/db";
+import { veDineroPatrocinio } from "@/lib/dinero-patrocinio";
 import type { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
 import { ESTADOS_ACTIVO } from "@/lib/inventario";
 import { cambiarSituacionExpediente } from "@/server/expedientes/acciones";
@@ -7,7 +8,7 @@ import { asignarBeca, desvincularBeca } from "@/server/patrocinadores/acciones";
 
 import { deBeca, deEstudiante } from "./sujetos";
 import type { Herramienta } from "./tipos";
-import { FECHA, UUID_RE, formulario, frase, texto, veMontosDePatrocinio } from "./util";
+import { FECHA, UUID_RE, formulario, frase, texto } from "./util";
 
 /**
  * Herramientas administrativas y de dirección: patrocinadores/becas,
@@ -37,7 +38,7 @@ const consultarPatrocinadores: Herramienta = {
       estado: string;
       monto_mensual?: string | null;
     }>(
-      `SELECT id, nombre, tipo, estado${veMontosDePatrocinio(usuario) ? ", monto_mensual::text" : ""}
+      `SELECT id, nombre, tipo, estado${veDineroPatrocinio(usuario) ? ", monto_mensual::text" : ""}
          FROM public.patrocinador
         WHERE ($1 = '' OR nombre ILIKE '%' || $1 || '%')
         ORDER BY estado = 'activo' DESC, nombre ASC
@@ -61,7 +62,7 @@ const asignarBecaPatrocinador: Herramienta = {
     properties: {
       estudiante_id: { type: "string", description: "UUID del becado." },
       patrocinador_id: { type: "string", description: "UUID del patrocinador activo." },
-      monto: { type: "string", description: "Monto mensual (opcional, número)." },
+      monto: { type: "string", description: "Monto mensual (opcional, número). Solo se guarda si lo dice un dueño." },
     },
     required: ["estudiante_id", "patrocinador_id"],
   },
@@ -70,7 +71,7 @@ const asignarBecaPatrocinador: Herramienta = {
   resumir: (_a, i) =>
     frase("Asignar patrocinador a becado", "Assign sponsor to scholarship student", i),
   sujeto: deBeca,
-  async ejecutar(_usuario, a) {
+  async ejecutar(usuario, a) {
     const estudianteId = texto(a.estudiante_id, 40);
     const patrocinadorId = texto(a.patrocinador_id, 40);
     const monto = texto(a.monto, 20);
@@ -99,7 +100,7 @@ const asignarBecaPatrocinador: Herramienta = {
 
     return {
       ok: true,
-      texto: "Beca y patrocinador asignados correctamente.",
+      texto: monto && !veDineroPatrocinio(usuario) ? "Beca y patrocinador asignados. El monto no se guardó: esa cifra la ponen los dueños." : "Beca y patrocinador asignados correctamente.",
       entidad: { tipo: "estudiante", id: estudianteId },
       ...(anterior && { deshacer: { beca_anterior: anterior.id } }),
     };

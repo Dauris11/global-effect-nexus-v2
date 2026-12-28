@@ -4071,8 +4071,7 @@
       "goingTo": "A dónde va",
       "studentCode": "Matrícula",
       "configuredFallback": "Buzón configurado (cabecera no incluida)",
-      "noSponsorEmail": "Sin correo de patrocinador",
-      "autoBlockedUnidentified": "El envío automático no aplica mientras el remitente esté sin identificar."
+      "noSponsorEmail": "Sin correo de patrocinador"
     },
     "editTranslation": "Traducción (editable antes de aprobar)",
     "editTranslationHint": "Puedes ajustar el borrador traducido por Elly AI antes de pulsar «Aprobar y enviar».",
@@ -4087,13 +4086,8 @@
       "modeManualSimple": "Aprobada manualmente"
     },
     "config": {
-      "title": "Modo de envío y buzón receptor",
-      "description": "Elly AI revisa y traduce cada carta que entra por Resend. Define el buzón de recepción y si el envío es manual o automático.",
-      "modeLabel": "Modo de envío",
-      "modeManualTitle": "Manual (aprobación humana)",
-      "modeManualDesc": "Cada carta queda retenida hasta que alguien revise y pulse «Aprobar y enviar».",
-      "modeAutoTitle": "Automático (Elly AI + Resend)",
-      "modeAutoDesc": "Envía solo si la IA marca limpio, SPF/DKIM/DMARC es pass, sin adjuntos ni alertas.",
+      "title": "Buzón de las cartas",
+      "description": "Aquí llegan las cartas de los estudiantes. Elly AI las traduce y tú apruebas cada una antes de que salga.",
       "mailboxLabel": "Buzón receptor configurado (Inbound)",
       "mailboxPlaceholder": "cartas@globaleffect.org",
       "save": "Guardar configuración",
@@ -4102,7 +4096,7 @@
       "noChanges": "No hubo cambios que guardar.",
       "invalidMailbox": "Escribe un correo válido para el buzón receptor.",
       "error": "No se pudo guardar la configuración.",
-      "adminOnlyNote": "Solo roles administradores pueden cambiar el modo automático o el buzón receptor."
+      "adminOnlyNote": "Solo quien edita la configuración puede cambiar el buzón."
     },
     "links": {
       "directory": "Patrocinadores",
@@ -9744,9 +9738,6 @@
       "correos_dia_limite": {
         "label": "Día límite de la carta"
       },
-      "correos_reenvio_automatico": {
-        "label": "Reenviar las cartas limpias automáticamente"
-      },
       "correos_buzon_recepcion": {
         "label": "Buzón receptor de cartas (Inbound)"
       },
@@ -13270,7 +13261,7 @@
     },
     "avisoActivar": "Activa la verificación en dos pasos para proteger tu cuenta.",
     "descartarAviso": "Descartar aviso",
-    "configurarObligatorio": "Tu cuenta ve la contabilidad de la Fundación: para entrar tienes que activar la verificación en dos pasos. Te recomendamos la app de autenticación.",
+    "configurarObligatorio": "Tu cuenta ve el dinero de la Fundación: para entrar tienes que activar la verificación en dos pasos. Te recomendamos la app de autenticación.",
     "salir": "Cerrar sesión"
   },
   "materialesUnificados": {
@@ -15263,7 +15254,10 @@
       "ellyPreguntar": "Pregúntale cómo hacer algo o pídele un dato, escribiendo o hablando.",
       "ellyAcciones": "Pídele que prepare un trabajo; tú lo revisas y lo apruebas.",
       "cuentaPerfil": "Cambia tu foto, tu idioma y la apariencia del portal.",
-      "cuentaAyuda": "Abre «Ayuda» para ver el manual o repetir este recorrido."
+      "cuentaAyuda": "Abre «Ayuda» para ver el manual o repetir este recorrido.",
+      "precalificacionVer": "Mira los récords que suben los profesores y quién pasó a la entrevista.",
+      "reclutamientoVer": "Mira a los candidatos, su entrevista y en qué paso van.",
+      "liceosVer": "Mira los liceos, su ubicación y sus profesores."
     }
   },
   "recorridoUi": {

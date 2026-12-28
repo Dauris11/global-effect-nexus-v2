@@ -30,7 +30,7 @@ import {
   secretoSuplantacion,
 } from "@/lib/suplantacion";
 import { enlaceYCodigoParaEstablecerClave } from "@/lib/supabase/admin";
-import { crearClienteServidor } from "@/lib/supabase/server";
+import { crearClienteDeEntrada, crearClienteServidor } from "@/lib/supabase/server";
 import { COOKIE_RECORDAR } from "@/lib/sesion-recordada";
 import { motivoSinAcceso } from "@/server/auth/sin-acceso";
 import { encolarCorreo } from "@/server/compartidos/notificaciones";
@@ -106,9 +106,9 @@ export async function iniciarSesion(
     maxAge: 60 * 60 * 24 * 400,
   });
 
-  const supabase = await crearClienteServidor();
+  const entrada = await crearClienteDeEntrada(ip);
 
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await entrada.auth.signInWithPassword({ email, password });
 
   if (error) {
     // Sin conexión con Supabase no hay veredicto sobre la contraseña: no es «credenciales inválidas».
@@ -137,6 +137,7 @@ export async function iniciarSesion(
   const usuario = await obtenerUsuarioActual();
 
   if (!usuario) {
+    const supabase = await crearClienteServidor();
     const { data } = await supabase.auth.getUser();
     const motivo = data.user ? await motivoSinAcceso(data.user.id) : "notRegistered";
 

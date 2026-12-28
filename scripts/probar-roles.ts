@@ -247,8 +247,8 @@ test("los permisos de contabilidad solo los ajustan owner y developer", () => {
   }
 });
 
-test("el segundo paso es obligatorio solo para el contable", () => {
-  for (const rol of ROLES) assert.equal(obligaSegundoPaso(rol), rol === "contabilidad", rol);
+test("el segundo paso es obligatorio para el contable y los dueños", () => {
+  for (const rol of ROLES) assert.equal(obligaSegundoPaso(rol), rol === "contabilidad" || rol === "owner", rol);
 });
 
 test("un admin no crea ni toca cuentas de contable ni de dueño", () => {
