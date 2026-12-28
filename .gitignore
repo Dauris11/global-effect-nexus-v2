@@ -83,9 +83,12 @@ docs/tesis/word/
 /*.csv
 /*.xls
 /*.xlsx
+!/Catalogo Contable.xlsx
 /*.ofx
 /*.qif
 /*usuarios*.txt
+# Cuentas de prueba: se quedan hasta la entrega (decidido el 27 dic 2026).
+!/usuarios_prueba.txt
 /*cuentas*.txt
 /*contrase*.txt
 /*credencial*
