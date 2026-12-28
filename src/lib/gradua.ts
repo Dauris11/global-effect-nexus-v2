@@ -122,7 +122,7 @@ export function leerGradua(paginas: readonly string[]): LecturaGradua | null {
   return lectura.matricula && lectura.filas.length > 0 ? lectura : null;
 }
 
-/** Solo dígitos: «2023-0253» y «20230253» son la misma matrícula. */
+/** Solo dígitos: «2020-0001» y «20200001» son la misma matrícula. */
 export const soloDigitos = (s: string | null | undefined) => (s ?? "").replace(/\D/g, "");
 
 const NUMERAL = ["I", "II", "III", "IV"];

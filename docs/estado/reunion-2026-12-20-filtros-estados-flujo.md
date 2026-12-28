@@ -7,13 +7,13 @@ Creado: 2026-12-20 10:20:19
 
 ## Filtros de búsqueda en la interfaz
 
-Se discutió el funcionamiento y la optimización de los filtros de búsqueda que manejan los registros de estudiantes. Se observó que el filtro por nombre se está comportando de forma poco precisa: en lugar de buscar coincidencias exactas al inicio del nombre, al parecer busca las letras "A" y "S" en cualquier posición, por lo que aparecen registros que no corresponden (nombres que no empiezan con "AS"). Un ejemplo citado es el filtro por "Ashley", que devuelve resultados de Fernando, Luis Miguel Perata y otros nombres que no guardan relación. Se concluye que el filtro es más preciso cuando se usa otra vista, donde el único nombre con tres letras que empieza así es el correcto; se contabilizaron aproximadamente 12 resultados en un caso.
+Se discutió el funcionamiento y la optimización de los filtros de búsqueda que manejan los registros de estudiantes. Se observó que el filtro por nombre se está comportando de forma poco precisa: en lugar de buscar coincidencias exactas al inicio del nombre, al parecer busca las letras "A" y "S" en cualquier posición, por lo que aparecen registros que no corresponden (nombres que no empiezan con "AS"). Un ejemplo citado es el filtro por un nombre concreto, que devuelve otros nombres que no guardan relación. Se concluye que el filtro es más preciso cuando se usa otra vista, donde el único nombre con tres letras que empieza así es el correcto; se contabilizaron aproximadamente 12 resultados en un caso.
 
 Se coincide en mejorar la precisión del filtro para que funcione por coincidencia al inicio del nombre y no por aparición de letras dispersas.
 
 Sobre los campos que pueden usarse para filtrar, se mencionó que se puede filtrar por nombre, por estado, por universidad y por código. Se recomendó agregar el filtro por estado, que actualmente no está visible en el filtro principal. Se propuso que el filtro por estado sea un desplegable y que el ordenamiento esté disponible en la tabla mediante una flecha doble para ordenar de mayor a menor, similar al comportamiento de las ventanas.
 
-Se discutió la redundancia de información en pantalla: hay demasiada información repetida entre el filtro y los datos mostrados, aunque un participante aclara que la redundancia fue consciente y deliberada para facilitar el uso a las personas que administrarán el sistema; otro participante interviene señalando que las personas serán capacitadas con ayudas visuales, por lo que no es un problema. Se aclara que Marilyn podría ser una de las administradoras.
+Se discutió la redundancia de información en pantalla: hay demasiada información repetida entre el filtro y los datos mostrados, aunque un participante aclara que la redundancia fue consciente y deliberada para facilitar el uso a las personas que administrarán el sistema; otro participante interviene señalando que las personas serán capacitadas con ayudas visuales, por lo que no es un problema. 
 
 Se observó que los filtros deberían ser más específicos y que la base de datos no tiene la cantidad suficiente de registros (se menciona "seis" y uno más como resultado filtrado).
 
@@ -21,12 +21,12 @@ Se observó que los filtros deberían ser más específicos y que la base de dat
 
 Se explicó la secuencia de estados por los que pasa un estudiante dentro de la fundación:
 
-- **Recrutamiento (reclutamiento):** inicia cuando el profesor de hábitudes (Aristides) llena la ficha del expediente durante la entrevista con el estudiante en los liceos. El expediente llega casi completo porque la mayor parte de la información la obtiene el profesor de hábitudes.
+- **Recrutamiento (reclutamiento):** inicia cuando el profesor de Habitudes llena la ficha del expediente durante la entrevista con el estudiante en los liceos. El expediente llega casi completo porque la mayor parte de la información la obtiene el profesor de hábitudes.
 - **Postulado:** es el filtro que aplica la fundación (el "Peto Global" / efecto global) para decidir si el estudiante entra a la Academia de Liderazgo. Es el segundo filtro del proceso.
 - **Estudiante activo / graduado / suspendido:** estados posteriores; **suspendido** y **en prueba académica** se llenan automáticamente.
 - Se señaló **en rojo / en prueba académica** como un filtro que se llena automáticamente en caso de que un estudiante caiga en prueba académica.
 
-Se aclaró la diferencia entre reclutamiento y postulación: reclutar es lo que hace Aristides en los liceos; postular es el filtro que aplica la fundación para decidir si el estudiante va a la Academia de Liderazgo. Un estudiante que no pasa la primera etapa (entrevista) no pasa a postulado; si no califica se descarta.
+Se aclaró la diferencia entre reclutamiento y postulación: reclutar es lo que hace el profesor en los liceos; postular es el filtro que aplica la fundación para decidir si el estudiante va a la Academia de Liderazgo. Un estudiante que no pasa la primera etapa (entrevista) no pasa a postulado; si no califica se descarta.
 
 ## Módulo de entrevista y configuración de estados
 
@@ -42,7 +42,7 @@ Se aclaró que el módulo de entrevista debe aparecer solo al profesor reclutado
 
 ## Kanban de reclutamiento y organización de estados
 
-Se explicó que existe una vista de **Kanban** para cambiar los estados de los estudiantes reclutados. Arístides recluta a un estudiante, su expediente llega aquí y se aplican los filtros de aprobación; cuando aprueba, pasa de reclutado a postulado y de ahí a la Academia de Liderazgo. El Kanban funciona como cuando se organiza un proyecto: dando clic se mueve al estudiante a la Academia.
+Se explicó que existe una vista de **Kanban** para cambiar los estados de los estudiantes reclutados. El profesor recluta a un estudiante, su expediente llega aquí y se aplican los filtros de aprobación; cuando aprueba, pasa de reclutado a postulado y de ahí a la Academia de Liderazgo. El Kanban funciona como cuando se organiza un proyecto: dando clic se mueve al estudiante a la Academia.
 
 Se advirtió que actualmente la Academia de Liderazgo (efecto global) tiene **más de cien estudiantes**, por lo que hacer ese cambio manualmente sería muy largo. Se sugiere tener una opción de lista similar a la de expedientes o algún mecanismo automático. Se reconoce una debilidad en el diseño actual en cuanto a esa transición.
 
@@ -54,13 +54,13 @@ También se mencionó que la configuración es **modular**: el administrador, el
 
 ## Integración de inteligencia artificial en el formulario del expediente
 
-Se explicó que el formulario de reclutamiento es guiado y que, mediante IA, se puede ir llenando la información del estudiante a partir de la conversación entre Arístides y el estudiante. La IA escucha la conversación y llena los campos automáticamente al finalizar; no son comandos de voz, sino que a partir de la transcripción genera una historia de vida. El ejemplo dado fue el campo de "información básica del liceo" y otros campos del expediente.
+Se explicó que el formulario de reclutamiento es guiado y que, mediante IA, se puede ir llenando la información del estudiante a partir de la conversación entre el profesor y el estudiante. La IA escucha la conversación y llena los campos automáticamente al finalizar; no son comandos de voz, sino que a partir de la transcripción genera una historia de vida. El ejemplo dado fue el campo de "información básica del liceo" y otros campos del expediente.
 
-Se aclaró que los campos del formulario salen de una lista de requisitos que Mayra proporcionó al equipo, y que toda la información del expediente proviene de esa lista. También se indicó que el expediente es el centro de todo el sistema: todo se vincula al expediente, y en él se asigna la universidad, una cuenta dentro del portal de efecto global y las clases de 360 grados, aunque esto ocurre después de la aprobación, cuando los estudiantes están finalizando la academia y se arrastra el récord de notas para calcular el promedio mediante inteligencia artificial.
+Se aclaró que los campos del formulario salen de una lista de requisitos que la Fundación proporcionó al equipo, y que toda la información del expediente proviene de esa lista. También se indicó que el expediente es el centro de todo el sistema: todo se vincula al expediente, y en él se asigna la universidad, una cuenta dentro del portal de efecto global y las clases de 360 grados, aunque esto ocurre después de la aprobación, cuando los estudiantes están finalizando la academia y se arrastra el récord de notas para calcular el promedio mediante inteligencia artificial.
 
 ## Problemas y consideraciones de la IA
 
-Se planteó un problema: las preguntas de las entrevistas varían según el profesor; por ejemplo, Fausto habla demasiado y puede hacer una entrevista de dos horas. La IA tiene que tener reglas de conocimiento para que, al encontrar palabras similares en la conversación, las asocie con la pregunta correspondiente y coloque la información en el campo correcto; de lo contrario, el robot "se va a cansar" y no sabrá dónde poner cada dato.
+Se planteó un problema: las preguntas de las entrevistas varían según el profesor; algunas entrevistas pueden durar dos horas. La IA tiene que tener reglas de conocimiento para que, al encontrar palabras similares en la conversación, las asocie con la pregunta correspondiente y coloque la información en el campo correcto; de lo contrario, el robot "se va a cansar" y no sabrá dónde poner cada dato.
 
 Se señaló como riesgo que profesores que hablan mucho consuman demasiados tokens y memoria, y que los dispositivos no tengan capacidad suficiente. Se mencionó que se están usando APIs de ChatGPT y de Gemini para probar, además de una API de Anthropic que se estaba por adquirir; el consumo de tokens no se considera excesivamente elevado porque se tienen métricas. Se mencionó también un API gratuito de Gemini que se consiguió.
 
@@ -86,7 +86,7 @@ Se explicó que el expediente es el centro del sistema y que el desarrollo llev�
 
 Se distingue entre **pruebas unitarias** (de componentes, como el expediente) y **pruebas de sistema o integrales**, que deben cubrir desde el inicio hasta el final para ver cómo viaja el dato y cómo funcionan las APIs.
 
-Para validar el sistema con datos reales, se acordó conseguir con Arístides **dos registros de entrevistas**: una aprobada y una no aprobada, para hacer la prueba positiva y negativa. Se propuso hablar con Mairena para que consiga la hoja de preguntas que Arístides usa, y luego hacer que Arístides venga a simular la entrevista.
+Para validar el sistema con datos reales, se acordó conseguir con el profesor **dos registros de entrevistas**: una aprobada y una no aprobada, para hacer la prueba positiva y negativa. Se propuso conseguir la hoja de preguntas que el profesor usa, y luego hacer que el profesor venga a simular la entrevista.
 
 ## Action Items and Follow-up Plans
 
@@ -96,7 +96,7 @@ Para validar el sistema con datos reales, se acordó conseguir con Arístides **
 - **Agregar pop-up de descalificación con motivo** (índice académico o condición de vida) y campo de notas en el módulo de entrevista; responsabilidad del desarrollador, pendiente.
 - **Verificar el cambio automático de estados** al aprobar la entrevista (pasar a Reclutado) y al seleccionar reclutados (pasar a Postulación); responsabilidad del desarrollador, pendiente.
 - **Verificar la integración y el flujo de datos entre módulos**, asegurando que lleguen completos y correctos; responsabilidad del desarrollador, pendiente.
-- **Conseguir dos registros de entrevistas reales de Arístides** (una aprobada y una no aprobada) para realizar pruebas positivas y negativas; responsabilidad de Mairena/Arístides, pendiente.
-- **Solicitar a Mairena la hoja de preguntas** que use Arístides; pendiente.
+- **Conseguir dos registros de entrevistas reales del profesor** (una aprobada y una no aprobada) para realizar pruebas positivas y negativas; responsabilidad de Mairena/el profesor, pendiente.
+- **Solicitar la hoja de preguntas** que use el profesor; pendiente.
 - **Probar el sistema en ambiente de prueba** con datos reales, incluyendo la funcionalidad de IA para llenar campos y la captura de palabras clave; pendiente.
 - **Optimizar el módulo de transporte**; pendiente.

@@ -26,7 +26,7 @@
  *     el historial del shell ni por el archivo de entorno.
  *
  * Uso:
- *   ADMIN_MAESTRO_EMAIL="dauris@genialsense.com" \
+ *   ADMIN_MAESTRO_EMAIL="tu-correo@ejemplo.org" \
  *   ADMIN_MAESTRO_NOMBRE="Dauris Santana" \
  *   npm run db:admin
  *

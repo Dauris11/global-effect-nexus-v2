@@ -62,7 +62,7 @@ test("algo que no es un gradua da null", () => {
 });
 
 test("la matrícula se compara por dígitos", () => {
-  assert.equal(soloDigitos("2023-0253"), soloDigitos("20230253"));
+  assert.equal(soloDigitos("2020-0001"), soloDigitos("20200001"));
 });
 
 test("los períodos se escriben y se leen como 2026-II", () => {
@@ -85,7 +85,7 @@ test("ISC-R-2-2019 e ISC-R2-2019 son el mismo plan", () => {
 });
 
 test("el nombre del reporte se compara sin acentos y por contención", () => {
-  assert.ok(nombresParecidos("DAURIS SANTANA", "Dauris Santana"));
+  assert.ok(nombresParecidos("PERSONA DISTINTA", "Persona Distinta"));
   assert.ok(nombresParecidos("MARÍA DE LOS ANGELES PÉREZ", "Maria Perez") === false);
-  assert.ok(nombresParecidos("Ashley Cabrera", "DAURIS SANTANA") === false);
+  assert.ok(nombresParecidos("Ashley Cabrera", "PERSONA DISTINTA") === false);
 });

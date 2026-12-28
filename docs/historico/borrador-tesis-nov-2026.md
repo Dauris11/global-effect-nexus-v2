@@ -8,8 +8,8 @@
 ### Sistema Web Inteligente de Planificación de Recursos Empresariales (ERP) y Gestión Académica con Portal del Estudiante Integrado
 
 **Sustentantes:**
-- **Gabriela García** | Matrícula: 20230105
-- **Dauris Santana**  | Matrícula: 20230253
+- **Gabriela García**
+- **Dauris Santana**
 
 **Asesor Académico y Metodológico:** Escuela de Ingeniería en Sistemas y Computación  
 **Institución Beneficiaria:** Fundación Global Effect Inc.  

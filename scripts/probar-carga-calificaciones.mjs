@@ -12,19 +12,19 @@ import {
 } from "../src/lib/carga-calificaciones.ts";
 
 const candidatos = [
-  { id: "a", nombre: "Juan Carlos Pérez Gómez", matricula: "2023-0253" },
+  { id: "a", nombre: "Juan Carlos Pérez Gómez", matricula: "2020-0001" },
   { id: "b", nombre: "María Pérez", matricula: "2022-0100" },
   { id: "c", nombre: "María Pérez", matricula: "2021-0777" },
   { id: "d", nombre: "Ana Lucía Rosario", matricula: null },
 ];
 
 test("la matrícula se compara sin guiones", () => {
-  const r = emparejarEstudiante({ matricula: "20230253", nombre: "PEREZ GOMEZ, JUAN CARLOS" }, candidatos);
+  const r = emparejarEstudiante({ matricula: "20200001", nombre: "PEREZ GOMEZ, JUAN CARLOS" }, candidatos);
   assert.deepEqual(r, { estado: "emparejado", estudianteId: "a", por: "matricula" });
 });
 
 test("matrícula de una persona con otro nombre no se empareja sola", () => {
-  const r = emparejarEstudiante({ matricula: "2023-0253", nombre: "Rosa Altagracia Díaz" }, candidatos);
+  const r = emparejarEstudiante({ matricula: "2020-0001", nombre: "Rosa Altagracia Díaz" }, candidatos);
   assert.deepEqual(r, { estado: "sin_emparejar", motivo: "matricula_otra_persona" });
 });
 
@@ -64,7 +64,7 @@ test("las letras son las de la universidad más R y P", () => {
 test("la respuesta del modelo se valida fila por fila", () => {
   const filas = filasDeRespuesta({
     filas: [
-      { matricula: "2023-0253", nombre: "Juan", codigo: "CIM001", letra: "A", nota: "95,5", confianza: 91 },
+      { matricula: "2020-0001", nombre: "Juan", codigo: "CIM001", letra: "A", nota: "95,5", confianza: 91 },
       { matricula: null, nombre: null, codigo: "CIM001", letra: "A" },
       { matricula: "1", nombre: "X", codigo: null, materia: null, letra: "A" },
       "basura",
@@ -79,7 +79,7 @@ test("la respuesta del modelo se valida fila por fila", () => {
 });
 
 test("la lista pegada admite matrícula;nombre;código;letra;nota", () => {
-  const filas = filasDeLista("2023-0253;Juan Pérez;CIM001;A;90\n# nota\n\n2022-0100;María Pérez;HUM002;B");
+  const filas = filasDeLista("2020-0001;Juan Pérez;CIM001;A;90\n# nota\n\n2022-0100;María Pérez;HUM002;B");
   assert.equal(filas.length, 2);
   assert.equal(filas[1].nota, null);
 });
