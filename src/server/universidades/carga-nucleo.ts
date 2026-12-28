@@ -51,7 +51,7 @@ function instrucciones(u: UniversidadCarga): string {
     "Una fila por estudiante y materia. Si el documento es el acta de UNA materia con varios estudiantes, repite el código y la materia en cada fila.",
     "Si el documento es el récord de UN estudiante con varias materias, repite su nombre y matrícula en cada fila.",
     '"matricula" y "nombre" tal como aparecen (null si no aparecen). "codigo" y "materia" tal como aparecen (null si falta alguno de los dos).',
-    '"letra" es la calificación literal (A, B, C, D, F, R de retirada, P). "nota" es la numérica si la hay, o null.',
+    '"letra" es la calificación literal (A, B, C, D, F, R de retirada, P), con su signo si lo trae (A+, B+). "nota" es la numérica si la hay, o null.',
     '"confianza" es un entero de 0 a 100: tu certeza de haber leído bien ESA fila.',
     'Si el documento no es un listado de calificaciones o no se lee, devuelve {"filas":[]}.',
   ].join("\n");

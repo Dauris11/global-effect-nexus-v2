@@ -109,7 +109,7 @@ liceo) no se repite. Los archivos con datos personales se dejan **fuera del repo
 
 ### Decisiones por confirmar
 
-- [ ] **Universidades del programa** (27 dic 2026): UCATECI, UNPHU, UTESA, UASD y dos nuevas, **UAPA e INTEC**. Los reglamentos de las dos ya se leyeron; falta cargarlas y confirmar cómo cuentan las materias repetidas.
+- [ ] **Universidades del programa** (27 dic 2026): UCATECI, UNPHU, UTESA, UASD y dos nuevas, **UAPA e INTEC**. Ya están en Académico › Universidades con las reglas de su reglamento (migración `0248`), marcadas «sin confirmar». Falta confirmar cómo pesa una materia repetida y, en la UAPA, los decimales y el redondeo; también sus carreras y pénsums.
 - [x] **Descartados:** pasan a «retirado» con motivo y fecha (decidido el 22 nov 2026, ver abajo).
 - [x] **Correos automáticos:** solo la carta mensual del estudiante con patrocinador (decidido el 22 nov 2026).
 
