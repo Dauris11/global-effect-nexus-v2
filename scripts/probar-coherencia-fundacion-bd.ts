@@ -95,7 +95,7 @@ await enPrueba(async (una) => {
   await regla("2 · al activarlo, sus meses de Academia y su falta a la reunión siguen a la vista, sin falta de servicio", async () => {
     comoAdmin();
     const e = await id("INSERT INTO estudiante (nombre, tipo, estado, fecha_ingreso) VALUES ('Zz Academia', 'becado', 'academia_liderazgo', $1) RETURNING id", [mas(-150)]);
-    const r = await expedientes.activarDesdeAcademiaAction(inicial, formulario({ estudiante: e, decision: "aprobar", universidad_id: uni.uni, carrera_id: uni.carrera, pensum_id: uni.pensum, matricula: "ZZ-1", fecha: mas(0) }));
+    const r = await expedientes.activarDesdeAcademiaAction(inicial, formulario({ estudiante: e, decision: "aprobar", universidad_id: uni.uni, carrera_id: uni.carrera, pensum_id: uni.pensum, matricula: "ZZ-1", fecha_ingreso: mas(0) }));
     assert.equal(r.estado, "ok");
     const f = (await obtenerExpediente(e))!;
     assert.deepEqual([f.fecha_ingreso, f.fecha_academia], [mas(0), mas(-150)]);
@@ -105,6 +105,34 @@ await enPrueba(async (una) => {
     assert.ok(deAntes.every((m) => !m.servicioAplica), "en la Academia no se pide servicio");
     assert.equal(meses[0].servicioAplica, true, "de activo sí");
     assert.ok((await listaDeReunion(mas(-60).slice(0, 7))).some((x) => x.id === e), "sigue en la lista de esa reunión");
+  });
+
+  await regla("2 · el servicio se perdona en la Academia, y solo a quien estaba en ella", async () => {
+    const { condicionEnLaFundacion } = await import("../src/server/estudiantes/portal");
+    const mes = mas(0).slice(0, 7);
+    const otra = await id("INSERT INTO estudiante (nombre, tipo, estado) VALUES ('Zz Otra', 'becado', 'academia_liderazgo') RETURNING id");
+    await una("INSERT INTO registro_servicio (estudiante_id, mes, hizo_servicio) VALUES ($1, $3, false), ($2, $3, false)", [ana.estudiante, otra, mes]);
+    await una("INSERT INTO estudiante_etapa (estudiante_id, estado_nuevo, fecha_efectiva) VALUES ($1, 'academia_liderazgo', $2)", [otra, mas(0)]);
+    const excusado = async (e: string) => (await condicionEnLaFundacion(e)).find((c) => c.mes === mes)?.servicio_excusado;
+    assert.deepEqual([await excusado(ana.estudiante), await excusado(otra)], [false, true]);
+    // El reporte cuenta el mismo mes como exigido a la activa y no a quien estaba en la Academia.
+    const { clasesYServiciosPorEstudiante } = await import("../src/server/reportes/becas");
+    const filas = await clasesYServiciosPorEstudiante({ desde: `${mes}-01`, hasta: mas(1) } as never);
+    assert.deepEqual([ana.estudiante, otra].map((e) => filas.find((f) => f.id === e)?.mesesServicio), [1, 0]);
+  });
+  await regla("2 · activado con una fecha anterior a su ficha, cuenta como activo desde esa fecha", async () => {
+    comoAdmin();
+    const { sqlEstadoEnFecha } = await import("../src/server/expedientes/estado-en-fecha");
+    const activar = (e: string, matricula: string) =>
+      expedientes.activarDesdeAcademiaAction(inicial, formulario({ estudiante: e, decision: "aprobar", universidad_id: uni.uni, carrera_id: uni.carrera, pensum_id: uni.pensum, matricula, fecha_ingreso: mas(-17) }));
+    const hoyEs = async (e: string) => (await una(`SELECT ${sqlEstadoEnFecha("$1::uuid", "$2::date")} AS s`, [e, mas(0)])).s;
+    const sinFecha = await id("INSERT INTO estudiante (nombre, tipo, estado) VALUES ('Zz Sin fecha', 'becado', 'academia_liderazgo') RETURNING id");
+    assert.equal((await activar(sinFecha, "ZZ-2")).estado, "ok");
+    assert.equal(await hoyEs(sinFecha), "activo");
+    const fechada = await id("INSERT INTO estudiante (nombre, tipo, estado) VALUES ('Zz Fechada', 'becado', 'academia_liderazgo') RETURNING id");
+    await una("INSERT INTO estudiante_etapa (estudiante_id, estado_nuevo, fecha_efectiva) VALUES ($1, 'academia_liderazgo', $2)", [fechada, mas(-3)]);
+    assert.equal((await activar(fechada, "ZZ-3")).estado, "ok");
+    assert.equal(await hoyEs(fechada), "activo");
   });
 
   // ── 3 · Liceo y profesor ────────────────────────────────────────────────

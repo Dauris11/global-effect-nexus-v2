@@ -159,7 +159,7 @@ export async function actualizarExpediente(
       }
 
       if (!llevaCuenta(estado)) await desactivarCuentaDelEstudiante(cliente, id);
-      if (previo.rows[0]?.estado === "academia_liderazgo" && estado !== "academia_liderazgo") await conservarEntradaAcademia(cliente, id);
+      if (previo.rows[0]?.estado === "academia_liderazgo" && estado !== "academia_liderazgo") await conservarEntradaAcademia(cliente, id, claveDia());
 
       const actualizado = await cliente.query(
         `UPDATE estudiante
@@ -867,7 +867,7 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
       if (nuevo === "activo" && !(actual.universidad_id && actual.carrera_id && actual.pensum_id && actual.matricula)) return "faltan_datos_universidad" as const;
 
       if (!llevaCuenta(nuevo)) await desactivarCuentaDelEstudiante(cliente, id);
-      if (actual.estado === "academia_liderazgo") await conservarEntradaAcademia(cliente, id);
+      if (actual.estado === "academia_liderazgo") await conservarEntradaAcademia(cliente, id, fecha);
       if (cerrarBeca) becaCerrada = await cerrarPatrocinio(cliente, id, fecha);
 
       await cliente.query(
@@ -1069,7 +1069,7 @@ export async function activarDesdeAcademiaAction(
       if (!catalogo || !datosDeActivo(catalogo, matricula)) return "faltan_datos_universidad" as const;
 
       // `fecha_ingreso` pasa a ser la de la universidad: la de la Academia queda en su historial.
-      await conservarEntradaAcademia(cliente, id);
+      await conservarEntradaAcademia(cliente, id, fecha);
       await cliente.query(
         `UPDATE estudiante
             SET estado = 'activo'::estado_estudiante,

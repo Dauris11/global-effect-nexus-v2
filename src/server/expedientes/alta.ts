@@ -160,8 +160,9 @@ export async function insertarExpediente(
   await cliente.query(
     `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, fecha_efectiva)
      VALUES ($1, NULL, $2::estado_estudiante, $3, $4::date)`,
-    // Quien ya estudia lo hace desde su ingreso, no desde el día en que se pasó su ficha.
-    [id, estado, usuarioId, (llevaCuenta(estado) && texto("fecha_ingreso")) || claveDia()],
+    // Quien ya está dentro lo está desde su ingreso, no desde el día en que se pasó su ficha. De los demás no se sabe:
+    // fechado hoy, taparía una validación registrada con fecha anterior.
+    [id, estado, usuarioId, llevaCuenta(estado) ? (texto("fecha_ingreso") ?? claveDia()) : null],
   );
 
   const rawLat = datos.get("latitud");

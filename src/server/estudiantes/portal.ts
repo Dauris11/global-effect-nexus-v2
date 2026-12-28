@@ -292,7 +292,7 @@ export async function condicionEnLaFundacion(
   return consultar<CondicionMes>(
     // En la Academia de Liderazgo no se pide servicio: ese mes sale como excusado, no como falta.
     `SELECT mes, hizo_servicio, asistio_reunion, reunion_excusada,
-            (servicio_excusado OR ${sqlEstadoEnFecha("estudiante_id", "(to_date(mes, 'YYYY-MM') + interval '1 month - 1 day')::date")} = 'academia_liderazgo') AS servicio_excusado, public.situacion_reunion_mensual(mes) AS reunion_situacion
+            (servicio_excusado OR ${sqlEstadoEnFecha("$1::uuid", "(to_date(mes, 'YYYY-MM') + interval '1 month - 1 day')::date")} = 'academia_liderazgo') AS servicio_excusado, public.situacion_reunion_mensual(mes) AS reunion_situacion
        FROM cumplimiento_mensual
       WHERE estudiante_id = $1
       ORDER BY mes DESC
