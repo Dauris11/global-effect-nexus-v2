@@ -19,7 +19,7 @@ import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { coincideNombre } from "@/lib/coincide-nombre";
 import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
 import { fechaCorta } from "@/lib/fechas";
-import { puedeSeguirProfesores } from "@/lib/profesores-habitudes";
+import { puedeSeguirProfesores, puedeVerReclutamiento } from "@/lib/profesores-habitudes";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { horarioDe } from "@/server/habitudes/horario";
 import { estudiantesDeProfesor, profesorHabitudes, visitasDeProfesor, type EstudianteDeProfesor } from "@/server/habitudes/profesores";
@@ -72,21 +72,21 @@ export default async function PaginaProfesorHabitudes({
         title={profesor.nombre}
         breadcrumb={[{ etiqueta: t("titulo"), href: RUTA_PROFESORES }, { etiqueta: profesor.nombre }]}
         secondaryActions={
-          // Precalificación y horario se abren con permisos de Habitudes, que Administración no tiene.
-          usuarioTienePermiso(usuario, "habitudes.supervisar") && (
-            <div className="flex flex-wrap gap-2">
-              {usuarioTienePermiso(usuario, "expedientes.postular") && (
-                <Link href={`/habitudes/visitas/precalificacion?profesor=${id}`} className={variantesBoton({ variant: "outline", size: "sm" })}>
-                  <FileScan aria-hidden />
-                  {t("verPrecalificacion")}
-                </Link>
-              )}
+          <div className="flex flex-wrap gap-2">
+            {puedeVerReclutamiento(usuario) && (
+              <Link href={`/habitudes/visitas/precalificacion?profesor=${id}`} className={variantesBoton({ variant: "outline", size: "sm" })}>
+                <FileScan aria-hidden />
+                {t("verPrecalificacion")}
+              </Link>
+            )}
+            {/* Administración mira el horario en «Profesores hoy»; cambiarlo es de la dirección del programa. */}
+            {usuarioTienePermiso(usuario, "habitudes.supervisar") && (
               <Link href={`/habitudes/hoy?q=${encodeURIComponent(profesor.nombre)}`} className={variantesBoton({ variant: "outline", size: "sm" })}>
                 <CalendarCheck aria-hidden />
                 {t("cambiarHorario")}
               </Link>
-            </div>
-          )
+            )}
+          </div>
         }
       />
 

@@ -34,7 +34,7 @@ export default async function PaginaVerificacion({ params }: { params: Promise<{
 
   const metodo = await metodoDe(usuario.realId);
 
-  // Sin método no hay nada que verificar: el contable tiene que activarlo ya; para el resto es voluntario (Mi perfil).
+  // Sin método no hay nada que verificar: el contable y los dueños tienen que activarlo ya; para el developer es voluntario (Mi perfil).
   if (!metodo) redirigir(obligaSegundoPaso(usuario.rolReal) ? "/verificacion/configurar" : "/inicio", locale);
   if (await sesionVerificada(usuario.realId)) redirigir("/inicio", locale);
 

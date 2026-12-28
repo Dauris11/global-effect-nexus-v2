@@ -75,6 +75,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
    minutos por IP, con ráfagas de 30. El código ya sabe mandar la dirección real; está apagado hasta que hagas esto:
    - [ ] En Supabase › Authentication › Rate Limits, subir el tope de inicios de sesión y activar «Enable IP address forwarding».
    - [ ] En Vercel, poner `SUPABASE_IP_REAL` en `1`. No hace falta una clave nueva si `SUPABASE_SECRET_KEY` empieza por `sb_secret_`.
+   La dirección real solo va al entrar con contraseña; las renovaciones de sesión siguen saliendo del servidor.
    En la misma WiFi seguiría contando como una sola IP: por eso hacen falta las dos cosas.
    Fuentes: supabase.com/docs/guides/auth/rate-limits y …/rate-limits/ip-forwarding.
 3. **Al pasar a Pro.** Supabase Pro (desde US$25 al mes) incluye el tamaño Micro: 60 conexiones directas y 200 por el
@@ -109,7 +110,7 @@ liceo) no se repite. Los archivos con datos personales se dejan **fuera del repo
 
 ### Decisiones por confirmar
 
-- [ ] **Universidades del programa** (27 dic 2026): UCATECI, UNPHU, UTESA, UASD y dos nuevas, **UAPA e INTEC**. Ya están en Académico › Universidades con las reglas de su reglamento (migración `0248`), marcadas «sin confirmar». Falta confirmar cómo pesa una materia repetida y, en la UAPA, los decimales y el redondeo; también sus carreras y pénsums.
+- [ ] **Universidades del programa** (27 dic 2026): UCATECI, UNPHU, UTESA, UASD y dos nuevas, **UAPA e INTEC**. Ya están en Académico › Universidades con las reglas de su reglamento (migración `0248`), marcadas «sin confirmar». Falta que la base admita la cuarta ronda del año (hoy solo tres; lleva migración), confirmar cómo pesa una materia repetida y, en la UAPA, los decimales y el redondeo; también sus carreras y pénsums.
 - [x] **Descartados:** pasan a «retirado» con motivo y fecha (decidido el 22 nov 2026, ver abajo).
 - [x] **Correos automáticos:** solo la carta mensual del estudiante con patrocinador (decidido el 22 nov 2026).
 
