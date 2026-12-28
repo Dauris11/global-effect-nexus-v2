@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Building2, ChevronLeft, ChevronRight, HeartHandshake, ScanSearch, Users } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
@@ -21,7 +20,8 @@ import { ListaExpedientes } from "@/components/expedientes/lista-expedientes";
 import { TarjetasExpedientes } from "@/components/expedientes/tarjetas-expedientes";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import type { Locale } from "@/i18n/routing";
 import { requerirPermiso } from "@/lib/auth";
 import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
@@ -127,7 +127,7 @@ export default async function PaginaExpedientes({
     umbralDeIndice(),
     parametros(),
     // «Exportar por estado» y «Ordenar» son componentes cliente y leen `records`, que no viaja en el juego base.
-    mensajesCliente(["records"]),
+    mensajesExtra(["records"]),
     origenesDeExpedientes(),
   ]);
   const minimoSecundaria = Number(valoresParametros["becas.promedio_liceo_minimo"]) || 89;
@@ -168,7 +168,7 @@ export default async function PaginaExpedientes({
     ) : null;
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <div className="animate-entrada space-y-6">
         <PageHeader
           title={t("title")}
@@ -269,6 +269,6 @@ export default async function PaginaExpedientes({
           </>
         )}
       </div>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

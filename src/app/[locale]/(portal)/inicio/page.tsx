@@ -1,7 +1,6 @@
 import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
 import type { Metadata } from "next";
 import { CalendarDays, CheckCircle2, ChevronRight, Hourglass } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -14,7 +13,8 @@ import { PropuestasElly } from "@/components/inicio/propuestas-elly";
 import { BotonCrear } from "@/components/prioridades/boton-crear";
 import { ListaDePrioridades } from "@/components/prioridades/lista-prioridades";
 import { variantesBoton } from "@/components/ui/button-variantes";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
 import { formatearMonto } from "@/lib/contabilidad/formato";
@@ -61,7 +61,7 @@ export default async function PaginaInicio({
 }) {
   const [{ locale }, { vista: vistaPedida, persona }] = await Promise.all([params, searchParams]);
   // Traducciones y mensajes no dependen de la sesión: se piden a la vez que ella.
-  const mensajesP = mensajesCliente(["priorities", "estados"]);
+  const mensajesP = mensajesExtra(["priorities", "estados"]);
   const [real, t0] = await Promise.all([requerirUsuario(), getTranslations({ locale, namespace: "priorities" })]);
 
   const esDireccion = esRolTotal(real.rolReal);
@@ -123,7 +123,7 @@ export default async function PaginaInicio({
           ajeno
             ? atras
             : primario && (
-                <NextIntlClientProvider messages={mensajes}>
+                <TextosDePantalla messages={mensajes}>
                   {primario.tipo === "menu" ? (
                     <BotonCrear etiqueta={primario.etiqueta} opciones={primario.opciones.map(({ clave, href }) => ({ clave, href }))} />
                   ) : (
@@ -131,7 +131,7 @@ export default async function PaginaInicio({
                       {t(`primary.${primario.etiqueta}`)}
                     </Link>
                   )}
-                </NextIntlClientProvider>
+                </TextosDePantalla>
               )
         }
       />
@@ -169,9 +169,9 @@ export default async function PaginaInicio({
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="min-w-0 space-y-4 lg:col-span-2">
           {!ajeno && vista === "mias" && (
-            <NextIntlClientProvider messages={mensajes}>
+            <TextosDePantalla messages={mensajes}>
               <PropuestasElly usuario={usuario} locale={locale} />
-            </NextIntlClientProvider>
+            </TextosDePantalla>
           )}
           <nav aria-label={t("tabs.label")} className="flex flex-wrap gap-2">
             {(["mias", "esperando", ...(real.rol === "owner" && !ajeno ? (["equipo"] as const) : [])] as Vista[]).map((v) => (
@@ -190,7 +190,7 @@ export default async function PaginaInicio({
             ))}
           </nav>
 
-          <NextIntlClientProvider messages={mensajes}>
+          <TextosDePantalla messages={mensajes}>
             {vista === "equipo" ? (
               equipo.length === 0 ? (
                 <p className="text-meta">{t("team.empty")}</p>
@@ -239,7 +239,7 @@ export default async function PaginaInicio({
             ) : (
               <ListaDePrioridades lista={{ ...lista, esperando: [] }} soloLectura={Boolean(ajeno)} />
             )}
-          </NextIntlClientProvider>
+          </TextosDePantalla>
         </div>
 
         <LateralInicio agenda={agenda} accesos={accesos} proyectos={proyectos} locale={locale} />

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { GestionMateriales } from "@/components/academias/gestion-materiales";
 import { HubRecursos } from "@/components/habitudes/hub-recursos";
 import { SelectorMateriales, type SeccionMateriales } from "@/components/habitudes/selector-materiales";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { esTipoMaterialAcademia, TIPOS_MATERIAL_ACADEMIA } from "@/lib/academias";
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
@@ -51,10 +51,10 @@ export default async function PaginaMateriales({
   const selector = <SelectorMateriales actual={actual} secciones={secciones} />;
 
   if (actual === "habitudes") {
-    const [recursos, mensajes] = await Promise.all([listarRecursosHabitudes(), mensajesCliente(["habitudes", "appUi", "nav"])]);
+    const [recursos, mensajes] = await Promise.all([listarRecursosHabitudes(), mensajesExtra(["habitudes", "appUi", "nav"])]);
 
     return (
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <HubRecursos
           recursosIniciales={recursos}
           usuarioId={usuario.id}
@@ -65,7 +65,7 @@ export default async function PaginaMateriales({
           puedePostular={usuarioTienePermiso(usuario, "expedientes.postular")}
           subnav={selector}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     );
   }
 
@@ -79,7 +79,7 @@ export default async function PaginaMateriales({
     materialesDeAcademias(filtro),
     hayFiltro ? materialesDeAcademias({}) : Promise.resolve(null),
     academiasParaSelector(),
-    mensajesCliente(["academies", "appUi", "estados", "nav"]),
+    mensajesExtra(["academies", "appUi", "estados", "nav"]),
   ]);
   const baseConteos = todos ?? materiales;
   const conteosTipo = Object.fromEntries(
@@ -87,7 +87,7 @@ export default async function PaginaMateriales({
   ) as Record<(typeof TIPOS_MATERIAL_ACADEMIA)[number], number>;
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <GestionMateriales
         materiales={materiales}
         academias={academias}
@@ -98,6 +98,6 @@ export default async function PaginaMateriales({
         hayFiltro={hayFiltro}
         subnav={selector}
       />
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

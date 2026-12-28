@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Landmark, ScanSearch, Users } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -12,7 +11,8 @@ import { ListaUniversidades } from "@/components/universidades/lista-universidad
 import { NuevaUniversidad } from "@/components/universidades/nueva-universidad";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { universidadesCatalogo } from "@/server/universidades/consultas";
@@ -49,7 +49,7 @@ export default async function PaginaUniversidades({
     getTranslations({ locale, namespace: "listas" }),
     getTranslations({ locale, namespace: "estados" }),
     universidadesCatalogo(),
-    mensajesCliente(["catalog"]),
+    mensajesExtra(["catalog"]),
     getTranslations({ locale, namespace: "nav" }),
   ]);
   const puedeEscribir = usuarioTienePermiso(usuario, "catalogo.escribir");
@@ -74,7 +74,7 @@ export default async function PaginaUniversidades({
 
   return (
     <PageContainer className="space-y-6">
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PageHeader
           title={t("title")}
           primaryAction={nueva}
@@ -98,7 +98,7 @@ export default async function PaginaUniversidades({
             </>
           }
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
 
       <Suspense fallback={null}>
         <FilterBar
@@ -127,7 +127,7 @@ export default async function PaginaUniversidades({
             icon={Landmark}
             title={t("university.empty")}
             description={tl("universidades.vacioAyuda")}
-            action={<NextIntlClientProvider messages={mensajes}>{nueva}</NextIntlClientProvider>}
+            action={<TextosDePantalla messages={mensajes}>{nueva}</TextosDePantalla>}
           />
         ) : (
           <EmptyState readOnly icon={Landmark} title={t("university.empty")} description={tl("universidades.vacioSoloLectura")} />
@@ -135,9 +135,9 @@ export default async function PaginaUniversidades({
       ) : (
         <>
           <p className="texto-meta">{tl("universidades.cuenta", { count: universidades.length })}</p>
-          <NextIntlClientProvider messages={mensajes}>
+          <TextosDePantalla messages={mensajes}>
             <ListaUniversidades universidades={universidades} />
-          </NextIntlClientProvider>
+          </TextosDePantalla>
         </>
       )}
     </PageContainer>

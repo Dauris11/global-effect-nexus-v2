@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { VisorRegistroActividad } from "@/components/actividad/visor-registro-actividad";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { parsearFiltrosActividad } from "@/lib/registro-actividad";
 import { consultarRegistroActividad } from "@/server/actividad/registro";
@@ -35,11 +35,11 @@ export default async function PaginaRegistroActividadGeneral({
   const filtro = parsearFiltrosActividad(sp);
   const [datos, mensajes] = await Promise.all([
     consultarRegistroActividad("general", filtro),
-    mensajesCliente(["registroActividad", "roles"]),
+    mensajesExtra(["registroActividad", "roles"]),
   ]);
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <VisorRegistroActividad
         modo="general"
         rutaBase="/reportes/registro-de-actividad"
@@ -47,6 +47,6 @@ export default async function PaginaRegistroActividadGeneral({
         datos={datos}
         sinGraficos
       />
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

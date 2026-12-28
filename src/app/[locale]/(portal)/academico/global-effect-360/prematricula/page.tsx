@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
 import { SubnavG360 } from "@/components/academico/subnav-g360";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { Administracion360 } from "@/components/global360/administracion";
 import { VentanaYElecciones } from "@/components/global360/ventana-y-elecciones";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { docentesAsignables } from "@/server/academico/consultas";
 import {
@@ -58,7 +58,7 @@ export default async function PaginaPrematricula({
     ventanas(),
     periodosDisponibles(),
     docentesAsignables(),
-    mensajesCliente(["global360", "estados"]),
+    mensajesExtra(["global360", "estados"]),
     ventanaVigente(),
   ]);
   const elecciones = vigente ? await eleccionesDeLaVentana(vigente.periodo_id) : [];
@@ -68,7 +68,7 @@ export default async function PaginaPrematricula({
       <PageHeader title={t("title")} />
       <SubnavG360 actual="prematricula" />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         {/* Primero la ventana y quién ya eligió; el catálogo y el alta de ventanas, debajo. */}
         <VentanaYElecciones
           ventana={vigente ? { id: vigente.id, periodo: vigente.periodo, ronda: vigente.ronda, abre: vigente.abre, cierra: vigente.cierra, abierta: vigente.abierta } : null}
@@ -81,7 +81,7 @@ export default async function PaginaPrematricula({
           docentes={docentes}
           periodoVigente={vigente?.periodo_id ?? periodos[0]?.id ?? null}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

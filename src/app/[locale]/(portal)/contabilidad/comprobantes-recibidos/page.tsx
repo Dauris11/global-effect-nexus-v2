@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { programasParaRendicion } from "@/server/colaborador/consultas";
@@ -42,7 +42,7 @@ export default async function ComprobantesRecibidosPage({
       limite: 100,
     }),
     programasParaRendicion(),
-    mensajesCliente(["contab"]),
+    mensajesExtra(["contab"]),
   ]);
 
   const conteoPorEstado = {
@@ -78,13 +78,13 @@ export default async function ComprobantesRecibidosPage({
       </div>
 
       {/* Lista interactiva de comprobantes con panel de revisión */}
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PanelRevisionComprobante
           comprobantes={comprobantes}
           proyectos={proyectos}
           puedeValidar={puedeValidar}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

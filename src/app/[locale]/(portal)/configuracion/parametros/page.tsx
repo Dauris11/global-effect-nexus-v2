@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { type CampoParametro } from "@/components/parametros/formulario-parametros";
 import { InterruptorTecnico } from "@/components/parametros/interruptor-tecnico";
 import { PanelParametros } from "@/components/parametros/mantenimiento-catalogos";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { fechaConHora } from "@/lib/fechas";
 import { GRUPOS } from "@/lib/parametros";
@@ -53,7 +53,7 @@ export default async function PaginaParametros({
     parametrosParaEditar(),
     listarTiposMaterial(false),
     listarLugaresPasaje(false),
-    mensajesCliente(["parametros"]),
+    mensajesExtra(["parametros"]),
     verTecnicos ? impersonationWriteActivo() : Promise.resolve(false),
   ]);
 
@@ -84,7 +84,7 @@ export default async function PaginaParametros({
 
       <PageHeader title={t("title")} />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PanelParametros
           grupos={grupos}
           tiposMaterial={tiposMaterial}
@@ -108,7 +108,7 @@ export default async function PaginaParametros({
             />
           </section>
         )}
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

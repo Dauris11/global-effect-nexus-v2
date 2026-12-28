@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -8,7 +7,8 @@ import { AvanceGrupos } from "@/components/expedientes/papel/avance-grupos";
 import { AbrirRegistro, EnlacesGrupo } from "@/components/expedientes/registro/enlaces-grupo";
 import { SolicitudesRegistro } from "@/components/expedientes/registro/solicitudes-registro";
 import { UserCheck } from "@/components/ui/icon";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { avancePorGrupo } from "@/server/expedientes/borradores";
@@ -34,11 +34,11 @@ export default async function PaginaRegistroPorGrupo({ params }: { params: Promi
     aprueba ? solicitudesPorAtender() : [],
     avancePorGrupo(),
     parametros(),
-    mensajesCliente(["registroGrupo", "expedientesPapel"]),
+    mensajesExtra(["registroGrupo", "expedientesPapel"]),
   ]);
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <div className="animate-entrada space-y-6">
         <PageHeader title={t("titulo")} primaryAction={aprueba && <AbrirRegistro grupoActual={Number(ajustes["becas.grupo_actual"]) || 10} />} />
 
@@ -61,6 +61,6 @@ export default async function PaginaRegistroPorGrupo({ params }: { params: Promi
           <AvanceGrupos grupos={avance} puedeEscribir />
         </section>
       </div>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

@@ -1,5 +1,5 @@
 import { BookOpen, CalendarCheck, ChevronRight, GraduationCap } from "@/components/ui/icon";
-import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import type { AbstractIntlMessages } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -13,6 +13,7 @@ import { ListaDePrioridades } from "@/components/prioridades/lista-prioridades";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { claveDeClase } from "@/lib/clases";
 import { fechaCorta } from "@/lib/fechas";
 import { ACCESOS_RAPIDOS } from "@/lib/prioridades/rapidas";
@@ -75,10 +76,10 @@ export async function InicioDocente({ usuario, lista: listaP, locale, mensajes, 
           <div className="min-w-0 space-y-8 lg:col-span-2">
             <section aria-labelledby="doc-calificar" className="space-y-3">
               <h2 id="doc-calificar" className="text-section">{t("teacher.toGrade")}</h2>
-              <NextIntlClientProvider messages={mensajes}>
+              <TextosDePantalla messages={mensajes}>
                 {!soloLectura && <PropuestasElly usuario={usuario} locale={locale} />}
                 {lista.total === 0 ? <p className="text-meta">{t("teacher.upToDate")}</p> : <ListaDePrioridades lista={lista} soloLectura={soloLectura} />}
-              </NextIntlClientProvider>
+              </TextosDePantalla>
             </section>
 
             <section aria-labelledby="doc-hoy" className="space-y-3">
@@ -169,9 +170,9 @@ export async function InicioEstudiante({ usuario, lista: listaP, locale, mensaje
         <div className="min-w-0 space-y-8 lg:col-span-2">
           <section aria-labelledby="est-hacer" className="space-y-3">
             <h2 id="est-hacer" className="text-section">{t("student.todo")}</h2>
-            <NextIntlClientProvider messages={mensajes}>
+            <TextosDePantalla messages={mensajes}>
               {lista.total === 0 ? <p className="text-meta">{t("upToDate")}</p> : <ListaDePrioridades lista={lista} soloLectura={soloLectura} />}
-            </NextIntlClientProvider>
+            </TextosDePantalla>
           </section>
 
           <section aria-labelledby="est-clases" className="space-y-3">
@@ -253,10 +254,10 @@ export async function InicioHabitudes({ usuario, lista: listaP, locale, mensajes
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <section aria-labelledby="hab-hacer" className="min-w-0 space-y-3 lg:col-span-2">
           <h2 id="hab-hacer" className="text-section">{t("habitudes.todo")}</h2>
-          <NextIntlClientProvider messages={mensajes}>
+          <TextosDePantalla messages={mensajes}>
             {!soloLectura && <PropuestasElly usuario={usuario} locale={locale} />}
             {lista.total === 0 ? <p className="text-meta">{t("upToDate")}</p> : <ListaDePrioridades lista={lista} soloLectura={soloLectura} />}
-          </NextIntlClientProvider>
+          </TextosDePantalla>
         </section>
         <LateralInicio agenda={agenda} accesos={acceso} locale={locale} />
       </div>

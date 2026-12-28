@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { FormularioAsiento } from "@/components/contabilidad/asientos/formularios";
 import { Card } from "@/components/ui/card";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
 import { cuentasDeMovimiento } from "@/server/contabilidad/asientos/consultas";
@@ -32,16 +32,16 @@ export default async function PaginaNuevoAsiento({
     getTranslations({ locale, namespace: "contab.asientos.formulario" }),
     getTranslations({ locale, namespace: "contab" }),
     cuentasDeMovimiento(),
-    mensajesCliente(["contab"]),
+    mensajesExtra(["contab"]),
   ]);
 
   return (
     <div className="space-y-6 animate-entrada">
       <EncabezadoPagina titulo={t("titulo")} />
       <Card className="p-5 md:p-6">
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <FormularioAsiento cuentas={cuentas} hoy={claveDia()} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       </Card>
     </div>
   );

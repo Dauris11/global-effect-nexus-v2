@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { CalendarClock, Info } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -8,7 +7,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { AvisoMinimoCuatrimestral } from "@/components/estudiante/aviso-minimo-cuatrimestral";
 import { PrematriculaPasos } from "@/components/estudiante/prematricula/pasos";
 import { Button } from "@/components/ui/button";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirRol } from "@/lib/auth";
 import { textoDeFechaLocal } from "@/lib/clases";
@@ -80,7 +80,7 @@ export default async function PaginaPrematricula({
     catalogoMatricula360(estudiante.id),
     tandasDelEstudiante(estudiante.id, ventana.periodo_id),
     cumplimientoCuatrimestralEstudiante(estudiante.id, estudiante.esUniversitario, ventana.periodo_id),
-    mensajesCliente(["studentClasses"]),
+    mensajesExtra(["studentClasses"]),
   ]);
 
   const pauta = await topeCreditosDelEstudiante(estudiante.id);
@@ -105,7 +105,7 @@ export default async function PaginaPrematricula({
 
       <AvisoMinimoCuatrimestral cumplimiento={cumplimiento} />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PrematriculaPasos
           datos={{
             periodo: ventana.periodo,
@@ -120,7 +120,7 @@ export default async function PaginaPrematricula({
             universidadPauta: pauta.etiquetaUniversidad,
           }}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

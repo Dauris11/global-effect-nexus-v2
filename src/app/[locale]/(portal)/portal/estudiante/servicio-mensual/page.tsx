@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { FileText, HeartHandshake, Mail } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -8,7 +7,8 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { FilaBeca } from "@/components/estudiante/beca/fila-beca";
 import { SubirEvidencia } from "@/components/estudiante/servicio/subir-evidencia";
 import { Card } from "@/components/ui/card";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirBeneficiosBeca } from "@/lib/auth";
 import { diaEnRD, fechaCorta } from "@/lib/fechas";
 import { horaCorta } from "@/lib/parametros";
@@ -55,7 +55,7 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
     condicionEnLaFundacion(estudiante.id, 3),
     evidenciasDelEstudiante(estudiante.id),
     excusasDelEstudiante(estudiante.id),
-    mensajesCliente(["servicioMensual"]),
+    mensajesExtra(["servicioMensual"]),
     estudiante.id && estudiante.becadoActivo ? mesesParaSubir(estudiante.id) : Promise.resolve([]),
     estudiante.id ? planillaDelMes(mes, estudiante.id) : Promise.resolve([]),
     parametros(),
@@ -85,9 +85,9 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
       <PageHeader
         title={t("title")}
         secondaryActions={
-          <NextIntlClientProvider messages={mensajes}>
+          <TextosDePantalla messages={mensajes}>
             {estudiante.id && <NuevaExcusa />}
-          </NextIntlClientProvider>
+          </TextosDePantalla>
         }
       />
 
@@ -116,9 +116,9 @@ export default async function PaginaServicioMensual({ params }: { params: Promis
         <p className="text-label text-tinta-2">{t(delMes.hizo_servicio ? "yaAprobado" : "yaExcusado")}</p>
       ) : null}
       {meses.length > 0 && (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <SubirEvidencia meses={meses} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
 
       {excusas.length > 0 && (

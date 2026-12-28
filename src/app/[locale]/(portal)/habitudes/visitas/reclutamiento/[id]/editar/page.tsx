@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { AsistenteReclutamiento } from "@/components/habitudes/reclutamiento/asistente-reclutamiento";
 import { redirect } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { candidatoReclutamiento, liceosParaReclutar } from "@/server/habitudes/reclutamiento";
@@ -39,7 +39,7 @@ export default async function PaginaEditarReclutado({
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     candidatoReclutamiento(id),
     liceosParaReclutar(),
-    mensajesCliente(["habitudes", "records", "appUi", "entrevistaElly", "guiaEntrevista"]),
+    mensajesExtra(["habitudes", "records", "appUi", "entrevistaElly", "guiaEntrevista"]),
   ]);
 
   if (!candidato) notFound();
@@ -57,14 +57,14 @@ export default async function PaginaEditarReclutado({
           { etiqueta: t("editBtn") },
         ]}
       />
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <AsistenteReclutamiento
           usuarioId={usuarioId}
           idioma={usuario.idioma}
           conElly={conElly}
           abrirElly={conElly && elly === "1"}
           id={candidato.id} fichaInicial={candidato.ficha} liceos={liceos} precalificacion={null} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

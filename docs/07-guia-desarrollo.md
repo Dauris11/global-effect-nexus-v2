@@ -156,7 +156,7 @@ Roles (9): `owner` (antes `super_admin`, migraciones `0065` y `0138`), `develope
 ## 8. Verificación antes de subir
 
 ```bash
-npm run lint && npm run build && npm run i18n:check && npm run audit:ui && npm run audit:seguridad
+npm run lint && npm run build && npm run i18n:check && npm run audit:ui && npm run audit:seguridad && npm run audit:mensajes
 ```
 
 Y actualizar `docs/estado/pendientes.md` con lo que se cierra o aparece.

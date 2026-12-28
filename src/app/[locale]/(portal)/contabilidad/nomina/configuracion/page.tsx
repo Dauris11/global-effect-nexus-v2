@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ChevronLeft } from "lucide-react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
@@ -12,7 +11,8 @@ import { FormularioTiposNomina } from "@/components/contabilidad/nomina/configur
 import { MantenimientoProgramas } from "@/components/contabilidad/nomina/configuracion/mantenimiento-programas";
 import { Button } from "@/components/ui/button";
 import { TooltipAyuda } from "@/components/ui/tooltip-ayuda";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
@@ -52,7 +52,7 @@ export default async function PaginaConfiguracionNomina({
     getTranslations({ locale, namespace: "contab.nomina.config" }),
     getTranslations({ locale, namespace: "contab.nomina" }),
     configuracionNomina(),
-    mensajesCliente(["contab", "estados", "common"]),
+    mensajesExtra(["contab", "estados", "common"]),
   ]);
 
   return (
@@ -81,14 +81,14 @@ export default async function PaginaConfiguracionNomina({
         />
       </div>
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <div className="space-y-6">
           <EditorEscalaIsr escalas={datos.escalas} puedeEditar={puedeEditar} />
           <FormularioTasasTss tasas={datos.tasas} hoy={hoy} puedeEditar={puedeEditar} />
           <FormularioTiposNomina tipos={datos.tipos} puedeEditar={puedeEditar} />
           <MantenimientoProgramas programas={datos.programas} puedeEditar={puedeEditar} />
         </div>
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

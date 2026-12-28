@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { Calendario } from "@/components/calendario/calendario";
 import { PageHeader } from "@/components/app/page-header";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirUsuario } from "@/lib/auth";
 import { esVistaCalendario } from "@/lib/calendario";
 import { claveDia, claveMes } from "@/lib/fechas";
@@ -62,7 +62,7 @@ export default async function PaginaCalendario({
     getTranslations({ locale, namespace: "calendar" }),
     entradasDelCalendario(usuario, mes),
     mesesDeReunion(),
-    mensajesCliente(["calendar", "servicioMensual"]),
+    mensajesExtra(["calendar", "servicioMensual"]),
   ]);
 
   const puedeCrear = usuarioTienePermiso(usuario, "operaciones.escribir");
@@ -71,7 +71,7 @@ export default async function PaginaCalendario({
     <div className="animate-entrada space-y-5">
       <PageHeader title={t("title")} />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <Calendario
           entradas={entradas}
           mes={mes}
@@ -80,7 +80,7 @@ export default async function PaginaCalendario({
           puedeCrear={puedeCrear}
           configurarReunion={puedeCrear ? <ConfigurarReunion key={mes} mes={meses.includes(mes) ? mes : claveMes()} meses={meses} /> : undefined}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

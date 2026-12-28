@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { UserPlus } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -11,7 +10,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { ListaReclutados } from "@/components/habitudes/reclutamiento/lista-reclutados";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link, redirect } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { coincideNombre } from "@/lib/coincide-nombre";
 import { datosReclutamientoHabitudes } from "@/server/habitudes/reclutamiento";
@@ -52,7 +52,7 @@ export default async function PaginaReclutamientoHabitudes({
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     getTranslations({ locale, namespace: "estados" }),
     datosReclutamientoHabitudes(),
-    mensajesCliente(["habitudes", "records", "estados", "appUi"]),
+    mensajesExtra(["habitudes", "records", "estados", "appUi"]),
   ]);
   const { candidatos, esDirector } = datos;
 
@@ -85,7 +85,7 @@ export default async function PaginaReclutamientoHabitudes({
           </Link>
         }
       />
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <Suspense>
           <FilterBar
             placeholder={t("searchPlaceholder")}
@@ -114,7 +114,7 @@ export default async function PaginaReclutamientoHabitudes({
             }
           />
         )}
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

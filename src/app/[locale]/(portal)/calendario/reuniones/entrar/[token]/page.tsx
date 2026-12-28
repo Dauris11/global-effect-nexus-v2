@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { SalaEspera } from "@/components/reuniones/sala-espera";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { redirect } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
 import { fechaLarga } from "@/lib/fechas";
@@ -29,7 +29,7 @@ export default async function PaginaEntrarConCuenta({ params }: { params: Promis
   if (estado === "convocado") return redirect({ href: `/calendario/reuniones/sala/${reunion.id}`, locale });
 
   return (
-    <NextIntlClientProvider messages={await mensajesCliente(["salaNativa"])}>
+    <TextosDePantalla messages={await mensajesExtra(["salaNativa"])}>
       <div className="py-6">
         <SalaEspera
           token={token}
@@ -41,6 +41,6 @@ export default async function PaginaEntrarConCuenta({ params }: { params: Promis
           estadoInicial={estado}
         />
       </div>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

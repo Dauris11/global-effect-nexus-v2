@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { ChevronLeft, ChevronRight, UtensilsCrossed } from "@/components/ui/icon";
 import { Suspense } from "react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -14,7 +13,8 @@ import { BotonImprimir } from "@/components/comida/boton-imprimir";
 import { CompartirEnlace } from "@/components/comida/compartir-enlace";
 import { ListaComedor } from "@/components/comida/lista-comedor";
 import { Button } from "@/components/ui/button";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requerirPermiso } from "@/lib/auth";
@@ -55,7 +55,7 @@ export default async function PaginaListaComida({
     getTranslations({ locale, namespace: "comida" }),
     comensalesDelDia(pedida),
     resumenDelComedor(pedida),
-    mensajesCliente(["comida"]),
+    mensajesExtra(["comida"]),
   ]);
   const dia = pedida ?? resumen.hoy;
   const puedeEscribir = usuarioTienePermiso(usuario, "operaciones.escribir");
@@ -82,17 +82,17 @@ export default async function PaginaListaComida({
         subtitle={fechaLarga(dia, idioma)}
         primaryAction={
           puedeAgregar && (
-            <NextIntlClientProvider messages={mensajes}>
+            <TextosDePantalla messages={mensajes}>
               <AgregarEstudiante estudiantes={sinInscribir} enEspera={resumen.fase === "espera"} />
-            </NextIntlClientProvider>
+            </TextosDePantalla>
           )
         }
         secondaryActions={
           <>
             {dia === resumen.hoy && <StatusBadge status={resumen.fase === "abierto" ? "activo" : "inactivo"} label={resumen.fase === "abierto" ? t("open") : t("closed")} />}
-            <NextIntlClientProvider messages={mensajes}>
+            <TextosDePantalla messages={mensajes}>
               <BotonImprimir />
-            </NextIntlClientProvider>
+            </TextosDePantalla>
           </>
         }
       />
@@ -150,13 +150,13 @@ export default async function PaginaListaComida({
           icon={UtensilsCrossed}
           title={t("nobody")}
           action={
-            <NextIntlClientProvider messages={mensajes}>
+            <TextosDePantalla messages={mensajes}>
               <CompartirEnlace />
-            </NextIntlClientProvider>
+            </TextosDePantalla>
           }
         />
       ) : (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <ListaComedor
             comensales={visibles}
             puedeMarcar={puedeEscribir}
@@ -164,7 +164,7 @@ export default async function PaginaListaComida({
             cupos={resumen.cupos}
             fase={resumen.fase}
           />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
     </PageContainer>
   );

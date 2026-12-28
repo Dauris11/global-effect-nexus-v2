@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
@@ -11,7 +10,8 @@ import { FilaCuenta } from "@/components/personal/gestion-cuentas";
 import { PasarABecado } from "@/components/personal/pasar-a-becado";
 import { textosCatalogo } from "@/components/expedientes/textos-edicion";
 import { QueAtiende } from "@/components/prioridades/que-atiende";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { consultar, consultarUna } from "@/lib/db";
 import { MODULOS, tiposDelModulo } from "@/lib/prioridades/catalogo";
@@ -61,7 +61,7 @@ export default async function DetallePersonalConfiguracion({
       `SELECT tipo_prioridad FROM responsabilidades_personal WHERE user_id = $1`,
       [persona.id],
     ),
-    mensajesCliente(["priorities", "staff", "roles"]),
+    mensajesExtra(["priorities", "staff", "roles"]),
     equipo({ incluirDesarrolladores: true, incluirEstudiantes: true }),
   ]);
 
@@ -83,9 +83,9 @@ export default async function DetallePersonalConfiguracion({
         subtitle={<RolBadge rol={persona.rol} />}
         primaryAction={
           catalogo ? (
-            <NextIntlClientProvider messages={mensajes}>
+            <TextosDePantalla messages={mensajes}>
               <PasarABecado usuarioId={persona.id} hoy={claveDia()} catalogo={catalogo} />
-            </NextIntlClientProvider>
+            </TextosDePantalla>
           ) : undefined
         }
         breadcrumb={[
@@ -93,7 +93,7 @@ export default async function DetallePersonalConfiguracion({
           { etiqueta: persona.nombre },
         ]}
       />
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PestanasPersona
           cuenta={
             fila ? (
@@ -113,7 +113,7 @@ export default async function DetallePersonalConfiguracion({
             />
           }
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

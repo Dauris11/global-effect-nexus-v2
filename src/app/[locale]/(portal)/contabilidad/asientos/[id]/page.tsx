@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { BotonProcesar, DialogoRevertir } from "@/components/contabilidad/asientos/acciones";
@@ -10,7 +9,8 @@ import { LineasAsiento } from "@/components/contabilidad/asientos/lineas-asiento
 import { Dato } from "@/components/contabilidad/comun";
 import { Card } from "@/components/ui/card";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDeOrigen, esRevertible, rutaDeOrigen } from "@/lib/contabilidad/asientos";
@@ -51,7 +51,7 @@ export default async function PaginaAsiento({
     getTranslations({ locale, namespace: "contab.asientos.detalle" }),
     getTranslations({ locale, namespace: "contab.asientos" }),
     lineasDeAsiento(id),
-    mensajesCliente(["contab"]),
+    mensajesExtra(["contab"]),
   ]);
 
   const numero = numeroDocumento("AS", asiento.numero);
@@ -147,12 +147,12 @@ export default async function PaginaAsiento({
 
       {(puedeRevertir || puedeProcesar) && (
         <section className="flex flex-wrap items-start gap-3 border-t border-linea pt-6">
-          <NextIntlClientProvider messages={mensajes}>
+          <TextosDePantalla messages={mensajes}>
             {puedeProcesar && <BotonProcesar id={asiento.id} />}
             {puedeRevertir && (
               <DialogoRevertir id={asiento.id} numero={numero} periodoCerrado={asiento.periodo_cerrado} />
             )}
-          </NextIntlClientProvider>
+          </TextosDePantalla>
         </section>
       )}
     </div>

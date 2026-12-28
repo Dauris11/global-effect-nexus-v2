@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { ClipboardCheck } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
 import { ListaAgrupada } from "@/components/estudiante/clases/lista-agrupada";
 import { Button } from "@/components/ui/button";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirRol } from "@/lib/auth";
 import { GRUPOS_TAREA } from "@/lib/clases";
@@ -46,7 +46,7 @@ export default async function PaginaTareas({
 
   const [t, mensajes, todas] = await Promise.all([
     getTranslations({ locale, namespace: "studentClasses" }),
-    mensajesCliente(["studentClasses", "moodle"]),
+    mensajesExtra(["studentClasses", "moodle"]),
     tareasDelEstudiante(estudiante.id, idioma),
   ]);
 
@@ -83,9 +83,9 @@ export default async function PaginaTareas({
           }
         />
       ) : (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <ListaAgrupada secciones={secciones} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
     </div>
   );

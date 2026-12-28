@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { ConstructorExamen } from "@/components/examenes/constructor-examen";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirDocencia } from "@/lib/auth";
 import { esTipoPregunta } from "@/lib/examenes";
 import { docenteDe } from "@/server/examenes/motor";
@@ -37,7 +37,7 @@ export default async function PaginaExamenDocente({
   const [t, tc, mensajes, examen, intentos, plantillas] = await Promise.all([
     getTranslations({ locale, namespace: "examenes" }),
     getTranslations({ locale, namespace: "teacherClasses" }),
-    mensajesCliente(["examenes"]),
+    mensajesExtra(["examenes"]),
     examenParaDocente(docenteId, id),
     intentosDelExamen(docenteId, id),
     plantillasDelUsuario(usuario.id),
@@ -55,9 +55,9 @@ export default async function PaginaExamenDocente({
         title={examen.titulo}
         secondaryActions={<span className="text-label text-tinta-2">{examen.listo ? t("builder.published") : t("builder.draftBadge")}</span>}
       />
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <ConstructorExamen examen={examen} intentos={intentos} plantillas={plantillas} primeraPregunta={esTipoPregunta(pregunta) ? pregunta : undefined} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

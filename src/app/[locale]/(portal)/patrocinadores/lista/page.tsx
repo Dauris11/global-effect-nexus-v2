@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Mail } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -10,7 +9,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { ListaPatrocinadores } from "@/components/patrocinadores/lista-patrocinadores";
 import { BotonNuevoPatrocinador } from "@/components/patrocinadores/panel-patrocinador";
 import { TIPOS_PATROCINADOR } from "@/lib/patrocinadores";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { veDineroPatrocinio } from "@/lib/dinero-patrocinio";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -76,7 +76,7 @@ export default async function PaginaPatrocinadores({
     directorioPatrocinadores({ busqueda, tipo: tipoOk, estado: estadoOk, pais: paisOk }),
     conteosPatrocinadoresPorEstado({ busqueda, tipo: tipoOk, pais: paisOk }),
     paisesDePatrocinadores(),
-    mensajesCliente(["sponsors", "sponsorMail"]),
+    mensajesExtra(["sponsors", "sponsorMail"]),
   ]);
   const tl = await getTranslations({ locale, namespace: "listas" });
 
@@ -93,9 +93,9 @@ export default async function PaginaPatrocinadores({
       <PageHeader
         title={t("title")}
         primaryAction={puedeEscribir ? (
-          <NextIntlClientProvider messages={mensajes}>
+          <TextosDePantalla messages={mensajes}>
             <BotonNuevoPatrocinador conMontos={conMontos} />
-          </NextIntlClientProvider>
+          </TextosDePantalla>
         ) : undefined}
         secondaryActions={
           puedeEscribir ? (
@@ -126,7 +126,7 @@ export default async function PaginaPatrocinadores({
         />
       </Suspense>
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <ListaPatrocinadores
           conMontos={conMontos}
           patrocinadores={recortarPatrocinadores(filas)}
@@ -134,7 +134,7 @@ export default async function PaginaPatrocinadores({
           hayMas={hayMasPatrocinadores(filas)}
           hayFiltro={Boolean(busqueda || tipoOk || estadoOk || paisOk)}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

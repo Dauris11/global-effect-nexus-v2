@@ -1,9 +1,9 @@
 import { ChevronLeft, QrCode } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EscanearQrActivo } from "@/components/inventario/escanear-qr";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 
@@ -17,7 +17,7 @@ export default async function PaginaEscanearInventario({
 
   const [t, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "admin.inventario" }),
-    mensajesCliente(["admin"]),
+    mensajesExtra(["admin"]),
   ]);
 
   return (
@@ -44,9 +44,9 @@ export default async function PaginaEscanearInventario({
       </div>
 
       {/* Componente del Escáner */}
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <EscanearQrActivo />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

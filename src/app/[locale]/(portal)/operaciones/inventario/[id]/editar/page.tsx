@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { ChevronLeft, Edit } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { FormularioActivo } from "@/components/inventario/formulario-activo";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -23,7 +23,7 @@ export default async function PaginaEditarActivo({ params }: PaginaEditarActivoP
     getTranslations({ locale, namespace: "admin.inventario" }),
     obtenerActivoPorId(id),
     usuariosAsignables(),
-    mensajesCliente(["admin"]),
+    mensajesExtra(["admin"]),
   ]);
 
   if (!activo) {
@@ -54,13 +54,13 @@ export default async function PaginaEditarActivo({ params }: PaginaEditarActivoP
         </div>
       </div>
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <FormularioActivo
           activo={activo}
           usuarios={usuarios}
           puedeEliminar={puedeEliminar}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

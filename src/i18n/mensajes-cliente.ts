@@ -1,3 +1,4 @@
+import type { AbstractIntlMessages } from "next-intl";
 import { getMessages } from "next-intl/server";
 
 /**
@@ -35,14 +36,6 @@ const ESPACIOS_BASE = [
   "widgetIA",
   // Voz de Elly AI (dictar y leer en voz alta): la usa el widget del armazón.
   "voice",
-  // Espacio del módulo de contabilidad para filtros, pestañas y estados
-  "contab",
-  // Espacio del aula virtual Moodle y matrícula 360
-  "moodle",
-  // Espacio del programa Habitudes y visitas a liceos
-  "habitudes",
-  // Espacio de la agenda institucional de reuniones
-  "reuniones",
   // Control «ver como» del administrador maestro, en la barra superior.
   "verComo",
   // Cajón de accesos rápidos de la barra inferior del móvil.
@@ -87,18 +80,23 @@ export async function mensajesPublicos(extra: readonly string[] = []) {
   return Object.fromEntries(Object.entries(todos).filter(([espacio]) => permitidos.has(espacio)));
 }
 
+const solo = (todos: AbstractIntlMessages, espacios: ReadonlySet<string>): AbstractIntlMessages =>
+  Object.fromEntries(Object.entries(todos).filter(([espacio]) => espacios.has(espacio)));
+
 /**
- * Mensajes base más los espacios extra que pida quien llama.
- *
- * Los proveedores anidados REEMPLAZAN los mensajes de su subárbol, no los
- * mezclan: si una pantalla necesita su propio espacio, tiene que pedirlo aquí
- * junto a los base, no montar un proveedor con el espacio suelto.
+ * Mensajes base más los espacios extra que pida quien llama: el armazón, y las rutas fuera de él que montan su propio
+ * `NextIntlClientProvider` (que REEMPLAZA los de arriba, no los mezcla).
  */
 export async function mensajesCliente(extra: readonly string[] = []) {
-  const todos = await getMessages();
-  const permitidos = new Set<string>([...ESPACIOS_BASE, ...extra]);
+  return solo(await getMessages(), new Set<string>([...ESPACIOS_BASE, ...extra]));
+}
 
-  return Object.fromEntries(
-    Object.entries(todos).filter(([espacio]) => permitidos.has(espacio)),
-  );
+/**
+ * Solo lo que una pantalla del portal añade al juego base, para `<TextosDePantalla>`, que lo suma a lo del armazón. Lo que
+ * use una sola zona (`contab`, `habitudes`…) se pide así y no va en la base. `npm run audit:mensajes` avisa si falta.
+ */
+export async function mensajesExtra(espacios: readonly string[]) {
+  const base = new Set<string>(ESPACIOS_BASE);
+
+  return solo(await getMessages(), new Set(espacios.filter((e) => !base.has(e))));
 }

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { CalendarCheck, Navigation, Users } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Cabecera } from "@/components/estudiante/cabecera";
 import { Invitados } from "@/components/transporte/invitados";
 import { FormularioRecurrente } from "@/components/transporte/formulario-recurrente";
@@ -53,7 +53,7 @@ export default async function PaginaTransporteEstudiante({
     obtenerInscripcionesRecurrentesEstudiante(estudiante.id),
     invitadosDeUsuario(usuario.id),
     viviendaEstudiante(estudiante.id),
-    mensajesCliente(["transport", "estados"]),
+    mensajesExtra(["transport", "estados"]),
   ]);
 
   const paradasRuta = rutas[0]?.paradas ?? [];
@@ -67,7 +67,7 @@ export default async function PaginaTransporteEstudiante({
   const miParada = inscripciones.find((i) => i.activo && i.dia_semana === diaHoy)?.parada_abordaje_nombre ?? null;
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
     <div className="animate-entrada space-y-6">
       <Cabecera
         titulo={t("studentTransportTitle")}
@@ -120,7 +120,7 @@ export default async function PaginaTransporteEstudiante({
         </TabsContent>
       </Tabs>
     </div>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }
 

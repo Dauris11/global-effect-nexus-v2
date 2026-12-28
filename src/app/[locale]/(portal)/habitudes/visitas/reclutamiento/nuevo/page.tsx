@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { PromedioMinimo } from "@/components/habitudes/precalificacion/promedio-minimo";
 import { AsistenteReclutamiento } from "@/components/habitudes/reclutamiento/asistente-reclutamiento";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { redirect } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { MUNICIPIOS_LA_VEGA } from "@/lib/la-vega-geografia";
@@ -47,7 +47,7 @@ export default async function PaginaNuevoReclutado({
   const [t, valores, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     parametros(),
-    mensajesCliente(["habitudes", "records", "appUi", "entrevistaElly", "guiaEntrevista"]),
+    mensajesExtra(["habitudes", "records", "appUi", "entrevistaElly", "guiaEntrevista"]),
   ]);
   const promedio = promedioCompleto(previa.grados);
   // Lo que casi siempre es igual va ya puesto: el profesor solo lo cambia si no aplica.
@@ -68,7 +68,7 @@ export default async function PaginaNuevoReclutado({
         subtitle={promedio !== null ? <PromedioMinimo promedio={promedio} minimo={Number(valores["becas.promedio_liceo_minimo"]) || 89} /> : t("newSubtitle")}
         breadcrumb={[{ etiqueta: t("breadcrumb"), href: "/habitudes/visitas/reclutamiento" }, { etiqueta: t("newTitle") }]}
       />
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <AsistenteReclutamiento
           usuarioId={ctx.usuarioId}
           idioma={usuario.idioma}
@@ -78,7 +78,7 @@ export default async function PaginaNuevoReclutado({
           liceos={[]}
           precalificacion={{ id: previa.id, liceo_id: previa.liceo_id, liceo: previa.liceo }}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

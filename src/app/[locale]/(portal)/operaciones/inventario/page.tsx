@@ -1,5 +1,4 @@
 import { Package, Plus, QrCode } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -8,7 +7,8 @@ import { FilterBar } from "@/components/app/filter-bar";
 import { PageHeader } from "@/components/app/page-header";
 import { ListaActivos } from "@/components/inventario/lista-activos";
 import { Button } from "@/components/ui/button";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { CATEGORIAS_ACTIVO, ESTADOS_ACTIVO } from "@/lib/inventario";
@@ -53,7 +53,7 @@ export default async function PaginaInventario({
     obtenerMetricasInventario(),
     listarActivos({ busqueda, categoria, estado, ubicacion }),
     listarUbicacionesUnicas(),
-    mensajesCliente(["admin"]),
+    mensajesExtra(["admin"]),
   ]);
 
   const puedeEscribir = usuarioTienePermiso(usuario, "inventario.escribir");
@@ -135,9 +135,9 @@ export default async function PaginaInventario({
       ) : (
         <>
           <p className="texto-meta">{tl("inventario.cuenta", { count: activos.length })}</p>
-          <NextIntlClientProvider messages={mensajes}>
+          <TextosDePantalla messages={mensajes}>
             <ListaActivos activos={activos} puedeEscribir={puedeEscribir} puedeEliminar={puedeEliminar} />
-          </NextIntlClientProvider>
+          </TextosDePantalla>
         </>
       )}
     </div>

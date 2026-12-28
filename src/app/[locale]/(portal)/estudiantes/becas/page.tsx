@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { HandCoins } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -9,7 +8,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { ListaBecas } from "@/components/patrocinadores/lista-becas";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { becadosConPatrocinio, patrocinadoresActivos } from "@/server/patrocinadores/consultas";
@@ -62,7 +62,7 @@ export default async function PaginaBecas({
     becadosConPatrocinio(busqueda),
     // El selector solo se llena para quien puede vincular.
     puedeEscribir ? patrocinadoresActivos() : Promise.resolve([]),
-    mensajesCliente(["sponsors"]),
+    mensajesExtra(["sponsors"]),
   ]);
 
   const universidades = [...new Set(todos.map((b) => b.universidad).filter((u): u is string => Boolean(u)))].sort();
@@ -114,14 +114,14 @@ export default async function PaginaBecas({
         />
       </Suspense>
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <ListaBecas
           becados={visibles}
           patrocinadores={patrocinadores}
           puedeEscribir={puedeEscribir}
           hayFiltro={Boolean(busqueda || patrocinioOk || universidadOk || paisOk)}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

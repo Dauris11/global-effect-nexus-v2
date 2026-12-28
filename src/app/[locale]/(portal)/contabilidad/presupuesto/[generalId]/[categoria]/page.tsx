@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { VistaPresupuestoAreas } from "@/components/contabilidad/presupuesto/vista-presupuesto-areas";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { esUuid } from "@/lib/contabilidad/formato";
 import { esCategoriaPresupuesto } from "@/lib/contabilidad/presupuesto";
@@ -39,15 +39,15 @@ export default async function PaginaPresupuestoAreas({
 
   const [resumen, mensajes] = await Promise.all([
     obtenerResumenPresupuesto(generalId, categoria),
-    mensajesCliente(["contab", "estados", "common"]),
+    mensajesExtra(["contab", "estados", "common"]),
   ]);
   if (!resumen) notFound();
 
   return (
     <PageContainer className="animate-entrada">
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <VistaPresupuestoAreas resumen={resumen} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

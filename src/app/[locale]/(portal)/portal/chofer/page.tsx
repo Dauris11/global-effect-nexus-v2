@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { TituloPagina } from "@/components/layout/pestanas-modulo";
 
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { PanelChofer } from "@/components/transporte/panel-chofer";
 import { requerirPermiso } from "@/lib/auth";
 import { fechaHoyRD, minutosActualesRD } from "@/lib/transporte";
@@ -27,12 +27,12 @@ export default async function PaginaPortalChofer() {
   const hoy = fechaHoyRD();
   const [estado, mensajes, esperas] = await Promise.all([
     obtenerEstadoChofer(usuario.id),
-    mensajesCliente(["transport", "estados"]),
+    mensajesExtra(["transport", "estados"]),
     esperasDeHoy({ usuarioId: usuario.id, estudianteId: null, esChofer: true }),
   ]);
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
     <div className="animate-entrada py-4 pb-24 md:pb-4">
       {/* Título de la pantalla para lectores de pantalla y para el test de UX; la estructura visual no cambia. */}
       <TituloPagina className="sr-only">{""}</TituloPagina>
@@ -49,7 +49,7 @@ export default async function PaginaPortalChofer() {
         esperas={esperas}
       />
     </div>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }
 

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -10,7 +9,8 @@ import {
   type CampoParametro,
 } from "@/components/parametros/formulario-parametros";
 import { Card, CardContent } from "@/components/ui/card";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { fechaConHora, diaEnRD } from "@/lib/fechas";
 import { TARJETA } from "@/lib/paleta";
@@ -56,7 +56,7 @@ export default async function PaginaConfiguracion({
     getTranslations({ locale, namespace: "common" }),
     parametrosParaEditar(),
     puedeRecuperar ? usuariosParaRecuperacion(usuario.rolReal === "developer") : Promise.resolve([]),
-    mensajesCliente(["parametros", "settings", "roles"]),
+    mensajesExtra(["parametros", "settings", "roles", "staff"]),
   ]);
 
   const campos = filas
@@ -104,12 +104,12 @@ export default async function PaginaConfiguracion({
         </CardContent>
       </Card>
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <div className={puedeRecuperar ? "grid gap-6 xl:grid-cols-2 xl:items-start" : ""}>
           <FormularioParametros grupos={[{ clave: "contacto", campos }]} />
           {puedeRecuperar && <RecuperacionUsuarios usuarios={usuariosRecuperacion} />}
         </div>
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { PageContainer } from "@/components/app/page-container";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { GestionPeriodos } from "@/components/academico/gestion-periodos";
 import { HistorialPeriodos } from "@/components/academico/historial-periodos";
 import { historialDePeriodos } from "@/server/academico/historial-periodos";
 import { PageHeader } from "@/components/app/page-header";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import {
   usuarioTienePermiso,
@@ -59,7 +59,7 @@ export default async function PaginaAcademicoPeriodos({
   const [t, periodos, mensajes, historial] = await Promise.all([
     getTranslations({ locale, namespace: "academic" }),
     periodosGestionados(),
-    mensajesCliente(["academic"]),
+    mensajesExtra(["academic"]),
     veNotas ? historialDePeriodos() : Promise.resolve(null),
   ]);
 
@@ -67,12 +67,12 @@ export default async function PaginaAcademicoPeriodos({
     <PageContainer className="space-y-6">
       <PageHeader title={t("terms.title")} />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <GestionPeriodos
           periodos={periodos}
           puedeEscribir={usuarioTienePermiso(usuario, "academico.escribir")}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
 
       {historial && <HistorialPeriodos periodos={historial} />}
     </PageContainer>

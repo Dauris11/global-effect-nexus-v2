@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { FormularioDocumento } from "@/components/ia-admin/formulario-documento";
 import { Card, CardContent } from "@/components/ui/card";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { redirect } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
 import { AGENTES_CLAVES } from "@/lib/ia-conocimiento";
@@ -53,7 +53,7 @@ export default async function PaginaEditarDocumento({
 
   const [t, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "iaAdmin" }),
-    mensajesCliente(["iaAdmin"]),
+    mensajesExtra(["iaAdmin"]),
   ]);
 
   const visibles = agentesGestionables(usuario) ?? AGENTES_CLAVES;
@@ -72,9 +72,9 @@ export default async function PaginaEditarDocumento({
 
       <Card className={TARJETA.contenido}>
         <CardContent className="pt-5">
-          <NextIntlClientProvider messages={mensajes}>
+          <TextosDePantalla messages={mensajes}>
             <FormularioDocumento agentes={agentes} documento={documento} />
-          </NextIntlClientProvider>
+          </TextosDePantalla>
         </CardContent>
       </Card>
     </div>

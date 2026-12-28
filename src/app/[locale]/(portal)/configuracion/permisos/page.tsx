@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { PermisosPorPersona } from "@/components/permisos/permisos-por-persona";
 import { PermisosPorRol } from "@/components/permisos/permisos-por-rol";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { requerirPermiso } from "@/lib/auth";
 import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
@@ -50,7 +50,7 @@ export default async function PaginaPermisos({
     listarPersonasConPermisos(),
     gestionaCuotasIA ? consumoYLimitesPorUsuario() : Promise.resolve([]),
     // Los componentes de abajo son cliente: sin su espacio no tendrían textos.
-    mensajesCliente(["permisosAdmin"]),
+    mensajesExtra(["permisosAdmin"]),
   ]);
 
   return (
@@ -64,14 +64,14 @@ export default async function PaginaPermisos({
           <TabsTrigger value="persona">{t("byPerson")}</TabsTrigger>
         </TabsList>
 
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <TabsContent value="rol">
             <PermisosPorRol roles={roles} autor={autor} />
           </TabsContent>
           <TabsContent value="persona">
             <PermisosPorPersona personas={personas} roles={roles} limitesIA={limitesIA} autor={autor} />
           </TabsContent>
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       </Tabs>
     </div>
   );

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { EquipoContable } from "@/components/contabilidad/equipo/equipo-contable";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { esContablePleno } from "@/lib/equipo-contable";
 import { urlDeAvatar } from "@/lib/supabase/almacen";
@@ -25,15 +25,15 @@ export default async function PaginaEquipoContable({ params }: Props) {
   const [t, equipo, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "equipoContable" }),
     equipoContable(),
-    mensajesCliente(["equipoContable", "permisosAdmin", "estados", "staff"]),
+    mensajesExtra(["equipoContable", "permisosAdmin", "estados", "staff"]),
   ]);
 
   return (
     <PageContainer className="space-y-6">
       <PageHeader title={t("titulo")} />
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <EquipoContable equipo={equipo.map((p) => ({ ...p, foto: urlDeAvatar(p.foto) }))} yoId={usuario.id} puedeManejar={esContablePleno(usuario)} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

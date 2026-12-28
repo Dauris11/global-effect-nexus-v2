@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { PanelOperacionesReportes } from "@/components/reportes/paneles-reportes";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { colorDeEstado } from "@/lib/status-map";
 import { cifrasDeOperaciones, proyectosParaReporte, proyectosPorEstado, tareasPorEstado } from "@/server/reportes/consultas";
@@ -27,7 +27,7 @@ export default async function ReporteOperaciones({ params }: { params: Promise<{
     getTranslations({ locale, namespace: "reports" }),
     getTranslations({ locale, namespace: "reports.menu" }),
     getTranslations({ locale, namespace: "admin" }),
-    mensajesCliente(["reports"]),
+    mensajesExtra(["reports"]),
     cifrasDeOperaciones(),
     proyectosParaReporte(),
     proyectosPorEstado(),
@@ -53,7 +53,7 @@ export default async function ReporteOperaciones({ params }: { params: Promise<{
         ]}
       />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PanelOperacionesReportes
           porEstado={porEstado.map((fila) => ({ nombre: estadoProyecto(fila.estado), valor: fila.total, color: colorDeEstado(fila.estado), clave: fila.estado }))}
           tareas={tareas.map((fila) => ({ nombre: estadoTarea(fila.estado), valor: fila.total, color: colorDeEstado(fila.estado), clave: fila.estado }))}
@@ -61,7 +61,7 @@ export default async function ReporteOperaciones({ params }: { params: Promise<{
             .filter((fila) => fila.tareas > 0)
             .map((fila) => ({ nombre: nombreProyecto(fila), valor: Math.round((fila.hechas / fila.tareas) * 100) }))}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

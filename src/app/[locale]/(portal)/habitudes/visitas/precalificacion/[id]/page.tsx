@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -12,7 +11,8 @@ import { PromedioMinimo } from "@/components/habitudes/precalificacion/promedio-
 import { RevisarRecord } from "@/components/habitudes/precalificacion/revisar-record";
 import { Button } from "@/components/ui/button";
 import { FileQuestion, Mic } from "@/components/ui/icon";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
@@ -57,7 +57,7 @@ export default async function PaginaRevisarPrecalificacion({ params }: { params:
   const [ajustes, originales, mensajes] = await Promise.all([
     parametros(),
     archivosConEnlace(p.archivos),
-    mensajesCliente(["precalificacion", "expedientesPapel", "recordLiceo", "appUi"]),
+    mensajesExtra(["precalificacion", "expedientesPapel", "recordLiceo", "appUi"]),
     // Son las notas de un menor: queda quién las abrió.
     registrar({ usuarioId: usuario.id, accion: "precalificacion.consultada", entidad: "precalificacion", entidadId: id, datos: {} }),
   ]);
@@ -66,7 +66,7 @@ export default async function PaginaRevisarPrecalificacion({ params }: { params:
 
   return (
     <PageContainer className="space-y-6">
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PageHeader
           title={p.nombre ?? t("sinNombre")}
           subtitle={[p.liceo, p.grado, p.seccion].filter(Boolean).join(" · ")}
@@ -120,7 +120,7 @@ export default async function PaginaRevisarPrecalificacion({ params }: { params:
             <LeyendoRecord id={p.id} enCola={p.estado === "por_leer"} />
           )}
         </div>
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { BookOpen, ChevronLeft, ChevronRight, GraduationCap, Users } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
@@ -13,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/app/page-header";
 import { EmptyState } from "@/components/app/empty-state";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { textoDePuntos } from "@/lib/indice-academico";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -42,7 +42,7 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
     getTranslations({ locale, namespace: "catalog" }),
     getTranslations({ locale, namespace: "export" }),
     carrerasDeUniversidad(id),
-    mensajesCliente(["catalog"]),
+    mensajesExtra(["catalog"]),
     archivosAcademicos("universidad", id),
     parametros(),
   ]);
@@ -122,20 +122,20 @@ export default async function PaginaUniversidad({ params }: { params: Promise<{ 
         resumen={universidad.reglamento_resumen}
       />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <section className="space-y-2">
           <h2 className="texto-titulo-seccion">{t("regulation.pdfTitle")}</h2>
           <ArchivosAcademicos destino="universidad" id={id} archivos={reglamentos} tipos={["reglamento_pdf"]} puedeEscribir={puedeEscribir} />
         </section>
-      </NextIntlClientProvider>
+      </TextosDePantalla>
 
       {puedeEscribir && (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <div className="flex flex-wrap gap-2">
             <FormCarrera universidadId={id} />
             <FormUniversidad universidad={universidad} />
           </div>
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
 
       <h2 className="texto-titulo-seccion">{t("career.title")}</h2>

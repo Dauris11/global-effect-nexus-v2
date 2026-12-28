@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -9,7 +8,8 @@ import { DarClaseEnLinea } from "@/components/reuniones/clase-en-vivo";
 import { ClasesDadas } from "@/components/reuniones/clases-dadas";
 import { claseEnVivo } from "@/server/reuniones/clase-en-linea";
 import { PestanasClase } from "@/components/profesor/clase/pestanas-clase";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirDocencia } from "@/lib/auth";
 import { leerClaveDeClase } from "@/lib/clases";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -52,7 +52,7 @@ export default async function PaginaClaseDocente({
 
   const [t, mensajes, datos, plantillas, enVivo] = await Promise.all([
     getTranslations({ locale, namespace: "teacherClasses" }),
-    mensajesCliente(["teacherClasses", "examenes"]),
+    mensajesExtra(["teacherClasses", "examenes"]),
     datosDeClase(docenteId, leida.origen, leida.id),
     plantillasDeTarea(usuario.id),
     claseEnVivo(leida.origen, leida.id),
@@ -68,9 +68,9 @@ export default async function PaginaClaseDocente({
         primaryAction={usuarioTienePermiso(usuario, "reuniones.clase_en_linea") ? <DarClaseEnLinea origen={datos.origen} claseId={datos.id} enVivo={enVivo} /> : undefined}
         secondaryActions={<EnlaceClaseEnLinea origen={datos.origen} claseId={datos.id} enlace={datos.enlaceVirtual} />}
       />
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PestanasClase datos={datos} inicial={tab} plantillas={plantillas} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
       <ClasesDadas origen={datos.origen} claseId={datos.id} usuarioId={usuarioTienePermiso(usuario, "reuniones.gestionar") && usuarioTienePermiso(usuario, "reuniones.ver_todas") ? null : usuario.id} />
     </div>
   );

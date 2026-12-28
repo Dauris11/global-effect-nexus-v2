@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Users } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -14,7 +13,8 @@ import { PersonaConFoto } from "@/components/app/avatar-persona";
 import { FiltroTipoCuenta } from "@/components/personal/filtro-tipo-cuenta";
 import { AccionesFilaPersonal, FiltroRolPersonal } from "@/components/personal/gestion-cuentas";
 import { InvitarPersona } from "@/components/personal/invitar-persona";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { fechaConHora } from "@/lib/fechas";
@@ -62,7 +62,7 @@ export default async function PaginaConfiguracionPersonal({
   const [t, gente, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "staff" }),
     equipo({ incluirDesarrolladores, incluirEstudiantes: true }),
-    mensajesCliente(["staff", "roles"]),
+    mensajesExtra(["staff", "roles"]),
   ]);
 
   const chips: ChipEstado[] = ESTADOS.map((e) => ({
@@ -95,9 +95,9 @@ export default async function PaginaConfiguracionPersonal({
       <PageHeader
         title={t("title")}
         primaryAction={
-          <NextIntlClientProvider messages={mensajes}>
+          <TextosDePantalla messages={mensajes}>
             <InvitarPersona roles={rolesAsignables} />
-          </NextIntlClientProvider>
+          </TextosDePantalla>
         }
         secondaryActions={
           <>
@@ -138,18 +138,18 @@ export default async function PaginaConfiguracionPersonal({
           </Suspense>
         </div>
 
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <div className="flex shrink-0 flex-wrap gap-2 self-start sm:self-center">
             <FiltroTipoCuenta actual={tipoFiltro} />
             <FiltroRolPersonal roles={rolesPresentes} rolActual={rolFiltro} />
           </div>
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       </div>
 
       {visibles.length === 0 ? (
         <EmptyState icon={Users} title={t("empty")} description={t("inviteHint")} readOnly />
       ) : (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <div className="overflow-x-auto rounded-card border border-linea bg-card">
             <table className="w-full text-sm">
               <thead className="text-meta border-b border-linea text-left">
@@ -211,7 +211,7 @@ export default async function PaginaConfiguracionPersonal({
               </tbody>
             </table>
           </div>
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
     </PageContainer>
   );

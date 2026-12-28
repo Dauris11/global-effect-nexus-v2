@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { VistaPresupuestoGeneral } from "@/components/contabilidad/presupuesto/vista-presupuesto-general";
 import { TarjetaGraficoPresupuestoVsEjecutado } from "@/components/contabilidad/reportes/panel-graficos-contabilidad";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { esUuid } from "@/lib/contabilidad/formato";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -38,7 +38,7 @@ export default async function PaginaPresupuestoGeneral({
   const [general, graficosPresupuesto, mensajes] = await Promise.all([
     obtenerPresupuestoGeneral(generalId),
     obtenerPresupuestosGraficoContable(undefined, generalId),
-    mensajesCliente(["contab", "estados", "common"]),
+    mensajesExtra(["contab", "estados", "common"]),
   ]);
   if (!general) notFound();
 
@@ -46,7 +46,7 @@ export default async function PaginaPresupuestoGeneral({
 
   return (
     <PageContainer className="animate-entrada max-w-7xl space-y-6">
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <VistaPresupuestoGeneral general={general} puedeRegistrar={puedeRegistrar} />
 
         {(general.presupuestoGastoId || general.presupuestoIngresoId) && (
@@ -71,7 +71,7 @@ export default async function PaginaPresupuestoGeneral({
             )}
           </div>
         )}
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

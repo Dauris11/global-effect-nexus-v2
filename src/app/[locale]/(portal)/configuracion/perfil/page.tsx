@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Mail, Palette, ShieldCheck, User } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { FormularioPerfil } from "@/components/perfil/formulario-perfil";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
 import { exigeSegundoPaso } from "@/lib/segundo-paso";
@@ -48,21 +48,21 @@ export default async function PaginaConfiguracionPerfil({
       "SELECT descripcion, foto_url FROM usuario WHERE id = $1",
       [usuario.id],
     ),
-    mensajesCliente(["profile"]),
+    mensajesExtra(["profile"]),
   ]);
 
   const rolTraducido = tRoles(usuario.rol);
   const avatarUrl = urlDeAvatar(fila?.foto_url ?? null);
 
-  const [metodoSegundoPaso, mensajesSeguridad] = await Promise.all([metodoDe(usuario.realId), mensajesCliente(["segundoPaso"])]);
+  const [metodoSegundoPaso, mensajesSeguridad] = await Promise.all([metodoDe(usuario.realId), mensajesExtra(["segundoPaso"])]);
 
   return (
     <div className="animate-entrada space-y-6 pb-10">
       <PageHeader title={t("title")} />
       {exigeSegundoPaso(usuario.rolReal) && !metodoSegundoPaso && (
-        <NextIntlClientProvider messages={mensajesSeguridad}>
+        <TextosDePantalla messages={mensajesSeguridad}>
           <BannerDosPasos />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
 
       <header className="flex items-center gap-4 rounded-card border border-linea bg-card p-5">
@@ -99,14 +99,14 @@ export default async function PaginaConfiguracionPerfil({
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
-              <NextIntlClientProvider messages={mensajes}>
+              <TextosDePantalla messages={mensajes}>
                 <FormularioPerfil
                   nombre={usuario.nombre}
                   descripcion={fila?.descripcion ?? null}
                   idioma={usuario.idioma}
                   fotoActual={avatarUrl}
                 />
-              </NextIntlClientProvider>
+              </TextosDePantalla>
             </CardContent>
           </Card>
         </div>
@@ -135,11 +135,11 @@ export default async function PaginaConfiguracionPerfil({
 
           {/* Solo los roles con verificación en dos pasos (owner, developer, contabilidad). */}
           {exigeSegundoPaso(usuario.rolReal) && (
-            <NextIntlClientProvider messages={mensajesSeguridad}>
+            <TextosDePantalla messages={mensajesSeguridad}>
               <div id="seguridad" className="scroll-mt-20">
                 <SeguridadDosPasos metodo={metodoSegundoPaso} />
               </div>
-            </NextIntlClientProvider>
+            </TextosDePantalla>
           )}
 
           <Card className="rounded-card border-linea">

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Inbox } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -11,7 +10,8 @@ import { CrearSolicitud } from "@/components/solicitudes/crear-solicitud";
 import { ListaSolicitudes } from "@/components/solicitudes/lista-solicitudes";
 import { TablaMisSolicitudes } from "@/components/solicitudes/tabla-mis-solicitudes";
 import { Button } from "@/components/ui/button";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link, redirigir } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
@@ -135,7 +135,7 @@ export default async function PaginaSolicitudes({
     listarTiposMaterial(true),
     listarLugaresPasaje(true),
     proveedoresActivosPorProposito("estudiantes"),
-    mensajesCliente(["requests", "estados"]),
+    mensajesExtra(["requests", "estados"]),
   ]);
 
   // Lo que requiere mi decisión vs. lo ya aprobado que falta ejecutar: ambas salen de la misma
@@ -218,7 +218,7 @@ export default async function PaginaSolicitudes({
 
   return (
     <div className="animate-entrada space-y-6">
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PageHeader
           title={t("staffTitle")}
           primaryAction={botonSolicitud(true)}
@@ -296,7 +296,7 @@ export default async function PaginaSolicitudes({
             catalogos={catalogos}
           />
         )}
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

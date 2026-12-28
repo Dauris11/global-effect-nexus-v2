@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -10,7 +9,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { ListaSanciones } from "@/components/sanciones/lista-sanciones";
 import { NuevaSancion } from "@/components/sanciones/nueva-sancion";
 import { FileWarning } from "@/components/ui/icon";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { estadoSancion, MOTIVOS_SANCION } from "@/lib/sanciones";
@@ -32,7 +32,7 @@ export default async function PaginaSanciones({ params, searchParams }: { params
     getTranslations({ locale, namespace: "sanciones" }),
     todasLasSanciones(),
     puedeEscribir ? becadosParaSancionar() : Promise.resolve([]),
-    mensajesCliente(["sanciones"]),
+    mensajesExtra(["sanciones"]),
   ]);
   const texto = (q ?? "").trim().toLowerCase();
   const visibles = todas.filter(
@@ -41,7 +41,7 @@ export default async function PaginaSanciones({ params, searchParams }: { params
   const nueva = puedeEscribir ? <NuevaSancion becados={becados} /> : undefined;
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <PageContainer className="space-y-6">
         <PageHeader title={t("titulo")} primaryAction={todas.length > 0 ? nueva : undefined} />
         {todas.length === 0 ? (
@@ -62,6 +62,6 @@ export default async function PaginaSanciones({ params, searchParams }: { params
           </>
         )}
       </PageContainer>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

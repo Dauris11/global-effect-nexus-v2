@@ -1,9 +1,9 @@
 import { ChevronLeft, PackagePlus } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { FormularioActivo } from "@/components/inventario/formulario-activo";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { usuariosAsignables } from "@/server/operaciones/consultas";
@@ -19,7 +19,7 @@ export default async function PaginaNuevoActivo({
   const [t, usuarios, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "admin.inventario" }),
     usuariosAsignables(),
-    mensajesCliente(["admin"]),
+    mensajesExtra(["admin"]),
   ]);
 
   return (
@@ -44,9 +44,9 @@ export default async function PaginaNuevoActivo({
         </div>
       </div>
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <FormularioActivo usuarios={usuarios} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { Cabecera } from "@/components/estudiante/cabecera";
 import { CalendarioMensualEstudiante } from "@/components/estudiante/calendario-mensual-estudiante";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirRol } from "@/lib/auth";
 import { esVistaCalendario } from "@/lib/calendario";
 import { claveDia, claveMes } from "@/lib/fechas";
@@ -49,7 +49,7 @@ export default async function PaginaCalendario({
 
   const [t, mensajes, entradas] = await Promise.all([
     getTranslations({ locale, namespace: "studentPortal" }),
-    mensajesCliente(["studentPortal", "calendar"]),
+    mensajesExtra(["studentPortal", "calendar"]),
     agendaDelEstudiante(estudiante.id, mes, usuario.id),
   ]);
 
@@ -57,14 +57,14 @@ export default async function PaginaCalendario({
     <div className="animate-entrada space-y-6">
       <Cabecera titulo={t("agenda.title")} />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <CalendarioMensualEstudiante
           mes={mes}
           vista={vista}
           hoy={hoy}
           entradas={entradas}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

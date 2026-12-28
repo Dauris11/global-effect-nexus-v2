@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Activity, Bot, ScrollText, SlidersHorizontal } from "@/components/ui/icon";
 import { forbidden } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -10,7 +9,8 @@ import { FilterBar, type ChipEstado } from "@/components/app/filter-bar";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { InterruptorTecnico } from "@/components/parametros/interruptor-tecnico";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { usuarioVerificado } from "@/lib/auth";
 import { AJUSTES } from "@/lib/configuracion";
@@ -68,7 +68,7 @@ export default async function PaginaDev({
     eventosRecientes(filtro, q ?? ""),
     estadoColaCorreo().catch(() => null),
     impersonationWriteActivo(),
-    mensajesCliente(["parametros"]),
+    mensajesExtra(["parametros"]),
   ]);
 
   const chips: ChipEstado[] = FILTROS_REGISTRO.filter((f) => f !== "todos").map((f) => ({
@@ -112,7 +112,7 @@ export default async function PaginaDev({
         <h2 id="dev-banderas" className="text-section">
           {t("flags")}
         </h2>
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <InterruptorTecnico
             clave={CLAVE_IMPERSONATION_WRITE}
             inicial={escritura}
@@ -120,7 +120,7 @@ export default async function PaginaDev({
             ayuda={tPar("impersonationWriteHint")}
             editable={puedeParametros}
           />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       </section>
 
       <section aria-labelledby="dev-jobs" className="space-y-3">

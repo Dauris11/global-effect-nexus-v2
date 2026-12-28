@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Calculator, CalendarCheck, Info, Receipt } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -12,7 +11,8 @@ import { ListaRendiciones } from "@/components/colaborador/lista-rendiciones";
 import { SubirRendicion } from "@/components/colaborador/subir-rendicion";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirUsuario } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { ESTADOS_RENDICION } from "@/lib/torre-control";
@@ -93,7 +93,7 @@ export default async function PaginaRendiciones({
     solicitudesParaRendir(usuario.id),
     puedeElegirEstudiante ? becadosParaRendicion() : Promise.resolve(null),
     puedeRevisar ? todasRendiciones(verEstudiante) : misRendiciones(usuario.id, verEstudiante),
-    mensajesCliente(["rendicion", "colaborador", "admin"]),
+    mensajesExtra(["rendicion", "colaborador", "admin"]),
   ]);
 
   const estado = ESTADOS_RENDICION.find((e) => e === estadoPedido) ?? null;
@@ -129,7 +129,7 @@ export default async function PaginaRendiciones({
 
   return (
     <div className="animate-entrada space-y-6">
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PageHeader
           title={t("heading")}
           primaryAction={puedeRendir ? subir : undefined}
@@ -194,7 +194,7 @@ export default async function PaginaRendiciones({
         ) : (
           <ListaRendiciones rendiciones={filas} puedeRevisar={puedeRevisar} />
         )}
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

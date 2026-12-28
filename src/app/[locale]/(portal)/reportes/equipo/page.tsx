@@ -3,9 +3,9 @@ import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
-import { NextIntlClientProvider } from "next-intl";
 
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { GraficasPersonal } from "@/components/personal/graficas-personal";
 import { requerirPermiso } from "@/lib/auth";
 import { cifrasEquipo, repartoPorRol } from "@/server/personal/consultas";
@@ -35,7 +35,7 @@ export default async function ReporteEquipo({
     getTranslations({ locale, namespace: "roles" }),
     cifrasEquipo(),
     repartoPorRol(),
-    mensajesCliente(["reports"]),
+    mensajesExtra(["reports"]),
   ]);
 
   return (
@@ -44,7 +44,7 @@ export default async function ReporteEquipo({
         titulo={tr("menu.equipo")}
         intro={tr("intro.equipo")}
       />
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <GraficasPersonal
           cuentas={{
             conAcceso: Math.max(0, cifras.activas - cifras.sin_entrar),
@@ -68,7 +68,7 @@ export default async function ReporteEquipo({
             columnaPersonas: tr("col.personas"),
           }}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

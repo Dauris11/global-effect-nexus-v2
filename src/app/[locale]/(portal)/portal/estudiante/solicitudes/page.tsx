@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Inbox } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { Cabecera } from "@/components/estudiante/cabecera";
@@ -8,7 +7,8 @@ import { FormularioSolicitudDinamica } from "@/components/solicitudes/formulario
 import { TablaMisSolicitudes } from "@/components/solicitudes/tabla-mis-solicitudes";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/app/empty-state";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirRol } from "@/lib/auth";
 import { proveedoresActivosPorProposito } from "@/server/contabilidad/proveedores/consultas";
 import {
@@ -48,7 +48,7 @@ export default async function PaginaSolicitudesEstudiante({
       listarTiposMaterial(true),
       listarLugaresPasaje(true),
       proveedoresActivosPorProposito("estudiantes"),
-      mensajesCliente(["requests", "estados"]),
+      mensajesExtra(["requests", "estados"]),
     ]);
 
   const catalogos = { tiposMaterial, lugaresPasaje, proveedoresEstudiantes };
@@ -57,7 +57,7 @@ export default async function PaginaSolicitudesEstudiante({
     <div className="animate-entrada space-y-10">
       <Cabecera titulo={t("studentTitle")} />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <section className="space-y-4">
           <h2 className="texto-titulo-seccion">{t("newTitle")}</h2>
           <Card className="p-5 md:p-6">
@@ -74,7 +74,7 @@ export default async function PaginaSolicitudesEstudiante({
             <TablaMisSolicitudes filas={solicitudes} catalogos={catalogos} />
           )}
         </section>
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

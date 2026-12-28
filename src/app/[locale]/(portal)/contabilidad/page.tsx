@@ -1,6 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -10,7 +9,8 @@ import { PanelGraficosContabilidad } from "@/components/contabilidad/reportes/pa
 import { VistaGeneralContabilidad } from "@/components/contabilidad/vista-general";
 import { ListaDePrioridades } from "@/components/prioridades/lista-prioridades";
 import { variantesBoton } from "@/components/ui/button-variantes";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import { formatearMonto } from "@/lib/contabilidad/formato";
@@ -48,7 +48,7 @@ export default async function PaginaContabilidad({ params }: { params: Promise<{
     prioridadesDe(usuario),
     cifrasContables(),
     obtenerPanelGraficoContable(),
-    mensajesCliente(["priorities", "estados", "contab"]),
+    mensajesExtra(["priorities", "estados", "contab"]),
   ]);
 
   const tipos = new Set<string>(proveedorContabilidad.tipos);
@@ -82,7 +82,7 @@ export default async function PaginaContabilidad({ params }: { params: Promise<{
         ))}
       </dl>
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         {/* Primero lo que hay que hacer (por pagar, conciliar, aprobar) y después las gráficas: el inicio de un
             módulo es una lista de trabajo, no un tablero (revisión de UX, dic 2026). */}
         {lista.total === 0 ? (
@@ -100,7 +100,7 @@ export default async function PaginaContabilidad({ params }: { params: Promise<{
         )}
 
         <PanelGraficosContabilidad datos={panelGraficos} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

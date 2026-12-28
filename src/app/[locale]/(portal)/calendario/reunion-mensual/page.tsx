@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -12,7 +11,8 @@ import { NuevaExcusa } from "@/components/bienestar/excusas";
 import { ListaReunion } from "@/components/bienestar/lista-reunion";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { CalendarDays } from "@/components/ui/icon";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { diaEnRD, fechaCorta } from "@/lib/fechas";
 import { horaCorta } from "@/lib/parametros";
@@ -45,7 +45,7 @@ export default async function PaginaReunionMensual({ params, searchParams }: { p
     reunionEnFoco(hoy),
     reunionesEntre(masDias(hoy, -190), masDias(hoy, 70)),
     mesesDeReunion(),
-    mensajesCliente(["servicioMensual"]),
+    mensajesExtra(["servicioMensual"]),
   ]);
   const mes = MES_SERVICIO.test(pedido ?? "") ? pedido! : (foco?.mes ?? hoy.slice(0, 7));
   const [fechas, situacion, lista] = await Promise.all([fechasDelMes(mes), situacionDeReunion(mes), listaDeReunion(mes)]);
@@ -65,10 +65,10 @@ export default async function PaginaReunionMensual({ params, searchParams }: { p
             </Suspense>
             {situacion !== "sin_reunion" && <MenuExportar documentos={[{ tipo: "lista-reunion", etiqueta: te("docs.meetingAttendance"), params: { mes } }]} />}
             {configura && (
-              <NextIntlClientProvider messages={mensajes}>
+              <TextosDePantalla messages={mensajes}>
                 <NuevaExcusa equipo={{ mes, estudiantes: lista.map((c) => ({ id: c.id, nombre: c.nombre })) }} />
                 <ConfigurarReunion key={mes} mes={mes} meses={meses} />
-              </NextIntlClientProvider>
+              </TextosDePantalla>
             )}
           </>
         }
@@ -77,9 +77,9 @@ export default async function PaginaReunionMensual({ params, searchParams }: { p
       {situacion === "sin_reunion" ? (
         <EmptyState icon={CalendarDays} title={t("noHay")} description={configura ? t("noHayConfigura") : t("noHayPide")} readOnly />
       ) : (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <ListaReunion key={mes} mes={mes} inicial={lista} modo={modo} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
     </PageContainer>
   );

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Palette } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { SelectorApariencia } from "@/components/apariencia/selector-apariencia";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirUsuario } from "@/lib/auth";
 
 export async function generateMetadata({
@@ -33,7 +33,7 @@ export default async function PaginaConfiguracionApariencia({
 
   const [t, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "profile.appearance" }),
-    mensajesCliente(["profile"]),
+    mensajesExtra(["profile"]),
   ]);
 
   return (
@@ -48,9 +48,9 @@ export default async function PaginaConfiguracionApariencia({
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <NextIntlClientProvider messages={mensajes}>
+          <TextosDePantalla messages={mensajes}>
             <SelectorApariencia />
-          </NextIntlClientProvider>
+          </TextosDePantalla>
         </CardContent>
       </Card>
     </div>

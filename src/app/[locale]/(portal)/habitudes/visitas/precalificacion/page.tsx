@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -11,7 +10,8 @@ import { AnotarEstudiantes } from "@/components/habitudes/precalificacion/anotar
 import { ListaPrecalificacion, type FilaPrecalificacion } from "@/components/habitudes/precalificacion/lista-precalificacion";
 import { SubirRecords } from "@/components/habitudes/precalificacion/subir-records";
 import { Camera, FileScan, Info, School } from "@/components/ui/icon";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { coincideNombre } from "@/lib/coincide-nombre";
 import { hayClaveIA, proveedorActivo } from "@/lib/modelo-ia";
@@ -55,7 +55,7 @@ export default async function PaginaPrecalificacion({
     liceosParaPrecalificar(quien),
     visitaParaReclutar(filtros.visita),
     parametros(),
-    mensajesCliente(["precalificacion", "estados", "appUi"]),
+    mensajesExtra(["precalificacion", "estados", "appUi"]),
   ]);
 
   const filas = todas.map((p) => ({
@@ -86,7 +86,7 @@ export default async function PaginaPrecalificacion({
 
   return (
     <PageContainer className="space-y-6">
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PageHeader
           title={t("titulo")}
           subtitle={
@@ -134,7 +134,7 @@ export default async function PaginaPrecalificacion({
         ) : (
           <EmptyState icon={School} title={t("sinLiceos")} description={t("sinLiceosAyuda")} readOnly />
         )}
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

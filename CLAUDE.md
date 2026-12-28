@@ -26,6 +26,7 @@ npm run build          # build + tipos
 npm run i18n:check     # claves de es.json y en.json simétricas y existentes
 npm run audit:ui       # colores fuera de la marca y hex sueltos
 npm run audit:seguridad # toda acción, página y ruta con puerta; SQL sin interpolar
+npm run audit:mensajes # cada pantalla recibe los textos que usan sus componentes cliente
 npm run db:migrate     # migraciones de db/migrations (idempotente)
 npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:portales
 ```
@@ -59,6 +60,8 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
    pestaña) en marca y no en negro, y radios 12/16/24 (`control`/`card`/`hoja`).
 2. **i18n:** todo texto visible va en `messages/es.json` **y** `messages/en.json`.
    Cero cadenas literales en JSX.
+   En el portal, los textos de un componente cliente se dan con `<TextosDePantalla messages={await mensajesExtra([…])}>`
+   (suma a lo del armazón), nunca con `NextIntlClientProvider` (lo reemplaza). `npm run audit:mensajes` avisa si falta uno.
 3. **SQL:** parametrizado con `consultar` / `consultarUna` / `enTransaccion`
    (`src/lib/db.ts`). Nada de interpolar valores.
 4. **RBAC:** cada pantalla y cada acción con `requerirUsuario` / `requerirRol` /
@@ -175,5 +178,5 @@ lo destructivo dentro de ⋯; ver `docs/ux-rules.md`. Donde choque con las regla
 
 ## Antes de terminar
 
-`npm run lint && npm run build && npm run i18n:check && npm run audit:ui && npm run audit:seguridad`,
+`npm run lint && npm run build && npm run i18n:check && npm run audit:ui && npm run audit:seguridad && npm run audit:mensajes`,
 y actualiza `docs/estado/pendientes.md` con lo que se cierra o aparece.

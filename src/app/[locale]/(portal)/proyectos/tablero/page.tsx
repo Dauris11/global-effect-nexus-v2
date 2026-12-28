@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { UsersRound } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { MenuMasAcciones } from "@/components/app/menu-mas-acciones";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { GestionProyectos } from "@/components/operaciones/gestion-proyectos";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import {
   usuarioTienePermiso,
@@ -52,7 +52,7 @@ export default async function PaginaProyectos({
   const [t, proyectos, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "admin" }),
     proyectosConAvance(),
-    mensajesCliente(["admin"]),
+    mensajesExtra(["admin"]),
   ]);
 
   return (
@@ -67,13 +67,13 @@ export default async function PaginaProyectos({
         }
       />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <GestionProyectos
           proyectos={proyectos}
           puedeEscribir={usuarioTienePermiso(usuario, "operaciones.escribir")}
           abrirAlta={accion === "nuevo"}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

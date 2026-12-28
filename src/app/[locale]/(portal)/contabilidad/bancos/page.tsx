@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Landmark } from "lucide-react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -12,7 +11,8 @@ import { Monto } from "@/components/contabilidad/comun";
 import { Badge } from "@/components/ui/badge";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
@@ -53,7 +53,7 @@ export default async function PaginaBancos({
     cuentasConSaldo(),
     tasaVigente(),
     tasasActualizadasHoy(),
-    mensajesCliente(["contab"]),
+    mensajesExtra(["contab"]),
   ]);
   const activas = cuentas.filter((c) => c.estado === "activa");
   const hoy = claveDia();
@@ -61,7 +61,7 @@ export default async function PaginaBancos({
   const puedeTransferir = usuarioTienePermiso(usuario, "contabilidad.aprobar") && activas.length > 1;
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <div className="space-y-6 animate-entrada">
         <EncabezadoPagina
           titulo={
@@ -205,6 +205,6 @@ export default async function PaginaBancos({
           </>
         )}
       </div>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

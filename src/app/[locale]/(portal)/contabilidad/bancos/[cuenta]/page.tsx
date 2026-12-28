@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckCircle2, ChevronLeft, Download, ListChecks, Rows3, Scale, XCircle } from "lucide-react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { BotonAnularPartida, Conciliador } from "@/components/contabilidad/bancos/conciliador";
@@ -20,7 +19,8 @@ import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { FilaChips } from "@/components/ui/fila-chips";
 import { TooltipAyuda } from "@/components/ui/tooltip-ayuda";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { numeroDocumento } from "@/lib/contabilidad/formato";
@@ -87,7 +87,7 @@ export default async function PaginaCuentaBanco({
   const [t, tc, mensajes, formatos, auxiliares, solicitudesPendientes, opcionesTx] = await Promise.all([
     getTranslations({ locale, namespace: "contab.conciliacion" }),
     getTranslations({ locale, namespace: "contab" }),
-    mensajesCliente(["contab", "common"]),
+    mensajesExtra(["contab", "common"]),
     concilia ? formatosEstadoBanco(true) : Promise.resolve([]),
     cuentasAuxiliaresDeActivo(),
     solicitudesCambioBanco(cuenta.id, esContabilidad ? undefined : usuario.id),
@@ -103,7 +103,7 @@ export default async function PaginaCuentaBanco({
         {tc("bancos.titulo")}
       </Link>
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <EncabezadoPagina
           titulo={
             <span className="inline-flex items-center gap-2">
@@ -141,7 +141,7 @@ export default async function PaginaCuentaBanco({
             </div>
           }
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
 
       <FilaChips etiqueta={t("vistas")}>
         {VISTAS.map((v) => (
@@ -156,26 +156,26 @@ export default async function PaginaCuentaBanco({
       </FilaChips>
 
       {vista === "movimientos" && (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <VistaMovimientos
             cuentaId={cuenta.id}
             moneda={cuenta.moneda}
             crudo={crudo}
             idioma={idioma}
           />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
 
       {vista === "conciliar" && (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <VistaConciliar cuentaId={cuenta.id} moneda={cuenta.moneda} concilia={concilia} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
 
       {vista === "conciliadas" && (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <VistaConciliadas cuentaId={cuenta.id} moneda={cuenta.moneda} concilia={concilia} idioma={idioma} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
     </div>
   );

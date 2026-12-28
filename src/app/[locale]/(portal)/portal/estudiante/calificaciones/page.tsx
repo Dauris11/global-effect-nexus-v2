@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { CalendarRange, Layers } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { HistorialAcademico } from "@/components/academico/historial-academico";
@@ -11,7 +10,8 @@ import { Seccion } from "@/components/estudiante/seccion";
 import { PanelConPestanas } from "@/components/layout/panel-con-pestanas";
 import { FilaPildoras, PildoraFiltro } from "@/components/app/pildora-filtro";
 import { StatCard } from "@/components/ui/stat-card";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirRol } from "@/lib/auth";
 import { resumenDePeriodo, unirHistorial } from "@/lib/historial-academico";
 import { indiceDelEstudiante } from "@/server/academico/indice";
@@ -61,7 +61,7 @@ export default async function PaginaCalificaciones({
 
   const [t, mensajes, enCurso, cuatrimestres, legado, historial360, record, indiceNativo] = await Promise.all([
     getTranslations({ locale, namespace: "studentPortal" }),
-    mensajesCliente(["studentPortal", "historialNotas", "estados"]),
+    mensajesExtra(["studentPortal", "historialNotas", "estados"]),
     materiasEnCursoConTareas(id),
     materiasConTareasPorCuatrimestre(id),
     notasDelEstudiante(id),
@@ -81,9 +81,9 @@ export default async function PaginaCalificaciones({
 
   const contenidoEnCurso = (
     <Seccion titulo={th("current.title")}>
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <MateriasEnCurso materias={enCurso} cuatrimestres={cuatrimestres} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </Seccion>
   );
 
@@ -97,13 +97,13 @@ export default async function PaginaCalificaciones({
         <StatCard variant="centrada" valor={`${general.aprobadas}/${general.materias}`} etiqueta={t("stats.passed")} />
       </div>
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <GraficoEvolucionCalificaciones
           periodos={periodos
             .map((p) => ({ nombre: p.clave, promedio: resumenDePeriodo(p.materias).promedioCarrera, materias: p.materias.filter((m) => m.origen === "universidad").length }))
             .filter((p): p is { nombre: string; promedio: number; materias: number } => p.promedio !== null)}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
 
       {periodos.length > 1 && (
         <FilaPildoras etiqueta={th("history.title")}>

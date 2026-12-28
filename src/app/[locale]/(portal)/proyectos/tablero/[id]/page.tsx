@@ -12,7 +12,6 @@ import { requerirPermiso, requerirUsuario } from "@/lib/auth";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -20,7 +19,8 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { ActividadesProyecto } from "@/components/operaciones/actividades-proyecto";
 import { EquipoProyecto } from "@/components/operaciones/equipo-proyecto";
 import { GanttBase } from "@/components/ui/gantt-base";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { moverBarra } from "@/server/calendario/acciones-gantt";
 import { hoyEnLaBase } from "@/server/calendario/gantt";
 import { esIncoherente, tramoDe, type SeccionTiempo } from "@/lib/linea-tiempo";
@@ -67,11 +67,11 @@ export default async function PaginaDetalleProyectoGantt({
 
   // El equipo solo lo ve y lo toca coordinación: es reparto de trabajo.
   const [equipo, personas, mensajes] = puedeEditar
-    ? await Promise.all([equipoDeProyecto(id), usuariosAsignables(), mensajesCliente(["torre"])])
+    ? await Promise.all([equipoDeProyecto(id), usuariosAsignables(), mensajesExtra(["torre"])])
     : [null, [], null];
   const [actividades, mensajesAdmin, tareasProyecto] = await Promise.all([
     actividadesDeProyecto(id),
-    mensajesCliente(["admin"]),
+    mensajesExtra(["admin"]),
     tareasDelTablero({ usuarioId: usuario.id, puedeTodo: puedeEditar, proyectoId: id }),
   ]);
 
@@ -186,14 +186,14 @@ export default async function PaginaDetalleProyectoGantt({
         </div>
       </div>
 
-      <NextIntlClientProvider messages={mensajesAdmin}>
+      <TextosDePantalla messages={mensajesAdmin}>
         <ActividadesProyecto
           proyectoId={id}
           actividades={actividades}
           personas={personas}
           puedeEscribir={puedeEditar}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
 
       <TareasPorActividad tareas={tareasProyecto} actividades={actividades} />
 
@@ -208,9 +208,9 @@ export default async function PaginaDetalleProyectoGantt({
       )}
 
       {equipo && mensajes && (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <EquipoProyecto proyectoId={id} equipo={equipo} personas={personas} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
     </div>
   );

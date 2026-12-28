@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { AlertCircle, GanttChartSquare, ShieldAlert } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
-import { NextIntlClientProvider } from "next-intl";
 
 import { Calendario } from "@/components/calendario/calendario";
 import { FiltrosLineaTiempo } from "@/components/linea-tiempo/filtros-linea-tiempo";
@@ -12,7 +11,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { EmptyState } from "@/components/app/empty-state";
 import { GanttBase } from "@/components/ui/gantt-base";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirUsuario } from "@/lib/auth";
 import { esVistaCalendario } from "@/lib/calendario";
 import { claveDia, claveMes } from "@/lib/fechas";
@@ -103,13 +103,13 @@ export default async function PaginaGantt({
    */
   if (esVistaCalendario(vista)) {
     const mes = /^\d{4}-\d{2}$/.test(mesPedido ?? "") ? mesPedido! : claveMes();
-    const [entradas, mensajes] = await Promise.all([entradasDelCalendario(usuario, mes), mensajesCliente(["calendar"])]);
+    const [entradas, mensajes] = await Promise.all([entradasDelCalendario(usuario, mes), mensajesExtra(["calendar"])]);
 
     return (
       <div className="animate-entrada space-y-5">
         <PageHeader title={t("gantt.title")} />
         <SelectorVistaTiempo actual={vista === "semana" ? "semana" : vista === "dia" ? "dia" : "gantt"} etiquetas={etiquetasVista} />
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <Calendario
             entradas={entradas}
             mes={mes}
@@ -117,7 +117,7 @@ export default async function PaginaGantt({
             hoy={claveDia()}
             puedeCrear={usuarioTienePermiso(usuario, "operaciones.escribir")}
           />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       </div>
     );
   }

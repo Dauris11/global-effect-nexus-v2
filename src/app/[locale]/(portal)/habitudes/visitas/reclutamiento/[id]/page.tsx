@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CalendarDays, Camera, Info, Mic, Pencil, School } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { AvatarPersona, PersonaConFoto } from "@/components/app/avatar-persona";
@@ -17,7 +16,8 @@ import { NivelReclutado } from "@/components/habitudes/reclutamiento/nivel-reclu
 import { ResumenFicha } from "@/components/habitudes/reclutamiento/resumen-ficha";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { completitud, ESTADOS_CON_NIVEL, ETIQUETA_CAMPO } from "@/lib/reclutamiento";
@@ -51,7 +51,7 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
   const [t, { candidato: c, esDirector }, mensajes, seguimiento, nivel, valores] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     candidatoReclutamiento(id),
-    mensajesCliente(["habitudes", "records", "appUi"]),
+    mensajesExtra(["habitudes", "records", "appUi"]),
     seguimientoDelReclutado(id),
     nivelDelReclutado(id),
     parametros(),
@@ -166,21 +166,21 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
 
       {/* La entrevista la decide quien la hizo: la lista ya solo le trae sus fichas (o todas, al director). */}
       {c.estado === "entrevistado" && (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <DecisionEntrevista id={c.id} nombre={c.nombre} condiciones={<CondicionesDeVida ficha={c.ficha} />} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
 
       {(nivel || ESTADOS_CON_NIVEL.includes(c.estado)) && (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <NivelReclutado id={c.id} valor={nivel} editable={ESTADOS_CON_NIVEL.includes(c.estado)} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
 
       {decide && c.estado === "reclutado" && (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <DecisionReclutado id={c.id} nombre={c.nombre} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
 
       <CaminoReclutado locale={locale} estado={c.estado} creado={c.creado} etapas={seguimiento.etapas} />
@@ -193,10 +193,10 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
 }
 
 /** El botón de imprimir es cliente y necesita sus textos. */
-function BotonImprimirCliente({ mensajes }: { mensajes: Awaited<ReturnType<typeof mensajesCliente>> }) {
+function BotonImprimirCliente({ mensajes }: { mensajes: Awaited<ReturnType<typeof mensajesExtra>> }) {
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <BotonImprimir />
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

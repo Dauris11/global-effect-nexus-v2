@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { PanelCombustible } from "@/components/transporte/panel-combustible";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -28,11 +28,11 @@ export default async function PaginaCombustible() {
     rendimientoPorMes(),
     ultimoOdometro(),
     origenesCombustible(),
-    mensajesCliente(["transport", "estados"]),
+    mensajesExtra(["transport", "estados"]),
   ]);
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <PageContainer className="animate-entrada space-y-6">
         <PageHeader title={t("titulo")} />
         <PanelCombustible
@@ -46,6 +46,6 @@ export default async function PaginaCombustible() {
           puedeAnular={usuarioTienePermiso(usuario, "contabilidad.aprobar")}
         />
       </PageContainer>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

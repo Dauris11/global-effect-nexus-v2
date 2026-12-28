@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -8,7 +7,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { ListaEnvios, NuevoEnvio } from "@/components/reportes/envios-reportes";
 import { CalendarClock } from "@/components/ui/icon";
 import { redirigir } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirUsuario } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { REPORTES_ENVIABLES } from "@/lib/reportes-envio";
@@ -35,17 +35,17 @@ export default async function PaginaEnviosReportes({ params }: { params: Promise
     getTranslations({ locale, namespace: "reports.menu" }),
     enviosProgramados(administra ? null : usuario.id),
     administra ? equipo() : Promise.resolve([]),
-    mensajesCliente(["reports"]),
+    mensajesExtra(["reports"]),
   ]);
   const activas = personas.filter((p) => p.activo && p.id !== usuario.id).map((p) => ({ id: p.id, nombre: p.nombre }));
   const nuevo = <NuevoEnvio yo={usuario.id} reportes={mios.map((clave) => ({ clave, nombre: tm(clave) }))} personas={administra ? [{ id: usuario.id, nombre: usuario.nombre }, ...activas] : []} />;
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <PageContainer className="space-y-6">
         <PageHeader title={t("titulo")} subtitle={t("intro")} primaryAction={envios.length > 0 ? nuevo : undefined} />
         {envios.length === 0 ? <EmptyState icon={CalendarClock} title={t("vacio")} action={nuevo} readOnly /> : <ListaEnvios envios={envios} nombres={Object.fromEntries(REPORTES_ENVIABLES.map((r) => [r, tm(r)]))} />}
       </PageContainer>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

@@ -1,13 +1,13 @@
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { TableroTareas } from "@/components/operaciones/tablero-tareas";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirUsuario } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import {
@@ -49,7 +49,7 @@ export default async function PaginaTareas({
     puedeEscribir ? proyectosSimples() : Promise.resolve([]),
     puedeEscribir ? actividadesSimples() : Promise.resolve([]),
     puedeEscribir ? usuariosAsignables() : Promise.resolve([]),
-    mensajesCliente(["admin"]),
+    mensajesExtra(["admin"]),
   ]);
 
   return (
@@ -72,9 +72,9 @@ export default async function PaginaTareas({
           ))}
         </nav>
       )}
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <TableroTareas tareas={tareas} proyectos={proyectos} actividades={actividades} personas={personas} puedeEscribir={puedeEscribir} soloMias={!asignadas} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

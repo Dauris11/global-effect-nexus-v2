@@ -14,7 +14,6 @@ import {
   Wrench,
   XCircle,
 } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/app/status-badge";
@@ -23,7 +22,8 @@ import { EntityLink } from "@/components/acciones/entity-link";
 
 import { Button } from "@/components/ui/button";
 import { EtiquetaQrImprimible } from "@/components/inventario/etiqueta-qr-imprimible";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia, fechaDdMmYyyy } from "@/lib/fechas";
@@ -47,7 +47,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
     getTranslations({ locale, namespace: "admin.activoFormulario" }),
     obtenerActivoPorId(id),
     obtenerHistorialActivo(id),
-    mensajesCliente(["admin"]),
+    mensajesExtra(["admin"]),
   ]);
 
   if (!activo) {
@@ -298,7 +298,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
               <h2 className="text-sm font-bold text-tinta">{t("etiquetaTitulo")}</h2>
             </div>
 
-            <NextIntlClientProvider messages={mensajes}>
+            <TextosDePantalla messages={mensajes}>
               <EtiquetaQrImprimible
                 codigo={activo.codigo}
                 nombre={activo.nombre}
@@ -306,7 +306,7 @@ export default async function PaginaDetalleActivo({ params }: PaginaDetalleActiv
                 numeroSerie={activo.numeroSerie}
                 ubicacion={activo.ubicacion}
               />
-            </NextIntlClientProvider>
+            </TextosDePantalla>
           </div>
         </div>
       </div>

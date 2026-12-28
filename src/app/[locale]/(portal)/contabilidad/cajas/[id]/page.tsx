@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Calculator } from "lucide-react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { DialogoConfigurarCaja } from "@/components/contabilidad/cajas/dialogo-configurar-caja";
@@ -12,7 +11,8 @@ import { TablaArqueos, TablaMovimientos } from "@/components/contabilidad/cajas/
 import { VistaCajaGeneral } from "@/components/contabilidad/cajas/vista-caja-general";
 import { Button } from "@/components/ui/button";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link, redirigir } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { esUuid } from "@/lib/contabilidad/formato";
@@ -79,11 +79,11 @@ export default async function PaginaDetalleCaja({
         cuentasTipoEgresoCaja(),
         listarSolicitudesFondoPendientes(id),
         listarUsuariosSolicitantes(),
-        mensajesCliente(["contab", "common"]),
+        mensajesExtra(["contab", "common"]),
       ]);
 
     return (
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <VistaCajaGeneral
           caja={caja}
           ingresos={movsGeneral.ingresos}
@@ -101,7 +101,7 @@ export default async function PaginaDetalleCaja({
           esSupervisor={esSupervisor}
           usuarioActualNombre={usuario.nombre}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     );
   }
 

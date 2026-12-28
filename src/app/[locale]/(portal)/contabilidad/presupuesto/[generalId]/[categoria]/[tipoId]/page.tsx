@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { VistaDetalleMensual } from "@/components/contabilidad/presupuesto/vista-detalle-mensual";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { esUuid } from "@/lib/contabilidad/formato";
 import { esCategoriaPresupuesto } from "@/lib/contabilidad/presupuesto";
@@ -46,7 +46,7 @@ export default async function PaginaDetalleMensual({
 
   const [detalle, mensajes] = await Promise.all([
     obtenerDetalleMensualArea(generalId, tipoId, categoria),
-    mensajesCliente(["contab", "estados", "common"]),
+    mensajesExtra(["contab", "estados", "common"]),
   ]);
   if (!detalle) notFound();
 
@@ -54,9 +54,9 @@ export default async function PaginaDetalleMensual({
 
   return (
     <PageContainer className="animate-entrada">
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <VistaDetalleMensual detalle={detalle} puedeRegistrar={puedeRegistrar} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

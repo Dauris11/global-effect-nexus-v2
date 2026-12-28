@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ChevronLeft, FileQuestion } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { FichaFamilia, FichaInformacion, FichaNivel, FichaPerfil, FichaSalud } from "@/components/expedientes/detalle/fichas";
@@ -30,7 +29,8 @@ import { PortadaExpediente } from "@/components/expedientes/portada-expediente";
 import { textosCatalogo, textosEdicion } from "@/components/expedientes/textos-edicion";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/app/empty-state";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
@@ -171,7 +171,7 @@ export default async function PaginaExpediente({
 
   // Todo se pide UNA vez: las pestañas son del cliente y no recargan la ficha.
   // Son las filas de UNA persona (unas decenas), no un agregado sobre la tabla.
-  const mensajes = await mensajesCliente(["records", "catalog", "recordLiceo", "costs", "estados", "historial360", "historialNotas", "sanciones"]);
+  const mensajes = await mensajesExtra(["records", "catalog", "recordLiceo", "costs", "estados", "historial360", "historialNotas", "sanciones"]);
   const [notas, historial360, inscripciones, asignaciones, cuenta, cuentasLibres, seguimiento, catalogo, arbol, archivos, record, indice, umbrales, cambios, catalogo360, sanciones, academias] = await Promise.all([
     notasDelEstudiante(expediente.id),
     historial360DelEstudiante(expediente.id),
@@ -228,7 +228,7 @@ export default async function PaginaExpediente({
   const inicial = (visibles as readonly string[]).includes(pedida) ? pedida : "info";
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
     <div className="animate-entrada space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <Button asChild variant="outline" size="sm" className="transition-transform hover:-translate-x-0.5">
@@ -394,6 +394,6 @@ export default async function PaginaExpediente({
         />
       )}
     </div>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

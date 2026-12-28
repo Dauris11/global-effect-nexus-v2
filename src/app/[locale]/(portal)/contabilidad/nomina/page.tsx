@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { FileText, History, Settings } from "lucide-react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { VistaNomina } from "@/components/contabilidad/nomina/vista-nomina";
 import { Button } from "@/components/ui/button";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -87,7 +87,7 @@ export default async function PaginaNomina() {
             AND cc.activa = true
           ORDER BY cj.nombre ASC`,
       ),
-      mensajesCliente(["contab", "estados", "common", "appUi"]),
+      mensajesExtra(["contab", "estados", "common", "appUi"]),
     ]);
 
   const cuentasBanco = [
@@ -137,7 +137,7 @@ export default async function PaginaNomina() {
         }
       />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <VistaNomina
           nominas={nominasActivas}
           nominaInicial={nominaInicial}
@@ -155,7 +155,7 @@ export default async function PaginaNomina() {
           anioActual={anioActual}
           mesActual={mesActual}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

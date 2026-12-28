@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { HubReuniones } from "@/components/reuniones/hub-reuniones";
 import { PageHeader } from "@/components/app/page-header";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { MAXIMO_SALA_NATIVA, MAXIMO_SIN_SERVIDOR } from "@/lib/reuniones";
@@ -52,14 +52,14 @@ export default async function PaginaReuniones({
     listarReuniones({ usuarioId: usuario.id, verTodas }),
     listarCandidatosParticipantes({ usuarioId: usuario.id, rol: usuario.rol }),
     metricasReuniones({ usuarioId: usuario.id, verTodas }),
-    mensajesCliente(["reuniones"]),
+    mensajesExtra(["reuniones"]),
   ]);
 
   return (
     <div className="animate-entrada space-y-6">
       <PageHeader title={t("title")} />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <HubReuniones
           reunionesIniciales={reuniones}
           candidatos={candidatos}
@@ -70,7 +70,7 @@ export default async function PaginaReuniones({
           maximoSala={sfuConfigurado() ? MAXIMO_SALA_NATIVA : MAXIMO_SIN_SERVIDOR}
           abrirAgendarAlCargar={agendar === "true" || agendar === "1"}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -9,7 +8,8 @@ import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { PanelAcademicoReportes } from "@/components/reportes/paneles-reportes";
 import { SelectorFiltro } from "@/components/reportes/selector-filtro";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { periodosSimples } from "@/server/academico/consultas";
 import { clases360, entregasDeClases360, inscritosDeClase360 } from "@/server/profesor/consultas";
@@ -41,7 +41,7 @@ export default async function Reporte360({
     getTranslations({ locale, namespace: "reports.menu" }),
     getTranslations({ locale, namespace: "reports.academicDoc" }),
     getTranslations({ locale, namespace: "academic.classes360" }),
-    mensajesCliente(["academic", "reports"]),
+    mensajesExtra(["academic", "reports"]),
     cifrasAcademicas(),
     promedioPorMateria360(periodoId),
     periodosSimples(),
@@ -77,9 +77,9 @@ export default async function Reporte360({
         ]}
       />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PanelAcademicoReportes porMateria={porMateria.map((fila) => ({ nombre: fila.clave, valor: fila.promedio }))} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
 
       {/* Las clases de 360, antes como tablero en modo reporte, ahora como tablas (dic 2026). */}
       <CifrasReporte

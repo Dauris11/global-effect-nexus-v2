@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { ChevronRight } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { SeguimientoViaje } from "@/components/transporte/seguimiento-viaje";
 import { PanelAdminTransporte } from "@/components/transporte/panel-admin-transporte";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import {
   listarRutasConParadas,
@@ -44,13 +44,13 @@ export default async function PaginaAdminTransporte({
     obtenerViajeEnVivo(),
     listarRutasConParadas(),
     obtenerResumenAdminTransporte(),
-    mensajesCliente(["transport", "estados"]),
+    mensajesExtra(["transport", "estados"]),
   ]);
 
   const paradasRuta = rutas[0]?.paradas ?? [];
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <PageContainer className="space-y-6">
         <PageHeader title={tAdmin("title")} />
 
@@ -73,6 +73,6 @@ export default async function PaginaAdminTransporte({
           </div>
         </details>
       </PageContainer>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

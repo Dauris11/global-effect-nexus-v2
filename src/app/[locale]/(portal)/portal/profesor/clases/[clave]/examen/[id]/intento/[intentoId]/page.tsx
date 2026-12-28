@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { RevisionDocente } from "@/components/examenes/revision-docente";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirDocencia } from "@/lib/auth";
 import { docenteDe } from "@/server/examenes/motor";
 import { intentoParaDocente } from "@/server/examenes/consultas";
@@ -25,7 +25,7 @@ export default async function PaginaIntentoDocente({ params }: { params: Promise
 
   const [t, mensajes, intento] = await Promise.all([
     getTranslations({ locale, namespace: "examenes" }),
-    mensajesCliente(["examenes"]),
+    mensajesExtra(["examenes"]),
     intentoParaDocente(docenteId, intentoId),
   ]);
   if (!intento || intento.estado === "en_curso") notFound();
@@ -44,9 +44,9 @@ export default async function PaginaIntentoDocente({ params }: { params: Promise
           </span>
         }
       />
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <RevisionDocente intento={intento} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

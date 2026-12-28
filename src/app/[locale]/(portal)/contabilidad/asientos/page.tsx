@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { NotebookPen, Plus } from "lucide-react";
 import { Suspense } from "react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -10,7 +9,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { FormularioProcesar } from "@/components/contabilidad/asientos/acciones";
 import { ListaAsientos } from "@/components/contabilidad/asientos/lista-asientos";
 import { Button } from "@/components/ui/button";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { TIPOS_ASIENTO } from "@/lib/contabilidad/asientos";
@@ -61,7 +61,7 @@ export default async function PaginaAsientos({
     asientos(filtro),
     conteosAsientos(filtro),
     periodos(),
-    mensajesCliente(["contab", "estados", "listas", "appUi", "common"]),
+    mensajesExtra(["contab", "estados", "listas", "appUi", "common"]),
   ]);
   const escribe = usuarioTienePermiso(usuario, "contabilidad.asiento_manual");
   const puedeProcesar = usuarioTienePermiso(usuario, "contabilidad.aprobar");
@@ -153,14 +153,14 @@ export default async function PaginaAsientos({
           <EmptyState readOnly icon={NotebookPen} title={t("vacio")} description={t("vacioTexto")} />
         )
       ) : (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           {procesaVarios ? (
             <FormularioProcesar pendientesIds={pendientesIds}>{lista}</FormularioProcesar>
           ) : (
             lista
           )}
           {filas.length > TOPE_ASIENTOS && <p className="text-meta">{t("tope", { n: TOPE_ASIENTOS })}</p>}
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
     </div>
   );

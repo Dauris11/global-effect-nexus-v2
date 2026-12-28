@@ -3,7 +3,6 @@ import { AgendaClase } from "@/components/estudiante/clases/agenda-clase";
 import { EntrarAClase } from "@/components/reuniones/clase-en-vivo";
 import { ClasesDadas } from "@/components/reuniones/clases-dadas";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -12,7 +11,8 @@ import { ListaAgrupada, type SeccionTareas } from "@/components/estudiante/clase
 import { PestanaAsistencia, PestanaCalificaciones } from "@/components/estudiante/clases/pestanas-clase";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/app/empty-state";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirRol } from "@/lib/auth";
 import {
   GRUPOS_TAREA,
@@ -72,7 +72,7 @@ export default async function PaginaDetalleClase({
   const [t, tLlamadas, mensajes, todas, sesiones, agenda] = await Promise.all([
     getTranslations({ locale, namespace: "studentClasses" }),
     getTranslations({ locale, namespace: "llamadas" }),
-    mensajesCliente(["studentClasses", "moodle"]),
+    mensajesExtra(["studentClasses", "moodle"]),
     tareasDelEstudiante(estudiante.id, idioma),
     asistenciaDeClase(estudiante.id, clase),
     agendaDeClase(clase, estudiante.id, usuario.id),
@@ -127,7 +127,7 @@ export default async function PaginaDetalleClase({
 
       {!clase.cerrada && <AgendaClase agenda={agenda} horario={clase.horario} idioma={idioma} />}
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <Tabs defaultValue="content">
           <TabsList>
             <TabsTrigger value="content">{t("detail.tabs.content")}</TabsTrigger>
@@ -160,7 +160,7 @@ export default async function PaginaDetalleClase({
             <PestanaAsistencia sesiones={sesiones} idioma={idioma} />
           </TabsContent>
         </Tabs>
-      </NextIntlClientProvider>
+      </TextosDePantalla>
       <ClasesDadas origen={clase.origen} claseId={clase.id} usuarioId={usuario.id} />
     </div>
   );

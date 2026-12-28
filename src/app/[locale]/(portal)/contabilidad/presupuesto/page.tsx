@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { VistaPresupuestosGenerales } from "@/components/contabilidad/presupuesto/vista-presupuestos-generales";
 import { TarjetaGraficoPresupuestoVsEjecutado } from "@/components/contabilidad/reportes/panel-graficos-contabilidad";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -30,12 +30,12 @@ export default async function PaginaPresupuesto() {
   const [generales, graficosPresupuesto, mensajes] = await Promise.all([
     listarPresupuestosGenerales(),
     obtenerPresupuestosGraficoContable(anioActual),
-    mensajesCliente(["contab", "estados", "common"]),
+    mensajesExtra(["contab", "estados", "common"]),
   ]);
 
   return (
     <PageContainer className="animate-entrada max-w-7xl space-y-6">
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <VistaPresupuestosGenerales
           generales={generales}
           anioActual={anioActual}
@@ -60,7 +60,7 @@ export default async function PaginaPresupuesto() {
             />
           </div>
         )}
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

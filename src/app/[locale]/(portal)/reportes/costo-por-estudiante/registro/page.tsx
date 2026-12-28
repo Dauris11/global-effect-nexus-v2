@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { ArrowLeft } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PanelRegistroCostos } from "@/components/costos/panel-registro-costos";
 import { SelectorEstudianteCosto } from "@/components/costos/selector-estudiante-costo";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/app/page-header";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { esUuid } from "@/lib/contabilidad/formato";
 import { Link } from "@/i18n/navigation";
@@ -44,14 +44,14 @@ export default async function PaginaRegistroCostos({
   const [t, estudiantes, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "costs.register" }),
     estudiantesParaCosto(),
-    mensajesCliente(["costs"]),
+    mensajesExtra(["costs"]),
   ]);
 
   const elegido = esUuid(estudiante) && estudiantes.some((e) => e.id === estudiante) ? estudiante : null;
   const datos = elegido ? await datosRegistroCostos(elegido) : null;
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <div className="animate-entrada space-y-6">
         <PageHeader
           title={t("title")}
@@ -69,6 +69,6 @@ export default async function PaginaRegistroCostos({
 
         {datos && puedeRegistrar && <PanelRegistroCostos datos={datos} />}
       </div>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

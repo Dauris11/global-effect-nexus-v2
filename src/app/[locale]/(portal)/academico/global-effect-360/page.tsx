@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 
 import { SubnavG360 } from "@/components/academico/subnav-g360";
 import { PageContainer } from "@/components/app/page-container";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { GestionClases360 } from "@/components/academico/gestion-clases-360";
 import { PageHeader } from "@/components/app/page-header";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirUsuario } from "@/lib/auth";
 import { NOTA_APROBADA } from "@/lib/notas";
 import {
@@ -105,7 +105,7 @@ export default async function PaginaClases360({
     asistenciaDeClases360(docenteId),
     periodosParaTareas360(docenteId),
     asignacionesDeClases360(docenteId),
-    mensajesCliente(["academic", "examenes"]),
+    mensajesExtra(["academic", "examenes"]),
     parametros(),
   ]);
 
@@ -151,7 +151,7 @@ export default async function PaginaClases360({
       />
       <SubnavG360 actual="classes" />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <GestionClases360
           clases={clases}
           inscritosPorClase={Object.fromEntries(porClase)}
@@ -170,7 +170,7 @@ export default async function PaginaClases360({
           seccionInicial={seccionInicial ?? null}
           notaMinima360={notaMinima360}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

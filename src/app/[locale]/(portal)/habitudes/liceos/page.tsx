@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Camera, Images, UserPlus } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
@@ -8,7 +7,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { GestionLiceos } from "@/components/habitudes/liceos/gestion-liceos";
 import { variantesBoton } from "@/components/ui/button-variantes";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -43,7 +43,7 @@ export default async function PaginaLiceosHabitudes({
     listarLiceosHabitudes({ incluirInactivos: true }),
     listarDocentesYEstudiantesParaAsignacion(),
     // El mapa usa `common.mapa`, que no viaja con los mensajes base.
-    mensajesCliente(["common"]),
+    mensajesExtra(["common"]),
   ]);
 
   return (
@@ -73,9 +73,9 @@ export default async function PaginaLiceosHabitudes({
         }
       />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <GestionLiceos liceos={liceos} docentes={asignacion.docentes} estudiantes={asignacion.estudiantes} hoy={claveDia()} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

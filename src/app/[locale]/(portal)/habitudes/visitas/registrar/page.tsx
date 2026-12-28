@@ -5,12 +5,12 @@ import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { FormularioVisita } from "@/components/habitudes/formulario-visita";
 import { redirect } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { claveDia } from "@/lib/fechas";
 import { listarLiceosHabitudes } from "@/server/habitudes/consultas";
 import { visitaPropiaAbierta } from "@/server/habitudes/visita-propia";
-import { NextIntlClientProvider } from "next-intl";
 
 export async function generateMetadata({
   params,
@@ -41,15 +41,15 @@ export default async function PaginaRegistrarVisita({
   const [t, liceos, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes" }),
     listarLiceosHabitudes(),
-    mensajesCliente(["habitudes"]),
+    mensajesExtra(["habitudes"]),
   ]);
 
   return (
     <PageContainer className="max-w-2xl space-y-6">
       <PageHeader title={visita?.estado === "completada" ? t("visitForm.addPhotos") : t("tabLogVisit")} />
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <FormularioVisita key={visita?.id ?? "nueva"} liceos={liceos} hoy={claveDia()} visita={visita} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

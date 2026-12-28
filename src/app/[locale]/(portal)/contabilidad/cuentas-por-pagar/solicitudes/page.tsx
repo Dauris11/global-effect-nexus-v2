@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { ClipboardList } from "lucide-react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { TablaSolicitudesCxp } from "@/components/contabilidad/cxp/tabla-solicitudes-cxp";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { consultar } from "@/lib/db";
 import { claveDia } from "@/lib/fechas";
@@ -85,7 +85,7 @@ export default async function PaginaSolicitudesCxp({
         WHERE estado::text IN ('activo', 'standby_tecnico', 'academia_liderazgo', 'suspendido')
         ORDER BY nombre`,
     ),
-    mensajesCliente(["contab", "requests", "estados"]),
+    mensajesExtra(["contab", "requests", "estados"]),
     retencionesFactura(),
   ]);
 
@@ -101,7 +101,7 @@ export default async function PaginaSolicitudesCxp({
     <PageContainer className="animate-entrada space-y-6">
       <PageHeader title={t("titulo")} />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         {filas.length === 0 ? (
           <EmptyState readOnly icon={ClipboardList} title={t("vacio")} />
         ) : (
@@ -120,7 +120,7 @@ export default async function PaginaSolicitudesCxp({
             puedeAprobar={puedeAprobar}
           />
         )}
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PanelPasaje } from "@/components/contabilidad/pasaje/panel-pasaje";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import {
@@ -41,7 +41,7 @@ export default async function PaginaPasajeContabilidad({
     listarSolicitudesPasaje(),
     listarFondosPasaje(),
     opcionesOrigenFondoPasaje(),
-    mensajesCliente(["contab", "requests", "estados", "common"]),
+    mensajesExtra(["contab", "requests", "estados", "common"]),
   ]);
 
   const puedeRegistrar = usuarioTienePermiso(usuario, "contabilidad.registrar");
@@ -49,7 +49,7 @@ export default async function PaginaPasajeContabilidad({
 
   return (
     <PageContainer className="animate-entrada space-y-6">
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PanelPasaje
           solicitudes={datos.solicitudes}
           historial={datos.historial}
@@ -59,7 +59,7 @@ export default async function PaginaPasajeContabilidad({
           puedeRegistrar={puedeRegistrar}
           tabInicial={tabInicial}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ChevronLeft, BookOpen } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
@@ -18,7 +17,8 @@ import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { PageHeader } from "@/components/app/page-header";
 import { EmptyState } from "@/components/app/empty-state";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -58,7 +58,7 @@ export default async function PaginaCarrera({
     getTranslations({ locale, namespace: "catalog" }),
     getTranslations({ locale, namespace: "export" }),
     pensumsDeCarrera(id),
-    mensajesCliente(["catalog"]),
+    mensajesExtra(["catalog"]),
   ]);
   const puedeEscribir = usuarioTienePermiso(usuario, "catalogo.escribir");
   const actual = pensums.find((p) => p.id === pensumElegido) ?? pensums[0] ?? null;
@@ -88,7 +88,7 @@ export default async function PaginaCarrera({
         }
       />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         {puedeEscribir && (
           <div className="flex flex-wrap gap-2">
             <FormPensum carreraId={id} />
@@ -169,7 +169,7 @@ export default async function PaginaCarrera({
             )}
           </>
         )}
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

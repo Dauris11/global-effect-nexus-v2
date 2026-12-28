@@ -17,6 +17,29 @@ import type { EstadoEntrevista } from "@/server/ia/entrevista-nucleo";
 
 const SIN_FICHA: Record<string, string> = {};
 
+/** Aparte y solo con guía: el dictado de un expediente en papel no recibe los textos de `guiaEntrevista`. */
+function AvisoObligatorias({ faltan }: { faltan: readonly string[] }) {
+  const t = useTranslations("guiaEntrevista");
+
+  return (
+    <div role="alert" className="text-body flex max-h-24 w-full shrink-0 items-start gap-2 overflow-y-auto rounded-control bg-marca-50 p-3 text-marca-700 lg:max-h-40">
+      <Info className="mt-0.5 size-4 shrink-0" />
+      <div>
+        <p className="font-semibold">{t("faltan", { n: faltan.length })}</p>
+        <ul className="text-meta mt-1 list-disc pl-4">
+          {faltan.map((id) => (
+            <li key={id}>{t(`preguntas.${id}`)}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function TerminarSinEllas() {
+  return useTranslations("guiaEntrevista")("terminarSinEllas");
+}
+
 /**
  * Entrevista de ingreso con Elly (dic 2026): Elly escucha la entrevista a un estudiante nuevo, la transcribe en vivo
  * y, al terminar, propone los datos de la ficha. A pantalla completa, como la conversación por voz.
@@ -52,7 +75,6 @@ export function EntrevistaElly({
   dictado?: boolean;
 }) {
   const t = useTranslations("entrevistaElly");
-  const tg = useTranslations("guiaEntrevista");
   const td = useTranslations("entrevistaElly.dictado");
   const propio = dictado ? td : t;
   const [abierta, setAbierta] = useState(abrirAlInicio);
@@ -197,19 +219,7 @@ export function EntrevistaElly({
                     </div>
                   )}
 
-                  {revisando && avisado && faltan.length > 0 && (
-                    <div role="alert" className="text-body flex max-h-24 w-full shrink-0 lg:max-h-40 items-start gap-2 overflow-y-auto rounded-control bg-marca-50 p-3 text-marca-700">
-                      <Info className="mt-0.5 size-4 shrink-0" />
-                      <div>
-                        <p className="font-semibold">{tg("faltan", { n: faltan.length })}</p>
-                        <ul className="text-meta mt-1 list-disc pl-4">
-                          {faltan.map((id) => (
-                            <li key={id}>{tg(`preguntas.${id}`)}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  )}
+                  {revisando && avisado && faltan.length > 0 && <AvisoObligatorias faltan={faltan} />}
 
                   {(error || voz.error) && (
                     <p role="alert" className="text-body bg-tinta text-background flex w-full items-start gap-2 rounded-control p-3">
@@ -233,7 +243,7 @@ export function EntrevistaElly({
                     {revisando || cerrando ? (
                       <Button type="button" size="lg" onClick={terminar} cargando={cerrando} disabled={voz.transcribiendo}>
                         <Sparkles className="size-4" />
-                        {avisado && faltan.length > 0 ? tg("terminarSinEllas") : propio("terminar")}
+                        {avisado && faltan.length > 0 ? <TerminarSinEllas /> : propio("terminar")}
                       </Button>
                     ) : (
                       <Button type="button" size="lg" onClick={pausar}>

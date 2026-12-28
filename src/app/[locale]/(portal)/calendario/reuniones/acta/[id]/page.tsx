@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
@@ -8,7 +7,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { ActaReunion } from "@/components/reuniones/acta-reunion";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirUsuario } from "@/lib/auth";
 import { claveDia, fechaLarga } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
@@ -35,7 +35,7 @@ export default async function PaginaActa({ params }: { params: Promise<{ locale:
   const { dirige } = reunion;
   const [t, mensajes, filas, frases, grabaciones, invitados, { tareas, personas }] = await Promise.all([
     getTranslations({ locale, namespace: "actaReunion" }),
-    mensajesCliente(["actaReunion", "salaNativa", "export"]),
+    mensajesExtra(["actaReunion", "salaNativa", "export"]),
     dirige ? asistenciaDeReunion(id) : [],
     dirige ? transcripcionDeReunion(id) : [],
     grabacionesDeReunion(id),
@@ -45,7 +45,7 @@ export default async function PaginaActa({ params }: { params: Promise<{ locale:
 
   return (
     <PageContainer className="space-y-6">
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PageHeader
           title={reunion.titulo}
           subtitle={`${fechaLarga(reunion.fecha, locale === "en" ? "en" : "es")} · ${reunion.hora_inicio}–${reunion.hora_fin} · ${reunion.organizador_nombre}`}
@@ -73,7 +73,7 @@ export default async function PaginaActa({ params }: { params: Promise<{ locale:
           creaTareas={usuarioTienePermiso(usuario, "operaciones.escribir")}
           hoy={claveDia()}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ChevronRight, FileUp } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { FormularioCarga } from "@/components/universidades/carga-calificaciones/formulario-carga";
@@ -8,7 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { cargasRecientes, universidadesParaCarga } from "@/server/universidades/carga-consultas";
 
@@ -37,7 +37,7 @@ export default async function PaginaSubirCalificaciones({
     getTranslations({ locale, namespace: "catalog.upload" }),
     universidadesParaCarga(),
     cargasRecientes(),
-    mensajesCliente(["catalog", "common"]),
+    mensajesExtra(["catalog", "common"]),
   ]);
   // Desde Estudiantes llega el valor del filtro (siglas, o el id): si no cuadra con
   // ninguna universidad activa, el selector queda vacío y se elige a mano.
@@ -52,13 +52,13 @@ export default async function PaginaSubirCalificaciones({
       <PageHeader
         title={t("title")}
         primaryAction={
-          <NextIntlClientProvider messages={mensajes}>
+          <TextosDePantalla messages={mensajes}>
             <FormularioCarga
               universidades={universidades}
               anioInicial={new Date().getFullYear()}
               universidadInicial={universidadInicial?.id ?? ""}
             />
-          </NextIntlClientProvider>
+          </TextosDePantalla>
         }
       />
 

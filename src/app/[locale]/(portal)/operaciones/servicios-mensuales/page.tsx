@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { ClipboardCheck, Users } from "@/components/ui/icon";
 import { Suspense } from "react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -20,7 +19,8 @@ import { Link } from "@/i18n/navigation";
 import { cumpleElMes } from "@/lib/servicio-mensual";
 import { excusasDelMes } from "@/server/bienestar/excusas";
 import { BotonImprimir } from "@/components/comida/boton-imprimir";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { becadosConGrupo, planillaDelMes, ultimosDoceMeses } from "@/server/bienestar/consultas";
@@ -67,7 +67,7 @@ export default async function PaginaServiciosMensuales({
     getTranslations({ locale, namespace: "export" }),
     situacionDeReunion(elegido),
     planillaDelMes(elegido),
-    mensajesCliente(["monthlyServices", "comida", "estados", "servicioMensual"]),
+    mensajesExtra(["monthlyServices", "comida", "estados", "servicioMensual"]),
     evidenciasDelMes(elegido),
     mesesDeReunion(),
     // El motivo de una excusa es personal: quien solo lee la planilla ve «Excusado» y nada más.
@@ -109,23 +109,23 @@ export default async function PaginaServiciosMensuales({
             <Suspense fallback={null}>
               <SelectorMes meses={meses} valor={elegido} etiqueta={t("month")} />
             </Suspense>
-            <NextIntlClientProvider messages={mensajes}>
+            <TextosDePantalla messages={mensajes}>
               {usuarioTienePermiso(usuario, "reuniones.pasar_lista") && situacion !== "sin_reunion" && <MenuExportar documentos={[{ tipo: "lista-reunion", etiqueta: te("docs.meetingAttendance"), params: { mes: elegido } }]} />}
               {puedeEscribir && <ConfigurarReunion key={elegido} mes={elegido} meses={configurables} />}
               {puedeEscribir && <NuevaExcusa equipo={{ mes: elegido, estudiantes: filas.map((f) => ({ id: f.estudiante_id, nombre: f.nombre })) }} />}
               {puedeAsignar && <AsignarGrupos estudiantes={becados} actual={Number(ajustes["becas.grupo_actual"])} />}
               <BotonImprimir />
-            </NextIntlClientProvider>
+            </TextosDePantalla>
           </>
         }
       />
       <p className="texto-meta hidden print:block">{elegido}</p>
 
       {puedeEscribir && (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <EvidenciasPorRevisar evidencias={porRevisar} />
           <ExcusasDelMes excusas={excusas} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
 
       <Suspense fallback={null}>
@@ -148,9 +148,9 @@ export default async function PaginaServiciosMensuales({
       {visibles.length === 0 ? (
         <EmptyState icon={Users} title={t("empty")} readOnly />
       ) : (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <PlanillaServicios filas={visibles} mes={elegido} puedeEscribir={puedeEscribir} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       )}
     </PageContainer>
   );

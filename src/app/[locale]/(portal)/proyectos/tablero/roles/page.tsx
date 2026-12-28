@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { MatrizProyectosRoles } from "@/components/operaciones/matriz-proyectos-roles";
 import { PageHeader } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { matrizProyectosRoles } from "@/server/colaborador/consultas";
 
@@ -39,7 +39,7 @@ export default async function PaginaProyectosRoles({
   const [t, matriz, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "colaborador" }),
     matrizProyectosRoles(),
-    mensajesCliente(["colaborador", "admin", "roles"]),
+    mensajesExtra(["colaborador", "admin", "roles"]),
   ]);
 
   return (
@@ -53,9 +53,9 @@ export default async function PaginaProyectosRoles({
         }
       />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <MatrizProyectosRoles proyectosIniciales={matriz} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

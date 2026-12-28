@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AlertCircle, CheckCircle2 } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { AccionesCarga, AsignarEstudiante } from "@/components/universidades/carga-calificaciones/acciones-revision";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/app/page-header";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { cargaPorId, estudiantesDeUniversidad, type CargaFila } from "@/server/universidades/carga-consultas";
 
@@ -39,7 +39,7 @@ export default async function PaginaRevisionCarga({ params }: { params: Promise<
   const [t, estudiantes, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "catalog.upload" }),
     abierta ? estudiantesDeUniversidad(carga.universidad.id) : Promise.resolve([]),
-    mensajesCliente(["catalog"]),
+    mensajesExtra(["catalog"]),
   ]);
 
   const ordenadas = [...carga.filas].sort((a, b) => (a.estudiante_nombre ?? "").localeCompare(b.estudiante_nombre ?? "") || a.orden - b.orden);
@@ -82,9 +82,9 @@ export default async function PaginaRevisionCarga({ params }: { params: Promise<
         <p className="font-medium">{t("review.unmatched")}</p>
         {leido(f)}
         {abierta && (
-          <NextIntlClientProvider messages={mensajes}>
+          <TextosDePantalla messages={mensajes}>
             <AsignarEstudiante cargaId={carga.id} filaId={f.id} estudiantes={estudiantes} />
-          </NextIntlClientProvider>
+          </TextosDePantalla>
         )}
       </div>
     );
@@ -141,9 +141,9 @@ export default async function PaginaRevisionCarga({ params }: { params: Promise<
       </ul>
 
       {abierta ? (
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <AccionesCarga cargaId={carga.id} hayProblemas={conProblemas > 0} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       ) : (
         <p className="texto-meta">{t(`review.closed.${carga.estado as "confirmada"}`)}</p>
       )}

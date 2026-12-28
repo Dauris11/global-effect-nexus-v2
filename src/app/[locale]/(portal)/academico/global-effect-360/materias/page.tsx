@@ -3,13 +3,13 @@ import { Suspense } from "react";
 
 import { SubnavG360 } from "@/components/academico/subnav-g360";
 import { PageContainer } from "@/components/app/page-container";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { GestionMaterias } from "@/components/academico/gestion-materias";
 import { FilterBar } from "@/components/app/filter-bar";
 import { PageHeader } from "@/components/app/page-header";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import {
   usuarioTienePermiso,
@@ -72,7 +72,7 @@ export default async function PaginaAcademicoMaterias({
     materiasGestionadas({ periodoId, busqueda }),
     periodosSimples(),
     docentesAsignables(),
-    mensajesCliente(["academic"]),
+    mensajesExtra(["academic"]),
   ]);
 
   const hayFiltro = Boolean(busqueda) || Boolean(periodoId);
@@ -97,7 +97,7 @@ export default async function PaginaAcademicoMaterias({
         />
       </Suspense>
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <GestionMaterias
           materias={recortarAlTope(filas)}
           periodos={periodos}
@@ -106,7 +106,7 @@ export default async function PaginaAcademicoMaterias({
           hayMas={hayMasQueElTope(filas)}
           hayFiltro={hayFiltro}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

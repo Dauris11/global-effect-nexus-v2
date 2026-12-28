@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -13,7 +12,8 @@ import { SeccionConocimiento } from "@/components/ia-admin/seccion-conocimiento"
 import { SeccionParametros } from "@/components/ia-admin/seccion-parametros";
 import { TarjetaVozElly } from "@/components/ia-admin/tarjeta-voz-elly";
 import { BarChart3, BookOpen, CreditCard, FileText, SlidersHorizontal, Wallet } from "@/components/ui/icon";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { redirect } from "@/i18n/navigation";
 import { requerirUsuario } from "@/lib/auth";
 import { PORTAL_POR_ROL, esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
@@ -74,7 +74,7 @@ export default async function PaginaIA({ params, searchParams }: { params: Promi
   const [t, tRoles, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "iaAdmin" }),
     getTranslations({ locale, namespace: "roles" }),
-    mensajesCliente(["iaAdmin", "executive", "roles", "estados", "servicios"]),
+    mensajesExtra(["iaAdmin", "executive", "roles", "estados", "servicios"]),
   ]);
   const nombreAgente = (clave: string) => (t.has(`agentNames.${clave}`) ? t(`agentNames.${clave}`) : clave);
   const editable = esRolTotal(usuario.rol);
@@ -91,7 +91,7 @@ export default async function PaginaIA({ params, searchParams }: { params: Promi
         />
       )}
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         {activa === "gastos" && <PanelGastos locale={locale} editable={editable} />}
         {activa === "consumo" && <SeccionConsumo {...filtros} />}
         {activa === "reporte" && <ReporteGastos locale={locale} />}
@@ -103,7 +103,7 @@ export default async function PaginaIA({ params, searchParams }: { params: Promi
           </div>
         )}
         {activa === "conocimiento" && <SeccionConocimiento usuario={usuario} visibles={visibles} t={t} nombreAgente={nombreAgente} />}
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

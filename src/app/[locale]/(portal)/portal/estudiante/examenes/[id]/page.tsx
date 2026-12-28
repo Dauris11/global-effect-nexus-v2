@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { PortadaExamen } from "@/components/examenes/portada-examen";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirRol } from "@/lib/auth";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { examenParaEstudiante } from "@/server/examenes/consultas";
@@ -25,7 +25,7 @@ export default async function PaginaExamenEstudiante({ params }: { params: Promi
 
   const [tc, mensajes, examen] = await Promise.all([
     getTranslations({ locale, namespace: "studentClasses" }),
-    mensajesCliente(["examenes"]),
+    mensajesExtra(["examenes"]),
     examenParaEstudiante(estudiante.id, id),
   ]);
   if (!examen) notFound();
@@ -36,9 +36,9 @@ export default async function PaginaExamenEstudiante({ params }: { params: Promi
         breadcrumb={[{ etiqueta: tc("tasks.title"), href: "/portal/estudiante/tareas" }, { etiqueta: examen.materia }]}
         title={examen.titulo}
       />
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PortadaExamen examen={examen} idioma={locale} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

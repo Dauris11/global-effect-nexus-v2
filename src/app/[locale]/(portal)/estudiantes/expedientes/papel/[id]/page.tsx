@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -8,7 +7,8 @@ import { RevisarPapel } from "@/components/expedientes/papel/revisar-papel";
 import { textosCatalogo, textosEdicion } from "@/components/expedientes/textos-edicion";
 import { Button } from "@/components/ui/button";
 import { FileQuestion, Loader2 } from "@/components/ui/icon";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { registrar } from "@/lib/auditoria";
@@ -61,14 +61,14 @@ export default async function PaginaRevisarPapel({ params }: { params: Promise<{
     buscarCoincidencias(borrador.valores, id),
     arbolCatalogo(),
     borradoresAbiertos(),
-    mensajesCliente(["expedientesPapel", "entrevistaElly"]),
+    mensajesExtra(["expedientesPapel", "entrevistaElly"]),
     // Igual que al abrir una ficha: trae la historia de vida y la salud de una persona, y queda quién la vio.
     registrar({ usuarioId: usuario.id, accion: "expediente_papel.consultado", entidad: "expediente_borrador", entidadId: id, datos: {} }),
   ]);
   const siguiente = cola.find((f) => f.id !== id && f.estado === "por_revisar" && (!borrador.grupo || f.grupo === borrador.grupo)) ?? cola.find((f) => f.id !== id && f.estado === "por_revisar");
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <div className="animate-entrada space-y-6">
         <PageHeader title={borrador.valores.nombre ?? t("revisar.titulo")} breadcrumb={migas} />
         <RevisarPapel
@@ -83,6 +83,6 @@ export default async function PaginaRevisarPapel({ params }: { params: Promise<{
           idioma={locale === "en" ? "en" : "es"}
         />
       </div>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ExternalLink } from "@/components/ui/icon";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -8,7 +7,8 @@ import { AnunciosHero } from "@/components/configuracion/anuncios-hero";
 import { FondoHero } from "@/components/configuracion/fondo-hero";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { anunciosParaAdmin, fondoDePortada } from "@/server/landing/consultas";
 
@@ -48,7 +48,7 @@ export default async function PaginaAnunciosLanding({
     // espacio que el proveedor del layout no manda al navegador: solo lleva los
     // cuatro del armazón. Sin esto la pantalla sale con las claves en crudo.
     // Los anidados REEMPLAZAN el subárbol, así que van los base también.
-    mensajesCliente(["announcements"]),
+    mensajesExtra(["announcements"]),
   ]);
 
   return (
@@ -65,12 +65,12 @@ export default async function PaginaAnunciosLanding({
         }
       />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <div className="space-y-8">
           <AnunciosHero anuncios={anuncios} />
           <FondoHero fondo={fondo} />
         </div>
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

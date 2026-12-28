@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { ChevronLeft } from "lucide-react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { VistaFormulariosNomina } from "@/components/contabilidad/nomina/vista-formularios-nomina";
 import { Button } from "@/components/ui/button";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { formatearFechaDdMmYyyy } from "@/lib/contabilidad/nomina-empleados";
@@ -68,7 +68,7 @@ export default async function PaginaFormulariosNomina({
     listarFormulariosTardanzas(),
     listarTiposNominaDisponibles(),
     obtenerTasasTssVigentes(hoyIso),
-    mensajesCliente(["contab", "estados", "common", "appUi"]),
+    mensajesExtra(["contab", "estados", "common", "appUi"]),
   ]);
 
   const tipoNormal = tiposNomina.find((x) => x.codigo === "normal");
@@ -87,7 +87,7 @@ export default async function PaginaFormulariosNomina({
         <PageHeader title={t("titulo")} subtitle={t("subtitulo")} />
       </div>
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <VistaFormulariosNomina
           empleados={empleados}
           bancos={bancos}
@@ -99,7 +99,7 @@ export default async function PaginaFormulariosNomina({
           anioActual={anioActual}
           mesActual={mesActual}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

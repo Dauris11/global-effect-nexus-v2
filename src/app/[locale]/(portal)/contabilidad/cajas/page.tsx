@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Wallet } from "lucide-react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { FormularioCaja } from "@/components/contabilidad/cajas/formulario-caja";
@@ -8,7 +7,8 @@ import { ModalSolicitudesCaja } from "@/components/contabilidad/cajas/modal-soli
 import { TarjetaCaja } from "@/components/contabilidad/cajas/tarjeta-caja";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import {
@@ -47,7 +47,7 @@ export default async function PaginaCajas({
       puedeCrear ? cuentasAuxiliaresDeActivo() : Promise.resolve([]),
       cuentasConSaldo(),
       listarSolicitudesFondoPendientes(),
-      mensajesCliente(["contab", "common"]),
+      mensajesExtra(["contab", "common"]),
     ]);
 
   const cuentasBancarias = cuentasBancoRaw
@@ -66,12 +66,12 @@ export default async function PaginaCajas({
         titulo={t("titulo")}
         acciones={
           <div className="flex flex-wrap items-center gap-2.5">
-            <NextIntlClientProvider messages={mensajes}>
+            <TextosDePantalla messages={mensajes}>
               <ModalSolicitudesCaja
                 solicitudes={solicitudesFondo}
                 puedeGestionar={usuarioTienePermiso(usuario, "contabilidad.aprobar")}
               />
-            </NextIntlClientProvider>
+            </TextosDePantalla>
             {puedeCrear && (
               <FormularioCaja
                 responsables={responsables}

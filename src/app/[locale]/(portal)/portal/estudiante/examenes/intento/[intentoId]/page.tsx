@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app/page-header";
 import { RevisionEstudianteVista } from "@/components/examenes/revision-estudiante";
 import { TomarExamen } from "@/components/examenes/tomar-examen";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirRol } from "@/lib/auth";
 import { estudianteDeUsuario } from "@/server/estudiantes/portal";
 import { examenParaEstudiante, intentoParaEstudiante, revisionParaEstudiante } from "@/server/examenes/consultas";
@@ -29,7 +29,7 @@ export default async function PaginaIntentoEstudiante({ params }: { params: Prom
 
   const [t, mensajes, intento] = await Promise.all([
     getTranslations({ locale, namespace: "examenes" }),
-    mensajesCliente(["examenes"]),
+    mensajesExtra(["examenes"]),
     intentoParaEstudiante(estudiante.id, intentoId),
   ]);
   if (!intento) notFound();
@@ -44,9 +44,9 @@ export default async function PaginaIntentoEstudiante({ params }: { params: Prom
           breadcrumb={[{ etiqueta: revision.titulo, href: `/portal/estudiante/examenes/${revision.asignacionId}` }, { etiqueta: t("results.attempt", { n: revision.numero }) }]}
           title={revision.titulo}
         />
-        <NextIntlClientProvider messages={mensajes}>
+        <TextosDePantalla messages={mensajes}>
           <RevisionEstudianteVista revision={revision} puedeOtro={examen?.puedeEmpezar ?? false} />
-        </NextIntlClientProvider>
+        </TextosDePantalla>
       </div>
     );
   }
@@ -54,9 +54,9 @@ export default async function PaginaIntentoEstudiante({ params }: { params: Prom
   return (
     <div className="space-y-4">
       <h1 className="text-section">{intento.titulo}</h1>
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <TomarExamen intento={intento} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </div>
   );
 }

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { ChevronLeft } from "lucide-react";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { VistaHistoricoNomina } from "@/components/contabilidad/nomina/vista-historico-nomina";
 import { Button } from "@/components/ui/button";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { listarNominas } from "@/server/contabilidad/nomina/consultas";
@@ -39,7 +39,7 @@ export default async function PaginaHistoricoNomina({
     getTranslations({ locale, namespace: "contab.nomina.historico" }),
     getTranslations({ locale, namespace: "contab.nomina" }),
     listarNominas({ estado: "pagada" }),
-    mensajesCliente(["contab", "estados", "common", "appUi"]),
+    mensajesExtra(["contab", "estados", "common", "appUi"]),
   ]);
 
   return (
@@ -55,9 +55,9 @@ export default async function PaginaHistoricoNomina({
         <PageHeader title={t("titulo")} subtitle={t("subtitulo")} />
       </div>
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <VistaHistoricoNomina nominas={nominasPagadas} />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
     </PageContainer>
   );
 }

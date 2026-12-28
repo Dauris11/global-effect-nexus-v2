@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/app/empty-state";
@@ -9,7 +8,8 @@ import { ColaPapel } from "@/components/expedientes/papel/cola-papel";
 import { SubirPapel } from "@/components/expedientes/papel/subir-papel";
 import { Button } from "@/components/ui/button";
 import { FileScan, Info } from "@/components/ui/icon";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { Link } from "@/i18n/navigation";
 import { requerirPermiso } from "@/lib/auth";
 import { hayClaveIA, proveedorActivo } from "@/lib/modelo-ia";
@@ -37,12 +37,12 @@ export default async function PaginaExpedientesEnPapel({ params, searchParams }:
     borradoresAbiertos({ grupo: elegido }),
     avancePorGrupo(),
     parametros(),
-    mensajesCliente(["expedientesPapel"]),
+    mensajesExtra(["expedientesPapel"]),
   ]);
   const enCola = avance.filter((g) => g.grupo && g.porRevisar + g.porLeer > 0);
 
   return (
-    <NextIntlClientProvider messages={mensajes}>
+    <TextosDePantalla messages={mensajes}>
       <div className="animate-entrada space-y-6">
         <PageHeader title={t("titulo")} primaryAction={<SubirPapel grupoActual={Number(ajustes["becas.grupo_actual"]) || 10} />} />
 
@@ -78,6 +78,6 @@ export default async function PaginaExpedientesEnPapel({ params, searchParams }:
           <AvanceGrupos grupos={avance} puedeEscribir />
         </section>
       </div>
-    </NextIntlClientProvider>
+    </TextosDePantalla>
   );
 }

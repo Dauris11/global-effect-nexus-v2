@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -10,7 +9,8 @@ import { CifrasReporte } from "@/components/reportes/cifras-reporte";
 import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { PanelAcademicoReportes } from "@/components/reportes/paneles-reportes";
 import { SelectorFiltro } from "@/components/reportes/selector-filtro";
-import { mensajesCliente } from "@/i18n/mensajes-cliente";
+import { mensajesExtra } from "@/i18n/mensajes-cliente";
+import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { requerirPermiso } from "@/lib/auth";
 import { BANDAS, UMBRAL_BANDA } from "@/lib/notas";
 import { AZUL, AZUL_OSCURO, NEUTRO, PELIGRO } from "@/lib/paleta";
@@ -49,7 +49,7 @@ export default async function ReporteAcademico({
     getTranslations({ locale, namespace: "reports.menu" }),
     getTranslations({ locale, namespace: "academic" }),
     getTranslations({ locale, namespace: "reports.academicDoc" }),
-    mensajesCliente(["academic", "reports"]),
+    mensajesExtra(["academic", "reports"]),
     cifrasAcademicas(),
     resumenDeNotas({ periodoId, umbrales: UMBRAL_BANDA }),
     periodosGestionados(),
@@ -89,11 +89,11 @@ export default async function ReporteAcademico({
         ]}
       />
 
-      <NextIntlClientProvider messages={mensajes}>
+      <TextosDePantalla messages={mensajes}>
         <PanelAcademicoReportes
           bandas={BANDAS.map((banda) => ({ nombre: tg(`gradeBand.${banda}` as never), valor: notas[banda], color: COLOR_BANDA[banda] }))}
         />
-      </NextIntlClientProvider>
+      </TextosDePantalla>
 
       {/* Períodos y materias, antes como tableros de gestión en modo reporte, ahora como tablas (dic 2026). */}
       <CifrasReporte
