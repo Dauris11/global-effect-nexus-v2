@@ -1,4 +1,4 @@
-import { ArrowUpRight, Bus, LogIn, Utensils } from "@/components/ui/icon";
+import { Bus, ChevronRight, Utensils } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
@@ -8,21 +8,13 @@ import { cn } from "@/lib/utils";
 import { parametros } from "@/server/parametros/consultas";
 
 /**
- * Accesos rápidos: tres tarjetas de cristal al pie del hero, sobre el video.
+ * Accesos rápidos al pie del hero: comida y transporte, que se usan sin iniciar sesión.
  *
- * Tres y no cuatro: «Solicitudes» pedía sesión y llevaba al mismo login que «Entrar al portal», así
- * que era el mismo destino dos veces. El orden es FIJO (portal, comida, transporte): quien viene a
- * inscribirse al comedor o a ver la guagua la busca por posición, no leyendo.
+ * Son enlaces sobre una línea fina y no tarjetas: tres cajas de cristal competían con el titular y en el teléfono ocupaban
+ * media pantalla. «Entrar al portal» no se repite aquí: es el botón principal, justo encima.
  *
- * Al señalar, la tarjeta se llena de blanco (`.acceso`, landing.css) y el texto pasa a tinta: el
- * cambio de color es la respuesta, sin que nada cambie de sitio.
- *
- * Tres columnas solo desde `lg`: en tableta cada tarjeta quedaba en 230 px, el título en tres líneas y la
- * hora del comedor cortada («Cerra…»), que es justo el dato que se viene a buscar. Por eso tampoco se trunca.
- *
- * El estado del comedor es texto con un punto de color y no una pastilla: sobre el video una pastilla
- * clara se ve como una etiqueta pegada encima. Los parámetros son `comedor.apertura` y
- * `comedor.cierre`; la hora es la de La Vega (`horaEnRD`), y la página se revalida cada 60 s.
+ * El estado del comedor es texto con un punto de color. Los parámetros son `comedor.apertura` y `comedor.cierre`; la hora
+ * es la de La Vega (`horaEnRD`), y la página se revalida cada 60 s.
  */
 export async function SeccionAcceso({ idioma }: { idioma: "es" | "en" }) {
   const t = await getTranslations("landing");
@@ -37,8 +29,7 @@ export async function SeccionAcceso({ idioma }: { idioma: "es" | "en" }) {
     ? t("mealOpenNow", { hora: horaCorta(p["comedor.cierre"], idioma) })
     : t("mealClosedNow", { hora: horaCorta(p["comedor.apertura"], idioma) });
 
-  const tarjetas = [
-    { clave: "portal", icono: LogIn, href: "/login" },
+  const accesos = [
     { clave: "meals", icono: Utensils, href: "/comida" },
     { clave: "transport", icono: Bus, href: "/transporte" },
   ] as const;
@@ -50,43 +41,25 @@ export async function SeccionAcceso({ idioma }: { idioma: "es" | "en" }) {
         {t("quickTitle")}
       </h2>
 
-      <ul aria-label={t("quickLabel")} className="grid gap-2.5 lg:grid-cols-3 lg:gap-4">
-        {tarjetas.map((tarjeta) => (
-          <li key={tarjeta.clave}>
-            <Link
-              href={tarjeta.href}
-              className="acceso group flex h-full items-center gap-3 rounded-card border border-white/20 bg-white/10 p-3.5 text-white backdrop-blur-xl focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none sm:gap-4 lg:p-5"
-            >
-              <span className="acceso-icono flex size-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 lg:size-12">
-                <tarjeta.icono aria-hidden className="size-5" />
-              </span>
-
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <b className="text-[15px] leading-tight font-bold lg:text-[17px]">{t(`quick_${tarjeta.clave}_title`)}</b>
-                <span className="acceso-detalle flex items-center gap-2 text-sm text-white/80">
-                  {tarjeta.clave === "meals" ? (
+      <ul aria-label={t("quickLabel")} className="border-t border-white/25 sm:flex sm:gap-x-12">
+        {accesos.map(({ clave, icono: Icono, href }) => (
+          <li key={clave} className="border-b border-white/15 last:border-b-0 sm:border-b-0">
+            <Link href={href} className="acceso flex min-h-16 items-center gap-3.5 rounded-control text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              <Icono aria-hidden className="size-5 shrink-0" />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <b className="enlace-raya self-start text-[15px] leading-tight font-semibold">{t(`quick_${clave}_title`)}</b>
+                <span className="flex items-center gap-2 text-sm text-white/85">
+                  {clave === "meals" ? (
                     <>
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "relative size-2 shrink-0 rounded-full",
-                          abierto ? "landing-vivo bg-status-success text-status-success" : "bg-status-warning",
-                        )}
-                      />
-                      <span>{textoComida}</span>
+                      <span aria-hidden className={cn("relative size-2 shrink-0 rounded-full", abierto ? "landing-vivo bg-status-success text-status-success" : "bg-status-warning")} />
+                      {textoComida}
                     </>
                   ) : (
-                    t(`quick_${tarjeta.clave}_go`)
+                    t(`quick_${clave}_go`)
                   )}
                 </span>
               </span>
-
-              <span
-                aria-hidden
-                className="acceso-flecha flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-full border border-white/25"
-              >
-                <ArrowUpRight className="size-[18px]" />
-              </span>
+              <ChevronRight aria-hidden className="acceso-flecha size-5 shrink-0" />
             </Link>
           </li>
         ))}

@@ -109,3 +109,15 @@ Prueba: `probar-roles.ts` comprueba que cada reporte conserva su dirección, su 
 - **Contabilidad:** la situación del estudiante junto a su nombre al elegirlo en una factura, una orden de compra o una solicitud por pagar.
 
 Prueba: `probar-accesos-aprobados-bd.ts`. Queda por decidir si hay siempre una academia por grupo: hoy el portal guarda las dos cosas por separado.
+
+## 8. Portada
+
+- **Accesos rápidos:** comida (con su horario) y transporte pasan de tres tarjetas a dos enlaces sobre una línea fina, siempre en la primera pantalla. «Entrar al portal» ya era el botón principal y no se repite debajo.
+- **Fondos:** las secciones claras van en hojas de esquinas redondeadas que se posan sobre las oscuras.
+- **Pie:** correo y ubicación a la izquierda; a la derecha tres listas: el portal, esta página y lo legal. Se quitó la frase que repetía el titular.
+- **Movimiento:** el titular terminaba de entrar a los 2,5 segundos y ahora en cerca de uno; las entradas al bajar son más cortas, los enlaces responden al pasar el ratón y al teclado, y con «reducir movimiento» nada se anima.
+- **Quitado por repetido:** la etiqueta «Qué puedes hacer» sobre su propia pregunta y el enlace «Accesos», que llevaba a la misma pantalla. En el teléfono, los iconos de comida y guagua de la barra salen al bajar.
+- **La sección de descargas no se tocó.**
+- La portada siempre se ve clara, también con el teléfono en oscuro: es una regla anterior de las páginas públicas y se mantuvo.
+
+Revisada en teléfono y computadora, en español e inglés y desde 320 px de ancho.

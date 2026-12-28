@@ -106,7 +106,8 @@ activos van en marca (no en negro); el lateral de `/inicio` son tarjetas con ico
   Nunca sombras teñidas de azul.
 - Las secciones se separan con espacio y con `border-linea`, no con cajas grises.
   **La portada es la excepción** (dic 2026): sus secciones se dividen por fondo, de borde a borde y sin degradado, con
-  `BANDA` de `components/landing/piezas.tsx` (`tinte`, `blanca`, `oscura` y `negra`, esta solo para el pie; nunca dos iguales seguidas).
+  `BANDA` de `components/landing/piezas.tsx` (`tinte`, `blanca`, `oscura` y `negra`, esta solo para el pie; nunca dos iguales seguidas). Las claras seguidas van en una hoja redondeada
+  (`HOJA`) que se posa sobre las oscuras.
 
 ## 4. Tipografía
 

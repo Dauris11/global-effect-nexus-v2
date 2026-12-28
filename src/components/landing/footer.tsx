@@ -1,100 +1,93 @@
 import Image from "next/image";
-import { ChevronRight } from "@/components/ui/icon";
 import { getTranslations } from "next-intl/server";
 
 import { ENTIDAD } from "@content/entidad";
 
-import { BANDA, CONTENEDOR } from "@/components/landing/piezas";
-import { variantesBoton } from "@/components/ui/button-variantes";
+import { BANDA, CONTENEDOR, DESPUES_DE_HOJA } from "@/components/landing/piezas";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
+type Enlace = { href: string; texto: string; ancla?: boolean };
+
 /**
- * Pie de la landing: una franja negra (`BANDA.negra`, pedido del usuario, dic 2026) que cierra la
- * página. Arriba, la llamada a entrar al portal para quien llegó hasta el final; abajo, las
- * anclas de la página y los enlaces legales.
+ * Pie de la landing: una franja negra (`BANDA.negra`, pedido del usuario, dic 2026) que cierra la página. Quién es y cómo
+ * escribirle a la izquierda; a la derecha, tres listas: el portal (lo que se viene a hacer), esta página y lo legal.
+ * No repite el titular del hero: quien llega aquí busca un enlace o el contacto.
  *
- * El negro no cambia con el tema, así que el blanco del texto y del logo se lee igual en claro y en
- * oscuro.
+ * El negro no cambia con el tema, así que el blanco del texto y del logo se lee igual en claro y en oscuro.
  *
  * Privacidad, Términos y Cookies son páginas reales (`(legal)`): la Ley 172-13 exige poder consultar
  * cómo se tratan los datos antes de entregarlos.
  */
 export async function Footer({ secciones = [] }: { secciones?: readonly { ancla: string; texto: string }[] } = {}) {
-  const t = await getTranslations("landingPie");
-  const tLanding = await getTranslations("landing");
-  const tComun = await getTranslations("common");
-  const anio = new Date().getFullYear();
+  const [t, tLanding, tComun] = await Promise.all([getTranslations("landingPie"), getTranslations("landing"), getTranslations("common")]);
+  const listas: { titulo: string; enlaces: Enlace[] }[] = [
+    {
+      titulo: t("portal"),
+      enlaces: [
+        { href: "/login", texto: tLanding("heroCta") },
+        { href: "/comida", texto: tLanding("quick_meals_title") },
+        { href: "/transporte", texto: tLanding("quick_transport_title") },
+      ],
+    },
+    { titulo: t("enEstaPagina"), enlaces: secciones.map((s) => ({ href: `#${s.ancla}`, texto: s.texto, ancla: true })) },
+    {
+      titulo: t("legal"),
+      enlaces: [
+        { href: "/privacidad", texto: t("privacidad") },
+        { href: "/terminos", texto: t("terminos") },
+        { href: "/cookies", texto: t("cookies") },
+      ],
+    },
+  ];
 
   return (
-    <footer className={BANDA.negra}>
+    <footer className={cn(BANDA.negra, DESPUES_DE_HOJA)}>
       <div className={CONTENEDOR}>
-        <div className="flex flex-col gap-6 border-b border-white/15 py-14 md:flex-row md:items-center md:justify-between md:py-20">
-          <p className="max-w-[560px] text-[30px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance md:text-[44px]">
-            {t("llamado")}
-          </p>
-          <Link href="/login" className={variantesBoton({ size: "lg", className: "boton-barrido boton-barrido-claro group/cta self-start md:self-auto" })}>
-            {tLanding("heroCta")}
-            <ChevronRight className="transition-transform duration-[160ms] group-hover/cta:translate-x-[3px] motion-reduce:transition-none" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-[1.4fr_1fr_1fr] md:py-14">
-          <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
-            <Image src="/logo-white.webp" alt={tComun("foundation")} width={720} height={157} className="h-10 w-auto self-start" />
-            <p className="mt-1 text-sm text-white/70">{t("ubicacion")}</p>
-            <a href={`mailto:${ENTIDAD.correo}`} className={cn(CLASE_ENLACE, "self-start")}>
-              {ENTIDAD.correo}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 py-14 md:py-20 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+          <div className="col-span-2 lg:col-span-1">
+            <Image src="/logo-white.webp" alt={tComun("foundation")} width={720} height={157} className="h-11 w-auto md:h-12" />
+            <a
+              href={`mailto:${ENTIDAD.correo}`}
+              className="mt-6 inline-flex min-h-11 items-center rounded-control text-lg font-semibold focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+            >
+              <span className="enlace-raya">{ENTIDAD.correo}</span>
             </a>
+            <p className="text-sm text-white/70">{t("ubicacion")}</p>
           </div>
 
-          {secciones.length > 0 && (
-            <nav aria-label={t("enEstaPagina")}>
-              <p className={CLASE_TITULO}>{t("enEstaPagina")}</p>
-              <ul className="flex flex-col">
-                {secciones.map((s) => (
-                  <li key={s.ancla}>
-                    <a href={`#${s.ancla}`} className={CLASE_ENLACE}>
-                      {s.texto}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
+          {listas
+            .filter((l) => l.enlaces.length > 0)
+            .map(({ titulo, enlaces }) => (
+              <nav key={titulo} aria-label={titulo}>
+                <p className="mb-2 text-sm font-semibold text-white">{titulo}</p>
+                <ul className="flex flex-col">
+                  {enlaces.map(({ href, texto, ancla }) => {
+                    const dentro = <span className="enlace-raya">{texto}</span>;
 
-          <nav aria-label={t("legal")}>
-            <p className={CLASE_TITULO}>{t("legal")}</p>
-            <ul className="flex flex-col">
-              <li>
-                <Link href="/privacidad" className={CLASE_ENLACE}>
-                  {t("privacidad")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/terminos" className={CLASE_ENLACE}>
-                  {t("terminos")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/cookies" className={CLASE_ENLACE}>
-                  {t("cookies")}
-                </Link>
-              </li>
-            </ul>
-          </nav>
+                    return (
+                      <li key={href}>
+                        {ancla ? (
+                          <a href={href} className={CLASE_ENLACE}>{dentro}</a>
+                        ) : (
+                          <Link href={href} className={CLASE_ENLACE}>{dentro}</Link>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            ))}
         </div>
 
         <p className="border-t border-white/15 py-6 text-meta text-white/70">
-          © {anio} {tComun("foundation")} · {t("derechos")}
+          © {new Date().getFullYear()} {tComun("foundation")} · {t("derechos")}
         </p>
       </div>
     </footer>
   );
 }
 
-const CLASE_TITULO = "mb-2 text-sm font-semibold text-white";
-
 /** Enlace del pie: 44 px de alto para el dedo; con ratón, 36, para que cada lista se lea como un grupo. */
 const CLASE_ENLACE =
-  "inline-flex min-h-11 items-center rounded-control text-sm text-white/75 pointer-fine:min-h-9 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none";
+  "inline-flex min-h-11 items-center rounded-control text-sm text-white/75 pointer-fine:min-h-9 transition-colors hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none";

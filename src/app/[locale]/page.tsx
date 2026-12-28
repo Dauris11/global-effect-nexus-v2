@@ -6,7 +6,7 @@ import { ENTIDAD, urlLocalizada, urlSitio, type Idioma } from "@content/entidad"
 import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
 import { Navbar } from "@/components/landing/navbar";
-import { BANDA, CabeceraPregunta, CONTENEDOR, SECCION } from "@/components/landing/piezas";
+import { ANTES_DE_HOJA, BANDA, CabeceraPregunta, CONTENEDOR, DESPUES_DE_HOJA, HOJA, SECCION } from "@/components/landing/piezas";
 import { SeccionDescarga } from "@/components/landing/seccion-descarga";
 import { SeccionFaq } from "@/components/landing/seccion-faq";
 import { SeccionMapa } from "@/components/landing/seccion-mapa";
@@ -101,7 +101,6 @@ export default async function PaginaInicio({
   // Las anclas, en el orden de la página. La barra y el pie leen esta lista, así
   // que nunca enlazan a un ancla que no exista.
   const secciones = [
-    { ancla: "accesos", texto: t("navAccesos") },
     { ancla: "perfiles", texto: t("navPerfiles") },
     { ancla: "descargar", texto: t("navDescargar") },
     { ancla: "preguntas", texto: t("navFaq") },
@@ -163,27 +162,33 @@ export default async function PaginaInicio({
         {/* El hero lleva dentro los accesos rápidos: comedor y guagua quedan en la primera pantalla. */}
         <Hero idioma={idioma} fondo={fondo} anuncios={anuncios} />
 
-        {reunion && <SeccionReunion reunion={reunion} idioma={idioma} />}
+        <div className={HOJA}>
+          {reunion && <SeccionReunion reunion={reunion} idioma={idioma} />}
 
-        <section id="perfiles" aria-labelledby="perfiles-titulo" className={cn(SECCION, BANDA.tinte)}>
-          <div className={CONTENEDOR}>
-            <CabeceraPregunta
-              id="perfiles-titulo"
-              etiqueta={t("profilesTag")}
-              titulo={t("profilesTitle")}
-              respuesta={t("profilesLead")}
-            />
-            <SeccionPerfiles textos={textosPerfiles} />
-          </div>
-        </section>
+          <section id="perfiles" aria-labelledby="perfiles-titulo" className={cn(SECCION, BANDA.tinte)}>
+            <div className={CONTENEDOR}>
+              <CabeceraPregunta
+                id="perfiles-titulo"
+                titulo={t("profilesTitle")}
+                respuesta={t("profilesLead")}
+              />
+              <SeccionPerfiles textos={textosPerfiles} />
+            </div>
+          </section>
 
-        <SeccionPasos />
+          <SeccionPasos />
 
-        <SeccionDescarga />
+        </div>
 
-        <SeccionFaq />
+        <div className={cn(BANDA.oscura, DESPUES_DE_HOJA, ANTES_DE_HOJA)}>
+          <SeccionDescarga />
+        </div>
 
-        <SeccionMapa />
+        <div className={HOJA}>
+          <SeccionFaq />
+
+          <SeccionMapa />
+        </div>
       </main>
 
       <Footer secciones={secciones} />

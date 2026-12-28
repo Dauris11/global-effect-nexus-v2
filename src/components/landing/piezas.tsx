@@ -37,8 +37,18 @@ export const BANDA = {
    * y no de `tinta`, que en oscuro se invierte a claro. La línea de arriba lo separa cuando la sección anterior también es
    * oscura (tema oscuro).
    */
-  negra: "border-t border-white/15 bg-(--gray-950) text-white",
+  negra: "bg-(--gray-950) text-white",
 } as const;
+
+/**
+ * Las secciones claras seguidas van en una hoja de esquinas redondeadas que se posa sobre las bandas oscuras (hero, descarga
+ * y pie). El margen negativo la monta 32 px encima, así que la banda oscura vecina reserva ese hueco (`ANTES_DE_HOJA`,
+ * `DESPUES_DE_HOJA`). `overflow-clip` y no `hidden`: con `hidden` dejaría de funcionar la columna fija de las preguntas.
+ * `bg-card` debajo porque el tinte es translúcido y dejaba ver la banda oscura en la unión.
+ */
+export const HOJA = "relative z-10 -my-8 overflow-clip rounded-hoja bg-card";
+export const ANTES_DE_HOJA = "pb-8";
+export const DESPUES_DE_HOJA = "pt-8";
 
 /**
  * Titular de sección de la landing. Más grande que `texto-titulo-seccion`

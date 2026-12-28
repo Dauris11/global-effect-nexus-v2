@@ -99,12 +99,13 @@ export function Navbar({
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-0">
           {/* Accesos directos a Comida y Transporte. Por debajo de 360 px no caben junto a «Entrar», que es lo que no puede
-              cortarse; allí siguen en las tarjetas del hero. */}
+              cortarse; allí siguen en los accesos del hero.
+              En el teléfono salen al bajar: arriba del todo ya están esos mismos accesos. */}
           <Link
             href="/comida"
             aria-label={textos.comida ?? "Inscripción de comida"}
             title={textos.comida ?? "Comida"}
-            className={cn(ICONO, "max-[359px]:hidden", bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
+            className={cn(ICONO, bajado ? "max-[359px]:hidden" : "max-sm:hidden", bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
           >
             <Utensils className="size-[18px]" />
           </Link>
@@ -113,7 +114,7 @@ export function Navbar({
             href="/transporte"
             aria-label={textos.transporte ?? "Transporte en vivo"}
             title={textos.transporte ?? "Transporte"}
-            className={cn(ICONO, "max-[359px]:hidden", bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
+            className={cn(ICONO, bajado ? "max-[359px]:hidden" : "max-sm:hidden", bajado ? ICONO_SOLIDO : ICONO_CRISTAL)}
           >
             <Bus className="size-[18px]" />
           </Link>

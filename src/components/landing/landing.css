@@ -117,10 +117,10 @@
 
 .js .rv {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(14px);
   transition:
-    opacity 700ms var(--landing-ease),
-    transform 700ms var(--landing-ease);
+    opacity 500ms var(--landing-ease),
+    transform 500ms var(--landing-ease);
   /* Escalonado entre hermanos: `--rv-i` lo pone cada sección. */
   transition-delay: calc(var(--rv-i, 0) * 80ms);
 }
@@ -157,56 +157,45 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .js .hero-in {
-    animation: landing-subir 700ms var(--landing-ease) both;
-    animation-delay: calc(var(--paso, 0) * 120ms);
+    animation: landing-subir 500ms var(--landing-ease) both;
+    animation-delay: calc(var(--paso, 0) * 45ms);
   }
 }
 
-/* ---- Tarjetas de acceso ------------------------------------------------------------------------- */
+/* ---- Accesos del hero y enlaces del pie: la raya crece desde la izquierda y la flecha se asoma ------ */
 
-/*
- * Al señalar, el cristal se llena de blanco y el texto pasa a tinta; el icono toma el turquesa y la
- * flecha se llena y se asoma en diagonal. Nada cambia de sitio (se buscan por posición).
- */
-.acceso,
-.acceso-icono,
-.acceso-flecha,
-.acceso-detalle {
-  transition:
-    background-color 300ms var(--landing-ease),
-    border-color 300ms var(--landing-ease),
-    color 300ms var(--landing-ease),
-    transform 300ms var(--landing-ease);
+.enlace-raya {
+  position: relative;
 }
-.acceso-flecha svg {
-  transition: transform 300ms var(--landing-ease);
+.enlace-raya::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 250ms var(--landing-ease);
 }
-
+.acceso-flecha {
+  transition: transform 200ms var(--landing-ease);
+}
+a:focus-visible .enlace-raya::after {
+  transform: none;
+}
 @media (hover: hover) {
-  .acceso:hover {
-    background-color: rgb(255 255 255 / 0.96);
-    border-color: rgb(255 255 255);
-    color: var(--color-tinta);
-  }
-  .acceso:hover .acceso-detalle {
-    color: var(--color-tinta-2);
-  }
-  .acceso:hover .acceso-icono {
-    background-color: var(--color-marca-500);
-    border-color: var(--color-marca-500);
-    color: rgb(255 255 255);
+  a:hover .enlace-raya::after {
+    transform: none;
   }
   .acceso:hover .acceso-flecha {
-    background-color: var(--color-tinta);
-    border-color: var(--color-tinta);
-    color: rgb(255 255 255);
-  }
-  .acceso:hover .acceso-flecha svg {
-    transform: translate(2px, -2px);
+    transform: translateX(4px);
   }
 }
-.acceso:focus-visible .acceso-flecha svg {
-  transform: translate(2px, -2px);
+@media (prefers-reduced-motion: reduce) {
+  .enlace-raya::after,
+  .acceso-flecha {
+    transition: none;
+  }
 }
 
 /*
@@ -264,11 +253,6 @@
   color: var(--color-tinta);
 }
 @media (prefers-reduced-motion: reduce) {
-  .acceso,
-  .acceso-icono,
-  .acceso-flecha,
-  .acceso-detalle,
-  .acceso-flecha svg,
   .boton-barrido,
   .boton-barrido::before {
     transition: none;

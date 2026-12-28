@@ -178,13 +178,13 @@ export async function Hero({ idioma, fondo, anuncios }: { idioma: "es" | "en"; f
             <div className="flex flex-1 flex-col justify-center py-10 md:py-16">{principal}</div>
           )}
 
-          <div className="hero-in pb-6 md:pb-8" style={{ "--paso": palabras.length + 4 } as React.CSSProperties}>
+          <div className="hero-in pb-12 md:pb-14" style={{ "--paso": palabras.length + 4 } as React.CSSProperties}>
             <SeccionAcceso idioma={idioma} />
 
             <a
               href="#perfiles"
               aria-label={t("heroSeguir")}
-              className="mx-auto mt-5 hidden size-10 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none md:flex"
+              className="mx-auto mt-3 hidden size-10 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none md:flex"
             >
               <ChevronDown className="hero-flecha size-5" />
             </a>

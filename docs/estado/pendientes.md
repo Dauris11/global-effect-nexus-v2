@@ -33,6 +33,7 @@ Lo que queda abierto, verificado en el código el 13 dic 2026. El detalle de cad
   Permisos › Por persona tiene «Otras funciones» (clases de 360, profesor de Habitudes, cartas) y las cartas usan `cartas.*`.
 - [ ] Reportes de dinero por estudiante que no existen: gasto por mes (de todos o de uno), transporte por estudiante, y entrada y salida de dinero por estudiante. Serían solo para el contable y los dueños.
 - [ ] Que Elly responda «¿cómo va mi estudiante?» a Habitudes con la misma regla que la ficha (`academicoDelReclutado`).
+- [x] **Portada pulida (28 dic 2026):** comida y transporte como enlaces sobre una línea en vez de tres tarjetas, secciones claras en hojas redondeadas (`HOJA`), pie ordenado en tres listas y entradas más breves. La sección de descargas no se tocó.
 - [ ] Reportes agrupados y avisos de choque al editar un expediente: falta verlos con sesión.
 - [ ] ¿Una academia por grupo? Hoy se pueden abrir varias; decide el usuario.
 - [ ] Funciones por persona y cartas: falta verlo con sesión (dar la función, entrar con esa cuenta y revisar su menú y su Inicio).

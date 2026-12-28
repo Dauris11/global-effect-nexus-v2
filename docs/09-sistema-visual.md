@@ -25,7 +25,7 @@ en forma de prompt para reconstruirlo. Esto ya no es un prompt: es la regla.
 3. **Se separa con espacio y con línea, no con cajas.** El fondo es blanco; las
    secciones se distinguen por aire y por una línea fina `linea`, no por
    rectángulos grises. La portada es la excepción (dic 2026): divide sus
-   secciones por fondo, de borde a borde y sin degradado (`BANDA`), y su pie es negro en los dos temas.
+   secciones por fondo, de borde a borde y sin degradado (`BANDA`), con las claras en hojas redondeadas (`HOJA`) sobre las oscuras, y su pie es negro en los dos temas.
 4. **El significado lo lleva el peso, no el matiz.** Cuanto más oscuro, más
    importa. Un error no es rojo: es tinta con su icono. La única excepción es
    `SEMAFORO` (§2.3) y los colores de estado de §2.3b.
