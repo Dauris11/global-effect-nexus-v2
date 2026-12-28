@@ -1,6 +1,7 @@
 import type { DatosDeClase } from "@/lib/clase-docente";
 import type { OrigenClase } from "@/lib/clases";
 import { enlaceDeDocumento } from "@/lib/supabase/almacen";
+import { consultar } from "@/lib/db";
 import { diaEnRD } from "@/lib/fechas";
 import {
   claseDelDocente,
@@ -37,6 +38,17 @@ export async function datosDeClase(
     estudiantesParaAsistencia(clase),
     pendientesPorTarea(clase),
   ]);
+
+  // Aparte de los inscritos, que también leen reportes y listas: el contacto solo sale en la clase de quien la da y
+  // mientras la cursa; terminada, ya no lo necesita.
+  const contactos = new Map(
+    (
+      await consultar<{ id: string; situacion: string; email: string | null; telefono: string | null }>(
+        `SELECT id, estado::text AS situacion, email::text AS email, telefono FROM estudiante WHERE id = ANY($1::uuid[])`,
+        [inscritos.filter((i) => i.estado === "prematriculada" || i.estado === "cursando").map((i) => i.estudiante_id)],
+      )
+    ).map((c) => [c.id, c]),
+  );
 
   const publicaciones = await Promise.all(
     (asignaciones[id] ?? []).map(async (a) => ({
@@ -75,6 +87,9 @@ export async function datosDeClase(
       nota: "nota" in i ? i.nota : i.nota_final,
       propuesta: i.notaPropuesta,
       asistencia: "asistenciaPorcentaje" in i ? i.asistenciaPorcentaje : null,
+      situacion: contactos.get(i.estudiante_id)?.situacion ?? "activo",
+      email: contactos.get(i.estudiante_id)?.email ?? null,
+      telefono: contactos.get(i.estudiante_id)?.telefono ?? null,
     })),
     publicaciones,
     sesiones,

@@ -16,6 +16,7 @@ import {
   facturasBorradorPorIds,
   solicitudesMaterialesParaCxp,
 } from "@/server/contabilidad/cxp/solicitudes-consultas";
+import { estudiantesImputables } from "@/server/contabilidad/estudiantes-imputables";
 import { retencionesFactura } from "@/server/contabilidad/configuracion/consultas";
 import { tiposGastoFactura } from "@/server/contabilidad/proveedores/consultas";
 import { opcionesContables } from "@/server/contabilidad/opciones";
@@ -80,11 +81,7 @@ export default async function PaginaSolicitudesCxp({
         WHERE u.activo = TRUE
         ORDER BY u.nombre ASC`,
     ),
-    consultar<{ id: string; nombre: string }>(
-      `SELECT id, nombre FROM public.estudiante
-        WHERE estado::text IN ('activo', 'standby_tecnico', 'academia_liderazgo', 'suspendido')
-        ORDER BY nombre`,
-    ),
+    estudiantesImputables(locale),
     mensajesExtra(["requests", "estados"]),
     retencionesFactura(),
   ]);

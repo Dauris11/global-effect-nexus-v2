@@ -20,6 +20,10 @@ export type EstudianteDeClase = {
   /** Nota que sugiere el promedio ponderado de las tareas (el docente decide). */
   propuesta: number | null;
   asistencia: number | null;
+  /** Su situación en la Fundación (activo, suspendido…), para saber por qué falta. */
+  situacion: string;
+  email: string | null;
+  telefono: string | null;
 };
 
 export type PublicacionDeClase = {

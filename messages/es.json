@@ -10674,6 +10674,24 @@
         "20_30": "RD$20,000 a 30,000",
         "30_40": "RD$30,000 a 40,000",
         "mas_40": "Más de RD$40,000"
+      },
+      "academico": {
+        "titulo": "Cómo va en la universidad",
+        "enRiesgo": "Necesita apoyo",
+        "sinRiesgo": "Va bien",
+        "indice": "Índice acumulado",
+        "de": "{indice} de {maximo}",
+        "periodo": "Índice de {periodo}",
+        "ultimoPeriodo": "Último período",
+        "aprobadas": "Materias aprobadas",
+        "reprobadas": "Por repetir",
+        "ayudaProfesor": "Sus notas están por debajo de lo que pide su beca. Administración tiene el detalle.",
+        "motivo": {
+          "acumulado": "Índice acumulado por debajo del mínimo",
+          "periodo": "Último período por debajo del mínimo",
+          "reprobadas": "Tiene materias por repetir"
+        },
+        "sinNotas": "Todavía no hay notas cargadas"
       }
     },
     "horario": {

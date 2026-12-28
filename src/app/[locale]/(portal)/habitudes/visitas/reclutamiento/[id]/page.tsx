@@ -8,6 +8,7 @@ import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
 import { StatusBadge } from "@/components/app/status-badge";
 import { HistorialEntrevistas } from "@/components/expedientes/historial-entrevistas";
+import { AcademicoReclutado } from "@/components/habitudes/reclutamiento/academico-reclutado";
 import { CaminoReclutado } from "@/components/habitudes/reclutamiento/camino-reclutado";
 import { IndicadorCompletitud } from "@/components/habitudes/reclutamiento/completitud";
 import { BotonImprimir, DecisionEntrevista, DecisionReclutado } from "@/components/habitudes/reclutamiento/decision-reclutado";
@@ -24,6 +25,7 @@ import { usuarioTienePermiso } from "@/lib/rbac";
 import { completitud, ESTADOS_CON_NIVEL, ESTADOS_EDITABLES, ETIQUETA_CAMPO } from "@/lib/reclutamiento";
 import { PromedioMinimo } from "@/components/habitudes/precalificacion/promedio-minimo";
 import { parametros } from "@/server/parametros/consultas";
+import { academicoDelReclutado } from "@/server/habitudes/academico-reclutado";
 import { candidatoReclutamiento, nivelDelReclutado, seguimientoDelReclutado } from "@/server/habitudes/reclutamiento";
 
 const RUTA = "/habitudes/visitas/reclutamiento";
@@ -49,13 +51,14 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
   const usuario = await requerirUsuario();
 
   if (!puedeVerReclutamiento(usuario)) await requerirPermiso("expedientes.postular");
-  const [t, { candidato: c, soloLectura }, mensajes, seguimiento, nivel, valores] = await Promise.all([
+  const [t, { candidato: c, soloLectura }, mensajes, seguimiento, nivel, valores, academico] = await Promise.all([
     getTranslations({ locale, namespace: "habitudes.recruitment" }),
     candidatoReclutamiento(id),
     mensajesExtra(["records", "appUi"]),
     seguimientoDelReclutado(id),
     nivelDelReclutado(id),
     parametros(),
+    academicoDelReclutado(id),
   ]);
 
   if (!c || !seguimiento) notFound();
@@ -184,6 +187,8 @@ export default async function PaginaFichaReclutado({ params }: { params: Promise
           <DecisionReclutado id={c.id} nombre={c.nombre} />
         </TextosDePantalla>
       )}
+
+      {academico && <AcademicoReclutado datos={academico} locale={locale} />}
 
       <CaminoReclutado locale={locale} estado={c.estado} creado={c.creado} etapas={seguimiento.etapas} />
 

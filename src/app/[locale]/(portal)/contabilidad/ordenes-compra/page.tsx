@@ -7,6 +7,7 @@ import { ListaOrdenesCompra } from "@/components/contabilidad/compras/lista-orde
 import { requerirPermiso } from "@/lib/auth";
 import { consultar } from "@/lib/db";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { estudiantesImputables } from "@/server/contabilidad/estudiantes-imputables";
 import { listarOrdenesCompra } from "@/server/contabilidad/compras/consultas";
 
 export async function generateMetadata({
@@ -36,11 +37,7 @@ export default async function PaginaOrdenesCompra({
     ),
     consultar<{ id: string; nombre: string }>(`SELECT id, nombre FROM contabilidad.fondo ORDER BY nombre`),
     consultar<{ id: string; nombre: string }>(`SELECT id, nombre FROM contabilidad.categoria ORDER BY nombre`),
-    consultar<{ id: string; nombre: string }>(
-      `SELECT id, nombre FROM public.estudiante
-        WHERE estado::text IN ('activo', 'standby_tecnico', 'academia_liderazgo', 'suspendido')
-        ORDER BY nombre`,
-    ),
+    estudiantesImputables(locale),
   ]);
 
   return (

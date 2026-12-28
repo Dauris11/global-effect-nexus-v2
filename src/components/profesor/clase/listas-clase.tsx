@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, ClipboardCheck, FileText, ListChecks, Paperclip, X } from "@/components/ui/icon";
+import { Check, ClipboardCheck, FileText, ListChecks, Mail, Paperclip, Phone, X } from "@/components/ui/icon";
 import { useTranslations } from "next-intl";
 
 import { PersonaConFoto } from "@/components/app/avatar-persona";
@@ -16,6 +16,8 @@ import type { OrigenClase } from "@/lib/clases";
 import { NOTA_APROBADA } from "@/lib/notas";
 import { calificarInscripcion360, calificarInscripcionMateria } from "@/server/profesor/acciones";
 
+const CONTACTO = "inline-flex min-h-8 items-center gap-1.5 hover:text-marca-700 hover:underline pointer-coarse:min-h-11";
+
 const CAJA = "divide-y divide-linea overflow-hidden rounded-card border border-linea bg-card";
 
 export function ListaEstudiantes({ estudiantes }: { estudiantes: readonly EstudianteDeClase[] }) {
@@ -25,8 +27,18 @@ export function ListaEstudiantes({ estudiantes }: { estudiantes: readonly Estudi
     <ul className={CAJA}>
       {estudiantes.map((e) => (
         <li key={e.inscripcionId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-          <PersonaConFoto nombre={e.nombre} url={e.foto} className="text-body font-medium" />
-          <span className="text-meta flex items-center gap-3 tabular-nums">
+          <div className="min-w-0">
+            <PersonaConFoto nombre={e.nombre} url={e.foto} className="text-body font-medium" />
+            {(e.email || e.telefono) && (
+              <p className="text-meta mt-1 flex flex-wrap gap-x-4">
+                {e.email && <a href={`mailto:${e.email}`} className={CONTACTO}><Mail aria-hidden className="size-4 shrink-0" /><span className="break-all">{e.email}</span></a>}
+                {e.telefono && <a href={`tel:${e.telefono.replace(/[^+\d]/g, "")}`} className={CONTACTO}><Phone aria-hidden className="size-4 shrink-0" />{e.telefono}</a>}
+              </p>
+            )}
+          </div>
+          <span className="text-meta flex flex-wrap items-center gap-3 tabular-nums">
+            {/* Quien sigue activo es lo normal y no se repite en cada fila. */}
+            {e.situacion !== "activo" && <StatusBadge status={e.situacion} />}
             {e.tareas > 0 && <span>{t("students.delivered", { n: e.entregadas, total: e.tareas })}</span>}
             {e.asistencia !== null && <span>{t("students.attendance", { n: e.asistencia })}</span>}
             <StatusBadge status={e.estado === "aprobada" || e.estado === "reprobada" ? e.estado : "activa"} />

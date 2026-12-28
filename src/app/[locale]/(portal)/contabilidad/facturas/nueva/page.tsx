@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { FormularioFactura } from "@/components/contabilidad/proveedores/formularios";
 import { EncabezadoPagina } from "@/components/ui/encabezado-pagina";
 import { requerirPermiso } from "@/lib/auth";
+import { estudiantesImputables } from "@/server/contabilidad/estudiantes-imputables";
 import { retencionesFactura } from "@/server/contabilidad/configuracion/consultas";
 import { consultar } from "@/lib/db";
 import { claveDia } from "@/lib/fechas";
@@ -54,12 +55,7 @@ export default async function PaginaNuevaFactura({
         WHERE u.activo = TRUE
         ORDER BY u.nombre ASC`,
     ),
-    // Quien sigue en el programa: imputar un gasto a un egresado o retirado es raro y se hace desde el expediente.
-    consultar<{ id: string; nombre: string }>(
-      `SELECT id, nombre FROM public.estudiante
-        WHERE estado::text IN ('activo', 'standby_tecnico', 'academia_liderazgo', 'suspendido')
-        ORDER BY nombre`,
-    ),
+    estudiantesImputables(locale),
     retencionesFactura(),
   ]);
 

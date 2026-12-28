@@ -100,3 +100,12 @@ El submenú tenía 18 entradas seguidas. Ahora tiene seis grupos y cada grupo re
 **Del ejemplo pedido, todavía no existe como reporte:** el gasto por mes (de todos o de un estudiante), el gasto de transporte por estudiante, y la entrada y salida de dinero por estudiante. Lo que sí hay hoy: el costo acumulado por carrera, el costo de cada becado en el archivo «Exportar estudiantes», el detalle en la pestaña Costos de su expediente y el total del pasaje en Transporte.
 
 Prueba: `probar-roles.ts` comprueba que cada reporte conserva su dirección, su permiso y su nombre en los dos idiomas.
+
+## 7. Accesos que ya estaban aprobados
+
+- **Dirección de Habitudes:** en la ficha de su becado, un resumen de cómo va en la universidad (índice, último período, materias aprobadas y por repetir).
+- **Profesor de Habitudes:** solo si su estudiante necesita apoyo, sin cifras, y solo de los que trajo.
+- **Docente:** el correo, el teléfono y la situación de quien está cursando su clase; al terminar, ya no los ve.
+- **Contabilidad:** la situación del estudiante junto a su nombre al elegirlo en una factura, una orden de compra o una solicitud por pagar.
+
+Prueba: `probar-accesos-aprobados-bd.ts`. Queda por decidir si hay siempre una academia por grupo: hoy el portal guarda las dos cosas por separado.

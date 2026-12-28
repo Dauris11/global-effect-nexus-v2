@@ -10674,6 +10674,24 @@
         "20_30": "RD$20,000 to 30,000",
         "30_40": "RD$30,000 to 40,000",
         "mas_40": "More than RD$40,000"
+      },
+      "academico": {
+        "titulo": "How university is going",
+        "enRiesgo": "Needs support",
+        "sinRiesgo": "On track",
+        "indice": "Overall GPA",
+        "de": "{indice} of {maximo}",
+        "periodo": "GPA for {periodo}",
+        "ultimoPeriodo": "Latest term",
+        "aprobadas": "Courses passed",
+        "reprobadas": "To repeat",
+        "ayudaProfesor": "Their grades are below what the scholarship requires. Administration has the details.",
+        "motivo": {
+          "acumulado": "Overall GPA below the minimum",
+          "periodo": "Latest term below the minimum",
+          "reprobadas": "Has courses to repeat"
+        },
+        "sinNotas": "No grades uploaded yet"
       }
     },
     "horario": {
