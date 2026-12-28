@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Textarea } from "@/components/ui/textarea";
 import { CheckCircle2, Circle, Lock, Sparkles } from "@/components/ui/icon";
-import { GUIA_ENTREVISTA, MAXIMO_RESPUESTA, PREGUNTAS_GUIA, RESPUESTA_BORRADA, esPregunta, posicionesPreguntas, type TramoRespuesta } from "@/lib/guia-entrevista";
+import { GUIA_ENTREVISTA, MAXIMO_RESPUESTA, PREGUNTAS_GUIA, PREGUNTAS_OBLIGATORIAS, RESPUESTA_BORRADA, esPregunta, pesoDe, posicionesPreguntas, yaEnFicha, type TramoRespuesta } from "@/lib/guia-entrevista";
 import { cn } from "@/lib/utils";
 
 export type ResponderGuia = (tramos: TramoRespuesta[]) => Promise<{ estado: string; respuestas?: Record<string, string> }>;
@@ -183,6 +183,20 @@ export function useGuiaEntrevista(texto: string, parcial: string, responder: Res
 
 export type GuiaEntrevista = ReturnType<typeof useGuiaEntrevista>;
 
+/** Solo se rotulan los extremos: con una etiqueta en cada pregunta, lo obligatorio no saltaría a la vista. */
+function Peso({ id }: { id: string }) {
+  const t = useTranslations("guiaEntrevista");
+  const peso = pesoDe(id);
+
+  if (peso === "importante") return null;
+
+  return (
+    <span className={cn("text-meta inline-block whitespace-nowrap", peso === "obligatoria" ? "rounded-full bg-marca-50 px-2 font-medium text-marca-700" : "font-normal text-tinta-2")}>
+      {t(`peso.${peso}`)}
+    </span>
+  );
+}
+
 /** La lista de preguntas a la vista mientras Elly escucha: verde lo hecho, con la respuesta que va oyendo. */
 export function PanelGuia({ guia, escuchando = true }: { guia: GuiaEntrevista; /** El micrófono está abierto. */ escuchando?: boolean }) {
   const t = useTranslations("guiaEntrevista");
@@ -192,7 +206,12 @@ export function PanelGuia({ guia, escuchando = true }: { guia: GuiaEntrevista; /
       <div className="flex items-center justify-between gap-2 border-b border-linea px-4 py-3">
         <p className="text-label font-semibold text-tinta">{t("titulo")}</p>
         <p className="text-meta text-tinta-2" aria-live="polite">
-          {t("progreso", { hechas: guia.hechas.length, total: PREGUNTAS_GUIA.length })}
+          {t("progreso", {
+            obligatorias: PREGUNTAS_OBLIGATORIAS.filter((q) => guia.hecha(q.id)).length,
+            totalObligatorias: PREGUNTAS_OBLIGATORIAS.length,
+            hechas: guia.hechas.length,
+            total: PREGUNTAS_GUIA.length,
+          })}
         </p>
       </div>
       {guia.sinClave && <p className="text-meta border-b border-linea bg-marca-50 px-4 py-2 text-marca-700">{t("sinClave")}</p>}
@@ -226,7 +245,11 @@ export function PanelGuia({ guia, escuchando = true }: { guia: GuiaEntrevista; /
                         <Circle aria-hidden className="mt-0.5 size-4 shrink-0 text-tinta-3" />
                       )}
                       <span className="min-w-0">
-                        <span className={cn("text-body block", hecha ? "text-tinta" : "text-tinta-2")}>{t(`preguntas.${q.id}`)}</span>
+                        <span className={cn("text-body block", hecha ? "text-tinta" : "text-tinta-2")}>
+                          {t(`preguntas.${q.id}`)}
+                          {" "}
+                          <Peso id={q.id} />
+                        </span>
                         {hecha && respuesta && (
                           <span className="text-meta mt-0.5 flex items-start gap-1 text-tinta-2">
                             <Sparkles aria-hidden className="size-4 shrink-0 text-marca-500" />
@@ -253,22 +276,28 @@ export function PanelGuia({ guia, escuchando = true }: { guia: GuiaEntrevista; /
 }
 
 /**
- * Corroborar al final (todo se corrobora antes de llenar la ficha): cada pregunta hecha con su respuesta editable, las
- * observaciones del facilitador para escribirlas, y las que no se hicieron plegadas por si se respondieron igual.
+ * Corroborar al final (todo se corrobora antes de llenar la ficha): primero las obligatorias, se hayan hecho o no; luego
+ * lo demás que se preguntó, las observaciones del facilitador, y lo que no se hizo plegado y separado por su peso.
  */
-export function RevisionGuia({ guia }: { guia: GuiaEntrevista }) {
+export function RevisionGuia({ guia, ficha }: { guia: GuiaEntrevista; ficha: Record<string, string> }) {
   const t = useTranslations("guiaEntrevista");
   const campo = (id: string) => (
     <div key={id} className="space-y-1.5">
       <label htmlFor={`guia-${id}`} className="text-label block font-medium text-tinta">
         {t(`preguntas.${id}`)}
+        {" "}
+        <Peso id={id} />
       </label>
       <Textarea id={`guia-${id}`} rows={2} value={guia.respuestas[id] ?? ""} onChange={(e) => guia.escribir(id, e.target.value)} />
     </div>
   );
-  const hechas = PREGUNTAS_GUIA.filter((q) => guia.hecha(q.id) && q.id !== "aviso_lectura" && !q.id.startsWith("obs_"));
+  const respondibles = PREGUNTAS_GUIA.filter((q) => q.id !== "aviso_lectura" && !q.id.startsWith("obs_"));
+  const obligatorias = respondibles.filter((q) => pesoDe(q.id) === "obligatoria");
+  const demas = respondibles.filter((q) => pesoDe(q.id) !== "obligatoria");
+  const hechas = demas.filter((q) => guia.hecha(q.id));
   const observaciones = PREGUNTAS_GUIA.filter((q) => q.id.startsWith("obs_"));
-  const sinHacer = PREGUNTAS_GUIA.filter((q) => !guia.hecha(q.id) && q.id !== "aviso_lectura" && !q.id.startsWith("obs_"));
+  const plegadas = (["importante", "opcional"] as const).map((peso) => ({ peso, preguntas: demas.filter((q) => !guia.hecha(q.id) && pesoDe(q.id) === peso) }));
+  const leido = guia.hecha("aviso_lectura");
 
   return (
     <div className="w-full space-y-6">
@@ -284,7 +313,29 @@ export function RevisionGuia({ guia }: { guia: GuiaEntrevista }) {
           )}
         </p>
       </div>
-      {hechas.length > 0 && <div className="space-y-4">{hechas.map((q) => campo(q.id))}</div>}
+      <div className="space-y-4">
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={leido}
+          onClick={() => guia.alternar("aviso_lectura")}
+          className="text-label flex min-h-11 w-full items-start gap-2 rounded-control text-left font-medium text-tinta focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          {leido ? <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-status-success" /> : <Circle aria-hidden className="mt-0.5 size-4 shrink-0 text-tinta-3" />}
+          <span>
+            {t("preguntas.aviso_lectura")}
+            {" "}
+            <Peso id="aviso_lectura" />
+          </span>
+        </button>
+        {obligatorias.map((q) => (
+          <div key={q.id} className="space-y-1">
+            {campo(q.id)}
+            {!guia.respuestas[q.id]?.trim() && yaEnFicha(q, ficha) && <p className="text-meta text-tinta-2">{t("yaEnFicha")}</p>}
+          </div>
+        ))}
+        {hechas.map((q) => campo(q.id))}
+      </div>
       <div className="space-y-4 rounded-card border border-linea p-4">
         <p className="text-label flex items-center gap-2 font-semibold text-tinta">
           <Lock aria-hidden className="size-4" />
@@ -292,11 +343,14 @@ export function RevisionGuia({ guia }: { guia: GuiaEntrevista }) {
         </p>
         {observaciones.map((q) => campo(q.id))}
       </div>
-      {sinHacer.length > 0 && (
-        <details className="rounded-card border border-linea p-4">
-          <summary className="text-label cursor-pointer font-semibold text-tinta">{t("sinHacer", { n: sinHacer.length })}</summary>
-          <div className="mt-4 space-y-4">{sinHacer.map((q) => campo(q.id))}</div>
-        </details>
+      {plegadas.map(
+        ({ peso, preguntas }) =>
+          preguntas.length > 0 && (
+            <details key={peso} className="rounded-card border border-linea p-4">
+              <summary className="text-label cursor-pointer font-semibold text-tinta">{t(`sinHacer.${peso}`, { n: preguntas.length })}</summary>
+              <div className="mt-4 space-y-4">{preguntas.map((q) => campo(q.id))}</div>
+            </details>
+          ),
       )}
     </div>
   );

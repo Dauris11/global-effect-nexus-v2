@@ -44,10 +44,13 @@ export function FilterBar({
   moreFilters,
   porDefecto,
   mostrarActivos = false,
+  enUnaFila = false,
   className,
 }: {
   /** Pinta cada selector puesto como una pastilla «Universidad: UCATECI ×» que se quita sola. */
   mostrarActivos?: boolean;
+  /** Todos los selectores a la vista, del mismo ancho y en la fila del buscador; su nombre lo dice la primera opción. */
+  enUnaFila?: boolean;
   chips?: readonly ChipEstado[];
   /** Número que lleva el chip «Todos» (el total sin filtrar). */
   totalChips?: number;
@@ -119,8 +122,8 @@ export function FilterBar({
 
   // Un solo selector no justifica un panel: se pinta en línea junto al buscador («Tipo: Todos»).
   // Con 2 o más, o con contenido libre, sigue el panel «Más filtros».
-  const marcados = (selectores ?? []).filter((x) => x.enLinea);
-  const enPanel = (selectores ?? []).filter((x) => !x.enLinea);
+  const marcados = (selectores ?? []).filter((x) => enUnaFila || x.enLinea);
+  const enPanel = (selectores ?? []).filter((x) => !enUnaFila && !x.enLinea);
   const enLineaUnico = enPanel.length === 1 && !moreFilters ? enPanel[0] : null;
   const delPanel = enLineaUnico ? [] : enPanel;
   const enLineaTodos = [...marcados, ...(enLineaUnico ? [enLineaUnico] : [])];
@@ -148,12 +151,12 @@ export function FilterBar({
         {enLineaTodos.length > 0 && (
         <div className={cn("grid w-full gap-2 max-sm:order-1 sm:contents", enLineaTodos.length > 1 && "grid-cols-2")}>
         {enLineaTodos.map((enLinea) => (
-          <label key={enLinea.param} className="text-label flex min-w-0 flex-col gap-1 sm:inline-flex sm:flex-row sm:items-center sm:gap-2">
-            <span className="text-tinta-2">{enLinea.label}<span className="max-sm:hidden">:</span></span>
+          <label key={enLinea.param} className={cn("text-label flex min-w-0 flex-col gap-1 sm:inline-flex sm:flex-row sm:items-center sm:gap-2", enUnaFila && "sm:min-w-40 sm:flex-1 max-sm:last:odd:col-span-2")}>
+            <span className={cn("text-tinta-2", enUnaFila && "sm:sr-only")}>{enLinea.label}<span className="max-sm:hidden">:</span></span>
             <select
               value={parametros.get(enLinea.param) ?? ""}
               onChange={(e) => escribir(enLinea.param, e.target.value)}
-              className="campo w-full min-w-0 truncate sm:w-auto sm:max-w-56"
+              className={cn("campo w-full min-w-0 truncate", !enUnaFila && "sm:w-auto sm:max-w-56")}
             >
               <option value="">{enLinea.todos}</option>
               {enLinea.opciones.map((o) => (

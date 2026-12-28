@@ -13897,11 +13897,14 @@
   },
   "guiaEntrevista": {
     "titulo": "Interview questions",
-    "progreso": "{hechas} of {total} asked",
+    "progreso": "{obligatorias} of {totalObligatorias} required · {hechas} of {total} overall",
     "sinClave": "Elly has no AI key configured: check off the questions and type the answers when you pause.",
     "revisarTitulo": "Confirm the answers",
     "revisarAyuda": "Review and fix what Elly noted for each question before finishing. These answers fill in the record.",
-    "sinHacer": "Questions not asked ({n})",
+    "sinHacer": {
+      "importante": "Important, not asked ({n})",
+      "opcional": "Optional, not asked ({n})"
+    },
     "secciones": {
       "aviso": "Before you start",
       "personal": "Personal information",
@@ -13963,7 +13966,14 @@
       "obs_otra": "Facilitator's note: any other important observation"
     },
     "escuchandoRespuesta": "Listening to the answer…",
-    "escribiendo": "Elly is writing down the last answers…"
+    "escribiendo": "Elly is writing down the last answers…",
+    "peso": {
+      "obligatoria": "Required",
+      "opcional": "(optional)"
+    },
+    "yaEnFicha": "Already in the record: you can leave it blank.",
+    "faltan": "{n, plural, one {# required question missing} other {# required questions missing}}",
+    "terminarSinEllas": "Finish without them"
   },
   "salaNativa": {
     "titulo": "Meeting room",

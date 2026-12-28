@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 
 import { colaEnOrden, detectorDeFrases } from "../src/lib/deteccion-voz";
-import { RESPUESTA_BORRADA, esPregunta, posicionesPreguntas, textoParaCerrar } from "../src/lib/guia-entrevista";
+import { PREGUNTAS_GUIA, PREGUNTAS_OBLIGATORIAS, RESPUESTA_BORRADA, esPregunta, obligatoriasSinRespuesta, pesoDe, posicionesPreguntas, textoParaCerrar } from "../src/lib/guia-entrevista";
 
 const PASO = 60;
 const ajustes = { silencioMs: 600, maximoMs: 10_000, vacioMs: 4_000 };
@@ -62,3 +62,14 @@ console.log("✓ lo mencionado en una respuesta no corta la respuesta");
 const cierre = textoParaCerrar({ nombre: RESPUESTA_BORRADA, madre: "Ana" }, "me llamo Zz", 5000);
 assert.ok(cierre.includes(RESPUESTA_BORRADA) && cierre.indexOf(RESPUESTA_BORRADA) < cierre.indexOf("me llamo Zz"));
 console.log("✓ una respuesta que el profesor vació no se vuelve a sacar de lo transcrito");
+
+const nada = () => false;
+const obligatorias = PREGUNTAS_OBLIGATORIAS.map((q) => q.id);
+assert.equal(obligatorias.length, 11, "un id mal escrito en la lista dejaría de ser obligatorio en silencio");
+assert.equal(PREGUNTAS_GUIA.filter((q) => pesoDe(q.id) === "opcional").length, 17);
+assert.deepEqual(obligatoriasSinRespuesta({}, nada, {}), obligatorias);
+assert.ok(!obligatoriasSinRespuesta({}, nada, { nombre: "Zz" }).includes("nombre"), "lo que ya está en la ficha no se reclama");
+assert.ok(obligatoriasSinRespuesta({}, nada, { municipio: "x" }).includes("procedencia"), "a medias en la ficha sigue faltando");
+assert.deepEqual(obligatoriasSinRespuesta(Object.fromEntries(obligatorias.map((id) => [id, "sí"])), nada, {}), ["aviso_lectura"], "el aviso se lee, no se responde");
+assert.deepEqual(obligatoriasSinRespuesta(Object.fromEntries(obligatorias.map((id) => [id, "sí"])), (id) => id === "aviso_lectura", {}), []);
+console.log("✓ al terminar solo se reclaman las obligatorias que faltan de verdad");

@@ -20,6 +20,23 @@ export type PreguntaGuia = {
   claves: readonly string[];
 };
 
+/**
+ * No todas las preguntas pesan igual ni todas son obligatorias (pedido del 27 dic 2026). OBLIGATORIA: sin ella no se
+ * localiza al joven o no se puede elegir su nivel (con quién vive, de qué viven, cómo es la casa). OPCIONAL: ayuda a
+ * conocerlo y se deja si no hay tiempo. Lo que no está en ninguna de las dos listas es IMPORTANTE.
+ */
+export type PesoPregunta = "obligatoria" | "importante" | "opcional";
+
+const OBLIGATORIAS: readonly string[] = [
+  "aviso_lectura", "nombre", "telefono", "nacimiento", "procedencia", "personas_casa", "trabajan", "ingreso_mensual", "por_que_tu", "construccion", "techo",
+];
+const OPCIONALES: readonly string[] = [
+  "centro", "curso", "padres_profesionales", "profesional_familia", "disfruta_casa", "adicional", "academia", "habilidades", "materia_favorita",
+  "trabajo_suenos", "responsabilidad", "respeto", "disfruta_centro", "tiempo_libre", "obs_bano", "obs_entorno", "obs_otra",
+];
+
+export const pesoDe = (id: string): PesoPregunta => (OBLIGATORIAS.includes(id) ? "obligatoria" : OPCIONALES.includes(id) ? "opcional" : "importante");
+
 export type SeccionGuia = { clave: string; preguntas: readonly PreguntaGuia[] };
 
 const p = (id: string, texto: string, campos: string[], claves: string[] = []): PreguntaGuia => ({ id, texto, campos, claves });
@@ -148,6 +165,16 @@ export const GUIA_ENTREVISTA: readonly SeccionGuia[] = [
 ];
 
 export const PREGUNTAS_GUIA: readonly PreguntaGuia[] = GUIA_ENTREVISTA.flatMap((s) => s.preguntas);
+
+export const PREGUNTAS_OBLIGATORIAS: readonly PreguntaGuia[] = PREGUNTAS_GUIA.filter((q) => pesoDe(q.id) === "obligatoria");
+
+/** ¿Lo que pregunta ya está en la ficha (p. ej. el nombre, que viene de la precalificación)? */
+export const yaEnFicha = (q: PreguntaGuia, ficha: Record<string, string>) => q.campos.length > 0 && q.campos.every((c) => ficha[c]?.trim());
+
+/** Las obligatorias que faltan al terminar: sin respuesta y sin estar en la ficha. El aviso no se responde: basta con haberlo leído. */
+export function obligatoriasSinRespuesta(respuestas: Record<string, string>, hecha: (id: string) => boolean, ficha: Record<string, string>): string[] {
+  return PREGUNTAS_OBLIGATORIAS.filter((q) => (q.id === "aviso_lectura" ? !hecha(q.id) : !respuestas[q.id]?.trim() && !yaEnFicha(q, ficha))).map((q) => q.id);
+}
 
 export const esPreguntaGuia = (id: string) => PREGUNTAS_GUIA.some((q) => q.id === id);
 

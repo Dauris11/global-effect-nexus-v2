@@ -137,13 +137,9 @@ export default async function PaginaExpedientes({
   // El alta es la ÚNICA acción primaria de la página; se arma una vez y también sirve en el vacío.
   const nuevo = puedeEscribir ? <NuevoExpediente universidades={arbol?.universidades ?? []} abrirInicial={crudo.accion === "nuevo"} /> : null;
 
-  // El estado es un desplegable junto al buscador, con TODOS los estados y su conteo (reunión del
-  // 20 dic 2026): los chips solo enseñaban los estados con alguien dentro, y «postulado» o
-  // «reclutado» desaparecían justo cuando se los buscaba.
-  const opcionesEstado = ESTADOS_ESTUDIANTE.map((e) => ({
-    value: e,
-    label: t("filters.optionWithCount", { label: t(`status.${e}`), count: conteos[e] ?? 0 }),
-  }));
+  // Los estados van a la vista, con su color y su conteo (el usuario volvió a pedirlos así el 27 dic 2026), y salen
+  // SIEMPRE todos: cuando solo salían los que tenían a alguien, «Postulado» desaparecía justo al buscarlo.
+  const chipsEstado = ESTADOS_ESTUDIANTE.map((e) => ({ value: e, label: t(`status.${e}`), count: conteos[e] ?? 0 }));
 
   const enlaceNotas = consulta.universidad ? `/academico/calificaciones?universidad=${encodeURIComponent(consulta.universidad)}` : "/academico/calificaciones";
   const textoNotas = consulta.universidad ? th("upload.forUniversity", { university: consulta.universidad }) : tNav("uploadGrades");
@@ -210,15 +206,15 @@ export default async function PaginaExpedientes({
 
         <Suspense fallback={null}>
           <FilterBar
-            mostrarActivos
+            enUnaFila
+            chips={chipsEstado}
+            totalChips={chipsEstado.reduce((n, c) => n + c.count, 0)}
             placeholder={t("filters.searchPlaceholder")}
             selectores={[
-              { param: "estado", label: t("filters.status"), todos: t("filters.allStatuses"), enLinea: true, opciones: opcionesEstado },
               {
                 param: "universidad",
                 label: t("filters.university"),
                 todos: t("filters.allUniversities"),
-                enLinea: true,
                 opciones: universidades.map((u) => ({ value: u.universidad, label: t("filters.optionWithCount", { label: u.universidad, count: u.n }) })),
               },
               {

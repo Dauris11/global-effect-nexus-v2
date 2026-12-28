@@ -13897,11 +13897,14 @@
   },
   "guiaEntrevista": {
     "titulo": "Preguntas de la entrevista",
-    "progreso": "{hechas} de {total} hechas",
+    "progreso": "{obligatorias} de {totalObligatorias} obligatorias · {hechas} de {total} en total",
     "sinClave": "Elly no tiene una clave de IA configurada: marca las preguntas y escribe las respuestas al pausar.",
     "revisarTitulo": "Corrobora las respuestas",
     "revisarAyuda": "Revisa y corrige lo que Elly anotó en cada pregunta antes de terminar. Con estas respuestas se llena la ficha.",
-    "sinHacer": "Preguntas sin hacer ({n})",
+    "sinHacer": {
+      "importante": "Importantes sin hacer ({n})",
+      "opcional": "Opcionales sin hacer ({n})"
+    },
     "secciones": {
       "aviso": "Antes de empezar",
       "personal": "Información personal",
@@ -13963,7 +13966,14 @@
       "obs_otra": "Observación del facilitador: alguna otra observación importante"
     },
     "escuchandoRespuesta": "Escuchando la respuesta…",
-    "escribiendo": "Elly está anotando lo último…"
+    "escribiendo": "Elly está anotando lo último…",
+    "peso": {
+      "obligatoria": "Obligatoria",
+      "opcional": "(opcional)"
+    },
+    "yaEnFicha": "Ya está en la ficha: puedes dejarla en blanco.",
+    "faltan": "{n, plural, one {Falta # obligatoria} other {Faltan # obligatorias}}",
+    "terminarSinEllas": "Terminar sin ellas"
   },
   "salaNativa": {
     "titulo": "Sala de la reunión",
