@@ -81,12 +81,13 @@ const SIEMPRE = ["liceo_id", "nombre"] as const;
 /**
  * Al reclutar a alguien NUEVO se exige además lo mínimo para entrevistarlo y localizarlo. No se
  * exige al editar: hay fichas anteriores al formulario guiado que se quedarían sin poder corregir
- * un dato hasta reconstruir toda su historia.
+ * un dato hasta reconstruir toda su historia. Cada uno sale de una pregunta obligatoria de la guía (`probar-voz-frases.ts`
+ * lo vigila): la historia de vida dejó de exigirse el 27 dic 2026 porque sus preguntas son opcionales; sigue contando en
+ * `CLAVES_COMPLETITUD`.
  */
-const AL_RECLUTAR = [
+export const AL_RECLUTAR = [
   "fecha_nacimiento",
   "telefono",
-  "historia_de_vida",
   "con_quien_vive",
   "contacto_emergencia_nombre",
   "contacto_emergencia_telefono",

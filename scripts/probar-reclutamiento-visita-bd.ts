@@ -63,7 +63,7 @@ const ficha = (extra: Record<string, string> = {}) => {
 let estudianteId: string | undefined;
   const sinDatos = await guardarReclutadoEnBase(profesorA, ficha({ historia_de_vida: "", telefono: "" }));
   assert.equal(sinDatos.estado, "invalido");
-  assert.deepEqual(sinDatos.faltan, ["telefono", "historia_de_vida"]);
+  assert.deepEqual(sinDatos.faltan, ["telefono"]);
   console.log("✓ el servidor exige los obligatorios del reclutamiento y dice cuáles faltan");
 
   const ajena = await guardarReclutadoEnBase(profesorB, ficha({ precalificacion_id: previa.id }));

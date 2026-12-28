@@ -1,6 +1,7 @@
 // Cortes por pausa y orden de lo transcrito, sin micrófono. Uso: npx tsx scripts/probar-voz-frases.ts
 import assert from "node:assert/strict";
 
+import { AL_RECLUTAR } from "../src/lib/reclutamiento";
 import { colaEnOrden, detectorDeFrases } from "../src/lib/deteccion-voz";
 import { PREGUNTAS_GUIA, PREGUNTAS_OBLIGATORIAS, RESPUESTA_BORRADA, esPregunta, obligatoriasSinRespuesta, pesoDe, posicionesPreguntas, textoParaCerrar } from "../src/lib/guia-entrevista";
 
@@ -65,11 +66,12 @@ console.log("✓ una respuesta que el profesor vació no se vuelve a sacar de lo
 
 const nada = () => false;
 const obligatorias = PREGUNTAS_OBLIGATORIAS.map((q) => q.id);
-assert.equal(obligatorias.length, 11, "un id mal escrito en la lista dejaría de ser obligatorio en silencio");
+assert.equal(obligatorias.length, 12, "un id mal escrito en la lista dejaría de ser obligatorio en silencio");
 assert.equal(PREGUNTAS_GUIA.filter((q) => pesoDe(q.id) === "opcional").length, 17);
 assert.deepEqual(obligatoriasSinRespuesta({}, nada, {}), obligatorias);
 assert.ok(!obligatoriasSinRespuesta({}, nada, { nombre: "Zz" }).includes("nombre"), "lo que ya está en la ficha no se reclama");
 assert.ok(obligatoriasSinRespuesta({}, nada, { municipio: "x" }).includes("procedencia"), "a medias en la ficha sigue faltando");
 assert.deepEqual(obligatoriasSinRespuesta(Object.fromEntries(obligatorias.map((id) => [id, "sí"])), nada, {}), ["aviso_lectura"], "el aviso se lee, no se responde");
 assert.deepEqual(obligatoriasSinRespuesta(Object.fromEntries(obligatorias.map((id) => [id, "sí"])), (id) => id === "aviso_lectura", {}), []);
+for (const c of AL_RECLUTAR) assert.ok(PREGUNTAS_OBLIGATORIAS.some((q) => q.campos.includes(c)), `la ficha exige ${c} y ninguna pregunta obligatoria lo pide`);
 console.log("✓ al terminar solo se reclaman las obligatorias que faltan de verdad");

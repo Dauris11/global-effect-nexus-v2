@@ -13922,6 +13922,7 @@
       "madre": "Mother's full name and mobile",
       "padre": "Father's full name and mobile",
       "tutor": "Guardian's full name and mobile",
+      "contacto_emergencia": "Emergency contact: name and phone",
       "nacimiento": "Date of birth and age",
       "procedencia": "Place of origin: province, neighborhood, street and house number",
       "centro": "School they come from and the principal's name",

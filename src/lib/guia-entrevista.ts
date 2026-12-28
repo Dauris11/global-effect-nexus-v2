@@ -28,7 +28,7 @@ export type PreguntaGuia = {
 export type PesoPregunta = "obligatoria" | "importante" | "opcional";
 
 const OBLIGATORIAS: readonly string[] = [
-  "aviso_lectura", "nombre", "telefono", "nacimiento", "procedencia", "personas_casa", "trabajan", "ingreso_mensual", "por_que_tu", "construccion", "techo",
+  "aviso_lectura", "nombre", "telefono", "contacto_emergencia", "nacimiento", "procedencia", "personas_casa", "trabajan", "ingreso_mensual", "por_que_tu", "construccion", "techo",
 ];
 const OPCIONALES: readonly string[] = [
   "centro", "curso", "padres_profesionales", "profesional_familia", "disfruta_casa", "adicional", "academia", "habilidades", "materia_favorita",
@@ -58,6 +58,8 @@ export const GUIA_ENTREVISTA: readonly SeccionGuia[] = [
       p("madre", "Nombre, apellido y celular de su madre", ["madre_nombre", "madre_telefono"], ["tu madre", "su madre", "tu mama", "su mama", "de la madre"]),
       p("padre", "Nombre, apellido y celular de su padre", ["padre_nombre", "padre_telefono"], ["tu padre", "su padre", "tu papa", "su papa", "del padre"]),
       p("tutor", "Nombre, apellido y celular de su tutor", ["tutor_nombre", "tutor_telefono"], ["tutor", "tutora", "quien te cria", "quien lo cria"]),
+      // No está en el formulario en papel, pero la ficha lo exige: se pregunta aquí y no al ir a guardar.
+      p("contacto_emergencia", "Contacto de emergencia: nombre y teléfono", ["contacto_emergencia_nombre", "contacto_emergencia_telefono"], ["emergencia"]),
       p("nacimiento", "Fecha de nacimiento y edad", ["fecha_nacimiento"], ["naciste", "nacio", "nacimiento", "cuantos anos tienes", "que edad"]),
       p("procedencia", "Lugar de procedencia: provincia, sector, calle y número de casa", ["municipio", "sector", "direccion"], [
         "que provincia", "que sector", "que calle", "donde vives", "donde vive", "numero de casa",

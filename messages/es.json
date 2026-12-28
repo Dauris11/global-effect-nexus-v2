@@ -13922,6 +13922,7 @@
       "madre": "Nombre, apellido y celular de su madre",
       "padre": "Nombre, apellido y celular de su padre",
       "tutor": "Nombre, apellido y celular de su tutor",
+      "contacto_emergencia": "Contacto de emergencia: nombre y teléfono",
       "nacimiento": "Fecha de nacimiento y edad",
       "procedencia": "Lugar de procedencia: provincia, sector, calle y número de casa",
       "centro": "Centro educativo de donde viene y nombre del director(a)",

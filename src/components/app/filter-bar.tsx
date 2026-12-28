@@ -81,14 +81,22 @@ export function FilterBar({
   const hayChipActivo = paramsChips.some((p) => parametros.get(p));
   const moreActive = (selectores ?? []).filter((x) => parametros.get(x.param)).length;
 
+  // Lo último ESCRITO, no lo que ya navegó: con dos filtros seguidos, el segundo partía de la URL vieja y borraba el primero.
+  const ultimos = useRef(parametros.toString());
+
+  useEffect(() => {
+    ultimos.current = parametros.toString();
+  }, [parametros]);
+
   const escribir = (clave: string, valor: string, quitar: readonly string[] = []) => {
-    const nuevos = new URLSearchParams(parametros.toString());
+    const nuevos = new URLSearchParams(ultimos.current);
 
     for (const q of quitar) nuevos.delete(q);
     if (valor) nuevos.set(clave, valor);
     else nuevos.delete(clave);
     // Cambiar un filtro vuelve a la primera página.
     nuevos.delete("pagina");
+    ultimos.current = nuevos.toString();
     router.replace(`${pathname}${nuevos.size ? `?${nuevos}` : ""}`, { scroll: false });
   };
 
@@ -208,6 +216,7 @@ export function FilterBar({
             type="button"
             onClick={() => {
               setTexto("");
+              ultimos.current = "";
               router.replace(pathname, { scroll: false });
             }}
             className="text-label inline-flex h-9 items-center gap-1.5 rounded-control px-2 text-marca-700 hover:underline max-sm:order-2"

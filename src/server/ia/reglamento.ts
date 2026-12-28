@@ -25,7 +25,7 @@ REGLAMENTO INSTITUCIONAL Y POLÍTICA DE BECAS (FUNDACIÓN GLOBAL EFFECT - LA VEG
    - Servicio Comunitario Mensual: una tarea de servicio al mes, obligatoria. No se cuentan horas: se cumple al hacer la tarea que toca y subir la evidencia, que revisa Administración.
    - Reuniones Mensuales Generales: Asistencia obligatoria. Presencial, para todos los estudiantes, salvo excusa. Suele ser el último domingo del mes, pero puede variar o no haberla: vale la fecha del Calendario y de «Servicio mensual». Allí cada estudiante tiene su pase QR, que el equipo escanea al llegar.
 
-   - Candidatos reclutados por Habitudes: promedio mínimo de ${p["becas.promedio_liceo_minimo"]} sobre 100 en el récord de notas del liceo (las cuatro materias principales). Ese promedio no se convierte a la escala universitaria: con él y otros factores la Fundación decide qué carrera puede tomar el estudiante.
+   - Candidatos reclutados por Habitudes: promedio mínimo de ${p["becas.promedio_liceo_minimo"]} sobre 100 en el récord de notas del liceo (las cuatro materias principales). Por debajo del mínimo solo se avisa: no impide aprobar, lo decide el profesor de Habitudes. Ese promedio no se convierte a la escala universitaria: con él y otros factores la Fundación decide qué carrera puede tomar el estudiante.
 
 2. ASIGNATURAS REPROBADAS Y SANCIONES:
    - Si un estudiante reprueba una materia o su índice cae por debajo de ese mínimo, Administración recibe el aviso y le da seguimiento. El sistema no sanciona ni quita la beca por su cuenta.
