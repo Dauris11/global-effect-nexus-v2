@@ -43,7 +43,7 @@ const CON_NUMERO = "N";
  * Los períodos que se ofrecen de un toque: el de hoy, los cinco anteriores y los
  * que ya están en el récord del estudiante. Lo demás, con «Otro período».
  */
-function opcionesDePeriodo(sugerido: { anio: number; ronda: number }, conocidos: readonly string[]): string[] {
+function opcionesDePeriodo(sugerido: { anio: number; ronda: number }, conocidos: readonly string[], rondas: number): string[] {
   const set = new Set(conocidos);
   let { anio, ronda } = sugerido;
 
@@ -51,7 +51,7 @@ function opcionesDePeriodo(sugerido: { anio: number; ronda: number }, conocidos:
     set.add(etiquetaPeriodo(anio, ronda));
     ronda -= 1;
     if (ronda === 0) {
-      ronda = 3;
+      ronda = rondas;
       anio -= 1;
     }
   }
@@ -76,11 +76,14 @@ export function RegistrarCalificaciones({
   tienePensum = true,
   codigoInicial = "",
   periodoSugerido,
+  rondas = 3,
   periodosConocidos = [],
   alTerminar,
 }: {
   estudianteId: string;
   periodoSugerido: { anio: number; ronda: number };
+  /** Períodos que tiene el año en su universidad. */
+  rondas?: number;
   periodosConocidos?: readonly string[];
   materias: MateriaPorCalificar[];
   letras: LetraDeUniversidad[];
@@ -94,7 +97,7 @@ export function RegistrarCalificaciones({
   const router = useRouter();
   const t = useTranslations("catalog.grades");
   const th = useTranslations("historialNotas");
-  const opciones = useMemo(() => opcionesDePeriodo(periodoSugerido, periodosConocidos), [periodoSugerido, periodosConocidos]);
+  const opciones = useMemo(() => opcionesDePeriodo(periodoSugerido, periodosConocidos, rondas), [periodoSugerido, periodosConocidos, rondas]);
   const [elegido, setElegido] = useState(etiquetaPeriodo(periodoSugerido.anio, periodoSugerido.ronda));
   const [anio, setAnio] = useState(periodoSugerido.anio);
   const [ronda, setRonda] = useState(periodoSugerido.ronda);
@@ -207,9 +210,9 @@ export function RegistrarCalificaciones({
               <Input id="cal-anio" type="number" inputMode="numeric" min={2000} max={periodoSugerido.anio + 1} value={anio} onChange={(e) => setAnio(Number(e.target.value))} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="cal-ronda">{t("term")}</Label>
+              <Label htmlFor="cal-ronda">{t(rondas === 4 ? "termQuarter" : "term")}</Label>
               <select id="cal-ronda" value={ronda} onChange={(e) => setRonda(Number(e.target.value))} className={CLASE_SELECT}>
-                {[1, 2, 3].map((n) => <option key={n} value={n}>{t("termOption", { n })}</option>)}
+                {Array.from({ length: rondas }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{t(rondas === 4 ? "termOptionQuarter" : "termOption", { n })}</option>)}
               </select>
             </div>
           </div>

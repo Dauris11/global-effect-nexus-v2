@@ -1,8 +1,9 @@
-import { limpiarEnv } from "@/lib/correos-plantillas";
+import { limpiarEnv, remitenteDelPortal } from "@/lib/correos-plantillas";
 import { consultar, consultarUna } from "@/lib/db";
-import type { EstadoCarta } from "@/lib/correos-patrocinador";
+import type { EstadoCarta, ModoEnvio } from "@/lib/correos-patrocinador";
 import { nombreDistinguible } from "@/server/estudiantes/homonimos";
 import { CASOS_CARTA, unirCartaDelMes } from "@/server/correos/carta-del-mes";
+import type { FotoCarta } from "@/server/correos/fotos";
 
 export type CartaPorRevisar = {
   id: string;
@@ -21,9 +22,10 @@ export type CartaPorRevisar = {
   veredicto: "limpio" | "revisar" | null;
   motivos: string[];
   autenticacion: string;
-  /** Recortados: la bandeja es una lista, no un lector de correo. */
+  /** Entera: se edita en la pantalla y lo que se ve es lo que se envía. */
   traduccion: string | null;
   original: string;
+  fotos: FotoCarta[];
 };
 
 /** Cartas que esperan a una persona. Lo de otros estados ya está resuelto. */
@@ -36,8 +38,7 @@ export async function cartasPorRevisar(): Promise<CartaPorRevisar[]> {
             COALESCE(c.patrocinador_correo, p.email::text) AS patrocinador_correo,
             p.idioma AS patrocinador_idioma,
             c.veredicto, c.motivos, c.autenticacion,
-            left(c.traduccion, 2500)     AS traduccion,
-            left(c.texto_original, 2500) AS original
+            c.traduccion, left(c.texto_original, 20000) AS original, c.fotos
        FROM correo_patrocinador c
        LEFT JOIN estudiante   e ON e.id = c.estudiante_id
        LEFT JOIN patrocinador p ON p.id = c.patrocinador_id
@@ -64,6 +65,9 @@ export type CartaEnviadaReciente = {
   entrega_en: string | null;
   automatica: boolean;
   revisor: string | null;
+  modo_envio: ModoEnvio;
+  /** Cuántas fotos salieron con ella. */
+  fotos: number;
 };
 
 /** Últimas cartas reenviadas del mes actual con estado de entrega de Resend. */
@@ -79,7 +83,8 @@ export async function cartasEnviadasRecientes(mes: string): Promise<CartaEnviada
             c.entrega_detalle,
             c.entrega_en::text AS entrega_en,
             (c.revisado_por IS NULL) AS automatica,
-            u.nombre AS revisor
+            u.nombre AS revisor, c.modo_envio,
+            jsonb_array_length(jsonb_path_query_array(c.fotos, '$[*] ? (@.aprobada == true)')) AS fotos
        FROM correo_patrocinador c
        LEFT JOIN estudiante   e ON e.id = c.estudiante_id
        LEFT JOIN patrocinador p ON p.id = c.patrocinador_id
@@ -191,7 +196,7 @@ export function recepcionDeCartasLista(): boolean {
 export async function estadoApiCorreos(): Promise<EstadoApiCorreos> {
   const clave = limpiarEnv(process.env.RESEND_API_KEY);
   const secretoWebhook = limpiarEnv(process.env.RESEND_WEBHOOK_SECRET);
-  const remitente = limpiarEnv(process.env.RESEND_FROM) || "Portal GlobalEffect <onboarding@resend.dev>";
+  const remitente = remitenteDelPortal();
   const apiConfigurada = Boolean(clave && !clave.includes("["));
   const webhookConfigurado = Boolean(secretoWebhook && !secretoWebhook.includes("["));
 

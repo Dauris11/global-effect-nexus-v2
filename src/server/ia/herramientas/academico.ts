@@ -1,7 +1,7 @@
 import { filasDeLista, filasDeRespuesta } from "@/lib/carga-calificaciones";
 import { consultar, consultarUna } from "@/lib/db";
 import { leerCalificaciones } from "@/lib/calificaciones";
-import { leerEtiquetaPeriodo } from "@/lib/gradua";
+import { leerEtiquetaPeriodo, rondasDelRegimen } from "@/lib/gradua";
 import { estudiantesEnRiesgo } from "@/server/academico/riesgo";
 import { borrarAdjunto, obtenerAdjunto } from "@/server/ia/adjuntos";
 import { leerComprobanteFiscal, leerDocumentoDeIdentidad } from "@/server/ia/ocr";
@@ -41,7 +41,7 @@ const preparar: Herramienta = {
     type: "object",
     properties: {
       universidad: { type: "string", description: "Siglas de la universidad, p. ej. UCATECI." },
-      periodo: { type: "string", description: "Año y ronda del cuatrimestre, p. ej. 2026-2." },
+      periodo: { type: "string", description: "Año y período, p. ej. 2026-2. Hasta el 4 solo si la universidad va por trimestres." },
       adjunto_id: { type: "string", description: "UUID del adjunto del chat (PDF o foto con el listado). Opcional si se pasa la lista." },
       filas: {
         type: "array",
@@ -77,6 +77,7 @@ const preparar: Herramienta = {
     const universidad = uni ? await universidadDeCarga(uni.id) : null;
 
     if (!universidad) return { ok: false, texto: `No existe la universidad ${siglas}.` };
+    if (periodo.ronda > rondasDelRegimen(universidad.regimen)) return { ok: false, texto: `${siglas} tiene ${rondasDelRegimen(universidad.regimen)} períodos al año.` };
 
     const adjuntoId = texto(a.adjunto_id, 40);
     let filas = [...filasDeLista(texto(a.lista, 60_000)), ...(Array.isArray(a.filas) ? filasDeRespuesta({ filas: a.filas.map((f) => ({ ...(f as object), confianza: 100 })) }) : [])];
@@ -193,7 +194,7 @@ const leerAdjunto: Herramienta = {
 const buscarEstudiantes: Herramienta = {
   nombre: "buscar_estudiantes",
   descripcion:
-    "Busca estudiantes por nombre o matrícula (opcionalmente de una universidad) y devuelve su id, matrícula, universidad y carrera. Úsala para obtener el estudiante_id antes de ver sus materias o ponerle notas. Si estás en la pantalla de un estudiante, su id aparece en la ruta (/expedientes/<id>).",
+    "Busca estudiantes por nombre o matrícula (opcionalmente de una universidad) y devuelve su id, matrícula, universidad, carrera y sus dos índices del liceo: con el que entró a la Academia de Liderazgo y el actual (el final, cuando ya terminó 6.º). Úsala para obtener el estudiante_id antes de ver sus materias o ponerle notas. Si estás en la pantalla de un estudiante, su id aparece en la ruta (/expedientes/<id>).",
   esquema: {
     type: "object",
     properties: {
@@ -212,8 +213,9 @@ const buscarEstudiantes: Herramienta = {
 
     if (q.length < 2) return { ok: false, texto: "Escribe al menos 2 letras del nombre o la matrícula." };
 
-    const filas = await consultar<{ id: string; nombre: string; matricula: string | null; siglas: string | null; carrera: string | null }>(
-      `SELECT e.id, e.nombre, e.matricula, u.siglas, c.nombre AS carrera
+    const filas = await consultar<{ id: string; nombre: string; matricula: string | null; siglas: string | null; carrera: string | null; indice_liceo_al_entrar: number | null; indice_liceo_actual: number | null }>(
+      `SELECT e.id, e.nombre, e.matricula, u.siglas, c.nombre AS carrera,
+              e.promedio_ingreso::float8 AS indice_liceo_al_entrar, e.promedio_secundaria::float8 AS indice_liceo_actual
          FROM estudiante e LEFT JOIN universidad u ON u.id = e.universidad_id LEFT JOIN carrera c ON c.id = e.carrera_id
         WHERE (e.nombre ILIKE '%' || $1 || '%' OR regexp_replace(coalesce(e.matricula, ''), '\\D', '', 'g') = regexp_replace($1, '\\D', '', 'g') AND length(regexp_replace($1, '\\D', '', 'g')) >= 4)
           AND ($2 = '' OR upper(u.siglas) = $2)

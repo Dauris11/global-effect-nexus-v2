@@ -30,6 +30,9 @@ const escaparHtml = (texto: string): string =>
 export const limpiarEnv = (valor: string | undefined): string =>
   (valor ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
 
+/** Desde dónde escribe el portal. */
+export const remitenteDelPortal = (): string => limpiarEnv(process.env.RESEND_FROM) || "Portal GlobalEffect <onboarding@resend.dev>";
+
 /**
  * URL pública del portal. Prioriza `NEXT_PUBLIC_SITE_URL`; si falta, usa la URL
  * de producción de Vercel o los encabezados de la petición actual.

@@ -1583,7 +1583,11 @@
       "nota_invalida": "Hay una nota vacía o fuera de 0 a 100.",
       "grado_repetido": "Hay dos grados iguales (mismo grado, año y centro).",
       "error": "No se pudo completar. Inténtalo otra vez."
-    }
+    },
+    "entry": "Al entrar",
+    "entryLong": "Índice al entrar a la Academia de Liderazgo",
+    "entryMissing": "sin registrar",
+    "final": "Promedio al terminar el liceo"
   },
   "appUi": {
     "filterBar": {
@@ -4053,7 +4057,8 @@
       "remitente_no_verificado": "Remitente no verificado",
       "traduccion_sospechosa": "Enlaces, cifras o contactos en el texto",
       "clasificador_no_disponible": "Sin revisión de la IA",
-      "adjuntos": "Trae adjuntos"
+      "adjuntos": "Trae adjuntos",
+      "adjuntos_sin_abrir": "Algún adjunto no se pudo abrir"
     },
     "letterStatus": {
       "cumplio": "Enviada",
@@ -4083,7 +4088,8 @@
       "rebotado": "Rebotado",
       "modeAuto": "Automática · Elly AI + Resend",
       "modeManual": "Aprobada por {nombre}",
-      "modeManualSimple": "Aprobada manualmente"
+      "modeManualSimple": "Aprobada manualmente",
+      "entregadoCopia": "Entregado"
     },
     "config": {
       "title": "Buzón de las cartas",
@@ -4137,6 +4143,21 @@
         "recepcion": "Error al recibir",
         "rebote": "Rebotado"
       }
+    },
+    "mode": {
+      "label": "Cómo se envía",
+      "directo": "Directa al patrocinador",
+      "copia": "A la Fundación ({correo}), con el patrocinador en copia",
+      "sentCopy": "Patrocinador en copia"
+    },
+    "photos": {
+      "title": "Fotos de la carta ({n})",
+      "choose": "Fotos de la carta ({n}): marca las que se envían",
+      "open": "Abrir la foto {n}",
+      "alt": "Foto {n} de la carta",
+      "missing": "No se pudo cargar",
+      "send": "Enviar foto {n}",
+      "sent": "{n, plural, =1 {# foto} other {# fotos}}"
     }
   },
   "monthlyServices": {
@@ -11835,7 +11856,9 @@
       "letterI": "I · Incompleto",
       "letterIT": "IT · Incompleto transferido",
       "scoreOption": "Con nota de 0 a 100",
-      "scoreRequired": "0 a 100"
+      "scoreRequired": "0 a 100",
+      "termQuarter": "Trimestre",
+      "termOptionQuarter": "Trimestre {n}"
     },
     "alerts": {
       "title": "Alertas académicas",
@@ -11856,7 +11879,8 @@
         "rounds": {
           "1": "I",
           "2": "II",
-          "3": "III"
+          "3": "III",
+          "4": "IV"
         },
         "medium": "Medio",
         "mediumFile": "Subir PDF o foto",
@@ -15127,7 +15151,7 @@
       "g360Gestionar": "Organiza las materias, los docentes, las inscripciones y la prematrícula.",
       "patrocinadoresVer": "Abre la ficha de un patrocinador y mira a quién apoya.",
       "patrocinadoresEditar": "Registra patrocinadores y asígnales becados.",
-      "cartasDecidir": "Revisa las cartas de los becados y decide cuáles se envían.",
+      "cartasDecidir": "Revisa las cartas de los becados y decide cuáles se envían y con qué fotos.",
       "solicitudesPedir": "Pide lo que necesites y sigue la respuesta.",
       "solicitudesGestionar": "Atiende las solicitudes: aprueba, rechaza o pide más información.",
       "solicitudesDireccion": "Da la aprobación final a las que necesitan a la dirección.",

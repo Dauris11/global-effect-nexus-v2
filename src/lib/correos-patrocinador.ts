@@ -24,7 +24,14 @@ export const MOTIVOS_SISTEMA = [
   "traduccion_sospechosa",
   "clasificador_no_disponible",
   "adjuntos",
+  "adjuntos_sin_abrir",
 ] as const;
+
+/** Cómo sale la carta: al patrocinador, o a la Fundación con el patrocinador en copia. */
+export const MODOS_ENVIO = ["directo", "copia"] as const;
+export type ModoEnvio = (typeof MODOS_ENVIO)[number];
+
+export const modoDeEnvio = (valor: unknown): ModoEnvio => (valor === "copia" ? "copia" : "directo");
 
 export type MotivoModelo = (typeof MOTIVOS_MODELO)[number];
 export type MotivoCorreo = MotivoModelo | (typeof MOTIVOS_SISTEMA)[number];

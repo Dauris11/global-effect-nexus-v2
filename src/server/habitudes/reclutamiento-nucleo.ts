@@ -88,7 +88,8 @@ export async function cargarCandidatos(ctx: ContextoReclutador, id?: string): Pr
               ORDER BY et.creado_en DESC LIMIT 1) AS motivo_decision,
             e.descalificacion_motivo,
             e.descalificacion_nota,
-            e.promedio_secundaria::float8 AS promedio_liceo,
+            -- Al profesor le importa el índice con el que lo presentó; el que cierra 6.º después no lo cambia.
+            COALESCE(e.promedio_ingreso, e.promedio_secundaria)::float8 AS promedio_liceo,
             e.visita_reclutamiento_id::text AS visita_id,
             to_char(vi.fecha_visita, 'YYYY-MM-DD') AS visita_fecha,
             -- Ficha: mismas claves que el FormData del formulario guiado.

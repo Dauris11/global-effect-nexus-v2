@@ -1,4 +1,4 @@
-import { leerEtiquetaPeriodo } from "@/lib/gradua";
+import { leerEtiquetaPeriodo, rondasDelRegimen } from "@/lib/gradua";
 import { NOTA_APROBADA } from "@/lib/notas";
 
 /**
@@ -128,14 +128,15 @@ export function unirHistorial({
 }
 
 /**
- * Cuatrimestre de un día `YYYY-MM-DD` (ene–abr → I, may–ago → II, sep–dic → III).
+ * Cuatrimestre de un día `YYYY-MM-DD` (ene–abr → I, may–ago → II, sep–dic → III), o
+ * trimestre si la universidad va por trimestres. Es una sugerencia: la persona elige otro si no es ese.
  * Recibe el día ya calculado en RD (`diaEnRD()`): con `new Date()` en un servidor
  * en UTC, la noche del 31 de agosto ya sería el tercer cuatrimestre.
  */
-export function periodoDeDia(dia: string): { anio: number; ronda: number } {
+export function periodoDeDia(dia: string, regimen?: string | null): { anio: number; ronda: number } {
   const mes = Number(dia.slice(5, 7));
 
-  return { anio: Number(dia.slice(0, 4)), ronda: mes <= 4 ? 1 : mes <= 8 ? 2 : 3 };
+  return { anio: Number(dia.slice(0, 4)), ronda: Math.ceil(mes / (12 / rondasDelRegimen(regimen))) };
 }
 
 const promedioDe = (materias: readonly MateriaDelHistorial[]) => {

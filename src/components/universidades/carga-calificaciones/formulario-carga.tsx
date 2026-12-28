@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
+import { rondasDelRegimen } from "@/lib/gradua";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import { crearCargaCalificaciones, type EstadoCarga } from "@/server/universidades/carga-acciones";
 
@@ -46,6 +47,12 @@ export function FormularioCarga({
   const [ronda, setRonda] = useState("1");
   const [medio, setMedio] = useState<"archivo" | "lista">("archivo");
   const universidad = universidades.find((u) => u.id === universidadId);
+  const rondas = rondasDelRegimen(universidad?.regimen);
+  const elegirUniversidad = (id: string) => {
+    setUniversidadId(id);
+    // Un cuarto período elegido para otra universidad se enviaría sin verse en la lista.
+    if (Number(ronda) > rondasDelRegimen(universidades.find((u) => u.id === id)?.regimen)) setRonda("1");
+  };
 
   const [estado, enviar, enviando] = useActionState<EstadoCarga, FormData>(async (previo, datos) => {
     const r = await crearCargaCalificaciones(previo, datos);
@@ -77,7 +84,7 @@ export function FormularioCarga({
 
         <div className="space-y-1.5">
           <Label htmlFor="carga-universidad">{t("form.university")}</Label>
-          <select id="carga-universidad" name="universidad" required value={universidadId} onChange={(e) => setUniversidadId(e.target.value)} className={CLASE_SELECT}>
+          <select id="carga-universidad" name="universidad" required value={universidadId} onChange={(e) => elegirUniversidad(e.target.value)} className={CLASE_SELECT}>
             <option value="">{t("form.chooseUniversity")}</option>
             {universidades.map((u) => (
               <option key={u.id} value={u.id}>{u.siglas} · {u.nombre}</option>
@@ -94,7 +101,7 @@ export function FormularioCarga({
           <div className="space-y-1.5">
             <Label htmlFor="carga-ronda">{t("form.round")}</Label>
             <select id="carga-ronda" value={ronda} onChange={(e) => setRonda(e.target.value)} className={CLASE_SELECT}>
-              {(["1", "2", "3"] as const).map((r) => (
+              {(["1", "2", "3", "4"] as const).slice(0, rondas).map((r) => (
                 <option key={r} value={r}>{t(`form.rounds.${r}`)}</option>
               ))}
             </select>

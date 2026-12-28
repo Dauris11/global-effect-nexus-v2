@@ -124,7 +124,7 @@ export async function TabAcademica({
         puedeAdministrar={puedeAdministrar}
         abiertoInicial={["curriculum", "record", "university", "calificar"].includes(seccionPedida ?? "")}
         calificarInicial={seccionPedida === "calificar"}
-        periodoSugerido={periodoDeDia(diaEnRD())}
+        periodoSugerido={periodoDeDia(diaEnRD(), catalogo.universidad?.regimen)}
         archivosSlot={
           <ArchivosAcademicos
             destino="estudiante"

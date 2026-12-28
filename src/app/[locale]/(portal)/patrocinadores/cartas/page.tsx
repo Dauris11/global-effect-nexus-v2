@@ -100,6 +100,7 @@ export default async function PaginaCorreos({
             cartas={cartas}
             estudiantes={estudiantes}
             buzonConfigurado={buzonConfigurado}
+            correoFundacion={ajustes["contacto.correo"]}
           />
         )}
       </section>

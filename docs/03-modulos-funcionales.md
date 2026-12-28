@@ -555,6 +555,9 @@ Funcionalidades:
   No hay envío automático (27 dic 2026): toda carta la aprueba una persona y sale
   solo la traducción, con el nombre del estudiante. Una carta tardía también
   cuenta como cumplida; queda marcada como tardía.
+  Al aprobar se elige si va directa al patrocinador o a la Fundación
+  (`contacto.correo`) con el patrocinador en copia, y qué fotos salen: ninguna
+  viene marcada. Las fotos se guardan en privado y sin sus datos ocultos.
 
 ## MÓDULO 25: INSCRIPCIÓN DE COMIDA
 *Ruta: /comida (pública, sin login) | /operaciones/comida (administración; antes /inscripcion-comida) | /portal/estudiante/comida*

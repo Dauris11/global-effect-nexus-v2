@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirPermiso } from "@/lib/auth";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
+import { modoDeEnvio } from "@/lib/correos-patrocinador";
 import { definicionDe, validarParametro } from "@/lib/parametros";
 import { parametros } from "@/server/parametros/consultas";
 
@@ -44,14 +45,16 @@ export async function aprobarCarta(datos: FormData): Promise<void> {
 
   const crudo = datos.get("traduccion");
   const traduccionEditada = typeof crudo === "string" && crudo.trim() ? crudo.trim() : null;
-  const hecho = await reenviarCarta(id, usuario.id, traduccionEditada);
+  const modo = modoDeEnvio(datos.get("modo"));
+  const fotos = datos.getAll("foto").map(String);
+  const hecho = await reenviarCarta(id, usuario.id, { traduccion: traduccionEditada, modo, fotos });
 
   await registrar({
     usuarioId: usuario.id,
     accion: hecho ? "correo.aprobado" : "correo.aprobacion_fallida",
     entidad: "correo_patrocinador",
     entidadId: id,
-    datos: traduccionEditada ? { traduccionEditada: true } : undefined,
+    datos: { modo, fotos: fotos.length, ...(traduccionEditada && { traduccionEditada: true }) },
   });
 
   if (hecho) await avisarCarta(id, "cartaEnviada", usuario.id);
@@ -98,8 +101,7 @@ export async function vincularCarta(datos: FormData): Promise<void> {
   const fila = await consultarUna<{ id: string }>(
     `UPDATE correo_patrocinador c
         SET estudiante_id = e.id,
-            -- Se vincula a mano: el remitente no se puede verificar, así que no
-            -- se envía sola aunque el reenvío automático esté activo.
+            -- Se vincula a mano: nadie comprobó que el remitente sea ese estudiante, y quien la revise tiene que verlo.
             autenticacion = 'desconocida'
        FROM estudiante e
       WHERE c.id = $1 AND e.id = $2 AND e.estado = 'activo'

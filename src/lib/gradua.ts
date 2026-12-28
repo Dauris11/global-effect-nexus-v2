@@ -125,18 +125,21 @@ export function leerGradua(paginas: readonly string[]): LecturaGradua | null {
 /** Solo dígitos: «2023-0253» y «20230253» son la misma matrícula. */
 export const soloDigitos = (s: string | null | undefined) => (s ?? "").replace(/\D/g, "");
 
-const NUMERAL = ["I", "II", "III"];
+const NUMERAL = ["I", "II", "III", "IV"];
+
+/** Períodos que tiene el año: cuatro si la universidad va por trimestres (INTEC), tres en las demás. */
+export const rondasDelRegimen = (regimen: string | null | undefined): number => (regimen === "trimestre" ? 4 : 3);
 
 /** «2026-II»: como se nombran los períodos en el resto del sistema. */
 export const etiquetaPeriodo = (anio: number, ronda: number) => `${anio}-${NUMERAL[ronda - 1] ?? ronda}`;
 
 /** Lo contrario: «2026-II» → { anio: 2026, ronda: 2 }; `null` si no tiene esa forma. */
 export function leerEtiquetaPeriodo(texto: string): { anio: number; ronda: number } | null {
-  const m = /^(\d{4})-(I{1,3}|[123])$/i.exec(texto.trim());
+  const m = /^(\d{4})-(I{1,3}|IV|[1-4])$/i.exec(texto.trim());
 
   if (!m) return null;
 
-  const ronda = /^\d$/.test(m[2]) ? Number(m[2]) : m[2].length;
+  const ronda = /^\d$/.test(m[2]) ? Number(m[2]) : NUMERAL.indexOf(m[2].toUpperCase()) + 1;
 
   return { anio: Number(m[1]), ronda };
 }

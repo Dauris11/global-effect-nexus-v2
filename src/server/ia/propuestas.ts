@@ -143,10 +143,10 @@ const DESCRIBIR: Record<string, Describir> = {
       [a.carta_id],
     );
     if (!c) return null;
-    const aviso: Record<string, [string, string]> = { remitente_no_verificado: ["no se pudo comprobar que el correo sea suyo", "we could not verify the sender"], adjuntos: ["traía adjuntos, que no se envían", "it had attachments, which are not sent"] };
+    const aviso: Record<string, [string, string]> = { remitente_no_verificado: ["no se pudo comprobar que el correo sea suyo", "we could not verify the sender"] };
     return {
       tipo: "carta", aparte: true, titulo: en ? `Send ${c.quien}'s letter to ${c.para}` : `Enviar la carta de ${c.quien} a ${c.para}`,
-      detalle: unir(c.correo, ...c.motivos.map((m) => aviso[m]?.[en ? 1 : 0]), `«${c.traduccion}»`),
+      detalle: unir(c.correo, a.modo === "copia" && (en ? "in copy; addressed to the Foundation" : "en copia; va dirigida a la Fundación"), ...c.motivos.map((m) => aviso[m]?.[en ? 1 : 0]), `«${c.traduccion}»`),
     };
   },
   async vincular_carta(a, en) {

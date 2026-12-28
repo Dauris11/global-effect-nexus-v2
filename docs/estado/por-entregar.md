@@ -93,7 +93,7 @@ liceo) no se repite. Los archivos con datos personales se dejan **fuera del repo
 ### Reglas que decides tú (sin ellas el sistema usa valores por defecto configurables)
 
 - [x] **Promedio de la Academia de Liderazgo** (27 dic 2026): no hay. La Academia no pone notas: mira las cualidades del estudiante y el índice del liceo.
-- [ ] **Dos índices del liceo** (27 dic 2026): el que manda el profesor de Habitudes (el estudiante aún no termina 6.º) y el final, ya terminado 6.º y antes de acabar la Academia. Falta guardarlos por separado: hoy el segundo borra el primero (lleva migración).
+- [x] **Dos índices del liceo** (27 dic 2026): el que manda el profesor de Habitudes (el estudiante aún no termina 6.º) y el final, ya terminado 6.º y antes de acabar la Academia. Se guardan por separado (migración `0249`): el de entrada se fija al pasar a la Academia y no cambia después.
 - [x] **Qué cuenta como sanción** (22 dic 2026): calificaciones, incumplir el servicio o romper el contrato.
 - [x] **Escala de las sanciones** (23 dic 2026): no hay escala; las decide la Fundación, caso por caso.
 - [x] **Quién decide la sanción** (23 dic 2026): la Fundación. El sistema no sanciona solo.
@@ -110,7 +110,7 @@ liceo) no se repite. Los archivos con datos personales se dejan **fuera del repo
 
 ### Decisiones por confirmar
 
-- [ ] **Universidades del programa** (27 dic 2026): UCATECI, UNPHU, UTESA, UASD y dos nuevas, **UAPA e INTEC**. Ya están en Académico › Universidades con las reglas de su reglamento (migración `0248`), marcadas «sin confirmar». Falta que la base admita la cuarta ronda del año (hoy solo tres; lleva migración), confirmar cómo pesa una materia repetida y, en la UAPA, los decimales y el redondeo; también sus carreras y pénsums.
+- [ ] **Universidades del programa** (27 dic 2026): UCATECI, UNPHU, UTESA, UASD y dos nuevas, **UAPA e INTEC**. Ya están en Académico › Universidades con las reglas de su reglamento (migración `0248`), marcadas «sin confirmar». La cuarta ronda del año ya se acepta en las que van por trimestres (`0249`). Falta confirmar cómo pesa una materia repetida y, en la UAPA, los decimales y el redondeo; también sus carreras y pénsums.
 - [x] **Descartados:** pasan a «retirado» con motivo y fecha (decidido el 22 nov 2026, ver abajo).
 - [x] **Correos automáticos:** solo la carta mensual del estudiante con patrocinador (decidido el 22 nov 2026).
 
@@ -131,7 +131,7 @@ configuración paso a paso está en [`correo-y-acceso-resend.md` §10](../refere
 - [x] **Carta tardía** (27 dic 2026): cuenta como cumplida y queda marcada como tardía. El 20 entra en el plazo, hasta las 23:59.
 - [x] **Cartas** (23 dic 2026): siguen saliendo solo con la aprobación de Administración.
 - [x] **Qué recibe el patrocinador** (27 dic 2026): solo la traducción aprobada, con el nombre del estudiante. El envío automático se quitó.
-- [ ] **Patrocinador en copia y fotos** (27 dic 2026): poder elegir entre enviarle la carta o ponerlo en copia, y que las fotos salgan si Administración las aprueba. Llevan migración.
+- [x] **Patrocinador en copia y fotos** (27 dic 2026): poder elegir entre enviarle la carta o ponerlo en copia, y que las fotos salgan si Administración las aprueba. Hecho (migración `0249`); se decide al aprobar cada carta.
 
 ## Ya decidido (22 nov 2026)
 

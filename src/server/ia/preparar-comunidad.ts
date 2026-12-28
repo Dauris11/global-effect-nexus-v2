@@ -14,7 +14,7 @@ const CARTA_CORTA = 1500;
 
 /**
  * Las cartas que el modelo dio por limpias y se retuvieron por algo que una persona ve de un vistazo. Las que piden
- * dinero, traen datos personales o fallaron la comprobación del remitente se deciden en su pantalla, con el original.
+ * dinero, traen datos personales o fotos, o fallaron la comprobación del remitente se deciden en su pantalla, con el original.
  */
 export async function prepararCartas(items: readonly PrioridadItem[]): Promise<Preparada[]> {
   const pendientes = ids(items, "carta_mensual_pendiente");
@@ -22,7 +22,7 @@ export async function prepararCartas(items: readonly PrioridadItem[]): Promise<P
   const [cartas, becados] = await Promise.all([
     consultar<{ id: string; estado: string; remitente: string; huella: string | null; enviable: boolean; sin_traducir: boolean; ya_tiene: boolean }>(
       `SELECT c.id, c.estado, c.remitente::text AS remitente, md5(c.traduccion) AS huella,
-              coalesce(c.veredicto = 'limpio' AND c.autenticacion <> 'fail' AND c.motivos <@ ARRAY['remitente_no_verificado', 'adjuntos'] AND length(c.traduccion) <= ${CARTA_CORTA}, false) AS enviable,
+              coalesce(c.veredicto = 'limpio' AND c.autenticacion <> 'fail' AND c.motivos <@ ARRAY['remitente_no_verificado'] AND length(c.traduccion) <= ${CARTA_CORTA}, false) AS enviable,
               c.traduccion IS NULL AS sin_traducir,
               EXISTS (SELECT 1 FROM asignacion_beca a JOIN patrocinador p ON p.id = a.patrocinador_id
                        WHERE a.estudiante_id = c.estudiante_id AND a.estado = 'activo' AND p.estado = 'activo' AND nullif(p.email::text, '') IS NOT NULL) AS ya_tiene

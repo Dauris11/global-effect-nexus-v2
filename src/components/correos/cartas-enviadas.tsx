@@ -44,6 +44,8 @@ export async function CartasEnviadas({
                         : t("delivery.modeManualSimple")}
                     {" · "}
                     {carta.mes}
+                    {carta.modo_envio === "copia" && ` · ${t("mode.sentCopy")}`}
+                    {carta.fotos > 0 && ` · ${t("photos.sent", { n: carta.fotos })}`}
                   </p>
                 </div>
 
@@ -60,7 +62,7 @@ export async function CartasEnviadas({
                       )}
                     >
                       <CheckCircle2 className={cn("size-4 shrink-0", CLASES_TOKEN.success.icono)} aria-hidden />
-                      {t("delivery.entregado")}
+                      {t(carta.modo_envio === "copia" ? "delivery.entregadoCopia" : "delivery.entregado")}
                     </span>
                   )}
 

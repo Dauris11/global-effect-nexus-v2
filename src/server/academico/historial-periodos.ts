@@ -33,7 +33,7 @@ export type PeriodoHistorico = {
 export async function historialDePeriodos(): Promise<PeriodoHistorico[]> {
   const filas = await consultar<PeriodoHistorico>(
     `WITH notas AS (
-       SELECT r.anio || '-' || (ARRAY['I','II','III'])[r.ronda] AS clave, r.estudiante_id, 'universidad' AS origen
+       SELECT r.anio || '-' || (ARRAY['I','II','III','IV'])[r.ronda] AS clave, r.estudiante_id, 'universidad' AS origen
          FROM resultado_materia r
        UNION ALL
        SELECT h.cuatrimestre, h.estudiante_id, 'universidad'

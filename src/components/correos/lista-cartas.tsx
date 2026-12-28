@@ -25,6 +25,8 @@ import {
 } from "@/server/correos/acciones";
 import type { CartaPorRevisar } from "@/server/correos/consultas";
 
+import { FotosCarta } from "./fotos-carta";
+
 /**
  * Cartas que esperan a una persona. Es un componente de servidor: cada botón es
  * un formulario con su Server Action, así que no hay estado en el navegador y la
@@ -34,16 +36,18 @@ import type { CartaPorRevisar } from "@/server/correos/consultas";
  *   1. De quién llegó (estudiante + matrícula + correo remitente)
  *   2. A dónde llegó (buzón receptor de Resend Inbound)
  *   3. A dónde va (patrocinador asignado + correo destino + idioma)
- * Además permite editar opcionalmente la traducción antes de aprobar y enviar.
+ * Además permite editar la traducción, elegir qué fotos salen y si va directa o con copia antes de aprobar.
  */
 export async function ListaCartas({
   cartas,
   estudiantes,
   buzonConfigurado,
+  correoFundacion,
 }: {
   cartas: readonly CartaPorRevisar[];
   estudiantes: readonly { id: string; nombre: string; email: string | null }[];
   buzonConfigurado: string;
+  correoFundacion: string;
 }) {
   const t = await getTranslations("sponsorMail");
 
@@ -51,6 +55,7 @@ export async function ListaCartas({
     <div className="space-y-3">
       {cartas.map((carta) => {
         const formularioAprobar = `aprobar-${carta.id}`;
+        const seAprueba = carta.estado === "retenido" && Boolean(carta.traduccion && carta.estudiante);
         const sinIdentificar = carta.estado === "sin_identificar" || !carta.estudiante;
 
         return (
@@ -167,10 +172,19 @@ export async function ListaCartas({
                 <p className="mt-2 text-sm whitespace-pre-wrap break-words">{carta.original}</p>
               </details>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {carta.estado === "retenido" && carta.traduccion && !sinIdentificar && (
-                  <form id={formularioAprobar} action={aprobarCarta}>
+              <FotosCarta fotos={carta.fotos} formulario={seAprueba ? formularioAprobar : null} />
+
+              <div className="flex flex-wrap items-end gap-2">
+                {seAprueba && (
+                  <form id={formularioAprobar} action={aprobarCarta} className="flex flex-wrap items-end gap-2">
                     <input type="hidden" name="carta" value={carta.id} />
+                    <label className="block space-y-1.5">
+                      <span className="text-label">{t("mode.label")}</span>
+                      <select name="modo" defaultValue="directo" className="campo max-w-full">
+                        <option value="directo">{t("mode.directo")}</option>
+                        <option value="copia">{t("mode.copia", { correo: correoFundacion })}</option>
+                      </select>
+                    </label>
                     <Button type="submit" variant="default" size="sm">
                       <Check className="size-4" />
                       {t("approve")}

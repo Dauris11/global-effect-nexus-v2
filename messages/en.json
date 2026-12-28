@@ -1583,7 +1583,11 @@
       "nota_invalida": "A mark is empty or outside 0 to 100.",
       "grado_repetido": "Two grades are the same (same grade, year and school).",
       "error": "It could not be completed. Please try again."
-    }
+    },
+    "entry": "On entry",
+    "entryLong": "Average on entering the Leadership Academy",
+    "entryMissing": "not recorded",
+    "final": "Average on finishing high school"
   },
   "appUi": {
     "filterBar": {
@@ -4053,7 +4057,8 @@
       "remitente_no_verificado": "Unverified sender",
       "traduccion_sospechosa": "Links, amounts or contacts in the text",
       "clasificador_no_disponible": "Not reviewed by the AI",
-      "adjuntos": "Has attachments"
+      "adjuntos": "Has attachments",
+      "adjuntos_sin_abrir": "Some attachments could not be opened"
     },
     "letterStatus": {
       "cumplio": "Sent",
@@ -4083,7 +4088,8 @@
       "rebotado": "Bounced",
       "modeAuto": "Automatic · Elly AI + Resend",
       "modeManual": "Approved by {nombre}",
-      "modeManualSimple": "Manually approved"
+      "modeManualSimple": "Manually approved",
+      "entregadoCopia": "Delivered"
     },
     "config": {
       "title": "Letters mailbox",
@@ -4137,6 +4143,21 @@
         "recepcion": "Receive error",
         "rebote": "Bounced"
       }
+    },
+    "mode": {
+      "label": "How it is sent",
+      "directo": "Directly to the sponsor",
+      "copia": "To the Foundation ({correo}), with the sponsor in copy",
+      "sentCopy": "Sponsor in copy"
+    },
+    "photos": {
+      "title": "Photos in the letter ({n})",
+      "choose": "Photos in the letter ({n}): tick the ones to send",
+      "open": "Open photo {n}",
+      "alt": "Photo {n} from the letter",
+      "missing": "Could not be loaded",
+      "send": "Send photo {n}",
+      "sent": "{n, plural, =1 {# photo} other {# photos}}"
     }
   },
   "monthlyServices": {
@@ -11835,7 +11856,9 @@
       "letterI": "I · Incomplete",
       "letterIT": "IT · Incomplete transferred",
       "scoreOption": "With a grade from 0 to 100",
-      "scoreRequired": "0 to 100"
+      "scoreRequired": "0 to 100",
+      "termQuarter": "Quarter",
+      "termOptionQuarter": "Quarter {n}"
     },
     "alerts": {
       "title": "Academic alerts",
@@ -11856,7 +11879,8 @@
         "rounds": {
           "1": "I",
           "2": "II",
-          "3": "III"
+          "3": "III",
+          "4": "IV"
         },
         "medium": "Medium",
         "mediumFile": "Upload a PDF or photo",
@@ -15127,7 +15151,7 @@
       "g360Gestionar": "Organize courses, teachers, enrollments and pre-enrollment.",
       "patrocinadoresVer": "Open a sponsor's page and see whom they support.",
       "patrocinadoresEditar": "Add sponsors and assign scholars to them.",
-      "cartasDecidir": "Review the scholars' letters and decide which are sent.",
+      "cartasDecidir": "Review the scholars' letters and decide which are sent and with which photos.",
       "solicitudesPedir": "Request what you need and follow the answer.",
       "solicitudesGestionar": "Handle requests: approve, reject or ask for more information.",
       "solicitudesDireccion": "Give final approval to those that need management.",

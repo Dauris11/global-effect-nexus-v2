@@ -225,7 +225,7 @@ export async function POST(peticion: Request) {
       adjuntos,
     });
 
-    return NextResponse.json({ ok: true, recibido: estado !== "repetido" });
+    return NextResponse.json({ ok: true, recibido: estado !== "repetido" && estado !== "propio" });
   } catch (error) {
     console.error("[api/correo/resend] Error:", error);
     await registrar({

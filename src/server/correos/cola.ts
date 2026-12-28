@@ -1,7 +1,9 @@
 import { registrar } from "@/lib/auditoria";
-import { limpiarEnv, origenDelSitio, urlLogoCorreo } from "@/lib/correos-plantillas";
+import { limpiarEnv, origenDelSitio, remitenteDelPortal, urlLogoCorreo } from "@/lib/correos-plantillas";
 import { consultar, consultarUna } from "@/lib/db";
 import { parametros } from "@/server/parametros/consultas";
+
+import { adjuntosParaEnviar } from "./fotos";
 
 /**
  * Envío de lo que hay en `correo_cola` usando la API de Resend por `fetch`.
@@ -17,7 +19,6 @@ import { parametros } from "@/server/parametros/consultas";
 const MAXIMO_INTENTOS = 5;
 /** Correos que llevan un código, un enlace de entrada o una clave: enviados, su cuerpo ya no hace falta y no se conserva. */
 const TIPOS_DE_ACCESO = ["segundo_paso", "recuperacion", "reinicio_acceso", "bienvenida"];
-const REMITENTE_RESPALDO = "Portal GlobalEffect <onboarding@resend.dev>";
 
 export type ResultadoCola = { enviados: number; fallidos: number; sinClave: boolean };
 
@@ -40,7 +41,7 @@ export async function vaciarAtrasados(): Promise<ResultadoCola> {
 
 export async function vaciarColaCorreo(limite = 20, soloAtrasados = false): Promise<ResultadoCola> {
   const clave = limpiarEnv(process.env.RESEND_API_KEY);
-  const desde = limpiarEnv(process.env.RESEND_FROM) || REMITENTE_RESPALDO;
+  const desde = remitenteDelPortal();
 
   if (!clave || clave.includes("[")) {
     return { enviados: 0, fallidos: 0, sinClave: true };
@@ -53,6 +54,7 @@ export async function vaciarColaCorreo(limite = 20, soloAtrasados = false): Prom
   const filas = await consultar<{
     id: string;
     destinatario: string;
+    copia: string[] | null;
     asunto: string;
     tipo: string | null;
     cuerpo_html: string;
@@ -70,7 +72,7 @@ export async function vaciarColaCorreo(limite = 20, soloAtrasados = false): Prom
                     ORDER BY created_at
                     LIMIT $2
                       FOR UPDATE SKIP LOCKED)
-      RETURNING id, destinatario, asunto, tipo, cuerpo_html, cuerpo_texto, adjuntos, intentos, clave_idempotencia`,
+      RETURNING id, destinatario, copia, asunto, tipo, cuerpo_html, cuerpo_texto, adjuntos, intentos, clave_idempotencia`,
     [MAXIMO_INTENTOS, limite, soloAtrasados],
   );
 
@@ -87,6 +89,7 @@ export async function vaciarColaCorreo(limite = 20, soloAtrasados = false): Prom
     const adjuntos = Array.isArray(fila.adjuntos) && fila.adjuntos.length > 0 ? fila.adjuntos : null;
 
     try {
+      const archivos = adjuntos && (await adjuntosParaEnviar(adjuntos));
       const respuesta = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -97,11 +100,12 @@ export async function vaciarColaCorreo(limite = 20, soloAtrasados = false): Prom
         body: JSON.stringify({
           from: desde,
           to: [fila.destinatario],
+          ...(fila.copia?.length ? { cc: fila.copia } : {}),
           reply_to: responder,
           subject: fila.asunto,
           html,
           ...(texto ? { text: texto } : {}),
-          ...(adjuntos ? { attachments: adjuntos } : {}),
+          ...(archivos ? { attachments: archivos } : {}),
         }),
         signal: AbortSignal.timeout(15_000),
       });

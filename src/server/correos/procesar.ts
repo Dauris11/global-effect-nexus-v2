@@ -5,12 +5,15 @@ import {
   direccionDe,
   mesYATiempo,
   revisarTraduccion,
+  type ModoEnvio,
   type MotivoCorreo,
 } from "@/lib/correos-patrocinador";
+import { remitenteDelPortal } from "@/lib/correos-plantillas";
 import { parametros } from "@/server/parametros/consultas";
 
 import { clasificarCarta } from "./clasificador";
 import { vaciarColaCorreo } from "./cola";
+import { guardarFotosDeCarta, type FotoCarta } from "./fotos";
 
 /**
  * Recorrido de una carta, de que llega al buzón a que se entrega.
@@ -44,7 +47,8 @@ export type EstadoRecepcion =
   | "retenido"
   | "reenviado"
   | "duplicado"
-  | "repetido";
+  | "repetido"
+  | "propio";
 
 type FilaCarta = {
   id: string;
@@ -54,9 +58,14 @@ type FilaCarta = {
   autenticacion: "pass" | "fail" | "desconocida";
   estudiante: string;
   adjuntos: number;
+  /** Ya se guardaron unas fotos y otras no se pudieron abrir. */
+  sin_abrir: boolean;
 };
 
 export async function recibirCorreo(mensaje: MensajeEntrante): Promise<EstadoRecepcion> {
+  // Una carta enviada a la Fundación con copia puede volver por este mismo buzón: no es una carta nueva.
+  if (direccionDe(mensaje.remitente) === direccionDe(remitenteDelPortal())) return "propio";
+
   const diaLimite = Number((await parametros())["correos.dia_limite"]);
   const { mes, aTiempo } = mesYATiempo(mensaje.recibidoEn, diaLimite);
   const cuerpo = cuerpoDeCarta(mensaje.texto, mensaje.html) || "(sin texto)";
@@ -115,7 +124,8 @@ export async function continuarCarta(id: string): Promise<EstadoRecepcion> {
   const fila = await consultarUna<FilaCarta>(
     `SELECT c.id, c.estudiante_id, c.mes, c.texto_original, c.autenticacion,
             e.nombre AS estudiante,
-            ('adjuntos' = ANY (c.motivos))::int AS adjuntos
+            ('adjuntos' = ANY (c.motivos))::int AS adjuntos,
+            ('adjuntos_sin_abrir' = ANY (c.motivos) AND c.fotos <> '[]'::jsonb) AS sin_abrir
        FROM correo_patrocinador c
        JOIN estudiante e ON e.id = c.estudiante_id
       WHERE c.id = $1 AND c.estado IN ('sin_identificar', 'sin_patrocinador', 'retenido')`,
@@ -166,6 +176,7 @@ export async function continuarCarta(id: string): Promise<EstadoRecepcion> {
   if (!veredicto) motivos.add("clasificador_no_disponible");
   if (fila.autenticacion !== "pass") motivos.add("remitente_no_verificado");
   if (fila.adjuntos > 0) motivos.add("adjuntos");
+  if (fila.sin_abrir) motivos.add("adjuntos_sin_abrir");
   if (veredicto) revisarTraduccion(veredicto.traduccion).forEach((m) => motivos.add(m));
 
   try {
@@ -195,26 +206,38 @@ export async function continuarCarta(id: string): Promise<EstadoRecepcion> {
     throw error;
   }
 
+  // Con la carta ya guardada: si una foto falla, la carta espera igual y «Volver a revisar» lo intenta otra vez.
+  if (fila.adjuntos > 0) await guardarFotosDeCarta(id);
+
   return "retenido";
 }
 
 /**
  * Entrega la carta retenida a su patrocinador. Siempre la aprueba una persona (decisión de la Fundación, 27 dic 2026): el
  * reenvío automático que había se quitó, y sale solo la traducción, nunca el texto original.
+ *
+ * En modo «copia» va al correo de la Fundación con el patrocinador en copia. Las dos direcciones salen de la base, y el
+ * correo del estudiante no aparece en ninguno de los dos. De las fotos salen solo las que se marcaron.
  */
 export async function reenviarCarta(
   id: string,
   revisorId: string,
-  traduccionEditada?: string | null,
+  { traduccion: traduccionEditada, modo = "directo", fotos: elegidas = [] }: { traduccion?: string | null; modo?: ModoEnvio; fotos?: readonly string[] } = {},
 ): Promise<boolean> {
+  const fundacion = modo === "copia" ? direccionDe((await parametros())["contacto.correo"]) : null;
+
+  // Sin el correo de la Fundación no se cambia de modo en silencio: la persona eligió otra cosa.
+  if (modo === "copia" && !fundacion) return false;
+
   const hecho = await enTransaccion(async (cliente) => {
     const { rows } = await cliente.query<{
       traduccion: string | null;
       estudiante: string;
       correo: string | null;
       idioma: "es" | "en";
+      fotos: FotoCarta[];
     }>(
-      `SELECT c.traduccion, e.nombre AS estudiante, p.email::text AS correo, p.idioma
+      `SELECT c.traduccion, c.fotos, e.nombre AS estudiante, p.email::text AS correo, p.idioma
          FROM correo_patrocinador c
          JOIN estudiante e ON e.id = c.estudiante_id
          JOIN patrocinador p ON p.id = c.patrocinador_id
@@ -229,6 +252,12 @@ export async function reenviarCarta(
 
     if (!carta || !traduccionFinal || !carta.correo) return false;
 
+    // Lo marcado tiene que ser de ESTA carta y seguir ahí; si no, se revisa otra vez en vez de enviar menos.
+    const fotos = carta.fotos.map((f) => ({ ...f, aprobada: elegidas.includes(f.id) }));
+    const salen = fotos.filter((f) => f.aprobada);
+
+    if (salen.length !== new Set(elegidas).size) return false;
+
     const correo = armarCartaParaPatrocinador({
       idioma: carta.idioma,
       estudiante: carta.estudiante,
@@ -239,10 +268,18 @@ export async function reenviarCarta(
     // reenviada: si algo falla a medias no queda un correo en cola de una carta
     // que sigue retenida (y que saldría dos veces).
     const cola = await cliente.query<{ id: string }>(
-      `INSERT INTO correo_cola (destinatario, asunto, cuerpo_html, cuerpo_texto, tipo, clave_idempotencia)
-       VALUES ($1, $2, $3, $4, 'patrocinador', $5)
+      `INSERT INTO correo_cola (destinatario, asunto, cuerpo_html, cuerpo_texto, tipo, clave_idempotencia, copia, adjuntos)
+       VALUES ($1, $2, $3, $4, 'patrocinador', $5, $6, $7::jsonb)
        RETURNING id`,
-      [carta.correo, correo.asunto, correo.html, correo.texto, `carta:${id}`],
+      [
+        fundacion ?? carta.correo,
+        correo.asunto,
+        correo.html,
+        correo.texto,
+        `carta:${id}`,
+        fundacion ? [carta.correo] : null,
+        salen.length ? JSON.stringify(salen.map((f, i) => ({ ruta: f.ruta, filename: `foto-${i + 1}.jpg` }))) : null,
+      ],
     );
     const colaId = cola.rows[0]?.id;
 
@@ -254,9 +291,11 @@ export async function reenviarCarta(
               estado_entrega = 'enviado',
               correo_cola_id = $2,
               revisado_por = $3,
-              revisado_en = now()
+              revisado_en = now(),
+              modo_envio = $6,
+              fotos = $7::jsonb
         WHERE id = $1`,
-      [id, colaId || null, revisorId, traduccionFinal, carta.correo],
+      [id, colaId || null, revisorId, traduccionFinal, carta.correo, modo, JSON.stringify(fotos)],
     );
 
     return true;
@@ -290,6 +329,8 @@ export async function registrarEstadoEntregaResend({
        FROM public.correo_cola q
       WHERE q.id = c.correo_cola_id
         AND q.resend_id = $1
+        -- Con copia hay dos destinos: que a uno le llegara no borra que el otro rebotó.
+        AND NOT ($2 = 'entregado' AND c.estado_entrega = 'rebotado')
       RETURNING c.id`,
     [resendId, estado, detalle?.slice(0, 400) ?? null, fecha ?? null],
   );

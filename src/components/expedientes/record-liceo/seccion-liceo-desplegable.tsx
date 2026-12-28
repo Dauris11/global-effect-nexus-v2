@@ -80,8 +80,13 @@ export function SeccionLiceoDesplegable({
       onCambioAbierto={setAbierto}
       resumen={
         <>
+          {datos.promedioIngreso !== null && (
+            <Badge variant="neutra">
+              {t("entry")}: {datos.promedioIngreso.toFixed(2)}
+            </Badge>
+          )}
           <Badge variant="marca">
-            {t("general")}: {promedioGeneral !== null && promedioGeneral !== undefined ? promedioGeneral.toFixed(2) : ta("liceo.noIndex")}
+            {t(datos.esFinal ? "final" : "general")}: {promedioGeneral !== null && promedioGeneral !== undefined ? promedioGeneral.toFixed(2) : ta("liceo.noIndex")}
           </Badge>
           {promedioAnual !== null && promedioAnual !== undefined && (
             <Badge variant="neutra">
@@ -101,12 +106,20 @@ export function SeccionLiceoDesplegable({
     >
       <p className="texto-meta">{t("intro")}</p>
 
+      {(datos.promedioIngreso !== null || datos.pasoPorAcademia) && (
+        <p className="flex flex-wrap items-center gap-x-2 text-sm">
+          <GraduationCap className="size-4 text-marca-700" aria-hidden />
+          <span className="font-medium">{t("entryLong")}:</span>
+          <span className="tabular-nums">{datos.promedioIngreso?.toFixed(2) ?? t("entryMissing")}</span>
+        </p>
+      )}
+
       {hayConfirmado ? (
         <>
           <div className="flex flex-wrap gap-x-12 gap-y-4 rounded-control border border-linea bg-muted/30 p-4">
             <div>
               <p className="text-3xl leading-none font-bold tabular-nums">{promedioGeneral?.toFixed(2) ?? "—"}</p>
-              <p className="texto-meta mt-1.5">{t("general")} · {t("notesCount", { count: resumen.totalNotas })}</p>
+              <p className="texto-meta mt-1.5">{t(datos.esFinal ? "final" : "general")} · {t("notesCount", { count: resumen.totalNotas })}</p>
             </div>
             <div>
               <p className="text-3xl leading-none font-bold tabular-nums">{promedioAnual?.toFixed(2) ?? "—"}</p>

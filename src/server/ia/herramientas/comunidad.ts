@@ -11,6 +11,7 @@ import { comensalesDelDia, resumenDelComedor } from "@/server/comida/consultas";
 import { inscripcionDeHoy } from "@/server/comida/nucleo";
 import { reprocesarCarta, vincularCarta } from "@/server/correos/acciones";
 import { vaciarColaCorreo } from "@/server/correos/cola";
+import { MODOS_ENVIO, modoDeEnvio } from "@/lib/correos-patrocinador";
 import { cartasPorRevisar } from "@/server/correos/consultas";
 import { reenviarCarta } from "@/server/correos/procesar";
 import { listarPrecalificaciones } from "@/server/habitudes/precalificacion";
@@ -43,9 +44,9 @@ const cartasPendientes: Herramienta = {
     return {
       ok: true,
       texto: JSON.stringify(cartas.map((c) => ({
-        carta_id: c.id, estado: c.estado, de: c.estudiante ?? c.remitente, para: c.patrocinador, motivos: c.motivos, mes: c.mes,
-        // La lista viene recortada a 2500: sin el texto entero no hay huella, y se decide en su pantalla.
-        huella: c.traduccion && c.traduccion.length < 2500 ? createHash("md5").update(c.traduccion).digest("hex") : null,
+        carta_id: c.id, estado: c.estado, de: c.estudiante ?? c.remitente, para: c.patrocinador, motivos: c.motivos, mes: c.mes, fotos: c.fotos.length,
+        // Aquí solo caben 1200 letras; una carta mucho más larga, o con adjuntos, se decide en su pantalla.
+        huella: c.traduccion && c.traduccion.length < 2500 && !c.motivos.includes("adjuntos") ? createHash("md5").update(c.traduccion).digest("hex") : null,
         carta: (c.traduccion ?? c.original).slice(0, 1200),
       }))),
     };
@@ -54,8 +55,8 @@ const cartasPendientes: Herramienta = {
 
 const enviarCarta: Herramienta = {
   nombre: "enviar_carta",
-  descripcion: "Propone enviar al patrocinador una carta retenida, tal como está traducida. La huella sale de cartas_pendientes.",
-  esquema: { type: "object", properties: { carta_id: { type: "string" }, huella: { type: "string" } }, required: ["carta_id", "huella"] },
+  descripcion: "Propone enviar una carta retenida, tal como está traducida: directa al patrocinador, o a la Fundación con el patrocinador en copia si la persona lo pide. La huella sale de cartas_pendientes; las que traen fotos no la tienen, porque hay que verlas en Patrocinadores › Cartas.",
+  esquema: { type: "object", properties: { carta_id: { type: "string" }, huella: { type: "string" }, modo: { type: "string", enum: [...MODOS_ENVIO] } }, required: ["carta_id", "huella"] },
   nivel: "confirmacion",
   permiso: "patrocinadores.escribir",
   resumir: (_a, i) => frase("Enviar la carta a su patrocinador", "Send the letter to the sponsor", i),
@@ -65,11 +66,12 @@ const enviarCarta: Herramienta = {
     if (!UUID_RE.test(id)) return { ok: false, texto: "Falta la carta." };
 
     // Se envía lo que la persona leyó: si alguien la volvió a traducir, hay que leerla otra vez.
-    const igual = await consultarUna("SELECT 1 FROM correo_patrocinador WHERE id = $1 AND estado = 'retenido' AND md5(traduccion) = $2", [id, huella]);
-    const hecho = igual ? await reenviarCarta(id, usuario.id) : false;
-    await registrar({ usuarioId: usuario.id, accion: hecho ? "correo.aprobado" : "correo.aprobacion_fallida", entidad: "correo_patrocinador", entidadId: id });
+    const igual = await consultarUna("SELECT 1 FROM correo_patrocinador WHERE id = $1 AND estado = 'retenido' AND md5(traduccion) = $2 AND NOT 'adjuntos' = ANY (motivos)", [id, huella]);
+    const modo = modoDeEnvio(a.modo);
+    const hecho = igual ? await reenviarCarta(id, usuario.id, { modo }) : false;
+    await registrar({ usuarioId: usuario.id, accion: hecho ? "correo.aprobado" : "correo.aprobacion_fallida", entidad: "correo_patrocinador", entidadId: id, datos: { modo, fotos: 0 } });
 
-    return hecho ? { ok: true, texto: "Carta enviada al patrocinador.", entidad: { tipo: "correo_patrocinador", id } } : { ok: false, texto: "La carta cambió o ya se resolvió." };
+    return hecho ? { ok: true, texto: modo === "copia" ? "Carta enviada a la Fundación con el patrocinador en copia." : "Carta enviada al patrocinador.", entidad: { tipo: "correo_patrocinador", id } } : { ok: false, texto: "La carta cambió, ya se resolvió o trae fotos que hay que ver en Patrocinadores › Cartas." };
   },
 };
 

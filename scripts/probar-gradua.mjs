@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { etiquetaPeriodo, leerEtiquetaPeriodo, leerGradua, nombresParecidos, normalizarVersion, soloDigitos } from "../src/lib/gradua.ts";
+import { etiquetaPeriodo, leerEtiquetaPeriodo, leerGradua, nombresParecidos, normalizarVersion, rondasDelRegimen, soloDigitos } from "../src/lib/gradua.ts";
 
 // Texto sintético con la forma del reporte de UCATECI (sin datos de nadie).
 const PAGINA = [
@@ -70,7 +70,13 @@ test("los períodos se escriben y se leen como 2026-II", () => {
   assert.equal(etiquetaPeriodo(2025, 3), "2025-III");
   assert.deepEqual(leerEtiquetaPeriodo("2026-II"), { anio: 2026, ronda: 2 });
   assert.deepEqual(leerEtiquetaPeriodo("2026-3"), { anio: 2026, ronda: 3 });
-  assert.equal(leerEtiquetaPeriodo("2026-IV"), null);
+  // «IV» tiene dos letras: contarlas lo guardaría como el segundo período.
+  assert.deepEqual(leerEtiquetaPeriodo("2026-IV"), { anio: 2026, ronda: 4 });
+  assert.equal(etiquetaPeriodo(2026, 4), "2026-IV");
+  assert.equal(leerEtiquetaPeriodo("2026-V"), null);
+  assert.equal(leerEtiquetaPeriodo("2026-5"), null);
+  assert.equal(rondasDelRegimen("trimestre"), 4);
+  assert.equal(rondasDelRegimen("cuatrimestre"), 3);
 });
 
 test("ISC-R-2-2019 e ISC-R2-2019 son el mismo plan", () => {

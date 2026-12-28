@@ -6,7 +6,7 @@ import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import { filasDeLista, type FilaLeida } from "@/lib/carga-calificaciones";
 import { consultar } from "@/lib/db";
-import { leerEtiquetaPeriodo } from "@/lib/gradua";
+import { leerEtiquetaPeriodo, rondasDelRegimen } from "@/lib/gradua";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import {
   asignarEstudianteAFila,
@@ -72,6 +72,8 @@ export async function crearCargaCalificaciones(_p: EstadoCarga, d: FormData): Pr
   const universidad = await universidadDeCarga(universidadId);
 
   if (!universidad) return { estado: "no_encontrado" };
+
+  if (periodo.ronda > rondasDelRegimen(universidad.regimen)) return { estado: "periodo_invalido" };
 
   let filas: FilaLeida[];
   let medioGuardado: "pdf" | "imagen" | "lista";

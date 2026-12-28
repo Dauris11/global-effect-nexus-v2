@@ -4,6 +4,7 @@ import { registrar } from "@/lib/auditoria";
 import { claveCodigo } from "@/lib/carga-calificaciones";
 import type { CalificacionLeida } from "@/lib/calificaciones";
 import { consultar, consultarUna, enTransaccion } from "@/lib/db";
+import { rondasDelRegimen } from "@/lib/gradua";
 import { resolverLetra } from "@/lib/carga-calificaciones";
 import { calificaSobreCien, LETRAS_SIN_PUNTUACION, notaNumerica, RETIRADA } from "@/lib/indice-academico";
 import { avisarRiesgoDeEstudiantes } from "@/server/academico/avisos";
@@ -41,13 +42,14 @@ export async function guardarCalificacionesDe(args: {
   if (!periodo || periodo.anio > new Date().getFullYear() + 1) return { estado: "periodo_invalido" };
   if (args.items.length === 0) return { estado: "vacio", rechazadas };
 
-  const est = await consultarUna<{ pensum_id: string | null; puntos: Record<string, number> | null; maximo: number | null }>(
-    `SELECT e.pensum_id, u.puntos_por_letra AS puntos, u.indice_maximo::float8 AS maximo
+  const est = await consultarUna<{ pensum_id: string | null; puntos: Record<string, number> | null; maximo: number | null; regimen: string | null }>(
+    `SELECT e.pensum_id, u.puntos_por_letra AS puntos, u.indice_maximo::float8 AS maximo, u.regimen
        FROM estudiante e LEFT JOIN universidad u ON u.id = e.universidad_id WHERE e.id = $1`,
     [estudianteId],
   );
 
   if (!est) return { estado: "no_encontrado" };
+  if (periodo.ronda > rondasDelRegimen(est.regimen)) return { estado: "periodo_invalido" };
   if (!est.pensum_id || !est.puntos) return { estado: "sin_pensum" };
 
   const materias = await consultar<{ codigo: string; nombre: string; creditos: number }>(

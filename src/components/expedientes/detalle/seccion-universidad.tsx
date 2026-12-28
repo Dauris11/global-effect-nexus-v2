@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Link } from "@/i18n/navigation";
 import { fechaCorta, fechaLarga } from "@/lib/fechas";
+import { rondasDelRegimen } from "@/lib/gradua";
 import type { CambioDePlan } from "@/server/expedientes/seguimiento";
 import type { CatalogoDelEstudiante, RecordNativo } from "@/server/universidades/consultas";
 import { textoIndice } from "@/lib/indice-academico";
@@ -376,6 +377,7 @@ export function SeccionUniversidad({
               <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
               <RegistrarCalificaciones
                 periodoSugerido={periodoSugerido}
+                rondas={rondasDelRegimen(catalogo.universidad?.regimen)}
                 periodosConocidos={record?.periodos.map((p) => p.periodo) ?? []}
                 key={codigoCalif || "todas"}
                 estudianteId={estudianteId}
