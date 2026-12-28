@@ -1,6 +1,7 @@
 // Pruebas de roles (puras: sin base de datos ni servidor).
 // Uso: npx tsx --test scripts/probar-roles.ts
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { responsabilidadesPorDefecto } from "../src/lib/prioridades/defaults";
@@ -213,6 +214,20 @@ test("un developer no ve contabilidad aunque mire como owner o contable", () => 
   assert.equal(puedeVerComo("developer", "contabilidad"), false);
   assert.equal(puedeVerComo("owner", "contabilidad"), true);
   assert.equal(usuarioTienePermiso(developer, "tecnico.contabilidad"), true);
+});
+
+test("Reportes: agrupar no cambia direcciones ni accesos, y todo grupo y reporte tiene su nombre en los dos idiomas", () => {
+  for (const s of SECCIONES_REPORTES) assert.ok(existsSync(`src/app/[locale]/(portal)${s.href}/page.tsx`), s.href);
+  for (const idioma of ["es", "en"]) {
+    const { menu } = JSON.parse(readFileSync(`messages/${idioma}.json`, "utf8")).reports;
+
+    for (const s of SECCIONES_REPORTES) assert.ok(typeof menu[s.clave] === "string" && menu.grupo[s.grupo], `${idioma}: ${s.clave}`);
+  }
+  const ve = (u: Parameters<typeof puedeVerReporte>[0]) => SECCIONES_REPORTES.filter((s) => puedeVerReporte(u, s)).map((s) => s.clave).sort();
+
+  assert.deepEqual(ve({ rol: "contabilidad", permisosRol: ["expedientes.costos.leer"] }), ["costos"]);
+  assert.deepEqual(ve({ rol: "docente", permisosRol: ["academico.leer", "docencia.impartir"] }), ["academico", "g360", "materias"]);
+  assert.ok(!ve({ rol: "admin" }).includes("costos"));
 });
 
 test("el costo por estudiante no lo abre el rol total del developer", () => {
