@@ -498,7 +498,8 @@
       "paperRecords": "On paper",
       "groupSignup": "Sign-up",
       "programTeachers": "Teachers",
-      "prequalification": "Prequalification"
+      "prequalification": "Prequalification",
+      "toDecide": "To decide"
     },
     "newFileAction": "Create student file",
     "newRequestAction": "Create request",
@@ -533,7 +534,8 @@
     "paperRecords": "Paper records",
     "groupSignup": "Group sign-up",
     "programTeachers": "Teachers",
-    "prequalification": "Prequalification"
+    "prequalification": "Prequalification",
+    "sponsorshipsToDecide": "Sponsorships to decide"
   },
   "landing": {
     "navMain": "Main",
@@ -2221,7 +2223,8 @@
       "warnings": "Warnings this term",
       "pendingRequests": "Pending requests",
       "code": "Student ID",
-      "academyDate": "Joined the Leadership Academy"
+      "academyDate": "Joined the Leadership Academy",
+      "statusReason": "Why does the status change? (required)"
     },
     "family": {
       "add": "Add family member",
@@ -2553,18 +2556,20 @@
       "title": "Cambiar la situación",
       "button": "Cambiar situación",
       "newState": "¿En qué situación queda?",
-      "reason": "¿Por qué? (obligatorio)",
+      "reason": "Why? (optional)",
       "date": "Desde qué fecha",
       "save": "Guardar el cambio",
       "saved": "Listo, la situación quedó actualizada.",
       "errors": {
         "no_permitido": "No tienes permiso para cambiar la situación.",
         "no_encontrado": "No se encontró el expediente.",
-        "invalido": "Elige la situación y escribe el motivo.",
+        "invalido": "Choose the new status.",
         "faltan_datos_universidad": "Faltan la universidad, la carrera, el plan de estudios o la matrícula. Llénalos en «Editar» y vuelve a intentarlo.",
-        "error": "No se pudo guardar. Inténtalo de nuevo."
+        "error": "No se pudo guardar. Inténtalo de nuevo.",
+        "motivo_requerido": "Write the reason: it is needed when leaving the Foundation or going back to an earlier stage."
       },
-      "accountStillSuspended": "Active again, but the portal account is still suspended. Reactivate it in Users."
+      "accountStillSuspended": "Active again, but the portal account is still suspended. Reactivate it in Users.",
+      "reasonRequired": "Why? (required)"
     },
     "quickCreate": {
       "title": "How do you want to register them?",
@@ -2698,8 +2703,13 @@
         "confirmarTitulo": "Move {n} to {columna}?",
         "confirmarAyuda": "Each keeps their history and their Habitudes teacher gets a notice. Anyone who already changed stage is left as is.",
         "listo": "{n} moved to {columna}.",
-        "omitidos": "{n} were no longer in that stage and were left as is."
-      }
+        "omitidos": "{n} were no longer in that stage and were left as is.",
+        "vuelta": "Back to the previous stage",
+        "devolver": "Send {n} back to {columna}",
+        "devolverTitulo": "Send {n} back to {columna}?"
+      },
+      "volverTitulo": "Send {nombre} back to {columna}",
+      "volver": "Send back"
     },
     "exportarEstados": {
       "boton": "Export by status",
@@ -9686,6 +9696,10 @@
       "usuarios": {
         "title": "Users",
         "hint": "When Settings › Users marks an account as idle."
+      },
+      "patrocinio": {
+        "title": "Sponsorship when leaving",
+        "hint": "When a student is no longer active, the sponsorship can end on its own or wait for you to decide in “Sponsorships to decide”. Choose what happens in each case."
       }
     },
     "items": {
@@ -9739,6 +9753,18 @@
       },
       "usuarios_dias_sin_uso": {
         "label": "Days without signing in or acting before an account is idle"
+      },
+      "patrocinio_suspendido": {
+        "label": "If suspended"
+      },
+      "patrocinio_retirado": {
+        "label": "If withdrawn"
+      },
+      "patrocinio_graduado": {
+        "label": "If graduated"
+      },
+      "patrocinio_inactivo": {
+        "label": "If inactive"
       }
     },
     "normal": "Default: {valor}",
@@ -9753,12 +9779,19 @@
       "numero": "Enter a number.",
       "rango": "Outside the allowed range ({min} to {max}).",
       "correo": "Enter a valid email.",
-      "orden": "Sign-up must close after it opens."
+      "orden": "Sign-up must close after it opens.",
+      "opcion": "Choose one of the options."
     },
     "lastChange": "Last change: {quien}, {cuando}.",
     "unknownPerson": "deleted account",
     "fiscalNote": "Tax parameters (VAT, withholdings, social security rates) have effective dates and a legal source, and are edited separately:",
-    "fiscalLink": "Accounting settings"
+    "fiscalLink": "Accounting settings",
+    "options": {
+      "patrocinio": {
+        "cerrar": "Ends on its own",
+        "decidir": "The owner decides"
+      }
+    }
   },
   "voice": {
     "start": "Speak",
@@ -11520,7 +11553,8 @@
       "reuniones_clase_en_linea": "Teach live classes in the portal",
       "configuracion_editar": "Edit the institution's details and parameters",
       "reportes_actividad": "View the team's activity log",
-      "tecnico_contabilidad": "See Accounting from above, without data"
+      "tecnico_contabilidad": "See Accounting from above, without data",
+      "patrocinios_decidir": "Decide the sponsorships of those who leave"
     },
     "unlocks": "Unlocks: {modules}",
     "preview": {
@@ -12693,7 +12727,8 @@
       "gasto_servicio": "Review a service close to its cap or quota",
       "papel_por_revisar": "Paper records to review",
       "registro_por_aprobar": "Student sign-ups to approve",
-      "precalificacion_pendiente": "Prequalification: transcripts to review and interviews to hold"
+      "precalificacion_pendiente": "Prequalification: transcripts to review and interviews to hold",
+      "patrocinio_por_decidir": "Decide the sponsorships of those who left"
     },
     "whatTheyHandle": {
       "title": "What they handle",
@@ -13427,7 +13462,7 @@
       "reunion": "Attended this month's meeting",
       "situacion": "New status",
       "motivo": "Reason",
-      "motivoAyuda": "Required when moving to inactive, graduated, suspended or withdrawn.",
+      "motivoAyuda": "Required when leaving the Foundation or going back to an earlier stage.",
       "fecha": "Since",
       "patrocinador": "Sponsor",
       "monto": "Monthly amount (RD$)",
@@ -13441,7 +13476,8 @@
       "sobre": "About {name}",
       "salida": {
         "patrocinio": "Saving ends the sponsorship from {patrocinador} and notifies Administration.",
-        "clases": "Saving frees {n, plural, one {their open class} other {their # open classes}} and removes them from their teachers' lists."
+        "clases": "Saving frees {n, plural, one {their open class} other {their # open classes}} and removes them from their teachers' lists.",
+        "patrocinioDecide": "The sponsorship from {patrocinador} does not end on its own: the owner will decide whether to keep it."
       }
     },
     "resultado": {
@@ -13452,7 +13488,8 @@
       "faltan_datos_universidad": "To become active, the record needs university, program, plan and enrollment number.",
       "monto_invalido": "The amount isn't valid.",
       "titulo_vacio": "Write a title.",
-      "error": "Couldn't save. Try again."
+      "error": "Couldn't save. Try again.",
+      "motivo_requerido": "Write the reason: it is needed when leaving the Foundation or going back to an earlier stage."
     },
     "desglose": {
       "count": "{count, plural, one {# record} other {# records}}",
@@ -15264,7 +15301,8 @@
       "precalificacionVer": "See the transcripts teachers upload and who moved on to the interview.",
       "reclutamientoVer": "See the candidates, their interview and which step they are on.",
       "liceosVer": "See the schools, their location and their teachers.",
-      "g360Faltan": "See which scholars are short of their two 360 classes this term."
+      "g360Faltan": "See which scholars are short of their two 360 classes this term.",
+      "patrocinioDecidir": "Decide whether to keep or end the sponsorship of someone who left."
     }
   },
   "recorridoUi": {
@@ -15284,5 +15322,34 @@
     "dejar": "Leave for later",
     "abrir": "Open screen",
     "error": "The tour could not be opened. Try again."
+  },
+  "patrociniosPorDecidir": {
+    "titulo": "Sponsorships to decide",
+    "vacio": "No sponsorships to decide",
+    "vacioAyuda": "The sponsorship of a student who is no longer active shows up here.",
+    "queEs": "What is a sponsorship?",
+    "queEsTexto": "It is a person’s or company’s commitment to support a student’s scholarship. These students are no longer active, but their sponsorship is still open.",
+    "siMantiene": "If you keep it",
+    "siMantieneTexto": "The sponsor stays linked to the student. Useful if you expect them back soon.",
+    "siCierra": "If you end it",
+    "siCierraTexto": "The support ends today and the sponsor is free for another scholar. Nothing is deleted. If the student returns, they will need to be linked again.",
+    "patrocina": "Sponsored by {nombre}",
+    "desde": "Since {fecha}",
+    "mantener": "Keep",
+    "cerrar": "End",
+    "confirmarMantener": "Keep the sponsorship of {nombre}?",
+    "confirmarCerrar": "End the sponsorship of {nombre}?",
+    "nota": "Note (optional)",
+    "cancelar": "Cancel",
+    "listoMantener": "The sponsorship of {nombre} is kept.",
+    "listoCerrar": "The sponsorship of {nombre} ended.",
+    "ajustar": "Change the rule",
+    "soloVer": "Only an owner of the Foundation can decide.",
+    "errores": {
+      "no_permitido": "Only an owner of the Foundation can decide.",
+      "invalido": "Refresh the page and try again.",
+      "ya_decidido": "It was no longer pending: someone decided it or the student came back.",
+      "error": "It could not be saved. Try again."
+    }
   }
 }

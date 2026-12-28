@@ -151,6 +151,12 @@ npm run db:seed        # y db:seed:usuarios · db:seed:operaciones · db:seed:po
     hacer» de `/ayuda` y lo que Elly dice de dónde se hace algo. Al añadir una pantalla, una función o un permiso, añade su
     acción: a cada persona que pueda usarla le sale sola como nueva. Lo visto se guarda en `usuario.metadata.recorrido`.
     El amarillo `resalte` es solo de ese marco y su aviso. Prueba: `npx tsx scripts/probar-recorrido.ts`.
+20. **Reglas configurables** (28 dic 2026): las necesidades de la Fundación cambian, así que un plazo, un tope o «qué pasa cuando…» se ajusta
+    desde el portal (`src/lib/parametros.ts` y Configuración › Parámetros), no con un valor fijo en el código. Lo que solo decide el dueño
+    lleva `soloOwner`. Configurar no abre permisos cerrados: contabilidad, lo técnico y los límites de cuentas siguen fuera.
+21. **Situación del estudiante** (28 dic 2026): solo la cambia `cambiarSituacion` (`src/server/expedientes/situacion.ts`); nunca un `UPDATE` de
+    `estado` en otro sitio (salvo el avance en lote y «Pasar a becado», que dejan su propio historial). Salir o volver a una etapa anterior pide motivo (`pideMotivo`); la beca directa por excepción, no. El
+    patrocinio de quien sale se cierra o espera al owner según `patrocinio.*`. Prueba: `probar-situacion-y-patrocinio-bd.ts`.
 
 ## UX (26 nov 2026)
 

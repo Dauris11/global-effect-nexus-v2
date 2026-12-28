@@ -28,6 +28,7 @@ export const DEFAULTS_POR_ROL: Record<Rol, readonly TipoPrioridad[]> = {
   owner: [
     "solicitud_pendiente_direccion",
     "renovacion_beca",
+    "patrocinio_por_decidir",
     "compra_aprobada_por_pagar",
     "estudiante_en_riesgo_nuevo",
     "proyecto_atrasado",

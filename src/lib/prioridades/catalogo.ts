@@ -23,6 +23,7 @@ export const MODULO_DE_TIPO: Record<TipoPrioridad, string> = {
   renovacion_beca: "expedientes",
   carta_mensual_pendiente: "patrocinadores",
   compromiso_por_vencer: "patrocinadores",
+  patrocinio_por_decidir: "patrocinadores",
   calificaciones_por_subir: "academico",
   prematricula_sin_elegir: "academico",
   clase_sin_docente: "academico",

@@ -4,6 +4,7 @@ import { usuarioTienePermiso } from "@/lib/rbac";
 import { planillaDelMes } from "@/server/bienestar/consultas";
 import { faltasDeLaUltima } from "@/server/bienestar/reunion-mensual";
 import { cartasPorRevisar } from "@/server/correos/consultas";
+import { patrociniosPorDecidir } from "@/server/patrocinadores/decisiones";
 
 import { diaComoFecha, type ItemCrudo, type Proveedor } from "../tipos";
 
@@ -88,14 +89,29 @@ async function cartasRetenidas(): Promise<ItemCrudo[]> {
   }));
 }
 
+/** Patrocinios de quien ya salió: el dueño dice si se mantienen o se cierran. */
+async function porDecidir(): Promise<ItemCrudo[]> {
+  return (await patrociniosPorDecidir()).map((p) => ({
+    id: `patrocinio_por_decidir:${p.beca}`,
+    tipo: "patrocinio_por_decidir",
+    titulo: `Decidir el patrocinio de ${p.estudiante}`,
+    contexto: `Lo patrocina ${p.patrocinador}`,
+    modulo: "patrocinadores",
+    href: "/patrocinadores/por-decidir",
+    creadoEn: diaComoFecha(p.desde),
+    accion: { label: "Decidir", kind: "link" },
+  }));
+}
+
 /** Lo que sostiene la beca: su vigencia, el servicio y la reunión del mes, y la carta al patrocinador. */
 export const proveedorBecas: Proveedor = {
   nombre: "becas",
-  tipos: ["renovacion_beca", "compromiso_por_vencer", "servicio_mensual_incumplido", "reunion_mensual_pendiente", "carta_mensual_pendiente"],
+  tipos: ["renovacion_beca", "compromiso_por_vencer", "patrocinio_por_decidir", "servicio_mensual_incumplido", "reunion_mensual_pendiente", "carta_mensual_pendiente"],
   async getItems({ usuario, hoy }) {
     return (
       await Promise.all([
         usuarioTienePermiso(usuario, "patrocinadores.leer") ? porVencer(hoy) : [],
+        usuarioTienePermiso(usuario, "patrocinios.decidir") ? porDecidir() : [],
         usuarioTienePermiso(usuario, "operaciones.leer") ? mesIncumplido(hoy) : [],
         usuarioTienePermiso(usuario, "patrocinadores.escribir") ? cartasRetenidas() : [],
       ])

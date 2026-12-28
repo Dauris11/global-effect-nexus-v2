@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { ESTADOS_ESTUDIANTE } from "@/lib/expedientes";
+import { ESTADOS_ESTUDIANTE, pideMotivo } from "@/lib/expedientes";
 import { claveDia } from "@/lib/fechas";
 import { ALERTA_RIESGO } from "@/lib/paleta";
 import { cambiarSituacionExpediente, type EstadoSituacion } from "@/server/expedientes/acciones";
@@ -26,6 +26,7 @@ export function CambiarSituacion({ estudianteId, estadoActual }: { estudianteId:
   const te = useTranslations("records.status");
   const [abierto, setAbierto] = useState(false);
   const [nuevo, setNuevo] = useState("");
+  const pide = pideMotivo(estadoActual, nuevo);
   const [estado, enviar, guardando] = useActionState<EstadoSituacion, FormData>(async (previo, datos) => {
     const r = await cambiarSituacionExpediente(previo, datos);
 
@@ -63,8 +64,8 @@ export function CambiarSituacion({ estudianteId, estadoActual }: { estudianteId:
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="sit-motivo">{t("reason")}</Label>
-            <Textarea id="sit-motivo" name="motivo" rows={3} maxLength={500} />
+            <Label htmlFor="sit-motivo">{t(pide ? "reasonRequired" : "reason")}</Label>
+            <Textarea id="sit-motivo" name="motivo" rows={3} maxLength={500} required={pide} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sit-fecha">{t("date")}</Label>

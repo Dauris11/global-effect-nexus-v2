@@ -12,6 +12,7 @@ import { consultar, enTransaccion, consultarUna } from "@/lib/db";
 import { requerirUsuario } from "@/lib/auth";
 import {
   esEstadoEstudiante,
+  type EstadoEstudiante,
   FAMILIA_FIJA,
   ESTADOS_CON_CUENTA,
   esSalida,
@@ -37,7 +38,8 @@ import { cerrarBorrador, rutasDeOriginales } from "./borradores";
 import { desactivarCuentaDelEstudiante, recuperarCuentaDelEstudiante } from "./cuenta-estudiante";
 import { conservarEntradaAcademia } from "./entrada-academia";
 import { guardarOrigen } from "./origen";
-import { anunciarSalida, aplicarSalida, type Salida } from "./salida";
+import { anunciarSalida, type Salida } from "./salida";
+import { cambiarSituacion } from "./situacion";
 
 /**
  * Guardado del expediente: la escritura de S5, alta y edición.
@@ -69,6 +71,7 @@ export type EstadoExpediente = {
     | "catalogo_invalido"
     | "origen_invalido"
     | "faltan_datos_universidad"
+    | "motivo_requerido"
     | "error";
   /** Solo con `sin_redirigir`: el expediente recién creado, para avisar y resaltarlo en la lista. */
   id?: string;
@@ -146,7 +149,7 @@ export async function actualizarExpediente(
     await enTransaccion(async (cliente) => {
       // Se lee antes del UPDATE (y se bloquea la fila) para registrar el paso
       // de etapa solo si el estado cambió de verdad.
-      const previo = await cliente.query<{ estado: string; universidad_id: string | null; carrera_id: string | null; pensum_id: string | null }>(
+      const previo = await cliente.query<{ estado: EstadoEstudiante; universidad_id: string | null; carrera_id: string | null; pensum_id: string | null }>(
         `SELECT estado, universidad_id, carrera_id, pensum_id FROM estudiante WHERE id = $1 FOR UPDATE`,
         [id],
       );
@@ -161,7 +164,7 @@ export async function actualizarExpediente(
         throw new Error("FALTAN_DATOS_UNIVERSIDAD");
       }
 
-      if (!llevaCuenta(estado)) await desactivarCuentaDelEstudiante(cliente, id);
+      // Antes de escribir la ficha: su `fecha_ingreso` está por cambiar.
       if (previo.rows[0]?.estado === "academia_liderazgo" && estado !== "academia_liderazgo") await conservarEntradaAcademia(cliente, id, claveDia());
 
       const actualizado = await cliente.query(
@@ -176,33 +179,29 @@ export async function actualizarExpediente(
                 genero = $9::genero,
                 sexo_documento = $10,
                 religion = $11,
-                estado = $12::estado_estudiante,
                 -- Texto espejo: con catálogo elegido se escribe; sin catálogo se
                 -- conserva lo antiguo, salvo que antes viniera de un catálogo que
                 -- ahora se quitó (entonces queda vacío, no desfasado).
-                programa = CASE WHEN $13::text IS NOT NULL THEN $13 WHEN carrera_id IS NOT NULL THEN NULL ELSE programa END,
-                donde_estudia = $14,
-                universidad = CASE WHEN $15::text IS NOT NULL THEN $15 WHEN universidad_id IS NOT NULL THEN NULL ELSE universidad END,
-                fecha_ingreso = $16::date,
+                programa = CASE WHEN $12::text IS NOT NULL THEN $12 WHEN carrera_id IS NOT NULL THEN NULL ELSE programa END,
+                donde_estudia = $13,
+                universidad = CASE WHEN $14::text IS NOT NULL THEN $14 WHEN universidad_id IS NOT NULL THEN NULL ELSE universidad END,
+                fecha_ingreso = $15::date,
                 -- El texto a mano viaja oculto en el formulario; si un envío no lo trae, se conserva.
-                centro_educativo = CASE WHEN $33 THEN $17 ELSE centro_educativo END,
-                director_centro = $18,
-                facilitador_habitudes = CASE WHEN $34 THEN $19 ELSE facilitador_habitudes END,
-                breve_historia_habitudes = $20,
-                amonestaciones = $21,
-                solicitudes_pendientes = $22,
-                envio_correo_patrocinador = coalesce($23, envio_correo_patrocinador),
-                asistio_reunion_mensual = coalesce($24, asistio_reunion_mensual),
-                notas_adicionales = $25,
-                foto_url = coalesce($26, foto_url),
-                -- Solo el estado activo conserva el vínculo a usuario: al
-                -- pasar a suspendido, retirado o graduado se suelta la cuenta.
-                usuario_id = CASE WHEN $27 THEN usuario_id ELSE NULL END,
-                grupo = $28,
-                universidad_id = $29::uuid,
-                carrera_id = $30::uuid,
-                pensum_id = $31::uuid,
-                matricula = $32
+                centro_educativo = CASE WHEN $31 THEN $16 ELSE centro_educativo END,
+                director_centro = $17,
+                facilitador_habitudes = CASE WHEN $32 THEN $18 ELSE facilitador_habitudes END,
+                breve_historia_habitudes = $19,
+                amonestaciones = $20,
+                solicitudes_pendientes = $21,
+                envio_correo_patrocinador = coalesce($22, envio_correo_patrocinador),
+                asistio_reunion_mensual = coalesce($23, asistio_reunion_mensual),
+                notas_adicionales = $24,
+                foto_url = coalesce($25, foto_url),
+                grupo = $26,
+                universidad_id = $27::uuid,
+                carrera_id = $28::uuid,
+                pensum_id = $29::uuid,
+                matricula = $30
           WHERE id = $1
           RETURNING id`,
         [
@@ -217,7 +216,6 @@ export async function actualizarExpediente(
           genero,
           texto("sexo_documento"),
           texto("religion"),
-          estado,
           catalogo.carrera,
           texto("donde_estudia"),
           catalogo.siglas,
@@ -232,7 +230,6 @@ export async function actualizarExpediente(
           texto("asistio_reunion_mensual"),
           texto("notas_adicionales"),
           rutaFoto,
-          llevaCuenta(estado),
           grupo,
           catalogo.universidadId,
           catalogo.carreraId,
@@ -245,8 +242,6 @@ export async function actualizarExpediente(
 
       if (actualizado.rowCount === 0) throw new Error("NO_EXISTE");
       origen = await guardarOrigen(cliente, id, datos);
-
-      if (llevaCuenta(estado) && previo.rows[0]?.estado !== estado) await recuperarCuentaDelEstudiante(cliente, id);
 
       // Cambio de universidad, carrera o plan de quien ya tenía uno: queda en su historial.
       const antes = previo.rows[0];
@@ -277,13 +272,10 @@ export async function actualizarExpediente(
       }
 
       if (previo.rows[0]?.estado !== estado) {
-        await cliente.query(
-          `INSERT INTO estudiante_etapa
-             (estudiante_id, estado_anterior, estado_nuevo, usuario_id, fecha_efectiva)
-           VALUES ($1, $2::estado_estudiante, $3::estado_estudiante, $4, $5::date)`,
-          [id, previo.rows[0]?.estado ?? null, estado, usuario.id, claveDia()],
-        );
-        salida = await aplicarSalida(cliente, id, previo.rows[0]?.estado ?? "", estado, claveDia());
+        const cambio = await cambiarSituacion(cliente, { estudianteId: id, nuevo: estado, porId: usuario.id, motivo: texto("motivo_situacion"), fecha: claveDia() });
+
+        if (!cambio.ok) throw new Error(cambio.falta.toUpperCase());
+        salida = cambio.salida;
       }
 
       const rawLat = datos.get("latitud");
@@ -435,6 +427,9 @@ export async function actualizarExpediente(
     }
     if (error instanceof Error && error.message === "FALTAN_DATOS_UNIVERSIDAD") {
       return { estado: "faltan_datos_universidad" };
+    }
+    if (error instanceof Error && error.message === "MOTIVO_REQUERIDO") {
+      return { estado: "motivo_requerido" };
     }
     console.error("[expedientes] no se pudo guardar la edición:", error);
     return { estado: "error" };
@@ -825,7 +820,7 @@ export async function vincularCuenta(
 }
 
 export type EstadoSituacion = {
-  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "faltan_datos_universidad" | "error";
+  estado: "inicial" | "ok" | "no_permitido" | "no_encontrado" | "invalido" | "motivo_requerido" | "faltan_datos_universidad" | "error";
   /** Volvió a activo, pero su cuenta del portal sigue suspendida desde Usuarios: la pantalla lo avisa. */
   cuentaSuspendida?: boolean;
 };
@@ -834,9 +829,7 @@ export type EstadoSituacion = {
  * Cambiar la situación de un estudiante con su motivo y su fecha. Es el camino guiado
  * para pasar de etapa: queda en el historial de etapas con quién, por qué y desde cuándo.
  *
- * Dos reglas de fondo: solo los ACTIVOS son parte de la Fundación, así que para pasar a
- * activo el expediente ya debe tener universidad, carrera, plan de estudios y matrícula;
- * y todo estado que no sea activo suelta la cuenta del portal.
+ * Las reglas están en `situacion.ts`, el único sitio que cambia una situación.
  */
 export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos: FormData): Promise<EstadoSituacion> {
   const usuario = await requerirUsuario();
@@ -850,43 +843,14 @@ export async function cambiarSituacionExpediente(_previo: EstadoSituacion, datos
   const fecha = /^\d{4}-\d{2}-\d{2}$/.test(fechaTexto) ? fechaTexto : claveDia();
 
   if (!esUuid(id) || !esEstadoEstudiante(nuevo)) return { estado: "invalido" };
-  if (esSalida(nuevo) && !motivo) return { estado: "invalido" };
-
   let salida: Salida | null = null;
   let cuentaSuspendida = false;
 
   try {
-    const r = await enTransaccion(async (cliente) => {
-      const fila = await cliente.query<{ estado: string; universidad_id: string | null; carrera_id: string | null; pensum_id: string | null; matricula: string | null }>(
-        `SELECT estado, universidad_id, carrera_id, pensum_id, matricula FROM estudiante WHERE id = $1 FOR UPDATE`,
-        [id],
-      );
-      const actual = fila.rows[0];
+    const r = await enTransaccion((cliente) => cambiarSituacion(cliente, { estudianteId: id, nuevo, porId: usuario.id, motivo, fecha }));
 
-      if (!actual) return "no_encontrado" as const;
-      if (actual.estado === nuevo) return "invalido" as const;
-      if (nuevo === "activo" && !(actual.universidad_id && actual.carrera_id && actual.pensum_id && actual.matricula)) return "faltan_datos_universidad" as const;
-
-      if (!llevaCuenta(nuevo)) await desactivarCuentaDelEstudiante(cliente, id);
-      if (actual.estado === "academia_liderazgo") await conservarEntradaAcademia(cliente, id, fecha);
-      salida = await aplicarSalida(cliente, id, actual.estado, nuevo, fecha);
-
-      await cliente.query(
-        `UPDATE estudiante SET estado = $2::estado_estudiante, usuario_id = CASE WHEN $3 THEN usuario_id ELSE NULL END WHERE id = $1`,
-        [id, nuevo, llevaCuenta(nuevo)],
-      );
-
-      if (llevaCuenta(nuevo)) ({ suspendida: cuentaSuspendida } = await recuperarCuentaDelEstudiante(cliente, id));
-      await cliente.query(
-        `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
-         VALUES ($1, $2::estado_estudiante, $3::estado_estudiante, $4, $5, $6::date)`,
-        [id, actual.estado, nuevo, usuario.id, motivo || null, fecha],
-      );
-
-      return "ok" as const;
-    });
-
-    if (r !== "ok") return { estado: r };
+    if (!r.ok) return { estado: r.falta };
+    ({ salida, cuentaSuspendida } = r);
 
     await anunciarSalida(salida, usuario.id, id, nuevo);
   } catch (error) {
@@ -954,30 +918,21 @@ export async function validarPostuladoAdminAction(
         academiaId = ac.rows[0].id;
       }
 
-      await cliente.query(
-        `UPDATE estudiante
-            SET estado = $2::estado_estudiante,
-                validado_admin_por = $3,
-                validado_admin_en = now(),
-                academia_id = coalesce($4, academia_id)
-          WHERE id = $1`,
-        [id, nuevo, usuario.id, academiaId],
-      );
+      const cambio = await cambiarSituacion(cliente, {
+        estudianteId: id,
+        nuevo,
+        porId: usuario.id,
+        motivo: motivo || "Postulado validado por Administración; ingresa a Academia de Liderazgo",
+        fecha,
+      });
 
-      await cliente.query(
-        `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
-         VALUES ($1, $2::estado_estudiante, $3::estado_estudiante, $4, $5, $6::date)`,
-        [
-          id,
-          actual.estado,
-          nuevo,
-          usuario.id,
-          motivo || (decision === "validar" ? "Postulado validado por Administración; ingresa a Academia de Liderazgo" : null),
-          fecha,
-        ],
-      );
-
-      salida = await aplicarSalida(cliente, id, actual.estado, nuevo, fecha);
+      if (!cambio.ok) return "invalido" as const;
+      salida = cambio.salida;
+      await cliente.query(`UPDATE estudiante SET validado_admin_por = $2, validado_admin_en = now(), academia_id = coalesce($3, academia_id) WHERE id = $1`, [
+        id,
+        usuario.id,
+        academiaId,
+      ]);
 
       return actual;
     });
@@ -1058,15 +1013,10 @@ export async function activarDesdeAcademiaAction(
       if (actual.estado !== "academia_liderazgo") return "invalido" as const;
 
       if (decision === "rechazar") {
-        // En la Academia ya puede tener cuenta (0245): al salir se le corta, como en cualquier otra salida.
-        await desactivarCuentaDelEstudiante(cliente, id);
-        await cliente.query(`UPDATE estudiante SET estado = 'retirado'::estado_estudiante, usuario_id = NULL WHERE id = $1`, [id]);
-        await cliente.query(
-          `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
-           VALUES ($1, 'academia_liderazgo'::estado_estudiante, 'retirado'::estado_estudiante, $2, $3, $4::date)`,
-          [id, usuario.id, motivo, fecha],
-        );
-        salida = await aplicarSalida(cliente, id, actual.estado, "retirado", fecha);
+        const fuera = await cambiarSituacion(cliente, { estudianteId: id, nuevo: "retirado", porId: usuario.id, motivo, fecha });
+
+        if (!fuera.ok) return "invalido" as const;
+        salida = fuera.salida;
 
         return actual;
       }
@@ -1079,8 +1029,7 @@ export async function activarDesdeAcademiaAction(
       await conservarEntradaAcademia(cliente, id, fecha);
       await cliente.query(
         `UPDATE estudiante
-            SET estado = 'activo'::estado_estudiante,
-                universidad_id = $2::uuid,
+            SET universidad_id = $2::uuid,
                 carrera_id = $3::uuid,
                 pensum_id = $4::uuid,
                 universidad = $5,
@@ -1092,13 +1041,16 @@ export async function activarDesdeAcademiaAction(
         [id, catalogo.universidadId, catalogo.carreraId, catalogo.pensumId, catalogo.siglas, catalogo.carrera, matricula, fecha, grupo],
       );
 
-      await recuperarCuentaDelEstudiante(cliente, id);
+      const dentro = await cambiarSituacion(cliente, {
+        estudianteId: id,
+        nuevo: "activo",
+        porId: usuario.id,
+        motivo: motivo || `Aprobó Academia de Liderazgo · ${catalogo.siglas} (${catalogo.carrera})`,
+        fecha,
+      });
 
-      await cliente.query(
-        `INSERT INTO estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
-         VALUES ($1, 'academia_liderazgo'::estado_estudiante, 'activo'::estado_estudiante, $2, $3, $4::date)`,
-        [id, usuario.id, motivo || `Aprobó Academia de Liderazgo · ${catalogo.siglas} (${catalogo.carrera})`, fecha],
-      );
+      // La ficha ya se escribió: si aun así no se puede, se deshace todo.
+      if (!dentro.ok) throw new Error(dentro.falta);
 
       return actual;
     });

@@ -1,24 +1,29 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
 import { DialogoConfirmacion } from "@/components/app/confirm-dialog";
 import { EmptyState } from "@/components/app/empty-state";
 import { useToast } from "@/components/app/toaster";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Search, Users } from "@/components/ui/icon";
+import { ArrowLeft, ArrowRight, Search, Users } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { useRouter } from "@/i18n/navigation";
 import { coincideNombre } from "@/lib/coincide-nombre";
 import { cn } from "@/lib/utils";
-import { moverEnLoteAction, type DestinoLote } from "@/server/expedientes/acciones-lote";
+import { moverEnLoteAction, volverEnLoteAction, type DestinoLote } from "@/server/expedientes/acciones-lote";
 import type { TarjetaEmbudo } from "@/server/expedientes/embudo";
 
-const PASOS: readonly { destino: DestinoLote; origen: "reclutado" | "postulado" }[] = [
-  { destino: "postulado", origen: "reclutado" },
-  { destino: "academia_liderazgo", origen: "postulado" },
-];
+type Etapa = "reclutado" | "postulado" | "academia_liderazgo";
+
+const PASOS = [
+  { clave: "aPostulado", origen: "reclutado", destino: "postulado", atras: false },
+  { clave: "aAcademia", origen: "postulado", destino: "academia_liderazgo", atras: false },
+  // Volver atrás también va en lote, con un motivo para todos.
+  { clave: "aReclutado", origen: "postulado", destino: "reclutado", atras: true },
+  { clave: "dePostulado", origen: "academia_liderazgo", destino: "postulado", atras: true },
+] as const satisfies readonly { clave: string; origen: Etapa; destino: Etapa; atras: boolean }[];
 
 /**
  * Pasar a muchos de una etapa a la siguiente (reunión del 20 dic 2026): la Academia tiene más de cien estudiantes y
@@ -35,26 +40,27 @@ export function PasoEnLote({
   const t = useTranslations("records.embudo");
   const router = useRouter();
   const avisar = useToast();
-  const [destino, setDestino] = useState<DestinoLote>("academia_liderazgo");
+  const [clave, setClave] = useState<(typeof PASOS)[number]["clave"]>("aAcademia");
+  const [motivo, setMotivo] = useState("");
   const [busqueda, setBusqueda] = useState("");
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
   const [academia, setAcademia] = useState("");
   const [confirmar, setConfirmar] = useState(false);
   const [enviando, iniciar] = useTransition();
 
-  const paso = PASOS.find((p) => p.destino === destino)!;
-  const enEtapa = useMemo(() => tarjetas.filter((x) => x.estado === paso.origen), [tarjetas, paso.origen]);
-  const visibles = useMemo(
-    () => enEtapa.filter((x) => coincideNombre([x.nombre, x.liceo, x.reclutador].filter(Boolean).join(" "), busqueda)),
-    [enEtapa, busqueda],
-  );
+  const paso = PASOS.find((p) => p.clave === clave)!;
+  const { destino, atras, origen } = paso;
+  const Flecha = atras ? ArrowLeft : ArrowRight;
+  const enEtapa = tarjetas.filter((x) => x.estado === origen);
+  const visibles = enEtapa.filter((x) => coincideNombre([x.nombre, x.liceo, x.reclutador].filter(Boolean).join(" "), busqueda));
   // Solo cuentan los marcados que siguen en la etapa elegida (al cambiar de paso no se arrastra la selección).
   const elegidos = enEtapa.filter((x) => marcados.has(x.id));
   const todosVisibles = visibles.length > 0 && visibles.every((x) => marcados.has(x.id));
   const columna = t(`columnas.${destino}`);
 
-  const cambiarPaso = (d: DestinoLote) => {
-    setDestino(d);
+  const cambiarPaso = (c: typeof clave) => {
+    setClave(c);
+    setMotivo("");
     setMarcados(new Set());
   };
 
@@ -82,10 +88,10 @@ export function PasoEnLote({
 
   const pasar = () =>
     iniciar(async () => {
-      const r = await moverEnLoteAction(
-        elegidos.map((x) => x.id),
-        destino,
-        destino === "academia_liderazgo" && academia ? academia : null,
+      const ids = elegidos.map((x) => x.id);
+      const r = await (atras
+        ? volverEnLoteAction(ids, destino, motivo)
+        : moverEnLoteAction(ids, destino satisfies DestinoLote | "reclutado", destino === "academia_liderazgo" && academia ? academia : null)
       ).catch(() => ({ estado: "error" as const, movidos: 0, omitidos: 0 }));
 
       setConfirmar(false);
@@ -103,18 +109,19 @@ export function PasoEnLote({
       <div role="radiogroup" aria-label={t("lote.paso")} className="flex flex-wrap gap-2">
         {PASOS.map((p) => (
           <button
-            key={p.destino}
+            key={p.clave}
             type="button"
             role="radio"
-            aria-checked={destino === p.destino}
-            onClick={() => cambiarPaso(p.destino)}
+            aria-checked={clave === p.clave}
+            onClick={() => cambiarPaso(p.clave)}
             className={cn(
               "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-              destino === p.destino ? "border-marca-500 bg-marca-50 text-marca-700" : "border-linea bg-card text-tinta-2 hover:bg-muted",
+              clave === p.clave ? "border-marca-500 bg-marca-50 text-marca-700" : "border-linea bg-card text-tinta-2 hover:bg-muted",
             )}
           >
             {t(`columnas.${p.origen}`)}
             <ArrowRight aria-hidden className="size-4" />
+            {p.atras && <span className="sr-only">{t("lote.vuelta")}</span>}
             {t(`columnas.${p.destino}`)}
             <span className="text-meta">({tarjetas.filter((x) => x.estado === p.origen).length})</span>
           </button>
@@ -147,8 +154,8 @@ export function PasoEnLote({
                 </label>
               )}
               <Button type="button" disabled={elegidos.length === 0 || enviando} onClick={() => setConfirmar(true)}>
-                <ArrowRight aria-hidden />
-                {t("lote.pasar", { n: elegidos.length, columna })}
+                <Flecha aria-hidden />
+                {t(atras ? "lote.devolver" : "lote.pasar", { n: elegidos.length, columna })}
               </Button>
             </div>
           </div>
@@ -202,9 +209,13 @@ export function PasoEnLote({
       <DialogoConfirmacion
         abierto={confirmar}
         alCambiar={(o) => !o && setConfirmar(false)}
-        titulo={t("lote.confirmarTitulo", { n: elegidos.length, columna })}
+        titulo={t(atras ? "lote.devolverTitulo" : "lote.confirmarTitulo", { n: elegidos.length, columna })}
         mensaje={t("lote.confirmarAyuda")}
-        etiquetaConfirmar={t("lote.pasar", { n: elegidos.length, columna })}
+        conMotivo={atras}
+        etiquetaMotivo={t("motivo")}
+        valorMotivo={motivo}
+        alCambiarMotivo={setMotivo}
+        etiquetaConfirmar={t(atras ? "lote.devolver" : "lote.pasar", { n: elegidos.length, columna })}
         etiquetaCancelar={t("cancelar")}
         cargando={enviando}
         alConfirmar={pasar}

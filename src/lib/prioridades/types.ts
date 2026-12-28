@@ -31,6 +31,7 @@ export const TIPOS_PRIORIDAD = [
   // patrocinadores
   "carta_mensual_pendiente",
   "compromiso_por_vencer",
+  "patrocinio_por_decidir",
   // académico
   "calificaciones_por_subir",
   "prematricula_sin_elegir",

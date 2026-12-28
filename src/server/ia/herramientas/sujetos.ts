@@ -108,6 +108,9 @@ export const deUniversidad: Sujeto = (_u, a) => uno("SELECT siglas AS s FROM uni
 // El monto solo si quien aprueba lo ve: a los demás el servidor no se lo guarda, y la tarjeta prometería algo que no pasa.
 export const deBeca: Sujeto = async (u, a) => juntos(" ← ", await estudiante(a.estudiante_id), await patrocinador(a.patrocinador_id), veDineroPatrocinio(u) ? texto(a.monto, 20) : "");
 
+export const dePatrocinio: Sujeto = (_u, a) =>
+  uno("SELECT concat_ws(' ← ', e.nombre, p.nombre) AS s FROM asignacion_beca b JOIN estudiante e ON e.id = b.estudiante_id JOIN patrocinador p ON p.id = b.patrocinador_id WHERE b.id = $1", [a.beca_id]);
+
 export const deCartaYBecado: Sujeto = async (_u, a) =>
   juntos(" → ", await uno("SELECT concat_ws(' · ', remitente::text, mes) AS s FROM correo_patrocinador WHERE id = $1", [a.carta_id]), await estudiante(a.estudiante_id));
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { PoolClient } from "pg";
 
 import { registrar } from "@/lib/auditoria";
+import { cambiarSituacion } from "@/server/expedientes/situacion";
 import { requerirUsuario } from "@/lib/auth";
 import { enTransaccion, fijarContexto } from "@/lib/db";
 import { contextoDe } from "@/server/contabilidad/sesion";
@@ -854,19 +855,31 @@ export async function avanzarSolicitud(
       // pasa a `activo`; si está en reclutamiento/postulación sin carrera elegida,
       // entra a `academia_liderazgo` como marca el flujo de ingreso.
       if (nuevo === "aprobada" && solicitud.tipo === "alta_expediente" && solicitud.estudiante_id) {
-        await cliente.query(
-          `UPDATE estudiante
-              SET estado = CASE
-                    WHEN universidad_id IS NOT NULL AND carrera_id IS NOT NULL AND pensum_id IS NOT NULL AND nullif(matricula, '') IS NOT NULL
-                    THEN 'activo'::estado_estudiante
-                    ELSE 'academia_liderazgo'::estado_estudiante
-                  END,
-                  validado_admin_por = coalesce(validado_admin_por, $2),
-                  validado_admin_en = coalesce(validado_admin_en, now())
-            WHERE id = $1
-              AND estado IN ('reclutado', 'postulado', 'academia_liderazgo')`,
-          [solicitud.estudiante_id, usuario.id],
+        const { rows } = await cliente.query<{ estado: string; completo: boolean }>(
+          `SELECT estado::text AS estado,
+                  (universidad_id IS NOT NULL AND carrera_id IS NOT NULL AND pensum_id IS NOT NULL AND nullif(trim(matricula), '') IS NOT NULL) AS completo
+             FROM estudiante WHERE id = $1 AND estado IN ('reclutado', 'postulado', 'academia_liderazgo') FOR UPDATE`,
+          [solicitud.estudiante_id],
         );
+        const destino = rows[0]?.completo ? ("activo" as const) : ("academia_liderazgo" as const);
+
+        if (rows[0]) {
+          if (rows[0].estado !== destino) {
+            const cambio = await cambiarSituacion(cliente, {
+              estudianteId: solicitud.estudiante_id,
+              nuevo: destino,
+              porId: usuario.id,
+              motivo: `Solicitud #${solicitud.folio} aprobada`,
+              fecha: claveDia(),
+            });
+
+            if (!cambio.ok) throw new Error(cambio.falta);
+          }
+          await cliente.query(
+            `UPDATE estudiante SET validado_admin_por = coalesce(validado_admin_por, $2), validado_admin_en = coalesce(validado_admin_en, now()) WHERE id = $1`,
+            [solicitud.estudiante_id, usuario.id],
+          );
+        }
       }
 
       const aviso = `#${solicitud.folio} · ${solicitud.titulo}`;

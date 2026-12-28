@@ -19,12 +19,13 @@ const INICIAL: EstadoParametros = { estado: "inicial" };
 export type CampoParametro = {
   clave: string;
   grupo: string;
-  tipo: "hora" | "numero" | "correo";
+  tipo: "hora" | "numero" | "correo" | "opcion";
   valor: string;
   porDefecto: string;
   minimo?: number;
   maximo?: number;
   decimales?: number;
+  opciones?: readonly string[];
   /** Quién y cuándo lo cambió por última vez, ya formateado. */
   ultimoCambio: string | null;
 };
@@ -49,6 +50,8 @@ export function FormularioParametros({
       {grupos.map((grupo) => (
         <section key={grupo.clave} className="space-y-3">
           <p className="texto-titulo-seccion">{t(`groups.${grupo.clave}.title`)}</p>
+          {/* Una regla que cambia lo que le pasa a una persona se explica; un número con su nombre se entiende solo. */}
+          {grupo.clave === "patrocinio" && <p className="text-body max-w-prose text-tinta-2">{t("groups.patrocinio.hint")}</p>}
 
           <div className="divide-linea rounded-card border-linea divide-y border">
             {grupo.campos.map((campo) => {
@@ -64,6 +67,19 @@ export function FormularioParametros({
                   </div>
 
                   <div className="space-y-1.5">
+                    {campo.opciones ? (
+                      <select
+                        id={`p-${k}`}
+                        name={campo.clave}
+                        value={valores[campo.clave]}
+                        onChange={(e) => setValores((v) => ({ ...v, [campo.clave]: e.target.value }))}
+                        className="campo w-full"
+                      >
+                        {campo.opciones.map((o) => (
+                          <option key={o} value={o}>{t(`options.${grupo.clave}.${o}`)}</option>
+                        ))}
+                      </select>
+                    ) : (
                     <Input
                       id={`p-${k}`}
                       name={campo.clave}
@@ -78,9 +94,10 @@ export function FormularioParametros({
                       aria-invalid={Boolean(error)}
                       aria-describedby={error ? `e-${k}` : undefined}
                     />
+                    )}
 
                     <div className="flex items-center justify-between gap-2">
-                      <span className="texto-meta">{t("normal", { valor: campo.porDefecto })}</span>
+                      <span className="texto-meta">{t("normal", { valor: campo.opciones ? t(`options.${grupo.clave}.${campo.porDefecto}`) : campo.porDefecto })}</span>
                       {cambiado && (
                         <Button
                           type="button"

@@ -16,7 +16,8 @@ import { guardarTranscripcion, procesarEntrevista, type EstadoEntrevista } from 
 import { responderPreguntas, type ResultadoGuia } from "@/server/ia/guia-entrevista";
 import { ESTADOS_CON_NIVEL, ESTADOS_EDITABLES, NIVELES_ENTREVISTA, type NivelEntrevista } from "@/lib/reclutamiento";
 import type { TramoRespuesta } from "@/lib/guia-entrevista";
-import { anunciarSalida, aplicarSalida, type Salida } from "@/server/expedientes/salida";
+import { anunciarSalida, type Salida } from "@/server/expedientes/salida";
+import { cambiarSituacion } from "@/server/expedientes/situacion";
 
 export type { EstadoReclutamiento };
 
@@ -119,22 +120,17 @@ export async function filtrarCandidatoHabitudesAction(
       if (!actual) return "no_encontrado" as const;
       if (actual.estado !== "reclutado") return "invalido" as const;
 
-      await c.query(
-        `UPDATE public.estudiante
-            SET estado = $2::estado_estudiante,
-                filtro_habitudes_por = $3,
-                filtro_habitudes_en = now()
-          WHERE id = $1`,
-        [id, nuevoEstado, usuario.id],
-      );
+      const cambio = await cambiarSituacion(c, {
+        estudianteId: id,
+        nuevo: nuevoEstado,
+        porId: usuario.id,
+        motivo: motivo || "Aprobado en primer filtro de Administración",
+        fecha: claveDia(),
+      });
 
-      await c.query(
-        `INSERT INTO public.estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
-         VALUES ($1, 'reclutado'::estado_estudiante, $2::estado_estudiante, $3, $4, $5::date)`,
-        [id, nuevoEstado, usuario.id, motivo || "Aprobado en primer filtro de Administración", claveDia()],
-      );
-
-      salida = await aplicarSalida(c, id, actual.estado, nuevoEstado, claveDia());
+      if (!cambio.ok) return "invalido" as const;
+      salida = cambio.salida;
+      await c.query(`UPDATE public.estudiante SET filtro_habitudes_por = $2, filtro_habitudes_en = now() WHERE id = $1`, [id, usuario.id]);
 
       return actual;
     });
@@ -327,20 +323,14 @@ export async function decidirEntrevistaAction(
       // Solo desde «entrevistado»: dos clics seguidos o una pestaña vieja no vuelven a mover a nadie.
       if (fila.rows[0].estado !== "entrevistado") return "invalido" as const;
 
+      const cambio = await cambiarSituacion(c, { estudianteId: id, nuevo: nuevoEstado, porId: usuario.id, motivo: motivoEtapa, fecha: claveDia() });
+
+      if (!cambio.ok) return "invalido" as const;
       await c.query(
         `UPDATE public.estudiante
-            SET estado = $2::estado_estudiante,
-                entrevista_decidida_por = $3,
-                entrevista_decidida_en = now(),
-                descalificacion_motivo = $4,
-                descalificacion_nota = $5
+            SET entrevista_decidida_por = $2, entrevista_decidida_en = now(), descalificacion_motivo = $3, descalificacion_nota = $4
           WHERE id = $1`,
-        [id, nuevoEstado, usuario.id, clave, decision === "descalificar" ? texto : null],
-      );
-      await c.query(
-        `INSERT INTO public.estudiante_etapa (estudiante_id, estado_anterior, estado_nuevo, usuario_id, motivo, fecha_efectiva)
-         VALUES ($1, 'entrevistado'::estado_estudiante, $2::estado_estudiante, $3, $4, $5::date)`,
-        [id, nuevoEstado, usuario.id, motivoEtapa, claveDia()],
+        [id, usuario.id, clave, decision === "descalificar" ? texto : null],
       );
 
       if (elegido) await escribirNivel(c, id, elegido, usuario.id);

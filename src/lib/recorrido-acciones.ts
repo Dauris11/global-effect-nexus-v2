@@ -62,6 +62,9 @@ export const ACCIONES_POR_PANTALLA: Readonly<Record<string, Readonly<Record<stri
   "/patrocinadores/cartas": {
     cartasDecidir: "patrocinadores.escribir",
   },
+  "/patrocinadores/por-decidir": {
+    patrocinioDecidir: "patrocinios.decidir",
+  },
   "/solicitudes": {
     solicitudesPedir: "*",
     solicitudesGestionar: "solicitudes.gestionar",

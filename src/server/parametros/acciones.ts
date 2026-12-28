@@ -23,7 +23,7 @@ import { parametros } from "@/server/parametros/consultas";
 export type EstadoParametros = {
   estado: "inicial" | "ok" | "sin_cambios" | "invalido" | "error";
   /** Clave del campo que falló y por qué, para pintarlo en su sitio. */
-  errores?: Record<string, "hora" | "numero" | "rango" | "correo" | "orden">;
+  errores?: Record<string, "hora" | "numero" | "rango" | "correo" | "opcion" | "orden">;
   cambiados?: number;
 };
 
@@ -41,6 +41,8 @@ export async function guardarParametros(
     const crudo = datos.get(def.clave);
 
     if (typeof crudo !== "string") continue;
+    // Lo que decide el dueño no lo cambia quien solo edita la configuración, ni el equipo técnico.
+    if ("soloOwner" in def && def.soloOwner && usuario.rolReal !== "owner") continue;
 
     const validado = validarParametro(def, crudo);
 

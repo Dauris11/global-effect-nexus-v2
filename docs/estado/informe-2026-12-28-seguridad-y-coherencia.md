@@ -41,3 +41,11 @@ Se revisaron las acciones, las rutas, las páginas, la base y el almacenamiento.
 - **Código sin uso** con acceso al servidor: borrado.
 
 Pruebas: `probar-alcance-bd.ts` (nueva), `probar-segundo-paso-bd.ts` (ampliada) y la verificación completa.
+
+## 3. Situación del estudiante y patrocinio
+
+Antes había siete sitios que cambiaban la situación, cada uno a su manera. Ahora todos usan el mismo camino: piden motivo al salir o al volver a una etapa anterior, dejan historial, ajustan la cuenta y revisan el patrocinio. La beca directa por excepción sigue valiendo.
+
+El patrocinio de un suspendido espera al dueño en Patrocinadores › Por decidir, con la explicación de qué pasa en cada caso. También están ahí los que quedaron abiertos de antes; ninguno se cerró. La regla se cambia por situación en Configuración › Parámetros, y solo la ve un dueño.
+
+Pruebas: `probar-situacion-y-patrocinio-bd.ts` (nueva), `probar-coherencia-fundacion-bd.ts` y `probar-registro-grupo-bd.ts`.

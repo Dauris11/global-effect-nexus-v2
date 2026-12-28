@@ -498,7 +498,8 @@
       "paperRecords": "En papel",
       "groupSignup": "Registro",
       "programTeachers": "Profesores",
-      "prequalification": "Precalificación"
+      "prequalification": "Precalificación",
+      "toDecide": "Por decidir"
     },
     "newFileAction": "Crear expediente",
     "newRequestAction": "Crear solicitud",
@@ -533,7 +534,8 @@
     "paperRecords": "Expedientes en papel",
     "groupSignup": "Registro por grupo",
     "programTeachers": "Profesores",
-    "prequalification": "Precalificación"
+    "prequalification": "Precalificación",
+    "sponsorshipsToDecide": "Patrocinios por decidir"
   },
   "landing": {
     "navMain": "Principal",
@@ -2221,7 +2223,8 @@
       "warnings": "Amonestaciones del cuatrimestre",
       "pendingRequests": "Solicitudes pendientes",
       "code": "Matrícula",
-      "academyDate": "Entrada a la Academia de Liderazgo"
+      "academyDate": "Entrada a la Academia de Liderazgo",
+      "statusReason": "¿Por qué cambia de situación? (obligatorio)"
     },
     "family": {
       "add": "Añadir familiar",
@@ -2553,18 +2556,20 @@
       "title": "Cambiar la situación",
       "button": "Cambiar situación",
       "newState": "¿En qué situación queda?",
-      "reason": "¿Por qué? (obligatorio)",
+      "reason": "¿Por qué? (opcional)",
       "date": "Desde qué fecha",
       "save": "Guardar el cambio",
       "saved": "Listo, la situación quedó actualizada.",
       "errors": {
         "no_permitido": "No tienes permiso para cambiar la situación.",
         "no_encontrado": "No se encontró el expediente.",
-        "invalido": "Elige la situación y escribe el motivo.",
+        "invalido": "Elige la situación nueva.",
         "faltan_datos_universidad": "Faltan la universidad, la carrera, el plan de estudios o la matrícula. Llénalos en «Editar» y vuelve a intentarlo.",
-        "error": "No se pudo guardar. Inténtalo de nuevo."
+        "error": "No se pudo guardar. Inténtalo de nuevo.",
+        "motivo_requerido": "Escribe el motivo: hace falta al salir de la Fundación o al volver a una etapa anterior."
       },
-      "accountStillSuspended": "Volvió a activo, pero su cuenta del portal sigue suspendida. Se reactiva en Usuarios."
+      "accountStillSuspended": "Volvió a activo, pero su cuenta del portal sigue suspendida. Se reactiva en Usuarios.",
+      "reasonRequired": "¿Por qué? (obligatorio)"
     },
     "quickCreate": {
       "title": "¿Cómo quieres registrarlo?",
@@ -2698,8 +2703,13 @@
         "confirmarTitulo": "¿Pasar {n} a {columna}?",
         "confirmarAyuda": "Cada uno queda con su historial y su profesor de Habitudes recibe un aviso. Si alguien ya cambió de etapa, se deja como está.",
         "listo": "{n} pasaron a {columna}.",
-        "omitidos": "{n} ya no estaban en esa etapa y se dejaron igual."
-      }
+        "omitidos": "{n} ya no estaban en esa etapa y se dejaron igual.",
+        "vuelta": "Volver a la etapa anterior",
+        "devolver": "Devolver {n} a {columna}",
+        "devolverTitulo": "¿Devolver {n} a {columna}?"
+      },
+      "volverTitulo": "Devolver a {nombre} a {columna}",
+      "volver": "Devolver"
     },
     "exportarEstados": {
       "boton": "Exportar por estado",
@@ -9686,6 +9696,10 @@
       "usuarios": {
         "title": "Usuarios",
         "hint": "Cuándo Configuración › Usuarios marca una cuenta como «sin uso»."
+      },
+      "patrocinio": {
+        "title": "Patrocinio al salir",
+        "hint": "Cuando un estudiante deja de estar activo, su patrocinio puede cerrarse solo o esperar a que lo decidas en «Patrocinios por decidir». Elige qué pasa en cada caso."
       }
     },
     "items": {
@@ -9739,6 +9753,18 @@
       },
       "usuarios_dias_sin_uso": {
         "label": "Días sin entrar ni actuar para marcar una cuenta «sin uso»"
+      },
+      "patrocinio_suspendido": {
+        "label": "Si queda suspendido"
+      },
+      "patrocinio_retirado": {
+        "label": "Si se retira"
+      },
+      "patrocinio_graduado": {
+        "label": "Si se gradúa"
+      },
+      "patrocinio_inactivo": {
+        "label": "Si queda inactivo"
       }
     },
     "normal": "Normal: {valor}",
@@ -9753,12 +9779,19 @@
       "numero": "Escribe un número.",
       "rango": "Fuera del rango permitido ({min} a {max}).",
       "correo": "Escribe un correo válido.",
-      "orden": "La inscripción tiene que cerrar después de abrir."
+      "orden": "La inscripción tiene que cerrar después de abrir.",
+      "opcion": "Elige una de las opciones."
     },
     "lastChange": "Último cambio: {quien}, {cuando}.",
     "unknownPerson": "cuenta eliminada",
     "fiscalNote": "Los parámetros fiscales (ITBIS, retenciones, tasas de TSS) tienen vigencia y fuente legal, y se editan aparte:",
-    "fiscalLink": "Configuración contable"
+    "fiscalLink": "Configuración contable",
+    "options": {
+      "patrocinio": {
+        "cerrar": "Se cierra solo",
+        "decidir": "Lo decide el dueño"
+      }
+    }
   },
   "voice": {
     "start": "Hablar",
@@ -11520,7 +11553,8 @@
       "reuniones_clase_en_linea": "Dar clases en línea en el portal",
       "configuracion_editar": "Editar los datos y parámetros de la institución",
       "reportes_actividad": "Ver el registro de actividad del equipo",
-      "tecnico_contabilidad": "Ver Contabilidad desde arriba, sin datos"
+      "tecnico_contabilidad": "Ver Contabilidad desde arriba, sin datos",
+      "patrocinios_decidir": "Decidir los patrocinios de quien sale"
     },
     "unlocks": "Habilita: {modules}",
     "preview": {
@@ -12693,7 +12727,8 @@
       "gasto_servicio": "Revisar un servicio cerca de su tope o de su cuota",
       "papel_por_revisar": "Expedientes en papel por revisar",
       "registro_por_aprobar": "Registros de estudiantes por aprobar",
-      "precalificacion_pendiente": "Precalificación: récords por revisar y entrevistas por hacer"
+      "precalificacion_pendiente": "Precalificación: récords por revisar y entrevistas por hacer",
+      "patrocinio_por_decidir": "Decidir los patrocinios de quienes salieron"
     },
     "whatTheyHandle": {
       "title": "Qué atiende",
@@ -13427,7 +13462,7 @@
       "reunion": "Asistió a la reunión del mes",
       "situacion": "Nueva situación",
       "motivo": "Motivo",
-      "motivoAyuda": "Obligatorio al pasar a inactivo, graduado, suspendido o retirado.",
+      "motivoAyuda": "Obligatorio al salir de la Fundación o al volver a una etapa anterior.",
       "fecha": "Desde",
       "patrocinador": "Patrocinador",
       "monto": "Monto mensual (RD$)",
@@ -13441,7 +13476,8 @@
       "sobre": "Sobre {name}",
       "salida": {
         "patrocinio": "Al guardar se cierra el patrocinio de {patrocinador} y se avisa a Administración.",
-        "clases": "Al guardar {n, plural, one {se libera su clase abierta} other {se liberan sus # clases abiertas}} y sale de las listas de sus docentes."
+        "clases": "Al guardar {n, plural, one {se libera su clase abierta} other {se liberan sus # clases abiertas}} y sale de las listas de sus docentes.",
+        "patrocinioDecide": "El patrocinio de {patrocinador} no se cierra solo: el dueño decidirá si se mantiene."
       }
     },
     "resultado": {
@@ -13452,7 +13488,8 @@
       "faltan_datos_universidad": "Para pasar a activo, el expediente necesita universidad, carrera, plan y matrícula.",
       "monto_invalido": "El monto no es válido.",
       "titulo_vacio": "Escribe un título.",
-      "error": "No se pudo guardar. Intenta de nuevo."
+      "error": "No se pudo guardar. Intenta de nuevo.",
+      "motivo_requerido": "Escribe el motivo: hace falta al salir de la Fundación o al volver a una etapa anterior."
     },
     "desglose": {
       "count": "{count, plural, one {# registro} other {# registros}}",
@@ -15264,7 +15301,8 @@
       "precalificacionVer": "Mira los récords que suben los profesores y quién pasó a la entrevista.",
       "reclutamientoVer": "Mira a los candidatos, su entrevista y en qué paso van.",
       "liceosVer": "Mira los liceos, su ubicación y sus profesores.",
-      "g360Faltan": "Mira a qué becados les faltan sus dos clases de 360 del cuatrimestre."
+      "g360Faltan": "Mira a qué becados les faltan sus dos clases de 360 del cuatrimestre.",
+      "patrocinioDecidir": "Decide si se mantiene o se cierra el patrocinio de quien salió."
     }
   },
   "recorridoUi": {
@@ -15284,5 +15322,34 @@
     "dejar": "Dejar para después",
     "abrir": "Abrir pantalla",
     "error": "No se pudo abrir el recorrido. Inténtalo otra vez."
+  },
+  "patrociniosPorDecidir": {
+    "titulo": "Patrocinios por decidir",
+    "vacio": "No hay patrocinios por decidir",
+    "vacioAyuda": "Aquí aparece el patrocinio de un estudiante que dejó de estar activo.",
+    "queEs": "¿Qué es un patrocinio?",
+    "queEsTexto": "Es el compromiso de una persona o empresa de apoyar la beca de un estudiante. Estos estudiantes ya no están activos, pero su patrocinio sigue abierto.",
+    "siMantiene": "Si lo mantienes",
+    "siMantieneTexto": "El patrocinador sigue vinculado al estudiante. Sirve si esperas que vuelva pronto.",
+    "siCierra": "Si lo cierras",
+    "siCierraTexto": "El apoyo termina hoy y el patrocinador queda libre para otro becado. No se borra nada. Si el estudiante vuelve, habrá que vincularlo otra vez.",
+    "patrocina": "Lo patrocina {nombre}",
+    "desde": "Desde el {fecha}",
+    "mantener": "Mantener",
+    "cerrar": "Cerrar",
+    "confirmarMantener": "¿Mantener el patrocinio de {nombre}?",
+    "confirmarCerrar": "¿Cerrar el patrocinio de {nombre}?",
+    "nota": "Nota (opcional)",
+    "cancelar": "Cancelar",
+    "listoMantener": "El patrocinio de {nombre} se mantiene.",
+    "listoCerrar": "Se cerró el patrocinio de {nombre}.",
+    "ajustar": "Cambiar la regla",
+    "soloVer": "Solo un dueño de la Fundación puede decidir.",
+    "errores": {
+      "no_permitido": "Solo un dueño de la Fundación puede decidir.",
+      "invalido": "Actualiza la página e inténtalo otra vez.",
+      "ya_decidido": "Ya no estaba pendiente: alguien lo decidió o el estudiante volvió.",
+      "error": "No se pudo guardar. Inténtalo otra vez."
+    }
   }
 }

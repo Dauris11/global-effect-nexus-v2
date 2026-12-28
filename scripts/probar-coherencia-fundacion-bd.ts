@@ -191,7 +191,7 @@ await enPrueba(async (una) => {
     await una("INSERT INTO inscripcion (estudiante_id, materia_id, periodo_id, estado) VALUES ($1, $2, $3, 'activa')", [e, deCarrera[0], periodo]);
     const total = async () => (await consultar<{ n: number }>("SELECT count(*)::int AS n FROM notificacion n JOIN usuario u ON u.id = n.usuario_id JOIN rol r ON r.id = u.rol_id WHERE r.nombre NOT IN ('admin', 'owner')", []))[0].n;
     const antes = await total();
-    assert.deepEqual(await loQuePierdeAlSalir(e), { patrocinador: "Zz Patro", clases: 2 });
+    assert.deepEqual(await loQuePierdeAlSalir(e, "graduado"), { patrocinador: "Zz Patro", clases: 2, decide: false });
     assert.equal((await salir(e, { fecha: mas(-60) })).estado, "ok");
     assert.deepEqual(await beca(e), { estado: "finalizado", fin: mas(-30), patrocinador_id: null });
     assert.deepEqual(await clases(e), ["aprobada:90", "retirada:-"]);
@@ -204,7 +204,7 @@ await enPrueba(async (una) => {
     comoAdmin();
     const e = await patrocinado();
     await enClase(e, c1, 1, "prematriculada");
-    assert.equal((await guardar(e, { nombre: "Zz Patrocinado", estado: "suspendido" })).estado, "ok");
+    assert.equal((await guardar(e, { nombre: "Zz Patrocinado", estado: "inactivo", motivo_situacion: "Zz" })).estado, "ok");
     assert.deepEqual([(await beca(e)).estado, await clases(e), await avisos(e)], ["finalizado", ["retirada:-"], 1]);
     const a = await patrocinado();
     await una("UPDATE estudiante SET estado = 'academia_liderazgo' WHERE id = $1", [a]);
@@ -213,7 +213,7 @@ await enPrueba(async (una) => {
     const viejo = await patrocinado();
     await una("UPDATE estudiante SET estado = 'retirado' WHERE id = $1", [viejo]);
     assert.equal((await guardar(viejo, { nombre: "Zz Patrocinado", estado: "retirado" })).estado, "ok");
-    assert.equal((await guardar(viejo, { nombre: "Zz Patrocinado", estado: "inactivo" })).estado, "ok");
+    assert.equal((await guardar(viejo, { nombre: "Zz Patrocinado", estado: "inactivo", motivo_situacion: "Zz" })).estado, "ok");
     assert.deepEqual([(await beca(viejo)).estado, await avisos(viejo)], ["activo", 0]);
   });
   await regla("4 · a quien salió no se le asigna otra beca", async () => {

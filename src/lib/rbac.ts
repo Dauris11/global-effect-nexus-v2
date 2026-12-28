@@ -120,6 +120,7 @@ export const PERMISOS = [
   "operaciones.leer",
   "patrocinadores.escribir",
   "patrocinadores.leer",
+  "patrocinios.decidir",
   "proyectos.asignar_rol",
   "rendicion.enviar",
   "rendicion.revisar",

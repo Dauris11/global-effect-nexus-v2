@@ -53,6 +53,7 @@ type TextosEdicion = TextosFormulario & {
   readOnlyNote: string;
   photoInvalid: string;
   origenInvalido: string;
+  motivoSituacion: string;
   photoTooLarge: string;
   error: string;
   verExpediente: string;
@@ -304,6 +305,8 @@ export function FormularioEdicionExpediente({
                 ? textos.faltaNombre
                 : estado.estado === "faltan_datos_universidad" && catalogo
                 ? catalogo.textos.incompleteActive
+                : estado.estado === "motivo_requerido"
+                ? textos.motivoSituacion
                 : estado.estado === "catalogo_invalido" && catalogo
                 ? catalogo.textos.invalid
                 : estado.estado === "origen_invalido"

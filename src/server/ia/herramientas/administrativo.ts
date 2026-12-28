@@ -5,8 +5,10 @@ import { ESTADOS_ACTIVO } from "@/lib/inventario";
 import { cambiarSituacionExpediente } from "@/server/expedientes/acciones";
 import { avancePorGrupo } from "@/server/expedientes/borradores";
 import { asignarBeca, desvincularBeca } from "@/server/patrocinadores/acciones";
+import { patrociniosPorDecidir } from "@/server/patrocinadores/decisiones";
+import { decidirPatrocinioAction } from "@/server/patrocinadores/decisiones-acciones";
 
-import { deBeca, deEstudiante } from "./sujetos";
+import { deBeca, deEstudiante, dePatrocinio } from "./sujetos";
 import type { Herramienta } from "./tipos";
 import { FECHA, UUID_RE, formulario, frase, texto } from "./util";
 
@@ -178,13 +180,58 @@ const consultarInventario: Herramienta = {
   },
 };
 
-const SITUACIONES = ["activo", "inactivo", "graduado", "retirado"] as const satisfies readonly (typeof ESTADOS_ESTUDIANTE)[number][];
+const SITUACIONES = ["reclutado", "postulado", "academia_liderazgo", "activo", "inactivo", "suspendido", "graduado", "retirado"] as const satisfies readonly (typeof ESTADOS_ESTUDIANTE)[number][];
+
+const FALTA_SITUACION: Record<string, string> = {
+  motivo_requerido: "Falta el motivo: es obligatorio al salir de la Fundación o al volver a una etapa anterior.",
+  faltan_datos_universidad: "Para pasar a activo le faltan la universidad, la carrera, el plan de estudios o la matrícula.",
+  invalido: "Ya está en esa situación o la situación no existe.",
+};
+
+const patrociniosPendientes: Herramienta = {
+  nombre: "patrocinios_por_decidir",
+  descripcion: "Patrocinios abiertos de estudiantes que ya salieron de la Fundación y esperan que el dueño decida si se mantienen o se cierran.",
+  esquema: { type: "object", properties: {} },
+  nivel: "automatica",
+  permiso: "patrocinios.decidir",
+  resumir: (_a, i) => frase("Ver los patrocinios por decidir", "Check sponsorships to decide", i),
+  async ejecutar() {
+    const filas = await patrociniosPorDecidir();
+
+    return { ok: true, texto: filas.length === 0 ? "No hay patrocinios por decidir." : JSON.stringify(filas) };
+  },
+};
+
+const decidirPatrocinio: Herramienta = {
+  nombre: "decidir_patrocinio",
+  descripcion:
+    "Propone mantener o cerrar el patrocinio de alguien que salió de la Fundación. Mantener: el patrocinador sigue apoyándolo aunque no esté activo. Cerrar: el apoyo termina hoy y el patrocinador puede apoyar a otra persona; no se borra nada. " +
+    "El beca_id sale de patrocinios_por_decidir. Solo el dueño decide.",
+  esquema: {
+    type: "object",
+    properties: { beca_id: { type: "string" }, decision: { type: "string", enum: ["mantener", "cerrar"] }, nota: { type: "string", description: "Por qué. Opcional." } },
+    required: ["beca_id", "decision"],
+  },
+  nivel: "confirmacion",
+  permiso: "patrocinios.decidir",
+  resumir: (a, i) => (a.decision === "cerrar" ? frase("Cerrar el patrocinio", "End the sponsorship", i) : frase("Mantener el patrocinio", "Keep the sponsorship", i)),
+  sujeto: dePatrocinio,
+  async ejecutar(_usuario, a) {
+    const beca = texto(a.beca_id, 40);
+    const { estado } = await decidirPatrocinioAction({ estado: "inicial" }, formulario({ beca, decision: texto(a.decision, 10), nota: texto(a.nota, 500) || undefined }));
+
+    if (estado === "ok") return { ok: true, texto: a.decision === "cerrar" ? "Patrocinio cerrado." : "El patrocinio se mantiene.", entidad: { tipo: "asignacion_beca", id: beca } };
+
+    return { ok: false, texto: estado === "ya_decidido" ? "Ese patrocinio ya no está pendiente." : estado === "no_permitido" ? "Solo el dueño decide esto." : "No se pudo guardar la decisión." };
+  },
+};
 
 const actualizarSituacionExpediente: Herramienta = {
   nombre: "actualizar_situacion_expediente",
   descripcion:
-    "Propone cambiar el estado/situación de un expediente estudiantil (activo, inactivo, graduado, retirado). " +
-    "Exige motivo si sale de activo. Al salir de la Fundación se cierra SOLO su patrocinio, se liberan sus clases de Global Effect 360 y deja de salir en las listas de sus docentes: díselo a la persona antes de confirmar. Volver a activo no lo recupera.",
+    "Propone cambiar el estado/situación de un expediente estudiantil . " +
+    "Exige motivo si sale de la Fundación o si vuelve a una etapa anterior (por ejemplo, de graduado a reclutado): pídelo antes de proponerlo. Pasar a activo sin Academia es válido, si tiene universidad, carrera, plan y matrícula. " +
+    "Al salir (inactivo, suspendido, graduado, retirado), su patrocinio se cierra solo o queda para que lo decida el dueño, según Configuración (de fábrica, el suspendido espera), se liberan sus clases de Global Effect 360 y deja de salir en las listas de sus docentes: díselo a la persona antes de confirmar. Volver a activo no lo recupera.",
   esquema: {
     type: "object",
     properties: {
@@ -202,8 +249,8 @@ const actualizarSituacionExpediente: Herramienta = {
   permiso: "expedientes.escribir",
   resumir: (a, i) =>
     frase(
-      `Cambiar situación del expediente a «${texto(a.nuevo_estado, 20)}»${esSalida(texto(a.nuevo_estado, 20)) ? " (cierra su patrocinio y libera sus clases)" : ""}`,
-      `Update student status to "${texto(a.nuevo_estado, 20)}"${esSalida(texto(a.nuevo_estado, 20)) ? " (ends the sponsorship and frees the classes)" : ""}`,
+      `Cambiar situación del expediente a «${texto(a.nuevo_estado, 20)}»${esSalida(texto(a.nuevo_estado, 20)) ? " (sale: libera sus clases y se revisa su patrocinio)" : ""}`,
+      `Update student status to "${texto(a.nuevo_estado, 20)}"${esSalida(texto(a.nuevo_estado, 20)) ? " (leaves: frees the classes and the sponsorship is reviewed)" : ""}`,
       i,
     ),
   sujeto: deEstudiante,
@@ -231,7 +278,7 @@ const actualizarSituacionExpediente: Herramienta = {
     );
 
     if (res.estado !== "ok") {
-      return { ok: false, texto: `No se pudo cambiar la situación (${res.estado}).` };
+      return { ok: false, texto: FALTA_SITUACION[res.estado] ?? `No se pudo cambiar la situación (${res.estado}).` };
     }
 
     return {
@@ -297,4 +344,6 @@ export const HERRAMIENTAS_ADMINISTRATIVAS: readonly Herramienta[] = [
   asignarBecaPatrocinador,
   consultarInventario,
   actualizarSituacionExpediente,
+  patrociniosPendientes,
+  decidirPatrocinio,
 ];

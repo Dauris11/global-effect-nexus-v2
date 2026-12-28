@@ -323,6 +323,12 @@ const MENU_ADMINISTRACION: AreaNav[] = [
             icono: Mail,
             permiso: "patrocinadores.escribir",
           },
+          {
+            etiqueta: "sponsorshipsToDecide",
+            href: "/patrocinadores/por-decidir",
+            icono: HandCoins,
+            permiso: "patrocinios.decidir",
+          },
         ],
       },
     ],

@@ -60,7 +60,7 @@ export default async function PaginaParametros({
   const grupos = GRUPOS.map((grupo) => ({
     clave: grupo,
     campos: filas
-      .filter((f) => f.def.grupo === grupo)
+      .filter((f) => f.def.grupo === grupo && !("soloOwner" in f.def && f.def.soloOwner && usuario.rolReal !== "owner"))
       .map<CampoParametro>((f) => ({
         clave: f.def.clave,
         grupo,
@@ -70,6 +70,7 @@ export default async function PaginaParametros({
         minimo: f.def.tipo === "numero" ? f.def.minimo : undefined,
         maximo: f.def.tipo === "numero" ? f.def.maximo : undefined,
         decimales: f.def.tipo === "numero" ? f.def.decimales : undefined,
+        opciones: f.def.tipo === "opcion" ? f.def.opciones : undefined,
         ultimoCambio: f.ultimoCambio
           ? t("lastChange", {
               quien: f.ultimoCambio.quien ?? t("unknownPerson"),

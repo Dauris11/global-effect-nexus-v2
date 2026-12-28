@@ -17,12 +17,12 @@ export function AvisoSalida({ estudianteId, actual, nuevo }: { estudianteId: str
     if (!sale) return;
     let vivo = true;
 
-    void loQuePierdeAlSalir(estudianteId).then((p) => vivo && setPierde(p));
+    void loQuePierdeAlSalir(estudianteId, nuevo).then((p) => vivo && setPierde(p));
 
     return () => {
       vivo = false;
     };
-  }, [estudianteId, sale]);
+  }, [estudianteId, sale, nuevo]);
 
   if (!sale || !pierde || (!pierde.patrocinador && pierde.clases === 0)) return null;
 
@@ -30,7 +30,7 @@ export function AvisoSalida({ estudianteId, actual, nuevo }: { estudianteId: str
     <p role="status" className="flex items-start gap-2 rounded-control bg-marca-50 px-3 py-2 text-sm text-marca-700">
       <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
       <span>
-        {[pierde.patrocinador && t("patrocinio", { patrocinador: pierde.patrocinador }), pierde.clases > 0 && t("clases", { n: pierde.clases })].filter(Boolean).join(" ")}
+        {[pierde.patrocinador && t(pierde.decide ? "patrocinioDecide" : "patrocinio", { patrocinador: pierde.patrocinador }), pierde.clases > 0 && t("clases", { n: pierde.clases })].filter(Boolean).join(" ")}
       </span>
     </p>
   );

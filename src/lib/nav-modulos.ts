@@ -128,7 +128,7 @@ export const MODULOS: Record<string, ModuloNav> = {
     id: "patrocinadores",
     etiqueta: "sponsors",
     icono: HandCoins,
-    pestanas: [p("list", "/patrocinadores/lista"), p("letters", "/patrocinadores/cartas")],
+    pestanas: [p("list", "/patrocinadores/lista"), p("letters", "/patrocinadores/cartas"), p("toDecide", "/patrocinadores/por-decidir")],
   },
   solicitudes: { id: "solicitudes", etiqueta: "requests", icono: ClipboardList, pestanas: [p("requests", "/solicitudes")], insignia: "solicitudes" },
   proyectos: {

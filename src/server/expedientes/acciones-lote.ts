@@ -7,10 +7,11 @@ import { requerirUsuario } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
 import { claveDia } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { cambiarSituacion } from "@/server/expedientes/situacion";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 
 export type EstadoMoverEnLote = {
-  estado: "ok" | "no_permitido" | "invalido" | "error";
+  estado: "ok" | "no_permitido" | "invalido" | "motivo_requerido" | "error";
   /** Cuántos cambiaron de etapa. */
   movidos?: number;
   /** Elegidos que ya no estaban en la etapa de origen (otra persona los movió antes): se dejan como están. */
@@ -139,6 +140,68 @@ export async function moverEnLoteAction(ids: string[], destino: string, academia
     }
   } catch (err) {
     // Las etapas ya cambiaron: un aviso o una bitácora que falla no las deshace.
+    console.error("[expedientes] aviso o bitácora del lote falló:", err);
+  }
+
+  revalidatePath("/[locale]/estudiantes/expedientes", "page");
+  revalidatePath("/[locale]/habitudes/visitas/reclutamiento", "page");
+
+  return { estado: "ok", movidos: movidos.length, omitidos: unicos.length - movidos.length };
+}
+
+/** Devolver a la etapa anterior: la de reclutamiento de la que venían. Más atrás o desde becado, uno por uno en su expediente. */
+const VUELTAS = { reclutado: "postulado", postulado: "academia_liderazgo" } as const;
+
+/**
+ * Devolver a varios a la etapa anterior, con un motivo para todos (28 dic 2026). Uno por uno dentro de la transacción, no en una
+ * sola sentencia: quien estaba en la Academia puede tener cuenta, y se le corta como en cualquier otro cambio.
+ */
+export async function volverEnLoteAction(ids: string[], destino: string, motivo: string): Promise<EstadoMoverEnLote> {
+  const usuario = await requerirUsuario();
+
+  if (!usuarioTienePermiso(usuario, "expedientes.escribir")) return { estado: "no_permitido" };
+  if (destino !== "reclutado" && destino !== "postulado") return { estado: "invalido" };
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > MAXIMO_LOTE || !ids.every((i) => typeof i === "string" && UUID.test(i))) return { estado: "invalido" };
+  const texto = String(motivo ?? "").trim().slice(0, 500);
+
+  if (!texto) return { estado: "motivo_requerido" };
+  const unicos = [...new Set(ids)];
+  let movidos: { id: string; nombre: string; reclutado_por: string | null }[];
+
+  try {
+    movidos = await enTransaccion(async (c) => {
+      const { rows } = await c.query<{ id: string; nombre: string; reclutado_por: string | null }>(
+        `SELECT id::text AS id, nombre, reclutado_por::text AS reclutado_por FROM estudiante
+          WHERE id = ANY($1::uuid[]) AND estado::text = $2 AND tipo = 'becado' ORDER BY id FOR UPDATE`,
+        [unicos, VUELTAS[destino]],
+      );
+
+      for (const r of rows) await cambiarSituacion(c, { estudianteId: r.id, nuevo: destino, porId: usuario.id, motivo: texto, fecha: claveDia() });
+
+      return rows;
+    });
+  } catch (err) {
+    console.error("[expedientes] devolver en lote falló:", err);
+
+    return { estado: "error" };
+  }
+
+  try {
+    const porReclutador = Map.groupBy(movidos.filter((m) => m.reclutado_por && m.reclutado_por !== usuario.id), (m) => m.reclutado_por!);
+
+    for (const [reclutador, suyos] of porReclutador) {
+      await notificarUsuario({
+        usuarioId: reclutador,
+        titulo: suyos.length === 1 ? "Uno de tus reclutados volvió a la etapa anterior" : `${suyos.length} de tus reclutados volvieron a la etapa anterior`,
+        mensaje: `${texto} · ${suyos.slice(0, 10).map((s) => s.nombre).join(", ")}`,
+        tipo: "aviso",
+        enlace: "/habitudes/visitas/reclutamiento",
+      });
+    }
+    for (const m of movidos) {
+      await registrar({ usuarioId: usuario.id, accion: "expediente.situacion_cambiada", entidad: "estudiante", entidadId: m.id, datos: { nuevo: destino, enLote: true } });
+    }
+  } catch (err) {
     console.error("[expedientes] aviso o bitácora del lote falló:", err);
   }
 

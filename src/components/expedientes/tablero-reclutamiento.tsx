@@ -9,24 +9,25 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ArrowRight, CalendarDays, Info, School, UserRound } from "@/components/ui/icon";
 import { Textarea } from "@/components/ui/textarea";
 import { Link, useRouter } from "@/i18n/navigation";
+import { esVolverAtras, pideMotivo } from "@/lib/expedientes";
 import { moverEnEmbudoAction } from "@/server/expedientes/acciones-embudo";
 import type { TarjetaEmbudo } from "@/server/expedientes/embudo";
 
 const COLUMNAS = ["reclutado", "postulado", "academia_liderazgo", "activo", "retirado"] as const;
-// El botón «pasar a…» solo avanza en el camino; salir del proceso se hace arrastrando a «Retirado», con motivo.
+// El botón «pasar a…» solo avanza en el camino; salir del proceso o volver atrás se hace arrastrando, con motivo.
 const AVANZA = new Set(["postulado", "academia_liderazgo", "activo"]);
 
 /**
  * Tablero del reclutamiento (dic 2026): la Fundación evalúa en persona y aquí solo se registra el resultado,
  * arrastrando a la persona a su nueva columna (o con «Pasar a…», para teclado y celular). Dos casos piden algo
- * más: «Retirado» pide el motivo, y «Becado activo» exige que el expediente ya tenga universidad, carrera, plan y
+ * más: «Retirado» y volver a una etapa anterior piden el motivo, y «Becado activo» exige que el expediente ya tenga universidad, carrera, plan y
  * matrícula (si falta, se dice y se enlaza el expediente).
  */
 export function TableroReclutamiento({ tarjetas, puedeMover }: { tarjetas: readonly TarjetaEmbudo[]; puedeMover: boolean }) {
   const t = useTranslations("records.embudo");
   const router = useRouter();
   const idioma = useLocale() === "en" ? "en" : "es-DO";
-  const [retiro, setRetiro] = useState<{ id: string; nombre: string } | null>(null);
+  const [retiro, setRetiro] = useState<{ id: string; nombre: string; destino: string; atras: boolean } | null>(null);
   const [motivo, setMotivo] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [faltaUniversidad, setFaltaUniversidad] = useState<{ id: string; nombre: string } | null>(null);
@@ -38,9 +39,9 @@ export function TableroReclutamiento({ tarjetas, puedeMover }: { tarjetas: reado
     const tarjeta = tarjetas.find((x) => x.id === id);
 
     setFaltaUniversidad(null);
-    if (destino === "retirado") {
+    if (pideMotivo(tarjeta?.estado ?? "", destino)) {
       setMotivo("");
-      setRetiro({ id, nombre: tarjeta?.nombre ?? "" });
+      setRetiro({ id, nombre: tarjeta?.nombre ?? "", destino, atras: esVolverAtras(tarjeta?.estado ?? "", destino) });
 
       return new Promise<boolean>((r) => (resolver.current = r));
     }
@@ -62,7 +63,7 @@ export function TableroReclutamiento({ tarjetas, puedeMover }: { tarjetas: reado
   const confirmarRetiro = async () => {
     if (!retiro || !motivo.trim()) return;
     setEnviando(true);
-    const r = await moverEnEmbudoAction(retiro.id, "retirado", motivo).catch(() => ({ estado: "error" as const }));
+    const r = await moverEnEmbudoAction(retiro.id, retiro.destino, motivo).catch(() => ({ estado: "error" as const }));
 
     setEnviando(false);
     if (r.estado === "ok") router.refresh();
@@ -125,7 +126,7 @@ export function TableroReclutamiento({ tarjetas, puedeMover }: { tarjetas: reado
       <Dialog open={retiro !== null} onOpenChange={(v) => !v && cerrarRetiro(false)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("retiroTitulo", { nombre: retiro?.nombre ?? "" })}</DialogTitle>
+            <DialogTitle>{retiro?.atras ? t("volverTitulo", { nombre: retiro.nombre, columna: t(`columnas.${retiro.destino as (typeof COLUMNAS)[number]}`) }) : t("retiroTitulo", { nombre: retiro?.nombre ?? "" })}</DialogTitle>
             <DialogDescription>{t("retiroAyuda")}</DialogDescription>
           </DialogHeader>
           <Textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={500} rows={4} aria-label={t("motivo")} placeholder={t("motivo")} />
@@ -134,7 +135,7 @@ export function TableroReclutamiento({ tarjetas, puedeMover }: { tarjetas: reado
               {t("cancelar")}
             </Button>
             <Button type="button" onClick={() => void confirmarRetiro()} disabled={!motivo.trim()} cargando={enviando}>
-              {t("retirar")}
+              {t(retiro?.atras ? "volver" : "retirar")}
             </Button>
           </DialogFooter>
         </DialogContent>

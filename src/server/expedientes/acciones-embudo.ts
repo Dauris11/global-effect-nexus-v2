@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { requerirUsuario } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
+import { esVolverAtras, pideMotivo } from "@/lib/expedientes";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { cambiarSituacionExpediente } from "@/server/expedientes/acciones";
@@ -39,8 +40,6 @@ export async function moverEnEmbudoAction(id: string, destino: string, motivo = 
 
   const texto = String(motivo ?? "").trim().slice(0, 500);
 
-  if (destino === "retirado" && !texto) return { estado: "motivo_requerido" };
-
   const antes = await consultarUna<{ estado: string; nombre: string; reclutado_por: string | null }>(
     `SELECT estado::text AS estado, nombre, reclutado_por::text AS reclutado_por FROM estudiante WHERE id = $1`,
     [id],
@@ -48,6 +47,7 @@ export async function moverEnEmbudoAction(id: string, destino: string, motivo = 
 
   if (!antes) return { estado: "no_encontrado" };
   if (!(ESTADOS_EMBUDO as readonly string[]).includes(antes.estado) || antes.estado === destino) return { estado: "invalido" };
+  if (pideMotivo(antes.estado, destino) && !texto) return { estado: "motivo_requerido" };
 
   const datos = new FormData();
 
@@ -63,13 +63,13 @@ export async function moverEnEmbudoAction(id: string, destino: string, motivo = 
     if (destino === "postulado" && antes.estado === "reclutado") {
       await consultarUna(`UPDATE estudiante SET filtro_habitudes_por = $2, filtro_habitudes_en = now() WHERE id = $1 RETURNING id`, [id, usuario.id]);
     }
-    if (destino === "academia_liderazgo") {
+    if (destino === "academia_liderazgo" && !esVolverAtras(antes.estado, destino)) {
       await consultarUna(`UPDATE estudiante SET validado_admin_por = $2, validado_admin_en = now() WHERE id = $1 RETURNING id`, [id, usuario.id]);
     }
     if (antes.reclutado_por && antes.reclutado_por !== usuario.id) {
       await notificarUsuario({
         usuarioId: antes.reclutado_por,
-        titulo: TITULO[destino](antes.nombre),
+        titulo: esVolverAtras(antes.estado, destino) ? `${antes.nombre} volvió a una etapa anterior` : TITULO[destino](antes.nombre),
         mensaje: texto || `${usuario.nombre} lo movió en el tablero del reclutamiento.`,
         tipo: destino === "retirado" ? "alerta" : "aviso",
         enlace: `/habitudes/visitas/reclutamiento/${id}`,

@@ -19,8 +19,7 @@ import {
   CASA_PROPIA,
   ESTADOS_ESTUDIANTE,
   FAMILIA_FIJA,
-  GENEROS,
-} from "@/lib/expedientes";
+  GENEROS, pideMotivo } from "@/lib/expedientes";
 import { claveDia } from "@/lib/fechas";
 import { cn } from "@/lib/utils";
 import type { ExpedienteCompleto } from "@/server/expedientes/consultas";
@@ -206,6 +205,9 @@ export function CamposExpediente({
               disabled={soloLectura}
             />
             {valores?.id && !soloLectura && <AvisoSalida estudianteId={valores.id} actual={valores.estado} nuevo={situacion} />}
+            {valores?.id && !soloLectura && pideMotivo(valores.estado ?? "", situacion) && (
+              <Area nombre="motivo_situacion" etiqueta={textos.campos.statusReason} filas={2} ancho requerida />
+            )}
             {/* Con catálogo, universidad, carrera y pénsum son desplegables; sin él
                 (vista previa de solo lectura) se enseña el texto antiguo. */}
             {catalogo ? (
@@ -650,9 +652,11 @@ function Area({
   ancho = false,
   valorPredeterminado,
   soloLectura = false,
+  requerida = false,
 }: {
   nombre: string;
   etiqueta: string;
+  requerida?: boolean;
   filas: number;
   ancho?: boolean;
   valorPredeterminado?: string | null;
@@ -667,6 +671,8 @@ function Area({
         id={nombre}
         name={nombre}
         rows={filas}
+        required={requerida}
+        maxLength={requerida ? 500 : undefined}
         defaultValue={valorPredeterminado ?? undefined}
         disabled={soloLectura}
       />

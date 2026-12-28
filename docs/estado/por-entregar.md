@@ -31,7 +31,7 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
   (14 tareas, 5 exámenes, 2 materiales y 1 anuncio), 59 entregas (25 calificadas, 24 por calificar, 10 pendientes), 1 sesión sin asistencia y 2 clases en línea; ninguna nota final. Decidir si se quedan como historial, se
   pasan a Global Effect 360 o se cierran. Mientras tanto los estudiantes las siguen viendo y Administración puede calificarlas.
 - [ ] **Evidencias de Habitudes** (27 dic 2026): si Administración también puede auditarlas (hoy solo las ve), si el director puede auditar las suyas propias (hoy puede) y si se quiere un aviso por cada evidencia nueva (hoy se ven en Evidencias y en el reporte, sin aviso).
-- [ ] **Un patrocinio abierto de alguien que ya salió** (27 dic 2026): salió antes de que el portal los cerrara solo, así que no se tocó. Se ve en Estudiantes › Becas. Decidir si se cierra.
+- [ ] **Patrocinios por decidir** (28 dic 2026): un dueño entra a Patrocinadores › Por decidir y elige si se mantiene o se cierra cada uno. Ahí está el que quedó abierto de antes.
 - [x] **Transcripción palabra por palabra (Nova-3 de Cloudflare)** (27 dic 2026): por ahora no se activa.
 - [ ] **Niveles V1, V2 y V3 de la entrevista:** el V1 es el más crítico (padres con RD$14,000 o menos, casa de zinc o madera, vive con sus abuelos). Los elige el profesor de Habitudes; el portal no propone ninguno. Falta, si se quiere, un ejemplo para V2 y V3 (27 dic 2026).
 - [x] **Promedio por debajo del mínimo en la precalificación** (27 dic 2026): solo avisa; aprueba el profesor.

@@ -73,6 +73,26 @@ export const ESTADOS_DE_SALIDA = ["inactivo", "graduado", "suspendido", "retirad
 
 export const esSalida = (estado: string): boolean => (ESTADOS_DE_SALIDA as readonly string[]).includes(estado);
 
+/** El camino de la beca. Dos situaciones con el mismo número están a la misma altura (suspendido → activo no es volver atrás). */
+const ALTURA: Record<(typeof ESTADOS_ESTUDIANTE)[number], number> = {
+  entrevistado: 0,
+  no_calificado: 0,
+  reclutado: 1,
+  postulado: 2,
+  academia_liderazgo: 3,
+  activo: 4,
+  inactivo: 4,
+  suspendido: 4,
+  retirado: 4,
+  graduado: 5,
+};
+
+export const esVolverAtras = (actual: string, nuevo: string): boolean =>
+  esEstadoEstudiante(actual) && esEstadoEstudiante(nuevo) && ALTURA[nuevo] < ALTURA[actual];
+
+/** Salir de la Fundación o volver a una etapa anterior se explica siempre (28 dic 2026). La regla la aplica `server/expedientes/situacion.ts`. */
+export const pideMotivo = (actual: string, nuevo: string): boolean => actual !== nuevo && (esSalida(nuevo) || esVolverAtras(actual, nuevo));
+
 export const GENEROS = ["masculino", "femenino", "otro"] as const;
 
 /** `familiar.parentesco`. Los cinco primeros son los bloques fijos del formulario. */

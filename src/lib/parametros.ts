@@ -9,7 +9,7 @@
  * estarlo, se quita de aquí.
  */
 
-export type GrupoParametro = "comedor" | "becas" | "asistente" | "voz" | "correos" | "contacto" | "usuarios";
+export type GrupoParametro = "comedor" | "becas" | "asistente" | "voz" | "correos" | "contacto" | "usuarios" | "patrocinio";
 
 export type DefinicionParametro =
   | { clave: string; grupo: GrupoParametro; tipo: "hora"; defecto: string }
@@ -23,9 +23,14 @@ export type DefinicionParametro =
       /** Decimales admitidos: 0 = entero. */
       decimales: number;
     }
-  | { clave: string; grupo: GrupoParametro; tipo: "correo"; defecto: string };
+  | { clave: string; grupo: GrupoParametro; tipo: "correo"; defecto: string }
+  /** Una de varias. `soloOwner`: solo los dueños la ven y la cambian. */
+  | { clave: string; grupo: GrupoParametro; tipo: "opcion"; defecto: string; opciones: readonly string[]; soloOwner?: boolean };
 
-export const GRUPOS: readonly GrupoParametro[] = ["comedor", "becas", "asistente", "voz", "correos", "contacto", "usuarios"];
+/** Qué se hace con el patrocinio de quien pasa a cada situación de salida: cerrarlo solo o que lo decida el owner. */
+const AL_SALIR = { grupo: "patrocinio", tipo: "opcion", opciones: ["cerrar", "decidir"], soloOwner: true } as const;
+
+export const GRUPOS: readonly GrupoParametro[] = ["comedor", "becas", "asistente", "voz", "correos", "contacto", "usuarios", "patrocinio"];
 
 export const DEFINICIONES = [
   { clave: "comedor.apertura", grupo: "comedor", tipo: "hora", defecto: "06:00" },
@@ -58,6 +63,10 @@ export const DEFINICIONES = [
   { clave: "contacto.correo", grupo: "contacto", tipo: "correo", defecto: "info@globaleffect.org" },
   // Días sin entrar ni actuar para que Configuración › Usuarios marque una cuenta «sin uso».
   { clave: "usuarios.dias_sin_uso", grupo: "usuarios", tipo: "numero", defecto: 30, minimo: 7, maximo: 365, decimales: 0 },
+  { clave: "patrocinio.suspendido", defecto: "decidir", ...AL_SALIR },
+  { clave: "patrocinio.retirado", defecto: "cerrar", ...AL_SALIR },
+  { clave: "patrocinio.graduado", defecto: "cerrar", ...AL_SALIR },
+  { clave: "patrocinio.inactivo", defecto: "cerrar", ...AL_SALIR },
 ] as const satisfies readonly DefinicionParametro[];
 
 export type ClaveParametro = (typeof DEFINICIONES)[number]["clave"];
@@ -73,7 +82,7 @@ export function definicionDe(clave: string): DefinicionParametro | undefined {
 }
 
 /** Resultado de validar lo que escribió una persona. */
-export type Validacion = { ok: true; valor: string } | { ok: false; error: "hora" | "numero" | "rango" | "correo" };
+export type Validacion = { ok: true; valor: string } | { ok: false; error: "hora" | "numero" | "rango" | "correo" | "opcion" };
 
 const HORA = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -99,6 +108,9 @@ export function validarParametro(def: DefinicionParametro, crudo: string): Valid
       return CORREO.test(texto) && texto.length <= 120
         ? { ok: true, valor: texto.toLowerCase() }
         : { ok: false, error: "correo" };
+
+    case "opcion":
+      return def.opciones.includes(texto) ? { ok: true, valor: texto } : { ok: false, error: "opcion" };
   }
 }
 
