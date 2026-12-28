@@ -8,7 +8,7 @@ import { mensajesExtra } from "@/i18n/mensajes-cliente";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
 import { esTipoMaterialAcademia, TIPOS_MATERIAL_ACADEMIA } from "@/lib/academias";
 import { requerirPermiso, requerirUsuario } from "@/lib/auth";
-import { esRolTotal, usuarioTienePermiso } from "@/lib/rbac";
+import { esRolTotal, usuarioTienePermiso, veLoAcademicoDeTodos } from "@/lib/rbac";
 import { academiasParaSelector, materialesDeAcademias } from "@/server/academias/consultas";
 import { listarRecursosHabitudes } from "@/server/habitudes/consultas";
 
@@ -41,7 +41,7 @@ export default async function PaginaMateriales({
   const usuario = await requerirUsuario();
   const secciones: SeccionMateriales[] = [
     ...(usuarioTienePermiso(usuario, "habitudes.recursos.leer") ? (["habitudes"] as const) : []),
-    ...(usuarioTienePermiso(usuario, "academico.leer") ? (["academias"] as const) : []),
+    ...(veLoAcademicoDeTodos(usuario) ? (["academias"] as const) : []),
   ];
 
   // Sin ninguno de los dos: la misma pantalla de «sin permiso» de siempre.

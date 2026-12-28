@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/app/empty-state";
 import { FilterBar } from "@/components/app/filter-bar";
 import { PageContainer } from "@/components/app/page-container";
 import { PageHeader } from "@/components/app/page-header";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirAcademicoDelEquipo } from "@/lib/auth";
 import { diaEnRD, fechaLarga } from "@/lib/fechas";
 import { usuarioTienePermiso } from "@/lib/rbac";
 import { calificacionesDelPeriodo } from "@/server/academico/historial-periodos";
@@ -53,7 +53,7 @@ export default async function PaginaNotasDelPeriodo({
 }) {
   const { locale, periodo } = await params;
   const { q = "", programa = "" } = await searchParams;
-  const usuario = await requerirPermiso("academico.leer");
+  const usuario = await requerirAcademicoDelEquipo();
 
   if (!usuarioTienePermiso(usuario, "expedientes.leer")) notFound();
 

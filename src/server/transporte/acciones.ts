@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
 import { registrar } from "@/lib/auditoria";
-import { requerirBeneficiosBeca, requerirPermiso, requerirUsuario } from "@/lib/auth";
+import { requerirBeneficiosBeca, requerirPermiso, requerirRol, requerirUsuario } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
 import { pasaPuertaPublica } from "@/lib/tope-publico";
 import { ipDeCabeceras } from "@/lib/frecuencia";
@@ -175,6 +175,9 @@ async function registrarInscripcionDiaria(
   // Solo hoy o futuro: una fecha pasada no sirve y ensucia la lista.
   const fecha = datos.fecha && datos.fecha >= hoy ? datos.fecha : hoy;
 
+  // Nadie se apunta a la guagua con más de un mes: solo serviría para llenar la lista.
+  if (Date.parse(fecha) - Date.parse(hoy) > 31 * 86_400_000) return { ok: false, mensaje: "datos_invalidos" };
+
   // De noche se puede inscribir uno a última hora, pero no después de que la guagua salió.
   if (fecha === hoy && (await estadoDelViaje(datos.horarioId)) !== "pendiente") {
     return { ok: false, mensaje: "viaje_salio" };
@@ -261,7 +264,9 @@ export async function inscribirPuntualDiaria(
 export async function inscribirInvitado(
   datos: DatosInscripcion,
 ): Promise<{ ok: boolean; mensaje?: string }> {
-  const usuario = await requerirUsuario();
+  // La misma puerta que su pantalla: el becado, o administración.
+  const usuario = await requerirRol(["estudiante", "admin", "owner"]);
+  if (usuario.rol === "estudiante") await requerirBeneficiosBeca();
   const res = await registrarInscripcionDiaria(datos, "estudiante", usuario.id);
 
   if (res.ok) {

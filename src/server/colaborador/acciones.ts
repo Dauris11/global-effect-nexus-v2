@@ -33,7 +33,7 @@ export type ResultadoAccion = {
 };
 
 /**
- * Actualiza el estado de una tarea asignada o visible al colaborador.
+ * Actualiza el estado de una tarea asignada a la persona, o de cualquiera si gestiona tareas. Verla no basta para moverla.
  */
 export async function cambiarEstadoTareaColaboradorAction(
   id: string,
@@ -52,8 +52,7 @@ export async function cambiarEstadoTareaColaboradorAction(
         `SELECT t.id, t.titulo
            FROM public.tarea t
           WHERE t.id = $1
-            AND (t.visibilidad = 'todos'
-                 OR $2 = true
+            AND ($2 = true
                  OR EXISTS (SELECT 1 FROM public.tarea_asignado ta
                              WHERE ta.tarea_id = t.id AND ta.usuario_id = $3))`,
         [id, usuarioTienePermiso(usuario, "operaciones.escribir"), usuario.id],
@@ -99,101 +98,6 @@ export async function cambiarEstadoTareaColaboradorAction(
   } catch (error) {
     console.error("[colaborador] Error al actualizar estado de tarea:", error);
     return { ok: false, mensaje: "Error interno al actualizar la tarea." };
-  }
-}
-
-/**
- * Registra una tarea rápida del colaborador (ej. compra urgente, diligencia, mandado).
- */
-export async function crearTareaRapidaColaboradorAction(
-  datos: FormData,
-): Promise<ResultadoAccion> {
-  const usuario = await requerirUsuario();
-  const titulo = String(datos.get("titulo") ?? "").trim();
-  const descripcion = String(datos.get("descripcion") ?? "").trim() || null;
-  const prioridad = String(datos.get("prioridad") ?? "media").toLowerCase();
-  const fechaLimite = String(datos.get("fecha_limite") ?? "").trim() || null;
-  const proyectoId = String(datos.get("proyecto_id") ?? "").trim() || null;
-
-  if (!titulo) {
-    return { ok: false, mensaje: "El título de la tarea es obligatorio." };
-  }
-
-  try {
-    const tareaId = await enTransaccion(async (cliente) => {
-      const { rows } = await cliente.query<{ id: string }>(
-        `INSERT INTO public.tarea (titulo, descripcion, estado, prioridad, visibilidad, fecha_limite, proyecto_id)
-         VALUES ($1, $2, 'por_hacer', $3, 'asignados', $4::date, $5)
-         RETURNING id`,
-        [titulo, descripcion, prioridad, fechaLimite, proyectoId],
-      );
-
-      const nuevaId = rows[0].id;
-
-      // Autoasignar al colaborador
-      await cliente.query(
-        `INSERT INTO public.tarea_asignado (tarea_id, usuario_id)
-         VALUES ($1, $2)`,
-        [nuevaId, usuario.id],
-      );
-
-      // Si tiene fecha, crear evento en calendario
-      if (fechaLimite) {
-        await cliente.query(
-          `INSERT INTO public.evento (titulo, descripcion, tipo, fecha, estado, tarea_id)
-           VALUES ($1, $2, 'administrativo', $3::date, 'programado', $4)`,
-          [titulo, descripcion, fechaLimite, nuevaId],
-        );
-      }
-
-      return nuevaId;
-    });
-
-    await registrar({
-      usuarioId: usuario.id,
-      accion: "tarea.creacion_rapida",
-      entidad: "tarea",
-      entidadId: tareaId,
-      datos: { titulo, prioridad },
-    });
-
-    revalidatePath("/[locale]/bandeja", "page");
-    return { ok: true };
-  } catch (error) {
-    console.error("[colaborador] Error al crear tarea rápida:", error);
-    return { ok: false, mensaje: "Error al registrar la tarea." };
-  }
-}
-
-/**
- * Registra una entrada en la bitácora diaria del colaborador.
- */
-export async function registrarBitacoraDiariaAction(
-  datos: FormData,
-): Promise<ResultadoAccion> {
-  const usuario = await requerirUsuario();
-  const descripcion = String(datos.get("descripcion") ?? "").trim();
-  const minutos = parseInt(String(datos.get("minutos") ?? "0"), 10);
-  const tareaId = String(datos.get("tarea_id") ?? "").trim() || null;
-
-  if (!descripcion) {
-    return { ok: false, mensaje: "La descripción de la actividad es requerida." };
-  }
-
-  try {
-    await enTransaccion(async (cliente) => {
-      await cliente.query(
-        `INSERT INTO public.colaborador_bitacora_diaria (usuario_id, fecha, descripcion, tarea_id, minutos_dedicados)
-         VALUES ($1, (now() AT TIME ZONE 'America/Santo_Domingo')::date, $2, $3, $4)`,
-        [usuario.id, descripcion, tareaId, isNaN(minutos) ? 0 : minutos],
-      );
-    });
-
-    revalidatePath("/[locale]/bandeja", "page");
-    return { ok: true };
-  } catch (error) {
-    console.error("[colaborador] Error al registrar bitácora:", error);
-    return { ok: false, mensaje: "No se pudo guardar la actividad en la bitácora." };
   }
 }
 

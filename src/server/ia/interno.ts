@@ -8,7 +8,7 @@ import {
 } from "@/server/ia/conversaciones";
 import { envolverDatos } from "@/lib/ia-seguridad";
 import { UMBRAL_BANDA } from "@/lib/notas";
-import { usuarioTienePermiso, type UsuarioConPermisos } from "@/lib/rbac";
+import { usuarioTienePermiso, type UsuarioConPermisos, veLoAcademicoDeTodos } from "@/lib/rbac";
 import { resumenDeNotas } from "@/server/academico/consultas";
 import { cifrasPanel, eventosProximos } from "@/server/dashboard/consultas";
 import { resumenDelMesEnCurso } from "@/server/finanzas/consultas";
@@ -122,7 +122,7 @@ export async function instruccionesInternas(
   idioma: "es" | "en",
 ): Promise<string> {
   const verFinanzas = usuarioTienePermiso(usuario, "finanzas.leer");
-  const verAcademico = usuarioTienePermiso(usuario, "academico.leer");
+  const verAcademico = veLoAcademicoDeTodos(usuario);
   const verOperaciones = usuarioTienePermiso(usuario, "operaciones.leer");
 
   // Lo que no se puede enseñar, NO SE CONSULTA. Es la misma regla del panel

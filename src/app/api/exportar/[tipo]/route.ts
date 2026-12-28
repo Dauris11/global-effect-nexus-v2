@@ -56,11 +56,12 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ tip
       formato === "pdf" ? await documentoAPdf(doc, fecha) : formato === "docx" ? await documentoADocx(doc, fecha) : formato === "xlsx" ? await documentoAXlsx(doc) : documentoACsv(doc);
 
     await registrar({
-      usuarioId: usuario.id,
+      // En «Ver como» descarga quien está detrás, no la persona a la que mira.
+      usuarioId: usuario.realId,
       accion: "exportacion.generada",
       entidad: definicion.entidad,
       entidadId: url.searchParams.get("id"),
-      datos: { documento: tipo, formato },
+      datos: { documento: tipo, formato, ...(usuario.suplantando && { viendoComo: usuario.id }) },
     });
 
     const enLinea = formato === "pdf" && url.searchParams.get("ver") === "1";

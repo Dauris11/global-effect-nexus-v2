@@ -15,6 +15,7 @@ import {
   PORTAL_POR_ROL,
   permisosEfectivos,
   usuarioTienePermiso,
+  veLoAcademicoDeTodos,
   type ExcepcionPermiso,
   type Permiso,
   type Rol,
@@ -367,7 +368,10 @@ export async function exigirSinSuplantacion(usuario: UsuarioSesion): Promise<voi
   const cabeceras = await headers();
 
   // Las pantallas son GET sin esta cabecera y solo leen. Una ruta que escribe no pasa por aquí (ver arriba).
-  if (!cabeceras.get("next-action")) return;
+  // Un formulario enviado sin JavaScript llega como acción sin esa cabecera: se reconoce por su tipo de contenido.
+  const esFormulario = /multipart\/form-data|application\/x-www-form-urlencoded/i.test(cabeceras.get("content-type") ?? "");
+
+  if (!cabeceras.get("next-action") && !esFormulario) return;
 
   const escrituraPermitida = await impersonationWriteActivo();
   const confirmada = (await cookies()).get(COOKIE_SUPLANTACION_CONFIRMADA)?.value === usuario.id;
@@ -424,6 +428,15 @@ export async function requerirPermiso(
   if (!usuarioTienePermiso(usuario, permiso)) {
     redirigir(PORTAL_POR_ROL[usuario.rol], await getLocale());
   }
+
+  return usuario;
+}
+
+/** Pantallas académicas de la institución (períodos, clases, reportes): el equipo, no un estudiante. */
+export async function requerirAcademicoDelEquipo(): Promise<UsuarioSesion> {
+  const usuario = await requerirPermiso("academico.leer");
+
+  if (!veLoAcademicoDeTodos(usuario)) redirigir(PORTAL_POR_ROL[usuario.rol], await getLocale());
 
   return usuario;
 }

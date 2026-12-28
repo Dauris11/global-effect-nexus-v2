@@ -40,7 +40,7 @@ export async function DELETE(peticion: Request) {
 
   const datos = (await peticion.json().catch(() => null)) as { endpoint?: string } | null;
 
-  if (datos?.endpoint) await desactivarSuscripcionPush(datos.endpoint);
+  if (datos?.endpoint) await desactivarSuscripcionPush(datos.endpoint, usuario.id);
 
   return NextResponse.json({ ok: true });
 }

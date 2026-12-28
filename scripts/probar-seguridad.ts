@@ -24,6 +24,7 @@ const SRC = join(RAIZ, "src");
 const PUERTAS = new Set([
   "requerirUsuario",
   "requerirPermiso",
+  "requerirAcademicoDelEquipo",
   "requerirRol",
   "requerirBeneficiosBeca",
   "requerirDocencia",

@@ -20,12 +20,15 @@ import {
   type TipoReunion,
 } from "@/lib/reuniones";
 import { enlaceSeguro, proveedorDeEnlace } from "@/lib/enlaces-llamada";
+import { puedeConvocar } from "@/server/reuniones/alcance";
 import { avisarConvocados } from "@/server/reuniones/avisos";
 import { soltarInvitados } from "@/server/reuniones/invitados";
 import { cerrarAsistencia, reunionDeSala } from "@/server/reuniones/sala";
 import { prepararTareasDeMinuta } from "@/server/reuniones/tareas-minuta";
 import { programarDespachoCorreo } from "@/server/compartidos/notificaciones";
 import { programarDespachoPush } from "@/server/push/despacho";
+
+const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type CodigoErrorReunion =
   | "no_permitido"
@@ -119,6 +122,7 @@ export async function agendarReunionAction(
   const horaInicio = String(formData.get("hora_inicio") ?? "").trim();
   const horaFin = String(formData.get("hora_fin") ?? "").trim();
   const estudianteId = String(formData.get("estudiante_id") ?? "").trim() || null;
+  if (estudianteId && !ES_UUID.test(estudianteId)) return { error: "no_permitido" };
   const participantesRaw = String(formData.get("participantes") ?? "[]").trim();
   const plataforma = leerPlataforma(modalidad, formData.get("plataforma"));
   const recordatorioTexto = Number(formData.get("recordatorio_min") ?? 15);
@@ -149,7 +153,9 @@ export async function agendarReunionAction(
 
   let participantesIds: { id: string; tipo: "personal" | "estudiante" }[] = [];
   try {
-    participantesIds = JSON.parse(participantesRaw);
+    const leidos: unknown = JSON.parse(participantesRaw);
+
+    participantesIds = Array.isArray(leidos) ? leidos.filter((p) => ES_UUID.test(String(p?.id ?? ""))).slice(0, 1000) : [];
   } catch {
     participantesIds = [];
   }
@@ -157,6 +163,9 @@ export async function agendarReunionAction(
   try {
     const resultado = await enTransaccion(async (cliente) => {
       let primera: { id: string; folio: number } | null = null;
+      const estudiantes = [...(estudianteId ? [estudianteId] : []), ...participantesIds.filter((p) => p.tipo === "estudiante").map((p) => p.id)];
+
+      if (!(await puedeConvocar(cliente, usuario, estudiantes))) return null;
 
       for (const dia of fechas) {
         // 1. Insertar reunión (una por fecha de la serie)
@@ -236,6 +245,8 @@ export async function agendarReunionAction(
 
       return nuevaReunion;
     });
+
+    if (!resultado) return { error: "no_permitido" };
 
     await registrar({
       usuarioId: usuario.id,

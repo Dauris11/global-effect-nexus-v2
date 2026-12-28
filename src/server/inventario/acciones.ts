@@ -30,6 +30,9 @@ function devolucionDe(estado: EstadoActivo, fecha: string | null | undefined): s
   return fecha && esperaDevolucion(estado) && esDiaValido(fecha) ? fecha : null;
 }
 
+/** La foto es una dirección web que escribe quien registra: solo https y de largo razonable. */
+const fotoSegura = (url?: string | null) => (url && /^https:\/\/[^\s"'<>]{4,1000}$/i.test(url) ? url : null);
+
 /**
  * Registra un nuevo activo en el inventario institucional, generando
  * automáticamente su código secuencial (ACT-XXXX) y código QR.
@@ -69,7 +72,7 @@ export async function crearActivoAction(datos: DatosCrearActivo) {
         datos.categoria,
         datos.ubicacion.trim(),
         datos.estado ?? "operativo",
-        datos.fotoUrl ?? null,
+        fotoSegura(datos.fotoUrl),
         qrPayload,
         datos.responsableId || null,
         datos.valorEstimado ?? null,
@@ -161,7 +164,7 @@ export async function editarActivoAction(datos: DatosEditarActivo) {
         datos.categoria,
         datos.ubicacion.trim(),
         datos.estado,
-        datos.fotoUrl ?? null,
+        fotoSegura(datos.fotoUrl),
         datos.responsableId || null,
         datos.valorEstimado ?? null,
         datos.numeroSerie?.trim() || null,

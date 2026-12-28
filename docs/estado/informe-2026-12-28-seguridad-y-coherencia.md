@@ -26,3 +26,18 @@ Trabajo hecho sin supervisión durante la noche. Este archivo es público: no ll
 
 Se buscaron claves de servicios en todas las versiones de todos los archivos de texto y no apareció ninguna.
 
+
+## 2. Seguridad del portal
+
+Se revisaron las acciones, las rutas, las páginas, la base y el almacenamiento. **Ya estaba bien:** todas las tablas con la seguridad por fila activa y sin acceso directo desde fuera, archivos privados con enlace que vence, consultas sin texto interpolado, dependencias sin fallos conocidos (`npm audit`), y tareas automáticas y avisos de terceros con firma.
+
+**Corregido:**
+
+- **Acceso.** Topes de intentos también por cuenta y por dirección, no solo por la pareja; la recuperación de contraseña no puede llenarle el buzón a nadie; el código del segundo paso cuenta cada intento aunque lleguen varios a la vez, tiene un tope por hora y avisa a la persona.
+- **Ver o cambiar lo de otro.** Un docente solo convoca a sus estudiantes y solo baja la lista de sus clases; una tarea a la vista de todos solo la mueve quien la tiene o quien gestiona tareas; nadie audita su propia visita si hay otra persona que pueda.
+- **Pantallas por dirección.** Los reportes académicos, los períodos, las clases y los materiales de la institución ya no los abre un estudiante.
+- **«Ver como».** Tampoco escribe con un formulario ni gasta IA a nombre de otro, y las descargas quedan a nombre de quien las hizo.
+- **Lo público.** El seguimiento de la guagua no dice quién maneja ni lo que escribió; las fotos de estudiantes se vuelven a dibujar y salen sin los datos del teléfono.
+- **Código sin uso** con acceso al servidor: borrado.
+
+Pruebas: `probar-alcance-bd.ts` (nueva), `probar-segundo-paso-bd.ts` (ampliada) y la verificación completa.

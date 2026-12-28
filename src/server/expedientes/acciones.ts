@@ -29,6 +29,7 @@ import { estaEnLaVega } from "@/lib/la-vega-geografia";
 import { claveDia } from "@/lib/fechas";
 import { leerDocumentoDeIdentidad } from "@/server/ia/ocr";
 import { datosDeActivo, resolverCatalogo } from "@/server/universidades/catalogo-estudiante";
+import { fotoLimpia } from "@/server/subidas/foto";
 import { leerArchivo } from "@/server/subidas/leer";
 
 import { insertarExpediente, lectorDeNumero, lectorDeTexto, validarAlta } from "./alta";
@@ -125,12 +126,14 @@ export async function actualizarExpediente(
     if (!TIPOS_FOTO.includes(foto.type)) return { estado: "foto_invalida" };
     if (foto.size > MAXIMO_FOTO) return { estado: "foto_grande" };
 
+    const limpia = await fotoLimpia(foto, 720);
+
+    if (!limpia) return { estado: "foto_invalida" };
+
     // La ruta lleva el id del estudiante y no el nombre del archivo que se
     // subió, igual que `guardarPerfil`. El prefijo `estudiantes/` es solo para
     // que quien mire el bucket distinga estas fotos de las de `usuario`.
-    const extension =
-      foto.type === "image/png" ? "png" : foto.type === "image/webp" ? "webp" : "jpg";
-    const subida = await subirAvatar(`estudiantes/${id}.${extension}`, foto);
+    const subida = await subirAvatar(`estudiantes/${id}.jpg`, limpia);
 
     if (!subida.ok) return { estado: "error" };
     rutaFoto = subida.ruta;

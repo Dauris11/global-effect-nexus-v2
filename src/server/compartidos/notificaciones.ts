@@ -78,12 +78,12 @@ export async function registrarSuscripcionPush(
 /**
  * Desactiva una suscripción cuando el usuario revoca permisos o el endpoint caduca.
  */
-export async function desactivarSuscripcionPush(endpoint: string): Promise<void> {
+export async function desactivarSuscripcionPush(endpoint: string, usuarioId: string): Promise<void> {
   await consultar(
     `UPDATE public.usuario_push_subscription
         SET activa = false, updated_at = now()
-      WHERE endpoint = $1`,
-    [endpoint],
+      WHERE endpoint = $1 AND usuario_id = $2`,
+    [endpoint, usuarioId],
   );
 }
 

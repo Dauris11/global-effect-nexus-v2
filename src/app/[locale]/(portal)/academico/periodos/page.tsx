@@ -8,7 +8,7 @@ import { historialDePeriodos } from "@/server/academico/historial-periodos";
 import { PageHeader } from "@/components/app/page-header";
 import { mensajesExtra } from "@/i18n/mensajes-cliente";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirAcademicoDelEquipo } from "@/lib/auth";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
@@ -51,7 +51,7 @@ export default async function PaginaAcademicoPeriodos({
 }) {
   const { locale } = await params;
 
-  const usuario = await requerirPermiso("academico.leer");
+  const usuario = await requerirAcademicoDelEquipo();
 
   // Las notas de cada estudiante son del expediente: un docente (que tiene
   // `academico.leer`) ve los períodos pero no el historial con las notas de todos.

@@ -37,6 +37,13 @@ try {
   await consultar(`INSERT INTO codigo_verificacion (usuario_id, codigo_hash, expira_en, intentos) VALUES ($1, 'x', now() + interval '5 minutes', 5)`, [cuenta.id]);
   assert.equal(await comprobarCodigoCorreo(cuenta.id, "123456"), false);
   console.log("✓ tras 5 intentos el código deja de valer");
+
+  await limpiar();
+  await nuevoCodigoCorreo(cuenta.id);
+  await Promise.all(Array.from({ length: 12 }, () => comprobarCodigoCorreo(cuenta.id, "no-vale")));
+  const gastados = await consultarUna<{ intentos: number }>(`SELECT intentos FROM codigo_verificacion WHERE usuario_id = $1`, [cuenta.id]);
+  assert.equal(gastados?.intentos, 5);
+  console.log("✓ doce intentos a la vez cuentan como doce: solo se comparan cinco");
 } catch (error) {
   fallo = error;
 } finally {

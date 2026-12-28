@@ -50,7 +50,7 @@ export default async function PaginaReuniones({
   const [t, reuniones, candidatos, metricas, mensajes] = await Promise.all([
     getTranslations({ locale, namespace: "reuniones" }),
     listarReuniones({ usuarioId: usuario.id, verTodas }),
-    listarCandidatosParticipantes({ usuarioId: usuario.id, rol: usuario.rol }),
+    listarCandidatosParticipantes(usuario),
     metricasReuniones({ usuarioId: usuario.id, verTodas }),
     mensajesExtra(["reuniones"]),
   ]);

@@ -65,6 +65,7 @@ export type EstadoLogin = { error?: ErrorLogin; intento?: number; esperaS?: numb
 /** Cupo de intentos por IP + correo y su ventana (punto 5 del rediseño del login). */
 const INTENTOS_POR_VENTANA = 5;
 const VENTANA_MS = 60_000;
+const CUARTO_DE_HORA_MS = 15 * 60_000;
 
 /**
  * Inicia sesión con correo y contraseña.
@@ -77,8 +78,8 @@ const VENTANA_MS = 60_000;
  *
  * El límite de tasa va ANTES de hablar con Supabase y cuenta todos los intentos de la
  * misma IP + correo: frena la fuerza bruta sobre una cuenta sin bloquear a una oficina
- * entera detrás de una IP compartida. Es en memoria (`permitirFrecuencia`): protege por
- * instancia del servidor, no es un contador global.
+ * entera detrás de una IP compartida. Dos topes más amplios paran lo que ese no ve: una clave probada en muchas
+ * cuentas, y una cuenta probada desde muchas direcciones.
  */
 export async function iniciarSesion(
   _estadoPrevio: EstadoLogin,
@@ -93,7 +94,14 @@ export async function iniciarSesion(
 
   const ip = ipDeCabeceras(await headers());
 
-  if (!(await permitirFrecuencia(`login:${ip}:${email.toLowerCase()}`, INTENTOS_POR_VENTANA, VENTANA_MS))) {
+  const topes = await Promise.all([
+    permitirFrecuencia(`login:${ip}:${email.toLowerCase()}`, INTENTOS_POR_VENTANA, VENTANA_MS),
+    // Amplio: un liceo o la oficina entera salen por una sola dirección.
+    permitirFrecuencia(`login-ip:${ip}`, 300, CUARTO_DE_HORA_MS),
+    permitirFrecuencia(`login-correo:${email.toLowerCase()}`, 50, CUARTO_DE_HORA_MS),
+  ]);
+
+  if (topes.includes(false)) {
     return { error: "tooManyAttempts", intento, esperaS: VENTANA_MS / 1000 };
   }
 
@@ -356,9 +364,13 @@ export async function solicitarRecuperacionContrasena(
   const cabeceras = await headers();
   const ip = ipDeCabeceras(cabeceras);
 
-  if (!(await permitirFrecuencia(`recuperar:${ip}:${email}`, INTENTOS_POR_VENTANA, VENTANA_MS))) {
-    return { ok: true };
-  }
+  // Por correo, para no llenarle el buzón a nadie; por dirección, para que no se recorran muchos correos.
+  const topes = await Promise.all([
+    permitirFrecuencia(`recuperar:${email}`, 3, CUARTO_DE_HORA_MS),
+    permitirFrecuencia(`recuperar-ip:${ip}`, 30, CUARTO_DE_HORA_MS),
+  ]);
+
+  if (topes.includes(false)) return { ok: true };
 
   try {
     const cuenta = await consultarUna<{

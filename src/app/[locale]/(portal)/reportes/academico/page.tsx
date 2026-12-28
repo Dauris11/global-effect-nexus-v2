@@ -11,7 +11,7 @@ import { PanelAcademicoReportes } from "@/components/reportes/paneles-reportes";
 import { SelectorFiltro } from "@/components/reportes/selector-filtro";
 import { mensajesExtra } from "@/i18n/mensajes-cliente";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirAcademicoDelEquipo } from "@/lib/auth";
 import { BANDAS, UMBRAL_BANDA } from "@/lib/notas";
 import { AZUL, AZUL_OSCURO, NEUTRO, PELIGRO } from "@/lib/paleta";
 import { materiasGestionadas, periodosGestionados, periodosSimples, resumenDeNotas } from "@/server/academico/consultas";
@@ -41,7 +41,7 @@ export default async function ReporteAcademico({
   searchParams: Promise<{ periodo?: string }>;
 }) {
   const [{ locale }, { periodo }] = await Promise.all([params, searchParams]);
-  await requerirPermiso("academico.leer");
+  await requerirAcademicoDelEquipo();
   const periodoId = periodo && UUID.test(periodo) ? periodo : null;
 
   const [t, tm, tg, td, mensajes, cifras, notas, periodos, periodosLista, materias] = await Promise.all([

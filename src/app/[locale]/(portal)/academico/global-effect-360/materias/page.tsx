@@ -10,7 +10,7 @@ import { FilterBar } from "@/components/app/filter-bar";
 import { PageHeader } from "@/components/app/page-header";
 import { mensajesExtra } from "@/i18n/mensajes-cliente";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirAcademicoDelEquipo } from "@/lib/auth";
 import {
   usuarioTienePermiso,
 } from "@/lib/rbac";
@@ -61,7 +61,7 @@ export default async function PaginaAcademicoMaterias({
   const { locale } = await params;
   const { q, periodo } = await searchParams;
 
-  const usuario = await requerirPermiso("academico.leer");
+  const usuario = await requerirAcademicoDelEquipo();
 
   const busqueda = (q ?? "").trim().slice(0, 80);
   const periodoId = UUID.test(periodo ?? "") ? periodo! : null;

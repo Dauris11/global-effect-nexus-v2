@@ -16,6 +16,8 @@ export async function POST(peticion: Request, { params }: { params: Promise<{ id
   const usuario = await usuarioVerificado();
 
   if (!usuario) return NextResponse.json({ error: "noAutorizado" }, { status: 401 });
+  // Escribe y gasta IA: en «Ver como» no se hace a nombre de otra persona (`exigirSinSuplantacion` no ve las rutas).
+  if (usuario.suplantando) return NextResponse.json({ error: "sinPermiso" }, { status: 409 });
   if (!usuarioTienePermiso(usuario, "expedientes.escribir")) return NextResponse.json({ error: "sinPermiso" }, { status: 403 });
 
   const { id } = await params;

@@ -8,7 +8,7 @@ import { EncabezadoReporte } from "@/components/reportes/encabezado-reporte";
 import { TablaReporte } from "@/components/reportes/tabla-reporte";
 import { Link } from "@/i18n/navigation";
 import { SelectorFiltro } from "@/components/reportes/selector-filtro";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirAcademicoDelEquipo } from "@/lib/auth";
 import { periodosSimples } from "@/server/academico/consultas";
 import { docenteDelReporte, materiasPorPeriodo } from "@/server/reportes/materias";
 
@@ -35,7 +35,7 @@ export default async function ReporteMaterias({
   searchParams: Promise<{ periodo?: string }>;
 }) {
   const [{ locale }, { periodo }] = await Promise.all([params, searchParams]);
-  const usuario = await requerirPermiso("academico.leer");
+  const usuario = await requerirAcademicoDelEquipo();
   const periodoId = periodo && UUID.test(periodo) ? periodo : null;
 
   const [t, tm, filas, periodos] = await Promise.all([

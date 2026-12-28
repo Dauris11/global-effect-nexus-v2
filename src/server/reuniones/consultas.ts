@@ -5,7 +5,9 @@ import type {
   Reunion,
   ReunionParticipante,
 } from "@/lib/reuniones";
-import type { Rol } from "@/lib/rbac";
+import { usuarioTienePermiso } from "@/lib/rbac";
+
+import { SQL_CONVOCABLE, valoresDeAlcance, type QuienConvoca } from "./alcance";
 
 /**
  * Métricas del módulo de reuniones institucionales acotadas al usuario.
@@ -293,18 +295,11 @@ export async function obtenerReunion(id: string): Promise<Reunion | null> {
 }
 
 /**
- * Lista usuarios y estudiantes seleccionables para convocar a reuniones.
- *
- * Por privacidad, cuando quien agenda es un `estudiante`, el listado de
- * estudiantes solo expone su propia ficha (para vincular su expediente a la
- * tutoría) en lugar de exponer los nombres y correos de todos los becados.
+ * Personas a las que quien agenda puede convocar: el equipo y los estudiantes a su alcance (`alcance.ts`). La lista viaja
+ * entera al navegador, así que solo se pide para quien tiene `reuniones.agendar`.
  */
-export async function listarCandidatosParticipantes(filtro?: {
-  usuarioId?: string;
-  rol?: Rol;
-}): Promise<CandidatoParticipante[]> {
-  const soloPropioEstudiante =
-    filtro?.rol === "estudiante" && Boolean(filtro.usuarioId);
+export async function listarCandidatosParticipantes(quien: QuienConvoca): Promise<CandidatoParticipante[]> {
+  if (!usuarioTienePermiso(quien, "reuniones.agendar")) return [];
 
   const [personal, estudiantes] = await Promise.all([
     consultar<{ id: string; nombre: string; email: string; rol: string }>(
@@ -318,20 +313,13 @@ export async function listarCandidatosParticipantes(filtro?: {
          AND coalesce(r.nombre, '') NOT IN ('estudiante', 'developer')
        ORDER BY u.nombre ASC`
     ),
-    soloPropioEstudiante
-      ? consultar<{ id: string; nombre: string; email: string }>(
-          `SELECT id, nombre, coalesce(email, '') AS email
-           FROM estudiante
-           WHERE usuario_id = $1
-           ORDER BY nombre ASC LIMIT 1`,
-          [filtro!.usuarioId!]
-        )
-      : consultar<{ id: string; nombre: string; email: string }>(
-          `SELECT id, nombre, coalesce(email, '') AS email
-           FROM estudiante
-           WHERE estado IN ('activo', 'academia_liderazgo', 'postulado')
-           ORDER BY nombre ASC LIMIT 200`
-        ),
+    consultar<{ id: string; nombre: string; email: string }>(
+      `SELECT e.id, e.nombre, CASE WHEN $1::boolean THEN coalesce(e.email::text, '') ELSE '' END AS email
+       FROM estudiante e
+       WHERE e.estado IN ('activo', 'academia_liderazgo', 'postulado', 'reclutado') AND ${SQL_CONVOCABLE}
+       ORDER BY e.nombre ASC LIMIT 1000`,
+      valoresDeAlcance(quien),
+    ),
   ]);
 
   const listaPersonal: CandidatoParticipante[] = personal.map((p) => ({

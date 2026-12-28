@@ -474,6 +474,14 @@ export function usuarioTieneAlgunPermiso(
 }
 
 /**
+ * Los estudiantes también traen `academico.leer` (para lo suyo en el portal), así que ese permiso solo no abre lo de la
+ * institución: períodos, clases, materiales y reportes piden además ser del equipo.
+ */
+export function veLoAcademicoDeTodos(usuario: UsuarioConPermisos): boolean {
+  return usuarioTienePermiso(usuario, "academico.leer") && usuario.rol !== "estudiante";
+}
+
+/**
  * Todo lo que la persona puede, ya resuelto: rol más excepciones. Viaja al
  * armazón del navegador para que el menú muestre también lo que se le
  * habilitó a título personal, no solo lo de su rol.

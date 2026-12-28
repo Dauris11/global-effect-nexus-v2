@@ -9,7 +9,7 @@ import { MenuExportar } from "@/components/compartido/menu-exportar";
 import { TablaAsistenciaMateria } from "@/components/reportes/materias-periodo";
 import { BarChart3, CalendarCheck, GraduationCap, Users } from "@/components/ui/icon";
 import { StatCard } from "@/components/ui/stat-card";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirAcademicoDelEquipo } from "@/lib/auth";
 import { NOTA_APROBADA } from "@/lib/notas";
 import { detalleMateriaPeriodo, docenteDelReporte, type OrigenReporte } from "@/server/reportes/materias";
 
@@ -32,7 +32,7 @@ export default async function DetalleReporteMateria({
   searchParams: Promise<{ periodo?: string }>;
 }) {
   const [{ locale, origen, id }, { periodo }] = await Promise.all([params, searchParams]);
-  const usuario = await requerirPermiso("academico.leer");
+  const usuario = await requerirAcademicoDelEquipo();
 
   if (!ORIGENES.includes(origen as OrigenReporte) || !UUID.test(id) || !periodo || !UUID.test(periodo)) notFound();
 

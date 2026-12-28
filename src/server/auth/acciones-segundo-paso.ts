@@ -19,7 +19,7 @@ import {
   revocarDispositivos,
   sesionVerificada,
 } from "@/server/auth/segundo-paso";
-import { encolarCorreo } from "@/server/compartidos/notificaciones";
+import { encolarCorreo, notificarUsuario } from "@/server/compartidos/notificaciones";
 import { etiquetaDePrioridades } from "@/server/prioridades/motor";
 
 /**
@@ -29,6 +29,9 @@ import { etiquetaDePrioridades } from "@/server/prioridades/motor";
  * TOTP (app de autenticación) va con el MFA de Supabase Auth: el secreto lo guarda Supabase y aquí solo se
  * anota que la cuenta eligió ese método. El código por correo es propio (`codigo_verificacion`, solo hash).
  */
+
+const INTENTOS_POR_HORA = 30;
+const HORA_MS = 60 * 60_000;
 
 export type EstadoSegundoPaso = {
   estado: "inicial" | "ok" | "enviado" | "espera" | "codigo_invalido" | "sin_sesion" | "error" | "demasiados";
@@ -48,7 +51,33 @@ async function nombreDispositivo(): Promise<string | null> {
 async function frecuenciaOk(usuarioId: string): Promise<boolean> {
   const ip = ipDeCabeceras(await headers());
 
-  return await permitirFrecuencia(`2p:${ip}:${usuarioId}`, 8, 60_000);
+  if (!(await permitirFrecuencia(`2p:${ip}:${usuarioId}`, 8, 60_000))) return false;
+  // Segundo tope, por cuenta: el de arriba se reparte entre direcciones. Quien llega aquí ya puso la contraseña buena.
+  if (await permitirFrecuencia(`2p-cuenta:${usuarioId}`, INTENTOS_POR_HORA, HORA_MS)) return true;
+
+  if (await permitirFrecuencia(`2p-aviso:${usuarioId}`, 1, HORA_MS)) {
+    await notificarUsuario({
+      usuarioId,
+      titulo: "Demasiados códigos equivocados en tu cuenta",
+      mensaje: "Alguien con tu contraseña falló muchas veces el segundo paso. Si no fuiste tú, cambia tu contraseña.",
+      tipo: "alerta",
+      enlace: "/configuracion/perfil",
+    }).catch(() => undefined);
+    await registrar({ usuarioId, accion: "seguridad.dos_pasos_agotado", entidad: "usuario", entidadId: usuarioId });
+  }
+
+  return false;
+}
+
+/** Al activar el segundo paso se avisa a la cuenta: si no fue su dueño, se entera. */
+async function avisarActivacion(usuario: UsuarioSesion): Promise<void> {
+  await notificarUsuario({
+    usuarioId: usuario.realId,
+    titulo: "Verificación en dos pasos activada",
+    mensaje: "Se activó en tu cuenta. Si no fuiste tú, cambia tu contraseña y avísale a la Fundación.",
+    tipo: "aviso",
+    enlace: "/configuracion/perfil",
+  }).catch(() => undefined);
 }
 
 const escaparHtml = (texto: string) =>
@@ -133,7 +162,10 @@ export async function verificarTotp(_previo: EstadoSegundoPaso, datos: FormData)
 
   await marcarVerificado(usuario.realId, confiar, await nombreDispositivo());
   // Recién activada: la prioridad «Activar la verificación en dos pasos» del Inicio sale ya, no en 60 s.
-  if (configurando) updateTag(etiquetaDePrioridades(usuario.id));
+  if (configurando) {
+    updateTag(etiquetaDePrioridades(usuario.id));
+    await avisarActivacion(usuario);
+  }
   await registrar({
     usuarioId: usuario.realId,
     accion: configurando ? "seguridad.dos_pasos_activado" : "sesion.dos_pasos",
@@ -199,7 +231,10 @@ export async function verificarCodigoCorreo(_previo: EstadoSegundoPaso, datos: F
 
   await marcarVerificado(usuario.realId, confiar, await nombreDispositivo());
   // Recién activada: la prioridad «Activar la verificación en dos pasos» del Inicio sale ya, no en 60 s.
-  if (configurando) updateTag(etiquetaDePrioridades(usuario.id));
+  if (configurando) {
+    updateTag(etiquetaDePrioridades(usuario.id));
+    await avisarActivacion(usuario);
+  }
   await registrar({
     usuarioId: usuario.realId,
     accion: configurando ? "seguridad.dos_pasos_activado" : "sesion.dos_pasos",

@@ -20,7 +20,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "@/components/ui/icon";
-import { esPermisoContable, esRolTotal, usuarioTieneAlgunPermiso, usuarioTienePermiso, type Permiso, type Rol, type UsuarioConPermisos } from "@/lib/rbac";
+import { esPermisoContable, esRolTotal, usuarioTieneAlgunPermiso, usuarioTienePermiso, veLoAcademicoDeTodos, type Permiso, type Rol, type UsuarioConPermisos } from "@/lib/rbac";
 
 /**
  * Las secciones de Reportes (ronda 4, R3): UN solo nivel de navegación, el menú lateral interno, como Ajustes.
@@ -97,6 +97,8 @@ export function puedeVerReporte(usuario: UsuarioConPermisos & { rol: Rol }, secc
   if ("rolTotal" in seccion.acceso) return false;
   if ("algunPermiso" in seccion.acceso) return usuarioTieneAlgunPermiso(usuario, seccion.acceso.algunPermiso);
   if (seccion.acceso.roles && !seccion.acceso.roles.includes(usuario.rol)) return false;
+  // El estudiante trae `academico.leer` para lo suyo, no para los reportes.
+  if (seccion.acceso.permiso === "academico.leer") return veLoAcademicoDeTodos(usuario);
 
   return usuarioTienePermiso(usuario, seccion.acceso.permiso);
 }
@@ -106,7 +108,7 @@ export function reportesDeUsuario(usuario: UsuarioConPermisos & { rol: Rol }): S
 }
 
 export function puedeEntrarAReportes(usuario: UsuarioConPermisos & { rol: Rol }): boolean {
-  return esRolTotal(usuario.rol) || usuarioTieneAlgunPermiso(usuario, PERMISOS_DE_REPORTES);
+  return esRolTotal(usuario.rol) || reportesDeUsuario(usuario).length > 0;
 }
 
 export function seccionReporte(clave: ClaveReporte): SeccionReporte {

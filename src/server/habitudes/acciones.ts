@@ -19,6 +19,7 @@ import { etiquetaDePrioridades } from "@/server/prioridades/motor";
 import { notificarUsuario } from "@/server/compartidos/notificaciones";
 import { fechaHoyRD } from "@/lib/transporte";
 import { avisar } from "@/server/compartidos/avisar";
+import { otrosConPermiso } from "@/server/contabilidad/sesion";
 
 export type AccionHabitudesResultado = {
   ok: boolean;
@@ -334,17 +335,11 @@ export async function registrarVisitaLiceoAction(
   const tanda = String(datos.get("tanda") ?? "matutina");
   const estudiantes = parseInt(String(datos.get("estudiantes_impactados") ?? "0"), 10) || 0;
   const observaciones = String(datos.get("observaciones") ?? "").trim().slice(0, 1200);
-  const fotosRaw = String(datos.get("fotos_urls") ?? "").trim();
 
   if (!liceoId) return { ok: false, mensaje: "Debes seleccionar el centro educativo visitado." };
   if (estudiantes <= 0) return { ok: false, mensaje: "Indica la cantidad estimada de estudiantes asistentes." };
 
-  const fotosUrls = fotosRaw
-    ? fotosRaw.split(",").map((u) => u.trim()).filter((u) => u.startsWith("https://"))
-    : [];
-
-  // Las fotos viajan como archivos y se guardan en el bucket privado: antes el
-  // cliente mandaba URLs inventadas y quien auditaba veía imágenes rotas.
+  // Solo valen archivos subidos al bucket privado: una dirección que mande el navegador no es evidencia.
   // Subida directa (`CampoArchivo`) o `File` de los de antes: `leerArchivos` acepta los dos.
   const leidas = await leerArchivos(datos, "fotos", usuario.id);
   if (leidas.invalido) {
@@ -353,10 +348,9 @@ export async function registrarVisitaLiceoAction(
   const fotos = leidas.archivos;
   const subidas = await subirFotosDeVisita(fotos, usuario.id);
   if ("mensaje" in subidas) return { ok: false, mensaje: subidas.mensaje };
-  fotosUrls.push(...subidas.rutas);
 
   try {
-    const id = await crearVisitaPropia(usuario.id, fotosUrls, {
+    const id = await crearVisitaPropia(usuario.id, subidas.rutas, {
       liceoId, fecha: fechaVisita, tema: temaImpartido, tanda, estudiantes, observaciones, posicion: posicionDe(datos),
     });
 
@@ -464,6 +458,12 @@ export async function auditarVisitaHabitudesAction(
   const usuario = await requerirPermiso("habitudes.evidencias.auditar");
 
   try {
+    // Quien subió la evidencia no la audita, salvo que no haya nadie más que pueda (la misma regla de las rendiciones).
+    const hayOtro = (await otrosConPermiso(usuario.id, "habitudes.evidencias.auditar")) > 0;
+    const propia = await consultarUna(`SELECT 1 FROM habitudes_visita_evidencia WHERE id = $1 AND facilitador_id = $2`, [visitaId, usuario.id]);
+
+    if (propia && hayOtro) return { ok: false, mensaje: "Tu propia visita la audita otra persona." };
+
     const fila = await consultarUna<{ id: string; facilitador_id: string }>(
       `UPDATE public.habitudes_visita_evidencia
           SET estado = 'auditada'

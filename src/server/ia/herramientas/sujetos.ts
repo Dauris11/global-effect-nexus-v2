@@ -45,7 +45,7 @@ const carta = (id: unknown) =>
 const tarea = (id: unknown, usuario: Parameters<Sujeto>[0], soloSuya = false) =>
   uno(
     `SELECT t.titulo AS s FROM tarea t WHERE t.id = $1
-        AND ((NOT $4::boolean AND (t.visibilidad = 'todos' OR $3::boolean))
+        AND ((NOT $4::boolean AND $3::boolean)
              OR EXISTS (SELECT 1 FROM tarea_asignado ta WHERE ta.tarea_id = t.id AND ta.usuario_id = $2))`,
     [id],
     usuario.id,

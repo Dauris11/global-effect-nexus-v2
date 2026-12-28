@@ -10,7 +10,7 @@ import { PanelAcademicoReportes } from "@/components/reportes/paneles-reportes";
 import { SelectorFiltro } from "@/components/reportes/selector-filtro";
 import { mensajesExtra } from "@/i18n/mensajes-cliente";
 import { TextosDePantalla } from "@/i18n/textos-de-pantalla";
-import { requerirPermiso } from "@/lib/auth";
+import { requerirAcademicoDelEquipo } from "@/lib/auth";
 import { periodosSimples } from "@/server/academico/consultas";
 import { clases360, entregasDeClases360, inscritosDeClase360 } from "@/server/profesor/consultas";
 import { cifrasAcademicas, promedioPorMateria360 } from "@/server/reportes/consultas";
@@ -33,7 +33,7 @@ export default async function Reporte360({
   searchParams: Promise<{ periodo?: string }>;
 }) {
   const [{ locale }, { periodo }] = await Promise.all([params, searchParams]);
-  await requerirPermiso("academico.leer");
+  await requerirAcademicoDelEquipo();
   const periodoId = periodo && UUID.test(periodo) ? periodo : null;
 
   const [t, tm, td, tc, mensajes, cifras, porMateria, periodosLista, clases, entregas] = await Promise.all([

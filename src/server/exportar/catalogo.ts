@@ -1,7 +1,8 @@
 import { PERMISOS_SEGUIR_PROFESORES } from "@/lib/profesores-habitudes";
 import { FORMATOS_DE } from "@/lib/exportar";
 import type { UsuarioSesion } from "@/lib/auth";
-import { esRolTotal, type Permiso } from "@/lib/rbac";
+import { consultarUna } from "@/lib/db";
+import { esRolTotal, usuarioTienePermiso, type Permiso, veLoAcademicoDeTodos } from "@/lib/rbac";
 import { reunionDeSala } from "@/server/reuniones/sala";
 
 import type { Documento, Formato } from "./documento";
@@ -53,6 +54,10 @@ const id = (p: URLSearchParams, clave = "id") => {
   return UUID.test(v) ? v : null;
 };
 
+/** El docente baja la lista de SU clase de 360; la de otro, no, aunque conozca su id. */
+const esSuClase360 = async (u: UsuarioSesion, p: URLSearchParams) =>
+  usuarioTienePermiso(u, "docencia.impartir") && Boolean(await consultarUna(`SELECT 1 FROM materia_360 WHERE id = $1 AND docente_id = $2`, [id(p, "materia"), u.id]));
+
 export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
   // Sin permiso general: la baja quien dirige ESA reunión (organizador o `reuniones.gestionar`), también un estudiante.
   "acta-reunion": { permisos: [], puede: async (usuario, p) => Boolean((await reunionDeSala(p.get("id") ?? "", usuario))?.dirige), formatos: FORMATOS_DE["acta-reunion"], entidad: "reunion", construir: async (p) => (id(p) ? documentoActaReunion(id(p)!) : null) },
@@ -70,8 +75,8 @@ export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
   "estudiantes-universidad": { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["estudiantes-universidad"], entidad: "universidad", construir: async (p) => (id(p) ? documentoEstudiantesUniversidad(id(p)!) : null) },
   "notas-universidad": { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["notas-universidad"], entidad: "universidad", construir: async (p) => (id(p) ? documentoNotasUniversidad(id(p)!) : null) },
   "plan-estudios": { permisos: ["catalogo.leer"], formatos: FORMATOS_DE["plan-estudios"], entidad: "pensum", construir: async (p) => (id(p) ? documentoPlanDeEstudios(id(p)!) : null) },
-  "clase-360": { permisos: ["expedientes.leer", "docencia.impartir"], formatos: FORMATOS_DE["clase-360"], entidad: "materia_360", construir: async (p) => (id(p, "materia") && id(p, "periodo") ? documentoClase360(id(p, "materia")!, id(p, "periodo")!, false) : null) },
-  "asistencia-360": { permisos: ["expedientes.leer", "docencia.impartir"], formatos: FORMATOS_DE["asistencia-360"], entidad: "materia_360", construir: async (p) => (id(p, "materia") && id(p, "periodo") ? documentoClase360(id(p, "materia")!, id(p, "periodo")!, true) : null) },
+  "clase-360": { permisos: ["expedientes.leer"], puede: esSuClase360, formatos: FORMATOS_DE["clase-360"], entidad: "materia_360", construir: async (p) => (id(p, "materia") && id(p, "periodo") ? documentoClase360(id(p, "materia")!, id(p, "periodo")!, false) : null) },
+  "asistencia-360": { permisos: ["expedientes.leer"], puede: esSuClase360, formatos: FORMATOS_DE["asistencia-360"], entidad: "materia_360", construir: async (p) => (id(p, "materia") && id(p, "periodo") ? documentoClase360(id(p, "materia")!, id(p, "periodo")!, true) : null) },
   "estudiantes-patrocinador": { permisos: ["patrocinadores.leer"], formatos: FORMATOS_DE["estudiantes-patrocinador"], entidad: "patrocinador", construir: async (p) => (id(p) ? documentoEstudiantesPatrocinador(id(p)!) : null) },
   // Mismo permiso que la página de cada reporte (`SECCIONES_REPORTES`).
   "reporte-estudiantes": { permisos: ["expedientes.leer"], formatos: FORMATOS_DE["reporte-estudiantes"], entidad: "estudiante", construir: () => documentoReporteEstudiantes() },
@@ -90,8 +95,8 @@ export const EXPORTACIONES: Record<string, DefinicionExportacion> = {
         : null;
     },
   },
-  "reporte-academico": { permisos: ["academico.leer"], formatos: FORMATOS_DE["reporte-academico"], entidad: "periodo", construir: () => documentoReporteAcademico() },
-  "reporte-g360": { permisos: ["academico.leer"], formatos: FORMATOS_DE["reporte-g360"], entidad: "materia_360", construir: () => documentoReporte360() },
+  "reporte-academico": { permisos: [], puede: async (usuario) => veLoAcademicoDeTodos(usuario), formatos: FORMATOS_DE["reporte-academico"], entidad: "periodo", construir: () => documentoReporteAcademico() },
+  "reporte-g360": { permisos: [], puede: async (usuario) => veLoAcademicoDeTodos(usuario), formatos: FORMATOS_DE["reporte-g360"], entidad: "materia_360", construir: () => documentoReporte360() },
   "reporte-habitudes": { permisos: PERMISOS_SEGUIR_PROFESORES, formatos: FORMATOS_DE["reporte-habitudes"], entidad: "visita", construir: () => documentoReporteHabitudes() },
   "reporte-equipo": { permisos: ["usuarios.administrar"], formatos: FORMATOS_DE["reporte-equipo"], entidad: "usuario", construir: () => documentoReporteEquipo() },
   // Lo que gasta cada persona en Elly: solo owner y developer, como la página.

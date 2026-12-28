@@ -13,9 +13,7 @@ import {
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import { consultarUna, enTransaccion } from "@/lib/db";
-import {
-  usuarioTienePermiso,
-} from "@/lib/rbac";
+import { usuarioTienePermiso, veLoAcademicoDeTodos } from "@/lib/rbac";
 import {
   borrarDocumento,
   enlaceDeDocumento,
@@ -504,7 +502,7 @@ export async function eliminarMaterial(
 export async function descargarMaterial(datos: FormData): Promise<void> {
   const usuario = await requerirUsuario();
 
-  if (!usuarioTienePermiso(usuario, "academico.leer")) return;
+  if (!veLoAcademicoDeTodos(usuario)) return;
 
   const id = String(datos.get("id") ?? "").trim();
 

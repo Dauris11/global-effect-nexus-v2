@@ -163,23 +163,23 @@ export async function nuevoCodigoCorreo(usuarioId: string): Promise<string | "es
   return codigo;
 }
 
-/** Comprueba un código del correo: el último vigente, con intentos contados. */
+/**
+ * Comprueba un código del correo: el último vigente, con intentos contados. El intento se gasta ANTES de comparar y en la
+ * misma sentencia: así varias peticiones a la vez no comparten el mismo intento.
+ */
 export async function comprobarCodigoCorreo(usuarioId: string, codigo: string): Promise<boolean> {
-  const fila = await consultarUna<{ id: string; codigo_hash: string; intentos: number }>(
-    `SELECT id, codigo_hash, intentos FROM codigo_verificacion
-      WHERE usuario_id = $1 AND usado_en IS NULL AND expira_en > now()
-      ORDER BY creado_en DESC LIMIT 1`,
-    [usuarioId],
+  const fila = await consultarUna<{ id: string; codigo_hash: string }>(
+    `UPDATE codigo_verificacion SET intentos = intentos + 1
+      WHERE id = (SELECT id FROM codigo_verificacion
+                   WHERE usuario_id = $1 AND usado_en IS NULL AND expira_en > now()
+                   ORDER BY creado_en DESC LIMIT 1)
+        AND intentos < $2 AND usado_en IS NULL
+      RETURNING id, codigo_hash`,
+    [usuarioId, INTENTOS_CODIGO],
   );
 
-  if (!fila || fila.intentos >= INTENTOS_CODIGO) return false;
+  if (!fila || !iguales(fila.codigo_hash, hash(codigo.trim()))) return false;
 
-  if (!iguales(fila.codigo_hash, hash(codigo.trim()))) {
-    await consultar(`UPDATE codigo_verificacion SET intentos = intentos + 1 WHERE id = $1`, [fila.id]);
-    return false;
-  }
-
-  await consultar(`UPDATE codigo_verificacion SET usado_en = now() WHERE id = $1`, [fila.id]);
-
-  return true;
+  // Un código vale una sola vez, aunque lleguen dos peticiones con él.
+  return Boolean(await consultarUna(`UPDATE codigo_verificacion SET usado_en = now() WHERE id = $1 AND usado_en IS NULL RETURNING id`, [fila.id]));
 }
