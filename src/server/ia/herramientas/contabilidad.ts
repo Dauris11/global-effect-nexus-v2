@@ -3,6 +3,7 @@ import {
   anomalias,
   comprobantesPorRevisar,
 } from "@/server/contabilidad/automatizacion/consultas";
+import { cuentasConSaldo, porConciliar } from "@/server/contabilidad/bancos/consultas";
 import { cuentasPorPagar, type FiltroEstadoCxp } from "@/server/contabilidad/cxp/consultas";
 import { guardarDeclaracion } from "@/server/contabilidad/dgii/acciones";
 import { obtenerCalendarioFiscal } from "@/server/contabilidad/dgii/consultas";
@@ -547,6 +548,82 @@ const rendicionDonantes: Herramienta = {
   },
 };
 
+const conciliacionBancariaElly: Herramienta = {
+  nombre: "conciliacion_bancaria",
+  descripcion:
+    "Resume partidas pendientes por conciliar en las cuentas bancarias (extracto vs libros) y propone emparejamientos por monto, fecha (±5 días) o referencia para revisar en /contabilidad/bancos.",
+  esquema: {
+    type: "object",
+    properties: {
+      cuenta_id: { type: "string", description: "UUID de la cuenta bancaria, opcional." },
+    },
+  },
+  nivel: "automatica",
+  permiso: "contabilidad.leer",
+  resumir: (_a, i) =>
+    frase("Revisar conciliación bancaria y emparejamientos", "Check bank reconciliation and matches", i),
+  async ejecutar(_usuario, a) {
+    const cuentaId = texto(a.cuenta_id, 40);
+    const cuentas = await cuentasConSaldo();
+    const seleccionadas = cuentaId && UUID_RE.test(cuentaId)
+      ? cuentas.filter((c) => c.id === cuentaId)
+      : cuentas.slice(0, 6);
+
+    if (seleccionadas.length === 0) {
+      return { ok: true, texto: "No se encontraron cuentas bancarias." };
+    }
+
+    const resumenes = await Promise.all(
+      seleccionadas.map(async (c) => {
+        const { banco, libros } = await porConciliar(c.id);
+        const usadosLibro = new Set<string>();
+        const sugerencias: Array<{
+          monto: string;
+          fecha_banco: string;
+          fecha_libro: string;
+          descripcion_banco: string;
+          concepto_libro: string;
+          referencia: string | null;
+        }> = [];
+
+        for (const b of banco) {
+          const montoB = Number(b.monto);
+          const tsB = Date.parse(`${b.fecha}T12:00:00Z`);
+          const candidato = libros.find((l) => {
+            if (usadosLibro.has(l.id)) return false;
+            if (Math.abs(Number(l.monto) - montoB) > 0.01) return false;
+            if (b.referencia && l.referencia && b.referencia.trim() === l.referencia.trim()) return true;
+            const tsL = Date.parse(`${l.fecha}T12:00:00Z`);
+            return Number.isFinite(tsB) && Number.isFinite(tsL) && Math.abs(tsB - tsL) <= 5 * 86_400_000;
+          });
+          if (candidato) {
+            usadosLibro.add(candidato.id);
+            sugerencias.push({
+              monto: b.monto,
+              fecha_banco: b.fecha,
+              fecha_libro: candidato.fecha,
+              descripcion_banco: b.descripcion,
+              concepto_libro: candidato.concepto,
+              referencia: b.referencia ?? candidato.referencia ?? null,
+            });
+          }
+        }
+
+        return {
+          cuenta_id: c.id,
+          nombre: c.nombre,
+          moneda: c.moneda,
+          pendientes_extracto: banco.length,
+          pendientes_libros: libros.length,
+          emparejamientos_sugeridos: sugerencias.slice(0, 15),
+        };
+      }),
+    );
+
+    return { ok: true, texto: JSON.stringify({ cuentas: resumenes }) };
+  },
+};
+
 export const HERRAMIENTAS_CONTABILIDAD: readonly Herramienta[] = [
   comprobantesPendientes,
   senalesContables,
@@ -558,5 +635,6 @@ export const HERRAMIENTAS_CONTABILIDAD: readonly Herramienta[] = [
   resumenDgii,
   generarBorradorDgii,
   rendicionDonantes,
+  conciliacionBancariaElly,
   registrarProveedor,
 ];
