@@ -9,7 +9,10 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { PARAM_SUPLANTACION_BLOQUEADA, PARAM_SUPLANTACION_CONFIRMAR } from "@/lib/suplantacion";
+import {
+  PARAM_SUPLANTACION_BLOQUEADA,
+  PARAM_SUPLANTACION_CONFIRMAR,
+} from "@/lib/suplantacion-constantes";
 import { confirmarEscrituraSuplantada } from "@/server/auth/acciones";
 
 /**

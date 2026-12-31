@@ -15,8 +15,10 @@ export const COOKIE_VER_COMO_USUARIO = "ge_ver_como_usuario";
 export const COOKIE_SUPLANTACION_CONFIRMADA = "ge_ver_como_confirmado";
 
 /** Parámetros de la URL a la que se devuelve a quien intentó escribir suplantando; la UI los muestra. */
-export const PARAM_SUPLANTACION_BLOQUEADA = "suplantacion_bloqueada";
-export const PARAM_SUPLANTACION_CONFIRMAR = "suplantacion_confirmar";
+export {
+  PARAM_SUPLANTACION_BLOQUEADA,
+  PARAM_SUPLANTACION_CONFIRMAR,
+} from "@/lib/suplantacion-constantes";
 
 /** Mismo tope que «Ver como rol»: que no se quede olvidado días. */
 export const DURACION_SUPLANTACION_S = 60 * 60 * 8;
