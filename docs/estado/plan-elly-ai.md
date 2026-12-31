@@ -31,7 +31,7 @@ No cambia: `PROHIBIDAS`, los permisos de cada persona y que nadie aprueba lo que
 | OCR de expedientes y comprobantes | Hecho | `src/server/ia/ocr.ts`, `ocr-expediente.ts` |
 | «Mi día» de contabilidad | Su contenido pasó a `/inicio` (motor de prioridades); `/contabilidad/mi-dia` redirige ahí | `src/server/prioridades` |
 
-**Pendiente:** borradores automáticos de los formatos 606/607 (y 608/609) de la DGII, conciliación bancaria asistida por Elly, ingesta desde Google Drive, proveedor de embeddings, y la prueba de clasificación con comprobantes reales anonimizados.
+**Pendiente:** conciliación bancaria asistida por Elly, ingesta desde Google Drive, y la prueba de clasificación con comprobantes reales anonimizados. *(Hechos el 31 dic 2026: borradores DGII 606/607/608/609 `generar_borrador_dgii` + `resumen_dgii`, `rendicion_donantes`, `dinero_por_estudiante`, `academico_estudiante_habitudes` y búsqueda híbrida con embeddings `VECTOR(1536)`.)*
 
 ## Estado de implementación (24 oct 2026, histórico)
 

@@ -4,7 +4,15 @@ import {
   comprobantesPorRevisar,
 } from "@/server/contabilidad/automatizacion/consultas";
 import { cuentasPorPagar, type FiltroEstadoCxp } from "@/server/contabilidad/cxp/consultas";
+import { guardarDeclaracion } from "@/server/contabilidad/dgii/acciones";
 import { obtenerCalendarioFiscal } from "@/server/contabilidad/dgii/consultas";
+import {
+  generarTxt606,
+  generarTxt607,
+  generarTxt608,
+  generarTxt609,
+} from "@/server/contabilidad/dgii/formatos-txt";
+import { listarDonaciones, listarPromesas } from "@/server/contabilidad/donaciones/consultas";
 import { guardarProveedor } from "@/server/contabilidad/proveedores/acciones";
 import { opcionesContables } from "@/server/contabilidad/opciones";
 import { obtenerPanelGraficoContable } from "@/server/contabilidad/reportes/consultas";
@@ -412,6 +420,133 @@ const resumenDgii: Herramienta = {
   },
 };
 
+const generarBorradorDgii: Herramienta = {
+  nombre: "generar_borrador_dgii",
+  descripcion:
+    "Prepara y guarda el borrador/archivo TXT oficial de un formato DGII (606, 607, 608 o 609) para el año y mes indicados, con sus errores de validación. No presenta nada ante la DGII; lo aprueba contabilidad.",
+  esquema: {
+    type: "object",
+    properties: {
+      formato: { type: "string", enum: ["606", "607", "608", "609"] },
+      anio: { type: "number", description: "Año fiscal, ej. 2026." },
+      mes: { type: "number", description: "Mes 1..12." },
+      en_cero: { type: "boolean", description: "true para envío informativo en cero." },
+    },
+    required: ["formato", "anio", "mes"],
+  },
+  nivel: "confirmacion",
+  permiso: "contabilidad.registrar",
+  resumir: (a, i) =>
+    frase(
+      `Generar borrador DGII ${texto(a.formato, 5)} (${texto(a.anio, 4)}-${texto(a.mes, 2)})`,
+      `Generate DGII ${texto(a.formato, 5)} draft (${texto(a.anio, 4)}-${texto(a.mes, 2)})`,
+      i,
+    ),
+  async ejecutar(_usuario, a) {
+    const formato = texto(a.formato, 5) as "606" | "607" | "608" | "609";
+    if (!["606", "607", "608", "609"].includes(formato)) {
+      return { ok: false, texto: "Formato inválido: usa 606, 607, 608 o 609." };
+    }
+    const anio = Math.trunc(Number(a.anio));
+    const mes = Math.trunc(Number(a.mes));
+    if (anio < 2020 || mes < 1 || mes > 12) {
+      return { ok: false, texto: "Año o mes inválido." };
+    }
+    const enCero = Boolean(a.en_cero);
+
+    const resultado =
+      formato === "606"
+        ? await generarTxt606(anio, mes, enCero)
+        : formato === "607"
+          ? await generarTxt607(anio, mes, enCero)
+          : formato === "608"
+            ? await generarTxt608(anio, mes, enCero)
+            : await generarTxt609(anio, mes, enCero);
+
+    const guardado = await guardarDeclaracion({
+      tipo: formato,
+      ejercicio: anio,
+      periodo: resultado.periodo,
+      totalOperaciones: resultado.totalRegistros,
+      montoTotal: resultado.montoTotal,
+      impuestoDeterminado: 0,
+      contenidoTxt: resultado.contenido,
+    });
+
+    if (!guardado.ok) {
+      return { ok: false, texto: guardado.error ?? "No se pudo guardar el borrador DGII." };
+    }
+
+    return {
+      ok: true,
+      texto: JSON.stringify({
+        declaracion_id: guardado.id,
+        formato: resultado.formato,
+        periodo: resultado.periodo,
+        total_operaciones: resultado.totalRegistros,
+        monto_total: resultado.montoTotal,
+        errores_validacion: resultado.erroresValidacion,
+      }),
+      entidad: guardado.id ? { tipo: "declaracion", id: guardado.id } : undefined,
+    };
+  },
+};
+
+const rendicionDonantes: Herramienta = {
+  nombre: "rendicion_donantes",
+  descripcion:
+    "Resume donaciones recibidas (efectivo y especie) y promesas/cuotas por donante, fondo y proyecto para rendición de cuentas.",
+  esquema: {
+    type: "object",
+    properties: {
+      donante: { type: "string", description: "Nombre o parte del nombre del donante, opcional." },
+    },
+  },
+  nivel: "automatica",
+  permiso: "contabilidad.leer",
+  resumir: (_a, i) =>
+    frase("Consultar rendición de donaciones y promesas", "Check donor donations and pledges", i),
+  async ejecutar(_usuario, a) {
+    const filtro = texto(a.donante, 80).toLowerCase();
+    const [donaciones, promesas] = await Promise.all([listarDonaciones(), listarPromesas()]);
+
+    const donFiltradas = donaciones.filter(
+      (d) => d.estado === "confirmada" && (!filtro || d.donanteNombre.toLowerCase().includes(filtro)),
+    );
+    const promFiltradas = promesas.filter(
+      (p) => !filtro || p.donanteNombre.toLowerCase().includes(filtro),
+    );
+
+    const totalDop = donFiltradas.reduce((acc, d) => acc + d.montoDop, 0);
+    return {
+      ok: true,
+      texto: JSON.stringify({
+        total_donaciones_dop: totalDop,
+        cantidad_donaciones: donFiltradas.length,
+        donaciones: donFiltradas.slice(0, 15).map((d) => ({
+          numero: d.numero,
+          donante: d.donanteNombre,
+          fecha: d.fecha,
+          clase: d.clase,
+          moneda: d.moneda,
+          monto: d.monto,
+          monto_dop: d.montoDop,
+          fondo: d.fondoNombre,
+          proyecto: d.proyectoNombre,
+        })),
+        promesas_activas: promFiltradas.slice(0, 15).map((p) => ({
+          numero: p.numero,
+          donante: p.donanteNombre,
+          moneda: p.moneda,
+          monto_total: p.montoTotal,
+          fondo: p.fondoNombre,
+          estado: p.estado,
+        })),
+      }),
+    };
+  },
+};
+
 export const HERRAMIENTAS_CONTABILIDAD: readonly Herramienta[] = [
   comprobantesPendientes,
   senalesContables,
@@ -421,5 +556,7 @@ export const HERRAMIENTAS_CONTABILIDAD: readonly Herramienta[] = [
   resumenFinancieroContable,
   costoPorEstudianteElly,
   resumenDgii,
+  generarBorradorDgii,
+  rendicionDonantes,
   registrarProveedor,
 ];
