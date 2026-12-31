@@ -4,8 +4,14 @@ import { registrar } from "@/lib/auditoria";
 import { consultar, consultarUna } from "@/lib/db";
 import { SQL_HOY_RD } from "@/lib/fecha-rd";
 import { promedioCompleto } from "@/lib/precalificacion";
-import { PERMISOS_SEGUIR_PROFESORES } from "@/lib/profesores-habitudes";
+import {
+  alcanceReclutamiento,
+  PERMISOS_SEGUIR_PROFESORES,
+  PERMISOS_VER_RECLUTAMIENTO,
+} from "@/lib/profesores-habitudes";
 import { usuarioTienePermiso } from "@/lib/rbac";
+import { academicoDelReclutadoParaUsuario } from "@/server/habitudes/academico-reclutado";
+import { cargarCandidatos } from "@/server/habitudes/reclutamiento-nucleo";
 import { inscribirEstudiante, quitarDeLaLista, revisarEspera } from "@/server/comida/acciones";
 import { comensalesDelDia, resumenDelComedor } from "@/server/comida/consultas";
 import { inscripcionDeHoy } from "@/server/comida/nucleo";
@@ -316,8 +322,58 @@ const profesoresDeHabitudes: Herramienta = {
   },
 };
 
+/** Responde «¿cómo va mi estudiante?» a Habitudes con la misma regla que la ficha. */
+const academicoReclutadoHabitudes: Herramienta = {
+  nombre: "academico_estudiante_habitudes",
+  descripcion:
+    "Consulta cómo va un estudiante reclutado por Habitudes (situación en el embudo y, si ya es becado activo, si está en riesgo académico; dirección y administración también ven índice y materias aprobadas/reprobadas). " +
+    "La ficha vive en /habitudes/visitas/reclutamiento/[id].",
+  esquema: {
+    type: "object",
+    properties: {
+      estudiante_id: { type: "string", description: "UUID del estudiante reclutado, si se conoce." },
+      nombre: { type: "string", description: "Nombre o parte del nombre del estudiante para buscar entre los reclutados visibles." },
+    },
+  },
+  nivel: "automatica",
+  algunPermiso: PERMISOS_VER_RECLUTAMIENTO,
+  resumir: (_a, i) => frase("Consultar avance de estudiante de Habitudes", "Check Habitudes student progress", i),
+  async ejecutar(usuario, a) {
+    const id = texto(a.estudiante_id, 40) || null;
+    const nombre = texto(a.nombre, 80).toLowerCase();
+    const { veTodo } = alcanceReclutamiento(usuario);
+
+    const candidatos = await cargarCandidatos(
+      { usuarioId: usuario.id, nombre: usuario.nombre, esDirector: veTodo },
+      id ?? undefined,
+    );
+    const filtrados = nombre
+      ? candidatos.filter((c) => c.nombre.toLowerCase().includes(nombre))
+      : candidatos;
+
+    if (filtrados.length === 0) {
+      return { ok: true, texto: "No se encontraron estudiantes reclutados visibles con ese criterio." };
+    }
+
+    const resultados = await Promise.all(
+      filtrados.slice(0, 10).map(async (c) => {
+        const academico = c.estado === "activo" ? await academicoDelReclutadoParaUsuario(usuario, c.id) : null;
+        return {
+          id: c.id,
+          nombre: c.nombre,
+          situacion: c.estado,
+          liceo: c.liceo_nombre,
+          ...(academico && { academico }),
+        };
+      }),
+    );
+
+    return { ok: true, texto: JSON.stringify({ total: filtrados.length, estudiantes: resultados }) };
+  },
+};
+
 export const HERRAMIENTAS_COMUNIDAD: readonly Herramienta[] = [
-  profesoresDeHabitudes, verPrecalificacion, cartasPendientes, enviarCarta, vincular, revisarOtraVez, escribirPatrocinador, comedorHoy, darPlato, cambiarListaComedor, transporteHoy, cerrarViaje];
+  profesoresDeHabitudes, academicoReclutadoHabitudes, verPrecalificacion, cartasPendientes, enviarCarta, vincular, revisarOtraVez, escribirPatrocinador, comedorHoy, darPlato, cambiarListaComedor, transporteHoy, cerrarViaje];
 
 /** Los viajes de días anteriores que siguen «en curso» y le tocan a esta persona: el suyo, o el de un chofer que ya no está. */
 export const viajesAbiertos = (usuarioId: string, gestiona: boolean) =>

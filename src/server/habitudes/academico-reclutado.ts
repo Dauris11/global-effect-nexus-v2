@@ -1,6 +1,7 @@
 import { requerirUsuario } from "@/lib/auth";
 import { consultarUna } from "@/lib/db";
 import { alcanceReclutamiento, puedeVerReclutamiento } from "@/lib/profesores-habitudes";
+import type { UsuarioConPermisos } from "@/lib/rbac";
 import { estudiantesEnRiesgo, type MotivoRiesgo } from "@/server/academico/riesgo";
 import { cargarCandidatos } from "@/server/habitudes/reclutamiento-nucleo";
 import { recordNativoDelEstudiante } from "@/server/universidades/consultas";
@@ -24,9 +25,10 @@ export type AcademicoDelReclutado = {
  * Cómo le va en la universidad a un becado que vino por Habitudes. Pasa por la misma visibilidad que su ficha (el profesor,
  * solo los suyos) y usa la misma regla de riesgo que Reportes y los avisos. `null` si todavía no es becado activo.
  */
-export async function academicoDelReclutado(id: string): Promise<AcademicoDelReclutado | null> {
-  const usuario = await requerirUsuario();
-
+export async function academicoDelReclutadoParaUsuario(
+  usuario: UsuarioConPermisos & { id: string; nombre: string },
+  id: string,
+): Promise<AcademicoDelReclutado | null> {
   if (!puedeVerReclutamiento(usuario)) return null;
   const { veTodo } = alcanceReclutamiento(usuario);
   const [suyo] = await cargarCandidatos({ usuarioId: usuario.id, nombre: usuario.nombre, esDirector: veTodo }, id);
@@ -58,4 +60,9 @@ export async function academicoDelReclutado(id: string): Promise<AcademicoDelRec
       motivos: riesgo?.motivos ?? [],
     },
   };
+}
+
+export async function academicoDelReclutado(id: string): Promise<AcademicoDelReclutado | null> {
+  const usuario = await requerirUsuario();
+  return academicoDelReclutadoParaUsuario(usuario, id);
 }
