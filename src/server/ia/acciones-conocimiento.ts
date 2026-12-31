@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { registrar } from "@/lib/auditoria";
 import { requerirUsuario } from "@/lib/auth";
 import { enTransaccion, consultarUna } from "@/lib/db";
+import { generarEmbedding, vectorSql } from "@/lib/embeddings-ia";
 import { AGENTES_CLAVES, trocear } from "@/lib/ia-conocimiento";
 import { revisarEntrada } from "@/lib/ia-seguridad";
 import { puedeGestionarAgentes } from "@/server/ia/permisos-conocimiento";
@@ -136,12 +137,13 @@ async function insertarFragmentos(
   },
 ) {
   for (const [orden, trozo] of trozos.entries()) {
+    const embedding = vectorSql(await generarEmbedding(`${campos.titulo}\n${trozo}`));
     await cliente.query(
       `INSERT INTO fragmento_conocimiento
          (fuente_tipo, fuente_id, titulo, fuente, version, contenido, agentes,
-          vigente_hasta, verificado_el, creado_por, activo, orden)
+          vigente_hasta, verificado_el, creado_por, activo, orden, embedding)
        VALUES ('documento', $1, $2, $3, NULLIF($4, ''), $5, $6,
-               NULLIF($7, '')::date, NULLIF($8, '')::date, $9, $10, $11)`,
+               NULLIF($7, '')::date, NULLIF($8, '')::date, $9, $10, $11, $12::vector)`,
       [
         documentoId,
         campos.titulo,
@@ -154,6 +156,7 @@ async function insertarFragmentos(
         creadoPor,
         activo,
         orden,
+        embedding,
       ],
     );
   }

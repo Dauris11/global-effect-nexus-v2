@@ -4,13 +4,15 @@ import {
   comprobantesPorRevisar,
 } from "@/server/contabilidad/automatizacion/consultas";
 import { cuentasPorPagar, type FiltroEstadoCxp } from "@/server/contabilidad/cxp/consultas";
+import { obtenerCalendarioFiscal } from "@/server/contabilidad/dgii/consultas";
 import { guardarProveedor } from "@/server/contabilidad/proveedores/acciones";
 import { opcionesContables } from "@/server/contabilidad/opciones";
 import { obtenerPanelGraficoContable } from "@/server/contabilidad/reportes/consultas";
+import { costoDeEstudiante, gastosDeEstudiante } from "@/server/costos/consultas";
 import { cifrasContables } from "@/server/prioridades/inicio";
 
 import type { Herramienta } from "./tipos";
-import { formulario, frase, texto } from "./util";
+import { UUID_RE, formulario, frase, texto } from "./util";
 
 /**
  * Herramientas de Contabilidad habilitadas dinámicamente según permisos RBAC
@@ -264,6 +266,152 @@ const registrarProveedor: Herramienta = {
   },
 };
 
+const costoPorEstudianteElly: Herramienta = {
+  nombre: "dinero_por_estudiante",
+  descripcion:
+    "Consulta gasto acumulado, transporte, materiales, rendiciones y balance entrada/salida (aportes de patrocinador vs costo) por estudiante o por mes (YYYY-MM). Solo para contabilidad y dueños.",
+  esquema: {
+    type: "object",
+    properties: {
+      estudiante_id: { type: "string", description: "UUID del estudiante, opcional." },
+      nombre: { type: "string", description: "Nombre o parte del nombre del estudiante, opcional." },
+      mes: { type: "string", description: "Mes YYYY-MM para ver gasto mensual, opcional." },
+    },
+  },
+  nivel: "automatica",
+  permiso: "expedientes.costos.leer",
+  resumir: (_a, i) =>
+    frase("Consultar dinero y costo por estudiante", "Check student money and cost", i),
+  async ejecutar(_usuario, a) {
+    const id = texto(a.estudiante_id, 40);
+    const nombre = texto(a.nombre, 80);
+    const mes = texto(a.mes, 7);
+
+    if (id && UUID_RE.test(id)) {
+      const [resumen, detalle] = await Promise.all([
+        costoDeEstudiante(id),
+        gastosDeEstudiante(id),
+      ]);
+      if (!resumen) return { ok: true, texto: "No se encontró el costo de ese estudiante." };
+      const filtrado = /^\d{4}-\d{2}$/.test(mes)
+        ? detalle.filter((g) => g.fecha.startsWith(mes))
+        : detalle;
+      return {
+        ok: true,
+        texto: JSON.stringify({
+          resumen,
+          balance_entrada_salida_dop: resumen.aportes_patrocinador - resumen.costo_total_acumulado,
+          movimientos: filtrado.slice(0, 20),
+        }),
+      };
+    }
+
+    if (/^\d{4}-\d{2}$/.test(mes)) {
+      const filasMes = await consultar<{
+        estudiante_id: string;
+        nombre: string;
+        universidad: string;
+        transporte: string;
+        materiales: string;
+        rendiciones: string;
+        total: string;
+      }>(
+        `SELECT v.estudiante_id,
+                e.nombre,
+                coalesce(sum(v.monto_dop) FILTER (WHERE v.pilar = 'universidad'), 0)::float8 AS universidad,
+                coalesce(sum(v.monto_dop) FILTER (WHERE v.pilar = 'transporte'), 0)::float8 AS transporte,
+                coalesce(sum(v.monto_dop) FILTER (WHERE v.pilar = 'materiales'), 0)::float8 AS materiales,
+                coalesce(sum(v.monto_dop) FILTER (WHERE v.pilar = 'otros'), 0)::float8 AS rendiciones,
+                coalesce(sum(v.monto_dop), 0)::float8 AS total
+           FROM public.v_estudiante_costo_detalle v
+           JOIN public.estudiante e ON e.id = v.estudiante_id
+          WHERE to_char(v.fecha, 'YYYY-MM') = $1
+            AND ($2 = '' OR lower(e.nombre) LIKE '%' || lower($2) || '%')
+          GROUP BY v.estudiante_id, e.nombre
+          ORDER BY total DESC
+          LIMIT 20`,
+        [mes, nombre],
+      );
+      return { ok: true, texto: JSON.stringify({ mes, estudiantes: filasMes }) };
+    }
+
+    const lista = await consultar<{
+      estudiante_id: string;
+      nombre: string;
+      universidad: string | null;
+      total_universidad: number;
+      total_materiales: number;
+      total_transporte: number;
+      total_rendiciones: number;
+      costo_total_acumulado: number;
+      aportes_patrocinador: number;
+    }>(
+      `SELECT estudiante_id, nombre, universidad,
+              total_universidad::float8, total_materiales::float8,
+              total_transporte::float8, total_rendiciones::float8,
+              costo_total_acumulado::float8, aportes_patrocinador::float8
+         FROM public.v_estudiante_costo_total
+        WHERE ($1 = '' OR lower(nombre) LIKE '%' || lower($1) || '%')
+        ORDER BY costo_total_acumulado DESC
+        LIMIT 15`,
+      [nombre],
+    );
+    return { ok: true, texto: JSON.stringify({ estudiantes: lista }) };
+  },
+};
+
+const resumenDgii: Herramienta = {
+  nombre: "resumen_dgii",
+  descripcion:
+    "Revisa el calendario fiscal DGII (606, 607, 608, 609, IT-1, IR-17), declaraciones presentadas y facturas/comprobantes del mes para detectar faltantes antes de presentar.",
+  esquema: {
+    type: "object",
+    properties: {
+      anio: { type: "number", description: "Año fiscal, por defecto el actual." },
+      mes: { type: "number", description: "Mes 1..12, por defecto el actual." },
+    },
+  },
+  nivel: "automatica",
+  permiso: "contabilidad.leer",
+  resumir: (_a, i) => frase("Revisar calendario y borradores DGII", "Check DGII calendar and drafts", i),
+  async ejecutar(_usuario, a) {
+    const ahora = new Date();
+    const anio = Number(a.anio) > 2020 ? Math.trunc(Number(a.anio)) : ahora.getFullYear();
+    const mesRaw = Number(a.mes);
+    const mes = mesRaw >= 1 && mesRaw <= 12 ? Math.trunc(mesRaw) : ahora.getMonth() + 1;
+    const periodo = `${anio}-${String(mes).padStart(2, "0")}`;
+
+    const [calendario, facturasSinNcf, declaraciones] = await Promise.all([
+      obtenerCalendarioFiscal(anio, mes),
+      consultar<{ total: number }>(
+        `SELECT count(*)::int AS total
+           FROM contabilidad.factura
+          WHERE to_char(fecha_emision, 'YYYY-MM') = $1
+            AND estado <> 'anulada'
+            AND (ncf IS NULL OR trim(ncf) = '')`,
+        [periodo],
+      ),
+      consultar<{ tipo: string; estado: string; total_operaciones: number; monto_total: number }>(
+        `SELECT tipo, estado, total_operaciones::int, monto_total::float8
+           FROM contabilidad.declaracion
+          WHERE periodo = $1
+          ORDER BY tipo, version DESC`,
+        [periodo],
+      ),
+    ]);
+
+    return {
+      ok: true,
+      texto: JSON.stringify({
+        periodo,
+        calendario,
+        declaraciones,
+        facturas_sin_ncf: facturasSinNcf[0]?.total ?? 0,
+      }),
+    };
+  },
+};
+
 export const HERRAMIENTAS_CONTABILIDAD: readonly Herramienta[] = [
   comprobantesPendientes,
   senalesContables,
@@ -271,5 +419,7 @@ export const HERRAMIENTAS_CONTABILIDAD: readonly Herramienta[] = [
   catalogosContables,
   consultarCxp,
   resumenFinancieroContable,
+  costoPorEstudianteElly,
+  resumenDgii,
   registrarProveedor,
 ];

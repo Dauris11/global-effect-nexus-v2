@@ -1,4 +1,5 @@
 import { consultar } from "@/lib/db";
+import { generarEmbedding, vectorSql } from "@/lib/embeddings-ia";
 import { parametros } from "@/server/parametros/consultas";
 
 /**
@@ -33,7 +34,12 @@ export async function buscarConocimiento(
 
   if (!texto) return [];
 
-  const dias = Number((await parametros())["asistente.dias_sin_verificar"]);
+  const [valoresParametros, vec] = await Promise.all([
+    parametros(),
+    generarEmbedding(texto),
+  ]);
+  const dias = Number(valoresParametros["asistente.dias_sin_verificar"]);
+  const vector = vectorSql(vec);
 
   const rows = await consultar<{
     id: string;
@@ -53,10 +59,20 @@ export async function buscarConocimiento(
       WHERE f.activo
         AND $1 = ANY (f.agentes)
         AND (f.vigente_hasta IS NULL OR f.vigente_hasta >= current_date)
-        AND (f.contenido_tsv @@ q OR word_similarity($2, f.contenido) > 0.45)
-      ORDER BY ts_rank(f.contenido_tsv, q) + word_similarity($2, f.contenido) DESC
+        AND (
+          f.contenido_tsv @@ q
+          OR word_similarity($2, f.contenido) > 0.45
+          OR ($5::vector IS NOT NULL AND f.embedding IS NOT NULL AND (1 - (f.embedding <=> $5::vector)) > 0.55)
+        )
+      ORDER BY (
+        ts_rank(f.contenido_tsv, q)
+        + word_similarity($2, f.contenido)
+        + CASE WHEN $5::vector IS NOT NULL AND f.embedding IS NOT NULL
+               THEN greatest(0, 1 - (f.embedding <=> $5::vector))
+               ELSE 0 END
+      ) DESC
       LIMIT $3`,
-    [agente, texto, Math.min(Math.max(limite, 1), 10), dias],
+    [agente, texto, Math.min(Math.max(limite, 1), 10), dias, vector],
   );
 
   return rows.map((fila) => ({
