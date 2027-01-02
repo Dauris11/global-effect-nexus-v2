@@ -65,13 +65,13 @@ const SOLO_EN_LA_HOJA = {
  * Cómo está cada uno en el portal publicado. Se anota a mano al comprobarlo: esta hoja se genera en una Mac, que no
  * tiene las mismas claves que Vercel. Al cambiar algo, se cambia también la fecha.
  */
-const ESTADO_REVISADO = "2026-12-26";
+const ESTADO_REVISADO = "2027-01-02";
 const ESTADO = {
   supabase: "Funciona. Falta contratar el plan Pro",
   vercel: "Funciona. Falta confirmar si sirve el plan gratis",
   cloudflare: "Conectado. Falta el saldo para Claude",
   ionos: "Falta saber quién lo administra y poner los registros",
-  resend: "Clave puesta. Falta verificar el dominio",
+  resend: "Solo entrega al dueño de la cuenta. Falta verificar el dominio",
   tasareal: "Clave puesta. Falta probarlo",
   google: "Encendido. Falta probarlo con una cuenta",
   github: "Funciona",
@@ -80,7 +80,7 @@ const ESTADO = {
   rnc: "No necesita clave",
 };
 const PARTES = {
-  claude: ["Según el uso, con saldo de Cloudflare", "Falta recargar el saldo. Mientras, Elly usa los servicios de prueba"],
+  claude: ["Según el uso, con saldo de Cloudflare", "Falta recargar el saldo. Mientras, Elly usa los servicios de prueba (Groq, Gemini y OpenAI)"],
   voz: ["Gratis con el uso actual", "Pase puesto en Vercel. Falta oírla en el portal publicado"],
   video: ["Gratis hasta 1,000 GB al mes. Después, US$0.05 por GB", "Funciona"],
   turn: ["Gratis: comparte los 1,000 GB del video", "Falta crearlo"],
@@ -146,7 +146,7 @@ function voces() {
 
 // ── Pendientes ───────────────────────────────────────────────────────────────
 /** De mayúsculas a frase, sin perder los nombres propios. */
-const minusculas = (s) => s.toLowerCase().replace(/google/g, "Google").replace(/fundación/g, "Fundación");
+const minusculas = (s) => s.toLowerCase().replace(/google/g, "Google").replace(/claude/g, "Claude").replace(/cloudflare/g, "Cloudflare").replace(/github/g, "GitHub").replace(/fundación/g, "Fundación");
 const RE_NOTA = /\s*\((COMPROBADO|ANOTADO)[^)]*\)/;
 
 /** Une las líneas cortadas a 76 columnas y separa las listas («1.» y «-») del texto corrido. */

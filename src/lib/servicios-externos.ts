@@ -8,7 +8,7 @@ export type GrupoServicio = "pago" | "limite" | "gratis";
 export const GRUPOS_SERVICIO: readonly GrupoServicio[] = ["pago", "limite", "gratis"];
 
 /** Día en que se miraron los precios en la página de cada proveedor. Se actualiza junto con los textos de costo. */
-export const PRECIOS_REVISADOS = "2026-12-24";
+export const PRECIOS_REVISADOS = "2027-01-02";
 
 type DefServicio = {
   clave: string;

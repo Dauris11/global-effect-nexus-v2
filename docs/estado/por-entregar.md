@@ -26,6 +26,10 @@ marca cuando se entrega. Lo que ya se decidió está al final, para que no se pi
 
 ## Decisiones que faltan
 
+- [ ] **Quien no pasa la entrevista** (2 ene 2027): ¿queda como «No calificado» (hoy, con motivo) o pasa a «Retirado»?
+- [ ] **Búsqueda de Elly con embeddings** (2 ene 2027): desde el 31 dic manda la pregunta a OpenAI o Gemini; lo decidido para el uso final es solo Claude. Decidir si se apaga al salir en vivo.
+- [ ] **Contactos de soporte** (2 ene 2027): faltan el segundo y el tercero, en Configuración › Parámetros › Soporte del portal.
+
 - [ ] **Liceos escritos a mano** (27 dic 2026): de 16 expedientes, 6 tienen el liceo solo en texto y 6 un texto distinto del liceo elegido. Se revisan uno a uno desde el aviso que sale en Expedientes.
 - [ ] **Lo que los docentes guardaron en materias de la carrera** (27 dic 2026): 4 materias de 2 docentes («Introducción al Liderazgo», «Ética y Responsabilidad Social», «Inglés» básico e intermedio), 22 publicaciones
   (14 tareas, 5 exámenes, 2 materiales y 1 anuncio), 59 entregas (25 calificadas, 24 por calificar, 10 pendientes), 1 sesión sin asistencia y 2 clases en línea; ninguna nota final. Decidir si se quedan como historial, se
